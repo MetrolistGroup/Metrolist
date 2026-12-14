@@ -367,7 +367,7 @@ class MediaSessionPlayer(
     }
 
     private val listeners = CopyOnWriteArraySet<Player.Listener>()
-    private var publishedPlaybackState: Triple<Boolean, Int, Boolean>? = null
+    private var publishedPlaybackState: PublishedPlaybackState? = null
     private val remoteVolumeTracker = RemoteVolumeTracker(remotePlaybackState?.value?.volume)
     private val timelineCache = MediaSessionTimelineCache(artworkUri)
     private var publishedTimeline: Timeline? = null
@@ -491,7 +491,8 @@ class MediaSessionPlayer(
                 musicPlayer.wantsPlaybackState,
                 musicPlayer.playbackStateFlow,
                 musicPlayer.playbackTransitionPending,
-            ) { _, _, _, _ -> }
+                musicPlayer.playbackSuppressionReason,
+            ) { _, _, _, _, _ -> }
                 .collect { publishPlaybackState() }
         }
         scope.launch {
@@ -585,6 +586,7 @@ class MediaSessionPlayer(
                             listener.onAvailableCommandsChanged(getAvailableCommands())
                             listener.onIsPlayingChanged(isPlaying)
                             listener.onPlayWhenReadyChanged(playWhenReady, Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST)
+                            listener.onPlaybackSuppressionReasonChanged(playbackSuppressionReason)
                             listener.onPlaybackStateChanged(playbackState)
                         }
                     }
@@ -684,15 +686,18 @@ class MediaSessionPlayer(
     }
 
     private fun publishPlaybackState() {
-        val state = Triple(isPlaying, playbackState, playWhenReady)
+        val state = PublishedPlaybackState(isPlaying, playbackState, playWhenReady, playbackSuppressionReason)
         val previous = publishedPlaybackState
         if (previous == state) return
         publishedPlaybackState = state
         listeners.forEach {
-            if (previous?.first != state.first) it.onIsPlayingChanged(state.first)
-            if (previous?.second != state.second) it.onPlaybackStateChanged(state.second)
-            if (previous?.third != state.third) {
-                it.onPlayWhenReadyChanged(state.third, Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST)
+            if (previous?.isPlaying != state.isPlaying) it.onIsPlayingChanged(state.isPlaying)
+            if (previous?.playbackState != state.playbackState) it.onPlaybackStateChanged(state.playbackState)
+            if (previous?.playWhenReady != state.playWhenReady) {
+                it.onPlayWhenReadyChanged(state.playWhenReady, Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST)
+            }
+            if (previous?.suppressionReason != state.suppressionReason) {
+                it.onPlaybackSuppressionReasonChanged(state.suppressionReason)
             }
         }
     }
@@ -1450,7 +1455,14 @@ class MediaSessionPlayer(
 
     override fun canAdvertiseSession(): Boolean = true
 
-    override fun getPlaybackSuppressionReason(): Int = Player.PLAYBACK_SUPPRESSION_REASON_NONE
+    // Media3 publishes READY + playWhenReady as playing, so a focus-suppressed player must say so or Android Auto
+    // treats the session as still playing after the car switches to its own source.
+    override fun getPlaybackSuppressionReason(): Int =
+        if (remotePlaybackState?.value?.isConnected == true) {
+            Player.PLAYBACK_SUPPRESSION_REASON_NONE
+        } else {
+            musicPlayer.playbackSuppressionReason.value
+        }
 
     override fun isPlaying(): Boolean =
         terminalError == null && (remotePlaybackState?.value?.takeIf { it.isConnected }?.isPlaying ?: musicPlayer.isPlaying.value)
@@ -1525,3 +1537,10 @@ class MediaSessionPlayer(
         handleAudioFocus: Boolean,
     ) { }
 }
+
+private data class PublishedPlaybackState(
+    val isPlaying: Boolean,
+    val playbackState: Int,
+    val playWhenReady: Boolean,
+    val suppressionReason: Int,
+)
