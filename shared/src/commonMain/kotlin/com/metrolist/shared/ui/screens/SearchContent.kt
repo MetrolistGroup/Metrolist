@@ -95,6 +95,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import com.metrolist.shared.generated.resources.Res
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import com.metrolist.shared.generated.resources.charts
+import com.metrolist.shared.generated.resources.mood_and_genres
+import com.metrolist.shared.generated.resources.new_releases
 import com.metrolist.shared.generated.resources.clearing_search_history
 import com.metrolist.shared.generated.resources.clearing_search_history_progress
 import com.metrolist.shared.generated.resources.explicit
@@ -260,6 +265,8 @@ fun SearchContent(
     onMixClick: (YTItem) -> Unit = {},
     itemContainer: @Composable (YTItem, @Composable () -> Unit) -> Unit = { _, content -> content() },
     onAlbumPlay: ((AlbumItem) -> Unit)? = null,
+    // Spotify-style "browse all" tiles above the search history; receives a browse ID and its title.
+    onExploreClick: ((String, String) -> Unit)? = null,
 ) {
     val query = uiState.query
     val isQuerySubmitted = uiState.isQuerySubmitted
@@ -295,6 +302,8 @@ fun SearchContent(
                     }
 
                     SearchPresentation.IDLE -> {
+                        Column(Modifier.fillMaxSize()) {
+                        if (onExploreClick != null && !isWide) SearchExploreTiles(onExploreClick)
                         SearchEmptyState(
                             recentSearchItems = if (Settings.shared.hideRecentSearches) emptyList() else uiState.recentSearchItems,
                             searchHistory = uiState.searchHistory,
@@ -310,8 +319,9 @@ fun SearchContent(
                             text = text,
                             bottomContentPadding = contentPadding.calculateBottomPadding(),
                             isWide = isWide,
-                            modifier = Modifier.fillMaxSize(),
+                            modifier = Modifier.weight(1f).fillMaxWidth(),
                         )
+                        }
                     }
 
                     SearchPresentation.RESULTS -> {
@@ -2293,6 +2303,42 @@ private fun NoResultsFound(
                 fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onSurface,
             )
+        }
+    }
+}
+
+@Composable
+private fun SearchExploreTiles(onExploreClick: (String, String) -> Unit) {
+    val tiles =
+        listOf(
+            Triple("FEmusic_moods_and_genres", stringResource(Res.string.mood_and_genres), Color(0xFFB3261E)),
+            Triple("FEmusic_new_releases", stringResource(Res.string.new_releases), Color(0xFF0E7C66)),
+            Triple("FEmusic_charts", stringResource(Res.string.charts), Color(0xFF2D4A7A)),
+        )
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        tiles.forEach { (browseId, title, color) ->
+            Box(
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .height(72.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(color)
+                        .clickable(role = Role.Button) { onExploreClick(browseId, title) }
+                        .padding(10.dp),
+            ) {
+                Text(
+                    text = title,
+                    color = Color.White,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }

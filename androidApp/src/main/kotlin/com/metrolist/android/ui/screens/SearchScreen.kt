@@ -495,6 +495,10 @@ fun SearchScreen(
                                 else -> {}
                             }
                         },
+                        onExploreClick = { browseId, title ->
+                            dismissKeyboardAndFocus()
+                            navigator.navigate(Screen.Browse(browseId = browseId, title = title))
+                        },
                         onAlbumPlay = { album ->
                             dismissKeyboardAndFocus()
                             playerConnection?.playAlbum(album.id, album.title)
