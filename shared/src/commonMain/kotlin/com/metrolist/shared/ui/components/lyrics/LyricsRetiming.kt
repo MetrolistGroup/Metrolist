@@ -349,14 +349,20 @@ internal class LyricsSyncEngine(
         return next.startTimeMs - groupEnd
     }
 
-    private fun wordLeadAfterMs(last: Int): Long {
-        if (last < 0 || items[last].isGap) return -DEFAULT_SUGGESTED_LINE_OFFSET_MS
-        var groupEnd = items[last].endTimeMs
+    private fun latestEndingLineIndex(last: Int): Int {
+        var latest = last
         var i = last - 1
-        while (i >= 0 && latestSourceEndThroughItem[i] > groupEnd) {
-            groupEnd = max(groupEnd, items[i].endTimeMs)
+        while (i >= 0 && latestSourceEndThroughItem[i] > items[latest].endTimeMs) {
+            if (items[i].isGap) break
+            if (items[i].endTimeMs > items[latest].endTimeMs) latest = i
             i--
         }
+        return latest
+    }
+
+    private fun wordLeadAfterMs(last: Int): Long {
+        if (last < 0 || items[last].isGap) return -DEFAULT_SUGGESTED_LINE_OFFSET_MS
+        val groupEnd = items[latestEndingLineIndex(last)].endTimeMs
         val next = items.getOrNull(last + 1)
         val gap = if (next != null && !next.isGap) next.startTimeMs - groupEnd else -1L
         return wordScrollLeadMs(gap) + PRE_CENTER_STAGGER_LEAD_MS
@@ -574,13 +580,14 @@ internal class LyricsSyncEngine(
                             }
                         }
                     }
-                } else if (searchIdx in 0 until itemsLen) {
-                    val candidate = items[searchIdx]
+                } else if (searchIdx in 0 until itemsLen && !items[searchIdx].isGap) {
+                    val candidateIdx = if (isWordByWord) latestEndingLineIndex(searchIdx) else searchIdx
+                    val candidate = items[candidateIdx]
                     val hasNextLyricLine = searchIdx + 1 < itemsLen
                     val holdWindowMs =
                         (if (hasNextLyricLine) POST_LINE_HOLD_MS else LAST_LINE_HOLD_MS) + (-suggestedLineOffsetMs)
-                    if (!candidate.isGap && (predictiveTime - candidate.endTimeMs) in 0L until holdWindowMs) {
-                        rawActiveIndices.add(searchIdx)
+                    if ((predictiveTime - candidate.endTimeMs) in 0L until holdWindowMs) {
+                        rawActiveIndices.add(candidateIdx)
                     }
                 }
             }
