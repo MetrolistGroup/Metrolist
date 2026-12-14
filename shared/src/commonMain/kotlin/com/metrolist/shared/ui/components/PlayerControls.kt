@@ -704,16 +704,25 @@ internal fun Modifier.episodeLongPress(
 ): Modifier {
     if (!enabled || action == null) return this
     val active = LocalPlayerSession.current?.podcastSeekActive ?: return this
-    if (!active.collectAsState().value) return this
+    val seekActive = active.collectAsState()
+    val currentAction by rememberUpdatedState(action)
     val label = stringResource(if (forward) Res.string.podcast_skip_next_episode else Res.string.podcast_skip_previous_episode)
-    return semantics {
-        onLongClick(label) {
-            action()
-            true
+    val withSemantics =
+        if (seekActive.value) {
+            semantics {
+                onLongClick(label) {
+                    currentAction()
+                    true
+                }
+            }
+        } else {
+            this
         }
-    }.pointerInput(action) {
+    // Stays attached when the skip lands on music, so the release can't also click the button.
+    return withSemantics.pointerInput(Unit) {
         awaitEachGesture {
             awaitFirstDown(pass = PointerEventPass.Initial)
+            if (!seekActive.value) return@awaitEachGesture
             // Release and cancellation both finish the block. Only a timeout starts an episode skip.
             val finished =
                 withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
@@ -721,7 +730,7 @@ internal fun Modifier.episodeLongPress(
                     true
                 }
             if (finished != null) return@awaitEachGesture
-            action()
+            currentAction()
             waitForUpOrCancellation(pass = PointerEventPass.Initial)?.consume()
         }
     }
