@@ -51,8 +51,13 @@ internal object IosPageBoundTokenRuntime : PageBoundPoTokenJavaScriptRuntime {
     override val available: Boolean
         get() = webView != null
 
+    /** Changes whenever a page attaches, so minters built on an earlier page's JavaScript state can be dropped. */
+    var pageGeneration = 0L
+        private set
+
     fun attach(view: WKWebView) {
         webView = view
+        pageGeneration++
     }
 
     fun detach(view: WKWebView) {
@@ -215,6 +220,13 @@ internal class IosPageBoundNavigationDelegate(
     ) {
         if (!closed) {
             latestNavigationError = withError
+        }
+        retry(webView)
+    }
+
+    override fun webViewWebContentProcessDidTerminate(webView: WKWebView) {
+        if (!closed) {
+            latestNavigationError = null
         }
         retry(webView)
     }

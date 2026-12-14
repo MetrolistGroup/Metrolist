@@ -17,6 +17,7 @@ import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.ObjCSignatureOverride
 import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.autoreleasepool
 import kotlinx.cinterop.readBytes
 import kotlinx.cinterop.usePinned
 import kotlinx.coroutines.CancellationException
@@ -246,27 +247,31 @@ internal class IosPlaybackCapture(
             maximumBytes,
             CoroutineScope(scope.coroutineContext + Dispatchers.IO),
             write = { offset, bytes, length ->
-                if (cachedFreeBytes < 0L ||
-                    bytesWrittenSinceSpaceCheck >= SPACE_CHECK_INTERVAL_BYTES ||
-                    cachedFreeBytes - bytesWrittenSinceSpaceCheck - IosPlaybackCache.DISK_RESERVE_BYTES < length
-                ) {
-                    cachedFreeBytes =
-                        (files.attributesOfFileSystemForPath(captureDirectory, null)?.get(NSFileSystemFreeSize) as? NSNumber)
-                            ?.longLongValue ?: 0L
-                    bytesWrittenSinceSpaceCheck = 0L
+                autoreleasepool {
+                    if (cachedFreeBytes < 0L ||
+                        bytesWrittenSinceSpaceCheck >= SPACE_CHECK_INTERVAL_BYTES ||
+                        cachedFreeBytes - bytesWrittenSinceSpaceCheck - IosPlaybackCache.DISK_RESERVE_BYTES < length
+                    ) {
+                        cachedFreeBytes =
+                            (files.attributesOfFileSystemForPath(captureDirectory, null)?.get(NSFileSystemFreeSize) as? NSNumber)
+                                ?.longLongValue ?: 0L
+                        bytesWrittenSinceSpaceCheck = 0L
+                    }
+                    check(cachedFreeBytes - bytesWrittenSinceSpaceCheck - IosPlaybackCache.DISK_RESERVE_BYTES >= length) {
+                        "Insufficient space for playback capture"
+                    }
+                    file.seekToFileOffset(offset.toULong())
+                    val data = bytes.usePinned { NSData.create(it.addressOf(0), length.toULong()) }
+                    check(file.writeData(data, error = null)) { "Could not capture audio" }
+                    bytesWrittenSinceSpaceCheck += length
                 }
-                check(cachedFreeBytes - bytesWrittenSinceSpaceCheck - IosPlaybackCache.DISK_RESERVE_BYTES >= length) {
-                    "Insufficient space for playback capture"
-                }
-                file.seekToFileOffset(offset.toULong())
-                val data = bytes.usePinned { NSData.create(it.addressOf(0), length.toULong()) }
-                check(file.writeData(data, error = null)) { "Could not capture audio" }
-                bytesWrittenSinceSpaceCheck += length
             },
             read = { offset, length ->
-                file.seekToFileOffset(offset.toULong())
-                val data = checkNotNull(file.readDataUpToLength(length.toULong(), error = null))
-                data.bytes?.readBytes(data.length.toInt()) ?: ByteArray(0)
+                autoreleasepool {
+                    file.seekToFileOffset(offset.toULong())
+                    val data = checkNotNull(file.readDataUpToLength(length.toULong(), error = null))
+                    data.bytes?.readBytes(data.length.toInt()) ?: ByteArray(0)
+                }
             },
             resourceForRequest = { currentResource.value },
             onRequestFinished = onFilesChanged,

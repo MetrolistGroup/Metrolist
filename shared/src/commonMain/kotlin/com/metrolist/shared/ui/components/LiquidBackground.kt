@@ -67,6 +67,11 @@ private fun cacheLiquidArt(
     liquidArtCache[key] = art
 }
 
+internal fun clearLiquidBackgroundArtCache() {
+    liquidArtCache.clear()
+    lastRenderedArt = null
+}
+
 @Composable
 fun LiquidBackground(
     artworkUrl: String?,

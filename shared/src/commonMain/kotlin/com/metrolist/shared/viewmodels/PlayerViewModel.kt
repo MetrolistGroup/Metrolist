@@ -69,6 +69,8 @@ import com.metrolist.shared.settings.targetHeight
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
+import com.metrolist.shared.ui.components.clearLiquidBackgroundArtCache
+import com.metrolist.shared.ui.player.clearFullscreenArtworkBleedCache
 import com.metrolist.shared.ui.theme.DefaultThemeColor
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.utils.ShareUrls
@@ -232,6 +234,8 @@ class PlayerViewModel(
         platform.onMemoryPressure {
             gradientColorsCache.clear()
             canvasPreloader.clear()
+            clearFullscreenArtworkBleedCache()
+            clearLiquidBackgroundArtCache()
         }
         combine(playerConnection.currentSong, SongMetadataState.revision) { song, _ ->
             song?.let(SongMetadataState::apply)
