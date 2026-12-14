@@ -77,17 +77,17 @@ internal class AudioPositionDiagnostics {
                 val diagnosticOutput =
                     onOutputEvent?.let { DiagnosticAudioOutput(platformOutput, config, it, onOutputSignal = onOutputSignal) }
                         ?: platformOutput
-                val output =
+                val timestampOutput =
                     if (Util.isEncodingLinearPcm(config.encoding) && !config.isOffload && !config.isTunneling) {
                         TimestampAudioOutput(
                             diagnosticOutput,
                             Util.getPcmFrameSize(config.encoding, track.channelCount),
                             track::getTimestamp,
-                            { track.routedDevice?.id },
                         )
                     } else {
-                        diagnosticOutput
+                        null
                     }
+                val output = timestampOutput ?: diagnosticOutput
                 val active = ActiveOutput(track, config, output)
                 activeOutput = active
                 return object : ForwardingAudioOutput(output) {
@@ -95,6 +95,8 @@ internal class AudioPositionDiagnostics {
                     private val routingListener =
                         AudioRouting.OnRoutingChangedListener {
                             if (!released) {
+                                // Increment before reading routedDevice so a vendor getter failure still invalidates the anchor.
+                                timestampOutput?.onRoutingChanged()
                                 try {
                                     onOutputSignal(track.routedDevice.outputSignal())
                                 } catch (_: RuntimeException) {

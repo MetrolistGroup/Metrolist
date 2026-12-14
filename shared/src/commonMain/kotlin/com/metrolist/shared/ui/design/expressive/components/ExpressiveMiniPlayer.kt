@@ -145,10 +145,11 @@ fun ExpressiveMiniPlayer(
     val artworkMotionEnabled =
         settings.expressiveMiniPlayerCookieArtwork && settings.expressiveMiniPlayerShapeMotion &&
             artworkMotionScale > 0f && !rememberReducedMotion()
-    val artworkShapeRotation by rememberArtworkShapeRotation(
-        spinning = active && isPlaying,
-        motionEnabled = artworkMotionEnabled,
-    )
+    val artworkShapeRotation =
+        rememberArtworkShapeRotation(
+            spinning = active && isPlaying,
+            motionEnabled = artworkMotionEnabled,
+        )
     var dragOffsetX by remember { mutableFloatStateOf(0f) }
     val playLabel = playbackActionLabel ?: stringResource(if (isPlaying) Res.string.pause else Res.string.play)
     var isFocused by remember { mutableStateOf(false) }
@@ -227,7 +228,7 @@ fun ExpressiveMiniPlayer(
                         modifier =
                             Modifier
                                 .size(artworkSize)
-                                .graphicsLayer { rotationZ = artworkShapeRotation }
+                                .graphicsLayer { rotationZ = artworkShapeRotation.value }
                                 .clip(artworkShape)
                                 .then(
                                     if (settings.expressiveMiniPlayerArtworkPlayback) {
@@ -249,7 +250,7 @@ fun ExpressiveMiniPlayer(
                             modifier =
                                 Modifier
                                     .fillMaxSize()
-                                    .graphicsLayer { rotationZ = -artworkShapeRotation },
+                                    .graphicsLayer { rotationZ = -artworkShapeRotation.value },
                         ) {
                             AsyncImage(
                                 url = song.previewThumbnailUrl,

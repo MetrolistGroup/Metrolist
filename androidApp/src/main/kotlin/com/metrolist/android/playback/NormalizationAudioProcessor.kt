@@ -30,6 +30,7 @@ internal class NormalizationAudioProcessor(
     @Volatile private var streamGain = 1f
     private var pendingInput = AudioProcessor.EMPTY_BUFFER
     private var pendingOutput = AudioProcessor.EMPTY_BUFFER
+    private val passthrough = PassthroughView()
 
     @Synchronized
     fun refreshGain() {
@@ -74,7 +75,7 @@ internal class NormalizationAudioProcessor(
         val gain = streamGain
         if (gain == 1f) {
             pendingInput = inputBuffer
-            pendingOutput = inputBuffer.duplicate().order(inputBuffer.order())
+            pendingOutput = passthrough.of(inputBuffer)
             return
         }
         val output = replaceOutputBuffer(inputBuffer.remaining())
@@ -106,5 +107,6 @@ internal class NormalizationAudioProcessor(
     override fun onReset() {
         pendingInput = AudioProcessor.EMPTY_BUFFER
         pendingOutput = AudioProcessor.EMPTY_BUFFER
+        passthrough.reset()
     }
 }

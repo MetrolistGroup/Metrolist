@@ -83,6 +83,22 @@ public class LibopusAudioRenderer extends DecoderAudioRenderer<OpusDecoder> {
     return TAG;
   }
 
+  // Each decoded 20 ms Opus frame would otherwise re-run the whole player loop. While started,
+  // dynamic scheduling already wakes the loop before the queued audio runs out.
+  @Override
+  public void onInputBufferAvailable() {
+    if (getState() != STATE_STARTED) {
+      super.onInputBufferAvailable();
+    }
+  }
+
+  @Override
+  public void onOutputBufferAvailable() {
+    if (getState() != STATE_STARTED) {
+      super.onOutputBufferAvailable();
+    }
+  }
+
   @Override
   protected @C.FormatSupport int supportsFormatInternal(Format format) {
     boolean drmIsSupported = OpusLibrary.supportsCryptoType(format.cryptoType);

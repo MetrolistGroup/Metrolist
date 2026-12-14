@@ -48,7 +48,7 @@ import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.compose.currentStateAsState
+import androidx.lifecycle.repeatOnLifecycle
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.unknown_artist
 import com.metrolist.shared.generated.resources.view_artist
@@ -57,7 +57,6 @@ import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.LocalVisualWorkActive
 import com.metrolist.shared.ui.components.animateMarquee
-import com.metrolist.shared.utils.isDesktop
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
@@ -123,36 +122,42 @@ fun PlayerArtistLine(
     val artistBounds = remember(artists, layoutDirection) { mutableStateMapOf<Int, IntRect>() }
     var focusedArtist by remember { mutableStateOf<Int?>(null) }
     val focusedBounds = focusedArtist?.let(artistBounds::get)
-    val active =
-        if (isDesktop) {
-            val visible by LocalVisualWorkActive.current.collectAsState()
-            val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
-            visible && lifecycle.isAtLeast(Lifecycle.State.STARTED)
-        } else {
-            true
-        }
+    val visible by LocalVisualWorkActive.current.collectAsState()
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     val pixelsPerSecond = with(LocalDensity.current) { 30.dp.toPx() }
-    LaunchedEffect(contentWidth, containerWidth, iterations, initialDelayMillis, pixelsPerSecond, focusedArtist, focusedBounds, active) {
-        if (!active) {
+    LaunchedEffect(
+        contentWidth,
+        containerWidth,
+        iterations,
+        initialDelayMillis,
+        pixelsPerSecond,
+        focusedArtist,
+        focusedBounds,
+        visible,
+        lifecycle,
+    ) {
+        if (!visible) {
             offset.snapTo(0f)
             return@LaunchedEffect
         }
-        if (focusedArtist != null) {
-            focusedBounds?.let { offset.animateTo(artistMarqueeFocusOffset(offset.value, it, containerWidth)) }
-            return@LaunchedEffect
-        }
-        offset.snapTo(0f)
-        val cycle = artistMarqueeCycle(contentWidth, containerWidth, pixelsPerSecond)
-        if (iterations <= 0 || cycle == null) return@LaunchedEffect
-        withContext(ArtistMarqueeDurationScale) {
-            try {
-                repeat(iterations) { index ->
-                    delay(if (index == 0) initialDelayMillis.toLong() else MarqueeDefaults.RepeatDelayMillis.toLong())
-                    offset.animateMarquee(cycle.distance, cycle.durationMillis)
-                    offset.snapTo(0f)
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            if (focusedArtist != null) {
+                focusedBounds?.let { offset.animateTo(artistMarqueeFocusOffset(offset.value, it, containerWidth)) }
+                return@repeatOnLifecycle
+            }
+            offset.snapTo(0f)
+            val cycle = artistMarqueeCycle(contentWidth, containerWidth, pixelsPerSecond)
+            if (iterations <= 0 || cycle == null) return@repeatOnLifecycle
+            withContext(ArtistMarqueeDurationScale) {
+                try {
+                    repeat(iterations) { index ->
+                        delay(if (index == 0) initialDelayMillis.toLong() else MarqueeDefaults.RepeatDelayMillis.toLong())
+                        offset.animateMarquee(cycle.distance, cycle.durationMillis)
+                        offset.snapTo(0f)
+                    }
+                } finally {
+                    if (focusedArtist == null) offset.snapTo(0f)
                 }
-            } finally {
-                if (focusedArtist == null) offset.snapTo(0f)
             }
         }
     }
