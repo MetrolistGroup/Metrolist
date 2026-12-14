@@ -312,6 +312,8 @@ class ForeignLibraryImportTest {
                         """INSERT INTO local_playlist VALUES (1,'Mix','["aaaaaaaaaaa","aaaaaaaaaaa"]','https://img/cover','VLPLmix')""",
                         """INSERT INTO local_playlist VALUES (2,'Mix','["bbbbbbbbbbb","aaaaaaaaaaa"]',NULL,'VLPLother')""",
                         """INSERT INTO local_playlist VALUES (3,'Mix','["bbbbbbbbbbb"]',NULL,NULL)""",
+                        """INSERT INTO local_playlist VALUES (4,'Mix','["aaaaaaaaaaa","bbbbbbbbbbb"]',NULL,'VLPLmix')""",
+                        """INSERT INTO local_playlist VALUES (5,'Mix','["aaaaaaaaaaa"]',NULL,NULL)""",
                     ),
                 )
             val library = read(source)
@@ -323,12 +325,17 @@ class ForeignLibraryImportTest {
                 database.importForeignLibrary(library) {}
                 database.importForeignLibrary(library.copy(playlists = library.playlists.reversed())) {}
                 val copies = dao.allPlaylists().first()
-                assertEquals(3, copies.size)
+                assertEquals(5, copies.size)
                 assertTrue(copies.all { it.isLocal && it.isEditable && it.browseId == null })
                 val mix = copies.single { it.thumbnailUrl == "https://img/cover" }
                 assertEquals(listOf("aaaaaaaaaaa", "aaaaaaaaaaa"), playlistSongIds(database, mix.id))
                 assertEquals(
-                    setOf(listOf("bbbbbbbbbbb", "aaaaaaaaaaa"), listOf("bbbbbbbbbbb")),
+                    setOf(
+                        listOf("bbbbbbbbbbb", "aaaaaaaaaaa"),
+                        listOf("bbbbbbbbbbb"),
+                        listOf("aaaaaaaaaaa", "bbbbbbbbbbb"),
+                        listOf("aaaaaaaaaaa"),
+                    ),
                     copies.filterNot { it.id == mix.id }.map { playlistSongIds(database, it.id) }.toSet(),
                 )
 
@@ -338,9 +345,13 @@ class ForeignLibraryImportTest {
                 val remote = PlaylistEntity(name = "Mix", browseId = "PLlegacy", isLocal = false)
                 dao.insert(remote)
                 val expanded =
-                    library.playlists.single { it.browseId == "PLmix" }.copy(browseId = "PLlegacy", songIds = List(3) { video.id })
-                database.importForeignLibrary(library.copy(playlists = listOf(expanded))) {}
-                assertEquals(5, dao.allPlaylists().first().size)
+                    library.playlists.single { it.sourceLocalId == 1L }.copy(browseId = "PLlegacy", songIds = List(3) { video.id })
+                val other = library.playlists.single { it.sourceLocalId == 4L }.copy(browseId = "PLlegacy")
+                database.importForeignLibrary(library.copy(playlists = listOf(expanded, other))) {}
+                database.importForeignLibrary(library.copy(playlists = listOf(other, expanded))) {}
+                val previousIds = copies.map { it.id } + legacy.id + remote.id
+                val added = dao.allPlaylists().first().single { it.id !in previousIds }
+                assertEquals(other.songIds, playlistSongIds(database, added.id))
                 assertEquals(expanded.songIds, playlistSongIds(database, legacy.id))
                 assertTrue(playlistSongIds(database, remote.id).isEmpty())
             }
@@ -413,8 +424,8 @@ class ForeignLibraryImportTest {
         assertEquals(listOf(ForeignArtist(null, "C")), disliked.artists)
         assertEquals(
             listOf(
-                ForeignPlaylist("Mine", null, listOf("aaaaaaaaaaa", "bbbbbbbbbbb"), isEditable = true, localCopy = true),
-                ForeignPlaylist("Imported", "PLimported", emptyList(), isEditable = true, localCopy = true),
+                ForeignPlaylist("Mine", null, listOf("aaaaaaaaaaa", "bbbbbbbbbbb"), isEditable = true, localCopy = true, sourceLocalId = 1),
+                ForeignPlaylist("Imported", "PLimported", emptyList(), isEditable = true, localCopy = true, sourceLocalId = 2),
             ),
             library.playlists,
         )
@@ -491,7 +502,7 @@ class ForeignLibraryImportTest {
             assertEquals(1700000000000, song.likedAt)
             assertEquals(
                 listOf(
-                    ForeignPlaylist("Local", null, listOf("aaaaaaaaaaa"), true, localCopy = true),
+                    ForeignPlaylist("Local", null, listOf("aaaaaaaaaaa"), true, localCopy = true, sourceLocalId = 1),
                     ForeignPlaylist("Saved", "PLsaved", listOf("aaaaaaaaaaa")),
                 ),
                 library.playlists,

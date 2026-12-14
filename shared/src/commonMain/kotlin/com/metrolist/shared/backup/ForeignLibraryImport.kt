@@ -90,6 +90,7 @@ data class ForeignPlaylist(
     val isEditable: Boolean = false,
     // The source app kept its own editable copy, so the import stays local even when it records a YouTube ID.
     val localCopy: Boolean = false,
+    val sourceLocalId: Long? = null,
     val description: String? = null,
     val createdAt: Long? = null,
     val updatedAt: Long? = null,
@@ -396,13 +397,15 @@ private fun SQLiteConnection.readViMusic(
     val playlists =
         rows("SELECT * FROM ${n.playlist}") { row ->
             val editable = (row.long("isEditable") ?: row.long("editable"))?.let { it == 1L }
+            val id = row.long("id")
             ForeignPlaylist(
                 name = row.text("name").orEmpty(),
                 browseId = row.text(n.browseId).playlistBrowseId(),
-                songIds = members[row.long("id")].orEmpty(),
+                songIds = members[id].orEmpty(),
                 isEditable = editable != false,
                 // ViMusic has no editable column and keeps every playlist, even YouTube imports, as a local copy.
                 localCopy = editable == null,
+                sourceLocalId = id.takeIf { editable == null },
                 thumbnailUrl = row.text("thumbnail").remoteArtwork(),
             )
         }
@@ -569,18 +572,20 @@ private fun SQLiteConnection.readSimpMusic(tables: Map<String, Set<String>>): Fo
     }
     val localPlaylists =
         rows("SELECT * FROM local_playlist") { row ->
+            val id = row.long("id")
             ForeignPlaylist(
                 name = row.text("title").orEmpty(),
                 browseId = row.text("youtubePlaylistId").playlistBrowseId(),
                 songIds =
                     if (hasPlaylistMap) {
-                        members[row.long("id")].orEmpty()
+                        members[id].orEmpty()
                     } else {
                         jsonStrings(row.text("tracks")).filterNotNull()
                     },
                 thumbnailUrl = row.text("thumbnail").remoteArtwork(),
                 isEditable = true,
                 localCopy = true,
+                sourceLocalId = id,
             )
         }
     val savedPlaylists =
@@ -771,39 +776,36 @@ suspend fun MusicDatabase.importForeignLibrary(
             playCount++
         }
         if (playCount > 0 && library.plays.any { it.playTimeKnown }) dao.repairSongPlayTimes()
+        val matchedLegacyCopies = mutableSetOf<String>()
         library.playlists.forEach { source ->
             val name = source.name.trim().ifEmpty { source.browseId ?: return@forEach }
             val songIds = source.songIds.filter(imported::contains)
-            // Keep the source identity across imports without linking the local copy to YouTube.
+            val remoteId = source.browseId.takeUnless { source.localCopy }
+            // Different databases can reuse the same numeric row IDs for unrelated playlists.
             val copyId =
-                source.browseId?.takeIf { source.localCopy }?.let {
-                    PlaylistEntity.IMPORTED_COPY_PREFIX + "${library.family}:$it".encodeUtf8().sha256().hex()
+                source.sourceLocalId?.let { id ->
+                    val origin = source.browseId?.let { "youtube:$it" } ?: "local:$name"
+                    val key = "${library.family}:$id:$origin"
+                    PlaylistEntity.IMPORTED_COPY_PREFIX + key.encodeUtf8().sha256().hex()
                 }
             val existing =
-                when {
-                    source.browseId == null -> {
-                        dao.findEditableLocalPlaylistByName(name)
-                    }
-
-                    copyId != null -> {
-                        val copy = dao.findImportedPlaylistCopy(copyId, name, source.browseId)
-                        if (copy != null && (!copy.isLocal || !copy.isEditable)) return@forEach
-                        copy
-                    }
-
-                    else -> {
-                        if (dao.findRemotePlaylistEntities(source.browseId).isNotEmpty()) return@forEach
-                        null
-                    }
+                if (remoteId == null) {
+                    val copy = dao.findImportedPlaylistCopy(copyId, name, source.browseId)
+                    if (copy != null && copy.id == copyId && (!copy.isLocal || !copy.isEditable)) return@forEach
+                    // A legacy row has no source row ID and can only represent one copy.
+                    copy?.takeIf { copyId == null || it.id == copyId || matchedLegacyCopies.add(it.id) }
+                } else {
+                    if (dao.findRemotePlaylistEntities(remoteId).isNotEmpty()) return@forEach
+                    null
                 }
             val target =
                 existing ?: PlaylistEntity(
                     id = copyId ?: PlaylistEntity.generatePlaylistId(),
                     name = name,
-                    browseId = source.browseId.takeUnless { source.localCopy },
-                    isEditable = source.browseId == null || source.isEditable || source.localCopy,
-                    isLocal = source.browseId == null || source.localCopy,
-                    remoteSongCount = songIds.size.takeIf { source.browseId != null && !source.localCopy },
+                    browseId = remoteId,
+                    isEditable = remoteId == null || source.isEditable,
+                    isLocal = remoteId == null,
+                    remoteSongCount = songIds.size.takeIf { remoteId != null },
                     thumbnailUrl = source.thumbnailUrl ?: songIds.firstNotNullOfOrNull { sourceSongs[it]?.thumbnailUrl },
                     description = source.description,
                     createdAt = (source.createdAt ?: now).timestamp(),
