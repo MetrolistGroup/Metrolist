@@ -854,6 +854,7 @@
         <item quantity="two">%1$d רצועות</item>
         <item quantity="few">%1$d треки</item>
         <item quantity="many">%1$d треків</item>
+        <item quantity="other">%1$d 首曲目</item>
     </plurals>
     <string name="lyrics_offset_in_sync"></string>
     <string name="subtitle_text_size"></string>
@@ -1195,6 +1196,7 @@
         <item quantity="two">יובאו %1$d רצועות</item>
         <item quantity="few">Імпортовано %1$d треки</item>
         <item quantity="many">Імпортовано %1$d треків</item>
+        <item quantity="other">已匯入 %1$d 首曲目</item>
     </plurals>
     <string name="export_as_format"></string>
     <string name="statistics_share"></string>
@@ -1538,6 +1540,7 @@
         <item quantity="two">%1$d פלייליסטים</item>
         <item quantity="few">%1$d плейлисти</item>
         <item quantity="many">%1$d плейлистів</item>
+        <item quantity="other">%1$d 個播放清單</item>
     </plurals>
     <string name="choose_cover_image"></string>
     <string name="settings_floating_search_description"></string>
@@ -1790,6 +1793,7 @@
         <item quantity="two">נבחרו %1$d פלייליסטים</item>
         <item quantity="few">Вибрано %1$d плейлисти</item>
         <item quantity="many">Вибрано %1$d плейлистів</item>
+        <item quantity="other">已選取 %1$d 個播放清單</item>
     </plurals>
     <string name="appearance_navigation_tabs">導覽分頁</string>
     <string name="thumbnail"></string>
@@ -1816,6 +1820,7 @@
         <item quantity="two">%1$d פרופילים</item>
         <item quantity="few">%1$d профілі</item>
         <item quantity="many">%1$d профілів</item>
+        <item quantity="other">%1$d 個設定檔</item>
     </plurals>
     <string name="uploaded_songs_subtitle"></string>
     <string name="device_connect_signed_out_pairing"></string>
@@ -2178,6 +2183,7 @@
         <item quantity="two">%1$d אמנים חסומים</item>
         <item quantity="few">Заблоковано %1$d виконавців</item>
         <item quantity="many">Заблоковано %1$d виконавців</item>
+        <item quantity="other">已封鎖 %1$d 位藝人</item>
     </plurals>
     <string name="updates_status_current"></string>
     <string name="song_liked"></string>
@@ -2606,4 +2612,5 @@
     <string name="appearance_swipe_song_gesture_queue_description">將歌曲滑向起始側即可從佇列中移除，即使已鎖定也適用</string>
     <string name="open_lyrics_settings">歌詞設定</string>
     <string name="lyrics_active_line_above_artwork">歌詞顯示於封面之上</string>
+    <string name="clearing_search_history_progress">正在清除搜尋記錄… 已向 YouTube Music 提交 %1$d 筆刪除請求</string>
 </resources>
