@@ -38,7 +38,18 @@ class MlxParserTest {
                   {"text":"Echo","start_ms":17113,"end_ms":17930,"bg":true}
                 ]},
                 {"time_ms":19600,"agent":"v2","text":"Next line"},
-                {"time_ms":19600,"agent":"v1","text":"朝","romanized":"asa"}
+                {"time_ms":19600,"agent":"v1","text":"朝","romanized":"asa"},
+                {"time_ms":101484,"end_time_ms":103997,"agent":"v1","text":"난 사탕을 Baby (Baby)","words":[
+                  {"text":"난 ","start_ms":101484,"end_ms":101673},
+                  {"text":"사탕을 ","start_ms":101673,"end_ms":102280},
+                  {"text":"Baby ","start_ms":102847,"end_ms":103609},
+                  {"text":"(Baby)","start_ms":103414,"end_ms":103997,"bg":true}
+                ],"romanized":"nan sa tang eul Baby (Baby)","romanized_words":[
+                  {"text":"nan ","start_ms":101484,"end_ms":101673},
+                  {"text":"sa tang eul ","start_ms":101673,"end_ms":102280},
+                  {"text":"Baby ","start_ms":102847,"end_ms":103609},
+                  {"text":"(Baby)","start_ms":103414,"end_ms":103997,"bg":true}
+                ]}
               ]
             }
             """.trimIndent()
@@ -56,9 +67,14 @@ class MlxParserTest {
         assertEquals(17.194, words.first().endTime)
         assertEquals(17.327, words[1].startTime)
         assertTrue(words.last().isBackground)
-        assertEquals(19_600L, document.lines.last().time)
-        assertEquals("v1", document.lines.last().agent)
-        assertEquals(listOf(null, null, "asa"), document.lines.map { it.romanizedText })
+        assertEquals(19_600L, document.lines[2].time)
+        assertEquals("v1", document.lines[2].agent)
+        assertEquals(listOf(null, null, "asa", "nan sa tang eul Baby"), document.lines.map { it.romanizedText })
+        val romanWords = requireNotNull(document.lines.last().romanizedWords)
+        assertEquals(listOf("nan", "sa tang eul", "Baby", "(Baby)"), romanWords.map { it.text.trim() })
+        assertEquals(101.673, romanWords[1].startTime)
+        assertEquals(102.28, romanWords[1].endTime)
+        assertTrue(romanWords.last().isBackground)
     }
 
     @Test

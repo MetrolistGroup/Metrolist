@@ -87,11 +87,24 @@ internal fun limusicToMlx(
         }
         // MLX pairs simultaneous lines by occurrence. Only pad earlier gaps at this timestamp.
         val time = start ?: 0L
-        if (line.romanized.isNullOrBlank()) {
+        val romanWords = line.romanizedWords.orEmpty()
+        check(romanWords.all { it.start >= 0 && it.end >= it.start }) { "Invalid Limusic romanized word timing" }
+        if (line.romanized.isNullOrBlank() && romanWords.isEmpty()) {
             skippedReadings[time] = (skippedReadings[time] ?: 0) + 1
         } else {
             repeat(skippedReadings.remove(time) ?: 0) { builder.romanLine(time, "") }
-            builder.romanLine(time, line.romanized)
+            if (start != null && end != null && romanWords.isNotEmpty()) {
+                val (backing, lead) = romanWords.partition { it.bg }
+                builder.romanLine(
+                    start,
+                    end,
+                    line.agent,
+                    words = lead.ifEmpty { backing }.map { it.toMlxWord() },
+                    backgroundWords = backing.takeIf { lead.isNotEmpty() }?.map { it.toMlxWord() },
+                )
+            } else {
+                builder.romanLine(time, line.romanized?.takeIf(String::isNotBlank) ?: romanWords.joinToString("") { it.text })
+            }
         }
     }
     return builder.build()
@@ -114,6 +127,7 @@ private data class LimusicLine(
     val words: List<LimusicWord>? = null,
     val agent: String? = null,
     val romanized: String? = null,
+    @SerialName("romanized_words") val romanizedWords: List<LimusicWord>? = null,
 )
 
 @Serializable
