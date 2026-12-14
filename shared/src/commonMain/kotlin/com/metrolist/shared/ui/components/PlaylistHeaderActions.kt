@@ -21,9 +21,11 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.ToggleButton
-import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -49,29 +51,49 @@ fun PlaylistHeaderActions(
     onFavorite: (() -> Unit)?,
     buttonHeight: Dp,
 ) {
+    // Spotify layout: the heart on the left, shuffle and a large round play button on the right.
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (showPlayback) {
-            HeaderPlaybackButtons(onPlayAll, onShuffle, playLabel, shuffleLabel, buttonHeight, Modifier.weight(1f))
-        } else {
-            Spacer(Modifier.weight(1f))
-        }
         if (onFavorite != null) {
-            ToggleButton(
-                checked = isFavorite,
-                onCheckedChange = { onFavorite() },
-                modifier = Modifier.height(buttonHeight).width(48.dp).tvFocusHighlight(CircleShape),
-                shapes = ToggleButtonDefaults.shapesFor(buttonHeight).withStaticCorners(),
-                contentPadding = PaddingValues(0.dp),
+            IconButton(
+                onClick = onFavorite,
+                modifier = Modifier.size(48.dp).tvFocusHighlight(CircleShape),
             ) {
                 Icon(
                     if (isFavorite) MetrolistIcons.Filled.Favorite else MetrolistIcons.Default.FavoriteBorder,
                     stringResource(if (isFavorite) Res.string.remove_from_favorites else Res.string.add_to_favorites),
-                    Modifier.size(20.dp),
+                    Modifier.size(28.dp),
+                    tint = if (isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
+        }
+        Spacer(Modifier.weight(1f))
+        if (showPlayback) {
+            IconButton(
+                onClick = onShuffle,
+                modifier = Modifier.size(48.dp).tvFocusHighlight(CircleShape),
+            ) {
+                Icon(
+                    MetrolistIcons.Rounded.Shuffle,
+                    shuffleLabel,
+                    Modifier.size(28.dp),
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            }
+            FilledIconButton(
+                onClick = onPlayAll,
+                shape = CircleShape,
+                colors =
+                    IconButtonDefaults.filledIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                    ),
+                modifier = Modifier.size(maxOf(buttonHeight, 56.dp)).tvFocusHighlight(CircleShape),
+            ) {
+                Icon(MetrolistIcons.Default.PlayArrow, playLabel, Modifier.size(32.dp))
             }
         }
     }
