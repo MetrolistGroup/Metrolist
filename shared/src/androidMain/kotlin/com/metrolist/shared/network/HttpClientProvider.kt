@@ -1,5 +1,6 @@
 package com.metrolist.shared.network
 
+import okhttp3.Authenticator
 import okhttp3.Cache
 import okhttp3.OkHttpClient
 import java.io.File
@@ -12,3 +13,5 @@ internal actual fun apiOkHttpClient(): OkHttpClient =
         .build()
 
 internal actual fun platformTrustManager(): X509TrustManager? = null
+
+internal actual fun systemProxyAuthenticator(): Authenticator = Authenticator.NONE
