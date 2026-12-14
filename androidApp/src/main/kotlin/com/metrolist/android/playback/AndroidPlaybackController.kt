@@ -102,6 +102,10 @@ class AndroidPlaybackController(
         source: PlaybackSeekSource,
     ) = connection.seekTo(positionMs, source)
 
+    override val canSkipNext get() = connection.canSkipNext.value
+    override val canSkipNextFlow get() = connection.canSkipNext
+    override val podcastSeekActive get() = connection.podcastSeekActive
+
     override fun skipToNext() = connection.skipToNext()
 
     override fun skipToPrevious() = connection.skipToPrevious()

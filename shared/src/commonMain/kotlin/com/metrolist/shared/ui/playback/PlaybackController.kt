@@ -160,6 +160,8 @@ interface PlaybackController {
         seekTo(positionMs)
     }
 
+    val podcastSeekActive: StateFlow<Boolean>? get() = null
+
     fun skipToNext()
 
     fun skipToPrevious()

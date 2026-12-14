@@ -196,6 +196,8 @@ class PlaybackControllerPlayerSession(
 
     override fun setPlaybackSpeed(speed: Float) = controller.setPlaybackSpeed(speed)
 
+    override val podcastSeekActive get() = controller.podcastSeekActive
+
     override fun skipToNext() = controller.skipToNext()
 
     override fun skipToPrevious() = controller.skipToPrevious()
