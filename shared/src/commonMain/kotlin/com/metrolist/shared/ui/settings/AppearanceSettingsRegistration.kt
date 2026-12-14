@@ -39,7 +39,6 @@ import com.metrolist.shared.settings.isDesktopMac
 import com.metrolist.shared.settings.normalizeDefaultOpenTab
 import com.metrolist.shared.settings.updateDefaultOpenTab
 import com.metrolist.shared.ui.icons.MetrolistIcons
-import com.metrolist.shared.ui.sound.playMetroHonk
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
@@ -794,9 +793,6 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                             else -> SliderStyle.valueOf(selected)
                         }
                     settings.sliderStyle = newStyle
-                    if (newStyle == SliderStyle.METRO) {
-                        playMetroHonk()
-                    }
                 }
                 inlineSlider(
                     id = "sliderThickness",
@@ -816,7 +812,6 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                         checked = selectedSliderStyle == SliderStyle.METRO,
                     ) { enabled ->
                         settings.sliderStyle = if (enabled) SliderStyle.METRO else SliderStyle.DEFAULT
-                        if (enabled) playMetroHonk()
                     }
                 }
             }
