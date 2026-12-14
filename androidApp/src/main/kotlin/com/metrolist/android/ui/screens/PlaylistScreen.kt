@@ -159,6 +159,7 @@ import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.SongSelectionControls
 import com.metrolist.shared.ui.components.images.AsyncImage
+import com.metrolist.shared.ui.components.isHiddenByAiLabel
 import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
@@ -1366,6 +1367,7 @@ private fun AddSongResultRow(
     song: SongItem,
     onClick: () -> Unit,
 ) {
+    if (song.isHiddenByAiLabel()) return
     Surface(
         onClick = onClick,
         color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.7f),

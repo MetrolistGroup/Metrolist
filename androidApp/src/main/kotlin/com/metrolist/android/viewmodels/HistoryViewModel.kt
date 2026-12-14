@@ -191,7 +191,7 @@ class HistoryViewModel internal constructor(
             viewModelScope.launch {
                 try {
                     val selected = readIds(query)
-                    _uiState.value = _uiState.value.copy(selectedIds = selected)
+                    _uiState.value = _uiState.value.copy(selectedIds = selected + _uiState.value.selectedIds.intersect(ids))
                 } catch (error: CancellationException) {
                     throw error
                 } catch (_: Exception) {

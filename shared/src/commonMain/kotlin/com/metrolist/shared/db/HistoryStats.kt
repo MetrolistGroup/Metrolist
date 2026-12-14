@@ -10,6 +10,7 @@ import com.metrolist.shared.model.HistorySortMode
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.SortDirection
 import com.metrolist.shared.model.filterAndSortHistory
+import com.metrolist.shared.settings.AiSongLabels
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.utils.md5Hex
@@ -209,12 +210,15 @@ internal val HISTORY_EXCLUSION_TRIGGERS: Map<String, String> =
 private suspend fun <T> MusicDatabase.withHistoryStatExclusions(
     sinceMs: Long = Long.MIN_VALUE,
     untilMs: Long = Long.MAX_VALUE,
+    excludeAiSongs: Boolean = true,
     block: suspend () -> T,
 ): T =
     withDatabaseTransaction {
         installHistoryExclusionInvalidation()
         val artists = BlockedContent.artists()
-        val songIds = BlockedContent.songIds()
+        // The exclusion table persists. Never write IDs from browsing unless they are already in history.
+        val tagged = if (excludeAiSongs) AiSongLabels.hiddenIds.chunked(999).flatMap { dao().playedSongIds(it) } else emptyList()
+        val songIds = BlockedContent.songIds() + tagged
         val blocklist = Json.encodeToString(listOf(Json.encodeToString(artists), Json.encodeToString(songIds.sorted())))
         val prepared = dao().historyExclusionScope()?.let { Json.decodeFromString<HistoryExclusionScope>(it) }
         if (prepared != null && prepared.blocklist == blocklist && prepared.sinceMs <= sinceMs && prepared.untilMs >= untilMs) {
@@ -599,12 +603,7 @@ private suspend fun MusicDatabase.statisticsSnapshot(
             val storedMetadata = artistMetadata(stored)
             val allGroups = if (lastFm.isEmpty()) stored else statGroups(sinceMs, untilMs, catalogArtistIds, includeExcluded = true)
             val visibleGroups = if (lastFm.isEmpty()) stored else statGroups(sinceMs, untilMs, catalogArtistIds)
-            val blockedSongs = if (lastFm.isEmpty()) emptyList() else dao().getSongsByIds(BlockedContent.songIds().toList())
-            val excludedNames =
-                blockedSongs
-                    .flatMap { song ->
-                        (song.artists.map { it.name } + song.artists.joinToString(", ") { it.name }).map { song.title to it }
-                    }.toSet()
+            val excludedNames = if (lastFm.isEmpty()) emptySet() else excludedLastFmNames()
             // Excluded songs need their own artist credits so a scrobble naming one guest artist still matches them.
             val allMetadata = if (lastFm.isEmpty()) storedMetadata else artistMetadata(allGroups)
             val merged = mergeLastFmHistory(stored, lastFm, storedMetadata, allMetadata, allGroups, visibleGroups, excludedNames)
@@ -660,6 +659,24 @@ data class HistorySongCount(
     val songId: String,
     val playCount: Int,
 )
+
+private suspend fun MusicDatabase.excludedLastFmNames(): Set<Pair<String, String>> {
+    val blockedIds = BlockedContent.songIds() + AiSongLabels.hiddenIds
+    if (blockedIds.isEmpty()) return emptySet()
+    return buildSet {
+        for (song in dao().getSongsByIds(blockedIds.toList())) {
+            for (artist in song.artists) add(song.title to artist.name)
+            add(song.title to song.artists.joinToString(", ") { it.name })
+        }
+        // Last.fm can retain an earlier title or credit from a play outside the selected period.
+        for (snapshot in dao().excludedHistorySnapshotNames()) {
+            add(snapshot.title to snapshot.artists)
+            snapshot.artistNamesJson?.let { names ->
+                for (artist in Json.decodeFromString<List<String>>(names)) add(snapshot.title to artist)
+            }
+        }
+    }
+}
 
 private data class LastFmMerge(
     val groups: List<HistoryStatGroup>,
@@ -923,11 +940,12 @@ internal suspend fun MusicDatabase.visibleHistoryRows(
     direction: SortDirection = SortDirection.DESCENDING,
     offset: Int = 0,
     preserveUnicodeOrder: Boolean = false,
+    excludeAiSongs: Boolean = true,
 ): List<StoredHistoryRow> {
     require(limit >= 0 && offset >= 0)
     if (limit == 0) return emptyList()
     return withContext(Dispatchers.Default) {
-        withHistoryStatExclusions(sinceMs ?: Long.MIN_VALUE, untilMs ?: Long.MAX_VALUE) {
+        withHistoryStatExclusions(sinceMs ?: Long.MIN_VALUE, untilMs ?: Long.MAX_VALUE, excludeAiSongs) {
             // Values here are typed integers; keep the range explicit so SQLite seeks to the cursor.
             val cursor =
                 before
@@ -1053,15 +1071,29 @@ suspend fun MusicDatabase.visibleHistoryPage(
     catalogArtistIds: Boolean = false,
     preserveUnicodeOrder: Boolean = false,
 ): List<StoredHistoryRow> =
-    visibleHistoryRows(limit, null, null, null, catalogArtistIds, query, sortMode, direction, offset, preserveUnicodeOrder)
+    // HistoryContent hides tagged rows after paging so new labels cannot shift the next offset.
+    visibleHistoryRows(
+        limit,
+        null,
+        null,
+        null,
+        catalogArtistIds,
+        query,
+        sortMode,
+        direction,
+        offset,
+        preserveUnicodeOrder,
+        excludeAiSongs = false,
+    )
 
 suspend fun MusicDatabase.visibleHistoryIds(
     query: String,
     catalogArtistIds: Boolean = false,
     preserveUnicodeOrder: Boolean = false,
+    excludeAiSongs: Boolean = true,
 ): Set<Long> =
     withContext(Dispatchers.Default) {
-        withHistoryStatExclusions {
+        withHistoryStatExclusions(excludeAiSongs = excludeAiSongs) {
             val accountKey = visibleHistoryAccountKey()
             val context = currentCoroutineContext()
             if (query.isNotBlank()) {
@@ -1107,6 +1139,12 @@ suspend fun MusicDatabase.historyHasRemoteTokens(ids: Set<Long>): Boolean =
 
 data class HistorySnapshotCredit(
     val songId: String,
+    val artists: String,
+    val artistNamesJson: String?,
+)
+
+data class HistorySnapshotNames(
+    val title: String,
     val artists: String,
     val artistNamesJson: String?,
 )

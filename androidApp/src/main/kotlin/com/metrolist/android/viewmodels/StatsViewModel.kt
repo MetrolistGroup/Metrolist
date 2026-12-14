@@ -11,6 +11,7 @@ import com.metrolist.shared.db.HistoryStatGroup
 import com.metrolist.shared.db.HistoryStatisticsSnapshot
 import com.metrolist.shared.db.HistorySyncOutcome
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.ui.screens.StatisticsPeriod
 import com.metrolist.shared.ui.statistics.StatisticsDateRange
 import com.metrolist.shared.ui.statistics.StatisticsPeriodMode
@@ -23,6 +24,8 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.dropWhile
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -113,13 +116,24 @@ class StatsViewModel internal constructor(
                 try {
                     val (sinceMs, untilMs) = period.epochRange(dateRange, clock, mode = mode)
 
+                    val initialVersion = BlockedContent.version.value
                     var recent = loadRecent()
                     showSnapshot(loadSnapshot(sinceMs, untilMs, emptyList()), period, mode, dateRange, recent)
                     // Run Last.fm and YouTube history sync concurrently so local numbers show first
                     // and neither source blocks the other.
                     var lastFm = emptyList<LastFmListen>()
                     val publishMutex = Mutex()
+
+                    suspend fun reloadLocalStats() {
+                        publishMutex.withLock {
+                            recent = loadRecent()
+                            showSnapshot(loadSnapshot(sinceMs, untilMs, lastFm), period, mode, dateRange, recent)
+                        }
+                    }
                     coroutineScope {
+                        launch {
+                            BlockedContent.version.dropWhile { it == initialVersion }.collectLatest { reloadLocalStats() }
+                        }
                         launch {
                             val loaded = loadLastFm(sinceMs, untilMs)
                             if (loaded.isNotEmpty()) {
@@ -139,11 +153,7 @@ class StatsViewModel internal constructor(
                                     HistorySyncOutcome.FAILED
                                 }
                             if (outcome == HistorySyncOutcome.UPDATED || outcome == HistorySyncOutcome.SKIPPED) {
-                                val refreshedRecent = loadRecent()
-                                publishMutex.withLock {
-                                    recent = refreshedRecent
-                                    showSnapshot(loadSnapshot(sinceMs, untilMs, lastFm), period, mode, dateRange, recent)
-                                }
+                                reloadLocalStats()
                             }
                         }
                     }

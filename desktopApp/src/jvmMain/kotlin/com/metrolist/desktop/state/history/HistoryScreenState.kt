@@ -28,7 +28,7 @@ class HistoryScreenState(
         HistorySortMode,
         SortDirection,
     ) -> List<HistoryEntry> = HistoryRepository::getHistoryPage,
-    private val readIds: suspend (String) -> Set<Long> = HistoryRepository::getVisibleHistoryIds,
+    private val readIds: suspend (query: String, excludeAiSongs: Boolean) -> Set<Long> = HistoryRepository::getVisibleHistoryIds,
     private val deleteHistory: suspend (
         Set<Long>,
         Boolean,
@@ -197,7 +197,7 @@ class HistoryScreenState(
     private suspend fun reconcileSelection(query: String) {
         while (query == debouncedQuery && selectedIds.isNotEmpty()) {
             val revision = selectionRevision
-            val ids = readIds(query)
+            val ids = readIds(query, false)
             currentCoroutineContext().ensureActive()
             if (query != debouncedQuery) return
             if (revision == selectionRevision) {
@@ -225,11 +225,11 @@ class HistoryScreenState(
             val query = debouncedQuery
             selectionJob =
                 scope.launch {
-                    val allIds = withContext(Dispatchers.IO) { readIds(query) }
+                    val allIds = withContext(Dispatchers.IO) { readIds(query, true) }
                     currentCoroutineContext().ensureActive()
                     if (query == debouncedQuery) {
                         selectionRevision++
-                        selectedIds = allIds
+                        selectedIds = allIds + selectedIds.intersect(ids)
                     }
                 }
         }
