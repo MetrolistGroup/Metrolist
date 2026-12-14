@@ -16,18 +16,20 @@ import okhttp3.Route
 import java.net.InetSocketAddress
 import java.util.Base64
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Answers Negotiate and NTLM proxy challenges as the logged-on Windows user through SSPI, as browsers do.
  * NTLM needs two 407 rounds on one connection, so an unfinished handshake waits under the header it sent.
+ * Concurrent connections can send identical first tokens; their waiting handshakes are interchangeable, so they queue.
  */
 internal object WindowsProxyAuthenticator : Authenticator {
     private const val PROXY_AUTHORIZATION = "Proxy-Authorization"
     private val schemes = listOf("Negotiate", "NTLM")
     private val handshakeTimeoutNanos = TimeUnit.MINUTES.toNanos(1)
-    private val pending = ConcurrentHashMap<String, Handshake>()
+    private val pending = ConcurrentHashMap<String, ConcurrentLinkedQueue<Handshake>>()
 
     override fun authenticate(
         route: Route?,
@@ -37,7 +39,7 @@ internal object WindowsProxyAuthenticator : Authenticator {
         val sent = response.request.header(PROXY_AUTHORIZATION)
         val challenges = response.challenges()
         val handshake =
-            sent?.let { pending.remove(it) }
+            sent?.let(::takePending)
                 ?: run {
                     // The proxy rejected a finished handshake; starting over would loop until OkHttp's attempt limit.
                     if (sent != null && schemes.any { sent.startsWith("$it ", ignoreCase = true) }) return null
@@ -73,7 +75,7 @@ internal object WindowsProxyAuthenticator : Authenticator {
                 return null
             }
         val header = "${handshake.scheme} ${Base64.getEncoder().encodeToString(token)}"
-        if (handshake.complete) handshake.close() else pending[header] = handshake
+        if (handshake.complete) handshake.close() else putPending(header, handshake)
         return response.request
             .newBuilder()
             .header(PROXY_AUTHORIZATION, header)
@@ -94,11 +96,30 @@ internal object WindowsProxyAuthenticator : Authenticator {
             null
         }
 
+    private fun takePending(header: String): Handshake? {
+        var taken: Handshake? = null
+        pending.computeIfPresent(header) { _, queue ->
+            taken = queue.poll()
+            queue.takeUnless { it.isEmpty() }
+        }
+        return taken
+    }
+
+    private fun putPending(
+        header: String,
+        handshake: Handshake,
+    ) {
+        pending.compute(header) { _, queue -> (queue ?: ConcurrentLinkedQueue()).apply { add(handshake) } }
+    }
+
     private fun dropStaleHandshakes() {
         val now = System.nanoTime()
-        pending.forEach { (header, handshake) ->
-            if (now - handshake.createdAt > handshakeTimeoutNanos && pending.remove(header, handshake)) {
-                handshake.close()
+        pending.keys.forEach { header ->
+            pending.computeIfPresent(header) { _, queue ->
+                queue.removeIf { handshake ->
+                    (now - handshake.createdAt > handshakeTimeoutNanos).also { stale -> if (stale) handshake.close() }
+                }
+                queue.takeUnless { it.isEmpty() }
             }
         }
     }
