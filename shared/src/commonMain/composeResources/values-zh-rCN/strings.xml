@@ -225,17 +225,17 @@
     <string name="open_github_profile">打开 GitHub 个人资料</string>
     <string name="sponsor_developer">赞助开发者</string>
     <string name="credits_license_name">许可</string>
-    <string name="credits_license_desc">Metrolist 采用 GPL-3.0 许可</string>
+    <string name="credits_license_desc">Ganda Som 采用 GPL-3.0 许可</string>
     <string name="devmode_already_active" translatable="true">开发者模式已经激活</string>
-    <string name="discord_listen_to_metrolist">收听 Metrolist</string>
+    <string name="discord_listen_to_metrolist">收听 Ganda Som</string>
     <string name="discord_login_description">连接您的 Discord 账号</string>
     <string name="discord_button1_text_default">在 YouTube Music 上收听</string>
-    <string name="discord_button2_text_default">访问 Metrolist</string>
+    <string name="discord_button2_text_default">访问 Ganda Som</string>
     <string name="discord_status_authorizing">正在授权…</string>
     <string name="discord_status_not_initialized">未初始化</string>
     <string name="discord_status_authorized">已授权</string>
     <string name="discord_error_denied">Discord 拒绝了授权。</string>
-    <string name="discord_error_connection_failed">无法连接到 Discord。Metrolist 将自动重试。</string>
+    <string name="discord_error_connection_failed">无法连接到 Discord。Ganda Som 将自动重试。</string>
     <string name="discord_error_no_browser">没有可用于打开 Discord 授权的应用。</string>
     <string name="discord_error_token_exchange_failed">令牌交换失败。请重试。</string>
     <string name="discord_error_token_refresh_failed">令牌刷新失败。请重新登录。</string>
@@ -265,8 +265,8 @@
     <string name="settings_application_about">应用与关于</string>
     <string name="settings_open_supported_links_title">打开支持的链接</string>
     <string name="settings_updates_title">更新</string>
-    <string name="settings_updates_available_description">有新的 Metrolist 更新可用</string>
-    <string name="settings_about_title">关于 Metrolist</string>
+    <string name="settings_updates_available_description">有新的 Ganda Som 更新可用</string>
+    <string name="settings_about_title">关于 Ganda Som</string>
     <string name="settings_search_placeholder">搜索设置</string>
     <string name="settings_search_no_results">未找到设置</string>
     <string name="settings_search_no_results_desc">%1$s 没有匹配项</string>
@@ -288,7 +288,7 @@
     <string name="app_icon_original">原始</string>
     <string name="app_icon_static">静态</string>
     <string name="app_font_choose">选择字体文件</string>
-    <string name="app_font_picker_desc">选择 TTF 或 OTF 文件。Metrolist 会将其复制到应用专属存储空间。</string>
+    <string name="app_font_picker_desc">选择 TTF 或 OTF 文件。Ganda Som 会将其复制到应用专属存储空间。</string>
     <string name="app_font_system">系统默认</string>
     <string name="app_font_applied">使用 %1$s</string>
     <string name="app_font_invalid">无法使用该字体。请选择有效的 TTF 或 OTF 文件，大小小于 20 MB。</string>
@@ -419,7 +419,7 @@
     <string name="animated_cover_resolution_high">高（1080p）</string>
     <string name="animated_cover_resolution_original">原始</string>
     <string name="enable_animated_covers">动态封面</string>
-    <string name="startup_error_title">Metrolist 启动错误</string>
+    <string name="startup_error_title">Ganda Som 启动错误</string>
     <string name="lyrics_show_translations">翻译</string>
     <string name="artist_latest_release">最新发行</string>
     <string name="top_tracks">热门曲目</string>
@@ -482,7 +482,7 @@
     <string name="available_devices">可用设备</string>
     <string name="no_device_connected">未连接任何设备</string>
     <string name="no_device_found">未找到设备</string>
-    <string name="no_compatible_devices">未找到兼容 Google Cast、FCast、DLNA 或 Metrolist 的设备。</string>
+    <string name="no_compatible_devices">未找到兼容 Google Cast、FCast、DLNA 或 Ganda Som 的设备。</string>
     <string name="show_player_cast_button">投放按钮</string>
     <string name="show_player_video_button">音频/视频选择器</string>
     <string name="onboarding_language_lyrics_description">选择应用语言和歌词的显示方式。</string>
@@ -552,7 +552,7 @@
     <string name="onboarding_continue_without_migration">使用空媒体库继续</string>
     <string name="onboarding_migration_recovery_description">您可以重试或使用空媒体库继续。原始数据库的恢复副本将保留在此设备上。完成设置后，您可以恢复备份。</string>
     <string name="onboarding_migration_failed">无法准备您的媒体库。您的原始数据已保留。</string>
-    <string name="onboarding_library_migrated_description">您的播放列表、历史记录、喜欢的内容和媒体库数据已在此版本的 Metrolist 中准备就绪。</string>
+    <string name="onboarding_library_migrated_description">您的播放列表、历史记录、喜欢的内容和媒体库数据已在此版本的 Ganda Som 中准备就绪。</string>
     <string name="onboarding_notifications_denied">通知已禁用。您可以稍后在 Android 应用设置中启用通知，或选择“否”以继续。</string>
     <string name="mini_player_video_prerequisite">请先在播放设置中启用“播放音乐视频”</string>
     <string name="download_folder_access_failed">无法保存此文件夹的访问权限。请选择具有读写权限的文件夹。</string>
@@ -577,9 +577,9 @@
     <string name="updates_notification_settings">Android 通知设置</string>
     <string name="widget_recognizer_open_result">打开已识别的歌曲</string>
     <string name="statistics_load_failed">无法刷新统计数据。请重试。</string>
-    <string name="desktop_platform_unsupported">Metrolist 不支持此操作系统。请使用 Windows 10 或更高版本、macOS，或 Omarchy 以外的 Linux 发行版。</string>
+    <string name="desktop_platform_unsupported">Ganda Som 不支持此操作系统。请使用 Windows 10 或更高版本、macOS，或 Omarchy 以外的 Linux 发行版。</string>
     <string name="shortcut_toggle_expanded">展开或收起播放器</string>
-    <string name="desktop_display_unavailable">Metrolist 无法连接到此会话的 X 显示服务。请在已设置 DISPLAY 的桌面会话中启动。</string>
+    <string name="desktop_display_unavailable">Ganda Som 无法连接到此会话的 X 显示服务。请在已设置 DISPLAY 的桌面会话中启动。</string>
     <string name="webkit_install_hint">内嵌登录需要 WebKitGTK 4.1（%1$s）。请使用系统包管理器安装。</string>
     <string name="webkit_install_command">使用以下命令安装：\n%1$s</string>
     <string name="webkit_appimage_hint">AppImage 版本也使用系统的 WebKitGTK 库进行登录。</string>
@@ -592,7 +592,7 @@
     <string name="video_stats_latency_value">%1$s ms</string>
     <string name="video_stats_media_stream_value">%1$s / %2$s MB（%3$s%）</string>
     <string name="video_stats_position_volume_value">%1$s | 音量：%2$s</string>
-    <string name="download_folder_unavailable">无法使用此文件夹。请选择一个可写入且系统或沙盒允许 Metrolist 访问的文件夹。</string>
+    <string name="download_folder_unavailable">无法使用此文件夹。请选择一个可写入且系统或沙盒允许 Ganda Som 访问的文件夹。</string>
     <string name="window_maximize">最大化</string>
     <string name="window_restore">还原窗口</string>
     <string name="equalizer_stream_unavailable">均衡器和前置放大器不适用于此媒体流。播放支持的歌曲时，更改将生效。</string>
@@ -605,7 +605,7 @@
     <string name="queue_youtube_history_paused_desc">请恢复听歌历史记录，以暂存离线播放记录供稍后同步</string>
     <string name="search_online_failed">无法在线搜索。请检查网络连接后重试。</string>
     <string name="search_load_more_failed">无法加载更多结果。</string>
-    <string name="discord_error_gateway_configuration">Discord 拒绝了连接配置。请更新 Metrolist 后重试。</string>
+    <string name="discord_error_gateway_configuration">Discord 拒绝了连接配置。请更新 Ganda Som 后重试。</string>
     <string name="discord_preview_buttons_adjusted">Discord 会缩短过长的按钮文字，并省略链接过长的按钮。此预览显示实际将发送的按钮。</string>
     <string name="discord_presence_status_warning">详细活动状态会向 Discord 发送“在线”状态。它可能覆盖“隐身”或“请勿打扰”，即使播放停止后也是如此。</string>
     <string name="discord_refresh_queued">状态刷新已加入队列。</string>
@@ -640,8 +640,8 @@
     <string name="theme_color_rose">玫瑰色</string>
     <string name="theme_color_red">红色</string>
     <string name="theme_color_gold">金色</string>
-    <string name="backup_unsupported_format">此版本的 Metrolist 不支持此备份格式。</string>
-    <string name="backup_unsupported_database">此版本的 Metrolist 不支持此备份中的数据库版本。</string>
+    <string name="backup_unsupported_format">此版本的 Ganda Som 不支持此备份格式。</string>
+    <string name="backup_unsupported_database">此版本的 Ganda Som 不支持此备份中的数据库版本。</string>
     <string name="backup_too_large">备份超出了支持的大小或条目数量限制。</string>
     <string name="backup_invalid_data">无法读取或验证备份。备份可能已损坏或包含不支持的数据。</string>
     <string name="search_history_removal_failed">无法清除账号的搜索历史记录。请联网后重试。</string>
@@ -654,8 +654,8 @@
     <string name="onboarding_migration_title">已找到您的 v13 媒体库</string>
     <string name="onboarding_migration_description">我们找到了独立版 Metrolist 的数据库。您可以就地迁移播放列表、历史记录、喜欢的内容和媒体库数据。如果迁移失败，您可以恢复原始数据库。</string>
     <string name="onboarding_migration_complete_title">您的账号已迁移</string>
-    <string name="onboarding_migration_complete_description">您的账号、播放列表、历史记录、喜欢的内容和媒体库数据已在此版本的 Metrolist 中准备就绪。</string>
-    <string name="onboarding_crash_reports_title">帮助改进 Metrolist</string>
+    <string name="onboarding_migration_complete_description">您的账号、播放列表、历史记录、喜欢的内容和媒体库数据已在此版本的 Ganda Som 中准备就绪。</string>
+    <string name="onboarding_crash_reports_title">帮助改进 Ganda Som</string>
     <string name="onboarding_crash_reports_description">您可以选择通过 Sentry 分享诊断信息，帮助我们发现并修复问题。您随时都可以在设置中更改此选项。</string>
     <string name="onboarding_notifications_title">允许通知</string>
     <string name="onboarding_notifications_description">启用播放和下载提醒。</string>
@@ -671,10 +671,10 @@
     <string name="onboarding_finish_title">一切就绪</string>
     <string name="onboarding_finish_description">设置已完成。开始收听，或先导入您的账号和数据。</string>
     <string name="onboarding_restore_backup">从备份恢复</string>
-    <string name="onboarding_settings_hint">从右上角菜单打开设置，即可自定义 Metrolist。</string>
+    <string name="onboarding_settings_hint">从右上角菜单打开设置，即可自定义 Ganda Som。</string>
     <string name="onboarding_no_saved_accounts">未找到已关联的账号。</string>
     <string name="onboarding_account_picture">%1$s 的头像</string>
-    <string name="onboarding_backup_picker_title">恢复 Metrolist 备份</string>
+    <string name="onboarding_backup_picker_title">恢复 Ganda Som 备份</string>
     <string name="onboarding_backup_picker_error">无法打开备份选择器：%1$s</string>
     <string name="onboarding_backup_restore_failed">恢复失败：%1$s</string>
     <string name="new_badge">新</string>
@@ -690,7 +690,7 @@
     <string name="settings_appearance_overview">主题、字体和播放器外观</string>
     <string name="settings_android_auto_overview">车载播放列表和快速添加的目标列表</string>
     <string name="settings_about_overview">贡献者、社区链接和许可证</string>
-    <string name="settings_supported_links_overview">选择哪些 YouTube 链接通过 Metrolist 打开</string>
+    <string name="settings_supported_links_overview">选择哪些 YouTube 链接通过 Ganda Som 打开</string>
     <string name="settings_equalizer_overview">声音预设、频段和配置文件</string>
     <string name="settings_fonts_overview">字体选择和字体导入</string>
     <string name="settings_artwork_overview">动态封面、图片来源和视频画质</string>
@@ -706,7 +706,7 @@
     <string name="settings_listen_together_overview">服务器、加入请求和歌曲建议</string>
     <string name="settings_device_connect_overview">附近设备、配对和远程播放</string>
     <string name="settings_release_overview">版本说明和安装选项</string>
-    <string name="settings_notification_access_summary">选择 Android 允许 Metrolist 发送的通知</string>
+    <string name="settings_notification_access_summary">选择 Android 允许 Ganda Som 发送的通知</string>
     <string name="settings_crash_reports_summary">查看并分享已保存的崩溃报告</string>
     <string name="settings_content_language_summary">YouTube Music 搜索和推荐使用的语言</string>
     <string name="settings_content_country_summary">YouTube Music 排行榜和推荐使用的地区</string>
@@ -726,7 +726,7 @@
     <string name="settings_canvas_playback_summary">在播放器背景中播放短片段或完整音乐视频</string>
     <string name="settings_normalization_summary">平衡歌曲之间的音量，避免音量变化过大</string>
     <string name="settings_loudness_target_summary">启用音频标准化时设置目标音量</string>
-    <string name="settings_stop_on_close_summary">从最近任务中划掉 Metrolist 时停止播放</string>
+    <string name="settings_stop_on_close_summary">从最近任务中划掉 Ganda Som 时停止播放</string>
     <string name="settings_screen_awake_summary">选择播放器或歌词是否让屏幕保持亮起</string>
     <string name="settings_translation_mode_summary">翻译文字，或用目标文字系统转写发音</string>
     <string name="settings_translation_provider_summary">选择翻译歌词的服务</string>
@@ -745,7 +745,7 @@
     <string name="settings_reset_download_folder_summary">使用默认文件夹保存下载的歌曲</string>
     <string name="settings_diagnostic_logs_summary">查看并复制应用的诊断日志</string>
     <string name="settings_log_directory_summary">在文件管理器中浏览已保存的日志文件</string>
-    <string name="settings_check_releases_summary">在 GitHub 上检查 Metrolist 是否有更新版本</string>
+    <string name="settings_check_releases_summary">在 GitHub 上检查 Ganda Som 是否有更新版本</string>
     <string name="settings_share_apk_summary">以文件形式分享已安装应用的安装包</string>
     <string name="settings_system_font_summary">使用操作系统提供的字体</string>
     <string name="settings_thumbnail_shape_summary">选择展开播放器中的封面形状</string>
@@ -898,7 +898,7 @@
     <string name="spotify_track_limit_warning">Spotify 导入仅限于每个播放列表中的前 5000 首曲目。</string>
     <string name="queue_current_paused">当前曲目、已暂停</string>
     <string name="menu_add_to_queue">添加到队列</string>
-    <string name="spotify_choose_playlists_supporting">选择要导入到 Metrolist 中的播放列表。</string>
+    <string name="spotify_choose_playlists_supporting">选择要导入到 Ganda Som 中的播放列表。</string>
     <string name="restore_stage_converting_database">正在转换旧数据库</string>
     <string name="hide_video_songs_desc">在搜索和播放列表中隐藏歌曲的视频版本</string>
     <string name="discord_integration_description">在 Discord 个人资料中显示您播放的音乐</string>
@@ -915,7 +915,7 @@
     <string name="automatic_backup_daily">每日</string>
     <string name="automatic_backup_weekly">每周</string>
     <string name="automatic_backup_monthly">每月</string>
-    <string name="automatic_backup_location">备份保留在此设备上。移动操作系统可能会推迟备份。桌面备份会在 Metrolist 打开时运行。</string>
+    <string name="automatic_backup_location">备份保留在此设备上。移动操作系统可能会推迟备份。桌面备份会在 Ganda Som 打开时运行。</string>
     <string name="automatic_backup_restore">恢复自动备份</string>
     <string name="automatic_backup_restore_empty">没有可用的自动备份。</string>
     <string name="automatic_backup_restore_desc">选择一个已保存的自动备份进行恢复。</string>
@@ -936,12 +936,12 @@
     <string name="updates_auto_check">自动检查更新</string>
     <string name="updates_share_apk_error">无法准备用于分享的应用 APK。</string>
     <string name="updates_share_app">分享应用</string>
-    <string name="updates_no_updates">Metrolist 已是最新版本</string>
+    <string name="updates_no_updates">Ganda Som 已是最新版本</string>
     <string name="updates_title">应用更新</string>
     <string name="updates_nightly_builds_desc">每次更改后都会获取新版本。Nightly 构建可能不稳定。</string>
     <string name="updates_error">无法检查更新</string>
     <string name="updates_share_apk">分享应用 APK</string>
-    <string name="updates_status_current">已更新到 Metrolist %1$s</string>
+    <string name="updates_status_current">已更新到 Ganda Som %1$s</string>
     <string name="updates_nightly_builds">Nightly 构建</string>
     <string name="search_online_short">在线</string>
     <string name="languages">语言</string>
@@ -952,7 +952,7 @@
     <string name="library_favorite_songs">收藏歌曲</string>
     <string name="album_no_songs">此专辑中没有歌曲</string>
     <string name="updates_installing_description">下载并安装更新</string>
-    <string name="updates_channel_description">关于 Metrolist 新版本的通知</string>
+    <string name="updates_channel_description">关于 Ganda Som 新版本的通知</string>
     <string name="delete_playlist">删除播放列表</string>
     <string name="language_ukrainian">乌克兰语</string>
     <string name="more_actions">更多操作</string>
@@ -988,7 +988,7 @@
     <string name="export_album">导出专辑</string>
     <string name="export_as_format">导出为“%1$s”</string>
     <string name="updates_date">日期</string>
-    <string name="updates_version">Metrolist 版本</string>
+    <string name="updates_version">Ganda Som 版本</string>
     <string name="device_connect_no_devices">网络中尚未找到任何设备。</string>
     <string name="device_connect_forget">忘记</string>
     <string name="client">客户端</string>
@@ -1035,7 +1035,7 @@
     <string name="updates_changelog">更新日志</string>
     <string name="collapse">收起</string>
     <string name="browse">浏览</string>
-    <string name="updates_available_title">Metrolist %1$s 可用</string>
+    <string name="updates_available_title">Ganda Som %1$s 可用</string>
     <string name="album">专辑</string>
     <string name="deepl_api_key">DeepL API 密钥</string>
     <string name="local">本地</string>
@@ -1047,7 +1047,7 @@
     <string name="hidden_item_type_other">其他</string>
     <string name="less_than_one_minute">不到一分钟</string>
     <string name="device_connect_name_label">设备名称</string>
-    <string name="updates_notification_title">Metrolist %1$s 已准备就绪</string>
+    <string name="updates_notification_title">Ganda Som %1$s 已准备就绪</string>
     <string name="more">更多</string>
     <string name="updates_installer_failed">Android 的软件包安装程序不可用或此设备上的应用安装受到限制。</string>
     <string name="history_sort_listening_time">收听时间</string>
@@ -1094,12 +1094,12 @@
     <string name="album_link">专辑链接</string>
     <string name="added_song">已添加 %1$s</string>
     <string name="loading">正在加载…</string>
-    <string name="updates_release_notes_title">Metrolist %1$s 的新功能</string>
+    <string name="updates_release_notes_title">Ganda Som %1$s 的新功能</string>
     <string name="could_not_finish_removing_songs">无法完成移除歌曲：%1$s</string>
     <string name="updates_size">更新大小</string>
     <string name="language_thai">泰语</string>
     <string name="language_korean">韩语</string>
-    <string name="side_menu_welcome">欢迎使用 Metrolist</string>
+    <string name="side_menu_welcome">欢迎使用 Ganda Som</string>
     <string name="enter_pip" tools:ignore="MissingTranslation">进入画中画模式</string>
     <string name="device_connect_pair_title">与 %1$s 配对吗？</string>
     <string name="language_macedonian">马其顿语</string>
@@ -1252,7 +1252,7 @@
     <string name="unknown_artist">未知艺人</string>
     <string name="search_episodes">搜索分集</string>
     <string name="clipboard_copy_failed">无法复制到剪贴板</string>
-    <string name="playlist_cover_local">仅在 Metrolist 中</string>
+    <string name="playlist_cover_local">仅在 Ganda Som 中</string>
     <string name="playlist_cover_local_description">更改此设备上的封面而不更改 YouTube Music。</string>
     <string name="playlist_cover_youtube">与 YouTube Music 同步</string>
     <string name="external_activity_unavailable">没有可用的应用可以打开此操作，或者访问被拒绝。</string>
@@ -1284,12 +1284,12 @@
     <string name="scrobble_now_playing">正在播放更新</string>
     <string name="scrobble_connecting">正在连接…</string>
     <string name="lastfm_connect_account">连接您的 Last.fm 账号</string>
-    <string name="backup_restore_import_desc">恢复 Metrolist 备份。恢复成功后，应用将自动重启。</string>
+    <string name="backup_restore_import_desc">恢复 Ganda Som 备份。恢复成功后，应用将自动重启。</string>
     <string name="scrobble_min_duration_description">可进行记录的最短曲目时长（以秒为单位）</string>
     <string name="lastfm_enable_description">将已播放的曲目记录同步到您的 Last.fm 账号</string>
     <string name="scrobble_delay">记录延迟</string>
     <string name="foreign_import_success">已导入 %1$d 首歌曲、%2$d 首点赞的歌曲、%3$d 个播放列表和 %4$d 次播放</string>
-    <string name="restore_in_progress">正在恢复您的备份…\nMetrolist 将自动重启。</string>
+    <string name="restore_in_progress">正在恢复您的备份…\nGanda Som 将自动重启。</string>
     <string name="listenbrainz_connect_title">连接 ListenBrainz</string>
     <string name="scrobble_delay_description">开始记录前需等待的歌曲时长百分比</string>
     <string name="block_ai_slop_artists_desc">隐藏 Override92/AiSList 上的频道。该 CC BY-NC 4.0 列表每天更新，并支持离线查看。</string>
@@ -1333,14 +1333,14 @@
     <string name="updates_install_prompt_notification_title">更新已就绪，可安装</string>
     <string name="updates_install_prompt_notification_text">点击确认 Android 更新提示</string>
     <string name="updates_install_failed_title">无法安装更新</string>
-    <string name="updates_install_failed_notification_title">Metrolist 更新失败</string>
+    <string name="updates_install_failed_notification_title">Ganda Som 更新失败</string>
     <string name="updates_install_failed_notification_text">点击查看更新详情并重试</string>
     <string name="updates_install_status_blocked">安装被系统或设备安全设置阻止。</string>
     <string name="updates_install_status_conflict">下载的安装包与当前已安装的应用冲突。</string>
     <string name="updates_install_status_incompatible">此 APK 与您的设备不兼容。</string>
     <string name="updates_install_status_invalid">下载的 APK 无效或已损坏。</string>
     <string name="updates_install_status_storage">存储空间不足，无法安装更新。</string>
-    <string name="updates_installing_prompt_description">如果显示系统更新提示，请确认。Metrolist 将在 Android 应用更新时短暂关闭。</string>
+    <string name="updates_installing_prompt_description">如果显示系统更新提示，请确认。Ganda Som 将在 Android 应用更新时短暂关闭。</string>
     <string name="clear_song_cache_dialog">要清除所有已缓存的歌曲吗？</string>
     <string name="clear_image_cache_dialog">要清除所有已缓存的图片吗？</string>
     <string name="export_failed">无法导出播放列表</string>
@@ -1423,7 +1423,7 @@
     <string name="menu_repeat_one">单曲</string>
     <string name="menu_forward">前进</string>
     <string name="offset_ms">%1$d 毫秒</string>
-    <string name="menu_about_metrolist">关于 Metrolist</string>
+    <string name="menu_about_metrolist">关于 Ganda Som</string>
     <string name="menu_set_volume_maximum">将音量设置为最大</string>
     <string name="lyrics_editor_undo">撤销</string>
     <string name="menu_hide_lyrics">隐藏歌词</string>
@@ -1467,7 +1467,7 @@
     <string name="settings_crop_album_art_description">裁剪专辑封面以适应播放器界面</string>
     <string name="menu_share">分享</string>
     <string name="menu_go_to_current_song">转到当前歌曲</string>
-    <string name="restore_backup_desc">导入 Android 或桌面版 Metrolist 备份并重启</string>
+    <string name="restore_backup_desc">导入 Android 或桌面版 Ganda Som 备份并重启</string>
     <string name="menu_seek_forward">快进</string>
     <string name="menu_keyboard_shortcuts">键盘快捷键</string>
     <string name="hide_lyrics">隐藏歌词</string>
@@ -1500,14 +1500,14 @@
     <string name="search_ellipsis">搜索…</string>
     <string name="hidden_items_count">隐藏的项目（%1$d）</string>
     <string name="follow_agent_positioning_hints">遵循代理定位提示</string>
-    <string name="restoring_backup">正在恢复您的备份…\nMetrolist 将自动重启。</string>
+    <string name="restoring_backup">正在恢复您的备份…\nGanda Som 将自动重启。</string>
     <string name="song_count_with_hidden">%1$s，%2$s</string>
     <string name="downloading_percent">正在下载… %1$d%2$s</string>
     <string name="shortcut_reload_app">重新加载应用程序</string>
     <string name="shortcut_toggle_fullscreen_video">切换全屏视频</string>
     <string name="shortcut_volume_up_down">音量增大/减小 10%</string>
     <string name="shortcut_jump_percent" formatted="false">跳转到 0% – 90%</string>
-    <string name="backup_picker_title">恢复 Metrolist 备份</string>
+    <string name="backup_picker_title">恢复 Ganda Som 备份</string>
     <string name="detail_in_library">在库中</string>
     <string name="backup_failed">备份失败：%1$s</string>
     <string name="switch_to_audio">切换到音频</string>
@@ -1563,7 +1563,7 @@
     </plurals>
     <string name="no_lyrics_for_this_track">此曲目无歌词</string>
     <string name="shortcut_mute_unmute">静音/取消静音</string>
-    <string name="restore_replaces_data">这将替换您当前的设置、凭据、账号和库数据。Metrolist 将自动重启。</string>
+    <string name="restore_replaces_data">这将替换您当前的设置、凭据、账号和库数据。Ganda Som 将自动重启。</string>
     <string name="close_miniplayer">关闭迷你播放器</string>
     <string name="restore_from_backup">从备份恢复</string>
     <string name="shortcut_developer_log">开发者日志查看器</string>
@@ -1590,7 +1590,7 @@
     <string name="tray_previous_track">上一首</string>
     <string name="sensitive_backup">敏感备份</string>
     <string name="hide_queue">隐藏队列</string>
-    <string name="create_backup_dialog_title">创建 Metrolist 备份</string>
+    <string name="create_backup_dialog_title">创建 Ganda Som 备份</string>
     <string name="switch_to_video">切换到视频</string>
     <string name="go_forward">前进</string>
     <string name="update_available_title">更新可用</string>
@@ -1634,8 +1634,8 @@
     <string name="create_playlist_dialog_title">创建播放列表</string>
     <string name="tray_hide_window">隐藏窗口</string>
     <string name="desktop_minimize_to_tray">最小化到托盘</string>
-    <string name="desktop_minimize_to_tray_desc">关闭窗口会将 Metrolist 最小化到托盘</string>
-    <string name="desktop_tray_toggle_on_click_desc">左键单击托盘图标将打开或关闭 Metrolist 窗口</string>
+    <string name="desktop_minimize_to_tray_desc">关闭窗口会将 Ganda Som 最小化到托盘</string>
+    <string name="desktop_tray_toggle_on_click_desc">左键单击托盘图标将打开或关闭 Ganda Som 窗口</string>
     <string name="liked_songs_subtitle">您最喜欢的歌曲</string>
     <string name="tray_pause">暂停</string>
     <string name="playlist_create_action">创建</string>
@@ -1644,8 +1644,8 @@
     <string name="tray_play">播放</string>
     <string name="upload_action">上传</string>
     <string name="menu">菜单</string>
-    <string name="tray_quit_metrolist">退出 Metrolist</string>
-    <string name="desktop_tray_toggle_on_click_desc_mac">右键单击托盘图标将打开或关闭 Metrolist 窗口</string>
+    <string name="tray_quit_metrolist">退出 Ganda Som</string>
+    <string name="desktop_tray_toggle_on_click_desc_mac">右键单击托盘图标将打开或关闭 Ganda Som 窗口</string>
     <string name="cached_songs_empty_hint">播放过程中缓存的歌曲将显示在此处。</string>
     <string name="uploaded_songs_empty">没有上传的歌曲</string>
     <string name="uploaded_songs_title">已上传的歌曲</string>
@@ -1692,7 +1692,7 @@
     <string name="error_with_message">错误：%1$s</string>
     <string name="import_default_imported_playlist_title">已导入播放列表</string>
     <string name="signin_cleanup_failed">登录会话清理失败。</string>
-    <string name="discord_continue_in_browser">请在浏览器中继续登录 Discord。完成后返回 Metrolist。</string>
+    <string name="discord_continue_in_browser">请在浏览器中继续登录 Discord。完成后返回 Ganda Som。</string>
     <string name="pinned">置顶</string>
     <string name="clearing_signin_session">正在清除未完成的登录会话…</string>
     <string name="link_copied_to_clipboard">链接已复制到剪贴板</string>

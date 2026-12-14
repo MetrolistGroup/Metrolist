@@ -171,7 +171,7 @@
     <string name="import_error_unsupported_playlist_entries">이 재생목록에는 Android에서 접근할 수 없는 로컬 파일이나 직접 링크가 있습니다. YouTube 링크가 포함된 재생목록을 가져오거나 데스크톱에서 로컬 파일을 선택하세요.</string>
     <string name="import_error_local_files_require_local_playlist">로컬 오디오 파일은 로컬 재생목록으로만 가져올 수 있습니다.</string>
     <string name="import_error_file_read_failed">재생목록 파일을 읽을 수 없습니다. 파일을 다시 선택하고 접근 권한을 허용하세요.</string>
-    <string name="startup_error_title">Metrolist 시작 오류</string>
+    <string name="startup_error_title">Ganda Som 시작 오류</string>
     <string name="lyrics_show_translations">번역 표시</string>
     <string name="artist_latest_release">최신 발매</string>
     <string name="top_tracks">인기 곡</string>
@@ -221,7 +221,7 @@
     <string name="available_devices">사용 가능한 기기</string>
     <string name="no_device_connected">연결된 기기 없음</string>
     <string name="no_device_found">기기를 찾을 수 없음</string>
-    <string name="no_compatible_devices">Google Cast, FCast, DLNA 또는 Metrolist와 호환되는 기기를 찾을 수 없습니다.</string>
+    <string name="no_compatible_devices">Google Cast, FCast, DLNA 또는 Ganda Som와 호환되는 기기를 찾을 수 없습니다.</string>
     <string name="show_player_cast_button">전송 버튼 표시</string>
     <string name="show_player_video_button">오디오/동영상 선택기 표시</string>
     <string name="onboarding_language_lyrics_description">앱 언어와 가사 표시 방법을 선택하세요.</string>
@@ -292,7 +292,7 @@
     <string name="onboarding_continue_without_migration">빈 보관함으로 계속하기</string>
     <string name="onboarding_migration_recovery_description">다시 시도하거나 빈 보관함으로 계속할 수 있습니다. 원본 데이터베이스의 복구용 사본은 이 기기에 남습니다. 설정을 마친 후 백업을 복원할 수 있습니다.</string>
     <string name="onboarding_migration_failed">보관함을 준비하지 못했습니다. 원본 데이터는 보존되었습니다.</string>
-    <string name="onboarding_library_migrated_description">이 버전의 Metrolist에서 재생목록, 기록, 좋아요 및 보관함 데이터를 사용할 준비가 되었습니다.</string>
+    <string name="onboarding_library_migrated_description">이 버전의 Ganda Som에서 재생목록, 기록, 좋아요 및 보관함 데이터를 사용할 준비가 되었습니다.</string>
     <string name="onboarding_notifications_denied">알림이 꺼져 있습니다. 나중에 Android 앱 설정에서 켜거나 아니요를 선택해 계속할 수 있습니다.</string>
     <string name="mini_player_video_prerequisite">먼저 재생 설정에서 뮤직비디오 재생을 켜세요</string>
     <string name="download_folder_access_failed">이 폴더의 접근 권한을 저장하지 못했습니다. 읽기와 쓰기가 가능한 폴더를 선택하세요.</string>
@@ -317,9 +317,9 @@
     <string name="updates_notification_settings">Android 알림 설정</string>
     <string name="widget_recognizer_open_result">인식된 노래 열기</string>
     <string name="statistics_load_failed">통계를 새로고침하지 못했습니다. 다시 시도하세요.</string>
-    <string name="desktop_platform_unsupported">Metrolist에서 지원하지 않는 운영체제입니다. Windows 10 이상, macOS 또는 Omarchy 이외의 Linux 배포판을 사용하세요.</string>
+    <string name="desktop_platform_unsupported">Ganda Som에서 지원하지 않는 운영체제입니다. Windows 10 이상, macOS 또는 Omarchy 이외의 Linux 배포판을 사용하세요.</string>
     <string name="shortcut_toggle_expanded">확장된 플레이어 열기/닫기</string>
-    <string name="desktop_display_unavailable">Metrolist가 이 세션의 X 디스플레이에 연결하지 못했습니다. DISPLAY를 설정한 데스크톱 세션에서 실행하세요.</string>
+    <string name="desktop_display_unavailable">Ganda Som가 이 세션의 X 디스플레이에 연결하지 못했습니다. DISPLAY를 설정한 데스크톱 세션에서 실행하세요.</string>
     <string name="webkit_install_hint">앱 내 로그인에는 WebKitGTK 4.1(%1$s)이 필요합니다. 시스템 패키지 관리자로 설치하세요.</string>
     <string name="webkit_install_command">다음 명령으로 설치하세요:\n%1$s</string>
     <string name="webkit_appimage_hint">AppImage 버전도 로그인에 시스템의 WebKitGTK 라이브러리를 사용합니다.</string>
@@ -332,7 +332,7 @@
     <string name="video_stats_latency_value">%1$s ms</string>
     <string name="video_stats_media_stream_value">%1$s / %2$s MB (%3$s%)</string>
     <string name="video_stats_position_volume_value">%1$s | 음량: %2$s</string>
-    <string name="download_folder_unavailable">이 폴더를 사용할 수 없습니다. 시스템이나 샌드박스에서 Metrolist의 접근을 허용하는 쓰기 가능한 폴더를 선택하세요.</string>
+    <string name="download_folder_unavailable">이 폴더를 사용할 수 없습니다. 시스템이나 샌드박스에서 Ganda Som의 접근을 허용하는 쓰기 가능한 폴더를 선택하세요.</string>
     <string name="window_maximize">최대화</string>
     <string name="window_restore">창 복원</string>
     <string name="equalizer_stream_unavailable">이 스트림에서는 이퀄라이저와 프리앰프를 사용할 수 없습니다. 지원되는 곡이 재생되면 변경 사항이 적용됩니다.</string>
@@ -345,7 +345,7 @@
     <string name="queue_youtube_history_paused_desc">오프라인 재생을 저장해 두려면 재생 기록 일시중지를 끄세요</string>
     <string name="search_online_failed">온라인 검색에 실패했습니다. 연결 상태를 확인하고 다시 시도하세요.</string>
     <string name="search_load_more_failed">추가 결과를 불러오지 못했습니다.</string>
-    <string name="discord_error_gateway_configuration">Discord가 연결 구성을 거부했습니다. Metrolist를 업데이트한 후 다시 시도하세요.</string>
+    <string name="discord_error_gateway_configuration">Discord가 연결 구성을 거부했습니다. Ganda Som를 업데이트한 후 다시 시도하세요.</string>
     <string name="discord_preview_buttons_adjusted">Discord는 긴 버튼 이름을 줄이고 링크가 너무 긴 버튼은 제외합니다. 이 미리보기에는 전송될 버튼이 표시됩니다.</string>
     <string name="discord_presence_status_warning">리치 프레즌스는 Discord에 온라인 상태를 전송합니다. 재생이 멈춘 경우에도 오프라인 표시나 방해 금지 상태를 덮어쓸 수 있습니다.</string>
     <string name="discord_refresh_queued">활동 상태 새로고침을 요청했습니다.</string>
@@ -380,8 +380,8 @@
     <string name="theme_color_rose">장미색</string>
     <string name="theme_color_red">빨간색</string>
     <string name="theme_color_gold">금색</string>
-    <string name="backup_unsupported_format">이 버전의 Metrolist에서는 이 백업 형식을 지원하지 않습니다.</string>
-    <string name="backup_unsupported_database">이 버전의 Metrolist에서는 이 백업의 데이터베이스 버전을 지원하지 않습니다.</string>
+    <string name="backup_unsupported_format">이 버전의 Ganda Som에서는 이 백업 형식을 지원하지 않습니다.</string>
+    <string name="backup_unsupported_database">이 버전의 Ganda Som에서는 이 백업의 데이터베이스 버전을 지원하지 않습니다.</string>
     <string name="backup_too_large">백업이 지원되는 크기 또는 항목 수 제한을 초과했습니다.</string>
     <string name="backup_invalid_data">백업을 읽거나 검증하지 못했습니다. 손상되었거나 지원하지 않는 데이터가 포함되어 있을 수 있습니다.</string>
     <string name="search_history_removal_failed">계정의 검색 기록을 지우지 못했습니다. 연결된 상태에서 다시 시도하세요.</string>
@@ -394,8 +394,8 @@
     <string name="onboarding_migration_title">v13 보관함을 찾았습니다</string>
     <string name="onboarding_migration_description">독립형 Metrolist 데이터베이스를 찾았습니다. 재생목록, 기록, 좋아요 및 보관함 데이터를 이 버전으로 이전하세요. 이전이 실패해도 원본 데이터베이스를 복구할 수 있습니다.</string>
     <string name="onboarding_migration_complete_title">계정이 이전되었습니다</string>
-    <string name="onboarding_migration_complete_description">이 버전의 Metrolist에서 계정, 재생목록, 기록, 좋아요 및 보관함 데이터를 사용할 준비가 되었습니다.</string>
-    <string name="onboarding_crash_reports_title">Metrolist 개선에 참여해 주세요</string>
+    <string name="onboarding_migration_complete_description">이 버전의 Ganda Som에서 계정, 재생목록, 기록, 좋아요 및 보관함 데이터를 사용할 준비가 되었습니다.</string>
+    <string name="onboarding_crash_reports_title">Ganda Som 개선에 참여해 주세요</string>
     <string name="onboarding_crash_reports_description">문제를 찾고 해결하는 데 도움이 되도록 Sentry를 통해 진단 정보를 선택적으로 공유하세요. 설정에서 언제든지 변경할 수 있습니다.</string>
     <string name="onboarding_notifications_title">알림 허용</string>
     <string name="onboarding_notifications_description">재생 및 다운로드 알림을 사용 설정하세요.</string>
@@ -411,10 +411,10 @@
     <string name="onboarding_finish_title">모든 준비가 끝났습니다</string>
     <string name="onboarding_finish_description">설정이 완료되었습니다. 음악을 듣거나 먼저 계정과 데이터를 가져오세요.</string>
     <string name="onboarding_restore_backup">백업에서 복원</string>
-    <string name="onboarding_settings_hint">오른쪽 상단 메뉴에서 설정을 열어 Metrolist를 맞춤 설정하세요.</string>
+    <string name="onboarding_settings_hint">오른쪽 상단 메뉴에서 설정을 열어 Ganda Som를 맞춤 설정하세요.</string>
     <string name="onboarding_no_saved_accounts">연결된 계정을 찾을 수 없습니다.</string>
     <string name="onboarding_account_picture">%1$s의 프로필 사진</string>
-    <string name="onboarding_backup_picker_title">Metrolist 백업 복원</string>
+    <string name="onboarding_backup_picker_title">Ganda Som 백업 복원</string>
     <string name="onboarding_backup_picker_error">백업 선택기를 열 수 없습니다: %1$s</string>
     <string name="onboarding_backup_restore_failed">복원 실패: %1$s</string>
     <string name="new_badge">신규</string>
@@ -432,7 +432,7 @@
     <string name="settings_appearance_overview">테마, 글꼴 및 플레이어 모양</string>
     <string name="settings_android_auto_overview">차량용 재생목록과 빠른 추가 대상</string>
     <string name="settings_about_overview">기여자, 커뮤니티 링크 및 라이선스</string>
-    <string name="settings_supported_links_overview">Metrolist에서 열 YouTube 링크 선택</string>
+    <string name="settings_supported_links_overview">Ganda Som에서 열 YouTube 링크 선택</string>
     <string name="settings_equalizer_overview">음향 프리셋, 주파수 대역 및 프로필</string>
     <string name="settings_fonts_overview">글꼴 선택 및 가져오기</string>
     <string name="settings_artwork_overview">움직이는 커버, 아트워크 소스 및 동영상 화질</string>
@@ -448,7 +448,7 @@
     <string name="settings_listen_together_overview">서버, 참가 요청 및 노래 제안</string>
     <string name="settings_device_connect_overview">주변 기기, 페어링 및 원격 재생</string>
     <string name="settings_release_overview">출시 정보 및 설치 옵션</string>
-    <string name="settings_notification_access_summary">Android에서 Metrolist에 허용할 알림 선택</string>
+    <string name="settings_notification_access_summary">Android에서 Ganda Som에 허용할 알림 선택</string>
     <string name="settings_crash_reports_summary">저장된 비정상 종료 보고서 읽기 및 공유</string>
     <string name="settings_content_language_summary">YouTube Music 검색과 추천에 사용할 언어</string>
     <string name="settings_content_country_summary">YouTube Music 차트와 추천에 사용할 지역</string>
@@ -468,7 +468,7 @@
     <string name="settings_canvas_playback_summary">플레이어 배경에서 짧은 클립 또는 전체 뮤직비디오 재생</string>
     <string name="settings_normalization_summary">곡 사이의 음량을 맞춰 큰 차이 방지</string>
     <string name="settings_loudness_target_summary">오디오 정규화가 켜져 있을 때 목표 음량 설정</string>
-    <string name="settings_stop_on_close_summary">최근 앱 목록에서 Metrolist를 지우면 재생을 중지합니다. Android TV에서는 앱을 나갈 때도 재생이 일시중지됩니다.</string>
+    <string name="settings_stop_on_close_summary">최근 앱 목록에서 Ganda Som를 지우면 재생을 중지합니다. Android TV에서는 앱을 나갈 때도 재생이 일시중지됩니다.</string>
     <string name="settings_screen_awake_summary">플레이어나 가사가 화면을 켜 둔 상태로 유지할지 선택</string>
     <string name="settings_translation_mode_summary">단어를 번역하거나 발음을 대상 문자로 표기</string>
     <string name="settings_translation_provider_summary">가사를 번역할 서비스 선택</string>
@@ -487,7 +487,7 @@
     <string name="settings_reset_download_folder_summary">다운로드한 노래에 기본 폴더 사용</string>
     <string name="settings_diagnostic_logs_summary">앱 진단 로그 읽기 및 복사</string>
     <string name="settings_log_directory_summary">파일 관리자에서 저장된 로그 파일 찾아보기</string>
-    <string name="settings_check_releases_summary">GitHub에서 새 Metrolist 버전 확인</string>
+    <string name="settings_check_releases_summary">GitHub에서 새 Ganda Som 버전 확인</string>
     <string name="settings_share_apk_summary">설치된 앱 패키지를 파일로 공유</string>
     <string name="settings_system_font_summary">운영체제에서 제공하는 글꼴 사용</string>
     <string name="settings_thumbnail_shape_summary">확장된 플레이어에서 아트워크 모양 선택</string>
@@ -552,7 +552,7 @@
     <string name="restore_error_unknown">추가 세부 정보가 없습니다.</string>
     <string name="system_equalizer_unavailable">시스템 이퀄라이저를 사용할 수 없습니다. 이 기기에서 재생을 시작하고 이퀄라이저 앱이 설치되어 있는지 확인하세요.</string>
     <string name="updates_installing_description">업데이트를 다운로드하고 설치하는 중</string>
-    <string name="updates_channel_description">새 Metrolist 버전 알림</string>
+    <string name="updates_channel_description">새 Ganda Som 버전 알림</string>
     <string name="playlist_imports_title">재생목록 가져오기</string>
     <string name="import_error_details_summary">%1$d곡을 불러오거나 매칭하지 못했습니다:</string>
     <string name="search_placeholder">음악 검색…</string>
@@ -716,7 +716,7 @@
     <string name="menu_download">다운로드</string>
     <string name="podcast">팟캐스트</string>
     <string name="lyrics_provider_better_lyrics_description">가능한 경우 가수 역할, 배경 보컬, 음역을 포함한 단어 단위 동기화 TTML</string>
-    <string name="restoring_backup">백업을 복원하는 중…\nMetrolist가 자동으로 다시 시작됩니다.</string>
+    <string name="restoring_backup">백업을 복원하는 중…\nGanda Som가 자동으로 다시 시작됩니다.</string>
     <string name="settings_library_grid_columns">보관함 격자 열 수</string>
     <string name="spotify_import_alert_title">Spotify 가져오기</string>
     <string name="remove">제거</string>
@@ -814,7 +814,7 @@
     <string name="updates_notification_text">탭하여 업데이트 다운로드 및 설치</string>
     <string name="see_all">모두 보기</string>
     <string name="minimum_song_duration_desc">%1$d초보다 짧은 노래 숨기기</string>
-    <string name="discord_button2_text_default">Metrolist 방문하기</string>
+    <string name="discord_button2_text_default">Ganda Som 방문하기</string>
     <string name="linear">선형</string>
     <string name="queue_select_hint">여러 개 선택: OK를 눌러 곡을 선택하세요. 오른쪽을 누르거나 OK를 길게 누르면 작업 메뉴가 열립니다.</string>
     <string name="lyrics_share_text">%1$s\n\n%2$s - %3$s\n%4$s</string>
@@ -833,7 +833,7 @@
     <string name="restore_hidden_item_title">다시 표시할까요?</string>
     <string name="updates_notifications">업데이트 알림</string>
     <string name="csv_first_row_header">첫 행을 머리글로 사용</string>
-    <string name="backup_picker_title">Metrolist 백업 복원</string>
+    <string name="backup_picker_title">Ganda Som 백업 복원</string>
     <plurals name="removed_songs_from_playlist">
         <item quantity="one">Removed %1$d song from playlist</item>
         <item quantity="other">재생목록에서 노래 %1$d곡을 제거했습니다</item>
@@ -936,7 +936,7 @@
     <string name="device_connect_direct_address">IP 주소 및 포트</string>
     <string name="listen_together_how_it_works_bullets">• 방을 만들면 호스트가 됩니다\n• 친구에게 방 코드를 공유하세요\n• 게스트는 방 코드로 참여할 수 있습니다\n• 호스트만 재생을 제어할 수 있습니다</string>
     <string name="density_very_compact">매우 촘촘하게 (65%)</string>
-    <string name="desktop_minimize_to_tray_desc">창을 닫으면 Metrolist가 종료되지 않고 트레이로 최소화됩니다</string>
+    <string name="desktop_minimize_to_tray_desc">창을 닫으면 Ganda Som가 종료되지 않고 트레이로 최소화됩니다</string>
     <string name="learn_more">자세히 알아보기</string>
     <string name="lastfm_login_session_invalid">잘못된 세션 응답</string>
     <string name="slider_track_thickness">슬라이더 두께</string>
@@ -954,7 +954,7 @@
     <string name="menu_pause">일시중지</string>
     <string name="updates_auto_check">자동으로 업데이트 확인</string>
     <string name="lastfm_invalid_credentials">사용자 이름 또는 비밀번호가 올바르지 않습니다. Last.fm 인증 정보를 확인하세요.</string>
-    <string name="desktop_tray_toggle_on_click_desc">트레이 아이콘을 왼쪽 클릭하면 Metrolist 창을 열거나 닫습니다</string>
+    <string name="desktop_tray_toggle_on_click_desc">트레이 아이콘을 왼쪽 클릭하면 Ganda Som 창을 열거나 닫습니다</string>
     <string name="update_downloading_manager">업데이트 관리자 다운로드 중</string>
     <string name="liked_songs_subtitle">내가 좋아하는 노래</string>
     <string name="calculating">계산 중…</string>
@@ -987,7 +987,7 @@
     <string name="export_as_format">“%1$s” 형식으로 내보내기</string>
     <string name="statistics_share">청취 통계 공유</string>
     <string name="recognition_no_match_message">이 노래를 인식하지 못했습니다.</string>
-    <string name="backup_restore_import_desc">Metrolist 백업을 복원합니다. 복원이 완료되면 앱이 다시 시작됩니다.</string>
+    <string name="backup_restore_import_desc">Ganda Som 백업을 복원합니다. 복원이 완료되면 앱이 다시 시작됩니다.</string>
     <string name="settings_localization">언어 및 지역</string>
     <string name="device_connect_unshareable_queue">이 대기열에는 로컬 파일이 있어 공유할 수 없습니다.</string>
     <string name="settings_history_playlists_desc">청취 기록으로 주간 및 월간 재생목록을 만듭니다. 자동으로 갱신되며 보관함에 표시됩니다.</string>
@@ -1003,7 +1003,7 @@
     <string name="settings_queue_description">대기열 복원, 셔플 및 자동 다운로드</string>
     <string name="blocked_songs_empty">차단한 노래 없음</string>
     <string name="music_video_type">뮤직비디오</string>
-    <string name="updates_version">Metrolist 버전</string>
+    <string name="updates_version">Ganda Som 버전</string>
     <string name="close_fullscreen_player">전체 화면 플레이어 닫기</string>
     <string name="shortcut_previous_track">이전 곡</string>
     <string name="seek_duration_description">화살표 키로 건너뛸 시간(초)</string>
@@ -1042,7 +1042,7 @@
     <string name="lyrics_provider_unison_description">크라우드소싱 소스로, YouTube ID 또는 메타데이터로 가사를 찾습니다. 단어 단위 동기화, 줄 단위 동기화 또는 일반 가사를 반환할 수 있습니다.</string>
     <string name="ai_translation_failed_key">AI 번역 실패: 키가 잘못되었거나 만료됨</string>
     <string name="listen_together_log_kicked_from_room">방에서 내보내짐</string>
-    <string name="settings_updates_available_description">새 Metrolist 업데이트가 있습니다</string>
+    <string name="settings_updates_available_description">새 Ganda Som 업데이트가 있습니다</string>
     <string name="appearance_slim_bottom_nav">얇은 하단 탐색 바</string>
     <string name="menu_increase_volume">음량 높이기</string>
     <string name="ai_translation_for_track">이 곡의 AI 번역</string>
@@ -1174,7 +1174,7 @@
         <item quantity="one">%1$d track</item>
         <item quantity="other">%1$d곡</item>
     </plurals>
-    <string name="restore_in_progress">백업을 복원하는 중…\nMetrolist가 자동으로 다시 시작됩니다.</string>
+    <string name="restore_in_progress">백업을 복원하는 중…\nGanda Som가 자동으로 다시 시작됩니다.</string>
     <string name="menu_select_all">모두 선택</string>
     <string name="enable_landscape_scaling">가로 모드 배율 조정</string>
     <string name="listen_together_pending_suggestions">대기 중인 제안</string>
@@ -1246,7 +1246,7 @@
     <string name="unlock_queue">대기열 잠금 해제</string>
     <string name="add_to_top_of_queue">대기열 맨 앞에 추가</string>
     <string name="appearance_play_videos_in_mini_player" tools:ignore="MissingTranslation">미니 플레이어에서 동영상 재생</string>
-    <string name="discord_continue_in_browser">브라우저에서 Discord 로그인을 계속 진행하세요. 완료되면 Metrolist로 돌아오세요.</string>
+    <string name="discord_continue_in_browser">브라우저에서 Discord 로그인을 계속 진행하세요. 완료되면 Ganda Som로 돌아오세요.</string>
     <string name="device_connect_pair_code_message">%1$s 기기에서 이 코드가 일치하는지 확인한 후 두 기기에서 모두 승인하세요.</string>
     <string name="start">시작</string>
     <string name="cd_playback_position">재생 위치</string>
@@ -1324,7 +1324,7 @@
     <string name="page_load_failed_with_error">페이지를 불러오지 못했습니다: %1$s</string>
     <string name="discord_error_denied">Discord에서 인증을 거부했습니다.</string>
     <string name="song_already_in_playlist">%1$s 노래는 이미 이 재생목록에 있습니다.</string>
-    <string name="tray_quit_metrolist">Metrolist 종료</string>
+    <string name="tray_quit_metrolist">Ganda Som 종료</string>
     <string name="appearance_mini_player">미니 플레이어</string>
     <string name="artwork">아트워크</string>
     <string name="device_connect_pair_same_account_message">%1$s 기기가 같은 계정을 사용합니다. 이 기기를 승인할까요?</string>
@@ -1333,7 +1333,7 @@
     <string name="artist_monthly_audience">월간 청취자</string>
     <string name="playback_error_unknown">알 수 없는 재생 오류입니다.</string>
     <string name="lyrics_romanization_larger_text_description">둘 다 표시할 때 가사와 로마자 표기 중 무엇을 더 크게 표시할지 선택합니다.</string>
-    <string name="equalizer_usage_warning">Metrolist 팀은 MetroEQ 사용에 대해 어떠한 책임도 지지 않습니다.</string>
+    <string name="equalizer_usage_warning">Ganda Som 팀은 MetroEQ 사용에 대해 어떠한 책임도 지지 않습니다.</string>
     <string name="duplicate_song">중복된 노래</string>
     <string name="no_track_playing">재생 중인 노래 없음</string>
     <string name="no_shortcuts_matching">%1$s에 해당하는 단축키 없음</string>
@@ -1353,13 +1353,13 @@
     <string name="settings_floating_search_description">스포트라이트 팝업에서 검색 열기</string>
     <string name="could_not_add_to_playlist">%1$s에 추가하지 못했습니다: %2$s</string>
     <string name="home_unavailable">홈을 불러올 수 없음</string>
-    <string name="desktop_tray_toggle_on_click_desc_mac">트레이 아이콘을 오른쪽 클릭하면 Metrolist 창을 열거나 닫습니다</string>
+    <string name="desktop_tray_toggle_on_click_desc_mac">트레이 아이콘을 오른쪽 클릭하면 Ganda Som 창을 열거나 닫습니다</string>
     <string name="blocked_artists_empty">차단한 아티스트 없음</string>
     <string name="device_connect_beta">베타</string>
     <string name="ai_test_connection">연결 테스트</string>
     <string name="listen_together_log_server_error">서버 오류</string>
     <string name="clearing_signin_session">완료되지 않은 로그인 세션을 지우는 중…</string>
-    <string name="menu_about_metrolist">Metrolist 정보</string>
+    <string name="menu_about_metrolist">Ganda Som 정보</string>
     <string name="song_cache_location_internal_desc">앱 저장공간 안에 숨겨짐</string>
     <string name="about_play_favorite_song">이 사람이 가장 좋아하는 노래를 재생할까요?</string>
     <string name="download_not_found">다운로드를 찾을 수 없음</string>
@@ -1442,7 +1442,7 @@
     <string name="import_paste_apple_music_link">Apple Music 링크 붙여넣기</string>
     <string name="select_all">모두 선택</string>
     <string name="restore_stage_reading_backup">백업 파일 읽기</string>
-    <string name="discord_listen_to_metrolist">Metrolist로 듣기</string>
+    <string name="discord_listen_to_metrolist">Ganda Som로 듣기</string>
     <string name="delete_all_recent_searches_question">최근 검색을 모두 삭제할까요?</string>
     <string name="listen_together_custom_server_name">사용자 지정 서버</string>
     <string name="device_connect_offline">오프라인</string>
@@ -1454,7 +1454,7 @@
     <string name="clear_recognition_history_question">인식 기록을 지울까요?</string>
     <string name="menu_paste">붙여넣기</string>
     <string name="stored_clear_cache_title">캐시된 노래를 모두 지울까요?</string>
-    <string name="restore_database_incompatible">이 백업은 데이터베이스 버전 %1$d 기준이지만, 이 앱은 버전 %2$d까지만 지원합니다. Metrolist를 업데이트한 후 다시 시도하세요.</string>
+    <string name="restore_database_incompatible">이 백업은 데이터베이스 버전 %1$d 기준이지만, 이 앱은 버전 %2$d까지만 지원합니다. Ganda Som를 업데이트한 후 다시 시도하세요.</string>
     <string name="download_paused">일시중지됨</string>
     <string name="move_to_bottom">맨 아래로 이동</string>
     <string name="menu_switch_account">계정 전환…</string>
@@ -1518,7 +1518,7 @@
     <string name="playback_error_explicit_sign_in">이 선정적인 곡을 재생하려면 YouTube Music에 로그인하세요.</string>
     <string name="lyrics_editor_save_error">가사를 저장하지 못했습니다. 편집기를 나가기 전에 다시 시도하세요.</string>
     <string name="no_provider_results_found">제공업체 검색 결과 없음</string>
-    <string name="updates_available_title">Metrolist %1$s 업데이트 가능</string>
+    <string name="updates_available_title">Ganda Som %1$s 업데이트 가능</string>
     <string name="history_playlist_monthly">월간 많이 들은 노래</string>
     <string name="device_connect_default_device_description">선택한 페어링 기기가 연결되면 그 기기에서 재생을 시작합니다. 기본 기기를 해제하려면 없음을 선택하세요.</string>
     <string name="import_deezer_selected_count">%1$d개 선택됨</string>
@@ -1550,7 +1550,7 @@
     <string name="density_slightly_large">조금 크게 (115%)</string>
     <string name="ai_setup_browser_failed">브라우저를 열지 못했습니다. 다시 시도하세요.</string>
     <string name="ai_setup_verify_description">완료를 누르면 선택한 무료 모델에 짧은 샘플을 보냅니다. 테스트에 성공해야 번역이 켜집니다.</string>
-    <string name="account_keyring_required">계정을 복원하려면 Metrolist가 시스템 키링에 접근해야 합니다. 키링 잠금을 해제하세요. Metrolist가 자동으로 다시 시도합니다.</string>
+    <string name="account_keyring_required">계정을 복원하려면 Ganda Som가 시스템 키링에 접근해야 합니다. 키링 잠금을 해제하세요. Ganda Som가 자동으로 다시 시도합니다.</string>
     <string name="language_chinese">중국어</string>
     <string name="ai_provider_group_custom">사용자 지정 엔드포인트</string>
     <string name="menu_repeat">반복</string>
@@ -1601,7 +1601,7 @@
     <string name="saved_to_library">보관함에 저장됨</string>
     <string name="no_bio_title">소개 없음</string>
     <string name="app_font_downloading">%1$s 다운로드 중…</string>
-    <string name="account_linux_keyring_required">계정을 복원하려면 Metrolist에 시스템 키링이 필요합니다. libsecret-tools 또는 배포판에서 secret-tool을 제공하는 패키지를 설치하고, 키링이 실행 중이며 잠금 해제되어 있는지 확인하세요. Metrolist가 자동으로 다시 시도합니다.</string>
+    <string name="account_linux_keyring_required">계정을 복원하려면 Ganda Som에 시스템 키링이 필요합니다. libsecret-tools 또는 배포판에서 secret-tool을 제공하는 패키지를 설치하고, 키링이 실행 중이며 잠금 해제되어 있는지 확인하세요. Ganda Som가 자동으로 다시 시도합니다.</string>
     <string name="device_connect_name_label">기기 이름</string>
     <string name="compact_rounded">둥근 컴팩트형</string>
     <string name="discord_error_invalid_scope">권한 범위가 잘못되었습니다. 다시 로그인하세요.</string>
@@ -1611,7 +1611,7 @@
     <string name="listen_together_entry_subtitle">친구와 실시간으로 음악을 들어 보세요.</string>
     <string name="statistics_choose_dates">날짜 선택</string>
     <string name="new_releases">최신 발매</string>
-    <string name="updates_notification_title">Metrolist %1$s 준비 완료</string>
+    <string name="updates_notification_title">Ganda Som %1$s 준비 완료</string>
     <string name="csv_mapping_title">CSV 열 매핑</string>
     <string name="block_screenshots">스크린샷 차단</string>
     <string name="reconnect">다시 연결</string>
@@ -1723,7 +1723,7 @@
     <string name="scrobble_tap_to_disconnect">탭하여 연결 해제</string>
     <string name="credits_windows_developer">Windows 개발자</string>
     <string name="make_available_offline">오프라인 재생용으로 저장</string>
-    <string name="settings_about_title">Metrolist 정보</string>
+    <string name="settings_about_title">Ganda Som 정보</string>
     <string name="lyrics_curated_by">(제출: %1$s)</string>
     <string name="queue_move">이동</string>
     <string name="device_connect_available">연결 가능</string>
@@ -1734,9 +1734,9 @@
     <string name="most_viewed_videos">조회수 높은 뮤직비디오</string>
     <string name="ai_setup_view_limits">현재 한도 확인</string>
     <string name="lyrics_romanization_syllable_description">단어 단위로 동기화된 가사에서 각 단어 아래에 로마자 표기 표시(Apple Music 스타일)</string>
-    <string name="app_font_picker_desc">TTF 또는 OTF 파일을 선택하세요. Metrolist가 앱 전용 저장공간에 복사합니다.</string>
+    <string name="app_font_picker_desc">TTF 또는 OTF 파일을 선택하세요. Ganda Som가 앱 전용 저장공간에 복사합니다.</string>
     <string name="listen_together_username_required">사용자 이름을 입력해야 합니다</string>
-    <string name="restore_replaces_data">현재 설정, 인증 정보, 계정 및 보관함 데이터를 덮어씁니다. Metrolist가 자동으로 다시 시작됩니다.</string>
+    <string name="restore_replaces_data">현재 설정, 인증 정보, 계정 및 보관함 데이터를 덮어씁니다. Ganda Som가 자동으로 다시 시작됩니다.</string>
     <string name="settings_disable_wayland_fix_description">Wayland 세션에서 자동 배율 감지를 끕니다. 다시 시작해야 적용됩니다.</string>
     <string name="history_deleting_title">기록 항목 삭제 중</string>
     <string name="auto_playlist_downloaded_title">다운로드</string>
@@ -1817,7 +1817,7 @@
     <string name="lyrics_editor_shift_all_later">모든 줄 +0.5초 이동</string>
     <string name="adjust_audio_equalizer">오디오 이퀄라이저 조정</string>
     <string name="statistics">통계</string>
-    <string name="updates_no_updates">Metrolist가 최신 버전입니다</string>
+    <string name="updates_no_updates">Ganda Som가 최신 버전입니다</string>
     <string name="auto_load_more_desc">라디오와 믹스 대기열이 끝나갈 때 비슷한 노래를 자동으로 추가합니다</string>
     <string name="voice_search">음성 검색</string>
     <string name="allow_song_to_be_liked_again">이 노래에 다시 좋아요를 표시할 수 있게 합니다</string>
@@ -1852,7 +1852,7 @@
     <string name="settings_color_hex">Hex 색상</string>
     <string name="menu_shuffle_off">꺼짐</string>
     <string name="device_connect_account_unresolved">계정 정보를 확인할 수 없습니다. 두 기기에서 다시 로그인하고 같은 YouTube 채널을 선택하세요.</string>
-    <string name="ai_setup_account_description">OpenRouter가 Metrolist와 가사 번역 AI 모델을 연결합니다.</string>
+    <string name="ai_setup_account_description">OpenRouter가 Ganda Som와 가사 번역 AI 모델을 연결합니다.</string>
     <string name="menu_copy_link">링크 복사</string>
     <string name="device_connect_pair_code_accessibility">페어링 코드: %1$s</string>
     <string name="prompt_continue_playback">재생을 이어가기 전에 묻기</string>
@@ -1941,7 +1941,7 @@
     </plurals>
     <string name="rename_playlist">재생목록 이름 변경</string>
     <string name="refresh_home">홈 새로고침</string>
-    <string name="desktop_omarchy_unsupported">Metrolist는 Omarchy에서 실행되지 않습니다. 다른 Linux 배포판, Windows 10 이상 또는 macOS를 사용하세요.</string>
+    <string name="desktop_omarchy_unsupported">Ganda Som는 Omarchy에서 실행되지 않습니다. 다른 Linux 배포판, Windows 10 이상 또는 macOS를 사용하세요.</string>
     <string name="ai_setup_rate_hint">잠시 기다린 뒤 다시 시도하거나 다른 무료 모델을 선택하세요. OpenRouter는 무료 요청을 분당·일일 단위로 제한합니다. 모델을 바꿔도 계정 한도는 피하지 못할 수 있습니다.</string>
     <string name="app_font_import_custom">TTF 또는 OTF 파일 가져오기</string>
     <string name="lyrics_romanization_display">표시</string>
@@ -2043,7 +2043,7 @@
     <string name="ai_setup_response_hint">모델이 쓸 수 있는 번역을 반환하지 않았습니다. 다시 시도하거나 다른 무료 모델을 선택하세요.</string>
     <string name="prefer_word_synced_lyrics">단어 단위 동기화 가사 우선</string>
     <string name="app_version">앱 버전</string>
-    <string name="updates_release_notes_title">Metrolist %1$s의 새로운 기능</string>
+    <string name="updates_release_notes_title">Ganda Som %1$s의 새로운 기능</string>
     <string name="downloads_empty_hint">오프라인으로 들으려고 저장한 노래가 다운로드되는 동안 여기에 표시됩니다.</string>
     <string name="discord_status_authorizing">인증하는 중…</string>
     <string name="playback_error_unknown_resolution">스트림을 가져오는 중 알 수 없는 오류가 발생했습니다.</string>
@@ -2065,7 +2065,7 @@
     <string name="ai_model_speed">~%1$s 토큰/초</string>
     <string name="hide_from_home">홈에서 숨기기</string>
     <string name="language_korean">한국어</string>
-    <string name="side_menu_welcome">Metrolist에 오신 것을 환영합니다</string>
+    <string name="side_menu_welcome">Ganda Som에 오신 것을 환영합니다</string>
     <string name="enter_pip" tools:ignore="MissingTranslation">PIP 모드로 전환</string>
     <string name="appearance_floating_bottom_nav_description">시스템 탐색 영역 위에 떠 있는 바를 표시합니다. 홈, 보관함과 별도의 검색 버튼이 있습니다.</string>
     <string name="video_stats_video_codec">동영상 코덱</string>
@@ -2100,7 +2100,7 @@
         <item quantity="other">아티스트 %1$d명 차단됨</item>
     </plurals>
     <string name="lyrics_capability_line_syllable">줄 단위, 음절 단위</string>
-    <string name="updates_status_current">업데이트 완료: Metrolist %1$s</string>
+    <string name="updates_status_current">업데이트 완료: Ganda Som %1$s</string>
     <string name="song_liked">이 노래에 좋아요를 표시했습니다</string>
     <string name="suggest_track">곡 제안하기</string>
     <string name="uploading_action">업로드 중</string>
@@ -2111,7 +2111,7 @@
     <string name="listenbrainz_connected_as">연결된 계정: %1$s</string>
     <string name="import_spotify_account_playlists">Spotify 보관함에서 선택</string>
     <string name="continue_playback_message">“%1$s” 재생을 이어갈까요?</string>
-    <string name="spotify_choose_playlists_supporting">Metrolist로 가져올 재생목록을 선택하세요.</string>
+    <string name="spotify_choose_playlists_supporting">Ganda Som로 가져올 재생목록을 선택하세요.</string>
     <string name="media_details">미디어 세부 정보</string>
     <string name="theme_palette_tonal_spot">톤 스팟</string>
     <string name="ai_model_price">100만 토큰당 입력 %1$s / 출력 %2$s</string>
@@ -2200,7 +2200,7 @@
     <string name="removed_from_library">보관함에서 삭제됨</string>
     <string name="top_playlist_subtitle">재생 기록 기반</string>
     <string name="listen_together_host_action">방 열기</string>
-    <string name="restore_backup_desc">Android 또는 데스크톱 Metrolist 백업을 가져오고 다시 시작</string>
+    <string name="restore_backup_desc">Android 또는 데스크톱 Ganda Som 백업을 가져오고 다시 시작</string>
     <string name="spotify_login_waiting">Spotify 로그인 기다리는 중…</string>
     <string name="no_episode_description">이 에피소드에 대한 설명이 없습니다.</string>
     <string name="album_order_original">앨범 순서</string>
@@ -2294,7 +2294,7 @@
     <string name="updates_nightly_builds">Nightly 빌드</string>
     <string name="album_charts">인기 앨범</string>
     <string name="lyrics_text_color">가사 글자 색</string>
-    <string name="discord_error_connection_failed">Discord에 연결하지 못했습니다. Metrolist가 자동으로 다시 시도합니다.</string>
+    <string name="discord_error_connection_failed">Discord에 연결하지 못했습니다. Ganda Som가 자동으로 다시 시도합니다.</string>
     <string name="lyrics_hide_status_bar_fullscreen_desc">가사가 전체 화면일 때 미디어 컨트롤 숨기기</string>
     <string name="hide_queue">대기열 숨기기</string>
     <string name="playlist_direction_descending">정렬: 내림차순</string>
@@ -2346,7 +2346,7 @@
     <string name="switch_youtube_channel">YouTube 채널 전환</string>
     <string name="android_auto_pinned_playlists_count">고정됨: %2$d개 중 %1$d개</string>
     <string name="done">완료</string>
-    <string name="create_backup_dialog_title">Metrolist 백업 만들기</string>
+    <string name="create_backup_dialog_title">Ganda Som 백업 만들기</string>
     <string name="menu_back">뒤로</string>
     <string name="spotify_session_read_failed">Spotify 세션을 읽지 못했습니다.</string>
     <string name="unknown_artist">알 수 없는 아티스트</string>
@@ -2433,7 +2433,7 @@
         <item quantity="one">%1$d second</item>
         <item quantity="other">%1$d초</item>
     </plurals>
-    <string name="tap_to_play">탭하여 Metrolist 열기</string>
+    <string name="tap_to_play">탭하여 Ganda Som 열기</string>
     <string name="create_room">방 만들기</string>
     <string name="skip_silence_instant_desc">무음이 2초 이어지면 최대 15초 앞으로 건너뜁니다. 조용한 소리도 건너뛸 수 있습니다.</string>
     <string name="together">같이 듣기</string>
@@ -2522,7 +2522,7 @@
     <string name="discord_activity_type">활동 유형</string>
     <string name="varispeed">배리스피드</string>
     <string name="more_options">옵션 더보기</string>
-    <string name="play_on_app">Metrolist에서 재생</string>
+    <string name="play_on_app">Ganda Som에서 재생</string>
     <string name="listening">듣는 중…</string>
     <string name="reject">거절</string>
     <string name="seek_seconds_addup">누적 탐색</string>
@@ -2534,7 +2534,7 @@
     <string name="continue_action">계속</string>
     <string name="ai_base_url">API 주소 (Base URL)</string>
     <string name="approve">승인</string>
-    <string name="credits_license_desc">Metrolist는 GPL-3.0 라이선스를 따릅니다</string>
+    <string name="credits_license_desc">Ganda Som는 GPL-3.0 라이선스를 따릅니다</string>
     <string name="cached_playlist">캐시된 노래</string>
     <string name="listen_together_disconnected">연결 끊김</string>
     <string name="ai_deepl_formality_more">더 격식 있게</string>
@@ -2570,7 +2570,7 @@
     <string name="search_online_short">온라인</string>
     <string name="clipboard_copy_failed">클립보드에 복사하지 못했습니다</string>
     <string name="lyrics_search_online_query">%1$s %2$s 가사</string>
-    <string name="playlist_cover_local">Metrolist에서만</string>
+    <string name="playlist_cover_local">Ganda Som에서만</string>
     <string name="playlist_cover_local_description">YouTube Music은 그대로 두고 이 기기에서만 커버를 변경합니다.</string>
     <string name="playlist_cover_youtube">YouTube Music과 동기화</string>
     <string name="edit_playlist_cover_note">재생목록 커버를 YouTube Music과 동기화하려면 전화번호로 인증된 Google 계정이 필요합니다.</string>
@@ -2624,7 +2624,7 @@
     <string name="automatic_backup_daily">매일</string>
     <string name="automatic_backup_weekly">매주</string>
     <string name="automatic_backup_monthly">매월</string>
-    <string name="automatic_backup_location">백업은 이 기기에 저장됩니다. 모바일 운영체제에서는 백업이 늦어질 수 있습니다. 데스크톱에서는 Metrolist가 열려 있는 동안 백업합니다.</string>
+    <string name="automatic_backup_location">백업은 이 기기에 저장됩니다. 모바일 운영체제에서는 백업이 늦어질 수 있습니다. 데스크톱에서는 Ganda Som가 열려 있는 동안 백업합니다.</string>
     <string name="automatic_backup_restore">자동 백업 복원</string>
     <string name="automatic_backup_restore_empty">사용할 수 있는 자동 백업이 없습니다.</string>
     <string name="automatic_backup_restore_desc">복원할 자동 백업을 선택하세요.</string>
@@ -2655,11 +2655,11 @@
     <string name="slider_standard_buffered">기본(버퍼 표시)</string>
     <string name="player_actions_at_bottom">플레이어 버튼을 하단에 배치</string>
     <string name="player_actions_at_bottom_description">접기, 전송, 동영상 버튼을 엄지손가락이 닿는 하단 컨트롤로 이동</string>
-    <string name="updates_installing_prompt_description">시스템 업데이트 확인 창이 표시되면 확인을 누르세요. Android가 업데이트를 적용하는 동안 Metrolist가 잠시 종료됩니다.</string>
+    <string name="updates_installing_prompt_description">시스템 업데이트 확인 창이 표시되면 확인을 누르세요. Android가 업데이트를 적용하는 동안 Ganda Som가 잠시 종료됩니다.</string>
     <string name="updates_install_prompt_notification_title">업데이트 설치 준비 완료</string>
     <string name="updates_install_prompt_notification_text">탭하여 Android 업데이트 확인 창에서 확인하세요</string>
     <string name="updates_install_failed_title">업데이트를 설치하지 못했습니다</string>
-    <string name="updates_install_failed_notification_title">Metrolist 업데이트 실패</string>
+    <string name="updates_install_failed_notification_title">Ganda Som 업데이트 실패</string>
     <string name="updates_install_failed_notification_text">탭하여 업데이트 세부 정보를 보고 다시 시도하세요</string>
     <string name="updates_install_status_blocked">시스템 또는 기기 보안 설정이 설치를 차단했습니다.</string>
     <string name="updates_install_status_conflict">다운로드한 패키지가 현재 설치된 앱과 충돌합니다.</string>
@@ -2693,7 +2693,7 @@
     <string name="account_logout_message">이 기기에서 YouTube Music 계정이 로그아웃됩니다. 다운로드한 콘텐츠와 로컬 콘텐츠는 계속 사용할 수 있습니다.</string>
     <string name="account_downloading_nightly_update">Nightly 업데이트 다운로드 중</string>
     <string name="account_nightly_update_available">새 Nightly 사용 가능</string>
-    <string name="webview_runtime_unavailable">내장 브라우저를 시작하지 못했습니다. Microsoft Edge WebView2 Runtime을 설치하거나 복구한 후 Metrolist를 다시 시작하세요.</string>
+    <string name="webview_runtime_unavailable">내장 브라우저를 시작하지 못했습니다. Microsoft Edge WebView2 Runtime을 설치하거나 복구한 후 Ganda Som를 다시 시작하세요.</string>
     <string name="go_forward">앞으로</string>
     <string name="lastfm_session_expired_title">Last.fm 로그인 만료됨</string>
     <string name="lastfm_session_expired">Last.fm에 다시 로그인</string>
@@ -2722,7 +2722,7 @@
     <string name="discord_preview_edit_hint">미리보기에서 줄을 탭하여 편집하세요</string>
     <string name="discord_time_left">%1$s 남음</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
-    <string name="wrapped">Metrolist Wrapped</string>
+    <string name="wrapped">Ganda Som Wrapped</string>
     <string name="wrapped_short">Wrapped</string>
     <string name="wrapped_cover_heading">재생을 누른 한 해.</string>
     <string name="wrapped_time_heading">잘 보낸 시간</string>
@@ -2761,8 +2761,8 @@
     <string name="car_lights_enable">차량 조명 사용</string>
     <string name="car_lights_enable_description">블루투스로 차량 조명에 테마 색상 전송</string>
     <string name="car_lights_auto_connect">자동 연결</string>
-    <string name="car_lights_auto_connect_description">Metrolist 실행 중 범위 안의 저장된 조명에 연결</string>
-    <string name="car_lights_auto_connect_description_legacy">Metrolist가 열려 있거나 재생 중일 때 연결합니다. Android 10 및 11은 백그라운드 검색을 제한합니다.</string>
+    <string name="car_lights_auto_connect_description">Ganda Som 실행 중 범위 안의 저장된 조명에 연결</string>
+    <string name="car_lights_auto_connect_description_legacy">Ganda Som가 열려 있거나 재생 중일 때 연결합니다. Android 10 및 11은 백그라운드 검색을 제한합니다.</string>
     <string name="car_lights_zone_all">조명 색상</string>
     <string name="car_lights_status">상태</string>
     <string name="car_lights_status_off">연결 안 됨</string>
@@ -2797,7 +2797,7 @@
     <string name="car_lights_vivid_description">LED에서 옅은 테마 색상의 채도 높이기</string>
     <string name="car_lights_send_now">지금 색상 보내기</string>
     <string name="car_lights_send_now_description">현재 테마 색상 다시 보내기</string>
-    <string name="linux_audio_legacy_fallback">Metrolist는 Linux에서 오디오에 PipeWire를 사용합니다. PipeWire를 사용할 수 없어 기존 오디오 출력으로 재생 중입니다. PulseAudio 사용자는 그대로 들어도 되고 PipeWire로 전환해도 됩니다.</string>
+    <string name="linux_audio_legacy_fallback">Ganda Som는 Linux에서 오디오에 PipeWire를 사용합니다. PipeWire를 사용할 수 없어 기존 오디오 출력으로 재생 중입니다. PulseAudio 사용자는 그대로 들어도 되고 PipeWire로 전환해도 됩니다.</string>
     <string name="monochrome_player_controls">모노크롬 플레이어 컨트롤</string>
     <string name="monochrome_player_controls_description">테마 색상 대신 다크 모드에서는 흰색 버튼, 라이트 모드에서는 검은색 버튼을 사용합니다</string>
     <string name="listen_together_invalid_server_url">wss:// 주소 또는 로컬 네트워크의 ws:// 주소를 입력하세요</string>
