@@ -104,7 +104,8 @@ fun VintageClassicControls(
 ) {
     val haptics = rememberMetrolistHaptics()
     val playPauseRoundness by animateDpAsState(
-        targetValue = if (isPlaying) buttonSize / 3 else buttonSize / 2,
+        // Ganda Som keeps a round play button in both states, like Spotify.
+        targetValue = buttonSize / 2,
         animationSpec = tween(durationMillis = 90, easing = LinearEasing),
         label = "playPauseRoundness",
     )

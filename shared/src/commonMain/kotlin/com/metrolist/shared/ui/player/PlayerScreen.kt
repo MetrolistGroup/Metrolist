@@ -2946,8 +2946,9 @@ fun PlayerScreen(
                                                                     }
                                                                 },
                                                         contentColor = playerAccentContentColor(),
-                                                        buttonColor = playerAccentContainerColor(),
-                                                        onButtonColor = playerOnAccentContentColor(),
+                                                        // White play button with a dark glyph reads on any artwork gradient.
+                                                        buttonColor = Color.White,
+                                                        onButtonColor = Color.Black,
                                                         modifier = Modifier.fillMaxWidth(),
                                                         buttonSize = primaryControlSize,
                                                     )
