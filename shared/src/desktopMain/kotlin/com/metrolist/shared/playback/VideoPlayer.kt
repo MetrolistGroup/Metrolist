@@ -440,8 +440,8 @@ actual class VideoPlayer actual constructor(
                     null
                 },
         ) {
-            val useInput = grabberInput != null && (grabberInput !is LoopingVideoInput || grabberInput.prepare())
-            if (useInput) {
+            if (grabberInput is LoopingVideoInput && !grabberInput.prepare()) return@prepare null
+            if (grabberInput != null) {
                 FFmpegFrameGrabber(grabberInput as InputStream).apply {
                     options["probesize"] = "500000"
                     options["analyzeduration"] = "500000"
@@ -504,23 +504,15 @@ actual class VideoPlayer actual constructor(
         source: SeekableMediaSource?,
         mediaUrl: String?,
         fallbackCreateGrabber: (() -> FFmpegFrameGrabber)? = null,
-        createGrabber: () -> FFmpegFrameGrabber,
+        createGrabber: () -> FFmpegFrameGrabber?,
     ): Boolean =
         synchronized(prepareLock) {
             var attemptLoadJobId = 0L
             if (prepareAttempt(positionProvider, source, mediaUrl, { attemptLoadJobId = it }, createGrabber)) {
                 return true
             }
-            val canFallback =
-                fallbackCreateGrabber != null &&
-                    attemptLoadJobId != 0L &&
-                    synchronized(lifecycleLock) {
-                        !disposed && loadJobId == attemptLoadJobId && grabber == null && seekableSource == null
-                    }
-            if (canFallback) {
-                return prepareAttempt(positionProvider, null, mediaUrl, {}, fallbackCreateGrabber)
-            }
-            false
+            if (fallbackCreateGrabber == null || attemptLoadJobId == 0L) return false
+            prepareAttempt(positionProvider, null, mediaUrl, {}, fallbackCreateGrabber, expectedLoadJobId = attemptLoadJobId)
         }
 
     private fun prepareAttempt(
@@ -528,12 +520,13 @@ actual class VideoPlayer actual constructor(
         source: SeekableMediaSource?,
         mediaUrl: String?,
         onAttemptLoadJobId: (Long) -> Unit,
-        createGrabber: () -> FFmpegFrameGrabber,
+        createGrabber: () -> FFmpegFrameGrabber?,
+        expectedLoadJobId: Long? = null,
     ): Boolean {
         val retirement: Job
         val currentLoadJobId =
             synchronized(lifecycleLock) {
-                if (disposed) {
+                if (disposed || (expectedLoadJobId != null && loadJobId != expectedLoadJobId)) {
                     val _ = runCatching { source?.close() }
                     return false
                 }
@@ -561,7 +554,7 @@ actual class VideoPlayer actual constructor(
         }
         var preparedGrabber: FFmpegFrameGrabber? = null
         return try {
-            val g = createGrabber().also { preparedGrabber = it }
+            val g = createGrabber()?.also { preparedGrabber = it } ?: return false
             if (loadJobId != currentLoadJobId) return false
             g.apply {
                 pixelFormat = AV_PIX_FMT_BGRA

@@ -64,8 +64,10 @@ fun AsyncImage(
     ShareMiniPlayerArtwork(url, (state as? AsyncImagePainter.State.Success)?.result)
     val errorPainter = error.takeIf { state is AsyncImagePainter.State.Error }
     val showImage = state is AsyncImagePainter.State.Success || errorPainter != null
-    LaunchedEffect(url, state) {
-        onImageLoaded?.invoke(state is AsyncImagePainter.State.Success)
+    if (onImageLoaded != null) {
+        LaunchedEffect(url, state) {
+            onImageLoaded(state is AsyncImagePainter.State.Success)
+        }
     }
 
     val saturationFilter =

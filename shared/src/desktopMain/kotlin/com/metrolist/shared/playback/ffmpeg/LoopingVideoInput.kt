@@ -7,10 +7,9 @@ import com.metrolist.shared.storage.DesktopAnimatedArtworkCache
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
-import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import okhttp3.Call
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Request
@@ -37,7 +36,6 @@ internal class LoopingVideoInput(
     private var file: File? = null
     private var reader: RandomAccessFile? = null
     private var rangeDelegate: HttpRangeInputStream? = null
-    private var rangeLimitBytes: Long? = null
     private var rangeCacheCollector: RangeCacheCollector? = null
     private var pendingLocalReader: RandomAccessFile? = null
     private var pendingSnapshot: DiskCache.Snapshot? = null
@@ -50,9 +48,7 @@ internal class LoopingVideoInput(
         get() =
             synchronized(lock) {
                 pendingLocalReader?.length()
-                    ?: rangeDelegate?.let { delegate ->
-                        rangeLimitBytes?.let { minOf(delegate.mediaSize, it) } ?: delegate.mediaSize
-                    }
+                    ?: rangeDelegate?.mediaSize
                     ?: reader?.length()
             }
     override val mediaPosition: Long
@@ -66,14 +62,13 @@ internal class LoopingVideoInput(
                 if (pendingLocalReader != null || (reader != null && rangeDelegate == null)) {
                     mediaSize ?: 0L
                 } else {
-                    rangeDelegate?.let { delegate ->
-                        val buffered = delegate.bufferedBytePosition
-                        rangeLimitBytes?.let { minOf(buffered, it) } ?: buffered
-                    } ?: (mediaSize ?: 0L)
+                    rangeDelegate?.bufferedBytePosition ?: 0L
                 }
             }
 
-    fun prepare(): Boolean {
+    fun prepare(): Boolean = runBlocking { prepareArtwork() }
+
+    private suspend fun prepareArtwork(): Boolean {
         val generation = cache?.generation() ?: 0L
         try {
             synchronized(lock) {
@@ -102,18 +97,8 @@ internal class LoopingVideoInput(
                     if (totalBytes > maxBytes) throw IOException("Artwork exceeds file limit")
                     val remainingStartupMs = TimeUnit.NANOSECONDS.toMillis(deadline - System.nanoTime())
                     if (remainingStartupMs <= 0L) throw IOException("Artwork download limit reached")
-                    val collector =
-                        cache
-                            ?.takeIf { it.canStore(totalBytes) }
-                            ?.let { activeCache ->
-                                RangeCacheCollector(totalBytes, activeCache, cacheKey, generation) {
-                                    localReader,
-                                    cachedSnapshot,
-                                    fallbackFile,
-                                    ->
-                                    onRangeArtworkCompleted(localReader, cachedSnapshot, fallbackFile)
-                                }
-                            }
+                    // Keep a temporary copy for rewinds even when the disk cache is disabled or full.
+                    val collector = RangeCacheCollector(totalBytes, cache, cacheKey, generation, ::onRangeArtworkCompleted)
                     val delegate =
                         HttpRangeInputStream(
                             httpClient = sharedOkHttpClient,
@@ -124,18 +109,17 @@ internal class LoopingVideoInput(
                             initialChunkSize = 2 * 1024 * 1024,
                             startupRequestTimeoutMs = remainingStartupMs,
                             prefetchAhead = true,
-                            onRangeDownloaded = collector?.let { it::record },
-                            maxMediaSize = totalBytes,
+                            onRangeDownloaded = collector::record,
+                            fixedMediaSize = true,
                             startupDeadlineNs = deadline,
                         )
                     synchronized(lock) {
                         if (closed) {
                             delegate.close()
-                            collector?.close()
+                            collector.close()
                             return false
                         }
                         rangeDelegate = delegate
-                        rangeLimitBytes = totalBytes
                         rangeCacheCollector = collector
                     }
                     return true
@@ -148,7 +132,7 @@ internal class LoopingVideoInput(
                             total += transfer(segment.url.toString(), output, maxBytes - total, deadline, segment)
                         }
                     } else {
-                        runBlocking(Dispatchers.IO) {
+                        withContext(Dispatchers.IO) {
                             val remainingBudget = AtomicLong(maxBytes)
                             val windowSize = minOf(MAX_CONCURRENT_SEGMENT_DOWNLOADS, segments.size)
                             val inFlight = ArrayDeque<Deferred<ByteArray>>(windowSize)
@@ -239,7 +223,6 @@ internal class LoopingVideoInput(
             pendingLocalReader = null
             pendingSnapshot = null
             pendingLocalFile = null
-            rangeLimitBytes = null
             rangeCacheCollector = null
             val finishedDelegate = rangeDelegate
             rangeDelegate = null
@@ -253,19 +236,17 @@ internal class LoopingVideoInput(
     ): Deferred<ByteArray> =
         async {
             val buffer = ByteArrayOutputStream()
-            val job = currentCoroutineContext()[Job]
-            transfer(segment.url.toString(), buffer, maxBytes, deadline, segment, remainingBudget, job)
+            transfer(segment.url.toString(), buffer, maxBytes, deadline, segment, remainingBudget)
             buffer.toByteArray()
         }
 
-    private fun transfer(
+    private suspend fun transfer(
         target: String,
         output: OutputStream,
         limit: Long,
         deadline: Long,
         segment: ArtworkSegment? = null,
         sharedBudget: AtomicLong? = null,
-        job: Job? = null,
     ): Long {
         val remaining = deadline - System.nanoTime()
         if (remaining <= 0 || limit <= 0 || (sharedBudget != null && sharedBudget.get() <= 0)) {
@@ -284,19 +265,12 @@ internal class LoopingVideoInput(
                 }.build()
         val download = sharedOkHttpClient.newCall(request)
         download.timeout().timeout(remaining, TimeUnit.NANOSECONDS)
-        val cancellationHandle =
-            job?.invokeOnCompletion { cause ->
-                if (cause != null) download.cancel()
-            }
         synchronized(lock) {
-            if (closed) {
-                cancellationHandle?.dispose()
-                throw IOException("Artwork input closed")
-            }
+            if (closed) throw IOException("Artwork input closed")
             activeCalls += download
         }
         try {
-            download.execute().use { response ->
+            return download.executeCancellable { response ->
                 if (!response.isSuccessful) throw IOException("Artwork HTTP ${response.code}")
                 val body = response.body
                 if (!isHlsArtworkUrl(url) && body.contentType()?.toString()?.contains("mpegurl", ignoreCase = true) == true) {
@@ -334,11 +308,10 @@ internal class LoopingVideoInput(
                     ) {
                         throw IOException("Incomplete artwork response")
                     }
-                    return total
+                    total
                 }
             }
         } finally {
-            cancellationHandle?.dispose()
             synchronized(lock) { activeCalls -= download }
         }
     }
@@ -370,12 +343,8 @@ internal class LoopingVideoInput(
 
     override fun read(): Int {
         promoteCompletedLocalReaderIfReady()?.close()
-        val (delegate, _) = synchronized(lock) { rangeDelegate to rangeLimitBytes }
-        if (delegate != null) {
-            val single = ByteArray(1)
-            return if (read(single, 0, 1) < 0) -1 else single[0].toInt() and 0xff
-        }
-        return synchronized(lock) { reader?.read() ?: -1 }
+        val delegate = synchronized(lock) { rangeDelegate ?: return reader?.read() ?: -1 }
+        return delegate.read()
     }
 
     override fun read(
@@ -384,18 +353,8 @@ internal class LoopingVideoInput(
         length: Int,
     ): Int {
         promoteCompletedLocalReaderIfReady()?.close()
-        val (delegate, limit) = synchronized(lock) { rangeDelegate to rangeLimitBytes }
-        if (delegate != null) {
-            if (length == 0) return 0
-            if (limit != null) {
-                val position = delegate.mediaPosition
-                if (position >= limit) return -1
-                val boundedLength = minOf(length.toLong(), limit - position).toInt()
-                return delegate.read(buffer, offset, boundedLength)
-            }
-            return delegate.read(buffer, offset, length)
-        }
-        return synchronized(lock) { reader?.read(buffer, offset, length) ?: -1 }
+        val delegate = synchronized(lock) { rangeDelegate ?: return reader?.read(buffer, offset, length) ?: -1 }
+        return delegate.read(buffer, offset, length)
     }
 
     override fun readAtMediaPosition(
@@ -405,14 +364,9 @@ internal class LoopingVideoInput(
         length: Int,
     ): Int {
         promoteCompletedLocalReaderIfReady()?.close()
-        val (delegate, limit) = synchronized(lock) { rangeDelegate to rangeLimitBytes }
+        val delegate = synchronized(lock) { rangeDelegate }
         if (delegate != null) {
-            if (position < 0L || length == 0) return delegate.readAtMediaPosition(position, buffer, offset, length)
-            if (limit != null) {
-                if (position >= limit) return -1
-                val boundedLength = minOf(length.toLong(), limit - position).toInt()
-                return delegate.readAtMediaPosition(position, buffer, offset, boundedLength)
-            }
+            if (length > 0 && position >= delegate.mediaSize) return -1
             return delegate.readAtMediaPosition(position, buffer, offset, length)
         }
         return synchronized(lock) {
@@ -424,11 +378,7 @@ internal class LoopingVideoInput(
 
     override fun seekToMediaPosition(position: Long): Long {
         promoteCompletedLocalReaderIfReady()?.close()
-        val (delegate, limit) = synchronized(lock) { rangeDelegate to rangeLimitBytes }
-        if (delegate != null) {
-            val boundedPosition = if (position >= 0L && limit != null) position.coerceAtMost(limit) else position
-            return delegate.seekToMediaPosition(boundedPosition)
-        }
+        synchronized(lock) { rangeDelegate }?.let { return it.seekToMediaPosition(position) }
         return synchronized(lock) {
             val input = checkNotNull(reader)
             input.seek(position.coerceIn(0L, input.length()))
@@ -450,7 +400,6 @@ internal class LoopingVideoInput(
             closed = true
             delegateToClose = rangeDelegate
             rangeDelegate = null
-            rangeLimitBytes = null
             collectorToClose = rangeCacheCollector
             rangeCacheCollector = null
             pendingReaderToClose = pendingLocalReader
@@ -502,7 +451,7 @@ internal class LoopingVideoInput(
 
     private class RangeCacheCollector(
         private val totalBytes: Long,
-        private val cache: DesktopAnimatedArtworkCache,
+        private val cache: DesktopAnimatedArtworkCache?,
         private val cacheKey: String,
         private val generation: Long,
         private val onCompleted: (RandomAccessFile, DiskCache.Snapshot?, File?) -> Unit,
@@ -538,7 +487,7 @@ internal class LoopingVideoInput(
                         writer = null
                         val stored =
                             try {
-                                cache.store(cacheKey, file, generation)
+                                cache?.store(cacheKey, file, generation)
                             } catch (_: Exception) {
                                 null
                             }

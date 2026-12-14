@@ -77,7 +77,7 @@ class HttpRangeInputStream(
     private val cacheCapture: DirectPlaybackCache.Capture? = null,
     private val cacheCapturePrefetch: Boolean = false,
     private val onRangeDownloaded: ((start: Long, bytes: ByteArray) -> Unit)? = null,
-    private val maxMediaSize: Long? = null,
+    private val fixedMediaSize: Boolean = false,
     private val startupDeadlineNs: Long? = null,
     private val targetRequestDurationMs: Long? = null,
     // Returns a new URL and headers for the same media bytes after the server rejected the current URL
@@ -133,7 +133,7 @@ class HttpRangeInputStream(
 
     init {
         require(mediaSize >= 0L) { "Direct media size cannot be negative" }
-        require(maxMediaSize == null || maxMediaSize > 0L) { "Direct media max size must be positive" }
+        require(!fixedMediaSize || mediaSize > 0L) { "Fixed media size must be positive" }
         require(chunkSize > 0) { "Direct media chunk size must be positive" }
         require(initialChunkSize == null || initialChunkSize > 0) { "Direct media initial chunk size must be positive" }
         require(startupRequestTimeoutMs > 0L) { "Direct media startup timeout must be positive" }
@@ -149,10 +149,8 @@ class HttpRangeInputStream(
                     ?.get(1)
                     ?.toLongOrNull()
             if (clen != null && clen > 0L) {
-                this.mediaSize = maxMediaSize?.let { minOf(clen, it) } ?: clen
+                this.mediaSize = clen
             }
-        } else if (maxMediaSize != null) {
-            this.mediaSize = minOf(this.mediaSize, maxMediaSize)
         }
         val hasPot = url.contains("&pot=") || url.contains("?pot=")
         val host = runCatching { java.net.URI(url).host }.getOrNull() ?: "unknown"
@@ -458,7 +456,7 @@ class HttpRangeInputStream(
             startupCompleted = true
             return bytes
         }
-        val isStartup = !startupCompleted
+        val isStartup = if (startupDeadlineNs == null) activeChunkStart < 0L else !startupCompleted
         val timeoutMs = if (isStartup) startupRequestTimeoutMs else requestTimeoutMs
         val elapsedSec = (System.currentTimeMillis() - createdAtMs) / 1000.0
         var lastError: Throwable? = null
@@ -556,7 +554,13 @@ class HttpRangeInputStream(
                                         throw HttpRangeProtocolException("Direct media response is truncated", retryable = true)
                                     }
                                     val verifiedTotal = total ?: bytes.size.toLong().takeIf { response.code == 200 }
-                                    verifiedTotal?.let { mediaSize = maxMediaSize?.let { bound -> minOf(it, bound) } ?: it }
+                                    if (verifiedTotal != null) {
+                                        // An HLS playlist can select a prefix of a larger file.
+                                        if (fixedMediaSize && verifiedTotal < mediaSize) {
+                                            throw HttpRangeProtocolException("Media is shorter than the playlist")
+                                        }
+                                        if (!fixedMediaSize) mediaSize = verifiedTotal
+                                    }
                                     cacheCapture?.record(start, bytes, verifiedTotal ?: -1L)
                                     bytes
                                 }
@@ -691,18 +695,18 @@ class HttpRangeInputStream(
             true
         }
     }
-
-    private suspend fun Call.executeCancellable(readResponse: (Response) -> ByteArray): ByteArray =
-        suspendCancellableCoroutine { continuation ->
-            continuation.invokeOnCancellation { cancel() }
-            try {
-                val bytes = execute().use(readResponse)
-                if (continuation.isActive) continuation.resume(bytes)
-            } catch (error: Throwable) {
-                if (continuation.isActive) continuation.resumeWithException(error)
-            }
-        }
 }
+
+internal suspend fun <T> Call.executeCancellable(readResponse: (Response) -> T): T =
+    suspendCancellableCoroutine { continuation ->
+        continuation.invokeOnCancellation { cancel() }
+        try {
+            val result = execute().use(readResponse)
+            if (continuation.isActive) continuation.resume(result)
+        } catch (error: Throwable) {
+            if (continuation.isActive) continuation.resumeWithException(error)
+        }
+    }
 
 internal fun checkBounds(
     buffer: ByteArray,
