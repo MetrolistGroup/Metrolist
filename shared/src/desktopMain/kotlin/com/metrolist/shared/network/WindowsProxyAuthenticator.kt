@@ -23,6 +23,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 /**
  * Answers Negotiate and NTLM proxy challenges as the logged-on Windows user through SSPI, as browsers do.
  * NTLM needs two 407 rounds on one connection, so an unfinished handshake waits under the header it sent.
+ * Plain HTTP requests through the proxy are not answered, since the origin could send that 407.
  * Concurrent connections can send identical first tokens; their waiting handshakes are interchangeable, so they queue.
  */
 internal object WindowsProxyAuthenticator : Authenticator {
@@ -36,6 +37,8 @@ internal object WindowsProxyAuthenticator : Authenticator {
         response: Response,
     ): Request? {
         dropStaleHandshakes()
+        // Only a CONNECT is answered by the proxy itself; any other 407 may come from the origin and must not get the user's token.
+        if (!response.request.method.equals("CONNECT", ignoreCase = true)) return null
         val sent = response.request.header(PROXY_AUTHORIZATION)
         val challenges = response.challenges()
         val handshake =
