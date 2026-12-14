@@ -13,6 +13,7 @@ import com.metrolist.shared.auth.isDelegationInstallationOf
 import com.metrolist.shared.auth.isVisitorPublicationOf
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.model.AlbumItem
+import com.metrolist.shared.model.AlbumTiny
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.BrowseItem
@@ -50,6 +51,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 internal class YouTubeSearchOperations(
     private val innerTube: InnerTube,
+    private val resolveSongAlbum: (suspend (SongItem) -> AlbumTiny?)? = null,
 ) {
     private companion object {
         const val MAX_SEARCH_HISTORY_CLEAR_PAGES = 100
@@ -67,13 +69,29 @@ internal class YouTubeSearchOperations(
                         .search(YouTubeClient.WEB_REMIX, query = query, setLogin = recordSearchHistory)
                         .also { check(it.status.isSuccess()) { "Search failed with HTTP ${it.status.value}" } }
                         .bodyLimited<JsonObject>(FEED_RESPONSE_LIMIT)
-                BlockedContent.filterItems(parseSearchResponse(response))
+                BlockedContent.filterItems(parseSearchResponse(response, ::withTopResultAlbum))
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
                 null
             }
         }
+
+    // Top result song cards carry only the song type, artist and duration, so fetch the album a Songs row would show.
+    private suspend fun withTopResultAlbum(item: YTItem): YTItem {
+        val resolve = resolveSongAlbum ?: return item
+        if (item !is SongItem || item.album != null || item.isVideoSong) return item
+        val album =
+            try {
+                resolve(item)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Logger.w("YouTubeSearch", "Top result album lookup failed type=${e::class.simpleName}")
+                null
+            }
+        return album?.let { item.copy(album = it) } ?: item
+    }
 
     suspend fun getSearchSummary(
         query: String,
@@ -122,7 +140,7 @@ internal class YouTubeSearchOperations(
 
                     val cardShelf = sectionObj["musicCardShelfRenderer"]?.jsonObject
                     if (cardShelf != null) {
-                        val cardItem = parseCardShelfItem(cardShelf)
+                        val cardItem = parseCardShelfItem(cardShelf)?.let { withTopResultAlbum(it) }
                         if (cardItem != null) {
                             allItems.add(cardItem to "Top result")
                         }
