@@ -174,6 +174,20 @@ fun AlbumContent(
             if (sortAvailable) songs.sortedForPlaylist(sort, sortDirection, listeningTimes = listeningTimes) else songs
         }
     val songMetadataRevision by SongMetadataState.revision.collectAsState()
+    val originalIndices =
+        remember(songs) {
+            buildMap(songs.size) {
+                songs.forEachIndexed { index, song ->
+                    if (song.id !in this) put(song.id, index)
+                }
+            }
+        }
+
+    fun trackIndex(
+        song: SongItem,
+        fallback: Int,
+    ): Int = song.trackNumber?.takeIf { it > 0 }?.minus(1) ?: originalIndices[song.id] ?: fallback
+
     val displayedSongs =
         remember(sortedSongs, effectiveQuery, songMetadataRevision) {
             sortedSongs.filterForPlaylistSearch(effectiveQuery)
@@ -373,7 +387,7 @@ fun AlbumContent(
                                                         ) {
                                                             SongListItem(
                                                                 song = song,
-                                                                index = index,
+                                                                index = trackIndex(song, index),
                                                                 isCurrent = playback.isCurrent,
                                                                 isPlaying = playback.isPlaying,
                                                                 isDownloaded = song.id in downloadedSongIds,
@@ -547,7 +561,7 @@ fun AlbumContent(
                                         ) {
                                             SongListItem(
                                                 song = song,
-                                                index = index,
+                                                index = trackIndex(song, index),
                                                 isCurrent = playback.isCurrent,
                                                 isPlaying = playback.isPlaying,
                                                 isDownloaded = song.id in downloadedSongIds,
