@@ -3,6 +3,10 @@ name: Windows manager
 on:
   workflow_call:
     inputs:
+      test-signing:
+        description: Build on GitHub runners with version metadata for SignPath
+        default: false
+        type: boolean
       version:
         description: Version embedded in the installer
         required: true
@@ -19,7 +23,7 @@ on:
 jobs:
   build:
     name: Windows manager
-    runs-on: blacksmith-2vcpu-windows-2025
+    runs-on: ${{ inputs.test-signing && 'windows-2025' || 'blacksmith-2vcpu-windows-2025' }}
     timeout-minutes: 20
     permissions:
       contents: read
@@ -93,7 +97,32 @@ jobs:
           APP_VERSION: ${{ inputs.version }}
         run: go run ./cmd/validate-payload "$env:PORTABLE_PAYLOAD" "$env:APP_VERSION"
 
+      - name: Embed versioned Windows resources for SignPath
+        if: inputs.test-signing
+        working-directory: manager-source
+        shell: pwsh
+        env:
+          APP_VERSION: ${{ inputs.version }}
+        run: |
+          $version = $env:APP_VERSION
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "Expected a numeric appVersion" }
+          @"
+          {
+            "RT_GROUP_ICON": { "#1": { "0000": "../desktopApp/src/desktopMain/resources/logo.ico" } },
+            "RT_MANIFEST": { "#1": { "0409": "MetrolistManager.exe.manifest" } },
+            "RT_VERSION": { "#1": { "0000": {
+              "fixed": { "file_version": "$version.0", "product_version": "$version.0" },
+              "info": { "0409": {
+                "FileDescription": "Metrolist Desktop installer and updater",
+                "ProductName": "Metrolist", "ProductVersion": "$version", "FileVersion": "$version"
+              } }
+            } } }
+          }
+          "@ | Set-Content winres.json -Encoding utf8NoBOM
+          go run github.com/tc-hib/go-winres@v0.3.3 make --arch amd64 --in winres.json
+
       - name: Embed Windows resources
+        if: ${{ !inputs.test-signing }}
         working-directory: manager-source
         shell: pwsh
         run: >-

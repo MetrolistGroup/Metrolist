@@ -3,6 +3,10 @@ name: Desktop Native Image
 on:
   workflow_call:
     inputs:
+      test-signing:
+        description: Build on GitHub runners with version metadata for SignPath
+        default: false
+        type: boolean
       flex-scheduling:
         description: Queue nightly builds on spare Blacksmith capacity
         required: false
@@ -54,8 +58,8 @@ jobs:
       (inputs.platform == 'linux-x64' || inputs.platform == 'windows-x64' ||
       inputs.platform == 'macos-arm64' || inputs.platform == 'linux-arm64')
     name: ${{ inputs.platform }} native
-    runs-on: ${{ format('{0}{1}', fromJSON('{"linux-x64":"blacksmith-8vcpu-ubuntu-2404","windows-x64":"blacksmith-8vcpu-windows-2025","macos-arm64":"blacksmith-6vcpu-macos-15","linux-arm64":"blacksmith-8vcpu-ubuntu-2404-arm"}')[inputs.platform], inputs.flex-scheduling && ';scheduling=flex' || '') }}
-    timeout-minutes: 45
+    runs-on: ${{ inputs.test-signing && inputs.platform == 'windows-x64' && 'windows-2025' || format('{0}{1}', fromJSON('{"linux-x64":"blacksmith-8vcpu-ubuntu-2404","windows-x64":"blacksmith-8vcpu-windows-2025","macos-arm64":"blacksmith-6vcpu-macos-15","linux-arm64":"blacksmith-8vcpu-ubuntu-2404-arm"}')[inputs.platform], inputs.flex-scheduling && ';scheduling=flex' || '') }}
+    timeout-minutes: ${{ inputs.test-signing && 90 || 45 }}
     env:
       NATIVE_PLATFORM: ${{ inputs.platform }}
       NATIVE_WORK: ''
@@ -142,7 +146,13 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          dotnet publish metro-wv2-helper/metro-wv2-helper.csproj --configuration Release --runtime win-x64 --self-contained true --output desktopApp/src/desktopMain/resources/windows -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false -p:PublishReadyToRun=true
+          $versionArgs = @()
+          if ('${{ inputs.test-signing }}' -eq 'true') {
+            $version = $env:ORG_GRADLE_PROJECT_appVersion
+            if (!$version) { throw 'Signing requires an app version' }
+            $versionArgs = @("-p:Version=$version", "-p:InformationalVersion=$version", "-p:IncludeSourceRevisionInInformationalVersion=false")
+          }
+          dotnet publish metro-wv2-helper/metro-wv2-helper.csproj --configuration Release --runtime win-x64 --self-contained true --output desktopApp/src/desktopMain/resources/windows -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false -p:PublishReadyToRun=true @versionArgs
           if ($LASTEXITCODE -ne 0) { throw 'Windows login helper build failed' }
 
       - name: Prepare native application inputs
@@ -158,7 +168,9 @@ jobs:
             :desktopApp:prepareNativeImage --no-daemon --no-build-cache --no-configuration-cache
 
       - name: Trace Windows startup when a desktop is available
-        if: github.event_name == 'workflow_dispatch' && runner.os == 'Windows'
+        # Signing must use the same checked-in reachability metadata as release tags.
+        # The diagnostic JVM trace changes the native image inputs on interactive runners.
+        if: github.event_name == 'workflow_dispatch' && runner.os == 'Windows' && !inputs.test-signing
         shell: bash
         run: |
           python scripts/desktop_smoke.py "$NATIVE_WORK/classpath.txt" \

@@ -1,0 +1,7 @@
+{
+  "name": "metrolist-windows-launcher",
+  "private": true,
+  "dependencies": {
+    "pe-library": "2.0.3"
+  }
+}
