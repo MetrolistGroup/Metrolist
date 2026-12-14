@@ -221,6 +221,16 @@ internal fun hyprlandCommandSocket(): Path? {
     return Path.of(runtime, "hypr", instance, ".socket.sock")
 }
 
+internal fun supportsHyprlandMiniplayerPin(): Boolean {
+    val socket = hyprlandCommandSocket() ?: return false
+    // Sandboxed launches can inherit the compositor environment without access to its socket.
+    return try {
+        Json.parseToJsonElement(readHyprlandResponse(socket, "j/clients")) is JsonArray
+    } catch (_: Exception) {
+        false
+    }
+}
+
 private fun findHyprlandClient(
     clientsJson: String,
     pid: Long,
