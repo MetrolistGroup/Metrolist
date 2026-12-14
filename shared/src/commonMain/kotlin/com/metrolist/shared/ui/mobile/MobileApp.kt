@@ -216,7 +216,6 @@ import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.BottomSheet
 import com.metrolist.shared.ui.components.COLLAPSED_ANCHOR
 import com.metrolist.shared.ui.components.ChipShelf
-import com.metrolist.shared.ui.components.DISMISSED_ANCHOR
 import com.metrolist.shared.ui.components.DynamicNotificationPill
 import com.metrolist.shared.ui.components.EXPANDED_ANCHOR
 import com.metrolist.shared.ui.components.HomeLoadingPlaceholder
@@ -2144,10 +2143,6 @@ fun MobileApp(
                             showPlayer = anchor == EXPANDED_ANCHOR
                         }
                     }
-                    // A dismissal that lost its race with a track change must not leave the new track hidden.
-                    LaunchedEffect(playbackState.currentSong?.id) {
-                        if (sheetState.targetAnchor == DISMISSED_ANCHOR) sheetState.collapseSoft()
-                    }
                     val hapticManager = rememberMetrolistHaptics()
                     LaunchedEffect(showPlayer) {
                         if (showPlayer && sheetState.targetAnchor != EXPANDED_ANCHOR) {
@@ -2220,8 +2215,12 @@ fun MobileApp(
                             prepareDismissal = {
                                 playbackController.prepareDismissal()?.let { stopDismissedPlayback ->
                                     {
-                                        hapticManager.perform(HapticEvent.CONFIRM)
-                                        stopDismissedPlayback()
+                                        // A track change during the swipe makes the stop stale; bring the new track's mini player back.
+                                        if (stopDismissedPlayback()) {
+                                            hapticManager.perform(HapticEvent.CONFIRM)
+                                        } else {
+                                            sheetState.collapseSoft()
+                                        }
                                     }
                                 }
                             },

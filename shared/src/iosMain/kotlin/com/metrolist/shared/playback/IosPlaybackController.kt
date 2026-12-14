@@ -2519,12 +2519,14 @@ internal class IosPlaybackController(
         requestPlayback(song, queue + song, queue.size, startPlaying = startPlaying)
     }
 
-    override fun prepareDismissal(): (() -> Unit)? {
+    override fun prepareDismissal(): (() -> Boolean)? {
         if (guestLocked) return null
         val expectedGeneration = requestGeneration
         val expectedSongId = activeSong?.id ?: return null
         return {
-            if (!guestLocked && requestGeneration == expectedGeneration && activeSong?.id == expectedSongId) stop()
+            val current = !guestLocked && requestGeneration == expectedGeneration && activeSong?.id == expectedSongId
+            if (current) stop()
+            current
         }
     }
 

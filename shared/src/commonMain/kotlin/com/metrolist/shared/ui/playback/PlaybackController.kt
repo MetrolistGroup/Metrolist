@@ -197,8 +197,11 @@ interface PlaybackController {
         play(song, state.value.queue + song)
     }
 
-    /** Captures the current track and returns an action that stops playback and clears the queue if that track is still current. */
-    fun prepareDismissal(): (() -> Unit)? = null
+    /**
+     * Captures the current track and returns an action that stops playback and clears the queue if that track is still current.
+     * The action returns false when it did nothing because playback moved on.
+     */
+    fun prepareDismissal(): (() -> Boolean)? = null
 
     fun removeQueueItem(index: Int) = Unit
 
