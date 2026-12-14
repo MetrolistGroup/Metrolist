@@ -36,18 +36,18 @@ class ArtistTracksLoader(
     private val metadataRequests = Semaphore(2)
     private val sectionTokens = mutableMapOf<String, MutableSet<String>>()
 
-    /** How to request a section's stored continuation: a shelf page (discography grids) or more page sections. */
+    /** How to request a stored continuation: a shelf page (discography grids) or more page sections. */
     private class SectionCursor(
         val isShelf: Boolean,
         val visitorData: String?,
     )
 
-    private val sectionCursors = mutableMapOf<String, SectionCursor>()
+    // Keyed by token so a cursor stays with its token when a failed refresh keeps the old continuations.
+    private val tokenCursors = mutableMapOf<String, SectionCursor>()
 
     fun reset(): Set<String> {
         loadGeneration++
         sectionTokens.clear()
-        sectionCursors.clear()
         return requestedMetadata.keys.toSet().also { requestedMetadata.clear() }
     }
 
@@ -58,7 +58,7 @@ class ArtistTracksLoader(
         if (browseId == null) return
         val generation = loadGeneration
         val continuation = state.sectionContinuations[title]
-        val cursor = sectionCursors[title]
+        val cursor = continuation?.let(tokenCursors::get)
         uiState.update { it.copy(loadingSections = it.loadingSections + title, failedSections = it.failedSections - title) }
         scope.launch {
             try {
@@ -98,7 +98,8 @@ class ArtistTracksLoader(
                         }
                     }
                 if (generation != loadGeneration) return@launch
-                nextCursor?.let { sectionCursors[title] = it }
+                if (next != null && nextCursor != null) tokenCursors[next] = nextCursor
+                continuation?.let(tokenCursors::remove)
                 val seen = sectionTokens.getOrPut(title) { mutableSetOf() }
                 if (continuation != null) seen += continuation
                 val additions =
