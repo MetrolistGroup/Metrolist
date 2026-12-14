@@ -195,6 +195,7 @@ jobs:
           BUILD_VARIANT: ${{ inputs.variant }}
           ASSEMBLE: ${{ inputs.assemble }}
           VERIFICATION_ONLY: ${{ inputs.variant == 'debug' && !inputs.upload-artifact && inputs.staging-release-tag == '' }}
+          GS_BUILD_NUMBER: ${{ github.run_number }}
           # Gradle signs FOSS directly. The standard APK is recompressed before signing.
           KEYSTORE_PATH: ${{ inputs.variant == 'foss' && steps.signing.outputs.keystore_path || '' }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}

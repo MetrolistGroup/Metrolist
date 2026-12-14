@@ -743,7 +743,7 @@
     <!-- Translators: Label for credits desktop lead in the About screen. -->
     <string name="credits_desktop_lead">Lead Desktop developer</string>
     <!-- Translators: Label for credits creator in the About screen. -->
-    <string name="credits_creator">Creator of Metrolist</string>
+    <string name="credits_creator">Creator of Ganda Som</string>
     <!-- Translators: Heading for Rich Presence in the Discord integration. -->
     <string name="discord_rpc_title" translatable="false">Discord Rich Presence</string>
     <!-- Translators: Label for credits android developer in the About screen. -->
@@ -5937,4 +5937,8 @@
     <string name="diagnostics_unavailable" translatable="false">unavailable</string>
     <string name="diagnostics_android" translatable="false">Android</string>
     <string name="linux_audio_legacy_fallback">Ganda Som uses PipeWire for audio on Linux. PipeWire is unavailable, so playback is using the legacy audio output. PulseAudio users can keep listening or switch to PipeWire.</string>
+    <string name="gs_update_available_title">New Ganda Som version</string>
+    <string name="gs_update_available_message">Build %1$d is available. Download it and install it over this version; your library and settings stay.</string>
+    <string name="gs_update_download">Download</string>
+    <string name="gs_update_later">Later</string>
 </resources>

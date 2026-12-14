@@ -240,6 +240,7 @@ import com.metrolist.android.ui.theme.MetrolistTheme
 import com.metrolist.android.ui.utils.appBarScrollBehavior
 import com.metrolist.android.ui.utils.resetHeightOffset
 import com.metrolist.android.update.AppUpdateManager
+import com.metrolist.android.update.GandaSomUpdateNotice
 import com.metrolist.android.update.AppUpdateState
 import com.metrolist.android.update.GitHubRelease
 import com.metrolist.android.utils.isAndroidAutomotive
@@ -369,7 +370,6 @@ import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.player.LocalPlayerPlatform
 import com.metrolist.shared.ui.player.PlayerScreen
 import com.metrolist.shared.ui.player.shouldShowMusicVideoSurface
-import com.metrolist.shared.ui.screens.SupportPrompt
 import com.metrolist.shared.ui.screens.pageKey
 import com.metrolist.shared.ui.screens.toHomeSection
 import com.metrolist.shared.ui.settings.SettingsPageId
@@ -592,6 +592,7 @@ fun MetrolistApp(
         var updatePrompt by remember { mutableStateOf<GitHubRelease?>(null) }
         var installedReleaseNotes by remember { mutableStateOf<GitHubRelease?>(null) }
         val updateScope = rememberCoroutineScope()
+        GandaSomUpdateNotice()
         val appUpdateState by AppUpdateManager.state.collectAsState()
         val hasPendingUpdate =
             when (val state = appUpdateState) {
@@ -679,7 +680,6 @@ fun MetrolistApp(
             }
         }
 
-        SupportPrompt()
 
         PopupContent(updatePrompt) { release ->
             AlertDialog(
