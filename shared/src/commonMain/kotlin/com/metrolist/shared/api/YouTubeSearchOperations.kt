@@ -40,6 +40,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -56,6 +57,7 @@ internal class YouTubeSearchOperations(
     private companion object {
         const val MAX_SEARCH_HISTORY_CLEAR_PAGES = 100
         const val MAX_STALE_SEARCH_HISTORY_READS = 5
+        const val TOP_RESULT_ALBUM_TIMEOUT_MS = 3_000L
     }
 
     suspend fun search(
@@ -78,12 +80,13 @@ internal class YouTubeSearchOperations(
         }
 
     // Top result song cards carry only the song type, artist and duration, so fetch the album a Songs row would show.
+    // The album is optional, so a slow lookup must not hold back the search results.
     private suspend fun withTopResultAlbum(item: YTItem): YTItem {
         val resolve = resolveSongAlbum ?: return item
         if (item !is SongItem || item.album != null || item.isVideoSong) return item
         val album =
             try {
-                resolve(item)
+                withTimeoutOrNull(TOP_RESULT_ALBUM_TIMEOUT_MS) { resolve(item) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
