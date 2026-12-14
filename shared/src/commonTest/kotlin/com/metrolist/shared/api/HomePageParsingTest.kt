@@ -311,6 +311,15 @@ class HomePageParsingTest {
         }
 
     @Test
+    fun browseShelfContinuationFollowsGridContinuationItemToken() =
+        runBlocking {
+            val page = repository(GRID_CONTINUATION_RESPONSE).getBrowseShelfContinuation("grid-page-1", setLogin = false)
+
+            assertEquals(listOf("MPREb_album21"), page.items.map { it.id })
+            assertEquals("grid-page-2", page.continuation)
+        }
+
+    @Test
     fun homeContinuationPropagatesFailures() =
         runBlocking {
             assertFails { repository("{").getHomeSectionsContinuation("page-1") }
@@ -938,6 +947,21 @@ class HomePageParsingTest {
                   }}
                 ]}}]}
               }}}]}}
+            }
+            """
+
+        const val GRID_CONTINUATION_RESPONSE =
+            """
+            {
+              "continuationContents": {"gridContinuation": {"items": [
+                {"musicTwoRowItemRenderer": {
+                  "title": {"runs": [{"text": "Album 21"}]},
+                  "navigationEndpoint": {"browseEndpoint": {"browseId": "MPREb_album21"}}
+                }},
+                {"continuationItemRenderer": {"continuationEndpoint": {
+                  "continuationCommand": {"token": "grid-page-2"}
+                }}}
+              ]}}
             }
             """
 
