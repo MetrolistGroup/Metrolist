@@ -28,12 +28,10 @@ class DownloadNotificationReceiver : BroadcastReceiver() {
                     when (intent.action) {
                         SongDownloadManager.ACTION_PAUSE_ALL -> manager.pauseAll()
                         SongDownloadManager.ACTION_RESUME_ALL -> manager.resumeAll()
-                        SongDownloadManager.ACTION_CANCEL_ALL -> manager.cancelAll()
                         else -> return@launch
                     }
                 action.join()
                 manager.flushQueue()
-                if (intent.action == SongDownloadManager.ACTION_CANCEL_ALL) DownloadService.stop(context)
             } finally {
                 pendingResult.finish()
             }

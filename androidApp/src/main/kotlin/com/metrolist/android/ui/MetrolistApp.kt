@@ -586,6 +586,7 @@ fun MetrolistApp(
         }
         var pendingSearchQuery by remember { mutableStateOf<String?>(null) }
         var pendingRoomCode by rememberSaveable { mutableStateOf<String?>(null) }
+        var pendingCancelAllDownloads by rememberSaveable { mutableStateOf(false) }
         var continuePlaybackPromptHandled by rememberSaveable { mutableStateOf(false) }
         var showContinuePlaybackPrompt by rememberSaveable { mutableStateOf(false) }
 
@@ -1252,6 +1253,11 @@ fun MetrolistApp(
                                 navigator.navigate(Screen.Downloads)
                             }
 
+                            IncomingDestination.CancelAllDownloads -> {
+                                pendingCancelAllDownloads = true
+                                navigator.navigate(Screen.Downloads)
+                            }
+
                             IncomingDestination.ListenTogetherRoom -> {
                                 pendingRoomCode = null
                                 navigator.navigate(Screen.ListenTogether)
@@ -1754,6 +1760,8 @@ fun MetrolistApp(
                                                                 { pendingSearchQuery },
                                                                 { pendingSearchQuery = null },
                                                                 { pendingRoomCode },
+                                                                { pendingCancelAllDownloads },
+                                                                { pendingCancelAllDownloads = false },
                                                                 floatingActionsBottomInset,
                                                                 homeScrollToTopEvents,
                                                                 libraryScrollToTopEvents,
@@ -2349,6 +2357,8 @@ sealed class IncomingDestination {
 
     object Downloads : IncomingDestination()
 
+    object CancelAllDownloads : IncomingDestination()
+
     data class PlaylistImport(
         val resultMessage: String?,
     ) : IncomingDestination()
@@ -2457,6 +2467,10 @@ fun Intent.toIncomingDestination(): IncomingDestination? {
 
         MainActivity.ACTION_DOWNLOADS -> {
             IncomingDestination.Downloads
+        }
+
+        MainActivity.ACTION_DOWNLOADS_CANCEL_ALL -> {
+            IncomingDestination.CancelAllDownloads
         }
 
         MainActivity.ACTION_LISTEN_TOGETHER -> {
@@ -2598,6 +2612,8 @@ fun getEntryProvider(
     pendingSearchQuery: () -> String?,
     onSearchQueryConsumed: () -> Unit,
     pendingRoomCode: () -> String?,
+    pendingCancelAllDownloads: () -> Boolean,
+    onCancelAllDownloadsPromptShown: () -> Unit,
     floatingActionsBottomInset: State<Dp>,
     homeScrollToTopEvents: SharedFlow<Long>,
     libraryScrollToTopEvents: SharedFlow<Long>,
@@ -2998,7 +3014,11 @@ fun getEntryProvider(
         }
 
         entry<Screen.Downloads>(metadata = navTabMetadata) {
-            DownloadsScreen(onNavigateBack = { navigator.goBack() })
+            DownloadsScreen(
+                onNavigateBack = { navigator.goBack() },
+                requestCancelAllConfirmation = pendingCancelAllDownloads(),
+                onCancelAllConfirmationShown = onCancelAllDownloadsPromptShown,
+            )
         }
 
         entry<Screen.Storage>(metadata = navTabMetadata) {
