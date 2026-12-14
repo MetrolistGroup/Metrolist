@@ -19,7 +19,8 @@ concurrency:
 jobs:
   changes:
     name: Select checks and repository checks
-    if: ${{ !github.event.pull_request.draft }}
+    # Upstream CI needs MetrolistGroup's Blacksmith runners; Ganda Som builds in gandasom-android.yml.
+    if: ${{ github.repository_owner == 'MetrolistGroup' && !github.event.pull_request.draft }}
     runs-on: blacksmith-2vcpu-ubuntu-2604
     timeout-minutes: 5
     outputs:

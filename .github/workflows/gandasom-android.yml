@@ -1,0 +1,73 @@
+name: Ganda Som Android
+
+# Builds the FOSS variant (no Sentry, no in-app updater pointing at upstream) on GitHub-hosted runners.
+# Pull requests get an unpublished APK artifact; every push to main publishes a GitHub release that
+# Obtainium can track.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gandasom-android-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Android
+    if: ${{ github.repository_owner != 'MetrolistGroup' }}
+    uses: ./.github/workflows/reusable-android-build.yml
+    permissions:
+      contents: read
+    with:
+      variant: foss
+      run-verification: false
+      upload-artifact: true
+      artifact-name: gandasom-apk
+      require-signing: ${{ github.event_name != 'pull_request' }}
+      cache-read-only: ${{ github.event_name == 'pull_request' }}
+    secrets:
+      KEYSTORE_PATH: ${{ secrets.KEYSTORE_PATH }}
+      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+      GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
+
+  publish:
+    name: Publish release
+    needs: build
+    if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download APK
+        uses: actions/download-artifact@v5
+        with:
+          name: gandasom-apk
+          path: dist
+
+      - name: Create release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: gs-${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          apks=(dist/*.apk)
+          test ${#apks[@]} -gt 0 || { echo "No APK was built" >&2; exit 1; }
+          for apk in "${apks[@]}"; do
+            name=$(basename "$apk")
+            mv "$apk" "dist/${name/Metrolist/GandaSom}"
+          done
+          gh release create "$TAG" dist/*.apk \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Ganda Som build ${{ github.run_number }}" \
+            --notes "Build automático de ${GITHUB_SHA::7}."
