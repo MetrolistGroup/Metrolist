@@ -123,7 +123,6 @@
     <string name="lyrics_not_found">Şarkı sözleri bulunamadı</string>
     <string name="sleep_timer">Uyku zamanlayıcısı</string>
     <string name="sleep_timer_end_current_song">Çalan şarkının sonu</string>
-    <string name="sleep_timer_fade_out">Son dakikada sesi yavaşça azalt</string>
     <string name="sleep_timer_fade_out_enabled">Ses son dakika içinde yavaşça azalacak.</string>
     <string name="sleep_timer_remaining">Kalan: %1$s</string>
     <string name="sleep_timer_cancel">Zamanlayıcıyı iptal et</string>
@@ -1029,7 +1028,6 @@
     <string name="token_login_title">Giriş jetonu</string>
     <string name="token_login_show_token">Belirteci göster</string>
     <string name="token_login_sensitive_warning_title">Bu jeton hassas veriler içeriyor.</string>
-    <string name="token_adv_login_description">Bu gelişmiş bir giriş yöntemidir. Web portalına alternatif olarak, giriş jetonunuzu doğrudan buraya girebilir veya güncelleyebilirsiniz. Örneğin bu işlem, birden fazla cihazda giriş yapmayı hızlandırabilir. \nUygulamanın ayrıştıramadığı geçersiz jeton biçimlerinin kabul edilmeyeceğini lütfen unutmayın.\n\nJetonu paylaşmayın.</string>
     <string name="token_login_error_missing_auth_cookie">Boş olmayan bir SAPISID, __Secure-1PAPISID veya __Secure-3PAPISID çerezi ekleyin.</string>
     <string name="account_picker_title">Bir YouTube kanalı seçin</string>
     <string name="account_picker_subtitle">Bu Google hesabında birden fazla kanal var. Kullanmak istediğinizi seçin.</string>
@@ -1079,7 +1077,6 @@
     <string name="lyrics_romanization_syllable_description">Kelime senkronizasyonlu şarkı sözlerinde her kelimenin altında latinizasyonu göster (Apple Music stili)</string>
     <string name="username">Kullanıcı adı</string>
     <string name="password">Şifre</string>
-    <string name="details_desc">Şarkı bilgilerini görüntüle</string>
     <string name="play_next_desc">Sıranızın en üstüne ekleyin</string>
     <string name="add_to_queue_desc">Sıranızın en sonuna ekleyin</string>
     <string name="download_desc">Çevrimdışı oynatma için kullanılabilir yapın</string>
@@ -2037,8 +2034,6 @@
     <string name="playlist_cover_update_failed">Çalma listesi kapağı güncellenemedi</string>
     <string name="sleep_timer_hour">Saat</string>
     <string name="sleep_timer_minute">Dakika</string>
-    <string name="sleep_timer_advanced_options">Gelişmiş seçenekler</string>
-    <string name="sleep_timer_finish_current_song">Zamanlayıcı bittiğinde çalan şarkının sonunda zamanlayıcıyı durdur</string>
     <string name="sleep_timer_set_default">Varsayılan olarak ayarla</string>
     <string name="player_canvas_desc">Kullanılabilir olduğunda genişletilmiş oynatıcının arkasında Spotify ve YouTube Canvas videolarını oynatın. Daha fazla depolama alanı ve mobil veri kullanır.</string>
     <string name="disable_animated_artwork_on_mobile_data">Mobil veride hareketli kapakları devre dışı bırak</string>

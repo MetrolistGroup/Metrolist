@@ -122,7 +122,6 @@
     <string name="lyrics_not_found">متن‌ترانه پیدا نشد</string>
     <string name="sleep_timer">تایمر خواب</string>
     <string name="sleep_timer_end_current_song">پایان این ترانه</string>
-    <string name="sleep_timer_fade_out">محو صدا</string>
     <string name="sleep_timer_fade_out_enabled">صدا در دقیقه آخر محو خواهد شد.</string>
     <string name="sleep_timer_remaining">مانده: %1$s</string>
     <string name="sleep_timer_cancel">لغو تایمر</string>
@@ -527,7 +526,6 @@
     <string name="lastfm_service_error">ورود به Last.fm در دسترس نیست. لطفاً بعداً دوباره تلاش کنید.</string>
     <string name="song_cache_location_custom">پوشه سفارشی</string>
     <string name="song_cache_location_custom_desc">پوشه سفارشی انتخاب‌شده از طریق Storage Access Framework</string>
-
     <string name="settings_appearance_overview">پوسته، قلم‌ها و ظاهر پخش‌کننده</string>
     <string name="settings_android_auto_overview">فهرست‌های پخش خودرو و مقصد افزودن سریع</string>
     <string name="settings_about_overview">مشارکت‌کنندگان، پیوندهای انجمن و مجوزها</string>

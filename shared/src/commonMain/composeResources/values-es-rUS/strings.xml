@@ -130,7 +130,6 @@
     <string name="lyrics_not_found">No se han encontrado letras</string>
     <string name="sleep_timer">Temporizador de apagado</string>
     <string name="sleep_timer_end_current_song">Fin de la canción actual</string>
-    <string name="sleep_timer_fade_out">Desvanecimiento de audio</string>
     <string name="sleep_timer_fade_out_enabled">El audio se desvanecerá durante el minuto final.</string>
     <string name="sleep_timer_remaining">Tiempo restante: %1$s</string>
     <string name="sleep_timer_cancel">Cancelar temporizador</string>
@@ -1056,7 +1055,6 @@
     <string name="token_login_title">Inicio de sesión avanzado</string>
     <string name="token_login_show_token">Mostrar token</string>
     <string name="token_login_sensitive_warning_title">Datos confidenciales</string>
-    <string name="token_adv_login_description">Usa esto solo si el inicio de sesión estándar de YouTube no funciona. Pega un token completo de InnerTube para iniciar sesión o reemplazar el token guardado en este dispositivo.</string>
     <string name="token_login_error_missing_auth_cookie">La cookie no contiene los campos de autenticación SAPISID/APISID. Asegúrate de haber copiado la cookie completa.</string>
     <string name="account_picker_title">Elige un canal de YouTube</string>
     <string name="account_picker_subtitle">Esta cuenta de Google tiene varios canales. Elige el que deseas usar.</string>
@@ -1107,7 +1105,6 @@
     <string name="lyrics_romanization_syllable_description">Mostrar la romanización directamente bajo cada palabra en letras sincronizadas por palabra (estilo Apple Music)</string>
     <string name="username">Nombre de usuario</string>
     <string name="password">Contraseña</string>
-    <string name="details_desc">Ver la información de la canción</string>
     <string name="play_next_desc">Agregar al inicio de tu fila</string>
     <string name="add_to_queue_desc">Agregar al final de tu fila</string>
     <string name="download_desc">Disponible para reproducción sin conexión</string>

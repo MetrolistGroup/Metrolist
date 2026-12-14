@@ -137,7 +137,6 @@
     <string name="lyrics_not_found">Nie znaleziono tekstu</string>
     <string name="sleep_timer">Wyłącznik czasowy</string>
     <string name="sleep_timer_end_current_song">Koniec bieżącego utworu</string>
-    <string name="sleep_timer_fade_out">Wyciszaj w ostatniej minucie</string>
     <string name="sleep_timer_fade_out_enabled">Dźwięk będzie stopniowo wyciszany w ciągu ostatniej minuty.</string>
     <string name="sleep_timer_remaining">Pozostało: %1$s</string>
     <string name="sleep_timer_cancel">Zatrzymaj</string>
@@ -1092,7 +1091,6 @@
     <string name="token_login_title">Token logowania</string>
     <string name="token_login_show_token">Pokaż token</string>
     <string name="token_login_sensitive_warning_title">Ten token zawiera poufne dane.</string>
-    <string name="token_adv_login_description">Jest to zaawansowana metoda logowania. Jako alternatywę dla portalu internetowego możesz bezpośrednio wprowadzić lub zaktualizować swój token logowania tutaj.\n\nMoże to na przykład przyspieszyć logowanie na wielu urządzeniach.\n\nPamiętaj, że wszelkie nieprawidłowe formaty tokenów, których aplikacja nie zdoła przetworzyć, nie zostaną zaakceptowane.\n\nNIE UDOSTĘPNIAJ TOKENA.</string>
     <string name="token_login_error_missing_auth_cookie">Dołącz niepusty plik cookie SAPISID, __Secure-1PAPISID lub __Secure-3PAPISID.</string>
     <string name="account_picker_title">Wybierz kanał YouTube</string>
     <string name="account_picker_subtitle">To konto Google ma wiele kanałów. Wybierz ten, którego chcesz używać.</string>
@@ -1143,7 +1141,6 @@
     <string name="lyrics_romanization_syllable_description">Pokazuj romanizację pod każdym słowem w tekstach synchronizowanych ze słowami (styl Apple Music)</string>
     <string name="username">Nazwa użytkownika</string>
     <string name="password">Hasło</string>
-    <string name="details_desc">Zobacz informacje o utworze</string>
     <string name="play_next_desc">Dodaj na początek kolejki</string>
     <string name="add_to_queue_desc">Dodaj na koniec swojej kolejki</string>
     <string name="download_desc">Dostępne do odtwarzania offline</string>
@@ -2482,7 +2479,6 @@
     <string name="lyrics_song_artist">Wykonawca utworu</string>
     <string name="sleep_timer_hour">Godzina</string>
     <string name="sleep_timer_minute">Minuta</string>
-    <string name="sleep_timer_advanced_options">Zaawansowane opcje</string>
     <string name="sleep_timer_set_default">Ustaw jako domyślne</string>
     <string name="lyrics_capability_line_syllable">Wersy i sylaby</string>
     <string name="lyrics_capability_line_syllable_unsynced">Wersy, sylaby i tekst niesynchronizowany</string>
@@ -2490,7 +2486,6 @@
     <string name="lyrics_capability_line">Wersy</string>
     <string name="lyrics_capability_unsynced">Niesynchronizowany</string>
     <string name="lyrics_youtube_captions">Napisy YouTube</string>
-    <string name="sleep_timer_finish_current_song">Dokończ bieżący utwór po upływie czasu</string>
     <string name="appearance_floating_bottom_nav">Pływający pasek nawigacyjny</string>
     <string name="appearance_floating_bottom_nav_description">Wyświetla pływający pasek nad systemowym obszarem nawigacji. Zawiera sekcje Strona główna, Biblioteka oraz osobny przycisk Szukaj.</string>
     <string name="lyrics_active_by_real_timing">Wyróżniaj tekst według znaczników czasu</string>

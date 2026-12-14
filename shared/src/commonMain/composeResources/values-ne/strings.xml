@@ -123,7 +123,6 @@
     <string name="lyrics_not_found">लिरिक्स भेटिएन</string>
     <string name="sleep_timer">स्लिप टाइमर</string>
     <string name="sleep_timer_end_current_song">वर्तमान गीतको अन्त्यसम्म</string>
-    <string name="sleep_timer_fade_out">गीत बिलाउदै</string>
     <string name="sleep_timer_fade_out_enabled">अन्त्य मिनेटमा गीत बिलाउँदै जानेछ।</string>
     <string name="sleep_timer_remaining">बाँकी: %1$s</string>
     <string name="sleep_timer_cancel">टाइमर बन्द गर्नुहोस्</string>
@@ -777,7 +776,6 @@
     <string name="show_more">थप देखाउनुहोस्</string>
     <string name="token_login_title">उन्नत लग इन</string>
     <string name="token_login_show_token">टोकन देखाउनुहोस्</string>
-    <string name="token_adv_login_description">नर्मल YouTube लग इनले काम नगरेमा मात्र यसको प्रयोग गर्नुहोस्। लग इन गर्न वा यस डिभाइसमा सुरक्षित गरिएको टोकन प्रतिस्थापन गर्न पूरा InnerTube टोकन पेस्ट गर्नुहोस्।</string>
     <string name="save_changes">परिवर्तनहरू संरक्षण गर्नुहोस्</string>
     <string name="crossfade_duration">क्रॉसफेड अवधि</string>
     <string name="update_available_title">अपडेट उपलब्ध छ</string>
@@ -1195,8 +1193,6 @@
     <string name="lyrics_youtube_captions">युट्युब क्याप्सन</string>
     <string name="sleep_timer_hour">घण्टा</string>
     <string name="sleep_timer_minute">मिनेट</string>
-    <string name="sleep_timer_advanced_options">उन्नत विकल्पहरू</string>
-    <string name="sleep_timer_finish_current_song">टाइमर समाप्त हुँदा हालको गीत सकिएपछि रोक्नुहोस्</string>
     <string name="sleep_timer_set_default">पूर्वनिर्धारितको रूपमा सेट गर्नुहोस्</string>
     <string name="player_canvas_desc">उपलब्ध हुँदा विस्तारित प्लेयरको पछाडि Spotify र YouTube Canvas भिडियोहरू बजाउनुहोस्, यसले बढी भण्डारण र मोबाइल डेटा प्रयोग गर्छ</string>
 </resources>

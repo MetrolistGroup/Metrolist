@@ -130,7 +130,6 @@
     <string name="lyrics_not_found">A letra não foi encontrada</string>
     <string name="sleep_timer">Temporizador de soneca</string>
     <string name="sleep_timer_end_current_song">Fim da música atual</string>
-    <string name="sleep_timer_fade_out">Diminuir áudio</string>
     <string name="sleep_timer_fade_out_enabled">O áudio irá diminuir durante o minuto final.</string>
     <string name="sleep_timer_remaining">Restante: %1$s</string>
     <string name="sleep_timer_cancel">Cancelar temporizador</string>
@@ -1052,7 +1051,6 @@
     <string name="token_login_title">Token de login</string>
     <string name="token_login_show_token">Mostrar token</string>
     <string name="token_login_sensitive_warning_title">Esse token contém dados sensíveis.</string>
-    <string name="token_adv_login_description">Este é um método de login avançado. Como alternativa ao portal web, você pode inserir ou atualizar seu token de login diretamente aqui.\nPor exemplo, isso pode acelerar o login em múltiplos dispositivos.\nObserve que qualquer formato de token inválido que o aplicativo não conseguir analisar não será aceito.\n\nNão compartilhe o token.</string>
     <string name="token_login_error_missing_auth_cookie">Inclua um cookie SAPISID, __Secure-1PAPISID ou __Secure-3PAPISID que não esteja vazio.</string>
     <string name="account_picker_title">Escolha um canal do YouTube</string>
     <string name="account_picker_subtitle">Essa conta do Google possui múltiplos canais. Escolha o que você queira usar.</string>
@@ -1102,7 +1100,6 @@
     <string name="lyrics_romanization_syllable_description">Mostra a romanização diretamente em baixo de cada palavra em letras sincronizadas (Estilo Apple Music)</string>
     <string name="username">Nome de usuário</string>
     <string name="password">Senha</string>
-    <string name="details_desc">Ver informações da música</string>
     <string name="play_next_desc">Adicione ao topo da sua fila</string>
     <string name="add_to_queue_desc">Adicione ao final da sua lista</string>
     <string name="download_desc">Deixe disponível para reprodução offline</string>
@@ -2293,8 +2290,6 @@
     <string name="lyrics_youtube_captions">Legendas do YouTube</string>
     <string name="sleep_timer_hour">Hora</string>
     <string name="sleep_timer_minute">Minuto</string>
-    <string name="sleep_timer_advanced_options">Opções avançadas</string>
-    <string name="sleep_timer_finish_current_song">Parar o temporizador ao final da música atual quando o temporizador terminar</string>
     <string name="sleep_timer_set_default">Definir como padrão</string>
     <string name="navigation">Navegação</string>
     <string name="leave">Sair</string>

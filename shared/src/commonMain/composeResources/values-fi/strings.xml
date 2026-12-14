@@ -123,7 +123,6 @@
     <string name="lyrics_not_found">Sanoitusta ei löytynyt</string>
     <string name="sleep_timer">Uniajastin</string>
     <string name="sleep_timer_end_current_song">Nykyisen kappaleen loppu</string>
-    <string name="sleep_timer_fade_out">Uloshäivytä ääni viimeisen minuutin aikana</string>
     <string name="sleep_timer_fade_out_enabled">Ääni häivytetään ulos viimeisen minuutin aikana.</string>
     <string name="sleep_timer_remaining">Jäljellä: %1$s</string>
     <string name="sleep_timer_cancel">Peru ajastin</string>
@@ -1018,7 +1017,6 @@
     <string name="token_login_title">Kirjautumistokeni</string>
     <string name="token_login_show_token">Näytä tokeni</string>
     <string name="token_login_sensitive_warning_title">Tokeni sisältää arkaluonteisia tietoja.</string>
-    <string name="token_adv_login_description">Tämä on edistynyt kirjautumismenetelmä. Vaihtoehtona verkossa tapahtuvalle kirjautumiselle, voit syöttää tai päivittää kirjautumistokenisi suoraan tänne.\nTällä voi esimerkiksi nopeuttaa kirjautumista useammalla laitteella.\nHuomaathan, että vääränlaisia tokeneita ei hyväksytä.\n\nÄlä jaa tokeniasi.</string>
     <string name="token_login_error_missing_auth_cookie">Sisällytä SAPISID-, __Secure-1PAPISID- tai __Secure-3PAPISID-eväste.</string>
     <string name="account_picker_title">Valitse Youtube-kanava</string>
     <string name="account_picker_subtitle">Tällä Google-tilillä on useampia kanavia. Valitse mitä niistä haluat käyttää.</string>
@@ -1097,7 +1095,6 @@
     <string name="update_available_title">Päivitys saatavilla</string>
     <string name="cast_permission_required">Paikallisverkon käyttöoikeus vaaditaan striimaamiseen sopivien laitteiden löytämiseksi.</string>
     <string name="cast_connection_failed">Striimauslaitteeseen yhdistäminen epäonnistui.</string>
-    <string name="details_desc">Näytä kappaleen tiedot</string>
     <string name="lyrics_romanize_title">Latinalaistaminen</string>
     <string name="cast">Toista televisiossa ja kaiuttimissa</string>
     <string name="cast_unsupported_stream">Tällä kappaleella ei ole striimaukseen sopivaa striimiä.</string>
@@ -2195,8 +2192,6 @@
     <string name="lyrics_youtube_captions">Youtube-tekstitykset</string>
     <string name="sleep_timer_hour">Tunti</string>
     <string name="sleep_timer_minute">Minuutti</string>
-    <string name="sleep_timer_advanced_options">Lisäasetukset</string>
-    <string name="sleep_timer_finish_current_song">Pysäytä ajastin vasta kappaleen lopussa, kun ajastin loppuu</string>
     <string name="sleep_timer_set_default">Aseta oletukseksi</string>
     <string name="lyrics_curated_by">(Lisännyt %1$s)</string>
     <string name="player_canvas_desc">Toista Spotifyn ja Youtuben Canvas-videoita laajennetun soittimen taustana, kun mahdollista. Käyttää enemmän tallennustilaa ja dataa.</string>

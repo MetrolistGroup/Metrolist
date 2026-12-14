@@ -123,7 +123,6 @@
     <string name="lyrics_not_found">Songtekst niet gevonden</string>
     <string name="sleep_timer">Slaap timer</string>
     <string name="sleep_timer_end_current_song">Einde van het huidige nummer</string>
-    <string name="sleep_timer_fade_out">Verzacht de muziek</string>
     <string name="sleep_timer_fade_out_enabled">Het geluid wordt tijdens de laatste minuut geleidelijk zachter.</string>
     <string name="sleep_timer_remaining">Resterend: %1$s</string>
     <string name="sleep_timer_cancel">Timer annuleren</string>
@@ -802,7 +801,6 @@
     <string name="token_login_title">Geavanceerde aanmelding</string>
     <string name="token_login_show_token">Laat token zien</string>
     <string name="token_login_sensitive_warning_title">Gevoelige data</string>
-    <string name="token_adv_login_description">Gebruik dit alleen als het standaard inloggen via YouTube niet werkt. Plak een volledig InnerTube token om in te loggen of om het token te vervangen dat op dit apparaat is opgeslagen.</string>
     <string name="token_login_error_missing_auth_cookie">De cookie ontbreekt de SAPISID/APISID authenticatievelden. Controleer of je de volledige cookie hebt gekopieerd.</string>
     <string name="account_picker_title">Kies een Youtube kanaal</string>
     <string name="account_picker_subtitle">Dit Google account heeft meerdere kanalen. Kies het kanaal dat je wilt gebruiken.</string>
@@ -846,7 +844,6 @@
     <string name="lyrics_romanize_as_main">Romaniseerde songteksten als hoofdweergave tonen</string>
     <string name="username">Gebruikersnaam</string>
     <string name="password">Wachtwoord</string>
-    <string name="details_desc">Bekijk informatie over het nummer</string>
     <string name="play_next_desc">Voeg aan het begin van je wachtrij toe</string>
     <string name="add_to_queue_desc">Voeg aan het einde van je wachtrij toe</string>
     <string name="download_desc">Beschikbaar maken voor offline afspelen</string>

@@ -130,7 +130,6 @@
     <string name="lyrics_not_found">Paroles introuvables</string>
     <string name="sleep_timer">Minuteur de veille</string>
     <string name="sleep_timer_end_current_song">Fin du titre</string>
-    <string name="sleep_timer_fade_out">Fondu de fin</string>
     <string name="sleep_timer_fade_out_enabled">Le volume va diminuer progressivement pendant la dernière minute.</string>
     <string name="sleep_timer_remaining">Temps restant : %1$s</string>
     <string name="sleep_timer_cancel">Arrêter</string>
@@ -219,7 +218,7 @@
     <string name="pause_listen_history">Suspendre l'historique d'écoute</string>
     <string name="queue_youtube_history_when_offline">Différer l\u0027historique YouTube hors connexion</string>
     <string name="queue_youtube_history_when_offline_desc">Sauvegarde les rapports d'écoute sur l'appareil et essaye de les synchroniser à nouveau après s'être reconnecté si l'application est ouverte. L'historique mis en pause n'est pas enregistré.</string>
-    <string name="search_history">Rechercher dans l\u0027historique</string>
+    <string name="search_history">Rechercher dans l'historique</string>
     <string name="pause_search_history">Suspendre l\u0027historique de recherche</string>
     <string name="clear_search_history">Effacer l\u0027historique de recherche</string>
     <string name="settings_clear_search_history_description">Effacer l'historique des recherches de cet appareil et de YouTube</string>
@@ -254,7 +253,7 @@
     <string name="credits_macos_developer">Développeur·euse macOS</string>
     <string name="credits_windows_developer">Développeur Windows</string>
     <string name="credits_lyrics_ui_services">Interface et services d\u0027affichage des paroles</string>
-    <string name="credits_android_designer">Designer d'interface</string>
+    <string name="credits_android_designer">UI designer</string>
     <string name="credits_wearos_designer">Designer WearOS</string>
     <string name="open_website">Site web</string>
     <string name="open_github_profile">GitHub</string>
@@ -291,7 +290,7 @@
     <string name="integrations">Intégrations</string>
     <string name="settings_interface">Interface</string>
     <string name="settings_playback">Lecture</string>
-    <string name="settings_player_audio_description">Audio, transitions et file d\u0027attente</string>
+    <string name="settings_player_audio_description">Audio, transitions et file d'attente</string>
     <string name="track_transition_fade_desc">Applique un fondu entre les titres</string>
     <string name="settings_content_title">Contenu</string>
     <string name="settings_content_description">Langue, flux et découvertes</string>
@@ -338,7 +337,7 @@
     <string name="app_font_reset_description">Retire la police importée et utilise celle par défaut</string>
     <string name="app_font_downloading">Téléchargement de %1$s…</string>
     <string name="app_font_active">Active</string>
-    <string name="app_font_installed">Installée · Appuyez pour utiliser</string>
+    <string name="app_font_installed">Installée · Appuyez pour utiliser</string>
     <string name="app_font_download_and_use">Appuyez pour télécharger et utiliser</string>
     <string name="app_font_download_error">Impossible de télécharger %1$s. Vérifiez votre connexion puis réessayez.</string>
     <string name="app_font_import_custom">Importer un fichier TTF ou OTF</string>
@@ -381,7 +380,7 @@
     <string name="import_error_local_files_require_local_playlist">Les fichiers audio locaux ne peuvent être importés que dans une playlist locale.</string>
     <string name="import_error_file_read_failed">Impossible de lire le fichier de playlist. Sélectionnez-le à nouveau et autorisez l’accès au fichier.</string>
     <string name="appearance_enable_haptic_feedback">Retour haptique</string>
-    <string name="artwork_sources">Source des pochettes animées</string>
+    <string name="artwork_sources">Sources des canvas et pochettes animées</string>
     <string name="immersive_player">Lecteur immersif</string>
     <string name="immersive_player_description">Masque les barres système lorsque le lecteur est étendu</string>
     <string name="song_gestures">Gestes</string>
@@ -605,7 +604,7 @@
     <string name="updates_retry">Réessayer</string>
     <string name="updates_available_title">La version %1$s de Metrolist est disponible</string>
     <string name="updates_available_message">Appuyez sur Mettre à jour pour la télécharger et l'installer.</string>
-    <string name="updates_changelog_preview">Quoi de neuf ?</string>
+    <string name="updates_changelog_preview">Nouveautés</string>
     <string name="updates_pending_parenthetical">(mise à jour disponible)</string>
     <string name="update_pending">Mise à jour disponible</string>
     <string name="updates_action">Mettre à jour</string>
@@ -678,12 +677,12 @@
     <string name="ai_translation_trigger_automatic_description">Traduit automatiquement les paroles qui ne sont pas dans la langue souhaitée</string>
     <string name="ai_translation_trigger_manual_description">Activez manuellement la traduction via le menu des paroles pour chaque titre</string>
     <string name="album">Album</string>
-    <string name="album_link">Lien de l\u0027album</string>
+    <string name="album_link">Lien de l'album</string>
     <string name="album_load_error">Impossible de charger l\u0027album</string>
     <string name="album_no_songs">Cet album ne contient aucun titre</string>
     <string name="already_in_playlist_name">Déjà dans %1$s</string>
     <string name="animated_gradient">Dégradé animé</string>
-    <string name="artist_link">Lien de l\u0027artiste</string>
+    <string name="artist_link">Lien de l'artiste</string>
     <string name="artist_refresh">Actualiser l'artiste</string>
     <string name="authentication_data_extraction_failed">Échec de l'extraction des données d'authentification. Veuillez réessayer.</string>
     <string name="automatic">Automatique</string>
@@ -743,7 +742,7 @@
         <item quantity="many">%1$d secondes</item>
         <item quantity="other">%1$d secondes</item>
     </plurals>
-    <string name="settings_seconds_value">%1$d secondes</string>
+    <string name="settings_seconds_value">%1$d sec</string>
     <string name="crossfade">Fondu enchaîné</string>
     <string name="crossfade_duration">Durée du fondu enchaîné</string>
     <string name="persistent_shuffle_title">Lecture aléatoire persistante</string>
@@ -796,7 +795,6 @@
     <string name="search_songs_artists_podcasts">Rechercher sur Metrolist</string>
     <string name="account_login_with_token">Se connecter avec un jeton</string>
     <string name="token_login_title">Jeton de connexion</string>
-    <string name="token_adv_login_description">Méthode de connexion avancée, alternative au portail web.\nVous pouvez saisir ou mettre à jour directement votre jeton de connexion ici. Tout jeton dont le format est invalide sera rejeté.\nCette méthode permet par exemple se connecter rapidement sur plusieurs appareils différents en copiant le jeton de l'un vers les autres.\n\nNe partagez jamais ce jeton.</string>
     <string name="token_login_sensitive_warning_title">Ce jeton contient des données sensibles.</string>
     <string name="account_sign_in">Se connecter</string>
     <string name="menu_sign_in">Connexion…</string>
@@ -901,7 +899,6 @@
     <string name="stored_clear_cache_title">Effacer tous les titres mis en cache ?</string>
     <string name="stored_remove_all_downloads_title">Supprimer les téléchargements ?</string>
     <string name="song_details">Détails du titre</string>
-    <string name="details_desc">Afficher les informations du titre</string>
     <string name="media_details">Détails du fichier multimédia</string>
     <string name="detail_available">Disponible</string>
     <string name="detail_in_library">Dans la bibliothèque</string>
@@ -1059,7 +1056,7 @@
     <string name="export_format_m3u_description">Fichier de playlist avec les liens YouTube Music</string>
     <string name="export_saved">Exportation terminée</string>
     <string name="enter_pip" tools:ignore="MissingTranslation">Picture-in-Picture</string>
-    <string name="enter_fullscreen" tools:ignore="MissingTranslation">Plein écran</string>
+    <string name="enter_fullscreen" tools:ignore="MissingTranslation">Mode plein écran</string>
     <string name="hidden_item_type_auto">Playlist automatique</string>
     <string name="hidden_item_type_other">Autre</string>
     <string name="history_also_delete_from_youtube">Supprimer aussi de YouTube</string>
@@ -1141,7 +1138,7 @@
     <string name="save_episode">Sauvegarder l'épisode</string>
     <string name="search_recognized_songs">Rechercher dans l'historique</string>
     <string name="search_songs">Rechercher des titres</string>
-    <string name="see_all">Voir tout</string>
+    <string name="see_all">Tout voir</string>
     <string name="select_track_by_artist">Sélectionner %1$s de %2$s</string>
     <string name="share_album">Partager l'album</string>
     <string name="share_artist">Partager l'artiste</string>
@@ -1488,7 +1485,7 @@
     <string name="delete_playlist_question">Supprimer la playlist ?</string>
     <string name="delete_selected_count">Supprimer (%1$d)</string>
     <string name="history_empty">Aucun historique de lecture</string>
-    <string name="history_just_now">À l\u0027instant</string>
+    <string name="history_just_now">À l'instant</string>
     <string name="more_lyrics_options">Options supplémentaires de paroles</string>
     <string name="no_playable_items">Aucun élément jouable trouvé</string>
     <string name="removed_dislike">Le titre n'est plus masqué</string>
@@ -1507,7 +1504,7 @@
     <string name="discord_activity_competing">Participe</string>
     <string name="disliked_song">Titre masqué</string>
     <string name="dislike_song">Je n'aime pas</string>
-    <string name="remove_dislike">Ne plus ignorer</string>
+    <string name="remove_dislike">Ne plus masquer</string>
     <string name="dislike_this_song_on_youtube_music">Ignorer ce titre sur YouTube Music</string>
     <string name="menu_love_song">Ajouter aux favoris</string>
     <string name="menu_unlove_song">Retirer des favoris</string>
@@ -1557,7 +1554,7 @@
     <string name="settings_view_application_logs">Voir les journaux</string>
     <string name="settings_open_log_folder">Ouvrir le dossier des journaux</string>
     <string name="menu_increase_volume">Augmenter le volume</string>
-    <string name="menu_decrease_volume">Réduire le volume</string>
+    <string name="menu_decrease_volume">Diminuer le volume</string>
     <string name="menu_mute">Couper le son</string>
     <string name="menu_unmute">Réactiver le son</string>
     <string name="menu_switch_account">Changement de compte…</string>
@@ -1642,19 +1639,19 @@
     <string name="queued">Dans la file d'attente</string>
     <string name="stop_downloading">Annuler</string>
     <string name="drag_to_reorder_x">Faites glisser pour réorganiser %1$s</string>
-    <string name="refresh_home">Actualiser l\u0027Accueil</string>
+    <string name="refresh_home">Actualiser la page d'accueil</string>
     <string name="search_ellipsis">Recherche…</string>
     <string name="exit_expanded_mode">Quitter le mode étendu</string>
     <string name="search_for_music">Rechercher un titre…</string>
     <string name="miniplayer">Mini-lecteur</string>
-    <string name="no_track_playing">Aucune lecture en cours</string>
+    <string name="no_track_playing">Aucune lecture</string>
     <string name="enter_focus_mode">Activer le mode de concentration</string>
     <string name="exit_focus_mode">Quitter le mode de concentration</string>
     <string name="more_options_for">Plus d\u0027options pour %1$s</string>
     <string name="keyboard_shortcuts_sheet">Liste des raccourcis clavier</string>
     <string name="keyboard_shortcuts">Raccourcis clavier</string>
     <string name="press_x_or_esc_to_dismiss">Appuyez sur %1$s + ` ou Échap pour quitter</string>
-    <string name="search_shortcuts">Rechercher un raccourci…</string>
+    <string name="search_shortcuts">Recherche dans les raccourcis…</string>
     <string name="no_shortcuts_matching">Aucun raccourci correspondant à %1$s</string>
     <string name="or">ou</string>
     <string name="no_lyrics_for_this_track">Pas de paroles pour ce titre</string>
@@ -1676,7 +1673,7 @@
     <string name="shortcut_toggle_captions">Afficher les paroles / sous-titres</string>
     <string name="shortcut_open_search">Ouvrir la recherche</string>
     <string name="shortcut_toggle_lyrics">Afficher les paroles</string>
-    <string name="shortcut_toggle_queue">Afficher la file d\u0027attente</string>
+    <string name="shortcut_toggle_queue">Afficher la file d'attente</string>
     <string name="shortcut_toggle_device_connect">Afficher les appareils connectés</string>
     <string name="shortcut_open_settings">Ouvrir les paramètres</string>
     <string name="shortcut_toggle_shortcuts">Ouvrir la liste des raccourcis</string>
@@ -1691,7 +1688,7 @@
     <string name="romanize_track">Transcription</string>
     <string name="save_podcast">Sauvegarder le podcast</string>
     <string name="show_lyrics">Afficher les paroles</string>
-    <string name="show_queue">Afficher la file d\u0027attente</string>
+    <string name="show_queue">Afficher la file d'attente</string>
     <string name="stopping_after_current_song">Mise en veille à la fin du titre</string>
     <string name="unsubscribe">Se désabonner</string>
     <string name="technical_information">Informations techniques</string>
@@ -1707,7 +1704,7 @@
     <string name="backup_failed">Échec de la sauvegarde : %1$s</string>
     <string name="could_not_open_file_picker">Impossible d\u0027ouvrir l\u0027explorateur de fichiers : %1$s</string>
     <string name="restore_replaces_data">Cela va remplacer vos données actuelles : comptes, identifiants, paramètres et bibliothèque. Metrolist redémarrera automatiquement.</string>
-    <string name="create_backup_countdown">Créer une sauvegarde (%1$d)</string>
+    <string name="create_backup_countdown">Sauvegarder (%1$d)</string>
     <string name="remove_server">Supprimer le serveur</string>
     <string name="lastfm_logged_in_as">Connecté en tant que %1$s</string>
     <string name="lastfm_scrobble_percentage">%1$d %2$s</string>
@@ -1718,7 +1715,7 @@
         <item quantity="other">%1$d titres en cours de téléchargement</item>
     </plurals>
     <string name="download_paused">En pause</string>
-    <string name="ui_enhancements">Améliorations de l\u0027interface</string>
+    <string name="ui_enhancements">Améliorations de l'interface</string>
     <string name="ui_enhancements_description">Angles des pochettes plus arrondis, formes d\u0027images d\u0027artistes expressives et indicateurs de lecture améliorés</string>
     <string name="updates_installing_title">Installation de la mise à jour</string>
     <string name="updates_installing_description">Téléchargement et installation de la mise à jour</string>
@@ -1821,7 +1818,7 @@
     <string name="tray_previous_track">Titre précédent</string>
     <string name="tray_hide_window">Réduire la fenêtre</string>
     <string name="tray_show_window">Afficher la fenêtre</string>
-    <string name="tray_show_miniplayer">Mini-lecteur</string>
+    <string name="tray_show_miniplayer">Afficher le mini-lecteur</string>
     <string name="tray_settings">Paramètres</string>
     <string name="tray_quit_metrolist">Quitter Metrolist</string>
     <string name="webview_cleanup_failed">Le profil d\u0027authentification WebView n\u0027a pas pu être supprimé.</string>
@@ -1918,13 +1915,13 @@
     <string name="csv_url_column">URL ou ID YouTube</string>
     <string name="csv_mapping_hint">Choisissez une colonne pour le titre ou l\u0027URL YouTube. L\u0027artiste et l\u0027album sont facultatifs. Utilisez une colonne différente pour chaque champ.</string>
     <string name="lyrics_share_scroll_options">Faites défiler pour personnaliser votre image.</string>
-    <string name="playlist_order_original">Manuel</string>
+    <string name="playlist_order_original">Personnalisé</string>
     <string name="tap_to_recognize">Appuyez pour écouter</string>
     <string name="processing">Traitement…</string>
     <string name="no_match_found">Aucune correspondance</string>
     <string name="recognition_error">Échec de la reconnaissance musicale</string>
     <string name="try_again">Réessayer</string>
-    <string name="play_on_app">Écouter sur Metrolist</string>
+    <string name="play_on_app">Écouter avec Metrolist</string>
     <string name="re_listen">Recommencer</string>
     <string name="stands_with_palestine">Ce projet soutient la Palestine</string>
     <string name="cd_account_menu">Menu de l'application</string>
@@ -1934,7 +1931,7 @@
     <string name="select_to_cancel">Sélectionner pour annuler</string>
     <string name="show_interval_indicator">Indicateur d'intervalle</string>
     <string name="mini_player_subscribe_artist">S\u0027abonner à l\u0027artiste</string>
-    <string name="mini_player_unsubscribe_artist">Se désabonner de l\u0027artiste</string>
+    <string name="mini_player_unsubscribe_artist">Se désabonner de l'artiste</string>
     <string name="detail_add_token">Ajouter un jeton</string>
     <string name="sleep_label">Veille</string>
     <string name="settings_layout_stage">Scène</string>
@@ -1957,7 +1954,7 @@
     <string name="spotify_import_picker_description">Sélectionnez une playlist pour l\u0027ajouter à une destination existante, ou plusieurs pour les créer séparément.</string>
     <string name="cast_no_media">Sélectionnez un titre avant de pouvoir diffuser.</string>
     <string name="cast_unsupported_stream">Ce titre n\u0027est pas compatible avec la diffusion.</string>
-    <string name="subscribed_to_artist">Abonnement à %1$s confirmé</string>
+    <string name="subscribed_to_artist">Abonné à %1$s</string>
     <string name="small">Petites</string>
     <string name="big">Grandes</string>
     <string name="animated_artwork_cache">Cache des pochettes animées</string>
@@ -2134,7 +2131,6 @@
     <string name="lyrics_youtube_captions">Sous-titres YouTube</string>
     <string name="sleep_timer_hour">Heure</string>
     <string name="sleep_timer_minute">Minute</string>
-    <string name="sleep_timer_advanced_options">Options avancées</string>
     <string name="sleep_timer_set_default">Définir par défaut</string>
     <string name="integration_on_signed_out">Activé : non connecté</string>
     <string name="discord_integration_description">Affichez la musique que vous écoutez sur votre profil Discord</string>
@@ -2287,7 +2283,6 @@
     <string name="canvas">Canvas</string>
     <string name="canvas_cache">Cache des Canvas</string>
     <string name="equalizer_band_gain">%1$s Hz · %2$s dB</string>
-    <string name="sleep_timer_finish_current_song">Terminer la lecture du titre en cours à la fin du minuteur</string>
     <string name="lyrics_capability_line_syllable">Ligne et syllabe</string>
     <string name="lyrics_capability_line_syllable_unsynced">Ligne, syllabe et non synchronisées</string>
     <string name="lyrics_capability_line_unsynced">Ligne et non synchronisées</string>
@@ -2301,7 +2296,7 @@
     <string name="hidden_home_items_empty">Aucun élément masqué</string>
     <string name="show_on_home">Afficher sur la page d'accueil</string>
     <string name="show_again">Réafficher</string>
-    <string name="restore_hidden_item_title">Afficher à nouveau ?</string>
+    <string name="restore_hidden_item_title">Ne plus masquer ?</string>
     <string name="restore_hidden_item_message">Afficher "%1$s" à nouveau ?</string>
     <string name="unblock_artist_title">Débloquer l'artiste ?</string>
     <string name="unblock_artist_message">Débloquer "%1$s" ?</string>
@@ -2474,7 +2469,7 @@
     <string name="no_bio_hint">Cet·te artiste n'a pas encore de biographie, contribuez en en ajoutant une à son profil Last.fm.</string>
     <string name="artist_photo_position">%1$d sur %2$d</string>
     <string name="artist_photo_view_on_lastfm">Voir sur Last.fm</string>
-    <string name="artist_photo_open_original">Ouvrir l'originale</string>
+    <string name="artist_photo_open_original">Voir l'originale</string>
     <string name="artist_photo_content_description">Photo de %1$s</string>
     <string name="artist_photo_uploaded">Publiée le %1$s</string>
     <string name="artist_photo_view_author">Voir le profil Last.fm de l'auteur</string>
@@ -2727,4 +2722,8 @@
     <string name="app_icon_train_white">Métro Blanc</string>
     <string name="resume_on_open_nothing">Ne rien faire</string>
     <string name="theme_palette_dynamic">Dynamique</string>
+    <string name="app_icon_haze_dark">Brume Sombre</string>
+    <string name="widget_expressive_player">Lecteur expressif</string>
+    <string name="wrapped_soundtrack">Bande-son</string>
+    <string name="wrapped_artist_mix">Votre mix d'artistes</string>
 </resources>

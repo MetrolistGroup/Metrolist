@@ -123,7 +123,6 @@
     <string name="lyrics_not_found">Lyrics nicht gefunden</string>
     <string name="sleep_timer">Schlaf-Timer</string>
     <string name="sleep_timer_end_current_song">Ende des aktuellen Songs</string>
-    <string name="sleep_timer_fade_out">Ab der letzten Minute ausblenden</string>
     <string name="sleep_timer_fade_out_enabled">Audio wird während der letzten Minute langsam ausgeblendet.</string>
     <string name="sleep_timer_remaining">Verbleibend: %1$s</string>
     <string name="sleep_timer_cancel">Timer abbrechen</string>
@@ -1022,7 +1021,6 @@
     <string name="token_login_title">Login-Token</string>
     <string name="token_login_show_token">Token einblenden</string>
     <string name="token_login_sensitive_warning_title">Dieser Token enthält sensible Daten.</string>
-    <string name="token_adv_login_description">Dies ist eine fortgeschrittene Login-Methode. Als eine Alternative zum Webportal kannst du hier deinen Login-Token direkt eingeben und aktualisieren.\nDies kann zum Beispiel das Anmelden auf mehreren Geräten beschleunigen.\nBitte bedenke, dass jedes ungültige Tokenformat, dass die App nicht verarbeiten kann, nicht akzeptiert wird.\n\nTeile nicht den Token.</string>
     <string name="token_login_error_missing_auth_cookie">Inkludiere einen nicht-leeren APISID, __Secure-1PAPISID oder __Secure-3PAPISID-Cookie.</string>
     <string name="account_picker_title">Einen YouTube-Kanal auswählen</string>
     <string name="account_picker_subtitle">Dieser Google-Account hat mehrere Kanäle. Wähle den aus, den du verwenden willst.</string>
@@ -1072,7 +1070,6 @@
     <string name="lyrics_romanization_syllable_description">Romanisierung unter jedem Wort in wortsynchronen Lyrics anzeigen (Apple Music-Stil)</string>
     <string name="username">Benutzername</string>
     <string name="password">Passwort</string>
-    <string name="details_desc">Songinfo anzeigen</string>
     <string name="play_next_desc">An den Anfang der Warteschlange hinzufügen</string>
     <string name="add_to_queue_desc">An das Ende der Warteschlange hinzufügen</string>
     <string name="download_desc">Für die Offline-Wiedergabe verfügbar machen</string>
@@ -2172,8 +2169,6 @@
     <string name="lyrics_youtube_captions">Youtube-Untertitel</string>
     <string name="sleep_timer_hour">Stunde</string>
     <string name="sleep_timer_minute">Minute</string>
-    <string name="sleep_timer_advanced_options">Erweiterte Optionen</string>
-    <string name="sleep_timer_finish_current_song">Timer beim Ende des Aktuellen Songs stoppen, wenn Timer endet</string>
     <string name="sleep_timer_set_default">Als Standard festlegen</string>
     <string name="lyrics_plus_lighter">Aufhellend</string>
     <string name="lyrics_plus_lighter_desc">Lyrics auf flüssigen Hintergründen mit dem aufhellenden Mischmodus heller darstellen</string>

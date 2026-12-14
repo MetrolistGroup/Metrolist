@@ -151,7 +151,6 @@
     <string name="lyrics_not_found">لم يتم العثور على كلمات</string>
     <string name="sleep_timer">مؤقت النوم</string>
     <string name="sleep_timer_end_current_song">نهايه الأغنية الحالية</string>
-    <string name="sleep_timer_fade_out">تخفيت الصوت تدريجياً</string>
     <string name="sleep_timer_fade_out_enabled">سيتم تخفيت الصوت في الدقيقة الأخيرة</string>
     <string name="sleep_timer_remaining">تبقى: %1$s</string>
     <string name="sleep_timer_cancel">إلغاء مؤقِت النوم</string>

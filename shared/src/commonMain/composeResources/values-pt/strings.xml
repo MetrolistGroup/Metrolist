@@ -130,7 +130,6 @@
     <string name="lyrics_not_found">Letra não encontrada</string>
     <string name="sleep_timer">Temporizador</string>
     <string name="sleep_timer_end_current_song">Fim da música atual</string>
-    <string name="sleep_timer_fade_out">Desvanecer áudio</string>
     <string name="sleep_timer_fade_out_enabled">O áudio irá diminuir gradualmente durante o último minuto.</string>
     <string name="sleep_timer_remaining">Restante: %1$s</string>
     <string name="sleep_timer_cancel">Cancelar temporizador</string>
@@ -906,7 +905,6 @@
     <string name="playlist_cover_update_failed">Não foi possível atualizar a capa da lista de reprodução</string>
     <string name="sleep_timer_hour">Hora</string>
     <string name="sleep_timer_minute">Minuto</string>
-    <string name="sleep_timer_advanced_options">Opções avançadas</string>
     <string name="sleep_timer_set_default">Definir como padrão</string>
     <string name="density_extra_large">Muito grande (150%)</string>
     <string name="density_large">Grande (125%)</string>
@@ -940,7 +938,6 @@
     <string name="edit_playlist_cover_note">A tua conta do YouTube precisa de um número de telefone atribuído e verificado para mudar a capa da playlist</string>
     <string name="edit_playlist_cover_note_wait">Apôs selecção da imagen, aguarde um momento para a nova capa da playlist aparecer</string>
     <string name="choose_from_library">Escolher usando a galeria</string>
-    <string name="sleep_timer_finish_current_song">Parar o temporizador quando a música atual terminar</string>
     <string name="lyrics_curated_by">(Submetido por %1$s)</string>
     <string name="clear_music_video_cache_desc" tools:ignore="MissingTranslation">Remove todos os videoclipes em cache</string>
     <string name="player_canvas_desc">Reproduzir is videos de canvas do Spotify e YouTube a traz dos controlos do reprodutor. Usa mais dados móveis.</string>

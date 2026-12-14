@@ -116,7 +116,6 @@
     <string name="lyrics_not_found">Lirik tidak ditemukan</string>
     <string name="sleep_timer">Waktu tidur</string>
     <string name="sleep_timer_end_current_song">Akhir lagu saat ini</string>
-    <string name="sleep_timer_fade_out">Fade out di menit terakhir</string>
     <string name="sleep_timer_fade_out_enabled">Audio akan pudar selama menit terakhir.</string>
     <string name="sleep_timer_remaining">Tersisa: %1$s</string>
     <string name="sleep_timer_cancel">Batalkan timer</string>
@@ -1147,7 +1146,6 @@
     <string name="select_to_cancel">Pilih untuk membatalkan</string>
     <string name="show_interval_indicator">Indikator interval</string>
     <string name="show_lyrics">Tampilkan lirik</string>
-    <string name="details_desc">Lihat informasi lagu</string>
     <string name="password">Sandi</string>
     <string name="episodes_for_later">Episode untuk nanti</string>
     <string name="downloaded_episodes">Unduh episode</string>
@@ -1819,7 +1817,6 @@
     <string name="integration_on">Aktif</string>
     <string name="device_connect_direct_title">Hubungkan melalui alamat IP</string>
     <string name="advanced">Lanjutan</string>
-    <string name="token_adv_login_description">Ini adalah metode login lanjutan. Sebagai alternatif portal web, Anda bisa langsung memasukkan atau memperbarui token login di sini.\nCara ini dapat mempercepat proses login di beberapa perangkat.\nPerlu dipahami, aplikasi tidak akan menerima token dengan format tidak valid atau token yang gagal diproses.\n\nJangan bagikan token ini.</string>
     <string name="credits_multiplatform_developer">Pengembang Multiplatform</string>
     <string name="lyrics_offset">Offset lirik</string>
     <string name="lyrics_offset_earlier">%1$d ms lebih awal</string>
@@ -2135,8 +2132,6 @@
     <string name="linear">Linier</string>
     <string name="sleep_timer_hour">Jam</string>
     <string name="sleep_timer_minute">Menit</string>
-    <string name="sleep_timer_advanced_options">Opsi lanjutan</string>
-    <string name="sleep_timer_finish_current_song">Stop timer di akhir lagu ketika timer habis</string>
     <string name="sleep_timer_set_default">Atur sebagai default</string>
     <string name="genre">Genre</string>
     <string name="recognize">Kenali</string>

@@ -121,7 +121,6 @@
     <string name="lyrics_not_found">Hindi mahanap ang liriko</string>
     <string name="sleep_timer">Oras ng pagtulog</string>
     <string name="sleep_timer_end_current_song">Sa katapusan ng kanta</string>
-    <string name="sleep_timer_fade_out">I-fade out ang audio</string>
     <string name="sleep_timer_fade_out_enabled">Unti-unting hihina ang audio sa huling minuto.</string>
     <string name="sleep_timer_remaining">Natitira: %1$s</string>
     <string name="sleep_timer_cancel">Kanselahin</string>
@@ -1014,7 +1013,6 @@
     <string name="token_login_title">Advanced na pag-sign in</string>
     <string name="token_login_show_token">Ipakita ang token</string>
     <string name="token_login_sensitive_warning_title">Sensitibong data</string>
-    <string name="token_adv_login_description">Gamitin ito lamang kung hindi gumagana ang standard na YouTube sign-in. I-paste ang buong InnerTube token para mag-sign in o palitan ang token na naka-save sa device na ito.</string>
     <string name="token_login_error_missing_auth_cookie">Ang cookie ay walang SAPISID/APISID auth fields. Siguraduhin na kinopya mo nang buo ang cookie.</string>
     <string name="account_picker_title">Pumili ng YouTube channel</string>
     <string name="account_picker_subtitle">May maraming channel ang Google account na ito. Piliin ang gusto mong gamitin.</string>
@@ -1081,7 +1079,6 @@
     <string name="lyrics_romanization_syllable_description">Ipakita ang romanisasyon nang direkta sa ilalim ng bawat salita sa mga lirikong naka-sync sa salita (istilong Apple Music)</string>
     <string name="username">Username</string>
     <string name="password">Password</string>
-    <string name="details_desc">Tingnan ang impormasyon ng kanta</string>
     <string name="play_next_desc">Idagdag sa unahan ng iyong pila</string>
     <string name="add_to_queue_desc">Idagdag sa ibaba ng iyong pila</string>
     <string name="download_desc">Gawing available para sa offline na playback</string>
