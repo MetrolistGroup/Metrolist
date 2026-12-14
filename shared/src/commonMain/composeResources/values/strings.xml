@@ -3312,8 +3312,6 @@
     <!-- Translators: Option or section label for password in the integration settings. -->
     <string name="password">Password</string>
 
-    <!-- Translators: Supporting text beneath the details option in the playback queue. -->
-    <string name="details_desc">View song information</string>
     <!-- Translators: Supporting text beneath the play next option in the media item menus and playback queue. -->
     <string name="play_next_desc">Add to the top of your queue</string>
     <!-- Translators: Supporting text beneath the add to queue option in the media item menus and playback queue. -->
