@@ -47,9 +47,10 @@ class AndroidPodcastResolver(
         hints: ContentHints,
         audioQuality: AudioQuality,
         sourceSong: SongItem?,
+        keepCanonicalMedia: Boolean,
     ): PlaybackResource =
         resolveEpisode(videoId, hints, sourceSong, emptySet()) {
-            delegate.resolve(videoId, hints, audioQuality, sourceSong)
+            delegate.resolve(videoId, hints, audioQuality, sourceSong, keepCanonicalMedia)
         }
 
     override suspend fun resolveRemote(
@@ -59,9 +60,10 @@ class AndroidPodcastResolver(
         sourceSong: SongItem?,
         refresh: Boolean,
         excludedProfiles: Set<String>,
+        keepCanonicalMedia: Boolean,
     ): PlaybackResource =
         resolveEpisode(videoId, hints, sourceSong, excludedProfiles) {
-            delegate.resolveRemote(videoId, hints, audioQuality, sourceSong, refresh, excludedProfiles)
+            delegate.resolveRemote(videoId, hints, audioQuality, sourceSong, refresh, excludedProfiles, keepCanonicalMedia)
         }
 
     private suspend fun resolveEpisode(
