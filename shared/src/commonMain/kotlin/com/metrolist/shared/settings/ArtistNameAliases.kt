@@ -28,6 +28,7 @@ object ArtistNameAliases {
         artistId: String?,
         fallback: String,
     ): String {
+        if (aliases.isEmpty()) return fallback
         var resolvedName = artistId?.let(aliases::get) ?: aliases[nameKey(fallback)] ?: fallback
         var nextName = aliases[nameKey(resolvedName)] ?: return resolvedName
         val visitedNames = mutableSetOf(resolvedName)

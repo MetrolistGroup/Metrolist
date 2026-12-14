@@ -7,7 +7,6 @@ package com.metrolist.shared.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -28,8 +27,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
@@ -69,6 +71,8 @@ internal const val OVERLAY_SCRIM_ALPHA = 0.6f
 
 internal const val ACTIVE_THUMBNAIL_SCRIM_ALPHA = 0.6f
 
+private val ZeroFloatState: State<Float> = mutableFloatStateOf(0f)
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun currentSongArtworkShape(): Shape = MaterialShapes.Cookie9Sided.toPolygonShape()
@@ -79,12 +83,23 @@ fun animatedCurrentSongArtworkShape(
     isCurrent: Boolean,
     inactiveShape: Shape,
 ): Shape {
-    val progress by animateFloatAsState(
-        targetValue = if (isCurrent) 1f else 0f,
-        animationSpec = if (rememberReducedMotion()) snap() else MaterialTheme.motionScheme.defaultSpatialSpec(),
-        label = "currentSongArtworkShape",
-    )
+    val initialCurrent = remember { isCurrent }
+    var hasBeenCurrent by remember { mutableStateOf(initialCurrent) }
+    if (isCurrent) hasBeenCurrent = true
+    if (!hasBeenCurrent) return inactiveShape
+    val reducedMotion = rememberReducedMotion()
+    val spec = if (reducedMotion) snap() else MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+    val progressState = remember { Animatable(if (initialCurrent) 1f else 0f) }
+    LaunchedEffect(isCurrent, spec) {
+        val target = if (isCurrent) 1f else 0f
+        if (progressState.value != target) {
+            progressState.animateTo(target, spec)
+        }
+    }
+    val progress = progressState.value
+    if (progress <= 0f) return inactiveShape
     val currentShape = currentSongArtworkShape()
+    if (progress >= 1f) return currentShape
     return remember(progress, inactiveShape, currentShape) {
         object : Shape {
             override fun createOutline(
@@ -123,6 +138,9 @@ internal fun rememberArtworkShapeRotation(
     spinning: Boolean,
     motionEnabled: Boolean,
 ): State<Float> {
+    var hasAnimated by remember { mutableStateOf(spinning && motionEnabled) }
+    if (spinning && motionEnabled) hasAnimated = true
+    if (!hasAnimated) return ZeroFloatState
     val angle = remember { Animatable(0f) }
     val motionScheme = MaterialTheme.motionScheme
     val visualWork = LocalVisualWorkActive.current
@@ -173,6 +191,9 @@ fun rememberCurrentSongArtworkRotation(
     isCurrent: Boolean,
     isPlaying: Boolean,
 ): State<Float> {
+    var hasBeenCurrent by remember { mutableStateOf(isCurrent) }
+    if (isCurrent) hasBeenCurrent = true
+    if (!hasBeenCurrent) return ZeroFloatState
     val motionScale = rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
     return rememberArtworkShapeRotation(
         spinning = isCurrent && isPlaying,

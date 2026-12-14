@@ -68,6 +68,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -1120,7 +1121,7 @@ fun MobileApp(
                             MobileRoute.Home -> {
                                 val text = homeContentText()
                                 var isRefreshing by remember { mutableStateOf(false) }
-                                var showFloatingActions by remember { mutableStateOf(true) }
+                                val showFloatingActions = remember { mutableStateOf(true) }
                                 val fabNestedScrollConnection =
                                     remember {
                                         object : NestedScrollConnection {
@@ -1130,8 +1131,16 @@ fun MobileApp(
                                             ): Offset {
                                                 if (source == NestedScrollSource.UserInput) {
                                                     when {
-                                                        available.y < -1f -> showFloatingActions = false
-                                                        available.y > 1f -> showFloatingActions = true
+                                                        available.y < -1f -> {
+                                                            if (showFloatingActions.value) {
+                                                                showFloatingActions.value =
+                                                                    false
+                                                            }
+                                                        }
+
+                                                        available.y > 1f -> {
+                                                            if (!showFloatingActions.value) showFloatingActions.value = true
+                                                        }
                                                     }
                                                 }
                                                 return Offset.Zero
@@ -1168,6 +1177,7 @@ fun MobileApp(
                                         ) {
                                             HomeContent(
                                                 uiState = homeState,
+                                                shelfCache = homeViewModel.shelfCache,
                                                 text = text,
                                                 onItemClick = ::openItem,
                                                 onLocalShelfClick = { shelf ->
@@ -1239,10 +1249,12 @@ fun MobileApp(
                                             )
                                         }
 
-                                        AnimatedVisibility(
-                                            visible = showFloatingActions,
-                                            enter = fadeIn() + slideInVertically { it / 2 },
-                                            exit = fadeOut() + slideOutVertically { it / 2 },
+                                        MobileHomeShuffleFab(
+                                            visibleState = showFloatingActions,
+                                            onShuffle = {
+                                                val songs = homeState.loadedHomeSongs().filter(isHomeItemEnabled)
+                                                playbackController.shuffleQueue(songs)
+                                            },
                                             modifier =
                                                 Modifier
                                                     .align(Alignment.BottomEnd)
@@ -1251,20 +1263,7 @@ fun MobileApp(
                                                         bottom =
                                                             padding.calculateBottomPadding() + playerContentPadding + 16.dp,
                                                     ),
-                                        ) {
-                                            FloatingActionButton(
-                                                onClick = {
-                                                    val songs = homeState.loadedHomeSongs().filter(isHomeItemEnabled)
-                                                    playbackController.shuffleQueue(songs)
-                                                },
-                                                shape = RoundedCornerShape(16.dp),
-                                            ) {
-                                                Icon(
-                                                    MetrolistIcons.Rounded.Shuffle,
-                                                    contentDescription = stringResource(Res.string.shuffle),
-                                                )
-                                            }
-                                        }
+                                        )
                                     }
                                 }
                             }
@@ -2339,6 +2338,30 @@ fun MobileApp(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun MobileHomeShuffleFab(
+    visibleState: State<Boolean>,
+    onShuffle: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    AnimatedVisibility(
+        visible = visibleState.value,
+        enter = fadeIn() + slideInVertically { it / 2 },
+        exit = fadeOut() + slideOutVertically { it / 2 },
+        modifier = modifier,
+    ) {
+        FloatingActionButton(
+            onClick = onShuffle,
+            shape = RoundedCornerShape(16.dp),
+        ) {
+            Icon(
+                MetrolistIcons.Rounded.Shuffle,
+                contentDescription = stringResource(Res.string.shuffle),
+            )
         }
     }
 }

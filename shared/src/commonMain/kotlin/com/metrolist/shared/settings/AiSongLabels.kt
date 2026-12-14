@@ -3,9 +3,12 @@ package com.metrolist.shared.settings
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import com.metrolist.shared.api.fetchYouTubeAiLabel
 import com.metrolist.shared.youtube.playback.ExtractionCooldown
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
+import kotlinx.atomicfu.locks.SynchronizedObject
+import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -29,12 +32,19 @@ internal object AiSongLabels {
         val failed: Boolean,
     )
 
+    private val checkedLock = SynchronizedObject()
     private val checked = linkedMapOf<String, Check>()
     private val requests = Semaphore(3)
     private val cooldown = ExtractionCooldown()
     private val locks = Array(32) { Mutex() }
 
     val hiddenIds: Set<String> get() = if (Settings.shared.blockAiSlopArtists) tagged else emptySet()
+
+    fun isFreshlyChecked(id: String): Boolean =
+        synchronized(checkedLock) {
+            val cached = checked[id]
+            cached != null && !cached.failed && cached.expiresAt.hasNotPassedNow()
+        }
 
     suspend fun checkVisibleSong(id: String) {
         val retryAt = checkSong(id)
@@ -48,7 +58,7 @@ internal object AiSongLabels {
     private suspend fun checkSong(id: String): TimeMark? {
         PlaybackNetworkStateStore.state.first { it.connected }
         return locks[id.hashCode().mod(locks.size)].withLock {
-            val cached = checked[id]
+            val cached = synchronized(checkedLock) { checked[id] }
             when {
                 id in tagged -> null
                 cached != null && cached.expiresAt.hasNotPassedNow() -> cached.expiresAt.takeIf { cached.failed }
@@ -69,14 +79,16 @@ internal object AiSongLabels {
                 null
             }
         if (result == true) {
-            tagged = tagged + id
+            Snapshot.withMutableSnapshot { tagged = tagged + id }
             BlockedContent.notifyChanged()
             return null
         }
         val expiresAt = TimeSource.Monotonic.markNow() + if (result == null) 1.minutes else 1.hours
-        checked.remove(id)
-        checked[id] = Check(expiresAt, failed = result == null)
-        if (checked.size > 4096) checked.remove(checked.keys.first())
+        synchronized(checkedLock) {
+            checked.remove(id)
+            checked[id] = Check(expiresAt, failed = result == null)
+            if (checked.size > 4096) checked.remove(checked.keys.first())
+        }
         return expiresAt.takeIf { result == null }
     }
 }
