@@ -38,9 +38,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.ComposeUIViewController
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import coil3.ImageLoader
-import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import coil3.annotation.ExperimentalCoilApi
+import coil3.memory.MemoryCache
 import coil3.network.DeDupeConcurrentRequestStrategy
 import coil3.network.ktor3.KtorNetworkFetcherFactory
 import com.metrolist.shared.backup.BackupArchiveLimits
@@ -69,6 +69,7 @@ import com.metrolist.shared.listentogether.ListenTogetherTrackResolver
 import com.metrolist.shared.listentogether.toSongItem
 import com.metrolist.shared.model.canEdit
 import com.metrolist.shared.network.createHttpClient
+import com.metrolist.shared.playback.IosMemoryPressure
 import com.metrolist.shared.playback.IosPlaybackController
 import com.metrolist.shared.playback.IosPlayerPlatformServices
 import com.metrolist.shared.playback.MusicPlayer
@@ -150,6 +151,7 @@ import platform.Foundation.NSLocaleCountryCode
 import platform.Foundation.NSLocaleIdentifier
 import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSOperationQueue
+import platform.Foundation.NSProcessInfo
 import platform.Foundation.NSSearchPathForDirectoriesInDomains
 import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.NSURL
@@ -558,6 +560,10 @@ private fun MetrolistIOSContent() {
             DisposableEffect(Unit) {
                 onDispose { latestPendingDispose?.complete(Unit) }
             }
+            val playerServices = remember(presenter) { IosPlayerPlatformServices(presenter) }
+            DisposableEffect(playerServices) {
+                onDispose { playerServices.release() }
+            }
             key(appGeneration) {
                 MobileApp(
                     onExportStatistics = { IosNativeFiles.shareImage(presenter, it) },
@@ -612,7 +618,7 @@ private fun MetrolistIOSContent() {
                     playbackController = playbackController,
                     listenTogetherManager = listenTogetherManager,
                     deviceConnectManager = deviceConnectManager,
-                    playerServices = remember(presenter) { IosPlayerPlatformServices(presenter) },
+                    playerServices = playerServices,
                     lyricsShareAction = { iosLyricsShareAction(it, presenter) },
                     touchExplorationEnabled = rememberVoiceOverEnabled(),
                     resolveAndPlayVideo = playbackController::resolveAndPlayVideo,
@@ -749,7 +755,14 @@ fun MainViewController(): UIViewController {
     return ComposeUIViewController { MetrolistIOSApp() }
 }
 
+private const val IOS_MIN_IMAGE_MEMORY_CACHE_BYTES = 16L * 1024L * 1024L
+private const val IOS_MAX_IMAGE_MEMORY_CACHE_BYTES = 48L * 1024L * 1024L
 private var imageMemoryWarningObserver: NSObjectProtocol? = null
+
+internal fun iosImageMemoryCacheBytes(physicalMemoryBytes: ULong): Long =
+    (physicalMemoryBytes / 128uL)
+        .coerceIn(IOS_MIN_IMAGE_MEMORY_CACHE_BYTES.toULong(), IOS_MAX_IMAGE_MEMORY_CACHE_BYTES.toULong())
+        .toLong()
 
 @OptIn(ExperimentalCoilApi::class)
 internal fun configureIosImageLoader() {
@@ -760,7 +773,7 @@ internal fun configureIosImageLoader() {
                 `object` = null,
                 queue = NSOperationQueue.mainQueue,
             ) {
-                SingletonImageLoader.get(PlatformContext.INSTANCE).memoryCache?.clear()
+                IosMemoryPressure.onMemoryWarning()
             }
     }
     SingletonImageLoader.setSafe { context ->
@@ -772,6 +785,11 @@ internal fun configureIosImageLoader() {
                     add(IosPlaylistCoverMapper())
                     add(ArtworkSizingInterceptor { imageLoader })
                     add(KtorNetworkFetcherFactory(concurrentRequestStrategy = { DeDupeConcurrentRequestStrategy() }))
+                }.memoryCache {
+                    MemoryCache
+                        .Builder()
+                        .maxSizeBytes(iosImageMemoryCacheBytes(NSProcessInfo.processInfo.physicalMemory))
+                        .build()
                 }.diskCache {
                     ResizableImageDiskCache(
                         requireNotNull(

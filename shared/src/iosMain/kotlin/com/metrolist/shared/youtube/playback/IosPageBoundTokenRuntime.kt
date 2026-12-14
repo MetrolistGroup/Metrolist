@@ -218,6 +218,13 @@ internal class IosPageBoundNavigationDelegate(
         }
         retry(webView)
     }
+
+    override fun webViewWebContentProcessDidTerminate(webView: WKWebView) {
+        if (!closed) {
+            latestNavigationError = null
+        }
+        retry(webView)
+    }
 }
 
 internal class IosTokenNavigationRetry(

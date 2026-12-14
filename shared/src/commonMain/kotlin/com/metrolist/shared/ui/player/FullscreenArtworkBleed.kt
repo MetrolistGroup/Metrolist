@@ -112,6 +112,10 @@ private class FullscreenBleed(
 // Only touched from the main thread, so a plain map is enough.
 private val bleedCache = LinkedHashMap<BleedKey, FullscreenBleed>()
 
+internal fun clearFullscreenArtworkBleedCache() {
+    bleedCache.clear()
+}
+
 // Crossfading covers share the rendering budget, including work finishing after cancellation.
 private val bleedRenderMutex = Mutex()
 
