@@ -218,7 +218,7 @@ private fun SQLiteConnection.readInnerTune(tables: Map<String, Set<String>>): Fo
                 totalPlayTimeMs = row.long("totalPlayTime") ?: 0,
                 isLocal = row.long("isLocal") == 1L,
                 isVideo = row.long("isVideo") == 1L || row.long("isMusicVideo") == 1L || row.long("isVideoSong") == 1L,
-                isEpisode = row.long("isEpisode") == 1L || row.long("isPodcast") == 1L,
+                isEpisode = row.long("isEpisode") == 1L || row.long("isPodcast") == 1L || row.long("isPodcastEpisode") == 1L,
                 isUploaded = row.long("isUploaded") == 1L,
             )
         }.filterNotNull()
@@ -375,7 +375,7 @@ private fun SQLiteConnection.readViMusic(
                         ?.let { listOf(ForeignArtist(null, it)) }
                         .orEmpty(),
                 albumId = albums[id]?.first,
-                albumName = albums[id]?.second,
+                albumName = albums[id]?.second ?: row.text("album")?.takeIf(String::isNotBlank),
                 durationSeconds = row.text(n.duration)?.let(::parseDurationText),
                 thumbnailUrl = row.text(n.thumbnail),
                 explicit = row.long(n.explicit) == 1L,
@@ -383,6 +383,7 @@ private fun SQLiteConnection.readViMusic(
                 likedAt = likedAt,
                 totalPlayTimeMs = row.long(n.totalPlayTime) ?: 0,
                 isLocal = row.long("is_local") == 1L,
+                isEpisode = !row.text("podcastBrowseId").isNullOrBlank(),
             )
         }.filterNotNull()
     val members = mutableMapOf<Long, MutableList<String>>()
@@ -774,9 +775,9 @@ suspend fun MusicDatabase.importForeignLibrary(
                 if (source.browseId != null && !source.localCopy) {
                     dao.findPlaylistEntity(source.browseId)
                 } else {
-                    dao.findEditableLocalPlaylistByName(name)
+                    dao.findEditableLocalPlaylistByName(name, source.browseId)
                 }
-            if (existing != null && existing.browseId != null) return@forEach
+            if (existing?.browseId != null && !source.localCopy) return@forEach
             val target =
                 existing ?: PlaylistEntity(
                     name = name.ifEmpty { checkNotNull(source.browseId) },

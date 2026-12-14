@@ -10,6 +10,8 @@ import com.metrolist.shared.db.getDatabaseBuilder
 import com.metrolist.shared.model.SongItem
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import okio.Buffer
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.nio.file.Files
@@ -169,6 +171,38 @@ class ForeignLibraryImportTest {
         }
 
     @Test
+    fun bitChordForksMergeSavedSongsWithReplayAndKeepPlaylistOrder() {
+        val replay = """[{"month":"2025-02","tracks":[{"id":"aaaaaaaaaaa","title":"Played","ms":42000,"last":1738454400000}]}]"""
+        val lists =
+            """
+            [{"id":"list","title":"Mix","songs":[
+              {"videoId":"bbbbbbbbbbb","title":"Second","artist":"Singer","durationText":"1:30","isVideo":true},
+              {"videoId":"aaaaaaaaaaa","title":"First"},
+              {"videoId":"local:42","title":"Offline"}
+            ]}]
+            """.trimIndent()
+        val bitChard =
+            assertNotNull(
+                Buffer()
+                    .writeUtf8(
+                        """
+                        {"app":"bitchard","version":1,"listening":$replay,"playlists":$lists,
+                         "favorites":[{"videoId":"aaaaaaaaaaa","title":"First","albumName":"Record"}]}
+                        """.trimIndent(),
+                    ).readBitChordBackupOrNull(),
+            )
+        val liked = bitChard.songs.single { it.liked }
+        assertEquals(42000L, liked.totalPlayTimeMs)
+        assertEquals("Record", liked.albumName)
+        assertEquals(90, bitChard.songs.single { it.isVideo }.durationSeconds)
+        assertEquals(listOf("bbbbbbbbbbb", "aaaaaaaaaaa"), bitChard.playlists.single().songIds)
+        val sonara = """{"app":"bitchord","version":1,"listening":[],"localPlaylists":${Json.encodeToString(lists)}}"""
+        assertEquals(bitChard.playlists, Buffer().writeUtf8(sonara).readBitChordBackupOrNull()?.playlists)
+        val auden = """{"app":"auden","version":2,"listening":$replay,"library":{}}"""
+        assertEquals(bitChard.plays, Buffer().writeUtf8(auden).readBitChordBackupOrNull()?.plays)
+    }
+
+    @Test
     fun archiveTuneAndViviPreserveMediaTypesAndPlaylistMetadata() {
         val source =
             sourceDatabase(
@@ -178,6 +212,7 @@ class ForeignLibraryImportTest {
                         "ALTER TABLE song ADD COLUMN isMusicVideo INTEGER",
                         "ALTER TABLE song ADD COLUMN isPodcast INTEGER",
                         "ALTER TABLE song ADD COLUMN isVideo INTEGER",
+                        "ALTER TABLE song ADD COLUMN isPodcastEpisode INTEGER",
                         "ALTER TABLE song ADD COLUMN isUploaded INTEGER",
                         "ALTER TABLE playlist ADD COLUMN createdAt INTEGER",
                         "ALTER TABLE playlist ADD COLUMN lastUpdateTime INTEGER",
@@ -186,6 +221,7 @@ class ForeignLibraryImportTest {
                         "INSERT INTO song (id,title,duration,liked,totalPlayTime,isPodcast) VALUES ('bbbbbbbbbbb','Talk',120,1,0,1)",
                         "INSERT INTO song (id,title,duration,liked,totalPlayTime,isVideo) VALUES ('ccccccccccc','Video',90,1,0,1)",
                         "INSERT INTO song (id,title,duration,liked,totalPlayTime,isUploaded) VALUES ('ddddddddddd','Upload',90,1,0,1)",
+                        "INSERT INTO song (id,title,duration,liked,totalPlayTime,isPodcastEpisode) VALUES ('eeeeeeeeeee','Talk',120,1,0,1)",
                         "INSERT INTO playlist VALUES ('p','Mix','VLPLmix',1000,2000,'https://img/cover')",
                     ),
             )
@@ -195,6 +231,7 @@ class ForeignLibraryImportTest {
         assertTrue(songs.getValue("bbbbbbbbbbb").isEpisode)
         assertTrue(songs.getValue("ccccccccccc").isVideo)
         assertTrue(songs.getValue("ddddddddddd").isUploaded)
+        assertTrue(songs.getValue("eeeeeeeeeee").isEpisode)
         val playlist = library.playlists.single()
         assertEquals("PLmix", playlist.browseId)
         assertEquals(1000L, playlist.createdAt)
@@ -270,6 +307,17 @@ class ForeignLibraryImportTest {
                         .single()
                 assertEquals("https://img/cover", playlist.thumbnailUrl)
                 assertEquals(listOf("aaaaaaaaaaa", "aaaaaaaaaaa"), playlistSongIds(database, playlist.id))
+
+                // An older importer kept the original browse ID on the local copy.
+                val dao = database.dao()
+                dao.update(playlist.copy(browseId = "PLmix"))
+                val remote = PlaylistEntity(name = "Mix", browseId = "PLmix", isLocal = false)
+                dao.insert(remote)
+                val expanded = library.playlists.single().copy(songIds = List(3) { "aaaaaaaaaaa" })
+                database.importForeignLibrary(library.copy(playlists = listOf(expanded))) {}
+                assertEquals(2, dao.allPlaylists().first().size)
+                assertEquals(expanded.songIds, playlistSongIds(database, playlist.id))
+                assertTrue(playlistSongIds(database, remote.id).isEmpty())
             }
         }
 
@@ -311,6 +359,9 @@ class ForeignLibraryImportTest {
                     "CREATE TABLE `Event` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `songId` TEXT NOT NULL, `timestamp` INTEGER NOT NULL, `playTime` INTEGER NOT NULL)",
                     "INSERT INTO Song VALUES ('aaaaaaaaaaa','Liked','A, B','3:25',NULL,1700000000000,1000)",
                     "INSERT INTO Song VALUES ('bbbbbbbbbbb','Disliked','C','1:02:03',NULL,-1,0)",
+                    "ALTER TABLE Song ADD COLUMN podcastBrowseId TEXT",
+                    "ALTER TABLE Song ADD COLUMN album TEXT",
+                    "UPDATE Song SET podcastBrowseId = 'MPSPshow', album = 'Show' WHERE id = 'bbbbbbbbbbb'",
                     "INSERT INTO Artist VALUES ('UCartist0000000000000001','Artist A',NULL,0,1700000000000)",
                     "INSERT INTO Album VALUES ('MPREb_album1','Album',NULL,'2019',NULL,NULL,0,NULL)",
                     "INSERT INTO SongArtistMap VALUES ('aaaaaaaaaaa','UCartist0000000000000001')",
@@ -331,6 +382,8 @@ class ForeignLibraryImportTest {
         assertEquals("Album", liked.albumName)
         val disliked = library.songs.single { it.id == "bbbbbbbbbbb" }
         assertFalse(disliked.liked)
+        assertTrue(disliked.isEpisode)
+        assertEquals("Show", disliked.albumName)
         assertEquals(3723, disliked.durationSeconds)
         assertEquals(listOf(ForeignArtist(null, "C")), disliked.artists)
         assertEquals(

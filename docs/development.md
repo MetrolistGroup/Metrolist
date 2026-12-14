@@ -472,14 +472,19 @@ The table lists Room schema versions that match the import queries. Backup packa
 | Reader | Database schemas |
 | --- | --- |
 | InnerTune | InnerTune 12, OuterTune 23, ArchiveTune 33, VIVI Music 34, AirBeats 20, AsterTune 23, AuraMusic 34, blazify 40, concerto 12, Echo Music 52, InterTune 27, k-tune 68, Mariana 38, Meld 69, MetroFuse 66, metrolist-lite 38, MetroVerse 40, Mintify 4, musicard 39, Muzza 25, sekai-tune 37, Simple Tube 19, soundsphere 41, StarSound 50, Velune 28, YumaPlayer 39 |
-| ViMusic | ViMusic 23, RiMusic 27, ViTune 30, music-you 23 |
+| InnerTune forks | ArchiveTune by 4nx3b 38, BeatWave 37, Convx 40, Exhale 40, InnerTune by Malopieds 14, LunarTune 33, Lyra Music 27, Mochy Music 34, Natune 39, NomaTune 29, ObscureTune 68, OpenTune by Erorr40 29, SMusic 19 |
+| ViMusic | ViMusic 23, RiMusic 27, ViTune 30, music-you 23, Cubic Music 27, N-Zik 48, SoundPod 35, TwiMusic 30, ViMusic by 4 The People Media 23, ViMusic Rebirth 33, ViMusic Refresh 33, VMusic 34, WEST 24 |
 | Kreate | Kreate 36 and Kreate 3 schemas 1 to 6 |
 | SimpMusic | SimpMusic 1, 5, 10, 14, 19, 22, 26 and 33 |
 | Prism | Prism 13 |
 
+SoundPod 35 matches the ViMusic reader as a raw database. Its JSON export uses a separate format that Metrolist cannot read.
+
 Kreate 3 shares a catalog across profiles. Metrolist imports likes, playlists, history and bookmarks for the most recently active profile. Activate the profile you want before exporting.
 
 BitChord Replay JSON version 1 records monthly totals and the last time each track played that month. Metrolist keeps the total listening time on each song and imports only those recorded timestamps. Individual play durations and earlier timestamps are unavailable. The JSON file limit is 32 MiB.
+
+Auris, BitChard, ChordPlay, Dial, Laya, ReChord, Sonara, TuneTable and Zenith also export version 1 Replay data. Metrolist reads BitChard favorites and playlists and Sonara playlists. For Auden version 2 it reads only the Replay section. MusicBeatSP encrypts listening history and requires a different reader.
 
 ## Integrations
 
