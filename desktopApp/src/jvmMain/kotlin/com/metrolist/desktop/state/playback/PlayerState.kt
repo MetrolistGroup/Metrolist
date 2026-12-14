@@ -152,6 +152,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.updateAndGet
+import kotlinx.coroutines.flow.withIndex
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -4214,9 +4215,16 @@ object PlayerState {
         sleepTimerPlaylistJob =
             scope.launch {
                 // Songs added or removed while waiting or on the last song move the end, so arm and disarm as the queue changes.
-                queue.state.map { it.isAtPlaylistEnd() }.distinctUntilChanged().collect { atEnd ->
+                queue.state.map { it.isAtPlaylistEnd() }.distinctUntilChanged().withIndex().collect { (index, atEnd) ->
                     if (atEnd) {
-                        startSleepTimer(0L, stopAfterCurrentSong = true, fadeOut = fadeOut, stopAtEndOfPlaylist = true)
+                        // Reaching the last song later may happen mid-crossfade into it, which must finish.
+                        startSleepTimer(
+                            0L,
+                            stopAfterCurrentSong = true,
+                            fadeOut = fadeOut,
+                            stopAtEndOfPlaylist = true,
+                            cancelTransition = index == 0,
+                        )
                     } else {
                         waitForPlaylistEnd(fadeOut)
                     }
@@ -4241,6 +4249,7 @@ object PlayerState {
         fadeOut: Boolean,
         finishCurrentSong: Boolean = false,
         stopAtEndOfPlaylist: Boolean = false,
+        cancelTransition: Boolean = true,
     ) {
         if (isListenTogetherGuest() || (!stopAfterCurrentSong && durationMs <= 0L)) return
         if (!stopAtEndOfPlaylist) {
@@ -4255,8 +4264,8 @@ object PlayerState {
         sleepTimerFadeOut = fadeOut
         sleepTimerEnabled = true
         if (stopAfterCurrentSong) {
-            // A crossfade into the last song must finish; sleepTimerStopAfterCurrentSong already blocks the next one.
-            if (!stopAtEndOfPlaylist) transitions.cancel()
+            // Without a cancel, sleepTimerStopAfterCurrentSong still blocks preparing the song after this one.
+            if (cancelTransition) transitions.cancel()
             sleepTimerTimeLeftMs.value = 0L
             sleepTimerJob =
                 scope.launch {

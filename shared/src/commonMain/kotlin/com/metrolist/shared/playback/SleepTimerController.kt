@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.withIndex
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -136,8 +137,13 @@ open class SleepTimerController(
         playlistJob =
             scope.launch {
                 // Songs added or removed while waiting or on the last song move the end, so arm and disarm as the queue changes.
-                player.queueState.map { it.isAtPlaylistEnd() }.distinctUntilChanged().collect { atEnd ->
-                    if (atEnd) armStopAfterCurrentSong(fadeOut, stopAtEndOfPlaylist = true) else waitForPlaylistEnd(fadeOut)
+                player.queueState.map { it.isAtPlaylistEnd() }.distinctUntilChanged().withIndex().collect { (index, atEnd) ->
+                    if (atEnd) {
+                        // Reaching the last song later may happen mid-crossfade into it, which must finish.
+                        armStopAfterCurrentSong(fadeOut, stopAtEndOfPlaylist = true, cancelTransition = index == 0)
+                    } else {
+                        waitForPlaylistEnd(fadeOut)
+                    }
                 }
             }
     }
@@ -155,16 +161,17 @@ open class SleepTimerController(
 
     fun stopAfterCurrentSong(fadeOut: Boolean) {
         cancel()
-        armStopAfterCurrentSong(fadeOut, stopAtEndOfPlaylist = false)
+        armStopAfterCurrentSong(fadeOut, stopAtEndOfPlaylist = false, cancelTransition = true)
     }
 
     private fun armStopAfterCurrentSong(
         fadeOut: Boolean,
         stopAtEndOfPlaylist: Boolean,
+        cancelTransition: Boolean,
     ) {
         resetTimer()
-        // A crossfade into the last song must finish; isStopAfterCurrentSong already blocks the next one.
-        if (!stopAtEndOfPlaylist) player.cancelCrossfadeTransition()
+        // Without a cancel, isStopAfterCurrentSong still blocks preparing the song after this one.
+        if (cancelTransition) player.cancelCrossfadeTransition()
         if (!player.isAvailable) return
         val remainingMs = currentTrackRemainingMs()
         fadeDurationMs = remainingMs?.coerceIn(1L, FADE_DURATION_MS)
