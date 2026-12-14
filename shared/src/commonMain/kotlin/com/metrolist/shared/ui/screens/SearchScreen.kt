@@ -132,6 +132,7 @@ fun SearchScreen(
     showSearchBar: Boolean = true,
     searchBarEndPadding: Dp = 0.dp,
     onAlbumPlay: ((AlbumItem) -> Unit)? = null,
+    onExploreClick: ((String, String) -> Unit)? = null,
 ) {
     val query = uiState.query
     val isQuerySubmitted = uiState.isQuerySubmitted
@@ -214,6 +215,7 @@ fun SearchScreen(
                     contentPadding = contentPadding,
                     modifier = Modifier.weight(1f),
                     onAlbumPlay = onAlbumPlay,
+                    onExploreClick = onExploreClick,
                 )
             }
         }
