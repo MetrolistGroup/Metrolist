@@ -3107,8 +3107,8 @@
     <string name="token_login_sensitive_warning_title">This token contains sensitive data.</string>
     <!-- Translators: Warning beneath the sensitive-data message in advanced YouTube sign-in. -->
     <string name="token_login_sensitive_warning_generic">DO NOT share the token.</string>
-    <!-- Translators: Supporting text beneath the token adv login option in the sign-in flow and app-wide dialogs. -->
-    <string name="token_adv_login_description">This is an advanced login method. As an alternative to the web portal, you may directly enter or update your login token here.\nFor example, this can speed up logging in on multiple devices.\nPlease note that any invalid token formats the app fails to parse will not be accepted.\n\nDo not share the token.</string>
+    <!-- Translators: The labels are the signed-in token menu item, Show token, Save changes and Sign in. -->
+    <string name="token_login_guide">1. On a device where you are signed in, open the Metrolist account menu and select "%1$s". Turn on "%2$s" and copy the entire token.\n2. On this device, turn on "%2$s", replace all the text with your token and select "%3$s".\n\nIf verification fails, check your connection and make sure you copied the whole token. If you are still signed out, choose "%4$s" in the account menu.\n\nAnyone with your token can access your account. Never share it.</string>
     <!-- Translators: Error message about missing auth cookie in the advanced YouTube sign-in. -->
     <string name="token_login_error_missing_auth_cookie">Include a nonempty SAPISID, __Secure-1PAPISID or __Secure-3PAPISID cookie.</string>
     <!-- Translators: Heading for picker in the account menu. -->
