@@ -10,6 +10,7 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.session.MediaConstants
 import com.metrolist.android.R
 import com.metrolist.android.constants.MediaSessionConstants
+import com.metrolist.android.locale.AppLocale
 import com.metrolist.android.viewmodels.loadOrderedCachedSongs
 import com.metrolist.shared.api.PlaylistPage
 import com.metrolist.shared.api.YouTubeRepository
@@ -1566,7 +1567,7 @@ internal class AutomotiveMediaLibrary(
                 }
             }
         return AutomotivePinnedPlaylistQueue(
-            title = pinned.title,
+            title = pinnedPlaylistTitle(pinned),
             songs = songs,
             shuffle = shuffle,
             playlistPage =
@@ -2230,6 +2231,22 @@ internal class AutomotiveMediaLibrary(
             .also { cacheMediaItem(it) }
     }
 
+    private fun pinnedPlaylistTitle(playlist: AutomotivePinnedPlaylist): String {
+        if (playlist.source != AutomotivePlaylistSource.AUTO) return playlist.title
+        val autoPlaylist = AutomotiveAutoPlaylist.fromId(playlist.id) ?: return playlist.title
+        // Before Android 13 the service context does not carry the app language.
+        return AppLocale.wrap(context).getString(
+            when (autoPlaylist) {
+                AutomotiveAutoPlaylist.LIKED -> R.string.liked_songs
+                AutomotiveAutoPlaylist.DOWNLOADED -> R.string.downloaded_songs
+                AutomotiveAutoPlaylist.TOP -> R.string.my_top_100
+                AutomotiveAutoPlaylist.CACHED -> R.string.cached_playlist
+                AutomotiveAutoPlaylist.UPLOADED -> R.string.uploaded_playlist_name
+                AutomotiveAutoPlaylist.PODCASTS -> R.string.podcasts
+            },
+        )
+    }
+
     private fun pinnedPlaylist(playlist: AutomotivePinnedPlaylist): MediaItem {
         val mediaId =
             when (playlist.source) {
@@ -2242,14 +2259,15 @@ internal class AutomotiveMediaLibrary(
                 AutomotivePinnedPlaylistPlaybackMode.IN_ORDER -> context.getString(R.string.android_auto_play_in_order)
                 AutomotivePinnedPlaylistPlaybackMode.SHUFFLE -> context.getString(R.string.shuffle)
             }
+        val title = pinnedPlaylistTitle(playlist)
         return MediaItem
             .Builder()
             .setMediaId(mediaId)
             .setMediaMetadata(
                 MediaMetadata
                     .Builder()
-                    .setTitle(playlist.title)
-                    .setDisplayTitle(playlist.title)
+                    .setTitle(title)
+                    .setDisplayTitle(title)
                     .setSubtitle(subtitle)
                     .setArtworkUri(
                         mediaArtworkUri(

@@ -172,6 +172,10 @@ fun AndroidAutoScreen(onNavigateBack: () -> Unit) {
             ),
         )
     val availablePlaylists = (automaticChoices + localChoices + youtubeChoices).distinctBy { it.source to it.id }
+    val localizedPinnedPlaylists =
+        pinnedPlaylists.map { pin ->
+            automaticChoices.firstOrNull { it.source == pin.source && it.id == pin.id } ?: pin
+        }
     val pinnedDescription =
         "${stringResource(Res.string.android_auto_pinned_playlists_desc)} ${
             stringResource(
@@ -240,7 +244,7 @@ fun AndroidAutoScreen(onNavigateBack: () -> Unit) {
                         title = stringResource(Res.string.android_auto_pinned_playlists),
                         description = pinnedDescription,
                         onClick = {
-                            draftPins = pinnedPlaylists
+                            draftPins = localizedPinnedPlaylists
                             showPlaylistDialog = true
                         },
                     ),
