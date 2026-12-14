@@ -157,7 +157,7 @@ fun HistoryContent(
     onQueryChange: (String) -> Unit,
     onSortChange: (HistorySortMode) -> Unit,
     onRefresh: () -> Unit,
-    onPlay: (HistoryEntryUi) -> Unit,
+    onPlay: (HistoryEntryUi, List<HistoryEntryUi>) -> Unit,
     onToggleSelection: (String) -> Unit,
     onSelectAll: (Set<String>) -> Unit,
     onUpdate: (HistoryEntryUi, String, String, String?) -> Unit,
@@ -402,7 +402,7 @@ fun HistoryContent(
                                         isSelected = entry.id in selectedIds,
                                         isSelectMode = isSelectMode,
                                         groupPosition = groupPosition,
-                                        onPlay = { onPlay(entry) },
+                                        onPlay = { onPlay(entry, visibleEntries) },
                                         onSongMenu = onSongMenu?.let { { it(entry) } },
                                         onToggleSelection = { onToggleSelection(entry.id) },
                                         onLongClick = {

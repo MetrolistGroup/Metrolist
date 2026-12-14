@@ -229,7 +229,7 @@ class HistoryScreenState(
                     currentCoroutineContext().ensureActive()
                     if (query == debouncedQuery) {
                         selectionRevision++
-                        selectedIds = allIds
+                        selectedIds = allIds + selectedIds.intersect(ids)
                     }
                 }
         }
