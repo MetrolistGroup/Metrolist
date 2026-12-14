@@ -873,6 +873,7 @@ compose.desktop {
                     add("jdk.unsupported")
                     add("jdk.localedata")
                     if (platform == "win") add("jdk.accessibility")
+                    if (platform == "win") add("jdk.crypto.mscapi")
                     if (platform == "linux") add("jdk.security.auth")
                 }
             modules(*runtimeModules.toTypedArray())
