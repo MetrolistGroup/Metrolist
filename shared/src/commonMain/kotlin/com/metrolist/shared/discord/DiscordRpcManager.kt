@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
@@ -707,8 +708,16 @@ object DiscordRpcManager {
             // A dropped or rejected gateway may wait in backoff or stay closed; refresh starts a fresh session now.
             if (!connectionAllowed()) return RefreshResult.NotReady
             if (activity != null) setActivity(activity, songId, isPlaying, isLoading = isLoading)
-            // Repeated taps share one attempt instead of tearing down the connection the last tap opened.
-            if (refreshReconnectJob?.isActive != true) refreshReconnectJob = reconnect()
+            // Repeated taps share one attempt, held until READY or failure, instead of tearing down the socket still identifying.
+            if (refreshReconnectJob?.isActive != true) {
+                refreshReconnectJob =
+                    reconnect()?.let { handshake ->
+                        scope.launch {
+                            handshake.join()
+                            withTimeoutOrNull(REFRESH_READY_TIMEOUT) { _connectionStatus.first { it != Status.Authorizing } }
+                        }
+                    }
+            }
             return RefreshResult.Queued
         }
         if (activity == null) {
@@ -918,3 +927,4 @@ private fun timestampsClose(
 ): Boolean = first == second || (first != null && second != null && kotlin.math.abs(first - second) < PRESENCE_TIMESTAMP_TOLERANCE_MS)
 
 private const val PRESENCE_TIMESTAMP_TOLERANCE_MS = 250L
+private val REFRESH_READY_TIMEOUT = 15.seconds
