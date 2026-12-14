@@ -979,4 +979,6 @@
     <string name="gs_update_available_message">A versão %1$d está disponível. Descarrega-a e instala por cima desta; a biblioteca e as definições mantêm-se.</string>
     <string name="gs_update_download">Descarregar</string>
     <string name="gs_update_later">Mais tarde</string>
+    <string name="gs_auto_recents">Recentes</string>
+    <string name="gs_auto_explore">Explorar</string>
 </resources>
