@@ -329,6 +329,40 @@ class DesktopDatabaseMigrationTest {
         }
 
     @Test
+    fun offlineAlbumSubsetPreservesOriginalTrackNumbers() =
+        runBlocking<Unit> {
+            val directory = createTempDirectory("album-offline-track-numbers").toFile()
+            val file = File(directory, "library.db")
+            try {
+                createHistoricalLibrary(file.absolutePath, 67, JdbcSQLiteDriver())
+                val database = getDesktopDatabaseBuilder(file).build()
+                try {
+                    val artists = listOf(ArtistTiny("artist", "Artist"))
+                    val album = AlbumItem("MPREb_subset", "Subset Album", null, artists, playlistId = "OLAK5uy_subset", songCount = 3)
+                    val albumTiny = AlbumTiny(album.id, album.title)
+                    val track1 = SongItem("track1", "Track 1", null, artists, albumTiny, 180L)
+                    val track2 = SongItem("track2", "Track 2", null, artists, albumTiny, 190L)
+                    val track3 = SongItem("track3", "Track 3", null, artists, albumTiny, 200L)
+                    database.storeAlbumPage(
+                        AlbumPage(album, listOf(track1, track2, track3)),
+                        hasHeaderMetadata = true,
+                    )
+
+                    val subset =
+                        requireNotNull(
+                            database.loadOfflineAlbum("MPREb_subset", availableSongIds = setOf("track1", "track3")),
+                        )
+                    assertEquals(listOf("track1", "track3"), subset.songs.map(SongItem::id))
+                    assertEquals(listOf(1, 3), subset.songs.map(SongItem::trackNumber))
+                } finally {
+                    database.close()
+                }
+            } finally {
+                directory.deleteRecursively()
+            }
+        }
+
+    @Test
     fun unknownMigrationPathIsRejectedWithoutDeletingLibraryData() =
         runBlocking<Unit> {
             val directory = createTempDirectory("database-unknown-version").toFile()

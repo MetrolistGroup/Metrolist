@@ -41,9 +41,18 @@ private suspend fun MusicDatabase.loadStoredAlbum(
         return null
     }
     val album = offlineAlbumHeader(albumId, stored, songs) ?: return null
+    val trackNumbers =
+        buildMap(storedSongs.size) {
+            dao.albumSongMaps(albumId).forEach { map ->
+                if (map.index >= 0) put(map.songId, map.index + 1)
+            }
+            storedSongs.forEachIndexed { index, song ->
+                if (song.id !in this) put(song.id, index + 1)
+            }
+        }
     return AlbumPage(
         album = album,
-        songs = songs.map { it.toSongItem() },
+        songs = songs.map { it.toSongItem().copy(trackNumber = trackNumbers[it.id]) },
         otherVersions = stored?.album?.otherVersions.orEmpty(),
         description = stored?.album?.description,
     )
