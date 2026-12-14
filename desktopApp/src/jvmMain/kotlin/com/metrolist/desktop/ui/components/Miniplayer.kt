@@ -621,7 +621,6 @@ private fun MiniplayerLyrics(
                 timingOffsetMs = LyricsState.currentLyricsOffsetMs,
                 isCasting = castStatus.first,
                 isBuffering = castStatus.second,
-                mergeBackgroundLines = false,
             )
         val lines = lineSync.lines
         val activeIndex by remember(lineSync) {
