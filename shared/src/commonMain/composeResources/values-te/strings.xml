@@ -251,20 +251,20 @@
     <string name="open_github_profile">GitHub ప్రొఫైల్‌ను తీయండి</string>
     <string name="sponsor_developer">డెవలపర్‌కి మద్దతు ఇవ్వండి</string>
     <string name="credits_license_name">అనుమతి</string>
-    <string name="credits_license_desc">GPL-3.0 Metrolist ని అనుమతించింది.</string>
+    <string name="credits_license_desc">GPL-3.0 Ganda Som ని అనుమతించింది.</string>
     <string name="devmode_already_active" translatable="true">డెవలపర్ మోడ్ ఇప్పటికే పని చేస్తోంది</string>
     <string name="discord_enable_rich_presence">Discord Rich Presence</string>
-    <string name="discord_listen_to_metrolist">Metrolist ని వినండీ</string>
+    <string name="discord_listen_to_metrolist">Ganda Som ని వినండీ</string>
     <string name="discord_login_description">మీ Discord Account ను చేర్చండి</string>
     <string name="discord_rich_presence">Rich Presence</string>
     <string name="discord_state">స్థితి</string>
     <string name="discord_button1_text_default">Youtube Music లో వినండి</string>
-    <string name="discord_button2_text_default">Metrolist కి వెళ్ళండి</string>
+    <string name="discord_button2_text_default">Ganda Som కి వెళ్ళండి</string>
     <string name="discord_status_authorizing">అనుమతి ఇస్తున్నాము…</string>
     <string name="discord_status_not_initialized">మొదలు అవ్వలేదు</string>
     <string name="discord_status_authorized">అనుమతించింది</string>
     <string name="discord_error_denied">Discord అనుమతించలేదు.</string>
-    <string name="discord_error_connection_failed">Discord తో పాటు చేర్చడం అవ్వలేదు. కొంచెం సేపటిలో Metrolist మళ్ళీ ప్రయత్నిస్తుంది</string>
+    <string name="discord_error_connection_failed">Discord తో పాటు చేర్చడం అవ్వలేదు. కొంచెం సేపటిలో Ganda Som మళ్ళీ ప్రయత్నిస్తుంది</string>
     <string name="discord_error_no_browser">Discord ను అధికారాన్న తెరవడానికి ఏమీ యాపులు లేవు.</string>
     <string name="discord_error_token_exchange_failed">టోకెన్ మారలేకపోయింది. మళ్ళి ప్రయత్నించండి.</string>
     <string name="discord_error_token_refresh_failed">టోకెన్ రిఫ్రెష్ అవ్వలేకపోయింది. మళ్ళీ లాగిన్ చేయండి.</string>
@@ -293,8 +293,8 @@
     <string name="settings_application_about">యాప్లికేఫస్ మరియు సమాచారం</string>
     <string name="settings_open_supported_links_title">మద్దతు ఉన్న లింకులను తెరవండి</string>
     <string name="settings_updates_title">తాజాపరచులు</string>
-    <string name="settings_updates_available_description">కొత్త Metrolist తాజాపరుచు వచ్చింది</string>
-    <string name="settings_about_title">Metrolist గురించి</string>
+    <string name="settings_updates_available_description">కొత్త Ganda Som తాజాపరుచు వచ్చింది</string>
+    <string name="settings_about_title">Ganda Som గురించి</string>
     <string name="settings_search_placeholder">సెట్టింగ్‌లను వెతకండి</string>
     <string name="settings_search_no_results">సెట్టింగ్‌లు ఏవీ దొరకలేదు</string>
     <string name="settings_search_no_results_desc">%1$s కోసం ఏవీ దోరకలేదు</string>
@@ -317,7 +317,7 @@
     <string name="app_icon_original">మొదలైన</string>
     <string name="app_icon_static">స్థిర (Static)</string>
     <string name="app_font_choose">ఫాంట్ ఫైలను ఎంచుకోండి</string>
-    <string name="app_font_picker_desc">TTF లేకపోతే OTF ఫైల్‌ను ఎంచుకోండి. Metrolist దినిని సొంత యాప్ నిల్వలోకు కాపీ చేస్తుంది.</string>
+    <string name="app_font_picker_desc">TTF లేకపోతే OTF ఫైల్‌ను ఎంచుకోండి. Ganda Som దినిని సొంత యాప్ నిల్వలోకు కాపీ చేస్తుంది.</string>
     <string name="app_font_system">సిస్టమ్ డిఫాల్ట్</string>
     <string name="app_font_applied">%1$s వాడుతు</string>
     <string name="app_font_invalid">ఈ ఫాంట్‌ను వాడలేకపోయేము. 20 MB కన్న తక్కు వేద్య TTF లేదా OTF ఫైల్‌ను ఎంచుకోండి.</string>
@@ -381,7 +381,7 @@
     <string name="import_error_file_read_failed">ప్లేలిస్ట్ ఫైల్‌ను చదవలేకపోయాము. దాన్ని మళ్లీ ఎంచుకుని ఫైల్ యాక్సెస్‌ను అనుమతించండి.</string>
     <string name="mysterious_fourth_tab">రహస్యమైన నాల్గవ ట్యాబ్</string>
     <string name="appearance_show_library_tab">గ్రంథాలయం ట్యాబ్</string>
-    <string name="startup_error_title">Metrolist ప్రారంభ లోపం</string>
+    <string name="startup_error_title">Ganda Som ప్రారంభ లోపం</string>
     <string name="lyrics_show_translations">అనువాదాలను చూపించు</string>
     <string name="artist_latest_release">తాజా విడుదల</string>
     <string name="top_tracks">ప్రముఖ ట్రాక్‌లు</string>
@@ -435,7 +435,7 @@
     <string name="available_devices">అందుబాటులో ఉన్న పరికరాలు</string>
     <string name="no_device_connected">ఏ పరికరం కనెక్ట్ కాలేదు</string>
     <string name="no_device_found">ఏ పరికరం కనుగొనబడలేదు</string>
-    <string name="no_compatible_devices">Google Cast, FCast, DLNA లేదా Metrolistకు అనుకూలమైన పరికరం కనుగొనబడలేదు.</string>
+    <string name="no_compatible_devices">Google Cast, FCast, DLNA లేదా Ganda Somకు అనుకూలమైన పరికరం కనుగొనబడలేదు.</string>
     <string name="show_player_cast_button">కాస్ట్ బటన్ చూపించు</string>
     <string name="show_player_video_button">ఆడియో/వీడియో ఎంపికను చూపించు</string>
     <string name="onboarding_language_lyrics_description">యాప్ భాషను, పాటల సాహిత్యం కనిపించే విధానాన్ని ఎంచుకోండి.</string>
@@ -505,7 +505,7 @@
     <string name="onboarding_continue_without_migration">ఖాళీ గ్రంథాలయంతో కొనసాగండి</string>
     <string name="onboarding_migration_recovery_description">మీరు మళ్లీ ప్రయత్నించవచ్చు లేదా ఖాళీ గ్రంథాలయంతో కొనసాగవచ్చు. మీ అసలు డేటాబేస్ పునరుద్ధరణ కాపీ ఈ పరికరంలోనే ఉంటుంది. సెటప్ తర్వాత బ్యాకప్‌ను పునరుద్ధరించవచ్చు.</string>
     <string name="onboarding_migration_failed">మీ గ్రంథాలయాన్ని సిద్ధం చేయలేకపోయాము. మీ అసలు డేటా భద్రంగా ఉంది.</string>
-    <string name="onboarding_library_migrated_description">మీ ప్లేలిస్ట్‌లు, చరిత్ర, నచ్చిన పాటలు, గ్రంథాలయ డేటా ఈ Metrolist సంస్కరణలో సిద్ధంగా ఉన్నాయి.</string>
+    <string name="onboarding_library_migrated_description">మీ ప్లేలిస్ట్‌లు, చరిత్ర, నచ్చిన పాటలు, గ్రంథాలయ డేటా ఈ Ganda Som సంస్కరణలో సిద్ధంగా ఉన్నాయి.</string>
     <string name="onboarding_notifications_denied">నోటిఫికేషన్‌లు నిలిపివేయబడ్డాయి. తర్వాత Android యాప్ సెట్టింగ్‌లలో వాటిని ప్రారంభించవచ్చు లేదా కొనసాగడానికి వద్దు ఎంచుకోండి.</string>
     <string name="mini_player_video_prerequisite">ముందుగా ప్లేబ్యాక్ సెట్టింగ్‌లలో సంగీత వీడియోలను ప్లే చేయండి ఎంపికను ప్రారంభించండి</string>
     <string name="download_folder_access_failed">ఈ ఫోల్డర్‌కు యాక్సెస్‌ను సేవ్ చేయలేకపోయాము. చదవడానికి, రాయడానికి అనుమతి ఉన్న ఫోల్డర్‌ను ఎంచుకోండి.</string>
@@ -530,9 +530,9 @@
     <string name="updates_notification_settings">Android నోటిఫికేషన్ సెట్టింగ్‌లు</string>
     <string name="widget_recognizer_open_result">గుర్తించిన పాటను తెరవండి</string>
     <string name="statistics_load_failed">గణాంకాలను రిఫ్రెష్ చేయలేకపోయాము. మళ్లీ ప్రయత్నించండి.</string>
-    <string name="desktop_platform_unsupported">Metrolist ఈ ఆపరేటింగ్ సిస్టమ్‌కు మద్దతు ఇవ్వదు. Windows 10 లేదా ఆపై సంస్కరణ, macOS లేదా Omarchy కాకుండా మరో Linux పంపిణీని ఉపయోగించండి.</string>
+    <string name="desktop_platform_unsupported">Ganda Som ఈ ఆపరేటింగ్ సిస్టమ్‌కు మద్దతు ఇవ్వదు. Windows 10 లేదా ఆపై సంస్కరణ, macOS లేదా Omarchy కాకుండా మరో Linux పంపిణీని ఉపయోగించండి.</string>
     <string name="shortcut_toggle_expanded">ప్లేయర్‌ను విస్తరించండి లేదా కుదించండి</string>
-    <string name="desktop_display_unavailable">Metrolist ఈ సెషన్ X డిస్‌ప్లేకు కనెక్ట్ కాలేకపోయింది. DISPLAY సెట్ చేసి మీ డెస్క్‌టాప్ సెషన్ నుంచి ప్రారంభించండి.</string>
+    <string name="desktop_display_unavailable">Ganda Som ఈ సెషన్ X డిస్‌ప్లేకు కనెక్ట్ కాలేకపోయింది. DISPLAY సెట్ చేసి మీ డెస్క్‌టాప్ సెషన్ నుంచి ప్రారంభించండి.</string>
     <string name="webkit_install_hint">యాప్‌లోనే సైన్ ఇన్ చేయడానికి WebKitGTK 4.1 (%1$s) అవసరం. మీ సిస్టమ్ ప్యాకేజీ మేనేజర్‌తో దీన్ని ఇన్‌స్టాల్ చేయండి.</string>
     <string name="webkit_install_command">ఈ ఆదేశంతో ఇన్‌స్టాల్ చేయండి:\n%1$s</string>
     <string name="webkit_appimage_hint">AppImage సంస్కరణలు కూడా సైన్ ఇన్ కోసం సిస్టమ్ WebKitGTK లైబ్రరీలను ఉపయోగిస్తాయి.</string>
@@ -545,7 +545,7 @@
     <string name="video_stats_latency_value">%1$s ms</string>
     <string name="video_stats_media_stream_value">%1$s / %2$s MB (%3$s%)</string>
     <string name="video_stats_position_volume_value">%1$s | ధ్వని స్థాయి: %2$s</string>
-    <string name="download_folder_unavailable">ఈ ఫోల్డర్‌ను ఉపయోగించలేకపోయాము. మీ సిస్టమ్ లేదా శాండ్‌బాక్స్ Metrolist‌కు యాక్సెస్ ఇచ్చే, రాయగలిగే ఫోల్డర్‌ను ఎంచుకోండి.</string>
+    <string name="download_folder_unavailable">ఈ ఫోల్డర్‌ను ఉపయోగించలేకపోయాము. మీ సిస్టమ్ లేదా శాండ్‌బాక్స్ Ganda Som‌కు యాక్సెస్ ఇచ్చే, రాయగలిగే ఫోల్డర్‌ను ఎంచుకోండి.</string>
     <string name="window_maximize">గరిష్ఠ పరిమాణానికి పెంచండి</string>
     <string name="window_restore">విండో పరిమాణాన్ని పునరుద్ధరించండి</string>
     <string name="equalizer_stream_unavailable">ఈ స్ట్రీమ్‌కు ఈక్వలైజర్, ప్రీయాంప్ అందుబాటులో లేవు. మద్దతు ఉన్న పాట ప్లే అయినప్పుడు మార్పులు వర్తిస్తాయి.</string>
@@ -559,7 +559,7 @@
     <string name="queue_youtube_history_paused_desc">ఆఫ్‌లైన్‌లో విన్న పాటల వివరాలను వరుసలో ఉంచడానికి వినికిడి చరిత్రను తిరిగి ప్రారంభించండి</string>
     <string name="search_online_failed">ఆన్‌లైన్‌లో వెతకలేకపోయాము. మీ కనెక్షన్‌ను తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.</string>
     <string name="search_load_more_failed">మరిన్ని ఫలితాలను లోడ్ చేయలేకపోయాము.</string>
-    <string name="discord_error_gateway_configuration">Discord కనెక్షన్ కాన్ఫిగరేషన్‌ను తిరస్కరించింది. మళ్లీ ప్రయత్నించే ముందు Metrolist‌ను నవీకరించండి.</string>
+    <string name="discord_error_gateway_configuration">Discord కనెక్షన్ కాన్ఫిగరేషన్‌ను తిరస్కరించింది. మళ్లీ ప్రయత్నించే ముందు Ganda Som‌ను నవీకరించండి.</string>
     <string name="discord_preview_buttons_adjusted">Discord పొడవైన బటన్ పేర్లను కుదిస్తుంది. లింకులు మరీ పొడవుగా ఉన్న బటన్‌లను వదిలేస్తుంది. పంపబోయే బటన్‌లు ఈ ముందస్తు వీక్షణలో కనిపిస్తాయి.</string>
     <string name="discord_presence_status_warning">Rich Presence ప్రారంభిస్తే Discord‌కు ఆన్‌లైన్ స్థితి పంపబడుతుంది. ఇది అదృశ్య లేదా అంతరాయం కలిగించవద్దు స్థితులను మార్చవచ్చు, ప్లేబ్యాక్ ఆగినప్పుడు కూడా.</string>
     <string name="discord_refresh_queued">ఉనికి స్థితి రిఫ్రెష్ వరుసలో చేర్చబడింది.</string>
@@ -594,8 +594,8 @@
     <string name="theme_color_rose">గులాబీ</string>
     <string name="theme_color_red">ఎరుపు</string>
     <string name="theme_color_gold">బంగారు</string>
-    <string name="backup_unsupported_format">ఈ బ్యాకప్ ఫార్మాట్‌కు Metrolist యొక్క ఈ సంస్కరణ మద్దతు ఇవ్వదు.</string>
-    <string name="backup_unsupported_database">ఈ బ్యాకప్‌లోని డేటాబేస్ సంస్కరణకు Metrolist యొక్క ఈ సంస్కరణ మద్దతు ఇవ్వదు.</string>
+    <string name="backup_unsupported_format">ఈ బ్యాకప్ ఫార్మాట్‌కు Ganda Som యొక్క ఈ సంస్కరణ మద్దతు ఇవ్వదు.</string>
+    <string name="backup_unsupported_database">ఈ బ్యాకప్‌లోని డేటాబేస్ సంస్కరణకు Ganda Som యొక్క ఈ సంస్కరణ మద్దతు ఇవ్వదు.</string>
     <string name="backup_too_large">బ్యాకప్ పరిమాణం లేదా నమోదుల సంఖ్య అనుమతించిన పరిమితిని మించింది.</string>
     <string name="backup_invalid_data">బ్యాకప్‌ను చదవలేకపోయాము లేదా ధృవీకరించలేకపోయాము. అది దెబ్బతిని ఉండవచ్చు లేదా మద్దతు లేని డేటాను కలిగి ఉండవచ్చు.</string>
     <string name="search_history_removal_failed">ఖాతా శోధన చరిత్రను తొలగించలేకపోయాము. కనెక్షన్ ఉన్నప్పుడు మళ్లీ ప్రయత్నించండి.</string>
@@ -608,8 +608,8 @@
     <string name="onboarding_migration_title">మీ v13 గ్రంథాలయం ఇక్కడ ఉంది</string>
     <string name="onboarding_migration_description">మాకు ఒక స్వతంత్ర Metrolist డేటాబేస్ కనిపించింది. ప్లేలిస్ట్‌లు, చరిత్ర, నచ్చిన పాటలు, గ్రంథాలయ డేటాను ఉన్న చోటే బదిలీ చేయండి. బదిలీ విఫలమైతే అసలు డేటాబేస్‌ను తిరిగి పొందవచ్చు.</string>
     <string name="onboarding_migration_complete_title">మీ ఖాతా బదిలీ చేయబడింది</string>
-    <string name="onboarding_migration_complete_description">మీ ఖాతా, ప్లేలిస్ట్‌లు, చరిత్ర, నచ్చిన పాటలు, గ్రంథాలయ డేటా ఈ Metrolist సంస్కరణలో సిద్ధంగా ఉన్నాయి.</string>
-    <string name="onboarding_crash_reports_title">Metrolist మెరుగుదలకు సహాయపడండి</string>
+    <string name="onboarding_migration_complete_description">మీ ఖాతా, ప్లేలిస్ట్‌లు, చరిత్ర, నచ్చిన పాటలు, గ్రంథాలయ డేటా ఈ Ganda Som సంస్కరణలో సిద్ధంగా ఉన్నాయి.</string>
+    <string name="onboarding_crash_reports_title">Ganda Som మెరుగుదలకు సహాయపడండి</string>
     <string name="onboarding_crash_reports_description">సమస్యలను కనుగొని పరిష్కరించడంలో మాకు సహాయపడేందుకు Sentry ద్వారా నిర్ధారణ సమాచారాన్ని ఐచ్ఛికంగా పంచుకోండి. దీన్ని సెట్టింగ్‌లలో ఎప్పుడైనా మార్చవచ్చు.</string>
     <string name="onboarding_notifications_title">నోటిఫికేషన్‌లను అనుమతించండి</string>
     <string name="onboarding_notifications_description">ప్లేబ్యాక్ మరియు డౌన్‌లోడ్‌ల కోసం నోటిఫికేషన్‌లను ప్రారంభించండి.</string>
@@ -625,10 +625,10 @@
     <string name="onboarding_finish_title">అన్నీ సిద్ధం</string>
     <string name="onboarding_finish_description">సెటప్ పూర్తయింది. వినడం ప్రారంభించండి లేదా ముందుగా మీ ఖాతా, డేటాను తీసుకురండి.</string>
     <string name="onboarding_restore_backup">బ్యాకప్ నుండి పునరుద్ధరించండి</string>
-    <string name="onboarding_settings_hint">Metrolist‌ను మీకు నచ్చినట్లుగా మార్చుకోవడానికి ఎగువ కుడి మూలలోని మెను నుండి సెట్టింగ్‌లను తెరవండి.</string>
+    <string name="onboarding_settings_hint">Ganda Som‌ను మీకు నచ్చినట్లుగా మార్చుకోవడానికి ఎగువ కుడి మూలలోని మెను నుండి సెట్టింగ్‌లను తెరవండి.</string>
     <string name="onboarding_no_saved_accounts">లింక్ చేసిన ఖాతాలు ఏవీ కనుగొనబడలేదు.</string>
     <string name="onboarding_account_picture">%1$s ప్రొఫైల్ చిత్రం</string>
-    <string name="onboarding_backup_picker_title">Metrolist బ్యాకప్‌ను పునరుద్ధరించండి</string>
+    <string name="onboarding_backup_picker_title">Ganda Som బ్యాకప్‌ను పునరుద్ధరించండి</string>
     <string name="onboarding_backup_picker_error">బ్యాకప్ ఎంపిక విండోను తెరవలేకపోయాము: %1$s</string>
     <string name="onboarding_backup_restore_failed">పునరుద్ధరణ విఫలమైంది: %1$s</string>
     <string name="new_badge">కొత్తది</string>
@@ -789,7 +789,7 @@
     <string name="voice_search_setting_desc">మాటతో వెతకడానికి మైక్రోఫోన్ బటన్ ని వాడండి. చుట్టుపక్కల వినిపిస్తున్న పాటను వెతకడానికి 'వెతికే నావిగేషన్' అంశాన్ని ఎక్కువ సేపు నొక్కండి.</string>
     <string name="spotify_sign_in">స్పాటిఫై లోకి ప్రవేశించండి</string>
     <string name="spotify_sign_in_again">మళ్ళి ప్రవేశించండి</string>
-    <string name="spotify_choose_playlists_supporting">Metrolist లోపలకి తేవడానికి ప్లేలిస్ట్‌లు ఎంచుకోండి.</string>
+    <string name="spotify_choose_playlists_supporting">Ganda Som లోపలకి తేవడానికి ప్లేలిస్ట్‌లు ఎంచుకోండి.</string>
     <plurals name="spotify_selected_playlist_count">
         <item quantity="one">%1$d ప్లేలిస్ట్ ఎంచుకున్నారు</item>
         <item quantity="other">%1$d ప్లేలిస్ట్‌లు ఎంచుకున్నారు</item>
@@ -813,7 +813,7 @@
         <item quantity="other">%1$d పాటలు దిగుమతి అయింది</item>
     </plurals>
     <string name="backup_restore_export_desc">సెట్టింగ్‌లు, గ్రంథాలయం కోసం డేటాబేస్, నచ్చినవి, మరియు చరిత్రను జిప్ (zip) ఫైల్‌లోకి ఎగుమతి చేయండి</string>
-    <string name="backup_restore_import_desc">Metrolist బ్యాకప్‌ను పునరుద్ధరించండి. సరిగా పునరుద్ధరిస్తే యాప్ పునఃప్రారంభమవుతుంది.</string>
+    <string name="backup_restore_import_desc">Ganda Som బ్యాకప్‌ను పునరుద్ధరించండి. సరిగా పునరుద్ధరిస్తే యాప్ పునఃప్రారంభమవుతుంది.</string>
     <string name="backup_restore_busy">పునరుద్ధరిస్తోంది…</string>
     <string name="foreign_import_title">ఇంకొక యాప్ నుండి దిగుమతి చేయండి</string>
     <string name="foreign_import_desc">నచ్చిన పాటలు, ప్లేలిస్ట్‌లు మరియు వినే చరిత్రను InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic లేదా Prism బ్యాకప్ నుండి దిగుమతి చేయండి. యాప్ మీ ప్రస్తుత గ్రంథాలయం అలాగే ఉంచుతుంది.</string>
@@ -821,7 +821,7 @@
     <string name="foreign_import_unsupported">ఈ ఫైల్ మద్దతు ఉన్న పాట యాప్ నుండి బ్యాకప్ కాదు</string>
     <string name="foreign_import_failed">దిగుమతి అవ్వలేకపోయింది : %1$s</string>
     <string name="backup_sensitive_title">రహస్యమైన బ్యాకప్</string>
-    <string name="restore_in_progress">మీ బ్యాకప్ పునరుద్ధరిస్తున్నాము…\nMetrolist స్వయంచాలకంగా పునఃప్రారంభిస్తుంది.</string>
+    <string name="restore_in_progress">మీ బ్యాకప్ పునరుద్ధరిస్తున్నాము…\nGanda Som స్వయంచాలకంగా పునఃప్రారంభిస్తుంది.</string>
     <string name="scrobble_tap_to_disconnect">జోడి తొలగించడానికి నొక్కండి</string>
     <string name="scrobble_enable">స్క్రోబ్లింగ్ (Scrobbling) మోదల పేట్టండి</string>
     <string name="scrobble_connecting">అనుసంధానిస్తోంది…</string>
@@ -841,7 +841,7 @@
     <string name="listenbrainz_connect_title">ListenBrainz ని జోడించండి</string>
     <string name="listenbrainz_user_token">వినియోగదారుల టోకెన్</string>
     <string name="scrobble_create_account">ఖాతాని సృష్టించండి</string>
-    <string name="restore_database_incompatible">ఈ బ్యాకప్ డేటాబేస్ వెర్షన్ %1$d వాడుతుండి, గాని యాప్ వెర్షన్ %2$d వరకే పనిచేస్తుంది. Metrolist ని నవీకరించి మళ్ళి ప్రయతనించండి.</string>
+    <string name="restore_database_incompatible">ఈ బ్యాకప్ డేటాబేస్ వెర్షన్ %1$d వాడుతుండి, గాని యాప్ వెర్షన్ %2$d వరకే పనిచేస్తుంది. Ganda Som ని నవీకరించి మళ్ళి ప్రయతనించండి.</string>
     <string name="restore_failed_detail">%1$s అవ్వుతునప్పుడు బ్యాకప్ ని పునరుద్ధరించలేకపోయాము\n\nఎందుకంటే : %2$s</string>
     <string name="restore_error_unknown">ఇంకా ఏమీ వివరాలు లేవు.</string>
     <string name="restore_stage_reading_backup">బ్యాకప్ ఫైల్ ను చదువుతున్నాము</string>
