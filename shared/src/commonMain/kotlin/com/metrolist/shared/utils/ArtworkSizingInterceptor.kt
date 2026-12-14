@@ -54,24 +54,23 @@ class ArtworkSizingInterceptor(
         var cachedFallback: SuccessResult? = null
 
         suspend fun needsSourceRefresh(result: SuccessResult): Boolean {
-            if (result.image.width <= 0 || result.image.height <= 0) return false
+            if (!connected || result.image.width <= 0 || result.image.height <= 0) return false
+            if (maxOf(result.image.width, result.image.height) >= resolvedSize.coerceAtMost(MAX_ARTWORK_SIZE_PX)) return false
             if (result.dataSource == DataSource.NETWORK || sizedArtworkUrl(url, 1) == sizedArtworkUrl(url, 2)) return false
-            val verified = hasVerifiedSource(result)
-            return connected && !verified &&
-                maxOf(result.image.width, result.image.height) < resolvedSize.coerceAtMost(MAX_ARTWORK_SIZE_PX)
+            return !hasVerifiedSource(result)
         }
         if (resolvedSize > 0 && request.memoryCacheKey == null && request.diskCacheKey == null) {
             val loader = imageLoader()
-            for (candidate in artworkCacheCandidates(url, resolvedSize)) {
-                val inMemory =
-                    request.memoryCachePolicy.readEnabled &&
+            val candidates = artworkCacheCandidates(url, resolvedSize)
+            val memoryCandidates =
+                if (request.memoryCachePolicy.readEnabled && loader.memoryCache != null) {
+                    candidates.filter { candidate ->
                         loader.memoryCache?.get(MemoryCache.Key(candidate, request.memoryCacheKeyExtras)) != null
-                val onDisk =
-                    !inMemory && request.diskCachePolicy.readEnabled &&
-                        withContext(Dispatchers.IO) {
-                            loader.diskCache?.openSnapshot(candidate)?.use { true } == true
-                        }
-                if (!inMemory && !onDisk) continue
+                    }
+                } else {
+                    emptyList()
+                }
+            for (candidate in memoryCandidates) {
                 val cached =
                     chain
                         .withRequest(
@@ -86,6 +85,31 @@ class ArtworkSizingInterceptor(
                     if (!needsSourceRefresh(cached)) return cached
                     cachedFallback = cached
                     break
+                }
+            }
+            if (cachedFallback == null && request.diskCachePolicy.readEnabled && loader.diskCache != null) {
+                for (candidate in candidates) {
+                    if (candidate in memoryCandidates) continue
+                    val onDisk =
+                        withContext(Dispatchers.IO) {
+                            loader.diskCache?.openSnapshot(candidate)?.use { true } == true
+                        }
+                    if (!onDisk) continue
+                    val cached =
+                        chain
+                            .withRequest(
+                                request
+                                    .newBuilder()
+                                    .data(candidate)
+                                    .precision(request.defined.precision ?: Precision.INEXACT)
+                                    .networkCachePolicy(CachePolicy.DISABLED)
+                                    .build(),
+                            ).proceed()
+                    if (cached is SuccessResult) {
+                        if (!needsSourceRefresh(cached)) return cached
+                        cachedFallback = cached
+                        break
+                    }
                 }
             }
         }

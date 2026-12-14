@@ -60,13 +60,12 @@ fun AsyncImage(
                 .build()
         }
     val painter = rememberAsyncImagePainter(model = request, contentScale = contentScale)
-    val state by painter.state.collectAsState()
-    ShareMiniPlayerArtwork(url, (state as? AsyncImagePainter.State.Success)?.result)
-    val errorPainter = error.takeIf { state is AsyncImagePainter.State.Error }
-    val showImage = state is AsyncImagePainter.State.Success || errorPainter != null
+    ShareMiniPlayerArtwork(url, painter)
     if (onImageLoaded != null) {
-        LaunchedEffect(url, state) {
-            onImageLoaded(state is AsyncImagePainter.State.Success)
+        LaunchedEffect(painter, url) {
+            painter.state.collect { state ->
+                onImageLoaded(state is AsyncImagePainter.State.Success)
+            }
         }
     }
 
@@ -87,23 +86,78 @@ fun AsyncImage(
                     },
                 ),
     ) {
-        if (showPlaceholderBackground && !url.isNullOrBlank() && !showImage && preview == null) {
-            if (previewUrl != null && previewUrl != url) {
-                AsyncImage(previewUrl, Modifier.fillMaxSize(), contentScale = contentScale, alignment = alignment, saturation = saturation)
-            } else {
-                ImageLoadingPlaceholder(
-                    modifier = Modifier.fillMaxSize(),
-                    animated = state is AsyncImagePainter.State.Loading,
-                )
-            }
+        if (showPlaceholderBackground && !url.isNullOrBlank() && preview == null) {
+            AsyncImagePlaceholderOverlay(
+                painter = painter,
+                hasErrorPainter = error != null,
+                url = url,
+                previewUrl = previewUrl,
+                contentScale = contentScale,
+                alignment = alignment,
+                saturation = saturation,
+            )
         }
-        Image(
-            painter = errorPainter ?: painter,
-            contentDescription = contentDescription,
+        if (error != null) {
+            AsyncImageWithError(
+                painter = painter,
+                error = error,
+                contentDescription = contentDescription,
+                contentScale = contentScale,
+                alignment = alignment,
+                colorFilter = saturationFilter,
+            )
+        } else {
+            Image(
+                painter = painter,
+                contentDescription = contentDescription,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = contentScale,
+                alignment = alignment,
+                colorFilter = saturationFilter,
+            )
+        }
+    }
+}
+
+@Composable
+private fun AsyncImagePlaceholderOverlay(
+    painter: AsyncImagePainter,
+    hasErrorPainter: Boolean,
+    url: String,
+    previewUrl: String?,
+    contentScale: ContentScale,
+    alignment: Alignment,
+    saturation: Float,
+) {
+    val state by painter.state.collectAsState()
+    val showImage = state is AsyncImagePainter.State.Success || (hasErrorPainter && state is AsyncImagePainter.State.Error)
+    if (showImage) return
+    if (previewUrl != null && previewUrl != url) {
+        AsyncImage(previewUrl, Modifier.fillMaxSize(), contentScale = contentScale, alignment = alignment, saturation = saturation)
+    } else {
+        ImageLoadingPlaceholder(
             modifier = Modifier.fillMaxSize(),
-            contentScale = contentScale,
-            alignment = alignment,
-            colorFilter = saturationFilter,
+            animated = state is AsyncImagePainter.State.Loading,
         )
     }
+}
+
+@Composable
+private fun AsyncImageWithError(
+    painter: AsyncImagePainter,
+    error: Painter,
+    contentDescription: String?,
+    contentScale: ContentScale,
+    alignment: Alignment,
+    colorFilter: ColorFilter?,
+) {
+    val state by painter.state.collectAsState()
+    Image(
+        painter = if (state is AsyncImagePainter.State.Error) error else painter,
+        contentDescription = contentDescription,
+        modifier = Modifier.fillMaxSize(),
+        contentScale = contentScale,
+        alignment = alignment,
+        colorFilter = colorFilter,
+    )
 }
