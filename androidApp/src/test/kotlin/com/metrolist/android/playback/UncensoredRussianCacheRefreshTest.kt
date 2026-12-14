@@ -417,4 +417,36 @@ class UncensoredRussianCacheRefreshTest {
             assertNull(resolver(290L).findUncensoredVersion(track))
             assertEquals("yak2_video", resolver(166L).findUncensoredVersion(track)?.id)
         }
+
+    @Test
+    fun uncensoredVersionChecksTheExplicitBadgeWhenTheQueueLostIt() =
+        runBlocking {
+            val artists = listOf(ArtistTiny(null, "ЛСП"))
+            // A library song saved without the explicit flag.
+            val track =
+                SongItem(
+                    id = "library_track",
+                    title = "Монетка",
+                    thumbnail = null,
+                    artists = artists,
+                    album = AlbumTiny("album_lsp", "Магия"),
+                    duration = 200L,
+                    musicVideoType = "MUSIC_VIDEO_TYPE_ATV",
+                )
+            val video = track.copy(id = "library_video", duration = 201L, musicVideoType = "MUSIC_VIDEO_TYPE_OMV")
+
+            fun resolver(explicitOnYouTube: Boolean) =
+                MusicVideoResolver(
+                    counterpartLookup = { null },
+                    albumLookup = { AlbumPage(AlbumItem("album_lsp", "Магия", null, artists), listOf(track, video)) },
+                    songLookup = { id -> if (id == video.id) video else track.copy(isExplicit = explicitOnYouTube) },
+                    onClearCounterpartCache = {},
+                    onEvictCounterpartCache = {},
+                )
+
+            assertEquals("library_video", resolver(true).findUncensoredVersion(track)?.id)
+            assertTrue(resolver(true).isRussianExplicitSong(track))
+            assertNull(resolver(false).findUncensoredVersion(track))
+            assertFalse(resolver(false).isRussianExplicitSong(track))
+        }
 }

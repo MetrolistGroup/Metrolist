@@ -17,6 +17,8 @@ import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.youtube.logging.YtLogger
+import com.metrolist.shared.youtube.playback.PlaybackEventKind
+import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.NonCancellable
@@ -109,6 +111,7 @@ class MusicVideoResolver(
     private val authoritativeCache = mutableMapOf<String, Pair<Long, MusicVideoCounterpart>>()
     private val localizedSongs = LinkedHashMap<Pair<Long, String>, SongItem>()
     private val resolvedSongs = LinkedHashMap<String, SongItem>()
+    private val trackMetadata = LinkedHashMap<String, SongItem>()
 
     private data class TrackLookupKey(
         val videoId: String,
@@ -145,29 +148,77 @@ class MusicVideoResolver(
      */
     suspend fun findUncensoredVersion(song: SongItem): SongItem? {
         if (!song.canSwitchToMusicVideo) return null
+        // Skip the extra request for unmarked songs that are not visibly Russian.
+        if (!song.isMarkedExplicit() && !song.hasCyrillicMetadata()) return null
+        // Songs from the library, playlists and downloads can lose the explicit badge, so ask YouTube Music.
+        val metadata = if (song.isMarkedExplicit() && song.duration != null) null else trackMetadata(song.id)
+        if (!song.isMarkedExplicit() && metadata?.isMarkedExplicit() != true) {
+            return uncensoredDecision(song, null, "kept album track: not marked explicit")
+        }
         // YouTube Music can transliterate both the title and the artist in the user's language.
         val localized =
             if (song.hasCyrillicMetadata()) {
                 null
             } else {
-                russianMetadata(song.id)?.takeIf { it.hasCyrillicMetadata() } ?: return null
+                russianMetadata(song.id)?.takeIf { it.hasCyrillicMetadata() }
+                    ?: return uncensoredDecision(song, null, "kept album track: not a Russian song")
             }
         // Songs opened from search results carry no duration.
-        val trackDuration = (song.duration ?: localized?.duration ?: songLookup(song.id)?.duration)?.takeIf { it > 0L } ?: return null
-        val found = resolveMusicVideo(song) as? MusicVideoResult.Found ?: return null
+        val trackDuration =
+            (song.duration ?: metadata?.duration ?: localized?.duration ?: trackMetadata(song.id)?.duration)
+                ?.takeIf { it > 0L } ?: return uncensoredDecision(song, null, "kept album track: unknown track length")
+        val found =
+            resolveMusicVideo(song) as? MusicVideoResult.Found
+                ?: return uncensoredDecision(song, null, "kept album track: no music video found")
         // Album video pages list each video with the album track's duration, so read the video's own length.
-        val video = songLookup(found.videoId) ?: return null
-        val videoDuration = video.duration?.takeIf { it > 0L } ?: return null
-        // A video with an intro, an outro or a different edit is not the same recording.
-        val sameRecording = abs(videoDuration - trackDuration) <= UNCENSORED_VERSION_MAX_DURATION_DIFF_SECONDS
+        val video = songLookup(found.videoId)
+        val videoDuration =
+            video?.duration?.takeIf { it > 0L }
+                ?: return uncensoredDecision(song, null, "kept album track: unknown video length")
+        val lengths = "track ${trackDuration}s, video ${videoDuration}s"
         val videoType = video.musicVideoType ?: found.targetSong?.musicVideoType
-        return video.takeIf { isOfficialVideoType(videoType) && sameRecording }
+        if (!isOfficialVideoType(videoType)) return uncensoredDecision(song, null, "kept album track: video is not official")
+        // A video with an intro, an outro or a different edit is not the same recording.
+        if (abs(videoDuration - trackDuration) > UNCENSORED_VERSION_MAX_DURATION_DIFF_SECONDS) {
+            return uncensoredDecision(song, null, "kept album track: lengths differ by more than 3 s ($lengths)")
+        }
+        return uncensoredDecision(song, video, "playing uncensored music video ${video.id} ($lengths)")
+    }
+
+    private fun uncensoredDecision(
+        song: SongItem,
+        video: SongItem?,
+        message: String,
+    ): SongItem? {
+        PlaybackEventLog.info(PlaybackEventKind.RESOLVE, "Uncensored Russian songs: $message", videoId = song.id)
+        return video
     }
 
     suspend fun isRussianExplicitSong(song: SongItem): Boolean {
-        if (!song.isExplicit || !song.canSwitchToMusicVideo) return false
+        if (!song.canSwitchToMusicVideo) return false
+        if (!song.isMarkedExplicit() && !song.hasCyrillicMetadata()) return false
+        if (!song.isMarkedExplicit() && trackMetadata(song.id)?.isMarkedExplicit() != true) return false
         if (song.hasCyrillicMetadata()) return true
         return russianMetadata(song.id)?.hasCyrillicMetadata() == true
+    }
+
+    private fun SongItem.isMarkedExplicit(): Boolean = isExplicit || explicitness == true
+
+    private suspend fun trackMetadata(videoId: String): SongItem? {
+        cacheMutex.withLock { trackMetadata[videoId]?.let { return it } }
+        val metadata =
+            try {
+                withTimeoutOrNull(LOCALIZED_METADATA_TIMEOUT_MS) { songLookup(videoId) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                null
+            } ?: return null
+        cacheMutex.withLock {
+            trackMetadata[videoId] = metadata
+            if (trackMetadata.size > CACHE_MAX_ENTRIES) trackMetadata.remove(trackMetadata.keys.first())
+        }
+        return metadata
     }
 
     private suspend fun russianMetadata(videoId: String): SongItem? {
@@ -508,6 +559,7 @@ class MusicVideoResolver(
             authoritativeCache.clear()
             localizedSongs.clear()
             resolvedSongs.clear()
+            trackMetadata.clear()
             trackCache.clear()
             trackInFlight.values.forEach { it.complete(MusicTrackResult.Error) }
             trackInFlight.clear()

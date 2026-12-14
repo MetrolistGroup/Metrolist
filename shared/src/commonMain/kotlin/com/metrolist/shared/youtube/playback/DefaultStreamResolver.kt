@@ -699,7 +699,7 @@ class DefaultStreamResolver(
         allowUncensoredVersion: Boolean,
     ): PlaybackResource {
         val uncensoredVersion =
-            if (allowUncensoredVersion && !hints.wantVideo && sourceSong?.isExplicit == true) {
+            if (allowUncensoredVersion && !hints.wantVideo && sourceSong != null) {
                 try {
                     // Leave the album track enough of the resolve deadline when the lookup is slow.
                     withTimeoutOrNull(UNCENSORED_LOOKUP_TIMEOUT_MS) { musicVideoResolver?.findUncensoredVersion(sourceSong) }
