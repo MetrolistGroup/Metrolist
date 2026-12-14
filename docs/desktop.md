@@ -252,7 +252,7 @@ make flatpak-bundle
 
 The packaging JDK must be Java 25.0.5.1 or a newer Java 25 update, including when supplied through `metrolist.desktop.javaHome`. This fixes [CVE-2026-114938](https://adoptium.net/news/2026/11/temurin-november-2026-cspu-java4shell/) in the bundled runtime. The existing C1 launcher setting also blocks the affected C2 intrinsic, but does not replace the runtime update.
 
-Windows JVM packages include `jdk.accessibility` so Windows can load Java Access Bridge when assistive technology is enabled, and Linux JVM packages include `jdk.security.auth` for D-Bus portal authentication. Native-image builds use the full GraalVM JDK and the existing AWT AccessBridge metadata rather than a jlink module list.
+Windows JVM packages include `jdk.accessibility` so Windows can load Java Access Bridge when assistive technology is enabled and `jdk.crypto.mscapi` for the [Windows root store](#startup), and Linux JVM packages include `jdk.security.auth` for D-Bus portal authentication. Native-image builds use the full GraalVM JDK and the existing AWT AccessBridge metadata rather than a jlink module list.
 
 | OS | CDS cache |
 | --- | --- |
