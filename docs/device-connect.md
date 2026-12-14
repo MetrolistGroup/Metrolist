@@ -48,6 +48,8 @@ Send `PITCH` only to a capable target. Snapshots and scalar updates may carry pi
 
 Capable peers can send scalar `UPDATE` against an accepted `queueRevision` and nonempty `queueStateId`. Cache misses request full `STATE`. New queues still require occurrence, shareability, scalar and transport-size validation. Preserve duplicate occurrences and revision checks for indexed commands.
 
+Targets include the latest explicit playback selection's revision in `STATE` and `UPDATE` for other controllers. A controller discards pending album playback when that revision is newer than its last accepted state. Automatic advances leave `selectionRevision` unchanged. Older targets omit the field, so their controllers cannot distinguish an explicit selection from automatic advancement.
+
 Legacy peers receive full state on track/scrobble-session changes and one-second progress. Clock-capable peers use immediate changes and less frequent corrections. Clocks honor speed, pause, buffering and duration. Retain scrobble sessions for transfer.
 
 `REORDER` sends a revision-checked permutation containing every queue index once. The target preserves the current occurrence, position and shuffle identity even if playback advances in transit. Android media-session bulk edits are rejected while following another device.

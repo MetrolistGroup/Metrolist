@@ -26,10 +26,12 @@ class DeviceConnectPitchCodecTest {
         val messages =
             listOf(
                 DcSyncMessage(DcSyncMessageType.COMMAND, command = command),
-                DcSyncMessage(DcSyncMessageType.STATE, snapshot = snapshot),
+                DcSyncMessage(DcSyncMessageType.STATE, snapshot = snapshot, selectionRevision = 1L),
                 DcSyncMessage(DcSyncMessageType.TRANSFER, snapshot = snapshot),
                 DcSyncMessage(
                     DcSyncMessageType.UPDATE,
+                    revision = 3L,
+                    selectionRevision = 2L,
                     speed = 1.25f,
                     pitch = 0.75f,
                     canExtendQueue = true,
@@ -54,6 +56,7 @@ class DeviceConnectPitchCodecTest {
         val legacyUpdate = DcJson.decodeFromString<DcSyncMessage>("""{"type":"UPDATE","ready":false}""")
         assertFalse(legacyState.canExtendQueue)
         assertFalse(legacyUpdate.canExtendQueue)
+        assertEquals(0L, legacyUpdate.selectionRevision)
         assertNull(legacyState.playbackError)
         assertNull(legacyUpdate.playbackError)
         val command = DcJson.decodeFromString<DcPlaybackCommand>("""{"action":"SPEED","speed":1.25}""")
@@ -68,6 +71,7 @@ class DeviceConnectPitchCodecTest {
         val update =
             DcSyncMessage(
                 DcSyncMessageType.UPDATE,
+                selectionRevision = 1L,
                 speed = 1.5f,
                 pitch = 0.75f,
                 canExtendQueue = true,

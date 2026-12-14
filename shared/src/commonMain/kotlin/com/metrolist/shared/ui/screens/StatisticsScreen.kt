@@ -73,6 +73,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -102,6 +103,7 @@ import com.metrolist.shared.constants.CarouselItemCornerRadius
 import com.metrolist.shared.constants.GridTileSpacing
 import com.metrolist.shared.constants.ListThumbnailSize
 import com.metrolist.shared.constants.currentGridThumbnailHeight
+import com.metrolist.shared.db.HistoryAlbumStatistic
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.albums
 import com.metrolist.shared.generated.resources.artists
@@ -114,6 +116,7 @@ import com.metrolist.shared.generated.resources.n_time
 import com.metrolist.shared.generated.resources.n_track
 import com.metrolist.shared.generated.resources.n_week
 import com.metrolist.shared.generated.resources.n_year
+import com.metrolist.shared.generated.resources.no_playable_items
 import com.metrolist.shared.generated.resources.play
 import com.metrolist.shared.generated.resources.refreshing
 import com.metrolist.shared.generated.resources.see_all
@@ -157,6 +160,7 @@ import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.navigation.acceptsInput
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.navigation.rememberNavigationMotion
+import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.statistics.ActivityHeatmap
 import com.metrolist.shared.ui.statistics.HourlyActivityChart
 import com.metrolist.shared.ui.statistics.StatisticsDateRange
@@ -165,6 +169,7 @@ import com.metrolist.shared.ui.statistics.StatisticsPeriodMode
 import com.metrolist.shared.ui.statistics.StatisticsShareDialog
 import com.metrolist.shared.ui.statistics.calendarRange
 import com.metrolist.shared.ui.statistics.canExportStatistics
+import com.metrolist.shared.ui.statistics.statisticsAlbumSongs
 import com.metrolist.shared.ui.statistics.statisticsDateRangeLabel
 import com.metrolist.shared.ui.theme.ComponentShapes
 import com.metrolist.shared.ui.tv.tvFocusHighlight
@@ -216,6 +221,7 @@ data class StatisticsItem(
     val circularArtwork: Boolean = false,
     val isClickable: Boolean = true,
     val rankedTitle: String = title,
+    val album: HistoryAlbumStatistic? = null,
 )
 
 data class StatisticsUiState(
@@ -242,7 +248,7 @@ fun StatisticsScreen(
     onPeriodSelected: (StatisticsPeriod) -> Unit,
     onModeSelected: (StatisticsPeriodMode) -> Unit,
     onDateRangeSelected: (StatisticsDateRange) -> Unit,
-    onPlayAll: (shuffle: Boolean) -> Unit,
+    onPlayTracks: (shuffle: Boolean) -> Unit,
     onRefresh: (() -> Unit)?,
     exportLabel: String,
     onExport: suspend (ImageBitmap) -> Boolean,
@@ -322,7 +328,7 @@ fun StatisticsScreen(
                     onItemClick = onItemClick,
                     onPlayItem = onPlayItem,
                     onItemMenu = onItemMenu,
-                    onPlayAll = onPlayAll,
+                    onPlayTracks = onPlayTracks,
                     isLoading = state.isLoading,
                     errorMessage = state.errorMessage,
                     contentPadding = PaddingValues(bottom = bottomContentPadding),
@@ -416,7 +422,7 @@ fun StatisticsScreen(
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
                                             Button(
-                                                onClick = { onPlayAll(true) },
+                                                onClick = { onPlayTracks(true) },
                                                 enabled = !state.isLoading && state.errorMessage == null && visibleTracks.isNotEmpty(),
                                                 modifier =
                                                     Modifier
@@ -739,7 +745,7 @@ fun StatisticsDetailScreen(
     detail: StatisticsDetail,
     items: List<StatisticsItem>,
     onNavigateBack: () -> Unit,
-    onPlayAll: (shuffle: Boolean) -> Unit,
+    onPlayTracks: (shuffle: Boolean) -> Unit,
     onItemClick: ((StatisticsItem) -> Unit)? = null,
     onPlayItem: ((StatisticsItem) -> Unit)? = null,
     onItemMenu: ((StatisticsItem) -> Unit)? = null,
@@ -752,12 +758,49 @@ fun StatisticsDetailScreen(
     artistLookupGeneration: Int = 0,
 ) {
     val visibleItems = if (detail == StatisticsDetail.TRACKS) visibleStatisticsTracks(items) else items
+    val playback = LocalPlaybackController.current
+    val scope = rememberCoroutineScope()
+    val pendingPlay = rememberPendingCollectionPlayState(detail)
+    var loadingAlbums by remember { mutableStateOf(false) }
+    var noPlayableAlbums by remember(items) { mutableStateOf(false) }
+
+    fun play(shuffle: Boolean) {
+        if (detail == StatisticsDetail.TRACKS) return onPlayTracks(shuffle)
+        if (detail != StatisticsDetail.ALBUMS || loadingAlbums) return
+
+        val generation = playback.reserveExplicitPlaybackGeneration()
+        pendingPlay.track(
+            scope.launch {
+                loadingAlbums = true
+                noPlayableAlbums = false
+                try {
+                    val songs = statisticsAlbumSongs(items.mapNotNull { it.album })
+                    if (generation != playback.explicitPlaybackGeneration) return@launch
+                    when {
+                        songs.isEmpty() -> noPlayableAlbums = true
+                        shuffle -> playback.shuffleQueueAtGeneration(generation, songs)
+                        else -> playback.playQueueAtGeneration(generation, songs)
+                    }
+                } finally {
+                    loadingAlbums = false
+                }
+            },
+        )
+    }
+
+    val openMenu =
+        onItemMenu?.let { show ->
+            { item: StatisticsItem ->
+                pendingPlay.cancel()
+                show(item)
+            }
+        }
     val listState = rememberLazyListState()
     val alpha by animateFloatAsState(if (isLoading) 0.7f else 1f, MaterialTheme.motionScheme.defaultEffectsSpec())
     Surface(modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) { BackButton(onNavigateBack) }
-            StatisticsRefreshIndicator(isLoading)
+            StatisticsRefreshIndicator(isLoading || loadingAlbums)
             errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(16.dp)) }
             DragScrollableColumn(
                 state = listState,
@@ -776,17 +819,22 @@ fun StatisticsDetailScreen(
                             style = MaterialTheme.typography.headlineLarge,
                             modifier = Modifier.semantics { heading() },
                         )
-                        HeaderPlaybackButtons(
-                            onPlayAll = { onPlayAll(false) },
-                            onShuffle = { onPlayAll(true) },
-                            playLabel = stringResource(Res.string.play),
-                            shuffleLabel = stringResource(Res.string.shuffle),
-                            buttonHeight = ButtonDefaults.MediumContainerHeight,
-                            modifier = Modifier.fillMaxWidth(),
-                            playFirst = true,
-                            tonalShuffle = true,
-                            enabled = !isLoading && errorMessage == null && visibleItems.isNotEmpty(),
-                        )
+                        if (detail != StatisticsDetail.ARTISTS) {
+                            HeaderPlaybackButtons(
+                                onPlayAll = { play(false) },
+                                onShuffle = { play(true) },
+                                playLabel = stringResource(Res.string.play),
+                                shuffleLabel = stringResource(Res.string.shuffle),
+                                buttonHeight = ButtonDefaults.MediumContainerHeight,
+                                modifier = Modifier.fillMaxWidth(),
+                                playFirst = true,
+                                tonalShuffle = true,
+                                enabled = !isLoading && !loadingAlbums && errorMessage == null && visibleItems.isNotEmpty(),
+                            )
+                            if (noPlayableAlbums) {
+                                Text(stringResource(Res.string.no_playable_items), color = MaterialTheme.colorScheme.error)
+                            }
+                        }
                         HorizontalDivider()
                     }
                 }
@@ -809,13 +857,16 @@ fun StatisticsDetailScreen(
                             .fillMaxWidth()
                             .clip(shape)
                             .background(MaterialTheme.colorScheme.surfaceContainer)
-                            .artworkMenuActions(onItemMenu?.let { { it(item) } })
+                            .artworkMenuActions(openMenu?.let { { it(item) } })
                             .combinedClickable(
                                 enabled = !isLoading && item.isClickable,
                                 interactionSource = interactions,
                                 indication = ripple(),
-                                onClick = { (onItemClick ?: onPlayItem)?.invoke(item) },
-                                onLongClick = onItemMenu?.let { { it(item) } },
+                                onClick = {
+                                    pendingPlay.cancel()
+                                    (onItemClick ?: onPlayItem)?.invoke(item)
+                                },
+                                onLongClick = openMenu?.let { { it(item) } },
                             ).padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -836,7 +887,7 @@ fun StatisticsDetailScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        onItemMenu?.let { menu ->
+                        openMenu?.let { menu ->
                             IconButton(onClick = { menu(item) }, enabled = !isLoading, shapes = IconButtonDefaults.shapes()) {
                                 Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.more_options_for, item.title))
                             }

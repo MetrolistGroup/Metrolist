@@ -128,7 +128,7 @@ fun StatsScreen(
         onDateRangeSelected = { viewModel.setPeriod(uiState.period, it) },
         onRefresh = viewModel::refreshStats,
         onModeSelected = viewModel::setMode,
-        onPlayAll = rememberStatisticsQueuePlayback(viewModel),
+        onPlayTracks = rememberStatisticsQueuePlayback(viewModel),
         onOpenDetail = { detail ->
             onOpenDetail(detail.name, uiState.period.name, uiState.dateRange, uiState.mode)
         },
@@ -180,7 +180,7 @@ fun StatsDetailScreen(
         contentPadding = PaddingValues(bottom = LocalMiniPlayerBottomInset.current),
         onPlayItem = playItem,
         onItemMenu = openItemMenu,
-        onPlayAll = rememberStatisticsQueuePlayback(viewModel),
+        onPlayTracks = rememberStatisticsQueuePlayback(viewModel),
         onItemClick = rememberStatisticsItemClick(uiState, playItem, onOpenAlbum, onOpenArtist, itemJob),
         isLoading = uiState.isLoading,
         errorMessage = if (uiState.loadFailed) stringResource(Res.string.statistics_load_failed) else null,
@@ -220,6 +220,7 @@ private fun HistoryStatGroup.toStatisticsItem(index: Int) =
 private fun HistoryAlbumStatistic.toStatisticsItem(index: Int) =
     StatisticsItem(
         id = "album:$index:$name",
+        album = this,
         title = name,
         rankedTitle = "${index + 1}. $name",
         subtitle = statisticsPlayCountDuration(playCount, playTimeMs),
