@@ -740,6 +740,24 @@ object SongCacheManager {
         }
     }
 
+    /** Drops the entry even when its file is still open (Windows); startup reconciliation deletes the leftover file. */
+    fun discardCachedSong(songId: String) {
+        synchronized(indexLock) {
+            jobs.remove(songId)?.cancel()
+            try {
+                removeCachedSongs(
+                    _cachedSongs.value,
+                    setOf(songId),
+                    ::safeFile,
+                    onDeleteFailure = { AppLogger.warning("SongCacheManager", "Could not delete a discarded cache file", it) },
+                    save = { retained -> saveAndPublish(retained.filterNot { it.songId == songId }) },
+                )
+            } catch (e: Exception) {
+                AppLogger.error("SongCacheManager", "Could not discard a cache entry", e)
+            }
+        }
+    }
+
     fun cancelPendingCache(clearSessionCaptures: Boolean = true) {
         synchronized(indexLock) {
             jobs.values.forEach { it.cancel() }

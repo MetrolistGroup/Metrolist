@@ -1172,7 +1172,10 @@ class MusicPlayer(
                         return@synchronized null
                     }
                     val old = audioPlayer
-                    if (interruptedSource === old) resumeCommittedPlayback = old.wantsPlayback
+                    // A completed player no longer requests playback, so a pending intent (including pause or resume
+                    // during recovery) decides whether the replacement plays.
+                    if (interruptedSource === old) resumeCommittedPlayback = pendingPlaybackIntent ?: old.wantsPlayback
+                    pendingPlaybackIntent = null
                     if (warmingReplacement) old.pauseForHandoff()
                     if (recoveryPlaybackInstanceId == null) {
                         stoppedPlayback = currentPlaybackInstanceId.takeIf { it > 0L }?.let { it to old.getCurrentPosition() }

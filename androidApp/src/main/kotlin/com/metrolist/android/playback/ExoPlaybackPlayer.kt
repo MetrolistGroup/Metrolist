@@ -25,7 +25,6 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
-import androidx.media3.common.Timeline
 import androidx.media3.common.TrackSelectionParameters.AudioOffloadPreferences
 import androidx.media3.common.VideoSize
 import androidx.media3.common.util.StuckPlayerException
@@ -49,6 +48,8 @@ import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
 import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import androidx.media3.exoplayer.util.EventLogger
+import androidx.media3.extractor.DefaultExtractorsFactory
+import androidx.media3.extractor.ExtractorsFactory
 import com.metrolist.android.BuildConfig
 import com.metrolist.innertubex.extraction.generateClientPlaybackNonce
 import com.metrolist.innertubex.extraction.strategy.PlaybackClientCatalog
@@ -61,8 +62,6 @@ import com.metrolist.shared.equalizer.EqualizerProfiles
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isLive
 import com.metrolist.shared.model.isPodcast
-import com.metrolist.shared.playback.CACHED_AUDIO_PROFILE_ID
-import com.metrolist.shared.playback.IncompleteCachedAudioException
 import com.metrolist.shared.playback.MusicQueue
 import com.metrolist.shared.playback.MusicQueueSnapshot
 import com.metrolist.shared.playback.PlaybackFailure
@@ -79,7 +78,6 @@ import com.metrolist.shared.playback.SeekableMediaSource
 import com.metrolist.shared.playback.TokenlessStreamRenewal
 import com.metrolist.shared.playback.YouTubePlaybackReporter
 import com.metrolist.shared.playback.asManuallyAddedQueueItem
-import com.metrolist.shared.playback.cachedAudioEndedEarly
 import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.ffmpeg.HttpRangeInputStream
 import com.metrolist.shared.playback.ffmpeg.SabrInputStream
@@ -796,7 +794,6 @@ class ExoPlaybackPlayer(
     private val queuePlaybackRequestsState = queuePlaybackRequestFlow()
     private val onEOFPlaybackInstanceState = MutableSharedFlow<Long>(extraBufferCapacity = 1)
     private val streamFailureState = MutableSharedFlow<AndroidPlaybackRecoveryRequest>(extraBufferCapacity = 1)
-    private val incompleteCachedAudioState = MutableSharedFlow<String>(extraBufferCapacity = 4)
     override val currentSong: StateFlow<SongItem?> = _currentSong.asStateFlow()
     override val isPlaying: StateFlow<Boolean> = _isPlaying.asStateFlow()
     override val wantsPlayback: Boolean get() = controllerClock?.playback?.playing ?: exo.playWhenReady
@@ -839,7 +836,6 @@ class ExoPlaybackPlayer(
     override val latestQueuePlaybackRequestId: Long get() = requestCounter
     override val onEOFPlaybackInstance: SharedFlow<Long> = onEOFPlaybackInstanceState
     override val streamFailure: SharedFlow<AndroidPlaybackRecoveryRequest> = streamFailureState
-    override val incompleteCachedAudio: SharedFlow<String> = incompleteCachedAudioState
     override val shuffleEnabled: StateFlow<Boolean> = queue.shuffleEnabled
     override val currentPlaybackInstanceId: Long get() = currentInstance
     override val playbackCompletedAtEof: Boolean get() = currentInstance != 0L && lastEofInstance == currentInstance
@@ -927,7 +923,6 @@ class ExoPlaybackPlayer(
                 ) {
                     val completedInstance = currentInstance
                     nextPlaylistPreviousPositionMs = oldPosition.positionMs.coerceAtLeast(0L)
-                    reportIncompleteCachedAudio(oldPosition)
                     removeFinishedPlaylistItems()
                     if (currentInstance == completedInstance) completePlaybackAtEof(oldPosition.positionMs.coerceAtLeast(0L))
                 } else if (reason == Player.DISCONTINUITY_REASON_AUTO_TRANSITION &&
@@ -937,7 +932,6 @@ class ExoPlaybackPlayer(
                 ) {
                     val previousInstance = currentInstance
                     val endPositionMs = oldPosition.positionMs.coerceAtLeast(0L)
-                    reportIncompleteCachedAudio(oldPosition)
                     if (previousInstance > 0L) {
                         playbackReporter.onPlaybackEnded(previousInstance, endPositionMs)
                     }
@@ -973,7 +967,7 @@ class ExoPlaybackPlayer(
                     exo.currentPosition.coerceAtLeast(0L),
                     exo.bufferedPosition.coerceAtLeast(0L),
                 )
-                if (state == Player.STATE_ENDED && !recoverIncompleteCachedAudio()) completePlaybackAtEof()
+                if (state == Player.STATE_ENDED) completePlaybackAtEof()
             }
 
             override fun onVideoSizeChanged(videoSize: VideoSize) {
@@ -3811,43 +3805,6 @@ class ExoPlaybackPlayer(
 
     private fun completePlaybackAtEof() = completePlaybackAtEof(exo.currentPosition.coerceAtLeast(0L))
 
-    private fun currentCachedAudioEndedEarly(
-        positionMs: Long,
-        containerDurationMs: Long,
-    ): Boolean =
-        currentResource?.profileId == CACHED_AUDIO_PROFILE_ID &&
-            cachedAudioEndedEarly(positionMs, containerDurationMs, currentSongValue?.duration?.times(1000L))
-
-    // Playback already moved on to the next item, so only the cache entry can be dropped for the next play.
-    private fun reportIncompleteCachedAudio(endedAt: Player.PositionInfo) {
-        val timeline = exo.currentTimeline
-        if (controllerClock != null || endedAt.mediaItemIndex !in 0 until timeline.windowCount) return
-        val durationMs = timeline.getWindow(endedAt.mediaItemIndex, Timeline.Window()).durationMs
-        if (!currentCachedAudioEndedEarly(endedAt.positionMs.coerceAtLeast(0L), durationMs)) return
-        currentResource?.videoId?.let(incompleteCachedAudioState::tryEmit)
-    }
-
-    // Recovery drops the cache entry and continues from the network where the cached file ran out.
-    private fun recoverIncompleteCachedAudio(): Boolean {
-        if (controllerClock != null || eofInstance != currentInstance || lastEofInstance == currentInstance) return false
-        val positionMs = exo.currentPosition.coerceAtLeast(0L)
-        val durationMs = exo.duration
-        if (!currentCachedAudioEndedEarly(positionMs, durationMs)) return false
-        return emitPlaybackFailure(
-            PlaybackFailure(
-                stage = "audio_stream",
-                message = "Cached audio ended before its duration",
-                cause = IncompleteCachedAudioException(positionMs, durationMs),
-                sourceName = "Media3",
-                videoId = currentResource?.videoId,
-                playbackInstanceId = currentInstance,
-                playbackPositionMs = getRealtimePositionMs(),
-                resumePlayback = wantsPlayback,
-                category = PlaybackFailureCategory.UNKNOWN,
-            ),
-        )
-    }
-
     private fun completePlaybackAtEof(positionMs: Long) {
         if (controllerClock != null) return
         if (eofInstance != currentInstance || lastEofInstance == currentInstance) return
@@ -3953,16 +3910,14 @@ class ExoPlaybackPlayer(
     private fun emitPlaybackFailure(
         failure: PlaybackFailure,
         freshAudioSession: Boolean = false,
-    ): Boolean {
-        if (streamFailureState.subscriptionCount.value == 0 || playbackTransitions.recovering) return false
+    ) {
+        if (streamFailureState.subscriptionCount.value == 0 || playbackTransitions.recovering) return
         if (PlaybackNetworkRecovery.handles(failure.category)) pendingNetworkRecovery = failure
         val transitionId = ++playbackRecoveryCounter
         playbackTransitions.beginRecovery(transitionId)
         if (!streamFailureState.tryEmit(AndroidPlaybackRecoveryRequest(transitionId, failure, freshAudioSession))) {
             playbackTransitions.finishRecovery(transitionId)
-            return false
         }
-        return true
     }
 
     private fun createPlaybackFailure(
@@ -4373,6 +4328,7 @@ private fun buildAudioMediaSource(
         resource.mimeType,
         keepBufferDuringNetworkRecovery = true,
         tag = resource,
+        extractorsFactory = resource.audioExtractorsFactory(),
     )
 }
 
@@ -4479,6 +4435,7 @@ internal fun buildStreamingMediaSource(
     mimeType: String?,
     keepBufferDuringNetworkRecovery: Boolean = false,
     tag: Any? = null,
+    extractorsFactory: ExtractorsFactory = DefaultExtractorsFactory(),
 ): MediaSource {
     val item =
         MediaItem
@@ -4492,7 +4449,7 @@ internal fun buildStreamingMediaSource(
         if (type == C.CONTENT_TYPE_OTHER) {
             // The default 1 MiB check interval can parse a minute of audio before applying backpressure.
             ProgressiveMediaSource
-                .Factory(dataSourceFactory)
+                .Factory(dataSourceFactory, extractorsFactory)
                 .setContinueLoadingCheckIntervalBytes(65_536)
                 .setLoadErrorHandlingPolicy(PlaybackLoadErrorHandlingPolicy(keepBufferDuringNetworkRecovery))
         } else {

@@ -37,7 +37,6 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.network.sharedOkHttpClient
 import com.metrolist.shared.playback.CACHED_AUDIO_PROFILE_ID
-import com.metrolist.shared.playback.IncompleteCachedAudioException
 import com.metrolist.shared.playback.PlaybackHttpStatusCarrier
 import com.metrolist.shared.playback.PlaybackPreCache
 import com.metrolist.shared.playback.canReuseCachedAudio
@@ -1937,5 +1936,4 @@ internal fun isCorruptCachedAudioFailure(
     error: Throwable?,
 ): Boolean =
     resource?.profileId == CACHED_AUDIO_PROFILE_ID &&
-        generateSequence(error) { it.cause?.takeUnless { cause -> cause === it } }
-            .any { it is ParserException || it is IncompleteCachedAudioException }
+        generateSequence(error) { it.cause?.takeUnless { cause -> cause === it } }.any { it is ParserException }

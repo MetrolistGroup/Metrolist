@@ -66,6 +66,7 @@ import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.model.moveSelection
 import com.metrolist.shared.model.previewThumbnailUrl
+import com.metrolist.shared.playback.CACHED_AUDIO_PROFILE_ID
 import com.metrolist.shared.playback.DESKTOP_PRELOAD_MIN_POSITION_MS
 import com.metrolist.shared.playback.IncompleteCachedAudioException
 import com.metrolist.shared.playback.MusicPlayer
@@ -1695,9 +1696,8 @@ object PlayerState {
                             currentTrack ?: return@collect
                         }
                 val videoId = track.id
-                if (failure.cause is IncompleteCachedAudioException) {
-                    withContext(Dispatchers.IO) { runCatching { SongCacheManager.removeSongsFromCache(setOf(videoId)) } }
-                }
+                val incompleteCachedAudio = failure.cause is IncompleteCachedAudioException
+                if (incompleteCachedAudio) withContext(Dispatchers.IO) { SongCacheManager.discardCachedSong(videoId) }
                 if (!PlaybackRecoveryPolicy.canRecover(failure)) {
                     reportPlayerError(failure.message, failure.cause, failure)
                     handleTerminalPlaybackFailure(failure.category)
@@ -1718,7 +1718,8 @@ object PlayerState {
                 var category =
                     failure.category.takeUnless { it == PlaybackFailureCategory.UNKNOWN }
                         ?: PlaybackFailureClassifier.fromThrowable(recoveryError)
-                val excludedProfiles = mutableSetOf<String>()
+                // Any exclusion resolves remote-only, so recovery never reopens a cached file that could not be deleted yet.
+                val excludedProfiles = if (incompleteCachedAudio) mutableSetOf(CACHED_AUDIO_PROFILE_ID) else mutableSetOf()
                 var budget =
                     (player.recoveryBudget ?: PlaybackRecoveryBudget.starting(System.nanoTime() / 1_000_000L))
                         .forPlaybackFailure(failure.playbackPositionMs, System.nanoTime() / 1_000_000L, category)
@@ -1884,10 +1885,6 @@ object PlayerState {
                         }
                     if (recovered) {
                         showPlayerError = false
-                        if (failure.cause is IncompleteCachedAudioException) {
-                            // Windows keeps the file locked until the truncated player closes, so retry once it is replaced.
-                            withContext(Dispatchers.IO) { runCatching { SongCacheManager.removeSongsFromCache(setOf(videoId)) } }
-                        }
                         return@collect
                     }
                     resource = nextResource
