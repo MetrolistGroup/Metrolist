@@ -83,7 +83,7 @@ on:
 jobs:
   build:
     name: APK
-    runs-on: ${{ inputs.flex-scheduling && 'blacksmith-8vcpu-ubuntu-2604;scheduling=flex' || 'blacksmith-8vcpu-ubuntu-2604' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - name: Check out repository
