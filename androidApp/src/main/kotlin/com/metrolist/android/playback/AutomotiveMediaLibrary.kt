@@ -2489,7 +2489,7 @@ internal class AutomotiveMediaLibrary(
                 MediaMetadata
                     .Builder()
                     .setTitle(song.title)
-                    .setDisplayTitle(song.title)
+                    .setDisplayTitle(song.title.cleanForCar())
                     .setSubtitle(song.artists.joinToString { it.displayName })
                     .setArtist(song.artists.joinToString { it.displayName })
                     .setAlbumTitle(song.album?.name)
@@ -2617,7 +2617,7 @@ internal class AutomotiveMediaLibrary(
                 MediaMetadata
                     .Builder()
                     .setTitle(title)
-                    .setDisplayTitle(title)
+                    .setDisplayTitle(title.cleanForCar())
                     .setSubtitle(subtitle)
                     .setArtworkUri(
                         mediaArtworkUri(
