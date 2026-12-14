@@ -104,6 +104,7 @@ import com.metrolist.shared.model.SortDirection
 import com.metrolist.shared.model.groupHistory
 import com.metrolist.shared.model.historyEntryTimeText
 import com.metrolist.shared.model.toggleDisplayedHistorySelection
+import com.metrolist.shared.settings.AiSongLabels
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.CollapsingTopAppBar
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
@@ -182,7 +183,12 @@ fun HistoryContent(
     var bulkDeletionRequested by remember { mutableStateOf(false) }
     var nowMs by remember { mutableStateOf(currentTimeMillis()) }
     val visibility = LocalVisualWorkActive.current
-    val displayedIds = remember(displayedEntries) { displayedEntries.mapTo(mutableSetOf()) { it.id } }
+    val hidden = AiSongLabels.hiddenIds
+    val visibleEntries =
+        remember(displayedEntries, hidden) {
+            if (hidden.isEmpty()) displayedEntries else displayedEntries.filterNot { it.songId in hidden }
+        }
+    val displayedIds = remember(visibleEntries) { visibleEntries.mapTo(mutableSetOf()) { it.id } }
     val showFullScreenState = entries.isEmpty() && query.isEmpty()
 
     LaunchedEffect(bulkDeletionRequested, isDeleting, selectedIds, error) {
@@ -217,11 +223,11 @@ fun HistoryContent(
     val timeZone = TimeZone.currentSystemDefault()
     val day = Instant.fromEpochMilliseconds(nowMs).toLocalDateTime(timeZone).date
     val grouped =
-        remember(displayedEntries, sortMode, day, timeZone, bucketLabels, formatMonth, LocalLocale.current) {
+        remember(visibleEntries, sortMode, day, timeZone, bucketLabels, formatMonth, LocalLocale.current) {
             if (sortMode == HistorySortMode.DATE_LISTENED) {
-                groupHistory(displayedEntries, nowMs, bucketLabels, formatMonth, timeZone)
+                groupHistory(visibleEntries, nowMs, bucketLabels, formatMonth, timeZone)
             } else {
-                linkedMapOf("" to displayedEntries)
+                linkedMapOf("" to visibleEntries)
             }
         }
 
@@ -353,7 +359,7 @@ fun HistoryContent(
                                     Box(Modifier.fillMaxWidth().padding(MdSpacing.sm), contentAlignment = Alignment.Center) {
                                         ContainedLoadingIndicator()
                                     }
-                                } else if (displayedEntries.isEmpty() && error == null) {
+                                } else if (visibleEntries.isEmpty() && error == null) {
                                     Text(
                                         stringResource(Res.string.history_no_search_results),
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -374,7 +380,7 @@ fun HistoryContent(
                                     }
                                 }
                                 itemsIndexed(sectionEntries, key = { _, entry -> entry.id }) { index, entry ->
-                                    if (isHiddenByAiLabel(entry.songId)) return@itemsIndexed
+                                    isHiddenByAiLabel(entry.songId)
                                     val groupPosition =
                                         when {
                                             sectionEntries.size == 1 -> HistoryEntryGroupPosition.SINGLE

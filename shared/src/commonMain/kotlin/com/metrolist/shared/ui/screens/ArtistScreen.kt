@@ -1989,9 +1989,9 @@ private fun ArtistCompactSongColumn(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
-        songs.forEachIndexed { index, song ->
+        for ((index, song) in songs.withIndex()) {
+            if (song.isHiddenByAiLabel()) continue
             key(song.id, index) {
-                if (song.isHiddenByAiLabel()) return@key
                 val isCurrent = song.id == currentSongId
                 val isSongPlaying = isPlaying && isCurrent
                 val isLiked = isSongLiked?.invoke(song.id) == true

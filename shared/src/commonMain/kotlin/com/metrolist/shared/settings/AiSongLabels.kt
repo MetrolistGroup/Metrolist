@@ -30,26 +30,29 @@ internal object AiSongLabels {
 
     suspend fun checkVisibleSong(id: String) {
         locks[id.hashCode().mod(locks.size)].withLock {
-            if (id in tagged || checked[id]?.hasNotPassedNow() == true) return
-            requests.withPermit {
-                if (!Settings.shared.blockAiSlopArtists || !PlaybackNetworkStateStore.current.connected) return
-                val result =
-                    try {
-                        withContext(Dispatchers.Default) { cooldown.run { fetchYouTubeAiLabel(id) } }
-                    } catch (error: CancellationException) {
-                        throw error
-                    } catch (_: Exception) {
-                        null
-                    }
-                if (result == true) {
-                    tagged = tagged + id
-                    BlockedContent.notifyChanged()
-                } else {
-                    checked.remove(id)
-                    checked[id] = TimeSource.Monotonic.markNow() + if (result == null) 1.minutes else 1.hours
-                    if (checked.size > 4096) checked.remove(checked.keys.first())
-                }
+            if (id !in tagged && checked[id]?.hasNotPassedNow() != true) {
+                requests.withPermit { checkUncachedSong(id) }
             }
+        }
+    }
+
+    private suspend fun checkUncachedSong(id: String) {
+        if (!Settings.shared.blockAiSlopArtists || !PlaybackNetworkStateStore.current.connected) return
+        val result =
+            try {
+                withContext(Dispatchers.Default) { cooldown.run { fetchYouTubeAiLabel(id) } }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                null
+            }
+        if (result == true) {
+            tagged = tagged + id
+            BlockedContent.notifyChanged()
+        } else {
+            checked.remove(id)
+            checked[id] = TimeSource.Monotonic.markNow() + if (result == null) 1.minutes else 1.hours
+            if (checked.size > 4096) checked.remove(checked.keys.first())
         }
     }
 }
