@@ -603,14 +603,7 @@ private suspend fun MusicDatabase.statisticsSnapshot(
             val storedMetadata = artistMetadata(stored)
             val allGroups = if (lastFm.isEmpty()) stored else statGroups(sinceMs, untilMs, catalogArtistIds, includeExcluded = true)
             val visibleGroups = if (lastFm.isEmpty()) stored else statGroups(sinceMs, untilMs, catalogArtistIds)
-            // A Last.fm listen can fall inside this period even if the song's local plays do not.
-            val blockedSongs =
-                if (lastFm.isEmpty()) emptyList() else dao().getSongsByIds((BlockedContent.songIds() + AiSongLabels.hiddenIds).toList())
-            val excludedNames =
-                blockedSongs
-                    .flatMap { song ->
-                        (song.artists.map { it.name } + song.artists.joinToString(", ") { it.name }).map { song.title to it }
-                    }.toSet()
+            val excludedNames = if (lastFm.isEmpty()) emptySet() else excludedLastFmNames()
             // Excluded songs need their own artist credits so a scrobble naming one guest artist still matches them.
             val allMetadata = if (lastFm.isEmpty()) storedMetadata else artistMetadata(allGroups)
             val merged = mergeLastFmHistory(stored, lastFm, storedMetadata, allMetadata, allGroups, visibleGroups, excludedNames)
@@ -666,6 +659,24 @@ data class HistorySongCount(
     val songId: String,
     val playCount: Int,
 )
+
+private suspend fun MusicDatabase.excludedLastFmNames(): Set<Pair<String, String>> {
+    val blockedIds = BlockedContent.songIds() + AiSongLabels.hiddenIds
+    if (blockedIds.isEmpty()) return emptySet()
+    return buildSet {
+        for (song in dao().getSongsByIds(blockedIds.toList())) {
+            for (artist in song.artists) add(song.title to artist.name)
+            add(song.title to song.artists.joinToString(", ") { it.name })
+        }
+        // Last.fm can retain an earlier title or credit from a play outside the selected period.
+        for (snapshot in dao().excludedHistorySnapshotNames()) {
+            add(snapshot.title to snapshot.artists)
+            snapshot.artistNamesJson?.let { names ->
+                for (artist in Json.decodeFromString<List<String>>(names)) add(snapshot.title to artist)
+            }
+        }
+    }
+}
 
 private data class LastFmMerge(
     val groups: List<HistoryStatGroup>,
@@ -1128,6 +1139,12 @@ suspend fun MusicDatabase.historyHasRemoteTokens(ids: Set<Long>): Boolean =
 
 data class HistorySnapshotCredit(
     val songId: String,
+    val artists: String,
+    val artistNamesJson: String?,
+)
+
+data class HistorySnapshotNames(
+    val title: String,
     val artists: String,
     val artistNamesJson: String?,
 )
