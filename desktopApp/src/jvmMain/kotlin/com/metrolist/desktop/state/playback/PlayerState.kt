@@ -2926,6 +2926,7 @@ object PlayerState {
     var sleepTimerStopAtEndOfPlaylist by mutableStateOf(false)
         private set
     internal var sleepTimerJob: Job? = null
+    private var sleepTimerPlaylistJob: Job? = null
     private var sleepTimerGain = 1f
     var sleepTimerFadeOut by mutableStateOf(false)
         private set
@@ -4209,15 +4210,29 @@ object PlayerState {
     fun stopSleepTimerAtEndOfPlaylist(fadeOut: Boolean) {
         if (isListenTogetherGuest()) return
         clearSleepTimer()
+        waitForPlaylistEnd(fadeOut)
+        sleepTimerPlaylistJob =
+            scope.launch {
+                // Songs added or removed while waiting or on the last song move the end, so arm and disarm as the queue changes.
+                queue.state.map { it.isAtPlaylistEnd() }.distinctUntilChanged().collect { atEnd ->
+                    if (atEnd) {
+                        startSleepTimer(0L, stopAfterCurrentSong = true, fadeOut = fadeOut, stopAtEndOfPlaylist = true)
+                    } else {
+                        waitForPlaylistEnd(fadeOut)
+                    }
+                }
+            }
+    }
+
+    private fun waitForPlaylistEnd(fadeOut: Boolean) {
+        sleepTimerJob?.cancel()
+        sleepTimerJob = null
+        applySleepTimerGain(1f)
+        sleepTimerStopAfterCurrentSong = false
+        sleepTimerTimeLeftMs.value = 0L
         sleepTimerStopAtEndOfPlaylist = true
         sleepTimerFadeOut = fadeOut
         sleepTimerEnabled = true
-        sleepTimerJob =
-            scope.launch {
-                queue.state.first { it.isAtPlaylistEnd() }
-                // A fresh coroutine, because startSleepTimer cancels this job.
-                scope.launch { startSleepTimer(0L, stopAfterCurrentSong = true, fadeOut = fadeOut, stopAtEndOfPlaylist = true) }
-            }
     }
 
     fun startSleepTimer(
@@ -4228,6 +4243,10 @@ object PlayerState {
         stopAtEndOfPlaylist: Boolean = false,
     ) {
         if (isListenTogetherGuest() || (!stopAfterCurrentSong && durationMs <= 0L)) return
+        if (!stopAtEndOfPlaylist) {
+            sleepTimerPlaylistJob?.cancel()
+            sleepTimerPlaylistJob = null
+        }
         sleepTimerJob?.cancel()
         applySleepTimerGain(1f)
         sleepTimerStopAfterCurrentSong = stopAfterCurrentSong
@@ -4290,6 +4309,8 @@ object PlayerState {
     }
 
     fun clearSleepTimer() {
+        sleepTimerPlaylistJob?.cancel()
+        sleepTimerPlaylistJob = null
         sleepTimerJob?.cancel()
         sleepTimerJob = null
         sleepTimerEnabled = false

@@ -155,13 +155,19 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.plus
+import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
@@ -189,12 +195,12 @@ fun SleepTimerDialog(
         displayedState = state
     }
     val defaults = remember { Settings.shared.sleepTimerDefaults }
-    val now by rememberCurrentTimeOfDay()
+    val now by rememberCurrentInstant()
     var atTimeOfDay by rememberSaveable { mutableStateOf(defaults.stopAtTimeOfDay) }
     // The wheels show the active mode; the other mode keeps its last value here.
     var durationMinutes by rememberSaveable { mutableIntStateOf(defaults.durationMinutes) }
     var timeOfDayMinutes by rememberSaveable {
-        mutableIntStateOf(defaults.timeOfDayMinutes ?: ((now.minuteOfDay() + defaults.durationMinutes) % MINUTES_PER_DAY))
+        mutableIntStateOf(defaults.timeOfDayMinutes ?: ((now.localTime().minuteOfDay() + defaults.durationMinutes) % MINUTES_PER_DAY))
     }
     val initialMinutes = if (atTimeOfDay) timeOfDayMinutes else durationMinutes
     val hours = rememberWheelPickerState(24, initialMinutes / 60)
@@ -404,7 +410,7 @@ fun SleepTimerDialog(
                                     null -> {
                                         val durationMs =
                                             if (atTimeOfDay) {
-                                                millisUntilTimeOfDay(currentTimeOfDay(), wheelMinutes)
+                                                millisUntilTimeOfDay(Clock.System.now(), wheelMinutes)
                                             } else {
                                                 wheelMinutes * MILLIS_PER_MINUTE
                                             }
@@ -464,7 +470,7 @@ private fun sleepTimerSummary(
     quickStop: SleepTimerQuickStop?,
     atTimeOfDay: Boolean,
     wheelMinutes: Int,
-    now: LocalTime,
+    now: Instant,
 ): String =
     when {
         quickStop == SleepTimerQuickStop.EndOfSong -> {
@@ -479,7 +485,7 @@ private fun sleepTimerSummary(
             val minutesLeft = ((millisUntilTimeOfDay(now, wheelMinutes) + MILLIS_PER_MINUTE - 1) / MILLIS_PER_MINUTE)
             val left = totalDurationText(minutesLeft * 60L)
             // A time earlier in the day than now can only mean tomorrow.
-            if (wheelMinutes <= now.minuteOfDay()) {
+            if (wheelMinutes.toLocalTime() <= now.localTime()) {
                 stringResource(Res.string.sleep_timer_stops_tomorrow_in, left)
             } else {
                 stringResource(Res.string.sleep_timer_stops_in, left)
@@ -492,34 +498,36 @@ private fun sleepTimerSummary(
 
         else -> {
             val separator = stringResource(Res.string.sleep_timer_separator)
-            val end = (now.minuteOfDay() + wheelMinutes) % MINUTES_PER_DAY
+            val end = (now + wheelMinutes.minutes).localTime().minuteOfDay()
             val clock = (end / 60).toString().padStart(2, '0') + separator + (end % 60).toString().padStart(2, '0')
             stringResource(Res.string.sleep_timer_stops_at, clock)
         }
     }
 
-private fun currentTimeOfDay(): LocalTime =
-    Clock.System
-        .now()
-        .toLocalDateTime(TimeZone.currentSystemDefault())
-        .time
+private fun Instant.localTime(): LocalTime = toLocalDateTime(TimeZone.currentSystemDefault()).time
 
 private fun LocalTime.minuteOfDay(): Int = hour * 60 + minute
 
+private fun Int.toLocalTime(): LocalTime = LocalTime(this / 60, this % 60)
+
+/** Goes through the time zone so a daylight-saving change between now and the target is counted. */
 private fun millisUntilTimeOfDay(
-    now: LocalTime,
+    now: Instant,
     targetMinuteOfDay: Int,
 ): Long {
-    val untilMs = targetMinuteOfDay * MILLIS_PER_MINUTE - now.toMillisecondOfDay()
-    return if (untilMs > 0L) untilMs else untilMs + MINUTES_PER_DAY * MILLIS_PER_MINUTE
+    val zone = TimeZone.currentSystemDefault()
+    val local = now.toLocalDateTime(zone)
+    val target = targetMinuteOfDay.toLocalTime()
+    val date = if (target > local.time) local.date else local.date.plus(1, DateTimeUnit.DAY)
+    return (LocalDateTime(date, target).toInstant(zone) - now).inWholeMilliseconds
 }
 
 @Composable
-private fun rememberCurrentTimeOfDay(): State<LocalTime> =
-    produceState(currentTimeOfDay()) {
+private fun rememberCurrentInstant(): State<Instant> =
+    produceState(Clock.System.now()) {
         while (true) {
-            delay(MILLIS_PER_MINUTE - value.toMillisecondOfDay() % MILLIS_PER_MINUTE)
-            value = currentTimeOfDay()
+            delay(MILLIS_PER_MINUTE - value.localTime().toMillisecondOfDay() % MILLIS_PER_MINUTE)
+            value = Clock.System.now()
         }
     }
 
