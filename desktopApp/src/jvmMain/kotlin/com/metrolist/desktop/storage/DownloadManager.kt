@@ -751,7 +751,15 @@ object DownloadManager {
                 .toContentHints()
                 .copy(wantVideo = false, playbackClientOverrideId = null, sabrFirst = false)
                 .withStreamCapabilities(allowHls = false, allowSabr = true, allowBoundedRange = true)
-        return resolver.resolveRemote(song.id, hints, resolveAudioQuality(), sourceSong = song, refresh = refresh)
+        // Downloads are stored as this song, so they keep its own audio.
+        return resolver.resolveRemote(
+            song.id,
+            hints,
+            resolveAudioQuality(),
+            sourceSong = song,
+            refresh = refresh,
+            keepCanonicalMedia = true,
+        )
     }
 
     private var playlistDownloadOwnershipRevision = 0L

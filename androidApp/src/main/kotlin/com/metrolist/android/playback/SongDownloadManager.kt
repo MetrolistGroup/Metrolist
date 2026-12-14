@@ -521,7 +521,8 @@ class SongDownloadManager(
         val resolver = GlobalYouTubeRepository.streamResolver ?: return null
         val hints = song.toContentHints().forAudioDownload(preferSabr = refresh && !WebPoTokenHealth.tokensRejected())
         val quality = playbackAudioQuality()
-        return resolver.resolveRemote(song.id, hints, quality, sourceSong = song, refresh = refresh)
+        // Downloads are stored as this song, so they keep its own audio.
+        return resolver.resolveRemote(song.id, hints, quality, sourceSong = song, refresh = refresh, keepCanonicalMedia = true)
     }
 
     internal fun aggregateNotification(): Notification {

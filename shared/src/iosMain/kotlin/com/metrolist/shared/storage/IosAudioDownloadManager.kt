@@ -711,10 +711,11 @@ class IosAudioDownloadManager(
                 .withStreamCapabilities(allowHls = false, allowSabr = false, allowBoundedRange = true)
         val quality = iosPlaybackAudioQuality(Settings.shared.audioQuality)
         return resolveIosAudioResource(quality, refresh, forDownload = true) { requestedQuality, isRefresh, _ ->
+            // Downloads are stored as this song, so they keep its own audio.
             if (isRefresh) {
-                resolver.refresh(song.id, hints, requestedQuality, sourceSong = song)
+                resolver.refresh(song.id, hints, requestedQuality, sourceSong = song, keepCanonicalMedia = true)
             } else {
-                resolver.resolve(song.id, hints, requestedQuality, sourceSong = song)
+                resolver.resolve(song.id, hints, requestedQuality, sourceSong = song, keepCanonicalMedia = true)
             }
         }
     }

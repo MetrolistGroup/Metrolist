@@ -108,6 +108,8 @@ object DirectPlaybackCache {
         audioQuality: AudioQuality? = null,
         currentBudgetBytes: () -> Long = { budgetBytes },
     ): Capture? {
+        // Captures are found by song ID, so audio taken from another video, such as an uncensored music video, is not kept.
+        if (resource.musicVideoId != null && !resource.hasVideo) return null
         val effectiveBudget = minOf(budgetBytes, currentBudgetBytes())
         val size = resource.contentLengthBytes ?: return null
         if (!resource.isDirectFile || !resource.url.startsWith("https://") ||
