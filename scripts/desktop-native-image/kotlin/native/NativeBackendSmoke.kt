@@ -17,6 +17,8 @@ import io.sentry.SentryEnvelope
 import io.sentry.SentryOptions
 import io.sentry.transport.ITransport
 import io.sentry.transport.RateLimiter
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.serializer
 import kotlinx.serialization.serializerOrNull
 import org.bytedeco.ffmpeg.global.avutil
@@ -56,6 +58,10 @@ private fun serializationSmoke() {
             throw IllegalStateException("Native serializer lookup failed for $name", error)
         }
     }
+    // Runtime JSON literals have no generated serializer; discovery must finish its negative lookups.
+    val literalType = SerializationProbeType(Json.parseToJsonElement("\"native-smoke\"")::class, 0)
+    check(serializerOrNull(literalType) == null)
+    check(runCatching { serializer(literalType) }.exceptionOrNull() is SerializationException)
     println("[NativeBackendSmoke] serializers passed: ${types.size} types")
 }
 

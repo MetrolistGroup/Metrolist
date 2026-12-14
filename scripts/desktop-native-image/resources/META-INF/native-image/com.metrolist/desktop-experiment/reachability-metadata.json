@@ -1933,6 +1933,9 @@
       "type": "kotlinx.io.RefCountingCopyTracker"
     },
     {
+      "type": "kotlinx.serialization.json.JsonLiteral"
+    },
+    {
       "type": "long"
     },
     {
