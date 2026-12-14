@@ -231,6 +231,8 @@ import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.lyrics.LyricsTranslationSnackbar
 import com.metrolist.shared.ui.components.rememberBottomSheetState
 import com.metrolist.shared.ui.design.expressive.components.ExpressiveMiniPlayerHeight
+import com.metrolist.shared.ui.haptics.HapticEvent
+import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.listentogether.ListenTogetherGlobalEvents
 import com.metrolist.shared.ui.localizedYouTubeRequestError
@@ -1058,13 +1060,15 @@ fun MobileApp(
                         if (playbackState.currentSong == null || currentRoute == MobileRoute.Wrapped) {
                             Spacer(Modifier.fillMaxWidth().height(floatingContentInset))
                         } else {
-                            val isModernMiniPlayer = Settings.shared.miniPlayerType == MiniPlayerType.MODERN
+                            val isFloatingMiniPlayer =
+                                Settings.shared.miniPlayerType == MiniPlayerType.MODERN ||
+                                    Settings.shared.miniPlayerType == MiniPlayerType.EXPRESSIVE
                             Box(
                                 Modifier
                                     .fillMaxWidth()
                                     .then(
                                         // Without a bar below it, the mini player keeps clear of the home indicator itself.
-                                        if (isModernMiniPlayer &&
+                                        if (isFloatingMiniPlayer &&
                                             (routeStack.isNotEmpty() || !adaptiveLayout.navigationSuiteType.isNavigationBar)
                                         ) {
                                             Modifier.windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
@@ -1072,7 +1076,7 @@ fun MobileApp(
                                             Modifier
                                         },
                                     ).padding(bottom = floatingContentInset)
-                                    .padding(bottom = if (isModernMiniPlayer) ModernMiniPlayerBottomSpacing else 0.dp)
+                                    .padding(bottom = if (isFloatingMiniPlayer) ModernMiniPlayerBottomSpacing else 0.dp)
                                     .onGloballyPositioned { miniPlayerBounds = it.boundsInRoot() }
                                     .height(miniPlayerHeight),
                             )
@@ -2139,10 +2143,12 @@ fun MobileApp(
                             showPlayer = anchor == EXPANDED_ANCHOR
                         }
                     }
+                    val hapticManager = rememberMetrolistHaptics()
                     LaunchedEffect(showPlayer) {
                         if (showPlayer && sheetState.targetAnchor != EXPANDED_ANCHOR) {
                             sheetState.expandSoft()
-                        } else if (!showPlayer && sheetState.targetAnchor != COLLAPSED_ANCHOR) {
+                        } else if (!showPlayer && sheetState.targetAnchor == EXPANDED_ANCHOR) {
+                            // A dismissal also clears showPlayer; collapsing here would cancel it.
                             sheetState.collapseSoft()
                         }
                     }
@@ -2207,6 +2213,18 @@ fun MobileApp(
                                     }
                                 },
                             collapsedHeaderHeight = miniPlayerHeight,
+                            prepareDismissal = {
+                                playbackController.prepareDismissal()?.let { stopDismissedPlayback ->
+                                    {
+                                        // A track change during the swipe makes the stop stale; bring the new track's mini player back.
+                                        if (stopDismissedPlayback()) {
+                                            hapticManager.perform(HapticEvent.CONFIRM)
+                                        } else {
+                                            sheetState.collapseSoft()
+                                        }
+                                    }
+                                }
+                            },
                             isCollapsedContentClickable = false,
                             preserveContentWhenCollapsed = true,
                             morphCollapsedContainer = true,
