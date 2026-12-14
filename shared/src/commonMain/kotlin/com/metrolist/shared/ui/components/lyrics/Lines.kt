@@ -100,11 +100,11 @@ private fun fittedLyricStyle(
     style: TextStyle,
     minFontSize: TextUnit,
     maxLines: Int,
-    widthPx: Int,
+    constraints: Constraints,
     textMeasurer: TextMeasurer,
 ): TextStyle? {
     val maxFontSize = style.fontSize
-    if (widthPx <= 0 || !maxFontSize.isSp || !minFontSize.isSp || minFontSize.value >= maxFontSize.value) return style
+    if (constraints.isZero || !maxFontSize.isSp || !minFontSize.isSp || minFontSize.value > maxFontSize.value) return null
 
     fun sizeAt(step: Int) = (minFontSize.value + step * AUTO_SIZE_STEP_SP).sp
 
@@ -114,7 +114,7 @@ private fun fittedLyricStyle(
                 text = text,
                 style = style.copy(fontSize = sizeAt(step)),
                 maxLines = maxLines,
-                constraints = Constraints(maxWidth = widthPx),
+                constraints = constraints,
             ).hasVisualOverflow
     var low = 0
     var high = ((maxFontSize.value - minFontSize.value) / AUTO_SIZE_STEP_SP).toInt()
@@ -523,10 +523,9 @@ fun ActiveLyricsLineContent(
                 wordLyrics(mainStyle)
             } else {
                 BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                    val widthPx = constraints.maxWidth
                     val fittedStyle =
-                        remember(displayText, mainStyle, mainLineMinFontSize, maxLines, widthPx, textMeasurer) {
-                            fittedLyricStyle(displayText, mainStyle, mainLineMinFontSize, maxLines, widthPx, textMeasurer)
+                        remember(displayText, mainStyle, mainLineMinFontSize, maxLines, constraints, textMeasurer) {
+                            fittedLyricStyle(displayText, mainStyle, mainLineMinFontSize, maxLines, constraints, textMeasurer)
                         }
                     if (fittedStyle != null) wordLyrics(fittedStyle) else plainMainText()
                 }
