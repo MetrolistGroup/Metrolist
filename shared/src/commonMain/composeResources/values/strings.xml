@@ -335,8 +335,6 @@
     <string name="sleep_timer">Sleep timer</string>
     <!-- Translators: Label for end current song in the sleep timer. -->
     <string name="sleep_timer_end_current_song">End of current song</string>
-    <!-- Translators: Label for fade out in the sleep timer. -->
-    <string name="sleep_timer_fade_out">Fade out in final minute</string>
     <!-- Translators: Message explaining fade out enabled in the sleep timer. -->
     <string name="sleep_timer_fade_out_enabled">Audio will fade during the final minute</string>
     <!-- Translators: Label for remaining in the sleep timer. %1$s is the formatted time remaining. -->
@@ -346,8 +344,40 @@
     <string name="sleep_timer_separator" translatable="false">:</string>
     <string name="sleep_timer_hour">Hour</string>
     <string name="sleep_timer_minute">Minute</string>
-    <string name="sleep_timer_finish_current_song">Stop timer at end of current song when timer ends</string>
+    <!-- Translators: Content description of the icon button that saves the sleep timer settings as the default. -->
     <string name="sleep_timer_set_default">Set as default</string>
+    <!-- Translators: Start of the sentence at the top of the sleep timer, followed by the "in" or "at" button: "Stop playback in" / "Stop playback at". -->
+    <string name="sleep_timer_stop_playback">Stop playback</string>
+    <!-- Translators: Sleep timer mode button completing "Stop playback in", for a duration such as 1 hour 15 minutes. -->
+    <string name="sleep_timer_mode_in">in</string>
+    <!-- Translators: Sleep timer mode button completing "Stop playback at", for a time of day such as 21:30. -->
+    <string name="sleep_timer_mode_at">at</string>
+    <!-- Translators: Sleep timer chip that pauses playback after the last song of the playlist or queue the user started. -->
+    <string name="sleep_timer_end_of_playlist">End of playlist</string>
+    <!-- Translators: Sleep timer option that lets the playing song end after the time runs out. -->
+    <string name="sleep_timer_finish_song">Finish current song</string>
+    <!-- Translators: Description of the sleep timer option "Finish current song". -->
+    <string name="sleep_timer_finish_song_description">Keep playing until the final song ends</string>
+    <!-- Translators: Sleep timer option that lowers the volume before playback stops. -->
+    <string name="sleep_timer_fade">Fade out</string>
+    <!-- Translators: Description of the sleep timer option "Fade out". -->
+    <string name="sleep_timer_fade_description">Lower the volume over the last minute</string>
+    <!-- Translators: Sleep timer summary in duration mode. %1$s is the time of day playback stops, such as 21:30. -->
+    <string name="sleep_timer_stops_at">Stops at %1$s</string>
+    <!-- Translators: Sleep timer summary in time-of-day mode. %1$s is the time left, such as "1 hour, 15 minutes". -->
+    <string name="sleep_timer_stops_in">In %1$s</string>
+    <!-- Translators: Sleep timer summary in time-of-day mode when the chosen time has already passed today. %1$s is the time left, such as "9 hours, 15 minutes". -->
+    <string name="sleep_timer_stops_tomorrow_in">Tomorrow, in %1$s</string>
+    <!-- Translators: Sleep timer summary when the "End of song" chip is selected. -->
+    <string name="sleep_timer_stops_end_of_song">Stops when this song ends</string>
+    <!-- Translators: Sleep timer summary when the "End of playlist" chip is selected. -->
+    <string name="sleep_timer_stops_end_of_playlist">Stops after the last song in the playlist</string>
+    <!-- Translators: Sleep timer summary when the hour and minute are both zero. -->
+    <string name="sleep_timer_pick_duration">Pick a duration</string>
+    <!-- Translators: Content description of the sleep timer button while the timer stops at the end of the playlist. -->
+    <string name="sleep_timer_end_of_playlist_description">Sleep timer: end of playlist</string>
+    <!-- Translators: Label in the player menu while the sleep timer stops at the end of the playlist. -->
+    <string name="stopping_at_end_of_playlist">Stopping at end of playlist</string>
     <!-- Translators: Error message about unknown in the multiple app screens. -->
     <string name="error_unknown">Unknown error</string>
     <string name="external_activity_unavailable">No available app can open this action, or access was denied.</string>
