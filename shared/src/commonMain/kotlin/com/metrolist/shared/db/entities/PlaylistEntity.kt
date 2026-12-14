@@ -16,7 +16,7 @@ import kotlinx.datetime.toLocalDateTime
 import kotlin.random.Random
 import kotlin.time.Clock
 
-@Entity(tableName = "playlist", indices = [Index("browseId")])
+@Entity(tableName = "playlist", indices = [Index("browseId"), Index("importSourceId", unique = true)])
 data class PlaylistEntity(
     @PrimaryKey val id: String = generatePlaylistId(),
     val name: String,
@@ -38,9 +38,9 @@ data class PlaylistEntity(
     val description: String? = null,
     val customThumbnailUrl: String? = null,
     val remoteHeader: PlaylistItem? = null,
+    val importSourceId: String? = null,
 ) {
     companion object {
-        internal const val IMPORTED_COPY_PREFIX = "LP_import_"
         const val LIKED_PLAYLIST_ID = "LP_LIKED"
         const val DOWNLOADED_PLAYLIST_ID = "LP_DOWNLOADED"
         const val WEEKLY_MOST_PLAYLIST_ID = "LP_WEEKLY_MOST"

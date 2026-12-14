@@ -785,27 +785,28 @@ suspend fun MusicDatabase.importForeignLibrary(
             playCount++
         }
         if (playCount > 0 && library.plays.any { it.playTimeKnown }) dao.repairSongPlayTimes()
-        val matchedLegacyCopies = mutableSetOf<String>()
         library.playlists.forEach { source ->
             val name = source.name.trim().ifEmpty { source.browseId ?: return@forEach }
             val songIds = source.songIds.filter(imported::contains)
             val remoteId = source.browseId.takeUnless { source.localCopy }
-            val copyId = source.localCopyId(library)
+            val sourceId = source.importSourceId(library)
             val existing =
                 if (remoteId == null) {
                     // A name match alone cannot establish which profile owns a playlist.
                     val legacyName = name.takeIf { library.profileId == null }
-                    val copy = dao.findImportedPlaylistCopy(copyId, legacyName, source.browseId)
-                    if (copy != null && copy.id == copyId && (!copy.isLocal || !copy.isEditable)) return@forEach
-                    // A legacy row has no source row ID and can only represent one copy.
-                    copy?.takeIf { copyId == null || it.id == copyId || matchedLegacyCopies.add(it.id) }
+                    val copy = dao.findImportedPlaylistCopy(sourceId, legacyName, source.browseId)
+                    if (copy != null) {
+                        if (!copy.isEditable || (!copy.isLocal && copy.browseId != null)) return@forEach
+                        if (sourceId != null && copy.importSourceId == null) dao.bindPlaylistImportSource(copy.id, sourceId)
+                    }
+                    copy
                 } else {
                     if (dao.findRemotePlaylistEntities(remoteId).isNotEmpty()) return@forEach
                     null
                 }
             val target =
                 existing ?: PlaylistEntity(
-                    id = copyId ?: PlaylistEntity.generatePlaylistId(),
+                    importSourceId = sourceId,
                     name = name,
                     browseId = remoteId,
                     isEditable = remoteId == null || source.isEditable,
@@ -907,7 +908,7 @@ private fun ForeignSong.toSongItem() =
 
 private fun Long.timestamp(): LocalDateTime = Instant.fromEpochMilliseconds(this).toLocalDateTime(TimeZone.UTC)
 
-private fun ForeignPlaylist.localCopyId(library: ForeignLibrary): String? {
+private fun ForeignPlaylist.importSourceId(library: ForeignLibrary): String? {
     val id = sourceLocalId ?: return null
     val family = library.family
     // Numeric row IDs can recur in unrelated databases.
@@ -920,7 +921,7 @@ private fun ForeignPlaylist.localCopyId(library: ForeignLibrary): String? {
             browseId != null -> "$family:$id:youtube:$browseId"
             else -> "$family:$id:local:${name.trim()}"
         }
-    return PlaylistEntity.IMPORTED_COPY_PREFIX + key.encodeUtf8().sha256().hex()
+    return key.encodeUtf8().sha256().hex()
 }
 
 private fun stableHistoryKey(play: ForeignPlay): Long {

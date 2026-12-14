@@ -372,17 +372,23 @@ interface PlaylistDao {
     // Older imports used random IDs and kept the YouTube ID on local copies.
     @Query(
         """
-        SELECT * FROM playlist WHERE id = :copyId
-        OR (isEditable AND name = :legacyName COLLATE NOCASE AND id NOT GLOB '${PlaylistEntity.IMPORTED_COPY_PREFIX}*'
+        SELECT * FROM playlist WHERE importSourceId = :sourceId
+        OR (importSourceId IS NULL AND isEditable AND name = :legacyName COLLATE NOCASE
             AND ((:browseId IS NULL AND browseId IS NULL) OR (isLocal AND browseId = :browseId)))
-        ORDER BY id = :copyId DESC, rowId LIMIT 1
+        ORDER BY importSourceId IS NOT NULL DESC, rowId LIMIT 1
         """,
     )
     suspend fun findImportedPlaylistCopy(
-        copyId: String?,
+        sourceId: String?,
         legacyName: String?,
         browseId: String?,
     ): PlaylistEntity?
+
+    @Query("UPDATE playlist SET importSourceId = :sourceId WHERE id = :playlistId AND importSourceId IS NULL")
+    suspend fun bindPlaylistImportSource(
+        playlistId: String,
+        sourceId: String,
+    )
 
     @Query("SELECT * FROM playlist ORDER BY name")
     fun allPlaylists(): Flow<List<PlaylistEntity>>

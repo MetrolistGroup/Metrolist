@@ -204,10 +204,17 @@ class ForeignLibraryImportTest {
             assertFailsWith<UnsupportedForeignLibraryException> {
                 Buffer().writeUtf8(sonara.replace("other", "list")).readBitChordBackupOrNull()
             }
+            val legacy = PlaylistEntity(name = "Mix", isLocal = true)
+            withDestination { database ->
+                database.dao().insert(legacy)
+                database.importForeignLibrary(bitChard.copy(playlists = bitChard.playlists.take(1))) {}
+            }
             withDestination { database ->
                 val imported = mutableSetOf<String>()
                 for (library in listOf(bitChard, sonaraLibrary)) {
-                    database.importForeignLibrary(library) {}
+                    // The newly added list comes first after reopening the database.
+                    database.importForeignLibrary(library.copy(playlists = library.playlists.reversed())) {}
+                    assertEquals(listOf("bbbbbbbbbbb", "aaaaaaaaaaa"), playlistSongIds(database, legacy.id))
                     val copies =
                         database
                             .dao()
@@ -219,7 +226,7 @@ class ForeignLibraryImportTest {
                     val tracks = copies.associate { it.id to playlistSongIds(database, it.id) }
                     assertEquals(setOf(listOf("bbbbbbbbbbb", "aaaaaaaaaaa"), listOf("aaaaaaaaaaa", "bbbbbbbbbbb")), tracks.values.toSet())
                     imported.addAll(tracks.keys)
-                    val renamed = library.playlists.reversed().map { it.copy(name = "Renamed") }
+                    val renamed = library.playlists.map { it.copy(name = "Renamed") }
                     database.importForeignLibrary(library.copy(playlists = renamed)) {}
                     assertEquals(
                         imported,
@@ -408,6 +415,8 @@ class ForeignLibraryImportTest {
                 // An older importer kept the original browse ID on the local copy.
                 val legacy = PlaylistEntity(name = "Mix", browseId = "PLlegacy", isLocal = true)
                 dao.insert(legacy)
+                val secondLegacy = PlaylistEntity(name = "Mix", browseId = "PLlegacy", isLocal = true)
+                dao.insert(secondLegacy)
                 val remote = PlaylistEntity(name = "Mix", browseId = "PLlegacy", isLocal = false)
                 dao.insert(remote)
                 val expanded =
@@ -415,9 +424,8 @@ class ForeignLibraryImportTest {
                 val other = library.playlists.single { it.sourceLocalId == "4" }.copy(browseId = "PLlegacy")
                 database.importForeignLibrary(library.copy(playlists = listOf(expanded, other))) {}
                 database.importForeignLibrary(library.copy(playlists = listOf(other, expanded))) {}
-                val previousIds = copies.map { it.id } + legacy.id + remote.id
-                val added = dao.allPlaylists().first().single { it.id !in previousIds }
-                assertEquals(other.songIds, playlistSongIds(database, added.id))
+                assertEquals(copies.size + 3, dao.allPlaylists().first().size)
+                assertEquals(other.songIds, playlistSongIds(database, secondLegacy.id))
                 assertEquals(expanded.songIds, playlistSongIds(database, legacy.id))
                 assertTrue(playlistSongIds(database, remote.id).isEmpty())
             }
