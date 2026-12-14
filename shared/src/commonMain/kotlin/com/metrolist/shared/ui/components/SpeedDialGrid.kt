@@ -22,6 +22,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -78,6 +80,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -266,32 +269,63 @@ fun SpeedDialGrid(
 
     if (isLandscape) {
         val rows = 3
-        val surpriseIndex = if (surpriseAtEndOfFirstPage) items.size.coerceAtMost(8) else 0
         val landscapeItemSize = landscapeMaxItemSize * (gridItemSize.thumbnailHeight / GridThumbnailHeight)
         val flingBehavior = if (isDesktop) ScrollableDefaults.flingBehavior() else rememberSnapFlingBehavior(gridState, SnapPosition.Start)
         val gridHeight = landscapeItemSize * rows + itemGap * (rows - 1)
 
-        LazyHorizontalGrid(
-            rows = GridCells.Fixed(rows),
-            state = gridState,
-            flingBehavior = flingBehavior,
-            modifier =
-                modifier
-                    .fillMaxWidth()
-                    .height(gridHeight)
-                    .clipToBounds()
-                    .focusGroup()
-                    .carouselScroll(gridState, flingBehavior),
-            contentPadding = contentPadding,
-            horizontalArrangement = Arrangement.spacedBy(itemGap),
-            verticalArrangement = Arrangement.spacedBy(itemGap),
-        ) {
-            items(
-                count = contentCount,
-                key = { index -> contentKey(index, surpriseIndex) },
-                contentType = { index -> if (showSurprise && index == surpriseIndex) "surprise" else "artwork" },
-            ) { index ->
-                Cell(index, surpriseIndex, Modifier.size(landscapeItemSize))
+        @Composable
+        fun LandscapeGrid(width: Dp) {
+            val pageColumns = floor((width + itemGap) / (landscapeItemSize + itemGap)).toInt().coerceAtLeast(1)
+            val pageSize = pageColumns * rows
+            val surpriseIndex = if (surpriseAtEndOfFirstPage) items.size.coerceAtMost(pageSize - 1) else 0
+            val slots = remember(contentCount, pageColumns) { SpeedDialRowMajorSlots(contentCount, rows, pageColumns) }
+
+            LazyHorizontalGrid(
+                rows = GridCells.Fixed(rows),
+                state = gridState,
+                flingBehavior = flingBehavior,
+                modifier =
+                    modifier
+                        .fillMaxWidth()
+                        .height(gridHeight)
+                        .clipToBounds()
+                        .focusGroup()
+                        .carouselScroll(gridState, flingBehavior),
+                contentPadding = contentPadding,
+                horizontalArrangement = Arrangement.spacedBy(itemGap),
+                verticalArrangement = Arrangement.spacedBy(itemGap),
+            ) {
+                items(
+                    count = slots.count,
+                    key = { slot -> slots.contentIndex(slot)?.let { contentKey(it, surpriseIndex) } ?: "speed_dial_empty_$slot" },
+                    contentType = { slot ->
+                        val index = slots.contentIndex(slot)
+                        when {
+                            index == null -> "empty"
+                            showSurprise && index == surpriseIndex -> "surprise"
+                            else -> "artwork"
+                        }
+                    },
+                ) { slot ->
+                    val index = slots.contentIndex(slot)
+                    if (index != null) {
+                        Cell(index, surpriseIndex, Modifier.size(landscapeItemSize))
+                    } else {
+                        Spacer(Modifier.size(landscapeItemSize))
+                    }
+                }
+            }
+        }
+
+        if (availableWidth != null) {
+            LandscapeGrid(availableWidth)
+        } else {
+            BoxWithConstraints {
+                val layoutDirection = LocalLayoutDirection.current
+                LandscapeGrid(
+                    maxWidth - contentPadding.calculateStartPadding(layoutDirection) -
+                        contentPadding.calculateEndPadding(layoutDirection),
+                )
             }
         }
     } else {
@@ -331,7 +365,7 @@ fun SpeedDialGrid(
                                 horizontalArrangement = Arrangement.spacedBy(itemGap),
                             ) {
                                 for (col in 0 until layout.columns) {
-                                    val contentIndex = page * itemsPerPage + col * layout.rows + row
+                                    val contentIndex = page * itemsPerPage + row * layout.columns + col
                                     if (contentIndex < contentCount) {
                                         key(contentKey(contentIndex, surpriseIndex)) {
                                             Cell(contentIndex, surpriseIndex, Modifier.weight(1f).fillMaxHeight())
@@ -359,6 +393,30 @@ fun SpeedDialGrid(
                 PortraitPager(maxWidth, Modifier)
             }
         }
+    }
+}
+
+/**
+ * Lays Speed Dial out row by row in pages [pageColumns] wide, on top of a lazy horizontal grid that places its
+ * slots column by column. The last page shrinks to the columns it needs, and slots past the content stay empty.
+ */
+private class SpeedDialRowMajorSlots(
+    private val contentCount: Int,
+    private val rows: Int,
+    private val pageColumns: Int,
+) {
+    private val pageSize = rows * pageColumns
+    private val fullPages = contentCount / pageSize
+    private val lastPageColumns = (contentCount % pageSize + rows - 1) / rows
+
+    val count = (fullPages * pageColumns + lastPageColumns) * rows
+
+    fun contentIndex(slot: Int): Int? {
+        val column = slot / rows
+        val page = column / pageColumns
+        val columns = if (page < fullPages) pageColumns else lastPageColumns
+        val index = page * pageSize + slot % rows * columns + column % pageColumns
+        return index.takeIf { it < contentCount }
     }
 }
 
