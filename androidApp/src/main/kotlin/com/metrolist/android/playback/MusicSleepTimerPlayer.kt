@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.transformLatest
 
 internal class MusicSleepTimerPlayer(
     private val player: AndroidPlaybackPlayer,
+    override val queueState: Flow<MusicQueueState>,
     private val pausePlayback: () -> Unit,
     private val hasRemotePlaybackRoute: () -> Boolean = { false },
     private val isFadeOutEnabled: () -> Boolean,
@@ -34,8 +35,6 @@ internal class MusicSleepTimerPlayer(
                     }
                 }
             }
-    override val queueState: Flow<MusicQueueState>
-        get() = player.queueState
     override var pauseAtEndOfMediaItems: Boolean
         get() = false
         set(value) {}

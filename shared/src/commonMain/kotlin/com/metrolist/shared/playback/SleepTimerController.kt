@@ -28,9 +28,11 @@ data class SleepTimerState(
 /**
  * True while the current song is the last one the user queued: only autoplay recommendations, if anything, follow it.
  * Songs added during playback move the end, so the timer always stops after the queue the user built.
+ * A playlist with unloaded pages has not reached its end yet.
  */
 fun MusicQueueState.isAtPlaylistEnd(): Boolean =
-    currentIndex in entries.indices &&
+    !hasQueueContinuation &&
+        currentIndex in entries.indices &&
         entries.subList(currentIndex + 1, entries.size).all { it.song.queueSourceTitle.isRecommendationGeneratedQueueSource() }
 
 interface SleepTimerPlayer {
