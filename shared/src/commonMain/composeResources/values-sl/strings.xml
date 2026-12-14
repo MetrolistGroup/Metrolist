@@ -137,7 +137,6 @@
     <string name="lyrics_not_found">Besedilo ni bilo najdeno</string>
     <string name="sleep_timer">Časovnik za spanje</string>
     <string name="sleep_timer_end_current_song">Konec trenutne skladbe</string>
-    <string name="sleep_timer_fade_out">Postopno utišanje zvoka</string>
     <string name="sleep_timer_fade_out_enabled">Zvok bo v zadnji minuti pojenjal.</string>
     <string name="sleep_timer_remaining">Preostanek: %1$s</string>
     <string name="sleep_timer_cancel">Prekliči časovnik</string>

@@ -113,7 +113,6 @@
     <string name="lyrics_not_found">Lirik tidak ditemui</string>
     <string name="sleep_timer">Pemasa tidur</string>
     <string name="sleep_timer_end_current_song">Tamat lagu semasa</string>
-    <string name="sleep_timer_fade_out">Audio pudar</string>
     <string name="sleep_timer_fade_out_enabled">Audio akan pudar pada minit terakhir</string>
     <string name="sleep_timer_remaining">Baki: %1$s</string>
     <string name="sleep_timer_cancel">Batalkan pemasa</string>

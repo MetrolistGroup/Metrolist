@@ -130,7 +130,6 @@
     <string name="lyrics_not_found">Paroles introuvables</string>
     <string name="sleep_timer">Minuteur de veille</string>
     <string name="sleep_timer_end_current_song">Fin du titre</string>
-    <string name="sleep_timer_fade_out">Fondu de fin</string>
     <string name="sleep_timer_fade_out_enabled">Le volume va diminuer progressivement pendant la dernière minute.</string>
     <string name="sleep_timer_remaining">Temps restant : %1$s</string>
     <string name="sleep_timer_cancel">Arrêter</string>
@@ -2285,7 +2284,6 @@
     <string name="canvas">Canvas</string>
     <string name="canvas_cache">Cache des Canvas</string>
     <string name="equalizer_band_gain">%1$s Hz · %2$s dB</string>
-    <string name="sleep_timer_finish_current_song">Terminer la lecture du titre en cours à la fin du minuteur</string>
     <string name="lyrics_capability_line_syllable">Ligne et syllabe</string>
     <string name="lyrics_capability_line_syllable_unsynced">Ligne, syllabe et non synchronisées</string>
     <string name="lyrics_capability_line_unsynced">Ligne et non synchronisées</string>

@@ -131,7 +131,6 @@
     <string name="lyrics_not_found">Text piesne sa nenašiel</string>
     <string name="sleep_timer">Časovač vypnutia</string>
     <string name="sleep_timer_end_current_song">Koniec aktuálnej skladby</string>
-    <string name="sleep_timer_fade_out">Postupné stlmenie zvuku</string>
     <string name="sleep_timer_fade_out_enabled">Zvuk počas poslednej minúty postupne zoslabne.</string>
     <string name="sleep_timer_remaining">Zostáva: %1$s</string>
     <string name="sleep_timer_cancel">Zrušiť časovač</string>

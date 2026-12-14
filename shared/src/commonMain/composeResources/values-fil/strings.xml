@@ -121,7 +121,6 @@
     <string name="lyrics_not_found">Hindi mahanap ang liriko</string>
     <string name="sleep_timer">Oras ng pagtulog</string>
     <string name="sleep_timer_end_current_song">Sa katapusan ng kanta</string>
-    <string name="sleep_timer_fade_out">I-fade out ang audio</string>
     <string name="sleep_timer_fade_out_enabled">Unti-unting hihina ang audio sa huling minuto.</string>
     <string name="sleep_timer_remaining">Natitira: %1$s</string>
     <string name="sleep_timer_cancel">Kanselahin</string>

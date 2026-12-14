@@ -123,7 +123,6 @@
     <string name="lyrics_not_found">গানের লিরিক পাওয়া যায়নি</string>
     <string name="sleep_timer">স্লীপ টাইমার</string>
     <string name="sleep_timer_end_current_song">বর্তমান গানের শেষে</string>
-    <string name="sleep_timer_fade_out">অডিও ফেড আউট</string>
     <string name="sleep_timer_fade_out_enabled">শেষ ১ মিনিটে অডিও ফেড আউট হবে।</string>
     <string name="sleep_timer_remaining">বাকি: %1$s</string>
     <string name="sleep_timer_cancel">টাইমার বাতিল করুন</string>

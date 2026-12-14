@@ -116,7 +116,6 @@
     <string name="lyrics_not_found">Lirik tidak ditemukan</string>
     <string name="sleep_timer">Waktu tidur</string>
     <string name="sleep_timer_end_current_song">Akhir lagu saat ini</string>
-    <string name="sleep_timer_fade_out">Fade out di menit terakhir</string>
     <string name="sleep_timer_fade_out_enabled">Audio akan pudar selama menit terakhir.</string>
     <string name="sleep_timer_remaining">Tersisa: %1$s</string>
     <string name="sleep_timer_cancel">Batalkan timer</string>
@@ -2134,7 +2133,6 @@
     <string name="linear">Linier</string>
     <string name="sleep_timer_hour">Jam</string>
     <string name="sleep_timer_minute">Menit</string>
-    <string name="sleep_timer_finish_current_song">Stop timer di akhir lagu ketika timer habis</string>
     <string name="sleep_timer_set_default">Atur sebagai default</string>
     <string name="genre">Genre</string>
     <string name="recognize">Kenali</string>

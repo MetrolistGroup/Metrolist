@@ -544,13 +544,11 @@
     <string name="remove_custom_image">カスタム画像を削除</string>
     <string name="playlist_cover_update_failed">プレイリストカバーを更新できませんでした</string>
     <string name="sleep_timer_end_current_song">この曲の最後</string>
-    <string name="sleep_timer_fade_out">最後の1分でフェードアウト</string>
     <string name="sleep_timer_fade_out_enabled">最後の1分間は音声が徐々に小さくなります。</string>
     <string name="sleep_timer_remaining">残り %1$s</string>
     <string name="sleep_timer_cancel">タイマーをキャンセル</string>
     <string name="sleep_timer_hour">時間</string>
     <string name="sleep_timer_minute">分</string>
-    <string name="sleep_timer_finish_current_song">タイマー終了時、この曲の最後で停止</string>
     <string name="sleep_timer_set_default">デフォルトに設定</string>
     <string name="up_next">次に再生</string>
     <string name="queue_loading">キューを読み込み中…</string>

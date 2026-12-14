@@ -123,7 +123,6 @@
     <string name="lyrics_not_found">Sanoitusta ei löytynyt</string>
     <string name="sleep_timer">Uniajastin</string>
     <string name="sleep_timer_end_current_song">Nykyisen kappaleen loppu</string>
-    <string name="sleep_timer_fade_out">Uloshäivytä ääni viimeisen minuutin aikana</string>
     <string name="sleep_timer_fade_out_enabled">Ääni häivytetään ulos viimeisen minuutin aikana.</string>
     <string name="sleep_timer_remaining">Jäljellä: %1$s</string>
     <string name="sleep_timer_cancel">Peru ajastin</string>
@@ -2194,7 +2193,6 @@
     <string name="lyrics_youtube_captions">Youtube-tekstitykset</string>
     <string name="sleep_timer_hour">Tunti</string>
     <string name="sleep_timer_minute">Minuutti</string>
-    <string name="sleep_timer_finish_current_song">Pysäytä ajastin vasta kappaleen lopussa, kun ajastin loppuu</string>
     <string name="sleep_timer_set_default">Aseta oletukseksi</string>
     <string name="lyrics_curated_by">(Lisännyt %1$s)</string>
     <string name="player_canvas_desc">Toista Spotifyn ja Youtuben Canvas-videoita laajennetun soittimen taustana, kun mahdollista. Käyttää enemmän tallennustilaa ja dataa.</string>

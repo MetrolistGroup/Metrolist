@@ -137,7 +137,6 @@
     <string name="lyrics_not_found">Текст песни не найден</string>
     <string name="sleep_timer">Таймер сна</string>
     <string name="sleep_timer_end_current_song">Конец текущей песни</string>
-    <string name="sleep_timer_fade_out">Затухание звука в последнюю минуту</string>
     <string name="sleep_timer_fade_out_enabled">Звук будет плавно затихать в течение последней минуты</string>
     <string name="sleep_timer_remaining">Осталось: %1$s</string>
     <string name="sleep_timer_cancel">Отменить таймер</string>
@@ -2138,7 +2137,6 @@
     <string name="playlist_cover_update_failed">Не удалось обновить обложку альбома</string>
     <string name="sleep_timer_hour">Часы</string>
     <string name="sleep_timer_minute">Минуты</string>
-    <string name="sleep_timer_finish_current_song">Остановить таймер в конце текущей песни, когда время таймера истечет</string>
     <string name="sleep_timer_set_default">Установить по умолчанию</string>
     <string name="player_canvas_desc">Воспроизводить видео из Spotify и YouTube Canvas в фоновом режиме за раскрытым проигрывателем. Это приводит к увеличению объёма используемого места на устройстве и расходу мобильного трафика.</string>
     <string name="disable_animated_artwork_on_mobile_data">Отключить анимированные обложки при использовании мобильных данных</string>

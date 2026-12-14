@@ -123,7 +123,6 @@
     <string name="lyrics_not_found">Songtekst niet gevonden</string>
     <string name="sleep_timer">Slaap timer</string>
     <string name="sleep_timer_end_current_song">Einde van het huidige nummer</string>
-    <string name="sleep_timer_fade_out">Verzacht de muziek</string>
     <string name="sleep_timer_fade_out_enabled">Het geluid wordt tijdens de laatste minuut geleidelijk zachter.</string>
     <string name="sleep_timer_remaining">Resterend: %1$s</string>
     <string name="sleep_timer_cancel">Timer annuleren</string>

@@ -123,7 +123,6 @@
     <string name="lyrics_not_found">लीरिक्स नहीं मिला</string>
     <string name="sleep_timer">सोने की टाइमर</string>
     <string name="sleep_timer_end_current_song">अभी चल रहे गाने के अंत में</string>
-    <string name="sleep_timer_fade_out">ऑडियो धीरे-धीरे कम करें</string>
     <string name="sleep_timer_fade_out_enabled">ऑडियो अंतिम मिनट में धीरे-धीरे कम होगा।</string>
     <string name="sleep_timer_remaining">बचा हुआ: %1$s</string>
     <string name="sleep_timer_cancel">टाइमर को हटाएं</string>

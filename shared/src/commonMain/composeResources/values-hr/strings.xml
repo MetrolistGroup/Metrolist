@@ -130,7 +130,6 @@
     <string name="lyrics_not_found">Tekst pjesama nije pronađen</string>
     <string name="sleep_timer">Spavanje</string>
     <string name="sleep_timer_end_current_song">Kraj trenutačne pjesme</string>
-    <string name="sleep_timer_fade_out">Stišavanje zvuka</string>
     <string name="sleep_timer_fade_out_enabled">Jačina zvuka će se postupno stišavati tokom zadnje minute.</string>
     <string name="sleep_timer_remaining">Preostalo: %1$s</string>
     <string name="sleep_timer_cancel">Otkaži</string>

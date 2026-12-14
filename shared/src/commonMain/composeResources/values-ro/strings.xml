@@ -130,7 +130,6 @@
     <string name="lyrics_not_found">Nu s-au găsit versuri</string>
     <string name="sleep_timer">Temporizator de somn</string>
     <string name="sleep_timer_end_current_song">Sfârșitul melodiei curente</string>
-    <string name="sleep_timer_fade_out">Estompare treptată în ultimul minut</string>
     <string name="sleep_timer_fade_out_enabled">Audioul va fi estompat pe durata ultimului minut</string>
     <string name="sleep_timer_remaining">Rămase: %1$s</string>
     <string name="sleep_timer_cancel">Anulează temporizatorul</string>
@@ -2462,7 +2461,6 @@
     <string name="lyrics_youtube_captions">Subtitrări YouTube</string>
     <string name="sleep_timer_hour">Oră</string>
     <string name="sleep_timer_minute">Minut</string>
-    <string name="sleep_timer_finish_current_song">Oprește redarea la sfârșitul melodiei curente</string>
     <string name="sleep_timer_set_default">Setează ca implicit</string>
     <string name="player_canvas_desc">Redă videoclipurile Canvas de pe Spotify și YouTube în fundalul playerului extins, atunci când sunt disponibile. Utilizează mai mult spațiu de stocare și trafic de date mobile.</string>
     <string name="appearance_floating_bottom_nav">Bară de navigare flotantă</string>

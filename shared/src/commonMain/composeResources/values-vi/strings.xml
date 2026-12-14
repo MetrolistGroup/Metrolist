@@ -544,13 +544,11 @@
     <string name="remove_custom_image">Xóa ảnh tùy chỉnh</string>
     <string name="playlist_cover_update_failed">Không thể cập nhật ảnh bìa danh sách phát</string>
     <string name="sleep_timer_end_current_song">Cuối bài hát hiện tại</string>
-    <string name="sleep_timer_fade_out">Giảm dần âm lượng trong phút cuối</string>
     <string name="sleep_timer_fade_out_enabled">Âm thanh sẽ nhỏ dần trong phút cuối cùng.</string>
     <string name="sleep_timer_remaining">Còn lại: %1$s</string>
     <string name="sleep_timer_cancel">Hủy hẹn giờ</string>
     <string name="sleep_timer_hour">Giờ</string>
     <string name="sleep_timer_minute">Phút</string>
-    <string name="sleep_timer_finish_current_song">Khi hết giờ, dừng ở cuối bài hát hiện tại</string>
     <string name="sleep_timer_set_default">Đặt làm mặc định</string>
     <string name="up_next">Tiếp theo</string>
     <string name="queue_loading">Đang tải hàng đợi…</string>

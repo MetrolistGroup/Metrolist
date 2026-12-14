@@ -137,7 +137,6 @@
     <string name="lyrics_not_found">Nie znaleziono tekstu</string>
     <string name="sleep_timer">Wyłącznik czasowy</string>
     <string name="sleep_timer_end_current_song">Koniec bieżącego utworu</string>
-    <string name="sleep_timer_fade_out">Wyciszaj w ostatniej minucie</string>
     <string name="sleep_timer_fade_out_enabled">Dźwięk będzie stopniowo wyciszany w ciągu ostatniej minuty.</string>
     <string name="sleep_timer_remaining">Pozostało: %1$s</string>
     <string name="sleep_timer_cancel">Zatrzymaj</string>
@@ -2488,7 +2487,6 @@
     <string name="lyrics_capability_line">Wersy</string>
     <string name="lyrics_capability_unsynced">Niesynchronizowany</string>
     <string name="lyrics_youtube_captions">Napisy YouTube</string>
-    <string name="sleep_timer_finish_current_song">Dokończ bieżący utwór po upływie czasu</string>
     <string name="appearance_floating_bottom_nav">Pływający pasek nawigacyjny</string>
     <string name="appearance_floating_bottom_nav_description">Wyświetla pływający pasek nad systemowym obszarem nawigacji. Zawiera sekcje Strona główna, Biblioteka oraz osobny przycisk Szukaj.</string>
     <string name="lyrics_active_by_real_timing">Wyróżniaj tekst według znaczników czasu</string>

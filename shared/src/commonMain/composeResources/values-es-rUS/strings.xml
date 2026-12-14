@@ -130,7 +130,6 @@
     <string name="lyrics_not_found">No se han encontrado letras</string>
     <string name="sleep_timer">Temporizador de apagado</string>
     <string name="sleep_timer_end_current_song">Fin de la canción actual</string>
-    <string name="sleep_timer_fade_out">Desvanecimiento de audio</string>
     <string name="sleep_timer_fade_out_enabled">El audio se desvanecerá durante el minuto final.</string>
     <string name="sleep_timer_remaining">Tiempo restante: %1$s</string>
     <string name="sleep_timer_cancel">Cancelar temporizador</string>

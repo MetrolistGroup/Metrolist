@@ -130,7 +130,6 @@
     <string name="lyrics_not_found">No s’ha trobat la lletra</string>
     <string name="sleep_timer">Temporitzador d’aturada</string>
     <string name="sleep_timer_end_current_song">Fi de la cançó actual</string>
-    <string name="sleep_timer_fade_out">Atenua l’àudio durant l’últim minut</string>
     <string name="sleep_timer_fade_out_enabled">L’àudio s’atenuarà durant l’últim minut.</string>
     <string name="sleep_timer_remaining">Temps restant: %1$s</string>
     <string name="sleep_timer_cancel">Cancel·la el temporitzador</string>
@@ -2229,7 +2228,6 @@
     <string name="lyrics_youtube_captions">Subtítols de YouTube</string>
     <string name="sleep_timer_hour">Hora</string>
     <string name="sleep_timer_minute">Minut</string>
-    <string name="sleep_timer_finish_current_song">Quan s’esgoti el temporitzador, espera que acabi la cançó actual abans d’aturar la reproducció</string>
     <string name="sleep_timer_set_default">Estableix com a predeterminat</string>
     <plurals name="queue_track_count_duration">
         <item quantity="one">%1$d cançó · %2$s</item>

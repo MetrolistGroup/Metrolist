@@ -123,7 +123,6 @@
     <string name="lyrics_not_found">Lyrics nahi mile</string>
     <string name="sleep_timer">Sone ki timer</string>
     <string name="sleep_timer_end_current_song">Chal rahe gaane ka ant</string>
-    <string name="sleep_timer_fade_out">Audio dheere-dheere kam hona</string>
     <string name="sleep_timer_fade_out_enabled">Audio ant ke minute me dheere-dheere kam hoga.</string>
     <string name="sleep_timer_remaining">Bache hue: %1$s</string>
     <string name="sleep_timer_cancel">Timer chhod de</string>

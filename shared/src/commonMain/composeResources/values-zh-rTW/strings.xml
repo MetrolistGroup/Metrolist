@@ -115,7 +115,6 @@
     <string name="lyrics_not_found">沒有歌詞</string>
     <string name="sleep_timer">睡眠定時器</string>
     <string name="sleep_timer_end_current_song">當前歌曲結束</string>
-    <string name="sleep_timer_fade_out">在最後一分鐘淡出音訊</string>
     <string name="sleep_timer_fade_out_enabled">最後一分鐘內聲音將逐漸淡出。</string>
     <string name="sleep_timer_remaining">剩下：%1$s</string>
     <string name="sleep_timer_cancel">取消定時</string>
@@ -676,7 +675,6 @@
     <string name="playlist_cover_update_failed">無法更新播放清單封面</string>
     <string name="sleep_timer_hour">小時</string>
     <string name="sleep_timer_minute">分鐘</string>
-    <string name="sleep_timer_finish_current_song">時間到時，目前歌曲播完後再暫停計時</string>
     <string name="sleep_timer_set_default">設為預設</string>
     <string name="player_canvas_desc">可用時，在擴大播放器背後播放 Spotify 與 YouTube Canvas 影片。會使用更多儲存空間及行動數據。</string>
     <string name="disable_animated_artwork_on_mobile_data">使用行動數據時，停用動態封面</string>

@@ -116,7 +116,6 @@
     <string name="lyrics_not_found">未找到歌词</string>
     <string name="sleep_timer">睡眠定时器</string>
     <string name="sleep_timer_end_current_song">当前歌曲结束</string>
-    <string name="sleep_timer_fade_out">在最后一分钟淡出</string>
     <string name="sleep_timer_fade_out_enabled">音频将在最后一分钟淡出。</string>
     <string name="sleep_timer_remaining">剩余：%1$s</string>
     <string name="sleep_timer_cancel">取消定时</string>
@@ -756,7 +755,6 @@
     <string name="discord_enable_rich_presence">Discord Rich Presence</string>
     <string name="discord_rich_presence">Rich Presence</string>
     <string name="sleep_timer_minute">分钟</string>
-    <string name="sleep_timer_finish_current_song">定时结束时，在当前歌曲结束时停止定时器</string>
     <string name="credits_android_developer">Android 开发者</string>
     <string name="sleep_timer_set_default">设为默认</string>
     <string name="restore_hidden_item_title">再次显示？</string>

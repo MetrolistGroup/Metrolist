@@ -751,7 +751,6 @@
     <string name="queued_song">다운로드 대기열에 추가됨: %1$s</string>
     <string name="devtools_render_backend_description">다시 시작한 후에 적용됩니다. 환경 변수와 JVM 렌더링 API 재정의가 우선합니다. 선택한 백엔드를 초기화할 수 없으면 Skiko가 다른 백엔드로 대체할 수 있습니다.</string>
     <string name="keep_screen_on_both">%1$s + %2$s</string>
-    <string name="sleep_timer_finish_current_song">타이머가 끝나면 현재 노래까지 재생한 뒤 중지</string>
     <string name="cached_audio">캐시된 오디오</string>
     <string name="ai_system_prompt_label">시스템 프롬프트</string>
     <string name="import_provider_youtube_desc">YouTube 또는 YouTube Music 링크에서 공개 재생목록을 가져옵니다</string>
@@ -1017,7 +1016,6 @@
         <item quantity="one">Review %1$s playlist</item>
         <item quantity="other">%1$s 재생목록 검토</item>
     </plurals>
-    <string name="sleep_timer_fade_out">마지막 1분 동안 페이드 아웃</string>
     <string name="recognition_network_error">인식 서비스에 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 시도하세요.</string>
     <string name="device_connect_no_devices">아직 네트워크에서 기기를 찾지 못했습니다.</string>
     <string name="playlist_create_action">만들기</string>

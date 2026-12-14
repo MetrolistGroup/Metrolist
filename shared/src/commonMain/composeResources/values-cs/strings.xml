@@ -137,7 +137,6 @@
     <string name="lyrics_not_found">Text skladby nenalezen</string>
     <string name="sleep_timer">Časovač spánku</string>
     <string name="sleep_timer_end_current_song">Konec současné skladby</string>
-    <string name="sleep_timer_fade_out">Postupné doznívání v poslední minutě</string>
     <string name="sleep_timer_fade_out_enabled">Zvuk se při poslední minutě bude postupně zeslabovat</string>
     <string name="sleep_timer_remaining">Zbývá: %1$s</string>
     <string name="sleep_timer_cancel">Zrušit časovač</string>
@@ -2288,7 +2287,6 @@
     <string name="lyrics_youtube_captions">YouTube titulky</string>
     <string name="sleep_timer_hour">Hodina</string>
     <string name="sleep_timer_minute">Minuta</string>
-    <string name="sleep_timer_finish_current_song">Zastavit časovač na konci aktuální skladby, když časovač skončí</string>
     <string name="sleep_timer_set_default">Nastavit jako výchozí</string>
     <string name="lyrics_curated_by">(předloženo uživatelem %1$s)</string>
     <string name="hide_from_home">Skrýt z Domovské stránky</string>

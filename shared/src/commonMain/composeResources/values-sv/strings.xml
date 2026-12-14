@@ -119,7 +119,6 @@
     <string name="lyrics_not_found">Låttexten hittades inte</string>
     <string name="sleep_timer">Insomningstimer</string>
     <string name="sleep_timer_end_current_song">Slut på den aktuella låten</string>
-    <string name="sleep_timer_fade_out">Tona ut ljudet</string>
     <string name="sleep_timer_fade_out_enabled">Ljudet tonas ner under den sista minuten.</string>
     <string name="sleep_timer_remaining">Återstående: %1$s</string>
     <string name="sleep_timer_cancel">Avbryt timer</string>

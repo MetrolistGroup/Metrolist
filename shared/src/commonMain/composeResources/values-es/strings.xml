@@ -130,7 +130,6 @@
     <string name="lyrics_not_found">No se ha encontrado la letra</string>
     <string name="sleep_timer">Temporizador de apagado</string>
     <string name="sleep_timer_end_current_song">Fin de la canción actual</string>
-    <string name="sleep_timer_fade_out">Atenuar el audio en el último minuto</string>
     <string name="sleep_timer_fade_out_enabled">El audio se atenuará durante el último minuto.</string>
     <string name="sleep_timer_remaining">Tiempo restante: %1$s</string>
     <string name="sleep_timer_cancel">Cancelar temporizador</string>
@@ -2245,7 +2244,6 @@
     <string name="lyrics_youtube_captions">Subtítulos de YouTube</string>
     <string name="sleep_timer_hour">Hora</string>
     <string name="sleep_timer_minute">Minuto</string>
-    <string name="sleep_timer_finish_current_song">Al agotarse el temporizador, detener la reproducción al terminar la canción actual</string>
     <string name="sleep_timer_set_default">Establecer como predeterminado</string>
     <string name="player_canvas_desc">Reproduce vídeos Canvas de Spotify y YouTube detrás del reproductor expandido cuando estén disponibles. Consume más almacenamiento y datos móviles.</string>
     <string name="disable_animated_artwork_on_mobile_data">Desactivar las ilustraciones animadas cuando se utiliza datos móviles</string>

@@ -123,7 +123,6 @@
     <string name="lyrics_not_found">Lyrics nicht gefunden</string>
     <string name="sleep_timer">Schlaf-Timer</string>
     <string name="sleep_timer_end_current_song">Ende des aktuellen Songs</string>
-    <string name="sleep_timer_fade_out">Ab der letzten Minute ausblenden</string>
     <string name="sleep_timer_fade_out_enabled">Audio wird während der letzten Minute langsam ausgeblendet.</string>
     <string name="sleep_timer_remaining">Verbleibend: %1$s</string>
     <string name="sleep_timer_cancel">Timer abbrechen</string>
@@ -2171,7 +2170,6 @@
     <string name="lyrics_youtube_captions">Youtube-Untertitel</string>
     <string name="sleep_timer_hour">Stunde</string>
     <string name="sleep_timer_minute">Minute</string>
-    <string name="sleep_timer_finish_current_song">Timer beim Ende des Aktuellen Songs stoppen, wenn Timer endet</string>
     <string name="sleep_timer_set_default">Als Standard festlegen</string>
     <string name="lyrics_plus_lighter">Aufhellend</string>
     <string name="lyrics_plus_lighter_desc">Lyrics auf flüssigen Hintergründen mit dem aufhellenden Mischmodus heller darstellen</string>
