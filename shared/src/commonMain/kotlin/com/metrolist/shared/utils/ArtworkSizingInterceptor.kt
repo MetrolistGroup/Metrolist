@@ -70,6 +70,15 @@ class ArtworkSizingInterceptor(
                 } else {
                     emptyList()
                 }
+
+            fun keepLargerFallback(candidate: SuccessResult) {
+                val current = cachedFallback
+                if (current == null ||
+                    maxOf(candidate.image.width, candidate.image.height) > maxOf(current.image.width, current.image.height)
+                ) {
+                    cachedFallback = candidate
+                }
+            }
             for (candidate in memoryCandidates) {
                 val cached =
                     chain
@@ -83,11 +92,10 @@ class ArtworkSizingInterceptor(
                         ).proceed()
                 if (cached is SuccessResult) {
                     if (!needsSourceRefresh(cached)) return cached
-                    cachedFallback = cached
-                    break
+                    keepLargerFallback(cached)
                 }
             }
-            if (cachedFallback == null && request.diskCachePolicy.readEnabled && loader.diskCache != null) {
+            if (request.diskCachePolicy.readEnabled && loader.diskCache != null) {
                 for (candidate in candidates) {
                     if (candidate in memoryCandidates) continue
                     val onDisk =
@@ -107,8 +115,7 @@ class ArtworkSizingInterceptor(
                             ).proceed()
                     if (cached is SuccessResult) {
                         if (!needsSourceRefresh(cached)) return cached
-                        cachedFallback = cached
-                        break
+                        keepLargerFallback(cached)
                     }
                 }
             }
@@ -169,9 +176,15 @@ class ArtworkSizingInterceptor(
         val loader = imageLoader()
         if (result.dataSource == DataSource.MEMORY_CACHE) {
             val value = result.memoryCacheKey?.let { loader.memoryCache?.get(it) }
-            return value != null && value.image === result.image && value.extras[VERIFIED_ARTWORK_SOURCE] == source
+            if (value != null && value.image === result.image && value.extras[VERIFIED_ARTWORK_SOURCE] == source) {
+                return true
+            }
+            if (!result.request.diskCachePolicy.readEnabled) return false
         }
-        val key = result.diskCacheKey ?: return false
+        val key =
+            result.diskCacheKey
+                ?: (result.request.data as? String)?.takeIf { result.dataSource == DataSource.MEMORY_CACHE }
+                ?: return false
         val cache = loader.diskCache ?: return false
         val verified =
             withContext(Dispatchers.IO) {

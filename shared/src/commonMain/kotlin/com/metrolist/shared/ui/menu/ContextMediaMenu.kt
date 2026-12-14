@@ -229,7 +229,7 @@ private class SecondaryClickElement(
         node.onClick = onClick
     }
 
-    override fun equals(other: Any?): Boolean = other is SecondaryClickElement && onClick == other.onClick
+    override fun equals(other: Any?): Boolean = other is SecondaryClickElement && onClick === other.onClick
 
     override fun hashCode(): Int = onClick.hashCode()
 

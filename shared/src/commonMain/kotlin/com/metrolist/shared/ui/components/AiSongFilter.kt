@@ -14,7 +14,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.navigation.LocalContentObscured
 import com.metrolist.shared.ui.navigation.LocalRootContentActive
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun SearchSuggestions.visibleRecommendations(): List<YTItem> {
@@ -40,10 +40,12 @@ internal fun isHiddenByAiLabel(id: String): Boolean {
     if (!LocalRootContentActive.current || LocalContentObscured.current) return false
     val visualWork = LocalVisualWorkActive.current
     LaunchedEffect(id, visualWork) {
-        // Skip rows that scroll past before the user stops.
-        delay(300)
-        visualWork.first { it }
-        AiSongLabels.checkVisibleSong(id)
+        visualWork.collectLatest { visible ->
+            if (!visible) return@collectLatest
+            // Skip rows that scroll past before the user stops.
+            delay(300)
+            AiSongLabels.checkVisibleSong(id)
+        }
     }
     return false
 }

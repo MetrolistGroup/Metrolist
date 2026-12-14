@@ -92,7 +92,7 @@ internal class PressOfferElement(
         node.onPress = onPress
     }
 
-    override fun equals(other: Any?): Boolean = other is PressOfferElement && onPress == other.onPress
+    override fun equals(other: Any?): Boolean = other is PressOfferElement && onPress === other.onPress
 
     override fun hashCode(): Int = onPress.hashCode()
 

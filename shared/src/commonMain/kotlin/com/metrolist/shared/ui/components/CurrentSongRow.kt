@@ -51,7 +51,7 @@ fun animateCurrentSongColors(
     val spec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
     LaunchedEffect(isCurrent, spec) {
         val target = if (isCurrent) 1f else 0f
-        if (progress.targetValue != target) {
+        if (progress.value != target) {
             progress.animateTo(target, spec)
         }
     }

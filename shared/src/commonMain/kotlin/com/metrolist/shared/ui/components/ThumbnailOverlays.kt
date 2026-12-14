@@ -92,7 +92,7 @@ fun animatedCurrentSongArtworkShape(
     val progressState = remember { Animatable(if (initialCurrent) 1f else 0f) }
     LaunchedEffect(isCurrent, spec) {
         val target = if (isCurrent) 1f else 0f
-        if (progressState.targetValue != target) {
+        if (progressState.value != target) {
             progressState.animateTo(target, spec)
         }
     }

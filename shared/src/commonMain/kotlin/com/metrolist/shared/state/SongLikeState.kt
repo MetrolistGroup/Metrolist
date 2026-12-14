@@ -31,6 +31,8 @@ import com.metrolist.shared.viewmodels.LIBRARY_REFRESH_TTL_MILLIS
 import com.metrolist.shared.youtube.logging.YtLogger
 import kotlinx.atomicfu.atomic
 import kotlinx.atomicfu.locks.ReentrantLock
+import kotlinx.atomicfu.locks.SynchronizedObject
+import kotlinx.atomicfu.locks.synchronized
 import kotlinx.atomicfu.locks.withLock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -144,6 +146,8 @@ object SongLikeState {
     internal var dislikedSongIdsState by mutableStateOf(_dislikedSongIds.value)
         private set
 
+    private val dislikedSongIdsLock = SynchronizedObject()
+
     private fun setRemotePreview(preview: Map<String, SongItem>?) {
         mutableRemotePreview.value = preview
         Snapshot.withMutableSnapshot { remotePreviewState = preview }
@@ -154,9 +158,12 @@ object SongLikeState {
         Snapshot.withMutableSnapshot { likedSongIdsState = ids }
     }
 
-    private fun setDislikedSongIds(ids: Set<String>) {
-        _dislikedSongIds.value = ids
-        Snapshot.withMutableSnapshot { dislikedSongIdsState = ids }
+    private fun updateDislikedSongIds(transform: (Set<String>) -> Set<String>) {
+        synchronized(dislikedSongIdsLock) {
+            val updated = transform(_dislikedSongIds.value)
+            _dislikedSongIds.value = updated
+            Snapshot.withMutableSnapshot { dislikedSongIdsState = updated }
+        }
     }
 
     fun initialize() = Unit
@@ -203,7 +210,7 @@ object SongLikeState {
                 customOrderUpdates = emptyMap()
                 _likedSongRecency.value = loadLikedSongRecency()
                 updateLikedSongs(loadLikedSongs())
-                setDislikedSongIds(loadDislikedSongIds())
+                updateDislikedSongIds { loadDislikedSongIds() }
             }
         }
 
@@ -884,7 +891,7 @@ object SongLikeState {
             updateLikedSongs(_likedSongsFlow.value.filterNot { it.id == song.id })
             saveLikedSongs()
 
-            setDislikedSongIds(_dislikedSongIds.value + song.id)
+            updateDislikedSongIds { it + song.id }
             saveDislikedSongIds()
             BlockedContent.rememberDislikedSong(song)
             syncDislike(song.id, disliked = true)
@@ -903,14 +910,15 @@ object SongLikeState {
     fun removeDislike(
         songId: String,
         sync: Boolean = true,
-    ): Boolean {
-        if (songId.isBlank() || !isDisliked(songId)) return false
-        setDislikedSongIds(_dislikedSongIds.value - songId)
-        saveDislikedSongIds()
-        BlockedContent.unblockSong(songId)
-        if (sync) syncDislike(songId, disliked = false)
-        return true
-    }
+    ): Boolean =
+        remoteSyncGate.withLock {
+            if (songId.isBlank() || !isDisliked(songId)) return@withLock false
+            updateDislikedSongIds { it - songId }
+            saveDislikedSongIds()
+            BlockedContent.unblockSong(songId)
+            if (sync) syncDislike(songId, disliked = false)
+            true
+        }
 
     internal fun voteObservationRevision(): Long = voteRevision.value
 
@@ -927,7 +935,7 @@ object SongLikeState {
             if (pending[id] == SongVote.DISLIKE) pending.remove(id)
             when (vote) {
                 SongVote.DISLIKE -> {
-                    setDislikedSongIds(_dislikedSongIds.value + id)
+                    updateDislikedSongIds { it + id }
                     if (BlockedContent.songs().none { it.id == id && it.title != id }) {
                         (_likedSongsFlow.value.firstOrNull { it.id == id } ?: dislikedSongs[id])
                             ?.let(BlockedContent::rememberDislikedSong)
