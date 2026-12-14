@@ -4302,6 +4302,8 @@
     <string name="thumbnail">Thumbnail</string>
     <!-- Translators: Label for miniplayer in the mini player. -->
     <string name="miniplayer">Miniplayer</string>
+    <string name="pin_miniplayer_on_hyprland">Keep miniplayer visible across workspaces</string>
+    <string name="pin_miniplayer_on_hyprland_description">Pin the floating window on Hyprland the next time you open the miniplayer</string>
     <!-- Translators: Empty-state message for no track playing in the mini player and player menu. -->
     <string name="no_track_playing">Not playing</string>
     <!-- Translators: Imperative action label for enter focus mode in the mini player. -->

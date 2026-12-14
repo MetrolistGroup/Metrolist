@@ -57,14 +57,12 @@ internal fun ObserveHyprlandRenderVisibility(
     window: JFrame,
     onVisibilityChanged: (Boolean) -> Unit,
 ) {
-    val instance = System.getenv("HYPRLAND_INSTANCE_SIGNATURE")?.takeIf(String::isNotBlank) ?: return
-    val runtime = System.getenv("XDG_RUNTIME_DIR")?.takeIf(String::isNotBlank) ?: return
+    val socket = hyprlandCommandSocket() ?: return
     val scope = rememberCoroutineScope()
-    DisposableEffect(window, instance, runtime, onVisibilityChanged) {
+    DisposableEffect(window, socket, onVisibilityChanged) {
         val title = AtomicReference(window.title)
         val listener = PropertyChangeListener { title.set(window.title) }
         window.addPropertyChangeListener("title", listener)
-        val socket = Path.of(runtime, "hypr", instance, ".socket.sock")
         val events = socket.resolveSibling(".socket2.sock")
         val pid = ProcessHandle.current().pid()
         var retainedFrame: HyprlandRetainedFrame? = null
@@ -217,18 +215,98 @@ internal fun hyprlandEventAffectsVisibility(line: String): Boolean =
         else -> false
     }
 
+internal fun hyprlandCommandSocket(): Path? {
+    val instance = System.getenv("HYPRLAND_INSTANCE_SIGNATURE")?.takeIf(String::isNotBlank) ?: return null
+    val runtime = System.getenv("XDG_RUNTIME_DIR")?.takeIf(String::isNotBlank) ?: return null
+    return Path.of(runtime, "hypr", instance, ".socket.sock")
+}
+
+internal fun supportsHyprlandMiniplayerPin(): Boolean {
+    val socket = hyprlandCommandSocket() ?: return false
+    // Sandboxed launches can inherit the compositor environment without access to its socket.
+    return try {
+        Json.parseToJsonElement(readHyprlandResponse(socket, "j/clients")) is JsonArray
+    } catch (_: Exception) {
+        false
+    }
+}
+
+private fun findHyprlandClient(
+    clientsJson: String,
+    pid: Long,
+    title: String,
+): JsonObject? {
+    val clients = Json.parseToJsonElement(clientsJson) as? JsonArray ?: return null
+    return clients.mapNotNull { it as? JsonObject }.singleOrNull {
+        it["pid"]?.jsonPrimitive?.longOrNull == pid && it["title"]?.jsonPrimitive?.contentOrNull == title
+    }
+}
+
+private val hyprlandWindowAddress = Regex("0x[0-9a-fA-F]+")
+
+internal suspend fun pinHyprlandMiniplayer(
+    socket: Path,
+    title: String,
+) = withContext(Dispatchers.IO) {
+    val pid = ProcessHandle.current().pid()
+    try {
+        repeat(15) {
+            val client = findHyprlandClient(readHyprlandResponse(socket, "j/clients"), pid, title)
+            if (client == null || client["mapped"]?.jsonPrimitive?.booleanOrNull != true) {
+                delay(100)
+                return@repeat
+            }
+
+            if (client["pinned"]?.jsonPrimitive?.booleanOrNull != false) return@withContext
+            val address = client["address"]?.jsonPrimitive?.contentOrNull ?: return@withContext
+            if (!hyprlandWindowAddress.matches(address)) return@withContext
+            val floating = client["floating"]?.jsonPrimitive?.booleanOrNull ?: return@withContext
+            val window = "address:$address"
+
+            fun enable(action: String): Boolean {
+                val command = "dispatch hl.dsp.window.$action({window=\"$window\", action=\"enable\"})"
+                return readHyprlandResponse(socket, command).trim() == "ok"
+            }
+
+            if (!floating && !enable("float") && readHyprlandResponse(socket, "dispatch setfloating $window").trim() != "ok") {
+                return@withContext
+            }
+            if (enable("pin")) return@withContext
+
+            fun stillUnpinned(): Boolean {
+                val current = findHyprlandClient(readHyprlandResponse(socket, "j/clients"), pid, title) ?: return false
+                return current["address"]?.jsonPrimitive?.contentOrNull == address &&
+                    current["mapped"]?.jsonPrimitive?.booleanOrNull == true &&
+                    current["floating"]?.jsonPrimitive?.booleanOrNull == true &&
+                    current["pinned"]?.jsonPrimitive?.booleanOrNull == false
+            }
+
+            // Legacy pin toggles the state. Recheck the window and correct one intervening toggle.
+            if (stillUnpinned()) {
+                repeat(2) {
+                    ensureActive()
+                    if (readHyprlandResponse(socket, "dispatch pin $window").trim() != "ok" || !stillUnpinned()) {
+                        return@withContext
+                    }
+                }
+            }
+            return@withContext
+        }
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: Exception) {
+        // The miniplayer still works if the compositor socket closes or rejects a request.
+    }
+}
+
 internal fun hyprlandWindowVisible(
     clientsJson: String,
     monitorsJson: String,
     pid: Long,
     title: String,
 ): Boolean? {
-    val clients = Json.parseToJsonElement(clientsJson) as? JsonArray ?: return null
     val monitors = Json.parseToJsonElement(monitorsJson) as? JsonArray ?: return null
-    val client =
-        clients.mapNotNull { it as? JsonObject }.singleOrNull {
-            it["pid"]?.jsonPrimitive?.longOrNull == pid && it["title"]?.jsonPrimitive?.contentOrNull == title
-        } ?: return null
+    val client = findHyprlandClient(clientsJson, pid, title) ?: return null
     if (client["mapped"]?.jsonPrimitive?.booleanOrNull != true) return null
     if (client["hidden"]?.jsonPrimitive?.booleanOrNull == true) return false
     val pinned = client["pinned"]?.jsonPrimitive?.booleanOrNull ?: return null

@@ -78,6 +78,7 @@ val ExpressiveMiniPlayerArtworkPlaybackKey = "expressiveMiniPlayerArtworkPlaybac
 val ExpressiveMiniPlayerCookieArtworkKey = "expressiveMiniPlayerCookieArtwork"
 val ExpressiveMiniPlayerShapeMotionKey = "expressiveMiniPlayerShapeMotion"
 val GlobalLyricsOffsetMsKey = "globalLyricsOffsetMs"
+val PinMiniplayerOnHyprlandKey = "pinMiniplayerOnHyprland"
 val ShowLyricsOnPlayerKey = "showLyricsOnPlayer"
 val PlayerActionsAtBottomKey = "playerActionsAtBottom"
 val MonochromePlayerControlsKey = "monochromePlayerControls"
