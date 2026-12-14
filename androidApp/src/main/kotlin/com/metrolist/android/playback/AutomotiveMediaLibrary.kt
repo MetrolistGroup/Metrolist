@@ -456,7 +456,7 @@ internal class AutomotiveMediaLibrary(
                 homeItems = emptyList()
                 homeLoadedAtMs = 0L
             }
-            if (isNetworkConnected() && (homeItems.isEmpty() || nowMs() - homeLoadedAtMs >= SEARCH_CACHE_TTL_MS)) {
+            if (isNetworkConnected() && (homeItems.isEmpty() || nowMs() - homeLoadedAtMs >= HOME_CACHE_TTL_MS)) {
                 try {
                     val items =
                         repository
@@ -2457,6 +2457,9 @@ internal class AutomotiveMediaLibrary(
         const val SEARCH_LIMIT = 100
         const val MAX_CACHED_SEARCHES = 32
         const val SEARCH_CACHE_TTL_MS = 2 * 60 * 1000L
+
+        // Home only changes a few times a day; refetching it every two minutes made the car wait on weak mobile data.
+        const val HOME_CACHE_TTL_MS = 30 * 60 * 1000L
         const val MAX_REMOTE_PLAYLIST_PAGES = 100
         const val MAX_QUEUE_CONTEXT_SONGS = 2_000
         const val MAX_FOLDER_TITLES = 500
