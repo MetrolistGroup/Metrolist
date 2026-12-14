@@ -67,6 +67,7 @@ import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.model.moveSelection
 import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.playback.DESKTOP_PRELOAD_MIN_POSITION_MS
+import com.metrolist.shared.playback.IncompleteCachedAudioException
 import com.metrolist.shared.playback.MusicPlayer
 import com.metrolist.shared.playback.MusicQueue
 import com.metrolist.shared.playback.MusicQueueSnapshot
@@ -1694,6 +1695,9 @@ object PlayerState {
                             currentTrack ?: return@collect
                         }
                 val videoId = track.id
+                if (failure.cause is IncompleteCachedAudioException) {
+                    withContext(Dispatchers.IO) { runCatching { SongCacheManager.removeSongsFromCache(setOf(videoId)) } }
+                }
                 if (!PlaybackRecoveryPolicy.canRecover(failure)) {
                     reportPlayerError(failure.message, failure.cause, failure)
                     handleTerminalPlaybackFailure(failure.category)

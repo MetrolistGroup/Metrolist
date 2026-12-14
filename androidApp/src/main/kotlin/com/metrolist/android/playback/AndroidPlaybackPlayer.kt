@@ -65,6 +65,9 @@ interface AndroidPlaybackPlayer {
     val latestQueuePlaybackRequestId: Long
     val onEOFPlaybackInstance: SharedFlow<Long>
     val streamFailure: SharedFlow<AndroidPlaybackRecoveryRequest>
+
+    /** Video ids whose cached audio ended before its duration after playback had already moved to another item. */
+    val incompleteCachedAudio: SharedFlow<String>
     val shuffleEnabled: StateFlow<Boolean>
     val isShuffleEnabled: Boolean get() = shuffleEnabled.value
     val playbackInstanceId: StateFlow<Long>
