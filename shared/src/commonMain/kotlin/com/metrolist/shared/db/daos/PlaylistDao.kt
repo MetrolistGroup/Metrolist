@@ -373,14 +373,14 @@ interface PlaylistDao {
     @Query(
         """
         SELECT * FROM playlist WHERE id = :copyId
-        OR (isEditable AND name = :name COLLATE NOCASE AND id NOT GLOB '${PlaylistEntity.IMPORTED_COPY_PREFIX}*'
+        OR (isEditable AND name = :legacyName COLLATE NOCASE AND id NOT GLOB '${PlaylistEntity.IMPORTED_COPY_PREFIX}*'
             AND ((:browseId IS NULL AND browseId IS NULL) OR (isLocal AND browseId = :browseId)))
         ORDER BY id = :copyId DESC, rowId LIMIT 1
         """,
     )
     suspend fun findImportedPlaylistCopy(
         copyId: String?,
-        name: String,
+        legacyName: String?,
         browseId: String?,
     ): PlaylistEntity?
 

@@ -119,6 +119,7 @@ data class ForeignLibrary(
     val plays: List<ForeignPlay>,
     val artists: List<ForeignBookmark>,
     val albums: List<ForeignBookmark>,
+    val profileId: String? = null,
 )
 
 data class ForeignImportSummary(
@@ -231,11 +232,14 @@ private fun SQLiteConnection.readInnerTune(tables: Map<String, Set<String>>): Fo
     }
     val playlists =
         rows("SELECT * FROM playlist") { row ->
+            val id = row.text("id")
+            val browseId = row.text("browseId").playlistBrowseId()?.takeIf { row.long("isLocal") != 1L }
             ForeignPlaylist(
                 name = row.text("name").orEmpty(),
-                browseId = row.text("browseId").playlistBrowseId()?.takeIf { row.long("isLocal") != 1L },
-                songIds = members[row.text("id")].orEmpty(),
+                browseId = browseId,
+                songIds = members[id].orEmpty(),
                 isEditable = row.long("isEditable") == 1L,
+                sourceLocalId = id?.takeIf { browseId == null && it.isNotBlank() },
                 description = row.text("description")?.takeIf(String::isNotBlank),
                 createdAt = row.long("createdAt") ?: row.long("createDate"),
                 updatedAt = row.long("lastUpdateTime"),
@@ -398,14 +402,15 @@ private fun SQLiteConnection.readViMusic(
         rows("SELECT * FROM ${n.playlist}") { row ->
             val editable = (row.long("isEditable") ?: row.long("editable"))?.let { it == 1L }
             val id = row.long("id")
+            val browseId = row.text(n.browseId).playlistBrowseId()
             ForeignPlaylist(
                 name = row.text("name").orEmpty(),
-                browseId = row.text(n.browseId).playlistBrowseId(),
+                browseId = browseId,
                 songIds = members[id].orEmpty(),
                 isEditable = editable != false,
                 // ViMusic has no editable column and keeps every playlist, even YouTube imports, as a local copy.
                 localCopy = editable == null,
-                sourceLocalId = id?.toString()?.takeIf { editable == null },
+                sourceLocalId = id?.toString()?.takeIf { editable == null || browseId == null },
                 thumbnailUrl = row.text("thumbnail").remoteArtwork(),
             )
         }
@@ -492,10 +497,13 @@ private fun SQLiteConnection.readKreate3(): ForeignLibrary {
     }
     val playlists =
         rows("SELECT * FROM user_playlist WHERE user_id = ?1 AND origin IN ('LOCAL', 'YOUTUBE')", userId) { row ->
+            val id = row.long("playlist_id")
+            val browseId = row.text("remote_id").playlistBrowseId()?.takeIf { row.text("origin") == "YOUTUBE" }
             ForeignPlaylist(
                 name = row.text("name").orEmpty(),
-                browseId = row.text("remote_id").playlistBrowseId()?.takeIf { row.text("origin") == "YOUTUBE" },
-                songIds = members[row.long("playlist_id")].orEmpty(),
+                browseId = browseId,
+                songIds = members[id].orEmpty(),
+                sourceLocalId = id?.toString()?.takeIf { browseId == null },
                 createdAt = row.long("created_at"),
                 updatedAt = row.long("updated_at"),
                 thumbnailUrl = row.text("thumbnail").remoteArtwork(),
@@ -532,6 +540,7 @@ private fun SQLiteConnection.readKreate3(): ForeignLibrary {
         plays,
         saved("artist", "follow_since"),
         saved("album", "bookmarked_at"),
+        profileId = userId,
     )
 }
 
@@ -781,10 +790,12 @@ suspend fun MusicDatabase.importForeignLibrary(
             val name = source.name.trim().ifEmpty { source.browseId ?: return@forEach }
             val songIds = source.songIds.filter(imported::contains)
             val remoteId = source.browseId.takeUnless { source.localCopy }
-            val copyId = source.localCopyId(library.family)
+            val copyId = source.localCopyId(library)
             val existing =
                 if (remoteId == null) {
-                    val copy = dao.findImportedPlaylistCopy(copyId, name, source.browseId)
+                    // A name match alone cannot establish which profile owns a playlist.
+                    val legacyName = name.takeIf { library.profileId == null }
+                    val copy = dao.findImportedPlaylistCopy(copyId, legacyName, source.browseId)
                     if (copy != null && copy.id == copyId && (!copy.isLocal || !copy.isEditable)) return@forEach
                     // A legacy row has no source row ID and can only represent one copy.
                     copy?.takeIf { copyId == null || it.id == copyId || matchedLegacyCopies.add(it.id) }
@@ -896,12 +907,16 @@ private fun ForeignSong.toSongItem() =
 
 private fun Long.timestamp(): LocalDateTime = Instant.fromEpochMilliseconds(this).toLocalDateTime(TimeZone.UTC)
 
-private fun ForeignPlaylist.localCopyId(family: ForeignLibraryFamily): String? {
+private fun ForeignPlaylist.localCopyId(library: ForeignLibrary): String? {
     val id = sourceLocalId ?: return null
-    // Replay IDs survive renames. SQLite row IDs can recur in unrelated databases.
+    val family = library.family
+    // Numeric row IDs can recur in unrelated databases.
+    val numericRowId =
+        family == ForeignLibraryFamily.VIMUSIC || family == ForeignLibraryFamily.SIMPMUSIC || family == ForeignLibraryFamily.KREATE
     val key =
         when {
-            family == ForeignLibraryFamily.BITCHORD -> "$family:$id"
+            library.profileId != null -> "$family:profile:${library.profileId}:$id"
+            !numericRowId -> "$family:$id"
             browseId != null -> "$family:$id:youtube:$browseId"
             else -> "$family:$id:local:${name.trim()}"
         }

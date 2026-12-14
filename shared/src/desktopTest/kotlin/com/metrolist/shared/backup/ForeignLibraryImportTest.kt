@@ -310,6 +310,7 @@ class ForeignLibraryImportTest {
                     "CREATE TABLE playback_history (id INTEGER, user_id TEXT, song_id TEXT, created_at INTEGER, time_spent INTEGER)",
                     "INSERT INTO user VALUES ('old',1,2), ('current',3,NULL)",
                     "INSERT INTO song VALUES ('aaaaaaaaaaa','YOUTUBE','Song',180,NULL,1,'MPREalbum'),('bbbbbbbbbbb','LOCAL','File',90,NULL,0,NULL)",
+                    "INSERT INTO song VALUES ('ccccccccccc','YOUTUBE','Second',120,NULL,0,NULL)",
                     "INSERT INTO user_song VALUES ('old','aaaaaaaaaaa','Private',NULL,NULL,-1),('current','aaaaaaaaaaa','Mine',NULL,NULL,1234)",
                     "INSERT INTO artist VALUES ('UCartist','YOUTUBE','Artist',NULL)",
                     "INSERT INTO user_artist VALUES ('old','UCartist','Private',NULL,100),('current','UCartist',NULL,NULL,200)",
@@ -317,20 +318,50 @@ class ForeignLibraryImportTest {
                     "INSERT INTO album VALUES ('MPREalbum','YOUTUBE','Record',NULL,2025)",
                     "INSERT INTO user_album VALUES ('current','MPREalbum',NULL,NULL,300)",
                     "INSERT INTO user_playlist VALUES ('old',1,'Private','LOCAL',NULL),('current',2,'List','YOUTUBE','VLPLlist')",
+                    "INSERT INTO user_playlist VALUES ('current',3,'Mix','LOCAL',NULL),('current',4,'Mix','LOCAL',NULL)",
                     "INSERT INTO song_playlist_map VALUES (2,'aaaaaaaaaaa',0)",
+                    "INSERT INTO song_playlist_map VALUES (3,'aaaaaaaaaaa',0),(3,'ccccccccccc',1),(4,'ccccccccccc',0),(4,'aaaaaaaaaaa',1)",
                     "INSERT INTO playback_history VALUES (1,'old','aaaaaaaaaaa',3000,10),(2,'current','aaaaaaaaaaa',4000,45)",
                 ),
             )
         val library = read(source)
-        val song = library.songs.single()
+        val song = library.songs.single { it.id == "aaaaaaaaaaa" }
         assertEquals("Mine", song.title)
         assertTrue(song.liked)
         assertEquals("Artist", song.artists.single().name)
         assertEquals("Record", song.albumName)
         assertEquals(200L, library.artists.single().bookmarkedAt)
         assertEquals(300L, library.albums.single().bookmarkedAt)
-        assertEquals(ForeignPlaylist("List", "PLlist", listOf(song.id)), library.playlists.single())
+        assertEquals(ForeignPlaylist("List", "PLlist", listOf(song.id)), library.playlists.single { it.browseId != null })
         assertEquals(ForeignPlay(song.id, 4000, 45000), library.plays.single())
+        runBlocking {
+            withDestination { database ->
+                val dao = database.dao()
+                val existing = PlaylistEntity(name = "Mix", isLocal = true)
+                dao.insert(existing)
+                database.importForeignLibrary(library) {}
+                database.importForeignLibrary(library.copy(playlists = library.playlists.reversed())) {}
+                val copies = dao.allPlaylists().first().filter { it.isLocal && it.id != existing.id }
+                assertEquals(listOf("Mix", "Mix"), copies.map { it.name })
+                assertEquals(
+                    setOf(listOf("aaaaaaaaaaa", "ccccccccccc"), listOf("ccccccccccc", "aaaaaaaaaaa")),
+                    copies.map { playlistSongIds(database, it.id) }.toSet(),
+                )
+
+                // Another profile's backup can reuse a numeric playlist ID.
+                JdbcSQLiteDriver().open(source.absolutePath).use { connection ->
+                    connection.execSQL("UPDATE user SET active_since = 4 WHERE id = 'old'")
+                    connection.execSQL("UPDATE user_playlist SET user_id = 'old' WHERE playlist_id = 3")
+                    connection.execSQL("DELETE FROM song_playlist_map WHERE playlist_id = 3 AND position = 1")
+                }
+                database.importForeignLibrary(read(source)) {}
+                assertTrue(playlistSongIds(database, existing.id).isEmpty())
+                val mixes = dao.allPlaylists().first().filter { it.name == "Mix" && it.id != existing.id }
+                assertEquals(3, mixes.size)
+                val other = mixes.single { mix -> copies.none { it.id == mix.id } }
+                assertEquals(listOf(song.id), playlistSongIds(database, other.id))
+            }
+        }
     }
 
     @Test
