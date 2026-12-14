@@ -1340,6 +1340,8 @@
     <string name="android_auto_pinned_playlist_mode_desc">Choose how pinned driving playlists start</string>
     <!-- Translators: Imperative action label for play in order in the Android Auto settings. -->
     <string name="android_auto_play_in_order">Play in order</string>
+    <!-- Translators: Option for pinned playlist mode in the Android Auto settings. Tapping a pinned playlist opens its track list instead of starting playback. -->
+    <string name="android_auto_show_tracks">Show tracks</string>
     <!-- Translators: Option or section label for no playlists in the Android Auto settings. -->
     <string name="android_auto_no_playlists">No playlists are available.</string>
     <!-- Translators: Option or section label for local playlist in the Android Auto settings. -->

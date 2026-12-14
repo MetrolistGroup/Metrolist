@@ -577,6 +577,17 @@ internal class AutomotiveMediaLibrary(
         if (parentId == AutomotiveMediaIds.ROOT) {
             return AutomotivePaging.page(rootChildren(rootBrowsableOnly, rootChildLimit), page, pageSize)
         }
+        // Pins keep the stored playlist ID. Synced playlists browse through their YouTube folder, as in Library, so queues keep paging.
+        AutomotiveMediaIds.localPlaylistId(parentId)?.let { playlistId ->
+            val libraryId =
+                database
+                    .dao()
+                    .playlist(playlistId)
+                    .first()
+                    ?.playlist
+                    ?.let(::automotiveStoredPlaylistMediaId)
+            if (libraryId != null && libraryId != parentId) return children(libraryId, page, pageSize)
+        }
 
         AutomotiveMediaIds.youtubePlaylistId(parentId)?.let { playlistId ->
             return remotePlaylistChildren(playlistId, page, pageSize).also { items ->
@@ -2248,16 +2259,21 @@ internal class AutomotiveMediaLibrary(
     }
 
     private fun pinnedPlaylist(playlist: AutomotivePinnedPlaylist): MediaItem {
+        val mode = Settings.shared.androidAutoPinnedPlaylistPlaybackMode
+        // Showing tracks reuses the Library folder, so paging, shuffle and back navigation match Library.
+        val folderId = pinnedPlaylistFolderId(playlist).takeIf { mode == AutomotivePinnedPlaylistPlaybackMode.SHOW_TRACKS }
         val mediaId =
-            when (playlist.source) {
-                AutomotivePlaylistSource.LOCAL -> AutomotiveMediaIds.pinnedLocalPlaylist(playlist.id)
-                AutomotivePlaylistSource.YOUTUBE -> AutomotiveMediaIds.pinnedYoutubePlaylist(playlist.id)
-                AutomotivePlaylistSource.AUTO -> AutomotiveMediaIds.pinnedAutoPlaylist(playlist.id)
-            }
+            folderId
+                ?: when (playlist.source) {
+                    AutomotivePlaylistSource.LOCAL -> AutomotiveMediaIds.pinnedLocalPlaylist(playlist.id)
+                    AutomotivePlaylistSource.YOUTUBE -> AutomotiveMediaIds.pinnedYoutubePlaylist(playlist.id)
+                    AutomotivePlaylistSource.AUTO -> AutomotiveMediaIds.pinnedAutoPlaylist(playlist.id)
+                }
         val subtitle =
-            when (Settings.shared.androidAutoPinnedPlaylistPlaybackMode) {
+            when (mode) {
                 AutomotivePinnedPlaylistPlaybackMode.IN_ORDER -> context.getString(R.string.android_auto_play_in_order)
                 AutomotivePinnedPlaylistPlaybackMode.SHUFFLE -> context.getString(R.string.shuffle)
+                AutomotivePinnedPlaylistPlaybackMode.SHOW_TRACKS -> null
             }
         val title = pinnedPlaylistTitle(playlist)
         return MediaItem
@@ -2282,8 +2298,8 @@ internal class AutomotiveMediaLibrary(
                             ),
                         ),
                     ).setMediaType(MediaMetadata.MEDIA_TYPE_PLAYLIST)
-                    .setIsBrowsable(false)
-                    .setIsPlayable(true)
+                    .setIsBrowsable(folderId != null)
+                    .setIsPlayable(folderId == null)
                     .setExtras(
                         Bundle().apply {
                             putInt(
@@ -2297,7 +2313,31 @@ internal class AutomotiveMediaLibrary(
                         },
                     ).build(),
             ).build()
+            .also { if (folderId != null) cacheMediaItem(it) }
     }
+
+    private fun pinnedPlaylistFolderId(playlist: AutomotivePinnedPlaylist): String? =
+        when (playlist.source) {
+            AutomotivePlaylistSource.LOCAL -> {
+                AutomotiveMediaIds.localPlaylist(playlist.id)
+            }
+
+            AutomotivePlaylistSource.YOUTUBE -> {
+                AutomotiveMediaIds.youtubePlaylist(playlist.id)
+            }
+
+            AutomotivePlaylistSource.AUTO -> {
+                when (AutomotiveAutoPlaylist.fromId(playlist.id)) {
+                    AutomotiveAutoPlaylist.LIKED -> AutomotiveMediaIds.LIKED
+                    AutomotiveAutoPlaylist.DOWNLOADED -> AutomotiveMediaIds.DOWNLOADS
+                    AutomotiveAutoPlaylist.TOP -> AutomotiveMediaIds.TOP
+                    AutomotiveAutoPlaylist.CACHED -> AutomotiveMediaIds.CACHED
+                    AutomotiveAutoPlaylist.UPLOADED -> AutomotiveMediaIds.UPLOADED
+                    AutomotiveAutoPlaylist.PODCASTS -> AutomotiveMediaIds.PODCASTS
+                    null -> null
+                }
+            }
+        }
 
     private fun folder(
         mediaId: String,

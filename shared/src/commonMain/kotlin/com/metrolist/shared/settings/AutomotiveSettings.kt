@@ -51,6 +51,7 @@ data class AutomotivePinnedPlaylist(
 enum class AutomotivePinnedPlaylistPlaybackMode {
     IN_ORDER,
     SHUFFLE,
+    SHOW_TRACKS,
 }
 
 private val automotiveSettingsJson = Json { ignoreUnknownKeys = true }
