@@ -148,7 +148,8 @@ jobs:
         run: |
           $versionArgs = @()
           if ('${{ inputs.test-signing }}' -eq 'true') {
-            $version = (Get-Content ./gradle.properties | Select-String '^appVersion=').Line.Split('=')[1]
+            $version = $env:ORG_GRADLE_PROJECT_appVersion
+            if (!$version) { throw 'Signing requires an app version' }
             $versionArgs = @("-p:Version=$version", "-p:InformationalVersion=$version", "-p:IncludeSourceRevisionInInformationalVersion=false")
           }
           dotnet publish metro-wv2-helper/metro-wv2-helper.csproj --configuration Release --runtime win-x64 --self-contained true --output desktopApp/src/desktopMain/resources/windows -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false -p:PublishReadyToRun=true @versionArgs
@@ -167,7 +168,9 @@ jobs:
             :desktopApp:prepareNativeImage --no-daemon --no-build-cache --no-configuration-cache
 
       - name: Trace Windows startup when a desktop is available
-        if: github.event_name == 'workflow_dispatch' && runner.os == 'Windows'
+        # Signing must use the same checked-in reachability metadata as release tags.
+        # The diagnostic JVM trace changes the native image inputs on interactive runners.
+        if: github.event_name == 'workflow_dispatch' && runner.os == 'Windows' && !inputs.test-signing
         shell: bash
         run: |
           python scripts/desktop_smoke.py "$NATIVE_WORK/classpath.txt" \

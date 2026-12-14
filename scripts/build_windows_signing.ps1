@@ -10,6 +10,7 @@ $helper = 'metro-wv2-helper.exe'
 $architectures = @('x64', 'arm64')
 $kit = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.*\x64\makeappx.exe" |
     Sort-Object { [version]$_.Directory.Parent.Name } -Descending | Select-Object -First 1
+if (!$kit) { throw 'Windows SDK MakeAppx.exe is missing' }
 $sdk = $kit.DirectoryName
 
 function Get-LoginHelper([string]$Directory) {
@@ -17,12 +18,46 @@ function Get-LoginHelper([string]$Directory) {
     if ($files.Count -ne 1 -or !(Test-Path "$($files[0].FullName).sha256" -PathType Leaf)) {
         throw "Expected one login helper and checksum in $Directory"
     }
-    return $files[0].FullName
+    $path = $files[0].FullName
+    if ((Get-FileHash $path -Algorithm SHA256).Hash -ne (Get-Content "$path.sha256" -Raw).Trim()) {
+        throw "Login helper checksum mismatch in $Directory"
+    }
+    return $path
 }
 
 function Invoke-SdkTool([string]$Tool, [string[]]$Arguments) {
     & "$sdk\$Tool.exe" @Arguments
     if ($LASTEXITCODE -ne 0) { throw "$Tool failed with exit code $LASTEXITCODE" }
+}
+
+function Confirm-Executables([string]$Directory) {
+    $expected = @{
+        $installer = 0x8664
+        'x64/Metrolist.exe' = 0x8664
+        "x64/$helper" = 0x8664
+        'arm64/Metrolist.exe' = 0xAA64
+        "arm64/$helper" = 0xAA64
+    }
+    $root = (Resolve-Path $Directory).Path
+    $files = @(Get-ChildItem $root -File -Recurse -Force)
+    if ($files.Count -ne $expected.Count) { throw "Expected five executables in $root" }
+    foreach ($file in $files) {
+        $name = [IO.Path]::GetRelativePath($root, $file.FullName).Replace('\', '/')
+        if (!$expected.ContainsKey($name)) { throw "Unexpected file: $name" }
+        $info = $file.VersionInfo
+        Write-Host "${name}: $($info.ProductName) $($info.ProductVersion)"
+        if ($info.ProductName -cne 'Metrolist' -or $info.ProductVersion -cne $version) {
+            throw "Unexpected product metadata for $name"
+        }
+        $reader = [IO.BinaryReader]::new($file.OpenRead())
+        try {
+            $reader.BaseStream.Position = 0x3c
+            $reader.BaseStream.Position = $reader.ReadUInt32()
+            if ($reader.ReadUInt32() -ne 0x4550 -or $reader.ReadUInt16() -ne $expected[$name]) {
+                throw "Invalid PE header or wrong architecture for $name"
+            }
+        } finally { $reader.Dispose() }
+    }
 }
 
 if ($Step -eq 'stage') {
@@ -37,13 +72,7 @@ if ($Step -eq 'stage') {
         Copy-Item "apps/$arch/Metrolist.exe" "unsigned/$arch"
         Copy-Item (Get-LoginHelper "apps/$arch") "unsigned/$arch"
     }
-    foreach ($file in Get-ChildItem unsigned -Recurse -File) {
-        $info = $file.VersionInfo
-        Write-Host "$($file.FullName): $($info.ProductName) $($info.ProductVersion)"
-        if ($info.ProductName -cne 'Metrolist' -or $info.ProductVersion -cne $version) {
-            throw "Unexpected product metadata for $file"
-        }
-    }
+    Confirm-Executables 'unsigned'
     return
 }
 
@@ -53,24 +82,18 @@ $certificate = (Get-AuthenticodeSignature "signed/$installer").SignerCertificate
 if ($certificate.Thumbprint -ne $thumbprint) { throw 'Unexpected SignPath test certificate' }
 
 function Confirm-Signature([string]$Path) {
-    $result = Invoke-SdkTool 'signtool' @('verify', '/pa', '/v', $Path)
-    $result | Out-Host
-    if (!($result -match $thumbprint)) { throw "Unexpected signer for $Path" }
+    Invoke-SdkTool 'signtool' @('verify', '/pa', '/v', $Path)
+    $signature = Get-AuthenticodeSignature -LiteralPath $Path
+    if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Thumbprint -ne $thumbprint) {
+        throw "Invalid signature or unexpected signer for $Path ($($signature.Status))"
+    }
 }
 
 function New-Msix([string]$Arch) {
     $app = "apps/$Arch"
     $publisher = [Security.SecurityElement]::Escape($certificate.Subject)
     $language = (Get-UICulture).Name
-    New-Item -ItemType Directory "$app/Assets" | Out-Null
-    $icon = [Drawing.Image]::FromFile("$PWD/desktopApp/src/desktopMain/resources/logo.png")
-    try {
-        foreach ($size in 44, 50, 150) {
-            $bitmap = [Drawing.Bitmap]::new($icon, $size, $size)
-            try { $bitmap.Save("$PWD/$app/Assets/Logo$size.png", [Drawing.Imaging.ImageFormat]::Png) }
-            finally { $bitmap.Dispose() }
-        }
-    } finally { $icon.Dispose() }
+    Copy-Item msix-assets "$app/Assets" -Recurse
     @"
 <Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
          xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
@@ -103,6 +126,7 @@ $store.Open('ReadWrite')
 try {
     $store.Add($certificate)
     if ($Step -eq 'package') {
+        Confirm-Executables 'signed'
         Confirm-Signature "signed/$installer"
         New-Item -ItemType Directory test-packages, msix, bundle | Out-Null
         Copy-Item "signed/$installer" test-packages
@@ -122,9 +146,11 @@ try {
     } else {
         Confirm-Signature "signed-bundle/$bundle"
         Copy-Item "signed-bundle/$bundle" test-packages
-        Get-ChildItem test-packages -File | Sort-Object Name | ForEach-Object {
+        $lines = Get-ChildItem test-packages/* -File -Exclude SHA256SUMS | Sort-Object Name | ForEach-Object {
             "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant())  $($_.Name)"
-        } | Set-Content test-packages/SHA256SUMS -Encoding ascii
+        }
+        if ($lines.Count -ne 4) { throw 'Expected the installer, two portable ZIPs and the bundle' }
+        Set-Content test-packages/SHA256SUMS -Value (($lines -join "`n") + "`n") -Encoding ascii -NoNewline
     }
 } finally {
     $store.Remove($certificate)

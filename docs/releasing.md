@@ -28,6 +28,8 @@ Stable releases and nightly prereleases ship Linux x64 and Windows x64 as native
 
 Run [Build Desktop](../.github/workflows/build-desktop.yml) with `windows-test-signing` enabled on a trusted branch with a numeric `appVersion`. This dispatch uses GitHub-hosted runners and the repository secret `SIGNPATH_API_TOKEN`. It leaves stable and nightly releases unchanged.
 
+The x64 signing build uses the same checked-in Native Image metadata as release tags and runs the strict packaged launch checks. Use the native tester dispatch to collect an extra JVM startup trace on an interactive Windows runner.
+
 The `metrolist` project uses the `test-signing` policy. The `windows-binaries` configuration signs the installer and both architectures of the launcher and login helper. The [packaging script](../scripts/build_windows_signing.ps1) checks the test certificate, updates the helper checksums and builds the portable ZIPs. It then builds a separate test MSIX identity for x64 and ARM64. The `windows-msix` configuration signs the combined bundle. When replacing the test certificate, verify its thumbprint in SignPath and update the pin in the script.
 
 The run summary links both signing requests. The `windows-test-signed` artifact contains the installer, two ZIPs, the bundle and SHA256SUMS for four days. The test certificate is self-signed. Never publish these files as releases. The installer targets the corresponding GitHub release, so use the ZIPs or bundle to exercise the test-signed apps.

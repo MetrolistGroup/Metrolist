@@ -138,6 +138,11 @@ def main():
 
     if os_name == "Windows":
         write_windows_ico()
+        if assets := os.environ.get("MSIX_ASSETS_DIR"):
+            directory = Path(assets)
+            directory.mkdir(parents=True, exist_ok=True)
+            for size in (44, 50, 150):
+                make_icon(size).save(directory / f"Logo{size}.png")
     elif os_name == "Darwin":
         write_macos_icns()
 

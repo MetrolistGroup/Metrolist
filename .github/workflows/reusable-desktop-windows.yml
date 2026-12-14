@@ -3,10 +3,10 @@ name: Desktop Windows
 on:
   workflow_call:
     inputs:
-      test-signing:
-        description: Build on GitHub runners with version metadata for SignPath
-        default: false
-        type: boolean
+      test-signing-version:
+        description: Build on GitHub runners with this product version for SignPath
+        default: ''
+        type: string
       run-verification:
         description: Run tests and launch checks, disabled only after the release gate succeeds
         required: false
@@ -60,7 +60,7 @@ jobs:
   package:
     name: ${{ matrix.arch }} ZIP
     # Blacksmith has no Windows ARM64 runners; GitHub's native one avoids cross-building the runtime and launcher.
-    runs-on: ${{ matrix.arch == 'arm64' && (inputs.test-signing && 'windows-11-arm' || vars.WINDOWS_ARM64_RUNNER || 'windows-11-arm') || (inputs.test-signing && 'windows-2025' || 'blacksmith-4vcpu-windows-2025') }}
+    runs-on: ${{ matrix.arch == 'arm64' && (inputs.test-signing-version && 'windows-11-arm' || vars.WINDOWS_ARM64_RUNNER || 'windows-11-arm') || (inputs.test-signing-version && 'windows-2025' || 'blacksmith-4vcpu-windows-2025') }}
     timeout-minutes: ${{ matrix.arch == 'arm64' && 60 || 30 }}
     strategy:
       fail-fast: false
@@ -68,6 +68,7 @@ jobs:
       matrix:
         arch: ${{ fromJSON(inputs.architectures) }}
     env:
+      SIGNING_VERSION: ${{ inputs.test-signing-version }}
       PACKAGE_ZIP: dist/${{ matrix.arch == 'arm64' && 'Metrolist-Desktop-Windows-arm64.zip' || 'Metrolist-Desktop-Windows.zip' }}
     steps:
       - name: Check out repository
@@ -160,8 +161,8 @@ jobs:
           }
           $output = "../desktopApp/src/desktopMain/resources/windows"
           $versionArgs = @()
-          if ('${{ inputs.test-signing }}' -eq 'true') {
-            $version = (Get-Content ../gradle.properties | Select-String '^appVersion=').Line.Split('=')[1]
+          if ($env:SIGNING_VERSION) {
+            $version = $env:SIGNING_VERSION
             $versionArgs = @("-p:Version=$version", "-p:InformationalVersion=$version", "-p:IncludeSourceRevisionInInformationalVersion=false")
           }
           dotnet publish "metro-wv2-helper.csproj" --configuration Release --runtime win-${{ matrix.arch }} --self-contained true --output $output -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false -p:PublishReadyToRun=true @versionArgs
@@ -215,6 +216,25 @@ jobs:
         with:
           sentry-auth-token: ${{ secrets.SENTRY_AUTH_TOKEN }}
           source-revision: ${{ github.sha }}
+
+      - name: Align the ARM64 launcher version before package checks
+        if: inputs.test-signing-version != '' && matrix.arch == 'arm64'
+        shell: pwsh
+        run: |
+          npm ci --prefix scripts/build_windows_launcher --ignore-scripts --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { throw 'Failed to install Windows resource tools' }
+          $launcher = "$env:RUNNER_TEMP/Metrolist.exe"
+          $archive = [IO.Compression.ZipFile]::Open((Resolve-Path $env:PACKAGE_ZIP).Path, 'Update')
+          try {
+            $entry = $archive.GetEntry('Metrolist.exe')
+            [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $launcher, $true)
+            node scripts/build_windows_launcher/version.mjs $launcher
+            if ($LASTEXITCODE -ne 0) { throw 'Failed to prepare ARM64 launcher version' }
+            $entry.Delete()
+            [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $launcher, 'Metrolist.exe') | Out-Null
+          } finally {
+            $archive.Dispose()
+          }
 
       - name: Verify Windows portable package
         shell: pwsh
