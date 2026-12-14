@@ -3,7 +3,8 @@ package com.metrolist.shared.settings
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-const val MAX_AUTOMOTIVE_PINNED_PLAYLISTS = 6
+// Large head units fit more than six tiles, and the Home tab scrolls (Metrolist #6197).
+const val MAX_AUTOMOTIVE_PINNED_PLAYLISTS = 12
 
 @Serializable
 enum class AutomotivePlaylistSource {

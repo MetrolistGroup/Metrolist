@@ -822,7 +822,7 @@ internal class AndroidQueueCoordinator(
     private fun canBootstrapRecommendations(): Boolean =
         recommendationLockedSessionId != queueSessionId &&
             radioSeedLockedSessionId != queueSessionId &&
-            shouldBootstrapQueueRecommendations(isFiniteQueue, Settings.shared.autoLoadMore, playlistPage?.hasMore == true)
+            shouldBootstrapQueueRecommendations(isExplicitRadioQueue, Settings.shared.autoLoadMore, playlistPage?.hasMore == true)
 
     fun selectQueueChip(chipId: String) {
         if (AndroidDeviceConnect.manager.remote.isFollowing || AndroidListenTogetherManager.isGuestPlaybackLocked) return
@@ -1304,7 +1304,7 @@ internal class AndroidQueueCoordinator(
             return
         }
 
-        if (isFiniteQueue && !Settings.shared.autoLoadMore) {
+        if (!isExplicitRadioQueue && !Settings.shared.autoLoadMore) {
             player.skipToNext()
             return
         }

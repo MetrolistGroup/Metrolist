@@ -179,11 +179,13 @@ internal data class AutoLoadMoreTrigger(
     val shouldLoadMore: Boolean,
 )
 
+// With automatic additions off, only a radio the user started on purpose keeps growing:
+// a tapped song plays alone (Metrolist #5531).
 internal fun shouldBootstrapQueueRecommendations(
-    finiteQueue: Boolean,
+    explicitRadioQueue: Boolean,
     autoLoadMore: Boolean,
     hasMorePlaylistPages: Boolean,
-): Boolean = !hasMorePlaylistPages && (!finiteQueue || autoLoadMore)
+): Boolean = !hasMorePlaylistPages && (explicitRadioQueue || autoLoadMore)
 
 internal fun hasUpcomingQueuedTracks(
     queue: List<SongItem>,

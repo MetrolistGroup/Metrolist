@@ -28,6 +28,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -130,6 +131,8 @@ import com.metrolist.shared.viewmodels.HomePaginationTrigger
 import com.metrolist.shared.viewmodels.HomeViewModel.HomeUiState
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
+
+private val SpotifyCardSize = 140.dp
 
 enum class HomeShelfStyle {
     CAROUSEL,
@@ -629,8 +632,10 @@ internal fun DefaultHomeShelf(
     onPlaySongs: ((List<SongItem>) -> Unit)? = null,
 ) {
     val isVideoShelf = shelf.style != HomeShelfStyle.SPEED_DIAL && !shelf.compactRows && shelf.items.isVideoShelf()
+    // Spotify-style shortcuts open the page without a section title.
+    val showHeader = !(shelf.style == HomeShelfStyle.SPEED_DIAL && !isLandscape && !isWide)
     Column(Modifier.fillMaxWidth()) {
-        HomeShelfHeader(
+        if (showHeader) HomeShelfHeader(
             shelf,
             shuffleLabel,
             if (isVideoShelf) onVideoItemClick else onItemClick,
@@ -674,6 +679,16 @@ internal fun DefaultHomeShelf(
                     isPlaying,
                     isItemEnabled,
                     isWide,
+                )
+            }
+
+            HomeShelfStyle.SPEED_DIAL if !isLandscape && !isWide -> {
+                HomeShortcutGrid(
+                    items = shelf.items,
+                    onItemClick = onSpeedDialItemClick ?: onItemClick,
+                    onItemLongClick = onSpeedDialItemLongClick,
+                    currentSongId = currentSongId,
+                    isItemEnabled = isItemEnabled,
                 )
             }
 
@@ -809,6 +824,32 @@ private fun HomeCarouselShelf(
     isWide: Boolean = false,
 ) {
     val imageSize = CarouselItemSize
+    if (!isWide) {
+        // Phones scroll a plain row of equal cards, as in Spotify, instead of the multi-browse carousel.
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            items(shelf.items) { item ->
+                CarouselItem(
+                    item,
+                    SpotifyCardSize,
+                    SpotifyCardSize,
+                    false,
+                    isItemEnabled,
+                    onItemClick,
+                    onItemLongClick,
+                    onArtistClick,
+                    onAlbumClick,
+                    onPlayAlbum,
+                    currentSongId,
+                    isPlaying,
+                )
+            }
+        }
+        return
+    }
     val state = rememberCarouselState { shelf.items.size }
     DesktopHorizontalScrollControls(state) {
         // Material 3 1.13 defaults to one item per fling; keep capped momentum with snapping.
