@@ -169,7 +169,7 @@
     <string name="persistent_queue">Fila persistente</string>
     <string name="persistent_queue_desc">Restaurar a sua última fila quando a aplicação inicia</string>
     <string name="auto_load_more">Carregar mais músicas automaticamente</string>
-    <string name="auto_load_more_desc">Adicionar automaticamente músicas parecidas às filas de rádio e de misturas quando estiverem perto do fim</string>
+    <string name="auto_load_more_desc">Continuar com músicas parecidas quando a fila acaba. Desligado, a música que tocas toca sozinha; um rádio que inicias continua</string>
     <string name="skip_silence">Ignorar silêncio</string>
     <string name="audio_normalization">Normalização de som</string>
     <string name="auto_skip_next_on_error">Avançar automaticamente para a música seguinte se ocorrer algum erro</string>

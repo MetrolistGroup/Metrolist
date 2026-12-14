@@ -2359,7 +2359,7 @@ class MusicService :
                 CastQueueReplacementResult.REMOTE -> {
                     streamRecoveryVideoId = null
                     streamRecoveryBudget = null
-                    if ((!queueCoordinator.isFiniteQueue || Settings.shared.autoLoadMore) &&
+                    if ((queueCoordinator.explicitRadioQueue || Settings.shared.autoLoadMore) &&
                         queueCoordinator.recommendationBootstrapJob == null
                     ) {
                         bootstrapRecommendations(queueCoordinator.recommendationSeedSongId ?: request.song.id)
@@ -2748,7 +2748,7 @@ class MusicService :
         if (stagedShouldCommit != null) return true
         syncPlayback.onLocalTrackLoaded()
         AndroidDeviceConnect.manager.remote.localStateChanged(trackChanged = true)
-        if ((!queueCoordinator.isFiniteQueue || Settings.shared.autoLoadMore) && queueCoordinator.recommendationBootstrapJob == null) {
+        if ((queueCoordinator.explicitRadioQueue || Settings.shared.autoLoadMore) && queueCoordinator.recommendationBootstrapJob == null) {
             bootstrapRecommendations(queueCoordinator.recommendationSeedSongId ?: request.song.id)
         }
         return true
