@@ -411,6 +411,7 @@ internal class AutomotiveMediaLibrary(
             songQueueParents.clear()
             likedQueueContexts.clear()
             mediaItems.evictAll()
+            folderTitles.evictAll()
             invalidateSearchResults()
         }
         val source = likedQueueSource()
