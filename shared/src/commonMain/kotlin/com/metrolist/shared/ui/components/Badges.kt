@@ -43,11 +43,14 @@ import org.jetbrains.compose.resources.stringResource
 val LocalDownloadedSongIds = compositionLocalOf<Set<String>> { emptySet() }
 
 @Composable
-fun ExplicitBadge(modifier: Modifier = Modifier) {
+fun ExplicitBadge(
+    modifier: Modifier = Modifier,
+    tint: Color = Color.Unspecified,
+) {
     Icon(
         imageVector = SongStatusIcons.Explicit,
         contentDescription = stringResource(Res.string.explicit),
-        tint = Color.Unspecified,
+        tint = tint,
         modifier = modifier.offset(y = 1.dp).size(13.dp),
     )
 }
