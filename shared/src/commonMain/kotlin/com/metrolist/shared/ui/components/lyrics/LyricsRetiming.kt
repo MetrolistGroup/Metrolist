@@ -334,6 +334,22 @@ internal class LyricsSyncEngine(
             updateByLookAhead(currentTimeMs, shouldFollowPlayback, isWordByWord, forceScroll, seekGeneration)
         }
 
+    private fun wordScrollLeadMs(gapMs: Long): Long {
+        val gap = gapMs.coerceIn(SCROLL_LEAD_GAP_MIN_MS, SCROLL_LEAD_GAP_MAX_MS)
+        val t = (gap - SCROLL_LEAD_GAP_MIN_MS).toFloat() / (SCROLL_LEAD_GAP_MAX_MS - SCROLL_LEAD_GAP_MIN_MS).toFloat()
+        return (SCROLL_LEAD_MIN_MS + t * (SCROLL_LEAD_MAX_MS - SCROLL_LEAD_MIN_MS)).roundToLong()
+    }
+
+    private fun initialLineOffsetMs(currentTimeMs: Long): Long {
+        // A newly opened view has no previous frame to supply the current line's look-ahead.
+        val index = getItemIndexAtTime(currentTimeMs, currentTimeMs, startHintIndex = -1)
+        val line = items.getOrNull(index) ?: return DEFAULT_SUGGESTED_LINE_OFFSET_MS
+        if (line.isGap || currentTimeMs >= line.endTimeMs) return DEFAULT_SUGGESTED_LINE_OFFSET_MS
+        val next = items.getOrNull(index + 1)
+        val gap = if (next != null && !next.isGap) next.startTimeMs - line.endTimeMs else -1L
+        return -(wordScrollLeadMs(gap) + PRE_CENTER_STAGGER_LEAD_MS)
+    }
+
     private fun updateByLookAhead(
         currentTimeMs: Long,
         shouldFollowPlayback: Boolean,
@@ -384,7 +400,7 @@ internal class LyricsSyncEngine(
         lastWordByWord = isWordByWord
 
         if (isReset) {
-            suggestedLineOffsetMs = DEFAULT_SUGGESTED_LINE_OFFSET_MS
+            suggestedLineOffsetMs = if (isWordByWord) initialLineOffsetMs(currentTimeMs) else DEFAULT_SUGGESTED_LINE_OFFSET_MS
             transientLineAdjustmentMs = 0L
             appleScrollDurationMs = DEFAULT_APPLE_SCROLL_DURATION_MS
         }
@@ -561,11 +577,7 @@ internal class LyricsSyncEngine(
                     } else {
                         -1L
                     }
-                val clampedGap = gap.coerceIn(SCROLL_LEAD_GAP_MIN_MS, SCROLL_LEAD_GAP_MAX_MS)
-                val t =
-                    (clampedGap - SCROLL_LEAD_GAP_MIN_MS).toFloat() /
-                        (SCROLL_LEAD_GAP_MAX_MS - SCROLL_LEAD_GAP_MIN_MS).toFloat()
-                val iRound = (SCROLL_LEAD_MIN_MS + t * (SCROLL_LEAD_MAX_MS - SCROLL_LEAD_MIN_MS)).roundToLong()
+                val iRound = wordScrollLeadMs(gap)
                 updateSuggestedLineOffset(-(iRound + PRE_CENTER_STAGGER_LEAD_MS), isReset)
                 appleScrollDurationMs = iRound
                 val noLineFollows = nextItem == null || nextItem.isGap
