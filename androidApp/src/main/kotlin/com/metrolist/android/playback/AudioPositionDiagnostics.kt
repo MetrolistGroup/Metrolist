@@ -13,7 +13,6 @@ import androidx.media3.exoplayer.audio.AudioOutputProvider
 import androidx.media3.exoplayer.audio.AudioTrackAudioOutput
 import androidx.media3.exoplayer.audio.ForwardingAudioOutput
 import androidx.media3.exoplayer.audio.ForwardingAudioOutputProvider
-import java.util.concurrent.atomic.AtomicReference
 
 internal class AudioPositionDiagnostics {
     @Volatile private var audioTrack: AudioTrack? = null
@@ -78,30 +77,17 @@ internal class AudioPositionDiagnostics {
                 val diagnosticOutput =
                     onOutputEvent?.let { DiagnosticAudioOutput(platformOutput, config, it, onOutputSignal = onOutputSignal) }
                         ?: platformOutput
-                // routedDevice walks the audio port list; refresh it only from routing callbacks, not on every position poll.
-                val routeId =
+                val timestampOutput =
                     if (Util.isEncodingLinearPcm(config.encoding) && !config.isOffload && !config.isTunneling) {
-                        AtomicReference(
-                            try {
-                                track.routedDevice?.id
-                            } catch (_: RuntimeException) {
-                                null
-                            },
-                        )
-                    } else {
-                        null
-                    }
-                val output =
-                    if (routeId != null) {
                         TimestampAudioOutput(
                             diagnosticOutput,
                             Util.getPcmFrameSize(config.encoding, track.channelCount),
                             track::getTimestamp,
-                            routeId::get,
                         )
                     } else {
-                        diagnosticOutput
+                        null
                     }
+                val output = timestampOutput ?: diagnosticOutput
                 val active = ActiveOutput(track, config, output)
                 activeOutput = active
                 return object : ForwardingAudioOutput(output) {
@@ -109,10 +95,10 @@ internal class AudioPositionDiagnostics {
                     private val routingListener =
                         AudioRouting.OnRoutingChangedListener {
                             if (!released) {
+                                // Increment before reading routedDevice so a vendor getter failure still invalidates the anchor.
+                                timestampOutput?.onRoutingChanged()
                                 try {
-                                    val device = track.routedDevice
-                                    routeId?.set(device?.id)
-                                    onOutputSignal(device.outputSignal())
+                                    onOutputSignal(track.routedDevice.outputSignal())
                                 } catch (_: RuntimeException) {
                                     // A vendor routing getter must not interrupt playback.
                                 }
