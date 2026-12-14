@@ -2560,6 +2560,7 @@ internal class IosPlaybackController(
     }
 
     private fun stop() {
+        reserveExplicitPlaybackGeneration()
         if (castOwnsPlayback) scope.launch { castManager.stop() }
         flushPodcastProgress()
         cancelDeviceLocalPlayback(clearSelection = true)
