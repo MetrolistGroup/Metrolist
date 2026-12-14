@@ -350,19 +350,19 @@ internal class LyricsSyncEngine(
     }
 
     private fun initialLineOffsetMs(currentTimeMs: Long): Long {
-        // A newly opened view has no previous frame. Include earlier vocals that outlast the latest line.
-        var start = getItemIndexAtTime(currentTimeMs, currentTimeMs, startHintIndex = -1)
-        if (start < 0) return DEFAULT_SUGGESTED_LINE_OFFSET_MS
-        while (start > 0 && latestSourceEndThroughItem[start - 1] > currentTimeMs) start--
-        rawActiveIndices.clear()
-        for (i in start until items.size) {
-            val item = items[i]
-            if (item.startTimeMs > currentTimeMs) break
-            if (currentTimeMs < item.endTimeMs) rawActiveIndices.add(i)
-        }
-        val last = rawActiveIndices.lastOrNull() ?: return DEFAULT_SUGGESTED_LINE_OFFSET_MS
+        // Between lines the running view keeps the preceding group's lead until the next line activates.
+        var last = getItemIndexAtTime(currentTimeMs, currentTimeMs, startHintIndex = -1)
+        if (last < 0) return DEFAULT_SUGGESTED_LINE_OFFSET_MS
+        while (last < items.lastIndex && items[last + 1].startTimeMs <= currentTimeMs) last++
         if (items[last].isGap) return DEFAULT_SUGGESTED_LINE_OFFSET_MS
-        val gap = activeGroupGapMs(items.getOrNull(last + 1))
+        var groupEnd = items[last].endTimeMs
+        var i = last - 1
+        while (i >= 0 && latestSourceEndThroughItem[i] > groupEnd) {
+            groupEnd = max(groupEnd, items[i].endTimeMs)
+            i--
+        }
+        val next = items.getOrNull(last + 1)
+        val gap = if (next != null && !next.isGap) next.startTimeMs - groupEnd else -1L
         return -(wordScrollLeadMs(gap) + PRE_CENTER_STAGGER_LEAD_MS)
     }
 
