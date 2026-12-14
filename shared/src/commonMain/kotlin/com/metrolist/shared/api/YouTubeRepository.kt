@@ -1886,7 +1886,10 @@ class YouTubeRepository(
         }
     }
 
-    suspend fun clearSearchHistory(initialFeedbackTokens: List<String>) = searchOperations.clearSearchHistory(initialFeedbackTokens)
+    suspend fun clearSearchHistory(
+        initialFeedbackTokens: List<String>,
+        onProgress: (Int) -> Unit = {},
+    ) = searchOperations.clearSearchHistory(initialFeedbackTokens, onProgress)
 
     suspend fun searchFiltered(
         query: String,
