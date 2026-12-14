@@ -1,7 +1,9 @@
 package com.metrolist.shared.utils
 
 fun redactDiagnosticText(text: String): String =
-    if (cannotContainSecret(text)) {
+    // Every pattern needs ':', '=', whitespace, three dots or 40 characters; plain values skip the regex passes, which
+    // otherwise cost tens of milliseconds per playback event on slow phones.
+    if (text.length < 40 && text.count { it == '.' } < 3 && text.none { it == ':' || it == '=' || it.isWhitespace() }) {
         text
     } else {
         text
@@ -13,35 +15,6 @@ fun redactDiagnosticText(text: String): String =
             .let(::redactIpv6Addresses)
             .replace(IPV4_PATTERN, "<redacted-ip>")
     }
-
-/**
- * Playback logging redacts every detail value, and most are plain numbers or words. Each pattern below needs
- * ':' or '=', three dots between digits, an auth scheme followed by whitespace, or a 40-character token run.
- */
-private fun cannotContainSecret(text: String): Boolean {
-    var tokenRun = 0
-    var ipDots = 0
-    var hasWhitespace = false
-    for (index in text.indices) {
-        val char = text[index]
-        if (char == ':' || char == '=') return false
-        if (char == '.' && index > 0 && index + 1 < text.length && text[index - 1].isDigit() && text[index + 1].isDigit()) {
-            ipDots++
-            if (ipDots >= 3) return false
-        }
-        if (char.isWhitespace()) {
-            hasWhitespace = true
-            tokenRun = 0
-        } else {
-            tokenRun = if (char.isLetterOrDigit() || char in OPAQUE_TOKEN_SYMBOLS) tokenRun + 1 else 0
-            if (tokenRun >= 40) return false
-        }
-    }
-    return !hasWhitespace || AUTH_SCHEMES.none { text.contains(it, ignoreCase = true) }
-}
-
-private const val OPAQUE_TOKEN_SYMBOLS = "_-+/%"
-private val AUTH_SCHEMES = arrayOf("bearer", "basic", "sapisid")
 
 /** Signed media URLs can hide signatures in both queries and long path segments. */
 fun redactDiagnosticUrl(url: String): String {
