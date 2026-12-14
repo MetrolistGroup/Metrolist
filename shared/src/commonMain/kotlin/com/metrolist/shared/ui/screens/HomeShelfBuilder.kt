@@ -134,7 +134,19 @@ object HomeShelfBuilder {
                                         canonicalHomeItemId(item) !in hiddenItemIds
                                 )
                         }
-                if (uniqueSpeedDial.isNotEmpty()) {
+                // Like Spotify, the shortcuts start with Liked songs and the user's own playlists.
+                val shortcutItems =
+                    (
+                        state.userPlaylists.take(OWN_PLAYLIST_SHORTCUTS).map { playlist ->
+                            PlaylistItem(
+                                id = playlist.id,
+                                title = playlist.name,
+                                thumbnail = playlist.thumbnailUrl,
+                                isEditable = !playlist.isAutoPlaylist,
+                            )
+                        } + uniqueSpeedDial
+                    ).distinctBy(::canonicalHomeItemId)
+                if (shortcutItems.isNotEmpty()) {
                     text.speedDial
                         .trim()
                         .lowercase()
@@ -144,7 +156,7 @@ object HomeShelfBuilder {
                         HomeShelf(
                             key = "speed_dial",
                             title = text.speedDial,
-                            items = uniqueSpeedDial,
+                            items = shortcutItems,
                             style = HomeShelfStyle.SPEED_DIAL,
                             rows = 3,
                             speedDialPinnedIds = state.speedDialPinnedIds,
@@ -664,3 +676,5 @@ private fun HomeSection.toHomeShelf(
         excludedItemIds = excludedItemIds,
     )
 }
+
+private const val OWN_PLAYLIST_SHORTCUTS = 4
