@@ -683,7 +683,7 @@
     <string name="track_transition_fade_desc"></string>
     <string name="settings_content_country"></string>
     <string name="failed_to_load_logs"></string>
-    <string name="music_video_quality" tools:ignore="MissingTranslation"></string>
+    <string name="music_video_quality" tools:ignore="MissingTranslation">Якість музичного відео</string>
     <string name="lyrics_romanization_larger_text"></string>
     <string name="playback_error_no_music_video"></string>
     <string name="spotify_webview_not_writable"></string>
@@ -784,7 +784,7 @@
     <string name="history_also_delete_from_youtube"></string>
     <string name="device_connect_forget_message"></string>
     <string name="suggested_to_host"></string>
-    <string name="music_video_resolution_current" tools:ignore="MissingTranslation"></string>
+    <string name="music_video_resolution_current" tools:ignore="MissingTranslation">Зараз грає</string>
     <string name="explicit_only"></string>
     <string name="lastfm_connect_title"></string>
     <string name="tray_settings"></string>
@@ -847,7 +847,7 @@
     <string name="language_bulgarian"></string>
     <string name="menu_redo"></string>
     <string name="density_extra_large"></string>
-    <string name="podcasts"></string>
+    <string name="podcasts">Подкасти</string>
     <string name="library_cached_songs"></string>
     <string name="content_filters_filtering"></string>
     <string name="spotify_import_error_sign_in_failed"></string>
@@ -936,7 +936,7 @@
     <string name="speed_dial"></string>
     <string name="theme_palette_monochrome"></string>
     <string name="canvas"></string>
-    <string name="download_location"></string>
+    <string name="download_location">Розташування завантаження</string>
     <string name="itag"></string>
     <string name="device_connect_account_mismatch"></string>
     <string name="appearance_mini_player_type"></string>
@@ -950,7 +950,7 @@
     <string name="choose_youtube_channel_description"></string>
     <string name="tray_hide_window"></string>
     <string name="all"></string>
-    <string name="song_cache_location"></string>
+    <string name="song_cache_location">Розташування кешу пісень</string>
     <string name="login_window_closed_unfinished"></string>
     <string name="ai_provider_group_gateways"></string>
     <string name="desktop_minimize_to_tray"></string>
@@ -1030,11 +1030,11 @@
     <string name="backup_restore_import_desc"></string>
     <string name="settings_localization"></string>
     <string name="device_connect_unshareable_queue"></string>
-    <string name="settings_history_playlists_desc"></string>
+    <string name="settings_history_playlists_desc">Створення щотижневих і щомісячних плейлистів на основі історії прослуховувань. Вони оновлюються автоматично та з’являються у вашій бібліотеці.</string>
     <string name="updates_date"></string>
     <string name="listenbrainz_description"></string>
     <string name="import_provider_apple_music_desc"></string>
-    <string name="clear_all_downloads_dialog"></string>
+    <string name="clear_all_downloads_dialog">Видалити всі завантажені аудіофайли?</string>
     <string name="menu_library"></string>
     <string name="select_track_by_artist"></string>
     <string name="menu_sign_in"></string>
@@ -1104,7 +1104,7 @@
     <string name="token_login"></string>
     <string name="app_logs"></string>
     <string name="playlist_update_failed"></string>
-    <string name="music_video_cache" tools:ignore="MissingTranslation"></string>
+    <string name="music_video_cache" tools:ignore="MissingTranslation">Кеш музичних відео</string>
     <string name="delete_selected_count"></string>
     <string name="stored_sort_last_used"></string>
     <string name="menu_show_lyrics"></string>
@@ -1127,12 +1127,12 @@
     <string name="import_notification_channel_name"></string>
     <string name="ai_translation_trigger_automatic_description"></string>
     <string name="lastfm_logged_in_as"></string>
-    <string name="disable_animated_artwork_on_mobile_data_desc"></string>
+    <string name="disable_animated_artwork_on_mobile_data_desc">Показувати статичні обкладинки в мобільній мережі, навіть якщо анімація збережена в кеші</string>
     <string name="app_font_applied"></string>
     <string name="unlike"></string>
     <string name="spotify_login_ready"></string>
     <string name="album_load_error"></string>
-    <string name="downloads"></string>
+    <string name="downloads">Завантаження</string>
     <string name="listen_together_leave"></string>
     <string name="menu_exit_full_screen"></string>
     <string name="menu_add_to_playlist"></string>
@@ -1189,7 +1189,7 @@
     <string name="clear_recent_from_searches_question"></string>
     <string name="import_notification_partial"></string>
     <string name="video_stats_mv_source"></string>
-    <string name="music_video_quality_desc" tools:ignore="MissingTranslation"></string>
+    <string name="music_video_quality_desc" tools:ignore="MissingTranslation">Роздільна здатність за замовчуванням для музичних відео</string>
     <string name="audio_boost"></string>
     <string name="ai_setup_daily_hint"></string>
     <string name="statistics_calendar_mode"></string>
@@ -1215,7 +1215,7 @@
     <string name="playback_error_track_unavailable"></string>
     <string name="shortcut_toggle_shortcuts"></string>
     <string name="select_songs">Оберіть пісні</string>
-    <string name="youtube_playlists"></string>
+    <string name="youtube_playlists">YouTube плейлисти</string>
     <string name="no_recognized_songs_yet"></string>
     <string name="advanced"></string>
     <string name="repeat"></string>
@@ -1274,7 +1274,7 @@
     <string name="cd_playback_position"></string>
     <string name="playback_unable_to_play_queued_track"></string>
     <string name="sleep_label"></string>
-    <string name="song_cache_location_shared_media"></string>
+    <string name="song_cache_location_shared_media">Спільна медіатека</string>
     <string name="shortcut_open_settings"></string>
     <string name="mini_player_progress_overlay"></string>
     <string name="settings_diagnostic_logging_description"></string>
@@ -1361,7 +1361,7 @@
     <string name="listen_together_log_server_error"></string>
     <string name="clearing_signin_session"></string>
     <string name="menu_about_metrolist"></string>
-    <string name="song_cache_location_internal_desc"></string>
+    <string name="song_cache_location_internal_desc">Приховано в сховищі програми</string>
     <string name="about_play_favorite_song"></string>
     <string name="download_not_found"></string>
     <string name="playback_error_unable_to_play_link"></string>
@@ -1376,11 +1376,11 @@
     <string name="recognize_nearby_music"></string>
     <string name="import_cancel"></string>
     <string name="romanize_track"></string>
-    <string name="history_playlist_weekly"></string>
+    <string name="history_playlist_weekly">Топ пісень тижня</string>
     <string name="link_copied_to_clipboard"></string>
     <string name="updates_pending_parenthetical"></string>
     <string name="settings_home_section_dynamic"></string>
-    <string name="clear_music_video_cache" tools:ignore="MissingTranslation"></string>
+    <string name="clear_music_video_cache" tools:ignore="MissingTranslation">Очистити кеш музичних відео</string>
     <string name="cached_songs_empty_hint"></string>
     <string name="video_stats_resolution"></string>
     <string name="mini_player_artwork_playback"></string>
@@ -1470,7 +1470,7 @@
     <string name="filter_channels"></string>
     <string name="gradient"></string>
     <string name="ai_model_free"></string>
-    <string name="disable_animated_artwork_on_mobile_data"></string>
+    <string name="disable_animated_artwork_on_mobile_data">Не завантажувати анімовані обкладинки через мобільний інтернет</string>
     <string name="playback_error_message"></string>
     <string name="menu_love_song"></string>
     <string name="artist_link"></string>
@@ -1512,7 +1512,7 @@
     <string name="lyrics_editor_save_error"></string>
     <string name="no_provider_results_found"></string>
     <string name="updates_available_title"></string>
-    <string name="history_playlist_monthly"></string>
+    <string name="history_playlist_monthly">Топ пісень місяця</string>
     <string name="device_connect_default_device_description"></string>
     <string name="import_deezer_selected_count"></string>
     <string name="token_login_saving"></string>
@@ -1633,7 +1633,7 @@
     <string name="import_connect_deezer_account"></string>
     <string name="updates_installer_failed"></string>
     <string name="disliked_song"></string>
-    <string name="settings_clear_search_history_description"></string>
+    <string name="settings_clear_search_history_description">Видалити збережені пошуки з цього пристрою та YouTube</string>
     <string name="listen_together_servers"></string>
     <string name="keep_paused_on_song_change"></string>
     <string name="total_listening"></string>
@@ -1747,7 +1747,7 @@
     <string name="clear_section"></string>
     <string name="menu_set_volume_minimum"></string>
     <string name="upload"></string>
-    <string name="song_cache_location_internal"></string>
+    <string name="song_cache_location_internal">Внутрішня пам'ять програми</string>
     <string name="spotify_import_picker_description"></string>
     <string name="global_lyrics_offset"></string>
     <string name="theme_palette_fruit_salad"></string>
@@ -2035,9 +2035,9 @@
     <string name="theme_palette_tonal_spot"></string>
     <string name="album_save_to_account"></string>
     <string name="channel_switch_browse_hint"></string>
-    <string name="music_video_quality_auto" tools:ignore="MissingTranslation"></string>
+    <string name="music_video_quality_auto" tools:ignore="MissingTranslation">Авто</string>
     <string name="restore_hidden_item_message"></string>
-    <string name="queue_youtube_history_when_offline_desc"></string>
+    <string name="queue_youtube_history_when_offline_desc">Додаток зберігає звіти про прослуховування на цьому пристрої та повторює спробу їх надсилання після відновлення з’єднання, поки він працює. Відтворення не записуються, якщо історію призупинено.</string>
     <string name="devtools_render_backend"></string>
     <string name="video_stats_current_fps"></string>
     <string name="drag_to_reorder_x"></string>
@@ -2249,7 +2249,7 @@
     <string name="unknown_artist"></string>
     <string name="lyrics_change_on_tap"></string>
     <string name="settings_artist_icon_source"></string>
-    <string name="storage_in_total"></string>
+    <string name="storage_in_total">Загалом %1$s</string>
     <string name="menu_view"></string>
     <string name="sign_in"></string>
     <string name="hide_short_songs"></string>
@@ -2352,4 +2352,27 @@
     <string name="listen_together_disconnected"></string>
     <string name="listen_together_room_created"></string>
     <string name="update_available_title"></string>
+    <string name="recently_played">Нещодавно зігране</string>
+    <string name="download_cancel_all_confirmation">Скасувати всі завантаження в черзі? Завершені завантаження залишаться.</string>
+    <string name="search_online_short">Онлайн</string>
+    <string name="clipboard_copy_failed">Не вдалося скопіювати</string>
+    <string name="playlist_cover_local">Тільки в Metrolist</string>
+    <string name="playlist_cover_local_description">Змінити обкладинку на цьому пристрої не змінюючи її в YouTube Music.</string>
+    <string name="playlist_cover_youtube">Синхронізувати з YouTube Music</string>
+    <string name="edit_playlist_cover_note">Синхронізація обкладинки плйлиста вимагає аккаунта Google з підтвердженим номером телефона.</string>
+    <string name="sleep_timer_end_of_playlist">Кінець плейлисту</string>
+    <string name="sleep_timer_finish_song">Після закінчення пісні</string>
+    <string name="sleep_timer_finish_song_description">Продовжувати відтворення, доки не закінчиться остання пісня</string>
+    <string name="sleep_timer_fade">Затухання</string>
+    <string name="sleep_timer_fade_description">Зменшувати звук протягом останньої хвилини</string>
+    <string name="sleep_timer_stops_at">Зупиниться в %1$s</string>
+    <string name="sleep_timer_stops_in">Через %1$s</string>
+    <string name="sleep_timer_stops_tomorrow_in">Завтра, через %1$s</string>
+    <string name="sleep_timer_stops_end_of_song">Зупиняться коли ця пісня закінчиться</string>
+    <string name="sleep_timer_pick_duration">Виберіть тривалість</string>
+    <string name="classic_recommendations">Класичні рекомендації</string>
+    <string name="classic_recommendations_desc">Формуйте „Швидкий вибір“ із власної історії прослуховувань і відтворюйте персональну чергу „Далі“ з YouTube по порядку, як у Metrolist 13</string>
+    <string name="classic_recommendations_desc_desktop">Відтворюйте персональну чергу «Далі» з YouTube по порядку, як у Metrolist 13</string>
+    <string name="clearing_search_history">Очистити історію пошуку…</string>
+    <string name="clearing_search_history_progress">Очищення історії пошуку... %1$d надіслано до YouTube Music для видалення</string>
 </resources>
