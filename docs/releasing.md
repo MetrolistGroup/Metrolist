@@ -34,6 +34,13 @@ The `metrolist` project uses the `test-signing` policy. The `windows-binaries` c
 
 The run summary links both signing requests. The `windows-test-signed` artifact contains the installer, two ZIPs, the bundle and SHA256SUMS for four days. The test certificate is self-signed. Never publish these files as releases. The installer targets the corresponding GitHub release, so use the ZIPs or bundle to exercise the test-signed apps.
 
+To install the MSIX bundle, use a disposable Windows VM. CI trusts the test certificate only on its runner.
+
+1. In SignPath, open **Certificates**, select the Metrolist test certificate and download the public X.509 certificate as a `.cer` file.
+2. Open the certificate and compare **Details > Thumbprint** with `$thumbprint` in the packaging script at the commit that built the bundle. Stop if they differ.
+3. Choose **Install Certificate > Local Machine** and select [Trusted People](https://learn.microsoft.com/en-us/windows/msix/package/create-certificate-package-signing) as the store. This requires administrator access and affects every user in the VM. Open the `.msixbundle` to install it.
+4. After testing, discard the VM or uninstall Metrolist Test and use `certlm.msc` to remove the certificate you added from **Trusted People > Certificates**. Check the thumbprint again before removing it.
+
 ## Nightly prereleases
 
 [`nightly.yml`](../.github/workflows/nightly.yml) runs daily at 03:00 UTC on main. Scheduled jobs use [Blacksmith Flex scheduling](https://docs.blacksmith.sh/blacksmith-runners/flex-scheduling), so each job can wait up to 24 hours for capacity before starting. Later scheduled runs leave the active nightly running. Manual dispatches on main use standard runners and cancel the active nightly so they can start sooner. A scheduled run stops after its version job when the published nightly already targets main's head. The daily CI run checks every platform's ktlint and unit tests, without debug APK assembly or a separate desktop compile task. Scheduled Apple jobs only package; manual nightlies also run iOS simulator tests and macOS package checks. Native launch probes run on manual builds only.
