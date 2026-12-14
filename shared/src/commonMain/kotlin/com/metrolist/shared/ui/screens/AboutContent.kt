@@ -251,7 +251,7 @@ val aboutCommunityLinks: List<AboutCommunityLink> =
 val aboutLicenseLink: AboutCommunityLink =
     AboutCommunityLink(
         AboutCommunityLinkKind.LICENSE,
-        "https://github.com/tehcmanmax/Metrolist-RU-Uncensored/blob/uncensored-android/LICENSE",
+        "https://github.com/tehcmanmax/Metrolist-RU-Uncensored/blob/main/LICENSE",
     )
 
 data class AboutScreenText(
