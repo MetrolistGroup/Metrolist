@@ -369,8 +369,26 @@ interface PlaylistDao {
     @Query("SELECT * FROM playlist WHERE name = :name COLLATE NOCASE LIMIT 1")
     suspend fun findPlaylistByName(name: String): PlaylistEntity?
 
-    @Query("SELECT * FROM playlist WHERE name = :name COLLATE NOCASE AND browseId IS NULL AND isEditable ORDER BY rowId LIMIT 1")
-    suspend fun findEditableLocalPlaylistByName(name: String): PlaylistEntity?
+    // Older imports used random IDs and kept the YouTube ID on local copies.
+    @Query(
+        """
+        SELECT * FROM playlist WHERE importSourceId = :sourceId
+        OR (importSourceId IS NULL AND isEditable AND name = :legacyName COLLATE NOCASE
+            AND ((:browseId IS NULL AND browseId IS NULL) OR (isLocal AND browseId = :browseId)))
+        ORDER BY importSourceId IS NOT NULL DESC, rowId LIMIT 1
+        """,
+    )
+    suspend fun findImportedPlaylistCopy(
+        sourceId: String?,
+        legacyName: String?,
+        browseId: String?,
+    ): PlaylistEntity?
+
+    @Query("UPDATE playlist SET importSourceId = :sourceId WHERE id = :playlistId AND importSourceId IS NULL")
+    suspend fun bindPlaylistImportSource(
+        playlistId: String,
+        sourceId: String,
+    )
 
     @Query("SELECT * FROM playlist ORDER BY name")
     fun allPlaylists(): Flow<List<PlaylistEntity>>

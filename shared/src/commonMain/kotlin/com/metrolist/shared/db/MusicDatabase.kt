@@ -43,7 +43,13 @@ import com.metrolist.shared.db.entities.SortedSongArtistMap
 import com.metrolist.shared.db.entities.SpeedDialItem
 import com.metrolist.shared.scrobble.PendingScrobble
 
-const val DATABASE_VERSION = 70
+const val DATABASE_VERSION = 71
+
+internal val MIGRATION_70_71_SQL =
+    listOf(
+        "ALTER TABLE playlist ADD COLUMN importSourceId TEXT",
+        "CREATE UNIQUE INDEX index_playlist_importSourceId ON playlist(importSourceId)",
+    )
 
 internal val MIGRATION_69_70_SQL =
     listOf("ALTER TABLE event ADD COLUMN utcOffsetMinutes INTEGER")

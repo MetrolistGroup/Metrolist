@@ -829,6 +829,7 @@ internal class IosPlaybackController(
                 combine(player.sleepTimerProgress, castManager.state) { local, cast ->
                     if (cast.isConnected) cast.positionMs to cast.durationMs else local
                 }
+            override val queueState = player.queueState
             override var pauseAtEndOfMediaItems: Boolean = false
 
             override fun pause() {
@@ -2518,6 +2519,32 @@ internal class IosPlaybackController(
         requestPlayback(song, queue + song, queue.size, startPlaying = startPlaying)
     }
 
+    // Device Connect applies CLEAR asynchronously and can reject it, so a swipe there snaps back rather than hide live playback.
+    private val canDismissLocally: Boolean
+        get() = !guestLocked && deviceConnectRemote?.isActive != true && controllerPlayback.value == null
+
+    override fun prepareDismissal(): (() -> Boolean)? {
+        if (!canDismissLocally) return null
+        val expectedGeneration = requestGeneration
+        val expectedSongId = activeSong?.id ?: return null
+        return {
+            val current = canDismissLocally && requestGeneration == expectedGeneration && activeSong?.id == expectedSongId
+            if (current) stop()
+            current
+        }
+    }
+
+    private fun stop() {
+        if (castOwnsPlayback) scope.launch { castManager.stop() }
+        flushPodcastProgress()
+        cancelDeviceLocalPlayback(clearSelection = true)
+        clearRadioState()
+        player.editQueue { restore(MusicQueueSnapshot()) }
+        backwardDestination = null
+        Settings.shared.pendingContinuePlayback = false
+        savePlaybackState()
+    }
+
     override fun removeQueueItem(index: Int) {
         removeQueueItems(setOf(index))
     }
@@ -2662,6 +2689,12 @@ internal class IosPlaybackController(
         if (guestLocked || controllerPlayback.value != null) return
         sleepTimerController.setFadeOutAvailable(!castOwnsPlayback)
         sleepTimerController.stopAfterCurrentSong(fadeOut)
+    }
+
+    override fun stopSleepTimerAtEndOfPlaylist(fadeOut: Boolean) {
+        if (guestLocked || controllerPlayback.value != null) return
+        sleepTimerController.setFadeOutAvailable(!castOwnsPlayback)
+        sleepTimerController.stopAtEndOfPlaylist(fadeOut)
     }
 
     override fun cancelSleepTimer() {

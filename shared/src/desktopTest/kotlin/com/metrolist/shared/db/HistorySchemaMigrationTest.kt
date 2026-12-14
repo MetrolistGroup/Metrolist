@@ -38,6 +38,8 @@ class HistorySchemaMigrationTest {
                 exec("ALTER TABLE lyrics DROP COLUMN isUserSelected")
                 exec("ALTER TABLE playlist_song_map DROP COLUMN pendingAccountKey")
                 exec("ALTER TABLE event DROP COLUMN utcOffsetMinutes")
+                exec("DROP INDEX index_playlist_importSourceId")
+                exec("ALTER TABLE playlist DROP COLUMN importSourceId")
                 exec("DROP INDEX index_event_timestamp")
                 exec("DROP TABLE history_stat_exclusion")
                 val schemaPath =

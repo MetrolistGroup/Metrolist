@@ -2,8 +2,7 @@ package com.metrolist.shared.ui.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
 import com.metrolist.shared.backup.isYouTubeVideoId
 import com.metrolist.shared.model.SearchSuggestions
@@ -15,6 +14,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.navigation.LocalContentObscured
 import com.metrolist.shared.ui.navigation.LocalRootContentActive
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 fun SearchSuggestions.visibleRecommendations(): List<YTItem> {
@@ -35,11 +35,13 @@ fun YTItem.isHiddenByAiLabel(): Boolean {
 @Composable
 internal fun isHiddenByAiLabel(id: String): Boolean {
     if (!Settings.shared.blockAiSlopArtists || !isYouTubeVideoId(id)) return false
-    if (id in AiSongLabels.hiddenIds) return true
+    if (remember(id) { derivedStateOf { id in AiSongLabels.hiddenIds } }.value) return true
+    if (AiSongLabels.isFreshlyChecked(id)) return false
     if (!LocalRootContentActive.current || LocalContentObscured.current) return false
-    val visible by LocalVisualWorkActive.current.collectAsState()
-    if (visible) {
-        LaunchedEffect(id) {
+    val visualWork = LocalVisualWorkActive.current
+    LaunchedEffect(id, visualWork) {
+        visualWork.collectLatest { visible ->
+            if (!visible) return@collectLatest
             // Skip rows that scroll past before the user stops.
             delay(300)
             AiSongLabels.checkVisibleSong(id)

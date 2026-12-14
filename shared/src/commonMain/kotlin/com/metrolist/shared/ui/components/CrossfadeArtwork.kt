@@ -126,7 +126,7 @@ private fun LoadingArtwork(
             },
         )
     val state by painter.state.collectAsState()
-    if (shareMiniPlayerArtwork) ShareMiniPlayerArtwork(url, (state as? AsyncImagePainter.State.Success)?.result)
+    if (shareMiniPlayerArtwork) ShareMiniPlayerArtwork(url, painter)
     val loading = state is AsyncImagePainter.State.Empty || state is AsyncImagePainter.State.Loading
     val previewPainter = preview.takeUnless { url.isNullOrBlank() }
     val loaded = !loading || previewPainter != null || url.isNullOrBlank()
