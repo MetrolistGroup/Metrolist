@@ -162,6 +162,11 @@ class HttpRangeInputStream(
         )
     }
 
+    // FFmpeg can probe several ranges before it accepts the stream.
+    internal fun finishStartup() {
+        startupCompleted = true
+    }
+
     override val mediaPosition: Long
         get() = position
 
@@ -453,7 +458,6 @@ class HttpRangeInputStream(
         cacheCapture?.read(start, expected)?.let { bytes ->
             Logger.d("HttpRange", "Chunk #$reqNum LOCAL: range=$start-$end size=${bytes.size}")
             failure = null
-            startupCompleted = true
             return bytes
         }
         val isStartup = if (startupDeadlineNs == null) activeChunkStart < 0L else !startupCompleted
@@ -468,19 +472,10 @@ class HttpRangeInputStream(
 
         for (attempt in 0..MAX_TRANSIENT_RETRIES) {
             if (closed) break
-            val attemptTimeoutMs =
-                if (isStartup && startupDeadlineNs != null) {
-                    val remainingMs = TimeUnit.NANOSECONDS.toMillis(startupDeadlineNs - System.nanoTime())
-                    if (remainingMs <= 0L) break
-                    minOf(timeoutMs, remainingMs)
-                } else {
-                    timeoutMs
-                }
             if (attempt > 0) {
                 cacheCapture?.read(start, expected)?.let { bytes ->
                     Logger.d("HttpRange", "Chunk #$reqNum LOCAL (retry): range=$start-$end size=${bytes.size}")
                     failure = null
-                    startupCompleted = true
                     return bytes
                 }
             }
@@ -505,6 +500,16 @@ class HttpRangeInputStream(
                                     .header("Range", "bytes=$start-$end")
                                     .build()
                             val call = httpClient.newCall(request)
+                            val attemptTimeoutMs =
+                                if (startupDeadlineNs == null) {
+                                    timeoutMs
+                                } else if (startupCompleted) {
+                                    requestTimeoutMs
+                                } else {
+                                    val remainingMs = TimeUnit.NANOSECONDS.toMillis(startupDeadlineNs - System.nanoTime())
+                                    if (remainingMs <= 0L) throw IOException("Artwork startup deadline reached")
+                                    minOf(startupRequestTimeoutMs, remainingMs)
+                                }
                             call.timeout().timeout(attemptTimeoutMs, TimeUnit.MILLISECONDS)
                             synchronized(activeCalls) {
                                 check(!closed) { "Direct media stream is closed" }
@@ -592,7 +597,6 @@ class HttpRangeInputStream(
                         " elapsed=${"%.2f".format(elapsedSec)}s totalSize=$mediaSize",
                 )
                 failure = null
-                startupCompleted = true
                 return bytes
             } catch (e: CancellationException) {
                 throw e
@@ -638,7 +642,7 @@ class HttpRangeInputStream(
                 if (attempt < MAX_TRANSIENT_RETRIES && !closed) {
                     try {
                         val backoffMs = (TRANSIENT_RETRY_BASE_DELAY_MS shl attempt).coerceAtMost(TRANSIENT_RETRY_MAX_DELAY_MS)
-                        if (isStartup && startupDeadlineNs != null) {
+                        if (startupDeadlineNs != null && !startupCompleted) {
                             val remainingMs = TimeUnit.NANOSECONDS.toMillis(startupDeadlineNs - System.nanoTime())
                             if (remainingMs <= 0L) break
                             delay(minOf(backoffMs, remainingMs).milliseconds)

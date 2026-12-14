@@ -68,6 +68,10 @@ internal class LoopingVideoInput(
 
     fun prepare(): Boolean = runBlocking { prepareArtwork() }
 
+    fun finishStartup() {
+        synchronized(lock) { rangeDelegate?.finishStartup() }
+    }
+
     private suspend fun prepareArtwork(): Boolean {
         val generation = cache?.generation() ?: 0L
         try {
