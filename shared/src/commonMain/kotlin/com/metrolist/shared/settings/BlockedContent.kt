@@ -94,7 +94,7 @@ object BlockedContent {
 
     fun artistIds(): Set<String> = lists().artistIds
 
-    fun isSongBlocked(songId: String?): Boolean = !songId.isNullOrBlank() && songId in songIds()
+    fun isSongBlocked(songId: String?): Boolean = !songId.isNullOrBlank() && (songId in songIds() || songId in AiSongLabels.hiddenIds)
 
     fun isArtistBlocked(artistId: String?): Boolean = !artistId.isNullOrBlank() && artistId in artistIds()
 
@@ -246,6 +246,7 @@ object BlockedContent {
         val lists = lists()
         return SongBlockSnapshot(
             songIds = lists.songIds,
+            aiSongIds = AiSongLabels.hiddenIds,
             artistIds = lists.artistIds,
             artistNames = lists.artistNames,
             explicitOnly = Settings.shared.explicitOnly,
@@ -263,6 +264,7 @@ object BlockedContent {
 @ConsistentCopyVisibility
 data class SongBlockSnapshot internal constructor(
     private val songIds: Set<String>,
+    private val aiSongIds: Set<String>,
     private val artistIds: Set<String>,
     private val artistNames: Set<String>,
     private val explicitOnly: Boolean,
@@ -279,6 +281,7 @@ data class SongBlockSnapshot internal constructor(
     fun isBlocked(song: SongItem): Boolean {
         if (song.isUnavailable) return false
         return song.id in songIds ||
+            (!song.isLocal && !song.isUploaded && !song.isPodcast && song.id in aiSongIds) ||
             song.artists.any { it.isBlockedBy(artistIds, artistNames) } ||
             song.canonicalArtists.orEmpty().any { it.isBlockedBy(artistIds, artistNames) } ||
             (!explicitOnly && hideExplicit && song.isExplicit) ||

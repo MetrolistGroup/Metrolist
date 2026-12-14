@@ -10,6 +10,7 @@ import com.metrolist.shared.model.HistorySortMode
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.SortDirection
 import com.metrolist.shared.model.filterAndSortHistory
+import com.metrolist.shared.settings.AiSongLabels
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.utils.md5Hex
@@ -214,7 +215,9 @@ private suspend fun <T> MusicDatabase.withHistoryStatExclusions(
     withDatabaseTransaction {
         installHistoryExclusionInvalidation()
         val artists = BlockedContent.artists()
-        val songIds = BlockedContent.songIds()
+        // The exclusion table persists. Never write IDs from browsing unless they are already in history.
+        val tagged = AiSongLabels.hiddenIds.chunked(999).flatMap { dao().playedSongIds(it) }
+        val songIds = BlockedContent.songIds() + tagged
         val blocklist = Json.encodeToString(listOf(Json.encodeToString(artists), Json.encodeToString(songIds.sorted())))
         val prepared = dao().historyExclusionScope()?.let { Json.decodeFromString<HistoryExclusionScope>(it) }
         if (prepared != null && prepared.blocklist == blocklist && prepared.sinceMs <= sinceMs && prepared.untilMs >= untilMs) {

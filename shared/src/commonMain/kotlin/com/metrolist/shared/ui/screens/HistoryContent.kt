@@ -115,6 +115,7 @@ import com.metrolist.shared.ui.components.LocalVisualWorkActive
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.RefreshIndicator
+import com.metrolist.shared.ui.components.isHiddenByAiLabel
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.SongSelectionMenuSheet
 import com.metrolist.shared.ui.menu.historySelectionMenuModel
@@ -373,6 +374,7 @@ fun HistoryContent(
                                     }
                                 }
                                 itemsIndexed(sectionEntries, key = { _, entry -> entry.id }) { index, entry ->
+                                    if (isHiddenByAiLabel(entry.songId)) return@itemsIndexed
                                     val groupPosition =
                                         when {
                                             sectionEntries.size == 1 -> HistoryEntryGroupPosition.SINGLE

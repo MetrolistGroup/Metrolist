@@ -147,6 +147,7 @@ import com.metrolist.shared.ui.components.LoadingScreen
 import com.metrolist.shared.ui.components.RefreshIndicator
 import com.metrolist.shared.ui.components.ScrollingFabState
 import com.metrolist.shared.ui.components.images.AsyncImage
+import com.metrolist.shared.ui.components.isHiddenByAiLabel
 import com.metrolist.shared.ui.components.rememberScrollingFabState
 import com.metrolist.shared.ui.components.withStaticCorners
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -795,6 +796,7 @@ fun StatisticsDetailScreen(
                     }
                 }
                 itemsIndexed(items, key = { _, item -> item.id }) { index, item ->
+                    if (detail == StatisticsDetail.TRACKS && isHiddenByAiLabel(item.id.removePrefix("track:"))) return@itemsIndexed
                     LaunchedEffect(item.id, artistLookupGeneration) { if (item.circularArtwork) onArtistVisible?.invoke(item) }
                     val interactions = remember { MutableInteractionSource() }
                     val pressed by interactions.collectIsPressedAsState()
@@ -991,6 +993,7 @@ private fun StatisticsCarousel(
                 contentPadding = PaddingValues(0.dp),
             ) { index ->
                 val item = items[index]
+                if (item.id.startsWith("track:") && isHiddenByAiLabel(item.id.removePrefix("track:"))) return@HorizontalMultiBrowseCarousel
                 LaunchedEffect(item.id, artistLookupGeneration) { onItemVisible?.invoke(item) }
                 val shape = statisticsArtworkShape(item, index)
                 Column(

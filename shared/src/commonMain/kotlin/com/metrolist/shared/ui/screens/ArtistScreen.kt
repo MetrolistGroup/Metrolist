@@ -176,6 +176,7 @@ import com.metrolist.shared.ui.components.animatedCurrentSongArtworkShape
 import com.metrolist.shared.ui.components.carouselArtworkShape
 import com.metrolist.shared.ui.components.currentSongSemantics
 import com.metrolist.shared.ui.components.images.AsyncImage
+import com.metrolist.shared.ui.components.isHiddenByAiLabel
 import com.metrolist.shared.ui.components.loadingShimmer
 import com.metrolist.shared.ui.components.rememberCurrentSongArtworkRotation
 import com.metrolist.shared.ui.components.squareArtworkSlot
@@ -1990,6 +1991,7 @@ private fun ArtistCompactSongColumn(
     Column(modifier = modifier) {
         songs.forEachIndexed { index, song ->
             key(song.id, index) {
+                if (song.isHiddenByAiLabel()) return@key
                 val isCurrent = song.id == currentSongId
                 val isSongPlaying = isPlaying && isCurrent
                 val isLiked = isSongLiked?.invoke(song.id) == true
@@ -2161,6 +2163,7 @@ private fun ArtistSongListItem(
     onLikeClick: (() -> Unit)?,
     onMenuClick: () -> Unit,
 ) {
+    if (song.isHiddenByAiLabel()) return
     val colors = animateCurrentSongColors(isCurrent)
     val contentColor = colors.content
     val subtitleColor = colors.subtitle

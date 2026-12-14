@@ -28,6 +28,8 @@ object AiSlopBlocklist {
 
     private var entries: Set<String> = parse(Settings.shared.aiSlopBlocklistCache)
 
+    internal val activeEntries: Set<String> get() = if (Settings.shared.blockAiSlopArtists) entries else emptySet()
+
     suspend fun refresh(force: Boolean = false) {
         if (!Settings.shared.blockAiSlopArtists) return
         val now = Clock.System.now().toEpochMilliseconds()
