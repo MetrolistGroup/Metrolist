@@ -43,7 +43,7 @@ internal class PlaylistPageLoader(
             _loading.value = true
             try {
                 if (_page.value == null) _page.value = firstPage()
-                while (_page.value!!.hasMore) _page.value = nextPage(_page.value!!)
+                while (_page.value!!.hasMore && !_page.value!!.isEndlessMix) _page.value = nextPage(_page.value!!)
                 _page.value!!
             } finally {
                 _loading.value = false
