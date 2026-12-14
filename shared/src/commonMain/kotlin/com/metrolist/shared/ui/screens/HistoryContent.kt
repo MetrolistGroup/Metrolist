@@ -189,7 +189,8 @@ fun HistoryContent(
             if (hidden.isEmpty()) displayedEntries else displayedEntries.filterNot { it.songId in hidden && it.id !in selectedIds }
         }
     val displayedIds = remember(visibleEntries) { visibleEntries.mapTo(mutableSetOf()) { it.id } }
-    val showFullScreenState = entries.isEmpty() && query.isEmpty()
+    val noVisibleHistory = visibleEntries.isEmpty() && onLoadMore == null
+    val showFullScreenState = noVisibleHistory && query.isEmpty()
 
     LaunchedEffect(bulkDeletionRequested, isDeleting, selectedIds, error) {
         if (bulkDeletionRequested && !isDeleting) {
@@ -355,11 +356,11 @@ fun HistoryContent(
                                     onSortDirectionChange = onSortDirectionChange,
                                     onSortChange = onSortChange,
                                 )
-                                if (isLoading && entries.isEmpty()) {
+                                if (isLoading && noVisibleHistory) {
                                     Box(Modifier.fillMaxWidth().padding(MdSpacing.sm), contentAlignment = Alignment.Center) {
                                         ContainedLoadingIndicator()
                                     }
-                                } else if (visibleEntries.isEmpty() && error == null) {
+                                } else if (noVisibleHistory && error == null) {
                                     Text(
                                         stringResource(Res.string.history_no_search_results),
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
