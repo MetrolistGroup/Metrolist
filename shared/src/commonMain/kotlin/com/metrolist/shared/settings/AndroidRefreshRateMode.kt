@@ -11,5 +11,6 @@ enum class AndroidRefreshRateMode {
     HZ_90,
     HZ_120,
     HZ_144,
+    HZ_165,
     HZ_185,
 }
