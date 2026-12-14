@@ -578,6 +578,9 @@ actual class VideoPlayer actual constructor(
                     message = "[VideoPlayer] Prepared stream contains no video",
                 )
                 Logger.w("VideoPlayer", "prepare failed: stream has no video")
+                synchronized(lifecycleLock) {
+                    if (loadJobId == currentLoadJobId) retireAsync(cancelLoad = false)
+                }
                 return false
             }
             val nativeWidth = g.imageWidth
@@ -636,7 +639,7 @@ actual class VideoPlayer actual constructor(
                 Logger.w("VideoPlayer", "prepare failed type=${e::class.simpleName ?: "unknown"}", e)
             }
             synchronized(lifecycleLock) {
-                if (loadJobId == currentLoadJobId) close()
+                if (loadJobId == currentLoadJobId) retireAsync(cancelLoad = false)
             }
             false
         } finally {
@@ -899,9 +902,13 @@ actual class VideoPlayer actual constructor(
         }
     }
 
-    internal fun closeAsync(): Job =
+    internal fun closeAsync(): Job = retireAsync(cancelLoad = true)
+
+    private fun retireAsync(cancelLoad: Boolean): Job =
         synchronized(lifecycleLock) {
-            loadJobId = nextLoadJobId(loadJobId)
+            if (cancelLoad) {
+                loadJobId = nextLoadJobId(loadJobId)
+            }
             currentUrl = null
             isRunning = false
             isPaused = false

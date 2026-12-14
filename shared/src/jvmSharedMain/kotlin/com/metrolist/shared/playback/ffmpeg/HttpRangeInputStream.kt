@@ -122,6 +122,9 @@ class HttpRangeInputStream(
     private var reachedEof = false
 
     @Volatile
+    private var startupCompleted = false
+
+    @Volatile
     override var mediaSize: Long = mediaSize
         private set
 
@@ -452,9 +455,11 @@ class HttpRangeInputStream(
         cacheCapture?.read(start, expected)?.let { bytes ->
             Logger.d("HttpRange", "Chunk #$reqNum LOCAL: range=$start-$end size=${bytes.size}")
             failure = null
+            startupCompleted = true
             return bytes
         }
-        val timeoutMs = if (activeChunkStart < 0L) startupRequestTimeoutMs else requestTimeoutMs
+        val isStartup = !startupCompleted
+        val timeoutMs = if (isStartup) startupRequestTimeoutMs else requestTimeoutMs
         val elapsedSec = (System.currentTimeMillis() - createdAtMs) / 1000.0
         var lastError: Throwable? = null
 
@@ -465,7 +470,6 @@ class HttpRangeInputStream(
 
         for (attempt in 0..MAX_TRANSIENT_RETRIES) {
             if (closed) break
-            val isStartup = activeChunkStart < 0L
             val attemptTimeoutMs =
                 if (isStartup && startupDeadlineNs != null) {
                     val remainingMs = TimeUnit.NANOSECONDS.toMillis(startupDeadlineNs - System.nanoTime())
@@ -478,6 +482,7 @@ class HttpRangeInputStream(
                 cacheCapture?.read(start, expected)?.let { bytes ->
                     Logger.d("HttpRange", "Chunk #$reqNum LOCAL (retry): range=$start-$end size=${bytes.size}")
                     failure = null
+                    startupCompleted = true
                     return bytes
                 }
             }
@@ -583,6 +588,7 @@ class HttpRangeInputStream(
                         " elapsed=${"%.2f".format(elapsedSec)}s totalSize=$mediaSize",
                 )
                 failure = null
+                startupCompleted = true
                 return bytes
             } catch (e: CancellationException) {
                 throw e
