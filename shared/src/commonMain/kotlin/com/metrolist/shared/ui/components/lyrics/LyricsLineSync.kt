@@ -179,11 +179,12 @@ fun rememberLyricsLineSyncState(
                 }
             }
         }
-    val linesByStart = remember(timelineItems) { timelineItems.filterNot { it.isGap }.sortedBy { it.startTimeMs } }
+    // Gap items carry lineIndex -1 and keep the previous line hidden after the indicator fades.
+    val itemsByStart = remember(timelineItems) { timelineItems.sortedBy { it.startTimeMs } }
     val displayedLine =
-        remember(activeLines, linesByStart, position) {
+        remember(activeLines, itemsByStart, position) {
             derivedStateOf(structuralEqualityPolicy()) {
-                activeLines.value.lastOrNull() ?: lastStartedLineIndex(linesByStart, position.value)
+                activeLines.value.lastOrNull() ?: lastStartedLineIndex(itemsByStart, position.value)
             }
         }
     val gap =
@@ -200,14 +201,14 @@ fun rememberLyricsLineSyncState(
 
 /** Once the final line has started and is no longer active, nothing is left to show. */
 private fun lastStartedLineIndex(
-    linesByStart: List<LyricsTimelineItem>,
+    itemsByStart: List<LyricsTimelineItem>,
     positionMs: Long,
 ): Int {
     var low = 0
-    var high = linesByStart.size
+    var high = itemsByStart.size
     while (low < high) {
         val mid = (low + high) ushr 1
-        if (linesByStart[mid].startTimeMs <= positionMs) low = mid + 1 else high = mid
+        if (itemsByStart[mid].startTimeMs <= positionMs) low = mid + 1 else high = mid
     }
-    return if (low == 0 || low == linesByStart.size) -1 else linesByStart[low - 1].lineIndex
+    return if (low == 0 || low == itemsByStart.size) -1 else itemsByStart[low - 1].lineIndex
 }
