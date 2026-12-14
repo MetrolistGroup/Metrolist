@@ -522,7 +522,8 @@ private fun ArtistScreenContent(
                                 0f
                             }
                         val top = coverTop.coerceAtLeast(0f)
-                        val featherPx = 56.dp.toPx()
+                        // Keep the feather in the gap under the hero controls; their translucent pills would show it.
+                        val featherPx = heroControlsBottomPadding(compact = !isWide).toPx()
                         val featherTop = (top - featherPx).coerceAtLeast(0f)
                         if (top > featherTop) {
                             drawRect(
@@ -921,6 +922,8 @@ private fun artistMetadata(
         else -> stringResource(Res.string.artist_metadata_pair, first, second)
     }
 
+private fun heroControlsBottomPadding(compact: Boolean): Dp = if (compact) 18.dp else 24.dp
+
 @Composable
 private fun ArtistHeader(
     artist: ArtistItem,
@@ -973,7 +976,7 @@ private fun ArtistHeader(
                     .widthIn(max = ContentMaxWidth)
                     .fillMaxWidth()
                     .padding(horizontal = if (useCompactControls) 20.dp else 32.dp)
-                    .padding(top = if (useCompactControls) 56.dp else 72.dp, bottom = if (useCompactControls) 18.dp else 24.dp)
+                    .padding(top = if (useCompactControls) 56.dp else 72.dp, bottom = heroControlsBottomPadding(useCompactControls))
                     .graphicsLayer {
                         val p = scrollCollapseProgress()
                         alpha = if (isHeroVisible) (1f - p * 1.45f).coerceIn(0f, 1f) else 0f
