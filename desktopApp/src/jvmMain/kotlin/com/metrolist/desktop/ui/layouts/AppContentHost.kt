@@ -234,7 +234,7 @@ fun AppContentHost(
                                 when (destination) {
                                     Screen.Library -> {
                                         LibraryScreen(
-                                            LibraryContentState.librarySections,
+                                            LibraryContentState.libraryItems,
                                             colorScheme,
                                             libraryGridState,
                                             onScrollStateChange = onLibraryScrollStateChange,
