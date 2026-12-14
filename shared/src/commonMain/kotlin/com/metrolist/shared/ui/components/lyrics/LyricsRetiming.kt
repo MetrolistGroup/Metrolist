@@ -349,12 +349,8 @@ internal class LyricsSyncEngine(
         return next.startTimeMs - groupEnd
     }
 
-    private fun initialLineOffsetMs(currentTimeMs: Long): Long {
-        // Between lines the running view keeps the preceding group's lead until the next line activates.
-        var last = getItemIndexAtTime(currentTimeMs, currentTimeMs, startHintIndex = -1)
-        if (last < 0) return DEFAULT_SUGGESTED_LINE_OFFSET_MS
-        while (last < items.lastIndex && items[last + 1].startTimeMs <= currentTimeMs) last++
-        if (items[last].isGap) return DEFAULT_SUGGESTED_LINE_OFFSET_MS
+    private fun wordLeadAfterMs(last: Int): Long {
+        if (last < 0 || items[last].isGap) return -DEFAULT_SUGGESTED_LINE_OFFSET_MS
         var groupEnd = items[last].endTimeMs
         var i = last - 1
         while (i >= 0 && latestSourceEndThroughItem[i] > groupEnd) {
@@ -363,7 +359,20 @@ internal class LyricsSyncEngine(
         }
         val next = items.getOrNull(last + 1)
         val gap = if (next != null && !next.isGap) next.startTimeMs - groupEnd else -1L
-        return -(wordScrollLeadMs(gap) + PRE_CENTER_STAGGER_LEAD_MS)
+        return wordScrollLeadMs(gap) + PRE_CENTER_STAGGER_LEAD_MS
+    }
+
+    private fun initialLineOffsetMs(currentTimeMs: Long): Long {
+        var last = getItemIndexAtTime(currentTimeMs, currentTimeMs, startHintIndex = -1)
+        while (last < items.lastIndex && items[last + 1].startTimeMs <= currentTimeMs) last++
+        val lead = wordLeadAfterMs(last)
+        val next = items.getOrNull(last + 1) ?: return -lead
+        val untilNext = next.startTimeMs - currentTimeMs
+        if (next.isGap || untilNext > lead) return -lead
+
+        // A running view switches leads when it highlights the next line, before the vocals start.
+        // Keep that line in reach without letting a long preceding gap skip over it.
+        return -min(lead, max(untilNext, wordLeadAfterMs(last + 1)))
     }
 
     private fun updateByLookAhead(
