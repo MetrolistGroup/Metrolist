@@ -12,6 +12,7 @@ import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.websocket.WebSockets
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
+import okhttp3.Authenticator
 import okhttp3.Call
 import okhttp3.ConnectionPool
 import okhttp3.EventListener
@@ -36,7 +37,8 @@ val sharedOkHttpClient: OkHttpClient by lazy {
                 val context = SSLContext.getInstance("TLS").apply { init(null, arrayOf(trustManager), null) }
                 sslSocketFactory(context.socketFactory, trustManager)
             }
-        }.eventListenerFactory {
+        }.proxyAuthenticator(systemProxyAuthenticator())
+        .eventListenerFactory {
             object : EventListener() {
                 override fun callFailed(
                     call: Call,
@@ -66,6 +68,9 @@ internal expect fun apiOkHttpClient(): OkHttpClient
 
 /** Trust for HTTPS clients when the platform's certificate store adds roots the JDK lacks; null keeps the JDK default. */
 internal expect fun platformTrustManager(): X509TrustManager?
+
+/** Answers 407 challenges from the system proxy with the signed-in OS user, where the platform supports it. */
+internal expect fun systemProxyAuthenticator(): Authenticator
 
 /** Share the Ktor engine; closing a client-owned engine would shut down the shared OkHttp dispatcher. */
 val sharedHttpEngine: HttpClientEngine by lazy {
