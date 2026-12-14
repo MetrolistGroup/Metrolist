@@ -307,13 +307,18 @@ internal class BotGuardPoTokenMinter private constructor(
                 Request
                     .Builder()
                     .url(
-                        requireNotNull(WEB_PAGE_URL.toHttpUrlOrNull())
-                            .newBuilder()
-                            .apply {
-                                if (!challengeVideoId.isNullOrBlank()) addQueryParameter("v", challengeVideoId)
-                            }
-                            .addQueryParameter("app", "desktop")
-                            .build(),
+                        if (challengeVideoId.isNullOrBlank()) {
+                            requireNotNull("https://www.youtube.com/".toHttpUrlOrNull())
+                                .newBuilder()
+                                .addQueryParameter("app", "desktop")
+                                .build()
+                        } else {
+                            requireNotNull(WEB_PAGE_URL.toHttpUrlOrNull())
+                                .newBuilder()
+                                .addQueryParameter("v", challengeVideoId)
+                                .addQueryParameter("app", "desktop")
+                                .build()
+                        },
                     ).header("User-Agent", userAgent)
                     .header("Accept", "text/html")
                     .header("X-Goog-Visitor-Id", visitorData)
