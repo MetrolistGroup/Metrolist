@@ -932,7 +932,8 @@ class Settings(
     var lastRemoteLibraryItemKeysJson by preference(LastRemoteLibraryItemKeysJsonKey, "[]")
     var pendingRemoteLibraryRemovalKeysJson by preference(PendingRemoteLibraryRemovalKeysJsonKey, "[]")
     var deletedPlaylistIdsJson by preference(DeletedPlaylistIdsJsonKey, "[]")
-    var libraryGridView by preference(true)
+    // Spotify opens the library as a list.
+    var libraryGridView by preference(false)
     private var libraryViewsByFilterJson by preference(LibraryViewsByFilterKey, "{}")
 
     fun libraryGridView(
