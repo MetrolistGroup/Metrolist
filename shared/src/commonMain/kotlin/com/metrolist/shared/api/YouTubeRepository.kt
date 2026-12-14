@@ -592,12 +592,14 @@ class YouTubeRepository(
         token: String,
         isPersonal: Boolean = false,
         loadAllPages: Boolean = true,
-    ): Pair<List<HomeSection>, String?> = browseOperations.getHomeSectionsContinuation(token, isPersonal, loadAllPages)
+        visitorData: String? = null,
+    ): Pair<List<HomeSection>, String?> = browseOperations.getHomeSectionsContinuation(token, isPersonal, loadAllPages, visitorData)
 
     suspend fun getBrowseShelfContinuation(
         token: String,
         setLogin: Boolean = innerTube.useLoginForBrowse,
-    ): YouTubeDataPage<YTItem> = browseOperations.getBrowseShelfContinuation(token, setLogin)
+        visitorData: String? = null,
+    ): YouTubeDataPage<YTItem> = browseOperations.getBrowseShelfContinuation(token, setLogin, visitorData)
 
     suspend fun getCompleteLibraryItemsResult(force: Boolean = true): LibraryItemsResult {
         val requestSession = innerTube.sessionSnapshot()

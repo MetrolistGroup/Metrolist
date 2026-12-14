@@ -369,6 +369,8 @@ data class BrowsePageData(
     val title: String? = null,
     val sections: List<HomeSection> = emptyList(),
     val continuation: String? = null,
+    /** Visitor that served the page. Some continuation tokens only resolve for that visitor. */
+    val visitorData: String? = null,
 )
 
 @Serializable
