@@ -24,6 +24,7 @@ private data class BitChordBackup(
 ) {
     @Serializable
     data class SavedPlaylist(
+        val id: String,
         val title: String,
         val songs: List<SavedTrack> = emptyList(),
     )
@@ -146,9 +147,18 @@ private fun BitChordBackup.toLibrary(): ForeignLibrary {
 
             else -> emptyList()
         }
+    val playlistIds = mutableSetOf<String>()
     val lists =
         saved.map { list ->
-            ForeignPlaylist(list.title, null, list.songs.mapNotNull { merge(it) }, isEditable = true, localCopy = true)
+            if (list.id.isBlank() || !playlistIds.add(list.id)) throw UnsupportedForeignLibraryException()
+            ForeignPlaylist(
+                name = list.title,
+                browseId = null,
+                songIds = list.songs.mapNotNull { merge(it) },
+                isEditable = true,
+                localCopy = true,
+                sourceLocalId = "$app:${list.id}",
+            )
         }
     return ForeignLibrary(ForeignLibraryFamily.BITCHORD, songs.values.toList(), lists, plays, emptyList(), emptyList())
 }

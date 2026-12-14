@@ -90,7 +90,7 @@ data class ForeignPlaylist(
     val isEditable: Boolean = false,
     // The source app kept its own editable copy, so the import stays local even when it records a YouTube ID.
     val localCopy: Boolean = false,
-    val sourceLocalId: Long? = null,
+    val sourceLocalId: String? = null,
     val description: String? = null,
     val createdAt: Long? = null,
     val updatedAt: Long? = null,
@@ -405,7 +405,7 @@ private fun SQLiteConnection.readViMusic(
                 isEditable = editable != false,
                 // ViMusic has no editable column and keeps every playlist, even YouTube imports, as a local copy.
                 localCopy = editable == null,
-                sourceLocalId = id.takeIf { editable == null },
+                sourceLocalId = id?.toString()?.takeIf { editable == null },
                 thumbnailUrl = row.text("thumbnail").remoteArtwork(),
             )
         }
@@ -585,7 +585,7 @@ private fun SQLiteConnection.readSimpMusic(tables: Map<String, Set<String>>): Fo
                 thumbnailUrl = row.text("thumbnail").remoteArtwork(),
                 isEditable = true,
                 localCopy = true,
-                sourceLocalId = id,
+                sourceLocalId = id?.toString(),
             )
         }
     val savedPlaylists =
@@ -781,13 +781,7 @@ suspend fun MusicDatabase.importForeignLibrary(
             val name = source.name.trim().ifEmpty { source.browseId ?: return@forEach }
             val songIds = source.songIds.filter(imported::contains)
             val remoteId = source.browseId.takeUnless { source.localCopy }
-            // Different databases can reuse the same numeric row IDs for unrelated playlists.
-            val copyId =
-                source.sourceLocalId?.let { id ->
-                    val origin = source.browseId?.let { "youtube:$it" } ?: "local:$name"
-                    val key = "${library.family}:$id:$origin"
-                    PlaylistEntity.IMPORTED_COPY_PREFIX + key.encodeUtf8().sha256().hex()
-                }
+            val copyId = source.localCopyId(library.family)
             val existing =
                 if (remoteId == null) {
                     val copy = dao.findImportedPlaylistCopy(copyId, name, source.browseId)
@@ -901,6 +895,18 @@ private fun ForeignSong.toSongItem() =
     )
 
 private fun Long.timestamp(): LocalDateTime = Instant.fromEpochMilliseconds(this).toLocalDateTime(TimeZone.UTC)
+
+private fun ForeignPlaylist.localCopyId(family: ForeignLibraryFamily): String? {
+    val id = sourceLocalId ?: return null
+    // Replay IDs survive renames. SQLite row IDs can recur in unrelated databases.
+    val key =
+        when {
+            family == ForeignLibraryFamily.BITCHORD -> "$family:$id"
+            browseId != null -> "$family:$id:youtube:$browseId"
+            else -> "$family:$id:local:${name.trim()}"
+        }
+    return PlaylistEntity.IMPORTED_COPY_PREFIX + key.encodeUtf8().sha256().hex()
+}
 
 private fun stableHistoryKey(play: ForeignPlay): Long {
     var hash = -0x340d631b7bdddcdbL

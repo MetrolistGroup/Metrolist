@@ -171,36 +171,71 @@ class ForeignLibraryImportTest {
         }
 
     @Test
-    fun bitChordForksMergeSavedSongsWithReplayAndKeepPlaylistOrder() {
-        val replay = """[{"month":"2025-02","tracks":[{"id":"aaaaaaaaaaa","title":"Played","ms":42000,"last":1738454400000}]}]"""
-        val lists =
-            """
-            [{"id":"list","title":"Mix","songs":[
-              {"videoId":"bbbbbbbbbbb","title":"Second","artist":"Singer","durationText":"1:30","isVideo":true},
-              {"videoId":"aaaaaaaaaaa","title":"First"},
-              {"videoId":"local:42","title":"Offline"}
-            ]}]
-            """.trimIndent()
-        val bitChard =
-            assertNotNull(
-                Buffer()
-                    .writeUtf8(
-                        """
-                        {"app":"bitchard","version":1,"listening":$replay,"playlists":$lists,
-                         "favorites":[{"videoId":"aaaaaaaaaaa","title":"First","albumName":"Record"}]}
-                        """.trimIndent(),
-                    ).readBitChordBackupOrNull(),
-            )
-        val liked = bitChard.songs.single { it.liked }
-        assertEquals(42000L, liked.totalPlayTimeMs)
-        assertEquals("Record", liked.albumName)
-        assertEquals(90, bitChard.songs.single { it.isVideo }.durationSeconds)
-        assertEquals(listOf("bbbbbbbbbbb", "aaaaaaaaaaa"), bitChard.playlists.single().songIds)
-        val sonara = """{"app":"bitchord","version":1,"listening":[],"localPlaylists":${Json.encodeToString(lists)}}"""
-        assertEquals(bitChard.playlists, Buffer().writeUtf8(sonara).readBitChordBackupOrNull()?.playlists)
-        val auden = """{"app":"auden","version":2,"listening":$replay,"library":{}}"""
-        assertEquals(bitChard.plays, Buffer().writeUtf8(auden).readBitChordBackupOrNull()?.plays)
-    }
+    fun bitChordForksMergeSavedSongsWithReplayAndKeepPlaylistOrder() =
+        runBlocking {
+            val replay = """[{"month":"2025-02","tracks":[{"id":"aaaaaaaaaaa","title":"Played","ms":42000,"last":1738454400000}]}]"""
+            val lists =
+                """
+                [{"id":"list","title":"Mix","songs":[
+                  {"videoId":"bbbbbbbbbbb","title":"Second","artist":"Singer","durationText":"1:30","isVideo":true},
+                  {"videoId":"aaaaaaaaaaa","title":"First"},
+                  {"videoId":"local:42","title":"Offline"}
+                ]},{"id":"other","title":"Mix","songs":[
+                  {"videoId":"aaaaaaaaaaa","title":"First"},
+                  {"videoId":"bbbbbbbbbbb","title":"Second"}
+                ]}]
+                """.trimIndent()
+            val bitChard =
+                assertNotNull(
+                    Buffer()
+                        .writeUtf8(
+                            """
+                            {"app":"bitchard","version":1,"listening":$replay,"playlists":$lists,
+                             "favorites":[{"videoId":"aaaaaaaaaaa","title":"First","albumName":"Record"}]}
+                            """.trimIndent(),
+                        ).readBitChordBackupOrNull(),
+                )
+            val liked = bitChard.songs.single { it.liked }
+            assertEquals(42000L, liked.totalPlayTimeMs)
+            assertEquals("Record", liked.albumName)
+            assertEquals(90, bitChard.songs.single { it.isVideo }.durationSeconds)
+            val sonara = """{"app":"bitchord","version":1,"listening":[],"localPlaylists":${Json.encodeToString(lists)}}"""
+            val sonaraLibrary = assertNotNull(Buffer().writeUtf8(sonara).readBitChordBackupOrNull())
+            assertFailsWith<UnsupportedForeignLibraryException> {
+                Buffer().writeUtf8(sonara.replace("other", "list")).readBitChordBackupOrNull()
+            }
+            withDestination { database ->
+                val imported = mutableSetOf<String>()
+                for (library in listOf(bitChard, sonaraLibrary)) {
+                    database.importForeignLibrary(library) {}
+                    val copies =
+                        database
+                            .dao()
+                            .allPlaylists()
+                            .first()
+                            .filter { it.id !in imported }
+                    assertEquals(2, copies.size)
+                    assertTrue(copies.all { it.isLocal && it.browseId == null })
+                    val tracks = copies.associate { it.id to playlistSongIds(database, it.id) }
+                    assertEquals(setOf(listOf("bbbbbbbbbbb", "aaaaaaaaaaa"), listOf("aaaaaaaaaaa", "bbbbbbbbbbb")), tracks.values.toSet())
+                    imported.addAll(tracks.keys)
+                    val renamed = library.playlists.reversed().map { it.copy(name = "Renamed") }
+                    database.importForeignLibrary(library.copy(playlists = renamed)) {}
+                    assertEquals(
+                        imported,
+                        database
+                            .dao()
+                            .allPlaylists()
+                            .first()
+                            .map { it.id }
+                            .toSet(),
+                    )
+                    for ((id, order) in tracks) assertEquals(order, playlistSongIds(database, id))
+                }
+            }
+            val auden = """{"app":"auden","version":2,"listening":$replay,"library":{}}"""
+            assertEquals(bitChard.plays, Buffer().writeUtf8(auden).readBitChordBackupOrNull()?.plays)
+        }
 
     @Test
     fun archiveTuneAndViviPreserveMediaTypesAndPlaylistMetadata() {
@@ -345,8 +380,8 @@ class ForeignLibraryImportTest {
                 val remote = PlaylistEntity(name = "Mix", browseId = "PLlegacy", isLocal = false)
                 dao.insert(remote)
                 val expanded =
-                    library.playlists.single { it.sourceLocalId == 1L }.copy(browseId = "PLlegacy", songIds = List(3) { video.id })
-                val other = library.playlists.single { it.sourceLocalId == 4L }.copy(browseId = "PLlegacy")
+                    library.playlists.single { it.sourceLocalId == "1" }.copy(browseId = "PLlegacy", songIds = List(3) { video.id })
+                val other = library.playlists.single { it.sourceLocalId == "4" }.copy(browseId = "PLlegacy")
                 database.importForeignLibrary(library.copy(playlists = listOf(expanded, other))) {}
                 database.importForeignLibrary(library.copy(playlists = listOf(other, expanded))) {}
                 val previousIds = copies.map { it.id } + legacy.id + remote.id
@@ -424,8 +459,15 @@ class ForeignLibraryImportTest {
         assertEquals(listOf(ForeignArtist(null, "C")), disliked.artists)
         assertEquals(
             listOf(
-                ForeignPlaylist("Mine", null, listOf("aaaaaaaaaaa", "bbbbbbbbbbb"), isEditable = true, localCopy = true, sourceLocalId = 1),
-                ForeignPlaylist("Imported", "PLimported", emptyList(), isEditable = true, localCopy = true, sourceLocalId = 2),
+                ForeignPlaylist(
+                    "Mine",
+                    null,
+                    listOf("aaaaaaaaaaa", "bbbbbbbbbbb"),
+                    isEditable = true,
+                    localCopy = true,
+                    sourceLocalId = "1",
+                ),
+                ForeignPlaylist("Imported", "PLimported", emptyList(), isEditable = true, localCopy = true, sourceLocalId = "2"),
             ),
             library.playlists,
         )
@@ -502,7 +544,7 @@ class ForeignLibraryImportTest {
             assertEquals(1700000000000, song.likedAt)
             assertEquals(
                 listOf(
-                    ForeignPlaylist("Local", null, listOf("aaaaaaaaaaa"), true, localCopy = true, sourceLocalId = 1),
+                    ForeignPlaylist("Local", null, listOf("aaaaaaaaaaa"), true, localCopy = true, sourceLocalId = "1"),
                     ForeignPlaylist("Saved", "PLsaved", listOf("aaaaaaaaaaa")),
                 ),
                 library.playlists,
