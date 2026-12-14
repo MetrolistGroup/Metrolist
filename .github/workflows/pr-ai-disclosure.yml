@@ -13,6 +13,8 @@ concurrency:
 
 jobs:
   disclosure:
+    # Upstream review policy; not used in the Ganda Som fork.
+    if: ${{ github.repository_owner == 'MetrolistGroup' }}
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
