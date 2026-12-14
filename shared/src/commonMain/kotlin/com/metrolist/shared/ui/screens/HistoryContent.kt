@@ -185,8 +185,8 @@ fun HistoryContent(
     val visibility = LocalVisualWorkActive.current
     val hidden = AiSongLabels.hiddenIds
     val visibleEntries =
-        remember(displayedEntries, hidden) {
-            if (hidden.isEmpty()) displayedEntries else displayedEntries.filterNot { it.songId in hidden }
+        remember(displayedEntries, hidden, selectedIds) {
+            if (hidden.isEmpty()) displayedEntries else displayedEntries.filterNot { it.songId in hidden && it.id !in selectedIds }
         }
     val displayedIds = remember(visibleEntries) { visibleEntries.mapTo(mutableSetOf()) { it.id } }
     val showFullScreenState = entries.isEmpty() && query.isEmpty()

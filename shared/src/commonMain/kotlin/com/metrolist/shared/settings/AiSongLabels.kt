@@ -8,6 +8,8 @@ import com.metrolist.shared.youtube.playback.ExtractionCooldown
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
@@ -21,7 +23,13 @@ import kotlin.time.TimeSource
 internal object AiSongLabels {
     // Keep browsing history out of preferences and backups. Only positive results invalidate visible lists.
     private var tagged by mutableStateOf(emptySet<String>())
-    private val checked = linkedMapOf<String, TimeMark>()
+
+    private data class Check(
+        val expiresAt: TimeMark,
+        val failed: Boolean,
+    )
+
+    private val checked = linkedMapOf<String, Check>()
     private val requests = Semaphore(3)
     private val cooldown = ExtractionCooldown()
     private val locks = Array(32) { Mutex() }
@@ -29,15 +37,29 @@ internal object AiSongLabels {
     val hiddenIds: Set<String> get() = if (Settings.shared.blockAiSlopArtists) tagged else emptySet()
 
     suspend fun checkVisibleSong(id: String) {
-        locks[id.hashCode().mod(locks.size)].withLock {
-            if (id !in tagged && checked[id]?.hasNotPassedNow() != true) {
-                requests.withPermit { checkUncachedSong(id) }
+        val retryAt = checkSong(id)
+        if (retryAt != null) {
+            // Retry once while this row remains visible, without holding a lock or request permit.
+            delay(-retryAt.elapsedNow())
+            checkSong(id)
+        }
+    }
+
+    private suspend fun checkSong(id: String): TimeMark? {
+        PlaybackNetworkStateStore.state.first { it.connected }
+        return locks[id.hashCode().mod(locks.size)].withLock {
+            val cached = checked[id]
+            when {
+                id in tagged -> null
+                cached != null && cached.expiresAt.hasNotPassedNow() -> cached.expiresAt.takeIf { cached.failed }
+                else -> requests.withPermit { checkUncachedSong(id) }
             }
         }
     }
 
-    private suspend fun checkUncachedSong(id: String) {
-        if (!Settings.shared.blockAiSlopArtists || !PlaybackNetworkStateStore.current.connected) return
+    private suspend fun checkUncachedSong(id: String): TimeMark? {
+        if (!Settings.shared.blockAiSlopArtists) return null
+        if (!PlaybackNetworkStateStore.current.connected) return TimeSource.Monotonic.markNow()
         val result =
             try {
                 withContext(Dispatchers.Default) { cooldown.run { fetchYouTubeAiLabel(id) } }
@@ -49,10 +71,12 @@ internal object AiSongLabels {
         if (result == true) {
             tagged = tagged + id
             BlockedContent.notifyChanged()
-        } else {
-            checked.remove(id)
-            checked[id] = TimeSource.Monotonic.markNow() + if (result == null) 1.minutes else 1.hours
-            if (checked.size > 4096) checked.remove(checked.keys.first())
+            return null
         }
+        val expiresAt = TimeSource.Monotonic.markNow() + if (result == null) 1.minutes else 1.hours
+        checked.remove(id)
+        checked[id] = Check(expiresAt, failed = result == null)
+        if (checked.size > 4096) checked.remove(checked.keys.first())
+        return expiresAt.takeIf { result == null }
     }
 }

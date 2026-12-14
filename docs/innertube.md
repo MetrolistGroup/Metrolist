@@ -25,7 +25,7 @@ If no tag is accepted, `hl` is blank and InnerTubeX v0.13.1 or later leaves it o
 
 When Hide AI-generated music is on, Metrolist checks visible songs in the background. Search and batch queue responses omit the label. An anonymous Android Music `next` request asks only for the current video ID and the disclosure links on player badges. Metrolist checks the ID and YouTube's audio disclosure link, which stays the same across languages.
 
-A tagged song can appear briefly before the check finishes. The app remembers tagged songs for the session, caches negative results for an hour and leaves songs visible if the check fails. The separate AiSList artist cache still works offline. Turning the switch off disables both filters.
+A tagged song can appear briefly before the check finishes. The app remembers tagged songs for the session and caches negative results for an hour. If a check fails, the song stays visible. The app retries once after a minute if the row is still on screen. The separate AiSList artist cache still works offline. Turning the switch off disables both filters.
 
 ## Pagination
 

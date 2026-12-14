@@ -144,6 +144,7 @@ import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.isHiddenByAiLabel
 import com.metrolist.shared.ui.components.squareArtworkSlot
+import com.metrolist.shared.ui.components.visibleRecommendations
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.icons.SongStatusIcons
 import com.metrolist.shared.ui.localizedYouTubeRequestError
@@ -728,7 +729,7 @@ private fun SearchSuggestionsList(
             .orEmpty()
             .ifEmpty { listOf(query) }
             .take(5)
-    val recommendedItems = suggestions?.recommendedItems.orEmpty().take(6)
+    val recommendedItems = suggestions?.visibleRecommendations().orEmpty().take(6)
 
     val listState = rememberLazyListState()
     DragScrollableColumn(
