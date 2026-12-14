@@ -216,6 +216,7 @@ import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.BottomSheet
 import com.metrolist.shared.ui.components.COLLAPSED_ANCHOR
 import com.metrolist.shared.ui.components.ChipShelf
+import com.metrolist.shared.ui.components.DISMISSED_ANCHOR
 import com.metrolist.shared.ui.components.DynamicNotificationPill
 import com.metrolist.shared.ui.components.EXPANDED_ANCHOR
 import com.metrolist.shared.ui.components.HomeLoadingPlaceholder
@@ -231,6 +232,8 @@ import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.lyrics.LyricsTranslationSnackbar
 import com.metrolist.shared.ui.components.rememberBottomSheetState
 import com.metrolist.shared.ui.design.expressive.components.ExpressiveMiniPlayerHeight
+import com.metrolist.shared.ui.haptics.HapticEvent
+import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.listentogether.ListenTogetherGlobalEvents
 import com.metrolist.shared.ui.localizedYouTubeRequestError
@@ -1058,13 +1061,15 @@ fun MobileApp(
                         if (playbackState.currentSong == null || currentRoute == MobileRoute.Wrapped) {
                             Spacer(Modifier.fillMaxWidth().height(floatingContentInset))
                         } else {
-                            val isModernMiniPlayer = Settings.shared.miniPlayerType == MiniPlayerType.MODERN
+                            val isFloatingMiniPlayer =
+                                Settings.shared.miniPlayerType == MiniPlayerType.MODERN ||
+                                    Settings.shared.miniPlayerType == MiniPlayerType.EXPRESSIVE
                             Box(
                                 Modifier
                                     .fillMaxWidth()
                                     .then(
                                         // Without a bar below it, the mini player keeps clear of the home indicator itself.
-                                        if (isModernMiniPlayer &&
+                                        if (isFloatingMiniPlayer &&
                                             (routeStack.isNotEmpty() || !adaptiveLayout.navigationSuiteType.isNavigationBar)
                                         ) {
                                             Modifier.windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
@@ -1072,7 +1077,7 @@ fun MobileApp(
                                             Modifier
                                         },
                                     ).padding(bottom = floatingContentInset)
-                                    .padding(bottom = if (isModernMiniPlayer) ModernMiniPlayerBottomSpacing else 0.dp)
+                                    .padding(bottom = if (isFloatingMiniPlayer) ModernMiniPlayerBottomSpacing else 0.dp)
                                     .onGloballyPositioned { miniPlayerBounds = it.boundsInRoot() }
                                     .height(miniPlayerHeight),
                             )
@@ -2139,6 +2144,11 @@ fun MobileApp(
                             showPlayer = anchor == EXPANDED_ANCHOR
                         }
                     }
+                    // A dismissal that lost its race with a track change must not leave the new track hidden.
+                    LaunchedEffect(playbackState.currentSong?.id) {
+                        if (sheetState.targetAnchor == DISMISSED_ANCHOR) sheetState.collapseSoft()
+                    }
+                    val hapticManager = rememberMetrolistHaptics()
                     LaunchedEffect(showPlayer) {
                         if (showPlayer && sheetState.targetAnchor != EXPANDED_ANCHOR) {
                             sheetState.expandSoft()
@@ -2207,6 +2217,14 @@ fun MobileApp(
                                     }
                                 },
                             collapsedHeaderHeight = miniPlayerHeight,
+                            prepareDismissal = {
+                                playbackController.prepareDismissal()?.let { stopDismissedPlayback ->
+                                    {
+                                        hapticManager.perform(HapticEvent.CONFIRM)
+                                        stopDismissedPlayback()
+                                    }
+                                }
+                            },
                             isCollapsedContentClickable = false,
                             preserveContentWhenCollapsed = true,
                             morphCollapsedContainer = true,

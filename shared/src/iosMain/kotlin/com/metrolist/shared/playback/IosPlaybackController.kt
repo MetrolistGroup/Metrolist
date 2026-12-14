@@ -2519,6 +2519,27 @@ internal class IosPlaybackController(
         requestPlayback(song, queue + song, queue.size, startPlaying = startPlaying)
     }
 
+    override fun prepareDismissal(): (() -> Unit)? {
+        if (guestLocked) return null
+        val expectedGeneration = requestGeneration
+        val expectedSongId = activeSong?.id ?: return null
+        return {
+            if (!guestLocked && requestGeneration == expectedGeneration && activeSong?.id == expectedSongId) stop()
+        }
+    }
+
+    private fun stop() {
+        if (interceptDeviceCommand(DcPlaybackCommand(DcPlaybackAction.CLEAR))) return
+        if (castOwnsPlayback) scope.launch { castManager.stop() }
+        flushPodcastProgress()
+        cancelDeviceLocalPlayback(clearSelection = true)
+        clearRadioState()
+        player.editQueue { restore(MusicQueueSnapshot()) }
+        backwardDestination = null
+        Settings.shared.pendingContinuePlayback = false
+        savePlaybackState()
+    }
+
     override fun removeQueueItem(index: Int) {
         removeQueueItems(setOf(index))
     }
