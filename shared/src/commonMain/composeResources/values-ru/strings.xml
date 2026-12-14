@@ -2953,4 +2953,5 @@
     <string name="discord_activity_sharing_hint">Если другие не видят вашу музыку, проверьте параметр «Публиковать активность» в настройках этого аккаунта в Discord.</string>
     <string name="lyrics_provider_limusic_description">Тексты песен от сообщества, синхронизированные с конкретным видео на YouTube</string>
     <string name="artist_about_title">Об исполнителе</string>
+    <string name="clearing_search_history_progress">Очистка истории поиска… Отправлено на удаление в YouTube Music: %1$d</string>
 </resources>
