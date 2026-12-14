@@ -551,14 +551,22 @@ internal class LyricsSyncEngine(
             }
         }
 
+        // The vocal held on screen can end last even though another line started later.
+        val heldGroupEnd =
+            if (isWordByWord && rawActiveIndices.isEmpty() && searchIdx >= 0 &&
+                !items[searchIdx].isGap && items[searchIdx].endTimeMs <= currentTimeMs
+            ) {
+                searchIdx
+            } else {
+                -1
+            }
         if (rawActiveIndices.isEmpty()) {
             val firstLineStartTime = items[0].startTimeMs
             if (predictiveTime >= firstLineStartTime) {
                 if (!isReset && currentActiveIndices.isNotEmpty()) {
                     val lastPrevIdx = currentActiveIndices[currentActiveIndices.size - 1]
                     val lastPrevItem = items.getOrNull(lastPrevIdx)
-                    val nextAfterPrev = if (lastPrevIdx >= 0 && lastPrevIdx + 1 < itemsLen) items[lastPrevIdx + 1] else null
-                    val hasNextLyricLine = nextAfterPrev != null
+                    val hasNextLyricLine = max(lastPrevIdx, heldGroupEnd) < items.lastIndex
                     val exitedGapLine = lastPrevItem != null && lastPrevItem.isGap && predictiveTime >= lastPrevItem.endTimeMs
                     var maxPrevEndMs = lastPrevItem?.endTimeMs ?: Long.MIN_VALUE
                     for (k in currentActiveIndices.indices) {
@@ -597,7 +605,7 @@ internal class LyricsSyncEngine(
             val lastActiveIdx = rawActiveIndices[rawActiveIndices.size - 1]
             val lastActiveItem = items[lastActiveIdx]
             if (isWordByWord && !lastActiveItem.isGap) {
-                val nextItem = if (lastActiveIdx + 1 < itemsLen) items[lastActiveIdx + 1] else null
+                val nextItem = items.getOrNull(max(lastActiveIdx, heldGroupEnd) + 1)
                 val gap = activeGroupGapMs(nextItem)
                 val iRound = wordScrollLeadMs(gap)
                 updateSuggestedLineOffset(-(iRound + PRE_CENTER_STAGGER_LEAD_MS), isReset)
