@@ -209,6 +209,7 @@ internal fun artistPhotoRequest(
         .crossfade(true)
         .build()
 
+@Suppress("UNUSED_PARAMETER")
 @Composable
 internal fun ArtistPhotoImage(
     url: String,
@@ -216,24 +217,9 @@ internal fun ArtistPhotoImage(
     contentDescription: String? = null,
     alignment: Alignment = Alignment.Center,
 ) {
-    val context = LocalPlatformContext.current
-    val request = remember(url, context) { artistPhotoRequest(context, url) }
-    val painter = rememberAsyncImagePainter(request, contentScale = ContentScale.Crop)
-    val state by painter.state.collectAsState()
-    Box(modifier) {
-        if (state !is AsyncImagePainter.State.Success) {
-            ImageLoadingPlaceholder(Modifier.fillMaxSize(), animated = state !is AsyncImagePainter.State.Error)
-        }
-        Image(
-            painter = painter,
-            contentDescription = contentDescription,
-            modifier = Modifier.fillMaxSize(),
-            alignment = alignment,
-            contentScale = ContentScale.Crop,
-        )
-    }
+    // Artwork-free build: retain layout space without requesting or drawing an image.
+    Box(modifier.background(MaterialTheme.colorScheme.surfaceVariant))
 }
-
 @Composable
 internal fun navGradientStrength(settled: Float): State<Float> {
     val transition =
@@ -584,21 +570,17 @@ private fun ViewerPhoto(
     ) {
         val ratio = preview?.aspectRatio ?: GALLERY_RATIO
         val width = minOf(maxWidth, maxHeight * ratio)
-        AsyncImage(
-            model = request,
-            contentDescription = contentDescription,
-            imageLoader = imageLoader,
-            contentScale = ContentScale.Crop,
-            modifier =
-                Modifier
-                    .size(width, width / ratio)
-                    .then(sharedModifier)
-                    .graphicsLayer {
-                        scaleX = scale
-                        scaleY = scale
-                        translationX = offset.x
-                        translationY = offset.y
-                    },
+        Box(
+            Modifier
+                .size(width, width / ratio)
+                .then(sharedModifier)
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                    translationX = offset.x
+                    translationY = offset.y
+                }
+                .background(MaterialTheme.colorScheme.surfaceVariant),
         )
     }
 }
@@ -641,14 +623,6 @@ private fun PhotoDetailsSheet(
                                 null,
                                 Modifier.size(24.dp),
                             )
-                            details?.authorAvatarUrl?.let { avatar ->
-                                AsyncImage(
-                                    avatar,
-                                    contentDescription = null,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier.fillMaxSize(),
-                                )
-                            }
                         }
                     }
                     Column(Modifier.weight(1f).padding(horizontal = 16.dp)) {
