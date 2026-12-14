@@ -397,12 +397,6 @@ fun HomeScreen(
                                 modifier = Modifier.padding(top = 1.dp),
                             )
                         }
-                        item(key = "wrapped_card") {
-                            WrappedHomeCard(
-                                onClick = onNavigateToWrapped,
-                                onDismissed = { Toast.makeText(context, it, Toast.LENGTH_LONG).show() },
-                            )
-                        }
                     }
                 }
             },
@@ -439,15 +433,7 @@ fun HomeScreen(
             homeContent()
         }
 
-        if (!isTv) {
-            HomeFloatingActions(
-                visibleState = showFloatingActions,
-                bottomInsetState = floatingActionsBottomInset,
-                onRecognizeMusic = onNavigateToRecognition,
-                onShuffle = ::shuffleHomeContent,
-                modifier = Modifier.align(Alignment.BottomEnd),
-            )
-        }
+        // Spotify has no floating buttons on Home, so Ganda Som leaves them out.
     }
 
     HomeItemMenu(

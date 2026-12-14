@@ -1538,7 +1538,8 @@ fun MetrolistApp(
                                                         title =
                                                             when (displayedTopBarRoute) {
                                                                 Screen.Home -> {
-                                                                    stringResource(Res.string.home)
+                                                                    // Spotify's Home has no title, only the profile picture and the filters.
+                                                                    ""
                                                                 }
 
                                                                 Screen.Library -> {
@@ -1580,6 +1581,9 @@ fun MetrolistApp(
                                                     } else {
                                                         emptyList()
                                                     }
+                                                // Spotify puts the profile picture at the top left of Home and Library.
+                                                val accountOnLeft =
+                                                    !useFloatingTopBar && displayedTopBarRoute in setOf(Screen.Home, Screen.Library)
                                                 val topBarActions: @Composable RowScope.() -> Unit = {
                                                     if (displayedTopBarRoute in setOf(Screen.Home, Screen.Library) &&
                                                         Screen.History !in railScreens
@@ -1650,7 +1654,7 @@ fun MetrolistApp(
                                                             )
                                                         }
                                                     }
-                                                    if (!hasDesktopCaption) {
+                                                    if (!hasDesktopCaption && !accountOnLeft) {
                                                         appAccountButton(if (useFloatingTopBar) Modifier.floatingBarCircle() else Modifier)
                                                     }
                                                 }
@@ -1664,6 +1668,9 @@ fun MetrolistApp(
                                                     TopAppBar(
                                                         expandedHeight = TabTopBarHeight,
                                                         navigationIcon = {
+                                                            if (accountOnLeft && !hasDesktopCaption) {
+                                                                appAccountButton(Modifier.padding(start = 4.dp))
+                                                            }
                                                         },
                                                         title = topBarTitle,
                                                         subtitle = topBarSubtitle,
