@@ -699,8 +699,15 @@ object DiscordRpcManager {
         isPlaying: Boolean = true,
         isLoading: Boolean = false,
     ): RefreshResult {
-        if (!ready || shuttingDown || !Settings.shared.enableDiscordIntegration) return RefreshResult.NotReady
+        if (shuttingDown || !Settings.shared.enableDiscordIntegration) return RefreshResult.NotReady
         if (presenceSender == null) return RefreshResult.Error
+        if (!ready) {
+            // A dropped or rejected gateway may wait in backoff or stay closed; refresh starts a fresh session now.
+            if (!connectionAllowed()) return RefreshResult.NotReady
+            if (activity != null) setActivity(activity, songId, isPlaying, isLoading = isLoading)
+            reconnect()
+            return RefreshResult.Queued
+        }
         if (activity == null) {
             activityRevision.update { it + 1L }
             return RefreshResult.Queued
