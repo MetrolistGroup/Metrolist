@@ -483,6 +483,12 @@ fun TokenLoginScreen(
                             ) { Text(stringResource(Res.string.dismiss)) }
                         }
                     }
+                } else {
+                    Text(
+                        stringResource(Res.string.token_login_sensitive_warning_generic),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error,
+                    )
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Icon(MetrolistIcons.Outlined.Info, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
