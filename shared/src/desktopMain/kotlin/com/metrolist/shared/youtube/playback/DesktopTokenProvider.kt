@@ -94,6 +94,7 @@ class DesktopTokenProvider internal constructor(
         private const val DOWNLOAD_BUFFER_SIZE = 64 * 1024
         private const val MAX_SIDECAR_DOWNLOAD_BYTES = 64L * 1024L * 1024L
         private const val MAX_SIDECAR_RESPONSE_BYTES = 1 * 1024 * 1024
+        private const val MAX_SIDECAR_LOG_LINE = 500
         private const val PROCESS_STOP_TIMEOUT_SECONDS = 1L
         private const val TOKEN_CACHE_TTL_MS = 10L * 60L * 1000L
         private val POT_RESPONSE_JSON = Json { ignoreUnknownKeys = true }
@@ -591,10 +592,10 @@ class DesktopTokenProvider internal constructor(
                     "--port",
                     endpoint.port.toString(),
                 ).redirectErrorStream(true)
-                    .redirectOutput(ProcessBuilder.Redirect.DISCARD)
             val p = pb.start()
             launchedProcess = p
             process = p
+            forwardSidecarOutput(p)
             val deadlineMs = 5_000L
             val pollIntervalMs = 100L
             val startMs = System.currentTimeMillis()
@@ -627,6 +628,21 @@ class DesktopTokenProvider internal constructor(
         }
         YtLogger.w(TAG, "Bundled PO token sidecar exited before it could accept connections")
         return false
+    }
+
+    /** Drains the sidecar's combined output into the redacted playback log; an unread pipe would also block it. */
+    private fun forwardSidecarOutput(process: Process) {
+        Thread {
+            runCatching {
+                process.inputStream.bufferedReader().useLines { lines ->
+                    lines.filter(String::isNotBlank).forEach { YtLogger.d(TAG, "sidecar: ${it.take(MAX_SIDECAR_LOG_LINE)}") }
+                }
+            }
+        }.apply {
+            name = "po-token-sidecar-output"
+            isDaemon = true
+            start()
+        }
     }
 
     /** Rejects bundled placeholders without ELF, Mach-O or PE magic so sidecar download can proceed. */

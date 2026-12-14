@@ -4825,6 +4825,7 @@
     <string name="login_window_closed_unfinished">Login window closed without finishing.</string>
     <!-- Translators: Error message about login window closed or in the sign-in flow. -->
     <string name="login_window_closed_or_failed">Login window closed or failed.</string>
+    <string name="login_webview2_unavailable">Microsoft Edge WebView2 is missing or blocked on this computer, so the login window cannot open. Use Token login to sign in instead.</string>
     <!-- Translators: Error message about login helper in the sign-in flow. %1$s is the helper error details. -->
     <string name="login_helper_failed">Helper failed: %1$s</string>
 

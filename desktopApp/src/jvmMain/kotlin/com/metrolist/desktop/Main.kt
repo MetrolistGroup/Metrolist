@@ -497,6 +497,11 @@ private fun DesktopWindowScope.AppContent(
                         UiState.showSwitchChannel = false
                         UiState.appRefreshKey++
                     },
+                    onUseTokenLogin = {
+                        UiState.showSignIn = false
+                        UiState.showSwitchChannel = false
+                        UiState.showTokenLogin = true
+                    },
                     isSwitchingChannel = isSwitchingChannel,
                 )
             }
