@@ -1031,6 +1031,7 @@ class MediaSessionPlayer(
         if (podcast && !forward) {
             val index = getPreviousMediaItemIndex()
             if (index == C.INDEX_UNSET) return
+            PlaybackSelections.select()
             if (interceptDeviceConnect(DcPlaybackCommand(DcPlaybackAction.SELECT, index = index), musicPlayer.queueSnapshot())) return
             seekToPreviousMediaItemInternal()
             return
