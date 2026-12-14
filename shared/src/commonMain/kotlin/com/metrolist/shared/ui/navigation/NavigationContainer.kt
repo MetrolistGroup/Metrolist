@@ -9,7 +9,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -23,20 +22,64 @@ class NavigationContainerState {
     internal var pendingPageOrigin: TransformOrigin? = null
     internal var pendingAlbumArtworkSource: String? = null
     private val pageOrigins = mutableMapOf<Screen, TransformOrigin>()
-    internal val albumArtworkVisibility = mutableStateMapOf<String, Boolean>()
+    private val albumArtworkVisibilityChecks = mutableMapOf<String, () -> Boolean>()
+    internal var activeAlbumArtworkKey by mutableStateOf<String?>(null)
+        private set
+    private var activeAlbumArtworkVisible by mutableStateOf(false)
     internal var pendingPopup: NavigationPopupOrigin? = null
 
     internal fun takePopupSource(): NavigationPopupOrigin? = pendingPopup.also { pendingPopup = null }
+
+    internal fun registerAlbumArtworkVisibility(
+        key: String,
+        check: () -> Boolean,
+    ) {
+        albumArtworkVisibilityChecks[key] = check
+        if (key == activeAlbumArtworkKey && !activeAlbumArtworkVisible) {
+            activeAlbumArtworkVisible = check()
+        }
+    }
+
+    internal fun unregisterAlbumArtworkVisibility(
+        key: String,
+        check: () -> Boolean,
+        route: Screen?,
+    ) {
+        if (albumArtworkVisibilityChecks[key] === check) {
+            albumArtworkVisibilityChecks.remove(key)
+        }
+        if (key == activeAlbumArtworkKey) {
+            val openingAlbum = change?.takeUnless { it.isPop }?.destination as? Screen.Album
+            val openingKey = openingAlbum?.artworkSource?.let { albumArtworkKey(openingAlbum.id, it) }
+            if (change?.destination == route || openingKey != key) {
+                activeAlbumArtworkVisible = false
+            }
+        }
+    }
+
+    internal fun updateActiveAlbumArtworkVisibility(
+        key: String,
+        visible: Boolean,
+    ) {
+        if (key == activeAlbumArtworkKey && activeAlbumArtworkVisible != visible) {
+            activeAlbumArtworkVisible = visible
+        }
+    }
 
     internal fun navigate(
         change: NavigationChange,
         reuseOrigin: Boolean = false,
     ) {
         input.reset()
-        if (change.isPop) {
-            val album = change.source as? Screen.Album
-            album?.artworkSource?.let { albumArtworkVisibility.remove(albumArtworkKey(album.id, it)) }
-        }
+        val album = (if (change.isPop) change.source else change.destination) as? Screen.Album
+        val key = album?.artworkSource?.let { albumArtworkKey(album.id, it) }
+        activeAlbumArtworkKey = key
+        activeAlbumArtworkVisible =
+            if (key == null || change.isPop) {
+                false
+            } else {
+                albumArtworkVisibilityChecks[key]?.invoke() == true
+            }
         if (!change.isPop && (!reuseOrigin || change.destination !in pageOrigins)) {
             pageOrigins[change.destination] = pendingPageOrigin ?: TransformOrigin.Center
         }
@@ -58,7 +101,8 @@ class NavigationContainerState {
             val edge = change ?: return NavigationPattern.Default
             val album = (if (edge.isPop) edge.source else edge.destination) as? Screen.Album ?: return edge.pattern
             val key = album.artworkSource?.let { albumArtworkKey(album.id, it) }
-            return edge.pattern.takeIf { key != null && albumArtworkVisibility[key] == true } ?: NavigationPattern.Default
+            return edge.pattern.takeIf { key != null && key == activeAlbumArtworkKey && activeAlbumArtworkVisible }
+                ?: NavigationPattern.Default
         }
 }
 

@@ -1,11 +1,15 @@
 package com.metrolist.shared.ui.components
 
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
@@ -32,16 +36,31 @@ fun animateCurrentSongColors(
     content: Color = colorScheme.onSurface,
     subtitle: Color = colorScheme.onSurfaceVariant,
 ): CurrentSongColors {
-    val progress by animateFloatAsState(
-        targetValue = if (isCurrent) 1f else 0f,
-        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-        label = "currentSongColors",
-    )
+    val initialCurrent = remember { isCurrent }
+    var hasBeenCurrent by remember { mutableStateOf(initialCurrent) }
+    if (isCurrent) hasBeenCurrent = true
+    if (!hasBeenCurrent) {
+        return CurrentSongColors(
+            container = container,
+            content = content,
+            subtitle = subtitle,
+            link = colorScheme.primary,
+        )
+    }
+    val progress = remember { Animatable(if (initialCurrent) 1f else 0f) }
+    val spec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+    LaunchedEffect(isCurrent, spec) {
+        val target = if (isCurrent) 1f else 0f
+        if (progress.value != target) {
+            progress.animateTo(target, spec)
+        }
+    }
+    val value = progress.value
     return CurrentSongColors(
-        container = lerp(container, colorScheme.primaryContainer, progress),
-        content = lerp(content, colorScheme.onPrimaryContainer, progress),
-        subtitle = lerp(subtitle, colorScheme.onPrimaryContainer, progress),
-        link = lerp(colorScheme.primary, colorScheme.onPrimaryContainer, progress),
+        container = lerp(container, colorScheme.primaryContainer, value),
+        content = lerp(content, colorScheme.onPrimaryContainer, value),
+        subtitle = lerp(subtitle, colorScheme.onPrimaryContainer, value),
+        link = lerp(colorScheme.primary, colorScheme.onPrimaryContainer, value),
     )
 }
 

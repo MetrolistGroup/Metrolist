@@ -63,36 +63,52 @@ object HomeShelfBuilder {
             legacyKey: String? = null,
         ) = includeHidden || Settings.shared.shouldShowHomeSection(key, title, legacyKey)
         val sourceSections = state.data.orEmpty().ifEmpty { state.sections }
+        val sourceSectionItemIds = sourceSections.map { it.items.mapTo(hashSetOf(), ::canonicalHomeItemId) }
 
-        fun sourceFor(shelf: HomeShelf): HomeSection? {
+        fun sourceRank(section: HomeSection): Int =
+            sourceSections
+                .indexOfFirst {
+                    it.title == section.title && it.browseId == section.browseId && it.params == section.params &&
+                        it.subtitle == section.subtitle
+                }.takeIf { it >= 0 } ?: sourceSections.size
+
+        fun sourceWithRankFor(shelf: HomeShelf): Pair<HomeSection, Int>? {
             if (shelf.style == HomeShelfStyle.SPEED_DIAL) return null
             if (shelf.key == "quick_picks") {
-                val itemIds = shelf.items.mapTo(mutableSetOf(), ::canonicalHomeItemId)
-                val candidates =
-                    sourceSections.filter { section ->
-                        section.hasTitle &&
-                            (section.isQuickPicksSection() || section.title == shelf.title) &&
-                            section.items.mapTo(mutableSetOf(), ::canonicalHomeItemId).containsAll(itemIds)
+                val itemIds = shelf.items.mapTo(hashSetOf(), ::canonicalHomeItemId)
+                var firstMatch: Int? = null
+                sourceSections.forEachIndexed { index, section ->
+                    if (section.hasTitle &&
+                        (section.isQuickPicksSection() || section.title == shelf.title) &&
+                        sourceSectionItemIds[index].containsAll(itemIds)
+                    ) {
+                        if (section.title == shelf.title) return section to index
+                        if (firstMatch == null) firstMatch = index
                     }
-                return candidates.firstOrNull { it.title == shelf.title } ?: candidates.firstOrNull()
+                }
+                return firstMatch?.let { sourceSections[it] to it }
             }
             state.sections
                 .singleOrNull { section ->
                     section.hasTitle && section.title == shelf.title && section.browseId == shelf.browseId &&
                         section.params == shelf.params && section.subtitle == shelf.label && section.items.containsAll(shelf.items)
-                }?.let { return it }
-            val itemIds = shelf.items.mapTo(mutableSetOf(), ::canonicalHomeItemId)
-            val candidates =
-                sourceSections.filter { section ->
-                    section.hasTitle && section.items.any { canonicalHomeItemId(it) in itemIds }
+                }?.let { return it to sourceRank(it) }
+            val itemIds = shelf.items.mapTo(hashSetOf(), ::canonicalHomeItemId)
+            val candidateIndices =
+                sourceSections.indices.filter { index ->
+                    sourceSections[index].hasTitle && sourceSectionItemIds[index].any { it in itemIds }
                 }
-            return candidates.singleOrNull {
-                shelf.browseId != null && it.browseId == shelf.browseId && (shelf.params == null || it.params == shelf.params)
-            }
-                ?: candidates.singleOrNull {
-                    it.title == shelf.title && (shelf.label == null || it.subtitle == shelf.label) &&
-                        (shelf.params == null || it.params == shelf.params)
+            val matchedIndex =
+                candidateIndices.singleOrNull { index ->
+                    val section = sourceSections[index]
+                    shelf.browseId != null && section.browseId == shelf.browseId && (shelf.params == null || section.params == shelf.params)
                 }
+                    ?: candidateIndices.singleOrNull { index ->
+                        val section = sourceSections[index]
+                        section.title == shelf.title && (shelf.label == null || section.subtitle == shelf.label) &&
+                            (shelf.params == null || section.params == shelf.params)
+                    }
+            return matchedIndex?.let { sourceSections[it] to it }
         }
         val heardInShortsIds =
             (state.data.orEmpty() + state.sections + state.chipFeeds.flatMap { it.sections })
@@ -448,46 +464,41 @@ object HomeShelfBuilder {
                 }
             }
         }.map { shelf ->
-            val source = sourceFor(shelf)
-            if (source == null) {
-                shelf.copy(feedChip = state.selectedChip)
-            } else {
-                shelf.copy(
-                    feedChip = state.selectedChip,
-                    title = source.title,
-                    rows = source.numItemsPerColumn ?: shelf.rows,
-                    compactRows = source.isResponsiveList,
-                    label = source.subtitle ?: shelf.label,
-                    thumbnail = source.thumbnail ?: shelf.thumbnail,
-                    headerArtistId = source.headerBrowseId?.takeIf { it.startsWith("UC") } ?: shelf.headerArtistId,
-                    headerAction =
-                        if (shelf.headerAction == HomeShelfHeaderAction.NONE && !source.browseId.isNullOrBlank()) {
-                            HomeShelfHeaderAction.BROWSE
-                        } else {
-                            shelf.headerAction
-                        },
-                    browseId = source.browseId ?: shelf.browseId,
-                    params = source.params ?: shelf.params,
-                    continuation = source.continuation,
-                    isPersonal = source.isPersonal,
-                )
-            }
-        }.map { shelf ->
+            val match = sourceWithRankFor(shelf)
+            val source = match?.first
+            val enriched =
+                if (source == null) {
+                    shelf.copy(feedChip = state.selectedChip)
+                } else {
+                    shelf.copy(
+                        feedChip = state.selectedChip,
+                        title = source.title,
+                        rows = source.numItemsPerColumn ?: shelf.rows,
+                        compactRows = source.isResponsiveList,
+                        label = source.subtitle ?: shelf.label,
+                        thumbnail = source.thumbnail ?: shelf.thumbnail,
+                        headerArtistId = source.headerBrowseId?.takeIf { it.startsWith("UC") } ?: shelf.headerArtistId,
+                        headerAction =
+                            if (shelf.headerAction == HomeShelfHeaderAction.NONE && !source.browseId.isNullOrBlank()) {
+                                HomeShelfHeaderAction.BROWSE
+                            } else {
+                                shelf.headerAction
+                            },
+                        browseId = source.browseId ?: shelf.browseId,
+                        params = source.params ?: shelf.params,
+                        continuation = source.continuation,
+                        isPersonal = source.isPersonal,
+                    )
+                }
             val rank =
-                if (shelf.key == "speed_dial") {
+                if (enriched.key == "speed_dial") {
                     -1
-                } else if (shelf.style == HomeShelfStyle.MOOD_AND_GENRES) {
+                } else if (enriched.style == HomeShelfStyle.MOOD_AND_GENRES) {
                     sourceSections.size + 1
                 } else {
-                    sourceFor(shelf)?.let { source ->
-                        sourceSections
-                            .indexOfFirst {
-                                it.title == source.title && it.browseId == source.browseId && it.params == source.params &&
-                                    it.subtitle == source.subtitle
-                            }.takeIf { it >= 0 }
-                    } ?: sourceSections.size
+                    match?.second ?: sourceSections.size
                 }
-            rank to shelf
+            rank to enriched
         }.sortedBy { it.first }
             .map { it.second }
             .filterRenderable(pageWidth)
@@ -535,6 +546,7 @@ internal fun List<HomeShelf>.filterRenderable(pageWidth: Dp): List<HomeShelf> =
     }
 
 class HomeShelfCache {
+    private var rawState: HomeUiState? = null
     private var state: HomeUiState? = null
     private var text: HomeContentText? = null
     private var visibility: String? = null
@@ -545,6 +557,10 @@ class HomeShelfCache {
         text: HomeContentText,
         pageWidth: Dp,
     ): List<HomeShelf> {
+        val visibility = Settings.shared.homeSectionVisibility
+        if (this.rawState === state && this.text == text && this.visibility == visibility) {
+            return shelves
+        }
         val content =
             state.copy(
                 isLoading = false,
@@ -556,17 +572,18 @@ class HomeShelfCache {
                 loadMoreError = false,
                 error = null,
             )
-        val visibility = Settings.shared.homeSectionVisibility
         if (this.state != content || this.text != text || this.visibility != visibility) {
             shelves = HomeShelfBuilder.build(content, text, pageWidth)
             this.state = content
             this.text = text
             this.visibility = visibility
         }
+        this.rawState = state
         return shelves
     }
 
     fun clear() {
+        rawState = null
         state = null
         text = null
         shelves = emptyList()

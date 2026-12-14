@@ -2,15 +2,12 @@
 
 package com.metrolist.shared.ui.screens
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -48,6 +45,7 @@ import androidx.compose.material3.carousel.CarouselItemDrawInfo
 import androidx.compose.material3.carousel.HorizontalMultiBrowseCarousel
 import androidx.compose.material3.carousel.rememberCarouselState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
@@ -71,8 +69,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -129,7 +127,6 @@ import com.metrolist.shared.utils.isDesktop
 import com.metrolist.shared.viewmodels.HomePaginationTrigger
 import com.metrolist.shared.viewmodels.HomeViewModel.HomeUiState
 import org.jetbrains.compose.resources.stringResource
-import kotlin.math.abs
 
 enum class HomeShelfStyle {
     CAROUSEL,
@@ -150,6 +147,7 @@ enum class HomeShelfHeaderAction {
     PLAY_ALL,
 }
 
+@Immutable
 data class HomeShelf(
     val key: String,
     val title: String,
@@ -175,6 +173,7 @@ data class HomeShelf(
     val excludedItemIds: Set<String> = emptySet(),
 )
 
+@Immutable
 data class HomeContentText(
     val moodsAndGenres: String,
     val speedDial: String,
@@ -232,15 +231,21 @@ fun HomeContent(
         }
     val localShelfCache = remember { HomeShelfCache() }
     val scrollConnection = rememberHomePagination(uiState, listState, onLoadMore)
+    val motionScheme = MaterialTheme.motionScheme
+    val itemFadeInSpec = remember(motionScheme) { motionScheme.defaultEffectsSpec<Float>() }
+    val itemPlacementSpec = remember(motionScheme) { motionScheme.defaultSpatialSpec<IntOffset>() }
+    val itemFadeOutSpec = remember(motionScheme) { motionScheme.fastEffectsSpec<Float>() }
+    val mobileCacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 0.5f, behindFraction = 1f) }
     BoxWithConstraints(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         val isWide = maxWidth.widthBreakpoint >= AdaptiveWidthBreakpoint.EXPANDED
+        val contentWidth = if (isWide) minOf(maxWidth, ContentMaxWidth) else maxWidth
         val horizontalShelves = prefersHorizontalShelves(maxWidth, maxHeight)
         val effectiveShelves =
             shelves ?: (shelfCache ?: localShelfCache).build(uiState, text, maxWidth)
 
         DragScrollableColumn(
             state = listState,
-            cacheWindow = if (isDesktop) LazyListDefaults.cacheWindow(listState) else scrollConnection,
+            cacheWindow = if (isDesktop) LazyListDefaults.cacheWindow(listState) else mobileCacheWindow,
             modifier = Modifier.fillMaxSize().nestedScroll(scrollConnection).desktopArrowScroll(listState),
             contentPadding = contentPadding,
             verticalArrangement = Arrangement.spacedBy(if (isWide) 16.dp else 8.dp),
@@ -271,6 +276,10 @@ fun HomeContent(
                 isLandscape = horizontalShelves,
                 speedDialSurpriseAtEndOfFirstPage = speedDialSurpriseAtEndOfFirstPage,
                 isWide = isWide,
+                contentWidth = contentWidth,
+                itemFadeInSpec = itemFadeInSpec,
+                itemPlacementSpec = itemPlacementSpec,
+                itemFadeOutSpec = itemFadeOutSpec,
             )
 
             if (uiState.isContentLoading || uiState.isLoadingMore) {
@@ -297,48 +306,24 @@ fun HomeContent(
     }
 }
 
-private class HomeScrollConnection(
-    private val listState: LazyListState,
-    private val onForwardScroll: () -> Unit,
-) : NestedScrollConnection,
-    LazyLayoutCacheWindow {
-    private var distance = 0f
-    private var returnDistance = 0f
-    private var lastIndex = 0
-    private var lastOffset = 0
-    override val isNonScrollCachingEnabled = false
+private class HomePaginationScrollConnection(
+    private val isNearEnd: () -> Boolean,
+    private val onForwardScrollNearEnd: (Long) -> Unit,
+) : NestedScrollConnection {
+    var forwardScrollCount = 0L
+        private set
+
+    fun recordForwardScroll() {
+        forwardScrollCount++
+        if (isNearEnd()) onForwardScrollNearEnd(forwardScrollCount)
+    }
 
     override fun onPreScroll(
         available: Offset,
         source: NestedScrollSource,
     ): Offset {
-        if (available.y < 0f) onForwardScroll()
-        // A programmatic jump bypasses nested scrolling and clears the list's cache.
-        if (listState.firstVisibleItemIndex != lastIndex || listState.firstVisibleItemScrollOffset != lastOffset) {
-            distance = 0f
-        }
-        returnDistance = if (available.y * distance < 0f) abs(distance) else 0f
+        if (available.y < 0f) recordForwardScroll()
         return Offset.Zero
-    }
-
-    override fun onPostScroll(
-        consumed: Offset,
-        available: Offset,
-        source: NestedScrollSource,
-    ): Offset {
-        distance = if (consumed.y * distance < 0f) consumed.y else distance + consumed.y
-        lastIndex = listState.firstVisibleItemIndex
-        lastOffset = listState.firstVisibleItemScrollOffset
-        return Offset.Zero
-    }
-
-    // On reversal, retain only the shelves we crossed. Avoid building new carousels during a fling.
-    override fun Density.calculateAheadWindow(viewport: Int): Int = minOf(returnDistance.toInt(), calculateBehindWindow(viewport))
-
-    override fun Density.calculateBehindWindow(viewport: Int): Int {
-        // Keep one fling for a quick reversal, then release those shelves as the scroll continues.
-        val window = viewport * 4
-        return (window * 2 - abs(distance).toInt()).coerceIn(0, window)
     }
 }
 
@@ -347,30 +332,36 @@ private fun rememberHomePagination(
     uiState: HomeUiState,
     listState: LazyListState,
     onLoadMore: (() -> Unit)?,
-): HomeScrollConnection {
+): NestedScrollConnection {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val currentState by rememberUpdatedState(uiState)
     val loadMore by rememberUpdatedState(onLoadMore)
-    var scrollRevision by remember(listState) { mutableLongStateOf(0L) }
+    val nearEndState =
+        remember(listState) {
+            derivedStateOf {
+                val layout = listState.layoutInfo
+                layout.visibleItemsInfo
+                    .lastOrNull()
+                    ?.index
+                    ?.let { it >= layout.totalItemsCount - 3 } == true
+            }
+        }
+    var nearEndScrollRevision by remember(listState) { mutableLongStateOf(0L) }
     val connection =
-        remember(
-            listState,
-            uiState.selectedChip,
-            uiState.sessionKey,
-            uiState.contentLocaleSignature,
-            uiState.chipFeedGeneration,
-            uiState.isRefreshing || uiState.isRevalidating,
-        ) {
-            HomeScrollConnection(listState) { scrollRevision++ }
+        remember(listState) {
+            HomePaginationScrollConnection(
+                isNearEnd = { nearEndState.value },
+                onForwardScrollNearEnd = { revision -> nearEndScrollRevision = revision },
+            )
         }
 
     // Desktop mouse dragging and arrow keys scroll the list directly, without nested scroll events.
-    LaunchedEffect(listState) {
+    LaunchedEffect(listState, connection) {
         if (!isDesktop) return@LaunchedEffect
         var previous = listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset
         snapshotFlow { listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset }.collect { position ->
             if (position.first > previous.first || (position.first == previous.first && position.second > previous.second)) {
-                scrollRevision++
+                connection.recordForwardScroll()
             }
             previous = position
         }
@@ -380,13 +371,9 @@ private fun rememberHomePagination(
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             val trigger = HomePaginationTrigger()
             snapshotFlow {
-                val layout = listState.layoutInfo
-                val nearEnd =
-                    layout.visibleItemsInfo
-                        .lastOrNull()
-                        ?.index
-                        ?.let { it >= layout.totalItemsCount - 3 } == true
-                Triple(currentState, nearEnd, scrollRevision)
+                val nearEnd = nearEndState.value
+                val revision = if (nearEnd) maxOf(nearEndScrollRevision, connection.forwardScrollCount) else 0L
+                Triple(currentState, nearEnd, revision)
             }.collect { (state, nearEnd, revision) ->
                 if (trigger.shouldLoad(state, nearEnd, revision)) loadMore?.invoke()
             }
@@ -421,29 +408,6 @@ private fun HomeRevalidationIndicator(
     }
 }
 
-@Composable
-private fun HomeShelfTransition(
-    shelf: HomeShelf,
-    content: @Composable (HomeShelf) -> Unit,
-) {
-    val spatial = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
-    val sizeSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntSize>()
-    val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
-    val fastEffects = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
-    AnimatedContent(
-        targetState = shelf,
-        contentKey = { current -> current.items.map(YTItem::id) },
-        transitionSpec = {
-            (fadeIn(effects) + scaleIn(spatial, initialScale = 0.96f))
-                .togetherWith(fadeOut(fastEffects))
-                .using(SizeTransform(clip = false) { _, _ -> sizeSpec })
-        },
-        label = "homeShelf",
-    ) { current ->
-        content(current)
-    }
-}
-
 fun LazyListScope.renderHomeShelves(
     shelves: List<HomeShelf>,
     shuffleLabel: String,
@@ -468,15 +432,19 @@ fun LazyListScope.renderHomeShelves(
     speedDialSurpriseAtEndOfFirstPage: Boolean = false,
     isWide: Boolean = false,
     onPlaySongs: ((List<SongItem>) -> Unit)? = null,
+    contentWidth: Dp? = null,
+    itemFadeInSpec: FiniteAnimationSpec<Float>? = null,
+    itemPlacementSpec: FiniteAnimationSpec<IntOffset>? = null,
+    itemFadeOutSpec: FiniteAnimationSpec<Float>? = null,
 ) {
     shelves.forEach { shelf ->
         shelf.chipTitle?.let { title ->
             item(key = "${shelf.key}_chip_header", contentType = "home_chip_header") {
                 Box(
                     Modifier.fillMaxWidth().animateItem(
-                        fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-                        placementSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
-                        fadeOutSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+                        fadeInSpec = itemFadeInSpec ?: MaterialTheme.motionScheme.defaultEffectsSpec(),
+                        placementSpec = itemPlacementSpec ?: MaterialTheme.motionScheme.defaultSpatialSpec(),
+                        fadeOutSpec = itemFadeOutSpec ?: MaterialTheme.motionScheme.fastEffectsSpec(),
                     ),
                     contentAlignment = Alignment.TopCenter,
                 ) {
@@ -502,9 +470,9 @@ fun LazyListScope.renderHomeShelves(
             item(key = shelf.key, contentType = "home_list_header") {
                 Box(
                     Modifier.fillMaxWidth().animateItem(
-                        fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-                        placementSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
-                        fadeOutSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+                        fadeInSpec = itemFadeInSpec ?: MaterialTheme.motionScheme.defaultEffectsSpec(),
+                        placementSpec = itemPlacementSpec ?: MaterialTheme.motionScheme.defaultSpatialSpec(),
+                        fadeOutSpec = itemFadeOutSpec ?: MaterialTheme.motionScheme.fastEffectsSpec(),
                     ),
                     contentAlignment = Alignment.TopCenter,
                 ) {
@@ -532,9 +500,9 @@ fun LazyListScope.renderHomeShelves(
                     Modifier
                         .fillMaxWidth()
                         .animateItem(
-                            fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-                            placementSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
-                            fadeOutSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+                            fadeInSpec = itemFadeInSpec ?: MaterialTheme.motionScheme.defaultEffectsSpec(),
+                            placementSpec = itemPlacementSpec ?: MaterialTheme.motionScheme.defaultSpatialSpec(),
+                            fadeOutSpec = itemFadeOutSpec ?: MaterialTheme.motionScheme.fastEffectsSpec(),
                         ).padding(bottom = if (index == shelf.items.lastIndex) 16.dp else 0.dp),
                     contentAlignment = Alignment.TopCenter,
                 ) {
@@ -561,41 +529,40 @@ fun LazyListScope.renderHomeShelves(
                 modifier =
                     Modifier
                         .animateItem(
-                            fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-                            placementSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
-                            fadeOutSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+                            fadeInSpec = itemFadeInSpec ?: MaterialTheme.motionScheme.defaultEffectsSpec(),
+                            placementSpec = itemPlacementSpec ?: MaterialTheme.motionScheme.defaultSpatialSpec(),
+                            fadeOutSpec = itemFadeOutSpec ?: MaterialTheme.motionScheme.fastEffectsSpec(),
                         ).fillMaxWidth()
                         .padding(bottom = if (isWide) 24.dp else 16.dp),
                 contentAlignment = Alignment.TopCenter,
             ) {
                 Box(modifier = if (isWide) Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth() else Modifier.fillMaxWidth()) {
-                    HomeShelfTransition(shelf) { current ->
-                        DefaultHomeShelf(
-                            shelf = current,
-                            shuffleLabel = shuffleLabel,
-                            onItemClick = onItemClick,
-                            onVideoItemClick = onVideoItemClick,
-                            onSpeedDialItemClick = onSpeedDialItemClick,
-                            onItemLongClick = onItemLongClick,
-                            onShuffleSongs = onShuffleSongs,
-                            onPlaySongs = onPlaySongs,
-                            onLibraryClick = onLibraryClick,
-                            onLocalShelfClick = onLocalShelfClick,
-                            onSpeedDialItemLongClick = onSpeedDialItemLongClick,
-                            onSpeedDialItemSecondaryClick = onSpeedDialItemSecondaryClick,
-                            onArtistClick = onArtistClick,
-                            onAlbumClick = onAlbumClick,
-                            onPlayAlbum = onPlayAlbum,
-                            currentSongId = currentSongId,
-                            isPlaying = isPlaying,
-                            isItemEnabled = isItemEnabled,
-                            onShowSurpriseMenu = onShowSurpriseMenu,
-                            onShowSurpriseSecondaryMenu = onShowSurpriseSecondaryMenu,
-                            isLandscape = isLandscape,
-                            speedDialSurpriseAtEndOfFirstPage = speedDialSurpriseAtEndOfFirstPage,
-                            isWide = isWide,
-                        )
-                    }
+                    DefaultHomeShelf(
+                        shelf = shelf,
+                        shuffleLabel = shuffleLabel,
+                        onItemClick = onItemClick,
+                        onVideoItemClick = onVideoItemClick,
+                        onSpeedDialItemClick = onSpeedDialItemClick,
+                        onItemLongClick = onItemLongClick,
+                        onShuffleSongs = onShuffleSongs,
+                        onPlaySongs = onPlaySongs,
+                        onLibraryClick = onLibraryClick,
+                        onLocalShelfClick = onLocalShelfClick,
+                        onSpeedDialItemLongClick = onSpeedDialItemLongClick,
+                        onSpeedDialItemSecondaryClick = onSpeedDialItemSecondaryClick,
+                        onArtistClick = onArtistClick,
+                        onAlbumClick = onAlbumClick,
+                        onPlayAlbum = onPlayAlbum,
+                        currentSongId = currentSongId,
+                        isPlaying = isPlaying,
+                        isItemEnabled = isItemEnabled,
+                        onShowSurpriseMenu = onShowSurpriseMenu,
+                        onShowSurpriseSecondaryMenu = onShowSurpriseSecondaryMenu,
+                        isLandscape = isLandscape,
+                        speedDialSurpriseAtEndOfFirstPage = speedDialSurpriseAtEndOfFirstPage,
+                        isWide = isWide,
+                        contentWidth = contentWidth,
+                    )
                 }
             }
         }
@@ -627,6 +594,7 @@ internal fun DefaultHomeShelf(
     speedDialSurpriseAtEndOfFirstPage: Boolean = false,
     isWide: Boolean = false,
     onPlaySongs: ((List<SongItem>) -> Unit)? = null,
+    contentWidth: Dp? = null,
 ) {
     val isVideoShelf = shelf.style != HomeShelfStyle.SPEED_DIAL && !shelf.compactRows && shelf.items.isVideoShelf()
     Column(Modifier.fillMaxWidth()) {
@@ -691,6 +659,7 @@ internal fun DefaultHomeShelf(
                     isLandscape,
                     speedDialSurpriseAtEndOfFirstPage,
                     isWide,
+                    contentWidth,
                 )
             }
 
@@ -706,6 +675,7 @@ internal fun DefaultHomeShelf(
                     isPlaying,
                     isItemEnabled,
                     isWide,
+                    contentWidth,
                 )
             }
 
@@ -744,9 +714,18 @@ private fun HomeShelfHeader(
     onPlaySongs: ((List<SongItem>) -> Unit)?,
 ) {
     val songs =
-        when (shelf.headerAction) {
-            HomeShelfHeaderAction.PLAY_ALL, HomeShelfHeaderAction.SHUFFLE -> shelf.items.filterIsInstance<SongItem>().filter(isItemEnabled)
-            else -> emptyList()
+        remember(shelf.items, shelf.headerAction, isItemEnabled) {
+            when (shelf.headerAction) {
+                HomeShelfHeaderAction.PLAY_ALL, HomeShelfHeaderAction.SHUFFLE -> {
+                    shelf.items.filterIsInstance<SongItem>().filter(
+                        isItemEnabled,
+                    )
+                }
+
+                else -> {
+                    emptyList()
+                }
+            }
         }
     val isLibraryAlbums = shelf.headerAction == HomeShelfHeaderAction.LIBRARY && shelf.browseId?.startsWith("FEmusic_library") == true
     SectionTitle(
@@ -904,6 +883,7 @@ private fun HomeGridShelf(
     isPlaying: State<Boolean>,
     isItemEnabled: (YTItem) -> Boolean,
     isWide: Boolean = false,
+    contentWidth: Dp? = null,
 ) {
     val rows = shelf.rows ?: 2
     val useCards = rows == 2 && !shelf.compactRows
@@ -929,14 +909,16 @@ private fun HomeGridShelf(
         } else {
             maxOf(48.dp, with(LocalDensity.current) { 36.sp.toDp() })
         }
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
+
+    @Composable
+    fun RenderGallery(availableWidth: Dp) {
         val itemWidth =
             if (useCards) {
                 imageSize
             } else if (isWide) {
                 420.dp
             } else {
-                (maxWidth - 66.dp).coerceIn(240.dp, 346.dp)
+                (availableWidth - 66.dp).coerceIn(240.dp, 346.dp)
             }
         HomeGallery(
             shelf,
@@ -976,6 +958,14 @@ private fun HomeGridShelf(
                     isPlaying,
                 )
             }
+        }
+    }
+
+    if (contentWidth != null) {
+        RenderGallery(contentWidth)
+    } else {
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            RenderGallery(maxWidth)
         }
     }
 }
@@ -1028,6 +1018,7 @@ private fun HomeSpeedDialShelf(
     isLandscape: Boolean = false,
     speedDialSurpriseAtEndOfFirstPage: Boolean = false,
     isWide: Boolean = false,
+    contentWidth: Dp? = null,
 ) {
     val horizontalPadding = if (isWide) 24.dp else 16.dp
     val gridState = rememberLazyGridState()
@@ -1050,6 +1041,7 @@ private fun HomeSpeedDialShelf(
             contentPadding = if (isLandscape) PaddingValues(horizontal = horizontalPadding) else PaddingValues(0.dp),
             landscapeMaxItemSize = if (isWide) 170.dp else 136.dp,
             gridState = gridState,
+            availableWidth = contentWidth?.let { (it - horizontalPadding * 2).coerceAtLeast(0.dp) },
         )
     }
 }
@@ -1079,26 +1071,19 @@ private fun HomeGallery(
     content: @Composable (Int, YTItem) -> Unit,
 ) {
     val pageCount = (shelf.items.size + rows - 1) / rows
-    val standardCaptionHeight = gridCaptionHeight(isWide)
-    val artworkHeight = (rowHeight - standardCaptionHeight).coerceAtLeast(0.dp)
-    val multilineCaptionHeight =
-        with(LocalDensity.current) {
-            val titleStyle = if (isWide) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall
-            val subtitleStyle =
-                MaterialTheme.typography.labelSmall.copy(
-                    fontSize = if (isWide) 12.sp else 10.sp,
-                    lineHeight = if (isWide) 16.sp else 12.sp,
-                )
-            titleStyle.lineHeight.toDp() * 3 + subtitleStyle.lineHeight.toDp() +
-                4.dp +
-                GridCaptionSafeSpace
-        }
-    val multilineRowHeight = artworkHeight + multilineCaptionHeight
     val effectiveRowHeight =
         if (Settings.shared.multilineSongTitles &&
             shelf.items.any { it is SongItem && !it.isPodcast }
         ) {
-            rowHeight.coerceAtLeast(multilineRowHeight)
+            val standardCaptionHeight = gridCaptionHeight(isWide)
+            val artworkHeight = (rowHeight - standardCaptionHeight).coerceAtLeast(0.dp)
+            val multilineCaptionHeight =
+                with(LocalDensity.current) {
+                    val titleStyle = if (isWide) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall
+                    val subtitleLineHeight = if (isWide) 16.sp else 12.sp
+                    titleStyle.lineHeight.toDp() * 3 + subtitleLineHeight.toDp() + 4.dp + GridCaptionSafeSpace
+                }
+            rowHeight.coerceAtLeast(artworkHeight + multilineCaptionHeight)
         } else {
             rowHeight
         }

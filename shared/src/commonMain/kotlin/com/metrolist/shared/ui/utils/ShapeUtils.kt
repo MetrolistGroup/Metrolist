@@ -29,6 +29,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.RoundedPolygon
 import com.metrolist.shared.settings.Settings
+import kotlinx.atomicfu.locks.SynchronizedObject
+import kotlinx.atomicfu.locks.synchronized
 
 fun CornerBasedShape.top(): CornerBasedShape = copy(bottomStart = CornerSize(0.dp), bottomEnd = CornerSize(0.dp))
 
@@ -61,24 +63,40 @@ private val artistArtworkPolygons =
     )
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
+private val artistArtworkShapeCache = arrayOfNulls<Shape>(artistArtworkPolygons.size * 8)
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun artistArtworkShape(seed: String): Shape {
     if (!Settings.shared.uiEnhancements) return CircleShape
     val hash = seed.hashCode() and Int.MAX_VALUE
-    val startAngle = ((hash / artistArtworkPolygons.size) % 8) * 45
-    val polygon = artistArtworkPolygons[hash % artistArtworkPolygons.size]
-    val sourcePath = polygon.toPath(startAngle = startAngle)
-    return remember(polygon, startAngle) {
-        FittedPolygonShape(Path().apply { addPath(sourcePath) })
+    val polygonIndex = hash % artistArtworkPolygons.size
+    val rotationStep = (hash / artistArtworkPolygons.size) % 8
+    val cacheIndex = polygonIndex * 8 + rotationStep
+    return artistArtworkShapeCache[cacheIndex] ?: run {
+        val polygon = artistArtworkPolygons[polygonIndex]
+        val sourcePath = polygon.toPath(startAngle = rotationStep * 45)
+        FittedPolygonShape(Path().apply { addPath(sourcePath) }.settled()).also {
+            artistArtworkShapeCache[cacheIndex] = it
+        }
     }
 }
 
 // Material's toShape() returns one reused Path per shape; Skiko frees it under another layer sharing the shape (#1205).
+private val polygonShapeLock = SynchronizedObject()
+private val polygonShapeCache = mutableMapOf<Pair<RoundedPolygon, Int>, Shape>()
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun RoundedPolygon.toPolygonShape(startAngle: Int = 0): Shape {
-    val path = toPath(startAngle = startAngle)
-    return remember(this, startAngle) { FittedPolygonShape(path) }
+    val key = this to startAngle
+    synchronized(polygonShapeLock) { polygonShapeCache[key] }?.let { return it }
+    val sourcePath = toPath(startAngle = startAngle)
+    val shape = FittedPolygonShape(Path().apply { addPath(sourcePath) }.settled())
+    synchronized(polygonShapeLock) {
+        if (polygonShapeCache.size < 64) polygonShapeCache[key] = shape
+    }
+    return shape
 }
 
 // Desktop Skia syncs a mutated path lazily on first read; syncing here keeps two readers from closing its builder twice (#4956).
