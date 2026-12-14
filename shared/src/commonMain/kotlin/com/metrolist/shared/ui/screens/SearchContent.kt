@@ -168,6 +168,7 @@ import com.metrolist.shared.ui.utils.forLazyRow
 import com.metrolist.shared.ui.utils.rememberGalleryFlingBehavior
 import com.metrolist.shared.ui.utils.supportsNativeBlur
 import com.metrolist.shared.utils.formatDuration
+import com.metrolist.shared.utils.isDesktop
 import com.metrolist.shared.utils.monthlyAudienceText
 import com.metrolist.shared.utils.withoutPlaybackCountLabel
 import com.metrolist.shared.viewmodels.SearchPresentation
@@ -284,6 +285,7 @@ fun SearchContent(
                             onSuggestionClick = onHistoryItemClick,
                             onSuggestionInsert = onHistoryItemInsert,
                             onItemClick = onItemClick,
+                            onItemLongClick = onItemLongClick,
                             text = text,
                             bottomContentPadding = contentPadding.calculateBottomPadding(),
                             isWide = isWide,
@@ -696,6 +698,7 @@ private fun SearchSuggestionsList(
     onSuggestionClick: (String) -> Unit,
     onSuggestionInsert: (String) -> Unit,
     onItemClick: (YTItem) -> Unit,
+    onItemLongClick: (YTItem) -> Unit,
     text: SearchContentText,
     bottomContentPadding: Dp = 0.dp,
     isWide: Boolean = false,
@@ -777,6 +780,7 @@ private fun SearchSuggestionsList(
                             text = text,
                             shape = searchListItemShape(index, recommendedItems.size),
                             onClick = { onItemClick(item) },
+                            onMenuClick = if (isDesktop && item is SongItem) ({ onItemLongClick(item) }) else null,
                         )
                     }
                 }
@@ -869,6 +873,7 @@ private fun SearchRecommendationRow(
     text: SearchContentText,
     shape: RoundedCornerShape,
     onClick: () -> Unit,
+    onMenuClick: (() -> Unit)?,
 ) {
     val artworkShape =
         when (item) {
@@ -887,6 +892,7 @@ private fun SearchRecommendationRow(
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = 72.dp)
+                    .onSecondaryClick(onMenuClick)
                     .clickable(onClick = onClick)
                     .padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
