@@ -141,7 +141,6 @@ interface PlayerPlatform {
     @Composable
     fun QueueMenu(
         song: SongItem,
-        durationText: String?,
         isLiked: Boolean,
         onDismiss: () -> Unit,
         onRemoveFromQueue: (() -> Unit)?,

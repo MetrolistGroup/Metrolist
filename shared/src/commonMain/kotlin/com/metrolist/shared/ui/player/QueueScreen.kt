@@ -1999,7 +1999,6 @@ fun QueueScreen(
             MaterialTheme(colorScheme = appColorScheme) {
                 platform.QueueMenu(
                     song = song.copy(thumbnail = track.thumbnailUrl ?: song.thumbnail),
-                    durationText = track.durationText(track.entryKey == currentEntryKey, uiState.duration),
                     isLiked = track.isLiked,
                     onDismiss = { trackMenuEntryKey = null },
                     onRemoveFromQueue =
