@@ -240,6 +240,7 @@ import com.metrolist.android.ui.theme.MetrolistTheme
 import com.metrolist.android.ui.utils.appBarScrollBehavior
 import com.metrolist.android.ui.utils.resetHeightOffset
 import com.metrolist.android.update.AppUpdateManager
+import com.metrolist.android.update.GandaSomUpdateNotice
 import com.metrolist.android.update.AppUpdateState
 import com.metrolist.android.update.GitHubRelease
 import com.metrolist.android.utils.isAndroidAutomotive
@@ -592,6 +593,7 @@ fun MetrolistApp(
         var updatePrompt by remember { mutableStateOf<GitHubRelease?>(null) }
         var installedReleaseNotes by remember { mutableStateOf<GitHubRelease?>(null) }
         val updateScope = rememberCoroutineScope()
+        GandaSomUpdateNotice()
         val appUpdateState by AppUpdateManager.state.collectAsState()
         val hasPendingUpdate =
             when (val state = appUpdateState) {

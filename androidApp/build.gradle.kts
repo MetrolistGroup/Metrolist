@@ -278,6 +278,8 @@ android {
 
         buildConfigField("Long", "DISCORD_APP_ID", "1447278780795064401L")
         buildConfigField("Boolean", "UPDATER_ENABLED", "true")
+        // GitHub run number of the CI build; release tags gs-<n> use the same number (0 for local builds).
+        buildConfigField("Int", "GS_BUILD_NUMBER", (System.getenv("GS_BUILD_NUMBER")?.toIntOrNull() ?: 0).toString())
         buildConfigField("String", "BUNDLED_LANGUAGE_TAGS", "\"${bundledLanguageTags.joinToString(",")}\"")
     }
 
