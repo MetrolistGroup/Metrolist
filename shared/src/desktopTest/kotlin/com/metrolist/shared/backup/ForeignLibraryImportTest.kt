@@ -24,7 +24,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-// DDL is copied from the empty upstream fixtures (InnerTune v12, OuterTune v20, ViMusic v23, Kreate v36, SimpMusic v26).
+// Reduced schemas from upstream Room exports and BitChord Replay JSON.
 class ForeignLibraryImportTest {
     private val directory = Files.createTempDirectory("foreign-import").toFile()
 
@@ -107,6 +107,169 @@ class ForeignLibraryImportTest {
                 assertEquals(1, dao.eventCount().first())
                 assertEquals(listOf("bbbbbbbbbbb", "aaaaaaaaaaa"), playlistSongIds(database, road.id))
                 assertEquals(1, dao.allPlaylists().first().count { it.name == "Road" })
+            }
+        }
+
+    @Test
+    fun bitChordReplayKeepsMonthlyTotalsAndOnlyRecordedTimestamps() =
+        runBlocking {
+            val json =
+                """
+                {
+                  "app":"bitchord","version":1,"settings":{"download_liked_songs":{"type":"boolean","value":"true"}},
+                  "listening":[
+                    {"month":"2025-02","tracks":[
+                      {"id":"aaaaaaaaaaa","title":"New title","ms":32000,"last":1738454400000,"plays":2},
+                      {"id":"bbbbbbbbbbb","title":"Episode","podcast":true,"ms":5000},
+                      {"id":"local:/file","title":"Offline","ms":6000,"last":1738454400000}
+                    ]},
+                    {"month":"2025-01","tracks":[
+                      {"id":"aaaaaaaaaaa","title":"Old title","artist":"Singer","artistId":"UCsinger","album":"Album",
+                       "ms":123000,"last":1735776000000,"plays":4,"days":{"2025-01-02":{"ms":123000,"plays":4}}}
+                    ]}
+                  ]
+                }
+                """.trimIndent()
+            withDestination { database ->
+                val dao = database.dao()
+
+                suspend fun load(text: String) =
+                    text.byteInputStream().use { database.importForeignBackup(it, directory.resolve("staging"), JdbcSQLiteDriver()) }
+
+                assertFailsWith<UnsupportedForeignLibraryException> { load(json.replace("bitchord", "other")) }
+                assertFailsWith<UnsupportedForeignLibraryException> { load(json.replace("\"version\":1", "\"version\":2")) }
+                assertFailsWith<UnsupportedForeignLibraryException> { load(json.replace("2025-02", "2025-01")) }
+                assertEquals(0, dao.eventCount().first())
+                val summary = load(json)
+                assertEquals(ForeignLibraryFamily.BITCHORD, summary.family)
+                assertEquals(2, summary.songs)
+                assertEquals(2, summary.plays)
+                assertEquals(0, summary.likes)
+                val song = assertNotNull(dao.getSongById("aaaaaaaaaaa"))
+                assertEquals("New title", song.title)
+                assertEquals("Singer", song.artists.single().name)
+                assertEquals("Album", song.song.albumName)
+                assertEquals(155000L, song.song.totalPlayTime)
+                assertTrue(assertNotNull(dao.getSongById("bbbbbbbbbbb")).song.isEpisode)
+                assertTrue(
+                    dao
+                        .events()
+                        .first()
+                        .none { it.event.playTimeKnown },
+                )
+                assertEquals(0, load(json).plays)
+                assertEquals(
+                    155000L,
+                    dao
+                        .getSongById("aaaaaaaaaaa")
+                        ?.song
+                        ?.totalPlayTime,
+                )
+            }
+        }
+
+    @Test
+    fun archiveTuneAndViviPreserveMediaTypesAndPlaylistMetadata() {
+        val source =
+            sourceDatabase(
+                "song.db",
+                INNERTUNE_DDL +
+                    listOf(
+                        "ALTER TABLE song ADD COLUMN isMusicVideo INTEGER",
+                        "ALTER TABLE song ADD COLUMN isPodcast INTEGER",
+                        "ALTER TABLE song ADD COLUMN isVideo INTEGER",
+                        "ALTER TABLE song ADD COLUMN isUploaded INTEGER",
+                        "ALTER TABLE playlist ADD COLUMN createdAt INTEGER",
+                        "ALTER TABLE playlist ADD COLUMN lastUpdateTime INTEGER",
+                        "ALTER TABLE playlist ADD COLUMN thumbnailUrl TEXT",
+                        "INSERT INTO song (id,title,duration,liked,totalPlayTime,isMusicVideo) VALUES ('aaaaaaaaaaa','Clip',90,1,0,1)",
+                        "INSERT INTO song (id,title,duration,liked,totalPlayTime,isPodcast) VALUES ('bbbbbbbbbbb','Talk',120,1,0,1)",
+                        "INSERT INTO song (id,title,duration,liked,totalPlayTime,isVideo) VALUES ('ccccccccccc','Video',90,1,0,1)",
+                        "INSERT INTO song (id,title,duration,liked,totalPlayTime,isUploaded) VALUES ('ddddddddddd','Upload',90,1,0,1)",
+                        "INSERT INTO playlist VALUES ('p','Mix','VLPLmix',1000,2000,'https://img/cover')",
+                    ),
+            )
+        val library = read(source)
+        val songs = library.songs.associateBy(ForeignSong::id)
+        assertTrue(songs.getValue("aaaaaaaaaaa").isVideo)
+        assertTrue(songs.getValue("bbbbbbbbbbb").isEpisode)
+        assertTrue(songs.getValue("ccccccccccc").isVideo)
+        assertTrue(songs.getValue("ddddddddddd").isUploaded)
+        val playlist = library.playlists.single()
+        assertEquals("PLmix", playlist.browseId)
+        assertEquals(1000L, playlist.createdAt)
+        assertEquals(2000L, playlist.updatedAt)
+        assertEquals("https://img/cover", playlist.thumbnailUrl)
+    }
+
+    @Test
+    fun kreate3KeepsTheActiveProfilesLibrarySeparate() {
+        val source =
+            sourceDatabase(
+                "kreate.db",
+                listOf(
+                    "CREATE TABLE user (id TEXT, active_since INTEGER, last_seen INTEGER)",
+                    "CREATE TABLE song (id TEXT, origin TEXT, name TEXT, duration INTEGER, thumbnail TEXT, is_explicit INTEGER, album_id TEXT)",
+                    "CREATE TABLE user_song (user_id TEXT, song_id TEXT, name TEXT, artists TEXT, thumbnail TEXT, liked_at INTEGER)",
+                    "CREATE TABLE artist (id TEXT, origin TEXT, name TEXT, thumbnail TEXT)",
+                    "CREATE TABLE album (id TEXT, origin TEXT, name TEXT, thumbnail TEXT, year INTEGER)",
+                    "CREATE TABLE user_artist (user_id TEXT, artist_id TEXT, name TEXT, thumbnail TEXT, follow_since INTEGER)",
+                    "CREATE TABLE user_album (user_id TEXT, album_id TEXT, name TEXT, thumbnail TEXT, bookmarked_at INTEGER)",
+                    "CREATE TABLE song_artist_map (song_id TEXT, artist_id TEXT)",
+                    "CREATE TABLE user_playlist (user_id TEXT, playlist_id INTEGER, name TEXT, origin TEXT, remote_id TEXT)",
+                    "CREATE TABLE song_playlist_map (playlist_id INTEGER, song_id TEXT, position INTEGER)",
+                    "CREATE TABLE playback_history (id INTEGER, user_id TEXT, song_id TEXT, created_at INTEGER, time_spent INTEGER)",
+                    "INSERT INTO user VALUES ('old',1,2), ('current',3,NULL)",
+                    "INSERT INTO song VALUES ('aaaaaaaaaaa','YOUTUBE','Song',180,NULL,1,'MPREalbum'),('bbbbbbbbbbb','LOCAL','File',90,NULL,0,NULL)",
+                    "INSERT INTO user_song VALUES ('old','aaaaaaaaaaa','Private',NULL,NULL,-1),('current','aaaaaaaaaaa','Mine',NULL,NULL,1234)",
+                    "INSERT INTO artist VALUES ('UCartist','YOUTUBE','Artist',NULL)",
+                    "INSERT INTO user_artist VALUES ('old','UCartist','Private',NULL,100),('current','UCartist',NULL,NULL,200)",
+                    "INSERT INTO song_artist_map VALUES ('aaaaaaaaaaa','UCartist')",
+                    "INSERT INTO album VALUES ('MPREalbum','YOUTUBE','Record',NULL,2025)",
+                    "INSERT INTO user_album VALUES ('current','MPREalbum',NULL,NULL,300)",
+                    "INSERT INTO user_playlist VALUES ('old',1,'Private','LOCAL',NULL),('current',2,'List','YOUTUBE','VLPLlist')",
+                    "INSERT INTO song_playlist_map VALUES (2,'aaaaaaaaaaa',0)",
+                    "INSERT INTO playback_history VALUES (1,'old','aaaaaaaaaaa',3000,10),(2,'current','aaaaaaaaaaa',4000,45)",
+                ),
+            )
+        val library = read(source)
+        val song = library.songs.single()
+        assertEquals("Mine", song.title)
+        assertTrue(song.liked)
+        assertEquals("Artist", song.artists.single().name)
+        assertEquals("Record", song.albumName)
+        assertEquals(200L, library.artists.single().bookmarkedAt)
+        assertEquals(300L, library.albums.single().bookmarkedAt)
+        assertEquals(ForeignPlaylist("List", "PLlist", listOf(song.id)), library.playlists.single())
+        assertEquals(ForeignPlay(song.id, 4000, 45000), library.plays.single())
+    }
+
+    @Test
+    fun legacySimpMusicTracksStayOrderedAndReimportAsOneLocalCopy() =
+        runBlocking {
+            val source =
+                sourceDatabase(
+                    "legacy.db",
+                    listOf(
+                        "CREATE TABLE song (videoId TEXT, title TEXT, liked INTEGER, artistName TEXT, durationSeconds INTEGER, duration TEXT, videoType TEXT)",
+                        "CREATE TABLE local_playlist (id INTEGER, title TEXT, tracks TEXT, thumbnail TEXT, youtubePlaylistId TEXT)",
+                        "INSERT INTO song VALUES ('aaaaaaaaaaa','Video',0,NULL,0,'3:30','MUSIC_VIDEO_TYPE_OMV')",
+                        """INSERT INTO local_playlist VALUES (1,'Mix','["aaaaaaaaaaa","aaaaaaaaaaa"]','https://img/cover','VLPLmix')""",
+                    ),
+                )
+            val library = read(source)
+            assertEquals(210, library.songs.single().durationSeconds)
+            assertTrue(library.songs.single().isVideo)
+            withDestination { database ->
+                repeat(2) { database.importForeignLibrary(library) {} }
+                val playlist =
+                    database
+                        .dao()
+                        .allPlaylists()
+                        .first()
+                        .single()
+                assertEquals("https://img/cover", playlist.thumbnailUrl)
+                assertEquals(listOf("aaaaaaaaaaa", "aaaaaaaaaaa"), playlistSongIds(database, playlist.id))
             }
         }
 

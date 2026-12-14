@@ -463,6 +463,24 @@ Android backup snapshots use Room's writer connection: `VACUUM INTO` on API 30+,
 
 Legacy database conversion removes dangling children covered by cascading foreign keys after the data migrations, then checks all foreign keys. Dangling history provenance keeps its row with a null event reference. Format and lyrics rows without local songs remain intact. Android onboarding and manual restore use this shared conversion, as do desktop and iOS restores. Current backup validation still rejects foreign key violations.
 
+### Import from another app
+
+In **Backup & import**, choose **Import from another app** to merge a raw SQLite database, a ZIP backup or a BitChord JSON export. The importer keeps existing library entries and ignores app settings and local audio files. It identifies databases by their tables and columns. A fork can use the same reader even if it renames the database or backup file.
+
+The table lists Room schema versions that match the import queries. Backup packaging can vary by app release.
+
+| Reader | Database schemas |
+| --- | --- |
+| InnerTune | InnerTune 12, OuterTune 23, ArchiveTune 33, VIVI Music 34, AirBeats 20, AsterTune 23, AuraMusic 34, blazify 40, concerto 12, Echo Music 52, InterTune 27, k-tune 68, Mariana 38, Meld 69, MetroFuse 66, metrolist-lite 38, MetroVerse 40, Mintify 4, musicard 39, Muzza 25, sekai-tune 37, Simple Tube 19, soundsphere 41, StarSound 50, Velune 28, YumaPlayer 39 |
+| ViMusic | ViMusic 23, RiMusic 27, ViTune 30, music-you 23 |
+| Kreate | Kreate 36 and Kreate 3 schemas 1 to 6 |
+| SimpMusic | SimpMusic 1, 5, 10, 14, 19, 22, 26 and 33 |
+| Prism | Prism 13 |
+
+Kreate 3 shares a catalog across profiles. Metrolist imports likes, playlists, history and bookmarks for the most recently active profile. Activate the profile you want before exporting.
+
+BitChord Replay JSON version 1 records monthly totals and the last time each track played that month. Metrolist keeps the total listening time on each song and imports only those recorded timestamps. Individual play durations and earlier timestamps are unavailable. The JSON file limit is 32 MiB.
+
 ## Integrations
 
 ### Casting
