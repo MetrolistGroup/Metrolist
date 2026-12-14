@@ -5982,4 +5982,6 @@
     <string name="gs_update_available_message">Build %1$d is available. Download it and install it over this version; your library and settings stay.</string>
     <string name="gs_update_download">Download</string>
     <string name="gs_update_later">Later</string>
+    <string name="gs_auto_recents">Recents</string>
+    <string name="gs_auto_explore">Explore</string>
 </resources>

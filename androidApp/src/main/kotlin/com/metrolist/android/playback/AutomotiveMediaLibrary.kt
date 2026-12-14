@@ -31,6 +31,7 @@ import com.metrolist.shared.model.BuiltinPlaylist
 import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_UNSPECIFIED_VIDEO
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SearchFilter
+import com.metrolist.shared.model.BrowseItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.isNonMusicalVideo
@@ -56,6 +57,7 @@ import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.components.libraryArtwork
 import com.metrolist.shared.utils.normalizeForSearch
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
+import timber.log.Timber
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -95,6 +97,7 @@ internal object AutomotiveMediaIds {
     const val YOUTUBE_PLAYLISTS = "auto:youtube-playlists"
     const val PODCASTS = "auto:podcasts"
     const val PINNED_PLAYLISTS = "auto:pinned-playlists"
+    const val EXPLORE = "auto:explore"
 
     private const val SHUFFLE_SUFFIX = "/__shuffle__"
 
@@ -117,6 +120,21 @@ internal object AutomotiveMediaIds {
     private const val PINNED_YOUTUBE_PLAYLIST_PREFIX = "auto:pinned:youtube:"
     private const val PINNED_AUTO_PLAYLIST_PREFIX = "auto:pinned:auto:"
     private const val QUEUE_SONG_PREFIX = "auto:queue:"
+    private const val BROWSE_PAGE_PREFIX = "auto:browse-page:"
+
+    /** A YouTube Music browse page (a genre or mood from Explore), with its optional params. */
+    fun browsePage(
+        browseId: String,
+        params: String?,
+    ): String = BROWSE_PAGE_PREFIX + encode(browseId) + ":" + encode(params.orEmpty())
+
+    fun browsePage(mediaId: String): Pair<String, String?>? {
+        if (!mediaId.startsWith(BROWSE_PAGE_PREFIX)) return null
+        val parts = mediaId.removePrefix(BROWSE_PAGE_PREFIX).split(':')
+        if (parts.size != 2) return null
+        val id = decode(parts[0])?.takeIf(String::isNotEmpty) ?: return null
+        return id to decode(parts[1])?.takeIf(String::isNotEmpty)
+    }
 
     data class QueueSong(
         val entryKey: Long,
@@ -534,6 +552,65 @@ internal class AutomotiveMediaLibrary(
         return buildUpon().setMediaMetadata(mediaMetadata.buildUpon().setExtras(extras).build()).build()
     }
 
+    private var exploreItems = emptyList<MediaItem>()
+    private var exploreLoadedAtMs = 0L
+
+    // Explore lists YouTube Music's genres and moods, grouped under their section titles, like Spotify's Browse.
+    private suspend fun exploreChildren(): List<MediaItem> {
+        if (exploreItems.isNotEmpty() && nowMs() - exploreLoadedAtMs < HOME_CACHE_TTL_MS) return exploreItems
+        if (!isNetworkConnected()) return exploreItems
+        val items =
+            try {
+                repository
+                    .getBrowsePageData(MOODS_AND_GENRES_BROWSE_ID)
+                    .sections
+                    .flatMap { section ->
+                        section.items.filterIsInstance<BrowseItem>().map { genre ->
+                            folder(
+                                AutomotiveMediaIds.browsePage(genre.id, genre.params),
+                                genre.title,
+                                childPlayableStyle = MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_GRID_ITEM,
+                                childBrowsableStyle = MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_GRID_ITEM,
+                                icon = R.drawable.auto_tab_explore,
+                            ).withGroupTitle(section.title)
+                        }
+                    }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                Timber.w(error, "Android Auto could not load Explore")
+                emptyList()
+            }
+        if (items.isNotEmpty()) {
+            exploreItems = items
+            exploreLoadedAtMs = nowMs()
+        }
+        return exploreItems
+    }
+
+    private suspend fun browsePageChildren(
+        browseId: String,
+        params: String?,
+    ): List<MediaItem> {
+        if (!isNetworkConnected()) return emptyList()
+        return try {
+            repository
+                .getBrowsePageData(browseId, params)
+                .sections
+                .flatMap { section ->
+                    BlockedContent.filterItems(section.items).mapNotNull { item ->
+                        val mediaItem = if (item is SongItem) song(item) else browseItem(item)
+                        mediaItem?.withGroupTitle(section.title)
+                    }
+                }.distinctBy { it.mediaId }
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            Timber.w(error, "Android Auto could not load a browse page")
+            emptyList()
+        }
+    }
+
     val rootItem: MediaItem =
         folder(
             mediaId = AutomotiveMediaIds.ROOT,
@@ -549,19 +626,65 @@ internal class AutomotiveMediaLibrary(
         childLimit: Int = 4,
     ): List<MediaItem> =
         listOf(
-            // Home shows large cover grids in sections, like Spotify; the song tabs stay as lists.
+            // Spotify's tabs: Home and Recents as cover grids, Explore by genre and mood, and Library as a short list.
             folder(
                 AutomotiveMediaIds.HOME,
                 context.getString(R.string.home),
                 childPlayableStyle = MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_GRID_ITEM,
                 childBrowsableStyle = MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_GRID_ITEM,
+                icon = R.drawable.auto_tab_home,
             ),
-            folder(AutomotiveMediaIds.COLLECTIONS, context.getString(R.string.library)),
-            folder(AutomotiveMediaIds.LIKED, context.getString(R.string.liked_songs)),
-            folder(AutomotiveMediaIds.DOWNLOADS, context.getString(R.string.downloads)),
+            folder(
+                AutomotiveMediaIds.HISTORY,
+                context.getString(R.string.gs_auto_recents),
+                childPlayableStyle = MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_GRID_ITEM,
+                icon = R.drawable.auto_tab_recents,
+            ),
+            folder(
+                AutomotiveMediaIds.EXPLORE,
+                context.getString(R.string.gs_auto_explore),
+                childBrowsableStyle = MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_GRID_ITEM,
+                icon = R.drawable.auto_tab_explore,
+            ),
+            folder(
+                AutomotiveMediaIds.COLLECTIONS,
+                context.getString(R.string.library),
+                childBrowsableStyle = MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_LIST_ITEM,
+                icon = R.drawable.auto_tab_library,
+            ),
         ).take(childLimit.coerceAtLeast(1))
 
-    fun libraryChildren(): List<MediaItem> =
+    fun libraryChildren(): List<MediaItem> {
+        // Spotify's Library: a short list with icons for the user's own music, then the app's other lists.
+        val main =
+            listOf(
+                folder(AutomotiveMediaIds.LIKED, context.getString(R.string.liked_songs), icon = R.drawable.auto_lib_liked),
+                folder(
+                    AutomotiveMediaIds.PLAYLISTS,
+                    context.getString(R.string.playlists),
+                    MediaMetadata.MEDIA_TYPE_FOLDER_PLAYLISTS,
+                    icon = R.drawable.auto_lib_playlists,
+                ),
+                folder(
+                    AutomotiveMediaIds.ARTISTS,
+                    context.getString(R.string.artists),
+                    MediaMetadata.MEDIA_TYPE_FOLDER_ARTISTS,
+                    icon = R.drawable.auto_lib_artists,
+                ),
+                folder(
+                    AutomotiveMediaIds.ALBUMS,
+                    context.getString(R.string.albums),
+                    MediaMetadata.MEDIA_TYPE_FOLDER_ALBUMS,
+                    icon = R.drawable.auto_lib_albums,
+                ),
+                folder(AutomotiveMediaIds.DOWNLOADS, context.getString(R.string.downloads), icon = R.drawable.auto_lib_downloads),
+                folder(AutomotiveMediaIds.SONGS, context.getString(R.string.songs), icon = R.drawable.auto_lib_songs),
+            )
+        val mainIds = main.mapTo(mutableSetOf()) { it.mediaId }
+        return main + libraryOthers().filterNot { it.mediaId in mainIds }
+    }
+
+    private fun libraryOthers(): List<MediaItem> =
         allRootChildren(browsableOnly = true)
             .filterNot { item -> item.mediaId in TAB_IDS }
             // The user's own collections first, as in Spotify; app-generated lists after them.
@@ -648,10 +771,18 @@ internal class AutomotiveMediaLibrary(
             }
         }
 
+        AutomotiveMediaIds.browsePage(parentId)?.let { (browseId, params) ->
+            return AutomotivePaging.page(cacheSongQueue(browsePageChildren(browseId, params), parentId), page, pageSize)
+        }
+
         val items =
             when (parentId) {
                 AutomotiveMediaIds.COLLECTIONS -> {
                     libraryChildren()
+                }
+
+                AutomotiveMediaIds.EXPLORE -> {
+                    exploreChildren()
                 }
 
                 AutomotiveMediaIds.HOME -> {
@@ -2477,6 +2608,7 @@ internal class AutomotiveMediaLibrary(
         subtitle: String? = null,
         childPlayableStyle: Int? = null,
         childBrowsableStyle: Int? = null,
+        icon: Int? = null,
     ): MediaItem =
         MediaItem
             .Builder()
@@ -2490,7 +2622,7 @@ internal class AutomotiveMediaLibrary(
                     .setArtworkUri(
                         mediaArtworkUri(
                             context,
-                            artwork ?: libraryArtwork(
+                            icon?.let { "android.resource://${context.packageName}/$it" } ?: artwork ?: libraryArtwork(
                                 when (mediaId) {
                                     AutomotiveMediaIds.DOWNLOADS -> AutomotiveAutoPlaylist.DOWNLOADED.id
                                     AutomotiveMediaIds.TOP -> AutomotiveAutoPlaylist.TOP.id
@@ -2521,6 +2653,7 @@ internal class AutomotiveMediaLibrary(
     private companion object {
         const val SEARCH_LIMIT = 100
         const val MAX_SEARCH_COLLECTIONS = 12
+        const val MOODS_AND_GENRES_BROWSE_ID = "FEmusic_moods_and_genres"
         const val MAX_CACHED_SEARCHES = 32
         const val SEARCH_CACHE_TTL_MS = 2 * 60 * 1000L
 
@@ -2547,9 +2680,9 @@ internal class AutomotiveMediaLibrary(
         val TAB_IDS =
             setOf(
                 AutomotiveMediaIds.HOME,
+                AutomotiveMediaIds.HISTORY,
+                AutomotiveMediaIds.EXPLORE,
                 AutomotiveMediaIds.COLLECTIONS,
-                AutomotiveMediaIds.LIKED,
-                AutomotiveMediaIds.DOWNLOADS,
             )
     }
 }
