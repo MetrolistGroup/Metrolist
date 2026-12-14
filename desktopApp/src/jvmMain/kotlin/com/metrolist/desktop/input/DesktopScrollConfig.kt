@@ -12,13 +12,20 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEvent
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.utils.OsUtil
 import java.awt.event.MouseWheelEvent
 
-// Distance of one wheel "line"; Windows sends scrollAmount lines per notch (3 by default).
-private val WheelLineHeight = 36.dp
+// Chromium's Windows wheel line (ui/events/blink/web_input_event_builders_win.cc): 100 dp per 3 lines.
+private val WheelLineHeight = (100f / 3f).dp
+
+// Windows sends 3 wheel lines per notch by default.
+private const val DefaultWheelLinesPerNotch = 3
+
+// ponytail: assumes the default lines-per-notch; read SPI_GETWHEELSCROLLLINES if users ask for it.
+internal fun desktopSmoothWheelStep(): Dp? = if (OsUtil.isWindows) WheelLineHeight * DefaultWheelLinesPerNotch else null
 
 @Composable
 internal fun desktopScrollConfig(): ProvidedValue<*> {

@@ -3,6 +3,7 @@ package com.metrolist.shared.ui.utils
 import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.FlingBehavior
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.ScrollScope
 import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.gestures.ScrollableState
@@ -112,7 +113,8 @@ fun Modifier.carouselScroll(
     // Desktop containers animate wheel input and settle snapping through Compose Foundation.
     val wheelModifier =
         if (isDesktop) {
-            this
+            // Snapping carousels and pagers keep Foundation's wheel handling, which settles the snap.
+            if (flingBehavior == null) smoothWheelScroll(state, Orientation.Horizontal) else this
         } else {
             mouseWheelScroll(horizontal = true) { delta ->
                 if ((delta > 0f && state.canScrollForward) || (delta < 0f && state.canScrollBackward)) {
