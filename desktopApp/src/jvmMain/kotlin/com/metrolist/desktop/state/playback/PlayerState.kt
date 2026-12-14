@@ -164,6 +164,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
+import kotlin.math.abs
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -465,6 +466,7 @@ object PlayerState {
     private val failureSkipBudget = PlaybackFailureSkipBudget()
     private val attestationRecovery = DesktopAttestationRecoveryTracker()
     private const val REPORTING_TAG = "DeviceConnectReporting"
+    private const val DISCORD_CLOCK_TOLERANCE_MS = 250L
     private const val TRANSITION_PREPARATION_LEAD_MS = 30_000L
     private const val DIRECT_RENEWAL_SETUP_TIMEOUT_MS = 10_000L
 
@@ -574,6 +576,9 @@ object PlayerState {
     private var controllerPlayback: DcLocalPlaybackState? = null
     private var controllerTrackRevision: Long? = null
     private var controllerPlaybackProvisional = false
+    internal val confirmedControllerPlayback: DcLocalPlaybackState?
+        get() = controllerPlayback.takeUnless { controllerPlaybackProvisional }
+
     private val deviceConnectPlayback =
         object : DeviceConnectPlaybackPort {
             override fun onExplicitRadioRequest() {
@@ -620,7 +625,7 @@ object PlayerState {
                 playback: DcLocalPlaybackState?,
                 provisional: Boolean,
             ) = withContext(Dispatchers.Main) {
-                val previousControllerPlayback = controllerPlayback.takeUnless { controllerPlaybackProvisional }
+                val previousControllerPlayback = confirmedControllerPlayback
                 controllerPlaybackProvisional = provisional && playback != null
                 if (playback != null) {
                     if (externalReportingEnabled) return@withContext
@@ -663,19 +668,24 @@ object PlayerState {
                         playback.queue.displayedItems.size == 1
                     if (!deviceRadioBootstrapPending) deviceRadioBootstrapJob?.cancel()
                 }
+                // Compare against the running clock before the new snapshot resets its anchor.
+                val positionChanged =
+                    playback != null && playback.playing && playback.ready &&
+                        abs(playback.positionMs - player.currentPlaybackPositionMs()) >= DISCORD_CLOCK_TOLERANCE_MS * playback.speed
                 controllerPlayback = playback
                 remoteVolume = playback?.volume
                 volumeState.value = volume
                 player.setControllerPlayback(playback)
-                if (playback != null) {
-                    if (!provisional &&
-                        (
-                            (!playback.playing && previousControllerPlayback?.positionMs != playback.positionMs) ||
-                                previousControllerPlayback?.copy(positionMs = playback.positionMs) != playback
-                        )
-                    ) {
+                if (playback == null || provisional) {
+                    if (previousControllerPlayback != null) DiscordRpcManager.clear()
+                } else {
+                    val stateChanged = previousControllerPlayback?.copy(positionMs = playback.positionMs) != playback
+                    if (stateChanged || positionChanged) DiscordRpcState.updateDiscordRpc()
+                    if (stateChanged || (!playback.playing && previousControllerPlayback?.positionMs != playback.positionMs)) {
                         persistPlaybackState()
                     }
+                }
+                if (playback != null) {
                     scrobbleManager.setReportingEnabled(false, player.currentSong.value, playback.playing, playback.scrobbleSession)
                 }
             }
@@ -748,7 +758,7 @@ object PlayerState {
                 val song = player.currentSong.value
                 scrobbleManager.setReportingEnabled(enabled, song, player.isPlaying.value, session)
                 if (!enabled) {
-                    DiscordRpcManager.clear()
+                    if (reportingChanged) DiscordRpcManager.clear()
                 } else {
                     if (reportingChanged) resetPlaybackTimeTracking(song)
                     DiscordRpcState.updateDiscordRpc()
