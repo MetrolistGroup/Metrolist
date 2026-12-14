@@ -121,7 +121,8 @@ private suspend fun <T> withLocalAudio(
     // AVFoundation picks the container parser from the file extension.
     val path = newIosCrossfadeBridgePath(iosAudioFileExtension(if (capture.isRemuxed) "audio/mp4" else source.resource?.mimeType))
     return try {
-        withContext(Dispatchers.IO) { val _ = capture.copyCompleted(path) }
+        // The copy only feeds the decoder, so it does not depend on the capture being allowed into the song cache.
+        withContext(Dispatchers.IO) { val _ = capture.copyCompleted(path) { true } }
         block(NSURL.fileURLWithPath(path))
     } finally {
         withContext(NonCancellable + Dispatchers.IO) { val _ = NSFileManager.defaultManager.removeItemAtPath(path, error = null) }
@@ -226,7 +227,7 @@ private suspend fun writeBridge(
 ): Long? =
     withContext(Dispatchers.IO) {
         val file = fopen(destination, "wb") ?: return@withContext null
-        var complete = false
+        var written: Long? = null
         try {
             val fadeFrames = (fadeSeconds * IOS_CROSSFADE_BRIDGE_SAMPLE_RATE).toInt()
             // The tail is positioned by its own media time; decoding may not start exactly at the switch.
@@ -299,14 +300,15 @@ private suspend fun writeBridge(
             if (!decoded || frame <= fadeFrames || fseek(file, 0L, SEEK_SET) != 0 || !writeWavHeader(file, frame)) {
                 return@withContext null
             }
-            complete = true
-            frame
+            written = frame
         } finally {
-            val closed = fclose(file) == 0
-            if (!complete || !closed) {
+            // Buffered samples reach the file only on a successful close.
+            if (fclose(file) != 0) written = null
+            if (written == null) {
                 val _ = NSFileManager.defaultManager.removeItemAtPath(destination, error = null)
             }
         }
+        written
     }
 
 @OptIn(ExperimentalForeignApi::class)

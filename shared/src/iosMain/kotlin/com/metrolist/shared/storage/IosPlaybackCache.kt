@@ -511,7 +511,10 @@ internal class IosPlaybackCapture(
 
     val isRemuxed: Boolean get() = remuxOpus
 
-    suspend fun copyCompleted(destination: String): Pair<String?, Long> {
+    suspend fun copyCompleted(
+        destination: String,
+        mayContinue: () -> Boolean = { mayPublish },
+    ): Pair<String?, Long> {
         // Opus captures publish the MP4 that AVPlayer played, since iOS cannot play the WebM source.
         remuxed()?.let { pending ->
             val bytes = pending.await().getOrThrow()
@@ -520,7 +523,7 @@ internal class IosPlaybackCapture(
             return "audio/mp4" to bytes.size.toLong()
         }
         var result: Pair<String?, Long>? = null
-        source.copyComplete(mayContinue = { mayPublish }) { mimeType, size ->
+        source.copyComplete(mayContinue) { mimeType, size ->
             val actual = (files.attributesOfItemAtPath(path, null)?.get(NSFileSize) as? NSNumber)?.longLongValue
             check(actual == size) { "Captured audio length does not match" }
             check(files.copyItemAtPath(path, toPath = destination, error = null)) { "Could not copy captured audio" }
