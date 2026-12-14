@@ -28,6 +28,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -52,6 +53,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import androidx.lifecycle.lifecycleScope
 import com.metrolist.android.deviceconnect.AndroidDeviceConnect
+import com.metrolist.android.display.applyRefreshRatePreference
 import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.android.locale.AppLocale
 import com.metrolist.android.onboarding.OnboardingDestination
@@ -289,6 +291,10 @@ class MainActivity : ComponentActivity() {
             Settings.shared.libraryFilter = LibraryFilterType.DEFAULT
         }
         setContent {
+            val refreshRateMode = Settings.shared.androidRefreshRateMode
+            LaunchedEffect(refreshRateMode) {
+                this@MainActivity.applyRefreshRatePreference(refreshRateMode)
+            }
             val systemDensity = LocalDensity.current
             val windowSize = LocalWindowInfo.current.containerDpSize
             val safeInsets = WindowInsets.navigationBars.union(WindowInsets.displayCutout)
