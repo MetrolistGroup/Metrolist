@@ -134,6 +134,7 @@ internal fun MobileHistoryScreen(
                         selectedQuery,
                         catalogArtistIds = true,
                         preserveUnicodeOrder = true,
+                        excludeAiSongs = false,
                     ).mapTo(mutableSetOf(), Long::toString)
             currentCoroutineContext().ensureActive()
             if (query != selectedQuery) break

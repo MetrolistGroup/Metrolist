@@ -1077,9 +1077,10 @@ suspend fun MusicDatabase.visibleHistoryIds(
     query: String,
     catalogArtistIds: Boolean = false,
     preserveUnicodeOrder: Boolean = false,
+    excludeAiSongs: Boolean = true,
 ): Set<Long> =
     withContext(Dispatchers.Default) {
-        withHistoryStatExclusions {
+        withHistoryStatExclusions(excludeAiSongs = excludeAiSongs) {
             val accountKey = visibleHistoryAccountKey()
             val context = currentCoroutineContext()
             if (query.isNotBlank()) {
