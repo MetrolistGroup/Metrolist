@@ -88,7 +88,6 @@ internal class MobilePlayerPlatform(
     @Composable
     override fun lyricsShareAction(viewModel: PlayerViewModel): ((String) -> Unit)? = shareLyrics(viewModel)
 
-    override val supportsPictureInPicture = false
     override val supportsVideoPlayback = true
     override val supportsCasting = supportsCasting || deviceConnect != null
 
@@ -122,20 +121,13 @@ internal class MobilePlayerPlatform(
         lightStatusBars: Boolean?,
     ) = Unit
 
-    override fun enterPictureInPicture(
-        isPlaying: Boolean,
-        hasVideo: Boolean,
-    ) = Unit
-
     @Composable
     override fun MusicVideoSurface(
         modifier: Modifier,
         cornerRadius: Dp,
         fillContainer: Boolean,
         showControls: Boolean,
-        useSurfaceView: Boolean,
         onFullscreenClick: (() -> Unit)?,
-        onPiPClick: (() -> Unit)?,
         showPlaceholder: Boolean,
     ) = MobileMusicVideoSurface(modifier, cornerRadius, fillContainer, showControls, onFullscreenClick)
 

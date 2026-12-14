@@ -78,7 +78,6 @@ import com.metrolist.shared.settings.defaultOpenTabRoot
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.applyContentRegion
-import com.metrolist.shared.ui.LocalIsInPipMode
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.LocalDecorativeAnimationInterval
 import com.metrolist.shared.ui.components.LocalVisualWorkActive
@@ -141,7 +140,6 @@ class MainActivity : ComponentActivity() {
 
     private val incomingIntentState = mutableStateOf<Intent?>(null)
     private var incomingPlaybackSong: Deferred<SongItem>? = null
-    private val isInPipModeState = mutableStateOf(false)
     private val navigationRestoration: NavigationRestorationViewModel by viewModels()
     private lateinit var startupPresentation: StartupPresentation
     private var startupTraceOpen = false
@@ -208,7 +206,6 @@ class MainActivity : ComponentActivity() {
             }
         incomingIntentState.value = pendingIntent
         setIntent(pendingIntent ?: Intent(this, MainActivity::class.java))
-        isInPipModeState.value = isInPictureInPictureMode
         WindowCompat.enableEdgeToEdge(window)
         val lightSystemBars = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK != Configuration.UI_MODE_NIGHT_YES
         WindowCompat.getInsetsController(window, window.decorView).apply {
@@ -329,7 +326,6 @@ class MainActivity : ComponentActivity() {
                 LocalStartupPresentation provides startupPresentation,
                 LocalViewConfiguration provides viewConfiguration,
                 LocalMinimumInteractiveComponentSize provides LocalMinimumInteractiveComponentSize.current * touchTargetScale,
-                LocalIsInPipMode provides isInPipModeState.value,
                 LocalDensity provides density,
                 LocalVisualWorkActive provides visualWorkActive,
                 LocalDecorativeAnimationInterval provides if (windowFocused) 50.milliseconds else 200.milliseconds,
@@ -387,14 +383,6 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         endStartupTrace()
         super.onDestroy()
-    }
-
-    override fun onPictureInPictureModeChanged(
-        isInPictureInPictureMode: Boolean,
-        newConfig: Configuration,
-    ) {
-        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
-        isInPipModeState.value = isInPictureInPictureMode
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

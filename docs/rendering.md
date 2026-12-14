@@ -18,7 +18,7 @@ In portrait full-screen mode, square and portrait covers use artwork bleed. Wide
 
 Fullscreen continuation buffers use at most 1080 pixels on their longest side, including the cover used to generate them. The original artwork draws at display resolution; the cache retains only the continuation bitmaps. Blur generation is serialized across crossfading covers to bound temporary allocations during track changes.
 
-Android mini-player video crops to its artwork slot. Expanded-player video fits its aspect ratio within the available space, with the player background outside the frame and controls inside it. The loading artwork keeps its crop through the first-frame fade. Fullscreen video uses fit, including letterboxing when the screen and video have different aspect ratios. PiP has its own scaling.
+Android mini-player video crops to its artwork slot. Expanded-player video fits its aspect ratio within the available space, with the player background outside the frame and controls inside it. The loading artwork keeps its crop through the first-frame fade. Fullscreen video uses fit, including letterboxing when the screen and video have different aspect ratios. Android video has no picture-in-picture mode.
 
 Android full-player artwork uses software bitmaps so Compose and image decoding can share pixels. Export code copies hardware images when a software canvas requires it.
 
@@ -139,7 +139,7 @@ Android publishes system dark mode to shared settings before palette resolution.
 
 Static fullscreen artwork uses normal compositing for player controls so bright covers cannot wash out their containers and icons. Portrait title and artist colors follow the rendered artwork continuation under their measured bounds, including white and grayscale pixels. Their contrast uses every sampled area, and the text has no background fill. Sampled metadata stays opaque. The Classic favorite icon samples its own position and uses a local wash when neither foreground works across it. Samples apply only to their displayed artwork URL; missing artwork restores the normal foreground.
 
-Android status-bar icons follow the full player's foreground contrast while the player is visible. Collapsing the player, entering picture-in-picture or pausing the activity releases its override, so the app theme and artist header control the icons again.
+Android status-bar icons follow the full player's foreground contrast while the player is visible. Collapsing the player or pausing the activity releases its override, so the app theme and artist header control the icons again.
 
 Artwork palettes request a fixed source and decode at 128 px with a separate memory-cache key. Google artwork uses 256 px sources; YouTube video thumbnails use the bar-free `mqdefault` source. Palette requests do not reuse larger display thumbnails, so artwork load order and URL size variants cannot change the sampled colors. Animated covers do not supply palette frames.
 

@@ -78,9 +78,7 @@
         </intent>
     </queries>
 
-    <!-- PiP is explicitly user-entered and replaces the player layout, so automatic entry and a persistent source rect do not apply. -->
     <application
-        tools:ignore="PictureInPictureIssue"
         android:name="com.metrolist.android.App"
         android:appCategory="audio"
         android:banner="@mipmap/tv_banner"
@@ -128,7 +126,6 @@
             android:exported="true"
             android:launchMode="singleTask"
             android:resizeableActivity="true"
-            android:supportsPictureInPicture="true"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
