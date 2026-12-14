@@ -177,7 +177,7 @@
     <string name="import_error_unsupported_playlist_entries">இந்த பிளேலிஸ்ட்டில் Android அணுக முடியாத உள்ளூர் கோப்புகள் அல்லது நேரடி இணைப்புகள் உள்ளன. YouTube இணைப்புகள் கொண்ட பிளேலிஸ்ட்டை இறக்குமதி செய்யவும் அல்லது கணினியில் உள்ளூர் கோப்புகளைத் தேர்ந்தெடுக்கவும்.</string>
     <string name="import_error_local_files_require_local_playlist">உள்ளூர் ஆடியோ கோப்புகளை உள்ளூர் பிளேலிஸ்ட்டில் மட்டுமே இறக்குமதி செய்ய முடியும்.</string>
     <string name="import_error_file_read_failed">பிளேலிஸ்ட் கோப்பைப் படிக்க முடியவில்லை. அதை மீண்டும் தேர்ந்தெடுத்து கோப்பு அணுகலை வழங்கவும்.</string>
-    <string name="startup_error_title">Metrolist தொடக்கப் பிழை</string>
+    <string name="startup_error_title">Metrolist RU Uncensored தொடக்கப் பிழை</string>
     <string name="lyrics_show_translations">மொழிபெயர்ப்புகளைக் காட்டு</string>
     <string name="artist_latest_release">சமீபத்திய வெளியீடு</string>
     <string name="top_tracks">சிறந்த பாடல்கள்</string>
@@ -425,4 +425,6 @@
     <string name="lastfm_service_error">Last.fm இல் உள்நுழைய முடியவில்லை. பிறகு மீண்டும் முயற்சிக்கவும்.</string>
     <string name="song_cache_location_custom">தனிப்பயன் கோப்புறை</string>
     <string name="song_cache_location_custom_desc">Storage Access Framework மூலம் தேர்ந்தெடுக்கப்பட்ட தனிப்பயன் கோப்புறை</string>
+    <string name="uncensored_russian_songs">தணிக்கை இல்லாத ரஷ்ய பாடல்கள்</string>
+    <string name="uncensored_russian_songs_desc">ஆல்பம் பாடலின் நேரத்திலிருந்து 3 வினாடிகளுக்குள் இருக்கும்போது, சொற்கள் ஒலியடக்கப்படாத அதிகாரப்பூர்வ இசை வீடியோவின் ஆடியோவை இயக்கவும்</string>
 </resources>

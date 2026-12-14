@@ -230,6 +230,8 @@
     <string name="hide_explicit_desc">ब्राउजिङ, खोज र प्लेब्याकबाट अश्लील गीतहरू लुकाउनुहोस्</string>
     <string name="explicit_only">केवल अश्लील गीतहरू</string>
     <string name="explicit_only_desc">अश्लील चिह्नित नगरिएका गीतहरू लुकाउनुहोस्</string>
+    <string name="uncensored_russian_songs">सेन्सर नगरिएका रुसी गीतहरू</string>
+    <string name="uncensored_russian_songs_desc">आधिकारिक म्युजिक भिडियोको अवधि एल्बम ट्र्याकको 3 सेकेन्डभित्र हुँदा शब्द म्युट नगरिएको त्यसको अडियो बजाउनुहोस्</string>
     <string name="action_backup">ब्याक अप</string>
     <string name="action_restore">पुनर्स्थापना</string>
     <string name="backup_create_success">ब्याकप बनाइयो</string>
@@ -255,12 +257,12 @@
     <string name="credits_license_desc">मेट्रोलिस्ट GPL-3.0 लाइसेन्स अन्तर्गत लाइसेन्स गरिएको छ</string>
     <string name="devmode_already_active" translatable="true">डेभलपर मोड पहिले नै सक्रिय छ</string>
     <string name="discord_enable_rich_presence">डिस्कर्ड रिच प्रेजेन्स</string>
-    <string name="discord_listen_to_metrolist">Metrolist सुन्नुहोस</string>
+    <string name="discord_listen_to_metrolist">Metrolist RU Uncensored सुन्नुहोस</string>
     <string name="discord_login_description">आफ्नो Discord खाता जोड्नुहोस्</string>
     <string name="discord_rich_presence">रिच प्रेजेन्स</string>
     <string name="discord_state">स्थिति</string>
     <string name="discord_button1_text_default">YouTube Music मा सुन्नुहोस्</string>
-    <string name="discord_button2_text_default">Metrolist हेर्नुहोस्</string>
+    <string name="discord_button2_text_default">Metrolist RU Uncensored हेर्नुहोस्</string>
     <string name="discord_status_authorizing">अनुमति दिँदै…</string>
     <string name="discord_status_not_initialized">प्रारम्भ नभएको</string>
     <string name="discord_status_authorized">अनुमति दिइएको</string>
@@ -296,7 +298,7 @@
     <string name="settings_open_supported_links_title">समर्थित लिन्कहरू खोल्नुहोस्</string>
     <string name="settings_updates_title">अपडेटहरू</string>
     <string name="settings_updates_available_description">नयाँ Metrolist अपडेट उपलब्ध छ</string>
-    <string name="settings_about_title">Metrolist बारेमा</string>
+    <string name="settings_about_title">Metrolist RU Uncensored बारेमा</string>
     <string name="settings_search_placeholder">सेटिङ्स खोज्नुहोस्</string>
     <string name="settings_search_no_results">कुनै सेटिङहरू भेटिएन</string>
     <string name="settings_search_no_results_desc">%1$sको लागि कुनै मिलान भेटिएन</string>
@@ -597,7 +599,7 @@
     <string name="device_connect_rescan">फेरि स्कैन गर्नुहोस्</string>
     <string name="device_connect_account_mismatch">भिन्न खाता</string>
     <string name="device_connect_grant_permission">अनुमति दिनुहोस्</string>
-    <string name="side_menu_welcome">Metrolist मा स्वागत छ</string>
+    <string name="side_menu_welcome">Metrolist RU Uncensored मा स्वागत छ</string>
     <string name="action_cannot_be_undone">यो कार्य पूर्ववत गर्न सकिँदैन।</string>
     <string name="add">थप्नुहोस्</string>
     <string name="add_a_song">गीत थप्नुहोस्</string>
@@ -835,7 +837,7 @@
     <string name="import_notification_channel_name">प्लेलिस्ट आयातहरू</string>
     <string name="import_notification_in_progress">"%1$s" इम्पोर्ट गरिँदै</string>
     <string name="import_duplicate_playlist_import_anyway">तैपनि आयात गर्नुहोस्</string>
-    <string name="startup_error_title">Metrolist सुरु गर्दा त्रुटि</string>
+    <string name="startup_error_title">Metrolist RU Uncensored सुरु गर्दा त्रुटि</string>
     <string name="video_viewer">भिडियो दर्शक</string>
     <string name="open_miniplayer">मिनी प्लेयर खोल्नुहोस्</string>
     <string name="video_stats_render_latency">रेन्डर लैटेन्सी</string>

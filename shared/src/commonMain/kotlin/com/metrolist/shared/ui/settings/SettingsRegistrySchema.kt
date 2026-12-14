@@ -69,6 +69,7 @@ enum class SettingsPageId {
 enum class SettingsChangeEffect {
     AUDIO,
     CONTENT,
+    UNCENSORED_RUSSIAN_SONGS,
     SENTRY,
     AUTO_DOWNLOAD_ON_LIKE,
     AUTO_DOWNLOAD_SAVED_COLLECTIONS,

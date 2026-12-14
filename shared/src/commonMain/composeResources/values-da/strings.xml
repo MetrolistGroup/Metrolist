@@ -11,7 +11,7 @@
     <string name="import_error_unsupported_playlist_entries">Denne playliste indeholder lokale filer eller direkte links, som Android ikke kan få adgang til. Importér en playliste med YouTube-links, eller vælg de lokale filer på computeren.</string>
     <string name="import_error_local_files_require_local_playlist">Lokale lydfiler kan kun importeres til en lokal playliste.</string>
     <string name="import_error_file_read_failed">Playlistens fil kunne ikke læses. Vælg den igen, og giv adgang til filen.</string>
-    <string name="startup_error_title">Fejl ved start af Metrolist</string>
+    <string name="startup_error_title">Fejl ved start af Metrolist RU Uncensored</string>
     <string name="lyrics_show_translations">Vis oversættelser</string>
     <string name="artist_latest_release">Seneste udgivelse</string>
     <string name="top_tracks">Mest populære numre</string>
@@ -334,4 +334,6 @@
     <string name="settings_resume_prompt_summary">Spørg, før den gemte kø genoptages, når appen starter</string>
     <string name="settings_player_layout_summary">Skift placeringen af omslag og afspilningsknapper</string>
     <string name="settings_filter_q_summary">Q styrer bredden eller resonansen for det valgte filter</string>
+    <string name="uncensored_russian_songs">Ucensurede russiske sange</string>
+    <string name="uncensored_russian_songs_desc">Afspil lyden fra den officielle musikvideo uden lydløse ord, når længden er inden for 3 sekunder af albumnummeret</string>
 </resources>

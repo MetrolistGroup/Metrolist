@@ -177,7 +177,7 @@
     <string name="import_error_unsupported_playlist_entries">Android-ന് ആക്‌സസ് ചെയ്യാനാകാത്ത ലോക്കൽ ഫയലുകളോ നേരിട്ടുള്ള ലിങ്കുകളോ ഈ പ്ലേലിസ്റ്റിലുണ്ട്. YouTube ലിങ്കുകളുള്ള പ്ലേലിസ്റ്റ് ഇറക്കുമതി ചെയ്യുക, അല്ലെങ്കിൽ ഡെസ്‌ക്‌ടോപ്പിൽ ലോക്കൽ ഫയലുകൾ തിരഞ്ഞെടുക്കുക.</string>
     <string name="import_error_local_files_require_local_playlist">ലോക്കൽ ഓഡിയോ ഫയലുകൾ ഒരു ലോക്കൽ പ്ലേലിസ്റ്റിലേക്ക് മാത്രമേ ഇറക്കുമതി ചെയ്യാനാകൂ.</string>
     <string name="import_error_file_read_failed">പ്ലേലിസ്റ്റ് ഫയൽ വായിക്കാനായില്ല. അത് വീണ്ടും തിരഞ്ഞെടുത്ത് ഫയൽ ആക്‌സസ് അനുവദിക്കുക.</string>
-    <string name="startup_error_title">Metrolist ആരംഭിക്കുന്നതിൽ പിശക്</string>
+    <string name="startup_error_title">Metrolist RU Uncensored ആരംഭിക്കുന്നതിൽ പിശക്</string>
     <string name="lyrics_show_translations">വിവർത്തനങ്ങൾ കാണിക്കുക</string>
     <string name="artist_latest_release">ഏറ്റവും പുതിയ റിലീസ്</string>
     <string name="top_tracks">മികച്ച ഗാനങ്ങൾ</string>
@@ -425,4 +425,6 @@
     <string name="lastfm_service_error">Last.fm-ൽ സൈൻ ഇൻ ചെയ്യാൻ കഴിയുന്നില്ല. ദയവായി പിന്നീട് വീണ്ടും ശ്രമിക്കുക.</string>
     <string name="song_cache_location_custom">ഇഷ്ടാനുസൃത ഫോൾഡർ</string>
     <string name="song_cache_location_custom_desc">Storage Access Framework വഴി തിരഞ്ഞെടുത്ത ഇഷ്ടാനുസൃത ഫോൾഡർ</string>
+    <string name="uncensored_russian_songs">സെൻസർ ചെയ്യാത്ത റഷ്യൻ ഗാനങ്ങൾ</string>
+    <string name="uncensored_russian_songs_desc">ആൽബം ട്രാക്കുമായി 3 സെക്കൻഡിനുള്ളിൽ ദൈർഘ്യ വ്യത്യാസമുള്ളപ്പോൾ, വാക്കുകൾ മ്യൂട്ട് ചെയ്യാത്ത ഔദ്യോഗിക മ്യൂസിക് വീഡിയോയുടെ ഓഡിയോ പ്ലേ ചെയ്യുക</string>
 </resources>

@@ -230,6 +230,8 @@
     <string name="hide_explicit_desc">Appatijanak gaano ko khoj se chupaye aur chalne na de</string>
     <string name="explicit_only">Sirf appatijanak gaane dikhaye</string>
     <string name="explicit_only_desc">Appatijanak na ghoshit kiye gaye gaano ko chupaye</string>
+    <string name="uncensored_russian_songs">Bina censor wale Russian gaane</string>
+    <string name="uncensored_russian_songs_desc">Official music video ka audio chalaye jisme koi shabd mute nahi hai, jab uski lambai album track se 3 second ke andar ho</string>
     <string name="action_backup">Backup</string>
     <string name="action_restore">Vapas layein</string>
     <string name="backup_create_success">Backup safaltapurwak pura hua</string>
@@ -252,15 +254,15 @@
     <string name="open_github_profile">Github ki profile khole</string>
     <string name="sponsor_developer">Developer ki madad kare</string>
     <string name="credits_license_name">License</string>
-    <string name="credits_license_desc">Metrolist GPL-3.0 license ke antargat aata hai.</string>
+    <string name="credits_license_desc">Metrolist RU Uncensored GPL-3.0 license ke antargat aata hai.</string>
     <string name="devmode_already_active" translatable="true">Devmode pehle se hi chaalu hai</string>
     <string name="discord_enable_rich_presence">Discord par dikhaye ki kya sun rahe hai</string>
-    <string name="discord_listen_to_metrolist">Metrolist me sune</string>
+    <string name="discord_listen_to_metrolist">Metrolist RU Uncensored me sune</string>
     <string name="discord_login_description">Apne discord ki account ko jode</string>
     <string name="discord_rich_presence">Sunne ki jaankari</string>
     <string name="discord_state">Sthiti</string>
     <string name="discord_button1_text_default">YouTube Music me sune</string>
-    <string name="discord_button2_text_default">Metrolist ko dekhe</string>
+    <string name="discord_button2_text_default">Metrolist RU Uncensored ko dekhe</string>
     <string name="discord_status_authorizing">Anumati di jaa rahi…</string>
     <string name="discord_status_not_initialized">Shuru nahi hui</string>
     <string name="discord_status_authorized">Anumati mil gayi</string>
@@ -296,7 +298,7 @@
     <string name="settings_open_supported_links_title">Samarthit link kholein</string>
     <string name="settings_updates_title">Badlaw</string>
     <string name="settings_updates_available_description">Metrolist ki ek nayi badlaw uplabdh hai</string>
-    <string name="settings_about_title">Metrolist ke baare me</string>
+    <string name="settings_about_title">Metrolist RU Uncensored ke baare me</string>
     <string name="settings_search_placeholder">Settings khoje</string>
     <string name="settings_search_no_results">Koi settings nahi mili</string>
     <string name="settings_search_no_results_desc">%1$s ke jaisi kuch nahi mili</string>
@@ -595,7 +597,7 @@
     <string name="device_connect_rescan">Fir se scan kare</string>
     <string name="device_connect_account_mismatch">Alag khata</string>
     <string name="device_connect_grant_permission">Anumati de</string>
-    <string name="side_menu_welcome">Metrolist me aapka swagat hai</string>
+    <string name="side_menu_welcome">Metrolist RU Uncensored me aapka swagat hai</string>
     <string name="action_cannot_be_undone">Karya purvvat nahi ki jaa sakti.</string>
     <string name="add">Jode</string>
     <string name="add_a_song">Gaana jode</string>
@@ -615,7 +617,7 @@
     <string name="lyrics_source_preference">Lyrics ke sutro ki pasand</string>
     <string name="device_connect_summary">Apne network ke devices ko jode jo ek khate me sign in hai. Gopniy (ECDH + AES-GCM).</string>
     <string name="device_connect_permission_needed">LAN khoj ke liye aas pas device ki anumati jaruri hai</string>
-    <string name="startup_error_title">Metrolist shuru karne mein gadbadi</string>
+    <string name="startup_error_title">Metrolist RU Uncensored shuru karne mein gadbadi</string>
     <string name="lyrics_show_translations">Anuvaad dikhaye</string>
     <string name="artist_latest_release">Sabse nayi release</string>
     <string name="top_tracks">Sabse lokpriya gaane</string>

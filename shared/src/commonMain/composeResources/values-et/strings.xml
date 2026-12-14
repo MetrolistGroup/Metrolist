@@ -230,6 +230,8 @@
     <string name="hide_explicit_desc">Peida otsene sisu sirvingust, otsingust ning esituselt</string>
     <string name="explicit_only">Ainult otseseid üksused</string>
     <string name="explicit_only_desc">Peida laulud mis ei ole märgitud kui otsesed</string>
+    <string name="uncensored_russian_songs">Tsenseerimata venekeelsed laulud</string>
+    <string name="uncensored_russian_songs_desc">Esita ametliku muusikavideo heli ilma vaigistatud sõnadeta, kui selle pikkus jääb albumiloost 3 sekundi piiresse</string>
     <string name="action_backup">Varunda</string>
     <string name="action_restore">Taasta</string>
     <string name="backup_create_success">Varukoopia loodud</string>
@@ -252,15 +254,15 @@
     <string name="open_github_profile">Ava GitHub\u0027i profiil</string>
     <string name="sponsor_developer">Sponsoreeri arendajat</string>
     <string name="credits_license_name">Litsents</string>
-    <string name="credits_license_desc">Metrolist on litsentsitud GPL-3.0 all</string>
+    <string name="credits_license_desc">Metrolist RU Uncensored on litsentsitud GPL-3.0 all</string>
     <string name="devmode_already_active" translatable="true">Arendajarežiim on juba aktiivne</string>
     <string name="discord_enable_rich_presence">Luba Discord'i Rich Presence</string>
-    <string name="discord_listen_to_metrolist">Kuula Metrolist\u0027i</string>
+    <string name="discord_listen_to_metrolist">Kuula rakenduses Metrolist RU Uncensored</string>
     <string name="discord_login_description">Ühenda oma Discord\u0027i konto</string>
     <string name="discord_rich_presence">Rich presence</string>
     <string name="discord_state">Staatus</string>
     <string name="discord_button1_text_default">Kuula Youtube Music\u0027us</string>
-    <string name="discord_button2_text_default">Külasta Metrolist\u0027i</string>
+    <string name="discord_button2_text_default">Külasta Metrolist RU Uncensored</string>
     <string name="discord_status_authorizing">Autoriseerimine…</string>
     <string name="discord_status_not_initialized">Pole lähtestatud</string>
     <string name="discord_status_authorized">Autoriseeritud</string>
@@ -321,7 +323,7 @@
     <string name="import_error_unsupported_playlist_entries">See esitusloend sisaldab kohalikke faile või otselinke, millele Android ei pääse juurde. Impordi YouTube’i linkidega esitusloend või vali kohalikud failid arvutis.</string>
     <string name="import_error_local_files_require_local_playlist">Kohalikke helifaile saab importida ainult kohalikku esitusloendisse.</string>
     <string name="import_error_file_read_failed">Esitusloendi faili ei õnnestunud lugeda. Vali see uuesti ja anna failile juurdepääs.</string>
-    <string name="startup_error_title">Metrolisti käivitamise viga</string>
+    <string name="startup_error_title">Metrolist RU Uncensored käivitamise viga</string>
     <string name="lyrics_show_translations">Kuva tõlked</string>
     <string name="artist_latest_release">Uusim väljalase</string>
     <string name="top_tracks">Populaarseimad lood</string>

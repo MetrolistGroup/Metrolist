@@ -246,6 +246,8 @@
     <string name="hide_explicit_desc">Skrýt explicitní skladby při procházení, vyhledávání a přehrávání</string>
     <string name="explicit_only">Pouze explicitní skladby</string>
     <string name="explicit_only_desc">Skrýt skladby, které nejsou označené jako explicitní</string>
+    <string name="uncensored_russian_songs">Necenzurované ruské skladby</string>
+    <string name="uncensored_russian_songs_desc">Přehrávat zvuk z oficiálního hudebního videa bez ztlumených slov, pokud se jeho délka liší od albové verze nejvýše o 3 sekundy</string>
     <string name="action_backup">Zálohovat</string>
     <string name="action_restore">Obnovit</string>
     <string name="backup_create_success">Záloha vytvořena</string>
@@ -268,16 +270,16 @@
     <string name="open_github_profile">Otevřít GitHub profil</string>
     <string name="sponsor_developer">Podpořit vývojáře</string>
     <string name="credits_license_name">Licence</string>
-    <string name="credits_license_desc">Metrolist je licencován pod GPL-3.0</string>
+    <string name="credits_license_desc">Metrolist RU Uncensored je licencován pod GPL-3.0</string>
     <string name="credits_collaborators_section">Přispěvatelé</string>
     <string name="devmode_already_active" translatable="true">Vývojářský režim je již aktivní</string>
     <string name="discord_enable_rich_presence">Discord Rich Presence</string>
-    <string name="discord_listen_to_metrolist">Poslouchej Metrolist</string>
+    <string name="discord_listen_to_metrolist">Poslouchej Metrolist RU Uncensored</string>
     <string name="discord_login_description">Připojte svůj Discord účet</string>
     <string name="discord_rich_presence">Rich presence</string>
     <string name="discord_state">Stav</string>
     <string name="discord_button1_text_default">Poslouchejte na YouTube Music</string>
-    <string name="discord_button2_text_default">Navštivte Metrolist</string>
+    <string name="discord_button2_text_default">Navštivte Metrolist RU Uncensored</string>
     <string name="discord_status_authorizing">Probíhá autorizace…</string>
     <string name="discord_status_not_initialized">Neinicializováno</string>
     <string name="discord_status_authorized">Autorizováno</string>
@@ -313,7 +315,7 @@
     <string name="settings_open_supported_links_title">Otevřít podporované odkazy</string>
     <string name="settings_updates_title">Aktualizace</string>
     <string name="settings_updates_available_description">Je dostupná nová aktualizace Metrolistu</string>
-    <string name="settings_about_title">O aplikaci Metrolist</string>
+    <string name="settings_about_title">O aplikaci Metrolist RU Uncensored</string>
     <string name="settings_search_placeholder">Prohledat nastavení</string>
     <string name="settings_search_no_results">Nenalezena žádná nastavení</string>
     <string name="settings_search_no_results_desc">Žádné shody pro %1$s</string>
@@ -624,7 +626,7 @@
     <string name="device_connect_rescan">Znovu prohledat</string>
     <string name="device_connect_account_mismatch">Jiný účet</string>
     <string name="device_connect_grant_permission">Udělit oprávnění</string>
-    <string name="side_menu_welcome">Vítejte v aplikaci Metrolist</string>
+    <string name="side_menu_welcome">Vítejte v aplikaci Metrolist RU Uncensored</string>
     <string name="action_cannot_be_undone">Tuto akci nelze vrátit zpět.</string>
     <string name="add">Přidat</string>
     <string name="add_a_song">Přidat skladbu</string>
@@ -1157,7 +1159,7 @@
     <string name="play_pause">Přehrát/pozastavit</string>
     <string name="next">Další</string>
     <string name="not_playing">Nehraje žádná skladba</string>
-    <string name="tap_to_play">Klepněte pro otevření Metrolistu</string>
+    <string name="tap_to_play">Klepněte pro otevření Metrolist RU Uncensored</string>
     <string name="widget_description">Widget hudebního přehrávače s ovládáním přehrávání</string>
     <string name="turntable_widget_description">Widget kulatého obalu skladby s ovládáním přehrávaní</string>
     <string name="widget_music_player">Hudební přehrávač</string>
@@ -1400,7 +1402,7 @@
     <string name="menu_keyboard_shortcuts">Klávesové zkratky</string>
     <string name="menu_application_logs">Záznamy aplikace</string>
     <string name="menu_report_issue">Nahlásit problém…</string>
-    <string name="menu_about_metrolist">O aplikaci Metrolist</string>
+    <string name="menu_about_metrolist">O aplikaci Metrolist RU Uncensored</string>
     <string name="menu_song">Skladba</string>
     <string name="menu_stop">Zastavit</string>
     <string name="menu_go_to_current_song">Přejít na současnou skladbu</string>
@@ -1614,7 +1616,7 @@
     <string name="device_connect_available">Dostupné</string>
     <string name="settings_disable_wayland_fix_description">Vypnout automatickou detekci měřítka pro Wayland relace. Vyžaduje restart.</string>
     <string name="lyrics_show_translations">Zobrazit překlady</string>
-    <string name="startup_error_title">Chyba při spuštění aplikace Metrolist</string>
+    <string name="startup_error_title">Chyba při spuštění aplikace Metrolist RU Uncensored</string>
     <string name="top_tracks">Top skladby</string>
     <string name="exit_expanded_mode">Ukončit rozbalený režim</string>
     <string name="close_video_fullscreen">Zavřít video v režimu celé obrazovky</string>
@@ -1983,7 +1985,7 @@
     <string name="no_match_found">Nebyly nalezeny žádné výsledky</string>
     <string name="recognition_error">Chyba rozpoznávání</string>
     <string name="try_again">Zkusit znovu</string>
-    <string name="play_on_app">Přehrát v Metrolistu</string>
+    <string name="play_on_app">Přehrát v Metrolist RU Uncensored</string>
     <string name="re_listen">Poslechnout znovu</string>
     <string name="stands_with_palestine">Tento projekt podporuje Palestinu</string>
     <string name="mini_player_subscribe_artist">Odebírat umělce</string>
@@ -2774,7 +2776,7 @@
     <string name="metroeq_preset_pop">Pop</string>
     <string name="metroeq_preset_electronic">Elektronická</string>
     <string name="metroeq_preset_acoustic">Akustická</string>
-    <string name="wrapped">Metrolist Wrapped</string>
+    <string name="wrapped">Metrolist RU Uncensored Wrapped</string>
     <string name="wrapped_cover_heading">Stiskli jste přehrát.</string>
     <string name="wrapped_time_heading">Skvěle strávený čas</string>
     <string name="wrapped_year">Váš %1$s Wrapped</string>

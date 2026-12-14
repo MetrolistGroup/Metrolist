@@ -820,6 +820,7 @@ class DefaultStreamResolver(
             }
         }
 
+        val isUncensoredAudio = uncensoredVersion != null && !shouldLookupMv
         val isLive = (hints.isLive == true || sourceSong?.isLive == true) && sourceSong?.duration?.let { it > 0L } != true
         if (isLive) {
             val hlsResource =
@@ -831,6 +832,7 @@ class DefaultStreamResolver(
                     hints.maxVideoHeight,
                     counterpartPositionMap,
                     sourceSong?.duration,
+                    isUncensoredAudio,
                 )
             if (hlsResource != null) {
                 val elapsed = Clock.System.now().toEpochMilliseconds() - startTime
@@ -1016,6 +1018,7 @@ class DefaultStreamResolver(
                             hints.maxVideoHeight,
                             counterpartPositionMap,
                             sourceSong?.duration,
+                            isUncensoredAudio,
                         )
                     if (hlsResource != null) {
                         val elapsed = Clock.System.now().toEpochMilliseconds() - startTime
@@ -1063,6 +1066,7 @@ class DefaultStreamResolver(
                     hints.maxVideoHeight,
                     counterpartPositionMap,
                     stream.finiteDurationSeconds ?: sourceSong?.duration,
+                    isUncensoredAudio,
                 )
             if (hlsResource != null) {
                 val elapsed = Clock.System.now().toEpochMilliseconds() - startTime
@@ -1104,6 +1108,7 @@ class DefaultStreamResolver(
                 counterpartSource = counterpartSource,
                 musicVideoId = if (extractVideoId != videoId) extractVideoId else null,
                 musicVideoPositionMap = counterpartPositionMap.takeIf { extractVideoId != videoId },
+                isUncensoredAudio = isUncensoredAudio,
                 onSabrAttestationPending =
                     if (stream.sabrBootstrap != null) {
                         {
@@ -1181,6 +1186,7 @@ class DefaultStreamResolver(
         maxVideoHeight: Int?,
         counterpartPositionMap: CounterpartPositionMap?,
         sourceDurationSeconds: Long?,
+        isUncensoredAudio: Boolean = false,
     ): PlaybackResource? =
         try {
             val response =
@@ -1276,6 +1282,7 @@ class DefaultStreamResolver(
                     counterpartSource = counterpartSource,
                     musicVideoId = if (extractVideoId != videoId) extractVideoId else null,
                     musicVideoPositionMap = counterpartPositionMap.takeIf { extractVideoId != videoId },
+                    isUncensoredAudio = isUncensoredAudio,
                 )
             } else {
                 null

@@ -183,7 +183,7 @@
     <string name="import_error_unsupported_playlist_entries">Ova plejlista sadrži lokalne datoteke ili direktne veze kojima Android ne može pristupiti. Uvezite plejlistu s YouTube vezama ili odaberite lokalne datoteke na računaru.</string>
     <string name="import_error_local_files_require_local_playlist">Lokalne audio datoteke mogu se uvesti samo u lokalnu plejlistu.</string>
     <string name="import_error_file_read_failed">Datoteku plejliste nije moguće pročitati. Odaberite je ponovo i odobrite pristup datoteci.</string>
-    <string name="startup_error_title">Greška pri pokretanju aplikacije Metrolist</string>
+    <string name="startup_error_title">Greška pri pokretanju aplikacije Metrolist RU Uncensored</string>
     <string name="lyrics_show_translations">Prikaži prijevode</string>
     <string name="artist_latest_release">Najnovije izdanje</string>
     <string name="top_tracks">Najpopularnije pjesme</string>
@@ -435,4 +435,6 @@
     <string name="lastfm_service_error">Prijava na Last.fm nije dostupna. Pokušajte ponovo kasnije.</string>
     <string name="song_cache_location_custom">Prilagođena fascikla</string>
     <string name="song_cache_location_custom_desc">Prilagođena fascikla izabrana putem Storage Access Frameworka</string>
+    <string name="uncensored_russian_songs">Necenzurisane ruske pjesme</string>
+    <string name="uncensored_russian_songs_desc">Reproduciraj zvuk zvaničnog muzičkog spota bez utišanih riječi kada je razlika u trajanju u odnosu na albumsku verziju unutar 3 sekunde</string>
 </resources>

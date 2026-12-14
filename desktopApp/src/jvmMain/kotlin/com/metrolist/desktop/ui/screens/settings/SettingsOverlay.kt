@@ -471,6 +471,11 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
                                     if (value == false) PlayerState.closeVideoViewer()
                                 }
 
+                                SettingsChangeEffect.UNCENSORED_RUSSIAN_SONGS -> {
+                                    val enabled = value ?: Settings.shared.uncensoredRussianSongs
+                                    PlayerState.onUncensoredRussianSongsChanged(enabled)
+                                }
+
                                 SettingsChangeEffect.AUDIO,
                                 SettingsChangeEffect.CONTENT,
                                 SettingsChangeEffect.AUTO_DOWNLOAD_ON_LIKE,

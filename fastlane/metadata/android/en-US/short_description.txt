@@ -1,1 +1,1 @@
-A multi-platform Material Design YouTube Music client
+Metrolist fork with uncensored Russian song playback on YouTube Music

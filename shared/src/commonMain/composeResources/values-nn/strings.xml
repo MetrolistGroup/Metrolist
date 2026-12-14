@@ -177,7 +177,7 @@
     <string name="import_error_unsupported_playlist_entries">Denne spelelista inneheld lokale filer eller direkte lenkjer som Android ikkje har tilgang til. Importer ei speleliste med YouTube-lenkjer, eller vel dei lokale filene på ei datamaskin.</string>
     <string name="import_error_local_files_require_local_playlist">Lokale lydfiler kan berre importerast til ei lokal speleliste.</string>
     <string name="import_error_file_read_failed">Klarte ikkje å lese spelelistefila. Vel henne på nytt og gje tilgang til fila.</string>
-    <string name="startup_error_title">Feil ved oppstart av Metrolist</string>
+    <string name="startup_error_title">Feil ved oppstart av Metrolist RU Uncensored</string>
     <string name="lyrics_show_translations">Vis omsetjingar</string>
     <string name="artist_latest_release">Nyaste utgjeving</string>
     <string name="top_tracks">Mest populære spor</string>
@@ -428,4 +428,6 @@
     <string name="lastfm_service_error">Innlogging på Last.fm er utilgjengeleg. Prøv igjen seinare.</string>
     <string name="song_cache_location_custom">Tilpassa mappe</string>
     <string name="song_cache_location_custom_desc">Tilpassa mappe vald via Storage Access Framework</string>
+    <string name="uncensored_russian_songs">Usensurerte russiske songar</string>
+    <string name="uncensored_russian_songs_desc">Spel av lyden frå den offisielle musikkvideoen utan dempa ord når lengda er innanfor 3 sekund av albumsporet</string>
 </resources>

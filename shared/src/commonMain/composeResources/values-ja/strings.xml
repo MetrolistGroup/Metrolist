@@ -171,7 +171,7 @@
     <string name="import_error_unsupported_playlist_entries">このプレイリストには、Android からアクセスできないローカルファイルまたは直接リンクが含まれています。YouTube リンクを含むプレイリストを読み込むか、デスクトップ版でローカルファイルを選択してください。</string>
     <string name="import_error_local_files_require_local_playlist">ローカル音声ファイルはローカルプレイリストにのみ読み込めます。</string>
     <string name="import_error_file_read_failed">プレイリストファイルを読み取れませんでした。もう一度選択し、ファイルへのアクセスを許可してください。</string>
-    <string name="startup_error_title">Metrolist の起動エラー</string>
+    <string name="startup_error_title">Metrolist RU Uncensored の起動エラー</string>
     <string name="lyrics_show_translations">翻訳を表示</string>
     <string name="artist_latest_release">最新リリース</string>
     <string name="top_tracks">人気の曲</string>
@@ -599,4 +599,6 @@
     <string name="history_playlist_weekly">週間トップ曲</string>
     <string name="history_playlist_monthly">月間トップ曲</string>
     <string name="queue_youtube_history_when_offline">オフライン時にYouTubeの履歴をキューに追加</string>
+    <string name="uncensored_russian_songs">検閲なしのロシア語楽曲</string>
+    <string name="uncensored_russian_songs_desc">アルバム版との長さの差が3秒以内の場合、歌詞がミュートされていない公式ミュージックビデオの音声を再生します</string>
 </resources>

@@ -246,6 +246,8 @@
     <string name="hide_explicit_desc">Ukrywaj utwory z treściami wulgarnymi podczas przeglądania, wyszukiwania i odtwarzania</string>
     <string name="explicit_only">Pokazuj tylko utwory z treściami wulgarnymi</string>
     <string name="explicit_only_desc">Ukryj utwory, które nie zostały oznaczone jako wulgarne</string>
+    <string name="uncensored_russian_songs">Niecenzurowane rosyjskie utwory</string>
+    <string name="uncensored_russian_songs_desc">Odtwarzaj dźwięk z oficjalnego teledysku bez wyciszonych słów, gdy jego długość różni się od wersji albumowej o maksymalnie 3 sekundy</string>
     <string name="action_backup">Utwórz kopię zapasową</string>
     <string name="action_restore">Przywróć</string>
     <string name="backup_create_success">Utworzono kopię zapasową</string>
@@ -268,15 +270,15 @@
     <string name="open_github_profile">GitHub</string>
     <string name="sponsor_developer">Wesprzyj</string>
     <string name="credits_license_name">Licencja</string>
-    <string name="credits_license_desc">Aplikacja Metrolist jest dostępna na licencji GPL-3.0</string>
+    <string name="credits_license_desc">Aplikacja Metrolist RU Uncensored jest dostępna na licencji GPL-3.0</string>
     <string name="devmode_already_active" translatable="true">Tryb programisty jest już aktywny</string>
     <string name="discord_enable_rich_presence">Discord Rich Presence</string>
-    <string name="discord_listen_to_metrolist">Słucha Metrolist</string>
+    <string name="discord_listen_to_metrolist">Słucha Metrolist RU Uncensored</string>
     <string name="discord_login_description">Połącz konto Discord</string>
     <string name="discord_rich_presence">Rich Presence</string>
     <string name="discord_state">Stan</string>
     <string name="discord_button1_text_default">Słuchaj w YouTube Music</string>
-    <string name="discord_button2_text_default">Odwiedź Metrolist</string>
+    <string name="discord_button2_text_default">Odwiedź Metrolist RU Uncensored</string>
     <string name="discord_status_authorizing">Autoryzowanie…</string>
     <string name="discord_status_not_initialized">Niezainicjowany</string>
     <string name="discord_status_authorized">Autoryzowano</string>
@@ -312,7 +314,7 @@
     <string name="settings_open_supported_links_title">Otwieranie obsługiwanych linków</string>
     <string name="settings_updates_title">Aktualizacje</string>
     <string name="settings_updates_available_description">Aktualizacja Metrolist jest dostępna</string>
-    <string name="settings_about_title">O Metrolist</string>
+    <string name="settings_about_title">O Metrolist RU Uncensored</string>
     <string name="settings_search_placeholder">Szukaj w ustawieniach</string>
     <string name="settings_search_no_results">Nie znaleziono ustawień</string>
     <string name="settings_search_no_results_desc">Brak wyników wyszukiwania dla %1$s</string>
@@ -626,7 +628,7 @@
     <string name="device_connect_account_mismatch">Inne konto</string>
     <string name="device_connect_permission_needed">Wymagane jest uprawnienie dostępu do sieci lokalnej, aby wyszukiwać urządzenia i łączyć się z nimi.</string>
     <string name="device_connect_grant_permission">Udziel uprawnienia</string>
-    <string name="side_menu_welcome">Witamy w Metrolist</string>
+    <string name="side_menu_welcome">Witamy w Metrolist RU Uncensored</string>
     <string name="action_cannot_be_undone">Tej czynności nie można cofnąć.</string>
     <string name="add">Dodaj</string>
     <string name="add_a_song">Dodaj utwór</string>
@@ -1163,7 +1165,7 @@
     <string name="play_pause">Odtwórz/Pauza</string>
     <string name="next">Następny</string>
     <string name="not_playing">Brak odtwarzanych utworów</string>
-    <string name="tap_to_play">Stuknij, aby otworzyć Metrolist</string>
+    <string name="tap_to_play">Stuknij, aby otworzyć Metrolist RU Uncensored</string>
     <string name="widget_description">Widżet odtwarzacza muzyki ze sterowaniem odtwarzaniem</string>
     <string name="turntable_widget_description">Okrągły widżet z okładką i sterowaniem odtwarzaniem</string>
     <string name="widget_music_player">Odtwarzacz</string>
@@ -1406,7 +1408,7 @@
     <string name="menu_keyboard_shortcuts">Skróty klawiaturowe</string>
     <string name="menu_application_logs">Dzienniki zdarzeń aplikacji</string>
     <string name="menu_report_issue">Zgłoś problem…</string>
-    <string name="menu_about_metrolist">O Metrolist</string>
+    <string name="menu_about_metrolist">O Metrolist RU Uncensored</string>
     <string name="menu_song">Utwór</string>
     <string name="menu_stop">Stop</string>
     <string name="menu_go_to_current_song">Przejdź do bieżącego utworu</string>
@@ -1775,7 +1777,7 @@
     <string name="import_error_no_library_matches">Nie udało się dopasować żadnych utworów do biblioteki muzycznej</string>
     <string name="import_error_generic">Import nie powiódł się</string>
     <string name="import_source_youtube_music">YouTube Music</string>
-    <string name="startup_error_title">Błąd uruchamiania Metrolist</string>
+    <string name="startup_error_title">Błąd uruchamiania Metrolist RU Uncensored</string>
     <string name="video_viewer">Widok wideo</string>
     <string name="subtitles">Napisy</string>
     <string name="open_miniplayer">Otwórz miniodtwarzacz</string>
@@ -2004,7 +2006,7 @@
     <string name="no_match_found">Brak wyników</string>
     <string name="recognition_error">Błąd rozpoznawania</string>
     <string name="try_again">Spróbuj ponownie</string>
-    <string name="play_on_app">Odtwórz w Metrolist</string>
+    <string name="play_on_app">Odtwórz w Metrolist RU Uncensored</string>
     <string name="re_listen">Rozpoznaj ponownie</string>
     <string name="stands_with_palestine">Ten projekt wspiera Palestynę</string>
     <string name="mini_player_subscribe_artist">Subskrybuj wykonawcę</string>

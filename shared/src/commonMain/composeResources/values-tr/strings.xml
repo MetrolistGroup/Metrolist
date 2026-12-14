@@ -234,6 +234,8 @@
     <string name="hide_explicit_desc">Göz atma, arama ve oynatma sırasında uygunsuz şarkıları gizleyin</string>
     <string name="explicit_only">Yalnızca müstehcen içerikli şarkılar</string>
     <string name="explicit_only_desc">Uygunsuz olarak işaretlenmemiş şarkıları gizleyin</string>
+    <string name="uncensored_russian_songs">Sansürsüz Rusça şarkılar</string>
+    <string name="uncensored_russian_songs_desc">Süresi albüm parçasından en fazla 3 saniye farklı olduğunda, sessize alınmış sözcük içermeyen resmi müzik videosunun sesini çal</string>
     <string name="action_backup">Yedekle</string>
     <string name="action_restore">Geri yükle</string>
     <string name="backup_create_success">Yedek oluşturuldu</string>
@@ -256,15 +258,15 @@
     <string name="open_github_profile">GitHub profilini aç</string>
     <string name="sponsor_developer">Geliştiriciye destek ol</string>
     <string name="credits_license_name">Lisans</string>
-    <string name="credits_license_desc">Metrolist, GPL-3.0 ile lisanslanmıştır</string>
+    <string name="credits_license_desc">Metrolist RU Uncensored, GPL-3.0 ile lisanslanmıştır</string>
     <string name="devmode_already_active">Geliştirici modu zaten etkin</string>
     <string name="discord_enable_rich_presence">Discord Rich Presence’ı etkinleştir</string>
-    <string name="discord_listen_to_metrolist">Metrolist dinliyor</string>
+    <string name="discord_listen_to_metrolist">Metrolist RU Uncensored dinliyor</string>
     <string name="discord_login_description">Discord hesabınızı bağlayın</string>
     <string name="discord_rich_presence">Rich presence</string>
     <string name="discord_state">Durum</string>
     <string name="discord_button1_text_default">YouTube Music’te dinle</string>
-    <string name="discord_button2_text_default">Metrolist’i ziyaret et</string>
+    <string name="discord_button2_text_default">Metrolist RU Uncensored uygulamasını ziyaret et</string>
     <string name="discord_status_authorizing">Yetkilendiriliyor…</string>
     <string name="discord_status_not_initialized">Başlatılmadı</string>
     <string name="discord_status_authorized">Yetkilendirildi</string>
@@ -300,7 +302,7 @@
     <string name="settings_open_supported_links_title">Desteklenen bağlantıları aç</string>
     <string name="settings_updates_title">Güncellemeler</string>
     <string name="settings_updates_available_description">Yeni bir Metrolist güncellemesi mevcut</string>
-    <string name="settings_about_title">Metrolist hakkında</string>
+    <string name="settings_about_title">Metrolist RU Uncensored hakkında</string>
     <string name="settings_search_placeholder">Ayarlarda ara</string>
     <string name="settings_search_no_results">Ayar bulunamadı</string>
     <string name="settings_search_no_results_desc">"%1$s" için eşleşme yok</string>
@@ -604,7 +606,7 @@
     <string name="device_connect_account_mismatch">Farklı hesap</string>
     <string name="device_connect_permission_needed">Yerel ağda cihaz bulma için yakındaki cihazlar izni gereklidir.</string>
     <string name="device_connect_grant_permission">İzin ver</string>
-    <string name="side_menu_welcome">Metrolist’e hoş geldiniz</string>
+    <string name="side_menu_welcome">Metrolist RU Uncensored uygulamasına hoş geldiniz</string>
     <string name="action_cannot_be_undone">Bu işlem geri alınamaz.</string>
     <string name="add">Ekle</string>
     <string name="add_a_song">Şarkı ekle</string>
@@ -1099,7 +1101,7 @@
     <string name="play_pause">Oynat/duraklat</string>
     <string name="next">Sonraki</string>
     <string name="not_playing">Şarkı çalmıyor</string>
-    <string name="tap_to_play">Metrolist’i açmak için dokunun</string>
+    <string name="tap_to_play">Metrolist RU Uncensored uygulamasını açmak için dokunun</string>
     <string name="widget_description">Oynatma kontrollerine sahip müzik çalar araç takımı</string>
     <string name="turntable_widget_description">Oynatma kontrollerine sahip dairesel kapak araç takımı</string>
     <string name="widget_music_player">Müzik çalar</string>
@@ -1338,7 +1340,7 @@
     <string name="menu_keyboard_shortcuts">Klavye kısayolları</string>
     <string name="menu_application_logs">Uygulama günlükleri</string>
     <string name="menu_report_issue">Sorun bildir…</string>
-    <string name="menu_about_metrolist">Metrolist hakkında</string>
+    <string name="menu_about_metrolist">Metrolist RU Uncensored hakkında</string>
     <string name="menu_song">Şarkı</string>
     <string name="menu_stop">Durdur</string>
     <string name="menu_go_to_current_song">Çalan şarkıya git</string>
@@ -1578,7 +1580,7 @@
     <string name="tray_show_window">Pencereyi göster</string>
     <string name="tray_show_miniplayer">Mini oynatıcıyı göster</string>
     <string name="tray_settings">Ayarlar</string>
-    <string name="tray_quit_metrolist">Metrolist’ten çık</string>
+    <string name="tray_quit_metrolist">Metrolist RU Uncensored uygulamasından çık</string>
     <string name="sign_in_discord">Discord ile giriş yap</string>
     <string name="discord_sign_in_unavailable">Discord girişi kullanılamıyor</string>
     <string name="sign_in_youtube_music">YouTube Music ile giriş yap</string>
@@ -1717,7 +1719,7 @@
     <string name="import_error_no_library_matches">Müzik kitaplığıyla eşleşen parça bulunamadı</string>
     <string name="import_error_generic">İçe aktarma başarısız oldu</string>
     <string name="import_source_youtube_music">YouTube Music</string>
-    <string name="startup_error_title">Metrolist başlatma hatası</string>
+    <string name="startup_error_title">Metrolist RU Uncensored başlatma hatası</string>
     <string name="video_viewer">Video görüntüleyici</string>
     <string name="subtitles">Altyazılar</string>
     <string name="open_miniplayer">Mini oynatıcıyı aç</string>
@@ -2262,7 +2264,7 @@
     <string name="no_match_found">Eşleşme bulunamadı</string>
     <string name="recognition_error">Tanıma hatası</string>
     <string name="try_again">Tekrar deneyin</string>
-    <string name="play_on_app">Metrolist'te çal</string>
+    <string name="play_on_app">Metrolist RU Uncensored uygulamasında çal</string>
     <string name="re_listen">Tekrar dinle</string>
     <string name="stands_with_palestine">Bu proje Filistin'i desteklemektedir</string>
     <string name="about_play_favorite_song">En sevdikleri şarkıyı çalmak ister misiniz?</string>

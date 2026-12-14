@@ -215,6 +215,8 @@
     <string name="hide_explicit_desc">Sembunyikan lagu eksplisit dari penjelajahan, pencarian, dan pemutaran</string>
     <string name="explicit_only">Hanya lagu eksplisit</string>
     <string name="explicit_only_desc">Sembunyikan lagu non-eksplisit</string>
+    <string name="uncensored_russian_songs">Lagu Rusia tanpa sensor</string>
+    <string name="uncensored_russian_songs_desc">Putar audio dari video musik resmi tanpa kata yang dibisukan jika durasinya berada dalam selisih 3 detik dari versi album</string>
     <string name="action_backup">Cadangkan</string>
     <string name="action_restore">Pulihkan</string>
     <string name="backup_create_success">Cadangan berhasil dibuat</string>
@@ -236,13 +238,13 @@
     <string name="open_github_profile">Buka profil GitHub</string>
     <string name="sponsor_developer">Sponsor pengembang</string>
     <string name="credits_license_name">Lisensi</string>
-    <string name="credits_license_desc">Metrolist dilisensi di bawah GPL-3.0</string>
+    <string name="credits_license_desc">Metrolist RU Uncensored dilisensi di bawah GPL-3.0</string>
     <string name="devmode_already_active" translatable="true">Mode pengembang sudah aktif</string>
     <string name="discord_enable_rich_presence">Discord Rich Presence</string>
     <string name="discord_login_description">Hubungkan akun Discord Anda</string>
     <string name="discord_state">Status</string>
     <string name="discord_button1_text_default">Dengarkan di YouTube Music</string>
-    <string name="discord_button2_text_default">Kunjungi Metrolist</string>
+    <string name="discord_button2_text_default">Kunjungi Metrolist RU Uncensored</string>
     <string name="discord_status_authorizing">Mengotorisasi…</string>
     <string name="discord_status_not_initialized">Tidak terinisialisasi</string>
     <string name="discord_status_authorized">Terotorisasi</string>
@@ -277,7 +279,7 @@
     <string name="settings_open_supported_links_title">Buka tautan yang didukung</string>
     <string name="settings_updates_title">Pembaruan</string>
     <string name="settings_updates_available_description">Pembaruan baru Metrolist tersedia</string>
-    <string name="settings_about_title">Tentang Metrolist</string>
+    <string name="settings_about_title">Tentang Metrolist RU Uncensored</string>
     <string name="settings_search_placeholder">Cari pengaturan</string>
     <string name="settings_search_no_results">Tidak ada pengaturan yang ditemukan</string>
     <string name="settings_search_no_results_desc">Tidak menemukan kecocokan untuk %1$s</string>
@@ -522,7 +524,7 @@
     <string name="device_connect_account_mismatch">Beda akun</string>
     <string name="device_connect_permission_needed">Izin jaringan lokal diperlukan untuk menemukan dan menghubungkan ke perangkat.</string>
     <string name="device_connect_grant_permission">Berikan izin</string>
-    <string name="side_menu_welcome">Selamat datang di Metrolist</string>
+    <string name="side_menu_welcome">Selamat datang di Metrolist RU Uncensored</string>
     <string name="action_cannot_be_undone">Aksi ini tidak dapat dikembalikan.</string>
     <string name="add">Tambah</string>
     <string name="add_a_song">Tambahkan lagu</string>
@@ -919,7 +921,7 @@
     <string name="import_error_no_tracks_to_import">Tidak ada lagu untuk diimpor</string>
     <string name="import_error_generic">Impor gagal</string>
     <string name="import_source_youtube_music">YouTube Music</string>
-    <string name="startup_error_title">Kesalahan saat memulai Metrolist</string>
+    <string name="startup_error_title">Kesalahan saat memulai Metrolist RU Uncensored</string>
     <string name="subtitles">Subtitle</string>
     <string name="open_miniplayer">Buka pemutar mini</string>
     <string name="active">Aktif</string>
@@ -1178,7 +1180,7 @@
     <string name="tray_by">oleh %1$s</string>
     <string name="top_playlist_title">100 teratas saya</string>
     <string name="thumbnail">Thumbnail</string>
-    <string name="tap_to_play">Tekan untuk membuka Metrolist</string>
+    <string name="tap_to_play">Tekan untuk membuka Metrolist RU Uncensored</string>
     <string name="views">Penonton</string>
     <string name="clear_collection_confirm">Hapus %1$s?</string>
     <string name="confirm_clear_collection">Semua audio yang disimpan di koleksi ini akan dihapus.</string>
@@ -1222,7 +1224,7 @@
     <string name="menu_keyboard_shortcuts">Pintasan keyboard</string>
     <string name="menu_application_logs">Log aplikasi</string>
     <string name="menu_report_issue">Laporkan masalah…</string>
-    <string name="menu_about_metrolist">Tentang Metrolist</string>
+    <string name="menu_about_metrolist">Tentang Metrolist RU Uncensored</string>
     <string name="menu_song">Lagu</string>
     <string name="menu_back">Kembali</string>
     <string name="menu_new_playlist">Playlist baru</string>
@@ -1405,7 +1407,7 @@
     <string name="history_playlist_weekly">Lagu Teratas Mingguan</string>
     <string name="history_playlist_monthly">Lagu Teratas Bulanan</string>
     <string name="queue_youtube_history_when_offline_desc">Simpan laporan pemutaran di perangkat ini dan coba lagi setelah terhubung kembali saat aplikasi berjalan. Riwayat yang sedang dijeda tidak akan dicatat</string>
-    <string name="discord_listen_to_metrolist">Dengarkan Metrolist</string>
+    <string name="discord_listen_to_metrolist">Dengarkan Metrolist RU Uncensored</string>
     <string name="mysterious_fourth_tab">Tab keempat yang misterius</string>
     <string name="lyrics_respect_agent_positioning_desc">Gunakan peran penyanyi untuk menyelaraskan baris lirik, termasuk vokal latar</string>
     <string name="lyrics_behavior">Perilaku lirik</string>
@@ -1513,7 +1515,7 @@
     <string name="no_match_found">Tidak ada kecocokan</string>
     <string name="recognition_error">Kesalahan pengenalan</string>
     <string name="try_again">Coba lagi</string>
-    <string name="play_on_app">Putar di Metrolist</string>
+    <string name="play_on_app">Putar di Metrolist RU Uncensored</string>
     <string name="re_listen">Dengarkan lagi</string>
     <string name="stands_with_palestine">Proyek ini mendukung Palestina</string>
     <string name="mini_player_subscribe_artist">Berlangganan artis</string>

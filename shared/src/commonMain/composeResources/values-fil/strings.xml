@@ -227,6 +227,8 @@
     <string name="hide_explicit_desc">Itago ang mga explicit na kanta sa browsing, search, at playback</string>
     <string name="explicit_only">Explicit na kanta lang</string>
     <string name="explicit_only_desc">Itago ang mga kantang hindi na-markahan bilang explicit</string>
+    <string name="uncensored_russian_songs">Mga kantang Ruso na walang sensor</string>
+    <string name="uncensored_russian_songs_desc">I-play ang audio ng opisyal na music video na walang naka-mute na salita kapag nasa loob ng 3 segundo ang haba nito mula sa album track</string>
     <string name="action_backup">Backup</string>
     <string name="action_restore">Ibalik</string>
     <string name="backup_create_success">Nagawa na ang backup</string>
@@ -243,15 +245,15 @@
     <string name="open_website">Buksan ang website</string>
     <string name="open_github_profile">Buksan ang GitHub profile</string>
     <string name="credits_license_name">Lisensya</string>
-    <string name="credits_license_desc">Lisensyado ang Metrolist sa ilalim ng GPL-3.0</string>
+    <string name="credits_license_desc">Lisensyado ang Metrolist RU Uncensored sa ilalim ng GPL-3.0</string>
     <string name="devmode_already_active" translatable="true">Devmode ay aktibo na</string>
     <string name="discord_enable_rich_presence">I-enable ang Discord Rich Presence</string>
-    <string name="discord_listen_to_metrolist">Makinig sa Metrolist</string>
+    <string name="discord_listen_to_metrolist">Makinig sa Metrolist RU Uncensored</string>
     <string name="discord_login_description">Ikonekta ang iyong Discord account</string>
     <string name="discord_rich_presence">Rich Presence</string>
     <string name="discord_state">Status</string>
     <string name="discord_button1_text_default">Makinig sa YouTube Music</string>
-    <string name="discord_button2_text_default">Bisitahin ang Metrolist</string>
+    <string name="discord_button2_text_default">Bisitahin ang Metrolist RU Uncensored</string>
     <string name="discord_status_authorizing">Nag-a-authorize…</string>
     <string name="discord_status_not_initialized">Hindi pa nasisimulan</string>
     <string name="discord_status_authorized">Awtorisado</string>
@@ -287,7 +289,7 @@
     <string name="settings_open_supported_links_title">Buksan ang mga supported na link</string>
     <string name="settings_updates_title">Mga update</string>
     <string name="settings_updates_available_description">May bagong update para sa Metrolist</string>
-    <string name="settings_about_title">Tungkol sa Metrolist</string>
+    <string name="settings_about_title">Tungkol sa Metrolist RU Uncensored</string>
     <string name="settings_search_placeholder">Maghanap sa settings</string>
     <string name="settings_search_no_results">Walang nakitang settings</string>
     <string name="settings_search_no_results_desc">Walang tugma para sa %1$s</string>
@@ -570,7 +572,7 @@
     <string name="device_connect_rescan">Rescan</string>
     <string name="device_connect_account_mismatch">Ibang account</string>
     <string name="device_connect_grant_permission">Magbigay ng pahintulot</string>
-    <string name="side_menu_welcome">Maligayang pagdating sa Metrolist</string>
+    <string name="side_menu_welcome">Maligayang pagdating sa Metrolist RU Uncensored</string>
     <string name="action_cannot_be_undone">Hindi mababalik ang aksyong ito.</string>
     <string name="add">Idagdag</string>
     <string name="add_a_song">Idagdag ang kanta</string>
@@ -970,7 +972,7 @@
     <string name="import_error_no_library_matches">Walang nahanap na katugmang kanta sa music library</string>
     <string name="import_error_generic">Hindi na-import</string>
     <string name="import_source_youtube_music">YouTube Music</string>
-    <string name="startup_error_title">Error sa pagsimula ng Metrolist</string>
+    <string name="startup_error_title">Error sa pagsimula ng Metrolist RU Uncensored</string>
     <string name="subtitles">Mga subtitle</string>
     <string name="video_type">Video</string>
     <string name="artist_type">Artista</string>
@@ -1100,7 +1102,7 @@
     <string name="play_pause">Play/Pause</string>
     <string name="next">Sunod</string>
     <string name="not_playing">Walang kantang tumutugtog</string>
-    <string name="tap_to_play">I-tap para buksan ang Metrolist</string>
+    <string name="tap_to_play">I-tap para buksan ang Metrolist RU Uncensored</string>
     <string name="widget_description">Music player widget na may mga playback control</string>
     <string name="turntable_widget_description">Widget ng pabilog na likhang sining na may mga kontrol sa pag-playback</string>
     <string name="widget_turntable">Turntable</string>
@@ -1330,7 +1332,7 @@
     <string name="menu_miniplayer">Miniplayer</string>
     <string name="menu_application_logs">Logs ng aplikasyon</string>
     <string name="menu_report_issue">Mag-report ng problema…</string>
-    <string name="menu_about_metrolist">Tungkol sa Metrolist</string>
+    <string name="menu_about_metrolist">Tungkol sa Metrolist RU Uncensored</string>
     <string name="menu_song">Kanta</string>
     <string name="menu_stop">Hinto</string>
     <string name="menu_go_to_current_song">Pumunta sa kasalukuyang kanta</string>

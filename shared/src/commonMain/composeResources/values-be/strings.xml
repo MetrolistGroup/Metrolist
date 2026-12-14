@@ -160,7 +160,7 @@
     <string name="import_error_unsupported_playlist_entries">Гэты плэйліст змяшчае лакальныя файлы або прамыя спасылкі, да якіх Android не мае доступу. Імпартуйце плэйліст са спасылкамі YouTube або выберыце лакальныя файлы на камп’ютары.</string>
     <string name="import_error_local_files_require_local_playlist">Лакальныя аўдыяфайлы можна імпартаваць толькі ў лакальны плэйліст.</string>
     <string name="import_error_file_read_failed">Не ўдалося прачытаць файл плэйліста. Выберыце яго яшчэ раз і дайце доступ да файла.</string>
-    <string name="startup_error_title">Памылка запуску Metrolist</string>
+    <string name="startup_error_title">Памылка запуску Metrolist RU Uncensored</string>
     <string name="lyrics_show_translations">Паказаць пераклады</string>
     <string name="artist_latest_release">Апошні рэліз</string>
     <string name="top_tracks">Найлепшыя трэкі</string>
@@ -414,4 +414,6 @@
     <string name="lastfm_service_error">Уваход у Last.fm недаступны. Паспрабуйце пазней.</string>
     <string name="song_cache_location_custom">Уласная папка</string>
     <string name="song_cache_location_custom_desc">Уласная папка, выбраная праз Storage Access Framework</string>
+    <string name="uncensored_russian_songs">Рускія песні без цэнзуры</string>
+    <string name="uncensored_russian_songs_desc">Прайграваць аўдыя афіцыйнага кліпа без заглушаных слоў, калі яго працягласць адрозніваецца ад альбомнага трэка не больш чым на 3 секунды</string>
 </resources>

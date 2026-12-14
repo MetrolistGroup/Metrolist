@@ -69,12 +69,14 @@ internal class AndroidQueueTransitions(
         val cacheSize: Int,
         val clientMode: String,
         val audioQuality: String,
+        val uncensoredRussianSongs: Boolean,
     )
 
     private data class ForwardPreCacheSettings(
         val cacheSize: Int,
         val clientMode: String,
         val audioQuality: String,
+        val uncensoredRussianSongs: Boolean,
     )
 
     private var nextTrackPreloadJob: Job? = null
@@ -276,6 +278,7 @@ internal class AndroidQueueTransitions(
                     cacheSize = Settings.shared.maxSongCacheSize,
                     clientMode = Settings.shared.devtoolsPlaybackClient,
                     audioQuality = Settings.shared.audioQuality,
+                    uncensoredRussianSongs = Settings.shared.uncensoredRussianSongs,
                 )
             }.combine(
                 snapshotFlow {
@@ -283,6 +286,7 @@ internal class AndroidQueueTransitions(
                         cacheSize = Settings.shared.maxSongCacheSize,
                         clientMode = Settings.shared.devtoolsPlaybackClient,
                         audioQuality = Settings.shared.audioQuality,
+                        uncensoredRussianSongs = Settings.shared.uncensoredRussianSongs,
                     )
                 },
             ) { key, settings ->
@@ -290,6 +294,7 @@ internal class AndroidQueueTransitions(
                     cacheSize = settings.cacheSize,
                     clientMode = settings.clientMode,
                     audioQuality = settings.audioQuality,
+                    uncensoredRussianSongs = settings.uncensoredRussianSongs,
                 )
             }.distinctUntilChanged()
                 .collect { key ->
@@ -723,6 +728,11 @@ internal class AndroidQueueTransitions(
         queuePreCacheScheduler.cancel()
     }
 
+    fun cancelForwardPreCache() {
+        preCacheJob?.cancel()
+        preCacheJob = null
+    }
+
     // A song still fading out stays deferred until its tail's playback time has been counted.
     private fun activeSabrCacheIds(): Set<String> =
         activeSabrCacheTargets(
@@ -796,7 +806,8 @@ internal class AndroidQueueTransitions(
                                     playbackInstanceId = player.currentPlaybackInstanceId,
                                     isCurrentSong = song.id == player.currentSong.value?.id,
                                 )
-                                audioCacheManager.isCached(resource.musicVideoId ?: song.id, readSpanProbe = true).also { cached ->
+                                val cacheTargetId = if (resource.isUncensoredAudio) song.id else (resource.musicVideoId ?: song.id)
+                                audioCacheManager.isCached(cacheTargetId, readSpanProbe = true).also { cached ->
                                     if (cached) {
                                         pendingAutomaticCacheSongs.remove(song.id)
                                         cacheRetryPolicy.succeeded(song.id)

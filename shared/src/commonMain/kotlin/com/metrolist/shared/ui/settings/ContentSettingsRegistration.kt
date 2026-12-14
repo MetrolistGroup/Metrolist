@@ -140,6 +140,7 @@ internal fun SettingsUiRegistryBuilder.registerContentSettings(host: SharedSetti
                 checked = settings.uncensoredRussianSongs,
             ) {
                 settings.uncensoredRussianSongs = it
+                host.onSettingChanged(SettingsChangeEffect.UNCENSORED_RUSSIAN_SONGS, it)
             }
             switch(
                 id = "blockAiArtists",

@@ -280,7 +280,7 @@
     <string name="import_error_unsupported_playlist_entries">تحتوي قائمة التشغيل هذه على ملفات محلية أو روابط مباشرة لا يستطيع Android الوصول إليها. استورد قائمة تشغيل تحتوي على روابط YouTube، أو اختر الملفات المحلية على سطح المكتب.</string>
     <string name="import_error_local_files_require_local_playlist">لا يمكن استيراد ملفات الصوت المحلية إلا إلى قائمة تشغيل محلية.</string>
     <string name="import_error_file_read_failed">تعذرت قراءة ملف قائمة التشغيل. اختره مرة أخرى وامنح إذن الوصول إلى الملف.</string>
-    <string name="startup_error_title">خطأ في بدء تشغيل Metrolist</string>
+    <string name="startup_error_title">خطأ في بدء تشغيل Metrolist RU Uncensored</string>
     <string name="lyrics_show_translations">إظهار الترجمات</string>
     <string name="artist_latest_release">أحدث إصدار</string>
     <string name="top_tracks">أشهر المقاطع</string>
@@ -646,4 +646,6 @@
     <string name="settings_resume_prompt_summary">اسأل قبل استئناف قائمة الانتظار المحفوظة عند بدء التطبيق</string>
     <string name="settings_player_layout_summary">غيّر ترتيب الأغلفة وعناصر التحكم في التشغيل</string>
     <string name="settings_filter_q_summary">تتحكم Q في عرض المرشح المحدد أو رنينه</string>
+    <string name="uncensored_russian_songs">أغاني روسية بدون رقابة</string>
+    <string name="uncensored_russian_songs_desc">تشغيل صوت الفيديو الموسيقي الرسمي دون كلمات مكتومة عندما لا يتجاوز الفرق في المدة 3 ثوانٍ عن نسخة الألبوم</string>
 </resources>

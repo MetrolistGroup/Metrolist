@@ -25,10 +25,12 @@ import coil3.imageLoader
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import com.metrolist.innertubex.extraction.AudioQuality
+import com.metrolist.shared.api.musicvideo.MusicVideoResolver
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.CachedAudioEntity
 import com.metrolist.shared.db.entities.KIND_CACHE
 import com.metrolist.shared.db.entities.KIND_DOWNLOAD
+import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.db.upsertHistorySong
 import com.metrolist.shared.db.withDatabaseTransaction
 import com.metrolist.shared.generated.resources.Res
@@ -44,15 +46,22 @@ import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.ffmpeg.SabrInputStream
 import com.metrolist.shared.playback.findPlaybackHttpStatusCode
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.storage.audioCacheBudget
+import com.metrolist.shared.youtube.extraction.models.toContentHints
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import com.metrolist.shared.youtube.playback.PlaybackResource
+import com.metrolist.shared.youtube.playback.WebPoTokenHealth
 import com.metrolist.shared.youtube.playback.isPublisherPodcast
 import com.metrolist.shared.youtube.playback.toCachedFormatEntity
 import com.metrolist.shared.youtube.playback.withCachedFormat
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.awaitCancellation
@@ -289,6 +298,12 @@ class AudioCacheManager(
     private val manuallyRemovedCacheSongs = ConcurrentHashMap<String, Long>()
     private val storageLock = AudioStorageLock()
     private val cacheGeneration = AtomicLong()
+    private val uncensoredRefreshGeneration = AtomicLong()
+    private val uncensoredRefreshLock = Any()
+    private val pendingUncensoredRefreshSongs = LinkedHashMap<String, SongItem>()
+    private val playerReloadedSongGenerations = ConcurrentHashMap<String, Long>()
+    private val refreshScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var uncensoredRefreshJob: Job? = null
     internal val sabrPlaybackCache = SabrPlaybackCache()
 
     suspend fun isDownloaded(
@@ -428,7 +443,12 @@ class AudioCacheManager(
             val cacheResource =
                 cacheableAudioResource(resource)?.takeIf { it.isDirectFile }
                     ?: return false
-            val targetSongId = cacheResource.musicVideoId ?: cacheResource.videoId
+            val targetSongId =
+                if (cacheResource.isUncensoredAudio) {
+                    cacheResource.videoId
+                } else {
+                    cacheResource.musicVideoId ?: cacheResource.videoId
+                }
             if (isDownloaded(targetSongId, readSpanProbe = true) || isCached(targetSongId, readSpanProbe = true)) return true
             if (DirectPlaybackCache.hasComplete(cacheResource)) return true
             val incoming = cacheResource.contentLengthBytes
@@ -471,7 +491,7 @@ class AudioCacheManager(
         if (cacheResource.isSabr && sabrCapture == null && !hasDirectCapture && !allowSabrDownload) return@withContext
         val mvId = cacheResource.musicVideoId
         val targetSong =
-            if (mvId != null && mvId != song.id) {
+            if (!cacheResource.isUncensoredAudio && mvId != null && mvId != song.id) {
                 song.copy(id = mvId)
             } else {
                 song
@@ -573,6 +593,176 @@ class AudioCacheManager(
         val removed = removeAudio(songId, KIND_CACHE)
         if (!removed) manuallyRemovedCacheSongs.remove(songId, playbackInstanceId)
         return removed
+    }
+
+    suspend fun prepareCurrentSongForUncensoredReload(songId: String) {
+        val generation = uncensoredRefreshGeneration.get()
+        playerReloadedSongGenerations[songId] = generation
+        sabrPlaybackCache.discard(songId)
+        DirectPlaybackCache.discard(songId)
+        manuallyRemovedCacheSongs.remove(songId)
+        removeAudio(songId, KIND_CACHE)
+    }
+
+    fun scheduleRussianExplicitCacheRefresh(
+        enabled: Boolean,
+        musicVideoResolver: MusicVideoResolver,
+    ) {
+        val generation = uncensoredRefreshGeneration.incrementAndGet()
+        cacheGeneration.incrementAndGet()
+        synchronized(uncensoredRefreshLock) {
+            uncensoredRefreshJob?.cancel()
+            uncensoredRefreshJob =
+                refreshScope.launch {
+                    refreshRussianExplicitCache(
+                        enabled = enabled,
+                        generation = generation,
+                        isRussianExplicit = musicVideoResolver::isRussianExplicitSong,
+                    )
+                }
+        }
+    }
+
+    internal suspend fun refreshRussianExplicitCache(
+        enabled: Boolean,
+        generation: Long = uncensoredRefreshGeneration.incrementAndGet(),
+        isRussianExplicit: suspend (SongItem) -> Boolean,
+        isConnected: () -> Boolean = { PlaybackNetworkStateStore.current.connected },
+        preferenceMatches: () -> Boolean = { Settings.shared.uncensoredRussianSongs == enabled },
+        resolveStream: suspend (SongItem) -> PlaybackResource? = { song ->
+            val resolver = GlobalYouTubeRepository.streamResolver
+            val hints = song.toContentHints().forAudioDownload(preferSabr = !WebPoTokenHealth.tokensRejected())
+            resolver?.resolveRemote(song.id, hints, playbackAudioQuality(), sourceSong = song, refresh = true)
+        },
+    ): List<String> =
+        withContext(Dispatchers.IO) {
+            fun isCurrent(): Boolean = uncensoredRefreshGeneration.get() == generation && preferenceMatches()
+
+            cacheGeneration.incrementAndGet()
+            val cachedEntries = database.dao().cachedAudioByLastAccessed(KIND_CACHE)
+            val matchingSongs = LinkedHashMap<String, SongItem>()
+            synchronized(uncensoredRefreshLock) {
+                matchingSongs.putAll(pendingUncensoredRefreshSongs)
+            }
+            for (entry in cachedEntries) {
+                if (!isCurrent()) return@withContext emptyList()
+                if (entry.songId in matchingSongs) continue
+                val stored = database.dao().getSongById(entry.songId)
+                val song = entry.toSongItem(stored)
+                val matches =
+                    try {
+                        isRussianExplicit(song)
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (error: Exception) {
+                        Timber.tag(TAG).w(error, "Could not classify cached song songId=%s", song.id)
+                        false
+                    }
+                if (matches) {
+                    matchingSongs[song.id] = song
+                }
+            }
+            synchronized(uncensoredRefreshLock) {
+                pendingUncensoredRefreshSongs.putAll(matchingSongs)
+            }
+            val songsToReload = mutableListOf<SongItem>()
+            for (song in matchingSongs.values) {
+                if (!isCurrent()) return@withContext songsToReload.map { it.id }
+                val alreadyReloadedByPlayer = (playerReloadedSongGenerations[song.id] ?: -1L) >= generation
+                if (alreadyReloadedByPlayer) {
+                    if (isCached(song.id)) {
+                        synchronized(uncensoredRefreshLock) {
+                            if (uncensoredRefreshGeneration.get() == generation) {
+                                pendingUncensoredRefreshSongs.remove(song.id)
+                            }
+                        }
+                    } else if (!isDownloaded(song.id)) {
+                        songsToReload += song
+                    }
+                    continue
+                }
+                sabrPlaybackCache.discard(song.id)
+                DirectPlaybackCache.discard(song.id)
+                manuallyRemovedCacheSongs.remove(song.id)
+                val removed = removeAudio(song.id, KIND_CACHE)
+                if (removed || !isDownloaded(song.id)) {
+                    songsToReload += song
+                }
+            }
+            if (Settings.shared.maxSongCacheSize == 0 || !isConnected()) {
+                synchronized(uncensoredRefreshLock) {
+                    songsToReload.forEach { pendingUncensoredRefreshSongs.remove(it.id) }
+                }
+                return@withContext songsToReload.map { it.id }
+            }
+            for (song in songsToReload) {
+                if (!isCurrent()) break
+                try {
+                    val resource = resolveStream(song) ?: continue
+                    if (!isCurrent()) break
+                    if (cacheRefreshedSong(song, resource, generation, preferenceMatches)) {
+                        synchronized(uncensoredRefreshLock) {
+                            if (uncensoredRefreshGeneration.get() == generation) {
+                                pendingUncensoredRefreshSongs.remove(song.id)
+                            }
+                        }
+                    }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    Timber.tag(TAG).w(error, "Could not refresh cached Russian song songId=%s", song.id)
+                }
+            }
+            songsToReload.map { it.id }
+        }
+
+    private suspend fun cacheRefreshedSong(
+        song: SongItem,
+        resource: PlaybackResource,
+        refreshGeneration: Long,
+        preferenceMatches: () -> Boolean,
+    ): Boolean {
+        if (Settings.shared.maxSongCacheSize == 0) return false
+        val cacheResource = cacheableAudioResource(resource) ?: return false
+        val cacheGen = cacheGeneration.get()
+        synchronized(activeDownloads) {
+            if (!activeDownloads.add(song.id)) return false
+        }
+        try {
+            val configured = Settings.shared.maxSongCacheSize.toLong() * 1024L * 1024L
+            val budget = if (configured < 0L) MAX_AUDIO_BYTES else minOf(MAX_AUDIO_BYTES, configured)
+            val incoming = cacheResource.contentLengthBytes
+            if (incoming != null) {
+                if (incoming > budget) return false
+                evictIfNeeded(incoming, incoming)
+            }
+            currentCoroutineContext().ensureActive()
+            if (Settings.shared.maxSongCacheSize == 0) return false
+            storeAudioFile(
+                song = song,
+                resource = cacheResource,
+                kind = KIND_CACHE,
+                maxBytes = budget,
+                allowSabrDownload = true,
+                allowDirectDownload = true,
+                cacheMayPublish = {
+                    cacheGeneration.get() == cacheGen &&
+                        uncensoredRefreshGeneration.get() == refreshGeneration &&
+                        preferenceMatches()
+                },
+            )
+            evictIfNeeded()
+            return isCached(song.id)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            Timber.tag(TAG).w(error, "Could not store refreshed Russian song songId=%s", song.id)
+            return false
+        } finally {
+            synchronized(activeDownloads) {
+                activeDownloads.remove(song.id)
+            }
+        }
     }
 
     private suspend fun removeAudio(
@@ -997,6 +1187,7 @@ class AudioCacheManager(
         maxBytes: Long = MAX_AUDIO_BYTES,
         sabrCapture: SabrInputStream.CompleteCapture? = null,
         allowSabrDownload: Boolean = true,
+        allowDirectDownload: Boolean = false,
         cacheMayPublish: () -> Boolean = { true },
         promoteCache: Boolean = false,
     ) {
@@ -1055,7 +1246,12 @@ class AudioCacheManager(
                             resource.mimeType?.substringBefore(';')
                                 ?: resource.sabrBootstrap?.mimeType?.substringBefore(';')
                                 ?: "application/octet-stream"
-                        } else if (resource.isDirectFile && resource.contentLengthBytes != null && kind == KIND_CACHE) {
+                        } else if (
+                            !allowDirectDownload &&
+                            resource.isDirectFile &&
+                            resource.contentLengthBytes != null &&
+                            kind == KIND_CACHE
+                        ) {
                             error("Playback capture is incomplete")
                         } else if (resource.isSabr) {
                             check(allowSabrDownload) { "SABR playback did not reach the cache download threshold" }

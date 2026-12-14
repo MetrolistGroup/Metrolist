@@ -256,12 +256,12 @@ internal fun shouldCommitVideoCounterpartResolution(
 internal fun shouldSwitchToCounterpartAudio(
     songId: String,
     resource: PlaybackResource,
-): Boolean = resource.videoId == songId && resource.musicVideoId != null
+): Boolean = resource.videoId == songId && resource.musicVideoId != null && !resource.isUncensoredAudio
 
 internal fun originalAudioResource(
     songId: String,
     resource: PlaybackResource?,
-): PlaybackResource? = resource?.takeIf { it.videoId == songId && it.musicVideoId == null }
+): PlaybackResource? = resource?.takeIf { it.videoId == songId && (it.musicVideoId == null || it.isUncensoredAudio) }
 
 internal fun shouldResolveOriginalAudio(
     songId: String,
@@ -482,6 +482,14 @@ object PlayerState {
         val connected: Boolean,
         val enabled: Boolean,
         val audioQuality: String,
+        val uncensoredRussianSongs: Boolean,
+    )
+
+    private data class PreCacheSettingsSnapshot(
+        val mode: RepeatMode,
+        val autoClient: Boolean,
+        val audioQuality: String,
+        val uncensoredRussianSongs: Boolean,
     )
 
     private val playbackTransitions = DesktopPlaybackTransitions(scope)
@@ -499,6 +507,8 @@ object PlayerState {
         }
     private var automaticCacheJob: Job? = null
     private var preCacheJob: Job? = null
+    private var uncensoredToggleJob: Job? = null
+    private val uncensoredToggleGeneration = AtomicLong(0L)
 
     private val completedCachePlaybackInstanceId = MutableStateFlow(0L)
     private var automaticCacheAllowedForCurrentTrack = true
@@ -1193,6 +1203,118 @@ object PlayerState {
         stopVideo()
         LyricsState.restoreOriginalLyricsIfRetimed()
         video.restoreOriginalAudioSource()
+    }
+
+    fun onUncensoredRussianSongsChanged(enabled: Boolean) {
+        scope.launch(Dispatchers.Main) {
+            val generation = uncensoredToggleGeneration.incrementAndGet()
+            uncensoredToggleJob?.cancel()
+            automaticCacheJob?.cancel()
+            automaticCacheJob = null
+            preCacheJob?.cancel()
+            preCacheJob = null
+            transitions.cancel()
+            val queueSongs =
+                queue.state.value.entries
+                    .map { it.song }
+            val activeSong = player.currentSong.value
+            val instanceId = player.currentPlaybackInstanceId
+            val transitionGen = playbackTransitionGeneration
+            val canReloadCurrent =
+                activeSong != null &&
+                    !video.isVideoActive &&
+                    !video.isVideoResolving &&
+                    !castManager.state.value.isConnected &&
+                    !keepsCanonicalMedia()
+            SongCacheManager.scheduleRussianExplicitCacheRefresh(enabled, musicVideoResolver)
+            uncensoredToggleJob =
+                scope.launch(Dispatchers.IO) {
+                    if (canReloadCurrent && activeSong != null) {
+                        val isRussian =
+                            try {
+                                musicVideoResolver.isRussianExplicitSong(activeSong)
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (_: Exception) {
+                                false
+                            }
+                        val reloadCurrent =
+                            isRussian &&
+                                !DownloadManager.isDownloaded(activeSong.id) &&
+                                uncensoredToggleGeneration.get() == generation &&
+                                Settings.shared.uncensoredRussianSongs == enabled
+                        if (reloadCurrent) {
+                            SongCacheManager.prepareCurrentSongForUncensoredReload(activeSong.id)
+                            if (PlaybackNetworkStateStore.current.connected) {
+                                val fresh =
+                                    try {
+                                        val quality =
+                                            try {
+                                                AudioQuality.valueOf(Settings.shared.audioQuality)
+                                            } catch (_: Exception) {
+                                                AudioQuality.AUTO
+                                            }
+                                        val hints = activeSong.toContentHints().copy(wantVideo = false)
+                                        GlobalYouTubeRepository.streamResolver?.resolveRemote(
+                                            activeSong.id,
+                                            hints,
+                                            quality,
+                                            sourceSong = activeSong,
+                                            refresh = true,
+                                        )
+                                    } catch (e: CancellationException) {
+                                        throw e
+                                    } catch (_: Exception) {
+                                        null
+                                    }
+                                if (fresh != null &&
+                                    uncensoredToggleGeneration.get() == generation &&
+                                    Settings.shared.uncensoredRussianSongs == enabled
+                                ) {
+                                    withContext(Dispatchers.Main) {
+                                        fun canCommit(): Boolean =
+                                            uncensoredToggleGeneration.get() == generation &&
+                                                playbackTransitionGeneration == transitionGen &&
+                                                player.currentSong.value?.id == activeSong.id &&
+                                                player.currentPlaybackInstanceId == instanceId &&
+                                                !video.isVideoActive &&
+                                                !video.isVideoResolving &&
+                                                !castManager.state.value.isConnected &&
+                                                !keepsCanonicalMedia() &&
+                                                Settings.shared.uncensoredRussianSongs == enabled
+
+                                        if (canCommit()) {
+                                            player.prepareAndPlay(
+                                                song = activeSong,
+                                                resource = fresh,
+                                                positionMs = player.currentPlaybackPositionMs(),
+                                                resumePlayback = player.wantsPlayback,
+                                                shouldCommit = ::canCommit,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    for (song in queueSongs) {
+                        if (uncensoredToggleGeneration.get() != generation || Settings.shared.uncensoredRussianSongs != enabled) {
+                            return@launch
+                        }
+                        if (song.id == activeSong?.id) continue
+                        if (DirectPlaybackCache.completeResource(song.id) == null) continue
+                        val matches =
+                            try {
+                                musicVideoResolver.isRussianExplicitSong(song)
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (_: Exception) {
+                                false
+                            }
+                        if (matches) DirectPlaybackCache.discard(song.id)
+                    }
+                }
+        }
     }
 
     private suspend fun onTrackPlaybackStarted(
@@ -2345,14 +2467,16 @@ object PlayerState {
                 queue.state,
                 PlaybackNetworkStateStore.state.map { it.connected },
                 snapshotFlow {
-                    Triple(
-                        repeatMode,
-                        Settings.shared.devtoolsPlaybackClient == PlaybackClientCatalog.AUTOMATIC_ID ||
-                            Settings.shared.devtoolsPlaybackClient == PlaybackClientCatalog.SABR_FIRST_ID,
-                        Settings.shared.audioQuality,
+                    PreCacheSettingsSnapshot(
+                        mode = repeatMode,
+                        autoClient =
+                            Settings.shared.devtoolsPlaybackClient == PlaybackClientCatalog.AUTOMATIC_ID ||
+                                Settings.shared.devtoolsPlaybackClient == PlaybackClientCatalog.SABR_FIRST_ID,
+                        audioQuality = Settings.shared.audioQuality,
+                        uncensoredRussianSongs = Settings.shared.uncensoredRussianSongs,
                     )
                 },
-            ) { reached, song, state, connected, (mode, autoClient, audioQualitySetting) ->
+            ) { reached, song, state, connected, (mode, autoClient, audioQualitySetting, uncensoredRussianSongs) ->
                 val upcomingIds =
                     if (mode == RepeatMode.ONE || state.entries.isEmpty() || state.currentIndex !in state.entries.indices) {
                         emptyList()
@@ -2382,6 +2506,7 @@ object PlayerState {
                     connected = connected,
                     enabled = autoClient && SongCacheManager.getMaxCacheSizeMB() != 0L,
                     audioQuality = audioQualitySetting,
+                    uncensoredRussianSongs = uncensoredRussianSongs,
                 )
             }.distinctUntilChanged().collectLatest { selection ->
                 preCacheJob?.cancel()
@@ -5140,7 +5265,7 @@ object PlayerState {
         }
         val mvId = resource.musicVideoId
         val targetSong =
-            if (mvId != null && mvId != song.id) {
+            if (!resource.isUncensoredAudio && mvId != null && mvId != song.id) {
                 song.copy(id = mvId)
             } else {
                 song

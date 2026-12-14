@@ -309,6 +309,16 @@ object DirectPlaybackCache {
         directory?.let(::reconcileDirectory)
     }
 
+    fun discard(videoId: String) {
+        val dropped =
+            synchronized(this) {
+                cacheGeneration++
+                val matchingKeys = captures.keys.filter { it.videoId == videoId }
+                matchingKeys.mapNotNull { captures.remove(it) }
+            }
+        dropped.forEach(Capture::discard)
+    }
+
     // Keeps the captures that fit a new cache limit, so a limit change does not cut the song that plays off from the
     // cache. Captures no stream reads go first, and one that alone exceeds the limit goes as well.
     fun retainWithin(budgetBytes: Long) {

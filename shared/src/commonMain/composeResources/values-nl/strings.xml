@@ -230,6 +230,8 @@
     <string name="hide_explicit_desc">Verberg expliciete muziek van browsen, zoeken en afspelen</string>
     <string name="explicit_only">Toon alleen expliciete muziek</string>
     <string name="explicit_only_desc">Verberg nummers die niet expliciet gemarkeerd zijn</string>
+    <string name="uncensored_russian_songs">Ongecensureerde Russische nummers</string>
+    <string name="uncensored_russian_songs_desc">Speel de audio van de officiële muziekvideo zonder gedempte woorden af wanneer de duur binnen 3 seconden van het albumnummer ligt</string>
     <string name="action_backup">Reservekopie</string>
     <string name="action_restore">Herstellen</string>
     <string name="backup_create_success">Reservekopie gemaakt</string>
@@ -252,15 +254,15 @@
     <string name="open_github_profile">Open GitHub profiel</string>
     <string name="sponsor_developer">Sponsor ontwikkelaar</string>
     <string name="credits_license_name">Licentie</string>
-    <string name="credits_license_desc">Metrolist valt onder de GPL-3.0-licentie.</string>
+    <string name="credits_license_desc">Metrolist RU Uncensored valt onder de GPL-3.0-licentie.</string>
     <string name="devmode_already_active" translatable="true">Devmode is al actief</string>
     <string name="discord_enable_rich_presence">Zet Discord Rich Presence aan</string>
-    <string name="discord_listen_to_metrolist">Luister naar Metrolist</string>
+    <string name="discord_listen_to_metrolist">Luister naar Metrolist RU Uncensored</string>
     <string name="discord_login_description">Connecteer je Discord account</string>
     <string name="discord_rich_presence">Rich presence</string>
     <string name="discord_state">Status</string>
     <string name="discord_button1_text_default">Luister op Youtube Music</string>
-    <string name="discord_button2_text_default">Bezoek Metrolist</string>
+    <string name="discord_button2_text_default">Bezoek Metrolist RU Uncensored</string>
     <string name="discord_status_authorizing">Goedkeuren…</string>
     <string name="discord_status_not_initialized">Niet geïnitialiseerd</string>
     <string name="discord_status_authorized">Goedgekeurd</string>
@@ -296,7 +298,7 @@
     <string name="settings_open_supported_links_title">Open ondersteunde links</string>
     <string name="settings_updates_title">Updates</string>
     <string name="settings_updates_available_description">Een nieuwe Metrolist update is beschikbaar</string>
-    <string name="settings_about_title">Over Metrolist</string>
+    <string name="settings_about_title">Over Metrolist RU Uncensored</string>
     <string name="settings_search_placeholder">Zoek instellingen</string>
     <string name="settings_search_no_results">Geen instellingen gevonden</string>
     <string name="settings_search_no_results_desc">Geen resultaten voor %1$s gevonden</string>
@@ -866,7 +868,7 @@
     <string name="play_pause">Speel/Pauze</string>
     <string name="next">Volgende</string>
     <string name="not_playing">Geen nummer is aan het afspelen</string>
-    <string name="tap_to_play">Tik om Metrolist te openen</string>
+    <string name="tap_to_play">Tik om Metrolist RU Uncensored te openen</string>
     <string name="widget_description">Widget voor een muziekspeler met afspeelknoppen</string>
     <string name="turntable_widget_description">Ronde kunstwerk widget met afspeelknoppen</string>
     <string name="widget_music_player">Muziekspeler</string>
@@ -1054,7 +1056,7 @@
     <string name="import_error_file_read_failed">Het afspeellijstbestand kon niet worden gelezen. Kies het opnieuw en verleen toegang tot het bestand.</string>
     <string name="lyrics_source_preference">Handmatige songtekstbronnen</string>
     <string name="lyrics_offset">Songtekstverschuiving</string>
-    <string name="startup_error_title">Opstartfout van Metrolist</string>
+    <string name="startup_error_title">Opstartfout van Metrolist RU Uncensored</string>
     <string name="lyrics_show_translations">Vertalingen tonen</string>
     <string name="top_tracks">Top nummers</string>
     <string name="animated_cover_resolution_desc">Clips met één resolutie gebruiken hun oorspronkelijke resolutie</string>

@@ -183,7 +183,7 @@
     <string name="import_error_unsupported_playlist_entries">רשימת ההשמעה הזו מכילה קבצים מקומיים או קישורים ישירים שאין ל-Android גישה אליהם. יש לייבא רשימה עם קישורי YouTube או לבחור את הקבצים המקומיים במחשב.</string>
     <string name="import_error_local_files_require_local_playlist">אפשר לייבא קובצי שמע מקומיים רק לרשימת השמעה מקומית.</string>
     <string name="import_error_file_read_failed">לא ניתן לקרוא את קובץ רשימת ההשמעה. יש לבחור אותו שוב ולהעניק גישה לקובץ.</string>
-    <string name="startup_error_title">שגיאה בהפעלת Metrolist</string>
+    <string name="startup_error_title">שגיאה בהפעלת Metrolist RU Uncensored</string>
     <string name="lyrics_show_translations">הצגת תרגומים</string>
     <string name="artist_latest_release">ההוצאה האחרונה</string>
     <string name="top_tracks">הרצועות המובילות</string>
@@ -512,4 +512,6 @@
     <string name="settings_resume_prompt_summary">בקשת אישור לפני חידוש התור השמור בהפעלת היישום</string>
     <string name="settings_player_layout_summary">שינוי סידור העטיפות ופקדי הנגינה</string>
     <string name="settings_filter_q_summary">Q קובע את הרוחב או התהודה של המסנן שנבחר</string>
+    <string name="uncensored_russian_songs">שירים רוסיים ללא צנזורה</string>
+    <string name="uncensored_russian_songs_desc">ניגון השמע של הקליפ הרשמי, ללא מילים מושתקות, כאשר אורכו נמצא בטווח של 3 שניות מרצועת האלבום</string>
 </resources>

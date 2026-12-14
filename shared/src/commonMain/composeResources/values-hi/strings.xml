@@ -230,6 +230,8 @@
     <string name="hide_explicit_desc">ब्राउज़िंग, सर्च और प्लेबैक से स्पष्ट गानों को छिपाएँ</string>
     <string name="explicit_only">केवल स्पष्ट गाने दिखाएँ</string>
     <string name="explicit_only_desc">स्पष्ट चिह्नित नहीं किए गए गानों को छिपाएं</string>
+    <string name="uncensored_russian_songs">बिना सेंसर वाले रूसी गाने</string>
+    <string name="uncensored_russian_songs_desc">आधिकारिक म्यूज़िक वीडियो का ऑडियो चलाएं, जिसमें कोई शब्द म्यूट नहीं है, जब इसकी लंबाई एल्बम ट्रैक से 3 सेकंड के भीतर हो</string>
     <string name="action_backup">बैकअप</string>
     <string name="action_restore">रीस्टोर</string>
     <string name="backup_create_success">बैकअप सफलतापूर्वक बनाया गया</string>
@@ -252,15 +254,15 @@
     <string name="open_github_profile">GitHub प्रोफ़ाइल खोलें</string>
     <string name="sponsor_developer">डेवलपर को प्रायोजित करें</string>
     <string name="credits_license_name">लाइसेंस</string>
-    <string name="credits_license_desc">Metrolist पर GPL-3.0 लाइसेंस लागू है</string>
+    <string name="credits_license_desc">Metrolist RU Uncensored पर GPL-3.0 लाइसेंस लागू है</string>
     <string name="devmode_already_active" translatable="true">Devmode पहले से ही सक्रिय है</string>
     <string name="discord_enable_rich_presence">Discord Rich Presence सक्षम करें</string>
-    <string name="discord_listen_to_metrolist">Metrolist सुनें</string>
+    <string name="discord_listen_to_metrolist">Metrolist RU Uncensored सुनें</string>
     <string name="discord_login_description">अपना Discord अकाउंट कनेक्ट करें</string>
     <string name="discord_rich_presence">Rich presence</string>
     <string name="discord_state">स्थिति</string>
     <string name="discord_button1_text_default">YouTube Music पर सुनें</string>
-    <string name="discord_button2_text_default">Metrolist पर जाएं</string>
+    <string name="discord_button2_text_default">Metrolist RU Uncensored पर जाएं</string>
     <string name="discord_status_authorizing">अनुमति दे रहा है…</string>
     <string name="discord_status_not_initialized">प्रारंभ नहीं हुआ</string>
     <string name="discord_status_authorized">अधिकृत</string>
@@ -296,7 +298,7 @@
     <string name="settings_open_supported_links_title">समर्थित लिंक खोलें</string>
     <string name="settings_updates_title">अपडेट्स</string>
     <string name="settings_updates_available_description">नई Metrolist अपडेट उपलब्ध है</string>
-    <string name="settings_about_title">Metrolist के बारे में</string>
+    <string name="settings_about_title">Metrolist RU Uncensored के बारे में</string>
     <string name="settings_search_placeholder">सर्च सेटिंग्स</string>
     <string name="settings_search_no_results">कोई सेटिंग्स नहीं मिलीं</string>
     <string name="settings_search_no_results_desc">%1$s के लिए कोई मिलान नहीं</string>
@@ -595,7 +597,7 @@
     <string name="device_connect_rescan">फिर से स्कैन करें</string>
     <string name="device_connect_account_mismatch">अलग खाता</string>
     <string name="device_connect_grant_permission">अनुमति दें</string>
-    <string name="side_menu_welcome">Metrolist में आपका स्वागत है</string>
+    <string name="side_menu_welcome">Metrolist RU Uncensored में आपका स्वागत है</string>
     <string name="action_cannot_be_undone">यह क्रिया पूर्ववत नहीं की जा सकती।</string>
     <string name="add">डाले</string>
     <string name="add_a_song">गाना डाले</string>
@@ -854,7 +856,7 @@
     <string name="import_error_youtube_dedicated_flow">YouTube प्लेलिस्ट को समर्पित YouTube आयात प्रक्रिया के माध्यम से आयात किया जाना चाहिए</string>
     <string name="import_error_invalid_youtube_url">अमान्य YouTube प्लेलिस्ट URL</string>
     <string name="import_default_imported_playlist_title">आयातित प्लेलिस्ट</string>
-    <string name="startup_error_title">Metrolist शुरू करने में गड़बड़ी</string>
+    <string name="startup_error_title">Metrolist RU Uncensored शुरू करने में गड़बड़ी</string>
     <string name="artist_type">कलाकार</string>
     <string name="playlist_type">प्लेलिस्ट</string>
     <string name="bitrate_value">%1$d किलोबिट/सेकंड</string>

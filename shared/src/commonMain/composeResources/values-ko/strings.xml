@@ -171,7 +171,7 @@
     <string name="import_error_unsupported_playlist_entries">이 재생목록에는 Android에서 접근할 수 없는 로컬 파일이나 직접 링크가 있습니다. YouTube 링크가 포함된 재생목록을 가져오거나 데스크톱에서 로컬 파일을 선택하세요.</string>
     <string name="import_error_local_files_require_local_playlist">로컬 오디오 파일은 로컬 재생목록으로만 가져올 수 있습니다.</string>
     <string name="import_error_file_read_failed">재생목록 파일을 읽을 수 없습니다. 파일을 다시 선택하고 접근 권한을 허용하세요.</string>
-    <string name="startup_error_title">Metrolist 시작 오류</string>
+    <string name="startup_error_title">Metrolist RU Uncensored 시작 오류</string>
     <string name="lyrics_show_translations">번역 표시</string>
     <string name="artist_latest_release">최신 발매</string>
     <string name="top_tracks">인기 곡</string>
@@ -814,7 +814,7 @@
     <string name="updates_notification_text">탭하여 업데이트 다운로드 및 설치</string>
     <string name="see_all">모두 보기</string>
     <string name="minimum_song_duration_desc">%1$d초보다 짧은 노래 숨기기</string>
-    <string name="discord_button2_text_default">Metrolist 방문하기</string>
+    <string name="discord_button2_text_default">Metrolist RU Uncensored 방문하기</string>
     <string name="linear">선형</string>
     <string name="queue_select_hint">여러 개 선택: OK를 눌러 곡을 선택하세요. 오른쪽을 누르거나 OK를 길게 누르면 작업 메뉴가 열립니다.</string>
     <string name="lyrics_share_text">%1$s\n\n%2$s - %3$s\n%4$s</string>
@@ -1359,7 +1359,7 @@
     <string name="ai_test_connection">연결 테스트</string>
     <string name="listen_together_log_server_error">서버 오류</string>
     <string name="clearing_signin_session">완료되지 않은 로그인 세션을 지우는 중…</string>
-    <string name="menu_about_metrolist">Metrolist 정보</string>
+    <string name="menu_about_metrolist">Metrolist RU Uncensored 정보</string>
     <string name="song_cache_location_internal_desc">앱 저장공간 안에 숨겨짐</string>
     <string name="about_play_favorite_song">이 사람이 가장 좋아하는 노래를 재생할까요?</string>
     <string name="download_not_found">다운로드를 찾을 수 없음</string>
@@ -1442,7 +1442,7 @@
     <string name="import_paste_apple_music_link">Apple Music 링크 붙여넣기</string>
     <string name="select_all">모두 선택</string>
     <string name="restore_stage_reading_backup">백업 파일 읽기</string>
-    <string name="discord_listen_to_metrolist">Metrolist로 듣기</string>
+    <string name="discord_listen_to_metrolist">Metrolist RU Uncensored로 듣기</string>
     <string name="delete_all_recent_searches_question">최근 검색을 모두 삭제할까요?</string>
     <string name="listen_together_custom_server_name">사용자 지정 서버</string>
     <string name="device_connect_offline">오프라인</string>
@@ -1723,7 +1723,7 @@
     <string name="scrobble_tap_to_disconnect">탭하여 연결 해제</string>
     <string name="credits_windows_developer">Windows 개발자</string>
     <string name="make_available_offline">오프라인 재생용으로 저장</string>
-    <string name="settings_about_title">Metrolist 정보</string>
+    <string name="settings_about_title">Metrolist RU Uncensored 정보</string>
     <string name="lyrics_curated_by">(제출: %1$s)</string>
     <string name="queue_move">이동</string>
     <string name="device_connect_available">연결 가능</string>
@@ -1789,6 +1789,8 @@
     <string name="export_saved">내보낸 파일 저장됨</string>
     <string name="hide_from_library">보관함에서 숨기기</string>
     <string name="explicit_only_desc">선정적인 노래로 표시되지 않은 노래 숨기기</string>
+    <string name="uncensored_russian_songs">무삭제 러시아어 노래</string>
+    <string name="uncensored_russian_songs_desc">공식 뮤직비디오의 길이가 앨범 트랙과 3초 이내 차이일 때 음소거된 단어가 없는 공식 뮤직비디오 오디오를 재생합니다</string>
     <string name="settings_application_about">앱 및 정보</string>
     <string name="clear_section">%1$s 지우기</string>
     <string name="menu_set_volume_minimum">음량 최소로</string>
@@ -2065,7 +2067,7 @@
     <string name="ai_model_speed">~%1$s 토큰/초</string>
     <string name="hide_from_home">홈에서 숨기기</string>
     <string name="language_korean">한국어</string>
-    <string name="side_menu_welcome">Metrolist에 오신 것을 환영합니다</string>
+    <string name="side_menu_welcome">Metrolist RU Uncensored에 오신 것을 환영합니다</string>
     <string name="enter_pip" tools:ignore="MissingTranslation">PIP 모드로 전환</string>
     <string name="appearance_floating_bottom_nav_description">시스템 탐색 영역 위에 떠 있는 바를 표시합니다. 홈, 보관함과 별도의 검색 버튼이 있습니다.</string>
     <string name="video_stats_video_codec">동영상 코덱</string>
@@ -2433,7 +2435,7 @@
         <item quantity="one">%1$d second</item>
         <item quantity="other">%1$d초</item>
     </plurals>
-    <string name="tap_to_play">탭하여 Metrolist 열기</string>
+    <string name="tap_to_play">탭하여 Metrolist RU Uncensored 열기</string>
     <string name="create_room">방 만들기</string>
     <string name="skip_silence_instant_desc">무음이 2초 이어지면 최대 15초 앞으로 건너뜁니다. 조용한 소리도 건너뛸 수 있습니다.</string>
     <string name="together">같이 듣기</string>
@@ -2522,7 +2524,7 @@
     <string name="discord_activity_type">활동 유형</string>
     <string name="varispeed">배리스피드</string>
     <string name="more_options">옵션 더보기</string>
-    <string name="play_on_app">Metrolist에서 재생</string>
+    <string name="play_on_app">Metrolist RU Uncensored에서 재생</string>
     <string name="listening">듣는 중…</string>
     <string name="reject">거절</string>
     <string name="seek_seconds_addup">누적 탐색</string>
@@ -2534,7 +2536,7 @@
     <string name="continue_action">계속</string>
     <string name="ai_base_url">API 주소 (Base URL)</string>
     <string name="approve">승인</string>
-    <string name="credits_license_desc">Metrolist는 GPL-3.0 라이선스를 따릅니다</string>
+    <string name="credits_license_desc">Metrolist RU Uncensored는 GPL-3.0 라이선스를 따릅니다</string>
     <string name="cached_playlist">캐시된 노래</string>
     <string name="listen_together_disconnected">연결 끊김</string>
     <string name="ai_deepl_formality_more">더 격식 있게</string>
@@ -2722,7 +2724,7 @@
     <string name="discord_preview_edit_hint">미리보기에서 줄을 탭하여 편집하세요</string>
     <string name="discord_time_left">%1$s 남음</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
-    <string name="wrapped">Metrolist Wrapped</string>
+    <string name="wrapped">Metrolist RU Uncensored Wrapped</string>
     <string name="wrapped_short">Wrapped</string>
     <string name="wrapped_cover_heading">재생을 누른 한 해.</string>
     <string name="wrapped_time_heading">잘 보낸 시간</string>

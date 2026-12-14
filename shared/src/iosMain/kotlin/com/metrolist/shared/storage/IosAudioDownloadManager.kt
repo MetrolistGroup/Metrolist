@@ -454,8 +454,8 @@ class IosAudioDownloadManager(
     ) {
         ready.await()
         if (!Settings.shared.songCacheEnabled || Settings.shared.maxSongCacheSize == 0 || song.id.isBlank()) return
-        // Audio extracted from another video, such as an uncensored music video, must not be stored as this song.
-        if (resource?.musicVideoId != null) return
+        // Audio extracted from a video-mode counterpart must not be stored as this song, except uncensored audio replacements.
+        if (resource?.musicVideoId != null && !resource.isUncensoredAudio) return
         val alreadyStored =
             withContext(Dispatchers.IO) {
                 database.dao().cachedAudio(song.id)?.let { entry ->

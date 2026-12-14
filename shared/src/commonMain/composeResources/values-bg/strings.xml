@@ -177,7 +177,7 @@
     <string name="import_error_unsupported_playlist_entries">Този плейлист съдържа локални файлове или директни връзки, до които Android няма достъп. Импортирайте плейлист с връзки към YouTube или изберете локалните файлове на настолен компютър.</string>
     <string name="import_error_local_files_require_local_playlist">Локалните аудиофайлове могат да се импортират само в локален плейлист.</string>
     <string name="import_error_file_read_failed">Файлът на плейлиста не можа да бъде прочетен. Изберете го отново и разрешете достъп до файла.</string>
-    <string name="startup_error_title">Грешка при стартиране на Metrolist</string>
+    <string name="startup_error_title">Грешка при стартиране на Metrolist RU Uncensored</string>
     <string name="lyrics_show_translations">Показване на преводите</string>
     <string name="artist_latest_release">Най-ново издание</string>
     <string name="top_tracks">Най-популярни песни</string>
@@ -504,4 +504,6 @@
     <string name="settings_resume_prompt_summary">Питане преди продължаване на запазената опашка при стартиране на приложението</string>
     <string name="settings_player_layout_summary">Промяна на разположението на обложките и контролите за възпроизвеждане</string>
     <string name="settings_filter_q_summary">Q определя ширината или резонанса на избрания филтър</string>
+    <string name="uncensored_russian_songs">Руски песни без цензура</string>
+    <string name="uncensored_russian_songs_desc">Възпроизвеждане на аудиото от официалния музикален клип без заглушени думи, когато разликата в дължината с албумната версия е до 3 секунди</string>
 </resources>

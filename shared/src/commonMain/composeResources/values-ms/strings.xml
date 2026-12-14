@@ -217,6 +217,8 @@
     <string name="hide_explicit_desc">Sembunyikan lagu eksplisit daripada melayari, mencari dan memainkan semula</string>
     <string name="explicit_only">Tunjukkan lagu eksplisit sahaja</string>
     <string name="explicit_only_desc">Sembunyikan lagu yang tidak ditanda eksplisit</string>
+    <string name="uncensored_russian_songs">Lagu Rusia tanpa tapisan</string>
+    <string name="uncensored_russian_songs_desc">Mainkan audio video muzik rasmi tanpa perkataan yang dibisukan apabila tempohnya berada dalam lingkungan 3 saat daripada trek album</string>
     <string name="action_backup">Sandaran</string>
     <string name="action_restore">Pulihkan</string>
     <string name="backup_create_success">Sandaran berjaya dibuat</string>
@@ -239,15 +241,15 @@
     <string name="open_github_profile">Buka profil GitHub</string>
     <string name="sponsor_developer">Taja pembangun</string>
     <string name="credits_license_name">Lesen</string>
-    <string name="credits_license_desc">Metrolist dilesenkan di bawah GPL-3.0</string>
+    <string name="credits_license_desc">Metrolist RU Uncensored dilesenkan di bawah GPL-3.0</string>
     <string name="devmode_already_active" translatable="true">Mod pembangun sudah aktif</string>
     <string name="discord_enable_rich_presence">Aktifkan Discord Rich Presence</string>
-    <string name="discord_listen_to_metrolist">Dengar Metrolist</string>
+    <string name="discord_listen_to_metrolist">Dengar Metrolist RU Uncensored</string>
     <string name="discord_login_description">Sambungkan akaun Discord anda</string>
     <string name="discord_rich_presence">Rich presence</string>
     <string name="discord_state">Keadaan</string>
     <string name="discord_button1_text_default">Dengar di YouTube Music</string>
-    <string name="discord_button2_text_default">Lawati Metrolist</string>
+    <string name="discord_button2_text_default">Lawati Metrolist RU Uncensored</string>
     <string name="discord_status_authorizing">Memberi kebenaran…</string>
     <string name="discord_status_not_initialized">Tidak dimulakan</string>
     <string name="discord_status_authorized">Dibenarkan</string>
@@ -282,7 +284,7 @@
     <string name="settings_open_supported_links_title">Buka pautan yang disokong</string>
     <string name="settings_updates_title">Kemas kini</string>
     <string name="settings_updates_available_description">Kemas kini Metrolist baharu tersedia</string>
-    <string name="settings_about_title">Tentang Metrolist</string>
+    <string name="settings_about_title">Tentang Metrolist RU Uncensored</string>
     <string name="settings_search_placeholder">Cari tetapan</string>
     <string name="settings_search_no_results">Tiada tetapan ditemui</string>
     <string name="settings_search_no_results_desc">Tiada padanan untuk %1$s</string>
@@ -565,7 +567,7 @@
     <string name="device_connect_account_mismatch">Akaun berbeza</string>
     <string name="device_connect_permission_needed">Kebenaran peranti berdekatan diperlukan untuk penemuan LAN</string>
     <string name="device_connect_grant_permission">Berikan kebenaran</string>
-    <string name="side_menu_welcome">Selamat datang ke Metrolist</string>
+    <string name="side_menu_welcome">Selamat datang ke Metrolist RU Uncensored</string>
     <string name="action_cannot_be_undone">Tindakan ini tidak boleh dibatalkan.</string>
     <string name="add">Tambah</string>
     <string name="add_a_song">Tambah lagu</string>
@@ -871,7 +873,7 @@
     <string name="import_error_unsupported_playlist_entries">Senarai main ini mengandungi fail setempat atau pautan terus yang tidak dapat dicapai oleh Android. Import senarai main dengan pautan YouTube atau pilih fail setempat pada desktop.</string>
     <string name="import_error_local_files_require_local_playlist">Fail audio setempat hanya boleh diimport ke senarai main setempat.</string>
     <string name="import_error_file_read_failed">Fail senarai main tidak dapat dibaca. Pilih sekali lagi dan benarkan akses fail.</string>
-    <string name="startup_error_title">Ralat permulaan Metrolist</string>
+    <string name="startup_error_title">Ralat permulaan Metrolist RU Uncensored</string>
     <string name="lyrics_show_translations">Tunjukkan terjemahan</string>
     <string name="top_tracks">Lagu teratas</string>
     <string name="subscribers">Pelanggan</string>

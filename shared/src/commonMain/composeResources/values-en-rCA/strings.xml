@@ -21,7 +21,7 @@
     <string name="import_error_unsupported_playlist_entries">This playlist contains local files or direct URLs that Android cannot access. Import a playlist containing YouTube links, or choose the local files on desktop.</string>
     <string name="import_error_local_files_require_local_playlist">Local audio files can only be imported into a local playlist.</string>
     <string name="import_error_file_read_failed">Could not read the playlist file. Choose it again and grant file access.</string>
-    <string name="startup_error_title">Metrolist startup error</string>
+    <string name="startup_error_title">Metrolist RU Uncensored startup error</string>
     <string name="lyrics_show_translations">Show translations</string>
     <string name="animated_cover_resolution">Animated cover quality</string>
     <string name="animated_cover_resolution_desc">Single-resolution clips use their original resolution</string>
@@ -332,4 +332,6 @@
     <string name="settings_resume_prompt_summary">Ask before resuming the saved queue when the app starts</string>
     <string name="settings_player_layout_summary">Change the arrangement of artwork and playback controls</string>
     <string name="settings_filter_q_summary">Q controls the width or resonance of the selected filter</string>
+    <string name="uncensored_russian_songs">Uncensored Russian songs</string>
+    <string name="uncensored_russian_songs_desc">Play the audio of the official music video, which has no muted words, when it is within 3 seconds of the album track</string>
 </resources>

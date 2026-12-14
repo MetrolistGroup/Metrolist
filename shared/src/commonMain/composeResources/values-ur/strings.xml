@@ -5,7 +5,7 @@
     <string name="import_error_unsupported_playlist_entries">اس پلے لسٹ میں مقامی فائلیں یا براہ راست روابط ہیں جن تک Android رسائی حاصل نہیں کر سکتا۔ YouTube روابط والی پلے لسٹ درآمد کریں، یا ڈیسک ٹاپ پر مقامی فائلیں منتخب کریں۔</string>
     <string name="import_error_local_files_require_local_playlist">مقامی آڈیو فائلیں صرف مقامی پلے لسٹ میں درآمد کی جا سکتی ہیں۔</string>
     <string name="import_error_file_read_failed">پلے لسٹ فائل پڑھی نہیں جا سکی۔ اسے دوبارہ منتخب کریں اور فائل تک رسائی کی اجازت دیں۔</string>
-    <string name="startup_error_title">Metrolist شروع کرنے میں خرابی</string>
+    <string name="startup_error_title">Metrolist RU Uncensored شروع کرنے میں خرابی</string>
     <string name="lyrics_show_translations">ترجمے دکھائیں</string>
     <string name="artist_latest_release">تازہ ترین ریلیز</string>
     <string name="top_tracks">مقبول ترین ٹریکس</string>
@@ -329,4 +329,6 @@
     <string name="settings_resume_prompt_summary">ایپ شروع ہونے پر محفوظ قطار دوبارہ چلانے سے پہلے پوچھیں</string>
     <string name="settings_player_layout_summary">کور اور پلے بیک کنٹرولز کی ترتیب بدلیں</string>
     <string name="settings_filter_q_summary">Q منتخب فلٹر کی چوڑائی یا ریزونینس کو کنٹرول کرتا ہے</string>
+    <string name="uncensored_russian_songs">بغیر سنسر روسی گانے</string>
+    <string name="uncensored_russian_songs_desc">آفیشل میوزک ویڈیو کی آڈیو چلائیں جس میں کوئی لفظ میوٹ نہ ہو، جب اس کا دورانیہ البم ٹریک سے 3 سیکنڈ کے اندر ہو</string>
 </resources>

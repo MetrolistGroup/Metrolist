@@ -226,6 +226,8 @@
     <string name="hide_explicit_desc">Dölj låtar med explicit innehåll vid bläddring, sökning och uppspelning</string>
     <string name="explicit_only">Visa endast låtar med explicit innehåll</string>
     <string name="explicit_only_desc">Dölj låtar som inte är markerade som explicit innehåll</string>
+    <string name="uncensored_russian_songs">Ocensurerade ryska låtar</string>
+    <string name="uncensored_russian_songs_desc">Spela upp ljudet från den officiella musikvideon utan tystade ord när längden är inom 3 sekunder från albumspåret</string>
     <string name="action_backup">Säkerhetskopiering</string>
     <string name="action_restore">Återställa</string>
     <string name="backup_create_success">Säkerhetskopia har skapats</string>
@@ -248,15 +250,15 @@
     <string name="open_github_profile">Öppna GitHub-profil</string>
     <string name="sponsor_developer">Stöd utvecklaren</string>
     <string name="credits_license_name">Licens</string>
-    <string name="credits_license_desc">Metrolist är licensierad under GPL-3.0-licensen.</string>
+    <string name="credits_license_desc">Metrolist RU Uncensored är licensierad under GPL-3.0-licensen.</string>
     <string name="devmode_already_active" translatable="true">Utvecklarläget är redan aktiverat</string>
     <string name="discord_enable_rich_presence">Aktivera Discord Rich Presence</string>
-    <string name="discord_listen_to_metrolist">Lyssna på Metrolist</string>
+    <string name="discord_listen_to_metrolist">Lyssna på Metrolist RU Uncensored</string>
     <string name="discord_login_description">Anslut ditt Discord-konto</string>
     <string name="discord_rich_presence">Rich presence</string>
     <string name="discord_state">Läge</string>
     <string name="discord_button1_text_default">Lyssna på YouTube Music</string>
-    <string name="discord_button2_text_default">Besök Metrolist</string>
+    <string name="discord_button2_text_default">Besök Metrolist RU Uncensored</string>
     <string name="discord_status_authorizing">Auktoriserar…</string>
     <string name="discord_status_not_initialized">Inte initierad</string>
     <string name="discord_status_authorized">Auktoriserad</string>
@@ -292,7 +294,7 @@
     <string name="settings_open_supported_links_title">Öppna stödda länkar</string>
     <string name="settings_updates_title">Uppdateringar</string>
     <string name="settings_updates_available_description">En ny uppdatering för Metrolist finns tillgänglig</string>
-    <string name="settings_about_title">Om Metrolist</string>
+    <string name="settings_about_title">Om Metrolist RU Uncensored</string>
     <string name="settings_search_placeholder">Sök i inställningar</string>
     <string name="settings_search_no_results">Inga inställningar hittades</string>
     <string name="settings_search_no_results_desc">Inga träffar för %1$s</string>
@@ -596,7 +598,7 @@
     <string name="device_connect_account_mismatch">Annat konto</string>
     <string name="device_connect_permission_needed">Åtkomst till det lokala nätverket krävs för att hitta och ansluta till enheter.</string>
     <string name="device_connect_grant_permission">Bevilja tillstånd</string>
-    <string name="side_menu_welcome">Välkommen till Metrolist</string>
+    <string name="side_menu_welcome">Välkommen till Metrolist RU Uncensored</string>
     <string name="action_cannot_be_undone">Denna åtgärd kan inte ångras.</string>
     <string name="add">Lägg till</string>
     <string name="add_a_song">Lägg till en låt</string>
@@ -1090,7 +1092,7 @@
     <string name="play_pause">Spela/Paus</string>
     <string name="next">Nästa</string>
     <string name="not_playing">Ingen låt spelas</string>
-    <string name="tap_to_play">Tryck för att öppna Metrolist</string>
+    <string name="tap_to_play">Tryck för att öppna Metrolist RU Uncensored</string>
     <string name="widget_description">Widget för musikspelare med uppspelningskontroller</string>
     <string name="turntable_widget_description">Cirkulär omslagswidget med uppspelningskontroller</string>
     <string name="widget_music_player">Musikspelare</string>
@@ -1292,7 +1294,7 @@
     <string name="menu_miniplayer">Minispelare</string>
     <string name="menu_keyboard_shortcuts">Kortkommandon</string>
     <string name="menu_report_issue">Rapportera ett fel…</string>
-    <string name="menu_about_metrolist">Om Metrolist</string>
+    <string name="menu_about_metrolist">Om Metrolist RU Uncensored</string>
     <string name="menu_song">Sång</string>
     <string name="menu_stop">Stoppa</string>
     <string name="menu_shuffle_on">På</string>
@@ -1395,7 +1397,7 @@
     <string name="import_error_file_read_failed">Det gick inte att läsa spellistefilen. Välj den igen och ge åtkomst till filen.</string>
     <string name="lyrics_offset">Låttextförskjutning</string>
     <string name="downloading_percent">Ladda ner... %1$d%2$s</string>
-    <string name="startup_error_title">Fel vid start av Metrolist</string>
+    <string name="startup_error_title">Fel vid start av Metrolist RU Uncensored</string>
     <string name="lyrics_show_translations">Visa översättningar</string>
     <string name="top_tracks">Topplåtar</string>
     <string name="animated_cover_resolution_desc">Klipp med enkel upplösning använder sin ursprungliga upplösning</string>

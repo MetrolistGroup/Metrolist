@@ -238,6 +238,8 @@
     <string name="hide_explicit_desc">Masque les titres explicites dans la navigation, la recherche et à la lecture</string>
     <string name="explicit_only">Contenu explicite uniquement</string>
     <string name="explicit_only_desc">Masque les titres qui ne sont pas marqués comme explicites</string>
+    <string name="uncensored_russian_songs">Chansons russes non censurées</string>
+    <string name="uncensored_russian_songs_desc">Lire l'audio du clip officiel, sans mots coupés, lorsque sa durée ne diffère pas de plus de 3 secondes de la piste de l'album</string>
     <string name="action_backup">Sauvegarder</string>
     <string name="action_restore">Restaurer</string>
     <string name="backup_create_success">Sauvegarde créée</string>
@@ -260,15 +262,15 @@
     <string name="open_github_profile">GitHub</string>
     <string name="sponsor_developer">Soutenir</string>
     <string name="credits_license_name">Licence</string>
-    <string name="credits_license_desc">Metrolist est distribué sous licence GPL-3.0</string>
+    <string name="credits_license_desc">Metrolist RU Uncensored est distribué sous licence GPL-3.0</string>
     <string name="devmode_already_active" translatable="true">Mode développeur déjà actif</string>
     <string name="discord_enable_rich_presence">Partage d'activité</string>
-    <string name="discord_listen_to_metrolist">Écoute Metrolist</string>
+    <string name="discord_listen_to_metrolist">Écoute Metrolist RU Uncensored</string>
     <string name="discord_login_description">Connectez-vous à Discord</string>
     <string name="discord_rich_presence">Partage d'activité</string>
     <string name="discord_state">État</string>
     <string name="discord_button1_text_default">Écouter sur YouTube Music</string>
-    <string name="discord_button2_text_default">Accéder à Metrolist</string>
+    <string name="discord_button2_text_default">Accéder à Metrolist RU Uncensored</string>
     <string name="discord_status_authorizing">Autorisation en cours…</string>
     <string name="discord_status_not_initialized">Non connecté</string>
     <string name="discord_status_authorized">Autorisé</string>
@@ -304,7 +306,7 @@
     <string name="settings_open_supported_links_title">Ouvrir les liens compatibles</string>
     <string name="settings_updates_title">Mises à jour</string>
     <string name="settings_updates_available_description">Une mise à jour de Metrolist est disponible</string>
-    <string name="settings_about_title">À propos de Metrolist</string>
+    <string name="settings_about_title">À propos de Metrolist RU Uncensored</string>
     <string name="settings_search_placeholder">Rechercher dans les paramètres</string>
     <string name="settings_search_no_results">Aucun paramètre ne correspond à la recherche</string>
     <string name="settings_search_no_results_desc">Aucun résultat pour %1$s</string>
@@ -474,7 +476,7 @@
     <string name="spotify_sign_in_again">Se connecter de nouveau</string>
     <string name="spotify_choose_playlists_supporting">Sélectionnez les playlists que vous souhaitez importer vers Metrolist.</string>
     <string name="lyrics_provider_unknown_description">Source de paroles additionnelle</string>
-    <string name="startup_error_title">Erreur de démarrage de Metrolist</string>
+    <string name="startup_error_title">Erreur de démarrage de Metrolist RU Uncensored</string>
     <string name="lyrics_show_translations">Traductions</string>
     <string name="artist_latest_release">Dernière sortie</string>
     <string name="top_tracks">Titres populaires</string>
@@ -652,7 +654,7 @@
     <string name="device_connect_device_type_and_model">%1$s · %2$s</string>
     <string name="device_connect_picker_title">Connecter un appareil</string>
     <string name="device_connect_available">Disponible</string>
-    <string name="side_menu_welcome">Bienvenue sur Metrolist</string>
+    <string name="side_menu_welcome">Bienvenue sur Metrolist RU Uncensored</string>
     <string name="action_cannot_be_undone">Cette action est irréversible.</string>
     <string name="add">Ajouter</string>
     <string name="add_a_song">Ajouter un titre</string>
@@ -1427,7 +1429,7 @@
     <string name="play_pause">Lecture/pause</string>
     <string name="next">Suivant</string>
     <string name="not_playing">Aucun titre en cours de lecture</string>
-    <string name="tap_to_play">Appuyez pour ouvrir Metrolist</string>
+    <string name="tap_to_play">Appuyez pour ouvrir Metrolist RU Uncensored</string>
     <string name="widget_description">Lecteur avec commandes multimédias</string>
     <string name="turntable_widget_description">Pochette circulaire avec commandes multimédias</string>
     <string name="widget_turntable">Tourne-disque</string>
@@ -1578,7 +1580,7 @@
     <string name="menu_application_logs">Journaux de l'application</string>
     <string name="app_logs">Journaux de l'application</string>
     <string name="menu_report_issue">Signaler un problème…</string>
-    <string name="menu_about_metrolist">À propos de Metrolist</string>
+    <string name="menu_about_metrolist">À propos de Metrolist RU Uncensored</string>
     <string name="menu_song">Titre</string>
     <string name="song_type">Titre</string>
     <string name="menu_stop">Arrêter</string>
@@ -1924,7 +1926,7 @@
     <string name="no_match_found">Aucune correspondance</string>
     <string name="recognition_error">Échec de la reconnaissance musicale</string>
     <string name="try_again">Réessayer</string>
-    <string name="play_on_app">Écouter sur Metrolist</string>
+    <string name="play_on_app">Écouter sur Metrolist RU Uncensored</string>
     <string name="re_listen">Recommencer</string>
     <string name="stands_with_palestine">Ce projet soutient la Palestine</string>
     <string name="cd_account_menu">Menu de l'application</string>
@@ -2691,7 +2693,7 @@
     <string name="discord_preview_edit_hint">Appuyez sur un texte de l'aperçu pour le modifier</string>
     <string name="discord_time_left">%1$s restant</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
-    <string name="wrapped">Metrolist Wrapped</string>
+    <string name="wrapped">Metrolist RU Uncensored Wrapped</string>
     <string name="wrapped_year">Votre Wrapped %1$s</string>
     <string name="wrapped_chapter">%1$s sur %2$s</string>
     <string name="wrapped_summary">Votre année en musique</string>

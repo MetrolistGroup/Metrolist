@@ -238,6 +238,8 @@
     <string name="hide_explicit_desc">Ascunde melodiile explicite din navigare, căutare și redare</string>
     <string name="explicit_only">Doar melodii explicite</string>
     <string name="explicit_only_desc">Ascunde melodiile care nu sunt marcate ca explicite</string>
+    <string name="uncensored_russian_songs">Melodii rusești necenzurate</string>
+    <string name="uncensored_russian_songs_desc">Redă sunetul videoclipului oficial, fără cuvinte reduse la tăcere, atunci când durata diferă cu cel mult 3 secunde față de piesa de pe album</string>
     <string name="action_backup">Fă backup</string>
     <string name="action_restore">Restaurează</string>
     <string name="backup_create_success">Backup creat</string>
@@ -260,15 +262,15 @@
     <string name="open_github_profile">Deschide profilul de GitHub</string>
     <string name="sponsor_developer">Sponsorizează dezvoltatorul</string>
     <string name="credits_license_name">Licență</string>
-    <string name="credits_license_desc">Metrolist este licențiat sub GPL-3.0</string>
+    <string name="credits_license_desc">Metrolist RU Uncensored este licențiat sub GPL-3.0</string>
     <string name="devmode_already_active" translatable="true">Modul dezvoltator este deja activat</string>
     <string name="discord_enable_rich_presence">Discord Rich Presence</string>
-    <string name="discord_listen_to_metrolist">Ascultă pe Metrolist</string>
+    <string name="discord_listen_to_metrolist">Ascultă pe Metrolist RU Uncensored</string>
     <string name="discord_login_description">Conectează-ți contul de Discord</string>
     <string name="discord_rich_presence">Rich presence</string>
     <string name="discord_state">Stare</string>
     <string name="discord_button1_text_default">Ascultă pe YouTube Music</string>
-    <string name="discord_button2_text_default">Vizitează Metrolist</string>
+    <string name="discord_button2_text_default">Vizitează Metrolist RU Uncensored</string>
     <string name="discord_status_authorizing">Se autorizează…</string>
     <string name="discord_status_not_initialized">Neinițializat</string>
     <string name="discord_status_authorized">Autorizat</string>
@@ -304,7 +306,7 @@
     <string name="settings_open_supported_links_title">Deschide linkurile acceptate</string>
     <string name="settings_updates_title">Actualizări</string>
     <string name="settings_updates_available_description">Este disponibilă o nouă actualizare pentru Metrolist</string>
-    <string name="settings_about_title">Despre Metrolist</string>
+    <string name="settings_about_title">Despre Metrolist RU Uncensored</string>
     <string name="settings_search_placeholder">Caută prin setări</string>
     <string name="settings_search_no_results">Nicio setare găsită</string>
     <string name="settings_search_no_results_desc">Nicio potrivire pentru %1$s</string>
@@ -613,7 +615,7 @@
     <string name="device_connect_account_mismatch">Cont diferit</string>
     <string name="device_connect_permission_needed">Permisiunea pentru rețeaua locală este necesară pentru a găsi și a te conecta la dispozitive.</string>
     <string name="device_connect_grant_permission">Acordă permisiunea</string>
-    <string name="side_menu_welcome">Bun venit la Metrolist</string>
+    <string name="side_menu_welcome">Bun venit la Metrolist RU Uncensored</string>
     <string name="action_cannot_be_undone">Această acțiune nu poate fi anulată.</string>
     <string name="add">Adaugă</string>
     <string name="add_a_song">Adaugă o melodie</string>
@@ -1130,7 +1132,7 @@
     <string name="play_pause">Redare/pauză</string>
     <string name="next">Următorul</string>
     <string name="not_playing">Nicio melodie redată</string>
-    <string name="tap_to_play">Apasă pentru a deschide Metrolist</string>
+    <string name="tap_to_play">Apasă pentru a deschide Metrolist RU Uncensored</string>
     <string name="widget_description">Widget player muzical cu comenzi pentru redare</string>
     <string name="turntable_widget_description">Widget circular cu coperta albumului și comenzi de redare</string>
     <string name="widget_music_player">Player de muzică</string>
@@ -1366,7 +1368,7 @@
     <string name="menu_keyboard_shortcuts">Comenzi rapide la tastatură</string>
     <string name="menu_application_logs">Jurnalele aplicației</string>
     <string name="menu_report_issue">Raportează o problemă…</string>
-    <string name="menu_about_metrolist">Despre Metrolist</string>
+    <string name="menu_about_metrolist">Despre Metrolist RU Uncensored</string>
     <string name="menu_song">Melodie</string>
     <string name="menu_stop">Oprire</string>
     <string name="menu_go_to_current_song">Mergi la melodia curentă</string>
@@ -1747,7 +1749,7 @@
     <string name="import_error_no_library_matches">Nu s-a putut găsi o potrivire pentru nicio piesă din bibliotecă</string>
     <string name="import_error_generic">Importul a eșuat</string>
     <string name="import_source_youtube_music">YouTube Music</string>
-    <string name="startup_error_title">Eroare la pornirea Metrolist</string>
+    <string name="startup_error_title">Eroare la pornirea Metrolist RU Uncensored</string>
     <string name="video_viewer">Vizualizator de videoclipuri</string>
     <string name="subtitles">Subtitrări</string>
     <string name="open_miniplayer">Deschide miniplayerul</string>
@@ -1977,7 +1979,7 @@
     <string name="no_match_found">Nicio potrivire găsită</string>
     <string name="recognition_error">Eroare la recunoaștere</string>
     <string name="try_again">Încearcă din nou</string>
-    <string name="play_on_app">Redă pe Metrolist</string>
+    <string name="play_on_app">Redă pe Metrolist RU Uncensored</string>
     <string name="re_listen">Ascultă din nou</string>
     <string name="stands_with_palestine">Acest proiect ține cu Palestina</string>
     <string name="mini_player_subscribe_artist">Abonează-te la artist</string>
@@ -2847,7 +2849,7 @@
     <string name="discord_preview_edit_hint">Atinge o linie din previzualizare pentru a o edita</string>
     <string name="discord_time_left">%1$s rămas(e)</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
-    <string name="wrapped">Retrospectiva Metrolist</string>
+    <string name="wrapped">Retrospectiva Metrolist RU Uncensored</string>
     <string name="wrapped_cover_heading">Ai apăsat pe butonul de redare.</string>
     <string name="wrapped_time_heading">Timp bine petrecut</string>
     <string name="wrapped_year">Retrospectiva ta pentru %1$s</string>

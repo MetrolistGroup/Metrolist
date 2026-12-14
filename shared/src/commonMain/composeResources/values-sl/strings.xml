@@ -245,6 +245,8 @@
     <string name="hide_explicit_desc">Skrij skladbe z eksplicitno vsebino pri brskanju, iskanju in predvajanju</string>
     <string name="explicit_only">Prikaži samo neprimerne skladbe</string>
     <string name="explicit_only_desc">Skrij skladbe, ki niso označene kot neprimerne</string>
+    <string name="uncensored_russian_songs">Necenzurirane ruske skladbe</string>
+    <string name="uncensored_russian_songs_desc">Predvajaj zvok uradnega glasbenega videa brez utišanih besed, ko je njegovo trajanje znotraj 3 sekund od posnetka z albuma</string>
     <string name="action_backup">Varnostna kopija</string>
     <string name="action_restore">Obnovi</string>
     <string name="backup_create_success">Varnostna kopija je bila uspešno ustvarjena</string>
@@ -267,15 +269,15 @@
     <string name="open_github_profile">Odpri GitHub profil</string>
     <string name="sponsor_developer">Sponzoriraj razvijalca</string>
     <string name="credits_license_name">Licenca</string>
-    <string name="credits_license_desc">Metrolist je licenciran pod licenco GPL-3.0.</string>
+    <string name="credits_license_desc">Metrolist RU Uncensored je licenciran pod licenco GPL-3.0.</string>
     <string name="devmode_already_active" translatable="true">Način za razvijalce je že aktiven</string>
     <string name="discord_enable_rich_presence">Omogoči Discord Rich Presence</string>
-    <string name="discord_listen_to_metrolist">Poslušajte Metrolist</string>
+    <string name="discord_listen_to_metrolist">Poslušajte Metrolist RU Uncensored</string>
     <string name="discord_login_description">Povežite svoj Discord račun</string>
     <string name="discord_rich_presence">Rich presence</string>
     <string name="discord_state">Stanje</string>
     <string name="discord_button1_text_default">Poslušajte na YouTube Music</string>
-    <string name="discord_button2_text_default">Obiščite Metrolist</string>
+    <string name="discord_button2_text_default">Obiščite Metrolist RU Uncensored</string>
     <string name="discord_status_authorizing">Povezovanje…</string>
     <string name="discord_status_not_initialized">Ni inicializirano</string>
     <string name="discord_status_authorized">Povezano</string>
@@ -304,7 +306,7 @@
     <string name="import_error_unsupported_playlist_entries">Ta seznam predvajanja vsebuje lokalne datoteke ali neposredne povezave, do katerih Android ne more dostopati. Uvozite seznam s povezavami YouTube ali izberite lokalne datoteke v računalniku.</string>
     <string name="import_error_local_files_require_local_playlist">Lokalne zvočne datoteke je mogoče uvoziti samo v lokalni seznam predvajanja.</string>
     <string name="import_error_file_read_failed">Datoteke seznama predvajanja ni bilo mogoče prebrati. Izberite jo znova in dovolite dostop do datoteke.</string>
-    <string name="startup_error_title">Napaka pri zagonu aplikacije Metrolist</string>
+    <string name="startup_error_title">Napaka pri zagonu aplikacije Metrolist RU Uncensored</string>
     <string name="lyrics_show_translations">Prikaži prevode</string>
     <string name="artist_latest_release">Najnovejša izdaja</string>
     <string name="top_tracks">Najbolj priljubljene skladbe</string>

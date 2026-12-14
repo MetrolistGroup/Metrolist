@@ -1760,6 +1760,10 @@ class PlayerConnection(
         musicService?.player?.applyAudioPreferences()
     }
 
+    fun onUncensoredRussianSongsChanged(enabled: Boolean) {
+        musicService?.onUncensoredRussianSongsChanged(enabled)
+    }
+
     override fun currentPositionMs(): Long = musicService?.player?.getRealtimePositionMs() ?: _currentPosition.value
 
     override fun currentQueueEntry(): MusicQueueEntry? {

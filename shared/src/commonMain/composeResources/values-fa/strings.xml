@@ -212,7 +212,7 @@
     <string name="auto_load_more">ترانه‌های بیشتر رو به صورت خودکار بارگیری کن</string>
     <string name="auto_load_more_desc">درصف های مخلوطی و رادیو، به‌صورت خودکار ترانه‌های مشابه اضافه کن</string>
     <string name="auto_skip_next_on_error">بعد از خطاء پخش، به صورت خودکار به ترانه بعدی برو</string>
-    <string name="startup_error_title">خطای راه‌اندازی Metrolist</string>
+    <string name="startup_error_title">خطای راه‌اندازی Metrolist RU Uncensored</string>
     <string name="lyrics_show_translations">نمایش ترجمه‌ها</string>
     <string name="artist_latest_release">تازه‌ترین انتشار</string>
     <string name="top_tracks">برترین آهنگ‌ها</string>
@@ -594,4 +594,6 @@
     <string name="settings_resume_prompt_summary">پرسش پیش از ادامهٔ صف ذخیره‌شده هنگام شروع برنامه</string>
     <string name="settings_player_layout_summary">تغییر چیدمان جلدها و کنترل‌های پخش</string>
     <string name="settings_filter_q_summary">Q پهنا یا تشدید فیلتر انتخاب‌شده را کنترل می‌کند</string>
+    <string name="uncensored_russian_songs">آهنگ‌های روسی بدون سانسور</string>
+    <string name="uncensored_russian_songs_desc">پخش صدای موزیک‌ویدیوی رسمی بدون کلمات بی‌صداشده، زمانی که مدت آن حداکثر 3 ثانیه با قطعه آلبوم تفاوت داشته باشد</string>
 </resources>

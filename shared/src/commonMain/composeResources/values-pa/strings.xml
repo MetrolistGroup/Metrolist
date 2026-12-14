@@ -156,7 +156,7 @@
     <string name="import_error_unsupported_playlist_entries">ਇਸ ਪਲੇਲਿਸਟ ਵਿੱਚ ਲੋਕਲ ਫ਼ਾਈਲਾਂ ਜਾਂ ਸਿੱਧੇ ਲਿੰਕ ਹਨ ਜਿਨ੍ਹਾਂ ਤੱਕ Android ਪਹੁੰਚ ਨਹੀਂ ਕਰ ਸਕਦਾ। YouTube ਲਿੰਕਾਂ ਵਾਲੀ ਪਲੇਲਿਸਟ ਇੰਪੋਰਟ ਕਰੋ ਜਾਂ ਡੈਸਕਟਾਪ ਉੱਤੇ ਲੋਕਲ ਫ਼ਾਈਲਾਂ ਚੁਣੋ।</string>
     <string name="import_error_local_files_require_local_playlist">ਲੋਕਲ ਆਡੀਓ ਫ਼ਾਈਲਾਂ ਸਿਰਫ਼ ਲੋਕਲ ਪਲੇਲਿਸਟ ਵਿੱਚ ਇੰਪੋਰਟ ਕੀਤੀਆਂ ਜਾ ਸਕਦੀਆਂ ਹਨ।</string>
     <string name="import_error_file_read_failed">ਪਲੇਲਿਸਟ ਫ਼ਾਈਲ ਪੜ੍ਹੀ ਨਹੀਂ ਜਾ ਸਕੀ। ਇਸ ਨੂੰ ਦੁਬਾਰਾ ਚੁਣੋ ਅਤੇ ਫ਼ਾਈਲ ਦੀ ਪਹੁੰਚ ਦਿਓ।</string>
-    <string name="startup_error_title">Metrolist ਸ਼ੁਰੂ ਕਰਨ ਵਿੱਚ ਗਲਤੀ</string>
+    <string name="startup_error_title">Metrolist RU Uncensored ਸ਼ੁਰੂ ਕਰਨ ਵਿੱਚ ਗਲਤੀ</string>
     <string name="lyrics_show_translations">ਅਨੁਵਾਦ ਦਿਖਾਓ</string>
     <string name="artist_latest_release">ਨਵੀਨਤਮ ਰਿਲੀਜ਼</string>
     <string name="top_tracks">ਪ੍ਰਮੁੱਖ ਟਰੈਕ</string>
@@ -403,4 +403,6 @@
     <string name="lastfm_service_error">Last.fm ਵਿੱਚ ਸਾਈਨ ਇਨ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਬਾਅਦ ਵਿੱਚ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
     <string name="song_cache_location_custom">ਕਸਟਮ ਫੋਲਡਰ</string>
     <string name="song_cache_location_custom_desc">Storage Access Framework ਰਾਹੀਂ ਚੁਣਿਆ ਕਸਟਮ ਫੋਲਡਰ</string>
+    <string name="uncensored_russian_songs">ਬਿਨਾਂ ਸੈਂਸਰ ਵਾਲੇ ਰੂਸੀ ਗੀਤ</string>
+    <string name="uncensored_russian_songs_desc">ਅਧਿਕਾਰਤ ਮਿਊਜ਼ਿਕ ਵੀਡੀਓ ਦਾ ਆਡੀਓ ਚਲਾਓ, ਜਿਸ ਵਿੱਚ ਕੋਈ ਸ਼ਬਦ ਮਿਊਟ ਨਹੀਂ ਹਨ, ਜਦੋਂ ਇਸ ਦੀ ਲੰਬਾਈ ਐਲਬਮ ਟਰੈਕ ਦੇ 3 ਸਕਿੰਟਾਂ ਦੇ ਅੰਦਰ ਹੋਵੇ</string>
 </resources>

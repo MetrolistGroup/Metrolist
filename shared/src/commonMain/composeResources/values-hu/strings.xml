@@ -177,7 +177,7 @@
     <string name="import_error_unsupported_playlist_entries">Ez a lejátszási lista olyan helyi fájlokat vagy közvetlen hivatkozásokat tartalmaz, amelyekhez az Android nem fér hozzá. Importálj YouTube-hivatkozásokat tartalmazó listát, vagy válaszd ki a helyi fájlokat asztali gépen.</string>
     <string name="import_error_local_files_require_local_playlist">Helyi hangfájlok csak helyi lejátszási listába importálhatók.</string>
     <string name="import_error_file_read_failed">A lejátszási lista fájlja nem olvasható. Válaszd ki újra, és engedélyezd a fájl elérését.</string>
-    <string name="startup_error_title">Hiba a Metrolist indításakor</string>
+    <string name="startup_error_title">Hiba a Metrolist RU Uncensored indításakor</string>
     <string name="lyrics_show_translations">Fordítások megjelenítése</string>
     <string name="artist_latest_release">Legújabb kiadvány</string>
     <string name="top_tracks">Legnépszerűbb számok</string>
@@ -504,4 +504,6 @@
     <string name="settings_resume_prompt_summary">Kérdezzen rá a mentett sor folytatására az alkalmazás indításakor</string>
     <string name="settings_player_layout_summary">Módosítsd a borítók és a lejátszásvezérlők elrendezését</string>
     <string name="settings_filter_q_summary">A Q a kiválasztott szűrő szélességét vagy rezonanciáját szabályozza</string>
+    <string name="uncensored_russian_songs">Cenzúrázatlan orosz dalok</string>
+    <string name="uncensored_russian_songs_desc">A hivatalos videóklip hangjának lejátszása lenémított szavak nélkül, ha a hossza legfeljebb 3 másodperccel tér el az albumverziótól</string>
 </resources>

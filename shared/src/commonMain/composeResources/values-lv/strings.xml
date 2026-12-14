@@ -5,7 +5,7 @@
     <string name="import_error_unsupported_playlist_entries">Šajā atskaņošanas sarakstā ir lokāli faili vai tiešas saites, kam Android nevar piekļūt. Importējiet sarakstu ar YouTube saitēm vai izvēlieties lokālos failus datorā.</string>
     <string name="import_error_local_files_require_local_playlist">Lokālus audiofailus var importēt tikai lokālā atskaņošanas sarakstā.</string>
     <string name="import_error_file_read_failed">Neizdevās nolasīt atskaņošanas saraksta failu. Izvēlieties to vēlreiz un piešķiriet piekļuvi failam.</string>
-    <string name="startup_error_title">Metrolist palaišanas kļūda</string>
+    <string name="startup_error_title">Metrolist RU Uncensored palaišanas kļūda</string>
     <string name="lyrics_show_translations">Rādīt tulkojumus</string>
     <string name="artist_latest_release">Jaunākais izdevums</string>
     <string name="top_tracks">Populārākie ieraksti</string>
@@ -264,4 +264,6 @@
     <string name="lyrics_timing_word_synced">Pa vārdiem sinhronizēti dziesmu vārdi</string>
     <string name="song_cache_location_custom">Pielāgota mape</string>
     <string name="song_cache_location_custom_desc">Pielāgota mape, kas atlasīta, izmantojot Storage Access Framework</string>
+    <string name="uncensored_russian_songs">Necenzētas krievu dziesmas</string>
+    <string name="uncensored_russian_songs_desc">Atskaņot oficiālā mūzikas videoklipa audio bez apklusinātiem vārdiem, ja tā garums no albuma ieraksta atšķiras ne vairāk kā par 3 sekundēm</string>
 </resources>

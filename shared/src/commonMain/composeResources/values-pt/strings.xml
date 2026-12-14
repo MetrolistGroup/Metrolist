@@ -236,6 +236,8 @@
     <string name="hide_explicit_desc">Ocultar músicas explícitas da navegação, pesquisa e reprodução</string>
     <string name="explicit_only">Mostrar apenas músicas explícitas</string>
     <string name="explicit_only_desc">Ocultar músicas que não estão marcadas como explícitas</string>
+    <string name="uncensored_russian_songs">Músicas russas sem censura</string>
+    <string name="uncensored_russian_songs_desc">Reproduzir o áudio do videoclipe oficial, sem palavras silenciadas, quando a duração estiver a 3 segundos ou menos da faixa do álbum</string>
     <string name="action_backup">Efetuar cópia de segurança</string>
     <string name="action_restore">Restaurar</string>
     <string name="backup_create_success">Cópia de segurança criada</string>
@@ -258,15 +260,15 @@
     <string name="open_github_profile">Abrir perfil do GitHub</string>
     <string name="sponsor_developer">Patrocinar o desenvolvedor</string>
     <string name="credits_license_name">Licença</string>
-    <string name="credits_license_desc">O Metrolist está licenciado sobre a licença GPL-3.0.</string>
+    <string name="credits_license_desc">O Metrolist RU Uncensored está licenciado sobre a licença GPL-3.0.</string>
     <string name="devmode_already_active" translatable="true">Devmode já está ativado</string>
     <string name="discord_enable_rich_presence">Ativar Discord Rich Presence</string>
-    <string name="discord_listen_to_metrolist">Ouvir Metrolist</string>
+    <string name="discord_listen_to_metrolist">Ouvir Metrolist RU Uncensored</string>
     <string name="discord_login_description">Conecta a tua conta do Discord</string>
     <string name="discord_rich_presence">Rich Presence</string>
     <string name="discord_state">Estado</string>
     <string name="discord_button1_text_default">Ouvir no YouTube Music</string>
-    <string name="discord_button2_text_default">Visitar o Metrolist</string>
+    <string name="discord_button2_text_default">Visitar o Metrolist RU Uncensored</string>
     <string name="discord_status_authorizing">Autorizando…</string>
     <string name="discord_status_not_initialized">Não inicializado</string>
     <string name="discord_status_authorized">Autorizado</string>
@@ -302,7 +304,7 @@
     <string name="settings_open_supported_links_title">Abrir ligações suportadas</string>
     <string name="settings_updates_title">Atualizações</string>
     <string name="settings_updates_available_description">Uma nova atualização do Metrolist está disponível</string>
-    <string name="settings_about_title">Sobre o Metrolist</string>
+    <string name="settings_about_title">Sobre o Metrolist RU Uncensored</string>
     <string name="settings_search_placeholder">Pesquisar definições</string>
     <string name="settings_search_no_results">Sem definições encontradas</string>
     <string name="settings_search_no_results_desc">Sem correspondências para %1$s</string>
@@ -579,7 +581,7 @@
     <string name="device_connect_summary">Ligue dispositivos na sua rede que tenham sessão iniciada na mesma conta. Encriptado (ECDH + AES-GCM).</string>
     <string name="lastfm_enable_description">Scroblar faixas reproduzidas para a tua conta do Last.fm</string>
     <string name="lastfm_connect_description">Coloca as tuas credenciais do Last.fm para ativar o scrobbling</string>
-    <string name="startup_error_title">Erro ao iniciar o Metrolist</string>
+    <string name="startup_error_title">Erro ao iniciar o Metrolist RU Uncensored</string>
     <string name="lyrics_show_translations">Mostrar traduções</string>
     <string name="artist_latest_release">Lançamento mais recente</string>
     <string name="top_tracks">Faixas mais populares</string>

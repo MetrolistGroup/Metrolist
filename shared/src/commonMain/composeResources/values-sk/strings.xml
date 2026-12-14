@@ -232,6 +232,8 @@
     <string name="hide_explicit_desc">Skryť skladby s explicitným obsahom pri prehliadaní, vyhľadávaní a prehrávaní</string>
     <string name="explicit_only">Zobraziť iba explicitné skladby</string>
     <string name="explicit_only_desc">Skryť skladby, ktoré nie sú označené ako explicitné</string>
+    <string name="uncensored_russian_songs">Necenzurované ruské skladby</string>
+    <string name="uncensored_russian_songs_desc">Prehrávať zvuk oficiálneho hudobného videa bez stlmených slov, ak sa jeho dĺžka líši od albumovej verzie najviac o 3 sekundy</string>
     <string name="action_backup">Zálohovať</string>
     <string name="action_restore">Obnoviť</string>
     <string name="backup_create_success">Záloha bola vytvorená</string>
@@ -254,15 +256,15 @@
     <string name="open_github_profile">Otvoriť profil na GitHube</string>
     <string name="sponsor_developer">Podporiť vývojára</string>
     <string name="credits_license_name">Licencia</string>
-    <string name="credits_license_desc">Metrolist je licencovaný pod licenciou GPL-3.0</string>
+    <string name="credits_license_desc">Metrolist RU Uncensored je licencovaný pod licenciou GPL-3.0</string>
     <string name="devmode_already_active" translatable="true">Režim vývojára je už aktívny</string>
     <string name="discord_enable_rich_presence">Zapnúť Discord Rich Presence</string>
-    <string name="discord_listen_to_metrolist">Vypočujte si Metrolist</string>
+    <string name="discord_listen_to_metrolist">Vypočujte si Metrolist RU Uncensored</string>
     <string name="discord_login_description">Prepojte svoj Discord účet</string>
     <string name="discord_rich_presence">Rich Presence</string>
     <string name="discord_state">Stav</string>
     <string name="discord_button1_text_default">Počúvajte na YouTube Music</string>
-    <string name="discord_button2_text_default">Navštívte Metrolist</string>
+    <string name="discord_button2_text_default">Navštívte Metrolist RU Uncensored</string>
     <string name="discord_status_authorizing">Prebieha autorizácia…</string>
     <string name="discord_status_not_initialized">Neinicializované</string>
     <string name="discord_status_authorized">Autorizované</string>
@@ -289,7 +291,7 @@
     <string name="settings_open_supported_links_title">Otvoriť podporované odkazy</string>
     <string name="settings_updates_title">Aktualizácie</string>
     <string name="settings_updates_available_description">K dispozícii je nová aktualizácia služby Metrolist</string>
-    <string name="settings_about_title">O Metrolist</string>
+    <string name="settings_about_title">O Metrolist RU Uncensored</string>
     <string name="settings_search_placeholder">Hľadať v nastaveniach</string>
     <string name="settings_search_no_results">Nenašli sa žiadne nastavenia</string>
     <string name="settings_search_no_results_desc">Žiadne zhody pre %1$s</string>
@@ -369,7 +371,7 @@
     <string name="lyrics_timing_line_synced">Text synchronizovaný po riadkoch</string>
     <string name="lyrics_timing_word_synced">Text synchronizovaný po slovách</string>
     <string name="device_connect_account_mismatch">Iný účet</string>
-    <string name="side_menu_welcome">Vítaj v Metrolist</string>
+    <string name="side_menu_welcome">Vítaj v Metrolist RU Uncensored</string>
     <string name="add">Pridaj</string>
     <string name="add_a_song">Pridaj skladbu</string>
     <string name="added_song">Pridané: %1$s</string>
@@ -490,7 +492,7 @@
     <string name="spotify_track_limit_warning">Import zo Spotify je obmedzený na prvých 5 000 skladieb v každom playliste.</string>
     <string name="backup_restore_busy">Pracujem…</string>
     <string name="lyrics_alignment">Zarovnanie textu piesne</string>
-    <string name="startup_error_title">Chyba pri spustení aplikácie Metrolist</string>
+    <string name="startup_error_title">Chyba pri spustení aplikácie Metrolist RU Uncensored</string>
     <string name="lyrics_show_translations">Preklady</string>
     <string name="top_tracks">Najobľúbenejšie skladby</string>
     <string name="subscribers">Odberatelia</string>
@@ -924,7 +926,7 @@
     <string name="recognition_history_earlier">Skôr</string>
     <string name="no_recognized_songs_hint">Skladby, ktoré rozpoznáte, sa zobrazia tu.</string>
     <string name="recognition_listening_hint">Podržte telefón blízko hudby</string>
-    <string name="play_on_app">Hrať na Metroliste</string>
+    <string name="play_on_app">Hrať v Metrolist RU Uncensored</string>
     <string name="try_again">Skúste to znova</string>
     <string name="playlist_order_original">Poradie playlistu</string>
     <string name="lyrics_share_content_scale">Mierka obsahu: %1$d\u0025</string>

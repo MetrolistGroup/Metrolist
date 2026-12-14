@@ -171,7 +171,7 @@
     <string name="import_error_unsupported_playlist_entries">Danh sách phát này chứa tệp cục bộ hoặc liên kết trực tiếp mà Android không thể truy cập. Hãy nhập danh sách phát có liên kết YouTube hoặc chọn tệp cục bộ trên máy tính.</string>
     <string name="import_error_local_files_require_local_playlist">Chỉ có thể nhập tệp âm thanh cục bộ vào danh sách phát cục bộ.</string>
     <string name="import_error_file_read_failed">Không thể đọc tệp danh sách phát. Hãy chọn lại và cấp quyền truy cập tệp.</string>
-    <string name="startup_error_title">Lỗi khởi động Metrolist</string>
+    <string name="startup_error_title">Lỗi khởi động Metrolist RU Uncensored</string>
     <string name="lyrics_show_translations">Hiển thị bản dịch</string>
     <string name="artist_latest_release">Bản phát hành mới nhất</string>
     <string name="top_tracks">Bản nhạc hàng đầu</string>
@@ -626,6 +626,8 @@
     <string name="hide_explicit_desc">Ẩn bài hát có nội dung nhạy cảm khỏi duyệt, tìm kiếm và phát</string>
     <string name="explicit_only">Chỉ bài hát có nội dung nhạy cảm</string>
     <string name="explicit_only_desc">Ẩn các bài hát không được đánh dấu nội dung nhạy cảm</string>
+    <string name="uncensored_russian_songs">Bài hát tiếng Nga không kiểm duyệt</string>
+    <string name="uncensored_russian_songs_desc">Phát âm thanh từ video ca nhạc chính thức không bị tắt tiếng từ ngữ khi thời lượng chênh lệch không quá 3 giây so với bản album</string>
     <string name="bottom_sheet_pane_title">Bảng dưới</string>
     <string name="credits_android_lead">Lập trình viên Android chính</string>
     <string name="credits_desktop_lead">Lập trình viên desktop chính</string>
@@ -642,18 +644,18 @@
     <string name="open_github_profile">Mở trang GitHub</string>
     <string name="sponsor_developer">Tài trợ cho lập trình viên</string>
     <string name="credits_license_name">Giấy phép</string>
-    <string name="credits_license_desc">Metrolist được cấp phép theo GPL-3.0</string>
+    <string name="credits_license_desc">Metrolist RU Uncensored được cấp phép theo GPL-3.0</string>
     <string name="credits_collaborators_section">Cộng tác viên</string>
     <string name="credits_leads_section">Trưởng nhóm</string>
     <string name="credits_creator_section">Người tạo</string>
     <string name="devmode_already_active" translatable="true">Chế độ nhà phát triển đã được bật</string>
     <string name="discord_enable_rich_presence">Discord Rich Presence</string>
-    <string name="discord_listen_to_metrolist">Nghe Metrolist</string>
+    <string name="discord_listen_to_metrolist">Nghe Metrolist RU Uncensored</string>
     <string name="discord_login_description">Kết nối tài khoản Discord của bạn</string>
     <string name="discord_rich_presence">Rich presence</string>
     <string name="discord_state">Trạng thái</string>
     <string name="discord_button1_text_default">Nghe trên YouTube Music</string>
-    <string name="discord_button2_text_default">Truy cập Metrolist</string>
+    <string name="discord_button2_text_default">Truy cập Metrolist RU Uncensored</string>
     <string name="discord_status_authorizing">Đang ủy quyền…</string>
     <string name="discord_status_not_initialized">Chưa khởi tạo</string>
     <string name="discord_status_authorized">Đã ủy quyền</string>
@@ -697,7 +699,7 @@
     <string name="settings_open_supported_links_title">Mở liên kết được hỗ trợ</string>
     <string name="settings_updates_title">Cập nhật</string>
     <string name="settings_updates_available_description">Đã có bản cập nhật Metrolist mới</string>
-    <string name="settings_about_title">Giới thiệu Metrolist</string>
+    <string name="settings_about_title">Giới thiệu Metrolist RU Uncensored</string>
     <string name="devtools_render_backend">Nền tảng kết xuất</string>
     <string name="devtools_render_backend_description">Thay đổi có hiệu lực sau khi khởi động lại. Ghi đè API kết xuất của môi trường và JVM được ưu tiên. Skiko có thể chuyển sang phương án khác nếu nền tảng đã chọn không khởi tạo được.</string>
     <string name="devtools_render_backend_auto">Tự động</string>
@@ -1062,7 +1064,7 @@
     <string name="device_connect_device_type_and_model">%1$s · %2$s</string>
     <string name="device_connect_picker_title">Kết nối với thiết bị</string>
     <string name="device_connect_available">Khả dụng</string>
-    <string name="side_menu_welcome">Chào mừng đến với Metrolist</string>
+    <string name="side_menu_welcome">Chào mừng đến với Metrolist RU Uncensored</string>
     <string name="action_cannot_be_undone">Không thể hoàn tác thao tác này.</string>
     <string name="add">Thêm</string>
     <string name="add_a_song">Thêm bài hát</string>
@@ -1575,7 +1577,7 @@
     <string name="play_pause">Phát/tạm dừng</string>
     <string name="next">Tiếp</string>
     <string name="not_playing">Không có bài hát đang phát</string>
-    <string name="tap_to_play">Chạm để mở Metrolist</string>
+    <string name="tap_to_play">Chạm để mở Metrolist RU Uncensored</string>
     <string name="widget_description">Tiện ích trình phát nhạc với điều khiển phát</string>
     <string name="turntable_widget_description">Tiện ích ảnh bìa tròn với điều khiển phát</string>
     <string name="widget_turntable">Mâm đĩa than</string>
@@ -1794,7 +1796,7 @@
     <string name="menu_keyboard_shortcuts">Phím tắt</string>
     <string name="menu_application_logs">Nhật ký ứng dụng</string>
     <string name="menu_report_issue">Báo cáo sự cố…</string>
-    <string name="menu_about_metrolist">Giới thiệu Metrolist</string>
+    <string name="menu_about_metrolist">Giới thiệu Metrolist RU Uncensored</string>
     <string name="menu_song">Bài hát</string>
     <string name="menu_stop">Dừng</string>
     <string name="menu_go_to_current_song">Đến bài hát hiện tại</string>
@@ -2261,7 +2263,7 @@
     <string name="no_match_found">Không tìm thấy kết quả</string>
     <string name="recognition_error">Lỗi nhận diện</string>
     <string name="try_again">Thử lại</string>
-    <string name="play_on_app">Phát trong Metrolist</string>
+    <string name="play_on_app">Phát trong Metrolist RU Uncensored</string>
     <string name="re_listen">Nghe lại</string>
     <string name="stands_with_palestine">Dự án này ủng hộ Palestine</string>
     <string name="about_play_favorite_song">Bạn có muốn phát bài hát yêu thích của họ không?</string>

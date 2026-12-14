@@ -230,6 +230,8 @@
     <string name="hide_explicit_desc">Piilota sopimattomat kappaleet hausta, selausnäkymistä ja toistosta</string>
     <string name="explicit_only">Vain sopimattomat kappaleet</string>
     <string name="explicit_only_desc">Piilottaa kappaleet, joita ei ole merkitty sopimattomiksi</string>
+    <string name="uncensored_russian_songs">Sensuroimattomat venäläiset kappaleet</string>
+    <string name="uncensored_russian_songs_desc">Toista virallisen musiikkivideon ääni ilman mykistettyjä sanoja, kun sen kesto on enintään 3 sekunnin päässä albumikappaleesta</string>
     <string name="action_backup">Varmuuskopioi</string>
     <string name="action_restore">Palauta</string>
     <string name="backup_create_success">Varmuuskopio luotu</string>
@@ -252,15 +254,15 @@
     <string name="open_github_profile">GitHub-profiili</string>
     <string name="sponsor_developer">Sponsoroi kehittäjää</string>
     <string name="credits_license_name">Lisenssi</string>
-    <string name="credits_license_desc">Metrolist on GPL-3.0-lisenssin alainen.</string>
+    <string name="credits_license_desc">Metrolist RU Uncensored on GPL-3.0-lisenssin alainen.</string>
     <string name="devmode_already_active" translatable="true">Kehittäjätila on jo käytössä</string>
     <string name="discord_enable_rich_presence">Discord Rich Presence</string>
-    <string name="discord_listen_to_metrolist">Kuuntele Metrolistillä</string>
+    <string name="discord_listen_to_metrolist">Kuuntele sovelluksessa Metrolist RU Uncensored</string>
     <string name="discord_login_description">Yhdistä Discord-tilisi</string>
     <string name="discord_rich_presence">Rich presence</string>
     <string name="discord_state">Tila</string>
     <string name="discord_button1_text_default">Kuuntele Youtube Musicissa</string>
-    <string name="discord_button2_text_default">Vieraile Metrolistin sivuilla</string>
+    <string name="discord_button2_text_default">Avaa Metrolist RU Uncensored</string>
     <string name="discord_status_authorizing">Valtuutetaan…</string>
     <string name="discord_status_not_initialized">Ei aloitettu</string>
     <string name="discord_status_authorized">Valtuutettu</string>
@@ -296,7 +298,7 @@
     <string name="settings_open_supported_links_title">Avaa tuetut linkit</string>
     <string name="settings_updates_title">Päivitykset</string>
     <string name="settings_updates_available_description">Uusi päivitys on saatavilla</string>
-    <string name="settings_about_title">Tietoja Metrolististä</string>
+    <string name="settings_about_title">Tietoja: Metrolist RU Uncensored</string>
     <string name="settings_search_placeholder">Hae asetuksista</string>
     <string name="settings_search_no_results">Asetuksia ei löytynyt</string>
     <string name="settings_search_no_results_desc">Haulla %1$s ei löytynyt mitään</string>
@@ -597,7 +599,7 @@
     <string name="device_connect_rescan">Etsi uudestaan</string>
     <string name="device_connect_account_mismatch">Eri tili</string>
     <string name="device_connect_grant_permission">Myönnä lupa</string>
-    <string name="side_menu_welcome">Tervetuloa Metrolistiin</string>
+    <string name="side_menu_welcome">Tervetuloa: Metrolist RU Uncensored</string>
     <string name="action_cannot_be_undone">Tätä toimintoa ei voi peruuttaa.</string>
     <string name="add">Lisää</string>
     <string name="add_a_song">Lisää kappale</string>
@@ -1123,7 +1125,7 @@
     <string name="subtitle_text_size">Tekstitysten fonttikoko</string>
     <string name="album_art">Kansikuvat</string>
     <string name="previous">Edellinen</string>
-    <string name="tap_to_play">Klikkaa avataksesi Metrolistin</string>
+    <string name="tap_to_play">Avaa Metrolist RU Uncensored napauttamalla</string>
     <string name="play_pause">Toista/pysäytä</string>
     <string name="next">Seuraava</string>
     <string name="widget_turntable">Levylautanen</string>
@@ -1252,7 +1254,7 @@
     <string name="add_to_queue_desc">Lisää jonon loppuun</string>
     <string name="listen_together_error">Yhteysongelma</string>
     <string name="lyrics_offset">Sanoitusten poikkeama</string>
-    <string name="startup_error_title">Metrolistin käynnistysvirhe</string>
+    <string name="startup_error_title">Metrolist RU Uncensored: käynnistysvirhe</string>
     <string name="top_tracks">Suosikkikappaleet</string>
     <string name="device_connect_signed_out_pairing">Et ole kirjautunut: Vertaa kahden laitteen liittämiskoodeja ennen hyväksymistä</string>
     <string name="device_connect_pair">Yhdistä</string>
@@ -1384,7 +1386,7 @@
     <string name="menu_keyboard_shortcuts">Pikanäppäimet</string>
     <string name="menu_application_logs">Sovelluslokit</string>
     <string name="menu_report_issue">Ilmoita ongelmasta…</string>
-    <string name="menu_about_metrolist">Tietoja Metrolististä</string>
+    <string name="menu_about_metrolist">Tietoja: Metrolist RU Uncensored</string>
     <string name="menu_song">Kappale</string>
     <string name="menu_stop">Pysäytä</string>
     <string name="menu_go_to_current_song">Siirry nykyiseen kappaleeseen</string>
@@ -2109,7 +2111,7 @@
     <string name="no_match_found">Vastaavuuksia ei löytynyt</string>
     <string name="recognition_error">Tunnistusvirhe</string>
     <string name="try_again">Yritä uudelleen</string>
-    <string name="play_on_app">Toista Metrolistillä</string>
+    <string name="play_on_app">Toista sovelluksessa Metrolist RU Uncensored</string>
     <string name="re_listen">Nauhoita uudelleen</string>
     <string name="stands_with_palestine">Tämä projekti tukee Palestiinaa</string>
     <string name="recognition_match_found">Vastaavuus löydettiin</string>

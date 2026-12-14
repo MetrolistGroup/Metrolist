@@ -248,7 +248,7 @@
     <string name="credits_license_name">Licenca</string>
     <string name="discord_rich_presence">Bogata prisutnost</string>
     <string name="discord_state">Status</string>
-    <string name="discord_button2_text_default">Poseti Metrolist</string>
+    <string name="discord_button2_text_default">Poseti Metrolist RU Uncensored</string>
     <string name="discord_status_authorizing">Autorizuje se…</string>
     <string name="discord_status_not_initialized">Nije inicijalizovano</string>
     <string name="discord_status_authorized">Autorizovano</string>
@@ -258,7 +258,7 @@
     <string name="settings_playback">Reprodukcija</string>
     <string name="settings_content_title">Sadržaj</string>
     <string name="settings_updates_title">Ažuriranja</string>
-    <string name="settings_about_title">O Metrolist-u</string>
+    <string name="settings_about_title">O aplikaciji Metrolist RU Uncensored</string>
     <string name="settings_search_placeholder">Pretraži podešavanja</string>
     <string name="back">Nazad</string>
     <string name="appearance_title">Izgled</string>
@@ -826,7 +826,7 @@
     <string name="device_connect_available">Dostupno</string>
     <string name="credits_creator">Kreator Metrolist-a</string>
     <string name="settings_color_hex">Hex boja</string>
-    <string name="startup_error_title">Грешка при покретању апликације Metrolist</string>
+    <string name="startup_error_title">Грешка при покретању апликације Metrolist RU Uncensored</string>
     <string name="lyrics_show_translations">Prikaži prevode</string>
     <string name="top_tracks">Најпопуларније нумере</string>
     <plurals name="song_count">
@@ -1149,19 +1149,21 @@
     <string name="hide_explicit_desc">Ne prikazuj eksplicitne pesme u pregledu, pretrazi i reprodukciji</string>
     <string name="explicit_only">Samo eksplicitne pesme</string>
     <string name="explicit_only_desc">Prikaži samo pesme označene kao eksplicitne</string>
+    <string name="uncensored_russian_songs">Necenzurisane ruske pesme</string>
+    <string name="uncensored_russian_songs_desc">Reprodukuj zvuk zvaničnog muzičkog spota bez utišanih reči kada se trajanje razlikuje najviše 3 sekunde od pesme sa albuma</string>
     <string name="bottom_sheet_pane_title">Donji panel</string>
     <string name="credits_android_lead">Vodeći Android programer</string>
     <string name="credits_desktop_lead">Vodeći desktop programer</string>
     <string name="credits_multiplatform_developer">Multiplatformski programer</string>
     <string name="credits_lyrics_ui_services">Interfejs za tekstove pesama i servisi</string>
     <string name="open_github_profile">Otvori GitHub profil</string>
-    <string name="credits_license_desc">Metrolist je licenciran pod GPL-3.0</string>
+    <string name="credits_license_desc">Metrolist RU Uncensored je licenciran pod GPL-3.0</string>
     <string name="credits_collaborators_section">Saradnici</string>
     <string name="credits_leads_section">Vodiči</string>
     <string name="credits_creator_section">Autor</string>
     <string name="devmode_already_active" translatable="true">Režim za programere je već uključen</string>
     <string name="discord_enable_rich_presence">Discord Rich Presence</string>
-    <string name="discord_listen_to_metrolist">Slušaj Metrolist</string>
+    <string name="discord_listen_to_metrolist">Slušaj Metrolist RU Uncensored</string>
     <string name="discord_login_description">Poveži svoj Discord nalog</string>
     <string name="discord_button1_text_default">Slušaj na YouTube Music-u</string>
     <string name="discord_error_denied">Discord je odbio autorizaciju.</string>

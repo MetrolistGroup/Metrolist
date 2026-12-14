@@ -222,7 +222,7 @@
     <string name="import_error_unsupported_playlist_entries">এই প্লেলিস্টে এমন স্থানীয় ফাইল বা সরাসরি লিংক আছে যা Android ব্যবহার করতে পারে না। YouTube লিংকসহ একটি প্লেলিস্ট আমদানি করুন, অথবা ডেস্কটপে স্থানীয় ফাইলগুলো বেছে নিন।</string>
     <string name="import_error_local_files_require_local_playlist">স্থানীয় অডিও ফাইল শুধু স্থানীয় প্লেলিস্টে আমদানি করা যায়।</string>
     <string name="import_error_file_read_failed">প্লেলিস্ট ফাইলটি পড়া যায়নি। আবার ফাইলটি বেছে নিয়ে প্রবেশাধিকার দিন।</string>
-    <string name="startup_error_title">Metrolist চালু করতে ত্রুটি</string>
+    <string name="startup_error_title">Metrolist RU Uncensored চালু করতে ত্রুটি</string>
     <string name="lyrics_show_translations">অনুবাদ দেখান</string>
     <string name="artist_latest_release">সর্বশেষ প্রকাশনা</string>
     <string name="top_tracks">সেরা ট্র্যাক</string>
@@ -482,4 +482,6 @@
     <string name="lastfm_service_error">Last.fm-এ সাইন ইন করা যাচ্ছে না। অনুগ্রহ করে পরে আবার চেষ্টা করুন।</string>
     <string name="song_cache_location_custom">কাস্টম ফোল্ডার</string>
     <string name="song_cache_location_custom_desc">Storage Access Framework-এর মাধ্যমে নির্বাচিত কাস্টম ফোল্ডার</string>
+    <string name="uncensored_russian_songs">সেন্সরবিহীন রুশ গান</string>
+    <string name="uncensored_russian_songs_desc">অফিশিয়াল মিউজিক ভিডিওর অডিও চালান, যেখানে কোনো শব্দ মিউট করা নেই, যদি এর দৈর্ঘ্য অ্যালবাম ট্র্যাকের 3 সেকেন্ডের মধ্যে হয়</string>
 </resources>

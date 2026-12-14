@@ -233,6 +233,8 @@
     <string name="hide_explicit_desc">Amaga cançons explícites de la navegació, la cerca i la reproducció</string>
     <string name="explicit_only">Mostra només cançons explícites</string>
     <string name="explicit_only_desc">Amaga les cançons que no estan marcades com a explícites</string>
+    <string name="uncensored_russian_songs">Cançons russes sense censura</string>
+    <string name="uncensored_russian_songs_desc">Reprodueix l'àudio del videoclip oficial, sense paraules silenciades, quan la durada difereixi en 3 segons o menys respecte a la pista de l'àlbum</string>
     <string name="action_backup">Fes una còpia de seguretat</string>
     <string name="action_restore">Restaura</string>
     <string name="backup_create_success">S’ha creat la còpia de seguretat</string>
@@ -255,15 +257,15 @@
     <string name="open_github_profile">Obre el perfil de GitHub</string>
     <string name="sponsor_developer">Patrocina el desenvolupador</string>
     <string name="credits_license_name">Llicència</string>
-    <string name="credits_license_desc">Metrolist està sota la llicència GPL-3.0.</string>
+    <string name="credits_license_desc">Metrolist RU Uncensored està sota la llicència GPL-3.0.</string>
     <string name="devmode_already_active" translatable="true">El mode de desenvolupament ja està activat</string>
     <string name="discord_enable_rich_presence">Discord Rich Presence</string>
-    <string name="discord_listen_to_metrolist">Escolta Metrolist</string>
+    <string name="discord_listen_to_metrolist">Escolta Metrolist RU Uncensored</string>
     <string name="discord_login_description">Connecta el teu compte de Discord</string>
     <string name="discord_rich_presence">Rich Presence</string>
     <string name="discord_state">Estat</string>
     <string name="discord_button1_text_default">Escolta a YouTube Music</string>
-    <string name="discord_button2_text_default">Visita Metrolist</string>
+    <string name="discord_button2_text_default">Visita Metrolist RU Uncensored</string>
     <string name="discord_status_authorizing">Autoritzant…</string>
     <string name="discord_status_not_initialized">No inicialitzat</string>
     <string name="discord_status_authorized">Autoritzat</string>
@@ -299,7 +301,7 @@
     <string name="settings_open_supported_links_title">Obre enllaços compatibles</string>
     <string name="settings_updates_title">Actualitzacions</string>
     <string name="settings_updates_available_description">Hi ha una nova actualització de Metrolist disponible</string>
-    <string name="settings_about_title">Quant a Metrolist</string>
+    <string name="settings_about_title">Quant a Metrolist RU Uncensored</string>
     <string name="settings_search_placeholder">Cerca als paràmetres</string>
     <string name="settings_search_no_results">No s’han trobat paràmetres</string>
     <string name="settings_search_no_results_desc">No s’han trobat coincidències per %1$s</string>
@@ -603,7 +605,7 @@
     <string name="device_connect_rescan">Torna a cercar</string>
     <string name="device_connect_account_mismatch">Compte diferent</string>
     <string name="device_connect_grant_permission">Concedir permís</string>
-    <string name="side_menu_welcome">Benvingut a Metrolist</string>
+    <string name="side_menu_welcome">Benvingut a Metrolist RU Uncensored</string>
     <string name="action_cannot_be_undone">Aquesta acció no es pot desfer.</string>
     <string name="add">Afegeix</string>
     <string name="add_a_song">Afegeix una cançó</string>
@@ -1115,7 +1117,7 @@
     <string name="play_pause">Reproduir/Pausa</string>
     <string name="next">Següent</string>
     <string name="not_playing">Cap cançó en reproducció</string>
-    <string name="tap_to_play">Toca per obrir Metrolist</string>
+    <string name="tap_to_play">Toca per obrir Metrolist RU Uncensored</string>
     <string name="widget_description">Giny de reproductor de música amb controls de reproducció</string>
     <string name="turntable_widget_description">Giny circular d’imatge de portada amb controls de reproducció</string>
     <string name="widget_music_player">Reproductor de música</string>
@@ -1356,7 +1358,7 @@
     <string name="menu_keyboard_shortcuts">Dreceres de teclat</string>
     <string name="menu_application_logs">Registres de l’aplicació</string>
     <string name="menu_report_issue">Informa d’un problema…</string>
-    <string name="menu_about_metrolist">Quant a Metrolist</string>
+    <string name="menu_about_metrolist">Quant a Metrolist RU Uncensored</string>
     <string name="menu_song">Cançó</string>
     <string name="menu_stop">Atura</string>
     <string name="menu_go_to_current_song">Ves a la cançó actual</string>
@@ -1723,7 +1725,7 @@
     <string name="import_error_no_library_matches">No s’han pogut associar cap pista a la biblioteca de música</string>
     <string name="import_error_generic">Importació fallida</string>
     <string name="import_source_youtube_music">YouTube Music</string>
-    <string name="startup_error_title">Error d’inici de Metrolist</string>
+    <string name="startup_error_title">Error d’inici de Metrolist RU Uncensored</string>
     <string name="video_viewer">Visor de vídeo</string>
     <string name="subtitles">Subtítols</string>
     <string name="open_miniplayer">Obre el miniplay</string>
@@ -2021,7 +2023,7 @@
     <string name="no_match_found">No s’ha trobat cap coincidència</string>
     <string name="recognition_error">Error de reconeixement</string>
     <string name="try_again">Torna-ho a intentar</string>
-    <string name="play_on_app">Reprodueix a Metrolist</string>
+    <string name="play_on_app">Reprodueix a Metrolist RU Uncensored</string>
     <string name="re_listen">Reescolta</string>
     <string name="stands_with_palestine">Aquest projecte es solidaritza amb Palestina</string>
     <string name="recognition_match_found">Coincidència trobada</string>

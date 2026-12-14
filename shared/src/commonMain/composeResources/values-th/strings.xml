@@ -171,7 +171,7 @@
     <string name="import_error_unsupported_playlist_entries">เพลย์ลิสต์นี้มีไฟล์ในเครื่องหรือลิงก์โดยตรงที่ Android เข้าถึงไม่ได้ โปรดนำเข้าเพลย์ลิสต์ที่มีลิงก์ YouTube หรือเลือกไฟล์ในเครื่องบนเดสก์ท็อป</string>
     <string name="import_error_local_files_require_local_playlist">ไฟล์เสียงในเครื่องสามารถนำเข้าได้เฉพาะในเพลย์ลิสต์ในเครื่องเท่านั้น</string>
     <string name="import_error_file_read_failed">ไม่สามารถอ่านไฟล์เพลย์ลิสต์ได้ โปรดเลือกอีกครั้งและอนุญาตการเข้าถึงไฟล์</string>
-    <string name="startup_error_title">ข้อผิดพลาดในการเริ่มต้น Metrolist</string>
+    <string name="startup_error_title">ข้อผิดพลาดในการเริ่มต้น Metrolist RU Uncensored</string>
     <string name="lyrics_show_translations">แสดงคำแปล</string>
     <string name="artist_latest_release">ผลงานล่าสุด</string>
     <string name="top_tracks">เพลงยอดนิยม</string>
@@ -499,4 +499,6 @@
     <string name="new_releases">เวอร์ชั่นใหม่</string>
     <string name="podcasts_for_you">พอดแคสต์สำหรับคุณ</string>
     <string name="recap">สรุป</string>
+    <string name="uncensored_russian_songs">เพลงรัสเซียแบบไม่เซ็นเซอร์</string>
+    <string name="uncensored_russian_songs_desc">เล่นเสียงจากมิวสิกวิดีโออย่างเป็นทางการที่ไม่มีการปิดเสียงคำ เมื่อความยาวต่างจากแทร็กในอัลบั้มไม่เกิน 3 วินาที</string>
 </resources>

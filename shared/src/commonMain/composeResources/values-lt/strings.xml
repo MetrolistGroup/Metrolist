@@ -5,7 +5,7 @@
     <string name="import_error_unsupported_playlist_entries">Šiame grojaraštyje yra vietinių failų arba tiesioginių nuorodų, kurių „Android“ negali pasiekti. Importuokite grojaraštį su „YouTube“ nuorodomis arba pasirinkite vietinius failus kompiuteryje.</string>
     <string name="import_error_local_files_require_local_playlist">Vietinius garso failus galima importuoti tik į vietinį grojaraštį.</string>
     <string name="import_error_file_read_failed">Nepavyko perskaityti grojaraščio failo. Pasirinkite jį dar kartą ir suteikite prieigą prie failo.</string>
-    <string name="startup_error_title">„Metrolist“ paleidimo klaida</string>
+    <string name="startup_error_title">„Metrolist RU Uncensored“ paleidimo klaida</string>
     <string name="lyrics_show_translations">Rodyti vertimus</string>
     <string name="artist_latest_release">Naujausias leidimas</string>
     <string name="top_tracks">Populiariausi kūriniai</string>
@@ -269,4 +269,6 @@
     <string name="lyrics_timing_word_synced">Žodžiais sinchronizuoti dainų žodžiai</string>
     <string name="song_cache_location_custom">Pasirinktinis aplankas</string>
     <string name="song_cache_location_custom_desc">Pasirinktinis aplankas, pasirinktas per Storage Access Framework</string>
+    <string name="uncensored_russian_songs">Necenzūruotos rusiškos dainos</string>
+    <string name="uncensored_russian_songs_desc">Leisti oficialaus muzikinio vaizdo įrašo garsą be nutildytų žodžių, kai jo trukmė nuo albumo takelio skiriasi ne daugiau kaip 3 sekundėmis</string>
 </resources>

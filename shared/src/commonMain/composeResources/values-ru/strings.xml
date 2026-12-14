@@ -246,6 +246,8 @@
     <string name="hide_explicit_desc">Скрывает нецензурные песни при просмотре, поиске и воспроизведении</string>
     <string name="explicit_only">Только нецензурные песни</string>
     <string name="explicit_only_desc">Скрывает песни, не помеченные, как нецензурные</string>
+    <string name="uncensored_russian_songs">Русские песни без цензуры</string>
+    <string name="uncensored_russian_songs_desc">Воспроизводить аудио из официального клипа без заглушённых слов, если его длительность отличается от альбомного трека не более чем на 3 секунды</string>
     <string name="action_backup">Резервировать</string>
     <string name="action_restore">Восстановить</string>
     <string name="backup_create_success">Резервная копия создана</string>
@@ -268,15 +270,15 @@
     <string name="open_github_profile">Открыть GitHub</string>
     <string name="sponsor_developer">Спонсировать разработчика</string>
     <string name="credits_license_name">Лицензия</string>
-    <string name="credits_license_desc">Metrolist распространяется под лицензией GPL-3.0</string>
+    <string name="credits_license_desc">Metrolist RU Uncensored распространяется под лицензией GPL-3.0</string>
     <string name="devmode_already_active" translatable="true">Режим разработчика уже активен</string>
     <string name="discord_enable_rich_presence">Discord Rich Presence</string>
-    <string name="discord_listen_to_metrolist">Слушает в Metrolist</string>
+    <string name="discord_listen_to_metrolist">Слушает в Metrolist RU Uncensored</string>
     <string name="discord_login_description">Подключите свой аккаунт Discord</string>
     <string name="discord_rich_presence">Rich presence</string>
     <string name="discord_state">Состояние</string>
     <string name="discord_button1_text_default">Слушать в YouTube Music</string>
-    <string name="discord_button2_text_default">Посетить Metrolist</string>
+    <string name="discord_button2_text_default">Посетить Metrolist RU Uncensored</string>
     <string name="discord_status_authorizing">Авторизация…</string>
     <string name="discord_status_not_initialized">Не инициализировано</string>
     <string name="discord_status_authorized">Авторизован</string>
@@ -312,7 +314,7 @@
     <string name="settings_open_supported_links_title">Открывать поддерживаемые ссылки</string>
     <string name="settings_updates_title">Обновления</string>
     <string name="settings_updates_available_description">Доступно новое обновление Metrolist</string>
-    <string name="settings_about_title">О Metrolist</string>
+    <string name="settings_about_title">О Metrolist RU Uncensored</string>
     <string name="settings_search_placeholder">Поиск настроек</string>
     <string name="settings_search_no_results">Настройки не найдены</string>
     <string name="settings_search_no_results_desc">Нет совпадений для %1$s</string>
@@ -626,7 +628,7 @@
     <string name="device_connect_account_mismatch">Другой аккаунт</string>
     <string name="device_connect_permission_needed">Для поиска устройств и подключения к ним требуется разрешение на доступ к локальной сети.</string>
     <string name="device_connect_grant_permission">Предоставить разрешение</string>
-    <string name="side_menu_welcome">Добро пожаловать в Metrolist</string>
+    <string name="side_menu_welcome">Добро пожаловать в Metrolist RU Uncensored</string>
     <string name="action_cannot_be_undone">Данное действие необратимо.</string>
     <string name="add">Добавить</string>
     <string name="add_a_song">Добавить песню</string>
@@ -1162,7 +1164,7 @@
     <string name="play_pause">Воспроизведение/Пауза</string>
     <string name="next">Следующий</string>
     <string name="not_playing">Ничего не играет</string>
-    <string name="tap_to_play">Нажмите, чтобы открыть Metrolist</string>
+    <string name="tap_to_play">Нажмите, чтобы открыть Metrolist RU Uncensored</string>
     <string name="widget_description">Виджет плеера музыки с управлением воспроизведения</string>
     <string name="turntable_widget_description">Виджет круглой обложки с управлением воспроизведения</string>
     <string name="widget_music_player">Музыкальный плеер</string>
@@ -1405,7 +1407,7 @@
     <string name="menu_keyboard_shortcuts">Сочетания клавиш</string>
     <string name="menu_application_logs">Логи приложения</string>
     <string name="menu_report_issue">Сообщить о проблеме…</string>
-    <string name="menu_about_metrolist">О Metrolist</string>
+    <string name="menu_about_metrolist">О Metrolist RU Uncensored</string>
     <string name="menu_song">Песня</string>
     <string name="menu_stop">Стоп</string>
     <string name="menu_go_to_current_song">Перейти к текущей песне</string>
@@ -1774,7 +1776,7 @@
     <string name="import_error_no_library_matches">Не удалось сопоставить треки с музыкальной библиотекой</string>
     <string name="import_error_generic">Ошибка импорта</string>
     <string name="import_source_youtube_music">YouTube Music</string>
-    <string name="startup_error_title">Ошибка запуска Metrolist</string>
+    <string name="startup_error_title">Ошибка запуска Metrolist RU Uncensored</string>
     <string name="video_viewer">Видеоплеер</string>
     <string name="subtitles">Субтитры</string>
     <string name="open_miniplayer">Открыть мини-плеер</string>
@@ -2421,7 +2423,7 @@
     <string name="no_match_found">Совпадений не найдено</string>
     <string name="recognition_error">Ошибка распознавания</string>
     <string name="try_again">Попробовать ещё раз</string>
-    <string name="play_on_app">Воспроизвести в Metrolist</string>
+    <string name="play_on_app">Воспроизвести в Metrolist RU Uncensored</string>
     <string name="re_listen">Прослушать ещё раз</string>
     <string name="stands_with_palestine">Этот проект поддерживает Палестину</string>
     <string name="about_play_favorite_song">Включить любимую песню этого участника?</string>
@@ -2730,7 +2732,7 @@
     <string name="discord_position_duration">%1$s / %2$s</string>
     <string name="upload_date">Дата загрузки</string>
     <string name="dislikes">Отметки «Не нравится» (по оценке Return YouTube Dislike)</string>
-    <string name="wrapped">Metrolist Wrapped</string>
+    <string name="wrapped">Metrolist RU Uncensored Wrapped</string>
     <string name="wrapped_cover_heading">Всё началось с музыки.</string>
     <string name="wrapped_time_heading">Время прошло не зря</string>
     <string name="wrapped_year">Твой Wrapped %1$s</string>

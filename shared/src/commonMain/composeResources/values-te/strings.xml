@@ -229,6 +229,8 @@
     <string name="hide_explicit_desc">బ్రౌజింగ్, శోధన మరియు ప్లేబ్యాక్ నుండి స్పష్ట పాటలను దాచు</string>
     <string name="explicit_only">స్పష్ట పాటలు మాత్రమే</string>
     <string name="explicit_only_desc">అభ్యంతరకరమైనవిగా గుర్తించని పాటలను దాచండి</string>
+    <string name="uncensored_russian_songs">సెన్సార్ లేని రష్యన్ పాటలు</string>
+    <string name="uncensored_russian_songs_desc">ఆల్బమ్ ట్రాక్‌తో 3 సెకన్ల లోపు వ్యవధి ఉన్నప్పుడు, పదాలు మ్యూట్ చేయని అధికారిక మ్యూజిక్ వీడియో ఆడియోను ప్లే చేయండి</string>
     <string name="action_backup">బ్యాకప్</string>
     <string name="action_restore">పునరుద్ధరణ</string>
     <string name="backup_create_success">బ్యాకప్ అయ్యింది</string>
@@ -251,15 +253,15 @@
     <string name="open_github_profile">GitHub ప్రొఫైల్‌ను తీయండి</string>
     <string name="sponsor_developer">డెవలపర్‌కి మద్దతు ఇవ్వండి</string>
     <string name="credits_license_name">అనుమతి</string>
-    <string name="credits_license_desc">GPL-3.0 Metrolist ని అనుమతించింది.</string>
+    <string name="credits_license_desc">GPL-3.0 Metrolist RU Uncensored ని అనుమతించింది.</string>
     <string name="devmode_already_active" translatable="true">డెవలపర్ మోడ్ ఇప్పటికే పని చేస్తోంది</string>
     <string name="discord_enable_rich_presence">Discord Rich Presence</string>
-    <string name="discord_listen_to_metrolist">Metrolist ని వినండీ</string>
+    <string name="discord_listen_to_metrolist">Metrolist RU Uncensored ని వినండీ</string>
     <string name="discord_login_description">మీ Discord Account ను చేర్చండి</string>
     <string name="discord_rich_presence">Rich Presence</string>
     <string name="discord_state">స్థితి</string>
     <string name="discord_button1_text_default">Youtube Music లో వినండి</string>
-    <string name="discord_button2_text_default">Metrolist కి వెళ్ళండి</string>
+    <string name="discord_button2_text_default">Metrolist RU Uncensored కి వెళ్ళండి</string>
     <string name="discord_status_authorizing">అనుమతి ఇస్తున్నాము…</string>
     <string name="discord_status_not_initialized">మొదలు అవ్వలేదు</string>
     <string name="discord_status_authorized">అనుమతించింది</string>
@@ -294,7 +296,7 @@
     <string name="settings_open_supported_links_title">మద్దతు ఉన్న లింకులను తెరవండి</string>
     <string name="settings_updates_title">తాజాపరచులు</string>
     <string name="settings_updates_available_description">కొత్త Metrolist తాజాపరుచు వచ్చింది</string>
-    <string name="settings_about_title">Metrolist గురించి</string>
+    <string name="settings_about_title">Metrolist RU Uncensored గురించి</string>
     <string name="settings_search_placeholder">సెట్టింగ్‌లను వెతకండి</string>
     <string name="settings_search_no_results">సెట్టింగ్‌లు ఏవీ దొరకలేదు</string>
     <string name="settings_search_no_results_desc">%1$s కోసం ఏవీ దోరకలేదు</string>
@@ -381,7 +383,7 @@
     <string name="import_error_file_read_failed">ప్లేలిస్ట్ ఫైల్‌ను చదవలేకపోయాము. దాన్ని మళ్లీ ఎంచుకుని ఫైల్ యాక్సెస్‌ను అనుమతించండి.</string>
     <string name="mysterious_fourth_tab">రహస్యమైన నాల్గవ ట్యాబ్</string>
     <string name="appearance_show_library_tab">గ్రంథాలయం ట్యాబ్</string>
-    <string name="startup_error_title">Metrolist ప్రారంభ లోపం</string>
+    <string name="startup_error_title">Metrolist RU Uncensored ప్రారంభ లోపం</string>
     <string name="lyrics_show_translations">అనువాదాలను చూపించు</string>
     <string name="artist_latest_release">తాజా విడుదల</string>
     <string name="top_tracks">ప్రముఖ ట్రాక్‌లు</string>

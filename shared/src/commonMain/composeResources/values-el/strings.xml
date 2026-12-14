@@ -182,7 +182,7 @@
     <string name="import_error_unsupported_playlist_entries">Αυτή η λίστα αναπαραγωγής περιέχει τοπικά αρχεία ή άμεσους συνδέσμους στους οποίους δεν έχει πρόσβαση το Android. Εισαγάγετε μια λίστα με συνδέσμους YouTube ή επιλέξτε τα τοπικά αρχεία σε υπολογιστή.</string>
     <string name="import_error_local_files_require_local_playlist">Τα τοπικά αρχεία ήχου μπορούν να εισαχθούν μόνο σε τοπική λίστα αναπαραγωγής.</string>
     <string name="import_error_file_read_failed">Δεν ήταν δυνατή η ανάγνωση του αρχείου λίστας αναπαραγωγής. Επιλέξτε το ξανά και παραχωρήστε πρόσβαση στο αρχείο.</string>
-    <string name="startup_error_title">Σφάλμα εκκίνησης του Metrolist</string>
+    <string name="startup_error_title">Σφάλμα εκκίνησης του Metrolist RU Uncensored</string>
     <string name="lyrics_show_translations">Εμφάνιση μεταφράσεων</string>
     <string name="artist_latest_release">Τελευταία κυκλοφορία</string>
     <string name="top_tracks">Κορυφαία κομμάτια</string>
@@ -500,4 +500,6 @@
     <string name="settings_resume_prompt_summary">Ερώτηση πριν συνεχιστεί η αποθηκευμένη ουρά κατά την εκκίνηση της εφαρμογής</string>
     <string name="settings_player_layout_summary">Αλλαγή της διάταξης εξωφύλλων και χειριστηρίων αναπαραγωγής</string>
     <string name="settings_filter_q_summary">Το Q ελέγχει το εύρος ή τον συντονισμό του επιλεγμένου φίλτρου</string>
+    <string name="uncensored_russian_songs">Ρωσικά τραγούδια χωρίς λογοκρισία</string>
+    <string name="uncensored_russian_songs_desc">Αναπαραγωγή του ήχου από το επίσημο μουσικό βίντεο χωρίς σιγασμένες λέξεις, όταν η διάρκειά του διαφέρει έως 3 δευτερόλεπτα από το κομμάτι του άλμπουμ</string>
 </resources>

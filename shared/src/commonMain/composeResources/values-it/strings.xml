@@ -237,6 +237,8 @@
     <string name="hide_explicit_desc">Nascondi i brani espliciti da navigazione, ricerca e riproduzione</string>
     <string name="explicit_only">Solo brani espliciti</string>
     <string name="explicit_only_desc">Nascondi i brani non contrassegnati come espliciti</string>
+    <string name="uncensored_russian_songs">Brani russi non censurati</string>
+    <string name="uncensored_russian_songs_desc">Riproduci l'audio del video musicale ufficiale, privo di parole silenziate, quando la durata rientra entro 3 secondi dalla traccia dell'album</string>
     <string name="action_backup">Esegui backup</string>
     <string name="action_restore">Ripristina</string>
     <string name="backup_create_success">Backup creato</string>
@@ -260,15 +262,15 @@
     <string name="open_github_profile">Apri profilo GitHub</string>
     <string name="sponsor_developer">Sostieni lo sviluppatore</string>
     <string name="credits_license_name">Licenza</string>
-    <string name="credits_license_desc">Metrolist è concesso in licenza sotto GPL-3.0</string>
+    <string name="credits_license_desc">Metrolist RU Uncensored è concesso in licenza sotto GPL-3.0</string>
     <string name="devmode_already_active" translatable="true">La modalità sviluppatore è già attiva</string>
     <string name="discord_enable_rich_presence">Discord Rich Presence</string>
-    <string name="discord_listen_to_metrolist">Ascolta su Metrolist</string>
+    <string name="discord_listen_to_metrolist">Ascolta su Metrolist RU Uncensored</string>
     <string name="discord_login_description">Connetti il tuo account Discord</string>
     <string name="discord_rich_presence">Rich Presence</string>
     <string name="discord_state">Stato</string>
     <string name="discord_button1_text_default">Ascolta su YouTube Music</string>
-    <string name="discord_button2_text_default">Scopri Metrolist</string>
+    <string name="discord_button2_text_default">Scopri Metrolist RU Uncensored</string>
     <string name="discord_status_authorizing">Autorizzazione in corso…</string>
     <string name="discord_status_not_initialized">Non configurato</string>
     <string name="discord_status_authorized">Autorizzato</string>
@@ -304,7 +306,7 @@
     <string name="settings_open_supported_links_title">Apri link supportati</string>
     <string name="settings_updates_title">Aggiornamenti</string>
     <string name="settings_updates_available_description">È disponibile un nuovo aggiornamento di Metrolist</string>
-    <string name="settings_about_title">Info su Metrolist</string>
+    <string name="settings_about_title">Info su Metrolist RU Uncensored</string>
     <string name="settings_search_placeholder">Cerca nelle impostazioni</string>
     <string name="settings_search_no_results">Nessuna impostazione trovata</string>
     <string name="settings_search_no_results_desc">Nessun risultato per %1$s</string>
@@ -607,7 +609,7 @@
     <string name="device_connect_rescan">Ripeti scansione</string>
     <string name="device_connect_account_mismatch">Account diverso</string>
     <string name="device_connect_grant_permission">Concedi autorizzazione</string>
-    <string name="side_menu_welcome">Benvenuto in Metrolist</string>
+    <string name="side_menu_welcome">Benvenuto in Metrolist RU Uncensored</string>
     <string name="action_cannot_be_undone">Questa azione non può essere annullata.</string>
     <string name="add">Aggiungi</string>
     <string name="add_a_song">Aggiungi un brano</string>
@@ -1035,7 +1037,7 @@
     <string name="account_webview_remove_failed">Impossibile rimuovere il profilo d'accesso WebView.</string>
     <string name="account_login_with_token">Accedi con il token</string>
     <string name="playlist_reorder">Riordina</string>
-    <string name="startup_error_title">Errore di avvio di Metrolist</string>
+    <string name="startup_error_title">Errore di avvio di Metrolist RU Uncensored</string>
     <string name="lyrics_show_translations">Traduzioni</string>
     <string name="top_tracks">Brani principali</string>
     <plurals name="history_days_ago">
@@ -1205,7 +1207,7 @@
     <string name="play_pause">Riproduci/pausa</string>
     <string name="next">Avanti</string>
     <string name="not_playing">Nessun brano in riproduzione</string>
-    <string name="tap_to_play">Tocca per aprire Metrolist</string>
+    <string name="tap_to_play">Tocca per aprire Metrolist RU Uncensored</string>
     <string name="widget_description">Lettore con controlli di riproduzione</string>
     <string name="turntable_widget_description">Cover album circolare con controlli di riproduzione</string>
     <string name="widget_turntable">Giradischi</string>
@@ -1422,7 +1424,7 @@
     <string name="menu_keyboard_shortcuts">Scorciatoie da tastiera</string>
     <string name="menu_application_logs">Log dell'applicazione</string>
     <string name="menu_report_issue">Segnala un problema…</string>
-    <string name="menu_about_metrolist">Info su Metrolist</string>
+    <string name="menu_about_metrolist">Info su Metrolist RU Uncensored</string>
     <string name="menu_song">Brano</string>
     <string name="menu_stop">Ferma</string>
     <string name="menu_go_to_current_song">Vai al brano in riproduzione</string>
@@ -1958,7 +1960,7 @@
     <string name="no_match_found">Nessuna corrispondenza trovata</string>
     <string name="recognition_error">Errore di riconoscimento</string>
     <string name="try_again">Riprova</string>
-    <string name="play_on_app">Riproduci su Metrolist</string>
+    <string name="play_on_app">Riproduci su Metrolist RU Uncensored</string>
     <string name="re_listen">Riascolta</string>
     <string name="stands_with_palestine">Questo progetto supporta la Palestina</string>
     <string name="mini_player_subscribe_artist">Iscriviti all'artista</string>
@@ -2675,7 +2677,7 @@
     <string name="discord_time_left">%1$s rimasti</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
     <string name="upload_date">Carica data</string>
-    <string name="wrapped">Metrolist Wrapped</string>
+    <string name="wrapped">Metrolist RU Uncensored Wrapped</string>
     <string name="wrapped_cover_heading">Hai premuto play.</string>
     <string name="wrapped_time_heading">Tempo ben speso</string>
     <string name="wrapped_year">Il tuo Wrapped %1$s</string>

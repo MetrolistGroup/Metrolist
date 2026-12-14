@@ -139,6 +139,7 @@ import com.metrolist.shared.playback.SleepTimerController
 import com.metrolist.shared.playback.TokenlessStreamRenewal
 import com.metrolist.shared.playback.asManuallyAddedQueueItem
 import com.metrolist.shared.playback.enqueueOrStartQueue
+import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.findPlaybackHttpStatusCode
 import com.metrolist.shared.playback.isMediaTransportFailure
 import com.metrolist.shared.playback.observePlaybackCheckpoints
@@ -388,6 +389,8 @@ class MusicService :
     internal val playbackCommands = playbackCommandEvents.asStateFlow()
     internal val playbackCommandGeneration: Long get() = playbackCommandEvents.value
     private lateinit var playbackRestoreJob: Job
+    private var uncensoredToggleJob: Job? = null
+    private val uncensoredToggleGeneration = AtomicLong(0L)
     private lateinit var automotiveLibrary: AutomotiveMediaLibrary
     private val automotiveRootChildrenLimit = ConcurrentHashMap<MediaSession.ControllerInfo, Int>()
     private val automotiveRootBrowsableOnly = ConcurrentHashMap<MediaSession.ControllerInfo, Boolean>()
@@ -3557,6 +3560,124 @@ class MusicService :
     fun setVideoMode(wantVideo: Boolean) = videoMode.setVideoMode(wantVideo)
 
     fun changeMusicVideoResolution(quality: MusicVideoQuality) = videoMode.changeMusicVideoResolution(quality)
+
+    fun onUncensoredRussianSongsChanged(enabled: Boolean) {
+        serviceScope.launch(Dispatchers.Main) {
+            val generation = uncensoredToggleGeneration.incrementAndGet()
+            uncensoredToggleJob?.cancel()
+            transitions.cancelNextTrackPreload()
+            transitions.cancelSongCache()
+            transitions.cancelForwardPreCache()
+            transitions.cancelAndroidCrossfade()
+            val queueSongs = player.songQueue.value
+            val currentSong = player.currentSong.value
+            val instanceId = player.currentPlaybackInstanceId
+            val requestId = player.latestQueuePlaybackRequestId
+            val localPlaybackActive =
+                currentSong != null &&
+                    !videoMode.isVideoModeActive.value &&
+                    !videoMode.isVideoModeResolving.value &&
+                    !castManager.state.value.isConnected &&
+                    !AndroidListenTogetherManager.isGuestPlaybackLocked &&
+                    !AndroidDeviceConnect.manager.remote.isActive &&
+                    !AndroidDeviceConnect.manager.remote.willStartRemotePlayback
+            uncensoredToggleJob =
+                serviceScope.launch(Dispatchers.IO) {
+                    if (localPlaybackActive && currentSong != null) {
+                        val isRussian =
+                            try {
+                                musicVideoResolver.isRussianExplicitSong(currentSong)
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (_: Exception) {
+                                false
+                            }
+                        val reloadCurrent =
+                            isRussian &&
+                                !audioCacheManager.isDownloaded(currentSong.id) &&
+                                uncensoredToggleGeneration.get() == generation &&
+                                Settings.shared.uncensoredRussianSongs == enabled
+                        if (reloadCurrent) {
+                            audioCacheManager.prepareCurrentSongForUncensoredReload(currentSong.id)
+                            if (PlaybackNetworkStateStore.current.connected) {
+                                val freshResource =
+                                    try {
+                                        streamResolver.resolveRemote(
+                                            currentSong.id,
+                                            currentSong.toAndroidContentHints(wantVideo = false),
+                                            playbackAudioQuality(),
+                                            sourceSong = currentSong,
+                                            refresh = true,
+                                        )
+                                    } catch (e: CancellationException) {
+                                        throw e
+                                    } catch (e: Exception) {
+                                        Timber.tag(TAG).w(
+                                            e,
+                                            "Could not reload Russian song after uncensored toggle songId=%s",
+                                            currentSong.id,
+                                        )
+                                        null
+                                    }
+                                if (freshResource != null &&
+                                    uncensoredToggleGeneration.get() == generation &&
+                                    Settings.shared.uncensoredRussianSongs == enabled
+                                ) {
+                                    withContext(Dispatchers.Main) {
+                                        fun canCommit(): Boolean =
+                                            uncensoredToggleGeneration.get() == generation &&
+                                                player.currentSong.value?.id == currentSong.id &&
+                                                player.currentPlaybackInstanceId == instanceId &&
+                                                player.latestQueuePlaybackRequestId == requestId &&
+                                                !videoMode.isVideoModeActive.value &&
+                                                !videoMode.isVideoModeResolving.value &&
+                                                !castManager.state.value.isConnected &&
+                                                !AndroidListenTogetherManager.isGuestPlaybackLocked &&
+                                                !AndroidDeviceConnect.manager.remote.isActive &&
+                                                !AndroidDeviceConnect.manager.remote.willStartRemotePlayback &&
+                                                Settings.shared.uncensoredRussianSongs == enabled
+
+                                        if (canCommit()) {
+                                            player.prepareAndPlay(
+                                                song = currentSong,
+                                                resource = freshResource,
+                                                positionMs = player.getRealtimePositionMs(),
+                                                resumePlayback = player.wantsPlayback,
+                                                positionMsProvider = player::getRealtimePositionMs,
+                                                playWhenReadyProvider = { player.wantsPlayback },
+                                                shouldCommit = ::canCommit,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    for (song in queueSongs) {
+                        if (uncensoredToggleGeneration.get() != generation || Settings.shared.uncensoredRussianSongs != enabled) {
+                            return@launch
+                        }
+                        if (song.id == currentSong?.id) continue
+                        val hasSessionCapture =
+                            DirectPlaybackCache.completeResource(song.id) != null ||
+                                audioCacheManager.sabrPlaybackCache.candidate(song.id) != null
+                        if (!hasSessionCapture) continue
+                        val matches =
+                            try {
+                                musicVideoResolver.isRussianExplicitSong(song)
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (_: Exception) {
+                                false
+                            }
+                        if (matches) {
+                            audioCacheManager.sabrPlaybackCache.discard(song.id)
+                            DirectPlaybackCache.discard(song.id)
+                        }
+                    }
+                }
+        }
+    }
 
     private suspend fun <T> withQueueLoading(
         isPlaybackLoading: Boolean = false,

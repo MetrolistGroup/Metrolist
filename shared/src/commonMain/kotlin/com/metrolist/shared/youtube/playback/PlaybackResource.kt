@@ -44,6 +44,7 @@ data class PlaybackResource(
     val counterpartSource: String? = null,
     val musicVideoId: String? = null,
     val musicVideoPositionMap: CounterpartPositionMap? = null,
+    val isUncensoredAudio: Boolean = false,
     val allowPlaybackTrackingFallback: Boolean = false,
     val sabrTokenSupplier: (suspend () -> ByteArray?)? = null,
     val onSabrAttestationPending: (() -> Unit)? = null,

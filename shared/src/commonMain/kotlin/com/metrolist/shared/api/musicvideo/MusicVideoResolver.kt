@@ -155,11 +155,19 @@ class MusicVideoResolver(
         // Songs opened from search results carry no duration.
         val trackDuration = (song.duration ?: localized?.duration ?: songLookup(song.id)?.duration)?.takeIf { it > 0L } ?: return null
         val found = resolveMusicVideo(song) as? MusicVideoResult.Found ?: return null
-        val video = found.targetSong ?: songLookup(found.videoId) ?: return null
-        val videoDuration = video.duration ?: return null
+        // Album video pages list each video with the album track's duration, so read the video's own length.
+        val video = songLookup(found.videoId) ?: return null
+        val videoDuration = video.duration?.takeIf { it > 0L } ?: return null
         // A video with an intro, an outro or a different edit is not the same recording.
         val sameRecording = abs(videoDuration - trackDuration) <= UNCENSORED_VERSION_MAX_DURATION_DIFF_SECONDS
-        return video.takeIf { isOfficialVideoType(it.musicVideoType) && sameRecording }
+        val videoType = video.musicVideoType ?: found.targetSong?.musicVideoType
+        return video.takeIf { isOfficialVideoType(videoType) && sameRecording }
+    }
+
+    suspend fun isRussianExplicitSong(song: SongItem): Boolean {
+        if (!song.isExplicit || !song.canSwitchToMusicVideo) return false
+        if (song.hasCyrillicMetadata()) return true
+        return russianMetadata(song.id)?.hasCyrillicMetadata() == true
     }
 
     private suspend fun russianMetadata(videoId: String): SongItem? {
@@ -171,8 +179,14 @@ class MusicVideoResolver(
                 cacheGeneration
             }
         val metadata =
-            withTimeoutOrNull(LOCALIZED_METADATA_TIMEOUT_MS) {
-                repository.getLocalizedSongMetadata(videoId, "ru")
+            try {
+                withTimeoutOrNull(LOCALIZED_METADATA_TIMEOUT_MS) {
+                    repository.getLocalizedSongMetadata(videoId, "ru")
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                null
             } ?: return null
         cacheMutex.withLock {
             if (generation == cacheGeneration) {
@@ -184,7 +198,10 @@ class MusicVideoResolver(
     }
 
     private fun SongItem.hasCyrillicMetadata(): Boolean =
-        title.any { it in '\u0400'..'\u04FF' } || artists.any { artist -> artist.name.any { it in '\u0400'..'\u04FF' } }
+        title.any { it in '\u0400'..'\u04FF' } ||
+            canonicalTitle?.any { it in '\u0400'..'\u04FF' } == true ||
+            artists.any { artist -> artist.name.any { it in '\u0400'..'\u04FF' } } ||
+            canonicalArtists.orEmpty().any { artist -> artist.name.any { it in '\u0400'..'\u04FF' } }
 
     suspend fun resolveMusicVideo(song: SongItem): MusicVideoResult {
         if (!song.canSwitchToMusicVideo) return MusicVideoResult.NotFound

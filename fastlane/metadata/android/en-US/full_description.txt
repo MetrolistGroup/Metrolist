@@ -1,16 +1,17 @@
-- Blazingly fast interruption-free YouTube Music playback
-- YouTube Music login support, logged-out users can also enjoy the app
+Metrolist RU Uncensored is a fork of Metrolist that plays uncensored audio for explicit Russian songs on YouTube Music when a matching official music video is available.
+
+- "Uncensored Russian songs" toggle in Settings, then Content, enabled by default and translated into 57 bundled languages
+- Toggling the setting automatically refreshes cached audio for explicit Russian songs to match your preference
+- Detects Russian songs in Cyrillic and looks up Russian metadata when YouTube Music lists tracks in Latin letters
+- Installs alongside official Metrolist using the FOSS Android release variant
+- YouTube Music playback with or without signing in
 - Material 3 Expressive design
-- Discord Rich Presence, Scrobbling thru Last.fm and Listenbrainz
+- Discord Rich Presence, Last.fm, and ListenBrainz scrobbling
 - No ads
-- Listen Together with other people online in real-time
+- Listen Together shared playback online
 - Casting to Google Cast, F-Cast, SONOS speakers, and over DLNA
-- Importing backups/playlists from 30+ other clients and 6 different services
-- Music recognition thru Shazam
-- Fast custom lyrics provider, lyrics translations and romanization
-- Translations in over 15 languages
-- Video playback support
-- Extensive content filtering options
+- Playlist and backup imports from 30+ clients and 6 services
+- Music recognition through Shazam
+- Lyrics with translation and romanization
+- Video playback support and content filtering options
 - Canvas from Apple Music, Spotify, and YouTube Music
-- Multiple player, thumbnail, miniplayer, and background types to choose from
-- ... and much more!

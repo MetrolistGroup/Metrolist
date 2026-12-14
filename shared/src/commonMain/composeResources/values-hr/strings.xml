@@ -236,6 +236,8 @@
     <string name="hide_explicit_desc">Sakrij pjesme s eksplicitnim sadržajem iz pregledavanja, pretraživanja i reprodukcije</string>
     <string name="explicit_only">Prikaži samo pjesme s eksplicitnim sadržajem</string>
     <string name="explicit_only_desc">Sakrij pjesme koje nisu označene kao eksplicitni sadržaj</string>
+    <string name="uncensored_russian_songs">Necenzurirane ruske pjesme</string>
+    <string name="uncensored_russian_songs_desc">Reproduciraj zvuk službenog glazbenog spota bez utišanih riječi kada mu je trajanje unutar 3 sekunde od pjesme s albuma</string>
     <string name="action_backup">Sigurnosna kopija</string>
     <string name="action_restore">Obnovi</string>
     <string name="backup_create_success">Sigurnosna kopija je uspješno izrađena</string>
@@ -245,7 +247,7 @@
     <string name="preview">Pregled</string>
     <string name="about">Informacije</string>
     <string name="settings_content_title">Sadržaj</string>
-    <string name="settings_about_title">O Metrolistu</string>
+    <string name="settings_about_title">O aplikaciji Metrolist RU Uncensored</string>
     <string name="settings_search_placeholder">Pretraži postavke</string>
     <string name="settings_search_no_results">Nema rezultata</string>
     <string name="settings_search_no_results_desc">Nema rezultata za %1$s</string>
@@ -340,7 +342,7 @@
     <string name="import_error_unsupported_playlist_entries">Ovaj popis za reprodukciju sadrži lokalne datoteke ili izravne poveznice kojima Android ne može pristupiti. Uvezite popis s poveznicama na YouTube ili odaberite lokalne datoteke na računalu.</string>
     <string name="import_error_local_files_require_local_playlist">Lokalne audiodatoteke mogu se uvesti samo u lokalni popis za reprodukciju.</string>
     <string name="import_error_file_read_failed">Datoteku popisa za reprodukciju nije moguće pročitati. Odaberite je ponovno i dopustite pristup datoteci.</string>
-    <string name="startup_error_title">Pogreška pri pokretanju aplikacije Metrolist</string>
+    <string name="startup_error_title">Pogreška pri pokretanju aplikacije Metrolist RU Uncensored</string>
     <string name="lyrics_show_translations">Prikaži prijevode</string>
     <string name="artist_latest_release">Najnovije izdanje</string>
     <string name="top_tracks">Najpopularnije pjesme</string>

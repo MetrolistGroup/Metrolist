@@ -7,7 +7,7 @@
     <string name="import_error_unsupported_playlist_entries">මෙම ධාවන ලැයිස්තුවේ Android හට ප්‍රවේශ විය නොහැකි දේශීය ගොනු හෝ සෘජු සබැඳි ඇත. YouTube සබැඳි සහිත ධාවන ලැයිස්තුවක් ආයාත කරන්න, නැතහොත් පරිගණකයේ දේශීය ගොනු තෝරන්න.</string>
     <string name="import_error_local_files_require_local_playlist">දේශීය ශ්‍රව්‍ය ගොනු ආයාත කළ හැක්කේ දේශීය ධාවන ලැයිස්තුවකට පමණි.</string>
     <string name="import_error_file_read_failed">ධාවන ලැයිස්තු ගොනුව කියවිය නොහැකි විය. එය නැවත තෝරා ගොනු ප්‍රවේශය ලබා දෙන්න.</string>
-    <string name="startup_error_title">Metrolist ආරම්භ කිරීමේ දෝෂය</string>
+    <string name="startup_error_title">Metrolist RU Uncensored ආරම්භ කිරීමේ දෝෂය</string>
     <string name="lyrics_show_translations">පරිවර්තන පෙන්වන්න</string>
     <string name="artist_latest_release">නවතම නිකුතුව</string>
     <string name="top_tracks">ජනප්‍රිය ගීත</string>
@@ -263,4 +263,6 @@
     <string name="lyrics_timing_word_synced">වචනය අනුව සමමුහුර්ත කළ ගී පද</string>
     <string name="song_cache_location_custom">අභිරුචි ෆෝල්ඩරය</string>
     <string name="song_cache_location_custom_desc">Storage Access Framework හරහා තෝරාගත් අභිරුචි ෆෝල්ඩරය</string>
+    <string name="uncensored_russian_songs">වාරණය නොකළ රුසියානු ගීත</string>
+    <string name="uncensored_russian_songs_desc">නිල සංගීත වීඩියෝවේ කාලය ඇල්බම ගීතයට තත්පර 3ක් ඇතුළත වන විට, නිහඬ කළ වචන නොමැති එහි ශ්‍රව්‍ය වාදනය කරන්න</string>
 </resources>

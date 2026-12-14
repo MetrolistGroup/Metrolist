@@ -239,15 +239,15 @@
     <string name="open_github_profile">開啟GitHub個人資料</string>
     <string name="sponsor_developer">贊助開發者</string>
     <string name="credits_license_name">授權</string>
-    <string name="credits_license_desc">Metrolist 依據 GPL-3.0 授權</string>
+    <string name="credits_license_desc">Metrolist RU Uncensored 依據 GPL-3.0 授權</string>
     <string name="devmode_already_active" translatable="true">開發模式已啟用</string>
     <string name="discord_enable_rich_presence">啟用 Discord Rich Presence</string>
-    <string name="discord_listen_to_metrolist">用 Metrolist 收聽</string>
+    <string name="discord_listen_to_metrolist">用 Metrolist RU Uncensored 收聽</string>
     <string name="discord_login_description">連結您的 Discord 帳戶</string>
     <string name="discord_rich_presence">Rich Presence</string>
     <string name="discord_state">狀態</string>
     <string name="discord_button1_text_default">在YouTube Music上收聽</string>
-    <string name="discord_button2_text_default">造訪 Metrolist</string>
+    <string name="discord_button2_text_default">造訪 Metrolist RU Uncensored</string>
     <string name="discord_status_authorizing">授權中…</string>
     <string name="discord_status_not_initialized">未啟動</string>
     <string name="discord_status_authorized">已授權</string>
@@ -343,7 +343,7 @@
     <string name="import_error_unsupported_playlist_entries">這個播放清單包含 Android 無法存取的本機檔案或直接連結。請匯入包含 YouTube 連結的播放清單，或在桌面版選擇本機檔案。</string>
     <string name="import_error_local_files_require_local_playlist">本機音訊檔案只能匯入本機播放清單。</string>
     <string name="import_error_file_read_failed">無法讀取播放清單檔案。請重新選擇並授予檔案存取權限。</string>
-    <string name="startup_error_title">Metrolist 啟動錯誤</string>
+    <string name="startup_error_title">Metrolist RU Uncensored 啟動錯誤</string>
     <string name="lyrics_show_translations">顯示翻譯</string>
     <string name="artist_latest_release">最新發行</string>
     <string name="top_tracks">熱門曲目</string>
@@ -698,6 +698,8 @@
     <string name="hide_explicit_desc">瀏覽，查詢與播放時隱藏兒童不宜歌曲</string>
     <string name="explicit_only">只顯示兒童不宜歌曲</string>
     <string name="explicit_only_desc">隱藏沒有兒童不宜標記的歌曲</string>
+    <string name="uncensored_russian_songs">無刪減俄語歌曲</string>
+    <string name="uncensored_russian_songs_desc">當官方音樂影片長度與專輯曲目相差不超過 3 秒時，播放未消音的官方音樂影片音訊</string>
     <string name="bottom_sheet_pane_title">底下張</string>
     <string name="credits_multiplatform_developer">跨平台開發人員</string>
     <string name="credits_collaborators_section">合作者</string>
@@ -714,7 +716,7 @@
     <string name="settings_open_supported_links_title">開啟支緩的連結</string>
     <string name="settings_updates_title">更新</string>
     <string name="settings_updates_available_description">新的 Metrolist 更新可供下載</string>
-    <string name="settings_about_title">關於 Metrolist</string>
+    <string name="settings_about_title">關於 Metrolist RU Uncensored</string>
     <string name="settings_search_placeholder">搜尋設定</string>
     <string name="settings_search_no_results">找不到該設定</string>
     <string name="settings_search_no_results_desc">找不到相對%1$s的項目</string>

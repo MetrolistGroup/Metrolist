@@ -214,7 +214,7 @@ object PlaybackEventLog {
         val snapshot = allEvents.takeLast(maxEvents.coerceAtLeast(0))
         val header =
             buildString {
-                appendLine("Metrolist application event log")
+                appendLine("Metrolist RU Uncensored application event log")
                 appendLine("Exported: ${Instant.fromEpochMilliseconds(Clock.System.now().toEpochMilliseconds())}")
                 appendLine("Events: ${snapshot.size} of ${allEvents.size}")
                 appendLine("Environment:")

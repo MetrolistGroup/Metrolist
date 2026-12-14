@@ -71,6 +71,7 @@ import com.metrolist.android.utils.launchSafely
 import com.metrolist.android.utils.startActivitySafely
 import com.metrolist.android.viewmodels.HomeViewModel
 import com.metrolist.android.viewmodels.SearchViewModel
+import com.metrolist.shared.api.musicvideo.MusicVideoResolver
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.app_font_active
 import com.metrolist.shared.generated.resources.app_font_applied
@@ -137,6 +138,7 @@ fun SettingsScreen(
     val uriHandler = LocalUriHandler.current
     val playerConnection = LocalPlayerConnection.current
     val audioCacheManager: AudioCacheManager = koinInject()
+    val musicVideoResolver: MusicVideoResolver = koinInject()
     val homeViewModel: HomeViewModel = koinViewModel()
     val homeState by homeViewModel.shared.uiState.collectAsState()
     val searchViewModel: SearchViewModel = koinViewModel()
@@ -561,6 +563,12 @@ fun SettingsScreen(
 
                             SettingsChangeEffect.VIDEO_PLAYBACK -> {
                                 if (value == false) playerConnection?.setVideoMode(false)
+                            }
+
+                            SettingsChangeEffect.UNCENSORED_RUSSIAN_SONGS -> {
+                                val enabled = value ?: SharedPreferences.shared.uncensoredRussianSongs
+                                audioCacheManager.scheduleRussianExplicitCacheRefresh(enabled, musicVideoResolver)
+                                playerConnection?.onUncensoredRussianSongsChanged(enabled)
                             }
 
                             SettingsChangeEffect.SENTRY -> {

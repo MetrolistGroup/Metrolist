@@ -207,6 +207,8 @@
     <string name="hide_explicit_desc">在浏览、搜索和播放中隐藏 Explicit 歌曲</string>
     <string name="explicit_only">仅显示 Explicit 歌曲</string>
     <string name="explicit_only_desc">隐藏未标记为露骨的歌曲</string>
+    <string name="uncensored_russian_songs">无删减俄语歌曲</string>
+    <string name="uncensored_russian_songs_desc">当官方音乐视频时长与专辑音轨相差不超过 3 秒时，播放无消音词的官方音乐视频音频</string>
     <string name="action_backup">备份</string>
     <string name="action_restore">恢复</string>
     <string name="backup_create_success">备份已创建</string>
@@ -225,12 +227,12 @@
     <string name="open_github_profile">打开 GitHub 个人资料</string>
     <string name="sponsor_developer">赞助开发者</string>
     <string name="credits_license_name">许可</string>
-    <string name="credits_license_desc">Metrolist 采用 GPL-3.0 许可</string>
+    <string name="credits_license_desc">Metrolist RU Uncensored 采用 GPL-3.0 许可</string>
     <string name="devmode_already_active" translatable="true">开发者模式已经激活</string>
-    <string name="discord_listen_to_metrolist">收听 Metrolist</string>
+    <string name="discord_listen_to_metrolist">收听 Metrolist RU Uncensored</string>
     <string name="discord_login_description">连接您的 Discord 账号</string>
     <string name="discord_button1_text_default">在 YouTube Music 上收听</string>
-    <string name="discord_button2_text_default">访问 Metrolist</string>
+    <string name="discord_button2_text_default">访问 Metrolist RU Uncensored</string>
     <string name="discord_status_authorizing">正在授权…</string>
     <string name="discord_status_not_initialized">未初始化</string>
     <string name="discord_status_authorized">已授权</string>
@@ -266,7 +268,7 @@
     <string name="settings_open_supported_links_title">打开支持的链接</string>
     <string name="settings_updates_title">更新</string>
     <string name="settings_updates_available_description">有新的 Metrolist 更新可用</string>
-    <string name="settings_about_title">关于 Metrolist</string>
+    <string name="settings_about_title">关于 Metrolist RU Uncensored</string>
     <string name="settings_search_placeholder">搜索设置</string>
     <string name="settings_search_no_results">未找到设置</string>
     <string name="settings_search_no_results_desc">%1$s 没有匹配项</string>
@@ -419,7 +421,7 @@
     <string name="animated_cover_resolution_high">高（1080p）</string>
     <string name="animated_cover_resolution_original">原始</string>
     <string name="enable_animated_covers">动态封面</string>
-    <string name="startup_error_title">Metrolist 启动错误</string>
+    <string name="startup_error_title">Metrolist RU Uncensored 启动错误</string>
     <string name="lyrics_show_translations">翻译</string>
     <string name="artist_latest_release">最新发行</string>
     <string name="top_tracks">热门曲目</string>
@@ -1099,7 +1101,7 @@
     <string name="updates_size">更新大小</string>
     <string name="language_thai">泰语</string>
     <string name="language_korean">韩语</string>
-    <string name="side_menu_welcome">欢迎使用 Metrolist</string>
+    <string name="side_menu_welcome">欢迎使用 Metrolist RU Uncensored</string>
     <string name="enter_pip" tools:ignore="MissingTranslation">进入画中画模式</string>
     <string name="device_connect_pair_title">与 %1$s 配对吗？</string>
     <string name="language_macedonian">马其顿语</string>
@@ -1423,7 +1425,7 @@
     <string name="menu_repeat_one">单曲</string>
     <string name="menu_forward">前进</string>
     <string name="offset_ms">%1$d 毫秒</string>
-    <string name="menu_about_metrolist">关于 Metrolist</string>
+    <string name="menu_about_metrolist">关于 Metrolist RU Uncensored</string>
     <string name="menu_set_volume_maximum">将音量设置为最大</string>
     <string name="lyrics_editor_undo">撤销</string>
     <string name="menu_hide_lyrics">隐藏歌词</string>

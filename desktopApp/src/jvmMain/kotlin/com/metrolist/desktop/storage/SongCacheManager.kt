@@ -7,7 +7,9 @@ package com.metrolist.desktop.storage
 import com.metrolist.desktop.utils.AppLogger
 import com.metrolist.innertubex.extraction.AudioQuality
 import com.metrolist.innertubex.extraction.strategy.PlaybackClientCatalog
+import com.metrolist.shared.api.musicvideo.MusicVideoResolver
 import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.db.upsertHistorySong
 import com.metrolist.shared.db.withDatabaseTransaction
 import com.metrolist.shared.generated.resources.Res
@@ -62,6 +64,7 @@ import java.io.File
 import java.io.IOException
 import java.nio.file.Files
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicLong
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 
@@ -158,6 +161,12 @@ object SongCacheManager {
     private var accessSaveJob: Job? = null
     private var entriesById: Map<String, CachedSongEntry> = emptyMap()
     private val downloadMutex = Mutex()
+    private val cacheGeneration = AtomicLong()
+    private val uncensoredRefreshGeneration = AtomicLong()
+    private val uncensoredRefreshLock = Any()
+    private val pendingUncensoredRefreshSongs = LinkedHashMap<String, SongItem>()
+    private val playerReloadedSongGenerations = ConcurrentHashMap<String, Long>()
+    private var uncensoredRefreshJob: Job? = null
     private val json = Json { ignoreUnknownKeys = true }
 
     private val _cachedSongIds = MutableStateFlow<Set<String>>(emptySet())
@@ -505,7 +514,12 @@ object SongCacheManager {
     ): Boolean {
         return try {
             if (!sessionCachingAllowed() || !resource.isDirectFile) return false
-            val targetSongId = resource.musicVideoId ?: resource.videoId
+            val targetSongId =
+                if (resource.isUncensoredAudio) {
+                    resource.videoId
+                } else {
+                    resource.musicVideoId ?: resource.videoId
+                }
             if (DownloadManager.isDownloaded(targetSongId) || cachedEntry(targetSongId) != null) return true
             if (DirectPlaybackCache.hasComplete(resource)) return true
             val budget = sessionCaptureBudget()
@@ -609,22 +623,26 @@ object SongCacheManager {
     fun cacheSong(
         song: SongItem,
         resource: PlaybackResource? = null,
+        allowDirectDownload: Boolean = false,
+        publishGuard: () -> Boolean = { true },
+        onPublished: () -> Unit = {},
         awaitReady: suspend () -> Unit = {},
     ) {
         if (resource != null && !resource.isDirectFile && !resource.isSabr) return
         if (resource?.isMuxedProgressive == true || resource?.clientName == "local") return
         val mvId = resource?.musicVideoId
         val targetSong =
-            if (mvId != null && mvId != song.id) {
+            if (resource?.isUncensoredAudio != true && mvId != null && mvId != song.id) {
                 song.copy(id = mvId)
             } else {
                 song
             }
         if (!DownloadManager.isValidSongId(targetSong.id) || cachedEntry(targetSong.id) != null) return
+        val expectedCacheGeneration = cacheGeneration.get()
         val job =
             scope.launch(start = CoroutineStart.LAZY) {
                 try {
-                    if (resource != null && resource.isDirectFile && resource.contentLengthBytes != null &&
+                    if (!allowDirectDownload && resource != null && resource.isDirectFile && resource.contentLengthBytes != null &&
                         !DirectPlaybackCache.awaitCompletion(resource)
                     ) {
                         return@launch
@@ -667,7 +685,10 @@ object SongCacheManager {
                                     cacheFile(targetSong.id + extension(cacheResource.mimeType, false))
                                 } else if (cacheResource.isSabr) {
                                     fetchSabr(cacheResource, targetSong.id, cacheBudget, awaitReady)
-                                } else if (cacheResource.isDirectFile && cacheResource.contentLengthBytes == null) {
+                                } else if (
+                                    cacheResource.isDirectFile &&
+                                    (allowDirectDownload || cacheResource.contentLengthBytes == null)
+                                ) {
                                     fetch(cacheResource.url, targetSong.id, false, cacheResource.headers, cacheBudget)
                                         ?: throw IOException("Audio cache download failed")
                                 } else {
@@ -692,7 +713,13 @@ object SongCacheManager {
                             database?.let { db -> db.withDatabaseTransaction { db.dao().upsertHistorySong(targetSong) } }
                             val unknownArtistLabel = getString(Res.string.unknown_artist)
                             synchronized(indexLock) {
-                                if (jobs[targetSong.id] !== coroutineContext[Job]) throw CancellationException("Cache entry removed")
+                                if (
+                                    jobs[targetSong.id] !== coroutineContext[Job] ||
+                                    cacheGeneration.get() != expectedCacheGeneration ||
+                                    !publishGuard()
+                                ) {
+                                    throw CancellationException("Cache entry removed")
+                                }
                                 mutateIndex { entries ->
                                     entries.removeAll { it.songId == targetSong.id }
                                     entries.add(
@@ -715,6 +742,7 @@ object SongCacheManager {
                                 }
                                 evictIfNeeded()
                             }
+                            onPublished()
                         } catch (e: CancellationException) {
                             audio?.delete()
                             thumbnail?.delete()
@@ -739,6 +767,125 @@ object SongCacheManager {
         }
     }
 
+    fun prepareCurrentSongForUncensoredReload(songId: String) {
+        val generation = uncensoredRefreshGeneration.get()
+        playerReloadedSongGenerations[songId] = generation
+        DirectPlaybackCache.discard(songId)
+        removeSongsFromCache(setOf(songId))
+    }
+
+    fun scheduleRussianExplicitCacheRefresh(
+        enabled: Boolean,
+        musicVideoResolver: MusicVideoResolver? = KoinPlatform.getKoinOrNull()?.getOrNull(),
+    ) {
+        val resolver = musicVideoResolver ?: return
+        val generation = uncensoredRefreshGeneration.incrementAndGet()
+        cacheGeneration.incrementAndGet()
+        synchronized(uncensoredRefreshLock) {
+            uncensoredRefreshJob?.cancel()
+            pendingUncensoredRefreshSongs.keys.forEach { songId -> jobs.remove(songId)?.cancel() }
+            uncensoredRefreshJob =
+                scope.launch {
+                    fun isCurrent(): Boolean =
+                        uncensoredRefreshGeneration.get() == generation && Settings.shared.uncensoredRussianSongs == enabled
+
+                    val matchingSongs = LinkedHashMap<String, SongItem>()
+                    synchronized(uncensoredRefreshLock) {
+                        matchingSongs.putAll(pendingUncensoredRefreshSongs)
+                    }
+                    val snapshot = _cachedSongs.value
+                    for (entry in snapshot) {
+                        if (!isCurrent()) return@launch
+                        if (entry.songId in matchingSongs) continue
+                        val stored = database?.dao()?.getSongById(entry.songId)?.toSongItem()
+                        val song = stored ?: entry.toSongItem()
+                        val matches =
+                            try {
+                                resolver.isRussianExplicitSong(song)
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (_: Exception) {
+                                false
+                            }
+                        if (matches) {
+                            matchingSongs[song.id] = song
+                        }
+                    }
+                    if (matchingSongs.isEmpty()) return@launch
+                    synchronized(uncensoredRefreshLock) {
+                        pendingUncensoredRefreshSongs.putAll(matchingSongs)
+                    }
+                    val songsToRefresh =
+                        matchingSongs.values.filter { song ->
+                            val reloadedByPlayer = (playerReloadedSongGenerations[song.id] ?: -1L) >= generation
+                            if (reloadedByPlayer && cachedEntry(song.id) != null) {
+                                synchronized(uncensoredRefreshLock) {
+                                    if (uncensoredRefreshGeneration.get() == generation) {
+                                        pendingUncensoredRefreshSongs.remove(song.id)
+                                    }
+                                }
+                                false
+                            } else {
+                                true
+                            }
+                        }
+                    val idsToEvict =
+                        songsToRefresh
+                            .filter { (playerReloadedSongGenerations[it.id] ?: -1L) < generation }
+                            .mapTo(mutableSetOf()) { it.id }
+                    idsToEvict.forEach { songId ->
+                        jobs.remove(songId)?.cancel()
+                        DirectPlaybackCache.discard(songId)
+                    }
+                    removeSongsFromCache(idsToEvict)
+                    if (!Settings.shared.songCacheEnabled || getMaxCacheSizeMB() == 0L) {
+                        synchronized(uncensoredRefreshLock) {
+                            songsToRefresh.forEach { pendingUncensoredRefreshSongs.remove(it.id) }
+                        }
+                        return@launch
+                    }
+                    val quality =
+                        try {
+                            AudioQuality.valueOf(Settings.shared.audioQuality)
+                        } catch (_: Exception) {
+                            AudioQuality.AUTO
+                        }
+                    for (song in songsToRefresh) {
+                        if (!isCurrent()) return@launch
+                        val fresh =
+                            try {
+                                val hints = song.toContentHints().copy(wantVideo = false, playbackClientOverrideId = null)
+                                GlobalYouTubeRepository.streamResolver?.resolveRemote(
+                                    song.id,
+                                    hints,
+                                    quality,
+                                    sourceSong = song,
+                                    refresh = true,
+                                )
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (_: Exception) {
+                                null
+                            } ?: continue
+                        if (!isCurrent()) return@launch
+                        cacheSong(
+                            song = song,
+                            resource = fresh,
+                            allowDirectDownload = true,
+                            publishGuard = ::isCurrent,
+                            onPublished = {
+                                synchronized(uncensoredRefreshLock) {
+                                    if (uncensoredRefreshGeneration.get() == generation) {
+                                        pendingUncensoredRefreshSongs.remove(song.id)
+                                    }
+                                }
+                            },
+                        )
+                    }
+                }
+        }
+    }
+
     fun cancelPendingCache(clearSessionCaptures: Boolean = true) {
         synchronized(indexLock) {
             jobs.values.forEach { it.cancel() }
@@ -752,6 +899,7 @@ object SongCacheManager {
     }
 
     fun clearCache() {
+        cacheGeneration.incrementAndGet()
         synchronized(indexLock) {
             DirectPlaybackCache.clear(playbackCaptureDirectory())
             jobs.values.forEach { it.cancel() }
