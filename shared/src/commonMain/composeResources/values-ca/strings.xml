@@ -1045,7 +1045,6 @@
     <string name="token_login_title">Testimoni d’inici de sessió</string>
     <string name="token_login_show_token">Mostra el token</string>
     <string name="token_login_sensitive_warning_title">Aquest testimoni conté dades sensibles.</string>
-    <string name="token_adv_login_description">Aquest és un mètode avançat d’inici de sessió. Com a alternativa al portal web, aquí pots introduir o actualitzar directament el testimoni d’inici de sessió.\nPer exemple, això permet iniciar la sessió més de pressa en diversos dispositius.\nNo s’acceptaran testimonis amb un format que l’aplicació no pugui interpretar.\n\nNo comparteixis el testimoni.</string>
     <string name="token_login_error_missing_auth_cookie">Inclou una galeta SAPISID, __Secure-1PAPISID o __Secure-3PAPISID que no estigui buida.</string>
     <string name="account_picker_title">Tria un canal de YouTube</string>
     <string name="account_picker_subtitle">Aquest compte de Google té diversos canals. Tria el que vols utilitzar.</string>

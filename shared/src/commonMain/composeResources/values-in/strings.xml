@@ -1819,7 +1819,6 @@
     <string name="integration_on">Aktif</string>
     <string name="device_connect_direct_title">Hubungkan melalui alamat IP</string>
     <string name="advanced">Lanjutan</string>
-    <string name="token_adv_login_description">Ini adalah metode login lanjutan. Sebagai alternatif portal web, Anda bisa langsung memasukkan atau memperbarui token login di sini.\nCara ini dapat mempercepat proses login di beberapa perangkat.\nPerlu dipahami, aplikasi tidak akan menerima token dengan format tidak valid atau token yang gagal diproses.\n\nJangan bagikan token ini.</string>
     <string name="credits_multiplatform_developer">Pengembang Multiplatform</string>
     <string name="lyrics_offset">Offset lirik</string>
     <string name="lyrics_offset_earlier">%1$d ms lebih awal</string>

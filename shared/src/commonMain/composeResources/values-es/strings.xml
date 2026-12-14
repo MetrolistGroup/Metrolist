@@ -1058,7 +1058,6 @@
     <string name="token_login_title">Token de inicio de sesión</string>
     <string name="token_login_show_token">Mostrar token</string>
     <string name="token_login_sensitive_warning_title">Este token contiene datos confidenciales.</string>
-    <string name="token_adv_login_description">Este es un método de inicio de sesión avanzado. Como alternativa al portal web, puedes introducir o actualizar directamente tu token de inicio de sesión aquí.\nPor ejemplo, esto permite iniciar sesión en varios dispositivos más rápidamente.\nNo se aceptarán tokens con un formato que la aplicación no pueda interpretar.\n\nNo compartas el token.</string>
     <string name="token_login_error_missing_auth_cookie">Incluye una cookie SAPISID, __Secure-1PAPISID o __Secure-3PAPISID que no esté vacía.</string>
     <string name="account_picker_title">Elige un canal de YouTube</string>
     <string name="account_picker_subtitle">Esta cuenta de Google tiene varios canales. Elige el que deseas usar.</string>

@@ -777,7 +777,6 @@
     <string name="show_more">थप देखाउनुहोस्</string>
     <string name="token_login_title">उन्नत लग इन</string>
     <string name="token_login_show_token">टोकन देखाउनुहोस्</string>
-    <string name="token_adv_login_description">नर्मल YouTube लग इनले काम नगरेमा मात्र यसको प्रयोग गर्नुहोस्। लग इन गर्न वा यस डिभाइसमा सुरक्षित गरिएको टोकन प्रतिस्थापन गर्न पूरा InnerTube टोकन पेस्ट गर्नुहोस्।</string>
     <string name="save_changes">परिवर्तनहरू संरक्षण गर्नुहोस्</string>
     <string name="crossfade_duration">क्रॉसफेड अवधि</string>
     <string name="update_available_title">अपडेट उपलब्ध छ</string>

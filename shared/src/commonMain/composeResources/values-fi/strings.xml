@@ -1018,7 +1018,6 @@
     <string name="token_login_title">Kirjautumistokeni</string>
     <string name="token_login_show_token">Näytä tokeni</string>
     <string name="token_login_sensitive_warning_title">Tokeni sisältää arkaluonteisia tietoja.</string>
-    <string name="token_adv_login_description">Tämä on edistynyt kirjautumismenetelmä. Vaihtoehtona verkossa tapahtuvalle kirjautumiselle, voit syöttää tai päivittää kirjautumistokenisi suoraan tänne.\nTällä voi esimerkiksi nopeuttaa kirjautumista useammalla laitteella.\nHuomaathan, että vääränlaisia tokeneita ei hyväksytä.\n\nÄlä jaa tokeniasi.</string>
     <string name="token_login_error_missing_auth_cookie">Sisällytä SAPISID-, __Secure-1PAPISID- tai __Secure-3PAPISID-eväste.</string>
     <string name="account_picker_title">Valitse Youtube-kanava</string>
     <string name="account_picker_subtitle">Tällä Google-tilillä on useampia kanavia. Valitse mitä niistä haluat käyttää.</string>

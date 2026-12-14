@@ -1014,7 +1014,6 @@
     <string name="token_login_title">Advanced na pag-sign in</string>
     <string name="token_login_show_token">Ipakita ang token</string>
     <string name="token_login_sensitive_warning_title">Sensitibong data</string>
-    <string name="token_adv_login_description">Gamitin ito lamang kung hindi gumagana ang standard na YouTube sign-in. I-paste ang buong InnerTube token para mag-sign in o palitan ang token na naka-save sa device na ito.</string>
     <string name="token_login_error_missing_auth_cookie">Ang cookie ay walang SAPISID/APISID auth fields. Siguraduhin na kinopya mo nang buo ang cookie.</string>
     <string name="account_picker_title">Pumili ng YouTube channel</string>
     <string name="account_picker_subtitle">May maraming channel ang Google account na ito. Piliin ang gusto mong gamitin.</string>

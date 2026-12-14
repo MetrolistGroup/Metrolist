@@ -796,7 +796,6 @@
     <string name="search_songs_artists_podcasts">Rechercher sur Metrolist</string>
     <string name="account_login_with_token">Se connecter avec un jeton</string>
     <string name="token_login_title">Jeton de connexion</string>
-    <string name="token_adv_login_description">Méthode de connexion avancée, alternative au portail web.\nVous pouvez saisir ou mettre à jour directement votre jeton de connexion ici. Tout jeton dont le format est invalide sera rejeté.\nCette méthode permet par exemple se connecter rapidement sur plusieurs appareils différents en copiant le jeton de l'un vers les autres.\n\nNe partagez jamais ce jeton.</string>
     <string name="token_login_sensitive_warning_title">Ce jeton contient des données sensibles.</string>
     <string name="account_sign_in">Se connecter</string>
     <string name="menu_sign_in">Connexion…</string>

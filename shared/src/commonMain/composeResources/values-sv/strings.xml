@@ -1021,7 +1021,6 @@
     <string name="token_login_title">Avancerad inloggning</string>
     <string name="token_login_show_token">Visa token</string>
     <string name="token_login_sensitive_warning_title">Känslig data</string>
-    <string name="token_adv_login_description">Använd detta endast om standard YouTube-inloggning inte fungerar. Klistra in en komplett InnerTube-token för att logga in eller ersätt den token som är sparad på den här enheten.</string>
     <string name="token_login_error_missing_auth_cookie">Kakan saknar SAPISID/APISID autentiseringsfält. Se till att du kopierade hela kakan.</string>
     <string name="account_picker_title">Välj en YouTube-kanal</string>
     <string name="account_picker_subtitle">Detta Google-konto har flera kanaler. Välj den du vill använda.</string>

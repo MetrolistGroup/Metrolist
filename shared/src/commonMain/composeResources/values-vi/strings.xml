@@ -1498,7 +1498,6 @@
     <string name="token_login_show_token">Hiện mã thông báo</string>
     <string name="token_login_sensitive_warning_title">Mã thông báo này chứa dữ liệu nhạy cảm.</string>
     <string name="token_login_sensitive_warning_generic">KHÔNG chia sẻ mã thông báo.</string>
-    <string name="token_adv_login_description">Đây là phương thức đăng nhập nâng cao. Thay cho cổng web, bạn có thể nhập hoặc cập nhật trực tiếp mã thông báo đăng nhập tại đây.\nVí dụ, cách này có thể giúp đăng nhập nhanh hơn trên nhiều thiết bị.\nLưu ý rằng mọi định dạng mã thông báo không hợp lệ mà ứng dụng không phân tích được sẽ không được chấp nhận.\n\nKhông chia sẻ mã thông báo.</string>
     <string name="token_login_error_missing_auth_cookie">Cần có cookie SAPISID, __Secure-1PAPISID hoặc __Secure-3PAPISID không rỗng.</string>
     <string name="account_picker_title">Chọn kênh YouTube</string>
     <string name="account_picker_subtitle">Tài khoản Google này có nhiều kênh. Hãy chọn kênh bạn muốn dùng.</string>

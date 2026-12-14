@@ -1056,7 +1056,6 @@
     <string name="token_login_title">Inicio de sesión avanzado</string>
     <string name="token_login_show_token">Mostrar token</string>
     <string name="token_login_sensitive_warning_title">Datos confidenciales</string>
-    <string name="token_adv_login_description">Usa esto solo si el inicio de sesión estándar de YouTube no funciona. Pega un token completo de InnerTube para iniciar sesión o reemplazar el token guardado en este dispositivo.</string>
     <string name="token_login_error_missing_auth_cookie">La cookie no contiene los campos de autenticación SAPISID/APISID. Asegúrate de haber copiado la cookie completa.</string>
     <string name="account_picker_title">Elige un canal de YouTube</string>
     <string name="account_picker_subtitle">Esta cuenta de Google tiene varios canales. Elige el que deseas usar.</string>

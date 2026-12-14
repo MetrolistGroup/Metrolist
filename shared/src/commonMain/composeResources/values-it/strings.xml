@@ -1140,7 +1140,6 @@
     <string name="token_login_title">Token di accesso</string>
     <string name="token_login_show_token">Mostra token</string>
     <string name="token_login_sensitive_warning_title">Questo token contiene dati sensibili.</string>
-    <string name="token_adv_login_description">Questo è un metodo di login avanzato. In alternativa al portale web, qui puoi inserire o aggiornare direttamente il token di accesso.\nAd esempio, questo può velocizzare il login su più dispositivi.\nI formati token non validi che l'app non riesce ad analizzare non verranno accettati.\n\nNon condividere il token.</string>
     <string name="token_login_error_missing_auth_cookie">Includi un cookie non vuoto SAPISID, __Secure-1PAPISID o __Secure-3PAPISID.</string>
     <string name="statistics">Statistiche</string>
     <string name="save_changes">Salva modifiche</string>

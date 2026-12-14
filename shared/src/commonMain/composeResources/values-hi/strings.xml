@@ -757,7 +757,6 @@
     <string name="cached_playlist">कैशेड</string>
     <string name="seek_duration_description">तीर कुंजियों से छलांग लगाने के सेकंड</string>
     <string name="prevent_duplicate_tracks_in_queue_desc">क्व्यू में ट्रैक डालते समय, यदि वह पहले से मौजूद है तो उसे पुराने स्थान से हटा दें</string>
-    <string name="token_adv_login_description">केवल तब इसका उपयोग करें जब मानक YouTube साइन-इन काम न करे। साइन इन करने या इस डिवाइस पर सहेजे गए टोकन को बदलने के लिए पूर्ण InnerTube टोकन पेस्ट करें।</string>
     <string name="statistics">आँकड़े</string>
     <string name="persistent_shuffle_desc">नए गाने या प्लेलिस्ट शुरू करते समय शफल सक्रिय रखें</string>
     <string name="export_playlist">प्लेलिस्ट निर्यात करें</string>

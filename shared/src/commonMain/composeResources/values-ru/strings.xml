@@ -1091,7 +1091,6 @@
     <string name="token_login_title">Токен входа</string>
     <string name="token_login_show_token">Показать токен</string>
     <string name="token_login_sensitive_warning_title">Этот токен содержит конфиденциальные данные.</string>
-    <string name="token_adv_login_description">Это продвинутый способ входа. Как альтернатива веб порталу, вы можете сразу ввести или обновить ваш токен входа здесь.\nК примеру, это ускоряет вход на нескольких устройствах.\nОбратите внимание, что любые токены в некорректном формате, которые приложение не сможет распознать, не будут приняты.\n\nНе делитесь этим токеном.</string>
     <string name="token_login_error_missing_auth_cookie">Добавьте непустой файл cookie SAPISID, __Secure-1PAPISID или __Secure-3PAPISID.</string>
     <string name="account_picker_title">Выберите YouTube канал</string>
     <string name="account_picker_subtitle">У этого аккаунта Google несколько каналов. Выберите нужный.</string>

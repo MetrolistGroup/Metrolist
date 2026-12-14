@@ -863,7 +863,6 @@
     <string name="token_login_title">Daftar masuk lanjutan</string>
     <string name="token_login_show_token">Tunjukkan token</string>
     <string name="token_login_sensitive_warning_title">Data sensitif</string>
-    <string name="token_adv_login_description">Gunakan ini hanya jika log masuk YouTube standard tidak berfungsi. Tampalkan token InnerTube yang lengkap untuk log masuk atau gantikan token yang disimpan pada peranti ini.</string>
     <string name="downloading">Memuat turun</string>
     <string name="remove_from_playlist">Buang dari senarai lagu</string>
     <string name="bitrate_value">%1$d kbit/s</string>

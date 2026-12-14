@@ -1092,7 +1092,6 @@
     <string name="token_login_title">Token logowania</string>
     <string name="token_login_show_token">Pokaż token</string>
     <string name="token_login_sensitive_warning_title">Ten token zawiera poufne dane.</string>
-    <string name="token_adv_login_description">Jest to zaawansowana metoda logowania. Jako alternatywę dla portalu internetowego możesz bezpośrednio wprowadzić lub zaktualizować swój token logowania tutaj.\n\nMoże to na przykład przyspieszyć logowanie na wielu urządzeniach.\n\nPamiętaj, że wszelkie nieprawidłowe formaty tokenów, których aplikacja nie zdoła przetworzyć, nie zostaną zaakceptowane.\n\nNIE UDOSTĘPNIAJ TOKENA.</string>
     <string name="token_login_error_missing_auth_cookie">Dołącz niepusty plik cookie SAPISID, __Secure-1PAPISID lub __Secure-3PAPISID.</string>
     <string name="account_picker_title">Wybierz kanał YouTube</string>
     <string name="account_picker_subtitle">To konto Google ma wiele kanałów. Wybierz ten, którego chcesz używać.</string>

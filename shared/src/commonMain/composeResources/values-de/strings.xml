@@ -1022,7 +1022,6 @@
     <string name="token_login_title">Login-Token</string>
     <string name="token_login_show_token">Token einblenden</string>
     <string name="token_login_sensitive_warning_title">Dieser Token enthält sensible Daten.</string>
-    <string name="token_adv_login_description">Dies ist eine fortgeschrittene Login-Methode. Als eine Alternative zum Webportal kannst du hier deinen Login-Token direkt eingeben und aktualisieren.\nDies kann zum Beispiel das Anmelden auf mehreren Geräten beschleunigen.\nBitte bedenke, dass jedes ungültige Tokenformat, dass die App nicht verarbeiten kann, nicht akzeptiert wird.\n\nTeile nicht den Token.</string>
     <string name="token_login_error_missing_auth_cookie">Inkludiere einen nicht-leeren APISID, __Secure-1PAPISID oder __Secure-3PAPISID-Cookie.</string>
     <string name="account_picker_title">Einen YouTube-Kanal auswählen</string>
     <string name="account_picker_subtitle">Dieser Google-Account hat mehrere Kanäle. Wähle den aus, den du verwenden willst.</string>

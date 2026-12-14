@@ -1059,7 +1059,6 @@
     <string name="token_login_title">Token de autentificare</string>
     <string name="token_login_show_token">Afișează tokenul</string>
     <string name="token_login_sensitive_warning_title">Acest token conține date sensibile.</string>
-    <string name="token_adv_login_description">Acesta este o metodă de autentificare avansată. Ca o alternativă la portalul web, poți să introduci direct sau să-ți actualizezi tokenul de autentificare aici.\nDe exemplu, acest lucru poate îmbunătăți viteza de autentificare pe mai multe dispozitive. \nTe rugăm să reții că orice format de token pe care aplicația nu reușește să-l analizeze nu va fi acceptat. \n\nNu partaja tokenul.</string>
     <string name="token_login_error_missing_auth_cookie">Include un cookie SAPISID, __Secure-1PAPISID sau __Secure-3PAPISID negol.</string>
     <string name="account_picker_title">Alege un canal YouTube</string>
     <string name="account_picker_subtitle">Acest cont Google are mai multe canale. Alege-l pe cel pe care vrei să-l folosești.</string>
