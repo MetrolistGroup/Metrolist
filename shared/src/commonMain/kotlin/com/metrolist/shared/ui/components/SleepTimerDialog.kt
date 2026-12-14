@@ -159,6 +159,7 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.offsetAt
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
@@ -518,8 +519,15 @@ private fun millisUntilTimeOfDay(
     val zone = TimeZone.currentSystemDefault()
     val local = now.toLocalDateTime(zone)
     val target = targetMinuteOfDay.toLocalTime()
-    val date = if (target > local.time) local.date else local.date.plus(1, DateTimeUnit.DAY)
-    return (LocalDateTime(date, target).toInstant(zone) - now).inWholeMilliseconds
+    if (target > local.time) {
+        val today = LocalDateTime(local.date, target)
+        val earlier = today.toInstant(zone)
+        if (earlier > now) return (earlier - now).inWholeMilliseconds
+        // During a repeated hour after clocks fall back, the time may still come again under the current offset.
+        val later = today.toInstant(zone.offsetAt(now))
+        if (later > now && later.toLocalDateTime(zone) == today) return (later - now).inWholeMilliseconds
+    }
+    return (LocalDateTime(local.date.plus(1, DateTimeUnit.DAY), target).toInstant(zone) - now).inWholeMilliseconds
 }
 
 @Composable

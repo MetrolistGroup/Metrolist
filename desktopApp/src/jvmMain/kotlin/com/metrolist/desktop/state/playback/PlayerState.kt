@@ -4255,7 +4255,8 @@ object PlayerState {
         sleepTimerFadeOut = fadeOut
         sleepTimerEnabled = true
         if (stopAfterCurrentSong) {
-            transitions.cancel()
+            // A crossfade into the last song must finish; sleepTimerStopAfterCurrentSong already blocks the next one.
+            if (!stopAtEndOfPlaylist) transitions.cancel()
             sleepTimerTimeLeftMs.value = 0L
             sleepTimerJob =
                 scope.launch {

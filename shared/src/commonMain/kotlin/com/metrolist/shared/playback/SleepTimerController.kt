@@ -163,7 +163,8 @@ open class SleepTimerController(
         stopAtEndOfPlaylist: Boolean,
     ) {
         resetTimer()
-        player.cancelCrossfadeTransition()
+        // A crossfade into the last song must finish; isStopAfterCurrentSong already blocks the next one.
+        if (!stopAtEndOfPlaylist) player.cancelCrossfadeTransition()
         if (!player.isAvailable) return
         val remainingMs = currentTrackRemainingMs()
         fadeDurationMs = remainingMs?.coerceIn(1L, FADE_DURATION_MS)
