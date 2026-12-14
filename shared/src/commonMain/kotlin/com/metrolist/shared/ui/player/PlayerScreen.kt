@@ -84,6 +84,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
@@ -198,6 +199,7 @@ import com.metrolist.shared.generated.resources.song
 import com.metrolist.shared.generated.resources.switch_to_audio
 import com.metrolist.shared.generated.resources.switch_to_video
 import com.metrolist.shared.generated.resources.unknown
+import com.metrolist.shared.generated.resources.shuffle
 import com.metrolist.shared.generated.resources.unlike
 import com.metrolist.shared.generated.resources.video
 import com.metrolist.shared.playback.LocalPlayerSession
@@ -2776,6 +2778,24 @@ fun PlayerScreen(
                                                 fadeOut(animationSpec = canvasEffectsSpec),
                                     ) {
                                         if (playerType == PlayerType.CLASSIC) {
+                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                            // Spotify keeps the like heart beside the title.
+                                            IconButton(
+                                                onClick = {
+                                                    hapticManager.toggle(!isLiked)
+                                                    toggleDisplayedLike()
+                                                },
+                                                enabled = !isListenTogetherGuest,
+                                            ) {
+                                                Icon(
+                                                    imageVector =
+                                                        if (isLiked) MetrolistIcons.Rounded.Favorite else MetrolistIcons.Rounded.FavoriteBorder,
+                                                    contentDescription =
+                                                        stringResource(if (isLiked) Res.string.unlike else Res.string.action_like),
+                                                    tint = if (isLiked) MaterialTheme.colorScheme.primary else metadataColor,
+                                                    modifier = Modifier.size(28.dp),
+                                                )
+                                            }
                                             VintageClassicActionButtons(
                                                 isLyricsVisible = uiState.isLyricsVisible,
                                                 isLyricsExpanded = uiState.isLyricsExpanded,
@@ -2808,6 +2828,7 @@ fun PlayerScreen(
                                                 buttonColor = playerInactiveControlContainerColor(),
                                                 onButtonColor = MaterialTheme.colorScheme.onSecondaryContainer,
                                             )
+                                            }
                                         } else {
                                             PlayerActionRow(
                                                 isLyricsVisible = uiState.isLyricsVisible,
@@ -2946,10 +2967,14 @@ fun PlayerScreen(
                                                                     }
                                                                 },
                                                         contentColor = playerAccentContentColor(),
-                                                        buttonColor = playerAccentContainerColor(),
-                                                        onButtonColor = playerOnAccentContentColor(),
+                                                        // White play button with a dark glyph reads on any artwork gradient.
+                                                        buttonColor = Color.White,
+                                                        onButtonColor = Color.Black,
                                                         modifier = Modifier.fillMaxWidth(),
                                                         buttonSize = primaryControlSize,
+                                                        onToggleShuffle = viewModel::toggleShuffle,
+                                                        isShuffleOn = isShuffleOn,
+                                                        shuffleDescription = stringResource(Res.string.shuffle),
                                                     )
                                                 }
 
