@@ -603,7 +603,9 @@ private suspend fun MusicDatabase.statisticsSnapshot(
             val storedMetadata = artistMetadata(stored)
             val allGroups = if (lastFm.isEmpty()) stored else statGroups(sinceMs, untilMs, catalogArtistIds, includeExcluded = true)
             val visibleGroups = if (lastFm.isEmpty()) stored else statGroups(sinceMs, untilMs, catalogArtistIds)
-            val blockedSongs = if (lastFm.isEmpty()) emptyList() else dao().getSongsByIds(BlockedContent.songIds().toList())
+            // A Last.fm listen can fall inside this period even if the song's local plays do not.
+            val blockedSongs =
+                if (lastFm.isEmpty()) emptyList() else dao().getSongsByIds((BlockedContent.songIds() + AiSongLabels.hiddenIds).toList())
             val excludedNames =
                 blockedSongs
                     .flatMap { song ->
