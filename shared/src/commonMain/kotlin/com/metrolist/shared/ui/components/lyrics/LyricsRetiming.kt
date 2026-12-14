@@ -334,6 +334,53 @@ internal class LyricsSyncEngine(
             updateByLookAhead(currentTimeMs, shouldFollowPlayback, isWordByWord, forceScroll, seekGeneration)
         }
 
+    private fun wordScrollLeadMs(gapMs: Long): Long {
+        val gap = gapMs.coerceIn(SCROLL_LEAD_GAP_MIN_MS, SCROLL_LEAD_GAP_MAX_MS)
+        val t = (gap - SCROLL_LEAD_GAP_MIN_MS).toFloat() / (SCROLL_LEAD_GAP_MAX_MS - SCROLL_LEAD_GAP_MIN_MS).toFloat()
+        return (SCROLL_LEAD_MIN_MS + t * (SCROLL_LEAD_MAX_MS - SCROLL_LEAD_MIN_MS)).roundToLong()
+    }
+
+    private fun activeGroupGapMs(next: LyricsTimelineItem?): Long {
+        if (next == null || next.isGap) return -1L
+        var groupEnd = Long.MIN_VALUE
+        for (i in rawActiveIndices.indices) {
+            groupEnd = max(groupEnd, items[rawActiveIndices[i]].endTimeMs)
+        }
+        return next.startTimeMs - groupEnd
+    }
+
+    private fun latestEndingLineIndex(last: Int): Int {
+        var latest = last
+        var i = last - 1
+        while (i >= 0 && latestSourceEndThroughItem[i] > items[latest].endTimeMs) {
+            if (items[i].isGap) break
+            if (items[i].endTimeMs > items[latest].endTimeMs) latest = i
+            i--
+        }
+        return latest
+    }
+
+    private fun wordLeadAfterMs(last: Int): Long {
+        if (last < 0 || items[last].isGap) return -DEFAULT_SUGGESTED_LINE_OFFSET_MS
+        val groupEnd = items[latestEndingLineIndex(last)].endTimeMs
+        val next = items.getOrNull(last + 1)
+        val gap = if (next != null && !next.isGap) next.startTimeMs - groupEnd else -1L
+        return wordScrollLeadMs(gap) + PRE_CENTER_STAGGER_LEAD_MS
+    }
+
+    private fun initialLineOffsetMs(currentTimeMs: Long): Long {
+        var last = getItemIndexAtTime(currentTimeMs, currentTimeMs, startHintIndex = -1)
+        while (last < items.lastIndex && items[last + 1].startTimeMs <= currentTimeMs) last++
+        val lead = wordLeadAfterMs(last)
+        val next = items.getOrNull(last + 1) ?: return -lead
+        val untilNext = next.startTimeMs - currentTimeMs
+        if (next.isGap || untilNext > lead) return -lead
+
+        // A running view switches leads when it highlights the next line, before the vocals start.
+        // Keep that line in reach without letting a long preceding gap skip over it.
+        return -min(lead, max(untilNext, wordLeadAfterMs(last + 1)))
+    }
+
     private fun updateByLookAhead(
         currentTimeMs: Long,
         shouldFollowPlayback: Boolean,
@@ -384,7 +431,7 @@ internal class LyricsSyncEngine(
         lastWordByWord = isWordByWord
 
         if (isReset) {
-            suggestedLineOffsetMs = DEFAULT_SUGGESTED_LINE_OFFSET_MS
+            suggestedLineOffsetMs = if (isWordByWord) initialLineOffsetMs(currentTimeMs) else DEFAULT_SUGGESTED_LINE_OFFSET_MS
             transientLineAdjustmentMs = 0L
             appleScrollDurationMs = DEFAULT_APPLE_SCROLL_DURATION_MS
         }
@@ -409,7 +456,7 @@ internal class LyricsSyncEngine(
         rawActiveIndices.clear()
         val itemsLen = items.size
         var scanStart = max(0, (if (searchIdx != -1) searchIdx else lastActiveItemIndex) - 2)
-        while (scanStart > 0 && items[scanStart - 1].endTimeMs > currentTimeMs) {
+        while (scanStart > 0 && latestSourceEndThroughItem[scanStart - 1] > currentTimeMs) {
             scanStart--
         }
 
@@ -504,14 +551,22 @@ internal class LyricsSyncEngine(
             }
         }
 
+        // The vocal held on screen can end last even though another line started later.
+        val heldGroupEnd =
+            if (isWordByWord && rawActiveIndices.isEmpty() && searchIdx >= 0 &&
+                !items[searchIdx].isGap && items[searchIdx].endTimeMs <= currentTimeMs
+            ) {
+                searchIdx
+            } else {
+                -1
+            }
         if (rawActiveIndices.isEmpty()) {
             val firstLineStartTime = items[0].startTimeMs
             if (predictiveTime >= firstLineStartTime) {
                 if (!isReset && currentActiveIndices.isNotEmpty()) {
                     val lastPrevIdx = currentActiveIndices[currentActiveIndices.size - 1]
                     val lastPrevItem = items.getOrNull(lastPrevIdx)
-                    val nextAfterPrev = if (lastPrevIdx >= 0 && lastPrevIdx + 1 < itemsLen) items[lastPrevIdx + 1] else null
-                    val hasNextLyricLine = nextAfterPrev != null
+                    val hasNextLyricLine = max(lastPrevIdx, heldGroupEnd) < items.lastIndex
                     val exitedGapLine = lastPrevItem != null && lastPrevItem.isGap && predictiveTime >= lastPrevItem.endTimeMs
                     var maxPrevEndMs = lastPrevItem?.endTimeMs ?: Long.MIN_VALUE
                     for (k in currentActiveIndices.indices) {
@@ -533,13 +588,14 @@ internal class LyricsSyncEngine(
                             }
                         }
                     }
-                } else if (searchIdx in 0 until itemsLen) {
-                    val candidate = items[searchIdx]
+                } else if (searchIdx in 0 until itemsLen && !items[searchIdx].isGap) {
+                    val candidateIdx = if (isWordByWord) latestEndingLineIndex(searchIdx) else searchIdx
+                    val candidate = items[candidateIdx]
                     val hasNextLyricLine = searchIdx + 1 < itemsLen
                     val holdWindowMs =
                         (if (hasNextLyricLine) POST_LINE_HOLD_MS else LAST_LINE_HOLD_MS) + (-suggestedLineOffsetMs)
-                    if (!candidate.isGap && (predictiveTime - candidate.endTimeMs) in 0L until holdWindowMs) {
-                        rawActiveIndices.add(searchIdx)
+                    if ((predictiveTime - candidate.endTimeMs) in 0L until holdWindowMs) {
+                        rawActiveIndices.add(candidateIdx)
                     }
                 }
             }
@@ -549,23 +605,9 @@ internal class LyricsSyncEngine(
             val lastActiveIdx = rawActiveIndices[rawActiveIndices.size - 1]
             val lastActiveItem = items[lastActiveIdx]
             if (isWordByWord && !lastActiveItem.isGap) {
-                val nextItem = if (lastActiveIdx + 1 < itemsLen) items[lastActiveIdx + 1] else null
-                var rawEnd = lastActiveItem.endTimeMs
-                for (k in rawActiveIndices.indices) {
-                    val endMs = items[rawActiveIndices[k]].endTimeMs
-                    if (endMs > rawEnd) rawEnd = endMs
-                }
-                val gap =
-                    if (nextItem != null && !nextItem.isGap) {
-                        nextItem.startTimeMs - rawEnd
-                    } else {
-                        -1L
-                    }
-                val clampedGap = gap.coerceIn(SCROLL_LEAD_GAP_MIN_MS, SCROLL_LEAD_GAP_MAX_MS)
-                val t =
-                    (clampedGap - SCROLL_LEAD_GAP_MIN_MS).toFloat() /
-                        (SCROLL_LEAD_GAP_MAX_MS - SCROLL_LEAD_GAP_MIN_MS).toFloat()
-                val iRound = (SCROLL_LEAD_MIN_MS + t * (SCROLL_LEAD_MAX_MS - SCROLL_LEAD_MIN_MS)).roundToLong()
+                val nextItem = items.getOrNull(max(lastActiveIdx, heldGroupEnd) + 1)
+                val gap = activeGroupGapMs(nextItem)
+                val iRound = wordScrollLeadMs(gap)
                 updateSuggestedLineOffset(-(iRound + PRE_CENTER_STAGGER_LEAD_MS), isReset)
                 appleScrollDurationMs = iRound
                 val noLineFollows = nextItem == null || nextItem.isGap
