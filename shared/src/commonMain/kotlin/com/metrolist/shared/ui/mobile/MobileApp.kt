@@ -2147,7 +2147,8 @@ fun MobileApp(
                     LaunchedEffect(showPlayer) {
                         if (showPlayer && sheetState.targetAnchor != EXPANDED_ANCHOR) {
                             sheetState.expandSoft()
-                        } else if (!showPlayer && sheetState.targetAnchor != COLLAPSED_ANCHOR) {
+                        } else if (!showPlayer && sheetState.targetAnchor == EXPANDED_ANCHOR) {
+                            // A dismissal also clears showPlayer; collapsing here would cancel it.
                             sheetState.collapseSoft()
                         }
                     }
