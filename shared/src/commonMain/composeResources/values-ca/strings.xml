@@ -1093,7 +1093,6 @@
     <string name="lyrics_romanization_syllable_description">Mostra la romanització sota cada paraula en lletres sincronitzades per paraula (estil Apple Music)</string>
     <string name="username">Nom d’usuari</string>
     <string name="password">Contrasenya</string>
-    <string name="details_desc">Veure la informació de la cançó</string>
     <string name="play_next_desc">Afegeix al capdamunt de la teva cua</string>
     <string name="add_to_queue_desc">Afegeix al final de la teva cua</string>
     <string name="download_desc">Fes que estigui disponible per a la reproducció sense connexió</string>

@@ -824,7 +824,6 @@
     <string name="error_title">错误</string>
     <string name="discord_button_1">按钮 1</string>
     <string name="listen_together_auto_approval_joins">自动批准加入请求</string>
-    <string name="details_desc">查看歌曲信息</string>
     <string name="not_set">未设置</string>
     <string name="listen_together_auto_approval_suggestions">自动批准歌曲建议</string>
     <string name="continue_action">继续</string>

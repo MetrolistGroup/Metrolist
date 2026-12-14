@@ -1108,7 +1108,6 @@
     <string name="lyrics_romanization_syllable_description">Afișează romanizarea sub fiecare cuvânt din versurile sincronizate la nivel de cuvânt (stil Apple Music)</string>
     <string name="username">Nume de utilizator</string>
     <string name="password">Parolă</string>
-    <string name="details_desc">Vezi informațiile despre melodie</string>
     <string name="play_next_desc">Adaugă la începutul cozii</string>
     <string name="add_to_queue_desc">Adaugă la sfârșitul cozii</string>
     <string name="download_desc">Fă disponibil pentru redare offline</string>

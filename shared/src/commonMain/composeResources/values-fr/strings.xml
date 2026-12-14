@@ -899,7 +899,6 @@
     <string name="stored_clear_cache_title">Effacer tous les titres mis en cache ?</string>
     <string name="stored_remove_all_downloads_title">Supprimer les téléchargements ?</string>
     <string name="song_details">Détails du titre</string>
-    <string name="details_desc">Afficher les informations du titre</string>
     <string name="media_details">Détails du fichier multimédia</string>
     <string name="detail_available">Disponible</string>
     <string name="detail_in_library">Dans la bibliothèque</string>

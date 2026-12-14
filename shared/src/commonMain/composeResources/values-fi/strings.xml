@@ -1095,7 +1095,6 @@
     <string name="update_available_title">Päivitys saatavilla</string>
     <string name="cast_permission_required">Paikallisverkon käyttöoikeus vaaditaan striimaamiseen sopivien laitteiden löytämiseksi.</string>
     <string name="cast_connection_failed">Striimauslaitteeseen yhdistäminen epäonnistui.</string>
-    <string name="details_desc">Näytä kappaleen tiedot</string>
     <string name="lyrics_romanize_title">Latinalaistaminen</string>
     <string name="cast">Toista televisiossa ja kaiuttimissa</string>
     <string name="cast_unsupported_stream">Tällä kappaleella ei ole striimaukseen sopivaa striimiä.</string>

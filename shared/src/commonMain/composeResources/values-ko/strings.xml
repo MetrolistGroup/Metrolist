@@ -2490,7 +2490,6 @@
     <string name="listen_together_auto_approval_joins">참가 요청 자동 승인</string>
     <string name="recognition_history">인식 기록</string>
     <string name="general">일반</string>
-    <string name="details_desc">노래 정보 보기</string>
     <string name="not_set">설정 안 됨</string>
     <string name="eq_disabled">사용 안 함</string>
     <string name="listen_together_room_code">방 코드</string>

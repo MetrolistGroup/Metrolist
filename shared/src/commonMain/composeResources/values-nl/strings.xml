@@ -844,7 +844,6 @@
     <string name="lyrics_romanize_as_main">Romaniseerde songteksten als hoofdweergave tonen</string>
     <string name="username">Gebruikersnaam</string>
     <string name="password">Wachtwoord</string>
-    <string name="details_desc">Bekijk informatie over het nummer</string>
     <string name="play_next_desc">Voeg aan het begin van je wachtrij toe</string>
     <string name="add_to_queue_desc">Voeg aan het einde van je wachtrij toe</string>
     <string name="download_desc">Beschikbaar maken voor offline afspelen</string>

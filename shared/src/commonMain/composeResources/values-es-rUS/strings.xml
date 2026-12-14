@@ -1105,7 +1105,6 @@
     <string name="lyrics_romanization_syllable_description">Mostrar la romanización directamente bajo cada palabra en letras sincronizadas por palabra (estilo Apple Music)</string>
     <string name="username">Nombre de usuario</string>
     <string name="password">Contraseña</string>
-    <string name="details_desc">Ver la información de la canción</string>
     <string name="play_next_desc">Agregar al inicio de tu fila</string>
     <string name="add_to_queue_desc">Agregar al final de tu fila</string>
     <string name="download_desc">Disponible para reproducción sin conexión</string>

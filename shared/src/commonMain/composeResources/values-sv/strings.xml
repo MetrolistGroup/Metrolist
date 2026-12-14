@@ -1068,7 +1068,6 @@
     <string name="lyrics_romanization_syllable_description">Visa romanisering direkt under varje ord i ord-synkade texter (Apple Music-stil)</string>
     <string name="username">Användarnamn</string>
     <string name="password">Lösenord</string>
-    <string name="details_desc">Visa låtens information</string>
     <string name="play_next_desc">Lägg till överst i din kö</string>
     <string name="add_to_queue_desc">Lägg till längst ner i din kö</string>
     <string name="download_desc">Gör tillgänglig för offlinespelning</string>

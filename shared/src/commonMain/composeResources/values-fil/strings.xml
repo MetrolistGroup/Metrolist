@@ -1079,7 +1079,6 @@
     <string name="lyrics_romanization_syllable_description">Ipakita ang romanisasyon nang direkta sa ilalim ng bawat salita sa mga lirikong naka-sync sa salita (istilong Apple Music)</string>
     <string name="username">Username</string>
     <string name="password">Password</string>
-    <string name="details_desc">Tingnan ang impormasyon ng kanta</string>
     <string name="play_next_desc">Idagdag sa unahan ng iyong pila</string>
     <string name="add_to_queue_desc">Idagdag sa ibaba ng iyong pila</string>
     <string name="download_desc">Gawing available para sa offline na playback</string>

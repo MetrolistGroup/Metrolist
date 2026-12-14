@@ -1077,7 +1077,6 @@
     <string name="lyrics_romanization_syllable_description">Kelime senkronizasyonlu şarkı sözlerinde her kelimenin altında latinizasyonu göster (Apple Music stili)</string>
     <string name="username">Kullanıcı adı</string>
     <string name="password">Şifre</string>
-    <string name="details_desc">Şarkı bilgilerini görüntüle</string>
     <string name="play_next_desc">Sıranızın en üstüne ekleyin</string>
     <string name="add_to_queue_desc">Sıranızın en sonuna ekleyin</string>
     <string name="download_desc">Çevrimdışı oynatma için kullanılabilir yapın</string>

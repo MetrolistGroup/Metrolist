@@ -1070,7 +1070,6 @@
     <string name="lyrics_romanization_syllable_description">Romanisierung unter jedem Wort in wortsynchronen Lyrics anzeigen (Apple Music-Stil)</string>
     <string name="username">Benutzername</string>
     <string name="password">Passwort</string>
-    <string name="details_desc">Songinfo anzeigen</string>
     <string name="play_next_desc">An den Anfang der Warteschlange hinzufügen</string>
     <string name="add_to_queue_desc">An das Ende der Warteschlange hinzufügen</string>
     <string name="download_desc">Für die Offline-Wiedergabe verfügbar machen</string>
