@@ -20,6 +20,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -137,6 +140,8 @@ fun HomeScreen(
     onNavigateToHomeSection: (HomeShelf) -> Unit = {},
     onNavigateToLibrary: (LibraryFilterType?) -> Unit = {},
     floatingActionsBottomInset: State<Dp>,
+    // When set, Home has no top bar and shows this profile button at the start of the filter row, like Spotify.
+    accountButton: (@Composable () -> Unit)? = null,
     scrollToTopEvents: Flow<Long> = emptyFlow(),
     viewModel: HomeViewModel = koinViewModel<HomeViewModel>(),
 ) {
@@ -216,7 +221,12 @@ fun HomeScreen(
 
     val miniPlayerInset = LocalMiniPlayerBottomInset.current
     val enablePullToRefresh = !isTv
-    val topPadding = tabContentTopPadding()
+    val topPadding =
+        if (accountButton != null) {
+            WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 8.dp
+        } else {
+            tabContentTopPadding()
+        }
 
     val initialTvFocusRequester = remember { FocusRequester() }
     RequestTvFocus(initialTvFocusRequester, enabled = rootActive && !showTopRefreshIndicator)
@@ -395,6 +405,7 @@ fun HomeScreen(
                                 onSelectionChange = viewModel.shared::toggleChip,
                                 label = { it.title },
                                 modifier = Modifier.padding(top = 1.dp),
+                                leadingContent = accountButton,
                             )
                         }
                     }

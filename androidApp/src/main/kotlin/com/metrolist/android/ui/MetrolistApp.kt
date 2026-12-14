@@ -851,8 +851,11 @@ fun MetrolistApp(
         val shouldRenderMiniPlayer = shouldShowMiniPlayer && !shouldHideMiniPlayerForIme
 
         val topLevelScreens = remember { setOf(Screen.Home, Screen.Library, Screen.EasterEgg) }
+        // Ganda Som's phone Home has no top bar: the profile picture sits in the filter row, as in Spotify.
+        val spotifyHomeHeader = !hasDesktopCaption && !Settings.shared.floatingTopBar
         val shouldShowTopBar =
-            navigationState.topLevelRoute in topLevelScreens && currentRoute in topLevelScreens
+            navigationState.topLevelRoute in topLevelScreens && currentRoute in topLevelScreens &&
+                !(spotifyHomeHeader && currentRoute == Screen.Home)
 
         val useFloatingTopBar = Settings.shared.floatingTopBar && !hasDesktopCaption
         val topAppBarScrollBehavior = appBarScrollBehavior()
@@ -1766,6 +1769,12 @@ fun MetrolistApp(
                                                                 libraryScrollToTopEvents,
                                                                 libraryViewModel,
                                                                 onSearchResultsVisible = { searchResultsVisible = it },
+                                                                homeAccountButton =
+                                                                    if (spotifyHomeHeader) {
+                                                                        { appAccountButton(Modifier) }
+                                                                    } else {
+                                                                        null
+                                                                    },
                                                             )
                                                         }
                                                     CompositionLocalProvider(LocalHostDefaultProvider provides routeHostDefaults) {
@@ -2610,11 +2619,13 @@ fun getEntryProvider(
     libraryScrollToTopEvents: SharedFlow<Long>,
     libraryViewModel: LibraryViewModel,
     onSearchResultsVisible: (Boolean) -> Unit = {},
+    homeAccountButton: (@Composable () -> Unit)? = null,
 ): (NavKey) -> NavEntry<NavKey> =
     entryProvider<NavKey> {
         entry<Screen.Home>(metadata = navTabMetadata) {
             HomeScreen(
                 floatingActionsBottomInset = floatingActionsBottomInset,
+                accountButton = homeAccountButton,
                 onNavigateToAlbum = { albumId -> navigator.navigate(Screen.Album(albumId)) },
                 onNavigateToArtist = { artistId -> navigator.navigate(Screen.Artist(artistId)) },
                 onNavigateToPlaylist = { id, thumbnail -> navigator.navigate(Screen.Playlist(id, thumbnailHint = thumbnail)) },
