@@ -30,7 +30,7 @@ Nucleus's Tao runtime also references two optional partial-redraw hooks that its
 
 Navigation3 1.3.0-alpha06 still performs the unchecked z-index lookup behind `NavDisplayZIndexFallback`. Keep that transform until an upstream release fixes it. See [navigation](development.md#navigation).
 
-Compose Material 3 1.13.0 still omits measured scroll limits from its public `CarouselState`. Desktop carousel arrows read the internal pager to hide correctly at both edges. Foundation also treats precise Windows wheel events as ordinary wheel events, so `DesktopScrollConfig` overrides its internal scroll configuration. Kotlin warns about the required `INVISIBLE_REFERENCE` suppressions. Remove these accesses when Compose exposes suitable public APIs or fixes the upstream behavior.
+Compose Material 3 1.13.0 still omits measured scroll limits from its public `CarouselState`. Desktop carousel arrows read the internal pager to hide correctly at both edges. Kotlin warns about the required `INVISIBLE_REFERENCE` suppression. Remove this access when Compose exposes a suitable public API.
 
 The iOS settings host also needs Compose's internal resource environment to apply the selected app language. Its scoped `INVISIBLE_REFERENCE` warning remains until that environment has a public override API.
 
