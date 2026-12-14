@@ -443,6 +443,9 @@ internal class AutomotiveMediaLibrary(
     private val homeLock = Mutex()
     private var homeIdentity: List<String>? = null
     private var homeItems = emptyList<YTItem>()
+
+    // YouTube section title for each Home item, so Android Auto can group the grid into sections.
+    private var homeGroupTitles = emptyMap<String, String>()
     private var homeLoadedAtMs = 0L
 
     private fun currentHomeIdentity() =
@@ -458,15 +461,20 @@ internal class AutomotiveMediaLibrary(
             }
             if (isNetworkConnected() && (homeItems.isEmpty() || nowMs() - homeLoadedAtMs >= HOME_CACHE_TTL_MS)) {
                 try {
+                    val sections = repository.getHomePageData().sections
                     val items =
-                        repository
-                            .getHomePageData()
-                            .sections
+                        sections
                             .flatMap { it.items }
                             .distinctBy { it.id }
                     if (identity != currentHomeIdentity()) return@withLock emptyList()
                     if (items.isNotEmpty()) {
                         homeItems = items
+                        homeGroupTitles =
+                            buildMap {
+                                sections.forEach { section ->
+                                    section.items.forEach { item -> if (item.id !in this) put(item.id, section.title) }
+                                }
+                            }
                         homeLoadedAtMs = nowMs()
                     }
                 } catch (error: CancellationException) {
@@ -478,8 +486,10 @@ internal class AutomotiveMediaLibrary(
             }
             if (identity != currentHomeIdentity()) return@withLock emptyList()
             // Pinned driving playlists come first on Home, where the driver lands, like Spotify's shortcuts.
-            Settings.shared.getAutomotivePinnedPlaylists().map(::pinnedPlaylist) +
+            val drivingTitle = context.getString(R.string.android_auto_driving_playlists)
+            Settings.shared.getAutomotivePinnedPlaylists().map { pinnedPlaylist(it).withGroupTitle(drivingTitle) } +
             BlockedContent.filterItems(homeItems).mapNotNull { item ->
+                val mediaItem =
                 when (item) {
                     is SongItem -> {
                         song(item)
@@ -513,8 +523,17 @@ internal class AutomotiveMediaLibrary(
                         null
                     }
                 }
+                mediaItem?.withGroupTitle(homeGroupTitles[item.id])
             }
         }
+
+    private fun MediaItem.withGroupTitle(title: String?): MediaItem {
+        if (title.isNullOrBlank()) return this
+        val extras = Bundle(mediaMetadata.extras ?: Bundle()).apply {
+            putString(MediaConstants.EXTRAS_KEY_CONTENT_STYLE_GROUP_TITLE, title)
+        }
+        return buildUpon().setMediaMetadata(mediaMetadata.buildUpon().setExtras(extras).build()).build()
+    }
 
     val rootItem: MediaItem =
         folder(
@@ -531,16 +550,23 @@ internal class AutomotiveMediaLibrary(
         childLimit: Int = 4,
     ): List<MediaItem> =
         listOf(
-            folder(AutomotiveMediaIds.HOME, context.getString(R.string.home)),
+            // Home shows large cover grids in sections, like Spotify; the song tabs stay as lists.
+            folder(
+                AutomotiveMediaIds.HOME,
+                context.getString(R.string.home),
+                childPlayableStyle = MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_GRID_ITEM,
+                childBrowsableStyle = MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_GRID_ITEM,
+            ),
             folder(AutomotiveMediaIds.COLLECTIONS, context.getString(R.string.library)),
             folder(AutomotiveMediaIds.LIKED, context.getString(R.string.liked_songs)),
             folder(AutomotiveMediaIds.DOWNLOADS, context.getString(R.string.downloads)),
         ).take(childLimit.coerceAtLeast(1))
 
     fun libraryChildren(): List<MediaItem> =
-        allRootChildren(browsableOnly = true).filterNot { item ->
-            item.mediaId in TAB_IDS
-        }
+        allRootChildren(browsableOnly = true)
+            .filterNot { item -> item.mediaId in TAB_IDS }
+            // The user's own collections first, as in Spotify; app-generated lists after them.
+            .sortedBy { item -> LIBRARY_ORDER.indexOf(item.mediaId).takeIf { it >= 0 } ?: LIBRARY_ORDER.size }
 
     private fun allRootChildren(browsableOnly: Boolean): List<MediaItem> {
         val pins = Settings.shared.getAutomotivePinnedPlaylists()
@@ -2464,6 +2490,20 @@ internal class AutomotiveMediaLibrary(
         const val MAX_QUEUE_CONTEXT_SONGS = 2_000
         const val MAX_FOLDER_TITLES = 500
         const val PINNED_PLAYLIST_INITIAL_SONGS = 50
+        val LIBRARY_ORDER =
+            listOf(
+                AutomotiveMediaIds.PINNED_PLAYLISTS,
+                AutomotiveMediaIds.PLAYLISTS,
+                AutomotiveMediaIds.YOUTUBE_PLAYLISTS,
+                AutomotiveMediaIds.ALBUMS,
+                AutomotiveMediaIds.ARTISTS,
+                AutomotiveMediaIds.SONGS,
+                AutomotiveMediaIds.HISTORY,
+                AutomotiveMediaIds.TOP,
+                AutomotiveMediaIds.PODCASTS,
+                AutomotiveMediaIds.CACHED,
+                AutomotiveMediaIds.UPLOADED,
+            )
         val TAB_IDS =
             setOf(
                 AutomotiveMediaIds.HOME,
