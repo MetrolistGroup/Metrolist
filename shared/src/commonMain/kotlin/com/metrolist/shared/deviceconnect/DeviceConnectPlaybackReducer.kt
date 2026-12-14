@@ -333,7 +333,7 @@ internal fun reduceDcPlayback(
                 trackChanged = true
                 next =
                     next.copy(
-                        positionMs = 0L,
+                        positionMs = command.positionMs.coerceAtLeast(0L),
                         durationMs = (queue.currentItem()?.duration ?: 0L) * 1_000L,
                         ready = false,
                         playing = command.startPlaying ?: next.playing,

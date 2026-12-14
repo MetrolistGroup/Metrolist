@@ -254,7 +254,10 @@ class DeviceConnectRemote(
     }
 
     // A media-session edit can select a new queue entry without going through handleCommand.
-    fun localSelectionChanged(queue: MusicQueueSnapshot) {
+    fun localQueueEdited(
+        queue: MusicQueueSnapshot,
+        selectionPositionMs: Long?,
+    ) {
         val session = state.value.sessionId ?: return
         if (isFollowing) return
         val generation = applyGeneration
@@ -263,7 +266,7 @@ class DeviceConnectRemote(
             val current = canonical ?: return@enqueue
             if (current.sessionId != session || isFollowing) return@enqueue
             if (!wasApplying && generation == applyGeneration) {
-                observeLocal(forceTrackChanged = true, explicitSelection = true)
+                observeLocal(forceTrackChanged = selectionPositionMs != null, explicitSelection = selectionPositionMs != null)
                 return@enqueue
             }
 
@@ -272,7 +275,12 @@ class DeviceConnectRemote(
                 if (queue.displayedItems.isEmpty()) {
                     DcPlaybackCommand(DcPlaybackAction.CLEAR)
                 } else {
-                    DcPlaybackCommand(DcPlaybackAction.RESTORE_QUEUE, queue = queue, indices = setOf(queue.currentIndex))
+                    DcPlaybackCommand(
+                        DcPlaybackAction.RESTORE_QUEUE,
+                        queue = queue.forDeviceConnect(),
+                        positionMs = selectionPositionMs ?: 0L,
+                        indices = if (selectionPositionMs != null) setOf(queue.currentIndex) else emptySet(),
+                    )
                 }
             handleCommand(localDeviceId(), edit, current.queueRevision)
         }

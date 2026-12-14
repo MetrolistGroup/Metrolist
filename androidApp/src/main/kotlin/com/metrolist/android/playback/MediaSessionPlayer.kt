@@ -348,7 +348,7 @@ class MediaSessionPlayer(
     private val onRemoteVolumeChange: (Float) -> Unit = {},
     private val onQueueChanged: (replacesQueue: Boolean) -> Unit = {},
     private val onQueueCleared: () -> Unit = {},
-    private val onLocalSelection: () -> Unit = {},
+    private val onLocalQueueEdit: (selectionPositionMs: Long?) -> Unit = {},
     private val onExplicitPlay: () -> Unit = {},
     private val onExplicitPause: () -> Unit = {},
     private val artworkUri: (String?) -> Uri? = { it?.let(::canonicalArtworkUrl)?.toUri() },
@@ -1233,11 +1233,13 @@ class MediaSessionPlayer(
         if (applyQueueSelection(playableMediaItems, startPositionMs, automotiveSelection != null)) return
         val stateBeforeReorder = musicPlayer.queueState.value
         if (reorderExistingQueue(playableMediaItems)) {
-            if (musicPlayer.queueState.value != stateBeforeReorder) onQueueChanged(false)
+            val reordered = musicPlayer.queueState.value != stateBeforeReorder
+            if (reordered) onQueueChanged(false)
             if (musicPlayer.currentMediaItemIndex.value != appliedStartIndex) {
                 musicPlayer.skipToQueueItem(appliedStartIndex, startPositionMs)
-                onLocalSelection()
+                onLocalQueueEdit(startPositionMs)
             } else {
+                if (reordered) onLocalQueueEdit(null)
                 if (musicPlayer.currentPosition.value != startPositionMs) {
                     seekTo(getCurrentMediaItemIndex(), startPositionMs, cancelPendingSelections = automotiveSelection == null)
                 }
@@ -1256,7 +1258,7 @@ class MediaSessionPlayer(
             )
             if (automotiveSelection?.replacesQueue != true && musicPlayer.queueState.value != previousState) {
                 onQueueChanged(true)
-                onLocalSelection()
+                onLocalQueueEdit(startPositionMs)
             }
         }
         if (automotiveSelection?.replacesQueue == true) {
@@ -1312,12 +1314,11 @@ class MediaSessionPlayer(
         mutation()
         val currentState = musicPlayer.queueState.value
         if (currentState == previousState) return false
-        if (previousState.entries.getOrNull(previousState.currentIndex)?.key !=
-            currentState.entries.getOrNull(currentState.currentIndex)?.key
-        ) {
-            PlaybackSelections.select()
-            onLocalSelection()
-        }
+        val selectionChanged =
+            previousState.entries.getOrNull(previousState.currentIndex)?.key !=
+                currentState.entries.getOrNull(currentState.currentIndex)?.key
+        if (selectionChanged) PlaybackSelections.select()
+        onLocalQueueEdit(if (selectionChanged) musicPlayer.currentPosition.value else null)
         onQueueChanged(replacesQueue || previousState.entries.isEmpty())
         val cleared = previousState.entries.isNotEmpty() && currentState.entries.isEmpty()
         if (cleared) {

@@ -1424,7 +1424,8 @@ class DeviceConnectManagerIntegrationTest {
             val first = playingState()
             val song = first.queue.displayedItems.single()
             val songs = listOf(song, song.copy(id = "second"))
-            val port = MemoryPlaybackPort(first.copy(queue = MusicQueueSnapshot(songs, songs, 0)))
+            val initialSongs = songs + song.copy(id = "third")
+            val port = MemoryPlaybackPort(first.copy(queue = MusicQueueSnapshot(initialSongs, initialSongs, 0)))
             val extension = CompletableDeferred<Unit>()
             val playback =
                 object : DeviceConnectPlaybackPort by port {
@@ -1465,14 +1466,22 @@ class DeviceConnectManagerIntegrationTest {
 
                 // Pause is queued but has not applied when a media-session edit removes the playing entry.
                 assertTrue(target.intercept(DcPlaybackCommand(DcPlaybackAction.PAUSE)))
-                port.state.value = first
-                target.localSelectionChanged(first.queue)
+                val remaining = listOf(song, initialSongs.last())
+                val selected = first.copy(queue = MusicQueueSnapshot(remaining, remaining, 0), positionMs = 60_000L)
+                port.state.value = selected
+                target.localQueueEdited(selected.queue, selected.positionMs)
+                // Removing another entry before replay must keep the selection and its position.
+                port.state.value = first.copy(positionMs = selected.positionMs)
+                target.localQueueEdited(first.queue, selectionPositionMs = null)
                 testScheduler.runCurrent()
                 val edit = sent.last { it.type == DcSyncMessageType.STATE }
                 val edited = requireNotNull(edit.snapshot)
                 assertEquals(first.queue.displayedItems, edited.playback.queue.displayedItems)
                 assertFalse(edited.playback.playing)
+                assertEquals(60_000L, edited.playback.positionMs)
+                assertEquals(60_000L, port.state.value.positionMs)
                 assertTrue(edit.selectionRevision > advance.revision)
+                assertTrue(edit.selectionRevision < edited.revision)
 
                 assertTrue(target.intercept(DcPlaybackCommand(DcPlaybackAction.NEXT)))
                 testScheduler.runCurrent()
