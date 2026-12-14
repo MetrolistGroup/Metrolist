@@ -139,6 +139,7 @@ import com.metrolist.shared.generated.resources.statistics_plays_label
 import com.metrolist.shared.generated.resources.statistics_time
 import com.metrolist.shared.generated.resources.wrapped
 import com.metrolist.shared.generated.resources.wrapped_short
+import com.metrolist.shared.settings.AiSongLabels
 import com.metrolist.shared.ui.components.CollapsingTopAppBar
 import com.metrolist.shared.ui.components.DropdownMenu
 import com.metrolist.shared.ui.components.ExpressiveFilterChip
@@ -147,6 +148,7 @@ import com.metrolist.shared.ui.components.LoadingScreen
 import com.metrolist.shared.ui.components.RefreshIndicator
 import com.metrolist.shared.ui.components.ScrollingFabState
 import com.metrolist.shared.ui.components.images.AsyncImage
+import com.metrolist.shared.ui.components.isHiddenByAiLabel
 import com.metrolist.shared.ui.components.rememberScrollingFabState
 import com.metrolist.shared.ui.components.withStaticCorners
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -272,7 +274,8 @@ fun StatisticsScreen(
         )
     }
     val listState = rememberLazyListState()
-    val tracksState = rememberCarouselState { state.tracks.size.coerceAtMost(500) }
+    val visibleTracks = visibleStatisticsTracks(state.tracks)
+    val tracksState = rememberCarouselState { visibleTracks.size.coerceAtMost(500) }
     val albumsState = rememberCarouselState { state.albums.size.coerceAtMost(500) }
     val artistsState = rememberCarouselState { state.artists.size.coerceAtMost(500) }
     val isLoading by rememberUpdatedState(state.isLoading)
@@ -414,7 +417,7 @@ fun StatisticsScreen(
                                             )
                                             Button(
                                                 onClick = { onPlayAll(true) },
-                                                enabled = !state.isLoading && state.errorMessage == null && state.tracks.isNotEmpty(),
+                                                enabled = !state.isLoading && state.errorMessage == null && visibleTracks.isNotEmpty(),
                                                 modifier =
                                                     Modifier
                                                         .fillMaxWidth()
@@ -434,7 +437,7 @@ fun StatisticsScreen(
                                         item { LoadingScreen(Modifier.fillMaxWidth().height(160.dp)) }
                                     } else {
                                         item {
-                                            StatisticsCarousel(trackCount(state.tracks.size), state.tracks, tracksState, onItemClick, {
+                                            StatisticsCarousel(trackCount(visibleTracks.size), visibleTracks, tracksState, onItemClick, {
                                                 openDetail(StatisticsDetail.TRACKS)
                                             }, onItemMenu)
                                         }
@@ -748,6 +751,7 @@ fun StatisticsDetailScreen(
     onArtistVisible: (suspend (StatisticsItem) -> Unit)? = null,
     artistLookupGeneration: Int = 0,
 ) {
+    val visibleItems = if (detail == StatisticsDetail.TRACKS) visibleStatisticsTracks(items) else items
     val listState = rememberLazyListState()
     val alpha by animateFloatAsState(if (isLoading) 0.7f else 1f, MaterialTheme.motionScheme.defaultEffectsSpec())
     Surface(modifier.fillMaxSize()) {
@@ -765,7 +769,7 @@ fun StatisticsDetailScreen(
                     Column(Modifier.padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         Text(
                             when (detail) {
-                                StatisticsDetail.TRACKS -> trackCount(count)
+                                StatisticsDetail.TRACKS -> trackCount(visibleItems.size)
                                 StatisticsDetail.ALBUMS -> albumCount(count)
                                 StatisticsDetail.ARTISTS -> artistCount(count)
                             },
@@ -781,12 +785,12 @@ fun StatisticsDetailScreen(
                             modifier = Modifier.fillMaxWidth(),
                             playFirst = true,
                             tonalShuffle = true,
-                            enabled = !isLoading && errorMessage == null && items.isNotEmpty(),
+                            enabled = !isLoading && errorMessage == null && visibleItems.isNotEmpty(),
                         )
                         HorizontalDivider()
                     }
                 }
-                if (items.isEmpty() && !isLoading && errorMessage == null) {
+                if (visibleItems.isEmpty() && !isLoading && errorMessage == null) {
                     item {
                         Text(
                             stringResource(Res.string.statistics_no_data),
@@ -794,11 +798,12 @@ fun StatisticsDetailScreen(
                         )
                     }
                 }
-                itemsIndexed(items, key = { _, item -> item.id }) { index, item ->
+                itemsIndexed(visibleItems, key = { _, item -> item.id }) { index, item ->
+                    if (detail == StatisticsDetail.TRACKS) isHiddenByAiLabel(item.id.removePrefix("track:"))
                     LaunchedEffect(item.id, artistLookupGeneration) { if (item.circularArtwork) onArtistVisible?.invoke(item) }
                     val interactions = remember { MutableInteractionSource() }
                     val pressed by interactions.collectIsPressedAsState()
-                    val shape = segmentedGroupShape(index == 0, index == items.lastIndex, pressed)
+                    val shape = segmentedGroupShape(index == 0, index == visibleItems.lastIndex, pressed)
                     Row(
                         Modifier
                             .fillMaxWidth()
@@ -930,6 +935,14 @@ internal fun statisticsArtworkShape(
     }
 
 @Composable
+private fun visibleStatisticsTracks(items: List<StatisticsItem>): List<StatisticsItem> {
+    val hidden = AiSongLabels.hiddenIds
+    return remember(items, hidden) {
+        if (hidden.isEmpty()) items else items.filterNot { it.id.removePrefix("track:") in hidden }
+    }
+}
+
+@Composable
 private fun StatisticsCarousel(
     title: String,
     items: List<StatisticsItem>,
@@ -991,6 +1004,7 @@ private fun StatisticsCarousel(
                 contentPadding = PaddingValues(0.dp),
             ) { index ->
                 val item = items[index]
+                if (item.id.startsWith("track:")) isHiddenByAiLabel(item.id.removePrefix("track:"))
                 LaunchedEffect(item.id, artistLookupGeneration) { onItemVisible?.invoke(item) }
                 val shape = statisticsArtworkShape(item, index)
                 Column(

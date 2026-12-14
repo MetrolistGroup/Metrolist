@@ -138,6 +138,7 @@ import com.metrolist.shared.ui.components.GridCard
 import com.metrolist.shared.ui.components.ListCard
 import com.metrolist.shared.ui.components.ReorderMenu
 import com.metrolist.shared.ui.components.albumPlayOverlay
+import com.metrolist.shared.ui.components.isHiddenByAiLabel
 import com.metrolist.shared.ui.components.libraryArtwork
 import com.metrolist.shared.ui.components.libraryCover
 import com.metrolist.shared.ui.components.menuAnchorSemantics
@@ -1105,6 +1106,7 @@ private fun LibraryItem(
     isCurrent: Boolean,
     isPlaying: Boolean,
 ) {
+    if (item.isHiddenByAiLabel()) return
     val artworkOverlay: (@Composable BoxScope.() -> Unit)? =
         if (item is SongItem) {
             null

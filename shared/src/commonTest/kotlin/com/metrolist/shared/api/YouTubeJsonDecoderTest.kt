@@ -14,6 +14,36 @@ import kotlin.test.assertTrue
 
 class YouTubeJsonDecoderTest {
     @Test
+    fun identifiesOnlyTheCurrentTracksMusicDisclosure() {
+        val response =
+            decodeYouTubeJson(
+                """{
+                    "currentVideoEndpoint":{"watchEndpoint":{"videoId":"eQJ9IWoclhk"}},
+                    "playerOverlays":{"playerOverlayRenderer":{"subtitleBadges":[{"musicInlineBadgeRenderer":{
+                        "onTap":{"elementsCommand":{"showActionSheetCommand":{"listOption":[{"type":{"componentType":{"model":{
+                            "musicInfoPanelDetailsModel":{"infoPanelDetailsViewModel":{"bodyText":{"commandRuns":[
+                                {"onTap":{"innertubeCommand":{"urlEndpoint":{"url":"//support.google.com/youtube/answer/15447836?hl=de"}}}}
+                            ]}}}
+                        }}}}]}}}
+                    }}]}}
+                }""",
+            )
+        assertEquals(true, response.aiMusicLabel("eQJ9IWoclhk"))
+        assertEquals(null, response.aiMusicLabel("anotherSong"))
+        val unrelated =
+            decodeYouTubeJson(
+                """{
+                    "currentVideoEndpoint":{"watchEndpoint":{"videoId":"other"}},
+                    "playerOverlays":{"playerOverlayRenderer":{"subtitleBadges":[
+                        {"musicInlineBadgeRenderer":{"icon":{"iconType":"INFO_OUTLINE"},"onTap":{"urlEndpoint":{"url":"//support.google.com/youtube/answer/123"}}}}
+                    ]}},
+                    "contents":{"urlEndpoint":{"url":"//support.google.com/youtube/answer/15447836"}}
+                }""",
+            )
+        assertEquals(false, unrelated.aiMusicLabel("other"))
+    }
+
+    @Test
     fun skipsTelemetryButRetainsMenusEndpointsAndUnknownFields() {
         val text = """{
             "trackingParams":"opaque",

@@ -104,6 +104,7 @@ import com.metrolist.shared.model.SortDirection
 import com.metrolist.shared.model.groupHistory
 import com.metrolist.shared.model.historyEntryTimeText
 import com.metrolist.shared.model.toggleDisplayedHistorySelection
+import com.metrolist.shared.settings.AiSongLabels
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.CollapsingTopAppBar
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
@@ -115,6 +116,7 @@ import com.metrolist.shared.ui.components.LocalVisualWorkActive
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.RefreshIndicator
+import com.metrolist.shared.ui.components.isHiddenByAiLabel
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.SongSelectionMenuSheet
 import com.metrolist.shared.ui.menu.historySelectionMenuModel
@@ -155,7 +157,7 @@ fun HistoryContent(
     onQueryChange: (String) -> Unit,
     onSortChange: (HistorySortMode) -> Unit,
     onRefresh: () -> Unit,
-    onPlay: (HistoryEntryUi) -> Unit,
+    onPlay: (HistoryEntryUi, List<HistoryEntryUi>) -> Unit,
     onToggleSelection: (String) -> Unit,
     onSelectAll: (Set<String>) -> Unit,
     onUpdate: (HistoryEntryUi, String, String, String?) -> Unit,
@@ -181,8 +183,14 @@ fun HistoryContent(
     var bulkDeletionRequested by remember { mutableStateOf(false) }
     var nowMs by remember { mutableStateOf(currentTimeMillis()) }
     val visibility = LocalVisualWorkActive.current
-    val displayedIds = remember(displayedEntries) { displayedEntries.mapTo(mutableSetOf()) { it.id } }
-    val showFullScreenState = entries.isEmpty() && query.isEmpty()
+    val hidden = AiSongLabels.hiddenIds
+    val visibleEntries =
+        remember(displayedEntries, hidden, selectedIds) {
+            if (hidden.isEmpty()) displayedEntries else displayedEntries.filterNot { it.songId in hidden && it.id !in selectedIds }
+        }
+    val displayedIds = remember(visibleEntries) { visibleEntries.mapTo(mutableSetOf()) { it.id } }
+    val noVisibleHistory = visibleEntries.isEmpty() && onLoadMore == null
+    val showFullScreenState = noVisibleHistory && query.isEmpty()
 
     LaunchedEffect(bulkDeletionRequested, isDeleting, selectedIds, error) {
         if (bulkDeletionRequested && !isDeleting) {
@@ -216,11 +224,11 @@ fun HistoryContent(
     val timeZone = TimeZone.currentSystemDefault()
     val day = Instant.fromEpochMilliseconds(nowMs).toLocalDateTime(timeZone).date
     val grouped =
-        remember(displayedEntries, sortMode, day, timeZone, bucketLabels, formatMonth, LocalLocale.current) {
+        remember(visibleEntries, sortMode, day, timeZone, bucketLabels, formatMonth, LocalLocale.current) {
             if (sortMode == HistorySortMode.DATE_LISTENED) {
-                groupHistory(displayedEntries, nowMs, bucketLabels, formatMonth, timeZone)
+                groupHistory(visibleEntries, nowMs, bucketLabels, formatMonth, timeZone)
             } else {
-                linkedMapOf("" to displayedEntries)
+                linkedMapOf("" to visibleEntries)
             }
         }
 
@@ -348,11 +356,11 @@ fun HistoryContent(
                                     onSortDirectionChange = onSortDirectionChange,
                                     onSortChange = onSortChange,
                                 )
-                                if (isLoading && entries.isEmpty()) {
+                                if (isLoading && noVisibleHistory) {
                                     Box(Modifier.fillMaxWidth().padding(MdSpacing.sm), contentAlignment = Alignment.Center) {
                                         ContainedLoadingIndicator()
                                     }
-                                } else if (displayedEntries.isEmpty() && error == null) {
+                                } else if (noVisibleHistory && error == null) {
                                     Text(
                                         stringResource(Res.string.history_no_search_results),
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -373,6 +381,7 @@ fun HistoryContent(
                                     }
                                 }
                                 itemsIndexed(sectionEntries, key = { _, entry -> entry.id }) { index, entry ->
+                                    isHiddenByAiLabel(entry.songId)
                                     val groupPosition =
                                         when {
                                             sectionEntries.size == 1 -> HistoryEntryGroupPosition.SINGLE
@@ -394,7 +403,7 @@ fun HistoryContent(
                                         isSelected = entry.id in selectedIds,
                                         isSelectMode = isSelectMode,
                                         groupPosition = groupPosition,
-                                        onPlay = { onPlay(entry) },
+                                        onPlay = { onPlay(entry, visibleEntries) },
                                         onSongMenu = onSongMenu?.let { { it(entry) } },
                                         onToggleSelection = { onToggleSelection(entry.id) },
                                         onLongClick = {

@@ -344,6 +344,8 @@ class PlaybackControllerPlayerSession(
 
     override fun stopAfterCurrentSong(fadeOut: Boolean) = controller.stopSleepTimerAfterCurrentSong(fadeOut)
 
+    override fun stopAtEndOfPlaylist(fadeOut: Boolean) = controller.stopSleepTimerAtEndOfPlaylist(fadeOut)
+
     override fun cancelSleepTimer() = controller.cancelSleepTimer()
 
     override val addManualCastDevice: ((String) -> Unit)? get() = controller.addManualCastDevice

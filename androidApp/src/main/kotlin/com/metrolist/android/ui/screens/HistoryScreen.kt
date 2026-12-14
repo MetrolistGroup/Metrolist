@@ -87,7 +87,7 @@ fun HistoryScreen(
         onQueryChange = viewModel::setQuery,
         onSortChange = viewModel::setSortMode,
         onRefresh = viewModel::retry,
-        onPlay = { entry ->
+        onPlay = { entry, visibleEntries ->
             val remote = AndroidDeviceConnect.manager.remote
             val isLocal = entry.songId.startsWith("local_")
             if (isLocal && remote.isActive) {
@@ -96,9 +96,9 @@ fun HistoryScreen(
             }
             val queueEntries =
                 if (!isLocal && remote.willStartRemotePlayback) {
-                    displayedEntries.filterNot { it.songId.startsWith("local_") }
+                    visibleEntries.filterNot { it.songId.startsWith("local_") }
                 } else {
-                    displayedEntries
+                    visibleEntries
                 }
             val index = queueEntries.indexOfFirst { it.id == entry.id }
             if (index >= 0) {

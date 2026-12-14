@@ -88,6 +88,7 @@ import com.metrolist.shared.generated.resources.sleep_label
 import com.metrolist.shared.generated.resources.sleep_timer
 import com.metrolist.shared.generated.resources.stop_music_after_set_time
 import com.metrolist.shared.generated.resources.stopping_after_current_song
+import com.metrolist.shared.generated.resources.stopping_at_end_of_playlist
 import com.metrolist.shared.generated.resources.tempo_and_pitch
 import com.metrolist.shared.generated.resources.view_song_info
 import com.metrolist.shared.listentogether.ListenTogetherRoomRole
@@ -649,6 +650,10 @@ fun PlayerMenuPanel(
                         PlayerMenuAction(
                             MetrolistIcons.Outlined.Bedtime,
                             when {
+                                PlayerState.sleepTimerStopAtEndOfPlaylist -> {
+                                    stringResource(Res.string.stopping_at_end_of_playlist)
+                                }
+
                                 PlayerState.sleepTimerStopAfterCurrentSong -> {
                                     stringResource(Res.string.stopping_after_current_song)
                                 }

@@ -60,6 +60,7 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
+import androidx.compose.ui.input.pointer.PointerEvent
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerInputChange
@@ -69,6 +70,9 @@ import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.PointerInputModifierNode
+import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
@@ -213,18 +217,56 @@ fun Modifier.onSecondaryClick(onClick: (() -> Unit)?): Modifier =
     if (onClick == null) {
         this
     } else {
-        pointerInput(onClick) {
-            awaitEachGesture {
-                val down = awaitSecondaryDown()
-                down.consume()
-                onClick()
-                do {
-                    val event = awaitPointerEvent(PointerEventPass.Initial)
-                    event.changes.forEach { it.consume() }
-                } while (event.changes.any { it.pressed })
-            }
+        then(SecondaryClickElement(onClick))
+    }
+
+private class SecondaryClickElement(
+    val onClick: () -> Unit,
+) : ModifierNodeElement<SecondaryClickNode>() {
+    override fun create(): SecondaryClickNode = SecondaryClickNode(onClick)
+
+    override fun update(node: SecondaryClickNode) {
+        node.onClick = onClick
+    }
+
+    override fun equals(other: Any?): Boolean = other is SecondaryClickElement && onClick === other.onClick
+
+    override fun hashCode(): Int = onClick.hashCode()
+
+    override fun InspectorInfo.inspectableProperties() {
+        name = "onSecondaryClick"
+    }
+}
+
+private class SecondaryClickNode(
+    var onClick: () -> Unit,
+) : Modifier.Node(),
+    PointerInputModifierNode {
+    private var consuming = false
+
+    override fun onPointerEvent(
+        pointerEvent: PointerEvent,
+        pass: PointerEventPass,
+        bounds: IntSize,
+    ) {
+        if (pass != PointerEventPass.Initial) return
+        if (consuming) {
+            pointerEvent.changes.forEach { it.consume() }
+            if (pointerEvent.changes.none { it.pressed }) consuming = false
+            return
+        }
+        if (pointerEvent.buttons.isSecondaryPressed) {
+            val down = pointerEvent.changes.firstOrNull { it.changedToDown() } ?: return
+            down.consume()
+            consuming = true
+            onClick()
         }
     }
+
+    override fun onCancelPointerInput() {
+        consuming = false
+    }
+}
 
 internal suspend fun AwaitPointerEventScope.awaitSecondaryDown(): PointerInputChange {
     // Compose's awaitFirstDown accepts only the primary mouse button on desktop.

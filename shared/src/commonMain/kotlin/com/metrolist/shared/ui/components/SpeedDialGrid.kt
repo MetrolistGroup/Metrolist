@@ -150,9 +150,11 @@ fun SpeedDialGrid(
     currentSongId: State<String?>,
     isPlaying: State<Boolean>,
     isItemEnabled: (YTItem) -> Boolean = { true },
+    availableWidth: Dp? = null,
 ) {
     val haptics = rememberMetrolistHaptics()
-    val enabledItems = items.filter(isItemEnabled)
+    val enabledItems = remember(items, isItemEnabled) { items.filter(isItemEnabled) }
+    val pinnedIdSet = remember(pinnedIds) { pinnedIds.toHashSet() }
     val showSurprise =
         showSurprise && enabledItems.isNotEmpty() && shouldShowSpeedDialSurprise(items.size, surprisePinned)
     val contentCount = items.size + if (showSurprise) 1 else 0
@@ -245,7 +247,7 @@ fun SpeedDialGrid(
             val playback by rememberItemPlayback(item.id, currentSongId, isPlaying)
             SpeedDialGridItem(
                 item = item,
-                isPinned = item.id in pinnedIds,
+                isPinned = item.id in pinnedIdSet,
                 modifier = itemModifier,
                 onClick = {
                     pendingRoll = null
@@ -293,15 +295,19 @@ fun SpeedDialGrid(
             }
         }
     } else {
-        BoxWithConstraints(modifier) {
-            val layout = speedDialLayout(maxWidth, gridItemSize)
+        @Composable
+        fun PortraitPager(
+            width: Dp,
+            pagerModifier: Modifier,
+        ) {
+            val layout = speedDialLayout(width, gridItemSize)
             val itemsPerPage = layout.itemsPerPage
             val surpriseIndex = if (surpriseAtEndOfFirstPage) items.size.coerceAtMost(itemsPerPage - 1) else 0
-            val tileSize = (maxWidth - itemGap * (layout.columns - 1)) / layout.columns
+            val tileSize = (width - itemGap * (layout.columns - 1)) / layout.columns
             val pageHeight = tileSize * layout.rows + itemGap * (layout.rows - 1)
             val pagerState = rememberPagerState(pageCount = { (contentCount + itemsPerPage - 1) / itemsPerPage })
             val flingBehavior = PagerDefaults.flingBehavior(pagerState)
-            Column {
+            Column(pagerModifier) {
                 HorizontalPager(
                     state = pagerState,
                     key = { page -> contentKey(page * itemsPerPage, surpriseIndex) },
@@ -343,6 +349,14 @@ fun SpeedDialGrid(
                     Spacer(Modifier.height(8.dp))
                     SpeedDialPageIndicator(pagerState)
                 }
+            }
+        }
+
+        if (availableWidth != null) {
+            PortraitPager(availableWidth, modifier)
+        } else {
+            BoxWithConstraints(modifier) {
+                PortraitPager(maxWidth, Modifier)
             }
         }
     }
@@ -392,6 +406,7 @@ fun SpeedDialGridItem(
     enabled: Boolean = true,
     rollHighlight: Float = 0f,
 ) {
+    if (item.isHiddenByAiLabel()) return
     val displayItem = if (item is PlaylistItem) localizedBuiltinPlaylist(item) else item
     val multilineSongTitle = item is SongItem && !item.isPodcast && Settings.shared.multilineSongTitles
     var captionHeightPx by remember { mutableIntStateOf(0) }
@@ -476,7 +491,7 @@ fun SpeedDialGridItem(
                 Modifier
                     .align(Alignment.BottomStart)
                     .fillMaxWidth()
-                    .onSizeChanged { captionHeightPx = it.height }
+                    .then(if (multilineSongTitle) Modifier.onSizeChanged { captionHeightPx = it.height } else Modifier)
                     .padding(7.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -520,6 +535,7 @@ fun SpeedDialGridItem(
 }
 
 private val DiceCornerRadius = 12.dp
+private val DiceRestingShape = RoundedCornerShape(DiceCornerRadius)
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -534,19 +550,24 @@ private fun Dice(
     onRoll: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val morphing = rollFrame.morph > 0f
     var diceWidthPx by remember { mutableIntStateOf(0) }
-    val cornerPx = with(LocalDensity.current) { DiceCornerRadius.toPx() }
-    val morph =
-        remember(diceWidthPx, cornerPx) {
-            // The rectangle spans 2 units before normalizing, so the rounding is the corner's share of half the width.
-            val rounding = if (diceWidthPx > 0) (cornerPx * 2f / diceWidthPx).coerceAtMost(1f) else 0f
-            Morph(RoundedPolygon.rectangle(rounding = CornerRounding(rounding)).normalized(), MaterialShapes.Cookie4Sided)
-        }
     val shape =
-        remember(morph, rollFrame.morph) {
-            GenericShape { size, _ ->
-                addPath(morph.toPath(rollFrame.morph))
-                transform(Matrix().apply { scale(size.width, size.height) })
+        if (!morphing) {
+            DiceRestingShape
+        } else {
+            val cornerPx = with(LocalDensity.current) { DiceCornerRadius.toPx() }
+            val morph =
+                remember(diceWidthPx, cornerPx) {
+                    // The rectangle spans 2 units before normalizing, so the rounding is the corner's share of half the width.
+                    val rounding = if (diceWidthPx > 0) (cornerPx * 2f / diceWidthPx).coerceAtMost(1f) else 0f
+                    Morph(RoundedPolygon.rectangle(rounding = CornerRounding(rounding)).normalized(), MaterialShapes.Cookie4Sided)
+                }
+            remember(morph, rollFrame.morph) {
+                GenericShape { size, _ ->
+                    addPath(morph.toPath(rollFrame.morph))
+                    transform(Matrix().apply { scale(size.width, size.height) })
+                }
             }
         }
     val surpriseLabel = stringResource(Res.string.speed_dial_surprise_action)
@@ -555,7 +576,7 @@ private fun Dice(
     Box(
         modifier =
             modifier
-                .onSizeChanged { diceWidthPx = it.width }
+                .then(if (morphing) Modifier.onSizeChanged { diceWidthPx = it.width } else Modifier)
                 .navigationPopupSource(shape)
                 .clip(shape)
                 .background(MaterialTheme.colorScheme.secondaryContainer)

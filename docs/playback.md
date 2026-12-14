@@ -72,7 +72,9 @@ The shared observer sends a four-character SHA-256 prefix to the [SponsorBlock A
 
 ## Sleep timer
 
-The shared dialog accepts one minute through 23 hours and 59 minutes. Saved defaults include duration, finish-current-song and fade. Reset uses those defaults or 15 minutes with both options off. Closing the dialog keeps an active timer running; canceling stops it and restores gain.
+The shared dialog stops playback either in a duration of one minute through 23 hours and 59 minutes, or at a time of day in the system time zone. A time of day that has already passed today means tomorrow, and the countdown is computed through daylight saving changes. The End of song and End of playlist chips replace the wheels while selected. Saved defaults include the mode, duration, time of day, finish-current-song and fade; without a saved default the dialog opens at 15 minutes with both options off. Closing the dialog keeps an active timer running; canceling stops it and restores gain.
+
+End of playlist waits until the current song is the last queue entry that is not an autoplay recommendation and no playlist pages remain to load, then arms the end-of-song stop. Songs added or moved after the current one put it back to waiting. Starting it on the last song or a queue edit that makes the current song last cancels a prepared next track; advancing to the last song lets a running crossfade into it finish.
 
 Finish current song arms an end-of-song stop when the countdown expires and cancels crossfade. Fade applies to the final song. Android samples an active end-of-song fade every 500 ms while playing, independently of background progress publishing. Unknown duration keeps full gain until a duration or end event is available. Desktop uses a wall-clock countdown, including suspension time.
 

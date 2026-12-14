@@ -10,7 +10,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
@@ -19,7 +21,10 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.compose.currentStateAsState
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.delay
+
+private const val SHIMMER_DELAY_MS = 120L
 
 @Composable
 internal fun ImageLoadingPlaceholder(
@@ -31,12 +36,22 @@ internal fun ImageLoadingPlaceholder(
         Box(modifier = modifier.clearAndSetSemantics { }.background(base))
         return
     }
-    val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    var shimmerActive by remember { mutableStateOf(false) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     val progress = remember { Animatable(-1f) }
-    LaunchedEffect(lifecycleState) {
-        if (lifecycleState == Lifecycle.State.RESUMED && progress.value < 2f) {
-            progress.animateTo(2f, repeatable(3, tween(1_100), RepeatMode.Restart))
+    LaunchedEffect(lifecycle) {
+        // Delay shimmer so memory and fast disk cache hits never spin up an animation during scroll.
+        delay(SHIMMER_DELAY_MS)
+        shimmerActive = true
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            if (progress.value < 2f) {
+                progress.animateTo(2f, repeatable(3, tween(1_100), RepeatMode.Restart))
+            }
         }
+    }
+    if (!shimmerActive) {
+        Box(modifier = modifier.clearAndSetSemantics { }.background(base))
+        return
     }
     val highlight = MaterialTheme.colorScheme.surfaceVariant
     Box(

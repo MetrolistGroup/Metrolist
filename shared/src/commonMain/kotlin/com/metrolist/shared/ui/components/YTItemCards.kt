@@ -263,6 +263,7 @@ fun SongListItem(
     longClickEnabled: Boolean = true,
     enabled: Boolean = !song.isUnavailable,
 ) {
+    if (song.isHiddenByAiLabel()) return
     val effectiveSong = SongMetadataState.displayed(song)
     val hasArtwork = song.thumbnail != null && (isCurrent || showThumbnail || leadingContent != null || index == null)
     val colors = animateCurrentSongColors(isCurrent)
@@ -329,29 +330,28 @@ fun SongListItem(
         }
 
         if (hasArtwork) {
+            val hasRotation = isCurrent || artworkRotation != 0f
             Box(
                 modifier =
                     Modifier
                         .squareArtworkSlot(if (numberedArtwork) 36.dp else 48.dp, if (isCurrent) 1f else song.previewAspectRatio)
-                        .graphicsLayer { rotationZ = artworkRotation }
+                        .then(if (hasRotation) Modifier.graphicsLayer { rotationZ = artworkRotation } else Modifier)
                         .clip(artworkShape)
                         .background(MaterialTheme.colorScheme.secondaryContainer),
                 contentAlignment = Alignment.Center,
             ) {
-                Box(
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .graphicsLayer { rotationZ = -artworkRotation },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    AsyncImage(
-                        url = song.previewThumbnailUrl,
-                        contentDescription = null,
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop,
-                    )
-                }
+                val imageModifier =
+                    if (hasRotation) {
+                        Modifier.fillMaxSize().graphicsLayer { rotationZ = -artworkRotation }
+                    } else {
+                        Modifier.fillMaxSize()
+                    }
+                AsyncImage(
+                    url = song.previewThumbnailUrl,
+                    contentDescription = null,
+                    modifier = imageModifier,
+                    contentScale = ContentScale.Crop,
+                )
             }
             Spacer(Modifier.width(if (numberedArtwork) 8.dp else 12.dp))
         }
@@ -486,33 +486,38 @@ fun YTGridItem(
     artwork: AlbumArtworkSource? = null,
     showDurationBadge: Boolean = false,
 ) {
+    if (item.isHiddenByAiLabel()) return
     val displayedSong = (item as? SongItem)?.let { SongMetadataState.displayed(it) }
     val itemEnabled = enabled && !item.isUnavailable
     val pageArtwork = artwork ?: rememberAlbumArtworkSource(item, onClick)
     val onMenuClick = onShowMenu?.let { show -> { show(item) } } ?: onLongClick
+    val baseLabelSmall = MaterialTheme.typography.labelSmall
     val subtitleStyle =
-        MaterialTheme.typography.labelSmall.copy(
-            fontSize = if (largeText) 12.sp else 10.sp,
-            lineHeight = if (largeText) 16.sp else 12.sp,
-            fontWeight = FontWeight.Medium,
-        )
+        remember(baseLabelSmall, largeText) {
+            baseLabelSmall.copy(
+                fontSize = if (largeText) 12.sp else 10.sp,
+                lineHeight = if (largeText) 16.sp else 12.sp,
+                fontWeight = FontWeight.Medium,
+            )
+        }
     val artworkCornerRadius = if (carouselItemDrawInfo == null) uiEnhanced(ThumbnailCornerRadius, 12.dp) else CarouselItemCornerRadius
     val inset = if (carouselItemDrawInfo == null) gridCellInset() else 0.dp
     val artworkSize = (imageSize - inset * 2).coerceAtLeast(0.dp)
+    val cellShape = gridCellShape()
     val shape =
         imageShape
             ?: when (item) {
                 is ArtistItem -> artistArtworkShape(item.id)
                 is PodcastItem -> CircleShape
-                else -> RoundedCornerShape(uiEnhanced(ThumbnailCornerRadius, 12.dp))
+                else -> cellShape
             }
 
     Column(
         modifier =
             modifier
                 .alpha(if (itemEnabled) 1f else 0.38f)
-                .clip(gridCellShape())
-                .focusOutline(gridCellShape())
+                .clip(cellShape)
+                .focusOutline(cellShape)
                 .artworkMenuActions(onMenuClick, menuActionLabel)
                 .then(if (pageArtwork != null) Modifier.navigationPageSource(pageArtwork.token) else Modifier)
                 .combinedClickable(
@@ -547,7 +552,7 @@ fun YTGridItem(
 
             Box(
                 modifier =
-                    (pageArtwork?.modifier(artworkCornerRadius, carouselItemDrawInfo) ?: Modifier)
+                    (pageArtwork?.modifier(artworkCornerRadius, carouselItemDrawInfo, includePageSource = false) ?: Modifier)
                         .then(imageModifier)
                         .clipToBounds()
                         .then(
@@ -661,40 +666,47 @@ fun YTGridItem(
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            val subtitle =
-                subtitleOverride ?: when (item) {
-                    is SongItem -> {
-                        (displayedSong ?: item).artists.joinToString { it.displayName }
-                    }
+            val useRichArtistSubtitle =
+                subtitleOverride == null &&
+                    ((item is SongItem && (displayedSong ?: item).artists.isNotEmpty()) || (item is AlbumItem && item.artists.isNotEmpty()))
+            val plainSubtitle =
+                if (useRichArtistSubtitle) {
+                    ""
+                } else {
+                    subtitleOverride ?: when (item) {
+                        is SongItem -> {
+                            ""
+                        }
 
-                    is AlbumItem -> {
-                        item.artists.joinToString { it.displayName }.ifEmpty { item.year?.takeIf { showAlbumYear }.orEmpty() }
-                    }
+                        is AlbumItem -> {
+                            item.year?.takeIf { showAlbumYear }.orEmpty()
+                        }
 
-                    is ArtistItem -> {
-                        ""
-                    }
+                        is ArtistItem -> {
+                            ""
+                        }
 
-                    is PlaylistItem -> {
-                        listOfNotNull(item.author?.let { ArtistNameAliases.resolve(null, it) }, item.songCount)
-                            .joinToString(" • ")
-                            .ifEmpty { stringResource(Res.string.playlist) }
-                    }
+                        is PlaylistItem -> {
+                            listOfNotNull(item.author?.let { ArtistNameAliases.resolve(null, it) }, item.songCount)
+                                .joinToString(" • ")
+                                .ifEmpty { stringResource(Res.string.playlist) }
+                        }
 
-                    is PodcastItem -> {
-                        stringResource(Res.string.podcast)
-                    }
+                        is PodcastItem -> {
+                            stringResource(Res.string.podcast)
+                        }
 
-                    is EpisodeItem -> {
-                        stringResource(Res.string.episode)
-                    }
+                        is EpisodeItem -> {
+                            stringResource(Res.string.episode)
+                        }
 
-                    is BrowseItem -> {
-                        item.subtitle ?: stringResource(Res.string.browse)
+                        is BrowseItem -> {
+                            item.subtitle ?: stringResource(Res.string.browse)
+                        }
                     }
                 }
 
-            if (subtitle.isNotEmpty()) {
+            if (useRichArtistSubtitle || plainSubtitle.isNotEmpty()) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.Top,
@@ -709,7 +721,7 @@ fun YTGridItem(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
-                    } else if ((item is SongItem || item is AlbumItem) && !(item is AlbumItem && item.artists.isEmpty())) {
+                    } else if (useRichArtistSubtitle) {
                         val subtitleColor = MaterialTheme.colorScheme.onSurfaceVariant
 
                         if (item is SongItem) {
@@ -744,7 +756,7 @@ fun YTGridItem(
                         }
                     } else {
                         Text(
-                            text = subtitle,
+                            text = plainSubtitle,
                             style = subtitleStyle,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
@@ -778,6 +790,7 @@ fun YTListItem(
     contentPadding: PaddingValues = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
     onAlbumPlay: (() -> Unit)? = null,
 ) {
+    if (item.isHiddenByAiLabel()) return
     val displayedSong = (item as? SongItem)?.let { SongMetadataState.displayed(it) }
     val pageArtwork = rememberAlbumArtworkSource(item, onClick)
     val itemEnabled = enabled && !item.isUnavailable
@@ -818,22 +831,25 @@ fun YTListItem(
                 if (item is ArtistItem) artistArtworkShape(item.id) else gridCellShape(),
             )
         val artworkRotation by rememberCurrentSongArtworkRotation(currentSong, isPlaying)
+        val hasRotation = currentSong || artworkRotation != 0f
 
         Box(
             modifier =
                 Modifier
-                    .then(pageArtwork?.modifier(uiEnhanced(ThumbnailCornerRadius, 12.dp)) ?: Modifier)
+                    .then(pageArtwork?.modifier(uiEnhanced(ThumbnailCornerRadius, 12.dp), includePageSource = false) ?: Modifier)
                     .squareArtworkSlot(48.dp, if (currentSong) 1f else item.thumbnailAspectRatio)
-                    .graphicsLayer { rotationZ = artworkRotation }
+                    .then(if (hasRotation) Modifier.graphicsLayer { rotationZ = artworkRotation } else Modifier)
                     .clip(shape)
                     .background(MaterialTheme.colorScheme.secondaryContainer),
             contentAlignment = Alignment.Center,
         ) {
             Box(
                 modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .graphicsLayer { rotationZ = -artworkRotation },
+                    if (hasRotation) {
+                        Modifier.fillMaxSize().graphicsLayer { rotationZ = -artworkRotation }
+                    } else {
+                        Modifier.fillMaxSize()
+                    },
                 contentAlignment = Alignment.Center,
             ) {
                 if (item is PlaylistItem) {
@@ -1020,20 +1036,44 @@ private fun SuffixedSubtitle(
     modifier: Modifier,
     artistLine: @Composable () -> Unit,
 ) {
+    if (fullSuffix.isEmpty() && compactSuffix.isEmpty()) {
+        Box(modifier) { artistLine() }
+        return
+    }
+    if (fullSuffix == compactSuffix) {
+        Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f, fill = false)) { artistLine() }
+            Text(
+                text = " • $fullSuffix",
+                style = style,
+                color = color,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        return
+    }
     Layout(
         modifier = modifier,
         content = {
             artistLine()
-            for (suffix in listOf(fullSuffix, compactSuffix)) {
-                Text(
-                    if (suffix.isEmpty()) "" else " • $suffix",
-                    style = style,
-                    color = color,
-                    maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            Text(
+                if (fullSuffix.isEmpty()) "" else " • $fullSuffix",
+                style = style,
+                color = color,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                if (compactSuffix.isEmpty()) "" else " • $compactSuffix",
+                style = style,
+                color = color,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
+            )
         },
     ) { measurables, constraints ->
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
@@ -1203,21 +1243,24 @@ fun Artwork(
 ) {
     val artworkShape = animatedCurrentSongArtworkShape(isCurrent, shape)
     val artworkRotation by rememberCurrentSongArtworkRotation(isCurrent, isPlaying)
+    val hasRotation = isCurrent || artworkRotation != 0f
     Box(modifier) {
         Box(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .graphicsLayer { rotationZ = artworkRotation }
+                    .then(if (hasRotation) Modifier.graphicsLayer { rotationZ = artworkRotation } else Modifier)
                     .clip(artworkShape)
                     .background(MaterialTheme.colorScheme.secondaryContainer),
             contentAlignment = Alignment.Center,
         ) {
             Box(
                 modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .graphicsLayer { rotationZ = -artworkRotation },
+                    if (hasRotation) {
+                        Modifier.fillMaxSize().graphicsLayer { rotationZ = -artworkRotation }
+                    } else {
+                        Modifier.fillMaxSize()
+                    },
                 contentAlignment = Alignment.Center,
             ) {
                 if (cover != null) {
@@ -1247,6 +1290,7 @@ fun Artwork(
     }
 }
 
+private val CarouselArtworkRoundedShape = RoundedCornerShape(CarouselItemCornerRadius)
+
 @Composable
-fun carouselArtworkShape(item: YTItem): Shape =
-    if (item is ArtistItem) artistArtworkShape(item.id) else RoundedCornerShape(CarouselItemCornerRadius)
+fun carouselArtworkShape(item: YTItem): Shape = if (item is ArtistItem) artistArtworkShape(item.id) else CarouselArtworkRoundedShape
