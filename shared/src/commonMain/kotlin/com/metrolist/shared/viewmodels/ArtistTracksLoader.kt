@@ -36,6 +36,15 @@ class ArtistTracksLoader(
     private val metadataRequests = Semaphore(2)
     private val sectionTokens = mutableMapOf<String, MutableSet<String>>()
 
+    /** How to request a stored continuation: a shelf page (discography grids) or more page sections. */
+    private class SectionCursor(
+        val isShelf: Boolean,
+        val visitorData: String?,
+    )
+
+    // Keyed by token so a cursor stays with its token when a failed refresh keeps the old continuations.
+    private val tokenCursors = mutableMapOf<String, SectionCursor>()
+
     fun reset(): Set<String> {
         loadGeneration++
         sectionTokens.clear()
@@ -49,28 +58,52 @@ class ArtistTracksLoader(
         if (browseId == null) return
         val generation = loadGeneration
         val continuation = state.sectionContinuations[title]
+        val cursor = continuation?.let(tokenCursors::get)
         uiState.update { it.copy(loadingSections = it.loadingSections + title, failedSections = it.failedSections - title) }
         scope.launch {
             try {
-                val (sections, next) =
+                val (items, next, nextCursor) =
                     withContext(Dispatchers.Default) {
-                        if (continuation == null) {
-                            repository()
-                                .getBrowsePageData(
-                                    browseId,
-                                    params,
-                                    title,
-                                ).let { it.sections to it.continuation }
-                        } else {
-                            repository().getHomeSectionsContinuation(continuation, isPersonal = true)
+                        val repository = repository()
+                        when {
+                            continuation == null -> {
+                                val page = repository.getBrowsePageData(browseId, params, title)
+                                val shelfToken = page.sections.firstNotNullOfOrNull { it.continuation }
+                                Triple(
+                                    page.sections.flatMap { it.items },
+                                    shelfToken ?: page.continuation,
+                                    SectionCursor(isShelf = shelfToken != null, visitorData = page.visitorData),
+                                )
+                            }
+
+                            cursor?.isShelf == true -> {
+                                val page =
+                                    repository.getBrowseShelfContinuation(
+                                        continuation,
+                                        repository.browseUsesLogin(browseId),
+                                        cursor.visitorData,
+                                    )
+                                Triple(page.items, page.continuation, cursor)
+                            }
+
+                            else -> {
+                                val (sections, nextToken) =
+                                    repository.getHomeSectionsContinuation(
+                                        continuation,
+                                        isPersonal = true,
+                                        visitorData = cursor?.visitorData,
+                                    )
+                                Triple(sections.flatMap { it.items }, nextToken, cursor)
+                            }
                         }
                     }
                 if (generation != loadGeneration) return@launch
+                if (next != null && nextCursor != null) tokenCursors[next] = nextCursor
+                continuation?.let(tokenCursors::remove)
                 val seen = sectionTokens.getOrPut(title) { mutableSetOf() }
                 if (continuation != null) seen += continuation
                 val additions =
-                    sections
-                        .flatMap { it.items }
+                    items
                         .filterNot { it is BrowseItem }
                         .let { if (artistId == null) it else it.withoutUncreditedArtistVideos(artistId) }
                 uiState.update { current ->

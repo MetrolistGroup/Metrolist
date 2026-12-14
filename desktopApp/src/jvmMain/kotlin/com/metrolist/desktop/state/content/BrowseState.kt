@@ -141,9 +141,12 @@ object BrowseState {
                                         it,
                                         isPersonal = requestLogin,
                                         loadAllPages = false,
+                                        visitorData = current.visitorData,
                                     )
                                 },
-                                loadShelf = { GlobalYouTubeRepository.instance.getBrowseShelfContinuation(it, requestLogin) },
+                                loadShelf = {
+                                    GlobalYouTubeRepository.instance.getBrowseShelfContinuation(it, requestLogin, current.visitorData)
+                                },
                             )
                         }
                     if (generation != requestGeneration) return@launch
