@@ -57,6 +57,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -339,20 +340,20 @@ private fun AppHeaderCard(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .logoStripes(logo, colorScheme.primary.copy(alpha = 0.08f))
                     .padding(horizontal = 24.dp, vertical = 28.dp),
         ) {
             Surface(
                 onClick = onLogoClick,
                 shape = RoundedCornerShape(28.dp),
-                color = colorScheme.primaryContainer,
+                color = Color.Black,
                 modifier = Modifier.size(112.dp),
             ) {
+                // The Ganda Som logo is a full-colour picture on black, so it is shown as is, not tinted.
                 Image(
                     painter = logo,
                     contentDescription = stringResource(Res.string.app_name),
-                    colorFilter = ColorFilter.tint(colorScheme.onPrimaryContainer, BlendMode.SrcIn),
-                    modifier = Modifier.padding(12.dp),
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
                 )
             }
 
