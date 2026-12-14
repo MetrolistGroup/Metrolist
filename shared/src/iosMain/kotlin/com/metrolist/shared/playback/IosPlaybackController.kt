@@ -2519,19 +2519,22 @@ internal class IosPlaybackController(
         requestPlayback(song, queue + song, queue.size, startPlaying = startPlaying)
     }
 
+    // Device Connect applies CLEAR asynchronously and can reject it, so a swipe there snaps back rather than hide live playback.
+    private val canDismissLocally: Boolean
+        get() = !guestLocked && deviceConnectRemote?.isActive != true && controllerPlayback.value == null
+
     override fun prepareDismissal(): (() -> Boolean)? {
-        if (guestLocked) return null
+        if (!canDismissLocally) return null
         val expectedGeneration = requestGeneration
         val expectedSongId = activeSong?.id ?: return null
         return {
-            val current = !guestLocked && requestGeneration == expectedGeneration && activeSong?.id == expectedSongId
+            val current = canDismissLocally && requestGeneration == expectedGeneration && activeSong?.id == expectedSongId
             if (current) stop()
             current
         }
     }
 
     private fun stop() {
-        if (interceptDeviceCommand(DcPlaybackCommand(DcPlaybackAction.CLEAR))) return
         if (castOwnsPlayback) scope.launch { castManager.stop() }
         flushPodcastProgress()
         cancelDeviceLocalPlayback(clearSelection = true)
