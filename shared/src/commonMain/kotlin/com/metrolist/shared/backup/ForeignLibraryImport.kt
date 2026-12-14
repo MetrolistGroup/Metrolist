@@ -738,6 +738,9 @@ suspend fun MusicDatabase.importForeignLibrary(
                             likedDate = stored.likedDate ?: likedAt.takeIf { source.liked }?.timestamp(),
                             inLibrary = stored.inLibrary ?: (source.inLibraryAt ?: likedAt.takeIf { source.liked })?.timestamp(),
                             totalPlayTime = maxOf(stored.totalPlayTime, source.totalPlayTimeMs),
+                            isEpisode = stored.isEpisode || source.isEpisode,
+                            isVideo = stored.isVideo || source.isVideo,
+                            isUploaded = stored.isUploaded || source.isUploaded,
                         )
                     merged.takeIf { it != stored }
                 }

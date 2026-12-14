@@ -237,6 +237,23 @@ class ForeignLibraryImportTest {
         assertEquals(1000L, playlist.createdAt)
         assertEquals(2000L, playlist.updatedAt)
         assertEquals("https://img/cover", playlist.thumbnailUrl)
+
+        runBlocking {
+            withDestination { database ->
+                val dao = database.dao()
+                dao.upsert(SongEntity(id = "aaaaaaaaaaa", title = "Existing", customTitle = "My edit"))
+                dao.upsert(SongEntity(id = "bbbbbbbbbbb", title = "Cached episode"))
+                dao.upsert(SongEntity(id = "ddddddddddd", title = "Cached upload"))
+                database.importForeignLibrary(library) {}
+
+                val video = assertNotNull(dao.getSongById("aaaaaaaaaaa")).song
+                assertTrue(video.isVideo)
+                assertEquals("Existing", video.title)
+                assertEquals("My edit", video.customTitle)
+                assertTrue(assertNotNull(dao.getSongById("bbbbbbbbbbb")).song.isEpisode)
+                assertTrue(assertNotNull(dao.getSongById("ddddddddddd")).song.isUploaded)
+            }
+        }
     }
 
     @Test
