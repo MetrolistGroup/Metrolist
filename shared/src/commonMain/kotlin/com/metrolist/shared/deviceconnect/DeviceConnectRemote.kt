@@ -1,5 +1,6 @@
 package com.metrolist.shared.deviceconnect
 
+import com.metrolist.shared.playback.MusicQueueEntry
 import com.metrolist.shared.playback.MusicQueueSnapshot
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
@@ -255,6 +256,7 @@ class DeviceConnectRemote(
 
     // A media-session edit can select a new queue entry without going through handleCommand.
     fun localQueueEdited(
+        previousEntries: List<MusicQueueEntry>,
         queue: MusicQueueSnapshot,
         selectionPositionMs: Long?,
     ) {
@@ -275,9 +277,26 @@ class DeviceConnectRemote(
                 if (queue.displayedItems.isEmpty()) {
                     DcPlaybackCommand(DcPlaybackAction.CLEAR)
                 } else {
+                    val restored = queue.forDeviceConnect()
+                    // A pending skip can select a different occurrence before Android applies it.
+                    val latest = current.playback.queue
+                    val index =
+                        if (selectionPositionMs == null && latest.currentIndex >= 0) {
+                            if (previousEntries.size != latest.displayedItems.size ||
+                                previousEntries.indices.any { previousEntries[it].song.id != latest.displayedItems[it].id }
+                            ) {
+                                commandError(localDeviceId(), DcSyncError.STALE_QUEUE)
+                                applyCanonical(current)
+                                return@enqueue
+                            }
+                            val key = previousEntries[latest.currentIndex].key
+                            queue.displayedEntryKeys?.indexOf(key)?.takeIf { it >= 0 } ?: queue.currentIndex
+                        } else {
+                            queue.currentIndex
+                        }
                     DcPlaybackCommand(
                         DcPlaybackAction.RESTORE_QUEUE,
-                        queue = queue.forDeviceConnect(),
+                        queue = restored.copy(currentIndex = index),
                         positionMs = selectionPositionMs ?: 0L,
                         indices = if (selectionPositionMs != null) setOf(queue.currentIndex) else emptySet(),
                     )
@@ -869,7 +888,7 @@ class DeviceConnectRemote(
                 change.trackChanged || command.action == DcPlaybackAction.NEXT ||
                     command.action == DcPlaybackAction.PREVIOUS || command.action == DcPlaybackAction.REPLACE_QUEUE
             )
-        if (selection && sender != localDeviceId()) port?.onRemoteSelection()
+        if (selection && (sender != localDeviceId() || command.action == DcPlaybackAction.REMOVE)) port?.onRemoteSelection()
         val seek = change.trackChanged || command.action in setOf(DcPlaybackAction.SEEK, DcPlaybackAction.PREVIOUS)
         if (allowExtend && (
                 queueChanged || seek ||

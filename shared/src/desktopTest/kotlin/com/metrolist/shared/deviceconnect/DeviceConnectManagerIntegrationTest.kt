@@ -6,6 +6,7 @@
 package com.metrolist.shared.deviceconnect
 
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.playback.MusicQueue
 import com.metrolist.shared.playback.MusicQueueSnapshot
 import com.metrolist.shared.settings.Settings
 import com.russhwolf.settings.MapSettings
@@ -1424,7 +1425,7 @@ class DeviceConnectManagerIntegrationTest {
             val first = playingState()
             val song = first.queue.displayedItems.single()
             val songs = listOf(song, song.copy(id = "second"))
-            val initialSongs = songs + song.copy(id = "third")
+            val initialSongs = songs + song.copy(id = "third") + songs.last()
             val port = MemoryPlaybackPort(first.copy(queue = MusicQueueSnapshot(initialSongs, initialSongs, 0)))
             val extension = CompletableDeferred<Unit>()
             val playback =
@@ -1464,15 +1465,34 @@ class DeviceConnectManagerIntegrationTest {
                 assertEquals(1, advance.index)
                 assertEquals(0L, advance.selectionRevision)
 
+                // Select the second copy while Android still shows the first, then remove an earlier item.
+                val local = MusicQueue().apply { setQueue(initialSongs, 1) }
+                val before = local.state.value.entries
+                assertTrue(
+                    target
+                        .intercept(
+                            DcPlaybackCommand(DcPlaybackAction.SELECT, index = 3, positionMs = 42_000L),
+                            expectedQueue = local.snapshot(),
+                        ),
+                )
+                local.removeAt(setOf(2))
+                port.state.value = first.copy(queue = local.snapshot())
+                target.localQueueEdited(before, local.snapshot(), selectionPositionMs = null)
+                testScheduler.runCurrent()
+                assertEquals(2, port.state.value.queue.currentIndex)
+                assertEquals(42_000L, port.state.value.positionMs)
+
                 // Pause is queued but has not applied when a media-session edit removes the playing entry.
                 assertTrue(target.intercept(DcPlaybackCommand(DcPlaybackAction.PAUSE)))
-                val remaining = listOf(song, initialSongs.last())
-                val selected = first.copy(queue = MusicQueueSnapshot(remaining, remaining, 0), positionMs = 60_000L)
+                val remaining = MusicQueue().apply { setQueue(songs) }
+                val selected = first.copy(queue = remaining.snapshot(), positionMs = 60_000L)
                 port.state.value = selected
-                target.localQueueEdited(selected.queue, selected.positionMs)
+                target.localQueueEdited(local.state.value.entries, selected.queue, selected.positionMs)
                 // Removing another entry before replay must keep the selection and its position.
-                port.state.value = first.copy(positionMs = selected.positionMs)
-                target.localQueueEdited(first.queue, selectionPositionMs = null)
+                val beforeRemoval = remaining.state.value.entries
+                remaining.removeAt(setOf(1))
+                port.state.value = first.copy(queue = remaining.snapshot(), positionMs = selected.positionMs)
+                target.localQueueEdited(beforeRemoval, remaining.snapshot(), selectionPositionMs = null)
                 testScheduler.runCurrent()
                 val edit = sent.last { it.type == DcSyncMessageType.STATE }
                 val edited = requireNotNull(edit.snapshot)

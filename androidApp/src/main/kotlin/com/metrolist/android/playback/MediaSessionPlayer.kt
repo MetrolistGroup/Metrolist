@@ -348,7 +348,7 @@ class MediaSessionPlayer(
     private val onRemoteVolumeChange: (Float) -> Unit = {},
     private val onQueueChanged: (replacesQueue: Boolean) -> Unit = {},
     private val onQueueCleared: () -> Unit = {},
-    private val onLocalQueueEdit: (selectionPositionMs: Long?) -> Unit = {},
+    private val onLocalQueueEdit: (List<MusicQueueEntry>, Long?) -> Unit = { _, _ -> },
     private val onExplicitPlay: () -> Unit = {},
     private val onExplicitPause: () -> Unit = {},
     private val artworkUri: (String?) -> Uri? = { it?.let(::canonicalArtworkUrl)?.toUri() },
@@ -1237,9 +1237,9 @@ class MediaSessionPlayer(
             if (reordered) onQueueChanged(false)
             if (musicPlayer.currentMediaItemIndex.value != appliedStartIndex) {
                 musicPlayer.skipToQueueItem(appliedStartIndex, startPositionMs)
-                onLocalQueueEdit(startPositionMs)
+                onLocalQueueEdit(stateBeforeReorder.entries, startPositionMs)
             } else {
-                if (reordered) onLocalQueueEdit(null)
+                if (reordered) onLocalQueueEdit(stateBeforeReorder.entries, null)
                 if (musicPlayer.currentPosition.value != startPositionMs) {
                     seekTo(getCurrentMediaItemIndex(), startPositionMs, cancelPendingSelections = automotiveSelection == null)
                 }
@@ -1258,7 +1258,7 @@ class MediaSessionPlayer(
             )
             if (automotiveSelection?.replacesQueue != true && musicPlayer.queueState.value != previousState) {
                 onQueueChanged(true)
-                onLocalQueueEdit(startPositionMs)
+                onLocalQueueEdit(previousState.entries, startPositionMs)
             }
         }
         if (automotiveSelection?.replacesQueue == true) {
@@ -1318,7 +1318,7 @@ class MediaSessionPlayer(
             previousState.entries.getOrNull(previousState.currentIndex)?.key !=
                 currentState.entries.getOrNull(currentState.currentIndex)?.key
         if (selectionChanged) PlaybackSelections.select()
-        onLocalQueueEdit(if (selectionChanged) musicPlayer.currentPosition.value else null)
+        onLocalQueueEdit(previousState.entries, if (selectionChanged) musicPlayer.currentPosition.value else null)
         onQueueChanged(replacesQueue || previousState.entries.isEmpty())
         val cleared = previousState.entries.isNotEmpty() && currentState.entries.isEmpty()
         if (cleared) {

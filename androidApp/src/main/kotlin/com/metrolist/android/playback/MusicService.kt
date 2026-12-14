@@ -752,8 +752,8 @@ class MusicService :
                 onRemoteSeek = ::seekCastTo,
                 onRemoteVolumeChange = ::setCastVolume,
                 onQueueChanged = ::synchronizeMediaSessionQueue,
-                onLocalQueueEdit = { positionMs ->
-                    AndroidDeviceConnect.manager.remote.localQueueEdited(player.queueSnapshot(), positionMs)
+                onLocalQueueEdit = { previousEntries, positionMs ->
+                    AndroidDeviceConnect.manager.remote.localQueueEdited(previousEntries, player.queueSnapshot(), positionMs)
                 },
                 onQueueCleared = ::clearPersistedPlaybackState,
                 onExplicitPlay = {
