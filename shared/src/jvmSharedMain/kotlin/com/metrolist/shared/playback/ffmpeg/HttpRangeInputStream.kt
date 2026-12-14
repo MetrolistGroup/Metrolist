@@ -68,7 +68,7 @@ class HttpRangeInputStream(
     requestHeaders: Map<String, String>,
     mediaSize: Long = DEFAULT_ESTIMATED_MEDIA_SIZE,
     private val chunkSize: Int = DEFAULT_CHUNK_SIZE,
-    private val initialChunkSize: Int? = null,
+    initialChunkSize: Int? = null,
     private val startupRequestTimeoutMs: Long = DEFAULT_STARTUP_REQUEST_TIMEOUT_MS,
     private val requestTimeoutMs: Long = DEFAULT_REQUEST_TIMEOUT_MS,
     private val prefetchAhead: Boolean = false,
@@ -76,9 +76,6 @@ class HttpRangeInputStream(
     private val onStreamExpired: ((Int?) -> Unit)? = null,
     private val cacheCapture: DirectPlaybackCache.Capture? = null,
     private val cacheCapturePrefetch: Boolean = false,
-    private val onRangeDownloaded: ((start: Long, bytes: ByteArray) -> Unit)? = null,
-    private val fixedMediaSize: Boolean = false,
-    private val startupDeadlineNs: Long? = null,
     private val targetRequestDurationMs: Long? = null,
     // Returns a new URL and headers for the same media bytes after the server rejected the current URL
     // with HTTP 403, or null when there is none. Lets playback continue without reopening the decoder.
@@ -122,9 +119,6 @@ class HttpRangeInputStream(
     private var reachedEof = false
 
     @Volatile
-    private var startupCompleted = false
-
-    @Volatile
     override var mediaSize: Long = mediaSize
         private set
 
@@ -133,7 +127,6 @@ class HttpRangeInputStream(
 
     init {
         require(mediaSize >= 0L) { "Direct media size cannot be negative" }
-        require(!fixedMediaSize || mediaSize > 0L) { "Fixed media size must be positive" }
         require(chunkSize > 0) { "Direct media chunk size must be positive" }
         require(initialChunkSize == null || initialChunkSize > 0) { "Direct media initial chunk size must be positive" }
         require(startupRequestTimeoutMs > 0L) { "Direct media startup timeout must be positive" }
@@ -160,11 +153,6 @@ class HttpRangeInputStream(
             "Created: host=$host mediaSize=${this.mediaSize}" +
                 " chunkSize=$chunkSize hasPot=$hasPot headers=$headerNames",
         )
-    }
-
-    // FFmpeg can probe several ranges before it accepts the stream.
-    internal fun finishStartup() {
-        startupCompleted = true
     }
 
     override val mediaPosition: Long
@@ -283,7 +271,7 @@ class HttpRangeInputStream(
                 prefetchJob?.cancel()
                 activeChunkBytes = byteArrayOf()
                 activeChunkStart = -1L
-                nextDemandChunkSize = minOf(initialChunkSize ?: STARTUP_PROBE_CHUNK_SIZE, chunkSize)
+                nextDemandChunkSize = minOf(STARTUP_PROBE_CHUNK_SIZE, chunkSize)
             }
         }
         return bounded
@@ -380,7 +368,7 @@ class HttpRangeInputStream(
                     activeChunkStart >= 0L && requestedPosition == activeChunkStart + activeChunkBytes.size
                 if (!sequential && hasFetchedChunk) {
                     prefetchJob?.cancel()
-                    nextDemandChunkSize = minOf(initialChunkSize ?: STARTUP_PROBE_CHUNK_SIZE, chunkSize)
+                    nextDemandChunkSize = minOf(STARTUP_PROBE_CHUNK_SIZE, chunkSize)
                 }
                 hasFetchedChunk = true
                 nextDemandChunkSize = minOf(nextDemandChunkSize, demandChunkLimit)
@@ -460,8 +448,7 @@ class HttpRangeInputStream(
             failure = null
             return bytes
         }
-        val isStartup = if (startupDeadlineNs == null) activeChunkStart < 0L else !startupCompleted
-        val timeoutMs = if (isStartup) startupRequestTimeoutMs else requestTimeoutMs
+        val timeoutMs = if (activeChunkStart < 0L) startupRequestTimeoutMs else requestTimeoutMs
         val elapsedSec = (System.currentTimeMillis() - createdAtMs) / 1000.0
         var lastError: Throwable? = null
 
@@ -500,17 +487,7 @@ class HttpRangeInputStream(
                                     .header("Range", "bytes=$start-$end")
                                     .build()
                             val call = httpClient.newCall(request)
-                            val attemptTimeoutMs =
-                                if (startupDeadlineNs == null) {
-                                    timeoutMs
-                                } else if (startupCompleted) {
-                                    requestTimeoutMs
-                                } else {
-                                    val remainingMs = TimeUnit.NANOSECONDS.toMillis(startupDeadlineNs - System.nanoTime())
-                                    if (remainingMs <= 0L) throw IOException("Artwork startup deadline reached")
-                                    minOf(startupRequestTimeoutMs, remainingMs)
-                                }
-                            call.timeout().timeout(attemptTimeoutMs, TimeUnit.MILLISECONDS)
+                            call.timeout().timeout(timeoutMs, TimeUnit.MILLISECONDS)
                             synchronized(activeCalls) {
                                 check(!closed) { "Direct media stream is closed" }
                                 activeCalls += call
@@ -559,13 +536,7 @@ class HttpRangeInputStream(
                                         throw HttpRangeProtocolException("Direct media response is truncated", retryable = true)
                                     }
                                     val verifiedTotal = total ?: bytes.size.toLong().takeIf { response.code == 200 }
-                                    if (verifiedTotal != null) {
-                                        // An HLS playlist can select a prefix of a larger file.
-                                        if (fixedMediaSize && verifiedTotal < mediaSize) {
-                                            throw HttpRangeProtocolException("Media is shorter than the playlist")
-                                        }
-                                        if (!fixedMediaSize) mediaSize = verifiedTotal
-                                    }
+                                    verifiedTotal?.let { mediaSize = it }
                                     cacheCapture?.record(start, bytes, verifiedTotal ?: -1L)
                                     bytes
                                 }
@@ -589,7 +560,6 @@ class HttpRangeInputStream(
                 if (fetchDurationMs > 0 && bytes.isNotEmpty()) {
                     PlaybackBandwidthMeter.recordSample(bytes.size.toLong(), fetchDurationMs)
                 }
-                onRangeDownloaded?.invoke(start, bytes)
 
                 Logger.d(
                     "HttpRange",
@@ -642,13 +612,7 @@ class HttpRangeInputStream(
                 if (attempt < MAX_TRANSIENT_RETRIES && !closed) {
                     try {
                         val backoffMs = (TRANSIENT_RETRY_BASE_DELAY_MS shl attempt).coerceAtMost(TRANSIENT_RETRY_MAX_DELAY_MS)
-                        if (startupDeadlineNs != null && !startupCompleted) {
-                            val remainingMs = TimeUnit.NANOSECONDS.toMillis(startupDeadlineNs - System.nanoTime())
-                            if (remainingMs <= 0L) break
-                            delay(minOf(backoffMs, remainingMs).milliseconds)
-                        } else {
-                            delay(backoffMs.milliseconds)
-                        }
+                        delay(backoffMs.milliseconds)
                     } catch (_: CancellationException) {
                         break
                     }

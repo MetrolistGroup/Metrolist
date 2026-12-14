@@ -576,7 +576,7 @@ actual class VideoPlayer actual constructor(
                 }
                 return false
             }
-            if (source is LoopingVideoInput) source.finishStartup()
+            if (source is LoopingVideoInput) source.checkStartupDeadline()
             val nativeWidth = g.imageWidth
             val nativeHeight = g.imageHeight
             val isHw = g.isHardwareAccelerated

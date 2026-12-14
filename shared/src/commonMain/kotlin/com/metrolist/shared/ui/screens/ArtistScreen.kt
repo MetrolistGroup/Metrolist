@@ -121,6 +121,7 @@ import com.metrolist.shared.generated.resources.action_like
 import com.metrolist.shared.generated.resources.artist_about_title
 import com.metrolist.shared.generated.resources.artist_actions
 import com.metrolist.shared.generated.resources.artist_latest_release
+import com.metrolist.shared.generated.resources.artist_metadata_pair
 import com.metrolist.shared.generated.resources.artist_refresh
 import com.metrolist.shared.generated.resources.artist_subscriber_count
 import com.metrolist.shared.generated.resources.back
@@ -909,6 +910,17 @@ private fun LazyListScope.renderArtistSections(
 }
 
 @Composable
+private fun artistMetadata(
+    first: String?,
+    second: String?,
+): String =
+    when {
+        first.isNullOrBlank() -> second.orEmpty()
+        second.isNullOrBlank() -> first
+        else -> stringResource(Res.string.artist_metadata_pair, first, second)
+    }
+
+@Composable
 private fun ArtistHeader(
     artist: ArtistItem,
     isPlaceholder: Boolean,
@@ -1022,7 +1034,7 @@ private fun ArtistHeader(
                     parseAudienceCount(artist.subscribers)?.withLabel { stringResource(Res.string.artist_subscriber_count, it) }
                 val monthlyText =
                     artist.monthlyListeners?.let { monthlyAudienceText(it, stringResource(Res.string.monthly_audience_short)) }
-                val audienceSummary = listOfNotNull(subscriberText, monthlyText).joinToString(" • ")
+                val audienceSummary = artistMetadata(subscriberText, monthlyText)
                 if (audienceSummary.isNotBlank()) {
                     Text(
                         text = audienceSummary,
@@ -1319,7 +1331,7 @@ private fun ArtistHeader(
                 if (showInlineMenu && onMenuClick != null) {
                     FilledTonalIconButton(
                         onClick = onMenuClick,
-                        enabled = actionsEnabled,
+                        enabled = isHeroVisible,
                         modifier = Modifier.size(pillHeight).navigationPopupSource(),
                         shape = CircleShape,
                         colors =
@@ -1862,8 +1874,7 @@ private fun ArtistWideSpotlightSection(
                             verticalArrangement = Arrangement.SpaceBetween,
                         ) {
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                listOfNotNull(latestRelease.type, latestRelease.year)
-                                    .joinToString(" • ")
+                                artistMetadata(latestRelease.type, latestRelease.year)
                                     .takeIf(String::isNotBlank)
                                     ?.let { meta ->
                                         Text(
@@ -2029,12 +2040,12 @@ private fun ArtistCompactSongColumn(
                                 modifier = Modifier.fillMaxWidth(),
                             )
                             val subtitle =
-                                listOfNotNull(
+                                artistMetadata(
                                     song.album?.name?.takeIf(String::isNotBlank)
                                         ?: song.artists.joinToString { it.displayName }.takeIf(String::isNotBlank),
                                     song.playCountText?.withoutPlaybackCountLabel()?.takeIf(String::isNotBlank)
                                         ?: song.duration?.let { formatDuration(it * 1000) },
-                                ).joinToString(" • ")
+                                )
                             if (subtitle.isNotBlank()) {
                                 Text(
                                     text = subtitle,
