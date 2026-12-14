@@ -6,10 +6,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.withIndex
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -137,13 +134,25 @@ open class SleepTimerController(
         playlistJob =
             scope.launch {
                 // Songs added or removed while waiting or on the last song move the end, so arm and disarm as the queue changes.
-                player.queueState.map { it.isAtPlaylistEnd() }.distinctUntilChanged().withIndex().collect { (index, atEnd) ->
-                    if (atEnd) {
-                        // Reaching the last song later may happen mid-crossfade into it, which must finish.
-                        armStopAfterCurrentSong(fadeOut, stopAtEndOfPlaylist = true, cancelTransition = index == 0)
-                    } else {
-                        waitForPlaylistEnd(fadeOut)
+                var armed: Boolean? = null
+                var previousKey: Long? = null
+                player.queueState.collect { queue ->
+                    val key = queue.entries.getOrNull(queue.currentIndex)?.key
+                    val atEnd = queue.isAtPlaylistEnd()
+                    if (atEnd != armed) {
+                        if (atEnd) {
+                            // Promotion to the last song may happen mid-crossfade into it, which must finish.
+                            armStopAfterCurrentSong(
+                                fadeOut,
+                                stopAtEndOfPlaylist = true,
+                                cancelTransition = armed == null || key == previousKey,
+                            )
+                        } else {
+                            waitForPlaylistEnd(fadeOut)
+                        }
+                        armed = atEnd
                     }
+                    previousKey = key
                 }
             }
     }

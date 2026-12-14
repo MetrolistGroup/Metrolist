@@ -152,7 +152,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.updateAndGet
-import kotlinx.coroutines.flow.withIndex
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -4215,19 +4214,27 @@ object PlayerState {
         sleepTimerPlaylistJob =
             scope.launch {
                 // Songs added or removed while waiting or on the last song move the end, so arm and disarm as the queue changes.
-                queue.state.map { it.isAtPlaylistEnd() }.distinctUntilChanged().withIndex().collect { (index, atEnd) ->
-                    if (atEnd) {
-                        // Reaching the last song later may happen mid-crossfade into it, which must finish.
-                        startSleepTimer(
-                            0L,
-                            stopAfterCurrentSong = true,
-                            fadeOut = fadeOut,
-                            stopAtEndOfPlaylist = true,
-                            cancelTransition = index == 0,
-                        )
-                    } else {
-                        waitForPlaylistEnd(fadeOut)
+                var armed: Boolean? = null
+                var previousKey: Long? = null
+                queue.state.collect { state ->
+                    val key = state.entries.getOrNull(state.currentIndex)?.key
+                    val atEnd = state.isAtPlaylistEnd()
+                    if (atEnd != armed) {
+                        if (atEnd) {
+                            // Promotion to the last song may happen mid-crossfade into it, which must finish.
+                            startSleepTimer(
+                                0L,
+                                stopAfterCurrentSong = true,
+                                fadeOut = fadeOut,
+                                stopAtEndOfPlaylist = true,
+                                cancelTransition = armed == null || key == previousKey,
+                            )
+                        } else {
+                            waitForPlaylistEnd(fadeOut)
+                        }
+                        armed = atEnd
                     }
+                    previousKey = key
                 }
             }
     }
