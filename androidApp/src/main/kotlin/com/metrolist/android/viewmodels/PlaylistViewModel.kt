@@ -397,8 +397,10 @@ class PlaylistViewModel(
                 ?.firstOrNull()
                 ?.withNavigationThumbnail(thumbnailHint)
                 ?.copy(customThumbnail = customCover)
-        val songs = page.songs.preservePlaylistOccurrenceMappings(expectedSongs ?: _songs.value)
-        if (!page.hasMore && !page.isOffline) cachePlaylist(id, playlistInfo, songs)
+        val songs =
+            page.songs.preservePlaylistOccurrenceMappings(expectedSongs ?: _songs.value).let {
+                if (!page.hasMore && !page.isOffline) cachePlaylist(id, playlistInfo, it) else it
+            }
         publishLoadedSongs(songs, data.playlistSuggestions(), page.hasMore, expectedSongs) {
             _playlistInfo.value = playlistInfo
             _page.value = page
@@ -450,12 +452,13 @@ class PlaylistViewModel(
                                 repositoryProvider().continuePlaylistPage(page, applyContentFilters = false)
                             }
                         if (_page.value !== page) return@withLock
-                        val songs = next.songs.preservePlaylistOccurrenceMappings(_songs.value)
+                        val loaded = next.songs.preservePlaylistOccurrenceMappings(_songs.value)
+                        val songs =
+                            _playlistId.value?.takeIf { !next.hasMore }?.let { cachePlaylist(it, _playlistInfo.value, loaded) } ?: loaded
                         publishLoadedSongs(songs, next.sections.playlistSuggestions(), next.hasMore) {
                             _page.value = next
                             _playlistTrackCount.intValue = next.songs.size
                         }
-                        if (!next.hasMore) cachePlaylist(_playlistId.value ?: return@withLock, _playlistInfo.value, songs)
                     }
                 } catch (e: CancellationException) {
                     throw e
@@ -474,8 +477,12 @@ class PlaylistViewModel(
             withContext(Dispatchers.IO) {
                 repositoryProvider().completePlaylistPage(initial, applyContentFilters = false)
             }
-        val songs = page.songs.preservePlaylistOccurrenceMappings(_songs.value)
-        cachePlaylist(_playlistId.value ?: return _songs.value, _playlistInfo.value, songs)
+        val songs =
+            cachePlaylist(
+                _playlistId.value ?: return _songs.value,
+                _playlistInfo.value,
+                page.songs.preservePlaylistOccurrenceMappings(_songs.value),
+            )
         publishLoadedSongs(songs, page.sections.playlistSuggestions()) {
             _page.value = page
             _playlistTrackCount.intValue = page.songs.size
@@ -1139,9 +1146,8 @@ class PlaylistViewModel(
         requestedId: String,
         playlistInfo: PlaylistItem?,
         songs: List<SongItem>,
-    ) {
-        if (playlistInfo != null) withContext(Dispatchers.IO) { database.cacheRemotePlaylist(requestedId, playlistInfo, songs) }
-    }
+    ): List<SongItem> =
+        if (playlistInfo != null) withContext(Dispatchers.IO) { database.cacheRemotePlaylist(requestedId, playlistInfo, songs) } else songs
 }
 
 internal suspend fun Job.joinSuccessfully(): Boolean {

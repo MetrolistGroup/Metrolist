@@ -88,6 +88,7 @@ suspend fun MusicDatabase.syncRemotePlaylists(
     }
 }
 
+/** Stores [songs] as the playlist's snapshot and returns them with the stored [SongItem.playlistAddedOrder]. */
 suspend fun MusicDatabase.cacheRemotePlaylist(
     requestedId: String,
     playlist: PlaylistItem,
@@ -95,10 +96,10 @@ suspend fun MusicDatabase.cacheRemotePlaylist(
 ) = withDatabaseTransaction {
     val dao = dao()
     if (LibraryDeletionTracker.isDeleted(playlist) || LibraryDeletionTracker.isDeleted("playlist:${requestedId.removePrefix("VL")}")) {
-        return@withDatabaseTransaction
+        return@withDatabaseTransaction songs
     }
     val existing = dao.findPlaylistEntity(requestedId)
-    if (existing != null && existing.browseId == null) return@withDatabaseTransaction
+    if (existing != null && existing.browseId == null) return@withDatabaseTransaction songs
     val entity =
         (existing ?: PlaylistEntity(id = requestedId, name = playlist.title, bookmarkedAt = null)).copy(
             name = playlist.title,
@@ -142,11 +143,20 @@ suspend fun MusicDatabase.cacheRemotePlaylist(
         }
     }
     dao.upsertHistorySongs(songs)
-    songs.forEachIndexed { index, song ->
-        val existingMapping = matches[index]
+    // Mapping ids are the "Date added" order, and the first snapshot numbers rows from the top. Songs added since the last
+    // snapshot are new rows, or rows this app added that YouTube now lists with a setVideoId. When they all sit above the
+    // older rows, the playlist adds new songs to the top, so the rows are renumbered from the bottom.
+    val recent =
+        songs.indices.filter { index ->
+            val mapping = matches[index]
+            mapping == null || (mapping.setVideoId == null && songs[index].playlistSetVideoId != null)
+        }
+    val addsToTop = recent.isNotEmpty() && recent.size < songs.size && recent.last() == recent.lastIndex
+    for (index in if (addsToTop) songs.indices.reversed() else songs.indices) {
+        val song = songs[index]
         dao.insert(
             PlaylistSongMap(
-                id = existingMapping?.id ?: 0,
+                id = if (addsToTop) 0 else matches[index]?.id ?: 0,
                 playlistId = entity.id,
                 songId = song.id,
                 position = index,
@@ -159,6 +169,8 @@ suspend fun MusicDatabase.cacheRemotePlaylist(
     val pending = existingMappings.filter { it.pendingAccountKey != null && it.songId !in listed }
     pending.forEachIndexed { index, mapping -> dao.insert(mapping.copy(position = songs.size + index)) }
     if (pending.isNotEmpty()) dao.update(entity.copy(remoteSongCount = songs.size + pending.size))
+    val storedIds = dao.playlistSongMaps(entity.id, from = 0).filter { it.position < songs.size }.associate { it.position to it.id }
+    songs.mapIndexed { index, song -> song.copy(playlistAddedOrder = storedIds[index]) }
 }
 
 internal suspend fun MusicDatabase.repairRemotePlaylistMembership(
@@ -215,7 +227,7 @@ suspend fun MusicDatabase.cachedRemotePlaylistSections(id: String): Map<String, 
     val entity = dao().findPlaylistEntity(id) ?: return null
     if (entity.browseId == null) return null
     val rows = dao().playlistSongs(entity.id).first()
-    val songs = rows.map { it.song.toSongItem().copy(playlistSetVideoId = it.map.setVideoId) }
+    val songs = rows.map { it.song.toSongItem().copy(playlistSetVideoId = it.map.setVideoId, playlistAddedOrder = it.map.id) }
     if (!entity.hasCompleteStoredSongs(songs)) return null
     val header = entity.toPlaylistItem(entity.remoteSongCount ?: songs.size)
     return mapOf("header" to listOf(header), "Tracks" to songs)
@@ -247,8 +259,10 @@ suspend fun MusicDatabase.loadAndCachePlaylistPage(
     onFirstPage(firstPage)
     val page = repository.completePlaylistPage(firstPage, applyContentFilters = false)
     val header = checkNotNull(page.sections["header"]?.firstOrNull() as? PlaylistItem)
-    if (!page.isOffline) cacheRemotePlaylist(id, header, page.songs)
-    return page.copy(sections = page.sections + ("header" to listOf(header)))
+    val sections = page.sections + ("header" to listOf(header))
+    if (page.isOffline) return page.copy(sections = sections)
+    val stored = page.songs.zip(cacheRemotePlaylist(id, header, page.songs)).toMap()
+    return page.copy(sections = sections.mapValues { (_, items) -> items.map { (it as? SongItem)?.let(stored::get) ?: it } })
 }
 
 suspend fun MusicDatabase.removeUnavailableRemotePlaylist(remoteId: String) {
