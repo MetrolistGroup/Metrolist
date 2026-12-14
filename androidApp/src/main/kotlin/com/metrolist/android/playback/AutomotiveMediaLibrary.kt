@@ -579,8 +579,11 @@ internal class AutomotiveMediaLibrary(
     ): List<MediaItem> {
         invalidateChangedLikeQueues()
         if (page < 0 || pageSize <= 0) return emptyList()
-        // Only opened folders are kept, so listing hundreds of folders cannot evict the one being played.
-        mediaItems[parentId]?.mediaMetadata?.title?.let { folderTitles.put(parentId, it.toString()) }
+        // A large library can evict a folder before the browser opens it. Recover its title
+        // while browsing so playback and Shuffle never need to fetch it.
+        val identity = cachedIdentity
+        val title = mediaItems[parentId]?.mediaMetadata?.title?.toString() ?: folderTitles[parentId] ?: storedFolderTitle(parentId)
+        if (title != null && identity == currentHomeIdentity()) folderTitles.put(parentId, title)
         if (parentId == AutomotiveMediaIds.SONGS) {
             return librarySongChildren(page, pageSize)
         }
@@ -720,7 +723,28 @@ internal class AutomotiveMediaLibrary(
             } else {
                 contextualItems
             }
-        return AutomotivePaging.page(children, page, pageSize)
+        return AutomotivePaging.page(children, page, pageSize).also { visible ->
+            if (children.size > MAX_QUEUE_CONTEXT_SONGS && visible.size <= MAX_QUEUE_CONTEXT_SONGS && identity == currentHomeIdentity()) {
+                visible.forEach { if (it.mediaMetadata.isBrowsable == true) cacheMediaItem(it) }
+            }
+        }
+    }
+
+    private suspend fun storedFolderTitle(parentId: String): String? {
+        AutomotiveMediaIds.albumId(parentId)?.let {
+            return database
+                .dao()
+                .album(it)
+                .first()
+                ?.title
+        }
+        AutomotiveMediaIds.artistId(parentId)?.let { id ->
+            return database.dao().getArtistById(id)?.let { ArtistNameAliases.resolve(id, it.name) }
+        }
+        val id = AutomotiveMediaIds.localPlaylistId(parentId) ?: AutomotiveMediaIds.youtubePlaylistId(parentId) ?: return null
+        val playlist = database.dao().findPlaylistEntity(id) ?: return null
+        if (automotiveStoredPlaylistMediaId(playlist) != parentId) return null
+        return BuiltinPlaylist.fromId(playlist.browseId ?: playlist.id)?.let { getString(it.title) } ?: playlist.name
     }
 
     private suspend fun youtubePlaylistFolders(): List<MediaItem> {
