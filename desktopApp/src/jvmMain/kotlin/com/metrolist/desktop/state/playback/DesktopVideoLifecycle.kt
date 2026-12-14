@@ -345,7 +345,8 @@ internal class DesktopVideoLifecycle(
                 ?: return false
         val playbackSong = player.currentSong.value?.takeIf { it.id == song.id } ?: return false
         val playbackInstanceId = player.currentPlaybackInstanceId
-        val positionMap = mvPositionMap
+        // Audio taken from the music video is already on the video's timeline.
+        val positionMap = mvPositionMap.takeIf { original.resource.musicVideoId == null }
         val switched =
             withContext(Dispatchers.IO) {
                 player.playRecovered(
@@ -382,7 +383,8 @@ internal class DesktopVideoLifecycle(
         val original = originalAudioPlayback ?: return
         val song = player.currentSong.value?.takeIf { it.id == original.songId } ?: return
         val playbackInstanceId = player.currentPlaybackInstanceId
-        val positionMap = mvPositionMap
+        // Audio taken from the music video is already on the video's timeline.
+        val positionMap = mvPositionMap.takeIf { original.resource.musicVideoId == null }
         val resumePlayback = player.wantsPlayback
         scope.launch(Dispatchers.IO) {
             val restored =
