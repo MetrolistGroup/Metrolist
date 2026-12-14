@@ -217,19 +217,27 @@ jobs:
           sentry-auth-token: ${{ secrets.SENTRY_AUTH_TOKEN }}
           source-revision: ${{ github.sha }}
 
-      - name: Align the ARM64 launcher version before package checks
+      - name: Remove the duplicate jpackage version from the ARM64 launcher
         if: inputs.test-signing-version != '' && matrix.arch == 'arm64'
+        timeout-minutes: 2
         shell: pwsh
         run: |
           npm ci --prefix scripts/build_windows_launcher --ignore-scripts --no-audit --no-fund
           if ($LASTEXITCODE -ne 0) { throw 'Failed to install Windows resource tools' }
           $launcher = "$env:RUNNER_TEMP/Metrolist.exe"
+          Write-Host "Opening $env:PACKAGE_ZIP"
           $archive = [IO.Compression.ZipFile]::Open((Resolve-Path $env:PACKAGE_ZIP).Path, 'Update')
           try {
             $entry = $archive.GetEntry('Metrolist.exe')
+            if (!$entry) { throw 'Portable ZIP is missing Metrolist.exe' }
             [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $launcher, $true)
             node scripts/build_windows_launcher/version.mjs $launcher
             if ($LASTEXITCODE -ne 0) { throw 'Failed to prepare ARM64 launcher version' }
+            $info = (Get-Item -LiteralPath $launcher).VersionInfo
+            if ($info.ProductName -cne 'Metrolist' -or $info.ProductVersion -cne $env:SIGNING_VERSION) {
+              throw "Unexpected ARM64 product: $($info.ProductName) $($info.ProductVersion)"
+            }
+            Write-Host "Repacking $($info.ProductName) $($info.ProductVersion)"
             $entry.Delete()
             [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $launcher, 'Metrolist.exe') | Out-Null
           } finally {

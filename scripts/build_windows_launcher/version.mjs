@@ -1,48 +1,31 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { NtExecutable, NtExecutableResource } from 'pe-library';
-import { Resource } from 'resedit';
 
-// jpackage can leave a localized launcher template alongside the application's
-// version record. Windows and SignPath may pick different records.
 const path = process.argv[2];
 const exe = NtExecutable.from(readFileSync(path));
 const resources = NtExecutableResource.from(exe);
+const isVersion = entry => entry.type === 16; // RT_VERSION
+const versions = resources.entries.filter(isVersion);
+console.log('ARM64 launcher version resource languages:', versions.map(entry => entry.lang));
 
-function records(resources) {
-    return Resource.VersionInfo.fromEntries(resources.entries).flatMap(entry => {
-        const locales = entry.getAllLanguagesForStringValues();
-        if (!locales.length) throw new Error('Empty ARM64 launcher version resource');
-        return locales.map(locale => ({ entry, locale, fields: entry.getStringValues(locale) }));
-    });
-}
-
-function isApp({ fields }) {
-    return fields.ProductName === 'Metrolist' && fields.ProductVersion === process.env.SIGNING_VERSION;
-}
-
-const versions = records(resources);
-const app = versions.find(isApp);
-if (!app) throw new Error('Missing Metrolist product version in the ARM64 launcher');
-
-const templates = versions.filter(record => !isApp(record));
-for (const { entry, locale, fields } of templates) {
-    if (fields.OriginalFilename !== 'jpackageapplauncherw.exe') {
-        throw new Error('Unexpected localized version in the ARM64 launcher');
+// jpackage can leave the localized OpenJDK template alongside the neutral app
+// resource. Keep the app bytes intact, including jpackage's padded string values.
+if (versions.length !== 1) {
+    const app = versions.find(entry => entry.lang === 0);
+    const template = versions.find(entry => entry.lang !== 0);
+    if (versions.length !== 2 || !app || !template || app.id !== template.id ||
+        !Buffer.from(template.bin).includes('jpackageapplauncherw.exe\0', 0, 'utf16le')) {
+        throw new Error('Unexpected ARM64 launcher version resources');
     }
-    // Keep the template copyright alongside the app's own notice.
-    const notices = [...new Set([app.fields.LegalCopyright, fields.LegalCopyright].filter(Boolean))];
-    entry.setStringValues(locale, { ...app.fields, LegalCopyright: notices.join(' / ') });
-    for (const field of ['fileVersionMS', 'fileVersionLS', 'productVersionMS', 'productVersionLS']) {
-        entry.fixedInfo[field] = app.entry.fixedInfo[field];
-    }
-    entry.outputToResourceEntries(resources.entries);
-}
-if (templates.length) {
+
+    resources.removeResourceEntry(template.type, template.id, template.lang);
     resources.outputResource(exe);
     const output = exe.generate();
-    const updated = records(NtExecutableResource.from(NtExecutable.from(output)));
-    if (updated.length !== versions.length || !updated.every(isApp)) {
-        throw new Error('Inconsistent ARM64 launcher version after packaging');
+    const remaining = NtExecutableResource.from(NtExecutable.from(output)).entries.filter(isVersion);
+    if (remaining.length !== 1 || remaining[0].lang !== app.lang || remaining[0].id !== app.id ||
+        !Buffer.from(remaining[0].bin).equals(Buffer.from(app.bin))) {
+        throw new Error('Failed to preserve the ARM64 launcher version');
     }
     writeFileSync(path, Buffer.from(output));
+    console.log('Removed the duplicate jpackage template version');
 }
