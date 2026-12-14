@@ -267,7 +267,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.metrolist.music"
+        applicationId = "io.github.zebser.gandasom"
         minSdk = 24
         targetSdk = 37
         versionCode = 156

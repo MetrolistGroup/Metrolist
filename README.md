@@ -1,3 +1,14 @@
+# Ganda Som (GS)
+
+Cliente de música para Android, focado em Android Auto, que usa o YouTube Music como fonte.
+O Ganda Som é um fork do [Metrolist](https://github.com/MetrolistGroup/Metrolist) e mantém a mesma licença (GPL-3.0).
+Todo o crédito do trabalho original é dos autores do Metrolist; o README original segue abaixo.
+
+Os APKs estão nas [releases](https://github.com/Zebser/GandaSom/releases). Para o Ganda Som aparecer no Android Auto,
+ativa as definições de programador do Android Auto e liga "Unknown sources".
+
+---
+
 <div style="display: flex; gap: 1rem;">
   <img src="fastlane/metadata/android/en-US/images/icon.png" alt="Metrolist app icon" width="200" height="200" />
   <div>
