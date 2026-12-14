@@ -33,7 +33,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.constrainWidth
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.compose.currentStateAsState
+import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -100,15 +100,15 @@ actual fun Modifier.playbackMarquee(
 ): Modifier =
     composed {
         val visible by LocalVisualWorkActive.current.collectAsState()
-        val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
-        this.then(MarqueeElement(iterations, initialDelayMillis, velocity, visible && lifecycle.isAtLeast(Lifecycle.State.STARTED)))
+        this.then(MarqueeElement(iterations, initialDelayMillis, velocity, visible, LocalLifecycleOwner.current.lifecycle))
     }
 
 private data class MarqueeElement(
     val iterations: Int,
     val initialDelayMillis: Int,
     val velocity: Dp,
-    val active: Boolean,
+    val visible: Boolean,
+    val lifecycle: Lifecycle,
 ) : ModifierNodeElement<MarqueeNode>() {
     override fun create() = MarqueeNode(this)
 
@@ -140,26 +140,25 @@ private class MarqueeNode(
             snapshotFlow { listOf(parameters, contentWidth, containerWidth, pixelsPerSecond) }.collectLatest {
                 val config = parameters
                 val distance = contentWidth + (containerWidth / 3f).roundToInt()
-                if (!config.active || config.iterations <= 0 || contentWidth <= containerWidth ||
+                if (!config.visible || config.iterations <= 0 || contentWidth <= containerWidth ||
                     pixelsPerSecond == 0f
                 ) {
                     return@collectLatest
                 }
                 val duration = ceil(distance / abs(pixelsPerSecond) * 1000.0).toInt().coerceAtLeast(1)
-                try {
+                config.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
                     repeat(config.iterations) { iteration ->
                         delay(if (iteration == 0) config.initialDelayMillis.toLong() else MarqueeDefaults.RepeatDelayMillis.toLong())
                         scrolling = true
                         invalidateMeasurement()
-                        stepMarquee(distance, duration) { offset = it }
-                        offset = 0
-                        scrolling = false
-                        invalidateMeasurement()
+                        try {
+                            stepMarquee(distance, duration) { offset = it }
+                        } finally {
+                            offset = 0
+                            scrolling = false
+                            if (isAttached) invalidateMeasurement()
+                        }
                     }
-                } finally {
-                    offset = 0
-                    scrolling = false
-                    if (isAttached) invalidateMeasurement()
                 }
             }
         }
