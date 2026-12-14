@@ -2240,6 +2240,8 @@ class MusicPlayer(
         val positionMs = completedPlayer.getCurrentPosition()
         val durationMs = completedPlayer.getDuration()
         if (!cachedAudioEndedEarly(positionMs, durationMs, _currentSong.value?.duration?.times(1000L))) return null
+        // Completion already cleared the player's playback request; keep playing so recovery resumes at the cut point.
+        pendingPlaybackIntent = true
         return PlaybackFailure(
             stage = "audio_stream",
             message = "Cached audio ended before its duration",
@@ -2248,7 +2250,7 @@ class MusicPlayer(
             videoId = videoId,
             playbackInstanceId = currentPlaybackInstanceId,
             playbackPositionMs = positionMs,
-            resumePlayback = completedPlayer.wantsPlayback,
+            resumePlayback = true,
             category = PlaybackFailureCategory.UNKNOWN,
         )
     }
