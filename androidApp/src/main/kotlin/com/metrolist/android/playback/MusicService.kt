@@ -3021,7 +3021,7 @@ class MusicService :
                 )
                 session.notifyChildrenChanged(
                     AutomotiveMediaIds.COLLECTIONS,
-                    automotiveLibrary.rootChildren(browsableOnly = true, childLimit = Int.MAX_VALUE).size,
+                    automotiveLibrary.libraryChildren().size,
                     null,
                 )
             }
