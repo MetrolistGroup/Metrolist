@@ -472,10 +472,13 @@ internal class AutomotiveMediaLibrary(
                 } catch (error: CancellationException) {
                     throw error
                 } catch (error: Exception) {
-                    if (homeItems.isEmpty()) throw error
+                    // Pinned playlists are local, so Home still has something to play offline.
+                    if (homeItems.isEmpty() && Settings.shared.getAutomotivePinnedPlaylists().isEmpty()) throw error
                 }
             }
             if (identity != currentHomeIdentity()) return@withLock emptyList()
+            // Pinned driving playlists come first on Home, where the driver lands, like Spotify's shortcuts.
+            Settings.shared.getAutomotivePinnedPlaylists().map(::pinnedPlaylist) +
             BlockedContent.filterItems(homeItems).mapNotNull { item ->
                 when (item) {
                     is SongItem -> {
