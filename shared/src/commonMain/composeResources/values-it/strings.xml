@@ -2905,4 +2905,8 @@
     <string name="metro_easter_egg_description">Viaggia sul treno MP14 lungo la barra di avanzamento della riproduzione. Illustrazione di @ipsumhh (x.com/ipsumhh).</string>
     <string name="clearing_search_history_progress">Pulizia della cronologia di ricerca in corso… %1$d inviate a YouTube Music per la rimozione</string>
     <string name="android_auto_show_tracks">Mostra brani</string>
+    <string name="token_login_guide">1. Su un dispositivo su cui hai effettuato l'accesso, apri il menu dell'account di Metrolist e seleziona %1$s. Attiva %2$s e copia l'intero token.\n2. Su questo dispositivo, attiva %2$s, sostituisci tutto il testo con il tuo token e seleziona %3$s.\n\nSe la verifica non riesce, controlla la connessione e assicurati di aver copiato l'intero token. Se risulti ancora disconnesso, scegli %4$s dal menù dell'account.\n\nChiunque possieda il tuo token può accedere al tuo account.</string>
+    <string name="artist_metadata_pair">%1$s • %2$s</string>
+    <string name="pin_miniplayer_on_hyprland">Mantieni visibile il mini lettore in tutti gli spazi di lavoro</string>
+    <string name="pin_miniplayer_on_hyprland_description">Fissa la finestra mobile su Hyprland alla prossima apertura del mini lettore</string>
 </resources>
