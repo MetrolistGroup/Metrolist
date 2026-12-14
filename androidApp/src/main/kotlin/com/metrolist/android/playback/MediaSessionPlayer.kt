@@ -551,7 +551,11 @@ class MediaSessionPlayer(
         scope.launch {
             queueTitle.collectLatest {
                 val metadata = getPlaylistMetadata()
-                listeners.forEach { listener -> listener.onPlaylistMetadataChanged(metadata) }
+                val events = Player.Events(FlagSet.Builder().add(Player.EVENT_PLAYLIST_METADATA_CHANGED).build())
+                listeners.forEach { listener ->
+                    listener.onPlaylistMetadataChanged(metadata)
+                    listener.onEvents(this@MediaSessionPlayer, events)
+                }
             }
         }
         scope.launch {
