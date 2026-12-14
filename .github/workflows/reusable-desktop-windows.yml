@@ -3,6 +3,10 @@ name: Desktop Windows
 on:
   workflow_call:
     inputs:
+      test-signing:
+        description: Build on GitHub runners with version metadata for SignPath
+        default: false
+        type: boolean
       run-verification:
         description: Run tests and launch checks, disabled only after the release gate succeeds
         required: false
@@ -56,7 +60,7 @@ jobs:
   package:
     name: ${{ matrix.arch }} ZIP
     # Blacksmith has no Windows ARM64 runners; GitHub's native one avoids cross-building the runtime and launcher.
-    runs-on: ${{ matrix.arch == 'arm64' && (vars.WINDOWS_ARM64_RUNNER || 'windows-11-arm') || 'blacksmith-4vcpu-windows-2025' }}
+    runs-on: ${{ matrix.arch == 'arm64' && (inputs.test-signing && 'windows-11-arm' || vars.WINDOWS_ARM64_RUNNER || 'windows-11-arm') || (inputs.test-signing && 'windows-2025' || 'blacksmith-4vcpu-windows-2025') }}
     timeout-minutes: ${{ matrix.arch == 'arm64' && 60 || 30 }}
     strategy:
       fail-fast: false
@@ -155,7 +159,12 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "Windows login helper tests failed with exit code $LASTEXITCODE" }
           }
           $output = "../desktopApp/src/desktopMain/resources/windows"
-          dotnet publish "metro-wv2-helper.csproj" --configuration Release --runtime win-${{ matrix.arch }} --self-contained true --output $output -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false -p:PublishReadyToRun=true
+          $versionArgs = @()
+          if ('${{ inputs.test-signing }}' -eq 'true') {
+            $version = (Get-Content ../gradle.properties | Select-String '^appVersion=').Line.Split('=')[1]
+            $versionArgs = @("-p:Version=$version", "-p:InformationalVersion=$version", "-p:IncludeSourceRevisionInInformationalVersion=false")
+          }
+          dotnet publish "metro-wv2-helper.csproj" --configuration Release --runtime win-${{ matrix.arch }} --self-contained true --output $output -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false -p:PublishReadyToRun=true @versionArgs
           if ($LASTEXITCODE -ne 0) { throw "Windows login helper build failed with exit code $LASTEXITCODE" }
           $helper = Join-Path $output "metro-wv2-helper.exe"
           if (-not (Test-Path $helper -PathType Leaf)) { throw "Windows login helper was not produced at $helper" }
