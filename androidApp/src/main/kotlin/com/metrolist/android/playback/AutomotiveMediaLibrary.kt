@@ -521,15 +521,23 @@ internal class AutomotiveMediaLibrary(
             childBrowsableStyle = MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_CATEGORY_LIST_ITEM,
         )
 
+    // Android Auto shows the root's children as tabs. Ganda Som keeps them fixed, like Spotify:
+    // Home, Library, Liked songs and Downloads; everything else lives inside Library.
     fun rootChildren(
         browsableOnly: Boolean = true,
         childLimit: Int = 4,
-    ): List<MediaItem> {
-        val items = allRootChildren(browsableOnly)
-        if (items.size <= childLimit) return items
-        return items.take((childLimit - 1).coerceAtLeast(0)) +
-            folder(AutomotiveMediaIds.COLLECTIONS, context.getString(R.string.library))
-    }
+    ): List<MediaItem> =
+        listOf(
+            folder(AutomotiveMediaIds.HOME, context.getString(R.string.home)),
+            folder(AutomotiveMediaIds.COLLECTIONS, context.getString(R.string.library)),
+            folder(AutomotiveMediaIds.LIKED, context.getString(R.string.liked_songs)),
+            folder(AutomotiveMediaIds.DOWNLOADS, context.getString(R.string.downloads)),
+        ).take(childLimit.coerceAtLeast(1))
+
+    fun libraryChildren(): List<MediaItem> =
+        allRootChildren(browsableOnly = true).filterNot { item ->
+            item.mediaId in TAB_IDS
+        }
 
     private fun allRootChildren(browsableOnly: Boolean): List<MediaItem> {
         val pins = Settings.shared.getAutomotivePinnedPlaylists()
@@ -615,7 +623,7 @@ internal class AutomotiveMediaLibrary(
         val items =
             when (parentId) {
                 AutomotiveMediaIds.COLLECTIONS -> {
-                    allRootChildren(browsableOnly = true)
+                    libraryChildren()
                 }
 
                 AutomotiveMediaIds.HOME -> {
@@ -2450,5 +2458,12 @@ internal class AutomotiveMediaLibrary(
         const val MAX_QUEUE_CONTEXT_SONGS = 2_000
         const val MAX_FOLDER_TITLES = 500
         const val PINNED_PLAYLIST_INITIAL_SONGS = 50
+        val TAB_IDS =
+            setOf(
+                AutomotiveMediaIds.HOME,
+                AutomotiveMediaIds.COLLECTIONS,
+                AutomotiveMediaIds.LIKED,
+                AutomotiveMediaIds.DOWNLOADS,
+            )
     }
 }
