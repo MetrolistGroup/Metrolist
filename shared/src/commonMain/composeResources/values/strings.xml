@@ -1519,7 +1519,7 @@
     <!-- Translators: Title of the Backup & Restore option that imports a backup made by a different YouTube Music app. -->
     <string name="foreign_import_title">Import from another app</string>
     <!-- Translators: Supporting text beneath the import-from-another-app option in the Backup & Restore. App names are product names. -->
-    <string name="foreign_import_desc">Import likes, playlists and listening history from an InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic or Prism backup. The app keeps your current library.</string>
+    <string name="foreign_import_desc">Merge likes, playlists and history from ArchiveTune, VIVI Music, InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic, Prism and compatible apps. Import listening history from BitChord and compatible Replay JSON backups.</string>
     <string name="legacy_recovery_export_title">Export old library</string>
     <string name="legacy_recovery_export_desc">Save the library that could not be migrated from version 13 as a backup file. Restore that file to try the migration again.</string>
     <string name="legacy_recovery_export_success">Old library exported</string>

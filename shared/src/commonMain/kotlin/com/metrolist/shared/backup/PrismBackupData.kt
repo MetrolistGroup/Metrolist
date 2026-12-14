@@ -89,6 +89,7 @@ internal fun ForeignLibrary.withPrismBackupData(readEntry: (String) -> String?):
                     browseId = null,
                     songIds = members(list),
                     isEditable = true,
+                    sourceLocalId = list.text("id")?.takeIf(String::isNotBlank),
                     description = list.text("description"),
                     createdAt = list.long("createdAt"),
                     updatedAt = list.long("updatedAt"),

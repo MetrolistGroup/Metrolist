@@ -16,7 +16,7 @@ import com.metrolist.shared.db.entities.HistoryProvenance
 import com.metrolist.shared.db.entities.PlaylistEntity
 import com.metrolist.shared.db.entities.PlaylistSongMap
 import com.metrolist.shared.db.entities.toSongItem
-import com.metrolist.shared.db.upsertHistorySong
+import com.metrolist.shared.db.upsertHistorySongs
 import com.metrolist.shared.db.withDatabaseTransaction
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.foreign_import_error_generic
@@ -24,7 +24,11 @@ import com.metrolist.shared.generated.resources.foreign_import_success
 import com.metrolist.shared.generated.resources.foreign_import_unsupported
 import com.metrolist.shared.model.AlbumTiny
 import com.metrolist.shared.model.ArtistTiny
+import com.metrolist.shared.model.MusicVideoType
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.model.isUploadedType
+import com.metrolist.shared.model.isVideoType
+import com.metrolist.shared.model.parseMusicVideoType
 import com.metrolist.shared.state.SongLikeState
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDateTime
@@ -35,6 +39,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
+import okio.ByteString.Companion.encodeUtf8
 import org.jetbrains.compose.resources.getString
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -49,6 +54,8 @@ enum class ForeignLibraryFamily {
     SIMPMUSIC,
 
     PRISM,
+
+    BITCHORD,
 }
 
 data class ForeignArtist(
@@ -83,6 +90,7 @@ data class ForeignPlaylist(
     val isEditable: Boolean = false,
     // The source app kept its own editable copy, so the import stays local even when it records a YouTube ID.
     val localCopy: Boolean = false,
+    val sourceLocalId: String? = null,
     val description: String? = null,
     val createdAt: Long? = null,
     val updatedAt: Long? = null,
@@ -93,6 +101,7 @@ data class ForeignPlay(
     val songId: String,
     val playedAt: Long,
     val playTimeMs: Long,
+    val playTimeKnown: Boolean = true,
 )
 
 data class ForeignBookmark(
@@ -110,6 +119,7 @@ data class ForeignLibrary(
     val plays: List<ForeignPlay>,
     val artists: List<ForeignBookmark>,
     val albums: List<ForeignBookmark>,
+    val profileId: String? = null,
 )
 
 data class ForeignImportSummary(
@@ -128,9 +138,9 @@ private const val FOREIGN_HISTORY_SOURCE = "FOREIGN_IMPORT"
 
 fun isYouTubeVideoId(id: String): Boolean = YOUTUBE_VIDEO_ID.matches(id)
 
-fun SQLiteConnection.detectForeignLibraryFamily(): ForeignLibraryFamily? {
-    val tables = foreignTableColumns()
+fun SQLiteConnection.detectForeignLibraryFamily(): ForeignLibraryFamily? = detectFamily(foreignTableColumns())
 
+private fun detectFamily(tables: Map<String, Set<String>>): ForeignLibraryFamily? {
     fun has(
         table: String,
         vararg columns: String,
@@ -142,11 +152,18 @@ fun SQLiteConnection.detectForeignLibraryFamily(): ForeignLibraryFamily? {
         has("song", "id", "title", "likedAt", "totalPlayTimeMs") && has("playlist", "id", "name") &&
             has("songplaylistmap", "songId", "playlistId", "position") -> ForeignLibraryFamily.VIMUSIC
 
+        has("song", "id", "name", "origin", "duration") && has("user", "id", "active_since") &&
+            has("user_song", "user_id", "song_id", "liked_at") && has("user_playlist", "user_id", "playlist_id", "name") &&
+            has("song_playlist_map", "song_id", "playlist_id", "position") -> ForeignLibraryFamily.KREATE
+
         has("songs", "id", "title", "liked_at", "total_playtime") && has("playlists", "id", "name") &&
             has("song_playlist_map", "song_id", "playlist_id", "position") -> ForeignLibraryFamily.KREATE
 
         has("song", "videoId", "title", "liked") && has("local_playlist", "id", "title") &&
-            has("pair_song_local_playlist", "playlistId", "songId", "position") -> ForeignLibraryFamily.SIMPMUSIC
+            (
+                has("pair_song_local_playlist", "playlistId", "songId", "position") ||
+                    (has("local_playlist", "tracks") && has("song", "artistName", "durationSeconds", "videoType"))
+            ) -> ForeignLibraryFamily.SIMPMUSIC
 
         has("songs", "id", "title", "artistName", "durationSec", "liked", "likedAt", "lastPlayed") &&
             has("play_events", "id", "songId", "timestamp", "playedMs") -> ForeignLibraryFamily.PRISM
@@ -155,16 +172,18 @@ fun SQLiteConnection.detectForeignLibraryFamily(): ForeignLibraryFamily? {
     }
 }
 
-fun SQLiteConnection.readForeignLibrary(): ForeignLibrary {
+fun SQLiteConnection.readForeignLibrary(): ForeignLibrary = readForeignLibraryOrNull() ?: throw UnsupportedForeignLibraryException()
+
+internal fun SQLiteConnection.readForeignLibraryOrNull(): ForeignLibrary? {
     execSQL("PRAGMA query_only = ON")
-    val family = detectForeignLibraryFamily() ?: throw UnsupportedForeignLibraryException()
     val tables = foreignTableColumns()
-    return when (family) {
+    return when (detectFamily(tables)) {
         ForeignLibraryFamily.INNERTUNE -> readInnerTune(tables)
         ForeignLibraryFamily.VIMUSIC -> readViMusic(ViMusicNames.VIMUSIC, tables)
-        ForeignLibraryFamily.KREATE -> readViMusic(ViMusicNames.KREATE, tables)
+        ForeignLibraryFamily.KREATE -> if ("user_song" in tables) readKreate3() else readViMusic(ViMusicNames.KREATE, tables)
         ForeignLibraryFamily.SIMPMUSIC -> readSimpMusic(tables)
         ForeignLibraryFamily.PRISM -> readPrism()
+        ForeignLibraryFamily.BITCHORD, null -> null
     }
 }
 
@@ -185,7 +204,12 @@ private fun SQLiteConnection.readInnerTune(tables: Map<String, Set<String>>): Fo
             ForeignSong(
                 id = id,
                 title = row.text("title").orEmpty(),
-                artists = artists[id].orEmpty(),
+                artists =
+                    artists[id] ?: row
+                        .text("artistName")
+                        ?.takeIf(String::isNotBlank)
+                        ?.let { listOf(ForeignArtist(null, it)) }
+                        .orEmpty(),
                 albumId = row.text("albumId"),
                 albumName = row.text("albumName"),
                 durationSeconds = row.long("duration")?.toInt()?.takeIf { it > 0 },
@@ -196,25 +220,41 @@ private fun SQLiteConnection.readInnerTune(tables: Map<String, Set<String>>): Fo
                 inLibraryAt = row.long("inLibrary"),
                 totalPlayTimeMs = row.long("totalPlayTime") ?: 0,
                 isLocal = row.long("isLocal") == 1L,
+                isVideo = row.long("isVideo") == 1L || row.long("isMusicVideo") == 1L || row.long("isVideoSong") == 1L,
+                isEpisode = row.long("isEpisode") == 1L || row.long("isPodcast") == 1L || row.long("isPodcastEpisode") == 1L,
+                isUploaded = row.long("isUploaded") == 1L,
             )
         }.filterNotNull()
     val members = mutableMapOf<String, MutableList<String>>()
-    rows("SELECT playlistId, songId FROM playlist_song_map ORDER BY playlistId, position, id") { row ->
+    val tieBreaker = if (tables.getValue("playlist_song_map").contains("id")) ", id" else ""
+    rows("SELECT playlistId, songId FROM playlist_song_map ORDER BY playlistId, position$tieBreaker") { row ->
         members.getOrPut(row.text("playlistId").orEmpty()) { mutableListOf() } += row.text("songId").orEmpty()
     }
     val playlists =
         rows("SELECT * FROM playlist") { row ->
+            val id = row.text("id")
+            val browseId = row.text("browseId").playlistBrowseId()?.takeIf { row.long("isLocal") != 1L }
             ForeignPlaylist(
                 name = row.text("name").orEmpty(),
-                browseId = row.text("browseId")?.takeIf { row.long("isLocal") != 1L },
-                songIds = members[row.text("id")].orEmpty(),
+                browseId = browseId,
+                songIds = members[id].orEmpty(),
                 isEditable = row.long("isEditable") == 1L,
+                sourceLocalId = id?.takeIf { browseId == null && it.isNotBlank() },
+                description = row.text("description")?.takeIf(String::isNotBlank),
+                createdAt = row.long("createdAt") ?: row.long("createDate"),
+                updatedAt = row.long("lastUpdateTime"),
+                thumbnailUrl = row.text("thumbnailUrl").remoteArtwork(),
             )
         }
     val plays =
         if ("event" in tables) {
-            rows("SELECT songId, timestamp, playTime FROM event ORDER BY timestamp, id") { row ->
-                ForeignPlay(row.text("songId").orEmpty(), row.long("timestamp") ?: 0, row.long("playTime") ?: 0)
+            rows("SELECT * FROM event ORDER BY timestamp, id") { row ->
+                ForeignPlay(
+                    row.text("songId").orEmpty(),
+                    row.long("timestamp") ?: 0,
+                    row.long("playTime") ?: 0,
+                    playTimeKnown = row.long("playTimeKnown") != 0L,
+                )
             }
         } else {
             emptyList()
@@ -341,7 +381,7 @@ private fun SQLiteConnection.readViMusic(
                         ?.let { listOf(ForeignArtist(null, it)) }
                         .orEmpty(),
                 albumId = albums[id]?.first,
-                albumName = albums[id]?.second,
+                albumName = albums[id]?.second ?: row.text("album")?.takeIf(String::isNotBlank),
                 durationSeconds = row.text(n.duration)?.let(::parseDurationText),
                 thumbnailUrl = row.text(n.thumbnail),
                 explicit = row.long(n.explicit) == 1L,
@@ -349,6 +389,7 @@ private fun SQLiteConnection.readViMusic(
                 likedAt = likedAt,
                 totalPlayTimeMs = row.long(n.totalPlayTime) ?: 0,
                 isLocal = row.long("is_local") == 1L,
+                isEpisode = !row.text("podcastBrowseId").isNullOrBlank(),
             )
         }.filterNotNull()
     val members = mutableMapOf<Long, MutableList<String>>()
@@ -360,13 +401,17 @@ private fun SQLiteConnection.readViMusic(
     val playlists =
         rows("SELECT * FROM ${n.playlist}") { row ->
             val editable = (row.long("isEditable") ?: row.long("editable"))?.let { it == 1L }
+            val id = row.long("id")
+            val browseId = row.text(n.browseId).playlistBrowseId()
             ForeignPlaylist(
                 name = row.text("name").orEmpty(),
-                browseId = row.text(n.browseId)?.removePrefix("VL")?.takeIf(String::isNotBlank),
-                songIds = members[row.long("id")].orEmpty(),
+                browseId = browseId,
+                songIds = members[id].orEmpty(),
                 isEditable = editable != false,
                 // ViMusic has no editable column and keeps every playlist, even YouTube imports, as a local copy.
                 localCopy = editable == null,
+                sourceLocalId = id?.toString()?.takeIf { editable == null || browseId == null },
+                thumbnailUrl = row.text("thumbnail").remoteArtwork(),
             )
         }
     val plays =
@@ -389,6 +434,116 @@ private fun SQLiteConnection.readViMusic(
     )
 }
 
+private fun SQLiteConnection.readKreate3(): ForeignLibrary {
+    // All profiles share the catalog. Only the most recently activated profile owns the imported library.
+    val userId =
+        rows("SELECT id FROM user ORDER BY active_since DESC, last_seen DESC, id LIMIT 1") { it.text("id") }.firstOrNull()
+            ?: throw UnsupportedForeignLibraryException()
+    val artists = mutableMapOf<String, MutableList<ForeignArtist>>()
+    rows(
+        """
+        SELECT m.song_id, a.id, COALESCE(u.name, a.name) AS name
+        FROM song_artist_map m JOIN artist a ON a.id = m.artist_id
+        LEFT JOIN user_artist u ON u.artist_id = a.id AND u.user_id = ?1
+        WHERE a.origin = 'YOUTUBE' ORDER BY m.rowid
+        """.trimIndent(),
+        userId,
+    ) { row ->
+        val name = row.text("name")?.takeIf(String::isNotBlank) ?: return@rows
+        artists.getOrPut(row.text("song_id").orEmpty()) { mutableListOf() } += ForeignArtist(row.text("id")?.youtubeChannelId(), name)
+    }
+    val songs =
+        rows(
+            """
+            SELECT s.id, COALESCE(u.name, s.name) AS title, u.artists, u.liked_at, s.duration, s.is_explicit,
+                   s.album_id, COALESCE(ua.name, a.name) AS album, COALESCE(u.thumbnail, s.thumbnail, ua.thumbnail, a.thumbnail) AS artwork
+            FROM song s
+            LEFT JOIN user_song u ON u.song_id = s.id AND u.user_id = ?1
+            LEFT JOIN album a ON a.id = s.album_id
+            LEFT JOIN user_album ua ON ua.album_id = a.id AND ua.user_id = ?1
+            WHERE s.origin = 'YOUTUBE'
+            """.trimIndent(),
+            userId,
+        ) { row ->
+            val id = row.text("id").orEmpty()
+            val likedAt = row.long("liked_at")?.takeIf { it > 0 }
+            ForeignSong(
+                id = id,
+                title = row.text("title").orEmpty(),
+                artists =
+                    jsonStrings(row.text("artists"))
+                        .filterNotNull()
+                        .map { ForeignArtist(null, it) }
+                        .ifEmpty { artists[id].orEmpty() },
+                albumId = row.text("album_id"),
+                albumName = row.text("album"),
+                durationSeconds = row.long("duration")?.toInt()?.takeIf { it > 0 },
+                thumbnailUrl = row.text("artwork").remoteArtwork(),
+                explicit = row.long("is_explicit") == 1L,
+                liked = likedAt != null,
+                likedAt = likedAt,
+            )
+        }
+    val members = mutableMapOf<Long, MutableList<String>>()
+    rows(
+        """
+        SELECT m.playlist_id, m.song_id FROM song_playlist_map m
+        JOIN user_playlist p ON p.playlist_id = m.playlist_id
+        WHERE p.user_id = ?1 ORDER BY m.playlist_id, m.position
+        """.trimIndent(),
+        userId,
+    ) { row ->
+        members.getOrPut(checkNotNull(row.long("playlist_id"))) { mutableListOf() } += row.text("song_id").orEmpty()
+    }
+    val playlists =
+        rows("SELECT * FROM user_playlist WHERE user_id = ?1 AND origin IN ('LOCAL', 'YOUTUBE')", userId) { row ->
+            val id = row.long("playlist_id")
+            val browseId = row.text("remote_id").playlistBrowseId()?.takeIf { row.text("origin") == "YOUTUBE" }
+            ForeignPlaylist(
+                name = row.text("name").orEmpty(),
+                browseId = browseId,
+                songIds = members[id].orEmpty(),
+                sourceLocalId = id?.toString()?.takeIf { browseId == null },
+                createdAt = row.long("created_at"),
+                updatedAt = row.long("updated_at"),
+                thumbnailUrl = row.text("thumbnail").remoteArtwork(),
+            )
+        }
+    val plays =
+        rows("SELECT * FROM playback_history WHERE user_id = ?1 ORDER BY created_at, id", userId) { row ->
+            ForeignPlay(row.text("song_id").orEmpty(), row.long("created_at") ?: 0, (row.long("time_spent") ?: 0) * 1000)
+        }
+
+    fun saved(
+        table: String,
+        date: String,
+    ) = rows(
+        """
+        SELECT a.*, COALESCE(u.name, a.name) AS displayName, COALESCE(u.thumbnail, a.thumbnail) AS artwork, u.$date AS savedAt
+        FROM user_$table u JOIN $table a ON a.id = u.${table}_id
+        WHERE u.user_id = ?1 AND a.origin = 'YOUTUBE' AND u.$date > 0
+        """.trimIndent(),
+        userId,
+    ) { row ->
+        ForeignBookmark(
+            row.text("id").orEmpty(),
+            row.text("displayName").orEmpty(),
+            row.text("artwork").remoteArtwork(),
+            checkNotNull(row.long("savedAt")),
+            row.long("year")?.toInt(),
+        )
+    }
+    return ForeignLibrary(
+        ForeignLibraryFamily.KREATE,
+        songs,
+        playlists,
+        plays,
+        saved("artist", "follow_since"),
+        saved("album", "bookmarked_at"),
+        profileId = userId,
+    )
+}
+
 private fun SQLiteConnection.readSimpMusic(tables: Map<String, Set<String>>): ForeignLibrary {
     val songs =
         rows("SELECT * FROM song") { row ->
@@ -396,6 +551,7 @@ private fun SQLiteConnection.readSimpMusic(tables: Map<String, Set<String>>): Fo
             val artistIds = jsonStrings(row.text("artistId"))
             val artistNames = jsonStrings(row.text("artistName"))
             val liked = row.long("liked") == 1L
+            val videoType = row.text("videoType")
             ForeignSong(
                 id = id,
                 title = row.text("title").orEmpty(),
@@ -405,7 +561,10 @@ private fun SQLiteConnection.readSimpMusic(tables: Map<String, Set<String>>): Fo
                     },
                 albumId = row.text("albumId"),
                 albumName = row.text("albumName"),
-                durationSeconds = row.long("durationSeconds")?.toInt()?.takeIf { it > 0 },
+                durationSeconds = row.long("durationSeconds")?.toInt()?.takeIf { it > 0 } ?: row.text("duration")?.let(::parseDurationText),
+                isVideo = isVideoType(videoType),
+                isUploaded = isUploadedType(videoType),
+                isEpisode = parseMusicVideoType(videoType) == MusicVideoType.PODCAST_EPISODE,
                 thumbnailUrl = row.text("thumbnails"),
                 explicit = row.long("isExplicit") == 1L,
                 liked = liked,
@@ -414,26 +573,39 @@ private fun SQLiteConnection.readSimpMusic(tables: Map<String, Set<String>>): Fo
             )
         }.filterNotNull()
     val members = mutableMapOf<Long, MutableList<String>>()
-    rows("SELECT playlistId, songId FROM pair_song_local_playlist ORDER BY playlistId, position, id") { row ->
-        members.getOrPut(row.long("playlistId") ?: 0) { mutableListOf() } += row.text("songId").orEmpty()
+    val hasPlaylistMap = "pair_song_local_playlist" in tables
+    if (hasPlaylistMap) {
+        rows("SELECT playlistId, songId FROM pair_song_local_playlist ORDER BY playlistId, position, id") { row ->
+            members.getOrPut(row.long("playlistId") ?: 0) { mutableListOf() } += row.text("songId").orEmpty()
+        }
     }
     val localPlaylists =
         rows("SELECT * FROM local_playlist") { row ->
+            val id = row.long("id")
             ForeignPlaylist(
                 name = row.text("title").orEmpty(),
-                browseId = row.text("youtubePlaylistId")?.removePrefix("VL")?.takeIf(String::isNotBlank),
-                songIds = members[row.long("id")].orEmpty(),
+                browseId = row.text("youtubePlaylistId").playlistBrowseId(),
+                songIds =
+                    if (hasPlaylistMap) {
+                        members[id].orEmpty()
+                    } else {
+                        jsonStrings(row.text("tracks")).filterNotNull()
+                    },
+                thumbnailUrl = row.text("thumbnail").remoteArtwork(),
                 isEditable = true,
                 localCopy = true,
+                sourceLocalId = id?.toString(),
             )
         }
     val savedPlaylists =
         if ("playlist" in tables) {
-            rows("SELECT id, title, tracks FROM playlist WHERE liked = 1") { row ->
+            rows("SELECT * FROM playlist WHERE liked = 1") { row ->
                 ForeignPlaylist(
                     name = row.text("title").orEmpty(),
-                    browseId = row.text("id")?.removePrefix("VL"),
+                    browseId = row.text("id").playlistBrowseId(),
                     songIds = jsonStrings(row.text("tracks")).filterNotNull(),
+                    description = row.text("description")?.takeIf(String::isNotBlank),
+                    thumbnailUrl = row.text("thumbnails").remoteArtwork(),
                 )
             }
         } else {
@@ -563,20 +735,37 @@ suspend fun MusicDatabase.importForeignLibrary(
     var playlistCount = 0
     withDatabaseTransaction {
         val dao = dao()
-        imported.forEach { id ->
-            val source = sourceSongs.getValue(id)
-            if (dao.getSongById(id) == null) dao.upsertHistorySong(source.toSongItem())
-            val stored = checkNotNull(dao.getSongById(id)).song
-            val likedAt = source.likedAt?.takeIf { it > 0 } ?: now
-            val merged =
-                stored.copy(
-                    liked = stored.liked || source.liked,
-                    likedDate = stored.likedDate ?: likedAt.takeIf { source.liked }?.timestamp(),
-                    inLibrary = stored.inLibrary ?: (source.inLibraryAt ?: likedAt.takeIf { source.liked })?.timestamp(),
-                    totalPlayTime = maxOf(stored.totalPlayTime, source.totalPlayTimeMs),
-                )
-            if (merged != stored) dao.update(merged)
-            if (source.liked && !stored.liked) newLikes += likedAt to checkNotNull(dao.getSongById(id)).toSongItem()
+        imported.chunked(999).forEach { ids ->
+            val storedSongs = dao.songEntitiesByIds(ids).associateByTo(mutableMapOf()) { it.id }
+            val missing = ids.filterNot(storedSongs::containsKey)
+            if (missing.isNotEmpty()) {
+                dao.upsertHistorySongs(missing.map { sourceSongs.getValue(it).toSongItem() })
+                dao.songEntitiesByIds(missing).associateByTo(storedSongs) { it.id }
+            }
+            val changed =
+                ids.mapNotNull { id ->
+                    val source = sourceSongs.getValue(id)
+                    val stored = storedSongs.getValue(id)
+                    val likedAt = source.likedAt?.takeIf { it > 0 } ?: now
+                    val merged =
+                        stored.copy(
+                            liked = stored.liked || source.liked,
+                            likedDate = stored.likedDate ?: likedAt.takeIf { source.liked }?.timestamp(),
+                            inLibrary = stored.inLibrary ?: (source.inLibraryAt ?: likedAt.takeIf { source.liked })?.timestamp(),
+                            totalPlayTime = maxOf(stored.totalPlayTime, source.totalPlayTimeMs),
+                            isEpisode = stored.isEpisode || source.isEpisode,
+                            isVideo = stored.isVideo || source.isVideo,
+                            isUploaded = stored.isUploaded || source.isUploaded,
+                        )
+                    merged.takeIf { it != stored }
+                }
+            if (changed.isNotEmpty()) dao.upsertSongEntities(changed)
+            val likedIds = changed.filter { it.liked && !storedSongs.getValue(it.id).liked }.map { it.id }
+            val likes = dao.getSongsByIds(likedIds).associateBy { it.id }
+            likedIds.forEach { id ->
+                val likedAt = sourceSongs.getValue(id).likedAt?.takeIf { it > 0 } ?: now
+                newLikes += likedAt to likes.getValue(id).toSongItem()
+            }
         }
         library.plays.forEach { play ->
             if (play.songId !in imported || play.playedAt <= 0) return@forEach
@@ -584,31 +773,45 @@ suspend fun MusicDatabase.importForeignLibrary(
             if (dao.historyProvenance(FOREIGN_HISTORY_SOURCE, key) != null) return@forEach
             val eventId =
                 dao.insert(
-                    Event(songId = play.songId, timestamp = play.playedAt.timestamp(), playTime = play.playTimeMs.coerceAtLeast(0)),
+                    Event(
+                        songId = play.songId,
+                        timestamp = play.playedAt.timestamp(),
+                        playTime = play.playTimeMs.coerceAtLeast(0),
+                        playTimeKnown = play.playTimeKnown,
+                    ),
                 )
             check(eventId > 0) { "Failed to import play history" }
             dao.insert(HistoryProvenance(FOREIGN_HISTORY_SOURCE, key, play.songId, play.playedAt, null, eventId))
             playCount++
         }
-        if (playCount > 0) dao.repairSongPlayTimes()
+        if (playCount > 0 && library.plays.any { it.playTimeKnown }) dao.repairSongPlayTimes()
         library.playlists.forEach { source ->
-            val name = source.name.trim()
-            if (name.isEmpty() && source.browseId == null) return@forEach
+            val name = source.name.trim().ifEmpty { source.browseId ?: return@forEach }
             val songIds = source.songIds.filter(imported::contains)
+            val remoteId = source.browseId.takeUnless { source.localCopy }
+            val sourceId = source.importSourceId(library)
             val existing =
-                if (source.browseId != null && !source.localCopy) {
-                    dao.findPlaylistEntity(source.browseId)
+                if (remoteId == null) {
+                    // A name match alone cannot establish which profile owns a playlist.
+                    val legacyName = name.takeIf { library.profileId == null }
+                    val copy = dao.findImportedPlaylistCopy(sourceId, legacyName, source.browseId)
+                    if (copy != null) {
+                        if (!copy.isEditable || (!copy.isLocal && copy.browseId != null)) return@forEach
+                        if (sourceId != null && copy.importSourceId == null) dao.bindPlaylistImportSource(copy.id, sourceId)
+                    }
+                    copy
                 } else {
-                    dao.findEditableLocalPlaylistByName(name)
+                    if (dao.findRemotePlaylistEntities(remoteId).isNotEmpty()) return@forEach
+                    null
                 }
-            if (existing != null && existing.browseId != null) return@forEach
             val target =
                 existing ?: PlaylistEntity(
-                    name = name.ifEmpty { checkNotNull(source.browseId) },
-                    browseId = source.browseId,
-                    isEditable = source.browseId == null || source.isEditable || source.localCopy,
-                    isLocal = source.browseId == null || source.localCopy,
-                    remoteSongCount = songIds.size.takeIf { source.browseId != null },
+                    importSourceId = sourceId,
+                    name = name,
+                    browseId = remoteId,
+                    isEditable = remoteId == null || source.isEditable,
+                    isLocal = remoteId == null,
+                    remoteSongCount = songIds.size.takeIf { remoteId != null },
                     thumbnailUrl = source.thumbnailUrl ?: songIds.firstNotNullOfOrNull { sourceSongs[it]?.thumbnailUrl },
                     description = source.description,
                     createdAt = (source.createdAt ?: now).timestamp(),
@@ -705,6 +908,22 @@ private fun ForeignSong.toSongItem() =
 
 private fun Long.timestamp(): LocalDateTime = Instant.fromEpochMilliseconds(this).toLocalDateTime(TimeZone.UTC)
 
+private fun ForeignPlaylist.importSourceId(library: ForeignLibrary): String? {
+    val id = sourceLocalId ?: return null
+    val family = library.family
+    // Numeric row IDs can recur in unrelated databases.
+    val numericRowId =
+        family == ForeignLibraryFamily.VIMUSIC || family == ForeignLibraryFamily.SIMPMUSIC || family == ForeignLibraryFamily.KREATE
+    val key =
+        when {
+            library.profileId != null -> "$family:profile:${library.profileId}:$id"
+            !numericRowId -> "$family:$id"
+            browseId != null -> "$family:$id:youtube:$browseId"
+            else -> "$family:$id:local:${name.trim()}"
+        }
+    return key.encodeUtf8().sha256().hex()
+}
+
 private fun stableHistoryKey(play: ForeignPlay): Long {
     var hash = -0x340d631b7bdddcdbL
     "${play.songId}:${play.playedAt}".encodeToByteArray().forEach { byte ->
@@ -721,7 +940,11 @@ internal fun parseDurationText(text: String): Int? {
         .takeIf { it > 0 }
 }
 
-private fun String.youtubeChannelId(): String? = takeIf { it.startsWith("UC") }
+private fun String?.playlistBrowseId() = this?.removePrefix("VL")?.takeIf(String::isNotBlank)
+
+internal fun String?.remoteArtwork() = this?.takeIf { it.startsWith("https://") || it.startsWith("http://") }
+
+internal fun String.youtubeChannelId(): String? = takeIf { it.startsWith("UC") }
 
 private fun jsonStrings(text: String?): List<String?> =
     text
@@ -755,9 +978,11 @@ private class ForeignRow(
 
 private fun <T> SQLiteConnection.rows(
     sql: String,
+    userId: String? = null,
     map: (ForeignRow) -> T,
 ): List<T> =
     prepare(sql).use { statement ->
+        if (userId != null) statement.bindText(1, userId)
         val columns = (0 until statement.getColumnCount()).associateBy { statement.getColumnName(it).lowercase() }
         val row = ForeignRow(statement, columns)
         buildList { while (statement.step()) add(map(row)) }
