@@ -2898,22 +2898,42 @@ class YouTubeRepository(
 
     suspend fun getSongMetadata(videoId: String): SongItem? = getSongsMetadata(listOf(videoId)).firstOrNull()
 
+    internal suspend fun getLocalizedSongMetadata(
+        videoId: String,
+        languageTag: String,
+    ): SongItem? {
+        if (!PlaybackNetworkStateStore.current.connected) return null
+        val session = innerTube.sessionSnapshot()
+        val requestTube = innerTube.createIsolatedSession(includeAccount = false)
+        return try {
+            requestTube.locale = session.locale.copy(hl = youTubeLanguage(languageTag))
+            val song = requestTube.fetchQueueSongs(listOf(videoId)).firstOrNull()
+            requireCurrentSession(session)
+            song
+        } finally {
+            requestTube.close()
+        }
+    }
+
+    private suspend fun InnerTube.fetchQueueSongs(ids: List<String>): List<SongItem> {
+        val response = getQueue(YouTubeClient.WEB_REMIX, videoIds = ids, playlistId = null)
+        if (!response.status.isSuccess()) YtLogger.w(TAG, "Song queue metadata status=${response.status.value}")
+        check(response.status.isSuccess())
+        return response
+            .bodyLimited<GetQueueResponse>(PLAYER_NEXT_RESPONSE_LIMIT)
+            .queueDatas
+            .orEmpty()
+            .mapNotNull { it.content?.let(::parsePlaylistPanelItem) }
+            .filter { it.id in ids && it.title.isNotBlank() }
+    }
+
     suspend fun getSongsMetadata(videoIds: List<String>): List<SongItem> {
         if (!PlaybackNetworkStateStore.current.connected) return offlineSongMetadata(videoIds)
         val session = innerTube.sessionSnapshot()
         return videoIds.distinct().chunked(50).flatMap { ids ->
             try {
                 requireCurrentSession(session)
-                val response = innerTube.getQueue(YouTubeClient.WEB_REMIX, videoIds = ids, playlistId = null)
-                if (!response.status.isSuccess()) YtLogger.w(TAG, "Song queue metadata status=${response.status.value}")
-                check(response.status.isSuccess())
-                val songs =
-                    response
-                        .bodyLimited<GetQueueResponse>(PLAYER_NEXT_RESPONSE_LIMIT)
-                        .queueDatas
-                        .orEmpty()
-                        .mapNotNull { it.content?.let(::parsePlaylistPanelItem) }
-                        .filter { it.id in ids && it.title.isNotBlank() }
+                val songs = innerTube.fetchQueueSongs(ids)
                 requireCurrentSession(session)
                 songs
             } catch (e: CancellationException) {

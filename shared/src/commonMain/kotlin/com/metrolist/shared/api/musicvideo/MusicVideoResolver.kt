@@ -25,6 +25,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -106,6 +107,7 @@ class MusicVideoResolver(
 
     private val cache = mutableMapOf<String, CacheEntry>()
     private val authoritativeCache = mutableMapOf<String, Pair<Long, MusicVideoCounterpart>>()
+    private val localizedSongs = LinkedHashMap<Pair<Long, String>, SongItem>()
     private val resolvedSongs = LinkedHashMap<String, SongItem>()
 
     private data class TrackLookupKey(
@@ -142,10 +144,16 @@ class MusicVideoResolver(
      * music video usually keeps the original audio.
      */
     suspend fun findUncensoredVersion(song: SongItem): SongItem? {
-        val isRussian = (listOf(song.title) + song.artists.map { it.name }).any { text -> text.any { it in '\u0400'..'\u04FF' } }
-        if (!isRussian) return null
+        if (!song.canSwitchToMusicVideo) return null
+        // YouTube Music can transliterate both the title and the artist in the user's language.
+        val localized =
+            if (song.hasCyrillicMetadata()) {
+                null
+            } else {
+                russianMetadata(song.id)?.takeIf { it.hasCyrillicMetadata() } ?: return null
+            }
         // Songs opened from search results carry no duration.
-        val trackDuration = (song.duration ?: songLookup(song.id)?.duration)?.takeIf { it > 0L } ?: return null
+        val trackDuration = (song.duration ?: localized?.duration ?: songLookup(song.id)?.duration)?.takeIf { it > 0L } ?: return null
         val found = resolveMusicVideo(song) as? MusicVideoResult.Found ?: return null
         val video = found.targetSong ?: songLookup(found.videoId) ?: return null
         val videoDuration = video.duration ?: return null
@@ -153,6 +161,30 @@ class MusicVideoResolver(
         val sameRecording = abs(videoDuration - trackDuration) <= UNCENSORED_VERSION_MAX_DURATION_DIFF_SECONDS
         return video.takeIf { isOfficialVideoType(it.musicVideoType) && sameRecording }
     }
+
+    private suspend fun russianMetadata(videoId: String): SongItem? {
+        val repository = GlobalYouTubeRepository.instance
+        val key = repository.sessionSnapshot().generation to videoId
+        val generation =
+            cacheMutex.withLock {
+                localizedSongs[key]?.let { return it }
+                cacheGeneration
+            }
+        val metadata =
+            withTimeoutOrNull(LOCALIZED_METADATA_TIMEOUT_MS) {
+                repository.getLocalizedSongMetadata(videoId, "ru")
+            } ?: return null
+        cacheMutex.withLock {
+            if (generation == cacheGeneration) {
+                localizedSongs[key] = metadata
+                if (localizedSongs.size > CACHE_MAX_ENTRIES) localizedSongs.remove(localizedSongs.keys.first())
+            }
+        }
+        return metadata
+    }
+
+    private fun SongItem.hasCyrillicMetadata(): Boolean =
+        title.any { it in '\u0400'..'\u04FF' } || artists.any { artist -> artist.name.any { it in '\u0400'..'\u04FF' } }
 
     suspend fun resolveMusicVideo(song: SongItem): MusicVideoResult {
         if (!song.canSwitchToMusicVideo) return MusicVideoResult.NotFound
@@ -431,6 +463,7 @@ class MusicVideoResolver(
             cacheGeneration++
             cache.entries.removeAll { it.key == buildCacheKey(song) || it.value.videoId == song.id }
             authoritativeCache.remove(song.id)
+            localizedSongs.keys.removeAll { it.second == song.id }
             resolvedSongs.remove(song.id)
             trackCache.entries.removeAll {
                 it.key.videoId == song.id || (it.value.second as? MusicTrackResult.Found)?.song?.id == song.id
@@ -456,6 +489,7 @@ class MusicVideoResolver(
             cacheGeneration++
             cache.clear()
             authoritativeCache.clear()
+            localizedSongs.clear()
             resolvedSongs.clear()
             trackCache.clear()
             trackInFlight.values.forEach { it.complete(MusicTrackResult.Error) }
@@ -701,6 +735,7 @@ class MusicVideoResolver(
         private const val CACHE_FOUND_TTL_MS = 30L * 24 * 60 * 60 * 1000
         private const val CACHE_NEGATIVE_TTL_MS = 7L * 24 * 60 * 60 * 1000
         private const val CACHE_MAX_ENTRIES = 200
+        private const val LOCALIZED_METADATA_TIMEOUT_MS = 2_000L
         private const val UNCENSORED_VERSION_MAX_DURATION_DIFF_SECONDS = 3L
         private const val TRACK_CACHE_TTL_MS = 5L * 60 * 1000
         private const val TRACK_NOT_FOUND_TTL_MS = 7L * 24 * 60 * 60 * 1000

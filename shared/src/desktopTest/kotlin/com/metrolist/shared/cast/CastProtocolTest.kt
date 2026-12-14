@@ -929,6 +929,7 @@ class CastProtocolTest {
                             hints: ContentHints,
                             audioQuality: AudioQuality,
                             sourceSong: SongItem?,
+                            keepCanonicalMedia: Boolean,
                         ): PlaybackResource = error("unused")
 
                         override suspend fun resolveRemote(
@@ -938,6 +939,7 @@ class CastProtocolTest {
                             sourceSong: SongItem?,
                             refresh: Boolean,
                             excludedProfiles: Set<String>,
+                            keepCanonicalMedia: Boolean,
                         ): PlaybackResource {
                             if (!failedOnce) {
                                 failedOnce = true
@@ -951,6 +953,7 @@ class CastProtocolTest {
                             hints: ContentHints,
                             audioQuality: AudioQuality,
                             sourceSong: SongItem?,
+                            keepCanonicalMedia: Boolean,
                         ): PlaybackResource = error("unused")
 
                         override suspend fun reportPlaybackFailure(
