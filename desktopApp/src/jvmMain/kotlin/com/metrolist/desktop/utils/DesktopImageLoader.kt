@@ -19,10 +19,13 @@ import com.metrolist.shared.utils.ArtworkSizingInterceptor
 import com.metrolist.shared.utils.PortableMode
 import com.metrolist.shared.utils.XdgUtils
 import com.metrolist.shared.utils.evictArtworkCache
+import kotlinx.coroutines.Dispatchers
 import okio.Path.Companion.toPath
 import java.io.File
 
 private const val MEMORY_CACHE_BYTES = 16L * 1024 * 1024
+private const val MAX_CONCURRENT_IMAGE_DECODES = 2
+private const val MAX_CONCURRENT_IMAGE_FETCHES = 4
 
 object DesktopImageLoader {
     private var imageLoader: ImageLoader? = null
@@ -68,6 +71,9 @@ object DesktopImageLoader {
                     ResizableImageDiskCache(cacheDir.absolutePath.toPath(), Settings.shared.maxImageCacheSize * 1024L * 1024L)
                 }.memoryCachePolicy(CachePolicy.ENABLED)
                 .diskCachePolicy(CachePolicy.ENABLED)
+                // Bound JVM Skia decoding so opening dense artwork grids cannot spike GC pauses and starve audio.
+                .decoderCoroutineContext(Dispatchers.IO.limitedParallelism(MAX_CONCURRENT_IMAGE_DECODES))
+                .fetcherCoroutineContext(Dispatchers.IO.limitedParallelism(MAX_CONCURRENT_IMAGE_FETCHES))
                 .build()
         return loader
     }
