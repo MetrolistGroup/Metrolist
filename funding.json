@@ -16,7 +16,8 @@
       "name": "Metrolist",
       "description": "Metrolist is a free, open-source YouTube Music client for Android, iOS and desktop.",
       "webpageUrl": {
-        "url": "https://metrolist.cc/"
+        "url": "https://metrolist.cc/",
+        "wellKnown": "https://metrolist.cc/.well-known/funding-manifest-urls"
       },
       "repositoryUrl": {
         "url": "https://github.com/MetrolistGroup/Metrolist"
