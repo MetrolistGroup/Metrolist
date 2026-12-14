@@ -1061,7 +1061,7 @@ private fun ArtistHeader(
                     Color.White.copy(alpha = 0.16f)
                 }
             val pillContent = if (isLightSurface) MaterialTheme.colorScheme.onSurface else Color.White
-            val pillHeight = if (useCompactControls) 38.dp else 42.dp
+            val pillHeight = if (useCompactControls) 48.dp else 52.dp
 
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
@@ -1136,11 +1136,12 @@ private fun ArtistHeader(
                                             Icon(
                                                 imageVector = if (isSubscribed) MetrolistIcons.Filled.Check else MetrolistIcons.Filled.Add,
                                                 contentDescription = null,
-                                                modifier = Modifier.size(18.dp),
+                                                modifier = Modifier.size(20.dp),
                                             )
                                             Spacer(Modifier.width(6.dp))
                                             Text(
                                                 subscribeLabel,
+                                                fontSize = 16.sp,
                                                 fontWeight = FontWeight.SemiBold,
                                                 maxLines = 1,
                                             )
@@ -1177,12 +1178,12 @@ private fun ArtistHeader(
                                     Icon(
                                         imageVector = MetrolistIcons.Filled.PlayArrow,
                                         contentDescription = null,
-                                        modifier = Modifier.size(if (useCompactControls) 22.dp else 24.dp),
+                                        modifier = Modifier.size(24.dp),
                                     )
                                     Spacer(Modifier.width(6.dp))
                                     Text(
                                         playLabel,
-                                        fontSize = if (useCompactControls) 15.sp else 16.sp,
+                                        fontSize = 16.sp,
                                         fontWeight = FontWeight.Bold,
                                         maxLines = 1,
                                     )
@@ -1220,10 +1221,10 @@ private fun ArtistHeader(
                                                 Icon(
                                                     imageVector = MetrolistIcons.Rounded.Shuffle,
                                                     contentDescription = null,
-                                                    modifier = Modifier.size(18.dp),
+                                                    modifier = Modifier.size(20.dp),
                                                 )
                                                 Spacer(Modifier.width(6.dp))
-                                                Text(shuffleLabel, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                                Text(shuffleLabel, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                                             }
                                         },
                                         trailingButton = {
@@ -1241,7 +1242,7 @@ private fun ArtistHeader(
                                                 Icon(
                                                     imageVector = MetrolistIcons.Outlined.Radio,
                                                     contentDescription = radioLabel,
-                                                    modifier = Modifier.size(20.dp),
+                                                    modifier = Modifier.size(24.dp),
                                                 )
                                             }
                                         },
@@ -1280,10 +1281,10 @@ private fun ArtistHeader(
                                         Icon(
                                             imageVector = MetrolistIcons.Rounded.Shuffle,
                                             contentDescription = null,
-                                            modifier = Modifier.size(18.dp),
+                                            modifier = Modifier.size(20.dp),
                                         )
                                         Spacer(Modifier.width(6.dp))
-                                        Text(shuffleLabel, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                        Text(shuffleLabel, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                                     }
                                 },
                                 menuContent = {
@@ -1314,10 +1315,10 @@ private fun ArtistHeader(
                                         Icon(
                                             imageVector = MetrolistIcons.Outlined.Radio,
                                             contentDescription = null,
-                                            modifier = Modifier.size(18.dp),
+                                            modifier = Modifier.size(20.dp),
                                         )
                                         Spacer(Modifier.width(6.dp))
-                                        Text(radioLabel, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                        Text(radioLabel, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                                     }
                                 },
                                 menuContent = {
