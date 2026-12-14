@@ -2685,6 +2685,7 @@ fun PlayerScreen(
                                                         if (displayedSong?.isExplicit == true) {
                                                             ExplicitBadge(
                                                                 Modifier.size(if (usesCanvasThumbnail || compactLyrics) 16.dp else 18.dp),
+                                                                tint = metadataColor,
                                                             )
                                                             Spacer(modifier = Modifier.width(8.dp))
                                                         }
