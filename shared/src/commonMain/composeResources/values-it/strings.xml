@@ -715,7 +715,6 @@
     <string name="export_collection">Esporta %1$s</string>
     <string name="export_format_m3u_description">File della playlist con i link di YouTube Music</string>
     <string name="full_screen">Schermo intero</string>
-    <string name="enter_pip" tools:ignore="MissingTranslation">Modalità picture-in-picture</string>
     <string name="history_also_delete_from_youtube">Elimina anche da YouTube</string>
     <string name="history_delete_item_title">Eliminare l'elemento dalla cronologia?</string>
     <string name="history_deleting_message">Eliminazione dell'elemento in corso…</string>

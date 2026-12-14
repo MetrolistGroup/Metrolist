@@ -700,7 +700,6 @@
     <string name="export_format_m3u_description">YouTube Music bağlantılı çalma listesi dosyası</string>
     <string name="export_saved">Dışa aktarma kaydedildi</string>
     <string name="full_screen">Tam ekran</string>
-    <string name="enter_pip">Resim içinde Resim moduna geç</string>
     <string name="enter_fullscreen">Tam ekrana geç</string>
     <string name="hidden_item_fallback" translatable="false">%1$s - %2$s</string>
     <string name="hidden_item_type_auto">Otomatik çalma listesi</string>

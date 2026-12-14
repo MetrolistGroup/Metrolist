@@ -658,7 +658,6 @@
     <string name="export_format_csv_description">Listahan ng kanta para sa spreadsheet</string>
     <string name="export_format_m3u_description">File ng playlist na may mga link sa YouTube Music</string>
     <string name="export_saved">Na-save ang export</string>
-    <string name="enter_pip" tools:ignore="MissingTranslation">Pumasok sa Picture-in-Picture</string>
     <string name="enter_fullscreen" tools:ignore="MissingTranslation">Pumasok sa fullscreen</string>
     <string name="hidden_item_type_auto">Awtomatikong playlist</string>
     <string name="hidden_item_type_other">Iba pa</string>

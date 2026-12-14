@@ -691,7 +691,6 @@
     <string name="export_format_m3u_description">YouTube Music लिङ्कहरू सहितको प्लेलिस्ट फाइल</string>
     <string name="export_saved">एक्सपोर्ट सुरक्षित गरियो</string>
     <string name="full_screen">पूर्ण स्क्रीन</string>
-    <string name="enter_pip" tools:ignore="MissingTranslation">पिक्चर-इन-पिक्चरमा प्रवेश गर्नुहोस्</string>
     <string name="enter_fullscreen" tools:ignore="MissingTranslation">पूर्ण स्क्रीनमा प्रवेश गर्नुहोस्</string>
     <string name="hidden_item_type_auto">स्वतः प्लेलिस्ट</string>
     <string name="hidden_item_type_other">अन्य</string>

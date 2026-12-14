@@ -1178,7 +1178,6 @@
     <string name="exporting_collection">Đang xuất %1$s</string>
     <string name="export_saved">Đã lưu bản xuất</string>
     <string name="full_screen">Toàn màn hình</string>
-    <string name="enter_pip" tools:ignore="MissingTranslation">Vào chế độ hình trong hình</string>
     <string name="enter_fullscreen" tools:ignore="MissingTranslation">Vào chế độ toàn màn hình</string>
     <string name="hidden_item_type_auto">Danh sách phát tự động</string>
     <string name="hidden_item_type_other">Khác</string>

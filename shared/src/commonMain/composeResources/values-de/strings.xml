@@ -696,7 +696,6 @@
     <string name="export_format_m3u_description">Playlist-Datei mit YouTube Music-Links</string>
     <string name="export_saved">Export gespeichert</string>
     <string name="full_screen">Vollbild</string>
-    <string name="enter_pip" tools:ignore="MissingTranslation">PiP-Modus starten</string>
     <string name="enter_fullscreen" tools:ignore="MissingTranslation">Vollbild starten</string>
     <string name="hidden_item_fallback" translatable="false">%1$s - %2$s</string>
     <string name="hidden_item_type_auto">Automatische Playlist</string>

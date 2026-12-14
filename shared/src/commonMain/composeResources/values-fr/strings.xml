@@ -1055,7 +1055,6 @@
     <string name="export_format_csv_description">Liste des titres dans une feuille de calcul</string>
     <string name="export_format_m3u_description">Fichier de playlist avec les liens YouTube Music</string>
     <string name="export_saved">Exportation terminée</string>
-    <string name="enter_pip" tools:ignore="MissingTranslation">Picture-in-Picture</string>
     <string name="enter_fullscreen" tools:ignore="MissingTranslation">Mode plein écran</string>
     <string name="hidden_item_type_auto">Playlist automatique</string>
     <string name="hidden_item_type_other">Autre</string>

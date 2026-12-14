@@ -660,7 +660,6 @@
     <string name="export_format_m3u_description">Fail senarai main dengan pautan YouTube Music</string>
     <string name="export_saved">Eksport disimpan</string>
     <string name="full_screen">Skrin penuh</string>
-    <string name="enter_pip" tools:ignore="MissingTranslation">Masukkan Gambar-dalam-Gambar</string>
     <string name="enter_fullscreen" tools:ignore="MissingTranslation">Masuk ke skrin penuh</string>
     <string name="hidden_item_fallback" translatable="false">%1$s - %2$s</string>
     <string name="hidden_item_type_auto">Senarai main automatik</string>

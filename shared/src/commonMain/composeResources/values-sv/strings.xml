@@ -692,7 +692,6 @@
     <string name="export_format_m3u_description">Spellistefil med länkar till YouTube Music</string>
     <string name="export_saved">Exporten sparad</string>
     <string name="full_screen">Helskärm</string>
-    <string name="enter_pip" tools:ignore="MissingTranslation">Aktivera Bild-i-bild</string>
     <string name="enter_fullscreen" tools:ignore="MissingTranslation">Aktivera helskärmsläge</string>
     <string name="hidden_item_fallback" translatable="false">%1$s - %2$s</string>
     <string name="hidden_item_type_auto">Automatisk spellista</string>

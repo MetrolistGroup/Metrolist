@@ -722,7 +722,6 @@
     <string name="export_format_m3u_description">Файл плейлиста со ссылками на YouTube Music</string>
     <string name="export_saved">Экспорт сохранен</string>
     <string name="full_screen">На весь экран</string>
-    <string name="enter_pip" tools:ignore="MissingTranslation">Войти в picture-in-picture</string>
     <string name="enter_fullscreen" tools:ignore="MissingTranslation">Войти в полный экран</string>
     <string name="hidden_item_fallback" translatable="false">%1$s - %2$s</string>
     <string name="hidden_item_type_auto">Автоматический плейлист</string>

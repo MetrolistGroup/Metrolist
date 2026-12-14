@@ -719,7 +719,6 @@
     <string name="export_format_m3u_description">Playlist soubor s YouTube Music odkazy</string>
     <string name="export_saved">Export uložen</string>
     <string name="full_screen">Celá obrazovka</string>
-    <string name="enter_pip" tools:ignore="MissingTranslation">Spustit obraz v obraze</string>
     <string name="enter_fullscreen" tools:ignore="MissingTranslation">Přejít na celou obrazovku</string>
     <string name="hidden_item_type_auto">Automatický playlist</string>
     <string name="hidden_item_type_other">Ostatní</string>

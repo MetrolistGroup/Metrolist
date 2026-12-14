@@ -1096,7 +1096,6 @@
     <string name="language_thai">泰语</string>
     <string name="language_korean">韩语</string>
     <string name="side_menu_welcome">欢迎使用 Metrolist</string>
-    <string name="enter_pip" tools:ignore="MissingTranslation">进入画中画模式</string>
     <string name="device_connect_pair_title">与 %1$s 配对吗？</string>
     <string name="language_macedonian">马其顿语</string>
     <string name="export_collection">导出 %1$s</string>

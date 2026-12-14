@@ -597,7 +597,6 @@
     <string name="export_format_csv_description">Daftar lagu untuk spreadsheets</string>
     <string name="export_saved">Ekspor disimpan</string>
     <string name="full_screen">Layar penuh</string>
-    <string name="enter_pip" tools:ignore="MissingTranslation">Masuk picture-in-picture</string>
     <string name="enter_fullscreen" tools:ignore="MissingTranslation">Masuk ke layar penuh</string>
     <string name="hidden_item_fallback" translatable="false">%1$s - %2$s</string>
     <string name="hidden_item_type_auto">Playlist otomatis</string>

@@ -722,7 +722,6 @@
     <string name="export_format_m3u_description">Plik playlisty z linkami do YouTube Music</string>
     <string name="export_saved">Eksport został zapisany</string>
     <string name="full_screen">Pełny ekran</string>
-    <string name="enter_pip" tools:ignore="MissingTranslation">Włącz tryb obraz w obrazie</string>
     <string name="enter_fullscreen" tools:ignore="MissingTranslation">Włącz tryb pełnoekranowy</string>
     <string name="hidden_item_fallback" translatable="false">%1$s - %2$s</string>
     <string name="hidden_item_type_auto">Automatyczna playlista</string>

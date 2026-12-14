@@ -709,7 +709,6 @@
     <string name="export_format_m3u_description">Fișier playlist cu linkuri YouTube Music</string>
     <string name="export_saved">Export salvat</string>
     <string name="full_screen">Ecran complet</string>
-    <string name="enter_pip" tools:ignore="MissingTranslation">Intră în modul Picture-in-Picture</string>
     <string name="enter_fullscreen" tools:ignore="MissingTranslation">Intră în ecran complet</string>
     <string name="hidden_item_fallback" translatable="false">%1$s - %2$s</string>
     <string name="hidden_item_type_auto">Playlist automat</string>

@@ -707,7 +707,6 @@
     <string name="export_format_m3u_description">Archivo de lista con enlaces de YouTube Music</string>
     <string name="export_saved">Exportación guardada</string>
     <string name="full_screen">Pantalla completa</string>
-    <string name="enter_pip" tools:ignore="MissingTranslation">Entrar en imagen en imagen</string>
     <string name="enter_fullscreen" tools:ignore="MissingTranslation">Entrar en pantalla completa</string>
     <string name="hidden_item_fallback" translatable="false">%1$s - %2$s</string>
     <string name="hidden_item_type_auto">Lista de reproducción automática</string>

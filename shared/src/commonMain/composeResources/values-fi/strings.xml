@@ -691,7 +691,6 @@
     <string name="export_format_m3u_description">Soittolistatiedosto Youtube Music -linkeillä</string>
     <string name="export_saved">Vienti tallennettu</string>
     <string name="full_screen">Koko näyttö</string>
-    <string name="enter_pip" tools:ignore="MissingTranslation">Ota kuva kuvassa käyttöön</string>
     <string name="enter_fullscreen" tools:ignore="MissingTranslation">Siirry koko näyttöön</string>
     <string name="hidden_item_type_auto">Automaattinen soittolista</string>
     <string name="hidden_item_type_other">Muu</string>

@@ -697,7 +697,6 @@
     <string name="export_format_m3u_description">Fitxer de llista de reproducció amb enllaços de YouTube Music</string>
     <string name="export_saved">Exportació guardada</string>
     <string name="full_screen">Pantalla completa</string>
-    <string name="enter_pip" tools:ignore="MissingTranslation">Entra en mode d’imatge dins d’imatge</string>
     <string name="enter_fullscreen" tools:ignore="MissingTranslation">Entrar a pantalla completa</string>
     <string name="hidden_item_type_auto">Llista de reproducció automàtica</string>
     <string name="hidden_item_type_other">Altres</string>

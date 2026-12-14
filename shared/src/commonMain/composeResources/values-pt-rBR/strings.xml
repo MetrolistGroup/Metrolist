@@ -704,7 +704,6 @@
     <string name="export_format_m3u_description">Arquivo de playlist com links do YouTube Music</string>
     <string name="export_saved">Exportação salva</string>
     <string name="full_screen">Tela cheia</string>
-    <string name="enter_pip" tools:ignore="MissingTranslation">Entrar em picture-in-picture</string>
     <string name="enter_fullscreen" tools:ignore="MissingTranslation">Entrar em tela cheia</string>
     <string name="hidden_item_type_auto">Playlist automática</string>
     <string name="hidden_item_type_other">Outro</string>

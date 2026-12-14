@@ -438,7 +438,6 @@
     <string name="export_collection">Izvezi %1$s</string>
     <string name="export_saved">Izvoz sačuvan</string>
     <string name="full_screen">Ceo ekran</string>
-    <string name="enter_pip" tools:ignore="MissingTranslation">Uđi u mod Slika-u-Slici</string>
     <string name="enter_fullscreen" tools:ignore="MissingTranslation">Otvori režim celog ekrana</string>
     <string name="hidden_item_type_auto">Automatska plejlista</string>
     <string name="hidden_item_type_other">Ostalo</string>
