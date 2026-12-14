@@ -548,7 +548,6 @@ class AndroidPlayerPlatform(
             onLike = onLike,
             onShare = onShare,
             onAltShare = onAltShare,
-            onDownload = onDownload,
             onGoToAlbum = onGoToAlbum,
             onGoToArtist = onGoToArtist,
             onRemove = onRemoveFromQueue,
