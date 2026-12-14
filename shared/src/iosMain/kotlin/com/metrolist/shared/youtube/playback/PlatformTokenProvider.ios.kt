@@ -19,6 +19,7 @@ class IosTokenProvider : TokenProvider {
     private var minter: PageBoundPoTokenMinter? = null
     private var minterVisitorData: String? = null
     private var minterCookie: String? = null
+    private var minterPageGeneration = 0L
     private var playerRequestToken: String? = null
 
     override val capabilities: TokenProviderCapabilities
@@ -82,9 +83,14 @@ class IosTokenProvider : TokenProvider {
         videoId: String,
     ): PageBoundPoTokenMinter {
         minter
-            ?.takeIf { !it.isExpired && minterVisitorData == visitorData && minterCookie == cookie }
-            ?.let { return it }
+            ?.takeIf {
+                !it.isExpired &&
+                    minterVisitorData == visitorData &&
+                    minterCookie == cookie &&
+                    minterPageGeneration == IosPageBoundTokenRuntime.pageGeneration
+            }?.let { return it }
         resetMinter()
+        val pageGeneration = IosPageBoundTokenRuntime.pageGeneration
         return PageBoundPoTokenMinter
             .create(
                 client = client,
@@ -97,6 +103,7 @@ class IosTokenProvider : TokenProvider {
                 minter = it
                 minterVisitorData = visitorData
                 minterCookie = cookie
+                minterPageGeneration = pageGeneration
             }
     }
 
