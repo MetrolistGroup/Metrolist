@@ -299,7 +299,7 @@ class ForeignLibraryImportTest {
     }
 
     @Test
-    fun legacySimpMusicTracksStayOrderedAndReimportAsOneLocalCopy() =
+    fun legacySimpMusicReimportsKeepSameNameLocalCopiesSeparateAndOrdered() =
         runBlocking {
             val source =
                 sourceDatabase(
@@ -308,32 +308,40 @@ class ForeignLibraryImportTest {
                         "CREATE TABLE song (videoId TEXT, title TEXT, liked INTEGER, artistName TEXT, durationSeconds INTEGER, duration TEXT, videoType TEXT)",
                         "CREATE TABLE local_playlist (id INTEGER, title TEXT, tracks TEXT, thumbnail TEXT, youtubePlaylistId TEXT)",
                         "INSERT INTO song VALUES ('aaaaaaaaaaa','Video',0,NULL,0,'3:30','MUSIC_VIDEO_TYPE_OMV')",
+                        "INSERT INTO song VALUES ('bbbbbbbbbbb','Song',0,NULL,180,NULL,NULL)",
                         """INSERT INTO local_playlist VALUES (1,'Mix','["aaaaaaaaaaa","aaaaaaaaaaa"]','https://img/cover','VLPLmix')""",
+                        """INSERT INTO local_playlist VALUES (2,'Mix','["bbbbbbbbbbb","aaaaaaaaaaa"]',NULL,'VLPLother')""",
+                        """INSERT INTO local_playlist VALUES (3,'Mix','["bbbbbbbbbbb"]',NULL,NULL)""",
                     ),
                 )
             val library = read(source)
-            assertEquals(210, library.songs.single().durationSeconds)
-            assertTrue(library.songs.single().isVideo)
+            val video = library.songs.single { it.id == "aaaaaaaaaaa" }
+            assertEquals(210, video.durationSeconds)
+            assertTrue(video.isVideo)
             withDestination { database ->
-                repeat(2) { database.importForeignLibrary(library) {} }
-                val playlist =
-                    database
-                        .dao()
-                        .allPlaylists()
-                        .first()
-                        .single()
-                assertEquals("https://img/cover", playlist.thumbnailUrl)
-                assertEquals(listOf("aaaaaaaaaaa", "aaaaaaaaaaa"), playlistSongIds(database, playlist.id))
+                val dao = database.dao()
+                database.importForeignLibrary(library) {}
+                database.importForeignLibrary(library.copy(playlists = library.playlists.reversed())) {}
+                val copies = dao.allPlaylists().first()
+                assertEquals(3, copies.size)
+                assertTrue(copies.all { it.isLocal && it.isEditable && it.browseId == null })
+                val mix = copies.single { it.thumbnailUrl == "https://img/cover" }
+                assertEquals(listOf("aaaaaaaaaaa", "aaaaaaaaaaa"), playlistSongIds(database, mix.id))
+                assertEquals(
+                    setOf(listOf("bbbbbbbbbbb", "aaaaaaaaaaa"), listOf("bbbbbbbbbbb")),
+                    copies.filterNot { it.id == mix.id }.map { playlistSongIds(database, it.id) }.toSet(),
+                )
 
                 // An older importer kept the original browse ID on the local copy.
-                val dao = database.dao()
-                dao.update(playlist.copy(browseId = "PLmix"))
-                val remote = PlaylistEntity(name = "Mix", browseId = "PLmix", isLocal = false)
+                val legacy = PlaylistEntity(name = "Mix", browseId = "PLlegacy", isLocal = true)
+                dao.insert(legacy)
+                val remote = PlaylistEntity(name = "Mix", browseId = "PLlegacy", isLocal = false)
                 dao.insert(remote)
-                val expanded = library.playlists.single().copy(songIds = List(3) { "aaaaaaaaaaa" })
+                val expanded =
+                    library.playlists.single { it.browseId == "PLmix" }.copy(browseId = "PLlegacy", songIds = List(3) { video.id })
                 database.importForeignLibrary(library.copy(playlists = listOf(expanded))) {}
-                assertEquals(2, dao.allPlaylists().first().size)
-                assertEquals(expanded.songIds, playlistSongIds(database, playlist.id))
+                assertEquals(5, dao.allPlaylists().first().size)
+                assertEquals(expanded.songIds, playlistSongIds(database, legacy.id))
                 assertTrue(playlistSongIds(database, remote.id).isEmpty())
             }
         }

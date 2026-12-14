@@ -39,6 +39,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
+import okio.ByteString.Companion.encodeUtf8
 import org.jetbrains.compose.resources.getString
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -771,19 +772,34 @@ suspend fun MusicDatabase.importForeignLibrary(
         }
         if (playCount > 0 && library.plays.any { it.playTimeKnown }) dao.repairSongPlayTimes()
         library.playlists.forEach { source ->
-            val name = source.name.trim()
-            if (name.isEmpty() && source.browseId == null) return@forEach
+            val name = source.name.trim().ifEmpty { source.browseId ?: return@forEach }
             val songIds = source.songIds.filter(imported::contains)
-            val existing =
-                if (source.browseId != null && !source.localCopy) {
-                    dao.findPlaylistEntity(source.browseId)
-                } else {
-                    dao.findEditableLocalPlaylistByName(name, source.browseId)
+            // Keep the source identity across imports without linking the local copy to YouTube.
+            val copyId =
+                source.browseId?.takeIf { source.localCopy }?.let {
+                    PlaylistEntity.IMPORTED_COPY_PREFIX + "${library.family}:$it".encodeUtf8().sha256().hex()
                 }
-            if (existing?.browseId != null && !source.localCopy) return@forEach
+            val existing =
+                when {
+                    source.browseId == null -> {
+                        dao.findEditableLocalPlaylistByName(name)
+                    }
+
+                    copyId != null -> {
+                        val copy = dao.findImportedPlaylistCopy(copyId, name, source.browseId)
+                        if (copy != null && (!copy.isLocal || !copy.isEditable)) return@forEach
+                        copy
+                    }
+
+                    else -> {
+                        if (dao.findRemotePlaylistEntities(source.browseId).isNotEmpty()) return@forEach
+                        null
+                    }
+                }
             val target =
                 existing ?: PlaylistEntity(
-                    name = name.ifEmpty { checkNotNull(source.browseId) },
+                    id = copyId ?: PlaylistEntity.generatePlaylistId(),
+                    name = name,
                     browseId = source.browseId.takeUnless { source.localCopy },
                     isEditable = source.browseId == null || source.isEditable || source.localCopy,
                     isLocal = source.browseId == null || source.localCopy,

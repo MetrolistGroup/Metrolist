@@ -40,6 +40,7 @@ data class PlaylistEntity(
     val remoteHeader: PlaylistItem? = null,
 ) {
     companion object {
+        internal const val IMPORTED_COPY_PREFIX = "LP_import_"
         const val LIKED_PLAYLIST_ID = "LP_LIKED"
         const val DOWNLOADED_PLAYLIST_ID = "LP_DOWNLOADED"
         const val WEEKLY_MOST_PLAYLIST_ID = "LP_WEEKLY_MOST"
