@@ -48,6 +48,13 @@ object MetrolistIconsFilled {
         )
     }
 
+    val Bookmark: ImageVector by lazy {
+        materialSymbol(
+            name = "Filled.Bookmark",
+            pathData = "M200-120v-640q0-33 23.5-56.5T280-840h400q33 0 56.5 23.5T760-760v640L480-240 200-120Z",
+        )
+    }
+
     val BrokenImage: ImageVector by lazy {
         materialSymbol(
             name = "Filled.BrokenImage",

@@ -1,8 +1,10 @@
 package com.metrolist.android.playback
 
+import com.metrolist.shared.playback.MusicQueueState
 import com.metrolist.shared.playback.SleepTimerPlayer
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.transformLatest
 
@@ -32,6 +34,8 @@ internal class MusicSleepTimerPlayer(
                     }
                 }
             }
+    override val queueState: Flow<MusicQueueState>
+        get() = player.queueState
     override var pauseAtEndOfMediaItems: Boolean
         get() = false
         set(value) {}
