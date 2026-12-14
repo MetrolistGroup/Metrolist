@@ -49,8 +49,9 @@ suspend fun downloadSabrAudio(
                 val resolver =
                     GlobalYouTubeRepository.streamResolver
                         ?: throw IncompleteAudioDownloadException("SABR download renewal is unavailable")
+                // Renew the video the audio came from, which differs from the song when the resolver picked another source.
                 resolver.resolveRemote(
-                    current.videoId,
+                    checkNotNull(current.sabrBootstrap).videoId,
                     ContentHints(
                         wantVideo = false,
                         sabrFirst = true,

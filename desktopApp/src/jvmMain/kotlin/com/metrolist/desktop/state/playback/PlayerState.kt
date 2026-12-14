@@ -261,7 +261,9 @@ internal fun shouldSwitchToCounterpartAudio(
 internal fun originalAudioResource(
     songId: String,
     resource: PlaybackResource?,
-): PlaybackResource? = resource?.takeIf { it.videoId == songId && it.musicVideoId == null }
+): PlaybackResource? =
+    // Audio taken from the music video counts as original audio when the resolver chose it for audio-only playback.
+    resource?.takeIf { it.videoId == songId && (it.musicVideoId == null || !it.hasVideo) }
 
 internal fun shouldResolveOriginalAudio(
     songId: String,
