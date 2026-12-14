@@ -226,6 +226,10 @@ private const val CROSSFADE_BRIDGE_LATE_MS = 5_000L
 private const val CROSSFADE_BRIDGE_PREPARE_MS = 2_000L
 private const val CROSSFADE_BRIDGE_QUEUE_MARGIN_MS = 1_500L
 private const val CROSSFADE_BRIDGE_MIN_FADE_MS = 1_000L
+
+// How much of the next song plays after its fade, so the bridge file always holds more than its mixed start even when
+// the decoded length differs a little from the reported one.
+private const val CROSSFADE_BRIDGE_INCOMING_REST_MS = 1_000L
 private const val CROSSFADE_BRIDGE_MAX_SONG_MS = 10 * 60_000L
 private const val CROSSFADE_BRIDGE_JOIN_TIMEOUT_MS = 1_000L
 
@@ -321,6 +325,9 @@ class MusicPlayer internal constructor(
     // The file behind the current item when a bridge crossfade started it, and how much of its start holds the previous tail.
     private var bridgeFile: String? = null
     private var bridgeHeadMs = 0L
+
+    // Set while the mixed start of the current bridge file plays, since the previous song can still be heard there.
+    private var bridgeOverlap: BridgeOverlap? = null
     private val retiredBridgeFiles = mutableListOf<String>()
     internal val sleepTimerProgress = MutableSharedFlow<Pair<Long, Long>>(replay = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
@@ -402,7 +409,7 @@ class MusicPlayer internal constructor(
     internal val queueTransitionPending: Boolean
         get() = isQueueTransitionPending
     internal val crossfadeTransitionPending: Boolean
-        get() = crossfadeStartMs != null || crossfadeAwaitingIncoming || fadingOut != null
+        get() = crossfadeStartMs != null || crossfadeAwaitingIncoming || fadingOut != null || bridgeOverlap != null
     private var resourceReloadGeneration = 0L
     private var isResourceReloadSeekPending = false
     private var audioProcessingReady = true
@@ -481,8 +488,20 @@ class MusicPlayer internal constructor(
         var joinTimeout: Job? = null
         var durationMs = 0L
         var nextSwitchMs: Long? = null
+        var outgoingGain = 1f
         var incomingGain = 1f
     }
+
+    /** The previous song at [switchMs] plus a file time is what plays in the bridge's mixed start, which ends at [endMs]. */
+    private class BridgeOverlap(
+        val switchMs: Long,
+        val endMs: Long,
+        val tapGain: Float,
+        val outgoing: Pair<Long, SongItem>?,
+        val incoming: Pair<Long, SongItem>?,
+        val reporter: YouTubePlaybackReporter?,
+        val resource: PlaybackResource?,
+    )
 
     private data class ResourceReloadFallback(
         val item: AVPlayerItem,
@@ -615,6 +634,7 @@ class MusicPlayer internal constructor(
         scope.launch {
             snapshotFlow { Settings.shared.audioNormalization to Settings.shared.loudnessLevel }.distinctUntilChanged().collect {
                 applyPlaybackVolume()
+                sampleChanges.trySend(Unit)
             }
         }
         scope.launch {
@@ -750,6 +770,7 @@ class MusicPlayer internal constructor(
                         _bufferedPosition.value = loadedPlaybackBufferEndMs(currentMs, durationMs, loadedRanges)
                         if (currentSec != null && !isResourceReloadSeekPending && !isPositionSeekPending) {
                             _currentPosition.value = currentMs.coerceAtMost(_duration.value.takeIf { it > 0L } ?: Long.MAX_VALUE)
+                            if (bridgeOverlap?.let { currentMs >= it.endMs } == true) finishBridgeOverlap(currentMs)
                             skipDetectedSilence(currentMs)
                             if (!isPositionSeekPending) {
                                 updatePreparedPlayback(currentMs, nativeEndMs.takeIf { it > 0L } ?: durationMs)
@@ -803,6 +824,7 @@ class MusicPlayer internal constructor(
                         playbackSpeed = _playbackSpeed.value,
                     )
                     fadingOut?.let(::sampleFadeOut)
+                    bridgeOverlap?.let { sampleBridgeTail(it) }
                 }
                 sleepTimerProgress.tryEmit(_currentPosition.value to _duration.value)
                 updatePlaybackObservation()
@@ -1101,6 +1123,8 @@ class MusicPlayer internal constructor(
             }
 
         discardCrossfadeBridge()
+        // The new item does not hold the previous song's tail.
+        finishBridgeOverlap()
         if (!preservePlaybackInstance) {
             finishFadeOut()
             silenceAnalysisJob?.cancel()
@@ -1451,6 +1475,7 @@ class MusicPlayer internal constructor(
         // A Next accepted during the fade has already committed to the incoming track, so pause there instead of reverting.
         if (crossfadeSkipAccepted && crossfadeStartMs != null) finishPreparedPlaybackTransition()
         cancelActiveCrossfade()
+        finishBridgeOverlap()
         player.pause()
         wantsPlayback = false
         _isPlaying.value = false
@@ -1536,6 +1561,7 @@ class MusicPlayer internal constructor(
         isQueueTransitionPending = false
         wasPlayingBeforeInterruption = false
         pendingInterruptionRecovery = false
+        finishBridgeOverlap()
         cancelPreparedPlayback()
         silenceAnalysisJob?.cancel()
         silenceAnalysisJob = null
@@ -1583,6 +1609,7 @@ class MusicPlayer internal constructor(
         _currentPosition.value = currentPositionMs()
         sampleChanges.trySend(Unit)
         cancelActiveCrossfade()
+        finishBridgeOverlap()
         // A seek near the end moves the fade, and a seek back gives a bridge that came too late another chance.
         val bridge = crossfadeBridge
         if (bridge != null && (bridge.failed || position >= bridge.switchMs - CROSSFADE_BRIDGE_QUEUE_MARGIN_MS)) discardCrossfadeBridge()
@@ -1644,7 +1671,8 @@ class MusicPlayer internal constructor(
             playbackNormalizationGain(resource?.loudnessDb, normalizationEnabled, level, resource?.perceptualLoudnessDb)
         val nextNormalizationGain =
             playbackNormalizationGain(nextResource?.loudnessDb, normalizationEnabled, level, nextResource?.perceptualLoudnessDb)
-        audioTapGain.value = currentNormalizationGain.coerceAtLeast(1f)
+        // The mixed start was rendered for one tap gain, and changing it there would also move the previous song's tail.
+        audioTapGain.value = bridgeOverlap?.tapGain ?: currentNormalizationGain.coerceAtLeast(1f)
         preparedPlayback?.audioTapGain?.value = nextNormalizationGain.coerceAtLeast(1f)
         val fading = fadingOut
         val progress =
@@ -1827,6 +1855,7 @@ class MusicPlayer internal constructor(
     }
 
     private fun beginCrossfadeReporting(prepared: PreparedPlayback) {
+        finishBridgeOverlap()
         if (crossfadeReportingActiveFlow.value) return
         val outgoingSong = _currentSong.value ?: return
         val outgoing =
@@ -1965,6 +1994,7 @@ class MusicPlayer internal constructor(
                 sponsorBlockStart,
                 bridgeStart?.takeIf { wantsPlayback && it > positionMs },
                 switchRelease?.takeIf { wantsPlayback && it > positionMs },
+                bridgeOverlap?.endMs?.takeIf { wantsPlayback && it > positionMs },
             ).minOrNull()
         playbackObservation?.update(
             intervalMs = if (wantsPlayback) iosPlaybackSampleIntervalMs(uiObserving) else null,
@@ -2099,7 +2129,13 @@ class MusicPlayer internal constructor(
     ): Boolean {
         val configuredFadeMs = if (carAudioRoute && player is AVQueuePlayer) preparedFadeDurationMs(prepared, durationMs) else 0L
         var bridge = crossfadeBridge
-        if (bridge != null && (bridge.prepared !== prepared || bridge.configuredFadeMs != configuredFadeMs)) {
+        // A bridge is mixed for the tap gains at render time, so a change before the switch renders it again.
+        if (bridge != null &&
+            (
+                bridge.prepared !== prepared || bridge.configuredFadeMs != configuredFadeMs ||
+                    (!bridge.failed && crossfadeBridgeGains(prepared) != (bridge.outgoingGain to bridge.incomingGain))
+            )
+        ) {
             discardCrossfadeBridge()
             bridge = null
         }
@@ -2116,6 +2152,11 @@ class MusicPlayer internal constructor(
         return true
     }
 
+    // The route ignores player volume, so only the gain applied inside an audio tap reaches the listener.
+    private fun crossfadeBridgeGains(prepared: PreparedPlayback): Pair<Float, Float> =
+        (if (audioTapInstalled) normalizationBoostGain(_currentPlaybackResource.value) else 1f) to
+            (if (needsBridgeAudioTap(prepared)) normalizationBoostGain(prepared.resource) else 1f)
+
     private fun needsBridgeAudioTap(prepared: PreparedPlayback): Boolean =
         canUseIosAudioProcessingTap(prepared.resource, prepared.resource.url) && needsAudioTap(prepared.resource)
 
@@ -2126,13 +2167,14 @@ class MusicPlayer internal constructor(
         configuredFadeMs: Long,
     ): CrossfadeBridge {
         val incomingSeconds = CMTimeGetSeconds(prepared.item.duration)
-        // The switch was planned before the next song was known, and that song has to outlast the fade.
+        // The fade ends before the next song does, and the switch planned before that song was known may be too early.
+        val maxFadeMs = if (incomingSeconds.isFinite()) (incomingSeconds * 1000).toLong() - CROSSFADE_BRIDGE_INCOMING_REST_MS else 0L
         val plannedMs =
             crossfadeSwitchMs?.takeIf {
                 it - positionMs >= CROSSFADE_BRIDGE_LATE_MS && durationMs - it >= CROSSFADE_BRIDGE_MIN_FADE_MS &&
-                    (durationMs - it) / 1000.0 < incomingSeconds
+                    durationMs - it <= maxFadeMs
             }
-        val switchMs = plannedMs ?: maxOf(durationMs - configuredFadeMs, positionMs + CROSSFADE_BRIDGE_LATE_MS)
+        val switchMs = plannedMs ?: maxOf(durationMs - minOf(configuredFadeMs, maxFadeMs), positionMs + CROSSFADE_BRIDGE_LATE_MS)
         val bridge = CrossfadeBridge(prepared, newIosCrossfadeBridgePath(".wav"), switchMs, durationMs - switchMs, configuredFadeMs)
         crossfadeBridge = bridge
         if (bridge.fadeMs < CROSSFADE_BRIDGE_MIN_FADE_MS || !incomingSeconds.isFinite() ||
@@ -2143,9 +2185,8 @@ class MusicPlayer internal constructor(
         }
         val outgoing = IosCrossfadeBridgeSource(_currentPlaybackResource.value, playbackCapture, bridgeFile)
         val incoming = IosCrossfadeBridgeSource(prepared.resource, prepared.capture)
-        // The route ignores player volume, so only the gain applied inside an audio tap reaches the listener.
-        val outgoingGain = if (audioTapInstalled) audioTapGain.value else 1f
-        val incomingGain = if (needsBridgeAudioTap(prepared)) normalizationBoostGain(prepared.resource) else 1f
+        val (outgoingGain, incomingGain) = crossfadeBridgeGains(prepared)
+        bridge.outgoingGain = outgoingGain
         bridge.incomingGain = incomingGain
         val captures = listOfNotNull(outgoing.capture, incoming.capture)
         captures.forEach { it.retainOwner() }
@@ -2412,6 +2453,8 @@ class MusicPlayer internal constructor(
             return false
         }
         if (bridge == null) discardCrossfadeBridge()
+        // The previous song stays audible in the bridge's mixed start, so its play counts until that ends.
+        if (bridge != null) beginCrossfadeReporting(prepared)
         // A bridge follows the outgoing item in the same player, and that item stopped at the switch.
         _currentPosition.value = bridge?.switchMs ?: currentPositionMs()
         val oldPlayer = player
@@ -2431,17 +2474,19 @@ class MusicPlayer internal constructor(
         } else {
             val outgoing = requireNotNull(outgoingInstance)
             val incomingReporter = requireNotNull(crossfadePlaybackReporter)
-            val incomingSeconds = CMTimeGetSeconds(prepared.player.currentTime())
+            // A bridge plays the incoming song in the outgoing player.
+            val incomingPlayer = if (bridge != null) oldPlayer else prepared.player
+            val incomingSeconds = CMTimeGetSeconds(incomingPlayer.currentTime())
             incomingReporter.onPlaybackSample(
                 playbackInstanceId = incomingInstance.first,
                 resource = prepared.resource,
                 positionMs = if (incomingSeconds.isFinite() && incomingSeconds >= 0.0) (incomingSeconds * 1000).toLong() else 0L,
-                isRendering = prepared.player.timeControlStatus == AVPlayerTimeControlStatusPlaying,
+                isRendering = incomingPlayer.timeControlStatus == AVPlayerTimeControlStatusPlaying,
                 wantsPlayback = wantsPlayback,
                 playbackSpeed = _playbackSpeed.value,
             )
             // A fading tail keeps reporting the outgoing song until it stops.
-            if (!keepOutgoingTail) playbackReporter.onPlaybackEnded(outgoing.first, _currentPosition.value)
+            if (!keepOutgoingTail && bridge == null) playbackReporter.onPlaybackEnded(outgoing.first, _currentPosition.value)
             playbackReporter = incomingReporter
             crossfadePlaybackReporter = null
         }
@@ -2478,6 +2523,16 @@ class MusicPlayer internal constructor(
             crossfadeSwitchMs = bridge.nextSwitchMs
             bridgeFile = bridge.path
             bridgeHeadMs = bridge.fadeMs
+            bridgeOverlap =
+                BridgeOverlap(
+                    switchMs = bridge.switchMs,
+                    endMs = bridge.fadeMs,
+                    tapGain = bridge.incomingGain,
+                    outgoing = outgoingInstance,
+                    incoming = incomingInstance,
+                    reporter = outgoingReporter.takeIf { incomingInstance != null },
+                    resource = _currentPlaybackResource.value,
+                )
         } else {
             oldPlayer.pause()
             oldPlayer.replaceCurrentItemWithPlayerItem(null)
@@ -2502,11 +2557,10 @@ class MusicPlayer internal constructor(
         if (incomingInstance != null) {
             playbackInstanceId = incomingInstance.first
             playbackInstanceFlow.value = incomingInstance.first to transitionedSong
-            val fading = fadingOut
-            if (fading == null) {
+            if (fadingOut == null && bridge == null) {
                 completeCrossfadeReporting()
             } else {
-                // The incoming player is current now; the overlap stays open on the tail until it stops.
+                // The incoming song is current now; the overlap stays open on the tail until it stops.
                 crossfadeOutgoingInstance = null
                 crossfadeIncomingInstance = null
             }
@@ -2564,6 +2618,35 @@ class MusicPlayer internal constructor(
         crossfadeReportingEvents.tryEmit(IosPlaybackOverlapEvent.Finished(outgoing, incoming))
         crossfadeReportingActiveFlow.value = false
         crossfadeCacheInstanceFlow.value = null
+    }
+
+    private fun sampleBridgeTail(
+        overlap: BridgeOverlap,
+        positionMs: Long = _currentPosition.value,
+    ) {
+        val outgoing = overlap.outgoing ?: return
+        overlap.reporter?.onPlaybackSample(
+            playbackInstanceId = outgoing.first,
+            resource = overlap.resource,
+            positionMs = overlap.switchMs + positionMs.coerceIn(0L, overlap.endMs),
+            isRendering = player.timeControlStatus == AVPlayerTimeControlStatusPlaying,
+            wantsPlayback = wantsPlayback,
+            playbackSpeed = _playbackSpeed.value,
+        )
+    }
+
+    /** Ends the previous song's play where its tail stopped: at the end of the mixed start, or at a pause, seek or new item. */
+    private fun finishBridgeOverlap(positionMs: Long = _currentPosition.value) {
+        val overlap = bridgeOverlap ?: return
+        bridgeOverlap = null
+        val outgoing = overlap.outgoing
+        val incoming = overlap.incoming
+        if (outgoing != null && incoming != null) {
+            sampleBridgeTail(overlap, positionMs)
+            overlap.reporter?.onPlaybackEnded(outgoing.first, overlap.switchMs + positionMs.coerceIn(0L, overlap.endMs))
+            completeCrossfadeReporting(outgoing, incoming)
+        }
+        applyPlaybackVolume()
     }
 
     private fun updateFadeOut() {
@@ -2646,7 +2729,7 @@ class MusicPlayer internal constructor(
             return
         }
         // A skip inside a bridge's mixed start would cut the previous song's fade.
-        if (bridgeFile != null && positionMs < bridgeHeadMs) return
+        if (bridgeOverlap != null) return
         val silence =
             silenceIntervals.firstOrNull { positionMs >= it.startMs && positionMs < it.endMs && it.endMs > lastSilenceSkipEndMs }
                 ?: return
