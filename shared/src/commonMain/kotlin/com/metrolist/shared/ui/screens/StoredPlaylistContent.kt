@@ -424,7 +424,7 @@ fun StoredPlaylistContent(
         listState = listState,
         currentSongId = playbackState.currentSongId,
         currentQueueItemId = playbackState.originalQueueItemId,
-        currentSongOccurrenceKey = playbackState.currentSongOccurrenceKey,
+        currentSongOccurrenceKey = if (id == "local:liked") null else playbackState.currentSongOccurrenceKey,
         isPlaying = playbackState.isPlaying,
         header =
             headerAction?.let { action ->
