@@ -406,6 +406,7 @@ internal fun MobileArtistScreen(
         isSubscribed = subscription.isSubscribed,
         subscribeSuccessCount = subscription.subscribeSuccessCount,
         showSubscribe = true,
+        onUnblockClick = { BlockedContent.unblockArtist(artist?.id ?: artistId) },
         onSubscribeClick = {
             subscription.toggle(
                 scope,

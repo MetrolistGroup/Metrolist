@@ -3173,6 +3173,8 @@
     <string name="subscribe">Subscribe</string>
     <!-- Translators: Label for subscribed in the artist screen. -->
     <string name="subscribed">Subscribed</string>
+    <!-- Translators: Two details on an artist page, such as subscriber and listener counts or release type and year. -->
+    <string name="artist_metadata_pair">%1$s • %2$s</string>
     <string name="artist_subscriber_count">%1$s subscribers</string>
     <!-- Translators: Pluralized count or status for seconds in the integration settings. %1$d is the second count. -->
     <plurals name="seconds">

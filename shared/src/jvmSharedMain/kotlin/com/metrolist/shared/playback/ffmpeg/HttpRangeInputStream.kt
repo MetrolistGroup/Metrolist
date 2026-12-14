@@ -663,18 +663,18 @@ class HttpRangeInputStream(
             true
         }
     }
-
-    private suspend fun Call.executeCancellable(readResponse: (Response) -> ByteArray): ByteArray =
-        suspendCancellableCoroutine { continuation ->
-            continuation.invokeOnCancellation { cancel() }
-            try {
-                val bytes = execute().use(readResponse)
-                if (continuation.isActive) continuation.resume(bytes)
-            } catch (error: Throwable) {
-                if (continuation.isActive) continuation.resumeWithException(error)
-            }
-        }
 }
+
+internal suspend fun <T> Call.executeCancellable(readResponse: (Response) -> T): T =
+    suspendCancellableCoroutine { continuation ->
+        continuation.invokeOnCancellation { cancel() }
+        try {
+            val result = execute().use(readResponse)
+            if (continuation.isActive) continuation.resume(result)
+        } catch (error: Throwable) {
+            if (continuation.isActive) continuation.resumeWithException(error)
+        }
+    }
 
 internal fun checkBounds(
     buffer: ByteArray,

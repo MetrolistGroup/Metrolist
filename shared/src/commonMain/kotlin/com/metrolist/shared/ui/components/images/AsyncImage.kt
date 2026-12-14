@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -39,6 +40,8 @@ fun AsyncImage(
     error: Painter? = null,
     previewUrl: String? = null,
     saturation: Float = 1f,
+    showPlaceholderBackground: Boolean = true,
+    onImageLoaded: ((Boolean) -> Unit)? = null,
 ) {
     val context = LocalPlatformContext.current
     val sizeResolver = rememberConstraintsSizeResolver()
@@ -61,6 +64,11 @@ fun AsyncImage(
     ShareMiniPlayerArtwork(url, (state as? AsyncImagePainter.State.Success)?.result)
     val errorPainter = error.takeIf { state is AsyncImagePainter.State.Error }
     val showImage = state is AsyncImagePainter.State.Success || errorPainter != null
+    if (onImageLoaded != null) {
+        LaunchedEffect(url, state) {
+            onImageLoaded(state is AsyncImagePainter.State.Success)
+        }
+    }
 
     val saturationFilter =
         remember(saturation) {
@@ -71,9 +79,15 @@ fun AsyncImage(
         modifier =
             (if (shape != null) modifier.clip(shape) else modifier)
                 .then(sizeResolver)
-                .then(if (isDesktop) Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh) else Modifier),
+                .then(
+                    if (isDesktop && showPlaceholderBackground) {
+                        Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                    } else {
+                        Modifier
+                    },
+                ),
     ) {
-        if (!url.isNullOrBlank() && !showImage && preview == null) {
+        if (showPlaceholderBackground && !url.isNullOrBlank() && !showImage && preview == null) {
             if (previewUrl != null && previewUrl != url) {
                 AsyncImage(previewUrl, Modifier.fillMaxSize(), contentScale = contentScale, alignment = alignment, saturation = saturation)
             } else {
