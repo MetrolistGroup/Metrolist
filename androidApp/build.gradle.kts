@@ -319,10 +319,11 @@ android {
 
     buildTypes {
         release {
+            applicationIdSuffix = ".tehcmanmax"
             isMinifyEnabled = true
             isShrinkResources = true
             ndk.debugSymbolLevel = "FULL"
-            manifestPlaceholders["appLabel"] = "@string/app_name"
+            manifestPlaceholders["appLabel"] = "@string/app_name_uncensored"
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
