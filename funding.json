@@ -1,0 +1,82 @@
+{
+  "$schema": "https://fundingjson.org/schema/v1.1.1.json",
+  "entity": {
+    "type": "group",
+    "role": "maintainer",
+    "name": "MetrolistGroup",
+    "email": "contact@metrolist.cc",
+    "description": "We develop and maintain Metrolist. Donations go directly to the maintainer you choose.",
+    "webpageUrl": {
+      "url": "https://github.com/MetrolistGroup"
+    }
+  },
+  "projects": [
+    {
+      "guid": "metrolist",
+      "name": "Metrolist",
+      "description": "Metrolist is a free, open-source YouTube Music client for Android, iOS and desktop.",
+      "webpageUrl": {
+        "url": "https://metrolist.cc/",
+        "wellKnown": "https://metrolist.cc/.well-known/funding-manifest-urls"
+      },
+      "repositoryUrl": {
+        "url": "https://github.com/MetrolistGroup/Metrolist"
+      },
+      "licenses": ["spdx:GPL-3.0-only"],
+      "tags": ["music", "music-player", "android", "ios", "desktop", "kotlin"]
+    }
+  ],
+  "funding": {
+    "channels": [
+      {
+        "guid": "github-nyxiereal",
+        "type": "payment-provider",
+        "address": "https://github.com/sponsors/nyxiereal"
+      },
+      {
+        "guid": "github-adrielggmotion",
+        "type": "payment-provider",
+        "address": "https://github.com/sponsors/adrielggmotion"
+      },
+      {
+        "guid": "github-l6t9",
+        "type": "payment-provider",
+        "address": "https://github.com/sponsors/l6t9"
+      },
+      {
+        "guid": "buymeacoffee-mostafaalagamy",
+        "type": "payment-provider",
+        "address": "https://buymeacoffee.com/mostafaalagamy"
+      }
+    ],
+    "plans": [
+      {
+        "guid": "one-time",
+        "status": "active",
+        "name": "One-time donation",
+        "amount": 0,
+        "currency": "USD",
+        "frequency": "one-time",
+        "channels": [
+          "github-nyxiereal",
+          "github-adrielggmotion",
+          "github-l6t9",
+          "buymeacoffee-mostafaalagamy"
+        ]
+      },
+      {
+        "guid": "monthly",
+        "status": "active",
+        "name": "Monthly sponsorship",
+        "amount": 0,
+        "currency": "USD",
+        "frequency": "monthly",
+        "channels": [
+          "github-nyxiereal",
+          "github-adrielggmotion",
+          "github-l6t9"
+        ]
+      }
+    ]
+  }
+}
