@@ -1172,7 +1172,10 @@ class MusicPlayer(
                         return@synchronized null
                     }
                     val old = audioPlayer
-                    if (interruptedSource === old) resumeCommittedPlayback = old.wantsPlayback
+                    // A completed player no longer requests playback, so a pending intent (including pause or resume
+                    // during recovery) decides whether the replacement plays.
+                    if (interruptedSource === old) resumeCommittedPlayback = pendingPlaybackIntent ?: old.wantsPlayback
+                    pendingPlaybackIntent = null
                     if (warmingReplacement) old.pauseForHandoff()
                     if (recoveryPlaybackInstanceId == null) {
                         stoppedPlayback = currentPlaybackInstanceId.takeIf { it > 0L }?.let { it to old.getCurrentPosition() }
@@ -2229,6 +2232,32 @@ class MusicPlayer(
             )
         }
 
+    // Recovery drops the cache entry and continues from the network where the cached file ran out.
+    private fun incompleteCachedAudioFailure(completedPlayer: AudioPlayer): PlaybackFailure? {
+        val videoId = primaryVideoId
+        if (controllerClock != null || isCrossfading || currentPlaybackInstanceId == 0L || videoId == null ||
+            _streamFailure.subscriptionCount.value == 0 || currentPlaybackResource.value?.profileId != CACHED_AUDIO_PROFILE_ID
+        ) {
+            return null
+        }
+        val positionMs = completedPlayer.getCurrentPosition()
+        val durationMs = completedPlayer.getDuration()
+        if (!cachedAudioEndedEarly(positionMs, durationMs, _currentSong.value?.duration?.times(1000L))) return null
+        // Completion already cleared the player's playback request; keep playing so recovery resumes at the cut point.
+        pendingPlaybackIntent = true
+        return PlaybackFailure(
+            stage = "audio_stream",
+            message = "Cached audio ended before its duration",
+            cause = IncompleteCachedAudioException(positionMs, durationMs),
+            sourceName = AudioPlayerFailureSource.STREAM.name,
+            videoId = videoId,
+            playbackInstanceId = currentPlaybackInstanceId,
+            playbackPositionMs = positionMs,
+            resumePlayback = true,
+            category = PlaybackFailureCategory.UNKNOWN,
+        )
+    }
+
     private fun createAudioPlayer(): AudioPlayer =
         AudioPlayer(
             rendererFactory = rendererFactory,
@@ -2238,14 +2267,16 @@ class MusicPlayer(
             },
             onPlaybackCompleted = { completedPlayer ->
                 scope.launch {
+                    var incompleteCachedAudio: PlaybackFailure? = null
                     val completed =
                         synchronized(playerLock) {
                             when (completedPlayer) {
                                 audioPlayer -> {
                                     // The promoted track can end before the outgoing tail does.
                                     finishFadingOut()
+                                    incompleteCachedAudio = incompleteCachedAudioFailure(completedPlayer)
                                     currentPlaybackInstanceId
-                                        .takeIf { it > 0L && primaryVideoId != null }
+                                        .takeIf { it > 0L && primaryVideoId != null && incompleteCachedAudio == null }
                                         ?.let { Triple(it, playbackReporter, true) }
                                 }
 
@@ -2265,6 +2296,10 @@ class MusicPlayer(
                                 }
                             }
                         }
+                    incompleteCachedAudio?.let {
+                        _streamFailure.emit(it)
+                        return@launch
+                    }
                     if (completed != null) {
                         completed.second.onPlaybackEnded(
                             playbackInstanceId = completed.first,

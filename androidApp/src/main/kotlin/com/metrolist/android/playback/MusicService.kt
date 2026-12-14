@@ -1950,7 +1950,7 @@ class MusicService :
             val removed = audioCacheManager.removeCorruptCache(videoId)
             PlaybackEventLog.warn(
                 PlaybackEventKind.RECOVERY,
-                "Android cached audio could not be parsed.",
+                "Android cached audio was corrupt or incomplete.",
                 videoId = videoId,
                 details = mapOf("cacheRemoved" to removed.toString()),
                 error = failure.cause,

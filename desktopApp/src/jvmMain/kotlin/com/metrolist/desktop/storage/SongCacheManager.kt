@@ -20,6 +20,7 @@ import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.network.HttpFailureLog
 import com.metrolist.shared.network.sharedHttpEngine
 import com.metrolist.shared.network.sharedHttpTransportHandlesFailures
+import com.metrolist.shared.playback.CACHED_AUDIO_PROFILE_ID
 import com.metrolist.shared.playback.PlaybackPreCache
 import com.metrolist.shared.playback.canReuseCachedAudio
 import com.metrolist.shared.playback.downloadSabrAudio
@@ -93,7 +94,7 @@ data class CachedSongEntry(
             clientName = "local",
             allowPlaybackTrackingFallback =
                 song != null && song.id == songId && !song.isLocal && !song.isUploaded && !song.isPodcast && !songId.startsWith("local_"),
-            profileId = "cached-audio",
+            profileId = CACHED_AUDIO_PROFILE_ID,
             contentLengthBytes = fileSize,
             itag = itag,
             mimeType = mimeType,
@@ -736,6 +737,24 @@ object SongCacheManager {
         synchronized(indexLock) {
             songIds.forEach { jobs.remove(it)?.cancel() }
             removeCachedSongs(_cachedSongs.value, songIds, ::safeFile, save = ::saveAndPublish)
+        }
+    }
+
+    /** Drops the entry even when its file is still open (Windows); startup reconciliation deletes the leftover file. */
+    fun discardCachedSong(songId: String) {
+        synchronized(indexLock) {
+            jobs.remove(songId)?.cancel()
+            try {
+                removeCachedSongs(
+                    _cachedSongs.value,
+                    setOf(songId),
+                    ::safeFile,
+                    onDeleteFailure = { AppLogger.warning("SongCacheManager", "Could not delete a discarded cache file", it) },
+                    save = { retained -> saveAndPublish(retained.filterNot { it.songId == songId }) },
+                )
+            } catch (e: Exception) {
+                AppLogger.error("SongCacheManager", "Could not discard a cache entry", e)
+            }
         }
     }
 

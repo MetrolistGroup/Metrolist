@@ -62,7 +62,16 @@ suspend fun downloadSabrAudio(
             },
         )
     try {
-        writeSabrAudio(chunks, destination, bootstrap.contentLengthBytes ?: resource.contentLengthBytes, awaitReady, onProgress, maxBytes)
+        writeSabrAudio(
+            chunks,
+            destination,
+            bootstrap.contentLengthBytes ?: resource.contentLengthBytes,
+            awaitReady,
+            onProgress,
+            maxBytes,
+            // Without a byte length, the media time is the only way to tell a stream that ended early from a whole track.
+            expectedDurationMs = bootstrap.durationMs.takeIf { it > 0L },
+        )
     } catch (error: SabrProtocolException) {
         if (error.kind == SabrFailureKind.ATTESTATION_REQUIRED) {
             GlobalYouTubeRepository.streamResolver?.invalidateAttestation()
@@ -78,11 +87,19 @@ internal suspend fun writeSabrAudio(
     awaitReady: suspend () -> Unit = {},
     onProgress: (Long, Long?) -> Unit = { _, _ -> },
     maxBytes: Long = 512L * 1024 * 1024,
+    expectedDurationMs: Long? = null,
 ) {
     try {
         withContext(Dispatchers.IO) {
             destination.outputStream().buffered().use { output ->
-                collectSabrAudio(chunks, contentLength, maxBytes, awaitReady = awaitReady, onProgress = onProgress) { _, bytes, length ->
+                collectSabrAudio(
+                    chunks,
+                    contentLength,
+                    maxBytes,
+                    expectedDurationMs = expectedDurationMs,
+                    awaitReady = awaitReady,
+                    onProgress = onProgress,
+                ) { _, bytes, length ->
                     if (destination.absoluteFile.parentFile!!.usableSpace <= length + 16L * 1024 * 1024) {
                         throw IOException("Insufficient space for audio download")
                     }
