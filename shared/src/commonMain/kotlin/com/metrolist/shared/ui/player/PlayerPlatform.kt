@@ -23,7 +23,6 @@ data class PlayerArtworkCrossfade(
 
 @Stable
 interface PlayerPlatform {
-    val supportsPictureInPicture: Boolean
     val supportsVideoPlayback: Boolean
     val supportsCasting: Boolean
 
@@ -55,20 +54,13 @@ interface PlayerPlatform {
         lightStatusBars: Boolean?,
     )
 
-    fun enterPictureInPicture(
-        isPlaying: Boolean,
-        hasVideo: Boolean,
-    )
-
     @Composable
     fun MusicVideoSurface(
         modifier: Modifier,
         cornerRadius: Dp,
         fillContainer: Boolean,
         showControls: Boolean,
-        useSurfaceView: Boolean,
         onFullscreenClick: (() -> Unit)?,
-        onPiPClick: (() -> Unit)?,
         showPlaceholder: Boolean = true,
     )
 

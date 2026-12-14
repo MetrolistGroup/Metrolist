@@ -4318,7 +4318,6 @@ SPLcom/metrolist/shared/ui/icons/MetrolistIconsFilled;->Pause_delegate$lambda$0(
 SPLcom/metrolist/shared/ui/icons/MetrolistIconsFilled;->PersonAdd_delegate$lambda$0()Landroidx/compose/ui/graphics/vector/ImageVector;
 SPLcom/metrolist/shared/ui/icons/MetrolistIconsFilled;->PersonRemove_delegate$lambda$0()Landroidx/compose/ui/graphics/vector/ImageVector;
 SPLcom/metrolist/shared/ui/icons/MetrolistIconsFilled;->Person_delegate$lambda$0()Landroidx/compose/ui/graphics/vector/ImageVector;
-SPLcom/metrolist/shared/ui/icons/MetrolistIconsFilled;->PictureInPicture_delegate$lambda$0()Landroidx/compose/ui/graphics/vector/ImageVector;
 SPLcom/metrolist/shared/ui/icons/MetrolistIconsFilled;->PlayArrow_delegate$lambda$0()Landroidx/compose/ui/graphics/vector/ImageVector;
 SPLcom/metrolist/shared/ui/icons/MetrolistIconsFilled;->Podcasts_delegate$lambda$0()Landroidx/compose/ui/graphics/vector/ImageVector;
 SPLcom/metrolist/shared/ui/icons/MetrolistIconsFilled;->PushPin_delegate$lambda$0()Landroidx/compose/ui/graphics/vector/ImageVector;

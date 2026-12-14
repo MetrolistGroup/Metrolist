@@ -497,10 +497,8 @@ internal fun TabletPlayerContent(
                                             cornerRadius = PlayerArtworkCornerRadius,
                                             fillContainer = true,
                                             showControls = showVideoSurface,
-                                            useSurfaceView = false,
                                             showPlaceholder = showVideoSurface,
                                             onFullscreenClick = onToggleFullscreen,
-                                            onPiPClick = { platform.enterPictureInPicture(isPlaying = isPlaying, hasVideo = true) },
                                         )
                                     }
                                 }
@@ -1506,10 +1504,8 @@ internal fun LandscapePlayerContent(
                                             cornerRadius = PlayerArtworkCornerRadius,
                                             fillContainer = true,
                                             showControls = showVideoSurface,
-                                            useSurfaceView = false,
                                             showPlaceholder = showVideoSurface,
                                             onFullscreenClick = onToggleFullscreen,
-                                            onPiPClick = { platform.enterPictureInPicture(isPlaying = isPlaying, hasVideo = true) },
                                         )
                                     }
                                 }
