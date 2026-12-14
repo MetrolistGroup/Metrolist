@@ -443,6 +443,9 @@ internal class AutomotiveMediaLibrary(
     private val homeLock = Mutex()
     private var homeIdentity: List<String>? = null
     private var homeItems = emptyList<YTItem>()
+
+    // YouTube section title for each Home item, so Android Auto can group the grid into sections.
+    private var homeGroupTitles = emptyMap<String, String>()
     private var homeLoadedAtMs = 0L
 
     private fun currentHomeIdentity() =
@@ -458,15 +461,20 @@ internal class AutomotiveMediaLibrary(
             }
             if (isNetworkConnected() && (homeItems.isEmpty() || nowMs() - homeLoadedAtMs >= HOME_CACHE_TTL_MS)) {
                 try {
+                    val sections = repository.getHomePageData().sections
                     val items =
-                        repository
-                            .getHomePageData()
-                            .sections
+                        sections
                             .flatMap { it.items }
                             .distinctBy { it.id }
                     if (identity != currentHomeIdentity()) return@withLock emptyList()
                     if (items.isNotEmpty()) {
                         homeItems = items
+                        homeGroupTitles =
+                            buildMap {
+                                sections.forEach { section ->
+                                    section.items.forEach { item -> if (item.id !in this) put(item.id, section.title) }
+                                }
+                            }
                         homeLoadedAtMs = nowMs()
                     }
                 } catch (error: CancellationException) {
@@ -478,43 +486,53 @@ internal class AutomotiveMediaLibrary(
             }
             if (identity != currentHomeIdentity()) return@withLock emptyList()
             // Pinned driving playlists come first on Home, where the driver lands, like Spotify's shortcuts.
-            Settings.shared.getAutomotivePinnedPlaylists().map(::pinnedPlaylist) +
+            val drivingTitle = context.getString(R.string.android_auto_driving_playlists)
+            Settings.shared.getAutomotivePinnedPlaylists().map { pinnedPlaylist(it).withGroupTitle(drivingTitle) } +
             BlockedContent.filterItems(homeItems).mapNotNull { item ->
-                when (item) {
-                    is SongItem -> {
-                        song(item)
-                    }
-
-                    is AlbumItem -> {
-                        folder(
-                            AutomotiveMediaIds.album(item.id),
-                            item.title,
-                            MediaMetadata.MEDIA_TYPE_ALBUM,
-                            item.thumbnail,
-                            item.artists.joinToString { it.displayName },
-                        )
-                    }
-
-                    is ArtistItem -> {
-                        folder(AutomotiveMediaIds.artist(item.id), item.title, MediaMetadata.MEDIA_TYPE_ARTIST, item.thumbnail)
-                    }
-
-                    is PlaylistItem -> {
-                        folder(
-                            AutomotiveMediaIds.youtubePlaylist(item.id),
-                            item.title,
-                            MediaMetadata.MEDIA_TYPE_PLAYLIST,
-                            libraryArtwork(item.id, item.thumbnail, item.customThumbnail),
-                            item.author,
-                        )
-                    }
-
-                    else -> {
-                        null
-                    }
-                }
+                val mediaItem = if (item is SongItem) song(item) else browseItem(item)
+                mediaItem?.withGroupTitle(homeGroupTitles[item.id])
             }
         }
+
+    // Albums, artists and playlists open as folders in Android Auto, from Home and from search.
+    private fun browseItem(item: YTItem): MediaItem? =
+        when (item) {
+            is AlbumItem -> {
+                folder(
+                    AutomotiveMediaIds.album(item.id),
+                    item.title,
+                    MediaMetadata.MEDIA_TYPE_ALBUM,
+                    item.thumbnail,
+                    item.artists.joinToString { it.displayName },
+                )
+            }
+
+            is ArtistItem -> {
+                folder(AutomotiveMediaIds.artist(item.id), item.title, MediaMetadata.MEDIA_TYPE_ARTIST, item.thumbnail)
+            }
+
+            is PlaylistItem -> {
+                folder(
+                    AutomotiveMediaIds.youtubePlaylist(item.id),
+                    item.title,
+                    MediaMetadata.MEDIA_TYPE_PLAYLIST,
+                    libraryArtwork(item.id, item.thumbnail, item.customThumbnail),
+                    item.author,
+                )
+            }
+
+            else -> {
+                null
+            }
+        }
+
+    private fun MediaItem.withGroupTitle(title: String?): MediaItem {
+        if (title.isNullOrBlank()) return this
+        val extras = Bundle(mediaMetadata.extras ?: Bundle()).apply {
+            putString(MediaConstants.EXTRAS_KEY_CONTENT_STYLE_GROUP_TITLE, title)
+        }
+        return buildUpon().setMediaMetadata(mediaMetadata.buildUpon().setExtras(extras).build()).build()
+    }
 
     val rootItem: MediaItem =
         folder(
@@ -531,16 +549,23 @@ internal class AutomotiveMediaLibrary(
         childLimit: Int = 4,
     ): List<MediaItem> =
         listOf(
-            folder(AutomotiveMediaIds.HOME, context.getString(R.string.home)),
+            // Home shows large cover grids in sections, like Spotify; the song tabs stay as lists.
+            folder(
+                AutomotiveMediaIds.HOME,
+                context.getString(R.string.home),
+                childPlayableStyle = MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_GRID_ITEM,
+                childBrowsableStyle = MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_GRID_ITEM,
+            ),
             folder(AutomotiveMediaIds.COLLECTIONS, context.getString(R.string.library)),
             folder(AutomotiveMediaIds.LIKED, context.getString(R.string.liked_songs)),
             folder(AutomotiveMediaIds.DOWNLOADS, context.getString(R.string.downloads)),
         ).take(childLimit.coerceAtLeast(1))
 
     fun libraryChildren(): List<MediaItem> =
-        allRootChildren(browsableOnly = true).filterNot { item ->
-            item.mediaId in TAB_IDS
-        }
+        allRootChildren(browsableOnly = true)
+            .filterNot { item -> item.mediaId in TAB_IDS }
+            // The user's own collections first, as in Spotify; app-generated lists after them.
+            .sortedBy { item -> LIBRARY_ORDER.indexOf(item.mediaId).takeIf { it >= 0 } ?: LIBRARY_ORDER.size }
 
     private fun allRootChildren(browsableOnly: Boolean): List<MediaItem> {
         val pins = Settings.shared.getAutomotivePinnedPlaylists()
@@ -879,7 +904,47 @@ internal class AutomotiveMediaLibrary(
         query: String,
         page: Int,
         pageSize: Int,
-    ): List<MediaItem> = AutomotivePaging.page(cacheSongQueue(searchSongs(query).map(::song), "auto:search:$query"), page, pageSize)
+    ): List<MediaItem> = AutomotivePaging.page(searchResults(query), page, pageSize)
+
+    /**
+     * Spotify-style search for the car: matching artists, albums and playlists, each under its YouTube Music
+     * section title, followed by the playable songs. Cached briefly because Android Auto asks for the count
+     * and then for the pages.
+     */
+    suspend fun searchResults(query: String): List<MediaItem> {
+        val key = query.trim().lowercase()
+        synchronized(collectionSearchCache) {
+            collectionSearchCache[key]?.takeIf { nowMs() - it.first < SEARCH_CACHE_TTL_MS }?.let { return it.second }
+        }
+        val collections =
+            if (!isNetworkConnected()) {
+                emptyList()
+            } else {
+                try {
+                    repository
+                        .getSearchSummary(query)
+                        .summaries
+                        .flatMap { summary -> BlockedContent.filterItems(summary.items).map { it to summary.title } }
+                        .mapNotNull { (item, title) -> browseItem(item)?.withGroupTitle(title) }
+                        .distinctBy { it.mediaId }
+                        .take(MAX_SEARCH_COLLECTIONS)
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (error: Exception) {
+                    emptyList()
+                }
+            }
+        val songsTitle = context.getString(R.string.songs)
+        val songs = cacheSongQueue(searchSongs(query).map(::song), "auto:search:$query").map { it.withGroupTitle(songsTitle) }
+        val results = collections + songs
+        synchronized(collectionSearchCache) {
+            if (collectionSearchCache.size >= MAX_CACHED_SEARCHES) collectionSearchCache.clear()
+            collectionSearchCache[key] = nowMs() to results
+        }
+        return results
+    }
+
+    private val collectionSearchCache = HashMap<String, Pair<Long, List<MediaItem>>>()
 
     suspend fun searchSongs(
         query: String,
@@ -2455,6 +2520,7 @@ internal class AutomotiveMediaLibrary(
 
     private companion object {
         const val SEARCH_LIMIT = 100
+        const val MAX_SEARCH_COLLECTIONS = 12
         const val MAX_CACHED_SEARCHES = 32
         const val SEARCH_CACHE_TTL_MS = 2 * 60 * 1000L
 
@@ -2464,6 +2530,20 @@ internal class AutomotiveMediaLibrary(
         const val MAX_QUEUE_CONTEXT_SONGS = 2_000
         const val MAX_FOLDER_TITLES = 500
         const val PINNED_PLAYLIST_INITIAL_SONGS = 50
+        val LIBRARY_ORDER =
+            listOf(
+                AutomotiveMediaIds.PINNED_PLAYLISTS,
+                AutomotiveMediaIds.PLAYLISTS,
+                AutomotiveMediaIds.YOUTUBE_PLAYLISTS,
+                AutomotiveMediaIds.ALBUMS,
+                AutomotiveMediaIds.ARTISTS,
+                AutomotiveMediaIds.SONGS,
+                AutomotiveMediaIds.HISTORY,
+                AutomotiveMediaIds.TOP,
+                AutomotiveMediaIds.PODCASTS,
+                AutomotiveMediaIds.CACHED,
+                AutomotiveMediaIds.UPLOADED,
+            )
         val TAB_IDS =
             setOf(
                 AutomotiveMediaIds.HOME,

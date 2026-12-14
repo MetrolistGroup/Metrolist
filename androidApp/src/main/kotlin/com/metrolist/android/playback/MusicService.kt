@@ -4165,7 +4165,7 @@ class MusicService :
                     LibraryResult.ofError(SessionError.ERROR_BAD_VALUE, params)
                 } else {
                     try {
-                        val count = automotiveLibrary.searchSongs(query).size
+                        val count = automotiveLibrary.searchResults(query).size
                         session.notifySearchResultChanged(browser, query, count, params)
                         LibraryResult.ofVoid(params)
                     } catch (error: CancellationException) {
