@@ -11,8 +11,11 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationEndReason
 import androidx.compose.animation.core.DecayAnimationSpec
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.exponentialDecay
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
@@ -20,17 +23,16 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -38,39 +40,49 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Checkbox
+import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.ScrollFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.ripple
+import androidx.compose.material3.ToggleButton
+import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -97,26 +109,39 @@ import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.close
-import com.metrolist.shared.generated.resources.ok
-import com.metrolist.shared.generated.resources.reset
 import com.metrolist.shared.generated.resources.saved
 import com.metrolist.shared.generated.resources.sleep_timer
 import com.metrolist.shared.generated.resources.sleep_timer_cancel
 import com.metrolist.shared.generated.resources.sleep_timer_end_current_song
+import com.metrolist.shared.generated.resources.sleep_timer_end_of_playlist
 import com.metrolist.shared.generated.resources.sleep_timer_end_of_song
-import com.metrolist.shared.generated.resources.sleep_timer_fade_out
+import com.metrolist.shared.generated.resources.sleep_timer_fade
+import com.metrolist.shared.generated.resources.sleep_timer_fade_description
 import com.metrolist.shared.generated.resources.sleep_timer_fade_out_enabled
-import com.metrolist.shared.generated.resources.sleep_timer_finish_current_song
+import com.metrolist.shared.generated.resources.sleep_timer_finish_song
+import com.metrolist.shared.generated.resources.sleep_timer_finish_song_description
 import com.metrolist.shared.generated.resources.sleep_timer_hour
 import com.metrolist.shared.generated.resources.sleep_timer_minute
+import com.metrolist.shared.generated.resources.sleep_timer_mode_at
+import com.metrolist.shared.generated.resources.sleep_timer_mode_in
+import com.metrolist.shared.generated.resources.sleep_timer_pick_duration
 import com.metrolist.shared.generated.resources.sleep_timer_remaining
 import com.metrolist.shared.generated.resources.sleep_timer_separator
 import com.metrolist.shared.generated.resources.sleep_timer_set_default
+import com.metrolist.shared.generated.resources.sleep_timer_stop_playback
+import com.metrolist.shared.generated.resources.sleep_timer_stops_at
+import com.metrolist.shared.generated.resources.sleep_timer_stops_end_of_playlist
+import com.metrolist.shared.generated.resources.sleep_timer_stops_end_of_song
+import com.metrolist.shared.generated.resources.sleep_timer_stops_in
+import com.metrolist.shared.generated.resources.sleep_timer_stops_tomorrow_in
+import com.metrolist.shared.generated.resources.start
 import com.metrolist.shared.playback.SleepTimerDefaults
 import com.metrolist.shared.playback.SleepTimerState
 import com.metrolist.shared.settings.Settings
@@ -124,16 +149,36 @@ import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.playback.retainPlaybackKeyFocus
 import com.metrolist.shared.ui.tv.tvFocusHighlight
-import com.metrolist.shared.ui.utils.segmentedGroupShape
 import com.metrolist.shared.utils.formatDuration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.offsetAt
+import kotlinx.datetime.plus
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
+
+private enum class SleepTimerQuickStop { EndOfSong, EndOfPlaylist }
+
+/** Which edge of a paired option touches its partner; that edge gets the smaller corners. */
+private enum class PairedEdge { End, Start, Bottom, Top }
+
+private const val MINUTES_PER_DAY = 24 * 60
+private const val MILLIS_PER_MINUTE = 60_000L
 
 @Composable
 fun SleepTimerDialog(
@@ -141,6 +186,7 @@ fun SleepTimerDialog(
     onDismiss: () -> Unit,
     onStart: (durationMs: Long, fadeOut: Boolean, finishCurrentSong: Boolean) -> Unit,
     onStopAfterCurrentSong: (fadeOut: Boolean) -> Unit,
+    onStopAtEndOfPlaylist: (fadeOut: Boolean) -> Unit,
     onCancelTimer: () -> Unit,
     allowEndOfSong: Boolean = true,
 ) {
@@ -150,11 +196,39 @@ fun SleepTimerDialog(
         displayedState = state
     }
     val defaults = remember { Settings.shared.sleepTimerDefaults }
-    val hours = rememberWheelPickerState(24, defaults.durationMinutes / 60)
-    val minutes = rememberWheelPickerState(60, defaults.durationMinutes % 60)
+    val now by rememberCurrentInstant()
+    var atTimeOfDay by rememberSaveable { mutableStateOf(defaults.stopAtTimeOfDay) }
+    // The wheels show the active mode; the other mode keeps its last value here.
+    var durationMinutes by rememberSaveable { mutableIntStateOf(defaults.durationMinutes) }
+    var timeOfDayMinutes by rememberSaveable {
+        mutableIntStateOf(defaults.timeOfDayMinutes ?: ((now.localTime().minuteOfDay() + defaults.durationMinutes) % MINUTES_PER_DAY))
+    }
+    val initialMinutes = if (atTimeOfDay) timeOfDayMinutes else durationMinutes
+    val hours = rememberWheelPickerState(24, initialMinutes / 60)
+    val minutes = rememberWheelPickerState(60, initialMinutes % 60)
+    val wheelMinutes = hours.selectedOption * 60 + minutes.selectedOption
+    val selectedDuration = if (atTimeOfDay) durationMinutes else wheelMinutes
+    val selectedTimeOfDay = if (atTimeOfDay) wheelMinutes else timeOfDayMinutes
+    var quickStopIndex by rememberSaveable { mutableIntStateOf(-1) }
+    val quickStop = SleepTimerQuickStop.entries.getOrNull(quickStopIndex).takeIf { allowEndOfSong }
     var finishCurrentSong by rememberSaveable { mutableStateOf(defaults.finishCurrentSong) }
     var fadeOut by rememberSaveable { mutableStateOf(defaults.fadeOut) }
-    val durationMs = ((hours.selectedOption * 60L + minutes.selectedOption) * 60_000L).takeIf { it > 0L }
+    val fadeOutSelected = fadeOut && state.isFadeOutAvailable
+    val canStart = quickStop != null || atTimeOfDay || wheelMinutes > 0
+
+    LaunchedEffect(hours, minutes) {
+        // Turning a wheel means the user wants a timer again, not the selected chip.
+        snapshotFlow { hours.selectedOption * 60 + minutes.selectedOption }.drop(1).collect { quickStopIndex = -1 }
+    }
+
+    fun selectMode(timeOfDay: Boolean) {
+        if (timeOfDay == atTimeOfDay) return
+        if (atTimeOfDay) timeOfDayMinutes = wheelMinutes else durationMinutes = wheelMinutes
+        atTimeOfDay = timeOfDay
+        val target = if (timeOfDay) timeOfDayMinutes else durationMinutes
+        hours.requestOption(target / 60)
+        minutes.requestOption(target % 60)
+    }
 
     SleepTimerDialogWindow(onDismiss) {
         Surface(
@@ -165,33 +239,53 @@ fun SleepTimerDialog(
             Column(
                 modifier = Modifier.padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(20.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Icon(MetrolistIcons.Outlined.Bedtime, contentDescription = null, tint = AlertDialogDefaults.iconContentColor)
-                Text(stringResource(Res.string.sleep_timer), style = MaterialTheme.typography.headlineSmall)
+                Text(
+                    stringResource(Res.string.sleep_timer),
+                    style = MaterialTheme.typography.headlineSmall,
+                    textAlign = TextAlign.Center,
+                )
                 Column(
                     modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     if (displayedState.isActive) {
-                        Text(
-                            if (displayedState.stopAfterCurrentSong) {
-                                stringResource(Res.string.sleep_timer_end_current_song)
-                            } else {
-                                stringResource(Res.string.sleep_timer_remaining, formatSleepTimerRemaining(displayedState.remainingMs))
-                            },
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-                        if (displayedState.finishCurrentSong) Text(stringResource(Res.string.sleep_timer_finish_current_song))
-                        if (displayedState.fadeOut &&
-                            state.isFadeOutAvailable
-                        ) {
-                            Text(stringResource(Res.string.sleep_timer_fade_out_enabled))
-                        }
+                        ActiveTimerSummary(displayedState, state.isFadeOutAvailable)
                     } else {
-                        Row(
+                        FlowRow(
                             modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            itemVerticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(stringResource(Res.string.sleep_timer_stop_playback), style = MaterialTheme.typography.titleLarge)
+                            Row(
+                                modifier = Modifier.selectableGroup(),
+                                horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+                            ) {
+                                SleepTimerModeButton(
+                                    text = stringResource(Res.string.sleep_timer_mode_in),
+                                    checked = !atTimeOfDay,
+                                    shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
+                                    onClick = { selectMode(false) },
+                                )
+                                SleepTimerModeButton(
+                                    text = stringResource(Res.string.sleep_timer_mode_at),
+                                    checked = atTimeOfDay,
+                                    shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
+                                    onClick = { selectMode(true) },
+                                )
+                            }
+                        }
+                        val wheelAlpha by animateFloatAsState(
+                            if (quickStop == null) 1f else 0.38f,
+                            MaterialTheme.motionScheme.fastEffectsSpec(),
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth().graphicsLayer { alpha = wheelAlpha },
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                             verticalAlignment = Alignment.Top,
                         ) {
@@ -204,44 +298,75 @@ fun SleepTimerDialog(
                             }
                             DurationField(minutes, stringResource(Res.string.sleep_timer_minute), Modifier.weight(1f))
                         }
+                        Text(
+                            sleepTimerSummary(quickStop, atTimeOfDay, wheelMinutes, now),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+                        )
                         if (allowEndOfSong) {
-                            FilledTonalButton(
-                                onClick = {
-                                    onStopAfterCurrentSong(fadeOut && state.isFadeOutAvailable)
-                                    onDismiss()
-                                },
-                                modifier = Modifier.tvFocusHighlight(CircleShape),
-                                shapes = ButtonDefaults.shapes(),
-                            ) { Text(stringResource(Res.string.sleep_timer_end_of_song)) }
+                            Row(
+                                modifier = Modifier.fillMaxWidth().selectableGroup(),
+                                horizontalArrangement = Arrangement.spacedBy(3.dp),
+                            ) {
+                                SleepTimerChip(
+                                    icon = MetrolistIcons.Outlined.MusicNote,
+                                    text = stringResource(Res.string.sleep_timer_end_of_song),
+                                    selected = quickStop == SleepTimerQuickStop.EndOfSong,
+                                    edge = PairedEdge.End,
+                                    onClick = { quickStopIndex = quickStop.toggled(SleepTimerQuickStop.EndOfSong) },
+                                    modifier = Modifier.weight(1f),
+                                )
+                                SleepTimerChip(
+                                    icon = MetrolistIcons.AutoMirrored.Outlined.QueueMusic,
+                                    text = stringResource(Res.string.sleep_timer_end_of_playlist),
+                                    selected = quickStop == SleepTimerQuickStop.EndOfPlaylist,
+                                    edge = PairedEdge.Start,
+                                    onClick = { quickStopIndex = quickStop.toggled(SleepTimerQuickStop.EndOfPlaylist) },
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
                         }
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            TimerCheckboxRow(
-                                text = stringResource(Res.string.sleep_timer_finish_current_song),
-                                checked = finishCurrentSong,
-                                enabled = allowEndOfSong,
-                                last = false,
+                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            SleepTimerOption(
+                                icon = MetrolistIcons.Outlined.MusicNote,
+                                title = stringResource(Res.string.sleep_timer_finish_song),
+                                description = stringResource(Res.string.sleep_timer_finish_song_description),
+                                checked = finishCurrentSong && allowEndOfSong,
+                                enabled = allowEndOfSong && quickStop == null,
+                                edge = PairedEdge.Bottom,
                                 onCheckedChange = { finishCurrentSong = it },
                             )
-                            TimerCheckboxRow(
-                                text = stringResource(Res.string.sleep_timer_fade_out),
-                                checked = fadeOut && state.isFadeOutAvailable,
+                            SleepTimerOption(
+                                icon = MetrolistIcons.AutoMirrored.Outlined.VolumeDown,
+                                title = stringResource(Res.string.sleep_timer_fade),
+                                description = stringResource(Res.string.sleep_timer_fade_description),
+                                checked = fadeOutSelected,
                                 enabled = state.isFadeOutAvailable,
-                                last = true,
+                                edge = PairedEdge.Top,
                                 onCheckedChange = { fadeOut = it },
                             )
                         }
-                        val selection = durationMs?.let { SleepTimerDefaults((it / 60_000L).toInt(), finishCurrentSong, fadeOut) }
+                    }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (!displayedState.isActive) {
+                        val selection =
+                            SleepTimerDefaults(
+                                durationMinutes = selectedDuration.takeIf { it > 0 } ?: defaults.durationMinutes,
+                                finishCurrentSong = finishCurrentSong,
+                                fadeOut = fadeOut,
+                                stopAtTimeOfDay = atTimeOfDay,
+                                timeOfDayMinutes = selectedTimeOfDay,
+                            ).takeIf { atTimeOfDay || selectedDuration > 0 }
                         var saved by remember(selection) { mutableStateOf(false) }
-                        val colors = MaterialTheme.colorScheme
-                        val containerColor by animateColorAsState(
-                            if (saved) colors.primary else colors.surfaceContainerHigh,
-                            MaterialTheme.motionScheme.fastEffectsSpec(),
-                        )
-                        val contentColor by animateColorAsState(
-                            if (saved) colors.onPrimary else colors.onSurface,
-                            MaterialTheme.motionScheme.fastEffectsSpec(),
-                        )
-                        Surface(
+                        val saveLabel = stringResource(if (saved) Res.string.saved else Res.string.sleep_timer_set_default)
+                        OutlinedIconButton(
                             onClick = {
                                 if (selection != null) {
                                     Settings.shared.sleepTimerDefaults = selection
@@ -249,80 +374,298 @@ fun SleepTimerDialog(
                                 }
                             },
                             enabled = selection != null && !saved,
+                            shapes = IconButtonDefaults.shapes(),
                             modifier =
-                                Modifier.fillMaxWidth().tvFocusHighlight(MaterialTheme.shapes.extraLarge).semantics {
-                                    role = Role.Button
+                                Modifier.tvFocusHighlight(CircleShape).semantics {
+                                    contentDescription = saveLabel
                                     liveRegion = LiveRegionMode.Polite
                                 },
-                            shape = MaterialTheme.shapes.extraLarge,
-                            color = containerColor,
-                            contentColor = if (selection == null) colors.onSurface.copy(alpha = 0.38f) else contentColor,
                         ) {
-                            Row(
-                                modifier = Modifier.padding(16.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                            ) {
-                                if (saved) {
-                                    Icon(
-                                        MetrolistIcons.Filled.Check,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(ButtonDefaults.IconSize),
-                                    )
-                                }
-                                Text(
-                                    stringResource(if (saved) Res.string.saved else Res.string.sleep_timer_set_default),
-                                    style = MaterialTheme.typography.labelLarge,
-                                )
-                            }
+                            Icon(
+                                if (saved) MetrolistIcons.Filled.Bookmark else MetrolistIcons.Outlined.Bookmark,
+                                contentDescription = null,
+                            )
                         }
                     }
-                }
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    if (!displayedState.isActive) {
-                        OutlinedButton(
-                            onClick = {
-                                val saved = Settings.shared.sleepTimerDefaults
-                                hours.requestOption(saved.durationMinutes / 60)
-                                minutes.requestOption(saved.durationMinutes % 60)
-                                finishCurrentSong = saved.finishCurrentSong
-                                fadeOut = saved.fadeOut
-                            },
-                            modifier = Modifier.tvFocusHighlight(CircleShape),
-                            shapes = ButtonDefaults.shapes(),
-                        ) { Text(stringResource(Res.string.reset)) }
-                    }
-                    Spacer(Modifier.weight(1f))
                     OutlinedButton(
                         onClick = onDismiss,
-                        modifier = Modifier.tvFocusHighlight(CircleShape),
+                        modifier = Modifier.weight(1f).tvFocusHighlight(CircleShape),
                         shapes = ButtonDefaults.shapes(),
                     ) {
-                        Text(stringResource(if (displayedState.isActive) Res.string.close else Res.string.cancel))
+                        Text(stringResource(if (displayedState.isActive) Res.string.close else Res.string.cancel), maxLines = 1)
                     }
                     Button(
                         onClick = {
                             if (displayedState.isActive) {
                                 onCancelTimer()
                             } else {
-                                durationMs?.let {
-                                    onStart(
-                                        it,
-                                        fadeOut && state.isFadeOutAvailable,
-                                        finishCurrentSong && allowEndOfSong,
-                                    )
+                                when (quickStop) {
+                                    SleepTimerQuickStop.EndOfSong -> {
+                                        onStopAfterCurrentSong(fadeOutSelected)
+                                    }
+
+                                    SleepTimerQuickStop.EndOfPlaylist -> {
+                                        onStopAtEndOfPlaylist(fadeOutSelected)
+                                    }
+
+                                    null -> {
+                                        val durationMs =
+                                            if (atTimeOfDay) {
+                                                millisUntilTimeOfDay(Clock.System.now(), wheelMinutes)
+                                            } else {
+                                                wheelMinutes * MILLIS_PER_MINUTE
+                                            }
+                                        if (durationMs > 0L) {
+                                            onStart(durationMs, fadeOutSelected, finishCurrentSong && allowEndOfSong)
+                                        }
+                                    }
                                 }
                             }
                             onDismiss()
                         },
-                        enabled = displayedState.isActive || durationMs != null,
-                        modifier = Modifier.tvFocusHighlight(CircleShape),
+                        enabled = displayedState.isActive || canStart,
+                        modifier = Modifier.weight(1f).tvFocusHighlight(CircleShape),
                         shapes = ButtonDefaults.shapes(),
-                    ) { Text(stringResource(if (displayedState.isActive) Res.string.sleep_timer_cancel else Res.string.ok)) }
+                    ) {
+                        Text(
+                            stringResource(if (displayedState.isActive) Res.string.sleep_timer_cancel else Res.string.start),
+                            maxLines = 1,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun SleepTimerQuickStop?.toggled(option: SleepTimerQuickStop): Int = if (this == option) -1 else option.ordinal
+
+@Composable
+private fun ActiveTimerSummary(
+    state: SleepTimerState,
+    isFadeOutAvailable: Boolean,
+) {
+    Text(
+        when {
+            state.stopAtEndOfPlaylist && !state.stopAfterCurrentSong -> {
+                stringResource(Res.string.sleep_timer_end_of_playlist)
+            }
+
+            state.stopAfterCurrentSong && !state.stopAtEndOfPlaylist -> {
+                stringResource(Res.string.sleep_timer_end_current_song)
+            }
+
+            else -> {
+                stringResource(Res.string.sleep_timer_remaining, formatSleepTimerRemaining(state.remainingMs))
+            }
+        },
+        style = MaterialTheme.typography.bodyLarge,
+        textAlign = TextAlign.Center,
+    )
+    if (state.finishCurrentSong) Text(stringResource(Res.string.sleep_timer_finish_song), textAlign = TextAlign.Center)
+    if (state.fadeOut && isFadeOutAvailable) Text(stringResource(Res.string.sleep_timer_fade_out_enabled), textAlign = TextAlign.Center)
+}
+
+@Composable
+private fun sleepTimerSummary(
+    quickStop: SleepTimerQuickStop?,
+    atTimeOfDay: Boolean,
+    wheelMinutes: Int,
+    now: Instant,
+): String =
+    when {
+        quickStop == SleepTimerQuickStop.EndOfSong -> {
+            stringResource(Res.string.sleep_timer_stops_end_of_song)
+        }
+
+        quickStop == SleepTimerQuickStop.EndOfPlaylist -> {
+            stringResource(Res.string.sleep_timer_stops_end_of_playlist)
+        }
+
+        atTimeOfDay -> {
+            val minutesLeft = ((millisUntilTimeOfDay(now, wheelMinutes) + MILLIS_PER_MINUTE - 1) / MILLIS_PER_MINUTE)
+            val left = totalDurationText(minutesLeft * 60L)
+            // A time earlier in the day than now can only mean tomorrow.
+            if (wheelMinutes.toLocalTime() <= now.localTime()) {
+                stringResource(Res.string.sleep_timer_stops_tomorrow_in, left)
+            } else {
+                stringResource(Res.string.sleep_timer_stops_in, left)
+            }
+        }
+
+        wheelMinutes == 0 -> {
+            stringResource(Res.string.sleep_timer_pick_duration)
+        }
+
+        else -> {
+            val separator = stringResource(Res.string.sleep_timer_separator)
+            val end = (now + wheelMinutes.minutes).localTime().minuteOfDay()
+            val clock = (end / 60).toString().padStart(2, '0') + separator + (end % 60).toString().padStart(2, '0')
+            stringResource(Res.string.sleep_timer_stops_at, clock)
+        }
+    }
+
+private fun Instant.localTime(): LocalTime = toLocalDateTime(TimeZone.currentSystemDefault()).time
+
+private fun LocalTime.minuteOfDay(): Int = hour * 60 + minute
+
+private fun Int.toLocalTime(): LocalTime = LocalTime(this / 60, this % 60)
+
+/** Goes through the time zone so a daylight-saving change between now and the target is counted. */
+private fun millisUntilTimeOfDay(
+    now: Instant,
+    targetMinuteOfDay: Int,
+): Long {
+    val zone = TimeZone.currentSystemDefault()
+    val local = now.toLocalDateTime(zone)
+    val target = targetMinuteOfDay.toLocalTime()
+    if (target > local.time) {
+        val today = LocalDateTime(local.date, target)
+        val earlier = today.toInstant(zone)
+        if (earlier > now) return (earlier - now).inWholeMilliseconds
+        // During a repeated hour after clocks fall back, the time may still come again under the current offset.
+        val later = today.toInstant(zone.offsetAt(now))
+        if (later > now && later.toLocalDateTime(zone) == today) return (later - now).inWholeMilliseconds
+    }
+    return (LocalDateTime(local.date.plus(1, DateTimeUnit.DAY), target).toInstant(zone) - now).inWholeMilliseconds
+}
+
+@Composable
+private fun rememberCurrentInstant(): State<Instant> =
+    produceState(Clock.System.now()) {
+        while (true) {
+            delay(MILLIS_PER_MINUTE - value.localTime().toMillisecondOfDay() % MILLIS_PER_MINUTE)
+            value = Clock.System.now()
+        }
+    }
+
+@Composable
+private fun SleepTimerModeButton(
+    text: String,
+    checked: Boolean,
+    shapes: ToggleButtonShapes,
+    onClick: () -> Unit,
+) {
+    ToggleButton(
+        checked = checked,
+        onCheckedChange = { onClick() },
+        shapes = shapes,
+        modifier = Modifier.tvFocusHighlight(shapes.shape).semantics { role = Role.RadioButton },
+    ) {
+        Text(text, maxLines = 1)
+    }
+}
+
+/** Option and chip corners: 4dp off, 12dp on, halved on the edge that touches the paired option. */
+@Composable
+private fun pairedOptionShape(
+    selected: Boolean,
+    edge: PairedEdge,
+): Shape {
+    val spec = MaterialTheme.motionScheme.defaultSpatialSpec<Dp>()
+    val outer by animateDpAsState(if (selected) 12.dp else 4.dp, spec, label = "pairedOuter")
+    val inner by animateDpAsState(if (selected) 6.dp else 2.dp, spec, label = "pairedInner")
+    return when (edge) {
+        PairedEdge.End -> RoundedCornerShape(topStart = outer, bottomStart = outer, topEnd = inner, bottomEnd = inner)
+        PairedEdge.Start -> RoundedCornerShape(topStart = inner, bottomStart = inner, topEnd = outer, bottomEnd = outer)
+        PairedEdge.Bottom -> RoundedCornerShape(topStart = outer, topEnd = outer, bottomStart = inner, bottomEnd = inner)
+        PairedEdge.Top -> RoundedCornerShape(topStart = inner, topEnd = inner, bottomStart = outer, bottomEnd = outer)
+    }
+}
+
+@Composable
+private fun SleepTimerChip(
+    icon: ImageVector,
+    text: String,
+    selected: Boolean,
+    edge: PairedEdge,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    val shape = pairedOptionShape(selected, edge)
+    val containerColor by animateColorAsState(
+        if (selected) colors.secondaryContainer else colors.secondaryContainer.copy(alpha = 0f),
+        MaterialTheme.motionScheme.fastEffectsSpec(),
+    )
+    Surface(
+        selected = selected,
+        onClick = onClick,
+        modifier = modifier.heightIn(min = 40.dp).tvFocusHighlight(shape),
+        shape = shape,
+        color = containerColor,
+        contentColor = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant,
+        border = if (selected) null else BorderStroke(1.dp, colors.outlineVariant),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                if (selected) MetrolistIcons.Filled.Check else icon,
+                contentDescription = null,
+                modifier = Modifier.size(FilterChipDefaults.IconSize),
+            )
+            Text(text, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+@Composable
+private fun SleepTimerOption(
+    icon: ImageVector,
+    title: String,
+    description: String,
+    checked: Boolean,
+    enabled: Boolean,
+    edge: PairedEdge,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val shape = pairedOptionShape(checked, edge)
+    val effects = MaterialTheme.motionScheme.fastEffectsSpec<Color>()
+    val containerColor by animateColorAsState(if (checked) colors.primary else colors.surfaceContainerHigh, effects)
+    val contentColor by animateColorAsState(if (checked) colors.onPrimary else colors.onSurface, effects)
+    Surface(
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        enabled = enabled,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .tvFocusHighlight(shape)
+                .graphicsLayer { alpha = if (enabled) 1f else 0.38f },
+        shape = shape,
+        color = containerColor,
+        contentColor = contentColor,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(icon, contentDescription = null)
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.bodyLarge)
+                Text(description, style = MaterialTheme.typography.bodySmall, color = contentColor.copy(alpha = 0.75f))
+            }
+            Box(
+                modifier =
+                    Modifier
+                        .size(22.dp)
+                        .clip(CircleShape)
+                        .background(if (checked) contentColor else Color.Transparent)
+                        .then(if (checked) Modifier else Modifier.border(2.dp, contentColor.copy(alpha = 0.5f), CircleShape)),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (checked) {
+                    Icon(
+                        MetrolistIcons.Filled.Check,
+                        contentDescription = null,
+                        tint = containerColor,
+                        modifier = Modifier.size(14.dp),
+                    )
                 }
             }
         }
@@ -729,41 +1072,6 @@ private fun DurationField(
             }
         }
         Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-@Composable
-private fun TimerCheckboxRow(
-    text: String,
-    checked: Boolean,
-    last: Boolean,
-    enabled: Boolean = true,
-    onCheckedChange: (Boolean) -> Unit,
-) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
-    Surface(
-        shape = segmentedGroupShape(!last, last, pressed),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-    ) {
-        Row(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .toggleable(
-                        value = checked,
-                        enabled = enabled,
-                        role = Role.Checkbox,
-                        interactionSource = interactionSource,
-                        indication = ripple(),
-                        onValueChange = onCheckedChange,
-                    ).padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Checkbox(checked = checked, onCheckedChange = null, enabled = enabled)
-            Text(text, style = MaterialTheme.typography.bodyLarge)
-        }
     }
 }
 

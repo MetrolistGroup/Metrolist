@@ -91,6 +91,7 @@ import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.ffmpeg.isAudioOutputUnavailable
 import com.metrolist.shared.playback.findPlaybackHttpStatusCode
 import com.metrolist.shared.playback.hasSameStructure
+import com.metrolist.shared.playback.isAtPlaylistEnd
 import com.metrolist.shared.playback.isRecommendationGeneratedQueueSource
 import com.metrolist.shared.playback.observePlaybackCheckpoints
 import com.metrolist.shared.playback.playbackCrossfadeDurationMs
@@ -2922,7 +2923,10 @@ object PlayerState {
         private set
     var sleepTimerFinishCurrentSong by mutableStateOf(false)
         private set
+    var sleepTimerStopAtEndOfPlaylist by mutableStateOf(false)
+        private set
     internal var sleepTimerJob: Job? = null
+    private var sleepTimerPlaylistJob: Job? = null
     private var sleepTimerGain = 1f
     var sleepTimerFadeOut by mutableStateOf(false)
         private set
@@ -4203,21 +4207,72 @@ object PlayerState {
         }
     }
 
+    fun stopSleepTimerAtEndOfPlaylist(fadeOut: Boolean) {
+        if (isListenTogetherGuest()) return
+        clearSleepTimer()
+        waitForPlaylistEnd(fadeOut)
+        sleepTimerPlaylistJob =
+            scope.launch {
+                // Songs added or removed while waiting or on the last song move the end, so arm and disarm as the queue changes.
+                var armed: Boolean? = null
+                var previousKey: Long? = null
+                queue.state.collect { state ->
+                    val key = state.entries.getOrNull(state.currentIndex)?.key
+                    val atEnd = state.isAtPlaylistEnd()
+                    if (atEnd != armed) {
+                        if (atEnd) {
+                            // Promotion to the last song may happen mid-crossfade into it, which must finish.
+                            startSleepTimer(
+                                0L,
+                                stopAfterCurrentSong = true,
+                                fadeOut = fadeOut,
+                                stopAtEndOfPlaylist = true,
+                                cancelTransition = armed == null || key == previousKey,
+                            )
+                        } else {
+                            waitForPlaylistEnd(fadeOut)
+                        }
+                        armed = atEnd
+                    }
+                    previousKey = key
+                }
+            }
+    }
+
+    private fun waitForPlaylistEnd(fadeOut: Boolean) {
+        sleepTimerJob?.cancel()
+        sleepTimerJob = null
+        applySleepTimerGain(1f)
+        sleepTimerStopAfterCurrentSong = false
+        sleepTimerTimeLeftMs.value = 0L
+        sleepTimerStopAtEndOfPlaylist = true
+        sleepTimerFadeOut = fadeOut
+        sleepTimerEnabled = true
+    }
+
     fun startSleepTimer(
         durationMs: Long,
         stopAfterCurrentSong: Boolean,
         fadeOut: Boolean,
         finishCurrentSong: Boolean = false,
+        stopAtEndOfPlaylist: Boolean = false,
+        cancelTransition: Boolean = true,
     ) {
         if (isListenTogetherGuest() || (!stopAfterCurrentSong && durationMs <= 0L)) return
+        if (!stopAtEndOfPlaylist) {
+            sleepTimerPlaylistJob?.cancel()
+            sleepTimerPlaylistJob = null
+        }
         sleepTimerJob?.cancel()
         applySleepTimerGain(1f)
         sleepTimerStopAfterCurrentSong = stopAfterCurrentSong
+        sleepTimerStopAtEndOfPlaylist = stopAtEndOfPlaylist
         sleepTimerFinishCurrentSong = finishCurrentSong
         sleepTimerFadeOut = fadeOut
         sleepTimerEnabled = true
         if (stopAfterCurrentSong) {
-            transitions.cancel()
+            // Without a cancel, sleepTimerStopAfterCurrentSong still blocks preparing the song after this one.
+            if (cancelTransition) transitions.cancel()
             sleepTimerTimeLeftMs.value = 0L
             sleepTimerJob =
                 scope.launch {
@@ -4271,12 +4326,15 @@ object PlayerState {
     }
 
     fun clearSleepTimer() {
+        sleepTimerPlaylistJob?.cancel()
+        sleepTimerPlaylistJob = null
         sleepTimerJob?.cancel()
         sleepTimerJob = null
         sleepTimerEnabled = false
         sleepTimerTimeLeftMs.value = 0L
         sleepTimerStopAfterCurrentSong = false
         sleepTimerFinishCurrentSong = false
+        sleepTimerStopAtEndOfPlaylist = false
         sleepTimerFadeOut = false
         applySleepTimerGain(1f)
     }

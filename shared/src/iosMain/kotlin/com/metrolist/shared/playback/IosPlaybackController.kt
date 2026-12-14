@@ -829,6 +829,7 @@ internal class IosPlaybackController(
                 combine(player.sleepTimerProgress, castManager.state) { local, cast ->
                     if (cast.isConnected) cast.positionMs to cast.durationMs else local
                 }
+            override val queueState = player.queueState
             override var pauseAtEndOfMediaItems: Boolean = false
 
             override fun pause() {
@@ -2662,6 +2663,12 @@ internal class IosPlaybackController(
         if (guestLocked || controllerPlayback.value != null) return
         sleepTimerController.setFadeOutAvailable(!castOwnsPlayback)
         sleepTimerController.stopAfterCurrentSong(fadeOut)
+    }
+
+    override fun stopSleepTimerAtEndOfPlaylist(fadeOut: Boolean) {
+        if (guestLocked || controllerPlayback.value != null) return
+        sleepTimerController.setFadeOutAvailable(!castOwnsPlayback)
+        sleepTimerController.stopAtEndOfPlaylist(fadeOut)
     }
 
     override fun cancelSleepTimer() {

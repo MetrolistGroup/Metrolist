@@ -128,6 +128,10 @@ class AndroidPlaybackController(
         connection.stopAfterCurrentSong(fadeOut)
     }
 
+    override fun stopSleepTimerAtEndOfPlaylist(fadeOut: Boolean) {
+        connection.stopAtEndOfPlaylist(fadeOut)
+    }
+
     override fun cancelSleepTimer() {
         connection.cancelSleepTimer()
     }

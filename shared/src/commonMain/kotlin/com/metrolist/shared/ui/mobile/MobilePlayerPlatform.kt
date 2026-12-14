@@ -271,6 +271,7 @@ internal class MobilePlayerPlatform(
                     },
                     onStart = playerSession::startSleepTimer,
                     onStopAfterCurrentSong = playerSession::stopAfterCurrentSong,
+                    onStopAtEndOfPlaylist = playerSession::stopAtEndOfPlaylist,
                     onCancelTimer = playerSession::cancelSleepTimer,
                 )
             }

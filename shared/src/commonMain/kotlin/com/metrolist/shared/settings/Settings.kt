@@ -215,9 +215,11 @@ import com.metrolist.shared.constants.ShowMiniPlayerSubscribeButtonKey
 import com.metrolist.shared.constants.ShowPlayerCastButtonKey
 import com.metrolist.shared.constants.ShowPlayerVideoButtonKey
 import com.metrolist.shared.constants.ShowTaskbarProgressKey
+import com.metrolist.shared.constants.SleepTimerDefaultAtTimeOfDayKey
 import com.metrolist.shared.constants.SleepTimerDefaultFadeOutKey
 import com.metrolist.shared.constants.SleepTimerDefaultFinishCurrentSongKey
 import com.metrolist.shared.constants.SleepTimerDefaultMinutesKey
+import com.metrolist.shared.constants.SleepTimerDefaultTimeOfDayMinutesKey
 import com.metrolist.shared.constants.SliderTrackThicknessDpKey
 import com.metrolist.shared.constants.SlimNavBarKey
 import com.metrolist.shared.constants.SongShareLinkKey
@@ -331,19 +333,28 @@ class Settings(
     private var sleepTimerDefaultMinutes by preference(SleepTimerDefaultMinutesKey, 15)
     private var sleepTimerDefaultFinishCurrentSong by preference(SleepTimerDefaultFinishCurrentSongKey, false)
     private var sleepTimerDefaultFadeOut by preference(SleepTimerDefaultFadeOutKey, false)
+    private var sleepTimerDefaultAtTimeOfDay by preference(SleepTimerDefaultAtTimeOfDayKey, false)
+    private var sleepTimerDefaultTimeOfDayMinutes by preference(SleepTimerDefaultTimeOfDayMinutesKey, -1)
 
     var sleepTimerDefaults: SleepTimerDefaults
-        get() =
-            if (sleepTimerDefaultMinutes in 1..1439) {
-                SleepTimerDefaults(sleepTimerDefaultMinutes, sleepTimerDefaultFinishCurrentSong, sleepTimerDefaultFadeOut)
-            } else {
-                SleepTimerDefaults()
-            }
+        get() {
+            val timeOfDayMinutes = sleepTimerDefaultTimeOfDayMinutes.takeIf { it in 0..1439 }
+            return SleepTimerDefaults(
+                durationMinutes = sleepTimerDefaultMinutes.takeIf { it in 1..1439 } ?: SleepTimerDefaults().durationMinutes,
+                finishCurrentSong = sleepTimerDefaultFinishCurrentSong,
+                fadeOut = sleepTimerDefaultFadeOut,
+                stopAtTimeOfDay = sleepTimerDefaultAtTimeOfDay && timeOfDayMinutes != null,
+                timeOfDayMinutes = timeOfDayMinutes,
+            )
+        }
         set(value) {
             require(value.durationMinutes in 1..1439)
+            require(value.timeOfDayMinutes == null || value.timeOfDayMinutes in 0..1439)
             sleepTimerDefaultMinutes = value.durationMinutes
             sleepTimerDefaultFinishCurrentSong = value.finishCurrentSong
             sleepTimerDefaultFadeOut = value.fadeOut
+            sleepTimerDefaultAtTimeOfDay = value.stopAtTimeOfDay && value.timeOfDayMinutes != null
+            sleepTimerDefaultTimeOfDayMinutes = value.timeOfDayMinutes ?: -1
         }
 
     var autoBackupEnabled by preference(AutoBackupEnabledKey, false)
