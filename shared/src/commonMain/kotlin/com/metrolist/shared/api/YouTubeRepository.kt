@@ -1785,7 +1785,7 @@ class YouTubeRepository(
         }
     }
 
-    private val searchOperations = YouTubeSearchOperations(innerTube)
+    private val searchOperations = YouTubeSearchOperations(innerTube, ::resolveSongAlbum)
 
     private suspend fun <T> readSearch(
         authenticated: Boolean,

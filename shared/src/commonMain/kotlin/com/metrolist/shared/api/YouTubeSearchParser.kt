@@ -66,7 +66,10 @@ internal object YouTubeSearchParser {
         return JsonObject(this + ("runs" to JsonArray(metadataRuns)))
     }
 
-    internal fun parseSearchResponse(response: JsonObject): List<YTItem> {
+    internal suspend fun parseSearchResponse(
+        response: JsonObject,
+        completeCardItem: suspend (YTItem) -> YTItem = { it },
+    ): List<YTItem> {
         val items = mutableListOf<YTItem>()
         val contents =
             response["contents"]
@@ -98,7 +101,7 @@ internal object YouTubeSearchParser {
             val cardShelf = sectionObj["musicCardShelfRenderer"]?.jsonObject
             if (cardShelf != null) {
                 val cardItem = parseCardShelfItem(cardShelf)
-                if (cardItem != null) items.add(cardItem)
+                if (cardItem != null) items.add(completeCardItem(cardItem))
 
                 cardShelf["contents"]?.jsonArray?.forEach { item ->
                     val ytItem = parseItem(item.jsonObject)
