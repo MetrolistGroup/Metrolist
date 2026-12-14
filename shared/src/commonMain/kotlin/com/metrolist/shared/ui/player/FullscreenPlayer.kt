@@ -102,8 +102,6 @@ import com.metrolist.shared.generated.resources.exit_fullscreen
 import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.generated.resources.pause
 import com.metrolist.shared.generated.resources.play
-import com.metrolist.shared.generated.resources.podcast_skip_next_episode
-import com.metrolist.shared.generated.resources.podcast_skip_previous_episode
 import com.metrolist.shared.generated.resources.reset
 import com.metrolist.shared.generated.resources.unknown
 import com.metrolist.shared.model.RepeatMode
@@ -512,8 +510,6 @@ private fun FullscreenControlsOverlay(
                             onSkipNext = onSkipNext,
                             onLongSkipPrevious = onLongSkipPrevious,
                             onLongSkipNext = onLongSkipNext,
-                            onLongSkipPreviousLabel = stringResource(Res.string.podcast_skip_previous_episode),
-                            onLongSkipNextLabel = stringResource(Res.string.podcast_skip_next_episode),
                             buttonHeight = 56.dp,
                             showLabels = true,
                             useRoundedRect = Settings.shared.useRoundedRectPlayButton,

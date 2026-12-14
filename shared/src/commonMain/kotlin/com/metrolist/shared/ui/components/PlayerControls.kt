@@ -50,6 +50,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ProvidedValue
 import androidx.compose.runtime.State
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -76,7 +77,6 @@ import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerIcon
-import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.isShiftPressed
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
@@ -108,8 +108,11 @@ import com.metrolist.shared.generated.resources.link_copied_to_clipboard
 import com.metrolist.shared.generated.resources.loading
 import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.generated.resources.next
+import com.metrolist.shared.generated.resources.podcast_skip_next_episode
+import com.metrolist.shared.generated.resources.podcast_skip_previous_episode
 import com.metrolist.shared.generated.resources.previous
 import com.metrolist.shared.generated.resources.share
+import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
@@ -120,7 +123,6 @@ import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
@@ -348,8 +350,6 @@ fun PlayerPrimaryControls(
     showLoadingIndicator: Boolean = true,
     onLongSkipPrevious: (() -> Unit)? = null,
     onLongSkipNext: (() -> Unit)? = null,
-    onLongSkipPreviousLabel: String? = null,
-    onLongSkipNextLabel: String? = null,
 ) {
     val haptics = rememberMetrolistHaptics()
     val prevInteractionSource = remember { MutableInteractionSource() }
@@ -441,8 +441,6 @@ fun PlayerPrimaryControls(
         { restingPlayWidth ->
             PlayerPrimaryControlButton(
                 onClick = { onSkipPrevious?.invoke() },
-                onLongClick = onLongSkipPrevious,
-                longClickLabel = onLongSkipPreviousLabel,
                 enabled = onSkipPrevious != null,
                 shapes = ButtonDefaults.shapes(shape = sideShape),
                 interactionSource = prevInteractionSource,
@@ -464,7 +462,8 @@ fun PlayerPrimaryControls(
                         .height(effectiveSideButtonHeight)
                         .pointerHoverIcon(PointerIcon.Hand)
                         .tvFocusHighlight(sideShape, scale = 1f)
-                        .playerControlBlend(),
+                        .playerControlBlend()
+                        .episodeLongPress(onSkipPrevious != null, forward = false, action = onLongSkipPrevious),
             ) {
                 Icon(MetrolistIcons.Rounded.SkipPrevious, previousText, modifier = Modifier.size(iconSize))
             }
@@ -535,8 +534,6 @@ fun PlayerPrimaryControls(
 
             PlayerPrimaryControlButton(
                 onClick = { onSkipNext?.invoke() },
-                onLongClick = onLongSkipNext,
-                longClickLabel = onLongSkipNextLabel,
                 enabled = onSkipNext != null,
                 shapes = ButtonDefaults.shapes(shape = sideShape),
                 interactionSource = nextInteractionSource,
@@ -558,7 +555,8 @@ fun PlayerPrimaryControls(
                         .height(effectiveSideButtonHeight)
                         .pointerHoverIcon(PointerIcon.Hand)
                         .tvFocusHighlight(sideShape, scale = 1f)
-                        .playerControlBlend(),
+                        .playerControlBlend()
+                        .episodeLongPress(onSkipNext != null, forward = true, action = onLongSkipNext),
             ) {
                 Icon(MetrolistIcons.Rounded.SkipNext, nextText, modifier = Modifier.size(iconSize))
             }
@@ -698,6 +696,37 @@ private class AnimatedCornerShape(
     ): Outline = RoundedCornerShape(radius.value).createOutline(size, layoutDirection, density)
 }
 
+@Composable
+internal fun Modifier.episodeLongPress(
+    enabled: Boolean,
+    forward: Boolean,
+    action: (() -> Unit)?,
+): Modifier {
+    if (!enabled || action == null) return this
+    val active = LocalPlayerSession.current?.podcastSeekActive ?: return this
+    if (!active.collectAsState().value) return this
+    val label = stringResource(if (forward) Res.string.podcast_skip_next_episode else Res.string.podcast_skip_previous_episode)
+    return semantics {
+        onLongClick(label) {
+            action()
+            true
+        }
+    }.pointerInput(action) {
+        awaitEachGesture {
+            awaitFirstDown(pass = PointerEventPass.Initial)
+            // Release and cancellation both finish the block. Only a timeout starts an episode skip.
+            val finished =
+                withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                    waitForUpOrCancellation(pass = PointerEventPass.Initial)
+                    true
+                }
+            if (finished != null) return@awaitEachGesture
+            action()
+            waitForUpOrCancellation(pass = PointerEventPass.Initial)?.consume()
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Suppress("DEPRECATION")
 @Composable
@@ -709,8 +738,6 @@ private fun PlayerPrimaryControlButton(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    onLongClick: (() -> Unit)? = null,
-    longClickLabel: String? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
     val configuration = LocalRippleConfiguration.current
@@ -725,50 +752,7 @@ private fun PlayerPrimaryControlButton(
             interactionSource = interactionSource,
             colors = colors,
             contentPadding = contentPadding,
-            modifier =
-                modifier
-                    .then(
-                        if (onLongClick != null && enabled) {
-                            Modifier
-                                .combinedClickable(
-                                    interactionSource = interactionSource,
-                                    indication = null,
-                                    enabled = true,
-                                    onLongClickLabel = longClickLabel,
-                                    onClick = onClick,
-                                    onLongClick = onLongClick,
-                                )
-                        } else {
-                            Modifier
-                        },
-                    )
-                    // Outer combinedClickable never wins the long press: the Button's own clickable
-                    // consumes the down in the main pass. Watch in the initial pass instead and
-                    // tell the button to ignore the press once it turns into a long press.
-                    .then(
-                        if (onLongClick != null && enabled) {
-                            Modifier.pointerInput(onLongClick) {
-                                val longPress = onLongClick
-                                awaitEachGesture {
-                                    val down = awaitFirstDown(pass = PointerEventPass.Initial)
-                                    // Null means no release arrived within the long press
-                                    // timeout (or the gesture was cancelled): long press.
-                                    val up =
-                                        withTimeoutOrNull<PointerInputChange?>(viewConfiguration.longPressTimeoutMillis) {
-                                            waitForUpOrCancellation(pass = PointerEventPass.Initial)
-                                        }
-                                    if (up != null) return@awaitEachGesture
-                                    // Still held at timeout: long press. Swallow the down
-                                    // and the release so the button does not click too.
-                                    longPress.invoke()
-                                    down.consume()
-                                    waitForUpOrCancellation(pass = PointerEventPass.Initial)?.consume()
-                                }
-                            }
-                        } else {
-                            Modifier
-                        },
-                    ),
+            modifier = modifier,
             enabled = enabled,
         ) {
             // Keep Material hover and focus feedback inside the animated surface clip.

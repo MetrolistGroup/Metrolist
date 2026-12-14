@@ -134,8 +134,6 @@ import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.generated.resources.next
 import com.metrolist.shared.generated.resources.pause
 import com.metrolist.shared.generated.resources.play
-import com.metrolist.shared.generated.resources.podcast_skip_next_episode
-import com.metrolist.shared.generated.resources.podcast_skip_previous_episode
 import com.metrolist.shared.generated.resources.previous
 import com.metrolist.shared.generated.resources.queue
 import com.metrolist.shared.generated.resources.repeat
@@ -447,8 +445,8 @@ internal fun TabletPlayerContent(
                                     replacementArtworkReady = replacementArtworkReady,
                                     currentPositionFlow = viewModel.currentPosition,
                                     playbackTrackKey = viewModel::currentTrackKey,
-                                    onPrevious = viewModel::previous,
-                                    onNext = viewModel::next,
+                                    onPrevious = viewModel::previousTrack,
+                                    onNext = viewModel::nextTrack,
                                     modifier =
                                         Modifier
                                             .requiredSize(artworkSize)
@@ -652,9 +650,6 @@ internal fun TabletPlayerContent(
                                                 hapticManager.perform(HapticEvent.PRESS)
                                                 viewModel.nextTrack()
                                             },
-                                            onLongSkipPreviousLabel =
-                                                stringResource(Res.string.podcast_skip_previous_episode),
-                                            onLongSkipNextLabel = stringResource(Res.string.podcast_skip_next_episode),
                                             showLabels = true,
                                             sideButtonContainerColor = sideButtonContainerColor,
                                             sideButtonContentColor = sideButtonContentColor,
@@ -1217,6 +1212,8 @@ internal fun LandscapePlayerContent(
                             hapticManager.perform(HapticEvent.PRESS)
                             viewModel.next()
                         },
+                        onLongSkipPrevious = viewModel::previousTrack,
+                        onLongSkipNext = viewModel::nextTrack,
                         showLabels = false,
                         sideButtonContainerColor = Color.Transparent,
                         sideButtonContentColor = Color.White,
@@ -1458,8 +1455,8 @@ internal fun LandscapePlayerContent(
                                     replacementArtworkReady = replacementArtworkReady,
                                     currentPositionFlow = viewModel.currentPosition,
                                     playbackTrackKey = viewModel::currentTrackKey,
-                                    onPrevious = viewModel::previous,
-                                    onNext = viewModel::next,
+                                    onPrevious = viewModel::previousTrack,
+                                    onNext = viewModel::nextTrack,
                                     swipeEdgePadding = artworkSwipeEdgePadding,
                                     fullscreenSwipeState = fullscreenSwipeState,
                                     modifier =
@@ -1935,9 +1932,6 @@ internal fun LandscapePlayerContent(
                                                     hapticManager.perform(HapticEvent.PRESS)
                                                     viewModel.nextTrack()
                                                 },
-                                                onLongSkipPreviousLabel =
-                                                    stringResource(Res.string.podcast_skip_previous_episode),
-                                                onLongSkipNextLabel = stringResource(Res.string.podcast_skip_next_episode),
                                                 showLabels = true,
                                                 sideButtonContainerColor =
                                                     if (isTv) MaterialTheme.colorScheme.secondaryContainer else sideButtonContainerColor,

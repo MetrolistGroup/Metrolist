@@ -13,9 +13,6 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -52,9 +49,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.PointerInputChange
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -72,7 +66,6 @@ import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.tv.tvFocusHighlight
-import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.stringResource
 
 data class VintageClassicControlsText(
@@ -150,30 +143,7 @@ fun VintageClassicControls(
                     Modifier
                         .size(48.dp)
                         .tvFocusHighlight(CircleShape)
-                        .then(
-                            if (onLongSkipPrevious != null) {
-                                Modifier.pointerInput(onLongSkipPrevious) {
-                                    val longPress = onLongSkipPrevious
-                                    awaitEachGesture {
-                                        val down = awaitFirstDown(pass = PointerEventPass.Initial)
-                                        // Null means no release arrived within the long press
-                                        // timeout (or the gesture was cancelled): long press.
-                                        val up =
-                                            withTimeoutOrNull<PointerInputChange?>(viewConfiguration.longPressTimeoutMillis) {
-                                                waitForUpOrCancellation(pass = PointerEventPass.Initial)
-                                            }
-                                        if (up != null) return@awaitEachGesture
-                                        // Still held at timeout: long press. Swallow the down
-                                        // and the release so the button does not click too.
-                                        longPress.invoke()
-                                        down.consume()
-                                        waitForUpOrCancellation(pass = PointerEventPass.Initial)?.consume()
-                                    }
-                                }
-                            } else {
-                                Modifier
-                            },
-                        ),
+                        .episodeLongPress(onSkipPrevious != null, forward = false, action = onLongSkipPrevious),
                 shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(
@@ -230,30 +200,7 @@ fun VintageClassicControls(
                     Modifier
                         .size(48.dp)
                         .tvFocusHighlight(CircleShape)
-                        .then(
-                            if (onLongSkipNext != null) {
-                                Modifier.pointerInput(onLongSkipNext) {
-                                    val longPress = onLongSkipNext
-                                    awaitEachGesture {
-                                        val down = awaitFirstDown(pass = PointerEventPass.Initial)
-                                        // Null means no release arrived within the long press
-                                        // timeout (or the gesture was cancelled): long press.
-                                        val up =
-                                            withTimeoutOrNull<PointerInputChange?>(viewConfiguration.longPressTimeoutMillis) {
-                                                waitForUpOrCancellation(pass = PointerEventPass.Initial)
-                                            }
-                                        if (up != null) return@awaitEachGesture
-                                        // Still held at timeout: long press. Swallow the down
-                                        // and the release so the button does not click too.
-                                        longPress.invoke()
-                                        down.consume()
-                                        waitForUpOrCancellation(pass = PointerEventPass.Initial)?.consume()
-                                    }
-                                }
-                            } else {
-                                Modifier
-                            },
-                        ),
+                        .episodeLongPress(onSkipNext != null, forward = true, action = onLongSkipNext),
                 shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(
