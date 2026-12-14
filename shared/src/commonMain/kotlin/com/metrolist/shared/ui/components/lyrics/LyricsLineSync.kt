@@ -95,7 +95,7 @@ internal fun rememberLyricsViewPosition(
     return remember(position, deadlinePosition) { LyricsViewPosition(position, deadlinePosition) }
 }
 
-/** Line and instrumental-gap state chosen exactly as the lyrics view highlights them. */
+/** Line and instrumental-gap state for the entries in [lines]. */
 @Stable
 class LyricsLineSyncState internal constructor(
     val lines: List<LyricsEntry>,
@@ -124,11 +124,23 @@ fun rememberLyricsLineSyncState(
     isCasting: Boolean,
     isBuffering: Boolean = false,
     enabled: Boolean = true,
+    mergeBackgroundLines: Boolean = true,
 ): LyricsLineSyncState {
     val effectiveOffsetMs = LyricsUtils.combinedLyricsOffsetMs(timingOffsetMs, Settings.shared.globalLyricsOffsetMs)
     val activeByRealTiming = Settings.shared.lyricsActiveByRealTiming
     val isLrcSynced = remember(lyrics) { LyricsUtils.hasPlaybackTiming(lyrics) }
-    val displayLyrics = remember(lyrics) { mergeBackgroundLyricsEntries(lyrics) }
+    val displayLyrics =
+        remember(lyrics, mergeBackgroundLines) {
+            if (mergeBackgroundLines) {
+                mergeBackgroundLyricsEntries(lyrics)
+            } else {
+                lyrics.map { line ->
+                    if (!line.isBackground || line.text.isNotBlank()) return@map line
+                    val text = line.backgroundText?.takeIf(String::isNotBlank) ?: line.words?.backgroundText()
+                    if (text == null) line else line.copy(text = text)
+                }
+            }
+        }
     val processedItems =
         remember(displayLyrics, activeByRealTiming) {
             buildLyricsListItems(displayLyrics, activeByRealTiming = activeByRealTiming)

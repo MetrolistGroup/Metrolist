@@ -621,7 +621,9 @@ private fun MiniplayerLyrics(
                 timingOffsetMs = LyricsState.currentLyricsOffsetMs,
                 isCasting = castStatus.first,
                 isBuffering = castStatus.second,
+                mergeBackgroundLines = false,
             )
+        val lines = lineSync.lines
         val activeIndex by remember(lineSync) {
             derivedStateOf(structuralEqualityPolicy()) { lineSync.activeLineIndices.lastOrNull() ?: -1 }
         }
@@ -631,7 +633,7 @@ private fun MiniplayerLyrics(
                     if (lineSync.gapRange != null) -1 else lineSync.displayedLineIndex
                 }
             }
-            lyrics.getOrNull(compactIndex)?.let { line ->
+            lines.getOrNull(compactIndex)?.let { line ->
                 Text(
                     text = contextLyricsText(line),
                     modifier = Modifier.fillMaxWidth(),
@@ -645,7 +647,7 @@ private fun MiniplayerLyrics(
             key(trackId) {
                 val listState = rememberLazyListState()
                 val autoScroll = Settings.shared.lyricsAutoScroll
-                LaunchedEffect(lyrics, activeIndex, autoScroll) {
+                LaunchedEffect(lines, activeIndex, autoScroll) {
                     if (autoScroll && activeIndex >= 0 && !listState.isScrollInProgress) {
                         listState.scrollToItem(activeIndex, -listState.layoutInfo.viewportSize.height / 3)
                     }
@@ -657,10 +659,10 @@ private fun MiniplayerLyrics(
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    items(lyrics.size) { index ->
+                    items(lines.size) { index ->
                         val active = index == activeIndex
                         Text(
-                            text = contextLyricsText(lyrics[index]),
+                            text = contextLyricsText(lines[index]),
                             modifier = Modifier.fillMaxWidth(),
                             textAlign = LyricsUtils.textAlignment(Settings.shared.lyricsTextPosition),
                             style = MaterialTheme.typography.bodyMedium,
