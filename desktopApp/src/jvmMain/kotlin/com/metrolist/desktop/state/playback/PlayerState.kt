@@ -1884,6 +1884,10 @@ object PlayerState {
                         }
                     if (recovered) {
                         showPlayerError = false
+                        if (failure.cause is IncompleteCachedAudioException) {
+                            // Windows keeps the file locked until the truncated player closes, so retry once it is replaced.
+                            withContext(Dispatchers.IO) { runCatching { SongCacheManager.removeSongsFromCache(setOf(videoId)) } }
+                        }
                         return@collect
                     }
                     resource = nextResource
