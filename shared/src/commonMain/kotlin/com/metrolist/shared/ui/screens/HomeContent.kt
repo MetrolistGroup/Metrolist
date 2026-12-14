@@ -677,6 +677,16 @@ internal fun DefaultHomeShelf(
                 )
             }
 
+            HomeShelfStyle.SPEED_DIAL if !isLandscape && !isWide -> {
+                HomeShortcutGrid(
+                    items = shelf.items,
+                    onItemClick = onSpeedDialItemClick ?: onItemClick,
+                    onItemLongClick = onSpeedDialItemLongClick,
+                    currentSongId = currentSongId,
+                    isItemEnabled = isItemEnabled,
+                )
+            }
+
             HomeShelfStyle.SPEED_DIAL -> {
                 HomeSpeedDialShelf(
                     shelf,
