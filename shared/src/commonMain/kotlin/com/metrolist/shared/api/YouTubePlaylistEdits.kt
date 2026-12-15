@@ -35,7 +35,7 @@ internal class YouTubePlaylistEdits(
     private val invalidateExpiredSession: (InnerTube.SessionSnapshot) -> Unit,
     private val playlistContainsSong: suspend (String, String) -> Boolean,
     private val onPlaylistNotFound: suspend (String) -> Unit = {},
-    private val onSongsAdded: (InnerTube.SessionSnapshot, String, List<String>) -> Unit = { _, _, _ -> },
+    private val playlistMembership: YouTubePlaylistMembership,
 ) {
     private companion object {
         const val PLAYLIST_EDIT_THROTTLE_MS = 500L
@@ -455,14 +455,15 @@ internal class YouTubePlaylistEdits(
                 require(innerTube.hasSapCookieAuth(requestSession))
                 currentEditSession(requestSession)
                 val alreadyPresent = !allowDuplicate && playlistContainsSong(playlistId, videoIds.single())
-                currentEditSession(requestSession)
+                val current = currentEditSession(requestSession)
                 if (alreadyPresent) throw PlaylistSongAlreadyPresentException()
+                val before = playlistMembership.snapshot(current, id)
                 val response = requestTube.addToPlaylist(YouTubeClient.WEB_REMIX, id, videoIds)
                 if (response.status.value == 404) throw PlaylistNotFoundException(id)
                 check(response.status.isSuccess()) { "Add song failed with HTTP ${response.status.value}" }
                 val status = response.bodyLimited<JsonObject>(SMALL_RESPONSE_LIMIT)["status"]?.jsonPrimitive?.contentOrNull
                 check(status == "STATUS_SUCCEEDED") { "Add song failed with status ${status ?: "missing"}" }
-                onSongsAdded(currentEditSession(requestSession), id, videoIds)
+                playlistMembership.added(currentEditSession(requestSession), id, videoIds, before)
             }
             Result.success(Unit)
         } catch (e: CancellationException) {

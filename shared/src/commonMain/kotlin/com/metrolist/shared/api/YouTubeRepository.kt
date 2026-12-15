@@ -351,7 +351,7 @@ class YouTubeRepository(
             { invalidateExpiredSession(it) },
             { playlistId, songId -> playlistContainsSong(playlistId, songId, allowOfflineFallback = false) },
             ::onPlaylistNotFound,
-            playlistMembership::added,
+            playlistMembership,
         )
 
     private suspend fun onPlaylistNotFound(id: String) {

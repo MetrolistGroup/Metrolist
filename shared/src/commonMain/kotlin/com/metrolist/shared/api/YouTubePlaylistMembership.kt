@@ -21,6 +21,7 @@ internal class YouTubePlaylistMembership(
         val mutex = Mutex()
         var readers = 0
         var revision = 0L
+        var publications = 0L
         var observedAt = 0L
         var membership: PlaylistMembership? = null
     }
@@ -29,6 +30,7 @@ internal class YouTubePlaylistMembership(
         val entry: Entry,
         val revision: Long,
         val observedAt: Long,
+        val publications: Long = entry.publications,
     )
 
     private val lock = SynchronizedObject()
@@ -60,6 +62,7 @@ internal class YouTubePlaylistMembership(
         membership: PlaylistMembership,
     ) = synchronized(lock) {
         if (snapshot.entry.revision == snapshot.revision && membership.online && snapshot.observedAt >= snapshot.entry.observedAt) {
+            snapshot.entry.publications++
             snapshot.entry.membership = membership
             snapshot.entry.observedAt = snapshot.observedAt
         }
@@ -107,8 +110,14 @@ internal class YouTubePlaylistMembership(
         session: InnerTube.SessionSnapshot,
         playlistId: String,
         songIds: List<String>,
+        before: Snapshot,
     ) = synchronized(lock) {
         val entry = entry(session, playlistId)
+        // A concurrent read may already include the committed songs.
+        if (entry !== before.entry || entry.revision != before.revision || entry.publications != before.publications) {
+            entry.invalidate()
+            return@synchronized
+        }
         val previous = fresh(entry)
         entry.revision++
         val counts = previous?.counts.orEmpty().toMutableMap()
@@ -120,9 +129,10 @@ internal class YouTubePlaylistMembership(
     fun invalidate(
         session: InnerTube.SessionSnapshot,
         playlistId: String,
-    ) = synchronized(lock) {
-        val entry = entry(session, playlistId)
-        entry.revision++
-        entry.membership = null
+    ) = synchronized(lock) { entry(session, playlistId).invalidate() }
+
+    private fun Entry.invalidate() {
+        revision++
+        membership = null
     }
 }
