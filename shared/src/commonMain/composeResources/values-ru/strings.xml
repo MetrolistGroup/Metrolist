@@ -1069,7 +1069,7 @@
     <string name="fonts">Шрифты</string>
     <string name="liked">Понравившиеся</string>
     <string name="my_top">Мой топ</string>
-    <string name="cached_playlist">Кэшированно</string>
+    <string name="cached_playlist">В кэше</string>
     <string name="cancel">Отмена</string>
     <string name="show_more">Показать ещё</string>
     <string name="show_less">Показать меньше</string>
@@ -1104,7 +1104,7 @@
     <string name="auto_download_on_like">Автоскачивание понравившихся</string>
     <string name="clear_song_cache_dialog">Очистить все кэшированные песни?</string>
     <string name="clear_image_cache_dialog">Удалить все изображения из кэша?</string>
-    <string name="clear_music_video_cache_dialog" tools:ignore="MissingTranslation">Удалить все кэшированные разрешения клипов?</string>
+    <string name="clear_music_video_cache_dialog" tools:ignore="MissingTranslation">Удалить из кэша все соответствия между треками и клипами?</string>
     <string name="disable">Отключить</string>
     <string name="history_duration">Время прослушивания для добавления в историю</string>
     <string name="information">Информация</string>
@@ -1516,7 +1516,7 @@
     <string name="shortcuts_volume">Громкость</string>
     <string name="shortcuts_music_video">Клип</string>
     <string name="shortcuts_navigation_interface">Навигация и интерфейс</string>
-    <string name="shortcut_play_pause">Играть / Пауза</string>
+    <string name="shortcut_play_pause">Играть / Пауза</string>
     <string name="shortcut_seek_backward_forward">Перемотать назад / вперед на 5с</string>
     <string name="shortcut_jump_percent" formatted="false">Перейти к 0% – 90%</string>
     <string name="shortcut_next_track">Следующий трек</string>
@@ -1525,7 +1525,7 @@
     <string name="shortcut_cycle_repeat">Переключить режим повтора</string>
     <string name="shortcut_volume_up_down">Увеличение / уменьшение громкости на 10%</string>
     <string name="shortcut_volume_step">Увеличить / уменьшить громкость на один шаг</string>
-    <string name="shortcut_mute_unmute">Выкл. звук / Вкл. звук</string>
+    <string name="shortcut_mute_unmute">Выкл. звук / Вкл. звук</string>
     <string name="shortcut_toggle_video">Переключить режим видео / просмотра</string>
     <string name="shortcut_toggle_fullscreen_video">Переключить полноэкранное видео</string>
     <string name="shortcut_toggle_captions">Переключить субтитры</string>
@@ -1765,7 +1765,7 @@
     <string name="import_error_invalid_youtube_url">Неверный URL плейлиста YouTube</string>
     <string name="import_error_no_tracks_recognized">Не удалось распознать треки по указанному тексту или ссылке</string>
     <string name="import_default_imported_playlist_title">Импортированный плейлист</string>
-    <string name="import_source_text_file">Текст / Файл</string>
+    <string name="import_source_text_file">Текст / файл</string>
     <string name="import_error_no_tracks_to_import">Нет треков для импорта</string>
     <string name="import_error_no_library_matches">Не удалось сопоставить треки с музыкальной библиотекой</string>
     <string name="import_error_generic">Ошибка импорта</string>
@@ -1914,7 +1914,7 @@
     <string name="delete_upload">Удалить загрузку</string>
     <string name="delete_upload_question">Удалить эту загрузку из YouTube Music?</string>
     <string name="like_all">Отметить все как «Нравится»</string>
-    <string name="dislike_all">Убрать все отметки «Нравится»</string>
+    <string name="dislike_all">Отметить все как «Не нравится»</string>
     <string name="import_error_playlist_tracks_unavailable">Не удалось загрузить треки плейлиста из %1$s. Экспортируйте плейлист и вставьте список треков.</string>
     <string name="import_error_album_tracks_unavailable">Не удалось загрузить треки альбома из %1$s. Экспортируйте альбом и вставьте список треков.</string>
     <string name="verified_artists">Подтверждённые исполнители</string>
@@ -2023,13 +2023,13 @@
     <string name="backup_invalid_data">Не удалось прочитать или проверить резервную копию. Возможно, она повреждена или содержит неподдерживаемые данные.</string>
     <string name="search_history_removal_failed">Не удалось очистить историю поиска в аккаунте. Повторите попытку после подключения к сети.</string>
     <string name="top_period_all_time">За всё время</string>
-    <string name="top_period_past_24_hours">За последние 24 часа</string>
+    <string name="top_period_past_24_hours">За последние 24 часа</string>
     <string name="top_period_past_week">За последнюю неделю</string>
     <string name="top_period_past_month">За последний месяц</string>
     <string name="top_period_past_year">За последний год</string>
     <string name="new_badge">Новое</string>
     <string name="metroeq_q_value">Q: %1$s</string>
-    <string name="metroeq_frequency_value">%1$s Гц</string>
+    <string name="metroeq_frequency_value">%1$s Гц</string>
     <string name="sponsorblock_podcasts">SponsorBlock (подкасты)</string>
     <string name="sponsorblock_podcasts_description">Пропускать спонсорские вставки, саморекламу и напоминания о взаимодействии только в выпусках подкастов. (https://sponsor.ajay.app)</string>
     <string name="sponsorblock_skipped">Рекламный сегмент пропущен</string>
@@ -2220,7 +2220,7 @@
     <string name="ai_model_custom_id">Указать свой ID модели</string>
     <string name="ai_model_price">%1$s вход / %2$s выход за 1 млн токенов</string>
     <string name="ai_model_free">Бесплатно</string>
-    <string name="ai_model_speed">~%1$s токенов/с</string>
+    <string name="ai_model_speed">~%1$s токенов/с</string>
     <string name="ai_model_load_failed">Не удалось загрузить модели</string>
     <string name="ai_model_api_key_needed">Добавьте ключ API для загрузки списка моделей</string>
     <string name="ai_model_none_found">Ни одна модель не соответствует вашему запросу</string>
@@ -2238,7 +2238,7 @@
     <string name="export_as_format">Экспортировать в формате %1$s</string>
     <string name="exporting_collection">Экспорт %1$s</string>
     <string name="move_to_bottom">Переместить в конец</string>
-    <string name="move_to_top">Переместить вверх</string>
+    <string name="move_to_top">Переместить в начало</string>
     <string name="playback_error_message">Ошибка воспроизведения: %1$s</string>
     <string name="playback_unable_to_play_queued_track">Не удалось воспроизвести этот трек из очереди.</string>
     <string name="recognition_network_error">Не удалось подключиться к службе распознавания. Проверьте подключение к интернету и повторите попытку.</string>
@@ -2246,7 +2246,7 @@
     <string name="seek_seconds_addup">Прогрессивная перемотка</string>
     <string name="seek_seconds_addup_desc">Увеличивать шаг перемотки при каждом быстром нажатии</string>
     <string name="skip_silence_instant">Мгновенный пропуск тишины</string>
-    <string name="skip_silence_instant_desc">После 2 секунд тишины перематывает вперёд максимум на 15 секунд. Может пропускать тихие фрагменты.</string>
+    <string name="skip_silence_instant_desc">После 2 секунд тишины перематывает вперёд максимум на 15 секунд. Может пропускать тихие фрагменты.</string>
     <string name="token_login_sensitive_warning_generic">НИКОМУ не передавайте этот токен.</string>
     <string name="legacy_shuffle">Классический режим перемешивания треков</string>
     <string name="legacy_shuffle_desc">Устаревшее перемешивание ставит текущий трек первым, а также перемешивает уже прослушанные. Отключите эту опцию, чтобы перемешивать только следующие треки. Элементы с пометкой «Автомикс» или «Рекомендации» сохраняют свой порядок в обоих режимах.</string>
@@ -2348,15 +2348,15 @@
     </plurals>
     <string name="no_episode_description">Описание для этого выпуска отсутствует.</string>
     <plurals name="episode_duration_hours">
-        <item quantity="one">%1$d ч</item>
-        <item quantity="few">%1$d ч</item>
-        <item quantity="many">%1$d ч</item>
+        <item quantity="one">%1$d ч</item>
+        <item quantity="few">%1$d ч</item>
+        <item quantity="many">%1$d ч</item>
         <item quantity="other">%1$d ч</item>
     </plurals>
     <plurals name="episode_duration_minutes">
-        <item quantity="one">%1$d мин</item>
-        <item quantity="few">%1$d мин</item>
-        <item quantity="many">%1$d мин</item>
+        <item quantity="one">%1$d мин</item>
+        <item quantity="few">%1$d мин</item>
+        <item quantity="many">%1$d мин</item>
         <item quantity="other">%1$d мин</item>
     </plurals>
     <string name="device_connect_pair_hint">Чтобы подключить новое устройство, откройте раздел «Интеграции» в «Настройках».</string>
@@ -2396,12 +2396,12 @@
     <string name="density_very_compact">Очень компактный (65%)</string>
     <string name="density_ultra_compact">Сверхкомпактный (55%)</string>
     <string name="loudness_level">Уровень громкости</string>
-    <string name="loudness_level_aggressive">Агрессивный (-7 дБ)</string>
-    <string name="loudness_level_loud">Громкий (-11 дБ)</string>
-    <string name="loudness_level_balanced">Сбалансированный (-14 дБ)</string>
-    <string name="loudness_level_quiet">Тихий (-19 дБ)</string>
+    <string name="loudness_level_aggressive">Агрессивный (-7 дБ)</string>
+    <string name="loudness_level_loud">Громкий (-11 дБ)</string>
+    <string name="loudness_level_balanced">Сбалансированный (-14 дБ)</string>
+    <string name="loudness_level_quiet">Тихий (-19 дБ)</string>
     <string name="lyrics_share_limit">Вы можете выбрать до %1$d строк.</string>
-    <string name="lyrics_share_selected_count">%1$d / %2$d выбрано</string>
+    <string name="lyrics_share_selected_count">%1$d / %2$d выбрано</string>
     <string name="lyrics_share_text_size">Размер текста: %1$d%</string>
     <string name="lyrics_share_auto_fit">Вернуть автоматический размер</string>
     <string name="lyrics_share_content_scale">Масштаб содержимого: %1$d%</string>
@@ -2459,7 +2459,7 @@
     <string name="scrobble_login_failed">Не удалось войти</string>
     <string name="together">Together</string>
     <string name="equalizer_create_custom">Создать свой эквалайзер</string>
-    <string name="equalizer_band_gain">%1$s Гц · %2$s дБ</string>
+    <string name="equalizer_band_gain">%1$s Гц · %2$s дБ</string>
     <string name="api_key">Ключ API</string>
     <string name="credits">Благодарности</string>
     <string name="genre">Жанр</string>
@@ -2517,7 +2517,7 @@
     <string name="metroeq_preset_vocal">Вокал</string>
     <string name="metroeq">MetroEQ</string>
     <string name="metroeq_preset_rock">Рок</string>
-    <string name="metroeq_peak_reduction">Защита от перегрузки: %1$s дБ</string>
+    <string name="metroeq_peak_reduction">Защита от перегрузки: %1$s дБ</string>
     <string name="metroeq_save_as">Сохранить как</string>
     <string name="metroeq_preset_bass">Усиление низких частот</string>
     <string name="metroeq_presets">Пресеты</string>
@@ -2573,7 +2573,7 @@
     <string name="ai_translation_failed_credit">ИИ-перевод не удался: превышен лимит аккаунта или ключа</string>
     <string name="ai_translation_failed_rate">ИИ-перевод не удался: превышен лимит запросов</string>
     <string name="ai_translation_failed_daily">Достигнут ежедневный лимит бесплатных переводов. Попробуйте завтра или пополните баланс OpenRouter.</string>
-    <string name="ai_translation_failed_minute">Достигнут лимит бесплатных переводов. Подождите немного и повторите попытку.</string>
+    <string name="ai_translation_failed_minute">Достигнут лимит бесплатных переводов. Подождите минуту и повторите попытку.</string>
     <string name="ai_translation_failed_busy">ИИ-перевод не удался: бесплатные модели заняты</string>
     <string name="ai_translation_failed_model">ИИ-перевод не удался: модель недоступна</string>
     <string name="ai_translation_failed_network">ИИ-перевод не удался: соединение потеряно или истекло время ожидания</string>
@@ -2719,7 +2719,7 @@
     <string name="discord_presence_competing_in">Соревнуется в</string>
     <string name="discord_preview_edit_hint">Нажмите на строку в предпросмотре, чтобы изменить её</string>
     <string name="discord_time_left">Осталось %1$s</string>
-    <string name="discord_position_duration">%1$s / %2$s</string>
+    <string name="discord_position_duration">%1$s / %2$s</string>
     <string name="upload_date">Дата загрузки</string>
     <string name="dislikes">Отметки «Не нравится» (по оценке Return YouTube Dislike)</string>
     <string name="wrapped">Metrolist Wrapped</string>
