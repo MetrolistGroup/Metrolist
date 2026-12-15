@@ -2476,7 +2476,7 @@
     <string name="updates_share_apk_error">Nu s-a putut pregăti fișierul APK al aplicației pentru distribuire.</string>
     <string name="album_order_original">Ordinea originală a albumului</string>
     <plurals name="import_playlists_notice">
-        <item quantity="one">Se importă %1$s dintr-un playlist. Importul va continua în fundal și vei primi o notificare când se încheie.</item>
+        <item quantity="one">Se importă %1$s din %2$d playlist. Importul va continua în fundal și vei primi o notificare când se încheie.</item>
         <item quantity="few">Se importă %1$s din %2$d playlisturi. Importul va continua în fundal și vei primi o notificare când se încheie.</item>
         <item quantity="other">Se importă %1$s din %2$d de playlisturi. Importul va continua în fundal și vei primi o notificare când se încheie.</item>
     </plurals>
