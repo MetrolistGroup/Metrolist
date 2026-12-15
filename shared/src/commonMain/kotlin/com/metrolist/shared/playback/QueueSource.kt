@@ -19,3 +19,8 @@ fun SongItem.asManuallyAddedQueueItem(): SongItem =
                 ?.takeUnless(String::isRecommendationGeneratedQueueSource)
                 ?: QUEUE_SOURCE_ADDED_MANUALLY,
     )
+
+fun List<SongItem>.fromPlaylist(playlistId: String?): List<SongItem> {
+    val id = playlistId?.removePrefix("VL")?.takeIf(String::isNotBlank) ?: return this
+    return map { it.copy(queuePlaylistId = id) }
+}

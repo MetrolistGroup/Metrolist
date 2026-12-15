@@ -37,6 +37,7 @@ import com.metrolist.shared.model.isNonMusicalVideo
 import com.metrolist.shared.model.isVideoType
 import com.metrolist.shared.model.matchesSongQuery
 import com.metrolist.shared.playback.MusicQueueEntry
+import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.settings.ArtistNameAliases
 import com.metrolist.shared.settings.AutomotiveAutoPlaylist
 import com.metrolist.shared.settings.AutomotivePinnedPlaylist
@@ -1213,7 +1214,7 @@ internal class AutomotiveMediaLibrary(
                     } else {
                         emptyList()
                     }.let(::filterSongs)
-                if (songs.isNotEmpty()) return AutomotiveVoiceQueue(songs)
+                if (songs.isNotEmpty()) return AutomotiveVoiceQueue(songs.fromPlaylist(local.id))
             }
         }
         var voiceSongs: List<SongItem> = emptyList()
@@ -1581,7 +1582,7 @@ internal class AutomotiveMediaLibrary(
     private suspend fun remoteVoicePlaylist(id: String): AutomotiveVoiceQueue {
         if (!isNetworkConnected()) return AutomotiveVoiceQueue(playlistSongs(id, null).let(::filterSongs))
         val page = repository.getPlaylistPages(id, applyContentFilters = false).first { filterSongs(it.songs).isNotEmpty() || !it.hasMore }
-        return AutomotiveVoiceQueue(filterSongs(page.songs), page)
+        return AutomotiveVoiceQueue(filterSongs(page.songs).fromPlaylist(id), page)
     }
 
     suspend fun resolvePinnedPlaylist(mediaItem: MediaItem): AutomotivePinnedPlaylistQueue? {
@@ -1648,7 +1649,7 @@ internal class AutomotiveMediaLibrary(
         resolvePinnedPlaylist(mediaItem)?.let { pinned ->
             var page = pinned.playlistPage
             while (page?.hasMore == true) page = repository.continuePlaylistPage(page, applyContentFilters = false)
-            page?.songs?.let(::filterSongs) ?: pinned.songs
+            page?.songs?.let(::filterSongs)?.fromPlaylist(pinned.songs.firstOrNull()?.queuePlaylistId) ?: pinned.songs
         } ?: listOfNotNull(resolveSong(mediaItem))
 
     fun playableItem(song: SongItem): MediaItem = song(song)
@@ -1847,7 +1848,7 @@ internal class AutomotiveMediaLibrary(
                 .playlistSongs(playlistId)
                 .first()
                 .map { it.song.toSongItem() }
-        if (remoteId == null || !isNetworkConnected()) return stored
+        if (remoteId == null || !isNetworkConnected()) return stored.fromPlaylist(remoteId ?: playlistId)
         return try {
             loadRemotePlaylistSongs(remoteId, requiredCount, refresh)
         } catch (error: CancellationException) {
@@ -1859,7 +1860,7 @@ internal class AutomotiveMediaLibrary(
                 ?.toList()
                 .orEmpty()
                 .ifEmpty { stored }
-        }
+        }.fromPlaylist(remoteId)
     }
 
     private suspend fun autoPlaylistSongs(type: AutomotiveAutoPlaylist): List<SongItem> =
@@ -1989,7 +1990,7 @@ internal class AutomotiveMediaLibrary(
         ) {
             storedPlaylistSongs(stored.id, requiredCount, refresh)
         } else {
-            loadRemotePlaylistSongs(playlistId, requiredCount, refresh)
+            loadRemotePlaylistSongs(playlistId, requiredCount, refresh).fromPlaylist(playlistId)
         }
     }
 

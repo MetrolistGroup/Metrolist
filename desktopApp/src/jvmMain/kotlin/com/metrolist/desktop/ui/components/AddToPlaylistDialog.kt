@@ -48,13 +48,16 @@ import com.metrolist.shared.generated.resources.playlist_create_action
 import com.metrolist.shared.generated.resources.sign_in
 import com.metrolist.shared.generated.resources.sign_in_to_add_playlists
 import com.metrolist.shared.model.PlaylistItem
+import com.metrolist.shared.model.PlaylistPickerSort
 import com.metrolist.shared.model.exactSongCount
 import com.metrolist.shared.model.sortedForPlaylistPicker
 import com.metrolist.shared.playlist.PlaylistDestination
 import com.metrolist.shared.settings.HiddenLibraryItem
 import com.metrolist.shared.settings.HiddenLibraryItems
+import com.metrolist.shared.settings.LibraryContentSort
 import com.metrolist.shared.settings.LibraryFilterType
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.Dialog
 import com.metrolist.shared.ui.components.PlaylistChoice
@@ -83,11 +86,17 @@ fun AddToPlaylistDialog() {
     val sort = Settings.shared.playlistPickerSort
     val direction = Settings.shared.playlistPickerSortDirection
     val librarySorting = Settings.shared.librarySorting(LibraryFilterType.PLAYLISTS)
+    val lastPlays =
+        if (sort == PlaylistPickerSort.LIBRARY && librarySorting.sort == LibraryContentSort.RECENTLY_PLAYED) {
+            SongMetadataState.playlistLastPlays().orEmpty()
+        } else {
+            emptyMap()
+        }
     val manualOrder = Settings.shared.libraryManualOrder
     // Saved online playlists are not editable while signed out; they follow the selectable ones and only show membership.
     val readOnlyIds = remember(playlists) { playlists.filterNot(PlaylistItem::isEditable).mapTo(mutableSetOf()) { it.id } }
     val sortedPlaylists =
-        remember(playlists, sort, direction, librarySorting, manualOrder) {
+        remember(playlists, sort, direction, librarySorting, lastPlays, manualOrder) {
             val (selectable, readOnly) = playlists.partition(PlaylistItem::isEditable)
             listOf(selectable, readOnly).flatMap { group ->
                 group.sortedForPlaylistPicker(
@@ -100,6 +109,7 @@ fun AddToPlaylistDialog() {
                     id = { it.id },
                     librarySorting = librarySorting,
                     manualOrder = manualOrder,
+                    lastPlays = lastPlays,
                     playtime = { it.playtime },
                 )
             }

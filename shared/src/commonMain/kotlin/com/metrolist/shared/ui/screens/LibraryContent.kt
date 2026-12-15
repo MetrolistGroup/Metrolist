@@ -201,6 +201,7 @@ enum class LibrarySortType {
     MANUAL,
     MOST_PLAYED,
     LAST_USED,
+    RECENTLY_PLAYED,
 }
 
 @Immutable
@@ -369,7 +370,12 @@ fun LibraryContent(
             LibrarySortType.LAST_USED -> PlaylistSongSort.LAST_USED
             else -> null
         }
-    val playbackValues = SongMetadataState.playbackValues(playbackSort)
+    val playbackValues =
+        when {
+            effectiveSortType != LibrarySortType.RECENTLY_PLAYED -> SongMetadataState.playbackValues(playbackSort)
+            effectiveFilter == LibraryFilter.ALBUMS -> SongMetadataState.albumLastPlays()
+            else -> SongMetadataState.playlistLastPlays()
+        }
     val presentationInput =
         remember(
             contentItems,
@@ -1065,6 +1071,10 @@ private fun LibrarySortType.isAvailableFor(filter: LibraryFilter?): Boolean =
             filter == LibraryFilter.LIKED
         }
 
+        LibrarySortType.RECENTLY_PLAYED -> {
+            filter in setOf(LibraryFilter.ALBUMS, LibraryFilter.PLAYLISTS)
+        }
+
         else -> {
             true
         }
@@ -1344,6 +1354,10 @@ internal fun sortLibraryItems(
             items.sortedByLibraryMetadata(direction) { playbackValues[it.id] }
         }
 
+        LibrarySortType.RECENTLY_PLAYED -> {
+            items.sortedByLibraryMetadata(direction) { playbackValues[if (it is PlaylistItem) it.id.removePrefix("VL") else it.id] }
+        }
+
         LibrarySortType.MANUAL -> {
             orderLibraryItems(items, manualOrder)
         }
@@ -1375,6 +1389,7 @@ internal val LibrarySortType.defaultDirection: SortDirection
                 LibrarySortType.DOWNLOADED,
                 LibrarySortType.MOST_PLAYED,
                 LibrarySortType.LAST_USED,
+                LibrarySortType.RECENTLY_PLAYED,
             )
         ) {
             SortDirection.DESCENDING

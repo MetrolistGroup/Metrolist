@@ -813,6 +813,21 @@ internal fun MusicDatabase.lastPlayTimes(): Flow<Map<String, Long>> =
         dao().lastPlays(query).associate { it.id to it.playedAt }
     }
 
+internal fun MusicDatabase.albumLastPlayTimes(): Flow<Map<String, Long>> =
+    visibleSongStats(
+        select = "SELECT e.songId, MAX(e.timestamp) AS playedAt",
+        changes = combine(historyChanges(), invalidationTracker.createFlow("song_album_map")) { _, _ -> Unit },
+    ) { latest ->
+        val query =
+            RoomRawQuery(
+                "SELECT m.albumId AS id, MAX(l.playedAt) AS playedAt FROM (${latest.sql}) l JOIN " +
+                    "(SELECT id AS songId, albumId FROM song WHERE albumId IS NOT NULL " +
+                    "UNION ALL SELECT songId, albumId FROM song_album_map) m ON m.songId = l.songId GROUP BY m.albumId",
+                latest.getBindingFunction(),
+            )
+        dao().lastPlays(query).associate { it.id to it.playedAt }
+    }
+
 internal fun MusicDatabase.visiblePlayCounts(): Flow<Map<String, Long>> =
     visibleSongStats(
         select = "SELECT e.songId, MAX(SUM(e.source != 'YOUTUBE'), SUM(e.source = 'YOUTUBE')) AS dailyCount",
@@ -829,10 +844,11 @@ internal fun MusicDatabase.visiblePlayCounts(): Flow<Map<String, Long>> =
 private fun MusicDatabase.visibleSongStats(
     select: String,
     groupBy: String = "e.songId",
+    changes: Flow<Unit> = historyChanges(includeSongMetadata = false),
     read: suspend (RoomRawQuery) -> Map<String, Long>,
 ): Flow<Map<String, Long>> =
     combine(
-        historyChanges(includeSongMetadata = false),
+        changes,
         GlobalYouTubeRepository.instance.sessionFlow,
         snapshotFlow { Settings.shared.ytmSync && !Settings.shared.pauseListenHistory },
     ) { _, _, _ ->
@@ -847,6 +863,22 @@ private fun MusicDatabase.visibleSongStats(
                     suffixArgs = listOf(visibleHistoryAccountKey()),
                 ),
             )
+        }
+    }
+
+internal fun MusicDatabase.playlistLastPlayTimes(): Flow<Map<String, Long>> =
+    historyChanges(includeSongMetadata = false).map {
+        withHistoryStatExclusions {
+            dao()
+                .lastPlays(
+                    historyStatsQuery(
+                        "SELECT e.playlistId AS id, MAX(e.timestamp) AS playedAt",
+                        Long.MIN_VALUE,
+                        Long.MAX_VALUE,
+                        true,
+                        "AND e.source = 'LOCAL' AND e.playlistId IS NOT NULL GROUP BY e.playlistId",
+                    ),
+                ).associate { it.id to it.playedAt }
         }
     }
 

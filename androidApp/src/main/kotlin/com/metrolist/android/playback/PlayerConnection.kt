@@ -39,6 +39,7 @@ import com.metrolist.shared.playback.QUEUE_SOURCE_ADDED_MANUALLY
 import com.metrolist.shared.playback.QueueRemoval
 import com.metrolist.shared.playback.SleepTimerState
 import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
+import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.playback.isRecommendationGeneratedQueueSource
 import com.metrolist.shared.playback.isRecommendedQueueSource
 import com.metrolist.shared.playback.shouldPlayAfterSongChange
@@ -908,7 +909,7 @@ class PlayerConnection(
         playlistId: String,
         title: String,
         shuffle: Boolean = false,
-    ) = playPagedCollection(title, shuffle) {
+    ) = playPagedCollection(title, shuffle, playlistId) {
         GlobalYouTubeRepository.instance.run {
             val page = getPlaylistPlaybackPage(playlistId)
             if (shuffle) completePlaylistPage(page, applyContentFilters = false) else page
@@ -926,7 +927,7 @@ class PlayerConnection(
         playNext: Boolean,
     ) = queueCollection(playNext) {
         GlobalYouTubeRepository.instance.run {
-            completePlaylistPage(getPlaylistPlaybackPage(playlistId), applyContentFilters = false).songs
+            completePlaylistPage(getPlaylistPlaybackPage(playlistId), applyContentFilters = false).songs.fromPlaylist(playlistId)
         }
     }
 
@@ -963,6 +964,7 @@ class PlayerConnection(
     private fun playPagedCollection(
         title: String,
         shuffle: Boolean,
+        playlistId: String? = null,
         load: suspend () -> PlaylistPage?,
     ) {
         val generation = reserveExplicitPlaybackGeneration()
@@ -979,7 +981,12 @@ class PlayerConnection(
                         }
                     if (generation != explicitPlaybackGeneration) return@launch
                     playlistRequestJob = null
-                    val songs = page?.songs?.let(BlockedContent::filterPlayableSongs).orEmpty()
+                    val songs =
+                        page
+                            ?.songs
+                            ?.let(BlockedContent::filterPlayableSongs)
+                            .orEmpty()
+                            .fromPlaylist(playlistId)
                     if (songs.isEmpty()) {
                         Toast.makeText(context, getString(Res.string.playlist_unavailable), Toast.LENGTH_SHORT).show()
                     } else if (shuffle) {
@@ -1082,7 +1089,7 @@ class PlayerConnection(
                             playlistRequestJob = null
                             val additions = BlockedContent.filterPlayableSongs(complete.songs.drop(playlistPage.songs.size))
                             playQueue(
-                                songs + additions,
+                                songs + additions.fromPlaylist(songs.firstOrNull()?.queuePlaylistId),
                                 startIndex,
                                 queueTitle,
                                 finite,

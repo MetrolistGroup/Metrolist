@@ -13,6 +13,7 @@ import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.db.refreshHistoryPlaylist
 import com.metrolist.shared.model.BuiltinPlaylist
+import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.state.SongLikeState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -120,6 +121,7 @@ class WidgetActionReceiver : BroadcastReceiver() {
                                             .playlistSongs(id)
                                             .first()
                                             .map { it.song.toSongItem() }
+                                            .fromPlaylist(id)
                                     } else {
                                         emptyList()
                                     }

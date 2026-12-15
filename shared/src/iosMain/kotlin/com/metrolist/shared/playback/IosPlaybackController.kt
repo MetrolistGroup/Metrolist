@@ -3025,6 +3025,7 @@ internal class IosPlaybackController(
                         playTime = playTimeMs,
                         source = "LOCAL",
                         utcOffsetMinutes = utcOffsetMinutes,
+                        playlistId = song.queuePlaylistId,
                     ),
                 )
             }

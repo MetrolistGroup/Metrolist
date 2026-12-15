@@ -281,6 +281,8 @@ Library filter chips are Tracks, Playlists, Artists, Albums, Podcasts, Downloade
 
 Library observes database changes only while Library or a history playlist is visible and the host lifecycle is started. Returning to Library reloads saved items and aggregates. Opening or playing a history playlist refreshes its period first.
 
+Library's Recently played sort uses the latest visible play of an album track. For playlists it uses only plays recorded from that playlist. Schema 72 adds a nullable playlist ID to each history event. Older events have no playlist origin. Clearing history also clears those rankings.
+
 Library measures its list/grid switcher before the flexible sort and search controls, so long sort labels ellipsize. Desktop Display density uses the same saved column count as Appearance and Android pinch resizing. Downloaded collections place queue status and the playlist filter above the sort/search row. Playlist, album and Library search keep separate scroll states, so clearing a query restores the unfiltered position.
 
 Library Custom sort uses a drag handle over grid artwork or at the end of list rows. Holding elsewhere opens the context menu. Tapping the handle opens movement commands for keyboard, TV and screen readers. The saved order preserves hidden items and other categories; search results and automatic shortcuts cannot be reordered.
@@ -303,7 +305,7 @@ Android playlist removals publish the remaining occurrences before refreshing re
 
 Android, desktop and iOS share the add-to-playlist workflow. Before closing, the picker asks about each known duplicate in each playlist. **Add anyway** and **Skip** apply to one occurrence. **Skip all** skips the remaining duplicates across all selected playlists. Saves run in the background in batches of up to 100 songs per playlist. Offline, the app queues new songs for saved YouTube playlists, but extra copies require an online sync. **Retry** resumes unfinished work without resending confirmed additions.
 
-All add-to-playlist pickers share a sort preference independent of library sorting: name, date added, last updated or song count, either direction. Missing metadata sorts last.
+Add-to-playlist pickers default to the Library playlist order, including Recently played. You can also choose manual order or sort by name, date added, last updated or song count in either direction. Missing metadata sorts last.
 
 Playlist membership lookups and complete playlist loads share an account-bound five-minute cache. Acknowledged adds update it without extending expiry; removals, copies and failed edits invalidate it. Offline or incomplete results cannot establish that a song is absent. Local additions commit at most 100 songs at a time and report each committed prefix. Appends use the highest stored position, so gaps are valid.
 

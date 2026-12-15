@@ -137,6 +137,7 @@ import com.metrolist.shared.model.playlistOccurrenceKey
 import com.metrolist.shared.model.preparePlaylistPresentation
 import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.model.sortedForPlaylist
+import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.playlist.PlaylistPartiallyUpdatedException
 import com.metrolist.shared.settings.HiddenLibraryItems
 import com.metrolist.shared.settings.SavedPlaylistSongSorting
@@ -536,7 +537,13 @@ fun PlaylistScreen(
         ) {
             if (displayedSongs.isNotEmpty()) {
                 playerConnection
-                    ?.playQueue(displayedSongs, index ?: 0, title, finite = true, playlistPage = page.takeIf { searchQuery.isBlank() })
+                    ?.playQueue(
+                        displayedSongs.fromPlaylist(playlistId),
+                        index ?: 0,
+                        title,
+                        finite = true,
+                        playlistPage = page.takeIf { searchQuery.isBlank() },
+                    )
             }
             return
         }
@@ -554,7 +561,13 @@ fun PlaylistScreen(
             val startIndex = song?.let { queue.indexOfPlaylistOccurrence(it) } ?: 0
             if (startIndex in queue.indices && generation == playerConnection.explicitPlaybackGeneration) {
                 playerConnection
-                    .playQueue(queue, startIndex, title, finite = true, playlistPage = playbackPage.takeIf { options.query.isBlank() })
+                    .playQueue(
+                        queue.fromPlaylist(playlistId),
+                        startIndex,
+                        title,
+                        finite = true,
+                        playlistPage = playbackPage.takeIf { options.query.isBlank() },
+                    )
             }
         }
     }
@@ -576,7 +589,7 @@ fun PlaylistScreen(
                     ).songs
                 }
             if (queue.isNotEmpty() && generation == playerConnection.explicitPlaybackGeneration) {
-                playerConnection.shuffleQueue(queue, title, finite = true)
+                playerConnection.shuffleQueue(queue.fromPlaylist(playlistId), title, finite = true)
             }
         }
     }
@@ -690,13 +703,13 @@ fun PlaylistScreen(
         SongSelectionControls(
             selectedCount = selectedSongs.size,
             selectedSongs = selectedSongs,
-            onPlay = { playerConnection?.playQueue(selectedSongs, 0, playlistInfo?.title, finite = true) },
-            onShuffle = { playerConnection?.shuffleQueue(selectedSongs, playlistInfo?.title, finite = true) },
+            onPlay = { playerConnection?.playQueue(selectedSongs.fromPlaylist(playlistId), 0, playlistInfo?.title, finite = true) },
+            onShuffle = { playerConnection?.shuffleQueue(selectedSongs.fromPlaylist(playlistId), playlistInfo?.title, finite = true) },
             allSelected = selection.allSelected(displayedKeys),
             onDone = selection::exit,
             onSelectAll = { selection.toggleAll(displayedKeys) },
-            onPlayNext = { playerConnection?.addToQueue(selectedSongs, playNext = true) },
-            onAddToQueue = { playerConnection?.addToQueue(selectedSongs) },
+            onPlayNext = { playerConnection?.addToQueue(selectedSongs.fromPlaylist(playlistId), playNext = true) },
+            onAddToQueue = { playerConnection?.addToQueue(selectedSongs.fromPlaylist(playlistId)) },
             onDownload = { downloadSongs(selectedSongs) },
             onAddToPlaylist = { addToPlaylist(selectedSongs) },
             onRemove =
@@ -1077,7 +1090,7 @@ fun PlaylistScreen(
                                     sortDirection,
                                     playbackValues = SongMetadataState.playbackValuesSnapshot(sortType),
                                 ).filterForPlaylistSearch(searchQuery)
-                                .let { playerConnection?.addToQueue(it, playNext = true) }
+                                .let { playerConnection?.addToQueue(it.fromPlaylist(playlistId), playNext = true) }
                         }
                     },
                     onAddToQueue = {
@@ -1088,7 +1101,7 @@ fun PlaylistScreen(
                                     sortDirection,
                                     playbackValues = SongMetadataState.playbackValuesSnapshot(sortType),
                                 ).filterForPlaylistSearch(searchQuery)
-                                .let { playerConnection?.addToQueue(it) }
+                                .let { playerConnection?.addToQueue(it.fromPlaylist(playlistId)) }
                         }
                     },
                     onRename =

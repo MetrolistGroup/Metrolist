@@ -477,6 +477,7 @@ suspend fun MusicDatabase.recordHistoryPlay(
                     remoteAccountKey = remoteAccountKey,
                     remoteOrder = remoteOrder,
                     utcOffsetMinutes = utcOffsetMinutes,
+                    playlistId = song.queuePlaylistId.takeIf { source == "LOCAL" },
                 ),
             )
         if (id > 0) {

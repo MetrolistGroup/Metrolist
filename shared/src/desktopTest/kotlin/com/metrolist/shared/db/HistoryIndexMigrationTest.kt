@@ -41,6 +41,7 @@ class HistoryIndexMigrationTest {
                 exec("ALTER TABLE lyrics DROP COLUMN isUserSelected")
                 exec("ALTER TABLE playlist_song_map DROP COLUMN pendingAccountKey")
                 exec("ALTER TABLE event DROP COLUMN utcOffsetMinutes")
+                exec("ALTER TABLE event DROP COLUMN playlistId")
                 exec("DROP INDEX index_playlist_importSourceId")
                 exec("ALTER TABLE playlist DROP COLUMN importSourceId")
                 exec("DROP INDEX index_playlist_browseId")
