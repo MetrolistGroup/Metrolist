@@ -425,7 +425,7 @@
     <string name="uploaded_playlist_name">अपलोड किए गए</string>
     <string name="prompt_continue_playback">प्लेबैक जारी रखने से पहले पूछें</string>
     <string name="continue_playback_title">क्या प्लेबैक जारी रखें?</string>
-    <string name="continue_playback_message">क्या "%1$s" का प्लेबैक जारी रखें?</string>
+    <string name="continue_playback_message">क्या “%1$s” का प्लेबैक जारी रखें?</string>
     <string name="yes">हाँ</string>
     <string name="no">नहीं</string>
     <string name="voice_search">आवाज़ से सर्च</string>
@@ -846,7 +846,7 @@
     <string name="import_error_empty_playlist">प्लेलिस्ट में इम्पोर्ट करने लायक कोई गाना नहीं है।</string>
     <string name="import_error_load_failed">प्लेलिस्ट लोड करने में विफलता: %1$s</string>
     <string name="import_duplicate_playlist_title">प्लेलिस्ट पहले से मौजूद है</string>
-    <string name="import_duplicate_playlist_message">"%1$s" नाम की प्लेलिस्ट पहले से मौजूद है और उसमें %2$d गाने हैं। फिर भी इम्पोर्ट करें?</string>
+    <string name="import_duplicate_playlist_message">“%1$s” नाम की प्लेलिस्ट पहले से मौजूद है और उसमें %2$d गाने हैं। फिर भी इम्पोर्ट करें?</string>
     <string name="import_duplicate_playlist_import_anyway">फिर भी आयात करें</string>
     <string name="import_duplicate_playlist_skip">छोड़ें</string>
     <string name="import_error_youtube_dedicated_flow">YouTube प्लेलिस्ट को समर्पित YouTube आयात प्रक्रिया के माध्यम से आयात किया जाना चाहिए</string>
@@ -1015,7 +1015,7 @@
     <string name="search_load_more_failed">और नतीजे लोड नहीं हो सके।</string>
     <string name="discord_error_gateway_configuration">Discord ने कनेक्शन कॉन्फ़िगरेशन अस्वीकार कर दिया। फिर से कोशिश करने से पहले Metrolist अपडेट करें।</string>
     <string name="discord_preview_buttons_adjusted">Discord बटनों के लंबे लेबल छोटे करता है और बहुत लंबे लिंक वाले बटन हटा देता है। इस पूर्वावलोकन में वे बटन दिखते हैं जो भेजे जाएँगे।</string>
-    <string name="discord_presence_status_warning">Rich Presence चालू होने पर Discord को ऑनलाइन स्थिति भेजी जाती है। इससे "अदृश्य" या "परेशान न करें" की स्थिति बदल सकती है, तब भी जब प्लेबैक रुक जाए।</string>
+    <string name="discord_presence_status_warning">Rich Presence चालू होने पर Discord को ऑनलाइन स्थिति भेजी जाती है। इससे “अदृश्य” या “परेशान न करें” की स्थिति बदल सकती है, तब भी जब प्लेबैक रुक जाए।</string>
     <string name="discord_refresh_queued">उपस्थिति रीफ़्रेश करने का अनुरोध कतार में है।</string>
     <string name="metroeq_delete_profile_confirm">सहेजी गई प्रोफ़ाइल “%1$s” मिटाएँ?</string>
     <string name="metroeq_switch_profile_confirm">प्रोफ़ाइल बदलने से पहले अपने बदलाव सहेजें?</string>
@@ -1227,7 +1227,7 @@
     <string name="settings_discord_activity_type_summary">चुनें कि Discord आपकी संगीत गतिविधि को कैसे बताएगा</string>
     <string name="settings_discord_activity_name_summary">Discord पर गतिविधि के प्रकार के साथ दिखने वाला नाम</string>
     <string name="settings_discord_link_button_summary">अपनी Discord प्रोफ़ाइल पर लिंक वाला बटन दिखाएँ</string>
-    <string name="settings_quick_add_summary">Android Auto में "प्लेलिस्ट में जोड़ें" बटन के लिए प्लेलिस्ट</string>
+    <string name="settings_quick_add_summary">Android Auto में “प्लेलिस्ट में जोड़ें” बटन के लिए प्लेलिस्ट</string>
     <string name="settings_room_server_summary">कमरे के सदस्यों को जोड़ने वाला सर्वर चुनें</string>
     <string name="settings_room_blocks_summary">वे लोग जिन्हें आपने अपने कमरों में शामिल होने से रोका है</string>
     <string name="settings_room_help_summary">कमरे के कोड, होस्ट के कंट्रोल और गानों के सुझाव</string>
@@ -1547,12 +1547,12 @@
     <string name="download_filter_in_playlist">प्लेलिस्ट में है</string>
     <string name="rename">नाम बदलें</string>
     <string name="menu_mute">म्यूट करें</string>
-    <string name="unblock_artist_message">"%1$s" को फिर से कतारों, सुझावों और आँकड़ों में शामिल करें?</string>
+    <string name="unblock_artist_message">“%1$s” को फिर से कतारों, सुझावों और आँकड़ों में शामिल करें?</string>
     <string name="total_views">कुल व्यू</string>
     <string name="lyrics_romanization_detect_cyrillic_per_line_description">ऐसे गानों के लिए उपयोगी जिनमें कई सिरिलिक भाषाएँ हैं</string>
     <string name="listen_together_server_name">सर्वर का नाम</string>
     <string name="lyrics_plus_lighter_desc">लिक्विड बैकग्राउंड पर प्लस लाइटर ब्लेंडिंग से लिरिक्स की चमक बढ़ाएँ</string>
-    <string name="export_as_format">"%1$s" के तौर पर एक्सपोर्ट करें</string>
+    <string name="export_as_format">“%1$s” के तौर पर एक्सपोर्ट करें</string>
     <string name="statistics_share">सुनने के आँकड़े शेयर करें</string>
     <string name="recognition_no_match_message">हम इस गाने को पहचान नहीं सके।</string>
     <string name="settings_localization">भाषा और क्षेत्र</string>
@@ -1656,7 +1656,7 @@
     <string name="settings_open_log_folder">लॉग फ़ोल्डर खोलें</string>
     <string name="share_album">एल्बम शेयर करें</string>
     <string name="episode_actions">एपिसोड के विकल्प</string>
-    <string name="import_notification_partial">"%2$s" में %1$d गाने इम्पोर्ट हुए (%3$d नहीं मिले)</string>
+    <string name="import_notification_partial">“%2$s” में %1$d गाने इम्पोर्ट हुए (%3$d नहीं मिले)</string>
     <string name="video_stats_mv_source">म्यूज़िक वीडियो का स्रोत</string>
     <string name="audio_boost">प्रीऐम्प</string>
     <string name="ai_setup_daily_hint">कल कोशिश करें या मुफ़्त अनुरोधों की रोज़ की सीमा बढ़ाने के लिए OpenRouter में क्रेडिट जोड़ें। मॉडल बदलने पर भी यह सीमा लागू रहेगी।</string>
@@ -1702,7 +1702,7 @@
     <string name="recognition_match_found">गाना मिल गया</string>
     <string name="density_large">बड़ा (125%)</string>
     <string name="skip_silence_desc">गानों के खामोश हिस्से तेज़ी से आगे बढ़ाएँ</string>
-    <string name="hide_recent_searches">"हाल की खोजों से" छिपाएँ</string>
+    <string name="hide_recent_searches">“हाल की खोजों से” छिपाएँ</string>
     <string name="audio_track_playback_params_description">प्लेबैक की रफ़्तार के लिए Android का AudioTrack इस्तेमाल करें। पिच बदलने के लिए ऐप अपने आप सॉफ़्टवेयर प्रोसेसिंग पर चला जाता है। यह सेटिंग लागू करने के लिए ऐप रीस्टार्ट करें।</string>
     <string name="remove_from_saved_episodes">सेव किए गए एपिसोड से हटाएँ</string>
     <string name="lyrics_plus_lighter">प्लस लाइटर</string>
@@ -1869,7 +1869,7 @@
     <string name="settings_reset_to_default">डिफ़ॉल्ट पर रीसेट करें</string>
     <string name="apple_music_session_sign_in">जारी रखने के लिए ऊपर की विंडो में अपनी Apple ID से साइन इन करें।</string>
     <string name="statistics_overview">एक नज़र में</string>
-    <string name="import_notification_success">"%2$s" में %1$d गाने इम्पोर्ट हुए</string>
+    <string name="import_notification_success">“%2$s” में %1$d गाने इम्पोर्ट हुए</string>
     <string name="clear_image_cache_dialog">कैश में मौजूद सभी तस्वीरें मिटाएँ?</string>
     <string name="pause_music_when_media_is_muted">मीडिया म्यूट होने पर रोकें</string>
     <string name="import_paste_amazon_prompt">Amazon Music का लिंक पेस्ट करें</string>
@@ -1883,7 +1883,7 @@
     <string name="playback_error_explicit_sign_in">अश्लील सामग्री वाला यह ट्रैक चलाने के लिए YouTube Music में साइन इन करें।</string>
     <string name="lyrics_editor_save_error">आपके लिरिक्स सेव नहीं हो सके। एडिटर छोड़ने से पहले फिर कोशिश करें।</string>
     <string name="no_provider_results_found">किसी प्रदाता से कोई नतीजा नहीं मिला</string>
-    <string name="device_connect_default_device_description">इस पेयर किए गए डिवाइस के कनेक्ट होने पर इसी पर प्लेबैक शुरू करें। डिफ़ॉल्ट हटाने के लिए "कोई नहीं" चुनें।</string>
+    <string name="device_connect_default_device_description">इस पेयर किए गए डिवाइस के कनेक्ट होने पर इसी पर प्लेबैक शुरू करें। डिफ़ॉल्ट हटाने के लिए “कोई नहीं” चुनें।</string>
     <string name="import_deezer_selected_count">%1$d चुने गए</string>
     <string name="token_login_saving">टोकन का सत्यापन हो रहा है…</string>
     <string name="downloaded">डाउनलोड किया गया</string>
@@ -1904,7 +1904,7 @@
     <string name="no_playable_items">चलाने लायक कोई आइटम नहीं मिला</string>
     <string name="density_slightly_large">थोड़ा बड़ा (115%)</string>
     <string name="ai_setup_browser_failed">ब्राउज़र नहीं खुल सका। फिर कोशिश करें।</string>
-    <string name="ai_setup_verify_description">"हो गया" दबाने पर आपके चुने मुफ़्त मॉडल को एक छोटा नमूना भेजा जाएगा। जाँच सफल होने के बाद ही अनुवाद चालू होगा।</string>
+    <string name="ai_setup_verify_description">“हो गया” दबाने पर आपके चुने मुफ़्त मॉडल को एक छोटा नमूना भेजा जाएगा। जाँच सफल होने के बाद ही अनुवाद चालू होगा।</string>
     <string name="account_keyring_required">आपका अकाउंट बहाल करने के लिए Metrolist को सिस्टम की कीरिंग का ऐक्सेस चाहिए। कीरिंग अनलॉक करें। Metrolist अपने आप फिर कोशिश करेगा।</string>
     <string name="menu_repeat">दोहराएँ</string>
     <string name="lyrics_editor_import">JSON या LRC इम्पोर्ट/पेस्ट करें</string>
@@ -1962,7 +1962,7 @@
     <string name="thumbnail">थंबनेल</string>
     <string name="import_connect_amazon_music_account">Amazon Music अकाउंट से साइन इन करें</string>
     <string name="hidden_library_items">लाइब्रेरी के छिपाए गए आइटम</string>
-    <string name="tempo_pitch_delete_preset">"%1$s" प्रीसेट मिटाएँ?</string>
+    <string name="tempo_pitch_delete_preset">“%1$s” प्रीसेट मिटाएँ?</string>
     <string name="discord_activity_watching">देख रहे हैं</string>
     <string name="server_logs">सर्वर के लॉग</string>
     <string name="import_connect_deezer_account">Deezer अकाउंट से साइन इन करें</string>
@@ -2180,7 +2180,7 @@
     <string name="ai_translation_failed_credit">AI अनुवाद विफल रहा: अकाउंट या कुंजी की क्रेडिट सीमा पूरी हो गई है</string>
     <string name="more_lyrics_options">लिरिक्स के अन्य विकल्प</string>
     <string name="ai_translation_failed_rate">AI अनुवाद विफल रहा: अनुरोधों की सीमा पूरी हो गई है</string>
-    <string name="import_notification_in_progress">"%1$s" इम्पोर्ट हो रहा है</string>
+    <string name="import_notification_in_progress">“%1$s” इम्पोर्ट हो रहा है</string>
     <string name="join_room">रूम में शामिल हों</string>
     <string name="clear_search">खोज साफ़ करें</string>
     <string name="enable_song_cache">गानों का कैश</string>
@@ -2243,7 +2243,7 @@
     <string name="media_details">मीडिया का विवरण</string>
     <string name="album_save_to_account">YouTube Music में सेव करें</string>
     <string name="channel_switch_browse_hint">YouTube Music पेज पर प्रोफ़ाइल फ़ोटो का मेन्यू खोलें और अपना चैनल चुनें, फिर %1$s चुनें।</string>
-    <string name="restore_hidden_item_message">"%1$s" फिर दिखाएँ?</string>
+    <string name="restore_hidden_item_message">“%1$s” फिर दिखाएँ?</string>
     <string name="devtools_render_backend">रेंडरिंग बैकएंड</string>
     <string name="video_stats_current_fps">मौजूदा FPS</string>
     <string name="drag_to_reorder_x">%1$s का क्रम बदलने के लिए खींचें</string>
@@ -2369,7 +2369,7 @@
     <string name="lyrics_text_color">लिरिक्स का रंग</string>
     <string name="hide_queue">कतार छिपाएँ</string>
     <string name="uploaded_songs_empty_hint">YouTube Music पर आप जो गाने अपलोड करेंगे वे यहाँ दिखेंगे।</string>
-    <string name="import_notification_failed">"%1$s" इम्पोर्ट नहीं हो सका: %2$s</string>
+    <string name="import_notification_failed">“%1$s” इम्पोर्ट नहीं हो सका: %2$s</string>
     <string name="change_folder">फ़ोल्डर बदलें</string>
     <string name="tempo_pitch_presets">सेव किए गए प्रीसेट</string>
     <string name="tray_unknown">अज्ञात</string>
@@ -2471,7 +2471,7 @@
     <string name="support_prompt_title">ऐप पसंद आ रहा है?</string>
     <string name="support_prompt_message">Metrolist के विकास में योगदान देने के लिए इसके डेवलपर की मदद करें। किसी का सहायता पेज खोलने के लिए उसके नाम पर टैप करें।</string>
     <string name="support_prompt_never_show">इसे फिर कभी न दिखाएँ</string>
-    <string name="discord_activity_sharing_hint">अगर दूसरों को आपका संगीत नहीं दिख रहा है, तो इस अकाउंट की Discord सेटिंग में "मेरी गतिविधि शेयर करें" की जाँच करें।</string>
+    <string name="discord_activity_sharing_hint">अगर दूसरों को आपका संगीत नहीं दिख रहा है, तो इस अकाउंट की Discord सेटिंग में “मेरी गतिविधि शेयर करें” की जाँच करें।</string>
     <string name="discord_browsing">ब्राउज़िंग</string>
     <string name="metro_easter_egg_enabled">🚇 मेट्रो में आपका स्वागत है! प्लेटफ़ॉर्म और ट्रेन के बीच की दूरी का ध्यान रखें।</string>
     <string name="metro_easter_egg_disabled">मेट्रो मोड बंद है</string>
@@ -2986,4 +2986,12 @@
     <string name="car_lights_send_now">अभी रंग भेजें</string>
     <string name="car_lights_send_now_description">मौजूदा थीम के रंग फिर भेजें</string>
     <string name="linux_audio_legacy_fallback">Linux पर Metrolist ऑडियो के लिए PipeWire इस्तेमाल करता है। PipeWire उपलब्ध नहीं है, इसलिए प्लेबैक के लिए पुराना ऑडियो आउटपुट इस्तेमाल हो रहा है। PulseAudio के उपयोगकर्ता सुनना जारी रख सकते हैं या PipeWire पर जा सकते हैं।</string>
+    <plurals name="import_playlists_notice">
+        <item quantity="zero">جارٍ استيراد %1$s من %2$d قائمة تشغيل. سيجري الاستيراد في الخلفية وستتلقّى إشعارًا عند اكتماله.</item>
+        <item quantity="one">%2$d प्लेलिस्ट से %1$s का इम्पोर्ट जारी है। इम्पोर्ट बैकग्राउंड में चलेगा और पूरा होने पर आपको सूचना मिलेगी।</item>
+        <item quantity="two">Uvažanje iz %2$d seznamov predvajanja: %1$s. Uvoz bo potekal v ozadju. Ko bo končan, boste prejeli obvestilo.</item>
+        <item quantity="few">Importuojama: %1$s iš %2$d grojaraščių. Importavimas vyks fone. Jam pasibaigus gausite pranešimą.</item>
+        <item quantity="many">A importar %1$s de %2$d listas de reprodução. A importação será feita em segundo plano e receberás uma notificação quando terminar.</item>
+        <item quantity="other">%2$d प्लेलिस्ट से %1$s का इम्पोर्ट जारी है। इम्पोर्ट बैकग्राउंड में चलेगा और पूरा होने पर आपको सूचना मिलेगी।</item>
+    </plurals>
 </resources>
