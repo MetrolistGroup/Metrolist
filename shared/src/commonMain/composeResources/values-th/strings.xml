@@ -979,7 +979,7 @@
         <item quantity="many">Імпортовано %1$d треків</item>
         <item quantity="other">นำเข้าแล้ว %1$d เพลง</item>
     </plurals>
-    <string name="export_as_format">ส่งออกเป็น "%1$s"</string>
+    <string name="export_as_format">ส่งออกเป็น “%1$s”</string>
     <string name="statistics_share">แชร์สถิติการฟัง</string>
     <string name="recognition_no_match_message">เราระบุเพลงนี้ไม่ได้</string>
     <string name="backup_restore_import_desc">กู้คืนข้อมูลสำรองของ Metrolist แอปจะเริ่มใหม่เมื่อกู้คืนสำเร็จ</string>
@@ -1140,7 +1140,7 @@
     <string name="spotify_import_canceled">ยกเลิกการนำเข้าจาก Spotify หลังจากดำเนินการไปแล้ว %1$d จาก %2$d เพลย์ลิสต์</string>
     <string name="hide_non_musical_videos_desc">แสดงมิวสิกวิดีโออย่างเป็นทางการและซ่อนวิดีโออื่น เช่น วิดีโอบล็อกและตัวอย่างภาพยนตร์</string>
     <string name="clear_recent_from_searches_question">ล้างเพลงออกจากการค้นหาล่าสุดไหม</string>
-    <string name="import_notification_partial">นำเข้า %1$d เพลงลงใน "%2$s" แล้ว (ไม่พบ %3$d เพลง)</string>
+    <string name="import_notification_partial">นำเข้า %1$d เพลงลงใน “%2$s” แล้ว (ไม่พบ %3$d เพลง)</string>
     <string name="video_stats_mv_source">แหล่งที่มาของมิวสิกวิดีโอ</string>
     <string name="audio_boost">ปรีแอมป์</string>
     <string name="ai_setup_daily_hint">ลองใหม่พรุ่งนี้หรือเติมเครดิตใน OpenRouter เพื่อเพิ่มขีดจำกัดการใช้งานฟรีรายวัน แม้เปลี่ยนโมเดลก็ยังใช้ขีดจำกัดเดิม</string>
@@ -1172,7 +1172,7 @@
     <string name="restore_in_progress">กำลังกู้คืนข้อมูลสำรอง…\nMetrolist จะเริ่มใหม่โดยอัตโนมัติ</string>
     <string name="menu_select_all">เลือกทั้งหมด</string>
     <string name="listen_together_pending_suggestions">เพลงแนะนำที่รออนุมัติ</string>
-    <string name="import_duplicate_playlist_message">มีเพลย์ลิสต์ชื่อ "%1$s" อยู่แล้วและมี %2$d เพลง ยังต้องการนำเข้าไหม</string>
+    <string name="import_duplicate_playlist_message">มีเพลย์ลิสต์ชื่อ “%1$s” อยู่แล้วและมี %2$d เพลง ยังต้องการนำเข้าไหม</string>
     <string name="devtools_render_backend_auto">อัตโนมัติ</string>
     <string name="ai_prompt_line_count_description">ไม่บังคับ ใช้ {lineCount} เพื่อระบุจำนวนบรรทัดของข้อความต้นฉบับในพรอมต์ให้ตรงตามจริง</string>
     <string name="language_belarusian">เบลารุส</string>
@@ -1503,7 +1503,7 @@
     <string name="apple_music_session_sign_in">เข้าสู่ระบบด้วย Apple ID ในหน้าต่างด้านบนเพื่อดำเนินการต่อ</string>
     <string name="animated_gradient">ไล่สีแบบเคลื่อนไหว</string>
     <string name="statistics_overview">ภาพรวม</string>
-    <string name="import_notification_success">นำเข้า %1$d เพลงลงใน "%2$s" แล้ว</string>
+    <string name="import_notification_success">นำเข้า %1$d เพลงลงใน “%2$s” แล้ว</string>
     <string name="hidden_playlists_empty_desc">รายการที่คุณซ่อนจากหน้าคลังเพลงจะปรากฏที่นี่</string>
     <string name="import_paste_amazon_prompt">วางลิงก์ Amazon Music</string>
     <string name="menu_unmute">เปิดเสียง</string>
@@ -1982,7 +1982,7 @@
     <string name="ai_translation_failed_credit">แปลด้วย AI ไม่สำเร็จ: ถึงขีดจำกัดเครดิตของบัญชีหรือคีย์แล้ว</string>
     <string name="more_lyrics_options">ตัวเลือกเนื้อเพลงเพิ่มเติม</string>
     <string name="ai_translation_failed_rate">แปลด้วย AI ไม่สำเร็จ: ส่งคำขอครบตามขีดจำกัดแล้ว</string>
-    <string name="import_notification_in_progress">กำลังนำเข้า "%1$s"</string>
+    <string name="import_notification_in_progress">กำลังนำเข้า “%1$s”</string>
     <string name="artist_refresh">รีเฟรชข้อมูลศิลปิน</string>
     <string name="delete_all_recent_from_searches_question">ลบเพลงทั้งหมดออกจากการค้นหาล่าสุดไหม</string>
     <string name="playlist_link">ลิงก์เพลย์ลิสต์</string>
@@ -2091,7 +2091,7 @@
     <string name="enter_focus_mode">เข้าสู่โหมดโฟกัส</string>
     <string name="listenbrainz_connected_as">เชื่อมต่อในชื่อ %1$s</string>
     <string name="import_spotify_account_playlists">เลือกจากคลังเพลง Spotify</string>
-    <string name="continue_playback_message">เล่น "%1$s" ต่อไหม</string>
+    <string name="continue_playback_message">เล่น “%1$s” ต่อไหม</string>
     <string name="spotify_choose_playlists_supporting">เลือกเพลย์ลิสต์ที่ต้องการนำเข้าไปยัง Metrolist</string>
     <string name="media_details">รายละเอียดสื่อ</string>
     <string name="theme_palette_tonal_spot">โทนสีเฉพาะจุด</string>
@@ -2272,7 +2272,7 @@
     <string name="playlist_direction_descending">ทิศทาง: จากมากไปน้อย</string>
     <string name="uploaded_songs_empty_hint">เพลงที่คุณอัปโหลดไปยัง YouTube Music จะปรากฏที่นี่</string>
     <string name="equalizer_autoeq_unavailable">โหลดโปรไฟล์ AutoEQ ไม่ได้</string>
-    <string name="import_notification_failed">นำเข้า "%1$s" ไม่สำเร็จ: %2$s</string>
+    <string name="import_notification_failed">นำเข้า “%1$s” ไม่สำเร็จ: %2$s</string>
     <string name="change_folder">เปลี่ยนโฟลเดอร์</string>
     <string name="spotify_import_imported_all">นำเข้าเพลย์ลิสต์ Spotify แล้ว %1$d เพลย์ลิสต์ รวม %2$d เพลง</string>
     <string name="tempo_pitch_presets">พรีเซ็ตที่บันทึกไว้</string>
