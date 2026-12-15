@@ -745,11 +745,11 @@ internal fun MiniPlayerCard(
                         }
                 },
         cornerRadius = cornerRadius,
-        elevation = 8.dp,
-        color = backgroundColor,
+        elevation = 0.dp,
+        color = backgroundColor.copy(alpha = 0.72f),
         border =
             if (isModern) {
-                BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+                BorderStroke(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.35f), Color.White.copy(alpha = 0.06f))))
             } else {
                 null
             },
