@@ -7,6 +7,7 @@ package com.metrolist.android.ui.theme
 
 import com.metrolist.shared.ui.glass.rememberGlassBackdrop
 import com.metrolist.shared.ui.glass.iosGlassDark
+import com.metrolist.shared.ui.glass.iosStyle
 import com.metrolist.shared.ui.glass.LocalGlassBackdrop
 import android.app.UiModeManager
 import android.content.Context
@@ -159,6 +160,8 @@ fun MetrolistTheme(
         }
 
     val glassBackdrop = rememberGlassBackdrop()
+    val appTypography = getAppTypography()
+    val iosTypography = remember(appTypography) { appTypography.iosStyle() }
     val motionScheme = remember { MotionScheme.expressive() }
     val animatedColorScheme = animateColorScheme(colorScheme, motionScheme)
     val background = colorScheme.surface.toArgb()
@@ -173,7 +176,7 @@ fun MetrolistTheme(
     ) {
         MaterialExpressiveTheme(
             colorScheme = animatedColorScheme,
-            typography = getAppTypography(),
+            typography = iosTypography,
             shapes = MetrolistShapes,
             motionScheme = motionScheme,
         ) {
