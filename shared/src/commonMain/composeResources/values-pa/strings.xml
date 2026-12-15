@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="home">ਘਰ</string>
+    <string name="home">ਹੋਮ</string>
     <string name="songs">ਗੀਤ</string>
     <string name="artists">ਕਲਾਕਾਰ</string>
-    <string name="albums">ਐਲਬਮ</string>
-    <string name="playlists">ਪਲੇਲਿਸਟ</string>
+    <string name="albums">ਐਲਬਮਾਂ</string>
+    <string name="playlists">ਪਲੇਲਿਸਟਾਂ</string>
     <plurals name="n_selected">
         <item quantity="one">%1$d ਚੁਣਿਆ ਗਿਆ</item>
         <item quantity="other">%1$d ਚੁਣੇ ਗਏ</item>
     </plurals>
-    <string name="history">ਅਤੀਤ</string>
-    <string name="mood_and_genres">ਮੂਡ ਅਤੇ ਸ਼ੈਲੀ</string>
+    <string name="history">ਸੁਣਨ ਦਾ ਇਤਿਹਾਸ</string>
+    <string name="mood_and_genres">ਮੂਡ ਅਤੇ ਸ਼ੈਲੀਆਂ</string>
     <string name="account">ਖਾਤਾ</string>
     <string name="quick_picks">ਚੁਣੇ ਹੋਏ ਗੀਤ</string>
     <string name="forgotten_favorites">ਭੁੱਲੇ ਹੋਏ ਮਨਪਸੰਦ ਗਾਣੇ</string>
@@ -38,11 +38,11 @@
     <string name="start_radio">ਰੇਡੀਓ ਸ਼ੁਰੂ ਕਰੋ</string>
     <string name="play">ਚਲਾਓ</string>
     <string name="play_next">ਅਗਲਾ ਚਲਾਓ</string>
-    <string name="add_to_queue">ਕਤਾਰ ਵਿੱਚ ਜੋੜ੍ਹੋ</string>
+    <string name="add_to_queue">ਕਤਾਰ ਵਿੱਚ ਜੋੜੋ</string>
     <string name="remove_from_library">ਲਾਇਬ੍ਰੇਰੀ ਤੋਂ ਹਟਾਓ</string>
     <string name="action_download">ਡਾਊਨਲੋਡ</string>
     <string name="remove_download">ਡਾਊਨਲੋਡ ਹਟਾਓ</string>
-    <string name="add_to_playlist">ਪਲੇਲਿਸਟ ਵਿੱਚ ਸ਼ਾਮਿਲ ਕਰੋ</string>
+    <string name="add_to_playlist">ਪਲੇਲਿਸਟ ਵਿੱਚ ਜੋੜੋ</string>
     <string name="view_artist">ਕਲਾਕਾਰ ਵੇਖੋ</string>
     <string name="view_album">ਐਲਬਮ ਵੇਖੋ</string>
     <string name="refetch">ਮੁੜ ਪ੍ਰਾਪਤ ਕਰੋ</string>
@@ -53,31 +53,31 @@
     <string name="sort_by_name">ਨਾਮ</string>
     <string name="sort_by_year">ਸਾਲ</string>
     <string name="media_id">ਮੀਡੀਆ ਆਈਡੀ</string>
-    <string name="mime_type">ਮਾਈਮ ਪ੍ਰਕਾਰ</string>
+    <string name="mime_type">MIME ਕਿਸਮ</string>
     <string name="codecs">ਕੋਡੈਕਸ</string>
     <string name="bitrate">ਬਿੱਟਰੇਟ</string>
     <string name="sample_rate">ਸੈਂਪਲ ਰੇਟ</string>
     <string name="loudness">ਤੀਬਰਤਾ</string>
     <string name="volume">ਆਵਾਜ਼</string>
-    <string name="file_size">ਫਾਈਲ ਆਕਾਰ</string>
+    <string name="file_size">ਫ਼ਾਈਲ ਦਾ ਆਕਾਰ</string>
     <string name="unknown">ਅਗਿਆਤ</string>
-    <string name="copied">ਕਲਿੱਪਬੋਰਡ \u0027ਤੇ ਕਾਪੀ ਕੀਤਾ ਗਿਆ</string>
+    <string name="copied">ਕਲਿੱਪਬੋਰਡ ਉੱਤੇ ਕਾਪੀ ਕੀਤਾ ਗਿਆ</string>
     <string name="edit_lyrics">ਬੋਲਾਂ ਨੂੰ ਸੰਪਾਦਿਤ ਕਰੋ</string>
     <string name="search_lyrics">ਬੋਲ ਖੋਜੋ</string>
     <string name="edit_song">ਗੀਤ ਸੰਪਾਦਿਤ ਕਰੋ</string>
     <string name="song_title">ਗੀਤ ਦਾ ਸਿਰਲੇਖ</string>
-    <string name="song_artists">ਗੀਤ ਕਲਾਕਾਰ</string>
+    <string name="song_artists">ਗੀਤ ਦੇ ਕਲਾਕਾਰ</string>
     <string name="save">ਸਾਂਭੋ</string>
     <string name="edit_playlist">ਪਲੇਲਿਸਟ ਸੰਪਾਦਿਤ ਕਰੋ</string>
     <string name="create_playlist">ਪਲੇਲਿਸਟ ਬਣਾਓ</string>
-    <string name="error_playlist_name_empty">ਪਲੇਲਿਸਟ ਨਾਮ ਖਾਲੀ ਨਹੀਂ ਹੋ ਸਕਦਾ।</string>
+    <string name="error_playlist_name_empty">ਪਲੇਲਿਸਟ ਦਾ ਨਾਮ ਖਾਲੀ ਨਹੀਂ ਹੋ ਸਕਦਾ।</string>
     <plurals name="n_artist">
         <item quantity="one">%1$d ਕਲਾਕਾਰ</item>
         <item quantity="other">%1$d ਕਲਾਕਾਰ</item>
     </plurals>
     <plurals name="n_album">
         <item quantity="one">%1$d ਐਲਬਮ</item>
-        <item quantity="other">%1$d ਐਲਬਮ</item>
+        <item quantity="other">%1$d ਐਲਬਮਾਂ</item>
     </plurals>
     <plurals name="n_week">
         <item quantity="one">%1$d ਹਫ਼ਤਾ</item>
@@ -96,33 +96,33 @@
     <string name="sleep_timer">ਸਲੀਪ ਟਾਈਮਰ</string>
     <string name="error_unknown">ਅਗਿਆਤ ਤਰੁੱਟੀ</string>
     <string name="action_like">ਪਸੰਦ ਕਰੋ</string>
-    <string name="repeat_mode_off">ਰਿਪੀਟ ਮੋਡ ਆਫ</string>
+    <string name="repeat_mode_off">ਦੁਹਰਾਉਣਾ ਬੰਦ ਹੈ</string>
     <string name="repeat_mode_one">ਮੌਜੂਦਾ ਗੀਤ ਦੁਹਰਾਓ</string>
     <string name="repeat_mode_all">ਕਤਾਰ ਨੂੰ ਦੁਹਰਾਓ</string>
     <string name="settings">ਸੈਟਿੰਗਾਂ</string>
-    <string name="pure_black">ਸ਼ਾਹ ਕਾਲ੍ਹਾ</string>
+    <string name="pure_black">ਸ਼ਾਹ ਕਾਲਾ</string>
     <string name="audio_quality">ਆਡੀਓ ਕੁਆਲਿਟੀ</string>
     <string name="audio_quality_auto">ਆਟੋ</string>
     <string name="audio_quality_high">ਉੱਚ</string>
     <string name="audio_quality_low">ਘੱਟ</string>
-    <string name="persistent_queue">ਨਿਰੰਤਰ ਕਤਾਰ</string>
-    <string name="skip_silence">ਚੁੱਪ ਤੇ ਸਕਿੱਪ ਕਰੋ</string>
+    <string name="persistent_queue">ਐਪ ਖੁੱਲ੍ਹਣ 'ਤੇ ਕਤਾਰ ਬਹਾਲ ਕਰੋ</string>
+    <string name="skip_silence">ਚੁੱਪ ਵਾਲੇ ਹਿੱਸੇ ਛੱਡੋ</string>
     <string name="audio_normalization">ਆਡੀਓ ਨਾਰਮਲਾਈਜ਼ੇਸ਼ਨ</string>
     <string name="storage">ਸਟੋਰੇਜ</string>
-    <string name="image_cache">ਚਿੱਤਰ ਕੈਸ਼ੇ</string>
-    <string name="song_cache">ਗੀਤ ਕੈਸ਼ੇ</string>
+    <string name="image_cache">ਤਸਵੀਰਾਂ ਦਾ ਕੈਸ਼</string>
+    <string name="song_cache">ਗੀਤਾਂ ਦਾ ਕੈਸ਼</string>
     <string name="unlimited">ਅਸੀਮਤ</string>
     <string name="clear_all_downloads">ਸਭ ਡਾਊਨਲੋਡ ਸਾਫ਼ ਕਰੋ</string>
-    <string name="max_image_cache_size">ਅਧਿਕਤਮ ਚਿੱਤਰ ਕੈਸ਼ੇ ਆਕਾਰ</string>
-    <string name="clear_image_cache">ਚਿੱਤਰ ਕੈਸ਼ੇ ਸਾਫ਼ ਕਰੋ</string>
-    <string name="max_song_cache_size">ਅਧਿਕਤਮ ਗੀਤ ਕੈਸ਼ੇ ਆਕਾਰ</string>
-    <string name="clear_song_cache">ਗੀਤ ਕੈਸ਼ ਸਾਫ਼ ਕਰੋ</string>
+    <string name="max_image_cache_size">ਤਸਵੀਰਾਂ ਦੇ ਕੈਸ਼ ਦਾ ਵੱਧ ਤੋਂ ਵੱਧ ਆਕਾਰ</string>
+    <string name="clear_image_cache">ਤਸਵੀਰਾਂ ਦਾ ਕੈਸ਼ ਸਾਫ਼ ਕਰੋ</string>
+    <string name="max_song_cache_size">ਗੀਤਾਂ ਦੇ ਕੈਸ਼ ਦਾ ਵੱਧ ਤੋਂ ਵੱਧ ਆਕਾਰ</string>
+    <string name="clear_song_cache">ਗੀਤਾਂ ਦਾ ਕੈਸ਼ ਸਾਫ਼ ਕਰੋ</string>
     <string name="size_used">%1$s ਵਰਤਿਆ ਗਿਆ</string>
-    <string name="pause_listen_history">ਸੁਣਨ ਦਾ ਅਤੀਤ ਰੋਕੋ</string>
+    <string name="pause_listen_history">ਸੁਣਨ ਦਾ ਇਤਿਹਾਸ ਰੋਕੋ</string>
     <string name="pause_search_history">ਖੋਜ ਇਤਿਹਾਸ ਨੂੰ ਰੋਕੋ</string>
     <string name="clear_search_history">ਖੋਜ ਇਤਿਹਾਸ ਸਾਫ਼ ਕਰੋ</string>
-    <string name="action_backup">ਬੈਕਅੱਪ</string>
-    <string name="action_restore">ਰੀਸਟੋਰ</string>
+    <string name="action_backup">ਬੈਕਅੱਪ ਲਓ</string>
+    <string name="action_restore">ਬਹਾਲ ਕਰੋ</string>
     <string name="backup_create_success">ਬੈਕਅੱਪ ਸਫਲਤਾਪੂਰਵਕ ਬਣਾਇਆ ਗਿਆ</string>
     <string name="backup_create_failed">ਬੈਕਅੱਪ ਨਹੀਂ ਬਣਾਇਆ ਜਾ ਸਕਿਆ</string>
     <string name="restore_failed">ਬੈਕਅੱਪ ਰੀਸਟੋਰ ਕਰਨਾ ਅਸਫਲ ਰਿਹਾ</string>
@@ -137,18 +137,18 @@
     <string name="lyrics_text_position_right">ਸੱਜੇ</string>
     <string name="privacy_settings_title">ਗੋਪਨੀਯਤਾ</string>
     <string name="sentry_reporting">ਕ੍ਰੈਸ਼ ਅਤੇ ਪ੍ਰਦਰਸ਼ਨ ਰਿਪੋਰਟਾਂ</string>
-    <string name="sentry_reporting_desc">ਕ੍ਰੈਸ਼, ਗਲਤੀਆਂ, ਪ੍ਰਦਰਸ਼ਨ ਡਾਟਾ ਅਤੇ ਟਰੈਕ ਜਾਣਕਾਰੀ ਵਰਗੇ ਪਲੇਬੈਕ ਵੇਰਵੇ Sentry ਨੂੰ ਭੇਜਦਾ ਹੈ। ਕ੍ਰੀਡੈਂਸ਼ੀਅਲ ਹਟਾਉਂਦਾ ਹੈ।</string>
-    <string name="backup_restore_title">ਬੈਕਅੱਪ ਅਤੇ ਰੀਸਟੋਰ</string>
-    <string name="import_playlist">ਪਲੇਲਿਸਟ ਅਯਾਤ ਕਰੋ</string>
+    <string name="sentry_reporting_desc">ਕ੍ਰੈਸ਼, ਗਲਤੀਆਂ, ਕਾਰਗੁਜ਼ਾਰੀ ਦਾ ਡਾਟਾ ਅਤੇ ਟਰੈਕ ਦੀ ਜਾਣਕਾਰੀ ਵਰਗੇ ਪਲੇਬੈਕ ਵੇਰਵੇ Sentry ਨੂੰ ਭੇਜੋ। ਐਪ ਲੌਗ ਇਨ ਦੇ ਵੇਰਵੇ ਹਟਾ ਦਿੰਦੀ ਹੈ।</string>
+    <string name="backup_restore_title">ਬੈਕਅੱਪ ਅਤੇ ਇੰਪੋਰਟ</string>
+    <string name="import_playlist">ਪਲੇਲਿਸਟ ਇੰਪੋਰਟ ਕਰੋ</string>
     <string name="playlist_name">ਪਲੇਲਿਸਟ ਦਾ ਨਾਮ</string>
     <string name="equalizer">ਈਕੋਲਾਈਜ਼ਰ</string>
     <string name="lyrics_timing_unsynced">ਸਮੇਂ ਨਾਲ ਨਾ ਮਿਲਾਏ ਗਏ ਬੋਲ</string>
     <string name="lyrics_timing_line_synced">ਹਰ ਲਾਈਨ ਅਨੁਸਾਰ ਸਮੇਂ ਨਾਲ ਮਿਲਾਏ ਬੋਲ</string>
-    <string name="lyrics_timing_word_synced">ਹਰ ਸ਼ਬਦ ਅਨੁਸਾਰ ਸਮੇਂ ਨਾਲ ਮਿਲਾਏ ਬੋਲ</string>
+    <string name="lyrics_timing_word_synced">ਹਰ ਉਚਾਰਖੰਡ ਅਨੁਸਾਰ ਸਮੇਂ ਨਾਲ ਮਿਲਾਏ ਬੋਲ</string>
     <string name="artist">ਕਲਾਕਾਰ</string>
     <string name="liked">ਪਸੰਦ ਕੀਤੇ</string>
     <string name="widget_music_player">ਸੰਗੀਤ ਪਲੇਅਰ</string>
-    <string name="downloading">ਡਾਊਨਲੋਡ ਹੋ ਰਿਹਾ</string>
+    <string name="downloading">ਡਾਊਨਲੋਡ ਹੋ ਰਿਹਾ ਹੈ</string>
     <string name="radio">ਰੇਡੀਓ</string>
     <string name="imported_playlist">ਇੰਪੋਰਟ ਕੀਤੀ ਪਲੇਲਿਸਟ</string>
     <string name="bitrate_value">%1$d ਕਿਲੋਬਿਟ/ਸਕਿੰਟ</string>
@@ -157,7 +157,7 @@
     <string name="import_error_local_files_require_local_playlist">ਲੋਕਲ ਆਡੀਓ ਫ਼ਾਈਲਾਂ ਸਿਰਫ਼ ਲੋਕਲ ਪਲੇਲਿਸਟ ਵਿੱਚ ਇੰਪੋਰਟ ਕੀਤੀਆਂ ਜਾ ਸਕਦੀਆਂ ਹਨ।</string>
     <string name="import_error_file_read_failed">ਪਲੇਲਿਸਟ ਫ਼ਾਈਲ ਪੜ੍ਹੀ ਨਹੀਂ ਜਾ ਸਕੀ। ਇਸ ਨੂੰ ਦੁਬਾਰਾ ਚੁਣੋ ਅਤੇ ਫ਼ਾਈਲ ਦੀ ਪਹੁੰਚ ਦਿਓ।</string>
     <string name="startup_error_title">Metrolist ਸ਼ੁਰੂ ਕਰਨ ਵਿੱਚ ਗਲਤੀ</string>
-    <string name="lyrics_show_translations">ਅਨੁਵਾਦ ਦਿਖਾਓ</string>
+    <string name="lyrics_show_translations">ਅਨੁਵਾਦ</string>
     <string name="artist_latest_release">ਨਵੀਨਤਮ ਰਿਲੀਜ਼</string>
     <string name="top_tracks">ਪ੍ਰਮੁੱਖ ਟਰੈਕ</string>
     <string name="subscribers">ਸਬਸਕ੍ਰਾਈਬਰ</string>
@@ -166,30 +166,30 @@
         <item quantity="one">%1$d ਗੀਤ</item>
     </plurals>
     <string name="enable_animated_covers_desc">ਉਪਲਬਧ ਹੋਣ ’ਤੇ Spotify ਅਤੇ Apple Music ਦੇ ਐਨੀਮੇਟਡ ਕਵਰ ਦਿਖਾਓ। ਇਹ ਵਧੇਰੇ ਸਟੋਰੇਜ ਅਤੇ ਮੋਬਾਈਲ ਡਾਟਾ ਵਰਤਦਾ ਹੈ।</string>
-    <string name="animated_cover_resolution">ਐਨੀਮੇਟਡ ਕਵਰ ਗੁਣਵੱਤਾ</string>
+    <string name="animated_cover_resolution">ਐਨੀਮੇਟਡ ਕਵਰ ਦੀ ਗੁਣਵੱਤਾ</string>
     <string name="animated_cover_resolution_desc">ਸਿੰਗਲ-ਰੈਜ਼ੋਲਿਊਸ਼ਨ ਕਲਿੱਪ ਆਪਣੇ ਮੂਲ ਰੈਜ਼ੋਲਿਊਸ਼ਨ ਦੀ ਵਰਤੋਂ ਕਰਦੇ ਹਨ</string>
     <string name="animated_cover_resolution_low">ਘੱਟ (360p)</string>
     <string name="animated_cover_resolution_medium">ਮੱਧਮ (720p)</string>
     <string name="animated_cover_resolution_high">ਉੱਚ (1080p)</string>
     <string name="animated_cover_resolution_original">ਮੂਲ</string>
-    <string name="apple_music_artist_images_title">ਐਪਲ ਸੰਗੀਤ ਕਲਾਕਾਰ ਚਿੱਤਰ</string>
-    <string name="apple_music_artist_images_description">ਕਲਾਕਾਰ ਪੰਨਿਆਂ \u0027ਤੇ ਉੱਚ-ਰੈਜ਼ੋਲੂਸ਼ਨ ਐਪਲ ਸੰਗੀਤ ਪ੍ਰੋਫਾਈਲ ਚਿੱਤਰਾਂ ਦੀ ਵਰਤੋਂ ਕਰੋ</string>
-    <string name="apple_music_artist_videos_title">ਐਪਲ ਸੰਗੀਤ ਕਲਾਕਾਰ ਪ੍ਰੋਫਾਈਲ ਵੀਡੀਓ</string>
-    <string name="apple_music_artist_videos_description">ਉਪਲਬਧ ਹੋਣ \u0027ਤੇ ਕਲਾਕਾਰ ਪੰਨਿਆਂ \u0027ਤੇ ਐਨੀਮੇਟਡ ਐਪਲ ਸੰਗੀਤ ਪ੍ਰੋਫਾਈਲ ਵੀਡੀਓ ਚਲਾਓ</string>
-    <string name="apple_music_artist_video_quality_title">ਕਲਾਕਾਰ ਪ੍ਰੋਫਾਈਲ ਵੀਡੀਓ ਗੁਣਵੱਤਾ</string>
+    <string name="apple_music_artist_images_title">Apple Music ਤੋਂ ਕਲਾਕਾਰਾਂ ਦੀਆਂ ਤਸਵੀਰਾਂ</string>
+    <string name="apple_music_artist_images_description">ਕਲਾਕਾਰਾਂ ਦੇ ਪੰਨਿਆਂ 'ਤੇ Apple Music ਤੋਂ ਉੱਚ ਰੈਜ਼ੋਲਿਊਸ਼ਨ ਵਾਲੀਆਂ ਪ੍ਰੋਫ਼ਾਈਲ ਤਸਵੀਰਾਂ ਵਰਤੋ</string>
+    <string name="apple_music_artist_videos_title">Apple Music ਤੋਂ ਕਲਾਕਾਰਾਂ ਦੇ ਪ੍ਰੋਫ਼ਾਈਲ ਵੀਡੀਓ</string>
+    <string name="apple_music_artist_videos_description">ਉਪਲਬਧ ਹੋਣ 'ਤੇ ਕਲਾਕਾਰਾਂ ਦੇ ਪੰਨਿਆਂ 'ਤੇ Apple Music ਦੇ ਐਨੀਮੇਟਡ ਪ੍ਰੋਫ਼ਾਈਲ ਵੀਡੀਓ ਚਲਾਓ</string>
+    <string name="apple_music_artist_video_quality_title">ਕਲਾਕਾਰ ਦੇ ਪ੍ਰੋਫ਼ਾਈਲ ਵੀਡੀਓ ਦੀ ਗੁਣਵੱਤਾ</string>
     <string name="apple_music_artist_video_quality_description">ਐਨੀਮੇਟਡ ਕਲਾਕਾਰ ਪ੍ਰੋਫਾਈਲ ਵੀਡੀਓਜ਼ ਲਈ ਅਧਿਕਤਮ ਰੈਜ਼ੋਲਿਊਸ਼ਨ ਚੁਣੋ</string>
-    <string name="youtube_canvas_quality">YouTube ਕੈਨਵਸ ਗੁਣਵੱਤਾ</string>
-    <string name="youtube_canvas_quality_desc">ਕੈਨਵਸ ਬੈਕਗ੍ਰਾਊਂਡ ਦੇ ਤੌਰ \u0027ਤੇ ਦਿਖਾਏ YouTube ਸੰਗੀਤ ਵੀਡੀਓਜ਼ ਦਾ ਰੈਜ਼ੋਲਿਊਸ਼ਨ</string>
+    <string name="youtube_canvas_quality">YouTube ਕੈਨਵਸ ਦੀ ਗੁਣਵੱਤਾ</string>
+    <string name="youtube_canvas_quality_desc">ਕੈਨਵਸ ਦੇ ਪਿਛੋਕੜ ਵਜੋਂ ਦਿਖਾਏ ਜਾਂਦੇ YouTube ਸੰਗੀਤ ਵੀਡੀਓਜ਼ ਦਾ ਰੈਜ਼ੋਲਿਊਸ਼ਨ</string>
     <string name="youtube_canvas_mode">YouTube ਕੈਨਵਸ ਪਲੇਬੈਕ</string>
     <string name="youtube_video_canvas">YouTube ਵੀਡੀਓ ਕੈਨਵਸ</string>
     <string name="play_music_videos">ਸੰਗੀਤ ਵੀਡੀਓ ਚਲਾਓ</string>
     <string name="video">ਵੀਡੀਓ</string>
     <string name="youtube_canvas_mode_short_clips">ਛੋਟੀਆਂ ਕਲਿੱਪਾਂ</string>
     <string name="youtube_canvas_mode_full_video">ਪੂਰਾ ਸੰਗੀਤ ਵੀਡੀਓ</string>
-    <string name="enable_animated_covers">ਐਨੀਮੇਟਡ ਕਵਰ ਨੂੰ ਸਮਰੱਥ ਬਣਾਓ</string>
-    <string name="canvas_content_order">ਕੈਨਵਸ ਸਮੱਗਰੀ ਆਰਡਰ</string>
+    <string name="enable_animated_covers">ਐਨੀਮੇਟਡ ਕਵਰ</string>
+    <string name="canvas_content_order">ਕੈਨਵਸ ਸਮੱਗਰੀ ਦੀ ਤਰਤੀਬ</string>
     <string name="canvas_content_order_desc">ਚੁਣੋ ਕਿ ਕਿਹੜਾ ਐਨੀਮੇਟਡ ਆਰਟਵਰਕ ਸਰੋਤ ਪਹਿਲਾਂ ਅਜ਼ਮਾਇਆ ਜਾਵੇ</string>
-    <string name="canvas_source_youtube_music_video">ਯੂਟਿਊਬ ਸੰਗੀਤ ਵੀਡੀਓ</string>
+    <string name="canvas_source_youtube_music_video">YouTube ਸੰਗੀਤ ਵੀਡੀਓ</string>
     <string name="openrouter_auth_instruction">ਆਪਣੇ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ OpenRouter ਵੱਲੋਂ ਦਿਖਾਇਆ ਪ੍ਰਮਾਣੀਕਰਨ ਕੋਡ ਪੇਸਟ ਕਰੋ।</string>
     <string name="openrouter_auth_code">ਪ੍ਰਮਾਣੀਕਰਨ ਕੋਡ</string>
     <string name="tempo_and_pitch">ਗਤੀ ਅਤੇ ਸੁਰ ਦੀ ਉਚਾਈ</string>
@@ -199,8 +199,8 @@
     <string name="no_device_connected">ਕੋਈ ਡਿਵਾਈਸ ਜੁੜਿਆ ਨਹੀਂ ਹੈ</string>
     <string name="no_device_found">ਕੋਈ ਡਿਵਾਈਸ ਨਹੀਂ ਮਿਲਿਆ</string>
     <string name="no_compatible_devices">Google Cast, FCast, DLNA ਜਾਂ Metrolist ਨਾਲ ਅਨੁਕੂਲ ਕੋਈ ਡਿਵਾਈਸ ਨਹੀਂ ਮਿਲਿਆ।</string>
-    <string name="show_player_cast_button">ਕਾਸਟ ਬਟਨ ਦਿਖਾਓ</string>
-    <string name="show_player_video_button">ਆਡੀਓ/ਵੀਡੀਓ ਚੋਣਕਾਰ ਦਿਖਾਓ</string>
+    <string name="show_player_cast_button">ਕਾਸਟ ਬਟਨ</string>
+    <string name="show_player_video_button">ਆਡੀਓ/ਵੀਡੀਓ ਚੋਣਕਾਰ</string>
     <string name="onboarding_language_lyrics_description">ਐਪ ਦੀ ਭਾਸ਼ਾ ਅਤੇ ਬੋਲ ਦਿਖਾਉਣ ਦਾ ਤਰੀਕਾ ਚੁਣੋ।</string>
     <string name="onboarding_playback_description">ਚੁਣੋ ਕਿ ਟੀਵੀ ਅਤੇ ਸਪੀਕਰਾਂ ਉੱਤੇ ਸੰਗੀਤ ਚਲਾਉਣਾ ਹੈ ਜਾਂ ਨਹੀਂ।</string>
     <string name="ai_translation_enable">ਗੀਤ ਦੇ ਬੋਲਾਂ ਦਾ ਅਨੁਵਾਦ ਕਰੋ</string>
@@ -229,11 +229,11 @@
     <string name="error_occurred">ਇੱਕ ਗਲਤੀ ਹੋਈ</string>
     <string name="mini_player_subscribe_artist">ਕਲਾਕਾਰ ਨੂੰ ਸਬਸਕ੍ਰਾਈਬ ਕਰੋ</string>
     <string name="mini_player_unsubscribe_artist">ਕਲਾਕਾਰ ਦੀ ਸਬਸਕ੍ਰਿਪਸ਼ਨ ਰੱਦ ਕਰੋ</string>
-    <string name="animated_artwork_cache">ਐਨੀਮੇਟਡ ਤਸਵੀਰਾਂ ਦੀ ਕੈਸ਼</string>
-    <string name="max_animated_artwork_cache_size">ਐਨੀਮੇਟਡ ਤਸਵੀਰਾਂ ਦੀ ਕੈਸ਼ ਦਾ ਵੱਧ ਤੋਂ ਵੱਧ ਆਕਾਰ</string>
-    <string name="clear_animated_artwork_cache">ਐਨੀਮੇਟਡ ਤਸਵੀਰਾਂ ਦੀ ਕੈਸ਼ ਸਾਫ਼ ਕਰੋ</string>
+    <string name="animated_artwork_cache">ਐਨੀਮੇਟਡ ਤਸਵੀਰਾਂ ਦਾ ਕੈਸ਼</string>
+    <string name="max_animated_artwork_cache_size">ਐਨੀਮੇਟਡ ਤਸਵੀਰਾਂ ਦੇ ਕੈਸ਼ ਦਾ ਵੱਧ ਤੋਂ ਵੱਧ ਆਕਾਰ</string>
+    <string name="clear_animated_artwork_cache">ਐਨੀਮੇਟਡ ਤਸਵੀਰਾਂ ਦਾ ਕੈਸ਼ ਸਾਫ਼ ਕਰੋ</string>
     <string name="clear_animated_artwork_cache_dialog">ਕੈਸ਼ ਵਿੱਚ ਸੰਭਾਲੇ ਸਾਰੇ ਐਨੀਮੇਟਡ ਕਵਰ ਅਤੇ Canvas ਵੀਡੀਓ ਮਿਟਾਉਣੇ ਹਨ? ਇੰਟਰਨੈੱਟ ਨਾਲ ਜੁੜਨ ਉੱਤੇ ਇਹਨਾਂ ਨੂੰ ਮੁੜ ਲੋਡ ਕਰਨਾ ਪਵੇਗਾ।</string>
-    <string name="file_size_unit_byte">ਬਾਇਟ</string>
+    <string name="file_size_unit_byte">ਬਾਈਟ</string>
     <string name="file_size_unit_kilobyte">kB</string>
     <string name="file_size_unit_megabyte">MB</string>
     <string name="file_size_unit_gigabyte">GB</string>
@@ -247,7 +247,7 @@
     <string name="playlist_add_stopped">%1$d ਗੀਤ ਸ਼ਾਮਲ ਕੀਤੇ ਗਏ ਹਨ ਜਾਂ ਪਹਿਲਾਂ ਹੀ ਮੌਜੂਦ ਹਨ; %2$d ਗੀਤਾਂ ਦੇ ਸ਼ਾਮਲ ਹੋਣ ਦੀ ਪੁਸ਼ਟੀ ਅਜੇ ਬਾਕੀ ਹੈ। ਸ਼ਾਮਲ ਕੀਤੇ ਗੀਤ ਰੱਖੇ ਗਏ ਹਨ।</string>
     <string name="playlist_add_uncertain">ਪਿਛਲੀ ਬੇਨਤੀ ਸਫਲ ਹੋਈ ਹੋ ਸਕਦੀ ਹੈ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਪਲੇਲਿਸਟ ਦੀ ਜਾਂਚ ਕਰੋ।</string>
     <string name="upload_sign_in_required">ਗੀਤ ਅੱਪਲੋਡ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ YouTube Music ਵਿੱਚ ਲਾਗ-ਇਨ ਕਰੋ।</string>
-    <string name="upload_unsupported_type">ਇਸ ਫ਼ਾਈਲ ਕਿਸਮ ਦਾ ਸਮਰਥਨ ਨਹੀਂ ਹੈ। mp3, m4a, wma, flac ਜਾਂ ogg ਵਰਤੋ।</string>
+    <string name="upload_unsupported_type">YouTube Music ਇਸ ਫ਼ਾਈਲ ਫਾਰਮੈਟ ਦਾ ਸਮਰਥਨ ਨਹੀਂ ਕਰਦਾ। ਅੱਪਲੋਡ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਇਸ ਨੂੰ MP3, M4A, WMA, FLAC ਜਾਂ OGG ਵਿੱਚ ਬਦਲੋ। Ogg Opus ਫ਼ਾਈਲਾਂ (.opus) ਵੀ ਸਮਰਥਿਤ ਹਨ।</string>
     <string name="upload_empty_file">ਚੁਣੀ ਗਈ ਫ਼ਾਈਲ ਖਾਲੀ ਹੈ ਜਾਂ ਇਸ ਦਾ ਆਕਾਰ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।</string>
     <string name="upload_too_large">YouTube Music ਉੱਤੇ ਅੱਪਲੋਡ ਕੀਤੀਆਂ ਜਾਣ ਵਾਲੀਆਂ ਫ਼ਾਈਲਾਂ ਦਾ ਆਕਾਰ 300 MB ਤੋਂ ਘੱਟ ਹੋਣਾ ਚਾਹੀਦਾ ਹੈ।</string>
     <string name="upload_http_error">ਅੱਪਲੋਡ ਅਸਫਲ ਰਿਹਾ (%1$d)।</string>
@@ -257,7 +257,7 @@
     <string name="import_error_playlist_tracks_unavailable">%1$s ਤੋਂ ਪਲੇਲਿਸਟ ਦੇ ਗੀਤ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੇ। ਪਲੇਲਿਸਟ ਐਕਸਪੋਰਟ ਕਰੋ ਅਤੇ ਗੀਤਾਂ ਦੀ ਸੂਚੀ ਪੇਸਟ ਕਰੋ।</string>
     <string name="import_error_album_tracks_unavailable">%1$s ਤੋਂ ਐਲਬਮ ਦੇ ਗੀਤ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੇ। ਐਲਬਮ ਐਕਸਪੋਰਟ ਕਰੋ ਅਤੇ ਗੀਤਾਂ ਦੀ ਸੂਚੀ ਪੇਸਟ ਕਰੋ।</string>
     <string name="verified_artists">ਤਸਦੀਕ ਕੀਤੇ ਕਲਾਕਾਰ</string>
-    <string name="onboarding_welcome_privacy_description">ਪਹਿਲੀ ਵਾਰ ਸੁਣਨ ਤੋਂ ਪਹਿਲਾਂ ਆਪਣੀਆਂ ਗੋਪਨੀਯਤਾ ਤਰਜੀਹਾਂ ਚੁਣੋ।</string>
+    <string name="onboarding_welcome_privacy_description">ਪਹਿਲੀ ਵਾਰ ਸੁਣਨ ਤੋਂ ਪਹਿਲਾਂ ਨਿੱਜਤਾ ਦੀਆਂ ਆਪਣੀਆਂ ਤਰਜੀਹਾਂ ਚੁਣੋ।</string>
     <string name="import_notification_progress_channel_name">ਪਲੇਲਿਸਟ ਇੰਪੋਰਟ ਦੀ ਪ੍ਰਗਤੀ</string>
     <string name="cast_discovery_failed">Cast ਡਿਵਾਈਸ ਲੱਭੇ ਨਹੀਂ ਜਾ ਸਕੇ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰਨ ਲਈ ਡਿਵਾਈਸ ਚੁਣਨ ਵਾਲੀ ਸੂਚੀ ਬੰਦ ਕਰਕੇ ਮੁੜ ਖੋਲ੍ਹੋ।</string>
     <string name="listen_together_pending_approvals">ਮਨਜ਼ੂਰੀ ਦੀ ਉਡੀਕ ਵਿੱਚ</string>
@@ -265,7 +265,7 @@
     <string name="onboarding_continue_without_migration">ਖ਼ਾਲੀ ਲਾਇਬ੍ਰੇਰੀ ਨਾਲ ਅੱਗੇ ਵਧੋ</string>
     <string name="onboarding_migration_recovery_description">ਤੁਸੀਂ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰ ਸਕਦੇ ਹੋ ਜਾਂ ਖ਼ਾਲੀ ਲਾਇਬ੍ਰੇਰੀ ਨਾਲ ਅੱਗੇ ਵਧ ਸਕਦੇ ਹੋ। ਤੁਹਾਡੇ ਮੂਲ ਡਾਟਾਬੇਸ ਦੀ ਬਹਾਲੀ ਲਈ ਇੱਕ ਕਾਪੀ ਇਸ ਡਿਵਾਈਸ ਉੱਤੇ ਰਹੇਗੀ। ਸੈੱਟਅੱਪ ਤੋਂ ਬਾਅਦ ਤੁਸੀਂ ਬੈਕਅੱਪ ਬਹਾਲ ਕਰ ਸਕਦੇ ਹੋ।</string>
     <string name="onboarding_migration_failed">ਤੁਹਾਡੀ ਲਾਇਬ੍ਰੇਰੀ ਤਿਆਰ ਨਹੀਂ ਹੋ ਸਕੀ। ਤੁਹਾਡਾ ਮੂਲ ਡਾਟਾ ਸੁਰੱਖਿਅਤ ਰੱਖਿਆ ਗਿਆ ਹੈ।</string>
-    <string name="onboarding_library_migrated_description">ਤੁਹਾਡੀਆਂ ਪਲੇਲਿਸਟਾਂ, ਅਤੀਤ, ਪਸੰਦ ਕੀਤੇ ਗੀਤ ਅਤੇ ਲਾਇਬ੍ਰੇਰੀ ਦਾ ਡਾਟਾ Metrolist ਦੇ ਇਸ ਵਰਜਨ ਵਿੱਚ ਤਿਆਰ ਹਨ।</string>
+    <string name="onboarding_library_migrated_description">ਤੁਹਾਡੀਆਂ ਪਲੇਲਿਸਟਾਂ, ਇਤਿਹਾਸ, ਪਸੰਦ ਕੀਤੇ ਗੀਤ ਅਤੇ ਲਾਇਬ੍ਰੇਰੀ ਦਾ ਡਾਟਾ Metrolist ਦੇ ਇਸ ਵਰਜਨ ਵਿੱਚ ਤਿਆਰ ਹਨ।</string>
     <string name="onboarding_notifications_denied">ਸੂਚਨਾਵਾਂ ਬੰਦ ਹਨ। ਤੁਸੀਂ ਬਾਅਦ ਵਿੱਚ Android ਦੀਆਂ ਐਪ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਇਹਨਾਂ ਨੂੰ ਚਾਲੂ ਕਰ ਸਕਦੇ ਹੋ ਜਾਂ ਅੱਗੇ ਵਧਣ ਲਈ “ਨਹੀਂ” ਚੁਣ ਸਕਦੇ ਹੋ।</string>
     <string name="mini_player_video_prerequisite">ਪਹਿਲਾਂ ਪਲੇਬੈਕ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਸੰਗੀਤ ਵੀਡੀਓ ਚਲਾਉਣ ਦਾ ਵਿਕਲਪ ਚਾਲੂ ਕਰੋ</string>
     <string name="download_folder_access_failed">ਇਸ ਫੋਲਡਰ ਦੀ ਪਹੁੰਚ ਦੀ ਇਜਾਜ਼ਤ ਸੰਭਾਲੀ ਨਹੀਂ ਜਾ ਸਕੀ। ਪੜ੍ਹਨ ਅਤੇ ਲਿਖਣ ਦੀ ਇਜਾਜ਼ਤ ਵਾਲਾ ਫੋਲਡਰ ਚੁਣੋ।</string>
@@ -276,11 +276,11 @@
     <string name="download_error_generic">ਡਾਊਨਲੋਡ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
     <string name="amazon_music_marketplace">ਆਪਣਾ Amazon Music ਮਾਰਕੀਟਪਲੇਸ ਚੁਣੋ</string>
     <string name="import_cancelled_partial">ਇੰਪੋਰਟ ਰੱਦ ਹੋ ਗਿਆ। ਮੰਜ਼ਿਲ: %2$s। ਸੰਭਾਲੇ ਗੀਤ: ਘੱਟੋ-ਘੱਟ %1$d। ਜਾਰੀ ਰੱਖਣ ਲਈ ਦੁਬਾਰਾ ਇੰਪੋਰਟ ਕਰੋ ਅਤੇ ਇਹੀ ਮੰਜ਼ਿਲ ਚੁਣੋ।</string>
-    <string name="recognition_history_save_failed">ਇਹ ਗੀਤ ਪਛਾਣ ਦੇ ਅਤੀਤ ਵਿੱਚ ਸੰਭਾਲਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ।</string>
+    <string name="recognition_history_save_failed">ਇਹ ਗੀਤ ਪਛਾਣ ਦੇ ਇਤਿਹਾਸ ਵਿੱਚ ਸਾਂਭਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ।</string>
     <string name="device_connect_server_failed">ਡਿਵਾਈਸ ਕਨੈਕਟ ਸ਼ੁਰੂ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਆਪਣਾ ਨੈੱਟਵਰਕ ਜਾਂਚੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
     <string name="device_connect_discovery_failed">ਡਿਵਾਈਸ ਲੱਭੇ ਨਹੀਂ ਜਾ ਸਕੇ। ਲੋਕਲ ਨੈੱਟਵਰਕ ਦੀ ਪਹੁੰਚ ਜਾਂਚੋ ਅਤੇ ਮੁੜ ਸਕੈਨ ਕਰੋ।</string>
-    <string name="home_offline_empty">ਤੁਸੀਂ ਆਫ਼ਲਾਈਨ ਹੋ ਅਤੇ ਘਰ ਪੰਨੇ ਦੀ ਕੋਈ ਸਮੱਗਰੀ ਸੰਭਾਲੀ ਨਹੀਂ ਗਈ। ਸਿਫ਼ਾਰਸ਼ਾਂ ਲੋਡ ਕਰਨ ਲਈ ਇੰਟਰਨੈੱਟ ਨਾਲ ਜੁੜੋ ਅਤੇ ਤਾਜ਼ਾ ਕਰੋ।</string>
-    <string name="home_load_failed">ਘਰ ਪੰਨਾ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਆਪਣਾ ਕਨੈਕਸ਼ਨ ਜਾਂਚੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
+    <string name="home_offline_empty">ਤੁਸੀਂ ਆਫ਼ਲਾਈਨ ਹੋ ਅਤੇ ਹੋਮ ਪੰਨੇ ਦੀ ਕੋਈ ਸਮੱਗਰੀ ਸਾਂਭੀ ਨਹੀਂ ਗਈ। ਸੁਝਾਅ ਲੋਡ ਕਰਨ ਲਈ ਇੰਟਰਨੈੱਟ ਨਾਲ ਜੁੜੋ ਅਤੇ ਤਾਜ਼ਾ ਕਰੋ।</string>
+    <string name="home_load_failed">ਹੋਮ ਪੰਨਾ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਆਪਣਾ ਕਨੈਕਸ਼ਨ ਜਾਂਚੋ ਅਤੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
     <string name="library_load_failed">ਤੁਹਾਡੀ ਲਾਇਬ੍ਰੇਰੀ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀ। ਆਪਣਾ ਕਨੈਕਸ਼ਨ ਜਾਂਚੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
     <string name="recognition_microphone_permission_description">ਸੰਗੀਤ ਪਛਾਣਨ ਲਈ ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਦੀ ਪਹੁੰਚ ਦਿਓ। ਜੇ ਇਜਾਜ਼ਤ ਮੰਗਣ ਵਾਲਾ ਸੁਨੇਹਾ ਹੁਣ ਨਹੀਂ ਦਿਸਦਾ, ਤਾਂ ਐਪ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਇਜਾਜ਼ਤ ਦਿਓ।</string>
     <string name="app_font_reset_confirm">ਇੰਪੋਰਟ ਕੀਤਾ ਫੌਂਟ ਹਟਾ ਕੇ ਸਿਸਟਮ ਫੌਂਟ ਵਰਤਣਾ ਹੈ?</string>
@@ -309,14 +309,14 @@
     <string name="window_maximize">ਪੂਰਾ ਵੱਡਾ ਕਰੋ</string>
     <string name="window_restore">ਵਿੰਡੋ ਦਾ ਪਿਛਲਾ ਆਕਾਰ ਬਹਾਲ ਕਰੋ</string>
     <string name="equalizer_stream_unavailable">ਇਸ ਸਟ੍ਰੀਮ ਲਈ ਈਕੋਲਾਈਜ਼ਰ ਅਤੇ ਪ੍ਰੀਐਂਪ ਉਪਲਬਧ ਨਹੀਂ ਹਨ। ਸਮਰਥਿਤ ਗੀਤ ਚੱਲਣ ਉੱਤੇ ਬਦਲਾਅ ਲਾਗੂ ਹੋਣਗੇ।</string>
-    <string name="sleep_timer_end_current_song_description">ਸਲੀਪ ਟਾਈਮਰ: ਮੌਜੂਦਾ ਗੀਤ ਦੇ ਅੰਤ ਵਿੱਚ</string>
+    <string name="sleep_timer_end_current_song_description">ਸਲੀਪ ਟਾਈਮਰ: ਮੌਜੂਦਾ ਗੀਤ ਦੇ ਅੰਤ 'ਤੇ</string>
     <string name="repeat_mode_description">ਦੁਹਰਾਓ: %1$s</string>
     <string name="statistics_plays_label">ਚਲਾਉਣ ਦੀ ਗਿਣਤੀ</string>
     <plurals name="statistics_plays">
         <item quantity="one">%1$d ਵਾਰ ਚਲਾਇਆ</item>
         <item quantity="other">%1$d ਵਾਰ ਚਲਾਇਆ</item>
     </plurals>
-    <string name="queue_youtube_history_paused_desc">ਆਫ਼ਲਾਈਨ ਸੁਣੇ ਗੀਤਾਂ ਦਾ ਰਿਕਾਰਡ ਕਤਾਰ ਵਿੱਚ ਰੱਖਣ ਲਈ ਸੁਣਨ ਦਾ ਅਤੀਤ ਮੁੜ ਚਾਲੂ ਕਰੋ</string>
+    <string name="queue_youtube_history_paused_desc">ਆਫ਼ਲਾਈਨ ਸੁਣੇ ਗੀਤਾਂ ਦਾ ਰਿਕਾਰਡ ਕਤਾਰ ਵਿੱਚ ਰੱਖਣ ਲਈ ਸੁਣਨ ਦਾ ਇਤਿਹਾਸ ਮੁੜ ਚਾਲੂ ਕਰੋ</string>
     <string name="search_online_failed">ਆਨਲਾਈਨ ਖੋਜ ਨਹੀਂ ਹੋ ਸਕੀ। ਆਪਣਾ ਕਨੈਕਸ਼ਨ ਜਾਂਚੋ ਅਤੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
     <string name="search_load_more_failed">ਹੋਰ ਨਤੀਜੇ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੇ।</string>
     <string name="discord_error_gateway_configuration">Discord ਨੇ ਕਨੈਕਸ਼ਨ ਦੀ ਸੰਰਚਨਾ ਰੱਦ ਕਰ ਦਿੱਤੀ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ Metrolist ਅੱਪਡੇਟ ਕਰੋ।</string>
@@ -358,7 +358,7 @@
     <string name="backup_unsupported_database">Metrolist ਦਾ ਇਹ ਵਰਜਨ ਇਸ ਬੈਕਅੱਪ ਦੇ ਡਾਟਾਬੇਸ ਵਰਜਨ ਦਾ ਸਮਰਥਨ ਨਹੀਂ ਕਰਦਾ।</string>
     <string name="backup_too_large">ਬੈਕਅੱਪ ਦਾ ਆਕਾਰ ਜਾਂ ਇਸ ਵਿੱਚ ਐਂਟਰੀਆਂ ਦੀ ਗਿਣਤੀ ਸਮਰਥਿਤ ਹੱਦ ਤੋਂ ਵੱਧ ਹੈ।</string>
     <string name="backup_invalid_data">ਬੈਕਅੱਪ ਪੜ੍ਹਿਆ ਜਾਂ ਤਸਦੀਕ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਿਆ। ਇਹ ਖ਼ਰਾਬ ਹੋ ਸਕਦਾ ਹੈ ਜਾਂ ਇਸ ਵਿੱਚ ਅਸਮਰਥਿਤ ਡਾਟਾ ਹੋ ਸਕਦਾ ਹੈ।</string>
-    <string name="search_history_removal_failed">ਖਾਤੇ ਦਾ ਖੋਜ ਅਤੀਤ ਸਾਫ਼ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਇੰਟਰਨੈੱਟ ਨਾਲ ਜੁੜ ਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
+    <string name="search_history_removal_failed">ਖਾਤੇ ਦਾ ਖੋਜ ਇਤਿਹਾਸ ਸਾਫ਼ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਇੰਟਰਨੈੱਟ ਨਾਲ ਜੁੜ ਕੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
     <string name="top_period_all_time">ਹੁਣ ਤੱਕ</string>
     <string name="top_period_past_24_hours">ਪਿਛਲੇ 24 ਘੰਟੇ</string>
     <string name="top_period_past_week">ਪਿਛਲਾ ਹਫ਼ਤਾ</string>
@@ -366,9 +366,9 @@
     <string name="top_period_past_year">ਪਿਛਲਾ ਸਾਲ</string>
     <string name="onboarding_welcome_description">ਪਹਿਲੀ ਵਾਰ ਸੁਣਨ ਤੋਂ ਪਹਿਲਾਂ ਨਿੱਜਤਾ ਅਤੇ ਸਿਸਟਮ ਦੀਆਂ ਇਜਾਜ਼ਤਾਂ ਸੈੱਟ ਕਰੋ।</string>
     <string name="onboarding_migration_title">ਤੁਹਾਡੀ v13 ਲਾਇਬ੍ਰੇਰੀ ਇੱਥੇ ਹੈ</string>
-    <string name="onboarding_migration_description">ਸਾਨੂੰ ਇੱਕ ਵੱਖਰਾ Metrolist ਡਾਟਾਬੇਸ ਮਿਲਿਆ ਹੈ। ਪਲੇਲਿਸਟਾਂ, ਅਤੀਤ, ਪਸੰਦ ਕੀਤੇ ਗੀਤ ਅਤੇ ਲਾਇਬ੍ਰੇਰੀ ਦਾ ਡਾਟਾ ਇੱਥੇ ਹੀ ਤਬਦੀਲ ਕਰੋ। ਜੇ ਤਬਦੀਲੀ ਅਸਫਲ ਰਹਿੰਦੀ ਹੈ ਤਾਂ ਤੁਸੀਂ ਅਸਲ ਡਾਟਾਬੇਸ ਮੁੜ ਪ੍ਰਾਪਤ ਕਰ ਸਕਦੇ ਹੋ।</string>
+    <string name="onboarding_migration_description">ਸਾਨੂੰ ਇੱਕ ਵੱਖਰਾ Metrolist ਡਾਟਾਬੇਸ ਮਿਲਿਆ ਹੈ। ਪਲੇਲਿਸਟਾਂ, ਇਤਿਹਾਸ, ਪਸੰਦ ਕੀਤੇ ਗੀਤ ਅਤੇ ਲਾਇਬ੍ਰੇਰੀ ਦਾ ਡਾਟਾ ਇੱਥੇ ਹੀ ਤਬਦੀਲ ਕਰੋ। ਜੇ ਤਬਦੀਲੀ ਅਸਫਲ ਰਹਿੰਦੀ ਹੈ ਤਾਂ ਤੁਸੀਂ ਅਸਲ ਡਾਟਾਬੇਸ ਮੁੜ ਪ੍ਰਾਪਤ ਕਰ ਸਕਦੇ ਹੋ।</string>
     <string name="onboarding_migration_complete_title">ਤੁਹਾਡਾ ਖਾਤਾ ਤਬਦੀਲ ਹੋ ਗਿਆ</string>
-    <string name="onboarding_migration_complete_description">ਤੁਹਾਡਾ ਖਾਤਾ, ਪਲੇਲਿਸਟਾਂ, ਅਤੀਤ, ਪਸੰਦ ਕੀਤੇ ਗੀਤ ਅਤੇ ਲਾਇਬ੍ਰੇਰੀ ਦਾ ਡਾਟਾ Metrolist ਦੇ ਇਸ ਵਰਜਨ ਵਿੱਚ ਤਿਆਰ ਹਨ।</string>
+    <string name="onboarding_migration_complete_description">ਤੁਹਾਡਾ ਖਾਤਾ, ਪਲੇਲਿਸਟਾਂ, ਇਤਿਹਾਸ, ਪਸੰਦ ਕੀਤੇ ਗੀਤ ਅਤੇ ਲਾਇਬ੍ਰੇਰੀ ਦਾ ਡਾਟਾ Metrolist ਦੇ ਇਸ ਵਰਜਨ ਵਿੱਚ ਤਿਆਰ ਹਨ।</string>
     <string name="onboarding_crash_reports_title">Metrolist ਨੂੰ ਬਿਹਤਰ ਬਣਾਉਣ ਵਿੱਚ ਮਦਦ ਕਰੋ</string>
     <string name="onboarding_crash_reports_description">ਸਮੱਸਿਆਵਾਂ ਲੱਭਣ ਅਤੇ ਠੀਕ ਕਰਨ ਵਿੱਚ ਸਾਡੀ ਮਦਦ ਲਈ ਆਪਣੀ ਮਰਜ਼ੀ ਨਾਲ Sentry ਰਾਹੀਂ ਜਾਂਚ ਜਾਣਕਾਰੀ ਸਾਂਝੀ ਕਰੋ। ਤੁਸੀਂ ਇਸਨੂੰ ਕਿਸੇ ਵੀ ਸਮੇਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਬਦਲ ਸਕਦੇ ਹੋ।</string>
     <string name="onboarding_notifications_title">ਸੂਚਨਾਵਾਂ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ</string>
@@ -379,7 +379,7 @@
     <string name="onboarding_sentry_diagnostics">ਰਿਪੋਰਟਾਂ ਕ੍ਰੈਸ਼, ਐਪ ਦੀਆਂ ਗਲਤੀਆਂ ਅਤੇ ਪਲੇਬੈਕ ਦੀਆਂ ਅਸਫਲਤਾਵਾਂ ਦਾ ਕਾਰਨ ਲੱਭਣ ਵਿੱਚ ਸਾਡੀ ਮਦਦ ਕਰਦੀਆਂ ਹਨ।</string>
     <string name="onboarding_sentry_private">ਲੌਗਇਨ ਜਾਣਕਾਰੀ, ਟੋਕਨ, ਕੂਕੀਜ਼ ਅਤੇ ਦਸਤਖ਼ਤ ਕੀਤੇ URL ਰਿਪੋਰਟਾਂ ਵਿੱਚ ਸ਼ਾਮਲ ਨਹੀਂ ਹੁੰਦੇ।</string>
     <string name="onboarding_privacy_policy">ਸਾਡੀ ਨਿੱਜਤਾ ਨੀਤੀ ਪੜ੍ਹੋ</string>
-    <string name="onboarding_notification_downloads">ਡਾਊਨਲੋਡ ਦੀ ਤਰੱਕੀ</string>
+    <string name="onboarding_notification_downloads">ਡਾਊਨਲੋਡ ਦੀ ਪ੍ਰਗਤੀ</string>
     <string name="onboarding_notification_playback">ਭਰੋਸੇਯੋਗ ਬੈਕਗ੍ਰਾਊਂਡ ਪਲੇਬੈਕ</string>
     <string name="onboarding_step_of">ਪੜਾਅ %1$d, ਕੁੱਲ %2$d</string>
     <string name="onboarding_finish_title">ਸਭ ਤਿਆਰ ਹੈ</string>
@@ -939,7 +939,7 @@
     <string name="youtube_session_expired_title">ਸ਼ਾਇਦ ਤੁਸੀਂ ਸਾਈਨ ਆਊਟ ਹੋ ਗਏ ਹੋ</string>
     <string name="lastfm_connect_account">ਆਪਣਾ Last.fm ਖਾਤਾ ਜੋੜੋ</string>
     <string name="lyrics_plus_lighter_desc">ਤਰਲ ਪਿਛੋਕੜਾਂ 'ਤੇ ਪਲੱਸ ਲਾਈਟਰ ਮਿਸ਼ਰਨ ਨਾਲ ਬੋਲ ਚਮਕਦਾਰ ਬਣਾਓ</string>
-    <string name="export_as_format">"%1$s" ਵਜੋਂ ਐਕਸਪੋਰਟ ਕਰੋ</string>
+    <string name="export_as_format">“%1$s” ਵਜੋਂ ਐਕਸਪੋਰਟ ਕਰੋ</string>
     <string name="statistics_share">ਸੁਣਨ ਦੇ ਅੰਕੜੇ ਸਾਂਝੇ ਕਰੋ</string>
     <string name="recognition_no_match_message">ਅਸੀਂ ਇਹ ਗੀਤ ਪਛਾਣ ਨਹੀਂ ਸਕੇ।</string>
     <string name="backup_restore_import_desc">Metrolist ਦਾ ਬੈਕਅੱਪ ਬਹਾਲ ਕਰੋ। ਬਹਾਲੀ ਪੂਰੀ ਹੋਣ ਮਗਰੋਂ ਐਪ ਮੁੜ ਚਾਲੂ ਹੋਵੇਗੀ।</string>
@@ -1119,7 +1119,7 @@
     <string name="spotify_import_canceled">%2$d ਵਿੱਚੋਂ %1$d ਪਲੇਲਿਸਟਾਂ ਮਗਰੋਂ Spotify ਇੰਪੋਰਟ ਰੱਦ ਕੀਤਾ ਗਿਆ।</string>
     <string name="hide_non_musical_videos_desc">ਅਧਿਕਾਰਤ ਸੰਗੀਤ ਵੀਡੀਓ ਰੱਖੋ ਅਤੇ ਵਲੌਗ ਤੇ ਟ੍ਰੇਲਰ ਵਰਗੇ ਹੋਰ ਵੀਡੀਓ ਲੁਕਾਓ</string>
     <string name="clear_recent_from_searches_question">ਹਾਲੀਆ ਖੋਜਾਂ ਵਿੱਚੋਂ ਗੀਤ ਹਟਾਉਣੇ ਹਨ?</string>
-    <string name="import_notification_partial">"%2$s" ਵਿੱਚ %1$d ਗੀਤ ਇੰਪੋਰਟ ਕੀਤੇ (%3$d ਨਹੀਂ ਮਿਲੇ)</string>
+    <string name="import_notification_partial">“%2$s” ਵਿੱਚ %1$d ਗੀਤ ਇੰਪੋਰਟ ਕੀਤੇ (%3$d ਨਹੀਂ ਮਿਲੇ)</string>
     <string name="big">ਵੱਡਾ</string>
     <string name="video_stats_mv_source">ਸੰਗੀਤ ਵੀਡੀਓ ਦਾ ਸਰੋਤ</string>
     <string name="tap_to_play">Metrolist ਖੋਲ੍ਹਣ ਲਈ ਟੈਪ ਕਰੋ</string>
@@ -1140,7 +1140,7 @@
     <string name="menu_select_all">ਸਾਰੇ ਚੁਣੋ</string>
     <string name="enable_landscape_scaling">ਲੈਂਡਸਕੇਪ ਵਿੱਚ ਆਕਾਰ</string>
     <string name="listen_together_pending_suggestions">ਬਕਾਇਆ ਸੁਝਾਅ</string>
-    <string name="import_duplicate_playlist_message">"%1$s" ਨਾਮ ਦੀ ਪਲੇਲਿਸਟ ਵਿੱਚ ਪਹਿਲਾਂ ਹੀ %2$d ਗੀਤ ਹਨ। ਫਿਰ ਵੀ ਇੰਪੋਰਟ ਕਰਨਾ ਹੈ?</string>
+    <string name="import_duplicate_playlist_message">“%1$s” ਨਾਮ ਦੀ ਪਲੇਲਿਸਟ ਵਿੱਚ ਪਹਿਲਾਂ ਹੀ %2$d ਗੀਤ ਹਨ। ਫਿਰ ਵੀ ਇੰਪੋਰਟ ਕਰਨਾ ਹੈ?</string>
     <string name="devtools_render_backend_auto">ਆਟੋ</string>
     <string name="ai_prompt_line_count_description">ਚੋਣਵਾਂ। ਪ੍ਰੌਂਪਟ ਵਿੱਚ ਇਨਪੁੱਟ ਲਾਈਨਾਂ ਦੀ ਸਹੀ ਗਿਣਤੀ ਪਾਉਣ ਲਈ {lineCount} ਵਰਤੋ।</string>
     <string name="language_belarusian">ਬੇਲਾਰੂਸੀ</string>
@@ -1473,7 +1473,7 @@
     <string name="animated_gradient">ਐਨੀਮੇਟਡ ਗਰੇਡੀਐਂਟ</string>
     <string name="settings_palette_style_summary">ਐਪ ਵੱਲੋਂ ਤਿਆਰ ਕੀਤੇ ਥੀਮ ਦੇ ਰੰਗ ਮਿਲਾਉਣ ਦਾ ਢੰਗ ਬਦਲੋ</string>
     <string name="statistics_overview">ਸੰਖੇਪ ਜਾਣਕਾਰੀ</string>
-    <string name="import_notification_success">"%2$s" ਵਿੱਚ %1$d ਗੀਤ ਇੰਪੋਰਟ ਕੀਤੇ</string>
+    <string name="import_notification_success">“%2$s” ਵਿੱਚ %1$d ਗੀਤ ਇੰਪੋਰਟ ਕੀਤੇ</string>
     <string name="clear_image_cache_dialog">ਕੈਸ਼ ਕੀਤੀਆਂ ਸਾਰੀਆਂ ਤਸਵੀਰਾਂ ਸਾਫ਼ ਕਰਨੀਆਂ ਹਨ?</string>
     <string name="hidden_playlists_empty_desc">ਲਾਇਬ੍ਰੇਰੀ ਸਕ੍ਰੀਨ 'ਤੇ ਲੁਕਾਈਆਂ ਆਈਟਮਾਂ ਇੱਥੇ ਦਿਸਣਗੀਆਂ</string>
     <string name="pause_music_when_media_is_muted">ਮੀਡੀਆ ਦੀ ਆਵਾਜ਼ ਬੰਦ ਹੋਣ 'ਤੇ ਰੋਕੋ</string>
@@ -1988,7 +1988,7 @@
     <string name="ai_translation_failed_credit">AI ਅਨੁਵਾਦ ਅਸਫਲ ਰਿਹਾ: ਖਾਤੇ ਜਾਂ ਕੁੰਜੀ ਦੀ ਕ੍ਰੈਡਿਟ ਹੱਦ</string>
     <string name="more_lyrics_options">ਬੋਲਾਂ ਦੇ ਹੋਰ ਵਿਕਲਪ</string>
     <string name="ai_translation_failed_rate">AI ਅਨੁਵਾਦ ਅਸਫਲ ਰਿਹਾ: ਬੇਨਤੀਆਂ ਦੀ ਹੱਦ ਪੂਰੀ ਹੋ ਗਈ</string>
-    <string name="import_notification_in_progress">"%1$s" ਇੰਪੋਰਟ ਹੋ ਰਹੀ ਹੈ</string>
+    <string name="import_notification_in_progress">“%1$s” ਇੰਪੋਰਟ ਹੋ ਰਹੀ ਹੈ</string>
     <string name="artist_refresh">ਕਲਾਕਾਰ ਦੀ ਜਾਣਕਾਰੀ ਤਾਜ਼ਾ ਕਰੋ</string>
     <string name="join_room">ਕਮਰੇ ਵਿੱਚ ਸ਼ਾਮਲ ਹੋਵੋ</string>
     <string name="clear_search">ਖੋਜ ਸਾਫ਼ ਕਰੋ</string>
@@ -2092,7 +2092,7 @@
     <string name="enter_focus_mode">ਫੋਕਸ ਮੋਡ ਵਿੱਚ ਜਾਓ</string>
     <string name="listenbrainz_connected_as">%1$s ਵਜੋਂ ਜੁੜੇ ਹੋ</string>
     <string name="import_spotify_account_playlists">Spotify ਲਾਇਬ੍ਰੇਰੀ ਵਿੱਚੋਂ ਚੁਣੋ</string>
-    <string name="continue_playback_message">"%1$s" ਚਲਾਉਣਾ ਜਾਰੀ ਰੱਖਣਾ ਹੈ?</string>
+    <string name="continue_playback_message">“%1$s” ਚਲਾਉਣਾ ਜਾਰੀ ਰੱਖਣਾ ਹੈ?</string>
     <string name="more_options">ਹੋਰ ਵਿਕਲਪ</string>
     <string name="spotify_choose_playlists_supporting">Metrolist ਵਿੱਚ ਇੰਪੋਰਟ ਕਰਨ ਲਈ ਪਲੇਲਿਸਟਾਂ ਚੁਣੋ।</string>
     <string name="media_details">ਮੀਡੀਆ ਦੇ ਵੇਰਵੇ</string>
@@ -2296,7 +2296,7 @@
     <string name="playlist_direction_descending">ਦਿਸ਼ਾ: ਘਟਦਾ ਕ੍ਰਮ</string>
     <string name="uploaded_songs_empty_hint">ਤੁਸੀਂ YouTube Music 'ਤੇ ਜੋ ਗੀਤ ਅੱਪਲੋਡ ਕਰੋਗੇ ਉਹ ਇੱਥੇ ਦਿਸਣਗੇ।</string>
     <string name="equalizer_autoeq_unavailable">AutoEQ ਪ੍ਰੋਫ਼ਾਈਲਾਂ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀਆਂ</string>
-    <string name="import_notification_failed">"%1$s" ਇੰਪੋਰਟ ਨਹੀਂ ਹੋ ਸਕੀ: %2$s</string>
+    <string name="import_notification_failed">“%1$s” ਇੰਪੋਰਟ ਨਹੀਂ ਹੋ ਸਕੀ: %2$s</string>
     <string name="change_folder">ਫੋਲਡਰ ਬਦਲੋ</string>
     <string name="spotify_import_imported_all">%2$d ਗੀਤਾਂ ਸਮੇਤ %1$d Spotify ਪਲੇਲਿਸਟਾਂ ਇੰਪੋਰਟ ਕੀਤੀਆਂ।</string>
     <string name="tempo_pitch_presets">ਸਾਂਭੇ ਪ੍ਰੀਸੈੱਟ</string>
@@ -2726,5 +2726,285 @@
         <item quantity="few">Імпарт з %2$d плэй-лістоў: %1$s. Імпарт пройдзе ў фонавым рэжыме. Па завяршэнні вы атрымаеце апавяшчэнне.</item>
         <item quantity="many">Імпарт з %2$d плэй-лістоў: %1$s. Імпарт пройдзе ў фонавым рэжыме. Па завяршэнні вы атрымаеце апавяшчэнне.</item>
         <item quantity="other">%2$d ਪਲੇਲਿਸਟਾਂ ਤੋਂ %1$s ਦਾ ਇੰਪੋਰਟ ਜਾਰੀ ਹੈ। ਇਹ ਪਿਛੋਕੜ ਵਿੱਚ ਚੱਲੇਗਾ ਅਤੇ ਪੂਰਾ ਹੋਣ 'ਤੇ ਤੁਹਾਨੂੰ ਸੂਚਨਾ ਮਿਲੇਗੀ।</item>
+    </plurals>
+    <plurals name="download_notification_progress">
+        <item quantity="zero">Lejupielādētās dziesmas: %1$d no %2$d. Neizdevās: %3$d</item>
+        <item quantity="one">ਕੁੱਲ ਗੀਤ: %2$d, ਡਾਊਨਲੋਡ ਹੋਏ: %1$d, ਅਸਫਲ: %3$d</item>
+        <item quantity="few">Спампавана песень: %1$d з %2$d. Не ўдалося: %3$d</item>
+        <item quantity="many">Спампавана песень: %1$d з %2$d. Не ўдалося: %3$d</item>
+        <item quantity="other">ਕੁੱਲ ਗੀਤ: %2$d, ਡਾਊਨਲੋਡ ਹੋਏ: %1$d, ਅਸਫਲ: %3$d</item>
+    </plurals>
+    <plurals name="downloads_failed_banner">
+        <item quantity="zero">Neveiksmīgas lejupielādes: %1$d</item>
+        <item quantity="one">%1$d ਡਾਊਨਲੋਡ ਅਸਫਲ ਰਿਹਾ</item>
+        <item quantity="few">Не ўдалося завяршыць %1$d спампоўкі</item>
+        <item quantity="many">Не ўдалося завяршыць %1$d спамповак</item>
+        <item quantity="other">%1$d ਡਾਊਨਲੋਡ ਅਸਫਲ ਰਹੇ</item>
+    </plurals>
+    <plurals name="download_queue_pending">
+        <item quantity="zero">Lejupielādes rindā ir %1$d dziesmu</item>
+        <item quantity="one">ਡਾਊਨਲੋਡ ਕਤਾਰ ਵਿੱਚ %1$d ਗੀਤ</item>
+        <item quantity="few">У чарзе на спампоўванне %1$d песні</item>
+        <item quantity="many">У чарзе на спампоўванне %1$d песень</item>
+        <item quantity="other">ਡਾਊਨਲੋਡ ਕਤਾਰ ਵਿੱਚ %1$d ਗੀਤ</item>
+    </plurals>
+    <plurals name="queue_track_count_duration">
+        <item quantity="zero">%1$d ierakstu · %2$s</item>
+        <item quantity="one">%1$d ਟਰੈਕ · %2$s</item>
+        <item quantity="few">%1$d трэкі · %2$s</item>
+        <item quantity="many">%1$d трэкаў · %2$s</item>
+        <item quantity="other">%1$d ਟਰੈਕ · %2$s</item>
+    </plurals>
+    <plurals name="blocked_artists_count">
+        <item quantity="zero">Bloķēto izpildītāju skaits: %1$d</item>
+        <item quantity="one">%1$d ਕਲਾਕਾਰ ਬਲੌਕ ਕੀਤਾ</item>
+        <item quantity="few">Заблакіравана выканаўцаў: %1$d</item>
+        <item quantity="many">Заблакіравана выканаўцаў: %1$d</item>
+        <item quantity="other">%1$d ਕਲਾਕਾਰ ਬਲੌਕ ਕੀਤੇ</item>
+    </plurals>
+    <plurals name="spotify_selected_playlist_count">
+        <item quantity="zero">Atlasīto atskaņošanas sarakstu skaits: %1$d</item>
+        <item quantity="one">%1$d ਪਲੇਲਿਸਟ ਚੁਣੀ</item>
+        <item quantity="few">Выбрана плэй-лістоў: %1$d</item>
+        <item quantity="many">Выбрана плэй-лістоў: %1$d</item>
+        <item quantity="other">%1$d ਪਲੇਲਿਸਟਾਂ ਚੁਣੀਆਂ</item>
+    </plurals>
+    <plurals name="spotify_playlist_count">
+        <item quantity="zero">%1$d atskaņošanas sarakstu</item>
+        <item quantity="one">%1$d ਪਲੇਲਿਸਟ</item>
+        <item quantity="few">%1$d плэй-лісты</item>
+        <item quantity="many">%1$d плэй-лістоў</item>
+        <item quantity="other">%1$d ਪਲੇਲਿਸਟਾਂ</item>
+    </plurals>
+    <plurals name="spotify_playlist_track_count">
+        <item quantity="zero">%1$d ierakstu</item>
+        <item quantity="one">%1$d ਟਰੈਕ</item>
+        <item quantity="few">%1$d трэкі</item>
+        <item quantity="many">%1$d трэкаў</item>
+        <item quantity="other">%1$d ਟਰੈਕ</item>
+    </plurals>
+    <plurals name="playlist_import_success">
+        <item quantity="zero">Importēto ierakstu skaits: %1$d</item>
+        <item quantity="one">%1$d ਟਰੈਕ ਇੰਪੋਰਟ ਕੀਤਾ</item>
+        <item quantity="few">Імпартавана трэкаў: %1$d</item>
+        <item quantity="many">Імпартавана трэкаў: %1$d</item>
+        <item quantity="other">%1$d ਟਰੈਕ ਇੰਪੋਰਟ ਕੀਤੇ</item>
+    </plurals>
+    <plurals name="equalizer_profile_count">
+        <item quantity="zero">%1$d profilu</item>
+        <item quantity="one">%1$d ਪ੍ਰੋਫ਼ਾਈਲ</item>
+        <item quantity="few">%1$d профілі</item>
+        <item quantity="many">%1$d профіляў</item>
+        <item quantity="other">%1$d ਪ੍ਰੋਫ਼ਾਈਲਾਂ</item>
+    </plurals>
+    <plurals name="added_songs_to_playlist">
+        <item quantity="zero">Sarakstam “%2$s” pievienoto dziesmu skaits: %1$d</item>
+        <item quantity="one">%2$s ਵਿੱਚ %1$d ਗੀਤ ਜੋੜਿਆ</item>
+        <item quantity="few">У «%2$s» дададзена песень: %1$d</item>
+        <item quantity="many">У «%2$s» дададзена песень: %1$d</item>
+        <item quantity="other">%2$s ਵਿੱਚ %1$d ਗੀਤ ਜੋੜੇ</item>
+    </plurals>
+    <plurals name="history_days_ago">
+        <item quantity="zero">Pirms %1$d d.</item>
+        <item quantity="one">%1$d ਦਿਨ ਪਹਿਲਾਂ</item>
+        <item quantity="few">%1$d дн. таму</item>
+        <item quantity="many">%1$d дн. таму</item>
+        <item quantity="other">%1$d ਦਿਨ ਪਹਿਲਾਂ</item>
+    </plurals>
+    <plurals name="history_delete_items_title">
+        <item quantity="zero">Dzēst %1$d vēstures ierakstu?</item>
+        <item quantity="one">ਇਤਿਹਾਸ ਵਿੱਚੋਂ %1$d ਆਈਟਮ ਮਿਟਾਉਣੀ ਹੈ?</item>
+        <item quantity="few">Выдаліць %1$d запісы з гісторыі?</item>
+        <item quantity="many">Выдаліць %1$d запісаў з гісторыі?</item>
+        <item quantity="other">ਇਤਿਹਾਸ ਵਿੱਚੋਂ %1$d ਆਈਟਮਾਂ ਮਿਟਾਉਣੀਆਂ ਹਨ?</item>
+    </plurals>
+    <plurals name="history_hours_ago">
+        <item quantity="zero">Pirms %1$d h</item>
+        <item quantity="one">%1$d ਘੰਟਾ ਪਹਿਲਾਂ</item>
+        <item quantity="few">%1$d г таму</item>
+        <item quantity="many">%1$d г таму</item>
+        <item quantity="other">%1$d ਘੰਟੇ ਪਹਿਲਾਂ</item>
+    </plurals>
+    <plurals name="history_minutes_ago">
+        <item quantity="zero">Pirms %1$d min</item>
+        <item quantity="one">%1$d ਮਿੰਟ ਪਹਿਲਾਂ</item>
+        <item quantity="few">%1$d хв таму</item>
+        <item quantity="many">%1$d хв таму</item>
+        <item quantity="other">%1$d ਮਿੰਟ ਪਹਿਲਾਂ</item>
+    </plurals>
+    <plurals name="days">
+        <item quantity="zero">%1$d dienu</item>
+        <item quantity="one">%1$d ਦਿਨ</item>
+        <item quantity="few">%1$d дні</item>
+        <item quantity="many">%1$d дзён</item>
+        <item quantity="other">%1$d ਦਿਨ</item>
+    </plurals>
+    <plurals name="hours">
+        <item quantity="zero">%1$d stundu</item>
+        <item quantity="one">%1$d ਘੰਟਾ</item>
+        <item quantity="few">%1$d гадзіны</item>
+        <item quantity="many">%1$d гадзін</item>
+        <item quantity="other">%1$d ਘੰਟੇ</item>
+    </plurals>
+    <plurals name="listening_times">
+        <item quantity="zero">%1$s reižu</item>
+        <item quantity="one">%1$s ਵਾਰ</item>
+        <item quantity="few">%1$s разы</item>
+        <item quantity="many">%1$s разоў</item>
+        <item quantity="other">%1$s ਵਾਰ</item>
+    </plurals>
+    <plurals name="listen_together_add_tracks_to_queue">
+        <item quantity="zero">Pievienot %1$d ierakstu istabas rindai vai aizstāt pašreizējo rindu.</item>
+        <item quantity="one">ਕਮਰੇ ਦੀ ਕਤਾਰ ਵਿੱਚ %1$d ਟਰੈਕ ਜੋੜੋ ਜਾਂ ਮੌਜੂਦਾ ਕਤਾਰ ਬਦਲੋ।</item>
+        <item quantity="few">Дадайце %1$d трэкі у чаргу пакоя або замяніце бягучую чаргу.</item>
+        <item quantity="many">Дадайце %1$d трэкаў у чаргу пакоя або замяніце бягучую чаргу.</item>
+        <item quantity="other">ਕਮਰੇ ਦੀ ਕਤਾਰ ਵਿੱਚ %1$d ਟਰੈਕ ਜੋੜੋ ਜਾਂ ਮੌਜੂਦਾ ਕਤਾਰ ਬਦਲੋ।</item>
+    </plurals>
+    <plurals name="listen_together_suggest_tracks_to_host">
+        <item quantity="zero">Ieteikt vadītājam %1$d ierakstu. Tikai vadītājs var aizstāt istabas rindu.</item>
+        <item quantity="one">ਮੇਜ਼ਬਾਨ ਨੂੰ %1$d ਟਰੈਕ ਦਾ ਸੁਝਾਅ ਦਿਓ। ਸਿਰਫ਼ ਮੇਜ਼ਬਾਨ ਹੀ ਕਮਰੇ ਦੀ ਕਤਾਰ ਬਦਲ ਸਕਦਾ ਹੈ।</item>
+        <item quantity="few">Прапануйце вядоўцу %1$d трэкі. Толькі вядоўца можа замяніць чаргу пакоя.</item>
+        <item quantity="many">Прапануйце вядоўцу %1$d трэкаў. Толькі вядоўца можа замяніць чаргу пакоя.</item>
+        <item quantity="other">ਮੇਜ਼ਬਾਨ ਨੂੰ %1$d ਟਰੈਕਾਂ ਦਾ ਸੁਝਾਅ ਦਿਓ। ਸਿਰਫ਼ ਮੇਜ਼ਬਾਨ ਹੀ ਕਮਰੇ ਦੀ ਕਤਾਰ ਬਦਲ ਸਕਦਾ ਹੈ।</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="zero">%1$d minūšu</item>
+        <item quantity="one">%1$d ਮਿੰਟ</item>
+        <item quantity="few">%1$d хвіліны</item>
+        <item quantity="many">%1$d хвілін</item>
+        <item quantity="other">%1$d ਮਿੰਟ</item>
+    </plurals>
+    <plurals name="n_track">
+        <item quantity="zero">%1$d ierakstu</item>
+        <item quantity="one">%1$d ਟਰੈਕ</item>
+        <item quantity="few">%1$d трэкі</item>
+        <item quantity="many">%1$d трэкаў</item>
+        <item quantity="other">%1$d ਟਰੈਕ</item>
+    </plurals>
+    <plurals name="queued_downloads">
+        <item quantity="zero">Rindai pievienoto lejupielāžu skaits: %1$d</item>
+        <item quantity="one">%1$d ਡਾਊਨਲੋਡ ਕਤਾਰ ਵਿੱਚ ਪਾਇਆ</item>
+        <item quantity="few">У чаргу дададзена спамповак: %1$d</item>
+        <item quantity="many">У чаргу дададзена спамповак: %1$d</item>
+        <item quantity="other">%1$d ਡਾਊਨਲੋਡ ਕਤਾਰ ਵਿੱਚ ਪਾਏ</item>
+    </plurals>
+    <plurals name="queued_songs">
+        <item quantity="zero">Rindai pievienotās dziesmas: %1$d/%2$d</item>
+        <item quantity="one">%1$d/%2$d ਗੀਤ ਕਤਾਰ ਵਿੱਚ ਪਾਇਆ</item>
+        <item quantity="few">У чаргу дададзена песень: %1$d/%2$d</item>
+        <item quantity="many">У чаргу дададзена песень: %1$d/%2$d</item>
+        <item quantity="other">%1$d/%2$d ਗੀਤ ਕਤਾਰ ਵਿੱਚ ਪਾਏ</item>
+    </plurals>
+    <plurals name="removed_downloads">
+        <item quantity="zero">Noņemto lejupielāžu skaits: %1$d</item>
+        <item quantity="one">%1$d ਡਾਊਨਲੋਡ ਹਟਾਇਆ</item>
+        <item quantity="few">Выдалена спамповак: %1$d</item>
+        <item quantity="many">Выдалена спамповак: %1$d</item>
+        <item quantity="other">%1$d ਡਾਊਨਲੋਡ ਹਟਾਏ</item>
+    </plurals>
+    <plurals name="removed_from_queue">
+        <item quantity="zero">No rindas noņemto dziesmu skaits: %1$d</item>
+        <item quantity="one">ਕਤਾਰ ਵਿੱਚੋਂ %1$d ਗੀਤ ਹਟਾਇਆ</item>
+        <item quantity="few">З чаргі выдалена песень: %1$d</item>
+        <item quantity="many">З чаргі выдалена песень: %1$d</item>
+        <item quantity="other">ਕਤਾਰ ਵਿੱਚੋਂ %1$d ਗੀਤ ਹਟਾਏ</item>
+    </plurals>
+    <plurals name="removed_songs_from_playlist">
+        <item quantity="zero">No atskaņošanas saraksta noņemto dziesmu skaits: %1$d</item>
+        <item quantity="one">ਪਲੇਲਿਸਟ ਵਿੱਚੋਂ %1$d ਗੀਤ ਹਟਾਇਆ</item>
+        <item quantity="few">З плэй-ліста выдалена песень: %1$d</item>
+        <item quantity="many">З плэй-ліста выдалена песень: %1$d</item>
+        <item quantity="other">ਪਲੇਲਿਸਟ ਵਿੱਚੋਂ %1$d ਗੀਤ ਹਟਾਏ</item>
+    </plurals>
+    <plurals name="statistics_tracks">
+        <item quantity="zero">%1$d ierakstu</item>
+        <item quantity="one">%1$d ਟਰੈਕ</item>
+        <item quantity="few">%1$d трэкі</item>
+        <item quantity="many">%1$d трэкаў</item>
+        <item quantity="other">%1$d ਟਰੈਕ</item>
+    </plurals>
+    <plurals name="stored_remove_selected_title">
+        <item quantity="zero">Noņemt no šīs ierīces %1$d dziesmu?</item>
+        <item quantity="one">ਇਸ ਡਿਵਾਈਸ ਤੋਂ %1$d ਗੀਤ ਹਟਾਉਣਾ ਹੈ?</item>
+        <item quantity="few">Выдаліць %1$d песні з гэтай прылады?</item>
+        <item quantity="many">Выдаліць %1$d песень з гэтай прылады?</item>
+        <item quantity="other">ਇਸ ਡਿਵਾਈਸ ਤੋਂ %1$d ਗੀਤ ਹਟਾਉਣੇ ਹਨ?</item>
+    </plurals>
+    <plurals name="n_time">
+        <item quantity="zero">%1$d reižu</item>
+        <item quantity="one">%1$d ਵਾਰ</item>
+        <item quantity="few">%1$d разы</item>
+        <item quantity="many">%1$d разоў</item>
+        <item quantity="other">%1$d ਵਾਰ</item>
+    </plurals>
+    <plurals name="seconds">
+        <item quantity="zero">%1$d sekunžu</item>
+        <item quantity="one">%1$d ਸਕਿੰਟ</item>
+        <item quantity="few">%1$d секунды</item>
+        <item quantity="many">%1$d секунд</item>
+        <item quantity="other">%1$d ਸਕਿੰਟ</item>
+    </plurals>
+    <plurals name="listen_together_blocked_users_count">
+        <item quantity="zero">Bloķēto lietotāju skaits: %1$d</item>
+        <item quantity="one">%1$d ਵਰਤੋਂਕਾਰ ਬਲੌਕ ਕੀਤਾ</item>
+        <item quantity="few">Заблакіравана карыстальнікаў: %1$d</item>
+        <item quantity="many">Заблакіравана карыстальнікаў: %1$d</item>
+        <item quantity="other">%1$d ਵਰਤੋਂਕਾਰ ਬਲੌਕ ਕੀਤੇ</item>
+    </plurals>
+    <plurals name="spotify_import_skipped_playlists">
+        <item quantity="zero">Izlaisto Spotify sarakstu skaits: %1$d. Tajos nebija importējamu dziesmu.</item>
+        <item quantity="one">%1$d Spotify ਪਲੇਲਿਸਟ ਛੱਡੀ ਕਿਉਂਕਿ ਉਸ ਵਿੱਚ ਇੰਪੋਰਟ ਕਰਨ ਯੋਗ ਗੀਤ ਨਹੀਂ ਸਨ।</item>
+        <item quantity="few">Прапушчана плэй-лістоў Spotify без песень, прыдатных для імпарту: %1$d.</item>
+        <item quantity="many">Прапушчана плэй-лістоў Spotify без песень, прыдатных для імпарту: %1$d.</item>
+        <item quantity="other">%1$d Spotify ਪਲੇਲਿਸਟਾਂ ਛੱਡੀਆਂ ਕਿਉਂਕਿ ਉਨ੍ਹਾਂ ਵਿੱਚ ਇੰਪੋਰਟ ਕਰਨ ਯੋਗ ਗੀਤ ਨਹੀਂ ਸਨ।</item>
+    </plurals>
+    <plurals name="remove_songs_from_device_confirm">
+        <item quantity="zero">Noņemt no šīs ierīces %1$d dziesmu?</item>
+        <item quantity="one">ਇਸ ਡਿਵਾਈਸ ਤੋਂ %1$d ਗੀਤ ਹਟਾਉਣਾ ਹੈ?</item>
+        <item quantity="few">Выдаліць %1$d песні з гэтай прылады?</item>
+        <item quantity="many">Выдаліць %1$d песень з гэтай прылады?</item>
+        <item quantity="other">ਇਸ ਡਿਵਾਈਸ ਤੋਂ %1$d ਗੀਤ ਹਟਾਉਣੇ ਹਨ?</item>
+    </plurals>
+    <plurals name="n_hidden_song">
+        <item quantity="zero">paslēpts: %1$d</item>
+        <item quantity="one">%1$d ਲੁਕਾਇਆ</item>
+        <item quantity="few">Схавана: %1$d</item>
+        <item quantity="many">Схавана: %1$d</item>
+        <item quantity="other">%1$d ਲੁਕਾਏ</item>
+    </plurals>
+    <plurals name="n_song">
+        <item quantity="zero">%1$d dziesmu</item>
+        <item quantity="one">%1$d ਗੀਤ</item>
+        <item quantity="few">%1$d песні</item>
+        <item quantity="many">%1$d песень</item>
+        <item quantity="other">%1$d ਗੀਤ</item>
+    </plurals>
+    <plurals name="episode_duration_hours">
+        <item quantity="zero">%1$d h</item>
+        <item quantity="one">%1$d ਘੰ</item>
+        <item quantity="few">%1$d г</item>
+        <item quantity="many">%1$d г</item>
+        <item quantity="other">%1$d ਘੰ</item>
+    </plurals>
+    <plurals name="episode_duration_minutes">
+        <item quantity="zero">%1$d min</item>
+        <item quantity="one">%1$d ਮਿੰ</item>
+        <item quantity="few">%1$d хв</item>
+        <item quantity="many">%1$d хв</item>
+        <item quantity="other">%1$d ਮਿੰ</item>
+    </plurals>
+    <plurals name="import_review_playlists">
+        <item quantity="zero">Pārskatīt %1$s atskaņošanas sarakstus</item>
+        <item quantity="one">%1$s ਪਲੇਲਿਸਟ ਦੀ ਸਮੀਖਿਆ ਕਰੋ</item>
+        <item quantity="few">Праглядзець плэй-лісты %1$s</item>
+        <item quantity="many">Праглядзець плэй-лісты %1$s</item>
+        <item quantity="other">%1$s ਪਲੇਲਿਸਟਾਂ ਦੀ ਸਮੀਖਿਆ ਕਰੋ</item>
+    </plurals>
+    <plurals name="import_playlists">
+        <item quantity="zero">Importēt atskaņošanas sarakstus</item>
+        <item quantity="one">ਪਲੇਲਿਸਟ ਇੰਪੋਰਟ ਕਰੋ</item>
+        <item quantity="few">Імпартаваць плэй-лісты</item>
+        <item quantity="many">Імпартаваць плэй-лісты</item>
+        <item quantity="other">ਪਲੇਲਿਸਟਾਂ ਇੰਪੋਰਟ ਕਰੋ</item>
     </plurals>
 </resources>
