@@ -215,7 +215,7 @@ class PlaylistSave(
         val pending = if (online && entity != null && stored.isNotEmpty()) pendingSongIds(entity.id) else emptySet()
         val known = if (online) pending else stored
         val counts = if (online) withTimeout(60.seconds) { repository.playlistSongCounts(checkNotNull(remote)) } else emptyMap()
-        val requested = mutableMapOf<String, Int>()
+        val requested = mutableSetOf<String>()
         val songs = mutableListOf<SongItem>()
         var processed = 0
         for (addition in chunk) {
@@ -226,14 +226,16 @@ class PlaylistSave(
                 check(processed > 0) { "Playlist edit requires online sync" }
                 break
             }
+            // Start the next request at the repeated ID so YouTube receives each copy in order.
+            if (online && id in requested) break
             processed++
             if (!addition.duplicate && id in known) continue
             if (online) {
                 val count = counts[id] ?: 0
-                val occurrence = addition.occurrence ?: if (addition.duplicate) (requested[id] ?: count) + 1 else 1
+                val occurrence = addition.occurrence ?: if (addition.duplicate) count + 1 else 1
                 addition.occurrence = occurrence
                 if (count >= occurrence) continue
-                requested[id] = occurrence
+                requested += id
             }
             songs += addition.song
         }
