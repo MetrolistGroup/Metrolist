@@ -8,7 +8,7 @@ data class PlaylistPresentationOptions(
     val direction: SortDirection = SortDirection.ASCENDING,
     val reorder: Boolean = false,
     val query: String = "",
-    val listeningTimes: Map<String, Long> = emptyMap(),
+    val playbackValues: Map<String, Long> = emptyMap(),
 )
 
 data class PlaylistPresentation(
@@ -30,7 +30,7 @@ suspend fun preparePlaylistPresentation(
             songs.sortedForPlaylist(
                 options.sort,
                 options.direction,
-                listeningTimes = options.listeningTimes,
+                playbackValues = options.playbackValues,
             )
         }
     context.ensureActive()

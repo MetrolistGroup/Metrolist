@@ -51,7 +51,6 @@ import com.metrolist.shared.generated.resources.search_no_results
 import com.metrolist.shared.model.CollectionMeta
 import com.metrolist.shared.model.CollectionSort
 import com.metrolist.shared.model.PlaylistItem
-import com.metrolist.shared.model.PlaylistSongSort
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.SortDirection
 import com.metrolist.shared.model.defaultDirection
@@ -209,7 +208,7 @@ fun StoredPlaylistContent(
     var pendingRemoval by remember(id) { mutableStateOf<Set<String>?>(null) }
     var confirmClear by remember { mutableStateOf(false) }
     val metadataRevision by SongMetadataState.revision.collectAsState()
-    val listeningTimes = SongMetadataState.listeningTimes(playlistSort == PlaylistSongSort.LISTENING_TIME)
+    val playbackValues = SongMetadataState.playbackValues(playlistSort.takeIf { onReorderSongs != null })
     val likedSongRecency by SongLikeState.likedSongRecency.collectAsState()
     val cachedCustomOrder =
         remember(isCachedCollection, Settings.shared.cachedSongsCustomOrder) {
@@ -223,7 +222,7 @@ fun StoredPlaylistContent(
             likedSongRecency,
             downloadFilterState,
             metadataRevision,
-            listeningTimes,
+            playbackValues,
             collectionMetadata,
             playCounts,
             collectionDirection,
@@ -260,7 +259,7 @@ fun StoredPlaylistContent(
                                 playlistSort,
                                 playlistSortDirection,
                                 likedSongRecency,
-                                listeningTimes,
+                                playbackValues,
                             )
                     }
 
@@ -313,7 +312,7 @@ fun StoredPlaylistContent(
                                 playlistSort,
                                 playlistSortDirection,
                                 SongLikeState.likedSongRecency.value,
-                                listeningTimes,
+                                playbackValues,
                             ) ?: return@launch
                     } else {
                         snapshotFlow { currentPlayCountsReady.value to currentOrderedSongs.value }
@@ -492,6 +491,7 @@ fun StoredPlaylistContent(
                             canReorder = true,
                             onSortChange = {
                                 playlistSort = it
+                                playlistSortDirection = it.directionOnSelection(playlistSortDirection)
                                 Settings.shared.setPlaylistSongSorting(
                                     playlistSortingKey,
                                     SavedPlaylistSongSorting(it, playlistSortDirection),

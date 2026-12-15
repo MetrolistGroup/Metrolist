@@ -54,7 +54,6 @@ import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.ArtistPageResult
 import com.metrolist.shared.model.EpisodeItem
 import com.metrolist.shared.model.PlaylistItem
-import com.metrolist.shared.model.PlaylistSongSort
 import com.metrolist.shared.model.PodcastPage
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
@@ -632,14 +631,14 @@ internal fun MobilePlaylistScreen(
             val data = playlistData
             val loadedSongs = remember(data) { data.playlistSongs() }
             val metadataRevision by SongMetadataState.revision.collectAsState()
-            val listeningTimes = SongMetadataState.listeningTimes(sorting.sort == PlaylistSongSort.LISTENING_TIME)
+            val playbackValues = SongMetadataState.playbackValues(sorting.sort)
             val sourceSongs = if (reorder.entries.isNotEmpty()) reorder.entries.map { it.first } else loadedSongs
             val canEdit =
                 (data["header"]?.firstOrNull() as? PlaylistItem)?.canEdit == true &&
                     GlobalYouTubeRepository.instance.canManagePlaylists()
             val reorderMode = sorting.sort.isReordering(Settings.shared.playlistEditLock, canEdit && editingPrepared)
             val songs =
-                remember(sourceSongs, blockedVersion, sorting, reorderMode, metadataRevision, listeningTimes) {
+                remember(sourceSongs, blockedVersion, sorting, reorderMode, metadataRevision, playbackValues) {
                     val visible = BlockedContent.filterSongs(sourceSongs)
                     if (reorderMode) {
                         visible
@@ -647,7 +646,7 @@ internal fun MobilePlaylistScreen(
                         visible.sortedForPlaylist(
                             sorting.sort,
                             sorting.direction,
-                            listeningTimes = listeningTimes,
+                            playbackValues = playbackValues,
                         )
                     }
                 }
@@ -789,7 +788,7 @@ internal fun MobilePlaylistScreen(
                         onSortChange = {
                             Settings.shared.setPlaylistSongSorting(
                                 "playlist:$playlistId",
-                                SavedPlaylistSongSorting(it, sorting.direction),
+                                SavedPlaylistSongSorting(it, it.directionOnSelection(sorting.direction)),
                             )
                         },
                         onSortDirectionChange = {
@@ -858,7 +857,7 @@ internal fun MobilePlaylistScreen(
                                 .sortedForPlaylist(
                                     sorting.sort,
                                     sorting.direction,
-                                    listeningTimes = listeningTimes,
+                                    playbackValues = playbackValues,
                                 ).filterForPlaylistSearch(selectionQuery)
                         queue.firstOrNull { !it.isUnavailable }?.let { playbackController.play(it, queue) }
                     }
@@ -870,7 +869,7 @@ internal fun MobilePlaylistScreen(
                                 .sortedForPlaylist(
                                     sorting.sort,
                                     sorting.direction,
-                                    listeningTimes = listeningTimes,
+                                    playbackValues = playbackValues,
                                 ).filterForPlaylistSearch(selectionQuery),
                         )
                     }
@@ -889,7 +888,7 @@ internal fun MobilePlaylistScreen(
                                     complete.sortedForPlaylist(
                                         sorting.sort,
                                         sorting.direction,
-                                        listeningTimes = listeningTimes,
+                                        playbackValues = playbackValues,
                                     )
                                 }
                             val target = queue.indexOfPlaylistOccurrence(song)
@@ -920,7 +919,7 @@ internal fun MobilePlaylistScreen(
                                         complete.sortedForPlaylist(
                                             sorting.sort,
                                             sorting.direction,
-                                            listeningTimes = listeningTimes,
+                                            playbackValues = playbackValues,
                                         )
                                     }
                                 selection.toggleAll(

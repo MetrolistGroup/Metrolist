@@ -127,7 +127,6 @@ import com.metrolist.shared.generated.resources.save
 import com.metrolist.shared.generated.resources.share_playlist
 import com.metrolist.shared.generated.resources.suggestions
 import com.metrolist.shared.model.PlaylistPresentationOptions
-import com.metrolist.shared.model.PlaylistSongSort
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.canEdit
 import com.metrolist.shared.model.filterForPlaylistSearch
@@ -518,8 +517,8 @@ fun PlaylistScreen(
         showRenameDialog = false
     }
     // Observe options during composition so control changes also schedule this effect.
-    val listeningTimes = SongMetadataState.listeningTimes(sortType == PlaylistSongSort.LISTENING_TIME && page?.hasMore != true)
-    val presentationOptions = PlaylistPresentationOptions(sortType, sortDirection, reorderMode, searchQuery, listeningTimes)
+    val playbackValues = SongMetadataState.playbackValues(sortType.takeUnless { page?.hasMore == true })
+    val presentationOptions = PlaylistPresentationOptions(sortType, sortDirection, reorderMode, searchQuery, playbackValues)
     SideEffect {
         viewModel.presentationOptions.value = presentationOptions
     }
@@ -541,8 +540,7 @@ fun PlaylistScreen(
                     preparePlaylistPresentation(
                         all,
                         options.copy(
-                            listeningTimes =
-                                SongMetadataState.listeningTimesSnapshot(options.sort == PlaylistSongSort.LISTENING_TIME),
+                            playbackValues = SongMetadataState.playbackValuesSnapshot(options.sort),
                         ),
                     ).songs
                 }
@@ -825,10 +823,7 @@ fun PlaylistScreen(
                                         preparePlaylistPresentation(
                                             all,
                                             options.copy(
-                                                listeningTimes =
-                                                    SongMetadataState.listeningTimesSnapshot(
-                                                        options.sort == PlaylistSongSort.LISTENING_TIME,
-                                                    ),
+                                                playbackValues = SongMetadataState.playbackValuesSnapshot(options.sort),
                                             ),
                                         ).songs
                                     }
@@ -943,7 +938,7 @@ fun PlaylistScreen(
                             onSortChange = {
                                 Settings.shared.setPlaylistSongSorting(
                                     "playlist:$playlistId",
-                                    SavedPlaylistSongSorting(it, sortDirection),
+                                    SavedPlaylistSongSorting(it, it.directionOnSelection(sortDirection)),
                                 )
                             },
                             onSortDirectionChange = {
@@ -1067,7 +1062,7 @@ fun PlaylistScreen(
                                     .sortedForPlaylist(
                                         sortType,
                                         sortDirection,
-                                        listeningTimes = listeningTimes,
+                                        playbackValues = playbackValues,
                                     ).filterForPlaylistSearch(searchQuery),
                                 trackedPlaylistId = playlist.id,
                             )
@@ -1090,8 +1085,7 @@ fun PlaylistScreen(
                                 .sortedForPlaylist(
                                     sortType,
                                     sortDirection,
-                                    listeningTimes =
-                                        SongMetadataState.listeningTimesSnapshot(sortType == PlaylistSongSort.LISTENING_TIME),
+                                    playbackValues = SongMetadataState.playbackValuesSnapshot(sortType),
                                 ).filterForPlaylistSearch(searchQuery)
                                 .let { playerConnection?.addToQueue(it, playNext = true) }
                         }
@@ -1102,8 +1096,7 @@ fun PlaylistScreen(
                                 .sortedForPlaylist(
                                     sortType,
                                     sortDirection,
-                                    listeningTimes =
-                                        SongMetadataState.listeningTimesSnapshot(sortType == PlaylistSongSort.LISTENING_TIME),
+                                    playbackValues = SongMetadataState.playbackValuesSnapshot(sortType),
                                 ).filterForPlaylistSearch(searchQuery)
                                 .let { playerConnection?.addToQueue(it) }
                         }

@@ -83,7 +83,6 @@ import com.metrolist.shared.model.BuiltinPlaylist
 import com.metrolist.shared.model.CollectionMeta
 import com.metrolist.shared.model.CollectionSort
 import com.metrolist.shared.model.PlaylistItem
-import com.metrolist.shared.model.PlaylistSongSort
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.SortDirection
 import com.metrolist.shared.model.TopPlaylistPeriod
@@ -656,7 +655,7 @@ internal fun MobileSongCollectionScreen(
 
     val songMetadataRevision by SongMetadataState.revision.collectAsState()
     val likedSongRecency by SongLikeState.likedSongRecency.collectAsState()
-    val listeningTimes = SongMetadataState.listeningTimes(playlistSort == PlaylistSongSort.LISTENING_TIME)
+    val playbackValues = SongMetadataState.playbackValues(playlistSort.takeIf { isLikedCollection || localPlaylistId != null })
     val playlistEntries = remember(playlistReorder.entries, blocked) { playlistReorder.entries.filterNot { blocked.isBlocked(it.first) } }
     val baseSongs =
         remember(localPlaylistId, playlistEntries, loadedSongs, blocked) {
@@ -668,7 +667,7 @@ internal fun MobileSongCollectionScreen(
             baseSongs,
             likedSongRecency,
             songMetadataRevision,
-            listeningTimes,
+            playbackValues,
             isLikedCollection,
             isTopCollection,
             topDirection,
@@ -702,9 +701,9 @@ internal fun MobileSongCollectionScreen(
             } else if (isTopCollection) {
                 baseSongs.sortedForTopPlaylist(topDirection)
             } else if (localPlaylistId != null && !playlistReorderMode) {
-                baseSongs.sortedForPlaylist(playlistSort, playlistSortDirection, listeningTimes = listeningTimes)
+                baseSongs.sortedForPlaylist(playlistSort, playlistSortDirection, playbackValues = playbackValues)
             } else if (isLikedCollection && !playlistReorderMode) {
-                baseSongs.sortedForLikedPlaylist(playlistSort, playlistSortDirection, likedSongRecency, listeningTimes)
+                baseSongs.sortedForLikedPlaylist(playlistSort, playlistSortDirection, likedSongRecency, playbackValues)
             } else {
                 baseSongs
             }
@@ -1031,7 +1030,7 @@ internal fun MobileSongCollectionScreen(
                                 onSortChange = {
                                     Settings.shared.setPlaylistSongSorting(
                                         playlistSortingKey,
-                                        SavedPlaylistSongSorting(it, playlistSortDirection),
+                                        SavedPlaylistSongSorting(it, it.directionOnSelection(playlistSortDirection)),
                                     )
                                 },
                                 onSortDirectionChange = {

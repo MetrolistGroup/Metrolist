@@ -800,6 +800,28 @@ fun MusicDatabase.historyChanges(includeSongMetadata: Boolean = true): Flow<Unit
         BlockedContent.version,
     ) { _, _ -> }
 
+data class LastPlay(
+    val id: String,
+    val playedAt: Long,
+)
+
+internal fun MusicDatabase.lastPlayTimes(): Flow<Map<String, Long>> =
+    historyChanges(includeSongMetadata = false).map {
+        withHistoryStatExclusions {
+            dao()
+                .lastPlays(
+                    historyStatsQuery(
+                        "SELECT e.songId AS id, MAX(e.timestamp) AS playedAt",
+                        Long.MIN_VALUE,
+                        Long.MAX_VALUE,
+                        true,
+                        "AND (e.source != 'YOUTUBE' OR e.remoteAccountKey = ?) GROUP BY e.songId",
+                        suffixArgs = listOf(visibleHistoryAccountKey()),
+                    ),
+                ).associate { it.id to it.playedAt }
+        }
+    }
+
 fun MusicDatabase.collectionPlayCounts(songIds: List<String>? = null): Flow<Map<String, Int>> =
     historyChanges(includeSongMetadata = false)
         .map {

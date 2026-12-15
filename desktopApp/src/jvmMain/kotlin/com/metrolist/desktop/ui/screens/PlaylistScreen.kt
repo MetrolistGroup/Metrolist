@@ -97,7 +97,6 @@ import com.metrolist.shared.generated.resources.remove_from_playlist
 import com.metrolist.shared.generated.resources.retry
 import com.metrolist.shared.generated.resources.song_already_in_playlist
 import com.metrolist.shared.model.PlaylistItem
-import com.metrolist.shared.model.PlaylistSongSort
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.canEdit
 import com.metrolist.shared.model.filterForPlaylistSearch
@@ -193,9 +192,9 @@ fun PlaylistScreen(
     var searchQuery by remember(playlistInfo?.id) { mutableStateOf("") }
     val selection = rememberSelectionState(playlistInfo?.id)
     val metadataRevision by SongMetadataState.revision.collectAsState()
-    val listeningTimes = SongMetadataState.listeningTimes(sortMode == PlaylistSongSort.LISTENING_TIME)
+    val playbackValues = SongMetadataState.playbackValues(sortMode)
     // Playback callbacks run after the full playlist loads, so they must read the map from that moment.
-    val latestListeningTimes by rememberUpdatedState(listeningTimes)
+    val latestPlaybackValues by rememberUpdatedState(playbackValues)
     val displayedSongs =
         remember(
             songs,
@@ -204,7 +203,7 @@ fun PlaylistScreen(
             reorderMode,
             searchQuery,
             metadataRevision,
-            listeningTimes,
+            playbackValues,
             PlaylistAlbumState.playlistHasMore,
         ) {
             val ordered =
@@ -213,7 +212,7 @@ fun PlaylistScreen(
                 ) {
                     songs
                 } else {
-                    songs.sortedForPlaylist(sortMode, sortDirection, listeningTimes = listeningTimes)
+                    songs.sortedForPlaylist(sortMode, sortDirection, playbackValues = playbackValues)
                 }
             ordered.filterForPlaylistSearch(searchQuery)
         }
@@ -530,7 +529,7 @@ fun PlaylistScreen(
                             .sortedForPlaylist(
                                 sortMode,
                                 sortDirection,
-                                listeningTimes = latestListeningTimes,
+                                playbackValues = latestPlaybackValues,
                             ).filterForPlaylistSearch(searchQuery)
                     queue.firstOrNull { !it.isUnavailable }?.let { PlayerState.playTrack(it, queue) }
                 }
@@ -542,7 +541,7 @@ fun PlaylistScreen(
                             .sortedForPlaylist(
                                 sortMode,
                                 sortDirection,
-                                listeningTimes = latestListeningTimes,
+                                playbackValues = latestPlaybackValues,
                             ).filterForPlaylistSearch(searchQuery),
                     )
                 }
@@ -562,7 +561,7 @@ fun PlaylistScreen(
                     withCompletePlaylistPlayback { all ->
                         PlayerState.playTrack(
                             song,
-                            if (reorderMode) all else all.sortedForPlaylist(sortMode, sortDirection, listeningTimes = latestListeningTimes),
+                            if (reorderMode) all else all.sortedForPlaylist(sortMode, sortDirection, playbackValues = latestPlaybackValues),
                         )
                     }
                 }
@@ -620,7 +619,7 @@ fun PlaylistScreen(
                         PlaylistAlbumState.withCompletePlaylist {
                             Settings.shared.setPlaylistSongSorting(
                                 "playlist:${playlistInfo?.id.orEmpty()}",
-                                SavedPlaylistSongSorting(selected, Settings.shared.playlistSongSortDirection),
+                                SavedPlaylistSongSorting(selected, selected.directionOnSelection(sortDirection)),
                             )
                         }
                     },

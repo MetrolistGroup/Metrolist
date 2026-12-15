@@ -416,7 +416,8 @@ fun AutoPlaylistScreen(
         }
     }
 
-    val listeningTimes by rememberUpdatedState(SongMetadataState.listeningTimes(playlistSort == PlaylistSongSort.LISTENING_TIME))
+    val activeSort = playlistSort.takeIf { isLikedCollection || isUploadedCollection || isPodcastCollection }
+    val playbackValues by rememberUpdatedState(SongMetadataState.playbackValues(activeSort))
 
     val likedSongRecency by SongLikeState.likedSongRecency.collectAsState()
     val isRefreshingLikes by SongLikeState.isRefreshing.collectAsState()
@@ -439,7 +440,7 @@ fun AutoPlaylistScreen(
             cachedCustomOrder = if (currentType == "cached") savedCachedOrder else emptyList(),
         ).withSongSorting(
             locked = Settings.shared.playlistEditLock,
-            listeningTimes = { listeningTimes },
+            playbackValues = playbackValues,
         )
 
     var preparedSongs by remember(currentType) { mutableStateOf<List<SongItem>>(emptyList()) }
@@ -1124,6 +1125,7 @@ fun AutoPlaylistScreen(
                                     canReorder = isLikedCollection,
                                     onSortChange = {
                                         playlistSort = it
+                                        playlistSortDirection = it.directionOnSelection(playlistSortDirection)
                                         Settings.shared.setPlaylistSongSorting(
                                             "special:$currentType",
                                             SavedPlaylistSongSorting(it, playlistSortDirection),

@@ -168,10 +168,10 @@ fun AlbumContent(
         }
     }
     NavigationBackHandler(enabled = isSearchOpen, onBack = toggleSearch)
-    val listeningTimes = SongMetadataState.listeningTimes(sort == PlaylistSongSort.LISTENING_TIME)
+    val playbackValues = SongMetadataState.playbackValues(sort)
     val sortedSongs =
-        remember(songs, sortAvailable, sort, sortDirection, listeningTimes) {
-            if (sortAvailable) songs.sortedForPlaylist(sort, sortDirection, listeningTimes = listeningTimes) else songs
+        remember(songs, sortAvailable, sort, sortDirection, playbackValues) {
+            if (sortAvailable) songs.sortedForPlaylist(sort, sortDirection, playbackValues = playbackValues) else songs
         }
     val songMetadataRevision by SongMetadataState.revision.collectAsState()
     val originalIndices =
