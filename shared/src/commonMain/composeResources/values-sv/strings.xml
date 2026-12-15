@@ -2503,23 +2503,14 @@
     <string name="recently_played">Nyligen spelade</string>
     <plurals name="download_notification_progress">
         <item quantity="one">Laddade ned %1$d av %2$d låt, %3$d misslyckades</item>
-        <item quantity="two">שירים שהורדו: %1$d מתוך %2$d, הורדות שנכשלו: %3$d</item>
-        <item quantity="few">Atsisiųsta %1$d iš %2$d dainų, nepavyko: %3$d</item>
-        <item quantity="many">Atsisiųsta %1$d iš %2$d dainų, nepavyko: %3$d</item>
         <item quantity="other">Laddade ned %1$d av %2$d låtar, %3$d misslyckades</item>
     </plurals>
     <plurals name="downloads_failed_banner">
         <item quantity="one">%1$d nedladdning misslyckades</item>
-        <item quantity="two">%1$d prenosa nista uspela</item>
-        <item quantity="few">Nepavykusių atsisiuntimų: %1$d</item>
-        <item quantity="many">Не вдалося завершити %1$d завантажень</item>
         <item quantity="other">%1$d nedladdningar misslyckades</item>
     </plurals>
     <plurals name="download_queue_pending">
         <item quantity="one">%1$d låt i nedladdningskön</item>
-        <item quantity="two">V čakalni vrsti za prenos sta %1$d skladbi</item>
-        <item quantity="few">Atsisiuntimo eilėje yra %1$d dainos</item>
-        <item quantity="many">%1$d skladieb v poradí na stiahnutie</item>
         <item quantity="other">%1$d låtar i nedladdningskön</item>
     </plurals>
     <string name="download_cancel_all_confirmation">Vill du avbryta alla köade nedladdningar? Slutförda nedladdningar behålls.</string>
@@ -2659,11 +2650,7 @@
     <string name="hide_playlist_recommendations_desc">Dölj rekommenderade låtar som visas under spellistor</string>
     <string name="slider_standard_buffered">Standard med buffert</string>
     <plurals name="equalizer_profile_count">
-        <item quantity="zero">%1$d ملف إعدادات</item>
         <item quantity="one">%1$d profil</item>
-        <item quantity="two">%1$d profila</item>
-        <item quantity="few">%1$d profila</item>
-        <item quantity="many">%1$d perfis</item>
         <item quantity="other">%1$d profiler</item>
     </plurals>
     <string name="monochrome_player_controls">Enfärgade spelarkontroller</string>
@@ -2700,11 +2687,7 @@
     <string name="song_share_link_description">song.link öppnar en sida med låten på andra musiktjänster. Länkar med tidsstämpel och länkar till poddavsnitt använder alltid YouTube Music.</string>
     <string name="library_albums_liked_empty">Inga gillade album. Välj Bibliotek för att se album med låtar från ditt bibliotek.</string>
     <plurals name="days">
-        <item quantity="zero">%1$d يوم</item>
         <item quantity="one">%1$d dag</item>
-        <item quantity="two">%1$d dneva</item>
-        <item quantity="few">%1$d dana</item>
-        <item quantity="many">%1$d de dies</item>
         <item quantity="other">%1$d dagar</item>
     </plurals>
     <string name="seek_feedback_seconds">%1$d s</string>
@@ -2755,11 +2738,7 @@
     <string name="shortcut_toggle_queue">Visa eller dölj köpanelen / sidopanelen för kön</string>
     <string name="shortcut_dismiss_dialogs">Avvisa / stäng dialogrutor eller avsluta helskärmsläge</string>
     <plurals name="n_hidden_song">
-        <item quantity="zero">لا توجد أغانٍ مخفية</item>
         <item quantity="one">%1$d dold</item>
-        <item quantity="two">%1$d skriti</item>
-        <item quantity="few">%1$d sakrivene</item>
-        <item quantity="many">%1$d ocultas</item>
         <item quantity="other">%1$d dolda</item>
     </plurals>
     <string name="lastfm_session_expired_title">Inloggningen på Last.fm har gått ut</string>
@@ -2767,19 +2746,11 @@
     <string name="lastfm_session_expired_description">Din inloggning på Last.fm är inte längre giltig. Uppspelningar sparas och skickas när du har loggat in igen.</string>
     <string name="cached_songs_subtitle">%1$s MB har cachelagrats under strömning</string>
     <plurals name="episode_duration_hours">
-        <item quantity="zero">%1$d س</item>
         <item quantity="one">%1$d tim</item>
-        <item quantity="two">%1$d h</item>
-        <item quantity="few">%1$d sata</item>
-        <item quantity="many">%1$d h</item>
         <item quantity="other">%1$d tim</item>
     </plurals>
     <plurals name="episode_duration_minutes">
-        <item quantity="zero">%1$d د</item>
         <item quantity="one">%1$d min</item>
-        <item quantity="two">%1$d min</item>
-        <item quantity="few">%1$d min</item>
-        <item quantity="many">%1$d min</item>
         <item quantity="other">%1$d min</item>
     </plurals>
     <string name="desktop_show_taskbar_progress">Visa uppspelningsförloppet i aktivitetsfältet</string>
@@ -2814,26 +2785,15 @@
     <string name="cast_volume_step_description">Hur mycket varje tryck på telefonens volymknappar ändrar volymen på högtalaren eller tv:n när du castar</string>
     <string name="recognition_listening_internal_hint">Lyssnar på enhetens ljud</string>
     <plurals name="import_review_playlists">
-        <item quantity="zero">مراجعة قوائم التشغيل من %1$s</item>
         <item quantity="one">Granska spellista från %1$s</item>
-        <item quantity="two">Preglej seznama predvajanja iz storitve %1$s</item>
-        <item quantity="few">Pregledaj plejliste sa servisa %1$s</item>
-        <item quantity="many">Rever as listas de reprodução de %1$s</item>
         <item quantity="other">Granska spellistor från %1$s</item>
     </plurals>
     <plurals name="import_playlists">
-        <item quantity="zero">استيراد قوائم التشغيل</item>
         <item quantity="one">Importera spellista</item>
-        <item quantity="two">Uvozi seznama predvajanja</item>
-        <item quantity="few">Uvezi plejliste</item>
-        <item quantity="many">Importar listas de reprodução</item>
         <item quantity="other">Importera spellistor</item>
     </plurals>
     <plurals name="import_playlists_notice">
         <item quantity="one">Importerar %1$s från %2$d spellista. Importen körs i bakgrunden och du får en avisering när den är klar.</item>
-        <item quantity="two">ייבוא %1$s מ־%2$d פלייליסטים. הייבוא יתבצע ברקע ובסיומו תתקבל התראה.</item>
-        <item quantity="few">Prebieha import z %2$d playlistov (%1$s). Import prebehne na pozadí a po jeho dokončení dostanete upozornenie.</item>
-        <item quantity="many">Metrolist importará %1$s de %2$d listas de reproducción en segundo plano. Recibirás una notificación al finalizar.</item>
         <item quantity="other">Importerar %1$s från %2$d spellistor. Importen körs i bakgrunden och du får en avisering när den är klar.</item>
     </plurals>
     <string name="application_failure_log_raw_description">Här registreras uppspelningshändelser och appfel. Händelser i användargränssnittet utelämnas.</string>

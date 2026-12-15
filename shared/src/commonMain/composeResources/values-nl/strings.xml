@@ -2435,14 +2435,10 @@
     <string name="wrapped_home_card_dismissed">Je vindt je Wrapped van %1$s tot en met 31 december in Statistieken.</string>
     <plurals name="downloads_failed_banner">
         <item quantity="one">%1$d download mislukt</item>
-        <item quantity="two">%1$d הורדות נכשלו</item>
-        <item quantity="few">%1$d neuspjela preuzimanja</item>
         <item quantity="other">%1$d downloads mislukt</item>
     </plurals>
     <plurals name="download_queue_pending">
         <item quantity="one">%1$d nummer in de downloadwachtrij</item>
-        <item quantity="two">%1$d שירים בתור ההורדות</item>
-        <item quantity="few">%1$d pjesme u redu za preuzimanje</item>
         <item quantity="other">%1$d nummers in de downloadwachtrij</item>
     </plurals>
     <string name="download_cancel_all_confirmation">Alle downloads in de wachtrij annuleren? Voltooide downloads blijven behouden.</string>
@@ -2514,11 +2510,7 @@
     <string name="blocked_artists_empty">Geen geblokkeerde artiesten</string>
     <string name="blocked_artists_empty_desc">Blokkeer een artiest via het spelermenu om diens muziek niet meer af te spelen of als aanbeveling te krijgen</string>
     <plurals name="blocked_artists_count">
-        <item quantity="zero">لا يوجد فنانون محظورون</item>
         <item quantity="one">%1$d artiest geblokkeerd</item>
-        <item quantity="two">%1$d אמנים חסומים</item>
-        <item quantity="few">%1$d blokirana izvođača</item>
-        <item quantity="many">تم حظر %1$d فنانًا</item>
         <item quantity="other">%1$d artiesten geblokkeerd</item>
     </plurals>
     <string name="android_auto_pinned_playlists">Vastgezette afspeellijsten voor onderweg</string>
@@ -2560,19 +2552,11 @@
     <string name="spotify_sign_in_again">Opnieuw aanmelden</string>
     <string name="spotify_choose_playlists_supporting">Selecteer de afspeellijsten die je in Metrolist wilt importeren.</string>
     <plurals name="spotify_selected_playlist_count">
-        <item quantity="zero">لم تُحدّد أي قائمة تشغيل</item>
         <item quantity="one">%1$d afspeellijst geselecteerd</item>
-        <item quantity="two">נבחרו %1$d פלייליסטים</item>
-        <item quantity="few">Odabrane su %1$d playliste</item>
-        <item quantity="many">تم تحديد %1$d قائمة تشغيل</item>
         <item quantity="other">%1$d afspeellijsten geselecteerd</item>
     </plurals>
     <plurals name="spotify_playlist_count">
-        <item quantity="zero">%1$d قائمة تشغيل</item>
         <item quantity="one">%1$d afspeellijst</item>
-        <item quantity="two">%1$d פלייליסטים</item>
-        <item quantity="few">%1$d playliste</item>
-        <item quantity="many">%1$d قائمة تشغيل</item>
         <item quantity="other">%1$d afspeellijsten</item>
     </plurals>
     <string name="automatic_backup">Automatische back-up</string>
@@ -2645,11 +2629,7 @@
     <string name="block_ai_slop_artists_desc">Controleer zichtbare nummers bij YouTube Music en verberg nummers die als door AI gegenereerd zijn gemarkeerd. Verberg ook artiesten op Override92/AiSList. Deze lijst met CC BY-NC 4.0-licentie wordt dagelijks bijgewerkt en werkt offline.</string>
     <string name="slider_standard_buffered">Standaard met buffer</string>
     <plurals name="equalizer_profile_count">
-        <item quantity="zero">%1$d ملف إعدادات</item>
         <item quantity="one">%1$d profiel</item>
-        <item quantity="two">%1$d פרופילים</item>
-        <item quantity="few">%1$d profila</item>
-        <item quantity="many">%1$d ملف إعدادات</item>
         <item quantity="other">%1$d profielen</item>
     </plurals>
     <string name="monochrome_player_controls">Monochrome afspeelknoppen</string>
@@ -2687,11 +2667,7 @@
     <string name="song_share_link_description">song.link opent een pagina met het nummer op andere muziekdiensten. Links met een tijdstempel en podcastafleveringen gebruiken altijd YouTube Music.</string>
     <string name="library_albums_liked_empty">Geen gelikete albums. Kies Bibliotheek om de albums van nummers in je bibliotheek te zien.</string>
     <plurals name="days">
-        <item quantity="zero">%1$d يوم</item>
         <item quantity="one">%1$d dag</item>
-        <item quantity="two">%1$d ימים</item>
-        <item quantity="few">%1$d dana</item>
-        <item quantity="many">%1$d días</item>
         <item quantity="other">%1$d dagen</item>
     </plurals>
     <string name="seek_feedback_seconds">%1$d s</string>
@@ -2733,11 +2709,7 @@
     <string name="settings_seconds_value">%1$d seconden</string>
     <string name="offset_ms">%1$d ms</string>
     <plurals name="remove_songs_from_device_confirm">
-        <item quantity="zero">هل تريد إزالة %1$d أغنية من هذا الجهاز؟</item>
         <item quantity="one">%1$d nummer van dit apparaat verwijderen?</item>
-        <item quantity="two">להסיר %1$d שירים מהמכשיר הזה?</item>
-        <item quantity="few">Ukloniti %1$d pjesme s ovog uređaja?</item>
-        <item quantity="many">هل تريد إزالة %1$d أغنية من هذا الجهاز؟</item>
         <item quantity="other">%1$d nummers van dit apparaat verwijderen?</item>
     </plurals>
     <string name="go_forward">Vooruit</string>
@@ -2754,19 +2726,11 @@
     <string name="shortcut_toggle_queue">Wachtrijpaneel / uitschuifvenster openen of sluiten</string>
     <string name="shortcut_dismiss_dialogs">Dialoogvensters sluiten / volledig scherm verlaten</string>
     <plurals name="n_hidden_song">
-        <item quantity="zero">لا توجد أغانٍ مخفية</item>
         <item quantity="one">%1$d verborgen</item>
-        <item quantity="two">%1$d מוסתרים</item>
-        <item quantity="few">%1$d skrivene pjesme</item>
-        <item quantity="many">%1$d ocultas</item>
         <item quantity="other">%1$d verborgen</item>
     </plurals>
     <plurals name="n_song">
-        <item quantity="zero">%1$d أغنية</item>
         <item quantity="one">%1$d nummer</item>
-        <item quantity="two">%1$d שירים</item>
-        <item quantity="few">%1$d pjesme</item>
-        <item quantity="many">%1$d أغنية</item>
         <item quantity="other">%1$d nummers</item>
     </plurals>
     <string name="lastfm_session_expired_title">Aanmelding bij Last.fm verlopen</string>
@@ -2774,19 +2738,11 @@
     <string name="lastfm_session_expired_description">Je aanmelding bij Last.fm is niet meer geldig. Je luistergeschiedenis wordt bewaard en na aanmelding verstuurd.</string>
     <string name="cached_songs_subtitle">%1$s MB in de cache opgeslagen tijdens het streamen</string>
     <plurals name="episode_duration_hours">
-        <item quantity="zero">%1$d س</item>
         <item quantity="one">%1$d uur</item>
-        <item quantity="two">%1$d שע׳</item>
-        <item quantity="few">%1$d sata</item>
-        <item quantity="many">%1$d h</item>
         <item quantity="other">%1$d uur</item>
     </plurals>
     <plurals name="episode_duration_minutes">
-        <item quantity="zero">%1$d د</item>
         <item quantity="one">%1$d min</item>
-        <item quantity="two">%1$d דק׳</item>
-        <item quantity="few">%1$d minute</item>
-        <item quantity="many">%1$d min</item>
         <item quantity="other">%1$d min</item>
     </plurals>
     <string name="desktop_show_taskbar_progress">Afspeelvoortgang op taakbalk tonen</string>
@@ -2820,25 +2776,15 @@
     <string name="cast_volume_step_description">Hoeveel het volume van de luidspreker of tv tijdens het casten verandert per druk op de volumeknoppen van je telefoon</string>
     <string name="recognition_listening_internal_hint">Luisteren naar het geluid van het apparaat</string>
     <plurals name="import_review_playlists">
-        <item quantity="zero">مراجعة قوائم التشغيل من %1$s</item>
         <item quantity="one">Afspeellijst van %1$s controleren</item>
-        <item quantity="two">סקירת הפלייליסטים מ־%1$s</item>
-        <item quantity="few">Pregledaj playliste s usluge %1$s</item>
-        <item quantity="many">Revisar las listas de reproducción de %1$s</item>
         <item quantity="other">Afspeellijsten van %1$s controleren</item>
     </plurals>
     <plurals name="import_playlists">
-        <item quantity="zero">استيراد قوائم التشغيل</item>
         <item quantity="one">Afspeellijst importeren</item>
-        <item quantity="two">ייבוא פלייליסטים</item>
-        <item quantity="few">Uvezi playliste</item>
-        <item quantity="many">Importar listas de reproducción</item>
         <item quantity="other">Afspeellijsten importeren</item>
     </plurals>
     <plurals name="import_playlists_notice">
         <item quantity="one">Importeren uit %2$d afspeellijst: %1$s. Het importeren gaat op de achtergrond door. Je krijgt een melding als het klaar is.</item>
-        <item quantity="two">ייבוא %1$s מ־%2$d פלייליסטים. הייבוא יתבצע ברקע ובסיומו תתקבל התראה.</item>
-        <item quantity="many">Metrolist importará %1$s de %2$d listas de reproducción en segundo plano. Recibirás una notificación al finalizar.</item>
         <item quantity="other">Importeren uit %2$d afspeellijsten: %1$s. Het importeren gaat op de achtergrond door. Je krijgt een melding als het klaar is.</item>
     </plurals>
     <string name="application_failure_log_raw_description">Hier worden afspeelgebeurtenissen en appfouten vastgelegd. Handelingen in de interface blijven buiten beschouwing.</string>

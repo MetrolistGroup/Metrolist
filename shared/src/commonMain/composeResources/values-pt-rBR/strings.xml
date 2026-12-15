@@ -2884,10 +2884,7 @@
     <string name="lyrics_romanization_show_original_description">Mostrar a letra original abaixo da pronúncia em caracteres latinos</string>
     <string name="lyrics_romanization_show_romanization_description">Mostrar a pronúncia em caracteres latinos abaixo da letra original</string>
     <plurals name="days">
-        <item quantity="zero">%1$d يوم</item>
         <item quantity="one">%1$d dia</item>
-        <item quantity="two">%1$d ימים</item>
-        <item quantity="few">%1$d dni</item>
         <item quantity="many">%1$d dias</item>
         <item quantity="other">%1$d dias</item>
     </plurals>
@@ -2910,10 +2907,7 @@
     <string name="pin_miniplayer_on_hyprland">Manter o minirreprodutor visível em todas as áreas de trabalho</string>
     <string name="pin_miniplayer_on_hyprland_description">Fixar a janela flutuante no Hyprland na próxima vez que abrir o minirreprodutor</string>
     <plurals name="n_hidden_song">
-        <item quantity="zero">لا توجد أغانٍ مخفية</item>
         <item quantity="one">%1$d oculta</item>
-        <item quantity="two">%1$d מוסתרים</item>
-        <item quantity="few">%1$d skrivene pjesme</item>
         <item quantity="many">%1$d ocultas</item>
         <item quantity="other">%1$d ocultas</item>
     </plurals>
@@ -2930,10 +2924,7 @@
     <string name="refresh_rate_185">185 Hz</string>
     <string name="recognition_listening_internal_hint">Ouvindo o áudio do dispositivo</string>
     <plurals name="import_playlists">
-        <item quantity="zero">استيراد قوائم التشغيل</item>
         <item quantity="one">Importar playlist</item>
-        <item quantity="two">ייבוא פלייליסטים</item>
-        <item quantity="few">Uvezi playliste</item>
         <item quantity="many">Importar playlists</item>
         <item quantity="other">Importar playlists</item>
     </plurals>
@@ -2941,10 +2932,7 @@
     <string name="artist_about_title">Sobre</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
     <plurals name="import_playlists_notice">
-        <item quantity="zero">جارٍ استيراد %1$s من %2$d قائمة تشغيل. سيجري الاستيراد في الخلفية وستتلقّى إشعارًا عند اكتماله.</item>
         <item quantity="one">Importando %1$s de %2$d playlist. A importação será feita em segundo plano e você receberá uma notificação quando terminar.</item>
-        <item quantity="two">جارٍ استيراد %1$s من قائمتَي تشغيل. سيجري الاستيراد في الخلفية وستتلقّى إشعارًا عند اكتماله.</item>
-        <item quantity="few">Uvoz: %1$s s %2$d playliste. Uvoz će se odvijati u pozadini. Primit ćete obavijest kad završi.</item>
         <item quantity="many">Importando %1$s de %2$d playlists. A importação será feita em segundo plano e você receberá uma notificação quando terminar.</item>
         <item quantity="other">Importando %1$s de %2$d playlists. A importação será feita em segundo plano e você receberá uma notificação quando terminar.</item>
     </plurals>

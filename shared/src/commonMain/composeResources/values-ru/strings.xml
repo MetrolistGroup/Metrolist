@@ -62,7 +62,7 @@
         <item quantity="one">Скачано: %1$d из %2$d песни, не удалось: %3$d</item>
         <item quantity="few">Скачано: %1$d из %2$d песен, не удалось: %3$d</item>
         <item quantity="many">Скачано: %1$d из %2$d песен, не удалось: %3$d</item>
-        <item quantity="other">Скачано %1$d из %2$d песен, %3$d не удалось скачать</item>
+        <item quantity="other">Скачано: %1$d из %2$d песен, не удалось: %3$d</item>
     </plurals>
     <string name="download_pause_all">Приостановить все</string>
     <string name="download_resume_all">Возобновить все</string>
@@ -1028,7 +1028,7 @@
         <item quantity="one">В очередь добавлено песен: %1$d из %2$d</item>
         <item quantity="few">В очередь добавлено песен: %1$d из %2$d</item>
         <item quantity="many">В очередь добавлено песен: %1$d из %2$d</item>
-        <item quantity="other">В очереди %1$d/%2$d песен</item>
+        <item quantity="other">В очередь добавлено песен: %1$d из %2$d</item>
     </plurals>
     <plurals name="removed_downloads">
         <item quantity="one">Удалена %1$d загрузка</item>
@@ -1313,7 +1313,7 @@
         <item quantity="one">Пропущен %1$d плейлист Spotify без доступных для импорта песен.</item>
         <item quantity="few">Пропущено %1$d плейлиста Spotify без доступных для импорта песен.</item>
         <item quantity="many">Пропущено %1$d плейлистов Spotify без доступных для импорта песен.</item>
-        <item quantity="other">Пропущено %1$d Spotify плейлистов, которые не имели сопоставимых песен.</item>
+        <item quantity="other">Пропущено %1$d плейлистов Spotify без доступных для импорта песен.</item>
     </plurals>
     <string name="spotify_import_imported_all">Импортировано плейлистов Spotify: %1$d. Всего песен: %2$d.</string>
     <string name="spotify_import_imported_partial">Импортировано плейлистов: %1$d из %2$d. Всего песен: %3$d. Не удалось импортировать плейлистов: %4$d.</string>
@@ -1979,7 +1979,7 @@
         <item quantity="one">%1$d прослушивание</item>
         <item quantity="few">%1$d прослушивания</item>
         <item quantity="many">%1$d прослушиваний</item>
-        <item quantity="other">%1$d прослушивания</item>
+        <item quantity="other">%1$d прослушиваний</item>
     </plurals>
     <string name="queue_youtube_history_paused_desc">Возобновите запись истории, чтобы в офлайн-режиме ставить прослушивания в очередь на отправку</string>
     <string name="search_online_failed">Не удалось выполнить поиск в интернете. Проверьте соединение и повторите попытку.</string>
@@ -2431,7 +2431,7 @@
         <item quantity="one">Проверить плейлист из %1$s</item>
         <item quantity="few">Проверить плейлисты из %1$s</item>
         <item quantity="many">Проверить плейлисты из %1$s</item>
-        <item quantity="other">Проверьте %1$s плейлистов</item>
+        <item quantity="other">Проверить плейлисты из %1$s</item>
     </plurals>
     <plurals name="import_playlists">
         <item quantity="one">Импортировать плейлист</item>

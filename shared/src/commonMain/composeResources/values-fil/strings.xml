@@ -2518,9 +2518,6 @@
     <string name="secondary_text_color">Kulay ng pangalawang teksto</string>
     <plurals name="download_queue_pending">
         <item quantity="one">%1$d na kanta sa pila ng mga ida-download</item>
-        <item quantity="two">V čakalni vrsti za prenos sta %1$d skladbi</item>
-        <item quantity="few">Atsisiuntimo eilėje yra %1$d dainos</item>
-        <item quantity="many">%1$d skladieb v poradí na stiahnutie</item>
         <item quantity="other">%1$d na kanta sa pila ng mga ida-download</item>
     </plurals>
     <string name="download_cancel_all_confirmation">Kanselahin ang lahat ng nakapilang download? Mananatili ang mga natapos nang download.</string>
@@ -2650,11 +2647,7 @@
     <string name="hide_playlist_recommendations_desc">Itago ang mga inirerekomendang kanta sa ibaba ng mga playlist</string>
     <string name="slider_standard_buffered">Karaniwan na may buffer</string>
     <plurals name="equalizer_profile_count">
-        <item quantity="zero">%1$d ملف إعدادات</item>
         <item quantity="one">%1$d na profile</item>
-        <item quantity="two">%1$d profila</item>
-        <item quantity="few">%1$d profiliai</item>
-        <item quantity="many">%1$d perfis</item>
         <item quantity="other">%1$d na profile</item>
     </plurals>
     <string name="monochrome_player_controls">Iisang kulay ng mga kontrol ng player</string>
@@ -2690,35 +2683,19 @@
     <string name="song_share_link_description">Nagbubukas ang song.link ng page na may kanta sa iba pang serbisyo ng musika. Palaging YouTube Music ang ginagamit para sa mga link na may timestamp at mga episode ng podcast.</string>
     <string name="library_albums_liked_empty">Wala kang ni-like na album. Piliin ang Library para makita ang mga album ng mga kanta sa library mo.</string>
     <plurals name="history_days_ago">
-        <item quantity="zero">منذ %1$d يوم</item>
         <item quantity="one">%1$d araw ang nakalipas</item>
-        <item quantity="two">pred %1$d dnevoma</item>
-        <item quantity="few">Prieš %1$d d.</item>
-        <item quantity="many">Há %1$d dias</item>
         <item quantity="other">%1$d araw ang nakalipas</item>
     </plurals>
     <plurals name="history_hours_ago">
-        <item quantity="zero">منذ %1$d ساعة</item>
         <item quantity="one">%1$d oras ang nakalipas</item>
-        <item quantity="two">pred %1$d h</item>
-        <item quantity="few">Prieš %1$d val.</item>
-        <item quantity="many">Há %1$d horas</item>
         <item quantity="other">%1$d oras ang nakalipas</item>
     </plurals>
     <plurals name="history_minutes_ago">
-        <item quantity="zero">منذ %1$d دقيقة</item>
         <item quantity="one">%1$d min ang nakalipas</item>
-        <item quantity="two">pred %1$d min</item>
-        <item quantity="few">Prieš %1$d min.</item>
-        <item quantity="many">Há %1$d minutos</item>
         <item quantity="other">%1$d min ang nakalipas</item>
     </plurals>
     <plurals name="days">
-        <item quantity="zero">%1$d يوم</item>
         <item quantity="one">%1$d araw</item>
-        <item quantity="two">%1$d dneva</item>
-        <item quantity="few">%1$d dienos</item>
-        <item quantity="many">%1$d de dies</item>
         <item quantity="other">%1$d araw</item>
     </plurals>
     <string name="skip_silence_instant_desc">Pagkatapos ng 2 segundong katahimikan, lumaktaw nang hanggang 15 segundo. Maaaring malaktawan ang mahinang audio.</string>
@@ -2760,30 +2737,18 @@
     <string name="pin_miniplayer_on_hyprland">Panatilihing nakikita ang miniplayer sa lahat ng workspace</string>
     <string name="pin_miniplayer_on_hyprland_description">I-pin ang lumulutang na window sa Hyprland sa susunod na pagbukas mo ng miniplayer</string>
     <plurals name="n_hidden_song">
-        <item quantity="zero">لا توجد أغانٍ مخفية</item>
         <item quantity="one">%1$d ang nakatago</item>
-        <item quantity="two">%1$d skriti</item>
-        <item quantity="few">Paslėpta: %1$d</item>
-        <item quantity="many">%1$d ocultas</item>
         <item quantity="other">%1$d ang nakatago</item>
     </plurals>
     <string name="lastfm_session_expired_title">Nag-expire ang pag-sign in sa Last.fm</string>
     <string name="lastfm_session_expired">Mag-sign in ulit sa Last.fm</string>
     <string name="lastfm_session_expired_description">Hindi na valid ang pag-sign in mo sa Last.fm. Ise-save ang mga pinatugtog mo at ipapadala pagkatapos mong mag-sign in.</string>
     <plurals name="episode_duration_hours">
-        <item quantity="zero">%1$d س</item>
         <item quantity="one">%1$d oras</item>
-        <item quantity="two">%1$d h</item>
-        <item quantity="few">%1$d val.</item>
-        <item quantity="many">%1$d h</item>
         <item quantity="other">%1$d oras</item>
     </plurals>
     <plurals name="episode_duration_minutes">
-        <item quantity="zero">%1$d د</item>
         <item quantity="one">%1$d min</item>
-        <item quantity="two">%1$d min</item>
-        <item quantity="few">%1$d min.</item>
-        <item quantity="many">%1$d min</item>
         <item quantity="other">%1$d min</item>
     </plurals>
     <string name="desktop_show_taskbar_progress">Ipakita sa taskbar ang progreso ng pagpapatugtog</string>
@@ -2814,19 +2779,11 @@
     <string name="cast_volume_step_description">Kung gaano kalaki ang pagbabago sa volume ng speaker o TV sa bawat pindot ng mga volume button ng telepono habang nagka-cast</string>
     <string name="recognition_listening_internal_hint">Nakikinig sa audio ng device</string>
     <plurals name="import_review_playlists">
-        <item quantity="zero">مراجعة قوائم التشغيل من %1$s</item>
         <item quantity="one">Suriin ang playlist sa %1$s</item>
-        <item quantity="two">Preglej seznama predvajanja iz storitve %1$s</item>
-        <item quantity="few">Peržiūrėti „%1$s“ grojaraščius</item>
-        <item quantity="many">Rever as listas de reprodução de %1$s</item>
         <item quantity="other">Suriin ang mga playlist sa %1$s</item>
     </plurals>
     <plurals name="import_playlists">
-        <item quantity="zero">استيراد قوائم التشغيل</item>
         <item quantity="one">Mag-import ng playlist</item>
-        <item quantity="two">Uvozi seznama predvajanja</item>
-        <item quantity="few">Importuoti grojaraščius</item>
-        <item quantity="many">Importar listas de reprodução</item>
         <item quantity="other">Mag-import ng mga playlist</item>
     </plurals>
     <string name="application_failure_log_raw_description">Dito itinatala ang mga kaganapan sa pagpapatugtog at mga pagkabigo ng app. Hindi kasama ang mga kaganapan sa UI.</string>
@@ -2925,11 +2882,7 @@
     <string name="car_lights_send_now_description">Ipadala ulit ang mga kasalukuyang kulay ng tema</string>
     <string name="linux_audio_legacy_fallback">Gumagamit ang Metrolist ng PipeWire para sa audio sa Linux. Hindi available ang PipeWire kaya ginagamit ang dating audio output sa pagpapatugtog. Maaaring patuloy na makinig ang mga gumagamit ng PulseAudio o lumipat sa PipeWire.</string>
     <plurals name="import_playlists_notice">
-        <item quantity="zero">جارٍ استيراد %1$s من %2$d قائمة تشغيل. سيجري الاستيراد في الخلفية وستتلقّى إشعارًا عند اكتماله.</item>
         <item quantity="one">Ini-import ang %1$s mula sa %2$d na playlist. Magpapatuloy ang pag-import sa background at aabisuhan ka kapag tapos na.</item>
-        <item quantity="two">Uvažanje iz %2$d seznamov predvajanja: %1$s. Uvoz bo potekal v ozadju. Ko bo končan, boste prejeli obvestilo.</item>
-        <item quantity="few">Importuojama: %1$s iš %2$d grojaraščių. Importavimas vyks fone. Jam pasibaigus gausite pranešimą.</item>
-        <item quantity="many">A importar %1$s de %2$d listas de reprodução. A importação será feita em segundo plano e receberás uma notificação quando terminar.</item>
         <item quantity="other">Ini-import ang %1$s mula sa %2$d na playlist. Magpapatuloy ang pag-import sa background at aabisuhan ka kapag tapos na.</item>
     </plurals>
 </resources>

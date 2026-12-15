@@ -2784,10 +2784,7 @@
     <string name="song_share_link_description">song.link obre una pàgina amb la cançó en altres serveis de música. Els enllaços amb marca de temps i els episodis de pòdcast sempre fan servir YouTube Music.</string>
     <string name="library_albums_liked_empty">No has marcat cap àlbum amb «M’agrada». Selecciona Biblioteca per veure els àlbums de les cançons de la biblioteca.</string>
     <plurals name="days">
-        <item quantity="zero">%1$d يوم</item>
         <item quantity="one">%1$d dia</item>
-        <item quantity="two">%1$d dneva</item>
-        <item quantity="few">%1$d dnevi</item>
         <item quantity="many">%1$d de dies</item>
         <item quantity="other">%1$d dies</item>
     </plurals>

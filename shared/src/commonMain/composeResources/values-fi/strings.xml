@@ -2735,11 +2735,7 @@
     <string name="lyrics_romanization_show_romanization_description">Näytä ääntämisohje latinalaisin kirjaimin alkuperäisten sanoitusten alla</string>
     <string name="library_albums_liked_empty">Ei tykättyjä albumeita. Valitse Kirjasto, niin näet kirjastosi kappaleiden albumit.</string>
     <plurals name="days">
-        <item quantity="zero">%1$d يوم</item>
         <item quantity="one">%1$d päivä</item>
-        <item quantity="two">%1$d dneva</item>
-        <item quantity="few">%1$d dienos</item>
-        <item quantity="many">%1$d de dies</item>
         <item quantity="other">%1$d päivää</item>
     </plurals>
     <string name="token_login_guide">1. Avaa Metrolistin tilivalikko laitteella, jolla olet kirjautunut sisään, ja valitse %1$s. Ota %2$s käyttöön ja kopioi koko tokeni.\n2. Ota tällä laitteella %2$s käyttöön, korvaa koko teksti tokenillasi ja valitse %3$s.\n\nJos vahvistus epäonnistuu, tarkista yhteys ja varmista, että kopioit koko tokenin. Jos et vieläkään ole kirjautunut sisään, valitse tilivalikosta %4$s.\n\nJokainen, jolla on tokenisi, voi käyttää tiliäsi.</string>
@@ -2766,11 +2762,7 @@
     <string name="pin_miniplayer_on_hyprland">Pidä minisoitin näkyvissä kaikissa työtiloissa</string>
     <string name="pin_miniplayer_on_hyprland_description">Kiinnitä kelluva ikkuna Hyprlandissa, kun avaat minisoittimen seuraavan kerran</string>
     <plurals name="n_hidden_song">
-        <item quantity="zero">لا توجد أغانٍ مخفية</item>
         <item quantity="one">%1$d piilotettu</item>
-        <item quantity="two">%1$d skriti</item>
-        <item quantity="few">Paslėpta: %1$d</item>
-        <item quantity="many">%1$d ocultas</item>
         <item quantity="other">%1$d piilotettu</item>
     </plurals>
     <string name="desktop_show_taskbar_progress">Näytä toiston eteneminen tehtäväpalkissa</string>
@@ -2790,26 +2782,15 @@
     <string name="multiline_song_titles_description">Näytä pitkät kappaleiden nimet luetteloissa enintään kolmella rivillä lyhentämisen sijaan</string>
     <string name="recognition_listening_internal_hint">Kuunnellaan laitteen ääntä</string>
     <plurals name="import_review_playlists">
-        <item quantity="zero">مراجعة قوائم التشغيل من %1$s</item>
         <item quantity="one">Tarkista palvelun %1$s soittolista</item>
-        <item quantity="two">Preglej seznama predvajanja iz storitve %1$s</item>
-        <item quantity="few">Peržiūrėti „%1$s“ grojaraščius</item>
-        <item quantity="many">Rever as listas de reprodução de %1$s</item>
         <item quantity="other">Tarkista palvelun %1$s soittolistat</item>
     </plurals>
     <plurals name="import_playlists">
-        <item quantity="zero">استيراد قوائم التشغيل</item>
         <item quantity="one">Tuo soittolista</item>
-        <item quantity="two">Uvozi seznama predvajanja</item>
-        <item quantity="few">Importuoti grojaraščius</item>
-        <item quantity="many">Importar listas de reprodução</item>
         <item quantity="other">Tuo soittolistoja</item>
     </plurals>
     <plurals name="import_playlists_notice">
         <item quantity="one">Tuodaan %1$s %2$d soittolistalta. Tuonti jatkuu taustalla. Saat ilmoituksen, kun se on valmis.</item>
-        <item quantity="two">ייבוא %1$s מ־%2$d פלייליסטים. הייבוא יתבצע ברקע ובסיומו תתקבל התראה.</item>
-        <item quantity="few">Prebieha import z %2$d playlistov (%1$s). Import prebehne na pozadí a po jeho dokončení dostanete upozornenie.</item>
-        <item quantity="many">Metrolist importará %1$s de %2$d listas de reproducción en segundo plano. Recibirás una notificación al finalizar.</item>
         <item quantity="other">Tuodaan %1$s yhteensä %2$d soittolistalta. Tuonti jatkuu taustalla. Saat ilmoituksen, kun se on valmis.</item>
     </plurals>
     <string name="equalizer_band_gain">%1$s Hz · %2$s dB</string>

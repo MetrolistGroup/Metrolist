@@ -2688,229 +2688,139 @@
     <string name="car_lights_send_now_description">ڕەنگەکانی ئێستای ڕووکار دووبارە بنێرە</string>
     <string name="linux_audio_legacy_fallback">Metrolist لە Linux بۆ دەنگ PipeWire بەکاردەهێنێت. PipeWire بەردەست نییە، بۆیە پەخش بە دەرچووی کۆنی دەنگ کار دەکات. بەکارهێنەرانی PulseAudio دەتوانن بەردەوام بن لە گوێگرتن یان بگوازنەوە بۆ PipeWire.</string>
     <plurals name="import_playlists_notice">
-        <item quantity="zero">Importē no %2$d atskaņošanas sarakstiem: %1$s. Importēšana notiks fonā. Kad tā būs pabeigta, saņemsi paziņojumu.</item>
         <item quantity="one">%1$s لە %2$d لیستی پەخشەوە هاوردە دەکرێت. هاوردەکردن لە پاشبنەمادا بەڕێوە دەچێت و کە تەواو بوو ئاگادار دەکرێیتەوە.</item>
-        <item quantity="few">Імпарт з %2$d плэй-лістоў: %1$s. Імпарт пройдзе ў фонавым рэжыме. Па завяршэнні вы атрымаеце апавяшчэнне.</item>
-        <item quantity="many">Імпарт з %2$d плэй-лістоў: %1$s. Імпарт пройдзе ў фонавым рэжыме. Па завяршэнні вы атрымаеце апавяшчэнне.</item>
         <item quantity="other">%1$s لە %2$d لیستی پەخشەوە هاوردە دەکرێت. هاوردەکردن لە پاشبنەمادا بەڕێوە دەچێت و کە تەواو بوو ئاگادار دەکرێیتەوە.</item>
     </plurals>
     <plurals name="n_selected">
-        <item quantity="zero">Atlasīts: %1$d</item>
         <item quantity="one">%1$d هەڵبژێردرا</item>
         <item quantity="other">%1$d هەڵبژێردرا</item>
     </plurals>
     <plurals name="download_notification_progress">
-        <item quantity="zero">Lejupielādētās dziesmas: %1$d no %2$d. Neizdevās: %3$d</item>
         <item quantity="one">لە کۆی %2$d گۆرانی، %1$d داگیرا و %3$d شکستی هێنا</item>
-        <item quantity="few">Спампавана песень: %1$d з %2$d. Не ўдалося: %3$d</item>
-        <item quantity="many">Спампавана песень: %1$d з %2$d. Не ўдалося: %3$d</item>
         <item quantity="other">لە کۆی %2$d گۆرانی، %1$d داگیرا و %3$d شکستی هێنا</item>
     </plurals>
     <plurals name="downloads_failed_banner">
-        <item quantity="zero">Neveiksmīgas lejupielādes: %1$d</item>
         <item quantity="one">%1$d داگرتن شکستی هێنا</item>
-        <item quantity="few">Не ўдалося завяршыць %1$d спампоўкі</item>
-        <item quantity="many">Не ўдалося завяршыць %1$d спамповак</item>
         <item quantity="other">%1$d داگرتن شکستی هێنا</item>
     </plurals>
     <plurals name="download_queue_pending">
-        <item quantity="zero">Lejupielādes rindā ir %1$d dziesmu</item>
         <item quantity="one">%1$d گۆرانی لە ڕیزی داگرتندایە</item>
-        <item quantity="few">У чарзе на спампоўванне %1$d песні</item>
-        <item quantity="many">У чарзе на спампоўванне %1$d песень</item>
         <item quantity="other">%1$d گۆرانی لە ڕیزی داگرتندان</item>
     </plurals>
     <plurals name="n_artist">
-        <item quantity="zero">%1$d izpildītāju</item>
         <item quantity="one">%1$d هونەرمەند</item>
         <item quantity="other">%1$d هونەرمەند</item>
     </plurals>
     <plurals name="n_album">
-        <item quantity="zero">%1$d albumu</item>
         <item quantity="one">%1$d ئەلبووم</item>
         <item quantity="other">%1$d ئەلبووم</item>
     </plurals>
     <plurals name="n_week">
-        <item quantity="zero">%1$d nedēļu</item>
         <item quantity="one">%1$d هەفتە</item>
         <item quantity="other">%1$d هەفتە</item>
     </plurals>
     <plurals name="n_month">
-        <item quantity="zero">%1$d mēnešu</item>
         <item quantity="one">%1$d مانگ</item>
         <item quantity="other">%1$d مانگ</item>
     </plurals>
     <plurals name="n_year">
-        <item quantity="zero">%1$d gadu</item>
         <item quantity="one">%1$d ساڵ</item>
         <item quantity="other">%1$d ساڵ</item>
     </plurals>
     <plurals name="queue_track_count_duration">
-        <item quantity="zero">%1$d ierakstu · %2$s</item>
         <item quantity="one">%1$d تراک · %2$s</item>
-        <item quantity="few">%1$d трэкі · %2$s</item>
-        <item quantity="many">%1$d трэкаў · %2$s</item>
         <item quantity="other">%1$d تراک · %2$s</item>
     </plurals>
     <plurals name="blocked_artists_count">
-        <item quantity="zero">Bloķēto izpildītāju skaits: %1$d</item>
         <item quantity="one">%1$d هونەرمەند گەمارۆ درا</item>
-        <item quantity="few">Заблакіравана выканаўцаў: %1$d</item>
-        <item quantity="many">Заблакіравана выканаўцаў: %1$d</item>
         <item quantity="other">%1$d هونەرمەند گەمارۆ درا</item>
     </plurals>
     <plurals name="spotify_selected_playlist_count">
-        <item quantity="zero">Atlasīto atskaņošanas sarakstu skaits: %1$d</item>
         <item quantity="one">%1$d لیستی پەخش هەڵبژێردرا</item>
-        <item quantity="few">Выбрана плэй-лістоў: %1$d</item>
-        <item quantity="many">Выбрана плэй-лістоў: %1$d</item>
         <item quantity="other">%1$d لیستی پەخش هەڵبژێردرا</item>
     </plurals>
     <plurals name="spotify_playlist_count">
-        <item quantity="zero">%1$d atskaņošanas sarakstu</item>
         <item quantity="one">%1$d لیستی پەخش</item>
-        <item quantity="few">%1$d плэй-лісты</item>
-        <item quantity="many">%1$d плэй-лістоў</item>
         <item quantity="other">%1$d لیستی پەخش</item>
     </plurals>
     <plurals name="spotify_playlist_track_count">
-        <item quantity="zero">%1$d ierakstu</item>
         <item quantity="one">%1$d تراک</item>
-        <item quantity="few">%1$d трэкі</item>
-        <item quantity="many">%1$d трэкаў</item>
         <item quantity="other">%1$d تراک</item>
     </plurals>
     <plurals name="playlist_import_success">
-        <item quantity="zero">Importēto ierakstu skaits: %1$d</item>
         <item quantity="one">%1$d تراک هاوردە کرا</item>
-        <item quantity="few">Імпартавана трэкаў: %1$d</item>
-        <item quantity="many">Імпартавана трэкаў: %1$d</item>
         <item quantity="other">%1$d تراک هاوردە کرا</item>
     </plurals>
     <plurals name="equalizer_profile_count">
-        <item quantity="zero">%1$d profilu</item>
         <item quantity="one">%1$d پرۆفایل</item>
-        <item quantity="few">%1$d профілі</item>
-        <item quantity="many">%1$d профіляў</item>
         <item quantity="other">%1$d پرۆفایل</item>
     </plurals>
     <plurals name="added_songs_to_playlist">
-        <item quantity="zero">Sarakstam “%2$s” pievienoto dziesmu skaits: %1$d</item>
         <item quantity="one">%1$d گۆرانی زیاد کرا بۆ %2$s</item>
-        <item quantity="few">У «%2$s» дададзена песень: %1$d</item>
-        <item quantity="many">У «%2$s» дададзена песень: %1$d</item>
         <item quantity="other">%1$d گۆرانی زیاد کرا بۆ %2$s</item>
     </plurals>
     <plurals name="history_days_ago">
-        <item quantity="zero">Pirms %1$d d.</item>
         <item quantity="one">%1$d ڕۆژ لەمەوبەر</item>
-        <item quantity="few">%1$d дн. таму</item>
-        <item quantity="many">%1$d дн. таму</item>
         <item quantity="other">%1$d ڕۆژ لەمەوبەر</item>
     </plurals>
     <plurals name="history_delete_items_title">
-        <item quantity="zero">Dzēst %1$d vēstures ierakstu?</item>
         <item quantity="one">%1$d بڕگەی مێژوو بسڕیتەوە؟</item>
-        <item quantity="few">Выдаліць %1$d запісы з гісторыі?</item>
-        <item quantity="many">Выдаліць %1$d запісаў з гісторыі?</item>
         <item quantity="other">%1$d بڕگەی مێژوو بسڕیتەوە؟</item>
     </plurals>
     <plurals name="history_hours_ago">
-        <item quantity="zero">Pirms %1$d h</item>
         <item quantity="one">%1$d کاتژمێر لەمەوبەر</item>
-        <item quantity="few">%1$d г таму</item>
-        <item quantity="many">%1$d г таму</item>
         <item quantity="other">%1$d کاتژمێر لەمەوبەر</item>
     </plurals>
     <plurals name="history_minutes_ago">
-        <item quantity="zero">Pirms %1$d min</item>
         <item quantity="one">%1$d خولەک لەمەوبەر</item>
-        <item quantity="few">%1$d хв таму</item>
-        <item quantity="many">%1$d хв таму</item>
         <item quantity="other">%1$d خولەک لەمەوبەر</item>
     </plurals>
     <plurals name="days">
-        <item quantity="zero">%1$d dienu</item>
         <item quantity="one">%1$d ڕۆژ</item>
-        <item quantity="few">%1$d дні</item>
-        <item quantity="many">%1$d дзён</item>
         <item quantity="other">%1$d ڕۆژ</item>
     </plurals>
     <plurals name="hours">
-        <item quantity="zero">%1$d stundu</item>
         <item quantity="one">%1$d کاتژمێر</item>
-        <item quantity="few">%1$d гадзіны</item>
-        <item quantity="many">%1$d гадзін</item>
         <item quantity="other">%1$d کاتژمێر</item>
     </plurals>
     <plurals name="listening_times">
-        <item quantity="zero">%1$s reižu</item>
         <item quantity="one">%1$s جار</item>
-        <item quantity="few">%1$s разы</item>
-        <item quantity="many">%1$s разоў</item>
         <item quantity="other">%1$s جار</item>
     </plurals>
     <plurals name="listen_together_add_tracks_to_queue">
-        <item quantity="zero">Pievienot %1$d ierakstu istabas rindai vai aizstāt pašreizējo rindu.</item>
         <item quantity="one">%1$d تراک بخەرە ڕیزی ژوورەکە یان جێی ڕیزی ئێستای پێ بگرەوە.</item>
-        <item quantity="few">Дадайце %1$d трэкі у чаргу пакоя або замяніце бягучую чаргу.</item>
-        <item quantity="many">Дадайце %1$d трэкаў у чаргу пакоя або замяніце бягучую чаргу.</item>
         <item quantity="other">%1$d تراک بخەرە ڕیزی ژوورەکە یان بەو تراکانە جێی ڕیزی ئێستا بگرەوە.</item>
     </plurals>
     <plurals name="listen_together_suggest_tracks_to_host">
-        <item quantity="zero">Ieteikt vadītājam %1$d ierakstu. Tikai vadītājs var aizstāt istabas rindu.</item>
         <item quantity="one">%1$d تراک بە خانەخوێ پێشنیار بکە. تەنها خانەخوێ دەتوانێت ڕیزێکی تر بخاتە جێی ڕیزی ژوورەکە.</item>
-        <item quantity="few">Прапануйце вядоўцу %1$d трэкі. Толькі вядоўца можа замяніць чаргу пакоя.</item>
-        <item quantity="many">Прапануйце вядоўцу %1$d трэкаў. Толькі вядоўца можа замяніць чаргу пакоя.</item>
         <item quantity="other">%1$d تراک بە خانەخوێ پێشنیار بکە. تەنها خانەخوێ دەتوانێت ڕیزێکی تر بخاتە جێی ڕیزی ژوورەکە.</item>
     </plurals>
     <plurals name="minutes">
-        <item quantity="zero">%1$d minūšu</item>
         <item quantity="one">%1$d خولەک</item>
-        <item quantity="few">%1$d хвіліны</item>
-        <item quantity="many">%1$d хвілін</item>
         <item quantity="other">%1$d خولەک</item>
     </plurals>
     <plurals name="n_track">
-        <item quantity="zero">%1$d ierakstu</item>
         <item quantity="one">%1$d تراک</item>
-        <item quantity="few">%1$d трэкі</item>
-        <item quantity="many">%1$d трэкаў</item>
         <item quantity="other">%1$d تراک</item>
     </plurals>
     <plurals name="queued_downloads">
-        <item quantity="zero">Rindai pievienoto lejupielāžu skaits: %1$d</item>
         <item quantity="one">%1$d داگرتن خرایە ڕیزەوە</item>
-        <item quantity="few">У чаргу дададзена спамповак: %1$d</item>
-        <item quantity="many">У чаргу дададзена спамповак: %1$d</item>
         <item quantity="other">%1$d داگرتن خرایە ڕیزەوە</item>
     </plurals>
     <plurals name="queued_songs">
-        <item quantity="zero">Rindai pievienotās dziesmas: %1$d/%2$d</item>
         <item quantity="one">%1$d/%2$d گۆرانی خرایە ڕیزەوە</item>
-        <item quantity="few">У чаргу дададзена песень: %1$d/%2$d</item>
-        <item quantity="many">У чаргу дададзена песень: %1$d/%2$d</item>
         <item quantity="other">%1$d/%2$d گۆرانی خرایە ڕیزەوە</item>
     </plurals>
     <plurals name="removed_downloads">
-        <item quantity="zero">Noņemto lejupielāžu skaits: %1$d</item>
         <item quantity="one">%1$d داگیراو لابرا</item>
-        <item quantity="few">Выдалена спамповак: %1$d</item>
-        <item quantity="many">Выдалена спамповак: %1$d</item>
         <item quantity="other">%1$d داگیراو لابرا</item>
     </plurals>
     <plurals name="removed_from_queue">
-        <item quantity="zero">No rindas noņemto dziesmu skaits: %1$d</item>
         <item quantity="one">%1$d گۆرانی لە ڕیز لابرا</item>
-        <item quantity="few">З чаргі выдалена песень: %1$d</item>
-        <item quantity="many">З чаргі выдалена песень: %1$d</item>
         <item quantity="other">%1$d گۆرانی لە ڕیز لابرا</item>
     </plurals>
     <plurals name="removed_songs_from_playlist">
-        <item quantity="zero">No atskaņošanas saraksta noņemto dziesmu skaits: %1$d</item>
         <item quantity="one">%1$d گۆرانی لە لیستی پەخش لابرا</item>
-        <item quantity="few">З плэй-ліста выдалена песень: %1$d</item>
-        <item quantity="many">З плэй-ліста выдалена песень: %1$d</item>
         <item quantity="other">%1$d گۆرانی لە لیستی پەخش لابرا</item>
     </plurals>
     <plurals name="song_count">
@@ -2918,94 +2828,55 @@
         <item quantity="other">%1$d گۆرانی</item>
     </plurals>
     <plurals name="statistics_tracks">
-        <item quantity="zero">%1$d ierakstu</item>
         <item quantity="one">%1$d تراک</item>
-        <item quantity="few">%1$d трэкі</item>
-        <item quantity="many">%1$d трэкаў</item>
         <item quantity="other">%1$d تراک</item>
     </plurals>
     <plurals name="stored_remove_selected_title">
-        <item quantity="zero">Noņemt no šīs ierīces %1$d dziesmu?</item>
         <item quantity="one">%1$d گۆرانی لەم ئامێرە لاببەیت؟</item>
-        <item quantity="few">Выдаліць %1$d песні з гэтай прылады?</item>
-        <item quantity="many">Выдаліць %1$d песень з гэтай прылады?</item>
         <item quantity="other">%1$d گۆرانی لەم ئامێرە لاببەیت؟</item>
     </plurals>
     <plurals name="n_time">
-        <item quantity="zero">%1$d reižu</item>
         <item quantity="one">%1$d جار</item>
-        <item quantity="few">%1$d разы</item>
-        <item quantity="many">%1$d разоў</item>
         <item quantity="other">%1$d جار</item>
     </plurals>
     <plurals name="seconds">
-        <item quantity="zero">%1$d sekunžu</item>
         <item quantity="one">%1$d چرکە</item>
-        <item quantity="few">%1$d секунды</item>
-        <item quantity="many">%1$d секунд</item>
         <item quantity="other">%1$d چرکە</item>
     </plurals>
     <plurals name="listen_together_blocked_users_count">
-        <item quantity="zero">Bloķēto lietotāju skaits: %1$d</item>
         <item quantity="one">%1$d بەکارهێنەر گەمارۆ درا</item>
-        <item quantity="few">Заблакіравана карыстальнікаў: %1$d</item>
-        <item quantity="many">Заблакіравана карыстальнікаў: %1$d</item>
         <item quantity="other">%1$d بەکارهێنەر گەمارۆ درا</item>
     </plurals>
     <plurals name="spotify_import_skipped_playlists">
-        <item quantity="zero">Izlaisto Spotify sarakstu skaits: %1$d. Tajos nebija importējamu dziesmu.</item>
         <item quantity="one">%1$d لیستی پەخشی Spotify تێپەڕێندرا چونکە هیچ گۆرانییەکی شیاوی هاوردەکردنی تێدا نەبوو.</item>
-        <item quantity="few">Прапушчана плэй-лістоў Spotify без песень, прыдатных для імпарту: %1$d.</item>
-        <item quantity="many">Прапушчана плэй-лістоў Spotify без песень, прыдатных для імпарту: %1$d.</item>
         <item quantity="other">%1$d لیستی پەخشی Spotify تێپەڕێندرا چونکە هیچ گۆرانییەکی شیاوی هاوردەکردنی تێدا نەبوو.</item>
     </plurals>
     <plurals name="remove_songs_from_device_confirm">
-        <item quantity="zero">Noņemt no šīs ierīces %1$d dziesmu?</item>
         <item quantity="one">%1$d گۆرانی لەم ئامێرە لاببەیت؟</item>
-        <item quantity="few">Выдаліць %1$d песні з гэтай прылады?</item>
-        <item quantity="many">Выдаліць %1$d песень з гэтай прылады?</item>
         <item quantity="other">%1$d گۆرانی لەم ئامێرە لاببەیت؟</item>
     </plurals>
     <plurals name="n_hidden_song">
-        <item quantity="zero">paslēpts: %1$d</item>
         <item quantity="one">%1$d شاراوەتەوە</item>
-        <item quantity="few">Схавана: %1$d</item>
-        <item quantity="many">Схавана: %1$d</item>
         <item quantity="other">%1$d شاراوەتەوە</item>
     </plurals>
     <plurals name="n_song">
-        <item quantity="zero">%1$d dziesmu</item>
         <item quantity="one">%1$d گۆرانی</item>
-        <item quantity="few">%1$d песні</item>
-        <item quantity="many">%1$d песень</item>
         <item quantity="other">%1$d گۆرانی</item>
     </plurals>
     <plurals name="episode_duration_hours">
-        <item quantity="zero">%1$d h</item>
         <item quantity="one">%1$d کاتژمێر</item>
-        <item quantity="few">%1$d г</item>
-        <item quantity="many">%1$d г</item>
         <item quantity="other">%1$d کاتژمێر</item>
     </plurals>
     <plurals name="episode_duration_minutes">
-        <item quantity="zero">%1$d min</item>
         <item quantity="one">%1$d خولەک</item>
-        <item quantity="few">%1$d хв</item>
-        <item quantity="many">%1$d хв</item>
         <item quantity="other">%1$d خولەک</item>
     </plurals>
     <plurals name="import_review_playlists">
-        <item quantity="zero">Pārskatīt %1$s atskaņošanas sarakstus</item>
         <item quantity="one">پێداچوونەوە بە لیستی پەخشی %1$s</item>
-        <item quantity="few">Праглядзець плэй-лісты %1$s</item>
-        <item quantity="many">Праглядзець плэй-лісты %1$s</item>
         <item quantity="other">پێداچوونەوە بە لیستەکانی پەخشی %1$s</item>
     </plurals>
     <plurals name="import_playlists">
-        <item quantity="zero">Importēt atskaņošanas sarakstus</item>
         <item quantity="one">لیستی پەخش هاوردە بکە</item>
-        <item quantity="few">Імпартаваць плэй-лісты</item>
-        <item quantity="many">Імпартаваць плэй-лісты</item>
         <item quantity="other">لیستەکانی پەخش هاوردە بکە</item>
     </plurals>
     <plurals name="statistics_plays">

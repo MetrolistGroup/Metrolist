@@ -2337,30 +2337,19 @@
     <string name="matugen_colors">Matugen-farver</string>
     <plurals name="n_selected">
         <item quantity="one">%1$d valgt</item>
-        <item quantity="few">Pasirinkta: %1$d</item>
-        <item quantity="many">Pasirinkta: %1$d</item>
         <item quantity="other">%1$d valgt</item>
     </plurals>
     <string name="recently_played">Senest afspillet</string>
     <plurals name="download_notification_progress">
         <item quantity="one">%1$d ud af %2$d sang downloadet, %3$d mislykkedes</item>
-        <item quantity="two">שירים שהורדו: %1$d מתוך %2$d, הורדות שנכשלו: %3$d</item>
-        <item quantity="few">Atsisiųsta %1$d iš %2$d dainų, nepavyko: %3$d</item>
-        <item quantity="many">Atsisiųsta %1$d iš %2$d dainų, nepavyko: %3$d</item>
         <item quantity="other">%1$d ud af %2$d sange downloadet, %3$d mislykkedes</item>
     </plurals>
     <plurals name="downloads_failed_banner">
         <item quantity="one">%1$d download mislykkedes</item>
-        <item quantity="two">%1$d prenosa nista uspela</item>
-        <item quantity="few">Nepavykusių atsisiuntimų: %1$d</item>
-        <item quantity="many">Не вдалося завершити %1$d завантажень</item>
         <item quantity="other">%1$d downloads mislykkedes</item>
     </plurals>
     <plurals name="download_queue_pending">
         <item quantity="one">%1$d sang i downloadkøen</item>
-        <item quantity="two">V čakalni vrsti za prenos sta %1$d skladbi</item>
-        <item quantity="few">Atsisiuntimo eilėje yra %1$d dainos</item>
-        <item quantity="many">%1$d skladieb v poradí na stiahnutie</item>
         <item quantity="other">%1$d sange i downloadkøen</item>
     </plurals>
     <string name="download_cancel_all_confirmation">Vil du annullere alle downloads i køen? Gennemførte downloads bevares.</string>
@@ -2375,32 +2364,22 @@
     <string name="edit_playlist_cover_note">Synkronisering af en afspilningslistes omslag med YouTube Music kræver en Google-konto, der er bekræftet med et telefonnummer.</string>
     <plurals name="n_artist">
         <item quantity="one">%1$d kunstner</item>
-        <item quantity="few">%1$d atlikėjai</item>
-        <item quantity="many">%1$d atlikėjų</item>
         <item quantity="other">%1$d kunstnere</item>
     </plurals>
     <plurals name="n_album">
         <item quantity="one">%1$d album</item>
-        <item quantity="few">%1$d albumai</item>
-        <item quantity="many">%1$d albumų</item>
         <item quantity="other">%1$d album</item>
     </plurals>
     <plurals name="n_week">
         <item quantity="one">%1$d uge</item>
-        <item quantity="few">%1$d savaitės</item>
-        <item quantity="many">%1$d savaičių</item>
         <item quantity="other">%1$d uger</item>
     </plurals>
     <plurals name="n_month">
         <item quantity="one">%1$d måned</item>
-        <item quantity="few">%1$d mėnesiai</item>
-        <item quantity="many">%1$d mėnesių</item>
         <item quantity="other">%1$d måneder</item>
     </plurals>
     <plurals name="n_year">
         <item quantity="one">%1$d år</item>
-        <item quantity="few">%1$d metai</item>
-        <item quantity="many">%1$d metų</item>
         <item quantity="other">%1$d år</item>
     </plurals>
     <string name="sleep_timer_fade_out_enabled">Lyden dæmpes gradvist i det sidste minut</string>
@@ -2422,11 +2401,7 @@
     <string name="stopping_at_end_of_playlist">Stopper ved slutningen af afspilningslisten</string>
     <string name="external_activity_unavailable">Ingen tilgængelig app kan udføre handlingen, eller der blev nægtet adgang.</string>
     <plurals name="queue_track_count_duration">
-        <item quantity="zero">%1$d مقطع · %2$s</item>
         <item quantity="one">%1$d nummer · %2$s</item>
-        <item quantity="two">%1$d רצועות · %2$s</item>
-        <item quantity="few">%1$d kūriniai · %2$s</item>
-        <item quantity="many">%1$d треків · %2$s</item>
         <item quantity="other">%1$d numre · %2$s</item>
     </plurals>
     <string name="classic_recommendations">Klassiske anbefalinger</string>
@@ -2475,11 +2450,7 @@
     <string name="lyrics_active_line_above_artwork">Sangtekst over omslaget</string>
     <string name="lyrics_active_line_above_artwork_desc">Vis den aktive tekstlinje over albumomslaget i stedet for under det</string>
     <plurals name="blocked_artists_count">
-        <item quantity="zero">لا يوجد فنانون محظورون</item>
         <item quantity="one">%1$d kunstner blokeret</item>
-        <item quantity="two">Blokirana sta %1$d izvajalca</item>
-        <item quantity="few">Užblokuoti %1$d atlikėjai</item>
-        <item quantity="many">Заблоковано %1$d виконавців</item>
         <item quantity="other">%1$d kunstnere blokeret</item>
     </plurals>
     <string name="android_auto_show_tracks">Vis numre</string>
@@ -2498,35 +2469,19 @@
     <string name="resume_on_open_nothing">Gør ingenting</string>
     <string name="resume_on_open_continue">Fortsæt, når appen åbnes</string>
     <plurals name="spotify_selected_playlist_count">
-        <item quantity="zero">لم تُحدّد أي قائمة تشغيل</item>
         <item quantity="one">%1$d afspilningsliste valgt</item>
-        <item quantity="two">Izbrana sta %1$d seznama predvajanja</item>
-        <item quantity="few">Pasirinkti %1$d grojaraščiai</item>
-        <item quantity="many">Вибрано %1$d плейлистів</item>
         <item quantity="other">%1$d afspilningslister valgt</item>
     </plurals>
     <plurals name="spotify_playlist_count">
-        <item quantity="zero">%1$d قائمة تشغيل</item>
         <item quantity="one">%1$d afspilningsliste</item>
-        <item quantity="two">%1$d seznama predvajanja</item>
-        <item quantity="few">%1$d grojaraščiai</item>
-        <item quantity="many">%1$d плейлистів</item>
         <item quantity="other">%1$d afspilningslister</item>
     </plurals>
     <plurals name="spotify_playlist_track_count">
-        <item quantity="zero">%1$d مقطع</item>
         <item quantity="one">%1$d nummer</item>
-        <item quantity="two">%1$d skladbi</item>
-        <item quantity="few">%1$d kūriniai</item>
-        <item quantity="many">%1$d треків</item>
         <item quantity="other">%1$d numre</item>
     </plurals>
     <plurals name="playlist_import_success">
-        <item quantity="zero">لم يُستورد أي مقطع</item>
         <item quantity="one">Importerede %1$d nummer</item>
-        <item quantity="two">Uvoženi sta %1$d skladbi</item>
-        <item quantity="few">Importuoti %1$d kūriniai</item>
-        <item quantity="many">Імпортовано %1$d треків</item>
         <item quantity="other">Importerede %1$d numre</item>
     </plurals>
     <string name="automatic_backup">Automatisk sikkerhedskopiering</string>
@@ -2587,11 +2542,7 @@
     <string name="block_ai_slop_artists_desc">Kontrollér synlige sange hos YouTube Music, og skjul dem, der er markeret som AI-genererede. Skjul også kunstnere på Override92/AiSList. Listen er udgivet under CC BY-NC 4.0, opdateres dagligt og fungerer offline.</string>
     <string name="slider_standard_buffered">Standard med buffer</string>
     <plurals name="equalizer_profile_count">
-        <item quantity="zero">%1$d ملف إعدادات</item>
         <item quantity="one">%1$d profil</item>
-        <item quantity="two">%1$d profila</item>
-        <item quantity="few">%1$d profiliai</item>
-        <item quantity="many">%1$d perfis</item>
         <item quantity="other">%1$d profiler</item>
     </plurals>
     <string name="monochrome_player_controls">Ensfarvede afspilningsknapper</string>
@@ -2629,163 +2580,83 @@
     <string name="song_share_link_description">song.link åbner en side med sangen på andre musiktjenester. Links med tidsstempel og podcastepisoder bruger altid YouTube Music.</string>
     <string name="library_albums_liked_empty">Ingen album markeret med Synes godt om. Vælg Bibliotek for at se album med sange fra dit bibliotek.</string>
     <plurals name="added_songs_to_playlist">
-        <item quantity="zero">تمت إضافة %1$d أغنية إلى %2$s</item>
         <item quantity="one">Føjede %1$d sang til %2$s</item>
-        <item quantity="two">Na seznam %2$s sta dodani %1$d skladbi</item>
-        <item quantity="few">Į „%2$s“ pridėtos %1$d dainos</item>
-        <item quantity="many">Foram adicionadas %1$d músicas a %2$s</item>
         <item quantity="other">Føjede %1$d sange til %2$s</item>
     </plurals>
     <plurals name="history_days_ago">
-        <item quantity="zero">منذ %1$d يوم</item>
         <item quantity="one">For %1$d dag siden</item>
-        <item quantity="two">pred %1$d dnevoma</item>
-        <item quantity="few">Prieš %1$d d.</item>
-        <item quantity="many">Há %1$d dias</item>
         <item quantity="other">For %1$d dage siden</item>
     </plurals>
     <plurals name="history_delete_items_title">
-        <item quantity="zero">هل تريد حذف %1$d عنصر من السجل؟</item>
         <item quantity="one">Vil du slette %1$d element fra historikken?</item>
-        <item quantity="two">Želite izbrisati %1$d elementa iz zgodovine?</item>
-        <item quantity="few">Ištrinti %1$d istorijos įrašus?</item>
-        <item quantity="many">Eliminar %1$d itens do histórico?</item>
         <item quantity="other">Vil du slette %1$d elementer fra historikken?</item>
     </plurals>
     <plurals name="history_hours_ago">
-        <item quantity="zero">منذ %1$d ساعة</item>
         <item quantity="one">For %1$d time siden</item>
-        <item quantity="two">pred %1$d h</item>
-        <item quantity="few">Prieš %1$d val.</item>
-        <item quantity="many">Há %1$d horas</item>
         <item quantity="other">For %1$d timer siden</item>
     </plurals>
     <plurals name="history_minutes_ago">
-        <item quantity="zero">منذ %1$d دقيقة</item>
         <item quantity="one">For %1$d minut siden</item>
-        <item quantity="two">pred %1$d min</item>
-        <item quantity="few">Prieš %1$d min.</item>
-        <item quantity="many">Há %1$d minutos</item>
         <item quantity="other">For %1$d minutter siden</item>
     </plurals>
     <plurals name="days">
-        <item quantity="zero">%1$d يوم</item>
         <item quantity="one">%1$d dag</item>
-        <item quantity="two">%1$d dneva</item>
-        <item quantity="few">%1$d dienos</item>
-        <item quantity="many">%1$d de dies</item>
         <item quantity="other">%1$d dage</item>
     </plurals>
     <plurals name="hours">
-        <item quantity="zero">%1$d ساعة</item>
         <item quantity="one">%1$d time</item>
-        <item quantity="two">%1$d uri</item>
-        <item quantity="few">%1$d valandos</item>
-        <item quantity="many">%1$d horas</item>
         <item quantity="other">%1$d timer</item>
     </plurals>
     <plurals name="listening_times">
-        <item quantity="zero">%1$s مرة</item>
         <item quantity="one">%1$s gang</item>
-        <item quantity="two">%1$s-krat</item>
-        <item quantity="few">%1$s kartus</item>
-        <item quantity="many">%1$s vezes</item>
         <item quantity="other">%1$s gange</item>
     </plurals>
     <plurals name="listen_together_add_tracks_to_queue">
-        <item quantity="zero">أضف %1$d مقطع إلى قائمة انتظار الغرفة أو استبدل قائمة الانتظار الحالية.</item>
         <item quantity="one">Føj %1$d nummer til rummets kø, eller erstat den aktuelle kø.</item>
-        <item quantity="two">Dodajte %1$d skladbi v čakalno vrsto sobe ali zamenjajte trenutno čakalno vrsto.</item>
-        <item quantity="few">Pridėkite %1$d kūrinius į kambario eilę arba pakeiskite dabartinę eilę.</item>
-        <item quantity="many">Adicionar %1$d faixas à fila da sala ou substituir a fila atual.</item>
         <item quantity="other">Føj %1$d numre til rummets kø, eller erstat den aktuelle kø.</item>
     </plurals>
     <plurals name="listen_together_suggest_tracks_to_host">
-        <item quantity="zero">اقترح %1$d مقطع على المضيف. وحده المضيف يستطيع استبدال قائمة انتظار الغرفة.</item>
         <item quantity="one">Foreslå %1$d nummer til værten. Kun værten kan erstatte rummets kø.</item>
-        <item quantity="two">Gostitelju predlagajte %1$d skladbi. Samo gostitelj lahko zamenja čakalno vrsto sobe.</item>
-        <item quantity="few">Pasiūlykite šeimininkui %1$d kūrinius. Tik šeimininkas gali pakeisti kambario eilę.</item>
-        <item quantity="many">Sugerir %1$d faixas ao anfitrião. Só o anfitrião pode substituir a fila da sala.</item>
         <item quantity="other">Foreslå %1$d numre til værten. Kun værten kan erstatte rummets kø.</item>
     </plurals>
     <plurals name="minutes">
-        <item quantity="zero">%1$d دقيقة</item>
         <item quantity="one">%1$d minut</item>
-        <item quantity="two">%1$d minuti</item>
-        <item quantity="few">%1$d minutės</item>
-        <item quantity="many">%1$d minutos</item>
         <item quantity="other">%1$d minutter</item>
     </plurals>
     <plurals name="n_track">
-        <item quantity="zero">%1$d مقطع</item>
         <item quantity="one">%1$d nummer</item>
-        <item quantity="two">%1$d skladbi</item>
-        <item quantity="few">%1$d kūriniai</item>
-        <item quantity="many">%1$d faixas</item>
         <item quantity="other">%1$d numre</item>
     </plurals>
     <plurals name="queued_downloads">
-        <item quantity="zero">تمت إضافة %1$d تنزيل إلى قائمة الانتظار</item>
         <item quantity="one">Satte %1$d download i kø</item>
-        <item quantity="two">V čakalno vrsto sta dodana %1$d prenosa</item>
-        <item quantity="few">Į eilę įtraukti %1$d atsisiuntimai</item>
-        <item quantity="many">%1$d transferências em fila</item>
         <item quantity="other">Satte %1$d downloads i kø</item>
     </plurals>
     <plurals name="queued_songs">
-        <item quantity="zero">الأغاني المضافة إلى قائمة الانتظار: %1$d/%2$d</item>
         <item quantity="one">Satte %1$d/%2$d sang i kø</item>
-        <item quantity="two">Skladbe, dodane v čakalno vrsto: %1$d/%2$d</item>
-        <item quantity="few">Į eilę įtraukta dainų: %1$d/%2$d</item>
-        <item quantity="many">%1$d/%2$d músicas na fila</item>
         <item quantity="other">Satte %1$d/%2$d sange i kø</item>
     </plurals>
     <plurals name="removed_downloads">
-        <item quantity="zero">تمت إزالة %1$d تنزيل</item>
         <item quantity="one">Fjernede %1$d download</item>
-        <item quantity="two">Odstranjena sta %1$d prenosa</item>
-        <item quantity="few">Pašalinti %1$d atsisiuntimai</item>
-        <item quantity="many">%1$d transferências removidas</item>
         <item quantity="other">Fjernede %1$d downloads</item>
     </plurals>
     <plurals name="removed_from_queue">
-        <item quantity="zero">تمت إزالة %1$d أغنية من قائمة الانتظار</item>
         <item quantity="one">Fjernede %1$d sang fra køen</item>
-        <item quantity="two">Iz čakalne vrste sta odstranjeni %1$d skladbi</item>
-        <item quantity="few">Iš eilės pašalintos %1$d dainos</item>
-        <item quantity="many">Foram removidas %1$d músicas da fila</item>
         <item quantity="other">Fjernede %1$d sange fra køen</item>
     </plurals>
     <plurals name="removed_songs_from_playlist">
-        <item quantity="zero">تمت إزالة %1$d أغنية من قائمة التشغيل</item>
         <item quantity="one">Fjernede %1$d sang fra afspilningslisten</item>
-        <item quantity="two">S seznama predvajanja sta odstranjeni %1$d skladbi</item>
-        <item quantity="few">Iš grojaraščio pašalintos %1$d dainos</item>
-        <item quantity="many">Foram removidas %1$d músicas da lista de reprodução</item>
         <item quantity="other">Fjernede %1$d sange fra afspilningslisten</item>
     </plurals>
     <plurals name="statistics_tracks">
-        <item quantity="zero">%1$d مقطع</item>
         <item quantity="one">%1$d nummer</item>
-        <item quantity="two">%1$d skladbi</item>
-        <item quantity="few">%1$d kūriniai</item>
-        <item quantity="many">%1$d faixas</item>
         <item quantity="other">%1$d numre</item>
     </plurals>
     <plurals name="stored_remove_selected_title">
-        <item quantity="zero">هل تريد إزالة %1$d أغنية من هذا الجهاز؟</item>
         <item quantity="one">Vil du fjerne %1$d sang fra denne enhed?</item>
-        <item quantity="two">Želite iz te naprave odstraniti %1$d skladbi?</item>
-        <item quantity="few">Pašalinti %1$d dainas iš šio įrenginio?</item>
-        <item quantity="many">Remover %1$d músicas desse dispositivo?</item>
         <item quantity="other">Vil du fjerne %1$d sange fra denne enhed?</item>
     </plurals>
     <plurals name="n_time">
-        <item quantity="zero">%1$d مرة</item>
         <item quantity="one">%1$d gang</item>
-        <item quantity="two">%1$d-krat</item>
-        <item quantity="few">%1$d kartai</item>
-        <item quantity="many">%1$d vezes</item>
         <item quantity="other">%1$d gange</item>
     </plurals>
     <string name="seek_feedback_seconds">%1$d s</string>
@@ -2796,11 +2667,7 @@
     <string name="dislikes">Synes ikke om (anslået af Return YouTube Dislike)</string>
     <string name="artist_metadata_pair">%1$s • %2$s</string>
     <plurals name="seconds">
-        <item quantity="zero">%1$d ثانية</item>
         <item quantity="one">%1$d sekund</item>
-        <item quantity="two">%1$d sekundi</item>
-        <item quantity="few">%1$d sekundės</item>
-        <item quantity="many">%1$d segundos</item>
         <item quantity="other">%1$d sekunder</item>
     </plurals>
     <string name="resume_on_bluetooth_connect">Genoptag ved Bluetooth-forbindelse</string>
@@ -2828,11 +2695,7 @@
     <string name="listen_together_insecure_server_title">Vil du bruge en ukrypteret forbindelse?</string>
     <string name="listen_together_insecure_server_message">Personer, der kan overvåge eller ændre trafikken på dette netværk, kan deltage i rummet i dit navn og ændre afspilningen. Brug kun denne server på et netværk, du har tillid til.</string>
     <plurals name="listen_together_blocked_users_count">
-        <item quantity="zero">لا يوجد مستخدمون محظورون</item>
         <item quantity="one">%1$d bruger blokeret</item>
-        <item quantity="two">Blokirana sta %1$d uporabnika</item>
-        <item quantity="few">Užblokuoti %1$d naudotojai</item>
-        <item quantity="many">%1$d utilizadores bloqueados</item>
         <item quantity="other">%1$d brugere blokeret</item>
     </plurals>
     <string name="discord_logout_message">Du bliver logget ud af Discord, og Rich Presence holder op med at blive opdateret.</string>
@@ -2841,21 +2704,13 @@
     <string name="account_nightly_update_available">Ny nightly-version tilgængelig</string>
     <string name="webview_runtime_unavailable">Den indbyggede browser kunne ikke starte. Installér eller reparer Microsoft Edge WebView2 Runtime, og genstart derefter Metrolist.</string>
     <plurals name="spotify_import_skipped_playlists">
-        <item quantity="zero">تم تخطي %1$d قائمة تشغيل من Spotify لعدم وجود أغانٍ قابلة للاستيراد.</item>
         <item quantity="one">Sprang %1$d Spotify-afspilningsliste over, fordi den ikke havde sange, der kunne importeres.</item>
-        <item quantity="two">Preskočena sta %1$d seznama predvajanja iz storitve Spotify brez skladb, ki bi jih bilo mogoče uvoziti.</item>
-        <item quantity="few">Praleisti %1$d „Spotify“ grojaraščiai, kuriuose nebuvo importuotinų dainų.</item>
-        <item quantity="many">Foram ignoradas %1$d listas de reprodução do Spotify sem músicas para importar.</item>
         <item quantity="other">Sprang %1$d Spotify-afspilningslister over, fordi de ikke havde sange, der kunne importeres.</item>
     </plurals>
     <string name="settings_seconds_value">%1$d sekunder</string>
     <string name="offset_ms">%1$d ms</string>
     <plurals name="remove_songs_from_device_confirm">
-        <item quantity="zero">هل تريد إزالة %1$d أغنية من هذا الجهاز؟</item>
         <item quantity="one">Vil du fjerne %1$d sang fra denne enhed?</item>
-        <item quantity="two">Želite iz te naprave odstraniti %1$d skladbi?</item>
-        <item quantity="few">Pašalinti %1$d dainas iš šio įrenginio?</item>
-        <item quantity="many">Remover %1$d músicas deste dispositivo?</item>
         <item quantity="other">Vil du fjerne %1$d sange fra denne enhed?</item>
     </plurals>
     <string name="go_forward">Gå frem</string>
@@ -2872,19 +2727,11 @@
     <string name="shortcut_toggle_queue">Vis eller skjul køpanel / køskuffe</string>
     <string name="shortcut_dismiss_dialogs">Afvis / luk dialogbokse eller afslut fuld skærm</string>
     <plurals name="n_hidden_song">
-        <item quantity="zero">لا توجد أغانٍ مخفية</item>
         <item quantity="one">%1$d skjult</item>
-        <item quantity="two">%1$d skriti</item>
-        <item quantity="few">Paslėpta: %1$d</item>
-        <item quantity="many">%1$d ocultas</item>
         <item quantity="other">%1$d skjult</item>
     </plurals>
     <plurals name="n_song">
-        <item quantity="zero">%1$d أغنية</item>
         <item quantity="one">%1$d sang</item>
-        <item quantity="two">%1$d skladbi</item>
-        <item quantity="few">%1$d dainos</item>
-        <item quantity="many">%1$d músicas</item>
         <item quantity="other">%1$d sange</item>
     </plurals>
     <string name="lastfm_session_expired_title">Dit Last.fm-login er udløbet</string>
@@ -2892,19 +2739,11 @@
     <string name="lastfm_session_expired_description">Dit Last.fm-login er ikke længere gyldigt. Afspilninger gemmes og sendes, når du er logget ind.</string>
     <string name="cached_songs_subtitle">%1$s MB gemt i cachen under streaming</string>
     <plurals name="episode_duration_hours">
-        <item quantity="zero">%1$d س</item>
         <item quantity="one">%1$d t</item>
-        <item quantity="two">%1$d h</item>
-        <item quantity="few">%1$d val.</item>
-        <item quantity="many">%1$d h</item>
         <item quantity="other">%1$d t</item>
     </plurals>
     <plurals name="episode_duration_minutes">
-        <item quantity="zero">%1$d د</item>
         <item quantity="one">%1$d min</item>
-        <item quantity="two">%1$d min</item>
-        <item quantity="few">%1$d min.</item>
-        <item quantity="many">%1$d min</item>
         <item quantity="other">%1$d min</item>
     </plurals>
     <string name="desktop_show_taskbar_progress">Vis afspilningsforløb på proceslinjen</string>
@@ -2939,26 +2778,15 @@
     <string name="cast_volume_step_description">Hvor meget hvert tryk på telefonens lydstyrkeknapper ændrer lydstyrken på højttaleren eller tv'et under casting</string>
     <string name="recognition_listening_internal_hint">Lytter til lyd fra enheden</string>
     <plurals name="import_review_playlists">
-        <item quantity="zero">مراجعة قوائم التشغيل من %1$s</item>
         <item quantity="one">Gennemgå afspilningslisten fra %1$s</item>
-        <item quantity="two">Preglej seznama predvajanja iz storitve %1$s</item>
-        <item quantity="few">Peržiūrėti „%1$s“ grojaraščius</item>
-        <item quantity="many">Rever as listas de reprodução de %1$s</item>
         <item quantity="other">Gennemgå afspilningslisterne fra %1$s</item>
     </plurals>
     <plurals name="import_playlists">
-        <item quantity="zero">استيراد قوائم التشغيل</item>
         <item quantity="one">Importér afspilningsliste</item>
-        <item quantity="two">Uvozi seznama predvajanja</item>
-        <item quantity="few">Importuoti grojaraščius</item>
-        <item quantity="many">Importar listas de reprodução</item>
         <item quantity="other">Importér afspilningslister</item>
     </plurals>
     <plurals name="import_playlists_notice">
         <item quantity="one">Importerer %1$s fra %2$d afspilningsliste. Importen kører i baggrunden, og du får besked, når den er færdig.</item>
-        <item quantity="two">ייבוא %1$s מ־%2$d פלייליסטים. הייבוא יתבצע ברקע ובסיומו תתקבל התראה.</item>
-        <item quantity="few">Prebieha import z %2$d playlistov (%1$s). Import prebehne na pozadí a po jeho dokončení dostanete upozornenie.</item>
-        <item quantity="many">Metrolist importará %1$s de %2$d listas de reproducción en segundo plano. Recibirás una notificación al finalizar.</item>
         <item quantity="other">Importerer %1$s fra %2$d afspilningslister. Importen kører i baggrunden, og du får besked, når den er færdig.</item>
     </plurals>
     <string name="application_failure_log_raw_description">Afspilningshændelser og appfejl registreres her. Hændelser i brugerfladen udelades.</string>

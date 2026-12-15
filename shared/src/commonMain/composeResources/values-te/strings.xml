@@ -2757,197 +2757,131 @@
     <string name="car_lights_send_now_description">ప్రస్తుత థీమ్ రంగులను మళ్లీ పంపండి</string>
     <string name="linux_audio_legacy_fallback">Linuxలో ఆడియో కోసం Metrolist PipeWire వాడుతుంది. PipeWire అందుబాటులో లేదు కాబట్టి ప్లేబ్యాక్ పాత ఆడియో అవుట్‌పుట్‌ను వాడుతోంది. PulseAudio వినియోగదారులు వినడం కొనసాగించవచ్చు లేదా PipeWireకు మారవచ్చు.</string>
     <plurals name="import_playlists_notice">
-        <item quantity="zero">جارٍ استيراد %1$s من %2$d قائمة تشغيل. سيجري الاستيراد في الخلفية وستتلقّى إشعارًا عند اكتماله.</item>
         <item quantity="one">%2$d ప్లేలిస్ట్ నుండి దిగుమతి చేస్తున్నవి: %1$s. దిగుమతి నేపథ్యంలో జరుగుతుంది. పూర్తయినప్పుడు మీకు నోటిఫికేషన్ వస్తుంది.</item>
-        <item quantity="two">Uvažanje iz %2$d seznamov predvajanja: %1$s. Uvoz bo potekal v ozadju. Ko bo končan, boste prejeli obvestilo.</item>
-        <item quantity="few">Uvažanje iz %2$d seznamov predvajanja: %1$s. Uvoz bo potekal v ozadju. Ko bo končan, boste prejeli obvestilo.</item>
-        <item quantity="many">A importar %1$s de %2$d listas de reprodução. A importação será feita em segundo plano e receberás uma notificação quando terminar.</item>
         <item quantity="other">%2$d ప్లేలిస్ట్‌ల నుండి దిగుమతి చేస్తున్నవి: %1$s. దిగుమతి నేపథ్యంలో జరుగుతుంది. పూర్తయినప్పుడు మీకు నోటిఫికేషన్ వస్తుంది.</item>
     </plurals>
     <plurals name="equalizer_profile_count">
         <item quantity="one">%1$d ప్రొఫైల్</item>
-        <item quantity="few">%1$d профілі</item>
-        <item quantity="many">%1$d профіляў</item>
         <item quantity="other">%1$d ప్రొఫైల్‌లు</item>
     </plurals>
     <plurals name="added_songs_to_playlist">
         <item quantity="one">%2$sలో %1$d పాటను జోడించాం</item>
-        <item quantity="few">У «%2$s» дададзена песень: %1$d</item>
-        <item quantity="many">У «%2$s» дададзена песень: %1$d</item>
         <item quantity="other">%2$sలో %1$d పాటలను జోడించాం</item>
     </plurals>
     <plurals name="history_days_ago">
         <item quantity="one">%1$d రోజు క్రితం</item>
-        <item quantity="few">%1$d дн. таму</item>
-        <item quantity="many">%1$d дн. таму</item>
         <item quantity="other">%1$d రోజుల క్రితం</item>
     </plurals>
     <plurals name="history_delete_items_title">
         <item quantity="one">చరిత్రలో %1$d అంశాన్ని తొలగించాలా?</item>
-        <item quantity="few">Выдаліць %1$d запісы з гісторыі?</item>
-        <item quantity="many">Выдаліць %1$d запісаў з гісторыі?</item>
         <item quantity="other">చరిత్రలో %1$d అంశాలను తొలగించాలా?</item>
     </plurals>
     <plurals name="history_hours_ago">
         <item quantity="one">%1$d గంట క్రితం</item>
-        <item quantity="few">%1$d г таму</item>
-        <item quantity="many">%1$d г таму</item>
         <item quantity="other">%1$d గంటల క్రితం</item>
     </plurals>
     <plurals name="history_minutes_ago">
         <item quantity="one">%1$d నిమిషం క్రితం</item>
-        <item quantity="few">%1$d хв таму</item>
-        <item quantity="many">%1$d хв таму</item>
         <item quantity="other">%1$d నిమిషాల క్రితం</item>
     </plurals>
     <plurals name="days">
         <item quantity="one">%1$d రోజు</item>
-        <item quantity="few">%1$d дні</item>
-        <item quantity="many">%1$d дзён</item>
         <item quantity="other">%1$d రోజులు</item>
     </plurals>
     <plurals name="hours">
         <item quantity="one">%1$d గంట</item>
-        <item quantity="few">%1$d гадзіны</item>
-        <item quantity="many">%1$d гадзін</item>
         <item quantity="other">%1$d గంటలు</item>
     </plurals>
     <plurals name="listening_times">
         <item quantity="one">%1$s సారి</item>
-        <item quantity="few">%1$s разы</item>
-        <item quantity="many">%1$s разоў</item>
         <item quantity="other">%1$s సార్లు</item>
     </plurals>
     <plurals name="listen_together_add_tracks_to_queue">
         <item quantity="one">%1$d పాటను గది క్యూలో చేర్చండి లేదా ప్రస్తుత క్యూను భర్తీ చేయండి.</item>
-        <item quantity="few">Дадайце %1$d трэкі у чаргу пакоя або замяніце бягучую чаргу.</item>
-        <item quantity="many">Дадайце %1$d трэкаў у чаргу пакоя або замяніце бягучую чаргу.</item>
         <item quantity="other">%1$d పాటలను గది క్యూలో చేర్చండి లేదా ప్రస్తుత క్యూను భర్తీ చేయండి.</item>
     </plurals>
     <plurals name="listen_together_suggest_tracks_to_host">
         <item quantity="one">హోస్ట్‌కు %1$d పాటను సూచించండి. హోస్ట్ మాత్రమే గది క్యూను భర్తీ చేయగలరు.</item>
-        <item quantity="few">Прапануйце вядоўцу %1$d трэкі. Толькі вядоўца можа замяніць чаргу пакоя.</item>
-        <item quantity="many">Прапануйце вядоўцу %1$d трэкаў. Толькі вядоўца можа замяніць чаргу пакоя.</item>
         <item quantity="other">హోస్ట్‌కు %1$d పాటలను సూచించండి. హోస్ట్ మాత్రమే గది క్యూను భర్తీ చేయగలరు.</item>
     </plurals>
     <plurals name="minutes">
         <item quantity="one">%1$d నిమిషం</item>
-        <item quantity="few">%1$d хвіліны</item>
-        <item quantity="many">%1$d хвілін</item>
         <item quantity="other">%1$d నిమిషాలు</item>
     </plurals>
     <plurals name="n_track">
         <item quantity="one">%1$d పాట</item>
-        <item quantity="few">%1$d трэкі</item>
-        <item quantity="many">%1$d трэкаў</item>
         <item quantity="other">%1$d పాటలు</item>
     </plurals>
     <plurals name="queued_downloads">
         <item quantity="one">%1$d డౌన్‌లోడ్‌ను క్యూలో చేర్చాం</item>
-        <item quantity="few">У чаргу дададзена спамповак: %1$d</item>
-        <item quantity="many">У чаргу дададзена спамповак: %1$d</item>
         <item quantity="other">%1$d డౌన్‌లోడ్‌లను క్యూలో చేర్చాం</item>
     </plurals>
     <plurals name="queued_songs">
         <item quantity="one">%1$d/%2$d పాటను క్యూలో చేర్చాం</item>
-        <item quantity="few">У чаргу дададзена песень: %1$d/%2$d</item>
-        <item quantity="many">У чаргу дададзена песень: %1$d/%2$d</item>
         <item quantity="other">%1$d/%2$d పాటలను క్యూలో చేర్చాం</item>
     </plurals>
     <plurals name="removed_downloads">
         <item quantity="one">%1$d డౌన్‌లోడ్‌ను తీసివేశాం</item>
-        <item quantity="few">Выдалена спамповак: %1$d</item>
-        <item quantity="many">Выдалена спамповак: %1$d</item>
         <item quantity="other">%1$d డౌన్‌లోడ్‌లను తీసివేశాం</item>
     </plurals>
     <plurals name="removed_from_queue">
         <item quantity="one">క్యూ నుండి %1$d పాటను తీసివేశాం</item>
-        <item quantity="few">З чаргі выдалена песень: %1$d</item>
-        <item quantity="many">З чаргі выдалена песень: %1$d</item>
         <item quantity="other">క్యూ నుండి %1$d పాటలను తీసివేశాం</item>
     </plurals>
     <plurals name="removed_songs_from_playlist">
         <item quantity="one">ప్లేలిస్ట్ నుండి %1$d పాటను తీసివేశాం</item>
-        <item quantity="few">З плэй-ліста выдалена песень: %1$d</item>
-        <item quantity="many">З плэй-ліста выдалена песень: %1$d</item>
         <item quantity="other">ప్లేలిస్ట్ నుండి %1$d పాటలను తీసివేశాం</item>
     </plurals>
     <plurals name="statistics_tracks">
         <item quantity="one">%1$d పాట</item>
-        <item quantity="few">%1$d трэкі</item>
-        <item quantity="many">%1$d трэкаў</item>
         <item quantity="other">%1$d పాటలు</item>
     </plurals>
     <plurals name="stored_remove_selected_title">
         <item quantity="one">ఈ పరికరం నుండి %1$d పాటను తీసివేయాలా?</item>
-        <item quantity="few">Выдаліць %1$d песні з гэтай прылады?</item>
-        <item quantity="many">Выдаліць %1$d песень з гэтай прылады?</item>
         <item quantity="other">ఈ పరికరం నుండి %1$d పాటలను తీసివేయాలా?</item>
     </plurals>
     <plurals name="n_time">
         <item quantity="one">%1$d సారి</item>
-        <item quantity="few">%1$d разы</item>
-        <item quantity="many">%1$d разоў</item>
         <item quantity="other">%1$d సార్లు</item>
     </plurals>
     <plurals name="seconds">
         <item quantity="one">%1$d సెకను</item>
-        <item quantity="few">%1$d секунды</item>
-        <item quantity="many">%1$d секунд</item>
         <item quantity="other">%1$d సెకన్లు</item>
     </plurals>
     <plurals name="listen_together_blocked_users_count">
         <item quantity="one">%1$d వినియోగదారుని బ్లాక్ చేశాం</item>
-        <item quantity="few">Заблакіравана карыстальнікаў: %1$d</item>
-        <item quantity="many">Заблакіравана карыстальнікаў: %1$d</item>
         <item quantity="other">%1$d వినియోగదారులను బ్లాక్ చేశాం</item>
     </plurals>
     <plurals name="spotify_import_skipped_playlists">
         <item quantity="one">దిగుమతి చేయగల పాటలు లేని %1$d Spotify ప్లేలిస్ట్‌ను దాటవేశాం.</item>
-        <item quantity="few">Прапушчана плэй-лістоў Spotify без песень, прыдатных для імпарту: %1$d.</item>
-        <item quantity="many">Прапушчана плэй-лістоў Spotify без песень, прыдатных для імпарту: %1$d.</item>
         <item quantity="other">దిగుమతి చేయగల పాటలు లేని %1$d Spotify ప్లేలిస్ట్‌లను దాటవేశాం.</item>
     </plurals>
     <plurals name="remove_songs_from_device_confirm">
         <item quantity="one">ఈ పరికరం నుండి %1$d పాటను తీసివేయాలా?</item>
-        <item quantity="few">Выдаліць %1$d песні з гэтай прылады?</item>
-        <item quantity="many">Выдаліць %1$d песень з гэтай прылады?</item>
         <item quantity="other">ఈ పరికరం నుండి %1$d పాటలను తీసివేయాలా?</item>
     </plurals>
     <plurals name="n_hidden_song">
         <item quantity="one">%1$d పాట దాచబడింది</item>
-        <item quantity="few">Схавана: %1$d</item>
-        <item quantity="many">Схавана: %1$d</item>
         <item quantity="other">%1$d పాటలు దాచబడ్డాయి</item>
     </plurals>
     <plurals name="n_song">
         <item quantity="one">%1$d పాట</item>
-        <item quantity="few">%1$d песні</item>
-        <item quantity="many">%1$d песень</item>
         <item quantity="other">%1$d పాటలు</item>
     </plurals>
     <plurals name="episode_duration_hours">
         <item quantity="one">%1$d గం.</item>
-        <item quantity="few">%1$d г</item>
-        <item quantity="many">%1$d г</item>
         <item quantity="other">%1$d గం.</item>
     </plurals>
     <plurals name="episode_duration_minutes">
         <item quantity="one">%1$d ని.</item>
-        <item quantity="few">%1$d хв</item>
-        <item quantity="many">%1$d хв</item>
         <item quantity="other">%1$d ని.</item>
     </plurals>
     <plurals name="import_review_playlists">
         <item quantity="one">%1$s ప్లేలిస్ట్‌ను సమీక్షించండి</item>
-        <item quantity="few">Праглядзець плэй-лісты %1$s</item>
-        <item quantity="many">Праглядзець плэй-лісты %1$s</item>
         <item quantity="other">%1$s ప్లేలిస్ట్‌లను సమీక్షించండి</item>
     </plurals>
     <plurals name="import_playlists">
         <item quantity="one">ప్లేలిస్ట్‌ను దిగుమతి చేయండి</item>
-        <item quantity="few">Імпартаваць плэй-лісты</item>
-        <item quantity="many">Імпартаваць плэй-лісты</item>
         <item quantity="other">ప్లేలిస్ట్‌లను దిగుమతి చేయండి</item>
     </plurals>
 </resources>

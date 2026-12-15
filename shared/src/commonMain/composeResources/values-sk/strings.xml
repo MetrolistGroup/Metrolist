@@ -9,7 +9,7 @@
     <plurals name="n_selected">
         <item quantity="one">Vybraté: %1$d</item>
         <item quantity="few">Vybraté: %1$d</item>
-        <item quantity="many">%1$d vybrané</item>
+        <item quantity="many">Vybraté: %1$d</item>
         <item quantity="other">Vybraté: %1$d</item>
     </plurals>
     <string name="history">História počúvania</string>
@@ -828,7 +828,7 @@
     <plurals name="statistics_plays">
         <item quantity="one">%1$d prehratie</item>
         <item quantity="few">%1$d prehratia</item>
-        <item quantity="many">%1$d prehratia</item>
+        <item quantity="many">%1$d prehratí</item>
         <item quantity="other">%1$d prehratí</item>
     </plurals>
     <string name="queue_youtube_history_paused_desc">Obnovte zaznamenávanie histórie počúvania, aby sa prehratia v režime offline ukladali na neskoršie odoslanie</string>
@@ -916,7 +916,7 @@
     <plurals name="download_notification_progress">
         <item quantity="one">Stiahnuté skladby: %1$d z %2$d, neúspešné sťahovania: %3$d</item>
         <item quantity="few">Stiahnuté skladby: %1$d z %2$d, neúspešné sťahovania: %3$d</item>
-        <item quantity="many">Stiahnutých %1$d z %2$d skladieb, %3$d zlyhalo</item>
+        <item quantity="many">Stiahnuté skladby: %1$d z %2$d, neúspešné sťahovania: %3$d</item>
         <item quantity="other">Stiahnuté skladby: %1$d z %2$d, neúspešné sťahovania: %3$d</item>
     </plurals>
     <string name="recognition_no_match_message">Túto skladbu sa nám nepodarilo identifikovať.</string>
@@ -2393,14 +2393,12 @@
     <string name="recently_played">Nedávno prehrávané</string>
     <plurals name="downloads_failed_banner">
         <item quantity="one">Zlyhalo %1$d sťahovanie</item>
-        <item quantity="two">%1$d prenosa nista uspela</item>
         <item quantity="few">Zlyhali %1$d sťahovania</item>
-        <item quantity="many">Не вдалося завершити %1$d завантажень</item>
+        <item quantity="many">Zlyhalo %1$d sťahovaní</item>
         <item quantity="other">Zlyhalo %1$d sťahovaní</item>
     </plurals>
     <plurals name="download_queue_pending">
         <item quantity="one">%1$d skladba v poradí na stiahnutie</item>
-        <item quantity="two">V čakalni vrsti za prenos sta %1$d skladbi</item>
         <item quantity="few">%1$d skladby v poradí na stiahnutie</item>
         <item quantity="many">%1$d skladieb v poradí na stiahnutie</item>
         <item quantity="other">%1$d skladieb v poradí na stiahnutie</item>
@@ -2432,11 +2430,9 @@
     <string name="stopping_at_end_of_playlist">Prehrávanie sa zastaví na konci playlistu</string>
     <string name="external_activity_unavailable">Túto akciu nemôže vykonať žiadna dostupná aplikácia alebo bol prístup zamietnutý.</string>
     <plurals name="queue_track_count_duration">
-        <item quantity="zero">%1$d مقطع · %2$s</item>
         <item quantity="one">%1$d skladba · %2$s</item>
-        <item quantity="two">%1$d רצועות · %2$s</item>
         <item quantity="few">%1$d skladby · %2$s</item>
-        <item quantity="many">%1$d треків · %2$s</item>
+        <item quantity="many">%1$d skladieb · %2$s</item>
         <item quantity="other">%1$d skladieb · %2$s</item>
     </plurals>
     <string name="classic_recommendations">Klasické odporúčania</string>
@@ -2481,11 +2477,9 @@
     <string name="lyrics_active_line_above_artwork">Text nad obalom</string>
     <string name="lyrics_active_line_above_artwork_desc">Zobraziť aktívny riadok textu nad obalom albumu namiesto pod ním</string>
     <plurals name="blocked_artists_count">
-        <item quantity="zero">لا يوجد فنانون محظورون</item>
         <item quantity="one">%1$d blokovaný interpret</item>
-        <item quantity="two">Blokirana sta %1$d izvajalca</item>
         <item quantity="few">%1$d blokovaní interpreti</item>
-        <item quantity="many">Заблоковано %1$d виконавців</item>
+        <item quantity="many">%1$d blokovaných interpretov</item>
         <item quantity="other">%1$d blokovaných interpretov</item>
     </plurals>
     <string name="android_auto_show_tracks">Zobraziť skladby</string>
@@ -2504,35 +2498,27 @@
     <string name="resume_on_open_nothing">Nerobiť nič</string>
     <string name="resume_on_open_continue">Pokračovať po otvorení aplikácie</string>
     <plurals name="spotify_selected_playlist_count">
-        <item quantity="zero">لم تُحدّد أي قائمة تشغيل</item>
         <item quantity="one">Vybratý %1$d playlist</item>
-        <item quantity="two">Izbrana sta %1$d seznama predvajanja</item>
         <item quantity="few">Vybraté %1$d playlisty</item>
-        <item quantity="many">Вибрано %1$d плейлистів</item>
+        <item quantity="many">Vybratých %1$d playlistov</item>
         <item quantity="other">Vybratých %1$d playlistov</item>
     </plurals>
     <plurals name="spotify_playlist_count">
-        <item quantity="zero">%1$d قائمة تشغيل</item>
         <item quantity="one">%1$d playlist</item>
-        <item quantity="two">%1$d seznama predvajanja</item>
         <item quantity="few">%1$d playlisty</item>
-        <item quantity="many">%1$d плейлистів</item>
+        <item quantity="many">%1$d playlistov</item>
         <item quantity="other">%1$d playlistov</item>
     </plurals>
     <plurals name="spotify_playlist_track_count">
-        <item quantity="zero">%1$d مقطع</item>
         <item quantity="one">%1$d skladba</item>
-        <item quantity="two">%1$d skladbi</item>
         <item quantity="few">%1$d skladby</item>
-        <item quantity="many">%1$d треків</item>
+        <item quantity="many">%1$d skladieb</item>
         <item quantity="other">%1$d skladieb</item>
     </plurals>
     <plurals name="playlist_import_success">
-        <item quantity="zero">لم يُستورد أي مقطع</item>
         <item quantity="one">Importovala sa %1$d skladba</item>
-        <item quantity="two">Uvoženi sta %1$d skladbi</item>
         <item quantity="few">Importovali sa %1$d skladby</item>
-        <item quantity="many">Імпортовано %1$d треків</item>
+        <item quantity="many">Importovalo sa %1$d skladieb</item>
         <item quantity="other">Importovalo sa %1$d skladieb</item>
     </plurals>
     <string name="automatic_backup">Automatické zálohovanie</string>
@@ -2591,11 +2577,9 @@
     <string name="block_ai_slop_artists_desc">Overovať zobrazené skladby v službe YouTube Music a skryť tie, ktoré sú označené ako vytvorené umelou inteligenciou. Skryť aj interpretov zo zoznamu Override92/AiSList. Zoznam s licenciou CC BY-NC 4.0 sa aktualizuje denne a funguje aj offline.</string>
     <string name="slider_standard_buffered">Štandardný s vyrovnávacou pamäťou</string>
     <plurals name="equalizer_profile_count">
-        <item quantity="zero">%1$d ملف إعدادات</item>
         <item quantity="one">%1$d profil</item>
-        <item quantity="two">%1$d profila</item>
         <item quantity="few">%1$d profily</item>
-        <item quantity="many">%1$d perfis</item>
+        <item quantity="many">%1$d profilov</item>
         <item quantity="other">%1$d profilov</item>
     </plurals>
     <string name="monochrome_player_controls">Jednofarebné ovládacie prvky prehrávača</string>
@@ -2633,163 +2617,123 @@
     <string name="song_share_link_description">Služba song.link otvorí stránku s odkazmi na skladbu v iných hudobných službách. Odkazy s časovou značkou a epizódy podcastov vždy používajú YouTube Music.</string>
     <string name="library_albums_liked_empty">Žiadne obľúbené albumy. Výberom položky Knižnica zobrazíte albumy skladieb zo svojej knižnice.</string>
     <plurals name="added_songs_to_playlist">
-        <item quantity="zero">تمت إضافة %1$d أغنية إلى %2$s</item>
         <item quantity="one">Do playlistu %2$s sa pridala %1$d skladba</item>
-        <item quantity="two">Na seznam %2$s sta dodani %1$d skladbi</item>
         <item quantity="few">Do playlistu %2$s sa pridali %1$d skladby</item>
-        <item quantity="many">Foram adicionadas %1$d músicas a %2$s</item>
+        <item quantity="many">Do playlistu %2$s sa pridalo %1$d skladieb</item>
         <item quantity="other">Do playlistu %2$s sa pridalo %1$d skladieb</item>
     </plurals>
     <plurals name="history_days_ago">
-        <item quantity="zero">منذ %1$d يوم</item>
         <item quantity="one">pred %1$d dňom</item>
-        <item quantity="two">pred %1$d dnevoma</item>
         <item quantity="few">pred %1$d dňami</item>
-        <item quantity="many">Há %1$d dias</item>
+        <item quantity="many">pred %1$d dňami</item>
         <item quantity="other">pred %1$d dňami</item>
     </plurals>
     <plurals name="history_delete_items_title">
-        <item quantity="zero">هل تريد حذف %1$d عنصر من السجل؟</item>
         <item quantity="one">Vymazať %1$d položku z histórie?</item>
-        <item quantity="two">Želite izbrisati %1$d elementa iz zgodovine?</item>
         <item quantity="few">Vymazať %1$d položky z histórie?</item>
-        <item quantity="many">Eliminar %1$d itens do histórico?</item>
+        <item quantity="many">Vymazať %1$d položiek z histórie?</item>
         <item quantity="other">Vymazať %1$d položiek z histórie?</item>
     </plurals>
     <plurals name="history_hours_ago">
-        <item quantity="zero">منذ %1$d ساعة</item>
         <item quantity="one">pred %1$d hodinou</item>
-        <item quantity="two">pred %1$d h</item>
         <item quantity="few">pred %1$d hodinami</item>
-        <item quantity="many">Há %1$d horas</item>
+        <item quantity="many">pred %1$d hodinami</item>
         <item quantity="other">pred %1$d hodinami</item>
     </plurals>
     <plurals name="history_minutes_ago">
-        <item quantity="zero">منذ %1$d دقيقة</item>
         <item quantity="one">pred %1$d minútou</item>
-        <item quantity="two">pred %1$d min</item>
         <item quantity="few">pred %1$d minútami</item>
-        <item quantity="many">Há %1$d minutos</item>
+        <item quantity="many">pred %1$d minútami</item>
         <item quantity="other">pred %1$d minútami</item>
     </plurals>
     <plurals name="days">
-        <item quantity="zero">%1$d يوم</item>
         <item quantity="one">%1$d deň</item>
-        <item quantity="two">%1$d dneva</item>
         <item quantity="few">%1$d dni</item>
-        <item quantity="many">%1$d de dies</item>
+        <item quantity="many">%1$d dní</item>
         <item quantity="other">%1$d dní</item>
     </plurals>
     <plurals name="hours">
-        <item quantity="zero">%1$d ساعة</item>
         <item quantity="one">%1$d hodina</item>
-        <item quantity="two">%1$d uri</item>
         <item quantity="few">%1$d hodiny</item>
-        <item quantity="many">%1$d horas</item>
+        <item quantity="many">%1$d hodín</item>
         <item quantity="other">%1$d hodín</item>
     </plurals>
     <plurals name="listening_times">
-        <item quantity="zero">%1$s مرة</item>
         <item quantity="one">%1$s-krát</item>
-        <item quantity="two">%1$s-krat</item>
         <item quantity="few">%1$s-krát</item>
-        <item quantity="many">%1$s vezes</item>
+        <item quantity="many">%1$s-krát</item>
         <item quantity="other">%1$s-krát</item>
     </plurals>
     <plurals name="listen_together_add_tracks_to_queue">
-        <item quantity="zero">أضف %1$d مقطع إلى قائمة انتظار الغرفة أو استبدل قائمة الانتظار الحالية.</item>
         <item quantity="one">Pridajte %1$d skladbu do poradia v miestnosti alebo nahraďte aktuálne poradie.</item>
-        <item quantity="two">Dodajte %1$d skladbi v čakalno vrsto sobe ali zamenjajte trenutno čakalno vrsto.</item>
         <item quantity="few">Pridajte %1$d skladby do poradia v miestnosti alebo nahraďte aktuálne poradie.</item>
-        <item quantity="many">Adicionar %1$d faixas à fila da sala ou substituir a fila atual.</item>
+        <item quantity="many">Pridajte %1$d skladieb do poradia v miestnosti alebo nahraďte aktuálne poradie.</item>
         <item quantity="other">Pridajte %1$d skladieb do poradia v miestnosti alebo nahraďte aktuálne poradie.</item>
     </plurals>
     <plurals name="listen_together_suggest_tracks_to_host">
-        <item quantity="zero">اقترح %1$d مقطع على المضيف. وحده المضيف يستطيع استبدال قائمة انتظار الغرفة.</item>
         <item quantity="one">Navrhnite hostiteľovi %1$d skladbu. Poradie v miestnosti môže nahradiť iba hostiteľ.</item>
-        <item quantity="two">Gostitelju predlagajte %1$d skladbi. Samo gostitelj lahko zamenja čakalno vrsto sobe.</item>
         <item quantity="few">Navrhnite hostiteľovi %1$d skladby. Poradie v miestnosti môže nahradiť iba hostiteľ.</item>
-        <item quantity="many">Sugerir %1$d faixas ao anfitrião. Só o anfitrião pode substituir a fila da sala.</item>
+        <item quantity="many">Navrhnite hostiteľovi %1$d skladieb. Poradie v miestnosti môže nahradiť iba hostiteľ.</item>
         <item quantity="other">Navrhnite hostiteľovi %1$d skladieb. Poradie v miestnosti môže nahradiť iba hostiteľ.</item>
     </plurals>
     <plurals name="minutes">
-        <item quantity="zero">%1$d دقيقة</item>
         <item quantity="one">%1$d minúta</item>
-        <item quantity="two">%1$d minuti</item>
         <item quantity="few">%1$d minúty</item>
-        <item quantity="many">%1$d minutos</item>
+        <item quantity="many">%1$d minút</item>
         <item quantity="other">%1$d minút</item>
     </plurals>
     <plurals name="n_track">
-        <item quantity="zero">%1$d مقطع</item>
         <item quantity="one">%1$d skladba</item>
-        <item quantity="two">%1$d skladbi</item>
         <item quantity="few">%1$d skladby</item>
-        <item quantity="many">%1$d faixas</item>
+        <item quantity="many">%1$d skladieb</item>
         <item quantity="other">%1$d skladieb</item>
     </plurals>
     <plurals name="queued_downloads">
-        <item quantity="zero">تمت إضافة %1$d تنزيل إلى قائمة الانتظار</item>
         <item quantity="one">Do poradia sa zaradilo %1$d sťahovanie</item>
-        <item quantity="two">V čakalno vrsto sta dodana %1$d prenosa</item>
         <item quantity="few">Do poradia sa zaradili %1$d sťahovania</item>
-        <item quantity="many">%1$d transferências em fila</item>
+        <item quantity="many">Do poradia sa zaradilo %1$d sťahovaní</item>
         <item quantity="other">Do poradia sa zaradilo %1$d sťahovaní</item>
     </plurals>
     <plurals name="queued_songs">
-        <item quantity="zero">الأغاني المضافة إلى قائمة الانتظار: %1$d/%2$d</item>
         <item quantity="one">Skladby zaradené do poradia: %1$d/%2$d</item>
-        <item quantity="two">Skladbe, dodane v čakalno vrsto: %1$d/%2$d</item>
         <item quantity="few">Skladby zaradené do poradia: %1$d/%2$d</item>
-        <item quantity="many">%1$d/%2$d músicas na fila</item>
+        <item quantity="many">Skladby zaradené do poradia: %1$d/%2$d</item>
         <item quantity="other">Skladby zaradené do poradia: %1$d/%2$d</item>
     </plurals>
     <plurals name="removed_downloads">
-        <item quantity="zero">تمت إزالة %1$d تنزيل</item>
         <item quantity="one">Odstránil sa %1$d stiahnutý súbor</item>
-        <item quantity="two">Odstranjena sta %1$d prenosa</item>
         <item quantity="few">Odstránili sa %1$d stiahnuté súbory</item>
-        <item quantity="many">%1$d transferências removidas</item>
+        <item quantity="many">Odstránilo sa %1$d stiahnutých súborov</item>
         <item quantity="other">Odstránilo sa %1$d stiahnutých súborov</item>
     </plurals>
     <plurals name="removed_from_queue">
-        <item quantity="zero">تمت إزالة %1$d أغنية من قائمة الانتظار</item>
         <item quantity="one">Z poradia sa odstránila %1$d skladba</item>
-        <item quantity="two">Iz čakalne vrste sta odstranjeni %1$d skladbi</item>
         <item quantity="few">Z poradia sa odstránili %1$d skladby</item>
-        <item quantity="many">Foram removidas %1$d músicas da fila</item>
+        <item quantity="many">Z poradia sa odstránilo %1$d skladieb</item>
         <item quantity="other">Z poradia sa odstránilo %1$d skladieb</item>
     </plurals>
     <plurals name="removed_songs_from_playlist">
-        <item quantity="zero">تمت إزالة %1$d أغنية من قائمة التشغيل</item>
         <item quantity="one">Z playlistu sa odstránila %1$d skladba</item>
-        <item quantity="two">S seznama predvajanja sta odstranjeni %1$d skladbi</item>
         <item quantity="few">Z playlistu sa odstránili %1$d skladby</item>
-        <item quantity="many">Foram removidas %1$d músicas da lista de reprodução</item>
+        <item quantity="many">Z playlistu sa odstránilo %1$d skladieb</item>
         <item quantity="other">Z playlistu sa odstránilo %1$d skladieb</item>
     </plurals>
     <plurals name="statistics_tracks">
-        <item quantity="zero">%1$d مقطع</item>
         <item quantity="one">%1$d skladba</item>
-        <item quantity="two">%1$d skladbi</item>
         <item quantity="few">%1$d skladby</item>
-        <item quantity="many">%1$d faixas</item>
+        <item quantity="many">%1$d skladieb</item>
         <item quantity="other">%1$d skladieb</item>
     </plurals>
     <plurals name="stored_remove_selected_title">
-        <item quantity="zero">هل تريد إزالة %1$d أغنية من هذا الجهاز؟</item>
         <item quantity="one">Odstrániť %1$d skladbu z tohto zariadenia?</item>
-        <item quantity="two">Želite iz te naprave odstraniti %1$d skladbi?</item>
         <item quantity="few">Odstrániť %1$d skladby z tohto zariadenia?</item>
-        <item quantity="many">Remover %1$d músicas desse dispositivo?</item>
+        <item quantity="many">Odstrániť %1$d skladieb z tohto zariadenia?</item>
         <item quantity="other">Odstrániť %1$d skladieb z tohto zariadenia?</item>
     </plurals>
     <plurals name="n_time">
-        <item quantity="zero">%1$d مرة</item>
         <item quantity="one">%1$d-krát</item>
-        <item quantity="two">%1$d-krat</item>
         <item quantity="few">%1$d-krát</item>
-        <item quantity="many">%1$d vezes</item>
+        <item quantity="many">%1$d-krát</item>
         <item quantity="other">%1$d-krát</item>
     </plurals>
     <string name="seek_feedback_seconds">%1$d s</string>
@@ -2800,11 +2744,9 @@
     <string name="dislikes">Označenia Nepáči sa mi (odhad služby Return YouTube Dislike)</string>
     <string name="artist_metadata_pair">%1$s • %2$s</string>
     <plurals name="seconds">
-        <item quantity="zero">%1$d ثانية</item>
         <item quantity="one">%1$d sekunda</item>
-        <item quantity="two">%1$d sekundi</item>
         <item quantity="few">%1$d sekundy</item>
-        <item quantity="many">%1$d segundos</item>
+        <item quantity="many">%1$d sekúnd</item>
         <item quantity="other">%1$d sekúnd</item>
     </plurals>
     <string name="resume_on_bluetooth_connect">Pokračovať po pripojení cez Bluetooth</string>
@@ -2832,11 +2774,9 @@
     <string name="listen_together_insecure_server_title">Použiť nešifrované pripojenie?</string>
     <string name="listen_together_insecure_server_message">Ľudia, ktorí môžu sledovať alebo meniť prenos údajov v tejto sieti, sa môžu vo vašom mene pripojiť k miestnosti a meniť prehrávanie. Tento server používajte iba v sieti, ktorej dôverujete.</string>
     <plurals name="listen_together_blocked_users_count">
-        <item quantity="zero">لا يوجد مستخدمون محظورون</item>
         <item quantity="one">%1$d blokovaný používateľ</item>
-        <item quantity="two">Blokirana sta %1$d uporabnika</item>
         <item quantity="few">%1$d blokovaní používatelia</item>
-        <item quantity="many">%1$d utilizadores bloqueados</item>
+        <item quantity="many">%1$d blokovaných používateľov</item>
         <item quantity="other">%1$d blokovaných používateľov</item>
     </plurals>
     <string name="discord_logout_message">Odhlásite sa z Discordu a stav Rich Presence sa prestane aktualizovať.</string>
@@ -2845,21 +2785,17 @@
     <string name="account_nightly_update_available">K dispozícii je nová nočná zostava</string>
     <string name="webview_runtime_unavailable">Vstavaný prehliadač sa nepodarilo spustiť. Nainštalujte alebo opravte Microsoft Edge WebView2 Runtime a potom reštartujte Metrolist.</string>
     <plurals name="spotify_import_skipped_playlists">
-        <item quantity="zero">تم تخطي %1$d قائمة تشغيل من Spotify لعدم وجود أغانٍ قابلة للاستيراد.</item>
         <item quantity="one">Preskočil sa %1$d playlist zo Spotify bez skladieb vhodných na import.</item>
-        <item quantity="two">Preskočena sta %1$d seznama predvajanja iz storitve Spotify brez skladb, ki bi jih bilo mogoče uvoziti.</item>
         <item quantity="few">Preskočili sa %1$d playlisty zo Spotify bez skladieb vhodných na import.</item>
-        <item quantity="many">Foram ignoradas %1$d listas de reprodução do Spotify sem músicas para importar.</item>
+        <item quantity="many">Preskočilo sa %1$d playlistov zo Spotify bez skladieb vhodných na import.</item>
         <item quantity="other">Preskočilo sa %1$d playlistov zo Spotify bez skladieb vhodných na import.</item>
     </plurals>
     <string name="settings_seconds_value">%1$d s</string>
     <string name="offset_ms">%1$d ms</string>
     <plurals name="remove_songs_from_device_confirm">
-        <item quantity="zero">هل تريد إزالة %1$d أغنية من هذا الجهاز؟</item>
         <item quantity="one">Odstrániť %1$d skladbu z tohto zariadenia?</item>
-        <item quantity="two">Želite iz te naprave odstraniti %1$d skladbi?</item>
         <item quantity="few">Odstrániť %1$d skladby z tohto zariadenia?</item>
-        <item quantity="many">Remover %1$d músicas deste dispositivo?</item>
+        <item quantity="many">Odstrániť %1$d skladieb z tohto zariadenia?</item>
         <item quantity="other">Odstrániť %1$d skladieb z tohto zariadenia?</item>
     </plurals>
     <string name="go_forward">Prejsť dopredu</string>
@@ -2876,19 +2812,15 @@
     <string name="shortcut_toggle_queue">Zobraziť alebo skryť panel / výsuvnú ponuku poradia</string>
     <string name="shortcut_dismiss_dialogs">Zrušiť / zavrieť dialógové okná alebo ukončiť režim celej obrazovky</string>
     <plurals name="n_hidden_song">
-        <item quantity="zero">لا توجد أغانٍ مخفية</item>
         <item quantity="one">%1$d skrytá</item>
-        <item quantity="two">%1$d skriti</item>
         <item quantity="few">%1$d skryté</item>
-        <item quantity="many">%1$d ocultas</item>
+        <item quantity="many">%1$d skrytých</item>
         <item quantity="other">%1$d skrytých</item>
     </plurals>
     <plurals name="n_song">
-        <item quantity="zero">%1$d أغنية</item>
         <item quantity="one">%1$d skladba</item>
-        <item quantity="two">%1$d skladbi</item>
         <item quantity="few">%1$d skladby</item>
-        <item quantity="many">%1$d músicas</item>
+        <item quantity="many">%1$d skladieb</item>
         <item quantity="other">%1$d skladieb</item>
     </plurals>
     <string name="lastfm_session_expired_title">Platnosť prihlásenia do Last.fm vypršala</string>
@@ -2896,17 +2828,13 @@
     <string name="lastfm_session_expired_description">Vaše prihlásenie do Last.fm už nie je platné. Prehratia sa ukladajú a odošlú sa po prihlásení.</string>
     <string name="cached_songs_subtitle">Počas streamovania sa do medzipamäte uložilo %1$s MB</string>
     <plurals name="episode_duration_hours">
-        <item quantity="zero">%1$d س</item>
         <item quantity="one">%1$d h</item>
-        <item quantity="two">%1$d h</item>
         <item quantity="few">%1$d h</item>
         <item quantity="many">%1$d h</item>
         <item quantity="other">%1$d h</item>
     </plurals>
     <plurals name="episode_duration_minutes">
-        <item quantity="zero">%1$d د</item>
         <item quantity="one">%1$d min</item>
-        <item quantity="two">%1$d min</item>
         <item quantity="few">%1$d min</item>
         <item quantity="many">%1$d min</item>
         <item quantity="other">%1$d min</item>
@@ -2942,26 +2870,21 @@
     <string name="cast_volume_step_description">O koľko sa pri prenose zmení hlasitosť reproduktora alebo televízora pri každom stlačení tlačidla hlasitosti na telefóne</string>
     <string name="recognition_listening_internal_hint">Počúva sa zvuk zariadenia</string>
     <plurals name="import_review_playlists">
-        <item quantity="zero">مراجعة قوائم التشغيل من %1$s</item>
         <item quantity="one">Skontrolovať playlist zo služby %1$s</item>
-        <item quantity="two">Preglej seznama predvajanja iz storitve %1$s</item>
         <item quantity="few">Skontrolovať playlisty zo služby %1$s</item>
-        <item quantity="many">Rever as listas de reprodução de %1$s</item>
+        <item quantity="many">Skontrolovať playlisty zo služby %1$s</item>
         <item quantity="other">Skontrolovať playlisty zo služby %1$s</item>
     </plurals>
     <plurals name="import_playlists">
-        <item quantity="zero">استيراد قوائم التشغيل</item>
         <item quantity="one">Importovať playlist</item>
-        <item quantity="two">Uvozi seznama predvajanja</item>
         <item quantity="few">Importovať playlisty</item>
-        <item quantity="many">Importar listas de reprodução</item>
+        <item quantity="many">Importovať playlisty</item>
         <item quantity="other">Importovať playlisty</item>
     </plurals>
     <plurals name="import_playlists_notice">
         <item quantity="one">Prebieha import z %2$d playlistu (%1$s). Import prebehne na pozadí a po jeho dokončení dostanete upozornenie.</item>
-        <item quantity="two">ייבוא %1$s מ־%2$d פלייליסטים. הייבוא יתבצע ברקע ובסיומו תתקבל התראה.</item>
         <item quantity="few">Prebieha import z %2$d playlistov (%1$s). Import prebehne na pozadí a po jeho dokončení dostanete upozornenie.</item>
-        <item quantity="many">Metrolist importará %1$s de %2$d listas de reproducción en segundo plano. Recibirás una notificación al finalizar.</item>
+        <item quantity="many">Prebieha import z %2$d playlistov (%1$s). Import prebehne na pozadí a po jeho dokončení dostanete upozornenie.</item>
         <item quantity="other">Prebieha import z %2$d playlistov (%1$s). Import prebehne na pozadí a po jeho dokončení dostanete upozornenie.</item>
     </plurals>
     <string name="application_failure_log_raw_description">Tu sa zaznamenávajú udalosti prehrávania a zlyhania aplikácie. Udalosti používateľského rozhrania sa nezaznamenávajú.</string>

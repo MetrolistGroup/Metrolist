@@ -849,11 +849,6 @@
     <string name="menu_miniplayer">迷你播放器</string>
     <string name="import_connect_tidal_account">使用 Tidal 帳戶登入</string>
     <plurals name="spotify_playlist_track_count">
-        <item quantity="zero">%1$d مقطع</item>
-        <item quantity="one">%1$d трек</item>
-        <item quantity="two">%1$d רצועות</item>
-        <item quantity="few">%1$d треки</item>
-        <item quantity="many">%1$d треків</item>
         <item quantity="other">%1$d 首曲目</item>
     </plurals>
     <string name="lyrics_offset_in_sync">已同步</string>
@@ -967,11 +962,6 @@
     <string name="settings_home_sections_description">選擇在首頁顯示的區塊</string>
     <string name="uploaded_playlist_name">已上傳</string>
     <plurals name="queued_downloads">
-        <item quantity="zero">تمت إضافة %1$d تنزيل إلى قائمة الانتظار</item>
-        <item quantity="one">До черги додано %1$d завантаження</item>
-        <item quantity="two">נוספו לתור %1$d הורדות</item>
-        <item quantity="few">До черги додано %1$d завантаження</item>
-        <item quantity="many">До черги додано %1$d завантажень</item>
         <item quantity="other">已將 %1$d 項下載加入佇列</item>
     </plurals>
     <string name="import_provider_spotify_desc">連結您的帳戶或貼上 Spotify 連結</string>
@@ -1061,11 +1051,6 @@
     <string name="csv_first_row_header">第一列為標題列</string>
     <string name="backup_picker_title">還原 Metrolist 備份</string>
     <plurals name="removed_songs_from_playlist">
-        <item quantity="zero">تمت إزالة %1$d أغنية من قائمة التشغيل</item>
-        <item quantity="one">Із плейлиста видалено %1$d пісню</item>
-        <item quantity="two">הוסרו %1$d שירים מהפלייליסט</item>
-        <item quantity="few">Із плейлиста видалено %1$d пісні</item>
-        <item quantity="many">Із плейлиста видалено %1$d пісень</item>
         <item quantity="other">已從播放清單中移除 %1$d 首歌曲</item>
     </plurals>
     <string name="device_connect_device_type_desktop">桌面裝置</string>
@@ -1075,11 +1060,6 @@
     <string name="ai_translation_new_desc">建立新翻譯</string>
     <string name="scrobble_now_playing">更新「現在播放」狀態</string>
     <plurals name="removed_downloads">
-        <item quantity="zero">تمت إزالة %1$d تنزيل</item>
-        <item quantity="one">Видалено %1$d завантаження</item>
-        <item quantity="two">הוסרו %1$d הורדות</item>
-        <item quantity="few">Видалено %1$d завантаження</item>
-        <item quantity="many">Видалено %1$d завантажень</item>
         <item quantity="other">已移除 %1$d 項下載</item>
     </plurals>
     <string name="lyrics_editor_sync">在目前播放位置插入時間戳記</string>
@@ -1194,11 +1174,6 @@
     <string name="lastfm_connect_account">連結您的 Last.fm 帳戶</string>
     <string name="lyrics_plus_lighter_desc">在液態背景上使用加亮混合效果提亮歌詞</string>
     <plurals name="playlist_import_success">
-        <item quantity="zero">لم يُستورد أي مقطع</item>
-        <item quantity="one">Імпортовано %1$d трек</item>
-        <item quantity="two">יובאו %1$d רצועות</item>
-        <item quantity="few">Імпортовано %1$d треки</item>
-        <item quantity="many">Імпортовано %1$d треків</item>
         <item quantity="other">已匯入 %1$d 首曲目</item>
     </plurals>
     <string name="export_as_format">匯出為「%1$s」</string>
@@ -1229,11 +1204,6 @@
     <string name="listen_together_log_join_rejected">申請被拒</string>
     <string name="discord_sign_in_unavailable">Discord 登入不可用</string>
     <plurals name="import_review_playlists">
-        <item quantity="zero">مراجعة قوائم التشغيل من %1$s</item>
-        <item quantity="one">Переглянути плейлист %1$s</item>
-        <item quantity="two">סקירת הפלייליסטים מ־%1$s</item>
-        <item quantity="few">Переглянути плейлисти %1$s</item>
-        <item quantity="many">Переглянути плейлисти %1$s</item>
         <item quantity="other">檢查來自 %1$s 的播放清單</item>
     </plurals>
     <string name="recognition_network_error">無法存取辨識服務。請檢查您的網際網路連線，然後重試。</string>
@@ -1364,19 +1334,9 @@
     <string name="statistics_date_range">%1$s – %2$s</string>
     <string name="import_default_imported_playlist_title">已匯入播放清單</string>
     <plurals name="added_songs_to_playlist">
-        <item quantity="zero">تمت إضافة %1$d أغنية إلى %2$s</item>
-        <item quantity="one">До «%2$s» додано %1$d пісню</item>
-        <item quantity="two">נוספו %1$d שירים ל־%2$s</item>
-        <item quantity="few">До «%2$s» додано %1$d пісні</item>
-        <item quantity="many">До «%2$s» додано %1$d пісень</item>
         <item quantity="other">已將 %1$d 首歌曲加入 %2$s</item>
     </plurals>
     <plurals name="statistics_tracks">
-        <item quantity="zero">%1$d مقطع</item>
-        <item quantity="one">%1$d трек</item>
-        <item quantity="two">%1$d רצועות</item>
-        <item quantity="few">%1$d треки</item>
-        <item quantity="many">%1$d треків</item>
         <item quantity="other">%1$d 首</item>
     </plurals>
     <string name="restore_in_progress">正在還原您的備份…\nMetrolist 將自動重新啟動。</string>
@@ -1405,11 +1365,6 @@
     <string name="ai_provider_default">供應商預設值</string>
     <string name="mysterious_fourth_tab_description">首頁、搜尋和媒體庫已隱藏。請開啟帳戶選單，前往設定以重新顯示這些分頁。</string>
     <plurals name="history_minutes_ago">
-        <item quantity="zero">منذ %1$d دقيقة</item>
-        <item quantity="one">%1$d хв тому</item>
-        <item quantity="two">לפני %1$d דק׳</item>
-        <item quantity="few">%1$d хв тому</item>
-        <item quantity="many">%1$d хв тому</item>
         <item quantity="other">%1$d 分鐘前</item>
     </plurals>
     <string name="density_slightly_compact">略緊湊（85%）</string>
@@ -1429,11 +1384,6 @@
     <string name="ai_translation_trigger_manual_description">使用每首歌曲的歌詞選單切換</string>
     <string name="density_large">大（125%）</string>
     <plurals name="remove_songs_from_device_confirm">
-        <item quantity="zero">هل تريد إزالة %1$d أغنية من هذا الجهاز؟</item>
-        <item quantity="one">Видалити %1$d пісню з цього пристрою?</item>
-        <item quantity="two">להסיר %1$d שירים מהמכשיר הזה?</item>
-        <item quantity="few">Видалити %1$d пісні з цього пристрою?</item>
-        <item quantity="many">Видалити %1$d пісень із цього пристрою?</item>
         <item quantity="other">從此裝置中移除 %1$d 首歌曲？</item>
     </plurals>
     <string name="listen_together_create_room_title">建立一個房間</string>
@@ -1477,11 +1427,6 @@
     <string name="lyrics_respect_agent_positioning">依演唱者對齊歌詞</string>
     <string name="settings_artist_banner_source">藝人橫幅來源</string>
     <plurals name="listen_together_add_tracks_to_queue">
-        <item quantity="zero">أضف %1$d مقطع إلى قائمة انتظار الغرفة أو استبدل قائمة الانتظار الحالية.</item>
-        <item quantity="one">Додайте %1$d трек до черги кімнати або замініть поточну чергу.</item>
-        <item quantity="two">הוסף %1$d רצועות לתור החדר או החלף את התור הנוכחי.</item>
-        <item quantity="few">Додайте %1$d треки до черги кімнати або замініть поточну чергу.</item>
-        <item quantity="many">Додайте %1$d треків до черги кімнати або замініть поточну чергу.</item>
         <item quantity="other">將 %1$d 首曲目加入房間佇列或取代目前佇列。</item>
     </plurals>
     <string name="cast_no_media">投放前請先選擇一首歌曲。</string>
@@ -1489,22 +1434,12 @@
     <string name="import_amazon_music_session_sign_in">請在上方視窗中使用您的 Amazon 帳戶登入以繼續。</string>
     <string name="menu_play_next">接著播放</string>
     <plurals name="listen_together_suggest_tracks_to_host">
-        <item quantity="zero">اقترح %1$d مقطع على المضيف. وحده المضيف يستطيع استبدال قائمة انتظار الغرفة.</item>
-        <item quantity="one">Запропонуйте ведучому %1$d трек. Лише ведучий може замінити чергу кімнати.</item>
-        <item quantity="two">הצע למארח %1$d רצועות. רק המארח יכול להחליף את תור החדר.</item>
-        <item quantity="few">Запропонуйте ведучому %1$d треки. Лише ведучий може замінити чергу кімнати.</item>
-        <item quantity="many">Запропонуйте ведучому %1$d треків. Лише ведучий може замінити чергу кімнати.</item>
         <item quantity="other">向主持人建議 %1$d 首曲目。只有主持人才能取代房間佇列。</item>
     </plurals>
     <string name="updates_action">更新</string>
     <string name="ai_api_key_label">API金鑰</string>
     <string name="listen_together_log_user_left">使用者已離開</string>
     <plurals name="history_hours_ago">
-        <item quantity="zero">منذ %1$d ساعة</item>
-        <item quantity="one">%1$d год тому</item>
-        <item quantity="two">לפני %1$d שע׳</item>
-        <item quantity="few">%1$d год тому</item>
-        <item quantity="many">%1$d год тому</item>
         <item quantity="other">%1$d小時前</item>
     </plurals>
     <string name="rename_playlist_description">變更播放清單名稱</string>
@@ -1539,19 +1474,9 @@
     <string name="listen_together_you_are_blocked">您已被封鎖</string>
     <string name="shortcuts_navigation_interface">導覽和介面</string>
     <plurals name="removed_from_queue">
-        <item quantity="zero">تمت إزالة %1$d أغنية من قائمة الانتظار</item>
-        <item quantity="one">Із черги видалено %1$d пісню</item>
-        <item quantity="two">הוסרו %1$d שירים מהתור</item>
-        <item quantity="few">Із черги видалено %1$d пісні</item>
-        <item quantity="many">Із черги видалено %1$d пісень</item>
         <item quantity="other">已從佇列中移除 %1$d 首歌曲</item>
     </plurals>
     <plurals name="spotify_playlist_count">
-        <item quantity="zero">%1$d قائمة تشغيل</item>
-        <item quantity="one">%1$d плейлист</item>
-        <item quantity="two">%1$d פלייליסטים</item>
-        <item quantity="few">%1$d плейлисти</item>
-        <item quantity="many">%1$d плейлистів</item>
         <item quantity="other">%1$d 個播放清單</item>
     </plurals>
     <string name="choose_cover_image">選擇圖片</string>
@@ -1646,11 +1571,6 @@
     <string name="menu_switch_account">切換帳戶…</string>
     <string name="lyrics_provider_unknown_description">其他歌詞來源</string>
     <plurals name="n_time">
-        <item quantity="zero">%1$d مرة</item>
-        <item quantity="one">%1$d раз</item>
-        <item quantity="two">%1$d פעמים</item>
-        <item quantity="few">%1$d рази</item>
-        <item quantity="many">%1$d разів</item>
         <item quantity="other">%1$d 次</item>
     </plurals>
     <string name="appearance_slim_bottom_nav_description">從導覽列中移除標籤</string>
@@ -1673,11 +1593,6 @@
     <string name="update_not_published_stable">所選更新不是已發佈的穩定版本</string>
     <string name="delete_failed">刪除失敗</string>
     <plurals name="import_playlists">
-        <item quantity="zero">استيراد قوائم التشغيل</item>
-        <item quantity="one">Імпортувати плейлист</item>
-        <item quantity="two">ייבוא פלייליסטים</item>
-        <item quantity="few">Імпортувати плейлисти</item>
-        <item quantity="many">Імпортувати плейлисти</item>
         <item quantity="other">匯入播放清單</item>
     </plurals>
     <string name="no_logs_available">無可用記錄</string>
@@ -1742,11 +1657,6 @@
     <string name="updates_changelog_preview">新功能</string>
     <string name="lyrics_editor_import">匯入或貼上 JSON 或 LRC</string>
     <plurals name="history_days_ago">
-        <item quantity="zero">منذ %1$d يوم</item>
-        <item quantity="one">%1$d дн. тому</item>
-        <item quantity="two">לפני %1$d ימים</item>
-        <item quantity="few">%1$d дн. тому</item>
-        <item quantity="many">%1$d дн. тому</item>
         <item quantity="other">%1$d 天前</item>
     </plurals>
     <string name="ai_test_connection_success">連線成功。</string>
@@ -1803,11 +1713,6 @@
     <string name="tempo_pitch_increase">提高%1$s</string>
     <string name="copy_url_at_current_time">複製目前時間的 URL</string>
     <plurals name="spotify_selected_playlist_count">
-        <item quantity="zero">لم تُحدّد أي قائمة تشغيل</item>
-        <item quantity="one">Вибрано %1$d плейлист</item>
-        <item quantity="two">נבחרו %1$d פלייליסטים</item>
-        <item quantity="few">Вибрано %1$d плейлисти</item>
-        <item quantity="many">Вибрано %1$d плейлистів</item>
         <item quantity="other">已選取 %1$d 個播放清單</item>
     </plurals>
     <string name="appearance_navigation_tabs">導覽分頁</string>
@@ -1830,11 +1735,6 @@
     <string name="history_sort_listening_time">聆聽時間</string>
     <string name="lyrics_progressive_blur_description">越靠近邊緣的歌詞越模糊，目前歌詞行保持清晰</string>
     <plurals name="equalizer_profile_count">
-        <item quantity="zero">%1$d ملف إعدادات</item>
-        <item quantity="one">%1$d профіль</item>
-        <item quantity="two">%1$d פרופילים</item>
-        <item quantity="few">%1$d профілі</item>
-        <item quantity="many">%1$d профілів</item>
         <item quantity="other">%1$d 個設定檔</item>
     </plurals>
     <string name="uploaded_songs_subtitle">您上傳到 YouTube Music 的歌曲</string>
@@ -1859,9 +1759,6 @@
     <string name="move_up">向上移動</string>
     <string name="spotify_import_create_new_local_playlist">建立新的本機播放清單</string>
     <plurals name="import_playlists_notice">
-        <item quantity="one">ஒரு பாடல் பட்டியலிலிருந்து இறக்குமதியாகும் பாடல்களின் எண்ணிக்கை: %1$s. இறக்குமதி பின்னணியில் நடைபெறும். முடிந்ததும் அறிவிப்பு வரும்.</item>
-        <item quantity="two">ייבוא %1$s מ־%2$d פלייליסטים. הייבוא יתבצע ברקע ובסיומו תתקבל התראה.</item>
-        <item quantity="many">Metrolist importará %1$s de %2$d listas de reproducción en segundo plano. Recibirás una notificación al finalizar.</item>
         <item quantity="other">正在從 %2$d 個播放清單匯入 %1$s。匯入將在背景進行，完成後會通知您。</item>
     </plurals>
     <string name="lyrics_change_on_tap_desc">開啟時，點擊歌詞會跳轉至該行開頭；關閉時，點擊則無任何動作。</string>
@@ -1875,19 +1772,9 @@
     <string name="ai_runtime">執行時</string>
     <string name="ai_translation_failed_incomplete">AI 翻譯失敗：回應不完整</string>
     <plurals name="n_hidden_song">
-        <item quantity="zero">لا توجد أغانٍ مخفية</item>
-        <item quantity="one">Приховано: %1$d</item>
-        <item quantity="two">%1$d מוסתרים</item>
-        <item quantity="few">Приховано: %1$d</item>
-        <item quantity="many">Приховано: %1$d</item>
         <item quantity="other">已隱藏 %1$d 首</item>
     </plurals>
     <plurals name="n_song">
-        <item quantity="zero">%1$d أغنية</item>
-        <item quantity="one">%1$d пісня</item>
-        <item quantity="two">%1$d שירים</item>
-        <item quantity="few">%1$d пісні</item>
-        <item quantity="many">%1$d пісень</item>
         <item quantity="other">%1$d 首歌曲</item>
     </plurals>
     <string name="no_lyrics_for_this_track">此曲目無歌詞</string>
@@ -1997,11 +1884,6 @@
     <string name="prompt_continue_playback">繼續播放前詢問</string>
     <string name="deselect_all">取消全選</string>
     <plurals name="spotify_import_skipped_playlists">
-        <item quantity="zero">تم تخطي %1$d قائمة تشغيل من Spotify لعدم وجود أغانٍ قابلة للاستيراد.</item>
-        <item quantity="one">Пропущено %1$d плейлист Spotify без пісень, придатних для імпорту.</item>
-        <item quantity="two">המערכת דילגה על %1$d פלייליסטים מ־Spotify שלא היו בהם שירים שניתן לייבא.</item>
-        <item quantity="few">Пропущено %1$d плейлисти Spotify без пісень, придатних для імпорту.</item>
-        <item quantity="many">Пропущено %1$d плейлистів Spotify без пісень, придатних для імпорту.</item>
         <item quantity="other">已跳過 %1$d 個沒有可匯入歌曲的 Spotify 播放清單。</item>
     </plurals>
     <string name="updates_available_message">點選更新以下載更新並繼續 Android 的安裝程式。</string>
@@ -2065,11 +1947,6 @@
     <string name="menu_remove_download">移除下載</string>
     <string name="updates_share_apk">分享應用程式 APK</string>
     <plurals name="n_track">
-        <item quantity="zero">%1$d مقطع</item>
-        <item quantity="one">%1$d трек</item>
-        <item quantity="two">%1$d רצועות</item>
-        <item quantity="few">%1$d треки</item>
-        <item quantity="many">%1$d треків</item>
         <item quantity="other">%1$d 首</item>
     </plurals>
     <string name="rename_playlist">重新命名播放清單</string>
@@ -2122,11 +1999,6 @@
     <string name="delete_all_recent_from_searches_question">刪除最近搜尋中的所有歌曲？</string>
     <string name="playlist_link">播放清單連結</string>
     <plurals name="listening_times">
-        <item quantity="zero">%1$s مرة</item>
-        <item quantity="one">%1$s раз</item>
-        <item quantity="two">%1$s פעמים</item>
-        <item quantity="few">%1$s рази</item>
-        <item quantity="many">%1$s разів</item>
         <item quantity="other">%1$s次</item>
     </plurals>
     <string name="import_amazon_picker_description">選擇您要匯入的播放清單</string>
@@ -2166,11 +2038,6 @@
     <string name="playback_error_explicit_signed_in">目前的 YouTube 工作階段無法播放這首兒童不宜的曲目。</string>
     <string name="could_not_finish_removing_songs">無法完成移除歌曲：%1$s</string>
     <plurals name="queued_songs">
-        <item quantity="zero">الأغاني المضافة إلى قائمة الانتظار: %1$d/%2$d</item>
-        <item quantity="one">Додано пісень до черги: %1$d/%2$d</item>
-        <item quantity="two">נוספו לתור %1$d מתוך %2$d שירים</item>
-        <item quantity="few">Додано пісень до черги: %1$d/%2$d</item>
-        <item quantity="many">Додано пісень до черги: %1$d/%2$d</item>
         <item quantity="other">已將 %1$d/%2$d 首歌曲加入佇列</item>
     </plurals>
     <string name="queue_current_paused">目前曲目、已暫停</string>
@@ -2200,11 +2067,6 @@
     <string name="menu_add_to_queue">加入佇列</string>
     <string name="share_song">分享歌曲</string>
     <plurals name="blocked_artists_count">
-        <item quantity="zero">لا يوجد فنانون محظورون</item>
-        <item quantity="one">Заблоковано %1$d виконавця</item>
-        <item quantity="two">%1$d אמנים חסומים</item>
-        <item quantity="few">Заблоковано %1$d виконавців</item>
-        <item quantity="many">Заблоковано %1$d виконавців</item>
         <item quantity="other">已封鎖 %1$d 位藝人</item>
     </plurals>
     <string name="updates_status_current">已更新到 Metrolist %1$s</string>
@@ -2232,11 +2094,6 @@
     <string name="sign_in_on_tv">在電視上登入</string>
     <string name="video_stats_render_latency">算繪延遲</string>
     <plurals name="stored_remove_selected_title">
-        <item quantity="zero">هل تريد إزالة %1$d أغنية من هذا الجهاز؟</item>
-        <item quantity="one">Видалити %1$d пісню з цього пристрою?</item>
-        <item quantity="two">להסיר %1$d שירים מהמכשיר הזה?</item>
-        <item quantity="few">Видалити %1$d пісні з цього пристрою?</item>
-        <item quantity="many">Видалити %1$d пісень із цього пристрою?</item>
         <item quantity="other">從此裝置中移除 %1$d 首歌曲？</item>
     </plurals>
     <string name="account_webview_remove_failed">無法移除 WebView 登入設定檔。</string>
@@ -2366,11 +2223,6 @@
     <string name="import_error_empty_input">輸入不能為空</string>
     <string name="stored_remove_selected_message">選定的已儲存音訊檔案將被刪除。</string>
     <plurals name="history_delete_items_title">
-        <item quantity="zero">هل تريد حذف %1$d عنصر من السجل؟</item>
-        <item quantity="one">Видалити %1$d запис з історії?</item>
-        <item quantity="two">למחוק %1$d פריטים מההיסטוריה?</item>
-        <item quantity="few">Видалити %1$d записи з історії?</item>
-        <item quantity="many">Видалити %1$d записів з історії?</item>
         <item quantity="other">刪除 %1$d 筆歷史記錄？</item>
     </plurals>
     <string name="device_connect_enable">啟用</string>
@@ -2424,11 +2276,6 @@
     <string name="hide_short_songs">隱藏短歌曲</string>
     <string name="search_episodes">搜尋單集</string>
     <plurals name="days">
-        <item quantity="zero">%1$d يوم</item>
-        <item quantity="one">%1$d ngày</item>
-        <item quantity="two">%1$d ימים</item>
-        <item quantity="few">%1$d дні</item>
-        <item quantity="many">%1$d днів</item>
         <item quantity="other">%1$d天</item>
     </plurals>
     <string name="duration_three_units">%1$s,%2$s,%3$s</string>
@@ -2468,11 +2315,6 @@
     <string name="play_pause">播放/暫停</string>
     <string name="album_art">專輯封面</string>
     <plurals name="listen_together_blocked_users_count">
-        <item quantity="zero">لا يوجد مستخدمون محظورون</item>
-        <item quantity="one">Заблоковано %1$d користувача</item>
-        <item quantity="two">%1$d משתמשים חסומים</item>
-        <item quantity="few">Заблоковано %1$d користувачів</item>
-        <item quantity="many">Заблоковано %1$d користувачів</item>
         <item quantity="other">已封鎖 %1$d 位使用者</item>
     </plurals>
     <string name="discord_button_2">按鈕 2</string>
@@ -2798,19 +2640,9 @@
     <string name="song_share_link_description">song.link 會開啟一個頁面，其中包含該歌曲在其他音樂服務上的連結。帶有時間戳記的連結和播客節目連結始終使用 YouTube Music。</string>
     <string name="library_albums_liked_empty">還沒有喜歡的專輯。選擇「媒體庫」即可查看媒體庫中歌曲所屬的專輯。</string>
     <plurals name="hours">
-        <item quantity="zero">%1$d ساعة</item>
-        <item quantity="one">%1$d година</item>
-        <item quantity="two">%1$d שעות</item>
-        <item quantity="few">%1$d години</item>
-        <item quantity="many">%1$d годин</item>
         <item quantity="other">%1$d 小時</item>
     </plurals>
     <plurals name="minutes">
-        <item quantity="zero">%1$d دقيقة</item>
-        <item quantity="one">%1$d хвилина</item>
-        <item quantity="two">%1$d דקות</item>
-        <item quantity="few">%1$d хвилини</item>
-        <item quantity="many">%1$d хвилин</item>
         <item quantity="other">%1$d 分鐘</item>
     </plurals>
     <string name="seek_feedback_seconds">%1$d 秒</string>
@@ -2821,11 +2653,6 @@
     <string name="dislikes">倒讚數（由 Return YouTube Dislike 估算）</string>
     <string name="artist_metadata_pair">%1$s • %2$s</string>
     <plurals name="seconds">
-        <item quantity="zero">%1$d ثانية</item>
-        <item quantity="one">%1$d секунда</item>
-        <item quantity="two">%1$d שניות</item>
-        <item quantity="few">%1$d секунди</item>
-        <item quantity="many">%1$d секунд</item>
         <item quantity="other">%1$d 秒</item>
     </plurals>
     <string name="resume_on_bluetooth_connect">連上藍牙時繼續播放</string>
@@ -2876,19 +2703,9 @@
     <string name="lastfm_session_expired_description">您的 Last.fm 登入不再有效。登入後，播放記錄將被儲存並傳送。</string>
     <string name="cached_songs_subtitle">串流播放時已快取 %1$s MB</string>
     <plurals name="episode_duration_hours">
-        <item quantity="zero">%1$d س</item>
-        <item quantity="one">%1$d год</item>
-        <item quantity="two">%1$d שע׳</item>
-        <item quantity="few">%1$d год</item>
-        <item quantity="many">%1$d год</item>
         <item quantity="other">%1$d 小時</item>
     </plurals>
     <plurals name="episode_duration_minutes">
-        <item quantity="zero">%1$d د</item>
-        <item quantity="one">%1$d хв</item>
-        <item quantity="two">%1$d דק׳</item>
-        <item quantity="few">%1$d хв</item>
-        <item quantity="many">%1$d хв</item>
         <item quantity="other">%1$d 分鐘</item>
     </plurals>
     <string name="desktop_show_taskbar_progress">在工作列上顯示播放進度</string>

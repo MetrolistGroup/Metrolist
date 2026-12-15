@@ -107,7 +107,7 @@
         <item quantity="one">%1$d wykonawca</item>
         <item quantity="few">%1$d wykonawców</item>
         <item quantity="many">%1$d wykonawców</item>
-        <item quantity="other">%1$d artystów</item>
+        <item quantity="other">%1$d wykonawców</item>
     </plurals>
     <plurals name="n_album">
         <item quantity="one">%1$d album</item>
@@ -1005,7 +1005,7 @@
         <item quantity="one">Zaproponuj hostowi %1$d utwór. Tylko host może zastąpić kolejkę pokoju.</item>
         <item quantity="few">Zaproponuj hostowi %1$d utwory. Tylko host może zastąpić kolejkę pokoju.</item>
         <item quantity="many">Zaproponuj hostowi %1$d utworów. Tylko host może zastąpić kolejkę pokoju.</item>
-        <item quantity="other">Zaproponuj %1$d utworów hostowi. Tylko gospodarz może zastąpić kolejkę pokoju.</item>
+        <item quantity="other">Zaproponuj hostowi %1$d utworów. Tylko host może zastąpić kolejkę pokoju.</item>
     </plurals>
     <plurals name="minutes">
         <item quantity="one">%1$d minuta</item>
@@ -1065,7 +1065,7 @@
         <item quantity="one">Usunąć %1$d utwór z tego urządzenia?</item>
         <item quantity="few">Usunąć %1$d utwory z tego urządzenia?</item>
         <item quantity="many">Usunąć %1$d utworów z tego urządzenia?</item>
-        <item quantity="other">Usuń %1$d utworów z tego urządzenia?</item>
+        <item quantity="other">Usunąć %1$d utworów z tego urządzenia?</item>
     </plurals>
     <string name="fonts">Czcionki</string>
     <string name="liked">Polubione</string>
@@ -2151,7 +2151,7 @@
         <item quantity="one">%1$d odtworzenie</item>
         <item quantity="few">%1$d odtworzenia</item>
         <item quantity="many">%1$d odtworzeń</item>
-        <item quantity="other">%1$d odtworzenia</item>
+        <item quantity="other">%1$d odtworzeń</item>
     </plurals>
     <string name="queue_youtube_history_paused_desc">Wznów historię słuchania, aby zapisywać odtworzenia offline w kolejce do synchronizacji</string>
     <string name="search_online_failed">Nie udało się wyszukać online. Sprawdź połączenie i spróbuj ponownie.</string>
@@ -2894,12 +2894,10 @@
     <string name="lyrics_romanization_show_original_description">Pokazuj oryginalny tekst utworu pod zapisem wymowy alfabetem łacińskim</string>
     <string name="lyrics_romanization_show_romanization_description">Pokazuj zapis wymowy alfabetem łacińskim pod oryginalnym tekstem utworu</string>
     <plurals name="days">
-        <item quantity="zero">%1$d يوم</item>
         <item quantity="one">%1$d dzień</item>
-        <item quantity="two">%1$d ימים</item>
         <item quantity="few">%1$d dni</item>
         <item quantity="many">%1$d dni</item>
-        <item quantity="other">%1$d dagen</item>
+        <item quantity="other">%1$d dni</item>
     </plurals>
     <string name="token_login_guide">1. Na urządzeniu, na którym korzystasz już z konta, otwórz menu konta w Metrolist i wybierz %1$s. Włącz %2$s i skopiuj cały token.\n2. Na tym urządzeniu włącz %2$s, zastąp cały tekst swoim tokenem i wybierz %3$s.\n\nJeśli weryfikacja się nie powiedzie, sprawdź połączenie i upewnij się, że token został skopiowany w całości. Jeśli nadal nie udało się zalogować, wybierz %4$s w menu konta.\n\nKażdy, kto ma Twój token, może uzyskać dostęp do Twojego konta.</string>
     <string name="artist_metadata_pair">%1$s • %2$s</string>

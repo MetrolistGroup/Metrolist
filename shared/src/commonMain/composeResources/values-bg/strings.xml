@@ -2411,11 +2411,7 @@
     <string name="sleep_timer_end_of_playlist_description">Таймер за заспиване: в края на плейлиста</string>
     <string name="stopping_at_end_of_playlist">Спиране в края на плейлиста</string>
     <plurals name="queue_track_count_duration">
-        <item quantity="zero">%1$d مقطع · %2$s</item>
         <item quantity="one">%1$d запис · %2$s</item>
-        <item quantity="two">مقطعان · %2$s</item>
-        <item quantity="few">%1$d مقاطع · %2$s</item>
-        <item quantity="many">%1$d مقطعًا · %2$s</item>
         <item quantity="other">%1$d записа · %2$s</item>
     </plurals>
     <string name="clearing_search_history_progress">Изчистване на историята на търсене… Изпратени до YouTube Music за премахване: %1$d</string>
@@ -2459,11 +2455,7 @@
     <string name="lyrics_active_line_above_artwork">Текст над обложката</string>
     <string name="lyrics_active_line_above_artwork_desc">Показвай текущия ред от текста над обложката на албума вместо под нея</string>
     <plurals name="blocked_artists_count">
-        <item quantity="zero">لا يوجد فنانون محظورون</item>
         <item quantity="one">%1$d блокиран изпълнител</item>
-        <item quantity="two">تم حظر فنانَين</item>
-        <item quantity="few">تم حظر %1$d فنانين</item>
-        <item quantity="many">تم حظر %1$d فنانًا</item>
         <item quantity="other">%1$d блокирани изпълнители</item>
     </plurals>
     <string name="android_auto_show_tracks">Покажи записите</string>
@@ -2482,35 +2474,19 @@
     <string name="resume_on_open_nothing">Без действие</string>
     <string name="resume_on_open_continue">Продължи при отваряне на приложението</string>
     <plurals name="spotify_selected_playlist_count">
-        <item quantity="zero">لم تُحدّد أي قائمة تشغيل</item>
         <item quantity="one">%1$d избран плейлист</item>
-        <item quantity="two">تم تحديد قائمتَي تشغيل</item>
-        <item quantity="few">تم تحديد %1$d قوائم تشغيل</item>
-        <item quantity="many">تم تحديد %1$d قائمة تشغيل</item>
         <item quantity="other">%1$d избрани плейлиста</item>
     </plurals>
     <plurals name="spotify_playlist_count">
-        <item quantity="zero">%1$d قائمة تشغيل</item>
         <item quantity="one">%1$d плейлист</item>
-        <item quantity="two">قائمتا تشغيل</item>
-        <item quantity="few">%1$d قوائم تشغيل</item>
-        <item quantity="many">%1$d قائمة تشغيل</item>
         <item quantity="other">%1$d плейлиста</item>
     </plurals>
     <plurals name="spotify_playlist_track_count">
-        <item quantity="zero">%1$d مقطع</item>
         <item quantity="one">%1$d запис</item>
-        <item quantity="two">مقطعان</item>
-        <item quantity="few">%1$d مقاطع</item>
-        <item quantity="many">%1$d مقطعًا</item>
         <item quantity="other">%1$d записа</item>
     </plurals>
     <plurals name="playlist_import_success">
-        <item quantity="zero">لم يُستورد أي مقطع</item>
         <item quantity="one">Импортиран е %1$d запис</item>
-        <item quantity="two">تم استيراد مقطعين</item>
-        <item quantity="few">تم استيراد %1$d مقاطع</item>
-        <item quantity="many">تم استيراد %1$d مقطعًا</item>
         <item quantity="other">Импортирани са %1$d записа</item>
     </plurals>
     <string name="automatic_backup">Автоматично архивиране</string>
@@ -2571,11 +2547,7 @@
     <string name="block_ai_slop_artists_desc">Проверявай видимите песни в YouTube Music и скривай отбелязаните като генерирани от ИИ. Скривай и изпълнителите от Override92/AiSList. Списъкът е с лиценз CC BY-NC 4.0, обновява се всеки ден и работи офлайн.</string>
     <string name="slider_standard_buffered">Стандартен с индикатор за буфера</string>
     <plurals name="equalizer_profile_count">
-        <item quantity="zero">%1$d ملف إعدادات</item>
         <item quantity="one">%1$d профил</item>
-        <item quantity="two">ملفّا إعدادات</item>
-        <item quantity="few">%1$d ملفات إعدادات</item>
-        <item quantity="many">%1$d ملف إعدادات</item>
         <item quantity="other">%1$d профила</item>
     </plurals>
     <string name="monochrome_player_controls">Едноцветни бутони на плейъра</string>
@@ -2613,163 +2585,83 @@
     <string name="song_share_link_description">song.link отваря страница с песента в други музикални услуги. Връзките с времеви маркер и епизодите на подкасти винаги използват YouTube Music.</string>
     <string name="library_albums_liked_empty">Няма харесани албуми. Изберете „Библиотека“, за да видите албумите на песните от библиотеката си.</string>
     <plurals name="added_songs_to_playlist">
-        <item quantity="zero">تمت إضافة %1$d أغنية إلى %2$s</item>
         <item quantity="one">Добавена е %1$d песен към %2$s</item>
-        <item quantity="two">تمت إضافة أغنيتين إلى %2$s</item>
-        <item quantity="few">تمت إضافة %1$d أغانٍ إلى %2$s</item>
-        <item quantity="many">تمت إضافة %1$d أغنية إلى %2$s</item>
         <item quantity="other">Добавени са %1$d песни към %2$s</item>
     </plurals>
     <plurals name="history_days_ago">
-        <item quantity="zero">منذ %1$d يوم</item>
         <item quantity="one">преди %1$d ден</item>
-        <item quantity="two">منذ يومين</item>
-        <item quantity="few">منذ %1$d أيام</item>
-        <item quantity="many">منذ %1$d يومًا</item>
         <item quantity="other">преди %1$d дни</item>
     </plurals>
     <plurals name="history_delete_items_title">
-        <item quantity="zero">هل تريد حذف %1$d عنصر من السجل؟</item>
         <item quantity="one">Да се изтрие ли %1$d запис от историята?</item>
-        <item quantity="two">هل تريد حذف عنصرين من السجل؟</item>
-        <item quantity="few">هل تريد حذف %1$d عناصر من السجل؟</item>
-        <item quantity="many">هل تريد حذف %1$d عنصرًا من السجل؟</item>
         <item quantity="other">Да се изтрият ли %1$d записа от историята?</item>
     </plurals>
     <plurals name="history_hours_ago">
-        <item quantity="zero">منذ %1$d ساعة</item>
         <item quantity="one">преди %1$d ч</item>
-        <item quantity="two">منذ ساعتين</item>
-        <item quantity="few">منذ %1$d ساعات</item>
-        <item quantity="many">منذ %1$d ساعة</item>
         <item quantity="other">преди %1$d ч</item>
     </plurals>
     <plurals name="history_minutes_ago">
-        <item quantity="zero">منذ %1$d دقيقة</item>
         <item quantity="one">преди %1$d мин</item>
-        <item quantity="two">منذ دقيقتين</item>
-        <item quantity="few">منذ %1$d دقائق</item>
-        <item quantity="many">منذ %1$d دقيقة</item>
         <item quantity="other">преди %1$d мин</item>
     </plurals>
     <plurals name="days">
-        <item quantity="zero">%1$d يوم</item>
         <item quantity="one">%1$d ден</item>
-        <item quantity="two">يومان</item>
-        <item quantity="few">%1$d أيام</item>
-        <item quantity="many">%1$d يومًا</item>
         <item quantity="other">%1$d дни</item>
     </plurals>
     <plurals name="hours">
-        <item quantity="zero">%1$d ساعة</item>
         <item quantity="one">%1$d час</item>
-        <item quantity="two">ساعتان</item>
-        <item quantity="few">%1$d ساعات</item>
-        <item quantity="many">%1$d ساعة</item>
         <item quantity="other">%1$d часа</item>
     </plurals>
     <plurals name="listening_times">
-        <item quantity="zero">%1$s مرة</item>
         <item quantity="one">%1$s път</item>
-        <item quantity="two">مرتين</item>
-        <item quantity="few">%1$s مرات</item>
-        <item quantity="many">%1$s مرة</item>
         <item quantity="other">%1$s пъти</item>
     </plurals>
     <plurals name="listen_together_add_tracks_to_queue">
-        <item quantity="zero">أضف %1$d مقطع إلى قائمة انتظار الغرفة أو استبدل قائمة الانتظار الحالية.</item>
         <item quantity="one">Добавете %1$d запис към опашката на стаята или заменете текущата опашка.</item>
-        <item quantity="two">أضف مقطعين إلى قائمة انتظار الغرفة أو استبدل قائمة الانتظار الحالية.</item>
-        <item quantity="few">أضف %1$d مقاطع إلى قائمة انتظار الغرفة أو استبدل قائمة الانتظار الحالية.</item>
-        <item quantity="many">أضف %1$d مقطعًا إلى قائمة انتظار الغرفة أو استبدل قائمة الانتظار الحالية.</item>
         <item quantity="other">Добавете %1$d записа към опашката на стаята или заменете текущата опашка.</item>
     </plurals>
     <plurals name="listen_together_suggest_tracks_to_host">
-        <item quantity="zero">اقترح %1$d مقطع على المضيف. وحده المضيف يستطيع استبدال قائمة انتظار الغرفة.</item>
         <item quantity="one">Предложете %1$d запис на домакина. Само домакинът може да замени опашката на стаята.</item>
-        <item quantity="two">اقترح مقطعين على المضيف. وحده المضيف يستطيع استبدال قائمة انتظار الغرفة.</item>
-        <item quantity="few">اقترح %1$d مقاطع على المضيف. وحده المضيف يستطيع استبدال قائمة انتظار الغرفة.</item>
-        <item quantity="many">اقترح %1$d مقطعًا على المضيف. وحده المضيف يستطيع استبدال قائمة انتظار الغرفة.</item>
         <item quantity="other">Предложете %1$d записа на домакина. Само домакинът може да замени опашката на стаята.</item>
     </plurals>
     <plurals name="minutes">
-        <item quantity="zero">%1$d دقيقة</item>
         <item quantity="one">%1$d минута</item>
-        <item quantity="two">دقيقتان</item>
-        <item quantity="few">%1$d دقائق</item>
-        <item quantity="many">%1$d دقيقة</item>
         <item quantity="other">%1$d минути</item>
     </plurals>
     <plurals name="n_track">
-        <item quantity="zero">%1$d مقطع</item>
         <item quantity="one">%1$d запис</item>
-        <item quantity="two">مقطعان</item>
-        <item quantity="few">%1$d مقاطع</item>
-        <item quantity="many">%1$d مقطعًا</item>
         <item quantity="other">%1$d записа</item>
     </plurals>
     <plurals name="queued_downloads">
-        <item quantity="zero">تمت إضافة %1$d تنزيل إلى قائمة الانتظار</item>
         <item quantity="one">В опашката е добавено %1$d изтегляне</item>
-        <item quantity="two">تمت إضافة تنزيلين إلى قائمة الانتظار</item>
-        <item quantity="few">تمت إضافة %1$d تنزيلات إلى قائمة الانتظار</item>
-        <item quantity="many">تمت إضافة %1$d تنزيلًا إلى قائمة الانتظار</item>
         <item quantity="other">В опашката са добавени %1$d изтегляния</item>
     </plurals>
     <plurals name="queued_songs">
-        <item quantity="zero">الأغاني المضافة إلى قائمة الانتظار: %1$d/%2$d</item>
         <item quantity="one">В опашката е добавена %1$d/%2$d песен</item>
-        <item quantity="two">الأغاني المضافة إلى قائمة الانتظار: %1$d/%2$d</item>
-        <item quantity="few">الأغاني المضافة إلى قائمة الانتظار: %1$d/%2$d</item>
-        <item quantity="many">الأغاني المضافة إلى قائمة الانتظار: %1$d/%2$d</item>
         <item quantity="other">В опашката са добавени %1$d/%2$d песни</item>
     </plurals>
     <plurals name="removed_downloads">
-        <item quantity="zero">تمت إزالة %1$d تنزيل</item>
         <item quantity="one">Премахнато е %1$d изтегляне</item>
-        <item quantity="two">تمت إزالة تنزيلين</item>
-        <item quantity="few">تمت إزالة %1$d تنزيلات</item>
-        <item quantity="many">تمت إزالة %1$d تنزيلًا</item>
         <item quantity="other">Премахнати са %1$d изтегляния</item>
     </plurals>
     <plurals name="removed_from_queue">
-        <item quantity="zero">تمت إزالة %1$d أغنية من قائمة الانتظار</item>
         <item quantity="one">От опашката е премахната %1$d песен</item>
-        <item quantity="two">تمت إزالة أغنيتين من قائمة الانتظار</item>
-        <item quantity="few">تمت إزالة %1$d أغانٍ من قائمة الانتظار</item>
-        <item quantity="many">تمت إزالة %1$d أغنية من قائمة الانتظار</item>
         <item quantity="other">От опашката са премахнати %1$d песни</item>
     </plurals>
     <plurals name="removed_songs_from_playlist">
-        <item quantity="zero">تمت إزالة %1$d أغنية من قائمة التشغيل</item>
         <item quantity="one">От плейлиста е премахната %1$d песен</item>
-        <item quantity="two">تمت إزالة أغنيتين من قائمة التشغيل</item>
-        <item quantity="few">تمت إزالة %1$d أغانٍ من قائمة التشغيل</item>
-        <item quantity="many">تمت إزالة %1$d أغنية من قائمة التشغيل</item>
         <item quantity="other">От плейлиста са премахнати %1$d песни</item>
     </plurals>
     <plurals name="statistics_tracks">
-        <item quantity="zero">%1$d مقطع</item>
         <item quantity="one">%1$d запис</item>
-        <item quantity="two">مقطعان</item>
-        <item quantity="few">%1$d مقاطع</item>
-        <item quantity="many">%1$d مقطعًا</item>
         <item quantity="other">%1$d записа</item>
     </plurals>
     <plurals name="stored_remove_selected_title">
-        <item quantity="zero">هل تريد إزالة %1$d أغنية من هذا الجهاز؟</item>
         <item quantity="one">Да се премахне ли %1$d песен от това устройство?</item>
-        <item quantity="two">هل تريد إزالة أغنيتين من هذا الجهاز؟</item>
-        <item quantity="few">هل تريد إزالة %1$d أغانٍ من هذا الجهاز؟</item>
-        <item quantity="many">هل تريد إزالة %1$d أغنية من هذا الجهاز؟</item>
         <item quantity="other">Да се премахнат ли %1$d песни от това устройство?</item>
     </plurals>
     <plurals name="n_time">
-        <item quantity="zero">%1$d مرة</item>
         <item quantity="one">%1$d път</item>
-        <item quantity="two">مرتان</item>
-        <item quantity="few">%1$d مرات</item>
-        <item quantity="many">%1$d مرة</item>
         <item quantity="other">%1$d пъти</item>
     </plurals>
     <string name="seek_feedback_seconds">%1$d сек</string>
@@ -2779,11 +2671,7 @@
     <string name="dislikes">Нехаресвания (приблизителна оценка от Return YouTube Dislike)</string>
     <string name="artist_metadata_pair">%1$s • %2$s</string>
     <plurals name="seconds">
-        <item quantity="zero">%1$d ثانية</item>
         <item quantity="one">%1$d секунда</item>
-        <item quantity="two">ثانيتان</item>
-        <item quantity="few">%1$d ثوانٍ</item>
-        <item quantity="many">%1$d ثانية</item>
         <item quantity="other">%1$d секунди</item>
     </plurals>
     <string name="resume_on_bluetooth_connect">Продължаване при свързване чрез Bluetooth</string>
@@ -2811,11 +2699,7 @@
     <string name="listen_together_insecure_server_title">Да се използва ли нешифрована връзка?</string>
     <string name="listen_together_insecure_server_message">Хората, които могат да следят или променят трафика в тази мрежа, могат да влязат в стаята от ваше име и да променят възпроизвеждането. Използвайте този сървър само в доверена мрежа.</string>
     <plurals name="listen_together_blocked_users_count">
-        <item quantity="zero">لا يوجد مستخدمون محظورون</item>
         <item quantity="one">%1$d блокиран потребител</item>
-        <item quantity="two">تم حظر مستخدمَين</item>
-        <item quantity="few">تم حظر %1$d مستخدمين</item>
-        <item quantity="many">تم حظر %1$d مستخدمًا</item>
         <item quantity="other">%1$d блокирани потребители</item>
     </plurals>
     <string name="discord_logout_message">Ще излезете от Discord и Rich Presence ще спре да се обновява.</string>
@@ -2824,21 +2708,13 @@
     <string name="account_nightly_update_available">Налична е нова нощна версия</string>
     <string name="webview_runtime_unavailable">Вграденият браузър не можа да се стартира. Инсталирайте или поправете Microsoft Edge WebView2 Runtime, след което рестартирайте Metrolist.</string>
     <plurals name="spotify_import_skipped_playlists">
-        <item quantity="zero">تم تخطي %1$d قائمة تشغيل من Spotify لعدم وجود أغانٍ قابلة للاستيراد.</item>
         <item quantity="one">Пропуснат е %1$d плейлист от Spotify без песни за импортиране.</item>
-        <item quantity="two">تم تخطي قائمتَي تشغيل من Spotify لعدم وجود أغانٍ قابلة للاستيراد.</item>
-        <item quantity="few">تم تخطي %1$d قوائم تشغيل من Spotify لعدم وجود أغانٍ قابلة للاستيراد.</item>
-        <item quantity="many">تم تخطي %1$d قائمة تشغيل من Spotify لعدم وجود أغانٍ قابلة للاستيراد.</item>
         <item quantity="other">Пропуснати са %1$d плейлиста от Spotify без песни за импортиране.</item>
     </plurals>
     <string name="settings_seconds_value">%1$d секунди</string>
     <string name="offset_ms">%1$d мс</string>
     <plurals name="remove_songs_from_device_confirm">
-        <item quantity="zero">هل تريد إزالة %1$d أغنية من هذا الجهاز؟</item>
         <item quantity="one">Да се премахне ли %1$d песен от това устройство?</item>
-        <item quantity="two">هل تريد إزالة أغنيتين من هذا الجهاز؟</item>
-        <item quantity="few">هل تريد إزالة %1$d أغانٍ من هذا الجهاز؟</item>
-        <item quantity="many">هل تريد إزالة %1$d أغنية من هذا الجهاز؟</item>
         <item quantity="other">Да се премахнат ли %1$d песни от това устройство?</item>
     </plurals>
     <string name="go_forward">Напред</string>
@@ -2855,19 +2731,11 @@
     <string name="shortcut_toggle_queue">Превключване на панела / страничната лента с опашката</string>
     <string name="shortcut_dismiss_dialogs">Затваряне на диалогови прозорци / изход от цял екран</string>
     <plurals name="n_hidden_song">
-        <item quantity="zero">لا توجد أغانٍ مخفية</item>
         <item quantity="one">%1$d скрита</item>
-        <item quantity="two">تم إخفاء أغنيتين</item>
-        <item quantity="few">تم إخفاء %1$d أغانٍ</item>
-        <item quantity="many">تم إخفاء %1$d أغنية</item>
         <item quantity="other">%1$d скрити</item>
     </plurals>
     <plurals name="n_song">
-        <item quantity="zero">%1$d أغنية</item>
         <item quantity="one">%1$d песен</item>
-        <item quantity="two">أغنيتان</item>
-        <item quantity="few">%1$d أغانٍ</item>
-        <item quantity="many">%1$d أغنية</item>
         <item quantity="other">%1$d песни</item>
     </plurals>
     <string name="lastfm_session_expired_title">Сесията ви в Last.fm изтече</string>
@@ -2875,19 +2743,11 @@
     <string name="lastfm_session_expired_description">Входът ви в Last.fm вече не е валиден. Данните за слушаните песни се запазват и ще бъдат изпратени, след като влезете в профила си.</string>
     <string name="cached_songs_subtitle">%1$s МБ са кеширани при поточно възпроизвеждане</string>
     <plurals name="episode_duration_hours">
-        <item quantity="zero">%1$d س</item>
         <item quantity="one">%1$d ч</item>
-        <item quantity="two">%1$d س</item>
-        <item quantity="few">%1$d س</item>
-        <item quantity="many">%1$d س</item>
         <item quantity="other">%1$d ч</item>
     </plurals>
     <plurals name="episode_duration_minutes">
-        <item quantity="zero">%1$d د</item>
         <item quantity="one">%1$d мин</item>
-        <item quantity="two">%1$d د</item>
-        <item quantity="few">%1$d د</item>
-        <item quantity="many">%1$d د</item>
         <item quantity="other">%1$d мин</item>
     </plurals>
     <string name="desktop_show_taskbar_progress">Показвай напредъка на възпроизвеждането в лентата на задачите</string>
@@ -2921,19 +2781,11 @@
     <string name="cast_volume_step">Стъпка за силата на звука при предаване</string>
     <string name="cast_volume_step_description">С колко всяко натискане на бутоните за звук на телефона променя силата на звука на тонколоната или телевизора при предаване</string>
     <plurals name="import_review_playlists">
-        <item quantity="zero">مراجعة قوائم التشغيل من %1$s</item>
         <item quantity="one">Преглед на плейлист от %1$s</item>
-        <item quantity="two">مراجعة قائمتَي تشغيل من %1$s</item>
-        <item quantity="few">مراجعة قوائم التشغيل من %1$s</item>
-        <item quantity="many">مراجعة قوائم التشغيل من %1$s</item>
         <item quantity="other">Преглед на плейлисти от %1$s</item>
     </plurals>
     <plurals name="import_playlists">
-        <item quantity="zero">استيراد قوائم التشغيل</item>
         <item quantity="one">Импортирай плейлиста</item>
-        <item quantity="two">استيراد قائمتَي تشغيل</item>
-        <item quantity="few">استيراد قوائم التشغيل</item>
-        <item quantity="many">استيراد قوائم التشغيل</item>
         <item quantity="other">Импортирай плейлистите</item>
     </plurals>
     <plurals name="import_playlists_notice">

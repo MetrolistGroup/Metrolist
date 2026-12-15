@@ -678,11 +678,6 @@
     <string name="menu_miniplayer">ミニプレイヤー</string>
     <string name="import_connect_tidal_account">Tidalアカウントでログイン</string>
     <plurals name="spotify_playlist_track_count">
-        <item quantity="zero">%1$d مقطع</item>
-        <item quantity="one">רצועה %1$d</item>
-        <item quantity="two">%1$d רצועות</item>
-        <item quantity="few">%1$d pjesme</item>
-        <item quantity="many">%1$d مقطعًا</item>
         <item quantity="other">%1$d曲</item>
     </plurals>
     <string name="lyrics_offset_in_sync">ずれなし</string>
@@ -813,11 +808,6 @@
     <string name="settings_home_sections_description">ホームに表示するセクションを選択します</string>
     <string name="uploaded_playlist_name">アップロード済み</string>
     <plurals name="queued_downloads">
-        <item quantity="zero">تمت إضافة %1$d تنزيل إلى قائمة الانتظار</item>
-        <item quantity="one">נוספה לתור הורדה %1$d</item>
-        <item quantity="two">נוספו לתור %1$d הורדות</item>
-        <item quantity="few">U red su dodana %1$d preuzimanja</item>
-        <item quantity="many">تمت إضافة %1$d تنزيلًا إلى قائمة الانتظار</item>
         <item quantity="other">ダウンロードを%1$d件キューに追加しました</item>
     </plurals>
     <string name="import_provider_spotify_desc">アカウントを連携するか、Spotifyのリンクを貼り付けてください</string>
@@ -918,11 +908,6 @@
     <string name="csv_first_row_header">最初の行は見出し</string>
     <string name="backup_picker_title">Metrolist のバックアップを復元</string>
     <plurals name="removed_songs_from_playlist">
-        <item quantity="zero">تمت إزالة %1$d أغنية من قائمة التشغيل</item>
-        <item quantity="one">הוסר שיר %1$d מהפלייליסט</item>
-        <item quantity="two">הוסרו %1$d שירים מהפלייליסט</item>
-        <item quantity="few">S playliste su uklonjene %1$d pjesme</item>
-        <item quantity="many">تمت إزالة %1$d أغنية من قائمة التشغيل</item>
         <item quantity="other">プレイリストから%1$d曲を削除しました</item>
     </plurals>
     <string name="device_connect_device_type_desktop">デスクトップ</string>
@@ -933,11 +918,6 @@
     <string name="devmode_already_active" translatable="true">開発者モードはすでに有効になっています</string>
     <string name="scrobble_now_playing">再生中の曲の更新</string>
     <plurals name="removed_downloads">
-        <item quantity="zero">تمت إزالة %1$d تنزيل</item>
-        <item quantity="one">הוסרה הורדה %1$d</item>
-        <item quantity="two">הוסרו %1$d הורדות</item>
-        <item quantity="few">Uklonjena su %1$d preuzimanja</item>
-        <item quantity="many">تمت إزالة %1$d تنزيلًا</item>
         <item quantity="other">ダウンロードを%1$d件削除しました</item>
     </plurals>
     <string name="lyrics_editor_sync">現在の再生位置にタイムスタンプを挿入</string>
@@ -1061,11 +1041,6 @@
     <string name="lastfm_connect_account">Last.fmアカウントを連携</string>
     <string name="lyrics_plus_lighter_desc">リキッド背景で加算合成（plus-lighter）を使って歌詞を明るくします</string>
     <plurals name="playlist_import_success">
-        <item quantity="zero">لم يُستورد أي مقطع</item>
-        <item quantity="one">יובאה רצועה %1$d</item>
-        <item quantity="two">יובאו %1$d רצועות</item>
-        <item quantity="few">Uvezene su %1$d pjesme</item>
-        <item quantity="many">تم استيراد %1$d مقطعًا</item>
         <item quantity="other">%1$d曲をインポートしました</item>
     </plurals>
     <string name="export_as_format">「%1$s」としてエクスポート</string>
@@ -1096,11 +1071,6 @@
     <string name="listen_together_log_join_rejected">参加が拒否されました</string>
     <string name="discord_sign_in_unavailable">Discordへのログインを利用できません</string>
     <plurals name="import_review_playlists">
-        <item quantity="zero">مراجعة قوائم التشغيل من %1$s</item>
-        <item quantity="one">סקירת הפלייליסט מ־%1$s</item>
-        <item quantity="two">סקירת הפלייליסטים מ־%1$s</item>
-        <item quantity="few">Pregledaj playliste s usluge %1$s</item>
-        <item quantity="many">Revisar las listas de reproducción de %1$s</item>
         <item quantity="other">%1$sのプレイリストを確認</item>
     </plurals>
     <string name="recognition_network_error">楽曲認識サービスに接続できませんでした。インターネット接続を確認してもう一度お試しください。</string>
@@ -1236,20 +1206,10 @@
     <string name="statistics_date_range">%1$s～%2$s</string>
     <string name="import_default_imported_playlist_title">インポートしたプレイリスト</string>
     <plurals name="added_songs_to_playlist">
-        <item quantity="zero">تمت إضافة %1$d أغنية إلى %2$s</item>
-        <item quantity="one">נוסף שיר %1$d ל־%2$s</item>
-        <item quantity="two">נוספו %1$d שירים ל־%2$s</item>
-        <item quantity="few">U %2$s dodane su %1$d pjesme</item>
-        <item quantity="many">تمت إضافة %1$d أغنية إلى %2$s</item>
         <item quantity="other">%2$sに%1$d曲を追加しました</item>
     </plurals>
     <string name="language_arabic">アラビア語</string>
     <plurals name="statistics_tracks">
-        <item quantity="zero">%1$d مقطع</item>
-        <item quantity="one">רצועה %1$d</item>
-        <item quantity="two">%1$d רצועות</item>
-        <item quantity="few">%1$d pjesme</item>
-        <item quantity="many">%1$d مقطعًا</item>
         <item quantity="other">%1$d曲</item>
     </plurals>
     <string name="restore_in_progress">バックアップを復元しています…\nMetrolistは自動的に再起動します。</string>
@@ -1284,11 +1244,6 @@
     <string name="discord_button2_label">ボタン2のラベル</string>
     <string name="mysterious_fourth_tab_description">ホーム、検索、ライブラリは非表示です。再表示するにはアカウントメニューから「設定」を開いてください。</string>
     <plurals name="history_minutes_ago">
-        <item quantity="zero">منذ %1$d دقيقة</item>
-        <item quantity="one">לפני %1$d דק׳</item>
-        <item quantity="two">לפני %1$d דק׳</item>
-        <item quantity="few">prije %1$d minute</item>
-        <item quantity="many">منذ %1$d دقيقة</item>
         <item quantity="other">%1$d分前</item>
     </plurals>
     <string name="show_again">もう一度表示</string>
@@ -1310,11 +1265,6 @@
     <string name="app_font_active">有効</string>
     <string name="density_large">大きい（125%）</string>
     <plurals name="remove_songs_from_device_confirm">
-        <item quantity="zero">هل تريد إزالة %1$d أغنية من هذا الجهاز؟</item>
-        <item quantity="one">להסיר שיר %1$d מהמכשיר הזה?</item>
-        <item quantity="two">להסיר %1$d שירים מהמכשיר הזה?</item>
-        <item quantity="few">Ukloniti %1$d pjesme s ovog uređaja?</item>
-        <item quantity="many">هل تريد إزالة %1$d أغنية من هذا الجهاز؟</item>
         <item quantity="other">このデバイスから%1$d曲を削除しますか？</item>
     </plurals>
     <string name="listen_together_create_room_title">ルームを作成</string>
@@ -1359,11 +1309,6 @@
     <string name="lyrics_respect_agent_positioning">歌い手ごとに歌詞の位置を揃える</string>
     <string name="settings_artist_banner_source">アーティストバナーの取得元</string>
     <plurals name="listen_together_add_tracks_to_queue">
-        <item quantity="zero">أضف %1$d مقطع إلى قائمة انتظار الغرفة أو استبدل قائمة الانتظار الحالية.</item>
-        <item quantity="one">הוסף רצועה %1$d לתור החדר או החלף את התור הנוכחי.</item>
-        <item quantity="two">הוסף %1$d רצועות לתור החדר או החלף את התור הנוכחי.</item>
-        <item quantity="few">Dodajte %1$d pjesme u red sobe ili zamijenite trenutačni red.</item>
-        <item quantity="many">أضف %1$d مقطعًا إلى قائمة انتظار الغرفة أو استبدل قائمة الانتظار الحالية.</item>
         <item quantity="other">%1$d曲をルームのキューに追加するか、現在のキューを置き換えます。</item>
     </plurals>
     <string name="cast_no_media">キャストする前に曲を選択してください。</string>
@@ -1373,11 +1318,6 @@
     <string name="menu_play_next">次に再生</string>
     <string name="sponsor_developer">開発者を支援</string>
     <plurals name="listen_together_suggest_tracks_to_host">
-        <item quantity="zero">اقترح %1$d مقطع على المضيف. وحده المضيف يستطيع استبدال قائمة انتظار الغرفة.</item>
-        <item quantity="one">הצע למארח רצועה %1$d. רק המארח יכול להחליף את תור החדר.</item>
-        <item quantity="two">הצע למארח %1$d רצועות. רק המארח יכול להחליף את תור החדר.</item>
-        <item quantity="few">Predložite domaćinu %1$d pjesme. Samo domaćin može zamijeniti red sobe.</item>
-        <item quantity="many">اقترح %1$d مقطعًا على المضيف. وحده المضيف يستطيع استبدال قائمة انتظار الغرفة.</item>
         <item quantity="other">ホストに%1$d曲を提案します。ルームのキューを置き換えられるのはホストだけです。</item>
     </plurals>
     <string name="updates_action">更新</string>
@@ -1385,11 +1325,6 @@
     <string name="listen_together_log_user_left">ユーザーが退出しました</string>
     <string name="credits_android_designer">UIデザイナー</string>
     <plurals name="history_hours_ago">
-        <item quantity="zero">منذ %1$d ساعة</item>
-        <item quantity="one">לפני %1$d שע׳</item>
-        <item quantity="two">לפני %1$d שע׳</item>
-        <item quantity="few">prije %1$d sata</item>
-        <item quantity="many">منذ %1$d ساعة</item>
         <item quantity="other">%1$d時間前</item>
     </plurals>
     <string name="rename_playlist_description">プレイリストの名前を変更</string>
@@ -1428,19 +1363,9 @@
     <string name="listen_together_you_are_blocked">ブロックされています</string>
     <string name="shortcuts_navigation_interface">ナビゲーションとインターフェース</string>
     <plurals name="removed_from_queue">
-        <item quantity="zero">تمت إزالة %1$d أغنية من قائمة الانتظار</item>
-        <item quantity="one">הוסר שיר %1$d מהתור</item>
-        <item quantity="two">הוסרו %1$d שירים מהתור</item>
-        <item quantity="few">Iz reda su uklonjene %1$d pjesme</item>
-        <item quantity="many">تمت إزالة %1$d أغنية من قائمة الانتظار</item>
         <item quantity="other">キューから%1$d曲を削除しました</item>
     </plurals>
     <plurals name="spotify_playlist_count">
-        <item quantity="zero">%1$d قائمة تشغيل</item>
-        <item quantity="one">פלייליסט %1$d</item>
-        <item quantity="two">%1$d פלייליסטים</item>
-        <item quantity="few">%1$d playliste</item>
-        <item quantity="many">%1$d قائمة تشغيل</item>
         <item quantity="other">プレイリスト%1$d件</item>
     </plurals>
     <string name="choose_cover_image">画像を選択</string>
@@ -1563,11 +1488,6 @@
     <string name="delete_failed">削除に失敗しました</string>
     <string name="open_website">ウェブサイトを開く</string>
     <plurals name="import_playlists">
-        <item quantity="zero">استيراد قوائم التشغيل</item>
-        <item quantity="one">ייבוא פלייליסט</item>
-        <item quantity="two">ייבוא פלייליסטים</item>
-        <item quantity="few">Uvezi playliste</item>
-        <item quantity="many">Importar listas de reproducción</item>
         <item quantity="other">プレイリストをインポート</item>
     </plurals>
     <string name="no_logs_available">利用できるログがありません</string>
@@ -1636,11 +1556,6 @@
     <string name="updates_changelog_preview">新機能</string>
     <string name="lyrics_editor_import">JSONまたはLRCをインポート/貼り付け</string>
     <plurals name="history_days_ago">
-        <item quantity="zero">منذ %1$d يوم</item>
-        <item quantity="one">לפני יום %1$d</item>
-        <item quantity="two">לפני %1$d ימים</item>
-        <item quantity="few">prije %1$d dana</item>
-        <item quantity="many">منذ %1$d يومًا</item>
         <item quantity="other">%1$d日前</item>
     </plurals>
     <string name="ai_test_connection_success">接続に成功しました。</string>
@@ -1705,11 +1620,6 @@
     <string name="tempo_pitch_increase">%1$sを増やす</string>
     <string name="copy_url_at_current_time">現在の再生位置のURLをコピー</string>
     <plurals name="spotify_selected_playlist_count">
-        <item quantity="zero">لم تُحدّد أي قائمة تشغيل</item>
-        <item quantity="one">נבחר פלייליסט %1$d</item>
-        <item quantity="two">נבחרו %1$d פלייליסטים</item>
-        <item quantity="few">Odabrane su %1$d playliste</item>
-        <item quantity="many">تم تحديد %1$d قائمة تشغيل</item>
         <item quantity="other">プレイリストを%1$d件選択中</item>
     </plurals>
     <string name="appearance_navigation_tabs">ナビゲーションタブ</string>
@@ -1733,11 +1643,6 @@
     <string name="history_sort_listening_time">再生時間</string>
     <string name="lyrics_progressive_blur_description">再生中の行は鮮明に保ち、画面の端に近い行ほど強くぼかします</string>
     <plurals name="equalizer_profile_count">
-        <item quantity="zero">%1$d ملف إعدادات</item>
-        <item quantity="one">פרופיל %1$d</item>
-        <item quantity="two">%1$d פרופילים</item>
-        <item quantity="few">%1$d profila</item>
-        <item quantity="many">%1$d ملف إعدادات</item>
         <item quantity="other">プロファイル%1$d件</item>
     </plurals>
     <string name="uploaded_songs_subtitle">YouTube Musicにアップロードした曲</string>
@@ -1764,9 +1669,6 @@
     <string name="move_up">上に移動</string>
     <string name="spotify_import_create_new_local_playlist">新しいローカルプレイリストを作成</string>
     <plurals name="import_playlists_notice">
-        <item quantity="one">ייבוא %1$s מפלייליסט אחד. הייבוא יתבצע ברקע ובסיומו תתקבל התראה.</item>
-        <item quantity="two">ייבוא %1$s מ־%2$d פלייליסטים. הייבוא יתבצע ברקע ובסיומו תתקבל התראה.</item>
-        <item quantity="many">Metrolist importará %1$s de %2$d listas de reproducción en segundo plano. Recibirás una notificación al finalizar.</item>
         <item quantity="other">%2$d件のプレイリストから%1$sをインポートします。インポートはバックグラウンドで実行され、完了時に通知が届きます。</item>
     </plurals>
     <string name="lyrics_change_on_tap_desc">オンにするとタップした行の先頭に移動します。オフの場合はタップしても何も起きません。</string>
@@ -1780,19 +1682,9 @@
     <string name="ai_runtime">ランタイム</string>
     <string name="ai_translation_failed_incomplete">AI翻訳に失敗しました: 応答が不完全です</string>
     <plurals name="n_hidden_song">
-        <item quantity="zero">لا توجد أغانٍ مخفية</item>
-        <item quantity="one">%1$d מוסתר</item>
-        <item quantity="two">%1$d מוסתרים</item>
-        <item quantity="few">%1$d skrivene pjesme</item>
-        <item quantity="many">%1$d ocultas</item>
         <item quantity="other">%1$d曲を非表示</item>
     </plurals>
     <plurals name="n_song">
-        <item quantity="zero">%1$d أغنية</item>
-        <item quantity="one">שיר %1$d</item>
-        <item quantity="two">%1$d שירים</item>
-        <item quantity="few">%1$d pjesme</item>
-        <item quantity="many">%1$d أغنية</item>
         <item quantity="other">%1$d曲</item>
     </plurals>
     <string name="no_lyrics_for_this_track">この曲には歌詞がありません</string>
@@ -1917,11 +1809,6 @@
     <string name="prompt_continue_playback">再生を再開する前に確認</string>
     <string name="deselect_all">すべての選択を解除</string>
     <plurals name="spotify_import_skipped_playlists">
-        <item quantity="zero">تم تخطي %1$d قائمة تشغيل من Spotify لعدم وجود أغانٍ قابلة للاستيراد.</item>
-        <item quantity="one">המערכת דילגה על פלייליסט %1$d מ־Spotify שלא היו בו שירים שניתן לייבא.</item>
-        <item quantity="two">המערכת דילגה על %1$d פלייליסטים מ־Spotify שלא היו בהם שירים שניתן לייבא.</item>
-        <item quantity="few">Preskočene su %1$d playliste sa Spotifyja bez pjesama za uvoz.</item>
-        <item quantity="many">تم تخطي %1$d قائمة تشغيل من Spotify لعدم وجود أغانٍ قابلة للاستيراد.</item>
         <item quantity="other">インポートできる曲がないSpotifyのプレイリストを%1$d件スキップしました。</item>
     </plurals>
     <string name="updates_available_message">「更新」をタップするとアップデートをダウンロードし、Androidのインストーラを開きます。</string>
@@ -1989,11 +1876,6 @@
     <string name="menu_remove_download">ダウンロードを削除</string>
     <string name="updates_share_apk">アプリのAPKを共有</string>
     <plurals name="n_track">
-        <item quantity="zero">%1$d مقطع</item>
-        <item quantity="one">רצועה %1$d</item>
-        <item quantity="two">%1$d רצועות</item>
-        <item quantity="few">%1$d pjesme</item>
-        <item quantity="many">%1$d مقطعًا</item>
         <item quantity="other">%1$d曲</item>
     </plurals>
     <string name="rename_playlist">プレイリスト名を変更</string>
@@ -2054,11 +1936,6 @@
     <string name="delete_all_recent_from_searches_question">最近の検索からすべての曲を削除しますか？</string>
     <string name="playlist_link">プレイリストのリンク</string>
     <plurals name="listening_times">
-        <item quantity="zero">%1$s مرة</item>
-        <item quantity="one">פעם %1$s</item>
-        <item quantity="two">%1$s פעמים</item>
-        <item quantity="few">%1$s puta</item>
-        <item quantity="many">%1$s مرة</item>
         <item quantity="other">%1$s回</item>
     </plurals>
     <string name="import_amazon_picker_description">インポートするプレイリストを選択してください</string>
@@ -2099,11 +1976,6 @@
     <string name="playback_error_explicit_signed_in">過激な表現を含むこの曲は現在のYouTubeセッションでは再生できません。</string>
     <string name="could_not_finish_removing_songs">曲の削除を完了できませんでした: %1$s</string>
     <plurals name="queued_songs">
-        <item quantity="zero">الأغاني المضافة إلى قائمة الانتظار: %1$d/%2$d</item>
-        <item quantity="one">נוסף לתור שיר %1$d מתוך %2$d</item>
-        <item quantity="two">נוספו לתור %1$d מתוך %2$d שירים</item>
-        <item quantity="few">U red su dodane %1$d/%2$d pjesme</item>
-        <item quantity="many">الأغاني المضافة إلى قائمة الانتظار: %1$d/%2$d</item>
         <item quantity="other">%2$d曲中%1$d曲をキューに追加しました</item>
     </plurals>
     <string name="queue_current_paused">現在の曲、一時停止中</string>
@@ -2141,11 +2013,6 @@
     <string name="share_song">曲を共有</string>
     <string name="settings_privacy_security">プライバシーとセキュリティ</string>
     <plurals name="blocked_artists_count">
-        <item quantity="zero">لا يوجد فنانون محظورون</item>
-        <item quantity="one">אמן %1$d חסום</item>
-        <item quantity="two">%1$d אמנים חסומים</item>
-        <item quantity="few">%1$d blokirana izvođača</item>
-        <item quantity="many">تم حظر %1$d فنانًا</item>
         <item quantity="other">アーティスト%1$d人をブロック中</item>
     </plurals>
     <string name="updates_status_current">Metrolist %1$sに更新しました</string>
@@ -2177,11 +2044,6 @@
     <string name="video_stats_render_latency">描画の遅延</string>
     <string name="discord_error_missing_code">Discordの応答に認証コードが含まれていません。</string>
     <plurals name="stored_remove_selected_title">
-        <item quantity="zero">هل تريد إزالة %1$d أغنية من هذا الجهاز؟</item>
-        <item quantity="one">להסיר שיר %1$d מהמכשיר הזה?</item>
-        <item quantity="two">להסיר %1$d שירים מהמכשיר הזה?</item>
-        <item quantity="few">Ukloniti %1$d pjesme s ovog uređaja?</item>
-        <item quantity="many">هل تريد إزالة %1$d أغنية من هذا الجهاز؟</item>
         <item quantity="other">このデバイスから%1$d曲を削除しますか？</item>
     </plurals>
     <string name="account_webview_remove_failed">WebViewのログインプロファイルを削除できませんでした。</string>
@@ -2320,11 +2182,6 @@
     <string name="stored_remove_selected_message">選択した保存済みの音声ファイルを削除します。</string>
     <string name="app_icon_original">オリジナル</string>
     <plurals name="history_delete_items_title">
-        <item quantity="zero">هل تريد حذف %1$d عنصر من السجل؟</item>
-        <item quantity="one">למחוק פריט %1$d מההיסטוריה?</item>
-        <item quantity="two">למחוק %1$d פריטים מההיסטוריה?</item>
-        <item quantity="few">Izbrisati %1$d stavke iz povijesti?</item>
-        <item quantity="many">هل تريد حذف %1$d عنصرًا من السجل؟</item>
         <item quantity="other">履歴を%1$d件削除しますか？</item>
     </plurals>
     <string name="device_connect_enable">有効にする</string>
@@ -2384,11 +2241,6 @@
     <string name="hide_short_songs">短い曲を非表示</string>
     <string name="search_episodes">エピソードを検索</string>
     <plurals name="days">
-        <item quantity="zero">%1$d يوم</item>
-        <item quantity="one">יום %1$d</item>
-        <item quantity="two">%1$d ימים</item>
-        <item quantity="few">%1$d dana</item>
-        <item quantity="many">%1$d días</item>
         <item quantity="other">%1$d日</item>
     </plurals>
     <string name="duration_three_units">%1$s、%2$s、%3$s</string>
@@ -2399,21 +2251,11 @@
     <string name="listen_together_not_configured">Listen Togetherが設定されていません。「設定」の「連携機能」から「Listen Together」を開き、サーバーURLを設定してください。</string>
     <string name="refetch_desc">YouTube Musicから最新のメタデータを取得</string>
     <plurals name="listen_together_blocked_users_count">
-        <item quantity="zero">لا يوجد مستخدمون محظورون</item>
-        <item quantity="one">משתמש %1$d חסום</item>
-        <item quantity="two">%1$d משתמשים חסומים</item>
-        <item quantity="few">%1$d blokirana korisnika</item>
-        <item quantity="many">تم حظر %1$d مستخدمًا</item>
         <item quantity="other">ユーザー%1$d人をブロック中</item>
     </plurals>
     <string name="cache_size_warning_message">新しいキャッシュ上限は現在の使用量（%1$s）を下回ります。新しい上限に収めるため、%2$sから一部のファイルを削除することがあります。続行しますか？</string>
     <string name="tap_to_play">タップしてMetrolistを開く</string>
     <plurals name="n_time">
-        <item quantity="zero">%1$d مرة</item>
-        <item quantity="one">פעם %1$d</item>
-        <item quantity="two">%1$d פעמים</item>
-        <item quantity="few">%1$d puta</item>
-        <item quantity="many">%1$d مرة</item>
         <item quantity="other">%1$d回</item>
     </plurals>
     <string name="listen_together_server_url">サーバーURL</string>
@@ -2799,19 +2641,9 @@
     <string name="song_share_link_description">song.linkでは、他の音楽サービスでその曲を聴けるページが開きます。タイムスタンプ付きのリンクとポッドキャストのエピソードには常にYouTube Musicを使用します。</string>
     <string name="library_albums_liked_empty">高く評価したアルバムはありません。「ライブラリ」を選択すると、ライブラリ内の曲のアルバムが表示されます。</string>
     <plurals name="hours">
-        <item quantity="zero">%1$d ساعة</item>
-        <item quantity="one">שעה %1$d</item>
-        <item quantity="two">%1$d שעות</item>
-        <item quantity="few">%1$d sata</item>
-        <item quantity="many">%1$d ساعة</item>
         <item quantity="other">%1$d 時間</item>
     </plurals>
     <plurals name="minutes">
-        <item quantity="zero">%1$d دقيقة</item>
-        <item quantity="one">דקה %1$d</item>
-        <item quantity="two">%1$d דקות</item>
-        <item quantity="few">%1$d minute</item>
-        <item quantity="many">%1$d دقيقة</item>
         <item quantity="other">%1$d 分</item>
     </plurals>
     <string name="seek_feedback_seconds">%1$d 秒</string>
@@ -2822,11 +2654,6 @@
     <string name="dislikes">低評価数（Return YouTube Dislikeによる推定）</string>
     <string name="artist_metadata_pair">%1$s • %2$s</string>
     <plurals name="seconds">
-        <item quantity="zero">%1$d ثانية</item>
-        <item quantity="one">שנייה %1$d</item>
-        <item quantity="two">%1$d שניות</item>
-        <item quantity="few">%1$d sekunde</item>
-        <item quantity="many">%1$d ثانية</item>
         <item quantity="other">%1$d 秒</item>
     </plurals>
     <string name="resume_on_bluetooth_connect">Bluetooth接続時に再生を再開</string>
@@ -2878,19 +2705,9 @@
     <string name="lastfm_session_expired_description">Last.fmへのログインが無効になりました。再生記録は保存され、ログイン後に送信されます。</string>
     <string name="cached_songs_subtitle">ストリーミング中に%1$s MBをキャッシュしました</string>
     <plurals name="episode_duration_hours">
-        <item quantity="zero">%1$d س</item>
-        <item quantity="one">%1$d שע׳</item>
-        <item quantity="two">%1$d שע׳</item>
-        <item quantity="few">%1$d sata</item>
-        <item quantity="many">%1$d h</item>
         <item quantity="other">%1$d 時間</item>
     </plurals>
     <plurals name="episode_duration_minutes">
-        <item quantity="zero">%1$d د</item>
-        <item quantity="one">%1$d דק׳</item>
-        <item quantity="two">%1$d דק׳</item>
-        <item quantity="few">%1$d minute</item>
-        <item quantity="many">%1$d min</item>
         <item quantity="other">%1$d 分</item>
     </plurals>
     <string name="desktop_show_taskbar_progress">タスクバーに再生位置を表示</string>

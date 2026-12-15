@@ -6,7 +6,7 @@
     <string name="albums">Album</string>
     <string name="playlists">Danh sách phát</string>
     <plurals name="n_selected">
-        <item quantity="one">Đã chọn %1$d</item>
+        <item quantity="other">Đã chọn %1$d</item>
     </plurals>
     <string name="history">Lịch sử nghe</string>
     <string name="mood_and_genres">Tâm trạng và thể loại</string>
@@ -74,19 +74,19 @@
     <string name="duplicates">Bài hát trùng lặp</string>
     <string name="add_anyway">Vẫn thêm</string>
     <plurals name="n_artist">
-        <item quantity="one">%1$d nghệ sĩ</item>
+        <item quantity="other">%1$d nghệ sĩ</item>
     </plurals>
     <plurals name="n_album">
-        <item quantity="one">%1$d album</item>
+        <item quantity="other">%1$d album</item>
     </plurals>
     <plurals name="n_week">
-        <item quantity="one">%1$d tuần</item>
+        <item quantity="other">%1$d tuần</item>
     </plurals>
     <plurals name="n_month">
-        <item quantity="one">%1$d tháng</item>
+        <item quantity="other">%1$d tháng</item>
     </plurals>
     <plurals name="n_year">
-        <item quantity="one">%1$d năm</item>
+        <item quantity="other">%1$d năm</item>
     </plurals>
     <string name="undo">Hoàn tác</string>
     <string name="lyrics_not_found">Không tìm thấy lời bài hát</string>
@@ -177,7 +177,7 @@
     <string name="top_tracks">Bản nhạc hàng đầu</string>
     <string name="subscribers">Người đăng ký</string>
     <plurals name="song_count">
-        <item quantity="one">%1$d bài hát</item>
+        <item quantity="other">%1$d bài hát</item>
     </plurals>
     <string name="enable_animated_covers_desc">Hiển thị ảnh bìa động từ Spotify và Apple Music khi có sẵn. Sử dụng nhiều bộ nhớ và dữ liệu di động hơn.</string>
     <string name="animated_cover_resolution">Chất lượng ảnh bìa động</string>
@@ -340,7 +340,7 @@
     <string name="repeat_mode_description">Lặp lại: %1$s</string>
     <string name="statistics_plays_label">Lượt phát</string>
     <plurals name="statistics_plays">
-        <item quantity="one">%1$d lượt phát</item>
+        <item quantity="other">%1$d lượt phát</item>
     </plurals>
     <string name="queue_youtube_history_paused_desc">Tiếp tục ghi lịch sử nghe để đưa các lượt phát ngoại tuyến vào hàng đợi đồng bộ</string>
     <string name="search_online_failed">Không thể tìm kiếm trực tuyến. Hãy kiểm tra kết nối rồi thử lại.</string>
@@ -513,13 +513,13 @@
     <string name="completed_downloads">Các mục đã tải xuống xong</string>
     <string name="download_completion_summary">Đã tải %1$d, lỗi %2$d</string>
     <plurals name="download_notification_progress">
-        <item quantity="one">Đã tải %1$d/%2$d bài hát, lỗi %3$d</item>
+        <item quantity="other">Đã tải %1$d/%2$d bài hát, lỗi %3$d</item>
     </plurals>
     <plurals name="downloads_failed_banner">
-        <item quantity="one">%1$d lượt tải xuống thất bại</item>
+        <item quantity="other">%1$d lượt tải xuống thất bại</item>
     </plurals>
     <plurals name="download_queue_pending">
-        <item quantity="one">%1$d bài hát trong hàng đợi tải xuống</item>
+        <item quantity="other">%1$d bài hát trong hàng đợi tải xuống</item>
     </plurals>
     <string name="download_paused">Đã tạm dừng</string>
     <string name="download_pause_all">Tạm dừng tất cả</string>
@@ -554,7 +554,7 @@
     <string name="queue_loading">Đang tải hàng đợi…</string>
     <string name="calculating">Đang tính toán…</string>
     <plurals name="queue_track_count_duration">
-        <item quantity="one">%1$d bài · %2$s</item>
+        <item quantity="other">%1$d bài · %2$s</item>
     </plurals>
     <string name="suggested_tracks">Đề xuất</string>
     <string name="playback_notification_channel_name">Phát nhạc</string>
@@ -823,7 +823,7 @@
     <string name="blocked_artists_empty">Không có nghệ sĩ nào bị chặn</string>
     <string name="blocked_artists_empty_desc">Chặn nghệ sĩ từ menu trình phát để không phát và không đề xuất họ</string>
     <plurals name="blocked_artists_count">
-        <item quantity="one">Đã chặn %1$d nghệ sĩ</item>
+        <item quantity="other">Đã chặn %1$d nghệ sĩ</item>
     </plurals>
     <string name="android_auto_pinned_playlists">Danh sách phát lái xe đã ghim</string>
     <string name="android_auto_pinned_playlists_desc">Chọn tối đa sáu danh sách phát để hiện đầu tiên trên màn hình chính trên xe, phát bằng một chạm. Thứ tự bạn chọn được giữ nguyên.</string>
@@ -851,14 +851,14 @@
     <string name="spotify_sign_in_again">Đăng nhập lại</string>
     <string name="spotify_choose_playlists_supporting">Chọn các danh sách phát bạn muốn nhập vào Metrolist.</string>
     <plurals name="spotify_selected_playlist_count">
-        <item quantity="one">Đã chọn %1$d danh sách phát</item>
+        <item quantity="other">Đã chọn %1$d danh sách phát</item>
     </plurals>
     <plurals name="spotify_playlist_count">
-        <item quantity="one">%1$d danh sách phát</item>
+        <item quantity="other">%1$d danh sách phát</item>
     </plurals>
     <string name="spotify_track_limit_warning">Spotify chỉ cho nhập tối đa 5.000 bài đầu tiên của mỗi danh sách phát.</string>
     <plurals name="spotify_playlist_track_count">
-        <item quantity="one">%1$d bài hát</item>
+        <item quantity="other">%1$d bài hát</item>
     </plurals>
     <string name="spotify_login_page_failed">Không thể tải trang đăng nhập Spotify: %1$s</string>
     <string name="playlist_url">URL hoặc ID danh sách phát</string>
@@ -866,7 +866,7 @@
     <string name="local_playlist">Cục bộ</string>
     <string name="or_choose_existing_playlist">Hoặc chọn một danh sách phát có sẵn</string>
     <plurals name="playlist_import_success">
-        <item quantity="one">Đã nhập %1$d bài hát</item>
+        <item quantity="other">Đã nhập %1$d bài hát</item>
     </plurals>
     <string name="backup_restore_export_desc">Xuất cài đặt, cơ sở dữ liệu thư viện, danh sách phát, lượt thích và lịch sử ra tệp zip</string>
     <string name="backup_restore_import_desc">Khôi phục bản sao lưu Metrolist. Ứng dụng sẽ khởi động lại sau khi khôi phục thành công.</string>
@@ -969,7 +969,7 @@
     <string name="playback_speed">Tốc độ phát</string>
     <string name="adjust_audio_equalizer">Điều chỉnh bộ chỉnh âm</string>
     <plurals name="equalizer_profile_count">
-        <item quantity="one">%1$d cấu hình</item>
+        <item quantity="other">%1$d cấu hình</item>
     </plurals>
     <string name="eq_disabled">Đã tắt</string>
     <string name="no_profiles">Không có cấu hình bộ chỉnh âm</string>
@@ -1414,58 +1414,58 @@
     <string name="statistics_no_data">Không có dữ liệu</string>
     <string name="repeat">Lặp lại</string>
     <plurals name="added_songs_to_playlist">
-        <item quantity="one">Đã thêm %1$d bài hát vào %2$s</item>
+        <item quantity="other">Đã thêm %1$d bài hát vào %2$s</item>
     </plurals>
     <plurals name="history_days_ago">
-        <item quantity="one">%1$d ngày trước</item>
+        <item quantity="other">%1$d ngày trước</item>
     </plurals>
     <plurals name="history_delete_items_title">
-        <item quantity="one">Xóa %1$d mục lịch sử?</item>
+        <item quantity="other">Xóa %1$d mục lịch sử?</item>
     </plurals>
     <plurals name="history_hours_ago">
-        <item quantity="one">%1$d giờ trước</item>
+        <item quantity="other">%1$d giờ trước</item>
     </plurals>
     <plurals name="history_minutes_ago">
-        <item quantity="one">%1$d phút trước</item>
+        <item quantity="other">%1$d phút trước</item>
     </plurals>
     <plurals name="hours">
-        <item quantity="one">%1$d giờ</item>
+        <item quantity="other">%1$d giờ</item>
     </plurals>
     <plurals name="listening_times">
-        <item quantity="one">%1$s lần</item>
+        <item quantity="other">%1$s lần</item>
     </plurals>
     <plurals name="listen_together_add_tracks_to_queue">
-        <item quantity="one">Thêm %1$d bài vào hàng đợi của phòng hoặc thay thế hàng đợi hiện tại.</item>
+        <item quantity="other">Thêm %1$d bài vào hàng đợi của phòng hoặc thay thế hàng đợi hiện tại.</item>
     </plurals>
     <plurals name="listen_together_suggest_tracks_to_host">
-        <item quantity="one">Đề xuất %1$d bài cho chủ phòng. Chỉ chủ phòng mới có thể thay thế hàng đợi của phòng.</item>
+        <item quantity="other">Đề xuất %1$d bài cho chủ phòng. Chỉ chủ phòng mới có thể thay thế hàng đợi của phòng.</item>
     </plurals>
     <plurals name="minutes">
-        <item quantity="one">%1$d phút</item>
+        <item quantity="other">%1$d phút</item>
     </plurals>
     <plurals name="n_track">
-        <item quantity="one">%1$d bài</item>
+        <item quantity="other">%1$d bài</item>
     </plurals>
     <plurals name="queued_downloads">
-        <item quantity="one">Đã xếp hàng %1$d lượt tải xuống</item>
+        <item quantity="other">Đã xếp hàng %1$d lượt tải xuống</item>
     </plurals>
     <plurals name="queued_songs">
-        <item quantity="one">Đã xếp hàng %1$d/%2$d bài hát</item>
+        <item quantity="other">Đã xếp hàng %1$d/%2$d bài hát</item>
     </plurals>
     <plurals name="removed_downloads">
-        <item quantity="one">Đã xóa %1$d tệp tải xuống</item>
+        <item quantity="other">Đã xóa %1$d tệp tải xuống</item>
     </plurals>
     <plurals name="removed_from_queue">
-        <item quantity="one">Đã xóa %1$d bài hát khỏi hàng đợi</item>
+        <item quantity="other">Đã xóa %1$d bài hát khỏi hàng đợi</item>
     </plurals>
     <plurals name="removed_songs_from_playlist">
-        <item quantity="one">Đã xóa %1$d bài hát khỏi danh sách phát</item>
+        <item quantity="other">Đã xóa %1$d bài hát khỏi danh sách phát</item>
     </plurals>
     <plurals name="statistics_tracks">
-        <item quantity="one">%1$d bài</item>
+        <item quantity="other">%1$d bài</item>
     </plurals>
     <plurals name="stored_remove_selected_title">
-        <item quantity="one">Xóa %1$d bài hát khỏi thiết bị này?</item>
+        <item quantity="other">Xóa %1$d bài hát khỏi thiết bị này?</item>
     </plurals>
     <string name="fonts">Phông chữ</string>
     <string name="my_top">Hàng đầu của tôi</string>
@@ -1475,7 +1475,7 @@
     <string name="show_less">Thu gọn</string>
     <string name="close">Đóng</string>
     <plurals name="n_time">
-        <item quantity="one">%1$d lần</item>
+        <item quantity="other">%1$d lần</item>
     </plurals>
     <string name="seek_duration">Thời lượng tua</string>
     <string name="seek_duration_description">Số giây bỏ qua khi dùng phím mũi tên</string>
@@ -1522,7 +1522,7 @@
     <string name="subscribed">Đã đăng ký</string>
     <string name="artist_subscriber_count">%1$s người đăng ký</string>
     <plurals name="seconds">
-        <item quantity="one">%1$d giây</item>
+        <item quantity="other">%1$d giây</item>
     </plurals>
     <string name="pause_music_when_media_is_muted">Tạm dừng khi tắt tiếng phương tiện</string>
     <string name="pause_music_when_media_is_muted_desc">Tạm dừng phát khi âm lượng phương tiện của thiết bị bị tắt tiếng. Ứng dụng tiếp tục phát khi âm lượng được khôi phục.</string>
@@ -1609,7 +1609,7 @@
     <string name="kick_user">Mời ra</string>
     <string name="listen_together_blocked_users">Người dùng đã chặn</string>
     <plurals name="listen_together_blocked_users_count">
-        <item quantity="one">Đã chặn %1$d người dùng</item>
+        <item quantity="other">Đã chặn %1$d người dùng</item>
     </plurals>
     <string name="listen_together_no_blocked_users">Không có người dùng nào bị chặn</string>
     <string name="unblock">Bỏ chặn</string>
@@ -1699,7 +1699,7 @@
     <string name="spotify_import_error_no_matched_songs">Không thể khớp bài hát nào từ danh sách phát này.</string>
     <string name="spotify_import_error_import_failed">Nhập danh sách phát Spotify thất bại.</string>
     <plurals name="spotify_import_skipped_playlists">
-        <item quantity="one">Đã bỏ qua %1$d danh sách phát Spotify không có bài hát nào nhập được.</item>
+        <item quantity="other">Đã bỏ qua %1$d danh sách phát Spotify không có bài hát nào nhập được.</item>
     </plurals>
     <string name="spotify_import_imported_all">Đã nhập %1$d danh sách phát Spotify với %2$d bài hát.</string>
     <string name="spotify_import_imported_partial">Đã nhập %1$d/%2$d danh sách phát với %3$d bài hát. %4$d thất bại.</string>
@@ -1835,7 +1835,7 @@
     <string name="error">Lỗi</string>
     <string name="start">Bắt đầu</string>
     <plurals name="remove_songs_from_device_confirm">
-        <item quantity="one">Xóa %1$d bài hát khỏi thiết bị này?</item>
+        <item quantity="other">Xóa %1$d bài hát khỏi thiết bị này?</item>
     </plurals>
     <string name="server_logs">Nhật ký máy chủ</string>
     <string name="server_logs_desc">Nhật ký gỡ lỗi và kết nối</string>
@@ -1953,10 +1953,10 @@
     <string name="technical_information">Thông tin kỹ thuật</string>
     <string name="song_count_with_hidden">%1$s, %2$s</string>
     <plurals name="n_hidden_song">
-        <item quantity="one">Đã ẩn %1$d bài hát</item>
+        <item quantity="other">Đã ẩn %1$d bài hát</item>
     </plurals>
     <plurals name="n_song">
-        <item quantity="one">%1$d bài hát</item>
+        <item quantity="other">%1$d bài hát</item>
     </plurals>
     <string name="app_data">Dữ liệu ứng dụng</string>
     <string name="backup_picker_title">Khôi phục bản sao lưu Metrolist</string>
@@ -2015,10 +2015,10 @@
     <string name="podcast_actions">Hành động với podcast</string>
     <string name="no_episode_description">Không có mô tả cho tập này.</string>
     <plurals name="episode_duration_hours">
-        <item quantity="one">%1$d giờ</item>
+        <item quantity="other">%1$d giờ</item>
     </plurals>
     <plurals name="episode_duration_minutes">
-        <item quantity="one">%1$d phút</item>
+        <item quantity="other">%1$d phút</item>
     </plurals>
     <string name="tray_unknown">Không rõ</string>
     <string name="tray_unknown_title">Tiêu đề không rõ</string>
@@ -2268,13 +2268,12 @@
     <string name="lyrics_offset_later">Muộn hơn %1$d ms</string>
     <string name="lyrics_offset_in_sync">Đồng bộ</string>
     <plurals name="import_review_playlists">
-        <item quantity="one">Xem lại các danh sách phát từ %1$s</item>
+        <item quantity="other">Xem lại các danh sách phát từ %1$s</item>
     </plurals>
     <plurals name="import_playlists">
-        <item quantity="one">Nhập danh sách phát</item>
+        <item quantity="other">Nhập danh sách phát</item>
     </plurals>
     <plurals name="import_playlists_notice">
-        <item quantity="one">Đang nhập %1$s từ %2$d danh sách phát. Quá trình nhập sẽ chạy nền và thông báo khi hoàn tất.</item>
         <item quantity="other">Đang nhập %1$s từ %2$d danh sách phát. Quá trình nhập sẽ chạy nền và thông báo khi hoàn tất.</item>
     </plurals>
     <string name="settings_storage_summary">Đã dùng %1$s • Còn trống %2$s</string>
@@ -2506,11 +2505,7 @@
     <string name="ai_setup_key_limits">Xem lại giới hạn khóa</string>
     <string name="search_episodes">Tìm kiếm tập</string>
     <plurals name="days">
-        <item quantity="zero">%1$d يوم</item>
-        <item quantity="one">%1$d ngày</item>
-        <item quantity="two">%1$d ימים</item>
-        <item quantity="few">%1$d дні</item>
-        <item quantity="many">%1$d днів</item>
+        <item quantity="other">%1$d ngày</item>
     </plurals>
     <string name="duration_three_units">%1$s, %2$s, %3$s</string>
     <string name="matugen_colors_description">Sử dụng bảng màu hình nền mà Matugen ghi vào ~/.config/metrolist/matugen.properties</string>

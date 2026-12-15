@@ -1284,11 +1284,6 @@
     <string name="menu_miniplayer">Pemain mini</string>
     <string name="import_connect_tidal_account">Log masuk dengan akaun Tidal</string>
     <plurals name="spotify_playlist_track_count">
-        <item quantity="zero">%1$d مقطع</item>
-        <item quantity="one">%1$d spor</item>
-        <item quantity="two">%1$d skladbi</item>
-        <item quantity="few">%1$d kūriniai</item>
-        <item quantity="many">%1$d треків</item>
         <item quantity="other">%1$d trek</item>
     </plurals>
     <string name="lyrics_offset_in_sync">Segerak</string>
@@ -1385,11 +1380,6 @@
     <string name="settings_home_sections_description">Pilih bahagian yang dipaparkan pada halaman utama</string>
     <string name="album_art">Kulit album</string>
     <plurals name="queued_downloads">
-        <item quantity="zero">تمت إضافة %1$d تنزيل إلى قائمة الانتظار</item>
-        <item quantity="one">La %1$d nedlasting i kø</item>
-        <item quantity="two">V čakalno vrsto sta dodana %1$d prenosa</item>
-        <item quantity="few">Į eilę įtraukti %1$d atsisiuntimai</item>
-        <item quantity="many">%1$d transferências em fila</item>
         <item quantity="other">%1$d muat turun dimasukkan dalam giliran</item>
     </plurals>
     <string name="import_provider_spotify_desc">Sambungkan akaun anda atau tampal pautan Spotify</string>
@@ -1415,11 +1405,6 @@
     <string name="tempo_pitch_preset_name">Nama pratetap</string>
     <string name="ready_to_start_login">Sedia untuk memulakan log masuk.</string>
     <plurals name="listen_together_blocked_users_count">
-        <item quantity="zero">لا يوجد مستخدمون محظورون</item>
-        <item quantity="one">%1$d brukar blokkert</item>
-        <item quantity="two">Blokirana sta %1$d uporabnika</item>
-        <item quantity="few">Užblokuoti %1$d naudotojai</item>
-        <item quantity="many">%1$d utilizadores bloqueados</item>
         <item quantity="other">%1$d pengguna disekat</item>
     </plurals>
     <string name="menu_file">Fail</string>
@@ -1470,22 +1455,12 @@
     <string name="backup_picker_title">Pulihkan sandaran Metrolist</string>
     <string name="cache_size_warning_message">Had cache baharu lebih kecil daripada penggunaan semasa (%1$s). Aplikasi mungkin mengalih keluar beberapa fail daripada %2$s untuk mematuhi had baharu. Teruskan?</string>
     <plurals name="removed_songs_from_playlist">
-        <item quantity="zero">تمت إزالة %1$d أغنية من قائمة التشغيل</item>
-        <item quantity="one">Fjerna %1$d song frå spelelista</item>
-        <item quantity="two">S seznama predvajanja sta odstranjeni %1$d skladbi</item>
-        <item quantity="few">Iš grojaraščio pašalintos %1$d dainos</item>
-        <item quantity="many">Foram removidas %1$d músicas da lista de reprodução</item>
         <item quantity="other">%1$d lagu dikeluarkan daripada senarai main</item>
     </plurals>
     <string name="device_connect_device_type_desktop">Desktop</string>
     <string name="blocked_songs_desc">Pulihkan lagu yang anda tidak suka atau sekat</string>
     <string name="listen_together_error">Ralat sambungan</string>
     <plurals name="removed_downloads">
-        <item quantity="zero">تمت إزالة %1$d تنزيل</item>
-        <item quantity="one">Fjerna %1$d nedlasting</item>
-        <item quantity="two">Odstranjena sta %1$d prenosa</item>
-        <item quantity="few">Pašalinti %1$d atsisiuntimai</item>
-        <item quantity="many">%1$d transferências removidas</item>
         <item quantity="other">%1$d muat turun dialih keluar</item>
     </plurals>
     <string name="lyrics_editor_sync">Sisipkan cap masa pada kedudukan main balik semasa</string>
@@ -1577,11 +1552,6 @@
     <string name="listen_together_server_name">Nama pelayan</string>
     <string name="lyrics_plus_lighter_desc">Cerahkan lirik dengan adunan plus-lighter pada latar belakang cecair</string>
     <plurals name="playlist_import_success">
-        <item quantity="zero">لم يُستورد أي مقطع</item>
-        <item quantity="one">Importerte %1$d spor</item>
-        <item quantity="two">Uvoženi sta %1$d skladbi</item>
-        <item quantity="few">Importuoti %1$d kūriniai</item>
-        <item quantity="many">Імпортовано %1$d треків</item>
         <item quantity="other">%1$d trek diimport</item>
     </plurals>
     <string name="statistics_share">Kongsi statistik pendengaran</string>
@@ -1607,11 +1577,6 @@
     <string name="restore">Pulihkan</string>
     <string name="discord_sign_in_unavailable">Log masuk Discord tidak tersedia</string>
     <plurals name="import_review_playlists">
-        <item quantity="zero">مراجعة قوائم التشغيل من %1$s</item>
-        <item quantity="one">Sjå gjennom spelelista frå %1$s</item>
-        <item quantity="two">Preglej seznama predvajanja iz storitve %1$s</item>
-        <item quantity="few">Peržiūrėti „%1$s“ grojaraščius</item>
-        <item quantity="many">Rever as listas de reprodução de %1$s</item>
         <item quantity="other">Semak senarai main %1$s</item>
     </plurals>
     <string name="copy">Salin</string>
@@ -1706,19 +1671,9 @@
     <string name="statistics_date_range">%1$s – %2$s</string>
     <string name="import_default_imported_playlist_title">Senarai main yang diimport</string>
     <plurals name="added_songs_to_playlist">
-        <item quantity="zero">تمت إضافة %1$d أغنية إلى %2$s</item>
-        <item quantity="one">La til %1$d song i %2$s</item>
-        <item quantity="two">Na seznam %2$s sta dodani %1$d skladbi</item>
-        <item quantity="few">Į „%2$s“ pridėtos %1$d dainos</item>
-        <item quantity="many">Foram adicionadas %1$d músicas a %2$s</item>
         <item quantity="other">%1$d lagu ditambahkan pada %2$s</item>
     </plurals>
     <plurals name="statistics_tracks">
-        <item quantity="zero">%1$d مقطع</item>
-        <item quantity="one">%1$d spor</item>
-        <item quantity="two">%1$d skladbi</item>
-        <item quantity="few">%1$d kūriniai</item>
-        <item quantity="many">%1$d faixas</item>
         <item quantity="other">%1$d trek</item>
     </plurals>
     <string name="menu_select_all">Pilih semua</string>
@@ -1742,11 +1697,6 @@
     <string name="audio_track_playback_params">Pemprosesan audio perkakasan</string>
     <string name="artist_type">Artis</string>
     <plurals name="history_minutes_ago">
-        <item quantity="zero">منذ %1$d دقيقة</item>
-        <item quantity="one">for %1$d minutt sidan</item>
-        <item quantity="two">pred %1$d min</item>
-        <item quantity="few">Prieš %1$d min.</item>
-        <item quantity="many">Há %1$d minutos</item>
         <item quantity="other">%1$d min lalu</item>
     </plurals>
     <string name="show_again">Papar semula</string>
@@ -1764,11 +1714,6 @@
     <string name="recognition_match_found">Padanan ditemukan</string>
     <string name="density_large">Besar (125%)</string>
     <plurals name="remove_songs_from_device_confirm">
-        <item quantity="zero">هل تريد إزالة %1$d أغنية من هذا الجهاز؟</item>
-        <item quantity="one">Fjerne %1$d song frå denne eininga?</item>
-        <item quantity="two">Želite iz te naprave odstraniti %1$d skladbi?</item>
-        <item quantity="few">Pašalinti %1$d dainas iš šio įrenginio?</item>
-        <item quantity="many">Remover %1$d músicas deste dispositivo?</item>
         <item quantity="other">Alih keluar %1$d lagu daripada peranti ini?</item>
     </plurals>
     <string name="hide_recent_searches">Sembunyikan “Daripada carian terkini”</string>
@@ -1809,11 +1754,6 @@
     <string name="varispeed_description">Pautkan pic dengan kelajuan main balik supaya bunyi berubah seperti pita yang dipercepat atau diperlahankan</string>
     <string name="settings_artist_banner_source">Sumber sepanduk artis</string>
     <plurals name="listen_together_add_tracks_to_queue">
-        <item quantity="zero">أضف %1$d مقطع إلى قائمة انتظار الغرفة أو استبدل قائمة الانتظار الحالية.</item>
-        <item quantity="one">Legg til %1$d spor i romkøen eller erstatt den gjeldande køen.</item>
-        <item quantity="two">Dodajte %1$d skladbi v čakalno vrsto sobe ali zamenjajte trenutno čakalno vrsto.</item>
-        <item quantity="few">Pridėkite %1$d kūrinius į kambario eilę arba pakeiskite dabartinę eilę.</item>
-        <item quantity="many">Adicionar %1$d faixas à fila da sala ou substituir a fila atual.</item>
         <item quantity="other">Tambahkan %1$d trek pada giliran bilik atau gantikan giliran semasa.</item>
     </plurals>
     <string name="cast_no_media">Pilih lagu sebelum menghantar media.</string>
@@ -1821,19 +1761,9 @@
     <string name="import_amazon_music_session_sign_in">Log masuk dengan akaun Amazon anda dalam tetingkap di atas untuk meneruskan.</string>
     <string name="menu_play_next">Main selepas ini</string>
     <plurals name="listen_together_suggest_tracks_to_host">
-        <item quantity="zero">اقترح %1$d مقطع على المضيف. وحده المضيف يستطيع استبدال قائمة انتظار الغرفة.</item>
-        <item quantity="one">Føreslå %1$d spor for verten. Berre verten kan erstatte romkøen.</item>
-        <item quantity="two">Gostitelju predlagajte %1$d skladbi. Samo gostitelj lahko zamenja čakalno vrsto sobe.</item>
-        <item quantity="few">Pasiūlykite šeimininkui %1$d kūrinius. Tik šeimininkas gali pakeisti kambario eilę.</item>
-        <item quantity="many">Sugerir %1$d faixas ao anfitrião. Só o anfitrião pode substituir a fila da sala.</item>
         <item quantity="other">Cadangkan %1$d trek kepada hos. Hanya hos boleh menggantikan giliran bilik.</item>
     </plurals>
     <plurals name="history_hours_ago">
-        <item quantity="zero">منذ %1$d ساعة</item>
-        <item quantity="one">for %1$d time sidan</item>
-        <item quantity="two">pred %1$d h</item>
-        <item quantity="few">Prieš %1$d val.</item>
-        <item quantity="many">Há %1$d horas</item>
         <item quantity="other">%1$d jam lalu</item>
     </plurals>
     <string name="selected">Dipilih</string>
@@ -1858,19 +1788,9 @@
     <string name="ai_deepl_formality">Tahap formaliti</string>
     <string name="shortcuts_navigation_interface">Navigasi dan antara muka</string>
     <plurals name="removed_from_queue">
-        <item quantity="zero">تمت إزالة %1$d أغنية من قائمة الانتظار</item>
-        <item quantity="one">Fjerna %1$d song frå køen</item>
-        <item quantity="two">Iz čakalne vrste sta odstranjeni %1$d skladbi</item>
-        <item quantity="few">Iš eilės pašalintos %1$d dainos</item>
-        <item quantity="many">Foram removidas %1$d músicas da fila</item>
         <item quantity="other">%1$d lagu dikeluarkan daripada giliran</item>
     </plurals>
     <plurals name="spotify_playlist_count">
-        <item quantity="zero">%1$d قائمة تشغيل</item>
-        <item quantity="one">%1$d speleliste</item>
-        <item quantity="two">%1$d seznama predvajanja</item>
-        <item quantity="few">%1$d grojaraščiai</item>
-        <item quantity="many">%1$d плейлистів</item>
         <item quantity="other">%1$d senarai main</item>
     </plurals>
     <string name="choose_cover_image">Pilih imej</string>
@@ -1957,11 +1877,6 @@
     <string name="update_not_published_stable">Kemas kini yang dipilih bukan keluaran stabil yang telah diterbitkan</string>
     <string name="listen_together_sync_volume_desc">Kelantangan tetamu mengikut tahap kelantangan hos</string>
     <plurals name="import_playlists">
-        <item quantity="zero">استيراد قوائم التشغيل</item>
-        <item quantity="one">Importer speleliste</item>
-        <item quantity="two">Uvozi seznama predvajanja</item>
-        <item quantity="few">Importuoti grojaraščius</item>
-        <item quantity="many">Importar listas de reprodução</item>
         <item quantity="other">Import senarai main</item>
     </plurals>
     <string name="suggest_to_host">Cadangkan kepada hos</string>
@@ -2013,11 +1928,6 @@
     <string name="menu_repeat">Ulang</string>
     <string name="lyrics_editor_import">Import/Tampal JSON atau LRC</string>
     <plurals name="history_days_ago">
-        <item quantity="zero">منذ %1$d يوم</item>
-        <item quantity="one">for %1$d dag sidan</item>
-        <item quantity="two">pred %1$d dnevoma</item>
-        <item quantity="few">Prieš %1$d d.</item>
-        <item quantity="many">Há %1$d dias</item>
         <item quantity="other">%1$d hari lalu</item>
     </plurals>
     <string name="video_type">Video</string>
@@ -2065,11 +1975,6 @@
     <string name="tempo_pitch_increase">Tambah %1$s</string>
     <string name="copy_url_at_current_time">Salin URL pada masa semasa</string>
     <plurals name="spotify_selected_playlist_count">
-        <item quantity="zero">لم تُحدّد أي قائمة تشغيل</item>
-        <item quantity="one">%1$d speleliste vald</item>
-        <item quantity="two">Izbrana sta %1$d seznama predvajanja</item>
-        <item quantity="few">Pasirinkti %1$d grojaraščiai</item>
-        <item quantity="many">Вибрано %1$d плейлистів</item>
         <item quantity="other">%1$d senarai main dipilih</item>
     </plurals>
     <string name="thumbnail">Gambar kecil</string>
@@ -2087,11 +1992,6 @@
     <string name="settings_theme_color">Warna tema</string>
     <string name="lyrics_progressive_blur_description">Kaburkan baris secara beransur-ansur ke arah tepi dan kekalkan kejelasan baris aktif</string>
     <plurals name="equalizer_profile_count">
-        <item quantity="zero">%1$d ملف إعدادات</item>
-        <item quantity="one">%1$d profil</item>
-        <item quantity="two">%1$d profila</item>
-        <item quantity="few">%1$d profiliai</item>
-        <item quantity="many">%1$d perfis</item>
         <item quantity="other">%1$d profil</item>
     </plurals>
     <string name="uploaded_songs_subtitle">Lagu yang anda muat naik ke YouTube Music</string>
@@ -2112,10 +2012,6 @@
     <string name="lyrics_share_text_size">Saiz teks: %1$d%</string>
     <string name="spotify_import_create_new_local_playlist">Cipta senarai main setempat baharu</string>
     <plurals name="import_playlists_notice">
-        <item quantity="one">Importerer %1$s frå éi speleliste. Importen køyrer i bakgrunnen. Du får beskjed når han er ferdig.</item>
-        <item quantity="two">ייבוא %1$s מ־%2$d פלייליסטים. הייבוא יתבצע ברקע ובסיומו תתקבל התראה.</item>
-        <item quantity="few">Prebieha import z %2$d playlistov (%1$s). Import prebehne na pozadí a po jeho dokončení dostanete upozornenie.</item>
-        <item quantity="many">Metrolist importará %1$s de %2$d listas de reproducción en segundo plano. Recibirás una notificación al finalizar.</item>
         <item quantity="other">Mengimport %1$s daripada %2$d senarai main. Import akan berjalan di latar belakang dan anda akan menerima pemberitahuan apabila selesai.</item>
     </plurals>
     <string name="kick_user">Keluarkan</string>
@@ -2128,20 +2024,10 @@
     <string name="settings_playback_speed_locked_listen_together">Kelajuan main balik ditetapkan semasa menggunakan Dengar Bersama</string>
     <string name="ai_translation_failed_incomplete">Terjemahan AI gagal: respons tidak lengkap</string>
     <plurals name="n_hidden_song">
-        <item quantity="zero">لا توجد أغانٍ مخفية</item>
-        <item quantity="one">%1$d gøymd</item>
-        <item quantity="two">%1$d skriti</item>
-        <item quantity="few">Paslėpta: %1$d</item>
-        <item quantity="many">%1$d ocultas</item>
         <item quantity="other">%1$d disembunyikan</item>
     </plurals>
     <string name="crossfade_gapless">Nyahaktifkan untuk album tanpa sela</string>
     <plurals name="n_song">
-        <item quantity="zero">%1$d أغنية</item>
-        <item quantity="one">%1$d song</item>
-        <item quantity="two">%1$d skladbi</item>
-        <item quantity="few">%1$d dainos</item>
-        <item quantity="many">%1$d músicas</item>
         <item quantity="other">%1$d lagu</item>
     </plurals>
     <string name="no_lyrics_for_this_track">Tiada lirik untuk trek ini</string>
@@ -2221,11 +2107,6 @@
     <string name="menu_copy_link">Salin pautan</string>
     <string name="device_connect_pair_code_accessibility">Kod penggandingan: %1$s</string>
     <plurals name="spotify_import_skipped_playlists">
-        <item quantity="zero">تم تخطي %1$d قائمة تشغيل من Spotify لعدم وجود أغانٍ قابلة للاستيراد.</item>
-        <item quantity="one">Hoppa over %1$d Spotify-speleliste utan songar som kunne importerast.</item>
-        <item quantity="two">Preskočena sta %1$d seznama predvajanja iz storitve Spotify brez skladb, ki bi jih bilo mogoče uvoziti.</item>
-        <item quantity="few">Praleisti %1$d „Spotify“ grojaraščiai, kuriuose nebuvo importuotinų dainų.</item>
-        <item quantity="many">Foram ignoradas %1$d listas de reprodução do Spotify sem músicas para importar.</item>
         <item quantity="other">%1$d senarai main Spotify dilangkau kerana tiada lagu yang boleh diimport.</item>
     </plurals>
     <string name="ai_setup_key_hint">Log masuk semula ke OpenRouter untuk menggantikan kunci yang tidak sah atau tamat tempoh, kemudian cuba lagi.</string>
@@ -2274,11 +2155,6 @@
     <string name="import_paste_deezer_link">Tampal pautan Deezer</string>
     <string name="menu_remove_download">Buang muat turun</string>
     <plurals name="n_track">
-        <item quantity="zero">%1$d مقطع</item>
-        <item quantity="one">%1$d spor</item>
-        <item quantity="two">%1$d skladbi</item>
-        <item quantity="few">%1$d kūriniai</item>
-        <item quantity="many">%1$d faixas</item>
         <item quantity="other">%1$d trek</item>
     </plurals>
     <string name="refresh_home">Muat semula Utama</string>
@@ -2320,11 +2196,6 @@
     <string name="join_room">Sertai bilik</string>
     <string name="clear_search">Kosongkan carian</string>
     <plurals name="listening_times">
-        <item quantity="zero">%1$s مرة</item>
-        <item quantity="one">%1$s gong</item>
-        <item quantity="two">%1$s-krat</item>
-        <item quantity="few">%1$s kartus</item>
-        <item quantity="many">%1$s vezes</item>
         <item quantity="other">%1$s kali</item>
     </plurals>
     <string name="enable_song_cache">Cache lagu</string>
@@ -2351,11 +2222,6 @@
     <string name="playback_error_no_playable_stream">Tiada strim audio yang boleh dimainkan ditemukan.</string>
     <string name="playback_error_explicit_signed_in">Trek dengan kandungan eksplisit ini tidak boleh dimainkan dalam sesi YouTube semasa.</string>
     <plurals name="queued_songs">
-        <item quantity="zero">الأغاني المضافة إلى قائمة الانتظار: %1$d/%2$d</item>
-        <item quantity="one">La %1$d/%2$d song i kø</item>
-        <item quantity="two">Skladbe, dodane v čakalno vrsto: %1$d/%2$d</item>
-        <item quantity="few">Į eilę įtraukta dainų: %1$d/%2$d</item>
-        <item quantity="many">%1$d/%2$d músicas na fila</item>
         <item quantity="other">%1$d/%2$d lagu dimasukkan dalam giliran</item>
     </plurals>
     <string name="offset">Ofset</string>
@@ -2380,11 +2246,6 @@
     <string name="varispeed">Kelajuan berubah</string>
     <string name="menu_add_to_queue">Tambah pada giliran</string>
     <plurals name="blocked_artists_count">
-        <item quantity="zero">لا يوجد فنانون محظورون</item>
-        <item quantity="one">%1$d artist blokkert</item>
-        <item quantity="two">Blokirana sta %1$d izvajalca</item>
-        <item quantity="few">Užblokuoti %1$d atlikėjai</item>
-        <item quantity="many">Заблоковано %1$d виконавців</item>
         <item quantity="other">%1$d artis disekat</item>
     </plurals>
     <string name="song_liked">Anda menyukai lagu ini</string>
@@ -2411,11 +2272,6 @@
     <string name="sleep_timer_hour">Jam</string>
     <string name="video_stats_render_latency">Kependaman pemaparan</string>
     <plurals name="stored_remove_selected_title">
-        <item quantity="zero">هل تريد إزالة %1$d أغنية من هذا الجهاز؟</item>
-        <item quantity="one">Fjerne %1$d song frå denne eininga?</item>
-        <item quantity="two">Želite iz te naprave odstraniti %1$d skladbi?</item>
-        <item quantity="few">Pašalinti %1$d dainas iš šio įrenginio?</item>
-        <item quantity="many">Remover %1$d músicas desse dispositivo?</item>
         <item quantity="other">Alih keluar %1$d lagu daripada peranti ini?</item>
     </plurals>
     <string name="account_webview_remove_failed">Profil log masuk WebView tidak dapat dialih keluar.</string>
@@ -2522,11 +2378,6 @@
     <string name="import_error_empty_input">Input tidak boleh kosong</string>
     <string name="stored_remove_selected_message">Fail audio tersimpan yang dipilih akan dipadamkan.</string>
     <plurals name="history_delete_items_title">
-        <item quantity="zero">هل تريد حذف %1$d عنصر من السجل؟</item>
-        <item quantity="one">Slette %1$d oppføring frå historikken?</item>
-        <item quantity="two">Želite izbrisati %1$d elementa iz zgodovine?</item>
-        <item quantity="few">Ištrinti %1$d istorijos įrašus?</item>
-        <item quantity="many">Eliminar %1$d itens do histórico?</item>
         <item quantity="other">Padam %1$d item sejarah?</item>
     </plurals>
     <string name="updates_nightly_builds">Binaan Nightly</string>
@@ -2570,11 +2421,6 @@
     <string name="sign_in">Log masuk</string>
     <string name="search_episodes">Cari episod</string>
     <plurals name="days">
-        <item quantity="zero">%1$d يوم</item>
-        <item quantity="one">%1$d dag</item>
-        <item quantity="two">%1$d dneva</item>
-        <item quantity="few">%1$d dienos</item>
-        <item quantity="many">%1$d de dies</item>
         <item quantity="other">%1$d hari</item>
     </plurals>
     <string name="duration_three_units">%1$s, %2$s, %3$s</string>
@@ -2601,11 +2447,6 @@
     <string name="charts">Carta</string>
     <string name="background_color">Warna latar belakang</string>
     <plurals name="n_time">
-        <item quantity="zero">%1$d مرة</item>
-        <item quantity="one">%1$d gong</item>
-        <item quantity="two">%1$d-krat</item>
-        <item quantity="few">%1$d kartai</item>
-        <item quantity="many">%1$d vezes</item>
         <item quantity="other">%1$d kali</item>
     </plurals>
     <string name="select">Pilih</string>
@@ -2806,19 +2647,9 @@
     <string name="song_share_link_description">song.link membuka halaman yang memaparkan lagu ini pada perkhidmatan muzik lain. Pautan dengan cap masa dan episod podcast sentiasa menggunakan YouTube Music.</string>
     <string name="library_albums_liked_empty">Tiada album yang disukai. Pilih Pustaka untuk melihat album bagi lagu dalam pustaka anda.</string>
     <plurals name="hours">
-        <item quantity="zero">%1$d ساعة</item>
-        <item quantity="one">%1$d time</item>
-        <item quantity="two">%1$d uri</item>
-        <item quantity="few">%1$d valandos</item>
-        <item quantity="many">%1$d horas</item>
         <item quantity="other">%1$d jam</item>
     </plurals>
     <plurals name="minutes">
-        <item quantity="zero">%1$d دقيقة</item>
-        <item quantity="one">%1$d minutt</item>
-        <item quantity="two">%1$d minuti</item>
-        <item quantity="few">%1$d minutės</item>
-        <item quantity="many">%1$d minutos</item>
         <item quantity="other">%1$d minit</item>
     </plurals>
     <string name="seek_feedback_seconds">%1$d s</string>
@@ -2829,11 +2660,6 @@
     <string name="dislikes">Tanda tidak suka (anggaran Return YouTube Dislike)</string>
     <string name="artist_metadata_pair">%1$s • %2$s</string>
     <plurals name="seconds">
-        <item quantity="zero">%1$d ثانية</item>
-        <item quantity="one">%1$d sekund</item>
-        <item quantity="two">%1$d sekundi</item>
-        <item quantity="few">%1$d sekundės</item>
-        <item quantity="many">%1$d segundos</item>
         <item quantity="other">%1$d saat</item>
     </plurals>
     <string name="resume_on_bluetooth_connect">Sambung semula apabila Bluetooth disambungkan</string>
@@ -2885,19 +2711,9 @@
     <string name="lastfm_session_expired_description">Sesi log masuk Last.fm anda tidak lagi sah. Rekod main balik disimpan dan akan dihantar selepas anda log masuk.</string>
     <string name="cached_songs_subtitle">%1$s MB disimpan dalam cache semasa penstriman</string>
     <plurals name="episode_duration_hours">
-        <item quantity="zero">%1$d س</item>
-        <item quantity="one">%1$d t</item>
-        <item quantity="two">%1$d h</item>
-        <item quantity="few">%1$d val.</item>
-        <item quantity="many">%1$d h</item>
         <item quantity="other">%1$d jam</item>
     </plurals>
     <plurals name="episode_duration_minutes">
-        <item quantity="zero">%1$d د</item>
-        <item quantity="one">%1$d min</item>
-        <item quantity="two">%1$d min</item>
-        <item quantity="few">%1$d min.</item>
-        <item quantity="many">%1$d min</item>
         <item quantity="other">%1$d min</item>
     </plurals>
     <string name="desktop_show_taskbar_progress">Papar kemajuan main balik pada bar tugas</string>

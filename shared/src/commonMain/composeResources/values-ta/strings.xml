@@ -2360,20 +2360,14 @@
     <string name="recently_played">சமீபத்தில் இயக்கியவை</string>
     <plurals name="download_notification_progress">
         <item quantity="one">%2$d பாடலில் %1$d பதிவிறங்கியது, %3$d தோல்வியடைந்தது</item>
-        <item quantity="two">שירים שהורדו: %1$d מתוך %2$d, הורדות שנכשלו: %3$d</item>
-        <item quantity="few">Preuzeto pjesama: %1$d od %2$d. Neuspješno: %3$d</item>
         <item quantity="other">%2$d பாடல்களில் %1$d பதிவிறங்கின, %3$d தோல்வியடைந்தன</item>
     </plurals>
     <plurals name="downloads_failed_banner">
         <item quantity="one">%1$d பதிவிறக்கம் தோல்வியடைந்தது</item>
-        <item quantity="two">%1$d הורדות נכשלו</item>
-        <item quantity="few">%1$d neuspjela preuzimanja</item>
         <item quantity="other">%1$d பதிவிறக்கங்கள் தோல்வியடைந்தன</item>
     </plurals>
     <plurals name="download_queue_pending">
         <item quantity="one">பதிவிறக்க வரிசையில் %1$d பாடல்</item>
-        <item quantity="two">%1$d שירים בתור ההורדות</item>
-        <item quantity="few">%1$d pjesme u redu za preuzimanje</item>
         <item quantity="other">பதிவிறக்க வரிசையில் %1$d பாடல்கள்</item>
     </plurals>
     <string name="download_cancel_all_confirmation">வரிசையிலுள்ள எல்லாப் பதிவிறக்கங்களையும் ரத்துசெய்யவா? முடிந்த பதிவிறக்கங்கள் அப்படியே இருக்கும்.</string>
@@ -2405,11 +2399,7 @@
     <string name="stopping_at_end_of_playlist">பாடல் பட்டியலின் முடிவில் நிற்கும்</string>
     <string name="external_activity_unavailable">இந்தச் செயலைத் திறக்கச் செயலி இல்லை அல்லது அணுகல் மறுக்கப்பட்டது.</string>
     <plurals name="queue_track_count_duration">
-        <item quantity="zero">%1$d مقطع · %2$s</item>
         <item quantity="one">%1$d பாடல் · %2$s</item>
-        <item quantity="two">%1$d רצועות · %2$s</item>
-        <item quantity="few">%1$d pjesme · %2$s</item>
-        <item quantity="many">%1$d مقطعًا · %2$s</item>
         <item quantity="other">%1$d பாடல்கள் · %2$s</item>
     </plurals>
     <string name="classic_recommendations">பழைய பரிந்துரை முறை</string>
@@ -2458,11 +2448,7 @@
     <string name="lyrics_active_line_above_artwork">அட்டைப்படத்துக்கு மேல் பாடல் வரிகள்</string>
     <string name="lyrics_active_line_above_artwork_desc">தற்போதைய வரியை ஆல்பம் அட்டையின் கீழே காட்டாமல் மேலே காட்டு</string>
     <plurals name="blocked_artists_count">
-        <item quantity="zero">لا يوجد فنانون محظورون</item>
         <item quantity="one">%1$d கலைஞர் தடுக்கப்பட்டார்</item>
-        <item quantity="two">%1$d אמנים חסומים</item>
-        <item quantity="few">%1$d blokirana izvođača</item>
-        <item quantity="many">تم حظر %1$d فنانًا</item>
         <item quantity="other">%1$d கலைஞர்கள் தடுக்கப்பட்டனர்</item>
     </plurals>
     <string name="android_auto_show_tracks">பாடல்களைக் காட்டு</string>
@@ -2481,35 +2467,19 @@
     <string name="resume_on_open_nothing">எதுவும் செய்யாதே</string>
     <string name="resume_on_open_continue">செயலியைத் திறந்ததும் தொடர்க</string>
     <plurals name="spotify_selected_playlist_count">
-        <item quantity="zero">لم تُحدّد أي قائمة تشغيل</item>
         <item quantity="one">%1$d பாடல் பட்டியல் தேர்ந்தெடுக்கப்பட்டது</item>
-        <item quantity="two">נבחרו %1$d פלייליסטים</item>
-        <item quantity="few">Odabrane su %1$d playliste</item>
-        <item quantity="many">تم تحديد %1$d قائمة تشغيل</item>
         <item quantity="other">%1$d பாடல் பட்டியல்கள் தேர்ந்தெடுக்கப்பட்டன</item>
     </plurals>
     <plurals name="spotify_playlist_count">
-        <item quantity="zero">%1$d قائمة تشغيل</item>
         <item quantity="one">%1$d பாடல் பட்டியல்</item>
-        <item quantity="two">%1$d פלייליסטים</item>
-        <item quantity="few">%1$d playliste</item>
-        <item quantity="many">%1$d قائمة تشغيل</item>
         <item quantity="other">%1$d பாடல் பட்டியல்கள்</item>
     </plurals>
     <plurals name="spotify_playlist_track_count">
-        <item quantity="zero">%1$d مقطع</item>
         <item quantity="one">%1$d பாடல்</item>
-        <item quantity="two">%1$d רצועות</item>
-        <item quantity="few">%1$d pjesme</item>
-        <item quantity="many">%1$d مقطعًا</item>
         <item quantity="other">%1$d பாடல்கள்</item>
     </plurals>
     <plurals name="playlist_import_success">
-        <item quantity="zero">لم يُستورد أي مقطع</item>
         <item quantity="one">%1$d பாடல் இறக்குமதியானது</item>
-        <item quantity="two">יובאו %1$d רצועות</item>
-        <item quantity="few">Uvezene su %1$d pjesme</item>
-        <item quantity="many">تم استيراد %1$d مقطعًا</item>
         <item quantity="other">%1$d பாடல்கள் இறக்குமதியாகின</item>
     </plurals>
     <string name="automatic_backup">தானியங்கு காப்புப்பிரதி</string>
@@ -2570,11 +2540,7 @@
     <string name="block_ai_slop_artists_desc">திரையில் தெரியும் பாடல்களை YouTube Music மூலம் சரிபார்த்து AI உருவாக்கியதாகக் குறித்தவற்றை மறை. Override92/AiSList இல் உள்ள கலைஞர்களையும் மறை. CC BY-NC 4.0 பட்டியல் தினமும் புதுப்பிக்கப்படும். இணையமின்றியும் செயல்படும்.</string>
     <string name="slider_standard_buffered">இடையகத்துடன் நிலையானது</string>
     <plurals name="equalizer_profile_count">
-        <item quantity="zero">%1$d ملف إعدادات</item>
         <item quantity="one">%1$d சுயவிவரம்</item>
-        <item quantity="two">%1$d פרופילים</item>
-        <item quantity="few">%1$d profila</item>
-        <item quantity="many">%1$d ملف إعدادات</item>
         <item quantity="other">%1$d சுயவிவரங்கள்</item>
     </plurals>
     <string name="monochrome_player_controls">ஒரே நிற இசைப்பான் கட்டுப்பாடுகள்</string>
@@ -2612,163 +2578,83 @@
     <string name="song_share_link_description">பிற இசைச் சேவைகளில் பாடல் உள்ள பக்கத்தை song.link திறக்கும். நேரக்குறி உள்ள இணைப்புகளும் பாட்காஸ்ட் அத்தியாயங்களும் எப்போதும் YouTube Music ஐப் பயன்படுத்தும்.</string>
     <string name="library_albums_liked_empty">விரும்பிய ஆல்பங்கள் இல்லை. நூலகப் பாடல்களின் ஆல்பங்களைக் காண “நூலகம்” என்பதைத் தேர்ந்தெடுக்கவும்.</string>
     <plurals name="added_songs_to_playlist">
-        <item quantity="zero">تمت إضافة %1$d أغنية إلى %2$s</item>
         <item quantity="one">%2$s இல் %1$d பாடல் சேர்க்கப்பட்டது</item>
-        <item quantity="two">נוספו %1$d שירים ל־%2$s</item>
-        <item quantity="few">U %2$s dodane su %1$d pjesme</item>
-        <item quantity="many">تمت إضافة %1$d أغنية إلى %2$s</item>
         <item quantity="other">%2$s இல் %1$d பாடல்கள் சேர்க்கப்பட்டன</item>
     </plurals>
     <plurals name="history_days_ago">
-        <item quantity="zero">منذ %1$d يوم</item>
         <item quantity="one">%1$d நாள் முன்</item>
-        <item quantity="two">לפני %1$d ימים</item>
-        <item quantity="few">prije %1$d dana</item>
-        <item quantity="many">منذ %1$d يومًا</item>
         <item quantity="other">%1$d நாட்களுக்கு முன்</item>
     </plurals>
     <plurals name="history_delete_items_title">
-        <item quantity="zero">هل تريد حذف %1$d عنصر من السجل؟</item>
         <item quantity="one">%1$d வரலாற்றுப் பதிவை நீக்கவா?</item>
-        <item quantity="two">למחוק %1$d פריטים מההיסטוריה?</item>
-        <item quantity="few">Izbrisati %1$d stavke iz povijesti?</item>
-        <item quantity="many">هل تريد حذف %1$d عنصرًا من السجل؟</item>
         <item quantity="other">%1$d வரலாற்றுப் பதிவுகளை நீக்கவா?</item>
     </plurals>
     <plurals name="history_hours_ago">
-        <item quantity="zero">منذ %1$d ساعة</item>
         <item quantity="one">%1$d மணி முன்</item>
-        <item quantity="two">לפני %1$d שע׳</item>
-        <item quantity="few">prije %1$d sata</item>
-        <item quantity="many">منذ %1$d ساعة</item>
         <item quantity="other">%1$d மணி நேரத்துக்கு முன்</item>
     </plurals>
     <plurals name="history_minutes_ago">
-        <item quantity="zero">منذ %1$d دقيقة</item>
         <item quantity="one">%1$d நிமிடம் முன்</item>
-        <item quantity="two">לפני %1$d דק׳</item>
-        <item quantity="few">prije %1$d minute</item>
-        <item quantity="many">منذ %1$d دقيقة</item>
         <item quantity="other">%1$d நிமிடங்களுக்கு முன்</item>
     </plurals>
     <plurals name="days">
-        <item quantity="zero">%1$d يوم</item>
         <item quantity="one">%1$d நாள்</item>
-        <item quantity="two">%1$d ימים</item>
-        <item quantity="few">%1$d dni</item>
-        <item quantity="many">%1$d dias</item>
         <item quantity="other">%1$d நாட்கள்</item>
     </plurals>
     <plurals name="hours">
-        <item quantity="zero">%1$d ساعة</item>
         <item quantity="one">%1$d மணி நேரம்</item>
-        <item quantity="two">%1$d שעות</item>
-        <item quantity="few">%1$d sata</item>
-        <item quantity="many">%1$d ساعة</item>
         <item quantity="other">%1$d மணி நேரம்</item>
     </plurals>
     <plurals name="listening_times">
-        <item quantity="zero">%1$s مرة</item>
         <item quantity="one">%1$s முறை</item>
-        <item quantity="two">%1$s פעמים</item>
-        <item quantity="few">%1$s puta</item>
-        <item quantity="many">%1$s مرة</item>
         <item quantity="other">%1$s முறை</item>
     </plurals>
     <plurals name="listen_together_add_tracks_to_queue">
-        <item quantity="zero">أضف %1$d مقطع إلى قائمة انتظار الغرفة أو استبدل قائمة الانتظار الحالية.</item>
         <item quantity="one">%1$d பாடலை அறை வரிசையில் சேர்க்கவும் அல்லது தற்போதைய வரிசையை மாற்றவும்.</item>
-        <item quantity="two">הוסף %1$d רצועות לתור החדר או החלף את התור הנוכחי.</item>
-        <item quantity="few">Dodajte %1$d pjesme u red sobe ili zamijenite trenutačni red.</item>
-        <item quantity="many">أضف %1$d مقطعًا إلى قائمة انتظار الغرفة أو استبدل قائمة الانتظار الحالية.</item>
         <item quantity="other">%1$d பாடல்களை அறை வரிசையில் சேர்க்கவும் அல்லது தற்போதைய வரிசையை மாற்றவும்.</item>
     </plurals>
     <plurals name="listen_together_suggest_tracks_to_host">
-        <item quantity="zero">اقترح %1$d مقطع على المضيف. وحده المضيف يستطيع استبدال قائمة انتظار الغرفة.</item>
         <item quantity="one">நடத்துநருக்கு %1$d பாடலைப் பரிந்துரைக்கவும். அவர் மட்டுமே அறை வரிசையை மாற்ற முடியும்.</item>
-        <item quantity="two">הצע למארח %1$d רצועות. רק המארח יכול להחליף את תור החדר.</item>
-        <item quantity="few">Predložite domaćinu %1$d pjesme. Samo domaćin može zamijeniti red sobe.</item>
-        <item quantity="many">اقترح %1$d مقطعًا على المضيف. وحده المضيف يستطيع استبدال قائمة انتظار الغرفة.</item>
         <item quantity="other">நடத்துநருக்கு %1$d பாடல்களைப் பரிந்துரைக்கவும். அவர் மட்டுமே அறை வரிசையை மாற்ற முடியும்.</item>
     </plurals>
     <plurals name="minutes">
-        <item quantity="zero">%1$d دقيقة</item>
         <item quantity="one">%1$d நிமிடம்</item>
-        <item quantity="two">%1$d דקות</item>
-        <item quantity="few">%1$d minute</item>
-        <item quantity="many">%1$d دقيقة</item>
         <item quantity="other">%1$d நிமிடங்கள்</item>
     </plurals>
     <plurals name="n_track">
-        <item quantity="zero">%1$d مقطع</item>
         <item quantity="one">%1$d பாடல்</item>
-        <item quantity="two">%1$d רצועות</item>
-        <item quantity="few">%1$d pjesme</item>
-        <item quantity="many">%1$d مقطعًا</item>
         <item quantity="other">%1$d பாடல்கள்</item>
     </plurals>
     <plurals name="queued_downloads">
-        <item quantity="zero">تمت إضافة %1$d تنزيل إلى قائمة الانتظار</item>
         <item quantity="one">%1$d பதிவிறக்கம் வரிசையில் சேர்ந்தது</item>
-        <item quantity="two">נוספו לתור %1$d הורדות</item>
-        <item quantity="few">U red su dodana %1$d preuzimanja</item>
-        <item quantity="many">تمت إضافة %1$d تنزيلًا إلى قائمة الانتظار</item>
         <item quantity="other">%1$d பதிவிறக்கங்கள் வரிசையில் சேர்ந்தன</item>
     </plurals>
     <plurals name="queued_songs">
-        <item quantity="zero">الأغاني المضافة إلى قائمة الانتظار: %1$d/%2$d</item>
         <item quantity="one">%1$d/%2$d பாடல் வரிசையில் சேர்ந்தது</item>
-        <item quantity="two">נוספו לתור %1$d מתוך %2$d שירים</item>
-        <item quantity="few">U red su dodane %1$d/%2$d pjesme</item>
-        <item quantity="many">الأغاني المضافة إلى قائمة الانتظار: %1$d/%2$d</item>
         <item quantity="other">%1$d/%2$d பாடல்கள் வரிசையில் சேர்ந்தன</item>
     </plurals>
     <plurals name="removed_downloads">
-        <item quantity="zero">تمت إزالة %1$d تنزيل</item>
         <item quantity="one">%1$d பதிவிறக்கம் அகற்றப்பட்டது</item>
-        <item quantity="two">הוסרו %1$d הורדות</item>
-        <item quantity="few">Uklonjena su %1$d preuzimanja</item>
-        <item quantity="many">تمت إزالة %1$d تنزيلًا</item>
         <item quantity="other">%1$d பதிவிறக்கங்கள் அகற்றப்பட்டன</item>
     </plurals>
     <plurals name="removed_from_queue">
-        <item quantity="zero">تمت إزالة %1$d أغنية من قائمة الانتظار</item>
         <item quantity="one">வரிசையிலிருந்து %1$d பாடல் அகற்றப்பட்டது</item>
-        <item quantity="two">הוסרו %1$d שירים מהתור</item>
-        <item quantity="few">Iz reda su uklonjene %1$d pjesme</item>
-        <item quantity="many">تمت إزالة %1$d أغنية من قائمة الانتظار</item>
         <item quantity="other">வரிசையிலிருந்து %1$d பாடல்கள் அகற்றப்பட்டன</item>
     </plurals>
     <plurals name="removed_songs_from_playlist">
-        <item quantity="zero">تمت إزالة %1$d أغنية من قائمة التشغيل</item>
         <item quantity="one">பாடல் பட்டியலிலிருந்து %1$d பாடல் அகற்றப்பட்டது</item>
-        <item quantity="two">הוסרו %1$d שירים מהפלייליסט</item>
-        <item quantity="few">S playliste su uklonjene %1$d pjesme</item>
-        <item quantity="many">تمت إزالة %1$d أغنية من قائمة التشغيل</item>
         <item quantity="other">பாடல் பட்டியலிலிருந்து %1$d பாடல்கள் அகற்றப்பட்டன</item>
     </plurals>
     <plurals name="statistics_tracks">
-        <item quantity="zero">%1$d مقطع</item>
         <item quantity="one">%1$d பாடல்</item>
-        <item quantity="two">%1$d רצועות</item>
-        <item quantity="few">%1$d pjesme</item>
-        <item quantity="many">%1$d مقطعًا</item>
         <item quantity="other">%1$d பாடல்கள்</item>
     </plurals>
     <plurals name="stored_remove_selected_title">
-        <item quantity="zero">هل تريد إزالة %1$d أغنية من هذا الجهاز؟</item>
         <item quantity="one">இந்தச் சாதனத்திலிருந்து %1$d பாடலை அகற்றவா?</item>
-        <item quantity="two">להסיר %1$d שירים מהמכשיר הזה?</item>
-        <item quantity="few">Ukloniti %1$d pjesme s ovog uređaja?</item>
-        <item quantity="many">هل تريد إزالة %1$d أغنية من هذا الجهاز؟</item>
         <item quantity="other">இந்தச் சாதனத்திலிருந்து %1$d பாடல்களை அகற்றவா?</item>
     </plurals>
     <plurals name="n_time">
-        <item quantity="zero">%1$d مرة</item>
         <item quantity="one">%1$d முறை</item>
-        <item quantity="two">%1$d פעמים</item>
-        <item quantity="few">%1$d puta</item>
-        <item quantity="many">%1$d مرة</item>
         <item quantity="other">%1$d முறை</item>
     </plurals>
     <string name="seek_feedback_seconds">%1$d வி</string>
@@ -2779,11 +2665,7 @@
     <string name="dislikes">பிடிக்காதவர்கள் (Return YouTube Dislike மதிப்பீடு)</string>
     <string name="artist_metadata_pair">%1$s • %2$s</string>
     <plurals name="seconds">
-        <item quantity="zero">%1$d ثانية</item>
         <item quantity="one">%1$d வினாடி</item>
-        <item quantity="two">%1$d שניות</item>
-        <item quantity="few">%1$d sekunde</item>
-        <item quantity="many">%1$d ثانية</item>
         <item quantity="other">%1$d வினாடிகள்</item>
     </plurals>
     <string name="resume_on_bluetooth_connect">Bluetooth இணைந்ததும் தொடர்க</string>
@@ -2811,11 +2693,7 @@
     <string name="listen_together_insecure_server_title">குறியாக்கம் இல்லாத இணைப்பைப் பயன்படுத்தவா?</string>
     <string name="listen_together_insecure_server_message">இந்தப் பிணையத்தில் தரவுப் போக்குவரத்தைக் கண்காணிக்கவோ மாற்றவோ முடிந்தவர்கள் உங்கள் பெயரில் அறையில் சேர்ந்து இசை இயக்கத்தை மாற்றலாம். நீங்கள் நம்பும் பிணையத்தில் மட்டுமே இந்தச் சேவையகத்தைப் பயன்படுத்தவும்.</string>
     <plurals name="listen_together_blocked_users_count">
-        <item quantity="zero">لا يوجد مستخدمون محظورون</item>
         <item quantity="one">%1$d பயனர் தடுக்கப்பட்டார்</item>
-        <item quantity="two">%1$d משתמשים חסומים</item>
-        <item quantity="few">%1$d blokirana korisnika</item>
-        <item quantity="many">تم حظر %1$d مستخدمًا</item>
         <item quantity="other">%1$d பயனர்கள் தடுக்கப்பட்டனர்</item>
     </plurals>
     <string name="discord_logout_message">Discord இலிருந்து வெளியேறுவீர்கள். Rich Presence புதுப்பிப்புகள் நிற்கும்.</string>
@@ -2824,21 +2702,13 @@
     <string name="account_nightly_update_available">புதிய இரவுப் பதிப்பு கிடைக்கிறது</string>
     <string name="webview_runtime_unavailable">உள்ளமைந்த உலாவியைத் தொடங்க முடியவில்லை. Microsoft Edge WebView2 Runtime ஐ நிறுவவும் அல்லது சரிசெய்யவும். பிறகு Metrolist ஐ மீண்டும் தொடங்கவும்.</string>
     <plurals name="spotify_import_skipped_playlists">
-        <item quantity="zero">تم تخطي %1$d قائمة تشغيل من Spotify لعدم وجود أغانٍ قابلة للاستيراد.</item>
         <item quantity="one">இறக்குமதி செய்யக்கூடிய பாடல்கள் இல்லாத %1$d Spotify பாடல் பட்டியல் தவிர்க்கப்பட்டது.</item>
-        <item quantity="two">המערכת דילגה על %1$d פלייליסטים מ־Spotify שלא היו בהם שירים שניתן לייבא.</item>
-        <item quantity="few">Preskočene su %1$d playliste sa Spotifyja bez pjesama za uvoz.</item>
-        <item quantity="many">تم تخطي %1$d قائمة تشغيل من Spotify لعدم وجود أغانٍ قابلة للاستيراد.</item>
         <item quantity="other">இறக்குமதி செய்யக்கூடிய பாடல்கள் இல்லாத %1$d Spotify பாடல் பட்டியல்கள் தவிர்க்கப்பட்டன.</item>
     </plurals>
     <string name="settings_seconds_value">%1$d வினாடிகள்</string>
     <string name="offset_ms">%1$d மி.வி.</string>
     <plurals name="remove_songs_from_device_confirm">
-        <item quantity="zero">هل تريد إزالة %1$d أغنية من هذا الجهاز؟</item>
         <item quantity="one">இந்தச் சாதனத்திலிருந்து %1$d பாடலை அகற்றவா?</item>
-        <item quantity="two">להסיר %1$d שירים מהמכשיר הזה?</item>
-        <item quantity="few">Ukloniti %1$d pjesme s ovog uređaja?</item>
-        <item quantity="many">هل تريد إزالة %1$d أغنية من هذا الجهاز؟</item>
         <item quantity="other">இந்தச் சாதனத்திலிருந்து %1$d பாடல்களை அகற்றவா?</item>
     </plurals>
     <string name="go_forward">முன்செல்</string>
@@ -2855,19 +2725,11 @@
     <string name="shortcut_toggle_queue">வரிசைப் பலகை / இழுப்பறையைத் திற அல்லது மூடு</string>
     <string name="shortcut_dismiss_dialogs">உரையாடல் பெட்டிகளை மூடு / முழுத்திரையிலிருந்து வெளியேறு</string>
     <plurals name="n_hidden_song">
-        <item quantity="zero">لا توجد أغانٍ مخفية</item>
         <item quantity="one">%1$d மறைக்கப்பட்டது</item>
-        <item quantity="two">%1$d מוסתרים</item>
-        <item quantity="few">%1$d skrivene pjesme</item>
-        <item quantity="many">%1$d ocultas</item>
         <item quantity="other">%1$d மறைக்கப்பட்டன</item>
     </plurals>
     <plurals name="n_song">
-        <item quantity="zero">%1$d أغنية</item>
         <item quantity="one">%1$d பாடல்</item>
-        <item quantity="two">%1$d שירים</item>
-        <item quantity="few">%1$d pjesme</item>
-        <item quantity="many">%1$d أغنية</item>
         <item quantity="other">%1$d பாடல்கள்</item>
     </plurals>
     <string name="lastfm_session_expired_title">Last.fm உள்நுழைவு காலாவதியானது</string>
@@ -2875,19 +2737,11 @@
     <string name="lastfm_session_expired_description">உங்கள் Last.fm உள்நுழைவு இனி செல்லாது. நீங்கள் கேட்ட பாடல்கள் சேமிக்கப்பட்டு உள்நுழைந்ததும் அனுப்பப்படும்.</string>
     <string name="cached_songs_subtitle">ஸ்ட்ரீமிங்கின்போது %1$s MB தற்காலிகமாகச் சேமிக்கப்பட்டது</string>
     <plurals name="episode_duration_hours">
-        <item quantity="zero">%1$d س</item>
         <item quantity="one">%1$d மணி</item>
-        <item quantity="two">%1$d שע׳</item>
-        <item quantity="few">%1$d sata</item>
-        <item quantity="many">%1$d h</item>
         <item quantity="other">%1$d மணி</item>
     </plurals>
     <plurals name="episode_duration_minutes">
-        <item quantity="zero">%1$d د</item>
         <item quantity="one">%1$d நிமி</item>
-        <item quantity="two">%1$d דק׳</item>
-        <item quantity="few">%1$d minute</item>
-        <item quantity="many">%1$d min</item>
         <item quantity="other">%1$d நிமி</item>
     </plurals>
     <string name="desktop_show_taskbar_progress">பணிப்பட்டியில் இயக்க முன்னேற்றத்தைக் காட்டு</string>
@@ -2922,25 +2776,15 @@
     <string name="cast_volume_step_description">திரையிடும்போது தொலைபேசியின் ஒலி பொத்தான்களை அழுத்தும் ஒவ்வொரு முறையும் ஒலிபெருக்கி அல்லது டிவியின் ஒலி அளவு எவ்வளவு மாறும்</string>
     <string name="recognition_listening_internal_hint">சாதன ஒலியைக் கேட்கிறது</string>
     <plurals name="import_review_playlists">
-        <item quantity="zero">مراجعة قوائم التشغيل من %1$s</item>
         <item quantity="one">%1$s பாடல் பட்டியலைச் சரிபார்</item>
-        <item quantity="two">סקירת הפלייליסטים מ־%1$s</item>
-        <item quantity="few">Pregledaj playliste s usluge %1$s</item>
-        <item quantity="many">Revisar las listas de reproducción de %1$s</item>
         <item quantity="other">%1$s பாடல் பட்டியல்களைச் சரிபார்</item>
     </plurals>
     <plurals name="import_playlists">
-        <item quantity="zero">استيراد قوائم التشغيل</item>
         <item quantity="one">பாடல் பட்டியலை இறக்குமதி செய்</item>
-        <item quantity="two">ייבוא פלייליסטים</item>
-        <item quantity="few">Uvezi playliste</item>
-        <item quantity="many">Importar playlists</item>
         <item quantity="other">பாடல் பட்டியல்களை இறக்குமதி செய்</item>
     </plurals>
     <plurals name="import_playlists_notice">
         <item quantity="one">%2$d பாடல் பட்டியலிலிருந்து இறக்குமதியாகும் பாடல்களின் எண்ணிக்கை: %1$s. இறக்குமதி பின்னணியில் நடைபெறும். முடிந்ததும் அறிவிப்பு வரும்.</item>
-        <item quantity="two">ייבוא %1$s מ־%2$d פלייליסטים. הייבוא יתבצע ברקע ובסיומו תתקבל התראה.</item>
-        <item quantity="many">Metrolist importará %1$s de %2$d listas de reproducción en segundo plano. Recibirás una notificación al finalizar.</item>
         <item quantity="other">%2$d பாடல் பட்டியல்களிலிருந்து இறக்குமதியாகும் பாடல்களின் எண்ணிக்கை: %1$s. இறக்குமதி பின்னணியில் நடைபெறும். முடிந்ததும் அறிவிப்பு வரும்.</item>
     </plurals>
     <string name="application_failure_log_raw_description">இயக்க நிகழ்வுகளும் செயலித் தோல்விகளும் இங்கே பதிவாகும். இடைமுக நிகழ்வுகள் பதிவாகாது.</string>

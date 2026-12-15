@@ -535,7 +535,6 @@
     <string name="configured">설정됨</string>
     <string name="lyrics_romanization_show_romanization">로마자 표기 표시</string>
     <plurals name="hours">
-        <item quantity="one">%1$d hour</item>
         <item quantity="other">%1$d 시간</item>
     </plurals>
     <string name="clear_recent_searches_question">최근 검색 기록을 지울까요?</string>
@@ -584,7 +583,6 @@
     <string name="menu_miniplayer">미니 플레이어</string>
     <string name="import_connect_tidal_account">Tidal 계정으로 로그인</string>
     <plurals name="spotify_playlist_track_count">
-        <item quantity="one">%1$d track</item>
         <item quantity="other">%1$d곡</item>
     </plurals>
     <string name="lyrics_offset_in_sync">싱크 맞음</string>
@@ -723,7 +721,6 @@
     <string name="settings_home_sections_description">홈 화면에 표시할 섹션 선택</string>
     <string name="uploaded_playlist_name">업로드한 노래</string>
     <plurals name="queued_downloads">
-        <item quantity="one">Queued %1$d download</item>
         <item quantity="other">%1$d곡을 다운로드 대기열에 추가했습니다</item>
     </plurals>
     <string name="import_provider_spotify_desc">계정을 연결하거나 Spotify 링크를 붙여넣으세요</string>
@@ -834,7 +831,6 @@
     <string name="csv_first_row_header">첫 행을 머리글로 사용</string>
     <string name="backup_picker_title">Metrolist 백업 복원</string>
     <plurals name="removed_songs_from_playlist">
-        <item quantity="one">Removed %1$d song from playlist</item>
         <item quantity="other">재생목록에서 노래 %1$d곡을 제거했습니다</item>
     </plurals>
     <string name="device_connect_device_type_desktop">데스크톱</string>
@@ -845,7 +841,6 @@
     <string name="devmode_already_active" translatable="true">개발자 모드가 이미 켜져 있습니다</string>
     <string name="scrobble_now_playing">재생 중 상태 업데이트</string>
     <plurals name="removed_downloads">
-        <item quantity="one">Removed %1$d download</item>
         <item quantity="other">다운로드 %1$d개를 제거했습니다</item>
     </plurals>
     <string name="lyrics_editor_sync">현재 재생 위치에 타임스탬프 삽입</string>
@@ -980,7 +975,6 @@
     <string name="lastfm_connect_account">Last.fm 계정 연결</string>
     <string name="lyrics_plus_lighter_desc">리퀴드 배경에서 plus-lighter 블렌딩으로 가사를 더 밝게 표시</string>
     <plurals name="playlist_import_success">
-        <item quantity="one">Imported %1$d track</item>
         <item quantity="other">%1$d곡을 가져왔습니다</item>
     </plurals>
     <string name="export_as_format">“%1$s” 형식으로 내보내기</string>
@@ -1013,7 +1007,6 @@
     <string name="listen_together_log_join_rejected">참여 거절됨</string>
     <string name="discord_sign_in_unavailable">Discord 로그인 사용 불가</string>
     <plurals name="import_review_playlists">
-        <item quantity="one">Review %1$s playlist</item>
         <item quantity="other">%1$s 재생목록 검토</item>
     </plurals>
     <string name="recognition_network_error">인식 서비스에 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 시도하세요.</string>
@@ -1164,12 +1157,10 @@
     <string name="statistics_date_range">%1$s – %2$s</string>
     <string name="import_default_imported_playlist_title">가져온 재생목록</string>
     <plurals name="added_songs_to_playlist">
-        <item quantity="one">Added %1$d song to %2$s</item>
         <item quantity="other">%2$s에 노래 %1$d곡을 추가했습니다</item>
     </plurals>
     <string name="language_arabic">아랍어</string>
     <plurals name="statistics_tracks">
-        <item quantity="one">%1$d track</item>
         <item quantity="other">%1$d곡</item>
     </plurals>
     <string name="restore_in_progress">백업을 복원하는 중…\nMetrolist가 자동으로 다시 시작됩니다.</string>
@@ -1207,7 +1198,6 @@
     <string name="discord_button2_label">버튼 2 텍스트</string>
     <string name="mysterious_fourth_tab_description">홈, 검색, 보관함이 숨겨져 있습니다. 계정 메뉴를 열고 설정으로 이동하면 다시 표시할 수 있습니다.</string>
     <plurals name="history_minutes_ago">
-        <item quantity="one">%1$dm ago</item>
         <item quantity="other">%1$d분 전</item>
     </plurals>
     <string name="show_again">다시 표시</string>
@@ -1232,7 +1222,6 @@
     <string name="app_font_active">사용 중</string>
     <string name="density_large">크게 (125%)</string>
     <plurals name="remove_songs_from_device_confirm">
-        <item quantity="one">Remove %1$d song from this device?</item>
         <item quantity="other">이 기기에서 노래 %1$d곡을 삭제할까요?</item>
     </plurals>
     <string name="listen_together_create_room_title">방 만들기</string>
@@ -1281,7 +1270,6 @@
     <string name="lyrics_respect_agent_positioning">가수별 가사 정렬</string>
     <string name="settings_artist_banner_source">아티스트 배너 출처</string>
     <plurals name="listen_together_add_tracks_to_queue">
-        <item quantity="one">Add %1$d track to the room queue or replace the current queue.</item>
         <item quantity="other">%1$d곡을 방 대기열에 추가하거나 현재 대기열을 교체합니다.</item>
     </plurals>
     <string name="cast_no_media">전송하기 전에 노래를 선택하세요.</string>
@@ -1291,7 +1279,6 @@
     <string name="menu_play_next">다음에 재생</string>
     <string name="sponsor_developer">개발자 후원</string>
     <plurals name="listen_together_suggest_tracks_to_host">
-        <item quantity="one">Suggest %1$d track to the host. Only the host can replace the room queue.</item>
         <item quantity="other">호스트에게 %1$d곡을 제안합니다. 방 대기열은 호스트만 교체할 수 있습니다.</item>
     </plurals>
     <string name="updates_action">업데이트</string>
@@ -1300,7 +1287,6 @@
     <string name="listen_together_log_user_left">사용자 나감</string>
     <string name="credits_android_designer">UI 디자이너</string>
     <plurals name="history_hours_ago">
-        <item quantity="one">%1$dh ago</item>
         <item quantity="other">%1$d시간 전</item>
     </plurals>
     <string name="rename_playlist_description">재생목록 이름 바꾸기</string>
@@ -1340,11 +1326,9 @@
     <string name="listen_together_you_are_blocked">차단되었습니다</string>
     <string name="shortcuts_navigation_interface">탐색 및 인터페이스</string>
     <plurals name="removed_from_queue">
-        <item quantity="one">Removed %1$d song from queue</item>
         <item quantity="other">대기열에서 노래 %1$d곡을 제거했습니다</item>
     </plurals>
     <plurals name="spotify_playlist_count">
-        <item quantity="one">%1$d playlist</item>
         <item quantity="other">재생목록 %1$d개</item>
     </plurals>
     <string name="choose_cover_image">이미지 선택</string>
@@ -1482,7 +1466,6 @@
     <string name="delete_failed">삭제하지 못했습니다</string>
     <string name="open_website">웹사이트 열기</string>
     <plurals name="import_playlists">
-        <item quantity="one">Import playlist</item>
         <item quantity="other">재생목록 가져오기</item>
     </plurals>
     <string name="no_logs_available">로그 없음</string>
@@ -1558,7 +1541,6 @@
     <string name="app_font_downloads">빠른 글꼴 다운로드</string>
     <string name="lyrics_editor_import">JSON 또는 LRC 가져오기/붙여넣기</string>
     <plurals name="history_days_ago">
-        <item quantity="one">%1$dd ago</item>
         <item quantity="other">%1$d일 전</item>
     </plurals>
     <string name="up_next">다음 곡</string>
@@ -1579,7 +1561,6 @@
     <string name="login_helper_not_found">오류: 도우미를 찾을 수 없습니다. 리소스와 대체 경로를 모두 검색했습니다.</string>
     <string name="required">필수</string>
     <plurals name="downloads_failed_banner">
-        <item quantity="one">%1$d download failed</item>
         <item quantity="other">다운로드 %1$d건 실패</item>
     </plurals>
     <string name="integration_on_signed_out">켜짐 · 로그인 안 됨</string>
@@ -1634,7 +1615,6 @@
     <string name="tempo_pitch_increase">%1$s 높이기</string>
     <string name="copy_url_at_current_time">현재 재생 위치의 URL 복사</string>
     <plurals name="spotify_selected_playlist_count">
-        <item quantity="one">%1$d playlist selected</item>
         <item quantity="other">재생목록 %1$d개 선택됨</item>
     </plurals>
     <string name="appearance_navigation_tabs">탐색 탭</string>
@@ -1660,7 +1640,6 @@
     <string name="history_sort_listening_time">청취 시간</string>
     <string name="lyrics_progressive_blur_description">현재 줄은 선명하게 유지하고 가장자리로 갈수록 줄을 점점 흐리게 표시</string>
     <plurals name="equalizer_profile_count">
-        <item quantity="one">%1$d profile</item>
         <item quantity="other">프로필 %1$d개</item>
     </plurals>
     <string name="uploaded_songs_subtitle">YouTube Music에 업로드한 노래</string>
@@ -1691,7 +1670,6 @@
     <string name="shortcut_toggle_captions">자막 켜기 / 끄기</string>
     <string name="spotify_import_create_new_local_playlist">새 로컬 재생목록 만들기</string>
     <plurals name="import_playlists_notice">
-        <item quantity="one">재생목록 %2$d개에서 %1$s 가져오는 중입니다. 가져오기는 백그라운드에서 진행되며 끝나면 알림을 보내 드립니다.</item>
         <item quantity="other">재생목록 %2$d개에서 %1$s 가져오는 중입니다. 가져오기는 백그라운드에서 진행되며 끝나면 알림을 보내 드립니다.</item>
     </plurals>
     <string name="lyrics_romanization_show_original_description">로마자로 표기한 발음 아래에 원문 가사 표시</string>
@@ -1706,11 +1684,9 @@
     <string name="ai_runtime">실행 설정</string>
     <string name="ai_translation_failed_incomplete">AI 번역 실패: 불완전한 응답</string>
     <plurals name="n_hidden_song">
-        <item quantity="one">%1$d hidden</item>
         <item quantity="other">%1$d곡 숨김</item>
     </plurals>
     <plurals name="n_song">
-        <item quantity="one">%1$d song</item>
         <item quantity="other">%1$d곡</item>
     </plurals>
     <string name="no_lyrics_for_this_track">이 곡의 가사 없음</string>
@@ -1756,7 +1732,6 @@
     <string name="statistics_activity">활동</string>
     <string name="appearance_player_style">플레이어 스타일</string>
     <plurals name="minutes">
-        <item quantity="one">%1$d minute</item>
         <item quantity="other">%1$d 분</item>
     </plurals>
     <string name="download_error_incomplete">YouTube에서 전체 오디오 파일을 받지 못했습니다. 나중에 다시 시도하거나 다른 네트워크를 사용하세요.</string>
@@ -1855,7 +1830,6 @@
     <string name="prompt_continue_playback">재생을 이어가기 전에 묻기</string>
     <string name="deselect_all">모두 선택 해제</string>
     <plurals name="spotify_import_skipped_playlists">
-        <item quantity="one">Skipped %1$d Spotify playlist that had no importable songs.</item>
         <item quantity="other">가져올 수 있는 노래가 없는 Spotify 재생목록 %1$d개를 건너뛰었습니다.</item>
     </plurals>
     <string name="updates_available_message">‘업데이트’를 누르면 업데이트를 다운로드한 후 Android 설치 프로그램으로 이동합니다.</string>
@@ -1898,7 +1872,6 @@
     <string name="music_video_unavailable">뮤직비디오를 재생하지 못했습니다.</string>
     <string name="retry_cleanup">정리 다시 시도</string>
     <plurals name="download_queue_pending">
-        <item quantity="one">%1$d song in download queue</item>
         <item quantity="other">다운로드 대기열에 %1$d곡</item>
     </plurals>
     <string name="edit_artist">아티스트 편집</string>
@@ -1933,7 +1906,6 @@
     <string name="menu_remove_download">다운로드 제거</string>
     <string name="updates_share_apk">앱 APK 공유</string>
     <plurals name="n_track">
-        <item quantity="one">%1$d track</item>
         <item quantity="other">%1$d곡</item>
     </plurals>
     <string name="rename_playlist">재생목록 이름 변경</string>
@@ -1999,7 +1971,6 @@
     <string name="delete_all_recent_from_searches_question">최근 검색의 노래를 모두 삭제할까요?</string>
     <string name="playlist_link">재생목록 링크</string>
     <plurals name="listening_times">
-        <item quantity="one">%1$s time</item>
         <item quantity="other">%1$s회</item>
     </plurals>
     <string name="import_amazon_picker_description">가져올 재생목록을 선택하세요</string>
@@ -2032,7 +2003,6 @@
     <string name="added_song">%1$s 추가됨</string>
     <string name="ai_setup_limits">무료 모델은 분당 최대 %1$d회, 하루 %2$d회까지 요청할 수 있으며, %3$d크레딧 이상 구매하면 하루 %4$d회까지 가능합니다.</string>
     <plurals name="queue_track_count_duration">
-        <item quantity="one">%1$d track · %2$s</item>
         <item quantity="other">%1$d곡 · %2$s</item>
     </plurals>
     <string name="recap_playlists">리캡 재생목록</string>
@@ -2048,7 +2018,6 @@
     <string name="playback_error_explicit_signed_in">현재 YouTube 세션으로는 이 선정적인 곡을 재생할 수 없습니다.</string>
     <string name="could_not_finish_removing_songs">노래 제거를 완료하지 못했습니다: %1$s</string>
     <plurals name="queued_songs">
-        <item quantity="one">Queued %1$d/%2$d song</item>
         <item quantity="other">노래 %2$d곡 중 %1$d곡을 다운로드 대기열에 추가했습니다</item>
     </plurals>
     <string name="queue_current_paused">현재 곡, 일시중지됨</string>
@@ -2070,7 +2039,6 @@
     <string name="ai_provider_group_direct">직접 연결 제공업체</string>
     <string name="mini_player_shape_motion">재생 중 쿠키 모양 회전</string>
     <plurals name="episode_duration_minutes">
-        <item quantity="one">%1$d min</item>
         <item quantity="other">%1$d 분</item>
     </plurals>
     <string name="remove_all_downloads">다운로드 모두 제거</string>
@@ -2092,7 +2060,6 @@
     <string name="share_song">노래 공유</string>
     <string name="settings_privacy_security">프라이버시 및 보안</string>
     <plurals name="blocked_artists_count">
-        <item quantity="one">%1$d artist blocked</item>
         <item quantity="other">아티스트 %1$d명 차단됨</item>
     </plurals>
     <string name="lyrics_capability_line_syllable">줄 단위, 음절 단위</string>
@@ -2121,7 +2088,6 @@
     <string name="devtools_render_backend">렌더링 백엔드</string>
     <string name="video_stats_current_fps">현재 FPS</string>
     <plurals name="episode_duration_hours">
-        <item quantity="one">%1$d hr</item>
         <item quantity="other">%1$d 시간</item>
     </plurals>
     <string name="drag_to_reorder_x">%1$s 드래그하여 순서 변경</string>
@@ -2137,7 +2103,6 @@
     <string name="video_stats_render_latency">렌더링 지연</string>
     <string name="discord_error_missing_code">Discord 응답에 인증 코드가 없습니다.</string>
     <plurals name="stored_remove_selected_title">
-        <item quantity="one">Remove %1$d song from this device?</item>
         <item quantity="other">이 기기에서 노래 %1$d곡을 삭제할까요?</item>
     </plurals>
     <string name="account_webview_remove_failed">WebView 로그인 프로필을 제거하지 못했습니다.</string>
@@ -2283,7 +2248,6 @@
     <string name="stored_remove_selected_message">선택한 오디오 파일을 기기에서 삭제합니다.</string>
     <string name="app_icon_original">기본</string>
     <plurals name="history_delete_items_title">
-        <item quantity="one">Delete %1$d history item?</item>
         <item quantity="other">기록 항목 %1$d개를 삭제할까요?</item>
     </plurals>
     <string name="device_connect_enable">사용 설정</string>
@@ -2301,7 +2265,6 @@
     <string name="spotify_import_imported_all">Spotify 재생목록 %1$d개(노래 %2$d곡)를 가져왔습니다.</string>
     <string name="tempo_pitch_presets">저장된 프리셋</string>
     <plurals name="download_notification_progress">
-        <item quantity="one">Downloaded %1$d out of %2$d song, %3$d failed</item>
         <item quantity="other">%2$d곡 중 %1$d곡 다운로드됨, %3$d곡 실패</item>
     </plurals>
     <string name="settings_backup_restore_description">보관함을 백업하거나 다른 앱에서 가져오기</string>
@@ -2354,7 +2317,6 @@
     <string name="hide_short_songs">짧은 노래 숨기기</string>
     <string name="search_episodes">에피소드 검색</string>
     <plurals name="days">
-        <item quantity="one">%1$d day</item>
         <item quantity="other">%1$d일</item>
     </plurals>
     <string name="duration_three_units">%1$s, %2$s, %3$s</string>
@@ -2386,7 +2348,6 @@
     <string name="ai_provider">제공업체</string>
     <string name="edit_playlist_cover_note_wait">이미지를 선택한 후 새 커버가 재생목록에 표시될 때까지 잠시 기다리세요</string>
     <plurals name="listen_together_blocked_users_count">
-        <item quantity="one">%1$d user blocked</item>
         <item quantity="other">%1$d명 차단됨</item>
     </plurals>
     <string name="no_downloaded_episodes">다운로드한 에피소드 없음</string>
@@ -2425,7 +2386,6 @@
     <string name="player_background_style">배경</string>
     <string name="background_color">배경 색상</string>
     <plurals name="seconds">
-        <item quantity="one">%1$d second</item>
         <item quantity="other">%1$d 초</item>
     </plurals>
     <string name="tap_to_play">탭하여 Metrolist 열기</string>
@@ -2452,7 +2412,6 @@
     <string name="room_code">방 코드</string>
     <string name="listen_together_reconnecting">다시 연결하는 중…</string>
     <plurals name="n_time">
-        <item quantity="one">%1$d time</item>
         <item quantity="other">%1$d회</item>
     </plurals>
     <string name="filter_channels">채널</string>

@@ -2362,17 +2362,14 @@
     <string name="recently_played">Πρόσφατες αναπαραγωγές</string>
     <plurals name="download_notification_progress">
         <item quantity="one">Ολοκληρωμένες λήψεις: %1$d από %2$d τραγούδι, αποτυχίες: %3$d</item>
-        <item quantity="few">Preuzeto pjesama: %1$d od %2$d. Neuspješno: %3$d</item>
         <item quantity="other">Ολοκληρωμένες λήψεις: %1$d από %2$d τραγούδια, αποτυχίες: %3$d</item>
     </plurals>
     <plurals name="downloads_failed_banner">
         <item quantity="one">Απέτυχε %1$d λήψη</item>
-        <item quantity="few">%1$d neuspjela preuzimanja</item>
         <item quantity="other">Απέτυχαν %1$d λήψεις</item>
     </plurals>
     <plurals name="download_queue_pending">
         <item quantity="one">%1$d τραγούδι στην ουρά λήψεων</item>
-        <item quantity="few">%1$d pjesme u redu za preuzimanje</item>
         <item quantity="other">%1$d τραγούδια στην ουρά λήψεων</item>
     </plurals>
     <string name="download_cancel_all_confirmation">Να ακυρωθούν όλες οι λήψεις στην ουρά; Οι ολοκληρωμένες λήψεις θα διατηρηθούν.</string>
@@ -2404,11 +2401,7 @@
     <string name="stopping_at_end_of_playlist">Διακοπή στο τέλος της λίστας</string>
     <string name="external_activity_unavailable">Δεν υπάρχει διαθέσιμη εφαρμογή για αυτή την ενέργεια ή δεν επιτράπηκε η πρόσβαση.</string>
     <plurals name="queue_track_count_duration">
-        <item quantity="zero">%1$d مقطع · %2$s</item>
         <item quantity="one">%1$d κομμάτι · %2$s</item>
-        <item quantity="two">مقطعان · %2$s</item>
-        <item quantity="few">%1$d pjesme · %2$s</item>
-        <item quantity="many">%1$d مقطعًا · %2$s</item>
         <item quantity="other">%1$d κομμάτια · %2$s</item>
     </plurals>
     <string name="classic_recommendations">Κλασικές προτάσεις</string>
@@ -2457,11 +2450,7 @@
     <string name="lyrics_active_line_above_artwork">Στίχοι πάνω από το εξώφυλλο</string>
     <string name="lyrics_active_line_above_artwork_desc">Εμφάνιση της ενεργής γραμμής στίχων πάνω από το εξώφυλλο του άλμπουμ αντί για κάτω</string>
     <plurals name="blocked_artists_count">
-        <item quantity="zero">لا يوجد فنانون محظورون</item>
         <item quantity="one">Αποκλείστηκε %1$d καλλιτέχνης</item>
-        <item quantity="two">تم حظر فنانَين</item>
-        <item quantity="few">%1$d blokirana izvođača</item>
-        <item quantity="many">تم حظر %1$d فنانًا</item>
         <item quantity="other">Αποκλείστηκαν %1$d καλλιτέχνες</item>
     </plurals>
     <string name="android_auto_show_tracks">Εμφάνιση κομματιών</string>
@@ -2480,35 +2469,19 @@
     <string name="resume_on_open_nothing">Καμία ενέργεια</string>
     <string name="resume_on_open_continue">Συνέχιση κατά το άνοιγμα της εφαρμογής</string>
     <plurals name="spotify_selected_playlist_count">
-        <item quantity="zero">لم تُحدّد أي قائمة تشغيل</item>
         <item quantity="one">Επιλέχθηκε %1$d λίστα</item>
-        <item quantity="two">تم تحديد قائمتَي تشغيل</item>
-        <item quantity="few">Odabrane su %1$d playliste</item>
-        <item quantity="many">تم تحديد %1$d قائمة تشغيل</item>
         <item quantity="other">Επιλέχθηκαν %1$d λίστες</item>
     </plurals>
     <plurals name="spotify_playlist_count">
-        <item quantity="zero">%1$d قائمة تشغيل</item>
         <item quantity="one">%1$d λίστα</item>
-        <item quantity="two">قائمتا تشغيل</item>
-        <item quantity="few">%1$d playliste</item>
-        <item quantity="many">%1$d قائمة تشغيل</item>
         <item quantity="other">%1$d λίστες</item>
     </plurals>
     <plurals name="spotify_playlist_track_count">
-        <item quantity="zero">%1$d مقطع</item>
         <item quantity="one">%1$d κομμάτι</item>
-        <item quantity="two">مقطعان</item>
-        <item quantity="few">%1$d pjesme</item>
-        <item quantity="many">%1$d مقطعًا</item>
         <item quantity="other">%1$d κομμάτια</item>
     </plurals>
     <plurals name="playlist_import_success">
-        <item quantity="zero">لم يُستورد أي مقطع</item>
         <item quantity="one">Εισήχθη %1$d κομμάτι</item>
-        <item quantity="two">تم استيراد مقطعين</item>
-        <item quantity="few">Uvezene su %1$d pjesme</item>
-        <item quantity="many">تم استيراد %1$d مقطعًا</item>
         <item quantity="other">Εισήχθησαν %1$d κομμάτια</item>
     </plurals>
     <string name="automatic_backup">Αυτόματη δημιουργία αντιγράφων ασφαλείας</string>
@@ -2569,11 +2542,7 @@
     <string name="block_ai_slop_artists_desc">Έλεγχος των ορατών τραγουδιών μέσω του YouTube Music και απόκρυψη όσων φέρουν σήμανση δημιουργίας με τεχνητή νοημοσύνη. Αποκρύπτονται επίσης οι καλλιτέχνες της λίστας Override92/AiSList. Η λίστα με άδεια CC BY-NC 4.0 ενημερώνεται καθημερινά και λειτουργεί εκτός σύνδεσης.</string>
     <string name="slider_standard_buffered">Τυπικό με ένδειξη προφόρτωσης</string>
     <plurals name="equalizer_profile_count">
-        <item quantity="zero">%1$d ملف إعدادات</item>
         <item quantity="one">%1$d προφίλ</item>
-        <item quantity="two">ملفّا إعدادات</item>
-        <item quantity="few">%1$d profila</item>
-        <item quantity="many">%1$d ملف إعدادات</item>
         <item quantity="other">%1$d προφίλ</item>
     </plurals>
     <string name="monochrome_player_controls">Μονόχρωμα χειριστήρια αναπαραγωγής</string>
@@ -2611,163 +2580,83 @@
     <string name="song_share_link_description">Το song.link ανοίγει μια σελίδα με το τραγούδι σε άλλες υπηρεσίες μουσικής. Οι σύνδεσμοι με χρονική σήμανση και τα επεισόδια podcast χρησιμοποιούν πάντα το YouTube Music.</string>
     <string name="library_albums_liked_empty">Δεν υπάρχουν αγαπημένα άλμπουμ. Επιλέξτε «Βιβλιοθήκη» για να δείτε τα άλμπουμ των τραγουδιών της βιβλιοθήκης σας.</string>
     <plurals name="added_songs_to_playlist">
-        <item quantity="zero">تمت إضافة %1$d أغنية إلى %2$s</item>
         <item quantity="one">Προστέθηκε %1$d τραγούδι στη λίστα %2$s</item>
-        <item quantity="two">تمت إضافة أغنيتين إلى %2$s</item>
-        <item quantity="few">U %2$s dodane su %1$d pjesme</item>
-        <item quantity="many">تمت إضافة %1$d أغنية إلى %2$s</item>
         <item quantity="other">Προστέθηκαν %1$d τραγούδια στη λίστα %2$s</item>
     </plurals>
     <plurals name="history_days_ago">
-        <item quantity="zero">منذ %1$d يوم</item>
         <item quantity="one">Πριν από %1$d ημέρα</item>
-        <item quantity="two">منذ يومين</item>
-        <item quantity="few">prije %1$d dana</item>
-        <item quantity="many">منذ %1$d يومًا</item>
         <item quantity="other">Πριν από %1$d ημέρες</item>
     </plurals>
     <plurals name="history_delete_items_title">
-        <item quantity="zero">هل تريد حذف %1$d عنصر من السجل؟</item>
         <item quantity="one">Να διαγραφεί %1$d στοιχείο ιστορικού;</item>
-        <item quantity="two">هل تريد حذف عنصرين من السجل؟</item>
-        <item quantity="few">Izbrisati %1$d stavke iz historije?</item>
-        <item quantity="many">هل تريد حذف %1$d عنصرًا من السجل؟</item>
         <item quantity="other">Να διαγραφούν %1$d στοιχεία ιστορικού;</item>
     </plurals>
     <plurals name="history_hours_ago">
-        <item quantity="zero">منذ %1$d ساعة</item>
         <item quantity="one">Πριν από %1$d ώρα</item>
-        <item quantity="two">منذ ساعتين</item>
-        <item quantity="few">prije %1$d sata</item>
-        <item quantity="many">منذ %1$d ساعة</item>
         <item quantity="other">Πριν από %1$d ώρες</item>
     </plurals>
     <plurals name="history_minutes_ago">
-        <item quantity="zero">منذ %1$d دقيقة</item>
         <item quantity="one">Πριν από %1$d λεπτό</item>
-        <item quantity="two">منذ دقيقتين</item>
-        <item quantity="few">prije %1$d minute</item>
-        <item quantity="many">منذ %1$d دقيقة</item>
         <item quantity="other">Πριν από %1$d λεπτά</item>
     </plurals>
     <plurals name="days">
-        <item quantity="zero">%1$d يوم</item>
         <item quantity="one">%1$d ημέρα</item>
-        <item quantity="two">يومان</item>
-        <item quantity="few">%1$d dana</item>
-        <item quantity="many">%1$d يومًا</item>
         <item quantity="other">%1$d ημέρες</item>
     </plurals>
     <plurals name="hours">
-        <item quantity="zero">%1$d ساعة</item>
         <item quantity="one">%1$d ώρα</item>
-        <item quantity="two">ساعتان</item>
-        <item quantity="few">%1$d sata</item>
-        <item quantity="many">%1$d ساعة</item>
         <item quantity="other">%1$d ώρες</item>
     </plurals>
     <plurals name="listening_times">
-        <item quantity="zero">%1$s مرة</item>
         <item quantity="one">%1$s φορά</item>
-        <item quantity="two">مرتين</item>
-        <item quantity="few">%1$s puta</item>
-        <item quantity="many">%1$s مرة</item>
         <item quantity="other">%1$s φορές</item>
     </plurals>
     <plurals name="listen_together_add_tracks_to_queue">
-        <item quantity="zero">أضف %1$d مقطع إلى قائمة انتظار الغرفة أو استبدل قائمة الانتظار الحالية.</item>
         <item quantity="one">Προσθέστε %1$d κομμάτι στην ουρά του δωματίου ή αντικαταστήστε την τρέχουσα ουρά.</item>
-        <item quantity="two">أضف مقطعين إلى قائمة انتظار الغرفة أو استبدل قائمة الانتظار الحالية.</item>
-        <item quantity="few">Dodajte %1$d pjesme u red sobe ili zamijenite trenutni red.</item>
-        <item quantity="many">أضف %1$d مقطعًا إلى قائمة انتظار الغرفة أو استبدل قائمة الانتظار الحالية.</item>
         <item quantity="other">Προσθέστε %1$d κομμάτια στην ουρά του δωματίου ή αντικαταστήστε την τρέχουσα ουρά.</item>
     </plurals>
     <plurals name="listen_together_suggest_tracks_to_host">
-        <item quantity="zero">اقترح %1$d مقطع على المضيف. وحده المضيف يستطيع استبدال قائمة انتظار الغرفة.</item>
         <item quantity="one">Προτείνετε %1$d κομμάτι στον οικοδεσπότη. Μόνο ο οικοδεσπότης μπορεί να αντικαταστήσει την ουρά του δωματίου.</item>
-        <item quantity="two">اقترح مقطعين على المضيف. وحده المضيف يستطيع استبدال قائمة انتظار الغرفة.</item>
-        <item quantity="few">Predložite domaćinu %1$d pjesme. Samo domaćin može zamijeniti red sobe.</item>
-        <item quantity="many">اقترح %1$d مقطعًا على المضيف. وحده المضيف يستطيع استبدال قائمة انتظار الغرفة.</item>
         <item quantity="other">Προτείνετε %1$d κομμάτια στον οικοδεσπότη. Μόνο ο οικοδεσπότης μπορεί να αντικαταστήσει την ουρά του δωματίου.</item>
     </plurals>
     <plurals name="minutes">
-        <item quantity="zero">%1$d دقيقة</item>
         <item quantity="one">%1$d λεπτό</item>
-        <item quantity="two">دقيقتان</item>
-        <item quantity="few">%1$d minute</item>
-        <item quantity="many">%1$d دقيقة</item>
         <item quantity="other">%1$d λεπτά</item>
     </plurals>
     <plurals name="n_track">
-        <item quantity="zero">%1$d مقطع</item>
         <item quantity="one">%1$d κομμάτι</item>
-        <item quantity="two">مقطعان</item>
-        <item quantity="few">%1$d pjesme</item>
-        <item quantity="many">%1$d مقطعًا</item>
         <item quantity="other">%1$d κομμάτια</item>
     </plurals>
     <plurals name="queued_downloads">
-        <item quantity="zero">تمت إضافة %1$d تنزيل إلى قائمة الانتظار</item>
         <item quantity="one">Προστέθηκε %1$d λήψη στην ουρά</item>
-        <item quantity="two">تمت إضافة تنزيلين إلى قائمة الانتظار</item>
-        <item quantity="few">U red su dodana %1$d preuzimanja</item>
-        <item quantity="many">تمت إضافة %1$d تنزيلًا إلى قائمة الانتظار</item>
         <item quantity="other">Προστέθηκαν %1$d λήψεις στην ουρά</item>
     </plurals>
     <plurals name="queued_songs">
-        <item quantity="zero">الأغاني المضافة إلى قائمة الانتظار: %1$d/%2$d</item>
         <item quantity="one">Προστέθηκε στην ουρά %1$d/%2$d τραγούδι</item>
-        <item quantity="two">الأغاني المضافة إلى قائمة الانتظار: %1$d/%2$d</item>
-        <item quantity="few">U red su dodane %1$d/%2$d pjesme</item>
-        <item quantity="many">الأغاني المضافة إلى قائمة الانتظار: %1$d/%2$d</item>
         <item quantity="other">Προστέθηκαν στην ουρά %1$d/%2$d τραγούδια</item>
     </plurals>
     <plurals name="removed_downloads">
-        <item quantity="zero">تمت إزالة %1$d تنزيل</item>
         <item quantity="one">Αφαιρέθηκε %1$d λήψη</item>
-        <item quantity="two">تمت إزالة تنزيلين</item>
-        <item quantity="few">Uklonjena su %1$d preuzimanja</item>
-        <item quantity="many">تمت إزالة %1$d تنزيلًا</item>
         <item quantity="other">Αφαιρέθηκαν %1$d λήψεις</item>
     </plurals>
     <plurals name="removed_from_queue">
-        <item quantity="zero">تمت إزالة %1$d أغنية من قائمة الانتظار</item>
         <item quantity="one">Αφαιρέθηκε %1$d τραγούδι από την ουρά</item>
-        <item quantity="two">تمت إزالة أغنيتين من قائمة الانتظار</item>
-        <item quantity="few">Iz reda su uklonjene %1$d pjesme</item>
-        <item quantity="many">تمت إزالة %1$d أغنية من قائمة الانتظار</item>
         <item quantity="other">Αφαιρέθηκαν %1$d τραγούδια από την ουρά</item>
     </plurals>
     <plurals name="removed_songs_from_playlist">
-        <item quantity="zero">تمت إزالة %1$d أغنية من قائمة التشغيل</item>
         <item quantity="one">Αφαιρέθηκε %1$d τραγούδι από τη λίστα</item>
-        <item quantity="two">تمت إزالة أغنيتين من قائمة التشغيل</item>
-        <item quantity="few">S playliste su uklonjene %1$d pjesme</item>
-        <item quantity="many">تمت إزالة %1$d أغنية من قائمة التشغيل</item>
         <item quantity="other">Αφαιρέθηκαν %1$d τραγούδια από τη λίστα</item>
     </plurals>
     <plurals name="statistics_tracks">
-        <item quantity="zero">%1$d مقطع</item>
         <item quantity="one">%1$d κομμάτι</item>
-        <item quantity="two">مقطعان</item>
-        <item quantity="few">%1$d pjesme</item>
-        <item quantity="many">%1$d مقطعًا</item>
         <item quantity="other">%1$d κομμάτια</item>
     </plurals>
     <plurals name="stored_remove_selected_title">
-        <item quantity="zero">هل تريد إزالة %1$d أغنية من هذا الجهاز؟</item>
         <item quantity="one">Να αφαιρεθεί %1$d τραγούδι από αυτή τη συσκευή;</item>
-        <item quantity="two">هل تريد إزالة أغنيتين من هذا الجهاز؟</item>
-        <item quantity="few">Ukloniti %1$d pjesme s ovog uređaja?</item>
-        <item quantity="many">هل تريد إزالة %1$d أغنية من هذا الجهاز؟</item>
         <item quantity="other">Να αφαιρεθούν %1$d τραγούδια από αυτή τη συσκευή;</item>
     </plurals>
     <plurals name="n_time">
-        <item quantity="zero">%1$d مرة</item>
         <item quantity="one">%1$d φορά</item>
-        <item quantity="two">مرتان</item>
-        <item quantity="few">%1$d puta</item>
-        <item quantity="many">%1$d مرة</item>
         <item quantity="other">%1$d φορές</item>
     </plurals>
     <string name="seek_feedback_seconds">%1$d δευτ.</string>
@@ -2778,11 +2667,7 @@
     <string name="dislikes">Επισημάνσεις «Δεν μου αρέσει» (εκτίμηση του Return YouTube Dislike)</string>
     <string name="artist_metadata_pair">%1$s • %2$s</string>
     <plurals name="seconds">
-        <item quantity="zero">%1$d ثانية</item>
         <item quantity="one">%1$d δευτερόλεπτο</item>
-        <item quantity="two">ثانيتان</item>
-        <item quantity="few">%1$d sekunde</item>
-        <item quantity="many">%1$d ثانية</item>
         <item quantity="other">%1$d δευτερόλεπτα</item>
     </plurals>
     <string name="resume_on_bluetooth_connect">Συνέχιση κατά τη σύνδεση Bluetooth</string>
@@ -2810,11 +2695,7 @@
     <string name="listen_together_insecure_server_title">Να χρησιμοποιηθεί μη κρυπτογραφημένη σύνδεση;</string>
     <string name="listen_together_insecure_server_message">Όσοι μπορούν να παρακολουθούν ή να αλλάζουν την κίνηση σε αυτό το δίκτυο μπορούν να μπουν στο δωμάτιό σας με την ταυτότητά σας και να αλλάξουν την αναπαραγωγή. Χρησιμοποιήστε αυτόν τον διακομιστή μόνο σε δίκτυο που εμπιστεύεστε.</string>
     <plurals name="listen_together_blocked_users_count">
-        <item quantity="zero">لا يوجد مستخدمون محظورون</item>
         <item quantity="one">Αποκλείστηκε %1$d χρήστης</item>
-        <item quantity="two">تم حظر مستخدمَين</item>
-        <item quantity="few">%1$d blokirana korisnika</item>
-        <item quantity="many">تم حظر %1$d مستخدمًا</item>
         <item quantity="other">Αποκλείστηκαν %1$d χρήστες</item>
     </plurals>
     <string name="discord_logout_message">Θα αποσυνδεθείτε από το Discord και το Rich Presence θα σταματήσει να ενημερώνεται.</string>
@@ -2823,21 +2704,13 @@
     <string name="account_nightly_update_available">Νέα διαθέσιμη έκδοση Nightly</string>
     <string name="webview_runtime_unavailable">Αδυναμία εκκίνησης του ενσωματωμένου προγράμματος περιήγησης. Εγκαταστήστε ή επιδιορθώστε το Microsoft Edge WebView2 Runtime και επανεκκινήστε το Metrolist.</string>
     <plurals name="spotify_import_skipped_playlists">
-        <item quantity="zero">تم تخطي %1$d قائمة تشغيل من Spotify لعدم وجود أغانٍ قابلة للاستيراد.</item>
         <item quantity="one">Παραλείφθηκε %1$d λίστα Spotify χωρίς τραγούδια που μπορούσαν να εισαχθούν.</item>
-        <item quantity="two">تم تخطي قائمتَي تشغيل من Spotify لعدم وجود أغانٍ قابلة للاستيراد.</item>
-        <item quantity="few">Preskočene su %1$d playliste sa Spotifyja bez pjesama za uvoz.</item>
-        <item quantity="many">تم تخطي %1$d قائمة تشغيل من Spotify لعدم وجود أغانٍ قابلة للاستيراد.</item>
         <item quantity="other">Παραλείφθηκαν %1$d λίστες Spotify χωρίς τραγούδια που μπορούσαν να εισαχθούν.</item>
     </plurals>
     <string name="settings_seconds_value">%1$d δευτερόλεπτα</string>
     <string name="offset_ms">%1$d ms</string>
     <plurals name="remove_songs_from_device_confirm">
-        <item quantity="zero">هل تريد إزالة %1$d أغنية من هذا الجهاز؟</item>
         <item quantity="one">Να αφαιρεθεί %1$d τραγούδι από αυτή τη συσκευή;</item>
-        <item quantity="two">هل تريد إزالة أغنيتين من هذا الجهاز؟</item>
-        <item quantity="few">Ukloniti %1$d pjesme s ovog uređaja?</item>
-        <item quantity="many">هل تريد إزالة %1$d أغنية من هذا الجهاز؟</item>
         <item quantity="other">Να αφαιρεθούν %1$d τραγούδια από αυτή τη συσκευή;</item>
     </plurals>
     <string name="go_forward">Μετάβαση εμπρός</string>
@@ -2854,19 +2727,11 @@
     <string name="shortcut_toggle_queue">Εμφάνιση ή απόκρυψη πλαισίου / συρταριού ουράς</string>
     <string name="shortcut_dismiss_dialogs">Απόρριψη / κλείσιμο διαλόγων ή έξοδος από πλήρη οθόνη</string>
     <plurals name="n_hidden_song">
-        <item quantity="zero">لا توجد أغانٍ مخفية</item>
         <item quantity="one">%1$d κρυφό</item>
-        <item quantity="two">تم إخفاء أغنيتين</item>
-        <item quantity="few">%1$d skrivene pjesme</item>
-        <item quantity="many">تم إخفاء %1$d أغنية</item>
         <item quantity="other">%1$d κρυφά</item>
     </plurals>
     <plurals name="n_song">
-        <item quantity="zero">%1$d أغنية</item>
         <item quantity="one">%1$d τραγούδι</item>
-        <item quantity="two">أغنيتان</item>
-        <item quantity="few">%1$d pjesme</item>
-        <item quantity="many">%1$d أغنية</item>
         <item quantity="other">%1$d τραγούδια</item>
     </plurals>
     <string name="lastfm_session_expired_title">Η σύνδεσή σας στο Last.fm έληξε</string>
@@ -2874,19 +2739,11 @@
     <string name="lastfm_session_expired_description">Η σύνδεσή σας στο Last.fm δεν ισχύει πλέον. Οι ακροάσεις αποθηκεύονται και αποστέλλονται αφού συνδεθείτε.</string>
     <string name="cached_songs_subtitle">%1$s MB στην κρυφή μνήμη κατά τη ροή</string>
     <plurals name="episode_duration_hours">
-        <item quantity="zero">%1$d س</item>
         <item quantity="one">%1$d ώρ.</item>
-        <item quantity="two">%1$d س</item>
-        <item quantity="few">%1$d sata</item>
-        <item quantity="many">%1$d س</item>
         <item quantity="other">%1$d ώρ.</item>
     </plurals>
     <plurals name="episode_duration_minutes">
-        <item quantity="zero">%1$d د</item>
         <item quantity="one">%1$d λεπ.</item>
-        <item quantity="two">%1$d د</item>
-        <item quantity="few">%1$d minute</item>
-        <item quantity="many">%1$d د</item>
         <item quantity="other">%1$d λεπ.</item>
     </plurals>
     <string name="desktop_show_taskbar_progress">Εμφάνιση προόδου αναπαραγωγής στη γραμμή εργασιών</string>
@@ -2921,19 +2778,11 @@
     <string name="cast_volume_step_description">Πόσο αλλάζει η ένταση του ηχείου ή της τηλεόρασης με κάθε πάτημα των κουμπιών έντασης του τηλεφώνου κατά τη μετάδοση</string>
     <string name="recognition_listening_internal_hint">Ακρόαση ήχου συσκευής</string>
     <plurals name="import_review_playlists">
-        <item quantity="zero">مراجعة قوائم التشغيل من %1$s</item>
         <item quantity="one">Έλεγχος λίστας από %1$s</item>
-        <item quantity="two">مراجعة قائمتَي تشغيل من %1$s</item>
-        <item quantity="few">Pregledaj playliste s usluge %1$s</item>
-        <item quantity="many">مراجعة قوائم التشغيل من %1$s</item>
         <item quantity="other">Έλεγχος λιστών από %1$s</item>
     </plurals>
     <plurals name="import_playlists">
-        <item quantity="zero">استيراد قوائم التشغيل</item>
         <item quantity="one">Εισαγωγή λίστας</item>
-        <item quantity="two">استيراد قائمتَي تشغيل</item>
-        <item quantity="few">Uvezi playliste</item>
-        <item quantity="many">استيراد قوائم التشغيل</item>
         <item quantity="other">Εισαγωγή λιστών</item>
     </plurals>
     <plurals name="import_playlists_notice">

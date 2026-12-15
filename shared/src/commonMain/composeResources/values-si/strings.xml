@@ -2335,30 +2335,19 @@
     <string name="matugen_colors">Matugen වර්ණ</string>
     <plurals name="n_selected">
         <item quantity="one">%1$dක් තෝරා ඇත</item>
-        <item quantity="few">Pasirinkta: %1$d</item>
-        <item quantity="many">Pasirinkta: %1$d</item>
         <item quantity="other">%1$dක් තෝරා ඇත</item>
     </plurals>
     <string name="recently_played">මෑතකදී වාදනය කළ ඒවා</string>
     <plurals name="download_notification_progress">
         <item quantity="one">ගීත %2$dකින් %1$dක් බාගත කර ඇත. %3$dක් අසාර්ථකයි</item>
-        <item quantity="two">שירים שהורדו: %1$d מתוך %2$d, הורדות שנכשלו: %3$d</item>
-        <item quantity="few">Atsisiųsta %1$d iš %2$d dainų, nepavyko: %3$d</item>
-        <item quantity="many">Atsisiųsta %1$d iš %2$d dainų, nepavyko: %3$d</item>
         <item quantity="other">ගීත %2$dකින් %1$dක් බාගත කර ඇත. %3$dක් අසාර්ථකයි</item>
     </plurals>
     <plurals name="downloads_failed_banner">
         <item quantity="one">බාගැනීම් %1$dක් අසාර්ථකයි</item>
-        <item quantity="two">%1$d prenosa nista uspela</item>
-        <item quantity="few">Nepavykusių atsisiuntimų: %1$d</item>
-        <item quantity="many">Не вдалося завершити %1$d завантажень</item>
         <item quantity="other">බාගැනීම් %1$dක් අසාර්ථකයි</item>
     </plurals>
     <plurals name="download_queue_pending">
         <item quantity="one">බාගැනීම් පෝලිමේ ගීත %1$dක් ඇත</item>
-        <item quantity="two">V čakalni vrsti za prenos sta %1$d skladbi</item>
-        <item quantity="few">Atsisiuntimo eilėje yra %1$d dainos</item>
-        <item quantity="many">%1$d skladieb v poradí na stiahnutie</item>
         <item quantity="other">බාගැනීම් පෝලිමේ ගීත %1$dක් ඇත</item>
     </plurals>
     <string name="download_cancel_all_confirmation">පෝලිමේ ඇති සියලු බාගැනීම් අවලංගු කරන්නද? සම්පූර්ණ කළ බාගැනීම් තබා ගනු ඇත.</string>
@@ -2373,32 +2362,22 @@
     <string name="edit_playlist_cover_note">ධාවන ලැයිස්තුවක කවරය YouTube Music සමඟ සමමුහුර්ත කිරීමට දුරකථන අංකයකින් සත්‍යාපනය කළ Google ගිණුමක් අවශ්‍යයි.</string>
     <plurals name="n_artist">
         <item quantity="one">කලාකරුවන් %1$dක්</item>
-        <item quantity="few">%1$d atlikėjai</item>
-        <item quantity="many">%1$d atlikėjų</item>
         <item quantity="other">කලාකරුවන් %1$dක්</item>
     </plurals>
     <plurals name="n_album">
         <item quantity="one">ඇල්බම %1$dක්</item>
-        <item quantity="few">%1$d albumai</item>
-        <item quantity="many">%1$d albumų</item>
         <item quantity="other">ඇල්බම %1$dක්</item>
     </plurals>
     <plurals name="n_week">
         <item quantity="one">සති %1$dක්</item>
-        <item quantity="few">%1$d savaitės</item>
-        <item quantity="many">%1$d savaičių</item>
         <item quantity="other">සති %1$dක්</item>
     </plurals>
     <plurals name="n_month">
         <item quantity="one">මාස %1$dක්</item>
-        <item quantity="few">%1$d mėnesiai</item>
-        <item quantity="many">%1$d mėnesių</item>
         <item quantity="other">මාස %1$dක්</item>
     </plurals>
     <plurals name="n_year">
         <item quantity="one">වසර %1$dක්</item>
-        <item quantity="few">%1$d metai</item>
-        <item quantity="many">%1$d metų</item>
         <item quantity="other">වසර %1$dක්</item>
     </plurals>
     <string name="sleep_timer_fade_out_enabled">අවසන් මිනිත්තුවේදී ශබ්දය ක්‍රමයෙන් අඩු වේ</string>
@@ -2420,11 +2399,7 @@
     <string name="stopping_at_end_of_playlist">ධාවන ලැයිස්තුව අවසානයේ නවතී</string>
     <string name="external_activity_unavailable">මෙම ක්‍රියාව විවෘත කළ හැකි යෙදුමක් නැත හෝ ප්‍රවේශය ප්‍රතික්ෂේප වී ඇත.</string>
     <plurals name="queue_track_count_duration">
-        <item quantity="zero">%1$d مقطع · %2$s</item>
         <item quantity="one">ගීත %1$dක් · %2$s</item>
-        <item quantity="two">%1$d רצועות · %2$s</item>
-        <item quantity="few">%1$d kūriniai · %2$s</item>
-        <item quantity="many">%1$d треків · %2$s</item>
         <item quantity="other">ගීත %1$dක් · %2$s</item>
     </plurals>
     <string name="classic_recommendations">පැරණි නිර්දේශ ක්‍රමය</string>
@@ -2473,11 +2448,7 @@
     <string name="lyrics_active_line_above_artwork">රූපයට ඉහළින් ගී පද</string>
     <string name="lyrics_active_line_above_artwork_desc">සක්‍රිය ගී පද පේළිය ඇල්බම රූපයට පහළින් වෙනුවට ඉහළින් පෙන්වන්න</string>
     <plurals name="blocked_artists_count">
-        <item quantity="zero">لا يوجد فنانون محظورون</item>
         <item quantity="one">කලාකරුවන් %1$dක් අවහිර කර ඇත</item>
-        <item quantity="two">Blokirana sta %1$d izvajalca</item>
-        <item quantity="few">Užblokuoti %1$d atlikėjai</item>
-        <item quantity="many">Заблоковано %1$d виконавців</item>
         <item quantity="other">කලාකරුවන් %1$dක් අවහිර කර ඇත</item>
     </plurals>
     <string name="android_auto_show_tracks">ගීත පෙන්වන්න</string>
@@ -2496,35 +2467,19 @@
     <string name="resume_on_open_nothing">කිසිවක් නොකරන්න</string>
     <string name="resume_on_open_continue">යෙදුම විවෘත කළ විට දිගටම වාදනය කරන්න</string>
     <plurals name="spotify_selected_playlist_count">
-        <item quantity="zero">لم تُحدّد أي قائمة تشغيل</item>
         <item quantity="one">ධාවන ලැයිස්තු %1$dක් තෝරා ඇත</item>
-        <item quantity="two">Izbrana sta %1$d seznama predvajanja</item>
-        <item quantity="few">Pasirinkti %1$d grojaraščiai</item>
-        <item quantity="many">Вибрано %1$d плейлистів</item>
         <item quantity="other">ධාවන ලැයිස්තු %1$dක් තෝරා ඇත</item>
     </plurals>
     <plurals name="spotify_playlist_count">
-        <item quantity="zero">%1$d قائمة تشغيل</item>
         <item quantity="one">ධාවන ලැයිස්තු %1$dක්</item>
-        <item quantity="two">%1$d seznama predvajanja</item>
-        <item quantity="few">%1$d grojaraščiai</item>
-        <item quantity="many">%1$d плейлистів</item>
         <item quantity="other">ධාවන ලැයිස්තු %1$dක්</item>
     </plurals>
     <plurals name="spotify_playlist_track_count">
-        <item quantity="zero">%1$d مقطع</item>
         <item quantity="one">ගීත %1$dක්</item>
-        <item quantity="two">%1$d skladbi</item>
-        <item quantity="few">%1$d kūriniai</item>
-        <item quantity="many">%1$d треків</item>
         <item quantity="other">ගීත %1$dක්</item>
     </plurals>
     <plurals name="playlist_import_success">
-        <item quantity="zero">لم يُستورد أي مقطع</item>
         <item quantity="one">ගීත %1$dක් ආයාත කළා</item>
-        <item quantity="two">Uvoženi sta %1$d skladbi</item>
-        <item quantity="few">Importuoti %1$d kūriniai</item>
-        <item quantity="many">Імпортовано %1$d треків</item>
         <item quantity="other">ගීත %1$dක් ආයාත කළා</item>
     </plurals>
     <string name="automatic_backup">ස්වයංක්‍රීය උපස්ථය</string>
@@ -2585,11 +2540,7 @@
     <string name="block_ai_slop_artists_desc">දිස් වන ගීත YouTube Music සමඟ පරීක්ෂා කර AI මඟින් නිර්මාණය කළ බවට ලකුණු කළ ඒවා සඟවන්න. Override92/AiSList හි ඇති කලාකරුවන් ද සඟවන්න. CC BY-NC 4.0 ලැයිස්තුව දිනපතා යාවත්කාලීන වන අතර නොබැඳිවද ක්‍රියා කරයි.</string>
     <string name="slider_standard_buffered">බෆරය සහිත සම්මත</string>
     <plurals name="equalizer_profile_count">
-        <item quantity="zero">%1$d ملف إعدادات</item>
         <item quantity="one">පැතිකඩ %1$dක්</item>
-        <item quantity="two">%1$d profila</item>
-        <item quantity="few">%1$d profiliai</item>
-        <item quantity="many">%1$d perfis</item>
         <item quantity="other">පැතිකඩ %1$dක්</item>
     </plurals>
     <string name="monochrome_player_controls">ඒකවර්ණ වාදක පාලක</string>
@@ -2627,163 +2578,83 @@
     <string name="song_share_link_description">song.link වෙනත් සංගීත සේවාවල ගීතය ඇති පිටුවක් විවෘත කරයි. කාල සලකුණක් සහිත සබැඳි සහ පොඩ්කාස්ට් කථාංග සැමවිටම YouTube Music භාවිත කරයි.</string>
     <string name="library_albums_liked_empty">කැමති වූ ඇල්බම නැත. ඔබේ පුස්තකාලයේ ගීතවලට අදාළ ඇල්බම බැලීමට පුස්තකාලය තෝරන්න.</string>
     <plurals name="added_songs_to_playlist">
-        <item quantity="zero">تمت إضافة %1$d أغنية إلى %2$s</item>
         <item quantity="one">%2$sට ගීත %1$dක් එක් කළා</item>
-        <item quantity="two">Na seznam %2$s sta dodani %1$d skladbi</item>
-        <item quantity="few">Į „%2$s“ pridėtos %1$d dainos</item>
-        <item quantity="many">Foram adicionadas %1$d músicas a %2$s</item>
         <item quantity="other">%2$sට ගීත %1$dක් එක් කළා</item>
     </plurals>
     <plurals name="history_days_ago">
-        <item quantity="zero">منذ %1$d يوم</item>
         <item quantity="one">දින %1$dකට පෙර</item>
-        <item quantity="two">pred %1$d dnevoma</item>
-        <item quantity="few">Prieš %1$d d.</item>
-        <item quantity="many">Há %1$d dias</item>
         <item quantity="other">දින %1$dකට පෙර</item>
     </plurals>
     <plurals name="history_delete_items_title">
-        <item quantity="zero">هل تريد حذف %1$d عنصر من السجل؟</item>
         <item quantity="one">ඉතිහාස අයිතම %1$dක් මකන්නද?</item>
-        <item quantity="two">Želite izbrisati %1$d elementa iz zgodovine?</item>
-        <item quantity="few">Ištrinti %1$d istorijos įrašus?</item>
-        <item quantity="many">Eliminar %1$d itens do histórico?</item>
         <item quantity="other">ඉතිහාස අයිතම %1$dක් මකන්නද?</item>
     </plurals>
     <plurals name="history_hours_ago">
-        <item quantity="zero">منذ %1$d ساعة</item>
         <item quantity="one">පැය %1$dකට පෙර</item>
-        <item quantity="two">pred %1$d h</item>
-        <item quantity="few">Prieš %1$d val.</item>
-        <item quantity="many">Há %1$d horas</item>
         <item quantity="other">පැය %1$dකට පෙර</item>
     </plurals>
     <plurals name="history_minutes_ago">
-        <item quantity="zero">منذ %1$d دقيقة</item>
         <item quantity="one">මිනිත්තු %1$dකට පෙර</item>
-        <item quantity="two">pred %1$d min</item>
-        <item quantity="few">Prieš %1$d min.</item>
-        <item quantity="many">Há %1$d minutos</item>
         <item quantity="other">මිනිත්තු %1$dකට පෙර</item>
     </plurals>
     <plurals name="days">
-        <item quantity="zero">%1$d يوم</item>
         <item quantity="one">දින %1$dක්</item>
-        <item quantity="two">%1$d dneva</item>
-        <item quantity="few">%1$d dienos</item>
-        <item quantity="many">%1$d de dies</item>
         <item quantity="other">දින %1$dක්</item>
     </plurals>
     <plurals name="hours">
-        <item quantity="zero">%1$d ساعة</item>
         <item quantity="one">පැය %1$dක්</item>
-        <item quantity="two">%1$d uri</item>
-        <item quantity="few">%1$d valandos</item>
-        <item quantity="many">%1$d horas</item>
         <item quantity="other">පැය %1$dක්</item>
     </plurals>
     <plurals name="listening_times">
-        <item quantity="zero">%1$s مرة</item>
         <item quantity="one">%1$s වරක්</item>
-        <item quantity="two">%1$s-krat</item>
-        <item quantity="few">%1$s kartus</item>
-        <item quantity="many">%1$s vezes</item>
         <item quantity="other">%1$s වරක්</item>
     </plurals>
     <plurals name="listen_together_add_tracks_to_queue">
-        <item quantity="zero">أضف %1$d مقطع إلى قائمة انتظار الغرفة أو استبدل قائمة الانتظار الحالية.</item>
         <item quantity="one">කාමරයේ පෝලිමට ගීත %1$dක් එක් කරන්න හෝ වත්මන් පෝලිම ප්‍රතිස්ථාපනය කරන්න.</item>
-        <item quantity="two">Dodajte %1$d skladbi v čakalno vrsto sobe ali zamenjajte trenutno čakalno vrsto.</item>
-        <item quantity="few">Pridėkite %1$d kūrinius į kambario eilę arba pakeiskite dabartinę eilę.</item>
-        <item quantity="many">Adicionar %1$d faixas à fila da sala ou substituir a fila atual.</item>
         <item quantity="other">කාමරයේ පෝලිමට ගීත %1$dක් එක් කරන්න හෝ වත්මන් පෝලිම ප්‍රතිස්ථාපනය කරන්න.</item>
     </plurals>
     <plurals name="listen_together_suggest_tracks_to_host">
-        <item quantity="zero">اقترح %1$d مقطع على المضيف. وحده المضيف يستطيع استبدال قائمة انتظار الغرفة.</item>
         <item quantity="one">සත්කාරකයාට ගීත %1$dක් යෝජනා කරන්න. කාමරයේ පෝලිම ප්‍රතිස්ථාපනය කළ හැක්කේ සත්කාරකයාට පමණි.</item>
-        <item quantity="two">Gostitelju predlagajte %1$d skladbi. Samo gostitelj lahko zamenja čakalno vrsto sobe.</item>
-        <item quantity="few">Pasiūlykite šeimininkui %1$d kūrinius. Tik šeimininkas gali pakeisti kambario eilę.</item>
-        <item quantity="many">Sugerir %1$d faixas ao anfitrião. Só o anfitrião pode substituir a fila da sala.</item>
         <item quantity="other">සත්කාරකයාට ගීත %1$dක් යෝජනා කරන්න. කාමරයේ පෝලිම ප්‍රතිස්ථාපනය කළ හැක්කේ සත්කාරකයාට පමණි.</item>
     </plurals>
     <plurals name="minutes">
-        <item quantity="zero">%1$d دقيقة</item>
         <item quantity="one">මිනිත්තු %1$dක්</item>
-        <item quantity="two">%1$d minuti</item>
-        <item quantity="few">%1$d minutės</item>
-        <item quantity="many">%1$d minutos</item>
         <item quantity="other">මිනිත්තු %1$dක්</item>
     </plurals>
     <plurals name="n_track">
-        <item quantity="zero">%1$d مقطع</item>
         <item quantity="one">ගීත %1$dක්</item>
-        <item quantity="two">%1$d skladbi</item>
-        <item quantity="few">%1$d kūriniai</item>
-        <item quantity="many">%1$d faixas</item>
         <item quantity="other">ගීත %1$dක්</item>
     </plurals>
     <plurals name="queued_downloads">
-        <item quantity="zero">تمت إضافة %1$d تنزيل إلى قائمة الانتظار</item>
         <item quantity="one">බාගැනීම් %1$dක් පෝලිමට එක් කළා</item>
-        <item quantity="two">V čakalno vrsto sta dodana %1$d prenosa</item>
-        <item quantity="few">Į eilę įtraukti %1$d atsisiuntimai</item>
-        <item quantity="many">%1$d transferências em fila</item>
         <item quantity="other">බාගැනීම් %1$dක් පෝලිමට එක් කළා</item>
     </plurals>
     <plurals name="queued_songs">
-        <item quantity="zero">الأغاني المضافة إلى قائمة الانتظار: %1$d/%2$d</item>
         <item quantity="one">ගීත %1$d/%2$dක් පෝලිමට එක් කළා</item>
-        <item quantity="two">Skladbe, dodane v čakalno vrsto: %1$d/%2$d</item>
-        <item quantity="few">Į eilę įtraukta dainų: %1$d/%2$d</item>
-        <item quantity="many">%1$d/%2$d músicas na fila</item>
         <item quantity="other">ගීත %1$d/%2$dක් පෝලිමට එක් කළා</item>
     </plurals>
     <plurals name="removed_downloads">
-        <item quantity="zero">تمت إزالة %1$d تنزيل</item>
         <item quantity="one">බාගැනීම් %1$dක් ඉවත් කළා</item>
-        <item quantity="two">Odstranjena sta %1$d prenosa</item>
-        <item quantity="few">Pašalinti %1$d atsisiuntimai</item>
-        <item quantity="many">%1$d transferências removidas</item>
         <item quantity="other">බාගැනීම් %1$dක් ඉවත් කළා</item>
     </plurals>
     <plurals name="removed_from_queue">
-        <item quantity="zero">تمت إزالة %1$d أغنية من قائمة الانتظار</item>
         <item quantity="one">පෝලිමෙන් ගීත %1$dක් ඉවත් කළා</item>
-        <item quantity="two">Iz čakalne vrste sta odstranjeni %1$d skladbi</item>
-        <item quantity="few">Iš eilės pašalintos %1$d dainos</item>
-        <item quantity="many">Foram removidas %1$d músicas da fila</item>
         <item quantity="other">පෝලිමෙන් ගීත %1$dක් ඉවත් කළා</item>
     </plurals>
     <plurals name="removed_songs_from_playlist">
-        <item quantity="zero">تمت إزالة %1$d أغنية من قائمة التشغيل</item>
         <item quantity="one">ධාවන ලැයිස්තුවෙන් ගීත %1$dක් ඉවත් කළා</item>
-        <item quantity="two">S seznama predvajanja sta odstranjeni %1$d skladbi</item>
-        <item quantity="few">Iš grojaraščio pašalintos %1$d dainos</item>
-        <item quantity="many">Foram removidas %1$d músicas da lista de reprodução</item>
         <item quantity="other">ධාවන ලැයිස්තුවෙන් ගීත %1$dක් ඉවත් කළා</item>
     </plurals>
     <plurals name="statistics_tracks">
-        <item quantity="zero">%1$d مقطع</item>
         <item quantity="one">ගීත %1$dක්</item>
-        <item quantity="two">%1$d skladbi</item>
-        <item quantity="few">%1$d kūriniai</item>
-        <item quantity="many">%1$d faixas</item>
         <item quantity="other">ගීත %1$dක්</item>
     </plurals>
     <plurals name="stored_remove_selected_title">
-        <item quantity="zero">هل تريد إزالة %1$d أغنية من هذا الجهاز؟</item>
         <item quantity="one">මෙම උපාංගයෙන් ගීත %1$dක් ඉවත් කරන්නද?</item>
-        <item quantity="two">Želite iz te naprave odstraniti %1$d skladbi?</item>
-        <item quantity="few">Pašalinti %1$d dainas iš šio įrenginio?</item>
-        <item quantity="many">Remover %1$d músicas desse dispositivo?</item>
         <item quantity="other">මෙම උපාංගයෙන් ගීත %1$dක් ඉවත් කරන්නද?</item>
     </plurals>
     <plurals name="n_time">
-        <item quantity="zero">%1$d مرة</item>
         <item quantity="one">%1$d වරක්</item>
-        <item quantity="two">%1$d-krat</item>
-        <item quantity="few">%1$d kartai</item>
-        <item quantity="many">%1$d vezes</item>
         <item quantity="other">%1$d වරක්</item>
     </plurals>
     <string name="seek_feedback_seconds">තත්. %1$d</string>
@@ -2794,11 +2665,7 @@
     <string name="dislikes">අකමැත්ත දැක්වීම් (Return YouTube Dislike ඇස්තමේන්තුව)</string>
     <string name="artist_metadata_pair">%1$s • %2$s</string>
     <plurals name="seconds">
-        <item quantity="zero">%1$d ثانية</item>
         <item quantity="one">තත්පර %1$dක්</item>
-        <item quantity="two">%1$d sekundi</item>
-        <item quantity="few">%1$d sekundės</item>
-        <item quantity="many">%1$d segundos</item>
         <item quantity="other">තත්පර %1$dක්</item>
     </plurals>
     <string name="resume_on_bluetooth_connect">Bluetooth සම්බන්ධ වූ විට යළි අරඹන්න</string>
@@ -2826,11 +2693,7 @@
     <string name="listen_together_insecure_server_title">සංකේතනය නොකළ සම්බන්ධතාවක් භාවිත කරන්නද?</string>
     <string name="listen_together_insecure_server_message">මෙම ජාලයේ දත්ත ගමනාගමනය නිරීක්ෂණය හෝ වෙනස් කළ හැකි අයට ඔබ ලෙස ඔබේ කාමරයට එක් වී වාදනය වෙනස් කළ හැක. මෙම සේවාදායකය ඔබ විශ්වාස කරන ජාලයක පමණක් භාවිත කරන්න.</string>
     <plurals name="listen_together_blocked_users_count">
-        <item quantity="zero">لا يوجد مستخدمون محظورون</item>
         <item quantity="one">පරිශීලකයන් %1$dක් අවහිර කර ඇත</item>
-        <item quantity="two">Blokirana sta %1$d uporabnika</item>
-        <item quantity="few">Užblokuoti %1$d naudotojai</item>
-        <item quantity="many">%1$d utilizadores bloqueados</item>
         <item quantity="other">පරිශීලකයන් %1$dක් අවහිර කර ඇත</item>
     </plurals>
     <string name="discord_logout_message">ඔබ Discord වෙතින් ඉවත් වන අතර Rich Presence යාවත්කාලීන වීම නවතී.</string>
@@ -2839,21 +2702,13 @@
     <string name="account_nightly_update_available">නව Nightly නිකුතුවක් තිබේ</string>
     <string name="webview_runtime_unavailable">කාවැද්දූ බ්‍රවුසරය ආරම්භ කළ නොහැකි විය. Microsoft Edge WebView2 Runtime ස්ථාපනය කර හෝ අලුත්වැඩියා කර Metrolist නැවත ආරම්භ කරන්න.</string>
     <plurals name="spotify_import_skipped_playlists">
-        <item quantity="zero">تم تخطي %1$d قائمة تشغيل من Spotify لعدم وجود أغانٍ قابلة للاستيراد.</item>
         <item quantity="one">ආයාත කළ හැකි ගීත නොතිබූ Spotify ධාවන ලැයිස්තු %1$dක් මඟ හැරියා.</item>
-        <item quantity="two">Preskočena sta %1$d seznama predvajanja iz storitve Spotify brez skladb, ki bi jih bilo mogoče uvoziti.</item>
-        <item quantity="few">Praleisti %1$d „Spotify“ grojaraščiai, kuriuose nebuvo importuotinų dainų.</item>
-        <item quantity="many">Foram ignoradas %1$d listas de reprodução do Spotify sem músicas para importar.</item>
         <item quantity="other">ආයාත කළ හැකි ගීත නොතිබූ Spotify ධාවන ලැයිස්තු %1$dක් මඟ හැරියා.</item>
     </plurals>
     <string name="settings_seconds_value">තත්පර %1$dක්</string>
     <string name="offset_ms">මිලි තත්පර %1$d</string>
     <plurals name="remove_songs_from_device_confirm">
-        <item quantity="zero">هل تريد إزالة %1$d أغنية من هذا الجهاز؟</item>
         <item quantity="one">මෙම උපාංගයෙන් ගීත %1$dක් ඉවත් කරන්නද?</item>
-        <item quantity="two">Želite iz te naprave odstraniti %1$d skladbi?</item>
-        <item quantity="few">Pašalinti %1$d dainas iš šio įrenginio?</item>
-        <item quantity="many">Remover %1$d músicas deste dispositivo?</item>
         <item quantity="other">මෙම උපාංගයෙන් ගීත %1$dක් ඉවත් කරන්නද?</item>
     </plurals>
     <string name="go_forward">ඉදිරියට යන්න</string>
@@ -2870,19 +2725,11 @@
     <string name="shortcut_toggle_queue">පෝලිම් පුවරුව / ලාච්චුව පෙන්වන්න හෝ සඟවන්න</string>
     <string name="shortcut_dismiss_dialogs">සංවාද කොටු හෝ පූර්ණ තිරය ඉවතලන්න / වසන්න</string>
     <plurals name="n_hidden_song">
-        <item quantity="zero">لا توجد أغانٍ مخفية</item>
         <item quantity="one">%1$dක් සඟවා ඇත</item>
-        <item quantity="two">%1$d skriti</item>
-        <item quantity="few">Paslėpta: %1$d</item>
-        <item quantity="many">%1$d ocultas</item>
         <item quantity="other">%1$dක් සඟවා ඇත</item>
     </plurals>
     <plurals name="n_song">
-        <item quantity="zero">%1$d أغنية</item>
         <item quantity="one">ගීත %1$dක්</item>
-        <item quantity="two">%1$d skladbi</item>
-        <item quantity="few">%1$d dainos</item>
-        <item quantity="many">%1$d músicas</item>
         <item quantity="other">ගීත %1$dක්</item>
     </plurals>
     <string name="lastfm_session_expired_title">Last.fm පිවිසුම කල් ඉකුත් වී ඇත</string>
@@ -2890,19 +2737,11 @@
     <string name="lastfm_session_expired_description">ඔබේ Last.fm පිවිසුම තවදුරටත් වලංගු නැත. වාදන සුරැකෙන අතර ඔබ පිවිසුණු පසු යැවේ.</string>
     <string name="cached_songs_subtitle">ප්‍රවාහය අතරතුර %1$s MB හැඹිලිගත කළා</string>
     <plurals name="episode_duration_hours">
-        <item quantity="zero">%1$d س</item>
         <item quantity="one">පැය %1$d</item>
-        <item quantity="two">%1$d h</item>
-        <item quantity="few">%1$d val.</item>
-        <item quantity="many">%1$d h</item>
         <item quantity="other">පැය %1$d</item>
     </plurals>
     <plurals name="episode_duration_minutes">
-        <item quantity="zero">%1$d د</item>
         <item quantity="one">මිනිත්තු %1$d</item>
-        <item quantity="two">%1$d min</item>
-        <item quantity="few">%1$d min.</item>
-        <item quantity="many">%1$d min</item>
         <item quantity="other">මිනිත්තු %1$d</item>
     </plurals>
     <string name="desktop_show_taskbar_progress">කාර්ය තීරුවේ වාදන ප්‍රගතිය පෙන්වන්න</string>
@@ -2937,19 +2776,11 @@
     <string name="cast_volume_step_description">විකාශනය අතරතුර දුරකථනයේ ශබ්ද බොත්තම් එබූ එක් එක් වරට ස්පීකරයේ හෝ රූපවාහිනියේ ශබ්ද මට්ටම වෙනස් වන ප්‍රමාණය</string>
     <string name="recognition_listening_internal_hint">උපාංගයේ ශබ්දයට සවන් දෙමින්</string>
     <plurals name="import_review_playlists">
-        <item quantity="zero">مراجعة قوائم التشغيل من %1$s</item>
         <item quantity="one">%1$s ධාවන ලැයිස්තුව සමාලෝචනය කරන්න</item>
-        <item quantity="two">Preglej seznama predvajanja iz storitve %1$s</item>
-        <item quantity="few">Peržiūrėti „%1$s“ grojaraščius</item>
-        <item quantity="many">Rever as listas de reprodução de %1$s</item>
         <item quantity="other">%1$s ධාවන ලැයිස්තු සමාලෝචනය කරන්න</item>
     </plurals>
     <plurals name="import_playlists">
-        <item quantity="zero">استيراد قوائم التشغيل</item>
         <item quantity="one">ධාවන ලැයිස්තුව ආයාත කරන්න</item>
-        <item quantity="two">Uvozi seznama predvajanja</item>
-        <item quantity="few">Importuoti grojaraščius</item>
-        <item quantity="many">Importar listas de reprodução</item>
         <item quantity="other">ධාවන ලැයිස්තු ආයාත කරන්න</item>
     </plurals>
     <string name="application_failure_log_raw_description">වාදන සිදුවීම් සහ යෙදුම් අසාර්ථකවීම් මෙහි සටහන් වේ. අතුරුමුහුණත් සිදුවීම් ඇතුළත් නොවේ.</string>
@@ -3050,11 +2881,7 @@
     <string name="car_lights_send_now_description">වත්මන් තේමා වර්ණ නැවත යවන්න</string>
     <string name="linux_audio_legacy_fallback">Metrolist Linux හි ශ්‍රව්‍ය සඳහා PipeWire භාවිත කරයි. PipeWire නොමැති බැවින් වාදනය සඳහා පැරණි ශ්‍රව්‍ය ප්‍රතිදානය භාවිත වේ. PulseAudio පරිශීලකයන්ට දිගටම සවන් දීමට හෝ PipeWire වෙත මාරු වීමට හැක.</string>
     <plurals name="import_playlists_notice">
-        <item quantity="zero">جارٍ استيراد %1$s من %2$d قائمة تشغيل. سيجري الاستيراد في الخلفية وستتلقّى إشعارًا عند اكتماله.</item>
         <item quantity="one">ධාවන ලැයිස්තු %2$dකින් %1$s ආයාත කරමින්. ආයාත කිරීම පසුබිමේ සිදු වන අතර අවසන් වූ විට ඔබට දැනුම් දෙනු ඇත.</item>
-        <item quantity="two">Uvažanje iz %2$d seznamov predvajanja: %1$s. Uvoz bo potekal v ozadju. Ko bo končan, boste prejeli obvestilo.</item>
-        <item quantity="few">Importuojama: %1$s iš %2$d grojaraščių. Importavimas vyks fone. Jam pasibaigus gausite pranešimą.</item>
-        <item quantity="many">A importar %1$s de %2$d listas de reprodução. A importação será feita em segundo plano e receberás uma notificação quando terminar.</item>
         <item quantity="other">ධාවන ලැයිස්තු %2$dකින් %1$s ආයාත කරමින්. ආයාත කිරීම පසුබිමේ සිදු වන අතර අවසන් වූ විට ඔබට දැනුම් දෙනු ඇත.</item>
     </plurals>
 </resources>

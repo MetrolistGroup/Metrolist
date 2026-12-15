@@ -2872,11 +2872,7 @@
     <string name="android_auto_show_tracks">Titel anzeigen</string>
     <string name="teal_handle">Benutzername</string>
     <plurals name="days">
-        <item quantity="zero">%1$d يوم</item>
         <item quantity="one">%1$d Tag</item>
-        <item quantity="two">يومان</item>
-        <item quantity="few">%1$d dana</item>
-        <item quantity="many">%1$d يومًا</item>
         <item quantity="other">%1$d Tage</item>
     </plurals>
     <string name="token_login_guide">1. Öffne auf einem Gerät, auf dem du angemeldet bist, das Account-Menü von Metrolist und wähle „%1$s“. Aktiviere „%2$s“ und kopiere das gesamte Token.\n2. Aktiviere auf diesem Gerät „%2$s“, ersetze den gesamten Text durch dein Token und wähle „%3$s“.\n\nFalls die Überprüfung fehlschlägt, prüfe deine Verbindung und vergewissere dich, dass du das gesamte Token kopiert hast. Falls du immer noch abgemeldet bist, wähle im Account-Menü „%4$s“.\n\nJeder, der dein Token hat, kann auf dein Konto zugreifen.</string>

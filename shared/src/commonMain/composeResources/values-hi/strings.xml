@@ -2606,131 +2606,67 @@
     <string name="song_share_link_description">song.link ऐसा पेज खोलता है जहाँ दूसरी संगीत सेवाओं पर इस गाने के लिंक मिलते हैं। टाइमस्टैम्प वाले लिंक और पॉडकास्ट एपिसोड के लिए हमेशा YouTube Music का इस्तेमाल होता है।</string>
     <string name="library_albums_liked_empty">आपने कोई एल्बम पसंद नहीं किया है। लाइब्रेरी के गानों से जुड़े एल्बम देखने के लिए लाइब्रेरी चुनें।</string>
     <plurals name="history_days_ago">
-        <item quantity="zero">منذ %1$d يوم</item>
         <item quantity="one">%1$d दिन पहले</item>
-        <item quantity="two">pred %1$d dnevoma</item>
-        <item quantity="few">Prieš %1$d d.</item>
-        <item quantity="many">Há %1$d dias</item>
         <item quantity="other">%1$d दिन पहले</item>
     </plurals>
     <plurals name="history_delete_items_title">
-        <item quantity="zero">هل تريد حذف %1$d عنصر من السجل؟</item>
         <item quantity="one">इतिहास से %1$d आइटम मिटाएँ?</item>
-        <item quantity="two">Želite izbrisati %1$d elementa iz zgodovine?</item>
-        <item quantity="few">Ištrinti %1$d istorijos įrašus?</item>
-        <item quantity="many">Eliminar %1$d itens do histórico?</item>
         <item quantity="other">इतिहास से %1$d आइटम मिटाएँ?</item>
     </plurals>
     <plurals name="history_hours_ago">
-        <item quantity="zero">منذ %1$d ساعة</item>
         <item quantity="one">%1$d घंटे पहले</item>
-        <item quantity="two">pred %1$d h</item>
-        <item quantity="few">Prieš %1$d val.</item>
-        <item quantity="many">Há %1$d horas</item>
         <item quantity="other">%1$d घंटे पहले</item>
     </plurals>
     <plurals name="history_minutes_ago">
-        <item quantity="zero">منذ %1$d دقيقة</item>
         <item quantity="one">%1$d मिनट पहले</item>
-        <item quantity="two">pred %1$d min</item>
-        <item quantity="few">Prieš %1$d min.</item>
-        <item quantity="many">Há %1$d minutos</item>
         <item quantity="other">%1$d मिनट पहले</item>
     </plurals>
     <plurals name="days">
-        <item quantity="zero">%1$d يوم</item>
         <item quantity="one">%1$d दिन</item>
-        <item quantity="two">%1$d dneva</item>
-        <item quantity="few">%1$d dienos</item>
-        <item quantity="many">%1$d de dies</item>
         <item quantity="other">%1$d दिन</item>
     </plurals>
     <plurals name="hours">
-        <item quantity="zero">%1$d ساعة</item>
         <item quantity="one">%1$d घंटा</item>
-        <item quantity="two">%1$d uri</item>
-        <item quantity="few">%1$d valandos</item>
-        <item quantity="many">%1$d horas</item>
         <item quantity="other">%1$d घंटे</item>
     </plurals>
     <plurals name="listening_times">
-        <item quantity="zero">%1$s مرة</item>
         <item quantity="one">%1$s बार</item>
-        <item quantity="two">%1$s-krat</item>
-        <item quantity="few">%1$s kartus</item>
-        <item quantity="many">%1$s vezes</item>
         <item quantity="other">%1$s बार</item>
     </plurals>
     <plurals name="minutes">
-        <item quantity="zero">%1$d دقيقة</item>
         <item quantity="one">%1$d मिनट</item>
-        <item quantity="two">%1$d minuti</item>
-        <item quantity="few">%1$d minutės</item>
-        <item quantity="many">%1$d minutos</item>
         <item quantity="other">%1$d मिनट</item>
     </plurals>
     <plurals name="n_track">
-        <item quantity="zero">%1$d مقطع</item>
         <item quantity="one">%1$d ट्रैक</item>
-        <item quantity="two">%1$d skladbi</item>
-        <item quantity="few">%1$d kūriniai</item>
-        <item quantity="many">%1$d faixas</item>
         <item quantity="other">%1$d ट्रैक</item>
     </plurals>
     <plurals name="queued_downloads">
-        <item quantity="zero">تمت إضافة %1$d تنزيل إلى قائمة الانتظار</item>
         <item quantity="one">%1$d डाउनलोड कतार में जोड़ा गया</item>
-        <item quantity="two">V čakalno vrsto sta dodana %1$d prenosa</item>
-        <item quantity="few">Į eilę įtraukti %1$d atsisiuntimai</item>
-        <item quantity="many">%1$d transferências em fila</item>
         <item quantity="other">%1$d डाउनलोड कतार में जोड़े गए</item>
     </plurals>
     <plurals name="queued_songs">
-        <item quantity="zero">الأغاني المضافة إلى قائمة الانتظار: %1$d/%2$d</item>
         <item quantity="one">%1$d/%2$d गाना कतार में जोड़ा गया</item>
-        <item quantity="two">Skladbe, dodane v čakalno vrsto: %1$d/%2$d</item>
-        <item quantity="few">Į eilę įtraukta dainų: %1$d/%2$d</item>
-        <item quantity="many">%1$d/%2$d músicas na fila</item>
         <item quantity="other">%1$d/%2$d गाने कतार में जोड़े गए</item>
     </plurals>
     <plurals name="removed_downloads">
-        <item quantity="zero">تمت إزالة %1$d تنزيل</item>
         <item quantity="one">%1$d डाउनलोड हटाया गया</item>
-        <item quantity="two">Odstranjena sta %1$d prenosa</item>
-        <item quantity="few">Pašalinti %1$d atsisiuntimai</item>
-        <item quantity="many">%1$d transferências removidas</item>
         <item quantity="other">%1$d डाउनलोड हटाए गए</item>
     </plurals>
     <plurals name="removed_from_queue">
-        <item quantity="zero">تمت إزالة %1$d أغنية من قائمة الانتظار</item>
         <item quantity="one">कतार से %1$d गाना हटाया गया</item>
-        <item quantity="two">Iz čakalne vrste sta odstranjeni %1$d skladbi</item>
-        <item quantity="few">Iš eilės pašalintos %1$d dainos</item>
-        <item quantity="many">Foram removidas %1$d músicas da fila</item>
         <item quantity="other">कतार से %1$d गाने हटाए गए</item>
     </plurals>
     <plurals name="statistics_tracks">
-        <item quantity="zero">%1$d مقطع</item>
         <item quantity="one">%1$d ट्रैक</item>
-        <item quantity="two">%1$d skladbi</item>
-        <item quantity="few">%1$d kūriniai</item>
-        <item quantity="many">%1$d faixas</item>
         <item quantity="other">%1$d ट्रैक</item>
     </plurals>
     <plurals name="stored_remove_selected_title">
-        <item quantity="zero">هل تريد إزالة %1$d أغنية من هذا الجهاز؟</item>
         <item quantity="one">इस डिवाइस से %1$d गाना हटाएँ?</item>
-        <item quantity="two">Želite iz te naprave odstraniti %1$d skladbi?</item>
-        <item quantity="few">Pašalinti %1$d dainas iš šio įrenginio?</item>
-        <item quantity="many">Remover %1$d músicas desse dispositivo?</item>
         <item quantity="other">इस डिवाइस से %1$d गाने हटाएँ?</item>
     </plurals>
     <plurals name="n_time">
-        <item quantity="zero">%1$d مرة</item>
         <item quantity="one">%1$d बार</item>
-        <item quantity="two">%1$d-krat</item>
-        <item quantity="few">%1$d kartai</item>
-        <item quantity="many">%1$d vezes</item>
         <item quantity="other">%1$d बार</item>
     </plurals>
     <string name="seek_feedback_seconds">%1$d सेकंड</string>
@@ -2741,11 +2677,7 @@
     <string name="dislikes">डिसलाइक (Return YouTube Dislike का अनुमान)</string>
     <string name="artist_metadata_pair">%1$s • %2$s</string>
     <plurals name="seconds">
-        <item quantity="zero">%1$d ثانية</item>
         <item quantity="one">%1$d सेकंड</item>
-        <item quantity="two">%1$d sekundi</item>
-        <item quantity="few">%1$d sekundės</item>
-        <item quantity="many">%1$d segundos</item>
         <item quantity="other">%1$d सेकंड</item>
     </plurals>
     <string name="resume_on_bluetooth_connect">ब्लूटूथ कनेक्ट होने पर फिर चलाएँ</string>
@@ -2773,11 +2705,7 @@
     <string name="listen_together_insecure_server_title">बिना एन्क्रिप्शन वाला कनेक्शन इस्तेमाल करें?</string>
     <string name="listen_together_insecure_server_message">जो लोग इस नेटवर्क पर डेटा देख या बदल सकते हैं, वे आपकी पहचान से रूम में शामिल होकर प्लेबैक बदल सकते हैं। इस सर्वर का इस्तेमाल सिर्फ़ भरोसेमंद नेटवर्क पर करें।</string>
     <plurals name="listen_together_blocked_users_count">
-        <item quantity="zero">لا يوجد مستخدمون محظورون</item>
         <item quantity="one">%1$d उपयोगकर्ता ब्लॉक किया गया है</item>
-        <item quantity="two">Blokirana sta %1$d uporabnika</item>
-        <item quantity="few">Užblokuoti %1$d naudotojai</item>
-        <item quantity="many">%1$d utilizadores bloqueados</item>
         <item quantity="other">%1$d उपयोगकर्ता ब्लॉक किए गए हैं</item>
     </plurals>
     <string name="discord_logout_message">आप Discord से साइन आउट हो जाएँगे और Rich Presence अपडेट होना बंद हो जाएगा।</string>
@@ -2788,11 +2716,7 @@
     <string name="settings_seconds_value">%1$d सेकंड</string>
     <string name="offset_ms">%1$d मिलीसेकंड</string>
     <plurals name="remove_songs_from_device_confirm">
-        <item quantity="zero">هل تريد إزالة %1$d أغنية من هذا الجهاز؟</item>
         <item quantity="one">इस डिवाइस से %1$d गाना हटाएँ?</item>
-        <item quantity="two">Želite iz te naprave odstraniti %1$d skladbi?</item>
-        <item quantity="few">Pašalinti %1$d dainas iš šio įrenginio?</item>
-        <item quantity="many">Remover %1$d músicas deste dispositivo?</item>
         <item quantity="other">इस डिवाइस से %1$d गाने हटाएँ?</item>
     </plurals>
     <string name="go_forward">आगे जाएँ</string>
@@ -2809,19 +2733,11 @@
     <string name="shortcut_toggle_queue">कतार का पैनल / ड्रॉअर खोलें या बंद करें</string>
     <string name="shortcut_dismiss_dialogs">डायलॉग हटाएँ / बंद करें या फ़ुलस्क्रीन से बाहर निकलें</string>
     <plurals name="n_hidden_song">
-        <item quantity="zero">لا توجد أغانٍ مخفية</item>
         <item quantity="one">%1$d छिपाया गया</item>
-        <item quantity="two">%1$d skriti</item>
-        <item quantity="few">Paslėpta: %1$d</item>
-        <item quantity="many">%1$d ocultas</item>
         <item quantity="other">%1$d छिपाए गए</item>
     </plurals>
     <plurals name="n_song">
-        <item quantity="zero">%1$d أغنية</item>
         <item quantity="one">%1$d गाना</item>
-        <item quantity="two">%1$d skladbi</item>
-        <item quantity="few">%1$d dainos</item>
-        <item quantity="many">%1$d músicas</item>
         <item quantity="other">%1$d गाने</item>
     </plurals>
     <string name="lastfm_session_expired_title">Last.fm में साइन इन की अवधि खत्म हो गई</string>
@@ -2829,19 +2745,11 @@
     <string name="lastfm_session_expired_description">आपका Last.fm साइन इन अब मान्य नहीं है। आपके सुने गए ट्रैक सेव किए जाते हैं और साइन इन करने के बाद भेजे जाते हैं।</string>
     <string name="cached_songs_subtitle">स्ट्रीमिंग के दौरान %1$s MB कैश में सेव हुआ</string>
     <plurals name="episode_duration_hours">
-        <item quantity="zero">%1$d س</item>
         <item quantity="one">%1$d घंटा</item>
-        <item quantity="two">%1$d h</item>
-        <item quantity="few">%1$d val.</item>
-        <item quantity="many">%1$d h</item>
         <item quantity="other">%1$d घंटे</item>
     </plurals>
     <plurals name="episode_duration_minutes">
-        <item quantity="zero">%1$d د</item>
         <item quantity="one">%1$d मिनट</item>
-        <item quantity="two">%1$d min</item>
-        <item quantity="few">%1$d min.</item>
-        <item quantity="many">%1$d min</item>
         <item quantity="other">%1$d मिनट</item>
     </plurals>
     <string name="desktop_show_taskbar_progress">टास्कबार पर प्लेबैक की प्रगति दिखाएँ</string>
@@ -2876,19 +2784,11 @@
     <string name="cast_volume_step_description">कास्ट करते समय फ़ोन के वॉल्यूम बटन को हर बार दबाने पर स्पीकर या टीवी का वॉल्यूम कितना बदले</string>
     <string name="recognition_listening_internal_hint">डिवाइस का ऑडियो सुन रहा है</string>
     <plurals name="import_review_playlists">
-        <item quantity="zero">مراجعة قوائم التشغيل من %1$s</item>
         <item quantity="one">%1$s की प्लेलिस्ट की समीक्षा करें</item>
-        <item quantity="two">Preglej seznama predvajanja iz storitve %1$s</item>
-        <item quantity="few">Peržiūrėti „%1$s“ grojaraščius</item>
-        <item quantity="many">Rever as listas de reprodução de %1$s</item>
         <item quantity="other">%1$s की प्लेलिस्टों की समीक्षा करें</item>
     </plurals>
     <plurals name="import_playlists">
-        <item quantity="zero">استيراد قوائم التشغيل</item>
         <item quantity="one">प्लेलिस्ट इम्पोर्ट करें</item>
-        <item quantity="two">Uvozi seznama predvajanja</item>
-        <item quantity="few">Importuoti grojaraščius</item>
-        <item quantity="many">Importar listas de reprodução</item>
         <item quantity="other">प्लेलिस्ट इम्पोर्ट करें</item>
     </plurals>
     <string name="application_failure_log_raw_description">यहाँ प्लेबैक इवेंट और ऐप की गड़बड़ियाँ दर्ज होती हैं। इंटरफ़ेस के इवेंट दर्ज नहीं होते।</string>
@@ -2987,11 +2887,7 @@
     <string name="car_lights_send_now_description">मौजूदा थीम के रंग फिर भेजें</string>
     <string name="linux_audio_legacy_fallback">Linux पर Metrolist ऑडियो के लिए PipeWire इस्तेमाल करता है। PipeWire उपलब्ध नहीं है, इसलिए प्लेबैक के लिए पुराना ऑडियो आउटपुट इस्तेमाल हो रहा है। PulseAudio के उपयोगकर्ता सुनना जारी रख सकते हैं या PipeWire पर जा सकते हैं।</string>
     <plurals name="import_playlists_notice">
-        <item quantity="zero">جارٍ استيراد %1$s من %2$d قائمة تشغيل. سيجري الاستيراد في الخلفية وستتلقّى إشعارًا عند اكتماله.</item>
         <item quantity="one">%2$d प्लेलिस्ट से %1$s का इम्पोर्ट जारी है। इम्पोर्ट बैकग्राउंड में चलेगा और पूरा होने पर आपको सूचना मिलेगी।</item>
-        <item quantity="two">Uvažanje iz %2$d seznamov predvajanja: %1$s. Uvoz bo potekal v ozadju. Ko bo končan, boste prejeli obvestilo.</item>
-        <item quantity="few">Importuojama: %1$s iš %2$d grojaraščių. Importavimas vyks fone. Jam pasibaigus gausite pranešimą.</item>
-        <item quantity="many">A importar %1$s de %2$d listas de reprodução. A importação será feita em segundo plano e receberás uma notificação quando terminar.</item>
         <item quantity="other">%2$d प्लेलिस्ट से %1$s का इम्पोर्ट जारी है। इम्पोर्ट बैकग्राउंड में चलेगा और पूरा होने पर आपको सूचना मिलेगी।</item>
     </plurals>
 </resources>

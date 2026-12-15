@@ -2362,17 +2362,14 @@
     <string name="recently_played">Legutóbb lejátszott</string>
     <plurals name="download_notification_progress">
         <item quantity="one">%2$d dalból %1$d letöltve, %3$d sikertelen</item>
-        <item quantity="few">Preuzeto pjesama: %1$d od %2$d. Neuspješno: %3$d</item>
         <item quantity="other">%2$d dalból %1$d letöltve, %3$d sikertelen</item>
     </plurals>
     <plurals name="downloads_failed_banner">
         <item quantity="one">%1$d sikertelen letöltés</item>
-        <item quantity="few">%1$d neuspjela preuzimanja</item>
         <item quantity="other">%1$d sikertelen letöltés</item>
     </plurals>
     <plurals name="download_queue_pending">
         <item quantity="one">%1$d dal vár letöltésre</item>
-        <item quantity="few">%1$d pjesme u redu za preuzimanje</item>
         <item quantity="other">%1$d dal vár letöltésre</item>
     </plurals>
     <string name="download_cancel_all_confirmation">Megszakítod az összes várakozó letöltést? A már letöltött dalok megmaradnak.</string>
@@ -2404,11 +2401,7 @@
     <string name="stopping_at_end_of_playlist">Leállítás a lejátszási lista végén</string>
     <string name="external_activity_unavailable">Egyik elérhető alkalmazás sem tudja végrehajtani ezt a műveletet, vagy a rendszer megtagadta a hozzáférést.</string>
     <plurals name="queue_track_count_duration">
-        <item quantity="zero">%1$d مقطع · %2$s</item>
         <item quantity="one">%1$d szám · %2$s</item>
-        <item quantity="two">مقطعان · %2$s</item>
-        <item quantity="few">%1$d pjesme · %2$s</item>
-        <item quantity="many">%1$d مقطعًا · %2$s</item>
         <item quantity="other">%1$d szám · %2$s</item>
     </plurals>
     <string name="classic_recommendations">Klasszikus ajánlások</string>
@@ -2457,11 +2450,7 @@
     <string name="lyrics_active_line_above_artwork">Dalszöveg a borító felett</string>
     <string name="lyrics_active_line_above_artwork_desc">Az aktív dalszövegsor áthelyezése az albumborító alól a borító fölé</string>
     <plurals name="blocked_artists_count">
-        <item quantity="zero">لا يوجد فنانون محظورون</item>
         <item quantity="one">%1$d előadó letiltva</item>
-        <item quantity="two">تم حظر فنانَين</item>
-        <item quantity="few">%1$d blokirana izvođača</item>
-        <item quantity="many">تم حظر %1$d فنانًا</item>
         <item quantity="other">%1$d előadó letiltva</item>
     </plurals>
     <string name="android_auto_show_tracks">Számok megjelenítése</string>
@@ -2480,35 +2469,19 @@
     <string name="resume_on_open_nothing">Ne tegyen semmit</string>
     <string name="resume_on_open_continue">Folytatás az alkalmazás megnyitásakor</string>
     <plurals name="spotify_selected_playlist_count">
-        <item quantity="zero">لم تُحدّد أي قائمة تشغيل</item>
         <item quantity="one">%1$d lejátszási lista kijelölve</item>
-        <item quantity="two">تم تحديد قائمتَي تشغيل</item>
-        <item quantity="few">Odabrane su %1$d playliste</item>
-        <item quantity="many">تم تحديد %1$d قائمة تشغيل</item>
         <item quantity="other">%1$d lejátszási lista kijelölve</item>
     </plurals>
     <plurals name="spotify_playlist_count">
-        <item quantity="zero">%1$d قائمة تشغيل</item>
         <item quantity="one">%1$d lejátszási lista</item>
-        <item quantity="two">قائمتا تشغيل</item>
-        <item quantity="few">%1$d playliste</item>
-        <item quantity="many">%1$d قائمة تشغيل</item>
         <item quantity="other">%1$d lejátszási lista</item>
     </plurals>
     <plurals name="spotify_playlist_track_count">
-        <item quantity="zero">%1$d مقطع</item>
         <item quantity="one">%1$d szám</item>
-        <item quantity="two">مقطعان</item>
-        <item quantity="few">%1$d pjesme</item>
-        <item quantity="many">%1$d مقطعًا</item>
         <item quantity="other">%1$d szám</item>
     </plurals>
     <plurals name="playlist_import_success">
-        <item quantity="zero">لم يُستورد أي مقطع</item>
         <item quantity="one">%1$d szám importálva</item>
-        <item quantity="two">تم استيراد مقطعين</item>
-        <item quantity="few">Uvezene su %1$d pjesme</item>
-        <item quantity="many">تم استيراد %1$d مقطعًا</item>
         <item quantity="other">%1$d szám importálva</item>
     </plurals>
     <string name="automatic_backup">Automatikus biztonsági mentés</string>
@@ -2569,11 +2542,7 @@
     <string name="block_ai_slop_artists_desc">A látható dalok ellenőrzése a YouTube Musicban és az MI-vel készítettként megjelöltek elrejtése. Az Override92/AiSList listán szereplő előadók is rejtve maradnak. A CC BY-NC 4.0 licencű lista naponta frissül, és offline is működik.</string>
     <string name="slider_standard_buffered">Normál, pufferjelzővel</string>
     <plurals name="equalizer_profile_count">
-        <item quantity="zero">%1$d ملف إعدادات</item>
         <item quantity="one">%1$d profil</item>
-        <item quantity="two">ملفّا إعدادات</item>
-        <item quantity="few">%1$d profila</item>
-        <item quantity="many">%1$d ملف إعدادات</item>
         <item quantity="other">%1$d profil</item>
     </plurals>
     <string name="monochrome_player_controls">Egyszínű lejátszásvezérlők</string>
@@ -2611,163 +2580,83 @@
     <string name="song_share_link_description">A song.link egy olyan oldalt nyit meg, ahol más zenei szolgáltatásokban is megtalálod a dalt. Az időbélyeges hivatkozások és a podcastepizódok mindig a YouTube Musicot használják.</string>
     <string name="library_albums_liked_empty">Nincsenek kedvelt albumok. A könyvtáradban lévő dalok albumainak megtekintéséhez válaszd a Könyvtár lehetőséget.</string>
     <plurals name="added_songs_to_playlist">
-        <item quantity="zero">تمت إضافة %1$d أغنية إلى %2$s</item>
         <item quantity="one">%1$d dal hozzáadva ehhez a listához: %2$s</item>
-        <item quantity="two">تمت إضافة أغنيتين إلى %2$s</item>
-        <item quantity="few">U %2$s dodane su %1$d pjesme</item>
-        <item quantity="many">تمت إضافة %1$d أغنية إلى %2$s</item>
         <item quantity="other">%1$d dal hozzáadva ehhez a listához: %2$s</item>
     </plurals>
     <plurals name="history_days_ago">
-        <item quantity="zero">منذ %1$d يوم</item>
         <item quantity="one">%1$d napja</item>
-        <item quantity="two">منذ يومين</item>
-        <item quantity="few">prije %1$d dana</item>
-        <item quantity="many">منذ %1$d يومًا</item>
         <item quantity="other">%1$d napja</item>
     </plurals>
     <plurals name="history_delete_items_title">
-        <item quantity="zero">هل تريد حذف %1$d عنصر من السجل؟</item>
         <item quantity="one">Törölsz %1$d előzménybejegyzést?</item>
-        <item quantity="two">هل تريد حذف عنصرين من السجل؟</item>
-        <item quantity="few">Izbrisati %1$d stavke iz povijesti?</item>
-        <item quantity="many">هل تريد حذف %1$d عنصرًا من السجل؟</item>
         <item quantity="other">Törölsz %1$d előzménybejegyzést?</item>
     </plurals>
     <plurals name="history_hours_ago">
-        <item quantity="zero">منذ %1$d ساعة</item>
         <item quantity="one">%1$d órája</item>
-        <item quantity="two">منذ ساعتين</item>
-        <item quantity="few">prije %1$d sata</item>
-        <item quantity="many">منذ %1$d ساعة</item>
         <item quantity="other">%1$d órája</item>
     </plurals>
     <plurals name="history_minutes_ago">
-        <item quantity="zero">منذ %1$d دقيقة</item>
         <item quantity="one">%1$d perce</item>
-        <item quantity="two">منذ دقيقتين</item>
-        <item quantity="few">prije %1$d minute</item>
-        <item quantity="many">منذ %1$d دقيقة</item>
         <item quantity="other">%1$d perce</item>
     </plurals>
     <plurals name="days">
-        <item quantity="zero">%1$d يوم</item>
         <item quantity="one">%1$d nap</item>
-        <item quantity="two">يومان</item>
-        <item quantity="few">%1$d dana</item>
-        <item quantity="many">%1$d días</item>
         <item quantity="other">%1$d nap</item>
     </plurals>
     <plurals name="hours">
-        <item quantity="zero">%1$d ساعة</item>
         <item quantity="one">%1$d óra</item>
-        <item quantity="two">ساعتان</item>
-        <item quantity="few">%1$d sata</item>
-        <item quantity="many">%1$d ساعة</item>
         <item quantity="other">%1$d óra</item>
     </plurals>
     <plurals name="listening_times">
-        <item quantity="zero">%1$s مرة</item>
         <item quantity="one">%1$s alkalommal</item>
-        <item quantity="two">مرتين</item>
-        <item quantity="few">%1$s puta</item>
-        <item quantity="many">%1$s مرة</item>
         <item quantity="other">%1$s alkalommal</item>
     </plurals>
     <plurals name="listen_together_add_tracks_to_queue">
-        <item quantity="zero">أضف %1$d مقطع إلى قائمة انتظار الغرفة أو استبدل قائمة الانتظار الحالية.</item>
         <item quantity="one">Adj hozzá %1$d számot a szoba lejátszási sorához, vagy cseréld le a jelenlegi sort.</item>
-        <item quantity="two">أضف مقطعين إلى قائمة انتظار الغرفة أو استبدل قائمة الانتظار الحالية.</item>
-        <item quantity="few">Dodajte %1$d pjesme u red sobe ili zamijenite trenutačni red.</item>
-        <item quantity="many">أضف %1$d مقطعًا إلى قائمة انتظار الغرفة أو استبدل قائمة الانتظار الحالية.</item>
         <item quantity="other">Adj hozzá %1$d számot a szoba lejátszási sorához, vagy cseréld le a jelenlegi sort.</item>
     </plurals>
     <plurals name="listen_together_suggest_tracks_to_host">
-        <item quantity="zero">اقترح %1$d مقطع على المضيف. وحده المضيف يستطيع استبدال قائمة انتظار الغرفة.</item>
         <item quantity="one">Javasolj %1$d számot a házigazdának. Csak a házigazda cserélheti le a szoba lejátszási sorát.</item>
-        <item quantity="two">اقترح مقطعين على المضيف. وحده المضيف يستطيع استبدال قائمة انتظار الغرفة.</item>
-        <item quantity="few">Predložite domaćinu %1$d pjesme. Samo domaćin može zamijeniti red sobe.</item>
-        <item quantity="many">اقترح %1$d مقطعًا على المضيف. وحده المضيف يستطيع استبدال قائمة انتظار الغرفة.</item>
         <item quantity="other">Javasolj %1$d számot a házigazdának. Csak a házigazda cserélheti le a szoba lejátszási sorát.</item>
     </plurals>
     <plurals name="minutes">
-        <item quantity="zero">%1$d دقيقة</item>
         <item quantity="one">%1$d perc</item>
-        <item quantity="two">دقيقتان</item>
-        <item quantity="few">%1$d minute</item>
-        <item quantity="many">%1$d دقيقة</item>
         <item quantity="other">%1$d perc</item>
     </plurals>
     <plurals name="n_track">
-        <item quantity="zero">%1$d مقطع</item>
         <item quantity="one">%1$d szám</item>
-        <item quantity="two">مقطعان</item>
-        <item quantity="few">%1$d pjesme</item>
-        <item quantity="many">%1$d مقطعًا</item>
         <item quantity="other">%1$d szám</item>
     </plurals>
     <plurals name="queued_downloads">
-        <item quantity="zero">تمت إضافة %1$d تنزيل إلى قائمة الانتظار</item>
         <item quantity="one">%1$d letöltés sorba állítva</item>
-        <item quantity="two">تمت إضافة تنزيلين إلى قائمة الانتظار</item>
-        <item quantity="few">U red su dodana %1$d preuzimanja</item>
-        <item quantity="many">تمت إضافة %1$d تنزيلًا إلى قائمة الانتظار</item>
         <item quantity="other">%1$d letöltés sorba állítva</item>
     </plurals>
     <plurals name="queued_songs">
-        <item quantity="zero">الأغاني المضافة إلى قائمة الانتظار: %1$d/%2$d</item>
         <item quantity="one">%1$d/%2$d dal sorba állítva</item>
-        <item quantity="two">الأغاني المضافة إلى قائمة الانتظار: %1$d/%2$d</item>
-        <item quantity="few">U red su dodane %1$d/%2$d pjesme</item>
-        <item quantity="many">الأغاني المضافة إلى قائمة الانتظار: %1$d/%2$d</item>
         <item quantity="other">%1$d/%2$d dal sorba állítva</item>
     </plurals>
     <plurals name="removed_downloads">
-        <item quantity="zero">تمت إزالة %1$d تنزيل</item>
         <item quantity="one">%1$d letöltés eltávolítva</item>
-        <item quantity="two">تمت إزالة تنزيلين</item>
-        <item quantity="few">Uklonjena su %1$d preuzimanja</item>
-        <item quantity="many">تمت إزالة %1$d تنزيلًا</item>
         <item quantity="other">%1$d letöltés eltávolítva</item>
     </plurals>
     <plurals name="removed_from_queue">
-        <item quantity="zero">تمت إزالة %1$d أغنية من قائمة الانتظار</item>
         <item quantity="one">%1$d dal eltávolítva a lejátszási sorból</item>
-        <item quantity="two">تمت إزالة أغنيتين من قائمة الانتظار</item>
-        <item quantity="few">Iz reda su uklonjene %1$d pjesme</item>
-        <item quantity="many">تمت إزالة %1$d أغنية من قائمة الانتظار</item>
         <item quantity="other">%1$d dal eltávolítva a lejátszási sorból</item>
     </plurals>
     <plurals name="removed_songs_from_playlist">
-        <item quantity="zero">تمت إزالة %1$d أغنية من قائمة التشغيل</item>
         <item quantity="one">%1$d dal eltávolítva a lejátszási listáról</item>
-        <item quantity="two">تمت إزالة أغنيتين من قائمة التشغيل</item>
-        <item quantity="few">S playliste su uklonjene %1$d pjesme</item>
-        <item quantity="many">تمت إزالة %1$d أغنية من قائمة التشغيل</item>
         <item quantity="other">%1$d dal eltávolítva a lejátszási listáról</item>
     </plurals>
     <plurals name="statistics_tracks">
-        <item quantity="zero">%1$d مقطع</item>
         <item quantity="one">%1$d szám</item>
-        <item quantity="two">مقطعان</item>
-        <item quantity="few">%1$d pjesme</item>
-        <item quantity="many">%1$d مقطعًا</item>
         <item quantity="other">%1$d szám</item>
     </plurals>
     <plurals name="stored_remove_selected_title">
-        <item quantity="zero">هل تريد إزالة %1$d أغنية من هذا الجهاز؟</item>
         <item quantity="one">Eltávolítasz %1$d dalt erről az eszközről?</item>
-        <item quantity="two">هل تريد إزالة أغنيتين من هذا الجهاز؟</item>
-        <item quantity="few">Ukloniti %1$d pjesme s ovog uređaja?</item>
-        <item quantity="many">هل تريد إزالة %1$d أغنية من هذا الجهاز؟</item>
         <item quantity="other">Eltávolítasz %1$d dalt erről az eszközről?</item>
     </plurals>
     <plurals name="n_time">
-        <item quantity="zero">%1$d مرة</item>
         <item quantity="one">%1$d alkalommal</item>
-        <item quantity="two">مرتان</item>
-        <item quantity="few">%1$d puta</item>
-        <item quantity="many">%1$d مرة</item>
         <item quantity="other">%1$d alkalommal</item>
     </plurals>
     <string name="seek_feedback_seconds">%1$d mp</string>
@@ -2778,11 +2667,7 @@
     <string name="dislikes">Nem tetszik jelölések (a Return YouTube Dislike becslése)</string>
     <string name="artist_metadata_pair">%1$s • %2$s</string>
     <plurals name="seconds">
-        <item quantity="zero">%1$d ثانية</item>
         <item quantity="one">%1$d másodperc</item>
-        <item quantity="two">ثانيتان</item>
-        <item quantity="few">%1$d sekunde</item>
-        <item quantity="many">%1$d ثانية</item>
         <item quantity="other">%1$d másodperc</item>
     </plurals>
     <string name="resume_on_bluetooth_connect">Folytatás Bluetooth-kapcsolat létrejöttekor</string>
@@ -2810,11 +2695,7 @@
     <string name="listen_together_insecure_server_title">Titkosítatlan kapcsolatot használsz?</string>
     <string name="listen_together_insecure_server_message">Aki ezen a hálózaton meg tudja figyelni vagy módosítani tudja az adatforgalmat, a nevedben beléphet a szobádba, és módosíthatja a lejátszást. Csak megbízható hálózaton használd ezt a szervert.</string>
     <plurals name="listen_together_blocked_users_count">
-        <item quantity="zero">لا يوجد مستخدمون محظورون</item>
         <item quantity="one">%1$d felhasználó letiltva</item>
-        <item quantity="two">تم حظر مستخدمَين</item>
-        <item quantity="few">%1$d blokirana korisnika</item>
-        <item quantity="many">تم حظر %1$d مستخدمًا</item>
         <item quantity="other">%1$d felhasználó letiltva</item>
     </plurals>
     <string name="discord_logout_message">Kijelentkezel a Discordból, és a Rich Presence nem frissül tovább.</string>
@@ -2823,21 +2704,13 @@
     <string name="account_nightly_update_available">Új éjszakai kiadás érhető el</string>
     <string name="webview_runtime_unavailable">A beépített böngésző nem indult el. Telepítsd vagy javítsd a Microsoft Edge WebView2 Runtime összetevőt, majd indítsd újra a Metrolistot.</string>
     <plurals name="spotify_import_skipped_playlists">
-        <item quantity="zero">تم تخطي %1$d قائمة تشغيل من Spotify لعدم وجود أغانٍ قابلة للاستيراد.</item>
         <item quantity="one">%1$d Spotify-lejátszási lista kimaradt, mert nem volt rajta importálható dal.</item>
-        <item quantity="two">تم تخطي قائمتَي تشغيل من Spotify لعدم وجود أغانٍ قابلة للاستيراد.</item>
-        <item quantity="few">Preskočene su %1$d playliste sa Spotifyja bez pjesama za uvoz.</item>
-        <item quantity="many">تم تخطي %1$d قائمة تشغيل من Spotify لعدم وجود أغانٍ قابلة للاستيراد.</item>
         <item quantity="other">%1$d Spotify-lejátszási lista kimaradt, mert nem volt rajta importálható dal.</item>
     </plurals>
     <string name="settings_seconds_value">%1$d másodperc</string>
     <string name="offset_ms">%1$d ms</string>
     <plurals name="remove_songs_from_device_confirm">
-        <item quantity="zero">هل تريد إزالة %1$d أغنية من هذا الجهاز؟</item>
         <item quantity="one">Eltávolítasz %1$d dalt erről az eszközről?</item>
-        <item quantity="two">هل تريد إزالة أغنيتين من هذا الجهاز؟</item>
-        <item quantity="few">Ukloniti %1$d pjesme s ovog uređaja?</item>
-        <item quantity="many">هل تريد إزالة %1$d أغنية من هذا الجهاز؟</item>
         <item quantity="other">Eltávolítasz %1$d dalt erről az eszközről?</item>
     </plurals>
     <string name="go_forward">Előrelépés</string>
@@ -2854,19 +2727,11 @@
     <string name="shortcut_toggle_queue">Lejátszási sor paneljének / oldalsávjának nyitása és zárása</string>
     <string name="shortcut_dismiss_dialogs">Párbeszédablakok elvetése / bezárása vagy kilépés a teljes képernyős módból</string>
     <plurals name="n_hidden_song">
-        <item quantity="zero">لا توجد أغانٍ مخفية</item>
         <item quantity="one">%1$d elrejtve</item>
-        <item quantity="two">تم إخفاء أغنيتين</item>
-        <item quantity="few">%1$d skrivene pjesme</item>
-        <item quantity="many">%1$d ocultas</item>
         <item quantity="other">%1$d elrejtve</item>
     </plurals>
     <plurals name="n_song">
-        <item quantity="zero">%1$d أغنية</item>
         <item quantity="one">%1$d dal</item>
-        <item quantity="two">أغنيتان</item>
-        <item quantity="few">%1$d pjesme</item>
-        <item quantity="many">%1$d أغنية</item>
         <item quantity="other">%1$d dal</item>
     </plurals>
     <string name="lastfm_session_expired_title">Lejárt a Last.fm-bejelentkezés</string>
@@ -2874,19 +2739,11 @@
     <string name="lastfm_session_expired_description">A Last.fm-bejelentkezésed már nem érvényes. Az alkalmazás menti a lejátszásaidat, és bejelentkezés után elküldi őket.</string>
     <string name="cached_songs_subtitle">%1$s MB került a gyorsítótárba online lejátszás közben</string>
     <plurals name="episode_duration_hours">
-        <item quantity="zero">%1$d س</item>
         <item quantity="one">%1$d ó</item>
-        <item quantity="two">%1$d س</item>
-        <item quantity="few">%1$d sata</item>
-        <item quantity="many">%1$d h</item>
         <item quantity="other">%1$d ó</item>
     </plurals>
     <plurals name="episode_duration_minutes">
-        <item quantity="zero">%1$d د</item>
         <item quantity="one">%1$d perc</item>
-        <item quantity="two">%1$d د</item>
-        <item quantity="few">%1$d minute</item>
-        <item quantity="many">%1$d min</item>
         <item quantity="other">%1$d perc</item>
     </plurals>
     <string name="desktop_show_taskbar_progress">Lejátszás állapotának megjelenítése a tálcán</string>
@@ -2921,24 +2778,15 @@
     <string name="cast_volume_step_description">Ennyivel változik a hangszóró vagy a tévé hangereje átküldés közben a telefon hangerőgombjainak minden megnyomásakor</string>
     <string name="recognition_listening_internal_hint">Az eszköz hangjának figyelése</string>
     <plurals name="import_review_playlists">
-        <item quantity="zero">مراجعة قوائم التشغيل من %1$s</item>
         <item quantity="one">%1$s-lejátszási lista áttekintése</item>
-        <item quantity="two">مراجعة قائمتَي تشغيل من %1$s</item>
-        <item quantity="few">Pregledaj playliste s usluge %1$s</item>
-        <item quantity="many">Revisar las listas de reproducción de %1$s</item>
         <item quantity="other">%1$s-lejátszási listák áttekintése</item>
     </plurals>
     <plurals name="import_playlists">
-        <item quantity="zero">استيراد قوائم التشغيل</item>
         <item quantity="one">Lejátszási lista importálása</item>
-        <item quantity="two">استيراد قائمتَي تشغيل</item>
-        <item quantity="few">Uvezi playliste</item>
-        <item quantity="many">Importar listas de reproducción</item>
         <item quantity="other">Lejátszási listák importálása</item>
     </plurals>
     <plurals name="import_playlists_notice">
         <item quantity="one">%1$s importálása %2$d lejátszási listáról. Az importálás a háttérben fut, és értesítést kapsz, ha befejeződött.</item>
-        <item quantity="many">Metrolist importará %1$s de %2$d listas de reproducción en segundo plano. Recibirás una notificación al finalizar.</item>
         <item quantity="other">%1$s importálása %2$d lejátszási listáról. Az importálás a háttérben fut, és értesítést kapsz, ha befejeződött.</item>
     </plurals>
     <string name="application_failure_log_raw_description">Itt láthatók a lejátszási események és az alkalmazáshibák. A felület eseményei nem kerülnek a naplóba.</string>

@@ -2486,11 +2486,6 @@
     <string name="desktop_tray_toggle_on_click_desc">Mengklik kiri ikon tray akan membuka atau menutup jendela Metrolist</string>
     <string name="search_episodes">Cari episode</string>
     <plurals name="days">
-        <item quantity="zero">%1$d يوم</item>
-        <item quantity="one">%1$d nap</item>
-        <item quantity="two">يومان</item>
-        <item quantity="few">%1$d dana</item>
-        <item quantity="many">%1$d días</item>
         <item quantity="other">%1$d hari</item>
     </plurals>
     <string name="duration_three_units">%1$s, %2$s, %3$s</string>

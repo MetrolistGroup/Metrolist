@@ -2763,10 +2763,7 @@
     <string name="song_share_link_description">song.link abre una página con la canción en otros servicios musicales. Los enlaces con marca de tiempo y episodios de podcast siempre usan YouTube Music.</string>
     <string name="library_albums_liked_empty">No has marcado ningún álbum con «Me gusta». Selecciona Biblioteca para ver los álbumes de las canciones de tu biblioteca.</string>
     <plurals name="days">
-        <item quantity="zero">%1$d يوم</item>
         <item quantity="one">%1$d día</item>
-        <item quantity="two">يومان</item>
-        <item quantity="few">%1$d dana</item>
         <item quantity="many">%1$d días</item>
         <item quantity="other">%1$d días</item>
     </plurals>
@@ -2808,10 +2805,7 @@
     <string name="pin_miniplayer_on_hyprland">Mantener el minirreproductor visible en todos los espacios de trabajo</string>
     <string name="pin_miniplayer_on_hyprland_description">Fijar la ventana flotante en Hyprland la próxima vez que abras el minirreproductor</string>
     <plurals name="n_hidden_song">
-        <item quantity="zero">لا توجد أغانٍ مخفية</item>
         <item quantity="one">%1$d oculta</item>
-        <item quantity="two">تم إخفاء أغنيتين</item>
-        <item quantity="few">%1$d skrivene pjesme</item>
         <item quantity="many">%1$d ocultas</item>
         <item quantity="other">%1$d ocultas</item>
     </plurals>
@@ -2819,18 +2813,12 @@
     <string name="lastfm_session_expired">Inicia sesión en Last.fm de nuevo</string>
     <string name="lastfm_session_expired_description">Tu sesión de Last.fm ya no es válida. Las reproducciones se guardan y se envían cuando vuelves a iniciar sesión.</string>
     <plurals name="episode_duration_hours">
-        <item quantity="zero">%1$d س</item>
         <item quantity="one">%1$d h</item>
-        <item quantity="two">%1$d س</item>
-        <item quantity="few">%1$d sata</item>
         <item quantity="many">%1$d h</item>
         <item quantity="other">%1$d h</item>
     </plurals>
     <plurals name="episode_duration_minutes">
-        <item quantity="zero">%1$d د</item>
         <item quantity="one">%1$d min</item>
-        <item quantity="two">%1$d د</item>
-        <item quantity="few">%1$d minute</item>
         <item quantity="many">%1$d min</item>
         <item quantity="other">%1$d min</item>
     </plurals>
@@ -2856,18 +2844,12 @@
     <string name="cast_volume_step_description">Cuánto cambia el volumen de la bocina o del televisor cada vez que presionas los botones de volumen del teléfono durante la transmisión</string>
     <string name="recognition_listening_internal_hint">Escuchando el audio del dispositivo</string>
     <plurals name="import_review_playlists">
-        <item quantity="zero">مراجعة قوائم التشغيل من %1$s</item>
         <item quantity="one">Revisar la lista de reproducción de %1$s</item>
-        <item quantity="two">مراجعة قائمتَي تشغيل من %1$s</item>
-        <item quantity="few">Pregledaj playliste s usluge %1$s</item>
         <item quantity="many">Revisar las listas de reproducción de %1$s</item>
         <item quantity="other">Revisar las listas de reproducción de %1$s</item>
     </plurals>
     <plurals name="import_playlists">
-        <item quantity="zero">استيراد قوائم التشغيل</item>
         <item quantity="one">Importar lista de reproducción</item>
-        <item quantity="two">استيراد قائمتَي تشغيل</item>
-        <item quantity="few">Uvezi playliste</item>
         <item quantity="many">Importar listas de reproducción</item>
         <item quantity="other">Importar listas de reproducción</item>
     </plurals>

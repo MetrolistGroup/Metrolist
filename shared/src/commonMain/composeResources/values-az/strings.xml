@@ -190,29 +190,18 @@
     <string name="lyrics_search_online_query">%1$s %2$s mahnı sözləri</string>
     <plurals name="n_selected">
         <item quantity="one">%1$d seçildi</item>
-        <item quantity="few">Pasirinkta: %1$d</item>
-        <item quantity="many">Pasirinkta: %1$d</item>
         <item quantity="other">%1$d seçildi</item>
     </plurals>
     <plurals name="download_notification_progress">
         <item quantity="one">%1$d/%2$d mahnı endirildi, %3$d endirmə uğursuz oldu</item>
-        <item quantity="two">שירים שהורדו: %1$d מתוך %2$d, הורדות שנכשלו: %3$d</item>
-        <item quantity="few">Atsisiųsta %1$d iš %2$d dainų, nepavyko: %3$d</item>
-        <item quantity="many">Atsisiųsta %1$d iš %2$d dainų, nepavyko: %3$d</item>
         <item quantity="other">%1$d/%2$d mahnı endirildi, %3$d endirmə uğursuz oldu</item>
     </plurals>
     <plurals name="downloads_failed_banner">
         <item quantity="one">%1$d endirmə uğursuz oldu</item>
-        <item quantity="two">%1$d prenosa nista uspela</item>
-        <item quantity="few">Nepavykusių atsisiuntimų: %1$d</item>
-        <item quantity="many">Не вдалося завершити %1$d завантажень</item>
         <item quantity="other">%1$d endirmə uğursuz oldu</item>
     </plurals>
     <plurals name="download_queue_pending">
         <item quantity="one">Endirmə növbəsində %1$d mahnı var</item>
-        <item quantity="two">V čakalni vrsti za prenos sta %1$d skladbi</item>
-        <item quantity="few">Atsisiuntimo eilėje yra %1$d dainos</item>
-        <item quantity="many">%1$d skladieb v poradí na stiahnutie</item>
         <item quantity="other">Endirmə növbəsində %1$d mahnı var</item>
     </plurals>
     <string name="download_cancel_all_confirmation">Növbədəki bütün endirmələr ləğv edilsin? Tamamlanmış endirmələr saxlanılacaq.</string>
@@ -225,32 +214,22 @@
     <string name="edit_playlist_cover_note">Pleylistin üz qabığını YouTube Music ilə sinxronlaşdırmaq üçün telefon nömrəsi ilə təsdiqlənmiş Google hesabı lazımdır.</string>
     <plurals name="n_artist">
         <item quantity="one">%1$d ifaçı</item>
-        <item quantity="few">%1$d atlikėjai</item>
-        <item quantity="many">%1$d atlikėjų</item>
         <item quantity="other">%1$d ifaçı</item>
     </plurals>
     <plurals name="n_album">
         <item quantity="one">%1$d albom</item>
-        <item quantity="few">%1$d albumai</item>
-        <item quantity="many">%1$d albumų</item>
         <item quantity="other">%1$d albom</item>
     </plurals>
     <plurals name="n_week">
         <item quantity="one">%1$d həftə</item>
-        <item quantity="few">%1$d savaitės</item>
-        <item quantity="many">%1$d savaičių</item>
         <item quantity="other">%1$d həftə</item>
     </plurals>
     <plurals name="n_month">
         <item quantity="one">%1$d ay</item>
-        <item quantity="few">%1$d mėnesiai</item>
-        <item quantity="many">%1$d mėnesių</item>
         <item quantity="other">%1$d ay</item>
     </plurals>
     <plurals name="n_year">
         <item quantity="one">%1$d il</item>
-        <item quantity="few">%1$d metai</item>
-        <item quantity="many">%1$d metų</item>
         <item quantity="other">%1$d il</item>
     </plurals>
     <string name="sleep_timer_fade_out_enabled">Son dəqiqədə səs tədricən azalacaq</string>
@@ -272,11 +251,7 @@
     <string name="stopping_at_end_of_playlist">Oxutma pleylistin sonunda dayanacaq</string>
     <string name="external_activity_unavailable">Bu əməliyyatı yerinə yetirə bilən tətbiq yoxdur və ya girişə icazə verilmədi.</string>
     <plurals name="queue_track_count_duration">
-        <item quantity="zero">%1$d مقطع · %2$s</item>
         <item quantity="one">%1$d trek · %2$s</item>
-        <item quantity="two">%1$d רצועות · %2$s</item>
-        <item quantity="few">%1$d kūriniai · %2$s</item>
-        <item quantity="many">%1$d треків · %2$s</item>
         <item quantity="other">%1$d trek · %2$s</item>
     </plurals>
     <string name="song_cache_directory">Mahnı keşinin qovluğu</string>
@@ -610,11 +585,7 @@
     <string name="blocked_artists_empty">Bloklanmış ifaçı yoxdur</string>
     <string name="blocked_artists_empty_desc">İfaçının mahnılarının oxudulmaması və tövsiyələrdə görünməməsi üçün onu pleyer menyusundan bloklayın</string>
     <plurals name="blocked_artists_count">
-        <item quantity="zero">لا يوجد فنانون محظورون</item>
         <item quantity="one">%1$d ifaçı bloklandı</item>
-        <item quantity="two">Blokirana sta %1$d izvajalca</item>
-        <item quantity="few">Blokirana su %1$d izvođača</item>
-        <item quantity="many">Заблоковано %1$d виконавців</item>
         <item quantity="other">%1$d ifaçı bloklandı</item>
     </plurals>
     <string name="android_auto_pinned_playlists">Avtomobil üçün bərkidilmiş pleylistlər</string>
@@ -659,28 +630,16 @@
     <string name="spotify_sign_in_again">Yenidən daxil ol</string>
     <string name="spotify_choose_playlists_supporting">Metrolist-ə idxal etmək istədiyiniz pleylistləri seçin.</string>
     <plurals name="spotify_selected_playlist_count">
-        <item quantity="zero">لم تُحدّد أي قائمة تشغيل</item>
         <item quantity="one">%1$d pleylist seçildi</item>
-        <item quantity="two">Izbrana sta %1$d seznama predvajanja</item>
-        <item quantity="few">Izabrane su %1$d plejliste</item>
-        <item quantity="many">Вибрано %1$d плейлистів</item>
         <item quantity="other">%1$d pleylist seçildi</item>
     </plurals>
     <plurals name="spotify_playlist_count">
-        <item quantity="zero">%1$d قائمة تشغيل</item>
         <item quantity="one">%1$d pleylist</item>
-        <item quantity="two">%1$d seznama predvajanja</item>
-        <item quantity="few">%1$d plejliste</item>
-        <item quantity="many">%1$d плейлистів</item>
         <item quantity="other">%1$d pleylist</item>
     </plurals>
     <string name="spotify_track_limit_warning">Spotify-dan hər pleylistin yalnız ilk 5 000 treki idxal edilir.</string>
     <plurals name="spotify_playlist_track_count">
-        <item quantity="zero">%1$d مقطع</item>
         <item quantity="one">%1$d trek</item>
-        <item quantity="two">%1$d skladbi</item>
-        <item quantity="few">%1$d pesme</item>
-        <item quantity="many">%1$d треків</item>
         <item quantity="other">%1$d trek</item>
     </plurals>
     <string name="spotify_login_page_failed">Spotify giriş səhifəsini açmaq mümkün olmadı: %1$s</string>
@@ -691,11 +650,7 @@
     <string name="local_playlist">Yerli</string>
     <string name="or_choose_existing_playlist">Və ya mövcud pleylisti seçin</string>
     <plurals name="playlist_import_success">
-        <item quantity="zero">لم يُستورد أي مقطع</item>
         <item quantity="one">%1$d trek idxal edildi</item>
-        <item quantity="two">Uvoženi sta %1$d skladbi</item>
-        <item quantity="few">Uvezene su %1$d pesme</item>
-        <item quantity="many">Імпортовано %1$d треків</item>
         <item quantity="other">%1$d trek idxal edildi</item>
     </plurals>
     <string name="backup_restore_export_desc">Ayarları, kitabxananın verilənlər bazasını, pleylistləri, bəyənmələri və tarixçəni ZIP faylına ixrac et</string>
@@ -853,11 +808,7 @@
     <string name="equalizer">Ekvalayzer</string>
     <string name="adjust_audio_equalizer">Səs ekvalayzerini tənzimlə</string>
     <plurals name="equalizer_profile_count">
-        <item quantity="zero">%1$d ملف إعدادات</item>
         <item quantity="one">%1$d profil</item>
-        <item quantity="two">%1$d profila</item>
-        <item quantity="few">%1$d profila</item>
-        <item quantity="many">%1$d perfis</item>
         <item quantity="other">%1$d profil</item>
     </plurals>
     <string name="eq_disabled">Deaktivdir</string>
@@ -1357,141 +1308,73 @@
     <string name="statistics_no_data">Məlumat yoxdur</string>
     <string name="repeat">Təkrarla</string>
     <plurals name="added_songs_to_playlist">
-        <item quantity="zero">تمت إضافة %1$d أغنية إلى %2$s</item>
         <item quantity="one">“%2$s” pleylistinə %1$d mahnı əlavə edildi</item>
-        <item quantity="two">Na seznam %2$s sta dodani %1$d skladbi</item>
-        <item quantity="few">Dodate su %1$d pesme na plejlistu „%2$s“</item>
-        <item quantity="many">Foram adicionadas %1$d músicas a %2$s</item>
         <item quantity="other">“%2$s” pleylistinə %1$d mahnı əlavə edildi</item>
     </plurals>
     <plurals name="history_days_ago">
-        <item quantity="zero">منذ %1$d يوم</item>
         <item quantity="one">%1$d gün əvvəl</item>
-        <item quantity="two">pred %1$d dnevoma</item>
-        <item quantity="few">Pre %1$d dana</item>
-        <item quantity="many">Há %1$d dias</item>
         <item quantity="other">%1$d gün əvvəl</item>
     </plurals>
     <plurals name="history_delete_items_title">
-        <item quantity="zero">هل تريد حذف %1$d عنصر من السجل؟</item>
         <item quantity="one">Tarixçədən %1$d qeyd silinsin?</item>
-        <item quantity="two">Želite izbrisati %1$d elementa iz zgodovine?</item>
-        <item quantity="few">Obrisati %1$d stavke iz istorije?</item>
-        <item quantity="many">Eliminar %1$d itens do histórico?</item>
         <item quantity="other">Tarixçədən %1$d qeyd silinsin?</item>
     </plurals>
     <plurals name="history_hours_ago">
-        <item quantity="zero">منذ %1$d ساعة</item>
         <item quantity="one">%1$d saat əvvəl</item>
-        <item quantity="two">pred %1$d h</item>
-        <item quantity="few">Pre %1$d sata</item>
-        <item quantity="many">Há %1$d horas</item>
         <item quantity="other">%1$d saat əvvəl</item>
     </plurals>
     <plurals name="history_minutes_ago">
-        <item quantity="zero">منذ %1$d دقيقة</item>
         <item quantity="one">%1$d dəq əvvəl</item>
-        <item quantity="two">pred %1$d min</item>
-        <item quantity="few">Pre %1$d minuta</item>
-        <item quantity="many">Há %1$d minutos</item>
         <item quantity="other">%1$d dəq əvvəl</item>
     </plurals>
     <plurals name="days">
-        <item quantity="zero">%1$d يوم</item>
         <item quantity="one">%1$d gün</item>
-        <item quantity="two">%1$d dneva</item>
-        <item quantity="few">%1$d dana</item>
-        <item quantity="many">%1$d de dies</item>
         <item quantity="other">%1$d gün</item>
     </plurals>
     <string name="duration_two_units">%1$s, %2$s</string>
     <string name="duration_three_units">%1$s, %2$s, %3$s</string>
     <plurals name="hours">
-        <item quantity="zero">%1$d ساعة</item>
         <item quantity="one">%1$d saat</item>
-        <item quantity="two">%1$d uri</item>
-        <item quantity="few">%1$d valandos</item>
-        <item quantity="many">%1$d horas</item>
         <item quantity="other">%1$d saat</item>
     </plurals>
     <plurals name="listening_times">
-        <item quantity="zero">%1$s مرة</item>
         <item quantity="one">%1$s dəfə</item>
-        <item quantity="two">%1$s-krat</item>
-        <item quantity="few">%1$s puta</item>
-        <item quantity="many">%1$s vezes</item>
         <item quantity="other">%1$s dəfə</item>
     </plurals>
     <plurals name="listen_together_add_tracks_to_queue">
-        <item quantity="zero">أضف %1$d مقطع إلى قائمة انتظار الغرفة أو استبدل قائمة الانتظار الحالية.</item>
         <item quantity="one">%1$d treki otağın növbəsinə əlavə edin və ya cari növbəni əvəz edin.</item>
-        <item quantity="two">Dodajte %1$d skladbi v čakalno vrsto sobe ali zamenjajte trenutno čakalno vrsto.</item>
-        <item quantity="few">Dodaj %1$d pesme u red sobe ili zameni trenutni red.</item>
-        <item quantity="many">Adicionar %1$d faixas à fila da sala ou substituir a fila atual.</item>
         <item quantity="other">%1$d treki otağın növbəsinə əlavə edin və ya cari növbəni əvəz edin.</item>
     </plurals>
     <plurals name="listen_together_suggest_tracks_to_host">
-        <item quantity="zero">اقترح %1$d مقطع على المضيف. وحده المضيف يستطيع استبدال قائمة انتظار الغرفة.</item>
         <item quantity="one">Otaq sahibinə %1$d trek təklif edin. Otağın növbəsini yalnız otaq sahibi əvəz edə bilər.</item>
-        <item quantity="two">Gostitelju predlagajte %1$d skladbi. Samo gostitelj lahko zamenja čakalno vrsto sobe.</item>
-        <item quantity="few">Predloži domaćinu %1$d pesme. Samo domaćin može da zameni red sobe.</item>
-        <item quantity="many">Sugerir %1$d faixas ao anfitrião. Só o anfitrião pode substituir a fila da sala.</item>
         <item quantity="other">Otaq sahibinə %1$d trek təklif edin. Otağın növbəsini yalnız otaq sahibi əvəz edə bilər.</item>
     </plurals>
     <plurals name="minutes">
-        <item quantity="zero">%1$d دقيقة</item>
         <item quantity="one">%1$d dəqiqə</item>
-        <item quantity="two">%1$d minuti</item>
-        <item quantity="few">%1$d minuta</item>
-        <item quantity="many">%1$d minutos</item>
         <item quantity="other">%1$d dəqiqə</item>
     </plurals>
     <plurals name="n_track">
-        <item quantity="zero">%1$d مقطع</item>
         <item quantity="one">%1$d trek</item>
-        <item quantity="two">%1$d skladbi</item>
-        <item quantity="few">%1$d pesme</item>
-        <item quantity="many">%1$d faixas</item>
         <item quantity="other">%1$d trek</item>
     </plurals>
     <plurals name="queued_downloads">
-        <item quantity="zero">تمت إضافة %1$d تنزيل إلى قائمة الانتظار</item>
         <item quantity="one">%1$d endirmə növbəyə əlavə edildi</item>
-        <item quantity="two">V čakalno vrsto sta dodana %1$d prenosa</item>
-        <item quantity="few">U red su dodata %1$d preuzimanja</item>
-        <item quantity="many">%1$d transferências em fila</item>
         <item quantity="other">%1$d endirmə növbəyə əlavə edildi</item>
     </plurals>
     <plurals name="queued_songs">
-        <item quantity="zero">الأغاني المضافة إلى قائمة الانتظار: %1$d/%2$d</item>
         <item quantity="one">%1$d/%2$d mahnı növbəyə əlavə edildi</item>
-        <item quantity="two">Skladbe, dodane v čakalno vrsto: %1$d/%2$d</item>
-        <item quantity="few">U redu: %1$d/%2$d pesme</item>
-        <item quantity="many">%1$d/%2$d músicas na fila</item>
         <item quantity="other">%1$d/%2$d mahnı növbəyə əlavə edildi</item>
     </plurals>
     <plurals name="removed_downloads">
-        <item quantity="zero">تمت إزالة %1$d تنزيل</item>
         <item quantity="one">%1$d endirmə silindi</item>
-        <item quantity="two">Odstranjena sta %1$d prenosa</item>
-        <item quantity="few">Uklonjena su %1$d preuzimanja</item>
-        <item quantity="many">%1$d transferências removidas</item>
         <item quantity="other">%1$d endirmə silindi</item>
     </plurals>
     <plurals name="removed_from_queue">
-        <item quantity="zero">تمت إزالة %1$d أغنية من قائمة الانتظار</item>
         <item quantity="one">Növbədən %1$d mahnı silindi</item>
-        <item quantity="two">Iz čakalne vrste sta odstranjeni %1$d skladbi</item>
-        <item quantity="few">Iz reda su uklonjene %1$d pesme</item>
-        <item quantity="many">Foram removidas %1$d músicas da fila</item>
         <item quantity="other">Növbədən %1$d mahnı silindi</item>
     </plurals>
     <plurals name="removed_songs_from_playlist">
-        <item quantity="zero">تمت إزالة %1$d أغنية من قائمة التشغيل</item>
         <item quantity="one">Pleylistdən %1$d mahnı silindi</item>
-        <item quantity="two">S seznama predvajanja sta odstranjeni %1$d skladbi</item>
-        <item quantity="few">Sa plejliste su uklonjene %1$d pesme</item>
-        <item quantity="many">Foram removidas %1$d músicas da lista de reprodução</item>
         <item quantity="other">Pleylistdən %1$d mahnı silindi</item>
     </plurals>
     <plurals name="song_count">
@@ -1499,19 +1382,11 @@
         <item quantity="other">%1$d mahnı</item>
     </plurals>
     <plurals name="statistics_tracks">
-        <item quantity="zero">%1$d مقطع</item>
         <item quantity="one">%1$d trek</item>
-        <item quantity="two">%1$d skladbi</item>
-        <item quantity="few">%1$d pesme</item>
-        <item quantity="many">%1$d faixas</item>
         <item quantity="other">%1$d trek</item>
     </plurals>
     <plurals name="stored_remove_selected_title">
-        <item quantity="zero">هل تريد إزالة %1$d أغنية من هذا الجهاز؟</item>
         <item quantity="one">Bu cihazdan %1$d mahnı silinsin?</item>
-        <item quantity="two">Želite iz te naprave odstraniti %1$d skladbi?</item>
-        <item quantity="few">Ukloniti %1$d pesme sa ovog uređaja?</item>
-        <item quantity="many">Remover %1$d músicas desse dispositivo?</item>
         <item quantity="other">Bu cihazdan %1$d mahnı silinsin?</item>
     </plurals>
     <string name="fonts">Şriftlər</string>
@@ -1523,11 +1398,7 @@
     <string name="show_less">Daha az göstər</string>
     <string name="close">Bağla</string>
     <plurals name="n_time">
-        <item quantity="zero">%1$d مرة</item>
         <item quantity="one">%1$d dəfə</item>
-        <item quantity="two">%1$d-krat</item>
-        <item quantity="few">%1$d puta</item>
-        <item quantity="many">%1$d vezes</item>
         <item quantity="other">%1$d dəfə</item>
     </plurals>
     <string name="seek_duration">Keçid müddəti</string>
@@ -1582,11 +1453,7 @@
     <string name="artist_metadata_pair">%1$s • %2$s</string>
     <string name="artist_subscriber_count">%1$s abunəçi</string>
     <plurals name="seconds">
-        <item quantity="zero">%1$d ثانية</item>
         <item quantity="one">%1$d saniyə</item>
-        <item quantity="two">%1$d sekundi</item>
-        <item quantity="few">%1$d sekunde</item>
-        <item quantity="many">%1$d segundos</item>
         <item quantity="other">%1$d saniyə</item>
     </plurals>
     <string name="pause_music_when_media_is_muted">Media səsi söndürüldükdə dayandır</string>
@@ -1710,11 +1577,7 @@
     <string name="kick_user">Otaqdan çıxar</string>
     <string name="listen_together_blocked_users">Bloklanmış istifadəçilər</string>
     <plurals name="listen_together_blocked_users_count">
-        <item quantity="zero">لا يوجد مستخدمون محظورون</item>
         <item quantity="one">%1$d istifadəçi bloklanıb</item>
-        <item quantity="two">Blokirana sta %1$d uporabnika</item>
-        <item quantity="few">Blokirana su %1$d korisnika</item>
-        <item quantity="many">%1$d utilizadores bloqueados</item>
         <item quantity="other">%1$d istifadəçi bloklanıb</item>
     </plurals>
     <string name="listen_together_no_blocked_users">Bloklanmış istifadəçi yoxdur</string>
@@ -1839,11 +1702,7 @@
     <string name="spotify_import_error_no_matched_songs">Bu pleylistdəki heç bir mahnıya uyğun nəticə tapılmadı.</string>
     <string name="spotify_import_error_import_failed">Spotify pleylistini idxal etmək mümkün olmadı.</string>
     <plurals name="spotify_import_skipped_playlists">
-        <item quantity="zero">تم تخطي %1$d قائمة تشغيل من Spotify لعدم وجود أغانٍ قابلة للاستيراد.</item>
         <item quantity="one">İdxal edilə bilən mahnısı olmayan %1$d Spotify pleylisti ötürüldü.</item>
-        <item quantity="two">Preskočena sta %1$d seznama predvajanja iz storitve Spotify brez skladb, ki bi jih bilo mogoče uvoziti.</item>
-        <item quantity="few">Preskočene su %1$d Spotify plejliste bez pesama za uvoz.</item>
-        <item quantity="many">Foram ignoradas %1$d listas de reprodução do Spotify sem músicas para importar.</item>
         <item quantity="other">İdxal edilə bilən mahnısı olmayan %1$d Spotify pleylisti ötürüldü.</item>
     </plurals>
     <string name="spotify_import_imported_all">%2$d mahnıdan ibarət %1$d Spotify pleylisti idxal edildi.</string>
@@ -1981,11 +1840,7 @@
     <string name="error">Xəta</string>
     <string name="start">Başla</string>
     <plurals name="remove_songs_from_device_confirm">
-        <item quantity="zero">هل تريد إزالة %1$d أغنية من هذا الجهاز؟</item>
         <item quantity="one">Bu cihazdan %1$d mahnı silinsin?</item>
-        <item quantity="two">Želite iz te naprave odstraniti %1$d skladbi?</item>
-        <item quantity="few">Ukloniti %1$d pesme sa ovog uređaja?</item>
-        <item quantity="many">Remover %1$d músicas deste dispositivo?</item>
         <item quantity="other">Bu cihazdan %1$d mahnı silinsin?</item>
     </plurals>
     <string name="server_logs">Server jurnalları</string>
@@ -2114,19 +1969,11 @@
     <string name="technical_information">Texniki məlumat</string>
     <string name="song_count_with_hidden">%1$s, %2$s</string>
     <plurals name="n_hidden_song">
-        <item quantity="zero">لا توجد أغانٍ مخفية</item>
         <item quantity="one">%1$d gizlədilib</item>
-        <item quantity="two">%1$d skriti</item>
-        <item quantity="few">%1$d sakrivene</item>
-        <item quantity="many">%1$d ocultas</item>
         <item quantity="other">%1$d gizlədilib</item>
     </plurals>
     <plurals name="n_song">
-        <item quantity="zero">%1$d أغنية</item>
         <item quantity="one">%1$d mahnı</item>
-        <item quantity="two">%1$d skladbi</item>
-        <item quantity="few">%1$d pesme</item>
-        <item quantity="many">%1$d músicas</item>
         <item quantity="other">%1$d mahnı</item>
     </plurals>
     <string name="app_data">Tətbiq məlumatları</string>
@@ -2191,19 +2038,11 @@
     <string name="podcast_actions">Podkast əməliyyatları</string>
     <string name="no_episode_description">Bu epizodun təsviri yoxdur.</string>
     <plurals name="episode_duration_hours">
-        <item quantity="zero">%1$d س</item>
         <item quantity="one">%1$d saat</item>
-        <item quantity="two">%1$d h</item>
-        <item quantity="few">%1$d sata</item>
-        <item quantity="many">%1$d h</item>
         <item quantity="other">%1$d saat</item>
     </plurals>
     <plurals name="episode_duration_minutes">
-        <item quantity="zero">%1$d د</item>
         <item quantity="one">%1$d dəq</item>
-        <item quantity="two">%1$d min</item>
-        <item quantity="few">%1$d min</item>
-        <item quantity="many">%1$d min</item>
         <item quantity="other">%1$d dəq</item>
     </plurals>
     <string name="tray_unknown">Naməlum</string>
@@ -2537,26 +2376,15 @@
     <string name="like_all">Hamısını bəyən</string>
     <string name="dislike_all">Hamısını bəyənilməmiş kimi işarələ</string>
     <plurals name="import_review_playlists">
-        <item quantity="zero">مراجعة قوائم التشغيل من %1$s</item>
         <item quantity="one">%1$s pleylistini nəzərdən keçirin</item>
-        <item quantity="two">Preglej seznama predvajanja iz storitve %1$s</item>
-        <item quantity="few">Pregledaj plejliste sa servisa %1$s</item>
-        <item quantity="many">Rever as listas de reprodução de %1$s</item>
         <item quantity="other">%1$s pleylistlərini nəzərdən keçirin</item>
     </plurals>
     <plurals name="import_playlists">
-        <item quantity="zero">استيراد قوائم التشغيل</item>
         <item quantity="one">Pleylisti idxal et</item>
-        <item quantity="two">Uvozi seznama predvajanja</item>
-        <item quantity="few">Uvezi plejliste</item>
-        <item quantity="many">Importar listas de reprodução</item>
         <item quantity="other">Pleylistləri idxal et</item>
     </plurals>
     <plurals name="import_playlists_notice">
         <item quantity="one">%2$d pleylistdən %1$s idxal edilir. İdxal arxa fonda davam edəcək və bitəndə bildiriş alacaqsınız.</item>
-        <item quantity="two">ייבוא %1$s מ־%2$d פלייליסטים. הייבוא יתבצע ברקע ובסיומו תתקבל התראה.</item>
-        <item quantity="few">Prebieha import z %2$d playlistov (%1$s). Import prebehne na pozadí a po jeho dokončení dostanete upozornenie.</item>
-        <item quantity="many">Metrolist importará %1$s de %2$d listas de reproducción en segundo plano. Recibirás una notificación al finalizar.</item>
         <item quantity="other">%2$d pleylistdən %1$s idxal edilir. İdxal arxa fonda davam edəcək və bitəndə bildiriş alacaqsınız.</item>
     </plurals>
     <string name="settings_storage_summary">%1$s istifadə olunub • %2$s boşdur</string>

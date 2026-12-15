@@ -581,11 +581,6 @@
     <string name="menu_miniplayer">เครื่องเล่นขนาดเล็ก</string>
     <string name="import_connect_tidal_account">เข้าสู่ระบบด้วยบัญชี Tidal</string>
     <plurals name="spotify_playlist_track_count">
-        <item quantity="zero">%1$d مقطع</item>
-        <item quantity="one">%1$d spor</item>
-        <item quantity="two">%1$d skladbi</item>
-        <item quantity="few">%1$d kūriniai</item>
-        <item quantity="many">%1$d треків</item>
         <item quantity="other">%1$d เพลง</item>
     </plurals>
     <string name="lyrics_offset_in_sync">ตรงจังหวะ</string>
@@ -718,11 +713,6 @@
     <string name="settings_home_sections_description">เลือกส่วนที่ต้องการแสดงในหน้าแรก</string>
     <string name="uploaded_playlist_name">อัปโหลดแล้ว</string>
     <plurals name="queued_downloads">
-        <item quantity="zero">تمت إضافة %1$d تنزيل إلى قائمة الانتظار</item>
-        <item quantity="one">%1$d डाउनलोड कतार में जोड़ा गया</item>
-        <item quantity="two">V čakalno vrsto sta dodana %1$d prenosa</item>
-        <item quantity="few">Į eilę įtraukti %1$d atsisiuntimai</item>
-        <item quantity="many">%1$d transferências em fila</item>
         <item quantity="other">เพิ่ม %1$d รายการลงในคิวดาวน์โหลดแล้ว</item>
     </plurals>
     <string name="import_provider_spotify_desc">เชื่อมต่อบัญชีของคุณหรือวางลิงก์ Spotify</string>
@@ -826,11 +816,6 @@
     <string name="csv_first_row_header">แถวแรกเป็นส่วนหัว</string>
     <string name="backup_picker_title">กู้คืนข้อมูลสำรอง Metrolist</string>
     <plurals name="removed_songs_from_playlist">
-        <item quantity="zero">تمت إزالة %1$d أغنية من قائمة التشغيل</item>
-        <item quantity="one">Fjerna %1$d song frå spelelista</item>
-        <item quantity="two">S seznama predvajanja sta odstranjeni %1$d skladbi</item>
-        <item quantity="few">Iš grojaraščio pašalintos %1$d dainos</item>
-        <item quantity="many">Foram removidas %1$d músicas da lista de reprodução</item>
         <item quantity="other">นำเพลงออกจากเพลย์ลิสต์แล้ว %1$d เพลง</item>
     </plurals>
     <string name="device_connect_device_type_desktop">เดสก์ท็อป</string>
@@ -841,11 +826,6 @@
     <string name="devmode_already_active" translatable="true">เปิดโหมดนักพัฒนาอยู่แล้ว</string>
     <string name="scrobble_now_playing">การอัปเดตเพลงที่กำลังเล่น</string>
     <plurals name="removed_downloads">
-        <item quantity="zero">تمت إزالة %1$d تنزيل</item>
-        <item quantity="one">%1$d डाउनलोड हटाया गया</item>
-        <item quantity="two">Odstranjena sta %1$d prenosa</item>
-        <item quantity="few">Pašalinti %1$d atsisiuntimai</item>
-        <item quantity="many">%1$d transferências removidas</item>
         <item quantity="other">ลบไฟล์ที่ดาวน์โหลดแล้ว %1$d รายการ</item>
     </plurals>
     <string name="lyrics_editor_sync">แทรกเวลาที่ตำแหน่งการเล่นปัจจุบัน</string>
@@ -972,11 +952,6 @@
     <string name="lastfm_connect_account">เชื่อมต่อบัญชี Last.fm</string>
     <string name="lyrics_plus_lighter_desc">ทำให้เนื้อเพลงสว่างขึ้นด้วยการผสมสีแบบ plus-lighter บนพื้นหลังแบบของเหลว</string>
     <plurals name="playlist_import_success">
-        <item quantity="zero">لم يُستورد أي مقطع</item>
-        <item quantity="one">Importerte %1$d spor</item>
-        <item quantity="two">Uvoženi sta %1$d skladbi</item>
-        <item quantity="few">Importuoti %1$d kūriniai</item>
-        <item quantity="many">Імпортовано %1$d треків</item>
         <item quantity="other">นำเข้าแล้ว %1$d เพลง</item>
     </plurals>
     <string name="export_as_format">ส่งออกเป็น “%1$s”</string>
@@ -1009,11 +984,6 @@
     <string name="listen_together_log_join_rejected">คำขอเข้าร่วมถูกปฏิเสธ</string>
     <string name="discord_sign_in_unavailable">เข้าสู่ระบบ Discord ไม่ได้</string>
     <plurals name="import_review_playlists">
-        <item quantity="zero">مراجعة قوائم التشغيل من %1$s</item>
-        <item quantity="one">%1$s की प्लेलिस्ट की समीक्षा करें</item>
-        <item quantity="two">Preglej seznama predvajanja iz storitve %1$s</item>
-        <item quantity="few">Peržiūrėti „%1$s“ grojaraščius</item>
-        <item quantity="many">Rever as listas de reprodução de %1$s</item>
         <item quantity="other">ตรวจสอบเพลย์ลิสต์จาก %1$s</item>
     </plurals>
     <string name="recognition_network_error">ติดต่อบริการระบุเพลงไม่ได้ ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้ง</string>
@@ -1153,20 +1123,10 @@
     <string name="statistics_date_range">%1$s ถึง %2$s</string>
     <string name="import_default_imported_playlist_title">เพลย์ลิสต์ที่นำเข้า</string>
     <plurals name="added_songs_to_playlist">
-        <item quantity="zero">تمت إضافة %1$d أغنية إلى %2$s</item>
-        <item quantity="one">La til %1$d song i %2$s</item>
-        <item quantity="two">Na seznam %2$s sta dodani %1$d skladbi</item>
-        <item quantity="few">Į „%2$s“ pridėtos %1$d dainos</item>
-        <item quantity="many">Foram adicionadas %1$d músicas a %2$s</item>
         <item quantity="other">เพิ่ม %1$d เพลงลงใน %2$s แล้ว</item>
     </plurals>
     <string name="language_arabic">อาหรับ</string>
     <plurals name="statistics_tracks">
-        <item quantity="zero">%1$d مقطع</item>
-        <item quantity="one">%1$d ट्रैक</item>
-        <item quantity="two">%1$d skladbi</item>
-        <item quantity="few">%1$d kūriniai</item>
-        <item quantity="many">%1$d faixas</item>
         <item quantity="other">%1$d เพลง</item>
     </plurals>
     <string name="restore_in_progress">กำลังกู้คืนข้อมูลสำรอง…\nMetrolist จะเริ่มใหม่โดยอัตโนมัติ</string>
@@ -1202,11 +1162,6 @@
     <string name="discord_button2_label">ข้อความปุ่มที่ 2</string>
     <string name="mysterious_fourth_tab_description">แท็บหน้าแรก ค้นหา และคลังเพลงถูกซ่อนไว้ เปิดเมนูบัญชีแล้วไปที่การตั้งค่าเพื่อแสดงแท็บเหล่านี้อีกครั้ง</string>
     <plurals name="history_minutes_ago">
-        <item quantity="zero">منذ %1$d دقيقة</item>
-        <item quantity="one">%1$d मिनट पहले</item>
-        <item quantity="two">pred %1$d min</item>
-        <item quantity="few">Prieš %1$d min.</item>
-        <item quantity="many">Há %1$d minutos</item>
         <item quantity="other">%1$d นาทีที่แล้ว</item>
     </plurals>
     <string name="show_again">แสดงอีกครั้ง</string>
@@ -1229,11 +1184,6 @@
     <string name="app_font_active">ใช้งานอยู่</string>
     <string name="density_large">ใหญ่ (125%)</string>
     <plurals name="remove_songs_from_device_confirm">
-        <item quantity="zero">هل تريد إزالة %1$d أغنية من هذا الجهاز؟</item>
-        <item quantity="one">इस डिवाइस से %1$d गाना हटाएँ?</item>
-        <item quantity="two">Želite iz te naprave odstraniti %1$d skladbi?</item>
-        <item quantity="few">Pašalinti %1$d dainas iš šio įrenginio?</item>
-        <item quantity="many">Remover %1$d músicas deste dispositivo?</item>
         <item quantity="other">นำ %1$d เพลงออกจากอุปกรณ์นี้ไหม</item>
     </plurals>
     <string name="listen_together_create_room_title">สร้างห้อง</string>
@@ -1280,11 +1230,6 @@
     <string name="lyrics_respect_agent_positioning">จัดแนวเนื้อเพลงตามผู้ร้อง</string>
     <string name="settings_artist_banner_source">แหล่งแบนเนอร์ศิลปิน</string>
     <plurals name="listen_together_add_tracks_to_queue">
-        <item quantity="zero">أضف %1$d مقطع إلى قائمة انتظار الغرفة أو استبدل قائمة الانتظار الحالية.</item>
-        <item quantity="one">Legg til %1$d spor i romkøen eller erstatt den gjeldande køen.</item>
-        <item quantity="two">Dodajte %1$d skladbi v čakalno vrsto sobe ali zamenjajte trenutno čakalno vrsto.</item>
-        <item quantity="few">Pridėkite %1$d kūrinius į kambario eilę arba pakeiskite dabartinę eilę.</item>
-        <item quantity="many">Adicionar %1$d faixas à fila da sala ou substituir a fila atual.</item>
         <item quantity="other">เพิ่ม %1$d เพลงลงในคิวของห้องหรือแทนที่คิวปัจจุบัน</item>
     </plurals>
     <string name="cast_no_media">เลือกเพลงก่อนแคสต์</string>
@@ -1294,11 +1239,6 @@
     <string name="menu_play_next">เล่นถัดไป</string>
     <string name="sponsor_developer">สนับสนุนนักพัฒนา</string>
     <plurals name="listen_together_suggest_tracks_to_host">
-        <item quantity="zero">اقترح %1$d مقطع على المضيف. وحده المضيف يستطيع استبدال قائمة انتظار الغرفة.</item>
-        <item quantity="one">Føreslå %1$d spor for verten. Berre verten kan erstatte romkøen.</item>
-        <item quantity="two">Gostitelju predlagajte %1$d skladbi. Samo gostitelj lahko zamenja čakalno vrsto sobe.</item>
-        <item quantity="few">Pasiūlykite šeimininkui %1$d kūrinius. Tik šeimininkas gali pakeisti kambario eilę.</item>
-        <item quantity="many">Sugerir %1$d faixas ao anfitrião. Só o anfitrião pode substituir a fila da sala.</item>
         <item quantity="other">แนะนำ %1$d เพลงให้เจ้าของห้อง เฉพาะเจ้าของห้องเท่านั้นที่แทนที่คิวของห้องได้</item>
     </plurals>
     <string name="updates_action">อัปเดต</string>
@@ -1306,11 +1246,6 @@
     <string name="listen_together_log_user_left">มีผู้ใช้ออกไป</string>
     <string name="credits_android_designer">นักออกแบบส่วนติดต่อผู้ใช้</string>
     <plurals name="history_hours_ago">
-        <item quantity="zero">منذ %1$d ساعة</item>
-        <item quantity="one">%1$d घंटे पहले</item>
-        <item quantity="two">pred %1$d h</item>
-        <item quantity="few">Prieš %1$d val.</item>
-        <item quantity="many">Há %1$d horas</item>
         <item quantity="other">%1$d ชั่วโมงที่แล้ว</item>
     </plurals>
     <string name="rename_playlist_description">เปลี่ยนชื่อเพลย์ลิสต์</string>
@@ -1349,19 +1284,9 @@
     <string name="listen_together_you_are_blocked">คุณถูกบล็อก</string>
     <string name="shortcuts_navigation_interface">การนำทางและส่วนติดต่อผู้ใช้</string>
     <plurals name="removed_from_queue">
-        <item quantity="zero">تمت إزالة %1$d أغنية من قائمة الانتظار</item>
-        <item quantity="one">कतार से %1$d गाना हटाया गया</item>
-        <item quantity="two">Iz čakalne vrste sta odstranjeni %1$d skladbi</item>
-        <item quantity="few">Iš eilės pašalintos %1$d dainos</item>
-        <item quantity="many">Foram removidas %1$d músicas da fila</item>
         <item quantity="other">นำเพลงออกจากคิวแล้ว %1$d เพลง</item>
     </plurals>
     <plurals name="spotify_playlist_count">
-        <item quantity="zero">%1$d قائمة تشغيل</item>
-        <item quantity="one">%1$d speleliste</item>
-        <item quantity="two">%1$d seznama predvajanja</item>
-        <item quantity="few">%1$d grojaraščiai</item>
-        <item quantity="many">%1$d плейлистів</item>
         <item quantity="other">%1$d เพลย์ลิสต์</item>
     </plurals>
     <string name="choose_cover_image">เลือกรูปภาพ</string>
@@ -1489,11 +1414,6 @@
     <string name="delete_failed">ลบไม่สำเร็จ</string>
     <string name="open_website">เปิดเว็บไซต์</string>
     <plurals name="import_playlists">
-        <item quantity="zero">استيراد قوائم التشغيل</item>
-        <item quantity="one">प्लेलिस्ट इम्पोर्ट करें</item>
-        <item quantity="two">Uvozi seznama predvajanja</item>
-        <item quantity="few">Importuoti grojaraščius</item>
-        <item quantity="many">Importar listas de reprodução</item>
         <item quantity="other">นำเข้าเพลย์ลิสต์</item>
     </plurals>
     <string name="no_logs_available">ไม่มีบันทึก</string>
@@ -1564,11 +1484,6 @@
     <string name="app_font_downloads">ดาวน์โหลดแบบอักษรด่วน</string>
     <string name="lyrics_editor_import">นำเข้า/วาง JSON หรือ LRC</string>
     <plurals name="history_days_ago">
-        <item quantity="zero">منذ %1$d يوم</item>
-        <item quantity="one">%1$d दिन पहले</item>
-        <item quantity="two">pred %1$d dnevoma</item>
-        <item quantity="few">Prieš %1$d d.</item>
-        <item quantity="many">Há %1$d dias</item>
         <item quantity="other">%1$d วันที่แล้ว</item>
     </plurals>
     <string name="ai_test_connection_success">เชื่อมต่อสำเร็จ</string>
@@ -1634,11 +1549,6 @@
     <string name="tempo_pitch_increase">เพิ่ม %1$s</string>
     <string name="copy_url_at_current_time">คัดลอก URL ณ เวลาปัจจุบัน</string>
     <plurals name="spotify_selected_playlist_count">
-        <item quantity="zero">لم تُحدّد أي قائمة تشغيل</item>
-        <item quantity="one">%1$d speleliste vald</item>
-        <item quantity="two">Izbrana sta %1$d seznama predvajanja</item>
-        <item quantity="few">Pasirinkti %1$d grojaraščiai</item>
-        <item quantity="many">Вибрано %1$d плейлистів</item>
         <item quantity="other">เลือกแล้ว %1$d เพลย์ลิสต์</item>
     </plurals>
     <string name="appearance_navigation_tabs">แท็บนำทาง</string>
@@ -1662,11 +1572,6 @@
     <string name="history_sort_listening_time">เวลาที่ฟัง</string>
     <string name="lyrics_progressive_blur_description">ค่อย ๆ เบลอบรรทัดที่อยู่ใกล้ขอบโดยให้บรรทัดปัจจุบันคมชัด</string>
     <plurals name="equalizer_profile_count">
-        <item quantity="zero">%1$d ملف إعدادات</item>
-        <item quantity="one">%1$d profil</item>
-        <item quantity="two">%1$d profila</item>
-        <item quantity="few">%1$d profiliai</item>
-        <item quantity="many">%1$d perfis</item>
         <item quantity="other">%1$d โปรไฟล์</item>
     </plurals>
     <string name="uploaded_songs_subtitle">เพลงที่คุณอัปโหลดไปยัง YouTube Music</string>
@@ -1693,10 +1598,6 @@
     <string name="move_up">เลื่อนขึ้น</string>
     <string name="spotify_import_create_new_local_playlist">สร้างเพลย์ลิสต์ใหม่ในอุปกรณ์</string>
     <plurals name="import_playlists_notice">
-        <item quantity="one">Importerer %1$s frå éi speleliste. Importen køyrer i bakgrunnen. Du får beskjed når han er ferdig.</item>
-        <item quantity="two">ייבוא %1$s מ־%2$d פלייליסטים. הייבוא יתבצע ברקע ובסיומו תתקבל התראה.</item>
-        <item quantity="few">Prebieha import z %2$d playlistov (%1$s). Import prebehne na pozadí a po jeho dokončení dostanete upozornenie.</item>
-        <item quantity="many">Metrolist importará %1$s de %2$d listas de reproducción en segundo plano. Recibirás una notificación al finalizar.</item>
         <item quantity="other">กำลังนำเข้า %1$s จาก %2$d เพลย์ลิสต์ ระบบจะนำเข้าในเบื้องหลังและแจ้งเตือนเมื่อเสร็จแล้ว</item>
     </plurals>
     <string name="lyrics_change_on_tap_desc">เมื่อเปิด แอปจะข้ามไปที่จุดเริ่มต้นของบรรทัดที่แตะ เมื่อปิด การแตะจะไม่มีผล</string>
@@ -1710,19 +1611,9 @@
     <string name="ai_runtime">รันไทม์</string>
     <string name="ai_translation_failed_incomplete">แปลด้วย AI ไม่สำเร็จ: การตอบกลับไม่ครบถ้วน</string>
     <plurals name="n_hidden_song">
-        <item quantity="zero">لا توجد أغانٍ مخفية</item>
-        <item quantity="one">%1$d छिपाया गया</item>
-        <item quantity="two">%1$d skriti</item>
-        <item quantity="few">Paslėpta: %1$d</item>
-        <item quantity="many">%1$d ocultas</item>
         <item quantity="other">ซ่อนแล้ว %1$d เพลง</item>
     </plurals>
     <plurals name="n_song">
-        <item quantity="zero">%1$d أغنية</item>
-        <item quantity="one">%1$d गाना</item>
-        <item quantity="two">%1$d skladbi</item>
-        <item quantity="few">%1$d dainos</item>
-        <item quantity="many">%1$d músicas</item>
         <item quantity="other">%1$d เพลง</item>
     </plurals>
     <string name="no_lyrics_for_this_track">ไม่มีเนื้อเพลงสำหรับเพลงนี้</string>
@@ -1848,11 +1739,6 @@
     <string name="prompt_continue_playback">ถามก่อนเล่นต่อ</string>
     <string name="deselect_all">ยกเลิกการเลือกทั้งหมด</string>
     <plurals name="spotify_import_skipped_playlists">
-        <item quantity="zero">تم تخطي %1$d قائمة تشغيل من Spotify لعدم وجود أغانٍ قابلة للاستيراد.</item>
-        <item quantity="one">Hoppa over %1$d Spotify-speleliste utan songar som kunne importerast.</item>
-        <item quantity="two">Preskočena sta %1$d seznama predvajanja iz storitve Spotify brez skladb, ki bi jih bilo mogoče uvoziti.</item>
-        <item quantity="few">Praleisti %1$d „Spotify“ grojaraščiai, kuriuose nebuvo importuotinų dainų.</item>
-        <item quantity="many">Foram ignoradas %1$d listas de reprodução do Spotify sem músicas para importar.</item>
         <item quantity="other">ข้ามเพลย์ลิสต์ Spotify ที่ไม่มีเพลงให้นำเข้า %1$d เพลย์ลิสต์</item>
     </plurals>
     <string name="updates_available_message">แตะอัปเดตเพื่อดาวน์โหลดอัปเดตและไปยังตัวติดตั้งของ Android</string>
@@ -1922,11 +1808,6 @@
     <string name="menu_remove_download">ลบไฟล์ที่ดาวน์โหลด</string>
     <string name="updates_share_apk">แชร์ APK ของแอป</string>
     <plurals name="n_track">
-        <item quantity="zero">%1$d مقطع</item>
-        <item quantity="one">%1$d ट्रैक</item>
-        <item quantity="two">%1$d skladbi</item>
-        <item quantity="few">%1$d kūriniai</item>
-        <item quantity="many">%1$d faixas</item>
         <item quantity="other">%1$d เพลง</item>
     </plurals>
     <string name="rename_playlist">เปลี่ยนชื่อเพลย์ลิสต์</string>
@@ -1987,11 +1868,6 @@
     <string name="delete_all_recent_from_searches_question">ลบเพลงทั้งหมดออกจากการค้นหาล่าสุดไหม</string>
     <string name="playlist_link">ลิงก์เพลย์ลิสต์</string>
     <plurals name="listening_times">
-        <item quantity="zero">%1$s مرة</item>
-        <item quantity="one">%1$s बार</item>
-        <item quantity="two">%1$s-krat</item>
-        <item quantity="few">%1$s kartus</item>
-        <item quantity="many">%1$s vezes</item>
         <item quantity="other">%1$s ครั้ง</item>
     </plurals>
     <string name="import_amazon_picker_description">เลือกเพลย์ลิสต์ที่ต้องการนำเข้า</string>
@@ -2032,11 +1908,6 @@
     <string name="playback_error_explicit_signed_in">เซสชัน YouTube ปัจจุบันเล่นเพลงที่มีเนื้อหาไม่เหมาะสมนี้ไม่ได้</string>
     <string name="could_not_finish_removing_songs">ลบเพลงไม่เสร็จ: %1$s</string>
     <plurals name="queued_songs">
-        <item quantity="zero">الأغاني المضافة إلى قائمة الانتظار: %1$d/%2$d</item>
-        <item quantity="one">%1$d/%2$d गाना कतार में जोड़ा गया</item>
-        <item quantity="two">Skladbe, dodane v čakalno vrsto: %1$d/%2$d</item>
-        <item quantity="few">Į eilę įtraukta dainų: %1$d/%2$d</item>
-        <item quantity="many">%1$d/%2$d músicas na fila</item>
         <item quantity="other">เพิ่ม %1$d/%2$d เพลงลงในคิวแล้ว</item>
     </plurals>
     <string name="queue_current_paused">เพลงปัจจุบัน หยุดชั่วคราว</string>
@@ -2074,11 +1945,6 @@
     <string name="share_song">แชร์เพลง</string>
     <string name="settings_privacy_security">ความเป็นส่วนตัวและความปลอดภัย</string>
     <plurals name="blocked_artists_count">
-        <item quantity="zero">لا يوجد فنانون محظورون</item>
-        <item quantity="one">%1$d artist blokkert</item>
-        <item quantity="two">Blokirana sta %1$d izvajalca</item>
-        <item quantity="few">Užblokuoti %1$d atlikėjai</item>
-        <item quantity="many">Заблоковано %1$d виконавців</item>
         <item quantity="other">บล็อกแล้ว %1$d ศิลปิน</item>
     </plurals>
     <string name="updates_status_current">อัปเดตเป็น Metrolist %1$s แล้ว</string>
@@ -2112,11 +1978,6 @@
     <string name="video_stats_render_latency">เวลาแฝงในการเรนเดอร์</string>
     <string name="discord_error_missing_code">คำตอบจาก Discord ไม่มีรหัสอนุญาต</string>
     <plurals name="stored_remove_selected_title">
-        <item quantity="zero">هل تريد إزالة %1$d أغنية من هذا الجهاز؟</item>
-        <item quantity="one">इस डिवाइस से %1$d गाना हटाएँ?</item>
-        <item quantity="two">Želite iz te naprave odstraniti %1$d skladbi?</item>
-        <item quantity="few">Pašalinti %1$d dainas iš šio įrenginio?</item>
-        <item quantity="many">Remover %1$d músicas desse dispositivo?</item>
         <item quantity="other">นำ %1$d เพลงออกจากอุปกรณ์นี้ไหม</item>
     </plurals>
     <string name="account_webview_remove_failed">ลบโปรไฟล์เข้าสู่ระบบของ WebView ไม่ได้</string>
@@ -2255,11 +2116,6 @@
     <string name="stored_remove_selected_message">ระบบจะลบไฟล์เสียงที่เลือกออกจากพื้นที่จัดเก็บ</string>
     <string name="app_icon_original">ต้นฉบับ</string>
     <plurals name="history_delete_items_title">
-        <item quantity="zero">هل تريد حذف %1$d عنصر من السجل؟</item>
-        <item quantity="one">इतिहास से %1$d आइटम मिटाएँ?</item>
-        <item quantity="two">Želite izbrisati %1$d elementa iz zgodovine?</item>
-        <item quantity="few">Ištrinti %1$d istorijos įrašus?</item>
-        <item quantity="many">Eliminar %1$d itens do histórico?</item>
         <item quantity="other">ลบประวัติ %1$d รายการไหม</item>
     </plurals>
     <string name="device_connect_enable">เปิดใช้งาน</string>
@@ -2322,11 +2178,6 @@
     <string name="hide_short_songs">ซ่อนเพลงสั้น</string>
     <string name="search_episodes">ค้นหาตอน</string>
     <plurals name="days">
-        <item quantity="zero">%1$d يوم</item>
-        <item quantity="one">%1$d दिन</item>
-        <item quantity="two">%1$d dneva</item>
-        <item quantity="few">%1$d dienos</item>
-        <item quantity="many">%1$d de dies</item>
         <item quantity="other">%1$d วัน</item>
     </plurals>
     <string name="duration_three_units">%1$s, %2$s, %3$s</string>
@@ -2370,11 +2221,6 @@
     <string name="play_pause">เล่น/หยุดชั่วคราว</string>
     <string name="album_art">ปกอัลบั้ม</string>
     <plurals name="listen_together_blocked_users_count">
-        <item quantity="zero">لا يوجد مستخدمون محظورون</item>
-        <item quantity="one">%1$d उपयोगकर्ता ब्लॉक किया गया है</item>
-        <item quantity="two">Blokirana sta %1$d uporabnika</item>
-        <item quantity="few">Užblokuoti %1$d naudotojai</item>
-        <item quantity="many">%1$d utilizadores bloqueados</item>
         <item quantity="other">บล็อกผู้ใช้แล้ว %1$d คน</item>
     </plurals>
     <string name="no_downloaded_episodes">ไม่มีตอนที่ดาวน์โหลด</string>
@@ -2455,11 +2301,6 @@
     <string name="listen_together_reconnecting">กำลังเชื่อมต่อใหม่…</string>
     <string name="restore_database_incompatible">ข้อมูลสำรองนี้ใช้ฐานข้อมูลเวอร์ชัน %1$d แต่แอปนี้รองรับถึงเวอร์ชัน %2$d โปรดอัปเดต Metrolist แล้วลองอีกครั้ง</string>
     <plurals name="n_time">
-        <item quantity="zero">%1$d مرة</item>
-        <item quantity="one">%1$d बार</item>
-        <item quantity="two">%1$d-krat</item>
-        <item quantity="few">%1$d kartai</item>
-        <item quantity="many">%1$d vezes</item>
         <item quantity="other">%1$d ครั้ง</item>
     </plurals>
     <string name="filter_channels">ช่อง</string>
@@ -2571,24 +2412,12 @@
     <string name="completed_downloads">รายการที่ดาวน์โหลดเสร็จแล้ว</string>
     <string name="download_completion_summary">ดาวน์โหลดแล้ว %1$d รายการ ล้มเหลว %2$d รายการ</string>
     <plurals name="download_notification_progress">
-        <item quantity="one">Lasta ned %1$d av %2$d song, %3$d mislukkast</item>
-        <item quantity="two">שירים שהורדו: %1$d מתוך %2$d, הורדות שנכשלו: %3$d</item>
-        <item quantity="few">Atsisiųsta %1$d iš %2$d dainų, nepavyko: %3$d</item>
-        <item quantity="many">Atsisiųsta %1$d iš %2$d dainų, nepavyko: %3$d</item>
         <item quantity="other">ดาวน์โหลดแล้ว %1$d จาก %2$d เพลง ล้มเหลว %3$d เพลง</item>
     </plurals>
     <plurals name="downloads_failed_banner">
-        <item quantity="one">%1$d nedlasting mislukkast</item>
-        <item quantity="two">%1$d prenosa nista uspela</item>
-        <item quantity="few">Nepavykusių atsisiuntimų: %1$d</item>
-        <item quantity="many">Не вдалося завершити %1$d завантажень</item>
         <item quantity="other">ดาวน์โหลดไม่สำเร็จ %1$d รายการ</item>
     </plurals>
     <plurals name="download_queue_pending">
-        <item quantity="one">%1$d song i nedlastingskøen</item>
-        <item quantity="two">V čakalni vrsti za prenos sta %1$d skladbi</item>
-        <item quantity="few">Atsisiuntimo eilėje yra %1$d dainos</item>
-        <item quantity="many">%1$d skladieb v poradí na stiahnutie</item>
         <item quantity="other">มี %1$d เพลงในคิวดาวน์โหลด</item>
     </plurals>
     <string name="download_paused">หยุดชั่วคราวแล้ว</string>
@@ -2645,11 +2474,6 @@
     <string name="queue_loading">กำลังโหลดคิวเพลง…</string>
     <string name="calculating">กำลังคำนวณ…</string>
     <plurals name="queue_track_count_duration">
-        <item quantity="zero">%1$d مقطع · %2$s</item>
-        <item quantity="one">%1$d spor · %2$s</item>
-        <item quantity="two">%1$d רצועות · %2$s</item>
-        <item quantity="few">%1$d kūriniai · %2$s</item>
-        <item quantity="many">%1$d треків · %2$s</item>
         <item quantity="other">%1$d เพลง · %2$s</item>
     </plurals>
     <string name="suggested_tracks">แนะนำ</string>
@@ -2816,19 +2640,9 @@
     <string name="song_share_link_description">song.link จะเปิดหน้าที่มีเพลงนี้ในบริการเพลงอื่น ลิงก์ที่ระบุเวลาและตอนของพอดแคสต์จะใช้ YouTube Music เสมอ</string>
     <string name="library_albums_liked_empty">ยังไม่มีอัลบั้มที่ถูกใจ เลือกคลังเพลงเพื่อดูอัลบั้มของเพลงในคลัง</string>
     <plurals name="hours">
-        <item quantity="zero">%1$d ساعة</item>
-        <item quantity="one">%1$d घंटा</item>
-        <item quantity="two">%1$d uri</item>
-        <item quantity="few">%1$d valandos</item>
-        <item quantity="many">%1$d horas</item>
         <item quantity="other">%1$d ชั่วโมง</item>
     </plurals>
     <plurals name="minutes">
-        <item quantity="zero">%1$d دقيقة</item>
-        <item quantity="one">%1$d मिनट</item>
-        <item quantity="two">%1$d minuti</item>
-        <item quantity="few">%1$d minutės</item>
-        <item quantity="many">%1$d minutos</item>
         <item quantity="other">%1$d นาที</item>
     </plurals>
     <string name="seek_feedback_seconds">%1$d วิ</string>
@@ -2839,11 +2653,6 @@
     <string name="dislikes">ยอดไม่ชอบ (ประมาณการโดย Return YouTube Dislike)</string>
     <string name="artist_metadata_pair">%1$s • %2$s</string>
     <plurals name="seconds">
-        <item quantity="zero">%1$d ثانية</item>
-        <item quantity="one">%1$d सेकंड</item>
-        <item quantity="two">%1$d sekundi</item>
-        <item quantity="few">%1$d sekundės</item>
-        <item quantity="many">%1$d segundos</item>
         <item quantity="other">%1$d วินาที</item>
     </plurals>
     <string name="resume_on_bluetooth_connect">เล่นต่อเมื่อเชื่อมต่อ Bluetooth</string>
@@ -2895,19 +2704,9 @@
     <string name="lastfm_session_expired_description">การเข้าสู่ระบบ Last.fm ของคุณใช้ไม่ได้แล้ว ระบบจะบันทึกการเล่นไว้และส่งหลังจากคุณเข้าสู่ระบบ</string>
     <string name="cached_songs_subtitle">แคชไว้ %1$s MB ระหว่างสตรีม</string>
     <plurals name="episode_duration_hours">
-        <item quantity="zero">%1$d س</item>
-        <item quantity="one">%1$d घंटा</item>
-        <item quantity="two">%1$d h</item>
-        <item quantity="few">%1$d val.</item>
-        <item quantity="many">%1$d h</item>
         <item quantity="other">%1$d ชม.</item>
     </plurals>
     <plurals name="episode_duration_minutes">
-        <item quantity="zero">%1$d د</item>
-        <item quantity="one">%1$d मिनट</item>
-        <item quantity="two">%1$d min</item>
-        <item quantity="few">%1$d min.</item>
-        <item quantity="many">%1$d min</item>
         <item quantity="other">%1$d นาที</item>
     </plurals>
     <string name="desktop_show_taskbar_progress">แสดงความคืบหน้าการเล่นบนแถบงาน</string>

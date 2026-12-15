@@ -9,7 +9,7 @@
         <item quantity="one">Выбрана: %1$d</item>
         <item quantity="few">Выбрана: %1$d</item>
         <item quantity="many">Выбрана: %1$d</item>
-        <item quantity="other">%1$d абрана</item>
+        <item quantity="other">Выбрана: %1$d</item>
     </plurals>
     <string name="history">Гісторыя праслухоўвання</string>
     <string name="mood_and_genres">Настроі і жанры</string>
@@ -325,7 +325,7 @@
         <item quantity="one">%1$d праслухоўванне</item>
         <item quantity="few">%1$d праслухоўванні</item>
         <item quantity="many">%1$d праслухоўванняў</item>
-        <item quantity="other">%1$d праслухоўвання</item>
+        <item quantity="other">%1$d праслухоўванняў</item>
     </plurals>
     <string name="queue_youtube_history_paused_desc">Аднавіце запіс гісторыі праслухоўванняў, каб ставіць праслухоўванні па-за сеткай у чаргу на адпраўку</string>
     <string name="search_online_failed">Не ўдалося выканаць пошук у сетцы. Праверце злучэнне і паўтарыце спробу.</string>
@@ -2740,246 +2740,246 @@
         <item quantity="one">Імпарт з %2$d плэй-ліста: %1$s. Імпарт пройдзе ў фонавым рэжыме. Па завяршэнні вы атрымаеце апавяшчэнне.</item>
         <item quantity="few">Імпарт з %2$d плэй-лістоў: %1$s. Імпарт пройдзе ў фонавым рэжыме. Па завяршэнні вы атрымаеце апавяшчэнне.</item>
         <item quantity="many">Імпарт з %2$d плэй-лістоў: %1$s. Імпарт пройдзе ў фонавым рэжыме. Па завяршэнні вы атрымаеце апавяшчэнне.</item>
-        <item quantity="other">Importing %1$s from %2$d playlists. The import will run in the background and notify you when finished.</item>
+        <item quantity="other">Імпарт з %2$d плэй-лістоў: %1$s. Імпарт пройдзе ў фонавым рэжыме. Па завяршэнні вы атрымаеце апавяшчэнне.</item>
     </plurals>
     <plurals name="download_notification_progress">
         <item quantity="one">Спампавана песень: %1$d з %2$d. Не ўдалося: %3$d</item>
         <item quantity="few">Спампавана песень: %1$d з %2$d. Не ўдалося: %3$d</item>
         <item quantity="many">Спампавана песень: %1$d з %2$d. Не ўдалося: %3$d</item>
-        <item quantity="other">Downloaded %1$d out of %2$d songs, %3$d failed</item>
+        <item quantity="other">Спампавана песень: %1$d з %2$d. Не ўдалося: %3$d</item>
     </plurals>
     <plurals name="downloads_failed_banner">
         <item quantity="one">Не ўдалося завяршыць %1$d спампоўку</item>
         <item quantity="few">Не ўдалося завяршыць %1$d спампоўкі</item>
         <item quantity="many">Не ўдалося завяршыць %1$d спамповак</item>
-        <item quantity="other">%1$d downloads failed</item>
+        <item quantity="other">Не ўдалося завяршыць %1$d спамповак</item>
     </plurals>
     <plurals name="download_queue_pending">
         <item quantity="one">У чарзе на спампоўванне %1$d песня</item>
         <item quantity="few">У чарзе на спампоўванне %1$d песні</item>
         <item quantity="many">У чарзе на спампоўванне %1$d песень</item>
-        <item quantity="other">%1$d songs in download queue</item>
+        <item quantity="other">У чарзе на спампоўванне %1$d песень</item>
     </plurals>
     <plurals name="queue_track_count_duration">
         <item quantity="one">%1$d трэк · %2$s</item>
         <item quantity="few">%1$d трэкі · %2$s</item>
         <item quantity="many">%1$d трэкаў · %2$s</item>
-        <item quantity="other">%1$d tracks · %2$s</item>
+        <item quantity="other">%1$d трэкаў · %2$s</item>
     </plurals>
     <plurals name="blocked_artists_count">
         <item quantity="one">Заблакіравана выканаўцаў: %1$d</item>
         <item quantity="few">Заблакіравана выканаўцаў: %1$d</item>
         <item quantity="many">Заблакіравана выканаўцаў: %1$d</item>
-        <item quantity="other">%1$d artists blocked</item>
+        <item quantity="other">Заблакіравана выканаўцаў: %1$d</item>
     </plurals>
     <plurals name="spotify_selected_playlist_count">
         <item quantity="one">Выбрана плэй-лістоў: %1$d</item>
         <item quantity="few">Выбрана плэй-лістоў: %1$d</item>
         <item quantity="many">Выбрана плэй-лістоў: %1$d</item>
-        <item quantity="other">%1$d playlists selected</item>
+        <item quantity="other">Выбрана плэй-лістоў: %1$d</item>
     </plurals>
     <plurals name="spotify_playlist_count">
         <item quantity="one">%1$d плэй-ліст</item>
         <item quantity="few">%1$d плэй-лісты</item>
         <item quantity="many">%1$d плэй-лістоў</item>
-        <item quantity="other">%1$d playlists</item>
+        <item quantity="other">%1$d плэй-лістоў</item>
     </plurals>
     <plurals name="spotify_playlist_track_count">
         <item quantity="one">%1$d трэк</item>
         <item quantity="few">%1$d трэкі</item>
         <item quantity="many">%1$d трэкаў</item>
-        <item quantity="other">%1$d tracks</item>
+        <item quantity="other">%1$d трэкаў</item>
     </plurals>
     <plurals name="playlist_import_success">
         <item quantity="one">Імпартавана трэкаў: %1$d</item>
         <item quantity="few">Імпартавана трэкаў: %1$d</item>
         <item quantity="many">Імпартавана трэкаў: %1$d</item>
-        <item quantity="other">Imported %1$d tracks</item>
+        <item quantity="other">Імпартавана трэкаў: %1$d</item>
     </plurals>
     <plurals name="equalizer_profile_count">
         <item quantity="one">%1$d профіль</item>
         <item quantity="few">%1$d профілі</item>
         <item quantity="many">%1$d профіляў</item>
-        <item quantity="other">%1$d profiles</item>
+        <item quantity="other">%1$d профіляў</item>
     </plurals>
     <plurals name="added_songs_to_playlist">
         <item quantity="one">У «%2$s» дададзена песень: %1$d</item>
         <item quantity="few">У «%2$s» дададзена песень: %1$d</item>
         <item quantity="many">У «%2$s» дададзена песень: %1$d</item>
-        <item quantity="other">Added %1$d songs to %2$s</item>
+        <item quantity="other">У «%2$s» дададзена песень: %1$d</item>
     </plurals>
     <plurals name="history_days_ago">
         <item quantity="one">%1$d дн. таму</item>
         <item quantity="few">%1$d дн. таму</item>
         <item quantity="many">%1$d дн. таму</item>
-        <item quantity="other">%1$dd ago</item>
+        <item quantity="other">%1$d дн. таму</item>
     </plurals>
     <plurals name="history_delete_items_title">
         <item quantity="one">Выдаліць %1$d запіс з гісторыі?</item>
         <item quantity="few">Выдаліць %1$d запісы з гісторыі?</item>
         <item quantity="many">Выдаліць %1$d запісаў з гісторыі?</item>
-        <item quantity="other">Delete %1$d history items?</item>
+        <item quantity="other">Выдаліць %1$d запісаў з гісторыі?</item>
     </plurals>
     <plurals name="history_hours_ago">
         <item quantity="one">%1$d г таму</item>
         <item quantity="few">%1$d г таму</item>
         <item quantity="many">%1$d г таму</item>
-        <item quantity="other">%1$dh ago</item>
+        <item quantity="other">%1$d г таму</item>
     </plurals>
     <plurals name="history_minutes_ago">
         <item quantity="one">%1$d хв таму</item>
         <item quantity="few">%1$d хв таму</item>
         <item quantity="many">%1$d хв таму</item>
-        <item quantity="other">%1$dm ago</item>
+        <item quantity="other">%1$d хв таму</item>
     </plurals>
     <plurals name="days">
         <item quantity="one">%1$d дзень</item>
         <item quantity="few">%1$d дні</item>
         <item quantity="many">%1$d дзён</item>
-        <item quantity="other">%1$d days</item>
+        <item quantity="other">%1$d дзён</item>
     </plurals>
     <plurals name="hours">
         <item quantity="one">%1$d гадзіна</item>
         <item quantity="few">%1$d гадзіны</item>
         <item quantity="many">%1$d гадзін</item>
-        <item quantity="other">%1$d hours</item>
+        <item quantity="other">%1$d гадзін</item>
     </plurals>
     <plurals name="listening_times">
         <item quantity="one">%1$s раз</item>
         <item quantity="few">%1$s разы</item>
         <item quantity="many">%1$s разоў</item>
-        <item quantity="other">%1$s times</item>
+        <item quantity="other">%1$s разоў</item>
     </plurals>
     <plurals name="listen_together_add_tracks_to_queue">
         <item quantity="one">Дадайце %1$d трэк у чаргу пакоя або замяніце бягучую чаргу.</item>
         <item quantity="few">Дадайце %1$d трэкі у чаргу пакоя або замяніце бягучую чаргу.</item>
         <item quantity="many">Дадайце %1$d трэкаў у чаргу пакоя або замяніце бягучую чаргу.</item>
-        <item quantity="other">Add %1$d tracks to the room queue or replace the current queue.</item>
+        <item quantity="other">Дадайце %1$d трэкаў у чаргу пакоя або замяніце бягучую чаргу.</item>
     </plurals>
     <plurals name="listen_together_suggest_tracks_to_host">
         <item quantity="one">Прапануйце вядоўцу %1$d трэк. Толькі вядоўца можа замяніць чаргу пакоя.</item>
         <item quantity="few">Прапануйце вядоўцу %1$d трэкі. Толькі вядоўца можа замяніць чаргу пакоя.</item>
         <item quantity="many">Прапануйце вядоўцу %1$d трэкаў. Толькі вядоўца можа замяніць чаргу пакоя.</item>
-        <item quantity="other">Suggest %1$d tracks to the host. Only the host can replace the room queue.</item>
+        <item quantity="other">Прапануйце вядоўцу %1$d трэкаў. Толькі вядоўца можа замяніць чаргу пакоя.</item>
     </plurals>
     <plurals name="minutes">
         <item quantity="one">%1$d хвіліна</item>
         <item quantity="few">%1$d хвіліны</item>
         <item quantity="many">%1$d хвілін</item>
-        <item quantity="other">%1$d minutes</item>
+        <item quantity="other">%1$d хвілін</item>
     </plurals>
     <plurals name="n_track">
         <item quantity="one">%1$d трэк</item>
         <item quantity="few">%1$d трэкі</item>
         <item quantity="many">%1$d трэкаў</item>
-        <item quantity="other">%1$d tracks</item>
+        <item quantity="other">%1$d трэкаў</item>
     </plurals>
     <plurals name="queued_downloads">
         <item quantity="one">У чаргу дададзена спамповак: %1$d</item>
         <item quantity="few">У чаргу дададзена спамповак: %1$d</item>
         <item quantity="many">У чаргу дададзена спамповак: %1$d</item>
-        <item quantity="other">Queued %1$d downloads</item>
+        <item quantity="other">У чаргу дададзена спамповак: %1$d</item>
     </plurals>
     <plurals name="queued_songs">
         <item quantity="one">У чаргу дададзена песень: %1$d/%2$d</item>
         <item quantity="few">У чаргу дададзена песень: %1$d/%2$d</item>
         <item quantity="many">У чаргу дададзена песень: %1$d/%2$d</item>
-        <item quantity="other">Queued %1$d/%2$d songs</item>
+        <item quantity="other">У чаргу дададзена песень: %1$d/%2$d</item>
     </plurals>
     <plurals name="removed_downloads">
         <item quantity="one">Выдалена спамповак: %1$d</item>
         <item quantity="few">Выдалена спамповак: %1$d</item>
         <item quantity="many">Выдалена спамповак: %1$d</item>
-        <item quantity="other">Removed %1$d downloads</item>
+        <item quantity="other">Выдалена спамповак: %1$d</item>
     </plurals>
     <plurals name="removed_from_queue">
         <item quantity="one">З чаргі выдалена песень: %1$d</item>
         <item quantity="few">З чаргі выдалена песень: %1$d</item>
         <item quantity="many">З чаргі выдалена песень: %1$d</item>
-        <item quantity="other">Removed %1$d songs from queue</item>
+        <item quantity="other">З чаргі выдалена песень: %1$d</item>
     </plurals>
     <plurals name="removed_songs_from_playlist">
         <item quantity="one">З плэй-ліста выдалена песень: %1$d</item>
         <item quantity="few">З плэй-ліста выдалена песень: %1$d</item>
         <item quantity="many">З плэй-ліста выдалена песень: %1$d</item>
-        <item quantity="other">Removed %1$d songs from playlist</item>
+        <item quantity="other">З плэй-ліста выдалена песень: %1$d</item>
     </plurals>
     <plurals name="statistics_tracks">
         <item quantity="one">%1$d трэк</item>
         <item quantity="few">%1$d трэкі</item>
         <item quantity="many">%1$d трэкаў</item>
-        <item quantity="other">%1$d tracks</item>
+        <item quantity="other">%1$d трэкаў</item>
     </plurals>
     <plurals name="stored_remove_selected_title">
         <item quantity="one">Выдаліць %1$d песню з гэтай прылады?</item>
         <item quantity="few">Выдаліць %1$d песні з гэтай прылады?</item>
         <item quantity="many">Выдаліць %1$d песень з гэтай прылады?</item>
-        <item quantity="other">Remove %1$d songs from this device?</item>
+        <item quantity="other">Выдаліць %1$d песень з гэтай прылады?</item>
     </plurals>
     <plurals name="n_time">
         <item quantity="one">%1$d раз</item>
         <item quantity="few">%1$d разы</item>
         <item quantity="many">%1$d разоў</item>
-        <item quantity="other">%1$d times</item>
+        <item quantity="other">%1$d разоў</item>
     </plurals>
     <plurals name="seconds">
         <item quantity="one">%1$d секунда</item>
         <item quantity="few">%1$d секунды</item>
         <item quantity="many">%1$d секунд</item>
-        <item quantity="other">%1$d seconds</item>
+        <item quantity="other">%1$d секунд</item>
     </plurals>
     <plurals name="listen_together_blocked_users_count">
         <item quantity="one">Заблакіравана карыстальнікаў: %1$d</item>
         <item quantity="few">Заблакіравана карыстальнікаў: %1$d</item>
         <item quantity="many">Заблакіравана карыстальнікаў: %1$d</item>
-        <item quantity="other">%1$d users blocked</item>
+        <item quantity="other">Заблакіравана карыстальнікаў: %1$d</item>
     </plurals>
     <plurals name="spotify_import_skipped_playlists">
         <item quantity="one">Прапушчана плэй-лістоў Spotify без песень, прыдатных для імпарту: %1$d.</item>
         <item quantity="few">Прапушчана плэй-лістоў Spotify без песень, прыдатных для імпарту: %1$d.</item>
         <item quantity="many">Прапушчана плэй-лістоў Spotify без песень, прыдатных для імпарту: %1$d.</item>
-        <item quantity="other">Skipped %1$d Spotify playlists that had no importable songs.</item>
+        <item quantity="other">Прапушчана плэй-лістоў Spotify без песень, прыдатных для імпарту: %1$d.</item>
     </plurals>
     <plurals name="remove_songs_from_device_confirm">
         <item quantity="one">Выдаліць %1$d песню з гэтай прылады?</item>
         <item quantity="few">Выдаліць %1$d песні з гэтай прылады?</item>
         <item quantity="many">Выдаліць %1$d песень з гэтай прылады?</item>
-        <item quantity="other">Remove %1$d songs from this device?</item>
+        <item quantity="other">Выдаліць %1$d песень з гэтай прылады?</item>
     </plurals>
     <plurals name="n_hidden_song">
         <item quantity="one">Схавана: %1$d</item>
         <item quantity="few">Схавана: %1$d</item>
         <item quantity="many">Схавана: %1$d</item>
-        <item quantity="other">%1$d hidden</item>
+        <item quantity="other">Схавана: %1$d</item>
     </plurals>
     <plurals name="n_song">
         <item quantity="one">%1$d песня</item>
         <item quantity="few">%1$d песні</item>
         <item quantity="many">%1$d песень</item>
-        <item quantity="other">%1$d songs</item>
+        <item quantity="other">%1$d песень</item>
     </plurals>
     <plurals name="episode_duration_hours">
         <item quantity="one">%1$d г</item>
         <item quantity="few">%1$d г</item>
         <item quantity="many">%1$d г</item>
-        <item quantity="other">%1$d hr</item>
+        <item quantity="other">%1$d г</item>
     </plurals>
     <plurals name="episode_duration_minutes">
         <item quantity="one">%1$d хв</item>
         <item quantity="few">%1$d хв</item>
         <item quantity="many">%1$d хв</item>
-        <item quantity="other">%1$d min</item>
+        <item quantity="other">%1$d хв</item>
     </plurals>
     <plurals name="import_review_playlists">
         <item quantity="one">Праглядзець плэй-ліст %1$s</item>
         <item quantity="few">Праглядзець плэй-лісты %1$s</item>
         <item quantity="many">Праглядзець плэй-лісты %1$s</item>
-        <item quantity="other">Review %1$s playlists</item>
+        <item quantity="other">Праглядзець плэй-лісты %1$s</item>
     </plurals>
     <plurals name="import_playlists">
         <item quantity="one">Імпартаваць плэй-ліст</item>
         <item quantity="few">Імпартаваць плэй-лісты</item>
         <item quantity="many">Імпартаваць плэй-лісты</item>
-        <item quantity="other">Import playlists</item>
+        <item quantity="other">Імпартаваць плэй-лісты</item>
     </plurals>
 </resources>
