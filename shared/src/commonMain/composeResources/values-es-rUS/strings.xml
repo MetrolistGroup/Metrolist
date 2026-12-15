@@ -2570,7 +2570,7 @@
     <string name="matugen_colors">Colores de Matugen</string>
     <string name="choose_from_library">Elegir desde la biblioteca</string>
     <string name="remove_custom_image">Quitar portada personalizada</string>
-    <string name="classic_recommendations_desc">Crea Selecciones rápidas según tu historial y reproduce tu fila "A continuación" de YouTube en orden, como en Metrolist 13</string>
+    <string name="classic_recommendations_desc">Crea Selecciones rápidas según tu historial y reproduce tu fila «A continuación» de YouTube en orden, como en Metrolist 13</string>
     <string name="classic_recommendations_desc_desktop">Reproduce tu lista personal «A continuación» de YouTube en orden, como en Metrolist 13</string>
     <string name="pause_music_when_media_is_muted">Pausar cuando el volumen multimedia esté silenciado</string>
     <string name="seek_seconds_addup">Salto progresivo</string>
@@ -2872,7 +2872,7 @@
         <item quantity="other">Importar listas de reproducción</item>
     </plurals>
     <plurals name="import_playlists_notice">
-        <item quantity="one">Metrolist importará %1$s de una lista de reproducción en segundo plano. Recibirás una notificación al finalizar.</item>
+        <item quantity="one">Metrolist importará %1$s de %2$d lista de reproducción en segundo plano. Recibirás una notificación al finalizar.</item>
         <item quantity="many">Metrolist importará %1$s de %2$d listas de reproducción en segundo plano. Recibirás una notificación al finalizar.</item>
         <item quantity="other">Metrolist importará %1$s de %2$d listas de reproducción en segundo plano. Recibirás una notificación al finalizar.</item>
     </plurals>
@@ -2889,7 +2889,7 @@
     <string name="youtube_request_failed_http">YouTube Music no pudo completar la solicitud (HTTP %1$d). Inténtalo de nuevo más tarde.</string>
     <string name="artist_about_title">Acerca de</string>
     <string name="lyrics_share_square_image">Imagen cuadrada</string>
-    <string name="lyrics_share_story_image">Imagen en formato "historia"</string>
+    <string name="lyrics_share_story_image">Imagen en formato «historia»</string>
     <string name="discord_presence_listening_to">Escuchando</string>
     <string name="discord_presence_competing_in">Compitiendo en</string>
     <string name="discord_preview_edit_hint">Toca una línea en la vista previa para editarla</string>
