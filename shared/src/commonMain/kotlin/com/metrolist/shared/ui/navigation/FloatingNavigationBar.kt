@@ -2,6 +2,9 @@
 
 package com.metrolist.shared.ui.navigation
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.spring
@@ -53,7 +56,6 @@ val LocalFloatingNavBar = compositionLocalOf { false }
 
 private val FloatingBarHeight = 64.dp
 private val FloatingItemHeight = 48.dp
-private val FloatingBarShadow = 6.dp
 
 @Composable
 internal fun <T> FloatingNavigation(
@@ -119,9 +121,10 @@ private fun <T> FloatingNavigationBar(
         Surface(
             modifier = Modifier.wrapContentWidth().height(FloatingBarHeight),
             shape = CircleShape,
-            color = MaterialTheme.colorScheme.surfaceContainer,
+            color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.72f),
+            border = BorderStroke(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.35f), Color.White.copy(alpha = 0.06f)))),
             contentColor = MaterialTheme.colorScheme.onSurface,
-            shadowElevation = FloatingBarShadow,
+            shadowElevation = 0.dp,
         ) {
             Row(
                 modifier = Modifier.wrapContentWidth().padding(horizontal = 8.dp),
@@ -142,7 +145,7 @@ private fun <T> FloatingNavigationBar(
         if (separateItem != null) {
             val selected = separateItem.key == selectedKey
             val container by animateColorAsState(
-                if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+                if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.72f),
                 label = "floatingSearchContainer",
             )
             val content by animateColorAsState(
@@ -155,7 +158,8 @@ private fun <T> FloatingNavigationBar(
                 shape = CircleShape,
                 color = container,
                 contentColor = content,
-                shadowElevation = FloatingBarShadow,
+                border = BorderStroke(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.35f), Color.White.copy(alpha = 0.06f)))),
+                shadowElevation = 0.dp,
             ) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
                     Icon(
