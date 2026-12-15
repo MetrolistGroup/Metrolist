@@ -26,18 +26,33 @@ internal fun ToggleButtonShapes.withStaticCorners(): ToggleButtonShapes =
         checkedShape = checkedShape.asStaticShape(),
     )
 
-/** Connected-group corners that keep their shape when pressed or checked; a lone button is fully round. */
+/** Connected-group corners that turn fully round when checked; a lone button is always round. */
 @Composable
 internal fun playerGroupButtonShapes(
     leading: Boolean,
     trailing: Boolean,
 ): ToggleButtonShapes =
     when {
-        leading && trailing -> ButtonGroupDefaults.connectedLeadingButtonShapes(shape = CircleShape)
-        leading -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-        trailing -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-        else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-    }.let { it.copy(pressedShape = it.shape, checkedShape = it.shape) }.withStaticCorners()
+        leading && trailing -> {
+            ButtonGroupDefaults.connectedLeadingButtonShapes(
+                shape = CircleShape,
+                pressedShape = CircleShape,
+                checkedShape = CircleShape,
+            )
+        }
+
+        leading -> {
+            ButtonGroupDefaults.connectedLeadingButtonShapes()
+        }
+
+        trailing -> {
+            ButtonGroupDefaults.connectedTrailingButtonShapes()
+        }
+
+        else -> {
+            ButtonGroupDefaults.connectedMiddleButtonShapes()
+        }
+    }.withStaticCorners()
 
 /** Width of an icon-only button in a player group of the given height. */
 internal fun playerGroupButtonWidth(height: Dp): Dp = height + 8.dp
