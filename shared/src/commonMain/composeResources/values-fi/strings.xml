@@ -1707,8 +1707,8 @@
     <string name="import_status_failed">Tuonti epäonnistui</string>
     <string name="import_notification_channel_name">Soittolistojen tuonti</string>
     <string name="import_notification_channel_desc">Näyttää soittolistan tuonnin edistymisen ja tulokset</string>
-    <string name="import_notification_in_progress">Tuodaan "%1$s"</string>
-    <string name="import_notification_success">Tuotu %1$d kappaletta soittolistaan "%2$s"</string>
+    <string name="import_notification_in_progress">Tuodaan ”%1$s”</string>
+    <string name="import_notification_success">Tuotu %1$d kappaletta soittolistaan ”%2$s”</string>
     <string name="import_notification_partial">Tuotiin %1$d kappaletta kohteeseen %2$s (%3$d kappaletta ei löytynyt)</string>
     <string name="import_notification_failed">Soittolistan ”%1$s” tuonti epäonnistui: %2$s</string>
     <string name="import_error_unsupported_link">Tätä linkkiä ei tunnistettu tai sitä ei tueta.</string>
@@ -2806,7 +2806,7 @@
         <item quantity="other">Tuo soittolistoja</item>
     </plurals>
     <plurals name="import_playlists_notice">
-        <item quantity="one">Tuodaan %1$s yhdeltä soittolistalta. Tuonti jatkuu taustalla. Saat ilmoituksen, kun se on valmis.</item>
+        <item quantity="one">Tuodaan %1$s %2$d soittolistalta. Tuonti jatkuu taustalla. Saat ilmoituksen, kun se on valmis.</item>
         <item quantity="two">ייבוא %1$s מ־%2$d פלייליסטים. הייבוא יתבצע ברקע ובסיומו תתקבל התראה.</item>
         <item quantity="few">Prebieha import z %2$d playlistov (%1$s). Import prebehne na pozadí a po jeho dokončení dostanete upozornenie.</item>
         <item quantity="many">Metrolist importará %1$s de %2$d listas de reproducción en segundo plano. Recibirás una notificación al finalizar.</item>
