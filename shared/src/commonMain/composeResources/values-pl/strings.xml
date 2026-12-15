@@ -2364,7 +2364,7 @@
         <item quantity="other">Zaimportuj playlisty</item>
     </plurals>
     <plurals name="import_playlists_notice">
-        <item quantity="one">Importowanie %1$s z jednej playlisty. Import będzie działać w tle, a po jego zakończeniu otrzymasz powiadomienie.</item>
+        <item quantity="one">Importowanie %1$s z %2$d playlisty. Import będzie działać w tle, a po jego zakończeniu otrzymasz powiadomienie.</item>
         <item quantity="few">Importowanie %1$s z %2$d playlist. Import będzie działać w tle, a po jego zakończeniu otrzymasz powiadomienie.</item>
         <item quantity="many">Importowanie %1$s z %2$d playlist. Import będzie działać w tle, a po jego zakończeniu otrzymasz powiadomienie.</item>
         <item quantity="other">Importowanie %1$s z %2$d playlist. Import będzie działać w tle, a po jego zakończeniu otrzymasz powiadomienie.</item>
