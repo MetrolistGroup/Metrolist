@@ -9,10 +9,13 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import com.metrolist.shared.ui.glass.glass
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import com.metrolist.shared.ui.glass.glassLens
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.expandVertically
@@ -20,7 +23,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -164,10 +166,6 @@ private fun <T> FloatingNavigationBar(
 
         if (separateItem != null) {
             val selected = separateItem.key == selectedKey
-            val container by animateColorAsState(
-                if (selected) Color.White.copy(alpha = 0.22f) else Color.Transparent,
-                label = "floatingSearchContainer",
-            )
             val content by animateColorAsState(
                 if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
                 label = "floatingSearchContent",
@@ -176,12 +174,13 @@ private fun <T> FloatingNavigationBar(
                 onClick = { onSelect(separateItem.key) },
                 modifier = Modifier.size(FloatingBarHeight).glass(CircleShape).then(itemModifier(separateItem.key)),
                 shape = CircleShape,
-                color = container,
+                color = Color.Transparent,
                 contentColor = content,
                 border = BorderStroke(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.35f), Color.White.copy(alpha = 0.06f)))),
                 shadowElevation = 0.dp,
             ) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                    LensBubble(visible = selected, modifier = Modifier.matchParentSize())
                     Icon(
                         imageVector = if (selected) separateItem.selectedIcon else separateItem.icon,
                         contentDescription = separateItem.label,
@@ -192,6 +191,31 @@ private fun <T> FloatingNavigationBar(
     }
 }
 
+/** The selected-item lens: pops in with a small spring and fades out when the item is deselected. */
+@Composable
+private fun LensBubble(
+    visible: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val progress by animateFloatAsState(
+        targetValue = if (visible) 1f else 0f,
+        animationSpec = spring(dampingRatio = 0.7f, stiffness = 500f),
+        label = "floatingLensBubble",
+    )
+    if (progress > 0.001f) {
+        Box(
+            modifier =
+                modifier
+                    .graphicsLayer {
+                        alpha = progress.coerceIn(0f, 1f)
+                        val bubbleScale = 0.88f + 0.12f * progress
+                        scaleX = bubbleScale
+                        scaleY = bubbleScale
+                    }.glassLens(CircleShape),
+        )
+    }
+}
+
 @Composable
 private fun <T> FloatingNavigationItem(
     item: AdaptiveNavigationItem<T>,
@@ -199,20 +223,15 @@ private fun <T> FloatingNavigationItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val indicator by animateColorAsState(
-        if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0f),
-        label = "floatingItemIndicator",
-    )
     val contentColor by animateColorAsState(
         if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
         label = "floatingItemContent",
     )
-    Row(
+    Box(
         modifier =
             modifier
                 .height(FloatingItemHeight)
                 .clip(CircleShape)
-                .background(indicator)
                 .focusOutline(CircleShape)
                 .selectable(
                     selected = selected,
@@ -220,27 +239,33 @@ private fun <T> FloatingNavigationItem(
                     role = Role.Tab,
                     interactionSource = remember { MutableInteractionSource() },
                     indication = ripple(),
-                ).padding(horizontal = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
+                ),
+        contentAlignment = Alignment.Center,
     ) {
-        AnimatedVisibility(
-            visible = selected,
-            enter = fadeIn() + expandHorizontally(spring(dampingRatio = 0.9f, stiffness = 700f)),
-            exit = fadeOut() + shrinkHorizontally(spring(dampingRatio = 0.9f, stiffness = 700f)),
+        LensBubble(visible = selected, modifier = Modifier.matchParentSize())
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(imageVector = item.selectedIcon, contentDescription = null, tint = contentColor)
-                Spacer(Modifier.width(8.dp))
+            AnimatedVisibility(
+                visible = selected,
+                enter = fadeIn() + expandHorizontally(spring(dampingRatio = 0.9f, stiffness = 700f)),
+                exit = fadeOut() + shrinkHorizontally(spring(dampingRatio = 0.9f, stiffness = 700f)),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(imageVector = item.selectedIcon, contentDescription = null, tint = contentColor)
+                    Spacer(Modifier.width(8.dp))
+                }
             }
+            Text(
+                text = item.label,
+                color = contentColor,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
-        Text(
-            text = item.label,
-            color = contentColor,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Medium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
     }
 }

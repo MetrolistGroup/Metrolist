@@ -1,6 +1,9 @@
 package com.metrolist.shared.ui.glass
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -15,6 +18,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
@@ -23,9 +28,13 @@ import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.metrolist.shared.ui.utils.renderEffectBlurSupported
 
 /** Holds a recording of the screen content that glass surfaces blur behind themselves. */
@@ -92,6 +101,123 @@ fun Modifier.glass(
             drawContent()
         }
 }
+
+/**
+ * Lens bubble: a clear glass drop that magnifies the backdrop slightly and has a bright specular rim.
+ * Meant for the selected item of the floating navigation bar, drawn on top of a frosted [glass] surface.
+ */
+@Composable
+fun Modifier.glassLens(
+    shape: Shape,
+    magnification: Float = 1.22f,
+    blurRadius: Dp = 2.dp,
+): Modifier {
+    val backdrop = LocalGlassBackdrop.current
+    val lensLayer = rememberGraphicsLayer()
+    var position by remember { mutableStateOf(Offset.Zero) }
+    val radiusPx = with(LocalDensity.current) { blurRadius.toPx() }
+    val canMagnify = backdrop != null && renderEffectBlurSupported
+    return this
+        .onGloballyPositioned { position = it.positionInRoot() }
+        .clip(shape)
+        .drawWithContent {
+            if (canMagnify && backdrop != null) {
+                lensLayer.renderEffect = BlurEffect(radiusPx, radiusPx, TileMode.Clamp)
+                lensLayer.record(size = IntSize(size.width.toInt(), size.height.toInt())) {
+                    scale(magnification, pivot = Offset(size.width / 2f, size.height / 2f)) {
+                        translate(left = backdrop.origin.x - position.x, top = backdrop.origin.y - position.y) {
+                            drawLayer(backdrop.layer)
+                        }
+                    }
+                }
+                drawLayer(lensLayer)
+                // Slight dimming keeps white labels readable over bright artwork.
+                drawRect(Color.Black.copy(alpha = 0.14f))
+            } else {
+                drawRect(Color.White.copy(alpha = 0.20f))
+            }
+            // Light pools at the top edge and thins out at the bottom, which gives the drop its volume.
+            drawRect(
+                Brush.verticalGradient(
+                    listOf(
+                        Color.White.copy(alpha = 0.24f),
+                        Color.Transparent,
+                        Color.White.copy(alpha = 0.08f),
+                    ),
+                ),
+            )
+            // Specular rim, brightest at the top-left and bottom-right like a real lens.
+            drawOutline(
+                outline = shape.createOutline(size, layoutDirection, this),
+                brush =
+                    Brush.linearGradient(
+                        colors =
+                            listOf(
+                                Color.White.copy(alpha = 0.90f),
+                                Color.White.copy(alpha = 0.06f),
+                                Color.White.copy(alpha = 0.55f),
+                            ),
+                        start = Offset.Zero,
+                        end = Offset(size.width, size.height),
+                    ),
+                style = Stroke(width = 2.dp.toPx()),
+            )
+            drawContent()
+        }
+}
+
+/**
+ * iOS-like type scale on top of the app's own typography: semibold titles and the tracking values
+ * Apple uses per size. Pass a different [family] to change the typeface (see [IosFontFamily]).
+ */
+fun Typography.iosStyle(family: FontFamily = IosFontFamily): Typography =
+    copy(
+        displayLarge = displayLarge.ios(family, 0.37f, FontWeight.Bold),
+        displayMedium = displayMedium.ios(family, 0.37f, FontWeight.Bold),
+        displaySmall = displaySmall.ios(family, 0.37f, FontWeight.Bold),
+        headlineLarge = headlineLarge.ios(family, 0.37f, FontWeight.Bold),
+        headlineMedium = headlineMedium.ios(family, 0.36f, FontWeight.Bold),
+        headlineSmall = headlineSmall.ios(family, 0.35f, FontWeight.Bold),
+        titleLarge = titleLarge.ios(family, 0.35f, FontWeight.SemiBold),
+        titleMedium = titleMedium.ios(family, -0.41f, FontWeight.SemiBold),
+        titleSmall = titleSmall.ios(family, -0.24f, FontWeight.SemiBold),
+        bodyLarge = bodyLarge.ios(family, -0.41f, FontWeight.Normal),
+        bodyMedium = bodyMedium.ios(family, -0.24f, FontWeight.Normal),
+        bodySmall = bodySmall.ios(family, -0.08f, FontWeight.Normal),
+        labelLarge = labelLarge.ios(family, -0.24f, FontWeight.Medium),
+        labelMedium = labelMedium.ios(family, 0f, FontWeight.Medium),
+        labelSmall = labelSmall.ios(family, 0.06f, FontWeight.Medium),
+    )
+
+/**
+ * Typeface used by [iosStyle]. SF Pro is licensed for Apple platforms only, so this is the system sans
+ * until an open alternative such as Inter is bundled and assigned here.
+ */
+val IosFontFamily: FontFamily = FontFamily.SansSerif
+
+private fun TextStyle.ios(
+    family: FontFamily,
+    tracking: Float,
+    weight: FontWeight,
+): TextStyle = copy(fontFamily = family, letterSpacing = tracking.sp, fontWeight = weight)
+
+/**
+ * iOS material without backdrop sampling: translucent fill, soft light at the top and a thin rim.
+ * For bars and cards that live inside the scrolling content, where [glass] would sample its own screen.
+ */
+fun Modifier.iosMaterial(
+    shape: Shape,
+    fill: Color = Color(0xFF2C2C2E).copy(alpha = 0.78f),
+): Modifier =
+    this
+        .clip(shape)
+        .background(fill, shape)
+        .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.10f), Color.Transparent)), shape)
+        .border(
+            1.dp,
+            Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.30f), Color.White.copy(alpha = 0.05f))),
+            shape,
+        )
 
 /** Neutral iOS-style dark palette: pure black screens, dark gray cards, white accents. */
 fun ColorScheme.iosGlassDark(): ColorScheme =
