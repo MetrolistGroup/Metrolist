@@ -6,8 +6,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarData
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarVisuals
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -112,13 +114,13 @@ fun PlaylistSnackbarHost(
             val completed by progress.completed.collectAsState()
             val cancelled by progress.cancelled.collectAsState()
             Box(modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
-                Snackbar(
-                    action = {
-                        TextButton(onClick = { progress.cancelled.value = true }, enabled = !cancelled) {
-                            Text(stringResource(Res.string.cancel), color = MaterialTheme.colorScheme.inversePrimary)
-                        }
-                    },
-                ) { Text(stringResource(Res.string.playlist_add_progress, completed, progress.total)) }
+                snackbar(
+                    PlaylistProgressSnackbarData(
+                        message = stringResource(Res.string.playlist_add_progress, completed, progress.total),
+                        actionLabel = if (cancelled) null else stringResource(Res.string.cancel),
+                        onCancel = { progress.cancelled.value = true },
+                    ),
+                )
             }
         }
         return
@@ -157,6 +159,23 @@ fun PlaylistSnackbarHost(
             )
         }
     }
+}
+
+private class PlaylistProgressSnackbarData(
+    override val message: String,
+    override val actionLabel: String?,
+    private val onCancel: () -> Unit,
+) : SnackbarData,
+    SnackbarVisuals {
+    override val visuals: SnackbarVisuals get() = this
+    override val duration = SnackbarDuration.Indefinite
+    override val withDismissAction = false
+
+    override fun performAction() {
+        if (actionLabel != null) onCancel()
+    }
+
+    override fun dismiss() = Unit
 }
 
 @Composable
