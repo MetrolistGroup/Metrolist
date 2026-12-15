@@ -294,7 +294,7 @@
     <string name="delete_upload">מחיקת ההעלאה</string>
     <string name="delete_upload_question">למחוק את ההעלאה הזו מ-YouTube Music?</string>
     <string name="like_all">סמן לייק לכולם</string>
-    <string name="dislike_all">סמן "לא אהבתי" לכולם</string>
+    <string name="dislike_all">סמן “לא אהבתי” לכולם</string>
     <string name="import_error_playlist_tracks_unavailable">לא ניתן לטעון את השירים ברשימת ההשמעה מ-%1$s. יש לייצא את רשימת ההשמעה ולהדביק את רשימת השירים.</string>
     <string name="import_error_album_tracks_unavailable">לא ניתן לטעון את השירים באלבום מ-%1$s. יש לייצא את האלבום ולהדביק את רשימת השירים.</string>
     <string name="verified_artists">אמנים מאומתים</string>
@@ -308,7 +308,7 @@
     <string name="onboarding_migration_failed">לא ניתן להכין את הספרייה שלך. הנתונים המקוריים נשמרו.</string>
     <string name="onboarding_library_migrated_description">הפלייליסטים, ההיסטוריה, הלייקים ונתוני הספרייה שלך מוכנים לשימוש בגרסה הזו של Metrolist.</string>
     <string name="onboarding_notifications_denied">ההתראות מושבתות. אפשר להפעיל אותן בהמשך בהגדרות האפליקציה ב-Android, או לבחור ״לא״ כדי להמשיך.</string>
-    <string name="mini_player_video_prerequisite">יש להפעיל תחילה את "נגן סרטוני מוזיקה" בהגדרות ההשמעה</string>
+    <string name="mini_player_video_prerequisite">יש להפעיל תחילה את “נגן סרטוני מוזיקה” בהגדרות ההשמעה</string>
     <string name="download_folder_access_failed">לא ניתן לשמור את הרשאת הגישה לתיקייה הזו. בחר תיקייה עם גישת קריאה וכתיבה.</string>
     <string name="download_migration_failed">חלק מההורדות לא הועברו ונשארו במיקומן הקודם. בדוק את הגישה לאחסון ואת המקום הפנוי ונסה שוב.</string>
     <string name="download_error_storage_full">אין מספיק מקום באחסון. פנה מקום ונסה שוב.</string>
@@ -363,7 +363,7 @@
     <string name="search_load_more_failed">לא ניתן לטעון תוצאות נוספות.</string>
     <string name="discord_error_gateway_configuration">Discord דחה את תצורת החיבור. עדכן את Metrolist לפני שתנסה שוב.</string>
     <string name="discord_preview_buttons_adjusted">Discord מקצר תוויות ארוכות של כפתורים ומשמיט כפתורים שהקישורים שלהם ארוכים מדי. התצוגה המקדימה הזו מציגה את הכפתורים שיישלחו.</string>
-    <string name="discord_presence_status_warning">כשהאפשרות Rich Presence פעילה, היא שולחת ל־Discord את המצב "מחובר". היא עשויה לעקוף את המצבים "בלתי נראה" או "נא לא להפריע", גם כשההשמעה נעצרת.</string>
+    <string name="discord_presence_status_warning">כשהאפשרות Rich Presence פעילה, היא שולחת ל־Discord את המצב “מחובר”. היא עשויה לעקוף את המצבים “בלתי נראה” או “נא לא להפריע”, גם כשההשמעה נעצרת.</string>
     <string name="discord_refresh_queued">רענון הנוכחות נוסף לתור.</string>
     <string name="metroeq_delete_profile_confirm">למחוק את הפרופיל השמור ״%1$s״?</string>
     <string name="metroeq_switch_profile_confirm">לשמור את השינויים לפני מעבר לפרופיל אחר?</string>
@@ -417,7 +417,7 @@
     <string name="onboarding_notifications_description">אפשר להפעיל התראות על השמעה והורדות.</string>
     <string name="onboarding_begin_setup">התחלת ההגדרה</string>
     <string name="onboarding_migrate_library">העברת הספרייה שלי</string>
-    <string name="onboarding_sentry_opt_in">הדיווח ל־Sentry אינו חובה ומופעל רק בבחירה ב"כן".</string>
+    <string name="onboarding_sentry_opt_in">הדיווח ל־Sentry אינו חובה ומופעל רק בבחירה ב“כן”.</string>
     <string name="onboarding_sentry_diagnostics">הדוחות עוזרים לנו לאבחן קריסות, שגיאות באפליקציה וכשלים בהשמעה.</string>
     <string name="onboarding_sentry_private">פרטי גישה, אסימונים, עוגיות וכתובות URL חתומות אינם נכללים בדוחות.</string>
     <string name="onboarding_privacy_policy">קריאת מדיניות הפרטיות שלנו</string>
@@ -638,7 +638,7 @@
     <string name="track_transition_fade_desc">מעבר הדרגתי בין הרצועה הנוכחית לרצועה הבאה</string>
     <string name="settings_content_country">מדינת ברירת המחדל לתוכן</string>
     <string name="failed_to_load_logs">טעינת היומנים נכשלה: %1$s</string>
-    <string name="listen_together_not_configured">ההאזנה המשותפת לא הוגדרה. הגדר את כתובת השרת בהגדרות, תחת "שילובים" ואז "האזנה משותפת".</string>
+    <string name="listen_together_not_configured">ההאזנה המשותפת לא הוגדרה. הגדר את כתובת השרת בהגדרות, תחת “שילובים” ואז “האזנה משותפת”.</string>
     <string name="music_video_quality" tools:ignore="MissingTranslation">איכות הקליפים</string>
     <string name="lyrics_romanization_larger_text">טקסט גדול יותר: תעתיק לטיני או מילות השיר</string>
     <string name="playback_error_no_music_video">לא נמצא קליפ תואם.</string>
@@ -842,7 +842,7 @@
     <string name="blocked_songs_desc">שחזור שירים שסימנת כלא אהובים או שחסמת</string>
     <string name="ai_translation_new_desc">צור תרגום חדש</string>
     <string name="devmode_already_active" translatable="true">מצב מפתח כבר פעיל</string>
-    <string name="scrobble_now_playing">עדכוני "מתנגן כעת"</string>
+    <string name="scrobble_now_playing">עדכוני “מתנגן כעת”</string>
     <string name="lyrics_editor_sync">הוסף חותמת זמן במיקום ההשמעה הנוכחי</string>
     <string name="appearance_style">סגנון</string>
     <string name="slider_style">סגנון המחוון</string>
@@ -899,7 +899,7 @@
     <string name="lyrics_share_content_scale">קנה המידה של התוכן: %1$d%</string>
     <string name="backup_failed">הגיבוי נכשל: %1$s</string>
     <string name="downloads_finished">ההורדות הסתיימו</string>
-    <string name="remove_dislike">הסר את הסימון "לא אהבתי"</string>
+    <string name="remove_dislike">הסר את הסימון “לא אהבתי”</string>
     <string name="choose_youtube_channel_description">לחשבון Google הזה יש כמה ערוצים. בחר את הערוץ שברצונך להשתמש בו.</string>
     <string name="tray_hide_window">הסתר חלון</string>
     <string name="all">הכל</string>
@@ -973,7 +973,7 @@
     <string name="download_filter_in_playlist">בפלייליסט</string>
     <string name="rename">שינוי שם</string>
     <string name="menu_mute">השתק</string>
-    <string name="unblock_artist_message">לאפשר שוב את ההופעה של "%1$s" בתורים, בהמלצות ובנתונים הסטטיסטיים?</string>
+    <string name="unblock_artist_message">לאפשר שוב את ההופעה של “%1$s” בתורים, בהמלצות ובנתונים הסטטיסטיים?</string>
     <string name="total_views">סך הצפיות</string>
     <string name="lyrics_romanization_detect_cyrillic_per_line_description">שימושי לשירים שמשלבים כמה שפות שנכתבות בכתב קירילי</string>
     <string name="import_error_invalid_youtube_url">כתובת הפלייליסט של YouTube אינה תקינה</string>
@@ -981,7 +981,7 @@
     <string name="youtube_session_expired_title">ייתכן שנותקת מהחשבון</string>
     <string name="lastfm_connect_account">חבר את חשבון Last.fm שלך</string>
     <string name="lyrics_plus_lighter_desc">הבהרת מילות השיר ברקעים נוזליים באמצעות מיזוג plus-lighter</string>
-    <string name="export_as_format">ייצוא בתור "%1$s"</string>
+    <string name="export_as_format">ייצוא בתור “%1$s”</string>
     <string name="statistics_share">שיתוף נתוני ההאזנה</string>
     <string name="recognition_no_match_message">לא הצלחנו לזהות את השיר הזה.</string>
     <string name="backup_restore_import_desc">שחזור גיבוי של Metrolist. האפליקציה תופעל מחדש לאחר שחזור מוצלח.</string>
@@ -1050,7 +1050,7 @@
     <string name="lyrics_romanization_languages_description">בשורות בסינית שמכילות רק סימני כתב סיניים נדרש מצב תעתיק לטיני באמצעות בינה מלאכותית כדי לקבל פיניין מדויק</string>
     <string name="android_auto_choose_pinned_playlists">בחר פלייליסטים לנהיגה</string>
     <string name="client">לקוח</string>
-    <string name="removed_dislike">הסימון "לא אהבתי" הוסר</string>
+    <string name="removed_dislike">הסימון “לא אהבתי” הוסר</string>
     <string name="or">או</string>
     <string name="tray_tooltip_playing">מתנגן: %1$s • %2$s</string>
     <string name="metroeq">MetroEQ</string>
@@ -1144,7 +1144,7 @@
     <string name="spotify_import_canceled">הייבוא מ־Spotify בוטל לאחר %1$d מתוך %2$d פלייליסטים.</string>
     <string name="hide_non_musical_videos_desc">הצגת קליפים רשמיים והסתרת תוכני וידאו אחרים כמו ולוגים וקדימונים</string>
     <string name="clear_recent_from_searches_question">לנקות שירים מהחיפושים האחרונים?</string>
-    <string name="import_notification_partial">יובאו %1$d שירים אל "%2$s" (%3$d לא נמצאו)</string>
+    <string name="import_notification_partial">יובאו %1$d שירים אל “%2$s” (%3$d לא נמצאו)</string>
     <string name="video_stats_mv_source">מקור הקליפ</string>
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">רזולוציית ברירת המחדל לקליפים</string>
     <string name="audio_boost">קדם־מגבר</string>
@@ -1162,7 +1162,7 @@
     <string name="menu_select_all">בחר הכול</string>
     <string name="enable_landscape_scaling">קנה מידה במצב לרוחב</string>
     <string name="listen_together_pending_suggestions">הצעות שממתינות לאישור</string>
-    <string name="import_duplicate_playlist_message">כבר קיים פלייליסט בשם "%1$s" עם %2$d שירים. לייבא בכל זאת?</string>
+    <string name="import_duplicate_playlist_message">כבר קיים פלייליסט בשם “%1$s” עם %2$d שירים. לייבא בכל זאת?</string>
     <string name="devtools_render_backend_auto">אוטומטי</string>
     <string name="ai_prompt_line_count_description">לא חובה. הוסף את {lineCount} להנחיה כדי לכלול את מספר השורות המדויק בקלט.</string>
     <string name="language_belarusian">בלארוסית</string>
@@ -1219,7 +1219,7 @@
     <string name="density_large">גדול (125%)</string>
     <string name="skip_silence_desc">הרצה מהירה קדימה בקטעים שקטים בשירים</string>
     <string name="listen_together_create_room_title">צור חדר</string>
-    <string name="hide_recent_searches">הסתרת "מחיפושים אחרונים"</string>
+    <string name="hide_recent_searches">הסתרת “מחיפושים אחרונים”</string>
     <string name="audio_track_playback_params_description">שימוש ב־AudioTrack של Android לשינוי מהירות ההשמעה. בשינוי גובה הצליל האפליקציה עוברת אוטומטית לעיבוד בתוכנה. הגדרה זו דורשת הפעלה מחדש של האפליקציה.</string>
     <string name="appearance_swipe_song_gesture_description">החלק שמאלה על שיר כדי להוסיף אותו לתור או ימינה כדי לנגן אותו מיד אחרי השיר הנוכחי</string>
     <string name="remove_from_saved_episodes">הסר מהפרקים השמורים</string>
@@ -1457,7 +1457,7 @@
     <string name="apple_music_session_sign_in">כדי להמשיך, התחבר באמצעות ה־Apple ID שלך בחלון שלמעלה.</string>
     <string name="animated_gradient">מעבר צבעים מונפש</string>
     <string name="statistics_overview">סקירה כללית</string>
-    <string name="import_notification_success">יובאו %1$d שירים אל "%2$s"</string>
+    <string name="import_notification_success">יובאו %1$d שירים אל “%2$s”</string>
     <string name="clear_image_cache_dialog">לנקות את כל התמונות מהמטמון?</string>
     <string name="hidden_playlists_empty_desc">פריטים שתסתיר ממסך הספרייה יופיעו כאן</string>
     <string name="import_paste_amazon_prompt">הדבק קישור מ־Amazon Music</string>
@@ -1480,7 +1480,7 @@
     <string name="no_provider_results_found">לא נמצאו תוצאות מספקים</string>
     <string name="updates_available_title">גרסת Metrolist %1$s זמינה</string>
     <string name="history_playlist_monthly">השירים המובילים החודש</string>
-    <string name="device_connect_default_device_description">התחלת השמעה במכשיר המשויך הזה כשהוא מחובר. בחר "ללא" כדי לנקות את ברירת המחדל.</string>
+    <string name="device_connect_default_device_description">התחלת השמעה במכשיר המשויך הזה כשהוא מחובר. בחר “ללא” כדי לנקות את ברירת המחדל.</string>
     <string name="import_deezer_selected_count">נבחרו %1$d</string>
     <string name="token_login_saving">מאמת אסימון…</string>
     <string name="album">אלבום</string>
@@ -1510,7 +1510,7 @@
     <string name="no_playable_items">לא נמצאו פריטים שניתן לנגן</string>
     <string name="density_slightly_large">מוגדל מעט (115%)</string>
     <string name="ai_setup_browser_failed">לא ניתן לפתוח את הדפדפן. נסה שוב.</string>
-    <string name="ai_setup_verify_description">לחיצה על "סיום" תשלח דוגמה קצרה למודל החינמי שבחרת. התרגום יופעל רק אחרי שהבדיקה תצליח.</string>
+    <string name="ai_setup_verify_description">לחיצה על “סיום” תשלח דוגמה קצרה למודל החינמי שבחרת. התרגום יופעל רק אחרי שהבדיקה תצליח.</string>
     <string name="account_keyring_required">כדי לשחזר את החשבון שלך, Metrolist זקוקה לגישה לצרור המפתחות של המערכת. בטל את נעילת צרור המפתחות. Metrolist תנסה שוב אוטומטית.</string>
     <string name="language_chinese">סינית</string>
     <string name="ai_provider_group_custom">נקודות קצה מותאמות אישית</string>
@@ -1594,7 +1594,7 @@
     <string name="import_connect_amazon_music_account">התחברות באמצעות חשבון Amazon Music</string>
     <string name="search_library">חיפוש בספרייה שלך</string>
     <string name="hidden_library_items">פריטים מוסתרים בספרייה</string>
-    <string name="tempo_pitch_delete_preset">למחוק את ההגדרה הקבועה מראש "%1$s"?</string>
+    <string name="tempo_pitch_delete_preset">למחוק את ההגדרה הקבועה מראש “%1$s”?</string>
     <string name="server_logs">יומני השרת</string>
     <string name="foreign_import_unsupported">הקובץ הזה אינו גיבוי מאפליקציית מוזיקה נתמכת</string>
     <string name="import_connect_deezer_account">התחברות באמצעות חשבון Deezer</string>
@@ -1786,7 +1786,7 @@
     <string name="device_connect_pair_code_accessibility">קוד השיוך: %1$s</string>
     <string name="prompt_continue_playback">שאלה לפני המשך ההשמעה</string>
     <string name="deselect_all">בטל את כל הבחירות</string>
-    <string name="updates_available_message">הקש על "עדכון" כדי להוריד את העדכון ולהמשיך למתקין של Android.</string>
+    <string name="updates_available_message">הקש על “עדכון” כדי להוריד את העדכון ולהמשיך למתקין של Android.</string>
     <string name="ai_setup_key_hint">התחבר שוב ל־OpenRouter כדי להחליף את המפתח שאינו תקין או שתוקפו פג, ואז נסה שוב.</string>
     <string name="tempo_pitch_decrease">הקטן את %1$s</string>
     <string name="import_deezer_picker_title">בחירה מספריית Deezer</string>
@@ -1836,7 +1836,7 @@
     <string name="playlist_picker_library_order">סדר הספרייה</string>
     <string name="density_ultra_compact">קומפקטי במיוחד (55%)</string>
     <string name="import_notification_channel_desc">הצגת ההתקדמות והתוצאות של ייבוא פלייליסטים</string>
-    <string name="dislike_this_song_on_youtube_music">סמן "לא אהבתי" לשיר הזה ב־YouTube Music</string>
+    <string name="dislike_this_song_on_youtube_music">סמן “לא אהבתי” לשיר הזה ב־YouTube Music</string>
     <string name="full_screen">מסך מלא</string>
     <string name="search_for_music">חיפוש מוזיקה…</string>
     <string name="lyrics_accessibility">נגישות</string>
@@ -1914,7 +1914,7 @@
     <string name="ai_translation_failed_credit">התרגום באמצעות בינה מלאכותית נכשל: הגעת למגבלת האשראי של החשבון או המפתח</string>
     <string name="more_lyrics_options">אפשרויות נוספות למילות השיר</string>
     <string name="ai_translation_failed_rate">התרגום באמצעות בינה מלאכותית נכשל: הגעת למכסת הבקשות</string>
-    <string name="import_notification_in_progress">מייבא את "%1$s"</string>
+    <string name="import_notification_in_progress">מייבא את “%1$s”</string>
     <string name="artist_refresh">רענן את נתוני האמן</string>
     <string name="clear_search">נקה חיפוש</string>
     <string name="delete_all_recent_from_searches_question">למחוק את כל השירים מהחיפושים האחרונים?</string>
@@ -2008,7 +2008,7 @@
     <string name="enter_focus_mode">כניסה למצב ריכוז</string>
     <string name="listenbrainz_connected_as">מחובר בתור %1$s</string>
     <string name="import_spotify_account_playlists">בחירה מספריית Spotify</string>
-    <string name="continue_playback_message">להמשיך בהשמעת "%1$s"?</string>
+    <string name="continue_playback_message">להמשיך בהשמעת “%1$s”?</string>
     <string name="spotify_choose_playlists_supporting">בחר את הפלייליסטים שברצונך לייבא ל־Metrolist.</string>
     <string name="media_details">פרטי המדיה</string>
     <string name="theme_palette_tonal_spot">גוון מרכזי</string>
@@ -2016,7 +2016,7 @@
     <string name="album_save_to_account">שמירה ב־YouTube Music</string>
     <string name="channel_switch_browse_hint">פתח את תפריט תמונת הפרופיל בדף YouTube Music ובחר את הערוץ שלך, ואז בחר באפשרות %1$s.</string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">אוטומטית</string>
-    <string name="restore_hidden_item_message">להציג שוב את "%1$s"?</string>
+    <string name="restore_hidden_item_message">להציג שוב את “%1$s”?</string>
     <string name="queue_youtube_history_when_offline_desc">האפליקציה שומרת דוחות האזנה במכשיר הזה ומנסה לשלוח אותם שוב כשהחיבור מתחדש, כל עוד היא פועלת. כשההיסטוריה מושהית, ההשמעות לא נרשמות.</string>
     <string name="download_cancel_all">בטל הכול</string>
     <string name="devtools_render_backend">מנוע רינדור</string>
@@ -2024,7 +2024,7 @@
     <string name="drag_to_reorder_x">גרור לשינוי המיקום של %1$s</string>
     <string name="ai_test_connection_running">בודק…</string>
     <string name="replace">החלף</string>
-    <string name="device_connect_pair_hint">כדי לשייך מכשיר חדש, פתח את "שילובים" בהגדרות.</string>
+    <string name="device_connect_pair_hint">כדי לשייך מכשיר חדש, פתח את “שילובים” בהגדרות.</string>
     <string name="show_on_home">הצג בדף הבית</string>
     <string name="lyrics_provider_kugou_description">קובצי LRC מסונכרנים לפי שורה עם התאמה לפי משך השיר, שימושיים במיוחד למוזיקה מסין ומשאר אסיה</string>
     <string name="sleep_timer_hour">שעה</string>
@@ -2183,7 +2183,7 @@
     <string name="playlist_direction_descending">סדר יורד</string>
     <string name="uploaded_songs_empty_hint">שירים שתעלה ל־YouTube Music יופיעו כאן.</string>
     <string name="equalizer_autoeq_unavailable">לא ניתן לטעון פרופילים של AutoEQ</string>
-    <string name="import_notification_failed">ייבוא "%1$s" נכשל: %2$s</string>
+    <string name="import_notification_failed">ייבוא “%1$s” נכשל: %2$s</string>
     <string name="change_folder">החלף תיקייה</string>
     <string name="spotify_import_imported_all">יובאו %1$d פלייליסטים מ־Spotify עם %2$d שירים.</string>
     <string name="tempo_pitch_presets">הגדרות קבועות מראש שנשמרו</string>
@@ -2431,7 +2431,7 @@
     <string name="support_prompt_title">נהנה מהאפליקציה?</string>
     <string name="support_prompt_message">אפשר לתמוך בפיתוח של Metrolist באמצעות תמיכה במפתחים שלה. הקש על שם כדי לפתוח את דף התמיכה של אותו אדם.</string>
     <string name="support_prompt_never_show">אל תציג זאת שוב</string>
-    <string name="discord_activity_sharing_hint">אם אחרים לא רואים את המוזיקה שלך, בדוק את האפשרות "שיתוף הפעילות שלי" בהגדרות Discord של החשבון הזה.</string>
+    <string name="discord_activity_sharing_hint">אם אחרים לא רואים את המוזיקה שלך, בדוק את האפשרות “שיתוף הפעילות שלי” בהגדרות Discord של החשבון הזה.</string>
     <string name="discord_browsing">בעיון</string>
     <string name="metro_easter_egg_enabled">🚇 ברוכים הבאים למטרו! שימו לב לרווח בין הרכבת לרציף.</string>
     <string name="metro_easter_egg_disabled">מצב מטרו הושבת</string>
@@ -2620,7 +2620,7 @@
     <string name="statistics_play_count_duration">%1$s · %2$s</string>
     <string name="song_share_link">קישורים לשיר</string>
     <string name="song_share_link_description">song.link פותח דף עם השיר בשירותי מוזיקה אחרים. קישורים עם חותמת זמן ופרקי פודקאסטים תמיד נפתחים ב־YouTube Music.</string>
-    <string name="library_albums_liked_empty">אין אלבומים שאהבת. בחר ב"ספרייה" כדי לראות אלבומים של שירים מהספרייה שלך.</string>
+    <string name="library_albums_liked_empty">אין אלבומים שאהבת. בחר ב“ספרייה” כדי לראות אלבומים של שירים מהספרייה שלך.</string>
     <plurals name="added_songs_to_playlist">
         <item quantity="zero">تمت إضافة %1$d أغنية إلى %2$s</item>
         <item quantity="one">נוסף שיר %1$d ל־%2$s</item>
@@ -2786,7 +2786,7 @@
     <string name="token_login_guide">1. במכשיר שבו אתה מחובר, פתח את תפריט החשבון של Metrolist ובחר באפשרות %1$s. הפעל את האפשרות %2$s והעתק את האסימון בשלמותו.\n2. במכשיר הזה, הפעל את האפשרות %2$s, החלף את כל הטקסט באסימון שלך ובחר באפשרות %3$s.\n\nאם האימות נכשל, בדוק את החיבור וודא שהעתקת את כל האסימון. אם עדיין אינך מחובר, בחר באפשרות %4$s בתפריט החשבון.\n\nכל מי שמחזיק באסימון שלך יכול לגשת לחשבון שלך.</string>
     <string name="legacy_shuffle_desc">בשיטת הערבוב הישנה השיר הנוכחי מופיע ראשון וגם שירים שכבר התנגנו נכללים בערבוב. כבה אותה כדי לערבב רק את השירים הבאים. פריטים שמסומנים כמיקס אוטומטי או כהמלצות שומרים על הסדר בשני המצבים.</string>
     <string name="upload_date">תאריך העלאה</string>
-    <string name="dislikes">סימוני "לא אהבתי" (הערכה של Return YouTube Dislike)</string>
+    <string name="dislikes">סימוני “לא אהבתי” (הערכה של Return YouTube Dislike)</string>
     <string name="artist_metadata_pair">%1$s • %2$s</string>
     <plurals name="seconds">
         <item quantity="zero">%1$d ثانية</item>
@@ -2798,8 +2798,8 @@
     </plurals>
     <string name="resume_on_bluetooth_connect">חידוש ההשמעה בחיבור Bluetooth</string>
     <string name="resume_on_bluetooth_connect_desc">חידוש השמעה שהושהתה כשמכשיר שמע מתחבר דרך Bluetooth בזמן שהנגן פועל.</string>
-    <string name="replace_system_previous_with_like">החלפת "הקודם" ב"לייק"</string>
-    <string name="replace_system_previous_with_like_desc">הצבת לחצן הלייק בפקדי המדיה הראשיים של Android. לחצן "הקודם" יעבור לפעולות הנוספות וייתכן שיוסתר במכשירים מסוימים.</string>
+    <string name="replace_system_previous_with_like">החלפת “הקודם” ב“לייק”</string>
+    <string name="replace_system_previous_with_like_desc">הצבת לחצן הלייק בפקדי המדיה הראשיים של Android. לחצן “הקודם” יעבור לפעולות הנוספות וייתכן שיוסתר במכשירים מסוימים.</string>
     <string name="cast_add_device_url">הוספת מכשיר לפי כתובת URL</string>
     <string name="cast_keep_app_open">השאר את Metrolist פתוחה כדי להמשיך בשידור ללא הפרעות.</string>
     <string name="cast_background_expired">השידור ברקע הסתיים. התחבר מחדש והשאר את Metrolist פתוחה.</string>
@@ -2948,7 +2948,7 @@
         <item quantity="other">ייבוא פלייליסטים</item>
     </plurals>
     <plurals name="import_playlists_notice">
-        <item quantity="one">ייבוא %1$s מפלייליסט אחד. הייבוא יתבצע ברקע ובסיומו תתקבל התראה.</item>
+        <item quantity="one">ייבוא %1$s מ־%2$d פלייליסט. הייבוא יתבצע ברקע ובסיומו תתקבל התראה.</item>
         <item quantity="two">ייבוא %1$s מ־%2$d פלייליסטים. הייבוא יתבצע ברקע ובסיומו תתקבל התראה.</item>
         <item quantity="many">Metrolist importará %1$s de %2$d listas de reproducción en segundo plano. Recibirás una notificación al finalizar.</item>
         <item quantity="other">ייבוא %1$s מ־%2$d פלייליסטים. הייבוא יתבצע ברקע ובסיומו תתקבל התראה.</item>
