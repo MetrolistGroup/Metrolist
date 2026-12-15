@@ -26,11 +26,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
 
 internal data class SongDisplayMetadata(
@@ -63,8 +64,10 @@ object SongMetadataState {
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun playbackChanges(query: MusicDatabase.() -> Flow<Map<String, Long>>) =
         boundDatabase
-            .flatMapLatest { database -> database?.query() ?: flowOf(emptyMap()) }
-            .distinctUntilChanged()
+            .transformLatest<MusicDatabase?, Map<String, Long>?> { database ->
+                emit(null)
+                if (database != null) emitAll(database.query())
+            }.distinctUntilChanged()
             .flowOn(Dispatchers.Default)
 
     private val listeningTimes =
@@ -89,7 +92,7 @@ object SongMetadataState {
         return key(flow) { flow.collectAsState(initial = null).value }
     }
 
-    suspend fun playbackValuesSnapshot(sort: PlaylistSongSort): Map<String, Long> = playbackFlow(sort)?.first().orEmpty()
+    suspend fun playbackValuesSnapshot(sort: PlaylistSongSort): Map<String, Long> = playbackFlow(sort)?.filterNotNull()?.first().orEmpty()
 
     private val snapshotLock = SynchronizedObject()
     private val _revision = MutableStateFlow(0L)

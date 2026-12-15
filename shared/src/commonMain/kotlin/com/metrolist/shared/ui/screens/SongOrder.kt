@@ -23,20 +23,27 @@ internal class SongOrder(
         click: (SongItem, List<SongItem>, Int) -> Unit,
     ) {
         val song = displayed[index]
+        val priorOccurrences = (0 until index).count { displayed[it] == song }
 
         fun dispatch(queue: List<SongItem>) {
-            // A repeated instance keeps its relative position among identical sort keys.
-            var occurrence = (0 until index).count { displayed[it] === song }
+            // Pagination can recreate equal rows. History sorts preserve their relative order.
+            var occurrence = priorOccurrences
             val target =
                 if (occurrence == 0) {
                     queue.indexOfPlaylistOccurrence(song)
                 } else {
-                    queue.indexOfFirst { it === song && occurrence-- == 0 }
+                    queue.indexOfFirst { it == song && occurrence-- == 0 }
                 }
             if (target >= 0) click(queue[target], queue, target)
         }
         if (selecting) songs?.let(::dispatch) else whenReady(::dispatch)
     }
+}
+
+private class PendingPlayback(
+    var source: List<SongItem>,
+) {
+    var action: ((List<SongItem>) -> Unit)? = null
 }
 
 @Composable
@@ -53,14 +60,19 @@ internal fun rememberSongOrder(
     var previous by remember(id) { mutableStateOf<Pair<List<SongItem>, List<SongItem>>?>(null) }
     // Only the latest tap for this view can run when the history query finishes.
     val pending =
-        remember(playback, id, source, sort, direction, query, selecting) {
-            mutableStateOf<((List<SongItem>) -> Unit)?>(null)
+        remember(playback, id, sort, direction, query, selecting) {
+            PendingPlayback(source)
         }
-    if (sorted != null) {
-        SideEffect {
+    SideEffect {
+        val old = pending.source
+        if (pending.action != null && old !== source && (source.size < old.size || source.subList(0, old.size) != old)) {
+            pending.action = null
+        }
+        pending.source = source
+        if (sorted != null) {
             previous = source to sorted
-            val action = pending.value
-            pending.value = null
+            val action = pending.action
+            pending.action = null
             action?.invoke(sorted)
         }
     }
@@ -69,7 +81,7 @@ internal fun rememberSongOrder(
         SongOrder(visible) { action ->
             if (sorted == null) {
                 val generation = playback.reserveExplicitPlaybackGeneration()
-                pending.value = { queue ->
+                pending.action = { queue ->
                     if (playback.explicitPlaybackGeneration == generation) action(queue)
                 }
             } else {
