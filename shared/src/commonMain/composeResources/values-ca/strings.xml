@@ -1992,7 +1992,7 @@
     <string name="ai_test_detection_result">Detecció: necessita traducció = %1$s</string>
     <string name="ai_test_translation_result">Exemple de traducció: %1$s</string>
     <string name="openrouter_signed_in_description">Sessió iniciada. La teva clau API s’ignora mentre mantinguis la sessió iniciada.</string>
-    <string name="export_as_format">Exporta com a "%1$s"</string>
+    <string name="export_as_format">Exporta com a «%1$s»</string>
     <string name="exporting_collection">S’està exportant %1$s</string>
     <string name="recognition_network_error">No s’ha pogut connectar amb el servei de reconeixement. Comprova la connexió a Internet i torna-ho a provar.</string>
     <string name="seek_seconds_addup">Salt progressiu</string>
@@ -2306,7 +2306,7 @@
         <item quantity="other">Importa les llistes de reproducció</item>
     </plurals>
     <plurals name="import_playlists_notice">
-        <item quantity="one">S’ha iniciat la importació de %1$s d’una llista de reproducció. La importació es farà en segon pla i rebràs una notificació quan acabi.</item>
+        <item quantity="one">S’ha iniciat la importació de %1$s de %2$d llista de reproducció. La importació es farà en segon pla i rebràs una notificació quan acabi.</item>
         <item quantity="many">S’ha iniciat la importació de %1$s de %2$d de llistes de reproducció. La importació es farà en segon pla i rebràs una notificació quan acabi.</item>
         <item quantity="other">S’ha iniciat la importació de %1$s de %2$d llistes de reproducció. La importació es farà en segon pla i rebràs una notificació quan acabi.</item>
     </plurals>
