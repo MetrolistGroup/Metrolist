@@ -55,7 +55,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -220,6 +219,7 @@ import com.metrolist.shared.ui.components.EXPANDED_ANCHOR
 import com.metrolist.shared.ui.components.HomeLoadingPlaceholder
 import com.metrolist.shared.ui.components.MiniPlayer
 import com.metrolist.shared.ui.components.PlaylistSaveFeedback
+import com.metrolist.shared.ui.components.PlaylistSnackbarHost
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.RefreshIndicator
@@ -914,7 +914,7 @@ fun MobileApp(
                         Column(Modifier.fillMaxWidth()) {
                             PlaylistImportProgressCard()
                             if (!playerSheetCoversSnackbars) {
-                                SnackbarHost(
+                                PlaylistSnackbarHost(
                                     hostState = snackbarHostState,
                                     modifier = Modifier.align(Alignment.CenterHorizontally),
                                 ) { snackbarData ->
@@ -2327,7 +2327,7 @@ fun MobileApp(
                         }
                     }
                     if (expandedPlayerVisible) {
-                        SnackbarHost(
+                        PlaylistSnackbarHost(
                             hostState = snackbarHostState,
                             modifier =
                                 Modifier

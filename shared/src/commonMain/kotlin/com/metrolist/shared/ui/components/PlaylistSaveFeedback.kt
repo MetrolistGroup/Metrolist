@@ -1,25 +1,31 @@
 package com.metrolist.shared.ui.components
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarData
 import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.SnackbarVisuals
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.add_anyway
 import com.metrolist.shared.generated.resources.added_songs_to_playlist
@@ -43,11 +49,13 @@ import com.metrolist.shared.playlist.DuplicateChoice
 import com.metrolist.shared.playlist.PlaylistSaves
 import com.metrolist.shared.ui.utils.setText
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.ui.semantics.dismiss as dismissSnackbar
 
 class PlaylistDuplicatePrompt {
     private class Question(
@@ -92,31 +100,69 @@ class PlaylistDuplicatePrompt {
     }
 }
 
-class PlaylistFailureVisuals(
-    override val message: String,
-    override val actionLabel: String,
-    val details: String,
-) : SnackbarVisuals {
-    override val duration = SnackbarDuration.Indefinite
-    override val withDismissAction = true
+@Composable
+fun PlaylistSnackbarHost(
+    hostState: SnackbarHostState,
+    modifier: Modifier = Modifier,
+    snackbar: @Composable (SnackbarData) -> Unit,
+) {
+    val notices by PlaylistSaves.notices.collectAsState()
+    // Keep unattended failures actionable without holding the app's snackbar queue.
+    val failure = notices.lastOrNull { it.error != null }
+    if (failure == null || hostState.currentSnackbarData != null || notices.any { it.error == null }) {
+        SnackbarHost(hostState, modifier, snackbar)
+        return
+    }
+
+    val message =
+        stringResource(
+            when {
+                failure.stopped -> Res.string.playlist_save_stopped
+                failure.refreshOnly -> Res.string.playlist_cache_failed
+                else -> Res.string.playlist_save_failed
+            },
+            failure.name,
+        )
+
+    fun removeFailure() = failure in PlaylistSaves.notices.getAndUpdate { it - failure }
+
+    key(failure) {
+        Box(
+            modifier.semantics {
+                liveRegion = LiveRegionMode.Polite
+                dismissSnackbar { removeFailure() }
+            },
+        ) {
+            PlaylistFailureSnackbar(
+                message = message,
+                details = "$message\n${failure.error}",
+                onDismiss = { removeFailure() },
+                onRetry = { if (removeFailure()) failure.retry?.invoke() },
+            )
+        }
+    }
 }
 
 @Composable
-fun PlaylistFailureSnackbar(data: SnackbarData) {
-    val visuals = data.visuals as PlaylistFailureVisuals
+private fun PlaylistFailureSnackbar(
+    message: String,
+    details: String,
+    onDismiss: () -> Unit,
+    onRetry: () -> Unit,
+) {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
-    var copied by remember(data) { mutableStateOf(false) }
+    var copied by remember { mutableStateOf(false) }
     Snackbar(
         actionOnNewLine = true,
         action = {
             FlowRow {
-                TextButton(onClick = data::dismiss) {
+                TextButton(onClick = onDismiss) {
                     Text(stringResource(Res.string.dismiss), color = MaterialTheme.colorScheme.inverseOnSurface)
                 }
                 TextButton(onClick = {
                     scope.launch {
-                        clipboard.setText(visuals.details)
+                        clipboard.setText(details)
                         copied = true
                     }
                 }) {
@@ -125,16 +171,16 @@ fun PlaylistFailureSnackbar(data: SnackbarData) {
                         color = MaterialTheme.colorScheme.inversePrimary,
                     )
                 }
-                TextButton(onClick = data::performAction) { Text(visuals.actionLabel, color = MaterialTheme.colorScheme.inversePrimary) }
+                TextButton(onClick = onRetry) { Text(stringResource(Res.string.retry), color = MaterialTheme.colorScheme.inversePrimary) }
             }
         },
-    ) { Text(visuals.message) }
+    ) { Text(message) }
 }
 
 @Composable
 fun PlaylistSaveFeedback(host: SnackbarHostState) {
     val notices by PlaylistSaves.notices.collectAsState()
-    val notice = notices.firstOrNull() ?: return
+    val notice = notices.firstOrNull { it.error == null } ?: return
     val progress = notice.progress
     val completed = progress?.completed?.collectAsState()?.value
     LaunchedEffect(host, notice, completed) {
@@ -147,20 +193,6 @@ fun PlaylistSaveFeedback(host: SnackbarHostState) {
                         duration = SnackbarDuration.Indefinite,
                     )
                 if (result == SnackbarResult.ActionPerformed) progress.cancelled.value = true
-            }
-
-            notice.error != null -> {
-                val message =
-                    getString(
-                        when {
-                            notice.stopped -> Res.string.playlist_save_stopped
-                            notice.refreshOnly -> Res.string.playlist_cache_failed
-                            else -> Res.string.playlist_save_failed
-                        },
-                        notice.name,
-                    )
-                val result = host.showSnackbar(PlaylistFailureVisuals(message, getString(Res.string.retry), "$message\n${notice.error}"))
-                if (result == SnackbarResult.ActionPerformed) notice.retry?.invoke()
             }
 
             notice.pending -> {
