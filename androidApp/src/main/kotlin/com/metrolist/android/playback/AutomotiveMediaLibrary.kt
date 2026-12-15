@@ -1742,8 +1742,6 @@ internal class AutomotiveMediaLibrary(
     fun resolveCachedSong(mediaItem: MediaItem): SongItem? {
         if (AutomotiveMediaIds.queueSong(mediaItem.mediaId) != null) return null
         val videoId = AutomotiveMediaIds.songId(mediaItem.mediaId) ?: mediaItem.mediaId
-        // Resolved requests must survive eviction while another browse or search fills the cache.
-        (mediaItem.localConfiguration?.tag as? SongItem)?.takeIf { it.id == videoId }?.let { return it }
         cachedSong(mediaItem.mediaId)?.let { return it }
         return cachedSong(AutomotiveMediaIds.song(videoId))
     }
@@ -2294,7 +2292,11 @@ internal class AutomotiveMediaLibrary(
                     .setIsPlayable(true)
                     .build(),
             ).build()
-            .also { cacheMediaItem(it) }
+            .also { item ->
+                // A later standalone request can reuse this song ID outside the playlist.
+                val cached = if (song.queuePlaylistId == null) item else item.buildUpon().setTag(song.copy(queuePlaylistId = null)).build()
+                cacheMediaItem(cached)
+            }
     }
 
     private fun pinnedPlaylistTitle(playlist: AutomotivePinnedPlaylist): String {

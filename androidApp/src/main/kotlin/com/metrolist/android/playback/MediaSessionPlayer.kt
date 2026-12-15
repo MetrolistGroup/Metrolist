@@ -1160,6 +1160,8 @@ class MediaSessionPlayer(
         val songId =
             AutomotiveMediaIds.songId(mediaItem.mediaId)
                 ?: mediaItem.mediaId.takeUnless { it.startsWith("auto:") }
+        // A resolved request can select the same song from a different playlist.
+        (mediaItem.localConfiguration?.tag as? SongItem)?.takeIf { it.id == songId }?.let { return it }
         return songId?.let { id -> entries.firstOrNull { it.song.id == id }?.song } ?: mediaItemResolver(mediaItem)
     }
 
