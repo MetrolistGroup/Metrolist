@@ -5,6 +5,9 @@
 
 package com.metrolist.android.ui.theme
 
+import com.metrolist.shared.ui.glass.rememberGlassBackdrop
+import com.metrolist.shared.ui.glass.iosGlassDark
+import com.metrolist.shared.ui.glass.LocalGlassBackdrop
 import android.app.UiModeManager
 import android.content.Context
 import android.graphics.Bitmap
@@ -65,12 +68,12 @@ fun MetrolistTheme(
 ) {
     val context = LocalContext.current
     val view = LocalView.current
-    val lightStatusBars = SystemBarAppearance.playerLightStatusBars ?: (!darkTheme && SystemBarAppearance.imageOwners == 0)
+    val lightStatusBars = SystemBarAppearance.playerLightStatusBars ?: false
     SideEffect {
         context.findActivity()?.window?.let { window ->
             WindowCompat.getInsetsController(window, view).apply {
                 isAppearanceLightStatusBars = lightStatusBars
-                isAppearanceLightNavigationBars = !darkTheme
+                isAppearanceLightNavigationBars = false
             }
         }
     }
@@ -152,13 +155,10 @@ fun MetrolistTheme(
 
     val colorScheme =
         remember(baseColorScheme, pureBlack, darkTheme) {
-            if (darkTheme && pureBlack) {
-                baseColorScheme.pureBlack()
-            } else {
-                baseColorScheme
-            }
+            baseColorScheme.iosGlassDark()
         }
 
+    val glassBackdrop = rememberGlassBackdrop()
     val motionScheme = remember { MotionScheme.expressive() }
     val animatedColorScheme = animateColorScheme(colorScheme, motionScheme)
     val background = colorScheme.surface.toArgb()
@@ -167,7 +167,10 @@ fun MetrolistTheme(
         onDispose { }
     }
 
-    CompositionLocalProvider(LocalPlayerDarkThemeColorScheme provides playerDarkColorScheme) {
+    CompositionLocalProvider(
+        LocalPlayerDarkThemeColorScheme provides playerDarkColorScheme,
+        LocalGlassBackdrop provides glassBackdrop,
+    ) {
         MaterialExpressiveTheme(
             colorScheme = animatedColorScheme,
             typography = getAppTypography(),
