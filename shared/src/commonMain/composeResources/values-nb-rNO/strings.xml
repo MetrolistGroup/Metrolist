@@ -2940,7 +2940,7 @@
         <item quantity="other">Importer spillelister</item>
     </plurals>
     <plurals name="import_playlists_notice">
-        <item quantity="one">Importerer %1$s fra én spilleliste. Importen kjører i bakgrunnen. Du får beskjed når den er ferdig.</item>
+        <item quantity="one">Importerer %1$s fra %2$d spilleliste. Importen kjører i bakgrunnen. Du får beskjed når den er ferdig.</item>
         <item quantity="two">ייבוא %1$s מ־%2$d פלייליסטים. הייבוא יתבצע ברקע ובסיומו תתקבל התראה.</item>
         <item quantity="many">Metrolist importará %1$s de %2$d listas de reproducción en segundo plano. Recibirás una notificación al finalizar.</item>
         <item quantity="other">Importerer %1$s fra %2$d spillelister. Importen kjører i bakgrunnen. Du får beskjed når den er ferdig.</item>
