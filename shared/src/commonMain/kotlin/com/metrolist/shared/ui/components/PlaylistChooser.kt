@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -32,7 +33,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -56,6 +60,8 @@ import com.metrolist.shared.generated.resources.create_playlist
 import com.metrolist.shared.generated.resources.done
 import com.metrolist.shared.generated.resources.playlist_update_failed
 import com.metrolist.shared.generated.resources.save
+import com.metrolist.shared.generated.resources.search
+import com.metrolist.shared.generated.resources.search_no_results
 import com.metrolist.shared.generated.resources.song_count
 import com.metrolist.shared.model.sortedForPlaylistPicker
 import com.metrolist.shared.settings.LibraryFilterType
@@ -66,6 +72,8 @@ import com.metrolist.shared.ui.theme.ComponentShapes
 import com.metrolist.shared.ui.tv.RequestTvFocus
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.DragScrollableColumn
+import com.metrolist.shared.utils.containsNormalized
+import com.metrolist.shared.utils.normalizeForSearch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -172,6 +180,19 @@ fun PlaylistChooserContent(
     // A bottom sheet dismisses by drag, back or scrim, so it drops the close button and fills its full height.
     sheet: Boolean = false,
 ) {
+    var searchOpen by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }
+    val listState = rememberLazyListState()
+    val orderedPlaylists =
+        remember(playlists, membership, readOnlyIds) {
+            // Keep the picker sort within each group, including when membership loads after the list.
+            playlists.sortedWith(compareBy<PlaylistChoice> { it.id in readOnlyIds }.thenByDescending { it.id in membership })
+        }
+    val visiblePlaylists =
+        remember(orderedPlaylists, query) {
+            val term = query.trim().normalizeForSearch()
+            if (term.isEmpty()) orderedPlaylists else orderedPlaylists.filter { it.title.containsNormalized(term) }
+        }
     val isTv = LocalIsTv.current
     val chooserModifier =
         if (isTv) {
@@ -237,9 +258,26 @@ fun PlaylistChooserContent(
 
         statusContent()
 
-        PlaylistPickerOrderControls(Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+        InlineSearchRow(
+            isSearchOpen = searchOpen,
+            query = query,
+            onQueryChange = {
+                query = it
+                listState.requestScrollToItem(0)
+            },
+            onClose = {
+                query = ""
+                searchOpen = false
+            },
+            onSearchToggle = { searchOpen = true },
+            placeholder = stringResource(Res.string.search),
+            modifier = Modifier.padding(horizontal = 16.dp),
+        ) {
+            PlaylistPickerOrderControls()
+        }
 
         DragScrollableColumn(
+            state = listState,
             modifier = Modifier.fillMaxWidth().weight(1f, fill = sheet),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -269,7 +307,17 @@ fun PlaylistChooserContent(
                 }
             }
 
-            itemsIndexed(playlists, key = { _, playlist -> playlist.id }) { index, playlist ->
+            if (query.isNotBlank() && playlists.isNotEmpty() && visiblePlaylists.isEmpty()) {
+                item {
+                    Text(
+                        text = stringResource(Res.string.search_no_results),
+                        modifier = Modifier.padding(16.dp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+
+            itemsIndexed(visiblePlaylists, key = { _, playlist -> playlist.id }) { index, playlist ->
                 val containsSongs = playlist.id in membership
                 val readOnly = playlist.id in readOnlyIds
                 val contentModifier = if (readOnly) Modifier.alpha(READ_ONLY_CONTENT_ALPHA) else Modifier
@@ -337,7 +385,7 @@ fun PlaylistChooserContent(
                             },
                         ),
                     index = index,
-                    count = playlists.size,
+                    count = visiblePlaylists.size,
                 )
             }
         }
