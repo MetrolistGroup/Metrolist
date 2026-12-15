@@ -840,7 +840,7 @@
     <string name="uploaded_playlist_name">Đã tải lên</string>
     <string name="prompt_continue_playback">Hỏi trước khi tiếp tục phát</string>
     <string name="continue_playback_title">Tiếp tục phát?</string>
-    <string name="continue_playback_message">Tiếp tục phát "%1$s"?</string>
+    <string name="continue_playback_message">Tiếp tục phát “%1$s”?</string>
     <string name="yes">Có</string>
     <string name="no">Không</string>
     <string name="voice_search">Tìm kiếm bằng giọng nói</string>
@@ -1174,7 +1174,7 @@
     <string name="export_collection">Xuất %1$s</string>
     <string name="export_format_csv_description">Danh sách bài hát cho bảng tính</string>
     <string name="export_format_m3u_description">Tệp danh sách phát chứa liên kết YouTube Music</string>
-    <string name="export_as_format">Xuất dưới dạng "%1$s"</string>
+    <string name="export_as_format">Xuất dưới dạng “%1$s”</string>
     <string name="exporting_collection">Đang xuất %1$s</string>
     <string name="export_saved">Đã lưu bản xuất</string>
     <string name="full_screen">Toàn màn hình</string>
@@ -2136,17 +2136,17 @@
     <string name="import_status_failed">Nhập thất bại</string>
     <string name="import_notification_channel_name">Nhập danh sách phát</string>
     <string name="import_notification_channel_desc">Hiển thị tiến trình và kết quả nhập danh sách phát</string>
-    <string name="import_notification_in_progress">Đang nhập "%1$s"</string>
-    <string name="import_notification_success">Đã nhập %1$d bài hát vào "%2$s"</string>
-    <string name="import_notification_partial">Đã nhập %1$d bài hát vào "%2$s" (không tìm thấy %3$d bài)</string>
-    <string name="import_notification_failed">Không thể nhập "%1$s": %2$s</string>
+    <string name="import_notification_in_progress">Đang nhập “%1$s”</string>
+    <string name="import_notification_success">Đã nhập %1$d bài hát vào “%2$s”</string>
+    <string name="import_notification_partial">Đã nhập %1$d bài hát vào “%2$s” (không tìm thấy %3$d bài)</string>
+    <string name="import_notification_failed">Không thể nhập “%1$s”: %2$s</string>
     <string name="import_error_unsupported_link">Liên kết này không được nhận diện hoặc không được hỗ trợ.</string>
     <string name="import_error_empty_playlist">Danh sách phát không có bài hát nào nhập được.</string>
     <string name="import_error_load_failed">Không thể tải danh sách phát: %1$s</string>
     <string name="import_error_details_title">Chi tiết &amp; lỗi khi nhập</string>
     <string name="import_error_details_summary">Không thể tải hoặc khớp %1$d bài hát:</string>
     <string name="import_duplicate_playlist_title">Danh sách phát đã tồn tại</string>
-    <string name="import_duplicate_playlist_message">Đã có danh sách phát tên "%1$s" với %2$d bài hát. Vẫn nhập?</string>
+    <string name="import_duplicate_playlist_message">Đã có danh sách phát tên “%1$s” với %2$d bài hát. Vẫn nhập?</string>
     <string name="import_duplicate_playlist_import_anyway">Vẫn nhập</string>
     <string name="import_duplicate_playlist_skip">Bỏ qua</string>
     <string name="import_action_start">Bắt đầu nhập</string>
@@ -2274,6 +2274,7 @@
         <item quantity="one">Nhập danh sách phát</item>
     </plurals>
     <plurals name="import_playlists_notice">
+        <item quantity="one">Đang nhập %1$s từ %2$d danh sách phát. Quá trình nhập sẽ chạy nền và thông báo khi hoàn tất.</item>
         <item quantity="other">Đang nhập %1$s từ %2$d danh sách phát. Quá trình nhập sẽ chạy nền và thông báo khi hoàn tất.</item>
     </plurals>
     <string name="settings_storage_summary">Đã dùng %1$s • Còn trống %2$s</string>
