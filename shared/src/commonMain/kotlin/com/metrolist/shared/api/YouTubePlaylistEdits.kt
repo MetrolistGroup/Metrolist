@@ -426,12 +426,13 @@ internal class YouTubePlaylistEdits(
     suspend fun addPlaylistToPlaylist(
         playlistId: String,
         sourcePlaylistId: String,
+        session: InnerTube.SessionSnapshot,
     ): Result<Unit> =
         try {
             val destination = playlistId.removePrefix("VL")
             val source = sourcePlaylistId.removePrefix("VL")
             require(source.isNotBlank() && destination.isNotBlank() && source != destination)
-            runSessionPlaylistEdit(destination, reconcileNotFound = false) { requestTube, id, _ ->
+            runSessionPlaylistEdit(destination, reconcileNotFound = false, session = session) { requestTube, id, _ ->
                 val response = requestTube.addPlaylistToPlaylist(YouTubeClient.WEB_REMIX, id, source)
                 check(response.status.isSuccess()) { "Copy playlist failed with HTTP ${response.status.value}" }
                 check(response.bodyLimited<JsonObject>(SMALL_RESPONSE_LIMIT)["status"]?.jsonPrimitive?.contentOrNull == "STATUS_SUCCEEDED")

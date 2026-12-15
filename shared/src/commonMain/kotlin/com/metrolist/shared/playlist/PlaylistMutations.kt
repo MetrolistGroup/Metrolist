@@ -556,6 +556,7 @@ suspend fun addSongToStoredPlaylist(
     allowDuplicate: Boolean = false,
 ): Result<Unit> =
     playlistMutation {
+        val session = repository.playbackTrackingSession()
         playlistAddMutex.withLock {
             val entity =
                 database.dao().findPlaylistEntity(playlistId)
@@ -568,14 +569,15 @@ suspend fun addSongToStoredPlaylist(
             if (!allowDuplicate && database.dao().checkInPlaylist(targetLocalId, song.id) > 0) {
                 throw PlaylistSongAlreadyPresentException()
             }
+            if (remoteId != null) repository.checkPlaylistSession(session)
             // Offline, a non-duplicate add is only stored, and PendingPlaylistAdds sends it once the network returns. It has not
             // reached YouTube before then, so removing it stays local. The key comes from the InnerTube session the resend checks.
             val pendingAccountKey =
-                repository.playbackReportingAccountKey()?.takeIf {
+                repository.playbackReportingAccountKey(session)?.takeIf {
                     remoteId != null && !allowDuplicate && !PlaybackNetworkStateStore.current.connected
                 }
             if (remoteId != null && pendingAccountKey == null) {
-                repository.addToPlaylist(remoteId, song.id, allowDuplicate = allowDuplicate, notifyChange = false).getOrThrow()
+                repository.addToPlaylistLocked(remoteId, song.id, allowDuplicate, notifyChange = false, session = session).getOrThrow()
             }
 
             appendPlaylistSongs(database, targetLocalId, listOf(song), pendingAccountKey)
@@ -622,7 +624,7 @@ suspend fun createStoredLocalPlaylist(
         entity
     }
 
-private suspend fun <T> playlistMutation(block: suspend () -> T): Result<T> =
+internal suspend fun <T> playlistMutation(block: suspend () -> T): Result<T> =
     try {
         Result.success(block())
     } catch (error: CancellationException) {

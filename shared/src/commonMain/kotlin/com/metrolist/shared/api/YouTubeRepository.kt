@@ -94,6 +94,9 @@ import com.metrolist.shared.model.toSongItem
 import com.metrolist.shared.playlist.LibraryBookmarkMutations
 import com.metrolist.shared.playlist.LibraryDeletionTracker
 import com.metrolist.shared.playlist.PlaylistChanges
+import com.metrolist.shared.playlist.playlistAddMutex
+import com.metrolist.shared.playlist.playlistMutation
+import com.metrolist.shared.playlist.reconcilePlaylistAttempts
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongLikeState
@@ -2636,9 +2639,16 @@ class YouTubeRepository(
     suspend fun addPlaylistToPlaylist(
         playlistId: String,
         sourcePlaylistId: String,
+        session: PlaybackTrackingSession = playbackTrackingSession(),
     ): Result<Unit> =
-        editPlaylistMembership(playlistId) { playlistEdits.addPlaylistToPlaylist(playlistId, sourcePlaylistId) }.also {
-            if (it.isSuccess) PlaylistChanges.notifyChanged(playlistId)
+        playlistMutation {
+            playlistAddMutex.withLock {
+                reconcilePlaylistAttempts(session, playlistId.removePrefix("VL"), songIds = null)
+                editPlaylistMembership(playlistId) {
+                    playlistEdits.addPlaylistToPlaylist(playlistId, sourcePlaylistId, session.snapshot)
+                }.getOrThrow()
+                PlaylistChanges.notifyChanged(playlistId)
+            }
         }
 
     suspend fun addToPlaylist(
@@ -2647,9 +2657,24 @@ class YouTubeRepository(
         allowDuplicate: Boolean = true,
         notifyChange: Boolean = true,
         session: PlaybackTrackingSession = playbackTrackingSession(),
-    ): Result<Unit> = addToPlaylist(playlistId, listOf(videoId), allowDuplicate, notifyChange, session)
+    ): Result<Unit> =
+        playlistAddMutex.withLock {
+            addToPlaylistLocked(playlistId, videoId, allowDuplicate, notifyChange, session)
+        }
 
-    internal suspend fun addToPlaylist(
+    internal suspend fun addToPlaylistLocked(
+        playlistId: String,
+        videoId: String,
+        allowDuplicate: Boolean,
+        notifyChange: Boolean,
+        session: PlaybackTrackingSession,
+    ): Result<Unit> =
+        playlistMutation {
+            reconcilePlaylistAttempts(session, playlistId.removePrefix("VL"), setOf(videoId))
+            addPlaylistBatchLocked(playlistId, listOf(videoId), allowDuplicate, notifyChange, session).getOrThrow()
+        }
+
+    internal suspend fun addPlaylistBatchLocked(
         playlistId: String,
         videoIds: List<String>,
         allowDuplicate: Boolean = true,

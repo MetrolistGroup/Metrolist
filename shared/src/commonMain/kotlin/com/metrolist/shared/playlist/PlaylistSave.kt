@@ -1,5 +1,6 @@
 package com.metrolist.shared.playlist
 
+import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.api.YouTubeRepository.PlaybackTrackingSession
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.refreshStoredPlaylist
@@ -50,7 +51,37 @@ internal class PlaylistAttempts(
     private val fallbackSession = session.snapshot.takeIf { account == null }
     val uncertain = mutableMapOf<Pair<String, String>, Attempt>()
 
-    fun sameAccount(other: PlaylistAttempts): Boolean = account == other.account && fallbackSession == other.fallbackSession
+    fun matches(
+        accountKey: String?,
+        session: PlaybackTrackingSession,
+    ): Boolean = account == accountKey && (account != null || fallbackSession == session.snapshot)
+}
+
+// Hold playlistAddMutex through the following write. A server-side copy can add any song.
+internal suspend fun YouTubeRepository.reconcilePlaylistAttempts(
+    session: PlaybackTrackingSession,
+    remote: String,
+    songIds: Set<String>?,
+    knownCounts: Map<String, Int>? = null,
+) {
+    checkPlaylistSession(session)
+    var counts = knownCounts
+    for (notice in PlaylistSaves.notices.value) {
+        val earlier = notice.attempts ?: continue
+        if (earlier.uncertain.isEmpty() || !earlier.matches(playbackReportingAccountKey(session), session)) continue
+        val entries = earlier.uncertain.entries.iterator()
+        while (entries.hasNext()) {
+            val (key, attempt) = entries.next()
+            val (playlistId, songId) = key
+            if (playlistId != remote || (songIds != null && songId !in songIds)) continue
+            if (counts == null) {
+                counts = playlistSongCounts(remote)
+                checkPlaylistSession(session)
+            }
+            attempt.confirmed = (counts[songId] ?: 0) >= attempt.occurrence
+            entries.remove()
+        }
+    }
 }
 
 private class DestinationSave(
@@ -254,17 +285,7 @@ class PlaylistSave(
         val known = if (online) pending else stored
         val counts = if (online) withTimeout(60.seconds) { repository.playlistSongCounts(checkNotNull(remote)) } else emptyMap()
         if (online) {
-            repository.checkPlaylistSession(session)
-            checkNotNull(remote)
-            for (notice in PlaylistSaves.notices.value) {
-                val earlier = notice.attempts ?: continue
-                if (earlier.uncertain.isEmpty() || !earlier.sameAccount(attempts)) continue
-                for (addition in chunk) {
-                    val id = addition.song.id
-                    val attempt = earlier.uncertain.remove(remote to id) ?: continue
-                    attempt.confirmed = (counts[id] ?: 0) >= attempt.occurrence
-                }
-            }
+            repository.reconcilePlaylistAttempts(session, checkNotNull(remote), chunk.mapTo(mutableSetOf()) { it.song.id }, counts)
         }
         val requested = mutableMapOf<String, Addition>()
         var confirmed = 0
@@ -301,7 +322,7 @@ class PlaylistSave(
                 checkNotNull(remote)
                 try {
                     withTimeout(60.seconds) {
-                        repository.addToPlaylist(remote, requested.keys.toList(), session = session).getOrThrow()
+                        repository.addPlaylistBatchLocked(remote, requested.keys.toList(), session = session).getOrThrow()
                     }
                 } catch (error: Exception) {
                     for ((id, addition) in requested) {
