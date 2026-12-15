@@ -1,23 +1,16 @@
-Material 3 YouTube Music klient për Android
-
-Karakteristikat:
-
-- Luaj çdo këngë ose video nga YT Music
-- Luajtje në sfond
-- Zgjedhje të shpejta të personalizuara
-- Menaxhim i bibliotekës
-- Shkarko dhe ruaj këngë në memorje për luajtje jashtë linje
-- Kërko këngë, albume, artistë, video dhe lista dëgjimi
-- Tekste live
-- Mbështetje për hyrje në llogarinë e YouTube Music
-- Sinkronizim i këngëve, artistëve, albumeve dhe listave dëgjimi, nga dhe në llogarinë tuaj
-- Kapërce heshtjen
-- Importo lista dëgjimi
-- Normalizim i audios
-- Rregullo tempo/tonalitetin
-- Menaxhim i listës dëgjimi lokale
-- Rirendit këngët në listën dëgjimi ose radhë
-- E bardh - E errët - E zezë - Temë dinamike
-- Kohëmatësi i gjumit
-- Material 3
-- etj.
+- Luaj muzikë nga YouTube Music në çast dhe pa ndërprerje
+- Hyr në llogarinë e YouTube Music ose përdor aplikacionin pa u identifikuar
+- Ndërfaqe Material 3 Expressive
+- Discord Rich Presence dhe regjistrim automatik i këngëve që dëgjon në Last.fm dhe ListenBrainz
+- Pa reklama
+- Dëgjo muzikë në internet bashkë me të tjerët në kohë reale
+- Transmeto muzikë në pajisjet Google Cast dhe F-Cast, në altoparlantët SONOS ose përmes DLNA
+- Importo kopje rezervë dhe lista dëgjimi nga të paktën 30 aplikacione të tjera dhe 6 shërbime të ndryshme
+- Identifiko këngët me Shazam
+- Gjej shpejt tekstet e këngëve me shërbimin e vetë aplikacionit dhe lexo përkthimet ose transkriptimet me shkronja latine
+- Ndërfaqja është përkthyer në më shumë se 15 gjuhë
+- Luaj video
+- Zgjidh mes shumë mundësive për filtrimin e përmbajtjes
+- Video Canvas nga Apple Music, Spotify dhe YouTube Music
+- Zgjidh pamjen e luajtësit, miniaturave, miniluajtësit dhe sfondit
+- ... e shumë të tjera!
