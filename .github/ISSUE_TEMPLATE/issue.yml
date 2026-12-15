@@ -25,7 +25,7 @@ body:
   - type: dropdown
     id: device
     attributes:
-      label: Device
+      label: Platform
       multiple: true
       options:
         - Android
@@ -40,9 +40,16 @@ body:
   - type: input
     id: version
     attributes:
-      label: Version
+      label: Metrolist app version
+      description: Enter the full version shown in Metrolist under Settings > About.
+      placeholder: "14.1.0"
     validations:
       required: true
+  - type: input
+    id: device-details
+    attributes:
+      label: Device model and operating system version
+      placeholder: Google Pixel 7, Android 14
   - type: textarea
     id: issue
     attributes:
