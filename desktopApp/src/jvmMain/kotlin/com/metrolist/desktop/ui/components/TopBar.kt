@@ -8,7 +8,6 @@
 package com.metrolist.desktop.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -50,9 +49,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.window.WindowDraggableArea
@@ -72,6 +68,7 @@ import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -97,7 +94,6 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
@@ -115,7 +111,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
@@ -1000,14 +995,11 @@ fun M3ExpressiveSearchBar(
         targetValue = if (isSearchFocused) searchWidth + 36.dp else searchWidth,
         animationSpec = spring(dampingRatio = 0.75f, stiffness = 350f),
     )
-    val containerColor by animateColorAsState(
-        targetValue = if (isSearchFocused) colorScheme.surfaceContainerHigh else colorScheme.surfaceContainerHigh.copy(alpha = 0.65f),
-        animationSpec = spring(dampingRatio = 0.8f, stiffness = 400f),
-    )
 
     val shortcutBadgeText = if (OsUtil.isMac) "⌘K" else "Ctrl+K"
 
     val searchMusicDesc = stringResource(Res.string.search_music)
+    val searchBarColors = SearchBarDefaults.colors(containerColor = colorScheme.surfaceContainerHigh)
 
     Box(
         modifier =
@@ -1022,155 +1014,164 @@ fun M3ExpressiveSearchBar(
                 },
         contentAlignment = Alignment.Center,
     ) {
-        BasicTextField(
-            state = textFieldState,
-            enabled = !PlayerState.isExpanded,
-            textStyle = MaterialTheme.typography.bodyMedium.copy(color = colorScheme.onSurface),
-            modifier =
-                Modifier
-                    .focusRequester(focusRequester)
-                    .fillMaxWidth()
-                    .height(36.dp)
-                    .semantics { contentDescription = searchMusicDesc }
-                    .background(containerColor, CircleShape)
-                    .onFocusChanged {
-                        if (Settings.shared.floatingSearch && it.isFocused) {
-                            // clearFocus() during dismissal can refocus this field before the overlay closes.
-                            if (!UiState.showFloatingSearch) {
-                                UiState.showFloatingSearch = true
-                            }
-                            requestBackgroundFocus()
+        Surface(
+            shape = SearchBarDefaults.inputFieldShape,
+            color = searchBarColors.containerColor,
+            tonalElevation = 0.dp,
+            shadowElevation = 0.dp,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            androidx.compose.foundation.text.BasicTextField(
+                state = textFieldState,
+                enabled = !PlayerState.isExpanded,
+                textStyle = MaterialTheme.typography.bodyMedium.copy(color = colorScheme.onSurface),
+                lineLimits = androidx.compose.foundation.text.input.TextFieldLineLimits.SingleLine,
+                cursorBrush = androidx.compose.ui.graphics.SolidColor(colorScheme.primary),
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
+                onKeyboardAction = {
+                    val targetQuery =
+                        if (searchText.isEmpty() && selectedIndex in SearchState.searchHistory.indices) {
+                            SearchState.searchHistory[selectedIndex]
                         } else {
-                            isSearchFocused = it.isFocused
-                            onSearchFocusChange(it.isFocused)
-                            UiState.isSearchFocused = it.isFocused
+                            textFieldState.text.toString()
                         }
-                    }.onPreviewKeyEvent { event ->
-                        if (event.type == KeyEventType.KeyDown) {
-                            val history = SearchState.searchHistory
-                            when (event.key) {
-                                Key.DirectionDown -> {
-                                    if (isSearchFocused && searchText.isEmpty() && history.isNotEmpty()) {
-                                        selectedIndex = (selectedIndex + 1).coerceAtMost(history.size - 1)
-                                        true
-                                    } else {
-                                        false
-                                    }
+                    submitSearch(targetQuery)
+                },
+                modifier =
+                    Modifier
+                        .focusRequester(focusRequester)
+                        .fillMaxWidth()
+                        .height(40.dp)
+                        .semantics { contentDescription = searchMusicDesc }
+                        .onFocusChanged {
+                            if (Settings.shared.floatingSearch && it.isFocused) {
+                                // clearFocus() during dismissal can refocus this field before the overlay closes.
+                                if (!UiState.showFloatingSearch) {
+                                    UiState.showFloatingSearch = true
                                 }
-
-                                Key.DirectionUp -> {
-                                    if (isSearchFocused && searchText.isEmpty() && history.isNotEmpty()) {
-                                        selectedIndex = (selectedIndex - 1).coerceAtLeast(-1)
-                                        true
-                                    } else {
-                                        false
+                                requestBackgroundFocus()
+                            } else {
+                                isSearchFocused = it.isFocused
+                                onSearchFocusChange(it.isFocused)
+                                UiState.isSearchFocused = it.isFocused
+                            }
+                        }.onPreviewKeyEvent { event ->
+                            if (event.type == KeyEventType.KeyDown) {
+                                val history = SearchState.searchHistory
+                                when (event.key) {
+                                    Key.DirectionDown -> {
+                                        if (isSearchFocused && searchText.isEmpty() && history.isNotEmpty()) {
+                                            selectedIndex = (selectedIndex + 1).coerceAtMost(history.size - 1)
+                                            true
+                                        } else {
+                                            false
+                                        }
                                     }
-                                }
 
-                                Key.Delete -> {
-                                    if (isSearchFocused && searchText.isEmpty() && selectedIndex in history.indices) {
-                                        SearchState.removeSearchQuery(history[selectedIndex])
-                                        selectedIndex = (selectedIndex - 1).coerceAtLeast(-1)
-                                        true
-                                    } else {
-                                        false
+                                    Key.DirectionUp -> {
+                                        if (isSearchFocused && searchText.isEmpty() && history.isNotEmpty()) {
+                                            selectedIndex = (selectedIndex - 1).coerceAtLeast(-1)
+                                            true
+                                        } else {
+                                            false
+                                        }
                                     }
-                                }
 
-                                Key.Enter -> {
-                                    if (isSearchFocused) {
+                                    Key.Delete -> {
+                                        if (isSearchFocused && searchText.isEmpty() && selectedIndex in history.indices) {
+                                            SearchState.removeSearchQuery(history[selectedIndex])
+                                            selectedIndex = (selectedIndex - 1).coerceAtLeast(-1)
+                                            true
+                                        } else {
+                                            false
+                                        }
+                                    }
+
+                                    Key.Enter -> {
                                         val targetQuery =
-                                            if (searchText.isEmpty() &&
-                                                selectedIndex in history.indices
-                                            ) {
+                                            if (searchText.isEmpty() && selectedIndex in history.indices) {
                                                 history[selectedIndex]
                                             } else {
                                                 textFieldState.text.toString()
                                             }
                                         submitSearch(targetQuery)
                                         true
-                                    } else {
+                                    }
+
+                                    Key.Escape -> {
+                                        if (isSearchFocused) {
+                                            isSearchFocused = false
+                                            requestBackgroundFocus()
+                                            true
+                                        } else {
+                                            false
+                                        }
+                                    }
+
+                                    else -> {
                                         false
                                     }
                                 }
-
-                                Key.Escape -> {
-                                    if (isSearchFocused) {
-                                        isSearchFocused = false
-                                        requestBackgroundFocus()
-                                        true
-                                    } else {
-                                        false
-                                    }
-                                }
-
-                                else -> {
-                                    false
-                                }
+                            } else {
+                                false
+                            }
+                        },
+                decorator = { innerTextField ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            MetrolistIcons.Default.Search,
+                            contentDescription = stringResource(Res.string.search),
+                            modifier = Modifier.size(18.dp),
+                            tint = if (isSearchFocused) colorScheme.primary else colorScheme.onSurfaceVariant,
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                            if (searchText.isEmpty()) {
+                                Text(
+                                    stringResource(Res.string.search_placeholder),
+                                    color = colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                            }
+                            innerTextField()
+                        }
+                        if (searchText.isNotEmpty()) {
+                            IconButton(
+                                onClick = {
+                                    onSearchChange("")
+                                    SearchState.reset()
+                                },
+                                modifier = Modifier.size(28.dp).pointerHoverIcon(PointerIcon.Hand),
+                                shapes = IconButtonDefaults.shapes(),
+                            ) {
+                                Icon(
+                                    MetrolistIcons.Default.Close,
+                                    contentDescription = stringResource(Res.string.clear_search),
+                                    modifier = Modifier.size(16.dp),
+                                    tint = colorScheme.onSurfaceVariant,
+                                )
                             }
                         } else {
-                            false
-                        }
-                    },
-            lineLimits = TextFieldLineLimits.SingleLine,
-            cursorBrush = SolidColor(colorScheme.primary),
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            onKeyboardAction = { submitSearch(textFieldState.text.toString()) },
-            decorator = { innerTextField ->
-                Row(
-                    modifier = Modifier.padding(horizontal = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        MetrolistIcons.Default.Search,
-                        contentDescription = stringResource(Res.string.search),
-                        modifier = Modifier.size(18.dp),
-                        tint = if (isSearchFocused) colorScheme.primary else colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(Modifier.width(10.dp))
-                    Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                        if (searchText.isEmpty()) {
-                            Text(
-                                stringResource(Res.string.search_placeholder),
-                                color = colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
-                        }
-                        innerTextField()
-                    }
-                    if (searchText.isNotEmpty()) {
-                        IconButton(
-                            onClick = {
-                                onSearchChange("")
-                                SearchState.reset()
-                            },
-                            modifier = Modifier.size(28.dp).pointerHoverIcon(PointerIcon.Hand),
-                            shapes = IconButtonDefaults.shapes(),
-                        ) {
-                            Icon(
-                                MetrolistIcons.Default.Close,
-                                contentDescription = stringResource(Res.string.clear_search),
-                                modifier = Modifier.size(16.dp),
-                                tint = colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    } else {
-                        Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = colorScheme.surfaceContainerHighest.copy(alpha = 0.7f),
-                            modifier = Modifier.padding(start = 6.dp),
-                        ) {
-                            Text(
-                                text = shortcutBadgeText,
-                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium, fontSize = 11.sp),
-                                color = colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                            )
+                            Surface(
+                                shape = RoundedCornerShape(6.dp),
+                                color = colorScheme.surfaceContainerHighest.copy(alpha = 0.7f),
+                                modifier = Modifier.padding(start = 6.dp),
+                            ) {
+                                Text(
+                                    text = shortcutBadgeText,
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium, fontSize = 11.sp),
+                                    color = colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                )
+                            }
                         }
                     }
-                }
-            },
-        )
+                },
+            )
+        }
 
         DropdownMenu(
             expanded = !PlayerState.isExpanded && isSearchFocused && SearchState.searchHistory.isNotEmpty() && searchText.isEmpty(),

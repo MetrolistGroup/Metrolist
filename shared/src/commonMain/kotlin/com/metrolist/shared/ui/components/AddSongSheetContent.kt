@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -14,7 +13,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -48,7 +46,6 @@ import com.metrolist.shared.generated.resources.add_anyway
 import com.metrolist.shared.generated.resources.clear_search
 import com.metrolist.shared.generated.resources.duplicate_song
 import com.metrolist.shared.generated.resources.error
-import com.metrolist.shared.generated.resources.search
 import com.metrolist.shared.generated.resources.search_songs
 import com.metrolist.shared.generated.resources.skip
 import com.metrolist.shared.generated.resources.song_already_in_playlist
@@ -145,48 +142,40 @@ fun AddSongSheetContent(
             )
 
         val searchContent: @Composable () -> Unit = {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                // Keep inline search editable; the collapsed SearchBar disables the keyboard.
-                Surface(
-                    shape = SearchBarDefaults.inputFieldShape,
-                    content = {
-                        SearchBarDefaults.InputField(
-                            textFieldState = textFieldState,
-                            searchBarState = searchBarState,
-                            onSearch = { search(textFieldState.text.toString()) },
-                            modifier = Modifier.weight(1f),
-                            placeholder = { Text(stringResource(Res.string.search_songs)) },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = MetrolistIcons.Default.Search,
-                                    contentDescription = null,
-                                )
-                            },
-                            trailingIcon = {
-                                if (query.isNotEmpty()) {
-                                    IconButton(onClick = { query = "" }, shapes = IconButtonDefaults.shapes()) {
-                                        Icon(
-                                            imageVector = MetrolistIcons.Default.Clear,
-                                            contentDescription = stringResource(Res.string.clear_search),
-                                        )
-                                    }
+            // Keep inline search editable; the collapsed SearchBar disables the keyboard.
+            Surface(
+                shape = SearchBarDefaults.inputFieldShape,
+                content = {
+                    SearchBarDefaults.InputField(
+                        textFieldState = textFieldState,
+                        searchBarState = searchBarState,
+                        onSearch = { search(textFieldState.text.toString()) },
+                        modifier = Modifier.fillMaxWidth(),
+                        placeholder = { Text(stringResource(Res.string.search_songs)) },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = MetrolistIcons.Default.Search,
+                                contentDescription = null,
+                            )
+                        },
+                        trailingIcon = {
+                            if (query.isNotEmpty()) {
+                                IconButton(onClick = { query = "" }, shapes = IconButtonDefaults.shapes()) {
+                                    Icon(
+                                        imageVector = MetrolistIcons.Default.Clear,
+                                        contentDescription = stringResource(Res.string.clear_search),
+                                    )
                                 }
-                            },
-                            colors = searchBarColors.inputFieldColors,
-                        )
-                    },
-                    modifier = Modifier.weight(1f),
-                    color = searchBarColors.containerColor,
-                    tonalElevation = 0.dp,
-                    shadowElevation = 0.dp,
-                )
-                Button(
-                    onClick = { search(query) },
-                    shapes = ButtonDefaults.shapes(),
-                ) {
-                    Text(stringResource(Res.string.search))
-                }
-            }
+                            }
+                        },
+                        colors = searchBarColors.inputFieldColors,
+                    )
+                },
+                modifier = Modifier.fillMaxWidth(),
+                color = searchBarColors.containerColor,
+                tonalElevation = 0.dp,
+                shadowElevation = 0.dp,
+            )
             if (failed) Text(stringResource(Res.string.error), color = MaterialTheme.colorScheme.error)
             if (isSearching) {
                 Box(
