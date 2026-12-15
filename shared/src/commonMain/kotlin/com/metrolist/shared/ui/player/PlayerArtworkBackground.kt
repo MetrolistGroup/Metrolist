@@ -118,12 +118,17 @@ internal data class FullscreenTransitionBounds(
 internal fun PlayerBackgroundArtwork(
     thumbnailUrl: String,
     artworkCrossfade: PlayerArtworkCrossfade,
+    snapTransition: Boolean = false,
     content: @Composable (String) -> Unit,
 ) {
     val prepared = LocalPlayerTrackArtwork.current
     val transitionState = remember { SeekableTransitionState(thumbnailUrl) }
     val transition = rememberTransition(transitionState)
-    LaunchedEffect(thumbnailUrl, artworkCrossfade.nextArtworkUrl, artworkCrossfade.progress) {
+    LaunchedEffect(thumbnailUrl, artworkCrossfade.nextArtworkUrl, artworkCrossfade.progress, snapTransition) {
+        if (snapTransition) {
+            transitionState.snapTo(thumbnailUrl)
+            return@LaunchedEffect
+        }
         when (val next = playerBackgroundTransition(thumbnailUrl, transitionState.targetState, artworkCrossfade)) {
             is PlayerBackgroundTransition.Animate -> transitionState.animateTo(next.artworkUrl)
             is PlayerBackgroundTransition.Snap -> transitionState.snapTo(next.artworkUrl)
@@ -305,6 +310,7 @@ internal fun FullscreenThumbnailBackground(
     canvasKey: Pair<String, String>? = null,
     canvasTall: Boolean = false,
     artworkCrossfade: PlayerArtworkCrossfade = PlayerArtworkCrossfade(),
+    snapTransition: Boolean = false,
     textBounds: Rect? = null,
     favoriteBounds: Rect? = null,
     onContrastChanged: (String, FullscreenArtworkContrast?) -> Unit = { _, _ -> },
@@ -328,6 +334,7 @@ internal fun FullscreenThumbnailBackground(
             canvasReady = canvasReady,
             canvasKey = canvasKey,
             artworkCrossfade = artworkCrossfade,
+            snapTransition = snapTransition,
         )
         return
     }
@@ -413,7 +420,7 @@ internal fun FullscreenThumbnailBackground(
             }
         }
 
-        PlayerBackgroundArtwork(thumbnailUrl, artworkCrossfade) { currentUrl ->
+        PlayerBackgroundArtwork(thumbnailUrl, artworkCrossfade, snapTransition = snapTransition) { currentUrl ->
             val artworkBitmap = rememberFullscreenArtworkBitmap(currentUrl, artworkSize)
             val fitWideArtwork = isStaticArtwork && artworkBitmap != null && artworkBitmap.width > artworkBitmap.height
             if (isStaticArtwork && !fitWideArtwork) {
@@ -598,6 +605,7 @@ private fun LandscapeFullscreenThumbnailBackground(
     canvasReady: Boolean = false,
     canvasKey: Pair<String, String>? = null,
     artworkCrossfade: PlayerArtworkCrossfade = PlayerArtworkCrossfade(),
+    snapTransition: Boolean = false,
 ) {
     var coverReady by remember(thumbnailUrl, animatedCoverUrl) { mutableStateOf(false) }
     var canvasFrame by remember(animatedCoverUrl, canvasKey, canvasContent != null) { mutableStateOf<ImageBitmap?>(null) }
@@ -645,7 +653,7 @@ private fun LandscapeFullscreenThumbnailBackground(
 
         val artWidth = maxOf(maxHeight * 1.25f, maxWidth * 0.62f).coerceAtMost(maxWidth * 0.70f)
 
-        PlayerBackgroundArtwork(thumbnailUrl, artworkCrossfade) { currentUrl ->
+        PlayerBackgroundArtwork(thumbnailUrl, artworkCrossfade, snapTransition = snapTransition) { currentUrl ->
             val artworkBitmap = rememberFullscreenArtworkBitmap(currentUrl, artworkSize)
             val backdropBitmap = canvasFrame ?: artworkBitmap
             if (backdropBitmap != null) {
@@ -767,7 +775,7 @@ private fun LandscapeFullscreenThumbnailBackground(
                         maxRadius = 56.dp,
                     ),
         ) {
-            PlayerBackgroundArtwork(thumbnailUrl, artworkCrossfade) { currentUrl ->
+            PlayerBackgroundArtwork(thumbnailUrl, artworkCrossfade, snapTransition = snapTransition) { currentUrl ->
                 if (hasVideo) {
                     val videoReady = (canvasContent != null && canvasReady) || (animatedCoverUrl != null && coverReady)
                     if (!videoReady) {

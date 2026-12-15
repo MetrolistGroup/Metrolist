@@ -340,7 +340,10 @@ private fun FullscreenSwipePreviewArtwork(url: String) {
 }
 
 @Composable
-private fun FullscreenSwipeAdjacentOverlay(state: FullscreenArtworkSwipeState) {
+private fun FullscreenSwipeAdjacentOverlay(
+    state: FullscreenArtworkSwipeState,
+    previewContent: @Composable (url: String) -> Unit,
+) {
     state.leftUrl?.let { url ->
         Box(
             modifier =
@@ -353,7 +356,7 @@ private fun FullscreenSwipeAdjacentOverlay(state: FullscreenArtworkSwipeState) {
                         translationX = if (held) 0f else (state.offsetFraction - 1f) * size.width
                     },
         ) {
-            FullscreenSwipePreviewArtwork(url = url)
+            previewContent(url)
         }
     }
     state.rightUrl?.let { url ->
@@ -368,7 +371,7 @@ private fun FullscreenSwipeAdjacentOverlay(state: FullscreenArtworkSwipeState) {
                         translationX = if (held) 0f else (state.offsetFraction + 1f) * size.width
                     },
         ) {
-            FullscreenSwipePreviewArtwork(url = url)
+            previewContent(url)
         }
     }
 }
@@ -420,6 +423,7 @@ internal fun ArtworkSwipeBox(
         } else {
             with(LocalDensity.current) { ARTWORK_SWIPE_PANE_SPACING.toPx() }
         }
+    val currentPaneSpacingPx by rememberUpdatedState(paneSpacingPx)
     val edgePaddingPx = with(LocalDensity.current) { swipeEdgePadding.toPx() }
     // Width of the artwork's travel lane.
     val paneWidthPx = (containerWidthPx - 2 * edgePaddingPx).coerceAtLeast(0f)
@@ -465,12 +469,12 @@ internal fun ArtworkSwipeBox(
             modifier
                 .then(if (swipeEdgePadding > 0.dp) Modifier.clipToBounds() else Modifier)
                 .onSizeChanged { containerWidthPx = it.width.toFloat() }
-                .pointerInput(enabled, sensitivity, swipeEdgePadding, isRtl, fullscreenSwipeState != null) {
+                .pointerInput(enabled, sensitivity, swipeEdgePadding, isRtl) {
                     if (!enabled) return@pointerInput
                     val velocityTracker = VelocityTracker()
 
                     fun clampDragOffset(value: Float): Float {
-                        val travel = (size.width.toFloat() - 2 * edgePaddingPx).coerceAtLeast(0f) + paneSpacingPx
+                        val travel = (size.width.toFloat() - 2 * edgePaddingPx).coerceAtLeast(0f) + currentPaneSpacingPx
                         val minOffset = if (currentCanSettleFromRight) -travel else 0f
                         val maxOffset = if (currentCanSettleFromLeft) travel else 0f
                         return value.coerceIn(minOffset, maxOffset)
@@ -540,7 +544,7 @@ internal fun ArtworkSwipeBox(
                                     frozenRightUrl = rightAtRelease
                                     freezePanes = true
                                     offset.animateTo(
-                                        settleDirection * (paneWidth + paneSpacingPx),
+                                        settleDirection * (paneWidth + currentPaneSpacingPx),
                                         settleSpec,
                                         initialVelocity =
                                             if (isFromLeft) {
@@ -643,7 +647,7 @@ internal fun ArtworkSwipeBox(
                             val velocityX = velocityTracker.calculateVelocity().x
                             velocityTracker.resetTracking()
                             val paneWidth = (size.width.toFloat() - 2 * edgePaddingPx).coerceAtLeast(0f)
-                            val threshold = artworkSwipeThresholdPx(paneWidth + paneSpacingPx, sensitivity)
+                            val threshold = artworkSwipeThresholdPx(paneWidth + currentPaneSpacingPx, sensitivity)
                             val isFling =
                                 velocityX >= ARTWORK_FLING_VELOCITY_THRESHOLD_PX_PER_SECOND ||
                                     velocityX <= -ARTWORK_FLING_VELOCITY_THRESHOLD_PX_PER_SECOND
@@ -1754,6 +1758,7 @@ fun PlayerScreen(
                                                     canvasKey = currentCanvasLayer?.key,
                                                     canvasTall = currentCanvasLayer?.tall == true,
                                                     artworkCrossfade = artworkCrossfade,
+                                                    snapTransition = fullscreenSwipeState.holdSide != 0,
                                                     textBounds = fullscreenTextBounds,
                                                     favoriteBounds = fullscreenFavoriteBounds.takeIf { playerType == PlayerType.CLASSIC },
                                                     onContrastChanged = { url, contrast ->
@@ -1855,7 +1860,25 @@ fun PlayerScreen(
                                     }
 
                                     if (swipesFullscreenBackground && artworkSwipeEnabled) {
-                                        FullscreenSwipeAdjacentOverlay(fullscreenSwipeState)
+                                        FullscreenSwipeAdjacentOverlay(fullscreenSwipeState) { url ->
+                                            if (showFullscreenThumbnailBackground) {
+                                                FullscreenBackgroundBounds(fullscreenTransitionBounds) { transitionBounds ->
+                                                    FullscreenThumbnailBackground(
+                                                        thumbnailUrl = url,
+                                                        playerBackground = playerBackground,
+                                                        backgroundColor = backgroundColor,
+                                                        gradientColorStops = gradientColorStops,
+                                                        alpha = 1f,
+                                                        transitionBounds = transitionBounds,
+                                                        isLandscape = useLandscapeLayout,
+                                                        controlsBesideArtwork = controlsBesideArtwork,
+                                                        snapTransition = true,
+                                                    )
+                                                }
+                                            } else {
+                                                FullscreenSwipePreviewArtwork(url = url)
+                                            }
+                                        }
                                     }
                                 }
                             }
