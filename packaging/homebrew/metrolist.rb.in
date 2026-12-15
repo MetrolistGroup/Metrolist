@@ -10,7 +10,7 @@ cask "metrolist" do
          x86_64_linux: "@LINUX_X64_SHA256@"
 
   on_macos do
-    depends_on macos: :sequoia
+    depends_on macos: :sonoma
 
     app "Metrolist.app"
 

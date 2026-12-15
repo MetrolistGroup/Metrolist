@@ -2,17 +2,33 @@
 
 import argparse
 from pathlib import Path
+import plistlib
+import re
 import subprocess
 import tempfile
 import zipfile
 
 
-def verify_binary(path, architecture, label):
+def verify_binary(path, architecture, label, minimum=None):
     description = subprocess.check_output(['file', '-b', str(path)], text=True).strip()
     architectures = subprocess.check_output(['lipo', '-archs', str(path)], text=True).strip()
     print(f'{label}: {description}; architectures: {architectures}', flush=True)
     if architectures.split() != [architecture]:
         raise ValueError(f'{label}: expected only {architecture}, found {architectures}')
+    if minimum is not None:
+        def version(value):
+            parts = tuple(map(int, value.split('.')))
+            return parts + (0,) * max(0, 3 - len(parts))
+
+        commands = subprocess.check_output(['otool', '-l', str(path)], text=True)
+        versions = []
+        for command in commands.split('Load command '):
+            if 'cmd LC_BUILD_VERSION\n' in command or 'cmd LC_VERSION_MIN_MACOSX\n' in command:
+                match = re.search(r'\b(?:minos|version) ([0-9.]+)', command)
+                if match:
+                    versions.append(version(match[1]))
+        if not versions or max(versions) > version(minimum):
+            raise ValueError(f'{label}: macOS minimum exceeds {minimum} or is missing: {versions}')
 
 
 def has_x64_counterpart(name, names):
@@ -29,7 +45,12 @@ def has_x64_counterpart(name, names):
     return False
 
 
-def verify_app(app, architecture):
+def verify_app(app, architecture, minimum=None):
+    if minimum is not None:
+        with (app / 'Contents/Info.plist').open('rb') as stream:
+            declared = plistlib.load(stream).get('LSMinimumSystemVersion')
+        if declared != minimum:
+            raise ValueError(f'{app}: expected macOS minimum {minimum}, found {declared}')
     launcher = app / 'Contents/MacOS/Metrolist'
     if not launcher.is_file():
         raise ValueError(f'Missing launcher: {launcher}')
@@ -48,7 +69,20 @@ def verify_app(app, architecture):
     if not any(path.name == 'libjvm.dylib' for path in libraries):
         raise ValueError(f'Missing bundled libjvm.dylib in {app}')
     for path in [launcher, *libraries]:
-        verify_binary(path, architecture, path.relative_to(app))
+        if minimum is None:
+            verify_binary(path, architecture, path.relative_to(app))
+        else:
+            verify_binary(path, architecture, path.relative_to(app), minimum)
+    if minimum is not None:
+        for path in sorted(app.rglob('*')):
+            if not path.is_file() or path.is_symlink() or path == launcher or path in libraries:
+                continue
+            if path.suffix in ('.jar', '.class'):
+                continue
+            with path.open('rb') as stream:
+                magic = stream.read(4)
+            if magic in (b'\xcf\xfa\xed\xfe', b'\xfe\xed\xfa\xcf', b'\xca\xfe\xba\xbe', b'\xbe\xba\xfe\xca'):
+                verify_binary(path, architecture, path.relative_to(app), minimum)
     # Check natives stored in JARs as well as the loose libraries above.
     with tempfile.TemporaryDirectory(prefix='metrolist-macos-natives-') as directory:
         for jar in sorted(app.rglob('*.jar')):
@@ -61,12 +95,17 @@ def verify_app(app, architecture):
                         continue
                     library = Path(directory) / ('native' + Path(entry.filename).suffix)
                     library.write_bytes(archive.read(entry))
-                    verify_binary(library, architecture, f'{jar.relative_to(app)}!/{entry.filename}')
+                    label = f'{jar.relative_to(app)}!/{entry.filename}'
+                    if minimum is None:
+                        verify_binary(library, architecture, label)
+                    else:
+                        verify_binary(library, architecture, label, minimum)
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('app', type=Path)
     parser.add_argument('architecture', choices=['x86_64', 'arm64'])
+    parser.add_argument('--minimum-system-version')
     args = parser.parse_args()
-    verify_app(args.app, args.architecture)
+    verify_app(args.app, args.architecture, args.minimum_system_version)

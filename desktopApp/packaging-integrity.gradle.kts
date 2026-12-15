@@ -185,6 +185,27 @@ abstract class PatchDmgAppearanceTask : DefaultTask() {
 
 if (platform == "mac") {
     listOf("" to "main", "Release" to "main-release").forEach { (variant, directory) ->
+        val verifyMacosMinimum =
+            tasks.register<Exec>("verifyMacos${variant}Minimum") {
+                dependsOn("create${variant}Distributable")
+                val app = layout.buildDirectory.dir("compose/binaries/$directory/app/Metrolist.app")
+                inputs.dir(app)
+                inputs.file(rootProject.file(".github/scripts/verify_macos_arch.py"))
+                commandLine(
+                    "python3",
+                    rootProject.file(".github/scripts/verify_macos_arch.py").absolutePath,
+                    app.get().asFile.absolutePath,
+                    if (isArm64) "arm64" else "x86_64",
+                    "--minimum-system-version",
+                    "14.0",
+                )
+            }
+        tasks.matching { it.name == "create${variant}Distributable" }.configureEach {
+            finalizedBy(verifyMacosMinimum)
+        }
+        tasks.matching { it.name == "package${variant}Dmg" }.configureEach {
+            dependsOn(verifyMacosMinimum)
+        }
         val patchAppearance =
             tasks.register<PatchDmgAppearanceTask>("patchPackage${variant}DmgAppearance") {
                 backgroundFile.set(layout.projectDirectory.file("src/desktopMain/resources/installer_background.tiff"))

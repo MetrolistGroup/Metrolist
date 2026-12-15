@@ -2,7 +2,7 @@
 
 ## Download
 
-Choose the ARM64 DMG for Apple Silicon or x64 for Intel from [the download channels](README.md#get-the-package). Packaging runs on macOS 15; compatibility with older systems needs platform verification. The package includes Java.
+Choose the ARM64 DMG for Apple Silicon or x64 for Intel from [the download channels](README.md#get-the-package). Metrolist requires macOS 14 Sonoma or newer. The package includes Java.
 
 ## Install and verify
 

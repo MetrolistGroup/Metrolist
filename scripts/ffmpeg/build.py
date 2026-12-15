@@ -137,6 +137,44 @@ def verify_abi(native, platform):
     print(f'ABI verified: {len(exports)} public symbols; all JNI FFmpeg imports resolve', flush=True)
 
 
+def verify_macos_dependencies(native, deployment_target):
+    def version(value):
+        parts = tuple(map(int, value.split('.')))
+        return parts + (0,) * max(0, 3 - len(parts))
+
+    libraries = {path.name: path for path in native.glob('*.dylib')}
+    target = version(deployment_target)
+    exports = {}
+    for name, path in libraries.items():
+        commands = subprocess.check_output(['otool', '-l', str(path)], text=True)
+        versions = []
+        for command in commands.split('Load command '):
+            if 'cmd LC_BUILD_VERSION\n' in command or 'cmd LC_VERSION_MIN_MACOSX\n' in command:
+                match = re.search(r'\b(?:minos|version) ([0-9.]+)', command)
+                if match:
+                    versions.append(version(match[1]))
+            if 'cmd LC_RPATH\n' in command:
+                match = re.search(r'\bpath (\S+)', command)
+                if not match or match[1].startswith('/'):
+                    raise ValueError(f'{name} has an invalid or absolute runtime search path: {match[1] if match else command}')
+        if not versions or max(versions) > target:
+            raise ValueError(f'{name} does not target macOS {deployment_target} or older: {versions}')
+        output = subprocess.check_output(['dyld_info', '-exports', str(path)], text=True)
+        exports[name] = set(re.findall(r'\s(_[A-Za-z0-9_]+)(?:\s|$)', output))
+    for name, path in libraries.items():
+        if not name.startswith('libjni'):
+            continue
+        imports = subprocess.check_output(['nm', '-m', str(path)], text=True)
+        bindings = re.findall(r'\bexternal (_\w+) \(from (lib(?:av\w+|sw\w+)\.\d+)\)', imports)
+        if not bindings:
+            raise ValueError(f'{name}: no FFmpeg library bindings found')
+        for symbol, library in bindings:
+            dependency = library + '.dylib'
+            if dependency not in exports or symbol not in exports[dependency]:
+                raise ValueError(f'{name}: {symbol} is not exported by {dependency}')
+    print(f'macOS deployment target and JNI library bindings verified: {deployment_target}', flush=True)
+
+
 def verify_linux_dependencies(native, upstream, platform, work):
     def needed(path):
         output = subprocess.check_output(['readelf', '-d', str(path)], text=True)
@@ -263,19 +301,27 @@ public class FfmpegProbe {
         '-cp', classpath, probe, config['version'], *https_args)
 
 
-def windows_arm64_jni(config, install, native, downloads):
+def build_jni(config, platform, install, native, downloads, env):
     preset = install / 'preset-include'
     preset.mkdir(exist_ok=True)
     shutil.copy2(download(config['sources']['log_callback'], downloads), preset / 'log_callback.h')
-    (preset / 'msvc_unaligned_unions.h').write_text(
-        '#include <stdint.h>\nunion unaligned_64 { uint64_t l; };\n'
-        'union unaligned_32 { uint32_t l; };\nunion unaligned_16 { uint16_t l; };\n')
     classpath = os.pathsep.join(str(download(config['jars'][name], downloads)) for name in ('ffmpeg-java', 'javacpp-java'))
+    includes = os.pathsep.join(str(path) for path in (install / 'include', preset))
+    flags = []
+    if platform == 'windows-arm64':
+        (preset / 'msvc_unaligned_unions.h').write_text(
+            '#include <stdint.h>\nunion unaligned_64 { uint64_t l; };\n'
+            'union unaligned_32 { uint32_t l; };\nunion unaligned_16 { uint16_t l; };\n')
+        links = os.pathsep.join(str(path) for path in (install / 'lib', install / 'bin'))
+        flags.extend([f'-Dplatform.linkpath={links}',
+                      '-Dplatform.compiler.default=/Oi /O2 /EHsc /Gy /GL /MD /LD /FImsvc_unaligned_unions.h'])
+    else:
+        # JavaCPP adds linkpath directories to the dylib's runtime rpath; only the compiler needs this build path.
+        env = dict(env)
+        env['LIBRARY_PATH'] = os.pathsep.join(filter(None, (str(install / 'lib'), env.get('LIBRARY_PATH'))))
     run('java', '-cp', classpath, 'org.bytedeco.javacpp.tools.Builder', '-classpath', classpath,
-        '-properties', 'windows-arm64', f'-Dplatform.includepath={install / "include"};{preset}',
-        f'-Dplatform.linkpath={install / "lib"};{install / "bin"}',
-        '-Dplatform.compiler.default=/Oi /O2 /EHsc /Gy /GL /MD /LD /FImsvc_unaligned_unions.h',
-        '-d', native, 'org.bytedeco.ffmpeg.**')
+        '-properties', platform, f'-Dplatform.includepath={includes}', *flags,
+        '-d', native, 'org.bytedeco.ffmpeg.**', env=env)
 
 
 def build(platform, work, output):
@@ -289,7 +335,7 @@ def build(platform, work, output):
     env['PKG_CONFIG_PATH'] = str(install / 'lib/pkgconfig')
     meson_cross = []
     if macos:
-        env['MACOSX_DEPLOYMENT_TARGET'] = '15.0'
+        env['MACOSX_DEPLOYMENT_TARGET'] = '14.0'
         arch = 'arm64' if platform == 'macosx-arm64' else 'x86_64'
         env['CC'] = f'clang -arch {arch}'
         env['CXX'] = f'clang++ -arch {arch}'
@@ -383,7 +429,8 @@ needs_exe_wrapper = false
                     continue
                 name = Path(entry.filename).name
                 if entry.filename.startswith(f'org/bytedeco/ffmpeg/{platform}/'):
-                    if 'jni' in name or name in extras or name.startswith(('libwinpthread-', 'libgcc_', 'libstdc++', 'libatomic')):
+                    upstream_native = 'jni' in name or name.startswith(('libwinpthread-', 'libgcc_', 'libstdc++', 'libatomic'))
+                    if (not macos and upstream_native) or name in extras:
                         (native / name).write_bytes(archive.read(entry))
                     if any(token in name.lower() for token in ('license', 'copying', 'copyright', 'notice')):
                         upstream_notices[entry.filename] = archive.read(entry)
@@ -392,11 +439,13 @@ needs_exe_wrapper = false
     for library in (install / ('bin' if windows else 'lib')).iterdir():
         if re.fullmatch(pattern, library.name):
             shutil.copyfile(library, native / library.name)
-    if platform == 'windows-arm64':
-        windows_arm64_jni(config, install, native, work / 'downloads')
+    if platform == 'windows-arm64' or macos:
+        build_jni(config, platform, install, native, work / 'downloads', env)
     for library in LIBRARIES:
         assert any(library in path.name and 'jni' in path.name for path in native.iterdir()), f'Missing JNI {library}'
     verify_abi(native, platform)
+    if macos:
+        verify_macos_dependencies(native, env['MACOSX_DEPLOYMENT_TARGET'])
     if platform.startswith('linux'):
         verify_linux_dependencies(native, upstream, platform, work)
     for evidence in native.glob('*.objdump.txt'):

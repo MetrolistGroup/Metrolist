@@ -72,7 +72,7 @@
 </div>
 
 - YouTube Music playback with or without signing in
-- Android 7+, iOS 15+, Windows 10+, macOS 15+ and Linux support
+- Android 7+, iOS 15+, Windows 10+, macOS 14+ and Linux support
 - Material 3 Expressive design
 - Discord Rich Presence and scrobbling through Last.fm and ListenBrainz
 - No ads
@@ -133,7 +133,7 @@ scoop install metrolist/metrolist
 ```
 
 <h3>macOS</h3>
-<p><sub>macOS 15+ · unsigned, so you need to trust it on first launch</sub></p>
+<p><sub>macOS 14+ · unsigned, so you need to trust it on first launch</sub></p>
 <p>
   <a href="https://github.com/MetrolistGroup/Metrolist/releases/latest"><img alt="Download the macOS DMG for Apple silicon" src="assets/badges/platform/macos-apple-silicon.svg"></a>
   <a href="https://github.com/MetrolistGroup/Metrolist/releases/latest"><img alt="Download the macOS DMG for Intel" src="assets/badges/platform/macos-intel.svg"></a>

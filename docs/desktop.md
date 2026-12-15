@@ -202,14 +202,21 @@ Bytedeco publishes no `windows-arm64` FFmpeg natives. The [FFmpeg cache workflow
 
 Desktop JVM and Native Image CI jobs run the [desktop FFmpeg action](../.github/actions/desktop-ffmpeg/action.yml). It restores a platform-specific JAR from Actions cache, or builds and probes it on a miss, then exports `METROLIST_FFMPEG_JAR`. Gradle uses that file and retains its configuration hash in the packaged JAR name so JavaCPP cannot reuse an older extracted FFmpeg. Linux continues to use host audio libraries. A missing file or a CI desktop task without the variable fails with a clear error.
 
-Local builds and source recipes outside CI use Bytedeco's Maven natives automatically, including the existing Windows ARM64 BtbN/JNI build. To use a locally built minimal JAR, set `METROLIST_FFMPEG_JAR` to its path. No Gradle fallback property or release download is needed. See [FFmpeg cache](build-performance.md#ffmpeg-cache) for rebuilding, source pins and cache scoping.
+Local builds and source recipes outside CI use Bytedeco's Maven natives automatically, including the existing Windows ARM64 BtbN/JNI build. To use a locally built minimal JAR, set `METROLIST_FFMPEG_JAR` to its path. macOS app distributions require this JAR because the Maven natives do not target Sonoma. Build it on macOS with Java 25, Python 3.12 or newer, Meson, Ninja, NASM, pkg-config, Perl and the Xcode command-line tools:
+
+```sh
+python3 scripts/ffmpeg/build.py build --platform macosx-x86_64 --work /path/to/ffmpeg-work --output /path/to/ffmpeg-output
+export METROLIST_FFMPEG_JAR="/path/to/ffmpeg-output/ffmpeg-<preset>-macosx-x86_64-<hash>.jar"
+```
+
+Use a fresh work directory, replace the paths and JAR name with those from the build output, and use `macosx-arm64` for Apple Silicon. See [FFmpeg cache](build-performance.md#ffmpeg-cache) for source pins and cache scoping.
 
 ```sh
 ./scripts/build_appimage.sh
 ./gradlew :desktopApp:packageReleaseDmg
 ```
 
-The AppImage script writes `dist/Metrolist.AppImage` and accepts `GRADLE` to select the Gradle command. The DMG task requires macOS and writes under `desktopApp/build/compose/binaries/main-release/dmg/`. The bundle declares macOS 15.0 as its minimum because Bytedeco's FFmpeg dylibs target macOS 15; older systems could open the app but failed to load FFmpeg at playback. Packages include their own runtime.
+The AppImage script writes `dist/Metrolist.AppImage` and accepts `GRADLE` to select the Gradle command. The DMG task requires macOS and writes under `desktopApp/build/compose/binaries/main-release/dmg/`. The macOS bundle declares a 14.0 minimum and includes its Java runtime. Packaging verifies the minimum version of the launcher, runtime and native libraries, including natives inside JARs. Bytedeco's Maven FFmpeg natives require macOS 15, so local packaging must use a Sonoma-compatible JAR built with the FFmpeg recipe and supplied through `METROLIST_FFMPEG_JAR`.
 
 The AppImage script and Windows and macOS release workflows pass `-Pmetrolist.debug=false` so release packages use the release title and settings.
 
@@ -227,7 +234,7 @@ Sidecars under `desktopApp/src/desktopMain/resources/{linux,macos,windows}/` are
 
 ### macOS package verification
 
-x64 packaging uses `-Pmetrolist.desktop.arch=x86_64` for natives and `-Pmetrolist.desktop.javaHome=<x64 JDK>` for jlink, jpackage and the runtime. Cross-architecture macOS builds unpack the target Skiko dylib and checksum into the packaging inputs because Compose selects Skiko natives for the Gradle host. CI verifies the mounted DMG's launcher, JRE and native architectures, and requires a loose Skiko dylib when the launcher sets `skiko.library.path`. Packages are unsigned and unnotarized.
+x64 packaging uses `-Pmetrolist.desktop.arch=x86_64` for natives and `-Pmetrolist.desktop.javaHome=<x64 JDK>` for jlink, jpackage and the runtime. Cross-architecture macOS builds unpack the target Skiko dylib and checksum into the packaging inputs because Compose selects Skiko natives for the Gradle host. Both app distributions check the launcher, runtime and native libraries, including JAR entries, for their target architecture and macOS minimum; the x64 CI job also verifies the mounted DMG. The check requires a loose Skiko dylib when the launcher sets `skiko.library.path`. Packages are unsigned and unnotarized.
 
 A manual `build-desktop.yml` run verifies Linux and builds both DMGs as artifacts. `macos-x64-use-intel-runner=true` selects Intel instead of Apple Silicon with Rosetta. The repository variable `MACOS_X64_USE_INTEL_RUNNER` also controls that choice.
 
