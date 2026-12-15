@@ -85,7 +85,8 @@ fun SectionTitle(
     onShuffleClick: (() -> Unit)? = null,
     isWide: Boolean = false,
 ) {
-    val titleStyle = if (isWide) MaterialTheme.typography.headlineMediumEmphasized else MaterialTheme.typography.headlineSmallEmphasized
+    // Spotify-style section headers: compact, bold and white.
+    val titleStyle = if (isWide) MaterialTheme.typography.headlineSmallEmphasized else MaterialTheme.typography.titleLargeEmphasized
     val rowHeight = if (isWide || label != null) 60.dp else 50.dp
 
     Row(
@@ -136,9 +137,10 @@ fun SectionTitle(
             Text(
                 text = title,
                 style = titleStyle,
+                fontWeight = FontWeight.Bold,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onSurface,
             )
         }
 
@@ -149,15 +151,17 @@ fun SectionTitle(
                         text = seeAllLabel,
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                SectionActionButton(
-                    icon = MetrolistIcons.Outlined.ChevronRight,
+                // The whole header opens the section, so the chevron is only a quiet hint.
+                Icon(
+                    imageVector = MetrolistIcons.Outlined.ChevronRight,
                     contentDescription = null,
-                    isWide = isWide,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 12.dp).size(24.dp),
                 )
             }
         } else if (onShuffleClick != null) {

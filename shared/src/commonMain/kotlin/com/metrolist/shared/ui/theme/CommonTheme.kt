@@ -147,6 +147,7 @@ fun themeColorScheme(
     val contrast = contrastLevel.takeIf { it.isFinite() }?.coerceIn(0.0, 1.0) ?: 0.0
     val style = resolvePaletteStyle(paletteStyle, seed ?: DefaultThemeColor, seedFromArtwork)
     val scheme = generatedColorScheme(seed ?: DefaultThemeColor, isDark, style, contrast)
+    if (isDark && !seedFromArtwork && (seed ?: DefaultThemeColor) == DefaultThemeColor) return scheme.gandaSomDark()
     if (seed == DefaultThemeColor || scheme.isLegible(isDark)) return scheme
     Logger.w("Theme", "Generated $paletteStyle palette is illegible; using the default seed")
     return generatedColorScheme(DefaultThemeColor, isDark, style, contrast)
@@ -340,3 +341,41 @@ fun rememberArtworkSeedColor(url: String?): Color? {
     }
     return color
 }
+
+private val GandaSomRed = DefaultThemeColor
+
+// Ganda Som's own dark look, close to Spotify's: neutral greys and white text, with the logo red as the only accent.
+private fun ColorScheme.gandaSomDark(): ColorScheme =
+    copy(
+        primary = GandaSomRed,
+        onPrimary = Color.White,
+        primaryContainer = Color(0xFF5E0A0E),
+        onPrimaryContainer = Color.White,
+        inversePrimary = GandaSomRed,
+        secondary = Color(0xFFB3B3B3),
+        onSecondary = Color.Black,
+        secondaryContainer = Color(0xFF3A3A3A),
+        onSecondaryContainer = Color.White,
+        tertiary = GandaSomRed,
+        onTertiary = Color.White,
+        tertiaryContainer = Color(0xFF3A3A3A),
+        onTertiaryContainer = Color.White,
+        background = Color(0xFF121212),
+        onBackground = Color.White,
+        surface = Color(0xFF121212),
+        onSurface = Color.White,
+        surfaceVariant = Color(0xFF2A2A2A),
+        onSurfaceVariant = Color(0xFFB3B3B3),
+        surfaceTint = Color(0xFF121212),
+        inverseSurface = Color.White,
+        inverseOnSurface = Color(0xFF121212),
+        outline = Color(0xFF727272),
+        outlineVariant = Color(0xFF2E2E2E),
+        surfaceBright = Color(0xFF3A3A3A),
+        surfaceDim = Color(0xFF121212),
+        surfaceContainerLowest = Color(0xFF0A0A0A),
+        surfaceContainerLow = Color(0xFF181818),
+        surfaceContainer = Color(0xFF1F1F1F),
+        surfaceContainerHigh = Color(0xFF282828),
+        surfaceContainerHighest = Color(0xFF333333),
+    )
