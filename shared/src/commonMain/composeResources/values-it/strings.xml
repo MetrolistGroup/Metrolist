@@ -2290,7 +2290,7 @@
         <item quantity="other">Importa playlist</item>
     </plurals>
     <plurals name="import_playlists_notice">
-        <item quantity="one">Importazione di %1$s da una playlist. L'importazione continuerà in background e ti notificherà quando finisce.</item>
+        <item quantity="one">Importazione di %1$s da %2$d playlist. L'importazione continuerà in background e ti notificherà quando finisce.</item>
         <item quantity="many">Importazione di %1$s da %2$d playlist. L'importazione continuerà in background e ti notificherà quando finisce.</item>
         <item quantity="other">Importazione di %1$s da %2$d playlist. L'importazione continuerà in background e ti notificherà quando finisce.</item>
     </plurals>
