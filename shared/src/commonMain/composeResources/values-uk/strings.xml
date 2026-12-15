@@ -3051,4 +3051,12 @@
     <string name="car_lights_send_now">Надіслати кольори зараз</string>
     <string name="car_lights_send_now_description">Повторно надіслати поточні кольори теми</string>
     <string name="linux_audio_legacy_fallback">Для відтворення аудіо в Linux Metrolist використовує PipeWire. Зараз PipeWire недоступний, тому звук відтворюється через застарілий аудіовихід. Якщо ви користуєтеся PulseAudio, можете слухати далі або перейти на PipeWire.</string>
+    <plurals name="import_playlists_notice">
+        <item quantity="zero">جارٍ استيراد %1$s من %2$d قائمة تشغيل. سيجري الاستيراد في الخلفية وستتلقّى إشعارًا عند اكتماله.</item>
+        <item quantity="one">Імпортуємо %1$s з %2$d плейлиста. Імпорт триватиме у фоновому режимі. Ви отримаєте сповіщення про завершення.</item>
+        <item quantity="two">جارٍ استيراد %1$s من قائمتَي تشغيل. سيجري الاستيراد في الخلفية وستتلقّى إشعارًا عند اكتماله.</item>
+        <item quantity="few">Імпортуємо %1$s з %2$d плейлистів. Імпорт триватиме у фоновому режимі. Ви отримаєте сповіщення про завершення.</item>
+        <item quantity="many">Імпортуємо %1$s з %2$d плейлистів. Імпорт триватиме у фоновому режимі. Ви отримаєте сповіщення про завершення.</item>
+        <item quantity="other">Importando %1$s de %2$d playlists. A importação será feita em segundo plano e você receberá uma notificação quando terminar.</item>
+    </plurals>
 </resources>
