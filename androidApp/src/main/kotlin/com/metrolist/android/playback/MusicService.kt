@@ -4129,6 +4129,13 @@ class MusicService :
                         page,
                         items.size,
                     )
+                    // Home and Explore come from YouTube; say so instead of Android Auto's bare "No items".
+                    if (items.isEmpty() && page == 0 && !PlaybackNetworkStateStore.current.connected &&
+                        (parentId == AutomotiveMediaIds.HOME || parentId == AutomotiveMediaIds.EXPLORE)
+                    ) {
+                        val offline = SessionError(SessionError.ERROR_IO, getString(R.string.gs_auto_offline))
+                        return@future params?.let { LibraryResult.ofError(offline, it) } ?: LibraryResult.ofError(offline)
+                    }
                     LibraryResult.ofItemList(items, params)
                 } catch (error: CancellationException) {
                     throw error

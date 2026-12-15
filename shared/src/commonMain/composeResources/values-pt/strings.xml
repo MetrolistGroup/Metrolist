@@ -981,4 +981,5 @@
     <string name="gs_update_later">Mais tarde</string>
     <string name="gs_auto_recents">Recentes</string>
     <string name="gs_auto_explore">Explorar</string>
+    <string name="gs_auto_offline">Sem ligação à internet. A tua biblioteca e as transferências continuam a funcionar.</string>
 </resources>
