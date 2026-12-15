@@ -176,15 +176,23 @@ class DesktopTokenProvider internal constructor(
         videoId: String,
         visitorData: String,
         cookie: String?,
+    ): PoTokenResult? = peekCachedPoToken(videoId, visitorData, cookie, acceptsPageBound = true, acceptsSidecar = true)
+
+    private fun peekCachedPoToken(
+        videoId: String,
+        visitorData: String,
+        cookie: String?,
+        acceptsPageBound: Boolean,
+        acceptsSidecar: Boolean,
     ): PoTokenResult? =
         synchronized(tokenCacheLock) {
             val now = nowMs()
-            if (activePageBoundRuntime != null) {
+            if (acceptsPageBound && activePageBoundRuntime != null) {
                 if (cacheVisitorData != visitorData || cacheCookie != cookie) return@synchronized null
                 pageBoundTokens.entries.removeAll { now >= it.value.expiresAtMs }
                 pageBoundTokens[videoId]?.result
             } else {
-                if (sidecarCacheVisitorData != visitorData || sidecarCacheCookie != cookie) return@synchronized null
+                if (!acceptsSidecar || sidecarCacheVisitorData != visitorData || sidecarCacheCookie != cookie) return@synchronized null
                 sidecarTokens.entries.removeAll { now >= it.value.expiresAtMs }
                 sidecarTokens[videoId]?.result
             }
@@ -202,6 +210,11 @@ class DesktopTokenProvider internal constructor(
         cookie: String?,
         acceptedKinds: Set<PoTokenProviderKind>?,
     ): PoTokenResult? {
+        val acceptsPageBound = acceptedKinds == null || PoTokenProviderKind.WEBPAGE_ATTESTATION in acceptedKinds
+        val acceptsSidecar = acceptedKinds == null || endpoint.providerKinds(externalProviderKinds).any { it in acceptedKinds }
+        if (acceptedKinds != null) {
+            peekCachedPoToken(videoId, visitorData, cookie, acceptsPageBound, acceptsSidecar)?.let { return it }
+        }
         // A caller that saw webpage attestation may have picked a client that rejects sidecar tokens.
         val requestedPageBound = acceptedKinds == null && activePageBoundRuntime != null
         return withContext(Dispatchers.IO) {
@@ -212,13 +225,10 @@ class DesktopTokenProvider internal constructor(
                         .now()
                         .toEpochMilliseconds()
                 try {
-                    val acceptsPageBound = acceptedKinds == null || PoTokenProviderKind.WEBPAGE_ATTESTATION in acceptedKinds
                     activePageBoundRuntime?.takeIf { acceptsPageBound }?.let { runtime ->
                         return@withLock pageBoundToken(runtime, videoId, visitorData, cookie)
                     }
-                    if (acceptedKinds != null && endpoint.providerKinds(externalProviderKinds).none { it in acceptedKinds }) {
-                        return@withLock null
-                    }
+                    if (!acceptsSidecar) return@withLock null
                     cachedSidecarToken(videoId, visitorData, cookie)?.let { return@withLock it }
                     if (sidecarFailureCooldown.isCoolingDown(visitorData, cookie)) {
                         return@withLock fallbackPageBoundRuntime?.takeIf { acceptsPageBound }?.let {
