@@ -1809,8 +1809,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">%2$d parçadan %1$d tanesi işlendi</string>
-    <string name="playlist_add_stopped">%1$d parça eklendi veya zaten mevcut; %2$d parçanın eklendiği henüz doğrulanmadı. Eklenen parçalar korundu.</string>
-    <string name="playlist_add_uncertain">Son istek başarılı olmuş olabilir. Yeniden denemeden önce çalma listesini kontrol edin.</string>
     <string name="upload_sign_in_required">Şarkı yüklemeden önce YouTube Music'te oturum açın.</string>
     <string name="upload_unsupported_type">YouTube Music bu dosya biçimini desteklemiyor. Yüklemeden önce MP3, M4A, WMA, FLAC veya OGG biçimine dönüştürün. Ogg Opus dosyaları (.opus) da desteklenmektedir.</string>
     <string name="upload_empty_file">Seçilen dosya boş veya boyutu alınamıyor.</string>

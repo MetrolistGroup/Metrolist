@@ -938,8 +938,6 @@
     <string name="lyrics_offset_increase">+%1$d मिलीसेकंड</string>
     <string name="milliseconds_unit">मिलीसेकंड</string>
     <string name="playlist_add_progress">%2$d में से %1$d ट्रैक्स संसाधित किए गए</string>
-    <string name="playlist_add_stopped">%1$d ट्रैक्स जोड़ दिए गए हैं या पहले से मौजूद हैं; %2$d ट्रैक्स जोड़े जाने की पुष्टि अभी बाकी है। जोड़े गए ट्रैक्स सुरक्षित रखे गए हैं।</string>
-    <string name="playlist_add_uncertain">पिछला अनुरोध सफल हो सकता है। दोबारा कोशिश करने से पहले प्लेलिस्ट जाँचें।</string>
     <string name="upload_sign_in_required">गाने अपलोड करने से पहले YouTube Music में लॉगिन करें।</string>
     <string name="upload_unsupported_type">YouTube Music इस फ़ाइल फ़ॉर्मैट को सपोर्ट नहीं करता। अपलोड से पहले इसे MP3, M4A, WMA, FLAC या OGG में बदलें। Ogg Opus फ़ाइलें (.opus) भी इस्तेमाल कर सकते हैं।</string>
     <string name="upload_empty_file">चुनी गई फ़ाइल खाली है या उसका आकार उपलब्ध नहीं है।</string>

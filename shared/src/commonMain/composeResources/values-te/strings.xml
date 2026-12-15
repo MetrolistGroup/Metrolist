@@ -481,8 +481,6 @@
     <string name="lyrics_offset_increase">+%1$d మిల్లీసెకన్లు</string>
     <string name="milliseconds_unit">మిల్లీసెకన్లు</string>
     <string name="playlist_add_progress">%2$d పాటల్లో %1$d పాటలు ప్రాసెస్ చేయబడ్డాయి</string>
-    <string name="playlist_add_stopped">%1$d పాటలు జోడించబడ్డాయి లేదా ఇప్పటికే ఉన్నాయి; %2$d పాటలు జోడించబడినట్లు ఇంకా నిర్ధారణ కాలేదు. జోడించిన పాటలు అలాగే ఉంచబడ్డాయి.</string>
-    <string name="playlist_add_uncertain">చివరి అభ్యర్థన విజయవంతమై ఉండవచ్చు. మళ్లీ ప్రయత్నించే ముందు ప్లేలిస్ట్‌ను తనిఖీ చేయండి.</string>
     <string name="upload_sign_in_required">పాటలను అప్‌లోడ్ చేసే ముందు YouTube Musicలో లాగిన్ అవ్వండి.</string>
     <string name="upload_unsupported_type">YouTube Music ఈ ఫైల్ ఫార్మాట్‌కు మద్దతు ఇవ్వదు. అప్‌లోడ్ చేసే ముందు దాన్ని MP3, M4A, WMA, FLAC లేదా OGGకి మార్చండి. Ogg Opus ఫైళ్లకు (.opus) కూడా మద్దతు ఉంది.</string>
     <string name="upload_empty_file">ఎంచుకున్న ఫైల్ ఖాళీగా ఉంది లేదా దాని పరిమాణం అందుబాటులో లేదు.</string>

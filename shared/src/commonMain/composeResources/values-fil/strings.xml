@@ -1757,8 +1757,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">Naproseso na ang %1$d sa %2$d na track</string>
-    <string name="playlist_add_stopped">Naidagdag na o naroon na ang %1$d na track; hindi pa kumpirmado ang pagdagdag ng %2$d na track. Napanatili ang mga naidagdag na track.</string>
-    <string name="playlist_add_uncertain">Maaaring nagtagumpay ang huling kahilingan. Tingnan ang playlist bago subukang muli.</string>
     <string name="upload_sign_in_required">Mag-sign in sa YouTube Music bago mag-upload ng mga kanta.</string>
     <string name="upload_unsupported_type">Hindi sinusuportahan ng YouTube Music ang format ng file na ito. I-convert ito sa MP3, M4A, WMA, FLAC, o OGG bago i-upload. Sinusuportahan din ang mga Ogg Opus file (.opus).</string>
     <string name="upload_empty_file">Walang laman ang napiling file o hindi makuha ang laki nito.</string>

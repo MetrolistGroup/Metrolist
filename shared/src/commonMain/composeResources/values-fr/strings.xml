@@ -1972,8 +1972,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">%1$d titres traités sur %2$d</string>
-    <string name="playlist_add_stopped">%1$d titres ajoutés ou déjà présents ; l'ajout de %2$d titres reste à confirmer. Les titres ajoutés ont été conservés.</string>
-    <string name="playlist_add_uncertain">La dernière requête a peut-être abouti. Vérifiez la playlist avant de réessayer.</string>
     <string name="upload_sign_in_required">Connectez-vous à YouTube Music avant d'importer des titres.</string>
     <string name="upload_unsupported_type">YouTube Music ne prend pas en charge ce format de fichier. Convertissez le fichier en MP3, M4A, WMA, FLAC ou OGG avant de l'importer. Les fichiers Ogg Opus (.opus) sont également acceptés.</string>
     <string name="upload_empty_file">Le fichier sélectionné est vide ou sa taille est indisponible.</string>

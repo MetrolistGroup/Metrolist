@@ -269,8 +269,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">Đã xử lý %1$d trên %2$d bài hát</string>
-    <string name="playlist_add_stopped">%1$d bài hát đã được thêm hoặc đã có sẵn. Chưa xác nhận được việc thêm %2$d bài hát còn lại. Các bài hát đã thêm được giữ lại.</string>
-    <string name="playlist_add_uncertain">Yêu cầu cuối cùng có thể đã thành công. Hãy kiểm tra danh sách phát trước khi thử lại.</string>
     <string name="upload_sign_in_required">Đăng nhập vào YouTube Music trước khi tải bài hát lên.</string>
     <string name="upload_unsupported_type">YouTube Music không hỗ trợ định dạng tệp này. Hãy chuyển tệp sang MP3, M4A, WMA, FLAC hoặc OGG trước khi tải lên. YouTube Music cũng hỗ trợ tệp Ogg Opus (.opus).</string>
     <string name="upload_empty_file">Tệp đã chọn trống hoặc không thể xác định kích thước.</string>

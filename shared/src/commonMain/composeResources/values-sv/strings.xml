@@ -1450,8 +1450,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">Bearbetat %1$d av %2$d låtar</string>
-    <string name="playlist_add_stopped">%1$d låtar har lagts till eller finns redan; det är ännu inte bekräftat om %2$d låtar har lagts till. Tillagda låtar har behållits.</string>
-    <string name="playlist_add_uncertain">Den senaste begäran kan ha lyckats. Kontrollera spellistan innan du försöker igen.</string>
     <string name="upload_sign_in_required">Logga in på YouTube Music innan du laddar upp låtar.</string>
     <string name="upload_unsupported_type">YouTube Music stöder inte det här filformatet. Konvertera det till MP3, M4A, WMA, FLAC eller OGG innan du laddar upp det. Ogg Opus-filer (.opus) stöds också.</string>
     <string name="upload_empty_file">Den valda filen är tom eller så är storleken inte tillgänglig.</string>

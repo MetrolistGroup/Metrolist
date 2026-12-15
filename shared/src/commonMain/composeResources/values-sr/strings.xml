@@ -895,8 +895,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">Obrađeno %1$d od %2$d pesama</string>
-    <string name="playlist_add_stopped">Dodate ili već prisutne pesme: %1$d; pesme čije dodavanje još nije potvrđeno: %2$d. Uspešno dodate pesme su sačuvane.</string>
-    <string name="playlist_add_uncertain">Poslednji zahtev je možda uspeo. Proveri plejlistu pre ponovnog pokušaja.</string>
     <string name="upload_sign_in_required">Uloguj se na YouTube Music pre otpremanja pesama.</string>
     <string name="upload_unsupported_type">YouTube Music ne podržava ovaj format datoteke. Pre otpremanja je pretvori u MP3, M4A, WMA, FLAC ili OGG. Podržane su i Ogg Opus datoteke (.opus).</string>
     <string name="upload_empty_file">Izabrana datoteka je prazna ili njena veličina nije dostupna.</string>

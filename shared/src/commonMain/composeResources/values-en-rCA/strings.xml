@@ -90,8 +90,6 @@
     <string name="partial_song_count">≥ %1$s</string>
     <string name="http_status_code">HTTP %1$d</string>
     <string name="playlist_add_progress">Processed %1$d of %2$d tracks</string>
-    <string name="playlist_add_stopped">%1$d tracks completed or already present; %2$d tracks remain unconfirmed. Completed additions were kept.</string>
-    <string name="playlist_add_uncertain">The last request may have succeeded. Check the playlist before retrying.</string>
     <string name="upload_sign_in_required">Sign in to YouTube Music before uploading songs.</string>
     <string name="upload_unsupported_type">YouTube Music does not support this file format. Convert it to MP3, M4A, WMA, FLAC, or OGG before uploading. Ogg Opus files (.opus) are also supported.</string>
     <string name="upload_empty_file">The selected file is empty or its size is unavailable.</string>

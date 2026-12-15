@@ -100,8 +100,6 @@
     <string name="lyrics_offset_increase">+%1$d ملی سیکنڈ</string>
     <string name="milliseconds_unit">ملی سیکنڈ</string>
     <string name="playlist_add_progress">%2$d میں سے %1$d گانوں پر کارروائی مکمل ہوئی</string>
-    <string name="playlist_add_stopped">%1$d گانے شامل ہو گئے ہیں یا پہلے سے موجود ہیں؛ %2$d گانوں کے شامل ہونے کی ابھی تصدیق نہیں ہوئی۔ شامل کیے گئے گانے برقرار ہیں۔</string>
-    <string name="playlist_add_uncertain">آخری درخواست کامیاب ہو چکی ہو سکتی ہے۔ دوبارہ کوشش کرنے سے پہلے پلے لسٹ دیکھ لیں۔</string>
     <string name="upload_sign_in_required">گانے اپ لوڈ کرنے سے پہلے YouTube Music میں سائن ان کریں۔</string>
     <string name="upload_unsupported_type">YouTube Music اس فائل فارمیٹ کی معاونت نہیں کرتا۔ اپ لوڈ کرنے سے پہلے اسے MP3، M4A، WMA، FLAC یا OGG میں تبدیل کریں۔ Ogg Opus فائلیں (.opus) بھی قابل قبول ہیں۔</string>
     <string name="upload_empty_file">منتخب فائل خالی ہے یا اس کا حجم دستیاب نہیں ہے۔</string>

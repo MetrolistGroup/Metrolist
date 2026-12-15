@@ -105,8 +105,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">Behandlet %1$d af %2$d sange</string>
-    <string name="playlist_add_stopped">%1$d sange er tilføjet eller findes allerede; tilføjelsen af %2$d sange er stadig ubekræftet. De tilføjede sange er bevaret.</string>
-    <string name="playlist_add_uncertain">Den seneste anmodning kan være lykkedes. Tjek afspilningslisten, før du prøver igen.</string>
     <string name="upload_sign_in_required">Log ind på YouTube Music, før du uploader sange.</string>
     <string name="upload_unsupported_type">YouTube Music understøtter ikke dette filformat. Konvertér filen til MP3, M4A, WMA, FLAC eller OGG før upload. Ogg Opus-filer (.opus) understøttes også.</string>
     <string name="upload_empty_file">Den valgte fil er tom, eller dens størrelse er ikke tilgængelig.</string>

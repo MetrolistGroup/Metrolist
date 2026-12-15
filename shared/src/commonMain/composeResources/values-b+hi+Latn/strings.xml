@@ -693,8 +693,6 @@
     <string name="lyrics_offset_increase">+%1$d millisecond</string>
     <string name="milliseconds_unit">Millisecond</string>
     <string name="playlist_add_progress">%2$d mein se %1$d gaanon par kaam ho gaya</string>
-    <string name="playlist_add_stopped">%1$d gaane jod diye gaye ya pehle se maujood hain; %2$d gaanon ke judne ki pushti abhi baaki hai. Jode gaye gaane rakhe gaye hain.</string>
-    <string name="playlist_add_uncertain">Pichhli request poori ho chuki ho sakti hai. Dobara koshish karne se pehle playlist check kar lein.</string>
     <string name="upload_sign_in_required">Gaane bhejne se pehle YouTube Music mein login karein.</string>
     <string name="upload_unsupported_type">YouTube Music is file format ko support nahi karta. Upload karne se pehle ise MP3, M4A, WMA, FLAC ya OGG mein badlein. Ogg Opus files (.opus) bhi supported hain.</string>
     <string name="upload_empty_file">Chuni gayi file khaali hai ya uska aakar uplabdh nahi hai.</string>

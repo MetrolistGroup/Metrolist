@@ -269,8 +269,6 @@
     <string name="lyrics_offset_increase">+%1$d ミリ秒</string>
     <string name="milliseconds_unit">ミリ秒</string>
     <string name="playlist_add_progress">%2$d 曲中 %1$d 曲を処理しました</string>
-    <string name="playlist_add_stopped">%1$d 曲は追加済み、またはすでに存在します。%2$d 曲は追加を確認できていません。追加済みの曲は保持されています。</string>
-    <string name="playlist_add_uncertain">最後のリクエストは成功している可能性があります。再試行する前にプレイリストを確認してください。</string>
     <string name="upload_sign_in_required">曲をアップロードする前に YouTube Music にログインしてください。</string>
     <string name="upload_unsupported_type">YouTube Musicはこのファイル形式に対応していません。アップロードする前にMP3、M4A、WMA、FLAC、OGGのいずれかに変換してください。Ogg Opusファイル（.opus）にも対応しています。</string>
     <string name="upload_empty_file">選択したファイルが空か、サイズを取得できません。</string>

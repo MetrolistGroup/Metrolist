@@ -266,8 +266,6 @@
     <string name="lyrics_offset_increase">+%1$d மி.வி.</string>
     <string name="milliseconds_unit">மி.வி.</string>
     <string name="playlist_add_progress">%2$d பாடல்களில் %1$d பாடல்கள் செயலாக்கப்பட்டன</string>
-    <string name="playlist_add_stopped">%1$d பாடல்கள் சேர்க்கப்பட்டன அல்லது ஏற்கனவே உள்ளன; %2$d பாடல்கள் சேர்க்கப்பட்டதா என்பது இன்னும் உறுதிப்படுத்தப்படவில்லை. சேர்க்கப்பட்ட பாடல்கள் தக்கவைக்கப்பட்டுள்ளன.</string>
-    <string name="playlist_add_uncertain">கடைசிக் கோரிக்கை வெற்றியடைந்திருக்கலாம். மீண்டும் முயற்சிக்கும் முன் பாடல் பட்டியலைச் சரிபார்க்கவும்.</string>
     <string name="upload_sign_in_required">பாடல்களைப் பதிவேற்றுவதற்கு முன் YouTube Music இல் உள்நுழையவும்.</string>
     <string name="upload_unsupported_type">இந்தக் கோப்பு வடிவத்தை YouTube Music ஆதரிக்கவில்லை. பதிவேற்றும் முன் MP3, M4A, WMA, FLAC அல்லது OGG ஆக மாற்றவும். Ogg Opus கோப்புகளுக்கும் (.opus) ஆதரவு உண்டு.</string>
     <string name="upload_empty_file">தேர்ந்தெடுக்கப்பட்ட கோப்பு காலியாக உள்ளது அல்லது அதன் அளவு கிடைக்கவில்லை.</string>

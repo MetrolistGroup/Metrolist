@@ -283,8 +283,6 @@
     <string name="lyrics_offset_increase">+%1$d מ״ש</string>
     <string name="milliseconds_unit">מ״ש</string>
     <string name="playlist_add_progress">עובדו %1$d מתוך %2$d שירים</string>
-    <string name="playlist_add_stopped">%1$d שירים נוספו או כבר קיימים; ההוספה של %2$d שירים עדיין לא אושרה. השירים שנוספו נשמרו.</string>
-    <string name="playlist_add_uncertain">ייתכן שהבקשה האחרונה הצליחה. יש לבדוק את הפלייליסט לפני ניסיון נוסף.</string>
     <string name="upload_sign_in_required">יש להתחבר ל-YouTube Music לפני העלאת שירים.</string>
     <string name="upload_unsupported_type">YouTube Music אינו תומך בפורמט הקובץ הזה. יש להמיר אותו ל־MP3, ‏M4A, ‏WMA, ‏FLAC או OGG לפני ההעלאה. יש תמיכה גם בקובצי Ogg Opus עם הסיומת ‎.opus.</string>
     <string name="upload_empty_file">הקובץ שנבחר ריק או שגודלו אינו זמין.</string>

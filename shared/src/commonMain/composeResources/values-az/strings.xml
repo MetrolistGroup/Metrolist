@@ -2363,8 +2363,6 @@
     <string name="lyrics_offset_in_sync">Sinxrondur</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">%2$d trekdən %1$d trek emal edildi</string>
-    <string name="playlist_add_stopped">%1$d trek əlavə edildi və ya artıq mövcud idi. %2$d trek hələ təsdiqlənməyib. Əlavə edilmiş treklər saxlanıldı.</string>
-    <string name="playlist_add_uncertain">Son sorğu uğurlu ola bilər. Yenidən cəhd etməzdən əvvəl pleylisti yoxlayın.</string>
     <string name="upload_sign_in_required">Mahnı yükləməzdən əvvəl YouTube Music-ə daxil olun.</string>
     <string name="upload_unsupported_type">YouTube Music bu fayl formatını dəstəkləmir. Yükləməzdən əvvəl faylı MP3, M4A, WMA, FLAC və ya OGG formatına çevirin. Ogg Opus faylları (.opus) da dəstəklənir.</string>
     <string name="upload_empty_file">Seçilmiş fayl boşdur və ya ölçüsünü müəyyən etmək mümkün deyil.</string>

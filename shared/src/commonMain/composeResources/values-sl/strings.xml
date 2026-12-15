@@ -385,8 +385,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">Obdelanih %1$d od %2$d skladb</string>
-    <string name="playlist_add_stopped">Dodanih ali že prisotnih: %1$d skladb; dodajanje %2$d skladb še ni potrjeno. Uspešno dodane skladbe so bile ohranjene.</string>
-    <string name="playlist_add_uncertain">Zadnja zahteva je morda uspela. Pred ponovnim poskusom preverite seznam predvajanja.</string>
     <string name="upload_sign_in_required">Pred nalaganjem skladb se prijavite v YouTube Music.</string>
     <string name="upload_unsupported_type">YouTube Music ne podpira te oblike datoteke. Pred nalaganjem jo pretvorite v MP3, M4A, WMA, FLAC ali OGG. Podprte so tudi datoteke Ogg Opus (.opus).</string>
     <string name="upload_empty_file">Izbrana datoteka je prazna ali njena velikost ni na voljo.</string>

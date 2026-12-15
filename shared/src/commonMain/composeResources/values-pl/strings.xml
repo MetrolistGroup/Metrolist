@@ -2026,8 +2026,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">Przetworzono %1$d z %2$d utworów</string>
-    <string name="playlist_add_stopped">Utwory dodane lub już obecne: %1$d; utwory, których dodanie pozostaje niepotwierdzone: %2$d. Dodane utwory zostały zachowane.</string>
-    <string name="playlist_add_uncertain">Ostatnie żądanie mogło się powieść. Sprawdź playlistę przed ponowną próbą.</string>
     <string name="upload_sign_in_required">Zaloguj się do YouTube Music przed przesłaniem utworów.</string>
     <string name="upload_unsupported_type">YouTube Music nie obsługuje tego formatu pliku. Przed przesłaniem przekonwertuj go do formatu MP3, M4A, WMA, FLAC lub OGG. Obsługiwane są również pliki Ogg Opus (.opus).</string>
     <string name="upload_empty_file">Wybrany plik jest pusty lub jego rozmiar jest niedostępny.</string>

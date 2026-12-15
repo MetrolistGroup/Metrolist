@@ -944,8 +944,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">%1$d daripada %2$d trek telah diproses</string>
-    <string name="playlist_add_stopped">%1$d trek telah ditambah atau sudah ada; penambahan %2$d trek masih belum disahkan. Trek yang berjaya ditambah telah dikekalkan.</string>
-    <string name="playlist_add_uncertain">Permintaan terakhir mungkin telah berjaya. Semak senarai main sebelum mencuba lagi.</string>
     <string name="upload_sign_in_required">Log masuk ke YouTube Music sebelum memuat naik lagu.</string>
     <string name="upload_unsupported_type">YouTube Music tidak menyokong format fail ini. Tukarkannya kepada MP3, M4A, WMA, FLAC atau OGG sebelum memuat naik. Fail Ogg Opus (.opus) juga disokong.</string>
     <string name="upload_empty_file">Fail yang dipilih kosong atau saiznya tidak tersedia.</string>

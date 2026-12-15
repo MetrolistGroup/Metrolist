@@ -266,8 +266,6 @@
     <string name="lyrics_offset_increase">+%1$d മില്ലിസെക്കൻഡ്</string>
     <string name="milliseconds_unit">മില്ലിസെക്കൻഡ്</string>
     <string name="playlist_add_progress">%2$d പാട്ടുകളിൽ %1$d എണ്ണം പ്രോസസ്സ് ചെയ്തു</string>
-    <string name="playlist_add_stopped">%1$d പാട്ടുകൾ ചേർത്തു അല്ലെങ്കിൽ നേരത്തേ തന്നെ ഉണ്ട്; %2$d പാട്ടുകൾ ചേർത്തതായി ഇനിയും സ്ഥിരീകരിച്ചിട്ടില്ല. ചേർത്ത പാട്ടുകൾ നിലനിർത്തിയിട്ടുണ്ട്.</string>
-    <string name="playlist_add_uncertain">അവസാന അഭ്യർത്ഥന വിജയിച്ചിട്ടുണ്ടാകാം. വീണ്ടും ശ്രമിക്കുന്നതിന് മുമ്പ് പ്ലേലിസ്റ്റ് പരിശോധിക്കുക.</string>
     <string name="upload_sign_in_required">പാട്ടുകൾ അപ്‌ലോഡ് ചെയ്യുന്നതിന് മുമ്പ് YouTube Music-ൽ ലോഗിൻ ചെയ്യുക.</string>
     <string name="upload_unsupported_type">YouTube Music ഈ ഫയൽ ഫോർമാറ്റ് പിന്തുണയ്ക്കുന്നില്ല. അപ്‌ലോഡ് ചെയ്യുന്നതിന് മുമ്പ് MP3, M4A, WMA, FLAC അല്ലെങ്കിൽ OGG ആക്കി മാറ്റുക. Ogg Opus ഫയലുകളും (.opus) പിന്തുണയ്ക്കുന്നു.</string>
     <string name="upload_empty_file">തിരഞ്ഞെടുത്ത ഫയൽ ശൂന്യമാണ് അല്ലെങ്കിൽ അതിന്റെ വലുപ്പം ലഭ്യമല്ല.</string>

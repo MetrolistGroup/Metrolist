@@ -101,8 +101,6 @@
     <string name="lyrics_offset_increase">+%1$d මිලි තත්පර</string>
     <string name="milliseconds_unit">මිලි තත්පර</string>
     <string name="playlist_add_progress">සිංදු %2$d න් %1$d ක් සකසා ඇත</string>
-    <string name="playlist_add_stopped">සිංදු %1$d ක් එක් කර ඇත හෝ දැනටමත් තිබේ; සිංදු %2$d ක් එක් වූ බව තවම තහවුරු වී නැත. එක් කළ සිංදු රඳවාගෙන ඇත.</string>
-    <string name="playlist_add_uncertain">අවසන් ඉල්ලීම සාර්ථක වී තිබිය හැක. නැවත උත්සාහ කිරීමට පෙර ධාවන ලැයිස්තුව පරීක්ෂා කරන්න.</string>
     <string name="upload_sign_in_required">සිංදු උඩුගත කිරීමට පෙර YouTube Music වෙත පිවිසෙන්න.</string>
     <string name="upload_unsupported_type">YouTube Music මෙම ගොනු ආකෘතියට සහාය නොදක්වයි. උඩුගත කිරීමට පෙර එය MP3, M4A, WMA, FLAC හෝ OGG බවට පරිවර්තනය කරන්න. Ogg Opus ගොනුවලටද (.opus) සහාය දක්වයි.</string>
     <string name="upload_empty_file">තෝරාගත් ගොනුව හිස් ය හෝ එහි ප්‍රමාණය ලබාගත නොහැක.</string>

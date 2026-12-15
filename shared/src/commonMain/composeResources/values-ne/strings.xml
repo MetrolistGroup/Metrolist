@@ -973,8 +973,6 @@
     <string name="lyrics_offset_increase">+%1$d मिलिसेकेन्ड</string>
     <string name="milliseconds_unit">मिलिसेकेन्ड</string>
     <string name="playlist_add_progress">%2$d मध्ये %1$d गीतहरू प्रशोधन गरियो</string>
-    <string name="playlist_add_stopped">%1$d गीतहरू थपिएका छन् वा पहिले नै छन्; %2$d गीतहरू थपिएको पुष्टि हुन बाँकी छ। थपिएका गीतहरू राखिएका छन्।</string>
-    <string name="playlist_add_uncertain">पछिल्लो अनुरोध सफल भएको हुन सक्छ। फेरि प्रयास गर्नुअघि प्लेलिस्ट जाँच्नुहोस्।</string>
     <string name="upload_sign_in_required">गीतहरू अपलोड गर्नुअघि YouTube Music मा लगइन गर्नुहोस्।</string>
     <string name="upload_unsupported_type">YouTube Music ले यो फाइल ढाँचा समर्थन गर्दैन। अपलोड गर्नुअघि यसलाई MP3, M4A, WMA, FLAC वा OGG मा रूपान्तरण गर्नुहोस्। Ogg Opus फाइलहरू (.opus) पनि अपलोड गर्न मिल्छ।</string>
     <string name="upload_empty_file">चयन गरिएको फाइल खाली छ वा यसको आकार उपलब्ध छैन।</string>

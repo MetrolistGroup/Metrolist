@@ -382,8 +382,6 @@
     <string name="lyrics_offset_increase">+%1$d مللي ثانية</string>
     <string name="milliseconds_unit">مللي ثانية</string>
     <string name="playlist_add_progress">تمت معالجة %1$d من أصل %2$d مقطع</string>
-    <string name="playlist_add_stopped">أُضيف %1$d مقطع أو كان موجودًا بالفعل. لا تزال إضافة %2$d مقطع غير مؤكدة. تم الاحتفاظ بالمقاطع التي أُضيفت.</string>
-    <string name="playlist_add_uncertain">قد يكون الطلب الأخير قد نجح. تحقّق من قائمة الأغاني قبل إعادة المحاولة.</string>
     <string name="upload_sign_in_required">سجّل الدخول إلى YouTube Music قبل رفع الأغاني.</string>
     <string name="upload_unsupported_type">لا يدعم YouTube Music صيغة الملف هذه. حوّل الملف إلى MP3 أو M4A أو WMA أو FLAC أو OGG قبل رفعه. ملفات Ogg Opus (.opus) مدعومة أيضًا.</string>
     <string name="upload_empty_file">الملف المحدد فارغ أو لا يمكن معرفة حجمه.</string>

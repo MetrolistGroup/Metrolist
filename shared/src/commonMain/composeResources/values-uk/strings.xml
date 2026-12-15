@@ -290,8 +290,6 @@
     <string name="lyrics_offset_increase">+%1$d мс</string>
     <string name="milliseconds_unit">мс</string>
     <string name="playlist_add_progress">Оброблено %1$d з %2$d композицій</string>
-    <string name="playlist_add_stopped">Додано або вже було треків: %1$d. Залишилося непідтверджених треків: %2$d. Додані треки збережено.</string>
-    <string name="playlist_add_uncertain">Останній запит міг завершитися успішно. Перевірте плейлист перед повторною спробою.</string>
     <string name="upload_sign_in_required">Увійдіть у YouTube Music, перш ніж завантажувати музику.</string>
     <string name="upload_unsupported_type">YouTube Music не підтримує цей формат файлу. Перед вивантаженням перетворіть його на MP3, M4A, WMA, FLAC або OGG. Файли Ogg Opus (.opus) також підтримуються.</string>
     <string name="upload_empty_file">Вибраний файл порожній або його розмір недоступний.</string>

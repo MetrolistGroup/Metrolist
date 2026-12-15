@@ -236,8 +236,6 @@
     <string name="lyrics_offset_increase">+%1$d মিলিসেকেন্ড</string>
     <string name="milliseconds_unit">মিলিসেকেন্ড</string>
     <string name="playlist_add_progress">%2$dটি গানের মধ্যে %1$dটি প্রক্রিয়া করা হয়েছে</string>
-    <string name="playlist_add_stopped">%1$dটি গান যোগ করা হয়েছে বা আগে থেকেই আছে; %2$dটি গান যোগ হয়েছে কি না তা এখনও নিশ্চিত নয়। যোগ করা গানগুলি রাখা হয়েছে।</string>
-    <string name="playlist_add_uncertain">শেষ অনুরোধটি সফল হয়ে থাকতে পারে। আবার চেষ্টা করার আগে প্লেলিস্টটি দেখে নিন।</string>
     <string name="upload_sign_in_required">গান আপলোড করার আগে YouTube Music-এ সাইন ইন করুন।</string>
     <string name="upload_unsupported_type">YouTube Music এই ফাইল ফরম্যাট সমর্থন করে না। আপলোডের আগে MP3, M4A, WMA, FLAC বা OGG-তে রূপান্তর করুন। Ogg Opus ফাইলও (.opus) সমর্থিত।</string>
     <string name="upload_empty_file">নির্বাচিত ফাইলটি খালি অথবা এর আকার জানা যাচ্ছে না।</string>

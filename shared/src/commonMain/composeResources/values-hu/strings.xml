@@ -276,8 +276,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">%1$d / %2$d dal feldolgozva</string>
-    <string name="playlist_add_stopped">%1$d dal hozzáadva vagy már szerepel a listán; %2$d dal hozzáadása még nincs megerősítve. A sikeresen hozzáadott dalok megmaradtak.</string>
-    <string name="playlist_add_uncertain">Lehet, hogy az utolsó kérés sikeres volt. Újrapróbálkozás előtt ellenőrizd a lejátszási listát.</string>
     <string name="upload_sign_in_required">Dalok feltöltése előtt jelentkezz be a YouTube Musicba.</string>
     <string name="upload_unsupported_type">A YouTube Music nem támogatja ezt a fájlformátumot. Feltöltés előtt alakítsd át MP3, M4A, WMA, FLAC vagy OGG formátumra. Az Ogg Opus-fájlok (.opus) is támogatottak.</string>
     <string name="upload_empty_file">A kiválasztott fájl üres, vagy a mérete nem érhető el.</string>

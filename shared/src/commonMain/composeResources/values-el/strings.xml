@@ -272,8 +272,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">Έγινε επεξεργασία %1$d από %2$d τραγούδια</string>
-    <string name="playlist_add_stopped">%1$d τραγούδια προστέθηκαν ή υπήρχαν ήδη· η προσθήκη %2$d τραγουδιών παραμένει ανεπιβεβαίωτη. Τα τραγούδια που προστέθηκαν διατηρήθηκαν.</string>
-    <string name="playlist_add_uncertain">Το τελευταίο αίτημα μπορεί να πέτυχε. Ελέγξτε τη λίστα πριν δοκιμάσετε ξανά.</string>
     <string name="upload_sign_in_required">Συνδεθείτε στο YouTube Music πριν ανεβάσετε τραγούδια.</string>
     <string name="upload_unsupported_type">Το YouTube Music δεν υποστηρίζει αυτή τη μορφή αρχείου. Μετατρέψτε το αρχείο σε MP3, M4A, WMA, FLAC ή OGG πριν το ανεβάσετε. Υποστηρίζονται επίσης αρχεία Ogg Opus (.opus).</string>
     <string name="upload_empty_file">Το επιλεγμένο αρχείο είναι κενό ή το μέγεθός του δεν είναι διαθέσιμο.</string>

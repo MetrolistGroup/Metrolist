@@ -1889,8 +1889,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">Käsiteltiin %1$d/%2$d kappaletta</string>
-    <string name="playlist_add_stopped">%1$d kappaletta lisättiin tai oli jo soittolistalla. Vielä %2$d kappaleen lisäys on vahvistamatta. Onnistuneet lisäykset säilytettiin.</string>
-    <string name="playlist_add_uncertain">Viimeisin pyyntö saattoi onnistua. Tarkista soittolista ennen kuin yrität uudelleen.</string>
     <string name="upload_sign_in_required">Kirjaudu sisään YouTube Musiciin ennen kappaleiden lähettämistä.</string>
     <string name="upload_unsupported_type">YouTube Music ei tue tätä tiedostomuotoa. Muunna tiedosto MP3-, M4A-, WMA-, FLAC- tai OGG-muotoon ennen lähettämistä. Myös Ogg Opus -tiedostoja (.opus) tuetaan.</string>
     <string name="upload_empty_file">Valittu tiedosto on tyhjä tai sen kokoa ei tiedetä.</string>

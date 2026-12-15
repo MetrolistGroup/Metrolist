@@ -729,8 +729,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">Spracované skladby: %1$d z %2$d</string>
-    <string name="playlist_add_stopped">Počet pridaných alebo už prítomných skladieb: %1$d. Počet nepotvrdených skladieb: %2$d. Úspešne pridané skladby sa zachovali.</string>
-    <string name="playlist_add_uncertain">Posledná požiadavka mohla byť úspešná. Pred ďalším pokusom skontrolujte playlist.</string>
     <string name="upload_sign_in_required">Pred nahrávaním piesní sa prihláste do YouTube Music.</string>
     <string name="upload_unsupported_type">YouTube Music nepodporuje tento formát súboru. Pred nahraním ho skonvertujte do formátu MP3, M4A, WMA, FLAC alebo OGG. Podporované sú aj súbory Ogg Opus (.opus).</string>
     <string name="upload_empty_file">Vybraný súbor je prázdny alebo jeho veľkosť nie je dostupná.</string>

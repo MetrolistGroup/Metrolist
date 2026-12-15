@@ -1120,8 +1120,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">%1$d van %2$d nummers verwerkt</string>
-    <string name="playlist_add_stopped">%1$d nummers toegevoegd of al aanwezig; het toevoegen van %2$d nummers is nog niet bevestigd. Toegevoegde nummers zijn behouden.</string>
-    <string name="playlist_add_uncertain">Het laatste verzoek is mogelijk geslaagd. Controleer de afspeellijst voordat je het opnieuw probeert.</string>
     <string name="upload_sign_in_required">Log in bij YouTube Music voordat je nummers uploadt.</string>
     <string name="upload_unsupported_type">YouTube Music ondersteunt deze bestandsindeling niet. Zet het bestand vóór het uploaden om naar MP3, M4A, WMA, FLAC of OGG. Ogg Opus-bestanden (.opus) worden ook ondersteund.</string>
     <string name="upload_empty_file">Het geselecteerde bestand is leeg of de grootte is niet beschikbaar.</string>

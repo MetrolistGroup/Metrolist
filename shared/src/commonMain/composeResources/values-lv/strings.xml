@@ -101,8 +101,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">Apstrādātie ieraksti: %1$d no %2$d</string>
-    <string name="playlist_add_stopped">Pievienotas vai jau sarakstā esošas dziesmas: %1$d; dziesmas, kuru pievienošana vēl nav apstiprināta: %2$d. Pievienotās dziesmas ir saglabātas.</string>
-    <string name="playlist_add_uncertain">Pēdējais pieprasījums, iespējams, bija veiksmīgs. Pirms mēģini vēlreiz, pārbaudi atskaņošanas sarakstu.</string>
     <string name="upload_sign_in_required">Pirms dziesmu augšupielādes pieraksties pakalpojumā YouTube Music.</string>
     <string name="upload_unsupported_type">YouTube Music neatbalsta šo faila formātu. Pirms augšupielādes pārveido failu MP3, M4A, WMA, FLAC vai OGG formātā. Tiek atbalstīti arī Ogg Opus faili (.opus).</string>
     <string name="upload_empty_file">Atlasītais fails ir tukšs vai tā izmērs nav pieejams.</string>

@@ -2318,8 +2318,6 @@
     <string name="lyrics_offset_in_sync">Sinkron</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">Wis mrosès %1$d saka %2$d trek</string>
-    <string name="playlist_add_stopped">%1$d trek wis rampung utawa wis ana. %2$d trek durung dikonfirmasi. Trek sing wis ditambahaké tetep disimpen.</string>
-    <string name="playlist_add_uncertain">Panjaluk pungkasan bisa waé wis kasil. Priksa dhaptar lagu sadurungé nyoba manèh.</string>
     <string name="upload_sign_in_required">Mlebua menyang YouTube Music sadurungé ngunggah lagu.</string>
     <string name="upload_unsupported_type">YouTube Music ora ndhukung format berkas iki. Owahi dadi MP3, M4A, WMA, FLAC, utawa OGG sadurungé diunggah. Berkas Ogg Opus (.opus) uga didhukung.</string>
     <string name="upload_empty_file">Berkas sing dipilih kosong utawa ukurané ora dingertèni.</string>

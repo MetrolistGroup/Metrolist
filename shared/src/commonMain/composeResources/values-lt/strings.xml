@@ -103,8 +103,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">Apdorota kūrinių: %1$d iš %2$d</string>
-    <string name="playlist_add_stopped">Pridėta arba jau buvo kūrinių: %1$d. Dar nepatvirtintų kūrinių: %2$d. Sėkmingai pridėti kūriniai išsaugoti.</string>
-    <string name="playlist_add_uncertain">Paskutinė užklausa galėjo būti sėkminga. Prieš bandydami dar kartą, patikrinkite grojaraštį.</string>
     <string name="upload_sign_in_required">Prieš įkeldami dainas, prisijunkite prie „YouTube Music“.</string>
     <string name="upload_unsupported_type">„YouTube Music“ nepalaiko šio failo formato. Prieš įkeldami konvertuokite failą į MP3, M4A, WMA, FLAC arba OGG formatą. Taip pat palaikomi „Ogg Opus“ failai (.opus).</string>
     <string name="upload_empty_file">Pasirinktas failas tuščias arba jo dydis nežinomas.</string>

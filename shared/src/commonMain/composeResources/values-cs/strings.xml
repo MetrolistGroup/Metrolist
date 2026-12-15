@@ -2025,8 +2025,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">Zpracováno %1$d z %2$d skladeb</string>
-    <string name="playlist_add_stopped">Přidáno nebo již přítomno: %1$d skladeb; přidání %2$d skladeb zůstává nepotvrzené. Úspěšně přidané skladby byly zachovány.</string>
-    <string name="playlist_add_uncertain">Poslední požadavek mohl být úspěšný. Než to zkusíte znovu, zkontrolujte playlist.</string>
     <string name="upload_sign_in_required">Před nahráváním skladeb se přihlaste do YouTube Music.</string>
     <string name="upload_unsupported_type">YouTube Music tento typ souboru nepodporuje. Převeďte jej na mp3, m4a, wma, flac nebo ogg. Ogg opus soubory (.opus) jsou taktéž podporovány.</string>
     <string name="upload_empty_file">Vybraný soubor je prázdný nebo jeho velikost není dostupná.</string>
