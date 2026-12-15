@@ -659,6 +659,13 @@ internal fun MobilePlaylistScreen(
                 }
             }
 
+            fun withPlaybackSongs(action: (List<SongItem>) -> Unit) {
+                val generation = playbackController.reserveExplicitPlaybackGeneration()
+                withOrderedSongs { ordered ->
+                    if (playbackController.explicitPlaybackGeneration == generation) action(ordered)
+                }
+            }
+
             val playlist =
                 remember(data, fallbackTitle, songs, customThumbnail) {
                     val header =
@@ -860,13 +867,13 @@ internal fun MobilePlaylistScreen(
                 onSearchQueryChange = { selectionQuery = it },
                 text = playlistContentText(),
                 onPlayAll = {
-                    withOrderedSongs { ordered ->
+                    withPlaybackSongs { ordered ->
                         val queue = ordered.filterForPlaylistSearch(selectionQuery)
                         queue.firstOrNull { !it.isUnavailable }?.let { playbackController.play(it, queue) }
                     }
                 },
                 onShuffle = {
-                    withOrderedSongs { ordered ->
+                    withPlaybackSongs { ordered ->
                         playbackController.shuffleQueue(ordered.filterForPlaylistSearch(selectionQuery))
                     }
                 },
@@ -876,7 +883,7 @@ internal fun MobilePlaylistScreen(
                     if (selection.active) {
                         selection.toggle(displayedRows[index].second)
                     } else {
-                        withOrderedSongs { queue ->
+                        withPlaybackSongs { queue ->
                             val target = queue.indexOfPlaylistOccurrence(song)
                             if (target >= 0) playbackController.playQueue(queue, target)
                         }

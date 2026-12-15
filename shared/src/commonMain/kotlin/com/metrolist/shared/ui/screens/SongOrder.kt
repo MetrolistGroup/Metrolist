@@ -10,6 +10,7 @@ import com.metrolist.shared.model.PlaylistSongSort
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.SortDirection
 import com.metrolist.shared.model.indexOfPlaylistOccurrence
+import com.metrolist.shared.ui.playback.LocalPlaybackController
 
 internal class SongOrder(
     val songs: List<SongItem>?,
@@ -48,10 +49,11 @@ internal fun rememberSongOrder(
     query: String,
     selecting: Boolean,
 ): SongOrder {
+    val playback = LocalPlaybackController.current
     var previous by remember(id) { mutableStateOf<Pair<List<SongItem>, List<SongItem>>?>(null) }
     // Only the latest tap for this view can run when the history query finishes.
     val pending =
-        remember(id, source, sort, direction, query, selecting) {
+        remember(playback, id, source, sort, direction, query, selecting) {
             mutableStateOf<((List<SongItem>) -> Unit)?>(null)
         }
     if (sorted != null) {
@@ -65,7 +67,14 @@ internal fun rememberSongOrder(
     val visible = sorted ?: previous?.let { (oldSource, oldOrder) -> if (source == oldSource) oldOrder else source }
     return remember(visible, sorted, pending) {
         SongOrder(visible) { action ->
-            if (sorted == null) pending.value = action else action(sorted)
+            if (sorted == null) {
+                val generation = playback.reserveExplicitPlaybackGeneration()
+                pending.value = { queue ->
+                    if (playback.explicitPlaybackGeneration == generation) action(queue)
+                }
+            } else {
+                action(sorted)
+            }
         }
     }
 }

@@ -500,10 +500,13 @@ fun AutoPlaylistScreen(
             action(preparedSongs)
             return
         }
+        val generation = playerConnection?.reserveExplicitPlaybackGeneration() ?: return
         scope.launch {
             val values = if (ready) input.playbackValues else SongMetadataState.playbackValuesSnapshot(input.playlistSort)
             val queue = prepareAutoPlaylistSongs(input.copy(playbackValues = values))
-            if (playbackRequestGeneration == requestGeneration) action(queue)
+            if (playbackRequestGeneration == requestGeneration && playerConnection.explicitPlaybackGeneration == generation) {
+                action(queue)
+            }
         }
     }
 
@@ -1232,9 +1235,14 @@ fun AutoPlaylistScreen(
             if (isPlayback) playbackRequestGeneration++
             if (currentType == "cached") {
                 val requestGeneration = playbackRequestGeneration
+                val generation = if (isPlayback) playerConnection?.reserveExplicitPlaybackGeneration() ?: return else null
                 scope.launch {
                     val queue = orderedCachedSongs()
-                    if (isPlayback && playbackRequestGeneration != requestGeneration) return@launch
+                    if (isPlayback &&
+                        (playbackRequestGeneration != requestGeneration || playerConnection?.explicitPlaybackGeneration != generation)
+                    ) {
+                        return@launch
+                    }
                     if (queue.isNotEmpty()) action(queue)
                 }
             } else {

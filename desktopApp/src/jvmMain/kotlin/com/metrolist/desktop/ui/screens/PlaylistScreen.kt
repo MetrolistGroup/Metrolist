@@ -446,7 +446,7 @@ fun PlaylistScreen(
         if (!playbackScope.isActive || navigator.state.currentRoute != route) return
         val request = Any()
         latestPlaylistPlayback.value = request
-        val generation = PlayerState.explicitPlaybackGeneration
+        val generation = PlayerState.reserveExplicitPlaybackGeneration()
         val navigationChange = navigator.state.containers.change
         PlaylistAlbumState.withCompletePlaylist { all ->
             playbackScope.launch {
