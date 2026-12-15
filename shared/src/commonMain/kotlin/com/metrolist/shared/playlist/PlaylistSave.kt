@@ -215,51 +215,59 @@ class PlaylistSave(
         val pending = if (online && entity != null && stored.isNotEmpty()) pendingSongIds(entity.id) else emptySet()
         val known = if (online) pending else stored
         val counts = if (online) withTimeout(60.seconds) { repository.playlistSongCounts(checkNotNull(remote)) } else emptyMap()
-        val requested = mutableSetOf<String>()
+        val requested = mutableMapOf<String, Addition>()
+        var confirmed = 0
         val songs = mutableListOf<SongItem>()
         var processed = 0
         for (addition in chunk) {
             val id = addition.song.id
-            val awaitingSync = id in pending && (counts[id] ?: 0) == 0
-            if (addition.duplicate && (offline || awaitingSync)) {
-                // Sending a duplicate before the pending original syncs would collapse both copies into one.
+            val count = counts[id] ?: 0
+            val awaitingSync = id in pending && count == 0
+            // Verify uncertain writes online and wait for pending originals before sending repeats.
+            if ((offline && addition.occurrence != null) || (addition.duplicate && (offline || awaitingSync))) {
                 check(processed > 0) { "Playlist edit requires online sync" }
                 break
             }
             // Start the next request at the repeated ID so YouTube receives each copy in order.
             if (online && id in requested) break
             processed++
-            if (!addition.duplicate && id in known) continue
-            if (online) {
-                val count = counts[id] ?: 0
-                val occurrence = addition.occurrence ?: if (addition.duplicate) count + 1 else 1
-                addition.occurrence = occurrence
-                if (count >= occurrence) continue
-                requested += id
+            val attempted = addition.occurrence
+            if (attempted != null && count >= attempted) {
+                confirmed++
+                continue
             }
+            if (!addition.duplicate && (id in known || count > 0)) continue
+            if (online) requested[id] = addition
             songs += addition.song
         }
-        if (songs.isEmpty()) {
+        if (songs.isEmpty() && confirmed == 0) {
             job.next += processed
             return
         }
         progress.checkCancelled()
         if (remote != null) repository.checkPlaylistSession(session)
         if (online) {
-            withTimeout(60.seconds) {
-                repository.addToPlaylist(checkNotNull(remote), songs.map { it.id }, session = session).getOrThrow()
+            if (requested.isNotEmpty()) {
+                withTimeout(60.seconds) {
+                    for ((id, addition) in requested) {
+                        if (addition.occurrence == null) addition.occurrence = (counts[id] ?: 0) + 1
+                    }
+                    repository.addToPlaylist(checkNotNull(remote), requested.keys.toList(), session = session).getOrThrow()
+                }
             }
             // YouTube has committed this chunk. A failed cache update must never resend it.
             job.next += processed
-            job.added += songs.size
+            job.added += songs.size + confirmed
             job.refreshId = entity?.id
         }
+        var refreshed = false
         try {
             if (entity != null) {
-                // A stale local row would become a second copy if we appended the restored song.
-                if (online && songs.any { it.id in stored && (counts[it.id] ?: 0) == 0 }) {
+                // Appending cannot restore missed writes in order or replace stale local rows.
+                if (confirmed > 0 || (online && songs.any { it.id in stored && (counts[it.id] ?: 0) == 0 })) {
                     repository.checkPlaylistSession(session)
                     database.refreshStoredPlaylist(repository, entity.id)
+                    refreshed = true
                 } else {
                     appendPlaylistSongs(database, entity.id, songs, pendingKey)
                 }
@@ -271,7 +279,7 @@ class PlaylistSave(
                 if (offline) job.pending = true
             }
         } finally {
-            PlaylistChanges.notifyChanged(remote ?: target.id)
+            if (!refreshed) PlaylistChanges.notifyChanged(remote ?: target.id)
         }
     }
 }
