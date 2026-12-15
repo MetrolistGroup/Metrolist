@@ -2218,7 +2218,7 @@
     <string name="ai_model_same_as_translation">Та же, что и модель для перевода</string>
     <string name="ai_model_search">Поиск по моделям</string>
     <string name="ai_model_custom_id">Указать свой ID модели</string>
-    <string name="ai_model_price">%1$s за ввод / %2$s за вывод (1 млн токенов)</string>
+    <string name="ai_model_price">%1$s вход / %2$s выход за 1 млн токенов</string>
     <string name="ai_model_free">Бесплатно</string>
     <string name="ai_model_speed">~%1$s токенов/с</string>
     <string name="ai_model_load_failed">Не удалось загрузить модели</string>
@@ -2963,7 +2963,7 @@
     <string name="sleep_timer_mode_at">в</string>
     <string name="sleep_timer_end_of_playlist">Конец плейлиста</string>
     <string name="sleep_timer_finish_song">Доиграть текущий трек</string>
-    <string name="sleep_timer_finish_song_description">Продолжать воспроизведение до окончания трека</string>
+    <string name="sleep_timer_finish_song_description">Продолжать воспроизведение до окончания текущего трека</string>
     <string name="sleep_timer_fade">Плавное затухание</string>
     <string name="sleep_timer_fade_description">Снижать громкость в течение последней минуты</string>
     <string name="sleep_timer_stops_at">Остановится в %1$s</string>
@@ -2987,4 +2987,11 @@
     <string name="login_webview2_unavailable">Не удалось открыть окно входа, поскольку Microsoft Edge WebView2 не установлен или заблокирован на этом компьютере. Войдите с помощью токена.</string>
     <string name="spotify_import_create_new_local_playlist">Создать новый локальный плейлист</string>
     <string name="switch_to_video">Переключить на видео</string>
+    <string name="skip_all">Пропустить все</string>
+    <string name="copy_error">Копировать ошибку</string>
+    <string name="playlist_save_stopped">Добавление в плейлист «%1$s» остановлено. Повторите, чтобы завершить.</string>
+    <string name="playlist_cache_failed">Сохранено в плейлисте «%1$s» на YouTube. Повторите, чтобы обновить данные на этом устройстве.</string>
+    <string name="playlist_save_failed">Не удалось добавить в плейлист «%1$s»</string>
+    <string name="playlist_save_pending">Сохранено в плейлисте «%1$s». Синхронизируется при подключении к сети.</string>
+    <string name="playlist_save_skipped">Дубликаты в плейлисте «%1$s» пропущены</string>
 </resources>
