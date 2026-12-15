@@ -6,19 +6,19 @@
     <string name="albums">Альбомы</string>
     <string name="playlists">Плэй-лісты</string>
     <plurals name="n_selected">
-        <item quantity="one">%1$d абрана</item>
-        <item quantity="few">%1$d абраны</item>
-        <item quantity="many">%1$d абрана</item>
+        <item quantity="one">Выбрана: %1$d</item>
+        <item quantity="few">Выбрана: %1$d</item>
+        <item quantity="many">Выбрана: %1$d</item>
         <item quantity="other">%1$d абрана</item>
     </plurals>
-    <string name="history">Гісторыя</string>
+    <string name="history">Гісторыя праслухоўвання</string>
     <string name="mood_and_genres">Настроі і жанры</string>
     <string name="account">Уліковы запіс</string>
     <string name="quick_picks">Хуткі выбар</string>
     <string name="today">Сёння</string>
     <string name="yesterday">Учора</string>
     <string name="this_week">На гэтым тыдні</string>
-    <string name="last_week">На тым тыдні</string>
+    <string name="last_week">На мінулым тыдні</string>
     <string name="search">Пошук</string>
     <string name="filter_all">Усе</string>
     <string name="filter_videos">Відэа</string>
@@ -38,34 +38,34 @@
     <string name="action_download">Спампаваць</string>
     <string name="remove_download">Выдаліць са спамповак</string>
     <string name="add_to_playlist">Дадаць у плэй-ліст</string>
-    <string name="view_artist">Перайсці да выканаўца</string>
+    <string name="view_artist">Перайсці да выканаўцы</string>
     <string name="view_album">Перайсці да альбома</string>
     <string name="refetch">Абнавіць</string>
     <string name="share">Абагуліць</string>
     <string name="delete">Выдаліць</string>
     <string name="search_online">Шукаць у сетцы</string>
-    <string name="sort_by_create_date">Нядаўна дададзена</string>
+    <string name="sort_by_create_date">Дата дадання</string>
     <string name="sort_by_name">Назва</string>
     <string name="sort_by_year">Год</string>
     <string name="media_id">Ідэнтыфікатар медыя</string>
     <string name="mime_type">Тып MIME</string>
     <string name="codecs">Кодэкі</string>
-    <string name="bitrate">Хуткасць</string>
+    <string name="bitrate">Бітрэйт</string>
     <string name="sample_rate">Частата дыскрэтызацыі</string>
     <string name="loudness">Гучнасць</string>
     <string name="volume">Узровень гучнасці</string>
     <string name="file_size">Памер файла</string>
     <string name="unknown">Невядомы</string>
-    <string name="copied">Скапіявана</string>
+    <string name="copied">Скапіявана ў буфер абмену</string>
     <string name="edit_lyrics">Змяніць тэкст песні</string>
     <string name="search_lyrics">Пошук тэксту песні</string>
     <string name="edit_song">Змяніць песню</string>
     <string name="song_title">Назва песні</string>
-    <string name="song_artists">Выканаўца песні</string>
+    <string name="song_artists">Выканаўцы песні</string>
     <string name="save">Захаваць</string>
-    <string name="edit_playlist">Змяніць плей-ліст</string>
-    <string name="create_playlist">Стварыць плей-ліст</string>
-    <string name="error_playlist_name_empty">Плей-ліст павінен мець назву.</string>
+    <string name="edit_playlist">Змяніць плэй-ліст</string>
+    <string name="create_playlist">Стварыць плэй-ліст</string>
+    <string name="error_playlist_name_empty">Плэй-ліст павінен мець назву.</string>
     <plurals name="n_artist">
         <item quantity="one">%1$d выканаўца</item>
         <item quantity="few">%1$d выканаўцы</item>
@@ -110,12 +110,12 @@
     <string name="audio_quality_auto">Аўта</string>
     <string name="audio_quality_high">Высокая</string>
     <string name="audio_quality_low">Нізкая</string>
-    <string name="persistent_queue">Сталая чарга</string>
+    <string name="persistent_queue">Аднаўляць чаргу пры запуску</string>
     <string name="skip_silence">Прапусціць цішыню</string>
     <string name="audio_normalization">Нармалізацыя аўдыя</string>
     <string name="storage">Сховішча</string>
-    <string name="image_cache">Кеш выяў</string>
-    <string name="song_cache">Кеш песень</string>
+    <string name="image_cache">Кэш выяў</string>
+    <string name="song_cache">Кэш песень</string>
     <string name="unlimited">Безліміт</string>
     <string name="clear_all_downloads">Ачысціць усе спампоўкі</string>
     <string name="max_image_cache_size">Максімальны памер кэшу выяў</string>
@@ -134,7 +134,7 @@
     <string name="about">Аб праграме</string>
     <string name="settings_content_title">Змесціва</string>
     <string name="appearance_title">Выгляд</string>
-    <string name="app_font_system">Прытрымлівацца сістэмнай</string>
+    <string name="app_font_system">Як у сістэме</string>
     <string name="appearance_default_open_tab">Прадвызначаная ўкладка</string>
     <string name="player_settings_title">Прайгравальнік ды аўдыя</string>
     <string name="lyrics_text_position_left">Па левым краі</string>
@@ -143,25 +143,25 @@
     <string name="privacy_settings_title">Прыватнасць</string>
     <string name="sentry_reporting">Справаздачы пра збоі і прадукцыйнасць</string>
     <string name="sentry_reporting_desc">Адпраўляе ў Sentry збоі, памылкі, даныя пра прадукцыйнасць і звесткі пра прайграванне, напрыклад інфармацыю пра трэк. Выдаляе ўліковыя даныя.</string>
-    <string name="backup_restore_title">Рэзервовае капіраванне ды аднаўленне</string>
-    <string name="import_playlist">Імпартаваць плей-ліст</string>
-    <string name="playlist_name">Назва плей-ліста</string>
+    <string name="backup_restore_title">Рэзервовае капіраванне і імпарт</string>
+    <string name="import_playlist">Імпартаваць плэй-ліст</string>
+    <string name="playlist_name">Назва плэй-ліста</string>
     <string name="equalizer">Эквалайзер</string>
     <string name="lyrics_timing_unsynced">Несінхранізаваны тэкст</string>
     <string name="lyrics_timing_line_synced">Тэкст, сінхранізаваны па радках</string>
-    <string name="lyrics_timing_word_synced">Тэкст, сінхранізаваны па словах</string>
+    <string name="lyrics_timing_word_synced">Тэкст, сінхранізаваны па складах</string>
     <string name="artist">Выканаўца</string>
     <string name="widget_music_player">Музычны прайгравальнік</string>
     <string name="downloading">Спампоўка</string>
     <string name="radio">Радыё</string>
-    <string name="imported_playlist">Імпартаваны плей-ліст</string>
+    <string name="imported_playlist">Імпартаваны плэй-ліст</string>
     <string name="bitrate_value">%1$d кбіт/с</string>
     <string name="sample_rate_value">%1$d Гц</string>
-    <string name="import_error_unsupported_playlist_entries">Гэты плэйліст змяшчае лакальныя файлы або прамыя спасылкі, да якіх Android не мае доступу. Імпартуйце плэйліст са спасылкамі YouTube або выберыце лакальныя файлы на камп’ютары.</string>
-    <string name="import_error_local_files_require_local_playlist">Лакальныя аўдыяфайлы можна імпартаваць толькі ў лакальны плэйліст.</string>
-    <string name="import_error_file_read_failed">Не ўдалося прачытаць файл плэйліста. Выберыце яго яшчэ раз і дайце доступ да файла.</string>
+    <string name="import_error_unsupported_playlist_entries">Гэты плэй-ліст змяшчае лакальныя файлы або прамыя спасылкі, да якіх Android не мае доступу. Імпартуйце плэй-ліст са спасылкамі YouTube або выберыце лакальныя файлы на камп’ютары.</string>
+    <string name="import_error_local_files_require_local_playlist">Лакальныя аўдыяфайлы можна імпартаваць толькі ў лакальны плэй-ліст.</string>
+    <string name="import_error_file_read_failed">Не ўдалося прачытаць файл плэй-ліста. Выберыце яго яшчэ раз і дайце доступ да файла.</string>
     <string name="startup_error_title">Памылка запуску Metrolist</string>
-    <string name="lyrics_show_translations">Паказаць пераклады</string>
+    <string name="lyrics_show_translations">Пераклады</string>
     <string name="artist_latest_release">Апошні рэліз</string>
     <string name="top_tracks">Найлепшыя трэкі</string>
     <string name="subscribers">Падпісчыкі</string>
@@ -172,11 +172,11 @@
         <item quantity="other">%1$d песень</item>
     </plurals>
     <string name="enable_animated_covers_desc">Паказваць аніміраваныя вокладкі са Spotify і Apple Music, калі яны даступныя. Выкарыстоўвае больш памяці і мабільных даных.</string>
-    <string name="animated_cover_resolution">Аніміраваныя вокладкі ў якасці</string>
+    <string name="animated_cover_resolution">Якасць анімаваных вокладак</string>
     <string name="animated_cover_resolution_desc">Кліпы з адным варыянтам раздзяляльнасці выкарыстоўваюць зыходную раздзяляльнасць</string>
-    <string name="animated_cover_resolution_low">Нізкі (360p)</string>
-    <string name="animated_cover_resolution_medium">Сярэдні (720p)</string>
-    <string name="animated_cover_resolution_high">Высокі (1080p)</string>
+    <string name="animated_cover_resolution_low">Нізкая (360p)</string>
+    <string name="animated_cover_resolution_medium">Сярэдняя (720p)</string>
+    <string name="animated_cover_resolution_high">Высокая (1080p)</string>
     <string name="animated_cover_resolution_original">Арыгінал</string>
     <string name="apple_music_artist_images_title">Выявы выканаўцаў Apple Music</string>
     <string name="apple_music_artist_images_description">Выкарыстоўвайце выявы профілю Apple Music у высокім разрозненні на старонках выканаўцаў</string>
@@ -185,14 +185,14 @@
     <string name="apple_music_artist_video_quality_title">Якасць відэа профілю выканаўцы</string>
     <string name="apple_music_artist_video_quality_description">Выберыце максімальную раздзяляльнасць для анімаваных відэа ў профілі выканаўцы</string>
     <string name="youtube_canvas_quality">Якасць палатна YouTube</string>
-    <string name="youtube_canvas_quality_desc">Раздзяленне музычных відэа YouTube, паказаных як фон палатна</string>
+    <string name="youtube_canvas_quality_desc">Раздзяляльнасць музычных відэа YouTube, якія выкарыстоўваюцца як фон палатна</string>
     <string name="youtube_canvas_mode">Прайграванне палатна YouTube</string>
     <string name="youtube_video_canvas">Відэапалатно YouTube</string>
     <string name="play_music_videos">Прайграваць музычныя відэа</string>
     <string name="video">Відэа</string>
     <string name="youtube_canvas_mode_short_clips">Кароткія кліпы</string>
     <string name="youtube_canvas_mode_full_video">Поўнае музычнае відэа</string>
-    <string name="enable_animated_covers">Уключыць аніміраваныя вокладкі</string>
+    <string name="enable_animated_covers">Анімаваныя вокладкі</string>
     <string name="canvas_content_order">Парадак змесціва Canvas</string>
     <string name="canvas_content_order_desc">Выберыце, якую крыніцу анімаваных выяў правяраць першай</string>
     <string name="canvas_source_youtube_music_video">Музычнае відэа YouTube</string>
@@ -205,8 +205,8 @@
     <string name="no_device_connected">Няма падключаных прылад</string>
     <string name="no_device_found">Прылады не знойдзены</string>
     <string name="no_compatible_devices">Сумяшчальныя прылады Google Cast, FCast, DLNA або Metrolist не знойдзены.</string>
-    <string name="show_player_cast_button">Паказваць кнопку трансляцыі</string>
-    <string name="show_player_video_button">Паказваць пераключальнік аўдыя і відэа</string>
+    <string name="show_player_cast_button">Кнопка трансляцыі</string>
+    <string name="show_player_video_button">Пераключальнік аўдыя і відэа</string>
     <string name="onboarding_language_lyrics_description">Выберыце мову праграмы і выгляд тэкстаў песень.</string>
     <string name="onboarding_playback_description">Выберыце, ці слухаць музыку на тэлевізарах і калонках.</string>
     <string name="ai_translation_enable">Перакладаць тэксты песень</string>
@@ -225,7 +225,7 @@
     <string name="hide_from_library_local">Схаваць лакальна</string>
     <string name="collection_sort_most_played">Найчасцей прайграваныя</string>
     <string name="artist_play_all">Прайграць усё</string>
-    <string name="remove_from_playlist">Выдаліць з плэйліста</string>
+    <string name="remove_from_playlist">Выдаліць з плэй-ліста</string>
     <string name="subscribed_to_artist">Падпіска на %1$s аформлена</string>
     <string name="subscribe">Падпісацца</string>
     <string name="unsubscribe">Адпісацца</string>
@@ -250,20 +250,20 @@
     <string name="lyrics_offset_decrease">−%1$d мс</string>
     <string name="lyrics_offset_increase">+%1$d мс</string>
     <string name="milliseconds_unit">мс</string>
-    <string name="playlist_add_progress">Апрацавана %1$d з %2$d песень</string>
-    <string name="playlist_add_stopped">Дададзена або ўжо прысутнічае %1$d песень; даданне %2$d песень застаецца непацверджаным. Дададзеныя песні захаваны.</string>
+    <string name="playlist_add_progress">Апрацавана трэкаў: %1$d з %2$d</string>
+    <string name="playlist_add_stopped">Трэкаў, якія дададзены або ўжо былі ў спісе: %1$d. Трэкаў без пацвярджэння: %2$d. Усе дададзеныя трэкі захаваны.</string>
     <string name="playlist_add_uncertain">Апошні запыт мог быць выкананы паспяхова. Праверце плэй-ліст перад паўторнай спробай.</string>
     <string name="upload_sign_in_required">Увайдзіце ў YouTube Music перад запампоўкай песень.</string>
-    <string name="upload_unsupported_type">Тып файла не падтрымліваецца. Выкарыстоўвайце mp3, m4a, wma, flac або ogg.</string>
+    <string name="upload_unsupported_type">YouTube Music не падтрымлівае гэты фармат файла. Перад запампоўваннем пераўтварыце файл у MP3, M4A, WMA, FLAC або OGG. Файлы Ogg Opus (.opus) таксама падтрымліваюцца.</string>
     <string name="upload_empty_file">Выбраны файл пусты або яго памер недаступны.</string>
     <string name="upload_too_large">Памер файлаў для запампоўкі ў YouTube Music павінен быць меншым за 300 МБ.</string>
     <string name="upload_http_error">Не ўдалося запампаваць файл (%1$d).</string>
     <string name="upload_already_exists">Гэтая песня ўжо ёсць у вашых запампоўках YouTube Music.</string>
     <string name="delete_upload">Выдаліць запампоўку</string>
     <string name="delete_upload_question">Выдаліць гэтую запампоўку з YouTube Music?</string>
-    <string name="like_all">Адзначыць ўсе як «Падабаецца»</string>
-    <string name="dislike_all">Прыбраць усе адзнакі «Падабаецца»</string>
-    <string name="import_error_playlist_tracks_unavailable">Не ўдалося загрузіць трэкі плэйліста з %1$s. Экспартуйце плэйліст і ўстаўце спіс трэкаў.</string>
+    <string name="like_all">Упадабаць усе</string>
+    <string name="dislike_all">Пазначыць усе як «Не падабаецца»</string>
+    <string name="import_error_playlist_tracks_unavailable">Не ўдалося загрузіць трэкі плэй-ліста з %1$s. Экспартуйце плэй-ліст і ўстаўце спіс трэкаў.</string>
     <string name="import_error_album_tracks_unavailable">Не ўдалося загрузіць трэкі альбома з %1$s. Экспартуйце альбом і ўстаўце спіс трэкаў.</string>
     <string name="verified_artists">Пацверджаныя выканаўцы</string>
     <string name="onboarding_welcome_privacy_description">Наладзьце параметры прыватнасці перад першым праслухоўваннем.</string>
@@ -332,21 +332,21 @@
     <string name="search_load_more_failed">Не ўдалося загрузіць больш вынікаў.</string>
     <string name="discord_error_gateway_configuration">Discord адхіліў налады злучэння. Абнавіце Metrolist перад паўторнай спробай.</string>
     <string name="discord_preview_buttons_adjusted">Discord скарачае доўгія подпісы кнопак і прапускае кнопкі з занадта доўгімі спасылкамі. Тут паказаны кнопкі, якія будуць адпраўлены.</string>
-    <string name="discord_presence_status_warning">Пашыраны статус перадае Discord статус «У сетцы». Можа замяніць «Нябачны» або «Не турбаваць», нават калі прайграванне спынена.</string>
+    <string name="discord_presence_status_warning">Калі пашыраны статус уключаны, ён перадае ў Discord статус «У сетцы». Ён можа замяніць статус «Нябачны» або «Не турбаваць», нават калі прайграванне спынена.</string>
     <string name="discord_refresh_queued">Абнаўленне статусу пастаўлена ў чаргу.</string>
     <string name="metroeq_delete_profile_confirm">Выдаліць захаваны профіль «%1$s»?</string>
     <string name="metroeq_switch_profile_confirm">Захаваць змены перад пераключэннем профілю?</string>
     <string name="metroeq_discard_changes">Адкінуць</string>
-    <string name="listen_together_suggestion_submitted">Прапанова адпраўлена вядучаму</string>
+    <string name="listen_together_suggestion_submitted">Прапанова адпраўлена вядоўцу</string>
     <string name="listen_together_suggestion_approved">Ваша прапанова песні ўхвалена</string>
     <string name="listen_together_suggestion_rejected">Ваша прапанова песні адхілена</string>
     <string name="listen_together_queue_too_large">Чарга пакоя занадта вялікая. Выдаліце некалькі трэкаў і паўтарыце спробу.</string>
     <string name="listen_together_track_load_failed">Не ўдалося загрузіць трэк пакоя</string>
-    <string name="listen_together_became_host">Цяпер вы вядучы і кіруеце прайграваннем у пакоі</string>
+    <string name="listen_together_became_host">Цяпер вы вядоўца і кіруеце прайграваннем у пакоі</string>
     <string name="listen_together_participants">Удзельнікі</string>
     <string name="listen_together_submitting_join">Адпраўляецца запыт на далучэнне…</string>
     <string name="listen_together_connection_lost_guest">Злучэнне страчана. Паўтарыце спробу, каб аднавіць прайграванне ў пакоі, або пакіньце пакой, каб кіраваць прайграваннем самастойна.</string>
-    <string name="listen_together_suggestion_waiting">Чакаем разгляду вашай прапановы вядучым</string>
+    <string name="listen_together_suggestion_waiting">Чакаем, пакуль вядоўца разгледзіць вашу прапанову</string>
     <string name="playlist_update_partially_failed">Плэй-ліст перайменаваны, але апісанне не ўдалося захаваць. Паспрабуйце адрэдагаваць апісанне яшчэ раз.</string>
     <string name="import_error_resolution_failed">Не ўдалося выканаць пошук песень. Праверце злучэнне і паўтарыце імпарт.</string>
     <string name="import_error_incomplete_source">Не ўдалося загрузіць увесь плэй-ліст. Паўтарыце спробу.</string>
@@ -404,11 +404,11 @@
     <string name="onboarding_backup_restore_failed">Не ўдалося аднавіць: %1$s</string>
     <string name="new_badge">Новае</string>
     <string name="start_typing_to_search_music">Пачніце ўводзіць тэкст для пошуку ў YouTube Music</string>
-    <string name="filter_episodes">Эпізоды</string>
+    <string name="filter_episodes">Выпускі</string>
     <string name="metroeq_q_value">Q: %1$s</string>
     <string name="metroeq_frequency_value">%1$s Гц</string>
     <string name="sponsorblock_podcasts">SponsorBlock (падкасты)</string>
-    <string name="sponsorblock_podcasts_description">Прапускаць спонсарскія ўстаўкі, самарэкламу і заклікі да ўзаемадзеяння толькі ў эпізодах падкастаў. (https://sponsor.ajay.app)</string>
+    <string name="sponsorblock_podcasts_description">Прапускаць спонсарскія ўстаўкі, самарэкламу і заклікі да ўзаемадзеяння толькі ў выпусках падкастаў. (https://sponsor.ajay.app)</string>
     <string name="sponsorblock_skipped">Рэкламны сегмент прапушчаны</string>
     <string name="episode_played">Праслухана</string>
     <string name="lastfm_service_error">Уваход у Last.fm недаступны. Паспрабуйце пазней.</string>
@@ -2741,5 +2741,245 @@
         <item quantity="few">Імпарт з %2$d плэй-лістоў: %1$s. Імпарт пройдзе ў фонавым рэжыме. Па завяршэнні вы атрымаеце апавяшчэнне.</item>
         <item quantity="many">Імпарт з %2$d плэй-лістоў: %1$s. Імпарт пройдзе ў фонавым рэжыме. Па завяршэнні вы атрымаеце апавяшчэнне.</item>
         <item quantity="other">Importing %1$s from %2$d playlists. The import will run in the background and notify you when finished.</item>
+    </plurals>
+    <plurals name="download_notification_progress">
+        <item quantity="one">Спампавана песень: %1$d з %2$d. Не ўдалося: %3$d</item>
+        <item quantity="few">Спампавана песень: %1$d з %2$d. Не ўдалося: %3$d</item>
+        <item quantity="many">Спампавана песень: %1$d з %2$d. Не ўдалося: %3$d</item>
+        <item quantity="other">Downloaded %1$d out of %2$d songs, %3$d failed</item>
+    </plurals>
+    <plurals name="downloads_failed_banner">
+        <item quantity="one">Не ўдалося завяршыць %1$d спампоўку</item>
+        <item quantity="few">Не ўдалося завяршыць %1$d спампоўкі</item>
+        <item quantity="many">Не ўдалося завяршыць %1$d спамповак</item>
+        <item quantity="other">%1$d downloads failed</item>
+    </plurals>
+    <plurals name="download_queue_pending">
+        <item quantity="one">У чарзе на спампоўванне %1$d песня</item>
+        <item quantity="few">У чарзе на спампоўванне %1$d песні</item>
+        <item quantity="many">У чарзе на спампоўванне %1$d песень</item>
+        <item quantity="other">%1$d songs in download queue</item>
+    </plurals>
+    <plurals name="queue_track_count_duration">
+        <item quantity="one">%1$d трэк · %2$s</item>
+        <item quantity="few">%1$d трэкі · %2$s</item>
+        <item quantity="many">%1$d трэкаў · %2$s</item>
+        <item quantity="other">%1$d tracks · %2$s</item>
+    </plurals>
+    <plurals name="blocked_artists_count">
+        <item quantity="one">Заблакіравана выканаўцаў: %1$d</item>
+        <item quantity="few">Заблакіравана выканаўцаў: %1$d</item>
+        <item quantity="many">Заблакіравана выканаўцаў: %1$d</item>
+        <item quantity="other">%1$d artists blocked</item>
+    </plurals>
+    <plurals name="spotify_selected_playlist_count">
+        <item quantity="one">Выбрана плэй-лістоў: %1$d</item>
+        <item quantity="few">Выбрана плэй-лістоў: %1$d</item>
+        <item quantity="many">Выбрана плэй-лістоў: %1$d</item>
+        <item quantity="other">%1$d playlists selected</item>
+    </plurals>
+    <plurals name="spotify_playlist_count">
+        <item quantity="one">%1$d плэй-ліст</item>
+        <item quantity="few">%1$d плэй-лісты</item>
+        <item quantity="many">%1$d плэй-лістоў</item>
+        <item quantity="other">%1$d playlists</item>
+    </plurals>
+    <plurals name="spotify_playlist_track_count">
+        <item quantity="one">%1$d трэк</item>
+        <item quantity="few">%1$d трэкі</item>
+        <item quantity="many">%1$d трэкаў</item>
+        <item quantity="other">%1$d tracks</item>
+    </plurals>
+    <plurals name="playlist_import_success">
+        <item quantity="one">Імпартавана трэкаў: %1$d</item>
+        <item quantity="few">Імпартавана трэкаў: %1$d</item>
+        <item quantity="many">Імпартавана трэкаў: %1$d</item>
+        <item quantity="other">Imported %1$d tracks</item>
+    </plurals>
+    <plurals name="equalizer_profile_count">
+        <item quantity="one">%1$d профіль</item>
+        <item quantity="few">%1$d профілі</item>
+        <item quantity="many">%1$d профіляў</item>
+        <item quantity="other">%1$d profiles</item>
+    </plurals>
+    <plurals name="added_songs_to_playlist">
+        <item quantity="one">У «%2$s» дададзена песень: %1$d</item>
+        <item quantity="few">У «%2$s» дададзена песень: %1$d</item>
+        <item quantity="many">У «%2$s» дададзена песень: %1$d</item>
+        <item quantity="other">Added %1$d songs to %2$s</item>
+    </plurals>
+    <plurals name="history_days_ago">
+        <item quantity="one">%1$d дн. таму</item>
+        <item quantity="few">%1$d дн. таму</item>
+        <item quantity="many">%1$d дн. таму</item>
+        <item quantity="other">%1$dd ago</item>
+    </plurals>
+    <plurals name="history_delete_items_title">
+        <item quantity="one">Выдаліць %1$d запіс з гісторыі?</item>
+        <item quantity="few">Выдаліць %1$d запісы з гісторыі?</item>
+        <item quantity="many">Выдаліць %1$d запісаў з гісторыі?</item>
+        <item quantity="other">Delete %1$d history items?</item>
+    </plurals>
+    <plurals name="history_hours_ago">
+        <item quantity="one">%1$d г таму</item>
+        <item quantity="few">%1$d г таму</item>
+        <item quantity="many">%1$d г таму</item>
+        <item quantity="other">%1$dh ago</item>
+    </plurals>
+    <plurals name="history_minutes_ago">
+        <item quantity="one">%1$d хв таму</item>
+        <item quantity="few">%1$d хв таму</item>
+        <item quantity="many">%1$d хв таму</item>
+        <item quantity="other">%1$dm ago</item>
+    </plurals>
+    <plurals name="days">
+        <item quantity="one">%1$d дзень</item>
+        <item quantity="few">%1$d дні</item>
+        <item quantity="many">%1$d дзён</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <plurals name="hours">
+        <item quantity="one">%1$d гадзіна</item>
+        <item quantity="few">%1$d гадзіны</item>
+        <item quantity="many">%1$d гадзін</item>
+        <item quantity="other">%1$d hours</item>
+    </plurals>
+    <plurals name="listening_times">
+        <item quantity="one">%1$s раз</item>
+        <item quantity="few">%1$s разы</item>
+        <item quantity="many">%1$s разоў</item>
+        <item quantity="other">%1$s times</item>
+    </plurals>
+    <plurals name="listen_together_add_tracks_to_queue">
+        <item quantity="one">Дадайце %1$d трэк у чаргу пакоя або замяніце бягучую чаргу.</item>
+        <item quantity="few">Дадайце %1$d трэкі у чаргу пакоя або замяніце бягучую чаргу.</item>
+        <item quantity="many">Дадайце %1$d трэкаў у чаргу пакоя або замяніце бягучую чаргу.</item>
+        <item quantity="other">Add %1$d tracks to the room queue or replace the current queue.</item>
+    </plurals>
+    <plurals name="listen_together_suggest_tracks_to_host">
+        <item quantity="one">Прапануйце вядоўцу %1$d трэк. Толькі вядоўца можа замяніць чаргу пакоя.</item>
+        <item quantity="few">Прапануйце вядоўцу %1$d трэкі. Толькі вядоўца можа замяніць чаргу пакоя.</item>
+        <item quantity="many">Прапануйце вядоўцу %1$d трэкаў. Толькі вядоўца можа замяніць чаргу пакоя.</item>
+        <item quantity="other">Suggest %1$d tracks to the host. Only the host can replace the room queue.</item>
+    </plurals>
+    <plurals name="minutes">
+        <item quantity="one">%1$d хвіліна</item>
+        <item quantity="few">%1$d хвіліны</item>
+        <item quantity="many">%1$d хвілін</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <plurals name="n_track">
+        <item quantity="one">%1$d трэк</item>
+        <item quantity="few">%1$d трэкі</item>
+        <item quantity="many">%1$d трэкаў</item>
+        <item quantity="other">%1$d tracks</item>
+    </plurals>
+    <plurals name="queued_downloads">
+        <item quantity="one">У чаргу дададзена спамповак: %1$d</item>
+        <item quantity="few">У чаргу дададзена спамповак: %1$d</item>
+        <item quantity="many">У чаргу дададзена спамповак: %1$d</item>
+        <item quantity="other">Queued %1$d downloads</item>
+    </plurals>
+    <plurals name="queued_songs">
+        <item quantity="one">У чаргу дададзена песень: %1$d/%2$d</item>
+        <item quantity="few">У чаргу дададзена песень: %1$d/%2$d</item>
+        <item quantity="many">У чаргу дададзена песень: %1$d/%2$d</item>
+        <item quantity="other">Queued %1$d/%2$d songs</item>
+    </plurals>
+    <plurals name="removed_downloads">
+        <item quantity="one">Выдалена спамповак: %1$d</item>
+        <item quantity="few">Выдалена спамповак: %1$d</item>
+        <item quantity="many">Выдалена спамповак: %1$d</item>
+        <item quantity="other">Removed %1$d downloads</item>
+    </plurals>
+    <plurals name="removed_from_queue">
+        <item quantity="one">З чаргі выдалена песень: %1$d</item>
+        <item quantity="few">З чаргі выдалена песень: %1$d</item>
+        <item quantity="many">З чаргі выдалена песень: %1$d</item>
+        <item quantity="other">Removed %1$d songs from queue</item>
+    </plurals>
+    <plurals name="removed_songs_from_playlist">
+        <item quantity="one">З плэй-ліста выдалена песень: %1$d</item>
+        <item quantity="few">З плэй-ліста выдалена песень: %1$d</item>
+        <item quantity="many">З плэй-ліста выдалена песень: %1$d</item>
+        <item quantity="other">Removed %1$d songs from playlist</item>
+    </plurals>
+    <plurals name="statistics_tracks">
+        <item quantity="one">%1$d трэк</item>
+        <item quantity="few">%1$d трэкі</item>
+        <item quantity="many">%1$d трэкаў</item>
+        <item quantity="other">%1$d tracks</item>
+    </plurals>
+    <plurals name="stored_remove_selected_title">
+        <item quantity="one">Выдаліць %1$d песню з гэтай прылады?</item>
+        <item quantity="few">Выдаліць %1$d песні з гэтай прылады?</item>
+        <item quantity="many">Выдаліць %1$d песень з гэтай прылады?</item>
+        <item quantity="other">Remove %1$d songs from this device?</item>
+    </plurals>
+    <plurals name="n_time">
+        <item quantity="one">%1$d раз</item>
+        <item quantity="few">%1$d разы</item>
+        <item quantity="many">%1$d разоў</item>
+        <item quantity="other">%1$d times</item>
+    </plurals>
+    <plurals name="seconds">
+        <item quantity="one">%1$d секунда</item>
+        <item quantity="few">%1$d секунды</item>
+        <item quantity="many">%1$d секунд</item>
+        <item quantity="other">%1$d seconds</item>
+    </plurals>
+    <plurals name="listen_together_blocked_users_count">
+        <item quantity="one">Заблакіравана карыстальнікаў: %1$d</item>
+        <item quantity="few">Заблакіравана карыстальнікаў: %1$d</item>
+        <item quantity="many">Заблакіравана карыстальнікаў: %1$d</item>
+        <item quantity="other">%1$d users blocked</item>
+    </plurals>
+    <plurals name="spotify_import_skipped_playlists">
+        <item quantity="one">Прапушчана плэй-лістоў Spotify без песень, прыдатных для імпарту: %1$d.</item>
+        <item quantity="few">Прапушчана плэй-лістоў Spotify без песень, прыдатных для імпарту: %1$d.</item>
+        <item quantity="many">Прапушчана плэй-лістоў Spotify без песень, прыдатных для імпарту: %1$d.</item>
+        <item quantity="other">Skipped %1$d Spotify playlists that had no importable songs.</item>
+    </plurals>
+    <plurals name="remove_songs_from_device_confirm">
+        <item quantity="one">Выдаліць %1$d песню з гэтай прылады?</item>
+        <item quantity="few">Выдаліць %1$d песні з гэтай прылады?</item>
+        <item quantity="many">Выдаліць %1$d песень з гэтай прылады?</item>
+        <item quantity="other">Remove %1$d songs from this device?</item>
+    </plurals>
+    <plurals name="n_hidden_song">
+        <item quantity="one">Схавана: %1$d</item>
+        <item quantity="few">Схавана: %1$d</item>
+        <item quantity="many">Схавана: %1$d</item>
+        <item quantity="other">%1$d hidden</item>
+    </plurals>
+    <plurals name="n_song">
+        <item quantity="one">%1$d песня</item>
+        <item quantity="few">%1$d песні</item>
+        <item quantity="many">%1$d песень</item>
+        <item quantity="other">%1$d songs</item>
+    </plurals>
+    <plurals name="episode_duration_hours">
+        <item quantity="one">%1$d г</item>
+        <item quantity="few">%1$d г</item>
+        <item quantity="many">%1$d г</item>
+        <item quantity="other">%1$d hr</item>
+    </plurals>
+    <plurals name="episode_duration_minutes">
+        <item quantity="one">%1$d хв</item>
+        <item quantity="few">%1$d хв</item>
+        <item quantity="many">%1$d хв</item>
+        <item quantity="other">%1$d min</item>
+    </plurals>
+    <plurals name="import_review_playlists">
+        <item quantity="one">Праглядзець плэй-ліст %1$s</item>
+        <item quantity="few">Праглядзець плэй-лісты %1$s</item>
+        <item quantity="many">Праглядзець плэй-лісты %1$s</item>
+        <item quantity="other">Review %1$s playlists</item>
+    </plurals>
+    <plurals name="import_playlists">
+        <item quantity="one">Імпартаваць плэй-ліст</item>
+        <item quantity="few">Імпартаваць плэй-лісты</item>
+        <item quantity="many">Імпартаваць плэй-лісты</item>
+        <item quantity="other">Import playlists</item>
     </plurals>
 </resources>
