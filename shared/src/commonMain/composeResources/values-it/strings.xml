@@ -2930,4 +2930,11 @@
     <string name="refresh_rate_144">144 Hz</string>
     <string name="refresh_rate_165">165 Hz</string>
     <string name="refresh_rate_185">185 Hz</string>
+    <string name="skip_all">Salta tutto</string>
+    <string name="copy_error">Copia errore</string>
+    <string name="playlist_save_stopped">Aggiunta a %1$s interrotta. Riprova per completare.</string>
+    <string name="playlist_cache_failed">Salvato in %1$s su YouTube. Riprova per aggiornare questo dispositivo.</string>
+    <string name="playlist_save_failed">Impossibile aggiungere a %1$s</string>
+    <string name="playlist_save_pending">Salvato in %1$s. Verrà sincronizzato quando sei online.</string>
+    <string name="playlist_save_skipped">Duplicati saltati in %1$s</string>
 </resources>
