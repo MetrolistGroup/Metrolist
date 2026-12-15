@@ -2928,7 +2928,7 @@
         <item quantity="other">Impordi esitusloendid</item>
     </plurals>
     <plurals name="import_playlists_notice">
-        <item quantity="one">Ühest esitusloendist imporditakse %1$s. Import toimub taustal ja selle lõppemisel saad teavituse.</item>
+        <item quantity="one">%2$d esitusloendist imporditakse %1$s. Import toimub taustal ja selle lõppemisel saad teavituse.</item>
         <item quantity="many">Metrolist importará %1$s de %2$d listas de reproducción en segundo plano. Recibirás una notificación al finalizar.</item>
         <item quantity="other">%2$d esitusloendist imporditakse %1$s. Import toimub taustal ja selle lõppemisel saad teavituse.</item>
     </plurals>
