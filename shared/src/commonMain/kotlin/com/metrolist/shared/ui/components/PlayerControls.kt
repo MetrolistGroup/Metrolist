@@ -142,7 +142,8 @@ internal fun playerInactiveControlContainerColor(): Color {
         }
     }
     val darkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    return MaterialTheme.colorScheme.secondaryContainer.copy(alpha = if (darkTheme) 0.5f else 1f)
+    // Frosted glass over the artwork on dark themes; light themes keep the tonal container.
+    return if (darkTheme) Color.White.copy(alpha = 0.16f) else MaterialTheme.colorScheme.secondaryContainer
 }
 
 internal fun usesSolidMonochromePlayerControls(): Boolean =
