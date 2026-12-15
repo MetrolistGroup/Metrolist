@@ -426,7 +426,7 @@
     <string name="uploaded_playlist_name">Upload kiye gaye</string>
     <string name="prompt_continue_playback">Gaana phir se chalane se pehle poochhein</string>
     <string name="continue_playback_title">Gaana aage chalayein?</string>
-    <string name="continue_playback_message">"%1$s" aage chalayein?</string>
+    <string name="continue_playback_message">“%1$s” aage chalayein?</string>
     <string name="yes">Haan</string>
     <string name="no">Nahi</string>
     <string name="voice_search">Aawaz se khoj</string>
@@ -1315,7 +1315,7 @@
     <string name="import_error_invalid_youtube_url">YouTube playlist ka URL galat hai</string>
     <string name="listen_together_server_name">Server ka naam</string>
     <string name="lyrics_plus_lighter_desc">Liquid background par plus-lighter blending se lyrics zyada chamakdaar banayein</string>
-    <string name="export_as_format">"%1$s" naam se export karein</string>
+    <string name="export_as_format">“%1$s” naam se export karein</string>
     <string name="statistics_share">Sunne ke aankde share karein</string>
     <string name="recognition_no_match_message">Hum yeh gaana pehchaan nahi paye.</string>
     <string name="settings_localization">Bhasha aur ilaaka</string>
@@ -1455,7 +1455,7 @@
     <string name="foreign_import_success">%1$d gaane, %2$d likes, %3$d playlists aur %4$d plays import hue</string>
     <string name="spotify_import_canceled">%2$d mein se %1$d playlists ke baad Spotify se import cancel ho gaya.</string>
     <string name="clear_recent_from_searches_question">Haal ki searches se gaane hatayein?</string>
-    <string name="import_notification_partial">"%2$s" mein %1$d gaane import hue (%3$d nahi mile)</string>
+    <string name="import_notification_partial">“%2$s” mein %1$d gaane import hue (%3$d nahi mile)</string>
     <string name="big">Bada</string>
     <string name="video_stats_mv_source">Music video ka srot</string>
     <string name="tap_to_play">Metrolist kholne ke liye tap karein</string>
@@ -1472,7 +1472,7 @@
     <string name="language_arabic">Arabi</string>
     <string name="menu_select_all">Sab chunein</string>
     <string name="enable_landscape_scaling">Landscape mode mein scaling</string>
-    <string name="import_duplicate_playlist_message">"%1$s" naam ki playlist mein pehle se %2$d gaane hain. Phir bhi import karein?</string>
+    <string name="import_duplicate_playlist_message">“%1$s” naam ki playlist mein pehle se %2$d gaane hain. Phir bhi import karein?</string>
     <string name="devtools_render_backend_auto">Apne aap</string>
     <string name="language_belarusian">Belarusi</string>
     <string name="finish">Poora karein</string>
@@ -1721,7 +1721,7 @@
     <string name="apple_music_session_sign_in">Aage badhne ke liye upar wali window mein apni Apple ID se sign in karein.</string>
     <string name="animated_gradient">Badalte rangon wala gradient</string>
     <string name="statistics_overview">Ek nazar mein</string>
-    <string name="import_notification_success">"%2$s" mein %1$d gaane import hue</string>
+    <string name="import_notification_success">“%2$s” mein %1$d gaane import hue</string>
     <string name="clear_image_cache_dialog">Cache se saari tasveerein hatayein?</string>
     <string name="pause_music_when_media_is_muted">Media mute hone par rokein</string>
     <string name="import_paste_amazon_prompt">Amazon Music ka link paste karein</string>
@@ -2109,7 +2109,7 @@
     <string name="ai_translation_failed_credit">AI se anuvaad nahi ho paya: account ya key ki credit limit poori ho gayi</string>
     <string name="more_lyrics_options">Lyrics ke aur vikalp</string>
     <string name="ai_translation_failed_rate">AI se anuvaad nahi ho paya: requests ki seema poori ho gayi</string>
-    <string name="import_notification_in_progress">"%1$s" import ho rahi hai</string>
+    <string name="import_notification_in_progress">“%1$s” import ho rahi hai</string>
     <string name="artist_refresh">Kalakar ki jaankari refresh karein</string>
     <string name="join_room">Room mein shaamil hon</string>
     <string name="clear_search">Search saaf karein</string>
@@ -2351,7 +2351,7 @@
     <string name="playlist_direction_descending">Kram: bade se chhota</string>
     <string name="uploaded_songs_empty_hint">Aap jo gaane YouTube Music par upload karenge, woh yahan dikhenge.</string>
     <string name="equalizer_autoeq_unavailable">AutoEQ profiles load nahi ho payin</string>
-    <string name="import_notification_failed">"%1$s" import nahi ho payi: %2$s</string>
+    <string name="import_notification_failed">“%1$s” import nahi ho payi: %2$s</string>
     <string name="change_folder">Folder badlein</string>
     <string name="spotify_import_imported_all">Spotify ki %1$d playlists aur unke %2$d gaane import hue.</string>
     <string name="tempo_pitch_presets">Save kiye hue presets</string>
@@ -3012,4 +3012,12 @@
     <string name="car_lights_send_now">Abhi rang bhejein</string>
     <string name="car_lights_send_now_description">Maujooda theme ke rang phir bhejein</string>
     <string name="linux_audio_legacy_fallback">Metrolist Linux par audio ke liye PipeWire istemal karta hai. PipeWire uplabdh nahi hai, isliye playback purane audio output se ho raha hai. PulseAudio istemal karne wale sunte reh sakte hain ya PipeWire par ja sakte hain.</string>
+    <plurals name="import_playlists_notice">
+        <item quantity="zero">جارٍ استيراد %1$s من %2$d قائمة تشغيل. سيجري الاستيراد في الخلفية وستتلقّى إشعارًا عند اكتماله.</item>
+        <item quantity="one">%2$d playlist se %1$s ka import jaari hai. Import background mein chalega aur poora hone par aapko notification milegi.</item>
+        <item quantity="two">Uvažanje iz %2$d seznamov predvajanja: %1$s. Uvoz bo potekal v ozadju. Ko bo končan, boste prejeli obvestilo.</item>
+        <item quantity="few">Importuojama: %1$s iš %2$d grojaraščių. Importavimas vyks fone. Jam pasibaigus gausite pranešimą.</item>
+        <item quantity="many">A importar %1$s de %2$d listas de reprodução. A importação será feita em segundo plano e receberás uma notificação quando terminar.</item>
+        <item quantity="other">%2$d playlists se %1$s ka import jaari hai. Import background mein chalega aur poora hone par aapko notification milegi.</item>
+    </plurals>
 </resources>
