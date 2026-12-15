@@ -311,7 +311,7 @@
     <string name="appearance_show_liked_playlist">Prikaži popis za reprodukciju Sviđa mi se</string>
     <string name="appearance_show_downloaded_playlist">Prikaži popis za reprodukciju Preuzeto</string>
     <string name="appearance_show_top_playlist">Prikaži popis za reprodukciju Top</string>
-    <string name="appearance_show_uploaded_playlist">Prikaži popis za reprodukciju "Preneseno"</string>
+    <string name="appearance_show_uploaded_playlist">Prikaži popis za reprodukciju „Preneseno”</string>
     <string name="player_settings_title">Player i zvuk</string>
     <string name="lyrics_text_position_left">Lijevo</string>
     <string name="lyrics_text_position_center">Centar</string>
@@ -432,7 +432,7 @@
     <string name="upload_already_exists">Ova je pjesma već među vašim prijenosima na YouTube Music.</string>
     <string name="delete_upload">Izbriši prijenos</string>
     <string name="delete_upload_question">Izbrisati ovaj prijenos s YouTube Musica?</string>
-    <string name="like_all">Označi sve sa "Sviđa mi se"</string>
+    <string name="like_all">Označi sve sa „Sviđa mi se”</string>
     <string name="dislike_all">Označi sve sa „Ne sviđa mi se”</string>
     <string name="import_error_playlist_tracks_unavailable">Nije moguće učitati pjesme popisa za reprodukciju s usluge %1$s. Izvezite popis za reprodukciju i zalijepite popis pjesama.</string>
     <string name="import_error_album_tracks_unavailable">Nije moguće učitati pjesme albuma s usluge %1$s. Izvezite album i zalijepite popis pjesama.</string>
@@ -3038,4 +3038,12 @@
     <string name="car_lights_send_now">Pošalji boje sada</string>
     <string name="car_lights_send_now_description">Ponovno pošalji trenutačne boje teme</string>
     <string name="linux_audio_legacy_fallback">Metrolist na Linuxu koristi PipeWire za zvuk. PipeWire nije dostupan pa se za reprodukciju koristi stari audioizlaz. Korisnici PulseAudija mogu nastaviti slušati ili prijeći na PipeWire.</string>
+    <plurals name="import_playlists_notice">
+        <item quantity="zero">جارٍ استيراد %1$s من %2$d قائمة تشغيل. سيجري الاستيراد في الخلفية وستتلقّى إشعارًا عند اكتماله.</item>
+        <item quantity="one">Uvoz: %1$s s %2$d playliste. Uvoz će se odvijati u pozadini. Primit ćete obavijest kad završi.</item>
+        <item quantity="two">جارٍ استيراد %1$s من قائمتَي تشغيل. سيجري الاستيراد في الخلفية وستتلقّى إشعارًا عند اكتماله.</item>
+        <item quantity="few">Uvoz: %1$s s %2$d playliste. Uvoz će se odvijati u pozadini. Primit ćete obavijest kad završi.</item>
+        <item quantity="many">جارٍ استيراد %1$s من %2$d قائمة تشغيل. سيجري الاستيراد في الخلفية وستتلقّى إشعارًا عند اكتماله.</item>
+        <item quantity="other">Uvoz: %1$s s %2$d playlista. Uvoz će se odvijati u pozadini. Primit ćete obavijest kad završi.</item>
+    </plurals>
 </resources>
