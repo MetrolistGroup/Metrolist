@@ -2592,8 +2592,6 @@
     <string name="wrapped_home_title">ملخّصك لعام %1$s جاهز</string>
     <string name="wrapped_home_body">شاهد عامك في الموسيقى وشاركه.</string>
     <string name="wrapped_home_card_dismissed">يمكنك العثور على ملخّصك لعام %1$s في الإحصاءات حتى 31 ديسمبر.</string>
-    <string name="app_icon_pride_aurora">Pride Aurora</string>
-    <string name="app_icon_pride_spectrum">Pride Spectrum</string>
     <string name="automatic_backup">النسخ الاحتياطي التلقائي</string>
     <string name="automatic_backup_description">احفظ نسخة احتياطية محلية تلقائيًا واحتفظ بأحدث 10 نسخ.</string>
     <string name="automatic_backup_frequency">تكرار النسخ الاحتياطي</string>

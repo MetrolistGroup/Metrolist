@@ -2849,8 +2849,6 @@
     <string name="app_icon_haze_light">Дымка (светлая)</string>
     <string name="app_icon_leap_dark">Лаванда (тёмная)</string>
     <string name="app_icon_leap_light">Лаванда (светлая)</string>
-    <string name="app_icon_pride_aurora">Прайд (Аврора)</string>
-    <string name="app_icon_pride_spectrum">Прайд (Спектр)</string>
     <string name="app_icon_zenith_dark">Зенит (тёмная)</string>
     <string name="app_icon_zenith_light">Зенит (светлая)</string>
     <string name="resume_on_open_title">Если при закрытии играла музыка</string>
