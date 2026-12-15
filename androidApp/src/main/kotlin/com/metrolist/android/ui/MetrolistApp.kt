@@ -208,6 +208,7 @@ import com.metrolist.android.ui.screens.HomeSectionScreen
 import com.metrolist.android.ui.screens.IntegrationsScreen
 import com.metrolist.android.ui.screens.LibraryScreen
 import com.metrolist.android.ui.screens.ProfileScreen
+import com.metrolist.android.ui.screens.ProfileStatsScreen
 import com.metrolist.android.ui.screens.LoginScreen
 import com.metrolist.android.ui.screens.PlaylistScreen
 import com.metrolist.android.ui.screens.PodcastScreen
@@ -410,6 +411,7 @@ fun MetrolistApp(
     onExitApp: () -> Unit = {},
     onIncomingIntentConsumed: (Intent) -> Unit = {},
 ) {
+    LaunchedEffect(Unit) { applyDonnifyDefaultsOnce() }
     val hasDynamicColorSdk = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val context = LocalContext.current
     val directionToNavigationRail = if (LocalLayoutDirection.current == LayoutDirection.Ltr) FocusDirection.Left else FocusDirection.Right
@@ -2635,7 +2637,12 @@ fun getEntryProvider(
         entry<Screen.Profile>(metadata = navTabMetadata) {
             ProfileScreen(
                 onNavigateToHistory = { navigator.navigate(Screen.History) },
+                onNavigateToStats = { navigator.navigate(Screen.ProfileStats) },
             )
+        }
+
+        entry<Screen.ProfileStats>(metadata = navTabMetadata) {
+            ProfileStatsScreen(onNavigateBack = { navigator.goBack() })
         }
 
         entry<Screen.Search>(metadata = navTabMetadata) {

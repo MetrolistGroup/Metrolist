@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -120,14 +121,14 @@ private fun <T> FloatingNavigationBar(
     Row(
         modifier =
             modifier
-                .wrapContentWidth()
+                .fillMaxWidth()
                 .windowInsetsPadding(ShortNavigationBarDefaults.windowInsets)
                 .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Surface(
-            modifier = Modifier.wrapContentWidth().height(FloatingBarHeight).glass(CircleShape),
+            modifier = Modifier.weight(1f).height(FloatingBarHeight).glass(CircleShape),
             shape = CircleShape,
             color = Color.Transparent,
             border = BorderStroke(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.35f), Color.White.copy(alpha = 0.06f)))),
@@ -138,7 +139,7 @@ private fun <T> FloatingNavigationBar(
             Row(
                 modifier =
                     Modifier
-                        .wrapContentWidth()
+                        .fillMaxWidth()
                         .pointerInput(pillItems, selectedKey) {
                             detectHorizontalDragGestures { change, _ ->
                                 val x = change.position.x
@@ -146,7 +147,7 @@ private fun <T> FloatingNavigationBar(
                                 if (hit != null && hit.key != selectedKey) onSelect(hit.key)
                             }
                         }.padding(horizontal = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 pillItems.forEach { item ->
@@ -155,7 +156,7 @@ private fun <T> FloatingNavigationBar(
                         selected = item.key == selectedKey,
                         onClick = { onSelect(item.key) },
                         modifier =
-                            itemModifier(item.key).onGloballyPositioned {
+                            Modifier.weight(1f).then(itemModifier(item.key)).onGloballyPositioned {
                                 val left = it.positionInParent().x
                                 bounds[item.key] = left..(left + it.size.width)
                             },

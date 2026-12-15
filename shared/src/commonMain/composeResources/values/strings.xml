@@ -6026,4 +6026,92 @@
     <string name="profile_duration_hours_minutes">%1$dh %2$dm</string>
     <!-- Translators: Hint under the profile banner explaining how to reposition it. -->
     <string name="profile_banner_drag_hint">Drag the banner up or down to reposition it</string>
+    <!-- Translators: Label for the mood status text field on the profile. -->
+    <string name="profile_mood">Mood status</string>
+    <!-- Translators: Placeholder for the mood status. -->
+    <string name="profile_mood_placeholder">How are you feeling?</string>
+    <!-- Translators: Switch label in the profile edit dialog. -->
+    <string name="profile_play_favorite_on_open">Play favorite song when opening profile</string>
+    <!-- Translators: Section title for the most played artists. -->
+    <string name="profile_top_artists">Top artists</string>
+    <!-- Translators: Section title for the most played songs. -->
+    <string name="profile_top_songs">Top songs</string>
+    <!-- Translators: Period chip for the last 7 days. -->
+    <string name="profile_period_week">This week</string>
+    <!-- Translators: Period chip for the last 30 days. -->
+    <string name="profile_period_month">This month</string>
+    <!-- Translators: Period chip for all history. -->
+    <string name="profile_period_all">All time</string>
+    <!-- Translators: Number of plays. %1$d is the count. -->
+    <string name="profile_plays_count">%1$d plays</string>
+    <!-- Translators: Empty state for the top lists. -->
+    <string name="profile_top_empty">Not enough listening yet</string>
+    <!-- Translators: Title of the profile statistics screen. -->
+    <string name="stats_title">Statistics</string>
+    <!-- Translators: Statistics period tab for one day. -->
+    <string name="stats_day">Day</string>
+    <!-- Translators: Statistics period tab for one week. -->
+    <string name="stats_week">Week</string>
+    <!-- Translators: Statistics period tab for one month. -->
+    <string name="stats_month">Month</string>
+    <!-- Translators: Statistics period tab for one year. -->
+    <string name="stats_year">Year</string>
+    <!-- Translators: Label under the listening minutes number. -->
+    <string name="stats_minutes_listened">minutes listened</string>
+    <!-- Translators: Label under the listening hours number. -->
+    <string name="stats_hours_listened">hours listened</string>
+    <!-- Translators: Count label for songs. -->
+    <string name="stats_songs">songs</string>
+    <!-- Translators: Count label for artists. -->
+    <string name="stats_artists">artists</string>
+    <!-- Translators: Count label for songs heard for the first time. -->
+    <string name="stats_new_songs">new songs</string>
+    <!-- Translators: Section title for the most played lists. -->
+    <string name="stats_most_played">Most played</string>
+    <!-- Translators: Tab for most played songs. -->
+    <string name="stats_tab_songs">Songs</string>
+    <!-- Translators: Tab for most played artists. -->
+    <string name="stats_tab_artists">Artists</string>
+    <!-- Translators: Tab for most played albums. -->
+    <string name="stats_tab_albums">Albums</string>
+    <!-- Translators: Busiest time label. %1$s is a time range. -->
+    <string name="stats_busiest">Busiest %1$s</string>
+    <!-- Translators: Empty state of the statistics screen. -->
+    <string name="stats_no_data">No listening in this period</string>
+    <!-- Translators: Title of the streak levels list. -->
+    <string name="streak_levels_title">Flame levels</string>
+    <!-- Translators: Subtitle of the streak levels list. -->
+    <string name="streak_levels_subtitle">The flame changes color and shape as your streak grows.</string>
+    <!-- Translators: Label under the current streak number. -->
+    <string name="streak_days_in_row">days in a row</string>
+    <!-- Translators: Progress to the next flame level. -->
+    <string name="streak_days_to_next">%1$d days to %2$s</string>
+    <!-- Translators: Shown when the top flame level is reached. -->
+    <string name="streak_top_level">Highest level reached</string>
+    <!-- Translators: Label for the longest streak. -->
+    <string name="streak_longest">Longest</string>
+    <!-- Translators: Label for the number of days with music. -->
+    <string name="streak_music_days">Music days</string>
+    <!-- Translators: Marks the flame level the person is at. -->
+    <string name="streak_current_flame">Your flame now</string>
+    <!-- Translators: Days left to unlock a flame level. -->
+    <string name="streak_days_left">%1$d days left</string>
+    <!-- Translators: Flame level name. -->
+    <string name="streak_level_candle">Candle</string>
+    <!-- Translators: Flame level name. -->
+    <string name="streak_level_lamp">Lamp</string>
+    <!-- Translators: Flame level name. -->
+    <string name="streak_level_torch">Torch</string>
+    <!-- Translators: Flame level name. -->
+    <string name="streak_level_bonfire">Bonfire</string>
+    <!-- Translators: Flame level name. -->
+    <string name="streak_level_beacon">Beacon</string>
+    <!-- Translators: Flame level name. -->
+    <string name="streak_level_welding">Welding flame</string>
+    <!-- Translators: Flame level name. -->
+    <string name="streak_level_comet">Comet</string>
+    <!-- Translators: Flame level name. -->
+    <string name="streak_level_sun">Sun</string>
+    <!-- Translators: A number of days. -->
+    <string name="streak_days_unit">%1$d days</string>
 </resources>

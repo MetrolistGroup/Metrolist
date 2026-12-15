@@ -31,6 +31,9 @@ sealed class Screen : NavKey {
     data object Profile : Screen()
 
     @Serializable
+    data object ProfileStats : Screen()
+
+    @Serializable
     data object EasterEgg : Screen()
 
     @Serializable
