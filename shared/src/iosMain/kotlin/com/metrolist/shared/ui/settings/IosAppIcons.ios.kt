@@ -17,8 +17,8 @@ import com.metrolist.shared.generated.resources.app_icon_metromallow
 import com.metrolist.shared.generated.resources.app_icon_neural_aero
 import com.metrolist.shared.generated.resources.app_icon_neural_synth
 import com.metrolist.shared.generated.resources.app_icon_original
-import com.metrolist.shared.generated.resources.app_icon_pride_aurora
-import com.metrolist.shared.generated.resources.app_icon_pride_spectrum
+import com.metrolist.shared.generated.resources.app_icon_rainbow_aurora
+import com.metrolist.shared.generated.resources.app_icon_rainbow_spectrum
 import com.metrolist.shared.generated.resources.app_icon_static
 import com.metrolist.shared.generated.resources.app_icon_train_black
 import com.metrolist.shared.generated.resources.app_icon_train_white
@@ -48,8 +48,8 @@ private enum class IosAppIcon(
     METROMALLOW(Res.string.app_icon_metromallow),
     NEURAL_AERO(Res.string.app_icon_neural_aero),
     NEURAL_SYNTH(Res.string.app_icon_neural_synth),
-    PRIDE_SPECIAL(Res.string.app_icon_pride_aurora),
-    PRIDE_SPECTRUM(Res.string.app_icon_pride_spectrum),
+    PRIDE_SPECIAL(Res.string.app_icon_rainbow_aurora),
+    PRIDE_SPECTRUM(Res.string.app_icon_rainbow_spectrum),
     STATIC(Res.string.app_icon_static),
     ZENITH_WHITE(Res.string.app_icon_zenith_dark),
     ZENITH_BLACK(Res.string.app_icon_zenith_light),

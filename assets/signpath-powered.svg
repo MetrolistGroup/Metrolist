@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="241.05" height="28" role="img" aria-label="Signing powered by SignPath">
+  <title>Signing powered by SignPath</title>
+  <g shape-rendering="crispEdges">
+    <rect width="147.20" height="28" fill="#202020"/>
+    <rect x="147.20" width="93.85" height="28" fill="#22CCFF"/>
+  </g>
+  <g fill="#FFFFFF" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" text-rendering="geometricPrecision" font-size="100">
+    <text transform="scale(.1)" x="736.00" y="175" textLength="1272.0" lengthAdjust="spacingAndGlyphs" font-weight="bold">SIGNING POWERED BY</text>
+  </g>
+  <g fill="#202020" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" text-rendering="geometricPrecision" font-size="100">
+    <g transform="translate(157.20,7.00) scale(.5682)">
+      <path d="M21.3282 0H7.12279L0 12.3194L7.10273 24.6388H21.3282L28.431 12.3194L21.3282 0ZM21.6693 13.764C21.5289 14.0851 21.2079 14.2857 20.8467 14.2857H13.4631C12.9615 14.2857 12.5602 13.8844 12.5602 13.3828C12.5602 12.8812 12.9615 12.4799 13.4631 12.4799H18.8403L16.7335 10.0923C16.5882 9.92942 16.5078 9.71873 16.5078 9.5004C16.5078 9.28208 16.5882 9.07139 16.7335 8.90851L18.8403 6.52087H9.95185V20.8066C9.95185 21.3082 9.55056 21.7095 9.04896 21.7095C8.54735 21.7095 8.14607 21.3082 8.14607 20.8066V3.79214C8.14607 3.29053 8.54735 2.88925 9.04896 2.88925C9.55056 2.88925 9.95185 3.29053 9.95185 3.79214V4.71509H20.8467C21.2079 4.71509 21.5289 4.91573 21.6693 5.23676C21.8098 5.55779 21.7496 5.93901 21.5289 6.19984L18.6396 9.49037L21.5289 12.7809C21.7496 13.0618 21.8098 13.443 21.6693 13.764Z"/>
+    </g>
+    <text transform="scale(.1)" x="2042.00" y="175" textLength="537.0" lengthAdjust="spacingAndGlyphs" font-weight="bold">SIGNPATH</text>
+  </g>
+</svg>

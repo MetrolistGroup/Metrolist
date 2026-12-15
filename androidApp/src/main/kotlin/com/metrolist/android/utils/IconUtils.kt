@@ -23,8 +23,8 @@ import com.metrolist.shared.generated.resources.app_icon_metromallow
 import com.metrolist.shared.generated.resources.app_icon_neural_aero
 import com.metrolist.shared.generated.resources.app_icon_neural_synth
 import com.metrolist.shared.generated.resources.app_icon_original
-import com.metrolist.shared.generated.resources.app_icon_pride_aurora
-import com.metrolist.shared.generated.resources.app_icon_pride_spectrum
+import com.metrolist.shared.generated.resources.app_icon_rainbow_aurora
+import com.metrolist.shared.generated.resources.app_icon_rainbow_spectrum
 import com.metrolist.shared.generated.resources.app_icon_static
 import com.metrolist.shared.generated.resources.app_icon_train_black
 import com.metrolist.shared.generated.resources.app_icon_train_white
@@ -104,13 +104,13 @@ enum class AppIcon(
     ),
     PRIDE_SPECIAL(
         aliasName = "MainActivityPrideSpecial",
-        labelRes = Res.string.app_icon_pride_aurora,
+        labelRes = Res.string.app_icon_rainbow_aurora,
         previewRes = R.drawable.app_icon_pride_special_foreground,
         previewBackgroundRes = R.drawable.app_icon_pride_special_background,
     ),
     PRIDE_SPECTRUM(
         aliasName = "MainActivityPrideSpectrum",
-        labelRes = Res.string.app_icon_pride_spectrum,
+        labelRes = Res.string.app_icon_rainbow_spectrum,
         previewRes = R.drawable.app_icon_pride_spectrum_foreground,
         previewBackgroundRes = R.drawable.app_icon_pride_spectrum_background,
     ),
