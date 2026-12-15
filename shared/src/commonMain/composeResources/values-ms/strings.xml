@@ -409,7 +409,7 @@
     <string name="uploaded_playlist_name">Dimuat naik</string>
     <string name="prompt_continue_playback">Tanya sebelum meneruskan main balik</string>
     <string name="continue_playback_title">Teruskan main balik?</string>
-    <string name="continue_playback_message">Teruskan main balik "%1$s"?</string>
+    <string name="continue_playback_message">Teruskan main balik “%1$s”?</string>
     <string name="yes">Ya</string>
     <string name="no">Tidak</string>
     <string name="voice_search">Carian suara</string>
@@ -1693,7 +1693,7 @@
     <string name="settings_open_log_folder">Buka folder log</string>
     <string name="foreign_import_success">%1$d lagu, %2$d tanda suka, %3$d senarai main dan %4$d rekod main balik diimport</string>
     <string name="spotify_import_canceled">Import Spotify dibatalkan selepas %1$d daripada %2$d senarai main.</string>
-    <string name="import_notification_partial">%1$d lagu diimport ke dalam "%2$s" (%3$d tidak ditemukan)</string>
+    <string name="import_notification_partial">%1$d lagu diimport ke dalam “%2$s” (%3$d tidak ditemukan)</string>
     <string name="video_stats_mv_source">Sumber video muzik</string>
     <string name="tap_to_play">Ketik untuk membuka Metrolist</string>
     <string name="audio_boost">Prapenguat</string>
@@ -1723,7 +1723,7 @@
     </plurals>
     <string name="menu_select_all">Pilih semua</string>
     <string name="enable_landscape_scaling">Penskalaan landskap</string>
-    <string name="import_duplicate_playlist_message">Senarai main bernama "%1$s" sudah wujud dengan %2$d lagu. Import juga?</string>
+    <string name="import_duplicate_playlist_message">Senarai main bernama “%1$s” sudah wujud dengan %2$d lagu. Import juga?</string>
     <string name="devtools_render_backend_auto">Automatik</string>
     <string name="finish">Selesai</string>
     <string name="ai_translation_failed_invalid">Terjemahan AI gagal: respons tidak sah</string>
@@ -1973,7 +1973,7 @@
     <string name="menu_show_album_in_library">Papar album dalam pustaka</string>
     <string name="apple_music_session_sign_in">Log masuk dengan ID Apple anda dalam tetingkap di atas untuk meneruskan.</string>
     <string name="statistics_overview">Gambaran keseluruhan</string>
-    <string name="import_notification_success">%1$d lagu diimport ke dalam "%2$s"</string>
+    <string name="import_notification_success">%1$d lagu diimport ke dalam “%2$s”</string>
     <string name="pause_music_when_media_is_muted">Jeda apabila media dibisukan</string>
     <string name="import_paste_amazon_prompt">Tampal pautan Amazon Music</string>
     <string name="menu_unmute">Nyahbisukan</string>
@@ -2316,7 +2316,7 @@
     <string name="device_connect_device_type_android_auto">Android Auto</string>
     <string name="ai_translation_failed_credit">Terjemahan AI gagal: had kredit akaun atau kunci dicapai</string>
     <string name="ai_translation_failed_rate">Terjemahan AI gagal: had permintaan dicapai</string>
-    <string name="import_notification_in_progress">Mengimport "%1$s"</string>
+    <string name="import_notification_in_progress">Mengimport “%1$s”</string>
     <string name="join_room">Sertai bilik</string>
     <string name="clear_search">Kosongkan carian</string>
     <plurals name="listening_times">
@@ -2535,7 +2535,7 @@
     <string name="lyrics_text_color">Warna teks lirik</string>
     <string name="hide_queue">Sembunyikan giliran</string>
     <string name="uploaded_songs_empty_hint">Lagu yang anda muat naik ke YouTube Music akan dipaparkan di sini.</string>
-    <string name="import_notification_failed">Gagal mengimport "%1$s": %2$s</string>
+    <string name="import_notification_failed">Gagal mengimport “%1$s”: %2$s</string>
     <string name="change_folder">Tukar folder</string>
     <string name="spotify_import_imported_all">%1$d senarai main Spotify dengan %2$d lagu diimport.</string>
     <string name="tempo_pitch_presets">Pratetap tersimpan</string>
