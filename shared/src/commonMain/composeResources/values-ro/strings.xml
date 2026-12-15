@@ -112,19 +112,19 @@
         <item quantity="other">%1$d de albume</item>
     </plurals>
     <plurals name="n_week">
-        <item quantity="one">%1$d° săptămână</item>
-        <item quantity="few">%1$d° săptămâni</item>
-        <item quantity="other">%1$d° de săptămâni</item>
+        <item quantity="one">%1$d săptămână</item>
+        <item quantity="few">%1$d săptămâni</item>
+        <item quantity="other">%1$d de săptămâni</item>
     </plurals>
     <plurals name="n_month">
-        <item quantity="one">%1$d° lună</item>
-        <item quantity="few">%1$d° luni</item>
-        <item quantity="other">%1$d° de luni</item>
+        <item quantity="one">%1$d lună</item>
+        <item quantity="few">%1$d luni</item>
+        <item quantity="other">%1$d de luni</item>
     </plurals>
     <plurals name="n_year">
-        <item quantity="one">%1$d° an</item>
-        <item quantity="few">%1$d° ani</item>
-        <item quantity="other">%1$d° de ani</item>
+        <item quantity="one">%1$d an</item>
+        <item quantity="few">%1$d ani</item>
+        <item quantity="other">%1$d de ani</item>
     </plurals>
     <string name="undo">Anulează</string>
     <string name="lyrics_not_found">Nu s-au găsit versuri</string>
@@ -142,9 +142,9 @@
     <string name="queue_loading">Se încarcă coada…</string>
     <string name="calculating">Se calculează…</string>
     <plurals name="queue_track_count_duration">
-        <item quantity="one">O piesă · °%2$s</item>
-        <item quantity="few">%1$d piese · °%2$s</item>
-        <item quantity="other">%1$d de piese · °%2$s</item>
+        <item quantity="one">%1$d piesă · %2$s</item>
+        <item quantity="few">%1$d piese · %2$s</item>
+        <item quantity="other">%1$d de piese · %2$s</item>
     </plurals>
     <string name="suggested_tracks">Sugerate</string>
     <string name="playback_notification_channel_name">Redare</string>
@@ -331,14 +331,14 @@
     <string name="app_font_picker_desc">Selectează un fișier TTF sau OTF. Metrolist îl va copia în stocarea privată a aplicației.</string>
     <string name="app_font_system">Prestabilit de sistem</string>
     <string name="app_font_applied">Se folosește %1$s</string>
-    <string name="app_font_invalid">Nu s-a putut folosi acel font. Alege un fișier TTF sau OTF mai mic de 20 °MB.</string>
+    <string name="app_font_invalid">Nu s-a putut folosi acest font. Alege un fișier TTF sau OTF valid, mai mic de 20 MB.</string>
     <string name="app_font_downloads">Descărcare rapidă fonturi</string>
     <string name="app_font_checking">Se verifică fontul instalat…</string>
     <string name="app_font_reset">Resetează fontul</string>
     <string name="app_font_reset_description">Folosește fontul sistemului și elimină fontul importat</string>
     <string name="app_font_downloading">Se descarcă %1$s…</string>
     <string name="app_font_active">Activ</string>
-    <string name="app_font_installed">Instalat · °Atinge pentru a-l utiliza</string>
+    <string name="app_font_installed">Instalat · Atinge pentru a-l utiliza</string>
     <string name="app_font_download_and_use">Atinge pentru a-l descărca și utiliza</string>
     <string name="app_font_download_error">Nu s-a putut descărca %1$s. Verifică-ți conexiunea și încearcă din nou.</string>
     <string name="app_font_import_custom">Importă un fișier TTF sau OTF</string>
@@ -526,7 +526,7 @@
     <string name="hide_short_songs">Ascunde melodiile scurte</string>
     <string name="hide_short_songs_desc">Ascunde previzualizările, audio de pe Shorts și alte piese mai scurte decât durata stabilită</string>
     <string name="minimum_song_duration">Durata minimă a melodiilor</string>
-    <string name="minimum_song_duration_desc">Ascunde melodiile mai scurte de %1$d (de) secunde</string>
+    <string name="minimum_song_duration_desc">Ascunde melodiile mai scurte de %1$d s</string>
     <string name="block_ai_slop_artists">Ascunde muzica generată de AI</string>
     <string name="block_ai_slop_artists_desc">Verifică melodiile vizibile cu YouTube Music și ascunde-le pe cele etichetate ca fiind generate de AI. Ascunde și artiștii din lista Override92/AiSList. Lista CC BY-NC 4.0 se actualizează zilnic și funcționează offline.</string>
     <string name="listen_together_entry_subtitle">Ascultă muzică cu prietenii în timp real.</string>
@@ -966,9 +966,9 @@
         <item quantity="other">Acum %1$d de minute</item>
     </plurals>
     <plurals name="hours">
-        <item quantity="one">%1$d oră</item>
-        <item quantity="few">%1$d ore</item>
-        <item quantity="other">%1$d de ore</item>
+        <item quantity="one">%1$d oră</item>
+        <item quantity="few">%1$d ore</item>
+        <item quantity="other">%1$d de ore</item>
     </plurals>
     <plurals name="listening_times">
         <item quantity="one">O dată</item>
@@ -986,9 +986,9 @@
         <item quantity="other">Sugerează %1$d de piese gazdei. Doar gazda poate înlocui coada camerei.</item>
     </plurals>
     <plurals name="minutes">
-        <item quantity="one">Un minut</item>
-        <item quantity="few">%1$d minute</item>
-        <item quantity="other">%1$d de minute</item>
+        <item quantity="one">%1$d minut</item>
+        <item quantity="few">%1$d minute</item>
+        <item quantity="other">%1$d de minute</item>
     </plurals>
     <plurals name="n_track">
         <item quantity="one">O piesă</item>
@@ -1082,9 +1082,9 @@
     <string name="subscribe">Abonează-te</string>
     <string name="subscribed">Abonat(ă)</string>
     <plurals name="seconds">
-        <item quantity="one">%1$d secundă</item>
-        <item quantity="few">%1$d secunde</item>
-        <item quantity="other">%1$d de secunde</item>
+        <item quantity="one">%1$d secundă</item>
+        <item quantity="few">%1$d secunde</item>
+        <item quantity="other">%1$d de secunde</item>
     </plurals>
     <string name="beta_tag">[BETA]</string>
     <string name="crossfade">Tranziție</string>
@@ -1302,7 +1302,7 @@
     <string name="settings_artist_icon_source">Sursa pentru pictograma artistului</string>
     <string name="settings_artist_banner_source">Sursa pentru bannerul artistului</string>
     <string name="settings_artist_source_custom">Personalizată</string>
-    <string name="settings_seconds_value">%1$d (de) secunde</string>
+    <string name="settings_seconds_value">%1$d s</string>
     <string name="settings_playback_speed_locked_listen_together">Viteza de redare este fixă în timpul folosirii funcției Ascultați împreună</string>
     <string name="settings_diagnostic_logging">Jurnale pentru diagnosticare</string>
     <string name="settings_diagnostic_logging_description">Salvează informațiile de diagnosticare ale aplicației în fișierul local de jurnal</string>
@@ -1476,26 +1476,26 @@
     <string name="shortcuts_volume">Volum</string>
     <string name="shortcuts_music_video">Videoclip muzical</string>
     <string name="shortcuts_navigation_interface">Navigare și interfață</string>
-    <string name="shortcut_play_pause">Redare / pauză</string>
-    <string name="shortcut_seek_backward_forward">Derulează înapoi / înainte cu 5 s</string>
+    <string name="shortcut_play_pause">Redare / pauză</string>
+    <string name="shortcut_seek_backward_forward">Derulează înapoi / înainte cu 5 s</string>
     <string name="shortcut_jump_percent" formatted="false">Sari la 0% – 90%</string>
     <string name="shortcut_next_track">Piesa următoare</string>
     <string name="shortcut_previous_track">Piesa anterioară</string>
     <string name="shortcut_toggle_shuffle">Comută amestecarea</string>
     <string name="shortcut_cycle_repeat">Schimbă modul de repetare</string>
-    <string name="shortcut_volume_up_down">Crește / scade volumul cu 10%</string>
-    <string name="shortcut_volume_step">Creștere / scădere volum</string>
-    <string name="shortcut_mute_unmute">Oprește / activează sunetul</string>
-    <string name="shortcut_toggle_video">Comută între modul video și vizualizatorul video</string>
+    <string name="shortcut_volume_up_down">Crește / scade volumul cu 10%</string>
+    <string name="shortcut_volume_step">Creștere / scădere volum</string>
+    <string name="shortcut_mute_unmute">Oprește / activează sunetul</string>
+    <string name="shortcut_toggle_video">Comută modul video / vizualizatorul video</string>
     <string name="shortcut_toggle_fullscreen_video">Comută modul ecran complet al videoclipului</string>
-    <string name="shortcut_toggle_captions">Comută subtitrările</string>
+    <string name="shortcut_toggle_captions">Afișează / ascunde subtitrările</string>
     <string name="shortcut_open_search">Deschide căutarea</string>
-    <string name="shortcut_toggle_lyrics">Comută panoul cu versuri</string>
-    <string name="shortcut_toggle_queue">Comută panoul cozii</string>
+    <string name="shortcut_toggle_lyrics">Deschide / închide panoul cu versuri</string>
+    <string name="shortcut_toggle_queue">Deschide / închide panoul cozii de redare</string>
     <string name="shortcut_open_settings">Deschide setările</string>
     <string name="shortcut_toggle_shortcuts">Comută foaia cu comenzi rapide</string>
     <string name="shortcut_developer_log">Vizualizatorul jurnalului pentru dezvoltatori</string>
-    <string name="shortcut_dismiss_dialogs">Închide ferestrele de dialog sau modul ecran complet</string>
+    <string name="shortcut_dismiss_dialogs">Închide dialogurile / ieși din modul ecran complet</string>
     <string name="shortcut_reload_app">Reîncarcă aplicația</string>
     <string name="add_romanization_below_lyrics">Adaugă romanizarea sub versuri</string>
     <string name="ai_translation">Traducere cu AI</string>
@@ -1579,7 +1579,7 @@
     <string name="downloaded_songs_empty">Nu există melodii descărcate</string>
     <string name="downloaded_songs_empty_hint">Apasă pe butonul de descărcare pe orice melodie pentru a o salva pentru redare offline.</string>
     <string name="cached_songs_title">Melodii în cache</string>
-    <string name="cached_songs_subtitle">%1$s MB în cache în timpul redării</string>
+    <string name="cached_songs_subtitle">%1$s MB în cache în timpul redării</string>
     <string name="cached_songs_empty">Nu există melodii în cache</string>
     <string name="cached_songs_empty_hint">Melodiile puse în cache în timpul redării vor apărea aici.</string>
     <string name="uploaded_songs_title">Melodii încărcate</string>
@@ -1708,9 +1708,9 @@
     <string name="amazon_music_login_failed">Autentificarea la Amazon Music a eșuat</string>
     <string name="import_notifier_title">Se importă playlistul</string>
     <string name="import_status_fetching_metadata">Se preiau metadatele playlistului…</string>
-    <string name="import_status_fetching_tracks">Se încarcă piesele: %1$d / %2$s…</string>
+    <string name="import_status_fetching_tracks">Se încarcă piesele: %1$d / %2$s…</string>
     <string name="import_status_matching_tracks_short">Se potrivesc %1$d din %2$d…</string>
-    <string name="import_status_saving_tracks">Se salvează în bibliotecă: %1$d / %2$d…</string>
+    <string name="import_status_saving_tracks">Se salvează în bibliotecă: %1$d / %2$d…</string>
     <string name="import_status_completed">Importul s-a finalizat</string>
     <string name="import_status_failed">Importul a eșuat</string>
     <string name="import_notification_channel_name">Importuri de playlisturi</string>
@@ -1738,7 +1738,7 @@
     <string name="import_error_invalid_youtube_url">Adresa URL a playlistului YouTube nu este validă</string>
     <string name="import_error_no_tracks_recognized">Nu au fost recunoscute piese în textul sau linkul furnizat</string>
     <string name="import_default_imported_playlist_title">Playlist importat</string>
-    <string name="import_source_text_file">Text / fișier</string>
+    <string name="import_source_text_file">Text / fișier</string>
     <string name="import_error_no_tracks_to_import">Nu există piese de importat</string>
     <string name="import_error_no_library_matches">Nu s-a putut găsi o potrivire pentru nicio piesă din bibliotecă</string>
     <string name="import_error_generic">Importul a eșuat</string>
@@ -1748,7 +1748,7 @@
     <string name="subtitles">Subtitrări</string>
     <string name="open_miniplayer">Deschide miniplayerul</string>
     <string name="active">Activ</string>
-    <string name="video_stats_video_id_cpn">ID video / CPN</string>
+    <string name="video_stats_video_id_cpn">ID video / CPN</string>
     <string name="video_stats_na">N/A</string>
     <string name="video_stats_close">[x]</string>
     <string name="video_stats_mv_source">Sursă MV</string>
@@ -1762,7 +1762,7 @@
     <string name="video_stats_color_space">Spațiu de culoare</string>
     <string name="video_stats_stream_source">Sursă flux</string>
     <string name="video_stats_media_stream">Flux media</string>
-    <string name="video_stats_position_vol">Poziție / volum</string>
+    <string name="video_stats_position_vol">Poziție / volum</string>
     <string name="video_stats_date">Dată</string>
     <string name="album_type">Album</string>
     <string name="music_video_type">Videoclip muzical</string>
@@ -1884,7 +1884,7 @@
     <string name="equalizer_invalid_profile">Acest fișier nu este un profil pentru egalizator parametric</string>
     <string name="equalizer_autoeq_unavailable">Nu s-au putut încărca profilurile AutoEQ</string>
     <string name="skip_silence_instant">Omitere instantă a liniștii</string>
-    <string name="skip_silence_instant_desc">După 2 secunde de liniște, derulează înainte cu până la 15 secunde. S-ar putea să omită audio-ul mai liniștit.</string>
+    <string name="skip_silence_instant_desc">După 2 secunde de liniște, sari înainte cu până la 15 secunde. Este posibil să fie omise și sunetele slabe.</string>
     <string name="share_lyrics">Distribuie versurile</string>
     <string name="share_as_text">Distribuie ca text</string>
     <string name="customize_colors">Personalizează culorile</string>
@@ -1917,12 +1917,12 @@
     <string name="density_very_compact">Foarte compactă (65%)</string>
     <string name="density_ultra_compact">Ultra compactă (55%)</string>
     <string name="loudness_level">Nivel zgomot</string>
-    <string name="loudness_level_aggressive">Agresiv (-7 dB)</string>
-    <string name="loudness_level_loud">Puternic (-11 dB)</string>
-    <string name="loudness_level_balanced">Echilibrat (-14 dB)</string>
-    <string name="loudness_level_quiet">Silențios (-19 dB)</string>
+    <string name="loudness_level_aggressive">Agresiv (-7 dB)</string>
+    <string name="loudness_level_loud">Puternic (-11 dB)</string>
+    <string name="loudness_level_balanced">Echilibrat (-14 dB)</string>
+    <string name="loudness_level_quiet">Silențios (-19 dB)</string>
     <string name="lyrics_share_limit">Poți selecta până la %1$d (de) linii.</string>
-    <string name="lyrics_share_selected_count">%1$d / %2$d selectate</string>
+    <string name="lyrics_share_selected_count">%1$d / %2$d selectate</string>
     <string name="lyrics_share_text_size">Dimensiunea textului: %1$d%</string>
     <string name="lyrics_share_content_scale">Scalarea conținutului: %1$d%</string>
     <string name="lyrics_share_auto_fit">Resetează la potrivirea automată</string>
@@ -1947,9 +1947,9 @@
     <string name="ai_model_same_as_translation">Același ca modelul de traducere</string>
     <string name="ai_model_search">Caută modele</string>
     <string name="ai_model_custom_id">Folosește ID personalizat al modelului</string>
-    <string name="ai_model_price">%1$s intrați / %2$s ieșiți per 1M tokeni</string>
+    <string name="ai_model_price">%1$s la intrare / %2$s la ieșire pentru un milion de tokeni</string>
     <string name="ai_model_free">Gratuit</string>
-    <string name="ai_model_speed">~%1$s tokeni/s</string>
+    <string name="ai_model_speed">~%1$s tokeni/s</string>
     <string name="ai_model_load_failed">Nu s-au putut încărca modelele</string>
     <string name="ai_model_api_key_needed">Adaugă o cheie API pentru a încărca lista cu modele</string>
     <string name="ai_model_none_found">Niciun model nu corespunde căutării tale</string>
@@ -2002,7 +2002,7 @@
     <string name="upload_sign_in_required">Autentifică-te la YouTube Music înainte de a încărca melodii.</string>
     <string name="upload_unsupported_type">YouTube Music nu acceptă acest format de fișier. Convertește-l la MP3, M4A, WMA, FLAC sau OGG înainte de a-l încărca. Fișierele OGG Opus (.opus) sunt de asemenea acceptate.</string>
     <string name="upload_empty_file">Fișierul selectat este gol sau dimensiunea lui nu este disponibilă.</string>
-    <string name="upload_too_large">Fișierele încărcate pe YouTube Music trebuie să fie mai mici de 300 MB.</string>
+    <string name="upload_too_large">Fișierele încărcate pe YouTube Music trebuie să fie mai mici de 300 MB.</string>
     <string name="upload_http_error">Încărcarea a eșuat (%1$d).</string>
     <string name="upload_already_exists">Această melodie este deja printre încărcările tale de pe YouTube Music.</string>
     <string name="delete_upload">Șterge încărcarea</string>
@@ -2039,9 +2039,9 @@
     <string name="pause_music_when_media_is_muted_desc">Întrerupe redarea când volumul media al dispozitivului este dezactivat. Redarea va fi reliată automat atunci când volumul este restabilit.</string>
     <string name="no_episode_description">Nicio descriere disponibilă pentru acest episod.</string>
     <plurals name="episode_duration_hours">
-        <item quantity="one">%1$d oră</item>
-        <item quantity="few">%1$d ore</item>
-        <item quantity="other">%1$d de ore</item>
+        <item quantity="one">%1$d oră</item>
+        <item quantity="few">%1$d ore</item>
+        <item quantity="other">%1$d de ore</item>
     </plurals>
     <plurals name="episode_duration_minutes">
         <item quantity="one">%1$d min</item>
@@ -2104,7 +2104,7 @@
     <string name="video_stats_codec_bitrate_value">%1$s (%2$d kbps)</string>
     <string name="video_stats_resolution_optimal_value">%1$s (Optimă: %2$s)</string>
     <string name="video_stats_fps_value">%1$s / %2$s nominal</string>
-    <string name="video_stats_dropped_frames_value">%1$d / %2$d pierdute (%3$s%)</string>
+    <string name="video_stats_dropped_frames_value">%1$d / %2$d pierdute (%3$s%)</string>
     <string name="video_stats_av_sync_value">%1$s ms (PTS: %2$s | Audio: %3$s)</string>
     <string name="video_stats_latency_value">%1$s ms</string>
     <string name="video_stats_media_stream_value">%1$s / %2$s MB (%3$s%)</string>
@@ -2165,7 +2165,7 @@
     <string name="backup_invalid_data">Backupul nu a putut fi citit sau validat. Poate fi deteriorat sau conține date neacceptate.</string>
     <string name="search_history_removal_failed">Nu s-a putut șterge istoricul căutărilor contului. Te rugăm să încerci din nou atunci când ești conectat.</string>
     <string name="top_period_all_time">Dintotdeauna</string>
-    <string name="top_period_past_24_hours">Ultimele 24 de ore</string>
+    <string name="top_period_past_24_hours">Ultimele 24 de ore</string>
     <string name="top_period_past_week">Săptămâna trecută</string>
     <string name="top_period_past_month">Luna trecută</string>
     <string name="top_period_past_year">Anul trecut</string>
@@ -2480,7 +2480,7 @@
         <item quantity="few">Se importă %1$s din %2$d playlisturi. Importul va continua în fundal și vei primi o notificare când se încheie.</item>
         <item quantity="other">Se importă %1$s din %2$d de playlisturi. Importul va continua în fundal și vei primi o notificare când se încheie.</item>
     </plurals>
-    <string name="metroeq_peak_reduction">Protecție la vârf: %1$s dB</string>
+    <string name="metroeq_peak_reduction">Protecție la vârf: %1$s dB</string>
     <string name="android_auto_quick_add_playlist">Playlist pentru adăugare rapidă</string>
     <string name="android_auto_quick_add_playlist_not_set">Alege un playlist pentru adăugare rapidă din setările Android Auto.</string>
     <string name="mini_player_cookie_artwork">Copertă în formă de biscuit</string>
@@ -2690,7 +2690,7 @@
     <string name="lyrics_romanization_larger_text_description">Alege dacă versurile sau romanizarea apare mai mare când amândouă sunt afișate.</string>
     <string name="lyrics_romanization_show_original_description">Afișează versurile originale sub pronunția lor redată cu litere latine</string>
     <string name="lyrics_romanization_show_original">Afișează originalul</string>
-    <string name="lyrics_romanization_show_romanization_description">Afișează cum se pronunță versurile cu litere latine</string>
+    <string name="lyrics_romanization_show_romanization_description">Afișează pronunția cu litere latine sub versurile originale</string>
     <string name="search_episodes">Caută episoade</string>
     <string name="share_song_to_story">Distribuie în poveste</string>
     <string name="playlist_lock">Blochează</string>
@@ -2924,9 +2924,9 @@
     <string name="sleep_timer_pick_duration">Alege o durată</string>
     <string name="sleep_timer_end_of_playlist_description">Temporizator de somn: sfârșitul playlistului</string>
     <string name="stopping_at_end_of_playlist">Se oprește la sfârșitul playlistului</string>
-    <string name="clearing_search_history_progress">Se șterge istoricul căutărilor… %1$d trimise către YouTube Music pentru eliminare</string>
-    <string name="discord_activity_sharing_hint">Dacă ceilalți nu-ți pot vedea muzica, verifică Partajează-mi activitatea din setările Discord ale acestui cont.</string>
-    <string name="lyrics_provider_limusic_description">Versuri ale comunității sincronizate cu videoclipul YouTube exact</string>
+    <string name="clearing_search_history_progress">Se șterge istoricul căutărilor… Cereri de eliminare trimise către YouTube Music: %1$d</string>
+    <string name="discord_activity_sharing_hint">Dacă ceilalți nu-ți pot vedea muzica, verifică opțiunea „Partajează-mi activitatea” din setările Discord ale acestui cont.</string>
+    <string name="lyrics_provider_limusic_description">Versuri oferite de comunitate, sincronizate cu videoclipul YouTube respectiv</string>
     <string name="android_auto_show_tracks">Afișează piesele</string>
     <string name="refresh_rate_title">Rata de reîmprospătare preferată</string>
     <string name="refresh_rate_description">Solicită această rată pentru fereastra aplicației. Android poate folosi o rată diferită în funcție de ratele acceptate de ecran, de economisirea bateriei, de limitele termice sau de setările sistemului.</string>
@@ -2943,8 +2943,13 @@
     <string name="pin_miniplayer_on_hyprland">Păstrează miniplayerul vizibil în toate spațiile de lucru</string>
     <string name="pin_miniplayer_on_hyprland_description">Fixează fereastra flotantă în Hyprland data viitoare când deschizi miniplayerul</string>
     <string name="token_login_guide">1. Pe un dispozitiv unde ești autentificat(ă), deschide meniul contului Metrolist și selectează %1$s. Activează %2$s și copiază tokenul întreg.\n2. Pe acest dispozitiv, activează %2$s, înlocuiește tot textul cu tokenul tău și selectează %3$s.\n\nDacă verificarea eșuează, verifică-ți conexiunea și asigură-te că ai copiat tokenul complet. Dacă ești în continuare deconectat(ă), alege %4$s din meniul contului.\n\nOricine are tokenul tău poate accesa contul tău.</string>
-    <string name="device_connect_server_port_label">Port de server fix</string>
-    <string name="device_connect_server_port_hint">Introdu 1024 până la 65535 sau 0 pentru automat.</string>
+    <string name="device_connect_server_port_label">Port fix pentru server</string>
+    <string name="device_connect_server_port_hint">Introdu un număr între 1024 și 65535 sau 0 pentru selectare automată.</string>
     <string name="device_connect_server_port_auto">Automat (aleator)</string>
     <string name="device_connect_server_port_auto_active">Automat (%1$d)</string>
+    <string name="metro_easter_egg_enabled">🚇 Bine ai venit la metrou! Atenție la spațiul dintre tren și peron.</string>
+    <string name="metro_easter_egg_disabled">Modul metrou a fost dezactivat</string>
+    <string name="metro_easter_egg_title">Mod metrou</string>
+    <string name="metro_easter_egg_description">Mergi cu trenul MP14 de-a lungul barei de progres a redării. Ilustrația trenului a fost realizată de @ipsumhh (x.com/ipsumhh).</string>
+    <string name="login_webview2_unavailable">Fereastra de autentificare nu se poate deschide deoarece Microsoft Edge WebView2 lipsește sau este blocat pe acest computer. Alege „Autentificare cu token” pentru a te conecta.</string>
 </resources>
