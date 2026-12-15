@@ -38,7 +38,6 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -114,10 +113,10 @@ class DesktopTokenProvider internal constructor(
     @Volatile
     private var pageBoundFallbackActivated = false
 
-    // Set after repeated minter failures on one network; the WebView is tried again after the next network change.
     @Volatile
-    private var pageBoundDisabled = false
-    private var pageBoundReenableJob: Job? = null
+    private var pageBoundDisabledNetwork: PlaybackNetworkState? = null
+    private val pageBoundDisabled: Boolean
+        get() = pageBoundDisabledNetwork === PlaybackNetworkStateStore.current
     private var pageBoundFailureNetwork: PlaybackNetworkState? = null
     private var pageBoundConsecutiveFailures = 0
     private val fallbackPageBoundRuntime: DesktopPoTokenJavaScriptRuntime?
@@ -230,7 +229,7 @@ class DesktopTokenProvider internal constructor(
                     if (!ensureServerRunning()) {
                         sidecarFailureCooldown.recordFailure(visitorData, cookie)
                         if (pageBoundDisabled) {
-                            enablePageBound()
+                            pageBoundDisabledNetwork = null
                             YtLogger.w(TAG, "PO token sidecar unavailable, using the page-bound WebView again")
                             return@withLock null
                         }
@@ -351,7 +350,6 @@ class DesktopTokenProvider internal constructor(
                 pageBoundFailureCooldown.reset()
                 sidecarFailureCooldown.reset()
                 pageBoundIdleJob?.cancel()
-                pageBoundReenableJob?.cancel()
                 synchronized(tokenCacheLock) { pageBoundTokens.clear() }
                 pageBoundRuntime?.reset()
                 shutdown()
@@ -385,9 +383,15 @@ class DesktopTokenProvider internal constructor(
             }
         }
         cachedPageBoundToken(videoId)?.let { return it }
+        val network = PlaybackNetworkStateStore.current
+        // A reconnect can restore the same fingerprint, so compare snapshot identity.
+        if (network !== pageBoundFailureNetwork) {
+            pageBoundFailureNetwork = network
+            pageBoundConsecutiveFailures = 0
+            pageBoundFailureCooldown.reset()
+        }
         if (!runtime.available || pageBoundFailureCooldown.isCoolingDown(visitorData, cookie)) return null
         pageBoundIdleJob?.cancel()
-        val network = PlaybackNetworkStateStore.current
         return try {
             try {
                 val minter = getOrCreatePageBoundMinter(runtime, visitorData, cookie, videoId)
@@ -404,7 +408,6 @@ class DesktopTokenProvider internal constructor(
         } catch (e: Exception) {
             pageBoundIdleJob?.cancel()
             resetPageBoundMinter()
-            pageBoundFailureCooldown.recordFailure(visitorData, cookie)
             runtime.reset()
             // Minter and WebView runtime messages name the failed step; they carry no cookie or token.
             val reason =
@@ -413,43 +416,23 @@ class DesktopTokenProvider internal constructor(
                     ?.let { ": ${it.take(MAX_FAILURE_MESSAGE_LENGTH)}" }
                     .orEmpty()
             YtLogger.w(TAG, "page-bound PO token minter failed type=${e::class.simpleName}$reason")
-            recordPageBoundFailure(network)
+            if (network === PlaybackNetworkStateStore.current) {
+                pageBoundFailureCooldown.recordFailure(visitorData, cookie)
+                recordPageBoundFailure(network)
+            }
             null
         }
     }
 
-    /** Caller must hold mutex; a failure that started on another network does not count. */
     private fun recordPageBoundFailure(network: PlaybackNetworkState) {
-        if (network != PlaybackNetworkStateStore.current) return
-        if (network != pageBoundFailureNetwork) {
-            pageBoundFailureNetwork = network
-            pageBoundConsecutiveFailures = 0
-        }
         if (++pageBoundConsecutiveFailures < PAGE_BOUND_FAILURES_BEFORE_SIDECAR) return
         pageBoundConsecutiveFailures = 0
-        pageBoundDisabled = true
-        pageBoundReenableJob?.cancel()
-        pageBoundReenableJob =
-            maintenanceScope.launch {
-                PlaybackNetworkStateStore.state.first { it != network }
-                mutex.withLock {
-                    pageBoundReenableJob = null
-                    enablePageBound()
-                }
-            }
+        pageBoundDisabledNetwork = network
         YtLogger.w(
             TAG,
             "page-bound PO token minter failed $PAGE_BOUND_FAILURES_BEFORE_SIDECAR times in a row, " +
                 "using the PO token sidecar until the network changes",
         )
-    }
-
-    /** Caller must hold mutex. */
-    private fun enablePageBound() {
-        pageBoundReenableJob?.cancel()
-        pageBoundReenableJob = null
-        pageBoundDisabled = false
-        pageBoundConsecutiveFailures = 0
     }
 
     private data class CachedPageBoundToken(
