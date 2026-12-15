@@ -345,7 +345,7 @@ The preference takes effect on restart, before AWT and Skiko initialize. An expl
 
 Skiko's GPU resource-cache budget defaults to 64 MiB per context (`skiko.gpu.resourceCacheLimit=64m`). JVM launchers set it through `desktopMemoryJvmArgs`; both Native Image entry points set the default before calling application or probe code, before `SkikoProperties` reads system properties. Native executables preserve an explicit runtime `-Dskiko.gpu.resourceCacheLimit=...` override. This is a cache budget, not a limit on total GPU memory or resources still in use.
 
-Native Wayland uses Nucleus's cache policy. Version 3.0.4 reads `skiko.gpu.resourceCacheLimit` for context creation and restores the same budget after purges, so Metrolist's existing 64 MiB setting also applies there. Without a valid setting, Nucleus uses its 256 MiB default. Registering a borrowed-context consumer disables idle purging while that consumer owns GPU resources.
+On native Wayland, Nucleus reads `skiko.gpu.resourceCacheLimit` for context creation and restores the same budget after purges, so Metrolist's existing 64 MiB setting also applies there. Without a valid setting, Nucleus uses its 256 MiB default. Registering a borrowed-context consumer disables idle purging while that consumer owns GPU resources.
 
 ## Logs and profiling
 

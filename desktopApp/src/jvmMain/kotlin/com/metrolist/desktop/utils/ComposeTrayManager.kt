@@ -295,7 +295,7 @@ object ComposeTrayManager {
                         IconResources.toTempFile("logo.png", ".png")
                     }
                 }
-            // Composable overloads in Nucleus 3.0.4 query the native theme detector without a fallback.
+            // The composable Nucleus overloads query the native theme detector without a fallback.
             @Suppress("DEPRECATION")
             NativeTray(
                 iconPath = File(iconPath).toURI().toString(),
