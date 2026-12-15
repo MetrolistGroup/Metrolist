@@ -3492,16 +3492,27 @@ object PlayerState {
                         ?: podcastResumePosition(playableTrack)
                 if (!isCurrentPlaybackTransition(generation) || !isAllowedByReplacement()) return@launch
                 pendingResumePosition = resumePosition?.let { playableTrack.id to it }
+                // Pending playback publishes the song before preparation succeeds, even for a replay.
+                val sameSong = history.currentSongId == playableTrack.id
                 if (playCastTrack(
                         playableTrack,
                         generation,
                         !startPaused,
                         resumePosition ?: 0L,
                         canCommit = ::isAllowedByReplacement,
+                        onLoaded = { if (sameSong) finalizeHistory(nextSong = playableTrack) },
                     )
                 ) {
                     return@launch
                 }
+
+                suspend fun commitPlaybackHistory(song: SongItem): Boolean {
+                    if (!isCurrentPlaybackTransition(generation) || !isAllowedByReplacement()) return false
+                    if (!sameSong) return true
+                    finalizeHistory(nextSong = song)
+                    return isCurrentPlaybackTransition(generation) && isAllowedByReplacement()
+                }
+
                 val preparePaused = startPaused || resumePosition != null
                 val forcedClientId = forcedPlaybackClientId()
                 val localResource =
@@ -3539,7 +3550,7 @@ object PlayerState {
                                 isCurrentPlaybackTransition(generation) && isAllowedByReplacement()
                             }
                         }
-                    if (played && isCurrentPlaybackTransition(generation) && isAllowedByReplacement()) {
+                    if (played && commitPlaybackHistory(playableTrack)) {
                         attachBackgroundVideoResource(playableTrack, generation)
                         Logger.i("PlayerState", "Started local playback")
                     } else if (!played && isCurrentPlaybackTransition(generation)) {
@@ -3553,7 +3564,7 @@ object PlayerState {
                                 isCurrentPlaybackTransition(generation) && isAllowedByReplacement()
                             }
                         }
-                    if (played && isCurrentPlaybackTransition(generation) && isAllowedByReplacement()) {
+                    if (played && commitPlaybackHistory(playableTrack)) {
                         attachBackgroundVideoResource(playableTrack, generation)
                         Logger.i("PlayerState", "Started cached playback")
                     } else if (!played && isCurrentPlaybackTransition(generation)) {
@@ -3583,7 +3594,7 @@ object PlayerState {
                                     isCurrentPlaybackTransition(generation) && isAllowedByReplacement()
                                 }
                             }
-                        if (played && isCurrentPlaybackTransition(generation) && isAllowedByReplacement()) {
+                        if (played && commitPlaybackHistory(liveTrack)) {
                             onTrackPlaybackStarted(liveTrack, resource, generation)
                             Logger.i("PlayerState", "Started playback")
                         }
@@ -3666,9 +3677,10 @@ object PlayerState {
                     null
                 }
             if (!isCurrent()) return@withTrackedPlaybackTransition false
-            val pendingTransitionId =
+            val (sameSong, pendingTransitionId) =
                 withContext(Dispatchers.Main) {
                     if (!isCurrent()) return@withContext null
+                    val sameSong = history.currentSongId == playableTrack.id
                     val pendingTransitionId = if (stagedQueue == null) player.beginPendingPlayback(playableTrack) else null
                     if (pendingTransitionId != null) {
                         if (currentTrack?.id != playableTrack.id || history.currentSongId != playableTrack.id) {
@@ -3683,8 +3695,8 @@ object PlayerState {
                         markVideoUnavailable()
                     }
                     video.setResolving(true)
-                    pendingTransitionId
-                }
+                    sameSong to pendingTransitionId
+                } ?: return@withTrackedPlaybackTransition false
             if (!isCurrent()) return@withTrackedPlaybackTransition false
 
             suspend fun prepareTrack(
@@ -3761,7 +3773,8 @@ object PlayerState {
             withContext(Dispatchers.Main) {
                 if (!isCurrent() || currentTrack?.id != playableTrack.id) return@withContext false
                 if (stagedQueue != null) replaceQueue(stagedQueue.items.value, stagedQueue.currentIndex.value)
-                true
+                if (sameSong) finalizeHistory(nextSong = playableTrack)
+                isCurrent()
             }
         }
     }
