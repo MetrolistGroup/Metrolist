@@ -5984,4 +5984,5 @@
     <string name="gs_update_later">Later</string>
     <string name="gs_auto_recents">Recents</string>
     <string name="gs_auto_explore">Explore</string>
+    <string name="gs_auto_offline">No internet connection. Your library and downloads still work.</string>
 </resources>
