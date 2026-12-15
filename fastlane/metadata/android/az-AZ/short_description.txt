@@ -1,1 +1,1 @@
-Android üçün Material 3 YouTube Music müştəri tətbiqi
+Material Design üslubunda çoxplatformalı YouTube Music tətbiqi
