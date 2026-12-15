@@ -8,9 +8,7 @@
 package com.metrolist.shared.ui.theme
 
 import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MaterialExpressiveTheme
-import androidx.compose.material3.MotionScheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -84,7 +82,6 @@ fun resolveThemeSeedColor(
         else -> DefaultThemeColor
     }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun MetrolistTheme(
     seedColor: Color = DefaultThemeColor,
@@ -107,16 +104,12 @@ fun MetrolistTheme(
             }
         }
 
-    val motionScheme = remember { MotionScheme.expressive() }
-    val animatedColorScheme = animateColorScheme(colorScheme, motionScheme)
-
     CompositionLocalProvider(LocalPlayerDarkThemeColorScheme provides darkPlayerColorScheme) {
         IosAppearanceProvider {
-            MaterialExpressiveTheme(
-                colorScheme = animatedColorScheme,
+            MaterialTheme(
+                colorScheme = colorScheme,
                 typography = MetrolistTypography(),
                 shapes = MetrolistShapes,
-                motionScheme = motionScheme,
                 content = { MetrolistHapticsProvider(content) },
             )
         }
