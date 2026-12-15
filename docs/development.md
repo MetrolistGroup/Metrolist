@@ -299,7 +299,7 @@ Albums, saved playlists and artist subscriptions stay in Room across the v14 upg
 
 Android playlist removals publish the remaining occurrences before refreshing remote contents. Queued removals revalidate membership under the mutation lock so a deleted row cannot resend its old item ID.
 
-Android and iOS share the add-to-playlist sheet. **Add** submits the song batch to each selected destination; completed ones stay marked and failed ones keep their progress for retry. Duplicate prompts apply per occurrence and destination; **Skip** continues without it. The chooser shades playlists that already contain all selected songs, checking stored membership first and remote membership when the cache is incomplete. Lookup failures leave a playlist selectable.
+Android, desktop and iOS share the add-to-playlist workflow. Before closing, the picker asks about each known duplicate in each playlist. **Add anyway** and **Skip** apply to one occurrence. **Skip all** skips the remaining duplicates across all selected playlists. Saves run in the background in batches of up to 100 songs per playlist. Offline, the app queues new songs for saved YouTube playlists, but extra copies require an online sync. **Retry** resumes unfinished work without resending confirmed additions.
 
 All add-to-playlist pickers share a sort preference independent of library sorting: name, date added, last updated or song count, either direction. Missing metadata sorts last.
 

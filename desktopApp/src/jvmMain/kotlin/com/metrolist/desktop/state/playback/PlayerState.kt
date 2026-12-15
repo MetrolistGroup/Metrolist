@@ -101,6 +101,7 @@ import com.metrolist.shared.playback.shouldPlayAfterSongChange
 import com.metrolist.shared.playback.shouldSkipAfterPlaybackFailure
 import com.metrolist.shared.playback.songsShareAlbum
 import com.metrolist.shared.playback.sponsorblock.observeSponsorBlockSkipping
+import com.metrolist.shared.playlist.PlaylistSave
 import com.metrolist.shared.scrobble.ScrobbleManager
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.ResumeOnOpenMode
@@ -4898,18 +4899,7 @@ object PlayerState {
         signedIn: Boolean,
     ) = library.fetchUserPlaylists(songs, signedIn)
 
-    fun addToPlaylist(
-        playlistId: String,
-        songs: List<SongItem>,
-        onResult: (Result<Unit>) -> Unit,
-    ) = library.addToPlaylist(playlistId, songs, onResult)
-
-    fun addToPlaylists(
-        playlistIds: List<String>,
-        songs: List<SongItem>,
-        onPlaylistAdded: (String) -> Unit,
-        onResult: (String?, Result<Unit>) -> Unit,
-    ) = library.addToPlaylists(playlistIds, songs, onPlaylistAdded, onResult)
+    fun newPlaylistSave() = PlaylistSave(database)
 
     fun removeFromPlaylists(
         playlistIds: List<String>,
@@ -4917,9 +4907,6 @@ object PlayerState {
         onPlaylistRemoved: (String) -> Unit,
         onResult: (String?, Result<Unit>) -> Unit,
     ) = library.removeFromPlaylists(playlistIds, song, onPlaylistRemoved, onResult)
-
-    val playlistAddCompleted get() = library.playlistAddCompleted
-    val playlistAddTotal get() = library.playlistAddTotal
 
     fun cancelPlaylistAddition() = library.cancelPlaylistAddition()
 
@@ -4929,12 +4916,6 @@ object PlayerState {
         song: SongItem,
         signedIn: Boolean,
     ) = library.fetchUserPlaylists(song, signedIn)
-
-    fun addToPlaylist(
-        playlistId: String,
-        song: SongItem,
-        onResult: (Result<Unit>) -> Unit,
-    ) = library.addToPlaylist(playlistId, song, onResult)
 
     fun togglePlay() {
         if (isListenTogetherGuest()) return

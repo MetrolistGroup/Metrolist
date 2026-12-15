@@ -55,7 +55,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -128,7 +127,6 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.account
 import com.metrolist.shared.generated.resources.action_login
 import com.metrolist.shared.generated.resources.action_not_now
-import com.metrolist.shared.generated.resources.added_songs_to_playlist
 import com.metrolist.shared.generated.resources.app_font_import_custom
 import com.metrolist.shared.generated.resources.app_font_picker_desc
 import com.metrolist.shared.generated.resources.app_font_reset
@@ -220,6 +218,8 @@ import com.metrolist.shared.ui.components.DynamicNotificationPill
 import com.metrolist.shared.ui.components.EXPANDED_ANCHOR
 import com.metrolist.shared.ui.components.HomeLoadingPlaceholder
 import com.metrolist.shared.ui.components.MiniPlayer
+import com.metrolist.shared.ui.components.PlaylistSaveFeedback
+import com.metrolist.shared.ui.components.PlaylistSnackbarHost
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.RefreshIndicator
@@ -603,20 +603,7 @@ fun MobileApp(
                 },
             )
         }
-    val playlistCompletion = playlistWorkflow.completion
-    LaunchedEffect(playlistCompletion, playlistWorkflow.completionIndex) {
-        playlistCompletion?.let { completion ->
-            onSwipeFeedback(
-                getPluralString(
-                    Res.plurals.added_songs_to_playlist,
-                    completion.count,
-                    completion.count,
-                    completion.playlistName,
-                ),
-            )
-            playlistWorkflow.consumeCompletion()
-        }
-    }
+    PlaylistSaveFeedback(snackbarHostState)
     var appRevision by remember { mutableIntStateOf(0) }
     val systemDark = isSystemInDarkTheme()
 
@@ -927,7 +914,7 @@ fun MobileApp(
                         Column(Modifier.fillMaxWidth()) {
                             PlaylistImportProgressCard()
                             if (!playerSheetCoversSnackbars) {
-                                SnackbarHost(
+                                PlaylistSnackbarHost(
                                     hostState = snackbarHostState,
                                     modifier = Modifier.align(Alignment.CenterHorizontally),
                                 ) { snackbarData ->
@@ -2019,7 +2006,7 @@ fun MobileApp(
                 )
             }
 
-            if (playlistWorkflow.song != null || playlistWorkflow.creating || playlistWorkflow.duplicate != null) {
+            if (playlistWorkflow.song != null || playlistWorkflow.creating) {
                 MobilePlaylistActions(playlistWorkflow, database)
             }
 
@@ -2340,7 +2327,7 @@ fun MobileApp(
                         }
                     }
                     if (expandedPlayerVisible) {
-                        SnackbarHost(
+                        PlaylistSnackbarHost(
                             hostState = snackbarHostState,
                             modifier =
                                 Modifier

@@ -57,7 +57,7 @@ object PendingPlaylistAdds {
                     val error =
                         remoteId?.let {
                             repository
-                                .addToPlaylist(
+                                .addToPlaylistLocked(
                                     it,
                                     row.songId,
                                     allowDuplicate = false,

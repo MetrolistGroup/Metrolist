@@ -57,7 +57,6 @@ import com.metrolist.shared.generated.resources.already_in_playlist
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.close
 import com.metrolist.shared.generated.resources.create_playlist
-import com.metrolist.shared.generated.resources.done
 import com.metrolist.shared.generated.resources.playlist_update_failed
 import com.metrolist.shared.generated.resources.save
 import com.metrolist.shared.generated.resources.search
@@ -86,7 +85,6 @@ internal fun PlaylistChooser(
     onDismiss: () -> Unit,
     onChoosePlaylist: (Playlist) -> Unit,
     selectedIds: Set<String>,
-    completedIds: Set<String>,
     failedIds: Set<String>,
     onAdd: () -> Unit,
     modifier: Modifier = Modifier,
@@ -134,7 +132,6 @@ internal fun PlaylistChooser(
         onDismiss = onDismiss,
         onChoosePlaylist = { id -> playlists.firstOrNull { it.id == id }?.let(onChoosePlaylist) },
         selectedIds = selectedIds,
-        completedIds = completedIds,
         failedIds = failedIds,
         onAdd = onAdd,
         modifier = modifier,
@@ -163,14 +160,12 @@ fun PlaylistChooserContent(
     onDismiss: () -> Unit,
     onChoosePlaylist: (String) -> Unit,
     selectedIds: Set<String>,
-    completedIds: Set<String>,
     failedIds: Set<String>,
     onAdd: () -> Unit,
     modifier: Modifier = Modifier,
     onCreatePlaylist: (() -> Unit)? = null,
     busy: Boolean = false,
     failed: Boolean = false,
-    disabledIds: Set<String> = emptySet(),
     // Shown for membership only: greyed out and never selectable.
     readOnlyIds: Set<String> = emptySet(),
     // Already contain the song and start checked; confirming with one unchecked removes the song from it.
@@ -336,19 +331,11 @@ fun PlaylistChooserContent(
                             title = { Text(playlist.title, modifier = contentModifier) },
                             description = {
                                 val description =
-                                    when (playlist.id) {
-                                        in failedIds -> {
-                                            stringResource(Res.string.playlist_update_failed)
-                                        }
-
-                                        in completedIds -> {
-                                            stringResource(Res.string.done)
-                                        }
-
-                                        else -> {
-                                            playlist.songCount?.let { pluralStringResource(Res.plurals.song_count, it, it) }
-                                                ?: playlist.author
-                                        }
+                                    if (playlist.id in failedIds) {
+                                        stringResource(Res.string.playlist_update_failed)
+                                    } else {
+                                        playlist.songCount?.let { pluralStringResource(Res.plurals.song_count, it, it) }
+                                            ?: playlist.author
                                     }
                                 Column(contentModifier) {
                                     if (description != null) Text(description)
@@ -367,7 +354,7 @@ fun PlaylistChooserContent(
                                     null
                                 },
                             onClick =
-                                if (busy || readOnly || playlist.id in completedIds || playlist.id in disabledIds) {
+                                if (busy || readOnly) {
                                     null
                                 } else {
                                     { onChoosePlaylist(playlist.id) }
@@ -375,7 +362,7 @@ fun PlaylistChooserContent(
                             trailingContent = {
                                 Checkbox(
                                     checked = playlist.id in selectedIds,
-                                    enabled = !busy && !readOnly && playlist.id !in completedIds && playlist.id !in disabledIds,
+                                    enabled = !busy && !readOnly,
                                     onCheckedChange = { onChoosePlaylist(playlist.id) },
                                     modifier =
                                         Modifier
@@ -392,7 +379,7 @@ fun PlaylistChooserContent(
         val removing = removableIds.any { it !in selectedIds }
         Button(
             onClick = onAdd,
-            enabled = !busy && (removing || selectedIds.any { it !in completedIds && it !in removableIds }),
+            enabled = !busy && (removing || selectedIds.any { it !in removableIds }),
             modifier =
                 Modifier
                     .fillMaxWidth()

@@ -45,17 +45,13 @@ import com.metrolist.shared.db.readOnlyPlaylistDetails
 import com.metrolist.shared.db.selectablePlaylistDetails
 import com.metrolist.shared.db.syncRemotePlaylists
 import com.metrolist.shared.generated.resources.Res
-import com.metrolist.shared.generated.resources.add_anyway
 import com.metrolist.shared.generated.resources.android_auto_youtube_playlist
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.create_playlist
-import com.metrolist.shared.generated.resources.duplicates
 import com.metrolist.shared.generated.resources.local_playlist
 import com.metrolist.shared.generated.resources.playlist_name
 import com.metrolist.shared.generated.resources.playlist_update_failed
 import com.metrolist.shared.generated.resources.save
-import com.metrolist.shared.generated.resources.skip
-import com.metrolist.shared.generated.resources.song_already_in_named_playlist
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.playlist.LibraryBookmarkMutations
 import com.metrolist.shared.playlist.storedPlaylistMembership
@@ -79,7 +75,7 @@ internal fun MobilePlaylistActions(
     workflow: MobilePlaylistWorkflow,
     database: MusicDatabase,
 ) {
-    if (workflow.song == null && !workflow.creating && workflow.duplicate == null) return
+    if (workflow.song == null && !workflow.creating) return
     val userPlaylists by database.dao().editablePlaylistsByCreateDateAsc().collectAsState(initial = null)
     val signedIn = AuthManager().isLoggedIn
     val hiddenVersion by HiddenLibraryItems.version.collectAsState()
@@ -174,7 +170,6 @@ internal fun MobilePlaylistActions(
                 onDismiss = { workflow.dismissSong() },
                 onChoosePlaylist = { workflow.togglePlaylist(it.playlist) },
                 selectedIds = workflow.selectedIds,
-                completedIds = workflow.completedIds,
                 failedIds = workflow.failedIds,
                 onAdd = { workflow.addSelected() },
                 onCreatePlaylist = { workflow.showCreate() },
@@ -188,30 +183,7 @@ internal fun MobilePlaylistActions(
         }
     }
 
-    workflow.duplicate?.let { playlist ->
-        PopupContent(workflow.song) { song ->
-            AlertDialog(
-                onDismissRequest = { workflow.skipDuplicate() },
-                title = { Text(stringResource(Res.string.duplicates)) },
-                text = { Text(stringResource(Res.string.song_already_in_named_playlist, song.title, playlist.name)) },
-                confirmButton = {
-                    TextButton(
-                        enabled = !workflow.busy,
-                        onClick = {
-                            workflow.confirmDuplicate()
-                        },
-                        shapes = ButtonDefaults.shapes(),
-                    ) { Text(stringResource(Res.string.add_anyway)) }
-                },
-                dismissButton = {
-                    TextButton(
-                        onClick = { workflow.skipDuplicate() },
-                        shapes = ButtonDefaults.shapes(),
-                    ) { Text(stringResource(Res.string.skip)) }
-                },
-            )
-        }
-    }
+    workflow.prompt.Dialog()
 
     PopupVisibility(visible = workflow.creating) {
         AlertDialog(

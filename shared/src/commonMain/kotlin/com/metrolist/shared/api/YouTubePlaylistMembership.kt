@@ -7,10 +7,12 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 internal data class PlaylistMembership(
-    val ids: Set<String>,
+    val counts: Map<String, Int>,
     val complete: Boolean,
     val online: Boolean,
-)
+) {
+    val ids get() = counts.keys
+}
 
 internal class YouTubePlaylistMembership(
     private val nowMs: () -> Long,
@@ -19,6 +21,7 @@ internal class YouTubePlaylistMembership(
         val mutex = Mutex()
         var readers = 0
         var revision = 0L
+        var publications = 0L
         var observedAt = 0L
         var membership: PlaylistMembership? = null
     }
@@ -27,6 +30,7 @@ internal class YouTubePlaylistMembership(
         val entry: Entry,
         val revision: Long,
         val observedAt: Long,
+        val publications: Long = entry.publications,
     )
 
     private val lock = SynchronizedObject()
@@ -58,6 +62,7 @@ internal class YouTubePlaylistMembership(
         membership: PlaylistMembership,
     ) = synchronized(lock) {
         if (snapshot.entry.revision == snapshot.revision && membership.online && snapshot.observedAt >= snapshot.entry.observedAt) {
+            snapshot.entry.publications++
             snapshot.entry.membership = membership
             snapshot.entry.observedAt = snapshot.observedAt
         }
@@ -96,24 +101,38 @@ internal class YouTubePlaylistMembership(
         }
     }
 
+    fun cached(
+        session: InnerTube.SessionSnapshot,
+        playlistId: String,
+    ): PlaylistMembership? = synchronized(lock) { fresh(entry(session, playlistId)) }
+
     fun added(
         session: InnerTube.SessionSnapshot,
         playlistId: String,
-        songId: String,
+        songIds: List<String>,
+        before: Snapshot,
     ) = synchronized(lock) {
         val entry = entry(session, playlistId)
+        // A concurrent read may already include the committed songs.
+        if (entry !== before.entry || entry.revision != before.revision || entry.publications != before.publications) {
+            entry.invalidate()
+            return@synchronized
+        }
         val previous = fresh(entry)
         entry.revision++
-        entry.membership = PlaylistMembership(previous?.ids.orEmpty() + songId, previous?.complete == true, online = true)
+        val counts = previous?.counts.orEmpty().toMutableMap()
+        songIds.groupingBy { it }.eachCountTo(counts)
+        entry.membership = PlaylistMembership(counts, previous?.complete == true, online = true)
         if (previous == null) entry.observedAt = nowMs()
     }
 
     fun invalidate(
         session: InnerTube.SessionSnapshot,
         playlistId: String,
-    ) = synchronized(lock) {
-        val entry = entry(session, playlistId)
-        entry.revision++
-        entry.membership = null
+    ) = synchronized(lock) { entry(session, playlistId).invalidate() }
+
+    private fun Entry.invalidate() {
+        revision++
+        membership = null
     }
 }

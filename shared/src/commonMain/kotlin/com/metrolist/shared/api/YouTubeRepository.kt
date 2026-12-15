@@ -94,6 +94,9 @@ import com.metrolist.shared.model.toSongItem
 import com.metrolist.shared.playlist.LibraryBookmarkMutations
 import com.metrolist.shared.playlist.LibraryDeletionTracker
 import com.metrolist.shared.playlist.PlaylistChanges
+import com.metrolist.shared.playlist.playlistAddMutex
+import com.metrolist.shared.playlist.playlistMutation
+import com.metrolist.shared.playlist.reconcilePlaylistAttempts
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongLikeState
@@ -351,7 +354,7 @@ class YouTubeRepository(
             { invalidateExpiredSession(it) },
             { playlistId, songId -> playlistContainsSong(playlistId, songId, allowOfflineFallback = false) },
             ::onPlaylistNotFound,
-            playlistMembership::added,
+            playlistMembership,
         )
 
     private suspend fun onPlaylistNotFound(id: String) {
@@ -1231,6 +1234,18 @@ class YouTubeRepository(
         )
     }
 
+    internal fun cachedPlaylistMembership(
+        playlistId: String,
+        session: PlaybackTrackingSession,
+    ): PlaylistMembership? = playlistMembership.cached(currentPageSession(session.snapshot), playlistId)
+
+    internal fun checkPlaylistSession(session: PlaybackTrackingSession) {
+        currentPageSession(session.snapshot)
+    }
+
+    internal suspend fun playlistSongCounts(playlistId: String): Map<String, Int> =
+        loadPlaylistMembership(playlistId, null, allowOfflineFallback = false).counts
+
     suspend fun playlistSongIds(
         playlistId: String,
         allowOfflineFallback: Boolean = true,
@@ -1252,7 +1267,7 @@ class YouTubeRepository(
     ) {
         val snapshot = page.membershipSnapshot ?: return
         if (applyContentFilters || page.isOffline || page.hasMore || page.sections["header"]?.firstOrNull() !is PlaylistItem) return
-        playlistMembership.remember(snapshot, PlaylistMembership(page.songs.mapTo(mutableSetOf()) { it.id }, true, true))
+        playlistMembership.remember(snapshot, PlaylistMembership(page.songs.groupingBy { it.id }.eachCount(), true, true))
     }
 
     private suspend fun loadPlaylistMembership(
@@ -1268,13 +1283,13 @@ class YouTubeRepository(
                     val hasHeader = initial.sections["header"]?.firstOrNull() is PlaylistItem
                     check(videoId != null || hasHeader) { "Playlist is unavailable" }
                     check(!initial.isOffline || allowOfflineFallback) { "Playlist is only available offline" }
-                    val namedIds = mutableSetOf<String>()
-                    val fallbackIds = mutableSetOf<String>()
+                    val namedIds = mutableMapOf<String, Int>()
+                    val fallbackIds = mutableMapOf<String, Int>()
                     var complete = false
                     playlistPages(initial, applyContentFilters = false).firstOrNull { page ->
                         val named = page.sections.filterKeys { it == "Tracks" || it == "Continuation" }.playlistSongs()
-                        named.mapTo(namedIds) { it.id }
-                        if (namedIds.isEmpty()) page.songs.mapTo(fallbackIds) { it.id }
+                        named.groupingBy { it.id }.eachCountTo(namedIds)
+                        if (namedIds.isEmpty()) page.songs.groupingBy { it.id }.eachCountTo(fallbackIds)
                         complete = !page.hasMore
                         videoId != null && videoId in namedIds.ifEmpty { fallbackIds }
                     }
@@ -2624,9 +2639,16 @@ class YouTubeRepository(
     suspend fun addPlaylistToPlaylist(
         playlistId: String,
         sourcePlaylistId: String,
+        session: PlaybackTrackingSession = playbackTrackingSession(),
     ): Result<Unit> =
-        editPlaylistMembership(playlistId) { playlistEdits.addPlaylistToPlaylist(playlistId, sourcePlaylistId) }.also {
-            if (it.isSuccess) PlaylistChanges.notifyChanged(playlistId)
+        playlistMutation {
+            playlistAddMutex.withLock {
+                reconcilePlaylistAttempts(session, playlistId.removePrefix("VL"), songIds = null)
+                editPlaylistMembership(playlistId) {
+                    playlistEdits.addPlaylistToPlaylist(playlistId, sourcePlaylistId, session.snapshot)
+                }.getOrThrow()
+                PlaylistChanges.notifyChanged(playlistId)
+            }
         }
 
     suspend fun addToPlaylist(
@@ -2636,8 +2658,31 @@ class YouTubeRepository(
         notifyChange: Boolean = true,
         session: PlaybackTrackingSession = playbackTrackingSession(),
     ): Result<Unit> =
+        playlistAddMutex.withLock {
+            addToPlaylistLocked(playlistId, videoId, allowDuplicate, notifyChange, session)
+        }
+
+    internal suspend fun addToPlaylistLocked(
+        playlistId: String,
+        videoId: String,
+        allowDuplicate: Boolean,
+        notifyChange: Boolean,
+        session: PlaybackTrackingSession,
+    ): Result<Unit> =
+        playlistMutation {
+            reconcilePlaylistAttempts(session, playlistId.removePrefix("VL"), setOf(videoId))
+            addPlaylistBatchLocked(playlistId, listOf(videoId), allowDuplicate, notifyChange, session).getOrThrow()
+        }
+
+    internal suspend fun addPlaylistBatchLocked(
+        playlistId: String,
+        videoIds: List<String>,
+        allowDuplicate: Boolean = true,
+        notifyChange: Boolean = false,
+        session: PlaybackTrackingSession,
+    ): Result<Unit> =
         try {
-            playlistEdits.addToPlaylist(playlistId, videoId, allowDuplicate, session.snapshot).also {
+            playlistEdits.addToPlaylist(playlistId, videoIds, allowDuplicate, session.snapshot).also {
                 if (it.isFailure && it.exceptionOrNull() !is PlaylistSongAlreadyPresentException) {
                     playlistMembership.invalidate(innerTube.sessionSnapshot(), playlistId)
                 }
