@@ -1,0 +1,16 @@
+- 快速播放 YouTube Music 中的音乐，畅听不中断
+- 可登录 YouTube Music，也可免登录使用
+- 采用 Material 3 Expressive 设计
+- 支持 Discord Rich Presence，可将听歌记录自动同步到 Last.fm 和 ListenBrainz
+- 无广告
+- 与他人在线实时听歌
+- 可投放到 Google Cast 和 F-Cast 设备或 SONOS 音箱，也可通过 DLNA 投放
+- 从至少 30 款其他客户端和 6 种不同的服务导入备份和歌单
+- 通过 Shazam 识别歌曲
+- 通过自有服务快速获取歌词，支持歌词翻译和罗马字转写
+- 界面已翻译成 超过 15 种语言
+- 支持视频播放
+- 提供丰富的内容筛选选项
+- 可显示来自 Apple Music、Spotify 和 YouTube Music 的 Canvas 动态画面
+- 播放器、缩略图、迷你播放器和背景均有多种样式可选
+- ... 还有更多功能！
