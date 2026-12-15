@@ -40,6 +40,7 @@ import com.metrolist.shared.generated.resources.home
 import com.metrolist.shared.generated.resources.listen_together
 import com.metrolist.shared.generated.resources.menu_history
 import com.metrolist.shared.generated.resources.mysterious_fourth_tab
+import com.metrolist.shared.generated.resources.profile
 import com.metrolist.shared.generated.resources.recognize_nearby_music
 import com.metrolist.shared.generated.resources.search
 import com.metrolist.shared.generated.resources.settings
@@ -71,6 +72,7 @@ val Screen.labelRes: StringResource?
             Screen.Home -> Res.string.home
             Screen.Library -> Res.string.filter_library
             Screen.Search -> Res.string.search
+            Screen.Profile -> Res.string.profile
             Screen.EasterEgg -> Res.string.mysterious_fourth_tab
             Screen.Settings -> Res.string.settings
             Screen.History -> Res.string.menu_history
@@ -85,6 +87,7 @@ val Screen.icon: ImageVector?
             Screen.Home -> MetrolistIcons.Outlined.Home
             Screen.Library -> MetrolistIcons.Outlined.LibraryMusic
             Screen.Search -> MetrolistIcons.Outlined.Search
+            Screen.Profile -> MetrolistIcons.Outlined.Person
             Screen.Settings -> MetrolistIcons.Outlined.Settings
             Screen.History -> MetrolistIcons.Outlined.History
             Screen.Statistics -> MetrolistIcons.Outlined.SsidChart
@@ -98,6 +101,7 @@ val Screen.iconFilled: ImageVector?
             Screen.Home -> MetrolistIcons.Filled.Home
             Screen.Library -> MetrolistIcons.Filled.LibraryMusic
             Screen.Search -> MetrolistIcons.Filled.Search
+            Screen.Profile -> MetrolistIcons.Filled.Person
             Screen.EasterEgg -> MetrolistIcons.Filled.QuestionMark
             Screen.Settings -> MetrolistIcons.Filled.Settings
             Screen.History -> MetrolistIcons.Filled.History
@@ -255,6 +259,7 @@ private fun floatingNavigationItems(): List<Screen> =
         if (Settings.shared.showBottomNavHome) add(Screen.Home)
         if (Settings.shared.showBottomNavLibrary) add(Screen.Library)
         if (Settings.shared.showBottomNavSearch) add(Screen.Search)
+        add(Screen.Profile)
         if (isEmpty()) add(Screen.EasterEgg)
     }
 
@@ -263,6 +268,7 @@ private fun visibleNavigationItems(): List<Screen> =
         if (Settings.shared.showBottomNavHome) add(Screen.Home)
         if (Settings.shared.showBottomNavSearch) add(Screen.Search)
         if (Settings.shared.showBottomNavLibrary) add(Screen.Library)
+        add(Screen.Profile)
         if (isEmpty()) add(Screen.EasterEgg)
     }
 

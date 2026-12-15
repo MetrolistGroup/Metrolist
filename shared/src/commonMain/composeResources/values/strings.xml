@@ -8,8 +8,8 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom navigation -->
     <!-- Translators: Label for app name in the multiple app screens. -->
-    <string name="app_name" translatable="false">donn aka</string>
-    <string name="app_name_debug" translatable="false">donn aka Debug</string>
+    <string name="app_name" translatable="false">Donnify</string>
+    <string name="app_name_debug" translatable="false">Donnify Debug</string>
     <string name="account_menu_license" translatable="false">GPL-3.0 MetrolistGroup</string>
     <!-- Translators: Apple mobile platform name displayed in application information. -->
     <!-- Translators: Navigation label for home in the multiple app screens. -->
@@ -1097,6 +1097,7 @@
     <string name="app_icon_gradient_light">Gradient Light</string>
     <string name="app_icon_train_black">Train Black</string>
     <string name="app_icon_train_white">Train White</string>
+    <string name="app_icon_donny_eye">Donny Eye</string>
     <!-- Translators: Imperative action label for choose in the font settings. -->
     <string name="app_font_choose">Choose font file</string>
     <!-- Translators: Supporting text beneath the picker option; retained for translation compatibility but not currently referenced by app code. -->
@@ -5980,4 +5981,49 @@
     <string name="diagnostics_unavailable" translatable="false">unavailable</string>
     <string name="diagnostics_android" translatable="false">Android</string>
     <string name="linux_audio_legacy_fallback">Metrolist uses PipeWire for audio on Linux. PipeWire is unavailable, so playback is using the legacy audio output. PulseAudio users can keep listening or switch to PipeWire.</string>
+    <!-- Translators: Heading for the profile screen's edit dialog. -->
+    <string name="profile_edit">Edit profile</string>
+    <!-- Translators: Text field label for the profile display name. -->
+    <string name="profile_display_name">Name</string>
+    <!-- Translators: Placeholder name shown on a profile that has no name yet. -->
+    <string name="profile_name_placeholder">Your name</string>
+    <!-- Translators: Text field label for the profile bio. -->
+    <string name="profile_bio">Bio</string>
+    <!-- Translators: Placeholder bio shown on a profile that has no bio yet. -->
+    <string name="profile_bio_placeholder">Tap the pencil to add a bio</string>
+    <!-- Translators: Button that picks a banner image for the profile. -->
+    <string name="profile_change_banner">Change banner</string>
+    <!-- Translators: Button that picks a profile photo. -->
+    <string name="profile_change_photo">Change photo</string>
+    <!-- Translators: Label for the current listening streak on the profile. -->
+    <string name="profile_streak">Streak</string>
+    <!-- Translators: Label for the longest listening streak on the profile. -->
+    <string name="profile_best_streak">Best streak</string>
+    <!-- Translators: Pluralized number of days for a listening streak. %1$d is the day count. -->
+    <plurals name="profile_streak_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <!-- Translators: Section title for the profile's favorite song. -->
+    <string name="profile_favorite_song">Favorite song</string>
+    <!-- Translators: Empty state for the profile's favorite song card. -->
+    <string name="profile_favorite_song_empty">Pick a song you love</string>
+    <!-- Translators: Button that opens the list used to pick a favorite song. -->
+    <string name="profile_pick_favorite">Choose favorite song</string>
+    <!-- Translators: Section title for the songs the person listened to lately. -->
+    <string name="profile_recently_played">Recently played</string>
+    <!-- Translators: Empty state for the recently played section on the profile. -->
+    <string name="profile_recently_played_empty">Songs you listen to will show up here</string>
+    <!-- Translators: Button that opens the full listening history from the profile. -->
+    <string name="profile_view_history">View all</string>
+    <!-- Translators: Label for the total number of plays on the profile. -->
+    <string name="profile_stat_plays">Plays</string>
+    <!-- Translators: Label for the total listening time on the profile. -->
+    <string name="profile_stat_listening_time">Listening time</string>
+    <!-- Translators: Label for the most played artist on the profile. -->
+    <string name="profile_stat_top_artist">Top artist</string>
+    <!-- Translators: Listening time as hours and minutes. %1$d is hours, %2$d is minutes. -->
+    <string name="profile_duration_hours_minutes">%1$dh %2$dm</string>
+    <!-- Translators: Hint under the profile banner explaining how to reposition it. -->
+    <string name="profile_banner_drag_hint">Drag the banner up or down to reposition it</string>
 </resources>

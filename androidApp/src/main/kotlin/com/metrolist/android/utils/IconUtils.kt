@@ -13,6 +13,7 @@ import com.metrolist.android.R
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.app_icon_aurum_dark
 import com.metrolist.shared.generated.resources.app_icon_aurum_light
+import com.metrolist.shared.generated.resources.app_icon_donny_eye
 import com.metrolist.shared.generated.resources.app_icon_gradient_dark
 import com.metrolist.shared.generated.resources.app_icon_gradient_light
 import com.metrolist.shared.generated.resources.app_icon_haze_dark
@@ -139,6 +140,11 @@ enum class AppIcon(
         aliasName = "MainActivityTrainWhite",
         labelRes = Res.string.app_icon_train_white,
         previewRes = R.drawable.app_icon_train_white_full,
+    ),
+    DONNY_EYE(
+        aliasName = "MainActivityDonnyEye",
+        labelRes = Res.string.app_icon_donny_eye,
+        previewRes = R.drawable.app_icon_donny_eye_full,
     ),
     ;
 
