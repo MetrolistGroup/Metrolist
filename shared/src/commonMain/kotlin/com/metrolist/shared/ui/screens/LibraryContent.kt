@@ -396,18 +396,23 @@ fun LibraryContent(
                 searchQuery,
                 searchMatches,
                 artistAliases,
-                playbackValues,
+                playbackValues.orEmpty(),
                 downloadedAlbumSongIds,
             )
         }
-    val cachedItems = remember(presentation, presentationInput) { presentation.cached(presentationInput) }
-    val preparedItems by key(effectiveFilter) {
-        produceState(cachedItems, presentation, presentationInput, rootActive, isLoading) {
-            if (!rootActive || (isLoading && contentItems.isEmpty())) return@produceState
+    val preparedItems =
+        if (playbackValues == null) {
+            null
+        } else {
+            key(effectiveFilter, playbackSort) {
+                val cachedItems = remember(presentation, presentationInput) { presentation.cached(presentationInput) }
+                produceState(cachedItems, presentation, presentationInput, rootActive, isLoading) {
+                    if (!rootActive || (isLoading && contentItems.isEmpty())) return@produceState
 
-            value = presentation.prepare(presentationInput)
+                    value = presentation.prepare(presentationInput)
+                }.value
+            }
         }
-    }
     LaunchedEffect(effectiveSortType, sortDirection) {
         onSearchDescendingChange(effectiveSortType == LibrarySortType.NAME && sortDirection == SortDirection.DESCENDING)
     }

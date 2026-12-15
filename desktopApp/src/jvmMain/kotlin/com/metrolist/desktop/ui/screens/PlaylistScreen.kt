@@ -37,7 +37,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -192,9 +191,8 @@ fun PlaylistScreen(
     var searchQuery by remember(playlistInfo?.id) { mutableStateOf("") }
     val selection = rememberSelectionState(playlistInfo?.id)
     val metadataRevision by SongMetadataState.revision.collectAsState()
-    val playbackValues = SongMetadataState.playbackValues(sortMode)
-    // Playback callbacks run after the full playlist loads, so they must read the map from that moment.
-    val latestPlaybackValues by rememberUpdatedState(playbackValues)
+    val hasMore = PlaylistAlbumState.playlistHasMore
+    val playbackValues = if (hasMore) null else SongMetadataState.playbackValues(sortMode)
     val displayedSongs =
         remember(
             songs,
@@ -204,12 +202,9 @@ fun PlaylistScreen(
             searchQuery,
             metadataRevision,
             playbackValues,
-            PlaylistAlbumState.playlistHasMore,
         ) {
             val ordered =
-                if (reorderMode ||
-                    PlaylistAlbumState.playlistHasMore
-                ) {
+                if (playbackValues == null || reorderMode) {
                     songs
                 } else {
                     songs.sortedForPlaylist(sortMode, sortDirection, playbackValues = playbackValues)
@@ -454,14 +449,17 @@ fun PlaylistScreen(
         val generation = PlayerState.explicitPlaybackGeneration
         val navigationChange = navigator.state.containers.change
         PlaylistAlbumState.withCompletePlaylist { all ->
-            if (
-                playbackScope.isActive &&
-                navigator.state.currentRoute == route &&
-                navigator.state.containers.change === navigationChange &&
-                latestPlaylistPlayback.value === request &&
-                PlayerState.explicitPlaybackGeneration == generation
-            ) {
-                action(all)
+            playbackScope.launch {
+                val values = playbackValues ?: SongMetadataState.playbackValuesSnapshot(sortMode)
+                if (
+                    isActive &&
+                    navigator.state.currentRoute == route &&
+                    navigator.state.containers.change === navigationChange &&
+                    latestPlaylistPlayback.value === request &&
+                    PlayerState.explicitPlaybackGeneration == generation
+                ) {
+                    action(all.sortedForPlaylist(sortMode, sortDirection, playbackValues = values))
+                }
             }
         }
     }
@@ -524,26 +522,13 @@ fun PlaylistScreen(
             text = playlistContentText(),
             onPlayAll = {
                 withCompletePlaylistPlayback { all ->
-                    val queue =
-                        all
-                            .sortedForPlaylist(
-                                sortMode,
-                                sortDirection,
-                                playbackValues = latestPlaybackValues,
-                            ).filterForPlaylistSearch(searchQuery)
+                    val queue = all.filterForPlaylistSearch(searchQuery)
                     queue.firstOrNull { !it.isUnavailable }?.let { PlayerState.playTrack(it, queue) }
                 }
             },
             onShuffle = {
                 withCompletePlaylistPlayback { all ->
-                    PlayerState.shuffleQueue(
-                        all
-                            .sortedForPlaylist(
-                                sortMode,
-                                sortDirection,
-                                playbackValues = latestPlaybackValues,
-                            ).filterForPlaylistSearch(searchQuery),
-                    )
+                    PlayerState.shuffleQueue(all.filterForPlaylistSearch(searchQuery))
                 }
             },
             isFavorite = PlaylistAlbumState.isPlaylistBookmarked,
@@ -559,10 +544,7 @@ fun PlaylistScreen(
                     selection.toggle(occurrenceKey(song))
                 } else {
                     withCompletePlaylistPlayback { all ->
-                        PlayerState.playTrack(
-                            song,
-                            if (reorderMode) all else all.sortedForPlaylist(sortMode, sortDirection, playbackValues = latestPlaybackValues),
-                        )
+                        PlayerState.playTrack(song, all)
                     }
                 }
             },

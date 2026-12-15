@@ -518,7 +518,7 @@ fun PlaylistScreen(
     }
     // Observe options during composition so control changes also schedule this effect.
     val playbackValues = SongMetadataState.playbackValues(sortType.takeUnless { page?.hasMore == true })
-    val presentationOptions = PlaylistPresentationOptions(sortType, sortDirection, reorderMode, searchQuery, playbackValues)
+    val presentationOptions = PlaylistPresentationOptions(sortType, sortDirection, reorderMode, searchQuery, playbackValues.orEmpty())
     SideEffect {
         viewModel.presentationOptions.value = presentationOptions
     }
@@ -529,7 +529,38 @@ fun PlaylistScreen(
 
     fun occurrenceKey(song: SongItem): String = song.playlistOccurrenceKey(viewModel.sourceIndices[song] ?: 0)
 
+    fun playPlaylist(index: Int? = null) {
+        val title = playlistInfo?.title
+        if (playbackValues != null && viewModel.isPresentationReady(presentation, presentationOptions) &&
+            (index == null || searchQuery.isBlank())
+        ) {
+            if (displayedSongs.isNotEmpty()) {
+                playerConnection
+                    ?.playQueue(displayedSongs, index ?: 0, title, finite = true, playlistPage = page.takeIf { searchQuery.isBlank() })
+            }
+            return
+        }
+        val generation = playerConnection?.reserveExplicitPlaybackGeneration() ?: return
+        val song = index?.let { displayedSongs[it] }
+        val options = if (song == null) presentationOptions else presentationOptions.copy(query = "")
+        viewModel.withPlaybackSongs(options) { all, playbackPage ->
+            val queue =
+                withContext(Dispatchers.Default) {
+                    preparePlaylistPresentation(
+                        all,
+                        options.copy(playbackValues = SongMetadataState.playbackValuesSnapshot(options.sort)),
+                    ).songs
+                }
+            val startIndex = song?.let { queue.indexOfPlaylistOccurrence(it) } ?: 0
+            if (startIndex in queue.indices && generation == playerConnection.explicitPlaybackGeneration) {
+                playerConnection
+                    .playQueue(queue, startIndex, title, finite = true, playlistPage = playbackPage.takeIf { options.query.isBlank() })
+            }
+        }
+    }
+
     fun shuffleAll() {
+        val generation = playerConnection?.reserveExplicitPlaybackGeneration() ?: return
         val options = presentationOptions
         val title = playlistInfo?.title
         viewModel.withAllSongs { all ->
@@ -544,7 +575,9 @@ fun PlaylistScreen(
                         ),
                     ).songs
                 }
-            if (queue.isNotEmpty()) playerConnection?.shuffleQueue(queue, title, finite = true)
+            if (queue.isNotEmpty() && generation == playerConnection.explicitPlaybackGeneration) {
+                playerConnection.shuffleQueue(queue, title, finite = true)
+            }
         }
     }
 
@@ -793,17 +826,7 @@ fun PlaylistScreen(
                     songs = displayedSongs,
                     preparedSongKeys = presentation.keys,
                     text = playlistContentText(),
-                    onPlayAll = {
-                        if (displayedSongs.isNotEmpty()) {
-                            playerConnection?.playQueue(
-                                displayedSongs,
-                                0,
-                                playlistInfo?.title,
-                                finite = true,
-                                playlistPage = page.takeIf { searchQuery.isBlank() },
-                            )
-                        }
-                    },
+                    onPlayAll = { playPlaylist() },
                     onShuffle = ::shuffleAll,
                     onTrackClick = { _, index ->
                         if (index >= displayedSongs.size) {
@@ -811,35 +834,8 @@ fun PlaylistScreen(
                             playerConnection?.playQueue(displayedSuggestions, suggestionIndex, suggestionsTitle)
                         } else if (selection.active) {
                             selection.toggle(occurrenceKey(displayedSongs[index]))
-                        } else if (searchQuery.isNotBlank()) {
-                            val song = displayedSongs[index]
-                            val options = presentationOptions.copy(query = "")
-                            val title = playlistInfo?.title
-                            viewModel.withPlaybackSongs(options) { all, playbackPage ->
-                                val queue =
-                                    withContext(
-                                        Dispatchers.Default,
-                                    ) {
-                                        preparePlaylistPresentation(
-                                            all,
-                                            options.copy(
-                                                playbackValues = SongMetadataState.playbackValuesSnapshot(options.sort),
-                                            ),
-                                        ).songs
-                                    }
-                                val startIndex = queue.indexOfPlaylistOccurrence(song)
-                                if (startIndex >= 0) {
-                                    playerConnection?.playQueue(queue, startIndex, title, finite = true, playlistPage = playbackPage)
-                                }
-                            }
                         } else {
-                            playerConnection?.playQueue(
-                                displayedSongs,
-                                index,
-                                playlistInfo?.title,
-                                finite = true,
-                                playlistPage = page,
-                            )
+                            playPlaylist(index)
                         }
                     },
                     onTrackMenuClick = { song, _ -> selectedSongForMenu = song },
@@ -1042,13 +1038,7 @@ fun PlaylistScreen(
                         },
                     onDismiss = { showMenu = false },
                     onPlay = {
-                        playerConnection?.playQueue(
-                            displayedSongs,
-                            0,
-                            playlist.title,
-                            finite = true,
-                            playlistPage = page.takeIf { searchQuery.isBlank() },
-                        )
+                        playPlaylist()
                         showMenu = false
                     },
                     onShuffle = {
@@ -1062,7 +1052,7 @@ fun PlaylistScreen(
                                     .sortedForPlaylist(
                                         sortType,
                                         sortDirection,
-                                        playbackValues = playbackValues,
+                                        playbackValues = SongMetadataState.playbackValuesSnapshot(sortType),
                                     ).filterForPlaylistSearch(searchQuery),
                                 trackedPlaylistId = playlist.id,
                             )

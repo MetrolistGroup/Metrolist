@@ -238,6 +238,7 @@ fun StoredPlaylistContent(
             mutableStateOf<List<SongItem>?>(null)
         }
     LaunchedEffect(preparedSongs) {
+        if (playbackValues == null) return@LaunchedEffect
         preparedSongs.value =
             withContext(Dispatchers.Default) {
                 when {

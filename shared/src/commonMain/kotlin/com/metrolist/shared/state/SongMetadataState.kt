@@ -82,10 +82,11 @@ object SongMetadataState {
             else -> null
         }
 
+    // Null means the first query is pending. An empty map is a complete result.
     @Composable
-    fun playbackValues(sort: PlaylistSongSort?): Map<String, Long> {
+    fun playbackValues(sort: PlaylistSongSort?): Map<String, Long>? {
         val flow = playbackFlow(sort) ?: return emptyMap()
-        return key(flow) { flow.collectAsState(emptyMap()).value }
+        return key(flow) { flow.collectAsState(initial = null).value }
     }
 
     suspend fun playbackValuesSnapshot(sort: PlaylistSongSort): Map<String, Long> = playbackFlow(sort)?.first().orEmpty()

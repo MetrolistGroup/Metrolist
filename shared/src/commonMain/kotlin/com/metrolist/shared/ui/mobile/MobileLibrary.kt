@@ -684,7 +684,9 @@ internal fun MobileSongCollectionScreen(
             cachedCustomOrder,
             artistAliases,
         ) {
-            if (isStoredCollection) {
+            if (playbackValues == null) {
+                emptyList()
+            } else if (isStoredCollection) {
                 (
                     downloadFilterState?.apply(
                         baseSongs,
@@ -714,7 +716,7 @@ internal fun MobileSongCollectionScreen(
     val resolvedTitle = builtin?.let { stringResource(it.title) } ?: title
 
     when {
-        isLoading -> {
+        isLoading || playbackValues == null -> {
             LoadingScreen(modifier.fillMaxSize())
         }
 
