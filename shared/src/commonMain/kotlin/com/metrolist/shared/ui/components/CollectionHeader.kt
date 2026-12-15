@@ -78,9 +78,18 @@ internal fun CollectionHeader(
                 CollectionInfoCard(Modifier.weight(1f), content)
             }
         } else {
-            artwork(Modifier.fillMaxWidth().aspectRatio(1f), uiEnhanced(8.dp, if (isWide) 20.dp else 28.dp))
-            Spacer(Modifier.height(16.dp))
-            CollectionInfoCard(content = content)
+            if (isWide) {
+                artwork(Modifier.fillMaxWidth().aspectRatio(1f), uiEnhanced(8.dp, 20.dp))
+                Spacer(Modifier.height(16.dp))
+                CollectionInfoCard(content = content)
+            } else {
+                // Phones follow Spotify: a centred cover with the details below it, not inside a card.
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    artwork(Modifier.fillMaxWidth(0.68f).aspectRatio(1f), 6.dp)
+                }
+                Spacer(Modifier.height(20.dp))
+                Column(Modifier.fillMaxWidth(), content = content)
+            }
         }
         actions?.let {
             Spacer(Modifier.height(16.dp))
