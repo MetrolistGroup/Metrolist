@@ -98,10 +98,10 @@ internal class YouTubePlaylistMembership(
         }
     }
 
-    fun cachedIds(
+    fun cached(
         session: InnerTube.SessionSnapshot,
         playlistId: String,
-    ): Set<String> = synchronized(lock) { fresh(entry(session, playlistId))?.ids.orEmpty() }
+    ): PlaylistMembership? = synchronized(lock) { fresh(entry(session, playlistId)) }
 
     fun added(
         session: InnerTube.SessionSnapshot,

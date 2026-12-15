@@ -1,5 +1,6 @@
 package com.metrolist.shared.playlist
 
+import com.metrolist.shared.api.YouTubeRepository.PlaybackTrackingSession
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.refreshStoredPlaylist
 import com.metrolist.shared.model.SongItem
@@ -76,7 +77,14 @@ class PlaylistSave(
     private val database: MusicDatabase,
 ) {
     private val repository = GlobalYouTubeRepository.instance
-    private val session = repository.playbackTrackingSession()
+    private val originalSession = repository.playbackTrackingSession()
+    private val account = repository.playbackReportingAccountKey(originalSession)
+
+    private fun saveSession(): PlaybackTrackingSession {
+        if (account == null) return originalSession
+        val current = repository.playbackTrackingSession()
+        return if (repository.playbackReportingAccountKey(current) == account) current else originalSession
+    }
 
     suspend fun prepare(
         destinations: List<PlaylistDestination>,
@@ -88,17 +96,15 @@ class PlaylistSave(
         val ids = songs.map { it.id }.distinct()
         for (destination in destinations.distinctBy { it.id }) {
             val entity = database.dao().findPlaylistEntity(destination.id)
-            val known = mutableSetOf<String>()
+            val cached =
+                if (destination.local) null else repository.cachedPlaylistMembership(entity?.browseId ?: destination.id, saveSession())
+            val known = cached?.ids.orEmpty().toMutableSet()
             if (entity != null) {
-                if (destination.local || !PlaybackNetworkStateStore.current.connected) {
+                if (cached?.complete != true || !PlaybackNetworkStateStore.current.connected) {
                     database.dao().playlistSongMembership(listOf(entity.id), ids).mapTo(known) { it.songId }
                 } else {
                     known += pendingSongIds(entity.id)
                 }
-            }
-            if (!destination.local) {
-                repository.checkPlaylistSession(session)
-                known += repository.cachedPlaylistSongIds(entity?.browseId ?: destination.id)
             }
             val additions = mutableListOf<Addition>()
             for (song in songs) {
@@ -128,7 +134,7 @@ class PlaylistSave(
     }
 
     private suspend fun pendingSongIds(playlistId: String): Set<String> {
-        val account = repository.playbackReportingAccountKey(session) ?: return emptySet()
+        if (account == null) return emptySet()
         return database
             .dao()
             .pendingPlaylistAdds(account)
@@ -137,6 +143,7 @@ class PlaylistSave(
     }
 
     private fun submit(jobs: List<DestinationSave>) {
+        val session = saveSession()
         PlaylistSaves.scope.launch {
             val progress = PlaylistSaveProgress(jobs.sumOf { it.additions.size - it.next })
             val running = PlaylistSaveNotice(jobs.joinToString { it.destination.name }, progress = progress)
@@ -156,7 +163,7 @@ class PlaylistSave(
                         val start = job.next
                         playlistAddMutex.withLock {
                             progress.checkCancelled()
-                            saveChunk(job, progress)
+                            saveChunk(job, progress, session)
                         }
                         progress.completed.value += job.next - start
                     }
@@ -186,6 +193,7 @@ class PlaylistSave(
     private suspend fun saveChunk(
         job: DestinationSave,
         progress: PlaylistSaveProgress,
+        session: PlaybackTrackingSession,
     ) {
         val target = job.destination
         val dao = database.dao()
@@ -206,7 +214,7 @@ class PlaylistSave(
         val pendingKey =
             if (offline) {
                 checkNotNull(entity)
-                checkNotNull(repository.playbackReportingAccountKey(session))
+                checkNotNull(account)
             } else {
                 null
             }

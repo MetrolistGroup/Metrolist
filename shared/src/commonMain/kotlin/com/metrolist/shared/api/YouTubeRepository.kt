@@ -1231,8 +1231,10 @@ class YouTubeRepository(
         )
     }
 
-    internal fun cachedPlaylistSongIds(playlistId: String): Set<String> =
-        playlistMembership.cachedIds(innerTube.sessionSnapshot(), playlistId)
+    internal fun cachedPlaylistMembership(
+        playlistId: String,
+        session: PlaybackTrackingSession,
+    ): PlaylistMembership? = playlistMembership.cached(currentPageSession(session.snapshot), playlistId)
 
     internal fun checkPlaylistSession(session: PlaybackTrackingSession) {
         currentPageSession(session.snapshot)
