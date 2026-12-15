@@ -2059,14 +2059,14 @@
     <string name="enter_focus_mode">الدخول إلى وضع التركيز</string>
     <string name="listenbrainz_connected_as">متصل باسم %1$s</string>
     <string name="import_spotify_account_playlists">اختر من مكتبة Spotify</string>
-    <string name="continue_playback_message">هل تريد متابعة تشغيل "%1$s" ؟</string>
+    <string name="continue_playback_message">هل تريد متابعة تشغيل «%1$s» ؟</string>
     <string name="more_options">مزيد من الخيارات</string>
     <string name="spotify_choose_playlists_supporting">اختر قوائم التشغيل التي تريد استيرادها إلى Metrolist.</string>
     <string name="media_details">تفاصيل الوسائط</string>
     <string name="theme_palette_tonal_spot">النقطة اللونية</string>
     <string name="album_save_to_account">حفظ في YouTube Music</string>
     <string name="channel_switch_browse_hint">افتح قائمة صورة الملف الشخصي في صفحة YouTube Music واختر قناتك، ثم اختر %1$s.</string>
-    <string name="restore_hidden_item_message">عرض "%1$s" مجدداً؟</string>
+    <string name="restore_hidden_item_message">عرض «%1$s» مجدداً؟</string>
     <string name="devtools_render_backend">محرّك التصيير الخلفي</string>
     <string name="video_stats_current_fps">معدل الإطارات الحالي في الثانية</string>
     <string name="drag_to_reorder_x">اسحب لإعادة ترتيب %1$s</string>
@@ -3072,4 +3072,12 @@
     <string name="metroeq_peak_reduction">الحماية من ذروات الصوت: %1$s ديسيبل</string>
     <string name="artist_about_title">نبذة</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
+    <plurals name="import_playlists_notice">
+        <item quantity="zero">جارٍ استيراد %1$s من %2$d قائمة تشغيل. سيجري الاستيراد في الخلفية وستتلقّى إشعارًا عند اكتماله.</item>
+        <item quantity="one">جارٍ استيراد %1$s من قائمة تشغيل واحدة. سيجري الاستيراد في الخلفية وستتلقّى إشعارًا عند اكتماله.</item>
+        <item quantity="two">جارٍ استيراد %1$s من قائمتَي تشغيل. سيجري الاستيراد في الخلفية وستتلقّى إشعارًا عند اكتماله.</item>
+        <item quantity="few">جارٍ استيراد %1$s من %2$d قوائم تشغيل. سيجري الاستيراد في الخلفية وستتلقّى إشعارًا عند اكتماله.</item>
+        <item quantity="many">جارٍ استيراد %1$s من %2$d قائمة تشغيل. سيجري الاستيراد في الخلفية وستتلقّى إشعارًا عند اكتماله.</item>
+        <item quantity="other">جارٍ استيراد %1$s من %2$d قائمة تشغيل. سيجري الاستيراد في الخلفية وستتلقّى إشعارًا عند اكتماله.</item>
+    </plurals>
 </resources>
