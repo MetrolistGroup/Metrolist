@@ -95,6 +95,8 @@ data class HistoryAlbumStatistic(
     val artistNames: List<String> = emptyList(),
 )
 
+private const val HISTORY_LOCAL_DAY = "strftime('%Y-%m-%d', e.timestamp / 1000, 'unixepoch', 'localtime')"
+
 private fun historyStatsQuery(
     select: String,
     sinceMs: Long,
@@ -133,9 +135,8 @@ private fun historyStatsQuery(
     val sql =
         if (mergeSourcesByDay) {
             // YouTube's date groups cannot identify individual local plays. Keep the larger count without deleting either source.
-            val day = "strftime('%Y-%m-%d', e.timestamp / 1000, 'unixepoch', 'localtime')"
             // Android's system SQLite on API 24 does not support window functions.
-            "WITH eligible AS (SELECT e.*, $day AS localDay FROM event e $tables WHERE $where), " +
+            "WITH eligible AS (SELECT e.*, $HISTORY_LOCAL_DAY AS localDay FROM event e $tables WHERE $where), " +
                 "local_counts AS (SELECT songId, localDay, COUNT(*) AS playCount FROM eligible " +
                 "WHERE source != 'YOUTUBE' GROUP BY songId, localDay), " +
                 "merged AS (SELECT e.* FROM eligible e LEFT JOIN local_counts l ON l.songId = e.songId AND l.localDay = e.localDay " +
@@ -813,12 +814,21 @@ internal fun MusicDatabase.lastPlayTimes(): Flow<Map<String, Long>> =
     }
 
 internal fun MusicDatabase.visiblePlayCounts(): Flow<Map<String, Long>> =
-    visibleSongStats("SELECT e.songId, COUNT(*) AS playCount") { query ->
+    visibleSongStats(
+        select = "SELECT e.songId, MAX(SUM(e.source != 'YOUTUBE'), SUM(e.source = 'YOUTUBE')) AS dailyCount",
+        groupBy = "e.songId, $HISTORY_LOCAL_DAY",
+    ) { daily ->
+        val query =
+            RoomRawQuery(
+                "SELECT songId, SUM(dailyCount) AS playCount FROM (${daily.sql}) GROUP BY songId",
+                daily.getBindingFunction(),
+            )
         dao().historySongCounts(query).associate { it.songId to it.playCount.toLong() }
     }
 
 private fun MusicDatabase.visibleSongStats(
     select: String,
+    groupBy: String = "e.songId",
     read: suspend (RoomRawQuery) -> Map<String, Long>,
 ): Flow<Map<String, Long>> =
     combine(
@@ -833,7 +843,7 @@ private fun MusicDatabase.visibleSongStats(
                     Long.MIN_VALUE,
                     Long.MAX_VALUE,
                     true,
-                    "AND (e.source != 'YOUTUBE' OR e.remoteAccountKey = ?) GROUP BY e.songId",
+                    "AND (e.source != 'YOUTUBE' OR e.remoteAccountKey = ?) GROUP BY $groupBy",
                     suffixArgs = listOf(visibleHistoryAccountKey()),
                 ),
             )
