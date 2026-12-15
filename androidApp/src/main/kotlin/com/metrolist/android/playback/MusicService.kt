@@ -4133,10 +4133,8 @@ class MusicService :
                     if (items.isEmpty() && page == 0 && !PlaybackNetworkStateStore.current.connected &&
                         (parentId == AutomotiveMediaIds.HOME || parentId == AutomotiveMediaIds.EXPLORE)
                     ) {
-                        return@future LibraryResult.ofError(
-                            SessionError(SessionError.ERROR_IO, getString(R.string.gs_auto_offline)),
-                            params,
-                        )
+                        val offline = SessionError(SessionError.ERROR_IO, getString(R.string.gs_auto_offline))
+                        return@future params?.let { LibraryResult.ofError(offline, it) } ?: LibraryResult.ofError(offline)
                     }
                     LibraryResult.ofItemList(items, params)
                 } catch (error: CancellationException) {
