@@ -2941,7 +2941,7 @@
         <item quantity="other">Importer spelelister</item>
     </plurals>
     <plurals name="import_playlists_notice">
-        <item quantity="one">Importerer %1$s frå éi speleliste. Importen køyrer i bakgrunnen. Du får beskjed når han er ferdig.</item>
+        <item quantity="one">Importerer %1$s frå %2$d speleliste. Importen køyrer i bakgrunnen. Du får beskjed når han er ferdig.</item>
         <item quantity="two">ייבוא %1$s מ־%2$d פלייליסטים. הייבוא יתבצע ברקע ובסיומו תתקבל התראה.</item>
         <item quantity="few">Prebieha import z %2$d playlistov (%1$s). Import prebehne na pozadí a po jeho dokončení dostanete upozornenie.</item>
         <item quantity="many">Metrolist importará %1$s de %2$d listas de reproducción en segundo plano. Recibirás una notificación al finalizar.</item>
