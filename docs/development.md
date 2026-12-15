@@ -97,6 +97,8 @@ The [PR disclosure workflow](../.github/workflows/pr-ai-disclosure.yml) comments
 
 Metromallow is a bundled alternate icon on Android and iOS. It keeps the original artwork, the `METROMALLOW` preference and the Android `MainActivityMetromallow` launcher alias.
 
+Rainbow Aurora and Rainbow Spectrum keep the IDs `PRIDE_SPECIAL` and `PRIDE_SPECTRUM` on Android and iOS. The Android launcher aliases and iOS asset names stay the same so existing selections survive an update.
+
 Gradient Dark, Gradient Light, Train Black and Train White are bundled alternate icons on Android and iOS. Their original files from the user-supplied `Metrolist Iconist.zip` pack live in `assets/app-icons/gradient/{dark,light}/` and `assets/app-icons/train/{black,white}/`. Train White's supplied background is a PDF; its full SVG also contains the white background used by the app. Gradient Dark keeps the `GRADIENT` preference, Android `MainActivityGradient` alias and iOS `GRADIENT.appiconset` so existing selections survive an upgrade. Desktop has no alternate-icon selector.
 
 Render each `foreground.svg` and `full.svg` with `rsvg-convert -w 512 -h 512`, then encode them as lossless WebP for Android's `drawable-nodpi` resources. Adaptive and legacy launcher foregrounds use 12% insets for Gradient and 14% for Train to keep the main glyph about 52 dp tall on the 108 dp canvas; picker previews use the full artwork. Keep each monochrome vector's scale and translation in sync with those insets. Render each `full.svg` at 1024 px and convert it to an RGB PNG for the matching iOS app icon set.
