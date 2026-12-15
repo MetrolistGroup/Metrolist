@@ -75,7 +75,6 @@ suspend fun removeSongsFromStoredPlaylist(
     repository: YouTubeRepository,
     playlistId: String,
     songs: List<SongItem>,
-    // Removes every occurrence of each song, counted under the same lock as the removal.
     allOccurrences: Boolean = false,
 ): Result<Unit> =
     playlistMutation {
@@ -91,8 +90,11 @@ suspend fun removeSongsFromStoredPlaylist(
                 if (entity != null) check(entity.isEditable)
                 val localId = entity?.id ?: playlistId
 
+                val removeAllLocal = allOccurrences && remoteId == null
                 val playlistSongs =
-                    if (entity != null || playlistId.startsWith("LP")) {
+                    if (removeAllLocal) {
+                        emptyList()
+                    } else if (entity != null || playlistId.startsWith("LP")) {
                         database.dao().playlistSongs(localId).first()
                     } else {
                         database.dao().findPlaylistEntity(playlistId.removePrefix("VL"))?.let {
@@ -101,7 +103,9 @@ suspend fun removeSongsFromStoredPlaylist(
                     }
                 val available = playlistSongs.toMutableList()
                 val targets =
-                    if (allOccurrences) {
+                    if (removeAllLocal) {
+                        emptyList()
+                    } else if (allOccurrences) {
                         songs.flatMap { song -> List(available.count { it.map.songId == song.id }) { song } }
                     } else {
                         songs
@@ -141,8 +145,15 @@ suspend fun removeSongsFromStoredPlaylist(
                     database.withDatabaseTransaction {
                         val dao = database.dao()
                         val currentEntity = dao.findPlaylistEntity(targetLocalId) ?: return@withDatabaseTransaction
-                        val occurrenceIds = matchedEntities.mapTo(mutableSetOf()) { it.map.id }
                         val allMappings = dao.playlistSongMaps(targetLocalId, Int.MIN_VALUE)
+                        val occurrenceIds =
+                            if (removeAllLocal) {
+                                // Imports can commit new occurrences without taking playlistAddMutex.
+                                val songIds = songs.mapTo(mutableSetOf()) { it.id }
+                                allMappings.mapNotNullTo(mutableSetOf()) { if (it.songId in songIds) it.id else null }
+                            } else {
+                                matchedEntities.mapTo(mutableSetOf()) { it.map.id }
+                            }
                         val currentMappings = allMappings.filter { it.id in occurrenceIds }
                         dao.deletePlaylistMappings(targetLocalId, currentMappings.map { it.id })
                         var removedBefore = 0
