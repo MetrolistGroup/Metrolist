@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.DeadSystemException
 import android.os.Handler
 import android.os.Looper
+import com.metrolist.shared.network.sharedOkHttpClient
 import timber.log.Timber
 import java.security.MessageDigest
 
@@ -21,6 +22,7 @@ class GlobalPlaybackNetworkMonitor(
     private val state = DefaultPlaybackNetworkState<Network>()
     private var started = false
     private var httpProxy: String? = null
+    private var lastScope: String? = null
     private val callback =
         object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) {
@@ -151,6 +153,9 @@ class GlobalPlaybackNetworkMonitor(
                             .joinToString("") { byte -> "%02x".format(byte) }
                     "network-$digest"
                 }
+            // Pooled sockets from the previous network (home Wi-Fi before driving off on mobile data) hang until they time out.
+            if (lastScope != null && lastScope != scope) sharedOkHttpClient.connectionPool.evictAll()
+            lastScope = scope
             PlaybackNetworkStateAdapter.publish(scope, state.connected, state.isCellular)
         }
 }
