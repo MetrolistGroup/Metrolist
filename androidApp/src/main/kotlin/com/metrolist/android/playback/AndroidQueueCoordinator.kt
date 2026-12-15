@@ -27,6 +27,7 @@ import com.metrolist.shared.playback.MusicQueueSnapshot
 import com.metrolist.shared.playback.PlaybackSeekSource
 import com.metrolist.shared.playback.QUEUE_SOURCE_AUTO_MIX
 import com.metrolist.shared.playback.QUEUE_SOURCE_RECOMMENDED
+import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.playback.isAutoMixQueueSource
 import com.metrolist.shared.playback.isRecommendationGeneratedQueueSource
 import com.metrolist.shared.playback.isRecommendedQueueSource
@@ -122,6 +123,7 @@ internal class AndroidQueueCoordinator(
             _playlistPage.value = value
         }
     private var playlistPageJob: Job? = null
+    private var continuationPlaylistId: String? = null
     private var playlistSkipJob: Job? = null
     private var playlistSkipEntryKey: Long? = null
     private var lastAutoLoadedSongId: String? = null
@@ -370,6 +372,7 @@ internal class AndroidQueueCoordinator(
         playlistPageJob?.cancel()
         playlistPageJob = null
         playlistPage = null
+        continuationPlaylistId = null
         autoLoadMoreJob?.cancel()
         autoLoadMoreJob = null
         lastAutoLoadedSongId = null
@@ -437,6 +440,7 @@ internal class AndroidQueueCoordinator(
             isRadioQueue = radioQueue
             isExplicitRadioQueue = radioQueue
             this.playlistPage = playlistPage
+            continuationPlaylistId = seed.queuePlaylistId
             queuedSongIds.addAll(songs.map(SongItem::id))
             replacement()
         }
@@ -583,7 +587,7 @@ internal class AndroidQueueCoordinator(
                         }
                         playlistPage = next
                         val additions = BlockedContent.filterPlayableSongs(next.songs.drop(previous.songs.size))
-                        appendPlaylistSongs(additions)
+                        appendPlaylistSongs(additions.fromPlaylist(continuationPlaylistId))
                     } while (playlistPage?.hasMore == true &&
                         // Shuffle can only mix songs that are already loaded, so it loads the whole playlist.
                         (player.isShuffleEnabled || shouldLoadPlaylistPage(player.currentMediaItemIndex.value, player.songQueue.value.size))

@@ -74,6 +74,7 @@ import com.metrolist.shared.generated.resources.quick_picks
 import com.metrolist.shared.generated.resources.recap
 import com.metrolist.shared.generated.resources.recent_from_searches
 import com.metrolist.shared.generated.resources.recent_searches
+import com.metrolist.shared.generated.resources.recently_played
 import com.metrolist.shared.generated.resources.recognize_music
 import com.metrolist.shared.generated.resources.recommended
 import com.metrolist.shared.generated.resources.remove_from_recent_question
@@ -180,6 +181,7 @@ fun libraryContentText() =
                 LibrarySortType.PLAYTIME to stringResource(Res.string.history_sort_listening_time),
                 LibrarySortType.MOST_PLAYED to stringResource(Res.string.collection_sort_most_played),
                 LibrarySortType.LAST_USED to stringResource(Res.string.stored_sort_last_used),
+                LibrarySortType.RECENTLY_PLAYED to stringResource(Res.string.recently_played),
                 LibrarySortType.MANUAL to stringResource(Res.string.manual),
             ),
         empty = stringResource(Res.string.library_empty),

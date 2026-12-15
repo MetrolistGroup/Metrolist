@@ -140,6 +140,7 @@ import com.metrolist.shared.playback.TokenlessStreamRenewal
 import com.metrolist.shared.playback.asManuallyAddedQueueItem
 import com.metrolist.shared.playback.enqueueOrStartQueue
 import com.metrolist.shared.playback.findPlaybackHttpStatusCode
+import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.playback.isMediaTransportFailure
 import com.metrolist.shared.playback.observePlaybackCheckpoints
 import com.metrolist.shared.playback.shouldSkipAfterPlaybackFailure
@@ -4225,7 +4226,10 @@ class MusicService :
                     if (query != null) {
                         val queue = resolveVoiceSongs(voiceSearchRequest(query, item.requestMetadata.extras))
                         queue.playlistPage?.let { page ->
-                            GlobalYouTubeRepository.instance.completePlaylistPage(page, applyContentFilters = false).songs
+                            GlobalYouTubeRepository.instance
+                                .completePlaylistPage(page, applyContentFilters = false)
+                                .songs
+                                .fromPlaylist(queue.songs.firstOrNull()?.queuePlaylistId)
                         } ?: queue.songs
                     } else {
                         automotiveLibrary.resolveAddition(item)

@@ -48,6 +48,7 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.refetchSongMetadata
 import com.metrolist.shared.model.toSongItem
+import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.isLikedAsState
@@ -142,7 +143,7 @@ internal fun HomeItemMenu(
         playNext: Boolean,
     ) {
         withCollectionSongs(item) { songs ->
-            playerConnection?.addToQueue(songs, playNext)
+            playerConnection?.addToQueue(songs.fromPlaylist((item as? PlaylistItem)?.id), playNext)
         }
     }
 

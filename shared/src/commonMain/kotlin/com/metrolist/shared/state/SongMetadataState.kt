@@ -10,7 +10,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.db.albumLastPlayTimes
 import com.metrolist.shared.db.lastPlayTimes
+import com.metrolist.shared.db.playlistLastPlayTimes
 import com.metrolist.shared.db.visiblePlayCounts
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.PlaylistSongSort
@@ -93,6 +95,15 @@ object SongMetadataState {
     }
 
     suspend fun playbackValuesSnapshot(sort: PlaylistSongSort): Map<String, Long> = playbackFlow(sort)?.filterNotNull()?.first().orEmpty()
+
+    private val albumPlays = playbackChanges { albumLastPlayTimes() }
+    private val playlistPlays = playbackChanges { playlistLastPlayTimes() }
+
+    @Composable
+    fun albumLastPlays(): Map<String, Long>? = albumPlays.collectAsState(initial = null).value
+
+    @Composable
+    fun playlistLastPlays(): Map<String, Long>? = playlistPlays.collectAsState(initial = null).value
 
     private val snapshotLock = SynchronizedObject()
     private val _revision = MutableStateFlow(0L)

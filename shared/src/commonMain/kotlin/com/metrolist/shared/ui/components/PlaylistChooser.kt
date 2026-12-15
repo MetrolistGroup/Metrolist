@@ -62,9 +62,12 @@ import com.metrolist.shared.generated.resources.save
 import com.metrolist.shared.generated.resources.search
 import com.metrolist.shared.generated.resources.search_no_results
 import com.metrolist.shared.generated.resources.song_count
+import com.metrolist.shared.model.PlaylistPickerSort
 import com.metrolist.shared.model.sortedForPlaylistPicker
+import com.metrolist.shared.settings.LibraryContentSort
 import com.metrolist.shared.settings.LibraryFilterType
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.theme.ComponentShapes
@@ -98,6 +101,12 @@ internal fun PlaylistChooser(
     val sort = Settings.shared.playlistPickerSort
     val direction = Settings.shared.playlistPickerSortDirection
     val librarySorting = Settings.shared.librarySorting(LibraryFilterType.PLAYLISTS)
+    val lastPlays =
+        if (sort == PlaylistPickerSort.LIBRARY && librarySorting.sort == LibraryContentSort.RECENTLY_PLAYED) {
+            SongMetadataState.playlistLastPlays().orEmpty()
+        } else {
+            emptyMap()
+        }
     val manualOrder = Settings.shared.libraryManualOrder
     val inPickerOrder: (List<Playlist>) -> List<Playlist> = { list ->
         list.sortedForPlaylistPicker(
@@ -110,12 +119,13 @@ internal fun PlaylistChooser(
             id = { it.playlist.browseId ?: it.id },
             librarySorting = librarySorting,
             manualOrder = manualOrder,
+            lastPlays = lastPlays,
             playtime = { playtimes[it.id] },
         )
     }
     // Read-only rows follow every selectable playlist, each group in the picker's order.
     val sortedPlaylists =
-        remember(playlists, readOnlyPlaylists, sort, direction, librarySorting, manualOrder, playtimes) {
+        remember(playlists, readOnlyPlaylists, sort, direction, librarySorting, lastPlays, manualOrder, playtimes) {
             inPickerOrder(playlists) + inPickerOrder(readOnlyPlaylists)
         }
     PlaylistChooserContent(

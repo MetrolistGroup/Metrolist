@@ -75,18 +75,6 @@ suspend fun MusicDatabase.loadOfflinePlaylist(
     )
 }
 
-private suspend fun MusicDatabase.loadOfflinePlaylistHeader(
-    playlistId: String,
-    availableSongIds: Set<String>?,
-): PlaylistItem? =
-    withContext(Dispatchers.Default) {
-        val dao = dao()
-        val playlist =
-            dao.findPlaylistEntity(playlistId) ?: dao.findPlaylistEntity(playlistId.removePrefix("VL")) ?: return@withContext null
-        if (dao.playlistSongs(playlist.id).first().none { it.song.isAvailableOffline(availableSongIds) }) return@withContext null
-        playlist.toOfflinePlaylistHeader(playlistId)
-    }
-
 private fun PlaylistEntity.toOfflinePlaylistHeader(playlistId: String): PlaylistItem =
     PlaylistItem(
         playlistId,
@@ -138,7 +126,9 @@ suspend fun MusicDatabase.searchOfflineMedia(
                 .allPlaylists()
                 .first()
                 .filter { it.name.containsNormalized(normalized) }
-                .mapNotNull { loadOfflinePlaylistHeader(it.id, availableSongIds) }
+                .filter { playlist ->
+                    dao.playlistSongs(playlist.id).first().any { it.song.isAvailableOffline(availableSongIds) }
+                }.map { it.toOfflinePlaylistHeader(it.browseId ?: it.id) }
         songs.map { it.toSongItem() } + albums + artists + playlists
     }
 }

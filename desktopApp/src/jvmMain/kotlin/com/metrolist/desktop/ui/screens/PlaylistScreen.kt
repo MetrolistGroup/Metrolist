@@ -99,10 +99,12 @@ import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.canEdit
 import com.metrolist.shared.model.filterForPlaylistSearch
+import com.metrolist.shared.model.indexOfPlaylistOccurrence
 import com.metrolist.shared.model.isReordering
 import com.metrolist.shared.model.playlistOccurrenceIdentity
 import com.metrolist.shared.model.playlistOccurrenceKey
 import com.metrolist.shared.model.sortedForPlaylist
+import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.playlist.PlaylistPartiallyUpdatedException
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.HiddenLibraryItems
@@ -227,7 +229,7 @@ fun PlaylistScreen(
     val listState = HomeState.rememberListState("playlist_${playlistInfo?.id ?: "unknown"}")
 
     val playlistMenu = rememberCursorContextMenuState()
-    var menuSong by remember { mutableStateOf<SongItem?>(null) }
+    var menuSong by remember { mutableStateOf<Pair<SongItem, String?>?>(null) }
 
     val playlistActionsMenu = rememberCursorContextMenuState()
     val coverScope = rememberCoroutineScope()
@@ -472,8 +474,12 @@ fun PlaylistScreen(
     ) {
         PlaylistContent(
             onBackClick = { navigator.goBack() },
-            trackContainer = { song, _, content ->
-                SongSwipeActions(song, enabled = !reorderMode && !selection.active, content = content)
+            trackContainer = { song, isSuggestion, content ->
+                SongSwipeActions(
+                    song.fromPlaylist(route.id.takeUnless { isSuggestion }),
+                    enabled = !reorderMode && !selection.active,
+                    content = content,
+                )
             },
             isLoading = PlaylistAlbumState.isPlaylistLoading && PlaylistAlbumState.playlistHasMore,
             downloadedSongIds = LibraryState.downloadStates.filterValues { it == DownloadState.DOWNLOADED }.keys,
@@ -522,13 +528,13 @@ fun PlaylistScreen(
             text = playlistContentText(),
             onPlayAll = {
                 withCompletePlaylistPlayback { all ->
-                    val queue = all.filterForPlaylistSearch(searchQuery)
+                    val queue = all.filterForPlaylistSearch(searchQuery).fromPlaylist(route.id)
                     queue.firstOrNull { !it.isUnavailable }?.let { PlayerState.playTrack(it, queue) }
                 }
             },
             onShuffle = {
                 withCompletePlaylistPlayback { all ->
-                    PlayerState.shuffleQueue(all.filterForPlaylistSearch(searchQuery))
+                    PlayerState.shuffleQueue(all.filterForPlaylistSearch(searchQuery).fromPlaylist(route.id))
                 }
             },
             isFavorite = PlaylistAlbumState.isPlaylistBookmarked,
@@ -544,7 +550,11 @@ fun PlaylistScreen(
                     selection.toggle(occurrenceKey(song))
                 } else {
                     withCompletePlaylistPlayback { all ->
-                        PlayerState.playTrack(song, all)
+                        val target = all.indexOfPlaylistOccurrence(song)
+                        if (target >= 0) {
+                            val queue = all.fromPlaylist(route.id)
+                            PlayerState.playTrack(queue[target], queue, startIndex = target)
+                        }
                     }
                 }
             },
@@ -560,7 +570,7 @@ fun PlaylistScreen(
                         IconButton(
                             modifier = Modifier.navigationPopupSource(),
                             onClick = {
-                                menuSong = song
+                                menuSong = song to route.id
                                 playlistMenu.open()
                             },
                             shapes = IconButtonDefaults.shapes(),
@@ -570,8 +580,8 @@ fun PlaylistScreen(
                     }
                 }
             },
-            onTrackMenuClick = { song, _ ->
-                menuSong = song
+            onTrackMenuClick = { song, index ->
+                menuSong = song to route.id.takeIf { index < displayedSongs.size }
                 playlistMenu.open()
             },
             listState = listState,
@@ -623,15 +633,18 @@ fun PlaylistScreen(
                 SongSelectionControls(
                     selectedCount = selectedSongs.size,
                     selectedSongs = selectedSongs,
-                    onPlay = { selectedSongs.firstOrNull { !it.isUnavailable }?.let { PlayerState.playTrack(it, selectedSongs) } },
+                    onPlay = {
+                        val queue = selectedSongs.fromPlaylist(route.id)
+                        queue.firstOrNull { !it.isUnavailable }?.let { PlayerState.playTrack(it, queue) }
+                    },
                     onShuffle = {
-                        PlayerState.shuffleQueue(selectedSongs)
+                        PlayerState.shuffleQueue(selectedSongs.fromPlaylist(route.id))
                     },
                     allSelected = selection.allSelected(displayedKeys),
                     onDone = selection::exit,
                     onSelectAll = { selection.toggleAll(displayedKeys) },
-                    onPlayNext = { PlayerState.playNext(selectedSongs) },
-                    onAddToQueue = { PlayerState.addToQueue(selectedSongs) },
+                    onPlayNext = { PlayerState.playNext(selectedSongs.fromPlaylist(route.id)) },
+                    onAddToQueue = { PlayerState.addToQueue(selectedSongs.fromPlaylist(route.id)) },
                     onDownload = { DownloadManager.downloadAll(selectedSongs) },
                     onAddToPlaylist = { PlayerState.showAddToPlaylistSongs = selectedSongs },
                     onRemove =
@@ -652,8 +665,9 @@ fun PlaylistScreen(
             },
         )
 
-        menuSong?.let { song ->
+        menuSong?.let { (song, queuePlaylistId) ->
             SongContextMenu(
+                queuePlaylistId = queuePlaylistId,
                 song = song,
                 expanded = playlistMenu.expanded,
                 offset = playlistMenu.offset,

@@ -524,7 +524,7 @@ object SongLikeState {
         songs: List<SongItem>,
         ids: Set<String> = songs.mapTo(hashSetOf(), SongItem::id),
     ) {
-        val librarySongs = songs.map { it.copy(originalQueueItemId = null) }
+        val librarySongs = songs.map { it.copy(originalQueueItemId = null, queuePlaylistId = null) }
         updateLikedSongRecency(librarySongs)
         _likedSongsFlow.value = librarySongs
         setLikedSongIds(ids)
@@ -805,7 +805,7 @@ object SongLikeState {
             val index = currentList.indexOfFirst { it.id == song.id }
             val liked = !isLiked(song.id)
 
-            val likedSong = song.copy(originalQueueItemId = null)
+            val likedSong = song.copy(originalQueueItemId = null, queuePlaylistId = null)
             if (liked) {
                 currentList.add(0, likedSong)
                 removeDislike(song.id, sync = false)
@@ -826,7 +826,8 @@ object SongLikeState {
         remoteSyncGate.withLock {
             activateOrderAccount()
             val ids = _likedSongsFlow.value.mapTo(hashSetOf(), SongItem::id)
-            val added = songs.map { it.copy(originalQueueItemId = null) }.filter { it.id.isNotBlank() && ids.add(it.id) }
+            val added =
+                songs.map { it.copy(originalQueueItemId = null, queuePlaylistId = null) }.filter { it.id.isNotBlank() && ids.add(it.id) }
             if (added.isEmpty()) return 0
             updateLikedSongs(added.asReversed() + _likedSongsFlow.value, ids)
             added.forEach { removeDislike(it.id, sync = false) }

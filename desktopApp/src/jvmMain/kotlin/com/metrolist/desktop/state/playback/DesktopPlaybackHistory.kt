@@ -22,6 +22,7 @@ internal class DesktopPlaybackHistory(
         private set
     var currentSong: SongItem? = null
         private set
+    private var pendingReplayGeneration: Long? = null
     private var clock = ListeningHistoryClock(nowMs)
 
     // The outgoing song keeps its own session while it fades out under the promoted track.
@@ -55,15 +56,33 @@ internal class DesktopPlaybackHistory(
         song: SongItem?,
     ) {
         if (closed) return
+        pendingReplayGeneration = null
         currentSongId = songId
         currentSong = song
         clock.reset()
         playing = false
     }
 
+    // A retry can inherit only the immediately preceding selection, before its history session starts.
+    @Synchronized
+    fun selectPlayback(
+        songId: String,
+        generation: Long,
+        resumeCurrent: Boolean,
+    ): Boolean {
+        val replay = songId == currentSongId && (!resumeCurrent || pendingReplayGeneration == generation - 1)
+        pendingReplayGeneration = generation.takeIf { replay }
+        return replay
+    }
+
+    @Synchronized
+    fun cancelReplay(generation: Long) {
+        if (pendingReplayGeneration == generation) pendingReplayGeneration = null
+    }
+
     @Synchronized
     fun updateMetadata(song: SongItem) {
-        if (song.id == currentSongId) currentSong = song
+        if (song.id == currentSongId) currentSong = song.copy(queuePlaylistId = currentSong?.queuePlaylistId)
     }
 
     @Synchronized
@@ -84,12 +103,13 @@ internal class DesktopPlaybackHistory(
         minDurationMs: Long,
         pauseHistory: Boolean,
         close: Boolean = false,
+        replayGeneration: Long? = null,
         // The fading-out player's played-audio reading when the outgoing song keeps fading out as a tail.
         tailPlayedMs: (() -> Long)? = null,
     ) = finalization.withLock {
         val (song, elapsed, tail) =
             synchronized(this) {
-                if (closed) return@withLock
+                if (closed || (replayGeneration != null && pendingReplayGeneration != replayGeneration)) return@withLock
                 val song = currentSong
                 val elapsed = elapsedMs() ?: 0L
                 val tail = if (close) takeTail() else null

@@ -183,6 +183,7 @@ class PlayHistoryRepository(
                     playTime = playTimeMs,
                     source = "LOCAL",
                     utcOffsetMinutes = utcOffsetMinutes,
+                    playlistId = song.queuePlaylistId,
                 ),
             )
         }

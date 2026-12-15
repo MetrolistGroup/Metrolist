@@ -833,11 +833,13 @@ object PlayerState {
 
     private suspend fun <T> withTrackedPlaybackTransition(
         generation: Long,
+        keepPendingReplay: () -> Boolean,
         block: suspend () -> T,
     ): T =
         try {
             withContext(Dispatchers.IO) { block() }
         } finally {
+            if (!keepPendingReplay()) history.cancelReplay(generation)
             scope.launch {
                 if (isCurrentPlaybackTransition(generation)) {
                     isPlaybackResolving = false
@@ -2859,7 +2861,14 @@ object PlayerState {
         }
         if (needsTrackLoad) {
             syncSession.setReady(false)
-            val loaded = playTrackInternalSuspend(track, emptyList(), startPaused = true, shouldCommit = shouldCommit)
+            val loaded =
+                playTrackInternalSuspend(
+                    track,
+                    emptyList(),
+                    startPaused = true,
+                    resumeCurrent = !trackChanged,
+                    shouldCommit = shouldCommit,
+                )
             if (!shouldCommit()) return@withContext
             syncSession.setReady(loaded)
             if (!loaded) return@withContext
@@ -3440,6 +3449,7 @@ object PlayerState {
         startIndex: Int? = null,
         queueEntryKey: Long? = null,
         expectedReplacementGeneration: Long? = null,
+        resumeCurrent: Boolean = false,
     ) {
         clearPendingResumePrompt()
         cancelCrossfadeForManualAction()
@@ -3492,16 +3502,32 @@ object PlayerState {
                         ?: podcastResumePosition(playableTrack)
                 if (!isCurrentPlaybackTransition(generation) || !isAllowedByReplacement()) return@launch
                 pendingResumePosition = resumePosition?.let { playableTrack.id to it }
+                val isReplay = history.selectPlayback(playableTrack.id, generation, resumeCurrent)
+                if (isReplay) {
+                    coroutineContext[Job]?.invokeOnCompletion { cause ->
+                        if (cause != null || !isAllowedByReplacement()) history.cancelReplay(generation)
+                    }
+                }
                 if (playCastTrack(
                         playableTrack,
                         generation,
                         !startPaused,
                         resumePosition ?: 0L,
                         canCommit = ::isAllowedByReplacement,
+                        onLoaded = { if (isReplay) finalizeHistory(nextSong = playableTrack, replayGeneration = generation) },
                     )
                 ) {
+                    history.cancelReplay(generation)
                     return@launch
                 }
+
+                suspend fun commitPlaybackHistory(song: SongItem): Boolean {
+                    if (!isCurrentPlaybackTransition(generation) || !isAllowedByReplacement()) return false
+                    if (!isReplay) return true
+                    finalizeHistory(nextSong = song, replayGeneration = generation)
+                    return isCurrentPlaybackTransition(generation) && isAllowedByReplacement()
+                }
+
                 val preparePaused = startPaused || resumePosition != null
                 val forcedClientId = forcedPlaybackClientId()
                 val localResource =
@@ -3539,7 +3565,7 @@ object PlayerState {
                                 isCurrentPlaybackTransition(generation) && isAllowedByReplacement()
                             }
                         }
-                    if (played && isCurrentPlaybackTransition(generation) && isAllowedByReplacement()) {
+                    if (played && commitPlaybackHistory(playableTrack)) {
                         attachBackgroundVideoResource(playableTrack, generation)
                         Logger.i("PlayerState", "Started local playback")
                     } else if (!played && isCurrentPlaybackTransition(generation)) {
@@ -3553,7 +3579,7 @@ object PlayerState {
                                 isCurrentPlaybackTransition(generation) && isAllowedByReplacement()
                             }
                         }
-                    if (played && isCurrentPlaybackTransition(generation) && isAllowedByReplacement()) {
+                    if (played && commitPlaybackHistory(playableTrack)) {
                         attachBackgroundVideoResource(playableTrack, generation)
                         Logger.i("PlayerState", "Started cached playback")
                     } else if (!played && isCurrentPlaybackTransition(generation)) {
@@ -3583,7 +3609,7 @@ object PlayerState {
                                     isCurrentPlaybackTransition(generation) && isAllowedByReplacement()
                                 }
                             }
-                        if (played && isCurrentPlaybackTransition(generation) && isAllowedByReplacement()) {
+                        if (played && commitPlaybackHistory(liveTrack)) {
                             onTrackPlaybackStarted(liveTrack, resource, generation)
                             Logger.i("PlayerState", "Started playback")
                         }
@@ -3620,6 +3646,7 @@ object PlayerState {
         list: List<SongItem>? = null,
         startIndex: Int? = null,
         startPaused: Boolean = false,
+        resumeCurrent: Boolean = false,
         shouldCommit: () -> Boolean = { true },
     ): Boolean {
         if (!shouldCommit()) return false
@@ -3628,7 +3655,7 @@ object PlayerState {
         val loadContext = currentCoroutineContext()
 
         fun isCurrent(): Boolean = loadContext.isActive && shouldCommit() && isCurrentPlaybackTransition(generation)
-        return withTrackedPlaybackTransition(generation) {
+        return withTrackedPlaybackTransition(generation, keepPendingReplay = { list?.isEmpty() == true && isCurrent() }) {
             val stagedQueue =
                 withContext(Dispatchers.Main) {
                     if (!isCurrent()) return@withContext null
@@ -3666,9 +3693,10 @@ object PlayerState {
                     null
                 }
             if (!isCurrent()) return@withTrackedPlaybackTransition false
-            val pendingTransitionId =
+            val (isReplay, pendingTransitionId) =
                 withContext(Dispatchers.Main) {
                     if (!isCurrent()) return@withContext null
+                    val isReplay = history.selectPlayback(playableTrack.id, generation, resumeCurrent)
                     val pendingTransitionId = if (stagedQueue == null) player.beginPendingPlayback(playableTrack) else null
                     if (pendingTransitionId != null) {
                         if (currentTrack?.id != playableTrack.id || history.currentSongId != playableTrack.id) {
@@ -3683,8 +3711,8 @@ object PlayerState {
                         markVideoUnavailable()
                     }
                     video.setResolving(true)
-                    pendingTransitionId
-                }
+                    isReplay to pendingTransitionId
+                } ?: return@withTrackedPlaybackTransition false
             if (!isCurrent()) return@withTrackedPlaybackTransition false
 
             suspend fun prepareTrack(
@@ -3761,7 +3789,8 @@ object PlayerState {
             withContext(Dispatchers.Main) {
                 if (!isCurrent() || currentTrack?.id != playableTrack.id) return@withContext false
                 if (stagedQueue != null) replaceQueue(stagedQueue.items.value, stagedQueue.currentIndex.value)
-                true
+                if (isReplay) finalizeHistory(nextSong = playableTrack, replayGeneration = generation)
+                isCurrent()
             }
         }
     }
@@ -5024,7 +5053,7 @@ object PlayerState {
         val track = currentTrack ?: return false
         if (networkRecoveryActive) return false
         if (player.playbackReady && player.loadFailure.value == null && !showPlayerError) return false
-        playTrackInternal(track, emptyList())
+        playTrackInternal(track, emptyList(), resumeCurrent = true)
         return true
     }
 
@@ -5198,8 +5227,10 @@ object PlayerState {
     private suspend fun finalizeHistory(
         nextSong: SongItem? = null,
         close: Boolean = false,
+        replayGeneration: Long? = null,
     ) {
         history.finalizeSession(
+            replayGeneration = replayGeneration,
             nextSong = nextSong,
             isPlaying = ::isPlaybackActive,
             reportingEnabled = externalReportingEnabled,
