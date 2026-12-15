@@ -47,7 +47,6 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -230,40 +229,35 @@ fun PlayerTrackHeader(
         Column(
             modifier = Modifier.weight(1f).onGloballyPositioned { onMetadataPlaced?.invoke(it) },
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (currentTrack?.isExplicit == true) {
-                    ExplicitBadge(Modifier.size(with(LocalDensity.current) { titleStyle.fontSize.toDp() } * 0.75f))
-                    Spacer(Modifier.width(8.dp))
-                }
-                Text(
-                    currentTrack?.title ?: stringResource(Res.string.not_playing),
-                    style = titleStyle,
-                    fontWeight = FontWeight.Bold,
-                    color = metadataColor,
-                    maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier =
-                        Modifier
-                            .weight(1f)
-                            .clickable(
-                                enabled = currentTrack != null,
-                                onClickLabel = stringResource(Res.string.view_album),
-                            ) {
-                                currentTrack?.let { song ->
-                                    PlayerState.exitExpanded()
-                                    PlaylistAlbumState.openSongAlbum(song)
-                                }
-                            }.playbackMarquee(
-                                iterations = if (UiState.videoFullscreenObscuresPlayer) 0 else 1,
-                                initialDelayMillis = 2000,
-                                velocity = 30.dp,
-                            ),
-                )
-            }
+            Text(
+                currentTrack?.title ?: stringResource(Res.string.not_playing),
+                style = titleStyle,
+                fontWeight = FontWeight.Bold,
+                color = metadataColor,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable(
+                            enabled = currentTrack != null,
+                            onClickLabel = stringResource(Res.string.view_album),
+                        ) {
+                            currentTrack?.let { song ->
+                                PlayerState.exitExpanded()
+                                PlaylistAlbumState.openSongAlbum(song)
+                            }
+                        }.playbackMarquee(
+                            iterations = if (UiState.videoFullscreenObscuresPlayer) 0 else 1,
+                            initialDelayMillis = 2000,
+                            velocity = 30.dp,
+                        ),
+            )
             Spacer(Modifier.height(2.dp))
             PlayerArtistLine(
                 artists = currentTrack?.artists,
+                isExplicit = currentTrack?.isExplicit == true,
                 onNavigateToArtist = { id -> ArtistState.fetchArtistData(id) },
                 fallbackText = "",
                 iterations = 1,
