@@ -15,8 +15,8 @@ import com.metrolist.shared.generated.resources.app_icon_leap_dark
 import com.metrolist.shared.generated.resources.app_icon_leap_light
 import com.metrolist.shared.generated.resources.app_icon_metromallow
 import com.metrolist.shared.generated.resources.app_icon_original
-import com.metrolist.shared.generated.resources.app_icon_pride_aurora
-import com.metrolist.shared.generated.resources.app_icon_pride_spectrum
+import com.metrolist.shared.generated.resources.app_icon_rainbow_aurora
+import com.metrolist.shared.generated.resources.app_icon_rainbow_spectrum
 import com.metrolist.shared.generated.resources.app_icon_static
 import com.metrolist.shared.generated.resources.app_icon_train_black
 import com.metrolist.shared.generated.resources.app_icon_train_white
@@ -44,8 +44,8 @@ private enum class IosAppIcon(
     LEAP_DARK(Res.string.app_icon_leap_dark),
     LAVENDER_LEAP(Res.string.app_icon_leap_light),
     METROMALLOW(Res.string.app_icon_metromallow),
-    PRIDE_SPECIAL(Res.string.app_icon_pride_aurora),
-    PRIDE_SPECTRUM(Res.string.app_icon_pride_spectrum),
+    PRIDE_SPECIAL(Res.string.app_icon_rainbow_aurora),
+    PRIDE_SPECTRUM(Res.string.app_icon_rainbow_spectrum),
     STATIC(Res.string.app_icon_static),
     ZENITH_WHITE(Res.string.app_icon_zenith_dark),
     ZENITH_BLACK(Res.string.app_icon_zenith_light),
