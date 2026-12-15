@@ -686,7 +686,7 @@
     <string name="delete_upload">Eliminar carregamento</string>
     <string name="delete_upload_question">Eliminar este carregamento do YouTube Music?</string>
     <string name="like_all">Gostar de tudo</string>
-    <string name="dislike_all">Marcar tudo com "Não gosto"</string>
+    <string name="dislike_all">Marcar tudo com «Não gosto»</string>
     <string name="import_error_playlist_tracks_unavailable">Não foi possível carregar as músicas da lista de reprodução do %1$s. Exporte a lista de reprodução e cole a lista de músicas.</string>
     <string name="import_error_album_tracks_unavailable">Não foi possível carregar as músicas do álbum do %1$s. Exporte o álbum e cole a lista de músicas.</string>
     <string name="verified_artists">Artistas verificados</string>
@@ -948,7 +948,7 @@
     <string name="history_playlist_weekly">Top músicas semanais</string>
     <string name="history_playlist_monthly">Top músicas mensais</string>
     <string name="queue_youtube_history_when_offline">Colocar o histórico do YouTube em fila enquanto estiver offline</string>
-    <string name="hide_recent_searches">Ocultar "Das pesquisas recentes"</string>
+    <string name="hide_recent_searches">Ocultar «Das pesquisas recentes»</string>
     <string name="hide_from_home">Esconder no Início</string>
     <string name="hidden_from_home">%1$s foi escondido no Início</string>
     <string name="hidden_home_items">Escondido no Início</string>
@@ -959,7 +959,7 @@
     <string name="restore_hidden_item_title">Mostrar novamente?</string>
     <string name="restore_hidden_item_message">Mostrar %1$s novamente?</string>
     <string name="unblock_artist_title">Desbloquear artista?</string>
-    <string name="unblock_artist_message">Voltar a permitir "%1$s" nas filas, recomendações e estatísticas?</string>
+    <string name="unblock_artist_message">Voltar a permitir «%1$s» nas filas, recomendações e estatísticas?</string>
     <string name="credits_multiplatform_developer">Programador multiplataforma</string>
     <string name="credits_collaborators_section">Colaboradores</string>
     <string name="credits_leads_section">Responsáveis</string>
@@ -1245,7 +1245,7 @@
     <string name="settings_disable_wayland_fix">Desativar a correção de escala do Wayland</string>
     <string name="lyrics_share_content_scale">Escala de conteúdo: %1$d%</string>
     <string name="backup_failed">Falha na cópia de segurança: %1$s</string>
-    <string name="remove_dislike">Remover "Não gosto"</string>
+    <string name="remove_dislike">Remover «Não gosto»</string>
     <string name="tray_hide_window">Esconder janela</string>
     <string name="all">Tudo</string>
     <string name="login_window_closed_unfinished">A janela foi fechada antes de o início de sessão estar concluído.</string>
@@ -1304,7 +1304,7 @@
     <string name="import_error_invalid_youtube_url">URL de lista de reprodução do YouTube inválido</string>
     <string name="listen_together_server_name">Nome do servidor</string>
     <string name="lyrics_plus_lighter_desc">Clarear as letras com o modo de mistura plus-lighter em fundos líquidos</string>
-    <string name="export_as_format">Exportar como "%1$s"</string>
+    <string name="export_as_format">Exportar como «%1$s»</string>
     <string name="statistics_share">Partilhar estatísticas de reprodução</string>
     <string name="recognition_no_match_message">Não foi possível identificar essa música.</string>
     <string name="settings_localization">Língua e região</string>
@@ -1354,7 +1354,7 @@
     <string name="playlist_reorder">Reordenar</string>
     <string name="lyrics_romanization_languages_description">Para obter pinyin preciso nas linhas só com caracteres hanzi, usa a romanização por IA</string>
     <string name="client">Cliente</string>
-    <string name="removed_dislike">"Não gosto" removido</string>
+    <string name="removed_dislike">«Não gosto» removido</string>
     <string name="or">ou</string>
     <string name="tray_tooltip_playing">Em reprodução: %1$s • %2$s</string>
     <string name="metroeq">MetroEQ</string>
@@ -1423,7 +1423,7 @@
     <string name="spotify_import_canceled">Importação do Spotify cancelada após %1$d de %2$d listas de reprodução.</string>
     <string name="hide_non_musical_videos_desc">Manter os vídeos musicais oficiais e ocultar outros vídeos, como vlogs e trailers</string>
     <string name="clear_recent_from_searches_question">Limpar músicas das pesquisas recentes?</string>
-    <string name="import_notification_partial">Foram importadas %1$d músicas para "%2$s" (%3$d não foram encontradas)</string>
+    <string name="import_notification_partial">Foram importadas %1$d músicas para «%2$s» (%3$d não foram encontradas)</string>
     <string name="video_stats_mv_source">Origem do vídeo musical</string>
     <string name="audio_boost">Pré-amplificador</string>
     <string name="ai_setup_daily_hint">Tenta amanhã ou adiciona créditos no OpenRouter para aumentar o limite diário gratuito. Mudar de modelo não contorna este limite.</string>
@@ -1437,7 +1437,7 @@
     <string name="import_default_imported_playlist_title">Lista de reprodução importada</string>
     <string name="language_arabic">Árabe</string>
     <string name="menu_select_all">Selecionar tudo</string>
-    <string name="import_duplicate_playlist_message">Já existe uma lista de reprodução chamada "%1$s" com %2$d músicas. Importar mesmo assim?</string>
+    <string name="import_duplicate_playlist_message">Já existe uma lista de reprodução chamada «%1$s» com %2$d músicas. Importar mesmo assim?</string>
     <string name="ai_prompt_line_count_description">Opcional. Usa {lineCount} para incluir o número exato de linhas de entrada na instrução.</string>
     <string name="language_belarusian">Bielorrusso</string>
     <string name="finish">Finalizar</string>
@@ -1638,7 +1638,7 @@
     <string name="apple_music_session_sign_in">Inicia sessão com o teu Apple ID na janela acima para continuar.</string>
     <string name="animated_gradient">Gradiente animado</string>
     <string name="statistics_overview">Visão geral</string>
-    <string name="import_notification_success">Foram importadas %1$d músicas para "%2$s"</string>
+    <string name="import_notification_success">Foram importadas %1$d músicas para «%2$s»</string>
     <string name="import_paste_amazon_prompt">Colar uma ligação do Amazon Music</string>
     <string name="menu_unmute">Ativar som</string>
     <string name="spotify_import_loading_playlists">A carregar as listas de reprodução do Spotify</string>
@@ -1738,7 +1738,7 @@
     <string name="server_logs">Registos do servidor</string>
     <string name="foreign_import_unsupported">Este ficheiro não é uma cópia de segurança de uma aplicação de música compatível</string>
     <string name="import_connect_deezer_account">Iniciar sessão com uma conta do Deezer</string>
-    <string name="disliked_song">Música marcada com "Não gosto"</string>
+    <string name="disliked_song">Música marcada com «Não gosto»</string>
     <string name="keep_paused_on_song_change">Manter a pausa ao mudar de música</string>
     <string name="total_listening">Escuta total</string>
     <string name="menu_edit">Editar</string>
@@ -1901,7 +1901,7 @@
     <string name="delete_downloaded_episodes">Remover episódios transferidos</string>
     <string name="playlist_picker_library_order">Ordem da biblioteca</string>
     <string name="import_notification_channel_desc">Mostra o progresso e os resultados das importações de listas de reprodução</string>
-    <string name="dislike_this_song_on_youtube_music">Marcar esta música com "Não gosto" no YouTube Music</string>
+    <string name="dislike_this_song_on_youtube_music">Marcar esta música com «Não gosto» no YouTube Music</string>
     <string name="full_screen">Ecrã inteiro</string>
     <string name="search_for_music">Pesquisar músicas…</string>
     <string name="seek_feedback_description">%1$s, %2$s</string>
@@ -1956,7 +1956,7 @@
     <string name="ai_translation_failed_credit">Falha na tradução por IA: limite de crédito da conta ou chave atingido</string>
     <string name="more_lyrics_options">Mais opções de letras</string>
     <string name="ai_translation_failed_rate">Falha na tradução por IA: limite de pedidos atingido</string>
-    <string name="import_notification_in_progress">A importar "%1$s"</string>
+    <string name="import_notification_in_progress">A importar «%1$s»</string>
     <string name="artist_refresh">Atualizar artista</string>
     <string name="delete_all_recent_from_searches_question">Remover todas as músicas das pesquisas recentes?</string>
     <string name="playlist_link">Ligação da lista de reprodução</string>
@@ -2159,7 +2159,7 @@
     <string name="playlist_direction_descending">Ordem decrescente</string>
     <string name="uploaded_songs_empty_hint">As músicas que carregares para o YouTube Music aparecerão aqui.</string>
     <string name="equalizer_autoeq_unavailable">Não foi possível carregar os perfis de AutoEQ</string>
-    <string name="import_notification_failed">Falha ao importar "%1$s": %2$s</string>
+    <string name="import_notification_failed">Falha ao importar «%1$s»: %2$s</string>
     <string name="change_folder">Mudar a pasta</string>
     <string name="spotify_import_imported_all">Importou %1$d listas de reprodução do Spotify com %2$d músicas.</string>
     <string name="tempo_pitch_presets">Predefinições guardadas</string>
@@ -2768,7 +2768,7 @@
     <string name="token_login_guide">1. Num dispositivo onde tenhas sessão iniciada, abre o menu da conta do Metrolist e seleciona %1$s. Ativa %2$s e copia o token completo.\n2. Neste dispositivo, ativa %2$s, substitui todo o texto pelo teu token e seleciona %3$s.\n\nSe a verificação falhar, verifica a ligação e confirma que copiaste o token completo. Se ainda não tiveres sessão iniciada, escolhe %4$s no menu da conta.\n\nQualquer pessoa com o teu token pode aceder à tua conta.</string>
     <string name="legacy_shuffle_desc">O modo aleatório clássico coloca a música atual em primeiro lugar e também mistura as músicas já reproduzidas. Desativa-o para misturar apenas as músicas seguintes. As misturas automáticas e as recomendações mantêm a ordem nos dois modos.</string>
     <string name="upload_date">Data de carregamento</string>
-    <string name="dislikes">Marcações de "Não gosto" (estimativa do Return YouTube Dislike)</string>
+    <string name="dislikes">Marcações de «Não gosto» (estimativa do Return YouTube Dislike)</string>
     <string name="artist_metadata_pair">%1$s • %2$s</string>
     <plurals name="seconds">
         <item quantity="zero">%1$d ثانية</item>
@@ -3021,4 +3021,12 @@
     <string name="car_lights_send_now">Enviar cores agora</string>
     <string name="car_lights_send_now_description">Enviar as cores do tema atual novamente</string>
     <string name="linux_audio_legacy_fallback">O Metrolist usa o PipeWire para o áudio no Linux. Como o PipeWire não está disponível, a reprodução usa a saída de áudio antiga. Os utilizadores do PulseAudio podem continuar a ouvir ou mudar para o PipeWire.</string>
+    <plurals name="import_playlists_notice">
+        <item quantity="zero">جارٍ استيراد %1$s من %2$d قائمة تشغيل. سيجري الاستيراد في الخلفية وستتلقّى إشعارًا عند اكتماله.</item>
+        <item quantity="one">A importar %1$s de %2$d lista de reprodução. A importação será feita em segundo plano e receberás uma notificação quando terminar.</item>
+        <item quantity="two">Uvažanje iz %2$d seznamov predvajanja: %1$s. Uvoz bo potekal v ozadju. Ko bo končan, boste prejeli obvestilo.</item>
+        <item quantity="few">Uvažanje iz %2$d seznamov predvajanja: %1$s. Uvoz bo potekal v ozadju. Ko bo končan, boste prejeli obvestilo.</item>
+        <item quantity="many">A importar %1$s de %2$d listas de reprodução. A importação será feita em segundo plano e receberás uma notificação quando terminar.</item>
+        <item quantity="other">A importar %1$s de %2$d listas de reprodução. A importação será feita em segundo plano e receberás uma notificação quando terminar.</item>
+    </plurals>
 </resources>
