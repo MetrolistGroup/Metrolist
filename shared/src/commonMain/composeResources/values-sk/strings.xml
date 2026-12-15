@@ -2958,7 +2958,7 @@
         <item quantity="other">Importovať playlisty</item>
     </plurals>
     <plurals name="import_playlists_notice">
-        <item quantity="one">Prebieha import z jedného playlistu (%1$s). Import prebehne na pozadí a po jeho dokončení dostanete upozornenie.</item>
+        <item quantity="one">Prebieha import z %2$d playlistu (%1$s). Import prebehne na pozadí a po jeho dokončení dostanete upozornenie.</item>
         <item quantity="two">ייבוא %1$s מ־%2$d פלייליסטים. הייבוא יתבצע ברקע ובסיומו תתקבל התראה.</item>
         <item quantity="few">Prebieha import z %2$d playlistov (%1$s). Import prebehne na pozadí a po jeho dokončení dostanete upozornenie.</item>
         <item quantity="many">Metrolist importará %1$s de %2$d listas de reproducción en segundo plano. Recibirás una notificación al finalizar.</item>
