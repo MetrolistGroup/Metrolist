@@ -407,7 +407,7 @@
     <string name="uploaded_playlist_name">Na-upload</string>
     <string name="prompt_continue_playback">Magtanong bago magpatuloy sa playback</string>
     <string name="continue_playback_title">Ituloy ang playback?</string>
-    <string name="continue_playback_message">Ituloy ang playback ng "%1$s"?</string>
+    <string name="continue_playback_message">Ituloy ang playback ng “%1$s”?</string>
     <string name="voice_search_prompt">Ano ang gusto mong pakinggan?</string>
     <string name="voice_search_unavailable">Hindi available ang Voice search sa device na ito.</string>
     <string name="voice_search_setting_desc">Gamitin ang microphone button para sa voice search. I-hold ang Search icon sa navigation para malaman ang kantang tumutugtog sa paligid.</string>
@@ -1533,7 +1533,7 @@
     <string name="downloaded_songs_title">Mga na-download na kanta</string>
     <string name="downloaded_songs_subtitle">Magagamit offline</string>
     <string name="downloaded_songs_empty">Walang na-download na kanta</string>
-    <string name="downloaded_songs_empty_hint">Pindutin ang button na "download" sa isang kanta para i-save ito para sa offline playback.</string>
+    <string name="downloaded_songs_empty_hint">Pindutin ang button na “download” sa isang kanta para i-save ito para sa offline playback.</string>
     <string name="cached_songs_title">Mga kantang naka-cache</string>
     <string name="cached_songs_subtitle">%1$s MB na-cache habang nag-stream</string>
     <string name="cached_songs_empty">Walang naka-cache na mga kanta</string>
@@ -1659,17 +1659,17 @@
     <string name="import_status_failed">Nabigo ang pag-import</string>
     <string name="import_notification_channel_name">Mga pag-import ng playlist</string>
     <string name="import_notification_channel_desc">Ipinapakita ang progreso at mga resulta ng mga pag-import ng playlist</string>
-    <string name="import_notification_in_progress">Ini-import ang "%1$s"</string>
-    <string name="import_notification_success">Na-import ang %1$d na kanta sa "%2$s"</string>
-    <string name="import_notification_partial">Nag-import ng %1$d na kanta sa "%2$s" (hindi mahanap ang %3$d)</string>
-    <string name="import_notification_failed">Nabigong i-import ang "%1$s": %2$s</string>
+    <string name="import_notification_in_progress">Ini-import ang “%1$s”</string>
+    <string name="import_notification_success">Na-import ang %1$d na kanta sa “%2$s”</string>
+    <string name="import_notification_partial">Nag-import ng %1$d na kanta sa “%2$s” (hindi mahanap ang %3$d)</string>
+    <string name="import_notification_failed">Nabigong i-import ang “%1$s”: %2$s</string>
     <string name="import_error_unsupported_link">Hindi kinikilala o hindi sinusuportahan ang link na ito.</string>
     <string name="import_error_empty_playlist">Walang kantang mai-import mula sa playlist na ito.</string>
     <string name="import_error_load_failed">Nabigong i-load ang playlist: %1$s</string>
     <string name="import_error_details_title">Mga detalye at error sa pag-import</string>
     <string name="import_error_details_summary">Hindi ma-load o maitugma ang %1$d na track:</string>
     <string name="import_duplicate_playlist_title">Mayroon nang playlist</string>
-    <string name="import_duplicate_playlist_message">Mayroon nang playlist na pinangalanang "%1$s" na may %2$d na kanta. I-import pa rin?</string>
+    <string name="import_duplicate_playlist_message">Mayroon nang playlist na pinangalanang “%1$s” na may %2$d na kanta. I-import pa rin?</string>
     <string name="import_duplicate_playlist_import_anyway">I-import pa rin</string>
     <string name="import_duplicate_playlist_skip">Laktawan</string>
     <string name="import_action_start">Simulan ang pag-import</string>
@@ -2099,7 +2099,7 @@
     <string name="total_views">Kabuuang bilang ng panonood</string>
     <string name="listen_together_server_name">Pangalan ng server</string>
     <string name="lyrics_plus_lighter_desc">Paliwanagin ang liriko gamit ang plus-lighter blending sa mga liquid na background</string>
-    <string name="export_as_format">I-export bilang "%1$s"</string>
+    <string name="export_as_format">I-export bilang “%1$s”</string>
     <string name="statistics_share">Ibahagi ang mga istatistika ng pakikinig</string>
     <string name="recognition_no_match_message">Hindi namin matukoy ang kantang ito.</string>
     <string name="settings_queue_description">Pagbabalik ng pila, pag-shuffle, at mga awtomatikong download</string>
@@ -2924,4 +2924,12 @@
     <string name="car_lights_send_now">Ipadala ang mga kulay ngayon</string>
     <string name="car_lights_send_now_description">Ipadala ulit ang mga kasalukuyang kulay ng tema</string>
     <string name="linux_audio_legacy_fallback">Gumagamit ang Metrolist ng PipeWire para sa audio sa Linux. Hindi available ang PipeWire kaya ginagamit ang dating audio output sa pagpapatugtog. Maaaring patuloy na makinig ang mga gumagamit ng PulseAudio o lumipat sa PipeWire.</string>
+    <plurals name="import_playlists_notice">
+        <item quantity="zero">جارٍ استيراد %1$s من %2$d قائمة تشغيل. سيجري الاستيراد في الخلفية وستتلقّى إشعارًا عند اكتماله.</item>
+        <item quantity="one">Ini-import ang %1$s mula sa %2$d na playlist. Magpapatuloy ang pag-import sa background at aabisuhan ka kapag tapos na.</item>
+        <item quantity="two">Uvažanje iz %2$d seznamov predvajanja: %1$s. Uvoz bo potekal v ozadju. Ko bo končan, boste prejeli obvestilo.</item>
+        <item quantity="few">Importuojama: %1$s iš %2$d grojaraščių. Importavimas vyks fone. Jam pasibaigus gausite pranešimą.</item>
+        <item quantity="many">A importar %1$s de %2$d listas de reprodução. A importação será feita em segundo plano e receberás uma notificação quando terminar.</item>
+        <item quantity="other">Ini-import ang %1$s mula sa %2$d na playlist. Magpapatuloy ang pag-import sa background at aabisuhan ka kapag tapos na.</item>
+    </plurals>
 </resources>
