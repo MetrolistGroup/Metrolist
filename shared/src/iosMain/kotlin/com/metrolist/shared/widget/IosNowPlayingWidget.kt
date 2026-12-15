@@ -1,50 +1,33 @@
 package com.metrolist.shared.widget
 
 import androidx.compose.runtime.snapshotFlow
-import com.metrolist.shared.generated.resources.Res
-import com.metrolist.shared.generated.resources.next
-import com.metrolist.shared.generated.resources.now_playing
-import com.metrolist.shared.generated.resources.play_pause
-import com.metrolist.shared.generated.resources.previous
-import com.metrolist.shared.generated.resources.widget_description
+import androidx.compose.ui.graphics.Color
 import com.metrolist.shared.playback.IosPlaybackController
 import com.metrolist.shared.playback.MusicPlayer
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.playback.PlaybackUiState
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import org.jetbrains.compose.resources.getString
-import platform.Foundation.NSBundle
-import platform.Foundation.NSUserDefaults
 import kotlin.math.abs
 import kotlin.time.Clock
 
-private const val APP_GROUP_INFO_KEY = "MetrolistWidgetAppGroupIdentifier"
 private const val SNAPSHOT_KEY = "MetrolistWidgetSnapshot"
+private const val ARTWORK_PREFIX = "now-playing-"
+private const val ARTWORK_SIZE = 600
 private const val SEEK_TOLERANCE_MS = 2_000L
 
-interface IosWidgetTimelineReloader {
-    fun reloadTimelines()
-}
-
-// Decoded by NowPlayingSnapshot in iosApp/MetrolistWidget/NowPlayingWidget.swift; the widget has no string catalog.
-@Serializable
-private data class WidgetLabels(
-    val nowPlaying: String,
-    val description: String,
-    val playPause: String,
-    val next: String,
-    val previous: String,
-)
-
+// Decoded by NowPlayingSnapshot in iosApp/MetrolistWidget/WidgetSupport.swift.
 @Serializable
 private data class WidgetSnapshot(
     val title: String?,
@@ -57,67 +40,98 @@ private data class WidgetSnapshot(
     val canPlayPause: Boolean,
     val canSkipNext: Boolean,
     val canSkipPrevious: Boolean,
-    val labels: WidgetLabels,
+    val canLike: Boolean,
+    val isLiked: Boolean,
+    val artwork: String?,
+    val palette: WidgetPalette,
+)
+
+private data class WidgetArtwork(
+    val url: String?,
+    val file: String?,
+    val seed: Color?,
 )
 
 object IosNowPlayingWidget {
-    private var reloader: IosWidgetTimelineReloader? = null
     private var controller: IosPlaybackController? = null
     private var player: MusicPlayer? = null
     private var job: Job? = null
 
-    fun register(reloader: IosWidgetTimelineReloader) {
-        this.reloader = reloader
-    }
-
     // Called on the main actor by PlaybackControlIntent, which iOS runs in the app process.
     fun handle(command: String) {
         when (command) {
-            "playPause" -> controller?.togglePlayPause()
-            "next" -> player?.handleRemoteSkip(next = true)
-            "previous" -> player?.handleRemoteSkip(next = false)
+            "playPause" -> {
+                controller?.togglePlayPause()
+            }
+
+            "next" -> {
+                player?.handleRemoteSkip(next = true)
+            }
+
+            "previous" -> {
+                player?.handleRemoteSkip(next = false)
+            }
+
+            "like" -> {
+                controller
+                    ?.presentationState
+                    ?.value
+                    ?.currentSong
+                    ?.let(SongLikeState::toggleLike)
+            }
         }
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     internal fun bind(
         controller: IosPlaybackController,
         player: MusicPlayer,
         scope: CoroutineScope,
     ) {
         unbind()
-        val group =
-            (NSBundle.mainBundle.objectForInfoDictionaryKey(APP_GROUP_INFO_KEY) as? String)
-                ?.takeIf(String::isNotBlank) ?: return
-        val defaults = NSUserDefaults(suiteName = group)
         this.controller = controller
         this.player = player
+        val artwork =
+            controller.presentationState
+                .map { state -> state.currentSong?.let(SongMetadataState::apply)?.thumbnail }
+                .distinctUntilChanged()
+                .mapLatest { url ->
+                    if (url == null) {
+                        WidgetArtwork(null, null, null)
+                    } else {
+                        val file =
+                            IosWidgets.storeImage(widgetImageName(ARTWORK_PREFIX, url, ARTWORK_SIZE)) {
+                                widgetImageBytes(url, ARTWORK_SIZE)
+                            }
+                        WidgetArtwork(url, file, widgetArtworkSeed(url))
+                    }
+                }
+        val artworkWithPalette =
+            combine(artwork, widgetThemeSettings()) { art, theme -> art to widgetPalette(theme, art.seed) }
         job =
             scope.launch {
-                val labels =
-                    WidgetLabels(
-                        nowPlaying = getString(Res.string.now_playing),
-                        description = getString(Res.string.widget_description),
-                        playPause = getString(Res.string.play_pause),
-                        next = getString(Res.string.next),
-                        previous = getString(Res.string.previous),
-                    )
                 var written: WidgetSnapshot? = null
                 combine(
-                    controller.presentationState,
-                    controller.guestLockedFlow,
-                    SongMetadataState.revision,
-                    combine(player.playbackCommands, player.automaticSeeks) { command, autoSeek -> command to autoSeek },
                     combine(
-                        player.currentPosition.map { it > 3_000L }.distinctUntilChanged(),
-                        snapshotFlow { Settings.shared.autoLoadMore to Settings.shared.disableLoadMoreWhenRepeatAll },
-                    ) { canRestart, autoLoad -> canRestart to autoLoad },
-                ) { presentation, _, _, _, _ ->
-                    presentation.toSnapshot(controller, labels)
+                        controller.presentationState,
+                        controller.guestLockedFlow,
+                        SongMetadataState.revision,
+                        combine(player.playbackCommands, player.automaticSeeks) { command, autoSeek -> command to autoSeek },
+                        combine(
+                            player.currentPosition.map { it > 3_000L }.distinctUntilChanged(),
+                            snapshotFlow { Settings.shared.autoLoadMore to Settings.shared.disableLoadMoreWhenRepeatAll },
+                        ) { canRestart, autoLoad -> canRestart to autoLoad },
+                    ) { presentation, _, _, _, _ -> presentation },
+                    artworkWithPalette,
+                    SongLikeState.likedSongIdsForDisplay,
+                ) { presentation, (art, palette), likedIds ->
+                    presentation.toSnapshot(controller, art, palette, likedIds)
                 }.collect { snapshot ->
                     if (written?.let(snapshot::matches) != true) {
-                        defaults.setObject(Json.encodeToString(snapshot), forKey = SNAPSHOT_KEY)
+                        IosWidgets.write(SNAPSHOT_KEY, Json.encodeToString(snapshot))
+                        // Older artwork goes only once no stored snapshot points at it.
+                        snapshot.artwork?.let { IosWidgets.pruneImages(ARTWORK_PREFIX, setOf(it)) }
                         written = snapshot
-                        reloader?.reloadTimelines()
                     }
                 }
             }
@@ -140,7 +154,9 @@ private fun WidgetSnapshot.matches(previous: WidgetSnapshot): Boolean {
 
 private fun PlaybackUiState.toSnapshot(
     controller: IosPlaybackController,
-    labels: WidgetLabels,
+    artwork: WidgetArtwork,
+    palette: WidgetPalette,
+    likedIds: Set<String>,
 ): WidgetSnapshot {
     val song = currentSong?.let { SongMetadataState.apply(it) }
     return WidgetSnapshot(
@@ -155,6 +171,10 @@ private fun PlaybackUiState.toSnapshot(
         canPlayPause = song != null && !controller.guestLocked,
         canSkipNext = controller.canSkipNext,
         canSkipPrevious = controller.canSkipPrevious,
-        labels = labels,
+        canLike = song != null,
+        isLiked = song != null && song.id in likedIds,
+        // Artwork still loading belongs to the previous song.
+        artwork = artwork.file?.takeIf { song != null && artwork.url == song.thumbnail },
+        palette = palette,
     )
 }

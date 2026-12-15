@@ -21,8 +21,9 @@ final class IosRecognitionManager {
     }
 
     private func run() async -> String {
+        IosRecognitionWidget.shared.listening()
         guard await requestMicrophonePermission() else {
-            return (try? await IosRecognition.shared.microphoneDeniedMessage()) ?? ""
+            return (try? await IosRecognition.shared.reportMicrophoneDenied()) ?? ""
         }
         let (audio, sampleRate) = (try? await recordAudio()) ?? (Data(), 0)
         return (try? await IosRecognition.shared.recognize(pcm: audio, inputRate: Int32(sampleRate))) ?? ""
