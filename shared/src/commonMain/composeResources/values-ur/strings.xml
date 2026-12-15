@@ -311,7 +311,7 @@
     <string name="settings_discord_activity_type_summary">منتخب کریں کہ Discord آپ کی موسیقی کی سرگرمی کیسے بیان کرے</string>
     <string name="settings_discord_activity_name_summary">Discord پر سرگرمی کی قسم کے ساتھ دکھایا جانے والا نام</string>
     <string name="settings_discord_link_button_summary">اپنی Discord پروفائل پر لنک والا بٹن دکھائیں</string>
-    <string name="settings_quick_add_summary">Android Auto میں "پلے لسٹ میں شامل کریں" بٹن کے لیے پلے لسٹ</string>
+    <string name="settings_quick_add_summary">Android Auto میں “پلے لسٹ میں شامل کریں” بٹن کے لیے پلے لسٹ</string>
     <string name="settings_room_server_summary">کمرے کے ارکان کو ملانے والا سرور منتخب کریں</string>
     <string name="settings_room_blocks_summary">وہ لوگ جنہیں آپ اپنے کمروں میں شامل ہونے سے روکتے ہیں</string>
     <string name="settings_room_help_summary">کمرے کے کوڈز، میزبان کے کنٹرولز اور گانوں کی تجاویز</string>
@@ -484,7 +484,7 @@
     <string name="track_transition_fade_desc">موجودہ ٹریک کی آواز بتدریج کم کرتے ہوئے اگلے ٹریک کی آواز بڑھائیں</string>
     <string name="settings_content_country">مواد کا ڈیفالٹ ملک</string>
     <string name="failed_to_load_logs">لاگز لوڈ نہیں ہو سکے: %1$s</string>
-    <string name="listen_together_not_configured">"ساتھ سنیں" کا سیٹ اپ مکمل نہیں۔ ترتیبات میں "منسلک سروسز" اور پھر "ساتھ سنیں" کھول کر سرور کا URL مقرر کریں۔</string>
+    <string name="listen_together_not_configured">“ساتھ سنیں” کا سیٹ اپ مکمل نہیں۔ ترتیبات میں “منسلک سروسز” اور پھر “ساتھ سنیں” کھول کر سرور کا URL مقرر کریں۔</string>
     <string name="music_video_quality" tools:ignore="MissingTranslation">میوزک ویڈیو کا معیار</string>
     <string name="lyrics_romanization_larger_text">بڑا متن: رومن نویسی یا بول</string>
     <string name="playback_error_no_music_video">اس کی میوزک ویڈیو نہیں ملی۔</string>
@@ -874,7 +874,7 @@
     <string name="download_filter_in_playlist">پلے لسٹ میں ہے</string>
     <string name="rename">نام بدلیں</string>
     <string name="menu_mute">آواز بند کریں</string>
-    <string name="unblock_artist_message">"%1$s" کو قطاروں، تجاویز اور اعداد و شمار میں دوبارہ شامل ہونے دیں؟</string>
+    <string name="unblock_artist_message">“%1$s” کو قطاروں، تجاویز اور اعداد و شمار میں دوبارہ شامل ہونے دیں؟</string>
     <string name="total_views">کل ملاحظات</string>
     <string name="lyrics_romanization_detect_cyrillic_per_line_description">ایسے گانوں کے لیے مفید ہے جن میں سیریلک رسم الخط کی کئی زبانیں استعمال ہوئی ہوں</string>
     <string name="import_error_invalid_youtube_url">YouTube پلے لسٹ کا URL درست نہیں</string>
@@ -883,7 +883,7 @@
     <string name="lastfm_connect_account">اپنا Last.fm اکاؤنٹ جوڑیں</string>
     <string name="lyrics_plus_lighter_desc">سیال پس منظر پر پلس لائٹر بلینڈنگ سے بول روشن کریں</string>
     <string name="backup_create_failed">بیک اپ نہیں بن سکا</string>
-    <string name="export_as_format">"%1$s" کی صورت میں برآمد کریں</string>
+    <string name="export_as_format">“%1$s” کی صورت میں برآمد کریں</string>
     <string name="statistics_share">سننے کے اعداد و شمار شیئر کریں</string>
     <string name="recognition_no_match_message">یہ گانا شناخت نہیں ہو سکا۔</string>
     <string name="backup_restore_import_desc">Metrolist کا بیک اپ بحال کریں۔ کامیاب بحالی کے بعد ایپ دوبارہ شروع ہو گی۔</string>
@@ -1066,7 +1066,7 @@
     <string name="spotify_import_canceled">%2$d میں سے %1$d پلے لسٹس کے بعد Spotify سے درآمد منسوخ ہو گئی۔</string>
     <string name="hide_non_musical_videos_desc">آفیشل میوزک ویڈیوز رکھیں اور دیگر ویڈیوز جیسے ولاگز اور ٹریلرز چھپائیں</string>
     <string name="clear_recent_from_searches_question">حالیہ تلاشوں سے گانے صاف کریں؟</string>
-    <string name="import_notification_partial">"%2$s" میں %1$d گانے درآمد ہوئے (%3$d نہیں مل سکے)</string>
+    <string name="import_notification_partial">“%2$s” میں %1$d گانے درآمد ہوئے (%3$d نہیں مل سکے)</string>
     <string name="big">بڑا</string>
     <string name="codecs">کوڈیکس</string>
     <string name="video_stats_mv_source">میوزک ویڈیو کا ذریعہ</string>
@@ -1088,7 +1088,7 @@
     <string name="menu_select_all">سب منتخب کریں</string>
     <string name="enable_landscape_scaling">افقی موڈ میں پیمانہ</string>
     <string name="listen_together_pending_suggestions">زیر التوا تجاویز</string>
-    <string name="import_duplicate_playlist_message">"%1$s" نام کی پلے لسٹ پہلے سے موجود ہے جس میں %2$d گانے ہیں۔ پھر بھی درآمد کریں؟</string>
+    <string name="import_duplicate_playlist_message">“%1$s” نام کی پلے لسٹ پہلے سے موجود ہے جس میں %2$d گانے ہیں۔ پھر بھی درآمد کریں؟</string>
     <string name="devtools_render_backend_auto">خودکار</string>
     <string name="ai_prompt_line_count_description">اختیاری۔ اپنے پرامپٹ میں ان پٹ کی سطروں کی درست تعداد شامل کرنے کے لیے {lineCount} استعمال کریں۔</string>
     <string name="language_belarusian">بیلاروسی</string>
@@ -1150,7 +1150,7 @@
     <string name="density_large">بڑا (125%)</string>
     <string name="skip_silence_desc">گانوں کے خاموش حصے تیزی سے گزاریں</string>
     <string name="listen_together_create_room_title">کمرہ بنائیں</string>
-    <string name="hide_recent_searches">"حالیہ تلاشوں سے" چھپائیں</string>
+    <string name="hide_recent_searches">“حالیہ تلاشوں سے” چھپائیں</string>
     <string name="delete">حذف کریں</string>
     <string name="audio_track_playback_params_description">پلے بیک کی رفتار کے لیے Android کا AudioTrack استعمال کریں۔ آواز کی اونچائی بدلنے کے لیے ایپ خود بخود سافٹ ویئر پروسیسنگ پر منتقل ہو جاتی ہے۔ اس ترتیب کے لیے ایپ دوبارہ شروع کرنا ضروری ہے۔</string>
     <string name="appearance_swipe_song_gesture_description">گانا قطار میں شامل کرنے کے لیے اس پر بائیں طرف اور اگلا چلانے کے لیے دائیں طرف سوائپ کریں</string>
@@ -1421,7 +1421,7 @@
     <string name="apple_music_session_sign_in">جاری رکھنے کے لیے اوپر والی ونڈو میں اپنی Apple ID سے سائن ان کریں۔</string>
     <string name="animated_gradient">متحرک گریڈیئنٹ</string>
     <string name="statistics_overview">جائزہ</string>
-    <string name="import_notification_success">"%2$s" میں %1$d گانے درآمد ہوئے</string>
+    <string name="import_notification_success">“%2$s” میں %1$d گانے درآمد ہوئے</string>
     <string name="clear_image_cache_dialog">کیش میں محفوظ تمام تصاویر صاف کریں؟</string>
     <string name="hidden_playlists_empty_desc">لائبریری کی اسکرین سے چھپائی گئی اشیا یہاں نظر آئیں گی</string>
     <string name="pause_music_when_media_is_muted">میڈیا کی آواز بند ہونے پر عارضی طور پر روکیں</string>
@@ -1446,7 +1446,7 @@
     <string name="no_provider_results_found">کسی ذریعے سے کوئی نتیجہ نہیں ملا</string>
     <string name="updates_available_title">Metrolist %1$s دستیاب ہے</string>
     <string name="history_playlist_monthly">مہینے کے سرفہرست گانے</string>
-    <string name="device_connect_default_device_description">اس ڈیوائس سے جوڑا بن چکا ہے۔ جب یہ منسلک ہو تو اسی پر پلے بیک شروع کریں۔ ڈیفالٹ ختم کرنے کے لیے "کوئی نہیں" منتخب کریں۔</string>
+    <string name="device_connect_default_device_description">اس ڈیوائس سے جوڑا بن چکا ہے۔ جب یہ منسلک ہو تو اسی پر پلے بیک شروع کریں۔ ڈیفالٹ ختم کرنے کے لیے “کوئی نہیں” منتخب کریں۔</string>
     <string name="import_deezer_selected_count">%1$d منتخب</string>
     <string name="token_login_saving">ٹوکن کی تصدیق ہو رہی ہے…</string>
     <string name="album">البم</string>
@@ -1480,7 +1480,7 @@
     <string name="no_playable_items">چلانے کے قابل کوئی شے نہیں ملی</string>
     <string name="density_slightly_large">قدرے بڑا (115%)</string>
     <string name="ai_setup_browser_failed">براؤزر نہیں کھل سکا۔ دوبارہ کوشش کریں۔</string>
-    <string name="ai_setup_verify_description">"ہو گیا" دبانے پر آپ کے منتخب کردہ مفت ماڈل کو ایک مختصر نمونہ بھیجا جاتا ہے۔ جانچ کامیاب ہونے کے بعد ہی ترجمہ فعال ہوتا ہے۔</string>
+    <string name="ai_setup_verify_description">“ہو گیا” دبانے پر آپ کے منتخب کردہ مفت ماڈل کو ایک مختصر نمونہ بھیجا جاتا ہے۔ جانچ کامیاب ہونے کے بعد ہی ترجمہ فعال ہوتا ہے۔</string>
     <string name="account_keyring_required">آپ کا اکاؤنٹ بحال کرنے کے لیے Metrolist کو سسٹم کی کی رِنگ تک رسائی درکار ہے۔ کی رِنگ کا لاک کھولیں۔ Metrolist خود بخود دوبارہ کوشش کرے گا۔</string>
     <string name="language_chinese">چینی</string>
     <string name="ai_provider_group_custom">حسب ضرورت اینڈ پوائنٹس</string>
@@ -1580,7 +1580,7 @@
     <string name="import_connect_amazon_music_account">Amazon Music اکاؤنٹ سے سائن ان کریں</string>
     <string name="search_library">اپنی لائبریری میں تلاش کریں</string>
     <string name="hidden_library_items">لائبریری کی پوشیدہ اشیا</string>
-    <string name="tempo_pitch_delete_preset">پیش سیٹ "%1$s" حذف کریں؟</string>
+    <string name="tempo_pitch_delete_preset">پیش سیٹ “%1$s” حذف کریں؟</string>
     <string name="discord_activity_watching">دیکھ رہے ہیں</string>
     <string name="server_logs">سرور کے لاگز</string>
     <string name="foreign_import_unsupported">یہ فائل کسی معاونت یافتہ میوزک ایپ کا بیک اپ نہیں ہے</string>
@@ -1646,7 +1646,7 @@
     <string name="token_login_sensitive_warning_title">اس ٹوکن میں حساس ڈیٹا ہے۔</string>
     <string name="device_connect_sync_too_large">یہ قطار اتنی بڑی ہے کہ مطابقت پذیر نہیں ہو سکتی۔</string>
     <string name="import_provider_tidal_desc">اپنا اکاؤنٹ جوڑیں یا Tidal کا لنک چسپاں کریں</string>
-    <string name="settings_playback_speed_locked_listen_together">"ساتھ سنیں" استعمال کرتے وقت پلے بیک کی رفتار تبدیل نہیں ہو سکتی</string>
+    <string name="settings_playback_speed_locked_listen_together">“ساتھ سنیں” استعمال کرتے وقت پلے بیک کی رفتار تبدیل نہیں ہو سکتی</string>
     <string name="ai_runtime">رن ٹائم</string>
     <string name="ai_translation_failed_incomplete">AI ترجمہ ناکام رہا: نامکمل جواب</string>
     <string name="player_settings_title">پلیئر اور آڈیو</string>
@@ -1810,7 +1810,7 @@
     <string name="device_connect_pair_code_accessibility">جوڑا بنانے کا کوڈ: %1$s</string>
     <string name="prompt_continue_playback">پلے بیک جاری رکھنے سے پہلے پوچھیں</string>
     <string name="deselect_all">سب کا انتخاب ختم کریں</string>
-    <string name="updates_available_message">اپ ڈیٹ ڈاؤن لوڈ کرنے اور Android کا انسٹالر کھولنے کے لیے "اپ ڈیٹ کریں" پر ٹیپ کریں۔</string>
+    <string name="updates_available_message">اپ ڈیٹ ڈاؤن لوڈ کرنے اور Android کا انسٹالر کھولنے کے لیے “اپ ڈیٹ کریں” پر ٹیپ کریں۔</string>
     <string name="ai_setup_key_hint">غلط یا میعاد ختم ہو جانے والی کلید بدلنے کے لیے OpenRouter میں دوبارہ سائن ان کریں، پھر دوبارہ کوشش کریں۔</string>
     <string name="song_artists">گانے کے فنکار</string>
     <string name="turntable_widget_description">پلے بیک کنٹرولز اور گول تصویر والا ویجٹ</string>
@@ -1959,7 +1959,7 @@
     <string name="ai_translation_failed_credit">AI ترجمہ ناکام رہا: اکاؤنٹ یا کلید کی کریڈٹ حد پوری ہو گئی</string>
     <string name="more_lyrics_options">بول کے مزید اختیارات</string>
     <string name="ai_translation_failed_rate">AI ترجمہ ناکام رہا: درخواستوں کی حد پوری ہو گئی</string>
-    <string name="import_notification_in_progress">"%1$s" درآمد ہو رہی ہے</string>
+    <string name="import_notification_in_progress">“%1$s” درآمد ہو رہی ہے</string>
     <string name="artist_refresh">فنکار کی معلومات ریفریش کریں</string>
     <string name="join_room">کمرے میں شامل ہوں</string>
     <string name="clear_search">تلاش صاف کریں</string>
@@ -1994,7 +1994,7 @@
     <string name="lastfm_scrobble_percentage">فیصد: %1$d%2$s</string>
     <string name="settings">ترتیبات</string>
     <string name="playback_event_log_raw_description">پلے بیک کی تشخیص ہمیشہ فعال ہے۔ پلے بیک میں مسئلہ ہو تو یہ خام لاگ کاپی یا برآمد کریں۔</string>
-    <string name="listen_together_share_logs">"ساتھ سنیں" کے لاگز شیئر کریں</string>
+    <string name="listen_together_share_logs">“ساتھ سنیں” کے لاگز شیئر کریں</string>
     <string name="download_resume_all">سب دوبارہ شروع کریں</string>
     <string name="lyrics_share_limit">آپ زیادہ سے زیادہ %1$d مصرعے منتخب کر سکتے ہیں۔</string>
     <string name="confirm_clear_collection">اس مجموعے میں ذخیرہ شدہ تمام آڈیو فائلیں حذف ہو جائیں گی۔</string>
@@ -2069,7 +2069,7 @@
     <string name="enter_focus_mode">فوکس موڈ کھولیں</string>
     <string name="listenbrainz_connected_as">%1$s کے طور پر منسلک</string>
     <string name="import_spotify_account_playlists">Spotify لائبریری سے منتخب کریں</string>
-    <string name="continue_playback_message">"%1$s" چلانا جاری رکھیں؟</string>
+    <string name="continue_playback_message">“%1$s” چلانا جاری رکھیں؟</string>
     <string name="more_options">مزید اختیارات</string>
     <string name="spotify_choose_playlists_supporting">وہ پلے لسٹس منتخب کریں جو آپ Metrolist میں درآمد کرنا چاہتے ہیں۔</string>
     <string name="media_details">میڈیا کی تفصیلات</string>
@@ -2078,7 +2078,7 @@
     <string name="album_save_to_account">YouTube Music میں محفوظ کریں</string>
     <string name="channel_switch_browse_hint">YouTube Music کے صفحے پر پروفائل تصویر کا مینیو کھول کر اپنا چینل منتخب کریں، پھر %1$s منتخب کریں۔</string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">خودکار</string>
-    <string name="restore_hidden_item_message">"%1$s" دوبارہ دکھائیں؟</string>
+    <string name="restore_hidden_item_message">“%1$s” دوبارہ دکھائیں؟</string>
     <string name="play_on_app">Metrolist میں چلائیں</string>
     <string name="queue_youtube_history_when_offline_desc">ایپ اس ڈیوائس پر سننے کی تفصیلات محفوظ کرتی ہے اور کنکشن بحال ہونے پر اگر ایپ چل رہی ہو تو انہیں دوبارہ بھیجنے کی کوشش کرتی ہے۔ سرگزشت عارضی طور پر بند ہو تو سنے گئے گانے ریکارڈ نہیں ہوتے۔</string>
     <string name="download_cancel_all">سب منسوخ کریں</string>
@@ -2089,7 +2089,7 @@
     <string name="listening">سن رہے ہیں…</string>
     <string name="replace">بدل دیں</string>
     <string name="reject">مسترد کریں</string>
-    <string name="device_connect_pair_hint">نئی ڈیوائس کا جوڑا بنانے کے لیے ترتیبات میں "منسلک سروسز" کھولیں۔</string>
+    <string name="device_connect_pair_hint">نئی ڈیوائس کا جوڑا بنانے کے لیے ترتیبات میں “منسلک سروسز” کھولیں۔</string>
     <string name="show_on_home">ہوم پر دکھائیں</string>
     <string name="lyrics_provider_kugou_description">ہر مصرعے کے وقت اور گانے کے دورانیے سے مطابقت رکھنے والی LRC، خاص طور پر چینی اور ایشیائی موسیقی کے لیے مفید</string>
     <string name="sleep_timer_hour">گھنٹہ</string>
@@ -2271,7 +2271,7 @@
     <string name="playlist_direction_descending">ترتیب: نزولی</string>
     <string name="uploaded_songs_empty_hint">آپ YouTube Music پر جو گانے اپ لوڈ کریں گے وہ یہاں نظر آئیں گے۔</string>
     <string name="equalizer_autoeq_unavailable">AutoEQ پروفائلز لوڈ نہیں ہو سکے</string>
-    <string name="import_notification_failed">"%1$s" درآمد نہیں ہو سکی: %2$s</string>
+    <string name="import_notification_failed">“%1$s” درآمد نہیں ہو سکی: %2$s</string>
     <string name="change_folder">فولڈر بدلیں</string>
     <string name="spotify_import_imported_all">Spotify کی %1$d پلے لسٹس درآمد ہوئیں جن میں %2$d گانے ہیں۔</string>
     <string name="tempo_pitch_presets">محفوظ شدہ پیش سیٹ</string>
@@ -2309,7 +2309,7 @@
     <string name="import_duplicate_playlist_title">پلے لسٹ پہلے سے موجود ہے</string>
     <string name="import_apple_music_account_playlists">Apple Music لائبریری سے منتخب کریں</string>
     <string name="menu_history">سرگزشت</string>
-    <string name="listen_together_guest_choice_message">یہ موسیقی کمرے کی قطار میں شامل کریں یا "ساتھ سنیں" چھوڑ کر اکیلے سنیں؟</string>
+    <string name="listen_together_guest_choice_message">یہ موسیقی کمرے کی قطار میں شامل کریں یا “ساتھ سنیں” چھوڑ کر اکیلے سنیں؟</string>
     <string name="enable_landscape_scaling_desc">افقی موڈ میں بڑی اسکرینوں کے مطابق انٹرفیس کا سائز بدلیں</string>
     <string name="ai_translation_failed_privacy">رازداری کی ترتیبات نے AI ترجمہ روک دیا</string>
     <string name="discord_logout">لاگ آؤٹ کریں</string>
@@ -2438,7 +2438,7 @@
     <string name="support_prompt_title">ایپ پسند آئی؟</string>
     <string name="support_prompt_message">Metrolist کے ڈیولپرز کی مدد کر کے ایپ کی ترقی میں حصہ ڈالیں۔ کسی بھی ڈیولپر کی مدد کا صفحہ کھولنے کے لیے ان کے نام پر ٹیپ کریں۔</string>
     <string name="support_prompt_never_show">یہ دوبارہ کبھی نہ دکھائیں</string>
-    <string name="discord_activity_sharing_hint">اگر دوسروں کو آپ کی موسیقی نظر نہیں آ رہی تو اس اکاؤنٹ کی Discord ترتیبات میں "میری سرگرمی شیئر کریں" کا اختیار چیک کریں۔</string>
+    <string name="discord_activity_sharing_hint">اگر دوسروں کو آپ کی موسیقی نظر نہیں آ رہی تو اس اکاؤنٹ کی Discord ترتیبات میں “میری سرگرمی شیئر کریں” کا اختیار چیک کریں۔</string>
     <string name="discord_browsing">براؤز کر رہے ہیں</string>
     <string name="metro_easter_egg_enabled">🚇 میٹرو میں خوش آمدید! پلیٹ فارم اور ٹرین کے درمیان فاصلے کا خیال رکھیں۔</string>
     <string name="metro_easter_egg_disabled">میٹرو موڈ بند ہو گیا</string>
@@ -2805,12 +2805,12 @@
     </plurals>
     <string name="resume_on_bluetooth_connect">بلوٹوتھ جڑنے پر دوبارہ چلائیں</string>
     <string name="resume_on_bluetooth_connect_desc">پلیئر چل رہا ہو اور بلوٹوتھ آڈیو ڈیوائس جڑ جائے تو رکا ہوا پلے بیک دوبارہ شروع کریں۔</string>
-    <string name="replace_system_previous_with_like">"پچھلا" کی جگہ "پسند کریں" دکھائیں</string>
-    <string name="replace_system_previous_with_like_desc">Android کے مرکزی میڈیا کنٹرولز میں "پسند کریں" دکھائیں۔ "پچھلا" اضافی اختیارات میں چلا جائے گا اور کچھ ڈیوائسز پر پوشیدہ ہو سکتا ہے۔</string>
+    <string name="replace_system_previous_with_like">“پچھلا” کی جگہ “پسند کریں” دکھائیں</string>
+    <string name="replace_system_previous_with_like_desc">Android کے مرکزی میڈیا کنٹرولز میں “پسند کریں” دکھائیں۔ “پچھلا” اضافی اختیارات میں چلا جائے گا اور کچھ ڈیوائسز پر پوشیدہ ہو سکتا ہے۔</string>
     <string name="cast_add_device_url">URL کے ذریعے ڈیوائس شامل کریں</string>
     <string name="cast_keep_app_open">بلاتعطل کاسٹنگ کے لیے Metrolist کھلا رکھیں۔</string>
     <string name="cast_background_expired">پس منظر میں کاسٹنگ ختم ہو گئی۔ دوبارہ جڑیں اور Metrolist کھلا رکھیں۔</string>
-    <string name="cast_listen_together_active">کاسٹ کرنے سے پہلے "ساتھ سنیں" چھوڑیں۔</string>
+    <string name="cast_listen_together_active">کاسٹ کرنے سے پہلے “ساتھ سنیں” چھوڑیں۔</string>
     <string name="cast_device_description_url">ڈیوائس کی تفصیل کا URL</string>
     <string name="cast_device_description_url_hint">رینڈرر کی ڈیوائس کی تفصیل کا HTTP URL اس کے نجی IPv4 پتے کے ساتھ استعمال کریں۔ ہوسٹ نام قابل قبول نہیں۔</string>
     <string name="cast_stream_port_unavailable">کاسٹنگ کے لیے مقامی اسٹریمنگ پورٹ نہیں کھل سکی۔ چیک کریں کہ یہ نیٹ ورک دستیاب ہے۔</string>
@@ -2955,7 +2955,7 @@
         <item quantity="other">پلے لسٹس درآمد کریں</item>
     </plurals>
     <plurals name="import_playlists_notice">
-        <item quantity="one">ایک پلے لسٹ سے %1$s کی درآمد پس منظر میں جاری ہے۔ مکمل ہونے پر آپ کو اطلاع ملے گی۔</item>
+        <item quantity="one">%2$d پلے لسٹ سے %1$s کی درآمد پس منظر میں جاری ہے۔ مکمل ہونے پر آپ کو اطلاع ملے گی۔</item>
         <item quantity="two">ייבוא %1$s מ־%2$d פלייליסטים. הייבוא יתבצע ברקע ובסיומו תתקבל התראה.</item>
         <item quantity="few">Prebieha import z %2$d playlistov (%1$s). Import prebehne na pozadí a po jeho dokončení dostanete upozornenie.</item>
         <item quantity="many">Metrolist importará %1$s de %2$d listas de reproducción en segundo plano. Recibirás una notificación al finalizar.</item>
