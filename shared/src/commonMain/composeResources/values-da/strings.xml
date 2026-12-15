@@ -887,7 +887,7 @@
     <string name="lastfm_connect_account">Tilknyt din Last.fm-konto</string>
     <string name="lyrics_plus_lighter_desc">Gør sangtekster lysere med blandingstilstanden plus-lighter på flydende baggrunde</string>
     <string name="backup_create_failed">Kunne ikke oprette sikkerhedskopi</string>
-    <string name="export_as_format">Eksportér som "%1$s"</string>
+    <string name="export_as_format">Eksportér som »%1$s«</string>
     <string name="statistics_share">Del lyttestatistik</string>
     <string name="recognition_no_match_message">Vi kunne ikke genkende denne sang.</string>
     <string name="backup_restore_import_desc">Gendan en Metrolist-sikkerhedskopi. Appen genstarter, når gendannelsen er gennemført.</string>
@@ -1070,7 +1070,7 @@
     <string name="spotify_import_canceled">Spotify-import annulleret efter %1$d af %2$d afspilningslister.</string>
     <string name="hide_non_musical_videos_desc">Behold officielle musikvideoer, og skjul andet videoindhold såsom vlogs og trailere</string>
     <string name="clear_recent_from_searches_question">Vil du fjerne sange fra seneste søgninger?</string>
-    <string name="import_notification_partial">Importerede %1$d sange til "%2$s" (%3$d blev ikke fundet)</string>
+    <string name="import_notification_partial">Importerede %1$d sange til »%2$s« (%3$d blev ikke fundet)</string>
     <string name="big">Stor</string>
     <string name="codecs">Codecs</string>
     <string name="video_stats_mv_source">Musikvideokilde</string>
@@ -1092,7 +1092,7 @@
     <string name="menu_select_all">Vælg alle</string>
     <string name="enable_landscape_scaling">Skalering i liggende format</string>
     <string name="listen_together_pending_suggestions">Forslag, der afventer godkendelse</string>
-    <string name="import_duplicate_playlist_message">Der findes allerede en afspilningsliste med navnet "%1$s" og %2$d sange. Vil du importere alligevel?</string>
+    <string name="import_duplicate_playlist_message">Der findes allerede en afspilningsliste med navnet »%1$s« og %2$d sange. Vil du importere alligevel?</string>
     <string name="devtools_render_backend_auto">Automatisk</string>
     <string name="ai_prompt_line_count_description">Valgfrit. Brug {lineCount} til at indsætte det nøjagtige antal inputlinjer i din prompt.</string>
     <string name="language_belarusian">Belarusisk</string>
@@ -1423,7 +1423,7 @@
     <string name="apple_music_session_sign_in">Log ind med dit Apple-id i vinduet ovenfor for at fortsætte.</string>
     <string name="animated_gradient">Animeret farveovergang</string>
     <string name="statistics_overview">Oversigt</string>
-    <string name="import_notification_success">Importerede %1$d sange til "%2$s"</string>
+    <string name="import_notification_success">Importerede %1$d sange til »%2$s«</string>
     <string name="clear_image_cache_dialog">Vil du rydde alle cachelagrede billeder?</string>
     <string name="hidden_playlists_empty_desc">Elementer, du skjuler i Bibliotek, vises her</string>
     <string name="pause_music_when_media_is_muted">Sæt på pause, når medielyden slås fra</string>
@@ -1959,7 +1959,7 @@
     <string name="ai_translation_failed_credit">AI-oversættelse mislykkedes: kreditgrænse for konto eller nøgle nået</string>
     <string name="more_lyrics_options">Flere valgmuligheder for sangtekster</string>
     <string name="ai_translation_failed_rate">AI-oversættelse mislykkedes: grænsen for anmodninger er nået</string>
-    <string name="import_notification_in_progress">Importerer "%1$s"</string>
+    <string name="import_notification_in_progress">Importerer »%1$s«</string>
     <string name="artist_refresh">Opdater kunstner</string>
     <string name="join_room">Deltag i rum</string>
     <string name="clear_search">Ryd søgning</string>
@@ -2069,7 +2069,7 @@
     <string name="enter_focus_mode">Skift til fokustilstand</string>
     <string name="listenbrainz_connected_as">Forbundet som %1$s</string>
     <string name="import_spotify_account_playlists">Vælg fra Spotify-biblioteket</string>
-    <string name="continue_playback_message">Vil du fortsætte afspilningen af "%1$s"?</string>
+    <string name="continue_playback_message">Vil du fortsætte afspilningen af »%1$s«?</string>
     <string name="more_options">Flere valgmuligheder</string>
     <string name="spotify_choose_playlists_supporting">Vælg de afspilningslister, du vil importere til Metrolist.</string>
     <string name="media_details">Medieoplysninger</string>
@@ -2271,7 +2271,7 @@
     <string name="playlist_direction_descending">Retning: faldende</string>
     <string name="uploaded_songs_empty_hint">Sange, du uploader til YouTube Music, vises her.</string>
     <string name="equalizer_autoeq_unavailable">Kunne ikke indlæse AutoEQ-profiler</string>
-    <string name="import_notification_failed">Kunne ikke importere "%1$s": %2$s</string>
+    <string name="import_notification_failed">Kunne ikke importere »%1$s«: %2$s</string>
     <string name="change_folder">Skift mappe</string>
     <string name="spotify_import_imported_all">Importerede %1$d Spotify-afspilningslister med %2$d sange.</string>
     <string name="tempo_pitch_presets">Gemte forudindstillinger</string>
@@ -2955,7 +2955,7 @@
         <item quantity="other">Importér afspilningslister</item>
     </plurals>
     <plurals name="import_playlists_notice">
-        <item quantity="one">Importerer %1$s fra én afspilningsliste. Importen kører i baggrunden, og du får besked, når den er færdig.</item>
+        <item quantity="one">Importerer %1$s fra %2$d afspilningsliste. Importen kører i baggrunden, og du får besked, når den er færdig.</item>
         <item quantity="two">ייבוא %1$s מ־%2$d פלייליסטים. הייבוא יתבצע ברקע ובסיומו תתקבל התראה.</item>
         <item quantity="few">Prebieha import z %2$d playlistov (%1$s). Import prebehne na pozadí a po jeho dokončení dostanete upozornenie.</item>
         <item quantity="many">Metrolist importará %1$s de %2$d listas de reproducción en segundo plano. Recibirás una notificación al finalizar.</item>
