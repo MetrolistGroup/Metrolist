@@ -9,6 +9,7 @@ import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.gestures.TargetedFlingBehavior
 import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.carousel.CarouselDefaults
 import androidx.compose.material3.carousel.CarouselState
@@ -113,8 +114,8 @@ fun Modifier.carouselScroll(
     // Desktop containers animate wheel input and settle snapping through Compose Foundation.
     val wheelModifier =
         if (isDesktop) {
-            // Snapping carousels and pagers keep Foundation's wheel handling, which settles the snap.
-            if (flingBehavior == null) smoothWheelScroll(state, Orientation.Horizontal) else this
+            // Carousels and pagers snap, so they keep Foundation's wheel handling, which settles the snap.
+            if (state is PagerState || state is CarouselState) this else smoothWheelScroll(state, Orientation.Horizontal)
         } else {
             mouseWheelScroll(horizontal = true) { delta ->
                 if ((delta > 0f && state.canScrollForward) || (delta < 0f && state.canScrollBackward)) {

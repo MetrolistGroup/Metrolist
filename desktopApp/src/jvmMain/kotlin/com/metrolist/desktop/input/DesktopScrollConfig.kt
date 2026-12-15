@@ -12,20 +12,30 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEvent
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.metrolist.shared.ui.utils.WheelStep
+import com.metrolist.shared.ui.utils.isSmoothWheelClaimed
 import com.metrolist.shared.utils.OsUtil
 import java.awt.event.MouseWheelEvent
 
 // Chromium's Windows wheel line (ui/events/blink/web_input_event_builders_win.cc): 100 dp per 3 lines.
-private val WheelLineHeight = (100f / 3f).dp
+private val WHEEL_LINE_HEIGHT = (100f / 3f).dp
 
-// Windows sends 3 wheel lines per notch by default.
-private const val DefaultWheelLinesPerNotch = 3
+// Line-based wheel events only; page scrolling and touchpad pans keep Foundation's handling.
+private val PointerEvent.lineWheelEvent: MouseWheelEvent?
+    get() =
+        (awtEventOrNull as? MouseWheelEvent)?.takeIf {
+            type != PointerEventType.PanMove && it.scrollType == MouseWheelEvent.WHEEL_UNIT_SCROLL
+        }
 
-// ponytail: assumes the default lines-per-notch; read SPI_GETWHEELSCROLLLINES if users ask for it.
-internal fun desktopSmoothWheelStep(): Dp? = if (OsUtil.isWindows) WheelLineHeight * DefaultWheelLinesPerNotch else null
+/** Windows wheel notch distance: the system lines-per-notch setting times Chromium's line height. */
+internal fun desktopSmoothWheelStep(): WheelStep? =
+    if (OsUtil.isWindows) {
+        WheelStep { event -> event.lineWheelEvent?.let { it.scrollAmount * WHEEL_LINE_HEIGHT.toPx() } }
+    } else {
+        null
+    }
 
 @Composable
 internal fun desktopScrollConfig(): ProvidedValue<*> {
@@ -43,11 +53,10 @@ internal class FixedStepWheelScrollConfig(
         event: PointerEvent,
         bounds: IntSize,
     ): Offset {
-        val wheel = event.awtEventOrNull as? MouseWheelEvent
-        if (event.type == PointerEventType.PanMove || wheel == null || wheel.scrollType == MouseWheelEvent.WHEEL_BLOCK_SCROLL) {
-            return with(platformConfig) { calculateMouseWheelScroll(event, bounds) }
-        }
+        // A smoothWheelScroll container animates this event itself; Foundation must not scroll as well.
+        if (isSmoothWheelClaimed(event)) return Offset.Zero
+        val wheel = event.lineWheelEvent ?: return with(platformConfig) { calculateMouseWheelScroll(event, bounds) }
         val delta = event.changes.fold(Offset.Zero) { sum, change -> sum + change.scrollDelta }
-        return delta * -(wheel.scrollAmount * WheelLineHeight.toPx())
+        return delta * -(wheel.scrollAmount * WHEEL_LINE_HEIGHT.toPx())
     }
 }
