@@ -214,7 +214,6 @@ import com.metrolist.shared.ui.components.BottomSheetState
 import com.metrolist.shared.ui.components.COLLAPSED_ANCHOR
 import com.metrolist.shared.ui.components.CrossfadeArtwork
 import com.metrolist.shared.ui.components.EXPANDED_ANCHOR
-import com.metrolist.shared.ui.components.ExplicitBadge
 import com.metrolist.shared.ui.components.LiquidBackground
 import com.metrolist.shared.ui.components.LoadingScreen
 import com.metrolist.shared.ui.components.LocalPlayerAdaptiveBackdrop
@@ -2668,46 +2667,37 @@ fun PlayerScreen(
                                                 Column(
                                                     verticalArrangement = Arrangement.spacedBy(4.dp),
                                                 ) {
-                                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                                        if (displayedSong?.isExplicit == true) {
-                                                            ExplicitBadge(
-                                                                Modifier.size(if (usesCanvasThumbnail || compactLyrics) 16.dp else 18.dp),
-                                                                tint = metadataColor,
-                                                            )
-                                                            Spacer(modifier = Modifier.width(8.dp))
-                                                        }
-                                                        Text(
-                                                            text = displayedSong?.title ?: stringResource(Res.string.unknown),
-                                                            style =
-                                                                if (usesCanvasThumbnail || compactLyrics) {
-                                                                    MaterialTheme.typography.titleMedium
-                                                                } else {
-                                                                    MaterialTheme.typography.titleLarge
-                                                                },
-                                                            fontWeight = FontWeight.Bold,
-                                                            color = metadataColor,
-                                                            maxLines = if (compactLyrics) 2 else 1,
-                                                            softWrap = compactLyrics,
-                                                            overflow = TextOverflow.Ellipsis,
-                                                            modifier =
-                                                                Modifier
-                                                                    .weight(1f, fill = false)
-                                                                    .clickable(enabled = displayedSong?.albumId != null) {
-                                                                        displayedSong?.albumId?.let(onNavigateToAlbum)
-                                                                    }.then(
-                                                                        displayedSong?.let { song ->
-                                                                            rememberTrackMarquee(
-                                                                                trackId = song.id,
-                                                                                enabled =
-                                                                                    LocalPlayerContentActive.current && !compactLyrics,
-                                                                                initialDelayMillis = 3000L,
-                                                                            )
-                                                                        } ?: Modifier,
-                                                                    ),
-                                                        )
-                                                    }
+                                                    Text(
+                                                        text = displayedSong?.title ?: stringResource(Res.string.unknown),
+                                                        style =
+                                                            if (usesCanvasThumbnail || compactLyrics) {
+                                                                MaterialTheme.typography.titleMedium
+                                                            } else {
+                                                                MaterialTheme.typography.titleLarge
+                                                            },
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = metadataColor,
+                                                        maxLines = if (compactLyrics) 2 else 1,
+                                                        softWrap = compactLyrics,
+                                                        overflow = TextOverflow.Ellipsis,
+                                                        modifier =
+                                                            Modifier
+                                                                .clickable(enabled = displayedSong?.albumId != null) {
+                                                                    displayedSong?.albumId?.let(onNavigateToAlbum)
+                                                                }.then(
+                                                                    displayedSong?.let { song ->
+                                                                        rememberTrackMarquee(
+                                                                            trackId = song.id,
+                                                                            enabled =
+                                                                                LocalPlayerContentActive.current && !compactLyrics,
+                                                                            initialDelayMillis = 3000L,
+                                                                        )
+                                                                    } ?: Modifier,
+                                                                ),
+                                                    )
                                                     PlayerArtistLine(
                                                         artists = displayedSong?.artists,
+                                                        isExplicit = displayedSong?.isExplicit == true,
                                                         onNavigateToArtist = onNavigateToArtist,
                                                         iterations = if (LocalPlayerContentActive.current) 1 else 0,
                                                         style =

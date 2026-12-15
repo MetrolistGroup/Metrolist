@@ -5,6 +5,9 @@ import androidx.compose.foundation.MarqueeDefaults
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -55,6 +58,7 @@ import com.metrolist.shared.generated.resources.view_artist
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.ui.components.CollectionPreviews
+import com.metrolist.shared.ui.components.ExplicitBadge
 import com.metrolist.shared.ui.components.LocalVisualWorkActive
 import com.metrolist.shared.ui.components.animateMarquee
 import kotlinx.coroutines.delay
@@ -114,6 +118,48 @@ fun PlayerArtistLine(
     iterations: Int = 1,
     initialDelayMillis: Int = 3000,
     fallbackText: String = stringResource(Res.string.unknown_artist),
+    isExplicit: Boolean = false,
+) {
+    Row(
+        modifier = modifier,
+        horizontalArrangement = if (centered) Arrangement.Center else Arrangement.Start,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ArtistMarquee(
+            artists = artists,
+            onNavigateToArtist = onNavigateToArtist,
+            style = style,
+            color = color,
+            iterations = iterations,
+            initialDelayMillis = initialDelayMillis,
+            fallbackText = fallbackText,
+            modifier = Modifier.weight(1f, fill = false),
+        )
+        if (isExplicit) {
+            if (!artists.isNullOrEmpty() || (artists == null && fallbackText.isNotEmpty())) {
+                Spacer(Modifier.width(4.dp))
+            }
+            val badgeModifier =
+                if (style.fontSize.isSp) {
+                    Modifier.size(with(LocalDensity.current) { style.fontSize.toDp() })
+                } else {
+                    Modifier
+                }
+            ExplicitBadge(badgeModifier, tint = color)
+        }
+    }
+}
+
+@Composable
+private fun ArtistMarquee(
+    artists: List<ArtistTiny>?,
+    onNavigateToArtist: (String) -> Unit,
+    style: TextStyle,
+    color: Color,
+    iterations: Int,
+    initialDelayMillis: Int,
+    fallbackText: String,
+    modifier: Modifier,
 ) {
     var contentWidth by remember { mutableIntStateOf(0) }
     var containerWidth by remember { mutableIntStateOf(0) }
@@ -176,7 +222,6 @@ fun PlayerArtistLine(
                 repeat(2) { copy ->
                     Row(
                         modifier = if (copy == 0) Modifier else Modifier.clearAndSetSemantics { hideFromAccessibility() },
-                        horizontalArrangement = if (centered) Arrangement.Center else Arrangement.Start,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         if (artists.isNullOrEmpty()) {
