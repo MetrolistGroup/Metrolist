@@ -5387,7 +5387,7 @@
     </plurals>
     <!-- Translators: Background import notice. Quantity is the number of source playlists; %1$s is the localized song count; %2$d is the playlist count. -->
     <plurals name="import_playlists_notice">
-        <item quantity="one">Importing %1$s from one playlist. The import will run in the background and notify you when finished.</item>
+        <item quantity="one">Importing %1$s from %2$d playlist. The import will run in the background and notify you when finished.</item>
         <item quantity="other">Importing %1$s from %2$d playlists. The import will run in the background and notify you when finished.</item>
     </plurals>
     <string name="settings_storage_summary">%1$s used • %2$s free</string>
