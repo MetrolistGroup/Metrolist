@@ -6,4 +6,4 @@ Playlist and compatible app-backup imports.
 Google Cast without Play Services, FCast, DLNA and Sonos.
 Opt-in local Device Connect, shared MetroEQ and new lyrics sources and editor.
 Improved Android TV navigation and Android Auto playlists.
-Music alarms, LyricsPlus and Zemer are not included.
+Music alarms and two retired lyrics providers are not included.

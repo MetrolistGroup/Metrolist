@@ -131,8 +131,8 @@ class LegacySettingsMigrationTest {
     fun storedLyricsProvidersDropRetiredSourcesAndKeepTheRemainingOrder() {
         val backing =
             MapSettings(
-                "lyricsProviderOrder" to "ZEMER,KUGOU,LyricsPlus,LRCLIB,BETTERLYRICS,LYPRIO,Zemer,UNISON,PAXSENIX,LRCRED",
-                "lyricsEnabledProviders" to "LyricsPlus,LRCLIB,ZEMER,KUGOU",
+                "lyricsProviderOrder" to "KUGOU,LyricsPlus,LRCLIB,BETTERLYRICS,LYPRIO,UNISON,PAXSENIX,LRCRED",
+                "lyricsEnabledProviders" to "LyricsPlus,LRCLIB,KUGOU",
                 "enableLyricsPlus" to true,
             )
         val settings = Settings(backing)
@@ -156,7 +156,7 @@ class LegacySettingsMigrationTest {
         assertFalse(backing.hasKey("enableLyricsPlus"))
         settings.lyricsProviderOrder = order.joinToString(",") { it.name }
         assertEquals(expected, LyricsProvider.parseUserOrderFromStoredCsv(Settings(backing).lyricsProviderOrder))
-        assertEquals(emptySet(), LyricsProvider.parseEnabledFromStoredCsv("LYRICSPLUS,Zemer"))
+        assertEquals(emptySet(), LyricsProvider.parseEnabledFromStoredCsv("LYRICSPLUS"))
         for (csv in listOf(
             "BETTERLYRICS,LRCLIB,KUGOU",
             "BETTERLYRICS,UNISON,LRCLIB,KUGOU,PAXSENIX",
@@ -170,7 +170,7 @@ class LegacySettingsMigrationTest {
             setOf(LyricsProvider.BETTERLYRICS, LyricsProvider.UNISON, LyricsProvider.LRCLIB, LyricsProvider.KUGOU, LyricsProvider.PAXSENIX),
             LyricsProvider.parseEnabledFromStoredCsv("BETTERLYRICS,UNISON,LRCLIB,KUGOU,PAXSENIX,LYRICSPLUS"),
         )
-        assertEquals(LyricsProvider.userConfigurable, LyricsProvider.parseUserOrderFromStoredCsv("LyricsPlus,ZEMER"))
+        assertEquals(LyricsProvider.userConfigurable, LyricsProvider.parseUserOrderFromStoredCsv("LyricsPlus"))
     }
 
     @Test

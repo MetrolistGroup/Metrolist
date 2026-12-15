@@ -235,7 +235,7 @@ Metrolist uses these projects and services.
     </tr>
     <tr>
       <td align="center"><a href="https://github.com/MetrolistGroup/innertubex">InnerTubeX</a></td>
-      <td>YouTube streaming engine, developed with help from <a href="https://github.com/ZemerTeam/">ZemerTeam</a></td>
+      <td>YouTube streaming engine</td>
     </tr>
     <tr>
       <td align="center">Lyprio</td>

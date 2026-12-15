@@ -549,11 +549,18 @@ enum class LyricsProvider {
         val userConfigurable: List<LyricsProvider> =
             listOf(LYPRIO, BETTERLYRICS, LRCRED, UNISON, LRCLIB, KUGOU, PAXSENIX, LIMUSIC)
 
+        // Removed providers, as named in stored settings and saved lyrics.
+        private const val RETIRED_LYRICSPLUS = "LYRICSPLUS"
+        private const val RETIRED_VIDEO_ID_LYRICS = "ZEMER"
+        private val retiredProviderNames = listOf(RETIRED_LYRICSPLUS, RETIRED_VIDEO_ID_LYRICS)
+
+        internal fun retiredProviderName(token: String): String? = retiredProviderNames.find { it.equals(token.trim(), ignoreCase = true) }
+
         private val legacyDefaultUserOrders =
             listOf(
-                listOf("LYRICSPLUS", "BETTERLYRICS", "LRCLIB", "KUGOU"),
-                listOf("BETTERLYRICS", "UNISON", "LRCLIB", "KUGOU", "PAXSENIX", "LYRICSPLUS", "ZEMER"),
-                listOf("LYPRIO", "BETTERLYRICS", "UNISON", "LRCLIB", "KUGOU", "PAXSENIX", "LYRICSPLUS", "ZEMER"),
+                listOf(RETIRED_LYRICSPLUS, "BETTERLYRICS", "LRCLIB", "KUGOU"),
+                listOf("BETTERLYRICS", "UNISON", "LRCLIB", "KUGOU", "PAXSENIX") + retiredProviderNames,
+                listOf("LYPRIO", "BETTERLYRICS", "UNISON", "LRCLIB", "KUGOU", "PAXSENIX") + retiredProviderNames,
             )
 
         val afterUserLyricsFallbacks: List<LyricsProvider> = listOf(YOUTUBESUBTITLE, YOUTUBE)
@@ -618,12 +625,9 @@ enum class LyricsProvider {
             csv: String,
             parsed: List<LyricsProvider>,
         ): Boolean =
-            csv.split(",").mapNotNull {
-                when (val token = it.trim()) {
-                    "LyricsPlus", "LYRICSPLUS" -> "LYRICSPLUS"
-                    "Zemer", "ZEMER" -> "ZEMER"
-                    else -> parseTokenFromSettings(token)?.takeIf { provider -> provider in parsed }?.name
-                }
+            csv.split(",").mapNotNull { token ->
+                retiredProviderName(token)
+                    ?: parseTokenFromSettings(token)?.takeIf { provider -> provider in parsed }?.name
             } in legacyDefaultUserOrders
 
         fun preferredProvidersForFetch(
