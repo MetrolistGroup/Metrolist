@@ -3,6 +3,7 @@ package com.metrolist.shared.youtube.playback
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
 data class PlaybackNetworkState(
     val scope: String,
@@ -23,6 +24,7 @@ object PlaybackNetworkStateStore {
         get() = _state.value
 
     fun publish(state: PlaybackNetworkState) {
-        _state.value = state
+        // Each transition gets a distinct instance, even when a publisher restores an earlier snapshot.
+        _state.update { current -> if (current == state) current else state.copy() }
     }
 }
