@@ -1,23 +1,16 @@
-„YouTube Music” grotuvas, naudojantis „Material 3”, skirtas „Android”
-
-Funkcijos:
-
-- Grok bet kokią dainą ar klipą iš „YT Music” 
-- Grojimas fone 
-- Suasmeninti greitieji pasiūlymai
-- Bibliotekos tvarkymas.
-- Atsisiųsk arba išsaugok podėlyje dainas klausymui be ryšio
-- Ieškok dainų, albumų, kūrėjų ir grojaraščių
-- Dainų tekstas tiesiogiai.
-- „YouTube Music” paskyros prijungimo palaikymas
-- Dainų, albumų, kūrėjų ir grojaraščių sinchronizacija iš ir į tavo paskyrą
-- Tylos praleidimas.
-- Grojaraščių įkėlimas.
-- Garso normalizacija.
-- Tempo ir garso aukščio reguliavimas.
-- Vietinių grojaraščių tvarkymas
-- Dainų tvarkos keitimas grojaraštyje arba grojimo eilėje.
-- Šviesioji - Tamsioji - Juodoji - Prisitaikanti tema
-- Miego laikmatis
-- „Material 3”.
-- ir daugiau.
+- Akimirksniu paleiskite muziką iš „YouTube Music“ ir klausykitės be pertrūkių
+- Prisijunkite prie „YouTube Music“ arba naudokitės programa neprisijungę
+- „Material 3 Expressive“ dizainas
+- „Discord Rich Presence“ ir automatinis perklausų registravimas „Last.fm“ bei „ListenBrainz“ paslaugose
+- Jokių reklamų
+- Klausykitės muzikos internetu kartu su kitais žmonėmis realiuoju laiku
+- Perduokite muziką į „Google Cast“ ir „F-Cast“ įrenginius, „SONOS“ garsiakalbius arba per DLNA
+- Importuokite atsargines kopijas ir grojaraščius iš bent 30 kitų programų ir 6 skirtingų paslaugų
+- Atpažinkite dainas su „Shazam“
+- Greitai raskite dainų tekstus naudodamiesi pačios programos paslauga, skaitykite vertimus ir tekstus lotyniškais rašmenimis
+- Sąsaja išversta į daugiau nei 15 kalbų
+- Leiskite vaizdo įrašus
+- Daug turinio filtravimo parinkčių
+- „Canvas“ vaizdo įrašai iš „Apple Music“, „Spotify“ ir „YouTube Music“
+- Rinkitės grotuvo, miniatiūrų, mažojo grotuvo ir fono stilių
+- ... ir dar daugiau!

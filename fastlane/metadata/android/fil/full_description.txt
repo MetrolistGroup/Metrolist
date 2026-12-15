@@ -1,23 +1,16 @@
-Materyal 3 Youtube Music na kliyente na para sa Android
-
-Mga Katangian:
-
-- Magpatugtog ng anumang awitin o bidyo na mula sa YT Music
-- Magpatugtog ng awitin kahit wala sa aplikasyon
-- Personalisadong listahan ng mabilisang pagpili
-- Pamamahala ng Aklatan
-- Mag-download at mag-cache ng mga awitin para makapagpatugtog ng mga awitin kahit walang internet
-- Maghanap ng mga awitin, mga album, mga artista at mga playlist
-- Mga Liriko
-- Suporta para sa pag-login sa iyong YouTube Music account
-- Singkronisadong mga awitin, mga artista, mga album, at mga playlist, mula at sa iyong account
-- Laktawan ang tahimik na parte ng awitin
-- Mag-import ng mga playlist
-- Normalisasyon ng tunog
-- I-adjust ang tempo/tinis ng awitin
-- Lokal na pamamahala sa iyong playlist
-- Iayos ang pagkakasunod-sunod ng mga awitin sa playlist o sa listahan ng mga awitin
-- Maliwanag - Madilim - Itim - Paiba-ibang tema
-- Orasan ang pagpatugtog ng mga awitin
-- Materyal 3
-- atbp.
+- Mabilis na simulan at tuloy-tuloy na pakinggan ang musika sa YouTube Music
+- Mag-sign in sa YouTube Music o gamitin ang app kahit hindi naka-sign in
+- Disenyong Material 3 Expressive
+- Discord Rich Presence at awtomatikong pagtatala ng mga pinapakinggan mo sa Last.fm at ListenBrainz
+- Walang mga ad
+- Sabay-sabay kayong makinig ng musika online nang real time
+- Mag-cast sa mga Google Cast at F-Cast device, sa mga speaker ng SONOS, o sa pamamagitan ng DLNA
+- Mag-import ng mga backup at playlist mula sa 30 o higit pang ibang app at 6 na magkakaibang serbisyo
+- Tukuyin ang mga kanta gamit ang Shazam
+- Mabilis na hanapin ang liriko gamit ang sariling serbisyo ng app at basahin ang salin o ang liriko sa alpabetong Latin
+- Available sa mahigit 15 wika
+- Mag-play ng mga video
+- Maraming pagpipilian para salain ang content
+- Mga Canvas video mula sa Apple Music, Spotify, at YouTube Music
+- Pumili ng iba't ibang estilo para sa player, thumbnail, mini player, at background
+- ... at marami pang iba!

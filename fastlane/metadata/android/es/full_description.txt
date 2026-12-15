@@ -1,21 +1,16 @@
-Cliente de YouTube Music con diseño Material 3 para Android
-
-Características:
-
-- Reproducción de YouTube Music ultrarrápida y sin interrupciones
-- Compatibilidad con el inicio de sesión en YouTube Music; los usuarios que no hayan iniciado sesión también pueden disfrutar plenamente de la app
-- Diseño **Material 3 Expressive**
-- **Discord Rich Presence**, scrobbling a través de **Last.fm y Listenbrainz**
-- **Sin anuncios**, nunca
-- Escucha en conjunto con otras personas en línea en tiempo real
-- Transmisión a **Google Cast**, F-Cast, dispositivos SONOS y a través de DLNA
-- Importación de copias de seguridad y listas de reproducción desde más de 29 clientes y 6 servicios diferentes
-- Reconocimiento de música a través de **Shazam**
-- Proveedor rápido de letras personalizadas, con traducciones y romanización
-- Traducciones en más de 15 idiomas
-- Compatibilidad con **reproducción de video**
-- Filtrado de contenido exhaustivo
-- **Canvas de Apple Music**, Spotify y YouTube Music
-- Varios tipos de reproductores, miniaturas, minirreproductores y fondos para elegir
-- Compatibilidad con fuentes personalizadas e íconos de aplicación
+- Reproduce música de YouTube Music al instante y sin interrupciones
+- Inicia sesión en YouTube Music o usa la aplicación sin iniciar sesión
+- Diseño Material 3 Expressive
+- Discord Rich Presence y registro automático de reproducciones en Last.fm y ListenBrainz
+- Sin anuncios
+- Escucha música en línea con otras personas en tiempo real
+- Envía música a dispositivos Google Cast y F-Cast, a altavoces SONOS o a través de DLNA
+- Importa copias de seguridad y listas de reproducción de al menos 30 clientes más y 6 servicios distintos
+- Identifica canciones con Shazam
+- Encuentra letras al instante con el servicio propio de la aplicación y consulta su traducción y su transcripción en alfabeto latino
+- Interfaz traducida a más de 15 idiomas
+- Reproduce videos
+- Elige entre numerosas opciones para filtrar el contenido
+- Videos Canvas de Apple Music, Spotify y YouTube Music
+- Elige entre varios estilos de reproductor, miniatura, minirreproductor y fondo
 - ... ¡y mucho más!

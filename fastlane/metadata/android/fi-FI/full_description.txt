@@ -1,21 +1,16 @@
-Material 3 Youtube Music -sovellus Androidille
-
-Ominaisuudet:
-
--Älyttömän nopea katkeamaton toisto Youtube Musicista
--Mahdollisuus Youtube Music -kirjautumiseen, mutta sovellus toimii myös kirjautumatta
--**Material 3 Expressive** -muotoilu
-- **Discord Rich Presence**, Scrobblaaminen **Last.fm:in and Listenbrainzin** kautta
-- **Ei mainoksia**, ikinä
-- Listen Togetherillä voit kuunnella musiikkia reaaliajassa muiden kanssa
-- **Google Cast**-, F-Cast-, SONOS-laitteisiin, ja DLNA:lla striimaaminen
-- Varmuuskopioiden/soittolistojen tuonti yli 29:stä muusta ohjelmasta ja 6:sta eri palvelusta
-- Musiikintunnistus **Shazamilla**
-- Nopea sanoituslähde, sanoitusten käännökset ja translitterointituki
-- Käännetty yli 15:lle kielelle
-- Mahdollisuus **Videotoistoon**
-- Kattava sisällön suodatus
-- **Canvas-videot Apple Musicista**, Spotifysta ja YouTube Musicista
-- Valittavana useita soittimen, kansikuvien, minisoittimen, ja taustan tyyppejä
-- Mukautettujen fonttien ja sovelluskuvakkeiden tuki
+- YouTube Musicin musiikki käynnistyy hetkessä ja soi keskeytyksettä
+- Kirjaudu YouTube Musiciin tai käytä sovellusta kirjautumatta
+- Material 3 Expressive -ulkoasu
+- Discord Rich Presence ja kuuntelutietojen automaattinen lähetys Last.fm- ja ListenBrainz-palveluihin
+- Ei mainoksia
+- Kuuntele musiikkia verkossa muiden kanssa reaaliajassa
+- Suoratoista musiikkia Google Cast- ja F-Cast-laitteisiin, SONOS-kaiuttimiin tai DLNA:n kautta
+- Tuo varmuuskopioita ja soittolistoja vähintään 30 muusta sovelluksesta ja 6 eri palvelusta
+- Tunnista kappaleita Shazamilla
+- Hae sanoitukset nopeasti sovelluksen omasta palvelusta ja lue käännökset tai sanoitukset latinalaisin kirjaimin
+- Käyttöliittymä on käännetty yli 15 kielelle
+- Toista videoita
+- Valitse lukuisista sisällön suodatusvaihtoehdoista
+- Canvas-videot Apple Musicista, Spotifysta ja YouTube Musicista
+- Valitse soittimen, pikkukuvien, minisoittimen ja taustan tyyli
 - ... ja paljon muuta!
