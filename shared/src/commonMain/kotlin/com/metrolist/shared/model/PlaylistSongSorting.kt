@@ -61,7 +61,7 @@ fun List<SongItem>.sortedForPlaylist(
         PlaylistSongSort.DURATION -> sortedForPlaylistBy(direction) { it.duration }
         PlaylistSongSort.YEAR -> sortedForPlaylistBy(direction) { it.year }
         PlaylistSongSort.LAST_USED -> sortedForPlaylistBy(direction) { playbackValues[it.id] }
-        PlaylistSongSort.MOST_PLAYED, PlaylistSongSort.LISTENING_TIME -> sortedForPlaylistBy(direction) { playbackValues[it.id] ?: 0L }
+        PlaylistSongSort.MOST_PLAYED, PlaylistSongSort.LISTENING_TIME -> sortedForPlaylistBy(direction) { playbackValues[it.id] }
         PlaylistSongSort.ORIGINAL, PlaylistSongSort.DATE_ADDED -> this
     }
 }

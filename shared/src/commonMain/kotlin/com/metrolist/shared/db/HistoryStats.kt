@@ -1,5 +1,6 @@
 package com.metrolist.shared.db
 
+import androidx.compose.runtime.snapshotFlow
 import androidx.room3.RoomRawQuery
 import androidx.room3.useWriterConnection
 import com.metrolist.shared.api.isAlbumBrowseId
@@ -12,6 +13,7 @@ import com.metrolist.shared.model.SortDirection
 import com.metrolist.shared.model.filterAndSortHistory
 import com.metrolist.shared.settings.AiSongLabels
 import com.metrolist.shared.settings.BlockedContent
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.utils.md5Hex
 import kotlinx.atomicfu.locks.SynchronizedObject
@@ -806,19 +808,35 @@ data class LastPlay(
 )
 
 internal fun MusicDatabase.lastPlayTimes(): Flow<Map<String, Long>> =
-    historyChanges(includeSongMetadata = false).map {
+    visibleSongStats("SELECT e.songId AS id, MAX(e.timestamp) AS playedAt") { query ->
+        dao().lastPlays(query).associate { it.id to it.playedAt }
+    }
+
+internal fun MusicDatabase.visiblePlayCounts(): Flow<Map<String, Long>> =
+    visibleSongStats("SELECT e.songId, COUNT(*) AS playCount") { query ->
+        dao().historySongCounts(query).associate { it.songId to it.playCount.toLong() }
+    }
+
+private fun MusicDatabase.visibleSongStats(
+    select: String,
+    read: suspend (RoomRawQuery) -> Map<String, Long>,
+): Flow<Map<String, Long>> =
+    combine(
+        historyChanges(includeSongMetadata = false),
+        GlobalYouTubeRepository.instance.sessionFlow,
+        snapshotFlow { Settings.shared.ytmSync && !Settings.shared.pauseListenHistory },
+    ) { _, _, _ ->
         withHistoryStatExclusions {
-            dao()
-                .lastPlays(
-                    historyStatsQuery(
-                        "SELECT e.songId AS id, MAX(e.timestamp) AS playedAt",
-                        Long.MIN_VALUE,
-                        Long.MAX_VALUE,
-                        true,
-                        "AND (e.source != 'YOUTUBE' OR e.remoteAccountKey = ?) GROUP BY e.songId",
-                        suffixArgs = listOf(visibleHistoryAccountKey()),
-                    ),
-                ).associate { it.id to it.playedAt }
+            read(
+                historyStatsQuery(
+                    select,
+                    Long.MIN_VALUE,
+                    Long.MAX_VALUE,
+                    true,
+                    "AND (e.source != 'YOUTUBE' OR e.remoteAccountKey = ?) GROUP BY e.songId",
+                    suffixArgs = listOf(visibleHistoryAccountKey()),
+                ),
+            )
         }
     }
 

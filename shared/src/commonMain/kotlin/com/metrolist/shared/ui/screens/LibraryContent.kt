@@ -1332,14 +1332,10 @@ internal fun sortLibraryItems(
         }
 
         LibrarySortType.PLAYTIME -> {
-            items.sortedByLibraryMetadata(direction) { if (it is SongItem) playbackValues[it.id] ?: 0L else libraryPlaytime(it) }
+            items.sortedByLibraryMetadata(direction) { if (it is SongItem) playbackValues[it.id] else libraryPlaytime(it) }
         }
 
-        LibrarySortType.MOST_PLAYED -> {
-            items.sortedByLibraryMetadata(direction) { playbackValues[it.id] ?: 0L }
-        }
-
-        LibrarySortType.LAST_USED -> {
+        LibrarySortType.MOST_PLAYED, LibrarySortType.LAST_USED -> {
             items.sortedByLibraryMetadata(direction) { playbackValues[it.id] }
         }
 

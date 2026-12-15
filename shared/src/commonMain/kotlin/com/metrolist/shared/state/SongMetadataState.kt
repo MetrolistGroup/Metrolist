@@ -10,8 +10,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import com.metrolist.shared.db.MusicDatabase
-import com.metrolist.shared.db.collectionPlayCounts
 import com.metrolist.shared.db.lastPlayTimes
+import com.metrolist.shared.db.visiblePlayCounts
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.PlaylistSongSort
 import com.metrolist.shared.model.SongItem
@@ -71,7 +71,7 @@ object SongMetadataState {
         playbackChanges {
             dao().songPlayTimes().distinctUntilChanged().map { rows -> rows.associate { it.id to it.totalPlayTime } }
         }
-    private val playCounts = playbackChanges { collectionPlayCounts().map { counts -> counts.mapValues { it.value.toLong() } } }
+    private val playCounts = playbackChanges { visiblePlayCounts() }
     private val lastUsed = playbackChanges { lastPlayTimes() }
 
     private fun playbackFlow(sort: PlaylistSongSort?) =
