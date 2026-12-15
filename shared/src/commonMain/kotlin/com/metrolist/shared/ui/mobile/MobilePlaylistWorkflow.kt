@@ -238,8 +238,8 @@ internal class MobilePlaylistWorkflow(
             if (duplicate != null) return
         }
         if (selectedPlaylists.all { it.id in completedIds }) {
-            // A failed removal keeps the sheet open on the song so it can be retried.
-            if (failedIds.isEmpty()) batch = emptyList()
+            // Keep pending unchecks visible after creation until the user presses Save.
+            if (failedIds.isEmpty() && removals.isEmpty()) batch = emptyList()
             nextIndex = 0
         } else {
             nextIndex = progress[selectedPlaylists.first { it.id !in completedIds }.id] ?: 0
