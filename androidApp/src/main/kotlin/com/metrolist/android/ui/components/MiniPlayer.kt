@@ -7,6 +7,7 @@
 
 package com.metrolist.android.ui.components
 
+import com.metrolist.shared.ui.glass.glass
 import android.os.SystemClock
 import android.widget.Toast
 import androidx.compose.animation.core.Animatable
@@ -707,6 +708,7 @@ internal fun MiniPlayerCard(
                     scaleX = animatedScale.value
                     scaleY = animatedScale.value
                 }.clip(RoundedCornerShape(cornerRadius))
+                .glass(RoundedCornerShape(cornerRadius))
                 .then(if (!isTv && focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
                 .focusProperties { canFocus = !isTv }
                 .testTag("mini_player_card")
@@ -746,7 +748,7 @@ internal fun MiniPlayerCard(
                 },
         cornerRadius = cornerRadius,
         elevation = 0.dp,
-        color = backgroundColor.copy(alpha = 0.72f),
+        color = Color.Transparent,
         border =
             if (isModern) {
                 BorderStroke(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.35f), Color.White.copy(alpha = 0.06f))))
