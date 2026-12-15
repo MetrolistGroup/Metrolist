@@ -1590,7 +1590,7 @@
     <string name="import_error_invalid_youtube_url">Ongeldige URL voor YouTube-afspeellijst</string>
     <string name="listen_together_server_name">Servernaam</string>
     <string name="lyrics_plus_lighter_desc">Maak songteksten helderder met de overvloeimodus plus-lighter op vloeibare achtergronden</string>
-    <string name="export_as_format">Exporteren als "%1$s"</string>
+    <string name="export_as_format">Exporteren als “%1$s”</string>
     <string name="statistics_share">Luisterstatistieken delen</string>
     <string name="recognition_no_match_message">We konden dit nummer niet herkennen.</string>
     <string name="device_connect_unshareable_queue">Deze wachtrij bevat lokale bestanden en kan niet worden gedeeld.</string>
@@ -1686,7 +1686,7 @@
     <string name="settings_open_log_folder">Logboekmap openen</string>
     <string name="listen_together_lobby_code">Lobbycode</string>
     <string name="hide_non_musical_videos_desc">Officiële videoclips behouden en andere video's zoals vlogs en trailers verbergen</string>
-    <string name="import_notification_partial">%1$d nummers geïmporteerd in "%2$s" (%3$d niet gevonden)</string>
+    <string name="import_notification_partial">%1$d nummers geïmporteerd in “%2$s” (%3$d niet gevonden)</string>
     <string name="video_stats_mv_source">Bron van videoclip</string>
     <string name="audio_boost">Voorversterker</string>
     <string name="ai_setup_daily_hint">Probeer het morgen opnieuw of voeg tegoed toe bij OpenRouter om je gratis daglimiet te verhogen. Deze limiet geldt ook als je van model wisselt.</string>
@@ -1701,7 +1701,7 @@
     <string name="menu_select_all">Alles selecteren</string>
     <string name="enable_landscape_scaling">Schaal in liggende stand</string>
     <string name="listen_together_pending_suggestions">Openstaande suggesties</string>
-    <string name="import_duplicate_playlist_message">Er bestaat al een afspeellijst met de naam "%1$s" en %2$d nummers. Toch importeren?</string>
+    <string name="import_duplicate_playlist_message">Er bestaat al een afspeellijst met de naam “%1$s” en %2$d nummers. Toch importeren?</string>
     <string name="ai_prompt_line_count_description">Optioneel. Gebruik {lineCount} om het exacte aantal invoerregels in je prompt op te nemen.</string>
     <string name="ai_translation_failed_invalid">AI-vertaling mislukt: ongeldig antwoord</string>
     <string name="playback_error_track_unavailable">Dit nummer is niet beschikbaar.</string>
@@ -1864,7 +1864,7 @@
     <string name="close_video_fullscreen">Volledig scherm voor video verlaten</string>
     <string name="menu_show_album_in_library">Album in bibliotheek tonen</string>
     <string name="apple_music_session_sign_in">Meld je in het venster hierboven aan met je Apple ID om door te gaan.</string>
-    <string name="import_notification_success">%1$d nummers geïmporteerd in "%2$s"</string>
+    <string name="import_notification_success">%1$d nummers geïmporteerd in “%2$s”</string>
     <string name="import_paste_amazon_prompt">Amazon Music-link plakken</string>
     <string name="menu_unmute">Dempen opheffen</string>
     <string name="login_helper_failed">Hulpprogramma mislukt: %1$s</string>
@@ -1948,7 +1948,7 @@
     <string name="thumbnail">Miniatuur</string>
     <string name="import_connect_amazon_music_account">Aanmelden met Amazon Music-account</string>
     <string name="hidden_library_items">Verborgen bibliotheekitems</string>
-    <string name="tempo_pitch_delete_preset">Voorinstelling "%1$s" verwijderen?</string>
+    <string name="tempo_pitch_delete_preset">Voorinstelling “%1$s” verwijderen?</string>
     <string name="server_logs">Serverlogboeken</string>
     <string name="import_connect_deezer_account">Aanmelden met Deezer-account</string>
     <string name="updates_installer_failed">Het pakketinstallatieprogramma van Android is niet beschikbaar of de installatie van apps is beperkt op dit apparaat.</string>
@@ -2125,7 +2125,7 @@
     <string name="device_connect_device_type_android_auto">Android Auto</string>
     <string name="ai_translation_failed_credit">AI-vertaling mislukt: kredietlimiet van account of sleutel bereikt</string>
     <string name="ai_translation_failed_rate">AI-vertaling mislukt: verzoeklimiet bereikt</string>
-    <string name="import_notification_in_progress">"%1$s" importeren</string>
+    <string name="import_notification_in_progress">“%1$s” importeren</string>
     <string name="clear_search">Zoekopdracht wissen</string>
     <string name="playlist_link">Link naar afspeellijst</string>
     <string name="import_amazon_picker_description">Selecteer de afspeellijsten die je wilt importeren</string>
@@ -2283,7 +2283,7 @@
     <string name="playlist_direction_descending">Volgorde: aflopend</string>
     <string name="uploaded_songs_empty_hint">Nummers die je naar YouTube Music uploadt, verschijnen hier.</string>
     <string name="equalizer_autoeq_unavailable">Kan AutoEQ-profielen niet laden</string>
-    <string name="import_notification_failed">Importeren van "%1$s" mislukt: %2$s</string>
+    <string name="import_notification_failed">Importeren van “%1$s” mislukt: %2$s</string>
     <string name="change_folder">Map wijzigen</string>
     <string name="tempo_pitch_presets">Opgeslagen voorinstellingen</string>
     <string name="tray_unknown">Onbekend</string>
@@ -2550,7 +2550,7 @@
     <string name="resume_on_open_nothing">Niets doen</string>
     <string name="resume_on_open_continue">Hervatten bij het openen van de app</string>
     <string name="continue_playback_title">Afspelen hervatten?</string>
-    <string name="continue_playback_message">Afspelen van "%1$s" hervatten?</string>
+    <string name="continue_playback_message">Afspelen van “%1$s” hervatten?</string>
     <string name="yes">Ja</string>
     <string name="no">Nee</string>
     <string name="voice_search">Gesproken zoekopdracht</string>
@@ -2836,7 +2836,7 @@
         <item quantity="other">Afspeellijsten importeren</item>
     </plurals>
     <plurals name="import_playlists_notice">
-        <item quantity="one">Importeren uit één afspeellijst: %1$s. Het importeren gaat op de achtergrond door. Je krijgt een melding als het klaar is.</item>
+        <item quantity="one">Importeren uit %2$d afspeellijst: %1$s. Het importeren gaat op de achtergrond door. Je krijgt een melding als het klaar is.</item>
         <item quantity="two">ייבוא %1$s מ־%2$d פלייליסטים. הייבוא יתבצע ברקע ובסיומו תתקבל התראה.</item>
         <item quantity="many">Metrolist importará %1$s de %2$d listas de reproducción en segundo plano. Recibirás una notificación al finalizar.</item>
         <item quantity="other">Importeren uit %2$d afspeellijsten: %1$s. Het importeren gaat op de achtergrond door. Je krijgt een melding als het klaar is.</item>
