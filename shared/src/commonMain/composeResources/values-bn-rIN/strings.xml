@@ -932,7 +932,7 @@
     <string name="youtube_session_expired_title">আপনার অ্যাকাউন্ট থেকে হয়তো সাইন আউট হয়ে গেছে</string>
     <string name="lastfm_connect_account">আপনার Last.fm অ্যাকাউন্ট যুক্ত করুন</string>
     <string name="lyrics_plus_lighter_desc">তরল পটভূমিতে প্লাস লাইটার পদ্ধতিতে রং মিশিয়ে গানের কথা উজ্জ্বল করুন</string>
-    <string name="export_as_format">"%1$s" হিসেবে রপ্তানি করুন</string>
+    <string name="export_as_format">“%1$s” হিসেবে রপ্তানি করুন</string>
     <string name="statistics_share">গান শোনার পরিসংখ্যান শেয়ার করুন</string>
     <string name="recognition_no_match_message">এই গানটি শনাক্ত করা যায়নি।</string>
     <string name="backup_restore_import_desc">Metrolist-এর ব্যাকআপ পুনরুদ্ধার করুন। সফল হলে অ্যাপ আবার চালু হবে।</string>
@@ -1112,7 +1112,7 @@
     <string name="spotify_import_canceled">%2$dটি প্লেলিস্টের মধ্যে %1$dটির পর Spotify থেকে আমদানি বাতিল করা হয়েছে।</string>
     <string name="hide_non_musical_videos_desc">অফিসিয়াল মিউজিক ভিডিও রেখে ভ্লগ ও ট্রেলারের মতো অন্যান্য ভিডিও লুকান</string>
     <string name="clear_recent_from_searches_question">সাম্প্রতিক অনুসন্ধান থেকে গান মুছবেন?</string>
-    <string name="import_notification_partial">"%2$s"-এ %1$dটি গান আমদানি করা হয়েছে (%3$dটি পাওয়া যায়নি)</string>
+    <string name="import_notification_partial">“%2$s”-এ %1$dটি গান আমদানি করা হয়েছে (%3$dটি পাওয়া যায়নি)</string>
     <string name="big">বড়</string>
     <string name="codecs">কোডেক</string>
     <string name="video_stats_mv_source">মিউজিক ভিডিওর উৎস</string>
@@ -1134,7 +1134,7 @@
     <string name="menu_select_all">সব বাছুন</string>
     <string name="enable_landscape_scaling">ল্যান্ডস্কেপে আকারের সমন্বয়</string>
     <string name="listen_together_pending_suggestions">অনুমোদনের অপেক্ষায় থাকা প্রস্তাব</string>
-    <string name="import_duplicate_playlist_message">"%1$s" নামে %2$dটি গানসহ একটি প্লেলিস্ট আগেই আছে। তবুও আমদানি করবেন?</string>
+    <string name="import_duplicate_playlist_message">“%1$s” নামে %2$dটি গানসহ একটি প্লেলিস্ট আগেই আছে। তবুও আমদানি করবেন?</string>
     <string name="devtools_render_backend_auto">স্বয়ংক্রিয়</string>
     <string name="ai_prompt_line_count_description">ঐচ্ছিক। প্রম্পটে ইনপুটের সঠিক লাইনসংখ্যা দিতে {lineCount} ব্যবহার করুন।</string>
     <string name="language_belarusian">বেলারুশীয়</string>
@@ -1468,7 +1468,7 @@
     <string name="animated_gradient">অ্যানিমেটেড গ্রেডিয়েন্ট</string>
     <string name="settings_palette_style_summary">অ্যাপ কীভাবে থিমের তৈরি রং মেশাবে তা বদলান</string>
     <string name="statistics_overview">সারাংশ</string>
-    <string name="import_notification_success">"%2$s"-এ %1$dটি গান আমদানি করা হয়েছে</string>
+    <string name="import_notification_success">“%2$s”-এ %1$dটি গান আমদানি করা হয়েছে</string>
     <string name="clear_image_cache_dialog">ক্যাশে থাকা সব ছবি মুছবেন?</string>
     <string name="hidden_playlists_empty_desc">লাইব্রেরি স্ক্রিন থেকে লুকিয়ে রাখা আইটেম এখানে দেখা যাবে</string>
     <string name="pause_music_when_media_is_muted">মিডিয়ার শব্দ বন্ধ করলে প্লেব্যাক থামান</string>
@@ -1986,7 +1986,7 @@
     <string name="ai_translation_failed_credit">AI অনুবাদ ব্যর্থ হয়েছে: অ্যাকাউন্ট বা কী-এর ক্রেডিটের সীমা শেষ</string>
     <string name="more_lyrics_options">গানের কথার আরও বিকল্প</string>
     <string name="ai_translation_failed_rate">AI অনুবাদ ব্যর্থ হয়েছে: অনুরোধের সীমা শেষ</string>
-    <string name="import_notification_in_progress">"%1$s" আমদানি হচ্ছে</string>
+    <string name="import_notification_in_progress">“%1$s” আমদানি হচ্ছে</string>
     <string name="artist_refresh">শিল্পীর তথ্য রিফ্রেশ করুন</string>
     <string name="join_room">রুমে যোগ দিন</string>
     <string name="clear_search">অনুসন্ধান সাফ করুন</string>
@@ -2091,7 +2091,7 @@
     <string name="enter_focus_mode">ফোকাস মোডে যান</string>
     <string name="listenbrainz_connected_as">%1$s হিসেবে যুক্ত</string>
     <string name="import_spotify_account_playlists">Spotify লাইব্রেরি থেকে বাছুন</string>
-    <string name="continue_playback_message">"%1$s" আবার বাজাবেন?</string>
+    <string name="continue_playback_message">“%1$s” আবার বাজাবেন?</string>
     <string name="more_options">আরও বিকল্প</string>
     <string name="spotify_choose_playlists_supporting">Metrolist-এ যে প্লেলিস্টগুলি আমদানি করতে চান সেগুলি বাছুন।</string>
     <string name="media_details">মিডিয়ার বিবরণ</string>
@@ -2296,7 +2296,7 @@
     <string name="playlist_direction_descending">ক্রম: বড় থেকে ছোট</string>
     <string name="uploaded_songs_empty_hint">YouTube Music-এ আপলোড করা গান এখানে দেখা যাবে।</string>
     <string name="equalizer_autoeq_unavailable">AutoEQ প্রোফাইল লোড করা যায়নি</string>
-    <string name="import_notification_failed">"%1$s" আমদানি করা যায়নি: %2$s</string>
+    <string name="import_notification_failed">“%1$s” আমদানি করা যায়নি: %2$s</string>
     <string name="change_folder">ফোল্ডার বদলান</string>
     <string name="spotify_import_imported_all">%2$dটি গানসহ %1$dটি Spotify প্লেলিস্ট আমদানি করা হয়েছে।</string>
     <string name="tempo_pitch_presets">সংরক্ষিত প্রিসেট</string>
@@ -3037,4 +3037,12 @@
     <string name="car_lights_send_now">এখনই রং পাঠান</string>
     <string name="car_lights_send_now_description">বর্তমান থিমের রং আবার পাঠান</string>
     <string name="linux_audio_legacy_fallback">Linux-এ Metrolist অডিওর জন্য PipeWire ব্যবহার করে। PipeWire পাওয়া যাচ্ছে না বলে প্লেব্যাকের জন্য পুরনো অডিও আউটপুট ব্যবহার করা হচ্ছে। PulseAudio ব্যবহারকারীরা শুনতে থাকতে পারেন বা PipeWire-এ যেতে পারেন।</string>
+    <plurals name="import_playlists_notice">
+        <item quantity="zero">جارٍ استيراد %1$s من %2$d قائمة تشغيل. سيجري الاستيراد في الخلفية وستتلقّى إشعارًا عند اكتماله.</item>
+        <item quantity="one">%2$dটি প্লেলিস্ট থেকে %1$s আমদানি হচ্ছে। আমদানি ব্যাকগ্রাউন্ডে চলবে এবং শেষ হলে আপনাকে জানানো হবে।</item>
+        <item quantity="two">Uvažanje iz %2$d seznamov predvajanja: %1$s. Uvoz bo potekal v ozadju. Ko bo končan, boste prejeli obvestilo.</item>
+        <item quantity="few">Importuojama: %1$s iš %2$d grojaraščių. Importavimas vyks fone. Jam pasibaigus gausite pranešimą.</item>
+        <item quantity="many">A importar %1$s de %2$d listas de reprodução. A importação será feita em segundo plano e receberás uma notificação quando terminar.</item>
+        <item quantity="other">%2$dটি প্লেলিস্ট থেকে %1$s আমদানি হচ্ছে। আমদানি ব্যাকগ্রাউন্ডে চলবে এবং শেষ হলে আপনাকে জানানো হবে।</item>
+    </plurals>
 </resources>
