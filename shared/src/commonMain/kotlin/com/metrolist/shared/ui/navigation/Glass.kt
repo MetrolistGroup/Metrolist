@@ -71,7 +71,7 @@ fun Modifier.glassSource(backdrop: GlassBackdrop?): Modifier =
 fun Modifier.glass(
     shape: Shape,
     blurRadius: Dp = 28.dp,
-    tint: Color = Color.White.copy(alpha = 0.10f),
+    tint: Color = Color.White.copy(alpha = 0.14f),
 ): Modifier {
     val backdrop = LocalGlassBackdrop.current
     val blurLayer = rememberGraphicsLayer()
@@ -90,7 +90,7 @@ fun Modifier.glass(
                     }
                 }
                 drawLayer(blurLayer)
-                drawRect(Color.Black.copy(alpha = 0.28f))
+                drawRect(Color.Black.copy(alpha = 0.12f))
             } else {
                 drawRect(Color(0xE61C1C1E))
             }
@@ -100,6 +100,22 @@ fun Modifier.glass(
                 ),
             )
             drawContent()
+            // Specular rim, so the glass still reads as glass over a plain black background.
+            drawOutline(
+                outline = shape.createOutline(size, layoutDirection, this),
+                brush =
+                    Brush.linearGradient(
+                        colors =
+                            listOf(
+                                Color.White.copy(alpha = 0.55f),
+                                Color.White.copy(alpha = 0.04f),
+                                Color.White.copy(alpha = 0.30f),
+                            ),
+                        start = Offset.Zero,
+                        end = Offset(size.width, size.height),
+                    ),
+                style = Stroke(width = 1.5.dp.toPx()),
+            )
         }
 }
 
