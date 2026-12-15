@@ -691,7 +691,6 @@
     <string name="linear">Linear</string>
     <string name="queue_select_hint">Multi-select: press OK to select tracks. Press Right or hold OK to open actions.</string>
     <string name="backup_restore_export_desc">Export settings, library database, playlists, likes, and history to a ZIP file</string>
-    <string name="sleep_timer_set_default">Set as default</string>
     <string name="saved">Saved</string>
     <string name="playlist_url">Playlist URL or ID</string>
     <string name="force_bottom_navbar">Force bottom navigation bar</string>
@@ -2376,20 +2375,11 @@
         <item quantity="other">%1$d years</item>
     </plurals>
     <string name="sleep_timer_fade_out_enabled">Audio will fade during the final minute</string>
-    <string name="sleep_timer_stop_playback">Stop playback</string>
-    <string name="sleep_timer_mode_in">in</string>
-    <string name="sleep_timer_mode_at">at</string>
     <string name="sleep_timer_end_of_playlist">End of playlist</string>
     <string name="sleep_timer_finish_song">Finish current song</string>
     <string name="sleep_timer_finish_song_description">Keep playing until the final song ends</string>
     <string name="sleep_timer_fade">Fade out</string>
     <string name="sleep_timer_fade_description">Lower the volume over the last minute</string>
-    <string name="sleep_timer_stops_at">Stops at %1$s</string>
-    <string name="sleep_timer_stops_in">In %1$s</string>
-    <string name="sleep_timer_stops_tomorrow_in">Tomorrow, in %1$s</string>
-    <string name="sleep_timer_stops_end_of_song">Stops when this song ends</string>
-    <string name="sleep_timer_stops_end_of_playlist">Stops after the last song in the playlist</string>
-    <string name="sleep_timer_pick_duration">Pick a duration</string>
     <string name="sleep_timer_end_of_playlist_description">Sleep timer: end of playlist</string>
     <string name="stopping_at_end_of_playlist">Stopping at end of playlist</string>
     <string name="external_activity_unavailable">No app is available to perform this action, or access was denied.</string>

@@ -2358,7 +2358,6 @@
     <string name="playlist_cover_update_failed">Kan de hoes van de afspeellijst niet bijwerken</string>
     <string name="sleep_timer_hour">Uur</string>
     <string name="sleep_timer_minute">Minuut</string>
-    <string name="sleep_timer_set_default">Als standaard instellen</string>
     <string name="recently_played">Recent afgespeeld</string>
     <string name="search_online_short">Online</string>
     <string name="lyrics_capability_line_syllable">Regel en lettergreep</string>
@@ -2441,20 +2440,11 @@
     </plurals>
     <string name="download_cancel_all_confirmation">Alle downloads in de wachtrij annuleren? Voltooide downloads blijven behouden.</string>
     <string name="lyrics_search_online_query">%1$s %2$s songtekst</string>
-    <string name="sleep_timer_stop_playback">Afspelen stoppen</string>
-    <string name="sleep_timer_mode_in">over</string>
-    <string name="sleep_timer_mode_at">om</string>
     <string name="sleep_timer_end_of_playlist">Einde van de afspeellijst</string>
     <string name="sleep_timer_finish_song">Huidig nummer afmaken</string>
     <string name="sleep_timer_finish_song_description">Doorgaan tot het laatste nummer is afgelopen</string>
     <string name="sleep_timer_fade">Uitfaden</string>
     <string name="sleep_timer_fade_description">Het volume in de laatste minuut geleidelijk verlagen</string>
-    <string name="sleep_timer_stops_at">Stopt om %1$s</string>
-    <string name="sleep_timer_stops_in">Over %1$s</string>
-    <string name="sleep_timer_stops_tomorrow_in">Morgen, over %1$s</string>
-    <string name="sleep_timer_stops_end_of_song">Stopt aan het einde van dit nummer</string>
-    <string name="sleep_timer_stops_end_of_playlist">Stopt na het laatste nummer van de afspeellijst</string>
-    <string name="sleep_timer_pick_duration">Kies een tijdsduur</string>
     <string name="sleep_timer_end_of_playlist_description">Slaaptimer: einde van de afspeellijst</string>
     <string name="stopping_at_end_of_playlist">Stopt aan het einde van de afspeellijst</string>
     <string name="clearing_search_history_progress">Zoekgeschiedenis wissen… Verwijderverzoeken ingediend bij YouTube Music: %1$d</string>

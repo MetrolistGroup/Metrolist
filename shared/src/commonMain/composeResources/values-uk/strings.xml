@@ -864,7 +864,6 @@
     <string name="linear">Лінійний</string>
     <string name="queue_select_hint">Множинний вибір: натискайте OK, щоб вибирати треки. Натисніть «Праворуч» або утримуйте OK, щоб відкрити меню дій.</string>
     <string name="backup_restore_export_desc">Експортувати параметри, базу даних бібліотеки, плейлисти, уподобання й історію в ZIP-файл</string>
-    <string name="sleep_timer_set_default">Установити за замовчуванням</string>
     <string name="saved">Збережено</string>
     <string name="playlist_url">URL або ідентифікатор плейлиста</string>
     <string name="force_bottom_navbar">Завжди показувати нижню панель навігації</string>
@@ -2363,11 +2362,6 @@
     <string name="sleep_timer_finish_song_description">Продовжувати відтворення, доки не закінчиться остання пісня</string>
     <string name="sleep_timer_fade">Затухання</string>
     <string name="sleep_timer_fade_description">Зменшувати звук протягом останньої хвилини</string>
-    <string name="sleep_timer_stops_at">Зупиниться о %1$s</string>
-    <string name="sleep_timer_stops_in">Через %1$s</string>
-    <string name="sleep_timer_stops_tomorrow_in">Завтра, через %1$s</string>
-    <string name="sleep_timer_stops_end_of_song">Відтворення зупиниться, коли закінчиться ця пісня</string>
-    <string name="sleep_timer_pick_duration">Виберіть тривалість</string>
     <string name="classic_recommendations">Класичні рекомендації</string>
     <string name="classic_recommendations_desc">Формуйте «Швидкий вибір» із власної історії прослуховувань і відтворюйте персональну чергу «Далі» з YouTube по порядку, як у Metrolist 13</string>
     <string name="classic_recommendations_desc_desktop">Відтворюйте персональну чергу «Далі» з YouTube по порядку, як у Metrolist 13</string>
@@ -2418,10 +2412,6 @@
     <string name="view_artists">Переглянути виконавців</string>
     <string name="lyrics_search_online_query">%1$s %2$s текст пісні</string>
     <string name="sleep_timer_fade_out_enabled">Протягом останньої хвилини звук поступово стихатиме</string>
-    <string name="sleep_timer_stop_playback">Зупинити відтворення</string>
-    <string name="sleep_timer_mode_in">через</string>
-    <string name="sleep_timer_mode_at">о</string>
-    <string name="sleep_timer_stops_end_of_playlist">Відтворення зупиниться після останньої пісні в плейлисті</string>
     <string name="sleep_timer_end_of_playlist_description">Таймер сну: до кінця плейлиста</string>
     <string name="stopping_at_end_of_playlist">Відтворення зупиниться в кінці плейлиста</string>
     <string name="external_activity_unavailable">Немає застосунку для виконання цієї дії або доступ заборонено.</string>
