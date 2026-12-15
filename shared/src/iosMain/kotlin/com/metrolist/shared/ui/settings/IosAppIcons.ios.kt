@@ -14,6 +14,8 @@ import com.metrolist.shared.generated.resources.app_icon_haze_light
 import com.metrolist.shared.generated.resources.app_icon_leap_dark
 import com.metrolist.shared.generated.resources.app_icon_leap_light
 import com.metrolist.shared.generated.resources.app_icon_metromallow
+import com.metrolist.shared.generated.resources.app_icon_neural_aero
+import com.metrolist.shared.generated.resources.app_icon_neural_synth
 import com.metrolist.shared.generated.resources.app_icon_original
 import com.metrolist.shared.generated.resources.app_icon_rainbow_aurora
 import com.metrolist.shared.generated.resources.app_icon_rainbow_spectrum
@@ -44,6 +46,8 @@ private enum class IosAppIcon(
     LEAP_DARK(Res.string.app_icon_leap_dark),
     LAVENDER_LEAP(Res.string.app_icon_leap_light),
     METROMALLOW(Res.string.app_icon_metromallow),
+    NEURAL_AERO(Res.string.app_icon_neural_aero),
+    NEURAL_SYNTH(Res.string.app_icon_neural_synth),
     PRIDE_SPECIAL(Res.string.app_icon_rainbow_aurora),
     PRIDE_SPECTRUM(Res.string.app_icon_rainbow_spectrum),
     STATIC(Res.string.app_icon_static),

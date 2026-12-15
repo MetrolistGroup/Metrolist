@@ -1063,6 +1063,8 @@
     <string name="app_icon_leap_light">Leap Light</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
     <string name="app_icon_metromallow">Metromallow</string>
+    <string name="app_icon_neural_aero">Neural Aero</string>
+    <string name="app_icon_neural_synth">Neural Synth</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
     <string name="app_icon_rainbow_aurora">Rainbow Aurora</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->

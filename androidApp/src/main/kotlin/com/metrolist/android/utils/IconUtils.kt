@@ -20,6 +20,8 @@ import com.metrolist.shared.generated.resources.app_icon_haze_light
 import com.metrolist.shared.generated.resources.app_icon_leap_dark
 import com.metrolist.shared.generated.resources.app_icon_leap_light
 import com.metrolist.shared.generated.resources.app_icon_metromallow
+import com.metrolist.shared.generated.resources.app_icon_neural_aero
+import com.metrolist.shared.generated.resources.app_icon_neural_synth
 import com.metrolist.shared.generated.resources.app_icon_original
 import com.metrolist.shared.generated.resources.app_icon_rainbow_aurora
 import com.metrolist.shared.generated.resources.app_icon_rainbow_spectrum
@@ -89,6 +91,16 @@ enum class AppIcon(
         labelRes = Res.string.app_icon_metromallow,
         previewRes = R.drawable.app_icon_metromallow_foreground,
         previewBackgroundRes = R.drawable.app_icon_metromallow_background,
+    ),
+    NEURAL_AERO(
+        aliasName = "MainActivityNeuralAero",
+        labelRes = Res.string.app_icon_neural_aero,
+        previewRes = R.drawable.app_icon_neural_aero_foreground,
+    ),
+    NEURAL_SYNTH(
+        aliasName = "MainActivityNeuralSynth",
+        labelRes = Res.string.app_icon_neural_synth,
+        previewRes = R.drawable.app_icon_neural_synth_foreground,
     ),
     PRIDE_SPECIAL(
         aliasName = "MainActivityPrideSpecial",
