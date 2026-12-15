@@ -1189,7 +1189,7 @@
     <string name="app_font_active">Активен</string>
     <string name="density_large">Голяма (125%)</string>
     <string name="listen_together_create_room_title">Създай стая</string>
-    <string name="hide_recent_searches">Скрий "От скорошни търсения"</string>
+    <string name="hide_recent_searches">Скрий „От скорошни търсения“</string>
     <string name="appearance_swipe_song_gesture_description">Плъзнете наляво върху песен, за да я добавите към опашката, или надясно, за да я пуснете след текущата</string>
     <string name="remove_from_saved_episodes">Премахни от запазените епизоди</string>
     <string name="lyrics_plus_lighter">Изсветляване с plus-lighter</string>
@@ -2937,7 +2937,7 @@
         <item quantity="other">Импортирай плейлистите</item>
     </plurals>
     <plurals name="import_playlists_notice">
-        <item quantity="one">Импортиране на %1$s от един плейлист. Импортирането ще продължи на заден план и ще получите известие, когато завърши.</item>
+        <item quantity="one">Импортиране на %1$s от %2$d плейлист. Импортирането ще продължи на заден план и ще получите известие, когато завърши.</item>
         <item quantity="other">Импортиране на %1$s от %2$d плейлиста. Импортирането ще продължи на заден план и ще получите известие, когато завърши.</item>
     </plurals>
     <string name="metroeq_peak_reduction">Защита от пикове: %1$s dB</string>
