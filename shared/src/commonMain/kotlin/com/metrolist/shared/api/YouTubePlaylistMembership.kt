@@ -7,10 +7,12 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 internal data class PlaylistMembership(
-    val ids: Set<String>,
+    val counts: Map<String, Int>,
     val complete: Boolean,
     val online: Boolean,
-)
+) {
+    val ids get() = counts.keys
+}
 
 internal class YouTubePlaylistMembership(
     private val nowMs: () -> Long,
@@ -96,15 +98,22 @@ internal class YouTubePlaylistMembership(
         }
     }
 
+    fun cachedIds(
+        session: InnerTube.SessionSnapshot,
+        playlistId: String,
+    ): Set<String> = synchronized(lock) { fresh(entry(session, playlistId))?.ids.orEmpty() }
+
     fun added(
         session: InnerTube.SessionSnapshot,
         playlistId: String,
-        songId: String,
+        songIds: List<String>,
     ) = synchronized(lock) {
         val entry = entry(session, playlistId)
         val previous = fresh(entry)
         entry.revision++
-        entry.membership = PlaylistMembership(previous?.ids.orEmpty() + songId, previous?.complete == true, online = true)
+        val counts = previous?.counts.orEmpty().toMutableMap()
+        songIds.groupingBy { it }.eachCountTo(counts)
+        entry.membership = PlaylistMembership(counts, previous?.complete == true, online = true)
         if (previous == null) entry.observedAt = nowMs()
     }
 

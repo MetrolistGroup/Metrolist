@@ -1,0 +1,275 @@
+package com.metrolist.shared.playlist
+
+import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.db.refreshStoredPlaylist
+import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.state.GlobalYouTubeRepository
+import com.metrolist.shared.utils.redactDiagnosticText
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeout
+import kotlin.time.Duration.Companion.seconds
+
+data class PlaylistDestination(
+    val id: String,
+    val name: String,
+    val local: Boolean,
+)
+
+enum class DuplicateChoice { Add, Skip, SkipAll }
+
+private class Addition(
+    val song: SongItem,
+    val duplicate: Boolean,
+) {
+    // Preserve the intended occurrence across retries if YouTube applied a request but its response was lost.
+    var occurrence: Int? = null
+}
+
+private class DestinationSave(
+    val destination: PlaylistDestination,
+    val additions: List<Addition>,
+) {
+    var next = 0
+    var added = 0
+    var pending = false
+    var refreshId: String? = null
+}
+
+internal class PlaylistSaveNotice(
+    val name: String,
+    val added: Int = 0,
+    val pending: Boolean = false,
+    val error: String? = null,
+    val stopped: Boolean = false,
+    val refreshOnly: Boolean = false,
+    val progress: PlaylistSaveProgress? = null,
+    val retry: (() -> Unit)? = null,
+)
+
+internal class PlaylistSaveProgress(
+    val total: Int,
+) {
+    val completed = MutableStateFlow(0)
+    val cancelled = MutableStateFlow(false)
+
+    fun checkCancelled() {
+        if (cancelled.value) throw CancellationException("Playlist save stopped")
+    }
+}
+
+internal object PlaylistSaves {
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    val notices = MutableStateFlow<List<PlaylistSaveNotice>>(emptyList())
+}
+
+class PlaylistSave(
+    private val database: MusicDatabase,
+) {
+    private val repository = GlobalYouTubeRepository.instance
+    private val session = repository.playbackTrackingSession()
+
+    suspend fun prepare(
+        destinations: List<PlaylistDestination>,
+        songs: List<SongItem>,
+        choose: suspend (SongItem, String) -> DuplicateChoice,
+    ): () -> Unit {
+        val jobs = mutableListOf<DestinationSave>()
+        var skipAll = false
+        val ids = songs.map { it.id }.distinct()
+        for (destination in destinations.distinctBy { it.id }) {
+            val entity = database.dao().findPlaylistEntity(destination.id)
+            val known = mutableSetOf<String>()
+            if (entity != null) {
+                if (destination.local || !PlaybackNetworkStateStore.current.connected) {
+                    database.dao().playlistSongMembership(listOf(entity.id), ids).mapTo(known) { it.songId }
+                } else {
+                    known += pendingSongIds(entity.id)
+                }
+            }
+            if (!destination.local) {
+                repository.checkPlaylistSession(session)
+                known += repository.cachedPlaylistSongIds(entity?.browseId ?: destination.id)
+            }
+            val additions = mutableListOf<Addition>()
+            for (song in songs) {
+                val duplicate = !known.add(song.id)
+                if (duplicate) {
+                    if (skipAll) continue
+                    when (choose(song, destination.name)) {
+                        DuplicateChoice.SkipAll -> {
+                            skipAll = true
+                            continue
+                        }
+
+                        DuplicateChoice.Skip -> {
+                            continue
+                        }
+
+                        DuplicateChoice.Add -> {
+                            Unit
+                        }
+                    }
+                }
+                additions += Addition(song, duplicate)
+            }
+            jobs += DestinationSave(destination, additions)
+        }
+        return { submit(jobs) }
+    }
+
+    private suspend fun pendingSongIds(playlistId: String): Set<String> {
+        val account = repository.playbackReportingAccountKey(session) ?: return emptySet()
+        return database
+            .dao()
+            .pendingPlaylistAdds(account)
+            .filter { it.playlistId == playlistId }
+            .mapTo(mutableSetOf()) { it.songId }
+    }
+
+    private fun submit(jobs: List<DestinationSave>) {
+        PlaylistSaves.scope.launch {
+            val progress = PlaylistSaveProgress(jobs.sumOf { it.additions.size - it.next })
+            val running = PlaylistSaveNotice(jobs.joinToString { it.destination.name }, progress = progress)
+            PlaylistSaves.notices.update { it + running }
+            val failed = mutableListOf<DestinationSave>()
+            val errors = mutableListOf<String>()
+            val notices = mutableListOf<PlaylistSaveNotice>()
+            for (job in jobs) {
+                try {
+                    progress.checkCancelled()
+                    job.refreshId?.let { id ->
+                        repository.checkPlaylistSession(session)
+                        database.refreshStoredPlaylist(repository, id)
+                        job.refreshId = null
+                    }
+                    while (job.next < job.additions.size) {
+                        val start = job.next
+                        playlistAddMutex.withLock {
+                            progress.checkCancelled()
+                            saveChunk(job, progress)
+                        }
+                        progress.completed.value += job.next - start
+                    }
+                    notices += PlaylistSaveNotice(job.destination.name, job.added, job.pending)
+                } catch (error: Exception) {
+                    currentCoroutineContext().ensureActive()
+                    failed += job
+                    errors += redactDiagnosticText("${job.destination.name}: $error")
+                }
+            }
+            if (failed.isNotEmpty()) {
+                notices.add(
+                    0,
+                    PlaylistSaveNotice(
+                        name = failed.joinToString { it.destination.name },
+                        error = errors.joinToString("\n"),
+                        stopped = progress.cancelled.value,
+                        refreshOnly = failed.all { it.next == it.additions.size },
+                        retry = { submit(failed) },
+                    ),
+                )
+            }
+            PlaylistSaves.notices.update { it - running + notices }
+        }
+    }
+
+    private suspend fun saveChunk(
+        job: DestinationSave,
+        progress: PlaylistSaveProgress,
+    ) {
+        val target = job.destination
+        val dao = database.dao()
+        val entity = dao.findPlaylistEntity(target.id)
+        check(entity?.isEditable != false)
+        val remote = remotePlaylistId(entity, target.id)
+        check(target.local == (remote == null))
+        if (remote == null) checkNotNull(entity) else check(repository.canManagePlaylists())
+        val end = minOf(job.next + 100, job.additions.size)
+        val chunk = job.additions.subList(job.next, end)
+        val stored =
+            entity
+                ?.let {
+                    dao.playlistSongMembership(listOf(it.id), chunk.map { it.song.id }).mapTo(mutableSetOf()) { it.songId }
+                }.orEmpty()
+        if (remote != null) repository.checkPlaylistSession(session)
+        val offline = remote != null && !PlaybackNetworkStateStore.current.connected
+        val pendingKey =
+            if (offline) {
+                checkNotNull(entity)
+                checkNotNull(repository.playbackReportingAccountKey(session))
+            } else {
+                null
+            }
+        val online = remote != null && !offline
+        // Online, only unsent additions count as local membership. YouTube decides the rest.
+        val pending = if (online && entity != null && stored.isNotEmpty()) pendingSongIds(entity.id) else emptySet()
+        val known = if (online) pending else stored
+        val counts = if (online) withTimeout(60.seconds) { repository.playlistSongCounts(checkNotNull(remote)) } else emptyMap()
+        val requested = mutableMapOf<String, Int>()
+        val songs = mutableListOf<SongItem>()
+        var processed = 0
+        for (addition in chunk) {
+            val id = addition.song.id
+            val awaitingSync = id in pending && (counts[id] ?: 0) == 0
+            if (addition.duplicate && (offline || awaitingSync)) {
+                // Sending a duplicate before the pending original syncs would collapse both copies into one.
+                check(processed > 0) { "Playlist edit requires online sync" }
+                break
+            }
+            processed++
+            if (!addition.duplicate && id in known) continue
+            if (online) {
+                val count = counts[id] ?: 0
+                val occurrence = addition.occurrence ?: if (addition.duplicate) (requested[id] ?: count) + 1 else 1
+                addition.occurrence = occurrence
+                if (count >= occurrence) continue
+                requested[id] = occurrence
+            }
+            songs += addition.song
+        }
+        if (songs.isEmpty()) {
+            job.next += processed
+            return
+        }
+        progress.checkCancelled()
+        if (remote != null) repository.checkPlaylistSession(session)
+        if (online) {
+            withTimeout(60.seconds) {
+                repository.addToPlaylist(checkNotNull(remote), songs.map { it.id }, session = session).getOrThrow()
+            }
+            // YouTube has committed this chunk. A failed cache update must never resend it.
+            job.next += processed
+            job.added += songs.size
+            job.refreshId = entity?.id
+        }
+        try {
+            if (entity != null) {
+                // A stale local row would become a second copy if we appended the restored song.
+                if (online && songs.any { it.id in stored && (counts[it.id] ?: 0) == 0 }) {
+                    repository.checkPlaylistSession(session)
+                    database.refreshStoredPlaylist(repository, entity.id)
+                } else {
+                    appendPlaylistSongs(database, entity.id, songs, pendingKey)
+                }
+            }
+            job.refreshId = null
+            if (!online) {
+                job.next += processed
+                job.added += songs.size
+                if (offline) job.pending = true
+            }
+        } finally {
+            PlaylistChanges.notifyChanged(remote ?: target.id)
+        }
+    }
+}

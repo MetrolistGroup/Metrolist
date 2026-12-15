@@ -16,6 +16,10 @@ fun DynamicNotificationPill(
     snackbarData: SnackbarData,
     modifier: Modifier = Modifier,
 ) {
+    if (snackbarData.visuals is PlaylistFailureVisuals) {
+        PlaylistFailureSnackbar(snackbarData)
+        return
+    }
     Snackbar(
         snackbarData = snackbarData,
         modifier =

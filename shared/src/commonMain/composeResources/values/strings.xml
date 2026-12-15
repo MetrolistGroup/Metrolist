@@ -5362,6 +5362,13 @@
     <!-- Translators: Status under the lyrics offset value when no offset is applied. -->
     <string name="lyrics_offset_in_sync">In sync</string>
     <string name="milliseconds_unit">ms</string>
+    <string name="skip_all">Skip all</string>
+    <string name="copy_error">Copy error</string>
+    <string name="playlist_save_stopped">Stopped adding to %1$s. Retry to finish.</string>
+    <string name="playlist_cache_failed">Saved to %1$s on YouTube. Retry to refresh this device.</string>
+    <string name="playlist_save_failed">Couldn't add to %1$s</string>
+    <string name="playlist_save_pending">Saved to %1$s. Will sync when online.</string>
+    <string name="playlist_save_skipped">Skipped duplicates in %1$s</string>
     <string name="playlist_add_progress">Processed %1$d of %2$d tracks</string>
     <string name="playlist_add_stopped">%1$d tracks completed or already present; %2$d tracks remain unconfirmed. Completed additions were kept.</string>
     <string name="playlist_add_uncertain">The last request may have succeeded. Check the playlist before retrying.</string>

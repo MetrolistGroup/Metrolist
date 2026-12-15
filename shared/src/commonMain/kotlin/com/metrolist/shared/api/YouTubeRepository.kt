@@ -1231,6 +1231,16 @@ class YouTubeRepository(
         )
     }
 
+    internal fun cachedPlaylistSongIds(playlistId: String): Set<String> =
+        playlistMembership.cachedIds(innerTube.sessionSnapshot(), playlistId)
+
+    internal fun checkPlaylistSession(session: PlaybackTrackingSession) {
+        currentPageSession(session.snapshot)
+    }
+
+    internal suspend fun playlistSongCounts(playlistId: String): Map<String, Int> =
+        loadPlaylistMembership(playlistId, null, allowOfflineFallback = false).counts
+
     suspend fun playlistSongIds(
         playlistId: String,
         allowOfflineFallback: Boolean = true,
@@ -1252,7 +1262,7 @@ class YouTubeRepository(
     ) {
         val snapshot = page.membershipSnapshot ?: return
         if (applyContentFilters || page.isOffline || page.hasMore || page.sections["header"]?.firstOrNull() !is PlaylistItem) return
-        playlistMembership.remember(snapshot, PlaylistMembership(page.songs.mapTo(mutableSetOf()) { it.id }, true, true))
+        playlistMembership.remember(snapshot, PlaylistMembership(page.songs.groupingBy { it.id }.eachCount(), true, true))
     }
 
     private suspend fun loadPlaylistMembership(
@@ -1268,13 +1278,13 @@ class YouTubeRepository(
                     val hasHeader = initial.sections["header"]?.firstOrNull() is PlaylistItem
                     check(videoId != null || hasHeader) { "Playlist is unavailable" }
                     check(!initial.isOffline || allowOfflineFallback) { "Playlist is only available offline" }
-                    val namedIds = mutableSetOf<String>()
-                    val fallbackIds = mutableSetOf<String>()
+                    val namedIds = mutableMapOf<String, Int>()
+                    val fallbackIds = mutableMapOf<String, Int>()
                     var complete = false
                     playlistPages(initial, applyContentFilters = false).firstOrNull { page ->
                         val named = page.sections.filterKeys { it == "Tracks" || it == "Continuation" }.playlistSongs()
-                        named.mapTo(namedIds) { it.id }
-                        if (namedIds.isEmpty()) page.songs.mapTo(fallbackIds) { it.id }
+                        named.groupingBy { it.id }.eachCountTo(namedIds)
+                        if (namedIds.isEmpty()) page.songs.groupingBy { it.id }.eachCountTo(fallbackIds)
                         complete = !page.hasMore
                         videoId != null && videoId in namedIds.ifEmpty { fallbackIds }
                     }
@@ -2635,9 +2645,17 @@ class YouTubeRepository(
         allowDuplicate: Boolean = true,
         notifyChange: Boolean = true,
         session: PlaybackTrackingSession = playbackTrackingSession(),
+    ): Result<Unit> = addToPlaylist(playlistId, listOf(videoId), allowDuplicate, notifyChange, session)
+
+    internal suspend fun addToPlaylist(
+        playlistId: String,
+        videoIds: List<String>,
+        allowDuplicate: Boolean = true,
+        notifyChange: Boolean = false,
+        session: PlaybackTrackingSession,
     ): Result<Unit> =
         try {
-            playlistEdits.addToPlaylist(playlistId, videoId, allowDuplicate, session.snapshot).also {
+            playlistEdits.addToPlaylist(playlistId, videoIds, allowDuplicate, session.snapshot).also {
                 if (it.isFailure && it.exceptionOrNull() !is PlaylistSongAlreadyPresentException) {
                     playlistMembership.invalidate(innerTube.sessionSnapshot(), playlistId)
                 }
