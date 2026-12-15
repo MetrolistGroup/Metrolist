@@ -1,0 +1,71 @@
+package com.metrolist.shared.ui.screens
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.metrolist.shared.model.PlaylistSongSort
+import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.model.SortDirection
+import com.metrolist.shared.model.indexOfPlaylistOccurrence
+
+internal class SongOrder(
+    val songs: List<SongItem>?,
+    val whenReady: ((List<SongItem>) -> Unit) -> Unit,
+) {
+    fun clickTrack(
+        displayed: List<SongItem>,
+        index: Int,
+        selecting: Boolean,
+        click: (SongItem, List<SongItem>, Int) -> Unit,
+    ) {
+        val song = displayed[index]
+
+        fun dispatch(queue: List<SongItem>) {
+            // A repeated instance keeps its relative position among identical sort keys.
+            var occurrence = (0 until index).count { displayed[it] === song }
+            val target =
+                if (occurrence == 0) {
+                    queue.indexOfPlaylistOccurrence(song)
+                } else {
+                    queue.indexOfFirst { it === song && occurrence-- == 0 }
+                }
+            if (target >= 0) click(queue[target], queue, target)
+        }
+        if (selecting) songs?.let(::dispatch) else whenReady(::dispatch)
+    }
+}
+
+@Composable
+internal fun rememberSongOrder(
+    id: String,
+    source: List<SongItem>,
+    sorted: List<SongItem>?,
+    sort: PlaylistSongSort?,
+    direction: SortDirection,
+    query: String,
+    selecting: Boolean,
+): SongOrder {
+    var previous by remember(id) { mutableStateOf<Pair<List<SongItem>, List<SongItem>>?>(null) }
+    // Only the latest tap for this view can run when the history query finishes.
+    val pending =
+        remember(id, source, sort, direction, query, selecting) {
+            mutableStateOf<((List<SongItem>) -> Unit)?>(null)
+        }
+    if (sorted != null) {
+        SideEffect {
+            previous = source to sorted
+            val action = pending.value
+            pending.value = null
+            action?.invoke(sorted)
+        }
+    }
+    val visible = sorted ?: previous?.let { (oldSource, oldOrder) -> if (source == oldSource) oldOrder else source }
+    return remember(visible, sorted, pending) {
+        SongOrder(visible) { action ->
+            if (sorted == null) pending.value = action else action(sorted)
+        }
+    }
+}
