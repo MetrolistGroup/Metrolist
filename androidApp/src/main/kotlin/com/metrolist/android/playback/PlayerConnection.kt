@@ -1476,24 +1476,36 @@ class PlayerConnection(
         val state = player.queueState.value
         val index = queueEntryIndex(state, entryKey) ?: return
         val song = state.entries[index].song
-        val isSuggested = song.queueSourceTitle.isRecommendedQueueSource() && index > state.currentIndex
-        if (isSuggested) {
-            val firstSuggestedIndex =
+        if (song.queueSourceTitle.isRecommendedQueueSource() && index > state.currentIndex) {
+            promoteRecommendation(state, state.entries[index], playNext = false, playlistId = song.queuePlaylistId)
+        } else {
+            addToQueue(song)
+        }
+    }
+
+    private fun promoteRecommendation(
+        state: MusicQueueState,
+        entry: MusicQueueEntry,
+        playNext: Boolean,
+        playlistId: String?,
+    ) {
+        val targetIndex =
+            if (playNext) {
+                if (state.currentIndex < 0) return
+                state.currentIndex + 1
+            } else {
                 state.entries.indices.firstOrNull {
                     it > state.currentIndex &&
                         state.entries[it]
                             .song.queueSourceTitle
                             .isRecommendedQueueSource()
-                } ?: state.entries.size
-            val targetIndex = firstSuggestedIndex.coerceAtMost(state.entries.lastIndex)
-            moveQueueEntry(
-                entryKey,
-                state.entries[targetIndex].key,
-                song.copy(queueSourceTitle = QUEUE_SOURCE_ADDED_MANUALLY),
-            )
-        } else {
-            addToQueue(song)
-        }
+                } ?: return
+            }
+        moveQueueEntry(
+            entry.key,
+            state.entries[targetIndex].key,
+            entry.song.copy(queueSourceTitle = QUEUE_SOURCE_ADDED_MANUALLY, queuePlaylistId = playlistId),
+        )
     }
 
     override fun addToQueue(
@@ -1559,7 +1571,7 @@ class PlayerConnection(
                                 entry.song.queueSourceTitle.isRecommendedQueueSource()
                         }?.value
                 if (existingEntry != null) {
-                    if (playNext) playNextQueueEntry(existingEntry.key) else addQueueEntry(existingEntry.key)
+                    promoteRecommendation(state, existingEntry, playNext, song.queuePlaylistId)
                 } else {
                     service.addToQueue(listOf(song), playNext)
                 }

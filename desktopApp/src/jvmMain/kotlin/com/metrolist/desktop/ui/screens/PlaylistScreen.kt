@@ -229,7 +229,7 @@ fun PlaylistScreen(
     val listState = HomeState.rememberListState("playlist_${playlistInfo?.id ?: "unknown"}")
 
     val playlistMenu = rememberCursorContextMenuState()
-    var menuSong by remember { mutableStateOf<SongItem?>(null) }
+    var menuSong by remember { mutableStateOf<Pair<SongItem, String?>?>(null) }
 
     val playlistActionsMenu = rememberCursorContextMenuState()
     val coverScope = rememberCoroutineScope()
@@ -474,8 +474,12 @@ fun PlaylistScreen(
     ) {
         PlaylistContent(
             onBackClick = { navigator.goBack() },
-            trackContainer = { song, _, content ->
-                SongSwipeActions(song, enabled = !reorderMode && !selection.active, content = content)
+            trackContainer = { song, isSuggestion, content ->
+                SongSwipeActions(
+                    song.fromPlaylist(route.id.takeUnless { isSuggestion }),
+                    enabled = !reorderMode && !selection.active,
+                    content = content,
+                )
             },
             isLoading = PlaylistAlbumState.isPlaylistLoading && PlaylistAlbumState.playlistHasMore,
             downloadedSongIds = LibraryState.downloadStates.filterValues { it == DownloadState.DOWNLOADED }.keys,
@@ -566,7 +570,7 @@ fun PlaylistScreen(
                         IconButton(
                             modifier = Modifier.navigationPopupSource(),
                             onClick = {
-                                menuSong = song
+                                menuSong = song to route.id
                                 playlistMenu.open()
                             },
                             shapes = IconButtonDefaults.shapes(),
@@ -576,8 +580,8 @@ fun PlaylistScreen(
                     }
                 }
             },
-            onTrackMenuClick = { song, _ ->
-                menuSong = song
+            onTrackMenuClick = { song, index ->
+                menuSong = song to route.id.takeIf { index < displayedSongs.size }
                 playlistMenu.open()
             },
             listState = listState,
@@ -661,8 +665,9 @@ fun PlaylistScreen(
             },
         )
 
-        menuSong?.let { song ->
+        menuSong?.let { (song, queuePlaylistId) ->
             SongContextMenu(
+                queuePlaylistId = queuePlaylistId,
                 song = song,
                 expanded = playlistMenu.expanded,
                 offset = playlistMenu.offset,

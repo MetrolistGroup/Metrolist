@@ -327,6 +327,13 @@ import org.koin.mp.KoinPlatform
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 
+private data class MobileMenuSelection(
+    val item: YTItem,
+    val removeFromPlaylist: (() -> Unit)? = null,
+    val removeLabel: String? = null,
+    val queuePlaylistId: String? = null,
+)
+
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalComposeUiApi::class)
 @Composable
 fun MobileApp(
@@ -541,8 +548,7 @@ fun MobileApp(
     }
     var showAccountMenu by remember { mutableStateOf(false) }
 
-    var menuItem by remember { mutableStateOf<Pair<YTItem, (() -> Unit)?>?>(null) }
-    var menuRemoveLabel by remember { mutableStateOf<String?>(null) }
+    var menuItem by remember { mutableStateOf<MobileMenuSelection?>(null) }
     val playlistWorkflow = rememberMobilePlaylistWorkflow(database, scope)
     val pickPlaylistCover = rememberUpdatedState(onPickPlaylistCover)
     val savePlaylistCover = rememberUpdatedState(onSavePlaylistCover)
@@ -1175,7 +1181,7 @@ fun MobileApp(
                                                 onLocalShelfClick = { shelf ->
                                                     open(MobileRoute.LocalShelf(shelf.pageKey, shelf.toHomeSection()))
                                                 },
-                                                onItemLongClick = { menuItem = it to null },
+                                                onItemLongClick = { menuItem = MobileMenuSelection(it) },
                                                 onShuffleSongs = { songs ->
                                                     playbackController.shuffleQueue(songs)
                                                 },
@@ -1314,7 +1320,7 @@ fun MobileApp(
                                         if (item is SongItem) searchViewModel.addPlayedSearchSong(item)
                                         openItem(item)
                                     },
-                                    onItemLongClick = { menuItem = it to null },
+                                    onItemLongClick = { menuItem = MobileMenuSelection(it) },
                                     onSongSave = { playlistWorkflow.select(it) },
                                     onHistoryItemClick = { query ->
                                         cancelVideoLookup()
@@ -1357,7 +1363,7 @@ fun MobileApp(
                                     guestPlaybackLocked = isListenTogetherGuest,
                                     onSwipeFeedback = onSwipeFeedback,
                                     onItemClick = ::openItem,
-                                    onItemLongClick = { menuItem = it to null },
+                                    onItemLongClick = { menuItem = MobileMenuSelection(it) },
                                     onAutoPlaylistClick = { type, title -> open(MobileRoute.SongCollection(type, title)) },
                                     onCreatePlaylist = playlistWorkflow::showCreate,
                                     onPlayAlbum = ::playAlbum,
@@ -1385,7 +1391,7 @@ fun MobileApp(
                                     playbackController = playbackController,
                                     onBack = ::back,
                                     formatMonth = formatHistoryMonth,
-                                    onSongMenu = { menuItem = it to null },
+                                    onSongMenu = { menuItem = MobileMenuSelection(it) },
                                     modifier = Modifier.fillMaxSize().padding(routePadding),
                                 )
                             }
@@ -1408,7 +1414,7 @@ fun MobileApp(
                                     onError = onSwipeFeedback,
                                     bottomContentPadding = playerContentPadding,
                                     onExport = onExportStatistics,
-                                    onItemMenu = { menuItem = it to null },
+                                    onItemMenu = { menuItem = MobileMenuSelection(it) },
                                     database = database,
                                     playbackController = playbackController,
                                     onBack = ::back,
@@ -1746,7 +1752,7 @@ fun MobileApp(
                                             else -> openItem(item)
                                         }
                                     },
-                                    onSongMenu = { menuItem = it to null },
+                                    onSongMenu = { menuItem = MobileMenuSelection(it) },
                                     modifier = Modifier.fillMaxSize().padding(routePadding),
                                 )
                             }
@@ -1770,7 +1776,7 @@ fun MobileApp(
                                             else -> openItem(item)
                                         }
                                     },
-                                    onSongMenu = { menuItem = it to null },
+                                    onSongMenu = { menuItem = MobileMenuSelection(it) },
                                     modifier = Modifier.fillMaxSize().padding(routePadding),
                                 )
                             }
@@ -1788,10 +1794,9 @@ fun MobileApp(
                                     database = database,
                                     playbackController = playbackController,
                                     onBack = ::back,
-                                    onMoreOptions = { menuItem = it to null },
+                                    onMoreOptions = { menuItem = MobileMenuSelection(it) },
                                     onSongMenu = { song, remove, removeLabel ->
-                                        menuItem = song to remove
-                                        menuRemoveLabel = removeLabel
+                                        menuItem = MobileMenuSelection(song, remove, removeLabel, route.localPlaylistId)
                                     },
                                     modifier = Modifier.fillMaxSize().padding(routePadding),
                                 )
@@ -1810,8 +1815,8 @@ fun MobileApp(
                                     onBack = ::back,
                                     onArtistClick = { open(MobileRoute.Artist(it, "")) },
                                     onAlbumClick = { open(MobileRoute.Album(it, "")) },
-                                    onMoreOptions = { menuItem = it to null },
-                                    onSongMenu = { menuItem = it to null },
+                                    onMoreOptions = { menuItem = MobileMenuSelection(it) },
+                                    onSongMenu = { menuItem = MobileMenuSelection(it) },
                                     modifier = Modifier.fillMaxSize().padding(routePadding),
                                     downloadedSongIds = downloadedSongIds,
                                 )
@@ -1830,7 +1835,7 @@ fun MobileApp(
                                     playbackController = playbackController,
                                     onBack = ::back,
                                     onItemClick = ::openItem,
-                                    onSongMenu = { menuItem = it to null },
+                                    onSongMenu = { menuItem = MobileMenuSelection(it) },
                                     onBrowse = { open(MobileRoute.Browse(it)) },
                                     modifier = Modifier.fillMaxSize(),
                                 )
@@ -1853,7 +1858,7 @@ fun MobileApp(
                                         onSaveError = onSwipeFeedback,
                                         onBack = ::back,
                                         onShare = { scope.launch { clipboard.setText(it) } },
-                                        onSongMenu = { menuItem = it to null },
+                                        onSongMenu = { menuItem = MobileMenuSelection(it) },
                                         onChannelClick = { open(MobileRoute.Artist(it, "")) },
                                         modifier = Modifier.fillMaxSize().padding(routePadding),
                                     )
@@ -1870,10 +1875,9 @@ fun MobileApp(
                                         database = database,
                                         playbackController = playbackController,
                                         onBack = ::back,
-                                        onMoreOptions = { menuItem = it to null },
+                                        onMoreOptions = { menuItem = MobileMenuSelection(it) },
                                         onSongMenu = { song, remove, removeLabel ->
-                                            menuItem = song to remove
-                                            menuRemoveLabel = removeLabel
+                                            menuItem = MobileMenuSelection(song, remove, removeLabel)
                                         },
                                         modifier = Modifier.fillMaxSize().padding(routePadding),
                                     )
@@ -1889,9 +1893,9 @@ fun MobileApp(
                                         playbackController = playbackController,
                                         onBack = ::back,
                                         onArtistClick = { open(MobileRoute.Artist(it, "")) },
-                                        onMoreOptions = { menuItem = it to null },
+                                        onMoreOptions = { menuItem = MobileMenuSelection(it) },
                                         onEdit = { playlistEditor.show(it, deleting = false) },
-                                        onSongMenu = { menuItem = it to null },
+                                        onSongMenu = { menuItem = MobileMenuSelection(it, queuePlaylistId = route.id) },
                                         modifier = Modifier.fillMaxSize().padding(routePadding),
                                     )
                                 }
@@ -1907,7 +1911,7 @@ fun MobileApp(
                                     onSaveError = onSwipeFeedback,
                                     onBack = ::back,
                                     onShare = { scope.launch { clipboard.setText(it) } },
-                                    onSongMenu = { menuItem = it to null },
+                                    onSongMenu = { menuItem = MobileMenuSelection(it) },
                                     onChannelClick = { open(MobileRoute.Artist(it, "")) },
                                     modifier = Modifier.fillMaxSize().padding(routePadding),
                                 )
@@ -1940,13 +1944,14 @@ fun MobileApp(
                 }
             }
 
-            PopupContent(menuItem) { (item, removeFromPlaylist) ->
+            PopupContent(menuItem) { selection ->
                 MobileItemMenu(
-                    item = item,
+                    item = selection.item,
+                    queuePlaylistId = selection.queuePlaylistId,
                     onShowSongDetails = { detailsSong = it },
                     onError = onSwipeFeedback,
-                    removeFromPlaylist = removeFromPlaylist,
-                    removeLabel = menuRemoveLabel,
+                    removeFromPlaylist = selection.removeFromPlaylist,
+                    removeLabel = selection.removeLabel,
                     onRenamePlaylist = { playlistEditor.show(it, deleting = false) },
                     onDeletePlaylist = { playlistEditor.show(it, deleting = true) },
                     database = database,
@@ -1961,10 +1966,7 @@ fun MobileApp(
                     onRemovePlaylistDownloads = { id, ids ->
                         reportDownloads(Res.plurals.removed_downloads) { onRemovePlaylistDownloads(id, ids) }
                     },
-                    onDismiss = {
-                        menuItem = null
-                        menuRemoveLabel = null
-                    },
+                    onDismiss = { menuItem = null },
                     onAddToPlaylist = playlistWorkflow::select,
                     onOpenItem = ::openItem,
                     onOpenArtist = { open(MobileRoute.Artist(it, "")) },

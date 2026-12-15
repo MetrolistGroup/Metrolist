@@ -853,7 +853,7 @@ internal fun MobileSongCollectionScreen(
                 trackContainer = { song, isSuggestion, content ->
                     val mapping = playlistEntries.firstOrNull { it.second.id == song.playlistLocalMappingId }?.second
                     SongSwipeActions(
-                        song,
+                        song.fromPlaylist(localPlaylistId.takeUnless { isSuggestion }),
                         onSwipeFeedback,
                         enabled = !playlistReorderMode && !selection.active,
                         onRemoveFromPlaylist =

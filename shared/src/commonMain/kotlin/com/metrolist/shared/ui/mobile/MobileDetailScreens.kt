@@ -766,7 +766,7 @@ internal fun MobilePlaylistScreen(
                     content,
                     ->
                     SongSwipeActions(
-                        song,
+                        song.fromPlaylist(playlistId.takeUnless { isSuggestion }),
                         onSwipeFeedback,
                         enabled = !reorderMode && !selection.active,
                         onRemoveFromPlaylist =
