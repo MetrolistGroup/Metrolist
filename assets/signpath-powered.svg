@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="220.90" height="28" role="img" aria-label="Signing powered by SignPath">
+  <title>Signing powered by SignPath</title>
+  <g shape-rendering="crispEdges">
+    <rect width="147.20" height="28" fill="#202020"/>
+    <rect x="147.20" width="73.70" height="28" fill="#4D6EE8"/>
+  </g>
+  <g fill="#FFFFFF" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" text-rendering="geometricPrecision" font-size="100">
+    <text transform="scale(.1)" x="736.00" y="175" textLength="1272.0" lengthAdjust="spacingAndGlyphs" font-weight="bold">SIGNING POWERED BY</text>
+    <text transform="scale(.1)" x="1840.50" y="175" textLength="537.0" lengthAdjust="spacingAndGlyphs" font-weight="bold">SIGNPATH</text>
+  </g>
+</svg>
