@@ -9,8 +9,11 @@ import androidx.compose.runtime.setValue
 import com.metrolist.shared.model.PlaylistSongSort
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.SortDirection
-import com.metrolist.shared.model.indexOfPlaylistOccurrence
+import com.metrolist.shared.model.playlistOccurrenceIdentity
 import com.metrolist.shared.ui.playback.LocalPlaybackController
+
+private fun SongItem.matchesOccurrence(other: SongItem): Boolean =
+    this === other || (id == other.id && playlistOccurrenceIdentity() == other.playlistOccurrenceIdentity())
 
 internal class SongOrder(
     val songs: List<SongItem>?,
@@ -23,17 +26,21 @@ internal class SongOrder(
         click: (SongItem, List<SongItem>, Int) -> Unit,
     ) {
         val song = displayed[index]
-        val priorOccurrences = (0 until index).count { displayed[it] == song }
+        // Search can hide earlier copies of the same song.
+        val full = songs ?: displayed
+        val fullIndex =
+            if (full.size == displayed.size) {
+                index
+            } else {
+                var copy = (0 until index).count { displayed[it] == song }
+                full.indexOfFirst { it == song && copy-- == 0 }.takeIf { it >= 0 } ?: return
+            }
+        val priorOccurrences = (0 until fullIndex).count { full[it].matchesOccurrence(song) }
 
         fun dispatch(queue: List<SongItem>) {
-            // Pagination can recreate equal rows. History sorts preserve their relative order.
+            // The final album page can recreate tracks with a total count. History sorts keep repeats in order.
             var occurrence = priorOccurrences
-            val target =
-                if (occurrence == 0) {
-                    queue.indexOfPlaylistOccurrence(song)
-                } else {
-                    queue.indexOfFirst { it == song && occurrence-- == 0 }
-                }
+            val target = queue.indexOfFirst { it.matchesOccurrence(song) && occurrence-- == 0 }
             if (target >= 0) click(queue[target], queue, target)
         }
         if (selecting) songs?.let(::dispatch) else whenReady(::dispatch)
@@ -65,7 +72,9 @@ internal fun rememberSongOrder(
         }
     SideEffect {
         val old = pending.source
-        if (pending.action != null && old !== source && (source.size < old.size || source.subList(0, old.size) != old)) {
+        if (pending.action != null && old !== source &&
+            (source.size < old.size || old.indices.any { !old[it].matchesOccurrence(source[it]) })
+        ) {
             pending.action = null
         }
         pending.source = source
