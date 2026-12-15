@@ -1063,10 +1063,10 @@
     <string name="app_icon_leap_light">Leap Light</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
     <string name="app_icon_metromallow">Metromallow</string>
-    <!-- Translators: Name of an alternate app icon in the icon picker. -->
-    <string name="app_icon_pride_aurora">Pride Aurora</string>
-    <!-- Translators: Name of an alternate app icon in the icon picker. -->
-    <string name="app_icon_pride_spectrum">Pride Spectrum</string>
+    <string name="app_icon_neural_aero">Neural Aero</string>
+    <string name="app_icon_neural_synth">Neural Synth</string>
+    <string name="app_icon_neon_pulse">Neon Pulse</string>
+    <string name="app_icon_neon_cyber">Neon Cyber</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
     <string name="app_icon_static">Static</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
