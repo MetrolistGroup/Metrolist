@@ -12,6 +12,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -220,10 +221,12 @@ fun SleepTimerDialog(
                         }
                     }
                 }
-                Row(
+                // Long translations wrap Cancel and Start onto their own line instead of squeezing their labels.
+                FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    itemVerticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (!displayedState.isActive) {
                         OutlinedButton(
@@ -236,48 +239,61 @@ fun SleepTimerDialog(
                             modifier = Modifier.tvFocusHighlight(CircleShape),
                             shapes = ButtonDefaults.shapes(),
                         ) {
-                            Text(stringResource(Res.string.reset), maxLines = 1)
+                            Text(stringResource(Res.string.reset), maxLines = 1, softWrap = false)
                         }
                     }
-                    Spacer(Modifier.weight(1f))
-                    OutlinedButton(
-                        onClick = onDismiss,
-                        modifier = Modifier.tvFocusHighlight(CircleShape),
-                        shapes = ButtonDefaults.shapes(),
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                     ) {
-                        Text(stringResource(if (displayedState.isActive) Res.string.close else Res.string.cancel), maxLines = 1)
-                    }
-                    Button(
-                        onClick = {
-                            if (displayedState.isActive) {
-                                onCancelTimer()
-                            } else {
-                                when (quickStop) {
-                                    SleepTimerQuickStop.EndOfSong -> {
-                                        onStopAfterCurrentSong(fadeOutSelected)
-                                    }
+                        OutlinedButton(
+                            onClick = onDismiss,
+                            modifier = Modifier.tvFocusHighlight(CircleShape),
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Text(
+                                stringResource(if (displayedState.isActive) Res.string.close else Res.string.cancel),
+                                maxLines = 1,
+                                softWrap = false,
+                            )
+                        }
+                        Button(
+                            onClick = {
+                                if (displayedState.isActive) {
+                                    onCancelTimer()
+                                } else {
+                                    when (quickStop) {
+                                        SleepTimerQuickStop.EndOfSong -> {
+                                            onStopAfterCurrentSong(fadeOutSelected)
+                                        }
 
-                                    SleepTimerQuickStop.EndOfPlaylist -> {
-                                        onStopAtEndOfPlaylist(fadeOutSelected)
-                                    }
+                                        SleepTimerQuickStop.EndOfPlaylist -> {
+                                            onStopAtEndOfPlaylist(fadeOutSelected)
+                                        }
 
-                                    null -> {
-                                        if (wheelMinutes > 0) {
-                                            onStart(wheelMinutes * MILLIS_PER_MINUTE, fadeOutSelected, finishCurrentSong && allowEndOfSong)
+                                        null -> {
+                                            if (wheelMinutes > 0) {
+                                                onStart(
+                                                    wheelMinutes * MILLIS_PER_MINUTE,
+                                                    fadeOutSelected,
+                                                    finishCurrentSong && allowEndOfSong,
+                                                )
+                                            }
                                         }
                                     }
                                 }
-                            }
-                            onDismiss()
-                        },
-                        enabled = displayedState.isActive || canStart,
-                        modifier = Modifier.tvFocusHighlight(CircleShape),
-                        shapes = ButtonDefaults.shapes(),
-                    ) {
-                        Text(
-                            stringResource(if (displayedState.isActive) Res.string.sleep_timer_cancel else Res.string.start),
-                            maxLines = 1,
-                        )
+                                onDismiss()
+                            },
+                            enabled = displayedState.isActive || canStart,
+                            modifier = Modifier.tvFocusHighlight(CircleShape),
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Text(
+                                stringResource(if (displayedState.isActive) Res.string.sleep_timer_cancel else Res.string.start),
+                                maxLines = 1,
+                                softWrap = false,
+                            )
+                        }
                     }
                 }
             }
