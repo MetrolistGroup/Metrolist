@@ -4,12 +4,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.db.lastPlayTimes
+import com.metrolist.shared.db.visiblePlayCounts
 import com.metrolist.shared.model.ArtistTiny
+import com.metrolist.shared.model.PlaylistSongSort
 import com.metrolist.shared.model.SongItem
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
@@ -17,15 +21,17 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
 
 internal data class SongDisplayMetadata(
@@ -56,23 +62,37 @@ object SongMetadataState {
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    private val listeningTimeChanges =
+    private fun playbackChanges(query: MusicDatabase.() -> Flow<Map<String, Long>>) =
         boundDatabase
-            .flatMapLatest { database ->
-                database
-                    ?.dao()
-                    ?.songPlayTimes()
-                    ?.distinctUntilChanged()
-                    ?.map { rows -> rows.associate { it.id to it.totalPlayTime } }
-                    ?: flowOf(emptyMap())
+            .transformLatest<MusicDatabase?, Map<String, Long>?> { database ->
+                emit(null)
+                if (database != null) emitAll(database.query())
             }.distinctUntilChanged()
             .flowOn(Dispatchers.Default)
 
-    @Composable
-    fun listeningTimes(enabled: Boolean): Map<String, Long> =
-        if (enabled) listeningTimeChanges.collectAsState(emptyMap()).value else emptyMap()
+    private val listeningTimes =
+        playbackChanges {
+            dao().songPlayTimes().distinctUntilChanged().map { rows -> rows.associate { it.id to it.totalPlayTime } }
+        }
+    private val playCounts = playbackChanges { visiblePlayCounts() }
+    private val lastUsed = playbackChanges { lastPlayTimes() }
 
-    suspend fun listeningTimesSnapshot(enabled: Boolean): Map<String, Long> = if (enabled) listeningTimeChanges.first() else emptyMap()
+    private fun playbackFlow(sort: PlaylistSongSort?) =
+        when (sort) {
+            PlaylistSongSort.LISTENING_TIME -> listeningTimes
+            PlaylistSongSort.MOST_PLAYED -> playCounts
+            PlaylistSongSort.LAST_USED -> lastUsed
+            else -> null
+        }
+
+    // Null means the first query is pending. An empty map is a complete result.
+    @Composable
+    fun playbackValues(sort: PlaylistSongSort?): Map<String, Long>? {
+        val flow = playbackFlow(sort) ?: return emptyMap()
+        return key(flow) { flow.collectAsState(initial = null).value }
+    }
+
+    suspend fun playbackValuesSnapshot(sort: PlaylistSongSort): Map<String, Long> = playbackFlow(sort)?.filterNotNull()?.first().orEmpty()
 
     private val snapshotLock = SynchronizedObject()
     private val _revision = MutableStateFlow(0L)

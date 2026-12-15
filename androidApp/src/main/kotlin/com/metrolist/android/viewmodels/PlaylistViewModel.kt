@@ -499,6 +499,13 @@ class PlaylistViewModel(
         }
     }
 
+    fun isPresentationReady(
+        displayed: PlaylistPresentation,
+        options: PlaylistPresentationOptions,
+    ): Boolean =
+        displayed === _presentation.value && preparedOptions == options && preparedSongs === _songs.value &&
+            !(_page.value?.hasMore == true && options.requiresCompletePlaylist())
+
     fun withPlaybackSongs(
         options: PlaylistPresentationOptions,
         action: suspend (List<SongItem>, PlaylistPage?) -> Unit,

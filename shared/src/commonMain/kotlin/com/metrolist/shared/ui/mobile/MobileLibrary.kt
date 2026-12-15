@@ -83,7 +83,6 @@ import com.metrolist.shared.model.BuiltinPlaylist
 import com.metrolist.shared.model.CollectionMeta
 import com.metrolist.shared.model.CollectionSort
 import com.metrolist.shared.model.PlaylistItem
-import com.metrolist.shared.model.PlaylistSongSort
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.SortDirection
 import com.metrolist.shared.model.TopPlaylistPeriod
@@ -91,7 +90,6 @@ import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.canEdit
 import com.metrolist.shared.model.defaultDirection
 import com.metrolist.shared.model.filterForPlaylistSearch
-import com.metrolist.shared.model.indexOfPlaylistOccurrence
 import com.metrolist.shared.model.isReordering
 import com.metrolist.shared.model.playlistOccurrenceKey
 import com.metrolist.shared.model.presentCollection
@@ -149,6 +147,7 @@ import com.metrolist.shared.ui.screens.libraryContentText
 import com.metrolist.shared.ui.screens.playlistContentText
 import com.metrolist.shared.ui.screens.playlistOrderControlsText
 import com.metrolist.shared.ui.screens.rememberLibrarySearchScrollState
+import com.metrolist.shared.ui.screens.rememberSongOrder
 import com.metrolist.shared.ui.selection.rememberSelectionState
 import com.metrolist.shared.ui.theme.MdSpacing
 import com.metrolist.shared.viewmodels.LibraryViewModel
@@ -656,19 +655,19 @@ internal fun MobileSongCollectionScreen(
 
     val songMetadataRevision by SongMetadataState.revision.collectAsState()
     val likedSongRecency by SongLikeState.likedSongRecency.collectAsState()
-    val listeningTimes = SongMetadataState.listeningTimes(playlistSort == PlaylistSongSort.LISTENING_TIME)
+    val playbackValues = SongMetadataState.playbackValues(playlistSort.takeIf { isLikedCollection || localPlaylistId != null })
     val playlistEntries = remember(playlistReorder.entries, blocked) { playlistReorder.entries.filterNot { blocked.isBlocked(it.first) } }
     val baseSongs =
         remember(localPlaylistId, playlistEntries, loadedSongs, blocked) {
             if (localPlaylistId != null) playlistEntries.map { it.first } else loadedSongs.filterNot(blocked::isBlocked)
         }
     val artistAliases = if (isStoredCollection && collectionSort == CollectionSort.ARTIST) ArtistNameAliases.aliases else emptyMap()
-    val songs =
+    val sortedSongs =
         remember(
             baseSongs,
             likedSongRecency,
             songMetadataRevision,
-            listeningTimes,
+            playbackValues,
             isLikedCollection,
             isTopCollection,
             topDirection,
@@ -685,7 +684,9 @@ internal fun MobileSongCollectionScreen(
             cachedCustomOrder,
             artistAliases,
         ) {
-            if (isStoredCollection) {
+            if (playbackValues == null) {
+                null
+            } else if (isStoredCollection) {
                 (
                     downloadFilterState?.apply(
                         baseSongs,
@@ -702,20 +703,23 @@ internal fun MobileSongCollectionScreen(
             } else if (isTopCollection) {
                 baseSongs.sortedForTopPlaylist(topDirection)
             } else if (localPlaylistId != null && !playlistReorderMode) {
-                baseSongs.sortedForPlaylist(playlistSort, playlistSortDirection, listeningTimes = listeningTimes)
+                baseSongs.sortedForPlaylist(playlistSort, playlistSortDirection, playbackValues = playbackValues)
             } else if (isLikedCollection && !playlistReorderMode) {
-                baseSongs.sortedForLikedPlaylist(playlistSort, playlistSortDirection, likedSongRecency, listeningTimes)
+                baseSongs.sortedForLikedPlaylist(playlistSort, playlistSortDirection, likedSongRecency, playbackValues)
             } else {
                 baseSongs
             }
         }
+    val order =
+        rememberSongOrder(playlistSortingKey, baseSongs, sortedSongs, playlistSort, playlistSortDirection, selectionQuery, selection.active)
+    val songs = order.songs
     val errorText = stringResource(Res.string.error)
     val retryText = stringResource(Res.string.retry)
     val builtin = BuiltinPlaylist.fromId(localPlaylistId ?: "auto:$type")
     val resolvedTitle = builtin?.let { stringResource(it.title) } ?: title
 
     when {
-        isLoading -> {
+        isLoading || songs == null -> {
             LoadingScreen(modifier.fillMaxSize())
         }
 
@@ -814,6 +818,23 @@ internal fun MobileSongCollectionScreen(
                 }
             val displayedKeys = remember(displayedRows) { displayedRows.mapTo(mutableSetOf()) { it.second } }
 
+            fun playSongs(
+                shuffle: Boolean,
+                selected: List<SongItem>? = null,
+            ) {
+                order.whenReady { queue ->
+                    val tracks =
+                        when {
+                            selected == null -> queue
+                            queue === songs -> selected
+                            else -> queue.filter(selected.toSet()::contains)
+                        }
+                    if (tracks.isNotEmpty()) {
+                        if (shuffle) playbackController.shuffleQueue(tracks) else playbackController.play(tracks.first(), tracks)
+                    }
+                }
+            }
+
             fun openSongMenu(song: SongItem) {
                 val mapping = playlistEntries.firstOrNull { it.first === song }?.second
                 onSongMenu(
@@ -854,12 +875,8 @@ internal fun MobileSongCollectionScreen(
                 searchQuery = selectionQuery,
                 onSearchQueryChange = { selectionQuery = it },
                 text = playlistContentText(useTrackCount = localPlaylistId == null && type in setOf("podcasts", "SE")),
-                onPlayAll = {
-                    if (songs.isNotEmpty()) playbackController.play(songs.first(), songs)
-                },
-                onShuffle = {
-                    playbackController.shuffleQueue(songs)
-                },
+                onPlayAll = { playSongs(shuffle = false) },
+                onShuffle = { playSongs(shuffle = true) },
                 onMoreOptions =
                     when {
                         localPlaylistId != null -> {
@@ -870,12 +887,13 @@ internal fun MobileSongCollectionScreen(
                             { onMoreOptions(playlist.copy(id = "auto:$type")) }
                         }
                     },
-                onTrackClick = { song, index ->
+                onTrackClick = { _, index ->
                     if (selection.active) {
                         selection.toggle(displayedRows[index].second)
                     } else {
-                        val target = songs.indexOfPlaylistOccurrence(song)
-                        if (target >= 0) playbackController.playQueue(songs, target)
+                        order.clickTrack(displayedSongs, index, selecting = false) { _, queue, target ->
+                            playbackController.playQueue(queue, target)
+                        }
                     }
                 },
                 onTrackLongClick = { song ->
@@ -886,8 +904,8 @@ internal fun MobileSongCollectionScreen(
                     SongSelectionControls(
                         selectedCount = selectedSongs.size,
                         selectedSongs = selectedSongs,
-                        onPlay = { selectedSongs.firstOrNull()?.let { playbackController.play(it, selectedSongs) } },
-                        onShuffle = { playbackController.shuffleQueue(selectedSongs) },
+                        onPlay = { playSongs(shuffle = false, selected = selectedSongs) },
+                        onShuffle = { playSongs(shuffle = true, selected = selectedSongs) },
                         allSelected = selection.allSelected(displayedKeys),
                         onDone = selection::exit,
                         onSelectAll = { selection.toggleAll(displayedKeys) },
@@ -1031,7 +1049,7 @@ internal fun MobileSongCollectionScreen(
                                 onSortChange = {
                                     Settings.shared.setPlaylistSongSorting(
                                         playlistSortingKey,
-                                        SavedPlaylistSongSorting(it, playlistSortDirection),
+                                        SavedPlaylistSongSorting(it, it.directionOnSelection(playlistSortDirection)),
                                     )
                                 },
                                 onSortDirectionChange = {

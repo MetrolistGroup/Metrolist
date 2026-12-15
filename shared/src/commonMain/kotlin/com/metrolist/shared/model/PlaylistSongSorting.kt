@@ -13,6 +13,12 @@ enum class PlaylistSongSort {
     YEAR,
     ORIGINAL,
     LISTENING_TIME,
+    MOST_PLAYED,
+    LAST_USED,
+    ;
+
+    fun directionOnSelection(current: SortDirection): SortDirection =
+        if (this == MOST_PLAYED || this == LAST_USED) SortDirection.DESCENDING else current
 }
 
 enum class SortDirection {
@@ -32,7 +38,7 @@ fun List<SongItem>.sortedForPlaylist(
     sort: PlaylistSongSort,
     direction: SortDirection,
     dateAddedOrder: SortDirection = SortDirection.ASCENDING,
-    listeningTimes: Map<String, Long> = emptyMap(),
+    playbackValues: Map<String, Long> = emptyMap(),
 ): List<SongItem> {
     if (sort == PlaylistSongSort.ORIGINAL) return this
     if (sort == PlaylistSongSort.DATE_ADDED) {
@@ -54,7 +60,8 @@ fun List<SongItem>.sortedForPlaylist(
         PlaylistSongSort.ALBUM -> sortedForPlaylistBy(direction) { it.album?.name?.lowercase() }
         PlaylistSongSort.DURATION -> sortedForPlaylistBy(direction) { it.duration }
         PlaylistSongSort.YEAR -> sortedForPlaylistBy(direction) { it.year }
-        PlaylistSongSort.LISTENING_TIME -> sortedForPlaylistBy(direction) { listeningTimes[it.id] ?: 0L }
+        PlaylistSongSort.LAST_USED -> sortedForPlaylistBy(direction) { playbackValues[it.id] }
+        PlaylistSongSort.MOST_PLAYED, PlaylistSongSort.LISTENING_TIME -> sortedForPlaylistBy(direction) { playbackValues[it.id] }
         PlaylistSongSort.ORIGINAL, PlaylistSongSort.DATE_ADDED -> this
     }
 }
@@ -73,7 +80,7 @@ fun List<SongItem>.sortedForLikedPlaylist(
     sort: PlaylistSongSort,
     direction: SortDirection,
     recency: List<String> = emptyList(),
-    listeningTimes: Map<String, Long> = emptyMap(),
+    playbackValues: Map<String, Long> = emptyMap(),
 ): List<SongItem> {
     val songs =
         if (sort == PlaylistSongSort.DATE_ADDED && recency.isNotEmpty()) {
@@ -82,7 +89,7 @@ fun List<SongItem>.sortedForLikedPlaylist(
         } else {
             this
         }
-    return songs.sortedForPlaylist(sort, direction, dateAddedOrder = SortDirection.DESCENDING, listeningTimes = listeningTimes)
+    return songs.sortedForPlaylist(sort, direction, dateAddedOrder = SortDirection.DESCENDING, playbackValues = playbackValues)
 }
 
 private fun <T : Comparable<T>> compareNullable(

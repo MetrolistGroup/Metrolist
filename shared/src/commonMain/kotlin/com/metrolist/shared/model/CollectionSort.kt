@@ -12,6 +12,7 @@ enum class CollectionSort {
     LAST_USED,
     MOST_PLAYED,
     MANUAL,
+    DURATION,
 }
 
 data class CollectionMeta(
@@ -107,6 +108,10 @@ fun List<SongItem>.presentCollection(
                         ?.let { ArtistNameAliases.resolve(artistAliases, it.id, it.name).lowercase() }
                         .orEmpty()
                 }
+            }
+
+            CollectionSort.DURATION -> {
+                return filtered.sortedForPlaylist(PlaylistSongSort.DURATION, direction)
             }
 
             CollectionSort.SIZE -> {

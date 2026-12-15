@@ -19,6 +19,7 @@ import com.metrolist.shared.db.HistorySongCount
 import com.metrolist.shared.db.HistoryStatGroup
 import com.metrolist.shared.db.HistorySyncRow
 import com.metrolist.shared.db.HistoryTotals
+import com.metrolist.shared.db.LastPlay
 import com.metrolist.shared.db.entities.Event
 import com.metrolist.shared.db.entities.EventWithSong
 import com.metrolist.shared.db.entities.HistoryProvenance
@@ -45,6 +46,9 @@ interface HistoryDao {
 
     @RawQuery
     suspend fun historySyncRows(query: RoomRawQuery): List<HistorySyncRow>
+
+    @RawQuery
+    suspend fun lastPlays(query: RoomRawQuery): List<LastPlay>
 
     @RawQuery
     suspend fun historySongCounts(query: RoomRawQuery): List<HistorySongCount>

@@ -103,6 +103,7 @@ import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.EpisodeItem
 import com.metrolist.shared.model.PlaylistItem
+import com.metrolist.shared.model.PlaylistSongSort
 import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.SortDirection
@@ -129,6 +130,7 @@ import com.metrolist.shared.settings.displayTitle
 import com.metrolist.shared.settings.moveLibraryItems
 import com.metrolist.shared.settings.orderLibraryItems
 import com.metrolist.shared.state.SongLikeState
+import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.components.ChipShelf
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
@@ -197,6 +199,8 @@ enum class LibrarySortType {
     LENGTH,
     PLAYTIME,
     MANUAL,
+    MOST_PLAYED,
+    LAST_USED,
 }
 
 @Immutable
@@ -358,6 +362,14 @@ fun LibraryContent(
         } else {
             emptyMap()
         }
+    val playbackSort =
+        when (effectiveSortType) {
+            LibrarySortType.MOST_PLAYED -> PlaylistSongSort.MOST_PLAYED
+            LibrarySortType.PLAYTIME -> PlaylistSongSort.LISTENING_TIME.takeIf { effectiveFilter == LibraryFilter.TRACKS }
+            LibrarySortType.LAST_USED -> PlaylistSongSort.LAST_USED
+            else -> null
+        }
+    val playbackValues = SongMetadataState.playbackValues(playbackSort)
     val presentationInput =
         remember(
             contentItems,
@@ -370,6 +382,7 @@ fun LibraryContent(
             searchQuery,
             searchMatches,
             artistAliases,
+            playbackValues,
             downloadedAlbumSongIds,
         ) {
             LibraryPresentationInput(
@@ -383,17 +396,23 @@ fun LibraryContent(
                 searchQuery,
                 searchMatches,
                 artistAliases,
+                playbackValues.orEmpty(),
                 downloadedAlbumSongIds,
             )
         }
-    val cachedItems = remember(presentation, presentationInput) { presentation.cached(presentationInput) }
-    val preparedItems by key(effectiveFilter) {
-        produceState(cachedItems, presentation, presentationInput, rootActive, isLoading) {
-            if (!rootActive || (isLoading && contentItems.isEmpty())) return@produceState
+    val preparedItems =
+        if (playbackValues == null) {
+            null
+        } else {
+            key(effectiveFilter, playbackSort) {
+                val cachedItems = remember(presentation, presentationInput) { presentation.cached(presentationInput) }
+                produceState(cachedItems, presentation, presentationInput, rootActive, isLoading) {
+                    if (!rootActive || (isLoading && contentItems.isEmpty())) return@produceState
 
-            value = presentation.prepare(presentationInput)
+                    value = presentation.prepare(presentationInput)
+                }.value
+            }
         }
-    }
     LaunchedEffect(effectiveSortType, sortDirection) {
         onSearchDescendingChange(effectiveSortType == LibrarySortType.NAME && sortDirection == SortDirection.DESCENDING)
     }
@@ -1021,7 +1040,11 @@ private fun LibrarySortType.isAvailableFor(filter: LibraryFilter?): Boolean =
             filter?.isSongFilter == true
         }
 
-        LibrarySortType.ARTIST, LibrarySortType.YEAR, LibrarySortType.LENGTH -> {
+        LibrarySortType.LENGTH -> {
+            filter == LibraryFilter.ALBUMS || filter == LibraryFilter.DOWNLOADED
+        }
+
+        LibrarySortType.ARTIST, LibrarySortType.YEAR -> {
             filter == LibraryFilter.ALBUMS
         }
 
@@ -1031,8 +1054,15 @@ private fun LibrarySortType.isAvailableFor(filter: LibraryFilter?): Boolean =
         }
 
         LibrarySortType.PLAYTIME -> {
-            filter in
-                setOf(LibraryFilter.ARTISTS, LibraryFilter.ALBUMS, LibraryFilter.PLAYLISTS, null)
+            filter in setOf(LibraryFilter.ARTISTS, LibraryFilter.ALBUMS, LibraryFilter.PLAYLISTS, LibraryFilter.TRACKS, null)
+        }
+
+        LibrarySortType.MOST_PLAYED -> {
+            filter == LibraryFilter.TRACKS || filter == LibraryFilter.LIKED
+        }
+
+        LibrarySortType.LAST_USED -> {
+            filter == LibraryFilter.LIKED
         }
 
         else -> {
@@ -1262,6 +1292,7 @@ internal fun sortLibraryItems(
     manualOrder: String,
     direction: SortDirection = sort.defaultDirection,
     artistAliases: Map<String, String> = emptyMap(),
+    playbackValues: Map<String, Long> = emptyMap(),
 ): List<YTItem> =
     when (sort) {
         LibrarySortType.DOWNLOADED -> {
@@ -1302,11 +1333,15 @@ internal fun sortLibraryItems(
         }
 
         LibrarySortType.LENGTH -> {
-            items.sortedByLibraryMetadata(direction) { (it as? AlbumItem)?.duration }
+            items.sortedByLibraryMetadata(direction) { (it as? AlbumItem)?.duration ?: (it as? SongItem)?.duration }
         }
 
         LibrarySortType.PLAYTIME -> {
-            items.sortedByLibraryMetadata(direction, ::libraryPlaytime)
+            items.sortedByLibraryMetadata(direction) { if (it is SongItem) playbackValues[it.id] else libraryPlaytime(it) }
+        }
+
+        LibrarySortType.MOST_PLAYED, LibrarySortType.LAST_USED -> {
+            items.sortedByLibraryMetadata(direction) { playbackValues[it.id] }
         }
 
         LibrarySortType.MANUAL -> {
@@ -1334,7 +1369,13 @@ internal fun <T : Comparable<T>> List<YTItem>.sortedByLibraryMetadata(
 internal val LibrarySortType.defaultDirection: SortDirection
     get() =
         if (this in
-            setOf(LibrarySortType.RECENTLY_ADDED, LibrarySortType.LAST_UPDATED, LibrarySortType.DOWNLOADED)
+            setOf(
+                LibrarySortType.RECENTLY_ADDED,
+                LibrarySortType.LAST_UPDATED,
+                LibrarySortType.DOWNLOADED,
+                LibrarySortType.MOST_PLAYED,
+                LibrarySortType.LAST_USED,
+            )
         ) {
             SortDirection.DESCENDING
         } else {
@@ -1378,6 +1419,7 @@ internal fun prepareLibraryItems(
     contentMatchedSongs: List<SongItem>,
     artistAliases: Map<String, String> = emptyMap(),
     downloadedAlbumSongIds: Map<String, List<String>> = emptyMap(),
+    playbackValues: Map<String, Long> = emptyMap(),
 ): List<YTItem> {
     val visibleItems =
         items
@@ -1397,7 +1439,7 @@ internal fun prepareLibraryItems(
         } else {
             matches
         }
-    return sortLibraryItems(groupedMatches.distinctBy { it::class to it.id }, sort, manualOrder, direction, artistAliases)
+    return sortLibraryItems(groupedMatches.distinctBy { it::class to it.id }, sort, manualOrder, direction, artistAliases, playbackValues)
 }
 
 internal fun dispatchLibraryItemClick(

@@ -178,6 +178,8 @@ fun libraryContentText() =
                 LibrarySortType.SONG_COUNT to stringResource(Res.string.songs),
                 LibrarySortType.LENGTH to stringResource(Res.string.duration),
                 LibrarySortType.PLAYTIME to stringResource(Res.string.history_sort_listening_time),
+                LibrarySortType.MOST_PLAYED to stringResource(Res.string.collection_sort_most_played),
+                LibrarySortType.LAST_USED to stringResource(Res.string.stored_sort_last_used),
                 LibrarySortType.MANUAL to stringResource(Res.string.manual),
             ),
         empty = stringResource(Res.string.library_empty),
@@ -262,6 +264,7 @@ fun collectionFilterBarText(
             put(CollectionSort.NEWEST, stringResource(Res.string.sort_by_create_date))
             put(CollectionSort.TITLE, stringResource(Res.string.title))
             put(CollectionSort.ARTIST, stringResource(Res.string.artist))
+            put(CollectionSort.DURATION, stringResource(Res.string.duration))
             put(CollectionSort.SIZE, stringResource(Res.string.file_size))
             put(CollectionSort.LAST_USED, stringResource(Res.string.stored_sort_last_used))
             put(CollectionSort.MOST_PLAYED, stringResource(Res.string.collection_sort_most_played))
@@ -298,6 +301,8 @@ fun playlistOrderControlsText() =
                 PlaylistSongSort.ALBUM to stringResource(Res.string.album),
                 PlaylistSongSort.DURATION to stringResource(Res.string.duration),
                 PlaylistSongSort.YEAR to stringResource(Res.string.sort_by_year),
+                PlaylistSongSort.MOST_PLAYED to stringResource(Res.string.collection_sort_most_played),
+                PlaylistSongSort.LAST_USED to stringResource(Res.string.stored_sort_last_used),
                 PlaylistSongSort.LISTENING_TIME to stringResource(Res.string.history_sort_listening_time),
             ),
         sortOptions = stringResource(Res.string.sort_options),

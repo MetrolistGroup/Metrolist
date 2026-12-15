@@ -127,6 +127,8 @@ enum class LibraryContentSort {
     LENGTH,
     PLAYTIME,
     DOWNLOADED,
+    MOST_PLAYED,
+    LAST_USED,
 }
 
 enum class FontOption {

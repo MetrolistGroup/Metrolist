@@ -51,7 +51,6 @@ import com.metrolist.shared.generated.resources.search_no_results
 import com.metrolist.shared.model.CollectionMeta
 import com.metrolist.shared.model.CollectionSort
 import com.metrolist.shared.model.PlaylistItem
-import com.metrolist.shared.model.PlaylistSongSort
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.SortDirection
 import com.metrolist.shared.model.defaultDirection
@@ -209,7 +208,7 @@ fun StoredPlaylistContent(
     var pendingRemoval by remember(id) { mutableStateOf<Set<String>?>(null) }
     var confirmClear by remember { mutableStateOf(false) }
     val metadataRevision by SongMetadataState.revision.collectAsState()
-    val listeningTimes = SongMetadataState.listeningTimes(playlistSort == PlaylistSongSort.LISTENING_TIME)
+    val playbackValues = SongMetadataState.playbackValues(playlistSort.takeIf { onReorderSongs != null })
     val likedSongRecency by SongLikeState.likedSongRecency.collectAsState()
     val cachedCustomOrder =
         remember(isCachedCollection, Settings.shared.cachedSongsCustomOrder) {
@@ -223,7 +222,7 @@ fun StoredPlaylistContent(
             likedSongRecency,
             downloadFilterState,
             metadataRevision,
-            listeningTimes,
+            playbackValues,
             collectionMetadata,
             playCounts,
             collectionDirection,
@@ -239,6 +238,7 @@ fun StoredPlaylistContent(
             mutableStateOf<List<SongItem>?>(null)
         }
     LaunchedEffect(preparedSongs) {
+        if (playbackValues == null) return@LaunchedEffect
         preparedSongs.value =
             withContext(Dispatchers.Default) {
                 when {
@@ -260,7 +260,7 @@ fun StoredPlaylistContent(
                                 playlistSort,
                                 playlistSortDirection,
                                 likedSongRecency,
-                                listeningTimes,
+                                playbackValues,
                             )
                     }
 
@@ -308,13 +308,14 @@ fun StoredPlaylistContent(
             scope.launch {
                 val complete =
                     if (hasMoreSongs && loadCompleteSongs != null) {
-                        loadCompleteSongs()
-                            ?.sortedForLikedPlaylist(
-                                playlistSort,
-                                playlistSortDirection,
-                                SongLikeState.likedSongRecency.value,
-                                listeningTimes,
-                            ) ?: return@launch
+                        val allSongs = loadCompleteSongs() ?: return@launch
+                        val sort = playlistSort
+                        allSongs.sortedForLikedPlaylist(
+                            sort,
+                            playlistSortDirection,
+                            SongLikeState.likedSongRecency.value,
+                            SongMetadataState.playbackValuesSnapshot(sort),
+                        )
                     } else {
                         snapshotFlow { currentPlayCountsReady.value to currentOrderedSongs.value }
                             .first { (ready, prepared) -> ready && prepared != null }
@@ -492,6 +493,7 @@ fun StoredPlaylistContent(
                             canReorder = true,
                             onSortChange = {
                                 playlistSort = it
+                                playlistSortDirection = it.directionOnSelection(playlistSortDirection)
                                 Settings.shared.setPlaylistSongSorting(
                                     playlistSortingKey,
                                     SavedPlaylistSongSorting(it, playlistSortDirection),
