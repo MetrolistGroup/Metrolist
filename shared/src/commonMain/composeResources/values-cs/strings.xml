@@ -2966,7 +2966,7 @@
     <string name="sleep_timer_pick_duration">Vybrat dobu přehrávání</string>
     <string name="sleep_timer_end_of_playlist_description">Časovač spánku: konec playlistu</string>
     <string name="stopping_at_end_of_playlist">Přehrávání se zastaví na konci playlistu</string>
-    <string name="clearing_search_history_progress">Mazání historie vyhledávání… Počet žádostí o odstranění odeslaných do YouTube Music: %1$d</string>
+    <string name="clearing_search_history_progress">Mazání historie vyhledávání… Počet dotazů odeslaných k odstranění do služby YouTube Music: %1$d</string>
     <string name="metro_easter_egg_enabled">🚇 Vítejte v metru! Pozor na mezeru mezi vlakem a nástupištěm.</string>
     <string name="metro_easter_egg_disabled">Režim metra vypnut</string>
     <string name="metro_easter_egg_title">Režim metra</string>
