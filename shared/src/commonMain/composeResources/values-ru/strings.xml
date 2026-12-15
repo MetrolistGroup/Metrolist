@@ -86,7 +86,7 @@
     <string name="bitrate">Битрейт</string>
     <string name="sample_rate">Частота дискретизации</string>
     <string name="loudness">Уровень громкости</string>
-    <string name="loudness_value">%1$s дБ</string>
+    <string name="loudness_value">%1$s дБ</string>
     <string name="volume">Громкость</string>
     <string name="file_size">Размер файла</string>
     <string name="unknown">Неизвестно</string>
@@ -192,7 +192,7 @@
     <string name="music_video_resolution_current" tools:ignore="MissingTranslation">Текущее разрешение</string>
     <string name="music_video_cache" tools:ignore="MissingTranslation">Кэш клипов</string>
     <string name="clear_music_video_cache" tools:ignore="MissingTranslation">Очистить кэш клипов</string>
-    <string name="clear_music_video_cache_desc" tools:ignore="MissingTranslation">Удалить кэшированные привязки клипов и их разрешений к трекам</string>
+    <string name="clear_music_video_cache_desc" tools:ignore="MissingTranslation">Удалить сохранённые в кэше соответствия между треками и клипами</string>
     <string name="image_cache">Кэш изображений</string>
     <string name="song_cache">Кэш треков</string>
     <string name="unlimited">Неограниченно</string>
@@ -245,7 +245,7 @@
     <string name="hide_explicit_desc">Скрывает нецензурные песни при просмотре, поиске и воспроизведении</string>
     <string name="explicit_only">Только нецензурные песни</string>
     <string name="explicit_only_desc">Скрывает песни, не помеченные как нецензурные</string>
-    <string name="action_backup">Резервировать</string>
+    <string name="action_backup">Создать резервную копию</string>
     <string name="action_restore">Восстановить</string>
     <string name="backup_create_success">Резервная копия создана</string>
     <string name="backup_create_failed">Не удалось создать резервную копию</string>
@@ -387,7 +387,7 @@
     <string name="appearance_show_downloaded_playlist">Плейлист «Скачано»</string>
     <string name="appearance_show_top_playlist">Плейлист «Топ»</string>
     <string name="appearance_show_uploaded_playlist">Плейлист «Загружено»</string>
-    <string name="appearance_show_cached_playlist">Плейлист «Кэшированно»</string>
+    <string name="appearance_show_cached_playlist">Плейлист «В кэше»</string>
     <string name="player_settings_title">Плеер и аудио</string>
     <string name="lyrics_settings_title">Текст песни</string>
     <string name="sources">Источники</string>
@@ -413,7 +413,7 @@
     <string name="lyrics_auto_scroll">Автопрокрутка текста</string>
     <string name="lyrics_auto_scroll_desc">Автоматически прокручивает синхронизированный текст песни при воспроизведении</string>
     <string name="lyrics_show_on_player">Активная строка текста</string>
-    <string name="lyrics_show_on_player_desc">Показывает активную строку текста под обложкой альбома</string>
+    <string name="lyrics_show_on_player_desc">Показывать текущую строку текста в плеере</string>
     <string name="lyrics_display">Отображение</string>
     <string name="privacy_settings_title">Конфиденциальность</string>
     <string name="sentry_reporting">Отчёты о сбоях и производительности</string>
@@ -2114,7 +2114,7 @@
         <item quantity="many">%1$d песен в очереди скачивания</item>
         <item quantity="other">%1$d песен в очереди скачивания</item>
     </plurals>
-    <string name="download_paused">Остановлено</string>
+    <string name="download_paused">Приостановлено</string>
     <string name="downloads_empty">Сейчас ничего не скачивается</string>
     <string name="downloads_empty_hint">Треки, которые вы сохраняете для офлайн-прослушивания, будут появляться здесь во время скачивания.</string>
     <string name="remove_all_downloads">Удалить все из скачанных</string>
@@ -2218,7 +2218,7 @@
     <string name="ai_model_same_as_translation">Та же, что и модель для перевода</string>
     <string name="ai_model_search">Поиск по моделям</string>
     <string name="ai_model_custom_id">Указать свой ID модели</string>
-    <string name="ai_model_price">%1$s вход / %2$s выход за 1 млн токенов</string>
+    <string name="ai_model_price">%1$s за ввод / %2$s за вывод (1 млн токенов)</string>
     <string name="ai_model_free">Бесплатно</string>
     <string name="ai_model_speed">~%1$s токенов/с</string>
     <string name="ai_model_load_failed">Не удалось загрузить модели</string>
