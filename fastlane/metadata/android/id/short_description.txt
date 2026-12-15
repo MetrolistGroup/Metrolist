@@ -1,1 +1,1 @@
-Multi-platform klien YouTube Music berbasis Material Design 3 Expressive
+Klien YouTube Music lintas platform dengan Material Design
