@@ -3039,4 +3039,12 @@
     <string name="car_lights_send_now">Pošalji boje sada</string>
     <string name="car_lights_send_now_description">Ponovo pošalji trenutne boje teme</string>
     <string name="linux_audio_legacy_fallback">Metrolist na Linuxu koristi PipeWire za zvuk. PipeWire nije dostupan pa se za reprodukciju koristi stari audioizlaz. Korisnici PulseAudija mogu nastaviti slušati ili prijeći na PipeWire.</string>
+    <plurals name="import_playlists_notice">
+        <item quantity="zero">جارٍ استيراد %1$s من %2$d قائمة تشغيل. سيجري الاستيراد في الخلفية وستتلقّى إشعارًا عند اكتماله.</item>
+        <item quantity="one">Uvoz: %1$s s %2$d playliste. Uvoz će se odvijati u pozadini. Primit ćete obavijest kad završi.</item>
+        <item quantity="two">جارٍ استيراد %1$s من قائمتَي تشغيل. سيجري الاستيراد في الخلفية وستتلقّى إشعارًا عند اكتماله.</item>
+        <item quantity="few">Uvoz: %1$s s %2$d playliste. Uvoz će se odvijati u pozadini. Primit ćete obavijest kad završi.</item>
+        <item quantity="many">جارٍ استيراد %1$s من %2$d قائمة تشغيل. سيجري الاستيراد في الخلفية وستتلقّى إشعارًا عند اكتماله.</item>
+        <item quantity="other">Uvoz: %1$s s %2$d playlista. Uvoz će se odvijati u pozadini. Primit ćete obavijest kad završi.</item>
+    </plurals>
 </resources>
