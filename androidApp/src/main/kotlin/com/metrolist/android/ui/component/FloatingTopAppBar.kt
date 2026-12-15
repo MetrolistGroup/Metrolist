@@ -7,7 +7,6 @@
 
 package com.metrolist.android.ui.component
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -33,19 +32,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.metrolist.shared.ui.glass.iosMaterial
 
 private val FloatingBarElementSize = 48.dp
-private val FloatingBarElementShadow = 4.dp
 
 /** Modifier that makes any 48dp action (such as the account button) look like a floating circle. */
 @Composable
 fun Modifier.floatingBarCircle(): Modifier =
     this
         .size(FloatingBarElementSize)
-        .shadow(FloatingBarElementShadow, CircleShape)
-        .background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape)
+        .iosMaterial(CircleShape)
 
 /**
  * Icon button used by the top bar. Renders as a plain [IconButton] in the classic top bar,
@@ -64,11 +62,11 @@ fun TopBarIconButton(
             modifier =
                 modifier
                     .size(FloatingBarElementSize)
-                    .shadow(FloatingBarElementShadow, CircleShape),
+                    .iosMaterial(CircleShape),
             shape = CircleShape,
             colors =
                 IconButtonDefaults.filledTonalIconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    containerColor = Color.Transparent,
                     contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 ),
             content = content,
@@ -104,11 +102,10 @@ fun FloatingTopAppBar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Surface(
-            modifier = Modifier.weight(1f).height(FloatingBarElementSize),
+            modifier = Modifier.weight(1f).height(FloatingBarElementSize).iosMaterial(CircleShape),
             shape = CircleShape,
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            color = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onSurface,
-            shadowElevation = FloatingBarElementShadow,
         ) {
             Row(
                 modifier = Modifier.padding(horizontal = 20.dp),
