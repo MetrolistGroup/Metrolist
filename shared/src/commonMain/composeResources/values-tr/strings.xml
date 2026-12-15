@@ -373,9 +373,9 @@
     <string name="appearance_auto_playlists">Otomatik çalma listeleri</string>
     <string name="appearance_show_liked_playlist">Beğenilenler çalma listesi</string>
     <string name="appearance_show_downloaded_playlist">İndirilenler çalma listesi</string>
-    <string name="appearance_show_top_playlist">"En çok dinlenenler" listesini göster</string>
+    <string name="appearance_show_top_playlist">“En çok dinlenenler” listesini göster</string>
     <string name="appearance_show_uploaded_playlist">Yüklenenler çalma listesi</string>
-    <string name="appearance_show_cached_playlist">"Önbelleğe alınanlar" listesini göster</string>
+    <string name="appearance_show_cached_playlist">“Önbelleğe alınanlar” listesini göster</string>
     <string name="player_settings_title">Müzik çalar ve ses</string>
     <string name="lyrics_settings_title">Şarkı sözleri</string>
     <string name="sources">Kaynaklar</string>
@@ -431,7 +431,7 @@
     <string name="uploaded_playlist_name">Yüklenenler</string>
     <string name="prompt_continue_playback">Oynatmaya devam etmeden önce sor</string>
     <string name="continue_playback_title">Oynatmaya devam edilsin mi?</string>
-    <string name="continue_playback_message">"%1$s" oynatılmasına devam edilsin mi?</string>
+    <string name="continue_playback_message">“%1$s” oynatılmasına devam edilsin mi?</string>
     <string name="yes">Evet</string>
     <string name="no">Hayır</string>
     <string name="voice_search">Sesli arama</string>
@@ -1685,17 +1685,17 @@
     <string name="import_status_failed">İçe aktarma başarısız oldu</string>
     <string name="import_notification_channel_name">Çalma listesi içe aktarmaları</string>
     <string name="import_notification_channel_desc">Çalma listesi içe aktarma işlemlerinin ilerleme durumunu ve sonuçlarını gösterir</string>
-    <string name="import_notification_in_progress">"%1$s" içe aktarılıyor</string>
-    <string name="import_notification_success">%1$d şarkı "%2$s" listesine aktarıldı</string>
-    <string name="import_notification_partial">%1$d şarkı "%2$s" listesine aktarıldı (%3$d bulunamadı)</string>
-    <string name="import_notification_failed">"%1$s" içe aktarılamadı: %2$s</string>
+    <string name="import_notification_in_progress">“%1$s” içe aktarılıyor</string>
+    <string name="import_notification_success">%1$d şarkı “%2$s” listesine aktarıldı</string>
+    <string name="import_notification_partial">%1$d şarkı “%2$s” listesine aktarıldı (%3$d bulunamadı)</string>
+    <string name="import_notification_failed">“%1$s” içe aktarılamadı: %2$s</string>
     <string name="import_error_unsupported_link">Bu bağlantı tanınmıyor veya desteklenmiyor.</string>
     <string name="import_error_empty_playlist">Çalma listesinde içe aktarılabilir şarkı yok.</string>
     <string name="import_error_load_failed">Çalma listesi yüklenemedi: %1$s</string>
     <string name="import_error_details_title">İçe aktarma ayrıntıları ve hatalar</string>
     <string name="import_error_details_summary">%1$d parça yüklenemedi veya eşleştirilemedi:</string>
     <string name="import_duplicate_playlist_title">Çalma listesi zaten mevcut</string>
-    <string name="import_duplicate_playlist_message">"%1$s" adlı çalma listesinde zaten %2$d şarkı var. Yine de içe aktarmak istiyor musunuz?</string>
+    <string name="import_duplicate_playlist_message">“%1$s” adlı çalma listesinde zaten %2$d şarkı var. Yine de içe aktarmak istiyor musunuz?</string>
     <string name="import_duplicate_playlist_import_anyway">Yine de içe aktar</string>
     <string name="import_duplicate_playlist_skip">Geç</string>
     <string name="import_action_start">İçe aktarmayı başlat</string>
@@ -2152,7 +2152,7 @@
     <string name="ai_test_detection_result">Algılama: çeviri gerekiyor = %1$s</string>
     <string name="ai_test_translation_result">Örnek çeviri: %1$s</string>
     <string name="openrouter_signed_in_description">Oturum açıldı. Oturum açık kaldığı sürece uygulama API anahtarınızı yok sayar.</string>
-    <string name="export_as_format">"%1$s" olarak dışa aktar</string>
+    <string name="export_as_format">“%1$s” olarak dışa aktar</string>
     <string name="exporting_collection">%1$s dışa aktarılıyor</string>
     <string name="move_to_bottom">En alta taşı</string>
     <string name="move_to_top">En üste taşı</string>
@@ -2277,7 +2277,7 @@
         <item quantity="other">Çalma listelerini içe aktar</item>
     </plurals>
     <plurals name="import_playlists_notice">
-        <item quantity="one">1 çalma listesinden %1$s aktarılıyor. Aktarım arka planda çalışacak ve bittiğinde sizi bilgilendirecektir.</item>
+        <item quantity="one">%2$d çalma listesinden %1$s aktarılıyor. Aktarım arka planda çalışacak ve bittiğinde sizi bilgilendirecektir.</item>
         <item quantity="other">%2$d çalma listesinden %1$s aktarılıyor. Aktarım arka planda çalışacak ve bittiğinde sizi bilgilendirecektir.</item>
     </plurals>
     <string name="settings_storage_summary">%1$s kullanıldı • %2$s boş</string>
@@ -2709,7 +2709,7 @@
     <string name="sleep_timer_end_of_playlist_description">Uyku zamanlayıcısı: Çalma listesinin sonu</string>
     <string name="stopping_at_end_of_playlist">Çalma listesinin sonunda duracak</string>
     <string name="clearing_search_history_progress">Arama geçmişi temizleniyor… Silinmesi için YouTube Music'e %1$d kayıt gönderildi</string>
-    <string name="discord_activity_sharing_hint">Başkaları dinlediğiniz müziği göremiyorsa bu hesabın Discord ayarlarında "Etkinliğimi paylaş" seçeneğini kontrol edin.</string>
+    <string name="discord_activity_sharing_hint">Başkaları dinlediğiniz müziği göremiyorsa bu hesabın Discord ayarlarında “Etkinliğimi paylaş” seçeneğini kontrol edin.</string>
     <string name="metro_easter_egg_enabled">🚇 Metroya hoş geldiniz! Peronla tren arasındaki boşluğa dikkat edin.</string>
     <string name="metro_easter_egg_disabled">Metro modu devre dışı</string>
     <string name="metro_easter_egg_title">Metro modu</string>
