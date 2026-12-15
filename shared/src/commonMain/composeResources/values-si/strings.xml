@@ -826,7 +826,7 @@
     <string name="download_filter_in_playlist">ධාවන ලැයිස්තුවේ ඇත</string>
     <string name="rename">නම වෙනස් කරන්න</string>
     <string name="menu_mute">නිහඬ කරන්න</string>
-    <string name="unblock_artist_message">පෝලිම්, නිර්දේශ සහ සංඛ්‍යාලේඛනවල "%1$s" නැවත ඇතුළත් කිරීමට ඉඩ දෙන්නද?</string>
+    <string name="unblock_artist_message">පෝලිම්, නිර්දේශ සහ සංඛ්‍යාලේඛනවල “%1$s” නැවත ඇතුළත් කිරීමට ඉඩ දෙන්නද?</string>
     <string name="total_views">මුළු නැරඹීම්</string>
     <string name="lyrics_romanization_detect_cyrillic_per_line_description">සිරිලික් භාෂා කිහිපයක් මිශ්‍ර වූ ගීත සඳහා ප්‍රයෝජනවත් වේ</string>
     <string name="settings_loudness_target_summary">ශබ්ද මට්ටම සම කිරීම සක්‍රිය විට අපේක්ෂිත ශබ්ද ප්‍රබලතාව සකසන්න</string>
@@ -836,7 +836,7 @@
     <string name="lastfm_connect_account">ඔබේ Last.fm ගිණුම සම්බන්ධ කරන්න</string>
     <string name="lyrics_plus_lighter_desc">ද්‍රව පසුබිම්වල plus-lighter මිශ්‍රණයෙන් ගී පද දීප්තිමත් කරන්න</string>
     <string name="backup_create_failed">උපස්ථය සෑදිය නොහැකි විය</string>
-    <string name="export_as_format">"%1$s" ලෙස නිර්යාත කරන්න</string>
+    <string name="export_as_format">“%1$s” ලෙස නිර්යාත කරන්න</string>
     <string name="statistics_share">සවන් දීමේ සංඛ්‍යාලේඛන බෙදාගන්න</string>
     <string name="recognition_no_match_message">අපට මෙම ගීතය හඳුනාගත නොහැකි විය.</string>
     <string name="backup_restore_import_desc">Metrolist උපස්ථයක් ප්‍රතිසාධනය කරන්න. සාර්ථකව ප්‍රතිසාධනය කළ පසු යෙදුම නැවත ආරම්භ වේ.</string>
@@ -1022,7 +1022,7 @@
     <string name="spotify_import_canceled">ධාවන ලැයිස්තු %2$dකින් %1$dකට පසු Spotify ආයාත කිරීම අවලංගු කළා.</string>
     <string name="hide_non_musical_videos_desc">නිල සංගීත වීඩියෝ තබාගෙන වීලොග් සහ පූර්ව ප්‍රචාරක පට වැනි වෙනත් වීඩියෝ අන්තර්ගත සඟවන්න</string>
     <string name="clear_recent_from_searches_question">මෑත සෙවුම්වලින් ගීත ඉවත් කරන්නද?</string>
-    <string name="import_notification_partial">"%2$s" වෙත ගීත %1$dක් ආයාත කළා (%3$dක් සොයාගත නොහැකි විය)</string>
+    <string name="import_notification_partial">“%2$s” වෙත ගීත %1$dක් ආයාත කළා (%3$dක් සොයාගත නොහැකි විය)</string>
     <string name="big">විශාල</string>
     <string name="codecs">කෝඩෙක්</string>
     <string name="video_stats_mv_source">සංගීත වීඩියෝ මූලාශ්‍රය</string>
@@ -1044,7 +1044,7 @@
     <string name="menu_select_all">සියල්ල තෝරන්න</string>
     <string name="enable_landscape_scaling">තිරස් පරිමාණය</string>
     <string name="listen_together_pending_suggestions">පොරොත්තු යෝජනා</string>
-    <string name="import_duplicate_playlist_message">"%1$s" නමින් ගීත %2$dක් සහිත ධාවන ලැයිස්තුවක් දැනටමත් තිබේ. කෙසේ වුවත් ආයාත කරන්නද?</string>
+    <string name="import_duplicate_playlist_message">“%1$s” නමින් ගීත %2$dක් සහිත ධාවන ලැයිස්තුවක් දැනටමත් තිබේ. කෙසේ වුවත් ආයාත කරන්නද?</string>
     <string name="devtools_render_backend_auto">ස්වයංක්‍රීය</string>
     <string name="ai_prompt_line_count_description">විකල්පයි. ඔබේ උපදෙසට නිවැරදි ආදාන පේළි ගණන ඇතුළත් කිරීමට {lineCount} භාවිත කරන්න.</string>
     <string name="language_belarusian">බෙලරුසියානු</string>
@@ -1109,7 +1109,7 @@
     <string name="density_large">විශාල (125%)</string>
     <string name="skip_silence_desc">ගීතවල නිහඬ කොටස් හරහා වේගයෙන් ඉදිරියට යන්න</string>
     <string name="listen_together_create_room_title">කාමරයක් සාදන්න</string>
-    <string name="hide_recent_searches">"මෑත සෙවුම්වලින්" සඟවන්න</string>
+    <string name="hide_recent_searches">“මෑත සෙවුම්වලින්” සඟවන්න</string>
     <string name="delete">මකන්න</string>
     <string name="audio_track_playback_params_description">වාදන වේගය සඳහා Android හි AudioTrack භාවිත කරන්න. ස්වර උස වෙනස් කරන විට යෙදුම ස්වයංක්‍රීයව මෘදුකාංග සැකසීමට මාරු වේ. මෙම සැකසුම සඳහා යෙදුම නැවත ආරම්භ කළ යුතුය.</string>
     <string name="appearance_swipe_song_gesture_description">ගීතයක් පෝලිමට එක් කිරීමට එය මත වමට හෝ ඊළඟට වාදනය කිරීමට දකුණට හෝ අදින්න</string>
@@ -1392,7 +1392,7 @@
     <string name="animated_gradient">සජීවිකරණ වර්ණ සංක්‍රමණය</string>
     <string name="settings_palette_style_summary">ජනනය කළ තේමා වර්ණ යෙදුම ඒකාබද්ධ කරන ආකාරය වෙනස් කරන්න</string>
     <string name="statistics_overview">දළ විශ්ලේෂණය</string>
-    <string name="import_notification_success">"%2$s" වෙත ගීත %1$dක් ආයාත කළා</string>
+    <string name="import_notification_success">“%2$s” වෙත ගීත %1$dක් ආයාත කළා</string>
     <string name="clear_image_cache_dialog">හැඹිලිගත සියලු රූප ඉවත් කරන්නද?</string>
     <string name="hidden_playlists_empty_desc">පුස්තකාල තිරයෙන් ඔබ සඟවන අයිතම මෙහි දිස් වේ</string>
     <string name="pause_music_when_media_is_muted">මාධ්‍ය ශබ්දය නිහඬ කළ විට තාවකාලිකව නවත්වන්න</string>
@@ -1418,7 +1418,7 @@
     <string name="no_provider_results_found">සැපයුම්කරුවන්ගෙන් ප්‍රතිඵල හමු නොවීය</string>
     <string name="updates_available_title">Metrolist %1$s තිබේ</string>
     <string name="history_playlist_monthly">මාසයේ ප්‍රමුඛ ගීත</string>
-    <string name="device_connect_default_device_description">මෙම යුගල කළ උපාංගය සම්බන්ධ වූ විට එහි වාදනය අරඹන්න. පෙරනිමිය ඉවත් කිරීමට "කිසිවක් නැත" තෝරන්න.</string>
+    <string name="device_connect_default_device_description">මෙම යුගල කළ උපාංගය සම්බන්ධ වූ විට එහි වාදනය අරඹන්න. පෙරනිමිය ඉවත් කිරීමට “කිසිවක් නැත” තෝරන්න.</string>
     <string name="import_deezer_selected_count">%1$dක් තෝරා ඇත</string>
     <string name="token_login_saving">ටෝකනය සත්‍යාපනය කරමින්…</string>
     <string name="album">ඇල්බමය</string>
@@ -1452,10 +1452,10 @@
     <string name="no_playable_items">වාදනය කළ හැකි අයිතම හමු නොවීය</string>
     <string name="density_slightly_large">තරමක් විශාල (115%)</string>
     <string name="ai_setup_browser_failed">බ්‍රවුසරය විවෘත කළ නොහැකි විය. යළි උත්සාහ කරන්න.</string>
-    <string name="ai_setup_verify_description">"අවසන්" තේරූ විට ඔබ තේරූ නොමිලේ ලැබෙන මාදිලියට කෙටි නියැදියක් යැවේ. පරිවර්තනය සක්‍රිය වන්නේ පරීක්ෂණය සාර්ථක වූ පසුව පමණි.</string>
+    <string name="ai_setup_verify_description">“අවසන්” තේරූ විට ඔබ තේරූ නොමිලේ ලැබෙන මාදිලියට කෙටි නියැදියක් යැවේ. පරිවර්තනය සක්‍රිය වන්නේ පරීක්ෂණය සාර්ථක වූ පසුව පමණි.</string>
     <string name="account_keyring_required">ඔබේ ගිණුම ප්‍රතිසාධනය කිරීමට Metrolist වෙත පද්ධති යතුරු ගබඩාවට ප්‍රවේශය අවශ්‍යයි. යතුරු ගබඩාවේ අගුළු හරින්න. Metrolist ස්වයංක්‍රීයව යළි උත්සාහ කරයි.</string>
     <string name="language_chinese">චීන</string>
-    <string name="settings_quick_add_summary">Android Auto හි "ධාවන ලැයිස්තුවට එක් කරන්න" බොත්තම සඳහා ධාවන ලැයිස්තුව</string>
+    <string name="settings_quick_add_summary">Android Auto හි “ධාවන ලැයිස්තුවට එක් කරන්න” බොත්තම සඳහා ධාවන ලැයිස්තුව</string>
     <string name="ai_provider_group_custom">අභිරුචි අන්ත ලක්ෂ්‍ය</string>
     <string name="menu_repeat">නැවත වාදනය කරන්න</string>
     <string name="discord_button1_text_default">YouTube Music හි සවන් දෙන්න</string>
@@ -1554,7 +1554,7 @@
     <string name="import_connect_amazon_music_account">Amazon Music ගිණුමෙන් පිවිසෙන්න</string>
     <string name="search_library">ඔබේ පුස්තකාලයේ සොයන්න</string>
     <string name="hidden_library_items">පුස්තකාලයේ සැඟවූ අයිතම</string>
-    <string name="tempo_pitch_delete_preset">"%1$s" පෙරසැකසුම මකන්නද?</string>
+    <string name="tempo_pitch_delete_preset">“%1$s” පෙරසැකසුම මකන්නද?</string>
     <string name="discord_activity_watching">නරඹමින්</string>
     <string name="server_logs">සේවාදායක සටහන්</string>
     <string name="foreign_import_unsupported">මෙම ගොනුව සහාය දක්වන සංගීත යෙදුමක උපස්ථයක් නොවේ</string>
@@ -1789,7 +1789,7 @@
     <string name="device_connect_pair_code_accessibility">යුගල කිරීමේ කේතය: %1$s</string>
     <string name="prompt_continue_playback">වාදනය දිගටම කරගෙන යාමට පෙර අසන්න</string>
     <string name="deselect_all">සියල්ලේ තේරීම ඉවත් කරන්න</string>
-    <string name="updates_available_message">යාවත්කාලීනය බාගෙන Android ස්ථාපකය වෙත යාමට "යාවත්කාලීන කරන්න" තට්ටු කරන්න.</string>
+    <string name="updates_available_message">යාවත්කාලීනය බාගෙන Android ස්ථාපකය වෙත යාමට “යාවත්කාලීන කරන්න” තට්ටු කරන්න.</string>
     <string name="ai_setup_key_hint">වලංගු නොවන හෝ කල් ඉකුත් වූ යතුර ප්‍රතිස්ථාපනය කිරීමට OpenRouter වෙත නැවත පිවිසී යළි උත්සාහ කරන්න.</string>
     <string name="song_artists">ගීතයේ කලාකරුවන්</string>
     <string name="turntable_widget_description">වාදන පාලක සහිත වෘත්තාකාර රූප විජෙට්ටුව</string>
@@ -1946,7 +1946,7 @@
     <string name="ai_translation_failed_credit">AI පරිවර්තනය අසාර්ථකයි: ගිණුමේ හෝ යතුරේ බැර සීමාවට ළඟා වී ඇත</string>
     <string name="more_lyrics_options">තවත් ගී පද විකල්ප</string>
     <string name="ai_translation_failed_rate">AI පරිවර්තනය අසාර්ථකයි: ඉල්ලීම් සීමාවට ළඟා වී ඇත</string>
-    <string name="import_notification_in_progress">"%1$s" ආයාත කරමින්</string>
+    <string name="import_notification_in_progress">“%1$s” ආයාත කරමින්</string>
     <string name="artist_refresh">කලාකරුගේ තොරතුරු නැවුම් කරන්න</string>
     <string name="join_room">කාමරයට එක්වන්න</string>
     <string name="clear_search">සෙවුම හිස් කරන්න</string>
@@ -2057,7 +2057,7 @@
     <string name="enter_focus_mode">අවධානය යොමු කිරීමේ ප්‍රකාරයට යන්න</string>
     <string name="listenbrainz_connected_as">%1$s ලෙස සම්බන්ධ වී ඇත</string>
     <string name="import_spotify_account_playlists">Spotify පුස්තකාලයෙන් තෝරන්න</string>
-    <string name="continue_playback_message">"%1$s" දිගටම වාදනය කරන්නද?</string>
+    <string name="continue_playback_message">“%1$s” දිගටම වාදනය කරන්නද?</string>
     <string name="more_options">තවත් විකල්ප</string>
     <string name="spotify_choose_playlists_supporting">Metrolist වෙත ආයාත කිරීමට අවශ්‍ය ධාවන ලැයිස්තු තෝරන්න.</string>
     <string name="media_details">මාධ්‍ය විස්තර</string>
@@ -2066,7 +2066,7 @@
     <string name="album_save_to_account">YouTube Music වෙත සුරකින්න</string>
     <string name="channel_switch_browse_hint">YouTube Music පිටුවේ පැතිකඩ රූප මෙනුව විවෘත කර ඔබේ නාලිකාව තෝරන්න. ඉන්පසු %1$s තෝරන්න.</string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">ස්වයංක්‍රීය</string>
-    <string name="restore_hidden_item_message">"%1$s" නැවත පෙන්වන්නද?</string>
+    <string name="restore_hidden_item_message">“%1$s” නැවත පෙන්වන්නද?</string>
     <string name="play_on_app">Metrolist තුළ වාදනය කරන්න</string>
     <string name="queue_youtube_history_when_offline_desc">යෙදුම සවන් දීමේ වාර්තා මෙම උපාංගයේ සුරකියි. යෙදුම ක්‍රියාත්මකව තිබියදී නැවත සම්බන්ධ වූ පසු ඒවා යැවීමට යළි උත්සාහ කරයි. ඉතිහාසය සටහන් කිරීම නවතා ඇති විට වාදන සටහන් නොකරයි.</string>
     <string name="download_cancel_all">සියල්ල අවලංගු කරන්න</string>
@@ -2269,7 +2269,7 @@
     <string name="playlist_direction_descending">දිශාව: අවරෝහණ</string>
     <string name="uploaded_songs_empty_hint">ඔබ YouTube Music වෙත උඩුගත කරන ගීත මෙහි දිස් වේ.</string>
     <string name="equalizer_autoeq_unavailable">AutoEQ පැතිකඩ පූරණය කළ නොහැකි විය</string>
-    <string name="import_notification_failed">"%1$s" ආයාත කිරීම අසාර්ථකයි: %2$s</string>
+    <string name="import_notification_failed">“%1$s” ආයාත කිරීම අසාර්ථකයි: %2$s</string>
     <string name="change_folder">ෆෝල්ඩරය වෙනස් කරන්න</string>
     <string name="spotify_import_imported_all">ගීත %2$dක් සහිත Spotify ධාවන ලැයිස්තු %1$dක් ආයාත කළා.</string>
     <string name="tempo_pitch_presets">සුරැකි පෙරසැකසුම්</string>
@@ -2804,7 +2804,7 @@
     <string name="resume_on_bluetooth_connect">Bluetooth සම්බන්ධ වූ විට යළි අරඹන්න</string>
     <string name="resume_on_bluetooth_connect_desc">වාදකය ක්‍රියාත්මකව තිබියදී Bluetooth ශ්‍රව්‍ය උපාංගයක් සම්බන්ධ වූ විට තාවකාලිකව නතර කළ වාදනය යළි අරඹන්න.</string>
     <string name="replace_system_previous_with_like">පෙර එක වෙනුවට කැමතියි යොදන්න</string>
-    <string name="replace_system_previous_with_like_desc">Android ප්‍රධාන මාධ්‍ය පාලකවලට "කැමතියි" එක් කරන්න. "පෙර එක" අමතර ක්‍රියා වෙත මාරු වන අතර ඇතැම් උපාංගවල එය සැඟවිය හැක.</string>
+    <string name="replace_system_previous_with_like_desc">Android ප්‍රධාන මාධ්‍ය පාලකවලට “කැමතියි” එක් කරන්න. “පෙර එක” අමතර ක්‍රියා වෙත මාරු වන අතර ඇතැම් උපාංගවල එය සැඟවිය හැක.</string>
     <string name="cast_add_device_url">URL ලිපිනයෙන් උපාංගයක් එක් කරන්න</string>
     <string name="cast_keep_app_open">බාධාවකින් තොරව විකාශනය කිරීමට Metrolist විවෘතව තබන්න.</string>
     <string name="cast_background_expired">පසුබිම් විකාශනය අවසන් විය. නැවත සම්බන්ධ වී Metrolist විවෘතව තබන්න.</string>
@@ -3049,4 +3049,12 @@
     <string name="car_lights_send_now">දැන් වර්ණ යවන්න</string>
     <string name="car_lights_send_now_description">වත්මන් තේමා වර්ණ නැවත යවන්න</string>
     <string name="linux_audio_legacy_fallback">Metrolist Linux හි ශ්‍රව්‍ය සඳහා PipeWire භාවිත කරයි. PipeWire නොමැති බැවින් වාදනය සඳහා පැරණි ශ්‍රව්‍ය ප්‍රතිදානය භාවිත වේ. PulseAudio පරිශීලකයන්ට දිගටම සවන් දීමට හෝ PipeWire වෙත මාරු වීමට හැක.</string>
+    <plurals name="import_playlists_notice">
+        <item quantity="zero">جارٍ استيراد %1$s من %2$d قائمة تشغيل. سيجري الاستيراد في الخلفية وستتلقّى إشعارًا عند اكتماله.</item>
+        <item quantity="one">ධාවන ලැයිස්තු %2$dකින් %1$s ආයාත කරමින්. ආයාත කිරීම පසුබිමේ සිදු වන අතර අවසන් වූ විට ඔබට දැනුම් දෙනු ඇත.</item>
+        <item quantity="two">Uvažanje iz %2$d seznamov predvajanja: %1$s. Uvoz bo potekal v ozadju. Ko bo končan, boste prejeli obvestilo.</item>
+        <item quantity="few">Importuojama: %1$s iš %2$d grojaraščių. Importavimas vyks fone. Jam pasibaigus gausite pranešimą.</item>
+        <item quantity="many">A importar %1$s de %2$d listas de reprodução. A importação será feita em segundo plano e receberás uma notificação quando terminar.</item>
+        <item quantity="other">ධාවන ලැයිස්තු %2$dකින් %1$s ආයාත කරමින්. ආයාත කිරීම පසුබිමේ සිදු වන අතර අවසන් වූ විට ඔබට දැනුම් දෙනු ඇත.</item>
+    </plurals>
 </resources>
