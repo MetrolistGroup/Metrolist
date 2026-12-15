@@ -2,7 +2,6 @@ package com.metrolist.shared.youtube.playback
 
 import com.metrolist.innertubex.bodyAsTextLimited
 import com.metrolist.innertubex.extraction.PoTokenResult
-import com.metrolist.innertubex.extraction.TokenProvider
 import com.metrolist.innertubex.extraction.TokenProviderCapabilities
 import com.metrolist.innertubex.extraction.potoken.PoTokenException
 import com.metrolist.innertubex.extraction.strategy.PoTokenProviderKind
@@ -77,7 +76,7 @@ class DesktopTokenProvider internal constructor(
     private val nowMs: () -> Long = System::currentTimeMillis,
     private val preferSidecar: Boolean = false,
     elapsedMs: () -> Long = ::playbackElapsedMs,
-) : TokenProvider {
+) : RouteAwareTokenProvider {
     constructor() : this(createTokenHttpClient())
 
     constructor(
@@ -196,9 +195,16 @@ class DesktopTokenProvider internal constructor(
         videoId: String,
         visitorData: String,
         cookie: String?,
+    ): PoTokenResult? = getPoToken(videoId, visitorData, cookie, null)
+
+    override suspend fun getPoToken(
+        videoId: String,
+        visitorData: String,
+        cookie: String?,
+        acceptedKinds: Set<PoTokenProviderKind>?,
     ): PoTokenResult? {
         // A caller that saw webpage attestation may have picked a client that rejects sidecar tokens.
-        val requestedPageBound = activePageBoundRuntime != null
+        val requestedPageBound = acceptedKinds == null && activePageBoundRuntime != null
         return withContext(Dispatchers.IO) {
             mutex.withLock {
                 if (requestedPageBound && pageBoundDisabled) return@withLock null
@@ -207,12 +213,16 @@ class DesktopTokenProvider internal constructor(
                         .now()
                         .toEpochMilliseconds()
                 try {
-                    activePageBoundRuntime?.let { runtime ->
+                    val acceptsPageBound = acceptedKinds == null || PoTokenProviderKind.WEBPAGE_ATTESTATION in acceptedKinds
+                    activePageBoundRuntime?.takeIf { acceptsPageBound }?.let { runtime ->
                         return@withLock pageBoundToken(runtime, videoId, visitorData, cookie)
+                    }
+                    if (acceptedKinds != null && endpoint.providerKinds(externalProviderKinds).none { it in acceptedKinds }) {
+                        return@withLock null
                     }
                     cachedSidecarToken(videoId, visitorData, cookie)?.let { return@withLock it }
                     if (sidecarFailureCooldown.isCoolingDown(visitorData, cookie)) {
-                        return@withLock fallbackPageBoundRuntime?.let {
+                        return@withLock fallbackPageBoundRuntime?.takeIf { acceptsPageBound }?.let {
                             pageBoundFallbackActivated = true
                             pageBoundToken(it, videoId, visitorData, cookie)
                         }
@@ -224,7 +234,7 @@ class DesktopTokenProvider internal constructor(
                             YtLogger.w(TAG, "PO token sidecar unavailable, using the page-bound WebView again")
                             return@withLock null
                         }
-                        val fallback = fallbackPageBoundRuntime?.takeIf { preferSidecar && !pageBoundFallbackActivated }
+                        val fallback = fallbackPageBoundRuntime?.takeIf { acceptsPageBound && preferSidecar && !pageBoundFallbackActivated }
                         if (fallback == null) return@withLock null
                         pageBoundFallbackActivated = true
                         YtLogger.w(TAG, "PO token sidecar unavailable, falling back to the page-bound WebView")
