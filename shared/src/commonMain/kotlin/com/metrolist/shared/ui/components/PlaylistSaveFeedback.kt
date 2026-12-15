@@ -6,10 +6,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarData
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -107,7 +105,25 @@ fun PlaylistSnackbarHost(
     snackbar: @Composable (SnackbarData) -> Unit,
 ) {
     val notices by PlaylistSaves.notices.collectAsState()
-    // Keep unattended failures actionable without holding the app's snackbar queue.
+    // App notifications can be dismissed independently of running saves and failures.
+    val progress = notices.firstNotNullOfOrNull { it.progress }
+    if (hostState.currentSnackbarData == null && progress != null) {
+        key(progress) {
+            val completed by progress.completed.collectAsState()
+            val cancelled by progress.cancelled.collectAsState()
+            Box(modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
+                Snackbar(
+                    action = {
+                        TextButton(onClick = { progress.cancelled.value = true }, enabled = !cancelled) {
+                            Text(stringResource(Res.string.cancel), color = MaterialTheme.colorScheme.inversePrimary)
+                        }
+                    },
+                ) { Text(stringResource(Res.string.playlist_add_progress, completed, progress.total)) }
+            }
+        }
+        return
+    }
+
     val failure = notices.lastOrNull { it.error != null }
     if (failure == null || hostState.currentSnackbarData != null || notices.any { it.error == null }) {
         SnackbarHost(hostState, modifier, snackbar)
@@ -180,21 +196,9 @@ private fun PlaylistFailureSnackbar(
 @Composable
 fun PlaylistSaveFeedback(host: SnackbarHostState) {
     val notices by PlaylistSaves.notices.collectAsState()
-    val notice = notices.firstOrNull { it.error == null } ?: return
-    val progress = notice.progress
-    val completed = progress?.completed?.collectAsState()?.value
-    LaunchedEffect(host, notice, completed) {
+    val notice = notices.firstOrNull { it.error == null && it.progress == null } ?: return
+    LaunchedEffect(host, notice) {
         when {
-            progress != null -> {
-                val result =
-                    host.showSnackbar(
-                        getString(Res.string.playlist_add_progress, progress.completed.value, progress.total),
-                        actionLabel = getString(Res.string.cancel),
-                        duration = SnackbarDuration.Indefinite,
-                    )
-                if (result == SnackbarResult.ActionPerformed) progress.cancelled.value = true
-            }
-
             notice.pending -> {
                 host.showSnackbar(getString(Res.string.playlist_save_pending, notice.name))
             }
