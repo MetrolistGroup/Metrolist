@@ -133,6 +133,7 @@ import com.metrolist.shared.ui.screens.LibraryContentText
 import com.metrolist.shared.ui.screens.LibraryFilter
 import com.metrolist.shared.ui.screens.libraryAutoPlaylists
 import com.metrolist.shared.ui.screens.libraryContentText
+import com.metrolist.shared.ui.screens.localizedHiddenLibraryItem
 import com.metrolist.shared.ui.screens.rememberLibrarySearchScrollState
 import com.metrolist.shared.ui.theme.MdSpacing
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
@@ -463,7 +464,7 @@ fun LibraryScreen(
                 Column(Modifier.heightIn(max = 420.dp).verticalScrollWithDrag(rememberScrollState())) {
                     hiddenItems.forEach { item ->
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Text(item.title, modifier = Modifier.weight(1f))
+                            Text(localizedHiddenLibraryItem(item).title, modifier = Modifier.weight(1f))
                             TextButton(
                                 onClick = {
                                     HiddenLibraryItems.restore(item.key)
