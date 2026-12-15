@@ -682,7 +682,7 @@
     <string name="device_connect_discovered">Descoberto</string>
     <string name="device_has_no_microphone">Este dispositivo não possui um microfone.</string>
     <string name="discord_unknown_album">Álbum desconhecido</string>
-    <string name="disliked_song">Música marcada com "Não gostei"</string>
+    <string name="disliked_song">Música marcada com “Não gostei”</string>
     <string name="dislike_song">Não gostei</string>
     <string name="done">Pronto</string>
     <string name="download_not_found">Download não encontrado</string>
@@ -1290,7 +1290,7 @@
     <string name="sleep_label">Temporizador</string>
     <string name="unsubscribe">Cancelar inscrição</string>
     <string name="detail_available">Disponível</string>
-    <string name="dislike_this_song_on_youtube_music">Marcar esta música com "Não gostei" no YouTube Music</string>
+    <string name="dislike_this_song_on_youtube_music">Marcar esta música com “Não gostei” no YouTube Music</string>
     <string name="listen_together_how_it_works_body">Escute música em sincronia com seus amigos. O anfitrião controla a reprodução e os convidados seguem automaticamente.</string>
     <string name="listen_together_how_it_works_bullets">• Crie uma sala para se tornar o anfitrião\n• Compartilhe o código da sala com amigos\n• Convidados podem entrar usando o código da sala\n• Apenas o anfitrião pode controlar a reprodução</string>
     <string name="discord_disconnected">Desconectado</string>
@@ -1759,8 +1759,8 @@
     <string name="import_status_failed">Falha na importação</string>
     <string name="import_notification_channel_name">Importações de playlists</string>
     <string name="import_notification_channel_desc">Mostra o progresso e os resultados das importações de playlists</string>
-    <string name="import_notification_in_progress">Importando "%1$s"</string>
-    <string name="import_notification_success">Foram importadas %1$d músicas para "%2$s"</string>
+    <string name="import_notification_in_progress">Importando “%1$s”</string>
+    <string name="import_notification_success">Foram importadas %1$d músicas para “%2$s”</string>
     <plurals name="equalizer_profile_count">
         <item quantity="one">%1$d perfil</item>
         <item quantity="many">%1$d perfis</item>
@@ -1842,15 +1842,15 @@
     <string name="launching_external_login">Abrindo janela de login externa…</string>
     <string name="login_helper_not_found">Erro: auxiliar não encontrado nos recursos nem nos caminhos alternativos.</string>
     <string name="login_helper_failed">Falha no auxiliar: %1$s</string>
-    <string name="import_notification_partial">Foram importadas %1$d músicas para "%2$s" (%3$d não foram encontradas)</string>
-    <string name="import_notification_failed">Falha ao importar "%1$s": %2$s</string>
+    <string name="import_notification_partial">Foram importadas %1$d músicas para “%2$s” (%3$d não foram encontradas)</string>
+    <string name="import_notification_failed">Falha ao importar “%1$s”: %2$s</string>
     <string name="import_error_unsupported_link">Este link não é reconhecido ou não é compatível.</string>
     <string name="import_error_empty_playlist">A playlist não possui músicas importáveis.</string>
     <string name="import_error_load_failed">Falha ao carregar a playlist: %1$s</string>
     <string name="import_error_details_title">Detalhes e erros de importação</string>
     <string name="import_error_details_summary">Não foi possível carregar ou identificar %1$d faixas:</string>
     <string name="import_duplicate_playlist_title">Playlist já existe</string>
-    <string name="import_duplicate_playlist_message">Já existe uma playlist chamada "%1$s" com %2$d músicas. Importar mesmo assim?</string>
+    <string name="import_duplicate_playlist_message">Já existe uma playlist chamada “%1$s” com %2$d músicas. Importar mesmo assim?</string>
     <string name="import_duplicate_playlist_import_anyway">Importar mesmo assim</string>
     <string name="import_action_start">Iniciar importação</string>
     <string name="import_action_choose_file">Escolher arquivo</string>
@@ -1947,7 +1947,7 @@
     <string name="ai_test_detection_result">Detecção: precisa de tradução = %1$s</string>
     <string name="ai_test_translation_result">Tradução de exemplo: %1$s</string>
     <string name="openrouter_signed_in_description">Logado. O aplicativo ignora sua chave de API enquanto você permanecer logado.</string>
-    <string name="export_as_format">Exportar como "%1$s"</string>
+    <string name="export_as_format">Exportar como “%1$s”</string>
     <string name="exporting_collection">Exportando %1$s</string>
     <string name="device_connect_pair_hint">Para emparelhar um novo dispositivo, abra Integrações em Configurações.</string>
     <string name="playlist_order_original">Ordem da playlist</string>
@@ -1992,7 +1992,7 @@
     <string name="delete_upload">Excluir envio</string>
     <string name="delete_upload_question">Excluir este envio do YouTube Music?</string>
     <string name="like_all">Curtir tudo</string>
-    <string name="dislike_all">Marcar tudo com "Não gostei"</string>
+    <string name="dislike_all">Marcar tudo com “Não gostei”</string>
     <string name="downloads_empty">Não há nenhum download em progresso</string>
     <string name="downloads_empty_hint">As músicas que você salvar para ouvir offline aparecerão aqui durante o download.</string>
     <string name="edit_playlist_cover">Editar capa da playlist</string>
@@ -2165,7 +2165,7 @@
     <string name="remove_all_downloads">Remover todos os downloads</string>
     <string name="disable_animated_artwork_on_mobile_data">Desativar artes animadas nos dados móveis</string>
     <string name="disable_animated_artwork_on_mobile_data_desc">Mostra arte estática nos dados móveis, mesmo quando as animações estiverem no cache</string>
-    <string name="hide_recent_searches">Ocultar "Das pesquisas recentes"</string>
+    <string name="hide_recent_searches">Ocultar “Das pesquisas recentes”</string>
     <string name="credits_multiplatform_developer">Desenvolvedor multiplataforma</string>
     <string name="credits_collaborators_section">Colaboradores</string>
     <string name="credits_leads_section">Líderes</string>
@@ -2707,7 +2707,7 @@
     <string name="library_albums_liked_empty">Nenhum álbum curtido. Selecione Biblioteca para ver álbuns das músicas da sua biblioteca.</string>
     <string name="legacy_shuffle_desc">O modo aleatório clássico coloca a música atual em primeiro lugar e também inclui faixas já reproduzidas na ordem aleatória. Desative para misturar apenas as próximas músicas. Faixas marcadas como auto-mix ou recomendações mantêm sua ordem em ambos os modos.</string>
     <string name="upload_date">Data de upload</string>
-    <string name="dislikes">Marcações de "Não gostei" (estimativa do Return YouTube Dislike)</string>
+    <string name="dislikes">Marcações de “Não gostei” (estimativa do Return YouTube Dislike)</string>
     <string name="resume_on_bluetooth_connect">Retomar ao conectar via Bluetooth</string>
     <string name="lyrics_always_show_background_lines">Sempre mostrar vocais de apoio</string>
     <string name="lyrics_always_show_background_lines_description">Manter vocais de apoio visíveis quando a linha principal estiver inativa</string>
@@ -2940,4 +2940,12 @@
     <string name="metroeq_peak_reduction">Proteção contra picos: %1$s dB</string>
     <string name="artist_about_title">Sobre</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
+    <plurals name="import_playlists_notice">
+        <item quantity="zero">جارٍ استيراد %1$s من %2$d قائمة تشغيل. سيجري الاستيراد في الخلفية وستتلقّى إشعارًا عند اكتماله.</item>
+        <item quantity="one">Importando %1$s de %2$d playlist. A importação será feita em segundo plano e você receberá uma notificação quando terminar.</item>
+        <item quantity="two">جارٍ استيراد %1$s من قائمتَي تشغيل. سيجري الاستيراد في الخلفية وستتلقّى إشعارًا عند اكتماله.</item>
+        <item quantity="few">Uvoz: %1$s s %2$d playliste. Uvoz će se odvijati u pozadini. Primit ćete obavijest kad završi.</item>
+        <item quantity="many">Importando %1$s de %2$d playlists. A importação será feita em segundo plano e você receberá uma notificação quando terminar.</item>
+        <item quantity="other">Importando %1$s de %2$d playlists. A importação será feita em segundo plano e você receberá uma notificação quando terminar.</item>
+    </plurals>
 </resources>
