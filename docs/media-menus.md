@@ -67,7 +67,7 @@ Saving a cover change on an editable YouTube Music playlist asks whether to appl
 
 Collection margins are 16 dp in single-column layouts and 24 dp at the outer edges of the wide layout. Background loading stays top-centered without shifting the header or tracks.
 
-The Add to playlist chooser defaults to Library order, following the Playlists filter's sort and direction, including manual order and play time. Manual follows the saved library positions without reversing them. A saved picker sort overrides the default until the user chooses Library order.
+The Add to playlist chooser searches playlist titles. It lists selectable playlists before read-only playlists. Within each group, playlists that contain all selected songs come first. Ties follow the picker sort. Library order, the default, follows the Playlists filter's sort and direction, including play time. Manual order never reverses saved positions. A saved picker sort overrides the default until the user chooses Library order.
 
 While signed out, the chooser also lists saved YouTube playlists after the selectable ones, greyed out and never selectable, so it can show which of them already contain the song. Their membership loads separately and never delays the dialog; a failed lookup shows no highlight.
 
