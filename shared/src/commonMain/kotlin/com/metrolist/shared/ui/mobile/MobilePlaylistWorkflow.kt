@@ -92,6 +92,7 @@ internal class MobilePlaylistWorkflow(
         if (busy) return
         creating = false
         name.clearText()
+        if (failedIds.isNotEmpty()) failed = true
     }
 
     fun showContainingPlaylists(playlists: List<PlaylistEntity>) {
@@ -176,13 +177,13 @@ internal class MobilePlaylistWorkflow(
     }
 
     private suspend fun finishSelected(applyRemovals: Boolean) {
-        failedIds = emptySet()
-        failed = false
+        if (applyRemovals) failedIds = emptySet()
+        failed = failedIds.isNotEmpty()
         try {
             val destinations = selectedPlaylists.map { PlaylistDestination(it.id, it.name, it.isLocal || it.browseId == null) }
             val submit = save.prepare(destinations, songs, prompt::choose)
             if (applyRemovals) removeDeselected()
-            if (failedIds.isEmpty()) {
+            if (!applyRemovals || failedIds.isEmpty()) {
                 if (destinations.isNotEmpty()) submit()
                 selectedPlaylists = emptyList()
                 if (removals.isEmpty()) songs = emptyList()
