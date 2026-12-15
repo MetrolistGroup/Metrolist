@@ -423,7 +423,7 @@
     <string name="uploaded_playlist_name">Uppladdade</string>
     <string name="prompt_continue_playback">Fråga innan uppspelningen fortsätter</string>
     <string name="continue_playback_title">Fortsätta uppspelningen?</string>
-    <string name="continue_playback_message">Fortsätta uppspelningen av "%1$s"?</string>
+    <string name="continue_playback_message">Fortsätta uppspelningen av ”%1$s”?</string>
     <string name="yes">Ja</string>
     <string name="no">Nej</string>
     <string name="voice_search">Röstsökning</string>
@@ -2830,7 +2830,7 @@
         <item quantity="other">Importera spellistor</item>
     </plurals>
     <plurals name="import_playlists_notice">
-        <item quantity="one">Importerar %1$s från en spellista. Importen körs i bakgrunden och du får en avisering när den är klar.</item>
+        <item quantity="one">Importerar %1$s från %2$d spellista. Importen körs i bakgrunden och du får en avisering när den är klar.</item>
         <item quantity="two">ייבוא %1$s מ־%2$d פלייליסטים. הייבוא יתבצע ברקע ובסיומו תתקבל התראה.</item>
         <item quantity="few">Prebieha import z %2$d playlistov (%1$s). Import prebehne na pozadí a po jeho dokončení dostanete upozornenie.</item>
         <item quantity="many">Metrolist importará %1$s de %2$d listas de reproducción en segundo plano. Recibirás una notificación al finalizar.</item>
