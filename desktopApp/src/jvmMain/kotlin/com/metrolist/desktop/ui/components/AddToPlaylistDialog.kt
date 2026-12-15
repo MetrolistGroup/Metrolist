@@ -137,11 +137,6 @@ fun AddToPlaylistDialog() {
         }
     }
 
-    fun onAdded(playlistName: String) {
-        PlayerState.dismissAddToPlaylist()
-        notifyAdded(playlistName)
-    }
-
     val membership =
         playlists
             .filter { it.id.removePrefix("VL") in PlayerState.userPlaylistMembership && it.id !in removedIds }
@@ -331,8 +326,15 @@ fun AddToPlaylistDialog() {
                     PlayerState.addToPlaylist(id, songs) { result ->
                         addInProgress = false
                         result
-                            .onSuccess { onAdded(name) }
-                            .onFailure {
+                            .onSuccess {
+                                notifyAdded(name)
+                                creating = false
+                                name = ""
+                                createdPlaylistId = null
+                                additionStopped = null
+                                addErrorPlaylist = null
+                                if (deselectedIds.isEmpty()) dismiss()
+                            }.onFailure {
                                 creating = false
                                 additionStopped = it as? PlaylistAdditionStopped
                                 addErrorPlaylist = name
