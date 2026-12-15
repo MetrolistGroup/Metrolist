@@ -3147,6 +3147,11 @@ class MusicService :
                             _repeatMode.value,
                             AndroidListenTogetherManager.isGuestPlaybackLocked,
                             hasPlaylistContinuation = queueCoordinator.playlistPage?.hasMore == true,
+                            podcastSeekActive =
+                                currentSong.canSeekPodcast(
+                                    Settings.shared.podcastSeekOnSkip,
+                                    player.currentPlaybackResource.value?.isLive == true,
+                                ),
                         ),
                     canLike = currentSong != null,
                     playbackRequested = playbackRequested,

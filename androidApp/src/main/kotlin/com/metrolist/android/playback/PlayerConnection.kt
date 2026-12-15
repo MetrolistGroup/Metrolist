@@ -1324,7 +1324,10 @@ class PlayerConnection(
     }
 
     override fun skipToNext() {
-        if (AndroidListenTogetherManager.isGuestPlaybackLocked || seekOnPodcastPress(forward = true)) return
+        if (AndroidListenTogetherManager.isGuestPlaybackLocked) return
+        // A cold start (e.g. from the widget) only knows whether this is a podcast once the service restores its queue.
+        if (deferUntilConnected { skipToNext() }) return
+        if (seekOnPodcastPress(forward = true)) return
         skipToNextTrack()
     }
 
@@ -1358,7 +1361,9 @@ class PlayerConnection(
     }
 
     override fun skipToPrevious() {
-        if (AndroidListenTogetherManager.isGuestPlaybackLocked || seekOnPodcastPress(forward = false)) return
+        if (AndroidListenTogetherManager.isGuestPlaybackLocked) return
+        if (deferUntilConnected { skipToPrevious() }) return
+        if (seekOnPodcastPress(forward = false)) return
         skipToPreviousTrack()
     }
 
@@ -1400,7 +1405,8 @@ class PlayerConnection(
     }
 
     private fun seekOnPodcastPress(forward: Boolean): Boolean {
-        val song = _currentSong.value ?: return false
+        // Read the service player directly: right after binding, _currentSong may not have caught up yet.
+        val song = musicService?.player?.currentSong?.value ?: _currentSong.value ?: return false
         if (!song.canSeekPodcast(Settings.shared.podcastSeekOnSkip, _currentPlaybackResource.value?.isLive == true)) return false
         if (!podcastPresses.shouldSeek(song.id, forward)) return false
         val current = if (_castState.value.isConnected) _currentPosition.value else currentPositionMs()
