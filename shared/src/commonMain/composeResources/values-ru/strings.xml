@@ -918,7 +918,7 @@
     <string name="suggested_to_host">Предложено хосту</string>
     <string name="suggestions">Предложения</string>
     <string name="title">Название</string>
-    <string name="token_login">Токен авторизации</string>
+    <string name="token_login">Вход по токену</string>
     <string name="top_results">Лучшие результаты</string>
     <string name="total_listening">Всего прослушиваний</string>
     <string name="total_time_listening">Общее время прослушивания</string>
@@ -2986,4 +2986,5 @@
     <string name="refresh_rate_144">144 Гц</string>
     <string name="refresh_rate_165">165 Гц</string>
     <string name="refresh_rate_185">185 Гц</string>
+    <string name="login_webview2_unavailable">Не удалось открыть окно входа, поскольку Microsoft Edge WebView2 не установлен или заблокирован на этом компьютере. Войдите с помощью токена.</string>
 </resources>
