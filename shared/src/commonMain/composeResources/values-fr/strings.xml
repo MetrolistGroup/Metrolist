@@ -2144,7 +2144,7 @@
     <string name="lyrics_plus_lighter_desc">Éclaire les paroles avec l'effet plus-lighter si l'arrière-plan "Fluide" est activé</string>
     <string name="privacy_diagnostics">Diagnostics</string>
     <string name="foreign_import_title">Importer depuis une autre application</string>
-    <string name="foreign_import_desc">Importer vos titres favoris, playlists et historique d'écoute depuis une sauvegarde InnerTune, OuterTune, ViMusiv, RiMusic, Kreate, SimpMusic ou Prism. Votre bibliothèque actuelle est conservée.</string>
+    <string name="foreign_import_desc">Fusionnez vos titres favoris, vos playlists et votre historique d'écoute avec ceux d'ArchiveTune, VIVI Music, InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic, Prism et d'autres applications compatibles. Importez votre historique d'écoute depuis BitChord ou des sauvegardes Replay JSON compatibles.</string>
     <string name="foreign_import_success">%1$d titres, %2$d favoris, %3$d playlists et %4$d écoutes importés</string>
     <string name="foreign_import_unsupported">La sauvegarde ne provient pas d'une application supportée.</string>
     <string name="foreign_import_failed">Échec de l'importation : %1$s</string>
@@ -2725,4 +2725,5 @@
     <string name="widget_expressive_player">Lecteur expressif</string>
     <string name="wrapped_soundtrack">Bande-son</string>
     <string name="wrapped_artist_mix">Votre mix d'artistes</string>
+    <string name="login_webview2_unavailable">La fenêtre de connexion ne peut pas s'ouvrir, car Microsoft Edge WebView2 est absent ou bloqué sur cet ordinateur. Connectez-vous à l'aide d'un jeton.</string>
 </resources>
