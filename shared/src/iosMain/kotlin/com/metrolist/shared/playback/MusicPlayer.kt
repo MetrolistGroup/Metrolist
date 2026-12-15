@@ -653,7 +653,10 @@ class MusicPlayer internal constructor(
             snapshotFlow { Triple(Settings.shared.crossfadeEnabled, Settings.shared.crossfadeDuration, Settings.shared.crossfadeGapless) }
                 .distinctUntilChanged()
                 .collect { (enabled, _, _) ->
-                    if (!enabled) cancelActiveCrossfade()
+                    if (!enabled) {
+                        cancelActiveCrossfade()
+                        cancelBridgeHead()
+                    }
                     sampleChanges.trySend(Unit)
                 }
         }
@@ -1124,7 +1127,7 @@ class MusicPlayer internal constructor(
 
         discardCrossfadeBridge()
         // The new item does not hold the previous song's tail.
-        finishBridgeOverlap()
+        finishBridgeOverlap(currentPositionMs())
         if (!preservePlaybackInstance) {
             finishFadeOut()
             silenceAnalysisJob?.cancel()
@@ -1561,7 +1564,7 @@ class MusicPlayer internal constructor(
         isQueueTransitionPending = false
         wasPlayingBeforeInterruption = false
         pendingInterruptionRecovery = false
-        finishBridgeOverlap()
+        finishBridgeOverlap(currentPositionMs())
         cancelPreparedPlayback()
         silenceAnalysisJob?.cancel()
         silenceAnalysisJob = null
@@ -1833,6 +1836,14 @@ class MusicPlayer internal constructor(
 
     internal fun cancelCrossfadeTransition() {
         cancelPreparedPlayback()
+        cancelBridgeHead()
+    }
+
+    // Drops the previous song's tail from a bridge's mixed start, as cancelling a two-player fade stops its tail.
+    private fun cancelBridgeHead() {
+        val positionMs = currentPositionMs()
+        finishBridgeOverlap(positionMs)
+        val _ = reloadBridgeHead(positionMs)
     }
 
     // Skipping during a fade finishes it quickly and keeps the incoming track playing instead of restarting it.
