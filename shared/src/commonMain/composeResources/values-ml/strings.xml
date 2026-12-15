@@ -954,7 +954,7 @@
     <string name="youtube_session_expired_title">നിങ്ങൾ ലോഗ് ഔട്ട് ആയിരിക്കാം</string>
     <string name="lastfm_connect_account">നിങ്ങളുടെ Last.fm അക്കൗണ്ട് ബന്ധിപ്പിക്കുക</string>
     <string name="lyrics_plus_lighter_desc">ഒഴുകുന്ന പശ്ചാത്തലങ്ങളിൽ പ്ലസ് ലൈറ്റർ ബ്ലെൻഡിങ് ഉപയോഗിച്ച് പാട്ടുവരികളുടെ തെളിച്ചം കൂട്ടുക</string>
-    <string name="export_as_format">"%1$s" ആയി കയറ്റുമതി ചെയ്യുക</string>
+    <string name="export_as_format">“%1$s” ആയി കയറ്റുമതി ചെയ്യുക</string>
     <string name="statistics_share">കേൾവിയുടെ സ്ഥിതിവിവരക്കണക്കുകൾ പങ്കിടുക</string>
     <string name="recognition_no_match_message">ഈ പാട്ട് തിരിച്ചറിയാനായില്ല.</string>
     <string name="backup_restore_import_desc">Metrolist ബാക്കപ്പ് പുനഃസ്ഥാപിക്കുക. പൂർത്തിയായാൽ ആപ്പ് പുനരാരംഭിക്കും.</string>
@@ -1132,7 +1132,7 @@
     <string name="spotify_import_canceled">%2$d പ്ലേലിസ്റ്റുകളിൽ %1$d എണ്ണം കഴിഞ്ഞ് Spotify ഇറക്കുമതി റദ്ദാക്കി.</string>
     <string name="hide_non_musical_videos_desc">ഔദ്യോഗിക സംഗീത വീഡിയോകൾ നിലനിർത്തി വ്ലോഗുകളും ട്രെയിലറുകളും പോലുള്ള മറ്റ് വീഡിയോകൾ മറയ്ക്കുക</string>
     <string name="clear_recent_from_searches_question">സമീപകാല തിരയലുകളിലെ പാട്ടുകൾ മായ്ക്കണോ?</string>
-    <string name="import_notification_partial">"%2$s" എന്നതിലേക്ക് %1$d പാട്ടുകൾ ഇറക്കുമതി ചെയ്തു (%3$d എണ്ണം കണ്ടെത്തിയില്ല)</string>
+    <string name="import_notification_partial">“%2$s” എന്നതിലേക്ക് %1$d പാട്ടുകൾ ഇറക്കുമതി ചെയ്തു (%3$d എണ്ണം കണ്ടെത്തിയില്ല)</string>
     <string name="video_stats_mv_source">സംഗീത വീഡിയോ ഉറവിടം</string>
     <string name="tap_to_play">Metrolist തുറക്കാൻ ടാപ്പ് ചെയ്യുക</string>
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">സംഗീത വീഡിയോകളുടെ ഡിഫോൾട്ട് മിഴിവ്</string>
@@ -1152,7 +1152,7 @@
     <string name="menu_select_all">എല്ലാം തിരഞ്ഞെടുക്കുക</string>
     <string name="enable_landscape_scaling">ലാൻഡ്സ്കേപ്പ് സ്കെയിലിങ്</string>
     <string name="listen_together_pending_suggestions">തീരുമാനമാകാത്ത നിർദേശങ്ങൾ</string>
-    <string name="import_duplicate_playlist_message">"%1$s" എന്ന പേരിൽ %2$d പാട്ടുകളുള്ള പ്ലേലിസ്റ്റ് നിലവിലുണ്ട്. എന്നാലും ഇറക്കുമതി ചെയ്യണോ?</string>
+    <string name="import_duplicate_playlist_message">“%1$s” എന്ന പേരിൽ %2$d പാട്ടുകളുള്ള പ്ലേലിസ്റ്റ് നിലവിലുണ്ട്. എന്നാലും ഇറക്കുമതി ചെയ്യണോ?</string>
     <string name="devtools_render_backend_auto">സ്വയമേവ</string>
     <string name="ai_prompt_line_count_description">നിർബന്ധമില്ല. നൽകിയ വരികളുടെ കൃത്യമായ എണ്ണം പ്രോംപ്റ്റിൽ ഉൾപ്പെടുത്താൻ {lineCount} ഉപയോഗിക്കുക.</string>
     <string name="language_belarusian">ബെലാറൂഷ്യൻ</string>
@@ -1481,7 +1481,7 @@
     <string name="animated_gradient">ആനിമേറ്റഡ് ഗ്രേഡിയന്റ്</string>
     <string name="settings_palette_style_summary">സൃഷ്ടിച്ച തീം നിറങ്ങൾ ആപ്പ് സംയോജിപ്പിക്കുന്ന രീതി മാറ്റുക</string>
     <string name="statistics_overview">അവലോകനം</string>
-    <string name="import_notification_success">"%2$s" എന്നതിലേക്ക് %1$d പാട്ടുകൾ ഇറക്കുമതി ചെയ്തു</string>
+    <string name="import_notification_success">“%2$s” എന്നതിലേക്ക് %1$d പാട്ടുകൾ ഇറക്കുമതി ചെയ്തു</string>
     <string name="clear_image_cache_dialog">കാഷിലുള്ള എല്ലാ ചിത്രങ്ങളും മായ്ക്കണോ?</string>
     <string name="hidden_playlists_empty_desc">ലൈബ്രറി സ്ക്രീനിൽ നിങ്ങൾ മറയ്ക്കുന്ന ഇനങ്ങൾ ഇവിടെ കാണാം</string>
     <string name="pause_music_when_media_is_muted">മീഡിയ ശബ്ദം ഓഫാക്കുമ്പോൾ താൽക്കാലികമായി നിർത്തുക</string>
@@ -1993,7 +1993,7 @@
     <string name="ai_translation_failed_credit">AI വിവർത്തനം പരാജയപ്പെട്ടു: അക്കൗണ്ടിന്റെയോ കീയുടെയോ ക്രെഡിറ്റ് പരിധി</string>
     <string name="more_lyrics_options">പാട്ടുവരികൾക്കുള്ള കൂടുതൽ ഓപ്ഷനുകൾ</string>
     <string name="ai_translation_failed_rate">AI വിവർത്തനം പരാജയപ്പെട്ടു: അഭ്യർഥനകളുടെ പരിധിയിലെത്തി</string>
-    <string name="import_notification_in_progress">"%1$s" ഇറക്കുമതി ചെയ്യുന്നു</string>
+    <string name="import_notification_in_progress">“%1$s” ഇറക്കുമതി ചെയ്യുന്നു</string>
     <string name="artist_refresh">കലാകാരന്റെ വിവരങ്ങൾ പുതുക്കുക</string>
     <string name="join_room">റൂമിൽ ചേരുക</string>
     <string name="clear_search">തിരയൽ മായ്ക്കുക</string>
@@ -2096,7 +2096,7 @@
     <string name="enter_focus_mode">ഫോക്കസ് മോഡിലേക്ക് മാറുക</string>
     <string name="listenbrainz_connected_as">%1$s ആയി ബന്ധിപ്പിച്ചു</string>
     <string name="import_spotify_account_playlists">Spotify ലൈബ്രറിയിൽ നിന്ന് തിരഞ്ഞെടുക്കുക</string>
-    <string name="continue_playback_message">"%1$s" പ്ലേ ചെയ്യുന്നത് തുടരണോ?</string>
+    <string name="continue_playback_message">“%1$s” പ്ലേ ചെയ്യുന്നത് തുടരണോ?</string>
     <string name="more_options">കൂടുതൽ ഓപ്ഷനുകൾ</string>
     <string name="spotify_choose_playlists_supporting">Metrolist-ലേക്ക് ഇറക്കുമതി ചെയ്യേണ്ട പ്ലേലിസ്റ്റുകൾ തിരഞ്ഞെടുക്കുക.</string>
     <string name="media_details">മീഡിയ വിശദാംശങ്ങൾ</string>
@@ -2297,7 +2297,7 @@
     <string name="playlist_direction_descending">ക്രമം: അവരോഹണം</string>
     <string name="uploaded_songs_empty_hint">നിങ്ങൾ YouTube Music-ലേക്ക് അപ്‌ലോഡ് ചെയ്യുന്ന പാട്ടുകൾ ഇവിടെ കാണാം.</string>
     <string name="equalizer_autoeq_unavailable">AutoEQ പ്രൊഫൈലുകൾ ലോഡ് ചെയ്യാനായില്ല</string>
-    <string name="import_notification_failed">"%1$s" ഇറക്കുമതി ചെയ്യാനായില്ല: %2$s</string>
+    <string name="import_notification_failed">“%1$s” ഇറക്കുമതി ചെയ്യാനായില്ല: %2$s</string>
     <string name="change_folder">ഫോൾഡർ മാറ്റുക</string>
     <string name="spotify_import_imported_all">%2$d പാട്ടുകളുള്ള %1$d Spotify പ്ലേലിസ്റ്റുകൾ ഇറക്കുമതി ചെയ്തു.</string>
     <string name="tempo_pitch_presets">സേവ് ചെയ്ത പ്രീസെറ്റുകൾ</string>
@@ -2941,7 +2941,7 @@
         <item quantity="other">പ്ലേലിസ്റ്റുകൾ ഇറക്കുമതി ചെയ്യുക</item>
     </plurals>
     <plurals name="import_playlists_notice">
-        <item quantity="one">ഒരു പ്ലേലിസ്റ്റിൽ നിന്ന് %1$s ഇറക്കുമതി ചെയ്യുന്നു. ഇറക്കുമതി പശ്ചാത്തലത്തിൽ നടക്കും. പൂർത്തിയായാൽ അറിയിക്കും.</item>
+        <item quantity="one">%2$d പ്ലേലിസ്റ്റിൽ നിന്ന് %1$s ഇറക്കുമതി ചെയ്യുന്നു. ഇറക്കുമതി പശ്ചാത്തലത്തിൽ നടക്കും. പൂർത്തിയായാൽ അറിയിക്കും.</item>
         <item quantity="two">ייבוא %1$s מ־%2$d פלייליסטים. הייבוא יתבצע ברקע ובסיומו תתקבל התראה.</item>
         <item quantity="few">Prebieha import z %2$d playlistov (%1$s). Import prebehne na pozadí a po jeho dokončení dostanete upozornenie.</item>
         <item quantity="many">Metrolist importará %1$s de %2$d listas de reproducción en segundo plano. Recibirás una notificación al finalizar.</item>
