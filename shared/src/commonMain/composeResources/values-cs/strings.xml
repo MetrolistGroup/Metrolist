@@ -2413,7 +2413,7 @@
         <item quantity="other">Zkontrolovat %1$s playlisty</item>
     </plurals>
     <plurals name="import_playlists_notice">
-        <item quantity="one">Importuji %1$s z jednoho playlistu. Import poběží na pozadí a po dokončení vás upozorní.</item>
+        <item quantity="one">Importuji %1$s z %2$d playlistu. Import poběží na pozadí a po dokončení vás upozorní.</item>
         <item quantity="few">Importuji %1$s z %2$d playlistů. Import poběží na pozadí a po dokončení vás upozorní.</item>
         <item quantity="many">Importuji %1$s z %2$d playlistů. Import poběží na pozadí a po dokončení vás upozorní.</item>
         <item quantity="other">Importuji %1$s z %2$d playlistů. Import poběží na pozadí a po dokončení vás upozorní.</item>
