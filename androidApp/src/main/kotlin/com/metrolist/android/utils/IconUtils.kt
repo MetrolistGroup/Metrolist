@@ -20,11 +20,11 @@ import com.metrolist.shared.generated.resources.app_icon_haze_light
 import com.metrolist.shared.generated.resources.app_icon_leap_dark
 import com.metrolist.shared.generated.resources.app_icon_leap_light
 import com.metrolist.shared.generated.resources.app_icon_metromallow
-import com.metrolist.shared.generated.resources.app_icon_neon_cyber
-import com.metrolist.shared.generated.resources.app_icon_neon_pulse
 import com.metrolist.shared.generated.resources.app_icon_neural_aero
 import com.metrolist.shared.generated.resources.app_icon_neural_synth
 import com.metrolist.shared.generated.resources.app_icon_original
+import com.metrolist.shared.generated.resources.app_icon_pride_aurora
+import com.metrolist.shared.generated.resources.app_icon_pride_spectrum
 import com.metrolist.shared.generated.resources.app_icon_static
 import com.metrolist.shared.generated.resources.app_icon_train_black
 import com.metrolist.shared.generated.resources.app_icon_train_white
@@ -102,15 +102,17 @@ enum class AppIcon(
         labelRes = Res.string.app_icon_neural_synth,
         previewRes = R.drawable.app_icon_neural_synth_foreground,
     ),
-    NEON_PULSE(
-        aliasName = "MainActivityNeonPulse",
-        labelRes = Res.string.app_icon_neon_pulse,
-        previewRes = R.drawable.app_icon_neon_pulse_foreground,
+    PRIDE_SPECIAL(
+        aliasName = "MainActivityPrideSpecial",
+        labelRes = Res.string.app_icon_pride_aurora,
+        previewRes = R.drawable.app_icon_pride_special_foreground,
+        previewBackgroundRes = R.drawable.app_icon_pride_special_background,
     ),
-    NEON_CYBER(
-        aliasName = "MainActivityNeonCyber",
-        labelRes = Res.string.app_icon_neon_cyber,
-        previewRes = R.drawable.app_icon_neon_cyber_foreground,
+    PRIDE_SPECTRUM(
+        aliasName = "MainActivityPrideSpectrum",
+        labelRes = Res.string.app_icon_pride_spectrum,
+        previewRes = R.drawable.app_icon_pride_spectrum_foreground,
+        previewBackgroundRes = R.drawable.app_icon_pride_spectrum_background,
     ),
     STATIC(
         aliasName = "MainActivityKayeStatic",
