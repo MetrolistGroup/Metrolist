@@ -231,7 +231,6 @@ import com.metrolist.shared.ui.components.PlayerPrimaryControls
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.SleepTimerDialog
 import com.metrolist.shared.ui.components.TopRoundedSurfaceShape
-import com.metrolist.shared.ui.components.VintageAudioVideoModeSwitcher
 import com.metrolist.shared.ui.components.VintageClassicActionButtons
 import com.metrolist.shared.ui.components.VintageClassicBottomBar
 import com.metrolist.shared.ui.components.VintageClassicControls
@@ -2004,26 +2003,6 @@ fun PlayerScreen(
                                                             playerControlContentColor()
                                                         }
 
-                                                    if (showVideoButton && playerType == PlayerType.CLASSIC) {
-                                                        VintageAudioVideoModeSwitcher(
-                                                            songDescription = songText,
-                                                            videoDescription = videoText,
-                                                            isVideoActive = isVideoActive,
-                                                            isResolving = isVideoResolving,
-                                                            darkBackdrop = usesDarkBackdropPalette,
-                                                            containerColor = topActionContainerColor,
-                                                            contentColor = topActionContentColor,
-                                                            onSongClick = {
-                                                                hapticManager.perform(HapticEvent.PRESS)
-                                                                playerConnection?.setVideoMode(false)
-                                                            },
-                                                            onVideoClick = {
-                                                                hapticManager.perform(HapticEvent.PRESS)
-                                                                playerConnection?.setVideoMode(true)
-                                                            },
-                                                        )
-                                                    }
-
                                                     if (showVideoButton && playerType != PlayerType.CLASSIC) {
                                                         ButtonGroup(
                                                             overflowIndicator = { menuState ->
@@ -2208,10 +2187,12 @@ fun PlayerScreen(
                                                         }
                                                     }
 
-                                                    if (!showVideoButton && playerType == PlayerType.CLASSIC) {
+                                                    // Spotify keeps "Now playing" and the source in the middle; the video toggle sits on the right.
+                                                    if (playerType == PlayerType.CLASSIC) {
                                                         Column(
                                                             horizontalAlignment = Alignment.CenterHorizontally,
-                                                            modifier = Modifier.align(Alignment.Center).padding(horizontal = 52.dp),
+                                                            // Room for the collapse button on the left and up to two buttons on the right.
+                                                            modifier = Modifier.align(Alignment.Center).padding(horizontal = 92.dp),
                                                         ) {
                                                             Text(
                                                                 text = stringResource(Res.string.now_playing),
@@ -2271,6 +2252,33 @@ fun PlayerScreen(
                                                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                                                         verticalAlignment = Alignment.CenterVertically,
                                                     ) {
+                                                        if (showVideoButton && playerType == PlayerType.CLASSIC) {
+                                                            FilledIconButton(
+                                                                onClick = {
+                                                                    hapticManager.perform(HapticEvent.PRESS)
+                                                                    playerConnection?.setVideoMode(!isVideoActive)
+                                                                },
+                                                                enabled = !isVideoResolving,
+                                                                shapes = IconButtonDefaults.shapes(shape = CircleShape),
+                                                                colors =
+                                                                    IconButtonDefaults.filledIconButtonColors(
+                                                                        containerColor = topActionContainerColor,
+                                                                        contentColor = topActionContentColor,
+                                                                    ),
+                                                                modifier = Modifier.size(36.dp),
+                                                            ) {
+                                                                Icon(
+                                                                    imageVector =
+                                                                        if (isVideoActive) {
+                                                                            MetrolistIcons.Filled.Headphones
+                                                                        } else {
+                                                                            MetrolistIcons.Outlined.SmartDisplay
+                                                                        },
+                                                                    contentDescription = if (isVideoActive) songText else videoText,
+                                                                    modifier = Modifier.size(20.dp),
+                                                                )
+                                                            }
+                                                        }
                                                         if (!isTv && !isListenTogetherGuest && platform.supportsCasting &&
                                                             Settings.shared.isPlayerCastButtonVisible
                                                         ) {
