@@ -46,7 +46,10 @@ import kotlin.math.roundToInt
 
 internal const val IOS_CROSSFADE_BRIDGE_SAMPLE_RATE = 48_000
 private const val BRIDGE_CHANNELS = 2
-private const val BRIDGE_BYTES_PER_FRAME = BRIDGE_CHANNELS * Short.SIZE_BYTES
+private const val BRIDGE_BYTES_PER_FRAME = BRIDGE_CHANNELS * Float.SIZE_BYTES
+
+// WAVE_FORMAT_IEEE_FLOAT: the mix can exceed full scale, and the audio tap's preamp may still bring it back down.
+private const val BRIDGE_WAV_FORMAT_FLOAT = 3L
 private const val BRIDGE_FILE_PREFIX = "crossfade-"
 private const val BRIDGE_FREE_SPACE_RESERVE_BYTES = 512L * 1024L * 1024L
 
@@ -90,7 +93,7 @@ internal fun hasSpaceForIosCrossfadeBridge(durationSeconds: Double): Boolean {
 }
 
 /**
- * Writes the incoming song as PCM to [destination] with the outgoing song's tail faded into its first [fadeSeconds].
+ * Writes the incoming song as 32-bit float PCM to [destination] with the outgoing song's tail faded into its first [fadeSeconds].
  * Routes that render only one player, such as CarPlay, can then crossfade by queueing the file behind the outgoing
  * item. A frame's time in the file equals its time in the incoming song. Returns the number of frames written.
  */
@@ -232,21 +235,14 @@ private suspend fun writeBridge(
             val fadeFrames = (fadeSeconds * IOS_CROSSFADE_BRIDGE_SAMPLE_RATE).toInt()
             // The tail is positioned by its own media time; decoding may not start exactly at the switch.
             val tailOffset = ((switchSeconds - tail.startSeconds) * IOS_CROSSFADE_BRIDGE_SAMPLE_RATE).roundToInt()
-            var pcm = ShortArray(0)
             var frame = 0L
 
             fun write(
                 samples: FloatArray,
                 count: Int,
             ): Boolean {
-                if (pcm.size < count) pcm = ShortArray(count)
-                for (index in 0 until count) {
-                    val scaled = samples[index] * Short.MAX_VALUE
-                    val rounded = if (scaled >= 0f) scaled + 0.5f else scaled - 0.5f
-                    pcm[index] = rounded.coerceIn(Short.MIN_VALUE.toFloat(), Short.MAX_VALUE.toFloat()).toInt().toShort()
-                }
                 frame += count / BRIDGE_CHANNELS
-                return pcm.usePinned { fwrite(it.addressOf(0), Short.SIZE_BYTES.toULong(), count.toULong(), file) } == count.toULong()
+                return samples.usePinned { fwrite(it.addressOf(0), Float.SIZE_BYTES.toULong(), count.toULong(), file) } == count.toULong()
             }
 
             fun mixTail(
@@ -335,12 +331,12 @@ private fun writeWavHeader(
     text(8, "WAVE")
     text(12, "fmt ")
     number(16, 4, 16L)
-    number(20, 2, 1L)
+    number(20, 2, BRIDGE_WAV_FORMAT_FLOAT)
     number(22, 2, BRIDGE_CHANNELS.toLong())
     number(24, 4, IOS_CROSSFADE_BRIDGE_SAMPLE_RATE.toLong())
     number(28, 4, IOS_CROSSFADE_BRIDGE_SAMPLE_RATE.toLong() * BRIDGE_BYTES_PER_FRAME)
     number(32, 2, BRIDGE_BYTES_PER_FRAME.toLong())
-    number(34, 2, Short.SIZE_BITS.toLong())
+    number(34, 2, Float.SIZE_BITS.toLong())
     text(36, "data")
     number(40, 4, dataBytes)
     return header.usePinned { fwrite(it.addressOf(0), 1uL, header.size.toULong(), file) } == header.size.toULong()
