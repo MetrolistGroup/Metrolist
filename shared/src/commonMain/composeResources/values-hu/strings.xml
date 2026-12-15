@@ -2937,7 +2937,7 @@
         <item quantity="other">Lejátszási listák importálása</item>
     </plurals>
     <plurals name="import_playlists_notice">
-        <item quantity="one">%1$s importálása egy lejátszási listáról. Az importálás a háttérben fut, és értesítést kapsz, ha befejeződött.</item>
+        <item quantity="one">%1$s importálása %2$d lejátszási listáról. Az importálás a háttérben fut, és értesítést kapsz, ha befejeződött.</item>
         <item quantity="many">Metrolist importará %1$s de %2$d listas de reproducción en segundo plano. Recibirás una notificación al finalizar.</item>
         <item quantity="other">%1$s importálása %2$d lejátszási listáról. Az importálás a háttérben fut, és értesítést kapsz, ha befejeződött.</item>
     </plurals>
