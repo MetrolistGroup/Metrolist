@@ -180,20 +180,20 @@ internal class MobilePlaylistWorkflow(
         launchAdd(allowDuplicateIn = playlist.id)
     }
 
-    fun addSelected() = launchAdd(retryFailed = true)
+    fun addSelected() = launchAdd(fromSave = true)
 
     private fun launchAdd(
         allowDuplicateIn: String? = null,
-        retryFailed: Boolean = false,
+        fromSave: Boolean = false,
     ) {
         if (busy || batch.isEmpty() || (selectedPlaylists.none { it.id !in completedIds } && removals.isEmpty())) return
         busy = true
-        if (retryFailed) failedIds = emptySet()
+        if (fromSave) failedIds = emptySet()
         failed = failedIds.isNotEmpty()
         duplicate = null
         scope.launch {
             try {
-                removeDeselected()
+                if (fromSave) removeDeselected()
                 finishSelected(allowDuplicateIn)
             } finally {
                 busy = false
@@ -219,7 +219,7 @@ internal class MobilePlaylistWorkflow(
                 creating = false
                 name.clearText()
                 if (hasSongs) {
-                    failedIds = emptySet()
+                    failed = failedIds.isNotEmpty()
                     selectedPlaylists = selectedPlaylists + playlist
                     finishSelected()
                 }
