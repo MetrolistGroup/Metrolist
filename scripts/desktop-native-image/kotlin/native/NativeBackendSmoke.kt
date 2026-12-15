@@ -17,6 +17,13 @@ import io.sentry.SentryEnvelope
 import io.sentry.SentryOptions
 import io.sentry.transport.ITransport
 import io.sentry.transport.RateLimiter
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.serializer
 import kotlinx.serialization.serializerOrNull
 import org.bytedeco.ffmpeg.global.avutil
@@ -56,6 +63,26 @@ private fun serializationSmoke() {
             throw IllegalStateException("Native serializer lookup failed for $name", error)
         }
     }
+    val objectValue = Json.parseToJsonElement("""{"array":[null,true,1,"native-smoke",{}]}""")
+    val arrayValue = checkNotNull(objectValue.jsonObject["array"]).jsonArray
+    val jsonValues =
+        listOf(
+            JsonElement::class to objectValue,
+            JsonPrimitive::class to JsonNull,
+            objectValue::class to objectValue,
+            arrayValue::class to arrayValue,
+            JsonNull::class to JsonNull,
+        )
+    for ((classifier, value) in jsonValues) {
+        val type = SerializationProbeType(classifier, 0)
+        val nullableSerializer = checkNotNull(serializerOrNull(type)) { "No JSON serializer for ${classifier.java.name}" }
+        val encoded = Json.encodeToString(serializer(type), value)
+        check(Json.decodeFromString(nullableSerializer, encoded) == value) { "JSON round trip failed for ${classifier.java.name}" }
+    }
+    // Runtime JSON literals have no generated serializer; discovery must finish its negative lookups.
+    val literalType = SerializationProbeType(Json.parseToJsonElement("\"native-smoke\"")::class, 0)
+    check(serializerOrNull(literalType) == null)
+    check(runCatching { serializer(literalType) }.exceptionOrNull() is SerializationException)
     println("[NativeBackendSmoke] serializers passed: ${types.size} types")
 }
 

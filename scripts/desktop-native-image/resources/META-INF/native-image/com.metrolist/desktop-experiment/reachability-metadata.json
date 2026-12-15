@@ -1933,6 +1933,91 @@
       "type": "kotlinx.io.RefCountingCopyTracker"
     },
     {
+      "type": "kotlinx.serialization.json.JsonArray",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ]
+    },
+    {
+      "type": "kotlinx.serialization.json.JsonArray$Companion",
+      "methods": [
+        {
+          "name": "serializer",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "kotlinx.serialization.json.JsonElement",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ]
+    },
+    {
+      "type": "kotlinx.serialization.json.JsonElement$Companion",
+      "methods": [
+        {
+          "name": "serializer",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "kotlinx.serialization.json.JsonLiteral"
+    },
+    {
+      "type": "kotlinx.serialization.json.JsonNull",
+      "fields": [
+        {
+          "name": "INSTANCE"
+        }
+      ],
+      "methods": [
+        {
+          "name": "serializer",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "kotlinx.serialization.json.JsonObject",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ]
+    },
+    {
+      "type": "kotlinx.serialization.json.JsonObject$Companion",
+      "methods": [
+        {
+          "name": "serializer",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "kotlinx.serialization.json.JsonPrimitive",
+      "fields": [
+        {
+          "name": "Companion"
+        }
+      ]
+    },
+    {
+      "type": "kotlinx.serialization.json.JsonPrimitive$Companion",
+      "methods": [
+        {
+          "name": "serializer",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
       "type": "long"
     },
     {
