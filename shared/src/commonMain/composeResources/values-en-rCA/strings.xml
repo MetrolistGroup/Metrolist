@@ -880,7 +880,7 @@
     <string name="lastfm_connect_account">Connect your Last.fm account</string>
     <string name="lyrics_plus_lighter_desc">Brighten lyrics with plus-lighter blending on liquid backgrounds</string>
     <string name="backup_create_failed">Couldn't create backup</string>
-    <string name="export_as_format">Export as "%1$s"</string>
+    <string name="export_as_format">Export as “%1$s”</string>
     <string name="statistics_share">Share listening statistics</string>
     <string name="recognition_no_match_message">We could not identify this song.</string>
     <string name="backup_restore_import_desc">Restore a Metrolist backup. The app will restart after a successful restore.</string>
@@ -1064,7 +1064,7 @@
     <string name="spotify_import_canceled">Spotify import cancelled after %1$d of %2$d playlists.</string>
     <string name="hide_non_musical_videos_desc">Keep official music videos and hide other video content, such as vlogs and trailers</string>
     <string name="clear_recent_from_searches_question">Clear songs from recent searches?</string>
-    <string name="import_notification_partial">Imported %1$d songs into "%2$s" (%3$d could not be found)</string>
+    <string name="import_notification_partial">Imported %1$d songs into “%2$s” (%3$d could not be found)</string>
     <string name="big">Big</string>
     <string name="codecs">Codecs</string>
     <string name="video_stats_mv_source">MV source</string>
@@ -1085,7 +1085,7 @@
     <string name="menu_select_all">Select all</string>
     <string name="enable_landscape_scaling">Landscape scaling</string>
     <string name="listen_together_pending_suggestions">Pending suggestions</string>
-    <string name="import_duplicate_playlist_message">A playlist named "%1$s" already exists with %2$d songs. Import anyway?</string>
+    <string name="import_duplicate_playlist_message">A playlist named “%1$s” already exists with %2$d songs. Import anyway?</string>
     <string name="devtools_render_backend_auto">Auto</string>
     <string name="ai_prompt_line_count_description">Optional. Use {lineCount} to include the exact input line count in your prompt.</string>
     <string name="language_belarusian">Belarusian</string>
@@ -1415,7 +1415,7 @@
     <string name="apple_music_session_sign_in">Sign in with your Apple ID in the window above to continue.</string>
     <string name="animated_gradient">Animated gradient</string>
     <string name="statistics_overview">Overview</string>
-    <string name="import_notification_success">Imported %1$d songs into "%2$s"</string>
+    <string name="import_notification_success">Imported %1$d songs into “%2$s”</string>
     <string name="clear_image_cache_dialog">Clear all cached images?</string>
     <string name="hidden_playlists_empty_desc">Items you hide from the Library screen will appear here</string>
     <string name="pause_music_when_media_is_muted">Pause when media is muted</string>
@@ -1953,7 +1953,7 @@
     <string name="ai_translation_failed_credit">AI translation failed: account or key credit limit reached</string>
     <string name="more_lyrics_options">More lyrics options</string>
     <string name="ai_translation_failed_rate">AI translation failed: request limit reached</string>
-    <string name="import_notification_in_progress">Importing "%1$s"</string>
+    <string name="import_notification_in_progress">Importing “%1$s”</string>
     <string name="artist_refresh">Refresh artist</string>
     <string name="join_room">Join room</string>
     <string name="clear_search">Clear search</string>
@@ -2064,7 +2064,7 @@
     <string name="enter_focus_mode">Enter focus mode</string>
     <string name="listenbrainz_connected_as">Connected as %1$s</string>
     <string name="import_spotify_account_playlists">Choose from your Spotify library</string>
-    <string name="continue_playback_message">Continue playback of "%1$s"?</string>
+    <string name="continue_playback_message">Continue playback of “%1$s”?</string>
     <string name="more_options">More options</string>
     <string name="spotify_choose_playlists_supporting">Select the playlists you want to import into Metrolist.</string>
     <string name="media_details">Media details</string>
@@ -2265,7 +2265,7 @@
     <string name="uploaded_songs_empty_hint">Songs you upload to YouTube Music will appear here.</string>
     <string name="equalizer_autoeq_unavailable">Couldn't load AutoEQ profiles</string>
     <string name="play_next">Play next</string>
-    <string name="import_notification_failed">Failed to import "%1$s": %2$s</string>
+    <string name="import_notification_failed">Failed to import “%1$s”: %2$s</string>
     <string name="change_folder">Change folder</string>
     <string name="spotify_import_imported_all">Imported %1$d Spotify playlists with %2$d songs.</string>
     <string name="tempo_pitch_presets">Saved presets</string>
@@ -2956,7 +2956,7 @@
         <item quantity="other">Import playlists</item>
     </plurals>
     <plurals name="import_playlists_notice">
-        <item quantity="one">Importing %1$s from one playlist. The import will run in the background and notify you when finished.</item>
+        <item quantity="one">Importing %1$s from %2$d playlist. The import will run in the background and notify you when finished.</item>
         <item quantity="two">ייבוא %1$s מ־%2$d פלייליסטים. הייבוא יתבצע ברקע ובסיומו תתקבל התראה.</item>
         <item quantity="few">Prebieha import z %2$d playlistov (%1$s). Import prebehne na pozadí a po jeho dokončení dostanete upozornenie.</item>
         <item quantity="many">Metrolist importará %1$s de %2$d listas de reproducción en segundo plano. Recibirás una notificación al finalizar.</item>
