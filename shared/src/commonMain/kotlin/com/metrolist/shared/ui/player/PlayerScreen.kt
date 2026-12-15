@@ -1862,18 +1862,31 @@ fun PlayerScreen(
                                     if (swipesFullscreenBackground && artworkSwipeEnabled) {
                                         FullscreenSwipeAdjacentOverlay(fullscreenSwipeState) { url ->
                                             if (showFullscreenThumbnailBackground) {
-                                                FullscreenBackgroundBounds(fullscreenTransitionBounds) { transitionBounds ->
-                                                    FullscreenThumbnailBackground(
-                                                        thumbnailUrl = url,
-                                                        playerBackground = playerBackground,
-                                                        backgroundColor = backgroundColor,
-                                                        gradientColorStops = gradientColorStops,
-                                                        alpha = 1f,
-                                                        transitionBounds = transitionBounds,
-                                                        isLandscape = useLandscapeLayout,
-                                                        controlsBesideArtwork = controlsBesideArtwork,
-                                                        snapTransition = true,
-                                                    )
+                                                val previewCanvasTall =
+                                                    url == currentSong?.displayThumbnail && currentCanvasLayer?.tall == true
+                                                Box(Modifier.fillMaxSize().background(backgroundColor)) {
+                                                    if (!previewCanvasTall && !useLandscapeLayout) {
+                                                        FullscreenSwipePreviewArtwork(url = url)
+                                                    }
+                                                    FullscreenBackgroundBounds(fullscreenTransitionBounds) { transitionBounds ->
+                                                        FullscreenThumbnailBackground(
+                                                            thumbnailUrl = url,
+                                                            playerBackground = playerBackground,
+                                                            backgroundColor = backgroundColor,
+                                                            gradientColorStops = gradientColorStops,
+                                                            alpha = 1f,
+                                                            transitionBounds = transitionBounds,
+                                                            isLandscape = useLandscapeLayout,
+                                                            controlsBesideArtwork = controlsBesideArtwork,
+                                                            canvasTall = previewCanvasTall,
+                                                            snapTransition = true,
+                                                            textBounds = fullscreenTextBounds,
+                                                            favoriteBounds =
+                                                                fullscreenFavoriteBounds.takeIf {
+                                                                    playerType == PlayerType.CLASSIC
+                                                                },
+                                                        )
+                                                    }
                                                 }
                                             } else {
                                                 FullscreenSwipePreviewArtwork(url = url)
