@@ -16,6 +16,7 @@
 <div style="display: flex; gap: 0.5rem; align-items: center;">
   <a href="https://www.blacksmith.sh"><img src="assets/blacksmith-powered.svg" alt="CI powered by Blacksmith" height="32" /></a>
   <a href="https://signpath.org"><img src="assets/signpath-powered.svg" alt="Signing powered by SignPath" height="32" /></a>
+  <a href="https://sentry.io"><img src="assets/sentry-powered.svg" alt="Monitoring powered by Sentry" height="32" /></a>
   <a href="https://app.greptile.com/signup?ref=MTM4MzkwOjA5NzYwNWQ3LTcxMjEtNDFhZS04MzRkLTExOTNiNGYzYWRkYQ=="><img src="assets/greptile-powered.svg" alt="Reviews powered by Greptile" height="32" /></a>
   <br>
   <a href="https://dsc.gg/metrolist"><img src="https://img.shields.io/badge/Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord" height="32" /></a>
