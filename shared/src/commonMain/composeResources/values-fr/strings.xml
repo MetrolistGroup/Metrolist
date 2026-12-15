@@ -1783,7 +1783,7 @@
     <string name="import_notifier_title">Importation de la playlist</string>
     <string name="import_status_matching_tracks_short">Recherche de correspondances : %1$d sur %2$d…</string>
     <string name="import_status_completed">Importation terminée</string>
-    <string name="import_notification_success">%1$d titres importés vers la playlist "%2$s"</string>
+    <string name="import_notification_success">%1$d titres importés vers la playlist « %2$s »</string>
     <string name="import_apple_music_account_playlists">Choisir depuis ma bibliothèque Apple Music</string>
     <string name="import_deezer_picker_title">Choisir depuis ma bibliothèque Deezer</string>
     <string name="import_tidal_picker_title">Choisir depuis ma bibliothèque Tidal</string>
@@ -1865,7 +1865,7 @@
     <string name="import_status_failed">Échec de l'importation</string>
     <string name="import_notification_channel_name">Importation de playlists</string>
     <string name="import_notification_channel_desc">Affiche la progression et le résultat des importations de playlists</string>
-    <string name="import_notification_partial">%1$d titres importés vers la playlist "%2$s" (%3$d n'ont pas été trouvés)</string>
+    <string name="import_notification_partial">%1$d titres importés vers la playlist « %2$s » (%3$d n'ont pas été trouvés)</string>
     <string name="import_notification_failed">Échec de l'importation de « %1$s » : %2$s</string>
     <string name="import_error_unsupported_link">Lien non reconnu ou non supporté.</string>
     <string name="import_error_empty_playlist">La playlist ne contient aucun titre pouvant être importé.</string>
@@ -2386,9 +2386,9 @@
         <item quantity="other">Importez vos playlists</item>
     </plurals>
     <plurals name="import_playlists_notice">
-        <item quantity="one">%1$s vont être importés depuis %2$d playlist. L'importation va s'effectuer en arrière-plan, vous recevrez une notification quand elle sera terminée.</item>
-        <item quantity="many">%1$s vont être importés depuis %2$d playlists. L'importation va s'effectuer en arrière-plan, vous recevrez une notification quand elle sera terminée.</item>
-        <item quantity="other">%1$s vont être importés depuis %2$d playlists. L'importation va s'effectuer en arrière-plan, vous recevrez une notification quand elle sera terminée.</item>
+        <item quantity="one">Importation de %1$s depuis %2$d playlist. L'importation se fera en arrière-plan. Vous recevrez une notification à la fin.</item>
+        <item quantity="many">Importation de %1$s depuis %2$d playlists. L'importation se fera en arrière-plan. Vous recevrez une notification à la fin.</item>
+        <item quantity="other">Importation de %1$s depuis %2$d playlists. L'importation se fera en arrière-plan. Vous recevrez une notification à la fin.</item>
     </plurals>
     <string name="settings_storage_summary">%1$s utilisés • %2$s disponibles</string>
     <string name="live">EN DIRECT</string>
@@ -2746,7 +2746,7 @@
     <string name="wrapped_home_card_dismissed">Votre Wrapped %1$s apparaît dans les Statistiques jusqu'au 31 décembre.</string>
     <string name="car_lights_title">Éclairage de voiture</string>
     <string name="download_cancel_all_confirmation">Annuler tous les téléchargements en attente ? Les téléchargements terminés seront conservés.</string>
-    <string name="discord_activity_sharing_hint">Si votre activité n'est pas visible aux autres, vérifiez si l'option "Partager mon activité" est activée dans vos préférences sur Discord.</string>
+    <string name="discord_activity_sharing_hint">Si votre activité n'est pas visible aux autres, vérifiez si l'option « Partager mon activité » est activée dans vos préférences sur Discord.</string>
     <string name="android_auto_templates">Écrans adaptés à la conduite</string>
     <string name="android_auto_templates_desc">Affiche les sections de l'accueil et un écran de lecture complet dans Android Auto. Désactivez pour utiliser le navigateur multimédia standard. Reconnectez votre téléphone pour appliquer le changement.</string>
     <string name="android_auto_voice_search_name_conflict">Noms ambigus en recherche vocale</string>
