@@ -2313,7 +2313,7 @@
         <item quantity="other">Importar listas de reproducción</item>
     </plurals>
     <plurals name="import_playlists_notice">
-        <item quantity="one">Se está importando %1$s desde una lista de reproducción. La importación se realizará en segundo plano y se te notificará cuando haya finalizado.</item>
+        <item quantity="one">Se está importando %1$s desde %2$d lista de reproducción. La importación se realizará en segundo plano y se te notificará cuando haya finalizado.</item>
         <item quantity="many">Se están importando %1$s de %2$d listas de reproducción. La importación se realizará en segundo plano y se te notificará cuando haya finalizado.</item>
         <item quantity="other">Se están importando %1$s de %2$d listas de reproducción. La importación se realizará en segundo plano y se te notificará cuando haya finalizado.</item>
     </plurals>
@@ -2838,7 +2838,7 @@
     <string name="application_failure_log_raw_description">Aquí se registran los eventos de reproducción y los fallos de la aplicación. Se excluyen los eventos de la interfaz.</string>
     <string name="application_failure_log_raw_empty">No hay eventos grabados aún.</string>
     <string name="lyrics_share_square_image">Imagen cuadrada</string>
-    <string name="lyrics_share_story_image">Imagen en formato "historia"</string>
+    <string name="lyrics_share_story_image">Imagen en formato «historia»</string>
     <string name="discord_presence_listening_to">Escuchando</string>
     <string name="discord_presence_competing_in">Compitiendo en</string>
     <string name="discord_preview_edit_hint">Pulsa una línea en la previsualización para editarla</string>
