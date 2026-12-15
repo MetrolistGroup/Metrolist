@@ -242,6 +242,7 @@ internal data class AutomotivePinnedPlaylistQueue(
     val title: String,
     val songs: List<SongItem>,
     val shuffle: Boolean,
+    val remotePlaylistId: String?,
     val playlistPage: PlaylistPage? = null,
 )
 
@@ -1636,6 +1637,7 @@ internal class AutomotiveMediaLibrary(
             title = pinnedPlaylistTitle(pinned),
             songs = songs,
             shuffle = shuffle,
+            remotePlaylistId = remoteId,
             playlistPage =
                 remoteId
                     ?.let { remotePlaylists[it.removePrefix("VL")] }
@@ -1649,7 +1651,7 @@ internal class AutomotiveMediaLibrary(
         resolvePinnedPlaylist(mediaItem)?.let { pinned ->
             var page = pinned.playlistPage
             while (page?.hasMore == true) page = repository.continuePlaylistPage(page, applyContentFilters = false)
-            page?.songs?.let(::filterSongs)?.fromPlaylist(pinned.songs.firstOrNull()?.queuePlaylistId) ?: pinned.songs
+            page?.songs?.let(::filterSongs)?.fromPlaylist(pinned.remotePlaylistId) ?: pinned.songs
         } ?: listOfNotNull(resolveSong(mediaItem))
 
     fun playableItem(song: SongItem): MediaItem = song(song)
