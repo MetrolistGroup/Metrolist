@@ -153,7 +153,7 @@ fun PlaylistSnackbarHost(
                 message = message,
                 details = "$message\n${failure.error}",
                 onDismiss = { removeFailure() },
-                onRetry = { if (removeFailure()) failure.retry?.invoke() },
+                onRetry = { failure.retry?.invoke(failure) },
             )
         }
     }

@@ -14,6 +14,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
@@ -32,8 +33,24 @@ private class Addition(
     val song: SongItem,
     val duplicate: Boolean,
 ) {
-    // Preserve the intended occurrence across retries if YouTube applied a request but its response was lost.
-    var occurrence: Int? = null
+    var attempt: PlaylistAttempts.Attempt? = null
+}
+
+// Accessed under playlistAddMutex. A later write can make a missed occurrence look successful.
+internal class PlaylistAttempts(
+    private val account: String?,
+    session: PlaybackTrackingSession,
+) {
+    class Attempt(
+        val occurrence: Int,
+    ) {
+        var confirmed = false
+    }
+
+    private val fallbackSession = session.snapshot.takeIf { account == null }
+    val uncertain = mutableMapOf<Pair<String, String>, Attempt>()
+
+    fun sameAccount(other: PlaylistAttempts): Boolean = account == other.account && fallbackSession == other.fallbackSession
 }
 
 private class DestinationSave(
@@ -54,7 +71,8 @@ internal class PlaylistSaveNotice(
     val stopped: Boolean = false,
     val refreshOnly: Boolean = false,
     val progress: PlaylistSaveProgress? = null,
-    val retry: (() -> Unit)? = null,
+    val retry: ((PlaylistSaveNotice) -> Unit)? = null,
+    val attempts: PlaylistAttempts? = null,
 )
 
 internal class PlaylistSaveProgress(
@@ -142,13 +160,23 @@ class PlaylistSave(
             .mapTo(mutableSetOf()) { it.songId }
     }
 
-    private fun submit(jobs: List<DestinationSave>) {
+    private fun submit(
+        jobs: List<DestinationSave>,
+        retry: PlaylistSaveNotice? = null,
+    ) {
         val session = saveSession()
         PlaylistSaves.scope.launch {
             val progress = PlaylistSaveProgress(jobs.sumOf { it.additions.size - it.next })
-            val running = PlaylistSaveNotice(jobs.joinToString { it.destination.name }, progress = progress)
-            PlaylistSaves.notices.update { it + running }
             val failed = mutableListOf<DestinationSave>()
+            val attempts = retry?.attempts ?: PlaylistAttempts(account, session)
+            val running = PlaylistSaveNotice(jobs.joinToString { it.destination.name }, progress = progress, attempts = attempts)
+            // Keep uncertain writes visible until dismissal or the atomic handoff to Retry.
+            if (retry == null) {
+                PlaylistSaves.notices.update { it + running }
+            } else {
+                val previous = PlaylistSaves.notices.getAndUpdate { if (retry in it) it - retry + running else it }
+                if (retry !in previous) return@launch
+            }
             val errors = mutableListOf<String>()
             val notices = mutableListOf<PlaylistSaveNotice>()
             for (job in jobs) {
@@ -163,7 +191,7 @@ class PlaylistSave(
                         val start = job.next
                         playlistAddMutex.withLock {
                             progress.checkCancelled()
-                            saveChunk(job, progress, session)
+                            saveChunk(job, progress, session, attempts)
                         }
                         progress.completed.value += job.next - start
                     }
@@ -182,7 +210,8 @@ class PlaylistSave(
                         error = errors.joinToString("\n"),
                         stopped = progress.cancelled.value,
                         refreshOnly = failed.all { it.next == it.additions.size },
-                        retry = { submit(failed) },
+                        retry = { submit(failed, it) },
+                        attempts = attempts,
                     ),
                 )
             }
@@ -194,6 +223,7 @@ class PlaylistSave(
         job: DestinationSave,
         progress: PlaylistSaveProgress,
         session: PlaybackTrackingSession,
+        attempts: PlaylistAttempts,
     ) {
         val target = job.destination
         val dao = database.dao()
@@ -223,6 +253,19 @@ class PlaylistSave(
         val pending = if (online && entity != null && stored.isNotEmpty()) pendingSongIds(entity.id) else emptySet()
         val known = if (online) pending else stored
         val counts = if (online) withTimeout(60.seconds) { repository.playlistSongCounts(checkNotNull(remote)) } else emptyMap()
+        if (online) {
+            repository.checkPlaylistSession(session)
+            checkNotNull(remote)
+            for (notice in PlaylistSaves.notices.value) {
+                val earlier = notice.attempts ?: continue
+                if (earlier.uncertain.isEmpty() || !earlier.sameAccount(attempts)) continue
+                for (addition in chunk) {
+                    val id = addition.song.id
+                    val attempt = earlier.uncertain.remove(remote to id) ?: continue
+                    attempt.confirmed = (counts[id] ?: 0) >= attempt.occurrence
+                }
+            }
+        }
         val requested = mutableMapOf<String, Addition>()
         var confirmed = 0
         val songs = mutableListOf<SongItem>()
@@ -232,15 +275,14 @@ class PlaylistSave(
             val count = counts[id] ?: 0
             val awaitingSync = id in pending && count == 0
             // Verify uncertain writes online and wait for pending originals before sending repeats.
-            if ((offline && addition.occurrence != null) || (addition.duplicate && (offline || awaitingSync))) {
+            if ((offline && addition.attempt != null) || (addition.duplicate && (offline || awaitingSync))) {
                 check(processed > 0) { "Playlist edit requires online sync" }
                 break
             }
             // Start the next request at the repeated ID so YouTube receives each copy in order.
             if (online && id in requested) break
             processed++
-            val attempted = addition.occurrence
-            if (attempted != null && count >= attempted) {
+            if (addition.attempt?.confirmed == true) {
                 confirmed++
                 continue
             }
@@ -256,11 +298,18 @@ class PlaylistSave(
         if (remote != null) repository.checkPlaylistSession(session)
         if (online) {
             if (requested.isNotEmpty()) {
-                withTimeout(60.seconds) {
-                    for ((id, addition) in requested) {
-                        if (addition.occurrence == null) addition.occurrence = (counts[id] ?: 0) + 1
+                checkNotNull(remote)
+                try {
+                    withTimeout(60.seconds) {
+                        repository.addToPlaylist(remote, requested.keys.toList(), session = session).getOrThrow()
                     }
-                    repository.addToPlaylist(checkNotNull(remote), requested.keys.toList(), session = session).getOrThrow()
+                } catch (error: Exception) {
+                    for ((id, addition) in requested) {
+                        val attempt = PlaylistAttempts.Attempt((counts[id] ?: 0) + 1)
+                        addition.attempt = attempt
+                        attempts.uncertain[remote to id] = attempt
+                    }
+                    throw error
                 }
             }
             // YouTube has committed this chunk. A failed cache update must never resend it.
