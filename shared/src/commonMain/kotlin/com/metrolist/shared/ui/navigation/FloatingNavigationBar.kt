@@ -2,6 +2,12 @@
 
 package com.metrolist.shared.ui.navigation
 
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import com.metrolist.shared.ui.glass.glass
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.BorderStroke
@@ -119,15 +125,25 @@ private fun <T> FloatingNavigationBar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Surface(
-            modifier = Modifier.wrapContentWidth().height(FloatingBarHeight),
+            modifier = Modifier.wrapContentWidth().height(FloatingBarHeight).glass(CircleShape),
             shape = CircleShape,
-            color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.72f),
+            color = Color.Transparent,
             border = BorderStroke(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.35f), Color.White.copy(alpha = 0.06f)))),
             contentColor = MaterialTheme.colorScheme.onSurface,
             shadowElevation = 0.dp,
         ) {
+            val bounds = remember { mutableStateMapOf<Any?, ClosedFloatingPointRange<Float>>() }
             Row(
-                modifier = Modifier.wrapContentWidth().padding(horizontal = 8.dp),
+                modifier =
+                    Modifier
+                        .wrapContentWidth()
+                        .pointerInput(pillItems, selectedKey) {
+                            detectHorizontalDragGestures { change, _ ->
+                                val x = change.position.x
+                                val hit = pillItems.firstOrNull { bounds[it.key]?.contains(x) == true }
+                                if (hit != null && hit.key != selectedKey) onSelect(hit.key)
+                            }
+                        }.padding(horizontal = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -136,7 +152,11 @@ private fun <T> FloatingNavigationBar(
                         item = item,
                         selected = item.key == selectedKey,
                         onClick = { onSelect(item.key) },
-                        modifier = itemModifier(item.key),
+                        modifier =
+                            itemModifier(item.key).onGloballyPositioned {
+                                val left = it.positionInParent().x
+                                bounds[item.key] = left..(left + it.size.width)
+                            },
                     )
                 }
             }
@@ -145,7 +165,7 @@ private fun <T> FloatingNavigationBar(
         if (separateItem != null) {
             val selected = separateItem.key == selectedKey
             val container by animateColorAsState(
-                if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.72f),
+                if (selected) Color.White.copy(alpha = 0.22f) else Color.Transparent,
                 label = "floatingSearchContainer",
             )
             val content by animateColorAsState(
@@ -154,7 +174,7 @@ private fun <T> FloatingNavigationBar(
             )
             Surface(
                 onClick = { onSelect(separateItem.key) },
-                modifier = Modifier.size(FloatingBarHeight).then(itemModifier(separateItem.key)),
+                modifier = Modifier.size(FloatingBarHeight).glass(CircleShape).then(itemModifier(separateItem.key)),
                 shape = CircleShape,
                 color = container,
                 contentColor = content,
