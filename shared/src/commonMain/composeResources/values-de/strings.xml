@@ -190,7 +190,7 @@
     <string name="song_cache_location_internal">Interner App-Speicher</string>
     <string name="song_cache_location_internal_desc">Im App-Speicher versteckt</string>
     <string name="song_cache_location_shared_media">Geteilter Medienordner</string>
-    <string name="song_cache_location_shared_media_desc">Sichtbar unter "Android/media" in Dateimanagern und Medienscannern</string>
+    <string name="song_cache_location_shared_media_desc">Sichtbar unter „Android/media“ in Dateimanagern und Medienscannern</string>
     <string name="song_cache_location_custom">Benutzerdefinierter Ordner</string>
     <string name="song_cache_location_custom_desc">Ordner über das Storage Access Framework ausgewählt</string>
     <string name="song_cache_directory">Song-Cache-Verzeichnis</string>
@@ -433,7 +433,7 @@
     <string name="voice_search">Sprachsuche</string>
     <string name="voice_search_prompt">Was möchtest du hören?</string>
     <string name="voice_search_unavailable">Die Sprachsuche ist auf diesem Gerät nicht verfügbar.</string>
-    <string name="voice_search_setting_desc">Nutze die Mikrofon-Taste für die Sprachsuche. Halte den Tab "Suche" gedrückt, um Musik in der Umgebung zu erkennen.</string>
+    <string name="voice_search_setting_desc">Nutze die Mikrofon-Taste für die Sprachsuche. Halte den Tab „Suche“ gedrückt, um Musik in der Umgebung zu erkennen.</string>
     <string name="backup_restore_title">Sichern &amp; Importieren</string>
     <string name="spotify_sign_in">Bei Spotify anmelden</string>
     <string name="spotify_sign_in_again">Erneut anmelden</string>
@@ -1169,7 +1169,7 @@
     <string name="onboarding_notifications_description">Schalte Benachrichtigungen für die Wiedergabe und Downloads ein.</string>
     <string name="onboarding_begin_setup">Einrichtung beginnen</string>
     <string name="onboarding_migrate_library">Meine Mediathek migrieren</string>
-    <string name="onboarding_sentry_opt_in">Sentry-Berichte sind optional und werden nur aktiviert, wenn du "Ja" wählst.</string>
+    <string name="onboarding_sentry_opt_in">Sentry-Berichte sind optional und werden nur aktiviert, wenn du „Ja“ wählst.</string>
     <string name="onboarding_sentry_diagnostics">Berichte helfen uns, Abstürze, App-Fehler und Wiedergabeprobleme zu diagnostizieren.</string>
     <string name="onboarding_sentry_private">Anmeldeinformationen, Tokens, Cookies und signierte URLs sind aus Meldungen ausgeschlossen.</string>
     <string name="onboarding_privacy_policy">Lies unsere Datenschutzerklärung</string>
@@ -1664,17 +1664,17 @@
     <string name="import_status_failed">Import fehlgeschlagen</string>
     <string name="import_notification_channel_name">Playlist-Importe</string>
     <string name="import_notification_channel_desc">Zeigt den Fortschritt und die Ergebnisse von Playlist-Importen</string>
-    <string name="import_notification_in_progress">Importiere "%1$s"</string>
-    <string name="import_notification_success">%1$d Songs in "%2$s" importiert</string>
-    <string name="import_notification_partial">%1$d Songs in "%2$s" importiert (%3$d konnten nicht gefunden werden)</string>
-    <string name="import_notification_failed">Import von "%1$s" fehlgeschlagen: %2$s</string>
+    <string name="import_notification_in_progress">Importiere „%1$s“</string>
+    <string name="import_notification_success">%1$d Songs in „%2$s“ importiert</string>
+    <string name="import_notification_partial">%1$d Songs in „%2$s“ importiert (%3$d konnten nicht gefunden werden)</string>
+    <string name="import_notification_failed">Import von „%1$s“ fehlgeschlagen: %2$s</string>
     <string name="import_error_unsupported_link">Dieser Link wird nicht erkannt oder nicht unterstützt.</string>
     <string name="import_error_empty_playlist">Diese Playlist hat keine importierbaren Songs.</string>
     <string name="import_error_load_failed">Playlist konnte nicht geladen werden: %1$s</string>
     <string name="import_error_details_title">Importdetails &amp; Fehler</string>
     <string name="import_error_details_summary">%1$d Songs konnten nicht geladen oder zugeordnet werden:</string>
     <string name="import_duplicate_playlist_title">Playlist existiert bereits</string>
-    <string name="import_duplicate_playlist_message">Eine Playlist namens "%1$s" mit %2$d Songs existiert bereits. Trotzdem importieren?</string>
+    <string name="import_duplicate_playlist_message">Eine Playlist namens „%1$s“ mit %2$d Songs existiert bereits. Trotzdem importieren?</string>
     <string name="import_duplicate_playlist_import_anyway">Trotzdem importieren</string>
     <string name="import_duplicate_playlist_skip">Überspringen</string>
     <string name="import_action_start">Import starten</string>
@@ -1907,7 +1907,7 @@
     <string name="ai_test_detection_result">Erkennung: Übersetzung erforderlich = %1$s</string>
     <string name="ai_test_translation_result">Beispielübersetzung: %1$s</string>
     <string name="openrouter_signed_in_description">Angemeldet. Die App ignoriert deinen API-Schlüssel, solange du angemeldet bleibst.</string>
-    <string name="export_as_format">Als "%1$s" exportieren</string>
+    <string name="export_as_format">Als „%1$s“ exportieren</string>
     <string name="exporting_collection">Exportiere %1$s</string>
     <string name="device_connect_pair_hint">Um ein neues Gerät zu koppeln, öffne die Integrationen in den Einstellungen.</string>
     <string name="playlist_order_original">Playlist-Reihenfolge</string>
@@ -2192,7 +2192,7 @@
         <item quantity="other">Playlists importieren</item>
     </plurals>
     <plurals name="import_playlists_notice">
-        <item quantity="one">Importiert %1$s aus einer Playlist. Der Import wird im Hintergrund ausgeführt und benachrichtigt dich, sobald er abgeschlossen ist.</item>
+        <item quantity="one">Importiert %1$s aus %2$d Playlist. Der Import wird im Hintergrund ausgeführt und benachrichtigt dich, sobald er abgeschlossen ist.</item>
         <item quantity="other">Importiert %1$s aus %2$d Playlists. Der Import wird im Hintergrund ausgeführt und benachrichtigt dich, sobald er abgeschlossen ist.</item>
     </plurals>
     <string name="settings_storage_summary">%1$s verwendet • %2$s frei</string>
