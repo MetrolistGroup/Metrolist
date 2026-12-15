@@ -1,16 +1,16 @@
-- Ülikiire ja katkematu esitus YouTube Musicust
-- YouTube Musicu sisselogimise tugi; ka sisselogimata kasutajad saavad rakendust nautida
-- Material 3 Expressive'i kujunduskeel
-- Discordi Rich Presence, kraasimine Last.fm-i ja Listenbrainzi teenustesse
-- Pole reklaame
-- Kuula koos teistega võrgus reaalajas
-- Meediumiedastus Google Casti, F-Casti, SONOSi kõlaritesse ja DLNA kaudu
-- Varukoopiate ja esitusloendite importimine 30-st teisest kliendist ja 6-st erinevast teenusest
-- Muusika tuvastamine Shazami abil
-- Kiire laulusõnade pakkuja, laulusõnade tõlked ja latinisatsioon
-- Tõlked üle 15 keeles
-- Videote taasesituse tugi
-- Laialdased sisu filtreerimise võimalused
-- Canvas Apple Musicust, Spotify'st ja YouTube Musicust
-- Valik mitmesuguseid pleiereid, pisipilte, minipleiereid ja taustatüüpe
+- Esita YouTube Musicu muusikat välkkiirelt ja katkestusteta
+- Logi YouTube Musicusse sisse või kasuta rakendust sisse logimata
+- Material 3 Expressive'i kujundus
+- Discord Rich Presence ja kuulatud lugude automaatne salvestamine teenustes Last.fm ja ListenBrainz
+- Reklaamideta
+- Kuula veebis teistega reaalajas muusikat
+- Edasta muusikat Google Casti ja F-Casti seadmetesse, SONOSi kõlaritesse või DLNA kaudu
+- Impordi varukoopiaid ja esitusloendeid vähemalt 30 muust kliendist ja 6 eri teenusest
+- Tuvasta lugusid Shazamiga
+- Leia rakenduse enda teenuse abil kiiresti laulusõnad ning vaata tõlkeid ja ladina kirjas tekste
+- Kasutajaliides on tõlgitud enam kui 15 keelde
+- Esita videoid
+- Vali paljude sisufiltrite vahel
+- Canvas-videod Apple Musicust, Spotifyst ja YouTube Musicust
+- Vali endale sobiv pleieri, pisipiltide, minipleieri ja tausta kujundus
 - ... ja palju muud!
