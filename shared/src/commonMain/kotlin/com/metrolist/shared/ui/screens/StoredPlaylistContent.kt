@@ -307,13 +307,14 @@ fun StoredPlaylistContent(
             scope.launch {
                 val complete =
                     if (hasMoreSongs && loadCompleteSongs != null) {
-                        loadCompleteSongs()
-                            ?.sortedForLikedPlaylist(
-                                playlistSort,
-                                playlistSortDirection,
-                                SongLikeState.likedSongRecency.value,
-                                playbackValues,
-                            ) ?: return@launch
+                        val allSongs = loadCompleteSongs() ?: return@launch
+                        val sort = playlistSort
+                        allSongs.sortedForLikedPlaylist(
+                            sort,
+                            playlistSortDirection,
+                            SongLikeState.likedSongRecency.value,
+                            SongMetadataState.playbackValuesSnapshot(sort),
+                        )
                     } else {
                         snapshotFlow { currentPlayCountsReady.value to currentOrderedSongs.value }
                             .first { (ready, prepared) -> ready && prepared != null }
