@@ -318,7 +318,7 @@
     <string name="queue_youtube_history_when_offline">Oflayn olarkən YouTube tarixçəsini göndərmək üçün növbəyə əlavə et</string>
     <string name="queue_youtube_history_when_offline_desc">Tətbiq dinləmə hesabatlarını bu cihazda saxlayır və işlədiyi müddətdə bağlantı bərpa olunanda yenidən göndərməyə çalışır. Tarixçənin qeydi dayandırıldıqda dinləmələr qeydə alınmır.</string>
     <string name="search_history">Axtarış tarixçəsi</string>
-    <string name="hide_recent_searches">"Son axtarışlardan" bölməsini gizlət</string>
+    <string name="hide_recent_searches">“Son axtarışlardan” bölməsini gizlət</string>
     <string name="pause_search_history">Axtarış tarixçəsinin qeydini dayandır</string>
     <string name="clear_search_history">Axtarış tarixçəsini təmizlə</string>
     <string name="clearing_search_history">Axtarış tarixçəsi təmizlənir…</string>
@@ -341,9 +341,9 @@
     <string name="show_on_home">Ana səhifədə göstər</string>
     <string name="show_again">Yenidən göstər</string>
     <string name="restore_hidden_item_title">Yenidən göstərilsin?</string>
-    <string name="restore_hidden_item_message">"%1$s" yenidən göstərilsin?</string>
+    <string name="restore_hidden_item_message">“%1$s” yenidən göstərilsin?</string>
     <string name="unblock_artist_title">İfaçı blokdan çıxarılsın?</string>
-    <string name="unblock_artist_message">"%1$s" yenidən növbələrdə, tövsiyələrdə və statistikada görünsün?</string>
+    <string name="unblock_artist_message">“%1$s” yenidən növbələrdə, tövsiyələrdə və statistikada görünsün?</string>
     <string name="hide_from_library">Kitabxanada gizlət</string>
     <string name="hide_from_library_local">Bu cihazda gizlət</string>
     <string name="hide_explicit">Nalayiq məzmunu gizlət</string>
@@ -392,7 +392,7 @@
     <string name="discord_status_authorizing">İcazə alınır…</string>
     <string name="discord_status_not_initialized">İşə salınmayıb</string>
     <string name="discord_status_authorized">İcazə verildi</string>
-    <string name="discord_activity_sharing_hint">Başqaları dinlədiyiniz musiqini görmürsə, bu hesabın Discord ayarlarında "Fəaliyyətimi paylaş" seçimini yoxlayın.</string>
+    <string name="discord_activity_sharing_hint">Başqaları dinlədiyiniz musiqini görmürsə, bu hesabın Discord ayarlarında “Fəaliyyətimi paylaş” seçimini yoxlayın.</string>
     <string name="discord_error_denied">Discord icazə vermədi.</string>
     <string name="discord_error_connection_failed">Discord-a qoşulmaq mümkün olmadı. Metrolist avtomatik olaraq yenidən cəhd edəcək.</string>
     <string name="discord_error_no_browser">Discord icazə səhifəsini aça bilən tətbiq yoxdur.</string>
@@ -647,7 +647,7 @@
     <string name="resume_on_open_nothing">Heç nə etmə</string>
     <string name="resume_on_open_continue">Tətbiq açılanda davam et</string>
     <string name="continue_playback_title">Oxutma davam etdirilsin?</string>
-    <string name="continue_playback_message">"%1$s" oxudulmağa davam etsin?</string>
+    <string name="continue_playback_message">“%1$s” oxudulmağa davam etsin?</string>
     <string name="yes">Bəli</string>
     <string name="no">Xeyr</string>
     <string name="voice_search">Səsli axtarış</string>
@@ -829,7 +829,7 @@
     <string name="listen_together_end_session">Sessiyanı bitir</string>
     <string name="listen_together_leave">Ayrıl</string>
     <string name="listen_together_guest_choice_title">Birlikdə dinlə</string>
-    <string name="listen_together_guest_choice_message">Bu musiqini otağın növbəsinə əlavə etmək, yoxsa "Birlikdə dinlə"dən ayrılıb tək dinləmək istəyirsiniz?</string>
+    <string name="listen_together_guest_choice_message">Bu musiqini otağın növbəsinə əlavə etmək, yoxsa “Birlikdə dinlə”dən ayrılıb tək dinləmək istəyirsiniz?</string>
     <string name="listen_together_guest_queue">Otağın növbəsinə əlavə et</string>
     <string name="listen_together_guest_solo">Ayrıl və tək dinlə</string>
     <string name="listen_together_waiting_for_approval">Otaq sahibinin sorğunuzu təsdiqləməsi gözlənilir…</string>
@@ -920,7 +920,7 @@
     <string name="updates_retry">Yenidən cəhd et</string>
     <string name="updates_force_install">Yenə də quraşdır</string>
     <string name="updates_available_title">Metrolist %1$s mövcuddur</string>
-    <string name="updates_available_message">Yeniləməni endirmək və Android quraşdırıcısına keçmək üçün "Yenilə" düyməsinə toxunun.</string>
+    <string name="updates_available_message">Yeniləməni endirmək və Android quraşdırıcısına keçmək üçün “Yenilə” düyməsinə toxunun.</string>
     <string name="updates_changelog_preview">Yeniliklər</string>
     <string name="updates_pending_parenthetical">(yeniləmə gözləyir)</string>
     <string name="update_pending">Yeniləmə gözləyir</string>
@@ -1053,7 +1053,7 @@
     <string name="clear_recent_searches_question">Son axtarışlar təmizlənsin?</string>
     <string name="clear_recognition_history_description">Tanınmış bütün mahnılar bu cihazdan silinəcək.</string>
     <string name="clear_recognition_history_question">Musiqi tanıma tarixçəsi təmizlənsin?</string>
-    <string name="clear_section">"%1$s" bölməsini təmizlə</string>
+    <string name="clear_section">“%1$s” bölməsini təmizlə</string>
     <string name="clear_selection">Seçimi təmizlə</string>
     <string name="client">Müştəri</string>
     <string name="collection_sort_newest">Ən yeni</string>
@@ -1095,10 +1095,10 @@
     <string name="collapsed">Yığılıb</string>
     <string name="explicit">Nalayiq məzmun</string>
     <string name="export_album">Albomu ixrac et</string>
-    <string name="export_collection">"%1$s" elementini ixrac et</string>
+    <string name="export_collection">“%1$s” elementini ixrac et</string>
     <string name="export_format_csv_description">Elektron cədvəllər üçün mahnı siyahısı</string>
     <string name="export_format_m3u_description">YouTube Music keçidləri olan pleylist faylı</string>
-    <string name="export_as_format">"%1$s" kimi ixrac et</string>
+    <string name="export_as_format">“%1$s” kimi ixrac et</string>
     <string name="exporting_collection">%1$s ixrac edilir</string>
     <string name="export_saved">İxrac faylı saxlanıldı</string>
     <string name="full_screen">Tam ekran</string>
@@ -1114,7 +1114,7 @@
     <string name="history_no_search_results">Tarixçədə axtarışınıza uyğun nəticə yoxdur</string>
     <string name="history_refresh">Tarixçəni yenilə</string>
     <string name="history_remote_delete_unavailable">Hesaba daxil olduğunuz zaman bu element YouTube-dan sinxronlaşdırılanadək onu uzaqdan silmək mümkün deyil.</string>
-    <string name="history_remove_item_message">"%1$s" qeydini dinləmə tarixçənizdən silin.</string>
+    <string name="history_remove_item_message">“%1$s” qeydini dinləmə tarixçənizdən silin.</string>
     <string name="history_sort_date_listened">Dinləmə tarixi</string>
     <string name="history_sort_listening_time">Dinləmə vaxtı</string>
     <string name="home_load_item_failed">%1$s yüklənə bilmədi</string>
@@ -1144,7 +1144,7 @@
     <string name="listen_together_add_queue_title">%1$s əlavə edilsin?</string>
     <string name="listen_together_server">Server</string>
     <string name="listen_together_servers">Serverlər</string>
-    <string name="listen_together_share_logs">"Birlikdə dinlə" jurnallarını paylaş</string>
+    <string name="listen_together_share_logs">“Birlikdə dinlə” jurnallarını paylaş</string>
     <string name="listen_together_users">İstifadəçilər</string>
     <string name="listen_together_android_user">Android istifadəçisi</string>
     <string name="listen_together_blocked_by_host">Otaq sahibi blokladı</string>
@@ -1210,7 +1210,7 @@
     <string name="playlist_unavailable">Pleylist əlçatan deyil</string>
     <string name="playlist_update_failed">Pleylist yenilənə bilmədi</string>
     <string name="play_playlist">Pleylisti oxut</string>
-    <string name="play_track_by_artist">%2$s ifasında "%1$s" mahnısını oxut</string>
+    <string name="play_track_by_artist">%2$s ifasında “%1$s” mahnısını oxut</string>
     <string name="podcast">Podkast</string>
     <string name="profile">Profil</string>
     <string name="profiles">Profillər</string>
@@ -1239,8 +1239,8 @@
     <string name="remove_from_recent_question">Son istifadə olunanlardan silinsin?</string>
     <string name="remove_from_saved_episodes">Saxlanmış epizodlardan sil</string>
     <string name="remove_from_speed_dial">Sürətli girişdən sil</string>
-    <string name="remove_recent_search_description">"%1$s" son axtarışlardan silinsin?</string>
-    <string name="remove_recent_search_item_description">"%1$s" son axtarışlardan silinsin?</string>
+    <string name="remove_recent_search_description">“%1$s” son axtarışlardan silinsin?</string>
+    <string name="remove_recent_search_item_description">“%1$s” son axtarışlardan silinsin?</string>
     <string name="remove_recent_search_question">Son axtarış silinsin?</string>
     <string name="remove_recent_search_action">Son axtarışı sil</string>
     <string name="remove_recent_search_item_action">Son axtarışlardan sil</string>
@@ -1259,7 +1259,7 @@
     <string name="search_songs_artists_podcasts">Mahnı, ifaçı, podkast axtar</string>
     <string name="see_all">Hamısına bax</string>
     <string name="select_all">Hamısını seç</string>
-    <string name="select_track_by_artist">%2$s ifasında "%1$s" mahnısını seç</string>
+    <string name="select_track_by_artist">%2$s ifasında “%1$s” mahnısını seç</string>
     <string name="share_album">Albomu paylaş</string>
     <string name="share_artist">İfaçını paylaş</string>
     <string name="share_playlist">Pleylisti paylaş</string>
@@ -1358,11 +1358,11 @@
     <string name="repeat">Təkrarla</string>
     <plurals name="added_songs_to_playlist">
         <item quantity="zero">تمت إضافة %1$d أغنية إلى %2$s</item>
-        <item quantity="one">"%2$s" pleylistinə %1$d mahnı əlavə edildi</item>
+        <item quantity="one">“%2$s” pleylistinə %1$d mahnı əlavə edildi</item>
         <item quantity="two">Na seznam %2$s sta dodani %1$d skladbi</item>
         <item quantity="few">Dodate su %1$d pesme na plejlistu „%2$s“</item>
         <item quantity="many">Foram adicionadas %1$d músicas a %2$s</item>
-        <item quantity="other">"%2$s" pleylistinə %1$d mahnı əlavə edildi</item>
+        <item quantity="other">“%2$s” pleylistinə %1$d mahnı əlavə edildi</item>
     </plurals>
     <plurals name="history_days_ago">
         <item quantity="zero">منذ %1$d يوم</item>
@@ -1548,7 +1548,7 @@
     <string name="token_login_show_token">Tokeni göstər</string>
     <string name="token_login_sensitive_warning_title">Bu tokendə məxfi məlumatlar var.</string>
     <string name="token_login_sensitive_warning_generic">Tokeni QƏTİYYƏN paylaşmayın.</string>
-    <string name="token_login_guide">1. Hesaba daxil olduğunuz cihazda Metrolist hesab menyusunu açın və "%1$s" seçin. "%2$s" seçimini aktivləşdirin və tokeni tam kopyalayın.\n2. Bu cihazda "%2$s" seçimini aktivləşdirin, bütün mətni tokeninizlə əvəz edin və "%3$s" seçin.\n\nYoxlama alınmasa, bağlantınızı yoxlayın və tokeni tam kopyaladığınıza əmin olun. Hesaba hələ də daxil olmamısınızsa, hesab menyusunda "%4$s" seçin.\n\nTokeninizi əldə edən hər kəs hesabınıza daxil ola bilər.</string>
+    <string name="token_login_guide">1. Hesaba daxil olduğunuz cihazda Metrolist hesab menyusunu açın və “%1$s” seçin. “%2$s” seçimini aktivləşdirin və tokeni tam kopyalayın.\n2. Bu cihazda “%2$s” seçimini aktivləşdirin, bütün mətni tokeninizlə əvəz edin və “%3$s” seçin.\n\nYoxlama alınmasa, bağlantınızı yoxlayın və tokeni tam kopyaladığınıza əmin olun. Hesaba hələ də daxil olmamısınızsa, hesab menyusunda “%4$s” seçin.\n\nTokeninizi əldə edən hər kəs hesabınıza daxil ola bilər.</string>
     <string name="token_login_error_missing_auth_cookie">Boş olmayan SAPISID, __Secure-1PAPISID və ya __Secure-3PAPISID kukisi əlavə edin.</string>
     <string name="account_picker_title">YouTube kanalı seçin</string>
     <string name="account_picker_subtitle">Bu Google hesabının bir neçə kanalı var. İstifadə etmək istədiyiniz kanalı seçin.</string>
@@ -1593,8 +1593,8 @@
     <string name="pause_music_when_media_is_muted_desc">Cihazın media səsi söndürüldükdə oxutmanı dayandır. Səs bərpa olunduqda tətbiq oxutmanı davam etdirir.</string>
     <string name="resume_on_bluetooth_connect">Bluetooth qoşulduqda davam et</string>
     <string name="resume_on_bluetooth_connect_desc">Pleyer işləyərkən Bluetooth audio cihazı qoşulduqda dayandırılmış oxutmanı davam etdir.</string>
-    <string name="replace_system_previous_with_like">"Əvvəlki" düyməsini "Bəyən" ilə əvəz et</string>
-    <string name="replace_system_previous_with_like_desc">"Bəyən" düyməsini Android-in əsas media düymələri sırasına əlavə et. "Əvvəlki" düyməsi əlavə əməliyyatlara keçir və bəzi cihazlarda gizlənə bilər.</string>
+    <string name="replace_system_previous_with_like">“Əvvəlki” düyməsini “Bəyən” ilə əvəz et</string>
+    <string name="replace_system_previous_with_like_desc">“Bəyən” düyməsini Android-in əsas media düymələri sırasına əlavə et. “Əvvəlki” düyməsi əlavə əməliyyatlara keçir və bəzi cihazlarda gizlənə bilər.</string>
     <string name="keep_screen_on">Ekranı açıq saxla</string>
     <string name="keep_screen_on_both">%1$s + %2$s</string>
     <string name="beta_tag">[BETA]</string>
@@ -1612,7 +1612,7 @@
     <string name="cast_add_device_url">URL ilə cihaz əlavə et</string>
     <string name="cast_keep_app_open">Fasiləsiz yayım üçün Metrolist-i açıq saxlayın.</string>
     <string name="cast_background_expired">Arxa fonda yayım bitdi. Yenidən qoşulun və Metrolist-i açıq saxlayın.</string>
-    <string name="cast_listen_together_active">Yayımdan əvvəl "Birlikdə dinlə"dən ayrılın.</string>
+    <string name="cast_listen_together_active">Yayımdan əvvəl “Birlikdə dinlə”dən ayrılın.</string>
     <string name="cast_device_description_url">Cihaz təsvirinin URL-i</string>
     <string name="cast_device_description_url_hint">Oxudan cihazın özəl IPv4 ünvanı olan HTTP təsvir URL-indən istifadə edin. Host adları dəstəklənmir.</string>
     <string name="cast_permission_required">Yayım cihazlarını tapmaq üçün yerli şəbəkəyə giriş lazımdır.</string>
@@ -1660,7 +1660,7 @@
     <string name="widget_duration_minutes">%1$s:%2$s</string>
     <string name="widget_time_pair">%1$s / %2$s</string>
     <string name="widget_track_description">%1$s, %2$s</string>
-    <string name="widget_play_item">"%1$s" mahnısını oxut</string>
+    <string name="widget_play_item">“%1$s” mahnısını oxut</string>
     <string name="widget_turntable">Val pleyeri</string>
     <string name="widget_recognizer_name">Musiqi tanıyıcısı</string>
     <string name="widget_recognizer_description">Ana ekrandan ətrafınızda səslənən mahnıları müəyyən edin</string>
@@ -1697,7 +1697,7 @@
     <string name="listen_together_auto_approval_suggestions_desc">Qonaqların mahnı təkliflərini avtomatik təsdiqlə və növbəyə əlavə et</string>
     <string name="listen_together_sync_volume">Səs səviyyəsini otaq sahibi ilə sinxronlaşdır</string>
     <string name="listen_together_sync_volume_desc">Qonaqların səs səviyyəsi otaq sahibininkinə uyğunlaşır</string>
-    <string name="listen_together_not_configured">"Birlikdə dinlə" ayarlanmayıb. Ayarlarda "İnteqrasiyalar", sonra "Birlikdə dinlə" bölməsini açıb serverin URL-ini təyin edin.</string>
+    <string name="listen_together_not_configured">“Birlikdə dinlə” ayarlanmayıb. Ayarlarda “İnteqrasiyalar”, sonra “Birlikdə dinlə” bölməsini açıb serverin URL-ini təyin edin.</string>
     <string name="listen_together_room_created">Otaq yaradıldı: %1$s</string>
     <string name="invalid_room_code">Otaq kodu yanlışdır</string>
     <string name="connect">Qoşul</string>
@@ -1762,7 +1762,7 @@
     <string name="onboarding_notifications_description">Oxutma və endirmə bildirişlərini aktiv edin.</string>
     <string name="onboarding_begin_setup">Quraşdırmaya başla</string>
     <string name="onboarding_migrate_library">Kitabxanamı köçür</string>
-    <string name="onboarding_sentry_opt_in">Sentry-yə hesabat göndərmək istəyə bağlıdır və yalnız "Bəli" seçdikdə aktivləşir.</string>
+    <string name="onboarding_sentry_opt_in">Sentry-yə hesabat göndərmək istəyə bağlıdır və yalnız “Bəli” seçdikdə aktivləşir.</string>
     <string name="onboarding_sentry_diagnostics">Hesabatlar qəzaların, tətbiq xətalarının və oxutma problemlərinin səbəbini tapmağa kömək edir.</string>
     <string name="onboarding_sentry_private">Giriş məlumatları, tokenlər, kukilər və imzalanmış URL-lər hesabatlara daxil edilmir.</string>
     <string name="onboarding_privacy_policy">Məxfilik siyasətimizi oxuyun</string>
@@ -1875,7 +1875,7 @@
     <string name="settings_artist_banner_source">İfaçı bannerinin mənbəyi</string>
     <string name="settings_artist_source_custom">Fərdi</string>
     <string name="settings_seconds_value">%1$d saniyə</string>
-    <string name="settings_playback_speed_locked_listen_together">"Birlikdə dinlə" rejimində oxutma sürəti sabitdir</string>
+    <string name="settings_playback_speed_locked_listen_together">“Birlikdə dinlə” rejimində oxutma sürəti sabitdir</string>
     <string name="settings_diagnostic_logging">Diaqnostika jurnalı</string>
     <string name="settings_diagnostic_logging_description">Tətbiqin diaqnostika məlumatlarını yerli jurnal faylında saxla</string>
     <string name="settings_view_application_logs">Tətbiq jurnallarına bax</string>
@@ -2021,12 +2021,12 @@
     <string name="go_forward">İrəli keç</string>
     <string name="search_music">Musiqi axtar</string>
     <string name="clear_search">Axtarışı təmizlə</string>
-    <string name="remove_from_search_history">"%1$s" sorğusunu axtarış tarixçəsindən sil</string>
+    <string name="remove_from_search_history">“%1$s” sorğusunu axtarış tarixçəsindən sil</string>
     <string name="downloading">Endirilir</string>
     <string name="downloading_count">Endirilir (%1$d)</string>
     <string name="queued">Növbədədir</string>
     <string name="stop_downloading">Endirməni dayandır</string>
-    <string name="drag_to_reorder_x">"%1$s" elementinin sırasını dəyişmək üçün sürükləyin</string>
+    <string name="drag_to_reorder_x">“%1$s” elementinin sırasını dəyişmək üçün sürükləyin</string>
     <string name="refresh_home">Ana səhifəni yenilə</string>
     <string name="search_ellipsis">Axtar…</string>
     <string name="close_fullscreen_player">Tam ekranlı pleyeri bağla</string>
@@ -2241,7 +2241,7 @@
     <string name="channel_switch_unavailable">Kanalı dəyişmək mümkün deyil</string>
     <string name="channel_switch_recovery_hint">YouTube kanallarınızı yükləmək mümkün olmadı. Sessiyanızı yeniləmək üçün yenidən daxil olun, sonra kanal seçin.</string>
     <string name="channel_switch_sign_in_again">Yenidən daxil ol</string>
-    <string name="channel_switch_browse_hint">YouTube Music səhifəsində profil şəkli menyusunu açıb kanalınızı seçin, sonra "%1$s" seçin.</string>
+    <string name="channel_switch_browse_hint">YouTube Music səhifəsində profil şəkli menyusunu açıb kanalınızı seçin, sonra “%1$s” seçin.</string>
     <string name="youtube_signin_unavailable">YouTube-a giriş əlçatan deyil</string>
     <string name="ready_to_start_login">Girişə başlamağa hazırdır.</string>
     <string name="launching_external_login">Xarici giriş pəncərəsi açılır…</string>
@@ -2249,7 +2249,7 @@
     <string name="login_successful_syncing">Hesaba daxil olundu. Sinxronlaşdırılır…</string>
     <string name="login_window_closed_unfinished">Giriş tamamlanmadan pəncərə bağlandı.</string>
     <string name="login_window_closed_or_failed">Giriş pəncərəsi bağlandı və ya xəta baş verdi.</string>
-    <string name="login_webview2_unavailable">Bu kompüterdə Microsoft Edge WebView2 yoxdur və ya bloklanıb, buna görə giriş pəncərəsi açıla bilmir. Daxil olmaq üçün "Tokenlə giriş" seçin.</string>
+    <string name="login_webview2_unavailable">Bu kompüterdə Microsoft Edge WebView2 yoxdur və ya bloklanıb, buna görə giriş pəncərəsi açıla bilmir. Daxil olmaq üçün “Tokenlə giriş” seçin.</string>
     <string name="login_helper_failed">Köməkçi proqramda xəta: %1$s</string>
     <string name="default_app_storage">Tətbiqin standart yaddaşı</string>
     <string name="select_download_directory">Endirmə qovluğunu seçin</string>
@@ -2329,17 +2329,17 @@
     <string name="import_notification_progress_channel_name">Pleylist idxalının gedişi</string>
     <string name="import_notification_channel_name">Pleylist idxalı</string>
     <string name="import_notification_channel_desc">Pleylist idxalının gedişini və nəticələrini göstərir</string>
-    <string name="import_notification_in_progress">"%1$s" idxal edilir</string>
-    <string name="import_notification_success">"%2$s" pleylistinə %1$d mahnı idxal edildi</string>
-    <string name="import_notification_partial">"%2$s" pleylistinə %1$d mahnı idxal edildi (%3$d mahnı tapılmadı)</string>
-    <string name="import_notification_failed">"%1$s" idxal edilə bilmədi: %2$s</string>
+    <string name="import_notification_in_progress">“%1$s” idxal edilir</string>
+    <string name="import_notification_success">“%2$s” pleylistinə %1$d mahnı idxal edildi</string>
+    <string name="import_notification_partial">“%2$s” pleylistinə %1$d mahnı idxal edildi (%3$d mahnı tapılmadı)</string>
+    <string name="import_notification_failed">“%1$s” idxal edilə bilmədi: %2$s</string>
     <string name="import_error_unsupported_link">Bu keçid tanınmır və ya dəstəklənmir.</string>
     <string name="import_error_empty_playlist">Pleylistdə idxal edilə bilən mahnı yoxdur.</string>
     <string name="import_error_load_failed">Pleylisti yükləmək mümkün olmadı: %1$s</string>
     <string name="import_error_details_title">İdxal təfərrüatları və xətalar</string>
     <string name="import_error_details_summary">%1$d treki yükləmək və ya onlara uyğun nəticə tapmaq mümkün olmadı:</string>
     <string name="import_duplicate_playlist_title">Pleylist artıq mövcuddur</string>
-    <string name="import_duplicate_playlist_message">"%1$s" adlı %2$d mahnılı pleylist artıq mövcuddur. Yenə də idxal edilsin?</string>
+    <string name="import_duplicate_playlist_message">“%1$s” adlı %2$d mahnılı pleylist artıq mövcuddur. Yenə də idxal edilsin?</string>
     <string name="import_duplicate_playlist_import_anyway">Yenə də idxal et</string>
     <string name="import_duplicate_playlist_skip">Ötür</string>
     <string name="import_action_start">İdxala başla</string>
@@ -2553,7 +2553,7 @@
         <item quantity="other">Pleylistləri idxal et</item>
     </plurals>
     <plurals name="import_playlists_notice">
-        <item quantity="one">Bir pleylistdən %1$s idxal edilir. İdxal arxa fonda davam edəcək və bitəndə bildiriş alacaqsınız.</item>
+        <item quantity="one">%2$d pleylistdən %1$s idxal edilir. İdxal arxa fonda davam edəcək və bitəndə bildiriş alacaqsınız.</item>
         <item quantity="two">ייבוא %1$s מ־%2$d פלייליסטים. הייבוא יתבצע ברקע ובסיומו תתקבל התראה.</item>
         <item quantity="few">Prebieha import z %2$d playlistov (%1$s). Import prebehne na pozadí a po jeho dokončení dostanete upozornenie.</item>
         <item quantity="many">Metrolist importará %1$s de %2$d listas de reproducción en segundo plano. Recibirás una notificación al finalizar.</item>
@@ -2657,8 +2657,8 @@
     <string name="onboarding_migration_recovery_description">Yenidən cəhd edə və ya boş kitabxana ilə davam edə bilərsiniz. İlkin verilənlər bazasının bərpa nüsxəsi bu cihazda qalacaq. Quraşdırmadan sonra ehtiyat nüsxəni bərpa edə bilərsiniz.</string>
     <string name="onboarding_migration_failed">Kitabxananızı hazırlamaq mümkün olmadı. İlkin məlumatlarınız saxlanılıb.</string>
     <string name="onboarding_library_migrated_description">Pleylistləriniz, tarixçəniz, bəyənmələriniz və kitabxana məlumatlarınız Metrolist-in bu versiyasında hazırdır.</string>
-    <string name="onboarding_notifications_denied">Bildirişlər söndürülüb. Onları daha sonra Android tətbiq ayarlarında aktiv edə və ya davam etmək üçün "Xeyr" seçə bilərsiniz.</string>
-    <string name="mini_player_video_prerequisite">Əvvəlcə Oxutma ayarlarında "Musiqi videolarını oxut" seçimini aktiv edin</string>
+    <string name="onboarding_notifications_denied">Bildirişlər söndürülüb. Onları daha sonra Android tətbiq ayarlarında aktiv edə və ya davam etmək üçün “Xeyr” seçə bilərsiniz.</string>
+    <string name="mini_player_video_prerequisite">Əvvəlcə Oxutma ayarlarında “Musiqi videolarını oxut” seçimini aktiv edin</string>
     <string name="download_folder_access_failed">Bu qovluğa giriş icazəsini saxlamaq mümkün olmadı. Oxumaq və yazmaq icazəniz olan qovluğu seçin.</string>
     <string name="download_migration_failed">Bəzi endirmələri köçürmək mümkün olmadı və onlar əvvəlki yerdə qaldı. Yaddaşa giriş icazəsini və boş yeri yoxlayıb yenidən cəhd edin.</string>
     <string name="download_error_storage_full">Yaddaşda kifayət qədər yer yoxdur. Bir qədər yer boşaldıb yenidən cəhd edin.</string>
@@ -2717,9 +2717,9 @@
     <string name="search_load_more_failed">Daha çox nəticə yükləmək mümkün olmadı.</string>
     <string name="discord_error_gateway_configuration">Discord bağlantı ayarlarını rədd etdi. Yenidən cəhd etməzdən əvvəl Metrolist-i yeniləyin.</string>
     <string name="discord_preview_buttons_adjusted">Discord düymələrdəki uzun yazıları qısaldır və keçidləri çox uzun olan düymələri göstərmir. Bu önizləmədə göndəriləcək düymələr görünür.</string>
-    <string name="discord_presence_status_warning">Rich Presence aktiv olduqda Discord-a "Onlayn" statusu göndərir. Bu, hətta oxutma dayandıqda da "Görünməz" və ya "Narahat etməyin" statusunu əvəz edə bilər.</string>
+    <string name="discord_presence_status_warning">Rich Presence aktiv olduqda Discord-a “Onlayn” statusu göndərir. Bu, hətta oxutma dayandıqda da “Görünməz” və ya “Narahat etməyin” statusunu əvəz edə bilər.</string>
     <string name="discord_refresh_queued">Statusun yenilənməsi növbəyə əlavə edildi.</string>
-    <string name="metroeq_delete_profile_confirm">Saxlanmış "%1$s" profili silinsin?</string>
+    <string name="metroeq_delete_profile_confirm">Saxlanmış “%1$s” profili silinsin?</string>
     <string name="metroeq_switch_profile_confirm">Profili dəyişməzdən əvvəl dəyişikliklər saxlanılsın?</string>
     <string name="metroeq_discard_changes">Dəyişiklikləri ləğv et</string>
     <string name="listen_together_suggestion_submitted">Təklif otaq sahibinə göndərildi</string>
@@ -2741,9 +2741,9 @@
     <string name="playback_position_time">%1$s / %2$s</string>
     <string name="listen_together_invitation_leave_message">Hazırda %1$s otağındasınız. %2$s otağına qoşulma formasını açmaq üçün cari otaqdan ayrılmaq istəyirsiniz?</string>
     <string name="onboarding_privacy_open_failed">Məxfilik siyasətini açmaq mümkün olmadı. Aşağıdakı ünvanı kopyalayıb brauzerinizdə aça bilərsiniz.</string>
-    <string name="deselect_track_by_artist">%2$s ifasında "%1$s" mahnısının seçimini ləğv et</string>
-    <string name="pause_track_by_artist">%2$s ifasında "%1$s" mahnısını dayandır</string>
-    <string name="settings_requires_enabled">Bu ayarı dəyişmək üçün "%1$s" seçimini aktiv edin</string>
+    <string name="deselect_track_by_artist">%2$s ifasında “%1$s” mahnısının seçimini ləğv et</string>
+    <string name="pause_track_by_artist">%2$s ifasında “%1$s” mahnısını dayandır</string>
+    <string name="settings_requires_enabled">Bu ayarı dəyişmək üçün “%1$s” seçimini aktiv edin</string>
     <string name="theme_color_purple">Bənövşəyi</string>
     <string name="theme_color_teal">Göyümtül yaşıl</string>
     <string name="theme_color_green">Yaşıl</string>
@@ -2766,7 +2766,7 @@
     <string name="tempo_pitch_presets">Saxlanmış hazır ayarlar</string>
     <string name="tempo_pitch_save_preset">Hazır ayarı saxla</string>
     <string name="tempo_pitch_preset_name">Hazır ayarın adı</string>
-    <string name="tempo_pitch_delete_preset">"%1$s" hazır ayarı silinsin?</string>
+    <string name="tempo_pitch_delete_preset">“%1$s” hazır ayarı silinsin?</string>
     <string name="back_again_to_exit">Çıxmaq üçün geri düyməsinə yenidən basın</string>
     <string name="system_equalizer_unavailable">Sistem ekvalayzeri əlçatan deyil. Bu cihazda oxutmanı başladın və ekvalayzer tətbiqinin quraşdırıldığına əmin olun.</string>
     <string name="download_filter_in_playlist">Pleylistdədir</string>
@@ -2784,7 +2784,7 @@
     <string name="device_connect_direct_hint">Bu cihaz %1$d portunu dinləyir. Digər cihazın LAN və ya VPN IP ünvanını və dinlədiyi portu IPv4:port və ya [IPv6]:port formatında daxil edin. Hər iki cihazdakı cütləşdirmə kodlarını müqayisə edin.</string>
     <string name="device_connect_direct_failed">Qoşulmaq və ya cütləşdirməni tamamlamaq mümkün olmadı. Ünvanı, dinləmə portunu, VPN girişini və cütləşdirmə təsdiqini yoxlayıb yenidən cəhd edin.</string>
     <string name="device_connect_default_device">Standart oxutma cihazı</string>
-    <string name="device_connect_default_device_description">Bu cütləşdirilmiş cihaz qoşulu olduqda oxutmanı onda başlat. Standart seçimi silmək üçün "Yoxdur" seçin.</string>
+    <string name="device_connect_default_device_description">Bu cütləşdirilmiş cihaz qoşulu olduqda oxutmanı onda başlat. Standart seçimi silmək üçün “Yoxdur” seçin.</string>
     <string name="listen_together_suggestion_auto_approved">Mahnı təklifi avtomatik təsdiqləndi</string>
     <string name="album_save_to_account">YouTube Music-də saxla</string>
     <string name="album_saved_to_account">Albom seçilmiş YouTube Music hesabında saxlanıldı.</string>
@@ -2913,7 +2913,7 @@
     <string name="settings_discord_activity_type_summary">Discord-da musiqi fəaliyyətinizin necə adlandırılacağını seçin</string>
     <string name="settings_discord_activity_name_summary">Discord-da fəaliyyət növünün yanında göstərilən ad</string>
     <string name="settings_discord_link_button_summary">Discord profilinizdə keçid düyməsi göstər</string>
-    <string name="settings_quick_add_summary">Android Auto-da "Pleylistə əlavə et" düyməsi üçün pleylist</string>
+    <string name="settings_quick_add_summary">Android Auto-da “Pleylistə əlavə et” düyməsi üçün pleylist</string>
     <string name="settings_room_server_summary">Otaq üzvlərini birləşdirən serveri seçin</string>
     <string name="settings_room_blocks_summary">Otaqlarınıza qoşulmasını blokladığınız şəxslər</string>
     <string name="settings_room_help_summary">Otaq kodları, otaq sahibinin idarəetmə düymələri və mahnı təklifləri</string>
@@ -2957,7 +2957,7 @@
     <string name="ai_setup_sign_in">OpenRouter-ə daxil ol</string>
     <string name="ai_setup_configure">Modeli və dili seçin</string>
     <string name="ai_setup_model_description">Bu model OpenRouter limitləri daxilində mahnı sözlərinizi ödənişsiz tərcümə edir. Bir mahnı üçün bir neçə sorğu lazım ola bilər. Əlavə ayarlarda ödənişli modelləri və digər təminatçıları seçə bilərsiniz.</string>
-    <string name="ai_setup_verify_description">"Hazırdır" düyməsi seçdiyiniz ödənişsiz modelə qısa nümunə göndərir. Tərcümə yalnız uğurlu yoxlamadan sonra aktivləşir.</string>
+    <string name="ai_setup_verify_description">“Hazırdır” düyməsi seçdiyiniz ödənişsiz modelə qısa nümunə göndərir. Tərcümə yalnız uğurlu yoxlamadan sonra aktivləşir.</string>
     <string name="ai_setup_verifying">Tərcümə yoxlanılır…</string>
     <string name="ai_setup_privacy_hint">OpenRouter məlumat siyasətiniz bu modelin son nöqtələrinə icazə vermir. OpenRouter-in məxfilik ayarlarında ödənişsiz model və təminatçı seçimlərini yoxlayıb yenidən cəhd edin.</string>
     <string name="ai_setup_key_hint">Etibarsız və ya vaxtı bitmiş açarı dəyişmək üçün OpenRouter-ə yenidən daxil olun, sonra təkrar cəhd edin.</string>
