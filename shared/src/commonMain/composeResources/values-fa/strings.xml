@@ -3026,4 +3026,12 @@
     <string name="car_lights_send_now">ارسال رنگ‌ها اکنون</string>
     <string name="car_lights_send_now_description">ارسال دوبارهٔ رنگ‌های فعلی پوسته</string>
     <string name="linux_audio_legacy_fallback">Metrolist در لینوکس برای صدا از PipeWire استفاده می‌کند. چون PipeWire در دسترس نیست، پخش با خروجی صدای قدیمی انجام می‌شود. کاربران PulseAudio می‌توانند به شنیدن ادامه دهند یا به PipeWire تغییر دهند.</string>
+    <plurals name="import_playlists_notice">
+        <item quantity="zero">جارٍ استيراد %1$s من %2$d قائمة تشغيل. سيجري الاستيراد في الخلفية وستتلقّى إشعارًا عند اكتماله.</item>
+        <item quantity="one">در حال وارد کردن %1$s از %2$d فهرست‌پخش. این کار در پس‌زمینه انجام می‌شود و پس از پایان به شما اطلاع داده می‌شود.</item>
+        <item quantity="two">جارٍ استيراد %1$s من قائمتَي تشغيل. سيجري الاستيراد في الخلفية وستتلقّى إشعارًا عند اكتماله.</item>
+        <item quantity="few">Uvoz: %1$s s %2$d playliste. Uvoz će se odvijati u pozadini. Primit ćete obavijest kad završi.</item>
+        <item quantity="many">جارٍ استيراد %1$s من %2$d قائمة تشغيل. سيجري الاستيراد في الخلفية وستتلقّى إشعارًا عند اكتماله.</item>
+        <item quantity="other">در حال وارد کردن %1$s از %2$d فهرست‌پخش. این کار در پس‌زمینه انجام می‌شود و پس از پایان به شما اطلاع داده می‌شود.</item>
+    </plurals>
 </resources>
