@@ -1914,7 +1914,7 @@
     <string name="delete_upload">Удалить загрузку</string>
     <string name="delete_upload_question">Удалить эту загрузку из YouTube Music?</string>
     <string name="like_all">Отметить все как «Нравится»</string>
-    <string name="dislike_all">Отметить все как «Не нравится»</string>
+    <string name="dislike_all">Убрать все отметки «Нравится»</string>
     <string name="import_error_playlist_tracks_unavailable">Не удалось загрузить треки плейлиста из %1$s. Экспортируйте плейлист и вставьте список треков.</string>
     <string name="import_error_album_tracks_unavailable">Не удалось загрузить треки альбома из %1$s. Экспортируйте альбом и вставьте список треков.</string>
     <string name="verified_artists">Подтверждённые исполнители</string>
