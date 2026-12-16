@@ -8,6 +8,7 @@ internal fun List<SettingsGroupRegistration>.prioritized(page: SettingsPageId): 
             SettingsPageId.APPEARANCE -> {
                 listOf(
                     "subpages",
+                    "iosGlass",
                     "theme",
                     "playerAppearance",
                     "tabs",

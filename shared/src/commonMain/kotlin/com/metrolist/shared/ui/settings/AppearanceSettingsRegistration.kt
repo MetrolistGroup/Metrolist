@@ -450,6 +450,26 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     checked = settings.playVideosInMiniPlayer,
                 ) { settings.playVideosInMiniPlayer = it }
             }
+            group(
+                id = "iosGlass",
+                title = stringResource(Res.string.ios_glass_title),
+                description = stringResource(Res.string.ios_glass_description),
+            ) {
+                switch(
+                    id = "floatingNavigation",
+                    title = stringResource(Res.string.appearance_floating_bottom_nav),
+                    description = stringResource(Res.string.appearance_floating_bottom_nav_description),
+                    checked = settings.floatingNavBar,
+                ) { settings.floatingNavBar = it }
+                if (host.platform == SettingsPlatform.ANDROID) {
+                    switch(
+                        id = "floatingTopBar",
+                        title = stringResource(Res.string.appearance_floating_top_bar),
+                        description = stringResource(Res.string.appearance_floating_top_bar_description),
+                        checked = settings.floatingTopBar,
+                    ) { settings.floatingTopBar = it }
+                }
+            }
             group("tabs", stringResource(Res.string.appearance_navigation_tabs)) {
                 switch(
                     id = "showHomeTab",
@@ -521,20 +541,6 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     checked = settings.slimNavBar,
                     enabled = !settings.floatingNavBar,
                 ) { settings.slimNavBar = it }
-                switch(
-                    id = "floatingNavigation",
-                    title = stringResource(Res.string.appearance_floating_bottom_nav),
-                    description = stringResource(Res.string.appearance_floating_bottom_nav_description),
-                    checked = settings.floatingNavBar,
-                ) { settings.floatingNavBar = it }
-                if (host.platform == SettingsPlatform.ANDROID) {
-                    switch(
-                        id = "floatingTopBar",
-                        title = stringResource(Res.string.appearance_floating_top_bar),
-                        description = stringResource(Res.string.appearance_floating_top_bar_description),
-                        checked = settings.floatingTopBar,
-                    ) { settings.floatingTopBar = it }
-                }
                 if (host.platform == SettingsPlatform.ANDROID) {
                     switch(
                         id = "forceBottomNavBar",

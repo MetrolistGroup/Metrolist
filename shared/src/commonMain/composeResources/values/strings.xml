@@ -6133,4 +6133,6 @@
     <string name="settings_integrations_overview">Discord, scrobbling, Listen Together and connected devices</string>
     <string name="settings_lyrics_appearance">Lyrics appearance</string>
     <string name="settings_lyrics_appearance_description">Text size, colors, animation, accessibility and alignment</string>
+    <string name="ios_glass_title">iOS Glass</string>
+    <string name="ios_glass_description">Turn these on for the iOS glass look: a floating bottom bar and floating round buttons at the top.</string>
 </resources>

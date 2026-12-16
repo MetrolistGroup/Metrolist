@@ -2926,4 +2926,6 @@
     <string name="settings_integrations_overview">Discord, scrobbling, Listen Together, dan perangkat terhubung</string>
     <string name="settings_lyrics_appearance">Tampilan lirik</string>
     <string name="settings_lyrics_appearance_description">Ukuran teks, warna, animasi, aksesibilitas, dan perataan</string>
+    <string name="ios_glass_title">iOS Glass</string>
+    <string name="ios_glass_description">Nyalakan ini untuk tampilan iOS glass: bar bawah mengambang dan tombol bulat mengambang di bagian atas.</string>
 </resources>
