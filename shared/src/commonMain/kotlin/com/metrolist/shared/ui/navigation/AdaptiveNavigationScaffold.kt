@@ -407,7 +407,7 @@ fun <T> AdaptiveNavigationScaffold(
                         CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface, content = content)
                     }
                     if (floatingBar) {
-                        // Keep reporting zero height after the exit removes the animated bar.
+                        // Report zero height while the bar is hidden.
                         Box(
                             modifier =
                                 Modifier.align(Alignment.BottomCenter).onSizeChanged { size ->
