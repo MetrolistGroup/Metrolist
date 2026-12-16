@@ -49,6 +49,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.window.WindowDraggableArea
@@ -94,6 +97,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
@@ -111,6 +115,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
@@ -1021,13 +1026,13 @@ fun M3ExpressiveSearchBar(
             shadowElevation = 0.dp,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            androidx.compose.foundation.text.BasicTextField(
+            BasicTextField(
                 state = textFieldState,
                 enabled = !PlayerState.isExpanded,
                 textStyle = MaterialTheme.typography.bodyMedium.copy(color = colorScheme.onSurface),
-                lineLimits = androidx.compose.foundation.text.input.TextFieldLineLimits.SingleLine,
-                cursorBrush = androidx.compose.ui.graphics.SolidColor(colorScheme.primary),
-                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
+                lineLimits = TextFieldLineLimits.SingleLine,
+                cursorBrush = SolidColor(colorScheme.primary),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 onKeyboardAction = {
                     val targetQuery =
                         if (searchText.isEmpty() && selectedIndex in SearchState.searchHistory.indices) {
