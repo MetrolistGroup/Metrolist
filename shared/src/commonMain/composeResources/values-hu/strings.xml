@@ -276,8 +276,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">%1$d / %2$d dal feldolgozva</string>
-    <string name="playlist_add_stopped">%1$d dal hozzáadva vagy már szerepel a listán; %2$d dal hozzáadása még nincs megerősítve. A sikeresen hozzáadott dalok megmaradtak.</string>
-    <string name="playlist_add_uncertain">Lehet, hogy az utolsó kérés sikeres volt. Újrapróbálkozás előtt ellenőrizd a lejátszási listát.</string>
     <string name="upload_sign_in_required">Dalok feltöltése előtt jelentkezz be a YouTube Musicba.</string>
     <string name="upload_unsupported_type">A YouTube Music nem támogatja ezt a fájlformátumot. Feltöltés előtt alakítsd át MP3, M4A, WMA, FLAC vagy OGG formátumra. Az Ogg Opus-fájlok (.opus) is támogatottak.</string>
     <string name="upload_empty_file">A kiválasztott fájl üres, vagy a mérete nem érhető el.</string>
@@ -804,7 +802,6 @@
     <string name="linear">Lineáris</string>
     <string name="queue_select_hint">Többszörös kijelölés: az OK gombbal jelölhetsz ki számokat. A műveletek megnyitásához nyomd meg a jobbra gombot, vagy tartsd lenyomva az OK gombot.</string>
     <string name="backup_restore_export_desc">Beállítások, könyvtáradatbázis, lejátszási listák, kedvelések és előzmények exportálása ZIP-fájlba</string>
-    <string name="sleep_timer_set_default">Beállítás alapértelmezettként</string>
     <string name="saved">Mentve</string>
     <string name="playlist_url">Lejátszási lista URL-címe vagy azonosítója</string>
     <string name="force_bottom_navbar">Alsó navigációs sáv kényszerítése</string>
@@ -2383,20 +2380,11 @@
     <string name="playlist_cover_youtube">Szinkronizálás a YouTube Musickal</string>
     <string name="edit_playlist_cover_note">A lejátszási lista borítóját csak telefonszámmal igazolt Google-fiókkal szinkronizálhatod a YouTube Musickal.</string>
     <string name="sleep_timer_fade_out_enabled">Az utolsó percben a hang fokozatosan elhalkul</string>
-    <string name="sleep_timer_stop_playback">Lejátszás leállítása</string>
-    <string name="sleep_timer_mode_in">Ennyi idő múlva</string>
-    <string name="sleep_timer_mode_at">Ekkor</string>
     <string name="sleep_timer_end_of_playlist">A lejátszási lista végén</string>
     <string name="sleep_timer_finish_song">Az aktuális dal végigjátszása</string>
     <string name="sleep_timer_finish_song_description">Lejátszás az utolsó dal végéig</string>
     <string name="sleep_timer_fade">Elhalkítás</string>
     <string name="sleep_timer_fade_description">A hangerő fokozatos csökkentése az utolsó percben</string>
-    <string name="sleep_timer_stops_at">Leállítás ekkor: %1$s</string>
-    <string name="sleep_timer_stops_in">%1$s múlva</string>
-    <string name="sleep_timer_stops_tomorrow_in">Holnap, %1$s múlva</string>
-    <string name="sleep_timer_stops_end_of_song">A dal végén leáll</string>
-    <string name="sleep_timer_stops_end_of_playlist">A lejátszási lista utolsó dala után leáll</string>
-    <string name="sleep_timer_pick_duration">Időtartam kiválasztása</string>
     <string name="sleep_timer_end_of_playlist_description">Alvásidőzítő: a lejátszási lista vége</string>
     <string name="stopping_at_end_of_playlist">Leállítás a lejátszási lista végén</string>
     <string name="external_activity_unavailable">Egyik elérhető alkalmazás sem tudja végrehajtani ezt a műveletet, vagy a rendszer megtagadta a hozzáférést.</string>
@@ -2433,8 +2421,6 @@
     <string name="app_icon_leap_dark">Sötét Leap</string>
     <string name="app_icon_leap_light">Világos Leap</string>
     <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_aurora">Pride Aurora</string>
-    <string name="app_icon_pride_spectrum">Pride Spectrum</string>
     <string name="app_icon_zenith_dark">Sötét Zenith</string>
     <string name="app_icon_zenith_light">Világos Zenith</string>
     <string name="app_icon_gradient_dark">Sötét színátmenet</string>

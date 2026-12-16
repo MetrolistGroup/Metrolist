@@ -251,8 +251,6 @@
     <string name="lyrics_offset_increase">+%1$d мс</string>
     <string name="milliseconds_unit">мс</string>
     <string name="playlist_add_progress">Апрацавана трэкаў: %1$d з %2$d</string>
-    <string name="playlist_add_stopped">Трэкаў, якія дададзены або ўжо былі ў спісе: %1$d. Трэкаў без пацвярджэння: %2$d. Усе дададзеныя трэкі захаваны.</string>
-    <string name="playlist_add_uncertain">Апошні запыт мог быць выкананы паспяхова. Праверце плэй-ліст перад паўторнай спробай.</string>
     <string name="upload_sign_in_required">Увайдзіце ў YouTube Music перад запампоўкай песень.</string>
     <string name="upload_unsupported_type">YouTube Music не падтрымлівае гэты фармат файла. Перад запампоўваннем пераўтварыце файл у MP3, M4A, WMA, FLAC або OGG. Файлы Ogg Opus (.opus) таксама падтрымліваюцца.</string>
     <string name="upload_empty_file">Выбраны файл пусты або яго памер недаступны.</string>
@@ -761,7 +759,6 @@
     <string name="linear">Лінейны</string>
     <string name="queue_select_hint">Множны выбар: націскайце OK, каб выбіраць трэкі. Націсніце «Управа» або ўтрымлівайце OK, каб адкрыць дзеянні.</string>
     <string name="backup_restore_export_desc">Экспартаваць налады, базу даных бібліятэкі, плэй-лісты, упадабаныя песні і гісторыю ў ZIP-файл</string>
-    <string name="sleep_timer_set_default">Зрабіць прадвызначаным</string>
     <string name="saved">Захавана</string>
     <string name="playlist_url">URL або ідэнтыфікатар плэй-ліста</string>
     <string name="force_bottom_navbar">Заўсёды паказваць ніжнюю панэль навігацыі</string>
@@ -2385,20 +2382,11 @@
     <string name="playlist_cover_youtube">Сінхранізаваць з YouTube Music</string>
     <string name="edit_playlist_cover_note">Каб сінхранізаваць вокладку плэй-ліста з YouTube Music, патрэбны ўліковы запіс Google, пацверджаны праз нумар тэлефона.</string>
     <string name="sleep_timer_fade_out_enabled">На працягу апошняй хвіліны гук будзе сціхаць</string>
-    <string name="sleep_timer_stop_playback">Спыніць прайграванне</string>
-    <string name="sleep_timer_mode_in">праз</string>
-    <string name="sleep_timer_mode_at">а</string>
     <string name="sleep_timer_end_of_playlist">Канец плэй-ліста</string>
     <string name="sleep_timer_finish_song">Даграць бягучую песню</string>
     <string name="sleep_timer_finish_song_description">Прайграваць да канца апошняй песні</string>
     <string name="sleep_timer_fade">Плаўнае заціханне</string>
     <string name="sleep_timer_fade_description">Зніжаць гучнасць на працягу апошняй хвіліны</string>
-    <string name="sleep_timer_stops_at">Спыніцца а %1$s</string>
-    <string name="sleep_timer_stops_in">Праз %1$s</string>
-    <string name="sleep_timer_stops_tomorrow_in">Заўтра, праз %1$s</string>
-    <string name="sleep_timer_stops_end_of_song">Спыніцца ў канцы гэтай песні</string>
-    <string name="sleep_timer_stops_end_of_playlist">Спыніцца пасля апошняй песні ў плэй-лісце</string>
-    <string name="sleep_timer_pick_duration">Выберыце працягласць</string>
     <string name="sleep_timer_end_of_playlist_description">Таймер рэжыму сну: канец плэй-ліста</string>
     <string name="stopping_at_end_of_playlist">Прайграванне спыніцца ў канцы плэй-ліста</string>
     <string name="external_activity_unavailable">Няма даступнай праграмы для гэтага дзеяння або ў доступе адмоўлена.</string>
@@ -2431,8 +2419,6 @@
     <string name="app_icon_leap_dark">Цёмная Leap</string>
     <string name="app_icon_leap_light">Светлая Leap</string>
     <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_aurora">Pride Aurora</string>
-    <string name="app_icon_pride_spectrum">Pride Spectrum</string>
     <string name="app_icon_zenith_dark">Цёмная Zenith</string>
     <string name="app_icon_zenith_light">Светлая Zenith</string>
     <string name="app_icon_gradient_dark">Цёмны градыент</string>

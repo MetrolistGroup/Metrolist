@@ -365,8 +365,6 @@
     <string name="lyrics_offset_increase">+%1$d میلی‌ثانیه</string>
     <string name="milliseconds_unit">میلی‌ثانیه</string>
     <string name="playlist_add_progress">%1$d آهنگ از %2$d آهنگ پردازش شد</string>
-    <string name="playlist_add_stopped">%1$d آهنگ اضافه شده یا از قبل موجود است؛ اضافه‌شدن %2$d آهنگ هنوز تأیید نشده است. آهنگ‌های اضافه‌شده حفظ شدند.</string>
-    <string name="playlist_add_uncertain">ممکن است آخرین درخواست موفق بوده باشد. پیش از تلاش دوباره، فهرست‌پخش را بررسی کنید.</string>
     <string name="upload_sign_in_required">پیش از بارگذاری آهنگ‌ها، وارد حساب خود در YouTube Music شوید.</string>
     <string name="upload_unsupported_type">YouTube Music از این قالب فایل پشتیبانی نمی‌کند. پیش از بارگذاری، آن را به MP3، M4A، WMA، FLAC یا OGG تبدیل کنید. فایل‌های Ogg Opus با پسوند ‎.opus نیز پشتیبانی می‌شوند.</string>
     <string name="upload_empty_file">فایل انتخاب‌شده خالی است یا اندازهٔ آن در دسترس نیست.</string>
@@ -910,7 +908,6 @@
     <string name="linear">خطی</string>
     <string name="queue_select_hint">انتخاب چندگانه: برای انتخاب آهنگ‌ها OK را فشار دهید. برای باز کردن منوی عملیات، دکمهٔ راست را فشار دهید یا OK را نگه دارید.</string>
     <string name="backup_restore_export_desc">ذخیرهٔ تنظیمات، پایگاه دادهٔ مجموعه، فهرست‌پخش‌ها، پسندیده‌ها و سابقه در یک فایل zip</string>
-    <string name="sleep_timer_set_default">تنظیم به‌عنوان پیش‌فرض</string>
     <string name="saved">ذخیره‌شده</string>
     <string name="playlist_url">نشانی اینترنتی یا شناسهٔ فهرست‌پخش</string>
     <string name="force_bottom_navbar">اجبار به نمایش نوار پیمایش پایین</string>
@@ -2388,20 +2385,11 @@
     <string name="playlist_cover_local_description">جلد را در این دستگاه تغییر دهید، بی‌آنکه در YouTube Music تغییر کند.</string>
     <string name="playlist_cover_youtube">همگام‌سازی با YouTube Music</string>
     <string name="edit_playlist_cover_note">برای همگام‌سازی جلد فهرست‌پخش با YouTube Music، به حساب Google تأییدشده با شماره تلفن نیاز دارید.</string>
-    <string name="sleep_timer_stop_playback">توقف پخش</string>
-    <string name="sleep_timer_mode_in">پس از</string>
-    <string name="sleep_timer_mode_at">در ساعت</string>
     <string name="sleep_timer_end_of_playlist">پایان فهرست‌پخش</string>
     <string name="sleep_timer_finish_song">پخش ترانهٔ فعلی تا پایان</string>
     <string name="sleep_timer_finish_song_description">ادامهٔ پخش تا پایان آخرین ترانه</string>
     <string name="sleep_timer_fade">کاهش تدریجی صدا</string>
     <string name="sleep_timer_fade_description">کاهش تدریجی صدا در دقیقهٔ آخر</string>
-    <string name="sleep_timer_stops_at">پخش ساعت %1$s متوقف می‌شود</string>
-    <string name="sleep_timer_stops_in">%1$s دیگر</string>
-    <string name="sleep_timer_stops_tomorrow_in">فردا، %1$s دیگر</string>
-    <string name="sleep_timer_stops_end_of_song">پخش در پایان این ترانه متوقف می‌شود</string>
-    <string name="sleep_timer_stops_end_of_playlist">پخش پس از آخرین ترانهٔ فهرست‌پخش متوقف می‌شود</string>
-    <string name="sleep_timer_pick_duration">مدت‌زمانی انتخاب کنید</string>
     <string name="sleep_timer_end_of_playlist_description">تایمر خواب: پایان فهرست‌پخش</string>
     <string name="stopping_at_end_of_playlist">توقف در پایان فهرست‌پخش</string>
     <string name="external_activity_unavailable">برنامه‌ای برای انجام این کار وجود ندارد یا اجازهٔ دسترسی داده نشد.</string>
@@ -2433,8 +2421,6 @@
     <string name="app_icon_leap_dark">Leap تیره</string>
     <string name="app_icon_leap_light">Leap روشن</string>
     <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_aurora">شفق افتخار</string>
-    <string name="app_icon_pride_spectrum">طیف افتخار</string>
     <string name="app_icon_zenith_dark">Zenith تیره</string>
     <string name="app_icon_zenith_light">Zenith روشن</string>
     <string name="app_icon_gradient_dark">گرادیان تیره</string>

@@ -1981,8 +1981,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">%1$d de %2$d faixas processadas</string>
-    <string name="playlist_add_stopped">%1$d faixas adicionadas ou já presentes; a adição de %2$d faixas ainda não foi confirmada. As faixas adicionadas foram mantidas.</string>
-    <string name="playlist_add_uncertain">A última solicitação pode ter sido concluída. Confira a playlist antes de tentar novamente.</string>
     <string name="upload_sign_in_required">Entre no YouTube Music antes de enviar músicas.</string>
     <string name="upload_unsupported_type">O YouTube Music não aceita este formato de arquivo. Converta-o para MP3, M4A, WMA, FLAC ou OGG antes de enviar. Arquivos Ogg Opus (.opus) também são aceitos.</string>
     <string name="upload_empty_file">O arquivo selecionado está vazio ou o tamanho dele não está disponível.</string>
@@ -2289,7 +2287,6 @@
     <string name="lyrics_youtube_captions">Legendas do YouTube</string>
     <string name="sleep_timer_hour">Hora</string>
     <string name="sleep_timer_minute">Minuto</string>
-    <string name="sleep_timer_set_default">Definir como padrão</string>
     <string name="navigation">Navegação</string>
     <string name="leave">Sair</string>
     <string name="server">Servidor</string>
@@ -2629,8 +2626,6 @@
     <string name="app_icon_leap_dark">Leap Dark</string>
     <string name="app_icon_leap_light">Leap Light</string>
     <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_aurora">Pride Aurora</string>
-    <string name="app_icon_pride_spectrum">Pride Spectrum</string>
     <string name="app_icon_zenith_dark">Zenith Dark</string>
     <string name="app_icon_zenith_light">Zenith Light</string>
     <string name="app_icon_gradient_dark">Gradiente escuro</string>
@@ -2826,20 +2821,11 @@
     <string name="classic_recommendations_desc">Criar as Escolhas rápidas com base no seu histórico de reprodução e tocar na ordem as sugestões personalizadas do YouTube para ouvir em seguida, como no Metrolist 13</string>
     <string name="classic_recommendations_desc_desktop">Tocar na ordem as sugestões personalizadas do YouTube para ouvir em seguida, como no Metrolist 13</string>
     <string name="download_cancel_all_confirmation">Cancelar todos os downloads na fila? Os downloads concluídos serão mantidos.</string>
-    <string name="sleep_timer_stop_playback">Parar a reprodução</string>
-    <string name="sleep_timer_mode_in">em</string>
-    <string name="sleep_timer_mode_at">às</string>
     <string name="sleep_timer_end_of_playlist">Fim da playlist</string>
     <string name="sleep_timer_finish_song">Terminar a música atual</string>
     <string name="sleep_timer_finish_song_description">Continuar tocando até a última música terminar</string>
     <string name="sleep_timer_fade">Reduzir o volume gradualmente</string>
     <string name="sleep_timer_fade_description">Diminuir o volume durante o último minuto</string>
-    <string name="sleep_timer_stops_at">Para às %1$s</string>
-    <string name="sleep_timer_stops_in">Em %1$s</string>
-    <string name="sleep_timer_stops_tomorrow_in">Amanhã, em %1$s</string>
-    <string name="sleep_timer_stops_end_of_song">Para quando esta música terminar</string>
-    <string name="sleep_timer_stops_end_of_playlist">Para depois da última música da playlist</string>
-    <string name="sleep_timer_pick_duration">Escolher duração</string>
     <string name="sleep_timer_end_of_playlist_description">Temporizador de soneca: fim da playlist</string>
     <string name="stopping_at_end_of_playlist">A reprodução vai parar no fim da playlist</string>
     <string name="clearing_search_history_progress">Limpando o histórico de pesquisa… Pesquisas enviadas ao YouTube Music para remoção: %1$d</string>

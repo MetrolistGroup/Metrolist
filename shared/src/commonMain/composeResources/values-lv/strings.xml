@@ -101,8 +101,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">Apstrādātie ieraksti: %1$d no %2$d</string>
-    <string name="playlist_add_stopped">Pievienotas vai jau sarakstā esošas dziesmas: %1$d; dziesmas, kuru pievienošana vēl nav apstiprināta: %2$d. Pievienotās dziesmas ir saglabātas.</string>
-    <string name="playlist_add_uncertain">Pēdējais pieprasījums, iespējams, bija veiksmīgs. Pirms mēģini vēlreiz, pārbaudi atskaņošanas sarakstu.</string>
     <string name="upload_sign_in_required">Pirms dziesmu augšupielādes pieraksties pakalpojumā YouTube Music.</string>
     <string name="upload_unsupported_type">YouTube Music neatbalsta šo faila formātu. Pirms augšupielādes pārveido failu MP3, M4A, WMA, FLAC vai OGG formātā. Tiek atbalstīti arī Ogg Opus faili (.opus).</string>
     <string name="upload_empty_file">Atlasītais fails ir tukšs vai tā izmērs nav pieejams.</string>
@@ -647,7 +645,6 @@
     <string name="linear">Lineārs</string>
     <string name="queue_select_hint">Vairākatlase: nospied OK, lai atlasītu ierakstus. Nospied pogu pa labi vai turi nospiestu OK, lai atvērtu darbību izvēlni.</string>
     <string name="backup_restore_export_desc">Eksportēt iestatījumus, bibliotēkas datubāzi, atskaņošanas sarakstus, atzīmes “Patīk” un vēsturi ZIP failā</string>
-    <string name="sleep_timer_set_default">Iestatīt kā noklusējumu</string>
     <string name="saved">Saglabāts</string>
     <string name="playlist_url">Atskaņošanas saraksta URL vai ID</string>
     <string name="force_bottom_navbar">Vienmēr rādīt apakšējo navigācijas joslu</string>
@@ -2347,20 +2344,11 @@
     <string name="playlist_cover_youtube">Sinhronizēt ar YouTube Music</string>
     <string name="edit_playlist_cover_note">Lai sinhronizētu atskaņošanas saraksta vāku ar YouTube Music, vajadzīgs Google konts, kas verificēts ar tālruņa numuru.</string>
     <string name="sleep_timer_fade_out_enabled">Pēdējā minūtē skaņa pakāpeniski noklusīs</string>
-    <string name="sleep_timer_stop_playback">Apturēt atskaņošanu</string>
-    <string name="sleep_timer_mode_in">pēc</string>
-    <string name="sleep_timer_mode_at">plkst.</string>
     <string name="sleep_timer_end_of_playlist">Atskaņošanas saraksta beigas</string>
     <string name="sleep_timer_finish_song">Pabeigt pašreizējo dziesmu</string>
     <string name="sleep_timer_finish_song_description">Turpināt atskaņošanu līdz pēdējās dziesmas beigām</string>
     <string name="sleep_timer_fade">Pakāpeniski noklusināt</string>
     <string name="sleep_timer_fade_description">Pēdējā minūtē pakāpeniski samazināt skaļumu</string>
-    <string name="sleep_timer_stops_at">Apstāsies plkst. %1$s</string>
-    <string name="sleep_timer_stops_in">Pēc %1$s</string>
-    <string name="sleep_timer_stops_tomorrow_in">Rīt, pēc %1$s</string>
-    <string name="sleep_timer_stops_end_of_song">Apstāsies šīs dziesmas beigās</string>
-    <string name="sleep_timer_stops_end_of_playlist">Apstāsies pēc atskaņošanas saraksta pēdējās dziesmas</string>
-    <string name="sleep_timer_pick_duration">Izvēlēties ilgumu</string>
     <string name="sleep_timer_end_of_playlist_description">Miega taimeris: atskaņošanas saraksta beigas</string>
     <string name="stopping_at_end_of_playlist">Atskaņošana apstāsies saraksta beigās</string>
     <string name="external_activity_unavailable">Neviena pieejamā lietotne nevar veikt šo darbību vai arī piekļuve ir liegta.</string>
@@ -2393,8 +2381,6 @@
     <string name="app_icon_leap_dark">Leap tumšā</string>
     <string name="app_icon_leap_light">Leap gaišā</string>
     <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_aurora">Pride Aurora</string>
-    <string name="app_icon_pride_spectrum">Pride Spectrum</string>
     <string name="app_icon_zenith_dark">Zenith tumšā</string>
     <string name="app_icon_zenith_light">Zenith gaišā</string>
     <string name="app_icon_gradient_dark">Tumša krāsu pāreja</string>

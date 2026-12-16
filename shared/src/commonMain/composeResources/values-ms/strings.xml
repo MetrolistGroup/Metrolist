@@ -944,8 +944,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">%1$d daripada %2$d trek telah diproses</string>
-    <string name="playlist_add_stopped">%1$d trek telah ditambah atau sudah ada; penambahan %2$d trek masih belum disahkan. Trek yang berjaya ditambah telah dikekalkan.</string>
-    <string name="playlist_add_uncertain">Permintaan terakhir mungkin telah berjaya. Semak senarai main sebelum mencuba lagi.</string>
     <string name="upload_sign_in_required">Log masuk ke YouTube Music sebelum memuat naik lagu.</string>
     <string name="upload_unsupported_type">YouTube Music tidak menyokong format fail ini. Tukarkannya kepada MP3, M4A, WMA, FLAC atau OGG sebelum memuat naik. Fail Ogg Opus (.opus) juga disokong.</string>
     <string name="upload_empty_file">Fail yang dipilih kosong atau saiznya tidak tersedia.</string>
@@ -1440,7 +1438,6 @@
     <string name="create_backup">Cipta sandaran</string>
     <string name="linear">Linear</string>
     <string name="queue_select_hint">Pilih berbilang: tekan OK untuk memilih trek. Tekan Kanan atau tekan lama OK untuk membuka menu tindakan.</string>
-    <string name="sleep_timer_set_default">Tetapkan sebagai lalai</string>
     <string name="force_bottom_navbar">Paksa penggunaan bar navigasi bawah</string>
     <string name="blocked_songs">Lagu yang disekat</string>
     <string name="stands_with_palestine">Projek ini menyokong Palestin</string>
@@ -2490,20 +2487,11 @@
     <string name="lyrics_romanize_as_main">Gunakan lirik Rumi sebagai lirik utama</string>
     <string name="ai_deepl_formality_more">Lebih formal</string>
     <string name="download_cancel_all_confirmation">Batalkan semua muat turun dalam giliran? Muat turun yang selesai akan disimpan.</string>
-    <string name="sleep_timer_stop_playback">Hentikan main balik</string>
-    <string name="sleep_timer_mode_in">dalam</string>
-    <string name="sleep_timer_mode_at">pada</string>
     <string name="sleep_timer_end_of_playlist">Akhir senarai main</string>
     <string name="sleep_timer_finish_song">Habiskan lagu semasa</string>
     <string name="sleep_timer_finish_song_description">Teruskan main balik sehingga lagu terakhir tamat</string>
     <string name="sleep_timer_fade">Perlahankan bunyi</string>
     <string name="sleep_timer_fade_description">Kurangkan kelantangan secara beransur-ansur pada minit terakhir</string>
-    <string name="sleep_timer_stops_at">Berhenti pada %1$s</string>
-    <string name="sleep_timer_stops_in">Dalam %1$s</string>
-    <string name="sleep_timer_stops_tomorrow_in">Esok, dalam %1$s</string>
-    <string name="sleep_timer_stops_end_of_song">Berhenti apabila lagu ini tamat</string>
-    <string name="sleep_timer_stops_end_of_playlist">Berhenti selepas lagu terakhir dalam senarai main</string>
-    <string name="sleep_timer_pick_duration">Pilih tempoh</string>
     <string name="sleep_timer_end_of_playlist_description">Pemasa tidur: akhir senarai main</string>
     <string name="stopping_at_end_of_playlist">Akan berhenti pada akhir senarai main</string>
     <string name="clearing_search_history_progress">Mengosongkan sejarah carian… %1$d permintaan pemadaman dihantar ke YouTube Music</string>
@@ -2529,8 +2517,6 @@
     <string name="app_icon_leap_dark">Leap Gelap</string>
     <string name="app_icon_leap_light">Leap Cerah</string>
     <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_aurora">Aurora Pride</string>
-    <string name="app_icon_pride_spectrum">Spektrum Pride</string>
     <string name="app_icon_zenith_dark">Zenith Gelap</string>
     <string name="app_icon_zenith_light">Zenith Cerah</string>
     <string name="app_icon_gradient_dark">Gradien Gelap</string>

@@ -1972,8 +1972,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">%1$d titres traités sur %2$d</string>
-    <string name="playlist_add_stopped">%1$d titres ajoutés ou déjà présents ; l'ajout de %2$d titres reste à confirmer. Les titres ajoutés ont été conservés.</string>
-    <string name="playlist_add_uncertain">La dernière requête a peut-être abouti. Vérifiez la playlist avant de réessayer.</string>
     <string name="upload_sign_in_required">Connectez-vous à YouTube Music avant d'importer des titres.</string>
     <string name="upload_unsupported_type">YouTube Music ne prend pas en charge ce format de fichier. Convertissez le fichier en MP3, M4A, WMA, FLAC ou OGG avant de l'importer. Les fichiers Ogg Opus (.opus) sont également acceptés.</string>
     <string name="upload_empty_file">Le fichier sélectionné est vide ou sa taille est indisponible.</string>
@@ -2130,7 +2128,6 @@
     <string name="lyrics_youtube_captions">Sous-titres YouTube</string>
     <string name="sleep_timer_hour">Heure</string>
     <string name="sleep_timer_minute">Minute</string>
-    <string name="sleep_timer_set_default">Définir par défaut</string>
     <string name="integration_on_signed_out">Activé : non connecté</string>
     <string name="discord_integration_description">Affichez la musique que vous écoutez sur votre profil Discord</string>
     <string name="device_connect_peer_details">%1$s\n%2$s</string>
@@ -2711,8 +2708,6 @@
     <string name="app_icon_leap_dark">Rebond Sombre</string>
     <string name="app_icon_leap_light">Rebond Clair</string>
     <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_aurora">Pride Aurora</string>
-    <string name="app_icon_pride_spectrum">Pride Spectrum</string>
     <string name="app_icon_zenith_dark">Zénith Sombre</string>
     <string name="app_icon_zenith_light">Zénith Clair</string>
     <string name="app_icon_gradient_dark">Dégradé Sombre</string>
@@ -2910,20 +2905,11 @@
     <string name="refresh_rate_144">144 Hz</string>
     <string name="refresh_rate_165">165 Hz</string>
     <string name="refresh_rate_185">185 Hz</string>
-    <string name="sleep_timer_stop_playback">Arrêter la lecture</string>
-    <string name="sleep_timer_mode_in">dans</string>
-    <string name="sleep_timer_mode_at">à</string>
     <string name="sleep_timer_end_of_playlist">Fin de la playlist</string>
     <string name="sleep_timer_finish_song">Finir le titre en cours</string>
     <string name="sleep_timer_finish_song_description">Continue la lecture jusqu'à la fin du dernier titre</string>
     <string name="sleep_timer_fade">Fondu en sortie</string>
     <string name="sleep_timer_fade_description">Baisse le volume pendant la dernière minute</string>
-    <string name="sleep_timer_stops_at">S'arrête à %1$s</string>
-    <string name="sleep_timer_stops_in">Dans %1$s</string>
-    <string name="sleep_timer_stops_tomorrow_in">Demain, dans %1$s</string>
-    <string name="sleep_timer_stops_end_of_song">S'arrête à la fin de ce titre</string>
-    <string name="sleep_timer_stops_end_of_playlist">S'arrête après le dernier titre de la playlist</string>
-    <string name="sleep_timer_pick_duration">Choisissez une durée</string>
     <string name="sleep_timer_end_of_playlist_description">Minuteur de veille : fin de la playlist</string>
     <string name="stopping_at_end_of_playlist">Arrêt à la fin de la playlist</string>
     <string name="playlist_cover_local">Uniquement sur Metrolist</string>

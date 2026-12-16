@@ -2026,8 +2026,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">Przetworzono %1$d z %2$d utworów</string>
-    <string name="playlist_add_stopped">Utwory dodane lub już obecne: %1$d; utwory, których dodanie pozostaje niepotwierdzone: %2$d. Dodane utwory zostały zachowane.</string>
-    <string name="playlist_add_uncertain">Ostatnie żądanie mogło się powieść. Sprawdź playlistę przed ponowną próbą.</string>
     <string name="upload_sign_in_required">Zaloguj się do YouTube Music przed przesłaniem utworów.</string>
     <string name="upload_unsupported_type">YouTube Music nie obsługuje tego formatu pliku. Przed przesłaniem przekonwertuj go do formatu MP3, M4A, WMA, FLAC lub OGG. Obsługiwane są również pliki Ogg Opus (.opus).</string>
     <string name="upload_empty_file">Wybrany plik jest pusty lub jego rozmiar jest niedostępny.</string>
@@ -2478,7 +2476,6 @@
     <string name="lyrics_song_artist">Wykonawca utworu</string>
     <string name="sleep_timer_hour">Godzina</string>
     <string name="sleep_timer_minute">Minuta</string>
-    <string name="sleep_timer_set_default">Ustaw jako domyślne</string>
     <string name="lyrics_capability_line_syllable">Wersy i sylaby</string>
     <string name="lyrics_capability_line_syllable_unsynced">Wersy, sylaby i tekst niesynchronizowany</string>
     <string name="lyrics_capability_line_unsynced">Wersy i tekst niesynchronizowany</string>
@@ -2736,8 +2733,6 @@
     <string name="app_icon_leap_dark">Leap Dark</string>
     <string name="app_icon_leap_light">Leap Light</string>
     <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_aurora">Pride Aurora</string>
-    <string name="app_icon_pride_spectrum">Pride Spectrum</string>
     <string name="app_icon_zenith_dark">Zenith Dark</string>
     <string name="app_icon_zenith_light">Zenith Light</string>
     <string name="app_icon_gradient_dark">Gradient Dark</string>
@@ -2851,20 +2846,11 @@
     <string name="listen_together_insecure_server_title">Użyć nieszyfrowanego połączenia?</string>
     <string name="lyrics_share_story_style">Dostosuj obraz</string>
     <string name="multiline_song_titles">Wielowierszowe tytuły utworów</string>
-    <string name="sleep_timer_stop_playback">Zatrzymaj odtwarzanie</string>
-    <string name="sleep_timer_mode_in">za</string>
-    <string name="sleep_timer_mode_at">o</string>
     <string name="sleep_timer_end_of_playlist">Koniec playlisty</string>
     <string name="sleep_timer_finish_song">Dokończ bieżący utwór</string>
     <string name="sleep_timer_finish_song_description">Odtwarzaj do końca ostatniego utworu</string>
     <string name="sleep_timer_fade">Stopniowe wyciszanie</string>
     <string name="sleep_timer_fade_description">Stopniowo zmniejszaj głośność przez ostatnią minutę</string>
-    <string name="sleep_timer_stops_at">Koniec odtwarzania o %1$s</string>
-    <string name="sleep_timer_stops_in">Za %1$s</string>
-    <string name="sleep_timer_stops_tomorrow_in">Jutro, za %1$s</string>
-    <string name="sleep_timer_stops_end_of_song">Odtwarzanie zakończy się po tym utworze</string>
-    <string name="sleep_timer_stops_end_of_playlist">Odtwarzanie zakończy się po ostatnim utworze na playliście</string>
-    <string name="sleep_timer_pick_duration">Wybierz czas trwania</string>
     <string name="sleep_timer_end_of_playlist_description">Wyłącznik czasowy: koniec playlisty</string>
     <string name="stopping_at_end_of_playlist">Odtwarzanie zakończy się na końcu playlisty</string>
     <string name="clearing_search_history_progress">Czyszczenie historii wyszukiwania… Liczba zapytań zgłoszonych do usunięcia w YouTube Music: %1$d</string>

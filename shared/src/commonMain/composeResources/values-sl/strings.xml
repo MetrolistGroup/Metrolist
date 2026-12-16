@@ -385,8 +385,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">Obdelanih %1$d od %2$d skladb</string>
-    <string name="playlist_add_stopped">Dodanih ali že prisotnih: %1$d skladb; dodajanje %2$d skladb še ni potrjeno. Uspešno dodane skladbe so bile ohranjene.</string>
-    <string name="playlist_add_uncertain">Zadnja zahteva je morda uspela. Pred ponovnim poskusom preverite seznam predvajanja.</string>
     <string name="upload_sign_in_required">Pred nalaganjem skladb se prijavite v YouTube Music.</string>
     <string name="upload_unsupported_type">YouTube Music ne podpira te oblike datoteke. Pred nalaganjem jo pretvorite v MP3, M4A, WMA, FLAC ali OGG. Podprte so tudi datoteke Ogg Opus (.opus).</string>
     <string name="upload_empty_file">Izbrana datoteka je prazna ali njena velikost ni na voljo.</string>
@@ -883,7 +881,6 @@
     <string name="linear">Linearno</string>
     <string name="queue_select_hint">Izbira več skladb: za izbiro skladb pritisnite OK. Za prikaz dejanj pritisnite desno ali pridržite OK.</string>
     <string name="backup_restore_export_desc">Izvozi nastavitve, zbirko podatkov knjižnice, sezname predvajanja, všečke in zgodovino v datoteko ZIP</string>
-    <string name="sleep_timer_set_default">Nastavi kot privzeto</string>
     <string name="saved">Shranjeno</string>
     <string name="playlist_url">URL ali ID seznama predvajanja</string>
     <string name="force_bottom_navbar">Vedno uporabi spodnjo vrstico za krmarjenje</string>
@@ -2411,20 +2408,11 @@
     <string name="playlist_cover_local_description">Spremenite naslovnico v tej napravi, ne da bi jo spremenili v storitvi YouTube Music.</string>
     <string name="playlist_cover_youtube">Sinhroniziraj s storitvijo YouTube Music</string>
     <string name="edit_playlist_cover_note">Za sinhronizacijo naslovnice seznama predvajanja s storitvijo YouTube Music potrebujete Google Račun, potrjen s telefonsko številko.</string>
-    <string name="sleep_timer_stop_playback">Ustavi predvajanje</string>
-    <string name="sleep_timer_mode_in">čez</string>
-    <string name="sleep_timer_mode_at">ob</string>
     <string name="sleep_timer_end_of_playlist">Konec seznama predvajanja</string>
     <string name="sleep_timer_finish_song">Predvajaj trenutno skladbo do konca</string>
     <string name="sleep_timer_finish_song_description">Predvajaj do konca zadnje skladbe</string>
     <string name="sleep_timer_fade">Postopno utišanje</string>
     <string name="sleep_timer_fade_description">V zadnji minuti postopoma zmanjšuj glasnost</string>
-    <string name="sleep_timer_stops_at">Predvajanje se ustavi ob %1$s</string>
-    <string name="sleep_timer_stops_in">Čez %1$s</string>
-    <string name="sleep_timer_stops_tomorrow_in">Jutri, čez %1$s</string>
-    <string name="sleep_timer_stops_end_of_song">Predvajanje se ustavi ob koncu te skladbe</string>
-    <string name="sleep_timer_stops_end_of_playlist">Predvajanje se ustavi po zadnji skladbi na seznamu predvajanja</string>
-    <string name="sleep_timer_pick_duration">Izberite trajanje</string>
     <string name="sleep_timer_end_of_playlist_description">Časovnik za spanje: konec seznama predvajanja</string>
     <string name="stopping_at_end_of_playlist">Ustavitev ob koncu seznama predvajanja</string>
     <string name="external_activity_unavailable">Za to dejanje ni ustrezne aplikacije ali pa je bil dostop zavrnjen.</string>
@@ -2456,8 +2444,6 @@
     <string name="app_icon_leap_dark">Temna Leap</string>
     <string name="app_icon_leap_light">Svetla Leap</string>
     <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_aurora">Pride Aurora</string>
-    <string name="app_icon_pride_spectrum">Pride Spectrum</string>
     <string name="app_icon_zenith_dark">Temna Zenith</string>
     <string name="app_icon_zenith_light">Svetla Zenith</string>
     <string name="app_icon_gradient_dark">Temni preliv</string>

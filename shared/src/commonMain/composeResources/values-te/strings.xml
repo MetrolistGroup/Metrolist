@@ -481,8 +481,6 @@
     <string name="lyrics_offset_increase">+%1$d మిల్లీసెకన్లు</string>
     <string name="milliseconds_unit">మిల్లీసెకన్లు</string>
     <string name="playlist_add_progress">%2$d పాటల్లో %1$d పాటలు ప్రాసెస్ చేయబడ్డాయి</string>
-    <string name="playlist_add_stopped">%1$d పాటలు జోడించబడ్డాయి లేదా ఇప్పటికే ఉన్నాయి; %2$d పాటలు జోడించబడినట్లు ఇంకా నిర్ధారణ కాలేదు. జోడించిన పాటలు అలాగే ఉంచబడ్డాయి.</string>
-    <string name="playlist_add_uncertain">చివరి అభ్యర్థన విజయవంతమై ఉండవచ్చు. మళ్లీ ప్రయత్నించే ముందు ప్లేలిస్ట్‌ను తనిఖీ చేయండి.</string>
     <string name="upload_sign_in_required">పాటలను అప్‌లోడ్ చేసే ముందు YouTube Musicలో లాగిన్ అవ్వండి.</string>
     <string name="upload_unsupported_type">YouTube Music ఈ ఫైల్ ఫార్మాట్‌కు మద్దతు ఇవ్వదు. అప్‌లోడ్ చేసే ముందు దాన్ని MP3, M4A, WMA, FLAC లేదా OGGకి మార్చండి. Ogg Opus ఫైళ్లకు (.opus) కూడా మద్దతు ఉంది.</string>
     <string name="upload_empty_file">ఎంచుకున్న ఫైల్ ఖాళీగా ఉంది లేదా దాని పరిమాణం అందుబాటులో లేదు.</string>
@@ -664,7 +662,6 @@
     <string name="playlist_cover_update_failed">ప్లేలిస్ట్ ముఖచిత్రాన్ని అప్‌డేట్ చేయలేకపోయాం</string>
     <string name="sleep_timer_hour">గంట</string>
     <string name="sleep_timer_minute">నిమిషం</string>
-    <string name="sleep_timer_set_default">డిఫాల్ట్‌గా సెట్ చేయండి</string>
     <string name="lyrics_capability_line">పంక్తుల వారీగా</string>
     <string name="player_canvas_desc">అందుబాటులో ఉన్నప్పుడు విస్తరించిన ప్లేయర్ వెనుక Spotify, YouTube కాన్వాస్ వీడియోలను ప్లే చేయండి. దీనికి ఎక్కువ నిల్వ స్థలం, మొబైల్ డేటా అవసరం.</string>
     <string name="disable_animated_artwork_on_mobile_data">మొబైల్ డేటా వాడుతున్నప్పుడు యానిమేటెడ్ చిత్రాలను ఆఫ్ చేయండి</string>
@@ -2421,20 +2418,11 @@
     <string name="playlist_cover_local">Metrolistలో మాత్రమే</string>
     <string name="playlist_cover_local_description">YouTube Musicలో మార్చకుండా ఈ పరికరంలో ముఖచిత్రాన్ని మార్చండి.</string>
     <string name="playlist_cover_youtube">YouTube Musicతో సమకాలీకరించండి</string>
-    <string name="sleep_timer_stop_playback">ప్లేబ్యాక్ ఆపండి</string>
-    <string name="sleep_timer_mode_in">ఇంత సమయం తర్వాత</string>
-    <string name="sleep_timer_mode_at">ఈ సమయానికి</string>
     <string name="sleep_timer_end_of_playlist">ప్లేలిస్ట్ ముగింపు</string>
     <string name="sleep_timer_finish_song">ప్రస్తుత పాటను పూర్తిగా ప్లే చేయండి</string>
     <string name="sleep_timer_finish_song_description">చివరి పాట ముగిసే వరకు ప్లే చేయండి</string>
     <string name="sleep_timer_fade">క్రమంగా తగ్గించండి</string>
     <string name="sleep_timer_fade_description">చివరి నిమిషంలో వాల్యూమ్‌ను క్రమంగా తగ్గించండి</string>
-    <string name="sleep_timer_stops_at">%1$sకి ఆగుతుంది</string>
-    <string name="sleep_timer_stops_in">%1$s తర్వాత</string>
-    <string name="sleep_timer_stops_tomorrow_in">రేపు, %1$s తర్వాత</string>
-    <string name="sleep_timer_stops_end_of_song">ఈ పాట ముగిసినప్పుడు ఆగుతుంది</string>
-    <string name="sleep_timer_stops_end_of_playlist">ప్లేలిస్ట్‌లోని చివరి పాట తర్వాత ఆగుతుంది</string>
-    <string name="sleep_timer_pick_duration">వ్యవధి ఎంచుకోండి</string>
     <string name="sleep_timer_end_of_playlist_description">నిద్ర టైమర్: ప్లేలిస్ట్ ముగింపులో</string>
     <string name="stopping_at_end_of_playlist">ప్లేలిస్ట్ ముగింపులో ఆగుతుంది</string>
     <string name="external_activity_unavailable">ఈ చర్యను తెరవగల యాప్ అందుబాటులో లేదు లేదా యాక్సెస్ నిరాకరించబడింది.</string>
@@ -2456,8 +2444,6 @@
     <string name="app_icon_leap_dark">లీప్ డార్క్</string>
     <string name="app_icon_leap_light">లీప్ లైట్</string>
     <string name="app_icon_metromallow">మెట్రోమ్యాలో</string>
-    <string name="app_icon_pride_aurora">ప్రైడ్ అరోరా</string>
-    <string name="app_icon_pride_spectrum">ప్రైడ్ స్పెక్ట్రమ్</string>
     <string name="app_icon_zenith_dark">జెనిత్ డార్క్</string>
     <string name="app_icon_zenith_light">జెనిత్ లైట్</string>
     <string name="app_icon_gradient_dark">గ్రేడియంట్ డార్క్</string>

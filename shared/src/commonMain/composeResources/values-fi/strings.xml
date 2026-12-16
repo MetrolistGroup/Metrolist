@@ -1889,8 +1889,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">Käsiteltiin %1$d/%2$d kappaletta</string>
-    <string name="playlist_add_stopped">%1$d kappaletta lisättiin tai oli jo soittolistalla. Vielä %2$d kappaleen lisäys on vahvistamatta. Onnistuneet lisäykset säilytettiin.</string>
-    <string name="playlist_add_uncertain">Viimeisin pyyntö saattoi onnistua. Tarkista soittolista ennen kuin yrität uudelleen.</string>
     <string name="upload_sign_in_required">Kirjaudu sisään YouTube Musiciin ennen kappaleiden lähettämistä.</string>
     <string name="upload_unsupported_type">YouTube Music ei tue tätä tiedostomuotoa. Muunna tiedosto MP3-, M4A-, WMA-, FLAC- tai OGG-muotoon ennen lähettämistä. Myös Ogg Opus -tiedostoja (.opus) tuetaan.</string>
     <string name="upload_empty_file">Valittu tiedosto on tyhjä tai sen kokoa ei tiedetä.</string>
@@ -2191,7 +2189,6 @@
     <string name="lyrics_youtube_captions">YouTube-tekstitykset</string>
     <string name="sleep_timer_hour">Tunti</string>
     <string name="sleep_timer_minute">Minuutti</string>
-    <string name="sleep_timer_set_default">Aseta oletukseksi</string>
     <string name="lyrics_curated_by">(Lisännyt %1$s)</string>
     <string name="player_canvas_desc">Toista Spotifyn ja YouTuben Canvas-videoita laajennetun soittimen taustalla, kun niitä on saatavilla. Tämä lisää tallennustilan ja mobiilidatan käyttöä.</string>
     <string name="disable_animated_artwork_on_mobile_data">Älä näytä animoituja kansikuvia mobiilidataa käytettäessä</string>
@@ -2634,20 +2631,11 @@
     <string name="external_activity_unavailable">Mikään sovellus ei pysty avaamaan tätä toimintoa tai pääsy on evätty.</string>
     <string name="download_cancel_all_confirmation">Perutaanko kaikki jonossa olevat lataukset? Valmiit lataukset säilyvät.</string>
     <string name="view_artists">Näytä artistit</string>
-    <string name="sleep_timer_stop_playback">Pysäytä toisto</string>
-    <string name="sleep_timer_mode_in">ajastimella</string>
-    <string name="sleep_timer_mode_at">klo</string>
     <string name="sleep_timer_end_of_playlist">Soittolistan loppu</string>
     <string name="sleep_timer_finish_song">Soita nykyinen kappale loppuun</string>
     <string name="sleep_timer_finish_song_description">Jatka toistoa viimeisen kappaleen loppuun asti</string>
     <string name="sleep_timer_fade">Häivytys</string>
     <string name="sleep_timer_fade_description">Pienennä äänenvoimakkuutta viimeisen minuutin aikana</string>
-    <string name="sleep_timer_stops_at">Toisto pysähtyy klo %1$s</string>
-    <string name="sleep_timer_stops_in">Aikaa jäljellä: %1$s</string>
-    <string name="sleep_timer_stops_tomorrow_in">Huomenna, aikaa jäljellä: %1$s</string>
-    <string name="sleep_timer_stops_end_of_song">Toisto pysähtyy tämän kappaleen lopussa</string>
-    <string name="sleep_timer_stops_end_of_playlist">Toisto pysähtyy soittolistan viimeisen kappaleen jälkeen</string>
-    <string name="sleep_timer_pick_duration">Valitse kesto</string>
     <string name="sleep_timer_end_of_playlist_description">Uniajastin: soittolistan loppu</string>
     <string name="stopping_at_end_of_playlist">Toisto pysähtyy soittolistan lopussa</string>
     <string name="clearing_search_history_progress">Tyhjennetään hakuhistoriaa… YouTube Musicille lähetettyjen poistopyyntöjen määrä: %1$d</string>
@@ -2665,8 +2653,6 @@
     <string name="app_icon_leap_dark">Leap (tumma)</string>
     <string name="app_icon_leap_light">Leap (vaalea)</string>
     <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_aurora">Pride Aurora</string>
-    <string name="app_icon_pride_spectrum">Pride Spectrum</string>
     <string name="app_icon_zenith_dark">Zenith (tumma)</string>
     <string name="app_icon_zenith_light">Zenith (vaalea)</string>
     <string name="app_icon_gradient_dark">Liukuväri (tumma)</string>

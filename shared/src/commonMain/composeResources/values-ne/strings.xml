@@ -973,8 +973,6 @@
     <string name="lyrics_offset_increase">+%1$d मिलिसेकेन्ड</string>
     <string name="milliseconds_unit">मिलिसेकेन्ड</string>
     <string name="playlist_add_progress">%2$d मध्ये %1$d गीतहरू प्रशोधन गरियो</string>
-    <string name="playlist_add_stopped">%1$d गीतहरू थपिएका छन् वा पहिले नै छन्; %2$d गीतहरू थपिएको पुष्टि हुन बाँकी छ। थपिएका गीतहरू राखिएका छन्।</string>
-    <string name="playlist_add_uncertain">पछिल्लो अनुरोध सफल भएको हुन सक्छ। फेरि प्रयास गर्नुअघि प्लेलिस्ट जाँच्नुहोस्।</string>
     <string name="upload_sign_in_required">गीतहरू अपलोड गर्नुअघि YouTube Music मा लगइन गर्नुहोस्।</string>
     <string name="upload_unsupported_type">YouTube Music ले यो फाइल ढाँचा समर्थन गर्दैन। अपलोड गर्नुअघि यसलाई MP3, M4A, WMA, FLAC वा OGG मा रूपान्तरण गर्नुहोस्। Ogg Opus फाइलहरू (.opus) पनि अपलोड गर्न मिल्छ।</string>
     <string name="upload_empty_file">चयन गरिएको फाइल खाली छ वा यसको आकार उपलब्ध छैन।</string>
@@ -1192,7 +1190,6 @@
     <string name="lyrics_youtube_captions">YouTube क्याप्सन</string>
     <string name="sleep_timer_hour">घण्टा</string>
     <string name="sleep_timer_minute">मिनेट</string>
-    <string name="sleep_timer_set_default">पूर्वनिर्धारितको रूपमा सेट गर्नुहोस्</string>
     <string name="player_canvas_desc">उपलब्ध हुँदा विस्तारित प्लेयरको पछाडि Spotify र YouTube Canvas भिडियोहरू बजाउनुहोस्, यसले बढी भण्डारण र मोबाइल डेटा प्रयोग गर्छ</string>
     <string name="settings_artist_icon_summary">YouTube, Apple Music वा Last.fm का वा आफ्नै रोजाइका प्रोफाइल तस्बिरहरू छान्नुहोस्</string>
     <string name="remove_from_speed_dial">स्पिड डायलबाट हटाउनुहोस्</string>
@@ -2429,20 +2426,11 @@
     <string name="playlist_cover_local">Metrolist मा मात्र</string>
     <string name="playlist_cover_local_description">YouTube Music मा कभर नबदली यो डिभाइसमा मात्र बदल्नुहोस्।</string>
     <string name="playlist_cover_youtube">YouTube Music सँग सिंक गर्नुहोस्</string>
-    <string name="sleep_timer_stop_playback">प्लेब्याक रोक्नुहोस्</string>
-    <string name="sleep_timer_mode_in">पछि</string>
-    <string name="sleep_timer_mode_at">बजे</string>
     <string name="sleep_timer_end_of_playlist">प्लेलिस्टको अन्त्यमा</string>
     <string name="sleep_timer_finish_song">अहिलेको गीत पूरा बजाउनुहोस्</string>
     <string name="sleep_timer_finish_song_description">अन्तिम गीत नसकिएसम्म बजाइराख्नुहोस्</string>
     <string name="sleep_timer_fade">आवाज बिस्तारै घटाउनुहोस्</string>
     <string name="sleep_timer_fade_description">अन्तिम मिनेटमा भोल्युम बिस्तारै घटाउनुहोस्</string>
-    <string name="sleep_timer_stops_at">%1$s मा रोकिन्छ</string>
-    <string name="sleep_timer_stops_in">%1$s पछि</string>
-    <string name="sleep_timer_stops_tomorrow_in">भोलि, %1$s पछि</string>
-    <string name="sleep_timer_stops_end_of_song">यो गीत सकिएपछि रोकिन्छ</string>
-    <string name="sleep_timer_stops_end_of_playlist">प्लेलिस्टको अन्तिम गीत सकिएपछि रोकिन्छ</string>
-    <string name="sleep_timer_pick_duration">अवधि छान्नुहोस्</string>
     <string name="sleep_timer_end_of_playlist_description">स्लिप टाइमर: प्लेलिस्टको अन्त्यमा</string>
     <string name="stopping_at_end_of_playlist">प्लेलिस्टको अन्त्यमा रोकिन्छ</string>
     <string name="external_activity_unavailable">यो कार्य गर्न सक्ने कुनै एप उपलब्ध छैन वा पहुँच दिइएन।</string>
@@ -2473,8 +2461,6 @@
     <string name="app_icon_leap_dark">लिप गाढा</string>
     <string name="app_icon_leap_light">लिप हलुका</string>
     <string name="app_icon_metromallow">मेट्रोम्यालो</string>
-    <string name="app_icon_pride_aurora">प्राइड अरोरा</string>
-    <string name="app_icon_pride_spectrum">प्राइड स्पेक्ट्रम</string>
     <string name="app_icon_zenith_dark">जेनिथ गाढा</string>
     <string name="app_icon_zenith_light">जेनिथ हलुका</string>
     <string name="app_icon_gradient_dark">ग्रेडियन्ट गाढा</string>

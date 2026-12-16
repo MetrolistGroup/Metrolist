@@ -938,8 +938,6 @@
     <string name="lyrics_offset_increase">+%1$d मिलीसेकंड</string>
     <string name="milliseconds_unit">मिलीसेकंड</string>
     <string name="playlist_add_progress">%2$d में से %1$d ट्रैक्स संसाधित किए गए</string>
-    <string name="playlist_add_stopped">%1$d ट्रैक्स जोड़ दिए गए हैं या पहले से मौजूद हैं; %2$d ट्रैक्स जोड़े जाने की पुष्टि अभी बाकी है। जोड़े गए ट्रैक्स सुरक्षित रखे गए हैं।</string>
-    <string name="playlist_add_uncertain">पिछला अनुरोध सफल हो सकता है। दोबारा कोशिश करने से पहले प्लेलिस्ट जाँचें।</string>
     <string name="upload_sign_in_required">गाने अपलोड करने से पहले YouTube Music में लॉगिन करें।</string>
     <string name="upload_unsupported_type">YouTube Music इस फ़ाइल फ़ॉर्मैट को सपोर्ट नहीं करता। अपलोड से पहले इसे MP3, M4A, WMA, FLAC या OGG में बदलें। Ogg Opus फ़ाइलें (.opus) भी इस्तेमाल कर सकते हैं।</string>
     <string name="upload_empty_file">चुनी गई फ़ाइल खाली है या उसका आकार उपलब्ध नहीं है।</string>
@@ -1447,7 +1445,6 @@
     <string name="create_backup">बैकअप बनाएँ</string>
     <string name="linear">रेखीय</string>
     <string name="queue_select_hint">एक साथ कई चुनें: ट्रैक चुनने के लिए OK दबाएँ। विकल्प खोलने के लिए दायाँ बटन दबाएँ या OK दबाए रखें।</string>
-    <string name="sleep_timer_set_default">डिफ़ॉल्ट बनाएँ</string>
     <string name="saved">सेव किया गया</string>
     <string name="force_bottom_navbar">नेविगेशन बार हमेशा नीचे दिखाएँ</string>
     <string name="blocked_songs">ब्लॉक किए गए गाने</string>
@@ -2446,20 +2443,11 @@
     <string name="playlist_cover_local">सिर्फ़ Metrolist में</string>
     <string name="playlist_cover_local_description">YouTube Music पर कवर बदले बिना इस डिवाइस पर कवर बदलें।</string>
     <string name="playlist_cover_youtube">YouTube Music के साथ सिंक करें</string>
-    <string name="sleep_timer_stop_playback">प्लेबैक रोकें</string>
-    <string name="sleep_timer_mode_in">बाद</string>
-    <string name="sleep_timer_mode_at">बजे</string>
     <string name="sleep_timer_end_of_playlist">प्लेलिस्ट के अंत में</string>
     <string name="sleep_timer_finish_song">मौजूदा गाना पूरा होने दें</string>
     <string name="sleep_timer_finish_song_description">आखिरी गाना खत्म होने तक बजाते रहें</string>
     <string name="sleep_timer_fade">आवाज़ धीरे-धीरे कम करें</string>
     <string name="sleep_timer_fade_description">आखिरी मिनट में आवाज़ धीरे-धीरे कम करें</string>
-    <string name="sleep_timer_stops_at">%1$s बजे रुकेगा</string>
-    <string name="sleep_timer_stops_in">%1$s बाद</string>
-    <string name="sleep_timer_stops_tomorrow_in">कल, %1$s बाद</string>
-    <string name="sleep_timer_stops_end_of_song">यह गाना खत्म होने पर रुकेगा</string>
-    <string name="sleep_timer_stops_end_of_playlist">प्लेलिस्ट के आखिरी गाने के बाद रुकेगा</string>
-    <string name="sleep_timer_pick_duration">अवधि चुनें</string>
     <string name="sleep_timer_end_of_playlist_description">स्लीप टाइमर: प्लेलिस्ट के अंत में</string>
     <string name="stopping_at_end_of_playlist">प्लेलिस्ट के अंत में रुकेगा</string>
     <string name="external_activity_unavailable">इस कार्रवाई के लिए कोई ऐप उपलब्ध नहीं है या ऐक्सेस की अनुमति नहीं मिली।</string>
@@ -2490,8 +2478,6 @@
     <string name="app_icon_leap_dark">लीप डार्क</string>
     <string name="app_icon_leap_light">लीप लाइट</string>
     <string name="app_icon_metromallow">मेट्रोमैलो</string>
-    <string name="app_icon_pride_aurora">प्राइड ऑरोरा</string>
-    <string name="app_icon_pride_spectrum">प्राइड स्पेक्ट्रम</string>
     <string name="app_icon_zenith_dark">ज़ेनिथ डार्क</string>
     <string name="app_icon_zenith_light">ज़ेनिथ लाइट</string>
     <string name="app_icon_gradient_dark">ग्रेडिएंट डार्क</string>

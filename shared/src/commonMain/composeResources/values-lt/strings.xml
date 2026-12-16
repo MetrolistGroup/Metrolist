@@ -103,8 +103,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">Apdorota kūrinių: %1$d iš %2$d</string>
-    <string name="playlist_add_stopped">Pridėta arba jau buvo kūrinių: %1$d. Dar nepatvirtintų kūrinių: %2$d. Sėkmingai pridėti kūriniai išsaugoti.</string>
-    <string name="playlist_add_uncertain">Paskutinė užklausa galėjo būti sėkminga. Prieš bandydami dar kartą, patikrinkite grojaraštį.</string>
     <string name="upload_sign_in_required">Prieš įkeldami dainas, prisijunkite prie „YouTube Music“.</string>
     <string name="upload_unsupported_type">„YouTube Music“ nepalaiko šio failo formato. Prieš įkeldami konvertuokite failą į MP3, M4A, WMA, FLAC arba OGG formatą. Taip pat palaikomi „Ogg Opus“ failai (.opus).</string>
     <string name="upload_empty_file">Pasirinktas failas tuščias arba jo dydis nežinomas.</string>
@@ -636,7 +634,6 @@
     <string name="linear">Tiesinis</string>
     <string name="queue_select_hint">Kelių elementų pasirinkimas: spauskite OK, kad pasirinktumėte kūrinius. Norėdami atverti veiksmus, spauskite mygtuką į dešinę arba palaikykite nuspaudę OK.</string>
     <string name="backup_restore_export_desc">Eksportuoti nustatymus, bibliotekos duomenų bazę, grojaraščius, patiktukus ir istoriją į ZIP failą</string>
-    <string name="sleep_timer_set_default">Nustatyti kaip numatytąjį</string>
     <string name="saved">Išsaugota</string>
     <string name="playlist_url">Grojaraščio URL arba ID</string>
     <string name="force_bottom_navbar">Visada naudoti apatinę naršymo juostą</string>
@@ -2403,20 +2400,11 @@
         <item quantity="other">%1$d metų</item>
     </plurals>
     <string name="sleep_timer_fade_out_enabled">Paskutinę minutę garsas palaipsniui silpnės</string>
-    <string name="sleep_timer_stop_playback">Sustabdyti atkūrimą</string>
-    <string name="sleep_timer_mode_in">po</string>
-    <string name="sleep_timer_mode_at">Nurodytu laiku</string>
     <string name="sleep_timer_end_of_playlist">Grojaraščio pabaiga</string>
     <string name="sleep_timer_finish_song">Baigti groti dabartinę dainą</string>
     <string name="sleep_timer_finish_song_description">Groti, kol baigsis paskutinė daina</string>
     <string name="sleep_timer_fade">Palaipsniui nutildyti</string>
     <string name="sleep_timer_fade_description">Paskutinę minutę palaipsniui mažinti garsą</string>
-    <string name="sleep_timer_stops_at">Atkūrimas bus sustabdytas %1$s</string>
-    <string name="sleep_timer_stops_in">Po %1$s</string>
-    <string name="sleep_timer_stops_tomorrow_in">Rytoj, po %1$s</string>
-    <string name="sleep_timer_stops_end_of_song">Atkūrimas bus sustabdytas pasibaigus šiai dainai</string>
-    <string name="sleep_timer_stops_end_of_playlist">Atkūrimas bus sustabdytas pasibaigus paskutinei grojaraščio dainai</string>
-    <string name="sleep_timer_pick_duration">Pasirinkite trukmę</string>
     <string name="sleep_timer_end_of_playlist_description">Miego laikmatis: grojaraščio pabaiga</string>
     <string name="stopping_at_end_of_playlist">Atkūrimas bus sustabdytas grojaraščio pabaigoje</string>
     <string name="external_activity_unavailable">Jokia pasiekiama programa negali atlikti šio veiksmo arba prieiga uždrausta.</string>
@@ -2455,8 +2443,6 @@
     <string name="app_icon_leap_dark">Tamsi „Leap“</string>
     <string name="app_icon_leap_light">Šviesi „Leap“</string>
     <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_aurora">Pride Aurora</string>
-    <string name="app_icon_pride_spectrum">Pride Spectrum</string>
     <string name="app_icon_zenith_dark">Tamsi „Zenith“</string>
     <string name="app_icon_zenith_light">Šviesi „Zenith“</string>
     <string name="app_icon_gradient_dark">Tamsus gradientas</string>

@@ -528,8 +528,6 @@
     <string name="lyrics_offset_increase">+%1$d 毫秒</string>
     <string name="milliseconds_unit">毫秒</string>
     <string name="playlist_add_progress">已处理 %1$d 首歌曲，共 %2$d 首</string>
-    <string name="playlist_add_stopped">%1$d 首歌曲已添加或已存在；%2$d 首歌曲的添加状态仍未确认。已添加的歌曲已保留。</string>
-    <string name="playlist_add_uncertain">上次请求可能已成功。重试前请检查播放列表。</string>
     <string name="upload_sign_in_required">上传歌曲前请先登录 YouTube Music。</string>
     <string name="upload_unsupported_type">YouTube Music 不支持此文件格式。请先转换为 MP3、M4A、WMA、FLAC 或 OGG 再上传。也支持 Ogg Opus 文件 (.opus)。</string>
     <string name="upload_empty_file">所选文件为空或无法获取其大小。</string>
@@ -756,7 +754,6 @@
     <string name="discord_rich_presence">Rich Presence</string>
     <string name="sleep_timer_minute">分钟</string>
     <string name="credits_android_developer">Android 开发者</string>
-    <string name="sleep_timer_set_default">设为默认</string>
     <string name="restore_hidden_item_title">再次显示？</string>
     <string name="downloads_empty">没有正在进行的下载</string>
     <string name="unblock_artist_message">允许“%1$s”再次出现在队列、推荐和统计中吗？</string>
@@ -1493,7 +1490,7 @@
     <string name="exit_focus_mode">退出专注模式</string>
     <string name="search_ellipsis">搜索…</string>
     <string name="hidden_items_count">隐藏的项目（%1$d）</string>
-    <string name="follow_agent_positioning_hints">遵循代理定位提示</string>
+    <string name="follow_agent_positioning_hints">按演唱者的位置提示排列歌词</string>
     <string name="restoring_backup">正在恢复您的备份…\nMetrolist 将自动重启。</string>
     <string name="song_count_with_hidden">%1$s，%2$s</string>
     <string name="downloading_percent">正在下载… %1$d%2$s</string>
@@ -2637,8 +2634,6 @@
     <string name="app_icon_leap_dark">跃光暗</string>
     <string name="app_icon_leap_light">跃光明</string>
     <string name="app_icon_metromallow">都市棉花糖</string>
-    <string name="app_icon_pride_aurora">骄傲极光</string>
-    <string name="app_icon_pride_spectrum">骄傲光谱</string>
     <string name="app_icon_zenith_dark">天顶暗</string>
     <string name="app_icon_zenith_light">天顶亮</string>
     <string name="app_icon_gradient_dark">渐变暗</string>
@@ -2686,20 +2681,11 @@
     <string name="devtools_playback_log_cleared">应用日志已清空</string>
     <string name="devtools_playback_log_export_failed">应用日志导出失败</string>
     <string name="devtools_playback_log_share_title">导出应用日志</string>
-    <string name="sleep_timer_stop_playback">停止播放</string>
-    <string name="sleep_timer_mode_in">倒计时</string>
-    <string name="sleep_timer_mode_at">指定时间</string>
     <string name="sleep_timer_end_of_playlist">播放列表结束时</string>
     <string name="sleep_timer_finish_song">播完当前歌曲</string>
     <string name="sleep_timer_finish_song_description">持续播放，直到最后一首歌结束</string>
     <string name="sleep_timer_fade">淡出</string>
     <string name="sleep_timer_fade_description">在最后一分钟逐渐降低音量</string>
-    <string name="sleep_timer_stops_at">将于 %1$s 停止播放</string>
-    <string name="sleep_timer_stops_in">%1$s 后</string>
-    <string name="sleep_timer_stops_tomorrow_in">明天，%1$s 后</string>
-    <string name="sleep_timer_stops_end_of_song">本曲结束时停止播放</string>
-    <string name="sleep_timer_stops_end_of_playlist">播放列表中的最后一首歌结束后停止播放</string>
-    <string name="sleep_timer_pick_duration">选择时长</string>
     <string name="sleep_timer_end_of_playlist_description">睡眠定时器：播放列表结束时</string>
     <string name="stopping_at_end_of_playlist">播放列表结束时停止播放</string>
     <string name="clearing_search_history_progress">正在清除搜索记录… 已向 YouTube Music 提交 %1$d 条删除请求</string>
@@ -2835,4 +2821,11 @@
     <string name="car_lights_send_now">立即发送颜色</string>
     <string name="car_lights_send_now_description">重新发送当前主题色</string>
     <string name="linux_audio_legacy_fallback">Metrolist 在 Linux 上使用 PipeWire 播放音频。由于 PipeWire 不可用，当前使用旧版音频输出。PulseAudio 用户可以继续收听或切换到 PipeWire。</string>
+    <string name="skip_all">全部跳过</string>
+    <string name="copy_error">复制错误</string>
+    <string name="playlist_save_stopped">已停止添加到 %1$s。请重试以完成操作。</string>
+    <string name="playlist_cache_failed">已保存到 YouTube 上的 %1$s。请重试以刷新此设备。</string>
+    <string name="playlist_save_failed">无法添加到 %1$s</string>
+    <string name="playlist_save_pending">已保存到 %1$s。在线时将进行同步。</string>
+    <string name="playlist_save_skipped">已跳过 %1$s 中的重复项</string>
 </resources>

@@ -431,8 +431,6 @@
     <string name="lyrics_offset_increase">+%1$d 毫秒</string>
     <string name="milliseconds_unit">毫秒</string>
     <string name="playlist_add_progress">已處理 %1$d 首歌曲，共 %2$d 首</string>
-    <string name="playlist_add_stopped">%1$d 首歌曲已加入或已存在；%2$d 首歌曲是否已加入仍未確認。已加入的歌曲皆已保留。</string>
-    <string name="playlist_add_uncertain">上次要求可能已成功。重試前請檢查播放清單。</string>
     <string name="upload_sign_in_required">上傳歌曲前請先登入 YouTube Music。</string>
     <string name="upload_unsupported_type">YouTube Music 不支援這種檔案格式。請先轉換為 MP3、M4A、WMA、FLAC 或 OGG 再上傳。也支援 Ogg Opus 檔案 (.opus)。</string>
     <string name="upload_empty_file">所選檔案為空或無法取得其大小。</string>
@@ -675,7 +673,6 @@
     <string name="playlist_cover_update_failed">無法更新播放清單封面</string>
     <string name="sleep_timer_hour">小時</string>
     <string name="sleep_timer_minute">分鐘</string>
-    <string name="sleep_timer_set_default">設為預設</string>
     <string name="player_canvas_desc">可用時，在擴大播放器背後播放 Spotify 與 YouTube Canvas 影片。會使用更多儲存空間及行動數據。</string>
     <string name="disable_animated_artwork_on_mobile_data">使用行動數據時，停用動態封面</string>
     <string name="disable_animated_artwork_on_mobile_data_desc">使用行動數據時，即使已快取動畫也只顯示靜態封面</string>
@@ -2468,8 +2465,6 @@
     <string name="app_icon_aurum_light">亮金淺色</string>
     <string name="app_icon_leap_dark">躍動深色</string>
     <string name="app_icon_leap_light">躍動淺色</string>
-    <string name="app_icon_pride_aurora">彩虹極光</string>
-    <string name="app_icon_pride_spectrum">彩虹光譜</string>
     <string name="app_icon_zenith_dark">天頂深色</string>
     <string name="app_icon_zenith_light">天頂淺色</string>
     <string name="app_icon_gradient_dark">漸層深色</string>
@@ -2504,20 +2499,11 @@
     <string name="subscribed">已訂閱</string>
     <string name="disable">停用</string>
     <string name="charts">排行榜</string>
-    <string name="sleep_timer_stop_playback">停止播放</string>
-    <string name="sleep_timer_mode_in">倒數計時</string>
-    <string name="sleep_timer_mode_at">指定時間</string>
     <string name="sleep_timer_end_of_playlist">播放清單結束時</string>
     <string name="sleep_timer_finish_song">播完目前歌曲</string>
     <string name="sleep_timer_finish_song_description">持續播放，直到最後一首歌結束</string>
     <string name="sleep_timer_fade">淡出</string>
     <string name="sleep_timer_fade_description">在最後一分鐘逐漸降低音量</string>
-    <string name="sleep_timer_stops_at">將於 %1$s 停止播放</string>
-    <string name="sleep_timer_stops_in">%1$s 後</string>
-    <string name="sleep_timer_stops_tomorrow_in">明天，%1$s 後</string>
-    <string name="sleep_timer_stops_end_of_song">本曲結束時停止播放</string>
-    <string name="sleep_timer_stops_end_of_playlist">播放清單中的最後一首歌結束後停止播放</string>
-    <string name="sleep_timer_pick_duration">選擇時間長度</string>
     <string name="sleep_timer_end_of_playlist_description">睡眠定時器：播放清單結束時</string>
     <string name="stopping_at_end_of_playlist">播放清單結束時停止播放</string>
     <string name="discord_activity_sharing_hint">如果別人看不到您正在聽的音樂，請檢查此帳戶的 Discord 設定中的「分享我的活動」選項。</string>

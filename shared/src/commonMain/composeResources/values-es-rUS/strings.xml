@@ -1941,8 +1941,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">Se procesaron %1$d de %2$d canciones</string>
-    <string name="playlist_add_stopped">Se agregaron %1$d canciones o ya estaban presentes; queda por confirmar si se agregaron %2$d canciones. Se conservaron las canciones agregadas.</string>
-    <string name="playlist_add_uncertain">Es posible que la última solicitud se haya completado. Revisa la lista de reproducción antes de volver a intentarlo.</string>
     <string name="upload_sign_in_required">Inicia sesión en YouTube Music antes de subir canciones.</string>
     <string name="upload_unsupported_type">YouTube Music no admite este formato de archivo. Conviértelo a MP3, M4A, WMA, FLAC u OGG antes de subirlo. También se admiten archivos Ogg Opus (.opus).</string>
     <string name="upload_empty_file">El archivo seleccionado está vacío o no se puede determinar su tamaño.</string>
@@ -2228,7 +2226,6 @@
     <string name="listen_together_room">Sala</string>
     <string name="linear">Lineal</string>
     <string name="queue_select_hint">Selección múltiple: presiona OK para seleccionar canciones. Presiona la flecha derecha o mantén presionado OK para ver las acciones.</string>
-    <string name="sleep_timer_set_default">Establecer como predeterminado</string>
     <string name="blocked_songs">Canciones bloqueadas</string>
     <string name="restore_hidden_item_title">¿Volver a mostrar?</string>
     <string name="blocked_songs_desc">Restaura canciones que no te hayan gustado o que hayas bloqueado</string>
@@ -2605,20 +2602,11 @@
     <string name="playlist_cover_local">Solo en Metrolist</string>
     <string name="playlist_cover_local_description">Cambia la carátula solo en este dispositivo sin modificarla en YouTube Music.</string>
     <string name="playlist_cover_youtube">Sincronizar con YouTube Music</string>
-    <string name="sleep_timer_stop_playback">Detener la reproducción</string>
-    <string name="sleep_timer_mode_in">en</string>
-    <string name="sleep_timer_mode_at">a las</string>
     <string name="sleep_timer_end_of_playlist">Fin de la lista de reproducción</string>
     <string name="sleep_timer_finish_song">Finalizar la canción actual</string>
     <string name="sleep_timer_finish_song_description">Seguir reproduciendo hasta que termine la última canción</string>
     <string name="sleep_timer_fade">Desvanecer</string>
     <string name="sleep_timer_fade_description">Baja el volumen en el último minuto</string>
-    <string name="sleep_timer_stops_at">Se detiene a las %1$s</string>
-    <string name="sleep_timer_stops_in">En %1$s</string>
-    <string name="sleep_timer_stops_tomorrow_in">Mañana, en %1$s</string>
-    <string name="sleep_timer_stops_end_of_song">Se detiene cuando termina esta canción</string>
-    <string name="sleep_timer_stops_end_of_playlist">Se detiene después de la última canción de la lista de reproducción</string>
-    <string name="sleep_timer_pick_duration">Elige una duración</string>
     <string name="sleep_timer_end_of_playlist_description">Temporizador de suspensión: fin de la lista de reproducción</string>
     <string name="stopping_at_end_of_playlist">La reproducción se detendrá al final de la lista</string>
     <string name="external_activity_unavailable">Ninguna aplicación disponible puede abrir esta acción, o se denegó el acceso.</string>
@@ -2647,8 +2635,6 @@
     <string name="app_icon_leap_dark">Leap oscuro</string>
     <string name="app_icon_leap_light">Leap claro</string>
     <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_aurora">Pride Aurora</string>
-    <string name="app_icon_pride_spectrum">Pride Spectrum</string>
     <string name="app_icon_zenith_dark">Zenith oscuro</string>
     <string name="app_icon_zenith_light">Zenith claro</string>
     <string name="app_icon_gradient_dark">Degradado oscuro</string>

@@ -675,8 +675,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">Processadas %1$d de %2$d músicas</string>
-    <string name="playlist_add_stopped">%1$d músicas adicionadas ou já presentes; a adição de %2$d músicas continua por confirmar. As músicas adicionadas foram mantidas.</string>
-    <string name="playlist_add_uncertain">O último pedido pode ter sido bem-sucedido. Verifique a lista de reprodução antes de tentar novamente.</string>
     <string name="upload_sign_in_required">Inicie sessão no YouTube Music antes de carregar músicas.</string>
     <string name="upload_unsupported_type">O YouTube Music não suporta este formato de ficheiro. Converte-o para MP3, M4A, WMA, FLAC ou OGG antes de o carregares. Os ficheiros Ogg Opus (.opus) também são suportados.</string>
     <string name="upload_empty_file">O ficheiro selecionado está vazio ou o seu tamanho não está disponível.</string>
@@ -905,7 +903,6 @@
     <string name="playlist_cover_update_failed">Não foi possível atualizar a capa da lista de reprodução</string>
     <string name="sleep_timer_hour">Hora</string>
     <string name="sleep_timer_minute">Minuto</string>
-    <string name="sleep_timer_set_default">Definir como padrão</string>
     <string name="density_extra_large">Extragrande (150%)</string>
     <string name="density_large">Grande (125%)</string>
     <string name="density_slightly_large">Ligeiramente maior (115%)</string>
@@ -2388,8 +2385,6 @@
     <string name="app_icon_leap_dark">Leap Dark</string>
     <string name="app_icon_leap_light">Leap Light</string>
     <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_aurora">Pride Aurora</string>
-    <string name="app_icon_pride_spectrum">Pride Spectrum</string>
     <string name="app_icon_zenith_dark">Zenith Dark</string>
     <string name="app_icon_zenith_light">Zenith Light</string>
     <string name="app_icon_gradient_dark">Gradiente escuro</string>
@@ -2481,20 +2476,11 @@
     <string name="crossfade_duration">Duração do crossfade</string>
     <string name="prevent_duplicate_tracks_in_queue">Prevenir duplicações de faixas na fila</string>
     <string name="crossfade">Transição suave</string>
-    <string name="sleep_timer_stop_playback">Parar a reprodução</string>
-    <string name="sleep_timer_mode_in">daqui a</string>
-    <string name="sleep_timer_mode_at">às</string>
     <string name="sleep_timer_end_of_playlist">Fim da lista de reprodução</string>
     <string name="sleep_timer_finish_song">Terminar a música atual</string>
     <string name="sleep_timer_finish_song_description">Continuar a reproduzir até a última música terminar</string>
     <string name="sleep_timer_fade">Reduzir o volume gradualmente</string>
     <string name="sleep_timer_fade_description">Diminuir o volume durante o último minuto</string>
-    <string name="sleep_timer_stops_at">Para às %1$s</string>
-    <string name="sleep_timer_stops_in">Daqui a %1$s</string>
-    <string name="sleep_timer_stops_tomorrow_in">Amanhã, daqui a %1$s</string>
-    <string name="sleep_timer_stops_end_of_song">Para quando esta música terminar</string>
-    <string name="sleep_timer_stops_end_of_playlist">Para depois da última música da lista de reprodução</string>
-    <string name="sleep_timer_pick_duration">Escolher duração</string>
     <string name="sleep_timer_end_of_playlist_description">Temporizador: fim da lista de reprodução</string>
     <string name="stopping_at_end_of_playlist">A reprodução vai parar no fim da lista de reprodução</string>
     <string name="clearing_search_history_progress">A limpar o histórico de pesquisa… Pesquisas enviadas ao YouTube Music para remoção: %1$d</string>

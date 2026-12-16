@@ -693,8 +693,6 @@
     <string name="lyrics_offset_increase">+%1$d millisecond</string>
     <string name="milliseconds_unit">Millisecond</string>
     <string name="playlist_add_progress">%2$d mein se %1$d gaanon par kaam ho gaya</string>
-    <string name="playlist_add_stopped">%1$d gaane jod diye gaye ya pehle se maujood hain; %2$d gaanon ke judne ki pushti abhi baaki hai. Jode gaye gaane rakhe gaye hain.</string>
-    <string name="playlist_add_uncertain">Pichhli request poori ho chuki ho sakti hai. Dobara koshish karne se pehle playlist check kar lein.</string>
     <string name="upload_sign_in_required">Gaane bhejne se pehle YouTube Music mein login karein.</string>
     <string name="upload_unsupported_type">YouTube Music is file format ko support nahi karta. Upload karne se pehle ise MP3, M4A, WMA, FLAC ya OGG mein badlein. Ogg Opus files (.opus) bhi supported hain.</string>
     <string name="upload_empty_file">Chuni gayi file khaali hai ya uska aakar uplabdh nahi hai.</string>
@@ -1181,7 +1179,6 @@
     <string name="see_all">Sab dekhein</string>
     <string name="linear">Seedha</string>
     <string name="queue_select_hint">Ek se zyada chunein: gaane chunne ke liye OK dabayein. Vikalp kholne ke liye Right dabayein ya OK dabaye rakhein.</string>
-    <string name="sleep_timer_set_default">Default banayein</string>
     <string name="saved">Save ho gaya</string>
     <string name="force_bottom_navbar">Navigation bar hamesha neeche rakhein</string>
     <string name="blocked_songs">Block kiye gaye gaane</string>
@@ -2416,20 +2413,11 @@
     <string name="playlist_cover_local_description">YouTube Music ka cover badle bina is device par cover badlein.</string>
     <string name="playlist_cover_youtube">YouTube Music ke saath sync karein</string>
     <string name="edit_playlist_cover_note">Playlist ka cover YouTube Music se sync karne ke liye aisa Google account chahiye jo phone number se verify hua ho.</string>
-    <string name="sleep_timer_stop_playback">Playback rokein</string>
-    <string name="sleep_timer_mode_in">Itni der baad</string>
-    <string name="sleep_timer_mode_at">Is waqt</string>
     <string name="sleep_timer_end_of_playlist">Playlist khatm hone par</string>
     <string name="sleep_timer_finish_song">Yeh gaana poora chalayein</string>
     <string name="sleep_timer_finish_song_description">Aakhri gaana khatm hone tak chalate rahein</string>
     <string name="sleep_timer_fade">Awaaz dheere-dheere kam karein</string>
     <string name="sleep_timer_fade_description">Aakhri minute mein awaaz dheere-dheere kam karein</string>
-    <string name="sleep_timer_stops_at">%1$s par rukega</string>
-    <string name="sleep_timer_stops_in">%1$s baad</string>
-    <string name="sleep_timer_stops_tomorrow_in">Kal, %1$s baad</string>
-    <string name="sleep_timer_stops_end_of_song">Yeh gaana khatm hone par rukega</string>
-    <string name="sleep_timer_stops_end_of_playlist">Playlist ke aakhri gaane ke baad rukega</string>
-    <string name="sleep_timer_pick_duration">Avadhi chunein</string>
     <string name="sleep_timer_end_of_playlist_description">Sleep timer: playlist khatm hone par</string>
     <string name="stopping_at_end_of_playlist">Playlist khatm hone par rukega</string>
     <string name="external_activity_unavailable">Is kaam ke liye koi app uplabdh nahi hai ya access nahi mila.</string>
@@ -2460,8 +2448,6 @@
     <string name="app_icon_leap_dark">Leap Dark</string>
     <string name="app_icon_leap_light">Leap Light</string>
     <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_aurora">Pride Aurora</string>
-    <string name="app_icon_pride_spectrum">Pride Spectrum</string>
     <string name="app_icon_zenith_dark">Zenith Dark</string>
     <string name="app_icon_zenith_light">Zenith Light</string>
     <string name="app_icon_gradient_dark">Gradient Dark</string>

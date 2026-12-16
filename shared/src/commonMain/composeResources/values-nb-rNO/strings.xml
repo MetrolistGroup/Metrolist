@@ -266,8 +266,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">Behandlet %1$d av %2$d sanger</string>
-    <string name="playlist_add_stopped">%1$d sanger er lagt til eller finnes allerede; det er fortsatt ikke bekreftet om %2$d sanger er lagt til. Sangene som ble lagt til, er beholdt.</string>
-    <string name="playlist_add_uncertain">Den siste forespørselen kan ha lykkes. Sjekk spillelisten før du prøver igjen.</string>
     <string name="upload_sign_in_required">Logg inn på YouTube Music før du laster opp sanger.</string>
     <string name="upload_unsupported_type">YouTube Music støtter ikke dette filformatet. Konverter filen til MP3, M4A, WMA, FLAC eller OGG før du laster den opp. Ogg Opus-filer (.opus) støttes også.</string>
     <string name="upload_empty_file">Den valgte filen er tom, eller størrelsen er utilgjengelig.</string>
@@ -826,7 +824,6 @@
     <string name="linear">Lineær</string>
     <string name="queue_select_hint">Flervalg: Trykk på OK for å velge spor. Trykk til høyre eller hold inne OK for å åpne handlinger.</string>
     <string name="backup_restore_export_desc">Eksporter innstillinger, bibliotekdatabase, spillelister, likte sanger og historikk til en zip-fil</string>
-    <string name="sleep_timer_set_default">Bruk som standard</string>
     <string name="saved">Lagret</string>
     <string name="playlist_url">Nettadresse eller ID til spillelisten</string>
     <string name="force_bottom_navbar">Tving navigasjonslinjen nederst</string>
@@ -2383,20 +2380,11 @@
     <string name="playlist_cover_youtube">Synkroniser med YouTube Music</string>
     <string name="edit_playlist_cover_note">Du må ha en Google-konto som er bekreftet med et telefonnummer, for å synkronisere et spillelisteomslag med YouTube Music.</string>
     <string name="sleep_timer_fade_out_enabled">Lyden tones gradvis ned det siste minuttet</string>
-    <string name="sleep_timer_stop_playback">Stopp avspillingen</string>
-    <string name="sleep_timer_mode_in">om</string>
-    <string name="sleep_timer_mode_at">kl.</string>
     <string name="sleep_timer_end_of_playlist">Slutten av spillelisten</string>
     <string name="sleep_timer_finish_song">Spill ferdig denne sangen</string>
     <string name="sleep_timer_finish_song_description">Fortsett å spille til siste sang er slutt</string>
     <string name="sleep_timer_fade">Ton ut</string>
     <string name="sleep_timer_fade_description">Senk lydstyrken det siste minuttet</string>
-    <string name="sleep_timer_stops_at">Stopper kl. %1$s</string>
-    <string name="sleep_timer_stops_in">Om %1$s</string>
-    <string name="sleep_timer_stops_tomorrow_in">I morgen, om %1$s</string>
-    <string name="sleep_timer_stops_end_of_song">Stopper når denne sangen er slutt</string>
-    <string name="sleep_timer_stops_end_of_playlist">Stopper etter den siste sangen i spillelisten</string>
-    <string name="sleep_timer_pick_duration">Velg varighet</string>
     <string name="sleep_timer_end_of_playlist_description">Innsovningstimer: slutten av spillelisten</string>
     <string name="stopping_at_end_of_playlist">Stopper ved slutten av spillelisten</string>
     <string name="external_activity_unavailable">Ingen tilgjengelig app kan utføre denne handlingen, eller tilgangen ble nektet.</string>
@@ -2433,8 +2421,6 @@
     <string name="app_icon_leap_dark">Leap mørk</string>
     <string name="app_icon_leap_light">Leap lys</string>
     <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_aurora">Pride Aurora</string>
-    <string name="app_icon_pride_spectrum">Pride Spectrum</string>
     <string name="app_icon_zenith_dark">Zenith mørk</string>
     <string name="app_icon_zenith_light">Zenith lys</string>
     <string name="app_icon_gradient_dark">Gradient mørk</string>

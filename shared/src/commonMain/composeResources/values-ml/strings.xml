@@ -266,8 +266,6 @@
     <string name="lyrics_offset_increase">+%1$d മില്ലിസെക്കൻഡ്</string>
     <string name="milliseconds_unit">മില്ലിസെക്കൻഡ്</string>
     <string name="playlist_add_progress">%2$d പാട്ടുകളിൽ %1$d എണ്ണം പ്രോസസ്സ് ചെയ്തു</string>
-    <string name="playlist_add_stopped">%1$d പാട്ടുകൾ ചേർത്തു അല്ലെങ്കിൽ നേരത്തേ തന്നെ ഉണ്ട്; %2$d പാട്ടുകൾ ചേർത്തതായി ഇനിയും സ്ഥിരീകരിച്ചിട്ടില്ല. ചേർത്ത പാട്ടുകൾ നിലനിർത്തിയിട്ടുണ്ട്.</string>
-    <string name="playlist_add_uncertain">അവസാന അഭ്യർത്ഥന വിജയിച്ചിട്ടുണ്ടാകാം. വീണ്ടും ശ്രമിക്കുന്നതിന് മുമ്പ് പ്ലേലിസ്റ്റ് പരിശോധിക്കുക.</string>
     <string name="upload_sign_in_required">പാട്ടുകൾ അപ്‌ലോഡ് ചെയ്യുന്നതിന് മുമ്പ് YouTube Music-ൽ ലോഗിൻ ചെയ്യുക.</string>
     <string name="upload_unsupported_type">YouTube Music ഈ ഫയൽ ഫോർമാറ്റ് പിന്തുണയ്ക്കുന്നില്ല. അപ്‌ലോഡ് ചെയ്യുന്നതിന് മുമ്പ് MP3, M4A, WMA, FLAC അല്ലെങ്കിൽ OGG ആക്കി മാറ്റുക. Ogg Opus ഫയലുകളും (.opus) പിന്തുണയ്ക്കുന്നു.</string>
     <string name="upload_empty_file">തിരഞ്ഞെടുത്ത ഫയൽ ശൂന്യമാണ് അല്ലെങ്കിൽ അതിന്റെ വലുപ്പം ലഭ്യമല്ല.</string>
@@ -777,7 +775,6 @@
     <string name="linear">രേഖീയം</string>
     <string name="queue_select_hint">ഒന്നിലധികം തിരഞ്ഞെടുക്കാൻ: ട്രാക്കുകൾ തിരഞ്ഞെടുക്കാൻ OK അമർത്തുക. പ്രവർത്തനങ്ങൾ തുറക്കാൻ വലത്തോട്ട് അമർത്തുകയോ OK അമർത്തിപ്പിടിക്കുകയോ ചെയ്യുക.</string>
     <string name="backup_restore_export_desc">ക്രമീകരണങ്ങൾ, ലൈബ്രറി ഡാറ്റാബേസ്, പ്ലേലിസ്റ്റുകൾ, ലൈക്കുകൾ, ചരിത്രം എന്നിവ ഒരു zip ഫയലിലേക്ക് കയറ്റുമതി ചെയ്യുക</string>
-    <string name="sleep_timer_set_default">ഡിഫോൾട്ടാക്കുക</string>
     <string name="saved">സേവ് ചെയ്തു</string>
     <string name="playlist_url">പ്ലേലിസ്റ്റിന്റെ URL അല്ലെങ്കിൽ ഐഡി</string>
     <string name="force_bottom_navbar">നാവിഗേഷൻ ബാർ നിർബന്ധമായും താഴെ കാണിക്കുക</string>
@@ -2381,20 +2378,11 @@
     <string name="playlist_cover_youtube">YouTube Music-മായി സമന്വയിപ്പിക്കുക</string>
     <string name="edit_playlist_cover_note">പ്ലേലിസ്റ്റിന്റെ കവർ YouTube Music-മായി സമന്വയിപ്പിക്കാൻ ഫോൺ നമ്പർ ഉപയോഗിച്ച് സ്ഥിരീകരിച്ച Google അക്കൗണ്ട് വേണം.</string>
     <string name="sleep_timer_fade_out_enabled">അവസാന മിനിറ്റിൽ ശബ്ദം ക്രമേണ കുറയും</string>
-    <string name="sleep_timer_stop_playback">പ്ലേബാക്ക് നിർത്തുക</string>
-    <string name="sleep_timer_mode_in">നിശ്ചിത സമയം കഴിഞ്ഞ്</string>
-    <string name="sleep_timer_mode_at">നിശ്ചിത സമയത്ത്</string>
     <string name="sleep_timer_end_of_playlist">പ്ലേലിസ്റ്റിന്റെ അവസാനം</string>
     <string name="sleep_timer_finish_song">നിലവിലെ പാട്ട് മുഴുവൻ പ്ലേ ചെയ്യുക</string>
     <string name="sleep_timer_finish_song_description">അവസാന പാട്ട് തീരുന്നതുവരെ പ്ലേ ചെയ്യുക</string>
     <string name="sleep_timer_fade">ശബ്ദം ക്രമേണ കുറയ്ക്കുക</string>
     <string name="sleep_timer_fade_description">അവസാന മിനിറ്റിൽ ശബ്ദം ക്രമേണ കുറയ്ക്കുക</string>
-    <string name="sleep_timer_stops_at">%1$s-ന് നിർത്തും</string>
-    <string name="sleep_timer_stops_in">%1$s കഴിഞ്ഞ്</string>
-    <string name="sleep_timer_stops_tomorrow_in">നാളെ, %1$s കഴിഞ്ഞ്</string>
-    <string name="sleep_timer_stops_end_of_song">ഈ പാട്ട് തീരുമ്പോൾ നിർത്തും</string>
-    <string name="sleep_timer_stops_end_of_playlist">പ്ലേലിസ്റ്റിലെ അവസാന പാട്ട് തീരുമ്പോൾ നിർത്തും</string>
-    <string name="sleep_timer_pick_duration">ദൈർഘ്യം തിരഞ്ഞെടുക്കുക</string>
     <string name="sleep_timer_end_of_playlist_description">സ്ലീപ്പ് ടൈമർ: പ്ലേലിസ്റ്റിന്റെ അവസാനം</string>
     <string name="stopping_at_end_of_playlist">പ്ലേലിസ്റ്റ് തീരുമ്പോൾ നിർത്തും</string>
     <string name="external_activity_unavailable">ഈ പ്രവർത്തനം നടത്താൻ ആപ്പുകളൊന്നും ലഭ്യമല്ല അല്ലെങ്കിൽ അനുമതി നിഷേധിച്ചു.</string>
@@ -2431,8 +2419,6 @@
     <string name="app_icon_leap_dark">ലീപ് ഇരുണ്ടത്</string>
     <string name="app_icon_leap_light">ലീപ് ഇളംനിറം</string>
     <string name="app_icon_metromallow">മെട്രോമാലോ</string>
-    <string name="app_icon_pride_aurora">പ്രൈഡ് അറോറ</string>
-    <string name="app_icon_pride_spectrum">പ്രൈഡ് സ്പെക്ട്രം</string>
     <string name="app_icon_zenith_dark">സെനിത്ത് ഇരുണ്ടത്</string>
     <string name="app_icon_zenith_light">സെനിത്ത് ഇളംനിറം</string>
     <string name="app_icon_gradient_dark">ഗ്രേഡിയന്റ് ഇരുണ്ടത്</string>

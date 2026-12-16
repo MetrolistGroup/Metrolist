@@ -244,8 +244,6 @@
     <string name="lyrics_offset_increase">+%1$d ਮਿਲੀਸਕਿੰਟ</string>
     <string name="milliseconds_unit">ਮਿਲੀਸਕਿੰਟ</string>
     <string name="playlist_add_progress">%2$d ਵਿੱਚੋਂ %1$d ਗੀਤਾਂ ਦੀ ਪ੍ਰਕਿਰਿਆ ਪੂਰੀ ਹੋਈ</string>
-    <string name="playlist_add_stopped">%1$d ਗੀਤ ਸ਼ਾਮਲ ਕੀਤੇ ਗਏ ਹਨ ਜਾਂ ਪਹਿਲਾਂ ਹੀ ਮੌਜੂਦ ਹਨ; %2$d ਗੀਤਾਂ ਦੇ ਸ਼ਾਮਲ ਹੋਣ ਦੀ ਪੁਸ਼ਟੀ ਅਜੇ ਬਾਕੀ ਹੈ। ਸ਼ਾਮਲ ਕੀਤੇ ਗੀਤ ਰੱਖੇ ਗਏ ਹਨ।</string>
-    <string name="playlist_add_uncertain">ਪਿਛਲੀ ਬੇਨਤੀ ਸਫਲ ਹੋਈ ਹੋ ਸਕਦੀ ਹੈ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਪਲੇਲਿਸਟ ਦੀ ਜਾਂਚ ਕਰੋ।</string>
     <string name="upload_sign_in_required">ਗੀਤ ਅੱਪਲੋਡ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ YouTube Music ਵਿੱਚ ਲਾਗ-ਇਨ ਕਰੋ।</string>
     <string name="upload_unsupported_type">YouTube Music ਇਸ ਫ਼ਾਈਲ ਫਾਰਮੈਟ ਦਾ ਸਮਰਥਨ ਨਹੀਂ ਕਰਦਾ। ਅੱਪਲੋਡ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਇਸ ਨੂੰ MP3, M4A, WMA, FLAC ਜਾਂ OGG ਵਿੱਚ ਬਦਲੋ। Ogg Opus ਫ਼ਾਈਲਾਂ (.opus) ਵੀ ਸਮਰਥਿਤ ਹਨ।</string>
     <string name="upload_empty_file">ਚੁਣੀ ਗਈ ਫ਼ਾਈਲ ਖਾਲੀ ਹੈ ਜਾਂ ਇਸ ਦਾ ਆਕਾਰ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।</string>
@@ -760,7 +758,6 @@
     <string name="linear">ਰੇਖਿਕ</string>
     <string name="queue_select_hint">ਕਈ ਚੁਣੋ: ਟਰੈਕ ਚੁਣਨ ਲਈ OK ਦਬਾਓ। ਕਾਰਵਾਈਆਂ ਖੋਲ੍ਹਣ ਲਈ ਸੱਜਾ ਬਟਨ ਦਬਾਓ ਜਾਂ OK ਦਬਾ ਕੇ ਰੱਖੋ।</string>
     <string name="backup_restore_export_desc">ਸੈਟਿੰਗਾਂ, ਲਾਇਬ੍ਰੇਰੀ ਡਾਟਾਬੇਸ, ਪਲੇਲਿਸਟਾਂ, ਪਸੰਦਾਂ ਤੇ ਇਤਿਹਾਸ zip ਫ਼ਾਈਲ ਵਿੱਚ ਐਕਸਪੋਰਟ ਕਰੋ</string>
-    <string name="sleep_timer_set_default">ਮੂਲ ਵਜੋਂ ਸੈੱਟ ਕਰੋ</string>
     <string name="saved">ਸਾਂਭਿਆ ਗਿਆ</string>
     <string name="playlist_url">ਪਲੇਲਿਸਟ ਦਾ URL ਜਾਂ ID</string>
     <string name="force_bottom_navbar">ਹੇਠਲੀ ਨੈਵੀਗੇਸ਼ਨ ਪੱਟੀ ਹਮੇਸ਼ਾ ਦਿਖਾਓ</string>
@@ -2369,20 +2366,11 @@
     <string name="playlist_cover_youtube">YouTube Music ਨਾਲ ਸਿੰਕ ਕਰੋ</string>
     <string name="edit_playlist_cover_note">ਪਲੇਲਿਸਟ ਦਾ ਕਵਰ YouTube Music ਨਾਲ ਸਿੰਕ ਕਰਨ ਲਈ ਫ਼ੋਨ ਨੰਬਰ ਨਾਲ ਤਸਦੀਕ ਕੀਤਾ Google ਖਾਤਾ ਚਾਹੀਦਾ ਹੈ।</string>
     <string name="sleep_timer_fade_out_enabled">ਆਖ਼ਰੀ ਮਿੰਟ ਦੌਰਾਨ ਆਵਾਜ਼ ਹੌਲੀ ਹੁੰਦੀ ਜਾਵੇਗੀ</string>
-    <string name="sleep_timer_stop_playback">ਪਲੇਬੈਕ ਬੰਦ ਕਰੋ</string>
-    <string name="sleep_timer_mode_in">ਬਾਅਦ</string>
-    <string name="sleep_timer_mode_at">ਵਜੇ</string>
     <string name="sleep_timer_end_of_playlist">ਪਲੇਲਿਸਟ ਦੇ ਅੰਤ 'ਤੇ</string>
     <string name="sleep_timer_finish_song">ਮੌਜੂਦਾ ਗੀਤ ਪੂਰਾ ਕਰੋ</string>
     <string name="sleep_timer_finish_song_description">ਆਖ਼ਰੀ ਗੀਤ ਮੁੱਕਣ ਤੱਕ ਚਲਾਉਂਦੇ ਰਹੋ</string>
     <string name="sleep_timer_fade">ਆਵਾਜ਼ ਹੌਲੀ ਕਰਕੇ ਬੰਦ ਕਰੋ</string>
     <string name="sleep_timer_fade_description">ਆਖ਼ਰੀ ਮਿੰਟ ਦੌਰਾਨ ਆਵਾਜ਼ ਹੌਲੀ ਕਰਦੇ ਜਾਓ</string>
-    <string name="sleep_timer_stops_at">%1$s ਵਜੇ ਰੁਕੇਗਾ</string>
-    <string name="sleep_timer_stops_in">%1$s ਬਾਅਦ</string>
-    <string name="sleep_timer_stops_tomorrow_in">ਭਲਕੇ, %1$s ਬਾਅਦ</string>
-    <string name="sleep_timer_stops_end_of_song">ਇਹ ਗੀਤ ਮੁੱਕਣ 'ਤੇ ਰੁਕੇਗਾ</string>
-    <string name="sleep_timer_stops_end_of_playlist">ਪਲੇਲਿਸਟ ਦੇ ਆਖ਼ਰੀ ਗੀਤ ਮਗਰੋਂ ਰੁਕੇਗਾ</string>
-    <string name="sleep_timer_pick_duration">ਸਮਾਂ ਚੁਣੋ</string>
     <string name="sleep_timer_end_of_playlist_description">ਸਲੀਪ ਟਾਈਮਰ: ਪਲੇਲਿਸਟ ਦੇ ਅੰਤ 'ਤੇ</string>
     <string name="stopping_at_end_of_playlist">ਪਲੇਲਿਸਟ ਦੇ ਅੰਤ 'ਤੇ ਰੁਕੇਗਾ</string>
     <string name="external_activity_unavailable">ਕੋਈ ਉਪਲਬਧ ਐਪ ਇਹ ਕਾਰਵਾਈ ਨਹੀਂ ਖੋਲ੍ਹ ਸਕਦੀ ਜਾਂ ਪਹੁੰਚ ਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ ਮਿਲੀ।</string>
@@ -2415,8 +2403,6 @@
     <string name="app_icon_leap_dark">Leap ਗੂੜ੍ਹਾ</string>
     <string name="app_icon_leap_light">Leap ਹਲਕਾ</string>
     <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_aurora">Pride Aurora</string>
-    <string name="app_icon_pride_spectrum">Pride Spectrum</string>
     <string name="app_icon_zenith_dark">Zenith ਗੂੜ੍ਹਾ</string>
     <string name="app_icon_zenith_light">Zenith ਹਲਕਾ</string>
     <string name="app_icon_gradient_dark">ਗੂੜ੍ਹਾ ਗਰੇਡੀਐਂਟ</string>

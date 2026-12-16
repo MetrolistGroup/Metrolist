@@ -269,8 +269,6 @@
     <string name="lyrics_offset_increase">+%1$d 밀리초</string>
     <string name="milliseconds_unit">밀리초</string>
     <string name="playlist_add_progress">%2$d곡 중 %1$d곡 처리됨</string>
-    <string name="playlist_add_stopped">%1$d곡은 추가되었거나 이미 재생목록에 있습니다. %2$d곡은 추가 여부가 아직 확인되지 않았습니다. 추가된 곡은 유지됩니다.</string>
-    <string name="playlist_add_uncertain">마지막 요청이 성공했을 수 있습니다. 다시 시도하기 전에 재생목록을 확인하세요.</string>
     <string name="upload_sign_in_required">노래를 업로드하기 전에 YouTube Music에 로그인하세요.</string>
     <string name="upload_unsupported_type">YouTube Music에서 지원하지 않는 파일 형식입니다. 업로드하기 전에 MP3, M4A, WMA, FLAC 또는 OGG로 변환하세요. Ogg Opus 파일(.opus)도 지원됩니다.</string>
     <string name="upload_empty_file">선택한 파일이 비어 있거나 크기를 확인할 수 없습니다.</string>
@@ -815,7 +813,6 @@
     <string name="queue_select_hint">여러 개 선택: OK를 눌러 곡을 선택하세요. 오른쪽을 누르거나 OK를 길게 누르면 작업 메뉴가 열립니다.</string>
     <string name="lyrics_share_text">%1$s\n\n%2$s - %3$s\n%4$s</string>
     <string name="backup_restore_export_desc">설정, 보관함 데이터베이스, 재생목록, 좋아요, 기록을 zip 파일로 내보냅니다</string>
-    <string name="sleep_timer_set_default">기본값으로 설정</string>
     <string name="saved">저장됨</string>
     <string name="playlist_url">재생목록 URL 또는 ID</string>
     <string name="force_bottom_navbar">하단 탐색 바 항상 사용</string>
@@ -2551,8 +2548,6 @@
     <string name="app_icon_leap_dark">Leap 다크</string>
     <string name="app_icon_leap_light">Leap 라이트</string>
     <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_aurora">Pride Aurora</string>
-    <string name="app_icon_pride_spectrum">Pride Spectrum</string>
     <string name="app_icon_zenith_dark">Zenith 다크</string>
     <string name="app_icon_zenith_light">Zenith 라이트</string>
     <string name="app_icon_gradient_dark">Gradient 다크</string>
@@ -2759,20 +2754,11 @@
     <string name="android_auto_templates">운전자 중심 차량 화면</string>
     <string name="android_auto_templates_desc">Android Auto에 홈 섹션과 전체 재생 화면을 표시합니다. 끄면 기본 미디어 브라우저를 사용합니다. 적용하려면 휴대전화를 다시 연결하세요.</string>
     <string name="download_cancel_all_confirmation">대기열에 있는 다운로드를 모두 취소할까요? 이미 다운로드한 파일은 유지됩니다.</string>
-    <string name="sleep_timer_stop_playback">재생 중지</string>
-    <string name="sleep_timer_mode_in">지정한 시간 후</string>
-    <string name="sleep_timer_mode_at">지정한 시각에</string>
     <string name="sleep_timer_end_of_playlist">재생목록이 끝날 때</string>
     <string name="sleep_timer_finish_song">현재 노래 끝까지 재생</string>
     <string name="sleep_timer_finish_song_description">마지막 노래가 끝날 때까지 계속 재생합니다</string>
     <string name="sleep_timer_fade">페이드 아웃</string>
     <string name="sleep_timer_fade_description">마지막 1분 동안 음량을 서서히 줄입니다</string>
-    <string name="sleep_timer_stops_at">%1$s에 재생 중지</string>
-    <string name="sleep_timer_stops_in">%1$s 후</string>
-    <string name="sleep_timer_stops_tomorrow_in">내일, %1$s 후</string>
-    <string name="sleep_timer_stops_end_of_song">이 노래가 끝나면 재생 중지</string>
-    <string name="sleep_timer_stops_end_of_playlist">재생목록의 마지막 노래가 끝나면 재생 중지</string>
-    <string name="sleep_timer_pick_duration">시간 간격 선택</string>
     <string name="sleep_timer_end_of_playlist_description">수면 타이머: 재생목록이 끝날 때</string>
     <string name="stopping_at_end_of_playlist">재생목록이 끝나면 재생 중지</string>
     <string name="clearing_search_history_progress">검색 기록 삭제 중… YouTube Music에 %1$d건 삭제 요청</string>

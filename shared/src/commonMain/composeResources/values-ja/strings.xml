@@ -269,8 +269,6 @@
     <string name="lyrics_offset_increase">+%1$d ミリ秒</string>
     <string name="milliseconds_unit">ミリ秒</string>
     <string name="playlist_add_progress">%2$d 曲中 %1$d 曲を処理しました</string>
-    <string name="playlist_add_stopped">%1$d 曲は追加済み、またはすでに存在します。%2$d 曲は追加を確認できていません。追加済みの曲は保持されています。</string>
-    <string name="playlist_add_uncertain">最後のリクエストは成功している可能性があります。再試行する前にプレイリストを確認してください。</string>
     <string name="upload_sign_in_required">曲をアップロードする前に YouTube Music にログインしてください。</string>
     <string name="upload_unsupported_type">YouTube Musicはこのファイル形式に対応していません。アップロードする前にMP3、M4A、WMA、FLAC、OGGのいずれかに変換してください。Ogg Opusファイル（.opus）にも対応しています。</string>
     <string name="upload_empty_file">選択したファイルが空か、サイズを取得できません。</string>
@@ -549,7 +547,6 @@
     <string name="sleep_timer_cancel">タイマーをキャンセル</string>
     <string name="sleep_timer_hour">時間</string>
     <string name="sleep_timer_minute">分</string>
-    <string name="sleep_timer_set_default">デフォルトに設定</string>
     <string name="up_next">次に再生</string>
     <string name="queue_loading">キューを読み込み中…</string>
     <string name="calculating">計算中…</string>
@@ -2453,8 +2450,6 @@
     <string name="app_icon_leap_dark">リープ　ダーク</string>
     <string name="app_icon_leap_light">リープ　ライト</string>
     <string name="app_icon_metromallow">メトロマロウ</string>
-    <string name="app_icon_pride_aurora">プライド　オーロラ</string>
-    <string name="app_icon_pride_spectrum">プライド　スペクトル</string>
     <string name="app_icon_zenith_dark">ゼニス　ダーク</string>
     <string name="app_icon_zenith_light">ゼニス　ライト</string>
     <string name="app_icon_gradient_dark">グラデーション　ダーク</string>
@@ -2495,20 +2490,11 @@
     <string name="username">ユーザー名</string>
     <string name="gradient">グラデーション</string>
     <string name="force_bottom_navbar">ナビゲーションバーを常に下部に表示</string>
-    <string name="sleep_timer_stop_playback">再生を停止</string>
-    <string name="sleep_timer_mode_in">時間を指定</string>
-    <string name="sleep_timer_mode_at">時刻を指定</string>
     <string name="sleep_timer_end_of_playlist">プレイリストの最後</string>
     <string name="sleep_timer_finish_song">現在の曲を最後まで再生</string>
     <string name="sleep_timer_finish_song_description">最後の曲が終わるまで再生を続けます</string>
     <string name="sleep_timer_fade">フェードアウト</string>
     <string name="sleep_timer_fade_description">最後の1分間で徐々に音量を下げます</string>
-    <string name="sleep_timer_stops_at">%1$sに停止</string>
-    <string name="sleep_timer_stops_in">あと%1$s</string>
-    <string name="sleep_timer_stops_tomorrow_in">明日、あと%1$s</string>
-    <string name="sleep_timer_stops_end_of_song">この曲が終わると停止します</string>
-    <string name="sleep_timer_stops_end_of_playlist">プレイリストの最後の曲が終わると停止します</string>
-    <string name="sleep_timer_pick_duration">再生時間を選択</string>
     <string name="sleep_timer_end_of_playlist_description">スリープタイマー: プレイリストの最後</string>
     <string name="stopping_at_end_of_playlist">プレイリストの最後で停止します</string>
     <string name="classic_recommendations">従来のおすすめ</string>

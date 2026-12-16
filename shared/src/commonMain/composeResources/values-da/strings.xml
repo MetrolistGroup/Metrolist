@@ -105,8 +105,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">Behandlet %1$d af %2$d sange</string>
-    <string name="playlist_add_stopped">%1$d sange er tilføjet eller findes allerede; tilføjelsen af %2$d sange er stadig ubekræftet. De tilføjede sange er bevaret.</string>
-    <string name="playlist_add_uncertain">Den seneste anmodning kan være lykkedes. Tjek afspilningslisten, før du prøver igen.</string>
     <string name="upload_sign_in_required">Log ind på YouTube Music, før du uploader sange.</string>
     <string name="upload_unsupported_type">YouTube Music understøtter ikke dette filformat. Konvertér filen til MP3, M4A, WMA, FLAC eller OGG før upload. Ogg Opus-filer (.opus) understøttes også.</string>
     <string name="upload_empty_file">Den valgte fil er tom, eller dens størrelse er ikke tilgængelig.</string>
@@ -702,7 +700,6 @@
     <string name="linear">Lineær</string>
     <string name="queue_select_hint">Vælg flere: Tryk på OK for at vælge numre. Tryk på Højre, eller hold OK nede for at åbne handlinger.</string>
     <string name="backup_restore_export_desc">Eksportér indstillinger, biblioteksdatabase, afspilningslister, sange, du synes om, og historik til en zip-fil</string>
-    <string name="sleep_timer_set_default">Angiv som standard</string>
     <string name="saved">Gemt</string>
     <string name="playlist_url">Afspilningslistens URL eller id</string>
     <string name="force_bottom_navbar">Gennemtving navigationslinje nederst</string>
@@ -2383,20 +2380,11 @@
         <item quantity="other">%1$d år</item>
     </plurals>
     <string name="sleep_timer_fade_out_enabled">Lyden dæmpes gradvist i det sidste minut</string>
-    <string name="sleep_timer_stop_playback">Stop afspilning</string>
-    <string name="sleep_timer_mode_in">om</string>
-    <string name="sleep_timer_mode_at">kl.</string>
     <string name="sleep_timer_end_of_playlist">Slutningen af afspilningslisten</string>
     <string name="sleep_timer_finish_song">Afspil den aktuelle sang færdig</string>
     <string name="sleep_timer_finish_song_description">Fortsæt afspilningen, indtil den sidste sang slutter</string>
     <string name="sleep_timer_fade">Ton ud</string>
     <string name="sleep_timer_fade_description">Sænk lydstyrken i løbet af det sidste minut</string>
-    <string name="sleep_timer_stops_at">Stopper kl. %1$s</string>
-    <string name="sleep_timer_stops_in">Om %1$s</string>
-    <string name="sleep_timer_stops_tomorrow_in">I morgen om %1$s</string>
-    <string name="sleep_timer_stops_end_of_song">Stopper, når denne sang slutter</string>
-    <string name="sleep_timer_stops_end_of_playlist">Stopper efter den sidste sang på afspilningslisten</string>
-    <string name="sleep_timer_pick_duration">Vælg varighed</string>
     <string name="sleep_timer_end_of_playlist_description">Søvntimer: slutningen af afspilningslisten</string>
     <string name="stopping_at_end_of_playlist">Stopper ved slutningen af afspilningslisten</string>
     <string name="external_activity_unavailable">Ingen tilgængelig app kan udføre handlingen, eller der blev nægtet adgang.</string>
@@ -2433,8 +2421,6 @@
     <string name="app_icon_leap_dark">Mørk Leap</string>
     <string name="app_icon_leap_light">Lys Leap</string>
     <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_aurora">Pride Aurora</string>
-    <string name="app_icon_pride_spectrum">Pride Spectrum</string>
     <string name="app_icon_zenith_dark">Mørk Zenith</string>
     <string name="app_icon_zenith_light">Lys Zenith</string>
     <string name="app_icon_gradient_dark">Mørk farveovergang</string>

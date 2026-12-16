@@ -1757,8 +1757,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">Naproseso na ang %1$d sa %2$d na track</string>
-    <string name="playlist_add_stopped">Naidagdag na o naroon na ang %1$d na track; hindi pa kumpirmado ang pagdagdag ng %2$d na track. Napanatili ang mga naidagdag na track.</string>
-    <string name="playlist_add_uncertain">Maaaring nagtagumpay ang huling kahilingan. Tingnan ang playlist bago subukang muli.</string>
     <string name="upload_sign_in_required">Mag-sign in sa YouTube Music bago mag-upload ng mga kanta.</string>
     <string name="upload_unsupported_type">Hindi sinusuportahan ng YouTube Music ang format ng file na ito. I-convert ito sa MP3, M4A, WMA, FLAC, o OGG bago i-upload. Sinusuportahan din ang mga Ogg Opus file (.opus).</string>
     <string name="upload_empty_file">Walang laman ang napiling file o hindi makuha ang laki nito.</string>
@@ -2051,7 +2049,6 @@
     <string name="listen_together_room">Kuwarto</string>
     <string name="linear">Linear</string>
     <string name="queue_select_hint">Pagpili ng marami: pindutin ang OK para pumili ng mga track. Pindutin ang Kanan o pindutin nang matagal ang OK para buksan ang mga aksyon.</string>
-    <string name="sleep_timer_set_default">I-set bilang default</string>
     <string name="force_bottom_navbar">Pilitin ang paggamit ng navigation bar sa ibaba</string>
     <string name="blocked_songs">Mga naka-block na kanta</string>
     <string name="stands_with_palestine">Nakikiisa sa Palestine ang proyektong ito</string>
@@ -2522,20 +2519,11 @@
     </plurals>
     <string name="download_cancel_all_confirmation">Kanselahin ang lahat ng nakapilang download? Mananatili ang mga natapos nang download.</string>
     <string name="playlist_cover_local">Sa Metrolist lang</string>
-    <string name="sleep_timer_stop_playback">Ihinto ang pagpapatugtog</string>
-    <string name="sleep_timer_mode_in">pagkalipas ng</string>
-    <string name="sleep_timer_mode_at">sa ganap na</string>
     <string name="sleep_timer_end_of_playlist">Dulo ng playlist</string>
     <string name="sleep_timer_finish_song">Tapusin ang kasalukuyang kanta</string>
     <string name="sleep_timer_finish_song_description">Patuloy na magpatugtog hanggang matapos ang huling kanta</string>
     <string name="sleep_timer_fade">Unti-unting hinaan</string>
     <string name="sleep_timer_fade_description">Unti-unting hinaan ang volume sa huling minuto</string>
-    <string name="sleep_timer_stops_at">Hihinto sa ganap na %1$s</string>
-    <string name="sleep_timer_stops_in">Pagkalipas ng %1$s</string>
-    <string name="sleep_timer_stops_tomorrow_in">Bukas, pagkalipas ng %1$s</string>
-    <string name="sleep_timer_stops_end_of_song">Hihinto kapag natapos ang kantang ito</string>
-    <string name="sleep_timer_stops_end_of_playlist">Hihinto pagkatapos ng huling kanta sa playlist</string>
-    <string name="sleep_timer_pick_duration">Pumili ng tagal</string>
     <string name="sleep_timer_end_of_playlist_description">Timer sa pagtulog: dulo ng playlist</string>
     <string name="stopping_at_end_of_playlist">Hihinto sa dulo ng playlist</string>
     <string name="classic_recommendations">Mga klasikong rekomendasyon</string>
@@ -2563,8 +2551,6 @@
     <string name="app_icon_leap_dark">Madilim na Leap</string>
     <string name="app_icon_leap_light">Maliwanag na Leap</string>
     <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_aurora">Pride Aurora</string>
-    <string name="app_icon_pride_spectrum">Pride Spectrum</string>
     <string name="app_icon_zenith_dark">Madilim na Zenith</string>
     <string name="app_icon_zenith_light">Maliwanag na Zenith</string>
     <string name="app_icon_gradient_dark">Madilim na gradient</string>

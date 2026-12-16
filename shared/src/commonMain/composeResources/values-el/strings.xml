@@ -272,8 +272,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">Έγινε επεξεργασία %1$d από %2$d τραγούδια</string>
-    <string name="playlist_add_stopped">%1$d τραγούδια προστέθηκαν ή υπήρχαν ήδη· η προσθήκη %2$d τραγουδιών παραμένει ανεπιβεβαίωτη. Τα τραγούδια που προστέθηκαν διατηρήθηκαν.</string>
-    <string name="playlist_add_uncertain">Το τελευταίο αίτημα μπορεί να πέτυχε. Ελέγξτε τη λίστα πριν δοκιμάσετε ξανά.</string>
     <string name="upload_sign_in_required">Συνδεθείτε στο YouTube Music πριν ανεβάσετε τραγούδια.</string>
     <string name="upload_unsupported_type">Το YouTube Music δεν υποστηρίζει αυτή τη μορφή αρχείου. Μετατρέψτε το αρχείο σε MP3, M4A, WMA, FLAC ή OGG πριν το ανεβάσετε. Υποστηρίζονται επίσης αρχεία Ogg Opus (.opus).</string>
     <string name="upload_empty_file">Το επιλεγμένο αρχείο είναι κενό ή το μέγεθός του δεν είναι διαθέσιμο.</string>
@@ -813,7 +811,6 @@
     <string name="linear">Γραμμικό</string>
     <string name="queue_select_hint">Πολλαπλή επιλογή: πατήστε OK για να επιλέξετε κομμάτια. Πατήστε δεξιά ή παρατεταμένα το OK για να ανοίξετε τις ενέργειες.</string>
     <string name="backup_restore_export_desc">Εξαγωγή ρυθμίσεων, βάσης δεδομένων βιβλιοθήκης, λιστών, αγαπημένων και ιστορικού σε αρχείο zip</string>
-    <string name="sleep_timer_set_default">Ορισμός ως προεπιλογής</string>
     <string name="saved">Αποθηκεύτηκε</string>
     <string name="playlist_url">URL ή αναγνωριστικό λίστας</string>
     <string name="force_bottom_navbar">Υποχρεωτική εμφάνιση κάτω γραμμής πλοήγησης</string>
@@ -2383,20 +2380,11 @@
     <string name="playlist_cover_youtube">Συγχρονισμός με το YouTube Music</string>
     <string name="edit_playlist_cover_note">Για τον συγχρονισμό εξωφύλλου λίστας με το YouTube Music απαιτείται λογαριασμός Google επαληθευμένος με αριθμό τηλεφώνου.</string>
     <string name="sleep_timer_fade_out_enabled">Η ένταση του ήχου θα μειωθεί σταδιακά το τελευταίο λεπτό</string>
-    <string name="sleep_timer_stop_playback">Διακοπή αναπαραγωγής</string>
-    <string name="sleep_timer_mode_in">σε</string>
-    <string name="sleep_timer_mode_at">στις</string>
     <string name="sleep_timer_end_of_playlist">Στο τέλος της λίστας</string>
     <string name="sleep_timer_finish_song">Ολοκλήρωση τρέχοντος τραγουδιού</string>
     <string name="sleep_timer_finish_song_description">Συνέχιση της αναπαραγωγής μέχρι να τελειώσει το τελευταίο τραγούδι</string>
     <string name="sleep_timer_fade">Σταδιακή μείωση έντασης</string>
     <string name="sleep_timer_fade_description">Μείωση της έντασης το τελευταίο λεπτό</string>
-    <string name="sleep_timer_stops_at">Διακοπή στις %1$s</string>
-    <string name="sleep_timer_stops_in">Σε %1$s</string>
-    <string name="sleep_timer_stops_tomorrow_in">Αύριο, σε %1$s</string>
-    <string name="sleep_timer_stops_end_of_song">Διακοπή στο τέλος αυτού του τραγουδιού</string>
-    <string name="sleep_timer_stops_end_of_playlist">Διακοπή μετά το τελευταίο τραγούδι της λίστας</string>
-    <string name="sleep_timer_pick_duration">Επιλέξτε διάρκεια</string>
     <string name="sleep_timer_end_of_playlist_description">Χρονοδιακόπτης ύπνου: τέλος λίστας</string>
     <string name="stopping_at_end_of_playlist">Διακοπή στο τέλος της λίστας</string>
     <string name="external_activity_unavailable">Δεν υπάρχει διαθέσιμη εφαρμογή για αυτή την ενέργεια ή δεν επιτράπηκε η πρόσβαση.</string>
@@ -2433,8 +2421,6 @@
     <string name="app_icon_leap_dark">Leap σκούρο</string>
     <string name="app_icon_leap_light">Leap ανοιχτό</string>
     <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_aurora">Pride Aurora</string>
-    <string name="app_icon_pride_spectrum">Pride Spectrum</string>
     <string name="app_icon_zenith_dark">Zenith σκούρο</string>
     <string name="app_icon_zenith_light">Zenith ανοιχτό</string>
     <string name="app_icon_gradient_dark">Σκούρα διαβάθμιση</string>

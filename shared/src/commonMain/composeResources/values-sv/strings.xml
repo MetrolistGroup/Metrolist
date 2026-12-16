@@ -1450,8 +1450,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">Bearbetat %1$d av %2$d låtar</string>
-    <string name="playlist_add_stopped">%1$d låtar har lagts till eller finns redan; det är ännu inte bekräftat om %2$d låtar har lagts till. Tillagda låtar har behållits.</string>
-    <string name="playlist_add_uncertain">Den senaste begäran kan ha lyckats. Kontrollera spellistan innan du försöker igen.</string>
     <string name="upload_sign_in_required">Logga in på YouTube Music innan du laddar upp låtar.</string>
     <string name="upload_unsupported_type">YouTube Music stöder inte det här filformatet. Konvertera det till MP3, M4A, WMA, FLAC eller OGG innan du laddar upp det. Ogg Opus-filer (.opus) stöds också.</string>
     <string name="upload_empty_file">Den valda filen är tom eller så är storleken inte tillgänglig.</string>
@@ -1794,7 +1792,6 @@
     <string name="device_connect_waiting_approval">Väntar på godkännande…</string>
     <string name="linear">Linjär</string>
     <string name="queue_select_hint">Flerval: tryck på OK för att välja låtar. Tryck åt höger eller håll ned OK för att öppna åtgärder.</string>
-    <string name="sleep_timer_set_default">Ange som standard</string>
     <string name="force_bottom_navbar">Tvinga navigeringsfältet till nederkanten</string>
     <string name="blocked_songs">Blockerade låtar</string>
     <string name="stands_with_palestine">Det här projektet stöder Palestina</string>
@@ -2522,20 +2519,11 @@
     <string name="playlist_cover_local_description">Ändra omslaget på den här enheten utan att ändra det i YouTube Music.</string>
     <string name="playlist_cover_youtube">Synkronisera med YouTube Music</string>
     <string name="edit_playlist_cover_note">För att synkronisera ett spellisteomslag med YouTube Music behöver du ett Google-konto som har verifierats med ett telefonnummer.</string>
-    <string name="sleep_timer_stop_playback">Stoppa uppspelningen</string>
-    <string name="sleep_timer_mode_in">om</string>
-    <string name="sleep_timer_mode_at">kl.</string>
     <string name="sleep_timer_end_of_playlist">Slutet av spellistan</string>
     <string name="sleep_timer_finish_song">Spela klart aktuell låt</string>
     <string name="sleep_timer_finish_song_description">Fortsätt spela tills den sista låten är slut</string>
     <string name="sleep_timer_fade">Tona ut</string>
     <string name="sleep_timer_fade_description">Sänk volymen gradvis under den sista minuten</string>
-    <string name="sleep_timer_stops_at">Stoppar kl. %1$s</string>
-    <string name="sleep_timer_stops_in">Om %1$s</string>
-    <string name="sleep_timer_stops_tomorrow_in">I morgon, om %1$s</string>
-    <string name="sleep_timer_stops_end_of_song">Stoppar när den här låten är slut</string>
-    <string name="sleep_timer_stops_end_of_playlist">Stoppar efter den sista låten i spellistan</string>
-    <string name="sleep_timer_pick_duration">Välj tidslängd</string>
     <string name="sleep_timer_end_of_playlist_description">Insomningstimer: slutet av spellistan</string>
     <string name="stopping_at_end_of_playlist">Stoppar när spellistan är slut</string>
     <string name="external_activity_unavailable">Ingen tillgänglig app kan utföra åtgärden eller så nekades åtkomst.</string>
@@ -2566,8 +2554,6 @@
     <string name="app_icon_leap_dark">Leap mörk</string>
     <string name="app_icon_leap_light">Leap ljus</string>
     <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_aurora">Pride Aurora</string>
-    <string name="app_icon_pride_spectrum">Pride Spectrum</string>
     <string name="app_icon_zenith_dark">Zenith mörk</string>
     <string name="app_icon_zenith_light">Zenith ljus</string>
     <string name="app_icon_gradient_dark">Mörk toning</string>

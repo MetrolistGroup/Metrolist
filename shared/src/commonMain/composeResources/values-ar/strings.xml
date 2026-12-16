@@ -382,8 +382,6 @@
     <string name="lyrics_offset_increase">+%1$d مللي ثانية</string>
     <string name="milliseconds_unit">مللي ثانية</string>
     <string name="playlist_add_progress">تمت معالجة %1$d من أصل %2$d مقطع</string>
-    <string name="playlist_add_stopped">أُضيف %1$d مقطع أو كان موجودًا بالفعل. لا تزال إضافة %2$d مقطع غير مؤكدة. تم الاحتفاظ بالمقاطع التي أُضيفت.</string>
-    <string name="playlist_add_uncertain">قد يكون الطلب الأخير قد نجح. تحقّق من قائمة الأغاني قبل إعادة المحاولة.</string>
     <string name="upload_sign_in_required">سجّل الدخول إلى YouTube Music قبل رفع الأغاني.</string>
     <string name="upload_unsupported_type">لا يدعم YouTube Music صيغة الملف هذه. حوّل الملف إلى MP3 أو M4A أو WMA أو FLAC أو OGG قبل رفعه. ملفات Ogg Opus (.opus) مدعومة أيضًا.</string>
     <string name="upload_empty_file">الملف المحدد فارغ أو لا يمكن معرفة حجمه.</string>
@@ -944,7 +942,6 @@
     <string name="linear">خطي</string>
     <string name="queue_select_hint">التحديد المتعدد: اضغط OK لتحديد المقاطع. اضغط لليمين أو استمر في الضغط على OK لفتح الإجراءات.</string>
     <string name="backup_restore_export_desc">تصدير الإعدادات وقاعدة بيانات المكتبة وقوائم التشغيل والإعجابات والسجل إلى ملف ZIP</string>
-    <string name="sleep_timer_set_default">تعيين كمؤقت افتراضي</string>
     <string name="saved">محفوظ</string>
     <string name="playlist_url">رابط أو مُعرّف قائمة التشغيل</string>
     <string name="force_bottom_navbar">فرض شريط التنقل السفلي</string>
@@ -2595,8 +2592,6 @@
     <string name="wrapped_home_title">ملخّصك لعام %1$s جاهز</string>
     <string name="wrapped_home_body">شاهد عامك في الموسيقى وشاركه.</string>
     <string name="wrapped_home_card_dismissed">يمكنك العثور على ملخّصك لعام %1$s في الإحصاءات حتى 31 ديسمبر.</string>
-    <string name="app_icon_pride_aurora">Pride Aurora</string>
-    <string name="app_icon_pride_spectrum">Pride Spectrum</string>
     <string name="automatic_backup">النسخ الاحتياطي التلقائي</string>
     <string name="automatic_backup_description">احفظ نسخة احتياطية محلية تلقائيًا واحتفظ بأحدث 10 نسخ.</string>
     <string name="automatic_backup_frequency">تكرار النسخ الاحتياطي</string>
@@ -2647,20 +2642,11 @@
     <string name="wrapped_artist_mix">مزيج فنّانيك</string>
     <string name="linux_audio_legacy_fallback">يستخدم Metrolist PipeWire للصوت على Linux. PipeWire غير متاح، لذا يستخدم التشغيل مخرج الصوت القديم. يمكن لمستخدمي PulseAudio متابعة الاستماع أو التبديل إلى PipeWire.</string>
     <string name="download_cancel_all_confirmation">هل تريد إلغاء جميع التنزيلات في قائمة الانتظار؟ ستبقى التنزيلات المكتملة.</string>
-    <string name="sleep_timer_stop_playback">إيقاف التشغيل</string>
-    <string name="sleep_timer_mode_in">بعد</string>
-    <string name="sleep_timer_mode_at">عند الساعة</string>
     <string name="sleep_timer_end_of_playlist">نهاية قائمة التشغيل</string>
     <string name="sleep_timer_finish_song">إكمال الأغنية الحالية</string>
     <string name="sleep_timer_finish_song_description">مواصلة التشغيل حتى تنتهي الأغنية الأخيرة</string>
     <string name="sleep_timer_fade">خفض الصوت تدريجيًا</string>
     <string name="sleep_timer_fade_description">خفض مستوى الصوت خلال الدقيقة الأخيرة</string>
-    <string name="sleep_timer_stops_at">يتوقف التشغيل عند الساعة %1$s</string>
-    <string name="sleep_timer_stops_in">بعد %1$s</string>
-    <string name="sleep_timer_stops_tomorrow_in">غدًا، بعد %1$s</string>
-    <string name="sleep_timer_stops_end_of_song">يتوقف التشغيل عند انتهاء هذه الأغنية</string>
-    <string name="sleep_timer_stops_end_of_playlist">يتوقف التشغيل بعد آخر أغنية في قائمة التشغيل</string>
-    <string name="sleep_timer_pick_duration">اختيار مدة</string>
     <string name="sleep_timer_end_of_playlist_description">مؤقت النوم: نهاية قائمة التشغيل</string>
     <string name="stopping_at_end_of_playlist">سيتوقف التشغيل في نهاية قائمة التشغيل</string>
     <plurals name="queue_track_count_duration">

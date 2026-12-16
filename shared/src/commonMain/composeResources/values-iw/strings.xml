@@ -283,8 +283,6 @@
     <string name="lyrics_offset_increase">+%1$d מ״ש</string>
     <string name="milliseconds_unit">מ״ש</string>
     <string name="playlist_add_progress">עובדו %1$d מתוך %2$d שירים</string>
-    <string name="playlist_add_stopped">%1$d שירים נוספו או כבר קיימים; ההוספה של %2$d שירים עדיין לא אושרה. השירים שנוספו נשמרו.</string>
-    <string name="playlist_add_uncertain">ייתכן שהבקשה האחרונה הצליחה. יש לבדוק את הפלייליסט לפני ניסיון נוסף.</string>
     <string name="upload_sign_in_required">יש להתחבר ל-YouTube Music לפני העלאת שירים.</string>
     <string name="upload_unsupported_type">YouTube Music אינו תומך בפורמט הקובץ הזה. יש להמיר אותו ל־MP3, ‏M4A, ‏WMA, ‏FLAC או OGG לפני ההעלאה. יש תמיכה גם בקובצי Ogg Opus עם הסיומת ‎.opus.</string>
     <string name="upload_empty_file">הקובץ שנבחר ריק או שגודלו אינו זמין.</string>
@@ -821,7 +819,6 @@
     <string name="linear">ליניארי</string>
     <string name="queue_select_hint">בחירה מרובה: לחץ על אישור לבחירת רצועות. לחץ ימינה או לחיצה ארוכה על אישור כדי לפתוח את תפריט הפעולות.</string>
     <string name="backup_restore_export_desc">ייצוא ההגדרות, מסד הנתונים של הספרייה, הפלייליסטים, הלייקים וההיסטוריה לקובץ ZIP</string>
-    <string name="sleep_timer_set_default">הגדר כברירת מחדל</string>
     <string name="saved">נשמר</string>
     <string name="playlist_url">כתובת URL או מזהה של פלייליסט</string>
     <string name="blocked_songs">שירים חסומים</string>
@@ -2394,20 +2391,11 @@
     <string name="playlist_cover_youtube">סנכרון עם YouTube Music</string>
     <string name="edit_playlist_cover_note">כדי לסנכרן עטיפת פלייליסט עם YouTube Music נדרש חשבון Google שאומת באמצעות מספר טלפון.</string>
     <string name="sleep_timer_fade_out_enabled">עוצמת השמע תרד בהדרגה בדקה האחרונה</string>
-    <string name="sleep_timer_stop_playback">עצור את ההשמעה</string>
-    <string name="sleep_timer_mode_in">בעוד</string>
-    <string name="sleep_timer_mode_at">בשעה</string>
     <string name="sleep_timer_end_of_playlist">סוף הפלייליסט</string>
     <string name="sleep_timer_finish_song">סיום השיר הנוכחי</string>
     <string name="sleep_timer_finish_song_description">המשך לנגן עד סוף השיר האחרון</string>
     <string name="sleep_timer_fade">דעיכה הדרגתית</string>
     <string name="sleep_timer_fade_description">הנמכת עוצמת השמע במהלך הדקה האחרונה</string>
-    <string name="sleep_timer_stops_at">ההשמעה תיעצר בשעה %1$s</string>
-    <string name="sleep_timer_stops_in">בעוד %1$s</string>
-    <string name="sleep_timer_stops_tomorrow_in">מחר, בעוד %1$s</string>
-    <string name="sleep_timer_stops_end_of_song">ההשמעה תיעצר בסוף השיר הזה</string>
-    <string name="sleep_timer_stops_end_of_playlist">ההשמעה תיעצר אחרי השיר האחרון בפלייליסט</string>
-    <string name="sleep_timer_pick_duration">בחר משך זמן</string>
     <string name="sleep_timer_end_of_playlist_description">טיימר שינה: סוף הפלייליסט</string>
     <string name="stopping_at_end_of_playlist">ההשמעה תיעצר בסוף הפלייליסט</string>
     <string name="external_activity_unavailable">אין אפליקציה זמינה לביצוע הפעולה או שהגישה נדחתה.</string>
@@ -2445,8 +2433,6 @@
     <string name="app_icon_leap_dark">Leap כהה</string>
     <string name="app_icon_leap_light">Leap בהיר</string>
     <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_aurora">Pride Aurora</string>
-    <string name="app_icon_pride_spectrum">Pride Spectrum</string>
     <string name="app_icon_zenith_dark">Zenith כהה</string>
     <string name="app_icon_zenith_light">Zenith בהיר</string>
     <string name="app_icon_gradient_dark">מעבר צבעים כהה</string>

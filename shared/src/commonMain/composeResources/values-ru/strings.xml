@@ -86,7 +86,7 @@
     <string name="bitrate">Битрейт</string>
     <string name="sample_rate">Частота дискретизации</string>
     <string name="loudness">Уровень громкости</string>
-    <string name="loudness_value">%1$s дБ</string>
+    <string name="loudness_value">%1$s дБ</string>
     <string name="volume">Громкость</string>
     <string name="file_size">Размер файла</string>
     <string name="unknown">Неизвестно</string>
@@ -192,7 +192,7 @@
     <string name="music_video_resolution_current" tools:ignore="MissingTranslation">Текущее разрешение</string>
     <string name="music_video_cache" tools:ignore="MissingTranslation">Кэш клипов</string>
     <string name="clear_music_video_cache" tools:ignore="MissingTranslation">Очистить кэш клипов</string>
-    <string name="clear_music_video_cache_desc" tools:ignore="MissingTranslation">Удалить кэшированные привязки клипов и их разрешений к трекам</string>
+    <string name="clear_music_video_cache_desc" tools:ignore="MissingTranslation">Удалить сохранённые в кэше соответствия между треками и клипами</string>
     <string name="image_cache">Кэш изображений</string>
     <string name="song_cache">Кэш треков</string>
     <string name="unlimited">Неограниченно</string>
@@ -245,7 +245,7 @@
     <string name="hide_explicit_desc">Скрывает нецензурные песни при просмотре, поиске и воспроизведении</string>
     <string name="explicit_only">Только нецензурные песни</string>
     <string name="explicit_only_desc">Скрывает песни, не помеченные как нецензурные</string>
-    <string name="action_backup">Резервировать</string>
+    <string name="action_backup">Создать резервную копию</string>
     <string name="action_restore">Восстановить</string>
     <string name="backup_create_success">Резервная копия создана</string>
     <string name="backup_create_failed">Не удалось создать резервную копию</string>
@@ -387,7 +387,7 @@
     <string name="appearance_show_downloaded_playlist">Плейлист «Скачано»</string>
     <string name="appearance_show_top_playlist">Плейлист «Топ»</string>
     <string name="appearance_show_uploaded_playlist">Плейлист «Загружено»</string>
-    <string name="appearance_show_cached_playlist">Плейлист «Кэшированно»</string>
+    <string name="appearance_show_cached_playlist">Плейлист «В кэше»</string>
     <string name="player_settings_title">Плеер и аудио</string>
     <string name="lyrics_settings_title">Текст песни</string>
     <string name="sources">Источники</string>
@@ -413,7 +413,7 @@
     <string name="lyrics_auto_scroll">Автопрокрутка текста</string>
     <string name="lyrics_auto_scroll_desc">Автоматически прокручивает синхронизированный текст песни при воспроизведении</string>
     <string name="lyrics_show_on_player">Активная строка текста</string>
-    <string name="lyrics_show_on_player_desc">Показывает активную строку текста под обложкой альбома</string>
+    <string name="lyrics_show_on_player_desc">Показывать текущую строку текста в плеере</string>
     <string name="lyrics_display">Отображение</string>
     <string name="privacy_settings_title">Конфиденциальность</string>
     <string name="sentry_reporting">Отчёты о сбоях и производительности</string>
@@ -1069,7 +1069,7 @@
     <string name="fonts">Шрифты</string>
     <string name="liked">Понравившиеся</string>
     <string name="my_top">Мой топ</string>
-    <string name="cached_playlist">Кэшированно</string>
+    <string name="cached_playlist">В кэше</string>
     <string name="cancel">Отмена</string>
     <string name="show_more">Показать ещё</string>
     <string name="show_less">Показать меньше</string>
@@ -1104,7 +1104,7 @@
     <string name="auto_download_on_like">Автоскачивание понравившихся</string>
     <string name="clear_song_cache_dialog">Очистить все кэшированные песни?</string>
     <string name="clear_image_cache_dialog">Удалить все изображения из кэша?</string>
-    <string name="clear_music_video_cache_dialog" tools:ignore="MissingTranslation">Удалить все кэшированные разрешения клипов?</string>
+    <string name="clear_music_video_cache_dialog" tools:ignore="MissingTranslation">Удалить из кэша все соответствия между треками и клипами?</string>
     <string name="disable">Отключить</string>
     <string name="history_duration">Время прослушивания для добавления в историю</string>
     <string name="information">Информация</string>
@@ -1516,7 +1516,7 @@
     <string name="shortcuts_volume">Громкость</string>
     <string name="shortcuts_music_video">Клип</string>
     <string name="shortcuts_navigation_interface">Навигация и интерфейс</string>
-    <string name="shortcut_play_pause">Играть / Пауза</string>
+    <string name="shortcut_play_pause">Играть / Пауза</string>
     <string name="shortcut_seek_backward_forward">Перемотать назад / вперед на 5с</string>
     <string name="shortcut_jump_percent" formatted="false">Перейти к 0% – 90%</string>
     <string name="shortcut_next_track">Следующий трек</string>
@@ -1525,7 +1525,7 @@
     <string name="shortcut_cycle_repeat">Переключить режим повтора</string>
     <string name="shortcut_volume_up_down">Увеличение / уменьшение громкости на 10%</string>
     <string name="shortcut_volume_step">Увеличить / уменьшить громкость на один шаг</string>
-    <string name="shortcut_mute_unmute">Выкл. звук / Вкл. звук</string>
+    <string name="shortcut_mute_unmute">Выкл. звук / Вкл. звук</string>
     <string name="shortcut_toggle_video">Переключить режим видео / просмотра</string>
     <string name="shortcut_toggle_fullscreen_video">Переключить полноэкранное видео</string>
     <string name="shortcut_toggle_captions">Переключить субтитры</string>
@@ -1765,7 +1765,7 @@
     <string name="import_error_invalid_youtube_url">Неверный URL плейлиста YouTube</string>
     <string name="import_error_no_tracks_recognized">Не удалось распознать треки по указанному тексту или ссылке</string>
     <string name="import_default_imported_playlist_title">Импортированный плейлист</string>
-    <string name="import_source_text_file">Текст / Файл</string>
+    <string name="import_source_text_file">Текст / файл</string>
     <string name="import_error_no_tracks_to_import">Нет треков для импорта</string>
     <string name="import_error_no_library_matches">Не удалось сопоставить треки с музыкальной библиотекой</string>
     <string name="import_error_generic">Ошибка импорта</string>
@@ -1905,8 +1905,6 @@
     <string name="lyrics_offset_increase">+%1$d мс</string>
     <string name="milliseconds_unit">мс</string>
     <string name="playlist_add_progress">Обработано %1$d из %2$d треков</string>
-    <string name="playlist_add_stopped">Добавлено или уже было в плейлисте треков: %1$d. Не удалось подтвердить добавление ещё %2$d. Добавленные треки сохранены.</string>
-    <string name="playlist_add_uncertain">Последний запрос мог завершиться успешно. Проверьте плейлист перед повторной попыткой.</string>
     <string name="upload_sign_in_required">Войдите в YouTube Music перед загрузкой треков.</string>
     <string name="upload_unsupported_type">YouTube Music не поддерживает этот формат файлов. Перед загрузкой преобразуйте его в формат MP3, M4A, WMA, FLAC или OGG. Также поддерживаются файлы Ogg Opus (.opus).</string>
     <string name="upload_empty_file">Выбранный файл пуст или его размер недоступен.</string>
@@ -2025,13 +2023,13 @@
     <string name="backup_invalid_data">Не удалось прочитать или проверить резервную копию. Возможно, она повреждена или содержит неподдерживаемые данные.</string>
     <string name="search_history_removal_failed">Не удалось очистить историю поиска в аккаунте. Повторите попытку после подключения к сети.</string>
     <string name="top_period_all_time">За всё время</string>
-    <string name="top_period_past_24_hours">За последние 24 часа</string>
+    <string name="top_period_past_24_hours">За последние 24 часа</string>
     <string name="top_period_past_week">За последнюю неделю</string>
     <string name="top_period_past_month">За последний месяц</string>
     <string name="top_period_past_year">За последний год</string>
     <string name="new_badge">Новое</string>
     <string name="metroeq_q_value">Q: %1$s</string>
-    <string name="metroeq_frequency_value">%1$s Гц</string>
+    <string name="metroeq_frequency_value">%1$s Гц</string>
     <string name="sponsorblock_podcasts">SponsorBlock (подкасты)</string>
     <string name="sponsorblock_podcasts_description">Пропускать спонсорские вставки, саморекламу и напоминания о взаимодействии только в выпусках подкастов. (https://sponsor.ajay.app)</string>
     <string name="sponsorblock_skipped">Рекламный сегмент пропущен</string>
@@ -2116,7 +2114,7 @@
         <item quantity="many">%1$d песен в очереди скачивания</item>
         <item quantity="other">%1$d песен в очереди скачивания</item>
     </plurals>
-    <string name="download_paused">Остановлено</string>
+    <string name="download_paused">Приостановлено</string>
     <string name="downloads_empty">Сейчас ничего не скачивается</string>
     <string name="downloads_empty_hint">Треки, которые вы сохраняете для офлайн-прослушивания, будут появляться здесь во время скачивания.</string>
     <string name="remove_all_downloads">Удалить все из скачанных</string>
@@ -2135,7 +2133,6 @@
     <string name="playlist_cover_update_failed">Не удалось обновить обложку плейлиста</string>
     <string name="sleep_timer_hour">Часы</string>
     <string name="sleep_timer_minute">Минуты</string>
-    <string name="sleep_timer_set_default">Установить по умолчанию</string>
     <string name="player_canvas_desc">Воспроизводить видео из Spotify и YouTube Canvas в фоновом режиме за раскрытым проигрывателем. Это приводит к увеличению объёма используемого места на устройстве и расходу мобильного трафика.</string>
     <string name="disable_animated_artwork_on_mobile_data">Отключить анимированные обложки при использовании мобильных данных</string>
     <string name="disable_animated_artwork_on_mobile_data_desc">Показывать статичные обложки при использовании мобильных данных, даже когда анимированные обложки кешированы</string>
@@ -2220,9 +2217,9 @@
     <string name="ai_model_same_as_translation">Та же, что и модель для перевода</string>
     <string name="ai_model_search">Поиск по моделям</string>
     <string name="ai_model_custom_id">Указать свой ID модели</string>
-    <string name="ai_model_price">%1$s вход / %2$s выход за 1 млн токенов</string>
+    <string name="ai_model_price">%1$s вход / %2$s выход за 1 млн токенов</string>
     <string name="ai_model_free">Бесплатно</string>
-    <string name="ai_model_speed">~%1$s токенов/с</string>
+    <string name="ai_model_speed">~%1$s токенов/с</string>
     <string name="ai_model_load_failed">Не удалось загрузить модели</string>
     <string name="ai_model_api_key_needed">Добавьте ключ API для загрузки списка моделей</string>
     <string name="ai_model_none_found">Ни одна модель не соответствует вашему запросу</string>
@@ -2240,7 +2237,7 @@
     <string name="export_as_format">Экспортировать в формате %1$s</string>
     <string name="exporting_collection">Экспорт %1$s</string>
     <string name="move_to_bottom">Переместить в конец</string>
-    <string name="move_to_top">Переместить вверх</string>
+    <string name="move_to_top">Переместить в начало</string>
     <string name="playback_error_message">Ошибка воспроизведения: %1$s</string>
     <string name="playback_unable_to_play_queued_track">Не удалось воспроизвести этот трек из очереди.</string>
     <string name="recognition_network_error">Не удалось подключиться к службе распознавания. Проверьте подключение к интернету и повторите попытку.</string>
@@ -2248,7 +2245,7 @@
     <string name="seek_seconds_addup">Прогрессивная перемотка</string>
     <string name="seek_seconds_addup_desc">Увеличивать шаг перемотки при каждом быстром нажатии</string>
     <string name="skip_silence_instant">Мгновенный пропуск тишины</string>
-    <string name="skip_silence_instant_desc">После 2 секунд тишины перематывает вперёд максимум на 15 секунд. Может пропускать тихие фрагменты.</string>
+    <string name="skip_silence_instant_desc">После 2 секунд тишины перематывает вперёд максимум на 15 секунд. Может пропускать тихие фрагменты.</string>
     <string name="token_login_sensitive_warning_generic">НИКОМУ не передавайте этот токен.</string>
     <string name="legacy_shuffle">Классический режим перемешивания треков</string>
     <string name="legacy_shuffle_desc">Устаревшее перемешивание ставит текущий трек первым, а также перемешивает уже прослушанные. Отключите эту опцию, чтобы перемешивать только следующие треки. Элементы с пометкой «Автомикс» или «Рекомендации» сохраняют свой порядок в обоих режимах.</string>
@@ -2350,15 +2347,15 @@
     </plurals>
     <string name="no_episode_description">Описание для этого выпуска отсутствует.</string>
     <plurals name="episode_duration_hours">
-        <item quantity="one">%1$d ч</item>
-        <item quantity="few">%1$d ч</item>
-        <item quantity="many">%1$d ч</item>
+        <item quantity="one">%1$d ч</item>
+        <item quantity="few">%1$d ч</item>
+        <item quantity="many">%1$d ч</item>
         <item quantity="other">%1$d ч</item>
     </plurals>
     <plurals name="episode_duration_minutes">
-        <item quantity="one">%1$d мин</item>
-        <item quantity="few">%1$d мин</item>
-        <item quantity="many">%1$d мин</item>
+        <item quantity="one">%1$d мин</item>
+        <item quantity="few">%1$d мин</item>
+        <item quantity="many">%1$d мин</item>
         <item quantity="other">%1$d мин</item>
     </plurals>
     <string name="device_connect_pair_hint">Чтобы подключить новое устройство, откройте раздел «Интеграции» в «Настройках».</string>
@@ -2398,12 +2395,12 @@
     <string name="density_very_compact">Очень компактный (65%)</string>
     <string name="density_ultra_compact">Сверхкомпактный (55%)</string>
     <string name="loudness_level">Уровень громкости</string>
-    <string name="loudness_level_aggressive">Агрессивный (-7 дБ)</string>
-    <string name="loudness_level_loud">Громкий (-11 дБ)</string>
-    <string name="loudness_level_balanced">Сбалансированный (-14 дБ)</string>
-    <string name="loudness_level_quiet">Тихий (-19 дБ)</string>
+    <string name="loudness_level_aggressive">Агрессивный (-7 дБ)</string>
+    <string name="loudness_level_loud">Громкий (-11 дБ)</string>
+    <string name="loudness_level_balanced">Сбалансированный (-14 дБ)</string>
+    <string name="loudness_level_quiet">Тихий (-19 дБ)</string>
     <string name="lyrics_share_limit">Вы можете выбрать до %1$d строк.</string>
-    <string name="lyrics_share_selected_count">%1$d / %2$d выбрано</string>
+    <string name="lyrics_share_selected_count">%1$d / %2$d выбрано</string>
     <string name="lyrics_share_text_size">Размер текста: %1$d%</string>
     <string name="lyrics_share_auto_fit">Вернуть автоматический размер</string>
     <string name="lyrics_share_content_scale">Масштаб содержимого: %1$d%</string>
@@ -2461,7 +2458,7 @@
     <string name="scrobble_login_failed">Не удалось войти</string>
     <string name="together">Together</string>
     <string name="equalizer_create_custom">Создать свой эквалайзер</string>
-    <string name="equalizer_band_gain">%1$s Гц · %2$s дБ</string>
+    <string name="equalizer_band_gain">%1$s Гц · %2$s дБ</string>
     <string name="api_key">Ключ API</string>
     <string name="credits">Благодарности</string>
     <string name="genre">Жанр</string>
@@ -2519,7 +2516,7 @@
     <string name="metroeq_preset_vocal">Вокал</string>
     <string name="metroeq">MetroEQ</string>
     <string name="metroeq_preset_rock">Рок</string>
-    <string name="metroeq_peak_reduction">Защита от перегрузки: %1$s дБ</string>
+    <string name="metroeq_peak_reduction">Защита от перегрузки: %1$s дБ</string>
     <string name="metroeq_save_as">Сохранить как</string>
     <string name="metroeq_preset_bass">Усиление низких частот</string>
     <string name="metroeq_presets">Пресеты</string>
@@ -2575,7 +2572,7 @@
     <string name="ai_translation_failed_credit">ИИ-перевод не удался: превышен лимит аккаунта или ключа</string>
     <string name="ai_translation_failed_rate">ИИ-перевод не удался: превышен лимит запросов</string>
     <string name="ai_translation_failed_daily">Достигнут ежедневный лимит бесплатных переводов. Попробуйте завтра или пополните баланс OpenRouter.</string>
-    <string name="ai_translation_failed_minute">Достигнут лимит бесплатных переводов. Подождите немного и повторите попытку.</string>
+    <string name="ai_translation_failed_minute">Достигнут лимит бесплатных переводов. Подождите минуту и повторите попытку.</string>
     <string name="ai_translation_failed_busy">ИИ-перевод не удался: бесплатные модели заняты</string>
     <string name="ai_translation_failed_model">ИИ-перевод не удался: модель недоступна</string>
     <string name="ai_translation_failed_network">ИИ-перевод не удался: соединение потеряно или истекло время ожидания</string>
@@ -2721,7 +2718,7 @@
     <string name="discord_presence_competing_in">Соревнуется в</string>
     <string name="discord_preview_edit_hint">Нажмите на строку в предпросмотре, чтобы изменить её</string>
     <string name="discord_time_left">Осталось %1$s</string>
-    <string name="discord_position_duration">%1$s / %2$s</string>
+    <string name="discord_position_duration">%1$s / %2$s</string>
     <string name="upload_date">Дата загрузки</string>
     <string name="dislikes">Отметки «Не нравится» (по оценке Return YouTube Dislike)</string>
     <string name="wrapped">Metrolist Wrapped</string>
@@ -2852,8 +2849,6 @@
     <string name="app_icon_haze_light">Дымка (светлая)</string>
     <string name="app_icon_leap_dark">Лаванда (тёмная)</string>
     <string name="app_icon_leap_light">Лаванда (светлая)</string>
-    <string name="app_icon_pride_aurora">Прайд (Аврора)</string>
-    <string name="app_icon_pride_spectrum">Прайд (Спектр)</string>
     <string name="app_icon_zenith_dark">Зенит (тёмная)</string>
     <string name="app_icon_zenith_light">Зенит (светлая)</string>
     <string name="resume_on_open_title">Если при закрытии играла музыка</string>
@@ -2885,10 +2880,10 @@
     <string name="view_artists">Показать исполнителей</string>
     <string name="discord_browsing">Просматривает</string>
     <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_gradient_dark">Тёмный градиент</string>
-    <string name="app_icon_gradient_light">Светлый градиент</string>
-    <string name="app_icon_train_black">Чёрный поезд</string>
-    <string name="app_icon_train_white">Белый поезд</string>
+    <string name="app_icon_gradient_dark">Градиент (тёмная)</string>
+    <string name="app_icon_gradient_light">Градиент (светлая)</string>
+    <string name="app_icon_train_black">Поезд (чёрная)</string>
+    <string name="app_icon_train_white">Поезд (белая)</string>
     <string name="desktop_show_taskbar_progress">Показывать прогресс воспроизведения на панели задач</string>
     <string name="desktop_show_taskbar_progress_desc">Отображать прогресс текущего трека на значке панели задач</string>
     <string name="multiline_song_titles">Многострочные названия песен</string>
@@ -2960,20 +2955,11 @@
     <string name="window_title_now_playing">%1$s • %2$s</string>
     <string name="pin_miniplayer_on_hyprland_description">Закрепить окно мини-плеера на всех рабочих пространствах Hyprland при следующем открытии</string>
     <string name="artist_metadata_pair">%1$s • %2$s</string>
-    <string name="sleep_timer_stop_playback">Остановить воспроизведение</string>
-    <string name="sleep_timer_mode_in">через</string>
-    <string name="sleep_timer_mode_at">в</string>
     <string name="sleep_timer_end_of_playlist">Конец плейлиста</string>
     <string name="sleep_timer_finish_song">Доиграть текущий трек</string>
-    <string name="sleep_timer_finish_song_description">Продолжать воспроизведение до окончания трека</string>
+    <string name="sleep_timer_finish_song_description">Продолжать воспроизведение до окончания текущего трека</string>
     <string name="sleep_timer_fade">Плавное затухание</string>
     <string name="sleep_timer_fade_description">Снижать громкость в течение последней минуты</string>
-    <string name="sleep_timer_stops_at">Остановится в %1$s</string>
-    <string name="sleep_timer_stops_in">Через %1$s</string>
-    <string name="sleep_timer_stops_tomorrow_in">Завтра, через %1$s</string>
-    <string name="sleep_timer_stops_end_of_song">Остановится, когда закончится этот трек</string>
-    <string name="sleep_timer_stops_end_of_playlist">Остановится после последнего трека в плейлисте</string>
-    <string name="sleep_timer_pick_duration">Выберите длительность</string>
     <string name="sleep_timer_end_of_playlist_description">Таймер сна: конец плейлиста</string>
     <string name="stopping_at_end_of_playlist">Остановка в конце плейлиста</string>
     <string name="display_settings">Экран</string>
@@ -2989,4 +2975,15 @@
     <string name="login_webview2_unavailable">Не удалось открыть окно входа, поскольку Microsoft Edge WebView2 не установлен или заблокирован на этом компьютере. Войдите с помощью токена.</string>
     <string name="spotify_import_create_new_local_playlist">Создать новый локальный плейлист</string>
     <string name="switch_to_video">Переключить на видео</string>
+    <string name="skip_all">Пропустить все</string>
+    <string name="copy_error">Копировать ошибку</string>
+    <string name="playlist_save_stopped">Добавление в плейлист «%1$s» остановлено. Повторите, чтобы завершить.</string>
+    <string name="playlist_cache_failed">Сохранено в плейлисте «%1$s» на YouTube. Повторите, чтобы обновить данные на этом устройстве.</string>
+    <string name="playlist_save_failed">Не удалось добавить в плейлист «%1$s»</string>
+    <string name="playlist_save_pending">Сохранено в плейлисте «%1$s». Синхронизируется при подключении к сети.</string>
+    <string name="playlist_save_skipped">Дубликаты в плейлисте «%1$s» пропущены</string>
+    <string name="app_icon_neural_aero">Нейро Аэро</string>
+    <string name="app_icon_neural_synth">Нейро Синт</string>
+    <string name="app_icon_rainbow_aurora">Радужное сияние</string>
+    <string name="app_icon_rainbow_spectrum">Радужный спектр</string>
 </resources>

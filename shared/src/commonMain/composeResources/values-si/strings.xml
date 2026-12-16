@@ -101,8 +101,6 @@
     <string name="lyrics_offset_increase">+%1$d මිලි තත්පර</string>
     <string name="milliseconds_unit">මිලි තත්පර</string>
     <string name="playlist_add_progress">සිංදු %2$d න් %1$d ක් සකසා ඇත</string>
-    <string name="playlist_add_stopped">සිංදු %1$d ක් එක් කර ඇත හෝ දැනටමත් තිබේ; සිංදු %2$d ක් එක් වූ බව තවම තහවුරු වී නැත. එක් කළ සිංදු රඳවාගෙන ඇත.</string>
-    <string name="playlist_add_uncertain">අවසන් ඉල්ලීම සාර්ථක වී තිබිය හැක. නැවත උත්සාහ කිරීමට පෙර ධාවන ලැයිස්තුව පරීක්ෂා කරන්න.</string>
     <string name="upload_sign_in_required">සිංදු උඩුගත කිරීමට පෙර YouTube Music වෙත පිවිසෙන්න.</string>
     <string name="upload_unsupported_type">YouTube Music මෙම ගොනු ආකෘතියට සහාය නොදක්වයි. උඩුගත කිරීමට පෙර එය MP3, M4A, WMA, FLAC හෝ OGG බවට පරිවර්තනය කරන්න. Ogg Opus ගොනුවලටද (.opus) සහාය දක්වයි.</string>
     <string name="upload_empty_file">තෝරාගත් ගොනුව හිස් ය හෝ එහි ප්‍රමාණය ලබාගත නොහැක.</string>
@@ -646,7 +644,6 @@
     <string name="linear">රේඛීය</string>
     <string name="queue_select_hint">බහු තේරීම: ගීත තේරීමට OK ඔබන්න. ක්‍රියා විවෘත කිරීමට දකුණ ඔබන්න හෝ OK ඔබාගෙන සිටින්න.</string>
     <string name="backup_restore_export_desc">සැකසීම්, පුස්තකාල දත්ත සමුදාය, ධාවන ලැයිස්තු, කැමැත්ත දැක්වීම් සහ ඉතිහාසය zip ගොනුවකට නිර්යාත කරන්න</string>
-    <string name="sleep_timer_set_default">පෙරනිමිය ලෙස සකසන්න</string>
     <string name="saved">සුරැකිණි</string>
     <string name="playlist_url">ධාවන ලැයිස්තුවේ URL ලිපිනය හෝ ID</string>
     <string name="force_bottom_navbar">පහළ සංචාලන තීරුව සැමවිටම යොදන්න</string>
@@ -2381,20 +2378,11 @@
         <item quantity="other">වසර %1$dක්</item>
     </plurals>
     <string name="sleep_timer_fade_out_enabled">අවසන් මිනිත්තුවේදී ශබ්දය ක්‍රමයෙන් අඩු වේ</string>
-    <string name="sleep_timer_stop_playback">වාදනය නවත්වන්න</string>
-    <string name="sleep_timer_mode_in">කාලයකට පසු</string>
-    <string name="sleep_timer_mode_at">නියමිත වේලාවට</string>
     <string name="sleep_timer_end_of_playlist">ධාවන ලැයිස්තුව අවසානයේ</string>
     <string name="sleep_timer_finish_song">වත්මන් ගීතය අවසන් කරන්න</string>
     <string name="sleep_timer_finish_song_description">අවසන් ගීතය නිමා වන තෙක් වාදනය කරන්න</string>
     <string name="sleep_timer_fade">ශබ්දය ක්‍රමයෙන් අඩු කරන්න</string>
     <string name="sleep_timer_fade_description">අවසන් මිනිත්තුවේදී ශබ්ද මට්ටම අඩු කරන්න</string>
-    <string name="sleep_timer_stops_at">%1$sට නවතී</string>
-    <string name="sleep_timer_stops_in">තව %1$sකින්</string>
-    <string name="sleep_timer_stops_tomorrow_in">හෙට, තව %1$sකින්</string>
-    <string name="sleep_timer_stops_end_of_song">මේ ගීතය අවසන් වූ විට නවතී</string>
-    <string name="sleep_timer_stops_end_of_playlist">ධාවන ලැයිස්තුවේ අවසන් ගීතයෙන් පසු නවතී</string>
-    <string name="sleep_timer_pick_duration">කාල සීමාවක් තෝරන්න</string>
     <string name="sleep_timer_end_of_playlist_description">නින්දේ කාල ගණකය: ධාවන ලැයිස්තුව අවසානයේ</string>
     <string name="stopping_at_end_of_playlist">ධාවන ලැයිස්තුව අවසානයේ නවතී</string>
     <string name="external_activity_unavailable">මෙම ක්‍රියාව විවෘත කළ හැකි යෙදුමක් නැත හෝ ප්‍රවේශය ප්‍රතික්ෂේප වී ඇත.</string>
@@ -2431,8 +2419,6 @@
     <string name="app_icon_leap_dark">Leap අඳුරු</string>
     <string name="app_icon_leap_light">Leap ලා</string>
     <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_aurora">Pride Aurora</string>
-    <string name="app_icon_pride_spectrum">Pride Spectrum</string>
     <string name="app_icon_zenith_dark">Zenith අඳුරු</string>
     <string name="app_icon_zenith_light">Zenith ලා</string>
     <string name="app_icon_gradient_dark">වර්ණ සංක්‍රමණය අඳුරු</string>

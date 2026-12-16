@@ -117,7 +117,6 @@
     <string name="sleep_timer_cancel">Taymeri ləğv et</string>
     <string name="sleep_timer_hour">Saat</string>
     <string name="sleep_timer_minute">Dəqiqə</string>
-    <string name="sleep_timer_set_default">Standart olaraq təyin et</string>
     <string name="error_unknown">Naməlum xəta</string>
     <string name="action_like">Bəyən</string>
     <string name="repeat_mode_off">Təkrarlama rejimi bağlıdır</string>
@@ -233,20 +232,11 @@
         <item quantity="other">%1$d il</item>
     </plurals>
     <string name="sleep_timer_fade_out_enabled">Son dəqiqədə səs tədricən azalacaq</string>
-    <string name="sleep_timer_stop_playback">Oxutmanı dayandır</string>
-    <string name="sleep_timer_mode_in">müddət bitəndə</string>
-    <string name="sleep_timer_mode_at">təyin olunan vaxtda</string>
     <string name="sleep_timer_end_of_playlist">Pleylistin sonu</string>
     <string name="sleep_timer_finish_song">Cari mahnını sona qədər oxut</string>
     <string name="sleep_timer_finish_song_description">Son mahnı bitənədək oxutmağa davam et</string>
     <string name="sleep_timer_fade">Səsi tədricən azalt</string>
     <string name="sleep_timer_fade_description">Son dəqiqə ərzində səsi azalt</string>
-    <string name="sleep_timer_stops_at">Dayanma vaxtı: %1$s</string>
-    <string name="sleep_timer_stops_in">%1$s sonra</string>
-    <string name="sleep_timer_stops_tomorrow_in">Sabah, %1$s sonra</string>
-    <string name="sleep_timer_stops_end_of_song">Bu mahnı bitəndə dayanacaq</string>
-    <string name="sleep_timer_stops_end_of_playlist">Pleylistdəki son mahnıdan sonra dayanacaq</string>
-    <string name="sleep_timer_pick_duration">Müddət seçin</string>
     <string name="sleep_timer_end_of_playlist_description">Yuxu taymeri: pleylistin sonu</string>
     <string name="stopping_at_end_of_playlist">Oxutma pleylistin sonunda dayanacaq</string>
     <string name="external_activity_unavailable">Bu əməliyyatı yerinə yetirə bilən tətbiq yoxdur və ya girişə icazə verilmədi.</string>
@@ -461,8 +451,6 @@
     <string name="app_icon_leap_dark">Tünd Leap</string>
     <string name="app_icon_leap_light">Açıq Leap</string>
     <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_aurora">Pride Aurora</string>
-    <string name="app_icon_pride_spectrum">Pride Spectrum</string>
     <string name="app_icon_static">Sabit</string>
     <string name="app_icon_zenith_dark">Tünd Zenith</string>
     <string name="app_icon_zenith_light">Açıq Zenith</string>
@@ -2363,8 +2351,6 @@
     <string name="lyrics_offset_in_sync">Sinxrondur</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">%2$d trekdən %1$d trek emal edildi</string>
-    <string name="playlist_add_stopped">%1$d trek əlavə edildi və ya artıq mövcud idi. %2$d trek hələ təsdiqlənməyib. Əlavə edilmiş treklər saxlanıldı.</string>
-    <string name="playlist_add_uncertain">Son sorğu uğurlu ola bilər. Yenidən cəhd etməzdən əvvəl pleylisti yoxlayın.</string>
     <string name="upload_sign_in_required">Mahnı yükləməzdən əvvəl YouTube Music-ə daxil olun.</string>
     <string name="upload_unsupported_type">YouTube Music bu fayl formatını dəstəkləmir. Yükləməzdən əvvəl faylı MP3, M4A, WMA, FLAC və ya OGG formatına çevirin. Ogg Opus faylları (.opus) da dəstəklənir.</string>
     <string name="upload_empty_file">Seçilmiş fayl boşdur və ya ölçüsünü müəyyən etmək mümkün deyil.</string>

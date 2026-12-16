@@ -1534,8 +1534,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">%1$d dari %2$d lagu telah diproses</string>
-    <string name="playlist_add_stopped">%1$d lagu telah ditambahkan atau sudah ada; penambahan %2$d lagu belum dikonfirmasi. Lagu yang berhasil ditambahkan tetap disimpan.</string>
-    <string name="playlist_add_uncertain">Permintaan terakhir mungkin berhasil. Periksa playlist sebelum mencoba lagi.</string>
     <string name="upload_sign_in_required">Masuk ke YouTube Music sebelum mengunggah lagu.</string>
     <string name="upload_unsupported_type">YouTube Music tidak mendukung format ini. Ubah ke MP3, M4A, WMA, FLAC, atau OGG sebelum mengunggah. File Ogg Opus (.opus) juga didukung.</string>
     <string name="upload_empty_file">File yang dipilih kosong atau ukurannya tidak tersedia.</string>
@@ -2131,7 +2129,6 @@
     <string name="linear">Linier</string>
     <string name="sleep_timer_hour">Jam</string>
     <string name="sleep_timer_minute">Menit</string>
-    <string name="sleep_timer_set_default">Atur sebagai default</string>
     <string name="genre">Genre</string>
     <string name="recognize">Kenali</string>
     <string name="select">Pilih</string>
@@ -2757,20 +2754,11 @@
     <string name="car_lights_vivid_description">Meningkatkan saturasi untuk warna tema pucat di LED</string>
     <string name="car_lights_send_now_description">Kirim warna tema saat ini lagi</string>
     <string name="settings_car_lights_overview">Warna tema Magic CarLight melalui Bluetooth</string>
-    <string name="sleep_timer_stop_playback">Hentikan pemutaran</string>
-    <string name="sleep_timer_mode_in">dalam</string>
-    <string name="sleep_timer_mode_at">pukul</string>
     <string name="sleep_timer_end_of_playlist">Akhir playlist</string>
     <string name="sleep_timer_finish_song">Putar lagu saat ini hingga selesai</string>
     <string name="sleep_timer_finish_song_description">Lanjutkan pemutaran hingga lagu terakhir selesai</string>
     <string name="sleep_timer_fade">Kecilkan volume secara bertahap</string>
     <string name="sleep_timer_fade_description">Turunkan volume selama satu menit terakhir</string>
-    <string name="sleep_timer_stops_at">Berhenti pukul %1$s</string>
-    <string name="sleep_timer_stops_in">Dalam %1$s</string>
-    <string name="sleep_timer_stops_tomorrow_in">Besok, dalam %1$s</string>
-    <string name="sleep_timer_stops_end_of_song">Berhenti saat lagu ini selesai</string>
-    <string name="sleep_timer_stops_end_of_playlist">Berhenti setelah lagu terakhir dalam playlist selesai</string>
-    <string name="sleep_timer_pick_duration">Pilih durasi</string>
     <string name="sleep_timer_end_of_playlist_description">Timer tidur: akhir playlist</string>
     <string name="stopping_at_end_of_playlist">Akan berhenti di akhir playlist</string>
     <string name="clearing_search_history_progress">Menghapus riwayat pencarian… %1$d permintaan penghapusan telah dikirim ke YouTube Music</string>
@@ -2786,8 +2774,6 @@
     <string name="app_icon_leap_dark">Leap Gelap</string>
     <string name="app_icon_leap_light">Leap Terang</string>
     <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_aurora">Pride Aurora</string>
-    <string name="app_icon_pride_spectrum">Pride Spektrum</string>
     <string name="app_icon_zenith_dark">Zenith Gelap</string>
     <string name="app_icon_zenith_light">Zenith Terang</string>
     <string name="app_icon_train_black">Kereta Hitam</string>

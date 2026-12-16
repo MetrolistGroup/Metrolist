@@ -236,8 +236,6 @@
     <string name="lyrics_offset_increase">+%1$d মিলিসেকেন্ড</string>
     <string name="milliseconds_unit">মিলিসেকেন্ড</string>
     <string name="playlist_add_progress">%2$dটি গানের মধ্যে %1$dটি প্রক্রিয়া করা হয়েছে</string>
-    <string name="playlist_add_stopped">%1$dটি গান যোগ করা হয়েছে বা আগে থেকেই আছে; %2$dটি গান যোগ হয়েছে কি না তা এখনও নিশ্চিত নয়। যোগ করা গানগুলি রাখা হয়েছে।</string>
-    <string name="playlist_add_uncertain">শেষ অনুরোধটি সফল হয়ে থাকতে পারে। আবার চেষ্টা করার আগে প্লেলিস্টটি দেখে নিন।</string>
     <string name="upload_sign_in_required">গান আপলোড করার আগে YouTube Music-এ সাইন ইন করুন।</string>
     <string name="upload_unsupported_type">YouTube Music এই ফাইল ফরম্যাট সমর্থন করে না। আপলোডের আগে MP3, M4A, WMA, FLAC বা OGG-তে রূপান্তর করুন। Ogg Opus ফাইলও (.opus) সমর্থিত।</string>
     <string name="upload_empty_file">নির্বাচিত ফাইলটি খালি অথবা এর আকার জানা যাচ্ছে না।</string>
@@ -753,7 +751,6 @@
     <string name="linear">সরলরৈখিক</string>
     <string name="queue_select_hint">একাধিক ট্র্যাক বাছতে OK চাপুন। বিকল্প খুলতে Right চাপুন বা OK চেপে ধরুন।</string>
     <string name="backup_restore_export_desc">সেটিংস, লাইব্রেরির ডেটাবেস, প্লেলিস্ট, পছন্দ ও ইতিহাস একটি জিপ ফাইলে রপ্তানি করুন</string>
-    <string name="sleep_timer_set_default">ডিফল্ট হিসেবে সেট করুন</string>
     <string name="saved">সংরক্ষিত</string>
     <string name="playlist_url">প্লেলিস্টের URL বা আইডি</string>
     <string name="force_bottom_navbar">নেভিগেশন বার সবসময় নিচে রাখুন</string>
@@ -2381,20 +2378,11 @@
     <string name="playlist_cover_youtube">YouTube Music-এর সঙ্গে সিঙ্ক করুন</string>
     <string name="edit_playlist_cover_note">প্লেলিস্টের কভার YouTube Music-এর সঙ্গে সিঙ্ক করতে ফোন নম্বর দিয়ে যাচাই করা Google অ্যাকাউন্ট প্রয়োজন।</string>
     <string name="sleep_timer_fade_out_enabled">শেষ মিনিটে অডিওর আওয়াজ ধীরে ধীরে কমবে</string>
-    <string name="sleep_timer_stop_playback">প্লেব্যাক বন্ধ করুন</string>
-    <string name="sleep_timer_mode_in">সময় পেরোলে</string>
-    <string name="sleep_timer_mode_at">নির্দিষ্ট সময়ে</string>
     <string name="sleep_timer_end_of_playlist">প্লেলিস্টের শেষে</string>
     <string name="sleep_timer_finish_song">চলতি গানটি শেষ হতে দিন</string>
     <string name="sleep_timer_finish_song_description">শেষ গানটি শেষ হওয়া পর্যন্ত বাজান</string>
     <string name="sleep_timer_fade">ধীরে ধীরে আওয়াজ কমান</string>
     <string name="sleep_timer_fade_description">শেষ মিনিটে ধীরে ধীরে ভলিউম কমান</string>
-    <string name="sleep_timer_stops_at">%1$s-এ বন্ধ হবে</string>
-    <string name="sleep_timer_stops_in">%1$s পরে</string>
-    <string name="sleep_timer_stops_tomorrow_in">আগামীকাল, %1$s পরে</string>
-    <string name="sleep_timer_stops_end_of_song">এই গানটি শেষ হলে বন্ধ হবে</string>
-    <string name="sleep_timer_stops_end_of_playlist">প্লেলিস্টের শেষ গানটি শেষ হলে বন্ধ হবে</string>
-    <string name="sleep_timer_pick_duration">কতক্ষণ চলবে বেছে নিন</string>
     <string name="sleep_timer_end_of_playlist_description">ঘুমের টাইমার: প্লেলিস্টের শেষে</string>
     <string name="stopping_at_end_of_playlist">প্লেলিস্টের শেষে বন্ধ হবে</string>
     <string name="external_activity_unavailable">এই কাজের জন্য কোনও অ্যাপ পাওয়া যায়নি অথবা অনুমতি মেলেনি।</string>
@@ -2431,8 +2419,6 @@
     <string name="app_icon_leap_dark">লিপ ডার্ক</string>
     <string name="app_icon_leap_light">লিপ লাইট</string>
     <string name="app_icon_metromallow">মেট্রোম্যালো</string>
-    <string name="app_icon_pride_aurora">প্রাইড অরোরা</string>
-    <string name="app_icon_pride_spectrum">প্রাইড স্পেকট্রাম</string>
     <string name="app_icon_zenith_dark">জেনিথ ডার্ক</string>
     <string name="app_icon_zenith_light">জেনিথ লাইট</string>
     <string name="app_icon_gradient_dark">গ্রেডিয়েন্ট ডার্ক</string>

@@ -2025,8 +2025,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">Zpracováno %1$d z %2$d skladeb</string>
-    <string name="playlist_add_stopped">Přidáno nebo již přítomno: %1$d skladeb; přidání %2$d skladeb zůstává nepotvrzené. Úspěšně přidané skladby byly zachovány.</string>
-    <string name="playlist_add_uncertain">Poslední požadavek mohl být úspěšný. Než to zkusíte znovu, zkontrolujte playlist.</string>
     <string name="upload_sign_in_required">Před nahráváním skladeb se přihlaste do YouTube Music.</string>
     <string name="upload_unsupported_type">YouTube Music tento typ souboru nepodporuje. Převeďte jej na mp3, m4a, wma, flac nebo ogg. Ogg opus soubory (.opus) jsou taktéž podporovány.</string>
     <string name="upload_empty_file">Vybraný soubor je prázdný nebo jeho velikost není dostupná.</string>
@@ -2285,7 +2283,6 @@
     <string name="lyrics_youtube_captions">YouTube titulky</string>
     <string name="sleep_timer_hour">Hodina</string>
     <string name="sleep_timer_minute">Minuta</string>
-    <string name="sleep_timer_set_default">Nastavit jako výchozí</string>
     <string name="lyrics_curated_by">(předloženo uživatelem %1$s)</string>
     <string name="hide_from_home">Skrýt z Domovské stránky</string>
     <string name="hidden_from_home">%1$s skryto z Domovské stránky</string>
@@ -2859,8 +2856,6 @@
     <string name="app_icon_leap_dark">Leap tmavý</string>
     <string name="app_icon_leap_light">Leap světlý</string>
     <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_aurora">Pride Aurora</string>
-    <string name="app_icon_pride_spectrum">Pride Spectrum</string>
     <string name="app_icon_zenith_dark">Zenith tmavý</string>
     <string name="app_icon_zenith_light">Zenith světlý</string>
     <string name="app_icon_gradient_dark">Přechod tmavý</string>
@@ -2950,20 +2945,11 @@
     <string name="device_connect_server_port_auto">Automaticky (náhodně)</string>
     <string name="device_connect_server_port_auto_active">Automaticky (%1$d)</string>
     <string name="artist_about_title">O umělci</string>
-    <string name="sleep_timer_stop_playback">Zastavit přehrávání</string>
-    <string name="sleep_timer_mode_in">za</string>
-    <string name="sleep_timer_mode_at">v</string>
     <string name="sleep_timer_end_of_playlist">Konec playlistu</string>
     <string name="sleep_timer_finish_song">Dohrát aktuální skladbu</string>
     <string name="sleep_timer_finish_song_description">Pokračovat v přehrávání až do konce poslední skladby</string>
     <string name="sleep_timer_fade">Postupně ztišit</string>
     <string name="sleep_timer_fade_description">Během poslední minuty postupně snížit hlasitost</string>
-    <string name="sleep_timer_stops_at">Přehrávání se zastaví v %1$s</string>
-    <string name="sleep_timer_stops_in">Za %1$s</string>
-    <string name="sleep_timer_stops_tomorrow_in">Zítra za %1$s</string>
-    <string name="sleep_timer_stops_end_of_song">Přehrávání se zastaví na konci této skladby</string>
-    <string name="sleep_timer_stops_end_of_playlist">Přehrávání se zastaví po poslední skladbě v playlistu</string>
-    <string name="sleep_timer_pick_duration">Vybrat dobu přehrávání</string>
     <string name="sleep_timer_end_of_playlist_description">Časovač spánku: konec playlistu</string>
     <string name="stopping_at_end_of_playlist">Přehrávání se zastaví na konci playlistu</string>
     <string name="clearing_search_history_progress">Mazání historie vyhledávání… Počet dotazů odeslaných k odstranění do služby YouTube Music: %1$d</string>

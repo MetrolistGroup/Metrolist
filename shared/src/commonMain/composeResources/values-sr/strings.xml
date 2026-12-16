@@ -895,8 +895,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">Obrađeno %1$d od %2$d pesama</string>
-    <string name="playlist_add_stopped">Dodate ili već prisutne pesme: %1$d; pesme čije dodavanje još nije potvrđeno: %2$d. Uspešno dodate pesme su sačuvane.</string>
-    <string name="playlist_add_uncertain">Poslednji zahtev je možda uspeo. Proveri plejlistu pre ponovnog pokušaja.</string>
     <string name="upload_sign_in_required">Uloguj se na YouTube Music pre otpremanja pesama.</string>
     <string name="upload_unsupported_type">YouTube Music ne podržava ovaj format datoteke. Pre otpremanja je pretvori u MP3, M4A, WMA, FLAC ili OGG. Podržane su i Ogg Opus datoteke (.opus).</string>
     <string name="upload_empty_file">Izabrana datoteka je prazna ili njena veličina nije dostupna.</string>
@@ -1134,7 +1132,6 @@
     <string name="remove_custom_image">Ukloni prilagođenu sliku</string>
     <string name="sleep_timer_hour">Sat</string>
     <string name="sleep_timer_minute">Minut</string>
-    <string name="sleep_timer_set_default">Postavi kao podrazumevano</string>
     <string name="lyrics_curated_by">(dodao/la: %1$s)</string>
     <string name="show_again">Prikaži ponovo</string>
     <string name="restore_hidden_item_title">Prikazati ponovo?</string>
@@ -2405,20 +2402,11 @@
     <string name="playlist_cover_local_description">Promeni omot na ovom uređaju bez izmene na servisu YouTube Music.</string>
     <string name="playlist_cover_youtube">Sinhronizuj sa servisom YouTube Music</string>
     <string name="edit_playlist_cover_note">Za sinhronizaciju omota plejliste sa servisom YouTube Music potreban je Google nalog potvrđen brojem telefona.</string>
-    <string name="sleep_timer_stop_playback">Zaustavi reprodukciju</string>
-    <string name="sleep_timer_mode_in">za</string>
-    <string name="sleep_timer_mode_at">u</string>
     <string name="sleep_timer_end_of_playlist">Kraj plejliste</string>
     <string name="sleep_timer_finish_song">Pusti trenutnu pesmu do kraja</string>
     <string name="sleep_timer_finish_song_description">Nastavi reprodukciju do kraja poslednje pesme</string>
     <string name="sleep_timer_fade">Postepeno utišavanje</string>
     <string name="sleep_timer_fade_description">Smanji jačinu zvuka tokom poslednjeg minuta</string>
-    <string name="sleep_timer_stops_at">Zaustavljanje u %1$s</string>
-    <string name="sleep_timer_stops_in">Za %1$s</string>
-    <string name="sleep_timer_stops_tomorrow_in">Sutra, za %1$s</string>
-    <string name="sleep_timer_stops_end_of_song">Reprodukcija se zaustavlja na kraju ove pesme</string>
-    <string name="sleep_timer_stops_end_of_playlist">Reprodukcija se zaustavlja posle poslednje pesme na plejlisti</string>
-    <string name="sleep_timer_pick_duration">Izaberi trajanje</string>
     <string name="sleep_timer_end_of_playlist_description">Tajmer za spavanje: kraj plejliste</string>
     <string name="stopping_at_end_of_playlist">Zaustavljanje na kraju plejliste</string>
     <string name="external_activity_unavailable">Nijedna dostupna aplikacija ne može da izvrši ovu radnju ili je pristup odbijen.</string>
@@ -2450,8 +2438,6 @@
     <string name="app_icon_leap_dark">Leap tamna</string>
     <string name="app_icon_leap_light">Leap svetla</string>
     <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_aurora">Pride Aurora</string>
-    <string name="app_icon_pride_spectrum">Pride Spectrum</string>
     <string name="app_icon_zenith_dark">Zenith tamna</string>
     <string name="app_icon_zenith_light">Zenith svetla</string>
     <string name="app_icon_gradient_dark">Tamni gradijent</string>

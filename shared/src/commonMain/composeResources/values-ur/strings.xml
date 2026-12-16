@@ -100,8 +100,6 @@
     <string name="lyrics_offset_increase">+%1$d ملی سیکنڈ</string>
     <string name="milliseconds_unit">ملی سیکنڈ</string>
     <string name="playlist_add_progress">%2$d میں سے %1$d گانوں پر کارروائی مکمل ہوئی</string>
-    <string name="playlist_add_stopped">%1$d گانے شامل ہو گئے ہیں یا پہلے سے موجود ہیں؛ %2$d گانوں کے شامل ہونے کی ابھی تصدیق نہیں ہوئی۔ شامل کیے گئے گانے برقرار ہیں۔</string>
-    <string name="playlist_add_uncertain">آخری درخواست کامیاب ہو چکی ہو سکتی ہے۔ دوبارہ کوشش کرنے سے پہلے پلے لسٹ دیکھ لیں۔</string>
     <string name="upload_sign_in_required">گانے اپ لوڈ کرنے سے پہلے YouTube Music میں سائن ان کریں۔</string>
     <string name="upload_unsupported_type">YouTube Music اس فائل فارمیٹ کی معاونت نہیں کرتا۔ اپ لوڈ کرنے سے پہلے اسے MP3، M4A، WMA، FLAC یا OGG میں تبدیل کریں۔ Ogg Opus فائلیں (.opus) بھی قابل قبول ہیں۔</string>
     <string name="upload_empty_file">منتخب فائل خالی ہے یا اس کا حجم دستیاب نہیں ہے۔</string>
@@ -697,7 +695,6 @@
     <string name="linear">خطی</string>
     <string name="queue_select_hint">متعدد انتخاب: ٹریک منتخب کرنے کے لیے OK دبائیں۔ اختیارات کھولنے کے لیے دائیں طرف کا بٹن دبائیں یا OK دبا کر رکھیں۔</string>
     <string name="backup_restore_export_desc">ترتیبات، لائبریری کا ڈیٹا بیس، پلے لسٹس، پسندیدگیاں اور سرگزشت ایک زپ فائل میں برآمد کریں</string>
-    <string name="sleep_timer_set_default">ڈیفالٹ مقرر کریں</string>
     <string name="saved">محفوظ شدہ</string>
     <string name="playlist_url">پلے لسٹ کا URL یا آئی ڈی</string>
     <string name="force_bottom_navbar">نیویگیشن پٹی ہمیشہ نیچے رکھیں</string>
@@ -2383,20 +2380,11 @@
         <item quantity="other">%1$d سال</item>
     </plurals>
     <string name="sleep_timer_fade_out_enabled">آخری منٹ میں آواز بتدریج کم ہو گی</string>
-    <string name="sleep_timer_stop_playback">پلے بیک روکیں</string>
-    <string name="sleep_timer_mode_in">اتنی دیر بعد</string>
-    <string name="sleep_timer_mode_at">اس وقت پر</string>
     <string name="sleep_timer_end_of_playlist">پلے لسٹ کے اختتام پر</string>
     <string name="sleep_timer_finish_song">موجودہ گانا مکمل کریں</string>
     <string name="sleep_timer_finish_song_description">آخری گانا ختم ہونے تک چلاتے رہیں</string>
     <string name="sleep_timer_fade">آواز بتدریج کم کریں</string>
     <string name="sleep_timer_fade_description">آخری منٹ میں والیوم کم کرتے جائیں</string>
-    <string name="sleep_timer_stops_at">%1$s پر رک جائے گا</string>
-    <string name="sleep_timer_stops_in">%1$s بعد</string>
-    <string name="sleep_timer_stops_tomorrow_in">کل، %1$s بعد</string>
-    <string name="sleep_timer_stops_end_of_song">یہ گانا ختم ہوتے ہی رک جائے گا</string>
-    <string name="sleep_timer_stops_end_of_playlist">پلے لسٹ کے آخری گانے کے بعد رک جائے گا</string>
-    <string name="sleep_timer_pick_duration">دورانیہ منتخب کریں</string>
     <string name="sleep_timer_end_of_playlist_description">سلیپ ٹائمر: پلے لسٹ کے اختتام پر</string>
     <string name="stopping_at_end_of_playlist">پلے لسٹ کے اختتام پر رک جائے گا</string>
     <string name="external_activity_unavailable">کوئی دستیاب ایپ یہ کارروائی نہیں کر سکتی یا رسائی مسترد کر دی گئی ہے۔</string>
@@ -2433,8 +2421,6 @@
     <string name="app_icon_leap_dark">لیپ گہرا</string>
     <string name="app_icon_leap_light">لیپ ہلکا</string>
     <string name="app_icon_metromallow">میٹرومَیلو</string>
-    <string name="app_icon_pride_aurora">پرائیڈ ارورا</string>
-    <string name="app_icon_pride_spectrum">پرائیڈ اسپیکٹرم</string>
     <string name="app_icon_zenith_dark">زینتھ گہرا</string>
     <string name="app_icon_zenith_light">زینتھ ہلکا</string>
     <string name="app_icon_gradient_dark">گریڈیئنٹ گہرا</string>

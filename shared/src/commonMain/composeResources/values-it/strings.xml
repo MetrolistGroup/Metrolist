@@ -1978,8 +1978,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">Elaborati %1$d di %2$d brani</string>
-    <string name="playlist_add_stopped">%1$d brani completati o già presenti; %2$d restano non confermati. Le aggiunte completate sono state mantenute.</string>
-    <string name="playlist_add_uncertain">L'ultima richiesta potrebbe essere andata a buon fine. Controlla la playlist prima di riprovare.</string>
     <string name="upload_sign_in_required">Accedi a YouTube Music prima di caricare brani.</string>
     <string name="upload_unsupported_type">YouTube Music non supporta questo formato. Convertilo in MP3, M4A, WMA, FLAC, o OGG prima di caricarlo. Anche i file Ogg Opus (.opus) sono supportati.</string>
     <string name="upload_empty_file">Il file selezionato è vuoto o la sua dimensione non è disponibile.</string>
@@ -2372,7 +2370,6 @@
     <string name="lyrics_youtube_captions">Sottotitoli YouTube</string>
     <string name="sleep_timer_hour">Ore</string>
     <string name="sleep_timer_minute">Minuti</string>
-    <string name="sleep_timer_set_default">Imposta come predefinito</string>
     <string name="edit_in_metroeq">Modifica in MetroEQ</string>
     <string name="album_order_original">Ordine album</string>
     <string name="android_auto_quick_add_playlist">Aggiunta rapida playlist</string>
@@ -2798,8 +2795,6 @@
     <string name="app_icon_haze_light">Haze Light</string>
     <string name="app_icon_leap_dark">Leap Dark</string>
     <string name="app_icon_leap_light">Leap Light</string>
-    <string name="app_icon_pride_aurora">Pride Aurora</string>
-    <string name="app_icon_pride_spectrum">Pride Spectrum</string>
     <string name="app_icon_zenith_dark">Zenith Dark</string>
     <string name="app_icon_zenith_light">Zenith Light</string>
     <string name="player_actions_at_bottom">Azioni del lettore in basso</string>
@@ -2905,20 +2900,11 @@
     <string name="artist_metadata_pair">%1$s • %2$s</string>
     <string name="pin_miniplayer_on_hyprland">Mantieni visibile il mini lettore in tutti gli spazi di lavoro</string>
     <string name="pin_miniplayer_on_hyprland_description">Fissa la finestra mobile su Hyprland alla prossima apertura del mini lettore</string>
-    <string name="sleep_timer_stop_playback">Interrompi la riproduzione</string>
-    <string name="sleep_timer_mode_in">tra</string>
-    <string name="sleep_timer_mode_at">alle</string>
     <string name="sleep_timer_end_of_playlist">Fine della playlist</string>
     <string name="sleep_timer_finish_song">Termina il brano in corso</string>
     <string name="sleep_timer_finish_song_description">Continua la riproduzione fino alla fine dell'ultimo brano</string>
     <string name="sleep_timer_fade">Dissolvenza in uscita</string>
     <string name="sleep_timer_fade_description">Abbassa il volume durante l'ultimo minuto</string>
-    <string name="sleep_timer_stops_at">La riproduzione si interromperà alle %1$s</string>
-    <string name="sleep_timer_stops_in">Tra %1$s</string>
-    <string name="sleep_timer_stops_tomorrow_in">Domani, tra %1$s</string>
-    <string name="sleep_timer_stops_end_of_song">La riproduzione si interromperà alla fine di questo brano</string>
-    <string name="sleep_timer_stops_end_of_playlist">La riproduzione si interromperà dopo l'ultimo brano della playlist</string>
-    <string name="sleep_timer_pick_duration">Scegli una durata</string>
     <string name="sleep_timer_end_of_playlist_description">Timer di spegnimento: fine della playlist</string>
     <string name="stopping_at_end_of_playlist">La riproduzione si interromperà alla fine della playlist</string>
     <string name="login_webview2_unavailable">Su questo computer Microsoft Edge WebView2 è assente o bloccato, quindi non è possibile aprire la finestra di accesso. Scegli invece Accesso con token.</string>
@@ -2932,4 +2918,15 @@
     <string name="refresh_rate_144">144 Hz</string>
     <string name="refresh_rate_165">165 Hz</string>
     <string name="refresh_rate_185">185 Hz</string>
+    <string name="skip_all">Salta tutto</string>
+    <string name="copy_error">Copia errore</string>
+    <string name="playlist_save_stopped">Aggiunta a %1$s interrotta. Riprova per completare.</string>
+    <string name="playlist_cache_failed">Salvato in %1$s su YouTube. Riprova per aggiornare questo dispositivo.</string>
+    <string name="playlist_save_failed">Impossibile aggiungere a %1$s</string>
+    <string name="playlist_save_pending">Salvato in %1$s. Verrà sincronizzato quando sei online.</string>
+    <string name="playlist_save_skipped">Duplicati saltati in %1$s</string>
+    <string name="app_icon_neural_aero">Aero neurale</string>
+    <string name="app_icon_neural_synth">Sintesi neurale</string>
+    <string name="app_icon_rainbow_aurora">Aurora arcobaleno</string>
+    <string name="app_icon_rainbow_spectrum">Spettro arcobaleno</string>
 </resources>

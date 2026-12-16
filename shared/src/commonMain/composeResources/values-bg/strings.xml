@@ -276,8 +276,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">Обработени са %1$d от %2$d песни</string>
-    <string name="playlist_add_stopped">%1$d песни са добавени или вече присъстват; %2$d песни остават непотвърдени. Добавените песни са запазени.</string>
-    <string name="playlist_add_uncertain">Възможно е последната заявка да е била успешна. Проверете плейлиста, преди да опитате отново.</string>
     <string name="upload_sign_in_required">Влезте в YouTube Music, преди да качвате песни.</string>
     <string name="upload_unsupported_type">YouTube Music не поддържа този файлов формат. Преобразувайте файла в MP3, M4A, WMA, FLAC или OGG, преди да го качите. Поддържат се също и Ogg Opus (.opus) файлове.</string>
     <string name="upload_empty_file">Избраният файл е празен или размерът му не може да бъде определен.</string>
@@ -806,7 +804,6 @@
     <string name="linear">Линеен</string>
     <string name="queue_select_hint">Множествен избор: натиснете OK, за да изберете записи. Натиснете „Надясно“ или задръжте OK, за да отворите менюто с действия.</string>
     <string name="backup_restore_export_desc">Експортирай настройките, базата данни на библиотеката, плейлистите, харесванията и историята в ZIP файл</string>
-    <string name="sleep_timer_set_default">Задаване по подразбиране</string>
     <string name="saved">Запазено</string>
     <string name="playlist_url">URL адрес или идентификатор на плейлиста</string>
     <string name="force_bottom_navbar">Принудително показване на долната навигационна лента</string>
@@ -2394,20 +2391,11 @@
         <item quantity="one">%1$d песен в опашката за изтегляне</item>
         <item quantity="other">%1$d песни в опашката за изтегляне</item>
     </plurals>
-    <string name="sleep_timer_stop_playback">Спиране на възпроизвеждането</string>
-    <string name="sleep_timer_mode_in">след</string>
-    <string name="sleep_timer_mode_at">в</string>
     <string name="sleep_timer_end_of_playlist">В края на плейлиста</string>
     <string name="sleep_timer_finish_song">Довърши текущата песен</string>
     <string name="sleep_timer_finish_song_description">Продължи възпроизвеждането до края на последната песен</string>
     <string name="sleep_timer_fade">Постепенно затихване</string>
     <string name="sleep_timer_fade_description">Намали постепенно звука през последната минута</string>
-    <string name="sleep_timer_stops_at">Спира в %1$s</string>
-    <string name="sleep_timer_stops_in">След %1$s</string>
-    <string name="sleep_timer_stops_tomorrow_in">Утре, след %1$s</string>
-    <string name="sleep_timer_stops_end_of_song">Спира в края на тази песен</string>
-    <string name="sleep_timer_stops_end_of_playlist">Спира след последната песен в плейлиста</string>
-    <string name="sleep_timer_pick_duration">Избери продължителност</string>
     <string name="sleep_timer_end_of_playlist_description">Таймер за заспиване: в края на плейлиста</string>
     <string name="stopping_at_end_of_playlist">Спиране в края на плейлиста</string>
     <plurals name="queue_track_count_duration">
@@ -2438,8 +2426,6 @@
     <string name="app_icon_leap_dark">Leap, тъмна</string>
     <string name="app_icon_leap_light">Leap, светла</string>
     <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_aurora">Pride Aurora</string>
-    <string name="app_icon_pride_spectrum">Pride Spectrum</string>
     <string name="app_icon_zenith_dark">Zenith, тъмна</string>
     <string name="app_icon_zenith_light">Zenith, светла</string>
     <string name="app_icon_gradient_dark">Градиент, тъмна</string>

@@ -1935,8 +1935,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">Se han procesado %1$d de %2$d canciones</string>
-    <string name="playlist_add_stopped">Se han añadido %1$d canciones o ya estaban presentes; queda por confirmar la adición de %2$d canciones. Se han conservado las canciones añadidas.</string>
-    <string name="playlist_add_uncertain">Es posible que la última solicitud se haya completado. Comprueba la lista de reproducción antes de volver a intentarlo.</string>
     <string name="upload_sign_in_required">Inicia sesión en YouTube Music antes de subir canciones.</string>
     <string name="upload_unsupported_type">YouTube Music no admite este formato de archivo. Conviértelo a MP3, M4A, WMA, FLAC u OGG antes de subirlo. También se admiten archivos Ogg Opus (.opus).</string>
     <string name="upload_empty_file">El archivo seleccionado está vacío o no se puede determinar su tamaño.</string>
@@ -2242,7 +2240,6 @@
     <string name="lyrics_youtube_captions">Subtítulos de YouTube</string>
     <string name="sleep_timer_hour">Hora</string>
     <string name="sleep_timer_minute">Minuto</string>
-    <string name="sleep_timer_set_default">Establecer como predeterminado</string>
     <string name="player_canvas_desc">Reproduce vídeos Canvas de Spotify y YouTube detrás del reproductor expandido cuando estén disponibles. Consume más almacenamiento y datos móviles.</string>
     <string name="disable_animated_artwork_on_mobile_data">Desactivar las ilustraciones animadas cuando se utiliza datos móviles</string>
     <string name="disable_animated_artwork_on_mobile_data_desc">Mostrar imágenes estáticas cuando se utiliza datos móviles, incluso cuando las animaciones están almacenadas en la caché</string>
@@ -2740,8 +2737,6 @@
     <string name="app_icon_haze_light">Haze claro</string>
     <string name="app_icon_leap_dark">Leap oscuro</string>
     <string name="app_icon_leap_light">Leap claro</string>
-    <string name="app_icon_pride_aurora">Pride Aurora</string>
-    <string name="app_icon_pride_spectrum">Pride Spectrum</string>
     <string name="app_icon_zenith_dark">Zenith oscuro</string>
     <string name="app_icon_zenith_light">Zenith claro</string>
     <string name="clipboard_copy_failed">No se pudo copiar al portapapeles</string>
@@ -2869,20 +2864,11 @@
     <string name="device_connect_server_port_auto">Auto (aleatorio)</string>
     <string name="device_connect_server_port_auto_active">Auto (%1$d)</string>
     <string name="artist_about_title">Acerca de</string>
-    <string name="sleep_timer_stop_playback">Detener la reproducción</string>
-    <string name="sleep_timer_mode_in">en</string>
-    <string name="sleep_timer_mode_at">a las</string>
     <string name="sleep_timer_end_of_playlist">Fin de la lista de reproducción</string>
     <string name="sleep_timer_finish_song">Finalizar la canción actual</string>
     <string name="sleep_timer_finish_song_description">Seguir reproduciendo hasta que termine la última canción</string>
     <string name="sleep_timer_fade">Desvanecer</string>
     <string name="sleep_timer_fade_description">Baja el volumen en el último minuto</string>
-    <string name="sleep_timer_stops_at">Se detiene a las %1$s</string>
-    <string name="sleep_timer_stops_in">En %1$s</string>
-    <string name="sleep_timer_stops_tomorrow_in">Mañana, en %1$s</string>
-    <string name="sleep_timer_stops_end_of_song">Se detiene cuando termina esta canción</string>
-    <string name="sleep_timer_stops_end_of_playlist">Se detiene después de la última canción de la lista de reproducción</string>
-    <string name="sleep_timer_pick_duration">Elige una duración</string>
     <string name="sleep_timer_end_of_playlist_description">Temporizador de suspensión: fin de la lista de reproducción</string>
     <string name="stopping_at_end_of_playlist">La reproducción se detendrá al final de la lista</string>
     <string name="clearing_search_history_progress">Borrando el historial de búsqueda… Búsquedas enviadas a YouTube Music para su eliminación: %1$d</string>

@@ -266,8 +266,6 @@
     <string name="lyrics_offset_increase">+%1$d மி.வி.</string>
     <string name="milliseconds_unit">மி.வி.</string>
     <string name="playlist_add_progress">%2$d பாடல்களில் %1$d பாடல்கள் செயலாக்கப்பட்டன</string>
-    <string name="playlist_add_stopped">%1$d பாடல்கள் சேர்க்கப்பட்டன அல்லது ஏற்கனவே உள்ளன; %2$d பாடல்கள் சேர்க்கப்பட்டதா என்பது இன்னும் உறுதிப்படுத்தப்படவில்லை. சேர்க்கப்பட்ட பாடல்கள் தக்கவைக்கப்பட்டுள்ளன.</string>
-    <string name="playlist_add_uncertain">கடைசிக் கோரிக்கை வெற்றியடைந்திருக்கலாம். மீண்டும் முயற்சிக்கும் முன் பாடல் பட்டியலைச் சரிபார்க்கவும்.</string>
     <string name="upload_sign_in_required">பாடல்களைப் பதிவேற்றுவதற்கு முன் YouTube Music இல் உள்நுழையவும்.</string>
     <string name="upload_unsupported_type">இந்தக் கோப்பு வடிவத்தை YouTube Music ஆதரிக்கவில்லை. பதிவேற்றும் முன் MP3, M4A, WMA, FLAC அல்லது OGG ஆக மாற்றவும். Ogg Opus கோப்புகளுக்கும் (.opus) ஆதரவு உண்டு.</string>
     <string name="upload_empty_file">தேர்ந்தெடுக்கப்பட்ட கோப்பு காலியாக உள்ளது அல்லது அதன் அளவு கிடைக்கவில்லை.</string>
@@ -776,7 +774,6 @@
     <string name="linear">நேரியல்</string>
     <string name="queue_select_hint">பலவற்றைத் தேர்ந்தெடுக்க: பாடல்களைத் தேர்ந்தெடுக்க OK அழுத்தவும். செயல்களைத் திறக்க வலது பொத்தானை அழுத்தவும் அல்லது OK ஐ அழுத்திப் பிடிக்கவும்.</string>
     <string name="backup_restore_export_desc">அமைப்புகள், நூலகத் தரவுத்தளம், பாடல் பட்டியல்கள், விருப்பங்கள் மற்றும் வரலாற்றை zip கோப்பாக ஏற்றுமதி செய்</string>
-    <string name="sleep_timer_set_default">இயல்புநிலையாக அமை</string>
     <string name="saved">சேமிக்கப்பட்டது</string>
     <string name="playlist_url">பாடல் பட்டியல் URL அல்லது ஐடி</string>
     <string name="force_bottom_navbar">கீழ் வழிசெலுத்தல் பட்டியை எப்போதும் காட்டு</string>
@@ -2381,20 +2378,11 @@
     <string name="playlist_cover_youtube">YouTube Music உடன் ஒத்திசை</string>
     <string name="edit_playlist_cover_note">பாடல் பட்டியலின் அட்டையை YouTube Music உடன் ஒத்திசைக்கத் தொலைபேசி எண் மூலம் சரிபார்த்த Google கணக்கு தேவை.</string>
     <string name="sleep_timer_fade_out_enabled">கடைசி நிமிடத்தில் ஒலி படிப்படியாகக் குறையும்</string>
-    <string name="sleep_timer_stop_playback">இயக்கத்தை நிறுத்து</string>
-    <string name="sleep_timer_mode_in">கால அளவு</string>
-    <string name="sleep_timer_mode_at">குறிப்பிட்ட நேரம்</string>
     <string name="sleep_timer_end_of_playlist">பாடல் பட்டியலின் முடிவில்</string>
     <string name="sleep_timer_finish_song">தற்போதைய பாடலை முடி</string>
     <string name="sleep_timer_finish_song_description">கடைசிப் பாடல் முடியும் வரை இயக்கு</string>
     <string name="sleep_timer_fade">ஒலியை மெதுவாகக் குறை</string>
     <string name="sleep_timer_fade_description">கடைசி நிமிடத்தில் ஒலி அளவைப் படிப்படியாகக் குறை</string>
-    <string name="sleep_timer_stops_at">%1$s மணிக்கு நிற்கும்</string>
-    <string name="sleep_timer_stops_in">%1$s கழித்து</string>
-    <string name="sleep_timer_stops_tomorrow_in">நாளை, %1$s கழித்து</string>
-    <string name="sleep_timer_stops_end_of_song">இந்தப் பாடல் முடிந்ததும் நிற்கும்</string>
-    <string name="sleep_timer_stops_end_of_playlist">பட்டியலின் கடைசிப் பாடல் முடிந்ததும் நிற்கும்</string>
-    <string name="sleep_timer_pick_duration">கால அளவைத் தேர்ந்தெடு</string>
     <string name="sleep_timer_end_of_playlist_description">தூக்க நேரக்கருவி: பாடல் பட்டியலின் முடிவில்</string>
     <string name="stopping_at_end_of_playlist">பாடல் பட்டியலின் முடிவில் நிற்கும்</string>
     <string name="external_activity_unavailable">இந்தச் செயலைத் திறக்கச் செயலி இல்லை அல்லது அணுகல் மறுக்கப்பட்டது.</string>
@@ -2431,8 +2419,6 @@
     <string name="app_icon_leap_dark">Leap இருள்</string>
     <string name="app_icon_leap_light">Leap ஒளி</string>
     <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_aurora">Pride Aurora</string>
-    <string name="app_icon_pride_spectrum">Pride Spectrum</string>
     <string name="app_icon_zenith_dark">Zenith இருள்</string>
     <string name="app_icon_zenith_light">Zenith ஒளி</string>
     <string name="app_icon_gradient_dark">நிறச்சாய்வு இருள்</string>

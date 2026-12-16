@@ -269,8 +269,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">Đã xử lý %1$d trên %2$d bài hát</string>
-    <string name="playlist_add_stopped">%1$d bài hát đã được thêm hoặc đã có sẵn. Chưa xác nhận được việc thêm %2$d bài hát còn lại. Các bài hát đã thêm được giữ lại.</string>
-    <string name="playlist_add_uncertain">Yêu cầu cuối cùng có thể đã thành công. Hãy kiểm tra danh sách phát trước khi thử lại.</string>
     <string name="upload_sign_in_required">Đăng nhập vào YouTube Music trước khi tải bài hát lên.</string>
     <string name="upload_unsupported_type">YouTube Music không hỗ trợ định dạng tệp này. Hãy chuyển tệp sang MP3, M4A, WMA, FLAC hoặc OGG trước khi tải lên. YouTube Music cũng hỗ trợ tệp Ogg Opus (.opus).</string>
     <string name="upload_empty_file">Tệp đã chọn trống hoặc không thể xác định kích thước.</string>
@@ -549,7 +547,6 @@
     <string name="sleep_timer_cancel">Hủy hẹn giờ</string>
     <string name="sleep_timer_hour">Giờ</string>
     <string name="sleep_timer_minute">Phút</string>
-    <string name="sleep_timer_set_default">Đặt làm mặc định</string>
     <string name="up_next">Tiếp theo</string>
     <string name="queue_loading">Đang tải hàng đợi…</string>
     <string name="calculating">Đang tính toán…</string>
@@ -2690,8 +2687,6 @@
     <string name="app_icon_haze_light">Sương Sớm</string>
     <string name="app_icon_leap_dark">Chuyển Mình Tối</string>
     <string name="app_icon_leap_light">Chuyển Mình Sáng</string>
-    <string name="app_icon_pride_aurora">Cực Quang Đa Sắc</string>
-    <string name="app_icon_pride_spectrum">Quang Phổ Đa Sắc</string>
     <string name="app_icon_zenith_dark">Thiên Đỉnh Đêm</string>
     <string name="app_icon_zenith_light">Cực Đỉnh Ban Mai</string>
     <string name="view_artists">Xem nghệ sĩ</string>
@@ -2755,20 +2750,11 @@
     <string name="car_lights_send_now_description">Gửi lại các màu chủ đề hiện tại</string>
     <string name="linux_audio_legacy_fallback">Metrolist dùng PipeWire cho âm thanh trên Linux. PipeWire không khả dụng nên việc phát nhạc đang dùng đầu ra âm thanh cũ. Người dùng PulseAudio có thể tiếp tục nghe hoặc chuyển sang PipeWire.</string>
     <string name="download_cancel_all_confirmation">Hủy tất cả lượt tải xuống trong hàng đợi? Các tệp đã tải xong sẽ được giữ lại.</string>
-    <string name="sleep_timer_stop_playback">Dừng phát</string>
-    <string name="sleep_timer_mode_in">sau</string>
-    <string name="sleep_timer_mode_at">lúc</string>
     <string name="sleep_timer_end_of_playlist">Cuối danh sách phát</string>
     <string name="sleep_timer_finish_song">Phát hết bài hát hiện tại</string>
     <string name="sleep_timer_finish_song_description">Tiếp tục phát cho đến khi bài hát cuối cùng kết thúc</string>
     <string name="sleep_timer_fade">Giảm dần âm lượng</string>
     <string name="sleep_timer_fade_description">Giảm dần âm lượng trong phút cuối</string>
-    <string name="sleep_timer_stops_at">Dừng lúc %1$s</string>
-    <string name="sleep_timer_stops_in">Sau %1$s</string>
-    <string name="sleep_timer_stops_tomorrow_in">Ngày mai, sau %1$s</string>
-    <string name="sleep_timer_stops_end_of_song">Dừng khi hết bài hát này</string>
-    <string name="sleep_timer_stops_end_of_playlist">Dừng sau bài hát cuối cùng trong danh sách phát</string>
-    <string name="sleep_timer_pick_duration">Chọn khoảng thời gian</string>
     <string name="sleep_timer_end_of_playlist_description">Hẹn giờ ngủ: cuối danh sách phát</string>
     <string name="stopping_at_end_of_playlist">Sẽ dừng ở cuối danh sách phát</string>
     <string name="clearing_search_history_progress">Đang xóa lịch sử tìm kiếm… Đã gửi %1$d mục đến YouTube Music để xóa</string>

@@ -729,8 +729,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">Spracované skladby: %1$d z %2$d</string>
-    <string name="playlist_add_stopped">Počet pridaných alebo už prítomných skladieb: %1$d. Počet nepotvrdených skladieb: %2$d. Úspešne pridané skladby sa zachovali.</string>
-    <string name="playlist_add_uncertain">Posledná požiadavka mohla byť úspešná. Pred ďalším pokusom skontrolujte playlist.</string>
     <string name="upload_sign_in_required">Pred nahrávaním piesní sa prihláste do YouTube Music.</string>
     <string name="upload_unsupported_type">YouTube Music nepodporuje tento formát súboru. Pred nahraním ho skonvertujte do formátu MP3, M4A, WMA, FLAC alebo OGG. Podporované sú aj súbory Ogg Opus (.opus).</string>
     <string name="upload_empty_file">Vybraný súbor je prázdny alebo jeho veľkosť nie je dostupná.</string>
@@ -1385,7 +1383,6 @@
     <string name="create_backup">Vytvoriť zálohu</string>
     <string name="see_all">Zobraziť všetko</string>
     <string name="queue_select_hint">Viacnásobný výber: Tlačidlom OK vyberiete skladby. Šípkou doprava alebo podržaním tlačidla OK otvoríte ponuku akcií.</string>
-    <string name="sleep_timer_set_default">Nastaviť ako predvolené</string>
     <string name="force_bottom_navbar">Vynútiť spodný navigačný panel</string>
     <string name="blocked_songs">Blokované skladby</string>
     <string name="stands_with_palestine">Tento projekt podporuje Palestínu</string>
@@ -2412,20 +2409,11 @@
     <string name="playlist_cover_local_description">Zmeniť obal v tomto zariadení bez zmeny v službe YouTube Music.</string>
     <string name="playlist_cover_youtube">Synchronizovať s YouTube Music</string>
     <string name="edit_playlist_cover_note">Na synchronizáciu obalu playlistu so službou YouTube Music potrebujete účet Google overený telefónnym číslom.</string>
-    <string name="sleep_timer_stop_playback">Zastaviť prehrávanie</string>
-    <string name="sleep_timer_mode_in">o</string>
-    <string name="sleep_timer_mode_at">v čase</string>
     <string name="sleep_timer_end_of_playlist">Koniec playlistu</string>
     <string name="sleep_timer_finish_song">Dohrať aktuálnu skladbu</string>
     <string name="sleep_timer_finish_song_description">Pokračovať v prehrávaní až do konca poslednej skladby</string>
     <string name="sleep_timer_fade">Postupné stíšenie</string>
     <string name="sleep_timer_fade_description">Počas poslednej minúty postupne znižovať hlasitosť</string>
-    <string name="sleep_timer_stops_at">Prehrávanie sa zastaví o %1$s</string>
-    <string name="sleep_timer_stops_in">O %1$s</string>
-    <string name="sleep_timer_stops_tomorrow_in">Zajtra, o %1$s</string>
-    <string name="sleep_timer_stops_end_of_song">Prehrávanie sa zastaví po skončení tejto skladby</string>
-    <string name="sleep_timer_stops_end_of_playlist">Prehrávanie sa zastaví po poslednej skladbe v playliste</string>
-    <string name="sleep_timer_pick_duration">Vyberte trvanie</string>
     <string name="sleep_timer_end_of_playlist_description">Časovač vypnutia: koniec playlistu</string>
     <string name="stopping_at_end_of_playlist">Prehrávanie sa zastaví na konci playlistu</string>
     <string name="external_activity_unavailable">Túto akciu nemôže vykonať žiadna dostupná aplikácia alebo bol prístup zamietnutý.</string>
@@ -2462,8 +2450,6 @@
     <string name="app_icon_leap_dark">Leap tmavá</string>
     <string name="app_icon_leap_light">Leap svetlá</string>
     <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_aurora">Pride Aurora</string>
-    <string name="app_icon_pride_spectrum">Pride Spectrum</string>
     <string name="app_icon_zenith_dark">Zenith tmavá</string>
     <string name="app_icon_zenith_light">Zenith svetlá</string>
     <string name="app_icon_gradient_dark">Tmavý prechod</string>

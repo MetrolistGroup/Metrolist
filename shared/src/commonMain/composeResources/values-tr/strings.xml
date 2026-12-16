@@ -1809,8 +1809,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">%2$d parçadan %1$d tanesi işlendi</string>
-    <string name="playlist_add_stopped">%1$d parça eklendi veya zaten mevcut; %2$d parçanın eklendiği henüz doğrulanmadı. Eklenen parçalar korundu.</string>
-    <string name="playlist_add_uncertain">Son istek başarılı olmuş olabilir. Yeniden denemeden önce çalma listesini kontrol edin.</string>
     <string name="upload_sign_in_required">Şarkı yüklemeden önce YouTube Music'te oturum açın.</string>
     <string name="upload_unsupported_type">YouTube Music bu dosya biçimini desteklemiyor. Yüklemeden önce MP3, M4A, WMA, FLAC veya OGG biçimine dönüştürün. Ogg Opus dosyaları (.opus) da desteklenmektedir.</string>
     <string name="upload_empty_file">Seçilen dosya boş veya boyutu alınamıyor.</string>
@@ -2033,7 +2031,6 @@
     <string name="playlist_cover_update_failed">Çalma listesi kapağı güncellenemedi</string>
     <string name="sleep_timer_hour">Saat</string>
     <string name="sleep_timer_minute">Dakika</string>
-    <string name="sleep_timer_set_default">Varsayılan olarak ayarla</string>
     <string name="player_canvas_desc">Kullanılabilir olduğunda genişletilmiş oynatıcının arkasında Spotify ve YouTube Canvas videolarını oynatın. Daha fazla depolama alanı ve mobil veri kullanır.</string>
     <string name="disable_animated_artwork_on_mobile_data">Mobil veride hareketli kapakları devre dışı bırak</string>
     <string name="disable_animated_artwork_on_mobile_data_desc">Animasyonlar önbelleğe alınmış olsa bile mobil veride statik kapak görseli göster</string>
@@ -2587,8 +2584,6 @@
     <string name="app_icon_leap_dark">Leap Dark</string>
     <string name="app_icon_leap_light">Leap Light</string>
     <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_aurora">Pride Aurora</string>
-    <string name="app_icon_pride_spectrum">Pride Spectrum</string>
     <string name="app_icon_zenith_dark">Zenith Dark</string>
     <string name="app_icon_zenith_light">Zenith Light</string>
     <string name="app_icon_gradient_dark">Gradient Dark</string>
@@ -2692,20 +2687,11 @@
     <string name="player_actions_at_bottom_description">Küçültme, yayınlama ve video kontrollerini başparmağınızla ulaşabileceğiniz alt kontrol çubuğuna taşıyın</string>
     <string name="clipboard_copy_failed">Panoya kopyalanamadı</string>
     <string name="download_cancel_all_confirmation">Kuyruktaki tüm indirmeler iptal edilsin mi? Tamamlanan indirmeler korunacak.</string>
-    <string name="sleep_timer_stop_playback">Oynatma ne zaman dursun?</string>
-    <string name="sleep_timer_mode_in">Süre dolunca</string>
-    <string name="sleep_timer_mode_at">Belirli bir saatte</string>
     <string name="sleep_timer_end_of_playlist">Çalma listesinin sonunda</string>
     <string name="sleep_timer_finish_song">Çalan şarkıyı bitir</string>
     <string name="sleep_timer_finish_song_description">Son şarkı bitene kadar çalmaya devam et</string>
     <string name="sleep_timer_fade">Sesi yavaşça kıs</string>
     <string name="sleep_timer_fade_description">Son bir dakika içinde sesi kademeli olarak azalt</string>
-    <string name="sleep_timer_stops_at">Durdurma saati: %1$s</string>
-    <string name="sleep_timer_stops_in">%1$s sonra</string>
-    <string name="sleep_timer_stops_tomorrow_in">Yarın, %1$s sonra</string>
-    <string name="sleep_timer_stops_end_of_song">Bu şarkı bittiğinde durur</string>
-    <string name="sleep_timer_stops_end_of_playlist">Çalma listesindeki son şarkıdan sonra durur</string>
-    <string name="sleep_timer_pick_duration">Süre seçin</string>
     <string name="sleep_timer_end_of_playlist_description">Uyku zamanlayıcısı: Çalma listesinin sonu</string>
     <string name="stopping_at_end_of_playlist">Çalma listesinin sonunda duracak</string>
     <string name="clearing_search_history_progress">Arama geçmişi temizleniyor… Silinmesi için YouTube Music'e %1$d kayıt gönderildi</string>

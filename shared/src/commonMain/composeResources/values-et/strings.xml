@@ -401,8 +401,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">Töödeldud %1$d lugu %2$d-st</string>
-    <string name="playlist_add_stopped">%1$d lugu on lisatud või juba olemas; %2$d loo lisamine on veel kinnitamata. Lisatud lood säilitati.</string>
-    <string name="playlist_add_uncertain">Viimane päring võis õnnestuda. Enne uuesti proovimist kontrolli esitusloendit.</string>
     <string name="upload_sign_in_required">Enne lugude üleslaadimist logi YouTube Musicusse sisse.</string>
     <string name="upload_unsupported_type">YouTube Music ei toeta seda failivormingut. Teisenda fail enne üleslaadimist vormingusse MP3, M4A, WMA, FLAC või OGG. Toetatud on ka Ogg Opuse failid (.opus).</string>
     <string name="upload_empty_file">Valitud fail on tühi või selle suurus pole saadaval.</string>
@@ -588,7 +586,6 @@
     <string name="playlist_cover_update_failed">Ei saanud kaanepilti uuendada</string>
     <string name="sleep_timer_hour">Tund</string>
     <string name="sleep_timer_minute">Minut</string>
-    <string name="sleep_timer_set_default">Vali vaikeseadeks</string>
     <string name="player_canvas_desc">Esita laiendatud mängija taustal Spotify ja YouTube'i Canvas-videoid, kui need on saadaval. See kulutab rohkem salvestusruumi ja mobiilset andmemahtu.</string>
     <string name="disable_animated_artwork_on_mobile_data">Keela mobiilse andmeside kasutamisel animeeritud kaanepildid</string>
     <string name="disable_animated_artwork_on_mobile_data_desc">Kuva mobiilse andmeside kasutamisel liikumatuid kaanepilte ka siis, kui animatsioonid on vahemälus</string>
@@ -2338,20 +2335,11 @@
     <string name="playlist_cover_local">Ainult Metrolistis</string>
     <string name="playlist_cover_local_description">Muuda kaanepilti selles seadmes. YouTube Musicus jääb see samaks.</string>
     <string name="playlist_cover_youtube">Sünkrooni YouTube Musicuga</string>
-    <string name="sleep_timer_stop_playback">Peata esitus</string>
-    <string name="sleep_timer_mode_in">aja möödudes</string>
-    <string name="sleep_timer_mode_at">kell</string>
     <string name="sleep_timer_end_of_playlist">Esitusloendi lõpp</string>
     <string name="sleep_timer_finish_song">Esita praegune lugu lõpuni</string>
     <string name="sleep_timer_finish_song_description">Jätka esitamist viimase loo lõpuni</string>
     <string name="sleep_timer_fade">Heli vaibumine</string>
     <string name="sleep_timer_fade_description">Vähenda viimase minuti jooksul helitugevust</string>
-    <string name="sleep_timer_stops_at">Esitus peatub kell %1$s</string>
-    <string name="sleep_timer_stops_in">%1$s pärast</string>
-    <string name="sleep_timer_stops_tomorrow_in">Homme, %1$s pärast</string>
-    <string name="sleep_timer_stops_end_of_song">Esitus peatub selle loo lõpus</string>
-    <string name="sleep_timer_stops_end_of_playlist">Esitus peatub esitusloendi viimase loo lõpus</string>
-    <string name="sleep_timer_pick_duration">Vali kestus</string>
     <string name="sleep_timer_end_of_playlist_description">Unetaimer: esitusloendi lõpp</string>
     <string name="stopping_at_end_of_playlist">Esitus peatub esitusloendi lõpus</string>
     <string name="external_activity_unavailable">Ükski rakendus ei saa seda toimingut avada või juurdepääs on keelatud.</string>
@@ -2431,8 +2419,6 @@
     <string name="app_icon_leap_dark">Leap, tume</string>
     <string name="app_icon_leap_light">Leap, hele</string>
     <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_aurora">Pride Aurora</string>
-    <string name="app_icon_pride_spectrum">Pride Spectrum</string>
     <string name="app_icon_zenith_dark">Zenith, tume</string>
     <string name="app_icon_zenith_light">Zenith, hele</string>
     <string name="app_icon_gradient_dark">Tume värviüleminek</string>

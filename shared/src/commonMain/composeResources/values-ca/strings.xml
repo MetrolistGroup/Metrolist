@@ -1925,8 +1925,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">S’han processat %1$d de %2$d pistes</string>
-    <string name="playlist_add_stopped">S’han afegit %1$d pistes o ja hi eren; queda per confirmar l’addició de %2$d pistes. S’han conservat les pistes afegides.</string>
-    <string name="playlist_add_uncertain">És possible que l’última sol·licitud hagi tingut èxit. Comprova la llista de reproducció abans de tornar-ho a provar.</string>
     <string name="upload_sign_in_required">Inicia sessió a YouTube Music abans de pujar cançons.</string>
     <string name="upload_unsupported_type">YouTube Music no admet aquest format de fitxer. Converteix-lo a MP3, M4A, WMA, FLAC o OGG abans de pujar-lo. També s’admeten fitxers Ogg Opus (.opus).</string>
     <string name="upload_empty_file">El fitxer seleccionat és buit o no se’n pot determinar la mida.</string>
@@ -2226,7 +2224,6 @@
     <string name="lyrics_youtube_captions">Subtítols de YouTube</string>
     <string name="sleep_timer_hour">Hora</string>
     <string name="sleep_timer_minute">Minut</string>
-    <string name="sleep_timer_set_default">Estableix com a predeterminat</string>
     <plurals name="queue_track_count_duration">
         <item quantity="one">%1$d cançó · %2$s</item>
         <item quantity="many">%1$d de cançons · %2$s</item>
@@ -2631,20 +2628,11 @@
     <string name="playlist_cover_local">Només a Metrolist</string>
     <string name="playlist_cover_local_description">Canvia la portada en aquest dispositiu sense modificar-la a YouTube Music.</string>
     <string name="playlist_cover_youtube">Sincronitza amb YouTube Music</string>
-    <string name="sleep_timer_stop_playback">Atura la reproducció</string>
-    <string name="sleep_timer_mode_in">d’aquí a</string>
-    <string name="sleep_timer_mode_at">a les</string>
     <string name="sleep_timer_end_of_playlist">Fi de la llista de reproducció</string>
     <string name="sleep_timer_finish_song">Acaba la cançó actual</string>
     <string name="sleep_timer_finish_song_description">Continua la reproducció fins que s’acabi l’última cançó</string>
     <string name="sleep_timer_fade">Atenuació progressiva</string>
     <string name="sleep_timer_fade_description">Abaixa gradualment el volum durant l’últim minut</string>
-    <string name="sleep_timer_stops_at">S’aturarà a les %1$s</string>
-    <string name="sleep_timer_stops_in">D’aquí a %1$s</string>
-    <string name="sleep_timer_stops_tomorrow_in">Demà, d’aquí a %1$s</string>
-    <string name="sleep_timer_stops_end_of_song">S’aturarà quan s’acabi aquesta cançó</string>
-    <string name="sleep_timer_stops_end_of_playlist">S’aturarà després de l’última cançó de la llista</string>
-    <string name="sleep_timer_pick_duration">Tria una durada</string>
     <string name="sleep_timer_end_of_playlist_description">Temporitzador d’aturada: fi de la llista de reproducció</string>
     <string name="stopping_at_end_of_playlist">La reproducció s’aturarà al final de la llista</string>
     <string name="external_activity_unavailable">No hi ha cap aplicació disponible que pugui executar aquesta acció o s’ha denegat l’accés.</string>
@@ -2672,8 +2660,6 @@
     <string name="app_icon_leap_dark">Leap fosc</string>
     <string name="app_icon_leap_light">Leap clar</string>
     <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_aurora">Aurora de l’Orgull</string>
-    <string name="app_icon_pride_spectrum">Espectre de l’Orgull</string>
     <string name="app_icon_zenith_dark">Zenith fosc</string>
     <string name="app_icon_zenith_light">Zenith clar</string>
     <string name="app_icon_gradient_dark">Degradat fosc</string>

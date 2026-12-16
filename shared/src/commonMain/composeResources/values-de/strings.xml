@@ -1940,8 +1940,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">%1$d von %2$d Songs verarbeitet</string>
-    <string name="playlist_add_stopped">%1$d Songs wurden hinzugefügt oder waren bereits vorhanden. Bei %2$d Songs steht die Bestätigung noch aus. Erfolgreich hinzugefügte Songs bleiben erhalten.</string>
-    <string name="playlist_add_uncertain">Die letzte Anfrage war möglicherweise erfolgreich. Prüfe die Playlist, bevor du es erneut versuchst.</string>
     <string name="upload_sign_in_required">Melde dich bei YouTube Music an, bevor du Songs hochlädst.</string>
     <string name="upload_unsupported_type">YouTube Music unterstützt dieses Dateiformat nicht. Konvertiere die Datei vor dem Hochladen in MP3, M4A, WMA, FLAC oder OGG. Ogg-Opus-Dateien (.opus) werden ebenfalls unterstützt.</string>
     <string name="upload_empty_file">Die ausgewählte Datei ist leer oder ihre Größe ist nicht verfügbar.</string>
@@ -2168,7 +2166,6 @@
     <string name="lyrics_youtube_captions">YouTube-Untertitel</string>
     <string name="sleep_timer_hour">Stunde</string>
     <string name="sleep_timer_minute">Minute</string>
-    <string name="sleep_timer_set_default">Als Standard festlegen</string>
     <string name="lyrics_plus_lighter">Aufhellend</string>
     <string name="lyrics_plus_lighter_desc">Lyrics auf flüssigen Hintergründen mit dem aufhellenden Mischmodus heller darstellen</string>
     <string name="edit_in_metroeq">In MetroEQ bearbeiten</string>
@@ -2733,8 +2730,6 @@
     <string name="app_icon_leap_dark">Leap Dunkel</string>
     <string name="app_icon_leap_light">Leap Hell</string>
     <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_pride_aurora">Pride Aurora</string>
-    <string name="app_icon_pride_spectrum">Pride Spectrum</string>
     <string name="app_icon_zenith_dark">Zenith Dunkel</string>
     <string name="app_icon_zenith_light">Zenith Hell</string>
     <string name="app_icon_gradient_dark">Farbverlauf dunkel</string>
@@ -2848,20 +2843,11 @@
     <string name="metroeq_preset_pop">Pop</string>
     <string name="metroeq_preset_electronic">Elektronisch</string>
     <string name="metroeq_preset_acoustic">Akustisch</string>
-    <string name="sleep_timer_stop_playback">Wiedergabe stoppen</string>
-    <string name="sleep_timer_mode_in">in</string>
-    <string name="sleep_timer_mode_at">um</string>
     <string name="sleep_timer_end_of_playlist">Ende der Playlist</string>
     <string name="sleep_timer_finish_song">Aktuellen Song zu Ende spielen</string>
     <string name="sleep_timer_finish_song_description">Weiterspielen, bis der letzte Song endet</string>
     <string name="sleep_timer_fade">Ausblenden</string>
     <string name="sleep_timer_fade_description">Lautstärke in der letzten Minute verringern</string>
-    <string name="sleep_timer_stops_at">Stoppt um %1$s</string>
-    <string name="sleep_timer_stops_in">In %1$s</string>
-    <string name="sleep_timer_stops_tomorrow_in">Morgen, in %1$s</string>
-    <string name="sleep_timer_stops_end_of_song">Stoppt am Ende dieses Songs</string>
-    <string name="sleep_timer_stops_end_of_playlist">Stoppt nach dem letzten Song der Playlist</string>
-    <string name="sleep_timer_pick_duration">Dauer auswählen</string>
     <string name="sleep_timer_end_of_playlist_description">Schlaf-Timer: Ende der Playlist</string>
     <string name="stopping_at_end_of_playlist">Wiedergabe stoppt am Ende der Playlist</string>
     <string name="clearing_search_history_progress">Suchverlauf wird gelöscht… Anzahl der an YouTube Music übermittelten Löschanfragen: %1$d</string>

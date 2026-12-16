@@ -1997,8 +1997,6 @@
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">S-au procesat %1$d din %2$d (de) piese</string>
-    <string name="playlist_add_stopped">%1$d (de) piese au fost adăugate sau erau deja prezente; adăugarea a %2$d (de) piese rămâne neconfirmată. Piesele adăugate au fost păstrate.</string>
-    <string name="playlist_add_uncertain">Este posibil ca ultima solicitare să fi reușit. Verifică playlistul înainte de a încerca din nou.</string>
     <string name="upload_sign_in_required">Autentifică-te la YouTube Music înainte de a încărca melodii.</string>
     <string name="upload_unsupported_type">YouTube Music nu acceptă acest format de fișier. Convertește-l la MP3, M4A, WMA, FLAC sau OGG înainte de a-l încărca. Fișierele OGG Opus (.opus) sunt de asemenea acceptate.</string>
     <string name="upload_empty_file">Fișierul selectat este gol sau dimensiunea lui nu este disponibilă.</string>
@@ -2459,7 +2457,6 @@
     <string name="lyrics_youtube_captions">Subtitrări YouTube</string>
     <string name="sleep_timer_hour">Oră</string>
     <string name="sleep_timer_minute">Minut</string>
-    <string name="sleep_timer_set_default">Setează ca implicit</string>
     <string name="player_canvas_desc">Redă videoclipurile Canvas de pe Spotify și YouTube în fundalul playerului extins, atunci când sunt disponibile. Utilizează mai mult spațiu de stocare și trafic de date mobile.</string>
     <string name="appearance_floating_bottom_nav">Bară de navigare flotantă</string>
     <string name="appearance_floating_bottom_nav_description">Afișează o bară flotantă deasupra zonei de navigare a sistemului. Aceasta include butoanele Acasă și Bibliotecă și un buton Căutare separat.</string>
@@ -2783,8 +2780,6 @@
     <string name="app_icon_haze_light">Ceață luminoasă</string>
     <string name="app_icon_leap_dark">Salt întunecat</string>
     <string name="app_icon_leap_light">Salt luminos</string>
-    <string name="app_icon_pride_aurora">Pride aurora</string>
-    <string name="app_icon_pride_spectrum">Pride spectrum</string>
     <string name="app_icon_zenith_dark">Zentih întunecat</string>
     <string name="app_icon_zenith_light">Zenith luminos</string>
     <string name="learn_more">Află mai multe</string>
@@ -2908,20 +2903,11 @@
     <string name="cast_listen_together_active">Încetează folosirea funcției Ascultați împreună înainte de a difuza.</string>
     <string name="cast_device_description_url">URL descriere dispozitiv</string>
     <string name="cast_device_description_url_hint">Folosește URL-ul descrierii dispozitivului HTTP al renderului cu adresa sa privată IPv4. Numele de gazdă nu sunt acceptate.</string>
-    <string name="sleep_timer_stop_playback">Oprește redarea</string>
-    <string name="sleep_timer_mode_in">în</string>
-    <string name="sleep_timer_mode_at">la</string>
     <string name="sleep_timer_end_of_playlist">La sfârșitul playlistului</string>
     <string name="sleep_timer_finish_song">Termină melodia curentă</string>
     <string name="sleep_timer_finish_song_description">Continuă redarea până când se termină ultima melodie</string>
     <string name="sleep_timer_fade">Estompează</string>
     <string name="sleep_timer_fade_description">Redu treptat volumul în ultimul minut</string>
-    <string name="sleep_timer_stops_at">Se oprește la %1$s</string>
-    <string name="sleep_timer_stops_in">În %1$s</string>
-    <string name="sleep_timer_stops_tomorrow_in">Mâine, în %1$s</string>
-    <string name="sleep_timer_stops_end_of_song">Se oprește când se termină această melodie</string>
-    <string name="sleep_timer_stops_end_of_playlist">Se oprește după ultima melodie din playlist</string>
-    <string name="sleep_timer_pick_duration">Alege o durată</string>
     <string name="sleep_timer_end_of_playlist_description">Temporizator de somn: sfârșitul playlistului</string>
     <string name="stopping_at_end_of_playlist">Se oprește la sfârșitul playlistului</string>
     <string name="clearing_search_history_progress">Se șterge istoricul căutărilor… Cereri de eliminare trimise către YouTube Music: %1$d</string>
