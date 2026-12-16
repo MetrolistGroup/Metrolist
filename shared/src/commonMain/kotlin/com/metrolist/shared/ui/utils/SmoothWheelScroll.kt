@@ -3,6 +3,7 @@ package com.metrolist.shared.ui.utils
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -72,11 +73,14 @@ fun Modifier.smoothWheelScroll(
     val step = LocalSmoothWheelStep.current ?: return this
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val layoutDirection = LocalLayoutDirection.current
+    val rtl = layoutDirection == LayoutDirection.Rtl
     val dispatcher = remember { NestedScrollDispatcher() }
     val connection = remember { object : NestedScrollConnection {} }
     val animator =
-        remember(state, scope, density, orientation) { WheelScrollAnimator(state, scope, density.density, dispatcher, orientation) }
+        remember(state, scope, density, orientation, layoutDirection) {
+            WheelScrollAnimator(state, scope, density.density, dispatcher, orientation, layoutDirection)
+        }
     return nestedScroll(connection, dispatcher)
         .pointerInput(animator, step, rtl) {
             awaitPointerEventScope {
@@ -160,7 +164,12 @@ private class WheelScrollAnimator(
     private val density: Float,
     private val dispatcher: NestedScrollDispatcher,
     private val orientation: Orientation,
+    layoutDirection: LayoutDirection,
 ) {
+    // Nested scroll uses physical motion, while scrollBy uses positive deltas for forward movement.
+    private val nestedScrollSign =
+        if (ScrollableDefaults.reverseDirection(layoutDirection, orientation, reverseScrolling = false)) -1f else 1f
+
     // Owned by the frame loop, so a notch arriving after the last frame starts a new animation.
     private var running = false
     private var generation = 0
@@ -215,9 +224,12 @@ private class WheelScrollAnimator(
         }
     }
 
-    private fun Float.toOffset(): Offset = if (orientation == Orientation.Vertical) Offset(0f, this) else Offset(this, 0f)
+    private fun Float.toOffset(): Offset {
+        val delta = this * nestedScrollSign
+        return if (orientation == Orientation.Vertical) Offset(0f, delta) else Offset(delta, 0f)
+    }
 
-    private fun Offset.toAxis(): Float = if (orientation == Orientation.Vertical) y else x
+    private fun Offset.toAxis(): Float = (if (orientation == Orientation.Vertical) y else x) * nestedScrollSign
 
     private fun valueAt(progress: Float): Float = initial + (target - initial) * easing.transform(progress)
 
