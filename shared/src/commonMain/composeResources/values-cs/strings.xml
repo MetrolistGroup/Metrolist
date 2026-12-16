@@ -1155,7 +1155,7 @@
     <string name="not_playing">Nehraje žádná skladba</string>
     <string name="tap_to_play">Klepněte pro otevření Metrolistu</string>
     <string name="widget_description">Widget hudebního přehrávače s ovládáním přehrávání</string>
-    <string name="turntable_widget_description">Widget kulatého obalu skladby s ovládáním přehrávaní</string>
+    <string name="turntable_widget_description">Widget s kulatým obalem skladby a ovládáním přehrávání</string>
     <string name="widget_music_player">Hudební přehrávač</string>
     <string name="widget_turntable">Gramofon</string>
     <string name="listen_together">Poslouchat společně</string>
@@ -1188,7 +1188,7 @@
     <string name="listen_together_blocked_users">Zablokovaní uživatelé</string>
     <plurals name="listen_together_blocked_users_count">
         <item quantity="one">%1$d uživatel zablokován</item>
-        <item quantity="few">%1$d uživatelé zablokování</item>
+        <item quantity="few">%1$d uživatelé zablokováni</item>
         <item quantity="many">%1$d uživatelů zablokováno</item>
         <item quantity="other">%1$d uživatelů zablokováno</item>
     </plurals>
@@ -1274,14 +1274,14 @@
     <string name="account_login_with_token_hint">Klepněte pro zobrazení nebo úpravu tokenů</string>
     <string name="account_downloading_update">Stahování verze %1$s</string>
     <string name="account_update_available">Verze %1$s je dostupná</string>
-    <string name="cd_playback_position">Pozice přehrávaní</string>
+    <string name="cd_playback_position">Pozice přehrávání</string>
     <string name="cd_account_menu">Menu účtu</string>
     <string name="playback_error">Chyba přehrávání</string>
     <string name="spotify_login_title">Přihlášení do Spotify</string>
     <string name="spotify_login_unavailable">Přihlášení do Spotify je nedostupné</string>
     <string name="spotify_webview_not_writable">Přihlášení do Spotify nelze spustit, protože do přihlašovacích dat prohlížeče WebView nelze zapisovat.</string>
     <string name="spotify_session_read_failed">Nepodařilo se načíst Spotify relaci.</string>
-    <string name="spotify_session_sign_in">Přihlašte se přes Spotify pro pokračování</string>
+    <string name="spotify_session_sign_in">Pokračujte přihlášením do Spotify</string>
     <string name="spotify_login_sign_in">Spotify přihlášení</string>
     <string name="spotify_login_ready">Připraveno k otevření přihlášení do Spotify.</string>
     <string name="spotify_login_waiting">Čekám na přihlášení do Spotify…</string>
@@ -1294,11 +1294,11 @@
     <string name="spotify_import_review">Kontrola (%1$d)</string>
     <string name="spotify_import_limit_warning">Importování ze Spotify je omezeno na prvních 5 000 položek v každém playlistu.</string>
     <string name="spotify_import_choose_destination">Vyberte cíl</string>
-    <string name="spotify_import_destination_description">Vytvořte synchronizovaný Youtube Music playlist nebo přidejte tyto skladby do některého, který můžete upravovat.</string>
-    <string name="spotify_import_create_new_playlist">Vytvořit nový Youtube Music playlist</string>
+    <string name="spotify_import_destination_description">Vytvořte playlist synchronizovaný s YouTube Music nebo přidejte tyto skladby do playlistu, který můžete upravovat.</string>
+    <string name="spotify_import_create_new_playlist">Vytvořit nový playlist na YouTube Music</string>
     <string name="spotify_import_existing_playlists">Existující playlisty</string>
-    <string name="spotify_import_loading_library">Načítaní vašich Spotify knihoven</string>
-    <string name="spotify_import_loading_playlists">Načítaní Spotify playlistu</string>
+    <string name="spotify_import_loading_library">Načítání vaší knihovny na Spotify</string>
+    <string name="spotify_import_loading_playlists">Načítání playlistů ze Spotify</string>
     <string name="spotify_import_error_no_playlists">Nebyly nalezeny žádné Spotify playlisty.</string>
     <string name="spotify_import_error_sign_in_failed">Přihlášení do Spotify selhalo.</string>
     <string name="spotify_import_error_load_playlists">Nepodařilo se načíst vybrané Spotify playlisty.</string>
@@ -1324,7 +1324,7 @@
     <string name="settings_layout_canvas">Plátno</string>
     <string name="settings_layout_stage">Scéna</string>
     <string name="settings_floating_search">Plovoucí vyhledávání</string>
-    <string name="settings_floating_search_description">Otevřít vyhledávaní ve vyskakovacím okně</string>
+    <string name="settings_floating_search_description">Otevřít vyhledávání ve vyskakovacím okně</string>
     <string name="settings_system_window_frame">Systémové rámečky okna</string>
     <string name="settings_system_window_frame_description">Používat systémové rámečky okna před vlastními dekoracemi. Vyžaduje restart.</string>
     <string name="settings_crop_album_art">Oříznout obal alba</string>
@@ -1624,14 +1624,14 @@
     <string name="shortcuts_playback">Přehrávání</string>
     <string name="shortcuts_music_video">Videoklip</string>
     <string name="shortcuts_navigation_interface">Navigace a rozhraní</string>
-    <string name="shortcut_seek_backward_forward">Posunout vpřed / vzad o 5 s</string>
+    <string name="shortcut_seek_backward_forward">Posunout vzad / vpřed o 5 s</string>
     <string name="shortcut_jump_percent" formatted="false">Přejít na 0% – 90%</string>
     <string name="shortcut_toggle_shuffle">Přepnout náhodné přehrávání</string>
     <string name="shortcut_cycle_repeat">Procházet režim opakování</string>
     <string name="shortcut_volume_up_down">Zvýšit / snížit hlasitost o 10 %</string>
     <string name="shortcut_volume_step">Zvýšit / snížit hlasitost o krok</string>
     <string name="shortcut_mute_unmute">Ztlumit / zrušit ztlumení</string>
-    <string name="shortcut_toggle_captions">Přepnout titulky</string>
+    <string name="shortcut_toggle_captions">Zapnout / vypnout titulky</string>
     <string name="show_queue">Zobrazit frontu</string>
     <string name="sleep_label">Časovač vypnutí</string>
     <string name="stopping_after_current_song">Zastavení po aktuální skladbě</string>
@@ -1730,7 +1730,7 @@
     <string name="save_podcast">Uložit podcast</string>
     <string name="show_interval_indicator">Zobrazit indikátor intervalu</string>
     <string name="show_lyrics">Zobrazit text skladby</string>
-    <string name="dislike_this_song_on_youtube_music">Označit tuto skladbu jako nelíbí se mi na Youtube Music</string>
+    <string name="dislike_this_song_on_youtube_music">Označit tuto skladbu na YouTube Music jako „Nelíbí se mi“</string>
     <string name="could_not_open_file_picker">Nepodařilo se otevřít výběr souboru: %1$s</string>
     <string name="amazon_music_login_failed">Přihlášení k Amazon Music selhalo</string>
     <string name="import_notifier_title">Importování playlistu</string>
@@ -1783,7 +1783,7 @@
     <string name="shortcut_toggle_video">Přepnout režim videa / prohlížeč</string>
     <string name="shortcut_toggle_fullscreen_video">Přepnout video na celou obrazovku</string>
     <string name="shortcut_developer_log">Prohlížeč vývojářských záznamů</string>
-    <string name="restore_replaces_data">Toto nahradí vaše stávající nastavení, údaje, účty a data v knihovně. Metrolist se restartuje automaticky.</string>
+    <string name="restore_replaces_data">Tím se nahradí vaše stávající nastavení, přihlašovací údaje, účty a data knihovny. Metrolist se automaticky restartuje.</string>
     <string name="discord_logged_in">Jste přihlášeni</string>
     <string name="lastfm_logged_in_as">Přihlášen jako %1$s</string>
     <string name="lastfm_scrobble_percentage">Procento: %1$d %2$s</string>
@@ -2374,7 +2374,7 @@
     <string name="listen_together_custom_server_name">Vlastní server</string>
     <string name="listen_together_custom_server_maintainer">Uživatel</string>
     <string name="listen_together_edit_server">Upravit podrobnosti serveru</string>
-    <string name="account_keyring_required">Metrolist potřebuje přístup k vaší systémové klíčence, aby mohla obnovit váš účet. Odemkněte klíčenku. Metrolist to zkusí znovu automaticky.</string>
+    <string name="account_keyring_required">Metrolist potřebuje k obnovení vašeho účtu přístup k systémové klíčence. Odemkněte klíčenku. Metrolist to zkusí znovu automaticky.</string>
     <string name="account_linux_keyring_required">Metrolist potřebuje pro obnovení vašeho účtu systémovou klíčenku. Nainstalujte balíček libsecret-tools nebo balíček vaší distribuce, který poskytuje nástroj secret-tool, a ujistěte se, že je klíčenka spuštěná a odemčená. Metrolist to zkusí znovu automaticky.</string>
     <string name="spotify_import_create_new_local_playlist">Vytvořit nový lokální playlist</string>
     <string name="switch_to_audio">Přepnout na zvuk</string>
