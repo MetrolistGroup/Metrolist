@@ -115,6 +115,16 @@ class LegacySettingsMigrationTest {
     }
 
     @Test
+    fun changingAudioFocusLeavesPortableBackupsCompatibleWithOlderReaders() {
+        val settings = Settings(MapSettings())
+        val original = settings.exportBackupSettings()
+        settings.playAlongsideOtherApps = true
+        assertEquals(original, settings.exportBackupSettings())
+        settings.playAlongsideOtherApps = false
+        assertEquals(original, settings.exportBackupSettings())
+    }
+
+    @Test
     fun rollbackKeepsTheExactLocaleAndSessionSnapshot() {
         val backing = MapSettings()
         val settings = Settings(backing)
