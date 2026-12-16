@@ -5,6 +5,14 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import com.metrolist.shared.generated.resources.streak_days_unit
 import com.metrolist.shared.generated.resources.streak_recover_button
 import com.metrolist.shared.generated.resources.streak_recover_desc
@@ -62,6 +70,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -154,6 +164,10 @@ import java.io.File
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.format.TextStyle as JavaTextStyle
+import java.time.temporal.TemporalAdjusters
+import java.time.temporal.WeekFields
+import java.util.Locale
 
 private const val HISTORY_SCAN_LIMIT = 10000
 private const val RECENT_SONG_COUNT = 10
@@ -181,6 +195,11 @@ fun ProfileScreen(
             computeStreaks(history.map { it.playedAt }, recoveries.flatMapTo(mutableSetOf()) { it.restored })
         }
     val recovery = remember(history, recoveries) { computeStreakRecovery(history, recoveries) }
+    val listenedDays: Set<LocalDate> =
+        remember(history, recoveries) {
+            history.filter { it.playedAt > 0L }.mapTo(mutableSetOf()) { it.localDate() } +
+                recoveries.flatMap { it.restored }
+        }
     val stats = remember(history) { computeStats(history) }
     var showStreak by remember { mutableStateOf(false) }
     var period by remember { mutableStateOf(ProfilePeriod.MONTH) }
@@ -258,35 +277,41 @@ fun ProfileScreen(
         item {
             Column(modifier = Modifier.padding(horizontal = 20.dp)) {
                 Spacer(Modifier.height(8.dp))
-                Text(
-                    text = name,
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Spacer(Modifier.height(6.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = name,
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    StreakChip(streak = streak, onClick = { showStreak = true })
+                }
+                Spacer(Modifier.height(4.dp))
                 Text(
                     text = bio,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                Spacer(Modifier.height(20.dp))
+                SectionTitle(favoriteTitle)
+                Spacer(Modifier.height(8.dp))
+                FavoriteSongCard(
+                    hasSong = favoriteId.isNotBlank(),
+                    title = Settings.shared.profileFavoriteSongTitle,
+                    artists = Settings.shared.profileFavoriteSongArtists,
+                    thumbnail = Settings.shared.profileFavoriteSongThumbnail,
+                    onClick = {
+                        if (favoriteId.isBlank()) {
+                            showPicker = true
+                        } else {
+                            playSongs(listOf(favoriteSongItem()), 0, favoriteTitle)
+                        }
+                    },
+                )
                 Spacer(Modifier.height(16.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    StatCard(
-                        modifier = Modifier.weight(1f),
-                        label = stringResource(Res.string.profile_streak),
-                        value = "\uD83D\uDD25 " + pluralStringResource(Res.plurals.profile_streak_days, streak.current, streak.current),
-                        onClick = { showStreak = true },
-                    )
-                    StatCard(
-                        modifier = Modifier.weight(1f),
-                        label = stringResource(Res.string.profile_best_streak),
-                        value = pluralStringResource(Res.plurals.profile_streak_days, streak.longest, streak.longest),
-                        onClick = onNavigateToStats,
-                    )
-                }
-                Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     StatCard(
                         modifier = Modifier.weight(1f),
@@ -306,27 +331,15 @@ fun ProfileScreen(
                         onClick = onNavigateToStats,
                     )
                 }
-                if (stats.topArtist.isNotBlank()) {
-                    Spacer(Modifier.height(12.dp))
-                    StatCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        label = stringResource(Res.string.profile_stat_top_artist),
-                        value = stats.topArtist,
-                        onClick = onNavigateToStats,
-                    )
-                }
                 Spacer(Modifier.height(24.dp))
                 PeriodChips(selected = period, onSelect = { period = it })
                 Spacer(Modifier.height(16.dp))
                 SectionTitle(stringResource(Res.string.profile_top_artists))
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(16.dp))
                 if (topArtists.isEmpty()) {
                     EmptyHint(stringResource(Res.string.profile_top_empty))
                 } else {
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        topArtists.forEach { artist -> TopArtistCell(artist, Modifier.weight(1f)) }
-                        repeat(3 - topArtists.size) { Spacer(Modifier.weight(1f)) }
-                    }
+                    TopArtistsPodium(topArtists)
                 }
                 Spacer(Modifier.height(24.dp))
                 SectionTitle(stringResource(Res.string.profile_top_songs))
@@ -334,24 +347,8 @@ fun ProfileScreen(
                 if (topSongs.isEmpty()) {
                     EmptyHint(stringResource(Res.string.profile_top_empty))
                 } else {
-                    topSongs.forEachIndexed { index, song -> TopSongRow(rank = index + 1, song = song) }
+                    TopSongsList(topSongs)
                 }
-                Spacer(Modifier.height(24.dp))
-                SectionTitle(favoriteTitle)
-                Spacer(Modifier.height(8.dp))
-                FavoriteSongCard(
-                    hasSong = favoriteId.isNotBlank(),
-                    title = Settings.shared.profileFavoriteSongTitle,
-                    artists = Settings.shared.profileFavoriteSongArtists,
-                    thumbnail = Settings.shared.profileFavoriteSongThumbnail,
-                    onClick = {
-                        if (favoriteId.isBlank()) {
-                            showPicker = true
-                        } else {
-                            playSongs(listOf(favoriteSongItem()), 0, favoriteTitle)
-                        }
-                    },
-                )
                 Spacer(Modifier.height(20.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -375,14 +372,21 @@ fun ProfileScreen(
                 )
             }
         } else {
-            items(topRecent, key = { it.songId }) { entry ->
-                SongRow(
-                    entry = entry,
-                    onClick = {
-                        val songs = topRecent.map { it.toSongItem() }
-                        playSongs(songs, topRecent.indexOf(entry), recentTitle)
-                    },
-                )
+            item {
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 20.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    items(topRecent, key = { it.songId }) { entry ->
+                        RecentSongCard(
+                            entry = entry,
+                            onClick = {
+                                val songs = topRecent.map { it.toSongItem() }
+                                playSongs(songs, topRecent.indexOf(entry), recentTitle)
+                            },
+                        )
+                    }
+                }
             }
         }
     }
@@ -396,6 +400,7 @@ fun ProfileScreen(
     if (showStreak) {
         StreakSheet(
             streak = streak,
+            playedDays = listenedDays,
             recovery = recovery,
             onRecover = {
                 recoveries = recoveries + StreakRecovery(LocalDate.now(), recovery.missedDays)
@@ -511,19 +516,12 @@ private fun ProfileHeader(
             }
         }
         if (mood.isNotBlank()) {
-            Text(
+            MoodBubble(
                 text = mood,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Medium,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
                 modifier =
                     Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(end = 16.dp, bottom = 4.dp)
-                        .widthIn(max = 200.dp)
-                        .iosMaterial(RoundedCornerShape(20.dp))
-                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                        .align(Alignment.BottomStart)
+                        .padding(start = 20.dp + avatarSize - 14.dp, bottom = avatarSize - 6.dp),
             )
         }
         Box(
@@ -632,22 +630,187 @@ private fun EmptyHint(text: String) {
 }
 
 @Composable
-private fun TopArtistCell(
+private fun StreakChip(
+    streak: ListeningStreak,
+    onClick: () -> Unit,
+) {
+    val tier = FlameTier.forStreak(streak.current)
+    val next = FlameTier.nextAfter(streak.current)
+    val shown = tier ?: FlameTier.CANDLE
+    val transition = rememberInfiniteTransition(label = "flame")
+    val stretch by transition.animateFloat(
+        initialValue = 0.9f,
+        targetValue = 1.08f,
+        animationSpec = infiniteRepeatable(tween(650, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "flameStretch",
+    )
+    val sway by transition.animateFloat(
+        initialValue = -4f,
+        targetValue = 4f,
+        animationSpec = infiniteRepeatable(tween(900, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "flameSway",
+    )
+    val active = tier != null
+    Row(
+        modifier =
+            Modifier
+                .iosMaterial(CircleShape)
+                .clickable(onClick = onClick)
+                .padding(start = 10.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        FlameIcon(
+            top = shown.top,
+            bottom = shown.bottom,
+            modifier =
+                Modifier
+                    .size(width = 16.dp, height = 20.dp)
+                    .alpha(if (active) 1f else 0.4f)
+                    .graphicsLayer {
+                        if (active) {
+                            transformOrigin = TransformOrigin(0.5f, 1f)
+                            scaleY = stretch
+                            scaleX = 2f - stretch
+                            rotationZ = sway
+                        }
+                    },
+        )
+        Spacer(Modifier.width(6.dp))
+        Column {
+            Text(
+                text = if (next != null) "${streak.current}/${next.days}" else streak.current.toString(),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+            )
+            if (next != null) {
+                val base = tier?.days ?: 0
+                val fraction = ((streak.current - base).toFloat() / (next.days - base).coerceAtLeast(1)).coerceIn(0f, 1f)
+                Spacer(Modifier.height(3.dp))
+                Box(
+                    modifier =
+                        Modifier
+                            .width(34.dp)
+                            .height(3.dp)
+                            .clip(CircleShape)
+                            .background(Color.White.copy(alpha = 0.18f)),
+                ) {
+                    Box(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth(fraction)
+                                .height(3.dp)
+                                .clip(CircleShape)
+                                .background(next.top),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MoodBubble(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier, horizontalAlignment = Alignment.Start) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier =
+                Modifier
+                    .widthIn(max = 200.dp)
+                    .iosMaterial(RoundedCornerShape(20.dp))
+                    .padding(horizontal = 14.dp, vertical = 9.dp),
+        )
+        // thought-bubble tail, like Instagram notes
+        Box(modifier = Modifier.padding(start = 4.dp, top = 2.dp).size(10.dp).iosMaterial(CircleShape))
+        Box(modifier = Modifier.padding(start = 0.dp, top = 1.dp).size(6.dp).iosMaterial(CircleShape))
+    }
+}
+
+private val PodiumGold = Color(0xFFFFD54F)
+private val PodiumSilver = Color(0xFFCFD8DC)
+private val PodiumBronze = Color(0xFFD9915B)
+
+@Composable
+private fun TopArtistsPodium(artists: List<RankedItem>) {
+    // visual order: 2nd, 1st, 3rd so the winner sits in the middle
+    val order = listOf(1, 0, 2)
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.Bottom,
+    ) {
+        order.forEach { rankIndex ->
+            val artist = artists.getOrNull(rankIndex)
+            if (artist == null) {
+                Spacer(Modifier.weight(1f))
+            } else {
+                PodiumArtist(rank = rankIndex + 1, artist = artist, modifier = Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun PodiumArtist(
+    rank: Int,
     artist: RankedItem,
     modifier: Modifier = Modifier,
 ) {
+    val first = rank == 1
+    val avatar = if (first) 104.dp else 80.dp
+    val ring =
+        when (rank) {
+            1 -> PodiumGold
+            2 -> PodiumSilver
+            else -> PodiumBronze
+        }
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(
-            modifier = Modifier.fillMaxWidth().aspectRatio(1f).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant),
-        ) {
-            if (artist.thumbnail != null) {
-                AsyncImage(model = artist.thumbnail, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        if (first) {
+            Text(text = "\uD83D\uDC51", fontSize = 22.sp)
+            Spacer(Modifier.height(2.dp))
+        }
+        Box(contentAlignment = Alignment.BottomCenter) {
+            Box(
+                modifier =
+                    Modifier
+                        .size(avatar)
+                        .border(if (first) 3.dp else 2.dp, ring, CircleShape)
+                        .padding(4.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceVariant),
+            ) {
+                if (artist.thumbnail != null) {
+                    AsyncImage(model = artist.thumbnail, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                }
+            }
+            Box(
+                modifier =
+                    Modifier
+                        .offset(y = 10.dp)
+                        .size(if (first) 26.dp else 22.dp)
+                        .clip(CircleShape)
+                        .background(ring),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = rank.toString(),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF1C1C1E),
+                )
             }
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(16.dp))
         Text(
             text = artist.title,
-            style = MaterialTheme.typography.bodyMedium,
+            style = if (first) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -700,6 +863,7 @@ private fun TopSongRow(
 @Composable
 private fun StreakSheet(
     streak: ListeningStreak,
+    playedDays: Set<LocalDate>,
     recovery: StreakRecoveryState,
     onRecover: () -> Unit,
     onDismiss: () -> Unit,
@@ -747,6 +911,8 @@ private fun StreakSheet(
                 StreakRecoveryCard(recovery = recovery, onRecover = onRecover)
                 Spacer(Modifier.height(20.dp))
             }
+            WeekStrip(playedDays)
+            Spacer(Modifier.height(20.dp))
             if (next != null) {
                 val base = current?.days ?: 0
                 val fraction = ((streak.current - base).toFloat() / (next.days - base).coerceAtLeast(1)).coerceIn(0f, 1f)
@@ -762,6 +928,20 @@ private fun StreakSheet(
                     color = next.top,
                     trackColor = Color.White.copy(alpha = 0.12f),
                 )
+                Spacer(Modifier.height(6.dp))
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(
+                        text = if (current != null) stringResource(current.nameRes) else "0",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = stringResource(next.nameRes),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = next.top,
+                    )
+                }
             } else {
                 Text(
                     text = stringResource(Res.string.streak_top_level),
@@ -987,34 +1167,140 @@ private fun Artwork(
 }
 
 @Composable
-private fun SongRow(
+private fun RecentSongCard(
     entry: HistoryEntry,
     onClick: () -> Unit,
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    Column(
+        modifier = Modifier.width(124.dp).clip(RoundedCornerShape(14.dp)).clickable(onClick = onClick),
     ) {
-        Artwork(url = entry.thumbnailUrl, size = 48.dp)
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = entry.title,
-                style = MaterialTheme.typography.bodyLarge,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = entry.artists,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+        Box(modifier = Modifier.size(124.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceVariant)) {
+            if (entry.thumbnailUrl != null) {
+                AsyncImage(
+                    model = entry.thumbnailUrl,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            } else {
+                Icon(
+                    MetrolistIcons.Outlined.MusicNote,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.align(Alignment.Center),
+                )
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = entry.title,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = entry.artists,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun TopSongsList(songs: List<RankedItem>) {
+    val first = songs.first()
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().iosMaterial(RoundedCornerShape(24.dp)).padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Artwork(url = first.thumbnail, size = 88.dp)
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = "#1",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF1C1C1E),
+                    modifier = Modifier.clip(CircleShape).background(PodiumGold).padding(horizontal = 10.dp, vertical = 2.dp),
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = first.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = first.subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = stringResource(Res.string.profile_plays_count, first.plays),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        if (songs.size > 1) {
+            Column(
+                modifier = Modifier.fillMaxWidth().iosMaterial(RoundedCornerShape(20.dp)).padding(horizontal = 14.dp, vertical = 6.dp),
+            ) {
+                songs.drop(1).forEachIndexed { index, song -> TopSongRow(rank = index + 2, song = song) }
+            }
         }
     }
 }
 
+@Composable
+private fun WeekStrip(playedDays: Set<LocalDate>) {
+    val today = LocalDate.now()
+    val firstDay = WeekFields.of(Locale.getDefault()).firstDayOfWeek
+    val start = today.with(TemporalAdjusters.previousOrSame(firstDay))
+    Row(
+        modifier = Modifier.fillMaxWidth().iosMaterial(RoundedCornerShape(20.dp)).padding(vertical = 14.dp, horizontal = 8.dp),
+        horizontalArrangement = Arrangement.SpaceEvenly,
+    ) {
+        for (i in 0..6) {
+            val day = start.plusDays(i.toLong())
+            val played = day in playedDays
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = day.dayOfWeek.getDisplayName(JavaTextStyle.NARROW, Locale.getDefault()),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(6.dp))
+                Box(
+                    modifier =
+                        Modifier
+                            .size(32.dp)
+                            .clip(CircleShape)
+                            .background(Color.White.copy(alpha = if (played) 0.16f else 0.07f))
+                            .then(if (day == today) Modifier.border(1.5.dp, Color.White.copy(alpha = 0.8f), CircleShape) else Modifier),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (played) {
+                        FlameIcon(
+                            top = Color(0xFFFFC107),
+                            bottom = Color(0xFFFF8F00),
+                            modifier = Modifier.size(width = 14.dp, height = 18.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun EditProfileDialog(
     onDismiss: () -> Unit,
@@ -1026,87 +1312,102 @@ private fun EditProfileDialog(
     var bio by remember { mutableStateOf(Settings.shared.profileBio) }
     var mood by remember { mutableStateOf(Settings.shared.profileMood) }
     var playOnOpen by remember { mutableStateOf(Settings.shared.profilePlayFavoriteOnOpen) }
-    AlertDialog(
+    ModalBottomSheet(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.profile_edit)) },
-        text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it.take(40) },
-                    label = { Text(stringResource(Res.string.profile_display_name)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                OutlinedTextField(
-                    value = bio,
-                    onValueChange = { bio = it.take(160) },
-                    label = { Text(stringResource(Res.string.profile_bio)) },
-                    minLines = 2,
-                    maxLines = 4,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                OutlinedTextField(
-                    value = mood,
-                    onValueChange = { mood = it.take(50) },
-                    label = { Text(stringResource(Res.string.profile_mood)) },
-                    placeholder = { Text(stringResource(Res.string.profile_mood_placeholder)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                OutlinedButton(onClick = onPickAvatar, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(Res.string.profile_change_photo))
-                }
-                OutlinedButton(onClick = onPickBanner, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(Res.string.profile_change_banner))
-                }
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = Color(0xFF1C1C1E),
+    ) {
+        Column(
+            modifier =
+                Modifier
+                    .imePadding()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                text = stringResource(Res.string.profile_edit),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+            )
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it.take(40) },
+                label = { Text(stringResource(Res.string.profile_display_name)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            OutlinedTextField(
+                value = bio,
+                onValueChange = { bio = it.take(160) },
+                label = { Text(stringResource(Res.string.profile_bio)) },
+                minLines = 2,
+                maxLines = 4,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            OutlinedTextField(
+                value = mood,
+                onValueChange = { mood = it.take(50) },
+                label = { Text(stringResource(Res.string.profile_mood)) },
+                placeholder = { Text(stringResource(Res.string.profile_mood_placeholder)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            OutlinedButton(onClick = onPickAvatar, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(Res.string.profile_change_photo))
+            }
+            OutlinedButton(onClick = onPickBanner, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(Res.string.profile_change_banner))
+            }
+            Text(
+                text = stringResource(Res.string.profile_banner_drag_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            OutlinedButton(onClick = onPickFavorite, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(Res.string.profile_pick_favorite))
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = stringResource(Res.string.profile_banner_drag_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    text = stringResource(Res.string.profile_play_favorite_on_open),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f),
                 )
-                OutlinedButton(onClick = onPickFavorite, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(Res.string.profile_pick_favorite))
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = stringResource(Res.string.profile_play_favorite_on_open),
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Switch(checked = playOnOpen, onCheckedChange = { playOnOpen = it })
-                }
-                if (Settings.shared.profileBannerPath.isNotBlank() || Settings.shared.profileAvatarPath.isNotBlank()) {
-                    TextButton(
-                        onClick = {
-                            deleteProfileFile(Settings.shared.profileBannerPath)
-                            deleteProfileFile(Settings.shared.profileAvatarPath)
-                            Settings.shared.profileBannerPath = ""
-                            Settings.shared.profileAvatarPath = ""
-                        },
-                    ) {
-                        Text(stringResource(Res.string.remove))
-                    }
+                Switch(checked = playOnOpen, onCheckedChange = { playOnOpen = it })
+            }
+            if (Settings.shared.profileBannerPath.isNotBlank() || Settings.shared.profileAvatarPath.isNotBlank()) {
+                TextButton(
+                    onClick = {
+                        deleteProfileFile(Settings.shared.profileBannerPath)
+                        deleteProfileFile(Settings.shared.profileAvatarPath)
+                        Settings.shared.profileBannerPath = ""
+                        Settings.shared.profileAvatarPath = ""
+                    },
+                ) {
+                    Text(stringResource(Res.string.remove))
                 }
             }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    Settings.shared.profileName = name.trim()
-                    Settings.shared.profileBio = bio.trim()
-                    Settings.shared.profileMood = mood.trim()
-                    Settings.shared.profilePlayFavoriteOnOpen = playOnOpen
-                    onDismiss()
-                },
-            ) { Text(stringResource(Res.string.save)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) } },
-    )
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
+                    Text(stringResource(Res.string.cancel))
+                }
+                Button(
+                    onClick = {
+                        Settings.shared.profileName = name.trim()
+                        Settings.shared.profileBio = bio.trim()
+                        Settings.shared.profileMood = mood.trim()
+                        Settings.shared.profilePlayFavoriteOnOpen = playOnOpen
+                        onDismiss()
+                    },
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text(stringResource(Res.string.save))
+                }
+            }
+        }
+    }
 }
 
 private data class PickerSong(
