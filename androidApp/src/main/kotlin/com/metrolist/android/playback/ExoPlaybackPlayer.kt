@@ -3823,12 +3823,7 @@ class ExoPlaybackPlayer(
         error: Throwable,
         activeOutputFailure: Boolean = true,
     ) {
-        if (offloadRequested() && (error as? PlaybackException)?.errorCode in
-            setOf(
-                PlaybackException.ERROR_CODE_AUDIO_TRACK_INIT_FAILED,
-                PlaybackException.ERROR_CODE_AUDIO_TRACK_WRITE_FAILED,
-            )
-        ) {
+        if (offloadRequested() && isOffloadOutputFailure(error, silenceSupport[exo]?.lastOutputOffloaded == true)) {
             markOffloadFailed(activeOutputFailure)
             updateOffloadPreferences(exo)
             nextPlayer?.let { updateOffloadPreferences(it) }
@@ -4795,6 +4790,19 @@ private fun Throwable.stuckPlayerCause(): StuckPlayerException? =
     generateSequence(this) { it.cause?.takeUnless { cause -> cause === it } }
         .filterIsInstance<StuckPlayerException>()
         .firstOrNull()
+
+private fun isOffloadOutputFailure(
+    error: Throwable,
+    outputOffloaded: Boolean,
+): Boolean =
+    when ((error as? PlaybackException)?.errorCode) {
+        PlaybackException.ERROR_CODE_AUDIO_TRACK_INIT_FAILED,
+        PlaybackException.ERROR_CODE_AUDIO_TRACK_WRITE_FAILED,
+        -> true
+
+        // An offloaded track that never advances trips Media3's stuck detector before the progress watchdog.
+        else -> outputOffloaded && error.stuckPlayerCause()?.stuckType == StuckPlayerException.STUCK_PLAYING_NO_PROGRESS
+    }
 
 internal fun shouldCompleteStuckPlayback(
     error: Throwable,
