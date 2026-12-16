@@ -63,10 +63,6 @@ The following audit covers API 29 and 30. A missing or failed artwork request st
 
 The background-style settings still select solid, gradient or blurred artwork. Expressive style still uses its own Material container. Lyrics progressive blur retains its existing setting and API 31+ behavior.
 
-History checks found the current fallback and radius buckets in the v14 import, `6f7351ca5`. Earlier Android blur fixes include `e9118160f` for rendering cost, `cf18e4b0c` for removing extra previous-background layers, `e3909bded` for smooth background transitions and `a197ca57c` for miniplayer foreground colors. This change preserves the full player's artwork handoff, scrims, foreground colors, swipe springs, press scaling and sheet morphing. This fix adds a fade to the legacy replacements for Coil's artwork fade and leaves the full player's existing track crossfade in place.
-
-Verify on API 29 and Android 12 or newer. Check standard and modern miniplayers in blurred, gradient and solid modes; Expressive must keep its solid container. Skip tracks rapidly, revisit tracks, expand and collapse the player, drag and reverse the sheet, pause and resume, rotate, and return from the background. Check the lyrics background, fullscreen artwork and video backdrop, artist photos and search top-result cards. Use square, portrait, landscape, transparent, missing and failed artwork in light and dark themes. Watch for sharp flashes, stale covers, blank backgrounds, edge seams and lost fades. Confirm settings persist, reduced motion still applies, and low-end API 29 devices remain responsive during skips and sheet motion. On API 31 and 32 compare native blur; on API 33 or newer also compare shader backgrounds, liquid motion, queue edges and lyrics progressive-blur toggles.
-
 ## Desktop artwork blur
 
 `ArtworkBlur.desktop.kt` keeps one viewport-sized raster snapshot per drawing node for expanded-player, lyrics-drawer and mini-player artwork blurs. A 1080 by 720 RGBA snapshot uses about 3 MB; a 4K snapshot about 32 MiB. Artwork, painter animation, crossfade, size, density and theme changes redraw the snapshot. Other redraws reuse it. Replacing the snapshot or detaching the node releases the previous image. The first blur and each invalidation still pay the full rasterization cost.
@@ -105,7 +101,7 @@ The portrait player's canvas controls fade and expand or shrink. Its queue toolb
 
 Player expansion clips both content layers to the moving container. Check reversing expansion and collapse, short drags and navigation insets. DEFAULT seek sliders must follow the [agent rule](../AGENTS.md#implementation-rules).
 
-Animated artwork and lyrics run only while their content is visible. Hidden players must release frame work while keeping playback. Check resumption at the current position after backgrounding, minimizing or switching workspaces. Hyprland window handling is in [desktop rendering](desktop.md#hyprland-rendering).
+Animated artwork and lyrics run only while their content is visible. Hidden players must release frame work while keeping playback. Check resumption at the current position after backgrounding, minimizing or switching workspaces. Hyprland window handling is in [desktop rendering](desktop.md#implementation-notes).
 
 Desktop seek bars update their progress value once per pixel of travel, based on duration, measured width and playback speed, within 16 to 250 ms. Time labels read the same clock as the seek bar and update when the displayed second changes, so a label change shares a repaint with a progress step. WAVY and SQUIGGLY tracks keep their playing animation; lyrics have their own frame rate. Bottom-bar titles and artists scroll once per track, like the mobile mini-players; the expanded player title scrolls continuously. Android and desktop marquees move in whole pixels at most 30 times a second on the playback animation clock, and stop while the window is hidden. Each step records the text into one layer, draws it twice and repaints the whole window.
 
@@ -155,11 +151,7 @@ The full-screen artwork style also applies to audio tracks in immersive landscap
 
 Current-song rows use a pill container, scalloped artwork and matching content colors. Color transitions run in both directions. Preserve playing/paused accessibility descriptions without a repeating list animation.
 
-## Verification
-
-Run affected [platform checks](checks.md#platform-checks). Native checks must verify taps, keyboard actions, dismissal and rendering.
-
-Native checks must cover interrupted motion, missing and portrait artwork, theme changes, reduced motion, large fonts and accessibility. Compare CPU/GPU use when changing shaders, blur or visibility work. Backend tests do not establish rendering or power behavior.
+## Contrast
 
 Light-theme Liquid backgrounds use a white wash with dark controls. Fullscreen video backdrops retain light controls. Lyrics use the same foreground polarity for blending and contrast scrims; additive blending applies only to light text.
 

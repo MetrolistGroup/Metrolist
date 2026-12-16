@@ -33,9 +33,3 @@ Android Bluetooth recovery observes the actual AudioTrack route and available ou
 ## Meter
 
 The shared 18-band meter captures PCM only while the MetroEQ page is visible. Analysis runs outside the audio callback. Hiding the page or its window stops capture and analysis and clears display state. While paused, levels decay to zero and the update loop stops. Playback and visibility changes restart updates immediately. Preserve stereo energy when combining channels.
-
-## Verification
-
-Run affected [platform checks](checks.md#platform-checks). Check audible output on each affected route with effects on and off, speed/pitch changes, silence skipping, crossfade and interruption. iOS HLS needs a separate check for its unavailable-processing state. Backend tests cannot verify offload, Bluetooth output or tap installation on devices.
-
-On a Pixel, enable a noticeable system equalizer preset and change tracks manually and at EOF, with crossfade on and off and with video playback enabled. The effect should remain active without reopening its panel. While an offload-compatible track plays, queue a video and confirm the effect stays active before the boundary and the video starts when playback advances. With a PCM video preload ready, disable software effects and confirm the primary stays on PCM until the preload releases. On Xiaomi with HyperOS, leave a crossfade or video preload waiting in the background for more than a minute and confirm the current track keeps playing. Cancel a silent preload on either device and confirm the current effects session stays open.

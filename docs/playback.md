@@ -92,11 +92,7 @@ DLNA and Sonos load media with full DIDL-Lite metadata, then minimal metadata, t
 
 Desktop cast discovery runs only while the device picker and its window are visible, including workspace and minimized state. Hiding or closing the picker stops discovery; showing it again starts a fresh pass. Explicit discovery calls remain available. Android's picker retains its lifecycle-based discovery control.
 
-## Verification
-
-Run affected [platform checks](checks.md#platform-checks). Check both error-setting values, repeat modes, pause, local audio, synchronized playback and retry. For timers, check cancellation, unknown duration, crossfade and background/suspend behavior on each affected platform.
-
-For network monitoring, switch Wi-Fi, VPN routes and JVM proxies during playback and while hidden and idle. On Google Cast and DLNA/Sonos receivers, pause and resume with the TV remote, change volume locally and externally, seek, skip tracks, reach EOF and disconnect the receiver while playing and paused. Confirm playback position advances between Cast status messages. Keep the desktop picker open while hiding, minimizing and restoring its window; discovery must stop and restart without interrupting playback.
+## Receivers and radio
 
 FCast v3 subscribes to media-end events and matches their media URL to the loaded item before advancing the queue. Older receivers retain playback-update completion detection. Stop keeps late playback updates from reactivating the item; Play reloads stopped media at the latest requested seek position. Verify end-to-next, Stop then Play, and seeking before replay on a receiver.
 
