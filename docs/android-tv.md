@@ -2,6 +2,21 @@
 
 `TvActivity` hosts a view-based Android TV interface built from XML layouts and fragments instead of the shared Compose screens. It lives in `androidApp/src/main/kotlin/com/metrolist/android/ui/tv/`, and its `tv_*` resources are in `androidApp/src/main/res/`. The Compose TV behavior behind `LocalIsTv` is unchanged and remains the launcher target. No `LEANBACK_LAUNCHER` alias points at `TvActivity` until its screens are complete.
 
+## Startup
+
+`TvActivity` follows the same entry path as `MainActivity` (see [Android startup](android-startup.md) and [crash recovery](crash-recovery.md)):
+
+- `attachBaseContext` wraps the locale through `App.recovery`.
+- A loading view shows until `App.startup` finishes. During a backup restore it shows the restore message, and the activity recreates itself when startup completes.
+- A pending crash report is handed to `CrashActivity` once the window has focus, and a startup failure is captured by `App.recovery`.
+- Fragments are created only after startup. The activity drops the framework's saved fragment state so a recreated activity cannot build screens, and read the database, before then. It keeps its own selected tab and incoming intent.
+- The Discord callback is consumed, Device Connect is restored and an incoming video is resolved and prefetched as in `MainActivity`.
+- Without completed onboarding the tab strip stays hidden. The content region, session restore and playback binding start once onboarding is done.
+
+The overlay container (`tv_overlay`) holds full-screen flows. While it is visible the tab strip is `GONE`, so it cannot take focus, and Back closes the overlay.
+
+Incoming intents are handled for playing a video or a search, voice search, login and update details. Other destinations (albums, artists, library, settings, backup restore and so on) are dropped until TV has screens for them.
+
 ## Navigation
 
 A top tab strip (`TvTopTabStrip`) replaces the navigation rail and bottom bar. Left and right move between tabs, Center selects one, and the first and last tab keep focus inside the strip. Back moves focus from the content to the strip, and Back on the strip finishes the activity.
@@ -36,3 +51,17 @@ To add a screen, create a `Fragment`, place a `TvShelfView` in its layout, map y
 Item menus are not available on TV yet. The existing menus depend on composition locals that only `MetrolistApp` provides, and hosting them in a dialog could not be checked without a device. `TvShelfView.onCardMenu` is ready for them.
 
 `TvActivity` applies the content region, restores the account session and binds the playback service, as `MainActivity` does for the phone UI.
+
+## Onboarding
+
+`TvOnboardingFragment` runs the phone's steps with XML views: welcome, library migration (when a legacy installation exists), crash reports, notifications and finish. It uses `LegacyInstallMigration` and `App.completeOnboarding`, and `TvOnboardingViewModel` keeps the page across configuration changes. Every action is a focusable button, and the first one has focus on each page. Back goes to the previous page, and Back on the first page leaves the app. Finish offers Log in, which opens the login screen after onboarding.
+
+The language/lyrics and playback pages are not shown, because they are Compose settings pages that cannot be checked without a device. The defaults apply until TV has a Settings screen. There is no Restore from backup action on TV, because the restore screen needs a system file picker that most TV devices lack.
+
+## Login
+
+`TvLoginFragment` hosts the phone's `LoginScreen` and `TokenLoginScreen` in a `ComposeView` with `LocalIsTv` set. No new flow was added. `LoginScreen` shows its TV warning first, then the Google sign-in WebView, and the warning offers token login. D-pad navigation of Google's pages cannot be guaranteed and was not tried on a device: a keyboard or mouse may be needed for some fields, and token login is the fallback. After a successful login the fragment restarts `TvActivity` in a new task so every screen reads the new account. `LoginScreen` gained an optional `onLoginCompleted` parameter for this; without it, it still relaunches the launcher activity.
+
+## Update and error prompts
+
+`TvUpdatePrompts` shows the startup update check as framework dialogs, so every button is focusable and the first one has focus. It follows `AppUpdateManager.state` through download, install and failures (Retry or Cancel). The hourly re-check and the release notes after an update are not part of the TV host yet.

@@ -202,6 +202,7 @@ fun LoginScreen(
     onNavigateBack: () -> Unit,
     onNavigateToTokenLogin: () -> Unit,
     isSwitchingChannel: Boolean = false,
+    onLoginCompleted: (() -> Unit)? = null,
 ) {
     BlockScreenshots()
 
@@ -292,6 +293,8 @@ fun LoginScreen(
 
             if (isSwitchingChannel) {
                 onNavigateBack()
+            } else if (onLoginCompleted != null) {
+                onLoginCompleted()
             } else {
                 context.packageManager
                     .getLaunchIntentForPackage(context.packageName)
