@@ -60,8 +60,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerIcon
@@ -74,6 +78,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -90,6 +95,7 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.close_video_fullscreen
 import com.metrolist.shared.generated.resources.copy_debug_info
 import com.metrolist.shared.generated.resources.copy_url_at_current_time
+import com.metrolist.shared.generated.resources.lyrics_overlay_on_video
 import com.metrolist.shared.generated.resources.next
 import com.metrolist.shared.generated.resources.pause
 import com.metrolist.shared.generated.resources.play
@@ -97,6 +103,7 @@ import com.metrolist.shared.generated.resources.previous
 import com.metrolist.shared.generated.resources.stats_for_nerds
 import com.metrolist.shared.generated.resources.switch_to_audio
 import com.metrolist.shared.generated.resources.thumbnail
+import com.metrolist.shared.model.LyricsProvider
 import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.model.isLive
 import com.metrolist.shared.model.previewThumbnailUrl
@@ -186,9 +193,10 @@ fun VideoFullscreenOverlay(
                 label = "lyricsWidth",
             )
 
+            val useLyricsVideoOverlay = Settings.shared.overlayLyricsOnVideo && !showQueue
             val totalActiveDrawerWidth =
                 (if (showQueue) drawerWidth else 0.dp) +
-                    (if (showLyrics) drawerWidth else 0.dp)
+                    (if (showLyrics && !useLyricsVideoOverlay) drawerWidth else 0.dp)
             val isOverlayMode =
                 availableWidth.widthBreakpoint < AdaptiveWidthBreakpoint.EXPANDED || (availableWidth - totalActiveDrawerWidth) < 480.dp
 
@@ -218,6 +226,8 @@ fun VideoFullscreenOverlay(
                     onQueueClick = onQueueClickAction,
                     showLyrics = showLyrics,
                     onLyricsClick = onLyricsClickAction,
+                    showOverlayLyrics = showLyrics && useLyricsVideoOverlay,
+                    overlayLyricsWidth = animatedLyricsWidth.coerceAtLeast(0.dp),
                     subtitleOffset = subtitleOffset,
                     onSubtitleOffsetChange = { subtitleOffset = it },
                     toggleWindowFullscreen = toggleWindowFullscreen,
@@ -259,7 +269,7 @@ fun VideoFullscreenOverlay(
                     }
 
                     LyricsDrawer(
-                        drawerOpen = showLyrics,
+                        drawerOpen = showLyrics && !useLyricsVideoOverlay,
                         animatedDrawerWidth = animatedLyricsWidth.coerceAtLeast(0.dp),
                         colorScheme = colorScheme,
                         onClose = { UiState.showVideoFullscreenLyrics = false },
@@ -278,12 +288,83 @@ fun VideoFullscreenOverlay(
 }
 
 @Composable
+private fun VideoLyricsOverlay(
+    width: Dp,
+    bottomClearance: Dp,
+    modifier: Modifier = Modifier,
+) {
+    LaunchedEffect(
+        PlayerState.currentTrack?.id,
+        Settings.shared.lyricsProviderOrder,
+        Settings.shared.lyricsEnabledProviders,
+        Settings.shared.lyricsYoutubeCaptionsEnabled,
+    ) {
+        val track = PlayerState.currentTrack ?: return@LaunchedEffect
+        val provider = LyricsState.currentLyricsProvider?.let(LyricsProvider::parseTokenFromSettings)
+        val skipCache = provider in LyricsProvider.userConfigurable && provider !in LyricsState.lyricsEnabledProviders
+        LyricsState.fetchLyrics(track, skipCache = skipCache)
+    }
+
+    Box(
+        modifier =
+            modifier
+                .width(width)
+                .fillMaxHeight(),
+    ) {
+        Spacer(
+            modifier =
+                Modifier
+                    .matchParentSize()
+                    .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+                    .drawWithCache {
+                        val height = size.height
+                        if (height <= 0f) return@drawWithCache onDrawBehind {}
+                        val clearPx = bottomClearance.toPx()
+                        val fadeEnd = ((height - clearPx) / height).coerceIn(0f, 1f)
+                        if (fadeEnd <= 0f) return@drawWithCache onDrawBehind {}
+                        val fadeStart = ((height - clearPx - 72.dp.toPx()) / height).coerceIn(0f, fadeEnd)
+                        val horizontalScrim =
+                            Brush.horizontalGradient(
+                                0f to Color.Transparent,
+                                0.22f to Color.Black.copy(alpha = 0.25f),
+                                1f to Color.Black.copy(alpha = 0.58f),
+                            )
+                        val verticalMask =
+                            Brush.verticalGradient(
+                                0f to Color.Black,
+                                fadeStart to Color.Black,
+                                fadeEnd to Color.Transparent,
+                                1f to Color.Transparent,
+                            )
+                        onDrawBehind {
+                            drawRect(horizontalScrim)
+                            drawRect(brush = verticalMask, blendMode = BlendMode.DstIn)
+                        }
+                    },
+        )
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(top = 56.dp, bottom = bottomClearance, start = 16.dp, end = 24.dp),
+        ) {
+            DesktopLyricsContent(
+                textColor = Color.White,
+                isVisible = true,
+            )
+        }
+    }
+}
+
+@Composable
 private fun VideoPlayerArea(
     colorScheme: ColorScheme,
     showQueue: Boolean,
     onQueueClick: () -> Unit,
     showLyrics: Boolean,
     onLyricsClick: () -> Unit,
+    showOverlayLyrics: Boolean,
+    overlayLyricsWidth: Dp,
     subtitleOffset: IntOffset,
     onSubtitleOffsetChange: (IntOffset) -> Unit,
     toggleWindowFullscreen: () -> Unit,
@@ -459,6 +540,22 @@ private fun VideoPlayerArea(
                     onClose = { UiState.showVideoStatsForNerds = false },
                 )
             }
+        }
+
+        AnimatedVisibility(
+            visible = showOverlayLyrics,
+            modifier = Modifier.fillMaxHeight().align(Alignment.CenterEnd),
+            enter =
+                fadeIn(tween(240)) +
+                    slideInHorizontally(initialOffsetX = { it / 6 }, animationSpec = tween(260, easing = EaseOutCubic)),
+            exit =
+                fadeOut(tween(180)) +
+                    slideOutHorizontally(targetOffsetX = { it / 6 }, animationSpec = tween(200, easing = EaseOutCubic)),
+        ) {
+            VideoLyricsOverlay(
+                width = overlayLyricsWidth,
+                bottomClearance = (controlsHeight - 48.dp).coerceAtLeast(148.dp),
+            )
         }
 
         if (!OsUtil.isWindows) {
@@ -1139,6 +1236,31 @@ fun VideoContextMenu(
             },
             onClick = {
                 UiState.showVideoStatsForNerds = !UiState.showVideoStatsForNerds
+                onDismiss()
+            },
+        )
+
+        DropdownMenuItem(
+            text = { Text(stringResource(Res.string.lyrics_overlay_on_video)) },
+            leadingIcon = {
+                Icon(
+                    imageVector = MetrolistIcons.Outlined.Lyrics,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+            },
+            trailingIcon = {
+                if (Settings.shared.overlayLyricsOnVideo) {
+                    Icon(
+                        imageVector = MetrolistIcons.Default.Check,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
+            },
+            onClick = {
+                Settings.shared.overlayLyricsOnVideo = !Settings.shared.overlayLyricsOnVideo
                 onDismiss()
             },
         )
