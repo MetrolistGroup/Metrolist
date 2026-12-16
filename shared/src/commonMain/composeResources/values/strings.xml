@@ -1487,6 +1487,10 @@
     <!-- Translators: Message explaining playlist import no matches; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Supporting text beneath the restore export option in the Backup & Restore. -->
     <string name="backup_restore_export_desc">Export settings, library database, playlists, likes, and history to a zip file</string>
+    <!-- Translators: Backup & Restore option that creates a backup and opens the system share sheet instead of saving it to a chosen folder. -->
+    <string name="backup_share_title">Share backup</string>
+    <!-- Translators: Supporting text beneath the share backup option in the Backup & Restore. -->
+    <string name="backup_share_desc">Create a backup and send it straight to another app</string>
     <!-- Translators: Supporting text beneath the restore import option in the Backup & Restore. -->
     <string name="backup_restore_import_desc">Restore a Metrolist backup. The app will restart after a successful restore.</string>
     <!-- Translators: Progress or status message for restore busy in the Backup & Restore. -->
