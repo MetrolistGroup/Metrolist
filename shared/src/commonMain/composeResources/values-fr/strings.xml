@@ -758,8 +758,6 @@
     <string name="playlist_reorder">Réorganiser</string>
     <string name="export_playlist">Exporter la playlist</string>
     <string name="export_failed">Impossible d'exporter la playlist</string>
-    <string name="play_next_desc">Ajoute au début de la file d'attente</string>
-    <string name="add_to_queue_desc">Ajoute à la fin de la file d'attente</string>
     <string name="edit_song_description">Modifiez le nom et l'artiste du titre</string>
     <string name="download_desc">Rendre disponible hors ligne</string>
     <string name="make_available_offline">Rendre disponible hors ligne</string>

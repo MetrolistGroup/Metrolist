@@ -711,7 +711,6 @@
     <string name="follow_agent_positioning_hints">Χρήση υποδείξεων θέσης ανά ερμηνευτή</string>
     <string name="menu_download">Λήψη</string>
     <string name="podcast">Podcast</string>
-    <string name="play_next_desc">Προσθήκη στην αρχή της ουράς σας</string>
     <string name="lyrics_provider_better_lyrics_description">TTML με συγχρονισμό ανά λέξη, ρόλους τραγουδιστών, δεύτερες φωνές και μεταγραφές, όταν διατίθενται</string>
     <string name="restoring_backup">Επαναφορά του αντιγράφου ασφαλείας σας…\nΤο Metrolist θα επανεκκινηθεί αυτόματα.</string>
     <string name="settings_library_grid_columns">Στήλες πλέγματος βιβλιοθήκης</string>
@@ -1059,7 +1058,6 @@
     <string name="stored_sort_last_used">Τελευταία χρήση</string>
     <string name="menu_show_lyrics">Εμφάνιση στίχων</string>
     <string name="active_lyrics_alignment">Στοίχιση ενεργής γραμμής στίχων</string>
-    <string name="add_to_queue_desc">Προσθήκη στο τέλος της ουράς σας</string>
     <string name="auto_playlist_cached_title">Στην κρυφή μνήμη</string>
     <string name="lyrics_editor_redo">Επανάληψη ενέργειας</string>
     <string name="update_available">Διαθέσιμη ενημέρωση</string>

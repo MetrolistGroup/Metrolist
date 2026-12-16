@@ -1345,7 +1345,6 @@
     <string name="follow_agent_positioning_hints">गायकको स्थानसम्बन्धी सङ्केत पालना गर्नुहोस्</string>
     <string name="menu_download">डाउनलोड गर्नुहोस्</string>
     <string name="podcast">पोडकास्ट</string>
-    <string name="play_next_desc">आफ्नो क्युको सुरुमा थप्नुहोस्</string>
     <string name="restoring_backup">तपाईंको ब्याकअप पुनर्स्थापना हुँदैछ…\nMetrolist स्वतः पुनः सुरु हुनेछ।</string>
     <string name="settings_library_grid_columns">लाइब्रेरी ग्रिडका स्तम्भहरू</string>
     <string name="spotify_import_alert_title">Spotify बाट आयात</string>
@@ -1588,7 +1587,6 @@
     <string name="stored_sort_last_used">पछिल्लो प्रयोग</string>
     <string name="menu_show_lyrics">लिरिक्स देखाउनुहोस्</string>
     <string name="active_lyrics_alignment">लिरिक्सको सक्रिय हरफको स्थान</string>
-    <string name="add_to_queue_desc">आफ्नो क्युको अन्त्यमा थप्नुहोस्</string>
     <string name="auto_playlist_cached_title">क्यास गरिएका</string>
     <string name="lyrics_editor_redo">रिडु गर्नुहोस्</string>
     <string name="album_type">एल्बम</string>

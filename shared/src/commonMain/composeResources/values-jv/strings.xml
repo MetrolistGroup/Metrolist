@@ -1444,8 +1444,6 @@
     <string name="lyrics_romanization_syllable_description">Tampilaké romanisasi ing ngisor saben tembung ing lirik sing disinkronaké saben tembung (gaya Apple Music)</string>
     <string name="username">Jeneng panganggo</string>
     <string name="password">Sandhi</string>
-    <string name="play_next_desc">Tambahaké ing wiwitan antrèanmu</string>
-    <string name="add_to_queue_desc">Tambahaké ing pungkasan antrèanmu</string>
     <string name="download_desc">Siapaké supaya bisa diputer offline</string>
     <string name="refetch_desc">Jupuk metadata paling anyar saka YouTube Music</string>
     <string name="cache_size_warning_title">Cilikaké wates cache?</string>

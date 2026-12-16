@@ -521,7 +521,6 @@
     <string name="menu_download">Atsisiųsti</string>
     <string name="podcast">Tinklalaidė</string>
     <string name="add_anyway">Vis tiek pridėti</string>
-    <string name="play_next_desc">Pridėti į eilės pradžią</string>
     <string name="lyrics_provider_better_lyrics_description">Pagal žodžius sinchronizuotas TTML su atlikėjų vaidmenimis, pritariamuoju vokalu ir transliteracija, jei yra</string>
     <string name="restoring_backup">Atkuriama iš atsarginės kopijos…\n„Metrolist“ bus automatiškai paleista iš naujo.</string>
     <string name="settings_library_grid_columns">Bibliotekos tinklelio stulpeliai</string>
@@ -918,7 +917,6 @@
     <string name="menu_show_lyrics">Rodyti dainos žodžius</string>
     <string name="upload_failed">Įkelti nepavyko</string>
     <string name="active_lyrics_alignment">Dabartinės dainos žodžių eilutės lygiuotė</string>
-    <string name="add_to_queue_desc">Pridėti į eilės pabaigą</string>
     <string name="auto_playlist_cached_title">Podėlyje</string>
     <string name="lyrics_editor_redo">Grąžinti</string>
     <string name="update_available">Yra atnaujinimas</string>

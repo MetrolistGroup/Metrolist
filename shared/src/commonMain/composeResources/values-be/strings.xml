@@ -647,7 +647,6 @@
     <string name="menu_download">Спампаваць</string>
     <string name="podcast">Падкаст</string>
     <string name="add_anyway">Усё адно дадаць</string>
-    <string name="play_next_desc">Дадаць у пачатак чаргі</string>
     <string name="lyrics_provider_better_lyrics_description">TTML з сінхранізацыяй па словах, партыямі выканаўцаў, бэк-вакалам і транслітарацыяй, калі яны даступныя</string>
     <string name="restoring_backup">Аднаўленне рэзервовай копіі…\nMetrolist перазапусціцца аўтаматычна.</string>
     <string name="settings_library_grid_columns">Слупкі сеткі бібліятэкі</string>
@@ -1026,7 +1025,6 @@
     <string name="menu_show_lyrics">Паказаць тэкст песні</string>
     <string name="upload_failed">Не ўдалося запампаваць</string>
     <string name="active_lyrics_alignment">Выраўноўванне актыўнага радка</string>
-    <string name="add_to_queue_desc">Дадаць у канец чаргі</string>
     <string name="auto_playlist_cached_title">У кэшы</string>
     <string name="lyrics_editor_redo">Паўтарыць дзеянне</string>
     <string name="update_available">Даступна абнаўленне</string>

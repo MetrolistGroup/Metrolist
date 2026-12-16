@@ -528,7 +528,6 @@
     <string name="menu_download">Lejupielādēt</string>
     <string name="podcast">Aplāde</string>
     <string name="add_anyway">Tomēr pievienot</string>
-    <string name="play_next_desc">Pievienot rindas sākumā</string>
     <string name="lyrics_provider_better_lyrics_description">Pa vārdiem sinhronizēts TTML ar dziedātāju lomām, fona vokālu un transliterāciju, ja šie dati pieejami</string>
     <string name="restoring_backup">Atjauno datus no dublējuma…\nMetrolist automātiski restartēsies.</string>
     <string name="settings_library_grid_columns">Bibliotēkas režģa kolonnas</string>
@@ -938,7 +937,6 @@
     <string name="menu_show_lyrics">Rādīt dziesmas vārdus</string>
     <string name="upload_failed">Augšupielāde neizdevās</string>
     <string name="active_lyrics_alignment">Aktīvās rindiņas līdzinājums</string>
-    <string name="add_to_queue_desc">Pievienot rindas beigās</string>
     <string name="auto_playlist_cached_title">Kešatmiņā</string>
     <string name="lyrics_editor_redo">Atcelt atsaukšanu</string>
     <string name="update_available">Pieejams atjauninājums</string>

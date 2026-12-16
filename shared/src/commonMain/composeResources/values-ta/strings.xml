@@ -661,7 +661,6 @@
     <string name="follow_agent_positioning_hints">பாடகருக்கான இட அமைப்புக் குறிப்புகளைப் பின்பற்று</string>
     <string name="menu_download">பதிவிறக்கு</string>
     <string name="podcast">பாட்காஸ்ட்</string>
-    <string name="play_next_desc">வரிசையின் தொடக்கத்தில் சேர்</string>
     <string name="lyrics_provider_better_lyrics_description">சொல் வாரியாக ஒத்திசைத்த TTML. கிடைத்தால் பாடகர் பங்குகள், பின்னணிக் குரல்கள் மற்றும் ஒலிபெயர்ப்புகளும் அடங்கும்</string>
     <string name="restoring_backup">உங்கள் காப்புப்பிரதி மீட்டெடுக்கப்படுகிறது…\nMetrolist தானாக மீண்டும் தொடங்கும்.</string>
     <string name="settings_library_grid_columns">நூலகக் கட்டத்தின் நெடுவரிசைகள்</string>
@@ -1045,7 +1044,6 @@
     <string name="menu_show_lyrics">பாடல் வரிகளைக் காட்டு</string>
     <string name="upload_failed">பதிவேற்றம் தோல்வியடைந்தது</string>
     <string name="active_lyrics_alignment">தற்போதைய வரியின் சீரமைப்பு</string>
-    <string name="add_to_queue_desc">வரிசையின் முடிவில் சேர்</string>
     <string name="auto_playlist_cached_title">தற்காலிகமாகச் சேமித்தவை</string>
     <string name="lyrics_editor_redo">மீண்டும் செய்</string>
     <string name="update_available">புதுப்பிப்பு கிடைக்கிறது</string>

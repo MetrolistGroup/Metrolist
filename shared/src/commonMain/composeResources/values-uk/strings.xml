@@ -765,7 +765,6 @@
     <string name="follow_agent_positioning_hints">Враховувати вказівки щодо розташування партій виконавців</string>
     <string name="menu_download">Завантажити</string>
     <string name="podcast">Подкаст</string>
-    <string name="play_next_desc">Додати на початок черги</string>
     <string name="lyrics_provider_better_lyrics_description">TTML із синхронізацією за словами, розподілом партій між виконавцями, бек-вокалом і транслітерацією за наявності</string>
     <string name="restoring_backup">Відновлення з резервної копії…\nMetrolist перезапуститься автоматично.</string>
     <string name="settings_library_grid_columns">Стовпці сітки бібліотеки</string>
@@ -1107,7 +1106,6 @@
     <string name="menu_show_lyrics">Показати текст пісні</string>
     <string name="upload_failed">Не вдалося вивантажити</string>
     <string name="active_lyrics_alignment">Вирівнювання поточного рядка</string>
-    <string name="add_to_queue_desc">Додати в кінець черги</string>
     <string name="auto_playlist_cached_title">Кешовані</string>
     <string name="lyrics_editor_redo">Повторити</string>
     <string name="update_available">Доступне оновлення</string>

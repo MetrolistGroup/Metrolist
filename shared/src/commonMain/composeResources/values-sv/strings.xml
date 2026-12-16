@@ -1067,8 +1067,6 @@
     <string name="lyrics_romanization_syllable_description">Visa romanisering under varje ord i ordsynkroniserade låttexter (Apple Music-stil)</string>
     <string name="username">Användarnamn</string>
     <string name="password">Lösenord</string>
-    <string name="play_next_desc">Lägg till överst i din kö</string>
-    <string name="add_to_queue_desc">Lägg till längst ner i din kö</string>
     <string name="download_desc">Gör tillgänglig för uppspelning offline</string>
     <string name="refetch_desc">Hämta senaste metadata från YouTube Music</string>
     <string name="cache_size_warning_title">Minska cachegränsen?</string>

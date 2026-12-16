@@ -527,7 +527,6 @@
     <string name="menu_download">බාගන්න</string>
     <string name="podcast">පොඩ්කාස්ට්</string>
     <string name="add_anyway">කෙසේ වුවත් එක් කරන්න</string>
-    <string name="play_next_desc">ඔබේ පෝලිමේ මුලට එක් කරන්න</string>
     <string name="lyrics_provider_better_lyrics_description">වචනයෙන් වචනය සමමුහුර්ත කළ TTML. තිබේ නම් ගායක භූමිකා, පසුබිම් ගායනා සහ අක්ෂර පරිවර්තන ද ඇතුළත් වේ</string>
     <string name="restoring_backup">ඔබේ උපස්ථය ප්‍රතිසාධනය කරමින්…\nMetrolist ස්වයංක්‍රීයව නැවත ආරම්භ වේ.</string>
     <string name="settings_library_grid_columns">පුස්තකාල ජාලකයේ තීරු</string>
@@ -937,7 +936,6 @@
     <string name="menu_show_lyrics">ගී පද පෙන්වන්න</string>
     <string name="upload_failed">උඩුගත කිරීම අසාර්ථකයි</string>
     <string name="active_lyrics_alignment">සක්‍රිය ගී පද පේළියේ පෙළගැස්ම</string>
-    <string name="add_to_queue_desc">ඔබේ පෝලිමේ අගට එක් කරන්න</string>
     <string name="auto_playlist_cached_title">හැඹිලිගත</string>
     <string name="lyrics_editor_redo">යළි කරන්න</string>
     <string name="update_available">යාවත්කාලීනයක් තිබේ</string>

@@ -1139,8 +1139,6 @@
     <string name="lyrics_romanization_syllable_description">Показывать романизацию под каждым словом в тексте с пословной синхронизацией (как Apple Music)</string>
     <string name="username">Имя пользователя</string>
     <string name="password">Пароль</string>
-    <string name="play_next_desc">Добавить в начало очереди</string>
-    <string name="add_to_queue_desc">Добавить в конец очереди</string>
     <string name="download_desc">Сделать доступным для офлайн-воспроизведения</string>
     <string name="refetch_desc">Получить актуальные метаданные из YouTube Music</string>
     <string name="cache_size_warning_title">Уменьшить лимит кэша?</string>

@@ -1182,8 +1182,6 @@
     <string name="lyrics_romanization_syllable_description">Mostra il testo romanizzato sotto ogni parola nei testi sincronizzati per parola (come Apple Music)</string>
     <string name="username">Nome utente</string>
     <string name="password">Password</string>
-    <string name="play_next_desc">Aggiungi in cima alla coda</string>
-    <string name="add_to_queue_desc">Aggiungi in fondo alla coda</string>
     <string name="download_desc">Rendilo disponibile per la riproduzione offline</string>
     <string name="refetch_desc">Recupera i metadati più recenti da YouTube Music</string>
     <string name="cache_size_warning_title">Ridurre il limite della cache?</string>

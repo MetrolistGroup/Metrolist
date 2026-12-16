@@ -1076,8 +1076,6 @@
     <string name="lyrics_romanization_syllable_description">Kelime düzeyinde senkronize şarkı sözlerinde her kelimenin altında Latin harfleriyle okunuşunu göster (Apple Music stili)</string>
     <string name="username">Kullanıcı adı</string>
     <string name="password">Şifre</string>
-    <string name="play_next_desc">Sıranızın en üstüne ekleyin</string>
-    <string name="add_to_queue_desc">Sıranızın en sonuna ekleyin</string>
     <string name="download_desc">Çevrimdışı oynatma için kullanılabilir yapın</string>
     <string name="refetch_desc">YouTube Music’ten en son meta verileri alın</string>
     <string name="cache_size_warning_title">Önbellek sınırı küçültülsün mü?</string>

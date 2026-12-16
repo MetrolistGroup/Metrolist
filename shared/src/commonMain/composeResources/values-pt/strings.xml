@@ -2447,13 +2447,11 @@
     <string name="close">Fechar</string>
     <string name="subscribed">Subscrito</string>
     <string name="refetch_desc">Obter os metadados mais recentes do YouTube Music</string>
-    <string name="play_next_desc">Adicionar ao início da fila</string>
     <string name="lyrics">Letras</string>
     <string name="cache_size_warning_message">O novo limite da cache é inferior à utilização atual (%1$s). A aplicação pode remover alguns ficheiros de %2$s para respeitar o novo limite. Continuar?</string>
     <string name="system_equalizer">Equalizador do sistema</string>
     <string name="slim">Fino</string>
     <string name="information">Informação</string>
-    <string name="add_to_queue_desc">Adicionar ao fim da fila</string>
     <string name="description">Descrição</string>
     <string name="background_color">Cor de fundo</string>
     <string name="likes">Gostos</string>

@@ -1104,7 +1104,6 @@
     <string name="lyrics_romanize_as_main">Näytä latinaistetut sanoitukset ensisijaisina</string>
     <string name="lyrics_romanization_syllable_title">Tavujen latinaistaminen sanojen alla</string>
     <string name="password">Salasana</string>
-    <string name="play_next_desc">Lisää jonon alkuun</string>
     <string name="download_desc">Lataa offline-tilaa varten</string>
     <string name="refetch_desc">Hae uusimmat metatiedot YouTube Musicista</string>
     <string name="lyrics_text_size">Sanoitusten fonttikoko</string>
@@ -1245,7 +1244,6 @@
     <string name="new_episodes">Uusia jaksoja</string>
     <string name="listen_together_sync_volume">Synkronoi ylläpitäjän äänenvoimakkuus</string>
     <string name="error_title">Virhe</string>
-    <string name="add_to_queue_desc">Lisää jonon loppuun</string>
     <string name="listen_together_error">Yhteysongelma</string>
     <string name="lyrics_offset">Sanoitusten poikkeama</string>
     <string name="startup_error_title">Metrolistin käynnistysvirhe</string>

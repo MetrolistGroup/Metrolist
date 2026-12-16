@@ -582,7 +582,6 @@
     <string name="menu_download">Download</string>
     <string name="podcast">Podcast</string>
     <string name="add_anyway">Add anyway</string>
-    <string name="play_next_desc">Add to the top of your queue</string>
     <string name="lyrics_provider_better_lyrics_description">Word-synced TTML with singer roles, background vocals, and transliterations when available</string>
     <string name="restoring_backup">Restoring your backup…\nMetrolist will restart automatically.</string>
     <string name="settings_library_grid_columns">Library grid columns</string>
@@ -978,7 +977,6 @@
     <string name="menu_show_lyrics">Show lyrics</string>
     <string name="upload_failed">Upload failed</string>
     <string name="active_lyrics_alignment">Active lyric line alignment</string>
-    <string name="add_to_queue_desc">Add to the bottom of your queue</string>
     <string name="auto_playlist_cached_title">Cached</string>
     <string name="lyrics_editor_redo">Redo</string>
     <string name="update_available">Update available</string>

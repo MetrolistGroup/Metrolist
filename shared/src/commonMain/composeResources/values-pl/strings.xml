@@ -1140,8 +1140,6 @@
     <string name="lyrics_romanization_syllable_description">Pokazuj romanizację pod każdym słowem w tekstach synchronizowanych ze słowami (styl Apple Music)</string>
     <string name="username">Nazwa użytkownika</string>
     <string name="password">Hasło</string>
-    <string name="play_next_desc">Dodaj na początek kolejki</string>
-    <string name="add_to_queue_desc">Dodaj na koniec swojej kolejki</string>
     <string name="download_desc">Udostępnij do odtwarzania offline</string>
     <string name="refetch_desc">Pobierz najnowsze metadane z YouTube Music</string>
     <string name="cache_size_warning_title">Zmniejszyć limit pamięci podręcznej?</string>

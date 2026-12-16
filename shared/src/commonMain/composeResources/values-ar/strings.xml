@@ -2410,8 +2410,6 @@
     <string name="clear_image_cache_dialog">مسح جميع الصور المخزّنة مؤقتًا؟</string>
     <string name="auto_download_on_like">التنزيل التلقائي عند الإعجاب</string>
     <string name="refetch_desc">اجلب أحدث البيانات الوصفية من YouTube Music</string>
-    <string name="play_next_desc">أضف إلى أعلى قائمة الانتظار</string>
-    <string name="add_to_queue_desc">أضف إلى أسفل قائمة الانتظار</string>
     <string name="download_desc">اجعلها متاحة للتشغيل دون اتصال</string>
     <string name="varispeed">سرعة متغيرة</string>
     <string name="support_prompt_title">هل تستمتع باستخدام التطبيق؟</string>

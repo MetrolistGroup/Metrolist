@@ -1330,8 +1330,6 @@
     <string name="lyrics_romanization_syllable_description">لە دەقی گۆرانیی کاتبەندیکراوی وشە بە وشەدا لاتیننووسی لە ژێر هەر وشەیەک پیشان بدە (شێوازی Apple Music)</string>
     <string name="username">ناوی بەکارهێنەر</string>
     <string name="password">وشەی نهێنی</string>
-    <string name="play_next_desc">بیخەرە سەرەتای ڕیزەکەت</string>
-    <string name="add_to_queue_desc">بیخەرە کۆتایی ڕیزەکەت</string>
     <string name="download_desc">بۆ پەخشی ئۆفلاین بەردەستی بکە</string>
     <string name="refetch_desc">نوێترین زانیاریی وەسفی لە YouTube Music بهێنە</string>
     <string name="cache_size_warning_title">سنووری کاش کەم بکەیتەوە؟</string>

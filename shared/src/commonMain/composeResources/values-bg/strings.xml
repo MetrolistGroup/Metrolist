@@ -2213,7 +2213,6 @@
     <string name="refetch_desc">Извлечи най-новите метаданни от YouTube Music</string>
     <string name="discord_activity_playing">Играе</string>
     <string name="no_match_found">Няма открито съвпадение</string>
-    <string name="play_next_desc">Добавяне в началото на опашката</string>
     <string name="ai_provider">Доставчик</string>
     <string name="play_pause">Пускане/пауза</string>
     <string name="album_art">Обложка на албума</string>
@@ -2240,7 +2239,6 @@
     <string name="discord_advanced_mode">Разширен режим</string>
     <string name="none">Няма</string>
     <string name="crossfade_gapless_desc">Не използвай плавно преливане, ако албумът е без паузи</string>
-    <string name="add_to_queue_desc">Добавяне в края на опашката</string>
     <string name="tap_to_play">Докоснете, за да отворите Metrolist</string>
     <string name="create_room">Създай стая</string>
     <string name="wizard_no_models">Няма намерени модели</string>

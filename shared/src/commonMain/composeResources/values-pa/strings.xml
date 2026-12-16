@@ -645,7 +645,6 @@
     <string name="menu_download">ਡਾਊਨਲੋਡ</string>
     <string name="podcast">ਪੌਡਕਾਸਟ</string>
     <string name="add_anyway">ਫਿਰ ਵੀ ਜੋੜੋ</string>
-    <string name="play_next_desc">ਆਪਣੀ ਕਤਾਰ ਦੇ ਸ਼ੁਰੂ ਵਿੱਚ ਜੋੜੋ</string>
     <string name="lyrics_provider_better_lyrics_description">ਸ਼ਬਦਾਂ ਨਾਲ ਸਿੰਕ ਕੀਤਾ TTML, ਉਪਲਬਧ ਹੋਣ 'ਤੇ ਗਾਇਕਾਂ ਦੀਆਂ ਭੂਮਿਕਾਵਾਂ, ਪਿਛਲੀਆਂ ਆਵਾਜ਼ਾਂ ਤੇ ਲਿਪੀਅੰਤਰਨ ਸਮੇਤ</string>
     <string name="restoring_backup">ਤੁਹਾਡਾ ਬੈਕਅੱਪ ਬਹਾਲ ਹੋ ਰਿਹਾ ਹੈ…\nMetrolist ਆਪੇ ਮੁੜ ਚਾਲੂ ਹੋਵੇਗੀ।</string>
     <string name="settings_library_grid_columns">ਲਾਇਬ੍ਰੇਰੀ ਗਰਿੱਡ ਦੇ ਕਾਲਮ</string>
@@ -1034,7 +1033,6 @@
     <string name="menu_show_lyrics">ਬੋਲ ਦਿਖਾਓ</string>
     <string name="upload_failed">ਅੱਪਲੋਡ ਅਸਫਲ ਰਿਹਾ</string>
     <string name="active_lyrics_alignment">ਬੋਲਾਂ ਦੀ ਮੌਜੂਦਾ ਲਾਈਨ ਦੀ ਸੇਧ</string>
-    <string name="add_to_queue_desc">ਆਪਣੀ ਕਤਾਰ ਦੇ ਅੰਤ ਵਿੱਚ ਜੋੜੋ</string>
     <string name="auto_playlist_cached_title">ਕੈਸ਼ ਕੀਤੇ</string>
     <string name="lyrics_editor_redo">ਮੁੜ ਕਰੋ</string>
     <string name="update_available">ਅੱਪਡੇਟ ਉਪਲਬਧ ਹੈ</string>

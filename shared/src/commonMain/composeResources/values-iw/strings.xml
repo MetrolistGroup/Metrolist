@@ -720,7 +720,6 @@
     <string name="follow_agent_positioning_hints">יישור לפי הנחיות המיקום של המבצע</string>
     <string name="menu_download">הורד</string>
     <string name="podcast">פודקאסט</string>
-    <string name="play_next_desc">הוסף לראש התור שלך</string>
     <string name="lyrics_provider_better_lyrics_description">TTML מסונכרן לפי מילה עם חלוקת תפקידים בין זמרים, קולות רקע ותעתיקים כשזמינים</string>
     <string name="restoring_backup">משחזר את הגיבוי שלך…\nMetrolist תופעל מחדש באופן אוטומטי.</string>
     <string name="settings_library_grid_columns">עמודות ברשת הספרייה</string>
@@ -1065,7 +1064,6 @@
     <string name="menu_show_lyrics">הצג את מילות השיר</string>
     <string name="upload_failed">ההעלאה נכשלה</string>
     <string name="active_lyrics_alignment">יישור השורה הפעילה במילות השיר</string>
-    <string name="add_to_queue_desc">הוסף לסוף התור שלך</string>
     <string name="auto_playlist_cached_title">במטמון</string>
     <string name="lyrics_editor_redo">ביצוע חוזר</string>
     <string name="update_available">יש עדכון זמין</string>

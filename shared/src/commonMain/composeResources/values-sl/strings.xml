@@ -777,7 +777,6 @@
     <string name="follow_agent_positioning_hints">Upoštevaj namige za položaj besedila posameznih pevcev</string>
     <string name="menu_download">Prenesi</string>
     <string name="podcast">Podkast</string>
-    <string name="play_next_desc">Dodaj na začetek čakalne vrste</string>
     <string name="lyrics_provider_better_lyrics_description">TTML s sinhronizacijo po besedah, vlogami pevcev, spremljevalnimi vokali in prečrkovanjem, kadar so na voljo</string>
     <string name="restoring_backup">Obnavljanje varnostne kopije…\nMetrolist se bo samodejno znova zagnal.</string>
     <string name="settings_library_grid_columns">Stolpci mreže knjižnice</string>
@@ -1137,7 +1136,6 @@
     <string name="menu_show_lyrics">Prikaži besedilo</string>
     <string name="upload_failed">Nalaganje ni uspelo</string>
     <string name="active_lyrics_alignment">Poravnava trenutne vrstice besedila</string>
-    <string name="add_to_queue_desc">Dodaj na konec čakalne vrste</string>
     <string name="auto_playlist_cached_title">V predpomnilniku</string>
     <string name="lyrics_editor_redo">Uveljavi</string>
     <string name="update_available">Na voljo je posodobitev</string>

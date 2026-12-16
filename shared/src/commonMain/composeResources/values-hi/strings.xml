@@ -761,8 +761,6 @@
     <string name="export_playlist">प्लेलिस्ट निर्यात करें</string>
     <string name="export_failed">प्लेलिस्ट निर्यात विफल रहा</string>
     <string name="disable">अक्षम करें</string>
-    <string name="play_next_desc">अपनी कतार की शुरुआत में जोड़ें</string>
-    <string name="add_to_queue_desc">अपनी कतार के अंत में जोड़ें</string>
     <string name="cache_size_warning_message">कैश की नई सीमा मौजूदा इस्तेमाल (%1$s) से कम है। नई सीमा में रहने के लिए ऐप %2$s से कुछ फ़ाइलें हटा सकता है। जारी रखें?</string>
     <string name="error_title">एरर</string>
     <string name="turntable_widget_description">प्लेबैक कंट्रोल वाला गोल कवर विजेट</string>

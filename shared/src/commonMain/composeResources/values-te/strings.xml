@@ -1049,7 +1049,6 @@
     <string name="follow_agent_positioning_hints">గాయకుల స్థాన సూచనలను అనుసరించండి</string>
     <string name="menu_download">డౌన్‌లోడ్ చేయండి</string>
     <string name="podcast">పాడ్‌కాస్ట్</string>
-    <string name="play_next_desc">మీ క్యూ మొదట్లో చేర్చండి</string>
     <string name="restoring_backup">మీ బ్యాకప్‌ను పునరుద్ధరిస్తోంది…\nMetrolist స్వయంచాలకంగా మళ్లీ ప్రారంభమవుతుంది.</string>
     <string name="settings_library_grid_columns">లైబ్రరీ గ్రిడ్‌లో నిలువు వరుసలు</string>
     <string name="spotify_import_alert_title">Spotify దిగుమతి</string>
@@ -1355,7 +1354,6 @@
     <string name="stored_sort_last_used">చివరిగా వాడిన సమయం</string>
     <string name="menu_show_lyrics">సాహిత్యం చూపించండి</string>
     <string name="upload_failed">అప్‌లోడ్ విఫలమైంది</string>
-    <string name="add_to_queue_desc">మీ క్యూ చివర్లో చేర్చండి</string>
     <string name="auto_playlist_cached_title">కాష్‌లో ఉన్నవి</string>
     <string name="lyrics_editor_redo">మళ్లీ చేయండి</string>
     <string name="update_available">అప్‌డేట్ అందుబాటులో ఉంది</string>

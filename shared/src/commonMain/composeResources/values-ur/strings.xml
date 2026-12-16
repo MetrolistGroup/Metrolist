@@ -584,7 +584,6 @@
     <string name="menu_download">ڈاؤن لوڈ کریں</string>
     <string name="podcast">پوڈکاسٹ</string>
     <string name="add_anyway">پھر بھی شامل کریں</string>
-    <string name="play_next_desc">اپنی قطار کے شروع میں شامل کریں</string>
     <string name="lyrics_provider_better_lyrics_description">ہر لفظ کے وقت کے ساتھ TTML، اور دستیاب ہونے پر گلوکاروں کے کردار، پس منظر کی آوازیں اور نقل حرفی</string>
     <string name="restoring_backup">آپ کا بیک اپ بحال ہو رہا ہے…\nMetrolist خود بخود دوبارہ شروع ہو گا۔</string>
     <string name="settings_library_grid_columns">لائبریری گرڈ کے کالم</string>
@@ -982,7 +981,6 @@
     <string name="menu_show_lyrics">بول دکھائیں</string>
     <string name="upload_failed">اپ لوڈ ناکام رہا</string>
     <string name="active_lyrics_alignment">موجودہ مصرعے کی سیدھ</string>
-    <string name="add_to_queue_desc">اپنی قطار کے آخر میں شامل کریں</string>
     <string name="auto_playlist_cached_title">کیش میں محفوظ</string>
     <string name="lyrics_editor_redo">دوبارہ کریں</string>
     <string name="update_available">اپ ڈیٹ دستیاب ہے</string>

@@ -1134,8 +1134,6 @@
     <string name="lyrics_romanization_syllable_title">Přepis slabik v latince pod slovy</string>
     <string name="username">Uživatelské jméno</string>
     <string name="password">Heslo</string>
-    <string name="play_next_desc">Přidat jako další ve frontě</string>
-    <string name="add_to_queue_desc">Přidat jako poslední ve frontě</string>
     <string name="download_desc">Zpřístupnit pro poslech v offline režimu</string>
     <string name="refetch_desc">Získat nejnovější metadata z YouTube Music</string>
     <string name="cache_size_warning_title">Snížit limit mezipaměti?</string>

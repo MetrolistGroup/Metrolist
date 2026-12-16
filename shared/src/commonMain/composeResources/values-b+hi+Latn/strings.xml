@@ -1094,7 +1094,6 @@
     <string name="follow_agent_positioning_hints">Gaayak ki jagah ke liye diye gaye sanket maanein</string>
     <string name="menu_download">Download karein</string>
     <string name="podcast">Podcast</string>
-    <string name="play_next_desc">Apni kataar mein sabse upar jodein</string>
     <string name="restoring_backup">Aapka backup restore ho raha hai…\nMetrolist apne aap phir se shuru hoga.</string>
     <string name="settings_library_grid_columns">Library grid mein columns</string>
     <string name="spotify_import_alert_title">Spotify se import</string>
@@ -1390,7 +1389,6 @@
     <string name="menu_show_lyrics">Lyrics dikhayein</string>
     <string name="upload_failed">Upload nahi ho paya</string>
     <string name="active_lyrics_alignment">Abhi gaayi ja rahi line ki jagah</string>
-    <string name="add_to_queue_desc">Apni kataar mein sabse neeche jodein</string>
     <string name="auto_playlist_cached_title">Cache mein</string>
     <string name="lyrics_editor_redo">Phir karein</string>
     <string name="update_available">Update uplabdh hai</string>
