@@ -288,7 +288,7 @@ fun AlbumScreen(
                 TopAppBar(
                     title = {
                         Text(
-                            text = albumInfo?.title ?: "",
+                            text = (albumInfo ?: preview)?.title.orEmpty(),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )

@@ -70,9 +70,11 @@ class NavigationContainerState {
         change: NavigationChange,
         reuseOrigin: Boolean = false,
     ) {
+        val gesturePop = change.isPop && input.backInProgress
         input.reset()
         val album = (if (change.isPop) change.source else change.destination) as? Screen.Album
-        val key = album?.artworkSource?.let { albumArtworkKey(album.id, it) }
+        // A back gesture already moved the artwork with its page, so the rest of that pop must not morph it.
+        val key = album?.artworkSource?.takeUnless { gesturePop }?.let { albumArtworkKey(album.id, it) }
         activeAlbumArtworkKey = key
         activeAlbumArtworkVisible =
             if (key == null || change.isPop) {
@@ -98,6 +100,8 @@ class NavigationContainerState {
 
     internal val elementPattern: NavigationPattern
         get() {
+            // NavDisplay scales and fades the page during a back drag, but the overlay draws a shared element outside it.
+            if (input.backInProgress) return NavigationPattern.Default
             val edge = change ?: return NavigationPattern.Default
             val album = (if (edge.isPop) edge.source else edge.destination) as? Screen.Album ?: return edge.pattern
             val key = album.artworkSource?.let { albumArtworkKey(album.id, it) }

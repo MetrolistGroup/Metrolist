@@ -98,6 +98,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -451,8 +452,13 @@ private fun ArtistScreenContent(
     val isTv = LocalIsTv.current
     val contentFocusRequester = remember { FocusRequester() }
     val contentFocus = if (isTv) Modifier.focusRequester(contentFocusRequester).focusGroup() else Modifier
+    val containerTop = remember { mutableFloatStateOf(0f) }
     BoxWithConstraints(
-        modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface),
+        modifier =
+            modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.surface)
+                .onGloballyPositioned { containerTop.floatValue = it.positionInWindow().y },
         contentAlignment = Alignment.TopCenter,
     ) {
         val widthBreakpoint = maxWidth.widthBreakpoint
@@ -468,10 +474,15 @@ private fun ArtistScreenContent(
             } else {
                 minOf(maxHeight * 0.6f, 440.dp).coerceAtLeast(360.dp)
             }
-        val titleBottom = remember { mutableFloatStateOf(Float.POSITIVE_INFINITY) }
+        // Window coordinates, so the hero title can be compared with the top bar it scrolls under.
+        val titleTop = remember { mutableFloatStateOf(Float.POSITIVE_INFINITY) }
+        val appBarBottom = remember { mutableFloatStateOf(0f) }
         val surface = MaterialTheme.colorScheme.surface
         val headerTop = contentPadding.calculateTopPadding()
-        val headerHeightPx = with(LocalDensity.current) { headerImageHeight.toPx() }.coerceAtLeast(1f)
+        val density = LocalDensity.current
+        val headerHeightPx = with(density) { headerImageHeight.toPx() }.coerceAtLeast(1f)
+        val heroBottomPx = with(density) { (headerTop + headerImageHeight).toPx() }
+        val heroFadePx = with(density) { HeroTitleFadeDistance.toPx() }
         val heroCollapseProgress =
             remember(listState, headerHeightPx) {
                 {
@@ -480,6 +491,22 @@ private fun ArtistScreenContent(
                     } else {
                         (listState.firstVisibleItemScrollOffset / headerHeightPx).coerceIn(0f, 1f)
                     }
+                }
+            }
+        // Where the page surface starts covering the hero image, in list coordinates.
+        val heroCoverTop =
+            remember(listState, heroBottomPx) {
+                {
+                    if (listState.firstVisibleItemIndex == 0) heroBottomPx - listState.firstVisibleItemScrollOffset else 0f
+                }
+            }
+        val heroContentAlpha =
+            remember(heroCollapseProgress, heroFadePx) {
+                {
+                    val scrollFade = 1f - heroCollapseProgress() * 1.45f
+                    // Gone before the title reaches the top bar, so it never shows behind the bar's buttons.
+                    val barFade = (titleTop.floatValue - maxOf(appBarBottom.floatValue, containerTop.floatValue)) / heroFadePx
+                    minOf(scrollFade, barFade).coerceIn(0f, 1f)
                 }
             }
         ArtistHeaderImage(
@@ -515,13 +542,7 @@ private fun ArtistScreenContent(
                     .fillMaxSize()
                     .drawBehind {
                         // Items below the header gap are transparent, so paint the page behind them.
-                        val coverTop =
-                            if (listState.firstVisibleItemIndex == 0) {
-                                (headerTop + headerImageHeight).toPx() - listState.firstVisibleItemScrollOffset
-                            } else {
-                                0f
-                            }
-                        val top = coverTop.coerceAtLeast(0f)
+                        val top = heroCoverTop().coerceAtLeast(0f)
                         // Keep the feather in the gap under the hero controls; their translucent pills would show it.
                         val featherPx = heroControlsBottomPadding(compact = !isWide).toPx()
                         val featherTop = (top - featherPx).coerceAtLeast(0f)
@@ -568,7 +589,7 @@ private fun ArtistScreenContent(
                     subscribeSuccessCount = subscribeSuccessCount,
                     showSubscribe = showSubscribe,
                     onMenuClick = onMenuClick,
-                    onTitleBottom = { titleBottom.floatValue = it },
+                    onTitleTop = { titleTop.floatValue = it },
                     onPlayAllClick = onPlayAllClick,
                     onShuffleClick = onShuffleClick,
                     onMixClick = onMixClick,
@@ -576,6 +597,7 @@ private fun ArtistScreenContent(
                     onUnblockClick = onUnblockClick,
                     artistLogoUrl = artistLogoUrl,
                     scrollCollapseProgress = heroCollapseProgress,
+                    contentAlpha = heroContentAlpha,
                 )
             }
 
@@ -630,12 +652,11 @@ private fun ArtistScreenContent(
         }
         val barMenuClick = onMenuClick.takeIf { isCompact }
         if (onBackClick != null || barMenuClick != null || onRefreshClick != null) {
-            val appBarBottom = remember { mutableFloatStateOf(0f) }
-            val showAppBar by remember(listState, headerHeightPx) {
+            // The bar turns opaque only once the hero image is fully behind it, so no strip of it shows below the bar.
+            val showAppBar by remember(listState, heroCoverTop) {
                 derivedStateOf {
                     listState.firstVisibleItemIndex > 0 ||
-                        titleBottom.floatValue <= appBarBottom.floatValue ||
-                        heroCollapseProgress() > 0.55f
+                        containerTop.floatValue + heroCoverTop() <= appBarBottom.floatValue
                 }
             }
             LaunchedEffect(showAppBar) { onAppBarVisibleChange(showAppBar) }
@@ -924,6 +945,8 @@ private fun artistMetadata(
 
 private fun heroControlsBottomPadding(compact: Boolean): Dp = if (compact) 18.dp else 24.dp
 
+private val HeroTitleFadeDistance = 48.dp
+
 @Composable
 private fun ArtistHeader(
     artist: ArtistItem,
@@ -935,7 +958,7 @@ private fun ArtistHeader(
     subscribeSuccessCount: Int,
     showSubscribe: Boolean,
     onMenuClick: (() -> Unit)?,
-    onTitleBottom: (Float) -> Unit,
+    onTitleTop: (Float) -> Unit,
     onPlayAllClick: () -> Unit,
     onShuffleClick: () -> Unit,
     onMixClick: () -> Unit,
@@ -943,9 +966,10 @@ private fun ArtistHeader(
     onUnblockClick: (() -> Unit)?,
     artistLogoUrl: String? = null,
     scrollCollapseProgress: () -> Float = { 0f },
+    contentAlpha: () -> Float = { 1f },
 ) {
-    val isHeroVisible by remember(scrollCollapseProgress) {
-        derivedStateOf { (1f - scrollCollapseProgress() * 1.45f) > 0f }
+    val isHeroVisible by remember(contentAlpha) {
+        derivedStateOf { contentAlpha() > 0f }
     }
     val actionsEnabled = !isPlaceholder && isHeroVisible
     val isLightSurface = MaterialTheme.colorScheme.surface.luminance() > 0.5f
@@ -978,9 +1002,8 @@ private fun ArtistHeader(
                     .padding(horizontal = if (useCompactControls) 16.dp else 32.dp)
                     .padding(top = if (useCompactControls) 56.dp else 72.dp, bottom = heroControlsBottomPadding(useCompactControls))
                     .graphicsLayer {
-                        val p = scrollCollapseProgress()
-                        alpha = if (isHeroVisible) (1f - p * 1.45f).coerceIn(0f, 1f) else 0f
-                        translationY = -(p * 24.dp.toPx())
+                        alpha = contentAlpha()
+                        translationY = -(scrollCollapseProgress() * 24.dp.toPx())
                     }.focusProperties { canFocus = isHeroVisible }
                     .then(
                         if (!isHeroVisible) {
@@ -991,7 +1014,7 @@ private fun ArtistHeader(
                     ),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            val titleModifier = Modifier.onGloballyPositioned { onTitleBottom(it.boundsInWindow().bottom) }
+            val titleModifier = Modifier.onGloballyPositioned { onTitleTop(it.boundsInWindow().top) }
             val logoUrl = artistLogoUrl?.takeIf { !isLightSurface }
             var loadedLogoUrl by remember(logoUrl) { mutableStateOf<String?>(null) }
             val showLogo = logoUrl != null && loadedLogoUrl == logoUrl
