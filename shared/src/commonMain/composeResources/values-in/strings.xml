@@ -2907,4 +2907,23 @@
     <plurals name="profile_streak_days">
         <item quantity="other">%1$d hari</item>
     </plurals>
+    <string name="neutral_theme">Tema netral</string>
+    <string name="neutral_theme_description">Pakai palet hitam dan abu-abu ala iOS. Matikan untuk memakai warna tema pilihanmu.</string>
+    <string name="settings_categories">Kategori</string>
+    <string name="settings_appearance_theme">Tema &amp; warna</string>
+    <string name="settings_appearance_theme_description">Terang atau gelap, warna tema, huruf, dan ikon aplikasi</string>
+    <string name="settings_appearance_display">Daftar &amp; kepadatan</string>
+    <string name="settings_appearance_display_description">Daftar lagu, grid koleksi, serta ukuran teks dan kontrol</string>
+    <string name="settings_sound_equalizer">Suara &amp; equalizer</string>
+    <string name="settings_sound_equalizer_description">Equalizer, normalisasi, dan efek audio</string>
+    <string name="settings_content_filters">Filter konten</string>
+    <string name="settings_content_filters_description">Sembunyikan lagu eksplisit, video, podcast, dan lagu pendek</string>
+    <string name="settings_content_privacy">Konten &amp; privasi</string>
+    <string name="theme_group_light_dark">Terang &amp; gelap</string>
+    <string name="theme_group_colors">Warna</string>
+    <string name="theme_group_style">Gaya</string>
+    <string name="theme_preview">Pratinjau</string>
+    <string name="settings_integrations_overview">Discord, scrobbling, Listen Together, dan perangkat terhubung</string>
+    <string name="settings_lyrics_appearance">Tampilan lirik</string>
+    <string name="settings_lyrics_appearance_description">Ukuran teks, warna, animasi, aksesibilitas, dan perataan</string>
 </resources>

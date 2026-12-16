@@ -89,7 +89,15 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
         tone = SettingsTone.ORANGE,
         subtitle = stringResource(Res.string.settings_appearance_overview),
     ) {
-        group("theme", stringResource(Res.string.appearance_theme)) {
+        val matugenActive = host.platform == SettingsPlatform.DESKTOP && settings.matugenTheme
+        group("theme", stringResource(Res.string.theme_group_light_dark)) {
+            custom(
+                id = "themePreview",
+                title = stringResource(Res.string.theme_preview),
+                description = null,
+            ) {
+                ThemePreviewCard()
+            }
             choice(
                 id = "themeMode",
                 title = stringResource(Res.string.theme_mode),
@@ -99,29 +107,14 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
             ) { id ->
                 settings.themeMode = ThemeMode.valueOf(id)
             }
-            val appIconChoices = host.hostChoices[SettingsHostChoice.APP_ICON].orEmpty()
-            if (appIconChoices.isNotEmpty()) {
-                val selectedIconLabel = appIconChoices.firstOrNull { it.id == settings.appIcon }?.label
-                val onAppIconClick = host.onAppIconClick
-                if (onAppIconClick != null) {
-                    action(
-                        id = "appIcon",
-                        title = stringResource(Res.string.appearance_app_icon),
-                        valueLabel = selectedIconLabel,
-                        choices = appIconChoices,
-                        onClick = onAppIconClick,
-                    )
-                } else {
-                    choice(
-                        id = "appIcon",
-                        title = stringResource(Res.string.appearance_app_icon),
-                        description = stringResource(Res.string.appearance_app_icon_credit),
-                        valueLabel = selectedIconLabel,
-                        choices = appIconChoices,
-                        selectedChoiceId = settings.appIcon,
-                    ) { host.onHostChoiceSelected(SettingsHostChoice.APP_ICON, it) }
-                }
-            }
+            switch(
+                id = "neutralTheme",
+                title = stringResource(Res.string.neutral_theme),
+                description = stringResource(Res.string.neutral_theme_description),
+                checked = settings.themeNeutral,
+            ) { settings.themeNeutral = it }
+        }
+        group("themeColors", stringResource(Res.string.theme_group_colors)) {
             if (host.platform == SettingsPlatform.DESKTOP) {
                 switch(
                     id = "matugen",
@@ -130,7 +123,6 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     checked = settings.matugenTheme,
                 ) { settings.matugenTheme = it }
             }
-            val matugenActive = host.platform == SettingsPlatform.DESKTOP && settings.matugenTheme
             switch(
                 id = "materialYou",
                 title = stringResource(Res.string.material_you),
@@ -138,12 +130,6 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 checked = settings.materialYouEnabled,
                 enabled = !matugenActive,
             ) { settings.materialYouEnabled = it }
-            switch(
-                id = "uiEnhancements",
-                title = stringResource(Res.string.ui_enhancements),
-                description = stringResource(Res.string.ui_enhancements_description),
-                checked = settings.uiEnhancements,
-            ) { settings.uiEnhancements = it }
             if (!settings.materialYouEnabled && !matugenActive) {
                 custom(
                     id = "themeColor",
@@ -177,6 +163,8 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 description = stringResource(Res.string.settings_palette_style_summary),
                 enabled = !matugenActive,
             ) { settings.themePaletteStyle = ThemePaletteStyle.valueOf(it) }
+        }
+        group("themeStyle", stringResource(Res.string.theme_group_style)) {
             if (SettingsPageId.FONTS in host.availablePages) {
                 navigation(
                     id = "fonts",
@@ -185,6 +173,35 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     description = stringResource(Res.string.settings_fonts_overview),
                 )
             }
+            val appIconChoices = host.hostChoices[SettingsHostChoice.APP_ICON].orEmpty()
+            if (appIconChoices.isNotEmpty()) {
+                val selectedIconLabel = appIconChoices.firstOrNull { it.id == settings.appIcon }?.label
+                val onAppIconClick = host.onAppIconClick
+                if (onAppIconClick != null) {
+                    action(
+                        id = "appIcon",
+                        title = stringResource(Res.string.appearance_app_icon),
+                        valueLabel = selectedIconLabel,
+                        choices = appIconChoices,
+                        onClick = onAppIconClick,
+                    )
+                } else {
+                    choice(
+                        id = "appIcon",
+                        title = stringResource(Res.string.appearance_app_icon),
+                        description = stringResource(Res.string.appearance_app_icon_credit),
+                        valueLabel = selectedIconLabel,
+                        choices = appIconChoices,
+                        selectedChoiceId = settings.appIcon,
+                    ) { host.onHostChoiceSelected(SettingsHostChoice.APP_ICON, it) }
+                }
+            }
+            switch(
+                id = "uiEnhancements",
+                title = stringResource(Res.string.ui_enhancements),
+                description = stringResource(Res.string.ui_enhancements_description),
+                checked = settings.uiEnhancements,
+            ) { settings.uiEnhancements = it }
         }
         group("listAppearance", stringResource(Res.string.appearance_misc)) {
             switch(

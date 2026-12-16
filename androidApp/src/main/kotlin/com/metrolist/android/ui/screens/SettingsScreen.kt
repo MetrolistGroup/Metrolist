@@ -128,6 +128,7 @@ fun SettingsScreen(
     onNavigateBack: () -> Unit,
     onNavigateToDownloads: () -> Unit,
     onNavigateToArtist: (String) -> Unit = {},
+    onNavigateToIntegrations: () -> Unit = {},
     initialPage: SettingsPageId? = null,
 ) {
     val pageViewModels = rememberViewModelStoreProvider()
@@ -361,6 +362,7 @@ fun SettingsScreen(
             }
             add(SettingsPageId.ABOUT)
             add(SettingsPageId.SUPPORTED_LINKS)
+            add(SettingsPageId.INTEGRATIONS)
             if (SharedPreferences.shared.devtoolsUnlocked) {
                 add(SettingsPageId.DEVTOOLS)
                 add(SettingsPageId.PLAYBACK_BENCHMARK)
@@ -430,7 +432,7 @@ fun SettingsScreen(
                         },
                     availablePages = availablePages,
                     initialPage = initialPage,
-                    externalPages = setOf(SettingsPageId.SUPPORTED_LINKS),
+                    externalPages = setOf(SettingsPageId.SUPPORTED_LINKS, SettingsPageId.INTEGRATIONS),
                     onPageChanged = { page ->
                         if (page != currentPage) {
                             currentPage?.let(pageViewModels::clearKey)
@@ -501,7 +503,11 @@ fun SettingsScreen(
                     fontDownloadActions = fontDownloadActions,
                     onClearSearchHistory = searchViewModel.shared::clearSearchHistory,
                     onOpenPage = { page ->
-                        if (page == SettingsPageId.SUPPORTED_LINKS) openSupportedLinks()
+                        when (page) {
+                            SettingsPageId.SUPPORTED_LINKS -> openSupportedLinks()
+                            SettingsPageId.INTEGRATIONS -> onNavigateToIntegrations()
+                            else -> Unit
+                        }
                     },
                     pageContent = { page, onBack, onNavigate ->
                         CompositionLocalProvider(

@@ -7,6 +7,7 @@ internal fun List<SettingsGroupRegistration>.prioritized(page: SettingsPageId): 
         when (page) {
             SettingsPageId.APPEARANCE -> {
                 listOf(
+                    "subpages",
                     "theme",
                     "playerAppearance",
                     "tabs",
@@ -17,15 +18,15 @@ internal fun List<SettingsGroupRegistration>.prioritized(page: SettingsPageId): 
             }
 
             SettingsPageId.PLAYER -> {
-                listOf("audio", "sound", "video", "cast", "queue", "device")
+                listOf("subpages", "audio", "sound", "video", "cast", "queue", "device")
             }
 
             SettingsPageId.LYRICS -> {
-                listOf("behavior", "lyricsAdvanced", "display", "accessibility", "alignment")
+                listOf("behavior", "lyricsAdvanced", "subpages", "display", "accessibility", "alignment")
             }
 
             SettingsPageId.CONTENT -> {
-                listOf("youtubeAccount", "localization", "filtering", "homeSections", "autoPlaylists", "artistSources")
+                listOf("youtubeAccount", "localization", "subpages", "filtering", "homeSections", "autoPlaylists", "artistSources")
             }
 
             SettingsPageId.PRIVACY -> {
@@ -52,9 +53,11 @@ internal fun List<SettingsGroupRegistration>.prioritized(page: SettingsPageId): 
     ).map { group ->
         val itemOrder =
             when (page to group.id) {
-                SettingsPageId.APPEARANCE to "theme" -> {
+                SettingsPageId.APPEARANCE to "theme", SettingsPageId.APPEARANCE_THEME to "theme" -> {
                     listOf(
+                        "themePreview",
                         "themeMode",
+                        "neutralTheme",
                         "matugen",
                         "materialYou",
                         "themeColor",
@@ -62,10 +65,11 @@ internal fun List<SettingsGroupRegistration>.prioritized(page: SettingsPageId): 
                         "paletteStyle",
                         "fonts",
                         "appIcon",
+                        "uiEnhancements",
                     )
                 }
 
-                SettingsPageId.APPEARANCE to "tabs" -> {
+                SettingsPageId.APPEARANCE to "tabs", SettingsPageId.APPEARANCE_NAVIGATION to "tabs" -> {
                     listOf(
                         "defaultOpenTab",
                         "showHomeTab",
@@ -93,7 +97,7 @@ internal fun List<SettingsGroupRegistration>.prioritized(page: SettingsPageId): 
                     )
                 }
 
-                SettingsPageId.PLAYER to "queue" -> {
+                SettingsPageId.PLAYER to "queue", SettingsPageId.PLAYER_QUEUE to "queue" -> {
                     listOf(
                         "autoLoadMore",
                         "classicRecommendations",
@@ -112,7 +116,7 @@ internal fun List<SettingsGroupRegistration>.prioritized(page: SettingsPageId): 
                     listOf("appLanguage", "contentLanguage", "contentCountry")
                 }
 
-                SettingsPageId.CONTENT to "filtering" -> {
+                SettingsPageId.CONTENT to "filtering", SettingsPageId.CONTENT_FILTERS to "filtering" -> {
                     listOf(
                         "hideExplicit",
                         "hideVideoSongs",
@@ -130,7 +134,7 @@ internal fun List<SettingsGroupRegistration>.prioritized(page: SettingsPageId): 
                     listOf("showLyricsOnPlayer", "activeLyricsAboveArtwork", "lyricsAutoScroll", "lyricsClickToSeek", "hideStatusBar")
                 }
 
-                SettingsPageId.LYRICS to "display" -> {
+                SettingsPageId.LYRICS to "display", SettingsPageId.LYRICS_DISPLAY to "display" -> {
                     listOf(
                         "lyricsTextSize",
                         "lyricsColor",
@@ -141,7 +145,7 @@ internal fun List<SettingsGroupRegistration>.prioritized(page: SettingsPageId): 
                     )
                 }
 
-                SettingsPageId.LYRICS to "accessibility" -> {
+                SettingsPageId.LYRICS to "accessibility", SettingsPageId.LYRICS_DISPLAY to "accessibility" -> {
                     listOf("lyricsActiveByRealTiming", "lyricsProgressiveBlur", "lyricsPlusLighter")
                 }
 

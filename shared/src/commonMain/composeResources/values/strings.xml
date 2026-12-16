@@ -6114,4 +6114,23 @@
     <string name="streak_level_sun">Sun</string>
     <!-- Translators: A number of days. -->
     <string name="streak_days_unit">%1$d days</string>
+    <string name="neutral_theme">Neutral theme</string>
+    <string name="neutral_theme_description">Use the black and gray iOS-style palette. Turn off to use your theme color.</string>
+    <string name="settings_categories">Categories</string>
+    <string name="settings_appearance_theme">Theme &amp; colors</string>
+    <string name="settings_appearance_theme_description">Light or dark, theme color, fonts and app icon</string>
+    <string name="settings_appearance_display">Lists &amp; density</string>
+    <string name="settings_appearance_display_description">Song lists, library grid and size of text and controls</string>
+    <string name="settings_sound_equalizer">Sound &amp; equalizer</string>
+    <string name="settings_sound_equalizer_description">Equalizer, normalization and audio effects</string>
+    <string name="settings_content_filters">Content filters</string>
+    <string name="settings_content_filters_description">Hide explicit songs, videos, podcasts and short tracks</string>
+    <string name="settings_content_privacy">Content &amp; privacy</string>
+    <string name="theme_group_light_dark">Light &amp; dark</string>
+    <string name="theme_group_colors">Colors</string>
+    <string name="theme_group_style">Style</string>
+    <string name="theme_preview">Preview</string>
+    <string name="settings_integrations_overview">Discord, scrobbling, Listen Together and connected devices</string>
+    <string name="settings_lyrics_appearance">Lyrics appearance</string>
+    <string name="settings_lyrics_appearance_description">Text size, colors, animation, accessibility and alignment</string>
 </resources>

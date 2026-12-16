@@ -246,6 +246,13 @@ fun rememberMetrolistSettingsRegistry(
         SettingsTone.NEUTRAL,
     )
     customPage(
+        SettingsPageId.INTEGRATIONS,
+        stringResource(Res.string.integrations),
+        stringResource(Res.string.settings_integrations_overview),
+        MetrolistIcons.Outlined.Extension,
+        SettingsTone.PURPLE,
+    )
+    customPage(
         SettingsPageId.SUPPORTED_LINKS,
         stringResource(Res.string.settings_open_supported_links_title),
         stringResource(Res.string.settings_supported_links_overview),
@@ -254,16 +261,25 @@ fun rememberMetrolistSettingsRegistry(
     )
 
     builder.rootGroup(
-        stringResource(Res.string.settings_interface),
-        SettingsPageId.APPEARANCE,
-        SettingsPageId.CONTENT,
-    )
-    builder.rootGroup(
         stringResource(Res.string.settings_playback),
         SettingsPageId.PLAYER,
         SettingsPageId.LYRICS,
     )
-    builder.rootGroup(stringResource(Res.string.settings_privacy_security), SettingsPageId.PRIVACY)
+    builder.rootGroup(
+        stringResource(Res.string.settings_interface),
+        SettingsPageId.APPEARANCE,
+    )
+    builder.rootGroup(
+        stringResource(Res.string.integrations),
+        *listOf(SettingsPageId.INTEGRATIONS, SettingsPageId.EQUALIZER)
+            .filter { it in host.availablePages }
+            .toTypedArray(),
+    )
+    builder.rootGroup(
+        stringResource(Res.string.settings_content_privacy),
+        SettingsPageId.CONTENT,
+        SettingsPageId.PRIVACY,
+    )
     builder.rootGroup(
         stringResource(Res.string.settings_storage_data),
         *listOf(SettingsPageId.STORAGE, SettingsPageId.BACKUP_RESTORE)

@@ -478,6 +478,7 @@ fun MetrolistApp(
             ),
         themeColorFromArtwork = artworkSeedColor != null,
         pureBlack = pureBlack,
+        neutralTheme = Settings.shared.themeNeutral,
     ) {
         val appBackground = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface
         val horizontalSystemBars = WindowInsets.navigationBars.union(WindowInsets.displayCutout)
@@ -2894,6 +2895,7 @@ fun getEntryProvider(
                 },
                 onNavigateToDownloads = { navigator.navigate(Screen.AutoPlaylist("downloaded")) },
                 onNavigateToArtist = { artistId -> navigator.navigate(Screen.Artist(artistId)) },
+                onNavigateToIntegrations = { navigator.navigate(Screen.Integrations) },
             )
         }
 
@@ -2908,6 +2910,7 @@ fun getEntryProvider(
                 },
                 onNavigateToDownloads = { navigator.navigate(Screen.AutoPlaylist("downloaded")) },
                 onNavigateToArtist = { navigator.navigate(Screen.Artist(it)) },
+                onNavigateToIntegrations = { navigator.navigate(Screen.Integrations) },
             )
         }
 

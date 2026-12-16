@@ -62,6 +62,7 @@ import timber.log.Timber
 fun MetrolistTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     pureBlack: Boolean = false,
+    neutralTheme: Boolean = false,
     themeColor: Color = DefaultThemeColor,
     themeColorFromArtwork: Boolean = false,
     dynamicColor: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S,
@@ -154,9 +155,15 @@ fun MetrolistTheme(
             }
         }
 
+    // Neutral (iOS-style black/gray) palette is now opt-in, so the chosen theme color,
+    // Material You and artwork colors actually show up. Pure black only darkens surfaces.
     val colorScheme =
-        remember(baseColorScheme, pureBlack, darkTheme) {
-            baseColorScheme.iosGlassDark()
+        remember(baseColorScheme, pureBlack, darkTheme, neutralTheme) {
+            when {
+                darkTheme && neutralTheme -> baseColorScheme.iosGlassDark()
+                darkTheme && pureBlack -> baseColorScheme.pureBlack()
+                else -> baseColorScheme
+            }
         }
 
     val glassBackdrop = rememberGlassBackdrop()
