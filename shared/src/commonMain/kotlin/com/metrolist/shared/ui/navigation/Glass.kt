@@ -353,3 +353,22 @@ fun ColorScheme.iosGlassDark(): ColorScheme =
         outlineVariant = Color(0xFF2C2C2E),
         surfaceTint = Color.White,
     )
+
+/**
+ * Frosted look for small round buttons that sit on top of artwork (player top bar).
+ * It does not sample a backdrop, so it works anywhere: a dark translucent fill keeps the white icons
+ * readable on bright covers, with a soft light gradient and a bright rim so it still reads as glass.
+ */
+fun Modifier.playerTopGlass(shape: Shape): Modifier =
+    clip(shape)
+        .background(Color.Black.copy(alpha = 0.34f), shape)
+        .background(
+            Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.22f), Color.White.copy(alpha = 0.05f))),
+            shape,
+        ).border(
+            1.dp,
+            Brush.linearGradient(
+                listOf(Color.White.copy(alpha = 0.60f), Color.White.copy(alpha = 0.08f), Color.White.copy(alpha = 0.34f)),
+            ),
+            shape,
+        )

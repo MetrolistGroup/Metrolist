@@ -39,6 +39,13 @@ import coil3.compose.AsyncImage
 import com.metrolist.shared.ui.glass.GlassBackdrop
 import com.metrolist.shared.ui.glass.LocalGlassBackdrop
 import com.metrolist.shared.ui.glass.glassPanel
+import com.metrolist.shared.ui.glass.playerTopGlass
+import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.ux_adjust_sound
+import com.metrolist.shared.generated.resources.ux_all_options
+import com.metrolist.shared.generated.resources.ux_ambient_mode
+import com.metrolist.shared.generated.resources.ux_more_options
+import org.jetbrains.compose.resources.stringResource
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.playback.LocalPlaybackController
 
@@ -51,9 +58,9 @@ internal fun PlayerTopMenuButton(
 ) {
     IconButton(
         onClick = onClick,
-        modifier = Modifier.size(36.dp).clip(CircleShape).background(containerColor),
+        modifier = Modifier.size(36.dp).playerTopGlass(CircleShape),
     ) {
-        Icon(MetrolistIcons.Default.MoreVert, contentDescription = "Opsi lain", tint = contentColor, modifier = Modifier.size(20.dp))
+        Icon(MetrolistIcons.Default.MoreVert, contentDescription = stringResource(Res.string.ux_more_options), tint = Color.White, modifier = Modifier.size(20.dp))
     }
 }
 
@@ -126,16 +133,16 @@ internal fun PlayerGlassMenuHost(
                         }
                     }
                     HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = Color.White.copy(alpha = 0.14f))
-                    GlassMenuRow("Atur suara", MetrolistIcons.Outlined.Tune) {
+                    GlassMenuRow(stringResource(Res.string.ux_adjust_sound), MetrolistIcons.Outlined.Tune) {
                         onDismiss()
                         sound = true
                     }
-                    GlassMenuRow("Mode ambient", MetrolistIcons.Outlined.Palette) {
+                    GlassMenuRow(stringResource(Res.string.ux_ambient_mode), MetrolistIcons.Outlined.Palette) {
                         onDismiss()
                         ambient = true
                     }
                     HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = Color.White.copy(alpha = 0.14f))
-                    GlassMenuRow("Semua opsi", MetrolistIcons.Default.MoreVert) {
+                    GlassMenuRow(stringResource(Res.string.ux_all_options), MetrolistIcons.Default.MoreVert) {
                         onDismiss()
                         onAllOptions()
                     }

@@ -82,31 +82,31 @@ internal fun SettingsUiRegistryBuilder.registerExtraSettings(host: SharedSetting
     // ---------------------------------------------------------------- Performa
     val perfModeChoices =
         listOf(
-            SettingsChoice("AUTO", "Otomatis"),
-            SettingsChoice("SAVER", "Hemat"),
-            SettingsChoice("BALANCED", "Seimbang"),
-            SettingsChoice("MAX", "Maksimal"),
-            SettingsChoice("CUSTOM", "Kustom"),
+            SettingsChoice("AUTO", stringResource(Res.string.ux_auto)),
+            SettingsChoice("SAVER", stringResource(Res.string.ux_saver)),
+            SettingsChoice("BALANCED", stringResource(Res.string.ux_balanced)),
+            SettingsChoice("MAX", stringResource(Res.string.ux_max)),
+            SettingsChoice("CUSTOM", stringResource(Res.string.ux_custom)),
         )
     val perfModeDescriptions =
         mapOf(
-            "AUTO" to "Setelan yang disarankan.",
-            "SAVER" to "Paling ringan, untuk ponsel dengan RAM kecil.",
-            "BALANCED" to "Efek lengkap dengan batas aman.",
-            "MAX" to "Semua efek aktif.",
-            "CUSTOM" to "Atur sendiri setiap pilihan.",
+            "AUTO" to stringResource(Res.string.ux_desc_auto),
+            "SAVER" to stringResource(Res.string.ux_desc_saver),
+            "BALANCED" to stringResource(Res.string.ux_desc_balanced),
+            "MAX" to stringResource(Res.string.ux_desc_max),
+            "CUSTOM" to stringResource(Res.string.ux_desc_custom),
         )
     val editable = settings.performanceMode == "CUSTOM"
     page(
         id = SettingsPageId.PERFORMANCE,
-        title = "Performa",
-        subtitle = "Pilih seberapa banyak efek visual yang dipakai",
+        title = stringResource(Res.string.ux_performance),
+        subtitle = stringResource(Res.string.ux_performance_sub),
         icon = MetrolistIcons.Filled.Speed,
         tone = SettingsTone.ORANGE,
-        searchTerms = listOf("performa", "efek", "hemat", "kaca", "blur", "refresh rate"),
+        searchTerms = listOf("performa", stringResource(Res.string.ux_effects), "hemat", "kaca", "blur", "refresh rate"),
     ) {
-        group("perfMode", "Mode") {
-            custom(id = "perfHeader", title = "Mode performa") {
+        group("perfMode", stringResource(Res.string.ux_mode)) {
+            custom(id = "perfHeader", title = stringResource(Res.string.ux_perf_mode)) {
                 PerformanceHeader(
                     modeLabel = perfModeChoices.first { it.id == settings.performanceMode }.label,
                     note = perfModeDescriptions.getValue(settings.performanceMode),
@@ -115,54 +115,54 @@ internal fun SettingsUiRegistryBuilder.registerExtraSettings(host: SharedSetting
             }
             choice(
                 id = "performanceMode",
-                title = "Mode performa",
+                title = stringResource(Res.string.ux_perf_mode),
                 valueLabel = perfModeChoices.first { it.id == settings.performanceMode }.label,
                 description = perfModeDescriptions.getValue(settings.performanceMode),
                 choices = perfModeChoices,
                 selectedChoiceId = settings.performanceMode,
             ) { applyPerformanceMode(it) }
         }
-        group("perfDetail", "Rincian", footer = if (editable) null else "Ubah lewat Kustom.") {
+        group("perfDetail", stringResource(Res.string.ux_details), footer = if (editable) null else stringResource(Res.string.ux_change_via_custom)) {
             switch(
                 id = "perfGlassBlur",
-                title = "Kaca buram",
-                description = "Latar buram pada bar dan mini player bergaya kaca",
+                title = stringResource(Res.string.ux_glass_blur),
+                description = stringResource(Res.string.ux_glass_blur_desc),
                 checked = settings.perfGlassBlur,
                 enabled = editable,
             ) { settings.perfGlassBlur = it }
             switch(
                 id = "perfGlassLens",
-                title = "Lensa kaca",
-                description = "Gelembung kaca pada menu navigasi yang terpilih",
+                title = stringResource(Res.string.ux_glass_lens),
+                description = stringResource(Res.string.ux_glass_lens_desc),
                 checked = settings.perfGlassLens,
                 enabled = editable,
             ) { settings.perfGlassLens = it }
             switch(
                 id = "perfLyricsBlur",
-                title = "Blur baris lirik",
-                description = "Baris lirik di luar baris aktif dibuat buram",
+                title = stringResource(Res.string.ux_lyrics_blur),
+                description = stringResource(Res.string.ux_lyrics_blur_desc),
                 checked = settings.lyricsProgressiveBlur,
                 enabled = editable,
             ) { settings.lyricsProgressiveBlur = it }
             switch(
                 id = "perfAnimatedCover",
-                title = "Sampul bergerak",
-                description = "Sampul animasi di pemutar bila tersedia",
+                title = stringResource(Res.string.ux_animated_cover),
+                description = stringResource(Res.string.ux_animated_cover_desc),
                 checked = settings.enableAnimatedCovers,
                 enabled = editable,
             ) { settings.enableAnimatedCovers = it }
             switch(
                 id = "perfAmbientMotion",
-                title = "Latar ambient bergerak",
-                description = "Latar mode ambient bergeser pelan",
+                title = stringResource(Res.string.ux_ambient_motion),
+                description = stringResource(Res.string.ux_ambient_motion_desc),
                 checked = settings.perfAmbientMotion,
                 enabled = editable,
             ) { settings.perfAmbientMotion = it }
             if (host.platform == SettingsPlatform.ANDROID) {
                 switch(
                     id = "perfHighRefresh",
-                    title = "Refresh rate tinggi",
-                    description = "Minta layar memakai refresh rate tertinggi",
+                    title = stringResource(Res.string.ux_high_refresh),
+                    description = stringResource(Res.string.ux_high_refresh_desc),
                     checked = settings.androidRefreshRateMode != AndroidRefreshRateMode.SYSTEM,
                     enabled = editable,
                 ) {
@@ -195,25 +195,25 @@ internal fun SettingsUiRegistryBuilder.registerExtraSettings(host: SharedSetting
         )
     page(
         id = SettingsPageId.PLAYBACK_PLUS,
-        title = "Pemutaran",
-        subtitle = "Kualitas, transisi lagu, suara keluar, dan mode ambient",
+        title = stringResource(Res.string.ux_playback),
+        subtitle = stringResource(Res.string.ux_playback_sub),
         icon = MetrolistIcons.Outlined.PlayArrow,
         tone = SettingsTone.ROSE,
-        searchTerms = listOf("pemutaran", "kualitas", "crossfade", "ambient", "bentuk suara", "kerasnya lagu"),
+        searchTerms = listOf("pemutaran", "kualitas", "crossfade", "ambient", "bentuk suara", "kerasnya lagu", "playback", "quality", "sound shape", "loudness"),
     ) {
-        group("playQuality", "Kualitas") {
-            custom(id = "playQualityTiles", title = "Kualitas") {
+        group("playQuality", stringResource(Res.string.ux_quality)) {
+            custom(id = "playQualityTiles", title = stringResource(Res.string.ux_quality)) {
                 QualityTiles(selected = settings.audioQuality) {
                     settings.audioQuality = it
                     host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
                 }
             }
         }
-        group("playDuring", "Selama diputar") {
+        group("playDuring", stringResource(Res.string.ux_while_playing)) {
             switch(
                 id = "plusCrossfade",
-                title = "Di antara lagu",
-                description = "Lagu saling memudar saat berganti",
+                title = stringResource(Res.string.ux_between_songs),
+                description = stringResource(Res.string.ux_between_songs_desc),
                 checked = settings.crossfadeEnabled,
             ) {
                 settings.crossfadeEnabled = it
@@ -221,8 +221,8 @@ internal fun SettingsUiRegistryBuilder.registerExtraSettings(host: SharedSetting
             }
             slider(
                 id = "plusCrossfadeDuration",
-                title = "Lama transisi",
-                valueLabel = "${settings.crossfadeDuration.roundToInt()} detik",
+                title = stringResource(Res.string.ux_transition_len),
+                valueLabel = stringResource(Res.string.ux_seconds, settings.crossfadeDuration.roundToInt()),
                 value = settings.crossfadeDuration,
                 range = 1f..15f,
                 steps = 13,
@@ -233,8 +233,8 @@ internal fun SettingsUiRegistryBuilder.registerExtraSettings(host: SharedSetting
             }
             switch(
                 id = "plusGapless",
-                title = "Tanpa jeda",
-                description = "Lanjut tanpa celah bila lagunya menyambung",
+                title = stringResource(Res.string.ux_gapless),
+                description = stringResource(Res.string.ux_gapless_desc),
                 checked = settings.crossfadeGapless,
                 enabled = settings.crossfadeEnabled,
             ) {
@@ -243,19 +243,19 @@ internal fun SettingsUiRegistryBuilder.registerExtraSettings(host: SharedSetting
             }
             switch(
                 id = "plusSkipSilence",
-                title = "Lewati bagian hening",
+                title = stringResource(Res.string.ux_skip_silence),
                 checked = settings.skipSilence,
             ) {
                 settings.skipSilence = it
                 host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
             }
         }
-        group("playOutput", "Suara keluar") {
-            custom(id = "plusSoundShape", title = "Bentuk suara") { SoundShapeEntry() }
+        group("playOutput", stringResource(Res.string.ux_sound_output)) {
+            custom(id = "plusSoundShape", title = stringResource(Res.string.ux_sound_shape)) { SoundShapeEntry() }
             switch(
                 id = "plusNormalization",
-                title = "Kerasnya lagu",
-                description = "Samakan volume antar lagu",
+                title = stringResource(Res.string.ux_loudness),
+                description = stringResource(Res.string.ux_loudness_desc),
                 checked = settings.audioNormalization,
             ) {
                 settings.audioNormalization = it
@@ -263,7 +263,7 @@ internal fun SettingsUiRegistryBuilder.registerExtraSettings(host: SharedSetting
             }
             choice(
                 id = "plusLoudnessLevel",
-                title = "Target kerasnya lagu",
+                title = stringResource(Res.string.ux_loudness_target),
                 valueLabel = loudnessChoices.first { it.id == settings.loudnessLevel.name }.label,
                 choices = loudnessChoices,
                 selectedChoiceId = settings.loudnessLevel.name,
@@ -281,51 +281,51 @@ internal fun SettingsUiRegistryBuilder.registerExtraSettings(host: SharedSetting
                 )
             }
         }
-        group("playStart", "Musik mulai") {
+        group("playStart", stringResource(Res.string.ux_music_start)) {
             choice(
                 id = "plusResume",
-                title = "Saat aplikasi dibuka",
+                title = stringResource(Res.string.ux_on_app_open),
                 valueLabel = resumeChoices.first { it.id == settings.resumeOnOpenMode.name }.label,
                 choices = resumeChoices,
                 selectedChoiceId = settings.resumeOnOpenMode.name,
             ) { settings.resumeOnOpenMode = ResumeOnOpenMode.valueOf(it) }
         }
-        group("playAmbient", "Mode ambient") {
+        group("playAmbient", stringResource(Res.string.ux_ambient_mode)) {
             switch(
                 id = "ambientShowClock",
-                title = "Tampilkan jam",
+                title = stringResource(Res.string.ux_show_clock),
                 checked = settings.ambientShowClock,
             ) { settings.ambientShowClock = it }
             switch(
                 id = "ambientShowProgress",
-                title = "Tampilkan bilah lagu",
+                title = stringResource(Res.string.ux_show_progress),
                 checked = settings.ambientShowProgress,
             ) { settings.ambientShowProgress = it }
             switch(
                 id = "ambientKeepScreenOn",
-                title = "Layar tetap menyala",
-                description = "Hanya selama mode ambient terbuka",
+                title = stringResource(Res.string.ux_keep_screen_on),
+                description = stringResource(Res.string.ux_keep_screen_on_desc),
                 checked = settings.ambientKeepScreenOn,
             ) { settings.ambientKeepScreenOn = it }
-            val backgrounds = listOf(SettingsChoice("BLUR", "Sampul buram"), SettingsChoice("GRADIENT", "Gradien"), SettingsChoice("BLACK", "Hitam"))
+            val backgrounds = listOf(SettingsChoice("BLUR", stringResource(Res.string.ux_blurred_cover)), SettingsChoice("GRADIENT", stringResource(Res.string.ux_gradient)), SettingsChoice("BLACK", stringResource(Res.string.ux_black)))
             choice(
                 id = "ambientBackground",
-                title = "Latar",
+                title = stringResource(Res.string.ux_background),
                 valueLabel = backgrounds.first { it.id == settings.ambientBackground }.label,
                 choices = backgrounds,
                 selectedChoiceId = settings.ambientBackground,
             ) { settings.ambientBackground = it }
-            val clockStyles = listOf(SettingsChoice("BOLD", "Tebal"), SettingsChoice("THIN", "Tipis"), SettingsChoice("SERIF", "Serif"))
+            val clockStyles = listOf(SettingsChoice("BOLD", stringResource(Res.string.ux_bold)), SettingsChoice("THIN", stringResource(Res.string.ux_thin)), SettingsChoice("SERIF", "Serif"))
             choice(
                 id = "ambientClockStyle",
-                title = "Gaya jam",
+                title = stringResource(Res.string.ux_clock_style),
                 valueLabel = clockStyles.first { it.id == settings.ambientClockStyle }.label,
                 choices = clockStyles,
                 selectedChoiceId = settings.ambientClockStyle,
             ) { settings.ambientClockStyle = it }
             slider(
                 id = "ambientClockSize",
-                title = "Ukuran jam",
+                title = stringResource(Res.string.ux_clock_size),
                 valueLabel = "${settings.ambientClockSize.roundToInt()}",
                 value = settings.ambientClockSize,
                 range = 48f..120f,
@@ -333,7 +333,7 @@ internal fun SettingsUiRegistryBuilder.registerExtraSettings(host: SharedSetting
             ) { settings.ambientClockSize = it }
             slider(
                 id = "ambientDim",
-                title = "Gelapkan latar",
+                title = stringResource(Res.string.ux_dim_bg),
                 valueLabel = "${(settings.ambientDim * 100).roundToInt()}%",
                 value = settings.ambientDim,
                 range = 0f..0.9f,
@@ -345,60 +345,60 @@ internal fun SettingsUiRegistryBuilder.registerExtraSettings(host: SharedSetting
     // ---------------------------------------------------------------- Kaca & widget
     val widgetTints =
         listOf(
-            SettingsChoice("DARK", "Gelap"),
-            SettingsChoice("LIGHT", "Terang"),
-            SettingsChoice("ACCENT", "Warna tema"),
+            SettingsChoice("DARK", stringResource(Res.string.ux_dark)),
+            SettingsChoice("LIGHT", stringResource(Res.string.ux_light)),
+            SettingsChoice("ACCENT", stringResource(Res.string.ux_theme_color)),
         )
     val widgetButtonStyles =
         listOf(
-            SettingsChoice("NONE", "Tanpa latar"),
-            SettingsChoice("PLAIN", "Polos semua (termasuk play)"),
-            SettingsChoice("GLASS", "Latar kaca"),
-            SettingsChoice("COLOR", "Latar berwarna"),
+            SettingsChoice("NONE", stringResource(Res.string.ux_no_bg)),
+            SettingsChoice("PLAIN", stringResource(Res.string.ux_all_plain)),
+            SettingsChoice("GLASS", stringResource(Res.string.ux_glass_bg)),
+            SettingsChoice("COLOR", stringResource(Res.string.ux_colored_bg)),
         )
     val widgetIconColors =
         listOf(
-            SettingsChoice("AUTO", "Otomatis"),
-            SettingsChoice("WHITE", "Putih"),
-            SettingsChoice("BLACK", "Hitam"),
-            SettingsChoice("ALBUM", "Warna album"),
+            SettingsChoice("AUTO", stringResource(Res.string.ux_auto)),
+            SettingsChoice("WHITE", stringResource(Res.string.ux_white)),
+            SettingsChoice("BLACK", stringResource(Res.string.ux_black)),
+            SettingsChoice("ALBUM", stringResource(Res.string.ux_album_color)),
         )
     page(
         id = SettingsPageId.GLASS_CUSTOM,
-        title = "Kaca & widget",
-        subtitle = "Atur tampilan kaca dan widget sesukamu",
+        title = stringResource(Res.string.ux_glass_widgets),
+        subtitle = stringResource(Res.string.ux_glass_widgets_sub),
         icon = MetrolistIcons.Outlined.Palette,
         tone = SettingsTone.PURPLE,
-        searchTerms = listOf("kaca", "glass", "blur", "widget", "transparan"),
+        searchTerms = listOf("kaca", "glass", "blur", "widget", "transparan", "transparent"),
     ) {
-        group("glassLook", "Tampilan kaca") {
+        group("glassLook", stringResource(Res.string.ux_glass_look)) {
             switch(
                 id = "glassLookEnabled",
                 title = "Liquid Glass",
-                description = "Nyalakan tampilan kaca di bar, mini player, dan kartu",
+                description = stringResource(Res.string.ux_glass_look_desc),
                 checked = settings.liquidGlass,
             ) {
                 settings.liquidGlass = it
                 settings.floatingNavBar = it
             }
-            action(id = "glassPresetSoft", title = "Preset: kaca halus", description = "Blur sedang, rim tipis") {
+            action(id = "glassPresetSoft", title = stringResource(Res.string.ux_preset_soft), description = stringResource(Res.string.ux_preset_soft_desc)) {
                 settings.glassBlurRadius = 28f
                 settings.glassTintStrength = 0.14f
                 settings.glassRimStrength = 1f
             }
-            action(id = "glassPresetClear", title = "Preset: kaca bening", description = "Blur rendah, rim tegas") {
+            action(id = "glassPresetClear", title = stringResource(Res.string.ux_preset_clear), description = stringResource(Res.string.ux_preset_clear_desc)) {
                 settings.glassBlurRadius = 12f
                 settings.glassTintStrength = 0.06f
                 settings.glassRimStrength = 1.5f
             }
-            action(id = "glassPresetDense", title = "Preset: kaca pekat", description = "Blur kuat, tint tebal") {
+            action(id = "glassPresetDense", title = stringResource(Res.string.ux_preset_dense), description = stringResource(Res.string.ux_preset_dense_desc)) {
                 settings.glassBlurRadius = 44f
                 settings.glassTintStrength = 0.26f
                 settings.glassRimStrength = 0.7f
             }
             slider(
                 id = "glassBlurRadius",
-                title = "Kekuatan blur",
+                title = stringResource(Res.string.ux_blur_strength),
                 valueLabel = "${settings.glassBlurRadius.roundToInt()}",
                 value = settings.glassBlurRadius,
                 range = 4f..60f,
@@ -407,7 +407,7 @@ internal fun SettingsUiRegistryBuilder.registerExtraSettings(host: SharedSetting
             ) { settings.glassBlurRadius = it }
             slider(
                 id = "glassTintStrength",
-                title = "Tebal tint",
+                title = stringResource(Res.string.ux_tint_thickness),
                 valueLabel = "${(settings.glassTintStrength * 100).roundToInt()}%",
                 value = settings.glassTintStrength,
                 range = 0f..0.4f,
@@ -416,7 +416,7 @@ internal fun SettingsUiRegistryBuilder.registerExtraSettings(host: SharedSetting
             ) { settings.glassTintStrength = it }
             slider(
                 id = "glassRimStrength",
-                title = "Terang tepi kaca",
+                title = stringResource(Res.string.ux_rim_brightness),
                 valueLabel = "${(settings.glassRimStrength * 100).roundToInt()}%",
                 value = settings.glassRimStrength,
                 range = 0f..2f,
@@ -427,24 +427,24 @@ internal fun SettingsUiRegistryBuilder.registerExtraSettings(host: SharedSetting
         if (host.platform == SettingsPlatform.ANDROID) {
             group(
                 id = "widgetGlassGroup",
-                title = "Widget pemutar",
-                footer = "Perubahan tampil saat widget diperbarui, misalnya ketika lagu berganti.",
+                title = stringResource(Res.string.ux_player_widget),
+                footer = stringResource(Res.string.ux_widget_footer),
             ) {
                 switch(
                     id = "cleanPlayer",
-                    title = "Pemutar polos",
-                    description = "Tombol tanpa latar dan bar durasi tipis",
+                    title = stringResource(Res.string.ux_plain_player),
+                    description = stringResource(Res.string.ux_plain_player_desc),
                     checked = settings.cleanPlayer,
                 ) { settings.cleanPlayer = it }
                 switch(
                     id = "widgetGlass",
-                    title = "Widget bergaya kaca",
-                    description = "Latar widget musik dibuat tembus pandang",
+                    title = stringResource(Res.string.ux_widget_glass),
+                    description = stringResource(Res.string.ux_widget_glass_desc),
                     checked = settings.widgetGlass,
                 ) { settings.widgetGlass = it }
                 slider(
                     id = "widgetGlassOpacity",
-                    title = "Tebal latar widget",
+                    title = stringResource(Res.string.ux_widget_opacity),
                     valueLabel = "${(settings.widgetGlassOpacity * 100).roundToInt()}%",
                     value = settings.widgetGlassOpacity,
                     range = 0.1f..0.9f,
@@ -453,7 +453,7 @@ internal fun SettingsUiRegistryBuilder.registerExtraSettings(host: SharedSetting
                 ) { settings.widgetGlassOpacity = it }
                 choice(
                     id = "widgetGlassTint",
-                    title = "Warna kaca",
+                    title = stringResource(Res.string.ux_glass_color),
                     valueLabel = widgetTints.first { it.id == settings.widgetGlassTint }.label,
                     choices = widgetTints,
                     selectedChoiceId = settings.widgetGlassTint,
@@ -461,14 +461,14 @@ internal fun SettingsUiRegistryBuilder.registerExtraSettings(host: SharedSetting
                 ) { settings.widgetGlassTint = it }
                 choice(
                     id = "widgetButtonStyle",
-                    title = "Gaya tombol widget",
+                    title = stringResource(Res.string.ux_widget_button_style),
                     valueLabel = widgetButtonStyles.first { it.id == settings.widgetButtonStyle }.label,
                     choices = widgetButtonStyles,
                     selectedChoiceId = settings.widgetButtonStyle,
                 ) { settings.widgetButtonStyle = it }
                 choice(
                     id = "widgetIconColor",
-                    title = "Warna ikon widget",
+                    title = stringResource(Res.string.ux_widget_icon_color),
                     valueLabel = widgetIconColors.first { it.id == settings.widgetIconColor }.label,
                     choices = widgetIconColors,
                     selectedChoiceId = settings.widgetIconColor,
@@ -494,7 +494,7 @@ private fun PerformanceHeader(
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f)) {
-                Text("MODE PERFORMA", style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.6f))
+                Text(stringResource(Res.string.ux_perf_mode_caps), style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.6f))
                 Text(modeLabel, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold, color = Color.White)
                 Text(note, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.7f))
             }
@@ -503,7 +503,7 @@ private fun PerformanceHeader(
                     Text("$active", style = MaterialTheme.typography.displayMedium, fontWeight = FontWeight.Bold, color = Color.White)
                     Text("/$PERF_TOTAL", style = MaterialTheme.typography.titleMedium, color = Color.White.copy(alpha = 0.6f))
                 }
-                Text("efek", style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.6f))
+                Text(stringResource(Res.string.ux_effects), style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.6f))
             }
         }
         Row(
@@ -525,7 +525,7 @@ private fun PerformanceHeader(
             }
         }
         Text(
-            "$active dari $PERF_TOTAL efek aktif",
+            stringResource(Res.string.ux_effects_active, active, PERF_TOTAL),
             style = MaterialTheme.typography.bodyMedium,
             color = Color.White.copy(alpha = 0.7f),
             modifier = Modifier.padding(top = 12.dp),
@@ -538,7 +538,7 @@ private fun QualityTiles(
     selected: String,
     onSelect: (String) -> Unit,
 ) {
-    val options = listOf(Triple("LOW", "Hemat", 1), Triple("AUTO", "Seimbang", 2), Triple("HIGH", "Tinggi", 3))
+    val options = listOf(Triple("LOW", stringResource(Res.string.ux_saver), 1), Triple("AUTO", stringResource(Res.string.ux_balanced), 2), Triple("HIGH", stringResource(Res.string.ux_high), 3))
     Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         options.forEach { (id, label, level) ->
             val on = selected == id
@@ -588,7 +588,7 @@ private fun SoundShapeEntry() {
     ) {
         Icon(MetrolistIcons.Outlined.Tune, contentDescription = null)
         Column(Modifier.weight(1f).padding(horizontal = 16.dp)) {
-            Text("Bentuk suara", style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(Res.string.ux_sound_shape), style = MaterialTheme.typography.bodyLarge)
             Text(Settings.shared.soundShapeName, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Icon(MetrolistIcons.AutoMirrored.Filled.ArrowForward, contentDescription = null, modifier = Modifier.size(20.dp))

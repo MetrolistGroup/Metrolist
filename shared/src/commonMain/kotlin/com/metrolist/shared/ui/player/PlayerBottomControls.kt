@@ -52,6 +52,7 @@ import com.metrolist.shared.generated.resources.collapse
 import com.metrolist.shared.generated.resources.hours
 import com.metrolist.shared.generated.resources.hours_and_minutes
 import com.metrolist.shared.generated.resources.less_than_one_minute
+import com.metrolist.shared.generated.resources.ux_adjust_sound
 import com.metrolist.shared.generated.resources.minutes
 import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.generated.resources.mute
@@ -344,7 +345,7 @@ internal fun PlayerBottomControls(
                     ) {
                         Icon(
                             MetrolistIcons.Outlined.Tune,
-                            contentDescription = "Atur suara",
+                            contentDescription = stringResource(Res.string.ux_adjust_sound),
                             modifier = Modifier.size(24.dp),
                         )
                     }
