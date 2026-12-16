@@ -2,9 +2,11 @@
 
 package com.metrolist.android.ui.screens.settings
 
+import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.ContentResolver
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.widget.Toast
@@ -57,6 +59,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import androidx.core.content.FileProvider
 import androidx.sqlite.driver.AndroidSQLiteDriver
 import com.metrolist.android.R
 import com.metrolist.android.backup.AutomaticBackupWorker
@@ -78,6 +81,7 @@ import com.metrolist.android.spotifyimport.SpotifyPlaylistPreviewSheet
 import com.metrolist.android.spotifyimport.androidSpotifyImportManager
 import com.metrolist.android.ui.component.TaskBottomSheet
 import com.metrolist.android.utils.launchSafely
+import com.metrolist.android.utils.startActivitySafely
 import com.metrolist.shared.amazonmusicimport.AmazonMusicImportManager
 import com.metrolist.shared.backup.AutoBackupFrequency
 import com.metrolist.shared.backup.defaultBackupFilename
@@ -108,6 +112,8 @@ import com.metrolist.shared.generated.resources.backup_restore_import_desc
 import com.metrolist.shared.generated.resources.backup_restore_title
 import com.metrolist.shared.generated.resources.backup_sensitive_message
 import com.metrolist.shared.generated.resources.backup_sensitive_title
+import com.metrolist.shared.generated.resources.backup_share_desc
+import com.metrolist.shared.generated.resources.backup_share_title
 import com.metrolist.shared.generated.resources.close
 import com.metrolist.shared.generated.resources.foreign_import_desc
 import com.metrolist.shared.generated.resources.foreign_import_title
@@ -315,6 +321,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
     var automaticBackupToRestore by remember { mutableStateOf<File?>(null) }
     var restoreError by remember { mutableStateOf<String?>(null) }
     var showBackupWarning by remember { mutableStateOf(false) }
+    var shareBackupAfterWarning by remember { mutableStateOf(false) }
     var warningSeconds by remember { mutableIntStateOf(5) }
 
     var showInputDialog by remember { mutableStateOf(false) }
@@ -395,6 +402,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
     val backupSuccess = stringResource(Res.string.backup_create_success)
     val backupFailed = stringResource(Res.string.backup_create_failed)
     val backupFilenamePrefix = stringResource(Res.string.backup_filename_prefix)
+    val shareBackupTitle = stringResource(Res.string.backup_share_title)
     val fileSource = stringResource(Res.string.import_provider_file)
     val spotifySource = stringResource(Res.string.import_provider_spotify)
     val appleMusicSource = stringResource(Res.string.import_provider_apple_music)
@@ -799,7 +807,17 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                     enabled = warningSeconds == 0,
                     onClick = {
                         showBackupWarning = false
-                        createBackupLauncher.launchSafely(context, "${defaultBackupFilename(backupFilenamePrefix)}.zip")
+                        val fileName = "${defaultBackupFilename(backupFilenamePrefix)}.zip"
+                        if (shareBackupAfterWarning) {
+                            scope.launch {
+                                isBusy = true
+                                val shared = context.shareBackup(manager, fileName, shareBackupTitle)
+                                isBusy = false
+                                if (!shared) Toast.makeText(context, backupFailed, Toast.LENGTH_SHORT).show()
+                            }
+                        } else {
+                            createBackupLauncher.launchSafely(context, fileName)
+                        }
                     },
                     shapes = ButtonDefaults.shapes(),
                 ) {
@@ -1890,7 +1908,24 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                                 stringResource(Res.string.backup_restore_export_desc)
                             },
                         enabled = controlsEnabled,
-                        onClick = { showBackupWarning = true },
+                        onClick = {
+                            shareBackupAfterWarning = false
+                            showBackupWarning = true
+                        },
+                    ),
+                    SettingsSubScreenItem(
+                        title = shareBackupTitle,
+                        description =
+                            if (isBusy) {
+                                stringResource(Res.string.backup_restore_busy)
+                            } else {
+                                stringResource(Res.string.backup_share_desc)
+                            },
+                        enabled = controlsEnabled,
+                        onClick = {
+                            shareBackupAfterWarning = true
+                            showBackupWarning = true
+                        },
                     ),
                     SettingsSubScreenItem(
                         title = stringResource(Res.string.action_restore),
@@ -2068,6 +2103,29 @@ private val BackupRestoreManager.RestoreStage.descriptionResource: StringResourc
             BackupRestoreManager.RestoreStage.APPLYING_SETTINGS -> Res.string.restore_stage_applying_settings
             BackupRestoreManager.RestoreStage.RESTARTING_APP -> Res.string.restore_stage_restarting_app
         }
+
+/** Writes a backup into the FileProvider cache directory and opens the share sheet. Returns false when the backup fails. */
+private suspend fun Context.shareBackup(
+    manager: BackupRestoreManager,
+    fileName: String,
+    chooserTitle: String,
+): Boolean {
+    val directory = File(cacheDir, "shared_backups")
+    // Earlier shares may still be read by the receiving app, so they are removed only when a new share starts.
+    withContext(Dispatchers.IO) { directory.listFiles()?.forEach(File::delete) }
+    val file = File(directory, fileName)
+    if (manager.backup(file).isFailure) return false
+    val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+    val intent =
+        Intent(Intent.ACTION_SEND).apply {
+            type = "application/zip"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            clipData = ClipData.newUri(contentResolver, fileName, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+    startActivitySafely(Intent.createChooser(intent, chooserTitle))
+    return true
+}
 
 private suspend fun Context.displayNameOf(uri: Uri): String? =
     withContext(Dispatchers.IO) {

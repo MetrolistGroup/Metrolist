@@ -12,4 +12,7 @@
     <cache-path
         name="shared_apks"
         path="shared_apks/" />
+    <cache-path
+        name="shared_backups"
+        path="shared_backups/" />
 </paths>
