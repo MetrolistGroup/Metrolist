@@ -161,6 +161,9 @@ fun MetadataLink(
     }
 }
 
+// Keep the cost of a single subtitle bounded even for unusually long artist credits.
+private const val MAX_SUBTITLE_ARTISTS = 32
+
 @Composable
 fun ArtistSubtitle(
     artists: List<ArtistTiny>,
@@ -172,8 +175,14 @@ fun ArtistSubtitle(
     linkColor: Color = MaterialTheme.colorScheme.primary,
 ) {
     val separator = stringResource(Res.string.artist_list_separator)
-    if (!clickable || onArtistClick == null || artists.isEmpty()) {
-        val text = remember(artists, ArtistNameAliases.aliases, separator) { artists.joinToString(separator) { it.displayName } }
+    val hasMore = artists.size > MAX_SUBTITLE_ARTISTS
+    val shown = if (hasMore) artists.subList(0, MAX_SUBTITLE_ARTISTS) else artists
+    if (!clickable || onArtistClick == null || shown.all { it.id.isNullOrBlank() }) {
+        val suffix = if (hasMore) stringResource(Res.string.artist_list_ellipsis) else ""
+        val text =
+            remember(shown, ArtistNameAliases.aliases, separator, suffix) {
+                shown.joinToString(separator, postfix = suffix) { it.displayName }
+            }
         Text(text, modifier, color = color, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
         return
     }
@@ -193,16 +202,16 @@ fun ArtistSubtitle(
     }
 
     // Compose measures inline links during placement, which can skip lookahead when the window resizes.
-    if (artists.size == 1) {
+    if (shown.size == 1) {
         Box(modifier, contentAlignment = if (style.textAlign == TextAlign.Center) Alignment.Center else Alignment.CenterStart) {
-            ArtistName(artists.first())
+            ArtistName(shown.first())
         }
         return
     }
     Layout(
         modifier = modifier,
         content = {
-            artists.forEachIndexed { index, artist ->
+            shown.forEachIndexed { index, artist ->
                 if (index > 0) Text(separator, style = style, color = color, maxLines = 1, softWrap = false)
                 ArtistName(artist)
             }
@@ -213,10 +222,10 @@ fun ArtistSubtitle(
         val marker = measurables.last().measure(loose)
         val parts = measurables.subList(0, measurables.lastIndex)
         val widths = IntArray(parts.size) { parts[it].maxIntrinsicWidth(constraints.maxHeight) }
-        val reserve = if (widths.sum() > constraints.maxWidth) marker.width else 0
+        val reserve = if (hasMore || widths.sum() > constraints.maxWidth) marker.width else 0
         var used = 0
         var end = parts.size
-        var showMarker = false
+        var showMarker = hasMore
         val children =
             parts.mapIndexed { index, part ->
                 val remaining = if (constraints.hasBoundedWidth) constraints.maxWidth - used else Constraints.Infinity
