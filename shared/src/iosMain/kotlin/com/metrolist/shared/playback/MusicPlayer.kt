@@ -516,17 +516,12 @@ class MusicPlayer internal constructor(
         val bridgeFile: String?,
         val bridgeHeadMs: Long,
         val crossfadeSwitchMs: Long?,
-    ) {
-        // A reload inside a bridge's mixed start keeps its overlap here until the song's own stream plays.
-        var bridgeOverlap: BridgeOverlap? = null
-        var bridgeOverlapHeardMs = 0L
-    }
+    )
 
     private var resourceReloadFallback: ResourceReloadFallback? = null
         set(value) {
             if (field !== value) {
                 playbackCache?.release(field?.capture)
-                field?.let(::endStashedBridgeOverlap)
             }
             field = value
         }
@@ -1133,13 +1128,10 @@ class MusicPlayer internal constructor(
             }
 
         discardCrossfadeBridge()
-        // The new item does not hold the previous song's tail. A reload hands the overlap to its fallback, since a failed
-        // reload brings the mixed file back.
-        val heardOverlap = bridgeOverlap
-        val heardMs = currentPositionMs()
-        bridgeOverlap = null
+        // The new item does not hold the previous song's tail, so its play ends here even when a failed reload brings the
+        // mixed file back.
+        finishBridgeOverlap(currentPositionMs())
         if (!preservePlaybackInstance) {
-            heardOverlap?.let { endBridgeOverlap(it, heardMs) }
             finishFadeOut()
             silenceAnalysisJob?.cancel()
             silenceAnalysisJob = null
@@ -1182,15 +1174,6 @@ class MusicPlayer internal constructor(
                             bridgeHeadMs = bridgeHeadMs,
                             crossfadeSwitchMs = crossfadeSwitchMs,
                         )
-                }
-            }
-            heardOverlap?.let { overlap ->
-                val fallback = resourceReloadFallback?.takeIf { it.bridgeFile != null }
-                if (fallback == null) {
-                    endBridgeOverlap(overlap, heardMs)
-                } else {
-                    fallback.bridgeOverlap = overlap
-                    fallback.bridgeOverlapHeardMs = heardMs
                 }
             }
             cleanupItemObservers()
@@ -1890,7 +1873,6 @@ class MusicPlayer internal constructor(
 
     private fun beginCrossfadeReporting(prepared: PreparedPlayback) {
         finishBridgeOverlap()
-        resourceReloadFallback?.let(::endStashedBridgeOverlap)
         if (crossfadeReportingActiveFlow.value) return
         val outgoingSong = _currentSong.value ?: return
         val outgoing =
@@ -2677,12 +2659,6 @@ class MusicPlayer internal constructor(
         endBridgeOverlap(overlap, positionMs)
     }
 
-    private fun endStashedBridgeOverlap(fallback: ResourceReloadFallback) {
-        val overlap = fallback.bridgeOverlap ?: return
-        fallback.bridgeOverlap = null
-        endBridgeOverlap(overlap, fallback.bridgeOverlapHeardMs)
-    }
-
     private fun endBridgeOverlap(
         overlap: BridgeOverlap,
         positionMs: Long,
@@ -2948,9 +2924,6 @@ class MusicPlayer internal constructor(
     private fun restoreReloadFallback(fallback: ResourceReloadFallback) {
         fallback.capture?.let { it.users++ }
         if (playbackCapture === fallback.capture) playbackCache?.release(fallback.capture) else playbackCapture = fallback.capture
-        // The mixed file plays again, so its overlap continues.
-        val overlap = fallback.bridgeOverlap
-        fallback.bridgeOverlap = null
         resourceReloadFallback = null
         val positionMs = _currentPosition.value.coerceAtMost(fallback.durationMs.takeIf { it > 0L } ?: Long.MAX_VALUE)
         player.pause()
@@ -2959,7 +2932,6 @@ class MusicPlayer internal constructor(
         retireBridgeFile()
         bridgeFile = fallback.bridgeFile?.also { retiredBridgeFiles.remove(it) }
         bridgeHeadMs = fallback.bridgeHeadMs
-        bridgeOverlap = overlap
         crossfadeSwitchMs = fallback.crossfadeSwitchMs
         observePlayerItem(fallback.item)
         audioTapInstalled = fallback.audioTapInstalled
@@ -2971,7 +2943,6 @@ class MusicPlayer internal constructor(
         _duration.value = fallback.durationMs
         _bufferedPosition.value = fallback.durationMs
         _currentPosition.value = positionMs
-        if (overlap != null) applyPlaybackVolume()
         didEmitEof = false
         pendingEofPlaybackInstanceId = null
         val instanceId = playbackInstanceId
