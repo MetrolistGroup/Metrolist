@@ -5,6 +5,8 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.import_default_imported_playlist_title
 import com.metrolist.shared.generated.resources.import_source_text_file
 import com.metrolist.shared.model.SongItem
+import io.ktor.http.URLProtocol
+import io.ktor.http.Url
 import kotlinx.coroutines.CancellationException
 import org.jetbrains.compose.resources.getString
 
@@ -109,18 +111,34 @@ enum class ImportSourceType(
 }
 
 object UnifiedPlaylistImporter {
+    fun isSpotifySavedTracksUrl(input: String): Boolean {
+        if (input.any(Char::isWhitespace)) return false
+        val url = runCatching { Url(input) }.getOrNull() ?: return false
+        return (url.protocol == URLProtocol.HTTPS || url.protocol == URLProtocol.HTTP) &&
+            url.host.equals("open.spotify.com", ignoreCase = true) && url.encodedPath.trimEnd('/') == "/collection/tracks"
+    }
+
     private val bareYouTubePlaylistId =
         Regex("""(?:(?:VL)?(?:PL|UU|LL|FL|WL|HL|RD|TL)|OLAK5uy_)[A-Za-z0-9_-]{8,}""", RegexOption.IGNORE_CASE)
 
     fun detectSource(input: String): ImportSourceType {
         val trimmed = input.trim().lowercase()
         return when {
+            // A provider link is a single line; several lines, such as a list of video links or an M3U body, are a text playlist.
+            trimmed.lineSequence().count { it.isNotBlank() } > 1 -> ImportSourceType.UNKNOWN
+
             SpotifyUrlPlaylistImporter.canHandle(trimmed) -> ImportSourceType.SPOTIFY
+
             trimmed.contains("music.apple.com") || trimmed.startsWith("pl.") -> ImportSourceType.APPLE_MUSIC
+
             DeezerPlaylistImporter.canHandle(trimmed) -> ImportSourceType.DEEZER
+
             trimmed.contains("youtube.com") || trimmed.contains("youtu.be") -> ImportSourceType.YOUTUBE
+
             trimmed.contains("tidal.com") -> ImportSourceType.TIDAL
+
             AmazonMusicPlaylistImporter.canHandle(trimmed) -> ImportSourceType.AMAZON
+
             else -> ImportSourceType.UNKNOWN
         }
     }

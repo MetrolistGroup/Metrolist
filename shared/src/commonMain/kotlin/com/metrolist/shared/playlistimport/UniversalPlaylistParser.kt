@@ -385,7 +385,14 @@ object UniversalPlaylistParser {
                 .substringBefore('/')
                 .takeIf { it.matches(bareYoutubeIdRegex) }
         }
-        if (url.encodedPath != "/watch") return null
+        val path = url.encodedPath
+        if (path.startsWith("/shorts/")) {
+            return path
+                .removePrefix("/shorts/")
+                .substringBefore('/')
+                .takeIf { it.matches(bareYoutubeIdRegex) }
+        }
+        if (path != "/watch") return null
         return url.parameters["v"]?.takeIf { it.matches(bareYoutubeIdRegex) }
     }
 }

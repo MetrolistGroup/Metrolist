@@ -52,7 +52,7 @@ StartupWMClass=Metrolist
 Comment=Metrolist music client
 Categories=AudioVideo;Player;
 Terminal=false
-MimeType=x-scheme-handler/metrolist;x-scheme-handler/metrolist-auth;
+MimeType=x-scheme-handler/metrolist;x-scheme-handler/metrolist-auth;audio/x-mpegurl;audio/mpegurl;application/x-mpegurl;application/vnd.apple.mpegurl;text/csv;text/comma-separated-values;text/tab-separated-values;
             """.trimIndent(),
         )
 

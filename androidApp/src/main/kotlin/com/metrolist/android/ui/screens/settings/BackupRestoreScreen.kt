@@ -69,6 +69,8 @@ import com.metrolist.android.playlistimport.AmazonMusicLoginScreen
 import com.metrolist.android.playlistimport.AndroidPlaylistImportTransfer
 import com.metrolist.android.playlistimport.AppleMusicLoginScreen
 import com.metrolist.android.playlistimport.DeezerLoginScreen
+import com.metrolist.android.playlistimport.IncomingPlaylistImport
+import com.metrolist.android.playlistimport.IncomingPlaylistImportQueue
 import com.metrolist.android.playlistimport.PlaylistImportPreparationType
 import com.metrolist.android.playlistimport.TidalLoginScreen
 import com.metrolist.android.playlistimport.containsAndroidInaccessibleReference
@@ -220,6 +222,7 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -647,11 +650,14 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
         )
     }
 
-    fun handleLinkOrTextSubmitted(rawInput: String) {
+    fun handleLinkOrTextSubmitted(
+        rawInput: String,
+        title: String? = null,
+    ) {
         val trimmed = rawInput.trim()
         if (trimmed.isBlank()) return
 
-        if (trimmed.contains("collection/tracks")) {
+        if (UnifiedPlaylistImporter.isSpotifySavedTracksUrl(trimmed)) {
             if (spotifyImportManager.isAuthenticated) {
                 loadSpotifyLibrary()
             } else {
@@ -672,11 +678,12 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                 else -> fileSource
             }
         val guessedTitle =
-            trimmed
-                .substringAfterLast('/')
-                .substringBefore('?')
-                .take(30)
-                .ifBlank { playlistText }
+            title
+                ?: trimmed
+                    .substringAfterLast('/')
+                    .substringBefore('?')
+                    .take(30)
+                    .ifBlank { playlistText }
         reportPreparationStartFailure(
             AndroidPlaylistImportTransfer.prepareForeground(
                 context = context,
@@ -684,12 +691,31 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                 source = initialSource,
                 type = PlaylistImportPreparationType.IMPORT_DATA,
             ) { update ->
-                playlistImportManager
-                    .prepareFromInput(trimmed) { loaded, total ->
-                        update(ImportProgressState.LoadingTracks(initialSource, loaded, total))
-                    }.getOrThrow()
+                val data =
+                    playlistImportManager
+                        .prepareFromInput(trimmed) { loaded, total ->
+                            update(ImportProgressState.LoadingTracks(initialSource, loaded, total))
+                        }.getOrThrow()
+                // Provider playlists keep their names; the subject names only plain text.
+                if (title != null && data.provider == null && data.sourceYouTubePlaylistId == null) data.copy(title = title) else data
             },
         )
+    }
+
+    LaunchedEffect(Unit) {
+        // The request stays pending until preparation has started, so a recreated activity picks it up again.
+        IncomingPlaylistImportQueue.pending.filterNotNull().collect { request ->
+            when (request) {
+                is IncomingPlaylistImport.File -> {
+                    importPlaylistFile(request.uri, context.displayNameOf(request.uri))
+                }
+
+                is IncomingPlaylistImport.Text -> {
+                    handleLinkOrTextSubmitted(request.text, request.title)
+                }
+            }
+            IncomingPlaylistImportQueue.acknowledge(request)
+        }
     }
 
     LaunchedEffect(Unit) {
