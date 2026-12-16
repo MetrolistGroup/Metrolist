@@ -127,7 +127,7 @@ Auris, BitChard, ChordPlay, Dial, Laya, ReChord, Sonara, TuneTable and Zenith al
 
 ## Diagnostics and privacy
 
-Only stable releases offer Sentry. Builds whose version contains `+` build metadata, including nightlies, never initialize it and keep the saved consent for later stable builds. Android and desktop share event scrubbing and playback error capture in `jvmSharedMain`; Android debug builds use no-op adapters. Every platform passes reports and breadcrumbs through `redactDiagnosticText` and `redactDiagnosticUrl`. Route new diagnostics through them, and never log cookies, tokens, account names or response bodies.
+Builds whose version contains `+` build metadata, including nightlies, never initialize Sentry and keep the saved consent for later stable builds. Android and desktop share event scrubbing and playback error capture in `jvmSharedMain`; Android debug builds use no-op adapters. Every platform passes reports and breadcrumbs through `redactDiagnosticText` and `redactDiagnosticUrl`. Route new diagnostics through them, and never log cookies, tokens, account names or response bodies.
 
 ## Troubleshooting
 

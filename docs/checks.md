@@ -50,7 +50,7 @@ Enable both hooks with `./scripts/setup-hooks.sh` in each checkout. Python 3 mus
 
 ## Packaging failures
 
-Build tasks run their integrity checks automatically. When one fails, read its diagnostic instead of bypassing it:
+Build tasks run their integrity checks automatically, except gated release packaging, which sets `metrolist.verifyPackaging=false` and relies on the [release gate](build-performance.md#release-verification-gate). When one fails, read its diagnostic instead of bypassing it:
 
 - Android string generation rejects referenced keys missing from the shared catalog. APK verification requires the Compose `strings.commonMain.cvr` asset.
 - Desktop checks require compiled application classes, readable JARs, the target platform's natives and the Java 25 runtime with its CDS archive and launcher options. They reject QuickJS, reflection and pinyin dependencies. See [desktop.md](desktop.md) and [kotlin-reflect.md](kotlin-reflect.md).
@@ -58,7 +58,7 @@ Build tasks run their integrity checks automatically. When one fails, read its d
 
 ## Desktop smoke test
 
-Manual packaging and release jobs run `scripts/desktop_smoke.py` against the final AppImage, extracted Windows ZIP or mounted DMG. PR verification does not run it. It uses temporary XDG directories, completes onboarding, disables Sentry and enables detailed logging. Linux runs under Xvfb with software rendering. After 45 seconds it takes a screenshot and requests shutdown. Early exit, HotSpot reports, fatal or uncaught exceptions, native linkage errors and failed shutdown fail the step; ordinary network errors do not. Windows packaging runners have no interactive desktop, so the GUI launch is skipped there with a warning.
+Manual packaging jobs run `scripts/desktop_smoke.py` against the final AppImage, extracted Windows ZIP or mounted DMG. Stable releases run it only for the x64 Native Image packages; JVM release packages skip it, and PR verification never runs it. It uses temporary XDG directories, completes onboarding, disables Sentry and enables detailed logging. Linux runs under Xvfb with software rendering. After 45 seconds it takes a screenshot and requests shutdown. Early exit, HotSpot reports, fatal or uncaught exceptions, native linkage errors and failed shutdown fail the step; ordinary network errors do not. Windows packaging runners have no interactive desktop, so the GUI launch is skipped there with a warning.
 
 Each launch uploads a `desktop-smoke-<platform>-<arch>` artifact with the screenshot, logs and result. The job log also contains the screenshot as base64, because uploads fail when the artifact quota is full:
 

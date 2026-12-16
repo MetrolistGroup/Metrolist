@@ -25,6 +25,8 @@ Linux's PipeWire output uses the existing JNA binding path. Linux reachability m
 
 The opt-in Gradle init script adds native entry points for that invocation only, exports the original dependency JARs and copies the platform sidecars. ProGuard output cannot be used, because it removes OkHttp's build feature.
 
+Linux x64 example; on Linux ARM64 pass `--platform linux-arm64` to the packager.
+
 ```sh
 export WORK="$HOME/metrolist-native"         # absolute path on disk for inputs, image and packages
 export GRAALVM_HOME=/path/to/pinned/graalvm  # installed with toolchain.py
@@ -40,7 +42,7 @@ python3 scripts/desktop-native-image/package.py \
 
 On Linux the builder holds `/tmp/metrolist-gradle.lock` and runs in a 16 GiB systemd user scope with 2 GiB swap. Native Image gets a 12 GiB heap, four processors and two compiler threads. Arguments go through a file, which also avoids the Windows command-line length limit. A failed build keeps the last good image.
 
-For Windows, run the same prepare task on a Windows x64 host, build `metro-wv2-helper` for `win-x64`, then pass `--platform windows-x64` to the builder and packager. GraalVM needs Visual Studio 2022 17.6 or newer with C++ and the Windows SDK; see the [GraalVM Windows guide](https://www.graalvm.org/jdk25/getting-started/windows/). The executable uses the GUI subsystem and `mainCRTStartup`.
+For Windows, build `metro-wv2-helper` for `win-x64` first so the prepare task can copy it, then run the prepare task on a Windows x64 host and pass `--platform windows-x64` to the builder and packager. GraalVM needs Visual Studio 2022 17.6 or newer with C++ and the Windows SDK; see the [GraalVM Windows guide](https://www.graalvm.org/jdk25/getting-started/windows/). The executable uses the GUI subsystem and `mainCRTStartup`.
 
 For macOS, run the prepare task on Apple Silicon with Xcode command-line tools and pass `--platform macos-arm64` and `--graalvm`. The builder strips other platforms' natives from classpath JARs, compiles the [Nucleus-derived C stubs](../scripts/desktop-native-image/macos-awt.c) with `clang`, and registers a macOS-only [startup feature](../scripts/desktop-native-image/java/macos/MacosAwtFeature.java) that points `java.library.path` at the executable directory and initializes the bundled `libjava.dylib`. Both `clang` and Native Image receive `MACOSX_DEPLOYMENT_TARGET`, read from the GraalVM AWT dylib unless set. Packaging copies the AWT and JDK dylibs into `Contents/MacOS`, adds an `@executable_path/.` rpath, signs nested code first and runs `codesign --verify --deep --strict`. There is no Developer ID signing or notarization, so Gatekeeper asks for approval on downloaded copies.
 
