@@ -11,21 +11,26 @@ import com.metrolist.shared.ui.playback.PlaybackUiState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlin.math.abs
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.milliseconds
 
 private const val SNAPSHOT_KEY = "MetrolistWidgetSnapshot"
 private const val ARTWORK_PREFIX = "now-playing-"
 private const val ARTWORK_SIZE = 600
 private const val SEEK_TOLERANCE_MS = 2_000L
+private val ARTWORK_WAIT = 400.milliseconds
 
 // Decoded by NowPlayingSnapshot in iosApp/MetrolistWidget/WidgetSupport.swift.
 @Serializable
@@ -95,15 +100,24 @@ object IosNowPlayingWidget {
             controller.presentationState
                 .map { state -> state.currentSong?.let(SongMetadataState::apply)?.thumbnail }
                 .distinctUntilChanged()
-                .mapLatest { url ->
+                .transformLatest { url ->
                     if (url == null) {
-                        WidgetArtwork(null, null, null)
-                    } else {
-                        val file =
-                            IosWidgets.storeImage(widgetImageName(ARTWORK_PREFIX, url, ARTWORK_SIZE)) {
-                                widgetImageBytes(url, ARTWORK_SIZE)
+                        emit(WidgetArtwork(null, null, null))
+                        return@transformLatest
+                    }
+                    coroutineScope {
+                        val loaded =
+                            async {
+                                val file =
+                                    IosWidgets.storeImage(widgetImageName(ARTWORK_PREFIX, url, ARTWORK_SIZE)) {
+                                        widgetImageBytes(url, ARTWORK_SIZE)
+                                    }
+                                WidgetArtwork(url, file, widgetArtworkSeed(url))
                             }
-                        WidgetArtwork(url, file, widgetArtworkSeed(url))
+                        // Cached artwork lands with the song; slow artwork must not hold back the title and controls.
+                        val quick = withTimeoutOrNull(ARTWORK_WAIT) { loaded.await() }
+                        if (quick == null) emit(WidgetArtwork(url, null, null))
+                        emit(quick ?: loaded.await())
                     }
                 }
         val artworkWithPalette =

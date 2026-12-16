@@ -259,8 +259,9 @@ fun WidgetQuickPickSource.quickPicks(titles: WidgetQuickPickTitles?): List<Widge
     }
 
     fun WidgetPlaylistEntry.toPick(): WidgetQuickPick {
-        val isOnline = browseId != null && !isLocal
-        val target = widgetPlaylistTarget(browseId ?: id, !isOnline)
+        // Local targets are read from the database by playlist ID, even when the playlist also has a browse ID.
+        val onlineId = browseId?.takeUnless { isLocal }
+        val target = widgetPlaylistTarget(onlineId ?: id, onlineId == null)
         return WidgetQuickPick(target.key, target.type, target.id, name, thumbnailUrl)
     }
 

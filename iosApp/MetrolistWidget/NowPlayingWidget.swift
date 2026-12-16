@@ -135,7 +135,10 @@ struct PlaybackTimes: View {
     var body: some View {
         HStack {
             if let interval = snapshot.playingInterval {
-                Text(timerInterval: interval, countsDown: false)
+                // A timer counts wall-clock seconds, which only match the track position at normal speed.
+                if snapshot.rate == 1 {
+                    Text(timerInterval: interval, countsDown: false)
+                }
             } else {
                 Text(formatPlaybackTime(snapshot.positionMs))
             }

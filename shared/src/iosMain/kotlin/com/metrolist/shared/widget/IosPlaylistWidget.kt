@@ -67,6 +67,7 @@ object IosPlaylistWidget {
     private var database: MusicDatabase? = null
     private var scope: CoroutineScope? = null
     private var job: Job? = null
+    private var playJob: Job? = null
 
     // Called on the main actor by PlayPlaylistIntent, which iOS runs in the app process.
     fun play(
@@ -77,32 +78,36 @@ object IosPlaylistWidget {
         val controller = controller ?: return
         val database = database ?: return
         val scope = scope ?: return
-        scope.launch {
-            val songs =
-                try {
-                    withContext(Dispatchers.Default) {
-                        if (type == WidgetPlaylistTargetType.ONLINE && BuiltinPlaylist.fromId(id) == null) {
-                            GlobalYouTubeRepository.instance.run {
-                                completePlaylistPage(getPlaylistPlaybackPage(id), applyContentFilters = false).songs.fromPlaylist(id)
+        // A later tap, or anything the user starts in the app meanwhile, wins over this one.
+        val generation = controller.reserveExplicitPlaybackGeneration()
+        playJob?.cancel()
+        playJob =
+            scope.launch {
+                val songs =
+                    try {
+                        withContext(Dispatchers.Default) {
+                            if (type == WidgetPlaylistTargetType.ONLINE && BuiltinPlaylist.fromId(id) == null) {
+                                GlobalYouTubeRepository.instance.run {
+                                    completePlaylistPage(getPlaylistPlaybackPage(id), applyContentFilters = false).songs.fromPlaylist(id)
+                                }
+                            } else {
+                                database.widgetTargetSongs(type, id) { database.cachedSongs() }
                             }
-                        } else {
-                            database.widgetTargetSongs(type, id) { database.cachedSongs() }
                         }
+                    } catch (error: CancellationException) {
+                        throw error
+                    } catch (error: Exception) {
+                        Logger.w(LOG_TAG, "Widget playlist could not be loaded", error)
+                        PlaybackSnackbarEvents.emit(Res.string.error_unknown)
+                        return@launch
                     }
-                } catch (error: CancellationException) {
-                    throw error
-                } catch (error: Exception) {
-                    Logger.w(LOG_TAG, "Widget playlist could not be loaded", error)
-                    PlaybackSnackbarEvents.emit(Res.string.error_unknown)
-                    return@launch
+                val playable = BlockedContent.filterPlayableSongs(songs)
+                if (playable.isEmpty()) {
+                    PlaybackSnackbarEvents.emit(Res.string.playlist_unavailable)
+                } else {
+                    controller.playQueueAtGeneration(generation, playable, startIndex = 0, queueTitle = title)
                 }
-            val playable = BlockedContent.filterPlayableSongs(songs)
-            if (playable.isEmpty()) {
-                PlaybackSnackbarEvents.emit(Res.string.playlist_unavailable)
-            } else {
-                controller.playQueue(playable, startIndex = 0, queueTitle = title)
             }
-        }
     }
 
     @OptIn(FlowPreview::class)
@@ -130,6 +135,8 @@ object IosPlaylistWidget {
     internal fun unbind() {
         job?.cancel()
         job = null
+        playJob?.cancel()
+        playJob = null
         controller = null
         database = null
         scope = null

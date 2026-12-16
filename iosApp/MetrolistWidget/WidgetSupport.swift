@@ -38,7 +38,14 @@ enum WidgetStore {
 
 enum WidgetLinks {
     static let player = URL(string: "metrolist://player")
-    static let recognize = URL(string: "metrolist://recognize")
+
+    // Metrolist only records for a link carrying the token it stored for the widget; see IosWidgets.isRecognizeLink.
+    static var recognize: URL? {
+        guard let group = WidgetStore.group,
+              let token = UserDefaults(suiteName: group)?.string(forKey: "MetrolistWidgetRecognizeToken")
+        else { return URL(string: "metrolist://recognize") }
+        return URL(string: "metrolist://recognize?token=\(token)")
+    }
 }
 
 // Written by IosWidgetLabels in shared/src/iosMain; the widget has no string catalog of its own.

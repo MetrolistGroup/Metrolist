@@ -188,7 +188,9 @@ private struct AppHostView: View {
             }
             .onOpenURL { url in
                 // The recognizer widget opens this link because recording needs the app in the foreground.
+                // Links from anywhere else only open the app.
                 if url.scheme == "metrolist", url.host == "recognize" {
+                    guard IosWidgets.shared.isRecognizeLink(url: url.absoluteString) else { return }
                     IosRecognitionWidget.shared.showListening()
                     Task {
                         let message = await IosRecognitionManager.shared.recognize()

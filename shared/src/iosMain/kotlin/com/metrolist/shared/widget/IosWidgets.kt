@@ -53,10 +53,14 @@ import platform.Foundation.NSFileManager
 import platform.Foundation.NSUserDefaults
 import platform.Foundation.create
 import platform.Foundation.writeToFile
+import kotlin.uuid.Uuid
 
 private const val APP_GROUP_INFO_KEY = "MetrolistWidgetAppGroupIdentifier"
 private const val IMAGE_DIRECTORY = "Widgets"
 private const val LOG_TAG = "IosWidgets"
+
+// Read by WidgetLinks in iosApp/MetrolistWidget/WidgetSupport.swift.
+private const val RECOGNIZE_TOKEN_KEY = "MetrolistWidgetRecognizeToken"
 
 interface IosWidgetTimelineReloader {
     fun reloadTimelines()
@@ -84,6 +88,18 @@ object IosWidgets {
 
     fun register(reloader: IosWidgetTimelineReloader) {
         this.reloader = reloader
+        // Only the widget can read this, so other apps and web pages cannot start a recording through a link.
+        val defaults = defaults ?: return
+        if (defaults.stringForKey(RECOGNIZE_TOKEN_KEY) == null) {
+            defaults.setObject(Uuid.random().toString(), forKey = RECOGNIZE_TOKEN_KEY)
+            reloader.reloadTimelines()
+        }
+    }
+
+    /** Whether [url] is the recognizer widget's link, as opposed to a metrolist://recognize link from anywhere else. */
+    fun isRecognizeLink(url: String): Boolean {
+        val token = defaults?.stringForKey(RECOGNIZE_TOKEN_KEY) ?: return false
+        return url == "metrolist://recognize?token=$token"
     }
 
     internal fun bind(
@@ -97,6 +113,7 @@ object IosWidgets {
         labelsJob = IosWidgetLabels.launch(scope)
         IosNowPlayingWidget.bind(controller, player, scope)
         IosPlaylistWidget.bind(controller, database, scope)
+        IosRecognitionWidget.bind(scope)
     }
 
     internal fun unbind() {
@@ -104,7 +121,10 @@ object IosWidgets {
         labelsJob = null
         IosNowPlayingWidget.unbind()
         IosPlaylistWidget.unbind()
+        IosRecognitionWidget.unbind()
     }
+
+    internal fun read(key: String): String? = defaults?.stringForKey(key)
 
     internal fun write(
         key: String,

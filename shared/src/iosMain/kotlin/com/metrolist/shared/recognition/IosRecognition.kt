@@ -51,7 +51,7 @@ object IosRecognition {
                     }
                 val result = ShazamRecognitionClient.recognize(signature, sampleDurationMs).getOrThrow()
                 save(result)
-                enrichmentScope.launch { IosRecognitionWidget.match(result) }
+                IosRecognitionWidget.match(result)
                 "${result.title} - ${result.artist}"
             }
         } catch (error: CancellationException) {
