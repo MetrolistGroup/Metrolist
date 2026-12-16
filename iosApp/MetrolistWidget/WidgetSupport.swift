@@ -15,8 +15,27 @@ struct MetrolistWidgets: WidgetBundle {
 
 /// App group storage written by IosWidgets in shared/src/iosMain.
 enum WidgetStore {
-    static var group: String? {
-        (Bundle.main.object(forInfoDictionaryKey: "MetrolistWidgetAppGroupIdentifier") as? String).flatMap { $0.isEmpty ? nil : $0 }
+    // SideStore registers the app group under the signing team, as group.com.metrolist.MetrolistApp.TEAMID, and only
+    // the embedded provisioning profile names it. IosWidgets in shared/src/iosMain resolves it the same way.
+    static let group: String? = {
+        guard let configured = Bundle.main.object(forInfoDictionaryKey: "MetrolistWidgetAppGroupIdentifier") as? String,
+              !configured.isEmpty
+        else { return nil }
+        let provisioned = provisionedGroups()
+        let candidates = provisioned.filter { $0.lowercased().hasPrefix(configured.lowercased()) } + [configured] + provisioned
+        return candidates.first { FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: $0) != nil } ?? configured
+    }()
+
+    private static func provisionedGroups() -> [String] {
+        // The profile is a CMS envelope around an XML property list.
+        guard let url = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision"),
+              let data = try? Data(contentsOf: url),
+              let start = data.range(of: Data("<?xml".utf8)),
+              let end = data.range(of: Data("</plist>".utf8), in: start.lowerBound..<data.endIndex),
+              let profile = try? PropertyListSerialization.propertyList(from: data[start.lowerBound..<end.upperBound], format: nil) as? [String: Any],
+              let entitlements = profile["Entitlements"] as? [String: Any]
+        else { return [] }
+        return entitlements["com.apple.security.application-groups"] as? [String] ?? []
     }
 
     static var appName: String {
