@@ -558,11 +558,13 @@ Queue transitions and preloading prefer downloaded or cached audio, matching man
 
 ## Android music widgets
 
-The Music player defaults to 4x2 cells and Expressive defaults to 2x2. Both can shrink to 48x48 dp. Below 110 dp wide, they show Play/Pause alone until the height reaches 110 dp, then stack Previous, Play/Pause and Next. Expressive uses the horizontal controls pill in short, wide placements and restores its artwork when both dimensions reach 110 dp.
+The Music player defaults to 4x2 cells and Expressive defaults to 2x2. Both can shrink to 48x48 dp. Below 110 dp wide, they show Play/Pause alone until the height reaches 110 dp, then stack Previous, Play/Pause and Next. Expressive uses the horizontal controls pill in short, wide placements and restores its artwork when both dimensions reach 110 dp. Its icons scale with the square it draws in.
 
 Music chooses its larger layouts by available space and font scale. At the default font scale, rows below 40 dp show only controls. Compact rows hide progress first, then the artist as height decreases. When metadata fits but the row is narrower than 190 dp, it keeps Play/Pause and drops the skip buttons. Android 12+ receives a layout per reported size. Older versions get portrait and landscape layouts.
 
-Turntable starts at 2x2 with a 110 dp minimum on each axis. Resizing keeps its artwork and controls in a centered square. Recognizer requests 4x1 cells with a 250x40 dp fallback; its card wraps its content so taller hosts do not stretch it, and narrow hosts get the mic-only variant.
+Turntable starts at 2x2 with a 110 dp minimum on each axis. Resizing keeps its artwork and controls in a centered square. Recognizer requests 4x1 cells with a 250x40 dp fallback; its card wraps its content so taller hosts do not stretch it. Below 250 dp it drops the result artwork and wraps a lone title to two lines, and below 110 dp it shows only the mic.
+
+Playlists below 340 dp wide use the compact layout: the now-playing row, then up to four quick picks, as many as each reported height fits.
 
 Music layouts order Previous, Play/Pause, Next and Like. Play/Pause shows a localized label and follows requested playback during buffering. Colors come from a Material 3 Tonal Spot scheme of the cached album art, else the system Material You scheme: primary for Play/Pause, secondary for Previous, Next and unselected Like, tertiary for selected Like. Android 12+ publications carry light and dark colors. Before Android 12, missing artwork uses the day/night XML colors, and tintable ImageViews keep background shapes without the Android 12 tint APIs. Turntable, playlist and recognizer colors come from `androidApp/src/main/res/values*/widget_colors.xml`.
 

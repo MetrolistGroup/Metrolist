@@ -26,12 +26,14 @@
             android:scaleType="fitCenter"
             android:src="@drawable/widget_pill_background" />
 
+        <!-- Padding sizes the icons for a 160dp widget; MetrolistWidgetManager scales it to the launcher size. -->
         <ImageView
             android:id="@+id/widget_play_pause"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
-            android:layout_gravity="center"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
             android:importantForAccessibility="no"
+            android:padding="19dp"
+            android:scaleType="fitCenter"
             android:src="@drawable/ic_widget_play"
             android:tint="@color/widget_on_surface" />
     </FrameLayout>
@@ -68,10 +70,11 @@
 
             <ImageView
                 android:id="@+id/widget_prev"
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:layout_gravity="center"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
                 android:importantForAccessibility="no"
+                android:padding="22dp"
+                android:scaleType="fitCenter"
                 android:src="@drawable/ic_widget_skip_previous"
                 android:tint="@color/widget_on_tertiary_container" />
         </FrameLayout>
@@ -97,10 +100,11 @@
 
             <ImageView
                 android:id="@+id/widget_next"
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:layout_gravity="center"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
                 android:importantForAccessibility="no"
+                android:padding="22dp"
+                android:scaleType="fitCenter"
                 android:src="@drawable/ic_widget_skip_next"
                 android:tint="@color/widget_on_tertiary_container" />
         </FrameLayout>
