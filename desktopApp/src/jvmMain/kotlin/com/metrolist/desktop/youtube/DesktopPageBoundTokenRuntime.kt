@@ -9,7 +9,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.metrolist.desktop.utils.isLinuxWebKitAvailable
@@ -21,10 +20,10 @@ import com.metrolist.shared.youtube.playback.DesktopPoTokenJavaScriptRuntime
 import com.metrolist.shared.youtube.playback.PAGE_BOUND_PO_TOKEN_USER_AGENT
 import com.metrolist.shared.youtube.playback.PAGE_BOUND_TOKEN_ORIGIN_URL
 import com.metrolist.shared.youtube.playback.PAGE_BOUND_TOKEN_SCRIPT
-import io.github.kdroidfilter.webview.web.LoadingState
-import io.github.kdroidfilter.webview.web.WebViewNavigator
+import io.github.kdroidfilter.webview.web.IWebView
+import io.github.kdroidfilter.webview.web.WebContent
+import io.github.kdroidfilter.webview.web.WebViewState
 import io.github.kdroidfilter.webview.web.rememberWebViewNavigator
-import io.github.kdroidfilter.webview.web.rememberWebViewState
 import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -54,79 +53,98 @@ class DesktopPageBoundTokenRuntime(
     private val generation = AtomicLong()
     private val pending = ConcurrentHashMap<Long, CancellableContinuation<String>>()
 
-    internal val requested = MutableStateFlow(false)
     internal val hostRequested = MutableStateFlow(false)
-    internal val session = MutableStateFlow(0L)
-    private val navigator = MutableStateFlow<Result<WebViewNavigator>?>(null)
+    private val webView = MutableStateFlow<Result<IWebView>?>(null)
     private val platformAvailable by lazy(isPlatformAvailable)
     private val reaper = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    // Force a fresh document even when Compose coalesces reset and the next request.
-    internal val pageUrl: String
-        get() = if (requested.value) "$PAGE_BOUND_TOKEN_ORIGIN_URL?metrolistSession=${session.value}" else "about:blank"
+    @Volatile
+    private var requested = false
+
+    // Main thread only. Each reset starts a new session so the next request loads a fresh document.
+    private var session = 0L
+    private var loadedPage: LoadedPage? = null
 
     override val available: Boolean
-        get() = navigator.value?.isFailure != true && platformAvailable
+        get() = webView.value?.isFailure != true && platformAvailable
 
     internal fun failInitialization(error: Throwable) {
-        navigator.value = Result.failure(error)
-        requested.value = false
+        webView.value = Result.failure(error)
         failPending(error)
     }
 
-    internal fun attach(
-        sessionId: Long,
-        navigator: WebViewNavigator,
-        loadedUrl: String?,
-    ) {
-        if (sessionId == session.value && requested.value && loadedUrl == pageUrl && available) {
-            this.navigator.value = Result.success(navigator)
-        }
+    internal fun attach(view: IWebView) {
+        if (available) webView.value = Result.success(view)
     }
 
-    internal fun detach(sessionId: Long = session.value) {
-        if (sessionId != session.value) return
-        if (navigator.value?.isFailure != true) navigator.value = null
+    internal fun detach(view: IWebView) {
+        if (webView.value?.getOrNull() !== view) return
+        webView.value = null
         failPending(IllegalStateException("Desktop page-bound WebView detached"))
     }
 
     override suspend fun evaluate(script: String): String =
         mutex.withLock {
             check(available) { "Desktop page-bound WebView is unavailable" }
+            requested = true
             hostRequested.value = true
-            requested.value = true
             withTimeoutOrNull(EVALUATION_TIMEOUT_MS.milliseconds) {
-                val activeNavigator = navigator.filterNotNull().first().getOrThrow()
+                val view = webView.filterNotNull().first().getOrThrow()
                 withContext(Dispatchers.Main) {
+                    loadPage(view)
                     suspendCancellableCoroutine { continuation ->
                         val requestId = generation.incrementAndGet()
                         pending[requestId] = continuation
                         continuation.invokeOnCancellation { pending.remove(requestId) }
-                        activeNavigator.evaluateJavaScript(script) { result ->
+                        view.evaluateJavaScript(script) { result ->
                             pending.remove(requestId)?.resume(normalizeJavaScriptResult(result))
                         }
                     }
                 }
-            } ?: run {
-                val error = IllegalStateException("Desktop page-bound WebView did not become ready or respond")
-                failInitialization(error)
-                throw error
-            }
+            } ?: throw IllegalStateException("Desktop page-bound WebView did not become ready or respond")
         }
+
+    /**
+     * Drives the native view directly. A window hidden to the tray renders no frames, so Compose never recomposes
+     * the host and a page change made through Compose state would not load until the window is shown again.
+     */
+    private suspend fun loadPage(view: IWebView) {
+        val page = LoadedPage(view, session)
+        if (loadedPage == page) return
+        val url = "$PAGE_BOUND_TOKEN_ORIGIN_URL?metrolistSession=$session"
+        val panel = view.nativeWebView
+        while (!panel.isReady()) awaitPagePoll(view)
+        view.loadUrl(url)
+        // wry exposes page loads only through polling, as its Compose wrapper does.
+        while (panel.isLoading() || panel.getCurrentUrl() != url) awaitPagePoll(view)
+        loadedPage = page
+    }
+
+    /** Fails a page load as soon as the view fails or detaches, as pending script callbacks do. */
+    private suspend fun awaitPagePoll(view: IWebView) {
+        delay(PAGE_POLL_INTERVAL_MS)
+        val current = webView.value
+        current?.exceptionOrNull()?.let { throw it }
+        check(current?.getOrNull() === view) { "Desktop page-bound WebView detached" }
+    }
 
     override suspend fun reset() {
         withContext(NonCancellable + Dispatchers.Main) {
             mutex.withLock {
-                requested.value = false
-                session.value++
-                if (navigator.value?.isFailure != true) navigator.value = null
+                requested = false
+                session++
+                loadedPage = null
+                webView.value
+                    ?.getOrNull()
+                    ?.takeIf { it.nativeWebView.isReady() }
+                    ?.loadUrl(BLANK_PAGE_URL)
                 failPending(IllegalStateException("Desktop page-bound WebView reset"))
             }
         }
         if (OsUtil.isLinux) {
             reaper.launch {
                 delay(NETWORK_PROCESS_REAP_DELAY_MS)
-                if (!requested.value) reapIdleWebKitNetworkProcess()
+                if (!requested) reapIdleWebKitNetworkProcess()
             }
         }
     }
@@ -138,10 +156,17 @@ class DesktopPageBoundTokenRuntime(
         pending.clear()
     }
 
+    private data class LoadedPage(
+        val view: IWebView,
+        val session: Long,
+    )
+
     private companion object {
         // Leave room for sidecar fallback inside the extractor's 18-second token deadline.
         const val EVALUATION_TIMEOUT_MS = 10_000L
         const val NETWORK_PROCESS_REAP_DELAY_MS = 3_000L
+        const val PAGE_POLL_INTERVAL_MS = 50L
+        const val BLANK_PAGE_URL = "about:blank"
     }
 }
 
@@ -152,19 +177,13 @@ fun DesktopPageBoundTokenHost(runtime: DesktopPageBoundTokenRuntime) {
         creationFailure?.let(runtime::failInitialization)
     }
     val hostRequested by runtime.hostRequested.collectAsState()
-    val requested by runtime.requested.collectAsState()
-    val session by runtime.session.collectAsState()
     if (!hostRequested || creationFailure != null || !runtime.available) return
     // Wry's native WebViews can survive disposal. Reuse one view and unload the attestation page on idle.
-    DesktopPageBoundTokenSession(runtime, session, requested)
+    DesktopPageBoundTokenView(runtime)
 }
 
 @Composable
-private fun DesktopPageBoundTokenSession(
-    runtime: DesktopPageBoundTokenRuntime,
-    session: Long,
-    requested: Boolean,
-) {
+private fun DesktopPageBoundTokenView(runtime: DesktopPageBoundTokenRuntime) {
     val webViewDataDirectory = remember { runCatching { prepareDesktopWebViewDataDirectory().absolutePath } }
     if (webViewDataDirectory.isFailure) {
         LaunchedEffect(runtime, webViewDataDirectory) {
@@ -172,28 +191,26 @@ private fun DesktopPageBoundTokenSession(
         }
         return
     }
+    // The runtime loads every page itself, so the state never navigates on its own.
     val state =
-        rememberWebViewState(runtime.pageUrl).apply {
-            webSettings.customUserAgentString = PAGE_BOUND_PO_TOKEN_USER_AGENT
-            webSettings.desktopWebSettings.dataDirectory = webViewDataDirectory.getOrNull()
-            webSettings.desktopWebSettings.incognito = true
-            webSettings.desktopWebSettings.focused = false
-            webSettings.desktopWebSettings.initScript = PAGE_BOUND_TOKEN_SCRIPT
+        remember {
+            WebViewState(WebContent.NavigatorOnly).apply {
+                webSettings.customUserAgentString = PAGE_BOUND_PO_TOKEN_USER_AGENT
+                webSettings.desktopWebSettings.dataDirectory = webViewDataDirectory.getOrNull()
+                webSettings.desktopWebSettings.incognito = true
+                webSettings.desktopWebSettings.focused = false
+                webSettings.desktopWebSettings.initScript = PAGE_BOUND_TOKEN_SCRIPT
+            }
         }
-    val scope = rememberCoroutineScope()
-    val navigator = rememberWebViewNavigator(scope)
-    LaunchedEffect(state.loadingState, state.lastLoadedUrl, session, requested) {
-        if (state.loadingState is LoadingState.Finished) {
-            runtime.attach(session, navigator, state.lastLoadedUrl)
-        }
-    }
-    DisposableEffect(runtime, navigator, session) {
-        onDispose { runtime.detach(session) }
+    val webView = state.webView
+    DisposableEffect(runtime, webView) {
+        webView?.let(runtime::attach)
+        onDispose { webView?.let(runtime::detach) }
     }
     Box(Modifier.size(1.dp)) {
         DesktopWebView(
             state = state,
-            navigator = navigator,
+            navigator = rememberWebViewNavigator(),
             modifier = Modifier.fillMaxSize(),
             reportFailure = false,
         )

@@ -26,7 +26,7 @@ Linux launchers default `WEBKIT_DISABLE_DMABUF_RENDERER` and `WEBKIT_DISABLE_COM
 
 ## PO tokens
 
-The hidden PO-token WebView is created on first use and reused until shutdown. Idle release navigates it to `about:blank`; the next request loads a fresh attestation document. This bounds native views and contexts because Wry 0.54.2 can retain them after disposal. One idle WebKit process can remain resident. Login and Last.fm views keep their own lifecycles.
+The hidden PO-token WebView is created on first use and reused until shutdown. Idle release navigates it to `about:blank`; the next request loads a fresh attestation document. This bounds native views and contexts because Wry 0.54.2 can retain them after disposal. One idle WebKit process can remain resident. Login and Last.fm views keep their own lifecycles. The runtime loads pages and runs scripts through the native view, not through Compose state, because a window hidden to the tray renders no frames and never recomposes. A request that times out fails on its own and does not disable the WebView.
 
 After three page-bound minter failures in a row on one network, the provider stops advertising webpage attestation and serves tokens from the bundled sidecar until the next network change, so clients that accept sidecar tokens keep playing. SABR requests use only providers their client accepts, even if the provider changes while a request waits. When the sidecar cannot start, the WebView minter is used again.
 
