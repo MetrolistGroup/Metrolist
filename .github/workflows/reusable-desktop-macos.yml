@@ -134,6 +134,11 @@ jobs:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
         run: test -n "$SENTRY_AUTH_TOKEN" || { echo "SENTRY_AUTH_TOKEN is required when Sentry upload is enabled" >&2; exit 1; }
 
+      - name: Bundle PO token sidecar
+        uses: ./.github/actions/bundle-pot-sidecar
+        with:
+          asset: bgutil-pot-macos-${{ matrix.arch == 'x64' && 'x86_64' || 'aarch64' }}
+
       - name: Build macOS DMG
         shell: bash
         env:

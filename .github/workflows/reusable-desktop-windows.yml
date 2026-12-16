@@ -170,6 +170,13 @@ jobs:
           $helper = Join-Path $output "metro-wv2-helper.exe"
           if (-not (Test-Path $helper -PathType Leaf)) { throw "Windows login helper was not produced at $helper" }
 
+      - name: Bundle PO token sidecar
+        # The sidecar has no Windows ARM64 build; that package keeps using the WebView minter.
+        if: matrix.arch == 'x64'
+        uses: ./.github/actions/bundle-pot-sidecar
+        with:
+          asset: bgutil-pot-windows-x86_64.exe
+
       - name: Build Windows portable package
         shell: bash
         env:
@@ -262,7 +269,13 @@ jobs:
             if ($helperChecksum.Count -ne 1) { throw "Portable ZIP must contain exactly one Windows login helper checksum, found $($helperChecksum.Count)" }
             $jvm = $zip.Entries | Where-Object { $_.FullName -match '(^|/)runtime/bin/server/jvm\.dll$' }
             if ($null -eq $jvm) { throw "Portable ZIP is missing the Java runtime" }
-            foreach ($entry in @($launcher, $jvm, $helper[0])) {
+            $executables = @($launcher, $jvm, $helper[0])
+            if ('${{ matrix.arch }}' -eq 'x64') {
+              $sidecar = @($zip.Entries | Where-Object { $_.FullName -match '(^|/)resources/(windows/)?bgutil-ytdlp-pot-provider-rs\.exe$' })
+              if ($sidecar.Count -ne 1) { throw "Portable ZIP must contain exactly one PO token sidecar, found $($sidecar.Count)" }
+              $executables += $sidecar[0]
+            }
+            foreach ($entry in $executables) {
               $stream = $entry.Open()
               try {
                 $bytes = New-Object byte[] 4096

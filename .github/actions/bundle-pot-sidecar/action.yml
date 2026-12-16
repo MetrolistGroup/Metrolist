@@ -1,0 +1,45 @@
+name: Bundle PO token sidecar
+description: Download the pinned bgutil PO token sidecar into the desktop packaging resources
+inputs:
+  asset:
+    description: Release asset name pinned in DesktopTokenProvider, such as bgutil-pot-windows-x86_64.exe
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Download pinned PO token sidecar
+      shell: bash
+      env:
+        ASSET: ${{ inputs.asset }}
+      run: |
+        set -euo pipefail
+        # DesktopTokenProvider downloads the same asset at runtime; its pins are the only copy.
+        provider="shared/src/desktopMain/kotlin/com/metrolist/shared/youtube/playback/DesktopTokenProvider.kt"
+        repository="$(sed -n 's/.*POT_PROVIDER_REPOSITORY = "\([^"]*\)".*/\1/p' "$provider")"
+        version="$(sed -n 's/.*POT_PROVIDER_VERSION = "\([^"]*\)".*/\1/p' "$provider")"
+        spec="$(grep -B1 -A1 -F "assetName = \"$ASSET\"," "$provider" || true)"
+        path="$(sed -n 's/.*resourceRelativePath = "\([^"]*\)".*/\1/p' <<< "$spec")"
+        sha256="$(sed -n 's/.*assetSha256 = "\([0-9a-f]\{64\}\)".*/\1/p' <<< "$spec")"
+        if [[ -z "$repository" || -z "$version" || -z "$path" || -z "$sha256" ]]; then
+          echo "No pinned PO token sidecar named $ASSET in $provider" >&2
+          exit 1
+        fi
+        download="${RUNNER_TEMP}/${ASSET}"
+        if command -v cygpath >/dev/null 2>&1; then download="$(cygpath -u "$download")"; fi
+        curl --fail --location --silent --show-error --retry 3 --max-filesize 67108864 \
+          "https://github.com/${repository}/releases/download/${version}/${ASSET}" \
+          --output "$download"
+        if command -v sha256sum >/dev/null 2>&1; then
+          actual_sha256="$(sha256sum "$download")"
+        else
+          actual_sha256="$(shasum -a 256 "$download")"
+        fi
+        if [[ "${actual_sha256%% *}" != "$sha256" ]]; then
+          echo "$ASSET does not match the SHA-256 pinned in $provider" >&2
+          exit 1
+        fi
+        target="desktopApp/src/desktopMain/resources/${path}"
+        mkdir -p "$(dirname "$target")"
+        mv "$download" "$target"
+        chmod +x "$target"
+        echo "Bundled $ASSET $version as $target ($(wc -c < "$target") bytes)"

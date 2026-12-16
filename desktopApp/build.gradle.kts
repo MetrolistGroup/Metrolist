@@ -432,7 +432,11 @@ val syncExternalResources =
         into(nativeResourcesDir)
 
         from(project.file("src/desktopMain/resources")) {
-            include("windows/*.dll", "windows/*.exe", "linux/*.so", "linux/bgutil*", "macos/*.dylib", "macos/bgutil*")
+            include("windows/*.dll", "windows/*.exe", "linux/*.so", "linux/bgutil*", "macos/*.dylib", "macos/bgutil*", "common/licenses/*")
+        }
+        from(rootProject.file("LICENSE")) {
+            into("common/licenses")
+            rename { "GPL-3.0.txt" }
         }
 
         if (platform == "win") {

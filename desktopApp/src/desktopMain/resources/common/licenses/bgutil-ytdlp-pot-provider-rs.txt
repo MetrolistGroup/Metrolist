@@ -1,0 +1,9 @@
+bgutil-ytdlp-pot-provider-rs
+
+Desktop packages can include the unmodified bgutil-ytdlp-pot-provider-rs executable,
+the release asset pinned by DesktopTokenProvider in the Metrolist source.
+
+Authors: Jim Chen and Brian Le
+License: GNU General Public License, version 3 or later (see GPL-3.0.txt)
+Source code: https://github.com/jim60105/bgutil-ytdlp-pot-provider-rs
+The source of each bundled version is published under its release tag in that repository.
