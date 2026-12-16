@@ -36,9 +36,11 @@ import com.metrolist.shared.settings.YouTubeCanvasMode
 import com.metrolist.shared.settings.desktopDefaultOpenTab
 import com.metrolist.shared.settings.desktopDefaultOpenTabs
 import com.metrolist.shared.settings.isDesktopMac
+import com.metrolist.shared.settings.isStartupTabVisible
 import com.metrolist.shared.settings.normalizeDefaultOpenTab
 import com.metrolist.shared.settings.updateDefaultOpenTab
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.screens.LibraryFilterChips
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
@@ -308,6 +310,14 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     checked = settings.forceBottomNavBar,
                     description = stringResource(Res.string.settings_bottom_navigation_summary),
                 ) { settings.forceBottomNavBar = it }
+                if (SettingsPageId.LIBRARY_FILTERS in host.availablePages) {
+                    navigation(
+                        id = "libraryFilterChips",
+                        title = stringResource(Res.string.library_filter_chips),
+                        destination = SettingsPageId.LIBRARY_FILTERS,
+                        description = stringResource(Res.string.library_filter_chips_description),
+                    )
+                }
             }
         }
         if (host.platform == SettingsPlatform.DESKTOP) {
@@ -461,6 +471,15 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     settings.defaultOpenTab =
                         normalizeDefaultOpenTab(settings.defaultOpenTab, settings.showBottomNavHome, settings.showBottomNavSearch, it)
                 }
+                if (SettingsPageId.LIBRARY_FILTERS in host.availablePages) {
+                    navigation(
+                        id = "libraryFilterChips",
+                        title = stringResource(Res.string.library_filter_chips),
+                        destination = SettingsPageId.LIBRARY_FILTERS,
+                        description = stringResource(Res.string.library_filter_chips_description),
+                    )
+                }
+                // A chip hidden on the Library filters page is not offered as a startup tab.
                 val tabChoices =
                     buildList {
                         if (settings.showBottomNavHome) add(SettingsChoice("HOME", stringResource(Res.string.home)))
@@ -468,14 +487,26 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                         if (settings.showBottomNavLibrary) {
                             add(SettingsChoice("LIBRARY", stringResource(Res.string.library)))
                             if (host.platform == SettingsPlatform.ANDROID) {
-                                add(SettingsChoice("TRACKS", stringResource(Res.string.tracks)))
-                                add(SettingsChoice("FAVORITES", stringResource(Res.string.favorites)))
+                                if (settings.isStartupTabVisible("TRACKS")) {
+                                    add(SettingsChoice("TRACKS", stringResource(Res.string.tracks)))
+                                }
+                                if (settings.isStartupTabVisible("FAVORITES")) {
+                                    add(SettingsChoice("FAVORITES", stringResource(Res.string.favorites)))
+                                }
                             }
-                            add(SettingsChoice("DOWNLOADS", stringResource(Res.string.downloads)))
-                            add(SettingsChoice("ARTISTS", stringResource(Res.string.artists)))
-                            add(SettingsChoice("ALBUMS", stringResource(Res.string.albums)))
-                            add(SettingsChoice("PLAYLISTS", stringResource(Res.string.playlists)))
-                            if (!settings.hidePodcasts) {
+                            if (settings.isStartupTabVisible("DOWNLOADS")) {
+                                add(SettingsChoice("DOWNLOADS", stringResource(Res.string.downloads)))
+                            }
+                            if (settings.isStartupTabVisible("ARTISTS")) {
+                                add(SettingsChoice("ARTISTS", stringResource(Res.string.artists)))
+                            }
+                            if (settings.isStartupTabVisible("ALBUMS")) {
+                                add(SettingsChoice("ALBUMS", stringResource(Res.string.albums)))
+                            }
+                            if (settings.isStartupTabVisible("PLAYLISTS")) {
+                                add(SettingsChoice("PLAYLISTS", stringResource(Res.string.playlists)))
+                            }
+                            if (settings.isStartupTabVisible("PODCASTS")) {
                                 add(SettingsChoice("PODCASTS", stringResource(Res.string.podcasts)))
                             }
                         }
@@ -489,12 +520,17 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                         settings.showBottomNavLibrary,
                         settings.hidePodcasts,
                     )
+                // Keep the shown selection within the offered choices when the saved tab's chip is hidden.
+                val selectedTab =
+                    normalized.takeIf { normalized -> tabChoices.any { it.id == normalized } }
+                        ?: tabChoices.firstOrNull { it.id == "LIBRARY" }?.id
+                        ?: tabChoices.first().id
                 choice(
                     id = "defaultOpenTab",
                     title = stringResource(Res.string.appearance_default_open_tab),
-                    valueLabel = tabChoices.firstOrNull { it.id == normalized }?.label,
+                    valueLabel = tabChoices.firstOrNull { it.id == selectedTab }?.label,
                     choices = tabChoices,
-                    selectedChoiceId = normalized,
+                    selectedChoiceId = selectedTab,
                     description = stringResource(Res.string.settings_initial_tab_summary),
                 ) { settings.updateDefaultOpenTab(it) }
                 switch(
@@ -638,6 +674,32 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                             onClick = item.onClick,
                         )
                     }
+                }
+            }
+        }
+    }
+
+    if (SettingsPageId.LIBRARY_FILTERS in host.availablePages) {
+        page(
+            id = SettingsPageId.LIBRARY_FILTERS,
+            title = stringResource(Res.string.library_filter_chips),
+            subtitle = stringResource(Res.string.library_filter_chips_description),
+            icon = MetrolistIcons.Outlined.Tune,
+            tone = SettingsTone.ROSE,
+        ) {
+            group("libraryFilterChips", stringResource(Res.string.drag_to_reorder)) {
+                custom(
+                    id = "libraryFilterChipOrder",
+                    title = stringResource(Res.string.library_filter_chips),
+                ) { onSettingValueChanged ->
+                    LibraryFilterChipsSetting(onSettingValueChanged)
+                }
+                action(
+                    id = "resetLibraryFilterChips",
+                    title = stringResource(Res.string.settings_reset_to_default),
+                    enabled = LibraryFilterChips.decode(settings.libraryFilterChips) != LibraryFilterChips.Default,
+                ) {
+                    settings.libraryFilterChips = ""
                 }
             }
         }

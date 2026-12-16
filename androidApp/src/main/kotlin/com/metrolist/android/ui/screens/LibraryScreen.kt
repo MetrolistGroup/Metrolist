@@ -166,6 +166,7 @@ import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.screens.LibraryAutoPlaylist
 import com.metrolist.shared.ui.screens.LibraryContent
 import com.metrolist.shared.ui.screens.LibraryFilter
+import com.metrolist.shared.ui.screens.LibraryFilterChips
 import com.metrolist.shared.ui.screens.libraryAutoPlaylists
 import com.metrolist.shared.ui.screens.libraryContentText
 import com.metrolist.shared.ui.screens.rememberLibrarySearchScrollState
@@ -236,7 +237,7 @@ fun LibraryScreen(
     var showNewPlaylistMenu by remember { mutableStateOf(false) }
     var selectedFilter by
         remember {
-            mutableStateOf(
+            val initialFilter =
                 when (Settings.shared.initialLibraryFilter()) {
                     LibraryFilterType.DEFAULT, LibraryFilterType.ALL -> {
                         null
@@ -269,6 +270,11 @@ fun LibraryScreen(
                     LibraryFilterType.LIKED -> {
                         LibraryFilter.LIKED
                     }
+                }
+            // A saved filter whose chip is now hidden falls back to the unfiltered view.
+            mutableStateOf(
+                initialFilter?.takeIf {
+                    it in LibraryFilterChips.usableFilters(Settings.shared.libraryFilterChips, Settings.shared.hidePodcasts)
                 },
             )
         }
@@ -283,7 +289,11 @@ fun LibraryScreen(
         lastRegularLibraryFilter = null
         Settings.shared.libraryFilter = LibraryFilterType.ALL
     }
-    val regularGridFilter = lastRegularLibraryFilter?.let { LibraryFilterType.valueOf(it.name) } ?: LibraryFilterType.ALL
+    // Read and write the grid preference for the shown view, so a hidden selection uses the unfiltered bucket.
+    val regularGridFilter =
+        LibraryFilterChips
+            .normalize(lastRegularLibraryFilter, Settings.shared.libraryFilterChips, Settings.shared.hidePodcasts)
+            ?.let { LibraryFilterType.valueOf(it.name) } ?: LibraryFilterType.ALL
     val isGridView = Settings.shared.libraryGridView(regularGridFilter)
     var manualOrder by remember { mutableStateOf(Settings.shared.libraryManualOrder) }
     var isSearchOpen by remember { mutableStateOf(false) }
@@ -488,9 +498,13 @@ fun LibraryScreen(
     }
 
     val motionScheme = MaterialTheme.motionScheme
+    // usableFilters already drops Podcasts when hidden globally or by its chip, so this gates both.
+    val podcastsUsable =
+        LibraryFilter.PODCASTS in
+            LibraryFilterChips.usableFilters(Settings.shared.libraryFilterChips, Settings.shared.hidePodcasts)
     val content: @Composable () -> Unit = {
         AnimatedContent(
-            targetState = selectedFilter == LibraryFilter.PODCASTS && !Settings.shared.hidePodcasts,
+            targetState = selectedFilter == LibraryFilter.PODCASTS && podcastsUsable,
             transitionSpec = {
                 fadeIn(motionScheme.defaultEffectsSpec()) togetherWith fadeOut(motionScheme.fastEffectsSpec())
             },

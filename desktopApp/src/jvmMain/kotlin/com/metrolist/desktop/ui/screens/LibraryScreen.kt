@@ -131,6 +131,7 @@ import com.metrolist.shared.ui.screens.LibraryAutoPlaylist
 import com.metrolist.shared.ui.screens.LibraryContent
 import com.metrolist.shared.ui.screens.LibraryContentText
 import com.metrolist.shared.ui.screens.LibraryFilter
+import com.metrolist.shared.ui.screens.LibraryFilterChips
 import com.metrolist.shared.ui.screens.libraryAutoPlaylists
 import com.metrolist.shared.ui.screens.libraryContentText
 import com.metrolist.shared.ui.screens.rememberLibrarySearchScrollState
@@ -171,7 +172,11 @@ fun LibraryScreen(
                 },
             )
         }
-    val gridFilter = selectedFilter?.let { LibraryFilterType.valueOf(it.name) } ?: LibraryFilterType.ALL
+    // Read and write the grid preference for the shown view, so a hidden selection uses the unfiltered bucket.
+    val gridFilter =
+        LibraryFilterChips
+            .normalize(selectedFilter, Settings.shared.libraryFilterChips, Settings.shared.hidePodcasts)
+            ?.let { LibraryFilterType.valueOf(it.name) } ?: LibraryFilterType.ALL
     val isGridView = Settings.shared.libraryGridView(gridFilter, LibraryState.libraryViewType == LibraryViewType.GRID)
     var manualOrder by remember { mutableStateOf(Settings.shared.libraryManualOrder) }
     var searchQuery by remember { mutableStateOf("") }

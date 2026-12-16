@@ -40,6 +40,7 @@ enum class SettingsPageId {
     ANDROID_AUTO,
     CAR_LIGHTS,
     FONTS,
+    LIBRARY_FILTERS,
     PLAYER_STYLE,
     PLAYER_ARTWORK,
     MINI_PLAYER_STYLE,

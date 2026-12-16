@@ -91,6 +91,9 @@ import com.metrolist.shared.ui.components.sliders.PlaybackProgressSlider
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.screens.LibraryFilter
+import com.metrolist.shared.ui.screens.LibraryFilterChip
+import com.metrolist.shared.ui.screens.LibraryFilterChips
 import com.metrolist.shared.ui.theme.parseThemeSeedColor
 import com.metrolist.shared.ui.theme.themeColorScheme
 import org.jetbrains.compose.resources.stringResource
@@ -191,6 +194,88 @@ private fun canvasContentSourceLabel(source: CanvasContentSource): String =
         CanvasContentSource.YOUTUBE_MUSIC_VIDEO -> stringResource(Res.string.canvas_source_youtube_music_video)
         CanvasContentSource.APPLE_MUSIC -> stringResource(Res.string.canvas_source_apple_music)
     }
+
+@Composable
+internal fun LibraryFilterChipsSetting(onChanged: () -> Unit) {
+    val settings = Settings.shared
+    val haptics = rememberMetrolistHaptics()
+    val chips = LibraryFilterChips.decode(settings.libraryFilterChips)
+    val hidePodcasts = settings.hidePodcasts
+
+    // A Podcasts chip is not usable while podcasts are hidden globally, so it must not count as a kept chip.
+    fun LibraryFilterChip.usable() = visible && !(hidePodcasts && filter == LibraryFilter.PODCASTS)
+    val usableCount = chips.count { it.usable() }
+
+    fun persist(updated: List<LibraryFilterChip>) {
+        settings.libraryFilterChips = LibraryFilterChips.encode(updated)
+        onChanged()
+    }
+
+    fun move(
+        from: Int,
+        to: Int,
+        feedback: Boolean = true,
+    ) {
+        if (from == to) return
+        if (feedback) haptics.perform(HapticEvent.DRAG_SNAP)
+        persist(chips.toMutableList().apply { add(to, removeAt(from)) })
+    }
+
+    ReorderableColumn(
+        list = chips,
+        onSettle = { from, to -> move(from, to, feedback = false) },
+        onMove = { haptics.perform(HapticEvent.DRAG_SNAP) },
+        modifier = Modifier.fillMaxWidth(),
+    ) { index, chip, _ ->
+        key(chip.filter) {
+            val label = libraryFilterLabel(chip.filter)
+            ReorderableItem {
+                Column(Modifier.background(MaterialTheme.colorScheme.settingsRowContainerColor())) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        ReorderMenu(
+                            onMoveUp = if (index > 0) ({ move(index, index - 1) }) else null,
+                            onMoveDown = if (index < chips.lastIndex) ({ move(index, index + 1) }) else null,
+                            onMoveToTop = if (index > 0) ({ move(index, 0) }) else null,
+                            onMoveToBottom = if (index < chips.lastIndex) ({ move(index, chips.lastIndex) }) else null,
+                            dragHandleModifier = Modifier.draggableHandle(onDragStarted = { haptics.perform(HapticEvent.DRAG_START) }),
+                        )
+                        Text(label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                        // The library needs at least one usable chip, so the last one cannot be hidden.
+                        ExpressiveSwitch(
+                            checked = chip.visible,
+                            enabled = !chip.visible || !chip.usable() || usableCount > 1,
+                            modifier = Modifier.semantics { contentDescription = label },
+                            onCheckedChange = { visible ->
+                                persist(chips.map { if (it.filter == chip.filter) it.copy(visible = visible) else it })
+                            },
+                        )
+                    }
+                    if (index < chips.lastIndex) {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun libraryFilterLabel(filter: LibraryFilter): String =
+    stringResource(
+        when (filter) {
+            LibraryFilter.TRACKS -> Res.string.tracks
+            LibraryFilter.PLAYLISTS -> Res.string.playlists
+            LibraryFilter.ARTISTS -> Res.string.artists
+            LibraryFilter.ALBUMS -> Res.string.albums
+            LibraryFilter.PODCASTS -> Res.string.podcasts
+            LibraryFilter.DOWNLOADED -> Res.string.filter_downloaded
+            LibraryFilter.LIKED -> Res.string.liked
+        },
+    )
 
 @Composable
 internal fun LyricsProviderOrderSetting() {

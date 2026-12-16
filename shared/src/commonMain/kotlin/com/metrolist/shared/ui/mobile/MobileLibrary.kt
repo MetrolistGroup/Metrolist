@@ -141,6 +141,7 @@ import com.metrolist.shared.ui.playback.PlaybackController
 import com.metrolist.shared.ui.playback.listState
 import com.metrolist.shared.ui.screens.LibraryContent
 import com.metrolist.shared.ui.screens.LibraryFilter
+import com.metrolist.shared.ui.screens.LibraryFilterChips
 import com.metrolist.shared.ui.screens.PlaylistContent
 import com.metrolist.shared.ui.screens.collectionFilterBarText
 import com.metrolist.shared.ui.screens.libraryAutoPlaylists
@@ -203,7 +204,7 @@ internal fun MobileLibrary(
     }
     val hiddenVersion by HiddenLibraryItems.version.collectAsState()
     var selectedFilter by remember {
-        mutableStateOf(
+        val initialFilter =
             when (Settings.shared.libraryFilter) {
                 LibraryFilterType.DEFAULT -> {
                     when (Settings.shared.defaultOpenTab) {
@@ -246,6 +247,11 @@ internal fun MobileLibrary(
                 LibraryFilterType.LIKED -> {
                     LibraryFilter.LIKED
                 }
+            }
+        // A saved filter whose chip is now hidden falls back to the unfiltered view.
+        mutableStateOf(
+            initialFilter?.takeIf {
+                it in LibraryFilterChips.usableFilters(Settings.shared.libraryFilterChips, Settings.shared.hidePodcasts)
             },
         )
     }
@@ -255,7 +261,11 @@ internal fun MobileLibrary(
         Settings.shared.libraryFilter = LibraryFilterType.ALL
     }
 
-    val gridFilter = selectedFilter?.let { LibraryFilterType.valueOf(it.name) } ?: LibraryFilterType.ALL
+    // Read and write the grid preference for the shown view, so a hidden selection uses the unfiltered bucket.
+    val gridFilter =
+        LibraryFilterChips
+            .normalize(selectedFilter, Settings.shared.libraryFilterChips, Settings.shared.hidePodcasts)
+            ?.let { LibraryFilterType.valueOf(it.name) } ?: LibraryFilterType.ALL
     val isGridView = Settings.shared.libraryGridView(gridFilter)
     var manualOrder by remember { mutableStateOf(Settings.shared.libraryManualOrder) }
     val autoPlaylists = libraryAutoPlaylists()

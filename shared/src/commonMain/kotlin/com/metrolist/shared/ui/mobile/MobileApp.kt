@@ -199,6 +199,7 @@ import com.metrolist.shared.settings.ResumeOnOpenMode
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.defaultOpenTabRoot
 import com.metrolist.shared.settings.displayName
+import com.metrolist.shared.settings.isStartupTabVisible
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
@@ -493,7 +494,10 @@ fun MobileApp(
             mutableStateListOf<MobileRouteEntry>().apply {
                 if (initialSettingsPage != null) {
                     add(MobileRouteEntry(MobileRoute.Settings(initialPage = initialSettingsPage)))
-                } else if (Settings.shared.defaultOpenTab == "DOWNLOADS" && MobileRoute.Library in visibleTabRoutes) {
+                } else if (Settings.shared.defaultOpenTab == "DOWNLOADS" &&
+                    Settings.shared.isStartupTabVisible("DOWNLOADS") &&
+                    MobileRoute.Library in visibleTabRoutes
+                ) {
                     add(MobileRouteEntry(MobileRoute.SongCollection("downloaded", downloadsTitle)))
                 }
             }
@@ -1509,6 +1513,7 @@ fun MobileApp(
                                                     listOf(
                                                         SettingsPageId.APPEARANCE,
                                                         SettingsPageId.FONTS,
+                                                        SettingsPageId.LIBRARY_FILTERS,
                                                         SettingsPageId.PLAYER,
                                                         SettingsPageId.CONTENT,
                                                         SettingsPageId.LYRICS,

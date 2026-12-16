@@ -5770,6 +5770,8 @@
     <string name="settings_palette_style_summary">Change how the app combines generated theme colors</string>
     <string name="settings_library_density_summary">Number of columns in the library grid</string>
     <string name="settings_library_grid_columns">Library grid columns</string>
+    <string name="library_filter_chips">Library filters</string>
+    <string name="library_filter_chips_description">Reorder the filter chips at the top of the library and choose which ones to show.</string>
     <string name="settings_interface_density_summary">Size of text, icons and controls across the app</string>
     <string name="settings_initial_tab_summary">Choose which tab opens when the app starts</string>
     <string name="settings_bottom_navigation_summary">Keep navigation at the bottom on wide screens</string>

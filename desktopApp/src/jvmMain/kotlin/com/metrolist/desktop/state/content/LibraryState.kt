@@ -14,9 +14,8 @@ import com.metrolist.desktop.storage.DownloadManager
 import com.metrolist.desktop.storage.DownloadedFile
 import com.metrolist.shared.settings.NavItem
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.settings.desktopDefaultOpenTab
 import com.metrolist.shared.settings.desktopSidebarNavItems
-import com.metrolist.shared.settings.updateDefaultOpenTab
+import com.metrolist.shared.settings.reconcileDesktopStartupTabForSidebar
 import com.metrolist.shared.ui.navigation.Screen
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -70,7 +69,7 @@ object LibraryState {
         sidebarNavItems = items
         val stringValue = items.joinToString(",") { "${it.id}:${it.visible}" }
         Settings.shared.sidebarNavItems = stringValue
-        Settings.shared.updateDefaultOpenTab(Settings.shared.desktopDefaultOpenTab())
+        Settings.shared.reconcileDesktopStartupTabForSidebar()
     }
 
     fun navigateToAutoPlaylist(type: String) {

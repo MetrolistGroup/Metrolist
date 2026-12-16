@@ -293,7 +293,12 @@ fun LibraryContent(
     val isPlayingState = rememberUpdatedState(isPlaying)
     val rootActive = LocalRootContentActive.current
 
-    val sortingFilter = selectedFilter?.let { LibraryFilterType.valueOf(it.name) } ?: LibraryFilterType.ALL
+    // A filter the user hid, or the saved filter after Podcasts were turned off, falls back to the
+    // unfiltered view. The header offers this same set, so a fallback chip stays selectable and filters.
+    val effectiveFilter =
+        LibraryFilterChips.normalize(selectedFilter, Settings.shared.libraryFilterChips, Settings.shared.hidePodcasts)
+    // Read sort state through the effective filter so a hidden selection never uses or writes its bucket.
+    val sortingFilter = effectiveFilter?.let { LibraryFilterType.valueOf(it.name) } ?: LibraryFilterType.ALL
     val sorting = Settings.shared.librarySorting(sortingFilter)
     val sortType = LibrarySortType.valueOf(sorting.sort.name)
     val sortDirection = sorting.direction
@@ -301,7 +306,6 @@ fun LibraryContent(
     val useDesktopUi = LocalUseDesktopUi.current
     val pinchColumns = if (useGridItemSize && !useDesktopUi) Settings.shared.libraryPinchColumns else 0
     val contentFilterVersion by BlockedContent.version.collectAsStateWithLifecycle()
-    val effectiveFilter = selectedFilter.takeUnless { it == LibraryFilter.PODCASTS && Settings.shared.hidePodcasts }
     val effectiveSortType = sortType.takeIf { it.isAvailableFor(effectiveFilter) } ?: LibrarySortType.RECENTLY_ADDED
     val likedSongs by SongLikeState.likedSongsFlow.collectAsStateWithLifecycle()
     val contentItems =
@@ -802,26 +806,26 @@ private fun LibraryHeader(
     var sortMenuOffset by remember { mutableStateOf(IntOffset.Zero) }
     var gridSizeExpanded by remember { mutableStateOf(false) }
     var gridSizeMenuOffset by remember { mutableStateOf(IntOffset.Zero) }
-    val sortingFilter = selectedFilter?.let { LibraryFilterType.valueOf(it.name) } ?: LibraryFilterType.ALL
-    val sorting = Settings.shared.librarySorting(sortingFilter)
-    val ascending = sorting.direction == SortDirection.ASCENDING
+    val usableFilters = LibraryFilterChips.usableFilters(Settings.shared.libraryFilterChips, Settings.shared.hidePodcasts)
     val filterOptions =
         when {
-            selectedFilter == LibraryFilter.ALBUMS -> {
+            selectedFilter == LibraryFilter.ALBUMS && LibraryFilter.ALBUMS in usableFilters -> {
                 listOf(LibraryFilter.ALBUMS)
             }
 
-            selectedFilter == LibraryFilter.PODCASTS && !Settings.shared.hidePodcasts -> {
+            selectedFilter == LibraryFilter.PODCASTS && LibraryFilter.PODCASTS in usableFilters -> {
                 listOf(LibraryFilter.PODCASTS)
             }
 
             else -> {
-                LibraryFilter.entries
-                    .filterNot { it == LibraryFilter.TRACKS || (it == LibraryFilter.PODCASTS && Settings.shared.hidePodcasts) } +
-                    LibraryFilter.TRACKS
+                usableFilters
             }
         }
     val visibleFilter = selectedFilter.takeIf { it in filterOptions }
+    // Read and write sort state through the shown filter so a hidden selection never uses its sort bucket.
+    val sortingFilter = visibleFilter?.let { LibraryFilterType.valueOf(it.name) } ?: LibraryFilterType.ALL
+    val sorting = Settings.shared.librarySorting(sortingFilter)
+    val ascending = sorting.direction == SortDirection.ASCENDING
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         ChipShelf(
             options = filterOptions,
@@ -831,7 +835,8 @@ private fun LibraryHeader(
             modifier = Modifier.padding(top = 1.dp),
             contentPadding = PaddingValues(horizontal = 2.dp),
             trailingContent = {
-                if (selectedFilter == LibraryFilter.ALBUMS) {
+                // Only the Albums drill-in uses albumFilter, so its subfilters show only when Albums is the shown view.
+                if (visibleFilter == LibraryFilter.ALBUMS) {
                     AlbumFilter.entries.forEach { filter ->
                         ExpressiveFilterChip(
                             selected = Settings.shared.albumFilter == filter,
@@ -945,7 +950,7 @@ private fun LibraryHeader(
                         expanded = sortExpanded,
                         onDismissRequest = { sortExpanded = false },
                         anchorOffset = sortMenuOffset,
-                        options = LibrarySortType.entries.filter { it.isAvailableFor(selectedFilter) },
+                        options = LibrarySortType.entries.filter { it.isAvailableFor(visibleFilter) },
                         selectedOption = sortType,
                         optionLabel = { text.sortLabels.getValue(it) },
                         onOptionSelected = { option ->

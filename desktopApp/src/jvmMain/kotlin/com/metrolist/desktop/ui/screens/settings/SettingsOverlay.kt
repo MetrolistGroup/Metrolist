@@ -141,6 +141,7 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
         customPages +
             setOf(
                 SettingsPageId.FONTS,
+                SettingsPageId.LIBRARY_FILTERS,
                 SettingsPageId.HIDDEN_HOME_ITEMS,
                 SettingsPageId.HIDDEN_LIBRARY_ITEMS,
                 SettingsPageId.BLOCKED_ARTISTS,
