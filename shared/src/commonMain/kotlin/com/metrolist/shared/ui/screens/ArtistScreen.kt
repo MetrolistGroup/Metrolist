@@ -476,6 +476,7 @@ private fun ArtistScreenContent(
             }
         // Window coordinates, so the hero title can be compared with the top bar it scrolls under.
         val titleTop = remember { mutableFloatStateOf(Float.POSITIVE_INFINITY) }
+        val titleRestTop = remember { mutableFloatStateOf(Float.POSITIVE_INFINITY) }
         val appBarBottom = remember { mutableFloatStateOf(0f) }
         val surface = MaterialTheme.colorScheme.surface
         val headerTop = contentPadding.calculateTopPadding()
@@ -483,6 +484,7 @@ private fun ArtistScreenContent(
         val headerHeightPx = with(density) { headerImageHeight.toPx() }.coerceAtLeast(1f)
         val heroBottomPx = with(density) { (headerTop + headerImageHeight).toPx() }
         val heroFadePx = with(density) { HeroTitleFadeDistance.toPx() }
+        val heroLiftPx = with(density) { HeroContentLift.toPx() }
         val heroCollapseProgress =
             remember(listState, headerHeightPx) {
                 {
@@ -505,7 +507,9 @@ private fun ArtistScreenContent(
                 {
                     val scrollFade = 1f - heroCollapseProgress() * 1.45f
                     // Gone before the title reaches the top bar, so it never shows behind the bar's buttons.
-                    val barFade = (titleTop.floatValue - maxOf(appBarBottom.floatValue, containerTop.floatValue)) / heroFadePx
+                    val barLimit = maxOf(appBarBottom.floatValue, containerTop.floatValue)
+                    // Large text can rest the title under the bar; it stays visible there until scrolled.
+                    val barFade = (titleTop.floatValue - minOf(barLimit, titleRestTop.floatValue - heroFadePx)) / heroFadePx
                     minOf(scrollFade, barFade).coerceIn(0f, 1f)
                 }
             }
@@ -589,7 +593,12 @@ private fun ArtistScreenContent(
                     subscribeSuccessCount = subscribeSuccessCount,
                     showSubscribe = showSubscribe,
                     onMenuClick = onMenuClick,
-                    onTitleTop = { titleTop.floatValue = it },
+                    onTitleTop = { top ->
+                        titleTop.floatValue = top
+                        if (listState.firstVisibleItemIndex == 0) {
+                            titleRestTop.floatValue = top + listState.firstVisibleItemScrollOffset + heroCollapseProgress() * heroLiftPx
+                        }
+                    },
                     onPlayAllClick = onPlayAllClick,
                     onShuffleClick = onShuffleClick,
                     onMixClick = onMixClick,
@@ -947,6 +956,8 @@ private fun heroControlsBottomPadding(compact: Boolean): Dp = if (compact) 18.dp
 
 private val HeroTitleFadeDistance = 48.dp
 
+private val HeroContentLift = 24.dp
+
 @Composable
 private fun ArtistHeader(
     artist: ArtistItem,
@@ -1003,7 +1014,7 @@ private fun ArtistHeader(
                     .padding(top = if (useCompactControls) 56.dp else 72.dp, bottom = heroControlsBottomPadding(useCompactControls))
                     .graphicsLayer {
                         alpha = contentAlpha()
-                        translationY = -(scrollCollapseProgress() * 24.dp.toPx())
+                        translationY = -(scrollCollapseProgress() * HeroContentLift.toPx())
                     }.focusProperties { canFocus = isHeroVisible }
                     .then(
                         if (!isHeroVisible) {
