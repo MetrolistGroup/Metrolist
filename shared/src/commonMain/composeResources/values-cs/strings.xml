@@ -1470,12 +1470,12 @@
     <string name="apple_music_artist_images_description">Používat profilové obrázky Apple Music ve vysokém rozlišení na stránkách umělců</string>
     <string name="playback_error_sabr_attestation">YouTube zamítl potvrzení SABR streamu.</string>
     <string name="playback_error_explicit_signed_in">Tato explicitní skladba není přehratelná v současné YouTube relaci.</string>
-    <string name="playback_error_explicit_sign_in">Přihlašte se do YouTube Music pro přehrátí této explicitní skladby.</string>
+    <string name="playback_error_explicit_sign_in">Chcete-li přehrát tuto explicitní skladbu, přihlaste se do YouTube Music.</string>
     <string name="playback_error_no_playable_stream">Nebyl nalezen přehratelný zvukový stream.</string>
     <string name="playback_error_track_unavailable">Tato skladba není dostupná.</string>
     <string name="playback_error_age_restricted">Tato skladba je věkově omezená.</string>
     <string name="playback_error_no_music_video">Nebyl nalezen odpovídající videoklip.</string>
-    <string name="playback_error_network">Nepodařilo se připojit s YouTube pro získání dat o streamu.</string>
+    <string name="playback_error_network">Nepodařilo se připojit k YouTube a získat údaje o streamu.</string>
     <string name="playback_error_unknown">Neznámá chyba přehrávání.</string>
     <string name="imported_playlist">Playlist importován</string>
     <string name="import_spotify_account_playlists">Vybrat ze Spotify knihovny</string>
@@ -1492,7 +1492,7 @@
     <string name="import_tidal_selected_count">%1$d vybráno</string>
     <string name="tidal_login_failed">Přihlášení do služby Tidal se nezdařilo</string>
     <string name="import_connect_amazon_music_account">Přihlásit se s Amazon Music účtem</string>
-    <string name="import_amazon_music_session_sign_in">Pro pokračování se přihlašte svým Amazon účtem v okně výše.</string>
+    <string name="import_amazon_music_session_sign_in">Pro pokračování se přihlaste svým Amazon účtem v okně výše.</string>
     <string name="import_amazon_picker_title">Vybrat z knihovny Amazon Music</string>
     <string name="import_amazon_picker_description">Vyberte playlisty, které chcete importovat</string>
     <string name="import_duplicate_playlist_import_anyway">Přesto importovat</string>
@@ -1502,7 +1502,7 @@
     <string name="import_cancel">Zrušit import</string>
     <string name="import_tracks_found">%1$d skladeb nalezeno</string>
     <string name="import_destination_favorites">Oblíbené</string>
-    <string name="import_error_invalid_youtube_url">Neplatný URL YouTube playlistu</string>
+    <string name="import_error_invalid_youtube_url">Neplatná adresa URL playlistu na YouTube</string>
     <string name="import_default_imported_playlist_title">Importovaný playlist</string>
     <string name="import_source_text_file">Text / soubor</string>
     <string name="import_error_generic">Import selhal</string>
@@ -1512,7 +1512,7 @@
     <string name="active">Aktivní</string>
     <string name="video_stats_video_codec">Video kodek</string>
     <string name="video_stats_dropped_frames">Vynechané snímky</string>
-    <string name="video_stats_av_sync">Synchronizace zvuku a obrazu</string>
+    <string name="video_stats_av_sync">Synchronizace zvuku a obrazu (odchylka)</string>
     <string name="video_stats_render_latency">Vykreslovací odezva</string>
     <string name="video_stats_color_space">Barevný prostor</string>
     <string name="video_stats_stream_source">Zdroj streamu</string>
@@ -1525,7 +1525,7 @@
     <string name="playlist_type">Playlist</string>
     <string name="favorites">Oblíbené</string>
     <string name="user">Uživatel</string>
-    <string name="bitrate_value">%1$d  kbit/s</string>
+    <string name="bitrate_value">%1$d kbit/s</string>
     <string name="sample_rate_value">%1$d Hz</string>
     <string name="import_error_unsupported_playlist_entries">Tento playlist obsahuje místní soubory nebo přímé odkazy, ke kterým Android nemá přístup. Importujte playlist s odkazy na YouTube nebo vyberte místní soubory na počítači.</string>
     <string name="import_error_local_files_require_local_playlist">Místní zvukové soubory lze importovat pouze do místního playlistu.</string>
@@ -1735,9 +1735,9 @@
     <string name="amazon_music_login_failed">Přihlášení k Amazon Music selhalo</string>
     <string name="import_notifier_title">Importování playlistu</string>
     <string name="import_status_fetching_metadata">Načítání metadat playlistu…</string>
-    <string name="import_status_fetching_tracks">Načítání skladeb: %1$d/%2$s…</string>
+    <string name="import_status_fetching_tracks">Načítání skladeb: %1$d / %2$s…</string>
     <string name="import_status_matching_tracks_short">Párování %1$d z %2$d…</string>
-    <string name="import_status_saving_tracks">Ukládání do knihovny: %1$d/%2$d…</string>
+    <string name="import_status_saving_tracks">Ukládání do knihovny: %1$d / %2$d…</string>
     <string name="import_status_completed">Import úspěšně dokončen</string>
     <string name="import_status_failed">Import selhal</string>
     <string name="import_notification_channel_name">Import playlistů</string>
@@ -1755,8 +1755,8 @@
     <string name="import_error_youtube_dedicated_flow">YouTube playlisty musí být importovány přes vyhrazený YouTube import postup</string>
     <string name="import_error_no_tracks_recognized">Žádné skladby nebyly rozpoznány z poskytnutého textu nebo odkazu</string>
     <string name="import_error_no_tracks_to_import">Žádné skladby k importu</string>
-    <string name="import_error_no_library_matches">Nepodařilo se spárovat žádné skladby ke knihovně hudby</string>
-    <string name="video_viewer">Video prohlízeč</string>
+    <string name="import_error_no_library_matches">Žádnou skladbu se nepodařilo spárovat se skladbou v hudební knihovně</string>
+    <string name="video_viewer">Prohlížeč videí</string>
     <string name="video_stats_video_id_cpn">ID videa / CPN</string>
     <string name="video_stats_na">Neznámé</string>
     <string name="video_stats_close">[x]</string>
@@ -1813,7 +1813,7 @@
     <string name="login_helper_not_found">Chyba: Pomocník nenalezen. Vyhledáno v zdrojích a záložních cestách.</string>
     <string name="login_window_closed_or_failed">Přihlašovací okno bylo zavřeno nebo selhalo.</string>
     <string name="default_app_storage">Výchozí úložiště aplikace</string>
-    <string name="cached_resolutions">Rozlišení v mezipaměti: %1$d</string>
+    <string name="cached_resolutions">Přiřazení skladeb k videím v mezipaměti: %1$d</string>
     <string name="playback_error_unknown_resolution">Neznámá chyba při zjišťování streamu.</string>
     <string name="playback_error_track_not_found">Žádaná skladba nebyla nalezena.</string>
     <string name="playback_error_unable_to_play_link">Nelze přehrát požadovaný odkaz.</string>
@@ -1836,15 +1836,15 @@
     <string name="import_connect_spotify_account">Přihlásit se pomocí Spotify účtu</string>
     <string name="apple_music_sign_in">Apple Music přihlášení</string>
     <string name="apple_music_login_failed">Přihlášení přes Apple Music se nezdařilo</string>
-    <string name="apple_music_session_sign_in">Pro pokračování se přihlašte pomocí svého Apple ID v okně výše.</string>
+    <string name="apple_music_session_sign_in">Pro pokračování se přihlaste pomocí svého Apple ID v okně výše.</string>
     <string name="import_connect_deezer_account">Přihlásit se s Deezer účtem</string>
-    <string name="import_deezer_session_sign_in">Pro pokračování se přihlašte svým Deezer účtem v okně výše.</string>
+    <string name="import_deezer_session_sign_in">Pro pokračování se přihlaste svým Deezer účtem v okně výše.</string>
     <string name="import_deezer_picker_title">Vybrat z Deezer knihovny</string>
     <string name="import_deezer_picker_description">Vyberte playlisty, které chcete importovat</string>
     <string name="import_deezer_selected_count">%1$d vybráno</string>
     <string name="deezer_login_failed">Přihlášení přes Deezer se nezdařilo</string>
     <string name="import_connect_tidal_account">Přihlásit se přes Tidal účet</string>
-    <string name="import_tidal_session_sign_in">Pro pokračování se přihlašte svým Tidal účtem v okně výše.</string>
+    <string name="import_tidal_session_sign_in">Pro pokračování se přihlaste svým Tidal účtem v okně výše.</string>
     <string name="shortcut_toggle_device_connect">Přepnout panel Device Connect</string>
     <string name="shortcut_toggle_shortcuts">Přepnout panel zkratek</string>
     <string name="seek_duration_description_android">Počet sekund posunu při dvojitém klepnutí na obal nebo použití ovládacích prvků posunu</string>
@@ -1934,7 +1934,7 @@
     <string name="csv_mapping_hint">Vyberte sloupec s názvem skladby nebo URL YouTube. Umělec a album jsou volitelné. Pro každé pole použijte jiný sloupec.</string>
     <string name="display_density">Hustota zobrazení</string>
     <string name="enable_landscape_scaling">Škálování na šířku</string>
-    <string name="enable_landscape_scaling_desc">Přizpůsobit rozlišení rozhraní na šířku pro větší obrazovky</string>
+    <string name="enable_landscape_scaling_desc">Přizpůsobit velikost rozhraní větším obrazovkám v režimu na šířku</string>
     <string name="force_bottom_navbar">Vynutit spodní navigační lištu</string>
     <string name="density_large">Velké (125%)</string>
     <string name="density_slightly_large">Trochu větší (115%)</string>
@@ -1949,7 +1949,7 @@
     <string name="loudness_level_balanced">Vyvážená (-14 dB)</string>
     <string name="loudness_level_quiet">Tichá (-19 dB)</string>
     <string name="lyrics_share_limit">Můžete vybrat až %1$d řádků.</string>
-    <string name="lyrics_share_selected_count">Vybráno %1$d z %2$d</string>
+    <string name="lyrics_share_selected_count">Vybráno: %1$d / %2$d</string>
     <string name="lyrics_share_text_size">Velikost textu: %1$d %</string>
     <string name="lyrics_share_content_scale">Velikost obsahu: %1$d %</string>
     <string name="lyrics_share_auto_fit">Obnovit do automatického přizpůsobení</string>
@@ -2026,7 +2026,7 @@
     <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">Zpracováno %1$d z %2$d skladeb</string>
     <string name="upload_sign_in_required">Před nahráváním skladeb se přihlaste do YouTube Music.</string>
-    <string name="upload_unsupported_type">YouTube Music tento typ souboru nepodporuje. Převeďte jej na mp3, m4a, wma, flac nebo ogg. Ogg opus soubory (.opus) jsou taktéž podporovány.</string>
+    <string name="upload_unsupported_type">YouTube Music tento formát souboru nepodporuje. Před nahráním soubor převeďte do formátu MP3, M4A, WMA, FLAC nebo OGG. Podporovány jsou také soubory Ogg Opus (.opus).</string>
     <string name="upload_empty_file">Vybraný soubor je prázdný nebo jeho velikost není dostupná.</string>
     <string name="upload_too_large">Soubory nahrávané do YouTube Music musí být menší než 300 MB.</string>
     <string name="upload_http_error">Nahrávání selhalo (%1$d).</string>
@@ -2155,7 +2155,7 @@
     <string name="search_load_more_failed">Nepodařilo se načíst další výsledky.</string>
     <string name="discord_error_gateway_configuration">Discord odmítl nastavení připojení. Před dalším pokusem aktualizujte Metrolist.</string>
     <string name="discord_preview_buttons_adjusted">Discord zkracuje dlouhé popisky tlačítek a vynechává tlačítka s příliš dlouhými odkazy. Tento náhled ukazuje tlačítka, která budou odeslána.</string>
-    <string name="discord_presence_status_warning">Rich Presence odešle do služby Discord stav Online. Může přepsat stav Neviditelný nebo Nerušit, i po zastavení přehrávání.</string>
+    <string name="discord_presence_status_warning">Když je funkce Rich Presence zapnutá, odesílá do služby Discord stav Online. Může přepsat stav Neviditelný nebo Nerušit i po zastavení přehrávání.</string>
     <string name="discord_refresh_queued">Aktualizace stavu aktivity byla zařazena do fronty.</string>
     <string name="metroeq_delete_profile_confirm">Smazat uložený profil „%1$s“?</string>
     <string name="metroeq_switch_profile_confirm">Uložit změny před přepnutím profilu?</string>
@@ -2247,7 +2247,7 @@
     <string name="settings_canvas_playback_summary">Přehrávat krátké klipy nebo celé hudební video za přehrávačem</string>
     <string name="settings_normalization_summary">Vyrovnat hlasitost skladeb a předejít velkým rozdílům</string>
     <string name="settings_loudness_target_summary">Nastavte cílovou hlasitost při zapnuté normalizaci zvuku</string>
-    <string name="settings_stop_on_close_summary">Zastavit přehrávání po odebrání Metrolist z nedávných aplikací. Na Android TV se přehrávání zastaví také po opuštění aplikace.</string>
+    <string name="settings_stop_on_close_summary">Zastavit přehrávání po odebrání aplikace Metrolist ze seznamu nedávných aplikací. Na Android TV se přehrávání pozastaví také při opuštění aplikace.</string>
     <string name="settings_screen_awake_summary">Vyberte, zda přehrávač nebo texty udrží obrazovku zapnutou</string>
     <string name="settings_translation_mode_summary">Překládat slova nebo přepsat jejich výslovnost do cílového písma</string>
     <string name="settings_translation_provider_summary">Vyberte službu pro překlad textů skladeb</string>
@@ -2404,10 +2404,10 @@
     <string name="lyrics_offset_later">O %1$d ms později</string>
     <string name="lyrics_offset_in_sync">Synchronizováno</string>
     <plurals name="import_review_playlists">
-        <item quantity="one">Zkontrolovat %1$s playlist</item>
-        <item quantity="few">Zkontrolovat %1$s playlisty</item>
+        <item quantity="one">Zkontrolovat playlist ze služby %1$s</item>
+        <item quantity="few">Zkontrolovat playlisty ze služby %1$s</item>
         <item quantity="many">Zkontrolovat %1$s playlisty</item>
-        <item quantity="other">Zkontrolovat %1$s playlisty</item>
+        <item quantity="other">Zkontrolovat playlisty ze služby %1$s</item>
     </plurals>
     <plurals name="import_playlists_notice">
         <item quantity="one">Importuji %1$s z %2$d playlistu. Import poběží na pozadí a po dokončení vás upozorní.</item>
@@ -2484,7 +2484,7 @@
     <string name="tempo_pitch_preset_name">Název předvolby</string>
     <string name="tempo_pitch_delete_preset">Smazat předvolbu %1$s?</string>
     <string name="back_again_to_exit">Stiskněte zpět znovu pro ukončení</string>
-    <string name="system_equalizer_unavailable">Systémový ekvalizér není k dispozici. Spusťte přehrávání a ujistěte se, že máte nainstalovanou aplikaci pro ekvalizér.</string>
+    <string name="system_equalizer_unavailable">Systémový ekvalizér není k dispozici. Spusťte přehrávání na tomto zařízení a ujistěte se, že máte nainstalovanou aplikaci ekvalizéru.</string>
     <string name="download_filter_in_playlist">V playlistu</string>
     <string name="download_filter_not_in_playlist">Není v playlistu</string>
     <string name="download_filter_unavailable">Nepodařilo se načíst celý playlist. Zobrazují se všechny stažené položky. Pro použití filtru playlistů to zkuste znovu.</string>
@@ -2506,7 +2506,7 @@
     <string name="statistics_friday_week">Týden (Pátek–Čtvrtek)</string>
     <string name="statistics_calendar_month">Kalendářní měsíc</string>
     <string name="statistics_calendar_year">Kalendářní rok</string>
-    <string name="statistics_calendar_hint">Vyberte jakýkoli den týdne, měsíc nebo rok.</string>
+    <string name="statistics_calendar_hint">Vyberte libovolný den v daném týdnu, měsíci nebo roce.</string>
     <string name="statistics_date_range">%1$s – %2$s</string>
     <string name="choose_cover_image">Vybrat obrázek</string>
     <string name="tempo_pitch_input_range">Zadejte číslo od %1$s do %2$s.</string>
@@ -2707,9 +2707,9 @@
     <string name="ai_setup_title">Nastavit AI překlad textů skladeb</string>
     <string name="ai_setup_account">Vytvořte si OpenRouter účet</string>
     <string name="ai_setup_account_description">OpenRouter připojí Metrolist k AI modelům, které přeloží texty skladeb.</string>
-    <string name="ai_setup_sign_in">Přihlašte se do OpenRouter</string>
+    <string name="ai_setup_sign_in">Přihlaste se ke službě OpenRouter</string>
     <string name="ai_setup_configure">Vyberte si model a jazyk</string>
-    <string name="ai_setup_model_description">Tento model překládá texty skladeb zdarma v rámci OpenRouter limitů. Na jednu skladbu může být potřeba více než jeden požadavek. Další modely a poskytovatele si můžete zvolit v pokročilém nastavení.</string>
+    <string name="ai_setup_model_description">Tento model překládá texty skladeb zdarma v rámci limitů služby OpenRouter. Na jednu skladbu může být potřeba více než jeden požadavek. V pokročilém nastavení si můžete zvolit placené modely a jiné poskytovatele.</string>
     <string name="ai_setup_verify_description">Klepnutím na „Hotovo“ odešlete krátkou ukázku zvolenému bezplatnému modelu. Překlad se zapne až po úspěšném testu.</string>
     <string name="ai_setup_verifying">Testuji překlad…</string>
     <string name="ai_setup_privacy_hint">Vaše zásady zpracování dat ve službě OpenRouter vylučují endpointy tohoto modelu. Zkontrolujte možnosti bezplatných modelů a poskytovatelů v nastavení ochrany soukromí služby OpenRouter a zkuste to znovu.</string>
