@@ -222,7 +222,7 @@
     <string name="animated_cover_resolution_high">Vysoká (1080p)</string>
     <string name="animated_cover_resolution_original">Původní</string>
     <string name="enable_animated_covers">Animované obaly</string>
-    <string name="enable_animated_covers_desc">Zobrazit animované obaly alb z Apple Music, pokud jsou k dispozici. Spotřebovává více úložiště a mobilních dat.</string>
+    <string name="enable_animated_covers_desc">Zobrazovat animované obaly alb ze Spotify a Apple Music, pokud jsou k dispozici. Spotřebovává více místa v úložišti a mobilních dat.</string>
     <string name="pause_listen_history">Pozastavit historii poslechu</string>
     <string name="queue_youtube_history_when_offline">Přidávat YouTube historii do fronty v offline režimu</string>
     <string name="queue_youtube_history_when_offline_desc">Ukládá záznamy poslechu na tomto zařízení a po obnovení připojení je odešle, pokud je aplikace spuštěná. Při pozastavené historii se poslech nezaznamenává.</string>
