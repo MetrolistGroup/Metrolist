@@ -1,14 +1,8 @@
 # Dependency updates
 
-The December 7, 2026 audit checked the version catalog, hardcoded Gradle dependencies, native build tools, Windows login helper and GitHub Actions against upstream release metadata. Stable dependencies keep their stable release channel. Dependencies already on preview or development releases can advance to newer previews when their callers remain compatible.
+Stable dependencies stay on their stable release channel. Dependencies already on preview releases can move to newer previews when their callers stay compatible. Versions live in `gradle/libs.versions.toml`; this page records only holds, workarounds and upstream limitations.
 
-Kotlin and the Compose compiler now use [2.5.0 stable](https://kotlinlang.org/docs/releases.html), and Compose Multiplatform uses [1.13.0 final](https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.13.0). KSP, Lifecycle, Navigation3, AndroidX Media, Car App Library, Sentry and the Gradle wrapper also advance to their current compatible releases. InnerTubeX's pinned commit has the same source tree as upstream main at the audit date.
-
-All Nucleus modules use 3.0.8. On Linux, Nucleus now [emits `NewToolTip` when only the tray icon changes](https://github.com/NucleusFramework/Nucleus/pull/1080). Metrolist uses a fixed icon. Nucleus 3.0.4 already sent the signal when playback changed the tooltip text.
-
-The former `nucleus.decorated-window-tao` artifact is `nucleus.window-runtime`, and ComposeNativeTray becomes `nucleus.tray`. The [migration guide](https://nucleusframework.dev/md/en/migrate/from-2.x.md) retains the window Kotlin packages. The tray uses its new package, and packaging checks require its renamed native libraries. Swing windows remain independent of the Tao runtime.
-
-The native FFmpeg build advances to 8.1.4 with zlib 1.4, OpenSSL 4.1.1 and Meson 1.12.1. Its source archives stay checksum-pinned. FFmpeg 8.1.4 retains the library ABI used by the 8.1.2 JavaCPP preset; the build permits that specific pair and keeps the existing symbol, JNI and platform checks. On Linux, where FFmpeg links OpenSSL, the JNI probe reads the existing AAC fixture through a loopback HTTPS server with certificate verification enabled.
+Nucleus 3 renamed `nucleus.decorated-window-tao` to `nucleus.window-runtime` and ComposeNativeTray to `nucleus.tray`; packaging checks expect the tray's renamed native libraries. Swing windows stay independent of the Tao runtime.
 
 ## Android Compose versions
 
@@ -22,15 +16,13 @@ Keep Foundation compatible with the UI version selected by Navigation3. Mixing t
 - FFmpeg bindings stay on **8.1.2-1.5.14**, the [latest published JavaCPP preset](https://repo.maven.apache.org/maven2/org/bytedeco/ffmpeg/maven-metadata.xml). [Upstream FFmpeg 9.1](https://ffmpeg.org/download.html#releases) needs matching generated JNI bindings. Ordinary Maven builds still use the preset's 8.1.2 natives; CI builds use the compatible 8.1.4 source patch. The Windows ARM64 fallback uses a checksum-pinned 8.1.4 build and JNI libraries generated from the same JavaCPP 1.5.14 preset classes. Do not change FFmpeg library majors independently of the bindings.
 - The vendored libopus revision stays on **a8b2545eec71e0f53ecead2d583e7b6baa42684d**. It already includes commits after the latest stable [v1.6.1](https://github.com/xiph/opus/releases/tag/v1.6.1). Its CMake package version is pinned to the revision's `1.6.1-85-ga8b2545e` description so shallow clones produce the same version without relying on local tags. Update that version when changing the submodule revision. A move to another development revision needs decoder validation rather than an automatic version bump.
 
-The former Media3 hold for Android 17 media controls is obsolete. [Issue #4404](https://github.com/MetrolistGroup/Metrolist/issues/4404) is closed, and the catalog now uses 1.12.0-rc01. Check notification controls and playback on Android after Media3 changes.
-
 ## Upstream limitations
 
 The composable icon overloads in Nucleus Tray query the native theme detector without catching load failures on Windows or KDE. The static tray icon retains the file-based overload with a scoped deprecation annotation until upstream provides a safe replacement. Native Image explicitly includes both PNG and Windows ICO resources.
 
 Nucleus's Tao runtime also references two optional partial-redraw hooks that its Gradle plugin can add to Compose. Metrolist uses stock Compose. The [pinned runtime](https://repo.maven.apache.org/maven2/dev/nucleusframework/nucleus.window-runtime/3.0.8/nucleus.window-runtime-3.0.8-sources.jar) catches `LinkageError` when these hooks are absent and falls back to full repaint. The [desktop ProGuard rules](../desktopApp/proguard-rules.pro) allow only those two absent hook classes so release packaging can use that fallback.
 
-Navigation3 1.3.0-alpha06 still performs the unchecked z-index lookup behind `NavDisplayZIndexFallback`. Keep that transform until an upstream release fixes it. See [navigation](development.md#navigation).
+Navigation3 1.3.0-alpha06 still performs the unchecked z-index lookup behind `NavDisplayZIndexFallback`. Keep that transform until an upstream release fixes it. `androidApp/build.gradle.kts` rewrites `NavDisplay` so a scene without a recorded z-index animates as z-index 0; without it, navigation crashes with `There is no key AnimatedSceneKey`.
 
 Compose Material 3 1.13.0 still omits measured scroll limits from its public `CarouselState`. Desktop carousel arrows read the internal pager to hide correctly at both edges. Kotlin warns about the required `INVISIBLE_REFERENCE` suppression. Remove this access when Compose exposes a suitable public API.
 

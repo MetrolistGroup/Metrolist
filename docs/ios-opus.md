@@ -26,8 +26,6 @@ Direct capture or remux failure retries once as AAC while preserving queue, posi
 
 See [platform audio paths](audio-processing.md#equalizer-and-gain) for tap support and HLS limits. AVPlayer retains the presentation clock, seeking, Now Playing, remote commands and audio-session ownership.
 
-## Verification
+## Tests
 
 Run shared parser/remux tests, including `WebmOpusTest`, and the macOS [iOS checks](checks.md#platform-checks). Decode the fixture through AVFoundation and compare pre-skip, padding and peaks before integer conversion.
-
-On iOS, check uncached Opus, AAC fallback, seeking, crossfades, track cancellation and offline priority. Bluetooth crackling and native decoder behavior require a device capture. Linux cannot compile or run the iOS targets with this configuration.

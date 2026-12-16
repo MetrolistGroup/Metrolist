@@ -72,7 +72,3 @@ Android and iOS validate eight-character room codes in HTTPS invitations and `me
 Packaged Windows launches register `metrolist://` per user and forward URLs to an existing instance. Both `metrolist://listen?code=ABCDEFGH` and `metrolist://listen-together/ABCDEFGH` reach the invitation handler. Development runs do not register. Relaunch after moving a portable directory to update its path. Installer registration and uninstall cleanup need companion MetrolistManager support.
 
 HTTPS handoff requires a website link to the custom scheme. iOS entitlements request `applinks:metrolist.cc`; delivery also requires the domain's Apple App Site Association document and a matching signing-team application identifier/provisioning profile. Independently re-signed IPAs are not automatically covered. Test cold and running-app delivery on native platforms.
-
-## Verification
-
-Run affected [platform checks](checks.md#platform-checks), including both codecs. Test negotiated and legacy capabilities, malformed messages, duplicate occurrences, canceled preparation, reconnect and server changes. Native checks need two clients for joins, approvals, host edits, guest locks and invitation delivery.

@@ -1,11 +1,5 @@
 # Build performance
 
-## CI path selection
-
-[CI](../.github/workflows/ci.yml) uses one Linux selection job and runs cheap repository checks there. Docs-only changes need no build runner. Common production sources and Compose resources select Android, desktop x64 and iOS. Common tests and JVM shared sources select Android and desktop. Platform source sets select their platform. Global build inputs and unreadable diffs select every platform. Deleted paths and both sides of renames count. See [CI path selection](checks.md#ci-path-selection) for job counts and manual packaging commands.
-
-PRs run the affected platform's ktlint and unit tests. A daily scheduled CI run checks every platform on main and refreshes the caches PRs read. Nightly supplies the APK and native desktop builds, so that scheduled run skips debug APK assembly and the separate desktop compile task. Tests still compile their dependencies. ARM64 verification, other desktop packaging and launch probes stay manual. iOS targets need Apple SDKs and run only on macOS.
-
 ## Release verification gate
 
 A version-only bump and its release metadata skip automatic platform verification. Before any packaging or staging, the release gate checks the equivalent source revision. It accepts only successful GitHub Actions check runs from the expected main-branch workflows, including the actual verification jobs. Missing, failed, pending and skipped required checks block the release. The gate retries transient API failures twice. Workflow display names do not affect it; renaming a workflow file requires updating the tested `CHECKS` mapping in `.github/scripts/release_verification.py`. See [releasing](releasing.md#reuse-verification) for recovery.
@@ -24,15 +18,23 @@ Packaging jobs always keep the macOS architecture inspection, APK signature chec
 
 ## Caches
 
-Pull requests restore Gradle, compiler and FFmpeg caches without saving them.
+Blacksmith routes the upstream `actions/cache` and Gradle setup requests to its [colocated cache](https://docs.blacksmith.sh/blacksmith-caching/dependencies-actions). Keep the pinned upstream actions; no cache fork, extra cache step or sticky disk is needed. Preserve these rules when changing workflows:
+
+- Verification builds use `-Pmetrolist.sourceRevision=` to avoid invalidating Kotlin compilation on every commit. Published packages keep the real revision. On iOS, clear it only for backend tests, not the Xcode archive.
+- Give each distinct task graph its own `prepare-ci-gradle` cache scope. Android debug and release, and iOS tests and packaging, must not overwrite each other's caches.
+- Do not persist the configuration cache for builds that read credentials during configuration, including Android debug and iOS jobs. Release Android and desktop packaging use `--no-configuration-cache` to avoid serializing secrets into a cache entry.
+- Pull requests may restore caches but must not save them. Keep native cache keys specific to runner architecture, OS and toolchain. iOS caches `~/.konan` separately for tests and packaging, with a dependency fingerprint so changed dependencies can save an updated cache. Fallback restores must keep the full OS, architecture, Kotlin, Xcode and task-graph prefix. Releases reuse verified tests through the gate; manual IPA builds run tests and packaging. Windows caches NuGet packages by SDK and project dependencies. Rust toolchain caches include the pinned version, OS and architecture. Linux WebView compilation keys include the actual distribution and native library versions.
+- Runtime task caching fingerprints the full packaging JDK, OS, host architecture, module options and CDS JVM flags. Do not cache a jlink output using only a Java major version. Manual packaging runs the integrity checks after restoration. Gated releases set `metrolist.verifyPackaging=false`; Linux x64 verification runs `:shared:verifyDesktopJarIntegrity`, which checks compiled classes, retained glyphmind licenses and retired romanization assets in the shared JAR. It does not run `:desktopApp:verifyReleaseDistributableJars` against a release package.
+- Release Android skips `lintVitalStandardRelease` with `-x` because debug verification already runs lint. Do not replace this with `checkReleaseBuilds = false`, which unregisters the task.
+- Measure cache changes on hosted runners with a cold run and repeated warm runs. Local timings do not show CI speedups.
 
 Room's schema argument is an `InputDirectory` with relative path sensitivity, following the [Room schema export example](https://developer.android.com/training/data-storage/room/migrating-db-versions#export-schemas), so KSP does not treat the checkout's absolute path as an input. Compare every file under `shared/schemas` after generation. Android string catalogs and shared Compose accessors are cacheable Gradle tasks.
 
-Gradle setup restores dependencies and the local task cache, including WebView outputs. Configuration-cache keys include the runner, cache scope, a configuration fingerprint and the commit SHA; restores fall back only within the same fingerprint. Credential-bearing jobs never persist the configuration cache, and release packaging runs with `--no-configuration-cache`. Kotlin/Native keeps separate test and package caches keyed by OS, architecture, Kotlin, Xcode and a dependency fingerprint. Fallback restores keep the full OS, architecture, Kotlin, Xcode and task-graph prefix. NuGet keys use the SDK configuration and project dependencies; compiled helper outputs are not cached. Linux WebView keys use the actual distribution and native library versions.
+Gradle setup restores dependencies and the local task cache, including WebView outputs. Configuration-cache keys include the runner, cache scope, a configuration fingerprint and the commit SHA; restores fall back only within the same fingerprint. Compiled Windows helper outputs are not cached.
 
-Compose disables jlink caching because it does not declare the JDK tools as inputs. The runtime task fingerprints the full packaging JDK with relative paths, OS and host architecture, plus Compose's module and option inputs and the CDS JVM flags, so the linked runtime and base CDS archive can use the task cache. Verification builds use an empty source revision to avoid rebuilding on every commit; published binaries carry the real revision. Do not substitute timestamps or credentials to get cache hits.
+Compose disables jlink caching because it does not declare the JDK tools as inputs, so the runtime task supplies the fingerprint described above. Do not substitute timestamps or credentials to get cache hits.
 
-[Blacksmith's cache documentation](https://docs.blacksmith.sh/blacksmith-caching/dependencies-actions) states that upstream cache actions already use its colocated backend. Keep the pinned upstream actions. [Sticky disks](https://docs.blacksmith.sh/blacksmith-caching/dependencies-sticky-disks) are not used because they allow PR writes unless dashboard branch protection is enabled, which workflow code cannot enforce.
+[Sticky disks](https://docs.blacksmith.sh/blacksmith-caching/dependencies-sticky-disks) are not used because they allow PR writes unless dashboard branch protection is enabled, which workflow code cannot enforce.
 
 ## FFmpeg cache
 
@@ -62,17 +64,21 @@ The retained components follow `FFmpegFrameGrabber`, `VideoPlayer`, `AudioTempoP
 
 To update FFmpeg, change `shared/build.gradle.kts` and `config.json` together when the preset changes. A source-only patch update requires an explicit reviewed pair in `build.py check`; the current exception is source 8.1.4 with preset 8.1.2-1.5.14. Refresh source/JNI URLs and SHA-256 values, keep the library majors compatible, and review the component lists against their callers. Changes to the hashed inputs select a new cache automatically. Push the inputs to main or dispatch `gh workflow run build-ffmpeg-cache.yml --ref <branch>`, then repeat the run to verify all six platforms hit the cache.
 
-Verify the app packages on every platform, including Native Image and Windows ARM64, and exercise YouTube audio/video, tempo/pitch, local formats and tagged downloads before release. The JNI probe does not replace playback or hardware checks.
+After an FFmpeg update, test the packages on every platform, including Native Image and Windows ARM64, with YouTube audio and video, tempo and pitch, local formats and tagged downloads. The JNI probe does not test playback.
 
 ## Runners
 
 Android release packaging uses 8 vCPUs for compilation and R8; debug verification uses 4. Linux packaging uses 4 vCPUs on x64 and 8 on ARM64. Windows x64 packaging uses 4. Windows ARM64 packages natively on GitHub's `windows-11-arm` runner; the `WINDOWS_ARM64_RUNNER` repository variable selects a larger native runner. macOS packaging and iOS use 6, with bounded iOS workers. iOS release links the device framework in its own step before Xcode packaging; the simulator and device frameworks target different architectures and cannot share a link.
 
-## Native Image opt-in runners
+## Blacksmith scheduling
 
-Native jobs run for nightlies, stable releases and manual dispatch. Linux x64 and Windows x64 use 8 vCPUs for the roughly 10 GiB builder peak, without increasing existing JVM runner sizes. Native compilation keeps two compiler threads and a 12 GiB heap. Linux holds the Gradle lock and uses a 16 GiB scope; all platforms finish Gradle before starting Native Image. Linux ARM64 and macOS ARM64 jobs are prepared but disabled by repository variables. Native jobs add no PR or scheduled matrix. Measure hosted time and cost before enabling more targets or scheduling them.
+Scheduled Nightly jobs opt into [Flex scheduling](https://docs.blacksmith.sh/blacksmith-runners/flex-scheduling). The reusable build workflows default to standard scheduling, so PR checks, stable releases and manual builds keep on-demand runners. Each queued Flex job can take up to 24 hours to start; the workflow's dependent stages can extend the total wait beyond a day.
 
-Only checksum-verified GraalVM archives are cached by the native workflow. Its Gradle restore is read-only, with build/configuration caches disabled during input preparation. Native images, traces and profiles are not cached. See [Native Image](desktop-native-image.md) for the complete build and test path.
+Use [right-sizing](https://docs.blacksmith.sh/blacksmith-runners/rightsizing) metrics before changing runner sizes. Review the last seven days with `blacksmith jobs diagnose rightsize --org MetrolistGroup --repo MetrolistGroup/Metrolist --since 7d --objective cost`. Keep runner sizes when no safe downsizing is recommended. Speed recommendations can increase cost and need a separate decision. New Apple nightly jobs need their own run history before right-sizing them.
+
+## Native Image runners
+
+Native jobs run for nightlies, stable releases and manual dispatch, never for PRs. Linux x64, Linux ARM64 and Windows x64 use 8 vCPUs for the builder's peak of about 10 GiB; macOS ARM64 uses the 6-vCPU Apple Silicon tier. Native Image gets a 12 GiB heap and two compiler threads, and Gradle always finishes before Native Image starts. The workflow caches only checksum-verified GraalVM archives. Its Gradle restore is read-only, and images, traces and profiles are never cached. See [Native Image](desktop-native-image.md).
 
 ## macOS x64 packaging on Apple Silicon
 

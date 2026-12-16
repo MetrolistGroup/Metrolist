@@ -107,13 +107,3 @@ Keep credential decryption, file/font validation and large decoding off the main
 Cast discovery runs while the device picker is open and its activity is started. Stop discovery when hidden without disconnecting established playback. Cancel supported NSD resolutions and reject callbacks from an old discovery generation.
 
 Preference writes update memory immediately and persist on one ordered worker. `Settings.flush()` waits for earlier writes and propagates persistence failures. Backup and restart use that boundary; crash handoff uses a bounded best-effort flush.
-
-## Verification
-
-Run Android [platform checks](checks.md#platform-checks). On a device, check cold browsing without service creation, playback before queue restoration finishes, process recreation, deep links, Android Auto browsing and projection disconnection, background playback, recovery startup, and `resumeOnOpenMode` (`NOTHING`, `ASK`, `CONTINUE`) across cold launches, Android Auto service-only starts, and process death. Use disposable data for backup and downgrade checks. Backend tests do not establish OS lifecycle behavior.
-
-With a saved queue, disconnect Android Auto and kill the idle app process. Reconnect and play a saved track from the standard Android Auto player while the phone app stays closed. Verify that playback starts at the selected entry and retains the rest of the queue.
-
-On Android 13+, check cold startup and recognition status changes with the Quick Settings tile added and absent, in the current user and any available secondary, work or cloned profiles. If Android denies a refresh, startup and recognition must continue, and ownership denials must appear in logs. After switching back to a user that can host the tile, verify listening, processing and idle tile states still update.
-
-On Samsung One UI with no resumable media session, tap the quick-panel "Play music" button. Metrolist must appear once in the chooser and open when selected, both from a cold start and with the app running. Repeat after changing the app icon.
