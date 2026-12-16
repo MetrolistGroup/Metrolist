@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="tv_background">#101114</color>
+    <color name="tv_on_background">#F2F3F5</color>
+    <color name="tv_on_background_muted">#B4B8C0</color>
+    <color name="tv_focus">#FFFFFF</color>
+    <color name="tv_focus_fill">#2B2F38</color>
+    <color name="tv_selected_indicator">#8AB4F8</color>
+
+    <!-- Overscan-safe margins: 5% of a 1920x1080 window. -->
+    <dimen name="tv_safe_horizontal">48dp</dimen>
+    <dimen name="tv_safe_vertical">27dp</dimen>
+    <dimen name="tv_focus_stroke">3dp</dimen>
+    <dimen name="tv_focus_radius">16dp</dimen>
+    <dimen name="tv_tab_min_height">56dp</dimen>
+    <dimen name="tv_tab_spacing">12dp</dimen>
+
+    <style name="Theme.Metrolist.Tv" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">@color/tv_background</item>
+        <item name="android:colorBackground">@color/tv_background</item>
+        <item name="android:textColorPrimary">@color/tv_on_background</item>
+        <item name="android:textColorSecondary">@color/tv_on_background_muted</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <style name="TvTab">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">@dimen/tv_tab_min_height</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">24dp</item>
+        <item name="android:paddingEnd">24dp</item>
+        <item name="android:background">@drawable/tv_tab_background</item>
+        <item name="android:textColor">@color/tv_tab_text</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:clickable">true</item>
+    </style>
+</resources>

@@ -239,6 +239,13 @@
                 android:resource="@xml/shortcuts" />
         </activity>
 
+        <!-- View-based Android TV interface. No launcher alias targets it until its screens exist. -->
+        <activity
+            android:name="com.metrolist.android.ui.tv.TvActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:theme="@style/Theme.Metrolist.Tv" />
+
         <activity
             android:name="com.metrolist.android.backup.RestoreRestartActivity"
             android:excludeFromRecents="true"

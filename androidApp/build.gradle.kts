@@ -509,6 +509,7 @@ dependencies {
     implementation(libs.media3.ui)
     implementation(libs.androidx.car.app)
     implementation(libs.androidx.media)
+    implementation(libs.androidx.fragment.ktx)
 
     implementation(libs.coil)
     implementation(libs.coil.network.okhttp)
