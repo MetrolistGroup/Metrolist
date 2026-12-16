@@ -113,6 +113,9 @@ object GlobalYouTube {
         }
         val resolvedGl = if (validContentCountry) contentCountry else systemCountry
 
+        // Drop the previous region's visitor when the country changes. Clearing it is enough to
+        // avoid sending a stale ID; leaving regionOverrideActive stuck true also suppressed the
+        // replacement visitor from authenticated search and ranked covers above catalog originals.
         if (resolvedGl != settings.lastResolvedContentCountry && !settings.credentialsPending) {
             settings.lastResolvedContentCountry = resolvedGl
             settings.visitorData = ""
@@ -126,7 +129,7 @@ object GlobalYouTube {
 
         resolvedContentLocale.value = YouTubeLocale(gl = resolvedGl, hl = resolvedHl)
         innerTube.locale = contentLocale.copy(hl = youTubeLanguage(resolvedHl))
-        innerTube.regionOverrideActive = true
+        innerTube.regionOverrideActive = false
         playbackSessionGenerationCounter.incrementAndGet()
 
         Logger.i(
