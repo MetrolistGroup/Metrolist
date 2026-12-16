@@ -2925,8 +2925,8 @@
     <string name="playlist_save_failed">Impossibile aggiungere a %1$s</string>
     <string name="playlist_save_pending">Salvato in %1$s. Verrà sincronizzato quando sei online.</string>
     <string name="playlist_save_skipped">Duplicati saltati in %1$s</string>
-    <string name="app_icon_neural_aero">Neural Aero</string>
-    <string name="app_icon_neural_synth">Neural Synth</string>
-    <string name="app_icon_rainbow_aurora">Rainbow Aurora</string>
-    <string name="app_icon_rainbow_spectrum">Rainbow Spectrum</string>
+    <string name="app_icon_neural_aero">Aero neurale</string>
+    <string name="app_icon_neural_synth">Sintesi neurale</string>
+    <string name="app_icon_rainbow_aurora">Aurora arcobaleno</string>
+    <string name="app_icon_rainbow_spectrum">Spettro arcobaleno</string>
 </resources>
