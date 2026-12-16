@@ -165,7 +165,7 @@
     <string name="music_video_resolution_current" tools:ignore="MissingTranslation">正在播放</string>
     <string name="music_video_cache" tools:ignore="MissingTranslation">音乐视频缓存</string>
     <string name="clear_music_video_cache" tools:ignore="MissingTranslation">清除音乐视频缓存</string>
-    <string xmlns:tools="http://schemas.android.com/tools" name="clear_music_video_cache_desc" tools:ignore="MissingTranslation">移除已缓存的歌曲与视频分辨率匹配记录</string>
+    <string xmlns:tools="http://schemas.android.com/tools" name="clear_music_video_cache_desc" tools:ignore="MissingTranslation">移除缓存的歌曲与视频匹配记录</string>
     <string name="image_cache">图像缓存</string>
     <string name="song_cache">歌曲缓存</string>
     <string name="unlimited">无限制</string>
