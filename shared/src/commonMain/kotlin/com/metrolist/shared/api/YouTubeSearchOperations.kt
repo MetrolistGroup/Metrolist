@@ -30,6 +30,7 @@ import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.filterEpisodeSearchResults
 import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.settings.BlockedContent
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.SongBlockSnapshot
 import com.metrolist.shared.ui.toYouTubeRequestError
 import com.metrolist.shared.utils.Logger
@@ -66,6 +67,7 @@ internal class YouTubeSearchOperations(
     ): List<YTItem>? =
         withContext(responseDecodeDispatcher) {
             try {
+                ensureVisitorForAuthenticatedSearch(recordSearchHistory)
                 val response =
                     innerTube
                         .search(YouTubeClient.WEB_REMIX, query = query, setLogin = recordSearchHistory)
@@ -78,6 +80,24 @@ internal class YouTubeSearchOperations(
                 null
             }
         }
+
+    // Authenticated search without a visitor ranks poorly against catalog originals. After a content
+    // country change the previous visitor is cleared; fetch a replacement before the first signed-in query.
+    private suspend fun ensureVisitorForAuthenticatedSearch(recordSearchHistory: Boolean) {
+        if (!recordSearchHistory) return
+        val session = innerTube.sessionSnapshot()
+        if (!session.visitorData.isNullOrBlank() || session.cookie.isNullOrBlank()) return
+        try {
+            val visitor = innerTube.fetchFreshVisitorData(session)?.takeIf { it.isNotBlank() } ?: return
+            if (Settings.shared.visitorData.isBlank()) {
+                Settings.shared.visitorData = visitor
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Logger.w("YouTubeSearch", "Visitor bootstrap before search failed type=${e::class.simpleName}")
+        }
+    }
 
     // Top result song cards carry only the song type, artist and duration, so fetch the album a Songs row would show.
     // The album is optional, so a slow lookup must not hold back the search results.
@@ -102,6 +122,7 @@ internal class YouTubeSearchOperations(
     ): SearchSummaryPage? =
         withContext(responseDecodeDispatcher) {
             try {
+                ensureVisitorForAuthenticatedSearch(recordSearchHistory)
                 val response =
                     innerTube
                         .search(YouTubeClient.WEB_REMIX, query = query, setLogin = recordSearchHistory)
@@ -556,6 +577,7 @@ internal class YouTubeSearchOperations(
         applyContentFilters: Boolean = true,
     ): SearchResultPage? =
         try {
+            ensureVisitorForAuthenticatedSearch(recordSearchHistory)
             val response =
                 if (continuation != null) {
                     innerTube
