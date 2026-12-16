@@ -2880,10 +2880,10 @@
     <string name="view_artists">Показать исполнителей</string>
     <string name="discord_browsing">Просматривает</string>
     <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_gradient_dark">Тёмный градиент</string>
-    <string name="app_icon_gradient_light">Светлый градиент</string>
-    <string name="app_icon_train_black">Чёрный поезд</string>
-    <string name="app_icon_train_white">Белый поезд</string>
+    <string name="app_icon_gradient_dark">Градиент (тёмная)</string>
+    <string name="app_icon_gradient_light">Градиент (светлая)</string>
+    <string name="app_icon_train_black">Поезд (чёрная)</string>
+    <string name="app_icon_train_white">Поезд (белая)</string>
     <string name="desktop_show_taskbar_progress">Показывать прогресс воспроизведения на панели задач</string>
     <string name="desktop_show_taskbar_progress_desc">Отображать прогресс текущего трека на значке панели задач</string>
     <string name="multiline_song_titles">Многострочные названия песен</string>
@@ -2982,4 +2982,8 @@
     <string name="playlist_save_failed">Не удалось добавить в плейлист «%1$s»</string>
     <string name="playlist_save_pending">Сохранено в плейлисте «%1$s». Синхронизируется при подключении к сети.</string>
     <string name="playlist_save_skipped">Дубликаты в плейлисте «%1$s» пропущены</string>
+    <string name="app_icon_neural_aero">Нейро Аэро</string>
+    <string name="app_icon_neural_synth">Нейро Синт</string>
+    <string name="app_icon_rainbow_aurora">Радужное сияние</string>
+    <string name="app_icon_rainbow_spectrum">Радужный спектр</string>
 </resources>
