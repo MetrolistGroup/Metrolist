@@ -276,10 +276,10 @@ private fun Modifier.playerMenuActionClickable(
         .navigationPopupSource(shape)
         .clip(shape)
         .then(
-            when {
-                !action.enabled -> Modifier
-                action.onLongClick != null -> Modifier.combinedClickable(onClick = action.onClick, onLongClick = action.onLongClick)
-                else -> Modifier.clickable(onClick = action.onClick)
+            if (action.onLongClick != null) {
+                Modifier.combinedClickable(enabled = action.enabled, onClick = action.onClick, onLongClick = action.onLongClick)
+            } else {
+                Modifier.clickable(enabled = action.enabled, onClick = action.onClick)
             },
         )
 
