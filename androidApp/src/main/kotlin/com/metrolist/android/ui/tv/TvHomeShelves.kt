@@ -31,7 +31,7 @@ internal fun List<HomeShelf>.toTvShelves(cachedSongIds: Set<String>?): List<TvSh
         )
     }
 
-private fun YTItem.toTvCard(
+internal fun YTItem.toTvCard(
     id: String,
     enabled: Boolean,
 ): TvCard {
@@ -46,7 +46,7 @@ private fun YTItem.toTvCard(
     )
 }
 
-private fun YTItem.tvCardId(): String =
+internal fun YTItem.tvCardId(): String =
     when (this) {
         is SongItem -> "song_$id"
         is AlbumItem -> "album_$id"
@@ -57,9 +57,9 @@ private fun YTItem.tvCardId(): String =
         is BrowseItem -> "browse_${id}_${params.orEmpty()}"
     }
 
-private fun List<ArtistTiny>.names(): String? = joinToString(", ") { it.name }.takeIf(String::isNotBlank)
+internal fun List<ArtistTiny>.names(): String? = joinToString(", ") { it.name }.takeIf(String::isNotBlank)
 
-private fun YTItem.tvSubtitle(): String? =
+internal fun YTItem.tvSubtitle(): String? =
     when (this) {
         is SongItem -> artists.names()
         is AlbumItem -> listOfNotNull(artists.names(), year).joinToString(SUBTITLE_SEPARATOR)

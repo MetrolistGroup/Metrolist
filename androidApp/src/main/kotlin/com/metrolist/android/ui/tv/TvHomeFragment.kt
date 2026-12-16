@@ -15,6 +15,7 @@ import com.metrolist.android.viewmodels.HomeViewModel
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.model.EpisodeItem
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.toSongItem
 import com.metrolist.shared.ui.screens.HomeContentText
 import com.metrolist.shared.viewmodels.HomeViewModel.HomeUiState
@@ -32,8 +33,8 @@ import org.koin.androidx.viewmodel.ext.android.activityViewModel
 
 /**
  * TV Home. It shows the shelves of the phone Home screen from the same [HomeViewModel], Speed dial
- * first. Songs and episodes play as they do on the phone; other item types need detail screens that
- * the TV interface does not have yet, so selecting them does nothing.
+ * first. Songs and episodes play as they do on the phone; albums, artists, playlists and podcasts
+ * open their detail screens, and browse items do nothing until the TV interface has a screen for them.
  */
 class TvHomeFragment : Fragment(R.layout.tv_home_fragment) {
     private val viewModel: HomeViewModel by activityViewModel()
@@ -109,8 +110,9 @@ class TvHomeFragment : Fragment(R.layout.tv_home_fragment) {
                 playSong(item.toSongItem(), playerConnection, viewLifecycleOwner.lifecycleScope)
             }
 
+            // Browse items have no TV screen yet.
             else -> {
-                Unit
+                if (item is YTItem) openTvItem(item)
             }
         }
     }

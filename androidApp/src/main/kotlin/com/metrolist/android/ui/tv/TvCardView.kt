@@ -18,13 +18,16 @@ class TvCardView
     ) : LinearLayout(context, attrs) {
         var onMenuRequested: (() -> Unit)? = null
 
+        /** Scale applied while focused. Wide list rows set 1 so the outline stays inside the list. */
+        var focusScale: Float = FOCUS_SCALE
+
         override fun onFocusChanged(
             gainFocus: Boolean,
             direction: Int,
             previouslyFocusedRect: Rect?,
         ) {
             super.onFocusChanged(gainFocus, direction, previouslyFocusedRect)
-            val scale = if (gainFocus) FOCUS_SCALE else 1f
+            val scale = if (gainFocus) focusScale else 1f
             animate()
                 .scaleX(scale)
                 .scaleY(scale)

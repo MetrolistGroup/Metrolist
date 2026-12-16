@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:baselineAligned="false"
+    android:orientation="horizontal">
+
+    <ScrollView
+        android:layout_width="@dimen/tv_detail_panel_width"
+        android:layout_height="match_parent"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:paddingStart="0dp"
+        android:paddingEnd="@dimen/tv_row_padding"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <ImageView
+                android:id="@+id/tv_detail_artwork"
+                android:layout_width="@dimen/tv_detail_artwork_size"
+                android:layout_height="@dimen/tv_detail_artwork_size"
+                android:background="@drawable/tv_card_artwork_background"
+                android:importantForAccessibility="no"
+                android:scaleType="centerCrop" />
+
+            <TextView
+                android:id="@+id/tv_detail_title"
+                style="@style/TvDetailTitle" />
+
+            <TextView
+                android:id="@+id/tv_detail_subtitle"
+                style="@style/TvDetailSubtitle" />
+
+            <TextView
+                android:id="@+id/tv_detail_play"
+                style="@style/TvDetailButton"
+                android:layout_marginTop="12dp"
+                android:text="@string/play" />
+
+            <TextView
+                android:id="@+id/tv_detail_shuffle"
+                style="@style/TvDetailButton"
+                android:text="@string/shuffle" />
+
+            <TextView
+                android:id="@+id/tv_detail_save"
+                style="@style/TvDetailButton"
+                android:visibility="gone" />
+        </LinearLayout>
+    </ScrollView>
+
+    <FrameLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1">
+
+        <com.metrolist.android.ui.tv.TvTrackListView
+            android:id="@+id/tv_detail_list"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:paddingStart="@dimen/tv_row_padding"
+            android:paddingEnd="@dimen/tv_row_padding" />
+
+        <TextView
+            android:id="@+id/tv_detail_status"
+            style="@style/TvStatus"
+            android:layout_gravity="center"
+            android:visibility="gone" />
+    </FrameLayout>
+</LinearLayout>

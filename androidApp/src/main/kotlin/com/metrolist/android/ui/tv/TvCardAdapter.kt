@@ -76,28 +76,12 @@ internal class TvCardAdapter(
             subtitle.text = item.subtitle
             subtitle.visibility = if (item.subtitle.isNullOrBlank()) View.INVISIBLE else View.VISIBLE
             card.alpha = if (item.enabled) 1f else DISABLED_ALPHA
-            if (artworkChanged) loadArtwork(item.imageUrl)
+            if (artworkChanged) artwork.loadTvArtwork(item.imageUrl)
         }
 
         fun clearArtwork() {
             bound = null
             artwork.setImageDrawable(null)
-        }
-
-        private fun loadArtwork(url: String?) {
-            if (url == null) {
-                artwork.setImageDrawable(null)
-                return
-            }
-            val context = artwork.context
-            context.imageLoader.enqueue(
-                ImageRequest
-                    .Builder(context)
-                    .data(url)
-                    .crossfade(true)
-                    .target(artwork)
-                    .build(),
-            )
         }
     }
 
@@ -116,4 +100,20 @@ internal class TvCardAdapter(
     private companion object {
         const val DISABLED_ALPHA = 0.4f
     }
+}
+
+/** Loads [url] into this view with Coil, or clears the view when [url] is null. */
+internal fun ImageView.loadTvArtwork(url: String?) {
+    if (url == null) {
+        setImageDrawable(null)
+        return
+    }
+    context.imageLoader.enqueue(
+        ImageRequest
+            .Builder(context)
+            .data(url)
+            .crossfade(true)
+            .target(this)
+            .build(),
+    )
 }
