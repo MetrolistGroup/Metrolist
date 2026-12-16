@@ -169,6 +169,8 @@ fun SongMetadataRow(
                 modifier = Modifier.size(10.dp),
             )
         }
+        if (song.isExplicit) ExplicitBadge()
+        SongDownloadBadge(song.id, colorScheme)
         Text(
             text =
                 buildString {
@@ -184,8 +186,6 @@ fun SongMetadataRow(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.playbackMarquee(),
         )
-
-        SongDownloadBadge(song.id, colorScheme)
     }
 }
 
@@ -387,7 +387,6 @@ fun YTListItem(
             Column(Modifier.weight(1f)) {
                 ListItemTitle(
                     text = (item as? SongItem)?.let { SongMetadataState.displayed(it) }?.title ?: item.displayTitle,
-                    isExplicit = (item as? SongItem)?.isExplicit == true,
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Medium,
                     color = contentColor,

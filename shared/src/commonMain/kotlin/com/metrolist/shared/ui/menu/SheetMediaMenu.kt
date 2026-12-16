@@ -169,6 +169,10 @@ fun ExpressiveMediaMenuHeader(
 
         Column(modifier = Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                if (isExplicit && subtitle.isNullOrBlank()) {
+                    MediaMenuExplicitBadge()
+                    Spacer(Modifier.width(6.dp))
+                }
                 Text(
                     text = title,
                     style = if (artistId != null) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleMedium,
@@ -182,13 +186,13 @@ fun ExpressiveMediaMenuHeader(
                                 fill = false,
                             ).playbackMarquee(iterations = 1, initialDelayMillis = 3000, velocity = 30.dp),
                 )
-                if (isExplicit && subtitle.isNullOrBlank()) {
-                    Spacer(Modifier.width(6.dp))
-                    MediaMenuExplicitBadge()
-                }
             }
             subtitle?.takeIf { it.isNotBlank() }?.let {
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (isExplicit) {
+                        MediaMenuExplicitBadge()
+                        Spacer(Modifier.width(6.dp))
+                    }
                     Text(
                         text = subtitleLinks ?: AnnotatedString(it),
                         style = MaterialTheme.typography.bodyMedium,
@@ -206,10 +210,6 @@ fun ExpressiveMediaMenuHeader(
                                     },
                                 ),
                     )
-                    if (isExplicit) {
-                        Spacer(Modifier.width(6.dp))
-                        MediaMenuExplicitBadge()
-                    }
                 }
             }
         }
