@@ -501,7 +501,10 @@ class MusicPlayer internal constructor(
         val incoming: Pair<Long, SongItem>?,
         val reporter: YouTubePlaybackReporter?,
         val resource: PlaybackResource?,
-    )
+    ) {
+        fun withoutReporting(): BridgeOverlap =
+            if (outgoing == null) this else BridgeOverlap(switchMs, endMs, tapGain, null, null, null, null)
+    }
 
     private data class ResourceReloadFallback(
         val item: AVPlayerItem,
@@ -1183,8 +1186,7 @@ class MusicPlayer internal constructor(
                 }
             }
             mixedStart?.let { overlap ->
-                resourceReloadFallback?.takeIf { it.bridgeFile != null && it.mixedStart == null }?.mixedStart =
-                    BridgeOverlap(overlap.switchMs, overlap.endMs, overlap.tapGain, null, null, null, null)
+                resourceReloadFallback?.takeIf { it.bridgeFile != null && it.mixedStart == null }?.mixedStart = overlap.withoutReporting()
             }
             cleanupItemObservers()
             isResourceReloadSeekPending = false
@@ -1492,7 +1494,7 @@ class MusicPlayer internal constructor(
         // A Next accepted during the fade has already committed to the incoming track, so pause there instead of reverting.
         if (crossfadeSkipAccepted && crossfadeStartMs != null) finishPreparedPlaybackTransition()
         cancelActiveCrossfade()
-        finishBridgeOverlap()
+        finishBridgeOverlap(keepGain = _currentPosition.value < bridgeHeadMs)
         player.pause()
         wantsPlayback = false
         _isPlaying.value = false
@@ -1630,7 +1632,7 @@ class MusicPlayer internal constructor(
         _currentPosition.value = currentPositionMs()
         sampleChanges.trySend(Unit)
         cancelActiveCrossfade()
-        finishBridgeOverlap()
+        finishBridgeOverlap(keepGain = position < bridgeHeadMs)
         // A seek near the end moves the fade, and a seek back gives a bridge that came too late another chance.
         val bridge = crossfadeBridge
         if (bridge != null && (bridge.failed || position >= bridge.switchMs - CROSSFADE_BRIDGE_QUEUE_MARGIN_MS)) discardCrossfadeBridge()
@@ -2672,9 +2674,13 @@ class MusicPlayer internal constructor(
     }
 
     /** Ends the previous song's play where its tail stopped: at the end of the mixed start, or at a pause, seek or new item. */
-    private fun finishBridgeOverlap(positionMs: Long = _currentPosition.value) {
+    private fun finishBridgeOverlap(
+        positionMs: Long = _currentPosition.value,
+        keepGain: Boolean = false,
+    ) {
         val overlap = bridgeOverlap ?: return
-        bridgeOverlap = null
+        // A pause or seek can still fall back to the mixed file after the outgoing song stops counting.
+        bridgeOverlap = if (keepGain) overlap.withoutReporting() else null
         endBridgeOverlap(overlap, positionMs)
     }
 
