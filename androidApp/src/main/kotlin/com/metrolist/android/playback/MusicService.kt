@@ -497,6 +497,7 @@ class MusicService :
     val repeatMode: StateFlow<Int> = _repeatMode.asStateFlow()
     private val _shuffleModeEnabled = MutableStateFlow(false)
     val shuffleModeEnabled: StateFlow<Boolean> = _shuffleModeEnabled.asStateFlow()
+    private val carConnected = MutableStateFlow(false)
 
     val isQueueLoading: StateFlow<Boolean> get() = queueCoordinator.isQueueLoading
     val isReconnecting = MutableStateFlow(false)
@@ -752,6 +753,7 @@ class MusicService :
                 onRemotePlaybackChange = ::setCastPlayback,
                 onRemoteStop = ::stopCastPlayback,
                 onRemoteSeek = ::seekCastTo,
+                onLocalSeek = ::updatePendingRestorePosition,
                 onRemoteVolumeChange = ::setCastVolume,
                 onQueueChanged = ::synchronizeMediaSessionQueue,
                 onLocalQueueEdit = { previousEntries, positionMs ->
@@ -782,6 +784,7 @@ class MusicService :
                 isDeviceConnectFollowing = { AndroidDeviceConnect.manager.remote.isFollowing },
                 scope = serviceScope,
                 awaitLikes = { (application as App).startup.await() },
+                carConnected = carConnected,
             )
         scrobbleManager = ScrobbleManager(serviceScope)
         listeningHistory =
@@ -992,6 +995,7 @@ class MusicService :
         serviceScope.launch {
             val disconnectState = AndroidAutoDisconnectState()
             androidAutoConnectionTypes(this@MusicService).collect { type ->
+                carConnected.value = type == CAR_CONNECTION_NATIVE || type == CAR_CONNECTION_PROJECTION
                 if (disconnectState.onConnectionTypeChanged(
                         type,
                         isRemotePlayback = castManager.state.value.isConnected || AndroidDeviceConnect.manager.remote.isFollowing,
