@@ -11,8 +11,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
@@ -49,7 +52,7 @@ fun <T> ChipShelf(
     pinnedLabel: String? = null,
     onPinnedClick: () -> Unit = {},
     selectionRequired: Boolean = false,
-    contentPadding: PaddingValues = PaddingValues(horizontal = 18.dp),
+    contentPadding: PaddingValues = PaddingValues(horizontal = 12.dp),
     leadingContent: (@Composable () -> Unit)? = null,
     scrollState: ScrollState = rememberScrollState(),
     trailingContent: (@Composable () -> Unit)? = null,
@@ -99,20 +102,18 @@ fun <T> ChipShelf(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ShelfChip(
     text: String,
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    val containerHeight = ButtonDefaults.ExtraSmallContainerHeight
     val chipDescription = stringResource(Res.string.chip_content_description, text)
-    ExpressiveFilterChip(
+    FilterChip(
         selected = selected,
         onClick = onClick,
         modifier =
-            Modifier.height(containerHeight).clearAndSetSemantics {
+            Modifier.height(40.dp).clearAndSetSemantics {
                 contentDescription = chipDescription
                 role = Role.Button
                 this.selected = selected
@@ -128,9 +129,14 @@ private fun ShelfChip(
                 maxLines = 1,
             )
         },
+        colors =
+            FilterChipDefaults.filterChipColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            ),
+        shape = RoundedCornerShape(16.dp),
+        border = null,
     )
 }
-
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ExpressiveFilterChip(

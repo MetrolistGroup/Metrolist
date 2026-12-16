@@ -958,7 +958,7 @@ fun MobileApp(
                                                     ""
                                                 }
                                             },
-                                        style = MaterialTheme.typography.titleLargeEmphasized,
+                                        style = MaterialTheme.typography.titleLarge,
                                     )
                                 },
                                 subtitle = {

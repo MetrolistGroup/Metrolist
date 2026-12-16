@@ -3,6 +3,7 @@
 package com.metrolist.shared.ui.components
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -85,17 +86,13 @@ fun SectionTitle(
     onShuffleClick: (() -> Unit)? = null,
     isWide: Boolean = false,
 ) {
-    val titleStyle = if (isWide) MaterialTheme.typography.headlineMediumEmphasized else MaterialTheme.typography.headlineSmallEmphasized
-    val rowHeight = if (isWide || label != null) 60.dp else 50.dp
-
     Row(
         modifier =
             modifier
                 .fillMaxWidth()
-                .heightIn(min = rowHeight)
                 .then(
                     if (onClick != null) {
-                        Modifier.clip(RoundedCornerShape(12.dp)).clickable(
+                        Modifier.clickable(
                             role = Role.Button,
                             onClickLabel = seeAllLabel ?: stringResource(Res.string.see_all),
                             onClick = onClick,
@@ -103,7 +100,9 @@ fun SectionTitle(
                     } else {
                         Modifier
                     },
-                ),
+                )
+                .padding(horizontal = 12.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (thumbnailUrl != null) {
@@ -112,38 +111,40 @@ fun SectionTitle(
                 contentDescription = null,
                 modifier =
                     Modifier
-                        .size(48.dp)
+                        .size(40.dp)
                         .clip(
                             if (isArtistEndpoint) artistArtworkShape(artworkSeed) else RoundedCornerShape(4.dp),
                         ),
                 contentScale = ContentScale.Crop,
             )
-            Spacer(modifier = Modifier.width(10.dp))
         }
 
         Column(modifier = Modifier.weight(1f)) {
             if (label != null) {
                 Text(
                     text = label,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Medium,
-                    maxLines = 2,
+                    style = MaterialTheme.typography.labelLarge,
+                    maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
 
             Text(
                 text = title,
-                style = titleStyle,
-                maxLines = 2,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 color = MaterialTheme.colorScheme.primary,
             )
         }
 
         if (onClick != null) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
                 if (showSeeAllLabel && seeAllLabel != null) {
                     Text(
                         text = seeAllLabel,
@@ -154,10 +155,11 @@ fun SectionTitle(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                SectionActionButton(
-                    icon = MetrolistIcons.Outlined.ChevronRight,
+                Icon(
+                    MetrolistIcons.Outlined.ChevronRight,
                     contentDescription = null,
-                    isWide = isWide,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(24.dp),
                 )
             }
         } else if (onShuffleClick != null) {
@@ -177,7 +179,6 @@ fun SectionTitle(
         }
     }
 }
-
 @Composable
 private fun SectionActionButton(
     icon: ImageVector,

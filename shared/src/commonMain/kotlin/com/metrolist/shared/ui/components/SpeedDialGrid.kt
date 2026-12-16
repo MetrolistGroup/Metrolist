@@ -455,8 +455,14 @@ fun SpeedDialGridItem(
                         val gradientEnd = (size.height - if (multilineSongTitle) captionHeightPx else 0).coerceAtLeast(1f)
                         val scrim =
                             Brush.verticalGradient(
-                                colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.8f)),
-                                startY = if (multilineSongTitle) 0f else size.height / 2f,
+                                colors =
+                                    listOf(
+                                        Color.Black.copy(alpha = 0.4f),
+                                        Color.Transparent,
+                                        Color.Black.copy(alpha = 0.6f),
+                                        Color.Black.copy(alpha = 0.9f),
+                                    ),
+                                startY = 0f,
                                 endY = gradientEnd,
                             )
                         onDrawBehind { drawRect(scrim) }
@@ -477,7 +483,7 @@ fun SpeedDialGridItem(
                     .align(Alignment.BottomStart)
                     .fillMaxWidth()
                     .onSizeChanged { captionHeightPx = it.height }
-                    .padding(7.dp),
+                    .padding(8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
@@ -489,18 +495,18 @@ fun SpeedDialGridItem(
             Text(
                 text = (item as? SongItem)?.let { SongMetadataState.displayed(it) }?.title ?: displayItem.title,
                 style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Medium,
+                fontWeight = FontWeight.Bold,
                 color = Color.White,
                 maxLines = if (multilineSongTitle) 3 else 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
-            profileContentDescription?.let {
+            if (item !is SongItem) {
                 Icon(
                     MetrolistIcons.AutoMirrored.Filled.KeyboardArrowRight,
-                    contentDescription = stringResource(it),
+                    contentDescription = profileContentDescription?.let { stringResource(it) },
                     tint = Color.White,
-                    modifier = Modifier.size(16.dp),
+                    modifier = Modifier.size(20.dp),
                 )
             }
         }
