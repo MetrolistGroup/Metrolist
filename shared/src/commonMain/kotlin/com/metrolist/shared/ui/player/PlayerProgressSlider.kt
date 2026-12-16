@@ -5,6 +5,9 @@
 
 package com.metrolist.shared.ui.player
 
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.background
@@ -301,8 +304,7 @@ internal fun PlayerProgressSlider(
     }
 }
 
-/** A slim, faded seek bar without a thumb. */
-@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+/** A slim, faded seek bar without a thumb; tap or drag to seek. */
 @Composable
 private fun ThinSeekBar(
     value: Float,
@@ -312,22 +314,39 @@ private fun ThinSeekBar(
     onValueChange: (Float) -> Unit,
     onValueChangeFinished: () -> Unit,
 ) {
+    val change by rememberUpdatedState(onValueChange)
+    val finish by rememberUpdatedState(onValueChangeFinished)
     val shape = androidx.compose.foundation.shape.CircleShape
-    androidx.compose.material3.Slider(
-        value = value.coerceIn(0f, 1f),
-        onValueChange = onValueChange,
-        onValueChangeFinished = onValueChangeFinished,
-        enabled = enabled,
-        modifier = modifier,
-        thumb = { androidx.compose.foundation.layout.Spacer(Modifier.size(width = 1.dp, height = 24.dp)) },
-        track = { state ->
+    androidx.compose.foundation.layout.Box(
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .height(28.dp)
+                .pointerInput(enabled) {
+                    if (!enabled) return@pointerInput
+                    detectTapGestures { offset ->
+                        change((offset.x / size.width).coerceIn(0f, 1f))
+                        finish()
+                    }
+                }.pointerInput(enabled) {
+                    if (!enabled) return@pointerInput
+                    detectHorizontalDragGestures(
+                        onDragStart = { change((it.x / size.width).coerceIn(0f, 1f)) },
+                        onDragEnd = { finish() },
+                        onDragCancel = { finish() },
+                    ) { input, _ ->
+                        input.consume()
+                        change((input.position.x / size.width).coerceIn(0f, 1f))
+                    }
+                },
+        contentAlignment = androidx.compose.ui.Alignment.CenterStart,
+    ) {
+        androidx.compose.foundation.layout.Box(
+            Modifier.fillMaxWidth().height(5.dp).clip(shape).background(color.copy(alpha = 0.22f)),
+        ) {
             androidx.compose.foundation.layout.Box(
-                Modifier.fillMaxWidth().height(5.dp).clip(shape).background(color.copy(alpha = 0.22f)),
-            ) {
-                androidx.compose.foundation.layout.Box(
-                    Modifier.fillMaxWidth(state.value.coerceIn(0f, 1f)).height(5.dp).background(color.copy(alpha = 0.7f)),
-                )
-            }
-        },
-    )
+                Modifier.fillMaxWidth(value.coerceIn(0f, 1f)).height(5.dp).background(color.copy(alpha = 0.7f)),
+            )
+        }
+    }
 }
