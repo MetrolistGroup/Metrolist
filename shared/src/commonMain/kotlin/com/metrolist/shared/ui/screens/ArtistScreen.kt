@@ -508,8 +508,14 @@ private fun ArtistScreenContent(
                     val scrollFade = 1f - heroCollapseProgress() * 1.45f
                     // Gone before the title reaches the top bar, so it never shows behind the bar's buttons.
                     val barLimit = maxOf(appBarBottom.floatValue, containerTop.floatValue)
-                    // Large text can rest the title under the bar; it stays visible there until scrolled.
-                    val barFade = (titleTop.floatValue - minOf(barLimit, titleRestTop.floatValue - heroFadePx)) / heroFadePx
+                    val restGap = titleRestTop.floatValue - barLimit
+                    val barFade =
+                        if (restGap > 0f) {
+                            (titleTop.floatValue - barLimit) / minOf(heroFadePx, restGap)
+                        } else {
+                            // Large text can rest the title under the bar; it stays visible there until scrolled.
+                            (titleTop.floatValue - titleRestTop.floatValue + heroFadePx) / heroFadePx
+                        }
                     minOf(scrollFade, barFade).coerceIn(0f, 1f)
                 }
             }
