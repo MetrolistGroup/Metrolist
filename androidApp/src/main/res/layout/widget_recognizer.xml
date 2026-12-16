@@ -51,7 +51,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
-                android:maxLines="1"
+                android:maxLines="2"
                 android:text="@string/widget_recognizer_tap_to_search"
                 android:textColor="@color/widget_text_primary"
                 android:textSize="15sp"

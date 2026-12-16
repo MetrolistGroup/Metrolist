@@ -7,12 +7,18 @@ package com.metrolist.android.widget
 
 internal const val PLAYLIST_WIDGET_COMPACT_MAX_WIDTH_DP = 340
 
+private const val PLAYLIST_WIDGET_COMPACT_MAX_PICKS = 4
+
+// The compact layout has 6dp padding around a 48dp now-playing row, then 54dp per quick pick row.
+internal fun playlistWidgetCompactPickRows(height: Int): Int = ((height - 60) / 54).coerceIn(1, PLAYLIST_WIDGET_COMPACT_MAX_PICKS)
+
 internal fun playlistWidgetQuickPickCapacity(
     minWidth: Int,
     minHeight: Int,
+    maxHeight: Int,
 ): Int =
     when {
-        minWidth < PLAYLIST_WIDGET_COMPACT_MAX_WIDTH_DP -> 1
+        minWidth < PLAYLIST_WIDGET_COMPACT_MAX_WIDTH_DP -> playlistWidgetCompactPickRows(maxHeight)
         minHeight < 330 -> 4
         minWidth >= 360 -> 8
         else -> 4

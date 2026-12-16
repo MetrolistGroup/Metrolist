@@ -229,9 +229,11 @@
                 </FrameLayout>
             </LinearLayout>
 
+            <!-- Hidden until a song has a duration, so the picker preview matches the idle widget. -->
             <LinearLayout
                 android:id="@+id/widget_progress_container"
                 android:minHeight="20dp"
+                android:visibility="gone"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"

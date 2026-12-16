@@ -104,13 +104,7 @@ class PlaylistWidgetManager(
         val manager = getAppWidgetManager() ?: return
         val widgetIds = manager.getAppWidgetIds(ComponentName(context, PlaylistWidgetReceiver::class.java))
         quickPickCapacity.value =
-            widgetIds.maxOfOrNull { id ->
-                val options = manager.getAppWidgetOptions(id)
-                playlistWidgetQuickPickCapacity(
-                    options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH),
-                    options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT),
-                )
-            } ?: 0
+            widgetIds.maxOfOrNull { id -> quickPickCapacity(manager.getAppWidgetOptions(id)) } ?: 0
         if (widgetIds.isEmpty()) {
             stopObservation()
         } else if (observation?.isActive != true) {
@@ -252,7 +246,7 @@ class PlaylistWidgetManager(
         schemes: WidgetColorSchemes,
     ): RemoteViews {
         if (options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) < PLAYLIST_WIDGET_COMPACT_MAX_WIDTH_DP) {
-            return createCompactRemoteViews(title, artist, albumArt, controls, quickPicks.firstOrNull(), schemes)
+            return createCompactRemoteViews(options, title, artist, albumArt, controls, quickPicks, schemes)
         }
 
         val views = RemoteViews(context.packageName, R.layout.widget_playlist)
@@ -326,21 +320,56 @@ class PlaylistWidgetManager(
         return views
     }
 
+    private fun quickPickCapacity(options: Bundle): Int =
+        playlistWidgetQuickPickCapacity(
+            options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH),
+            options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT),
+            appWidgetSizes(options).maxOf { (_, height) -> height },
+        )
+
+    // Each launcher size gets as many quick pick rows as its height fits, so tall cells are not left empty.
     private suspend fun createCompactRemoteViews(
+        options: Bundle,
         title: String,
         artist: String,
         albumArt: Bitmap?,
         controls: WidgetControls,
-        quickPick: QuickPick?,
+        quickPicks: List<QuickPick>,
+        schemes: WidgetColorSchemes,
+    ): RemoteViews {
+        val sizes = appWidgetSizes(options)
+        val artwork = albumArt?.let { getCookieAlbumArt(it) } ?: getCookieAppIcon()
+        val currentScheme = schemes.current(context)
+        // Load each bitmap once: RemoteViews shares identical bitmaps across the size variants.
+        val picks =
+            quickPicks.take(sizes.maxOf { (_, height) -> playlistWidgetCompactPickRows(height) }).map { item ->
+                item to
+                    (
+                        item.thumbnailUrl
+                            ?.let { loadBitmap(it, 180) }
+                            ?.let { getRoundedCornerBitmap(it) }
+                            ?: getFallbackArtwork(item, currentScheme)
+                    )
+            }
+        val views =
+            sizes.map { (_, height) ->
+                createCompactRemoteViews(title, artist, artwork, controls, picks.take(playlistWidgetCompactPickRows(height)), schemes)
+            }
+        return sizedRemoteViews(sizes, views, hasExactAppWidgetSizes(options))
+    }
+
+    private fun createCompactRemoteViews(
+        title: String,
+        artist: String,
+        artwork: Bitmap,
+        controls: WidgetControls,
+        picks: List<Pair<QuickPick, Bitmap>>,
         schemes: WidgetColorSchemes,
     ): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_playlist_compact)
         views.setTextViewText(R.id.widget_playlist_compact_song_title, title)
         views.setTextViewText(R.id.widget_playlist_compact_artist_name, artist)
-        views.setImageViewBitmap(
-            R.id.widget_playlist_compact_album_art,
-            albumArt?.let { getCookieAlbumArt(it) } ?: getCookieAppIcon(),
-        )
+        views.setImageViewBitmap(R.id.widget_playlist_compact_album_art, artwork)
         views.setImageViewBitmap(R.id.widget_playlist_compact_play_bg, cookie12MaskBitmap())
         views.setImageViewResource(
             R.id.widget_playlist_compact_play_pause,
@@ -367,30 +396,21 @@ class PlaylistWidgetManager(
         views.setBoolean(R.id.widget_playlist_compact_play_container, "setEnabled", controls.canPlayPause)
         views.setInt(R.id.widget_playlist_compact_play_pause, "setImageAlpha", if (controls.canPlayPause) 255 else 97)
 
-        if (quickPick == null) {
-            views.setViewVisibility(R.id.widget_playlist_compact_quick_pick, View.GONE)
-        } else {
-            views.setViewVisibility(R.id.widget_playlist_compact_quick_pick, View.VISIBLE)
-            views.setTextViewText(R.id.widget_playlist_compact_quick_pick_title, quickPick.title)
-            views.setWidgetTextColor(context, R.id.widget_playlist_compact_quick_pick_title, schemes) { it.onSurface }
-            views.setWidgetTint(context, R.id.widget_playlist_compact_quick_pick_play_bg, schemes) { it.primaryContainer }
-            views.setWidgetTint(context, R.id.widget_playlist_compact_quick_pick_play, schemes) { it.onPrimaryContainer }
-            views.setImageViewBitmap(
-                R.id.widget_playlist_compact_quick_pick_art,
-                quickPick.thumbnailUrl
-                    ?.let { loadBitmap(it, 180) }
-                    ?.let { getRoundedCornerBitmap(it) }
-                    ?: getFallbackArtwork(quickPick, schemes.current(context)),
-            )
-            views.setContentDescription(
+        views.removeAllViews(R.id.widget_playlist_compact_quick_picks)
+        picks.forEach { (quickPick, pickArtwork) ->
+            val row = RemoteViews(context.packageName, R.layout.widget_playlist_compact_pick)
+            row.setTextViewText(R.id.widget_playlist_compact_quick_pick_title, quickPick.title)
+            row.setWidgetTextColor(context, R.id.widget_playlist_compact_quick_pick_title, schemes) { it.onSurface }
+            row.setWidgetTint(context, R.id.widget_playlist_compact_quick_pick_play_bg, schemes) { it.primaryContainer }
+            row.setWidgetTint(context, R.id.widget_playlist_compact_quick_pick_play, schemes) { it.onPrimaryContainer }
+            row.setImageViewBitmap(R.id.widget_playlist_compact_quick_pick_art, pickArtwork)
+            row.setContentDescription(
                 R.id.widget_playlist_compact_quick_pick_play_container,
                 context.getString(R.string.widget_play_item, quickPick.title),
             )
-            views.setOnClickPendingIntent(R.id.widget_playlist_compact_quick_pick, getOpenTargetIntent(quickPick))
-            views.setOnClickPendingIntent(
-                R.id.widget_playlist_compact_quick_pick_play_container,
-                getPlayTargetIntent(quickPick),
-            )
+            row.setOnClickPendingIntent(R.id.widget_playlist_compact_quick_pick, getOpenTargetIntent(quickPick))
+            row.setOnClickPendingIntent(R.id.widget_playlist_compact_quick_pick_play_container, getPlayTargetIntent(quickPick))
+            views.addView(R.id.widget_playlist_compact_quick_picks, row)
         }
         return views
     }
@@ -404,10 +424,7 @@ class PlaylistWidgetManager(
         val displayCount =
             playlistWidgetDisplayCount(
                 quickPicks.size,
-                playlistWidgetQuickPickCapacity(
-                    options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH),
-                    options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT),
-                ),
+                quickPickCapacity(options),
             )
         val visiblePicks = quickPicks.take(displayCount)
         val visibleSlots = (0 until displayCount).toSet()

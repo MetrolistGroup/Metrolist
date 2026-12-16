@@ -98,61 +98,12 @@
         </LinearLayout>
 
         <LinearLayout
-            android:id="@+id/widget_playlist_compact_quick_pick"
+            android:id="@+id/widget_playlist_compact_quick_picks"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="6dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
 
-            <ImageView
-                android:id="@+id/widget_playlist_compact_quick_pick_art"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:contentDescription="@null"
-                android:scaleType="centerCrop"
-                android:src="@mipmap/ic_launcher" />
-
-            <TextView
-                android:id="@+id/widget_playlist_compact_quick_pick_title"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:layout_marginEnd="4dp"
-                android:layout_weight="1"
-                android:ellipsize="end"
-                android:maxLines="2"
-                android:text="@string/playlists"
-                android:textColor="@color/widget_text_primary"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-
-            <FrameLayout
-                android:id="@+id/widget_playlist_compact_quick_pick_play_container"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:clickable="true"
-                android:contentDescription="@string/play"
-                android:focusable="true">
-
-                <ImageView
-                    android:id="@+id/widget_playlist_compact_quick_pick_play_bg"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:importantForAccessibility="no"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/widget_circle_bg"
-                    android:tint="@color/widget_primary_container" />
-
-                <ImageView
-                    android:id="@+id/widget_playlist_compact_quick_pick_play"
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    android:layout_gravity="center"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_widget_play_low"
-                    android:tint="@color/widget_on_primary_container" />
-            </FrameLayout>
+            <include layout="@layout/widget_playlist_compact_pick" />
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

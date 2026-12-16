@@ -14,16 +14,13 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
-import android.os.Build
 import android.os.Bundle
-import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.graphics.createBitmap
-import androidx.core.os.BundleCompat
 import coil3.ImageLoader
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
@@ -90,7 +87,7 @@ class MetrolistWidgetManager(
         val playlists = manager.getAppWidgetIds(ComponentName(context, PlaylistWidgetReceiver::class.java))
         progressDemand.value = music.any { id ->
             val options = manager.getAppWidgetOptions(id)
-            widgetSizes(options).any { (width, height) ->
+            appWidgetSizes(options).any { (width, height) ->
                 musicWidgetSizePolicy(width, height, context.resources.configuration.fontScale).rendersProgress
             }
         } ||
@@ -116,7 +113,7 @@ class MetrolistWidgetManager(
             val previous = progressBuckets[id] ?: return@forEach
             if (previous == bucket) return@forEach
             val snapshot = musicWidgetViews[id] ?: return@forEach
-            if (snapshot.sizes != widgetSizes(manager.getAppWidgetOptions(id))) return@forEach
+            if (snapshot.sizes != appWidgetSizes(manager.getAppWidgetOptions(id))) return@forEach
             // Android merges only top-level actions, so wrapped layouts need their complete tree.
             if (safeUpdateAppWidget(manager, id, snapshot.create(duration, position))) {
                 progressBuckets[id] = bucket
@@ -183,7 +180,7 @@ class MetrolistWidgetManager(
                     if (safeUpdateAppWidget(appWidgetManager, widgetId, snapshot.create())) {
                         musicWidgetViews[widgetId] = snapshot
                         if (duration > 0 &&
-                            widgetSizes(options).any { (width, height) ->
+                            appWidgetSizes(options).any { (width, height) ->
                                 musicWidgetSizePolicy(width, height, context.resources.configuration.fontScale).rendersProgress
                             }
                         ) {
@@ -501,27 +498,17 @@ class MetrolistWidgetManager(
         }
     }
 
-    private fun widgetSizes(options: Bundle): List<Pair<Int, Int>> {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val sizes = BundleCompat.getParcelableArrayList(options, AppWidgetManager.OPTION_APPWIDGET_SIZES, SizeF::class.java)
-            if (!sizes.isNullOrEmpty()) return sizes.map { it.width.toInt() to it.height.toInt() }.distinct()
-        }
-        val minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
-        val minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
-        val maxWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, minWidth)
-        val maxHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, minHeight)
-        return listOf(maxWidth to minHeight, minWidth to maxHeight)
-    }
-
     private fun remoteViewsForSizes(
         options: Bundle,
         create: (Int, Int) -> RemoteViews,
     ): MusicWidgetRemoteViews {
-        val sizes = widgetSizes(options)
-        val useSizeMap =
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-                !BundleCompat.getParcelableArrayList(options, AppWidgetManager.OPTION_APPWIDGET_SIZES, SizeF::class.java).isNullOrEmpty()
-        return MusicWidgetRemoteViews(context, sizes, sizes.map { (width, height) -> create(width, height) }, useSizeMap)
+        val sizes = appWidgetSizes(options)
+        return MusicWidgetRemoteViews(
+            context,
+            sizes,
+            sizes.map { (width, height) -> create(width, height) },
+            hasExactAppWidgetSizes(options),
+        )
     }
 
     private fun bindMusicControls(
@@ -786,6 +773,13 @@ class MetrolistWidgetManager(
                 val horizontalPx = (horizontal * density).roundToInt()
                 val verticalPx = (vertical * density).roundToInt()
                 setViewPadding(android.R.id.background, horizontalPx, verticalPx, horizontalPx, verticalPx)
+                expressiveIconPadding(width, height)?.let { (playPadding, skipPadding) ->
+                    val playPx = (playPadding * density).roundToInt()
+                    val skipPx = (skipPadding * density).roundToInt()
+                    setViewPadding(R.id.widget_play_pause, playPx, playPx, playPx, playPx)
+                    setViewPadding(R.id.widget_prev, skipPx, skipPx, skipPx, skipPx)
+                    setViewPadding(R.id.widget_next, skipPx, skipPx, skipPx, skipPx)
+                }
             }
         }.create()
 

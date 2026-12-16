@@ -8,7 +8,6 @@ package com.metrolist.android.widget
 import android.content.Context
 import android.os.Build
 import android.os.Parcel
-import android.util.SizeF
 import android.widget.RemoteViews
 import com.metrolist.android.R
 
@@ -45,11 +44,7 @@ internal class MusicWidgetRemoteViews(
                     }
                 }
             }
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && useSizeMap) {
-            RemoteViews(sizes.zip(updated).associate { (size, views) -> SizeF(size.first.toFloat(), size.second.toFloat()) to views })
-        } else {
-            RemoteViews(updated[0], updated[1])
-        }
+        return sizedRemoteViews(sizes, updated, useSizeMap)
     }
 
     private fun RemoteViews.copyRemoteViews(): RemoteViews {

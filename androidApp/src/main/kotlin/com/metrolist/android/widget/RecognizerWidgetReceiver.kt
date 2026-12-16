@@ -72,6 +72,9 @@ class RecognizerWidgetReceiver : AppWidgetProvider() {
 
 object RecognizerWidgets : KoinComponent {
     private const val TINY_MAX_WIDTH_DP = 110
+
+    // Below a 4x1 widget the 48dp artwork leaves the title too little room beside the mic.
+    private const val ARTWORK_MIN_WIDTH_DP = 250
     private val updateMutex = Mutex()
     private val imageLoader: ImageLoader by inject()
 
@@ -103,8 +106,9 @@ object RecognizerWidgets : KoinComponent {
                     if (compact) {
                         RemoteViews(context.packageName, R.layout.widget_recognizer_tiny)
                     } else {
+                        val artwork = shapedArtwork.takeUnless { minWidth in 1 until ARTWORK_MIN_WIDTH_DP }
                         RemoteViews(context.packageName, R.layout.widget_recognizer).also {
-                            bindDetails(context, it, status, shapedArtwork, schemes)
+                            bindDetails(context, it, status, artwork, schemes)
                         }
                     }
                 views.setWidgetTint(context, R.id.widget_recognizer_surface_background, schemes, ::widgetSurfaceRole)
@@ -200,6 +204,8 @@ object RecognizerWidgets : KoinComponent {
             }
         views.setTextViewText(R.id.widget_recognizer_title, title)
         views.setTextViewText(R.id.widget_recognizer_subtitle, subtitle.orEmpty())
+        // A lone title wraps to a second line so narrow widgets show it whole.
+        views.setInt(R.id.widget_recognizer_title, "setMaxLines", if (subtitle.isNullOrBlank()) 2 else 1)
         views.setWidgetTextColor(context, R.id.widget_recognizer_title, schemes) { it.onSurface }
         views.setWidgetTextColor(context, R.id.widget_recognizer_subtitle, schemes) { it.onSurfaceVariant }
         views.setViewVisibility(R.id.widget_recognizer_subtitle, if (subtitle.isNullOrBlank()) View.GONE else View.VISIBLE)
