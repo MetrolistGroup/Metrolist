@@ -1171,7 +1171,8 @@ fun MetrolistApp(
                     val hostView = LocalView.current
                     val keepScreenOn =
                         (isPlayerExpanded && Settings.shared.keepScreenOnMode.keepsAwake(isPlaying, lyricsVisible)) ||
-                            (currentRoute in setOf(Screen.PlaylistImport, Screen.BackupRestore) && activeImport?.isRunning == true)
+                            (currentRoute in setOf(Screen.PlaylistImport, Screen.BackupRestore) && activeImport?.isRunning == true) ||
+                            com.metrolist.shared.ui.player.AmbientMode.keepAwake
                     DisposableEffect(hostView, keepScreenOn) {
                         hostView.keepScreenOn = keepScreenOn
                         onDispose { hostView.keepScreenOn = false }

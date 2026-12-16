@@ -594,6 +594,22 @@ class MetrolistWidgetManager(
         isLiked: Boolean,
         schemes: WidgetColorSchemes,
     ) {
+        bindMusicColorsWith(
+            views,
+            layout,
+            isPlaying,
+            isLiked,
+            if (com.metrolist.shared.settings.Settings.shared.widgetGlass) glassWidgetSchemes(schemes) else schemes,
+        )
+    }
+
+    private fun bindMusicColorsWith(
+        views: RemoteViews,
+        layout: MusicWidgetLayout,
+        isPlaying: Boolean,
+        isLiked: Boolean,
+        schemes: WidgetColorSchemes,
+    ) {
         views.setWidgetTint(context, R.id.widget_surface_background, schemes, ::widgetSurfaceRole)
 
         when (layout) {

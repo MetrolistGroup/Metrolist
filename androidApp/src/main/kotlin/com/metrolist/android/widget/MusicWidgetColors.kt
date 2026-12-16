@@ -196,3 +196,39 @@ internal fun RemoteViews.setWidgetProgressTint(
 }
 
 internal fun widgetSurfaceRole(scheme: ColorScheme): Color = if (scheme.surface == Color.Black) Color.Black else scheme.surfaceContainer
+
+/** Translucent scheme for the glass widget style; every role the music widget reads is mapped here. */
+internal fun glassWidgetSchemes(base: WidgetColorSchemes): WidgetColorSchemes {
+    val settings = Settings.shared
+    val opacity = settings.widgetGlassOpacity.coerceIn(0.05f, 0.95f)
+    val tint = settings.widgetGlassTint
+    val reference = base.dark
+    val light = tint == "LIGHT"
+    val surface =
+        when (tint) {
+            "LIGHT" -> Color.White
+            "ACCENT" -> reference.primaryContainer
+            else -> Color.Black
+        }.copy(alpha = opacity)
+    val text = if (light) Color(0xFF111111) else Color.White
+    val soft = text.copy(alpha = 0.72f)
+    val chip = text.copy(alpha = 0.16f)
+    val glass =
+        reference.copy(
+            surface = Color(0xFF010101),
+            surfaceContainer = surface,
+            onSurface = text,
+            onSurfaceVariant = soft,
+            primary = text,
+            onPrimary = if (light) Color.White else Color.Black,
+            primaryContainer = chip,
+            onPrimaryContainer = text,
+            secondaryContainer = chip,
+            onSecondaryContainer = text,
+            tertiaryContainer = chip,
+            onTertiaryContainer = text,
+            tertiary = text,
+            onTertiary = if (light) Color.White else Color.Black,
+        )
+    return WidgetColorSchemes(light = glass, dark = glass)
+}

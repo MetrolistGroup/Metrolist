@@ -505,6 +505,41 @@ class Settings(
     var slimNavBar by preference(SlimNavBarKey, false)
     var floatingNavBar by preference(FloatingNavBarKey, false)
     var liquidGlass by preference(false)
+
+    // Glass customisation
+    var glassBlurRadius by preference(28f)
+    var glassTintStrength by preference(0.14f)
+    var glassRimStrength by preference(1f)
+
+    // Performance (mode: AUTO, SAVER, BALANCED, MAX, CUSTOM)
+    var performanceMode by preference("CUSTOM")
+    var perfGlassBlur by preference(true)
+    var perfGlassLens by preference(true)
+    var perfAmbientMotion by preference(true)
+
+    // Ambient mode
+    var ambientShowClock by preference(true)
+    var ambientBackground by preference("BLUR")
+    var ambientClockStyle by preference("BOLD")
+    var ambientClockSize by preference(88f)
+    var ambientDim by preference(0.5f)
+    var ambientShowProgress by preference(true)
+    var ambientKeepScreenOn by preference(true)
+
+    // Sound shape (Atur suara)
+    var soundShapeName by preference("Asli")
+    var soundBass by preference(0f)
+    var soundMid by preference(0f)
+    var soundTreble by preference(0f)
+    var soundBassBoost by preference(0)
+    var soundSurround by preference(0)
+    var soundReverb by preference(0)
+    var soundCustomShapesJson by preference("[]")
+
+    // Glass widget
+    var widgetGlass by preference(false)
+    var widgetGlassOpacity by preference(0.35f)
+    var widgetGlassTint by preference("DARK")
     var floatingTopBar by preference(FloatingTopBarKey, false)
     var floatingSearch by preference(false)
     var voiceSearchEnabled by preference(VoiceSearchEnabledKey, true)

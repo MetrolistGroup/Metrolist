@@ -249,6 +249,33 @@ object EqualizerProfiles {
         outputGainDb = 0.0,
     )
 
+    private const val SHAPE_PROFILE_ID = "shape_active"
+
+    /** Applies a "bentuk suara" curve without adding it to the user's saved profiles. */
+    fun applyShape(
+        gains: List<Double>,
+        outputGainDb: Double,
+    ) {
+        val profile =
+            EqualizerProfile(
+                id = SHAPE_PROFILE_ID,
+                name = "Bentuk suara",
+                bands = createEqualizerBands(gains.size).zip(gains) { band, gain -> band.copy(gain = gain) },
+                source = "shape",
+                outputGainDb = outputGainDb,
+            )
+        activate(profile, true)
+    }
+
+    /** Turns the shape off again, leaving any equalizer profile the user picked themselves alone. */
+    fun releaseShape() {
+        if (Settings.shared.equalizerActiveProfileId != SHAPE_PROFILE_ID) return
+        Settings.shared.equalizerEnabled = false
+        Settings.shared.equalizerActiveProfileId = ""
+        Settings.shared.equalizerCurrentProfileJson = ""
+        Settings.shared.audioBoostDb = 0f
+    }
+
     fun editCurrent(profile: EqualizerProfile) {
         require(profile.id == activeProfileId)
         Settings.shared.equalizerCurrentProfileJson = json.encodeToString(profile.copy(outputGainDb = selectedConfiguration.preampDb))

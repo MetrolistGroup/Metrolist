@@ -2860,6 +2860,21 @@ fun PlayerScreen(
                                     enter = lyricsControlsEnter,
                                     exit = lyricsControlsExit,
                                 ) {
+                                    if (!isTv) {
+                                        Box(
+                                            modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                                            contentAlignment = Alignment.Center,
+                                        ) { PlayerExtrasRow() }
+                                    }
+                                }
+
+                                playerControlsTransition.AnimatedVisibility(
+                                    visible = { (expanded, minimalUi) ->
+                                        (!expanded || showControlsInFullscreen) && !minimalUi
+                                    },
+                                    enter = lyricsControlsEnter,
+                                    exit = lyricsControlsExit,
+                                ) {
                                     Column {
                                         if (!isListenTogetherGuest) {
                                             Spacer(modifier = Modifier.height(8.dp))

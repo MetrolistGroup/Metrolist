@@ -1015,6 +1015,20 @@ class MusicService :
         Settings.shared.playbackSpeed = speed
         Settings.shared.playbackPitch = pitch
         player.setTempoPitch(speed, pitch)
+        applyShapeEffects()
+    }
+
+    private val shapeEffects = ShapeAudioEffects()
+
+    private fun applyShapeEffects() {
+        runCatching {
+            shapeEffects.update(
+                player.getAudioSessionId(),
+                Settings.shared.soundBassBoost,
+                Settings.shared.soundSurround,
+                Settings.shared.soundReverb,
+            )
+        }
     }
 
     internal fun onPlaybackCommand() {
@@ -3188,6 +3202,10 @@ class MusicService :
         }
         player.addPlayerListener(
             object : Player.Listener {
+                override fun onAudioSessionIdChanged(audioSessionId: Int) {
+                    applyShapeEffects()
+                }
+
                 override fun onPositionDiscontinuity(
                     oldPosition: Player.PositionInfo,
                     newPosition: Player.PositionInfo,
@@ -3788,6 +3806,7 @@ class MusicService :
     }
 
     override fun onDestroy() {
+        runCatching { shapeEffects.release() }
         isDestroying = true
         isRunning = false
         if (!::player.isInitialized) {

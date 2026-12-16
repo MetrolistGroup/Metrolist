@@ -28,6 +28,7 @@ fun rememberMetrolistSettingsRegistry(
     val builder = SettingsUiRegistryBuilder()
     builder.registerAppearanceSettings(host)
     builder.registerPlaybackSettings(host)
+    builder.registerExtraSettings(host)
     builder.registerContentSettings(host)
     builder.registerLyricsSettings(host)
     builder.registerPrivacySettings(host)
@@ -263,11 +264,14 @@ fun rememberMetrolistSettingsRegistry(
     builder.rootGroup(
         stringResource(Res.string.settings_playback),
         SettingsPageId.PLAYER,
+        SettingsPageId.PLAYBACK_PLUS,
         SettingsPageId.LYRICS,
     )
     builder.rootGroup(
         stringResource(Res.string.settings_interface),
         SettingsPageId.APPEARANCE,
+        SettingsPageId.GLASS_CUSTOM,
+        SettingsPageId.PERFORMANCE,
     )
     builder.rootGroup(
         stringResource(Res.string.integrations),

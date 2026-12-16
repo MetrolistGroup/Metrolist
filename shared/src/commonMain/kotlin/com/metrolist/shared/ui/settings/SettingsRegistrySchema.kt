@@ -70,6 +70,9 @@ enum class SettingsPageId {
     DEVICE_CONNECT,
     LISTEN_TOGETHER,
     EQUALIZER,
+    PERFORMANCE,
+    PLAYBACK_PLUS,
+    GLASS_CUSTOM,
 }
 
 enum class SettingsChangeEffect {

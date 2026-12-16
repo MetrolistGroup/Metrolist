@@ -74,15 +74,15 @@ fun Modifier.glassSource(backdrop: GlassBackdrop?): Modifier =
 @Composable
 fun Modifier.glass(
     shape: Shape,
-    blurRadius: Dp = 28.dp,
-    tint: Color = Color.White.copy(alpha = 0.14f),
+    blurRadius: Dp = Settings.shared.glassBlurRadius.dp,
+    tint: Color = Color.White.copy(alpha = Settings.shared.glassTintStrength),
 ): Modifier {
     val light = MaterialTheme.colorScheme.surface.luminance() > 0.5f
     val backdrop = LocalGlassBackdrop.current
     val blurLayer = rememberGraphicsLayer()
     var position by remember { mutableStateOf(Offset.Zero) }
     val radiusPx = with(LocalDensity.current) { blurRadius.toPx() }
-    val canBlur = backdrop != null && renderEffectBlurSupported
+    val canBlur = backdrop != null && renderEffectBlurSupported && Settings.shared.perfGlassBlur
     if (!Settings.shared.liquidGlass) {
         return this.clip(shape).background(MaterialTheme.colorScheme.surfaceContainer)
     }
@@ -142,7 +142,7 @@ fun Modifier.glassLens(
     val lensLayer = rememberGraphicsLayer()
     var position by remember { mutableStateOf(Offset.Zero) }
     val radiusPx = with(LocalDensity.current) { blurRadius.toPx() }
-    val canMagnify = backdrop != null && renderEffectBlurSupported
+    val canMagnify = backdrop != null && renderEffectBlurSupported && Settings.shared.perfGlassLens
     if (!Settings.shared.liquidGlass) {
         return this.clip(shape).background(MaterialTheme.colorScheme.secondaryContainer)
     }
@@ -258,13 +258,17 @@ fun Modifier.glassRim(shape: Shape): Modifier =
     composed {
         val light = MaterialTheme.colorScheme.surface.luminance() > 0.5f
         if (!Settings.shared.liquidGlass) return@composed Modifier
+        val rim = Settings.shared.glassRimStrength
         border(
             1.dp,
             Brush.verticalGradient(
                 if (light) {
-                    listOf(Color.White, Color.Black.copy(alpha = 0.12f))
+                    listOf(Color.White, Color.Black.copy(alpha = (0.12f * rim).coerceIn(0f, 1f)))
                 } else {
-                    listOf(Color.White.copy(alpha = 0.40f), Color.White.copy(alpha = 0.08f))
+                    listOf(
+                        Color.White.copy(alpha = (0.40f * rim).coerceIn(0f, 1f)),
+                        Color.White.copy(alpha = (0.08f * rim).coerceIn(0f, 1f)),
+                    )
                 },
             ),
             shape,
