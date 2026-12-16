@@ -187,6 +187,9 @@
     <string name="remove_all_downloads">Remove all downloads</string>
     <!-- Translators: Imperative action label for add to playlist in the multiple app screens. -->
     <string name="add_to_playlist">Add to playlist</string>
+    <!-- Translators: Include the space after the comma if your language uses one between artist names. -->
+    <string name="artist_list_separator">, </string>
+    <string name="artist_list_ellipsis" translatable="false">…</string>
     <!-- Translators: Imperative action label for view artist in the multiple app screens. -->
     <string name="view_artist">View artist</string>
     <!-- Translators: Imperative action label that opens the artist list for a song with several artists. -->
