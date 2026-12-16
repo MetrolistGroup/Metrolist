@@ -38,29 +38,33 @@ def expand(value, settings: dict, source: str):
     return value
 
 
+def entitlements_of(settings: dict):
+    relative = settings.get("CODE_SIGN_ENTITLEMENTS", "")
+    if not relative:
+        return None
+    source = Path(settings["SRCROOT"]) / relative
+    return expand(plistlib.loads(source.read_bytes()), settings, str(source))
+
+
 def resolve(settings_path: Path, bundle: Path, bundle_id: str, output: Path) -> None:
     entries = json.loads(settings_path.read_text())
-    # Package targets inherit the project's settings, bundle ID included, so the product name tells them apart.
-    targets = [
-        entry["buildSettings"]
+    # -alltargets can list a target more than once, so matching entries only have to agree.
+    resolved = [
+        entitlements_of(entry["buildSettings"])
         for entry in entries
         if entry.get("buildSettings", {}).get("PRODUCT_BUNDLE_IDENTIFIER") == bundle_id
         and entry["buildSettings"].get("FULL_PRODUCT_NAME") == bundle.name
     ]
-    if len(targets) != 1:
+    if not resolved or any(item != resolved[0] for item in resolved):
         found = ", ".join(
             f"{entry.get('target')} ({entry.get('buildSettings', {}).get('FULL_PRODUCT_NAME')}, "
             f"{entry.get('buildSettings', {}).get('PRODUCT_BUNDLE_IDENTIFIER')})"
             for entry in entries
         )
-        raise SystemExit(f"Expected one target building {bundle.name} as {bundle_id}, found {len(targets)} among: {found}")
-    settings = targets[0]
-    relative = settings.get("CODE_SIGN_ENTITLEMENTS", "")
-    if not relative:
-        return
-    source = Path(settings["SRCROOT"]) / relative
-    entitlements = expand(plistlib.loads(source.read_bytes()), settings, str(source))
-    output.write_bytes(plistlib.dumps(entitlements))
+        problem = "no target" if not resolved else "targets with different entitlements"
+        raise SystemExit(f"Found {problem} building {bundle.name} as {bundle_id} among: {found}")
+    if resolved[0] is not None:
+        output.write_bytes(plistlib.dumps(resolved[0]))
 
 
 def check(bundle: Path, expected_path: Path) -> None:
