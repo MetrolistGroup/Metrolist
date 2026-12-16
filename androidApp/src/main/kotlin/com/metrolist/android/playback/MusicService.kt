@@ -1009,6 +1009,7 @@ class MusicService :
     }
 
     internal fun restorePlaybackParameters() {
+        com.metrolist.shared.ui.player.SoundFx.apply = ::restorePlaybackParameters
         val speed = normalizePlaybackTempo(Settings.shared.playbackSpeed) ?: 1f
         val pitch = normalizePlaybackTempo(Settings.shared.playbackPitch) ?: 1f
         Settings.shared.playbackSpeed = speed

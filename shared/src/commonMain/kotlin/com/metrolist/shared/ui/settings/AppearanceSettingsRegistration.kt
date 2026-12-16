@@ -496,10 +496,20 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     title = stringResource(Res.string.ios_glass_preset),
                     description = stringResource(Res.string.ios_glass_preset_description),
                 ) {
+                    settings.liquidGlass = true
                     settings.themeNeutral = true
                     settings.themeMode = ThemeMode.PURE_BLACK
                     settings.floatingNavBar = true
                     if (host.platform == SettingsPlatform.ANDROID) settings.floatingTopBar = true
+                }
+                switch(
+                    id = "liquidGlass",
+                    title = "Liquid Glass",
+                    description = "Turn on the glass look",
+                    checked = settings.liquidGlass,
+                ) {
+                    settings.liquidGlass = it
+                    settings.floatingNavBar = it
                 }
                 switch(
                     id = "floatingNavigation",

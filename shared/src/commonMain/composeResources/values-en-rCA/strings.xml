@@ -2,7 +2,7 @@
 <!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
     <string name="forgotten_favorites">Forgotten favourites</string>
     <string name="audio_boost">Preamp</string>
-    <string name="equalizer_usage_warning">The Metrolist team assumes no responsibility for your use of MetroEQ.</string>
+    <string name="equalizer_usage_warning">The Donnify team assumes no responsibility for your use of MetroEQ.</string>
     <string name="song_cache_location_custom">Custom folder</string>
     <string name="song_cache_location_custom_desc">Folder selected with the Storage Access Framework</string>
     <string name="lyrics_text_position_center">Centre</string>
@@ -18,7 +18,7 @@
     <string name="import_error_unsupported_playlist_entries">This playlist contains local files or direct URLs that Android cannot access. Import a playlist containing YouTube links, or choose the local files on desktop.</string>
     <string name="import_error_local_files_require_local_playlist">Local audio files can only be imported into a local playlist.</string>
     <string name="import_error_file_read_failed">Could not read the playlist file. Choose it again and grant file access.</string>
-    <string name="startup_error_title">Metrolist startup error</string>
+    <string name="startup_error_title">Donnify startup error</string>
     <string name="lyrics_show_translations">Translations</string>
     <string name="animated_cover_resolution">Animated cover quality</string>
     <string name="animated_cover_resolution_desc">Single-resolution clips use their original resolution</string>
@@ -51,7 +51,7 @@
     <string name="available_devices">Available devices</string>
     <string name="no_device_connected">No device connected</string>
     <string name="no_device_found">No device found</string>
-    <string name="no_compatible_devices">No compatible Google Cast, FCast, DLNA, or Metrolist device found.</string>
+    <string name="no_compatible_devices">No compatible Google Cast, FCast, DLNA, or Donnify device found.</string>
     <string name="show_player_cast_button">Cast button</string>
     <string name="show_player_video_button">Audio/video picker</string>
     <string name="onboarding_language_lyrics_description">Choose the app language and how lyrics appear.</string>
@@ -126,7 +126,7 @@
     <string name="onboarding_continue_without_migration">Continue with an empty library</string>
     <string name="onboarding_migration_recovery_description">You can try again or continue with an empty library. A recovery copy of your original database will stay on this device. You can restore a backup after setup.</string>
     <string name="onboarding_migration_failed">Could not prepare your library. Your original data has been preserved.</string>
-    <string name="onboarding_library_migrated_description">Your playlists, history, likes, and library data are ready in this version of Metrolist.</string>
+    <string name="onboarding_library_migrated_description">Your playlists, history, likes, and library data are ready in this version of Donnify.</string>
     <string name="onboarding_notifications_denied">Notifications are disabled. You can enable them later in Android app settings, or choose No to continue.</string>
     <string name="mini_player_video_prerequisite">Enable Play music videos in Playback settings first</string>
     <string name="download_folder_access_failed">Access to this folder could not be saved. Choose a folder with read and write access.</string>
@@ -151,9 +151,9 @@
     <string name="updates_notification_settings">Android notification settings</string>
     <string name="widget_recognizer_open_result">Open identified song</string>
     <string name="statistics_load_failed">Could not refresh statistics. Try again.</string>
-    <string name="desktop_platform_unsupported">This operating system is not supported by Metrolist. Use Windows 10 or later, macOS, or a Linux distribution other than Omarchy.</string>
+    <string name="desktop_platform_unsupported">This operating system is not supported by Donnify. Use Windows 10 or later, macOS, or a Linux distribution other than Omarchy.</string>
     <string name="shortcut_toggle_expanded">Toggle expanded player</string>
-    <string name="desktop_display_unavailable">Metrolist could not connect to this session’s X display. Launch it from your desktop session with DISPLAY set.</string>
+    <string name="desktop_display_unavailable">Donnify could not connect to this session’s X display. Launch it from your desktop session with DISPLAY set.</string>
     <string name="webkit_install_hint">Embedded sign-in requires WebKitGTK 4.1 (%1$s). Install it using your system package manager.</string>
     <string name="webkit_install_command">Install it with:\n%1$s</string>
     <string name="webkit_appimage_hint">AppImage builds also use the system WebKitGTK libraries for sign-in.</string>
@@ -166,7 +166,7 @@
     <string name="video_stats_latency_value">%1$s ms</string>
     <string name="video_stats_media_stream_value">%1$s / %2$s MB (%3$s%)</string>
     <string name="video_stats_position_volume_value">%1$s | Vol: %2$s</string>
-    <string name="download_folder_unavailable">Could not use this folder. Choose a writable folder that your system or sandbox allows Metrolist to access.</string>
+    <string name="download_folder_unavailable">Could not use this folder. Choose a writable folder that your system or sandbox allows Donnify to access.</string>
     <string name="window_maximize">Maximize</string>
     <string name="window_restore">Restore window</string>
     <string name="equalizer_stream_unavailable">Equalizer and preamp are unavailable for this stream. Changes apply when a supported track plays.</string>
@@ -180,7 +180,7 @@
     <string name="queue_youtube_history_paused_desc">Resume listening history to queue plays while offline</string>
     <string name="search_online_failed">Could not search online. Check your connection and try again.</string>
     <string name="search_load_more_failed">Could not load more results.</string>
-    <string name="discord_error_gateway_configuration">Discord rejected the connection configuration. Update Metrolist before trying again.</string>
+    <string name="discord_error_gateway_configuration">Discord rejected the connection configuration. Update Donnify before trying again.</string>
     <string name="discord_preview_buttons_adjusted">Discord shortens long button labels and omits buttons whose links are too long. This preview shows the buttons that will be sent.</string>
     <string name="discord_presence_status_warning">When enabled, Rich Presence sends your Online status to Discord. It may override Invisible or Do Not Disturb, even when playback stops.</string>
     <string name="discord_refresh_queued">Presence refresh queued.</string>
@@ -215,8 +215,8 @@
     <string name="theme_color_rose">Rose</string>
     <string name="theme_color_red">Red</string>
     <string name="theme_color_gold">Gold</string>
-    <string name="backup_unsupported_format">This backup format is not supported by this version of Metrolist.</string>
-    <string name="backup_unsupported_database">The database version in this backup is not supported by this version of Metrolist.</string>
+    <string name="backup_unsupported_format">This backup format is not supported by this version of Donnify.</string>
+    <string name="backup_unsupported_database">The database version in this backup is not supported by this version of Donnify.</string>
     <string name="backup_too_large">The backup exceeds a supported size or entry limit.</string>
     <string name="backup_invalid_data">The backup could not be read or validated. It may be damaged or contain unsupported data.</string>
     <string name="search_history_removal_failed">Could not clear account search history. Please try again when connected.</string>
@@ -227,10 +227,10 @@
     <string name="top_period_past_year">Past year</string>
     <string name="onboarding_welcome_description">Set up privacy and system permissions before your first listen.</string>
     <string name="onboarding_migration_title">Your v13 library is here</string>
-    <string name="onboarding_migration_description">We found a standalone Metrolist database. Migrate playlists, history, likes, and library data in place. You can recover the original database if migration fails.</string>
+    <string name="onboarding_migration_description">We found a standalone Donnify database. Migrate playlists, history, likes, and library data in place. You can recover the original database if migration fails.</string>
     <string name="onboarding_migration_complete_title">Your account was migrated</string>
-    <string name="onboarding_migration_complete_description">Your account, playlists, history, likes, and library data are ready in this version of Metrolist.</string>
-    <string name="onboarding_crash_reports_title">Help improve Metrolist</string>
+    <string name="onboarding_migration_complete_description">Your account, playlists, history, likes, and library data are ready in this version of Donnify.</string>
+    <string name="onboarding_crash_reports_title">Help improve Donnify</string>
     <string name="onboarding_crash_reports_description">Share optional diagnostics through Sentry to help us find and fix problems. You can change this anytime in Settings.</string>
     <string name="onboarding_notifications_title">Allow notifications</string>
     <string name="onboarding_notifications_description">Enable alerts for playback and downloads.</string>
@@ -246,10 +246,10 @@
     <string name="onboarding_finish_title">You're all set</string>
     <string name="onboarding_finish_description">Setup is complete. Start listening, or bring your account and data with you first.</string>
     <string name="onboarding_restore_backup">Restore from backup</string>
-    <string name="onboarding_settings_hint">Open Settings from the menu in the top right to customize Metrolist.</string>
+    <string name="onboarding_settings_hint">Open Settings from the menu in the top right to customize Donnify.</string>
     <string name="onboarding_no_saved_accounts">No linked accounts were found.</string>
     <string name="onboarding_account_picture">%1$s profile picture</string>
-    <string name="onboarding_backup_picker_title">Restore Metrolist backup</string>
+    <string name="onboarding_backup_picker_title">Restore Donnify backup</string>
     <string name="onboarding_backup_picker_error">Could not open the backup picker: %1$s</string>
     <string name="onboarding_backup_restore_failed">Restore failed: %1$s</string>
     <string name="new_badge">New</string>
@@ -265,7 +265,7 @@
     <string name="settings_appearance_overview">Theme, fonts and player appearance</string>
     <string name="settings_android_auto_overview">Driving playlists and quick-add destination</string>
     <string name="settings_about_overview">Contributors, community links and licences</string>
-    <string name="settings_supported_links_overview">Choose which YouTube links open in Metrolist</string>
+    <string name="settings_supported_links_overview">Choose which YouTube links open in Donnify</string>
     <string name="settings_equalizer_overview">Sound presets, frequency bands and profiles</string>
     <string name="settings_fonts_overview">Font selection and font imports</string>
     <string name="settings_artwork_overview">Animated covers, artwork sources and video quality</string>
@@ -281,7 +281,7 @@
     <string name="settings_listen_together_overview">Server, join requests and song suggestions</string>
     <string name="settings_device_connect_overview">Nearby devices, pairing and remote playback</string>
     <string name="settings_release_overview">Release notes and installation options</string>
-    <string name="settings_notification_access_summary">Choose which notifications Android allows for Metrolist</string>
+    <string name="settings_notification_access_summary">Choose which notifications Android allows for Donnify</string>
     <string name="settings_crash_reports_summary">Read and share saved crash reports</string>
     <string name="settings_content_language_summary">Language used for YouTube Music search and recommendations</string>
     <string name="settings_content_country_summary">Region used for YouTube Music charts and recommendations</string>
@@ -301,7 +301,7 @@
     <string name="settings_canvas_playback_summary">Play short clips or the full music video behind the player</string>
     <string name="settings_normalization_summary">Balance volume between songs to avoid large changes</string>
     <string name="settings_loudness_target_summary">Set the target loudness when audio normalization is on</string>
-    <string name="settings_stop_on_close_summary">Stop playback when you swipe Metrolist off the Recents screen. On Android TV, playback also pauses when you leave the app.</string>
+    <string name="settings_stop_on_close_summary">Stop playback when you swipe Donnify off the Recents screen. On Android TV, playback also pauses when you leave the app.</string>
     <string name="settings_screen_awake_summary">Choose whether the player or lyrics keep the display awake</string>
     <string name="settings_translation_mode_summary">Translate words or transcribe pronunciation into the target script</string>
     <string name="settings_translation_provider_summary">Choose the service that translates lyrics</string>
@@ -320,7 +320,7 @@
     <string name="settings_reset_download_folder_summary">Use the default folder for downloaded songs</string>
     <string name="settings_diagnostic_logs_summary">Read and copy the app's diagnostic log</string>
     <string name="settings_log_directory_summary">Browse saved log files in your file manager</string>
-    <string name="settings_check_releases_summary">Check GitHub for a newer Metrolist release</string>
+    <string name="settings_check_releases_summary">Check GitHub for a newer Donnify release</string>
     <string name="settings_share_apk_summary">Share the installed app package as a file</string>
     <string name="settings_system_font_summary">Use the font supplied by your operating system</string>
     <string name="settings_thumbnail_shape_summary">Choose the shape of artwork in the expanded player</string>
@@ -390,7 +390,7 @@
     <string name="close">Close</string>
     <string name="display_density">Display density</string>
     <string name="updates_installing_description">Downloading and installing the update</string>
-    <string name="updates_channel_description">Notifications about new Metrolist versions</string>
+    <string name="updates_channel_description">Notifications about new Donnify versions</string>
     <string name="playlist_imports_title">Playlist imports</string>
     <string name="import_error_details_summary">Tracks that could not be loaded or matched: %1$d</string>
     <string name="search_placeholder">Search music…</string>
@@ -689,7 +689,7 @@
     <string name="filter_library">Library</string>
     <string name="updates_notification_text">Tap to download and install the update</string>
     <string name="see_all">See all</string>
-    <string name="discord_button2_text_default">Visit Metrolist</string>
+    <string name="discord_button2_text_default">Visit Donnify</string>
     <string name="linear">Linear</string>
     <string name="queue_select_hint">Multi-select: press OK to select tracks. Press Right or hold OK to open actions.</string>
     <string name="backup_restore_export_desc">Export settings, library database, playlists, likes, and history to a ZIP file</string>
@@ -711,7 +711,7 @@
     <string name="restore_hidden_item_title">Show again?</string>
     <string name="updates_notifications">Update notifications</string>
     <string name="csv_first_row_header">First row is a header</string>
-    <string name="backup_picker_title">Restore Metrolist backup</string>
+    <string name="backup_picker_title">Restore Donnify backup</string>
     <string name="cache_size_warning_message">The new cache limit is smaller than the current usage (%1$s). The app may remove some files from %2$s to meet the new limit. Continue?</string>
     <string name="downloading">Downloading</string>
     <string name="device_connect_device_type_desktop">Desktop</string>
@@ -832,7 +832,7 @@
     <string name="device_connect_direct_address">IP address and port</string>
     <string name="listen_together_how_it_works_bullets">• Create a room to become the host\n• Share your room code with friends\n• Guests can join using the room code\n• Only the host can control playback</string>
     <string name="density_very_compact">Very compact (65%)</string>
-    <string name="desktop_minimize_to_tray_desc">Closing the window will minimize Metrolist to the tray instead</string>
+    <string name="desktop_minimize_to_tray_desc">Closing the window will minimize Donnify to the tray instead</string>
     <string name="learn_more">Learn more</string>
     <string name="lastfm_login_session_invalid">Invalid session response</string>
     <string name="slider_track_thickness">Slider thickness</string>
@@ -851,7 +851,7 @@
     <string name="menu_pause">Pause</string>
     <string name="updates_auto_check">Automatically check for updates</string>
     <string name="lastfm_invalid_credentials">Invalid username or password. Check your Last.fm credentials.</string>
-    <string name="desktop_tray_toggle_on_click_desc">Left-clicking the tray icon will open or close the Metrolist window</string>
+    <string name="desktop_tray_toggle_on_click_desc">Left-clicking the tray icon will open or close the Donnify window</string>
     <string name="update_downloading_manager">Downloading update manager</string>
     <string name="liked_songs_subtitle">Your favourite songs</string>
     <string name="top_tracks">Top tracks</string>
@@ -883,7 +883,7 @@
     <string name="export_as_format">Export as “%1$s”</string>
     <string name="statistics_share">Share listening statistics</string>
     <string name="recognition_no_match_message">We could not identify this song.</string>
-    <string name="backup_restore_import_desc">Restore a Metrolist backup. The app will restart after a successful restore.</string>
+    <string name="backup_restore_import_desc">Restore a Donnify backup. The app will restart after a successful restore.</string>
     <string name="settings_localization">Language and region</string>
     <string name="lyrics_text_size">Lyrics text size</string>
     <string name="device_connect_unshareable_queue">This queue contains local files and cannot be shared.</string>
@@ -904,7 +904,7 @@
     <string name="blocked_songs_empty">No blocked songs</string>
     <string name="music_video_type">Music video</string>
     <string name="view_artist">View artist</string>
-    <string name="updates_version">Metrolist version</string>
+    <string name="updates_version">Donnify version</string>
     <string name="close_fullscreen_player">Close full-screen player</string>
     <string name="shortcut_previous_track">Previous track</string>
     <string name="edit">Edit</string>
@@ -948,7 +948,7 @@
     <string name="ai_translation_failed_key">AI translation failed: invalid or expired key</string>
     <string name="listen_together_log_kicked_from_room">Kicked from room</string>
     <string name="yeah">Yeah!</string>
-    <string name="settings_updates_available_description">A new Metrolist update is available</string>
+    <string name="settings_updates_available_description">A new Donnify update is available</string>
     <string name="appearance_slim_bottom_nav">Slim bottom navigation bar</string>
     <string name="menu_increase_volume">Increase volume</string>
     <string name="ai_translation_for_track">AI translation for this track</string>
@@ -1068,7 +1068,7 @@
     <string name="big">Big</string>
     <string name="codecs">Codecs</string>
     <string name="video_stats_mv_source">MV source</string>
-    <string name="tap_to_play">Tap to open Metrolist</string>
+    <string name="tap_to_play">Tap to open Donnify</string>
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">Default resolution for music videos</string>
     <string name="ai_setup_daily_hint">Try tomorrow or add credits in OpenRouter to raise your free daily limit. Changing models will not bypass this limit.</string>
     <string name="statistics_calendar_mode">Calendar</string>
@@ -1155,7 +1155,7 @@
     <string name="unlock_queue">Unlock queue</string>
     <string name="add_to_top_of_queue">Add to the top of your queue</string>
     <string name="appearance_play_videos_in_mini_player" tools:ignore="MissingTranslation">Play videos in mini-player</string>
-    <string name="discord_continue_in_browser">Continue signing in to Discord in your browser. Return to Metrolist when you are done.</string>
+    <string name="discord_continue_in_browser">Continue signing in to Discord in your browser. Return to Donnify when you are done.</string>
     <string name="device_connect_pair_code_message">Confirm this code matches on %1$s, then approve on both devices.</string>
     <string name="enable_song_cache_desc">Automatically cache songs during playback</string>
     <string name="start">Start</string>
@@ -1229,7 +1229,7 @@
     <string name="page_load_failed_with_error">Failed to load page: %1$s</string>
     <string name="discord_error_denied">Authorization denied by Discord.</string>
     <string name="song_already_in_playlist">%1$s is already in this playlist.</string>
-    <string name="tray_quit_metrolist">Quit Metrolist</string>
+    <string name="tray_quit_metrolist">Quit Donnify</string>
     <string name="appearance_mini_player">Mini-player</string>
     <string name="artwork">Artwork</string>
     <string name="device_connect_pair_same_account_message">%1$s uses the same account. Approve this device?</string>
@@ -1251,7 +1251,7 @@
     <string name="settings_floating_search_description">Open search in a spotlight popup</string>
     <string name="could_not_add_to_playlist">Couldn't add to %1$s: %2$s</string>
     <string name="home_unavailable">Home unavailable</string>
-    <string name="desktop_tray_toggle_on_click_desc_mac">Right-clicking the tray icon will open or close the Metrolist window</string>
+    <string name="desktop_tray_toggle_on_click_desc_mac">Right-clicking the tray icon will open or close the Donnify window</string>
     <string name="blocked_artists_empty">No blocked artists</string>
     <string name="mute">Mute</string>
     <string name="device_connect_beta">Beta</string>
@@ -1259,7 +1259,7 @@
     <string name="appearance_misc">Misc</string>
     <string name="listen_together_log_server_error">Server error</string>
     <string name="clearing_signin_session">Clearing the unfinished sign-in session…</string>
-    <string name="menu_about_metrolist">About Metrolist</string>
+    <string name="menu_about_metrolist">About Donnify</string>
     <string name="retry">Retry</string>
     <string name="song_cache_location_internal_desc">Hidden in app storage</string>
     <string name="about_play_favorite_song">Do you want to play their favourite song?</string>
@@ -1356,7 +1356,7 @@
     <string name="import_paste_apple_music_link">Paste Apple Music link</string>
     <string name="select_all">Select all</string>
     <string name="restore_stage_reading_backup">Reading the backup file</string>
-    <string name="discord_listen_to_metrolist">Listen to Metrolist</string>
+    <string name="discord_listen_to_metrolist">Listen to Donnify</string>
     <string name="delete_all_recent_searches_question">Delete all recent searches?</string>
     <string name="listen_together_custom_server_name">Custom server</string>
     <string name="device_connect_offline">Offline</string>
@@ -1369,7 +1369,7 @@
     <string name="clear_recognition_history_question">Clear recognition history?</string>
     <string name="menu_paste">Paste</string>
     <string name="stored_clear_cache_title">Clear all cached songs?</string>
-    <string name="restore_database_incompatible">This backup uses database version %1$d, but this app supports up to version %2$d. Update Metrolist and try again.</string>
+    <string name="restore_database_incompatible">This backup uses database version %1$d, but this app supports up to version %2$d. Update Donnify and try again.</string>
     <string name="download_paused">Paused</string>
     <string name="move_to_bottom">Move to bottom</string>
     <string name="menu_switch_account">Switch account…</string>
@@ -1437,7 +1437,7 @@
     <string name="error_title">Error</string>
     <string name="lyrics_editor_save_error">Could not save your lyrics. Retry before leaving the editor.</string>
     <string name="no_provider_results_found">No provider results found</string>
-    <string name="updates_available_title">Metrolist %1$s is available</string>
+    <string name="updates_available_title">Donnify %1$s is available</string>
     <string name="history_playlist_monthly">Monthly top songs</string>
     <string name="device_connect_default_device_description">Start playback on this paired device when it is connected. Choose None to clear the default.</string>
     <string name="import_deezer_selected_count">%1$d selected</string>
@@ -1474,7 +1474,7 @@
     <string name="density_slightly_large">Slightly large (115%)</string>
     <string name="ai_setup_browser_failed">Could not open the browser. Try again.</string>
     <string name="ai_setup_verify_description">Select Done to send a short sample to your chosen free model. Translation turns on only after the test succeeds.</string>
-    <string name="account_keyring_required">Metrolist needs access to your system keyring to restore your account. Unlock the keyring. Metrolist will retry automatically.</string>
+    <string name="account_keyring_required">Donnify needs access to your system keyring to restore your account. Unlock the keyring. Donnify will retry automatically.</string>
     <string name="language_chinese">Chinese</string>
     <string name="ai_provider_group_custom">Custom endpoints</string>
     <string name="menu_repeat">Repeat</string>
@@ -1528,7 +1528,7 @@
     <string name="saved_to_library">Saved to library</string>
     <string name="no_bio_title">No bio available</string>
     <string name="app_font_downloading">Downloading %1$s…</string>
-    <string name="account_linux_keyring_required">Metrolist needs a system keyring to restore your account. Install libsecret-tools or your distribution's package that provides secret-tool, and make sure your keyring is running and unlocked. Metrolist will retry automatically.</string>
+    <string name="account_linux_keyring_required">Donnify needs a system keyring to restore your account. Install libsecret-tools or your distribution's package that provides secret-tool, and make sure your keyring is running and unlocked. Donnify will retry automatically.</string>
     <string name="widget_recognizer_name">Music recognizer</string>
     <string name="device_connect_name_label">Device name</string>
     <string name="compact_rounded">Compact rounded</string>
@@ -1540,7 +1540,7 @@
     <string name="listen_together_entry_subtitle">Listen to music with friends in real time.</string>
     <string name="statistics_choose_dates">Choose dates</string>
     <string name="new_releases">New releases</string>
-    <string name="updates_notification_title">Metrolist %1$s is ready</string>
+    <string name="updates_notification_title">Donnify %1$s is ready</string>
     <string name="csv_mapping_title">Map CSV columns</string>
     <string name="block_screenshots">Block screenshots</string>
     <string name="reconnect">Reconnect</string>
@@ -1654,7 +1654,7 @@
     <string name="duplicates">Duplicates</string>
     <string name="credits_windows_developer">Windows developer</string>
     <string name="make_available_offline">Make available for offline playback</string>
-    <string name="settings_about_title">About Metrolist</string>
+    <string name="settings_about_title">About Donnify</string>
     <string name="lyrics_curated_by">(submitted by %1$s)</string>
     <string name="queue_move">Move</string>
     <string name="device_connect_available">Available</string>
@@ -1668,9 +1668,9 @@
     <string name="most_viewed_videos">Most viewed music videos</string>
     <string name="ai_setup_view_limits">Check current limits</string>
     <string name="lyrics_romanization_syllable_description">Show romanization below each word in word-synced lyrics (Apple Music style)</string>
-    <string name="app_font_picker_desc">Select a TTF or OTF file. Metrolist copies it to private app storage.</string>
+    <string name="app_font_picker_desc">Select a TTF or OTF file. Donnify copies it to private app storage.</string>
     <string name="listen_together_username_required">Username is required</string>
-    <string name="restore_replaces_data">This replaces your current settings, credentials, accounts, and library data. Metrolist will restart automatically.</string>
+    <string name="restore_replaces_data">This replaces your current settings, credentials, accounts, and library data. Donnify will restart automatically.</string>
     <string name="settings_disable_wayland_fix_description">Turn off automatic scaling detection for Wayland sessions. Requires a restart.</string>
     <string name="history_deleting_title">Deleting history item</string>
     <string name="auto_playlist_downloaded_title">Downloaded</string>
@@ -1719,7 +1719,7 @@
     <string name="account_login_with_token">Log in with token</string>
     <string name="csv_named_column">Column %1$d: %2$s</string>
     <string name="statistics_monday_week">Week (Monday–Sunday)</string>
-    <string name="stop_music_on_task_clear">Stop music when you swipe Metrolist away</string>
+    <string name="stop_music_on_task_clear">Stop music when you swipe Donnify away</string>
     <string name="video_stats_color_space">Colour space</string>
     <string name="shortcut_developer_log">Developer log viewer</string>
     <string name="lyrics_editor_earlier">-0.5s</string>
@@ -1759,7 +1759,7 @@
     <string name="listen_together_room_code">Room code</string>
     <string name="adjust_audio_equalizer">Adjust the audio equalizer</string>
     <string name="statistics">Statistics</string>
-    <string name="updates_no_updates">Metrolist is up to date</string>
+    <string name="updates_no_updates">Donnify is up to date</string>
     <string name="auto_load_more_desc">Automatically add similar songs to radio and mix queues when they near the end</string>
     <string name="voice_search">Voice search</string>
     <string name="credits_license_name">Licence</string>
@@ -1798,7 +1798,7 @@
     <string name="settings_color_hex">Hex colour</string>
     <string name="menu_shuffle_off">Off</string>
     <string name="device_connect_account_unresolved">Account identity unavailable. Sign in again on both devices and select the same YouTube channel.</string>
-    <string name="ai_setup_account_description">OpenRouter connects Metrolist to AI models that translate lyrics.</string>
+    <string name="ai_setup_account_description">OpenRouter connects Donnify to AI models that translate lyrics.</string>
     <string name="menu_copy_link">Copy link</string>
     <string name="device_connect_pair_code_accessibility">Pairing code: %1$s</string>
     <string name="tempo_and_pitch">Tempo and pitch</string>
@@ -1893,7 +1893,7 @@
     <string name="playlist_name">Playlist name</string>
     <string name="rename_playlist">Rename playlist</string>
     <string name="refresh_home">Refresh Home</string>
-    <string name="desktop_omarchy_unsupported">Metrolist does not run on Omarchy. Use another Linux distribution, Windows 10 or later, or macOS.</string>
+    <string name="desktop_omarchy_unsupported">Donnify does not run on Omarchy. Use another Linux distribution, Windows 10 or later, or macOS.</string>
     <string name="ai_setup_rate_hint">Wait and retry, or choose another free model. OpenRouter limits free requests per minute and per day. Switching models may not bypass an account limit.</string>
     <string name="app_font_import_custom">Import a TTF or OTF file</string>
     <string name="lyrics_romanization_display">Display</string>
@@ -1999,7 +1999,7 @@
     <string name="ai_setup_response_hint">The model did not return a usable translation. Retry or choose another free model.</string>
     <string name="prefer_word_synced_lyrics">Prefer word-synced lyrics</string>
     <string name="app_version">App version</string>
-    <string name="updates_release_notes_title">What's new in Metrolist %1$s</string>
+    <string name="updates_release_notes_title">What's new in Donnify %1$s</string>
     <string name="downloads_empty_hint">Songs you save for offline listening will appear here while they download.</string>
     <string name="discord_status_authorizing">Authorizing…</string>
     <string name="playback_error_unknown_resolution">Unknown stream resolution error.</string>
@@ -2018,7 +2018,7 @@
     <string name="clear_collection_confirm">Clear %1$s?</string>
     <string name="hide_from_home">Hide from Home</string>
     <string name="language_korean">Korean</string>
-    <string name="side_menu_welcome">Welcome to Metrolist</string>
+    <string name="side_menu_welcome">Welcome to Donnify</string>
     <string name="keep_listening">Keep listening</string>
     <string name="appearance_floating_bottom_nav_description">Show a floating bar above the system navigation area. It has Home, Library and a separate Search button.</string>
     <string name="video_stats_video_codec">Video codec</string>
@@ -2052,7 +2052,7 @@
     <string name="settings_privacy_security">Privacy &amp; security</string>
     <string name="action_backup">Back up</string>
     <string name="lyrics_capability_line_syllable">Line and syllable</string>
-    <string name="updates_status_current">Updated to Metrolist %1$s</string>
+    <string name="updates_status_current">Updated to Donnify %1$s</string>
     <string name="milliseconds_unit">ms</string>
     <string name="song_liked">You liked this song</string>
     <string name="suggest_track">Suggest a track</string>
@@ -2066,7 +2066,7 @@
     <string name="import_spotify_account_playlists">Choose from your Spotify library</string>
     <string name="continue_playback_message">Continue playback of “%1$s”?</string>
     <string name="more_options">More options</string>
-    <string name="spotify_choose_playlists_supporting">Select the playlists you want to import into Metrolist.</string>
+    <string name="spotify_choose_playlists_supporting">Select the playlists you want to import into Donnify.</string>
     <string name="media_details">Media details</string>
     <string name="theme_palette_tonal_spot">Tonal spot</string>
     <string name="download_completion_summary">%1$d downloaded, %2$d failed</string>
@@ -2074,8 +2074,8 @@
     <string name="channel_switch_browse_hint">Open the profile picture menu on the YouTube Music page and choose your channel, then select %1$s.</string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">Auto</string>
     <string name="restore_hidden_item_message">Show “%1$s” again?</string>
-    <string name="play_on_app">Play in Metrolist</string>
-    <string name="queue_youtube_history_when_offline_desc">Metrolist saves listening reports on this device. After you reconnect, it retries while the app is running. It doesn't record plays while listening history is paused.</string>
+    <string name="play_on_app">Play in Donnify</string>
+    <string name="queue_youtube_history_when_offline_desc">Donnify saves listening reports on this device. After you reconnect, it retries while the app is running. It doesn't record plays while listening history is paused.</string>
     <string name="download_cancel_all">Cancel all</string>
     <string name="devtools_render_backend">Render backend</string>
     <string name="video_stats_current_fps">Current FPS</string>
@@ -2154,7 +2154,7 @@
     <string name="removed_from_library">Removed from library</string>
     <string name="top_playlist_subtitle">Based on your listening history</string>
     <string name="listen_together_host_action">Host</string>
-    <string name="restore_backup_desc">Import an Android or desktop Metrolist backup and restart</string>
+    <string name="restore_backup_desc">Import an Android or desktop Donnify backup and restart</string>
     <string name="spotify_login_waiting">Waiting for Spotify sign-in…</string>
     <string name="no_episode_description">No description available for this episode.</string>
     <string name="album_order_original">Album order</string>
@@ -2217,7 +2217,7 @@
     <string name="duration">Duration</string>
     <string name="action_login">Log in</string>
     <string name="token_login_sensitive_warning_generic">DO NOT share the token.</string>
-    <string name="credits_license_desc">Metrolist is licensed under GPL-3.0</string>
+    <string name="credits_license_desc">Donnify is licensed under GPL-3.0</string>
     <string name="update_pending">Update pending</string>
     <string name="token_login_title">Login token</string>
     <string name="dislike_song">Dislike song</string>
@@ -2258,7 +2258,7 @@
     <string name="listen_together_disconnected">Disconnected</string>
     <string name="album_charts">Top albums</string>
     <string name="lyrics_text_color">Lyrics text colour</string>
-    <string name="discord_error_connection_failed">Could not connect to Discord. Metrolist will retry automatically.</string>
+    <string name="discord_error_connection_failed">Could not connect to Discord. Donnify will retry automatically.</string>
     <string name="lyrics_hide_status_bar_fullscreen_desc">Hide media controls when lyrics fill the screen</string>
     <string name="hide_queue">Hide queue</string>
     <string name="playlist_direction_descending">Direction: descending</string>
@@ -2275,7 +2275,7 @@
     <string name="video_id">Video ID</string>
     <string name="today">Today</string>
     <string name="privacy_diagnostics">Diagnostics</string>
-    <string name="credits_creator">Creator of Metrolist</string>
+    <string name="credits_creator">Creator of Donnify</string>
     <string name="theme_mode">Theme mode</string>
     <string name="collection_sort_newest">Newest</string>
     <string name="ai_deepl_formality_more">More formal</string>
@@ -2313,7 +2313,7 @@
     <string name="switch_youtube_channel">Switch YouTube channel</string>
     <string name="android_auto_pinned_playlists_count">Pinned: %1$d of %2$d</string>
     <string name="done">Done</string>
-    <string name="create_backup_dialog_title">Create Metrolist backup</string>
+    <string name="create_backup_dialog_title">Create Donnify backup</string>
     <string name="menu_back">Back</string>
     <string name="spotify_session_read_failed">Could not read the Spotify session.</string>
     <string name="unknown_artist">Unknown artist</string>
@@ -2353,7 +2353,7 @@
     <string name="loudness_value">%1$s dB</string>
     <string name="clipboard_copy_failed">Could not copy to clipboard</string>
     <string name="lyrics_search_online_query">%1$s %2$s lyrics</string>
-    <string name="playlist_cover_local">Only in Metrolist</string>
+    <string name="playlist_cover_local">Only in Donnify</string>
     <string name="playlist_cover_local_description">Change the cover on this device without changing YouTube Music.</string>
     <string name="playlist_cover_youtube">Sync with YouTube Music</string>
     <string name="edit_playlist_cover_note">Syncing a playlist cover with YouTube Music requires a Google account verified with a phone number.</string>
@@ -2400,13 +2400,13 @@
         <item quantity="other">%1$d tracks · %2$s</item>
     </plurals>
     <string name="classic_recommendations">Classic recommendations</string>
-    <string name="classic_recommendations_desc">Build Quick picks from your listening history and play your personalized YouTube Up next queue in order, as in Metrolist 13</string>
-    <string name="classic_recommendations_desc_desktop">Play your personalized YouTube Up next queue in order, as in Metrolist 13</string>
+    <string name="classic_recommendations_desc">Build Quick picks from your listening history and play your personalized YouTube Up next queue in order, as in Donnify 13</string>
+    <string name="classic_recommendations_desc_desktop">Play your personalized YouTube Up next queue in order, as in Donnify 13</string>
     <string name="clearing_search_history">Clearing search history…</string>
     <string name="clearing_search_history_progress">Clearing search history… %1$d submitted to YouTube Music for removal</string>
     <string name="credits_desktop_lead">Lead desktop developer</string>
     <string name="support_prompt_title">Enjoying the app?</string>
-    <string name="support_prompt_message">Help fund Metrolist's development. Tap a developer to open their support page.</string>
+    <string name="support_prompt_message">Help fund Donnify's development. Tap a developer to open their support page.</string>
     <string name="support_prompt_never_show">Never show this again</string>
     <string name="discord_activity_sharing_hint">If others can't see your music, check Share my activity in this account's Discord settings.</string>
     <string name="discord_browsing">Browsing</string>
@@ -2485,7 +2485,7 @@
     <string name="automatic_backup_daily">Daily</string>
     <string name="automatic_backup_weekly">Weekly</string>
     <string name="automatic_backup_monthly">Monthly</string>
-    <string name="automatic_backup_location">Backups stay on this device. Mobile operating systems may defer them. Desktop backups run while Metrolist is open.</string>
+    <string name="automatic_backup_location">Backups stay on this device. Mobile operating systems may defer them. Desktop backups run while Donnify is open.</string>
     <string name="automatic_backup_restore">Restore an automatic backup</string>
     <string name="automatic_backup_restore_empty">No automatic backups are available.</string>
     <string name="automatic_backup_restore_desc">Choose a saved automatic backup to restore.</string>
@@ -2544,11 +2544,11 @@
     <string name="monochrome_player_controls_description">Use white buttons in dark mode and black buttons in light mode instead of theme colours</string>
     <string name="player_actions_at_bottom">Player actions at the bottom</string>
     <string name="player_actions_at_bottom_description">Move the collapse, Cast and video buttons to the bottom of the player, within reach of your thumb</string>
-    <string name="updates_installing_prompt_description">Confirm the system update prompt if shown. Metrolist will close briefly while Android applies the update.</string>
+    <string name="updates_installing_prompt_description">Confirm the system update prompt if shown. Donnify will close briefly while Android applies the update.</string>
     <string name="updates_install_prompt_notification_title">Update ready to install</string>
     <string name="updates_install_prompt_notification_text">Tap to confirm the Android update prompt</string>
     <string name="updates_install_failed_title">Couldn't install the update</string>
-    <string name="updates_install_failed_notification_title">Metrolist update failed</string>
+    <string name="updates_install_failed_notification_title">Donnify update failed</string>
     <string name="updates_install_failed_notification_text">Tap to view update details and try again</string>
     <string name="updates_install_status_blocked">Installation was blocked by the system or device security settings.</string>
     <string name="updates_install_status_conflict">The downloaded package conflicts with the currently installed app.</string>
@@ -2660,7 +2660,7 @@
     </plurals>
     <string name="seek_feedback_seconds">%1$d s</string>
     <string name="skip_silence_instant_desc">After 2 seconds of silence, jump forward up to 15 seconds. May skip quiet audio.</string>
-    <string name="token_login_guide">1. On a device where you are signed in, open the Metrolist account menu and select %1$s. Turn on %2$s and copy the entire token.\n2. On this device, turn on %2$s, replace all the text with your token and select %3$s.\n\nIf verification fails, check your connection and make sure you copied the whole token. If you are still signed out, choose %4$s in the account menu.\n\nAnyone with your token can access your account.</string>
+    <string name="token_login_guide">1. On a device where you are signed in, open the Donnify account menu and select %1$s. Turn on %2$s and copy the entire token.\n2. On this device, turn on %2$s, replace all the text with your token and select %3$s.\n\nIf verification fails, check your connection and make sure you copied the whole token. If you are still signed out, choose %4$s in the account menu.\n\nAnyone with your token can access your account.</string>
     <string name="legacy_shuffle_desc">Legacy shuffle puts the current song first and also shuffles played songs. Turn it off to shuffle only upcoming songs. Entries marked as auto-mix or recommendations keep their order in both modes.</string>
     <string name="upload_date">Upload date</string>
     <string name="dislikes">Dislikes (estimated by Return YouTube Dislike)</string>
@@ -2674,8 +2674,8 @@
     <string name="replace_system_previous_with_like">Replace Previous with Like</string>
     <string name="replace_system_previous_with_like_desc">Put Like in the main Android media controls. Previous moves to extra actions and may be hidden on some devices.</string>
     <string name="cast_add_device_url">Add device by URL</string>
-    <string name="cast_keep_app_open">Keep Metrolist open for uninterrupted casting.</string>
-    <string name="cast_background_expired">Background casting ended. Reconnect and keep Metrolist open.</string>
+    <string name="cast_keep_app_open">Keep Donnify open for uninterrupted casting.</string>
+    <string name="cast_background_expired">Background casting ended. Reconnect and keep Donnify open.</string>
     <string name="cast_listen_together_active">Leave Listen Together before casting.</string>
     <string name="cast_device_description_url">Device description URL</string>
     <string name="cast_device_description_url_hint">Use the renderer's HTTP device description URL with its private IPv4 address. Hostnames are not supported.</string>
@@ -2701,7 +2701,7 @@
     <string name="account_logout_message">You will be signed out of your YouTube Music account on this device. Downloaded and local content will remain available.</string>
     <string name="account_downloading_nightly_update">Downloading nightly update</string>
     <string name="account_nightly_update_available">New nightly available</string>
-    <string name="webview_runtime_unavailable">The embedded browser could not start. Install or repair Microsoft Edge WebView2 Runtime, then restart Metrolist.</string>
+    <string name="webview_runtime_unavailable">The embedded browser could not start. Install or repair Microsoft Edge WebView2 Runtime, then restart Donnify.</string>
     <plurals name="spotify_import_skipped_playlists">
         <item quantity="one">Skipped %1$d Spotify playlist that had no importable songs.</item>
         <item quantity="other">Skipped %1$d Spotify playlists that had no importable songs.</item>
@@ -2807,7 +2807,7 @@
     <string name="discord_preview_edit_hint">Tap a line on the preview to edit it</string>
     <string name="discord_time_left">%1$s left</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
-    <string name="wrapped">Metrolist Wrapped</string>
+    <string name="wrapped">Donnify Wrapped</string>
     <string name="wrapped_short">Wrapped</string>
     <string name="wrapped_cover_heading">You pressed play.</string>
     <string name="wrapped_time_heading">Time well spent</string>
@@ -2846,8 +2846,8 @@
     <string name="car_lights_enable">Enable car lights</string>
     <string name="car_lights_enable_description">Send theme colours to your car lights over Bluetooth</string>
     <string name="car_lights_auto_connect">Auto-connect</string>
-    <string name="car_lights_auto_connect_description">Connect to saved lights in range while Metrolist is running</string>
-    <string name="car_lights_auto_connect_description_legacy">Connect while Metrolist is open or playing. Android 10 and 11 restrict background scans.</string>
+    <string name="car_lights_auto_connect_description">Connect to saved lights in range while Donnify is running</string>
+    <string name="car_lights_auto_connect_description_legacy">Connect while Donnify is open or playing. Android 10 and 11 restrict background scans.</string>
     <string name="car_lights_zone_all">Light colour</string>
     <string name="car_lights_status">Status</string>
     <string name="car_lights_status_off">Not connected</string>
@@ -2882,5 +2882,5 @@
     <string name="car_lights_vivid_description">Increase saturation for pale theme colours on LEDs</string>
     <string name="car_lights_send_now">Send colours now</string>
     <string name="car_lights_send_now_description">Send the current theme colours again</string>
-    <string name="linux_audio_legacy_fallback">Metrolist uses PipeWire for audio on Linux. PipeWire is unavailable, so playback is using the legacy audio output. PulseAudio users can keep listening or switch to PipeWire.</string>
+    <string name="linux_audio_legacy_fallback">Donnify uses PipeWire for audio on Linux. PipeWire is unavailable, so playback is using the legacy audio output. PulseAudio users can keep listening or switch to PipeWire.</string>
 </resources>

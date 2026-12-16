@@ -152,8 +152,8 @@
     <string name="auto_load_more">Oxşar mahnıları avtomatik əlavə et</string>
     <string name="auto_load_more_desc">Radio və qarışıq növbələr sona yaxınlaşdıqda oxşar mahnıları avtomatik əlavə et</string>
     <string name="classic_recommendations">Klassik tövsiyələr</string>
-    <string name="classic_recommendations_desc">Dinləmə tarixçənizə əsasən sürətli seçimlər yaradın və şəxsi YouTube növbənizdəki mahnıları Metrolist 13-dəki kimi ardıcıl oxudun</string>
-    <string name="classic_recommendations_desc_desktop">Şəxsi YouTube növbə siyahınızı Metrolist 13-dəki kimi ardıcıl oxudun</string>
+    <string name="classic_recommendations_desc">Dinləmə tarixçənizə əsasən sürətli seçimlər yaradın və şəxsi YouTube növbənizdəki mahnıları Donnify 13-dəki kimi ardıcıl oxudun</string>
+    <string name="classic_recommendations_desc_desktop">Şəxsi YouTube növbə siyahınızı Donnify 13-dəki kimi ardıcıl oxudun</string>
     <string name="skip_silence">Səssizliyi ötür</string>
     <string name="audio_normalization">Səsin normallaşdırılması</string>
     <string name="auto_skip_next_on_error">Xəta zamanı növbəti mahnıya keç</string>
@@ -352,7 +352,7 @@
     <string name="support_prompt_message">Tərtibatçılara dəstək verməklə Metrolist-in inkişafına kömək edin. Dəstək səhifəsini açmaq üçün tərtibatçının adına toxunun.</string>
     <string name="support_prompt_never_show">Bir daha göstərmə</string>
     <string name="credits_license_name">Lisenziya</string>
-    <string name="credits_license_desc">Metrolist GPL-3.0 lisenziyası ilə yayımlanır</string>
+    <string name="credits_license_desc">Donnify GPL-3.0 lisenziyası ilə yayımlanır</string>
     <string name="credits_collaborators_section">Əməkdaşlar</string>
     <string name="credits_leads_section">Rəhbərlər</string>
     <string name="credits_creator_section">Yaradıcı</string>
@@ -369,7 +369,7 @@
     <string name="discord_status_authorized">İcazə verildi</string>
     <string name="discord_activity_sharing_hint">Başqaları dinlədiyiniz musiqini görmürsə, bu hesabın Discord ayarlarında “Fəaliyyətimi paylaş” seçimini yoxlayın.</string>
     <string name="discord_error_denied">Discord icazə vermədi.</string>
-    <string name="discord_error_connection_failed">Discord-a qoşulmaq mümkün olmadı. Metrolist avtomatik olaraq yenidən cəhd edəcək.</string>
+    <string name="discord_error_connection_failed">Discord-a qoşulmaq mümkün olmadı. Donnify avtomatik olaraq yenidən cəhd edəcək.</string>
     <string name="discord_error_no_browser">Discord icazə səhifəsini aça bilən tətbiq yoxdur.</string>
     <string name="discord_browsing">Baxış</string>
     <string name="discord_error_token_exchange_failed">Token mübadiləsi alınmadı. Yenidən cəhd edin.</string>
@@ -409,8 +409,8 @@
     <string name="settings_application_about">Tətbiq və onun haqqında məlumat</string>
     <string name="settings_open_supported_links_title">Dəstəklənən keçidləri aç</string>
     <string name="settings_updates_title">Yeniləmələr</string>
-    <string name="settings_updates_available_description">Metrolist üçün yeni yeniləmə var</string>
-    <string name="settings_about_title">Metrolist haqqında</string>
+    <string name="settings_updates_available_description">Donnify üçün yeni yeniləmə var</string>
+    <string name="settings_about_title">Donnify haqqında</string>
     <string name="metro_easter_egg_enabled">🚇 Metroya xoş gəlmisiniz! Platforma ilə qatar arasındakı boşluğa diqqət edin.</string>
     <string name="metro_easter_egg_disabled">Metro rejimi söndürüldü</string>
     <string name="metro_easter_egg_title">Metro rejimi</string>
@@ -471,7 +471,7 @@
     <string name="app_icon_train_black">Qara qatar</string>
     <string name="app_icon_train_white">Ağ qatar</string>
     <string name="app_font_choose">Şrift faylını seç</string>
-    <string name="app_font_picker_desc">TTF və ya OTF faylı seçin. Metrolist onu tətbiqin şəxsi yaddaşına kopyalayır.</string>
+    <string name="app_font_picker_desc">TTF və ya OTF faylı seçin. Donnify onu tətbiqin şəxsi yaddaşına kopyalayır.</string>
     <string name="app_font_system">Sistemin standart ayarı</string>
     <string name="app_font_applied">%1$s istifadə olunur</string>
     <string name="app_font_invalid">Bu şriftdən istifadə etmək mümkün olmadı. Ölçüsü 20 MB-dan kiçik, etibarlı TTF və ya OTF faylı seçin.</string>
@@ -654,7 +654,7 @@
         <item quantity="other">%1$d trek idxal edildi</item>
     </plurals>
     <string name="backup_restore_export_desc">Ayarları, kitabxananın verilənlər bazasını, pleylistləri, bəyənmələri və tarixçəni ZIP faylına ixrac et</string>
-    <string name="backup_restore_import_desc">Metrolist ehtiyat nüsxəsini bərpa edin. Bərpa uğurla tamamlandıqdan sonra tətbiq yenidən başlayacaq.</string>
+    <string name="backup_restore_import_desc">Donnify ehtiyat nüsxəsini bərpa edin. Bərpa uğurla tamamlandıqdan sonra tətbiq yenidən başlayacaq.</string>
     <string name="backup_restore_busy">İcra olunur…</string>
     <string name="automatic_backup">Avtomatik ehtiyat nüsxə</string>
     <string name="automatic_backup_description">Ehtiyat nüsxəni avtomatik olaraq bu cihazda saxla və son 10 nüsxəni qoru.</string>
@@ -662,7 +662,7 @@
     <string name="automatic_backup_daily">Hər gün</string>
     <string name="automatic_backup_weekly">Hər həftə</string>
     <string name="automatic_backup_monthly">Hər ay</string>
-    <string name="automatic_backup_location">Ehtiyat nüsxələr bu cihazda qalır. Mobil əməliyyat sistemləri onların yaradılmasını təxirə sala bilər. Masaüstündə ehtiyat nüsxələr Metrolist açıq olarkən yaradılır.</string>
+    <string name="automatic_backup_location">Ehtiyat nüsxələr bu cihazda qalır. Mobil əməliyyat sistemləri onların yaradılmasını təxirə sala bilər. Masaüstündə ehtiyat nüsxələr Donnify açıq olarkən yaradılır.</string>
     <string name="automatic_backup_restore">Avtomatik ehtiyat nüsxəni bərpa et</string>
     <string name="automatic_backup_restore_empty">Avtomatik ehtiyat nüsxə yoxdur.</string>
     <string name="automatic_backup_restore_desc">Bərpa etmək üçün saxlanmış avtomatik ehtiyat nüsxəni seçin.</string>
@@ -837,9 +837,9 @@
     <string name="updates_title">Tətbiq yeniləməsi</string>
     <string name="updates_check">Yeniləmələri yoxla</string>
     <string name="updates_checking">Yeniləmələr yoxlanılır…</string>
-    <string name="updates_no_updates">Metrolist son versiyadadır</string>
+    <string name="updates_no_updates">Donnify son versiyadadır</string>
     <string name="updates_error">Yeniləmələri yoxlamaq mümkün olmadı</string>
-    <string name="updates_status_current">Metrolist %1$s versiyasına yeniləndi</string>
+    <string name="updates_status_current">Donnify %1$s versiyasına yeniləndi</string>
     <string name="updates_auto_check">Yeniləmələri avtomatik yoxla</string>
     <string name="updates_notifications">Yeniləmə bildirişləri</string>
     <string name="updates_nightly_builds">Gecə buraxılışları</string>
@@ -852,39 +852,39 @@
     <string name="updates_pending_title">Gözləyən yeniləmə</string>
     <string name="updates_installing_title">Yeniləmə quraşdırılır</string>
     <string name="updates_installing_description">Yeniləmə endirilir və quraşdırılır</string>
-    <string name="updates_installing_prompt_description">Sistem yeniləmə sorğusu göstərərsə, onu təsdiqləyin. Android yeniləməni tətbiq edərkən Metrolist qısa müddətə bağlanacaq.</string>
+    <string name="updates_installing_prompt_description">Sistem yeniləmə sorğusu göstərərsə, onu təsdiqləyin. Android yeniləməni tətbiq edərkən Donnify qısa müddətə bağlanacaq.</string>
     <string name="updates_install_prompt_notification_title">Yeniləmə quraşdırılmağa hazırdır</string>
     <string name="updates_install_prompt_notification_text">Android-in yeniləmə sorğusunu təsdiqləmək üçün toxunun</string>
     <string name="updates_install_failed_title">Yeniləməni quraşdırmaq mümkün olmadı</string>
-    <string name="updates_install_failed_notification_title">Metrolist yenilənə bilmədi</string>
+    <string name="updates_install_failed_notification_title">Donnify yenilənə bilmədi</string>
     <string name="updates_install_failed_notification_text">Yeniləmə təfərrüatlarına baxmaq və yenidən cəhd etmək üçün toxunun</string>
     <string name="updates_install_status_blocked">Sistem və ya cihazın təhlükəsizlik ayarları quraşdırmanı blokladı.</string>
     <string name="updates_install_status_conflict">Endirilmiş paket hazırda quraşdırılmış tətbiqlə ziddiyyət təşkil edir.</string>
     <string name="updates_install_status_incompatible">Bu APK cihazınıza uyğun deyil.</string>
     <string name="updates_install_status_invalid">Endirilmiş APK etibarsızdır və ya zədələnib.</string>
     <string name="updates_install_status_storage">Yeniləməni quraşdırmaq üçün yaddaşda kifayət qədər yer yoxdur.</string>
-    <string name="updates_version">Metrolist versiyası</string>
+    <string name="updates_version">Donnify versiyası</string>
     <string name="updates_size">Yeniləmənin ölçüsü</string>
     <string name="updates_date">Tarix</string>
     <string name="updates_changelog">Dəyişiklik siyahısı</string>
     <string name="updates_install">Quraşdır</string>
     <string name="updates_retry">Yenidən cəhd et</string>
     <string name="updates_force_install">Yenə də quraşdır</string>
-    <string name="updates_available_title">Metrolist %1$s mövcuddur</string>
+    <string name="updates_available_title">Donnify %1$s mövcuddur</string>
     <string name="updates_available_message">Yeniləməni endirmək və Android quraşdırıcısına keçmək üçün “Yenilə” düyməsinə toxunun.</string>
     <string name="updates_changelog_preview">Yeniliklər</string>
     <string name="updates_pending_parenthetical">(yeniləmə gözləyir)</string>
     <string name="update_pending">Yeniləmə gözləyir</string>
     <string name="updates_action">Yenilə</string>
-    <string name="updates_notification_title">Metrolist %1$s hazırdır</string>
+    <string name="updates_notification_title">Donnify %1$s hazırdır</string>
     <string name="updates_notification_text">Yeniləməni endirmək və quraşdırmaq üçün toxunun</string>
     <string name="updates_channel_name">Tətbiq yeniləmələri</string>
-    <string name="updates_channel_description">Yeni Metrolist versiyaları barədə bildirişlər</string>
+    <string name="updates_channel_description">Yeni Donnify versiyaları barədə bildirişlər</string>
     <string name="updates_download_failed">Yeniləməni endirmək mümkün olmadı.</string>
     <string name="updates_digest_failed">Endirilmiş yeniləmənin yoxlama cəmi GitHub-dakı ilə uyğun gəlmədi.</string>
     <string name="updates_installer_failed">Android paket quraşdırıcısı əlçatan deyil və ya bu cihazda tətbiq quraşdırılması məhdudlaşdırılıb.</string>
     <string name="updates_release_unavailable">Bu buraxılışda uyğun APK yoxdur.</string>
-    <string name="updates_release_notes_title">Metrolist %1$s versiyasındakı yeniliklər</string>
+    <string name="updates_release_notes_title">Donnify %1$s versiyasındakı yeniliklər</string>
     <string name="device_connect_title">Cihaz bağlantısı</string>
     <string name="device_connect_summary">Yerli şəbəkənizdə etibar etdiyiniz cihazları cütləşdirin. Bağlantılar şifrələnir.</string>
     <string name="device_connect_beta">Beta</string>
@@ -1419,7 +1419,7 @@
     <string name="token_login_show_token">Tokeni göstər</string>
     <string name="token_login_sensitive_warning_title">Bu tokendə məxfi məlumatlar var.</string>
     <string name="token_login_sensitive_warning_generic">Tokeni QƏTİYYƏN paylaşmayın.</string>
-    <string name="token_login_guide">1. Hesaba daxil olduğunuz cihazda Metrolist hesab menyusunu açın və “%1$s” seçin. “%2$s” seçimini aktivləşdirin və tokeni tam kopyalayın.\n2. Bu cihazda “%2$s” seçimini aktivləşdirin, bütün mətni tokeninizlə əvəz edin və “%3$s” seçin.\n\nYoxlama alınmasa, bağlantınızı yoxlayın və tokeni tam kopyaladığınıza əmin olun. Hesaba hələ də daxil olmamısınızsa, hesab menyusunda “%4$s” seçin.\n\nTokeninizi əldə edən hər kəs hesabınıza daxil ola bilər.</string>
+    <string name="token_login_guide">1. Hesaba daxil olduğunuz cihazda Donnify hesab menyusunu açın və “%1$s” seçin. “%2$s” seçimini aktivləşdirin və tokeni tam kopyalayın.\n2. Bu cihazda “%2$s” seçimini aktivləşdirin, bütün mətni tokeninizlə əvəz edin və “%3$s” seçin.\n\nYoxlama alınmasa, bağlantınızı yoxlayın və tokeni tam kopyaladığınıza əmin olun. Hesaba hələ də daxil olmamısınızsa, hesab menyusunda “%4$s” seçin.\n\nTokeninizi əldə edən hər kəs hesabınıza daxil ola bilər.</string>
     <string name="token_login_error_missing_auth_cookie">Boş olmayan SAPISID, __Secure-1PAPISID və ya __Secure-3PAPISID kukisi əlavə edin.</string>
     <string name="account_picker_title">YouTube kanalı seçin</string>
     <string name="account_picker_subtitle">Bu Google hesabının bir neçə kanalı var. İstifadə etmək istədiyiniz kanalı seçin.</string>
@@ -1616,7 +1616,7 @@
     <string name="onboarding_welcome_description">İlk dinləmədən əvvəl məxfilik ayarlarını və sistem icazələrini tənzimləyin.</string>
     <string name="onboarding_welcome_privacy_description">İlk dinləmədən əvvəl məxfilik seçimlərinizi təyin edin.</string>
     <string name="onboarding_migration_title">13-cü versiyadakı kitabxananız buradadır</string>
-    <string name="onboarding_migration_description">Ayrıca Metrolist verilənlər bazası tapıldı. Pleylistləri, tarixçəni, bəyənmələri və kitabxana məlumatlarını yerindəcə köçürün. Köçürmə alınmasa, ilkin verilənlər bazasını bərpa edə bilərsiniz.</string>
+    <string name="onboarding_migration_description">Ayrıca Donnify verilənlər bazası tapıldı. Pleylistləri, tarixçəni, bəyənmələri və kitabxana məlumatlarını yerindəcə köçürün. Köçürmə alınmasa, ilkin verilənlər bazasını bərpa edə bilərsiniz.</string>
     <string name="onboarding_migration_complete_title">Hesabınız köçürüldü</string>
     <string name="onboarding_migration_complete_description">Hesabınız, pleylistləriniz, tarixçəniz, bəyənmələriniz və kitabxana məlumatlarınız Metrolist-in bu versiyasında hazırdır.</string>
     <string name="onboarding_crash_reports_title">Metrolist-i təkmilləşdirməyə kömək edin</string>
@@ -1658,8 +1658,8 @@
     <string name="account_logout_confirm">Hesabdan çıxılsın?</string>
     <string name="account_logout_message">Bu cihazda YouTube Music hesabınızdan çıxacaqsınız. Endirilmiş və yerli məzmun əlçatan qalacaq.</string>
     <string name="account_sign_in">Daxil ol</string>
-    <string name="account_keyring_required">Hesabınızı bərpa etmək üçün Metrolist-ə sistem açarlığına giriş lazımdır. Açarlığın kilidini açın. Metrolist avtomatik olaraq yenidən cəhd edəcək.</string>
-    <string name="account_linux_keyring_required">Hesabınızı bərpa etmək üçün Metrolist-ə sistem açarlığı lazımdır. libsecret-tools və ya distributivinizin secret-tool təqdim edən paketini quraşdırın. Açarlığın işlədiyinə və kilidinin açıq olduğuna əmin olun. Metrolist avtomatik olaraq yenidən cəhd edəcək.</string>
+    <string name="account_keyring_required">Hesabınızı bərpa etmək üçün Metrolist-ə sistem açarlığına giriş lazımdır. Açarlığın kilidini açın. Donnify avtomatik olaraq yenidən cəhd edəcək.</string>
+    <string name="account_linux_keyring_required">Hesabınızı bərpa etmək üçün Metrolist-ə sistem açarlığı lazımdır. libsecret-tools və ya distributivinizin secret-tool təqdim edən paketini quraşdırın. Açarlığın işlədiyinə və kilidinin açıq olduğuna əmin olun. Donnify avtomatik olaraq yenidən cəhd edəcək.</string>
     <string name="account_logout_webview_failed">Hesabdan çıxıldı, lakin WebView giriş profilini silmək mümkün olmadı.</string>
     <string name="account_webview_remove_failed">WebView giriş profilini silmək mümkün olmadı.</string>
     <string name="account_retry_cleanup">Təmizləməyə yenidən cəhd et</string>
@@ -1793,7 +1793,7 @@
     <string name="menu_keyboard_shortcuts">Klaviatura qısayolları</string>
     <string name="menu_application_logs">Tətbiq jurnalları</string>
     <string name="menu_report_issue">Problem bildir…</string>
-    <string name="menu_about_metrolist">Metrolist haqqında</string>
+    <string name="menu_about_metrolist">Donnify haqqında</string>
     <string name="menu_song">Mahnı</string>
     <string name="menu_stop">Durdur</string>
     <string name="menu_go_to_current_song">Cari mahnıya keç</string>
@@ -1854,7 +1854,7 @@
     <string name="create_backup">Ehtiyat nüsxə yarat</string>
     <string name="create_backup_desc">Bütün ayarları, hesabları, giriş və kitabxana məlumatlarını ixrac et</string>
     <string name="restore_backup">Ehtiyat nüsxəni bərpa et</string>
-    <string name="restore_backup_desc">Android və ya masaüstü Metrolist ehtiyat nüsxəsini idxal et və yenidən başlat</string>
+    <string name="restore_backup_desc">Android və ya masaüstü Donnify ehtiyat nüsxəsini idxal et və yenidən başlat</string>
     <string name="sensitive_backup">Məxfi məlumatlar olan ehtiyat nüsxə</string>
     <string name="restore_backup_confirm">Ehtiyat nüsxə bərpa edilsin?</string>
     <string name="restore">Bərpa et</string>
@@ -1866,7 +1866,7 @@
     <string name="privacy_policy">Məxfilik siyasətimizi oxuyun</string>
     <string name="log_in">Daxil ol</string>
     <string name="restore_from_backup">Ehtiyat nüsxədən bərpa et</string>
-    <string name="onboarding_backup_picker_title">Metrolist ehtiyat nüsxəsini bərpa et</string>
+    <string name="onboarding_backup_picker_title">Donnify ehtiyat nüsxəsini bərpa et</string>
     <string name="onboarding_backup_picker_error">Ehtiyat nüsxə seçicisini açmaq mümkün olmadı: %1$s</string>
     <string name="onboarding_backup_restore_failed">Bərpa alınmadı: %1$s</string>
     <string name="edit_sidebar">Yan paneli redaktə et</string>
@@ -1977,12 +1977,12 @@
         <item quantity="other">%1$d mahnı</item>
     </plurals>
     <string name="app_data">Tətbiq məlumatları</string>
-    <string name="backup_picker_title">Metrolist ehtiyat nüsxəsini bərpa et</string>
-    <string name="create_backup_dialog_title">Metrolist ehtiyat nüsxəsi yarat</string>
+    <string name="backup_picker_title">Donnify ehtiyat nüsxəsini bərpa et</string>
+    <string name="create_backup_dialog_title">Donnify ehtiyat nüsxəsi yarat</string>
     <string name="backup_created">Ehtiyat nüsxə yaradıldı</string>
     <string name="backup_failed">Ehtiyat nüsxə yaratmaq alınmadı: %1$s</string>
     <string name="could_not_open_file_picker">Fayl seçicisini açmaq mümkün olmadı: %1$s</string>
-    <string name="restore_replaces_data">Cari ayarlarınız, giriş məlumatlarınız, hesablarınız və kitabxana məlumatlarınız əvəz ediləcək. Metrolist avtomatik olaraq yenidən başlayacaq.</string>
+    <string name="restore_replaces_data">Cari ayarlarınız, giriş məlumatlarınız, hesablarınız və kitabxana məlumatlarınız əvəz ediləcək. Donnify avtomatik olaraq yenidən başlayacaq.</string>
     <string name="create_backup_countdown">Ehtiyat nüsxə yarat (%1$d)</string>
     <string name="listen_together_how_it_works">Necə işləyir</string>
     <string name="listen_together_how_it_works_body">Dostlarınızla eyni anda eyni musiqini dinləyin. Oxutmanı otaq sahibi idarə edir, qonaqlarda isə musiqi avtomatik sinxronlaşdırılır.</string>
@@ -2058,10 +2058,10 @@
     <string name="tray_hide_window">Pəncərəni gizlət</string>
     <string name="tray_show_window">Pəncərəni göstər</string>
     <string name="desktop_minimize_to_tray">Sistem panelinə yığ</string>
-    <string name="desktop_minimize_to_tray_desc">Pəncərəni bağladıqda Metrolist sistem panelinə yığılacaq</string>
+    <string name="desktop_minimize_to_tray_desc">Pəncərəni bağladıqda Donnify sistem panelinə yığılacaq</string>
     <string name="desktop_tray_toggle_on_click">Sistem panelindəki ikona kliklədikdə gizlət və ya göstər</string>
-    <string name="desktop_tray_toggle_on_click_desc">Sistem panelindəki ikona sol düymə ilə kliklədikdə Metrolist pəncərəsi açılacaq və ya bağlanacaq</string>
-    <string name="desktop_tray_toggle_on_click_desc_mac">Sistem panelindəki ikona sağ düymə ilə kliklədikdə Metrolist pəncərəsi açılacaq və ya bağlanacaq</string>
+    <string name="desktop_tray_toggle_on_click_desc">Sistem panelindəki ikona sol düymə ilə kliklədikdə Donnify pəncərəsi açılacaq və ya bağlanacaq</string>
+    <string name="desktop_tray_toggle_on_click_desc_mac">Sistem panelindəki ikona sağ düymə ilə kliklədikdə Donnify pəncərəsi açılacaq və ya bağlanacaq</string>
     <string name="desktop_show_taskbar_progress">Tapşırıq panelində oxutmanın gedişini göstər</string>
     <string name="desktop_show_taskbar_progress_desc">Cari trekin oxudulma gedişini tapşırıq panelindəki ikonda göstər</string>
     <string name="tray_show_miniplayer">Mini pleyeri göstər</string>
@@ -2196,7 +2196,7 @@
     <string name="import_error_no_library_matches">Musiqi kitabxanasında treklərin heç birinə uyğun nəticə tapılmadı</string>
     <string name="import_error_generic">İdxal alınmadı</string>
     <string name="import_source_youtube_music">YouTube Music</string>
-    <string name="startup_error_title">Metrolist başladılarkən xəta baş verdi</string>
+    <string name="startup_error_title">Donnify başladılarkən xəta baş verdi</string>
     <string name="video_viewer">Videoya baxış</string>
     <string name="subtitles">Altyazılar</string>
     <string name="open_miniplayer">Mini pleyeri aç</string>
@@ -2307,7 +2307,7 @@
     <string name="no_device_connected">Heç bir cihaz qoşulmayıb</string>
     <string name="no_other_devices_nearby">Yaxınlıqda başqa cihaz yoxdur</string>
     <string name="no_device_found">Cihaz tapılmadı</string>
-    <string name="no_compatible_devices">Uyğun Google Cast, FCast, DLNA və ya Metrolist cihazı tapılmadı.</string>
+    <string name="no_compatible_devices">Uyğun Google Cast, FCast, DLNA və ya Donnify cihazı tapılmadı.</string>
     <string name="playlist_order_original">Pleylist sırası</string>
     <string name="album_order_original">Albom sırası</string>
     <string name="show_player_cast_button">Yayım düyməsi</string>
@@ -2397,7 +2397,7 @@
     <string name="import_error_playlist_tracks_unavailable">Pleylistin treklərini %1$s xidmətindən yükləmək mümkün olmadı. Pleylisti ixrac edin və trek siyahısını yapışdırın.</string>
     <string name="import_error_album_tracks_unavailable">Albomun treklərini %1$s xidmətindən yükləmək mümkün olmadı. Albomu ixrac edin və trek siyahısını yapışdırın.</string>
     <string name="audio_boost">İlkin gücləndirici</string>
-    <string name="equalizer_usage_warning">Metrolist komandası MetroEQ-dən istifadənizə görə məsuliyyət daşımır.</string>
+    <string name="equalizer_usage_warning">Donnify komandası MetroEQ-dən istifadənizə görə məsuliyyət daşımır.</string>
     <string name="playlist_cover_updated">Pleylistin üz qabığı yeniləndi</string>
     <string name="playlist_cover_removed">Fərdi üz qabığı silindi</string>
     <string name="login">Giriş</string>
@@ -2510,11 +2510,11 @@
     <string name="updates_notification_settings">Android bildiriş ayarları</string>
     <string name="widget_recognizer_open_result">Müəyyən edilmiş mahnını aç</string>
     <string name="statistics_load_failed">Statistikanı yeniləmək mümkün olmadı. Yenidən cəhd edin.</string>
-    <string name="desktop_platform_unsupported">Metrolist bu əməliyyat sistemini dəstəkləmir. Windows 10 və ya daha yeni versiyadan, macOS-dan və ya Omarchy-dən başqa Linux distributivindən istifadə edin.</string>
-    <string name="desktop_omarchy_unsupported">Metrolist Omarchy-də işləmir. Başqa Linux distributivindən, Windows 10 və ya daha yeni versiyadan, yaxud macOS-dan istifadə edin.</string>
+    <string name="desktop_platform_unsupported">Donnify bu əməliyyat sistemini dəstəkləmir. Windows 10 və ya daha yeni versiyadan, macOS-dan və ya Omarchy-dən başqa Linux distributivindən istifadə edin.</string>
+    <string name="desktop_omarchy_unsupported">Donnify Omarchy-də işləmir. Başqa Linux distributivindən, Windows 10 və ya daha yeni versiyadan, yaxud macOS-dan istifadə edin.</string>
     <string name="learn_more">Ətraflı öyrən</string>
     <string name="shortcut_toggle_expanded">Pleyeri genişləndir və ya yığ</string>
-    <string name="desktop_display_unavailable">Metrolist bu sessiyanın X ekranına qoşula bilmədi. DISPLAY dəyişənini təyin edib tətbiqi masaüstü sessiyanızdan başladın.</string>
+    <string name="desktop_display_unavailable">Donnify bu sessiyanın X ekranına qoşula bilmədi. DISPLAY dəyişənini təyin edib tətbiqi masaüstü sessiyanızdan başladın.</string>
     <string name="webkit_install_hint">Daxili giriş üçün WebKitGTK 4.1 (%1$s) lazımdır. Onu sistemin paket meneceri ilə quraşdırın.</string>
     <string name="webkit_install_command">Bu əmrlə quraşdırın:\n%1$s</string>
     <string name="webkit_appimage_hint">AppImage buraxılışları da giriş üçün sistemin WebKitGTK kitabxanalarından istifadə edir.</string>
@@ -2710,7 +2710,7 @@
     <string name="settings_listen_together_overview">Server, qoşulma sorğuları və mahnı təklifləri</string>
     <string name="settings_device_connect_overview">Yaxınlıqdakı cihazlar, cütləşdirmə və uzaqdan oxutma</string>
     <string name="settings_release_overview">Buraxılış qeydləri və quraşdırma seçimləri</string>
-    <string name="settings_notification_access_summary">Android-in Metrolist üçün hansı bildirişlərə icazə verəcəyini seçin</string>
+    <string name="settings_notification_access_summary">Android-in Donnify üçün hansı bildirişlərə icazə verəcəyini seçin</string>
     <string name="settings_crash_reports_summary">Saxlanmış qəza hesabatlarını oxuyun və paylaşın</string>
     <string name="settings_content_language_summary">YouTube Music axtarışı və tövsiyələri üçün istifadə olunan dil</string>
     <string name="settings_content_country_summary">YouTube Music çartları və tövsiyələri üçün istifadə olunan region</string>
@@ -2731,7 +2731,7 @@
     <string name="settings_canvas_playback_summary">Pleyerin fonunda qısa kliplər və ya tam musiqi videosunu oxut</string>
     <string name="settings_normalization_summary">Kəskin dəyişikliklərin qarşısını almaq üçün mahnıların səs səviyyəsini tarazla</string>
     <string name="settings_loudness_target_summary">Səsin normallaşdırılması aktiv olduqda hədəf səs şiddətini təyin edin</string>
-    <string name="settings_stop_on_close_summary">Metrolist son tətbiqlər siyahısından sürüşdürülüb çıxarılanda oxutmanı dayandır. Android TV-də tətbiqdən çıxanda da oxutma dayandırılır.</string>
+    <string name="settings_stop_on_close_summary">Donnify son tətbiqlər siyahısından sürüşdürülüb çıxarılanda oxutmanı dayandır. Android TV-də tətbiqdən çıxanda da oxutma dayandırılır.</string>
     <string name="settings_screen_awake_summary">Pleyerin və ya mahnı sözlərinin ekranı açıq saxlayıb-saxlamayacağını seçin</string>
     <string name="settings_translation_mode_summary">Sözləri tərcümə edin və ya tələffüzünü hədəf əlifba ilə yazın</string>
     <string name="settings_translation_provider_summary">Mahnı sözlərini tərcümə edən xidməti seçin</string>
@@ -2750,7 +2750,7 @@
     <string name="settings_reset_download_folder_summary">Endirilmiş mahnılar üçün standart qovluqdan istifadə et</string>
     <string name="settings_diagnostic_logs_summary">Tətbiqin diaqnostika jurnalını oxuyun və kopyalayın</string>
     <string name="settings_log_directory_summary">Fayl menecerində saxlanmış jurnal fayllarına baxın</string>
-    <string name="settings_check_releases_summary">GitHub-da daha yeni Metrolist buraxılışının olub-olmadığını yoxla</string>
+    <string name="settings_check_releases_summary">GitHub-da daha yeni Donnify buraxılışının olub-olmadığını yoxla</string>
     <string name="settings_share_apk_summary">Quraşdırılmış tətbiq paketini fayl kimi paylaş</string>
     <string name="settings_system_font_summary">Əməliyyat sisteminin təqdim etdiyi şriftdən istifadə et</string>
     <string name="settings_thumbnail_shape_summary">Genişləndirilmiş pleyerdə üz qabığının formasını seçin</string>
@@ -2807,7 +2807,7 @@
     <string name="discord_preview_edit_hint">Redaktə etmək üçün önizləmədə misraya toxunun</string>
     <string name="discord_time_left">%1$s qalıb</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
-    <string name="wrapped">Metrolist Wrapped</string>
+    <string name="wrapped">Donnify Wrapped</string>
     <string name="wrapped_short">Wrapped</string>
     <string name="wrapped_cover_heading">Oxutma düyməsinə basdınız.</string>
     <string name="wrapped_time_heading">Vaxtınız yaxşı keçdi</string>
@@ -2846,8 +2846,8 @@
     <string name="car_lights_enable">Avtomobil işıqlarını aktiv et</string>
     <string name="car_lights_enable_description">Tema rənglərini Bluetooth vasitəsilə avtomobil işıqlarına göndər</string>
     <string name="car_lights_auto_connect">Avtomatik qoşul</string>
-    <string name="car_lights_auto_connect_description">Metrolist işləyərkən əhatə dairəsindəki saxlanmış işıqlara qoşul</string>
-    <string name="car_lights_auto_connect_description_legacy">Metrolist açıq olduqda və ya musiqi oxutduqda qoşul. Android 10 və 11 arxa fonda axtarışı məhdudlaşdırır.</string>
+    <string name="car_lights_auto_connect_description">Donnify işləyərkən əhatə dairəsindəki saxlanmış işıqlara qoşul</string>
+    <string name="car_lights_auto_connect_description_legacy">Donnify açıq olduqda və ya musiqi oxutduqda qoşul. Android 10 və 11 arxa fonda axtarışı məhdudlaşdırır.</string>
     <string name="car_lights_zone_all">İşığın rəngi</string>
     <string name="car_lights_status">Status</string>
     <string name="car_lights_status_off">Qoşulmayıb</string>
@@ -2882,5 +2882,5 @@
     <string name="car_lights_vivid_description">LED-lərdə solğun tema rənglərinin doymuşluğunu artır</string>
     <string name="car_lights_send_now">Rəngləri indi göndər</string>
     <string name="car_lights_send_now_description">Cari tema rənglərini yenidən göndər</string>
-    <string name="linux_audio_legacy_fallback">Metrolist Linux-da səs üçün PipeWire istifadə edir. PipeWire əlçatan olmadığına görə oxutma köhnə səs çıxışı ilə aparılır. PulseAudio istifadəçiləri dinləməyə davam edə və ya PipeWire-a keçə bilərlər.</string>
+    <string name="linux_audio_legacy_fallback">Donnify Linux-da səs üçün PipeWire istifadə edir. PipeWire əlçatan olmadığına görə oxutma köhnə səs çıxışı ilə aparılır. PulseAudio istifadəçiləri dinləməyə davam edə və ya PipeWire-a keçə bilərlər.</string>
 </resources>

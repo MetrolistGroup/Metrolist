@@ -144,6 +144,7 @@ internal fun PlayerBottomControls(
                 ).padding(bottom = navigationBarBottomPadding),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        if (!LocalIsTv.current) PlayerExtrasRow()
         if (showQueueHandle) {
             Spacer(modifier = Modifier.height(8.dp))
             if (LocalIsTv.current) {

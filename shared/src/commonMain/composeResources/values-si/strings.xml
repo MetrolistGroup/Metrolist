@@ -7,7 +7,7 @@
     <string name="import_error_unsupported_playlist_entries">මෙම ධාවන ලැයිස්තුවේ Android හට ප්‍රවේශ විය නොහැකි දේශීය ගොනු හෝ සෘජු සබැඳි ඇත. YouTube සබැඳි සහිත ධාවන ලැයිස්තුවක් ආයාත කරන්න, නැතහොත් පරිගණකයේ දේශීය ගොනු තෝරන්න.</string>
     <string name="import_error_local_files_require_local_playlist">දේශීය ශ්‍රව්‍ය ගොනු ආයාත කළ හැක්කේ දේශීය ධාවන ලැයිස්තුවකට පමණි.</string>
     <string name="import_error_file_read_failed">ධාවන ලැයිස්තු ගොනුව කියවිය නොහැකි විය. එය නැවත තෝරා ගොනු ප්‍රවේශය ලබා දෙන්න.</string>
-    <string name="startup_error_title">Metrolist ආරම්භ කිරීමේ දෝෂය</string>
+    <string name="startup_error_title">Donnify ආරම්භ කිරීමේ දෝෂය</string>
     <string name="lyrics_show_translations">පරිවර්තන පෙන්වන්න</string>
     <string name="artist_latest_release">නවතම නිකුතුව</string>
     <string name="top_tracks">ජනප්‍රිය ගීත</string>
@@ -49,7 +49,7 @@
     <string name="available_devices">ලබා ගත හැකි උපාංග</string>
     <string name="no_device_connected">උපාංගයක් සම්බන්ධ කර නැත</string>
     <string name="no_device_found">උපාංගයක් හමු නොවීය</string>
-    <string name="no_compatible_devices">Google Cast, FCast, DLNA හෝ Metrolist සමඟ ගැළපෙන උපාංගයක් හමු නොවීය.</string>
+    <string name="no_compatible_devices">Google Cast, FCast, DLNA හෝ Donnify සමඟ ගැළපෙන උපාංගයක් හමු නොවීය.</string>
     <string name="show_player_cast_button">විකාශන බොත්තම පෙන්වන්න</string>
     <string name="show_player_video_button">ශ්‍රව්‍ය/දෘශ්‍ය තේරීම පෙන්වන්න</string>
     <string name="onboarding_language_lyrics_description">යෙදුමේ භාෂාව සහ ගී පද පෙන්වන ආකාරය තෝරන්න.</string>
@@ -122,7 +122,7 @@
     <string name="onboarding_continue_without_migration">හිස් පුස්තකාලයක් සමඟ ඉදිරියට යන්න</string>
     <string name="onboarding_migration_recovery_description">ඔබට නැවත උත්සාහ කිරීමට හෝ හිස් පුස්තකාලයක් සමඟ ඉදිරියට යාමට හැක. ඔබගේ මුල් දත්ත සමුදායේ ප්‍රතිසාධන පිටපතක් මෙම උපාංගයේ රැඳෙනු ඇත. සැකසීමෙන් පසු උපස්ථයක් ප්‍රතිසාධනය කළ හැක.</string>
     <string name="onboarding_migration_failed">ඔබගේ පුස්තකාලය සූදානම් කළ නොහැකි විය. මුල් දත්ත සුරැකිව ඇත.</string>
-    <string name="onboarding_library_migrated_description">ඔබගේ ධාවන ලැයිස්තු, ඉතිහාසය, කැමැත්ත පළ කළ සිංදු සහ පුස්තකාල දත්ත මෙම Metrolist අනුවාදයේ සූදානම්ව ඇත.</string>
+    <string name="onboarding_library_migrated_description">ඔබගේ ධාවන ලැයිස්තු, ඉතිහාසය, කැමැත්ත පළ කළ සිංදු සහ පුස්තකාල දත්ත මෙම Donnify අනුවාදයේ සූදානම්ව ඇත.</string>
     <string name="onboarding_notifications_denied">දැනුම්දීම් අක්‍රිය කර ඇත. පසුව Android යෙදුම් සැකසුම් තුළින් ඒවා සක්‍රිය කළ හැක, නැතහොත් ඉදිරියට යාමට නැත තෝරන්න.</string>
     <string name="mini_player_video_prerequisite">පළමුව වාදන සැකසුම් තුළ සංගීත වීඩියෝ වාදනය කරන්න සක්‍රිය කරන්න</string>
     <string name="download_folder_access_failed">මෙම ෆෝල්ඩරයට ප්‍රවේශ අවසරය සුරැකිය නොහැකි විය. කියවීමට සහ ලිවීමට අවසර ඇති ෆෝල්ඩරයක් තෝරන්න.</string>
@@ -147,9 +147,9 @@
     <string name="updates_notification_settings">Android දැනුම්දීම් සැකසුම්</string>
     <string name="widget_recognizer_open_result">හඳුනාගත් සිංදුව විවෘත කරන්න</string>
     <string name="statistics_load_failed">සංඛ්‍යාලේඛන නැවුම් කළ නොහැකි විය. නැවත උත්සාහ කරන්න.</string>
-    <string name="desktop_platform_unsupported">Metrolist මෙම මෙහෙයුම් පද්ධතියට සහාය නොදක්වයි. Windows 10 හෝ ඊට නව අනුවාදයක්, macOS හෝ Omarchy හැර වෙනත් Linux බෙදාහැරීමක් භාවිත කරන්න.</string>
+    <string name="desktop_platform_unsupported">Donnify මෙම මෙහෙයුම් පද්ධතියට සහාය නොදක්වයි. Windows 10 හෝ ඊට නව අනුවාදයක්, macOS හෝ Omarchy හැර වෙනත් Linux බෙදාහැරීමක් භාවිත කරන්න.</string>
     <string name="shortcut_toggle_expanded">වාදකය විහිදුවන්න හෝ හකුළන්න</string>
-    <string name="desktop_display_unavailable">Metrolist හට මෙම සැසියේ X සංදර්ශකයට සම්බන්ධ විය නොහැකි විය. DISPLAY සකසා ඔබගේ වැඩතල සැසියෙන් එය ආරම්භ කරන්න.</string>
+    <string name="desktop_display_unavailable">Donnify හට මෙම සැසියේ X සංදර්ශකයට සම්බන්ධ විය නොහැකි විය. DISPLAY සකසා ඔබගේ වැඩතල සැසියෙන් එය ආරම්භ කරන්න.</string>
     <string name="webkit_install_hint">යෙදුම තුළින් පිවිසීමට WebKitGTK 4.1 (%1$s) අවශ්‍ය වේ. පද්ධතියේ පැකේජ කළමනාකරු භාවිතයෙන් එය ස්ථාපනය කරන්න.</string>
     <string name="webkit_install_command">මෙය භාවිතයෙන් ස්ථාපනය කරන්න:\n%1$s</string>
     <string name="webkit_appimage_hint">AppImage අනුවාද ද පිවිසීම සඳහා පද්ධතියේ WebKitGTK පුස්තකාල භාවිත කරයි.</string>
@@ -162,7 +162,7 @@
     <string name="video_stats_latency_value">%1$s මිලිතත්පර</string>
     <string name="video_stats_media_stream_value">%1$s / %2$s මෙබ (%3$s%)</string>
     <string name="video_stats_position_volume_value">%1$s | ශබ්ද මට්ටම: %2$s</string>
-    <string name="download_folder_unavailable">මෙම ෆෝල්ඩරය භාවිත කළ නොහැකි විය. පද්ධතිය හෝ සීමා කළ ධාවන පරිසරය Metrolist හට ප්‍රවේශ වීමට ඉඩ දෙන, ලිවිය හැකි ෆෝල්ඩරයක් තෝරන්න.</string>
+    <string name="download_folder_unavailable">මෙම ෆෝල්ඩරය භාවිත කළ නොහැකි විය. පද්ධතිය හෝ සීමා කළ ධාවන පරිසරය Donnify හට ප්‍රවේශ වීමට ඉඩ දෙන, ලිවිය හැකි ෆෝල්ඩරයක් තෝරන්න.</string>
     <string name="window_maximize">උපරිම කරන්න</string>
     <string name="window_restore">කවුළුව පෙර ප්‍රමාණයට ගන්න</string>
     <string name="equalizer_stream_unavailable">මෙම ප්‍රවාහය සඳහා සමකරණය සහ පූර්ව වර්ධකය ලබාගත නොහැක. සහාය දක්වන සිංදුවක් වාදනය වන විට වෙනස්කම් යෙදේ.</string>
@@ -176,7 +176,7 @@
     <string name="queue_youtube_history_paused_desc">නොබැඳිව සිටියදී වාදන තොරතුරු පසුව යැවීමට පෙළගැස්වීම සඳහා සවන්දීමේ ඉතිහාසය නැවත සක්‍රිය කරන්න</string>
     <string name="search_online_failed">මාර්ගගතව සෙවිය නොහැකි විය. සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.</string>
     <string name="search_load_more_failed">තවත් ප්‍රතිඵල පූරණය කළ නොහැකි විය.</string>
-    <string name="discord_error_gateway_configuration">Discord සම්බන්ධතා සැකසුම ප්‍රතික්ෂේප කළේය. නැවත උත්සාහ කිරීමට පෙර Metrolist යාවත්කාලීන කරන්න.</string>
+    <string name="discord_error_gateway_configuration">Discord සම්බන්ධතා සැකසුම ප්‍රතික්ෂේප කළේය. නැවත උත්සාහ කිරීමට පෙර Donnify යාවත්කාලීන කරන්න.</string>
     <string name="discord_preview_buttons_adjusted">Discord දිගු බොත්තම් පෙළ කෙටි කරන අතර සබැඳි ඉතා දිගු බොත්තම් අත්හරියි. මෙම පෙරදසුනේ යවනු ලබන බොත්තම් පෙන්වයි.</string>
     <string name="discord_presence_status_warning">විස්තරාත්මක ක්‍රියාකාරකම් තත්ත්වය සක්‍රිය කිරීමෙන් Discord වෙත මාර්ගගත තත්ත්වය යැවෙන අතර නොපෙනෙන හෝ බාධා නොකරන්න තත්ත්ව වෙනස් විය හැක. වාදනය නවත්වන විටත් මෙය සිදු විය හැක.</string>
     <string name="discord_refresh_queued">ක්‍රියාකාරකම් තත්ත්වය නැවුම් කිරීම පෝලිමට එක් කර ඇත.</string>
@@ -211,8 +211,8 @@
     <string name="theme_color_rose">රෝස</string>
     <string name="theme_color_red">රතු</string>
     <string name="theme_color_gold">රන්</string>
-    <string name="backup_unsupported_format">Metrolist හි මෙම අනුවාදය මෙම උපස්ථ ආකෘතියට සහාය නොදක්වයි.</string>
-    <string name="backup_unsupported_database">Metrolist හි මෙම අනුවාදය මෙම උපස්ථයේ දත්ත සමුදා අනුවාදයට සහාය නොදක්වයි.</string>
+    <string name="backup_unsupported_format">Donnify හි මෙම අනුවාදය මෙම උපස්ථ ආකෘතියට සහාය නොදක්වයි.</string>
+    <string name="backup_unsupported_database">Donnify හි මෙම අනුවාදය මෙම උපස්ථයේ දත්ත සමුදා අනුවාදයට සහාය නොදක්වයි.</string>
     <string name="backup_too_large">උපස්ථය සහාය දක්වන ප්‍රමාණ සීමාව හෝ ඇතුළත් කිරීම් ගණනේ සීමාව ඉක්මවයි.</string>
     <string name="backup_invalid_data">උපස්ථය කියවීමට හෝ වලංගු බව තහවුරු කිරීමට නොහැකි විය. එය හානි වී තිබිය හැක හෝ සහාය නොදක්වන දත්ත අඩංගු විය හැක.</string>
     <string name="search_history_removal_failed">ගිණුමේ සෙවුම් ඉතිහාසය මැකිය නොහැකි විය. සම්බන්ධ වූ විට නැවත උත්සාහ කරන්න.</string>
@@ -223,10 +223,10 @@
     <string name="top_period_past_year">පසුගිය වසර</string>
     <string name="onboarding_welcome_description">පළමු වරට සවන් දීමට පෙර පෞද්ගලිකත්වය සහ පද්ධති අවසර සකසන්න.</string>
     <string name="onboarding_migration_title">ඔබගේ v13 පුස්තකාලය මෙහි ඇත</string>
-    <string name="onboarding_migration_description">අපට ස්වාධීන Metrolist දත්ත සමුදායක් හමු විය. ධාවන ලැයිස්තු, ඉතිහාසය, කැමැත්ත පළ කළ සිංදු සහ පුස්තකාල දත්ත එම ස්ථානයේම සංක්‍රමණය කරන්න. සංක්‍රමණය අසාර්ථක වුවහොත් මුල් දත්ත සමුදාය නැවත ලබාගත හැක.</string>
+    <string name="onboarding_migration_description">අපට ස්වාධීන Donnify දත්ත සමුදායක් හමු විය. ධාවන ලැයිස්තු, ඉතිහාසය, කැමැත්ත පළ කළ සිංදු සහ පුස්තකාල දත්ත එම ස්ථානයේම සංක්‍රමණය කරන්න. සංක්‍රමණය අසාර්ථක වුවහොත් මුල් දත්ත සමුදාය නැවත ලබාගත හැක.</string>
     <string name="onboarding_migration_complete_title">ඔබගේ ගිණුම සංක්‍රමණය කරන ලදි</string>
-    <string name="onboarding_migration_complete_description">ඔබගේ ගිණුම, ධාවන ලැයිස්තු, ඉතිහාසය, කැමැත්ත පළ කළ සිංදු සහ පුස්තකාල දත්ත මෙම Metrolist අනුවාදයේ සූදානම්ව ඇත.</string>
-    <string name="onboarding_crash_reports_title">Metrolist වැඩිදියුණු කිරීමට උදවු කරන්න</string>
+    <string name="onboarding_migration_complete_description">ඔබගේ ගිණුම, ධාවන ලැයිස්තු, ඉතිහාසය, කැමැත්ත පළ කළ සිංදු සහ පුස්තකාල දත්ත මෙම Donnify අනුවාදයේ සූදානම්ව ඇත.</string>
+    <string name="onboarding_crash_reports_title">Donnify වැඩිදියුණු කිරීමට උදවු කරන්න</string>
     <string name="onboarding_crash_reports_description">ගැටලු සොයා විසඳීමට අපට උදවු කිරීම සඳහා කැමති නම් Sentry හරහා දෝෂ හඳුනාගැනීමේ දත්ත බෙදාගන්න. සැකසුම් තුළ මෙය ඕනෑම වේලාවක වෙනස් කළ හැක.</string>
     <string name="onboarding_notifications_title">දැනුම්දීම්වලට අවසර දෙන්න</string>
     <string name="onboarding_notifications_description">ධාවනය සහ බාගැනීම් සඳහා දැනුම්දීම් සක්‍රිය කරන්න.</string>
@@ -242,10 +242,10 @@
     <string name="onboarding_finish_title">සියල්ල සූදානම්</string>
     <string name="onboarding_finish_description">සැකසීම සම්පූර්ණයි. සවන් දීම අරඹන්න, නැතහොත් මුලින් ඔබගේ ගිණුම සහ දත්ත රැගෙන එන්න.</string>
     <string name="onboarding_restore_backup">උපස්ථයකින් ප්‍රතිසාධනය කරන්න</string>
-    <string name="onboarding_settings_hint">Metrolist අභිරුචිකරණය කිරීමට ඉහළ දකුණු මෙනුවෙන් සැකසුම් විවෘත කරන්න.</string>
+    <string name="onboarding_settings_hint">Donnify අභිරුචිකරණය කිරීමට ඉහළ දකුණු මෙනුවෙන් සැකසුම් විවෘත කරන්න.</string>
     <string name="onboarding_no_saved_accounts">සම්බන්ධ කළ ගිණුම් හමු නොවීය.</string>
     <string name="onboarding_account_picture">%1$s ගේ පැතිකඩ රූපය</string>
-    <string name="onboarding_backup_picker_title">Metrolist උපස්ථය ප්‍රතිසාධනය කරන්න</string>
+    <string name="onboarding_backup_picker_title">Donnify උපස්ථය ප්‍රතිසාධනය කරන්න</string>
     <string name="onboarding_backup_picker_error">උපස්ථය තේරීමේ කවුළුව විවෘත කළ නොහැකි විය: %1$s</string>
     <string name="onboarding_backup_restore_failed">ප්‍රතිසාධනය අසාර්ථක විය: %1$s</string>
     <string name="new_badge">නව</string>
@@ -329,7 +329,7 @@
     <string name="settings_discord_advanced_summary">ක්‍රියාකාරකම් සැකිලි සහ අභිරුචි සබැඳි බොත්තම් පෙන්වන්න</string>
     <string name="display_density">තිර ඝනත්වය</string>
     <string name="updates_installing_description">යාවත්කාලීනය බාගෙන ස්ථාපනය කරමින්</string>
-    <string name="updates_channel_description">නව Metrolist අනුවාද පිළිබඳ දැනුම්දීම්</string>
+    <string name="updates_channel_description">නව Donnify අනුවාද පිළිබඳ දැනුම්දීම්</string>
     <string name="playlist_imports_title">ධාවන ලැයිස්තු ආයාත කිරීම්</string>
     <string name="import_error_details_summary">ගීත %1$dක් පූරණය කිරීමට හෝ ගැළපීමට නොහැකි විය:</string>
     <string name="search_placeholder">සංගීතය සොයන්න…</string>
@@ -642,7 +642,7 @@
     <string name="filter_library">පුස්තකාලය</string>
     <string name="updates_notification_text">යාවත්කාලීනය බාගෙන ස්ථාපනය කිරීමට තට්ටු කරන්න</string>
     <string name="see_all">සියල්ල බලන්න</string>
-    <string name="discord_button2_text_default">Metrolist වෙත යන්න</string>
+    <string name="discord_button2_text_default">Donnify වෙත යන්න</string>
     <string name="linear">රේඛීය</string>
     <string name="queue_select_hint">බහු තේරීම: ගීත තේරීමට OK ඔබන්න. ක්‍රියා විවෘත කිරීමට දකුණ ඔබන්න හෝ OK ඔබාගෙන සිටින්න.</string>
     <string name="backup_restore_export_desc">සැකසීම්, පුස්තකාල දත්ත සමුදාය, ධාවන ලැයිස්තු, කැමැත්ත දැක්වීම් සහ ඉතිහාසය zip ගොනුවකට නිර්යාත කරන්න</string>
@@ -663,7 +663,7 @@
     <string name="restore_hidden_item_title">නැවත පෙන්වන්නද?</string>
     <string name="updates_notifications">යාවත්කාලීන කිරීමේ දැනුම්දීම්</string>
     <string name="csv_first_row_header">පළමු පේළිය ශීර්ෂයකි</string>
-    <string name="backup_picker_title">Metrolist උපස්ථය ප්‍රතිසාධනය කරන්න</string>
+    <string name="backup_picker_title">Donnify උපස්ථය ප්‍රතිසාධනය කරන්න</string>
     <string name="cache_size_warning_message">නව හැඹිලි සීමාව වත්මන් භාවිතයට (%1$s) වඩා අඩුය. නව සීමාවට ගැළපීමට යෙදුම %2$s වෙතින් ඇතැම් ගොනු ඉවත් කළ හැක. ඉදිරියට යන්නද?</string>
     <string name="downloading">බාගනිමින්</string>
     <string name="device_connect_device_type_desktop">ඩෙස්ක්ටොප්</string>
@@ -788,7 +788,7 @@
     <string name="device_connect_direct_address">IP ලිපිනය සහ තොට</string>
     <string name="listen_together_how_it_works_bullets">• සත්කාරකයා වීමට කාමරයක් සාදන්න\n• ඔබේ කාමරයේ කේතය මිතුරන් සමඟ බෙදාගන්න\n• අමුත්තන්ට කාමරයේ කේතය භාවිතයෙන් එක්විය හැක\n• වාදනය පාලනය කළ හැක්කේ සත්කාරකයාට පමණි</string>
     <string name="density_very_compact">ඉතා සංයුක්ත (65%)</string>
-    <string name="desktop_minimize_to_tray_desc">කවුළුව වසා දැමූ විට Metrolist පද්ධති තැටියට අවම වේ</string>
+    <string name="desktop_minimize_to_tray_desc">කවුළුව වසා දැමූ විට Donnify පද්ධති තැටියට අවම වේ</string>
     <string name="learn_more">තව දැනගන්න</string>
     <string name="lastfm_login_session_invalid">වලංගු නොවන සැසි ප්‍රතිචාරයක්</string>
     <string name="slider_track_thickness">ස්ලයිඩරයේ ඝනකම</string>
@@ -807,7 +807,7 @@
     <string name="menu_pause">තාවකාලිකව නවත්වන්න</string>
     <string name="updates_auto_check">යාවත්කාලීන කිරීම් තිබේදැයි ස්වයංක්‍රීයව බලන්න</string>
     <string name="lastfm_invalid_credentials">පරිශීලක නාමය හෝ මුරපදය වලංගු නැත. ඔබේ Last.fm අක්තපත්‍ර පරීක්ෂා කරන්න.</string>
-    <string name="desktop_tray_toggle_on_click_desc">තැටි නිරූපකය වම් ක්ලික් කළ විට Metrolist කවුළුව විවෘත වේ හෝ වැසේ</string>
+    <string name="desktop_tray_toggle_on_click_desc">තැටි නිරූපකය වම් ක්ලික් කළ විට Donnify කවුළුව විවෘත වේ හෝ වැසේ</string>
     <string name="update_downloading_manager">යාවත්කාලීන කළමනාකරු බාගනිමින්</string>
     <string name="liked_songs_subtitle">ඔබේ ප්‍රියතම ගීත</string>
     <string name="choose_from_library">පුස්තකාලයෙන් තෝරන්න</string>
@@ -839,7 +839,7 @@
     <string name="export_as_format">“%1$s” ලෙස නිර්යාත කරන්න</string>
     <string name="statistics_share">සවන් දීමේ සංඛ්‍යාලේඛන බෙදාගන්න</string>
     <string name="recognition_no_match_message">අපට මෙම ගීතය හඳුනාගත නොහැකි විය.</string>
-    <string name="backup_restore_import_desc">Metrolist උපස්ථයක් ප්‍රතිසාධනය කරන්න. සාර්ථකව ප්‍රතිසාධනය කළ පසු යෙදුම නැවත ආරම්භ වේ.</string>
+    <string name="backup_restore_import_desc">Donnify උපස්ථයක් ප්‍රතිසාධනය කරන්න. සාර්ථකව ප්‍රතිසාධනය කළ පසු යෙදුම නැවත ආරම්භ වේ.</string>
     <string name="settings_localization">භාෂාව සහ කලාපය</string>
     <string name="lyrics_text_size">ගී පද පෙළේ ප්‍රමාණය</string>
     <string name="device_connect_unshareable_queue">මෙම පෝලිමේ දේශීය ගොනු ඇති බැවින් එය බෙදාගත නොහැක.</string>
@@ -859,7 +859,7 @@
     <string name="blocked_songs_empty">අවහිර කළ ගීත නැත</string>
     <string name="music_video_type">සංගීත වීඩියෝව</string>
     <string name="view_artist">කලාකරු බලන්න</string>
-    <string name="updates_version">Metrolist අනුවාදය</string>
+    <string name="updates_version">Donnify අනුවාදය</string>
     <string name="close_fullscreen_player">පූර්ණ තිර වාදකය වසන්න</string>
     <string name="shortcut_previous_track">පෙර ගීතය</string>
     <string name="edit">සංස්කරණය කරන්න</string>
@@ -906,7 +906,7 @@
     <string name="ai_translation_failed_key">AI පරිවර්තනය අසාර්ථකයි: වලංගු නොවන හෝ කල් ඉකුත් වූ යතුරක්</string>
     <string name="listen_together_log_kicked_from_room">කාමරයෙන් ඉවත් කෙරිණි</string>
     <string name="yeah">ඔව්!</string>
-    <string name="settings_updates_available_description">නව Metrolist යාවත්කාලීනයක් තිබේ</string>
+    <string name="settings_updates_available_description">නව Donnify යාවත්කාලීනයක් තිබේ</string>
     <string name="appearance_slim_bottom_nav">සිහින් පහළ සංචාලන තීරුව</string>
     <string name="menu_increase_volume">ශබ්ද මට්ටම වැඩි කරන්න</string>
     <string name="ai_translation_for_track">මෙම ගීතය සඳහා AI පරිවර්තනය</string>
@@ -1026,7 +1026,7 @@
     <string name="big">විශාල</string>
     <string name="codecs">කෝඩෙක්</string>
     <string name="video_stats_mv_source">සංගීත වීඩියෝ මූලාශ්‍රය</string>
-    <string name="tap_to_play">Metrolist විවෘත කිරීමට තට්ටු කරන්න</string>
+    <string name="tap_to_play">Donnify විවෘත කිරීමට තට්ටු කරන්න</string>
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">සංගීත වීඩියෝ සඳහා පෙරනිමි විභේදනය</string>
     <string name="audio_boost">පූර්ව වර්ධකය</string>
     <string name="ai_setup_daily_hint">හෙට උත්සාහ කරන්න හෝ නොමිලේ ලැබෙන දෛනික සීමාව වැඩි කිරීමට OpenRouter හි බැර ඒකක එක් කරන්න. මාදිලි මාරු කළත් මෙම සීමාව වෙනස් නොවේ.</string>
@@ -1099,11 +1099,11 @@
     <string name="menu_window">කවුළුව</string>
     <string name="ai_model_api_key_needed">මාදිලි ලැයිස්තුව පූරණය කිරීමට API යතුරක් එක් කරන්න</string>
     <string name="updates_share_apk_error">බෙදාගැනීමට යෙදුමේ APK ගොනුව සූදානම් කළ නොහැකි විය.</string>
-    <string name="settings_supported_links_overview">Metrolist තුළ විවෘත වන YouTube සබැඳි තෝරන්න</string>
+    <string name="settings_supported_links_overview">Donnify තුළ විවෘත වන YouTube සබැඳි තෝරන්න</string>
     <string name="recognition_match_found">ගැළපීමක් හමු විය</string>
     <string name="lyrics_hide_status_bar_fullscreen">පූර්ණ තිරයේදී මාධ්‍ය පාලක සඟවන්න</string>
     <string name="device_connect_grant_permission">අවසර දෙන්න</string>
-    <string name="settings_check_releases_summary">වඩා අලුත් Metrolist නිකුතුවක් GitHub හි තිබේදැයි බලන්න</string>
+    <string name="settings_check_releases_summary">වඩා අලුත් Donnify නිකුතුවක් GitHub හි තිබේදැයි බලන්න</string>
     <string name="ai_translation_trigger_manual_description">එක් එක් ගීතය සඳහා ගී පද මෙනුවේ ස්විචය භාවිත කරන්න</string>
     <string name="app_font_active">සක්‍රියයි</string>
     <string name="density_large">විශාල (125%)</string>
@@ -1119,7 +1119,7 @@
     <string name="unlock_queue">පෝලිම අගුළු හරින්න</string>
     <string name="add_to_top_of_queue">ඔබේ පෝලිමේ මුලට එක් කරන්න</string>
     <string name="appearance_play_videos_in_mini_player" tools:ignore="MissingTranslation">කුඩා වාදකයේ වීඩියෝ වාදනය කරන්න</string>
-    <string name="discord_continue_in_browser">ඔබේ බ්‍රවුසරයෙන් Discord පිවිසුම දිගටම කරගෙන යන්න. අවසන් වූ විට Metrolist වෙත ආපසු එන්න.</string>
+    <string name="discord_continue_in_browser">ඔබේ බ්‍රවුසරයෙන් Discord පිවිසුම දිගටම කරගෙන යන්න. අවසන් වූ විට Donnify වෙත ආපසු එන්න.</string>
     <string name="settings_app_layout_summary">අන්තර්ගතයට සහ වාදකයට කවුළුවේ ඉඩ බෙදෙන ආකාරය තෝරන්න</string>
     <string name="device_connect_pair_code_message">%1$s හි මෙම කේතය ගැළපෙන බව තහවුරු කර උපාංග දෙකේම අනුමත කරන්න.</string>
     <string name="enable_song_cache_desc">වාදනයේදී ගීත ස්වයංක්‍රීයව හැඹිලිගත කරන්න</string>
@@ -1196,7 +1196,7 @@
     <string name="page_load_failed_with_error">පිටුව පූරණය කිරීම අසාර්ථකයි: %1$s</string>
     <string name="discord_error_denied">Discord අවසර දීම ප්‍රතික්ෂේප කළේය.</string>
     <string name="song_already_in_playlist">%1$s දැනටමත් මෙම ධාවන ලැයිස්තුවේ ඇත.</string>
-    <string name="tray_quit_metrolist">Metrolist වෙතින් පිටවන්න</string>
+    <string name="tray_quit_metrolist">Donnify වෙතින් පිටවන්න</string>
     <string name="appearance_mini_player">කුඩා වාදකය</string>
     <string name="artwork">රූපය</string>
     <string name="device_connect_pair_same_account_message">%1$s එකම ගිණුම භාවිත කරයි. මෙම උපාංගය අනුමත කරන්නද?</string>
@@ -1205,7 +1205,7 @@
     <string name="artist_monthly_audience">මාසික ශ්‍රාවක පිරිස</string>
     <string name="playback_error_unknown">නොදන්නා වාදන දෝෂයක්.</string>
     <string name="lyrics_romanization_larger_text_description">දෙකම පෙන්වන විට ගී පද හෝ ලතින් අක්ෂර පරිවර්තනය හෝ වඩා විශාලව පෙන්විය යුතු දැයි තෝරන්න.</string>
-    <string name="equalizer_usage_warning">ඔබ MetroEQ භාවිත කිරීම සම්බන්ධයෙන් Metrolist කණ්ඩායම කිසිදු වගකීමක් භාර නොගනී.</string>
+    <string name="equalizer_usage_warning">ඔබ MetroEQ භාවිත කිරීම සම්බන්ධයෙන් Donnify කණ්ඩායම කිසිදු වගකීමක් භාර නොගනී.</string>
     <string name="copied">පසුරු පුවරුවට පිටපත් කළා</string>
     <string name="settings_room_blocks_summary">ඔබේ කාමරවලට එක්වීම ඔබ අවහිර කළ අය</string>
     <string name="duplicate_song">ගීතයේ අනුපිටපත</string>
@@ -1221,7 +1221,7 @@
     <string name="settings_floating_search_description">උත්පතන Spotlight කවුළුවක සෙවුම විවෘත කරන්න</string>
     <string name="could_not_add_to_playlist">%1$sට එක් කළ නොහැකි විය: %2$s</string>
     <string name="home_unavailable">මුල් පිටුව ලබා ගත නොහැක</string>
-    <string name="desktop_tray_toggle_on_click_desc_mac">තැටි නිරූපකය දකුණු ක්ලික් කළ විට Metrolist කවුළුව විවෘත වේ හෝ වැසේ</string>
+    <string name="desktop_tray_toggle_on_click_desc_mac">තැටි නිරූපකය දකුණු ක්ලික් කළ විට Donnify කවුළුව විවෘත වේ හෝ වැසේ</string>
     <string name="blocked_artists_empty">අවහිර කළ කලාකරුවන් නැත</string>
     <string name="mute">නිහඬ කරන්න</string>
     <string name="device_connect_beta">බීටා</string>
@@ -1229,7 +1229,7 @@
     <string name="appearance_misc">වෙනත්</string>
     <string name="listen_together_log_server_error">සේවාදායක දෝෂයක්</string>
     <string name="clearing_signin_session">නිම නොකළ පිවිසුම් සැසිය හිස් කරමින්…</string>
-    <string name="menu_about_metrolist">Metrolist ගැන</string>
+    <string name="menu_about_metrolist">Donnify ගැන</string>
     <string name="retry">යළි උත්සාහ කරන්න</string>
     <string name="song_cache_location_internal_desc">යෙදුමේ ආචයනයේ සඟවා ඇත</string>
     <string name="about_play_favorite_song">ඔවුන්ගේ ප්‍රියතම ගීතය වාදනය කිරීමට ඔබට අවශ්‍යද?</string>
@@ -1332,7 +1332,7 @@
     <string name="import_paste_apple_music_link">Apple Music සබැඳිය අලවන්න</string>
     <string name="select_all">සියල්ල තෝරන්න</string>
     <string name="restore_stage_reading_backup">උපස්ථ ගොනුව කියවීම</string>
-    <string name="discord_listen_to_metrolist">Metrolist වෙත සවන් දෙන්න</string>
+    <string name="discord_listen_to_metrolist">Donnify වෙත සවන් දෙන්න</string>
     <string name="delete_all_recent_searches_question">සියලු මෑත සෙවුම් මකන්නද?</string>
     <string name="listen_together_custom_server_name">අභිරුචි සේවාදායකය</string>
     <string name="device_connect_offline">නොබැඳි</string>
@@ -1345,7 +1345,7 @@
     <string name="clear_recognition_history_question">හඳුනාගැනීම් ඉතිහාසය හිස් කරන්නද?</string>
     <string name="menu_paste">අලවන්න</string>
     <string name="stored_clear_cache_title">හැඹිලිගත සියලු ගීත ඉවත් කරන්නද?</string>
-    <string name="restore_database_incompatible">මෙම උපස්ථය දත්ත සමුදායේ %1$d අනුවාදය භාවිත කරයි. මෙම යෙදුම සහාය දක්වන්නේ %2$d අනුවාදය දක්වා පමණි. Metrolist යාවත්කාලීන කර යළි උත්සාහ කරන්න.</string>
+    <string name="restore_database_incompatible">මෙම උපස්ථය දත්ත සමුදායේ %1$d අනුවාදය භාවිත කරයි. මෙම යෙදුම සහාය දක්වන්නේ %2$d අනුවාදය දක්වා පමණි. Donnify යාවත්කාලීන කර යළි උත්සාහ කරන්න.</string>
     <string name="download_paused">තාවකාලිකව නවතා ඇත</string>
     <string name="move_to_bottom">පහළටම ගෙන යන්න</string>
     <string name="menu_switch_account">ගිණුම මාරු කරන්න…</string>
@@ -1416,7 +1416,7 @@
     <string name="error_title">දෝෂය</string>
     <string name="lyrics_editor_save_error">ඔබේ ගී පද සුරැකිය නොහැකි විය. සංස්කාරකයෙන් පිටවීමට පෙර යළි උත්සාහ කරන්න.</string>
     <string name="no_provider_results_found">සැපයුම්කරුවන්ගෙන් ප්‍රතිඵල හමු නොවීය</string>
-    <string name="updates_available_title">Metrolist %1$s තිබේ</string>
+    <string name="updates_available_title">Donnify %1$s තිබේ</string>
     <string name="history_playlist_monthly">මාසයේ ප්‍රමුඛ ගීත</string>
     <string name="device_connect_default_device_description">මෙම යුගල කළ උපාංගය සම්බන්ධ වූ විට එහි වාදනය අරඹන්න. පෙරනිමිය ඉවත් කිරීමට “කිසිවක් නැත” තෝරන්න.</string>
     <string name="import_deezer_selected_count">%1$dක් තෝරා ඇත</string>
@@ -1453,7 +1453,7 @@
     <string name="density_slightly_large">තරමක් විශාල (115%)</string>
     <string name="ai_setup_browser_failed">බ්‍රවුසරය විවෘත කළ නොහැකි විය. යළි උත්සාහ කරන්න.</string>
     <string name="ai_setup_verify_description">“අවසන්” තේරූ විට ඔබ තේරූ නොමිලේ ලැබෙන මාදිලියට කෙටි නියැදියක් යැවේ. පරිවර්තනය සක්‍රිය වන්නේ පරීක්ෂණය සාර්ථක වූ පසුව පමණි.</string>
-    <string name="account_keyring_required">ඔබේ ගිණුම ප්‍රතිසාධනය කිරීමට Metrolist වෙත පද්ධති යතුරු ගබඩාවට ප්‍රවේශය අවශ්‍යයි. යතුරු ගබඩාවේ අගුළු හරින්න. Metrolist ස්වයංක්‍රීයව යළි උත්සාහ කරයි.</string>
+    <string name="account_keyring_required">ඔබේ ගිණුම ප්‍රතිසාධනය කිරීමට Donnify වෙත පද්ධති යතුරු ගබඩාවට ප්‍රවේශය අවශ්‍යයි. යතුරු ගබඩාවේ අගුළු හරින්න. Donnify ස්වයංක්‍රීයව යළි උත්සාහ කරයි.</string>
     <string name="language_chinese">චීන</string>
     <string name="settings_quick_add_summary">Android Auto හි “ධාවන ලැයිස්තුවට එක් කරන්න” බොත්තම සඳහා ධාවන ලැයිස්තුව</string>
     <string name="ai_provider_group_custom">අභිරුචි අන්ත ලක්ෂ්‍ය</string>
@@ -1509,7 +1509,7 @@
     <string name="saved_to_library">පුස්තකාලයට සුරැකිණි</string>
     <string name="no_bio_title">චරිතාපදානයක් නැත</string>
     <string name="app_font_downloading">%1$s බාගනිමින්…</string>
-    <string name="account_linux_keyring_required">ඔබේ ගිණුම ප්‍රතිසාධනය කිරීමට Metrolist වෙත පද්ධති යතුරු ගබඩාවක් අවශ්‍යයි. libsecret-tools හෝ ඔබේ බෙදාහැරීමේ secret-tool සපයන පැකේජය ස්ථාපනය කර යතුරු ගබඩාව ක්‍රියාත්මක බවත් එහි අගුළු හැර ඇති බවත් තහවුරු කරගන්න. Metrolist ස්වයංක්‍රීයව යළි උත්සාහ කරයි.</string>
+    <string name="account_linux_keyring_required">ඔබේ ගිණුම ප්‍රතිසාධනය කිරීමට Donnify වෙත පද්ධති යතුරු ගබඩාවක් අවශ්‍යයි. libsecret-tools හෝ ඔබේ බෙදාහැරීමේ secret-tool සපයන පැකේජය ස්ථාපනය කර යතුරු ගබඩාව ක්‍රියාත්මක බවත් එහි අගුළු හැර ඇති බවත් තහවුරු කරගන්න. Donnify ස්වයංක්‍රීයව යළි උත්සාහ කරයි.</string>
     <string name="widget_recognizer_name">සංගීත හඳුනාගන්නා මෙවලම</string>
     <string name="device_connect_name_label">උපාංගයේ නම</string>
     <string name="compact_rounded">සංයුක්ත වටකුරු</string>
@@ -1521,7 +1521,7 @@
     <string name="listen_together_entry_subtitle">මිතුරන් සමඟ එකම මොහොතේ සංගීතයට සවන් දෙන්න.</string>
     <string name="statistics_choose_dates">දින තෝරන්න</string>
     <string name="new_releases">නව නිකුතු</string>
-    <string name="updates_notification_title">Metrolist %1$s සූදානම්</string>
+    <string name="updates_notification_title">Donnify %1$s සූදානම්</string>
     <string name="csv_mapping_title">CSV තීරු ගළපන්න</string>
     <string name="block_screenshots">තිර රූ අවහිර කරන්න</string>
     <string name="reconnect">නැවත සම්බන්ධ වන්න</string>
@@ -1637,7 +1637,7 @@
     <string name="duplicates">අනුපිටපත්</string>
     <string name="credits_windows_developer">Windows සංවර්ධක</string>
     <string name="make_available_offline">නොබැඳිව වාදනය කිරීමට සූදානම් කරන්න</string>
-    <string name="settings_about_title">Metrolist ගැන</string>
+    <string name="settings_about_title">Donnify ගැන</string>
     <string name="lyrics_curated_by">(%1$s විසින් ඉදිරිපත් කරන ලදී)</string>
     <string name="queue_move">ගෙන යන්න</string>
     <string name="device_connect_available">ලබාගත හැක</string>
@@ -1651,9 +1651,9 @@
     <string name="most_viewed_videos">වැඩිපුරම නරඹන ලද සංගීත වීඩියෝ</string>
     <string name="ai_setup_view_limits">වත්මන් සීමා පරීක්ෂා කරන්න</string>
     <string name="lyrics_romanization_syllable_description">වචනයෙන් වචනය සමමුහුර්ත කළ ගී පදවල එක් එක් වචනයට පහළින් ලතින් අක්ෂර පරිවර්තනය පෙන්වන්න (Apple Music ශෛලිය)</string>
-    <string name="app_font_picker_desc">TTF හෝ OTF ගොනුවක් තෝරන්න. Metrolist එය යෙදුමේ පෞද්ගලික ආචයනයට පිටපත් කරයි.</string>
+    <string name="app_font_picker_desc">TTF හෝ OTF ගොනුවක් තෝරන්න. Donnify එය යෙදුමේ පෞද්ගලික ආචයනයට පිටපත් කරයි.</string>
     <string name="listen_together_username_required">පරිශීලක නාමය අවශ්‍යයි</string>
-    <string name="restore_replaces_data">මෙයින් ඔබේ වත්මන් සැකසීම්, අක්තපත්‍ර, ගිණුම් සහ පුස්තකාල දත්ත ප්‍රතිස්ථාපනය වේ. Metrolist ස්වයංක්‍රීයව නැවත ආරම්භ වේ.</string>
+    <string name="restore_replaces_data">මෙයින් ඔබේ වත්මන් සැකසීම්, අක්තපත්‍ර, ගිණුම් සහ පුස්තකාල දත්ත ප්‍රතිස්ථාපනය වේ. Donnify ස්වයංක්‍රීයව නැවත ආරම්භ වේ.</string>
     <string name="settings_disable_wayland_fix_description">Wayland සැසිවල පරිමාණය ස්වයංක්‍රීයව හඳුනාගැනීම අක්‍රිය කරන්න. නැවත ආරම්භ කළ යුතුය.</string>
     <string name="settings_normalization_summary">විශාල වෙනස්කම් වැළැක්වීමට ගීත අතර ශබ්ද මට්ටම සමබර කරන්න</string>
     <string name="history_deleting_title">ඉතිහාස අයිතමය මකමින්</string>
@@ -1745,7 +1745,7 @@
     <string name="listen_together_room_code">කාමරයේ කේතය</string>
     <string name="adjust_audio_equalizer">ශ්‍රව්‍ය සමකරණය සකසන්න</string>
     <string name="statistics">සංඛ්‍යාලේඛන</string>
-    <string name="updates_no_updates">Metrolist යාවත්කාලීනයි</string>
+    <string name="updates_no_updates">Donnify යාවත්කාලීනයි</string>
     <string name="auto_load_more_desc">රේඩියෝ සහ මිශ්‍රණ පෝලිම් අවසානයට ළඟා වන විට සමාන ගීත ස්වයංක්‍රීයව එක් කරන්න</string>
     <string name="voice_search">හඬ සෙවුම</string>
     <string name="credits_license_name">බලපත්‍රය</string>
@@ -1784,7 +1784,7 @@
     <string name="settings_color_hex">ෂඩ් දශම වර්ණය</string>
     <string name="menu_shuffle_off">අක්‍රියයි</string>
     <string name="device_connect_account_unresolved">ගිණුමේ අනන්‍යතාව ලබාගත නොහැක. උපාංග දෙකෙන්ම නැවත පිවිස එකම YouTube නාලිකාව තෝරන්න.</string>
-    <string name="ai_setup_account_description">OpenRouter විසින් Metrolist ගී පද පරිවර්තනය කරන AI මාදිලිවලට සම්බන්ධ කරයි.</string>
+    <string name="ai_setup_account_description">OpenRouter විසින් Donnify ගී පද පරිවර්තනය කරන AI මාදිලිවලට සම්බන්ධ කරයි.</string>
     <string name="menu_copy_link">සබැඳිය පිටපත් කරන්න</string>
     <string name="device_connect_pair_code_accessibility">යුගල කිරීමේ කේතය: %1$s</string>
     <string name="prompt_continue_playback">වාදනය දිගටම කරගෙන යාමට පෙර අසන්න</string>
@@ -1883,7 +1883,7 @@
     <string name="playlist_name">ධාවන ලැයිස්තුවේ නම</string>
     <string name="rename_playlist">ධාවන ලැයිස්තුවේ නම වෙනස් කරන්න</string>
     <string name="refresh_home">මුල් පිටුව නැවුම් කරන්න</string>
-    <string name="desktop_omarchy_unsupported">Metrolist Omarchy මත ක්‍රියා නොකරයි. වෙනත් Linux බෙදාහැරීමක්, Windows 10 හෝ ඊට නව අනුවාදයක් හෝ macOS භාවිත කරන්න.</string>
+    <string name="desktop_omarchy_unsupported">Donnify Omarchy මත ක්‍රියා නොකරයි. වෙනත් Linux බෙදාහැරීමක්, Windows 10 හෝ ඊට නව අනුවාදයක් හෝ macOS භාවිත කරන්න.</string>
     <string name="settings_lyrics_sources_overview">ගී පද සැපයුම්කරුවන් සක්‍රිය කර ඔවුන්ගේ ප්‍රමුඛතාව සකසන්න</string>
     <string name="settings_fonts_overview">අකුරු වර්ග තේරීම සහ ආයාත කිරීම</string>
     <string name="ai_setup_rate_hint">මඳක් රැඳී සිට යළි උත්සාහ කරන්න හෝ නොමිලේ ලැබෙන වෙනත් මාදිලියක් තෝරන්න. OpenRouter මිනිත්තුවකට සහ දිනකට ලැබෙන නොමිලේ ඉල්ලීම් ගණන සීමා කරයි. මාදිලි මාරු කළත් ගිණුම් සීමාවක් දිගටම බලපෑ හැක.</string>
@@ -1992,7 +1992,7 @@
     <string name="ai_setup_response_hint">මාදිලිය භාවිත කළ හැකි පරිවර්තනයක් ලබා දුන්නේ නැත. යළි උත්සාහ කරන්න හෝ නොමිලේ ලැබෙන වෙනත් මාදිලියක් තෝරන්න.</string>
     <string name="prefer_word_synced_lyrics">වචනයෙන් වචනය සමමුහුර්ත කළ ගී පදවලට ප්‍රමුඛතාව දෙන්න</string>
     <string name="app_version">යෙදුමේ අනුවාදය</string>
-    <string name="updates_release_notes_title">Metrolist %1$s හි අලුත් දේ</string>
+    <string name="updates_release_notes_title">Donnify %1$s හි අලුත් දේ</string>
     <string name="downloads_empty_hint">නොබැඳිව සවන් දීමට ඔබ සුරකින ගීත බාගන්නා අතරතුර මෙහි දිස් වේ.</string>
     <string name="discord_status_authorizing">අවසර ලබාගනිමින්…</string>
     <string name="playback_error_unknown_resolution">ප්‍රවාහය හඳුනාගැනීමේ නොදන්නා දෝෂයක්.</string>
@@ -2011,7 +2011,7 @@
     <string name="clear_collection_confirm">%1$s හිස් කරන්නද?</string>
     <string name="hide_from_home">මුල් පිටුවෙන් සඟවන්න</string>
     <string name="language_korean">කොරියානු</string>
-    <string name="side_menu_welcome">Metrolist වෙත සාදරයෙන් පිළිගනිමු</string>
+    <string name="side_menu_welcome">Donnify වෙත සාදරයෙන් පිළිගනිමු</string>
     <string name="keep_listening">දිගටම සවන් දෙන්න</string>
     <string name="appearance_floating_bottom_nav_description">පද්ධති සංචාලන ප්‍රදේශයට උඩින් පාවෙන තීරුවක් පෙන්වන්න. එහි මුල් පිටුව, පුස්තකාලය සහ වෙනම සෙවුම් බොත්තමක් ඇත.</string>
     <string name="settings_auto_playlist_summary">මෙම ස්වයංක්‍රීය ධාවන ලැයිස්තුව ඔබේ පුස්තකාලයේ පෙන්වන්න</string>
@@ -2046,7 +2046,7 @@
     <string name="settings_privacy_security">පෞද්ගලිකත්වය සහ ආරක්ෂාව</string>
     <string name="action_backup">උපස්ථ කරන්න</string>
     <string name="lyrics_capability_line_syllable">පේළි සහ අක්ෂර</string>
-    <string name="updates_status_current">Metrolist %1$s වෙත යාවත්කාලීන කළා</string>
+    <string name="updates_status_current">Donnify %1$s වෙත යාවත්කාලීන කළා</string>
     <string name="song_liked">ඔබ මෙම ගීතයට කැමැත්ත පළ කළා</string>
     <string name="suggest_track">ගීතයක් යෝජනා කරන්න</string>
     <string name="uploading_action">උඩුගත කරමින්</string>
@@ -2059,7 +2059,7 @@
     <string name="import_spotify_account_playlists">Spotify පුස්තකාලයෙන් තෝරන්න</string>
     <string name="continue_playback_message">“%1$s” දිගටම වාදනය කරන්නද?</string>
     <string name="more_options">තවත් විකල්ප</string>
-    <string name="spotify_choose_playlists_supporting">Metrolist වෙත ආයාත කිරීමට අවශ්‍ය ධාවන ලැයිස්තු තෝරන්න.</string>
+    <string name="spotify_choose_playlists_supporting">Donnify වෙත ආයාත කිරීමට අවශ්‍ය ධාවන ලැයිස්තු තෝරන්න.</string>
     <string name="media_details">මාධ්‍ය විස්තර</string>
     <string name="theme_palette_tonal_spot">වර්ණ ස්වර</string>
     <string name="download_completion_summary">%1$dක් බාගත කර ඇත. %2$dක් අසාර්ථකයි</string>
@@ -2067,7 +2067,7 @@
     <string name="channel_switch_browse_hint">YouTube Music පිටුවේ පැතිකඩ රූප මෙනුව විවෘත කර ඔබේ නාලිකාව තෝරන්න. ඉන්පසු %1$s තෝරන්න.</string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">ස්වයංක්‍රීය</string>
     <string name="restore_hidden_item_message">“%1$s” නැවත පෙන්වන්නද?</string>
-    <string name="play_on_app">Metrolist තුළ වාදනය කරන්න</string>
+    <string name="play_on_app">Donnify තුළ වාදනය කරන්න</string>
     <string name="queue_youtube_history_when_offline_desc">යෙදුම සවන් දීමේ වාර්තා මෙම උපාංගයේ සුරකියි. යෙදුම ක්‍රියාත්මකව තිබියදී නැවත සම්බන්ධ වූ පසු ඒවා යැවීමට යළි උත්සාහ කරයි. ඉතිහාසය සටහන් කිරීම නවතා ඇති විට වාදන සටහන් නොකරයි.</string>
     <string name="download_cancel_all">සියල්ල අවලංගු කරන්න</string>
     <string name="devtools_render_backend">විදැහුම් පද්ධතිය</string>
@@ -2151,7 +2151,7 @@
     <string name="removed_from_library">පුස්තකාලයෙන් ඉවත් කළා</string>
     <string name="top_playlist_subtitle">ඔබේ වාදන ඉතිහාසය අනුව</string>
     <string name="listen_together_host_action">සත්කාරකත්වය දෙන්න</string>
-    <string name="restore_backup_desc">Android හෝ ඩෙස්ක්ටොප් Metrolist උපස්ථයක් ආයාත කර නැවත අරඹන්න</string>
+    <string name="restore_backup_desc">Android හෝ ඩෙස්ක්ටොප් Donnify උපස්ථයක් ආයාත කර නැවත අරඹන්න</string>
     <string name="spotify_login_waiting">Spotify පිවිසුම සඳහා රැඳී සිටී…</string>
     <string name="no_episode_description">මෙම කථාංගයට විස්තරයක් නැත.</string>
     <string name="album_order_original">ඇල්බමයේ පිළිවෙළ</string>
@@ -2220,7 +2220,7 @@
     <string name="settings_log_directory_summary">ඔබේ ගොනු කළමනාකරු තුළ සුරැකි සටහන් ගොනු පිරික්සන්න</string>
     <string name="action_login">පිවිසෙන්න</string>
     <string name="token_login_sensitive_warning_generic">ටෝකනය කිසිසේත් බෙදා නොගන්න.</string>
-    <string name="credits_license_desc">Metrolist සඳහා GPL-3.0 යටතේ බලපත්‍ර ලබා දී ඇත</string>
+    <string name="credits_license_desc">Donnify සඳහා GPL-3.0 යටතේ බලපත්‍ර ලබා දී ඇත</string>
     <string name="update_pending">යාවත්කාලීන කිරීම පොරොත්තුවෙන්</string>
     <string name="token_login_title">පිවිසුම් ටෝකනය</string>
     <string name="metroeq_preset_rock">රොක්</string>
@@ -2256,14 +2256,14 @@
     <string name="import_error_empty_input">ආදානය හිස්ව තැබිය නොහැක</string>
     <string name="stored_remove_selected_message">තෝරාගත් ගබඩා කළ ශ්‍රව්‍ය ගොනු මැකෙනු ඇත.</string>
     <string name="repeat_mode_one">වත්මන් ගීතය නැවත වාදනය කරන්න</string>
-    <string name="settings_notification_access_summary">Metrolist සඳහා Android ඉඩ දෙන දැනුම්දීම් තෝරන්න</string>
+    <string name="settings_notification_access_summary">Donnify සඳහා Android ඉඩ දෙන දැනුම්දීම් තෝරන්න</string>
     <string name="app_icon_original">මුල්</string>
     <string name="device_connect_enable">සක්‍රිය කරන්න</string>
     <string name="updates_nightly_builds">Nightly ගොඩනැගීම්</string>
     <string name="listen_together_disconnected">විසන්ධි වී ඇත</string>
     <string name="album_charts">ප්‍රමුඛ ඇල්බම</string>
     <string name="lyrics_text_color">ගී පද පෙළේ වර්ණය</string>
-    <string name="discord_error_connection_failed">Discord වෙත සම්බන්ධ විය නොහැකි විය. Metrolist ස්වයංක්‍රීයව යළි උත්සාහ කරයි.</string>
+    <string name="discord_error_connection_failed">Discord වෙත සම්බන්ධ විය නොහැකි විය. Donnify ස්වයංක්‍රීයව යළි උත්සාහ කරයි.</string>
     <string name="lyrics_hide_status_bar_fullscreen_desc">ගී පද පූර්ණ තිරයේ දිස් වන විට මාධ්‍ය පාලක සඟවන්න</string>
     <string name="hide_queue">පෝලිම සඟවන්න</string>
     <string name="playlist_direction_descending">දිශාව: අවරෝහණ</string>
@@ -2279,7 +2279,7 @@
     <string name="video_id">වීඩියෝ ID</string>
     <string name="today">අද</string>
     <string name="privacy_diagnostics">දෝෂ නිර්ණය</string>
-    <string name="credits_creator">Metrolist නිර්මාතෘ</string>
+    <string name="credits_creator">Donnify නිර්මාතෘ</string>
     <string name="theme_mode">තේමා ප්‍රකාරය</string>
     <string name="collection_sort_newest">අලුත්ම</string>
     <string name="ai_deepl_formality_more">වඩා විධිමත්</string>
@@ -2316,7 +2316,7 @@
     <string name="switch_youtube_channel">YouTube නාලිකාව මාරු කරන්න</string>
     <string name="android_auto_pinned_playlists_count">අමුණා ඇත: %2$dකින් %1$dක්</string>
     <string name="done">අවසන්</string>
-    <string name="create_backup_dialog_title">Metrolist උපස්ථයක් සාදන්න</string>
+    <string name="create_backup_dialog_title">Donnify උපස්ථයක් සාදන්න</string>
     <string name="menu_back">ආපසු</string>
     <string name="spotify_session_read_failed">Spotify සැසිය කියවිය නොහැකි විය.</string>
     <string name="unknown_artist">නොදන්නා කලාකරුවෙක්</string>
@@ -2356,7 +2356,7 @@
     <string name="loudness_value">%1$s dB</string>
     <string name="clipboard_copy_failed">පසුරු පුවරුවට පිටපත් කළ නොහැකි විය</string>
     <string name="lyrics_search_online_query">%1$s %2$s ගී පද</string>
-    <string name="playlist_cover_local">Metrolist තුළ පමණයි</string>
+    <string name="playlist_cover_local">Donnify තුළ පමණයි</string>
     <string name="playlist_cover_local_description">YouTube Music හි කවරය වෙනස් නොකර මේ උපාංගයේ කවරය වෙනස් කරන්න.</string>
     <string name="playlist_cover_youtube">YouTube Music සමඟ සමමුහුර්ත කරන්න</string>
     <string name="edit_playlist_cover_note">ධාවන ලැයිස්තුවක කවරය YouTube Music සමඟ සමමුහුර්ත කිරීමට දුරකථන අංකයකින් සත්‍යාපනය කළ Google ගිණුමක් අවශ්‍යයි.</string>
@@ -2403,13 +2403,13 @@
         <item quantity="other">ගීත %1$dක් · %2$s</item>
     </plurals>
     <string name="classic_recommendations">පැරණි නිර්දේශ ක්‍රමය</string>
-    <string name="classic_recommendations_desc">Metrolist 13 මෙන් ඔබ සවන් දුන් ඉතිහාසයෙන් ඉක්මන් තේරීම් සාදා YouTube ඔබට ඊළඟට යෝජනා කරන ගීත පිළිවෙළට වාදනය කරන්න</string>
-    <string name="classic_recommendations_desc_desktop">Metrolist 13 මෙන් YouTube ඔබට ඊළඟට යෝජනා කරන ගීත පිළිවෙළට වාදනය කරන්න</string>
+    <string name="classic_recommendations_desc">Donnify 13 මෙන් ඔබ සවන් දුන් ඉතිහාසයෙන් ඉක්මන් තේරීම් සාදා YouTube ඔබට ඊළඟට යෝජනා කරන ගීත පිළිවෙළට වාදනය කරන්න</string>
+    <string name="classic_recommendations_desc_desktop">Donnify 13 මෙන් YouTube ඔබට ඊළඟට යෝජනා කරන ගීත පිළිවෙළට වාදනය කරන්න</string>
     <string name="clearing_search_history">සෙවුම් ඉතිහාසය හිස් කරමින්…</string>
     <string name="clearing_search_history_progress">සෙවුම් ඉතිහාසය හිස් කරමින්… ඉවත් කිරීමට %1$dක් YouTube Music වෙත යවා ඇත</string>
     <string name="credits_desktop_lead">ප්‍රධාන ඩෙස්ක්ටොප් සංවර්ධක</string>
     <string name="support_prompt_title">යෙදුමට කැමතිද?</string>
-    <string name="support_prompt_message">Metrolist සංවර්ධකයන්ට සහාය දී යෙදුමේ සංවර්ධනයට දායක වන්න. සහාය පිටුව විවෘත කිරීමට අදාළ සංවර්ධකයාගේ නම තට්ටු කරන්න.</string>
+    <string name="support_prompt_message">Donnify සංවර්ධකයන්ට සහාය දී යෙදුමේ සංවර්ධනයට දායක වන්න. සහාය පිටුව විවෘත කිරීමට අදාළ සංවර්ධකයාගේ නම තට්ටු කරන්න.</string>
     <string name="support_prompt_never_show">මෙය නැවත නොපෙන්වන්න</string>
     <string name="discord_activity_sharing_hint">ඔබේ සංගීතය අන් අයට නොපෙනේ නම් මෙම ගිණුමේ Discord සැකසීම් තුළ මගේ ක්‍රියාකාරකම් බෙදාගැනීමේ විකල්පය පරීක්ෂා කරන්න.</string>
     <string name="discord_browsing">පිරික්සමින්</string>
@@ -2488,7 +2488,7 @@
     <string name="automatic_backup_daily">දිනපතා</string>
     <string name="automatic_backup_weekly">සතිපතා</string>
     <string name="automatic_backup_monthly">මාසිකව</string>
-    <string name="automatic_backup_location">උපස්ථ මෙම උපාංගයේ තබා ගැනේ. ජංගම මෙහෙයුම් පද්ධති ඒවා කල් දැමිය හැක. ඩෙස්ක්ටොප්හි උපස්ථ සිදුවන්නේ Metrolist විවෘතව ඇති විටයි.</string>
+    <string name="automatic_backup_location">උපස්ථ මෙම උපාංගයේ තබා ගැනේ. ජංගම මෙහෙයුම් පද්ධති ඒවා කල් දැමිය හැක. ඩෙස්ක්ටොප්හි උපස්ථ සිදුවන්නේ Donnify විවෘතව ඇති විටයි.</string>
     <string name="automatic_backup_restore">ස්වයංක්‍රීය උපස්ථයක් ප්‍රතිසාධනය කරන්න</string>
     <string name="automatic_backup_restore_empty">ස්වයංක්‍රීය උපස්ථ නොමැත.</string>
     <string name="automatic_backup_restore_desc">ප්‍රතිසාධනය කිරීමට සුරැකි ස්වයංක්‍රීය උපස්ථයක් තෝරන්න.</string>
@@ -2547,11 +2547,11 @@
     <string name="monochrome_player_controls_description">තේමා වර්ණ වෙනුවට අඳුරු ප්‍රකාරයේදී සුදු බොත්තම් සහ ලා ප්‍රකාරයේදී කළු බොත්තම් භාවිත කරන්න</string>
     <string name="player_actions_at_bottom">පහළින් වාදක ක්‍රියා</string>
     <string name="player_actions_at_bottom_description">මහපටැඟිල්ලට ළඟා විය හැකි ලෙස හැකිළීම, විකාශනය සහ වීඩියෝ පහළ පාලක වෙත ගෙන යන්න</string>
-    <string name="updates_installing_prompt_description">පද්ධතියෙන් යාවත්කාලීන කිරීමට විමසුවහොත් තහවුරු කරන්න. Android මඟින් යාවත්කාලීනය යොදන අතරතුර Metrolist මඳ වේලාවකට වැසේ.</string>
+    <string name="updates_installing_prompt_description">පද්ධතියෙන් යාවත්කාලීන කිරීමට විමසුවහොත් තහවුරු කරන්න. Android මඟින් යාවත්කාලීනය යොදන අතරතුර Donnify මඳ වේලාවකට වැසේ.</string>
     <string name="updates_install_prompt_notification_title">යාවත්කාලීනය ස්ථාපනය කිරීමට සූදානම්</string>
     <string name="updates_install_prompt_notification_text">Android යාවත්කාලීන කිරීමේ විමසුම තහවුරු කිරීමට තට්ටු කරන්න</string>
     <string name="updates_install_failed_title">යාවත්කාලීනය ස්ථාපනය කළ නොහැකි විය</string>
-    <string name="updates_install_failed_notification_title">Metrolist යාවත්කාලීන කිරීම අසාර්ථකයි</string>
+    <string name="updates_install_failed_notification_title">Donnify යාවත්කාලීන කිරීම අසාර්ථකයි</string>
     <string name="updates_install_failed_notification_text">යාවත්කාලීනයේ විස්තර බලා යළි උත්සාහ කිරීමට තට්ටු කරන්න</string>
     <string name="updates_install_status_blocked">පද්ධතිය හෝ උපාංගයේ ආරක්ෂක සැකසීම් මඟින් ස්ථාපනය කිරීම අවහිර කර ඇත.</string>
     <string name="updates_install_status_conflict">බාගත කළ පැකේජය දැනට ස්ථාපනය කර ඇති යෙදුම සමඟ ගැටේ.</string>
@@ -2659,7 +2659,7 @@
     </plurals>
     <string name="seek_feedback_seconds">තත්. %1$d</string>
     <string name="skip_silence_instant_desc">තත්පර 2ක නිහඬතාවකින් පසු තත්පර 15ක් දක්වා ඉදිරියට යන්න. ශබ්දය අඩු කොටස් මඟ හැරිය හැක.</string>
-    <string name="token_login_guide">1. ඔබ පිවිස සිටින උපාංගයක Metrolist ගිණුම් මෙනුව විවෘත කර %1$s තෝරන්න. %2$s සක්‍රිය කර සම්පූර්ණ ටෝකනය පිටපත් කරන්න.\n2. මෙම උපාංගයේ %2$s සක්‍රිය කර මුළු පෙළ වෙනුවට ඔබේ ටෝකනය යොදා %3$s තෝරන්න.\n\nසත්‍යාපනය අසාර්ථක නම් ඔබේ සම්බන්ධතාව පරීක්ෂා කර මුළු ටෝකනයම පිටපත් කළ බව තහවුරු කරගන්න. ඔබ තවමත් පිවිස නැති නම් ගිණුම් මෙනුවෙන් %4$s තෝරන්න.\n\nඔබේ ටෝකනය ඇති ඕනෑම අයෙකුට ඔබේ ගිණුමට ප්‍රවේශ විය හැක.</string>
+    <string name="token_login_guide">1. ඔබ පිවිස සිටින උපාංගයක Donnify ගිණුම් මෙනුව විවෘත කර %1$s තෝරන්න. %2$s සක්‍රිය කර සම්පූර්ණ ටෝකනය පිටපත් කරන්න.\n2. මෙම උපාංගයේ %2$s සක්‍රිය කර මුළු පෙළ වෙනුවට ඔබේ ටෝකනය යොදා %3$s තෝරන්න.\n\nසත්‍යාපනය අසාර්ථක නම් ඔබේ සම්බන්ධතාව පරීක්ෂා කර මුළු ටෝකනයම පිටපත් කළ බව තහවුරු කරගන්න. ඔබ තවමත් පිවිස නැති නම් ගිණුම් මෙනුවෙන් %4$s තෝරන්න.\n\nඔබේ ටෝකනය ඇති ඕනෑම අයෙකුට ඔබේ ගිණුමට ප්‍රවේශ විය හැක.</string>
     <string name="legacy_shuffle_desc">පැරණි අහඹු වාදන ක්‍රමය වත්මන් ගීතය මුලට දමා වාදනය කළ ගීත ද අහඹු ලෙස පෙළගස්වයි. ඉදිරියේදී වාදනය වන ගීත පමණක් අහඹු ලෙස පෙළගැස්වීමට මෙය අක්‍රිය කරන්න. ක්‍රම දෙකේදීම ස්වයංක්‍රීය මිශ්‍රණ හෝ නිර්දේශ ලෙස ලකුණු කළ අයිතමවල පිළිවෙළ නොවෙනස්ව පවතී.</string>
     <string name="upload_date">උඩුගත කළ දිනය</string>
     <string name="dislikes">අකමැත්ත දැක්වීම් (Return YouTube Dislike ඇස්තමේන්තුව)</string>
@@ -2673,8 +2673,8 @@
     <string name="replace_system_previous_with_like">පෙර එක වෙනුවට කැමතියි යොදන්න</string>
     <string name="replace_system_previous_with_like_desc">Android ප්‍රධාන මාධ්‍ය පාලකවලට “කැමතියි” එක් කරන්න. “පෙර එක” අමතර ක්‍රියා වෙත මාරු වන අතර ඇතැම් උපාංගවල එය සැඟවිය හැක.</string>
     <string name="cast_add_device_url">URL ලිපිනයෙන් උපාංගයක් එක් කරන්න</string>
-    <string name="cast_keep_app_open">බාධාවකින් තොරව විකාශනය කිරීමට Metrolist විවෘතව තබන්න.</string>
-    <string name="cast_background_expired">පසුබිම් විකාශනය අවසන් විය. නැවත සම්බන්ධ වී Metrolist විවෘතව තබන්න.</string>
+    <string name="cast_keep_app_open">බාධාවකින් තොරව විකාශනය කිරීමට Donnify විවෘතව තබන්න.</string>
+    <string name="cast_background_expired">පසුබිම් විකාශනය අවසන් විය. නැවත සම්බන්ධ වී Donnify විවෘතව තබන්න.</string>
     <string name="cast_listen_together_active">විකාශනයට පෙර එක්ව සවන් දීමෙන් ඉවත් වන්න.</string>
     <string name="cast_device_description_url">උපාංග විස්තරයේ URL ලිපිනය</string>
     <string name="cast_device_description_url_hint">විදැහුම්කරුගේ පෞද්ගලික IPv4 ලිපිනය සහිත HTTP උපාංග විස්තර URL ලිපිනය භාවිත කරන්න. ධාරක නාමවලට සහාය නොදක්වයි.</string>
@@ -2700,7 +2700,7 @@
     <string name="account_logout_message">මෙම උපාංගයේ ඔබේ YouTube Music ගිණුමෙන් ඔබ ඉවත් වනු ඇත. බාගත කළ සහ දේශීය අන්තර්ගතය දිගටම ලබාගත හැක.</string>
     <string name="account_downloading_nightly_update">Nightly යාවත්කාලීනය බාගනිමින්</string>
     <string name="account_nightly_update_available">නව Nightly නිකුතුවක් තිබේ</string>
-    <string name="webview_runtime_unavailable">කාවැද්දූ බ්‍රවුසරය ආරම්භ කළ නොහැකි විය. Microsoft Edge WebView2 Runtime ස්ථාපනය කර හෝ අලුත්වැඩියා කර Metrolist නැවත ආරම්භ කරන්න.</string>
+    <string name="webview_runtime_unavailable">කාවැද්දූ බ්‍රවුසරය ආරම්භ කළ නොහැකි විය. Microsoft Edge WebView2 Runtime ස්ථාපනය කර හෝ අලුත්වැඩියා කර Donnify නැවත ආරම්භ කරන්න.</string>
     <plurals name="spotify_import_skipped_playlists">
         <item quantity="one">ආයාත කළ හැකි ගීත නොතිබූ Spotify ධාවන ලැයිස්තු %1$dක් මඟ හැරියා.</item>
         <item quantity="other">ආයාත කළ හැකි ගීත නොතිබූ Spotify ධාවන ලැයිස්තු %1$dක් මඟ හැරියා.</item>
@@ -2795,7 +2795,7 @@
     <string name="youtube_request_failed">YouTube Music වෙතින් අන්තර්ගතය පූරණය කළ නොහැකි විය. යළි උත්සාහ කරන්න.</string>
     <string name="youtube_request_failed_http">YouTube Music හට ඉල්ලීම සම්පූර්ණ කළ නොහැකි විය (HTTP %1$d). පසුව යළි උත්සාහ කරන්න.</string>
     <string name="artist_about_title">පිළිබඳව</string>
-    <string name="settings_stop_on_close_summary">මෑත යෙදුම්වලින් Metrolist ඇද ඉවත් කළ විට වාදනය නවත්වන්න. Android TV හි යෙදුමෙන් පිටවන විටත් වාදනය තාවකාලිකව නවතී.</string>
+    <string name="settings_stop_on_close_summary">මෑත යෙදුම්වලින් Donnify ඇද ඉවත් කළ විට වාදනය නවත්වන්න. Android TV හි යෙදුමෙන් පිටවන විටත් වාදනය තාවකාලිකව නවතී.</string>
     <string name="settings_resume_prompt_summary">යෙදෙන්නේ යෙදුම වසන විට වාදනය සක්‍රියව තිබුණේ නම් පමණි</string>
     <string name="lyrics_share_square_image">හතරැස් රූපය</string>
     <string name="lyrics_share_story_image">කතාව සඳහා රූපය</string>
@@ -2804,7 +2804,7 @@
     <string name="discord_preview_edit_hint">සංස්කරණය කිරීමට පෙරදසුනේ පේළියක් තට්ටු කරන්න</string>
     <string name="discord_time_left">තව %1$sක් ඉතිරියි</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
-    <string name="wrapped">Metrolist Wrapped</string>
+    <string name="wrapped">Donnify Wrapped</string>
     <string name="wrapped_short">Wrapped</string>
     <string name="wrapped_cover_heading">ඔබ වාදන බොත්තම එබුවා.</string>
     <string name="wrapped_time_heading">අගනා ලෙස ගත කළ කාලය</string>
@@ -2843,8 +2843,8 @@
     <string name="car_lights_enable">මෝටර් රථ පහන් සක්‍රිය කරන්න</string>
     <string name="car_lights_enable_description">Bluetooth හරහා ඔබේ මෝටර් රථ පහන් වෙත තේමා වර්ණ යවන්න</string>
     <string name="car_lights_auto_connect">ස්වයංක්‍රීයව සම්බන්ධ වන්න</string>
-    <string name="car_lights_auto_connect_description">Metrolist ක්‍රියාත්මක වන විට පරාසය තුළ ඇති සුරැකි පහන්වලට සම්බන්ධ වන්න</string>
-    <string name="car_lights_auto_connect_description_legacy">Metrolist විවෘතව ඇති විට හෝ වාදනය කරන විට සම්බන්ධ වන්න. Android 10 සහ 11 පසුබිම් පරිලෝකන සීමා කරයි.</string>
+    <string name="car_lights_auto_connect_description">Donnify ක්‍රියාත්මක වන විට පරාසය තුළ ඇති සුරැකි පහන්වලට සම්බන්ධ වන්න</string>
+    <string name="car_lights_auto_connect_description_legacy">Donnify විවෘතව ඇති විට හෝ වාදනය කරන විට සම්බන්ධ වන්න. Android 10 සහ 11 පසුබිම් පරිලෝකන සීමා කරයි.</string>
     <string name="car_lights_zone_all">පහන් වර්ණය</string>
     <string name="car_lights_status">තත්ත්වය</string>
     <string name="car_lights_status_off">සම්බන්ධ වී නැත</string>
@@ -2879,7 +2879,7 @@
     <string name="car_lights_vivid_description">LED මත ළා තේමා වර්ණවල සන්තෘප්තිය වැඩි කරන්න</string>
     <string name="car_lights_send_now">දැන් වර්ණ යවන්න</string>
     <string name="car_lights_send_now_description">වත්මන් තේමා වර්ණ නැවත යවන්න</string>
-    <string name="linux_audio_legacy_fallback">Metrolist Linux හි ශ්‍රව්‍ය සඳහා PipeWire භාවිත කරයි. PipeWire නොමැති බැවින් වාදනය සඳහා පැරණි ශ්‍රව්‍ය ප්‍රතිදානය භාවිත වේ. PulseAudio පරිශීලකයන්ට දිගටම සවන් දීමට හෝ PipeWire වෙත මාරු වීමට හැක.</string>
+    <string name="linux_audio_legacy_fallback">Donnify Linux හි ශ්‍රව්‍ය සඳහා PipeWire භාවිත කරයි. PipeWire නොමැති බැවින් වාදනය සඳහා පැරණි ශ්‍රව්‍ය ප්‍රතිදානය භාවිත වේ. PulseAudio පරිශීලකයන්ට දිගටම සවන් දීමට හෝ PipeWire වෙත මාරු වීමට හැක.</string>
     <plurals name="import_playlists_notice">
         <item quantity="one">ධාවන ලැයිස්තු %2$dකින් %1$s ආයාත කරමින්. ආයාත කිරීම පසුබිමේ සිදු වන අතර අවසන් වූ විට ඔබට දැනුම් දෙනු ඇත.</item>
         <item quantity="other">ධාවන ලැයිස්තු %2$dකින් %1$s ආයාත කරමින්. ආයාත කිරීම පසුබිමේ සිදු වන අතර අවසන් වූ විට ඔබට දැනුම් දෙනු ඇත.</item>

@@ -239,7 +239,7 @@
     <string name="about">Über</string>
     <string name="credits_android_lead">Leitender Android-Entwickler</string>
     <string name="credits_desktop_lead">Leitender Desktop-Entwickler</string>
-    <string name="credits_creator">Ersteller von Metrolist</string>
+    <string name="credits_creator">Ersteller von Donnify</string>
     <string name="credits_android_developer">Android-Entwickler</string>
     <string name="credits_desktop_developer">Desktop-Entwickler</string>
     <string name="credits_macos_developer">macOS-Entwickler</string>
@@ -251,20 +251,20 @@
     <string name="open_github_profile">GitHub-Profil öffnen</string>
     <string name="sponsor_developer">Entwickler unterstützen</string>
     <string name="credits_license_name">Lizenz</string>
-    <string name="credits_license_desc">Metrolist ist unter GPL-3.0 lizenziert</string>
+    <string name="credits_license_desc">Donnify ist unter GPL-3.0 lizenziert</string>
     <string name="devmode_already_active" translatable="true">Entwicklermodus ist bereits aktiv</string>
     <string name="discord_enable_rich_presence">Discord Rich Presence</string>
-    <string name="discord_listen_to_metrolist">Hören mit Metrolist</string>
+    <string name="discord_listen_to_metrolist">Hören mit Donnify</string>
     <string name="discord_login_description">Verbinde deinen Discord-Account</string>
     <string name="discord_rich_presence">Rich Presence</string>
     <string name="discord_state">Status</string>
     <string name="discord_button1_text_default">Auf YouTube Music hören</string>
-    <string name="discord_button2_text_default">Metrolist besuchen</string>
+    <string name="discord_button2_text_default">Donnify besuchen</string>
     <string name="discord_status_authorizing">Autorisieren…</string>
     <string name="discord_status_not_initialized">Nicht initialisiert</string>
     <string name="discord_status_authorized">Autorisiert</string>
     <string name="discord_error_denied">Autorisierung von Discord abgelehnt.</string>
-    <string name="discord_error_connection_failed">Konnte nicht mit Discord verbunden werden. Metrolist wird es automatisch erneut versuchen.</string>
+    <string name="discord_error_connection_failed">Konnte nicht mit Discord verbunden werden. Donnify wird es automatisch erneut versuchen.</string>
     <string name="discord_error_no_browser">Keine App verfügbar, um die Discord-Autorisierung zu öffnen.</string>
     <string name="discord_error_token_exchange_failed">Token-Austausch fehlgeschlagen. Versuche es erneut.</string>
     <string name="discord_error_token_refresh_failed">Token-Aktualisierung fehlgeschlagen. Erneut anmelden.</string>
@@ -291,11 +291,11 @@
     <string name="settings_privacy_description">Verlauf, Screenshot-Beschränkung</string>
     <string name="settings_storage_data">Speicher &amp; Daten</string>
     <string name="settings_backup_restore_description">Deine Mediathek sichern oder aus anderen Apps importieren</string>
-    <string name="settings_application_about">Applikation &amp; Über Metrolist</string>
+    <string name="settings_application_about">Applikation &amp; Über Donnify</string>
     <string name="settings_open_supported_links_title">Öffne unterstützte Links</string>
     <string name="settings_updates_title">Updates</string>
     <string name="settings_updates_available_description">Ein neues Metrolist-Update ist verfügbar</string>
-    <string name="settings_about_title">Über Metrolist</string>
+    <string name="settings_about_title">Über Donnify</string>
     <string name="settings_search_placeholder">Einstellungen suchen</string>
     <string name="settings_search_no_results">Keine Einstellungen gefunden</string>
     <string name="settings_search_no_results_desc">Keine Ergebnisse für %1$s</string>
@@ -320,7 +320,7 @@
     <string name="app_icon_original">Original</string>
     <string name="app_icon_static">Static</string>
     <string name="app_font_choose">Schriftartdatei auswählen</string>
-    <string name="app_font_picker_desc">Wähle eine TTF- oder OTF-Datei aus. Metrolist kopiert sie in den privaten App-Speicher.</string>
+    <string name="app_font_picker_desc">Wähle eine TTF- oder OTF-Datei aus. Donnify kopiert sie in den privaten App-Speicher.</string>
     <string name="app_font_system">System-Standard</string>
     <string name="app_font_applied">%1$s wird verwendet</string>
     <string name="app_font_invalid">Diese Schriftart kann nicht verwendet werden. Wähle eine gültige TTF- oder OTF-Datei, die kleiner als 20 MB ist.</string>
@@ -437,7 +437,7 @@
     <string name="backup_restore_title">Sichern &amp; Importieren</string>
     <string name="spotify_sign_in">Bei Spotify anmelden</string>
     <string name="spotify_sign_in_again">Erneut anmelden</string>
-    <string name="spotify_choose_playlists_supporting">Wähle die Playlists aus, die du in Metrolist importieren möchtest.</string>
+    <string name="spotify_choose_playlists_supporting">Wähle die Playlists aus, die du in Donnify importieren möchtest.</string>
     <plurals name="spotify_selected_playlist_count">
         <item quantity="one">%1$d Playlist ausgewählt</item>
         <item quantity="other">%1$d Playlists ausgewählt</item>
@@ -489,7 +489,7 @@
     <string name="listenbrainz_now_playing_description">Aktuell wiedergegebenen Song auf ListenBrainz anzeigen</string>
     <string name="listenbrainz_connect_title">ListenBrainz verbinden</string>
     <string name="listenbrainz_user_token">Benutzer-Token</string>
-    <string name="restore_database_incompatible">Dieses Backup nutzt Datenbankversion %1$d, die App unterstützt jedoch maximal Version %2$d. Bitte aktualisiere Metrolist und versuche es erneut.</string>
+    <string name="restore_database_incompatible">Dieses Backup nutzt Datenbankversion %1$d, die App unterstützt jedoch maximal Version %2$d. Bitte aktualisiere Donnify und versuche es erneut.</string>
     <string name="restore_failed_detail">Backup konnte im Schritt %1$s nicht wiederhergestellt werden.\n\nGrund: %2$s</string>
     <string name="restore_error_unknown">Keine weiteren Details verfügbar.</string>
     <string name="restore_stage_reading_backup">Lesen der Backup-Datei</string>
@@ -558,7 +558,7 @@
     <string name="updates_title">App-Update</string>
     <string name="updates_check">Nach Updates suchen</string>
     <string name="updates_checking">Suche nach Updates…</string>
-    <string name="updates_no_updates">Metrolist ist auf der neuesten Version</string>
+    <string name="updates_no_updates">Donnify ist auf der neuesten Version</string>
     <string name="updates_error">Suche nach Updates fehlgeschlagen</string>
     <string name="updates_status_current">Auf Metrolist-Version %1$s aktualisiert</string>
     <string name="updates_auto_check">Automatisch nach Updates suchen</string>
@@ -599,7 +599,7 @@
     <string name="device_connect_account_mismatch">Anderer Account</string>
     <string name="device_connect_permission_needed">Zugriff auf das lokale Netzwerk ist erforderlich, um Geräte zu finden und sich zu verbinden.</string>
     <string name="device_connect_grant_permission">Berechtigung gewähren</string>
-    <string name="side_menu_welcome">Willkommen bei Metrolist</string>
+    <string name="side_menu_welcome">Willkommen bei Donnify</string>
     <string name="action_cannot_be_undone">Diese Aktion kann nicht rückgängig gemacht werden.</string>
     <string name="add">Hinzufügen</string>
     <string name="add_a_song">Einen Song hinzufügen</string>
@@ -1088,7 +1088,7 @@
     <string name="play_pause">Abspielen/Pause</string>
     <string name="next">Nächster Song</string>
     <string name="not_playing">Kein Song wird abgespielt</string>
-    <string name="tap_to_play">Tippen, um Metrolist zu öffnen</string>
+    <string name="tap_to_play">Tippen, um Donnify zu öffnen</string>
     <string name="widget_description">Musik-Player-Widget mit Wiedergabesteuerung</string>
     <string name="turntable_widget_description">Kreisförmiges Cover-Widget mit Wiedergabesteuerung</string>
     <string name="widget_music_player">Musik-Player</string>
@@ -1163,7 +1163,7 @@
     <string name="onboarding_migration_description">Wir haben eine eigenständige Metrolist-Datenbank gefunden. Migriere Playlists, Verlauf, Likes und Mediatheksdaten direkt in dieser Datenbank. Falls die Migration fehlschlägt, kannst du die ursprüngliche Datenbank wiederherstellen.</string>
     <string name="onboarding_migration_complete_title">Dein Konto wurde migriert</string>
     <string name="onboarding_migration_complete_description">Dein Konto, Playlists, Verlauf, Likes und Mediatheksdaten sind in dieser Metrolist-Version verfügbar.</string>
-    <string name="onboarding_crash_reports_title">Hilf, Metrolist zu verbessern</string>
+    <string name="onboarding_crash_reports_title">Hilf, Donnify zu verbessern</string>
     <string name="onboarding_crash_reports_description">Teile freiwillig Diagnosedaten über Sentry, damit wir Probleme finden und beheben können. Du kannst das jederzeit in den Einstellungen ändern.</string>
     <string name="onboarding_notifications_title">Benachrichtigungen erlauben</string>
     <string name="onboarding_notifications_description">Schalte Benachrichtigungen für die Wiedergabe und Downloads ein.</string>
@@ -1180,7 +1180,7 @@
     <string name="onboarding_finish_description">Die Einrichtung ist abgeschlossen. Höre gleich Musik oder übertrage zuerst dein Konto und deine Daten.</string>
     <string name="finish">Abschließen</string>
     <string name="onboarding_restore_backup">Von Backup wiederherstellen</string>
-    <string name="onboarding_settings_hint">Öffne die Einstellungen im Menü oben rechts, um Metrolist anzupassen.</string>
+    <string name="onboarding_settings_hint">Öffne die Einstellungen im Menü oben rechts, um Donnify anzupassen.</string>
     <string name="onboarding_no_saved_accounts">Es wurden keine verknüpften Konten gefunden.</string>
     <string name="onboarding_account_picture">Profilbild von %1$s</string>
     <string name="migrated">Migriert</string>
@@ -1327,7 +1327,7 @@
     <string name="menu_keyboard_shortcuts">Tastenkürzel</string>
     <string name="menu_application_logs">App-Protokolle</string>
     <string name="menu_report_issue">Ein Problem melden…</string>
-    <string name="menu_about_metrolist">Über Metrolist</string>
+    <string name="menu_about_metrolist">Über Donnify</string>
     <string name="menu_song">Song</string>
     <string name="menu_stop">Stopp</string>
     <string name="menu_go_to_current_song">Zum aktuellen Song</string>
@@ -1502,7 +1502,7 @@
     <string name="backup_created">Sicherung erstellt</string>
     <string name="backup_failed">Sicherung fehlgeschlagen: %1$s</string>
     <string name="could_not_open_file_picker">Konnte die Dateiauswahl nicht öffnen: %1$s</string>
-    <string name="restore_replaces_data">Dies ersetzt deine aktuellen Einstellungen, Zugangsdaten, Konten und Mediathekdaten. Metrolist startet automatisch neu.</string>
+    <string name="restore_replaces_data">Dies ersetzt deine aktuellen Einstellungen, Zugangsdaten, Konten und Mediathekdaten. Donnify startet automatisch neu.</string>
     <string name="create_backup_countdown">Sicherung erstellen (%1$d)</string>
     <string name="listen_together_how_it_works">Wie es funktioniert</string>
     <string name="listen_together_how_it_works_body">Höre synchron mit Freunden Musik. Der Host steuert die Wiedergabe und die Gäste hören automatisch dasselbe.</string>
@@ -1565,7 +1565,7 @@
     <string name="tray_show_window">Fenster anzeigen</string>
     <string name="tray_show_miniplayer">Mini-Player anzeigen</string>
     <string name="tray_settings">Einstellungen</string>
-    <string name="tray_quit_metrolist">Metrolist beenden</string>
+    <string name="tray_quit_metrolist">Donnify beenden</string>
     <string name="sign_in_discord">Bei Discord anmelden</string>
     <string name="discord_sign_in_unavailable">Discord-Anmeldung nicht verfügbar</string>
     <string name="sign_in_youtube_music">Bei YouTube Music anmelden</string>
@@ -1692,7 +1692,7 @@
     <string name="import_error_no_library_matches">Es konnten keine Songs mit der Mediathek abgeglichen werden</string>
     <string name="import_error_generic">Import fehlgeschlagen</string>
     <string name="import_source_youtube_music">YouTube Music</string>
-    <string name="startup_error_title">Fehler beim Start von Metrolist</string>
+    <string name="startup_error_title">Fehler beim Start von Donnify</string>
     <string name="video_viewer">Videoansicht</string>
     <string name="subtitles">Untertitel</string>
     <string name="open_miniplayer">Mini-Player öffnen</string>
@@ -1796,7 +1796,7 @@
     <string name="available_devices">Verfügbare Geräte</string>
     <string name="no_device_connected">Kein Gerät verbunden</string>
     <string name="no_device_found">Kein Gerät gefunden</string>
-    <string name="no_compatible_devices">Kein mit Google Cast, FCast, DLNA oder Metrolist kompatibles Gerät gefunden.</string>
+    <string name="no_compatible_devices">Kein mit Google Cast, FCast, DLNA oder Donnify kompatibles Gerät gefunden.</string>
     <string name="show_player_cast_button">Cast-Schaltfläche</string>
     <string name="show_player_video_button">Audio-/Videoauswahl</string>
     <string name="onboarding_language_lyrics_description">Wähle die Sprache der App und wie Liedtexte angezeigt werden.</string>
@@ -1916,7 +1916,7 @@
     <string name="no_match_found">Keine Übereinstimmung gefunden</string>
     <string name="recognition_error">Erkennungsfehler</string>
     <string name="try_again">Erneut versuchen</string>
-    <string name="play_on_app">In Metrolist wiedergeben</string>
+    <string name="play_on_app">In Donnify wiedergeben</string>
     <string name="re_listen">Erneut anhören</string>
     <string name="stands_with_palestine">Dieses Projekt steht an der Seite Palästinas</string>
     <string name="mini_player_subscribe_artist">Künstler abonnieren</string>
@@ -2010,7 +2010,7 @@
     <string name="onboarding_continue_without_migration">Mit einer leeren Mediathek fortfahren</string>
     <string name="onboarding_migration_recovery_description">Du kannst es erneut versuchen oder mit einer leeren Mediathek fortfahren. Eine Wiederherstellungskopie deiner ursprünglichen Datenbank bleibt auf diesem Gerät. Nach der Einrichtung kannst du ein Backup wiederherstellen.</string>
     <string name="onboarding_migration_failed">Deine Mediathek konnte nicht vorbereitet werden. Deine ursprünglichen Daten wurden erhalten.</string>
-    <string name="onboarding_library_migrated_description">Deine Playlists, dein Verlauf, deine Likes und deine Mediathekdaten sind in dieser Version von Metrolist verfügbar.</string>
+    <string name="onboarding_library_migrated_description">Deine Playlists, dein Verlauf, deine Likes und deine Mediathekdaten sind in dieser Version von Donnify verfügbar.</string>
     <string name="onboarding_notifications_denied">Benachrichtigungen sind deaktiviert. Du kannst sie später in den Android-App-Einstellungen aktivieren oder mit „Nein“ fortfahren.</string>
     <string name="mini_player_video_prerequisite">Aktiviere zuerst „Musikvideos abspielen“ in den Wiedergabeeinstellungen</string>
     <string name="download_folder_access_failed">Der Zugriff auf diesen Ordner konnte nicht dauerhaft gespeichert werden. Wähle einen Ordner mit Lese- und Schreibzugriff.</string>
@@ -2035,9 +2035,9 @@
     <string name="updates_notification_settings">Android-Benachrichtigungseinstellungen</string>
     <string name="widget_recognizer_open_result">Erkannten Song öffnen</string>
     <string name="statistics_load_failed">Statistiken konnten nicht aktualisiert werden. Versuche es erneut.</string>
-    <string name="desktop_platform_unsupported">Dieses Betriebssystem wird von Metrolist nicht unterstützt. Verwende Windows 10 oder neuer, macOS oder eine andere Linux-Distribution als Omarchy.</string>
+    <string name="desktop_platform_unsupported">Dieses Betriebssystem wird von Donnify nicht unterstützt. Verwende Windows 10 oder neuer, macOS oder eine andere Linux-Distribution als Omarchy.</string>
     <string name="shortcut_toggle_expanded">Erweiterten Player ein-/ausblenden</string>
-    <string name="desktop_display_unavailable">Metrolist konnte keine Verbindung zum X-Display dieser Sitzung herstellen. Starte die App aus deiner Desktopsitzung mit gesetzter DISPLAY-Variable.</string>
+    <string name="desktop_display_unavailable">Donnify konnte keine Verbindung zum X-Display dieser Sitzung herstellen. Starte die App aus deiner Desktopsitzung mit gesetzter DISPLAY-Variable.</string>
     <string name="webkit_install_hint">Die integrierte Anmeldung benötigt WebKitGTK 4.1 (%1$s). Installiere es mit der Paketverwaltung deines Systems.</string>
     <string name="webkit_install_command">Installiere es mit:\n%1$s</string>
     <string name="webkit_appimage_hint">Auch AppImage-Versionen nutzen für die Anmeldung die WebKitGTK-Bibliotheken des Systems.</string>
@@ -2050,7 +2050,7 @@
     <string name="video_stats_latency_value">%1$s ms</string>
     <string name="video_stats_media_stream_value">%1$s / %2$s MB (%3$s%)</string>
     <string name="video_stats_position_volume_value">%1$s | Lautstärke: %2$s</string>
-    <string name="download_folder_unavailable">Dieser Ordner konnte nicht verwendet werden. Wähle einen beschreibbaren Ordner, auf den Metrolist laut System- oder Sandbox-Berechtigungen zugreifen darf.</string>
+    <string name="download_folder_unavailable">Dieser Ordner konnte nicht verwendet werden. Wähle einen beschreibbaren Ordner, auf den Donnify laut System- oder Sandbox-Berechtigungen zugreifen darf.</string>
     <string name="window_maximize">Maximieren</string>
     <string name="window_restore">Fenster wiederherstellen</string>
     <string name="equalizer_stream_unavailable">Equalizer und Vorverstärker sind für diesen Stream nicht verfügbar. Änderungen werden beim Abspielen eines unterstützten Songs angewendet.</string>
@@ -2064,7 +2064,7 @@
     <string name="queue_youtube_history_paused_desc">Aktiviere den Hörverlauf wieder, um Wiedergaben offline zur späteren Übertragung zu speichern</string>
     <string name="search_online_failed">Die Onlinesuche ist fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.</string>
     <string name="search_load_more_failed">Weitere Ergebnisse konnten nicht geladen werden.</string>
-    <string name="discord_error_gateway_configuration">Discord hat die Verbindungskonfiguration abgelehnt. Aktualisiere Metrolist, bevor du es erneut versuchst.</string>
+    <string name="discord_error_gateway_configuration">Discord hat die Verbindungskonfiguration abgelehnt. Aktualisiere Donnify, bevor du es erneut versuchst.</string>
     <string name="discord_preview_buttons_adjusted">Discord kürzt lange Schaltflächenbeschriftungen und lässt Schaltflächen mit zu langen Links weg. Diese Vorschau zeigt die Schaltflächen, die gesendet werden.</string>
     <string name="discord_presence_status_warning">Rich Presence sendet bei Aktivierung den Status „Online“ an Discord. Das kann „Unsichtbar“ oder „Nicht stören“ überschreiben, auch nach dem Wiedergabestopp.</string>
     <string name="discord_refresh_queued">Aktualisierung des Aktivitätsstatus vorgemerkt.</string>
@@ -2099,8 +2099,8 @@
     <string name="theme_color_rose">Rosa</string>
     <string name="theme_color_red">Rot</string>
     <string name="theme_color_gold">Gold</string>
-    <string name="backup_unsupported_format">Dieses Backup-Format wird von dieser Version von Metrolist nicht unterstützt.</string>
-    <string name="backup_unsupported_database">Die Datenbankversion dieses Backups wird von dieser Version von Metrolist nicht unterstützt.</string>
+    <string name="backup_unsupported_format">Dieses Backup-Format wird von dieser Version von Donnify nicht unterstützt.</string>
+    <string name="backup_unsupported_database">Die Datenbankversion dieses Backups wird von dieser Version von Donnify nicht unterstützt.</string>
     <string name="backup_too_large">Das Backup überschreitet die zulässige Größe oder Anzahl an Einträgen.</string>
     <string name="backup_invalid_data">Das Backup konnte nicht gelesen oder überprüft werden. Es ist möglicherweise beschädigt oder enthält nicht unterstützte Daten.</string>
     <string name="search_history_removal_failed">Der Suchverlauf des Kontos konnte nicht gelöscht werden. Versuche es erneut, sobald eine Verbindung besteht.</string>
@@ -2320,7 +2320,7 @@
     <string name="settings_appearance_overview">Design, Schriftarten und Darstellung des Players</string>
     <string name="settings_android_auto_overview">Playlists fürs Auto und Ziel für schnelles Hinzufügen</string>
     <string name="settings_about_overview">Mitwirkende, Community-Links und Lizenzen</string>
-    <string name="settings_supported_links_overview">Wähle, welche YouTube-Links Metrolist öffnet</string>
+    <string name="settings_supported_links_overview">Wähle, welche YouTube-Links Donnify öffnet</string>
     <string name="settings_equalizer_overview">Klangvorgaben, Frequenzbänder und Profile</string>
     <string name="settings_fonts_overview">Schriftarten auswählen und importieren</string>
     <string name="settings_artwork_overview">Animierte Cover, Bildquellen und Videoqualität</string>
@@ -2336,7 +2336,7 @@
     <string name="settings_listen_together_overview">Server, Beitrittsanfragen und Songvorschläge</string>
     <string name="settings_device_connect_overview">Geräte in der Nähe, Kopplung und Fernwiedergabe</string>
     <string name="settings_release_overview">Versionshinweise und Installationsoptionen</string>
-    <string name="settings_notification_access_summary">Wähle, welche Benachrichtigungen Android für Metrolist zulässt</string>
+    <string name="settings_notification_access_summary">Wähle, welche Benachrichtigungen Android für Donnify zulässt</string>
     <string name="settings_crash_reports_summary">Lies und teile gespeicherte Absturzberichte</string>
     <string name="settings_content_language_summary">Sprache für Suche und Empfehlungen in YouTube Music</string>
     <string name="settings_content_country_summary">Region für Charts und Empfehlungen in YouTube Music</string>
@@ -2356,7 +2356,7 @@
     <string name="settings_canvas_playback_summary">Spiele kurze Clips oder das ganze Musikvideo hinter dem Player ab</string>
     <string name="settings_normalization_summary">Gleiche die Lautstärke zwischen Songs an, um große Unterschiede zu vermeiden</string>
     <string name="settings_loudness_target_summary">Lege die Ziellautheit bei aktivierter Audionormalisierung fest</string>
-    <string name="settings_stop_on_close_summary">Stoppe die Wiedergabe, wenn du Metrolist aus der Übersicht der zuletzt verwendeten Apps wischst. Auf Android TV pausiert die Wiedergabe auch, wenn du die App verlässt.</string>
+    <string name="settings_stop_on_close_summary">Stoppe die Wiedergabe, wenn du Donnify aus der Übersicht der zuletzt verwendeten Apps wischst. Auf Android TV pausiert die Wiedergabe auch, wenn du die App verlässt.</string>
     <string name="settings_screen_awake_summary">Wähle, ob Player oder Lyrics den Bildschirm eingeschaltet lassen</string>
     <string name="settings_translation_mode_summary">Übersetze Wörter oder übertrage ihre Aussprache in die Zielschrift</string>
     <string name="settings_translation_provider_summary">Wähle den Dienst, der Lyrics übersetzt</string>
@@ -2506,7 +2506,7 @@
     <string name="sync_playlist">Playlist synchronisieren</string>
     <string name="auto_download_saved_collections">Gespeicherte Alben und Playlisten automatisch herunterladen</string>
     <string name="support_prompt_title">Gefällt dir die App?</string>
-    <string name="support_prompt_message">Unterstütze die Entwickler von Metrolist bei der Weiterentwicklung der App. Tippe auf einen Namen, um die jeweilige Unterstützungsseite zu öffnen.</string>
+    <string name="support_prompt_message">Unterstütze die Entwickler von Donnify bei der Weiterentwicklung der App. Tippe auf einen Namen, um die jeweilige Unterstützungsseite zu öffnen.</string>
     <string name="support_prompt_never_show">Nie mehr anzeigen</string>
     <string name="devtools_playback_log_title">Anwendungsereignisprotokoll</string>
     <string name="devtools_playback_log_count">%1$d Ereignisse erfasst</string>
@@ -2519,7 +2519,7 @@
     <string name="automatic_backup_daily">Täglich</string>
     <string name="automatic_backup_weekly">Wöchentlich</string>
     <string name="automatic_backup_monthly">Monatlich</string>
-    <string name="automatic_backup_location">Backups werden auf diesem Gerät gespeichert. Mobile Betriebssysteme können deren Ausführung verzögern. Desktop-Backups werden ausgeführt, solange Metrolist geöffnet ist.</string>
+    <string name="automatic_backup_location">Backups werden auf diesem Gerät gespeichert. Mobile Betriebssysteme können deren Ausführung verzögern. Desktop-Backups werden ausgeführt, solange Donnify geöffnet ist.</string>
     <string name="automatic_backup_restore">Eine automatische Sicherung wiederherstellen</string>
     <string name="automatic_backup_restore_empty">Es stehen keine automatischen Sicherungen zur Verfügung.</string>
     <string name="automatic_backup_restore_desc">Wähle eine gespeicherte automatische Sicherung aus, die du wiederherstellen möchtest.</string>
@@ -2541,8 +2541,8 @@
     <string name="listen_together_custom_server_name">Benutzerdefinierter Server</string>
     <string name="listen_together_custom_server_maintainer">Benutzer</string>
     <string name="listen_together_edit_server">Server-Details bearbeiten</string>
-    <string name="account_keyring_required">Metrolist benötigt Zugriff auf deinen Systemschlüsselbund, um dein Konto wiederherzustellen. Entsperre den Schlüsselbund. Metrolist versucht es automatisch erneut.</string>
-    <string name="account_linux_keyring_required">Metrolist benötigt einen Systemschlüsselbund, um dein Konto wiederherzustellen. Installiere „libsecret-tools“ oder das Paket deiner Distribution, das „secret-tool“ bereitstellt. Stelle sicher, dass dein Schlüsselbund aktiv und entsperrt ist. Metrolist versucht es automatisch erneut.</string>
+    <string name="account_keyring_required">Donnify benötigt Zugriff auf deinen Systemschlüsselbund, um dein Konto wiederherzustellen. Entsperre den Schlüsselbund. Donnify versucht es automatisch erneut.</string>
+    <string name="account_linux_keyring_required">Donnify benötigt einen Systemschlüsselbund, um dein Konto wiederherzustellen. Installiere „libsecret-tools“ oder das Paket deiner Distribution, das „secret-tool“ bereitstellt. Stelle sicher, dass dein Schlüsselbund aktiv und entsperrt ist. Donnify versucht es automatisch erneut.</string>
     <string name="account_nightly_update_available">Neuer Nightly-Build verfügbar</string>
     <string name="spotify_import_create_new_local_playlist">Neue lokale Playlist erstellen</string>
     <string name="switch_to_audio">Zu Audio wechseln</string>
@@ -2554,7 +2554,7 @@
     <string name="lastfm_session_expired_description">Deine Last.fm-Anmeldung ist nicht mehr gültig. Deine Wiedergaben werden gespeichert und nach der Anmeldung übermittelt.</string>
     <string name="window_title_now_playing">%1$s • %2$s</string>
     <string name="desktop_minimize_to_tray">In den Infobereich minimieren</string>
-    <string name="desktop_minimize_to_tray_desc">Wenn du das Fenster schließt, wird Metrolist in den Infobereich minimiert.</string>
+    <string name="desktop_minimize_to_tray_desc">Wenn du das Fenster schließt, wird Donnify in den Infobereich minimiert.</string>
     <string name="desktop_tray_toggle_on_click">Bei Klick auf das Symbol im Infobereich ein- oder ausblenden</string>
     <string name="desktop_tray_toggle_on_click_desc">Ein Linksklick auf das Symbol im Infobereich öffnet oder schließt das Metrolist-Fenster</string>
     <string name="desktop_tray_toggle_on_click_desc_mac">Ein Rechtsklick auf das Symbol im Infobereich öffnet oder schließt das Metrolist-Fenster</string>
@@ -2562,7 +2562,7 @@
     <string name="share_song_to_story">In Story teilen</string>
     <string name="widget_expressive_player">Ausdrucksstarker Player</string>
     <string name="tray_hide_miniplayer">Miniplayer ausblenden</string>
-    <string name="discord_continue_in_browser">Setze die Discord-Anmeldung im Browser fort. Kehre danach zu Metrolist zurück.</string>
+    <string name="discord_continue_in_browser">Setze die Discord-Anmeldung im Browser fort. Kehre danach zu Donnify zurück.</string>
     <string name="discord_open_browser_again">Wieder öffnen</string>
     <string name="discord_browser_open_failed">Der Browser konnte nicht geöffnet werden. Versuche erneut, ihn zu öffnen.</string>
     <string name="channel_switch_recovery_hint">Deine YouTube-Kanäle konnten nicht geladen werden. Melde dich erneut an, um deine Sitzung zu aktualisieren, und wähle dann einen Kanal aus.</string>
@@ -2574,7 +2574,7 @@
     <string name="density_extra_large">Extra groß (150%)</string>
     <string name="application_failure_log_raw_description">Hier werden Wiedergabevorgänge und Anwendungsfehler protokolliert. UI-Ereignisse werden dabei nicht berücksichtigt.</string>
     <string name="application_failure_log_raw_empty">Es wurden noch keine Ereignisse erfasst.</string>
-    <string name="desktop_omarchy_unsupported">Metrolist läuft nicht unter Omarchy. Verwende eine andere Linux-Distribution, Windows 10 oder neuer oder macOS.</string>
+    <string name="desktop_omarchy_unsupported">Donnify läuft nicht unter Omarchy. Verwende eine andere Linux-Distribution, Windows 10 oder neuer oder macOS.</string>
     <string name="learn_more">Mehr erfahren</string>
     <string name="youtube_sync_failed">Synchronisierung mit YouTube Music fehlgeschlagen. Prüfe deine Verbindung oder melde dich erneut an.</string>
     <string name="playlist_picker_library_order">Reihenfolge in der Mediathek</string>
@@ -2595,7 +2595,7 @@
     <string name="ai_setup_description">Erstelle ein OpenRouter-Konto, melde dich an und wähle ein kostenloses Modell aus.</string>
     <string name="ai_setup_step">Schritt %1$d von %2$d</string>
     <string name="ai_setup_account">Erstelle ein OpenRouter-Konto</string>
-    <string name="ai_setup_account_description">OpenRouter verbindet Metrolist mit KI-Modellen, die Liedtexte übersetzen.</string>
+    <string name="ai_setup_account_description">OpenRouter verbindet Donnify mit KI-Modellen, die Liedtexte übersetzen.</string>
     <string name="ai_setup_create_account">Konto erstellen</string>
     <string name="ai_setup_view_limits">Aktuelle Limits prüfen</string>
     <string name="ai_setup_browser_failed">Der Browser konnte nicht geöffnet werden. Versuche es erneut.</string>
@@ -2660,7 +2660,7 @@
     <string name="hide_playlist_recommendations">Playlist-Empfehlungen ausblenden</string>
     <string name="hide_playlist_recommendations_desc">Empfohlene Songs unterhalb der Playlists ausblenden</string>
     <string name="lyrics_share_story_image">Story-Bild</string>
-    <string name="wrapped">Metrolist Jahresrückblick</string>
+    <string name="wrapped">Donnify Jahresrückblick</string>
     <string name="dislikes">Dislikes (geschätzt durch Return YouTube Dislike)</string>
     <string name="legacy_recovery_export_success">Alte Mediathek exportiert</string>
     <string name="legacy_recovery_export_failed">Alte Mediathek konnte nicht exportiert werden</string>
@@ -2671,7 +2671,7 @@
     <string name="listenbrainz_server_url">Server-URL</string>
     <string name="listenbrainz_server_url_description">Für ListenBrainz leer lassen. Für einen kompatiblen Server, wie etwa Koito, gib dessen API-Adresse ein.</string>
     <string name="listenbrainz_invalid_server_url">Gib eine http- oder https-Adresse ein</string>
-    <string name="playlist_cover_local">Nur in Metrolist</string>
+    <string name="playlist_cover_local">Nur in Donnify</string>
     <string name="playlist_cover_local_description">Ändere das Titelbild auf diesem Gerät, ohne YouTube Music zu verändern.</string>
     <string name="playlist_cover_youtube">Mit YouTube Music synchronisieren</string>
     <string name="car_lights_zone_all">Lichtfarbe</string>
@@ -2687,7 +2687,7 @@
     <string name="car_lights_zones_section">Zonen</string>
     <string name="car_lights_zone_central">Mittelkonsole</string>
     <string name="car_lights_zone_doors">Türen</string>
-    <string name="webview_runtime_unavailable">Der integrierte Browser konnte nicht gestartet werden. Installiere oder repariere Microsoft Edge WebView2 Runtime und starte Metrolist anschließend neu.</string>
+    <string name="webview_runtime_unavailable">Der integrierte Browser konnte nicht gestartet werden. Installiere oder repariere Microsoft Edge WebView2 Runtime und starte Donnify anschließend neu.</string>
     <string name="metroeq_preset_loudness">Lautstärke</string>
     <string name="slider_standard_buffered">Standard mit Puffer</string>
     <string name="lyrics_active_line_above_artwork">Songtext über dem Cover</string>
@@ -2703,10 +2703,10 @@
     <string name="car_lights_searching">Wird gesucht…</string>
     <string name="car_lights_disconnect">Trennen</string>
     <string name="view_artists">Künstler anzeigen</string>
-    <string name="updates_installing_prompt_description">Bestätige die Update-Anfrage von Android, falls sie erscheint. Metrolist wird kurz geschlossen, während Android das Update installiert.</string>
+    <string name="updates_installing_prompt_description">Bestätige die Update-Anfrage von Android, falls sie erscheint. Donnify wird kurz geschlossen, während Android das Update installiert.</string>
     <string name="updates_install_prompt_notification_text">Tippe hier, um die Update-Anfrage von Android zu bestätigen</string>
     <string name="updates_install_failed_title">Das Update konnte nicht installiert werden</string>
-    <string name="updates_install_failed_notification_title">Die Aktualisierung von Metrolist ist fehlgeschlagen</string>
+    <string name="updates_install_failed_notification_title">Die Aktualisierung von Donnify ist fehlgeschlagen</string>
     <string name="updates_install_failed_notification_text">Tippe hier, um die Update-Details anzuzeigen und es erneut zu versuchen</string>
     <string name="updates_install_status_blocked">Die Installation wurde durch die Sicherheitseinstellungen des Systems oder Geräts blockiert.</string>
     <string name="updates_install_status_conflict">Das heruntergeladene Paket steht in Konflikt mit der derzeit installierten App.</string>
@@ -2755,8 +2755,8 @@
     <string name="settings_car_lights_overview">Magic CarLight-Designfarben über Bluetooth</string>
     <string name="car_lights_enable">Autolichter einschalten</string>
     <string name="car_lights_enable_description">Designfarben über Bluetooth an deine Autolichter senden</string>
-    <string name="car_lights_auto_connect_description">Verbindung zu gespeicherten Leuchten in Reichweite herstellen, während Metrolist läuft</string>
-    <string name="car_lights_auto_connect_description_legacy">Verbindung herstellen, während Metrolist geöffnet ist oder Musik abspielt. Android 10 und 11 schränken die Hintergrundsuche ein.</string>
+    <string name="car_lights_auto_connect_description">Verbindung zu gespeicherten Leuchten in Reichweite herstellen, während Donnify läuft</string>
+    <string name="car_lights_auto_connect_description_legacy">Verbindung herstellen, während Donnify geöffnet ist oder Musik abspielt. Android 10 und 11 schränken die Hintergrundsuche ein.</string>
     <string name="car_lights_search_description">Schalte die Lichter ein und halte dein Smartphone in ihre Nähe</string>
     <string name="car_lights_no_devices">Es wurden noch keine Autolichter gefunden</string>
     <string name="car_lights_forget">Gespeicherte Beleuchtungen vergessen</string>
@@ -2776,7 +2776,7 @@
     <string name="car_lights_vivid_description">Sättigung bei blassen Themenfarben auf LEDs erhöhen</string>
     <string name="car_lights_send_now">Farben jetzt senden</string>
     <string name="car_lights_send_now_description">Die aktuellen Designfarben erneut senden</string>
-    <string name="linux_audio_legacy_fallback">Metrolist nutzt PipeWire für die Audiowiedergabe unter Linux. Da PipeWire derzeit nicht verfügbar ist, erfolgt die Wiedergabe über den bisherigen Audioausgang. PulseAudio-Nutzer können weiterhin Musik hören oder zu PipeWire wechseln.</string>
+    <string name="linux_audio_legacy_fallback">Donnify nutzt PipeWire für die Audiowiedergabe unter Linux. Da PipeWire derzeit nicht verfügbar ist, erfolgt die Wiedergabe über den bisherigen Audioausgang. PulseAudio-Nutzer können weiterhin Musik hören oder zu PipeWire wechseln.</string>
     <string name="history_sort_date_listened">Hördatum</string>
     <string name="android_auto_templates">Auf den Fahrer ausgerichtete Fahrzeugdisplays</string>
     <string name="android_auto_templates_desc">Zeige die Bereiche der Startseite und die Wiedergabe im Vollbild in Android Auto an. Deaktiviere diese Option für den Standard-Medienbrowser. Verbinde dein Smartphone erneut, um die Änderungen zu übernehmen.</string>
@@ -2807,7 +2807,7 @@
     <string name="discord_activity_sharing_hint">Wenn andere deine Musik nicht sehen können, überprüfe in den Discord-Einstellungen dieses Kontos die Option „Meine Aktivitäten teilen“.</string>
     <string name="open_lyrics_settings">Einstellungen für Liedtexte</string>
     <string name="lyrics_provider_limusic_description">Von der Community bereitgestellte Liedtexte, die genau auf das YouTube-Video abgestimmt sind</string>
-    <string name="cast_background_expired">Die Übertragung im Hintergrund wurde beendet. Stelle die Verbindung wieder her und lass Metrolist geöffnet.</string>
+    <string name="cast_background_expired">Die Übertragung im Hintergrund wurde beendet. Stelle die Verbindung wieder her und lass Donnify geöffnet.</string>
     <string name="cast_device_description_url">URL zur Gerätebeschreibung</string>
     <string name="device_connect_server_port_label">Fester Server-Port</string>
     <string name="device_connect_server_port_hint">Gib einen Wert zwischen 1024 und 65535 ein oder 0 für die automatische Einstellung.</string>
@@ -2821,7 +2821,7 @@
     <string name="resume_on_bluetooth_connect_desc">Die Wiedergabe wird fortgesetzt, wenn während des Betriebs des Players ein Bluetooth-Audiogerät verbunden wird.</string>
     <string name="replace_system_previous_with_like">„Vorheriger Song“ durch „Gefällt mir“ ersetzen</string>
     <string name="cast_add_device_url">Gerät über URL hinzufügen</string>
-    <string name="cast_keep_app_open">Lass Metrolist geöffnet, damit die Übertragung ohne Unterbrechung weiterläuft.</string>
+    <string name="cast_keep_app_open">Lass Donnify geöffnet, damit die Übertragung ohne Unterbrechung weiterläuft.</string>
     <string name="cast_device_description_url_hint">Verwende die HTTP-URL der Gerätebeschreibung des Renderers mit dessen privater IPv4-Adresse. Hostnamen werden nicht unterstützt.</string>
     <string name="cast_stream_port_unavailable">Für die Übertragung konnte kein lokaler Streaming-Port geöffnet werden. Prüfe, ob dieses Netzwerk verfügbar ist.</string>
     <string name="cast_stream_unreachable">Der Lautsprecher hat den Audiostream nicht angefordert. Prüfe, ob deine Firewall eingehende Streaming-Verbindungen vom Lautsprecher zulässt und ob beide Geräte im selben Netzwerk sind.</string>
@@ -2835,8 +2835,8 @@
     <string name="resume_on_open_nothing">Nichts tun</string>
     <string name="updates_install_prompt_notification_title">Update zur Installation bereit</string>
     <string name="classic_recommendations">Klassische Empfehlungen</string>
-    <string name="classic_recommendations_desc">Erstelle die Schnellauswahl aus deinem Hörverlauf und spiele wie in Metrolist 13 die Songs unter „Als Nächstes“ auf YouTube in der für dich festgelegten Reihenfolge ab</string>
-    <string name="classic_recommendations_desc_desktop">Spiele wie in Metrolist 13 die Songs unter „Als Nächstes“ auf YouTube in der für dich festgelegten Reihenfolge ab</string>
+    <string name="classic_recommendations_desc">Erstelle die Schnellauswahl aus deinem Hörverlauf und spiele wie in Donnify 13 die Songs unter „Als Nächstes“ auf YouTube in der für dich festgelegten Reihenfolge ab</string>
+    <string name="classic_recommendations_desc_desktop">Spiele wie in Donnify 13 die Songs unter „Als Nächstes“ auf YouTube in der für dich festgelegten Reihenfolge ab</string>
     <string name="clearing_search_history">Lösche Suchverlauf…</string>
     <string name="hidden_home_items">Auf der Startseite ausgeblendet</string>
     <string name="hidden_home_items_empty">Auf der Startseite ist nichts ausgeblendet</string>
@@ -2875,7 +2875,7 @@
         <item quantity="one">%1$d Tag</item>
         <item quantity="other">%1$d Tage</item>
     </plurals>
-    <string name="token_login_guide">1. Öffne auf einem Gerät, auf dem du angemeldet bist, das Account-Menü von Metrolist und wähle „%1$s“. Aktiviere „%2$s“ und kopiere das gesamte Token.\n2. Aktiviere auf diesem Gerät „%2$s“, ersetze den gesamten Text durch dein Token und wähle „%3$s“.\n\nFalls die Überprüfung fehlschlägt, prüfe deine Verbindung und vergewissere dich, dass du das gesamte Token kopiert hast. Falls du immer noch abgemeldet bist, wähle im Account-Menü „%4$s“.\n\nJeder, der dein Token hat, kann auf dein Konto zugreifen.</string>
+    <string name="token_login_guide">1. Öffne auf einem Gerät, auf dem du angemeldet bist, das Account-Menü von Donnify und wähle „%1$s“. Aktiviere „%2$s“ und kopiere das gesamte Token.\n2. Aktiviere auf diesem Gerät „%2$s“, ersetze den gesamten Text durch dein Token und wähle „%3$s“.\n\nFalls die Überprüfung fehlschlägt, prüfe deine Verbindung und vergewissere dich, dass du das gesamte Token kopiert hast. Falls du immer noch abgemeldet bist, wähle im Account-Menü „%4$s“.\n\nJeder, der dein Token hat, kann auf dein Konto zugreifen.</string>
     <string name="artist_metadata_pair">%1$s • %2$s</string>
     <string name="cast_listen_together_active">Verlasse „Gemeinsam Hören“ vor dem Casten.</string>
     <string name="pin_miniplayer_on_hyprland">Miniplayer auf allen Arbeitsflächen sichtbar halten</string>

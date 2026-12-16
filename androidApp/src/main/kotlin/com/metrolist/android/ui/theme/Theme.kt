@@ -173,7 +173,8 @@ fun MetrolistTheme(
 
     val glassBackdrop = rememberGlassBackdrop()
     val appTypography = getAppTypography()
-    val iosTypography = remember(appTypography) { appTypography.iosStyle() }
+    val glassOn = com.metrolist.shared.settings.Settings.shared.liquidGlass
+    val iosTypography = remember(appTypography, glassOn) { if (glassOn) appTypography.iosStyle() else appTypography }
     val motionScheme = remember { MotionScheme.expressive() }
     val animatedColorScheme = animateColorScheme(colorScheme, motionScheme)
     val background = colorScheme.surface.toArgb()

@@ -5,7 +5,7 @@
     <string name="import_error_unsupported_playlist_entries">Šiame grojaraštyje yra vietinių failų arba tiesioginių nuorodų, kurių „Android“ negali pasiekti. Importuokite grojaraštį su „YouTube“ nuorodomis arba pasirinkite vietinius failus kompiuteryje.</string>
     <string name="import_error_local_files_require_local_playlist">Vietinius garso failus galima importuoti tik į vietinį grojaraštį.</string>
     <string name="import_error_file_read_failed">Nepavyko perskaityti grojaraščio failo. Pasirinkite jį dar kartą ir suteikite prieigą prie failo.</string>
-    <string name="startup_error_title">„Metrolist“ paleidimo klaida</string>
+    <string name="startup_error_title">„Donnify“ paleidimo klaida</string>
     <string name="lyrics_show_translations">Rodyti vertimus</string>
     <string name="artist_latest_release">Naujausias leidimas</string>
     <string name="top_tracks">Populiariausi kūriniai</string>
@@ -50,7 +50,7 @@
     <string name="available_devices">Pasiekiami įrenginiai</string>
     <string name="no_device_connected">Nėra prijungtų įrenginių</string>
     <string name="no_device_found">Įrenginių nerasta</string>
-    <string name="no_compatible_devices">Nerasta su „Google Cast“, „FCast“, „DLNA“ ar „Metrolist“ suderinamų įrenginių.</string>
+    <string name="no_compatible_devices">Nerasta su „Google Cast“, „FCast“, „DLNA“ ar „Donnify“ suderinamų įrenginių.</string>
     <string name="show_player_cast_button">Rodyti perdavimo mygtuką</string>
     <string name="show_player_video_button">Rodyti garso ir vaizdo parinkiklį</string>
     <string name="onboarding_language_lyrics_description">Pasirinkite programėlės kalbą ir dainų žodžių rodymo būdą.</string>
@@ -126,7 +126,7 @@
     <string name="onboarding_continue_without_migration">Tęsti su tuščia biblioteka</string>
     <string name="onboarding_migration_recovery_description">Galite bandyti dar kartą arba tęsti su tuščia biblioteka. Šiame įrenginyje liks pradinės duomenų bazės kopija atkūrimui. Baigę sąranką galėsite atkurti atsarginę kopiją.</string>
     <string name="onboarding_migration_failed">Nepavyko paruošti bibliotekos. Pradiniai duomenys išsaugoti.</string>
-    <string name="onboarding_library_migrated_description">Jūsų grojaraščiai, istorija, patiktukai ir bibliotekos duomenys paruošti šioje „Metrolist“ versijoje.</string>
+    <string name="onboarding_library_migrated_description">Jūsų grojaraščiai, istorija, patiktukai ir bibliotekos duomenys paruošti šioje „Donnify“ versijoje.</string>
     <string name="onboarding_notifications_denied">Pranešimai išjungti. Galite juos vėliau įjungti „Android“ programos nustatymuose arba pasirinkti „Ne“ ir tęsti.</string>
     <string name="mini_player_video_prerequisite">Pirmiausia atkūrimo nustatymuose įjunkite muzikinių vaizdo įrašų atkūrimą</string>
     <string name="download_folder_access_failed">Nepavyko išsaugoti prieigos prie šio aplanko. Pasirinkite aplanką su skaitymo ir rašymo teisėmis.</string>
@@ -151,9 +151,9 @@
     <string name="updates_notification_settings">„Android“ pranešimų nustatymai</string>
     <string name="widget_recognizer_open_result">Atverti atpažintą dainą</string>
     <string name="statistics_load_failed">Nepavyko atnaujinti statistikos. Bandykite dar kartą.</string>
-    <string name="desktop_platform_unsupported">„Metrolist“ nepalaiko šios operacinės sistemos. Naudokite „Windows 10“ ar naujesnę versiją, „macOS“ arba bet kurią „Linux“ distribuciją, išskyrus „Omarchy“.</string>
+    <string name="desktop_platform_unsupported">„Donnify“ nepalaiko šios operacinės sistemos. Naudokite „Windows 10“ ar naujesnę versiją, „macOS“ arba bet kurią „Linux“ distribuciją, išskyrus „Omarchy“.</string>
     <string name="shortcut_toggle_expanded">Išskleisti arba suskleisti grotuvą</string>
-    <string name="desktop_display_unavailable">„Metrolist“ nepavyko prisijungti prie šio seanso X ekrano. Paleiskite programą iš darbalaukio seanso nustatę DISPLAY.</string>
+    <string name="desktop_display_unavailable">„Donnify“ nepavyko prisijungti prie šio seanso X ekrano. Paleiskite programą iš darbalaukio seanso nustatę DISPLAY.</string>
     <string name="webkit_install_hint">Prisijungimui programoje reikia „WebKitGTK 4.1“ (%1$s). Įdiekite jį naudodami sistemos paketų tvarkytuvę.</string>
     <string name="webkit_install_command">Įdiekite naudodami komandą:\n%1$s</string>
     <string name="webkit_appimage_hint">„AppImage“ versijos taip pat naudoja sistemos „WebKitGTK“ bibliotekas prisijungimui.</string>
@@ -166,7 +166,7 @@
     <string name="video_stats_latency_value">%1$s ms</string>
     <string name="video_stats_media_stream_value">%1$s / %2$s MB (%3$s%)</string>
     <string name="video_stats_position_volume_value">%1$s | Garsumas: %2$s</string>
-    <string name="download_folder_unavailable">Nepavyko naudoti šio aplanko. Pasirinkite įrašomą aplanką, kurį sistema ar izoliuota aplinka leidžia pasiekti „Metrolist“.</string>
+    <string name="download_folder_unavailable">Nepavyko naudoti šio aplanko. Pasirinkite įrašomą aplanką, kurį sistema ar izoliuota aplinka leidžia pasiekti „Donnify“.</string>
     <string name="window_maximize">Išdidinti</string>
     <string name="window_restore">Atkurti lango dydį</string>
     <string name="equalizer_stream_unavailable">Ekvalaizeris ir pirminis stiprintuvas šiam srautui negalimi. Pakeitimai bus pritaikyti atkuriant palaikomą kūrinį.</string>
@@ -182,7 +182,7 @@
     <string name="queue_youtube_history_paused_desc">Atnaujinkite klausymosi istorijos įrašymą, kad klausant be interneto perklausos būtų įtraukiamos į eilę</string>
     <string name="search_online_failed">Nepavyko ieškoti internete. Patikrinkite ryšį ir bandykite dar kartą.</string>
     <string name="search_load_more_failed">Nepavyko įkelti daugiau rezultatų.</string>
-    <string name="discord_error_gateway_configuration">„Discord“ atmetė ryšio konfigūraciją. Prieš bandydami dar kartą atnaujinkite „Metrolist“.</string>
+    <string name="discord_error_gateway_configuration">„Discord“ atmetė ryšio konfigūraciją. Prieš bandydami dar kartą atnaujinkite „Donnify“.</string>
     <string name="discord_preview_buttons_adjusted">„Discord“ trumpina ilgus mygtukų užrašus ir praleidžia mygtukus su per ilgomis nuorodomis. Šioje peržiūroje rodomi mygtukai, kurie bus išsiųsti.</string>
     <string name="discord_presence_status_warning">Įjungus išsamią veiklos būseną, „Discord“ siunčiama būsena „Prisijungęs“. Ji gali pakeisti būsenas „Nematomas“ ar „Netrukdyti“, net sustabdžius atkūrimą.</string>
     <string name="discord_refresh_queued">Būsenos atnaujinimas įtrauktas į eilę.</string>
@@ -217,8 +217,8 @@
     <string name="theme_color_rose">Rožinė</string>
     <string name="theme_color_red">Raudona</string>
     <string name="theme_color_gold">Auksinė</string>
-    <string name="backup_unsupported_format">Ši „Metrolist“ versija nepalaiko šio atsarginės kopijos formato.</string>
-    <string name="backup_unsupported_database">Ši „Metrolist“ versija nepalaiko duomenų bazės versijos šioje atsarginėje kopijoje.</string>
+    <string name="backup_unsupported_format">Ši „Donnify“ versija nepalaiko šio atsarginės kopijos formato.</string>
+    <string name="backup_unsupported_database">Ši „Donnify“ versija nepalaiko duomenų bazės versijos šioje atsarginėje kopijoje.</string>
     <string name="backup_too_large">Atsarginė kopija viršija palaikomą dydį arba įrašų skaičių.</string>
     <string name="backup_invalid_data">Nepavyko perskaityti arba patikrinti atsarginės kopijos. Ji gali būti sugadinta arba joje yra nepalaikomų duomenų.</string>
     <string name="search_history_removal_failed">Nepavyko išvalyti paskyros paieškos istorijos. Prisijungę prie interneto bandykite dar kartą.</string>
@@ -229,10 +229,10 @@
     <string name="top_period_past_year">Pastarieji metai</string>
     <string name="onboarding_welcome_description">Prieš pirmą kartą klausydamiesi nustatykite privatumą ir sistemos leidimus.</string>
     <string name="onboarding_migration_title">Jūsų v13 biblioteka yra čia</string>
-    <string name="onboarding_migration_description">Radome atskirą „Metrolist“ duomenų bazę. Perkelkite grojaraščius, istoriją, patiktukus ir bibliotekos duomenis vietoje. Jei perkėlimas nepavyks, galėsite atkurti pradinę duomenų bazę.</string>
+    <string name="onboarding_migration_description">Radome atskirą „Donnify“ duomenų bazę. Perkelkite grojaraščius, istoriją, patiktukus ir bibliotekos duomenis vietoje. Jei perkėlimas nepavyks, galėsite atkurti pradinę duomenų bazę.</string>
     <string name="onboarding_migration_complete_title">Jūsų paskyra perkelta</string>
-    <string name="onboarding_migration_complete_description">Jūsų paskyra, grojaraščiai, istorija, patiktukai ir bibliotekos duomenys paruošti šioje „Metrolist“ versijoje.</string>
-    <string name="onboarding_crash_reports_title">Padėkite tobulinti „Metrolist“</string>
+    <string name="onboarding_migration_complete_description">Jūsų paskyra, grojaraščiai, istorija, patiktukai ir bibliotekos duomenys paruošti šioje „Donnify“ versijoje.</string>
+    <string name="onboarding_crash_reports_title">Padėkite tobulinti „Donnify“</string>
     <string name="onboarding_crash_reports_description">Pasirinktinai bendrinkite diagnostikos duomenis per „Sentry“, kad padėtumėte mums rasti ir išspręsti problemas. Tai galite bet kada pakeisti nustatymuose.</string>
     <string name="onboarding_notifications_title">Leisti pranešimus</string>
     <string name="onboarding_notifications_description">Įjunkite pranešimus apie atkūrimą ir atsisiuntimus.</string>
@@ -248,10 +248,10 @@
     <string name="onboarding_finish_title">Viskas paruošta</string>
     <string name="onboarding_finish_description">Sąranka baigta. Pradėkite klausytis arba pirmiausia perkelkite savo paskyrą ir duomenis.</string>
     <string name="onboarding_restore_backup">Atkurti iš atsarginės kopijos</string>
-    <string name="onboarding_settings_hint">Norėdami pritaikyti „Metrolist“, viršuje dešinėje esančiame meniu atverkite nustatymus.</string>
+    <string name="onboarding_settings_hint">Norėdami pritaikyti „Donnify“, viršuje dešinėje esančiame meniu atverkite nustatymus.</string>
     <string name="onboarding_no_saved_accounts">Susietų paskyrų nerasta.</string>
     <string name="onboarding_account_picture">%1$s profilio nuotrauka</string>
-    <string name="onboarding_backup_picker_title">Atkurti „Metrolist“ atsarginę kopiją</string>
+    <string name="onboarding_backup_picker_title">Atkurti „Donnify“ atsarginę kopiją</string>
     <string name="onboarding_backup_picker_error">Nepavyko atverti atsarginės kopijos parinkiklio: %1$s</string>
     <string name="onboarding_backup_restore_failed">Atkurti nepavyko: %1$s</string>
     <string name="new_badge">Nauja</string>
@@ -331,7 +331,7 @@
     <string name="system_equalizer_unavailable">Sistemos ekvalaizeris nepasiekiamas. Paleiskite muziką šiame įrenginyje ir įsitikinkite, kad įdiegta ekvalaizerio programa.</string>
     <string name="settings_discord_advanced_summary">Rodyti veiklos šablonus ir pasirinktinius nuorodų mygtukus</string>
     <string name="updates_installing_description">Atsisiunčiamas ir diegiamas atnaujinimas</string>
-    <string name="updates_channel_description">Pranešimai apie naujas „Metrolist“ versijas</string>
+    <string name="updates_channel_description">Pranešimai apie naujas „Donnify“ versijas</string>
     <string name="playlist_imports_title">Grojaraščių importavimas</string>
     <string name="import_error_details_summary">Kūrinių, kurių nepavyko įkelti arba kuriems nerasta atitikmenų, skaičius: %1$d</string>
     <string name="search_placeholder">Ieškoti muzikos…</string>
@@ -525,7 +525,7 @@
     <string name="add_anyway">Vis tiek pridėti</string>
     <string name="play_next_desc">Pridėti į eilės pradžią</string>
     <string name="lyrics_provider_better_lyrics_description">Pagal žodžius sinchronizuotas TTML su atlikėjų vaidmenimis, pritariamuoju vokalu ir transliteracija, jei yra</string>
-    <string name="restoring_backup">Atkuriama iš atsarginės kopijos…\n„Metrolist“ bus automatiškai paleista iš naujo.</string>
+    <string name="restoring_backup">Atkuriama iš atsarginės kopijos…\n„Donnify“ bus automatiškai paleista iš naujo.</string>
     <string name="settings_library_grid_columns">Bibliotekos tinklelio stulpeliai</string>
     <string name="spotify_import_alert_title">Importavimas iš „Spotify“</string>
     <string name="ai_provider">Teikėjas</string>
@@ -632,7 +632,7 @@
     <string name="filter_library">Biblioteka</string>
     <string name="updates_notification_text">Palieskite, kad atsisiųstumėte ir įdiegtumėte atnaujinimą</string>
     <string name="see_all">Rodyti viską</string>
-    <string name="discord_button2_text_default">Apsilankyti „Metrolist“ svetainėje</string>
+    <string name="discord_button2_text_default">Apsilankyti „Donnify“ svetainėje</string>
     <string name="linear">Tiesinis</string>
     <string name="queue_select_hint">Kelių elementų pasirinkimas: spauskite OK, kad pasirinktumėte kūrinius. Norėdami atverti veiksmus, spauskite mygtuką į dešinę arba palaikykite nuspaudę OK.</string>
     <string name="backup_restore_export_desc">Eksportuoti nustatymus, bibliotekos duomenų bazę, grojaraščius, patiktukus ir istoriją į ZIP failą</string>
@@ -652,7 +652,7 @@
     <string name="restore_hidden_item_title">Vėl rodyti?</string>
     <string name="updates_notifications">Pranešimai apie atnaujinimus</string>
     <string name="csv_first_row_header">Pirmoje eilutėje yra antraštės</string>
-    <string name="backup_picker_title">Atkurti „Metrolist“ atsarginę kopiją</string>
+    <string name="backup_picker_title">Atkurti „Donnify“ atsarginę kopiją</string>
     <string name="cache_size_warning_message">Naujoji podėlio riba mažesnė už dabar naudojamą vietą (%1$s). Kad neviršytų naujos ribos, programa gali pašalinti kai kuriuos failus iš „%2$s“. Tęsti?</string>
     <string name="downloading">Atsisiunčiama</string>
     <string name="device_connect_device_type_desktop">Kompiuteris</string>
@@ -775,7 +775,7 @@
     <string name="device_connect_direct_address">IP adresas ir prievadas</string>
     <string name="listen_together_how_it_works_bullets">• Sukurkite kambarį, kad taptumėte šeimininku\n• Pasidalykite kambario kodu su draugais\n• Svečiai gali prisijungti naudodami kambario kodą\n• Tik šeimininkas gali valdyti atkūrimą</string>
     <string name="density_very_compact">Labai kompaktiškas (65%)</string>
-    <string name="desktop_minimize_to_tray_desc">Uždarius langą „Metrolist“ bus suskleista į pranešimų sritį</string>
+    <string name="desktop_minimize_to_tray_desc">Uždarius langą „Donnify“ bus suskleista į pranešimų sritį</string>
     <string name="learn_more">Sužinoti daugiau</string>
     <string name="lastfm_login_session_invalid">Netinkamas seanso atsakymas</string>
     <string name="slider_track_thickness">Slankiklio storis</string>
@@ -794,7 +794,7 @@
     <string name="menu_pause">Pristabdyti</string>
     <string name="updates_auto_check">Automatiškai tikrinti, ar yra atnaujinimų</string>
     <string name="lastfm_invalid_credentials">Netinkamas naudotojo vardas arba slaptažodis. Patikrinkite „Last.fm“ prisijungimo duomenis.</string>
-    <string name="desktop_tray_toggle_on_click_desc">Kairiuoju pelės mygtuku spustelėjus piktogramą pranešimų srityje, „Metrolist“ langas bus atvertas arba uždarytas</string>
+    <string name="desktop_tray_toggle_on_click_desc">Kairiuoju pelės mygtuku spustelėjus piktogramą pranešimų srityje, „Donnify“ langas bus atvertas arba uždarytas</string>
     <string name="update_downloading_manager">Atsisiunčiama atnaujinimų tvarkytuvė</string>
     <string name="liked_songs_subtitle">Jūsų mėgstamiausios dainos</string>
     <string name="calculating">Skaičiuojama…</string>
@@ -825,7 +825,7 @@
     <string name="export_as_format">Eksportuoti kaip „%1$s“</string>
     <string name="statistics_share">Bendrinti klausymosi statistiką</string>
     <string name="recognition_no_match_message">Nepavyko atpažinti šios dainos.</string>
-    <string name="backup_restore_import_desc">Atkurti iš „Metrolist“ atsarginės kopijos. Sėkmingai atkūrus duomenis programa bus paleista iš naujo.</string>
+    <string name="backup_restore_import_desc">Atkurti iš „Donnify“ atsarginės kopijos. Sėkmingai atkūrus duomenis programa bus paleista iš naujo.</string>
     <string name="settings_localization">Kalba ir regionas</string>
     <string name="device_connect_unshareable_queue">Šioje eilėje yra vietinių failų, todėl jos bendrinti negalima.</string>
     <string name="settings_history_playlists_desc">Kurti savaitės ir mėnesio grojaraščius pagal jūsų klausymosi istoriją. Jie atnaujinami automatiškai ir rodomi bibliotekoje.</string>
@@ -843,7 +843,7 @@
     <string name="blocked_songs_empty">Užblokuotų dainų nėra</string>
     <string name="music_video_type">Muzikinis vaizdo klipas</string>
     <string name="view_artist">Peržiūrėti atlikėją</string>
-    <string name="updates_version">„Metrolist“ versija</string>
+    <string name="updates_version">„Donnify“ versija</string>
     <string name="close_fullscreen_player">Uždaryti viso ekrano grotuvą</string>
     <string name="shortcut_previous_track">Ankstesnis kūrinys</string>
     <string name="edit">Redaguoti</string>
@@ -887,7 +887,7 @@
     <string name="ai_translation_failed_key">Nepavyko išversti naudojant DI: raktas netinkamas arba nebegalioja</string>
     <string name="listen_together_log_kicked_from_room">Buvote pašalinti iš kambario</string>
     <string name="yeah">Taip!</string>
-    <string name="settings_updates_available_description">Yra naujas „Metrolist“ atnaujinimas</string>
+    <string name="settings_updates_available_description">Yra naujas „Donnify“ atnaujinimas</string>
     <string name="appearance_slim_bottom_nav">Siaura apatinė naršymo juosta</string>
     <string name="menu_increase_volume">Pagarsinti</string>
     <string name="ai_translation_for_track">Šio kūrinio DI vertimas</string>
@@ -1002,7 +1002,7 @@
     <string name="big">Didelis</string>
     <string name="codecs">Kodekai</string>
     <string name="video_stats_mv_source">Muzikinio vaizdo klipo šaltinis</string>
-    <string name="tap_to_play">Palieskite, kad atvertumėte „Metrolist“</string>
+    <string name="tap_to_play">Palieskite, kad atvertumėte „Donnify“</string>
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">Numatytoji muzikinių vaizdo klipų raiška</string>
     <string name="audio_boost">Pirminis stiprintuvas</string>
     <string name="ai_setup_daily_hint">Bandykite rytoj arba papildykite „OpenRouter“ kreditų likutį, kad padidintumėte nemokamų užklausų dienos ribą. Pakeitus modelį ši riba išliks.</string>
@@ -1016,7 +1016,7 @@
     <string name="statistics_date_range">%1$s – %2$s</string>
     <string name="import_default_imported_playlist_title">Importuotas grojaraštis</string>
     <string name="language_arabic">Arabų</string>
-    <string name="restore_in_progress">Atkuriama iš atsarginės kopijos…\n„Metrolist“ bus automatiškai paleista iš naujo.</string>
+    <string name="restore_in_progress">Atkuriama iš atsarginės kopijos…\n„Donnify“ bus automatiškai paleista iš naujo.</string>
     <string name="menu_select_all">Pasirinkti viską</string>
     <string name="enable_landscape_scaling">Mastelis gulsčiuoju režimu</string>
     <string name="listen_together_pending_suggestions">Laukiantys pasiūlymai</string>
@@ -1074,11 +1074,11 @@
     <string name="menu_window">Langas</string>
     <string name="ai_model_api_key_needed">Pridėkite API raktą, kad įkeltumėte modelių sąrašą</string>
     <string name="updates_share_apk_error">Nepavyko paruošti programos APK failo bendrinti.</string>
-    <string name="settings_supported_links_overview">Pasirinkite, kurias „YouTube“ nuorodas atverti „Metrolist“</string>
+    <string name="settings_supported_links_overview">Pasirinkite, kurias „YouTube“ nuorodas atverti „Donnify“</string>
     <string name="recognition_match_found">Rastas atitikmuo</string>
     <string name="lyrics_hide_status_bar_fullscreen">Slėpti atkūrimo valdiklius visame ekrane</string>
     <string name="device_connect_grant_permission">Suteikti leidimą</string>
-    <string name="settings_check_releases_summary">Tikrinti, ar „GitHub“ yra naujesnė „Metrolist“ versija</string>
+    <string name="settings_check_releases_summary">Tikrinti, ar „GitHub“ yra naujesnė „Donnify“ versija</string>
     <string name="ai_translation_trigger_manual_description">Kiekvienam kūriniui naudoti jungiklį dainos žodžių meniu</string>
     <string name="app_font_active">Aktyvus</string>
     <string name="density_large">Didelis (125%)</string>
@@ -1094,7 +1094,7 @@
     <string name="unlock_queue">Atrakinti eilę</string>
     <string name="add_to_top_of_queue">Pridėti į eilės pradžią</string>
     <string name="appearance_play_videos_in_mini_player" tools:ignore="MissingTranslation">Leisti vaizdo įrašus mažajame grotuve</string>
-    <string name="discord_continue_in_browser">Tęskite prisijungimą prie „Discord“ naršyklėje. Baigę grįžkite į „Metrolist“.</string>
+    <string name="discord_continue_in_browser">Tęskite prisijungimą prie „Discord“ naršyklėje. Baigę grįžkite į „Donnify“.</string>
     <string name="settings_app_layout_summary">Pasirinkite, kaip paskirstyti lango vietą turiniui ir grotuvui</string>
     <string name="device_connect_pair_code_message">Patikrinkite, ar įrenginyje „%1$s“ rodomas tas pats kodas, tada patvirtinkite abiejuose įrenginiuose.</string>
     <string name="enable_song_cache_desc">Atkuriamas dainas automatiškai įrašyti į podėlį</string>
@@ -1169,7 +1169,7 @@
     <string name="page_load_failed_with_error">Nepavyko įkelti puslapio: %1$s</string>
     <string name="discord_error_denied">„Discord“ nesuteikė prieigos.</string>
     <string name="song_already_in_playlist">„%1$s“ jau yra šiame grojaraštyje.</string>
-    <string name="tray_quit_metrolist">Išjungti „Metrolist“</string>
+    <string name="tray_quit_metrolist">Išjungti „Donnify“</string>
     <string name="appearance_mini_player">Mažasis grotuvas</string>
     <string name="artwork">Viršelis</string>
     <string name="device_connect_pair_same_account_message">„%1$s“ naudoja tą pačią paskyrą. Patvirtinti šį įrenginį?</string>
@@ -1178,7 +1178,7 @@
     <string name="artist_monthly_audience">Mėnesio auditorija</string>
     <string name="playback_error_unknown">Nežinoma atkūrimo klaida.</string>
     <string name="lyrics_romanization_larger_text_description">Pasirinkite, kurį tekstą rodyti didesnį, kai rodomi ir dainos žodžiai, ir romanizuotas tekstas.</string>
-    <string name="equalizer_usage_warning">„Metrolist“ komanda neprisiima atsakomybės už tai, kaip naudojate „MetroEQ“.</string>
+    <string name="equalizer_usage_warning">„Donnify“ komanda neprisiima atsakomybės už tai, kaip naudojate „MetroEQ“.</string>
     <string name="copied">Nukopijuota į iškarpinę</string>
     <string name="settings_room_blocks_summary">Žmonės, kuriems uždraudėte prisijungti prie savo kambarių</string>
     <string name="duplicate_song">Pasikartojanti daina</string>
@@ -1194,7 +1194,7 @@
     <string name="settings_floating_search_description">Atverti paiešką iškylančiajame lange ekrano centre</string>
     <string name="could_not_add_to_playlist">Nepavyko pridėti į „%1$s“: %2$s</string>
     <string name="home_unavailable">Pradžios puslapis nepasiekiamas</string>
-    <string name="desktop_tray_toggle_on_click_desc_mac">Dešiniuoju pelės mygtuku spustelėjus piktogramą pranešimų srityje, „Metrolist“ langas bus atvertas arba uždarytas</string>
+    <string name="desktop_tray_toggle_on_click_desc_mac">Dešiniuoju pelės mygtuku spustelėjus piktogramą pranešimų srityje, „Donnify“ langas bus atvertas arba uždarytas</string>
     <string name="blocked_artists_empty">Užblokuotų atlikėjų nėra</string>
     <string name="mute">Nutildyti</string>
     <string name="device_connect_beta">Beta</string>
@@ -1202,7 +1202,7 @@
     <string name="appearance_misc">Kita</string>
     <string name="listen_together_log_server_error">Serverio klaida</string>
     <string name="clearing_signin_session">Valomas nebaigtas prisijungimo seansas…</string>
-    <string name="menu_about_metrolist">Apie „Metrolist“</string>
+    <string name="menu_about_metrolist">Apie „Donnify“</string>
     <string name="retry">Bandyti dar kartą</string>
     <string name="song_cache_location_internal_desc">Paslėpta programos saugykloje</string>
     <string name="about_play_favorite_song">Ar norite paleisti šio žmogaus mėgstamiausią dainą?</string>
@@ -1303,7 +1303,7 @@
     <string name="import_paste_apple_music_link">Įklijuoti „Apple Music“ nuorodą</string>
     <string name="select_all">Pasirinkti visus</string>
     <string name="restore_stage_reading_backup">Skaitomas atsarginės kopijos failas</string>
-    <string name="discord_listen_to_metrolist">Klausytis per „Metrolist“</string>
+    <string name="discord_listen_to_metrolist">Klausytis per „Donnify“</string>
     <string name="delete_all_recent_searches_question">Ištrinti visas naujausias paieškas?</string>
     <string name="listen_together_custom_server_name">Pasirinktinis serveris</string>
     <string name="device_connect_offline">Neprisijungus</string>
@@ -1316,7 +1316,7 @@
     <string name="clear_recognition_history_question">Išvalyti atpažinimo istoriją?</string>
     <string name="menu_paste">Įklijuoti</string>
     <string name="stored_clear_cache_title">Išvalyti visas dainas iš podėlio?</string>
-    <string name="restore_database_incompatible">Šioje atsarginėje kopijoje naudojama %1$d versijos duomenų bazė, o programa palaiko tik versijas iki %2$d. Atnaujinkite „Metrolist“ ir bandykite dar kartą.</string>
+    <string name="restore_database_incompatible">Šioje atsarginėje kopijoje naudojama %1$d versijos duomenų bazė, o programa palaiko tik versijas iki %2$d. Atnaujinkite „Donnify“ ir bandykite dar kartą.</string>
     <string name="download_paused">Pristabdyta</string>
     <string name="move_to_bottom">Perkelti į apačią</string>
     <string name="menu_switch_account">Perjungti paskyrą…</string>
@@ -1383,7 +1383,7 @@
     <string name="settings_diagnostic_logs_summary">Skaityti ir kopijuoti programos diagnostikos žurnalą</string>
     <string name="lyrics_editor_save_error">Nepavyko išsaugoti jūsų dainos žodžių. Prieš išeidami iš rengyklės bandykite dar kartą.</string>
     <string name="no_provider_results_found">Teikėjai nepateikė rezultatų</string>
-    <string name="updates_available_title">Pasiekiama „Metrolist %1$s“</string>
+    <string name="updates_available_title">Pasiekiama „Donnify %1$s“</string>
     <string name="history_playlist_monthly">Populiariausios mėnesio dainos</string>
     <string name="device_connect_default_device_description">Pradėti atkūrimą šiame susietame įrenginyje, kai jis prisijungęs. Pasirinkite „Joks“, kad pašalintumėte numatytąjį įrenginį.</string>
     <string name="import_deezer_selected_count">Pasirinkta: %1$d</string>
@@ -1420,7 +1420,7 @@
     <string name="density_slightly_large">Šiek tiek padidintas (115%)</string>
     <string name="ai_setup_browser_failed">Nepavyko atverti naršyklės. Bandykite dar kartą.</string>
     <string name="ai_setup_verify_description">Pasirinkus „Atlikta“, pasirinktam nemokamam modeliui bus nusiųsta trumpa ištrauka. Vertimas bus įjungtas tik sėkmingai atlikus patikrą.</string>
-    <string name="account_keyring_required">Kad galėtų atkurti jūsų paskyrą, „Metrolist“ reikia prieigos prie sistemos raktinės. Atrakinkite raktinę. „Metrolist“ automatiškai bandys dar kartą.</string>
+    <string name="account_keyring_required">Kad galėtų atkurti jūsų paskyrą, „Donnify“ reikia prieigos prie sistemos raktinės. Atrakinkite raktinę. „Donnify“ automatiškai bandys dar kartą.</string>
     <string name="language_chinese">Kinų</string>
     <string name="settings_quick_add_summary">Grojaraštis, į kurį dainos pridedamos „Android Auto“ mygtuku „Pridėti į grojaraštį“</string>
     <string name="ai_provider_group_custom">Pasirinktiniai galiniai taškai</string>
@@ -1474,7 +1474,7 @@
     <string name="saved_to_library">Išsaugota bibliotekoje</string>
     <string name="no_bio_title">Biografijos nėra</string>
     <string name="app_font_downloading">Atsisiunčiama %1$s…</string>
-    <string name="account_linux_keyring_required">Kad galėtų atkurti jūsų paskyrą, „Metrolist“ reikia sistemos raktinės. Įdiekite „libsecret-tools“ arba jūsų distribucijos paketą su „secret-tool“ ir įsitikinkite, kad raktinė veikia ir yra atrakinta. „Metrolist“ automatiškai bandys dar kartą.</string>
+    <string name="account_linux_keyring_required">Kad galėtų atkurti jūsų paskyrą, „Donnify“ reikia sistemos raktinės. Įdiekite „libsecret-tools“ arba jūsų distribucijos paketą su „secret-tool“ ir įsitikinkite, kad raktinė veikia ir yra atrakinta. „Donnify“ automatiškai bandys dar kartą.</string>
     <string name="widget_recognizer_name">Muzikos atpažinimo priemonė</string>
     <string name="device_connect_name_label">Įrenginio pavadinimas</string>
     <string name="compact_rounded">Kompaktiškas suapvalintas</string>
@@ -1486,7 +1486,7 @@
     <string name="listen_together_entry_subtitle">Klausykitės muzikos su draugais realiuoju laiku.</string>
     <string name="statistics_choose_dates">Pasirinkti datas</string>
     <string name="new_releases">Naujienos</string>
-    <string name="updates_notification_title">„Metrolist %1$s“ paruošta</string>
+    <string name="updates_notification_title">„Donnify %1$s“ paruošta</string>
     <string name="csv_mapping_title">Susieti CSV stulpelius</string>
     <string name="block_screenshots">Blokuoti ekrano kopijas</string>
     <string name="reconnect">Prisijungti iš naujo</string>
@@ -1595,7 +1595,7 @@
     <string name="duplicates">Dublikatai</string>
     <string name="credits_windows_developer">„Windows“ versijos kūrėjas</string>
     <string name="make_available_offline">Paruošti klausytis neprisijungus</string>
-    <string name="settings_about_title">Apie „Metrolist“</string>
+    <string name="settings_about_title">Apie „Donnify“</string>
     <string name="lyrics_curated_by">(pateikė %1$s)</string>
     <string name="queue_move">Perkelti</string>
     <string name="device_connect_available">Pasiekiama</string>
@@ -1608,9 +1608,9 @@
     <string name="most_viewed_videos">Žiūrimiausi muzikiniai vaizdo klipai</string>
     <string name="ai_setup_view_limits">Tikrinti dabartines ribas</string>
     <string name="lyrics_romanization_syllable_description">Pagal žodžius sinchronizuotame tekste po kiekvienu žodžiu rodyti romanizuotą jo formą („Apple Music“ stilius)</string>
-    <string name="app_font_picker_desc">Pasirinkite TTF arba OTF failą. „Metrolist“ nukopijuos jį į privačią programos saugyklą.</string>
+    <string name="app_font_picker_desc">Pasirinkite TTF arba OTF failą. „Donnify“ nukopijuos jį į privačią programos saugyklą.</string>
     <string name="listen_together_username_required">Būtina įvesti naudotojo vardą</string>
-    <string name="restore_replaces_data">Bus pakeisti dabartiniai nustatymai, prisijungimo duomenys, paskyros ir bibliotekos duomenys. „Metrolist“ bus automatiškai paleista iš naujo.</string>
+    <string name="restore_replaces_data">Bus pakeisti dabartiniai nustatymai, prisijungimo duomenys, paskyros ir bibliotekos duomenys. „Donnify“ bus automatiškai paleista iš naujo.</string>
     <string name="settings_disable_wayland_fix_description">Išjungti automatinį mastelio aptikimą „Wayland“ seansuose. Reikia paleisti iš naujo.</string>
     <string name="settings_normalization_summary">Suvienodinti dainų garsumą, kad nebūtų staigių pokyčių</string>
     <string name="history_deleting_title">Trinamas istorijos įrašas</string>
@@ -1700,7 +1700,7 @@
     <string name="listen_together_room_code">Kambario kodas</string>
     <string name="adjust_audio_equalizer">Reguliuoti garso ekvalaizerį</string>
     <string name="statistics">Statistika</string>
-    <string name="updates_no_updates">Naudojate naujausią „Metrolist“ versiją</string>
+    <string name="updates_no_updates">Naudojate naujausią „Donnify“ versiją</string>
     <string name="auto_load_more_desc">Baigiantis radijo ar rinkinio eilei, automatiškai pridėti panašių dainų</string>
     <string name="voice_search">Paieška balsu</string>
     <string name="credits_license_name">Licencija</string>
@@ -1737,7 +1737,7 @@
     <string name="settings_color_hex">Šešioliktainis spalvos kodas</string>
     <string name="menu_shuffle_off">Išjungta</string>
     <string name="device_connect_account_unresolved">Nepavyko nustatyti paskyros. Iš naujo prisijunkite abiejuose įrenginiuose ir pasirinkite tą patį „YouTube“ kanalą.</string>
-    <string name="ai_setup_account_description">„OpenRouter“ sujungia „Metrolist“ su dainų žodžius verčiančiais DI modeliais.</string>
+    <string name="ai_setup_account_description">„OpenRouter“ sujungia „Donnify“ su dainų žodžius verčiančiais DI modeliais.</string>
     <string name="menu_copy_link">Kopijuoti nuorodą</string>
     <string name="device_connect_pair_code_accessibility">Susiejimo kodas: %1$s</string>
     <string name="prompt_continue_playback">Klausti prieš tęsiant atkūrimą</string>
@@ -1833,7 +1833,7 @@
     <string name="playlist_name">Grojaraščio pavadinimas</string>
     <string name="rename_playlist">Pervadinti grojaraštį</string>
     <string name="refresh_home">Atnaujinti pradžios puslapį</string>
-    <string name="desktop_omarchy_unsupported">„Metrolist“ neveikia „Omarchy“ sistemoje. Naudokite kitą „Linux“ distribuciją, „Windows 10“ ar naujesnę versiją arba „macOS“.</string>
+    <string name="desktop_omarchy_unsupported">„Donnify“ neveikia „Omarchy“ sistemoje. Naudokite kitą „Linux“ distribuciją, „Windows 10“ ar naujesnę versiją arba „macOS“.</string>
     <string name="settings_lyrics_sources_overview">Įjungti dainų žodžių teikėjus ir nustatyti jų pirmenybę</string>
     <string name="settings_fonts_overview">Šriftų pasirinkimas ir importavimas</string>
     <string name="ai_setup_rate_hint">Palaukite ir bandykite dar kartą arba pasirinkite kitą nemokamą modelį. „OpenRouter“ riboja nemokamų užklausų skaičių per minutę ir per dieną. Pakeitus modelį paskyros riba gali likti galioti.</string>
@@ -1939,7 +1939,7 @@
     <string name="ai_setup_response_hint">Modelis nepateikė tinkamo vertimo. Bandykite dar kartą arba pasirinkite kitą nemokamą modelį.</string>
     <string name="prefer_word_synced_lyrics">Teikti pirmenybę pagal žodžius sinchronizuotam tekstui</string>
     <string name="app_version">Programos versija</string>
-    <string name="updates_release_notes_title">Kas naujo „Metrolist %1$s“</string>
+    <string name="updates_release_notes_title">Kas naujo „Donnify %1$s“</string>
     <string name="downloads_empty_hint">Čia matysite dainas, kol jos bus siunčiamos klausytis neprisijungus.</string>
     <string name="discord_status_authorizing">Suteikiama prieiga…</string>
     <string name="playback_error_unknown_resolution">Nežinoma klaida nustatant srautą.</string>
@@ -1957,7 +1957,7 @@
     <string name="clear_collection_confirm">Išvalyti „%1$s“?</string>
     <string name="hide_from_home">Slėpti pradžios puslapyje</string>
     <string name="language_korean">Korėjiečių</string>
-    <string name="side_menu_welcome">Sveiki atvykę į „Metrolist“</string>
+    <string name="side_menu_welcome">Sveiki atvykę į „Donnify“</string>
     <string name="keep_listening">Klausytis toliau</string>
     <string name="appearance_floating_bottom_nav_description">Virš sistemos naršymo srities rodyti slankiąją juostą su pradžios, bibliotekos ir atskiru paieškos mygtuku.</string>
     <string name="settings_auto_playlist_summary">Rodyti šį automatinį grojaraštį bibliotekoje</string>
@@ -1991,7 +1991,7 @@
     <string name="settings_privacy_security">Privatumas ir sauga</string>
     <string name="action_backup">Kurti atsarginę kopiją</string>
     <string name="lyrics_capability_line_syllable">Pagal eilutes ir skiemenis</string>
-    <string name="updates_status_current">Atnaujinta į „Metrolist %1$s“</string>
+    <string name="updates_status_current">Atnaujinta į „Donnify %1$s“</string>
     <string name="song_liked">Jums patiko ši daina</string>
     <string name="suggest_track">Siūlyti kūrinį</string>
     <string name="uploading_action">Įkeliama</string>
@@ -2004,7 +2004,7 @@
     <string name="import_spotify_account_playlists">Pasirinkti iš „Spotify“ bibliotekos</string>
     <string name="continue_playback_message">Toliau leisti „%1$s“?</string>
     <string name="more_options">Daugiau parinkčių</string>
-    <string name="spotify_choose_playlists_supporting">Pasirinkite grojaraščius, kuriuos norite importuoti į „Metrolist“.</string>
+    <string name="spotify_choose_playlists_supporting">Pasirinkite grojaraščius, kuriuos norite importuoti į „Donnify“.</string>
     <string name="media_details">Medijos informacija</string>
     <string name="theme_palette_tonal_spot">Tonų akcentas</string>
     <string name="download_completion_summary">Atsisiųsta: %1$d, nepavyko: %2$d</string>
@@ -2012,7 +2012,7 @@
     <string name="channel_switch_browse_hint">„YouTube Music“ puslapyje atverkite profilio nuotraukos meniu ir pasirinkite kanalą, tada pasirinkite „%1$s“.</string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">Automatiškai</string>
     <string name="restore_hidden_item_message">Vėl rodyti „%1$s“?</string>
-    <string name="play_on_app">Leisti per „Metrolist“</string>
+    <string name="play_on_app">Leisti per „Donnify“</string>
     <string name="queue_youtube_history_when_offline_desc">Programa išsaugo klausymosi ataskaitas šiame įrenginyje ir, atkūrus ryšį, vėl bando jas siųsti, jei tuo metu veikia. Pristabdžius istorijos įrašymą, perklausos neregistruojamos.</string>
     <string name="download_cancel_all">Atšaukti visus</string>
     <string name="devtools_render_backend">Atvaizdavimo posistemė</string>
@@ -2093,7 +2093,7 @@
     <string name="removed_from_library">Pašalinta iš bibliotekos</string>
     <string name="top_playlist_subtitle">Pagal jūsų atkūrimo istoriją</string>
     <string name="listen_together_host_action">Kurti kambarį</string>
-    <string name="restore_backup_desc">Importuoti „Metrolist“ atsarginę kopiją iš „Android“ arba kompiuterio ir paleisti programą iš naujo</string>
+    <string name="restore_backup_desc">Importuoti „Donnify“ atsarginę kopiją iš „Android“ arba kompiuterio ir paleisti programą iš naujo</string>
     <string name="spotify_login_waiting">Laukiama, kol prisijungsite prie „Spotify“…</string>
     <string name="no_episode_description">Šio epizodo aprašo nėra.</string>
     <string name="album_order_original">Albumo tvarka</string>
@@ -2161,7 +2161,7 @@
     <string name="settings_log_directory_summary">Naršyti išsaugotus žurnalų failus failų tvarkytuvėje</string>
     <string name="action_login">Prisijungti</string>
     <string name="token_login_sensitive_warning_generic">NESIDALYKITE prieigos raktu.</string>
-    <string name="credits_license_desc">„Metrolist“ platinama pagal GPL-3.0 licenciją</string>
+    <string name="credits_license_desc">„Donnify“ platinama pagal GPL-3.0 licenciją</string>
     <string name="update_pending">Laukiama atnaujinimo</string>
     <string name="token_login_title">Prisijungimo prieigos raktas</string>
     <string name="metroeq_preset_rock">Rokas</string>
@@ -2196,14 +2196,14 @@
     <string name="import_error_empty_input">Įvesties laukas negali būti tuščias</string>
     <string name="stored_remove_selected_message">Pasirinkti saugomi garso failai bus ištrinti.</string>
     <string name="repeat_mode_one">Kartoti dabartinę dainą</string>
-    <string name="settings_notification_access_summary">Pasirinkite, kuriuos „Metrolist“ pranešimus leidžia „Android“</string>
+    <string name="settings_notification_access_summary">Pasirinkite, kuriuos „Donnify“ pranešimus leidžia „Android“</string>
     <string name="app_icon_original">Originali</string>
     <string name="device_connect_enable">Įjungti</string>
     <string name="updates_nightly_builds">Naktinės versijos</string>
     <string name="listen_together_disconnected">Atsijungta</string>
     <string name="album_charts">Populiariausi albumai</string>
     <string name="lyrics_text_color">Dainos žodžių spalva</string>
-    <string name="discord_error_connection_failed">Nepavyko prisijungti prie „Discord“. „Metrolist“ automatiškai bandys dar kartą.</string>
+    <string name="discord_error_connection_failed">Nepavyko prisijungti prie „Discord“. „Donnify“ automatiškai bandys dar kartą.</string>
     <string name="lyrics_hide_status_bar_fullscreen_desc">Slėpti atkūrimo valdiklius, kai dainos žodžiai rodomi visame ekrane</string>
     <string name="hide_queue">Slėpti eilę</string>
     <string name="playlist_direction_descending">Kryptis: mažėjančia tvarka</string>
@@ -2219,7 +2219,7 @@
     <string name="video_id">Vaizdo įrašo ID</string>
     <string name="today">Šiandien</string>
     <string name="privacy_diagnostics">Diagnostika</string>
-    <string name="credits_creator">„Metrolist“ autorius</string>
+    <string name="credits_creator">„Donnify“ autorius</string>
     <string name="theme_mode">Temos režimas</string>
     <string name="collection_sort_newest">Naujausi</string>
     <string name="ai_deepl_formality_more">Formaliau</string>
@@ -2255,7 +2255,7 @@
     <string name="switch_youtube_channel">Perjungti „YouTube“ kanalą</string>
     <string name="android_auto_pinned_playlists_count">Prisegta: %1$d iš %2$d</string>
     <string name="done">Atlikta</string>
-    <string name="create_backup_dialog_title">Kurti „Metrolist“ atsarginę kopiją</string>
+    <string name="create_backup_dialog_title">Kurti „Donnify“ atsarginę kopiją</string>
     <string name="menu_back">Atgal</string>
     <string name="spotify_session_read_failed">Nepavyko nuskaityti „Spotify“ seanso.</string>
     <string name="unknown_artist">Nežinomas atlikėjas</string>
@@ -2368,7 +2368,7 @@
     <string name="loudness_value">%1$s dB</string>
     <string name="clipboard_copy_failed">Nepavyko nukopijuoti į iškarpinę</string>
     <string name="lyrics_search_online_query">%1$s %2$s dainos žodžiai</string>
-    <string name="playlist_cover_local">Tik „Metrolist“</string>
+    <string name="playlist_cover_local">Tik „Donnify“</string>
     <string name="playlist_cover_local_description">Pakeiskite viršelį šiame įrenginyje nekeisdami jo „YouTube Music“.</string>
     <string name="playlist_cover_youtube">Sinchronizuoti su „YouTube Music“</string>
     <string name="edit_playlist_cover_note">Kad galėtumėte sinchronizuoti grojaraščio viršelį su „YouTube Music“, reikia telefono numeriu patvirtintos „Google“ paskyros.</string>
@@ -2427,13 +2427,13 @@
         <item quantity="other">%1$d kūrinių · %2$s</item>
     </plurals>
     <string name="classic_recommendations">Klasikinės rekomendacijos</string>
-    <string name="classic_recommendations_desc">Sudaryti greito pasirinkimo sąrašą pagal jūsų klausymosi istoriją ir iš eilės leisti jums „YouTube“ siūlomas dainas kaip „Metrolist 13“</string>
-    <string name="classic_recommendations_desc_desktop">Iš eilės leisti jums „YouTube“ siūlomas dainas kaip „Metrolist 13“</string>
+    <string name="classic_recommendations_desc">Sudaryti greito pasirinkimo sąrašą pagal jūsų klausymosi istoriją ir iš eilės leisti jums „YouTube“ siūlomas dainas kaip „Donnify 13“</string>
+    <string name="classic_recommendations_desc_desktop">Iš eilės leisti jums „YouTube“ siūlomas dainas kaip „Donnify 13“</string>
     <string name="clearing_search_history">Valoma paieškos istorija…</string>
     <string name="clearing_search_history_progress">Valoma paieškos istorija… „YouTube Music“ pateikta pašalinti: %1$d</string>
     <string name="credits_desktop_lead">Pagrindinis kompiuteriams skirtos versijos kūrėjas</string>
     <string name="support_prompt_title">Patinka programa?</string>
-    <string name="support_prompt_message">Prisidėkite prie „Metrolist“ kūrimo paremdami jos kūrėjus. Palieskite kūrėjo vardą, kad atvertumėte jo paramos puslapį.</string>
+    <string name="support_prompt_message">Prisidėkite prie „Donnify“ kūrimo paremdami jos kūrėjus. Palieskite kūrėjo vardą, kad atvertumėte jo paramos puslapį.</string>
     <string name="support_prompt_never_show">Daugiau nerodyti</string>
     <string name="discord_activity_sharing_hint">Jei kiti nemato jūsų klausomos muzikos, šios paskyros „Discord“ nustatymuose patikrinkite parinktį „Bendrinti mano veiklą“.</string>
     <string name="discord_browsing">Naršoma</string>
@@ -2522,7 +2522,7 @@
     <string name="automatic_backup_daily">Kasdien</string>
     <string name="automatic_backup_weekly">Kas savaitę</string>
     <string name="automatic_backup_monthly">Kas mėnesį</string>
-    <string name="automatic_backup_location">Atsarginės kopijos lieka šiame įrenginyje. Mobiliosios operacinės sistemos gali atidėti jų kūrimą. Kompiuteryje kopijos kuriamos, kol „Metrolist“ atverta.</string>
+    <string name="automatic_backup_location">Atsarginės kopijos lieka šiame įrenginyje. Mobiliosios operacinės sistemos gali atidėti jų kūrimą. Kompiuteryje kopijos kuriamos, kol „Donnify“ atverta.</string>
     <string name="automatic_backup_restore">Atkurti iš automatinės atsarginės kopijos</string>
     <string name="automatic_backup_restore_empty">Automatinių atsarginių kopijų nėra.</string>
     <string name="automatic_backup_restore_desc">Pasirinkite išsaugotą automatinę atsarginę kopiją, iš kurios norite atkurti duomenis.</string>
@@ -2583,11 +2583,11 @@
     <string name="monochrome_player_controls_description">Vietoje temos spalvų tamsiuoju režimu naudoti baltus mygtukus, o šviesiuoju naudoti juodus</string>
     <string name="player_actions_at_bottom">Grotuvo veiksmai apačioje</string>
     <string name="player_actions_at_bottom_description">Perkelti suskleidimo, perdavimo ir vaizdo įrašo mygtukus į apačią, kad juos pasiektumėte nykščiu</string>
-    <string name="updates_installing_prompt_description">Jei sistema prašo patvirtinti atnaujinimą, patvirtinkite. Kol „Android“ diegs atnaujinimą, „Metrolist“ trumpam užsidarys.</string>
+    <string name="updates_installing_prompt_description">Jei sistema prašo patvirtinti atnaujinimą, patvirtinkite. Kol „Android“ diegs atnaujinimą, „Donnify“ trumpam užsidarys.</string>
     <string name="updates_install_prompt_notification_title">Atnaujinimas paruoštas diegti</string>
     <string name="updates_install_prompt_notification_text">Palieskite, kad patvirtintumėte „Android“ rodomą atnaujinimo užklausą</string>
     <string name="updates_install_failed_title">Nepavyko įdiegti atnaujinimo</string>
-    <string name="updates_install_failed_notification_title">Nepavyko atnaujinti „Metrolist“</string>
+    <string name="updates_install_failed_notification_title">Nepavyko atnaujinti „Donnify“</string>
     <string name="updates_install_failed_notification_text">Palieskite, kad peržiūrėtumėte atnaujinimo informaciją ir bandytumėte dar kartą</string>
     <string name="updates_install_status_blocked">Diegimą užblokavo sistema arba įrenginio saugos nustatymai.</string>
     <string name="updates_install_status_conflict">Atsisiųstas paketas nesuderinamas su jau įdiegta programa.</string>
@@ -2735,7 +2735,7 @@
     </plurals>
     <string name="seek_feedback_seconds">%1$d s</string>
     <string name="skip_silence_instant_desc">Po 2 sekundžių tylos peršokti iki 15 sekundžių pirmyn. Gali būti praleisti tylūs garsai.</string>
-    <string name="token_login_guide">1. Įrenginyje, kuriame esate prisijungę, atverkite „Metrolist“ paskyros meniu ir pasirinkite „%1$s“. Įjunkite „%2$s“ ir nukopijuokite visą prieigos raktą.\n2. Šiame įrenginyje įjunkite „%2$s“, pakeiskite visą tekstą savo prieigos raktu ir pasirinkite „%3$s“.\n\nJei patikra nepavyksta, patikrinkite ryšį ir įsitikinkite, kad nukopijavote visą prieigos raktą. Jei vis dar nesate prisijungę, paskyros meniu pasirinkite „%4$s“.\n\nBet kas, turintis jūsų prieigos raktą, gali pasiekti jūsų paskyrą.</string>
+    <string name="token_login_guide">1. Įrenginyje, kuriame esate prisijungę, atverkite „Donnify“ paskyros meniu ir pasirinkite „%1$s“. Įjunkite „%2$s“ ir nukopijuokite visą prieigos raktą.\n2. Šiame įrenginyje įjunkite „%2$s“, pakeiskite visą tekstą savo prieigos raktu ir pasirinkite „%3$s“.\n\nJei patikra nepavyksta, patikrinkite ryšį ir įsitikinkite, kad nukopijavote visą prieigos raktą. Jei vis dar nesate prisijungę, paskyros meniu pasirinkite „%4$s“.\n\nBet kas, turintis jūsų prieigos raktą, gali pasiekti jūsų paskyrą.</string>
     <string name="legacy_shuffle_desc">Senuoju maišymo režimu dabartinė daina perkeliama į pradžią ir maišomos net jau grojusios dainos. Išjunkite jį, kad būtų maišomos tik būsimos dainos. Abiem režimais automatinio rinkinio ir rekomendacijų įrašai išlaiko savo tvarką.</string>
     <string name="upload_date">Įkėlimo data</string>
     <string name="dislikes">Nepatiktukai („Return YouTube Dislike“ įvertis)</string>
@@ -2751,8 +2751,8 @@
     <string name="replace_system_previous_with_like">Pakeisti „Ankstesnis“ mygtuku „Patinka“</string>
     <string name="replace_system_previous_with_like_desc">Rodyti mygtuką „Patinka“ tarp pagrindinių „Android“ medijos valdiklių. Mygtukas „Ankstesnis“ perkeliamas į papildomus veiksmus ir kai kuriuose įrenginiuose gali būti paslėptas.</string>
     <string name="cast_add_device_url">Pridėti įrenginį pagal URL</string>
-    <string name="cast_keep_app_open">Kad perdavimas nenutrūktų, neuždarykite „Metrolist“.</string>
-    <string name="cast_background_expired">Perdavimas fone baigėsi. Prisijunkite iš naujo ir neuždarykite „Metrolist“.</string>
+    <string name="cast_keep_app_open">Kad perdavimas nenutrūktų, neuždarykite „Donnify“.</string>
+    <string name="cast_background_expired">Perdavimas fone baigėsi. Prisijunkite iš naujo ir neuždarykite „Donnify“.</string>
     <string name="cast_listen_together_active">Prieš perduodami išeikite iš seanso „Klausytis kartu“.</string>
     <string name="cast_device_description_url">Įrenginio aprašo URL</string>
     <string name="cast_device_description_url_hint">Naudokite atkūrimo įrenginio aprašo HTTP URL su privačiu IPv4 adresu. Mazgų vardai nepalaikomi.</string>
@@ -2780,7 +2780,7 @@
     <string name="account_logout_message">Šiame įrenginyje būsite atjungti nuo „YouTube Music“ paskyros. Atsisiųstas ir vietinis turinys liks pasiekiamas.</string>
     <string name="account_downloading_nightly_update">Atsisiunčiamas naktinės versijos atnaujinimas</string>
     <string name="account_nightly_update_available">Yra nauja naktinė versija</string>
-    <string name="webview_runtime_unavailable">Nepavyko paleisti įtaisytosios naršyklės. Įdiekite arba pataisykite „Microsoft Edge WebView2 Runtime“ ir iš naujo paleiskite „Metrolist“.</string>
+    <string name="webview_runtime_unavailable">Nepavyko paleisti įtaisytosios naršyklės. Įdiekite arba pataisykite „Microsoft Edge WebView2 Runtime“ ir iš naujo paleiskite „Donnify“.</string>
     <plurals name="spotify_import_skipped_playlists">
         <item quantity="one">Praleistas %1$d „Spotify“ grojaraštis, kuriame nebuvo importuotinų dainų.</item>
         <item quantity="few">Praleisti %1$d „Spotify“ grojaraščiai, kuriuose nebuvo importuotinų dainų.</item>
@@ -2891,7 +2891,7 @@
     <string name="youtube_request_failed">Nepavyko įkelti turinio iš „YouTube Music“. Bandykite dar kartą.</string>
     <string name="youtube_request_failed_http">„YouTube Music“ nepavyko įvykdyti užklausos (HTTP %1$d). Bandykite vėliau.</string>
     <string name="artist_about_title">Apie</string>
-    <string name="settings_stop_on_close_summary">Sustabdyti atkūrimą, kai „Metrolist“ braukiant pašalinama iš naujausių programų sąrašo. „Android TV“ įrenginiuose atkūrimas taip pat pristabdomas išėjus iš programos.</string>
+    <string name="settings_stop_on_close_summary">Sustabdyti atkūrimą, kai „Donnify“ braukiant pašalinama iš naujausių programų sąrašo. „Android TV“ įrenginiuose atkūrimas taip pat pristabdomas išėjus iš programos.</string>
     <string name="settings_resume_prompt_summary">Taikoma tik jei uždarant programą vyko atkūrimas</string>
     <string name="lyrics_share_square_image">Kvadratinis vaizdas</string>
     <string name="lyrics_share_story_image">Istorijos vaizdas</string>
@@ -2900,7 +2900,7 @@
     <string name="discord_preview_edit_hint">Palieskite peržiūros eilutę, kad ją redaguotumėte</string>
     <string name="discord_time_left">Liko %1$s</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
-    <string name="wrapped">Metrolist Wrapped</string>
+    <string name="wrapped">Donnify Wrapped</string>
     <string name="wrapped_short">Wrapped</string>
     <string name="wrapped_cover_heading">Paspaudėte „Leisti“.</string>
     <string name="wrapped_time_heading">Prasmingai praleistas laikas</string>
@@ -2939,8 +2939,8 @@
     <string name="car_lights_enable">Įjungti automobilio apšvietimą</string>
     <string name="car_lights_enable_description">Siųsti temos spalvas automobilio apšvietimo sistemai per „Bluetooth“</string>
     <string name="car_lights_auto_connect">Automatinis prisijungimas</string>
-    <string name="car_lights_auto_connect_description">Veikiant „Metrolist“ prisijungti prie netoliese esančių išsaugotų apšvietimo įrenginių</string>
-    <string name="car_lights_auto_connect_description_legacy">Prisijungti, kol „Metrolist“ atverta arba groja. „Android 10“ ir „Android 11“ riboja paiešką fone.</string>
+    <string name="car_lights_auto_connect_description">Veikiant „Donnify“ prisijungti prie netoliese esančių išsaugotų apšvietimo įrenginių</string>
+    <string name="car_lights_auto_connect_description_legacy">Prisijungti, kol „Donnify“ atverta arba groja. „Android 10“ ir „Android 11“ riboja paiešką fone.</string>
     <string name="car_lights_zone_all">Šviesos spalva</string>
     <string name="car_lights_status">Būsena</string>
     <string name="car_lights_status_off">Neprisijungta</string>
@@ -2975,7 +2975,7 @@
     <string name="car_lights_vivid_description">Padidinti šviesos diodų rodomų blyškių temos spalvų sodrumą</string>
     <string name="car_lights_send_now">Siųsti spalvas dabar</string>
     <string name="car_lights_send_now_description">Dar kartą siųsti dabartines temos spalvas</string>
-    <string name="linux_audio_legacy_fallback">„Linux“ sistemoje „Metrolist“ garsui naudoja „PipeWire“. Kadangi „PipeWire“ nepasiekiama, atkūrimui naudojama senoji garso išvestis. „PulseAudio“ naudotojai gali klausytis toliau arba pereiti prie „PipeWire“.</string>
+    <string name="linux_audio_legacy_fallback">„Linux“ sistemoje „Donnify“ garsui naudoja „PipeWire“. Kadangi „PipeWire“ nepasiekiama, atkūrimui naudojama senoji garso išvestis. „PulseAudio“ naudotojai gali klausytis toliau arba pereiti prie „PipeWire“.</string>
     <plurals name="import_playlists_notice">
         <item quantity="one">Importuojama: %1$s iš %2$d grojaraščio. Importavimas vyks fone. Jam pasibaigus gausite pranešimą.</item>
         <item quantity="few">Importuojama: %1$s iš %2$d grojaraščių. Importavimas vyks fone. Jam pasibaigus gausite pranešimą.</item>

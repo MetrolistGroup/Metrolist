@@ -177,7 +177,7 @@
     <string name="import_error_unsupported_playlist_entries">Ez a lejátszási lista olyan helyi fájlokat vagy közvetlen hivatkozásokat tartalmaz, amelyekhez az Android nem fér hozzá. Importálj YouTube-hivatkozásokat tartalmazó listát, vagy válaszd ki a helyi fájlokat asztali gépen.</string>
     <string name="import_error_local_files_require_local_playlist">Helyi hangfájlok csak helyi lejátszási listába importálhatók.</string>
     <string name="import_error_file_read_failed">A lejátszási lista fájlja nem olvasható. Válaszd ki újra, és engedélyezd a fájl elérését.</string>
-    <string name="startup_error_title">Hiba a Metrolist indításakor</string>
+    <string name="startup_error_title">Hiba a Donnify indításakor</string>
     <string name="lyrics_show_translations">Fordítások megjelenítése</string>
     <string name="artist_latest_release">Legújabb kiadvány</string>
     <string name="top_tracks">Legnépszerűbb számok</string>
@@ -299,7 +299,7 @@
     <string name="onboarding_continue_without_migration">Folytatás üres könyvtárral</string>
     <string name="onboarding_migration_recovery_description">Újrapróbálkozhatsz, vagy folytathatod üres könyvtárral. Az eredeti adatbázis helyreállítási másolata ezen az eszközön marad. A beállítás után visszaállíthatsz egy biztonsági mentést.</string>
     <string name="onboarding_migration_failed">Nem sikerült előkészíteni a könyvtáradat. Az eredeti adataid megmaradtak.</string>
-    <string name="onboarding_library_migrated_description">A lejátszási listáid, előzményeid, kedveléseid és könyvtáradataid készen állnak a Metrolist ezen verziójában.</string>
+    <string name="onboarding_library_migrated_description">A lejátszási listáid, előzményeid, kedveléseid és könyvtáradataid készen állnak a Donnify ezen verziójában.</string>
     <string name="onboarding_notifications_denied">Az értesítések ki vannak kapcsolva. Később engedélyezheted őket az Android alkalmazásbeállításaiban, vagy válaszd a Nem lehetőséget a folytatáshoz.</string>
     <string name="mini_player_video_prerequisite">Először engedélyezd a Zenei videók lejátszása lehetőséget a lejátszási beállításokban</string>
     <string name="download_folder_access_failed">Nem sikerült menteni a mappa hozzáférési engedélyét. Válassz olvasható és írható mappát.</string>
@@ -324,9 +324,9 @@
     <string name="updates_notification_settings">Android-értesítési beállítások</string>
     <string name="widget_recognizer_open_result">Felismert dal megnyitása</string>
     <string name="statistics_load_failed">Nem sikerült frissíteni a statisztikákat. Próbáld újra.</string>
-    <string name="desktop_platform_unsupported">A Metrolist nem támogatja ezt az operációs rendszert. Használj Windows 10-et vagy újabbat, macOS-t, illetve az Omarchytól eltérő Linux-disztribúciót.</string>
+    <string name="desktop_platform_unsupported">A Donnify nem támogatja ezt az operációs rendszert. Használj Windows 10-et vagy újabbat, macOS-t, illetve az Omarchytól eltérő Linux-disztribúciót.</string>
     <string name="shortcut_toggle_expanded">Kibontott lejátszó be- és kikapcsolása</string>
-    <string name="desktop_display_unavailable">A Metrolist nem tudott csatlakozni a munkamenet X-kijelzőjéhez. Indítsd az asztali munkamenetből, beállított DISPLAY változóval.</string>
+    <string name="desktop_display_unavailable">A Donnify nem tudott csatlakozni a munkamenet X-kijelzőjéhez. Indítsd az asztali munkamenetből, beállított DISPLAY változóval.</string>
     <string name="webkit_install_hint">A beépített bejelentkezéshez WebKitGTK 4.1 szükséges (%1$s). Telepítsd a rendszer csomagkezelőjével.</string>
     <string name="webkit_install_command">Telepítsd ezzel:\n%1$s</string>
     <string name="webkit_appimage_hint">Az AppImage-kiadások is a rendszer WebKitGTK-könyvtárait használják a bejelentkezéshez.</string>
@@ -339,7 +339,7 @@
     <string name="video_stats_latency_value">%1$s ms</string>
     <string name="video_stats_media_stream_value">%1$s / %2$s MB (%3$s%)</string>
     <string name="video_stats_position_volume_value">%1$s | Hangerő: %2$s</string>
-    <string name="download_folder_unavailable">Ez a mappa nem használható. Válassz olyan írható mappát, amelyhez a rendszer vagy az elkülönített környezet hozzáférést enged a Metrolist számára.</string>
+    <string name="download_folder_unavailable">Ez a mappa nem használható. Válassz olyan írható mappát, amelyhez a rendszer vagy az elkülönített környezet hozzáférést enged a Donnify számára.</string>
     <string name="window_maximize">Teljes méret</string>
     <string name="window_restore">Ablak visszaállítása</string>
     <string name="equalizer_stream_unavailable">A hangszínszabályzó és az előerősítő nem érhető el ennél az adatfolyamnál. A módosítások egy támogatott dal lejátszásakor lépnek érvénybe.</string>
@@ -353,7 +353,7 @@
     <string name="queue_youtube_history_paused_desc">Folytasd a hallgatási előzmények rögzítését, hogy az offline lejátszásokat későbbi szinkronizálásra mentsük</string>
     <string name="search_online_failed">Nem sikerült az online keresés. Ellenőrizd a kapcsolatot, majd próbáld újra.</string>
     <string name="search_load_more_failed">Nem sikerült további találatokat betölteni.</string>
-    <string name="discord_error_gateway_configuration">A Discord elutasította a kapcsolat beállításait. Frissítsd a Metrolist alkalmazást, mielőtt újrapróbálkozol.</string>
+    <string name="discord_error_gateway_configuration">A Discord elutasította a kapcsolat beállításait. Frissítsd a Donnify alkalmazást, mielőtt újrapróbálkozol.</string>
     <string name="discord_preview_buttons_adjusted">A Discord lerövidíti a hosszú gombfeliratokat, és kihagyja a túl hosszú hivatkozású gombokat. Ez az előnézet az elküldendő gombokat mutatja.</string>
     <string name="discord_presence_status_warning">Ha engedélyezed, a részletes aktivitásjelzés Elérhető állapotot küld a Discordnak. Felülírhatja a Láthatatlan vagy a Ne zavarjanak állapotot, a lejátszás leállításakor is.</string>
     <string name="discord_refresh_queued">Az aktivitásjelzés frissítése várólistára került.</string>
@@ -388,8 +388,8 @@
     <string name="theme_color_rose">Rózsaszín</string>
     <string name="theme_color_red">Piros</string>
     <string name="theme_color_gold">Arany</string>
-    <string name="backup_unsupported_format">A Metrolist ezen verziója nem támogatja ezt a biztonságimentés-formátumot.</string>
-    <string name="backup_unsupported_database">A Metrolist ezen verziója nem támogatja a biztonsági mentésben lévő adatbázis verzióját.</string>
+    <string name="backup_unsupported_format">A Donnify ezen verziója nem támogatja ezt a biztonságimentés-formátumot.</string>
+    <string name="backup_unsupported_database">A Donnify ezen verziója nem támogatja a biztonsági mentésben lévő adatbázis verzióját.</string>
     <string name="backup_too_large">A biztonsági mentés meghaladja a támogatott méretet vagy bejegyzésszámot.</string>
     <string name="backup_invalid_data">A biztonsági mentés nem olvasható vagy nem ellenőrizhető. Lehet, hogy sérült, vagy nem támogatott adatokat tartalmaz.</string>
     <string name="search_history_removal_failed">Nem sikerült törölni a fiók keresési előzményeit. Próbáld újra, amikor van internetkapcsolat.</string>
@@ -402,8 +402,8 @@
     <string name="onboarding_migration_title">Itt van a v13-as könyvtárad</string>
     <string name="onboarding_migration_description">Találtunk egy önálló Metrolist-adatbázist. Helyben áttelepítheted a lejátszási listákat, előzményeket, kedveléseket és könyvtáradatokat. Ha az áttelepítés sikertelen, visszaállíthatod az eredeti adatbázist.</string>
     <string name="onboarding_migration_complete_title">A fiókod áttelepítése megtörtént</string>
-    <string name="onboarding_migration_complete_description">A fiókod, lejátszási listáid, előzményeid, kedveléseid és könyvtáradataid készen állnak a Metrolist ezen verziójában.</string>
-    <string name="onboarding_crash_reports_title">Segíts a Metrolist fejlesztésében</string>
+    <string name="onboarding_migration_complete_description">A fiókod, lejátszási listáid, előzményeid, kedveléseid és könyvtáradataid készen állnak a Donnify ezen verziójában.</string>
+    <string name="onboarding_crash_reports_title">Segíts a Donnify fejlesztésében</string>
     <string name="onboarding_crash_reports_description">Önkéntesen megoszthatsz diagnosztikai adatokat a Sentryn keresztül, hogy segíts a problémák felderítésében és javításában. Ezt bármikor módosíthatod a Beállításokban.</string>
     <string name="onboarding_notifications_title">Értesítések engedélyezése</string>
     <string name="onboarding_notifications_description">Engedélyezd a lejátszásról és letöltésekről szóló értesítéseket.</string>
@@ -419,10 +419,10 @@
     <string name="onboarding_finish_title">Minden készen áll</string>
     <string name="onboarding_finish_description">A beállítás kész. Kezdj el zenét hallgatni, vagy előbb hozd át a fiókodat és az adataidat.</string>
     <string name="onboarding_restore_backup">Visszaállítás biztonsági mentésből</string>
-    <string name="onboarding_settings_hint">A Metrolist testreszabásához nyisd meg a Beállításokat a jobb felső menüből.</string>
+    <string name="onboarding_settings_hint">A Donnify testreszabásához nyisd meg a Beállításokat a jobb felső menüből.</string>
     <string name="onboarding_no_saved_accounts">Nem találhatók összekapcsolt fiókok.</string>
     <string name="onboarding_account_picture">%1$s profilképe</string>
-    <string name="onboarding_backup_picker_title">Metrolist biztonsági mentésének visszaállítása</string>
+    <string name="onboarding_backup_picker_title">Donnify biztonsági mentésének visszaállítása</string>
     <string name="onboarding_backup_picker_error">Nem sikerült megnyitni a biztonsági mentés kiválasztóját: %1$s</string>
     <string name="onboarding_backup_restore_failed">A visszaállítás sikertelen: %1$s</string>
     <string name="new_badge">Új</string>
@@ -440,7 +440,7 @@
     <string name="settings_appearance_overview">Téma, betűtípusok és a lejátszó megjelenése</string>
     <string name="settings_android_auto_overview">Autós lejátszási listák és a gyors hozzáadás célja</string>
     <string name="settings_about_overview">Közreműködők, közösségi hivatkozások és licencek</string>
-    <string name="settings_supported_links_overview">Válaszd ki, mely YouTube-hivatkozásokat nyissa meg a Metrolist</string>
+    <string name="settings_supported_links_overview">Válaszd ki, mely YouTube-hivatkozásokat nyissa meg a Donnify</string>
     <string name="settings_equalizer_overview">Előre beállított hangzások, frekvenciasávok és profilok</string>
     <string name="settings_fonts_overview">Betűtípusok kiválasztása és importálása</string>
     <string name="settings_artwork_overview">Animált borítók, képforrások és videóminőség</string>
@@ -554,7 +554,7 @@
     <string name="restore_error_unknown">Nincs további információ.</string>
     <string name="system_equalizer_unavailable">A rendszer hangszínszabályzója nem érhető el. Indíts helyi lejátszást, és ellenőrizd, hogy van-e telepített hangszínszabályzó alkalmazás.</string>
     <string name="updates_installing_description">Frissítés letöltése és telepítése</string>
-    <string name="updates_channel_description">Értesítések a Metrolist új verzióiról</string>
+    <string name="updates_channel_description">Értesítések a Donnify új verzióiról</string>
     <string name="playlist_imports_title">Lejátszási listák importálása</string>
     <string name="import_error_details_summary">%1$d számot nem sikerült betölteni vagy párosítani:</string>
     <string name="search_placeholder">Zene keresése…</string>
@@ -710,7 +710,7 @@
     <string name="menu_download">Letöltés</string>
     <string name="podcast">Podcast</string>
     <string name="lyrics_provider_better_lyrics_description">Szavanként időzített TTML, ha elérhető, az énekesek megjelölésével, háttérvokállal és átírással</string>
-    <string name="restoring_backup">Biztonsági mentés visszaállítása…\nA Metrolist automatikusan újraindul.</string>
+    <string name="restoring_backup">Biztonsági mentés visszaállítása…\nA Donnify automatikusan újraindul.</string>
     <string name="settings_library_grid_columns">Könyvtár rácsának oszlopai</string>
     <string name="spotify_import_alert_title">Importálás a Spotifyból</string>
     <string name="remove">Eltávolítás</string>
@@ -800,7 +800,7 @@
     <string name="create_backup">Biztonsági mentés készítése</string>
     <string name="updates_notification_text">Koppints a frissítés letöltéséhez és telepítéséhez</string>
     <string name="see_all">Összes megtekintése</string>
-    <string name="discord_button2_text_default">A Metrolist felkeresése</string>
+    <string name="discord_button2_text_default">A Donnify felkeresése</string>
     <string name="linear">Lineáris</string>
     <string name="queue_select_hint">Többszörös kijelölés: az OK gombbal jelölhetsz ki számokat. A műveletek megnyitásához nyomd meg a jobbra gombot, vagy tartsd lenyomva az OK gombot.</string>
     <string name="backup_restore_export_desc">Beállítások, könyvtáradatbázis, lejátszási listák, kedvelések és előzmények exportálása ZIP-fájlba</string>
@@ -818,7 +818,7 @@
     <string name="restore_hidden_item_title">Újra megjeleníted?</string>
     <string name="updates_notifications">Frissítési értesítések</string>
     <string name="csv_first_row_header">Az első sor fejléc</string>
-    <string name="backup_picker_title">Metrolist biztonsági mentésének visszaállítása</string>
+    <string name="backup_picker_title">Donnify biztonsági mentésének visszaállítása</string>
     <string name="device_connect_device_type_desktop">Asztali gép</string>
     <string name="scrobble_enable">Lejátszások beküldése</string>
     <string name="unavailable">Nem érhető el</string>
@@ -912,7 +912,7 @@
     <string name="device_connect_direct_address">IP-cím és port</string>
     <string name="listen_together_how_it_works_bullets">• Ha te szeretnél lenni a házigazda, hozz létre egy szobát\n• Oszd meg a szobakódot a barátaiddal\n• A vendégek a szobakóddal csatlakozhatnak\n• Csak a házigazda vezérelheti a lejátszást</string>
     <string name="density_very_compact">Nagyon tömör (65%)</string>
-    <string name="desktop_minimize_to_tray_desc">Az ablak bezárásakor a Metrolist a tálca értesítési területére kerül</string>
+    <string name="desktop_minimize_to_tray_desc">Az ablak bezárásakor a Donnify a tálca értesítési területére kerül</string>
     <string name="learn_more">További információ</string>
     <string name="lastfm_login_session_invalid">Érvénytelen munkamenetválasz</string>
     <string name="slider_track_thickness">Csúszka vastagsága</string>
@@ -930,7 +930,7 @@
     <string name="menu_pause">Szünet</string>
     <string name="updates_auto_check">Frissítések automatikus keresése</string>
     <string name="lastfm_invalid_credentials">Érvénytelen felhasználónév vagy jelszó. Ellenőrizd a Last.fm bejelentkezési adataidat.</string>
-    <string name="desktop_tray_toggle_on_click_desc">A tálcaikonra bal gombbal kattintva megnyílik vagy bezárul a Metrolist ablaka</string>
+    <string name="desktop_tray_toggle_on_click_desc">A tálcaikonra bal gombbal kattintva megnyílik vagy bezárul a Donnify ablaka</string>
     <string name="update_downloading_manager">Frissítéskezelő letöltése</string>
     <string name="liked_songs_subtitle">Kedvenc dalaid</string>
     <string name="calculating">Számítás…</string>
@@ -958,7 +958,7 @@
     <string name="export_as_format">Exportálás „%1$s” néven</string>
     <string name="statistics_share">Hallgatási statisztikák megosztása</string>
     <string name="recognition_no_match_message">Nem sikerült felismerni ezt a dalt.</string>
-    <string name="backup_restore_import_desc">Metrolist biztonsági mentésének visszaállítása. A sikeres visszaállítás után az alkalmazás újraindul.</string>
+    <string name="backup_restore_import_desc">Donnify biztonsági mentésének visszaállítása. A sikeres visszaállítás után az alkalmazás újraindul.</string>
     <string name="settings_localization">Nyelv és régió</string>
     <string name="device_connect_unshareable_queue">Ez a lejátszási sor helyi fájlokat tartalmaz, ezért nem osztható meg.</string>
     <string name="settings_history_playlists_desc">Heti és havi lejátszási listák létrehozása a hallgatási előzményeidből. A listák automatikusan frissülnek, és megjelennek a könyvtáradban.</string>
@@ -1125,7 +1125,7 @@
     <string name="statistics_date_range">%1$s – %2$s</string>
     <string name="import_default_imported_playlist_title">Importált lejátszási lista</string>
     <string name="language_arabic">Arab</string>
-    <string name="restore_in_progress">Biztonsági mentés visszaállítása…\nA Metrolist automatikusan újraindul.</string>
+    <string name="restore_in_progress">Biztonsági mentés visszaállítása…\nA Donnify automatikusan újraindul.</string>
     <string name="menu_select_all">Összes kijelölése</string>
     <string name="listen_together_pending_suggestions">Függőben lévő javaslatok</string>
     <string name="import_duplicate_playlist_message">Már létezik „%1$s” nevű lejátszási lista %2$d dallal. Ennek ellenére importálod?</string>
@@ -1259,7 +1259,7 @@
     <string name="artist_monthly_audience">Havi hallgatóság</string>
     <string name="playback_error_unknown">Ismeretlen lejátszási hiba.</string>
     <string name="lyrics_romanization_larger_text_description">Válaszd ki, hogy a dalszöveg vagy a latin betűs átírás jelenjen meg nagyobb méretben, ha mindkettő látható.</string>
-    <string name="equalizer_usage_warning">A Metrolist csapata nem vállal felelősséget a MetroEQ használatáért.</string>
+    <string name="equalizer_usage_warning">A Donnify csapata nem vállal felelősséget a MetroEQ használatáért.</string>
     <string name="duplicate_song">Ismétlődő dal</string>
     <string name="no_track_playing">Nincs lejátszás</string>
     <string name="no_shortcuts_matching">Nincs ennek megfelelő billentyűparancs: %1$s</string>
@@ -1271,13 +1271,13 @@
     <string name="settings_floating_search_description">Keresés megnyitása kiemelt felugró ablakban</string>
     <string name="could_not_add_to_playlist">Nem sikerült hozzáadni ehhez: %1$s. Hiba: %2$s</string>
     <string name="home_unavailable">A kezdőlap nem érhető el</string>
-    <string name="desktop_tray_toggle_on_click_desc_mac">A tálcaikonra jobb gombbal kattintva megnyílik vagy bezárul a Metrolist ablaka</string>
+    <string name="desktop_tray_toggle_on_click_desc_mac">A tálcaikonra jobb gombbal kattintva megnyílik vagy bezárul a Donnify ablaka</string>
     <string name="blocked_artists_empty">Nincsenek letiltott előadók</string>
     <string name="device_connect_beta">Béta</string>
     <string name="ai_test_connection">Kapcsolat tesztelése</string>
     <string name="listen_together_log_server_error">Szerverhiba</string>
     <string name="clearing_signin_session">Befejezetlen bejelentkezési munkamenet törlése…</string>
-    <string name="menu_about_metrolist">A Metrolist névjegye</string>
+    <string name="menu_about_metrolist">A Donnify névjegye</string>
     <string name="song_cache_location_internal_desc">Rejtve az alkalmazás tárhelyén</string>
     <string name="about_play_favorite_song">Lejátszod a kedvenc dalát?</string>
     <string name="download_not_found">A letöltés nem található</string>
@@ -1426,7 +1426,7 @@
     <string name="playback_error_explicit_sign_in">A felnőtteknek szóló szám lejátszásához jelentkezz be a YouTube Musicba.</string>
     <string name="lyrics_editor_save_error">Nem sikerült menteni a dalszövegedet. Próbáld újra, mielőtt kilépsz a szerkesztőből.</string>
     <string name="no_provider_results_found">A szolgáltatóknál nincs találat</string>
-    <string name="updates_available_title">Elérhető a Metrolist %1$s</string>
+    <string name="updates_available_title">Elérhető a Donnify %1$s</string>
     <string name="history_playlist_monthly">A hónap legtöbbet hallgatott dalai</string>
     <string name="device_connect_default_device_description">A lejátszás ezen a párosított eszközön indul, ha csatlakoztatva van. Az alapértelmezés törléséhez válaszd a Nincs lehetőséget.</string>
     <string name="import_deezer_selected_count">%1$d kijelölve</string>
@@ -1457,7 +1457,7 @@
     <string name="density_slightly_large">Kissé nagy (115%)</string>
     <string name="ai_setup_browser_failed">Nem sikerült megnyitni a böngészőt. Próbáld újra.</string>
     <string name="ai_setup_verify_description">A Kész gomb megnyomásával egy rövid mintát küldesz a kiválasztott ingyenes modellnek. A fordítás csak sikeres teszt után kapcsol be.</string>
-    <string name="account_keyring_required">A Metrolistnak hozzá kell férnie a rendszer kulcstartójához a fiókod visszaállításához. Oldd fel a kulcstartót. A Metrolist automatikusan újrapróbálkozik.</string>
+    <string name="account_keyring_required">A Metrolistnak hozzá kell férnie a rendszer kulcstartójához a fiókod visszaállításához. Oldd fel a kulcstartót. A Donnify automatikusan újrapróbálkozik.</string>
     <string name="language_chinese">Kínai</string>
     <string name="ai_provider_group_custom">Egyéni végpontok</string>
     <string name="menu_repeat">Ismétlés</string>
@@ -1500,7 +1500,7 @@
     <string name="saved_to_library">Könyvtárba mentve</string>
     <string name="no_bio_title">Nincs elérhető életrajz</string>
     <string name="app_font_downloading">%1$s letöltése…</string>
-    <string name="account_linux_keyring_required">A Metrolistnak szüksége van a rendszer kulcstartójára a fiókod visszaállításához. Telepítsd a libsecret-tools csomagot vagy a disztribúciód secret-tool parancsot tartalmazó csomagját. Ellenőrizd, hogy a kulcstartó fut-e, és fel van-e oldva. A Metrolist automatikusan újrapróbálkozik.</string>
+    <string name="account_linux_keyring_required">A Metrolistnak szüksége van a rendszer kulcstartójára a fiókod visszaállításához. Telepítsd a libsecret-tools csomagot vagy a disztribúciód secret-tool parancsot tartalmazó csomagját. Ellenőrizd, hogy a kulcstartó fut-e, és fel van-e oldva. A Donnify automatikusan újrapróbálkozik.</string>
     <string name="device_connect_name_label">Eszköz neve</string>
     <string name="compact_rounded">Kompakt, lekerekített</string>
     <string name="show_queue">Lejátszási sor megjelenítése</string>
@@ -1509,7 +1509,7 @@
     <string name="listen_together_entry_subtitle">Hallgass zenét a barátaiddal valós időben.</string>
     <string name="statistics_choose_dates">Dátumok kiválasztása</string>
     <string name="new_releases">Új megjelenések</string>
-    <string name="updates_notification_title">A Metrolist %1$s készen áll</string>
+    <string name="updates_notification_title">A Donnify %1$s készen áll</string>
     <string name="csv_mapping_title">CSV-oszlopok hozzárendelése</string>
     <string name="block_screenshots">Képernyőképek letiltása</string>
     <string name="reconnect">Újracsatlakozás</string>
@@ -1597,7 +1597,7 @@
     <string name="scrobble_tap_to_disconnect">Koppints a kapcsolat bontásához</string>
     <string name="credits_windows_developer">Windows-fejlesztő</string>
     <string name="make_available_offline">Elérhetővé tétel offline lejátszáshoz</string>
-    <string name="settings_about_title">A Metrolist névjegye</string>
+    <string name="settings_about_title">A Donnify névjegye</string>
     <string name="lyrics_curated_by">(beküldte: %1$s)</string>
     <string name="queue_move">Áthelyezés</string>
     <string name="device_connect_available">Elérhető</string>
@@ -1608,9 +1608,9 @@
     <string name="most_viewed_videos">Legnézettebb zenei videók</string>
     <string name="ai_setup_view_limits">Jelenlegi korlátok ellenőrzése</string>
     <string name="lyrics_romanization_syllable_description">Latin betűs átírás megjelenítése minden szó alatt a szavanként időzített dalszövegekben (Apple Music-stílus)</string>
-    <string name="app_font_picker_desc">Válassz egy TTF- vagy OTF-fájlt. A Metrolist az alkalmazás saját tárhelyére másolja.</string>
+    <string name="app_font_picker_desc">Válassz egy TTF- vagy OTF-fájlt. A Donnify az alkalmazás saját tárhelyére másolja.</string>
     <string name="listen_together_username_required">A felhasználónév megadása kötelező</string>
-    <string name="restore_replaces_data">Ez felülírja a jelenlegi beállításaidat, hitelesítő adataidat, fiókjaidat és könyvtáradataidat. A Metrolist automatikusan újraindul.</string>
+    <string name="restore_replaces_data">Ez felülírja a jelenlegi beállításaidat, hitelesítő adataidat, fiókjaidat és könyvtáradataidat. A Donnify automatikusan újraindul.</string>
     <string name="settings_disable_wayland_fix_description">Az automatikus méretezésfelismerés kikapcsolása Wayland-munkamenetekben. Újraindítást igényel.</string>
     <string name="history_deleting_title">Előzménybejegyzés törlése</string>
     <string name="auto_playlist_downloaded_title">Letöltött</string>
@@ -1683,7 +1683,7 @@
     <string name="lyrics_editor_shift_all_later">Összes sor eltolása +0,5 másodperccel</string>
     <string name="adjust_audio_equalizer">Hangszínszabályzó beállítása</string>
     <string name="statistics">Statisztikák</string>
-    <string name="updates_no_updates">A Metrolist naprakész</string>
+    <string name="updates_no_updates">A Donnify naprakész</string>
     <string name="auto_load_more_desc">Hasonló dalok automatikus hozzáadása, ha a rádió vagy a mix lejátszási sora a végéhez közeledik</string>
     <string name="voice_search">Hangalapú keresés</string>
     <string name="allow_song_to_be_liked_again">A dal újbóli kedvelésének engedélyezése</string>
@@ -1793,7 +1793,7 @@
     <string name="updates_share_apk">Az alkalmazás APK-fájljának megosztása</string>
     <string name="rename_playlist">Lejátszási lista átnevezése</string>
     <string name="refresh_home">Kezdőlap frissítése</string>
-    <string name="desktop_omarchy_unsupported">A Metrolist nem fut Omarchyn. Használj másik Linux-disztribúciót, Windows 10-et vagy újabbat, illetve macOS-t.</string>
+    <string name="desktop_omarchy_unsupported">A Donnify nem fut Omarchyn. Használj másik Linux-disztribúciót, Windows 10-et vagy újabbat, illetve macOS-t.</string>
     <string name="ai_setup_rate_hint">Várj, majd próbáld újra, vagy válassz másik ingyenes modellt. Az OpenRouter percenként és naponta is korlátozza az ingyenes kérések számát. A modellváltás nem feltétlenül oldja fel a fiók korlátját.</string>
     <string name="app_font_import_custom">TTF- vagy OTF-fájl importálása</string>
     <string name="lyrics_romanization_display">Megjelenítés</string>
@@ -1883,7 +1883,7 @@
     <string name="ai_setup_response_hint">A modell nem adott használható fordítást. Próbáld újra, vagy válassz másik ingyenes modellt.</string>
     <string name="prefer_word_synced_lyrics">Szavanként időzített dalszövegek előnyben részesítése</string>
     <string name="app_version">Alkalmazás verziója</string>
-    <string name="updates_release_notes_title">A Metrolist %1$s újdonságai</string>
+    <string name="updates_release_notes_title">A Donnify %1$s újdonságai</string>
     <string name="downloads_empty_hint">Az offline hallgatásra mentett dalok letöltés közben itt jelennek meg.</string>
     <string name="playback_error_unknown_resolution">Ismeretlen hiba az adatfolyam meghatározásakor.</string>
     <string name="playback_error_no_playable_stream">Nem található lejátszható hangfolyam.</string>
@@ -1925,7 +1925,7 @@
     <string name="share_song">Dal megosztása</string>
     <string name="settings_privacy_security">Adatvédelem és biztonság</string>
     <string name="lyrics_capability_line_syllable">Soronkénti és szótagonkénti</string>
-    <string name="updates_status_current">Frissítve a Metrolist %1$s verziójára</string>
+    <string name="updates_status_current">Frissítve a Donnify %1$s verziójára</string>
     <string name="song_liked">Kedvelted ezt a dalt</string>
     <string name="suggest_track">Szám javaslása</string>
     <string name="uploading_action">Feltöltés folyamatban</string>
@@ -2100,7 +2100,7 @@
     <string name="updates_nightly_builds">Éjszakai kiadások</string>
     <string name="album_charts">Legnépszerűbb albumok</string>
     <string name="lyrics_text_color">Dalszöveg színe</string>
-    <string name="discord_error_connection_failed">Nem sikerült csatlakozni a Discordhoz. A Metrolist automatikusan újrapróbálkozik.</string>
+    <string name="discord_error_connection_failed">Nem sikerült csatlakozni a Discordhoz. A Donnify automatikusan újrapróbálkozik.</string>
     <string name="lyrics_hide_status_bar_fullscreen_desc">Médiavezérlők elrejtése, ha a dalszöveg kitölti a képernyőt</string>
     <string name="hide_queue">Lejátszási sor elrejtése</string>
     <string name="playlist_direction_descending">Sorrend: csökkenő</string>
@@ -2115,7 +2115,7 @@
     <string name="chip_content_description">%1$s, címke</string>
     <string name="video_id">Videóazonosító</string>
     <string name="privacy_diagnostics">Diagnosztika</string>
-    <string name="credits_creator">A Metrolist készítője</string>
+    <string name="credits_creator">A Donnify készítője</string>
     <string name="theme_mode">Témamód</string>
     <string name="collection_sort_newest">Legújabb</string>
     <string name="playlist_removed_from_youtube">Ez a lejátszási lista már nem érhető el a YouTube Musicban, ezért eltűnt a könyvtáradból. A letöltött dalok továbbra is elérhetők.</string>
@@ -2202,7 +2202,7 @@
     <string name="description">Leírás</string>
     <string name="player_background_style">Háttér</string>
     <string name="background_color">Háttérszín</string>
-    <string name="tap_to_play">Koppints a Metrolist megnyitásához</string>
+    <string name="tap_to_play">Koppints a Donnify megnyitásához</string>
     <string name="wizard_no_models">Nem található modell</string>
     <string name="together">Együtt</string>
     <string name="likes">Kedvelések</string>
@@ -2262,7 +2262,7 @@
     <string name="wizard_multiple_variants">Több változat érhető el</string>
     <string name="new_episodes">Új epizódok</string>
     <string name="widget_description">Zenelejátszó widget lejátszásvezérlőkkel</string>
-    <string name="credits_license_desc">A Metrolist a GPL-3.0 licenc hatálya alá tartozik</string>
+    <string name="credits_license_desc">A Donnify a GPL-3.0 licenc hatálya alá tartozik</string>
     <string name="ai_deepl_formality_more">Hivatalosabb</string>
     <string name="listen_together_room_created">Szoba létrehozva: %1$s</string>
     <string name="password">Jelszó</string>
@@ -2405,13 +2405,13 @@
         <item quantity="other">%1$d szám · %2$s</item>
     </plurals>
     <string name="classic_recommendations">Klasszikus ajánlások</string>
-    <string name="classic_recommendations_desc">A Gyors választások összeállítása a hallgatási előzményeid alapján és a YouTube által neked ajánlott következő dalok lejátszása sorrendben, ahogy a Metrolist 13-ban</string>
-    <string name="classic_recommendations_desc_desktop">A YouTube által neked ajánlott következő dalok lejátszása sorrendben, ahogy a Metrolist 13-ban</string>
+    <string name="classic_recommendations_desc">A Gyors választások összeállítása a hallgatási előzményeid alapján és a YouTube által neked ajánlott következő dalok lejátszása sorrendben, ahogy a Donnify 13-ban</string>
+    <string name="classic_recommendations_desc_desktop">A YouTube által neked ajánlott következő dalok lejátszása sorrendben, ahogy a Donnify 13-ban</string>
     <string name="clearing_search_history">Keresési előzmények törlése…</string>
     <string name="clearing_search_history_progress">Keresési előzmények törlése… %1$d törlési kérés elküldve a YouTube Musicnak</string>
     <string name="credits_desktop_lead">Az asztali alkalmazás vezető fejlesztője</string>
     <string name="support_prompt_title">Tetszik az alkalmazás?</string>
-    <string name="support_prompt_message">A fejlesztők támogatásával segítheted a Metrolist fejlesztését. Koppints egy fejlesztőre a támogatási oldalának megnyitásához.</string>
+    <string name="support_prompt_message">A fejlesztők támogatásával segítheted a Donnify fejlesztését. Koppints egy fejlesztőre a támogatási oldalának megnyitásához.</string>
     <string name="support_prompt_never_show">Ne jelenjen meg többé</string>
     <string name="discord_activity_sharing_hint">Ha mások nem látják, mit hallgatsz, ellenőrizd a tevékenységmegosztást a fiók Discord-beállításaiban.</string>
     <string name="discord_browsing">Böngészés</string>
@@ -2490,7 +2490,7 @@
     <string name="automatic_backup_daily">Naponta</string>
     <string name="automatic_backup_weekly">Hetente</string>
     <string name="automatic_backup_monthly">Havonta</string>
-    <string name="automatic_backup_location">A biztonsági mentések ezen az eszközön maradnak. A mobil operációs rendszerek elhalaszthatják a mentést. Az asztali gépen a mentések a Metrolist futása közben készülnek.</string>
+    <string name="automatic_backup_location">A biztonsági mentések ezen az eszközön maradnak. A mobil operációs rendszerek elhalaszthatják a mentést. Az asztali gépen a mentések a Donnify futása közben készülnek.</string>
     <string name="automatic_backup_restore">Automatikus biztonsági mentés visszaállítása</string>
     <string name="automatic_backup_restore_empty">Nincs elérhető automatikus biztonsági mentés.</string>
     <string name="automatic_backup_restore_desc">Válaszd ki a visszaállítandó automatikus biztonsági mentést.</string>
@@ -2549,11 +2549,11 @@
     <string name="monochrome_player_controls_description">A téma színei helyett sötét módban fehér, világos módban fekete gombok használata</string>
     <string name="player_actions_at_bottom">Lejátszóműveletek alul</string>
     <string name="player_actions_at_bottom_description">Az összecsukás, az átküldés és a videó gombjának áthelyezése az alsó vezérlők közé, hogy hüvelykujjal is elérd őket</string>
-    <string name="updates_installing_prompt_description">Ha a rendszer megerősítést kér, hagyd jóvá a frissítést. A Metrolist rövid időre bezárul, amíg az Android telepíti a frissítést.</string>
+    <string name="updates_installing_prompt_description">Ha a rendszer megerősítést kér, hagyd jóvá a frissítést. A Donnify rövid időre bezárul, amíg az Android telepíti a frissítést.</string>
     <string name="updates_install_prompt_notification_title">A frissítés telepítésre kész</string>
     <string name="updates_install_prompt_notification_text">Koppints az Android frissítési kérésének jóváhagyásához</string>
     <string name="updates_install_failed_title">Nem sikerült telepíteni a frissítést</string>
-    <string name="updates_install_failed_notification_title">A Metrolist frissítése sikertelen</string>
+    <string name="updates_install_failed_notification_title">A Donnify frissítése sikertelen</string>
     <string name="updates_install_failed_notification_text">Koppints a frissítés részleteiért és az újrapróbálkozáshoz</string>
     <string name="updates_install_status_blocked">A rendszer vagy az eszköz biztonsági beállításai letiltották a telepítést.</string>
     <string name="updates_install_status_conflict">A letöltött csomag ütközik a jelenleg telepített alkalmazással.</string>
@@ -2661,7 +2661,7 @@
     </plurals>
     <string name="seek_feedback_seconds">%1$d mp</string>
     <string name="skip_silence_instant_desc">2 másodperc csend után legfeljebb 15 másodpercet ugrik előre. Halk részeket is átugorhat.</string>
-    <string name="token_login_guide">1. Egy olyan eszközön, amelyen be vagy jelentkezve, nyisd meg a Metrolist fiókmenüjét, és válaszd ezt: %1$s. Kapcsold be ezt a lehetőséget: %2$s. Másold ki a teljes tokent.\n2. Ezen az eszközön kapcsold be ezt a lehetőséget: %2$s. Cseréld le a teljes szöveget a tokenedre, majd válaszd ezt: %3$s.\n\nHa az ellenőrzés sikertelen, ellenőrizd a kapcsolatot és azt, hogy a teljes tokent kimásoltad-e. Ha továbbra sem vagy bejelentkezve, válaszd a fiókmenüben ezt: %4$s.\n\nA tokened birtokában bárki hozzáférhet a fiókodhoz.</string>
+    <string name="token_login_guide">1. Egy olyan eszközön, amelyen be vagy jelentkezve, nyisd meg a Donnify fiókmenüjét, és válaszd ezt: %1$s. Kapcsold be ezt a lehetőséget: %2$s. Másold ki a teljes tokent.\n2. Ezen az eszközön kapcsold be ezt a lehetőséget: %2$s. Cseréld le a teljes szöveget a tokenedre, majd válaszd ezt: %3$s.\n\nHa az ellenőrzés sikertelen, ellenőrizd a kapcsolatot és azt, hogy a teljes tokent kimásoltad-e. Ha továbbra sem vagy bejelentkezve, válaszd a fiókmenüben ezt: %4$s.\n\nA tokened birtokában bárki hozzáférhet a fiókodhoz.</string>
     <string name="legacy_shuffle_desc">A régi keverési mód az aktuális dalt teszi az első helyre, és a már lejátszott dalokat is megkeveri. Kapcsold ki, ha csak a következő dalokat szeretnéd megkeverni. Az automatikus mixként vagy ajánlásként megjelölt elemek sorrendje mindkét módban megmarad.</string>
     <string name="upload_date">Feltöltés dátuma</string>
     <string name="dislikes">Nem tetszik jelölések (a Return YouTube Dislike becslése)</string>
@@ -2808,7 +2808,7 @@
     <string name="discord_preview_edit_hint">A szerkesztéshez koppints egy sorra az előnézetben</string>
     <string name="discord_time_left">Hátralévő idő: %1$s</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
-    <string name="wrapped">Metrolist Wrapped</string>
+    <string name="wrapped">Donnify Wrapped</string>
     <string name="wrapped_short">Wrapped</string>
     <string name="wrapped_cover_heading">Megnyomtad a lejátszás gombot.</string>
     <string name="wrapped_time_heading">Jól eltöltött idő</string>
@@ -2847,8 +2847,8 @@
     <string name="car_lights_enable">Autóvilágítás engedélyezése</string>
     <string name="car_lights_enable_description">Témaszínek küldése az autó világításának Bluetooth-on keresztül</string>
     <string name="car_lights_auto_connect">Automatikus csatlakozás</string>
-    <string name="car_lights_auto_connect_description">Csatlakozás a hatótávolságon belüli mentett lámpákhoz, amíg a Metrolist fut</string>
-    <string name="car_lights_auto_connect_description_legacy">Csatlakozás, amíg a Metrolist nyitva van vagy zenét játszik le. Az Android 10 és 11 korlátozza a háttérben végzett keresést.</string>
+    <string name="car_lights_auto_connect_description">Csatlakozás a hatótávolságon belüli mentett lámpákhoz, amíg a Donnify fut</string>
+    <string name="car_lights_auto_connect_description_legacy">Csatlakozás, amíg a Donnify nyitva van vagy zenét játszik le. Az Android 10 és 11 korlátozza a háttérben végzett keresést.</string>
     <string name="car_lights_zone_all">Fény színe</string>
     <string name="car_lights_status">Állapot</string>
     <string name="car_lights_status_off">Nincs kapcsolat</string>
@@ -2883,5 +2883,5 @@
     <string name="car_lights_vivid_description">A halvány témaszínek telítettségének növelése a LED-eken</string>
     <string name="car_lights_send_now">Színek küldése most</string>
     <string name="car_lights_send_now_description">Az aktuális témaszínek újbóli elküldése</string>
-    <string name="linux_audio_legacy_fallback">A Metrolist Linuxon a PipeWire-t használja a hang lejátszásához. A PipeWire nem érhető el, ezért a lejátszás a régi hangkimeneten keresztül történik. Ha a PulseAudio rendszert használod, tovább hallgathatod a zenét, vagy átválthatsz PipeWire-re.</string>
+    <string name="linux_audio_legacy_fallback">A Donnify Linuxon a PipeWire-t használja a hang lejátszásához. A PipeWire nem érhető el, ezért a lejátszás a régi hangkimeneten keresztül történik. Ha a PulseAudio rendszert használod, tovább hallgathatod a zenét, vagy átválthatsz PipeWire-re.</string>
 </resources>

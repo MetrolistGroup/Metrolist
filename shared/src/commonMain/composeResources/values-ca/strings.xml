@@ -242,7 +242,7 @@
     <string name="about">Quant a</string>
     <string name="credits_android_lead">Desenvolupador principal d’Android</string>
     <string name="credits_desktop_lead">Desenvolupador principal d’escriptori</string>
-    <string name="credits_creator">Creador de Metrolist</string>
+    <string name="credits_creator">Creador de Donnify</string>
     <string name="credits_android_developer">Desenvolupador d’Android</string>
     <string name="credits_desktop_developer">Desenvolupador d’escriptori</string>
     <string name="credits_macos_developer">Desenvolupador de macOS</string>
@@ -254,20 +254,20 @@
     <string name="open_github_profile">Obre el perfil de GitHub</string>
     <string name="sponsor_developer">Patrocina el desenvolupador</string>
     <string name="credits_license_name">Llicència</string>
-    <string name="credits_license_desc">Metrolist està sota la llicència GPL-3.0.</string>
+    <string name="credits_license_desc">Donnify està sota la llicència GPL-3.0.</string>
     <string name="devmode_already_active" translatable="true">El mode de desenvolupament ja està activat</string>
     <string name="discord_enable_rich_presence">Discord Rich Presence</string>
-    <string name="discord_listen_to_metrolist">Escolta Metrolist</string>
+    <string name="discord_listen_to_metrolist">Escolta Donnify</string>
     <string name="discord_login_description">Connecta el teu compte de Discord</string>
     <string name="discord_rich_presence">Rich Presence</string>
     <string name="discord_state">Estat</string>
     <string name="discord_button1_text_default">Escolta a YouTube Music</string>
-    <string name="discord_button2_text_default">Visita Metrolist</string>
+    <string name="discord_button2_text_default">Visita Donnify</string>
     <string name="discord_status_authorizing">Autoritzant…</string>
     <string name="discord_status_not_initialized">No inicialitzat</string>
     <string name="discord_status_authorized">Autoritzat</string>
     <string name="discord_error_denied">Autorització denegada per Discord.</string>
-    <string name="discord_error_connection_failed">No s’ha pogut connectar a Discord. Metrolist ho tornarà a intentar automàticament.</string>
+    <string name="discord_error_connection_failed">No s’ha pogut connectar a Discord. Donnify ho tornarà a intentar automàticament.</string>
     <string name="discord_error_no_browser">No hi ha cap aplicació disponible per obrir l’autorització de Discord.</string>
     <string name="discord_error_token_exchange_failed">Ha fallat l’intercanvi de testimonis d’accés. Torna-ho a intentar.</string>
     <string name="discord_error_token_refresh_failed">No s’ha pogut renovar el testimoni d’accés. Torna a iniciar la sessió.</string>
@@ -297,8 +297,8 @@
     <string name="settings_application_about">Aplicació i informació</string>
     <string name="settings_open_supported_links_title">Obre els enllaços compatibles</string>
     <string name="settings_updates_title">Actualitzacions</string>
-    <string name="settings_updates_available_description">Hi ha una nova actualització de Metrolist disponible</string>
-    <string name="settings_about_title">Quant a Metrolist</string>
+    <string name="settings_updates_available_description">Hi ha una nova actualització de Donnify disponible</string>
+    <string name="settings_about_title">Quant a Donnify</string>
     <string name="settings_search_placeholder">Cerca als paràmetres</string>
     <string name="settings_search_no_results">No s’han trobat paràmetres</string>
     <string name="settings_search_no_results_desc">No s’han trobat coincidències per %1$s</string>
@@ -323,7 +323,7 @@
     <string name="app_icon_original">Original</string>
     <string name="app_icon_static">Estàtic</string>
     <string name="app_font_choose">Selecciona el fitxer de font</string>
-    <string name="app_font_picker_desc">Selecciona un fitxer TTF o OTF. Metrolist el copia a l’emmagatzematge privat de l’aplicació.</string>
+    <string name="app_font_picker_desc">Selecciona un fitxer TTF o OTF. Donnify el copia a l’emmagatzematge privat de l’aplicació.</string>
     <string name="app_font_system">Valor per defecte del sistema</string>
     <string name="app_font_applied">Fent servir %1$s</string>
     <string name="app_font_invalid">No s’ha pogut fer servir aquesta font. Selecciona un fitxer TTF o OTF vàlid de menys de 20 MB.</string>
@@ -440,7 +440,7 @@
     <string name="backup_restore_title">Còpia de seguretat i importació</string>
     <string name="spotify_sign_in">Inicia la sessió a Spotify</string>
     <string name="spotify_sign_in_again">Torna a iniciar la sessió</string>
-    <string name="spotify_choose_playlists_supporting">Selecciona les llistes de reproducció que vols importar al Metrolist.</string>
+    <string name="spotify_choose_playlists_supporting">Selecciona les llistes de reproducció que vols importar al Donnify.</string>
     <plurals name="spotify_selected_playlist_count">
         <item quantity="one">%1$d llista de reproducció seleccionada</item>
         <item quantity="many">%1$d de llistes de reproducció seleccionades</item>
@@ -470,7 +470,7 @@
         <item quantity="other">S’han importat %1$d pistes</item>
     </plurals>
     <string name="backup_restore_export_desc">Exporta la configuració, la base de dades de la biblioteca, les llistes de reproducció, els m’agrada i l’historial a un fitxer zip</string>
-    <string name="backup_restore_import_desc">Restaura una còpia de seguretat de Metrolist. L’aplicació es reiniciarà després d’una restauració correcta.</string>
+    <string name="backup_restore_import_desc">Restaura una còpia de seguretat de Donnify. L’aplicació es reiniciarà després d’una restauració correcta.</string>
     <string name="backup_restore_busy">Treballant…</string>
     <string name="backup_sensitive_title">Còpia de seguretat sensible</string>
     <string name="backup_sensitive_message">Les còpies de seguretat contenen les teves claus d’API, credencials de compte, galetes d’autenticació, testimonis de sessió i altres dades sensibles. Qualsevol persona que tingui aquest fitxer pot accedir als teus comptes. Desa’l en un lloc segur. No el comparteixis mai.</string>
@@ -495,7 +495,7 @@
     <string name="listenbrainz_now_playing_description">Mostra la pista en reproducció a ListenBrainz</string>
     <string name="listenbrainz_connect_title">Connecta ListenBrainz</string>
     <string name="listenbrainz_user_token">Testimoni d’usuari</string>
-    <string name="restore_database_incompatible">Aquesta còpia de seguretat utilitza la versió de la base de dades %1$d, però aquesta aplicació és compatible fins a la versió %2$d. Actualitza Metrolist i torna a intentar-ho.</string>
+    <string name="restore_database_incompatible">Aquesta còpia de seguretat utilitza la versió de la base de dades %1$d, però aquesta aplicació és compatible fins a la versió %2$d. Actualitza Donnify i torna a intentar-ho.</string>
     <string name="restore_failed_detail">No s’ha pogut restaurar la còpia de seguretat en aquest pas: %1$s.\n\nMotiu: %2$s</string>
     <string name="restore_error_unknown">No hi ha detalls addicionals disponibles.</string>
     <string name="restore_stage_reading_backup">Llegint el fitxer de còpia de seguretat</string>
@@ -563,35 +563,35 @@
     <string name="updates_title">Actualització de l’aplicació</string>
     <string name="updates_check">Comprova actualitzacions</string>
     <string name="updates_checking">Comprovant actualitzacions…</string>
-    <string name="updates_no_updates">Metrolist està actualitzat</string>
+    <string name="updates_no_updates">Donnify està actualitzat</string>
     <string name="updates_error">No s’ha pogut comprovar si hi ha actualitzacions</string>
-    <string name="updates_status_current">Actualitzat a Metrolist %1$s</string>
+    <string name="updates_status_current">Actualitzat a Donnify %1$s</string>
     <string name="updates_auto_check">Comprova actualitzacions automàticament</string>
     <string name="updates_notifications">Activa les notificacions d’actualització</string>
     <string name="updates_changelogs">Registres de canvis</string>
     <string name="updates_last_check">Darrera cerca d’actualitzacions completada</string>
     <string name="updates_pending_title">Actualització pendent</string>
-    <string name="updates_version">Versió de Metrolist</string>
+    <string name="updates_version">Versió de Donnify</string>
     <string name="updates_size">Mida de l’actualització</string>
     <string name="updates_date">Data</string>
     <string name="updates_changelog">Registre de canvis</string>
     <string name="updates_install">Instal·la</string>
     <string name="updates_retry">Torna-ho a intentar</string>
-    <string name="updates_available_title">Metrolist %1$s està disponible</string>
+    <string name="updates_available_title">Donnify %1$s està disponible</string>
     <string name="updates_available_message">Prem Actualitza per descarregar l’actualització i continuar amb l’instal·lador d’Android.</string>
     <string name="updates_changelog_preview">Què hi ha de nou</string>
     <string name="updates_pending_parenthetical">(actualització pendent)</string>
     <string name="update_pending">Actualització pendent</string>
     <string name="updates_action">Actualitza</string>
-    <string name="updates_notification_title">Metrolist %1$s està llest</string>
+    <string name="updates_notification_title">Donnify %1$s està llest</string>
     <string name="updates_notification_text">Toca per descarregar i instal·lar l’actualització</string>
     <string name="updates_channel_name">Actualitzacions de l’aplicació</string>
-    <string name="updates_channel_description">Notificacions sobre les noves versions de Metrolist</string>
+    <string name="updates_channel_description">Notificacions sobre les noves versions de Donnify</string>
     <string name="updates_download_failed">No s’ha pogut descarregar l’actualització.</string>
     <string name="updates_digest_failed">L’actualització descarregada no coincideix amb la suma de verificació de GitHub.</string>
     <string name="updates_installer_failed">L’instal·lador de paquets d’Android no està disponible o la instal·lació d’aplicacions està restringida en aquest dispositiu.</string>
     <string name="updates_release_unavailable">Aquesta versió no inclou un APK compatible.</string>
-    <string name="updates_release_notes_title">Què hi ha de nou a Metrolist %1$s</string>
+    <string name="updates_release_notes_title">Què hi ha de nou a Donnify %1$s</string>
     <string name="device_connect_title">Connexió de dispositius</string>
     <string name="device_connect_beta">Beta</string>
     <string name="device_connect_enable">Activa</string>
@@ -602,7 +602,7 @@
     <string name="device_connect_rescan">Torna a cercar</string>
     <string name="device_connect_account_mismatch">Compte diferent</string>
     <string name="device_connect_grant_permission">Concedeix el permís</string>
-    <string name="side_menu_welcome">Benvingut a Metrolist</string>
+    <string name="side_menu_welcome">Benvingut a Donnify</string>
     <string name="action_cannot_be_undone">Aquesta acció no es pot desfer.</string>
     <string name="add">Afegeix</string>
     <string name="add_a_song">Afegeix una cançó</string>
@@ -1111,7 +1111,7 @@
     <string name="play_pause">Reprodueix/pausa</string>
     <string name="next">Següent</string>
     <string name="not_playing">Cap cançó en reproducció</string>
-    <string name="tap_to_play">Toca per obrir Metrolist</string>
+    <string name="tap_to_play">Toca per obrir Donnify</string>
     <string name="widget_description">Giny de reproductor de música amb controls de reproducció</string>
     <string name="turntable_widget_description">Giny circular d’imatge de portada amb controls de reproducció</string>
     <string name="widget_music_player">Reproductor de música</string>
@@ -1184,10 +1184,10 @@
     <string name="upload_failed">Ha fallat la pujada</string>
     <string name="onboarding_welcome_description">Configura els permisos de privadesa i del sistema abans d’escoltar per primera vegada.</string>
     <string name="onboarding_migration_title">La teva biblioteca v13 és aquí</string>
-    <string name="onboarding_migration_description">Hem trobat una base de dades Metrolist independent. Migra les llistes de reproducció, l’historial, els m’agrada i les dades de la biblioteca in situ. L’original es podrà recuperar si la migració falla.</string>
+    <string name="onboarding_migration_description">Hem trobat una base de dades Donnify independent. Migra les llistes de reproducció, l’historial, els m’agrada i les dades de la biblioteca in situ. L’original es podrà recuperar si la migració falla.</string>
     <string name="onboarding_migration_complete_title">El teu compte s’ha migrat</string>
-    <string name="onboarding_migration_complete_description">El teu compte, les llistes de reproducció, l’historial, els m’agrada i les dades de la biblioteca estan llestos en aquesta versió de Metrolist.</string>
-    <string name="onboarding_crash_reports_title">Ajuda a millorar Metrolist</string>
+    <string name="onboarding_migration_complete_description">El teu compte, les llistes de reproducció, l’historial, els m’agrada i les dades de la biblioteca estan llestos en aquesta versió de Donnify.</string>
+    <string name="onboarding_crash_reports_title">Ajuda a millorar Donnify</string>
     <string name="onboarding_crash_reports_description">Comparteix dades de diagnòstic opcionals mitjançant Sentry per ajudar-nos a trobar i solucionar problemes. Pots canviar aquesta opció en qualsevol moment als paràmetres.</string>
     <string name="onboarding_notifications_title">Permet notificacions</string>
     <string name="onboarding_notifications_description">Activa les alertes de reproducció i descàrregues.</string>
@@ -1204,7 +1204,7 @@
     <string name="onboarding_finish_description">La configuració està completada. Comença a escoltar, o importa primer el teu compte i les teves dades.</string>
     <string name="finish">Finalitzar</string>
     <string name="onboarding_restore_backup">Restaura des d’una còpia de seguretat</string>
-    <string name="onboarding_settings_hint">Obre els paràmetres des del menú de la cantonada superior dreta per personalitzar Metrolist.</string>
+    <string name="onboarding_settings_hint">Obre els paràmetres des del menú de la cantonada superior dreta per personalitzar Donnify.</string>
     <string name="onboarding_no_saved_accounts">No s’han trobat comptes vinculats.</string>
     <string name="onboarding_account_picture">Imatge de perfil de %1$s</string>
     <string name="migrated">Migrat</string>
@@ -1352,7 +1352,7 @@
     <string name="menu_keyboard_shortcuts">Dreceres de teclat</string>
     <string name="menu_application_logs">Registres de l’aplicació</string>
     <string name="menu_report_issue">Informa d’un problema…</string>
-    <string name="menu_about_metrolist">Quant a Metrolist</string>
+    <string name="menu_about_metrolist">Quant a Donnify</string>
     <string name="menu_song">Cançó</string>
     <string name="menu_stop">Atura</string>
     <string name="menu_go_to_current_song">Ves a la cançó actual</string>
@@ -1414,7 +1414,7 @@
     <string name="create_backup">Crea una còpia de seguretat</string>
     <string name="create_backup_desc">Exporta tots els ajustos, comptes, credencials i dades de la biblioteca</string>
     <string name="restore_backup">Restaura una còpia de seguretat</string>
-    <string name="restore_backup_desc">Importa una còpia de seguretat de Metrolist d’Android o d’escriptori i reinicia</string>
+    <string name="restore_backup_desc">Importa una còpia de seguretat de Donnify d’Android o d’escriptori i reinicia</string>
     <string name="sensitive_backup">Còpia de seguretat sensible</string>
     <string name="restore_backup_confirm">Restaurar la còpia de seguretat?</string>
     <string name="restore">Restaura</string>
@@ -1426,7 +1426,7 @@
     <string name="privacy_policy">Llegeix la nostra política de privadesa</string>
     <string name="log_in">Inicia la sessió</string>
     <string name="restore_from_backup">Restaura des d’una còpia de seguretat</string>
-    <string name="onboarding_backup_picker_title">Restaura la còpia de seguretat de Metrolist</string>
+    <string name="onboarding_backup_picker_title">Restaura la còpia de seguretat de Donnify</string>
     <string name="onboarding_backup_picker_error">No s’ha pogut obrir el selector de còpia de seguretat: %1$s</string>
     <string name="onboarding_backup_restore_failed">La restauració ha fallat: %1$s</string>
     <string name="edit_sidebar">Edita la barra lateral</string>
@@ -1524,12 +1524,12 @@
         <item quantity="many">%1$d de cançons</item>
     </plurals>
     <string name="app_data">Dades de l’aplicació</string>
-    <string name="backup_picker_title">Restaura la còpia de seguretat de Metrolist</string>
-    <string name="create_backup_dialog_title">Crea la còpia de seguretat de Metrolist</string>
+    <string name="backup_picker_title">Restaura la còpia de seguretat de Donnify</string>
+    <string name="create_backup_dialog_title">Crea la còpia de seguretat de Donnify</string>
     <string name="backup_created">Còpia de seguretat creada</string>
     <string name="backup_failed">Ha fallat la còpia de seguretat: %1$s</string>
     <string name="could_not_open_file_picker">No s’ha pogut obrir el selector de fitxers: %1$s</string>
-    <string name="restore_replaces_data">Això substitueix la configuració actual, les credencials, els comptes i les dades de la biblioteca. Metrolist es reiniciarà automàticament.</string>
+    <string name="restore_replaces_data">Això substitueix la configuració actual, les credencials, els comptes i les dades de la biblioteca. Donnify es reiniciarà automàticament.</string>
     <string name="create_backup_countdown">Crea una còpia de seguretat (%1$d)</string>
     <string name="listen_together_how_it_works">Com funciona</string>
     <string name="listen_together_how_it_works_body">Escolta música de manera sincronitzada amb els amics. L’amfitrió controla la reproducció i els convidats la segueixen automàticament.</string>
@@ -1592,7 +1592,7 @@
     <string name="tray_show_window">Mostra la finestra</string>
     <string name="tray_show_miniplayer">Mostra el minireproductor</string>
     <string name="tray_settings">Paràmetres</string>
-    <string name="tray_quit_metrolist">Tanca Metrolist</string>
+    <string name="tray_quit_metrolist">Tanca Donnify</string>
     <string name="sign_in_discord">Inicia la sessió a Discord</string>
     <string name="discord_sign_in_unavailable">Inici de sessió de Discord no disponible</string>
     <string name="sign_in_youtube_music">Inicia la sessió a YouTube Music</string>
@@ -1719,7 +1719,7 @@
     <string name="import_error_no_library_matches">No s’ha trobat cap coincidència per a les pistes a la biblioteca de música</string>
     <string name="import_error_generic">Importació fallida</string>
     <string name="import_source_youtube_music">YouTube Music</string>
-    <string name="startup_error_title">Error d’inici de Metrolist</string>
+    <string name="startup_error_title">Error d’inici de Donnify</string>
     <string name="video_viewer">Visor de vídeo</string>
     <string name="subtitles">Subtítols</string>
     <string name="open_miniplayer">Obre el minireproductor</string>
@@ -1823,7 +1823,7 @@
     <string name="available_devices">Dispositius disponibles</string>
     <string name="no_device_connected">Cap dispositiu connectat</string>
     <string name="no_device_found">No s’ha trobat cap dispositiu</string>
-    <string name="no_compatible_devices">No s’ha trobat cap dispositiu compatible amb Google Cast, FCast, DLNA o Metrolist.</string>
+    <string name="no_compatible_devices">No s’ha trobat cap dispositiu compatible amb Google Cast, FCast, DLNA o Donnify.</string>
     <string name="show_player_cast_button">Mostra el botó de transmissió</string>
     <string name="show_player_video_button">Mostra el selector d’àudio i vídeo</string>
     <string name="onboarding_language_lyrics_description">Tria l’idioma de l’aplicació i com es mostren les lletres.</string>
@@ -2017,7 +2017,7 @@
     <string name="no_match_found">No s’ha trobat cap coincidència</string>
     <string name="recognition_error">Error de reconeixement</string>
     <string name="try_again">Torna-ho a intentar</string>
-    <string name="play_on_app">Reprodueix a Metrolist</string>
+    <string name="play_on_app">Reprodueix a Donnify</string>
     <string name="re_listen">Reescolta</string>
     <string name="stands_with_palestine">Aquest projecte es solidaritza amb Palestina</string>
     <string name="recognition_match_found">Coincidència trobada</string>
@@ -2036,7 +2036,7 @@
     <string name="onboarding_continue_without_migration">Continua amb una biblioteca buida</string>
     <string name="onboarding_migration_recovery_description">Pots tornar-ho a intentar o continuar amb una biblioteca buida. Es conservarà una còpia de recuperació de la base de dades original en aquest dispositiu. Pots restaurar una còpia de seguretat després de la configuració.</string>
     <string name="onboarding_migration_failed">No s’ha pogut preparar la biblioteca. S’han conservat les dades originals.</string>
-    <string name="onboarding_library_migrated_description">Les llistes de reproducció, l’historial, els m’agrada i les dades de la biblioteca ja estan disponibles en aquesta versió de Metrolist.</string>
+    <string name="onboarding_library_migrated_description">Les llistes de reproducció, l’historial, els m’agrada i les dades de la biblioteca ja estan disponibles en aquesta versió de Donnify.</string>
     <string name="onboarding_notifications_denied">Les notificacions estan desactivades. Les pots activar més endavant a la configuració de l’aplicació d’Android o triar No per continuar.</string>
     <string name="mini_player_video_prerequisite">Primer activa «Reprodueix vídeos musicals» als paràmetres de reproducció</string>
     <string name="download_folder_access_failed">No s’ha pogut desar el permís d’accés a aquesta carpeta. Tria una carpeta amb accés de lectura i escriptura.</string>
@@ -2061,9 +2061,9 @@
     <string name="updates_notification_settings">Configuració de notificacions d’Android</string>
     <string name="widget_recognizer_open_result">Obre la cançó identificada</string>
     <string name="statistics_load_failed">No s’han pogut actualitzar les estadístiques. Torna-ho a intentar.</string>
-    <string name="desktop_platform_unsupported">Metrolist no és compatible amb aquest sistema operatiu. Fes servir Windows 10 o posterior, macOS o una distribució de Linux que no sigui Omarchy.</string>
+    <string name="desktop_platform_unsupported">Donnify no és compatible amb aquest sistema operatiu. Fes servir Windows 10 o posterior, macOS o una distribució de Linux que no sigui Omarchy.</string>
     <string name="shortcut_toggle_expanded">Mostra o amaga el reproductor ampliat</string>
-    <string name="desktop_display_unavailable">Metrolist no s’ha pogut connectar a la pantalla X d’aquesta sessió. Inicia’l des de la sessió d’escriptori amb DISPLAY definit.</string>
+    <string name="desktop_display_unavailable">Donnify no s’ha pogut connectar a la pantalla X d’aquesta sessió. Inicia’l des de la sessió d’escriptori amb DISPLAY definit.</string>
     <string name="webkit_install_hint">L’inici de sessió integrat requereix WebKitGTK 4.1 (%1$s). Instal·la’l amb el gestor de paquets del sistema.</string>
     <string name="webkit_install_command">Instal·la’l amb:\n%1$s</string>
     <string name="webkit_appimage_hint">Les versions AppImage també fan servir les biblioteques WebKitGTK del sistema per iniciar sessió.</string>
@@ -2076,7 +2076,7 @@
     <string name="video_stats_latency_value">%1$s ms</string>
     <string name="video_stats_media_stream_value">%1$s / %2$s MB (%3$s%)</string>
     <string name="video_stats_position_volume_value">%1$s | Volum: %2$s</string>
-    <string name="download_folder_unavailable">No s’ha pogut fer servir aquesta carpeta. Tria una carpeta amb permís d’escriptura a la qual el sistema o l’entorn aïllat permeti accedir a Metrolist.</string>
+    <string name="download_folder_unavailable">No s’ha pogut fer servir aquesta carpeta. Tria una carpeta amb permís d’escriptura a la qual el sistema o l’entorn aïllat permeti accedir a Donnify.</string>
     <string name="window_maximize">Maximitza</string>
     <string name="window_restore">Restaura la finestra</string>
     <string name="equalizer_stream_unavailable">L’equalitzador i el preamplificador no estan disponibles per a aquest flux. Els canvis s’aplicaran quan es reprodueixi una cançó compatible.</string>
@@ -2091,7 +2091,7 @@
     <string name="queue_youtube_history_paused_desc">Reprèn l’historial de reproducció per desar les escoltes sense connexió i sincronitzar-les més endavant</string>
     <string name="search_online_failed">No s’ha pogut cercar en línia. Comprova la connexió i torna-ho a intentar.</string>
     <string name="search_load_more_failed">No s’han pogut carregar més resultats.</string>
-    <string name="discord_error_gateway_configuration">Discord ha rebutjat la configuració de connexió. Actualitza Metrolist abans de tornar-ho a intentar.</string>
+    <string name="discord_error_gateway_configuration">Discord ha rebutjat la configuració de connexió. Actualitza Donnify abans de tornar-ho a intentar.</string>
     <string name="discord_preview_buttons_adjusted">Discord escurça les etiquetes llargues dels botons i omet els botons amb enllaços massa llargs. Aquesta previsualització mostra els botons que s’enviaran.</string>
     <string name="discord_presence_status_warning">Quan està activat, Rich Presence envia l’estat «En línia» al Discord. Pot substituir els estats «Invisible» o «No molestis», fins i tot quan s’atura la reproducció.</string>
     <string name="discord_refresh_queued">S’ha posat l’actualització de presència a la cua.</string>
@@ -2126,8 +2126,8 @@
     <string name="theme_color_rose">Rosa</string>
     <string name="theme_color_red">Vermell</string>
     <string name="theme_color_gold">Daurat</string>
-    <string name="backup_unsupported_format">Aquesta versió de Metrolist no és compatible amb el format d’aquesta còpia de seguretat.</string>
-    <string name="backup_unsupported_database">Aquesta versió de Metrolist no és compatible amb la versió de la base de dades d’aquesta còpia de seguretat.</string>
+    <string name="backup_unsupported_format">Aquesta versió de Donnify no és compatible amb el format d’aquesta còpia de seguretat.</string>
+    <string name="backup_unsupported_database">Aquesta versió de Donnify no és compatible amb la versió de la base de dades d’aquesta còpia de seguretat.</string>
     <string name="backup_too_large">La còpia de seguretat supera el límit de mida o de nombre d’entrades admès.</string>
     <string name="backup_invalid_data">No s’ha pogut llegir o validar la còpia de seguretat. Pot ser que estigui malmesa o contingui dades no compatibles.</string>
     <string name="search_history_removal_failed">No s’ha pogut esborrar l’historial de cerques del compte. Torna-ho a intentar quan tinguis connexió.</string>
@@ -2147,7 +2147,7 @@
     <string name="settings_appearance_overview">Tema, fonts i aspecte del reproductor</string>
     <string name="settings_android_auto_overview">Llistes al cotxe i destinació per afegir ràpidament</string>
     <string name="settings_about_overview">Col·laboradors, enllaços de la comunitat i llicències</string>
-    <string name="settings_supported_links_overview">Tria quins enllaços de YouTube s’obren amb Metrolist</string>
+    <string name="settings_supported_links_overview">Tria quins enllaços de YouTube s’obren amb Donnify</string>
     <string name="settings_equalizer_overview">Predefinicions de so, bandes de freqüència i perfils</string>
     <string name="settings_fonts_overview">Selecció i importació de fonts</string>
     <string name="settings_artwork_overview">Portades animades, fonts d’imatges i qualitat de vídeo</string>
@@ -2163,7 +2163,7 @@
     <string name="settings_listen_together_overview">Servidor, sol·licituds d’accés i suggeriments de cançons</string>
     <string name="settings_device_connect_overview">Dispositius propers, vinculació i reproducció remota</string>
     <string name="settings_release_overview">Notes de versió i opcions d’instal·lació</string>
-    <string name="settings_notification_access_summary">Tria quines notificacions permet Android per a Metrolist</string>
+    <string name="settings_notification_access_summary">Tria quines notificacions permet Android per a Donnify</string>
     <string name="settings_crash_reports_summary">Llegeix i comparteix els informes d’error desats</string>
     <string name="settings_content_language_summary">Idioma de les cerques i recomanacions de YouTube Music</string>
     <string name="settings_content_country_summary">Regió de les llistes d’èxits i recomanacions de YouTube Music</string>
@@ -2183,7 +2183,7 @@
     <string name="settings_canvas_playback_summary">Reprodueix fragments curts o el vídeo musical sencer darrere del reproductor</string>
     <string name="settings_normalization_summary">Equilibra el volum entre cançons per evitar grans canvis</string>
     <string name="settings_loudness_target_summary">Estableix la sonoritat objectiu quan la normalització d’àudio està activada</string>
-    <string name="settings_stop_on_close_summary">Atura la reproducció quan fas lliscar Metrolist per treure’l de les aplicacions recents. A Android TV, la reproducció també es posa en pausa quan surts de l’aplicació.</string>
+    <string name="settings_stop_on_close_summary">Atura la reproducció quan fas lliscar Donnify per treure’l de les aplicacions recents. A Android TV, la reproducció també es posa en pausa quan surts de l’aplicació.</string>
     <string name="settings_screen_awake_summary">Tria si el reproductor o la lletra mantenen la pantalla encesa</string>
     <string name="settings_translation_mode_summary">Tradueix les paraules o transcriu-ne la pronunciació al sistema d’escriptura de destinació</string>
     <string name="settings_translation_provider_summary">Tria el servei que tradueix la lletra</string>
@@ -2202,7 +2202,7 @@
     <string name="settings_reset_download_folder_summary">Utilitza la carpeta predeterminada per a les cançons descarregades</string>
     <string name="settings_diagnostic_logs_summary">Llegeix i copia el registre de diagnòstic de l’aplicació</string>
     <string name="settings_log_directory_summary">Explora els registres desats al gestor de fitxers</string>
-    <string name="settings_check_releases_summary">Cerca a GitHub una versió més recent de Metrolist</string>
+    <string name="settings_check_releases_summary">Cerca a GitHub una versió més recent de Donnify</string>
     <string name="settings_share_apk_summary">Comparteix el paquet de l’aplicació instal·lada com a fitxer</string>
     <string name="settings_system_font_summary">Utilitza la font que proporciona el sistema operatiu</string>
     <string name="settings_thumbnail_shape_summary">Tria la forma de les imatges al reproductor ampliat</string>
@@ -2315,7 +2315,7 @@
     <string name="playback_event_log_raw_description">Diagnòstics de reproducció sempre actius. Copia o exporta aquest registre en brut quan falli la reproducció.</string>
     <string name="playback_event_log_raw_empty">Encara no s’ha registrat cap esdeveniment de reproducció. Reprodueix una pista per recopilar informació de diagnòstic.</string>
     <string name="audio_boost">Preamplificació</string>
-    <string name="equalizer_usage_warning">L’equip de Metrolist no es fa responsable de l’ús que facis de MetroEQ.</string>
+    <string name="equalizer_usage_warning">L’equip de Donnify no es fa responsable de l’ús que facis de MetroEQ.</string>
     <string name="playlist_cover_updated">S’ha actualitzat la portada de la llista de reproducció</string>
     <string name="playlist_cover_removed">S’ha eliminat la portada personalitzada</string>
     <string name="login">Inicia la sessió</string>
@@ -2525,10 +2525,10 @@
     <string name="prefer_word_synced_lyrics">Dona preferència a les lletres sincronitzades paraula per paraula</string>
     <string name="prefer_word_synced_lyrics_description">Cerca les marques de temps de cada paraula a les fonts activades abans de fer servir lletres sincronitzades per línies o sense sincronitzar</string>
     <string name="desktop_minimize_to_tray">Minimitza a la safata del sistema</string>
-    <string name="desktop_minimize_to_tray_desc">En tancar la finestra, Metrolist es minimitzarà a la safata del sistema en lloc de tancar-se</string>
+    <string name="desktop_minimize_to_tray_desc">En tancar la finestra, Donnify es minimitzarà a la safata del sistema en lloc de tancar-se</string>
     <string name="desktop_tray_toggle_on_click">Amaga o mostra en fer clic a la icona de la safata</string>
-    <string name="desktop_tray_toggle_on_click_desc">En fer clic amb el botó esquerre a la icona de la safata, es mostrarà o s’amagarà la finestra de Metrolist</string>
-    <string name="discord_continue_in_browser">Continua iniciant la sessió al Discord des del navegador. Torna al Metrolist quan hagis acabat.</string>
+    <string name="desktop_tray_toggle_on_click_desc">En fer clic amb el botó esquerre a la icona de la safata, es mostrarà o s’amagarà la finestra de Donnify</string>
+    <string name="discord_continue_in_browser">Continua iniciant la sessió al Discord des del navegador. Torna al Donnify quan hagis acabat.</string>
     <string name="discord_open_browser_again">Torna a obrir</string>
     <string name="discord_browser_open_failed">No s’ha pogut obrir el navegador. Torna-ho a provar.</string>
     <string name="channel_switch_recovery_hint">No s’han pogut carregar els teus canals de YouTube. Torna a iniciar la sessió per actualitzar-la i, després, tria un canal.</string>
@@ -2554,7 +2554,7 @@
     <string name="ai_setup_description">Crea un compte d’OpenRouter, inicia la sessió i tria un model gratuït.</string>
     <string name="ai_setup_step">Pas %1$d de %2$d</string>
     <string name="ai_setup_account">Crea un compte d’OpenRouter</string>
-    <string name="ai_setup_account_description">OpenRouter connecta Metrolist amb models d’IA que tradueixen lletres de cançons.</string>
+    <string name="ai_setup_account_description">OpenRouter connecta Donnify amb models d’IA que tradueixen lletres de cançons.</string>
     <string name="ai_setup_limits">Els models gratuïts permeten fins a %1$d sol·licituds per minut i %2$d al dia, o %4$d al dia després de comprar com a mínim %3$d crèdits.</string>
     <string name="ai_setup_create_account">Crea un compte</string>
     <string name="ai_setup_view_limits">Consulta els límits actuals</string>
@@ -2589,10 +2589,10 @@
     <string name="listen_together_location_custom">Personalitzat</string>
     <string name="auto_download_saved_collections">Descarrega automàticament els àlbums i les llistes de reproducció que desis</string>
     <string name="lyrics_romanization_larger_text_description">Tria si vols veure més gran la lletra o la romanització quan es mostren totes dues.</string>
-    <string name="desktop_tray_toggle_on_click_desc_mac">En fer clic amb el botó dret a la icona de la safata, s’obrirà o es tancarà la finestra de Metrolist</string>
+    <string name="desktop_tray_toggle_on_click_desc_mac">En fer clic amb el botó dret a la icona de la safata, s’obrirà o es tancarà la finestra de Donnify</string>
     <string name="listen_together_custom_server_name">Servidor personalitzat</string>
-    <string name="account_keyring_required">Metrolist necessita accedir al clauer del teu sistema per a restaurar el teu compte. Desbloqueja el clauer. Metrolist ho tornarà a intentar automàticament.</string>
-    <string name="account_linux_keyring_required">Metrolist necessita un clauer del sistema per restaurar el teu compte. Instal·la libsecret-tools o el paquet de la teva distribució que proporciona secret-tool i assegura’t que el clauer estigui en execució i desbloquejat. Metrolist ho tornarà a intentar automàticament.</string>
+    <string name="account_keyring_required">Donnify necessita accedir al clauer del teu sistema per a restaurar el teu compte. Desbloqueja el clauer. Donnify ho tornarà a intentar automàticament.</string>
+    <string name="account_linux_keyring_required">Donnify necessita un clauer del sistema per restaurar el teu compte. Instal·la libsecret-tools o el paquet de la teva distribució que proporciona secret-tool i assegura’t que el clauer estigui en execució i desbloquejat. Donnify ho tornarà a intentar automàticament.</string>
     <string name="density_massive">Gegant (200%)</string>
     <string name="content_undo_path">%1$s &gt; %2$s &gt; %3$s</string>
     <string name="add_to_library">Afegeix a la biblioteca</string>
@@ -2601,7 +2601,7 @@
     <string name="updates_nightly_builds_desc">Obtén una nova versió després de cada canvi. Les versions Nightly poden ser inestables.</string>
     <string name="lyrics_romanization_show_original">Mostra l’original</string>
     <string name="window_title_now_playing">%1$s • %2$s</string>
-    <string name="desktop_omarchy_unsupported">Metrolist no funciona a Omarchy. Utilitza una altra distribució de Linux, Windows 10 o posterior, o macOS.</string>
+    <string name="desktop_omarchy_unsupported">Donnify no funciona a Omarchy. Utilitza una altra distribució de Linux, Windows 10 o posterior, o macOS.</string>
     <string name="listen_together_custom_server_maintainer">Usuari</string>
     <string name="listen_together_location_poland">Polònia</string>
     <string name="updates_nightly_builds">Versions Nightly</string>
@@ -2617,7 +2617,7 @@
     <string name="updates_force_install">Instal·la de totes maneres</string>
     <string name="account_downloading_nightly_update">S’està descarregant l’actualització Nightly</string>
     <string name="account_nightly_update_available">Nova versió Nightly disponible</string>
-    <string name="support_prompt_message">Dona suport al desenvolupament de Metrolist fent costat als desenvolupadors que hi ha darrere. Toca algú per a obrir la seva pàgina de suport.</string>
+    <string name="support_prompt_message">Dona suport al desenvolupament de Donnify fent costat als desenvolupadors que hi ha darrere. Toca algú per a obrir la seva pàgina de suport.</string>
     <string name="lastfm_session_expired_title">Ha caducat la sessió de Last.fm</string>
     <string name="lastfm_session_expired">Inicia sessió a Last.fm de nou</string>
     <string name="lastfm_session_expired_description">La teva sessió de Last.fm ja no és vàlida. Les reproduccions es guarden i s'envien en iniciar sessió.</string>
@@ -2628,7 +2628,7 @@
     <string name="search_online_short">En línia</string>
     <string name="clipboard_copy_failed">No s’ha pogut copiar al porta-retalls</string>
     <string name="lyrics_search_online_query">%1$s %2$s lletra</string>
-    <string name="playlist_cover_local">Només a Metrolist</string>
+    <string name="playlist_cover_local">Només a Donnify</string>
     <string name="playlist_cover_local_description">Canvia la portada en aquest dispositiu sense modificar-la a YouTube Music.</string>
     <string name="playlist_cover_youtube">Sincronitza amb YouTube Music</string>
     <string name="sleep_timer_stop_playback">Atura la reproducció</string>
@@ -2649,8 +2649,8 @@
     <string name="stopping_at_end_of_playlist">La reproducció s’aturarà al final de la llista</string>
     <string name="external_activity_unavailable">No hi ha cap aplicació disponible que pugui executar aquesta acció o s’ha denegat l’accés.</string>
     <string name="classic_recommendations">Recomanacions clàssiques</string>
-    <string name="classic_recommendations_desc">Crea les seleccions ràpides a partir del teu historial d’escolta i reprodueix en ordre la teva cua personalitzada de YouTube, com a Metrolist 13</string>
-    <string name="classic_recommendations_desc_desktop">Reprodueix en ordre la teva cua personalitzada de YouTube, com a Metrolist 13</string>
+    <string name="classic_recommendations_desc">Crea les seleccions ràpides a partir del teu historial d’escolta i reprodueix en ordre la teva cua personalitzada de YouTube, com a Donnify 13</string>
+    <string name="classic_recommendations_desc_desktop">Reprodueix en ordre la teva cua personalitzada de YouTube, com a Donnify 13</string>
     <string name="clearing_search_history">S’està esborrant l’historial de cerques…</string>
     <string name="clearing_search_history_progress">S’està esborrant l’historial de cerques… Cerques enviades a YouTube Music perquè les suprimeixi: %1$d</string>
     <string name="discord_activity_sharing_hint">Si els altres no veuen la música que escoltes, comprova l’opció «Comparteix la meva activitat» als paràmetres de Discord d’aquest compte.</string>
@@ -2707,7 +2707,7 @@
     <string name="automatic_backup_daily">Diària</string>
     <string name="automatic_backup_weekly">Setmanal</string>
     <string name="automatic_backup_monthly">Mensual</string>
-    <string name="automatic_backup_location">Les còpies de seguretat es desen en aquest dispositiu. Els sistemes operatius mòbils poden ajornar-les. A l’escriptori, es fan mentre Metrolist està obert.</string>
+    <string name="automatic_backup_location">Les còpies de seguretat es desen en aquest dispositiu. Els sistemes operatius mòbils poden ajornar-les. A l’escriptori, es fan mentre Donnify està obert.</string>
     <string name="automatic_backup_restore">Restaura una còpia de seguretat automàtica</string>
     <string name="automatic_backup_restore_empty">No hi ha cap còpia de seguretat automàtica disponible.</string>
     <string name="automatic_backup_restore_desc">Tria quina còpia de seguretat automàtica vols restaurar.</string>
@@ -2758,11 +2758,11 @@
     <string name="monochrome_player_controls_description">Fes servir botons blancs en mode fosc i negres en mode clar en lloc dels colors del tema</string>
     <string name="player_actions_at_bottom">Accions del reproductor a la part inferior</string>
     <string name="player_actions_at_bottom_description">Mou els botons per minimitzar el reproductor, transmetre i veure el vídeo als controls inferiors, a l’abast del polze</string>
-    <string name="updates_installing_prompt_description">Si el sistema et demana que confirmis l’actualització, accepta-la. Metrolist es tancarà breument mentre Android aplica l’actualització.</string>
+    <string name="updates_installing_prompt_description">Si el sistema et demana que confirmis l’actualització, accepta-la. Donnify es tancarà breument mentre Android aplica l’actualització.</string>
     <string name="updates_install_prompt_notification_title">Actualització a punt per instal·lar</string>
     <string name="updates_install_prompt_notification_text">Toca per confirmar l’actualització quan Android t’ho demani</string>
     <string name="updates_install_failed_title">No s’ha pogut instal·lar l’actualització</string>
-    <string name="updates_install_failed_notification_title">Ha fallat l’actualització de Metrolist</string>
+    <string name="updates_install_failed_notification_title">Ha fallat l’actualització de Donnify</string>
     <string name="updates_install_failed_notification_text">Toca per veure els detalls de l’actualització i tornar-ho a provar</string>
     <string name="updates_install_status_blocked">El sistema o els paràmetres de seguretat del dispositiu han bloquejat la instal·lació.</string>
     <string name="updates_install_status_conflict">El paquet descarregat entra en conflicte amb l’aplicació instal·lada actualment.</string>
@@ -2788,7 +2788,7 @@
         <item quantity="many">%1$d de dies</item>
         <item quantity="other">%1$d dies</item>
     </plurals>
-    <string name="token_login_guide">1. En un dispositiu on hagis iniciat la sessió, obre el menú del compte de Metrolist i selecciona %1$s. Activa %2$s i copia tot el testimoni.\n2. En aquest dispositiu, activa %2$s, substitueix tot el text pel teu testimoni i selecciona %3$s.\n\nSi falla la verificació, comprova la connexió i assegura’t que has copiat tot el testimoni. Si encara no has pogut iniciar la sessió, tria %4$s al menú del compte.\n\nQualsevol persona que tingui el teu testimoni pot accedir al teu compte.</string>
+    <string name="token_login_guide">1. En un dispositiu on hagis iniciat la sessió, obre el menú del compte de Donnify i selecciona %1$s. Activa %2$s i copia tot el testimoni.\n2. En aquest dispositiu, activa %2$s, substitueix tot el text pel teu testimoni i selecciona %3$s.\n\nSi falla la verificació, comprova la connexió i assegura’t que has copiat tot el testimoni. Si encara no has pogut iniciar la sessió, tria %4$s al menú del compte.\n\nQualsevol persona que tingui el teu testimoni pot accedir al teu compte.</string>
     <string name="upload_date">Data de pujada</string>
     <string name="dislikes">No m’agrada (estimació de Return YouTube Dislike)</string>
     <string name="artist_metadata_pair">%1$s • %2$s</string>
@@ -2797,8 +2797,8 @@
     <string name="replace_system_previous_with_like">Substitueix «Anterior» per «M’agrada»</string>
     <string name="replace_system_previous_with_like_desc">Afegeix «M’agrada» als controls multimèdia principals d’Android. «Anterior» passa a les accions addicionals i pot quedar ocult en alguns dispositius.</string>
     <string name="cast_add_device_url">Afegeix un dispositiu per URL</string>
-    <string name="cast_keep_app_open">Mantén Metrolist obert per transmetre sense interrupcions.</string>
-    <string name="cast_background_expired">S’ha acabat la transmissió en segon pla. Torna a connectar-te i mantén Metrolist obert.</string>
+    <string name="cast_keep_app_open">Mantén Donnify obert per transmetre sense interrupcions.</string>
+    <string name="cast_background_expired">S’ha acabat la transmissió en segon pla. Torna a connectar-te i mantén Donnify obert.</string>
     <string name="cast_listen_together_active">Surt d’Escoltar junts abans de transmetre.</string>
     <string name="cast_device_description_url">URL de descripció del dispositiu</string>
     <string name="cast_device_description_url_hint">Fes servir l’URL HTTP de descripció del dispositiu de reproducció amb la seva adreça IPv4 privada. No s’admeten noms d’amfitrió.</string>
@@ -2818,7 +2818,7 @@
     <string name="listen_together_insecure_server_message">Qui pugui observar o modificar el trànsit d’aquesta xarxa pot entrar a la sala fent-se passar per tu i canviar la reproducció. Fes servir aquest servidor només en una xarxa de confiança.</string>
     <string name="discord_logout_message">Es tancarà la sessió de Discord i Rich Presence es deixarà d’actualitzar.</string>
     <string name="account_logout_message">Es tancarà la sessió del teu compte de YouTube Music en aquest dispositiu. El contingut descarregat i el contingut local continuaran disponibles.</string>
-    <string name="webview_runtime_unavailable">No s’ha pogut iniciar el navegador integrat. Instal·la o repara Microsoft Edge WebView2 Runtime i reinicia Metrolist.</string>
+    <string name="webview_runtime_unavailable">No s’ha pogut iniciar el navegador integrat. Instal·la o repara Microsoft Edge WebView2 Runtime i reinicia Donnify.</string>
     <string name="go_forward">Endavant</string>
     <string name="pin_miniplayer_on_hyprland">Mantén el minireproductor visible en tots els espais de treball</string>
     <string name="pin_miniplayer_on_hyprland_description">Fixa la finestra flotant a Hyprland la pròxima vegada que obris el minireproductor</string>
@@ -2858,7 +2858,7 @@
     <string name="discord_preview_edit_hint">Toca una línia de la previsualització per editar-la</string>
     <string name="discord_time_left">Temps restant: %1$s</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
-    <string name="wrapped">Metrolist Wrapped</string>
+    <string name="wrapped">Donnify Wrapped</string>
     <string name="wrapped_short">Wrapped</string>
     <string name="wrapped_cover_heading">Has premut el botó de reproducció.</string>
     <string name="wrapped_time_heading">Temps ben aprofitat</string>
@@ -2897,8 +2897,8 @@
     <string name="car_lights_enable">Activa els llums del cotxe</string>
     <string name="car_lights_enable_description">Envia els colors del tema als llums del cotxe per Bluetooth</string>
     <string name="car_lights_auto_connect">Connexió automàtica</string>
-    <string name="car_lights_auto_connect_description">Connecta’t als llums desats que hi hagi a l’abast mentre Metrolist estigui en execució</string>
-    <string name="car_lights_auto_connect_description_legacy">Connecta’t mentre Metrolist estigui obert o reprodueixi música. Android 10 i 11 limiten les cerques en segon pla.</string>
+    <string name="car_lights_auto_connect_description">Connecta’t als llums desats que hi hagi a l’abast mentre Donnify estigui en execució</string>
+    <string name="car_lights_auto_connect_description_legacy">Connecta’t mentre Donnify estigui obert o reprodueixi música. Android 10 i 11 limiten les cerques en segon pla.</string>
     <string name="car_lights_zone_all">Color de la llum</string>
     <string name="car_lights_status">Estat</string>
     <string name="car_lights_status_off">Sense connexió</string>
@@ -2933,5 +2933,5 @@
     <string name="car_lights_vivid_description">Augmenta la saturació dels colors pàl·lids del tema als LED</string>
     <string name="car_lights_send_now">Envia els colors ara</string>
     <string name="car_lights_send_now_description">Torna a enviar els colors del tema actual</string>
-    <string name="linux_audio_legacy_fallback">Metrolist fa servir PipeWire per a l’àudio a Linux. Com que PipeWire no està disponible, s’està fent servir la sortida d’àudio antiga. Si fas servir PulseAudio, pots continuar escoltant música o canviar a PipeWire.</string>
+    <string name="linux_audio_legacy_fallback">Donnify fa servir PipeWire per a l’àudio a Linux. Com que PipeWire no està disponible, s’està fent servir la sortida d’àudio antiga. Si fas servir PulseAudio, pots continuar escoltant música o canviar a PipeWire.</string>
 </resources>

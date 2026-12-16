@@ -1,5 +1,6 @@
 package com.metrolist.shared.ui.glass
 
+import com.metrolist.shared.settings.Settings
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.composed
@@ -82,6 +83,9 @@ fun Modifier.glass(
     var position by remember { mutableStateOf(Offset.Zero) }
     val radiusPx = with(LocalDensity.current) { blurRadius.toPx() }
     val canBlur = backdrop != null && renderEffectBlurSupported
+    if (!Settings.shared.liquidGlass) {
+        return this.clip(shape).background(MaterialTheme.colorScheme.surfaceContainer)
+    }
     return this
         .onGloballyPositioned { position = it.positionInRoot() }
         .clip(shape)
@@ -139,6 +143,9 @@ fun Modifier.glassLens(
     var position by remember { mutableStateOf(Offset.Zero) }
     val radiusPx = with(LocalDensity.current) { blurRadius.toPx() }
     val canMagnify = backdrop != null && renderEffectBlurSupported
+    if (!Settings.shared.liquidGlass) {
+        return this.clip(shape).background(MaterialTheme.colorScheme.secondaryContainer)
+    }
     return this
         .onGloballyPositioned { position = it.positionInRoot() }
         .clip(shape)
@@ -239,13 +246,18 @@ fun Modifier.iosMaterial(
                 light -> Color.White.copy(alpha = 0.78f)
                 else -> Color(0xFF2C2C2E).copy(alpha = 0.72f)
             }
-        clip(shape).background(base, shape).glassRim(shape)
+        if (Settings.shared.liquidGlass) {
+            clip(shape).background(base, shape).glassRim(shape)
+        } else {
+            clip(shape).background(MaterialTheme.colorScheme.surfaceContainerHigh, shape)
+        }
     }
 
 /** Thin bright rim that follows the light or dark theme. */
 fun Modifier.glassRim(shape: Shape): Modifier =
     composed {
         val light = MaterialTheme.colorScheme.surface.luminance() > 0.5f
+        if (!Settings.shared.liquidGlass) return@composed Modifier
         border(
             1.dp,
             Brush.verticalGradient(

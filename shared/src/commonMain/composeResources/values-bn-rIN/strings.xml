@@ -148,7 +148,7 @@
     <string name="import_error_unsupported_playlist_entries">এই প্লেলিস্টে এমন স্থানীয় ফাইল বা সরাসরি লিংক আছে যা Android ব্যবহার করতে পারে না। YouTube লিংকসহ একটি প্লেলিস্ট আমদানি করুন, অথবা ডেস্কটপে স্থানীয় ফাইলগুলো বেছে নিন।</string>
     <string name="import_error_local_files_require_local_playlist">স্থানীয় অডিও ফাইল শুধু স্থানীয় প্লেলিস্টে আমদানি করা যায়।</string>
     <string name="import_error_file_read_failed">প্লেলিস্ট ফাইলটি পড়া যায়নি। আবার ফাইলটি বেছে নিয়ে প্রবেশাধিকার দিন।</string>
-    <string name="startup_error_title">Metrolist চালু করতে ত্রুটি</string>
+    <string name="startup_error_title">Donnify চালু করতে ত্রুটি</string>
     <string name="lyrics_show_translations">অনুবাদ</string>
     <string name="artist_latest_release">সর্বশেষ প্রকাশনা</string>
     <string name="top_tracks">সেরা ট্র্যাক</string>
@@ -282,9 +282,9 @@
     <string name="updates_notification_settings">Android বিজ্ঞপ্তি সেটিংস</string>
     <string name="widget_recognizer_open_result">শনাক্ত করা গান খুলুন</string>
     <string name="statistics_load_failed">পরিসংখ্যান রিফ্রেশ করা যায়নি। আবার চেষ্টা করুন।</string>
-    <string name="desktop_platform_unsupported">Metrolist এই অপারেটিং সিস্টেম সমর্থন করে না। Windows 10 বা পরবর্তী সংস্করণ, macOS অথবা Omarchy ছাড়া অন্য কোনো Linux ডিস্ট্রিবিউশন ব্যবহার করুন।</string>
+    <string name="desktop_platform_unsupported">Donnify এই অপারেটিং সিস্টেম সমর্থন করে না। Windows 10 বা পরবর্তী সংস্করণ, macOS অথবা Omarchy ছাড়া অন্য কোনো Linux ডিস্ট্রিবিউশন ব্যবহার করুন।</string>
     <string name="shortcut_toggle_expanded">প্লেয়ার বড় বা ছোট করুন</string>
-    <string name="desktop_display_unavailable">Metrolist এই সেশনের X ডিসপ্লেতে সংযোগ করতে পারেনি। DISPLAY সেট করে আপনার ডেস্কটপ সেশন থেকে এটি চালু করুন।</string>
+    <string name="desktop_display_unavailable">Donnify এই সেশনের X ডিসপ্লেতে সংযোগ করতে পারেনি। DISPLAY সেট করে আপনার ডেস্কটপ সেশন থেকে এটি চালু করুন।</string>
     <string name="webkit_install_hint">অ্যাপের ভিতরে সাইন ইন করতে WebKitGTK 4.1 (%1$s) প্রয়োজন। সিস্টেমের প্যাকেজ ম্যানেজার দিয়ে এটি ইনস্টল করুন।</string>
     <string name="webkit_install_command">এই কমান্ড দিয়ে ইনস্টল করুন:\n%1$s</string>
     <string name="webkit_appimage_hint">AppImage সংস্করণগুলিও সাইন ইন করতে সিস্টেমের WebKitGTK লাইব্রেরি ব্যবহার করে।</string>
@@ -311,7 +311,7 @@
     <string name="queue_youtube_history_paused_desc">অফলাইনে শোনা গানের তথ্য সারিতে রাখতে শোনার ইতিহাস আবার চালু করুন</string>
     <string name="search_online_failed">অনলাইনে খোঁজা যায়নি। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।</string>
     <string name="search_load_more_failed">আরও ফলাফল লোড করা যায়নি।</string>
-    <string name="discord_error_gateway_configuration">Discord সংযোগের কনফিগারেশন প্রত্যাখ্যান করেছে। আবার চেষ্টা করার আগে Metrolist আপডেট করুন।</string>
+    <string name="discord_error_gateway_configuration">Discord সংযোগের কনফিগারেশন প্রত্যাখ্যান করেছে। আবার চেষ্টা করার আগে Donnify আপডেট করুন।</string>
     <string name="discord_preview_buttons_adjusted">Discord বোতামের লম্বা লেখা ছোট করে এবং অতিরিক্ত লম্বা লিংকযুক্ত বোতাম বাদ দেয়। এই পূর্বরূপে যে বোতামগুলি পাঠানো হবে সেগুলি দেখানো হয়েছে।</string>
     <string name="discord_presence_status_warning">রিচ প্রেজেন্স চালু থাকলে Discord-এ অনলাইন স্ট্যাটাস পাঠায়। গান বন্ধ হলেও এটি “অদৃশ্য” বা “বিরক্ত করবেন না” স্ট্যাটাস বদলে দিতে পারে।</string>
     <string name="discord_refresh_queued">উপস্থিতির তথ্য রিফ্রেশ করার অনুরোধ সারিতে রাখা হয়েছে।</string>
@@ -358,10 +358,10 @@
     <string name="top_period_past_year">গত বছর</string>
     <string name="onboarding_welcome_description">প্রথমবার শোনার আগে গোপনীয়তা ও সিস্টেমের অনুমতি সেট আপ করুন।</string>
     <string name="onboarding_migration_title">আপনার v13 লাইব্রেরি এখানে আছে</string>
-    <string name="onboarding_migration_description">আমরা একটি স্বতন্ত্র Metrolist ডেটাবেস পেয়েছি। প্লেলিস্ট, ইতিহাস, পছন্দের গান ও লাইব্রেরির তথ্য এখানেই স্থানান্তর করুন। স্থানান্তর ব্যর্থ হলে আপনি মূল ডেটাবেস পুনরুদ্ধার করতে পারবেন।</string>
+    <string name="onboarding_migration_description">আমরা একটি স্বতন্ত্র Donnify ডেটাবেস পেয়েছি। প্লেলিস্ট, ইতিহাস, পছন্দের গান ও লাইব্রেরির তথ্য এখানেই স্থানান্তর করুন। স্থানান্তর ব্যর্থ হলে আপনি মূল ডেটাবেস পুনরুদ্ধার করতে পারবেন।</string>
     <string name="onboarding_migration_complete_title">আপনার অ্যাকাউন্ট স্থানান্তর করা হয়েছে</string>
     <string name="onboarding_migration_complete_description">আপনার অ্যাকাউন্ট, প্লেলিস্ট, ইতিহাস, পছন্দের গান ও লাইব্রেরির তথ্য Metrolist-এর এই সংস্করণে প্রস্তুত আছে।</string>
-    <string name="onboarding_crash_reports_title">Metrolist উন্নত করতে সাহায্য করুন</string>
+    <string name="onboarding_crash_reports_title">Donnify উন্নত করতে সাহায্য করুন</string>
     <string name="onboarding_crash_reports_description">সমস্যা খুঁজে বের করতে ও সমাধান করতে আমাদের সাহায্য করার জন্য Sentry-এর মাধ্যমে ঐচ্ছিক ডায়াগনস্টিক তথ্য শেয়ার করুন। সেটিংস থেকে যেকোনো সময় এটি পরিবর্তন করতে পারবেন।</string>
     <string name="onboarding_notifications_title">বিজ্ঞপ্তির অনুমতি দিন</string>
     <string name="onboarding_notifications_description">প্লেব্যাক ও ডাউনলোডের জন্য বিজ্ঞপ্তি চালু করুন।</string>
@@ -377,10 +377,10 @@
     <string name="onboarding_finish_title">সব প্রস্তুত</string>
     <string name="onboarding_finish_description">সেটআপ সম্পূর্ণ। শুনতে শুরু করুন অথবা আগে আপনার অ্যাকাউন্ট ও তথ্য নিয়ে আসুন।</string>
     <string name="onboarding_restore_backup">ব্যাকআপ থেকে পুনরুদ্ধার করুন</string>
-    <string name="onboarding_settings_hint">Metrolist নিজের মতো সাজাতে উপরের ডানদিকের মেনু থেকে সেটিংস খুলুন।</string>
+    <string name="onboarding_settings_hint">Donnify নিজের মতো সাজাতে উপরের ডানদিকের মেনু থেকে সেটিংস খুলুন।</string>
     <string name="onboarding_no_saved_accounts">কোনো সংযুক্ত অ্যাকাউন্ট পাওয়া যায়নি।</string>
     <string name="onboarding_account_picture">%1$s-এর প্রোফাইলের ছবি</string>
-    <string name="onboarding_backup_picker_title">Metrolist ব্যাকআপ পুনরুদ্ধার করুন</string>
+    <string name="onboarding_backup_picker_title">Donnify ব্যাকআপ পুনরুদ্ধার করুন</string>
     <string name="onboarding_backup_picker_error">ব্যাকআপ বেছে নেওয়ার উইন্ডো খোলা যায়নি: %1$s</string>
     <string name="onboarding_backup_restore_failed">পুনরুদ্ধার ব্যর্থ হয়েছে: %1$s</string>
     <string name="new_badge">নতুন</string>
@@ -749,7 +749,7 @@
     <string name="create_backup">ব্যাকআপ তৈরি করুন</string>
     <string name="updates_notification_text">আপডেট ডাউনলোড ও ইনস্টল করতে ট্যাপ করুন</string>
     <string name="see_all">সব দেখুন</string>
-    <string name="discord_button2_text_default">Metrolist দেখুন</string>
+    <string name="discord_button2_text_default">Donnify দেখুন</string>
     <string name="linear">সরলরৈখিক</string>
     <string name="queue_select_hint">একাধিক ট্র্যাক বাছতে OK চাপুন। বিকল্প খুলতে Right চাপুন বা OK চেপে ধরুন।</string>
     <string name="backup_restore_export_desc">সেটিংস, লাইব্রেরির ডেটাবেস, প্লেলিস্ট, পছন্দ ও ইতিহাস একটি জিপ ফাইলে রপ্তানি করুন</string>
@@ -770,7 +770,7 @@
     <string name="restore_hidden_item_title">আবার দেখাবেন?</string>
     <string name="updates_notifications">আপডেটের বিজ্ঞপ্তি</string>
     <string name="csv_first_row_header">প্রথম সারিতে শিরোনাম আছে</string>
-    <string name="backup_picker_title">Metrolist ব্যাকআপ পুনরুদ্ধার করুন</string>
+    <string name="backup_picker_title">Donnify ব্যাকআপ পুনরুদ্ধার করুন</string>
     <string name="cache_size_warning_message">এখন যতটা জায়গা ব্যবহৃত হচ্ছে (%1$s) নতুন ক্যাশের সীমা তার চেয়ে কম। সীমা মানতে অ্যাপ %2$s থেকে কিছু ফাইল সরাতে পারে। এগোবেন?</string>
     <string name="device_connect_device_type_desktop">ডেস্কটপ</string>
     <string name="scrobble_enable">স্ক্রবলিং</string>
@@ -885,7 +885,7 @@
     <string name="device_connect_direct_address">IP ঠিকানা ও পোর্ট</string>
     <string name="listen_together_how_it_works_bullets">• হোস্ট হতে রুম তৈরি করুন\n• বন্ধুদের সঙ্গে রুমের কোড শেয়ার করুন\n• অতিথিরা রুমের কোড দিয়ে যোগ দিতে পারেন\n• শুধু হোস্টই প্লেব্যাক নিয়ন্ত্রণ করতে পারেন</string>
     <string name="density_very_compact">খুব ঘন (৬৫%)</string>
-    <string name="desktop_minimize_to_tray_desc">উইন্ডো বন্ধ করলে Metrolist ট্রেতে ছোট হয়ে থাকবে</string>
+    <string name="desktop_minimize_to_tray_desc">উইন্ডো বন্ধ করলে Donnify ট্রেতে ছোট হয়ে থাকবে</string>
     <string name="learn_more">আরও জানুন</string>
     <string name="lastfm_login_session_invalid">সেশনের জবাব অবৈধ</string>
     <string name="slider_track_thickness">স্লাইডারের পুরুত্ব</string>
@@ -904,7 +904,7 @@
     <string name="menu_pause">থামান</string>
     <string name="updates_auto_check">স্বয়ংক্রিয়ভাবে আপডেট খুঁজুন</string>
     <string name="lastfm_invalid_credentials">ব্যবহারকারীর নাম বা পাসওয়ার্ড ভুল। Last.fm-এর লগইনের তথ্য পরীক্ষা করুন।</string>
-    <string name="desktop_tray_toggle_on_click_desc">ট্রে আইকনে বাঁ ক্লিক করলে Metrolist উইন্ডো খুলবে বা বন্ধ হবে</string>
+    <string name="desktop_tray_toggle_on_click_desc">ট্রে আইকনে বাঁ ক্লিক করলে Donnify উইন্ডো খুলবে বা বন্ধ হবে</string>
     <string name="update_downloading_manager">আপডেট ম্যানেজার ডাউনলোড হচ্ছে</string>
     <string name="liked_songs_subtitle">আপনার প্রিয় গান</string>
     <string name="choose_from_library">লাইব্রেরি থেকে বাছুন</string>
@@ -1116,7 +1116,7 @@
     <string name="big">বড়</string>
     <string name="codecs">কোডেক</string>
     <string name="video_stats_mv_source">মিউজিক ভিডিওর উৎস</string>
-    <string name="tap_to_play">Metrolist খুলতে ট্যাপ করুন</string>
+    <string name="tap_to_play">Donnify খুলতে ট্যাপ করুন</string>
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">মিউজিক ভিডিওর ডিফল্ট রেজোলিউশন</string>
     <string name="audio_boost">প্রিঅ্যাম্প</string>
     <string name="ai_setup_daily_hint">আগামীকাল চেষ্টা করুন বা দৈনিক বিনামূল্যের সীমা বাড়াতে OpenRouter-এ ক্রেডিট যোগ করুন। মডেল বদলালেও এই সীমা প্রযোজ্য।</string>
@@ -1282,7 +1282,7 @@
     <string name="page_load_failed_with_error">পাতা লোড করা যায়নি: %1$s</string>
     <string name="discord_error_denied">Discord অনুমতি দেয়নি।</string>
     <string name="song_already_in_playlist">%1$s এই প্লেলিস্টে আগেই আছে।</string>
-    <string name="tray_quit_metrolist">Metrolist বন্ধ করুন</string>
+    <string name="tray_quit_metrolist">Donnify বন্ধ করুন</string>
     <string name="appearance_mini_player">মিনি প্লেয়ার</string>
     <string name="artwork">ছবি</string>
     <string name="device_connect_pair_same_account_message">%1$s একই অ্যাকাউন্ট ব্যবহার করছে। এই ডিভাইসকে অনুমোদন দেবেন?</string>
@@ -1291,7 +1291,7 @@
     <string name="artist_monthly_audience">মাসিক শ্রোতা</string>
     <string name="playback_error_unknown">প্লেব্যাকে অজানা ত্রুটি হয়েছে।</string>
     <string name="lyrics_romanization_larger_text_description">দুটোই দেখালে গানের কথা নাকি রোমানীকরণ বড় দেখাবে বাছুন।</string>
-    <string name="equalizer_usage_warning">আপনার MetroEQ ব্যবহারের কোনও দায় Metrolist দল নেয় না।</string>
+    <string name="equalizer_usage_warning">আপনার MetroEQ ব্যবহারের কোনও দায় Donnify দল নেয় না।</string>
     <string name="settings_room_blocks_summary">যাঁদের আপনার রুমে যোগ দেওয়া থেকে ব্লক করেছেন</string>
     <string name="duplicate_song">একই গানের কপি</string>
     <string name="no_track_playing">কিছু বাজছে না</string>
@@ -1306,7 +1306,7 @@
     <string name="settings_floating_search_description">স্পটলাইট পপআপে অনুসন্ধান খুলুন</string>
     <string name="could_not_add_to_playlist">%1$s-এ যোগ করা যায়নি: %2$s</string>
     <string name="home_unavailable">হোম পাওয়া যাচ্ছে না</string>
-    <string name="desktop_tray_toggle_on_click_desc_mac">ট্রে আইকনে ডান ক্লিক করলে Metrolist উইন্ডো খুলবে বা বন্ধ হবে</string>
+    <string name="desktop_tray_toggle_on_click_desc_mac">ট্রে আইকনে ডান ক্লিক করলে Donnify উইন্ডো খুলবে বা বন্ধ হবে</string>
     <string name="blocked_artists_empty">কোনও শিল্পী ব্লক করা নেই</string>
     <string name="mute">শব্দ বন্ধ করুন</string>
     <string name="device_connect_beta">বিটা</string>
@@ -1314,7 +1314,7 @@
     <string name="appearance_misc">বিবিধ</string>
     <string name="listen_together_log_server_error">সার্ভারে ত্রুটি</string>
     <string name="clearing_signin_session">অসমাপ্ত সাইন ইন সেশন মুছে ফেলা হচ্ছে…</string>
-    <string name="menu_about_metrolist">Metrolist সম্পর্কে</string>
+    <string name="menu_about_metrolist">Donnify সম্পর্কে</string>
     <string name="song_cache_location_internal_desc">অ্যাপের স্টোরেজে লুকানো</string>
     <string name="about_play_favorite_song">তাঁর প্রিয় গানটি বাজাতে চান?</string>
     <string name="download_not_found">ডাউনলোড পাওয়া যায়নি</string>
@@ -1410,7 +1410,7 @@
     <string name="import_paste_apple_music_link">Apple Music লিঙ্ক পেস্ট করুন</string>
     <string name="select_all">সব বাছুন</string>
     <string name="restore_stage_reading_backup">ব্যাকআপ ফাইল পড়া</string>
-    <string name="discord_listen_to_metrolist">Metrolist শুনুন</string>
+    <string name="discord_listen_to_metrolist">Donnify শুনুন</string>
     <string name="delete_all_recent_searches_question">সাম্প্রতিক সব অনুসন্ধান মুছবেন?</string>
     <string name="listen_together_custom_server_name">কাস্টম সার্ভার</string>
     <string name="device_connect_offline">অফলাইন</string>
@@ -1423,7 +1423,7 @@
     <string name="clear_recognition_history_question">গান শনাক্ত করার ইতিহাস মুছবেন?</string>
     <string name="menu_paste">পেস্ট করুন</string>
     <string name="stored_clear_cache_title">ক্যাশে থাকা সব গান মুছবেন?</string>
-    <string name="restore_database_incompatible">এই ব্যাকআপের ডেটাবেসের সংস্করণ %1$d। অ্যাপটি সর্বোচ্চ %2$d সংস্করণ সমর্থন করে। Metrolist আপডেট করে আবার চেষ্টা করুন।</string>
+    <string name="restore_database_incompatible">এই ব্যাকআপের ডেটাবেসের সংস্করণ %1$d। অ্যাপটি সর্বোচ্চ %2$d সংস্করণ সমর্থন করে। Donnify আপডেট করে আবার চেষ্টা করুন।</string>
     <string name="download_paused">সাময়িকভাবে বন্ধ</string>
     <string name="move_to_bottom">একেবারে নিচে সরান</string>
     <string name="menu_switch_account">অ্যাকাউন্ট বদলান…</string>
@@ -1492,7 +1492,7 @@
     <string name="error_title">ত্রুটি</string>
     <string name="lyrics_editor_save_error">আপনার গানের কথা সংরক্ষণ করা যায়নি। সম্পাদক ছাড়ার আগে আবার চেষ্টা করুন।</string>
     <string name="no_provider_results_found">কোনও উৎস থেকে ফল পাওয়া যায়নি</string>
-    <string name="updates_available_title">Metrolist %1$s পাওয়া যাচ্ছে</string>
+    <string name="updates_available_title">Donnify %1$s পাওয়া যাচ্ছে</string>
     <string name="history_playlist_monthly">মাসের সেরা গান</string>
     <string name="device_connect_default_device_description">পেয়ার করা এই ডিভাইস সংযুক্ত থাকলে এতে প্লেব্যাক শুরু করুন। ডিফল্ট সরাতে “কোনোটিই নয়” বাছুন।</string>
     <string name="import_deezer_selected_count">%1$dটি নির্বাচিত</string>
@@ -1525,7 +1525,7 @@
     <string name="density_slightly_large">একটু বড় (১১৫%)</string>
     <string name="ai_setup_browser_failed">ব্রাউজার খোলা যায়নি। আবার চেষ্টা করুন।</string>
     <string name="ai_setup_verify_description">“হয়েছে” চাপলে আপনার বেছে নেওয়া বিনামূল্যের মডেলে ছোট একটি নমুনা পাঠানো হবে। পরীক্ষা সফল হলেই অনুবাদ চালু হবে।</string>
-    <string name="account_keyring_required">অ্যাকাউন্ট পুনরুদ্ধারের জন্য Metrolist-এর সিস্টেম কিরিং ব্যবহারের অনুমতি প্রয়োজন। কিরিংয়ের লক খুলুন। Metrolist নিজে থেকেই আবার চেষ্টা করবে।</string>
+    <string name="account_keyring_required">অ্যাকাউন্ট পুনরুদ্ধারের জন্য Metrolist-এর সিস্টেম কিরিং ব্যবহারের অনুমতি প্রয়োজন। কিরিংয়ের লক খুলুন। Donnify নিজে থেকেই আবার চেষ্টা করবে।</string>
     <string name="language_chinese">চীনা</string>
     <string name="settings_quick_add_summary">Android Auto-র “প্লেলিস্টে যোগ করুন” বোতামের প্লেলিস্ট</string>
     <string name="ai_provider_group_custom">কাস্টম এন্ডপয়েন্ট</string>
@@ -1575,7 +1575,7 @@
     <string name="saved_to_library">লাইব্রেরিতে রাখা হয়েছে</string>
     <string name="no_bio_title">জীবনী পাওয়া যায়নি</string>
     <string name="app_font_downloading">%1$s ডাউনলোড হচ্ছে…</string>
-    <string name="account_linux_keyring_required">অ্যাকাউন্ট পুনরুদ্ধারের জন্য Metrolist-এর সিস্টেম কিরিং প্রয়োজন। libsecret-tools বা আপনার ডিস্ট্রিবিউশনে secret-tool সরবরাহকারী প্যাকেজ ইনস্টল করুন। কিরিং চালু আছে এবং লক খোলা আছে কি না দেখুন। Metrolist নিজে থেকেই আবার চেষ্টা করবে।</string>
+    <string name="account_linux_keyring_required">অ্যাকাউন্ট পুনরুদ্ধারের জন্য Metrolist-এর সিস্টেম কিরিং প্রয়োজন। libsecret-tools বা আপনার ডিস্ট্রিবিউশনে secret-tool সরবরাহকারী প্যাকেজ ইনস্টল করুন। কিরিং চালু আছে এবং লক খোলা আছে কি না দেখুন। Donnify নিজে থেকেই আবার চেষ্টা করবে।</string>
     <string name="widget_recognizer_name">সঙ্গীত শনাক্তকারী</string>
     <string name="device_connect_name_label">ডিভাইসের নাম</string>
     <string name="compact_rounded">ছোট ও গোলাকার</string>
@@ -1586,7 +1586,7 @@
     <string name="listen_together_entry_subtitle">বন্ধুদের সঙ্গে একই সময়ে গান শুনুন।</string>
     <string name="statistics_choose_dates">তারিখ বাছুন</string>
     <string name="new_releases">নতুন প্রকাশ</string>
-    <string name="updates_notification_title">Metrolist %1$s প্রস্তুত</string>
+    <string name="updates_notification_title">Donnify %1$s প্রস্তুত</string>
     <string name="csv_mapping_title">CSV কলাম মেলান</string>
     <string name="block_screenshots">স্ক্রিনশট নেওয়া আটকান</string>
     <string name="reconnect">আবার সংযোগ করুন</string>
@@ -1696,7 +1696,7 @@
     <string name="duplicates">ডুপ্লিকেট</string>
     <string name="credits_windows_developer">Windows ডেভেলপার</string>
     <string name="make_available_offline">অফলাইনে বাজানোর জন্য রাখুন</string>
-    <string name="settings_about_title">Metrolist সম্পর্কে</string>
+    <string name="settings_about_title">Donnify সম্পর্কে</string>
     <string name="lyrics_curated_by">(%1$s জমা দিয়েছেন)</string>
     <string name="queue_move">স্থান বদলান</string>
     <string name="device_connect_available">উপলব্ধ</string>
@@ -1709,9 +1709,9 @@
     <string name="most_viewed_videos">সবচেয়ে বেশি দেখা মিউজিক ভিডিও</string>
     <string name="ai_setup_view_limits">বর্তমান সীমা দেখুন</string>
     <string name="lyrics_romanization_syllable_description">শব্দ অনুসারে সিঙ্ক করা গানের কথায় প্রতি শব্দের নিচে রোমানীকরণ দেখান (Apple Music-এর মতো)</string>
-    <string name="app_font_picker_desc">একটি TTF বা OTF ফাইল বাছুন। Metrolist সেটি অ্যাপের নিজস্ব স্টোরেজে কপি করবে।</string>
+    <string name="app_font_picker_desc">একটি TTF বা OTF ফাইল বাছুন। Donnify সেটি অ্যাপের নিজস্ব স্টোরেজে কপি করবে।</string>
     <string name="listen_together_username_required">ব্যবহারকারীর নাম দিতে হবে</string>
-    <string name="restore_replaces_data">এতে আপনার বর্তমান সেটিংস, লগইনের তথ্য, অ্যাকাউন্ট ও লাইব্রেরির ডেটা প্রতিস্থাপিত হবে। Metrolist নিজে থেকেই আবার চালু হবে।</string>
+    <string name="restore_replaces_data">এতে আপনার বর্তমান সেটিংস, লগইনের তথ্য, অ্যাকাউন্ট ও লাইব্রেরির ডেটা প্রতিস্থাপিত হবে। Donnify নিজে থেকেই আবার চালু হবে।</string>
     <string name="settings_disable_wayland_fix_description">Wayland সেশনে স্বয়ংক্রিয় স্কেল শনাক্তকরণ বন্ধ করুন। আবার চালু করতে হবে।</string>
     <string name="settings_normalization_summary">গান বদলালে ভলিউমের বড় পার্থক্য এড়াতে ভারসাম্য রাখুন</string>
     <string name="history_deleting_title">ইতিহাসের আইটেম মোছা হচ্ছে</string>
@@ -1925,7 +1925,7 @@
     <string name="updates_share_apk">অ্যাপের APK শেয়ার করুন</string>
     <string name="rename_playlist">প্লেলিস্টের নাম বদলান</string>
     <string name="refresh_home">হোম রিফ্রেশ করুন</string>
-    <string name="desktop_omarchy_unsupported">Omarchy-তে Metrolist চলে না। অন্য Linux ডিস্ট্রিবিউশন, Windows 10 বা পরবর্তী সংস্করণ অথবা macOS ব্যবহার করুন।</string>
+    <string name="desktop_omarchy_unsupported">Omarchy-তে Donnify চলে না। অন্য Linux ডিস্ট্রিবিউশন, Windows 10 বা পরবর্তী সংস্করণ অথবা macOS ব্যবহার করুন।</string>
     <string name="settings_lyrics_sources_overview">গানের কথার উৎস চালু করে অগ্রাধিকার ঠিক করুন</string>
     <string name="settings_fonts_overview">ফন্ট নির্বাচন ও আমদানি</string>
     <string name="ai_setup_rate_hint">অপেক্ষা করে আবার চেষ্টা করুন বা বিনামূল্যের অন্য মডেল বাছুন। OpenRouter প্রতি মিনিটে ও প্রতিদিন বিনামূল্যের অনুরোধের সীমা রাখে। মডেল বদলালেও অ্যাকাউন্টের সীমা প্রযোজ্য থাকতে পারে।</string>
@@ -2030,7 +2030,7 @@
     <string name="ai_setup_response_hint">মডেলটি ব্যবহারযোগ্য অনুবাদ দেয়নি। আবার চেষ্টা করুন বা বিনামূল্যের অন্য মডেল বাছুন।</string>
     <string name="prefer_word_synced_lyrics">শব্দ অনুসারে সিঙ্ক করা গানের কথাকে অগ্রাধিকার দিন</string>
     <string name="app_version">অ্যাপের সংস্করণ</string>
-    <string name="updates_release_notes_title">Metrolist %1$s-এ নতুন কী আছে</string>
+    <string name="updates_release_notes_title">Donnify %1$s-এ নতুন কী আছে</string>
     <string name="downloads_empty_hint">অফলাইনে শোনার জন্য বেছে নেওয়া গানগুলি ডাউনলোডের সময় এখানে দেখা যাবে।</string>
     <string name="discord_status_authorizing">অনুমতি নেওয়া হচ্ছে…</string>
     <string name="playback_error_unknown_resolution">স্ট্রিম খুঁজতে অজানা ত্রুটি হয়েছে।</string>
@@ -2081,7 +2081,7 @@
     <string name="share_song">গান শেয়ার করুন</string>
     <string name="settings_privacy_security">গোপনীয়তা ও নিরাপত্তা</string>
     <string name="lyrics_capability_line_syllable">লাইন ও শব্দাংশ</string>
-    <string name="updates_status_current">Metrolist %1$s-এ আপডেট হয়েছে</string>
+    <string name="updates_status_current">Donnify %1$s-এ আপডেট হয়েছে</string>
     <string name="song_liked">আপনি এই গানটি পছন্দ করেছেন</string>
     <string name="suggest_track">ট্র্যাকের প্রস্তাব দিন</string>
     <string name="uploading_action">আপলোড হচ্ছে</string>
@@ -2183,7 +2183,7 @@
     <string name="removed_from_library">লাইব্রেরি থেকে সরানো হয়েছে</string>
     <string name="top_playlist_subtitle">আপনার শোনার ইতিহাস অনুযায়ী</string>
     <string name="listen_together_host_action">হোস্ট করুন</string>
-    <string name="restore_backup_desc">Android বা ডেস্কটপের Metrolist ব্যাকআপ আমদানি করে আবার চালু করুন</string>
+    <string name="restore_backup_desc">Android বা ডেস্কটপের Donnify ব্যাকআপ আমদানি করে আবার চালু করুন</string>
     <string name="spotify_login_waiting">Spotify-এ সাইন ইনের অপেক্ষায়…</string>
     <string name="no_episode_description">এই পর্বের কোনও বিবরণ নেই।</string>
     <string name="album_order_original">অ্যালবামের ক্রম</string>
@@ -2290,7 +2290,7 @@
     <string name="listen_together_disconnected">বিচ্ছিন্ন</string>
     <string name="album_charts">সেরা অ্যালবাম</string>
     <string name="lyrics_text_color">গানের কথার রং</string>
-    <string name="discord_error_connection_failed">Discord-এর সঙ্গে সংযোগ করা যায়নি। Metrolist নিজে থেকেই আবার চেষ্টা করবে।</string>
+    <string name="discord_error_connection_failed">Discord-এর সঙ্গে সংযোগ করা যায়নি। Donnify নিজে থেকেই আবার চেষ্টা করবে।</string>
     <string name="lyrics_hide_status_bar_fullscreen_desc">পূর্ণপর্দায় গানের কথা দেখালে মিডিয়া নিয়ন্ত্রণ লুকান</string>
     <string name="hide_queue">কিউ লুকান</string>
     <string name="playlist_direction_descending">ক্রম: বড় থেকে ছোট</string>
@@ -2403,8 +2403,8 @@
         <item quantity="other">%1$dটি ট্র্যাক · %2$s</item>
     </plurals>
     <string name="classic_recommendations">আগের মতো গানের পরামর্শ</string>
-    <string name="classic_recommendations_desc">আপনার শোনার ইতিহাস থেকে দ্রুত পছন্দের তালিকা তৈরি করুন। Metrolist 13-এর মতো YouTube আপনার জন্য এরপর যে গানগুলি বেছেছে সেগুলি ক্রমানুসারে বাজান।</string>
-    <string name="classic_recommendations_desc_desktop">Metrolist 13-এর মতো YouTube আপনার জন্য এরপর যে গানগুলি বেছেছে সেগুলি ক্রমানুসারে বাজান</string>
+    <string name="classic_recommendations_desc">আপনার শোনার ইতিহাস থেকে দ্রুত পছন্দের তালিকা তৈরি করুন। Donnify 13-এর মতো YouTube আপনার জন্য এরপর যে গানগুলি বেছেছে সেগুলি ক্রমানুসারে বাজান।</string>
+    <string name="classic_recommendations_desc_desktop">Donnify 13-এর মতো YouTube আপনার জন্য এরপর যে গানগুলি বেছেছে সেগুলি ক্রমানুসারে বাজান</string>
     <string name="clearing_search_history">অনুসন্ধানের ইতিহাস মুছছে…</string>
     <string name="clearing_search_history_progress">অনুসন্ধানের ইতিহাস মুছছে… %1$dটি মোছার অনুরোধ YouTube Music-এ পাঠানো হয়েছে</string>
     <string name="credits_desktop_lead">প্রধান ডেস্কটপ ডেভেলপার</string>
@@ -2488,7 +2488,7 @@
     <string name="automatic_backup_daily">প্রতিদিন</string>
     <string name="automatic_backup_weekly">প্রতি সপ্তাহে</string>
     <string name="automatic_backup_monthly">প্রতি মাসে</string>
-    <string name="automatic_backup_location">ব্যাকআপ এই ডিভাইসেই থাকে। মোবাইলের অপারেটিং সিস্টেম ব্যাকআপ নেওয়া পিছিয়ে দিতে পারে। ডেস্কটপে Metrolist খোলা থাকলে ব্যাকআপ নেওয়া হয়।</string>
+    <string name="automatic_backup_location">ব্যাকআপ এই ডিভাইসেই থাকে। মোবাইলের অপারেটিং সিস্টেম ব্যাকআপ নেওয়া পিছিয়ে দিতে পারে। ডেস্কটপে Donnify খোলা থাকলে ব্যাকআপ নেওয়া হয়।</string>
     <string name="automatic_backup_restore">স্বয়ংক্রিয় ব্যাকআপ পুনরুদ্ধার করুন</string>
     <string name="automatic_backup_restore_empty">কোনও স্বয়ংক্রিয় ব্যাকআপ নেই।</string>
     <string name="automatic_backup_restore_desc">পুনরুদ্ধারের জন্য সংরক্ষিত স্বয়ংক্রিয় ব্যাকআপ বাছুন।</string>
@@ -2547,11 +2547,11 @@
     <string name="monochrome_player_controls_description">থিমের রঙের বদলে ডার্ক মোডে সাদা ও লাইট মোডে কালো বোতাম ব্যবহার করুন</string>
     <string name="player_actions_at_bottom">প্লেয়ারের নিয়ন্ত্রণ নিচে</string>
     <string name="player_actions_at_bottom_description">বুড়ো আঙুলের নাগালে রাখতে ছোট করা, কাস্ট ও ভিডিওর বোতাম নিচে সরান</string>
-    <string name="updates_installing_prompt_description">সিস্টেম আপডেটের অনুমতি চাইলে সম্মতি দিন। Android আপডেটটি প্রয়োগ করার সময় Metrolist কিছুক্ষণের জন্য বন্ধ থাকবে।</string>
+    <string name="updates_installing_prompt_description">সিস্টেম আপডেটের অনুমতি চাইলে সম্মতি দিন। Android আপডেটটি প্রয়োগ করার সময় Donnify কিছুক্ষণের জন্য বন্ধ থাকবে।</string>
     <string name="updates_install_prompt_notification_title">আপডেট ইনস্টলের জন্য প্রস্তুত</string>
     <string name="updates_install_prompt_notification_text">Android-এর আপডেটের অনুরোধে সম্মতি দিতে ট্যাপ করুন</string>
     <string name="updates_install_failed_title">আপডেট ইনস্টল করা যায়নি</string>
-    <string name="updates_install_failed_notification_title">Metrolist আপডেট ব্যর্থ হয়েছে</string>
+    <string name="updates_install_failed_notification_title">Donnify আপডেট ব্যর্থ হয়েছে</string>
     <string name="updates_install_failed_notification_text">আপডেটের বিবরণ দেখে আবার চেষ্টা করতে ট্যাপ করুন</string>
     <string name="updates_install_status_blocked">সিস্টেম বা ডিভাইসের নিরাপত্তা সেটিংস ইনস্টল করতে বাধা দিয়েছে।</string>
     <string name="updates_install_status_conflict">ডাউনলোড করা প্যাকেজের সঙ্গে ইনস্টল করা অ্যাপটির বিরোধ আছে।</string>
@@ -2673,8 +2673,8 @@
     <string name="replace_system_previous_with_like">আগের গানের বদলে লাইক বোতাম</string>
     <string name="replace_system_previous_with_like_desc">Android-এর প্রধান মিডিয়া নিয়ন্ত্রণে লাইক বোতাম রাখুন। আগের গানের বোতাম অতিরিক্ত বিকল্পে চলে যাবে এবং কিছু ডিভাইসে লুকানো থাকতে পারে।</string>
     <string name="cast_add_device_url">URL দিয়ে ডিভাইস যোগ করুন</string>
-    <string name="cast_keep_app_open">নিরবচ্ছিন্ন কাস্টিংয়ের জন্য Metrolist খোলা রাখুন।</string>
-    <string name="cast_background_expired">ব্যাকগ্রাউন্ডে কাস্টিং শেষ হয়েছে। আবার সংযোগ করে Metrolist খোলা রাখুন।</string>
+    <string name="cast_keep_app_open">নিরবচ্ছিন্ন কাস্টিংয়ের জন্য Donnify খোলা রাখুন।</string>
+    <string name="cast_background_expired">ব্যাকগ্রাউন্ডে কাস্টিং শেষ হয়েছে। আবার সংযোগ করে Donnify খোলা রাখুন।</string>
     <string name="cast_listen_together_active">কাস্ট করার আগে “একসঙ্গে শুনুন” থেকে বেরিয়ে যান।</string>
     <string name="cast_device_description_url">ডিভাইসের বিবরণের URL</string>
     <string name="cast_device_description_url_hint">রেন্ডারারের ব্যক্তিগত IPv4 ঠিকানাসহ ডিভাইসের বিবরণের HTTP URL দিন। হোস্টনেম সমর্থিত নয়।</string>
@@ -2700,7 +2700,7 @@
     <string name="account_logout_message">এই ডিভাইসে আপনার YouTube Music অ্যাকাউন্ট থেকে সাইন আউট হয়ে যাবেন। ডাউনলোড করা ও স্থানীয় কনটেন্ট ব্যবহার করতে পারবেন।</string>
     <string name="account_downloading_nightly_update">নাইটলি আপডেট ডাউনলোড হচ্ছে</string>
     <string name="account_nightly_update_available">নতুন নাইটলি বিল্ড এসেছে</string>
-    <string name="webview_runtime_unavailable">অ্যাপের ব্রাউজার চালু করা যায়নি। Microsoft Edge WebView2 Runtime ইনস্টল বা মেরামত করে Metrolist আবার চালু করুন।</string>
+    <string name="webview_runtime_unavailable">অ্যাপের ব্রাউজার চালু করা যায়নি। Microsoft Edge WebView2 Runtime ইনস্টল বা মেরামত করে Donnify আবার চালু করুন।</string>
     <plurals name="spotify_import_skipped_playlists">
         <item quantity="one">আমদানি করার মতো গান না থাকায় %1$dটি Spotify প্লেলিস্ট বাদ দেওয়া হয়েছে।</item>
         <item quantity="other">আমদানি করার মতো গান না থাকায় %1$dটি Spotify প্লেলিস্ট বাদ দেওয়া হয়েছে।</item>
@@ -2795,7 +2795,7 @@
     <string name="youtube_request_failed">YouTube Music থেকে কনটেন্ট লোড করা যায়নি। আবার চেষ্টা করুন।</string>
     <string name="youtube_request_failed_http">YouTube Music অনুরোধ সম্পূর্ণ করতে পারেনি (HTTP %1$d)। পরে আবার চেষ্টা করুন।</string>
     <string name="artist_about_title">পরিচিতি</string>
-    <string name="settings_stop_on_close_summary">সাম্প্রতিক অ্যাপ থেকে Metrolist সোয়াইপ করে সরালে প্লেব্যাক বন্ধ করুন। Android TV-তে অ্যাপ ছেড়ে গেলেও প্লেব্যাক থামবে।</string>
+    <string name="settings_stop_on_close_summary">সাম্প্রতিক অ্যাপ থেকে Donnify সোয়াইপ করে সরালে প্লেব্যাক বন্ধ করুন। Android TV-তে অ্যাপ ছেড়ে গেলেও প্লেব্যাক থামবে।</string>
     <string name="settings_resume_prompt_summary">অ্যাপ বন্ধ করার সময় প্লেব্যাক চললেই প্রযোজ্য</string>
     <string name="lyrics_share_square_image">বর্গাকার ছবি</string>
     <string name="lyrics_share_story_image">স্টোরির ছবি</string>
@@ -2804,7 +2804,7 @@
     <string name="discord_preview_edit_hint">সম্পাদনা করতে প্রিভিউয়ের একটি লাইনে ট্যাপ করুন</string>
     <string name="discord_time_left">%1$s বাকি</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
-    <string name="wrapped">Metrolist Wrapped</string>
+    <string name="wrapped">Donnify Wrapped</string>
     <string name="wrapped_short">Wrapped</string>
     <string name="wrapped_cover_heading">আপনি প্লে চাপলেন।</string>
     <string name="wrapped_time_heading">সময়টা ভালোই কাটল</string>
@@ -2843,8 +2843,8 @@
     <string name="car_lights_enable">গাড়ির আলো চালু করুন</string>
     <string name="car_lights_enable_description">ব্লুটুথের মাধ্যমে গাড়ির আলোতে থিমের রং পাঠান</string>
     <string name="car_lights_auto_connect">স্বয়ংক্রিয় সংযোগ</string>
-    <string name="car_lights_auto_connect_description">Metrolist চলার সময় সংরক্ষিত আলোগুলি নাগালে এলে স্বয়ংক্রিয়ভাবে সংযোগ করুন</string>
-    <string name="car_lights_auto_connect_description_legacy">Metrolist খোলা থাকলে বা গান বাজালে সংযোগ করুন। Android 10 ও 11 ব্যাকগ্রাউন্ডে স্ক্যান সীমিত করে।</string>
+    <string name="car_lights_auto_connect_description">Donnify চলার সময় সংরক্ষিত আলোগুলি নাগালে এলে স্বয়ংক্রিয়ভাবে সংযোগ করুন</string>
+    <string name="car_lights_auto_connect_description_legacy">Donnify খোলা থাকলে বা গান বাজালে সংযোগ করুন। Android 10 ও 11 ব্যাকগ্রাউন্ডে স্ক্যান সীমিত করে।</string>
     <string name="car_lights_zone_all">আলোর রং</string>
     <string name="car_lights_status">অবস্থা</string>
     <string name="car_lights_status_off">সংযুক্ত নয়</string>
@@ -2879,7 +2879,7 @@
     <string name="car_lights_vivid_description">LED-তে থিমের ফিকে রঙের ঘনত্ব বাড়ান</string>
     <string name="car_lights_send_now">এখনই রং পাঠান</string>
     <string name="car_lights_send_now_description">বর্তমান থিমের রং আবার পাঠান</string>
-    <string name="linux_audio_legacy_fallback">Linux-এ Metrolist অডিওর জন্য PipeWire ব্যবহার করে। PipeWire পাওয়া যাচ্ছে না বলে প্লেব্যাকের জন্য পুরনো অডিও আউটপুট ব্যবহার করা হচ্ছে। PulseAudio ব্যবহারকারীরা শুনতে থাকতে পারেন বা PipeWire-এ যেতে পারেন।</string>
+    <string name="linux_audio_legacy_fallback">Linux-এ Donnify অডিওর জন্য PipeWire ব্যবহার করে। PipeWire পাওয়া যাচ্ছে না বলে প্লেব্যাকের জন্য পুরনো অডিও আউটপুট ব্যবহার করা হচ্ছে। PulseAudio ব্যবহারকারীরা শুনতে থাকতে পারেন বা PipeWire-এ যেতে পারেন।</string>
     <plurals name="import_playlists_notice">
         <item quantity="one">%2$dটি প্লেলিস্ট থেকে %1$s আমদানি হচ্ছে। আমদানি ব্যাকগ্রাউন্ডে চলবে এবং শেষ হলে আপনাকে জানানো হবে।</item>
         <item quantity="other">%2$dটি প্লেলিস্ট থেকে %1$s আমদানি হচ্ছে। আমদানি ব্যাকগ্রাউন্ডে চলবে এবং শেষ হলে আপনাকে জানানো হবে।</item>

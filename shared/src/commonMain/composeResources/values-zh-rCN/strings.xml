@@ -215,7 +215,7 @@
     <string name="preview">预览</string>
     <string name="about">关于</string>
     <string name="credits_desktop_lead">首席桌面开发者</string>
-    <string name="credits_creator">Metrolist 创建者</string>
+    <string name="credits_creator">Donnify 创建者</string>
     <string name="credits_desktop_developer">桌面开发者</string>
     <string name="credits_macos_developer">macOS 开发者</string>
     <string name="credits_lyrics_ui_services">歌词界面和服务</string>
@@ -224,17 +224,17 @@
     <string name="open_github_profile">打开 GitHub 个人资料</string>
     <string name="sponsor_developer">赞助开发者</string>
     <string name="credits_license_name">许可</string>
-    <string name="credits_license_desc">Metrolist 采用 GPL-3.0 许可</string>
+    <string name="credits_license_desc">Donnify 采用 GPL-3.0 许可</string>
     <string name="devmode_already_active" translatable="true">开发者模式已经激活</string>
-    <string name="discord_listen_to_metrolist">收听 Metrolist</string>
+    <string name="discord_listen_to_metrolist">收听 Donnify</string>
     <string name="discord_login_description">连接您的 Discord 账号</string>
     <string name="discord_button1_text_default">在 YouTube Music 上收听</string>
-    <string name="discord_button2_text_default">访问 Metrolist</string>
+    <string name="discord_button2_text_default">访问 Donnify</string>
     <string name="discord_status_authorizing">正在授权…</string>
     <string name="discord_status_not_initialized">未初始化</string>
     <string name="discord_status_authorized">已授权</string>
     <string name="discord_error_denied">Discord 拒绝了授权。</string>
-    <string name="discord_error_connection_failed">无法连接到 Discord。Metrolist 将自动重试。</string>
+    <string name="discord_error_connection_failed">无法连接到 Discord。Donnify 将自动重试。</string>
     <string name="discord_error_no_browser">没有可用于打开 Discord 授权的应用。</string>
     <string name="discord_error_token_exchange_failed">令牌交换失败。请重试。</string>
     <string name="discord_error_token_refresh_failed">令牌刷新失败。请重新登录。</string>
@@ -264,8 +264,8 @@
     <string name="settings_application_about">应用与关于</string>
     <string name="settings_open_supported_links_title">打开支持的链接</string>
     <string name="settings_updates_title">更新</string>
-    <string name="settings_updates_available_description">有新的 Metrolist 更新可用</string>
-    <string name="settings_about_title">关于 Metrolist</string>
+    <string name="settings_updates_available_description">有新的 Donnify 更新可用</string>
+    <string name="settings_about_title">关于 Donnify</string>
     <string name="settings_search_placeholder">搜索设置</string>
     <string name="settings_search_no_results">未找到设置</string>
     <string name="settings_search_no_results_desc">%1$s 没有匹配项</string>
@@ -287,7 +287,7 @@
     <string name="app_icon_original">原始</string>
     <string name="app_icon_static">静态</string>
     <string name="app_font_choose">选择字体文件</string>
-    <string name="app_font_picker_desc">选择 TTF 或 OTF 文件。Metrolist 会将其复制到应用专属存储空间。</string>
+    <string name="app_font_picker_desc">选择 TTF 或 OTF 文件。Donnify 会将其复制到应用专属存储空间。</string>
     <string name="app_font_system">系统默认</string>
     <string name="app_font_applied">使用 %1$s</string>
     <string name="app_font_invalid">无法使用该字体。请选择有效的 TTF 或 OTF 文件，大小小于 20 MB。</string>
@@ -418,7 +418,7 @@
     <string name="animated_cover_resolution_high">高（1080p）</string>
     <string name="animated_cover_resolution_original">原始</string>
     <string name="enable_animated_covers">动态封面</string>
-    <string name="startup_error_title">Metrolist 启动错误</string>
+    <string name="startup_error_title">Donnify 启动错误</string>
     <string name="lyrics_show_translations">翻译</string>
     <string name="artist_latest_release">最新发行</string>
     <string name="top_tracks">热门曲目</string>
@@ -481,7 +481,7 @@
     <string name="available_devices">可用设备</string>
     <string name="no_device_connected">未连接任何设备</string>
     <string name="no_device_found">未找到设备</string>
-    <string name="no_compatible_devices">未找到兼容 Google Cast、FCast、DLNA 或 Metrolist 的设备。</string>
+    <string name="no_compatible_devices">未找到兼容 Google Cast、FCast、DLNA 或 Donnify 的设备。</string>
     <string name="show_player_cast_button">投放按钮</string>
     <string name="show_player_video_button">音频/视频选择器</string>
     <string name="onboarding_language_lyrics_description">选择应用语言和歌词的显示方式。</string>
@@ -551,7 +551,7 @@
     <string name="onboarding_continue_without_migration">使用空媒体库继续</string>
     <string name="onboarding_migration_recovery_description">您可以重试或使用空媒体库继续。原始数据库的恢复副本将保留在此设备上。完成设置后，您可以恢复备份。</string>
     <string name="onboarding_migration_failed">无法准备您的媒体库。您的原始数据已保留。</string>
-    <string name="onboarding_library_migrated_description">您的播放列表、历史记录、喜欢的内容和媒体库数据已在此版本的 Metrolist 中准备就绪。</string>
+    <string name="onboarding_library_migrated_description">您的播放列表、历史记录、喜欢的内容和媒体库数据已在此版本的 Donnify 中准备就绪。</string>
     <string name="onboarding_notifications_denied">通知已禁用。您可以稍后在 Android 应用设置中启用通知，或选择“否”以继续。</string>
     <string name="mini_player_video_prerequisite">请先在播放设置中启用“播放音乐视频”</string>
     <string name="download_folder_access_failed">无法保存此文件夹的访问权限。请选择具有读写权限的文件夹。</string>
@@ -576,9 +576,9 @@
     <string name="updates_notification_settings">Android 通知设置</string>
     <string name="widget_recognizer_open_result">打开已识别的歌曲</string>
     <string name="statistics_load_failed">无法刷新统计数据。请重试。</string>
-    <string name="desktop_platform_unsupported">Metrolist 不支持此操作系统。请使用 Windows 10 或更高版本、macOS，或 Omarchy 以外的 Linux 发行版。</string>
+    <string name="desktop_platform_unsupported">Donnify 不支持此操作系统。请使用 Windows 10 或更高版本、macOS，或 Omarchy 以外的 Linux 发行版。</string>
     <string name="shortcut_toggle_expanded">展开或收起播放器</string>
-    <string name="desktop_display_unavailable">Metrolist 无法连接到此会话的 X 显示服务。请在已设置 DISPLAY 的桌面会话中启动。</string>
+    <string name="desktop_display_unavailable">Donnify 无法连接到此会话的 X 显示服务。请在已设置 DISPLAY 的桌面会话中启动。</string>
     <string name="webkit_install_hint">内嵌登录需要 WebKitGTK 4.1（%1$s）。请使用系统包管理器安装。</string>
     <string name="webkit_install_command">使用以下命令安装：\n%1$s</string>
     <string name="webkit_appimage_hint">AppImage 版本也使用系统的 WebKitGTK 库进行登录。</string>
@@ -591,7 +591,7 @@
     <string name="video_stats_latency_value">%1$s ms</string>
     <string name="video_stats_media_stream_value">%1$s / %2$s MB（%3$s%）</string>
     <string name="video_stats_position_volume_value">%1$s | 音量：%2$s</string>
-    <string name="download_folder_unavailable">无法使用此文件夹。请选择一个可写入且系统或沙盒允许 Metrolist 访问的文件夹。</string>
+    <string name="download_folder_unavailable">无法使用此文件夹。请选择一个可写入且系统或沙盒允许 Donnify 访问的文件夹。</string>
     <string name="window_maximize">最大化</string>
     <string name="window_restore">还原窗口</string>
     <string name="equalizer_stream_unavailable">均衡器和前置放大器不适用于此媒体流。播放支持的歌曲时，更改将生效。</string>
@@ -604,7 +604,7 @@
     <string name="queue_youtube_history_paused_desc">请恢复听歌历史记录，以暂存离线播放记录供稍后同步</string>
     <string name="search_online_failed">无法在线搜索。请检查网络连接后重试。</string>
     <string name="search_load_more_failed">无法加载更多结果。</string>
-    <string name="discord_error_gateway_configuration">Discord 拒绝了连接配置。请更新 Metrolist 后重试。</string>
+    <string name="discord_error_gateway_configuration">Discord 拒绝了连接配置。请更新 Donnify 后重试。</string>
     <string name="discord_preview_buttons_adjusted">Discord 会缩短过长的按钮文字，并省略链接过长的按钮。此预览显示实际将发送的按钮。</string>
     <string name="discord_presence_status_warning">启用后，Rich Presence 会向 Discord 发送“在线”状态。这可能会覆盖“隐身”或“请勿打扰”，即使停止播放后也是如此。</string>
     <string name="discord_refresh_queued">状态刷新已加入队列。</string>
@@ -639,8 +639,8 @@
     <string name="theme_color_rose">玫瑰色</string>
     <string name="theme_color_red">红色</string>
     <string name="theme_color_gold">金色</string>
-    <string name="backup_unsupported_format">此版本的 Metrolist 不支持此备份格式。</string>
-    <string name="backup_unsupported_database">此版本的 Metrolist 不支持此备份中的数据库版本。</string>
+    <string name="backup_unsupported_format">此版本的 Donnify 不支持此备份格式。</string>
+    <string name="backup_unsupported_database">此版本的 Donnify 不支持此备份中的数据库版本。</string>
     <string name="backup_too_large">备份超出了支持的大小或条目数量限制。</string>
     <string name="backup_invalid_data">无法读取或验证备份。备份可能已损坏或包含不支持的数据。</string>
     <string name="search_history_removal_failed">无法清除账号的搜索历史记录。请联网后重试。</string>
@@ -651,10 +651,10 @@
     <string name="top_period_past_year">过去一年</string>
     <string name="onboarding_welcome_description">首次收听前，请设置隐私和系统权限。</string>
     <string name="onboarding_migration_title">已找到您的 v13 媒体库</string>
-    <string name="onboarding_migration_description">我们找到了独立版 Metrolist 的数据库。您可以就地迁移播放列表、历史记录、喜欢的内容和媒体库数据。如果迁移失败，您可以恢复原始数据库。</string>
+    <string name="onboarding_migration_description">我们找到了独立版 Donnify 的数据库。您可以就地迁移播放列表、历史记录、喜欢的内容和媒体库数据。如果迁移失败，您可以恢复原始数据库。</string>
     <string name="onboarding_migration_complete_title">您的账号已迁移</string>
-    <string name="onboarding_migration_complete_description">您的账号、播放列表、历史记录、喜欢的内容和媒体库数据已在此版本的 Metrolist 中准备就绪。</string>
-    <string name="onboarding_crash_reports_title">帮助改进 Metrolist</string>
+    <string name="onboarding_migration_complete_description">您的账号、播放列表、历史记录、喜欢的内容和媒体库数据已在此版本的 Donnify 中准备就绪。</string>
+    <string name="onboarding_crash_reports_title">帮助改进 Donnify</string>
     <string name="onboarding_crash_reports_description">您可以选择通过 Sentry 分享诊断信息，帮助我们发现并修复问题。您随时都可以在设置中更改此选项。</string>
     <string name="onboarding_notifications_title">允许通知</string>
     <string name="onboarding_notifications_description">启用播放和下载提醒。</string>
@@ -670,10 +670,10 @@
     <string name="onboarding_finish_title">一切就绪</string>
     <string name="onboarding_finish_description">设置已完成。开始收听，或先导入您的账号和数据。</string>
     <string name="onboarding_restore_backup">从备份恢复</string>
-    <string name="onboarding_settings_hint">从右上角菜单打开设置，即可自定义 Metrolist。</string>
+    <string name="onboarding_settings_hint">从右上角菜单打开设置，即可自定义 Donnify。</string>
     <string name="onboarding_no_saved_accounts">未找到已关联的账号。</string>
     <string name="onboarding_account_picture">%1$s 的头像</string>
-    <string name="onboarding_backup_picker_title">恢复 Metrolist 备份</string>
+    <string name="onboarding_backup_picker_title">恢复 Donnify 备份</string>
     <string name="onboarding_backup_picker_error">无法打开备份选择器：%1$s</string>
     <string name="onboarding_backup_restore_failed">恢复失败：%1$s</string>
     <string name="new_badge">新</string>
@@ -689,7 +689,7 @@
     <string name="settings_appearance_overview">主题、字体和播放器外观</string>
     <string name="settings_android_auto_overview">车载播放列表和快速添加的目标列表</string>
     <string name="settings_about_overview">贡献者、社区链接和许可证</string>
-    <string name="settings_supported_links_overview">选择哪些 YouTube 链接通过 Metrolist 打开</string>
+    <string name="settings_supported_links_overview">选择哪些 YouTube 链接通过 Donnify 打开</string>
     <string name="settings_equalizer_overview">声音预设、频段和配置文件</string>
     <string name="settings_fonts_overview">字体选择和字体导入</string>
     <string name="settings_artwork_overview">动态封面、图片来源和视频画质</string>
@@ -705,7 +705,7 @@
     <string name="settings_listen_together_overview">服务器、加入请求和歌曲建议</string>
     <string name="settings_device_connect_overview">附近设备、配对和远程播放</string>
     <string name="settings_release_overview">版本说明和安装选项</string>
-    <string name="settings_notification_access_summary">选择 Android 允许 Metrolist 发送的通知</string>
+    <string name="settings_notification_access_summary">选择 Android 允许 Donnify 发送的通知</string>
     <string name="settings_crash_reports_summary">查看并分享已保存的崩溃报告</string>
     <string name="settings_content_language_summary">YouTube Music 搜索和推荐使用的语言</string>
     <string name="settings_content_country_summary">YouTube Music 排行榜和推荐使用的地区</string>
@@ -725,7 +725,7 @@
     <string name="settings_canvas_playback_summary">在播放器背景中播放短片段或完整音乐视频</string>
     <string name="settings_normalization_summary">平衡歌曲之间的音量，避免音量变化过大</string>
     <string name="settings_loudness_target_summary">启用音频标准化时设置目标响度</string>
-    <string name="settings_stop_on_close_summary">从最近任务中划掉 Metrolist 时停止播放。在 Android TV 上，离开应用时也会暂停播放。</string>
+    <string name="settings_stop_on_close_summary">从最近任务中划掉 Donnify 时停止播放。在 Android TV 上，离开应用时也会暂停播放。</string>
     <string name="settings_screen_awake_summary">选择播放器或歌词是否让屏幕保持亮起</string>
     <string name="settings_translation_mode_summary">翻译文字，或用目标文字系统转写发音</string>
     <string name="settings_translation_provider_summary">选择翻译歌词的服务</string>
@@ -744,7 +744,7 @@
     <string name="settings_reset_download_folder_summary">使用默认文件夹保存下载的歌曲</string>
     <string name="settings_diagnostic_logs_summary">查看并复制应用的诊断日志</string>
     <string name="settings_log_directory_summary">在文件管理器中浏览已保存的日志文件</string>
-    <string name="settings_check_releases_summary">在 GitHub 上检查 Metrolist 是否有更新版本</string>
+    <string name="settings_check_releases_summary">在 GitHub 上检查 Donnify 是否有更新版本</string>
     <string name="settings_share_apk_summary">以文件形式分享已安装应用的安装包</string>
     <string name="settings_system_font_summary">使用操作系统提供的字体</string>
     <string name="settings_thumbnail_shape_summary">选择展开播放器中的封面形状</string>
@@ -894,7 +894,7 @@
     <string name="spotify_track_limit_warning">Spotify 导入仅限于每个播放列表中的前 5000 首曲目。</string>
     <string name="queue_current_paused">当前曲目、已暂停</string>
     <string name="menu_add_to_queue">添加到队列</string>
-    <string name="spotify_choose_playlists_supporting">选择要导入到 Metrolist 中的播放列表。</string>
+    <string name="spotify_choose_playlists_supporting">选择要导入到 Donnify 中的播放列表。</string>
     <string name="restore_stage_converting_database">正在转换旧数据库</string>
     <string name="hide_video_songs_desc">在搜索和播放列表中隐藏歌曲的视频版本</string>
     <string name="discord_integration_description">在 Discord 个人资料中显示您播放的音乐</string>
@@ -911,7 +911,7 @@
     <string name="automatic_backup_daily">每日</string>
     <string name="automatic_backup_weekly">每周</string>
     <string name="automatic_backup_monthly">每月</string>
-    <string name="automatic_backup_location">备份保留在此设备上。移动操作系统可能会推迟备份。桌面备份会在 Metrolist 打开时运行。</string>
+    <string name="automatic_backup_location">备份保留在此设备上。移动操作系统可能会推迟备份。桌面备份会在 Donnify 打开时运行。</string>
     <string name="automatic_backup_restore">恢复自动备份</string>
     <string name="automatic_backup_restore_empty">没有可用的自动备份。</string>
     <string name="automatic_backup_restore_desc">选择一个已保存的自动备份进行恢复。</string>
@@ -932,12 +932,12 @@
     <string name="updates_auto_check">自动检查更新</string>
     <string name="updates_share_apk_error">无法准备用于分享的应用 APK。</string>
     <string name="updates_share_app">分享应用</string>
-    <string name="updates_no_updates">Metrolist 已是最新版本</string>
+    <string name="updates_no_updates">Donnify 已是最新版本</string>
     <string name="updates_title">应用更新</string>
     <string name="updates_nightly_builds_desc">每次更改后都会获取新版本。Nightly 构建可能不稳定。</string>
     <string name="updates_error">无法检查更新</string>
     <string name="updates_share_apk">分享应用 APK</string>
-    <string name="updates_status_current">已更新到 Metrolist %1$s</string>
+    <string name="updates_status_current">已更新到 Donnify %1$s</string>
     <string name="updates_nightly_builds">Nightly 构建</string>
     <string name="search_online_short">在线</string>
     <string name="languages">语言</string>
@@ -948,7 +948,7 @@
     <string name="library_favorite_songs">收藏歌曲</string>
     <string name="album_no_songs">此专辑中没有歌曲</string>
     <string name="updates_installing_description">下载并安装更新</string>
-    <string name="updates_channel_description">关于 Metrolist 新版本的通知</string>
+    <string name="updates_channel_description">关于 Donnify 新版本的通知</string>
     <string name="delete_playlist">删除播放列表</string>
     <string name="language_ukrainian">乌克兰语</string>
     <string name="more_actions">更多操作</string>
@@ -984,7 +984,7 @@
     <string name="export_album">导出专辑</string>
     <string name="export_as_format">导出为“%1$s”</string>
     <string name="updates_date">日期</string>
-    <string name="updates_version">Metrolist 版本</string>
+    <string name="updates_version">Donnify 版本</string>
     <string name="device_connect_no_devices">网络中尚未找到任何设备。</string>
     <string name="device_connect_forget">忘记</string>
     <string name="client">客户端</string>
@@ -1031,7 +1031,7 @@
     <string name="updates_changelog">更新日志</string>
     <string name="collapse">收起</string>
     <string name="browse">浏览</string>
-    <string name="updates_available_title">Metrolist %1$s 可用</string>
+    <string name="updates_available_title">Donnify %1$s 可用</string>
     <string name="album">专辑</string>
     <string name="deepl_api_key">DeepL API 密钥</string>
     <string name="local">本地</string>
@@ -1043,7 +1043,7 @@
     <string name="hidden_item_type_other">其他</string>
     <string name="less_than_one_minute">不到一分钟</string>
     <string name="device_connect_name_label">设备名称</string>
-    <string name="updates_notification_title">Metrolist %1$s 已准备就绪</string>
+    <string name="updates_notification_title">Donnify %1$s 已准备就绪</string>
     <string name="more">更多</string>
     <string name="updates_installer_failed">Android 的软件包安装程序不可用或此设备上的应用安装受到限制。</string>
     <string name="history_sort_listening_time">收听时间</string>
@@ -1090,12 +1090,12 @@
     <string name="album_link">专辑链接</string>
     <string name="added_song">已添加 %1$s</string>
     <string name="loading">正在加载…</string>
-    <string name="updates_release_notes_title">Metrolist %1$s 的新功能</string>
+    <string name="updates_release_notes_title">Donnify %1$s 的新功能</string>
     <string name="could_not_finish_removing_songs">无法完成移除歌曲：%1$s</string>
     <string name="updates_size">更新大小</string>
     <string name="language_thai">泰语</string>
     <string name="language_korean">韩语</string>
-    <string name="side_menu_welcome">欢迎使用 Metrolist</string>
+    <string name="side_menu_welcome">欢迎使用 Donnify</string>
     <string name="device_connect_pair_title">与 %1$s 配对吗？</string>
     <string name="language_macedonian">马其顿语</string>
     <string name="export_collection">导出 %1$s</string>
@@ -1246,12 +1246,12 @@
     <string name="unknown_artist">未知艺人</string>
     <string name="search_episodes">搜索分集</string>
     <string name="clipboard_copy_failed">无法复制到剪贴板</string>
-    <string name="playlist_cover_local">仅在 Metrolist 中</string>
+    <string name="playlist_cover_local">仅在 Donnify 中</string>
     <string name="playlist_cover_local_description">更改此设备上的封面而不更改 YouTube Music。</string>
     <string name="playlist_cover_youtube">与 YouTube Music 同步</string>
     <string name="external_activity_unavailable">没有可用的应用可以打开此操作，或者访问被拒绝。</string>
-    <string name="classic_recommendations_desc">从您自己的收听记录中生成猜你喜欢，然后按顺序播放您专属的 YouTube 接下来播放，就像 Metrolist 13 那样</string>
-    <string name="classic_recommendations_desc_desktop">按顺序播放您专属的 YouTube 接下来播放，就像 Metrolist 13 那样</string>
+    <string name="classic_recommendations_desc">从您自己的收听记录中生成猜你喜欢，然后按顺序播放您专属的 YouTube 接下来播放，就像 Donnify 13 那样</string>
+    <string name="classic_recommendations_desc_desktop">按顺序播放您专属的 YouTube 接下来播放，就像 Donnify 13 那样</string>
     <string name="no_new_playlist_suggestions">没有新的播放列表建议</string>
     <string name="share_song_to_story">分享到故事</string>
     <string name="song_share_link">歌曲链接</string>
@@ -1278,7 +1278,7 @@
     <string name="scrobble_now_playing">正在播放更新</string>
     <string name="scrobble_connecting">正在连接…</string>
     <string name="lastfm_connect_account">连接您的 Last.fm 账号</string>
-    <string name="backup_restore_import_desc">恢复 Metrolist 备份。恢复成功后，应用将自动重启。</string>
+    <string name="backup_restore_import_desc">恢复 Donnify 备份。恢复成功后，应用将自动重启。</string>
     <string name="scrobble_min_duration_description">可进行记录的最短曲目时长（以秒为单位）</string>
     <string name="lastfm_enable_description">将已播放的曲目记录同步到您的 Last.fm 账号</string>
     <string name="scrobble_delay">记录延迟</string>
@@ -1327,14 +1327,14 @@
     <string name="updates_install_prompt_notification_title">更新已就绪，可安装</string>
     <string name="updates_install_prompt_notification_text">点击确认 Android 更新提示</string>
     <string name="updates_install_failed_title">无法安装更新</string>
-    <string name="updates_install_failed_notification_title">Metrolist 更新失败</string>
+    <string name="updates_install_failed_notification_title">Donnify 更新失败</string>
     <string name="updates_install_failed_notification_text">点击查看更新详情并重试</string>
     <string name="updates_install_status_blocked">安装被系统或设备安全设置阻止。</string>
     <string name="updates_install_status_conflict">下载的安装包与当前已安装的应用冲突。</string>
     <string name="updates_install_status_incompatible">此 APK 与您的设备不兼容。</string>
     <string name="updates_install_status_invalid">下载的 APK 无效或已损坏。</string>
     <string name="updates_install_status_storage">存储空间不足，无法安装更新。</string>
-    <string name="updates_installing_prompt_description">如果显示系统更新提示，请确认。Metrolist 将在 Android 应用更新时短暂关闭。</string>
+    <string name="updates_installing_prompt_description">如果显示系统更新提示，请确认。Donnify 将在 Android 应用更新时短暂关闭。</string>
     <string name="clear_song_cache_dialog">要清除所有已缓存的歌曲吗？</string>
     <string name="clear_image_cache_dialog">要清除所有已缓存的图片吗？</string>
     <string name="export_failed">无法导出播放列表</string>
@@ -1417,7 +1417,7 @@
     <string name="menu_repeat_one">单曲</string>
     <string name="menu_forward">前进</string>
     <string name="offset_ms">%1$d 毫秒</string>
-    <string name="menu_about_metrolist">关于 Metrolist</string>
+    <string name="menu_about_metrolist">关于 Donnify</string>
     <string name="menu_set_volume_maximum">将音量设置为最大</string>
     <string name="lyrics_editor_undo">撤销</string>
     <string name="menu_hide_lyrics">隐藏歌词</string>
@@ -1461,7 +1461,7 @@
     <string name="settings_crop_album_art_description">裁剪专辑封面以适应播放器界面</string>
     <string name="menu_share">分享</string>
     <string name="menu_go_to_current_song">转到当前歌曲</string>
-    <string name="restore_backup_desc">导入 Android 或桌面版 Metrolist 备份并重启</string>
+    <string name="restore_backup_desc">导入 Android 或桌面版 Donnify 备份并重启</string>
     <string name="menu_seek_forward">快进</string>
     <string name="menu_keyboard_shortcuts">键盘快捷键</string>
     <string name="hide_lyrics">隐藏歌词</string>
@@ -1501,7 +1501,7 @@
     <string name="shortcut_toggle_fullscreen_video">切换全屏视频</string>
     <string name="shortcut_volume_up_down">音量增大 / 减小 10%</string>
     <string name="shortcut_jump_percent" formatted="false">跳转到 0% – 90%</string>
-    <string name="backup_picker_title">恢复 Metrolist 备份</string>
+    <string name="backup_picker_title">恢复 Donnify 备份</string>
     <string name="detail_in_library">在库中</string>
     <string name="backup_failed">备份失败：%1$s</string>
     <string name="switch_to_audio">切换到音频</string>
@@ -1555,7 +1555,7 @@
     </plurals>
     <string name="no_lyrics_for_this_track">此曲目无歌词</string>
     <string name="shortcut_mute_unmute">静音 / 取消静音</string>
-    <string name="restore_replaces_data">这将替换您当前的设置、凭据、账号和库数据。Metrolist 将自动重启。</string>
+    <string name="restore_replaces_data">这将替换您当前的设置、凭据、账号和库数据。Donnify 将自动重启。</string>
     <string name="close_miniplayer">关闭迷你播放器</string>
     <string name="restore_from_backup">从备份恢复</string>
     <string name="shortcut_developer_log">开发者日志查看器</string>
@@ -1582,7 +1582,7 @@
     <string name="tray_previous_track">上一首</string>
     <string name="sensitive_backup">敏感备份</string>
     <string name="hide_queue">隐藏队列</string>
-    <string name="create_backup_dialog_title">创建 Metrolist 备份</string>
+    <string name="create_backup_dialog_title">创建 Donnify 备份</string>
     <string name="switch_to_video">切换到视频</string>
     <string name="go_forward">前进</string>
     <string name="update_available_title">更新可用</string>
@@ -1624,8 +1624,8 @@
     <string name="create_playlist_dialog_title">创建播放列表</string>
     <string name="tray_hide_window">隐藏窗口</string>
     <string name="desktop_minimize_to_tray">最小化到托盘</string>
-    <string name="desktop_minimize_to_tray_desc">关闭窗口会将 Metrolist 最小化到托盘</string>
-    <string name="desktop_tray_toggle_on_click_desc">左键单击托盘图标将打开或关闭 Metrolist 窗口</string>
+    <string name="desktop_minimize_to_tray_desc">关闭窗口会将 Donnify 最小化到托盘</string>
+    <string name="desktop_tray_toggle_on_click_desc">左键单击托盘图标将打开或关闭 Donnify 窗口</string>
     <string name="liked_songs_subtitle">您最喜欢的歌曲</string>
     <string name="tray_pause">暂停</string>
     <string name="playlist_create_action">创建</string>
@@ -1634,8 +1634,8 @@
     <string name="tray_play">播放</string>
     <string name="upload_action">上传</string>
     <string name="menu">菜单</string>
-    <string name="tray_quit_metrolist">退出 Metrolist</string>
-    <string name="desktop_tray_toggle_on_click_desc_mac">右键单击托盘图标将打开或关闭 Metrolist 窗口</string>
+    <string name="tray_quit_metrolist">退出 Donnify</string>
+    <string name="desktop_tray_toggle_on_click_desc_mac">右键单击托盘图标将打开或关闭 Donnify 窗口</string>
     <string name="cached_songs_empty_hint">播放过程中缓存的歌曲将显示在此处。</string>
     <string name="uploaded_songs_empty">没有上传的歌曲</string>
     <string name="uploaded_songs_title">已上传的歌曲</string>
@@ -1680,7 +1680,7 @@
     <string name="error_with_message">错误：%1$s</string>
     <string name="import_default_imported_playlist_title">已导入播放列表</string>
     <string name="signin_cleanup_failed">登录会话清理失败。</string>
-    <string name="discord_continue_in_browser">请在浏览器中继续登录 Discord。完成后返回 Metrolist。</string>
+    <string name="discord_continue_in_browser">请在浏览器中继续登录 Discord。完成后返回 Donnify。</string>
     <string name="pinned">置顶</string>
     <string name="clearing_signin_session">正在清除未完成的登录会话…</string>
     <string name="link_copied_to_clipboard">链接已复制到剪贴板</string>
@@ -1857,8 +1857,8 @@
     <string name="lyrics_romanize_title">罗马化</string>
     <string name="settings_ai_lyrics_translation">AI 歌词翻译</string>
     <string name="cast_add_device_url">通过 URL 添加设备</string>
-    <string name="cast_keep_app_open">保持 Metrolist 打开以实现不间断投放。</string>
-    <string name="cast_background_expired">后台投放已结束。请重新连接并保持 Metrolist 打开。</string>
+    <string name="cast_keep_app_open">保持 Donnify 打开以实现不间断投放。</string>
+    <string name="cast_background_expired">后台投放已结束。请重新连接并保持 Donnify 打开。</string>
     <string name="cast_listen_together_active">投放前请先退出一起听。</string>
     <string name="cast_device_description_url">设备描述 URL</string>
     <string name="cast_device_description_url_hint">使用渲染器的 HTTP 设备描述 URL 及其私有 IPv4 地址。不支持主机名。</string>
@@ -1894,8 +1894,8 @@
     <string name="listen_together_insecure_server_message">能够监控或更改此网络流量的人员可以像您一样加入您的房间并更改播放内容。请仅在您信任的网络上使用此服务器。</string>
     <string name="discord_logout_message">您将退出登录 Discord，Rich Presence 将停止更新。</string>
     <string name="account_logout_message">您将在此设备上退出登录您的 YouTube Music 账号。下载的内容和本地内容将仍然可用。</string>
-    <string name="account_keyring_required">Metrolist 需要访问您的系统密钥环才能恢复您的账号。请解锁密钥环。Metrolist 将自动重试。</string>
-    <string name="account_linux_keyring_required">Metrolist 需要系统密钥环才能恢复您的账号。请安装 libsecret-tools 或提供 secret-tool 的发行版软件包，并确保您的密钥环正在运行且已解锁。Metrolist 将自动重试。</string>
+    <string name="account_keyring_required">Donnify 需要访问您的系统密钥环才能恢复您的账号。请解锁密钥环。Donnify 将自动重试。</string>
+    <string name="account_linux_keyring_required">Donnify 需要系统密钥环才能恢复您的账号。请安装 libsecret-tools 或提供 secret-tool 的发行版软件包，并确保您的密钥环正在运行且已解锁。Donnify 将自动重试。</string>
     <string name="account_login_with_token">使用令牌登录</string>
     <string name="account_retry_cleanup">重试清理</string>
     <string name="account_login_with_token_hint">点击即可查看或编辑令牌</string>
@@ -2008,7 +2008,7 @@
     <string name="crossfade_gapless_desc">对于无间隙专辑跳过交叉渐入渐出</string>
     <string name="add_to_queue_desc">添加到待播列表末尾</string>
     <string name="authentication_data_extraction_failed">无法提取身份验证数据。请重试。</string>
-    <string name="tap_to_play">点击打开 Metrolist</string>
+    <string name="tap_to_play">点击打开 Donnify</string>
     <string name="enable_landscape_scaling">横屏缩放</string>
     <string name="restore_confirm_title">恢复备份？</string>
     <string name="audio_track_playback_params">硬件音频处理</string>
@@ -2024,7 +2024,7 @@
     <string name="ai_deepl_formality">正式程度</string>
     <string name="recognition_error">识别错误</string>
     <string name="episodes_for_later">待播分集</string>
-    <string name="restore_database_incompatible">此备份使用数据库版本 %1$d，但这个应用支持的最高版本为 %2$d。更新 Metrolist 并重试。</string>
+    <string name="restore_database_incompatible">此备份使用数据库版本 %1$d，但这个应用支持的最高版本为 %2$d。更新 Donnify 并重试。</string>
     <string name="listen_together_sync_volume_desc">访客音量与房主音量保持一致</string>
     <string name="listen_together_blocked_users">已屏蔽用户</string>
     <string name="no_subscribed_channels">无已订阅的频道</string>
@@ -2048,7 +2048,7 @@
     <string name="crossfade">交叉渐入渐出</string>
     <string name="varispeed">启用变速</string>
     <string name="more_options">更多选项</string>
-    <string name="play_on_app">在 Metrolist 上播放</string>
+    <string name="play_on_app">在 Donnify 上播放</string>
     <string name="listening">正在听…</string>
     <string name="lyrics_romanize_as_main">将罗马化歌词设为主要显示</string>
     <string name="new_episodes">新分集</string>
@@ -2335,7 +2335,7 @@
     <string name="listen_together_end_session">结束“一起听”</string>
     <string name="artist_monthly_audience">每月听众人数</string>
     <string name="lyrics_romanization_larger_text_description">选择在歌词和罗马字同时显示时，哪个显示得更大。</string>
-    <string name="equalizer_usage_warning">Metrolist 团队对您使用 MetroEQ 的行为不承担任何责任。</string>
+    <string name="equalizer_usage_warning">Donnify 团队对您使用 MetroEQ 的行为不承担任何责任。</string>
     <string name="device_connect_direct_failed">无法连接或完成配对。请检查地址、监听端口、VPN 访问权限及配对是否已获准，然后重试。</string>
     <string name="listen_together_you_are_blocked">您已被屏蔽</string>
     <plurals name="removed_from_queue">
@@ -2475,7 +2475,7 @@
     <string name="statistics_calendar_hint">选择该周、该月或该年中的任意一天。</string>
     <string name="settings_storage_summary">已使用 %1$s • 可用 %2$s</string>
     <string name="lyrics_editor_shift_all_earlier">所有行提前 0.5 秒</string>
-    <string name="ai_setup_account_description">Metrolist 通过 OpenRouter 连接到用于翻译歌词的 AI 模型。</string>
+    <string name="ai_setup_account_description">Donnify 通过 OpenRouter 连接到用于翻译歌词的 AI 模型。</string>
     <plurals name="spotify_import_skipped_playlists">
         <item quantity="other">已跳过 %1$d 个没有可导入歌曲的 Spotify 播放列表。</item>
     </plurals>
@@ -2501,7 +2501,7 @@
     <string name="lyrics_capability_line_syllable_unsynced">逐行同步、逐音节同步和未同步</string>
     <string name="play_oldest_first">从最早的开始播放</string>
     <string name="mode">模式</string>
-    <string name="desktop_omarchy_unsupported">Metrolist 无法在 Omarchy 上运行。请使用其他 Linux 发行版、Windows 10 或更高版本，或 macOS。</string>
+    <string name="desktop_omarchy_unsupported">Donnify 无法在 Omarchy 上运行。请使用其他 Linux 发行版、Windows 10 或更高版本，或 macOS。</string>
     <string name="ai_setup_rate_hint">请稍后重试或选择其他免费模型。OpenRouter 对每分钟和每天的免费请求次数都有限制。切换模型后仍可能受到账号限额的约束。</string>
     <string name="lyrics_romanization_display">展示</string>
     <string name="menu_unlove_song">从喜欢的歌曲中移除</string>
@@ -2656,7 +2656,7 @@
     <string name="history_sort_date_listened">收听日期</string>
     <string name="song_share_link_description">song.link 会打开一个页面，其中包含该歌曲在其他音乐服务上的链接。带有时间戳的链接和播客节目链接始终使用 YouTube Music。</string>
     <string name="library_albums_liked_empty">还没有喜欢的专辑。选择“媒体库”可查看媒体库中歌曲所属的专辑。</string>
-    <string name="webview_runtime_unavailable">嵌入式浏览器无法启动。请安装或修复 Microsoft Edge WebView2 运行时环境，然后重启 Metrolist。</string>
+    <string name="webview_runtime_unavailable">嵌入式浏览器无法启动。请安装或修复 Microsoft Edge WebView2 运行时环境，然后重启 Donnify。</string>
     <string name="download_cancel_all_confirmation">确定要取消所有排队中的下载吗？已完成的下载将会保留。</string>
     <string name="open_lyrics_settings">歌词设置</string>
     <string name="android_auto_templates">车载专用界面</string>
@@ -2677,8 +2677,8 @@
     </plurals>
     <string name="lyrics_romanization_show_original_description">在拉丁字母标注的读音下方显示歌词原文</string>
     <string name="lyrics_romanization_show_romanization_description">在原始歌词下方显示歌词的拉丁字母发音</string>
-    <string name="support_prompt_title">Metrolist 用得顺手吗？</string>
-    <string name="support_prompt_message">赞助开发者，支持 Metrolist 的开发。点按任意一位开发者即可打开其赞助页面。</string>
+    <string name="support_prompt_title">Donnify 用得顺手吗？</string>
+    <string name="support_prompt_message">赞助开发者，支持 Donnify 的开发。点按任意一位开发者即可打开其赞助页面。</string>
     <string name="support_prompt_never_show">不再显示</string>
     <string name="discord_browsing">浏览中</string>
     <string name="devtools_playback_log_title">应用事件日志</string>
@@ -2714,7 +2714,7 @@
     <string name="device_connect_server_port_hint">请输入 1024 到 65535 之间的整数，或输入 0 自动选择。</string>
     <string name="device_connect_server_port_auto">自动（随机）</string>
     <string name="device_connect_server_port_auto_active">自动 (%1$d)</string>
-    <string name="token_login_guide">1. 在已登录的设备上，打开 Metrolist 账号菜单，选择“%1$s”。开启“%2$s”并复制完整令牌。\n2. 在此设备上，开启“%2$s”，用您的令牌替换全部文字，然后选择“%3$s”。\n\n如果验证失败，请检查网络连接，确认已复制完整令牌。如果仍未登录，请在账号菜单中选择“%4$s”。\n\n任何持有您令牌的人都能访问您的账号。</string>
+    <string name="token_login_guide">1. 在已登录的设备上，打开 Donnify 账号菜单，选择“%1$s”。开启“%2$s”并复制完整令牌。\n2. 在此设备上，开启“%2$s”，用您的令牌替换全部文字，然后选择“%3$s”。\n\n如果验证失败，请检查网络连接，确认已复制完整令牌。如果仍未登录，请在账号菜单中选择“%4$s”。\n\n任何持有您令牌的人都能访问您的账号。</string>
     <string name="dislikes">点踩数（由 Return YouTube Dislike 估算）</string>
     <string name="artist_metadata_pair">%1$s • %2$s</string>
     <string name="replace_system_previous_with_like">将“上一首”替换为“喜欢”</string>
@@ -2759,7 +2759,7 @@
     <string name="discord_preview_edit_hint">点按预览中的一行即可编辑</string>
     <string name="discord_time_left">剩余 %1$s</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
-    <string name="wrapped">Metrolist Wrapped 年度回顾</string>
+    <string name="wrapped">Donnify Wrapped 年度回顾</string>
     <string name="wrapped_short">Wrapped 年度回顾</string>
     <string name="wrapped_cover_heading">您按下了播放键。</string>
     <string name="wrapped_time_heading">值得的时光</string>
@@ -2798,8 +2798,8 @@
     <string name="car_lights_enable">启用车内氛围灯</string>
     <string name="car_lights_enable_description">通过蓝牙将主题色发送到车内氛围灯</string>
     <string name="car_lights_auto_connect">自动连接</string>
-    <string name="car_lights_auto_connect_description">Metrolist 运行时自动连接附近已保存的氛围灯</string>
-    <string name="car_lights_auto_connect_description_legacy">在 Metrolist 打开或播放时连接。Android 10 和 11 会限制后台扫描。</string>
+    <string name="car_lights_auto_connect_description">Donnify 运行时自动连接附近已保存的氛围灯</string>
+    <string name="car_lights_auto_connect_description_legacy">在 Donnify 打开或播放时连接。Android 10 和 11 会限制后台扫描。</string>
     <string name="car_lights_zone_all">灯光颜色</string>
     <string name="car_lights_status">状态</string>
     <string name="car_lights_status_off">未连接</string>
@@ -2834,5 +2834,5 @@
     <string name="car_lights_vivid_description">提高 LED 上浅色主题色的饱和度</string>
     <string name="car_lights_send_now">立即发送颜色</string>
     <string name="car_lights_send_now_description">重新发送当前主题色</string>
-    <string name="linux_audio_legacy_fallback">Metrolist 在 Linux 上使用 PipeWire 播放音频。由于 PipeWire 不可用，当前使用旧版音频输出。PulseAudio 用户可以继续收听或切换到 PipeWire。</string>
+    <string name="linux_audio_legacy_fallback">Donnify 在 Linux 上使用 PipeWire 播放音频。由于 PipeWire 不可用，当前使用旧版音频输出。PulseAudio 用户可以继续收听或切换到 PipeWire。</string>
 </resources>

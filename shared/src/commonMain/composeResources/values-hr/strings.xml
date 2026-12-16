@@ -261,7 +261,7 @@
     <string name="song_artwork_colors_description">Zamijeni boje aplikacije bojama s naslovnice trenutačne pjesme kad je dostupna</string>
     <string name="theme_palette_style">Stil palete</string>
     <string name="app_font_choose">Odaberi datoteku fonta</string>
-    <string name="app_font_picker_desc">Odaberite datoteku TTF ili OTF. Metrolist je kopira u privatnu pohranu aplikacije.</string>
+    <string name="app_font_picker_desc">Odaberite datoteku TTF ili OTF. Donnify je kopira u privatnu pohranu aplikacije.</string>
     <string name="app_font_system">Zadano sustavom</string>
     <string name="app_font_applied">Koristi se: %1$s</string>
     <string name="app_font_invalid">Nije moguća upotreba odabranog fonta. Odaberite ispravnu TTF ili OTF datoteku manju od 20 MB.</string>
@@ -339,7 +339,7 @@
     <string name="import_error_unsupported_playlist_entries">Ovaj popis za reprodukciju sadrži lokalne datoteke ili izravne poveznice kojima Android ne može pristupiti. Uvezite popis s poveznicama na YouTube ili odaberite lokalne datoteke na računalu.</string>
     <string name="import_error_local_files_require_local_playlist">Lokalne audiodatoteke mogu se uvesti samo u lokalni popis za reprodukciju.</string>
     <string name="import_error_file_read_failed">Datoteku popisa za reprodukciju nije moguće pročitati. Odaberite je ponovno i dopustite pristup datoteci.</string>
-    <string name="startup_error_title">Pogreška pri pokretanju aplikacije Metrolist</string>
+    <string name="startup_error_title">Pogreška pri pokretanju aplikacije Donnify</string>
     <string name="lyrics_show_translations">Prikaži prijevode</string>
     <string name="artist_latest_release">Najnovije izdanje</string>
     <string name="top_tracks">Najpopularnije pjesme</string>
@@ -375,7 +375,7 @@
     <string name="available_devices">Dostupni uređaji</string>
     <string name="no_device_connected">Nema povezanih uređaja</string>
     <string name="no_device_found">Nije pronađen nijedan uređaj</string>
-    <string name="no_compatible_devices">Nije pronađen uređaj kompatibilan s uslugama Google Cast, FCast, DLNA ili Metrolist.</string>
+    <string name="no_compatible_devices">Nije pronađen uređaj kompatibilan s uslugama Google Cast, FCast, DLNA ili Donnify.</string>
     <string name="show_player_cast_button">Prikaži gumb za emitiranje</string>
     <string name="show_player_video_button">Prikaži birač zvuka i videa</string>
     <string name="onboarding_language_lyrics_description">Odaberi jezik aplikacije i način prikaza tekstova pjesama.</string>
@@ -445,7 +445,7 @@
     <string name="onboarding_continue_without_migration">Nastavi s praznom zbirkom</string>
     <string name="onboarding_migration_recovery_description">Možete pokušati ponovno ili nastaviti s praznom zbirkom. Kopija izvorne baze podataka za oporavak ostat će na ovom uređaju. Sigurnosnu kopiju možete vratiti nakon postavljanja.</string>
     <string name="onboarding_migration_failed">Nije moguće pripremiti zbirku. Izvorni su podaci sačuvani.</string>
-    <string name="onboarding_library_migrated_description">Vaše playliste, povijest, oznake sviđanja i podaci zbirke spremni su u ovoj verziji aplikacije Metrolist.</string>
+    <string name="onboarding_library_migrated_description">Vaše playliste, povijest, oznake sviđanja i podaci zbirke spremni su u ovoj verziji aplikacije Donnify.</string>
     <string name="onboarding_notifications_denied">Obavijesti su isključene. Možete ih naknadno uključiti u postavkama aplikacije na Androidu ili odabrati Ne za nastavak.</string>
     <string name="mini_player_video_prerequisite">Prvo uključite Reproduciraj glazbene spotove u postavkama reprodukcije</string>
     <string name="download_folder_access_failed">Nije moguće spremiti dozvolu za pristup ovoj mapi. Odaberite mapu s pristupom za čitanje i pisanje.</string>
@@ -470,9 +470,9 @@
     <string name="updates_notification_settings">Postavke obavijesti na Androidu</string>
     <string name="widget_recognizer_open_result">Otvori prepoznatu pjesmu</string>
     <string name="statistics_load_failed">Nije moguće osvježiti statistiku. Pokušajte ponovno.</string>
-    <string name="desktop_platform_unsupported">Metrolist ne podržava ovaj operacijski sustav. Koristite Windows 10 ili noviji, macOS ili distribuciju Linuxa koja nije Omarchy.</string>
+    <string name="desktop_platform_unsupported">Donnify ne podržava ovaj operacijski sustav. Koristite Windows 10 ili noviji, macOS ili distribuciju Linuxa koja nije Omarchy.</string>
     <string name="shortcut_toggle_expanded">Proširi ili sažmi reproduktor</string>
-    <string name="desktop_display_unavailable">Metrolist se ne može povezati s X zaslonom ove sesije. Pokrenite ga iz sesije radne površine s postavljenom varijablom DISPLAY.</string>
+    <string name="desktop_display_unavailable">Donnify se ne može povezati s X zaslonom ove sesije. Pokrenite ga iz sesije radne površine s postavljenom varijablom DISPLAY.</string>
     <string name="webkit_install_hint">Ugrađena prijava zahtijeva WebKitGTK 4.1 (%1$s). Instalirajte ga putem upravitelja paketa sustava.</string>
     <string name="webkit_install_command">Instalirajte naredbom:\n%1$s</string>
     <string name="webkit_appimage_hint">Izdanja AppImage također koriste biblioteke WebKitGTK sustava za prijavu.</string>
@@ -485,7 +485,7 @@
     <string name="video_stats_latency_value">%1$s ms</string>
     <string name="video_stats_media_stream_value">%1$s / %2$s MB (%3$s%)</string>
     <string name="video_stats_position_volume_value">%1$s | Glasnoća: %2$s</string>
-    <string name="download_folder_unavailable">Nije moguće koristiti ovu mapu. Odaberite mapu u koju je moguće pisati i kojoj sustav ili izolirano okruženje dopušta pristup aplikaciji Metrolist.</string>
+    <string name="download_folder_unavailable">Nije moguće koristiti ovu mapu. Odaberite mapu u koju je moguće pisati i kojoj sustav ili izolirano okruženje dopušta pristup aplikaciji Donnify.</string>
     <string name="window_maximize">Maksimiziraj</string>
     <string name="window_restore">Vrati prozor</string>
     <string name="equalizer_stream_unavailable">Ekvilizator i pretpojačalo nisu dostupni za ovaj prijenos. Promjene će se primijeniti pri reprodukciji podržane pjesme.</string>
@@ -500,7 +500,7 @@
     <string name="queue_youtube_history_paused_desc">Nastavite bilježiti povijest slušanja kako biste reprodukcije bez interneta spremili u red za sinkronizaciju</string>
     <string name="search_online_failed">Nije moguće pretraživati na internetu. Provjerite vezu pa pokušajte ponovno.</string>
     <string name="search_load_more_failed">Nije moguće učitati još rezultata.</string>
-    <string name="discord_error_gateway_configuration">Discord je odbio postavke veze. Ažurirajte Metrolist prije ponovnog pokušaja.</string>
+    <string name="discord_error_gateway_configuration">Discord je odbio postavke veze. Ažurirajte Donnify prije ponovnog pokušaja.</string>
     <string name="discord_preview_buttons_adjusted">Discord skraćuje duge oznake gumba i izostavlja gumbe s predugim poveznicama. Ovaj pregled prikazuje gumbe koji će biti poslani.</string>
     <string name="discord_presence_status_warning">Kad je uključen, Rich Presence šalje status „Na mreži” Discordu. Može zamijeniti status „Nevidljiv” ili „Ne ometaj”, čak i kad se reprodukcija zaustavi.</string>
     <string name="discord_refresh_queued">Osvježavanje statusa dodano je u red.</string>
@@ -535,8 +535,8 @@
     <string name="theme_color_rose">Ružičasta</string>
     <string name="theme_color_red">Crvena</string>
     <string name="theme_color_gold">Zlatna</string>
-    <string name="backup_unsupported_format">Ova verzija aplikacije Metrolist ne podržava ovaj format sigurnosne kopije.</string>
-    <string name="backup_unsupported_database">Ova verzija aplikacije Metrolist ne podržava verziju baze podataka u ovoj sigurnosnoj kopiji.</string>
+    <string name="backup_unsupported_format">Ova verzija aplikacije Donnify ne podržava ovaj format sigurnosne kopije.</string>
+    <string name="backup_unsupported_database">Ova verzija aplikacije Donnify ne podržava verziju baze podataka u ovoj sigurnosnoj kopiji.</string>
     <string name="backup_too_large">Sigurnosna kopija premašuje podržano ograničenje veličine ili broja unosa.</string>
     <string name="backup_invalid_data">Nije moguće pročitati ili provjeriti sigurnosnu kopiju. Možda je oštećena ili sadrži nepodržane podatke.</string>
     <string name="search_history_removal_failed">Nije moguće izbrisati povijest pretraživanja računa. Pokušajte ponovno kada se povežete s internetom.</string>
@@ -547,10 +547,10 @@
     <string name="top_period_past_year">Posljednja godina</string>
     <string name="onboarding_welcome_description">Postavite privatnost i dozvole sustava prije prvog slušanja.</string>
     <string name="onboarding_migration_title">Vaša zbirka iz verzije v13 je ovdje</string>
-    <string name="onboarding_migration_description">Pronašli smo samostalnu Metrolist bazu podataka. Prenesite playliste, povijest, oznake sviđanja i podatke zbirke na istom mjestu. Izvornu bazu podataka možete oporaviti ako prijenos ne uspije.</string>
+    <string name="onboarding_migration_description">Pronašli smo samostalnu Donnify bazu podataka. Prenesite playliste, povijest, oznake sviđanja i podatke zbirke na istom mjestu. Izvornu bazu podataka možete oporaviti ako prijenos ne uspije.</string>
     <string name="onboarding_migration_complete_title">Vaš je račun prenesen</string>
-    <string name="onboarding_migration_complete_description">Vaš račun, playliste, povijest, oznake sviđanja i podaci zbirke spremni su u ovoj verziji aplikacije Metrolist.</string>
-    <string name="onboarding_crash_reports_title">Pomozite poboljšati Metrolist</string>
+    <string name="onboarding_migration_complete_description">Vaš račun, playliste, povijest, oznake sviđanja i podaci zbirke spremni su u ovoj verziji aplikacije Donnify.</string>
+    <string name="onboarding_crash_reports_title">Pomozite poboljšati Donnify</string>
     <string name="onboarding_crash_reports_description">Po želji podijelite dijagnostičke podatke putem Sentryja kako biste nam pomogli pronaći i riješiti probleme. To možete promijeniti bilo kada u Postavkama.</string>
     <string name="onboarding_notifications_title">Dopusti obavijesti</string>
     <string name="onboarding_notifications_description">Omogućite obavijesti za reprodukciju i preuzimanja.</string>
@@ -566,7 +566,7 @@
     <string name="onboarding_finish_title">Sve je spremno</string>
     <string name="onboarding_finish_description">Postavljanje je dovršeno. Počnite slušati ili prvo prenesite svoj račun i podatke.</string>
     <string name="onboarding_restore_backup">Vrati iz sigurnosne kopije</string>
-    <string name="onboarding_settings_hint">Otvorite Postavke iz izbornika u gornjem desnom kutu kako biste prilagodili Metrolist.</string>
+    <string name="onboarding_settings_hint">Otvorite Postavke iz izbornika u gornjem desnom kutu kako biste prilagodili Donnify.</string>
     <string name="onboarding_no_saved_accounts">Nisu pronađeni povezani računi.</string>
     <string name="onboarding_account_picture">Profilna slika korisnika %1$s</string>
     <string name="onboarding_backup_picker_title">Vrati sigurnosnu kopiju Metrolista</string>
@@ -900,7 +900,7 @@
     <string name="create_backup">Izradi sigurnosnu kopiju</string>
     <string name="updates_notification_text">Dodirnite za preuzimanje i instalaciju ažuriranja</string>
     <string name="see_all">Prikaži sve</string>
-    <string name="discord_button2_text_default">Posjeti Metrolist</string>
+    <string name="discord_button2_text_default">Posjeti Donnify</string>
     <string name="linear">Linearno</string>
     <string name="queue_select_hint">Višestruki odabir: pritisnite OK za odabir pjesama. Pritisnite Desno ili držite OK za otvaranje radnji.</string>
     <string name="backup_restore_export_desc">Izvezi postavke, bazu podataka zbirke, playliste, oznake sviđanja i povijest u ZIP datoteku</string>
@@ -1025,7 +1025,7 @@
     <string name="device_connect_direct_address">IP adresa i priključak</string>
     <string name="listen_together_how_it_works_bullets">• Otvorite sobu da postanete domaćin\n• Podijelite kod sobe s prijateljima\n• Gosti se mogu pridružiti pomoću koda sobe\n• Samo domaćin može upravljati reprodukcijom</string>
     <string name="density_very_compact">Vrlo zbijeno (65%)</string>
-    <string name="desktop_minimize_to_tray_desc">Pri zatvaranju prozora Metrolist će se minimizirati u područje obavijesti</string>
+    <string name="desktop_minimize_to_tray_desc">Pri zatvaranju prozora Donnify će se minimizirati u područje obavijesti</string>
     <string name="learn_more">Saznajte više</string>
     <string name="lastfm_login_session_invalid">Nevažeći odgovor sesije</string>
     <string name="slider_track_thickness">Debljina klizača</string>
@@ -1311,7 +1311,7 @@
     <string name="settings_layouts">Rasporedi</string>
     <string name="unlock_queue">Otključaj red</string>
     <string name="add_to_top_of_queue">Dodaj na početak reda</string>
-    <string name="discord_continue_in_browser">Nastavite prijavu na Discord u pregledniku. Kad završite, vratite se u Metrolist.</string>
+    <string name="discord_continue_in_browser">Nastavite prijavu na Discord u pregledniku. Kad završite, vratite se u Donnify.</string>
     <string name="settings_app_layout_summary">Odaberite kako sadržaj i player dijele prozor</string>
     <string name="device_connect_pair_code_message">Provjerite odgovara li ovaj kod kodu na uređaju %1$s, a zatim odobrite uparivanje na oba uređaja.</string>
     <string name="enable_song_cache_desc">Automatski spremaj pjesme u predmemoriju tijekom reprodukcije</string>
@@ -1383,7 +1383,7 @@
     <string name="page_load_failed_with_error">Učitavanje stranice nije uspjelo: %1$s</string>
     <string name="discord_error_denied">Discord je odbio autorizaciju.</string>
     <string name="song_already_in_playlist">%1$s je već na ovoj playlisti.</string>
-    <string name="tray_quit_metrolist">Zatvori Metrolist</string>
+    <string name="tray_quit_metrolist">Zatvori Donnify</string>
     <string name="artwork">Naslovnica</string>
     <string name="device_connect_pair_same_account_message">%1$s koristi isti račun. Odobriti ovaj uređaj?</string>
     <string name="tv_sign_in_warning">Stranicama za prijavu na Google može biti teško upravljati daljinskim upravljačem. Ako tipkama za smjer ne možete doći do nekog polja, povežite tipkovnicu ili miš.</string>
@@ -1497,7 +1497,7 @@
     <string name="import_paste_apple_music_link">Zalijepi poveznicu s Apple Musica</string>
     <string name="select_all">Odaberi sve</string>
     <string name="restore_stage_reading_backup">Čitanje datoteke sigurnosne kopije</string>
-    <string name="discord_listen_to_metrolist">Slušaj Metrolist</string>
+    <string name="discord_listen_to_metrolist">Slušaj Donnify</string>
     <string name="delete_all_recent_searches_question">Izbrisati sva nedavna pretraživanja?</string>
     <string name="listen_together_custom_server_name">Prilagođeni poslužitelj</string>
     <string name="device_connect_offline">Izvan mreže</string>
@@ -1509,7 +1509,7 @@
     <string name="clear_recognition_history_question">Izbrisati povijest prepoznavanja?</string>
     <string name="menu_paste">Zalijepi</string>
     <string name="stored_clear_cache_title">Izbrisati sve predmemorirane pjesme?</string>
-    <string name="restore_database_incompatible">Ova sigurnosna kopija koristi verziju baze podataka %1$d, a aplikacija podržava najviše verziju %2$d. Ažurirajte Metrolist i pokušajte ponovno.</string>
+    <string name="restore_database_incompatible">Ova sigurnosna kopija koristi verziju baze podataka %1$d, a aplikacija podržava najviše verziju %2$d. Ažurirajte Donnify i pokušajte ponovno.</string>
     <string name="download_paused">Pauzirano</string>
     <string name="move_to_bottom">Pomakni na dno</string>
     <string name="menu_switch_account">Promijeni račun…</string>
@@ -1572,7 +1572,7 @@
     <string name="error_title">Pogreška</string>
     <string name="lyrics_editor_save_error">Spremanje vašeg teksta nije uspjelo. Pokušajte ponovno prije izlaska iz uređivača.</string>
     <string name="no_provider_results_found">Nijedan izvor nije vratio rezultate</string>
-    <string name="updates_available_title">Dostupan je Metrolist %1$s</string>
+    <string name="updates_available_title">Dostupan je Donnify %1$s</string>
     <string name="history_playlist_monthly">Najslušanije pjesme mjeseca</string>
     <string name="device_connect_default_device_description">Pokreni reprodukciju na ovom uparenom uređaju kad je povezan. Odaberite „Nijedan” za uklanjanje zadanog uređaja.</string>
     <string name="import_deezer_selected_count">Odabrano: %1$d</string>
@@ -1605,7 +1605,7 @@
     <string name="density_slightly_large">Malo veće (115%)</string>
     <string name="ai_setup_browser_failed">Otvaranje preglednika nije uspjelo. Pokušajte ponovno.</string>
     <string name="ai_setup_verify_description">Odabirom opcije Gotovo šaljete kratak uzorak odabranom besplatnom modelu. Prijevod se uključuje tek nakon uspješne provjere.</string>
-    <string name="account_keyring_required">Za vraćanje računa Metrolistu je potreban pristup privjesku ključeva sustava. Otključajte privjesak. Metrolist će automatski pokušati ponovno.</string>
+    <string name="account_keyring_required">Za vraćanje računa Metrolistu je potreban pristup privjesku ključeva sustava. Otključajte privjesak. Donnify će automatski pokušati ponovno.</string>
     <string name="language_chinese">Kineski</string>
     <string name="settings_quick_add_summary">Playlista za gumb „Dodaj u playlistu” u Android Autu</string>
     <string name="ai_provider_group_custom">Prilagođene krajnje točke</string>
@@ -1644,7 +1644,7 @@
     <string name="integration_on_account">Uključeno · %1$s</string>
     <string name="saved_to_library">Spremljeno u zbirku</string>
     <string name="no_bio_title">Biografija nije dostupna</string>
-    <string name="account_linux_keyring_required">Za vraćanje računa Metrolistu je potreban privjesak ključeva sustava. Instalirajte libsecret-tools ili paket svoje distribucije koji sadrži secret-tool i provjerite je li privjesak pokrenut i otključan. Metrolist će automatski pokušati ponovno.</string>
+    <string name="account_linux_keyring_required">Za vraćanje računa Metrolistu je potreban privjesak ključeva sustava. Instalirajte libsecret-tools ili paket svoje distribucije koji sadrži secret-tool i provjerite je li privjesak pokrenut i otključan. Donnify će automatski pokušati ponovno.</string>
     <string name="widget_recognizer_name">Prepoznavanje glazbe</string>
     <string name="device_connect_name_label">Naziv uređaja</string>
     <string name="compact_rounded">Kompaktno i zaobljeno</string>
@@ -1653,7 +1653,7 @@
     <string name="apple_music_sign_in">Prijava na Apple Music</string>
     <string name="listen_together_entry_subtitle">Slušajte glazbu s prijateljima u stvarnom vremenu.</string>
     <string name="statistics_choose_dates">Odaberi datume</string>
-    <string name="updates_notification_title">Metrolist %1$s je spreman</string>
+    <string name="updates_notification_title">Donnify %1$s je spreman</string>
     <string name="csv_mapping_title">Poveži stupce CSV-a</string>
     <string name="reconnect">Ponovno se poveži</string>
     <string name="select_download_directory">Odaberi mapu za preuzimanja</string>
@@ -1761,7 +1761,7 @@
     <string name="ai_setup_view_limits">Provjeri trenutačna ograničenja</string>
     <string name="lyrics_romanization_syllable_description">Prikaži prijepis na latinicu ispod svake riječi u tekstu sinkroniziranom po riječima (kao u Apple Musicu)</string>
     <string name="listen_together_username_required">Korisničko ime je obavezno</string>
-    <string name="restore_replaces_data">Time se zamjenjuju trenutačne postavke, podaci za prijavu, računi i podaci zbirke. Metrolist će se automatski ponovno pokrenuti.</string>
+    <string name="restore_replaces_data">Time se zamjenjuju trenutačne postavke, podaci za prijavu, računi i podaci zbirke. Donnify će se automatski ponovno pokrenuti.</string>
     <string name="settings_disable_wayland_fix_description">Isključi automatsko prepoznavanje skaliranja u sesijama Waylanda. Potrebno je ponovno pokretanje.</string>
     <string name="settings_normalization_summary">Ujednači glasnoću pjesama kako bi se izbjegle velike razlike</string>
     <string name="history_deleting_title">Brisanje stavke iz povijesti</string>
@@ -1835,7 +1835,7 @@
     <string name="listen_together_room_code">Kod sobe</string>
     <string name="adjust_audio_equalizer">Prilagodi ekvilizator zvuka</string>
     <string name="statistics">Statistika</string>
-    <string name="updates_no_updates">Metrolist je ažuran</string>
+    <string name="updates_no_updates">Donnify je ažuran</string>
     <string name="voice_search">Glasovno pretraživanje</string>
     <string name="credits_license_name">Licenca</string>
     <string name="allow_song_to_be_liked_again">Dopusti ponovno označavanje pjesme sa „Sviđa mi se”</string>
@@ -1869,7 +1869,7 @@
     <string name="settings_color_hex">Heksadekadski kod boje</string>
     <string name="menu_shuffle_off">Isključeno</string>
     <string name="device_connect_account_unresolved">Identitet računa nije dostupan. Ponovno se prijavite na oba uređaja i odaberite isti YouTube kanal.</string>
-    <string name="ai_setup_account_description">OpenRouter povezuje Metrolist s modelima umjetne inteligencije koji prevode tekstove pjesama.</string>
+    <string name="ai_setup_account_description">OpenRouter povezuje Donnify s modelima umjetne inteligencije koji prevode tekstove pjesama.</string>
     <string name="menu_copy_link">Kopiraj poveznicu</string>
     <string name="device_connect_pair_code_accessibility">Kod za uparivanje: %1$s</string>
     <string name="prompt_continue_playback">Pitaj prije nastavka reprodukcije</string>
@@ -1949,7 +1949,7 @@
     <string name="updates_share_apk">Podijeli APK aplikacije</string>
     <string name="rename_playlist">Preimenuj playlistu</string>
     <string name="refresh_home">Osvježi početnu stranicu</string>
-    <string name="desktop_omarchy_unsupported">Metrolist ne radi na distribuciji Omarchy. Koristite drugu distribuciju Linuxa, Windows 10 ili noviji ili macOS.</string>
+    <string name="desktop_omarchy_unsupported">Donnify ne radi na distribuciji Omarchy. Koristite drugu distribuciju Linuxa, Windows 10 ili noviji ili macOS.</string>
     <string name="settings_lyrics_sources_overview">Omogućite izvore tekstova pjesama i odredite njihov prioritet</string>
     <string name="settings_fonts_overview">Odabir i uvoz fontova</string>
     <string name="ai_setup_rate_hint">Pričekajte pa pokušajte ponovno ili odaberite drugi besplatan model. OpenRouter ograničava broj besplatnih zahtjeva u minuti i po danu. Promjena modela možda neće zaobići ograničenje računa.</string>
@@ -2061,7 +2061,7 @@
     <string name="clear_collection_confirm">Očistiti %1$s?</string>
     <string name="hide_from_home">Sakrij s početne stranice</string>
     <string name="language_korean">Korejski</string>
-    <string name="side_menu_welcome">Dobro došli u Metrolist</string>
+    <string name="side_menu_welcome">Dobro došli u Donnify</string>
     <string name="appearance_floating_bottom_nav_description">Prikaži plutajuću traku iznad područja navigacije sustava s karticama Početna i Zbirka te zasebnim gumbom za pretraživanje.</string>
     <string name="settings_auto_playlist_summary">Prikaži ovu automatsku playlistu u zbirci</string>
     <string name="video_stats_video_codec">Videokodek</string>
@@ -2092,7 +2092,7 @@
     <string name="share_song">Podijeli pjesmu</string>
     <string name="settings_privacy_security">Privatnost i sigurnost</string>
     <string name="lyrics_capability_line_syllable">Po stihovima i slogovima</string>
-    <string name="updates_status_current">Ažurirano na Metrolist %1$s</string>
+    <string name="updates_status_current">Ažurirano na Donnify %1$s</string>
     <string name="song_liked">Označili ste da vam se sviđa ova pjesma</string>
     <string name="suggest_track">Predloži pjesmu</string>
     <string name="uploading_action">Prijenos</string>
@@ -2104,7 +2104,7 @@
     <string name="import_spotify_account_playlists">Odaberi iz zbirke na Spotifyju</string>
     <string name="continue_playback_message">Nastaviti reprodukciju pjesme „%1$s”?</string>
     <string name="more_options">Više opcija</string>
-    <string name="spotify_choose_playlists_supporting">Odaberite playliste koje želite uvesti u Metrolist.</string>
+    <string name="spotify_choose_playlists_supporting">Odaberite playliste koje želite uvesti u Donnify.</string>
     <string name="media_details">Pojedinosti o mediju</string>
     <string name="theme_palette_tonal_spot">Tonski naglasak</string>
     <string name="album_save_to_account">Spremi na YouTube Music</string>
@@ -2249,7 +2249,7 @@
     <string name="duration">Trajanje</string>
     <string name="settings_log_directory_summary">Pregledajte spremljene datoteke dnevnika u upravitelju datoteka</string>
     <string name="token_login_sensitive_warning_generic">NEMOJTE dijeliti token.</string>
-    <string name="credits_license_desc">Metrolist se distribuira pod licencom GPL-3.0</string>
+    <string name="credits_license_desc">Donnify se distribuira pod licencom GPL-3.0</string>
     <string name="update_pending">Ažuriranje na čekanju</string>
     <string name="token_login_title">Token za prijavu</string>
     <string name="metroeq_preset_rock">Rock</string>
@@ -2286,7 +2286,7 @@
     <string name="listen_together_disconnected">Veza je prekinuta</string>
     <string name="album_charts">Najpopularniji albumi</string>
     <string name="lyrics_text_color">Boja teksta pjesme</string>
-    <string name="discord_error_connection_failed">Povezivanje s Discordom nije uspjelo. Metrolist će automatski pokušati ponovno.</string>
+    <string name="discord_error_connection_failed">Povezivanje s Discordom nije uspjelo. Donnify će automatski pokušati ponovno.</string>
     <string name="lyrics_hide_status_bar_fullscreen_desc">Sakrij kontrole reprodukcije kad je tekst pjesme preko cijelog zaslona</string>
     <string name="hide_queue">Sakrij red</string>
     <string name="playlist_direction_descending">Redoslijed: silazni</string>
@@ -2507,7 +2507,7 @@
     <string name="automatic_backup_daily">Dnevno</string>
     <string name="automatic_backup_weekly">Tjedno</string>
     <string name="automatic_backup_monthly">Mjesečno</string>
-    <string name="automatic_backup_location">Sigurnosne kopije ostaju na ovom uređaju. Mobilni operacijski sustavi mogu odgoditi njihovu izradu. Na računalima se kopije izrađuju dok je Metrolist otvoren.</string>
+    <string name="automatic_backup_location">Sigurnosne kopije ostaju na ovom uređaju. Mobilni operacijski sustavi mogu odgoditi njihovu izradu. Na računalima se kopije izrađuju dok je Donnify otvoren.</string>
     <string name="automatic_backup_restore">Vrati automatsku sigurnosnu kopiju</string>
     <string name="automatic_backup_restore_empty">Nema dostupnih automatskih sigurnosnih kopija.</string>
     <string name="automatic_backup_restore_desc">Odaberite spremljenu automatsku sigurnosnu kopiju za vraćanje.</string>
@@ -2567,7 +2567,7 @@
     <string name="monochrome_player_controls_description">Umjesto boja teme koristi bijele gumbe u tamnom načinu rada i crne u svijetlom</string>
     <string name="player_actions_at_bottom">Radnje playera na dnu</string>
     <string name="player_actions_at_bottom_description">Premjesti kontrole za sažimanje, emitiranje i videozapis na dno, nadohvat palca</string>
-    <string name="updates_installing_prompt_description">Ako se pojavi zahtjev sustava za ažuriranje, potvrdite ga. Metrolist će se nakratko zatvoriti dok Android primjenjuje ažuriranje.</string>
+    <string name="updates_installing_prompt_description">Ako se pojavi zahtjev sustava za ažuriranje, potvrdite ga. Donnify će se nakratko zatvoriti dok Android primjenjuje ažuriranje.</string>
     <string name="updates_install_prompt_notification_title">Ažuriranje je spremno za instalaciju</string>
     <string name="updates_install_prompt_notification_text">Dodirnite za potvrdu Androidova zahtjeva za ažuriranje</string>
     <string name="updates_install_failed_title">Instalacija ažuriranja nije uspjela</string>
@@ -2714,8 +2714,8 @@
     <string name="replace_system_previous_with_like">Zamijeni „Prethodno” s „Sviđa mi se”</string>
     <string name="replace_system_previous_with_like_desc">Stavi „Sviđa mi se” među glavne Androidove kontrole medija. „Prethodno” prelazi u dodatne radnje i na nekim uređajima može biti skriveno.</string>
     <string name="cast_add_device_url">Dodaj uređaj putem URL-a</string>
-    <string name="cast_keep_app_open">Ostavite Metrolist otvoren za neprekinuto emitiranje.</string>
-    <string name="cast_background_expired">Emitiranje u pozadini je završilo. Ponovno se povežite i ostavite Metrolist otvoren.</string>
+    <string name="cast_keep_app_open">Ostavite Donnify otvoren za neprekinuto emitiranje.</string>
+    <string name="cast_background_expired">Emitiranje u pozadini je završilo. Ponovno se povežite i ostavite Donnify otvoren.</string>
     <string name="cast_listen_together_active">Prije emitiranja napustite Listen Together.</string>
     <string name="cast_device_description_url">URL opisa uređaja</string>
     <string name="cast_device_description_url_hint">Upotrijebite HTTP URL opisa uređaja za reprodukciju s njegovom privatnom IPv4 adresom. Nazivi računala nisu podržani.</string>
@@ -2742,7 +2742,7 @@
     <string name="account_logout_message">Odjavit ćete se s računa za YouTube Music na ovom uređaju. Preuzeti i lokalni sadržaj ostat će dostupni.</string>
     <string name="account_downloading_nightly_update">Preuzimanje noćnog ažuriranja</string>
     <string name="account_nightly_update_available">Dostupna je nova noćna verzija</string>
-    <string name="webview_runtime_unavailable">Ugrađeni preglednik nije se mogao pokrenuti. Instalirajte ili popravite Microsoft Edge WebView2 Runtime pa ponovno pokrenite Metrolist.</string>
+    <string name="webview_runtime_unavailable">Ugrađeni preglednik nije se mogao pokrenuti. Instalirajte ili popravite Microsoft Edge WebView2 Runtime pa ponovno pokrenite Donnify.</string>
     <plurals name="spotify_import_skipped_playlists">
         <item quantity="one">Preskočena je %1$d playlista sa Spotifyja bez pjesama za uvoz.</item>
         <item quantity="few">Preskočene su %1$d playliste sa Spotifyja bez pjesama za uvoz.</item>
@@ -2845,7 +2845,7 @@
     <string name="youtube_request_failed">Učitavanje sadržaja s YouTube Musica nije uspjelo. Pokušajte ponovno.</string>
     <string name="youtube_request_failed_http">YouTube Music nije mogao dovršiti zahtjev (HTTP %1$d). Pokušajte kasnije.</string>
     <string name="artist_about_title">O izvođaču</string>
-    <string name="settings_stop_on_close_summary">Zaustavi reprodukciju kad se Metrolist povlačenjem ukloni iz nedavnih aplikacija. Na Android TV-u reprodukcija se pauzira i pri izlasku iz aplikacije.</string>
+    <string name="settings_stop_on_close_summary">Zaustavi reprodukciju kad se Donnify povlačenjem ukloni iz nedavnih aplikacija. Na Android TV-u reprodukcija se pauzira i pri izlasku iz aplikacije.</string>
     <string name="settings_resume_prompt_summary">Vrijedi samo ako je reprodukcija bila aktivna pri zatvaranju aplikacije</string>
     <string name="lyrics_share_square_image">Kvadratna slika</string>
     <string name="lyrics_share_story_image">Slika za priču</string>
@@ -2854,7 +2854,7 @@
     <string name="discord_preview_edit_hint">Dodirnite redak u pregledu da ga uredite</string>
     <string name="discord_time_left">Preostalo: %1$s</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
-    <string name="wrapped">Metrolist Wrapped</string>
+    <string name="wrapped">Donnify Wrapped</string>
     <string name="wrapped_short">Wrapped</string>
     <string name="wrapped_cover_heading">Pritisnuli ste Reproduciraj.</string>
     <string name="wrapped_time_heading">Dobro provedeno vrijeme</string>
@@ -2893,8 +2893,8 @@
     <string name="car_lights_enable">Omogući svjetla u automobilu</string>
     <string name="car_lights_enable_description">Šalji boje teme svjetlima u automobilu putem Bluetootha</string>
     <string name="car_lights_auto_connect">Automatsko povezivanje</string>
-    <string name="car_lights_auto_connect_description">Poveži se sa spremljenim svjetlima u dometu dok je Metrolist pokrenut</string>
-    <string name="car_lights_auto_connect_description_legacy">Poveži se dok je Metrolist otvoren ili reproducira glazbu. Android 10 i 11 ograničavaju pretraživanje u pozadini.</string>
+    <string name="car_lights_auto_connect_description">Poveži se sa spremljenim svjetlima u dometu dok je Donnify pokrenut</string>
+    <string name="car_lights_auto_connect_description_legacy">Poveži se dok je Donnify otvoren ili reproducira glazbu. Android 10 i 11 ograničavaju pretraživanje u pozadini.</string>
     <string name="car_lights_zone_all">Boja svjetla</string>
     <string name="car_lights_status">Status</string>
     <string name="car_lights_status_off">Nije povezano</string>
@@ -2929,7 +2929,7 @@
     <string name="car_lights_vivid_description">Povećaj zasićenost blijedih boja teme na LED svjetlima</string>
     <string name="car_lights_send_now">Pošalji boje sada</string>
     <string name="car_lights_send_now_description">Ponovno pošalji trenutačne boje teme</string>
-    <string name="linux_audio_legacy_fallback">Metrolist na Linuxu koristi PipeWire za zvuk. PipeWire nije dostupan pa se za reprodukciju koristi stari audioizlaz. Korisnici PulseAudija mogu nastaviti slušati ili prijeći na PipeWire.</string>
+    <string name="linux_audio_legacy_fallback">Donnify na Linuxu koristi PipeWire za zvuk. PipeWire nije dostupan pa se za reprodukciju koristi stari audioizlaz. Korisnici PulseAudija mogu nastaviti slušati ili prijeći na PipeWire.</string>
     <plurals name="import_playlists_notice">
         <item quantity="one">Uvoz: %1$s s %2$d playliste. Uvoz će se odvijati u pozadini. Primit ćete obavijest kad završi.</item>
         <item quantity="few">Uvoz: %1$s s %2$d playliste. Uvoz će se odvijati u pozadini. Primit ćete obavijest kad završi.</item>

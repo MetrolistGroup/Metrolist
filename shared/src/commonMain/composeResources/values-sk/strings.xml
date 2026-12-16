@@ -253,20 +253,20 @@
     <string name="open_github_profile">Otvoriť profil na GitHube</string>
     <string name="sponsor_developer">Podporiť vývojára</string>
     <string name="credits_license_name">Licencia</string>
-    <string name="credits_license_desc">Na Metrolist sa vzťahuje licencia GPL-3.0</string>
+    <string name="credits_license_desc">Na Donnify sa vzťahuje licencia GPL-3.0</string>
     <string name="devmode_already_active" translatable="true">Režim vývojára je už aktívny</string>
     <string name="discord_enable_rich_presence">Discord Rich Presence</string>
-    <string name="discord_listen_to_metrolist">Vypočujte si Metrolist</string>
+    <string name="discord_listen_to_metrolist">Vypočujte si Donnify</string>
     <string name="discord_login_description">Prepojte svoj účet Discord</string>
     <string name="discord_rich_presence">Rich Presence</string>
     <string name="discord_state">Stav</string>
     <string name="discord_button1_text_default">Počúvajte na YouTube Music</string>
-    <string name="discord_button2_text_default">Navštívte Metrolist</string>
+    <string name="discord_button2_text_default">Navštívte Donnify</string>
     <string name="discord_status_authorizing">Prebieha autorizácia…</string>
     <string name="discord_status_not_initialized">Neinicializované</string>
     <string name="discord_status_authorized">Autorizované</string>
     <string name="discord_error_denied">Discord zamietol autorizáciu.</string>
-    <string name="discord_error_connection_failed">Nepodarilo sa pripojiť k službe Discord. Metrolist sa o pripojenie pokúsi znova automaticky.</string>
+    <string name="discord_error_connection_failed">Nepodarilo sa pripojiť k službe Discord. Donnify sa o pripojenie pokúsi znova automaticky.</string>
     <string name="discord_error_no_browser">Nie je k dispozícii žiadna aplikácia na otvorenie autorizácie v službe Discord.</string>
     <string name="discord_error_token_exchange_failed">Výmena tokenu zlyhala. Skúste to znova.</string>
     <string name="discord_error_token_refresh_failed">Obnovenie tokenu zlyhalo. Prihláste sa znova.</string>
@@ -287,8 +287,8 @@
     <string name="settings_application_about">Aplikácia a informácie</string>
     <string name="settings_open_supported_links_title">Otvoriť podporované odkazy</string>
     <string name="settings_updates_title">Aktualizácie</string>
-    <string name="settings_updates_available_description">K dispozícii je nová aktualizácia aplikácie Metrolist</string>
-    <string name="settings_about_title">O aplikácii Metrolist</string>
+    <string name="settings_updates_available_description">K dispozícii je nová aktualizácia aplikácie Donnify</string>
+    <string name="settings_about_title">O aplikácii Donnify</string>
     <string name="settings_search_placeholder">Hľadať v nastaveniach</string>
     <string name="settings_search_no_results">Nenašli sa žiadne nastavenia</string>
     <string name="settings_search_no_results_desc">Žiadne zhody pre %1$s</string>
@@ -368,7 +368,7 @@
     <string name="lyrics_timing_line_synced">Text synchronizovaný po riadkoch</string>
     <string name="lyrics_timing_word_synced">Text synchronizovaný po slabikách</string>
     <string name="device_connect_account_mismatch">Iný účet</string>
-    <string name="side_menu_welcome">Vitajte v aplikácii Metrolist</string>
+    <string name="side_menu_welcome">Vitajte v aplikácii Donnify</string>
     <string name="add">Pridať</string>
     <string name="add_a_song">Pridať skladbu</string>
     <string name="added_song">Pridané: %1$s</string>
@@ -473,12 +473,12 @@
     <string name="scrobble_max_delay">Maximálne oneskorenie</string>
     <string name="appearance_show_top_playlist">Zobraziť playlist najpočúvanejších skladieb</string>
     <string name="android_auto_no_playlists">Nie sú k dispozícii žiadne playlisty.</string>
-    <string name="spotify_choose_playlists_supporting">Vyberte playlisty, ktoré chcete importovať do aplikácie Metrolist.</string>
+    <string name="spotify_choose_playlists_supporting">Vyberte playlisty, ktoré chcete importovať do aplikácie Donnify.</string>
     <string name="backup_sensitive_message">Zálohy obsahujú vaše kľúče API, prihlasovacie údaje k účtu, overovacie súbory cookie, tokeny relácie a ďalšie citlivé informácie. Ktokoľvek s týmto súborom bude mať prístup k vašim účtom. Uschovajte si ho bezpečne a nikdy ho nezdieľajte.</string>
     <string name="scrobble_delay_description">Percento skladby, ktoré sa musí prehrať pred zaznamenaním prehratia</string>
     <string name="scrobble_delay">Oneskorenie záznamu prehratia</string>
     <string name="app_font_applied">Používa sa %1$s</string>
-    <string name="app_font_picker_desc">Vyberte súbor TTF alebo OTF. Aplikácia Metrolist ho skopíruje do svojho súkromného úložiska.</string>
+    <string name="app_font_picker_desc">Vyberte súbor TTF alebo OTF. Aplikácia Donnify ho skopíruje do svojho súkromného úložiska.</string>
     <string name="android_auto_pinned_playlist_mode">Prehrávanie playlistov</string>
     <string name="restore_in_progress">Obnovovanie zálohy…\nMetrolist sa automaticky reštartuje.</string>
     <string name="privacy_blocklists">Zoznamy blokovaných položiek</string>
@@ -489,7 +489,7 @@
     <string name="spotify_track_limit_warning">Import zo Spotify je obmedzený na prvých 5 000 skladieb v každom playliste.</string>
     <string name="backup_restore_busy">Pracujem…</string>
     <string name="lyrics_alignment">Zarovnanie textu piesne</string>
-    <string name="startup_error_title">Chyba pri spustení aplikácie Metrolist</string>
+    <string name="startup_error_title">Chyba pri spustení aplikácie Donnify</string>
     <string name="lyrics_show_translations">Preklady</string>
     <string name="top_tracks">Najpočúvanejšie skladby</string>
     <string name="subscribers">Odberatelia</string>
@@ -524,7 +524,7 @@
     <string name="android_auto_driving_playlists">Playlisty na jazdu</string>
     <string name="spotify_login_page_failed">Nepodarilo sa načítať prihlásenie do Spotify: %1$s</string>
     <string name="backup_restore_export_desc">Exportujte nastavenia, databázu knižnice, playlisty, obľúbené skladby a históriu do súboru zip</string>
-    <string name="backup_restore_import_desc">Obnovte zálohu aplikácie Metrolist. Po úspešnom obnovení sa aplikácia reštartuje.</string>
+    <string name="backup_restore_import_desc">Obnovte zálohu aplikácie Donnify. Po úspešnom obnovení sa aplikácia reštartuje.</string>
     <string name="restore_error_unknown">Nie sú k dispozícii žiadne ďalšie podrobnosti.</string>
     <string name="restore_stage_reading_backup">Čítanie súboru zálohy</string>
     <string name="restore_stage_reading_settings">Načítavanie starších nastavení</string>
@@ -602,7 +602,7 @@
     <string name="lyrics_provider_lrclib_description">Komunitná databáza s textami synchronizovanými po riadkoch alebo v obyčajnom texte</string>
     <string name="or_choose_existing_playlist">Alebo si vyberte existujúci playlist</string>
     <string name="scrobble_min_duration_description">Minimálna dĺžka skladby v sekundách na zaznamenanie prehratia</string>
-    <string name="restore_database_incompatible">Táto záloha používa verziu databázy %1$d, ale táto aplikácia podporuje verziu maximálne %2$d. Aktualizujte Metrolist a skúste to znova.</string>
+    <string name="restore_database_incompatible">Táto záloha používa verziu databázy %1$d, ale táto aplikácia podporuje verziu maximálne %2$d. Aktualizujte Donnify a skúste to znova.</string>
     <string name="widget_playlists_description">Skratky playlistu s ovládacími prvkami miniprehrávača</string>
     <string name="listen_together_guest_choice_message">Pridať túto hudbu do poradia v miestnosti alebo ukončiť spoločné počúvanie a počúvať samostatne?</string>
     <string name="wavy">Vlnitý</string>
@@ -615,25 +615,25 @@
     <string name="updates_title">Aktualizácia aplikácie</string>
     <string name="updates_check">Skontrolovať aktualizácie</string>
     <string name="updates_checking">Kontrola aktualizácií…</string>
-    <string name="updates_no_updates">Váš Metrolist je aktuálny</string>
+    <string name="updates_no_updates">Váš Donnify je aktuálny</string>
     <string name="updates_error">Nepodarilo sa skontrolovať aktualizácie</string>
-    <string name="updates_status_current">Aktualizované na Metrolist %1$s</string>
+    <string name="updates_status_current">Aktualizované na Donnify %1$s</string>
     <string name="updates_auto_check">Automaticky kontrolovať aktualizácie</string>
     <string name="updates_notifications">Povoliť upozornenia na aktualizácie</string>
     <string name="updates_changelogs">Zoznamy zmien</string>
     <string name="updates_last_check">Posledná úspešná kontrola aktualizácií</string>
     <string name="updates_pending_title">Čaká sa na aktualizáciu</string>
-    <string name="updates_version">Verzia aplikácie Metrolist</string>
+    <string name="updates_version">Verzia aplikácie Donnify</string>
     <string name="updates_size">Veľkosť aktualizácie</string>
     <string name="updates_date">Dátum</string>
     <string name="updates_changelog">Zoznam zmien</string>
     <string name="updates_install">Nainštalovať</string>
     <string name="updates_retry">Skúste to znova</string>
-    <string name="updates_available_title">Metrolist %1$s je k dispozícii</string>
+    <string name="updates_available_title">Donnify %1$s je k dispozícii</string>
     <string name="updates_changelog_preview">Čo je nové</string>
     <string name="updates_pending_parenthetical">(čaká sa na aktualizáciu)</string>
     <string name="update_pending">Čaká sa na aktualizáciu</string>
-    <string name="updates_notification_title">Metrolist %1$s je pripravený</string>
+    <string name="updates_notification_title">Donnify %1$s je pripravený</string>
     <string name="updates_notification_text">Ťuknutím stiahnete a nainštalujete aktualizáciu</string>
     <string name="updates_channel_name">Aktualizácie aplikácie</string>
     <string name="updates_channel_description">Oznámenia o nových verziách Metrolistu</string>
@@ -679,7 +679,7 @@
     <string name="available_devices">Dostupné zariadenia</string>
     <string name="no_device_connected">Žiadne pripojené zariadenie</string>
     <string name="no_device_found">Nenašlo sa žiadne zariadenie</string>
-    <string name="no_compatible_devices">Nenašlo sa zariadenie kompatibilné s Google Cast, FCast, DLNA alebo Metrolist.</string>
+    <string name="no_compatible_devices">Nenašlo sa zariadenie kompatibilné s Google Cast, FCast, DLNA alebo Donnify.</string>
     <string name="show_player_cast_button">Zobraziť tlačidlo prenášania</string>
     <string name="show_player_video_button">Zobraziť prepínač zvuku a videa</string>
     <string name="onboarding_language_lyrics_description">Vyberte jazyk aplikácie a spôsob zobrazenia textov piesní.</string>
@@ -778,7 +778,7 @@
     <string name="onboarding_continue_without_migration">Pokračovať s prázdnou knižnicou</string>
     <string name="onboarding_migration_recovery_description">Môžete to skúsiť znova alebo pokračovať s prázdnou knižnicou. Kópia pôvodnej databázy na obnovu zostane v tomto zariadení. Po dokončení nastavenia môžete obnoviť zálohu.</string>
     <string name="onboarding_migration_failed">Vašu knižnicu sa nepodarilo pripraviť. Pôvodné údaje boli zachované.</string>
-    <string name="onboarding_library_migrated_description">Vaše playlisty, história, obľúbené skladby a údaje knižnice sú pripravené v tejto verzii aplikácie Metrolist.</string>
+    <string name="onboarding_library_migrated_description">Vaše playlisty, história, obľúbené skladby a údaje knižnice sú pripravené v tejto verzii aplikácie Donnify.</string>
     <string name="onboarding_notifications_denied">Upozornenia sú vypnuté. Môžete ich neskôr zapnúť v nastaveniach aplikácie v Androide alebo pokračovať výberom možnosti Nie.</string>
     <string name="mini_player_video_prerequisite">Najprv zapnite možnosť Prehrávať hudobné videá v nastaveniach prehrávania</string>
     <string name="download_folder_access_failed">Prístup k tomuto priečinku sa nepodarilo uložiť. Vyberte priečinok s prístupom na čítanie aj zápis.</string>
@@ -803,9 +803,9 @@
     <string name="updates_notification_settings">Nastavenia upozornení Androidu</string>
     <string name="widget_recognizer_open_result">Otvoriť rozpoznanú skladbu</string>
     <string name="statistics_load_failed">Štatistiky sa nepodarilo obnoviť. Skúste to znova.</string>
-    <string name="desktop_platform_unsupported">Metrolist nepodporuje tento operačný systém. Použite Windows 10 alebo novší, macOS alebo inú distribúciu Linuxu než Omarchy.</string>
+    <string name="desktop_platform_unsupported">Donnify nepodporuje tento operačný systém. Použite Windows 10 alebo novší, macOS alebo inú distribúciu Linuxu než Omarchy.</string>
     <string name="shortcut_toggle_expanded">Rozbaliť alebo zbaliť prehrávač</string>
-    <string name="desktop_display_unavailable">Aplikácii Metrolist sa nepodarilo pripojiť k displeju X tejto relácie. Spustite ju z prostredia pracovnej plochy s nastavenou premennou DISPLAY.</string>
+    <string name="desktop_display_unavailable">Aplikácii Donnify sa nepodarilo pripojiť k displeju X tejto relácie. Spustite ju z prostredia pracovnej plochy s nastavenou premennou DISPLAY.</string>
     <string name="webkit_install_hint">Prihlásenie v aplikácii vyžaduje WebKitGTK 4.1 (%1$s). Nainštalujte ho pomocou správcu balíkov vášho systému.</string>
     <string name="webkit_install_command">Nainštalujte ho príkazom:\n%1$s</string>
     <string name="webkit_appimage_hint">Verzie AppImage tiež používajú na prihlásenie systémové knižnice WebKitGTK.</string>
@@ -818,7 +818,7 @@
     <string name="video_stats_latency_value">%1$s ms</string>
     <string name="video_stats_media_stream_value">%1$s / %2$s MB (%3$s%)</string>
     <string name="video_stats_position_volume_value">%1$s | Hlasitosť: %2$s</string>
-    <string name="download_folder_unavailable">Tento priečinok sa nedá použiť. Vyberte priečinok s povoleným zápisom, ku ktorému systém alebo izolované prostredie umožňuje aplikácii Metrolist prístup.</string>
+    <string name="download_folder_unavailable">Tento priečinok sa nedá použiť. Vyberte priečinok s povoleným zápisom, ku ktorému systém alebo izolované prostredie umožňuje aplikácii Donnify prístup.</string>
     <string name="window_maximize">Maximalizovať</string>
     <string name="window_restore">Obnoviť okno</string>
     <string name="equalizer_stream_unavailable">Ekvalizér a predzosilňovač nie sú pre tento stream dostupné. Zmeny sa prejavia pri prehrávaní podporovanej skladby.</string>
@@ -834,7 +834,7 @@
     <string name="queue_youtube_history_paused_desc">Obnovte zaznamenávanie histórie počúvania, aby sa prehratia v režime offline ukladali na neskoršie odoslanie</string>
     <string name="search_online_failed">Vyhľadávanie online zlyhalo. Skontrolujte pripojenie a skúste to znova.</string>
     <string name="search_load_more_failed">Ďalšie výsledky sa nepodarilo načítať.</string>
-    <string name="discord_error_gateway_configuration">Discord odmietol konfiguráciu pripojenia. Pred ďalším pokusom aktualizujte Metrolist.</string>
+    <string name="discord_error_gateway_configuration">Discord odmietol konfiguráciu pripojenia. Pred ďalším pokusom aktualizujte Donnify.</string>
     <string name="discord_preview_buttons_adjusted">Discord skracuje dlhé názvy tlačidiel a vynecháva tlačidlá s príliš dlhými odkazmi. Tento náhľad zobrazuje tlačidlá, ktoré sa odošlú.</string>
     <string name="discord_presence_status_warning">Keď je funkcia Rich Presence zapnutá, odosiela do Discordu stav Online. Môže nahradiť stav Neviditeľný alebo Nerušiť aj po zastavení prehrávania.</string>
     <string name="discord_refresh_queued">Obnovenie stavu bolo zaradené do radu.</string>
@@ -869,8 +869,8 @@
     <string name="theme_color_rose">Ružová</string>
     <string name="theme_color_red">Červená</string>
     <string name="theme_color_gold">Zlatá</string>
-    <string name="backup_unsupported_format">Táto verzia aplikácie Metrolist nepodporuje tento formát zálohy.</string>
-    <string name="backup_unsupported_database">Táto verzia aplikácie Metrolist nepodporuje verziu databázy v tejto zálohe.</string>
+    <string name="backup_unsupported_format">Táto verzia aplikácie Donnify nepodporuje tento formát zálohy.</string>
+    <string name="backup_unsupported_database">Táto verzia aplikácie Donnify nepodporuje verziu databázy v tejto zálohe.</string>
     <string name="backup_too_large">Záloha prekračuje podporovanú veľkosť alebo počet položiek.</string>
     <string name="backup_invalid_data">Zálohu sa nepodarilo prečítať alebo overiť. Môže byť poškodená alebo obsahovať nepodporované údaje.</string>
     <string name="search_history_removal_failed">Históriu vyhľadávania účtu sa nepodarilo vymazať. Skúste to znova po pripojení.</string>
@@ -881,10 +881,10 @@
     <string name="top_period_past_year">Posledný rok</string>
     <string name="onboarding_welcome_description">Pred prvým počúvaním nastavte súkromie a systémové povolenia.</string>
     <string name="onboarding_migration_title">Vaša knižnica z verzie 13 je tu</string>
-    <string name="onboarding_migration_description">Našli sme samostatnú databázu aplikácie Metrolist. Preneste playlisty, históriu, obľúbené skladby a údaje knižnice priamo v nej. Ak prenos zlyhá, môžete obnoviť pôvodnú databázu.</string>
+    <string name="onboarding_migration_description">Našli sme samostatnú databázu aplikácie Donnify. Preneste playlisty, históriu, obľúbené skladby a údaje knižnice priamo v nej. Ak prenos zlyhá, môžete obnoviť pôvodnú databázu.</string>
     <string name="onboarding_migration_complete_title">Váš účet bol prenesený</string>
-    <string name="onboarding_migration_complete_description">Váš účet, playlisty, história, obľúbené skladby a údaje knižnice sú pripravené v tejto verzii aplikácie Metrolist.</string>
-    <string name="onboarding_crash_reports_title">Pomôžte zlepšiť Metrolist</string>
+    <string name="onboarding_migration_complete_description">Váš účet, playlisty, história, obľúbené skladby a údaje knižnice sú pripravené v tejto verzii aplikácie Donnify.</string>
+    <string name="onboarding_crash_reports_title">Pomôžte zlepšiť Donnify</string>
     <string name="onboarding_crash_reports_description">Dobrovoľne zdieľajte diagnostické údaje cez Sentry a pomôžte nám nájsť a opraviť problémy. Túto voľbu môžete kedykoľvek zmeniť v Nastaveniach.</string>
     <string name="onboarding_notifications_title">Povoliť upozornenia</string>
     <string name="onboarding_notifications_description">Zapnite upozornenia na prehrávanie a sťahovanie.</string>
@@ -898,9 +898,9 @@
     <string name="onboarding_step_of">Krok %1$d z %2$d</string>
     <string name="onboarding_finish_title">Všetko je pripravené</string>
     <string name="onboarding_finish_description">Nastavenie je dokončené. Začnite počúvať alebo najprv preneste svoj účet a údaje.</string>
-    <string name="onboarding_settings_hint">Ak chcete prispôsobiť Metrolist, otvorte Nastavenia z ponuky vpravo hore.</string>
+    <string name="onboarding_settings_hint">Ak chcete prispôsobiť Donnify, otvorte Nastavenia z ponuky vpravo hore.</string>
     <string name="onboarding_account_picture">Profilový obrázok používateľa %1$s</string>
-    <string name="onboarding_backup_picker_title">Obnoviť zálohu aplikácie Metrolist</string>
+    <string name="onboarding_backup_picker_title">Obnoviť zálohu aplikácie Donnify</string>
     <string name="onboarding_backup_picker_error">Nepodarilo sa otvoriť výber zálohy: %1$s</string>
     <string name="onboarding_backup_restore_failed">Obnovenie zlyhalo: %1$s</string>
     <string name="new_badge">Nové</string>
@@ -923,7 +923,7 @@
     <string name="recognition_history_earlier">Skôr</string>
     <string name="no_recognized_songs_hint">Skladby, ktoré rozpoznáte, sa zobrazia tu.</string>
     <string name="recognition_listening_hint">Podržte telefón blízko zdroja hudby</string>
-    <string name="play_on_app">Prehrať v aplikácii Metrolist</string>
+    <string name="play_on_app">Prehrať v aplikácii Donnify</string>
     <string name="try_again">Skúste to znova</string>
     <string name="playlist_order_original">Poradie playlistu</string>
     <string name="lyrics_share_content_scale">Mierka obsahu: %1$d %</string>
@@ -1092,7 +1092,7 @@
     <string name="settings_appearance_overview">Motív, písma a vzhľad prehrávača</string>
     <string name="settings_android_auto_overview">Playlisty v aute a cieľ rýchleho pridávania</string>
     <string name="settings_about_overview">Prispievatelia, odkazy komunity a licencie</string>
-    <string name="settings_supported_links_overview">Vyberte, ktoré odkazy na YouTube sa majú otvárať v aplikácii Metrolist</string>
+    <string name="settings_supported_links_overview">Vyberte, ktoré odkazy na YouTube sa majú otvárať v aplikácii Donnify</string>
     <string name="settings_equalizer_overview">Zvukové predvoľby, frekvenčné pásma a profily</string>
     <string name="settings_fonts_overview">Výber a import písiem</string>
     <string name="settings_artwork_overview">Animované obaly, zdroje obrázkov a kvalita videa</string>
@@ -1108,7 +1108,7 @@
     <string name="settings_listen_together_overview">Server, žiadosti o pripojenie a návrhy skladieb</string>
     <string name="settings_device_connect_overview">Zariadenia v okolí, párovanie a vzdialené prehrávanie</string>
     <string name="settings_release_overview">Poznámky k vydaniu a možnosti inštalácie</string>
-    <string name="settings_notification_access_summary">Vyberte, ktoré upozornenia Android povolí aplikácii Metrolist</string>
+    <string name="settings_notification_access_summary">Vyberte, ktoré upozornenia Android povolí aplikácii Donnify</string>
     <string name="settings_crash_reports_summary">Čítajte a zdieľajte uložené správy o pádoch</string>
     <string name="settings_content_language_summary">Jazyk vyhľadávania a odporúčaní YouTube Music</string>
     <string name="settings_content_country_summary">Oblasť rebríčkov a odporúčaní YouTube Music</string>
@@ -1128,7 +1128,7 @@
     <string name="settings_canvas_playback_summary">Prehrávať krátke klipy alebo celé hudobné video za prehrávačom</string>
     <string name="settings_normalization_summary">Vyrovnať hlasitosť skladieb a predísť veľkým rozdielom</string>
     <string name="settings_loudness_target_summary">Nastavte cieľovú hlasitosť pri zapnutej normalizácii zvuku</string>
-    <string name="settings_stop_on_close_summary">Zastaviť prehrávanie po odstránení aplikácie Metrolist potiahnutím zo zoznamu nedávnych aplikácií. V systéme Android TV sa prehrávanie pozastaví aj pri opustení aplikácie.</string>
+    <string name="settings_stop_on_close_summary">Zastaviť prehrávanie po odstránení aplikácie Donnify potiahnutím zo zoznamu nedávnych aplikácií. V systéme Android TV sa prehrávanie pozastaví aj pri opustení aplikácie.</string>
     <string name="settings_screen_awake_summary">Vyberte, či prehrávač alebo texty udržia obrazovku zapnutú</string>
     <string name="settings_translation_mode_summary">Prekladať slová alebo prepísať ich výslovnosť do cieľového písma</string>
     <string name="settings_translation_provider_summary">Vyberte službu, ktorá prekladá texty</string>
@@ -1147,7 +1147,7 @@
     <string name="settings_reset_download_folder_summary">Použiť predvolený priečinok pre stiahnuté skladby</string>
     <string name="settings_diagnostic_logs_summary">Čítajte a kopírujte diagnostický protokol aplikácie</string>
     <string name="settings_log_directory_summary">Prezerajte uložené protokoly v správcovi súborov</string>
-    <string name="settings_check_releases_summary">Vyhľadajte novšiu verziu aplikácie Metrolist na GitHube</string>
+    <string name="settings_check_releases_summary">Vyhľadajte novšiu verziu aplikácie Donnify na GitHube</string>
     <string name="settings_share_apk_summary">Zdieľať balík nainštalovanej aplikácie ako súbor</string>
     <string name="settings_system_font_summary">Použiť písmo dodané operačným systémom</string>
     <string name="settings_thumbnail_shape_summary">Vyberte tvar obalov v rozbalenom prehrávači</string>
@@ -1396,7 +1396,7 @@
     <string name="updates_digest_failed">Kontrolný súčet stiahnutej aktualizácie sa nezhoduje s kontrolným súčtom na GitHube.</string>
     <string name="restore_hidden_item_title">Znova zobraziť?</string>
     <string name="csv_first_row_header">Prvý riadok je hlavička</string>
-    <string name="backup_picker_title">Obnoviť zálohu aplikácie Metrolist</string>
+    <string name="backup_picker_title">Obnoviť zálohu aplikácie Donnify</string>
     <string name="cache_size_warning_message">Nový limit medzipamäte je nižší ako aktuálne využitie (%1$s). Aplikácia môže odstrániť niektoré súbory z %2$s, aby dodržala nový limit. Pokračovať?</string>
     <string name="blocked_songs_desc">Obnoviť skladby, ktoré ste zablokovali alebo označili ako Nepáči sa mi</string>
     <string name="ai_translation_new_desc">Vytvoriť nový preklad</string>
@@ -1465,7 +1465,7 @@
     <string name="device_connect_direct_address">Adresa IP a port</string>
     <string name="listen_together_how_it_works_bullets">• Vytvorením miestnosti sa stanete hostiteľom\n• Zdieľajte kód miestnosti s priateľmi\n• Hostia sa môžu pripojiť pomocou kódu miestnosti\n• Prehrávanie môže ovládať iba hostiteľ</string>
     <string name="density_very_compact">Veľmi kompaktné (65 %)</string>
-    <string name="desktop_minimize_to_tray_desc">Pri zatvorení okna sa Metrolist minimalizuje do oblasti oznámení</string>
+    <string name="desktop_minimize_to_tray_desc">Pri zatvorení okna sa Donnify minimalizuje do oblasti oznámení</string>
     <string name="learn_more">Ďalšie informácie</string>
     <string name="lastfm_login_session_invalid">Neplatná odpoveď s údajmi o relácii</string>
     <string name="shortcut_toggle_device_connect">Zobraziť alebo skryť panel Pripojenie zariadenia</string>
@@ -1476,7 +1476,7 @@
     <string name="listenbrainz_connect_failed">Pripojenie zlyhalo</string>
     <string name="menu_pause">Pozastaviť</string>
     <string name="lastfm_invalid_credentials">Neplatné používateľské meno alebo heslo. Skontrolujte prihlasovacie údaje do Last.fm.</string>
-    <string name="desktop_tray_toggle_on_click_desc">Kliknutím ľavým tlačidlom na ikonu v oblasti oznámení otvoríte alebo zatvoríte okno aplikácie Metrolist</string>
+    <string name="desktop_tray_toggle_on_click_desc">Kliknutím ľavým tlačidlom na ikonu v oblasti oznámení otvoríte alebo zatvoríte okno aplikácie Donnify</string>
     <string name="update_downloading_manager">Sťahuje sa správca aktualizácií</string>
     <string name="liked_songs_subtitle">Vaše obľúbené skladby</string>
     <string name="spotify_import_review">Skontrolovať (%1$d)</string>
@@ -1608,7 +1608,7 @@
     <string name="clear_recent_from_searches_question">Vymazať skladby z nedávnych vyhľadávaní?</string>
     <string name="import_notification_partial">Počet skladieb importovaných do playlistu „%2$s“: %1$d (nenašlo sa: %3$d)</string>
     <string name="video_stats_mv_source">Zdroj videoklipu</string>
-    <string name="tap_to_play">Ťuknutím otvoríte Metrolist</string>
+    <string name="tap_to_play">Ťuknutím otvoríte Donnify</string>
     <string name="audio_boost">Predzosilňovač</string>
     <string name="ai_setup_daily_hint">Skúste to zajtra alebo si doplňte kredity v službe OpenRouter a zvýšte tak denný limit bezplatných požiadaviek. Zmenou modelu tento limit neobídete.</string>
     <string name="statistics_calendar_mode">Kalendár</string>
@@ -1662,7 +1662,7 @@
     <string name="settings_layouts">Rozloženia</string>
     <string name="unlock_queue">Odomknúť poradie</string>
     <string name="add_to_top_of_queue">Pridať na začiatok poradia</string>
-    <string name="discord_continue_in_browser">Pokračujte v prihlasovaní do Discordu v prehliadači. Po dokončení sa vráťte do aplikácie Metrolist.</string>
+    <string name="discord_continue_in_browser">Pokračujte v prihlasovaní do Discordu v prehliadači. Po dokončení sa vráťte do aplikácie Donnify.</string>
     <string name="start">Spustiť</string>
     <string name="cd_playback_position">Pozícia prehrávania</string>
     <string name="playback_unable_to_play_queued_track">Túto skladbu v poradí sa nedá prehrať.</string>
@@ -1711,12 +1711,12 @@
     <string name="ai_provider_group_services">Prekladateľské služby</string>
     <string name="page_load_failed_with_error">Stránku sa nepodarilo načítať: %1$s</string>
     <string name="song_already_in_playlist">%1$s už je v tomto playliste.</string>
-    <string name="tray_quit_metrolist">Ukončiť Metrolist</string>
+    <string name="tray_quit_metrolist">Ukončiť Donnify</string>
     <string name="artwork">Obal</string>
     <string name="tv_sign_in_warning">Ovládanie prihlasovacích stránok Googlu diaľkovým ovládačom môže byť náročné. Ak sa smerovými tlačidlami nedostanete k niektorému poľu, pripojte klávesnicu alebo myš.</string>
     <string name="playback_error_unknown">Neznáma chyba prehrávania.</string>
     <string name="lyrics_romanization_larger_text_description">Vyberte, či sa pri súčasnom zobrazení zväčší text piesne alebo prepis do latinky.</string>
-    <string name="equalizer_usage_warning">Tím Metrolist nenesie žiadnu zodpovednosť za vaše používanie MetroEQ.</string>
+    <string name="equalizer_usage_warning">Tím Donnify nenesie žiadnu zodpovednosť za vaše používanie MetroEQ.</string>
     <string name="duplicate_song">Duplicitná skladba</string>
     <string name="no_track_playing">Nič sa neprehráva</string>
     <string name="no_shortcuts_matching">Výrazu %1$s nezodpovedajú žiadne skratky</string>
@@ -1727,11 +1727,11 @@
     <string name="shortcuts_navigation_interface">Navigácia a rozhranie</string>
     <string name="settings_floating_search_description">Otvoriť vyhľadávanie vo vyskakovacom okne uprostred obrazovky</string>
     <string name="could_not_add_to_playlist">Nepodarilo sa pridať do %1$s: %2$s</string>
-    <string name="desktop_tray_toggle_on_click_desc_mac">Kliknutím pravým tlačidlom na ikonu v oblasti oznámení otvoríte alebo zatvoríte okno aplikácie Metrolist</string>
+    <string name="desktop_tray_toggle_on_click_desc_mac">Kliknutím pravým tlačidlom na ikonu v oblasti oznámení otvoríte alebo zatvoríte okno aplikácie Donnify</string>
     <string name="ai_test_connection">Otestovať pripojenie</string>
     <string name="listen_together_log_server_error">Chyba servera</string>
     <string name="clearing_signin_session">Odstraňuje sa nedokončená prihlasovacia relácia…</string>
-    <string name="menu_about_metrolist">O aplikácii Metrolist</string>
+    <string name="menu_about_metrolist">O aplikácii Donnify</string>
     <string name="about_play_favorite_song">Chcete prehrať obľúbenú skladbu tejto osoby?</string>
     <string name="download_not_found">Sťahovanie sa nenašlo</string>
     <string name="playback_error_unable_to_play_link">Požadovaný odkaz sa nedá prehrať.</string>
@@ -1856,7 +1856,7 @@
     <string name="density_slightly_large">Mierne zväčšené (115 %)</string>
     <string name="ai_setup_browser_failed">Prehliadač sa nepodarilo otvoriť. Skúste to znova.</string>
     <string name="ai_setup_verify_description">Tlačidlom Hotovo odošlete krátku ukážku vybratému bezplatnému modelu. Preklad sa zapne až po úspešnom teste.</string>
-    <string name="account_keyring_required">Na obnovenie účtu potrebuje Metrolist prístup k systémovému zväzku kľúčov. Odomknite ho. Metrolist to automaticky skúsi znova.</string>
+    <string name="account_keyring_required">Na obnovenie účtu potrebuje Donnify prístup k systémovému zväzku kľúčov. Odomknite ho. Donnify to automaticky skúsi znova.</string>
     <string name="ai_provider_group_custom">Vlastné koncové body</string>
     <string name="lyrics_editor_import">Importovať alebo vložiť JSON alebo LRC</string>
     <string name="ai_test_connection_success">Pripojenie bolo úspešné.</string>
@@ -1880,7 +1880,7 @@
     <string name="integration_on_account">Zapnuté · %1$s</string>
     <string name="saved_to_library">Uložené do knižnice</string>
     <string name="no_bio_title">Životopis nie je dostupný</string>
-    <string name="account_linux_keyring_required">Na obnovenie účtu potrebuje Metrolist systémový zväzok kľúčov. Nainštalujte libsecret-tools alebo balík vašej distribúcie, ktorý obsahuje secret-tool. Uistite sa, že zväzok kľúčov je spustený a odomknutý. Metrolist to automaticky skúsi znova.</string>
+    <string name="account_linux_keyring_required">Na obnovenie účtu potrebuje Donnify systémový zväzok kľúčov. Nainštalujte libsecret-tools alebo balík vašej distribúcie, ktorý obsahuje secret-tool. Uistite sa, že zväzok kľúčov je spustený a odomknutý. Donnify to automaticky skúsi znova.</string>
     <string name="widget_recognizer_name">Rozpoznávač hudby</string>
     <string name="compact_rounded">Kompaktný zaoblený</string>
     <string name="show_queue">Zobraziť poradie</string>
@@ -1952,7 +1952,7 @@
     <string name="settings_ai_lyrics_translation">Preklad textov piesní pomocou AI</string>
     <string name="ai_setup_view_limits">Skontrolovať aktuálne limity</string>
     <string name="lyrics_romanization_syllable_description">Pri textoch synchronizovaných po slovách zobraziť prepis do latinky pod každým slovom (štýl Apple Music)</string>
-    <string name="restore_replaces_data">Týmto sa nahradia vaše aktuálne nastavenia, prihlasovacie údaje, účty a údaje knižnice. Metrolist sa automaticky reštartuje.</string>
+    <string name="restore_replaces_data">Týmto sa nahradia vaše aktuálne nastavenia, prihlasovacie údaje, účty a údaje knižnice. Donnify sa automaticky reštartuje.</string>
     <string name="settings_disable_wayland_fix_description">Vypnúť automatické zisťovanie mierky v reláciách Wayland. Vyžaduje sa reštart.</string>
     <string name="history_deleting_title">Vymazáva sa položka z histórie</string>
     <string name="auto_playlist_downloaded_title">Stiahnuté</string>
@@ -2023,7 +2023,7 @@
     <string name="settings_color_hex">Šestnástkový kód farby</string>
     <string name="menu_shuffle_off">Vypnuté</string>
     <string name="device_connect_account_unresolved">Identita účtu nie je dostupná. Prihláste sa znova v oboch zariadeniach a vyberte rovnaký kanál YouTube.</string>
-    <string name="ai_setup_account_description">OpenRouter prepája Metrolist s modelmi AI, ktoré prekladajú texty piesní.</string>
+    <string name="ai_setup_account_description">OpenRouter prepája Donnify s modelmi AI, ktoré prekladajú texty piesní.</string>
     <string name="menu_copy_link">Kopírovať odkaz</string>
     <string name="deselect_all">Zrušiť výber všetkých</string>
     <string name="updates_available_message">Ťuknutím na Aktualizovať stiahnete aktualizáciu a prejdete do inštalátora systému Android.</string>
@@ -2083,7 +2083,7 @@
     <string name="updates_share_apk">Zdieľať súbor APK aplikácie</string>
     <string name="rename_playlist">Premenovať playlist</string>
     <string name="refresh_home">Obnoviť domovskú stránku</string>
-    <string name="desktop_omarchy_unsupported">Metrolist nefunguje na Omarchy. Použite inú distribúciu Linuxu, Windows 10 alebo novší, prípadne macOS.</string>
+    <string name="desktop_omarchy_unsupported">Donnify nefunguje na Omarchy. Použite inú distribúciu Linuxu, Windows 10 alebo novší, prípadne macOS.</string>
     <string name="ai_setup_rate_hint">Počkajte a skúste to znova alebo vyberte iný bezplatný model. OpenRouter obmedzuje počet bezplatných požiadaviek za minútu aj za deň. Zmena modelu nemusí pomôcť pri limite účtu.</string>
     <string name="lyrics_romanization_display">Zobrazenie</string>
     <string name="menu_unlove_song">Odstrániť z obľúbených skladieb</string>
@@ -2241,7 +2241,7 @@
     <string name="removed_from_library">Odstránené z knižnice</string>
     <string name="top_playlist_subtitle">Podľa vašej histórie prehrávania</string>
     <string name="listen_together_host_action">Vytvoriť miestnosť</string>
-    <string name="restore_backup_desc">Importovať zálohu aplikácie Metrolist z Androidu alebo počítača a reštartovať aplikáciu</string>
+    <string name="restore_backup_desc">Importovať zálohu aplikácie Donnify z Androidu alebo počítača a reštartovať aplikáciu</string>
     <string name="spotify_login_waiting">Čaká sa na prihlásenie do Spotify…</string>
     <string name="no_episode_description">Táto epizóda nemá opis.</string>
     <string name="album_order_original">Poradie na albume</string>
@@ -2340,7 +2340,7 @@
     <string name="ai_translation_failed_privacy">Nastavenia súkromia zablokovali preklad pomocou AI</string>
     <string name="lyrics_provider_lyrics_plus_description">Zdroj využívajúci viacero služieb s časovaním slov alebo riadkov, rozlíšením spevákov, sprievodnými vokálmi a transliteráciami</string>
     <string name="switch_youtube_channel">Prepnúť kanál YouTube</string>
-    <string name="create_backup_dialog_title">Vytvoriť zálohu aplikácie Metrolist</string>
+    <string name="create_backup_dialog_title">Vytvoriť zálohu aplikácie Donnify</string>
     <string name="menu_back">Späť</string>
     <string name="spotify_session_read_failed">Údaje o relácii Spotify sa nepodarilo prečítať.</string>
     <string name="unknown_artist">Neznámy interpret</string>
@@ -2408,7 +2408,7 @@
     <string name="search_online_short">Online</string>
     <string name="clipboard_copy_failed">Nepodarilo sa skopírovať do schránky</string>
     <string name="lyrics_search_online_query">%1$s %2$s text piesne</string>
-    <string name="playlist_cover_local">Len v aplikácii Metrolist</string>
+    <string name="playlist_cover_local">Len v aplikácii Donnify</string>
     <string name="playlist_cover_local_description">Zmeniť obal v tomto zariadení bez zmeny v službe YouTube Music.</string>
     <string name="playlist_cover_youtube">Synchronizovať s YouTube Music</string>
     <string name="edit_playlist_cover_note">Na synchronizáciu obalu playlistu so službou YouTube Music potrebujete účet Google overený telefónnym číslom.</string>
@@ -2436,12 +2436,12 @@
         <item quantity="other">%1$d skladieb · %2$s</item>
     </plurals>
     <string name="classic_recommendations">Klasické odporúčania</string>
-    <string name="classic_recommendations_desc">Zostaviť rýchle výbery z vašej histórie počúvania a prehrávať ďalšie skladby odporúčané pre vás službou YouTube v pôvodnom poradí ako v aplikácii Metrolist 13</string>
-    <string name="classic_recommendations_desc_desktop">Prehrávať ďalšie skladby odporúčané pre vás službou YouTube v pôvodnom poradí ako v aplikácii Metrolist 13</string>
+    <string name="classic_recommendations_desc">Zostaviť rýchle výbery z vašej histórie počúvania a prehrávať ďalšie skladby odporúčané pre vás službou YouTube v pôvodnom poradí ako v aplikácii Donnify 13</string>
+    <string name="classic_recommendations_desc_desktop">Prehrávať ďalšie skladby odporúčané pre vás službou YouTube v pôvodnom poradí ako v aplikácii Donnify 13</string>
     <string name="clearing_search_history">Vymazáva sa história vyhľadávania…</string>
     <string name="clearing_search_history_progress">Vymazáva sa história vyhľadávania… Počet položiek odoslaných do YouTube Music na odstránenie: %1$d</string>
     <string name="support_prompt_title">Páči sa vám aplikácia?</string>
-    <string name="support_prompt_message">Podporte vývoj aplikácie Metrolist príspevkom jej vývojárom. Ťuknutím na meno otvoríte stránku podpory daného vývojára.</string>
+    <string name="support_prompt_message">Podporte vývoj aplikácie Donnify príspevkom jej vývojárom. Ťuknutím na meno otvoríte stránku podpory daného vývojára.</string>
     <string name="support_prompt_never_show">Už nezobrazovať</string>
     <string name="discord_activity_sharing_hint">Ak ostatní nevidia vašu hudbu, skontrolujte možnosť zdieľania aktivity v nastaveniach tohto účtu na Discorde.</string>
     <string name="discord_browsing">Prehliadanie</string>
@@ -2527,7 +2527,7 @@
     <string name="automatic_backup_daily">Denne</string>
     <string name="automatic_backup_weekly">Týždenne</string>
     <string name="automatic_backup_monthly">Mesačne</string>
-    <string name="automatic_backup_location">Zálohy zostávajú v tomto zariadení. Mobilné operačné systémy môžu zálohovanie odložiť. Na počítači sa zálohy vytvárajú, keď je Metrolist otvorený.</string>
+    <string name="automatic_backup_location">Zálohy zostávajú v tomto zariadení. Mobilné operačné systémy môžu zálohovanie odložiť. Na počítači sa zálohy vytvárajú, keď je Donnify otvorený.</string>
     <string name="automatic_backup_restore">Obnoviť z automatickej zálohy</string>
     <string name="automatic_backup_restore_empty">Nie sú k dispozícii žiadne automatické zálohy.</string>
     <string name="automatic_backup_restore_desc">Vyberte uloženú automatickú zálohu, z ktorej chcete obnoviť údaje.</string>
@@ -2586,11 +2586,11 @@
     <string name="monochrome_player_controls_description">Namiesto farieb motívu použiť biele tlačidlá v tmavom režime a čierne vo svetlom</string>
     <string name="player_actions_at_bottom">Akcie prehrávača naspodku</string>
     <string name="player_actions_at_bottom_description">Presunúť tlačidlá na zbalenie, prenášanie a video medzi spodné ovládacie prvky na dosah palca</string>
-    <string name="updates_installing_prompt_description">Ak sa zobrazí systémová výzva na aktualizáciu, potvrďte ju. Kým Android nainštaluje aktualizáciu, Metrolist sa nakrátko zatvorí.</string>
+    <string name="updates_installing_prompt_description">Ak sa zobrazí systémová výzva na aktualizáciu, potvrďte ju. Kým Android nainštaluje aktualizáciu, Donnify sa nakrátko zatvorí.</string>
     <string name="updates_install_prompt_notification_title">Aktualizácia je pripravená na inštaláciu</string>
     <string name="updates_install_prompt_notification_text">Ťuknutím potvrďte výzvu systému Android na aktualizáciu</string>
     <string name="updates_install_failed_title">Aktualizáciu sa nepodarilo nainštalovať</string>
-    <string name="updates_install_failed_notification_title">Aktualizácia aplikácie Metrolist zlyhala</string>
+    <string name="updates_install_failed_notification_title">Aktualizácia aplikácie Donnify zlyhala</string>
     <string name="updates_install_failed_notification_text">Ťuknutím zobrazíte podrobnosti o aktualizácii a môžete to skúsiť znova</string>
     <string name="updates_install_status_blocked">Inštaláciu zablokoval systém alebo bezpečnostné nastavenia zariadenia.</string>
     <string name="updates_install_status_conflict">Stiahnutý balík je v konflikte s nainštalovanou aplikáciou.</string>
@@ -2738,7 +2738,7 @@
     </plurals>
     <string name="seek_feedback_seconds">%1$d s</string>
     <string name="skip_silence_instant_desc">Po 2 sekundách ticha preskočiť dopredu až o 15 sekúnd. Môže sa preskočiť aj tichý zvuk.</string>
-    <string name="token_login_guide">1. V zariadení, v ktorom ste prihlásení, otvorte ponuku účtu v aplikácii Metrolist a vyberte %1$s. Zapnite %2$s a skopírujte celý token.\n2. V tomto zariadení zapnite %2$s, nahraďte celý text svojím tokenom a vyberte %3$s.\n\nAk overenie zlyhá, skontrolujte pripojenie a uistite sa, že ste skopírovali celý token. Ak stále nie ste prihlásení, v ponuke účtu vyberte %4$s.\n\nKaždý, kto má váš token, má prístup k vášmu účtu.</string>
+    <string name="token_login_guide">1. V zariadení, v ktorom ste prihlásení, otvorte ponuku účtu v aplikácii Donnify a vyberte %1$s. Zapnite %2$s a skopírujte celý token.\n2. V tomto zariadení zapnite %2$s, nahraďte celý text svojím tokenom a vyberte %3$s.\n\nAk overenie zlyhá, skontrolujte pripojenie a uistite sa, že ste skopírovali celý token. Ak stále nie ste prihlásení, v ponuke účtu vyberte %4$s.\n\nKaždý, kto má váš token, má prístup k vášmu účtu.</string>
     <string name="legacy_shuffle_desc">Pôvodné náhodné prehrávanie zaradí aktuálnu skladbu na začiatok a zamieša aj prehrané skladby. Ak chcete zamiešať iba nasledujúce skladby, túto možnosť vypnite. Položky označené ako automatický mix alebo odporúčania si v oboch režimoch zachovajú poradie.</string>
     <string name="upload_date">Dátum nahrania</string>
     <string name="dislikes">Označenia Nepáči sa mi (odhad služby Return YouTube Dislike)</string>
@@ -2754,8 +2754,8 @@
     <string name="replace_system_previous_with_like">Nahradiť tlačidlo Predchádzajúca tlačidlom Páči sa mi</string>
     <string name="replace_system_previous_with_like_desc">Zaradiť tlačidlo Páči sa mi medzi hlavné ovládacie prvky médií v Androide. Tlačidlo Predchádzajúca sa presunie medzi ďalšie akcie a na niektorých zariadeniach môže byť skryté.</string>
     <string name="cast_add_device_url">Pridať zariadenie pomocou adresy URL</string>
-    <string name="cast_keep_app_open">Ak chcete prenášať obsah bez prerušenia, nechajte aplikáciu Metrolist otvorenú.</string>
-    <string name="cast_background_expired">Prenos na pozadí sa skončil. Znova sa pripojte a nechajte aplikáciu Metrolist otvorenú.</string>
+    <string name="cast_keep_app_open">Ak chcete prenášať obsah bez prerušenia, nechajte aplikáciu Donnify otvorenú.</string>
+    <string name="cast_background_expired">Prenos na pozadí sa skončil. Znova sa pripojte a nechajte aplikáciu Donnify otvorenú.</string>
     <string name="cast_listen_together_active">Pred prenosom ukončite spoločné počúvanie.</string>
     <string name="cast_device_description_url">Adresa URL opisu zariadenia</string>
     <string name="cast_device_description_url_hint">Použite adresu HTTP opisu prehrávacieho zariadenia s jeho súkromnou adresou IPv4. Názvy hostiteľov nie sú podporované.</string>
@@ -2783,7 +2783,7 @@
     <string name="account_logout_message">V tomto zariadení sa odhlásite z účtu YouTube Music. Stiahnutý a lokálny obsah zostane dostupný.</string>
     <string name="account_downloading_nightly_update">Sťahuje sa aktualizácia nočnej zostavy</string>
     <string name="account_nightly_update_available">K dispozícii je nová nočná zostava</string>
-    <string name="webview_runtime_unavailable">Vstavaný prehliadač sa nepodarilo spustiť. Nainštalujte alebo opravte Microsoft Edge WebView2 Runtime a potom reštartujte Metrolist.</string>
+    <string name="webview_runtime_unavailable">Vstavaný prehliadač sa nepodarilo spustiť. Nainštalujte alebo opravte Microsoft Edge WebView2 Runtime a potom reštartujte Donnify.</string>
     <plurals name="spotify_import_skipped_playlists">
         <item quantity="one">Preskočil sa %1$d playlist zo Spotify bez skladieb vhodných na import.</item>
         <item quantity="few">Preskočili sa %1$d playlisty zo Spotify bez skladieb vhodných na import.</item>
@@ -2906,7 +2906,7 @@
     <string name="discord_preview_edit_hint">Ťuknutím na riadok v ukážke ho upravíte</string>
     <string name="discord_time_left">Zostáva %1$s</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
-    <string name="wrapped">Metrolist Wrapped</string>
+    <string name="wrapped">Donnify Wrapped</string>
     <string name="wrapped_short">Wrapped</string>
     <string name="wrapped_cover_heading">Stlačili ste tlačidlo prehrávania.</string>
     <string name="wrapped_time_heading">Dobre strávený čas</string>
@@ -2945,8 +2945,8 @@
     <string name="car_lights_enable">Zapnúť osvetlenie auta</string>
     <string name="car_lights_enable_description">Odosielať farby motívu do osvetlenia auta cez Bluetooth</string>
     <string name="car_lights_auto_connect">Automatické pripojenie</string>
-    <string name="car_lights_auto_connect_description">Pripájať sa k uloženým svetlám v dosahu, keď je Metrolist spustený</string>
-    <string name="car_lights_auto_connect_description_legacy">Pripájať sa, keď je Metrolist otvorený alebo prehráva hudbu. Android 10 a 11 obmedzujú vyhľadávanie na pozadí.</string>
+    <string name="car_lights_auto_connect_description">Pripájať sa k uloženým svetlám v dosahu, keď je Donnify spustený</string>
+    <string name="car_lights_auto_connect_description_legacy">Pripájať sa, keď je Donnify otvorený alebo prehráva hudbu. Android 10 a 11 obmedzujú vyhľadávanie na pozadí.</string>
     <string name="car_lights_zone_all">Farba svetla</string>
     <string name="car_lights_status">Stav</string>
     <string name="car_lights_status_off">Nepripojené</string>
@@ -2981,5 +2981,5 @@
     <string name="car_lights_vivid_description">Zvýšiť sýtosť bledých farieb motívu na LED diódach</string>
     <string name="car_lights_send_now">Odoslať farby teraz</string>
     <string name="car_lights_send_now_description">Znova odoslať aktuálne farby motívu</string>
-    <string name="linux_audio_legacy_fallback">Metrolist používa na prehrávanie zvuku v Linuxe PipeWire. Keďže PipeWire nie je dostupný, prehrávanie používa pôvodný zvukový výstup. Používatelia PulseAudio môžu pokračovať v počúvaní alebo prejsť na PipeWire.</string>
+    <string name="linux_audio_legacy_fallback">Donnify používa na prehrávanie zvuku v Linuxe PipeWire. Keďže PipeWire nie je dostupný, prehrávanie používa pôvodný zvukový výstup. Používatelia PulseAudio môžu pokračovať v počúvaní alebo prejsť na PipeWire.</string>
 </resources>

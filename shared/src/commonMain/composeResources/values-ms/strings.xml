@@ -226,7 +226,7 @@
     <string name="about">Tentang</string>
     <string name="credits_android_lead">Pembangun Android utama</string>
     <string name="credits_desktop_lead">Pembangun desktop utama</string>
-    <string name="credits_creator">Pencipta Metrolist</string>
+    <string name="credits_creator">Pencipta Donnify</string>
     <string name="credits_android_developer">Pembangun Android</string>
     <string name="credits_desktop_developer">Pembangun aplikasi desktop</string>
     <string name="credits_macos_developer">Pembangun macOS</string>
@@ -238,20 +238,20 @@
     <string name="open_github_profile">Buka profil GitHub</string>
     <string name="sponsor_developer">Taja pembangun</string>
     <string name="credits_license_name">Lesen</string>
-    <string name="credits_license_desc">Metrolist dilesenkan di bawah GPL-3.0</string>
+    <string name="credits_license_desc">Donnify dilesenkan di bawah GPL-3.0</string>
     <string name="devmode_already_active" translatable="true">Mod pembangun sudah aktif</string>
     <string name="discord_enable_rich_presence">Discord Rich Presence</string>
-    <string name="discord_listen_to_metrolist">Dengar Metrolist</string>
+    <string name="discord_listen_to_metrolist">Dengar Donnify</string>
     <string name="discord_login_description">Sambungkan akaun Discord anda</string>
     <string name="discord_rich_presence">Rich presence</string>
     <string name="discord_state">Keadaan</string>
     <string name="discord_button1_text_default">Dengar di YouTube Music</string>
-    <string name="discord_button2_text_default">Lawati Metrolist</string>
+    <string name="discord_button2_text_default">Lawati Donnify</string>
     <string name="discord_status_authorizing">Memberi kebenaran…</string>
     <string name="discord_status_not_initialized">Tidak dimulakan</string>
     <string name="discord_status_authorized">Dibenarkan</string>
     <string name="discord_error_denied">Kebenaran dinafikan oleh Discord.</string>
-    <string name="discord_error_connection_failed">Tidak dapat bersambung ke Discord. Metrolist akan mencuba semula secara automatik.</string>
+    <string name="discord_error_connection_failed">Tidak dapat bersambung ke Discord. Donnify akan mencuba semula secara automatik.</string>
     <string name="discord_error_no_browser">Tiada aplikasi tersedia untuk membuka halaman kebenaran Discord.</string>
     <string name="discord_error_token_exchange_failed">Pertukaran token gagal. Sila cuba lagi.</string>
     <string name="discord_error_token_refresh_failed">Pembaharuan token gagal. Sila log masuk semula.</string>
@@ -280,8 +280,8 @@
     <string name="settings_application_about">Aplikasi &amp; perihal</string>
     <string name="settings_open_supported_links_title">Buka pautan yang disokong</string>
     <string name="settings_updates_title">Kemas kini</string>
-    <string name="settings_updates_available_description">Kemas kini Metrolist baharu tersedia</string>
-    <string name="settings_about_title">Tentang Metrolist</string>
+    <string name="settings_updates_available_description">Kemas kini Donnify baharu tersedia</string>
+    <string name="settings_about_title">Tentang Donnify</string>
     <string name="settings_search_placeholder">Cari tetapan</string>
     <string name="settings_search_no_results">Tiada tetapan ditemui</string>
     <string name="settings_search_no_results_desc">Tiada padanan untuk %1$s</string>
@@ -306,7 +306,7 @@
     <string name="app_icon_original">Asal</string>
     <string name="app_icon_static">Statik</string>
     <string name="app_font_choose">Pilih fail fon</string>
-    <string name="app_font_picker_desc">Pilih fail TTF atau OTF. Metrolist menyalinnya ke storan aplikasi peribadi.</string>
+    <string name="app_font_picker_desc">Pilih fail TTF atau OTF. Donnify menyalinnya ke storan aplikasi peribadi.</string>
     <string name="app_font_system">Lalai sistem</string>
     <string name="app_font_applied">Menggunakan %1$s</string>
     <string name="app_font_invalid">Tidak dapat menggunakan fon itu. Pilih fail TTF atau OTF yang sah yang lebih kecil daripada 20 MB.</string>
@@ -419,7 +419,7 @@
     <string name="backup_restore_title">Sandaran &amp; import</string>
     <string name="spotify_sign_in">Log masuk ke Spotify</string>
     <string name="spotify_sign_in_again">Log masuk semula</string>
-    <string name="spotify_choose_playlists_supporting">Pilih senarai main yang ingin anda masukkan ke dalam Metrolist.</string>
+    <string name="spotify_choose_playlists_supporting">Pilih senarai main yang ingin anda masukkan ke dalam Donnify.</string>
     <string name="spotify_preview_summary" translatable="false">%1$s / %2$s</string>
     <string name="spotify_track_limit_warning">Import Spotify dihadkan kepada 5,000 trek pertama dalam setiap senarai main.</string>
     <string name="spotify_login_page_failed">Tidak dapat memuatkan daftar masuk Spotify: %1$s</string>
@@ -430,7 +430,7 @@
     <string name="local_playlist">Setempat</string>
     <string name="or_choose_existing_playlist">Atau pilih senarai main sedia ada</string>
     <string name="backup_restore_export_desc">Eksport tetapan, pangkalan data pustaka, senarai main, tanda suka dan sejarah ke fail zip</string>
-    <string name="backup_restore_import_desc">Pulihkan sandaran Metrolist. Aplikasi akan dimulakan semula selepas pemulihan yang berjaya.</string>
+    <string name="backup_restore_import_desc">Pulihkan sandaran Donnify. Aplikasi akan dimulakan semula selepas pemulihan yang berjaya.</string>
     <string name="backup_restore_busy">Sedang diproses…</string>
     <string name="backup_sensitive_title">Sandaran mengandungi data sensitif</string>
     <string name="backup_sensitive_message">Sandaran mengandungi kunci API, bukti kelayakan akaun, kuki pengesahan, token sesi dan maklumat sensitif anda yang lain. Sesiapa yang memiliki fail ini boleh mengakses akaun anda. Simpan fail ini dengan selamat. Jangan sekali-kali berkongsi fail ini.</string>
@@ -455,7 +455,7 @@
     <string name="listenbrainz_now_playing_description">Tunjukkan trek yang sedang dimainkan di ListenBrainz</string>
     <string name="listenbrainz_connect_title">Sambungkan ListenBrainz</string>
     <string name="listenbrainz_user_token">Token pengguna</string>
-    <string name="restore_database_incompatible">Sandaran ini menggunakan versi pangkalan data %1$d, tetapi aplikasi ini menyokong sehingga versi %2$d. Kemas kini Metrolist dan cuba lagi.</string>
+    <string name="restore_database_incompatible">Sandaran ini menggunakan versi pangkalan data %1$d, tetapi aplikasi ini menyokong sehingga versi %2$d. Kemas kini Donnify dan cuba lagi.</string>
     <string name="restore_failed_detail">Tidak dapat memulihkan sandaran semasa %1$s.\n\nSebab: %2$s</string>
     <string name="restore_error_unknown">Tiada butiran tambahan tersedia.</string>
     <string name="restore_stage_reading_backup">membaca fail sandaran</string>
@@ -523,35 +523,35 @@
     <string name="updates_title">Kemas kini aplikasi</string>
     <string name="updates_check">Semak kemas kini</string>
     <string name="updates_checking">Menyemak kemas kini…</string>
-    <string name="updates_no_updates">Metrolist terkini</string>
+    <string name="updates_no_updates">Donnify terkini</string>
     <string name="updates_error">Tidak dapat menyemak kemas kini</string>
-    <string name="updates_status_current">Dikemas kini kepada Metrolist %1$s</string>
+    <string name="updates_status_current">Dikemas kini kepada Donnify %1$s</string>
     <string name="updates_auto_check">Semak kemas kini secara automatik</string>
     <string name="updates_notifications">Pemberitahuan kemas kini</string>
     <string name="updates_changelogs">Log perubahan</string>
     <string name="updates_last_check">Semakan kemas kini terakhir yang berjaya</string>
     <string name="updates_pending_title">Kemas kini belum selesai</string>
-    <string name="updates_version">Versi Metrolist</string>
+    <string name="updates_version">Versi Donnify</string>
     <string name="updates_size">Saiz kemas kini</string>
     <string name="updates_date">Tarikh</string>
     <string name="updates_changelog">Log perubahan</string>
     <string name="updates_install">Pasang</string>
     <string name="updates_retry">Cuba lagi</string>
-    <string name="updates_available_title">Metrolist %1$s tersedia</string>
+    <string name="updates_available_title">Donnify %1$s tersedia</string>
     <string name="updates_available_message">Ketik Kemas Kini untuk memuat turun kemas kini dan teruskan ke pemasang Android.</string>
     <string name="updates_changelog_preview">Apa yang baharu</string>
     <string name="updates_pending_parenthetical">(kemas kini sedang menunggu)</string>
     <string name="update_pending">Kemas kini belum selesai</string>
     <string name="updates_action">Kemas kini</string>
-    <string name="updates_notification_title">Metrolist %1$s sudah sedia</string>
+    <string name="updates_notification_title">Donnify %1$s sudah sedia</string>
     <string name="updates_notification_text">Ketik untuk memuat turun dan memasang kemas kini</string>
     <string name="updates_channel_name">Kemas kini aplikasi</string>
-    <string name="updates_channel_description">Pemberitahuan tentang versi Metrolist baharu</string>
+    <string name="updates_channel_description">Pemberitahuan tentang versi Donnify baharu</string>
     <string name="updates_download_failed">Kemas kini tersebut tidak dapat dimuat turun.</string>
     <string name="updates_digest_failed">Jumlah semak kemas kini yang dimuat turun tidak sepadan dengan jumlah semak GitHub.</string>
     <string name="updates_installer_failed">Pemasang pakej Android tidak tersedia atau pemasangan aplikasi dihadkan pada peranti ini.</string>
     <string name="updates_release_unavailable">Keluaran ini tidak termasuk APK yang serasi.</string>
-    <string name="updates_release_notes_title">Apa yang baharu dalam Metrolist %1$s</string>
+    <string name="updates_release_notes_title">Apa yang baharu dalam Donnify %1$s</string>
     <string name="device_connect_title">Sambungan peranti</string>
     <string name="device_connect_summary">Gandingkan peranti yang dipercayai pada rangkaian setempat anda. Sambungan disulitkan.</string>
     <string name="device_connect_beta">Beta</string>
@@ -564,7 +564,7 @@
     <string name="device_connect_account_mismatch">Akaun berbeza</string>
     <string name="device_connect_permission_needed">Kebenaran mengakses rangkaian setempat diperlukan untuk mencari dan menyambung ke peranti.</string>
     <string name="device_connect_grant_permission">Berikan kebenaran</string>
-    <string name="side_menu_welcome">Selamat datang ke Metrolist</string>
+    <string name="side_menu_welcome">Selamat datang ke Donnify</string>
     <string name="action_cannot_be_undone">Tindakan ini tidak boleh dibatalkan.</string>
     <string name="add">Tambah</string>
     <string name="add_a_song">Tambah lagu</string>
@@ -868,7 +868,7 @@
     <string name="import_error_unsupported_playlist_entries">Senarai main ini mengandungi fail setempat atau URL langsung yang tidak dapat dicapai oleh Android. Import senarai main dengan pautan YouTube atau pilih fail setempat pada desktop.</string>
     <string name="import_error_local_files_require_local_playlist">Fail audio setempat hanya boleh diimport ke senarai main setempat.</string>
     <string name="import_error_file_read_failed">Fail senarai main tidak dapat dibaca. Pilih sekali lagi dan benarkan akses fail.</string>
-    <string name="startup_error_title">Ralat permulaan Metrolist</string>
+    <string name="startup_error_title">Ralat permulaan Donnify</string>
     <string name="lyrics_show_translations">Terjemahan</string>
     <string name="top_tracks">Lagu teratas</string>
     <string name="subscribers">Pelanggan</string>
@@ -904,7 +904,7 @@
     <string name="available_devices">Peranti tersedia</string>
     <string name="no_device_connected">Tiada peranti disambungkan</string>
     <string name="no_device_found">Tiada peranti ditemui</string>
-    <string name="no_compatible_devices">Tiada peranti yang serasi dengan Google Cast, FCast, DLNA atau Metrolist ditemui.</string>
+    <string name="no_compatible_devices">Tiada peranti yang serasi dengan Google Cast, FCast, DLNA atau Donnify ditemui.</string>
     <string name="show_player_cast_button">Tunjukkan butang penghantaran</string>
     <string name="show_player_video_button">Tunjukkan pemilih audio/video</string>
     <string name="onboarding_language_lyrics_description">Pilih bahasa aplikasi dan cara lirik dipaparkan.</string>
@@ -967,7 +967,7 @@
     <string name="onboarding_continue_without_migration">Teruskan dengan pustaka kosong</string>
     <string name="onboarding_migration_recovery_description">Anda boleh cuba lagi atau teruskan dengan pustaka kosong. Salinan pemulihan pangkalan data asal anda akan kekal pada peranti ini. Anda boleh memulihkan sandaran selepas persediaan.</string>
     <string name="onboarding_migration_failed">Tidak dapat menyediakan pustaka anda. Data asal anda telah dikekalkan.</string>
-    <string name="onboarding_library_migrated_description">Senarai main, sejarah, lagu disukai dan data pustaka anda sudah tersedia dalam versi Metrolist ini.</string>
+    <string name="onboarding_library_migrated_description">Senarai main, sejarah, lagu disukai dan data pustaka anda sudah tersedia dalam versi Donnify ini.</string>
     <string name="onboarding_notifications_denied">Pemberitahuan dinyahdayakan. Anda boleh mendayakannya kemudian dalam tetapan aplikasi Android, atau pilih Tidak untuk meneruskan.</string>
     <string name="mini_player_video_prerequisite">Dayakan Mainkan video muzik dalam tetapan Main balik terlebih dahulu</string>
     <string name="download_folder_access_failed">Kebenaran akses ke folder ini tidak dapat disimpan. Pilih folder dengan akses baca dan tulis.</string>
@@ -992,9 +992,9 @@
     <string name="updates_notification_settings">Tetapan pemberitahuan Android</string>
     <string name="widget_recognizer_open_result">Buka lagu yang dikenal pasti</string>
     <string name="statistics_load_failed">Tidak dapat mengemas kini statistik. Cuba lagi.</string>
-    <string name="desktop_platform_unsupported">Sistem pengendalian ini tidak disokong oleh Metrolist. Gunakan Windows 10 atau lebih baharu, macOS, atau pengedaran Linux selain Omarchy.</string>
+    <string name="desktop_platform_unsupported">Sistem pengendalian ini tidak disokong oleh Donnify. Gunakan Windows 10 atau lebih baharu, macOS, atau pengedaran Linux selain Omarchy.</string>
     <string name="shortcut_toggle_expanded">Kembangkan atau kecilkan pemain</string>
-    <string name="desktop_display_unavailable">Metrolist tidak dapat menyambung ke paparan X sesi ini. Lancarkannya daripada sesi desktop anda dengan pemboleh ubah DISPLAY ditetapkan.</string>
+    <string name="desktop_display_unavailable">Donnify tidak dapat menyambung ke paparan X sesi ini. Lancarkannya daripada sesi desktop anda dengan pemboleh ubah DISPLAY ditetapkan.</string>
     <string name="webkit_install_hint">Log masuk terbina dalam memerlukan WebKitGTK 4.1 (%1$s). Pasangnya menggunakan pengurus pakej sistem anda.</string>
     <string name="webkit_install_command">Pasang dengan:\n%1$s</string>
     <string name="webkit_appimage_hint">Binaan AppImage juga menggunakan pustaka WebKitGTK sistem untuk log masuk.</string>
@@ -1007,7 +1007,7 @@
     <string name="video_stats_latency_value">%1$s ms</string>
     <string name="video_stats_media_stream_value">%1$s / %2$s MB (%3$s%)</string>
     <string name="video_stats_position_volume_value">%1$s | Kelantangan: %2$s</string>
-    <string name="download_folder_unavailable">Tidak dapat menggunakan folder ini. Pilih folder boleh tulis yang dibenarkan oleh sistem atau persekitaran terasing untuk diakses oleh Metrolist.</string>
+    <string name="download_folder_unavailable">Tidak dapat menggunakan folder ini. Pilih folder boleh tulis yang dibenarkan oleh sistem atau persekitaran terasing untuk diakses oleh Donnify.</string>
     <string name="window_maximize">Maksimumkan</string>
     <string name="window_restore">Pulihkan tetingkap</string>
     <string name="equalizer_stream_unavailable">Penyama dan prapenguat tidak tersedia untuk strim ini. Perubahan digunakan apabila lagu yang disokong dimainkan.</string>
@@ -1020,7 +1020,7 @@
     <string name="queue_youtube_history_paused_desc">Sambung semula sejarah pendengaran untuk menyimpan rekod main balik dalam baris gilir semasa di luar talian</string>
     <string name="search_online_failed">Tidak dapat mencari dalam talian. Semak sambungan anda dan cuba lagi.</string>
     <string name="search_load_more_failed">Tidak dapat memuatkan lebih banyak hasil.</string>
-    <string name="discord_error_gateway_configuration">Discord menolak konfigurasi sambungan. Kemas kini Metrolist sebelum mencuba lagi.</string>
+    <string name="discord_error_gateway_configuration">Discord menolak konfigurasi sambungan. Kemas kini Donnify sebelum mencuba lagi.</string>
     <string name="discord_preview_buttons_adjusted">Discord memendekkan label butang yang panjang dan mengabaikan butang dengan pautan yang terlalu panjang. Pratonton ini menunjukkan butang yang akan dihantar.</string>
     <string name="discord_presence_status_warning">Apabila diaktifkan, Rich Presence menghantar status Dalam Talian ke Discord. Status ini mungkin menggantikan Halimunan atau Jangan Ganggu, termasuk apabila main balik berhenti.</string>
     <string name="discord_refresh_queued">Kemas kini status aktiviti dimasukkan dalam baris gilir.</string>
@@ -1055,8 +1055,8 @@
     <string name="theme_color_rose">Merah jambu</string>
     <string name="theme_color_red">Merah</string>
     <string name="theme_color_gold">Emas</string>
-    <string name="backup_unsupported_format">Format sandaran ini tidak disokong oleh versi Metrolist ini.</string>
-    <string name="backup_unsupported_database">Versi pangkalan data dalam sandaran ini tidak disokong oleh versi Metrolist ini.</string>
+    <string name="backup_unsupported_format">Format sandaran ini tidak disokong oleh versi Donnify ini.</string>
+    <string name="backup_unsupported_database">Versi pangkalan data dalam sandaran ini tidak disokong oleh versi Donnify ini.</string>
     <string name="backup_too_large">Sandaran melebihi had saiz atau bilangan entri yang disokong.</string>
     <string name="backup_invalid_data">Sandaran tidak dapat dibaca atau disahkan. Sandaran mungkin rosak atau mengandungi data yang tidak disokong.</string>
     <string name="search_history_removal_failed">Tidak dapat memadam sejarah carian akaun. Sila cuba lagi apabila disambungkan.</string>
@@ -1067,10 +1067,10 @@
     <string name="top_period_past_year">Tahun lalu</string>
     <string name="onboarding_welcome_description">Sediakan privasi dan kebenaran sistem sebelum mendengar buat kali pertama.</string>
     <string name="onboarding_migration_title">Pustaka v13 anda ada di sini</string>
-    <string name="onboarding_migration_description">Kami menemui pangkalan data Metrolist kendiri. Pindahkan senarai main, sejarah, tanda suka dan data pustaka di tempat yang sama. Anda boleh memulihkan pangkalan data asal jika pemindahan gagal.</string>
+    <string name="onboarding_migration_description">Kami menemui pangkalan data Donnify kendiri. Pindahkan senarai main, sejarah, tanda suka dan data pustaka di tempat yang sama. Anda boleh memulihkan pangkalan data asal jika pemindahan gagal.</string>
     <string name="onboarding_migration_complete_title">Akaun anda telah dipindahkan</string>
-    <string name="onboarding_migration_complete_description">Akaun, senarai main, sejarah, tanda suka dan data pustaka anda sudah tersedia dalam versi Metrolist ini.</string>
-    <string name="onboarding_crash_reports_title">Bantu menambah baik Metrolist</string>
+    <string name="onboarding_migration_complete_description">Akaun, senarai main, sejarah, tanda suka dan data pustaka anda sudah tersedia dalam versi Donnify ini.</string>
+    <string name="onboarding_crash_reports_title">Bantu menambah baik Donnify</string>
     <string name="onboarding_crash_reports_description">Kongsi diagnostik secara pilihan melalui Sentry untuk membantu kami mencari dan membaiki masalah. Anda boleh mengubahnya pada bila-bila masa dalam Tetapan.</string>
     <string name="onboarding_notifications_title">Benarkan pemberitahuan</string>
     <string name="onboarding_notifications_description">Dayakan pemberitahuan untuk main balik dan muat turun.</string>
@@ -1086,10 +1086,10 @@
     <string name="onboarding_finish_title">Semuanya sudah sedia</string>
     <string name="onboarding_finish_description">Persediaan selesai. Mula mendengar atau pindahkan akaun dan data anda dahulu.</string>
     <string name="onboarding_restore_backup">Pulihkan daripada sandaran</string>
-    <string name="onboarding_settings_hint">Buka Tetapan daripada menu di bahagian atas sebelah kanan untuk menyesuaikan Metrolist.</string>
+    <string name="onboarding_settings_hint">Buka Tetapan daripada menu di bahagian atas sebelah kanan untuk menyesuaikan Donnify.</string>
     <string name="onboarding_no_saved_accounts">Tiada akaun terpaut ditemui.</string>
     <string name="onboarding_account_picture">Gambar profil %1$s</string>
-    <string name="onboarding_backup_picker_title">Pulihkan sandaran Metrolist</string>
+    <string name="onboarding_backup_picker_title">Pulihkan sandaran Donnify</string>
     <string name="onboarding_backup_picker_error">Tidak dapat membuka pemilih sandaran: %1$s</string>
     <string name="onboarding_backup_restore_failed">Pemulihan gagal: %1$s</string>
     <string name="new_badge">Baharu</string>
@@ -1138,7 +1138,7 @@
     <string name="settings_appearance_overview">Tema, fon dan rupa pemain</string>
     <string name="settings_android_auto_overview">Senarai main dalam kereta dan destinasi tambah pantas</string>
     <string name="settings_about_overview">Penyumbang, pautan komuniti dan lesen</string>
-    <string name="settings_supported_links_overview">Pilih pautan YouTube yang dibuka dalam Metrolist</string>
+    <string name="settings_supported_links_overview">Pilih pautan YouTube yang dibuka dalam Donnify</string>
     <string name="settings_equalizer_overview">Pratetap bunyi, jalur frekuensi dan profil</string>
     <string name="settings_fonts_overview">Pemilihan dan import fon</string>
     <string name="settings_artwork_overview">Kulit animasi, sumber imej dan kualiti video</string>
@@ -1154,7 +1154,7 @@
     <string name="settings_listen_together_overview">Pelayan, permintaan menyertai dan cadangan lagu</string>
     <string name="settings_device_connect_overview">Peranti berdekatan, penggandingan dan main balik jauh</string>
     <string name="settings_release_overview">Nota keluaran dan pilihan pemasangan</string>
-    <string name="settings_notification_access_summary">Pilih pemberitahuan yang dibenarkan Android untuk Metrolist</string>
+    <string name="settings_notification_access_summary">Pilih pemberitahuan yang dibenarkan Android untuk Donnify</string>
     <string name="settings_crash_reports_summary">Baca dan kongsi laporan ranap yang disimpan</string>
     <string name="settings_content_language_summary">Bahasa carian dan cadangan YouTube Music</string>
     <string name="settings_content_country_summary">Rantau carta dan cadangan YouTube Music</string>
@@ -1174,7 +1174,7 @@
     <string name="settings_canvas_playback_summary">Mainkan klip pendek atau seluruh video muzik di belakang pemain</string>
     <string name="settings_normalization_summary">Seimbangkan kelantangan antara lagu untuk mengelakkan perbezaan besar</string>
     <string name="settings_loudness_target_summary">Tetapkan kelantangan sasaran apabila penormalan audio dihidupkan</string>
-    <string name="settings_stop_on_close_summary">Hentikan main balik apabila Metrolist dikeluarkan daripada senarai aplikasi terkini dengan leretan. Pada Android TV, main balik turut dijeda apabila anda keluar daripada aplikasi.</string>
+    <string name="settings_stop_on_close_summary">Hentikan main balik apabila Donnify dikeluarkan daripada senarai aplikasi terkini dengan leretan. Pada Android TV, main balik turut dijeda apabila anda keluar daripada aplikasi.</string>
     <string name="settings_screen_awake_summary">Pilih sama ada pemain atau lirik mengekalkan skrin hidup</string>
     <string name="settings_translation_mode_summary">Terjemahkan perkataan atau tulis sebutannya dalam sistem tulisan sasaran</string>
     <string name="settings_translation_provider_summary">Pilih perkhidmatan yang menterjemahkan lirik</string>
@@ -1193,7 +1193,7 @@
     <string name="settings_reset_download_folder_summary">Gunakan folder lalai untuk lagu yang dimuat turun</string>
     <string name="settings_diagnostic_logs_summary">Baca dan salin log diagnostik aplikasi</string>
     <string name="settings_log_directory_summary">Semak imbas fail log yang disimpan melalui pengurus fail</string>
-    <string name="settings_check_releases_summary">Semak versi Metrolist yang lebih baharu di GitHub</string>
+    <string name="settings_check_releases_summary">Semak versi Donnify yang lebih baharu di GitHub</string>
     <string name="settings_share_apk_summary">Kongsi pakej aplikasi yang dipasang sebagai fail</string>
     <string name="settings_system_font_summary">Gunakan fon yang disediakan oleh sistem pengendalian</string>
     <string name="settings_thumbnail_shape_summary">Pilih bentuk kulit dalam pemain yang dikembangkan</string>
@@ -1452,7 +1452,7 @@
     <string name="listen_together_guest_choice_title">Dengar Bersama</string>
     <string name="restore_hidden_item_title">Papar semula?</string>
     <string name="csv_first_row_header">Baris pertama ialah pengepala</string>
-    <string name="backup_picker_title">Pulihkan sandaran Metrolist</string>
+    <string name="backup_picker_title">Pulihkan sandaran Donnify</string>
     <string name="cache_size_warning_message">Had cache baharu lebih kecil daripada penggunaan semasa (%1$s). Aplikasi mungkin mengalih keluar beberapa fail daripada %2$s untuk mematuhi had baharu. Teruskan?</string>
     <plurals name="removed_songs_from_playlist">
         <item quantity="other">%1$d lagu dikeluarkan daripada senarai main</item>
@@ -1521,7 +1521,7 @@
     <string name="device_connect_direct_address">Alamat IP dan port</string>
     <string name="listen_together_how_it_works_bullets">• Cipta bilik untuk menjadi hos\n• Kongsi kod bilik anda dengan rakan\n• Tetamu boleh menyertai bilik menggunakan kod bilik\n• Hanya hos boleh mengawal main balik</string>
     <string name="density_very_compact">Sangat padat (65%)</string>
-    <string name="desktop_minimize_to_tray_desc">Apabila tetingkap ditutup, Metrolist akan diminimumkan ke dulang sistem</string>
+    <string name="desktop_minimize_to_tray_desc">Apabila tetingkap ditutup, Donnify akan diminimumkan ke dulang sistem</string>
     <string name="learn_more">Ketahui lebih lanjut</string>
     <string name="lastfm_login_session_invalid">Respons sesi tidak sah</string>
     <string name="account_user_icon">Pengguna</string>
@@ -1533,7 +1533,7 @@
     <string name="listenbrainz_connect_failed">Sambungan gagal</string>
     <string name="menu_pause">Jeda</string>
     <string name="lastfm_invalid_credentials">Nama pengguna atau kata laluan tidak sah. Semak maklumat log masuk Last.fm anda.</string>
-    <string name="desktop_tray_toggle_on_click_desc">Klik kiri ikon dulang untuk membuka atau menutup tetingkap Metrolist</string>
+    <string name="desktop_tray_toggle_on_click_desc">Klik kiri ikon dulang untuk membuka atau menutup tetingkap Donnify</string>
     <string name="update_downloading_manager">Memuat turun pengurus kemas kini</string>
     <string name="liked_songs_subtitle">Lagu kegemaran anda</string>
     <string name="choose_from_library">Pilih daripada pustaka</string>
@@ -1660,7 +1660,7 @@
     <string name="spotify_import_canceled">Import Spotify dibatalkan selepas %1$d daripada %2$d senarai main.</string>
     <string name="import_notification_partial">%1$d lagu diimport ke dalam “%2$s” (%3$d tidak ditemukan)</string>
     <string name="video_stats_mv_source">Sumber video muzik</string>
-    <string name="tap_to_play">Ketik untuk membuka Metrolist</string>
+    <string name="tap_to_play">Ketik untuk membuka Donnify</string>
     <string name="audio_boost">Prapenguat</string>
     <string name="ai_setup_daily_hint">Cuba esok atau tambah kredit dalam OpenRouter untuk menaikkan had harian percuma anda. Had ini tetap terpakai walaupun anda menukar model.</string>
     <string name="statistics_calendar_mode">Kalendar</string>
@@ -1721,7 +1721,7 @@
     <string name="lyrics_plus_lighter">Plus-lighter</string>
     <string name="settings_layouts">Susun atur</string>
     <string name="add_to_top_of_queue">Tambah ke awal giliran anda</string>
-    <string name="discord_continue_in_browser">Teruskan log masuk ke Discord melalui pelayar anda. Kembali ke Metrolist apabila selesai.</string>
+    <string name="discord_continue_in_browser">Teruskan log masuk ke Discord melalui pelayar anda. Kembali ke Donnify apabila selesai.</string>
     <string name="device_connect_pair_code_message">Pastikan kod ini sepadan dengan kod pada %1$s, kemudian luluskan pada kedua-dua peranti.</string>
     <string name="enable_song_cache_desc">Simpan lagu dalam cache secara automatik semasa main balik</string>
     <string name="start">Mula</string>
@@ -1775,12 +1775,12 @@
     <string name="could_not_open_file_picker">Tidak dapat membuka pemilih fail: %1$s</string>
     <string name="spotify_import_picker_title">Pilih senarai main Spotify</string>
     <string name="ai_provider_group_services">Perkhidmatan terjemahan</string>
-    <string name="tray_quit_metrolist">Keluar daripada Metrolist</string>
+    <string name="tray_quit_metrolist">Keluar daripada Donnify</string>
     <string name="device_connect_pair_same_account_message">%1$s menggunakan akaun yang sama. Luluskan peranti ini?</string>
     <string name="artist_monthly_audience">Pendengar bulanan</string>
     <string name="playback_error_unknown">Ralat main balik tidak diketahui.</string>
     <string name="lyrics_romanization_larger_text_description">Pilih sama ada perumian atau lirik dipaparkan lebih besar apabila kedua-duanya dipaparkan.</string>
-    <string name="equalizer_usage_warning">Pasukan Metrolist tidak bertanggungjawab atas penggunaan MetroEQ oleh anda.</string>
+    <string name="equalizer_usage_warning">Pasukan Donnify tidak bertanggungjawab atas penggunaan MetroEQ oleh anda.</string>
     <string name="no_track_playing">Tiada yang dimainkan</string>
     <string name="no_shortcuts_matching">Tiada pintasan yang sepadan dengan %1$s</string>
     <string name="device_connect_direct_failed">Tidak dapat menyambung atau melengkapkan penggandingan. Semak alamat, port yang menerima sambungan, akses VPN dan kelulusan penggandingan, kemudian cuba lagi.</string>
@@ -1795,11 +1795,11 @@
     </plurals>
     <string name="choose_cover_image">Pilih imej</string>
     <string name="settings_floating_search_description">Buka carian dalam tetingkap timbul sorotan</string>
-    <string name="desktop_tray_toggle_on_click_desc_mac">Klik kanan ikon dulang untuk membuka atau menutup tetingkap Metrolist</string>
+    <string name="desktop_tray_toggle_on_click_desc_mac">Klik kanan ikon dulang untuk membuka atau menutup tetingkap Donnify</string>
     <string name="mute">Bisukan</string>
     <string name="ai_test_connection">Uji sambungan</string>
     <string name="clearing_signin_session">Membersihkan sesi log masuk yang belum selesai…</string>
-    <string name="menu_about_metrolist">Perihal Metrolist</string>
+    <string name="menu_about_metrolist">Perihal Donnify</string>
     <string name="about_play_favorite_song">Adakah anda mahu memainkan lagu kegemaran mereka?</string>
     <string name="playback_error_unable_to_play_link">Tidak dapat memainkan pautan yang diminta.</string>
     <string name="download_filter_not_in_playlist">Tiada dalam senarai main</string>
@@ -1923,7 +1923,7 @@
     <string name="density_slightly_large">Agak besar (115%)</string>
     <string name="ai_setup_browser_failed">Tidak dapat membuka pelayar. Cuba lagi.</string>
     <string name="ai_setup_verify_description">Pilih Selesai untuk menghantar sampel ringkas kepada model percuma pilihan anda. Terjemahan hanya diaktifkan selepas ujian berjaya.</string>
-    <string name="account_keyring_required">Metrolist memerlukan akses kepada gelang kunci sistem untuk memulihkan akaun anda. Buka kunci gelang kunci. Metrolist akan mencuba lagi secara automatik.</string>
+    <string name="account_keyring_required">Donnify memerlukan akses kepada gelang kunci sistem untuk memulihkan akaun anda. Buka kunci gelang kunci. Donnify akan mencuba lagi secara automatik.</string>
     <string name="ai_provider_group_custom">Titik akhir tersuai</string>
     <string name="menu_repeat">Ulang</string>
     <string name="lyrics_editor_import">Import/Tampal JSON atau LRC</string>
@@ -1949,7 +1949,7 @@
     <string name="statistics_top_tracks">Trek teratas</string>
     <string name="integration_on_account">Hidup · %1$s</string>
     <string name="no_bio_title">Tiada biografi tersedia</string>
-    <string name="account_linux_keyring_required">Metrolist memerlukan gelang kunci sistem untuk memulihkan akaun anda. Pasang libsecret-tools atau pakej pengedaran anda yang menyediakan secret-tool dan pastikan gelang kunci berjalan serta tidak dikunci. Metrolist akan mencuba lagi secara automatik.</string>
+    <string name="account_linux_keyring_required">Donnify memerlukan gelang kunci sistem untuk memulihkan akaun anda. Pasang libsecret-tools atau pakej pengedaran anda yang menyediakan secret-tool dan pastikan gelang kunci berjalan serta tidak dikunci. Donnify akan mencuba lagi secara automatik.</string>
     <string name="widget_recognizer_name">Pengecam muzik</string>
     <string name="show_queue">Papar giliran</string>
     <string name="apple_music_sign_in">Log masuk Apple Music</string>
@@ -2040,7 +2040,7 @@
     <string name="settings_ai_lyrics_translation">Terjemahan lirik AI</string>
     <string name="ai_setup_view_limits">Semak had semasa</string>
     <string name="lyrics_romanization_syllable_description">Paparkan perumian di bawah setiap perkataan dalam lirik yang disegerakkan mengikut perkataan (gaya Apple Music)</string>
-    <string name="restore_replaces_data">Tindakan ini menggantikan tetapan, bukti kelayakan, akaun dan data pustaka semasa anda. Metrolist akan dimulakan semula secara automatik.</string>
+    <string name="restore_replaces_data">Tindakan ini menggantikan tetapan, bukti kelayakan, akaun dan data pustaka semasa anda. Donnify akan dimulakan semula secara automatik.</string>
     <string name="settings_disable_wayland_fix_description">Matikan pengesanan skala automatik untuk sesi Wayland. Aplikasi perlu dimulakan semula.</string>
     <string name="auto_playlist_downloaded_title">Dimuat turun</string>
     <string name="ai_setup_create_account">Cipta akaun</string>
@@ -2103,7 +2103,7 @@
     <string name="playback_error_track_not_found">Trek yang diminta tidak dapat ditemukan.</string>
     <string name="settings_color_hex">Warna heksadesimal</string>
     <string name="menu_shuffle_off">Mati</string>
-    <string name="ai_setup_account_description">OpenRouter menghubungkan Metrolist dengan model AI yang menterjemahkan lirik.</string>
+    <string name="ai_setup_account_description">OpenRouter menghubungkan Donnify dengan model AI yang menterjemahkan lirik.</string>
     <string name="menu_copy_link">Salin pautan</string>
     <string name="device_connect_pair_code_accessibility">Kod penggandingan: %1$s</string>
     <plurals name="spotify_import_skipped_playlists">
@@ -2158,7 +2158,7 @@
         <item quantity="other">%1$d trek</item>
     </plurals>
     <string name="refresh_home">Muat semula Utama</string>
-    <string name="desktop_omarchy_unsupported">Metrolist tidak boleh dijalankan pada Omarchy. Gunakan pengedaran Linux lain, Windows 10 atau lebih baharu, atau macOS.</string>
+    <string name="desktop_omarchy_unsupported">Donnify tidak boleh dijalankan pada Omarchy. Gunakan pengedaran Linux lain, Windows 10 atau lebih baharu, atau macOS.</string>
     <string name="ai_setup_rate_hint">Tunggu dan cuba lagi atau pilih model percuma lain. OpenRouter mengehadkan permintaan percuma setiap minit dan setiap hari. Had akaun mungkin masih terpakai jika anda menukar model.</string>
     <string name="menu_unlove_song">Alih keluar daripada lagu disukai</string>
     <string name="recognition">Pengecaman</string>
@@ -2260,7 +2260,7 @@
     <string name="album_save_to_account">Simpan ke YouTube Music</string>
     <string name="channel_switch_browse_hint">Buka menu gambar profil pada halaman YouTube Music dan pilih saluran anda, kemudian pilih %1$s.</string>
     <string name="restore_hidden_item_message">Papar semula “%1$s”?</string>
-    <string name="play_on_app">Mainkan dalam Metrolist</string>
+    <string name="play_on_app">Mainkan dalam Donnify</string>
     <string name="devtools_render_backend">Enjin pemaparan</string>
     <string name="video_stats_current_fps">FPS semasa</string>
     <string name="drag_to_reorder_x">Seret untuk menyusun semula %1$s</string>
@@ -2315,7 +2315,7 @@
     <string name="settings_more_options">Lagi tetapan</string>
     <string name="top_playlist_subtitle">Berdasarkan sejarah main balik anda</string>
     <string name="listen_together_host_action">Hos</string>
-    <string name="restore_backup_desc">Import sandaran Metrolist Android atau desktop dan mulakan semula aplikasi</string>
+    <string name="restore_backup_desc">Import sandaran Donnify Android atau desktop dan mulakan semula aplikasi</string>
     <string name="spotify_login_waiting">Menunggu log masuk Spotify…</string>
     <string name="no_episode_description">Tiada perihalan tersedia untuk episod ini.</string>
     <string name="album_order_original">Susunan album</string>
@@ -2412,7 +2412,7 @@
     <string name="ai_translation_failed_privacy">Tetapan privasi menyekat terjemahan AI</string>
     <string name="discord_logout">Log keluar</string>
     <string name="credits">Penghargaan</string>
-    <string name="create_backup_dialog_title">Cipta sandaran Metrolist</string>
+    <string name="create_backup_dialog_title">Cipta sandaran Donnify</string>
     <string name="menu_back">Kembali</string>
     <string name="spotify_session_read_failed">Tidak dapat membaca sesi Spotify.</string>
     <string name="settings_artist_icon_source">Sumber ikon artis</string>
@@ -2433,13 +2433,13 @@
     <string name="search_online_short">Dalam talian</string>
     <string name="clipboard_copy_failed">Tidak dapat disalin ke papan keratan</string>
     <string name="lyrics_search_online_query">Lirik %1$s %2$s</string>
-    <string name="playlist_cover_local">Hanya dalam Metrolist</string>
+    <string name="playlist_cover_local">Hanya dalam Donnify</string>
     <string name="playlist_cover_local_description">Tukar kulit pada peranti ini tanpa mengubahnya di YouTube Music.</string>
     <string name="playlist_cover_youtube">Segerakkan dengan YouTube Music</string>
     <string name="external_activity_unavailable">Tiada aplikasi yang boleh membuka tindakan ini atau akses ditolak.</string>
     <string name="classic_recommendations">Pengesyoran klasik</string>
-    <string name="classic_recommendations_desc">Bina Pilihan segera berdasarkan sejarah pendengaran anda sendiri dan mainkan lagu dalam senarai Seterusnya YouTube peribadi anda mengikut turutan, seperti Metrolist 13</string>
-    <string name="classic_recommendations_desc_desktop">Mainkan lagu dalam senarai Seterusnya YouTube peribadi anda mengikut turutan, seperti Metrolist 13</string>
+    <string name="classic_recommendations_desc">Bina Pilihan segera berdasarkan sejarah pendengaran anda sendiri dan mainkan lagu dalam senarai Seterusnya YouTube peribadi anda mengikut turutan, seperti Donnify 13</string>
+    <string name="classic_recommendations_desc_desktop">Mainkan lagu dalam senarai Seterusnya YouTube peribadi anda mengikut turutan, seperti Donnify 13</string>
     <string name="clearing_search_history">Membersihkan sejarah carian…</string>
     <string name="text_color">Warna teks</string>
     <string name="customize_colors">Sesuaikan warna</string>
@@ -2508,7 +2508,7 @@
     <string name="stopping_at_end_of_playlist">Akan berhenti pada akhir senarai main</string>
     <string name="clearing_search_history_progress">Mengosongkan sejarah carian… %1$d permintaan pemadaman dihantar ke YouTube Music</string>
     <string name="support_prompt_title">Suka aplikasi ini?</string>
-    <string name="support_prompt_message">Bantu pembangunan Metrolist dengan menyokong pembangunnya. Ketik nama seseorang untuk membuka halaman sokongannya.</string>
+    <string name="support_prompt_message">Bantu pembangunan Donnify dengan menyokong pembangunnya. Ketik nama seseorang untuk membuka halaman sokongannya.</string>
     <string name="support_prompt_never_show">Jangan tunjukkan lagi</string>
     <string name="discord_activity_sharing_hint">Jika orang lain tidak dapat melihat muzik anda, semak tetapan Kongsi aktiviti saya dalam tetapan Discord akaun ini.</string>
     <string name="discord_browsing">Melayari</string>
@@ -2564,7 +2564,7 @@
     <string name="automatic_backup_daily">Harian</string>
     <string name="automatic_backup_weekly">Mingguan</string>
     <string name="automatic_backup_monthly">Bulanan</string>
-    <string name="automatic_backup_location">Sandaran kekal pada peranti ini. Sistem pengendalian mudah alih mungkin menangguhkan sandaran. Pada desktop, sandaran dibuat semasa Metrolist dibuka.</string>
+    <string name="automatic_backup_location">Sandaran kekal pada peranti ini. Sistem pengendalian mudah alih mungkin menangguhkan sandaran. Pada desktop, sandaran dibuat semasa Donnify dibuka.</string>
     <string name="automatic_backup_restore">Pulihkan sandaran automatik</string>
     <string name="automatic_backup_restore_empty">Tiada sandaran automatik tersedia.</string>
     <string name="automatic_backup_restore_desc">Pilih sandaran automatik yang disimpan untuk dipulihkan.</string>
@@ -2616,11 +2616,11 @@
     <string name="monochrome_player_controls_description">Gunakan butang putih dalam mod gelap dan butang hitam dalam mod cerah sebagai ganti warna tema</string>
     <string name="player_actions_at_bottom">Tindakan pemain di bahagian bawah</string>
     <string name="player_actions_at_bottom_description">Alihkan kawalan kecilkan, hantar dan video ke bahagian bawah supaya mudah dicapai dengan ibu jari</string>
-    <string name="updates_installing_prompt_description">Sahkan permintaan kemas kini sistem jika dipaparkan. Metrolist akan ditutup sebentar semasa Android memasang kemas kini.</string>
+    <string name="updates_installing_prompt_description">Sahkan permintaan kemas kini sistem jika dipaparkan. Donnify akan ditutup sebentar semasa Android memasang kemas kini.</string>
     <string name="updates_install_prompt_notification_title">Kemas kini sedia dipasang</string>
     <string name="updates_install_prompt_notification_text">Ketik untuk mengesahkan permintaan kemas kini Android</string>
     <string name="updates_install_failed_title">Tidak dapat memasang kemas kini</string>
-    <string name="updates_install_failed_notification_title">Kemas kini Metrolist gagal</string>
+    <string name="updates_install_failed_notification_title">Kemas kini Donnify gagal</string>
     <string name="updates_install_failed_notification_text">Ketik untuk melihat butiran kemas kini dan cuba lagi</string>
     <string name="updates_install_status_blocked">Sistem atau tetapan keselamatan peranti menyekat pemasangan.</string>
     <string name="updates_install_status_conflict">Pakej yang dimuat turun bercanggah dengan aplikasi yang telah dipasang.</string>
@@ -2654,7 +2654,7 @@
     </plurals>
     <string name="seek_feedback_seconds">%1$d s</string>
     <string name="skip_silence_instant_desc">Selepas 2 saat tanpa bunyi, langkau ke hadapan sehingga 15 saat. Audio perlahan mungkin turut dilangkau.</string>
-    <string name="token_login_guide">1. Pada peranti yang sudah dilog masuk, buka menu akaun Metrolist dan pilih %1$s. Hidupkan %2$s dan salin keseluruhan token.\n2. Pada peranti ini, hidupkan %2$s, gantikan semua teks dengan token anda dan pilih %3$s.\n\nJika pengesahan gagal, semak sambungan anda dan pastikan anda menyalin keseluruhan token. Jika anda masih belum log masuk, pilih %4$s dalam menu akaun.\n\nSesiapa yang memiliki token anda boleh mengakses akaun anda.</string>
+    <string name="token_login_guide">1. Pada peranti yang sudah dilog masuk, buka menu akaun Donnify dan pilih %1$s. Hidupkan %2$s dan salin keseluruhan token.\n2. Pada peranti ini, hidupkan %2$s, gantikan semua teks dengan token anda dan pilih %3$s.\n\nJika pengesahan gagal, semak sambungan anda dan pastikan anda menyalin keseluruhan token. Jika anda masih belum log masuk, pilih %4$s dalam menu akaun.\n\nSesiapa yang memiliki token anda boleh mengakses akaun anda.</string>
     <string name="legacy_shuffle_desc">Mod kocok versi lama meletakkan lagu semasa di awal giliran dan turut mengocok lagu yang telah dimainkan. Matikan untuk mengocok lagu yang akan datang sahaja. Kedua-dua mod mengekalkan susunan item yang ditandai sebagai campuran automatik atau cadangan.</string>
     <string name="upload_date">Tarikh muat naik</string>
     <string name="dislikes">Tanda tidak suka (anggaran Return YouTube Dislike)</string>
@@ -2667,8 +2667,8 @@
     <string name="replace_system_previous_with_like">Gantikan Sebelumnya dengan Suka</string>
     <string name="replace_system_previous_with_like_desc">Letakkan Suka dalam kawalan media utama Android. Sebelumnya dialihkan ke tindakan tambahan dan mungkin tersembunyi pada sesetengah peranti.</string>
     <string name="cast_add_device_url">Tambah peranti melalui URL</string>
-    <string name="cast_keep_app_open">Biarkan Metrolist terbuka supaya penghantaran tidak terganggu.</string>
-    <string name="cast_background_expired">Penghantaran di latar belakang tamat. Sambung semula dan biarkan Metrolist terbuka.</string>
+    <string name="cast_keep_app_open">Biarkan Donnify terbuka supaya penghantaran tidak terganggu.</string>
+    <string name="cast_background_expired">Penghantaran di latar belakang tamat. Sambung semula dan biarkan Donnify terbuka.</string>
     <string name="cast_listen_together_active">Keluar daripada Dengar Bersama sebelum menghantar media.</string>
     <string name="cast_device_description_url">URL perihalan peranti</string>
     <string name="cast_device_description_url_hint">Gunakan URL HTTP perihalan peranti pemapar dengan alamat IPv4 peribadinya. Nama hos tidak disokong.</string>
@@ -2690,7 +2690,7 @@
     <string name="account_logout_message">Anda akan dilog keluar daripada akaun YouTube Music pada peranti ini. Kandungan yang dimuat turun dan kandungan setempat kekal tersedia.</string>
     <string name="account_downloading_nightly_update">Memuat turun kemas kini Nightly</string>
     <string name="account_nightly_update_available">Binaan Nightly baharu tersedia</string>
-    <string name="webview_runtime_unavailable">Pelayar terbina dalam tidak dapat dimulakan. Pasang atau baiki Microsoft Edge WebView2 Runtime, kemudian mulakan semula Metrolist.</string>
+    <string name="webview_runtime_unavailable">Pelayar terbina dalam tidak dapat dimulakan. Pasang atau baiki Microsoft Edge WebView2 Runtime, kemudian mulakan semula Donnify.</string>
     <string name="settings_seconds_value">%1$d saat</string>
     <string name="offset_ms">%1$d ms</string>
     <string name="go_forward">Ke hadapan</string>
@@ -2766,7 +2766,7 @@
     <string name="discord_preview_edit_hint">Ketik baris pada pratonton untuk mengeditnya</string>
     <string name="discord_time_left">Berbaki %1$s</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
-    <string name="wrapped">Metrolist Wrapped</string>
+    <string name="wrapped">Donnify Wrapped</string>
     <string name="wrapped_short">Wrapped</string>
     <string name="wrapped_cover_heading">Anda menekan butang main.</string>
     <string name="wrapped_time_heading">Masa yang berbaloi</string>
@@ -2805,8 +2805,8 @@
     <string name="car_lights_enable">Aktifkan lampu kereta</string>
     <string name="car_lights_enable_description">Hantar warna tema ke lampu kereta anda melalui Bluetooth</string>
     <string name="car_lights_auto_connect">Sambung secara automatik</string>
-    <string name="car_lights_auto_connect_description">Sambung ke lampu tersimpan dalam jangkauan semasa Metrolist berjalan</string>
-    <string name="car_lights_auto_connect_description_legacy">Sambung semasa Metrolist dibuka atau memainkan muzik. Android 10 dan 11 mengehadkan imbasan latar belakang.</string>
+    <string name="car_lights_auto_connect_description">Sambung ke lampu tersimpan dalam jangkauan semasa Donnify berjalan</string>
+    <string name="car_lights_auto_connect_description_legacy">Sambung semasa Donnify dibuka atau memainkan muzik. Android 10 dan 11 mengehadkan imbasan latar belakang.</string>
     <string name="car_lights_zone_all">Warna lampu</string>
     <string name="car_lights_status">Status</string>
     <string name="car_lights_status_off">Tidak disambungkan</string>
@@ -2841,5 +2841,5 @@
     <string name="car_lights_vivid_description">Tingkatkan ketepuan warna tema yang pucat pada LED</string>
     <string name="car_lights_send_now">Hantar warna sekarang</string>
     <string name="car_lights_send_now_description">Hantar semula warna tema semasa</string>
-    <string name="linux_audio_legacy_fallback">Metrolist menggunakan PipeWire untuk audio pada Linux. PipeWire tidak tersedia, jadi main balik menggunakan output audio lama. Pengguna PulseAudio boleh terus mendengar atau beralih kepada PipeWire.</string>
+    <string name="linux_audio_legacy_fallback">Donnify menggunakan PipeWire untuk audio pada Linux. PipeWire tidak tersedia, jadi main balik menggunakan output audio lama. Pengguna PulseAudio boleh terus mendengar atau beralih kepada PipeWire.</string>
 </resources>

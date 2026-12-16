@@ -176,7 +176,7 @@
     <string name="import_error_unsupported_playlist_entries">Denne spillelisten inneholder lokale filer eller direktekoblinger som Android ikke har tilgang til. Importer en spilleliste med YouTube-koblinger, eller velg de lokale filene på en datamaskin.</string>
     <string name="import_error_local_files_require_local_playlist">Lokale lydfiler kan bare importeres til en lokal spilleliste.</string>
     <string name="import_error_file_read_failed">Kunne ikke lese spillelistefilen. Velg den på nytt og gi tilgang til filen.</string>
-    <string name="startup_error_title">Feil ved oppstart av Metrolist</string>
+    <string name="startup_error_title">Feil ved oppstart av Donnify</string>
     <string name="lyrics_show_translations">Oversettelser</string>
     <string name="artist_latest_release">Nyeste utgivelse</string>
     <string name="top_tracks">Mest populære spor</string>
@@ -218,7 +218,7 @@
     <string name="available_devices">Tilgjengelige enheter</string>
     <string name="no_device_connected">Ingen enhet tilkoblet</string>
     <string name="no_device_found">Ingen enhet funnet</string>
-    <string name="no_compatible_devices">Ingen enhet som er kompatibel med Google Cast, FCast, DLNA eller Metrolist ble funnet.</string>
+    <string name="no_compatible_devices">Ingen enhet som er kompatibel med Google Cast, FCast, DLNA eller Donnify ble funnet.</string>
     <string name="show_player_cast_button">Vis castingknapp</string>
     <string name="show_player_video_button">Vis lyd-/videovelger</string>
     <string name="onboarding_language_lyrics_description">Velg appens språk og hvordan sangtekster vises.</string>
@@ -289,7 +289,7 @@
     <string name="onboarding_continue_without_migration">Fortsett med et tomt bibliotek</string>
     <string name="onboarding_migration_recovery_description">Du kan prøve igjen eller fortsette med et tomt bibliotek. En gjenopprettingskopi av den opprinnelige databasen blir værende på denne enheten. Du kan gjenopprette en sikkerhetskopi etter oppsettet.</string>
     <string name="onboarding_migration_failed">Kunne ikke klargjøre biblioteket ditt. De opprinnelige dataene er bevart.</string>
-    <string name="onboarding_library_migrated_description">Spillelistene, historikken, likte sanger og biblioteksdataene dine er klare i denne versjonen av Metrolist.</string>
+    <string name="onboarding_library_migrated_description">Spillelistene, historikken, likte sanger og biblioteksdataene dine er klare i denne versjonen av Donnify.</string>
     <string name="onboarding_notifications_denied">Varsler er slått av. Du kan slå dem på senere i Androids appinnstillinger, eller velge Nei for å fortsette.</string>
     <string name="mini_player_video_prerequisite">Slå først på Spill av musikkvideoer i avspillingsinnstillingene</string>
     <string name="download_folder_access_failed">Kunne ikke lagre tilgangen til denne mappen. Velg en mappe med lese- og skrivetilgang.</string>
@@ -314,9 +314,9 @@
     <string name="updates_notification_settings">Androids varslingsinnstillinger</string>
     <string name="widget_recognizer_open_result">Åpne den gjenkjente sangen</string>
     <string name="statistics_load_failed">Kunne ikke oppdatere statistikken. Prøv igjen.</string>
-    <string name="desktop_platform_unsupported">Dette operativsystemet støttes ikke av Metrolist. Bruk Windows 10 eller nyere, macOS eller en annen Linux-distribusjon enn Omarchy.</string>
+    <string name="desktop_platform_unsupported">Dette operativsystemet støttes ikke av Donnify. Bruk Windows 10 eller nyere, macOS eller en annen Linux-distribusjon enn Omarchy.</string>
     <string name="shortcut_toggle_expanded">Utvid eller minimer avspilleren</string>
-    <string name="desktop_display_unavailable">Metrolist kunne ikke koble til X-skjermen for denne økten. Start appen fra skrivebordsøkten med DISPLAY angitt.</string>
+    <string name="desktop_display_unavailable">Donnify kunne ikke koble til X-skjermen for denne økten. Start appen fra skrivebordsøkten med DISPLAY angitt.</string>
     <string name="webkit_install_hint">Innebygd innlogging krever WebKitGTK 4.1 (%1$s). Installer det med systemets pakkebehandler.</string>
     <string name="webkit_install_command">Installer det med:\n%1$s</string>
     <string name="webkit_appimage_hint">AppImage-versjoner bruker også systemets WebKitGTK-biblioteker til innlogging.</string>
@@ -329,7 +329,7 @@
     <string name="video_stats_latency_value">%1$s ms</string>
     <string name="video_stats_media_stream_value">%1$s / %2$s MB (%3$s%)</string>
     <string name="video_stats_position_volume_value">%1$s | Volum: %2$s</string>
-    <string name="download_folder_unavailable">Kunne ikke bruke denne mappen. Velg en skrivbar mappe som systemet eller sandkassen gir Metrolist tilgang til.</string>
+    <string name="download_folder_unavailable">Kunne ikke bruke denne mappen. Velg en skrivbar mappe som systemet eller sandkassen gir Donnify tilgang til.</string>
     <string name="window_maximize">Maksimer</string>
     <string name="window_restore">Gjenopprett vindu</string>
     <string name="equalizer_stream_unavailable">Tonekontroll og forforsterker er utilgjengelige for denne strømmen. Endringene tas i bruk når en støttet sang spilles av.</string>
@@ -343,7 +343,7 @@
     <string name="queue_youtube_history_paused_desc">Gjenoppta lyttehistorikken for å legge avspillinger i kø mens du er frakoblet</string>
     <string name="search_online_failed">Kunne ikke søke på nettet. Kontroller tilkoblingen og prøv igjen.</string>
     <string name="search_load_more_failed">Kunne ikke laste inn flere resultater.</string>
-    <string name="discord_error_gateway_configuration">Discord avviste tilkoblingsoppsettet. Oppdater Metrolist før du prøver igjen.</string>
+    <string name="discord_error_gateway_configuration">Discord avviste tilkoblingsoppsettet. Oppdater Donnify før du prøver igjen.</string>
     <string name="discord_preview_buttons_adjusted">Discord forkorter lange knappetekster og utelater knapper med for lange lenker. Denne forhåndsvisningen viser knappene som blir sendt.</string>
     <string name="discord_presence_status_warning">Når Rich Presence er slått på, sendes statusen Pålogget til Discord. Dette kan overstyre Usynlig eller Ikke forstyrr, også når avspillingen stopper.</string>
     <string name="discord_refresh_queued">Oppdatering av aktivitetsstatus lagt i kø.</string>
@@ -378,8 +378,8 @@
     <string name="theme_color_rose">Rosa</string>
     <string name="theme_color_red">Rød</string>
     <string name="theme_color_gold">Gull</string>
-    <string name="backup_unsupported_format">Dette sikkerhetskopiformatet støttes ikke av denne versjonen av Metrolist.</string>
-    <string name="backup_unsupported_database">Databaseversjonen i denne sikkerhetskopien støttes ikke av denne versjonen av Metrolist.</string>
+    <string name="backup_unsupported_format">Dette sikkerhetskopiformatet støttes ikke av denne versjonen av Donnify.</string>
+    <string name="backup_unsupported_database">Databaseversjonen i denne sikkerhetskopien støttes ikke av denne versjonen av Donnify.</string>
     <string name="backup_too_large">Sikkerhetskopien overskrider en støttet grense for størrelse eller antall oppføringer.</string>
     <string name="backup_invalid_data">Sikkerhetskopien kunne ikke leses eller valideres. Den kan være skadet eller inneholde data som ikke støttes.</string>
     <string name="search_history_removal_failed">Kunne ikke tømme kontoens søkehistorikk. Prøv igjen når du er tilkoblet.</string>
@@ -392,8 +392,8 @@
     <string name="onboarding_migration_title">Biblioteket ditt fra v13 er her</string>
     <string name="onboarding_migration_description">Vi fant en frittstående Metrolist-database. Overfør spillelister, lyttehistorikk, likte sanger og biblioteksdata på stedet. Du kan gjenopprette den opprinnelige databasen hvis overføringen mislykkes.</string>
     <string name="onboarding_migration_complete_title">Kontoen din er overført</string>
-    <string name="onboarding_migration_complete_description">Kontoen, spillelistene, lyttehistorikken, likte sanger og biblioteksdataene dine er klare i denne versjonen av Metrolist.</string>
-    <string name="onboarding_crash_reports_title">Hjelp oss å forbedre Metrolist</string>
+    <string name="onboarding_migration_complete_description">Kontoen, spillelistene, lyttehistorikken, likte sanger og biblioteksdataene dine er klare i denne versjonen av Donnify.</string>
+    <string name="onboarding_crash_reports_title">Hjelp oss å forbedre Donnify</string>
     <string name="onboarding_crash_reports_description">Del valgfrie diagnosedata via Sentry for å hjelpe oss med å finne og løse problemer. Du kan endre dette når som helst i Innstillinger.</string>
     <string name="onboarding_notifications_title">Tillat varsler</string>
     <string name="onboarding_notifications_description">Aktiver varsler for avspilling og nedlastinger.</string>
@@ -409,7 +409,7 @@
     <string name="onboarding_finish_title">Alt er klart</string>
     <string name="onboarding_finish_description">Oppsettet er fullført. Begynn å lytte, eller overfør kontoen og dataene dine først.</string>
     <string name="onboarding_restore_backup">Gjenopprett fra sikkerhetskopi</string>
-    <string name="onboarding_settings_hint">Åpne Innstillinger fra menyen øverst til høyre for å tilpasse Metrolist.</string>
+    <string name="onboarding_settings_hint">Åpne Innstillinger fra menyen øverst til høyre for å tilpasse Donnify.</string>
     <string name="onboarding_no_saved_accounts">Fant ingen tilknyttede kontoer.</string>
     <string name="onboarding_account_picture">Profilbildet til %1$s</string>
     <string name="onboarding_backup_picker_title">Gjenopprett Metrolist-sikkerhetskopi</string>
@@ -430,7 +430,7 @@
     <string name="settings_appearance_overview">Tema, skrifttyper og spillerens utseende</string>
     <string name="settings_android_auto_overview">Spillelister i bilen og mål for rask tilføying</string>
     <string name="settings_about_overview">Bidragsytere, fellesskapslenker og lisenser</string>
-    <string name="settings_supported_links_overview">Velg hvilke YouTube-lenker som åpnes i Metrolist</string>
+    <string name="settings_supported_links_overview">Velg hvilke YouTube-lenker som åpnes i Donnify</string>
     <string name="settings_equalizer_overview">Lydforvalg, frekvensbånd og profiler</string>
     <string name="settings_fonts_overview">Valg og import av skrifttyper</string>
     <string name="settings_artwork_overview">Animerte omslag, bildekilder og videokvalitet</string>
@@ -446,7 +446,7 @@
     <string name="settings_listen_together_overview">Server, forespørsler om å bli med og sangforslag</string>
     <string name="settings_device_connect_overview">Enheter i nærheten, sammenkobling og fjernavspilling</string>
     <string name="settings_release_overview">Versjonsnotater og installasjonsvalg</string>
-    <string name="settings_notification_access_summary">Velg hvilke varsler Android tillater for Metrolist</string>
+    <string name="settings_notification_access_summary">Velg hvilke varsler Android tillater for Donnify</string>
     <string name="settings_crash_reports_summary">Les og del lagrede krasjrapporter</string>
     <string name="settings_content_language_summary">Språk for søk og anbefalinger i YouTube Music</string>
     <string name="settings_content_country_summary">Region for topplister og anbefalinger i YouTube Music</string>
@@ -466,7 +466,7 @@
     <string name="settings_canvas_playback_summary">Spill korte klipp eller hele musikkvideoen bak spilleren</string>
     <string name="settings_normalization_summary">Jevn ut volumet mellom sanger for å unngå store forskjeller</string>
     <string name="settings_loudness_target_summary">Angi målvolumet når lydnormalisering er på</string>
-    <string name="settings_stop_on_close_summary">Stopp avspillingen når Metrolist sveipes bort fra nylige apper. På Android TV settes avspillingen også på pause når du forlater appen.</string>
+    <string name="settings_stop_on_close_summary">Stopp avspillingen når Donnify sveipes bort fra nylige apper. På Android TV settes avspillingen også på pause når du forlater appen.</string>
     <string name="settings_screen_awake_summary">Velg om spilleren eller sangtekster holder skjermen på</string>
     <string name="settings_translation_mode_summary">Oversett ordene eller skriv uttalen med målskriftens tegn</string>
     <string name="settings_translation_provider_summary">Velg tjenesten som oversetter sangtekster</string>
@@ -822,7 +822,7 @@
     <string name="create_backup">Opprett sikkerhetskopi</string>
     <string name="updates_notification_text">Trykk for å laste ned og installere oppdateringen</string>
     <string name="see_all">Se alle</string>
-    <string name="discord_button2_text_default">Besøk Metrolist</string>
+    <string name="discord_button2_text_default">Besøk Donnify</string>
     <string name="linear">Lineær</string>
     <string name="queue_select_hint">Flervalg: Trykk på OK for å velge spor. Trykk til høyre eller hold inne OK for å åpne handlinger.</string>
     <string name="backup_restore_export_desc">Eksporter innstillinger, bibliotekdatabase, spillelister, likte sanger og historikk til en zip-fil</string>
@@ -953,7 +953,7 @@
     <string name="device_connect_direct_address">IP-adresse og port</string>
     <string name="listen_together_how_it_works_bullets">• Opprett et rom for å bli vert\n• Del romkoden med venner\n• Gjester kan bli med ved å bruke romkoden\n• Bare verten kan styre avspillingen</string>
     <string name="density_very_compact">Svært kompakt (65 %)</string>
-    <string name="desktop_minimize_to_tray_desc">Når du lukker vinduet, minimeres Metrolist til systemstatusfeltet</string>
+    <string name="desktop_minimize_to_tray_desc">Når du lukker vinduet, minimeres Donnify til systemstatusfeltet</string>
     <string name="learn_more">Les mer</string>
     <string name="lastfm_login_session_invalid">Ugyldig øktsvar</string>
     <string name="slider_track_thickness">Tykkelse på glidebryteren</string>
@@ -1001,7 +1001,7 @@
     <string name="export_as_format">Eksporter som «%1$s»</string>
     <string name="statistics_share">Del lyttestatistikk</string>
     <string name="recognition_no_match_message">Vi klarte ikke å identifisere denne sangen.</string>
-    <string name="backup_restore_import_desc">Gjenopprett en sikkerhetskopi av Metrolist. Appen starter på nytt etter vellykket gjenoppretting.</string>
+    <string name="backup_restore_import_desc">Gjenopprett en sikkerhetskopi av Donnify. Appen starter på nytt etter vellykket gjenoppretting.</string>
     <string name="settings_localization">Språk og region</string>
     <string name="lyrics_text_size">Tekststørrelse for sangtekster</string>
     <string name="device_connect_unshareable_queue">Denne køen inneholder lokale filer og kan ikke deles.</string>
@@ -1057,7 +1057,7 @@
     <string name="ai_translation_failed_key">KI-oversettelse mislyktes: ugyldig eller utløpt nøkkel</string>
     <string name="listen_together_log_kicked_from_room">Kastet ut av rommet</string>
     <string name="yeah">Ja!</string>
-    <string name="settings_updates_available_description">En ny oppdatering av Metrolist er tilgjengelig</string>
+    <string name="settings_updates_available_description">En ny oppdatering av Donnify er tilgjengelig</string>
     <string name="appearance_slim_bottom_nav">Smal navigasjonslinje nederst</string>
     <string name="menu_increase_volume">Øk lydstyrken</string>
     <string name="ai_translation_for_track">KI-oversettelse for dette sporet</string>
@@ -1170,7 +1170,7 @@
     <string name="clear_recent_from_searches_question">Fjerne sanger fra nylige søk?</string>
     <string name="import_notification_partial">Importerte %1$d sanger til «%2$s» (fant ikke %3$d)</string>
     <string name="video_stats_mv_source">Kilde til musikkvideo</string>
-    <string name="tap_to_play">Trykk for å åpne Metrolist</string>
+    <string name="tap_to_play">Trykk for å åpne Donnify</string>
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">Standardoppløsning for musikkvideoer</string>
     <string name="audio_boost">Forforsterker</string>
     <string name="ai_setup_daily_hint">Prøv i morgen eller fyll på kreditt hos OpenRouter for å øke den daglige gratiskvoten. Det hjelper ikke å bytte modell.</string>
@@ -1257,7 +1257,7 @@
     <string name="unlock_queue">Lås opp køen</string>
     <string name="add_to_top_of_queue">Legg til øverst i køen din</string>
     <string name="appearance_play_videos_in_mini_player" tools:ignore="MissingTranslation">Spill av videoer i minispilleren</string>
-    <string name="discord_continue_in_browser">Fortsett innloggingen på Discord i nettleseren. Gå tilbake til Metrolist når du er ferdig.</string>
+    <string name="discord_continue_in_browser">Fortsett innloggingen på Discord i nettleseren. Gå tilbake til Donnify når du er ferdig.</string>
     <string name="device_connect_pair_code_message">Bekreft at koden er den samme på %1$s, og godkjenn på begge enhetene.</string>
     <string name="enable_song_cache_desc">Mellomlagre sanger automatisk under avspilling</string>
     <string name="start">Start</string>
@@ -1328,7 +1328,7 @@
     <string name="page_load_failed_with_error">Kunne ikke laste inn siden: %1$s</string>
     <string name="discord_error_denied">Discord avslo autorisasjonen.</string>
     <string name="song_already_in_playlist">%1$s er allerede i denne spillelisten.</string>
-    <string name="tray_quit_metrolist">Avslutt Metrolist</string>
+    <string name="tray_quit_metrolist">Avslutt Donnify</string>
     <string name="appearance_mini_player">Minispiller</string>
     <string name="artwork">Omslag</string>
     <string name="device_connect_pair_same_account_message">%1$s bruker samme konto. Godkjenne denne enheten?</string>
@@ -1357,7 +1357,7 @@
     <string name="ai_test_connection">Test tilkoblingen</string>
     <string name="listen_together_log_server_error">Serverfeil</string>
     <string name="clearing_signin_session">Rydder opp i den ufullførte innloggingsøkten …</string>
-    <string name="menu_about_metrolist">Om Metrolist</string>
+    <string name="menu_about_metrolist">Om Donnify</string>
     <string name="song_cache_location_internal_desc">Skjult i applageret</string>
     <string name="about_play_favorite_song">Vil du spille favorittsangen deres?</string>
     <string name="download_not_found">Fant ikke nedlastingen</string>
@@ -1445,7 +1445,7 @@
     <string name="import_paste_apple_music_link">Lim inn Apple Music-lenke</string>
     <string name="select_all">Velg alle</string>
     <string name="restore_stage_reading_backup">Leser sikkerhetskopifilen</string>
-    <string name="discord_listen_to_metrolist">Lytt til Metrolist</string>
+    <string name="discord_listen_to_metrolist">Lytt til Donnify</string>
     <string name="delete_all_recent_searches_question">Slette alle nylige søk?</string>
     <string name="listen_together_custom_server_name">Egendefinert server</string>
     <string name="device_connect_offline">Frakoblet</string>
@@ -1458,7 +1458,7 @@
     <string name="clear_recognition_history_question">Tømme gjenkjenningsloggen?</string>
     <string name="menu_paste">Lim inn</string>
     <string name="stored_clear_cache_title">Fjerne alle mellomlagrede sanger?</string>
-    <string name="restore_database_incompatible">Denne sikkerhetskopien bruker databaseversjon %1$d, men appen støtter opptil versjon %2$d. Oppdater Metrolist og prøv igjen.</string>
+    <string name="restore_database_incompatible">Denne sikkerhetskopien bruker databaseversjon %1$d, men appen støtter opptil versjon %2$d. Oppdater Donnify og prøv igjen.</string>
     <string name="download_paused">På pause</string>
     <string name="move_to_bottom">Flytt nederst</string>
     <string name="menu_switch_account">Bytt konto …</string>
@@ -1523,7 +1523,7 @@
     <string name="error_title">Feil</string>
     <string name="lyrics_editor_save_error">Kunne ikke lagre sangteksten din. Prøv igjen før du går ut av redigeringen.</string>
     <string name="no_provider_results_found">Fant ingen treff hos leverandørene</string>
-    <string name="updates_available_title">Metrolist %1$s er tilgjengelig</string>
+    <string name="updates_available_title">Donnify %1$s er tilgjengelig</string>
     <string name="history_playlist_monthly">Månedens mest spilte sanger</string>
     <string name="device_connect_default_device_description">Start avspillingen på denne parede enheten når den er tilkoblet. Velg Ingen for å fjerne standardvalget.</string>
     <string name="import_deezer_selected_count">%1$d valgt</string>
@@ -1556,7 +1556,7 @@
     <string name="density_slightly_large">Litt stor (115 %)</string>
     <string name="ai_setup_browser_failed">Kunne ikke åpne nettleseren. Prøv på nytt.</string>
     <string name="ai_setup_verify_description">Når du velger Ferdig, sendes en kort prøve til gratismodellen du har valgt. Oversettelse slås bare på hvis testen lykkes.</string>
-    <string name="account_keyring_required">Metrolist trenger tilgang til systemets nøkkelring for å gjenopprette kontoen din. Lås opp nøkkelringen. Metrolist prøver igjen automatisk.</string>
+    <string name="account_keyring_required">Donnify trenger tilgang til systemets nøkkelring for å gjenopprette kontoen din. Lås opp nøkkelringen. Donnify prøver igjen automatisk.</string>
     <string name="language_chinese">Kinesisk</string>
     <string name="ai_provider_group_custom">Egendefinerte endepunkter</string>
     <string name="menu_repeat">Gjenta</string>
@@ -1603,7 +1603,7 @@
     <string name="saved_to_library">Lagret i biblioteket</string>
     <string name="no_bio_title">Ingen biografi tilgjengelig</string>
     <string name="app_font_downloading">Laster ned %1$s …</string>
-    <string name="account_linux_keyring_required">Metrolist trenger en nøkkelring i systemet for å gjenopprette kontoen din. Installer libsecret-tools eller pakken i distribusjonen din som inneholder secret-tool, og sjekk at nøkkelringen kjører og er låst opp. Metrolist prøver igjen automatisk.</string>
+    <string name="account_linux_keyring_required">Donnify trenger en nøkkelring i systemet for å gjenopprette kontoen din. Installer libsecret-tools eller pakken i distribusjonen din som inneholder secret-tool, og sjekk at nøkkelringen kjører og er låst opp. Donnify prøver igjen automatisk.</string>
     <string name="widget_recognizer_name">Musikkgjenkjenner</string>
     <string name="device_connect_name_label">Enhetsnavn</string>
     <string name="compact_rounded">Kompakt og avrundet</string>
@@ -1614,7 +1614,7 @@
     <string name="listen_together_entry_subtitle">Lytt til musikk med venner i sanntid.</string>
     <string name="statistics_choose_dates">Velg datoer</string>
     <string name="new_releases">Nye utgivelser</string>
-    <string name="updates_notification_title">Metrolist %1$s er klar</string>
+    <string name="updates_notification_title">Donnify %1$s er klar</string>
     <string name="csv_mapping_title">Koble CSV-kolonner til felt</string>
     <string name="block_screenshots">Blokker skjermbilder</string>
     <string name="reconnect">Koble til igjen</string>
@@ -1716,7 +1716,7 @@
     <string name="scrobble_tap_to_disconnect">Trykk for å koble fra</string>
     <string name="credits_windows_developer">Windows-utvikler</string>
     <string name="make_available_offline">Gjør tilgjengelig for avspilling uten nett</string>
-    <string name="settings_about_title">Om Metrolist</string>
+    <string name="settings_about_title">Om Donnify</string>
     <string name="lyrics_curated_by">(sendt inn av %1$s)</string>
     <string name="queue_move">Flytt</string>
     <string name="device_connect_available">Tilgjengelig</string>
@@ -1728,9 +1728,9 @@
     <string name="most_viewed_videos">Mest sette musikkvideoer</string>
     <string name="ai_setup_view_limits">Sjekk gjeldende grenser</string>
     <string name="lyrics_romanization_syllable_description">Vis romanisering under hvert ord i ordsynkroniserte sangtekster (Apple Music-stil)</string>
-    <string name="app_font_picker_desc">Velg en TTF- eller OTF-fil. Metrolist kopierer filen til appens private lagringsområde.</string>
+    <string name="app_font_picker_desc">Velg en TTF- eller OTF-fil. Donnify kopierer filen til appens private lagringsområde.</string>
     <string name="listen_together_username_required">Du må oppgi et brukernavn</string>
-    <string name="restore_replaces_data">Dette erstatter gjeldende innstillinger, innloggingsopplysninger, kontoer og biblioteksdata. Metrolist starter automatisk på nytt.</string>
+    <string name="restore_replaces_data">Dette erstatter gjeldende innstillinger, innloggingsopplysninger, kontoer og biblioteksdata. Donnify starter automatisk på nytt.</string>
     <string name="settings_disable_wayland_fix_description">Slå av automatisk registrering av skalering i Wayland-økter. Krever omstart.</string>
     <string name="history_deleting_title">Sletter oppføringen fra historikken</string>
     <string name="auto_playlist_downloaded_title">Nedlastede</string>
@@ -1812,7 +1812,7 @@
     <string name="listen_together_room_code">Romkode</string>
     <string name="adjust_audio_equalizer">Juster tonekontrollen</string>
     <string name="statistics">Statistikk</string>
-    <string name="updates_no_updates">Metrolist er oppdatert</string>
+    <string name="updates_no_updates">Donnify er oppdatert</string>
     <string name="auto_load_more_desc">Legg automatisk til lignende sanger når radio- og mikskøer nærmer seg slutten</string>
     <string name="voice_search">Talesøk</string>
     <string name="credits_license_name">Lisens</string>
@@ -1850,7 +1850,7 @@
     <string name="settings_color_hex">Heksadesimal farge</string>
     <string name="menu_shuffle_off">Av</string>
     <string name="device_connect_account_unresolved">Kontoidentiteten er utilgjengelig. Logg inn igjen på begge enhetene og velg samme YouTube-kanal.</string>
-    <string name="ai_setup_account_description">OpenRouter kobler Metrolist til KI-modeller som oversetter sangtekster.</string>
+    <string name="ai_setup_account_description">OpenRouter kobler Donnify til KI-modeller som oversetter sangtekster.</string>
     <string name="menu_copy_link">Kopier lenke</string>
     <string name="device_connect_pair_code_accessibility">Parkode: %1$s</string>
     <string name="prompt_continue_playback">Spør før avspillingen fortsetter</string>
@@ -1932,7 +1932,7 @@
     <string name="updates_share_apk">Del APK-filen til appen</string>
     <string name="rename_playlist">Gi spillelisten nytt navn</string>
     <string name="refresh_home">Oppdater Hjem</string>
-    <string name="desktop_omarchy_unsupported">Metrolist kan ikke kjøre på Omarchy. Bruk en annen Linux-distribusjon, Windows 10 eller nyere, eller macOS.</string>
+    <string name="desktop_omarchy_unsupported">Donnify kan ikke kjøre på Omarchy. Bruk en annen Linux-distribusjon, Windows 10 eller nyere, eller macOS.</string>
     <string name="ai_setup_rate_hint">Vent og prøv igjen, eller velg en annen gratismodell. OpenRouter begrenser antall gratis forespørsler per minutt og per dag. En kontogrense kan fortsatt gjelde selv om du bytter modell.</string>
     <string name="app_font_import_custom">Importer en TTF- eller OTF-fil</string>
     <string name="lyrics_romanization_display">Visning</string>
@@ -2030,7 +2030,7 @@
     <string name="ai_setup_response_hint">Modellen ga ingen brukbar oversettelse. Prøv på nytt eller velg en annen gratismodell.</string>
     <string name="prefer_word_synced_lyrics">Foretrekk ordsynkroniserte sangtekster</string>
     <string name="app_version">Appversjon</string>
-    <string name="updates_release_notes_title">Nytt i Metrolist %1$s</string>
+    <string name="updates_release_notes_title">Nytt i Donnify %1$s</string>
     <string name="downloads_empty_hint">Sanger du lagrer for å lytte uten nett, vises her mens de lastes ned.</string>
     <string name="discord_status_authorizing">Autoriserer …</string>
     <string name="playback_error_unknown_resolution">Ukjent feil under oppslag av strøm.</string>
@@ -2048,7 +2048,7 @@
     <string name="clear_collection_confirm">Tømme %1$s?</string>
     <string name="hide_from_home">Skjul på Hjem</string>
     <string name="language_korean">Koreansk</string>
-    <string name="side_menu_welcome">Velkommen til Metrolist</string>
+    <string name="side_menu_welcome">Velkommen til Donnify</string>
     <string name="appearance_floating_bottom_nav_description">Vis en flytende linje over systemets navigasjonsområde. Den har Hjem, Bibliotek og en egen søkeknapp.</string>
     <string name="video_stats_video_codec">Videokodek</string>
     <string name="scrobble_max_delay_description">Maksimalt antall sekunder før tvungen skrobling</string>
@@ -2078,7 +2078,7 @@
     <string name="share_song">Del sang</string>
     <string name="settings_privacy_security">Personvern og sikkerhet</string>
     <string name="lyrics_capability_line_syllable">Linje og stavelse</string>
-    <string name="updates_status_current">Oppdatert til Metrolist %1$s</string>
+    <string name="updates_status_current">Oppdatert til Donnify %1$s</string>
     <string name="song_liked">Du har likt denne sangen</string>
     <string name="suggest_track">Foreslå et spor</string>
     <string name="uploading_action">Laster opp</string>
@@ -2090,7 +2090,7 @@
     <string name="import_spotify_account_playlists">Velg fra Spotify-biblioteket</string>
     <string name="continue_playback_message">Fortsette avspillingen av «%1$s»?</string>
     <string name="more_options">Flere valg</string>
-    <string name="spotify_choose_playlists_supporting">Velg spillelistene du vil importere til Metrolist.</string>
+    <string name="spotify_choose_playlists_supporting">Velg spillelistene du vil importere til Donnify.</string>
     <string name="media_details">Mediedetaljer</string>
     <string name="theme_palette_tonal_spot">Toneflekk</string>
     <string name="download_completion_summary">%1$d lastet ned, %2$d mislyktes</string>
@@ -2098,7 +2098,7 @@
     <string name="channel_switch_browse_hint">Åpne profilbildemenyen på YouTube Music-siden og velg kanalen din. Velg deretter %1$s.</string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">Automatisk</string>
     <string name="restore_hidden_item_message">Vise «%1$s» igjen?</string>
-    <string name="play_on_app">Spill i Metrolist</string>
+    <string name="play_on_app">Spill i Donnify</string>
     <string name="queue_youtube_history_when_offline_desc">Appen lagrer lytterapporter på denne enheten og prøver igjen når nettet er tilbake og appen kjører. Den registrerer ingen avspillinger mens historikken er satt på pause.</string>
     <string name="download_cancel_all">Avbryt alle</string>
     <string name="devtools_render_backend">Gjengivelsesmotor</string>
@@ -2237,7 +2237,7 @@
     <string name="duration">Varighet</string>
     <string name="action_login">Logg inn</string>
     <string name="token_login_sensitive_warning_generic">IKKE del tilgangssymbolet.</string>
-    <string name="credits_license_desc">Metrolist er lisensiert under GPL-3.0</string>
+    <string name="credits_license_desc">Donnify er lisensiert under GPL-3.0</string>
     <string name="update_pending">Oppdatering venter</string>
     <string name="token_login_title">Tilgangssymbol for innlogging</string>
     <string name="metroeq_preset_rock">Rock</string>
@@ -2272,7 +2272,7 @@
     <string name="listen_together_disconnected">Frakoblet</string>
     <string name="album_charts">Toppalbum</string>
     <string name="lyrics_text_color">Tekstfarge for sangtekster</string>
-    <string name="discord_error_connection_failed">Kunne ikke koble til Discord. Metrolist prøver igjen automatisk.</string>
+    <string name="discord_error_connection_failed">Kunne ikke koble til Discord. Donnify prøver igjen automatisk.</string>
     <string name="lyrics_hide_status_bar_fullscreen_desc">Skjul mediekontroller når sangteksten fyller skjermen</string>
     <string name="hide_queue">Skjul køen</string>
     <string name="playlist_direction_descending">Retning: synkende</string>
@@ -2287,7 +2287,7 @@
     <string name="chip_content_description">%1$s, brikke</string>
     <string name="video_id">Video-ID</string>
     <string name="privacy_diagnostics">Diagnostikk</string>
-    <string name="credits_creator">Skaperen av Metrolist</string>
+    <string name="credits_creator">Skaperen av Donnify</string>
     <string name="theme_mode">Temamodus</string>
     <string name="collection_sort_newest">Nyeste først</string>
     <string name="ai_deepl_formality_more">Mer formelt</string>
@@ -2378,7 +2378,7 @@
     <string name="loudness_value">%1$s dB</string>
     <string name="clipboard_copy_failed">Kunne ikke kopiere til utklippstavlen</string>
     <string name="lyrics_search_online_query">Sangtekst til %1$s %2$s</string>
-    <string name="playlist_cover_local">Bare i Metrolist</string>
+    <string name="playlist_cover_local">Bare i Donnify</string>
     <string name="playlist_cover_local_description">Endre omslaget på denne enheten uten å endre noe i YouTube Music.</string>
     <string name="playlist_cover_youtube">Synkroniser med YouTube Music</string>
     <string name="edit_playlist_cover_note">Du må ha en Google-konto som er bekreftet med et telefonnummer, for å synkronisere et spillelisteomslag med YouTube Music.</string>
@@ -2405,13 +2405,13 @@
         <item quantity="other">%1$d spor · %2$s</item>
     </plurals>
     <string name="classic_recommendations">Klassiske anbefalinger</string>
-    <string name="classic_recommendations_desc">Lag hurtigvalg basert på din egen lyttehistorikk og spill av den personlige YouTube-køen din i rekkefølge, som i Metrolist 13</string>
-    <string name="classic_recommendations_desc_desktop">Spill av den personlige YouTube-køen din i rekkefølge, som i Metrolist 13</string>
+    <string name="classic_recommendations_desc">Lag hurtigvalg basert på din egen lyttehistorikk og spill av den personlige YouTube-køen din i rekkefølge, som i Donnify 13</string>
+    <string name="classic_recommendations_desc_desktop">Spill av den personlige YouTube-køen din i rekkefølge, som i Donnify 13</string>
     <string name="clearing_search_history">Tømmer søkehistorikken …</string>
     <string name="clearing_search_history_progress">Tømmer søkehistorikken … %1$d sendt til YouTube Music for sletting</string>
     <string name="credits_desktop_lead">Hovedutvikler for skrivebordsappen</string>
     <string name="support_prompt_title">Liker du appen?</string>
-    <string name="support_prompt_message">Støtt utviklingen av Metrolist ved å støtte utviklerne bak appen. Trykk på en av dem for å åpne støttesiden deres.</string>
+    <string name="support_prompt_message">Støtt utviklingen av Donnify ved å støtte utviklerne bak appen. Trykk på en av dem for å åpne støttesiden deres.</string>
     <string name="support_prompt_never_show">Ikke vis dette igjen</string>
     <string name="discord_activity_sharing_hint">Hvis andre ikke ser musikken din, sjekk «Del aktiviteten min» i Discord-innstillingene for denne kontoen.</string>
     <string name="discord_browsing">Blar</string>
@@ -2490,7 +2490,7 @@
     <string name="automatic_backup_daily">Daglig</string>
     <string name="automatic_backup_weekly">Ukentlig</string>
     <string name="automatic_backup_monthly">Månedlig</string>
-    <string name="automatic_backup_location">Sikkerhetskopiene blir værende på denne enheten. Mobiloperativsystemer kan utsette sikkerhetskopieringen. På skrivebordet kjører den mens Metrolist er åpen.</string>
+    <string name="automatic_backup_location">Sikkerhetskopiene blir værende på denne enheten. Mobiloperativsystemer kan utsette sikkerhetskopieringen. På skrivebordet kjører den mens Donnify er åpen.</string>
     <string name="automatic_backup_restore">Gjenopprett en automatisk sikkerhetskopi</string>
     <string name="automatic_backup_restore_empty">Ingen automatiske sikkerhetskopier er tilgjengelige.</string>
     <string name="automatic_backup_restore_desc">Velg en lagret automatisk sikkerhetskopi som skal gjenopprettes.</string>
@@ -2549,11 +2549,11 @@
     <string name="monochrome_player_controls_description">Bruk hvite knapper i mørk modus og svarte knapper i lys modus i stedet for temafargene</string>
     <string name="player_actions_at_bottom">Spillerhandlinger nederst</string>
     <string name="player_actions_at_bottom_description">Flytt knappene for minimering, casting og video ned så du når dem med tommelen</string>
-    <string name="updates_installing_prompt_description">Bekreft oppdateringen hvis systemet ber om det. Metrolist lukkes en kort stund mens Android installerer oppdateringen.</string>
+    <string name="updates_installing_prompt_description">Bekreft oppdateringen hvis systemet ber om det. Donnify lukkes en kort stund mens Android installerer oppdateringen.</string>
     <string name="updates_install_prompt_notification_title">Oppdateringen er klar til installasjon</string>
     <string name="updates_install_prompt_notification_text">Trykk for å bekrefte oppdateringen i Android</string>
     <string name="updates_install_failed_title">Kunne ikke installere oppdateringen</string>
-    <string name="updates_install_failed_notification_title">Oppdateringen av Metrolist mislyktes</string>
+    <string name="updates_install_failed_notification_title">Oppdateringen av Donnify mislyktes</string>
     <string name="updates_install_failed_notification_text">Trykk for å se detaljer om oppdateringen og prøve igjen</string>
     <string name="updates_install_status_blocked">Systemet eller sikkerhetsinnstillingene på enheten blokkerte installasjonen.</string>
     <string name="updates_install_status_conflict">Den nedlastede pakken er i konflikt med appen som er installert.</string>
@@ -2661,7 +2661,7 @@
     </plurals>
     <string name="seek_feedback_seconds">%1$d s</string>
     <string name="skip_silence_instant_desc">Etter 2 sekunder med stillhet hopper avspillingen opptil 15 sekunder frem. Svak lyd kan bli hoppet over.</string>
-    <string name="token_login_guide">1. Åpne kontomenyen i Metrolist på en enhet der du er logget inn, og velg %1$s. Slå på %2$s og kopier hele tilgangssymbolet.\n2. Slå på %2$s på denne enheten, erstatt all teksten med tilgangssymbolet ditt og velg %3$s.\n\nHvis bekreftelsen mislykkes, sjekk tilkoblingen og se til at du har kopiert hele tilgangssymbolet. Hvis du fortsatt er logget ut, velg %4$s i kontomenyen.\n\nAlle som har tilgangssymbolet ditt, kan få tilgang til kontoen din.</string>
+    <string name="token_login_guide">1. Åpne kontomenyen i Donnify på en enhet der du er logget inn, og velg %1$s. Slå på %2$s og kopier hele tilgangssymbolet.\n2. Slå på %2$s på denne enheten, erstatt all teksten med tilgangssymbolet ditt og velg %3$s.\n\nHvis bekreftelsen mislykkes, sjekk tilkoblingen og se til at du har kopiert hele tilgangssymbolet. Hvis du fortsatt er logget ut, velg %4$s i kontomenyen.\n\nAlle som har tilgangssymbolet ditt, kan få tilgang til kontoen din.</string>
     <string name="legacy_shuffle_desc">Klassisk tilfeldig rekkefølge setter den gjeldende sangen først og blander også sanger som er spilt. Slå av for å blande bare kommende sanger. Oppføringer merket som automatisk miks eller anbefalinger beholder rekkefølgen i begge moduser.</string>
     <string name="upload_date">Opplastingsdato</string>
     <string name="dislikes">Mislikerklikk (anslag fra Return YouTube Dislike)</string>
@@ -2675,8 +2675,8 @@
     <string name="replace_system_previous_with_like">Erstatt Forrige med Lik</string>
     <string name="replace_system_previous_with_like_desc">Vis Lik blant de viktigste mediekontrollene i Android. Forrige flyttes til flere handlinger og kan være skjult på noen enheter.</string>
     <string name="cast_add_device_url">Legg til enhet via nettadresse</string>
-    <string name="cast_keep_app_open">Hold Metrolist åpen for å caste uten avbrudd.</string>
-    <string name="cast_background_expired">Casting i bakgrunnen er avsluttet. Koble til på nytt og hold Metrolist åpen.</string>
+    <string name="cast_keep_app_open">Hold Donnify åpen for å caste uten avbrudd.</string>
+    <string name="cast_background_expired">Casting i bakgrunnen er avsluttet. Koble til på nytt og hold Donnify åpen.</string>
     <string name="cast_listen_together_active">Forlat Lytt sammen før du caster.</string>
     <string name="cast_device_description_url">Nettadresse til enhetsbeskrivelse</string>
     <string name="cast_device_description_url_hint">Bruk HTTP-adressen til enhetsbeskrivelsen på mottakeren med den private IPv4-adressen. Vertsnavn støttes ikke.</string>
@@ -2702,7 +2702,7 @@
     <string name="account_logout_message">Du logges ut av YouTube Music-kontoen din på denne enheten. Nedlastet og lokalt innhold er fortsatt tilgjengelig.</string>
     <string name="account_downloading_nightly_update">Laster ned nattlig oppdatering</string>
     <string name="account_nightly_update_available">Nytt nattlig bygg tilgjengelig</string>
-    <string name="webview_runtime_unavailable">Kunne ikke starte den innebygde nettleseren. Installer eller reparer Microsoft Edge WebView2 Runtime, og start Metrolist på nytt.</string>
+    <string name="webview_runtime_unavailable">Kunne ikke starte den innebygde nettleseren. Installer eller reparer Microsoft Edge WebView2 Runtime, og start Donnify på nytt.</string>
     <plurals name="spotify_import_skipped_playlists">
         <item quantity="one">Hoppet over %1$d Spotify-spilleliste uten sanger som kunne importeres.</item>
         <item quantity="other">Hoppet over %1$d Spotify-spillelister uten sanger som kunne importeres.</item>
@@ -2808,7 +2808,7 @@
     <string name="discord_preview_edit_hint">Trykk på en linje i forhåndsvisningen for å redigere den</string>
     <string name="discord_time_left">%1$s igjen</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
-    <string name="wrapped">Metrolist Wrapped</string>
+    <string name="wrapped">Donnify Wrapped</string>
     <string name="wrapped_short">Wrapped</string>
     <string name="wrapped_cover_heading">Du trykket på Spill.</string>
     <string name="wrapped_time_heading">Vel anvendt tid</string>
@@ -2847,8 +2847,8 @@
     <string name="car_lights_enable">Aktiver billys</string>
     <string name="car_lights_enable_description">Send temafarger til billysene via Bluetooth</string>
     <string name="car_lights_auto_connect">Koble til automatisk</string>
-    <string name="car_lights_auto_connect_description">Koble til lagrede lys innen rekkevidde mens Metrolist kjører</string>
-    <string name="car_lights_auto_connect_description_legacy">Koble til mens Metrolist er åpen eller spiller av musikk. Android 10 og 11 begrenser søk i bakgrunnen.</string>
+    <string name="car_lights_auto_connect_description">Koble til lagrede lys innen rekkevidde mens Donnify kjører</string>
+    <string name="car_lights_auto_connect_description_legacy">Koble til mens Donnify er åpen eller spiller av musikk. Android 10 og 11 begrenser søk i bakgrunnen.</string>
     <string name="car_lights_zone_all">Lysfarge</string>
     <string name="car_lights_status">Status</string>
     <string name="car_lights_status_off">Ikke tilkoblet</string>
@@ -2883,5 +2883,5 @@
     <string name="car_lights_vivid_description">Øk fargemetningen for bleke temafarger på LED-lys</string>
     <string name="car_lights_send_now">Send farger nå</string>
     <string name="car_lights_send_now_description">Send gjeldende temafarger på nytt</string>
-    <string name="linux_audio_legacy_fallback">Metrolist bruker PipeWire for lyd på Linux. PipeWire er utilgjengelig, så avspillingen bruker den gamle lydutgangen. PulseAudio-brukere kan fortsette å lytte eller bytte til PipeWire.</string>
+    <string name="linux_audio_legacy_fallback">Donnify bruker PipeWire for lyd på Linux. PipeWire er utilgjengelig, så avspillingen bruker den gamle lydutgangen. PulseAudio-brukere kan fortsette å lytte eller bytte til PipeWire.</string>
 </resources>

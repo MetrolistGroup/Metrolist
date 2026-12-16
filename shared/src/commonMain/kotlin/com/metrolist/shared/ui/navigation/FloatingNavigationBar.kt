@@ -2,6 +2,13 @@
 
 package com.metrolist.shared.ui.navigation
 
+import com.metrolist.shared.ui.glass.glassRim
+import kotlin.math.roundToInt
+import kotlin.math.abs
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.foundation.layout.offset
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -127,26 +134,61 @@ private fun <T> FloatingNavigationBar(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Surface(
-            modifier = Modifier.weight(1f).height(FloatingBarHeight).glass(CircleShape),
-            shape = CircleShape,
-            color = Color.Transparent,
-            border = BorderStroke(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.35f), Color.White.copy(alpha = 0.06f)))),
-            contentColor = MaterialTheme.colorScheme.onSurface,
-            shadowElevation = 0.dp,
+        val bounds = remember { mutableStateMapOf<Any?, ClosedFloatingPointRange<Float>>() }
+        var dragX by remember { mutableStateOf<Float?>(null) }
+        val selectedBounds = bounds[selectedKey]
+        val target = dragX ?: selectedBounds?.let { (it.start + it.endInclusive) / 2f } ?: 0f
+        // A loose spring gives the bubble its jelly-like follow.
+        val bubbleX by animateFloatAsState(target, spring(dampingRatio = 0.65f, stiffness = 500f), label = "bubbleX")
+        val press by animateFloatAsState(if (dragX != null) 1f else 0f, spring(dampingRatio = 0.45f, stiffness = 400f), label = "bubblePress")
+
+        Box(
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .height(FloatingBarHeight)
+                    .pointerInput(pillItems, selectedKey) {
+                        fun center(key: Any?) = bounds[key]?.let { (it.start + it.endInclusive) / 2f }
+
+                        fun clamp(x: Float): Float {
+                            val centers = pillItems.mapNotNull { center(it.key) }
+                            return if (centers.isEmpty()) x else x.coerceIn(centers.min(), centers.max())
+                        }
+                        detectHorizontalDragGestures(
+                            onDragStart = { dragX = clamp(it.x) },
+                            onDragCancel = { dragX = null },
+                            onDragEnd = {
+                                val x = dragX
+                                if (x != null) {
+                                    val hit = pillItems.minByOrNull { abs((center(it.key) ?: 0f) - x) }
+                                    if (hit != null && hit.key != selectedKey) onSelect(hit.key)
+                                }
+                                dragX = null
+                            },
+                        ) { change, _ ->
+                            change.consume()
+                            dragX = clamp(change.position.x)
+                        }
+                    },
         ) {
-            val bounds = remember { mutableStateMapOf<Any?, ClosedFloatingPointRange<Float>>() }
-            Row(
-                modifier =
+            Box(Modifier.matchParentSize().glass(CircleShape).glassRim(CircleShape))
+            val widthPx = selectedBounds?.let { it.endInclusive - it.start }
+            if (widthPx != null) {
+                Box(
                     Modifier
-                        .fillMaxWidth()
-                        .pointerInput(pillItems, selectedKey) {
-                            detectHorizontalDragGestures { change, _ ->
-                                val x = change.position.x
-                                val hit = pillItems.firstOrNull { bounds[it.key]?.contains(x) == true }
-                                if (hit != null && hit.key != selectedKey) onSelect(hit.key)
-                            }
-                        }.padding(horizontal = 8.dp),
+                        .align(Alignment.CenterStart)
+                        .offset { IntOffset((bubbleX - widthPx / 2f).roundToInt(), 0) }
+                        .width(with(LocalDensity.current) { widthPx.toDp() })
+                        .height(FloatingItemHeight)
+                        .graphicsLayer {
+                            val stretch = (abs(target - bubbleX) / widthPx).coerceAtMost(0.35f)
+                            scaleX = 1f + 0.15f * press + stretch
+                            scaleY = 1f + 0.35f * press - stretch * 0.4f
+                        }.glassLens(CircleShape),
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -243,7 +285,6 @@ private fun <T> FloatingNavigationItem(
                 ),
         contentAlignment = Alignment.Center,
     ) {
-        LensBubble(visible = selected, modifier = Modifier.matchParentSize())
         Row(
             modifier = Modifier.padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,

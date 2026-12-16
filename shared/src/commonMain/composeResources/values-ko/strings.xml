@@ -171,7 +171,7 @@
     <string name="import_error_unsupported_playlist_entries">이 재생목록에는 Android에서 접근할 수 없는 로컬 파일이나 직접 링크가 있습니다. YouTube 링크가 포함된 재생목록을 가져오거나 데스크톱에서 로컬 파일을 선택하세요.</string>
     <string name="import_error_local_files_require_local_playlist">로컬 오디오 파일은 로컬 재생목록으로만 가져올 수 있습니다.</string>
     <string name="import_error_file_read_failed">재생목록 파일을 읽을 수 없습니다. 파일을 다시 선택하고 접근 권한을 허용하세요.</string>
-    <string name="startup_error_title">Metrolist 시작 오류</string>
+    <string name="startup_error_title">Donnify 시작 오류</string>
     <string name="lyrics_show_translations">번역 표시</string>
     <string name="artist_latest_release">최신 발매</string>
     <string name="top_tracks">인기 곡</string>
@@ -392,10 +392,10 @@
     <string name="top_period_past_year">지난 1년</string>
     <string name="onboarding_welcome_description">처음 듣기 전에 개인정보 보호 및 시스템 권한을 설정하세요.</string>
     <string name="onboarding_migration_title">v13 보관함을 찾았습니다</string>
-    <string name="onboarding_migration_description">독립형 Metrolist 데이터베이스를 찾았습니다. 재생목록, 기록, 좋아요 및 보관함 데이터를 이 버전으로 이전하세요. 이전이 실패해도 원본 데이터베이스를 복구할 수 있습니다.</string>
+    <string name="onboarding_migration_description">독립형 Donnify 데이터베이스를 찾았습니다. 재생목록, 기록, 좋아요 및 보관함 데이터를 이 버전으로 이전하세요. 이전이 실패해도 원본 데이터베이스를 복구할 수 있습니다.</string>
     <string name="onboarding_migration_complete_title">계정이 이전되었습니다</string>
     <string name="onboarding_migration_complete_description">이 버전의 Metrolist에서 계정, 재생목록, 기록, 좋아요 및 보관함 데이터를 사용할 준비가 되었습니다.</string>
-    <string name="onboarding_crash_reports_title">Metrolist 개선에 참여해 주세요</string>
+    <string name="onboarding_crash_reports_title">Donnify 개선에 참여해 주세요</string>
     <string name="onboarding_crash_reports_description">문제를 찾고 해결하는 데 도움이 되도록 Sentry를 통해 진단 정보를 선택적으로 공유하세요. 설정에서 언제든지 변경할 수 있습니다.</string>
     <string name="onboarding_notifications_title">알림 허용</string>
     <string name="onboarding_notifications_description">재생 및 다운로드 알림을 사용 설정하세요.</string>
@@ -414,7 +414,7 @@
     <string name="onboarding_settings_hint">오른쪽 상단 메뉴에서 설정을 열어 Metrolist를 맞춤 설정하세요.</string>
     <string name="onboarding_no_saved_accounts">연결된 계정을 찾을 수 없습니다.</string>
     <string name="onboarding_account_picture">%1$s의 프로필 사진</string>
-    <string name="onboarding_backup_picker_title">Metrolist 백업 복원</string>
+    <string name="onboarding_backup_picker_title">Donnify 백업 복원</string>
     <string name="onboarding_backup_picker_error">백업 선택기를 열 수 없습니다: %1$s</string>
     <string name="onboarding_backup_restore_failed">복원 실패: %1$s</string>
     <string name="new_badge">신규</string>
@@ -487,7 +487,7 @@
     <string name="settings_reset_download_folder_summary">다운로드한 노래에 기본 폴더 사용</string>
     <string name="settings_diagnostic_logs_summary">앱 진단 로그 읽기 및 복사</string>
     <string name="settings_log_directory_summary">파일 관리자에서 저장된 로그 파일 찾아보기</string>
-    <string name="settings_check_releases_summary">GitHub에서 새 Metrolist 버전 확인</string>
+    <string name="settings_check_releases_summary">GitHub에서 새 Donnify 버전 확인</string>
     <string name="settings_share_apk_summary">설치된 앱 패키지를 파일로 공유</string>
     <string name="settings_system_font_summary">운영체제에서 제공하는 글꼴 사용</string>
     <string name="settings_thumbnail_shape_summary">확장된 플레이어에서 아트워크 모양 선택</string>
@@ -551,7 +551,7 @@
     <string name="restore_error_unknown">추가 세부 정보가 없습니다.</string>
     <string name="system_equalizer_unavailable">시스템 이퀄라이저를 사용할 수 없습니다. 이 기기에서 재생을 시작하고 이퀄라이저 앱이 설치되어 있는지 확인하세요.</string>
     <string name="updates_installing_description">업데이트를 다운로드하고 설치하는 중</string>
-    <string name="updates_channel_description">새 Metrolist 버전 알림</string>
+    <string name="updates_channel_description">새 Donnify 버전 알림</string>
     <string name="playlist_imports_title">재생목록 가져오기</string>
     <string name="import_error_details_summary">%1$d곡을 불러오거나 매칭하지 못했습니다:</string>
     <string name="search_placeholder">음악 검색…</string>
@@ -810,7 +810,7 @@
     <string name="updates_notification_text">탭하여 업데이트 다운로드 및 설치</string>
     <string name="see_all">모두 보기</string>
     <string name="minimum_song_duration_desc">%1$d 초보다 짧은 노래 숨기기</string>
-    <string name="discord_button2_text_default">Metrolist 방문하기</string>
+    <string name="discord_button2_text_default">Donnify 방문하기</string>
     <string name="linear">선형</string>
     <string name="queue_select_hint">여러 개 선택: OK를 눌러 곡을 선택하세요. 오른쪽을 누르거나 OK를 길게 누르면 작업 메뉴가 열립니다.</string>
     <string name="lyrics_share_text">%1$s\n\n%2$s - %3$s\n%4$s</string>
@@ -829,7 +829,7 @@
     <string name="restore_hidden_item_title">다시 표시할까요?</string>
     <string name="updates_notifications">업데이트 알림</string>
     <string name="csv_first_row_header">첫 행을 머리글로 사용</string>
-    <string name="backup_picker_title">Metrolist 백업 복원</string>
+    <string name="backup_picker_title">Donnify 백업 복원</string>
     <plurals name="removed_songs_from_playlist">
         <item quantity="other">재생목록에서 노래 %1$d곡을 제거했습니다</item>
     </plurals>
@@ -948,7 +948,7 @@
     <string name="menu_pause">일시중지</string>
     <string name="updates_auto_check">자동으로 업데이트 확인</string>
     <string name="lastfm_invalid_credentials">사용자 이름 또는 비밀번호가 올바르지 않습니다. Last.fm 인증 정보를 확인하세요.</string>
-    <string name="desktop_tray_toggle_on_click_desc">트레이 아이콘을 왼쪽 클릭하면 Metrolist 창을 열거나 닫습니다</string>
+    <string name="desktop_tray_toggle_on_click_desc">트레이 아이콘을 왼쪽 클릭하면 Donnify 창을 열거나 닫습니다</string>
     <string name="update_downloading_manager">업데이트 관리자 다운로드 중</string>
     <string name="liked_songs_subtitle">내가 좋아하는 노래</string>
     <string name="calculating">계산 중…</string>
@@ -980,7 +980,7 @@
     <string name="export_as_format">“%1$s” 형식으로 내보내기</string>
     <string name="statistics_share">청취 통계 공유</string>
     <string name="recognition_no_match_message">이 노래를 인식하지 못했습니다.</string>
-    <string name="backup_restore_import_desc">Metrolist 백업을 복원합니다. 복원이 완료되면 앱이 다시 시작됩니다.</string>
+    <string name="backup_restore_import_desc">Donnify 백업을 복원합니다. 복원이 완료되면 앱이 다시 시작됩니다.</string>
     <string name="settings_localization">언어 및 지역</string>
     <string name="device_connect_unshareable_queue">이 대기열에는 로컬 파일이 있어 공유할 수 없습니다.</string>
     <string name="settings_history_playlists_desc">청취 기록으로 주간 및 월간 재생목록을 만듭니다. 자동으로 갱신되며 보관함에 표시됩니다.</string>
@@ -996,7 +996,7 @@
     <string name="settings_queue_description">대기열 복원, 셔플 및 자동 다운로드</string>
     <string name="blocked_songs_empty">차단한 노래 없음</string>
     <string name="music_video_type">뮤직비디오</string>
-    <string name="updates_version">Metrolist 버전</string>
+    <string name="updates_version">Donnify 버전</string>
     <string name="close_fullscreen_player">전체 화면 플레이어 닫기</string>
     <string name="shortcut_previous_track">이전 곡</string>
     <string name="seek_duration_description">화살표 키로 건너뛸 시간(초)</string>
@@ -1033,7 +1033,7 @@
     <string name="lyrics_provider_unison_description">크라우드소싱 소스로, YouTube ID 또는 메타데이터로 가사를 찾습니다. 단어 단위 동기화, 줄 단위 동기화 또는 일반 가사를 반환할 수 있습니다.</string>
     <string name="ai_translation_failed_key">AI 번역 실패: 키가 잘못되었거나 만료됨</string>
     <string name="listen_together_log_kicked_from_room">방에서 내보내짐</string>
-    <string name="settings_updates_available_description">새 Metrolist 업데이트가 있습니다</string>
+    <string name="settings_updates_available_description">새 Donnify 업데이트가 있습니다</string>
     <string name="appearance_slim_bottom_nav">얇은 하단 탐색 바</string>
     <string name="menu_increase_volume">음량 높이기</string>
     <string name="ai_translation_for_track">이 곡의 AI 번역</string>
@@ -1308,7 +1308,7 @@
     <string name="page_load_failed_with_error">페이지를 불러오지 못했습니다: %1$s</string>
     <string name="discord_error_denied">Discord에서 인증을 거부했습니다.</string>
     <string name="song_already_in_playlist">%1$s 노래는 이미 이 재생목록에 있습니다.</string>
-    <string name="tray_quit_metrolist">Metrolist 종료</string>
+    <string name="tray_quit_metrolist">Donnify 종료</string>
     <string name="appearance_mini_player">미니 플레이어</string>
     <string name="artwork">아트워크</string>
     <string name="device_connect_pair_same_account_message">%1$s 기기가 같은 계정을 사용합니다. 이 기기를 승인할까요?</string>
@@ -1317,7 +1317,7 @@
     <string name="artist_monthly_audience">월간 청취자</string>
     <string name="playback_error_unknown">알 수 없는 재생 오류입니다.</string>
     <string name="lyrics_romanization_larger_text_description">둘 다 표시할 때 가사와 로마자 표기 중 무엇을 더 크게 표시할지 선택합니다.</string>
-    <string name="equalizer_usage_warning">Metrolist 팀은 MetroEQ 사용에 대해 어떠한 책임도 지지 않습니다.</string>
+    <string name="equalizer_usage_warning">Donnify 팀은 MetroEQ 사용에 대해 어떠한 책임도 지지 않습니다.</string>
     <string name="duplicate_song">중복된 노래</string>
     <string name="no_track_playing">재생 중인 노래 없음</string>
     <string name="no_shortcuts_matching">%1$s에 해당하는 단축키 없음</string>
@@ -1335,13 +1335,13 @@
     <string name="settings_floating_search_description">스포트라이트 팝업에서 검색 열기</string>
     <string name="could_not_add_to_playlist">%1$s에 추가하지 못했습니다: %2$s</string>
     <string name="home_unavailable">홈을 불러올 수 없음</string>
-    <string name="desktop_tray_toggle_on_click_desc_mac">트레이 아이콘을 오른쪽 클릭하면 Metrolist 창을 열거나 닫습니다</string>
+    <string name="desktop_tray_toggle_on_click_desc_mac">트레이 아이콘을 오른쪽 클릭하면 Donnify 창을 열거나 닫습니다</string>
     <string name="blocked_artists_empty">차단한 아티스트 없음</string>
     <string name="device_connect_beta">베타</string>
     <string name="ai_test_connection">연결 테스트</string>
     <string name="listen_together_log_server_error">서버 오류</string>
     <string name="clearing_signin_session">완료되지 않은 로그인 세션을 지우는 중…</string>
-    <string name="menu_about_metrolist">Metrolist 정보</string>
+    <string name="menu_about_metrolist">Donnify 정보</string>
     <string name="song_cache_location_internal_desc">앱 저장공간 안에 숨겨짐</string>
     <string name="about_play_favorite_song">이 사람이 가장 좋아하는 노래를 재생할까요?</string>
     <string name="download_not_found">다운로드를 찾을 수 없음</string>
@@ -1499,7 +1499,7 @@
     <string name="playback_error_explicit_sign_in">이 선정적인 곡을 재생하려면 YouTube Music에 로그인하세요.</string>
     <string name="lyrics_editor_save_error">가사를 저장하지 못했습니다. 편집기를 나가기 전에 다시 시도하세요.</string>
     <string name="no_provider_results_found">제공업체 검색 결과 없음</string>
-    <string name="updates_available_title">Metrolist %1$s 업데이트 가능</string>
+    <string name="updates_available_title">Donnify %1$s 업데이트 가능</string>
     <string name="history_playlist_monthly">월간 많이 들은 노래</string>
     <string name="device_connect_default_device_description">선택한 페어링 기기가 연결되면 그 기기에서 재생을 시작합니다. 기본 기기를 해제하려면 없음을 선택하세요.</string>
     <string name="import_deezer_selected_count">%1$d개 선택됨</string>
@@ -1590,7 +1590,7 @@
     <string name="listen_together_entry_subtitle">친구와 실시간으로 음악을 들어 보세요.</string>
     <string name="statistics_choose_dates">날짜 선택</string>
     <string name="new_releases">최신 발매</string>
-    <string name="updates_notification_title">Metrolist %1$s 준비 완료</string>
+    <string name="updates_notification_title">Donnify %1$s 준비 완료</string>
     <string name="csv_mapping_title">CSV 열 매핑</string>
     <string name="block_screenshots">스크린샷 차단</string>
     <string name="reconnect">다시 연결</string>
@@ -1696,7 +1696,7 @@
     <string name="scrobble_tap_to_disconnect">탭하여 연결 해제</string>
     <string name="credits_windows_developer">Windows 개발자</string>
     <string name="make_available_offline">오프라인 재생용으로 저장</string>
-    <string name="settings_about_title">Metrolist 정보</string>
+    <string name="settings_about_title">Donnify 정보</string>
     <string name="lyrics_curated_by">(제출: %1$s)</string>
     <string name="queue_move">이동</string>
     <string name="device_connect_available">연결 가능</string>
@@ -2010,7 +2010,7 @@
     <string name="ai_setup_response_hint">모델이 쓸 수 있는 번역을 반환하지 않았습니다. 다시 시도하거나 다른 무료 모델을 선택하세요.</string>
     <string name="prefer_word_synced_lyrics">단어 단위 동기화 가사 우선</string>
     <string name="app_version">앱 버전</string>
-    <string name="updates_release_notes_title">Metrolist %1$s의 새로운 기능</string>
+    <string name="updates_release_notes_title">Donnify %1$s의 새로운 기능</string>
     <string name="downloads_empty_hint">오프라인으로 들으려고 저장한 노래가 다운로드되는 동안 여기에 표시됩니다.</string>
     <string name="discord_status_authorizing">인증하는 중…</string>
     <string name="playback_error_unknown_resolution">스트림을 가져오는 중 알 수 없는 오류가 발생했습니다.</string>
@@ -2063,7 +2063,7 @@
         <item quantity="other">아티스트 %1$d명 차단됨</item>
     </plurals>
     <string name="lyrics_capability_line_syllable">줄 단위, 음절 단위</string>
-    <string name="updates_status_current">업데이트 완료: Metrolist %1$s</string>
+    <string name="updates_status_current">업데이트 완료: Donnify %1$s</string>
     <string name="song_liked">이 노래에 좋아요를 표시했습니다</string>
     <string name="suggest_track">곡 제안하기</string>
     <string name="uploading_action">업로드 중</string>
@@ -2161,7 +2161,7 @@
     <string name="removed_from_library">보관함에서 삭제됨</string>
     <string name="top_playlist_subtitle">재생 기록 기반</string>
     <string name="listen_together_host_action">방 열기</string>
-    <string name="restore_backup_desc">Android 또는 데스크톱 Metrolist 백업을 가져오고 다시 시작</string>
+    <string name="restore_backup_desc">Android 또는 데스크톱 Donnify 백업을 가져오고 다시 시작</string>
     <string name="spotify_login_waiting">Spotify 로그인 기다리는 중…</string>
     <string name="no_episode_description">이 에피소드에 대한 설명이 없습니다.</string>
     <string name="album_order_original">앨범 순서</string>
@@ -2272,7 +2272,7 @@
     <string name="chip_content_description">%1$s, 칩</string>
     <string name="video_id">동영상 ID</string>
     <string name="privacy_diagnostics">진단</string>
-    <string name="credits_creator">Metrolist 제작자</string>
+    <string name="credits_creator">Donnify 제작자</string>
     <string name="theme_mode">테마 모드</string>
     <string name="collection_sort_newest">최신순</string>
     <string name="playlist_removed_from_youtube">이 재생목록은 YouTube Music에서 더 이상 사용할 수 없어 보관함에서 삭제되었습니다. 다운로드한 노래는 계속 들을 수 있습니다.</string>
@@ -2305,7 +2305,7 @@
     <string name="switch_youtube_channel">YouTube 채널 전환</string>
     <string name="android_auto_pinned_playlists_count">고정됨: %2$d개 중 %1$d개</string>
     <string name="done">완료</string>
-    <string name="create_backup_dialog_title">Metrolist 백업 만들기</string>
+    <string name="create_backup_dialog_title">Donnify 백업 만들기</string>
     <string name="menu_back">뒤로</string>
     <string name="spotify_session_read_failed">Spotify 세션을 읽지 못했습니다.</string>
     <string name="unknown_artist">알 수 없는 아티스트</string>
@@ -2388,7 +2388,7 @@
     <plurals name="seconds">
         <item quantity="other">%1$d 초</item>
     </plurals>
-    <string name="tap_to_play">탭하여 Metrolist 열기</string>
+    <string name="tap_to_play">탭하여 Donnify 열기</string>
     <string name="create_room">방 만들기</string>
     <string name="skip_silence_instant_desc">무음이 2 초 이어지면 최대 15 초 앞으로 건너뜁니다. 조용한 소리도 건너뛸 수 있습니다.</string>
     <string name="together">같이 듣기</string>
@@ -2530,12 +2530,12 @@
     <string name="sleep_timer_fade_out_enabled">마지막 1분 동안 소리가 점점 작아집니다</string>
     <string name="external_activity_unavailable">이 작업을 열 수 있는 앱이 없거나 접근이 거부되었습니다.</string>
     <string name="classic_recommendations">이전 방식 추천</string>
-    <string name="classic_recommendations_desc">내 청취 기록으로 빠른 선곡을 만들고, 내 YouTube 다음 곡을 Metrolist 13처럼 순서대로 재생합니다</string>
-    <string name="classic_recommendations_desc_desktop">내 YouTube 다음 곡을 Metrolist 13처럼 순서대로 재생합니다</string>
+    <string name="classic_recommendations_desc">내 청취 기록으로 빠른 선곡을 만들고, 내 YouTube 다음 곡을 Donnify 13처럼 순서대로 재생합니다</string>
+    <string name="classic_recommendations_desc_desktop">내 YouTube 다음 곡을 Donnify 13처럼 순서대로 재생합니다</string>
     <string name="clearing_search_history">검색 기록 지우는 중…</string>
     <string name="credits_desktop_lead">데스크톱 수석 개발자</string>
     <string name="support_prompt_title">앱이 마음에 드시나요?</string>
-    <string name="support_prompt_message">개발자들을 후원해 Metrolist 개발을 응원해 주세요. 후원할 개발자를 탭하면 후원 페이지가 열립니다.</string>
+    <string name="support_prompt_message">개발자들을 후원해 Donnify 개발을 응원해 주세요. 후원할 개발자를 탭하면 후원 페이지가 열립니다.</string>
     <string name="support_prompt_never_show">다시 표시 안 함</string>
     <string name="discord_browsing">둘러보는 중</string>
     <string name="devtools_playback_log_title">앱 이벤트 로그</string>
@@ -2612,7 +2612,7 @@
     <string name="updates_install_prompt_notification_title">업데이트 설치 준비 완료</string>
     <string name="updates_install_prompt_notification_text">탭하여 Android 업데이트 확인 창에서 확인하세요</string>
     <string name="updates_install_failed_title">업데이트를 설치하지 못했습니다</string>
-    <string name="updates_install_failed_notification_title">Metrolist 업데이트 실패</string>
+    <string name="updates_install_failed_notification_title">Donnify 업데이트 실패</string>
     <string name="updates_install_failed_notification_text">탭하여 업데이트 세부 정보를 보고 다시 시도하세요</string>
     <string name="updates_install_status_blocked">시스템 또는 기기 보안 설정이 설치를 차단했습니다.</string>
     <string name="updates_install_status_conflict">다운로드한 패키지가 현재 설치된 앱과 충돌합니다.</string>
@@ -2675,7 +2675,7 @@
     <string name="discord_preview_edit_hint">미리보기에서 줄을 탭하여 편집하세요</string>
     <string name="discord_time_left">%1$s 남음</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
-    <string name="wrapped">Metrolist Wrapped</string>
+    <string name="wrapped">Donnify Wrapped</string>
     <string name="wrapped_short">Wrapped</string>
     <string name="wrapped_cover_heading">재생을 누른 한 해.</string>
     <string name="wrapped_time_heading">잘 보낸 시간</string>
@@ -2714,7 +2714,7 @@
     <string name="car_lights_enable">차량 조명 사용</string>
     <string name="car_lights_enable_description">블루투스로 차량 조명에 테마 색상 전송</string>
     <string name="car_lights_auto_connect">자동 연결</string>
-    <string name="car_lights_auto_connect_description">Metrolist 실행 중 범위 안의 저장된 조명에 연결</string>
+    <string name="car_lights_auto_connect_description">Donnify 실행 중 범위 안의 저장된 조명에 연결</string>
     <string name="car_lights_auto_connect_description_legacy">Metrolist가 열려 있거나 재생 중일 때 연결합니다. Android 10 및 11은 백그라운드 검색을 제한합니다.</string>
     <string name="car_lights_zone_all">조명 색상</string>
     <string name="car_lights_status">상태</string>
@@ -2810,7 +2810,7 @@
     <string name="device_connect_server_port_hint">1024에서 65535 사이의 값을 입력하세요. 자동으로 선택하려면 0을 입력하세요.</string>
     <string name="device_connect_server_port_auto">자동(무작위)</string>
     <string name="device_connect_server_port_auto_active">자동(%1$d)</string>
-    <string name="token_login_guide">1. 로그인한 기기에서 Metrolist 계정 메뉴를 열고 %1$s 항목을 선택하세요. %2$s 옵션을 켜고 토큰 전체를 복사하세요.\n2. 이 기기에서 %2$s 옵션을 켜고 입력란의 텍스트를 모두 내 토큰으로 바꾼 다음 %3$s 항목을 선택하세요.\n\n인증에 실패하면 인터넷 연결을 확인하고 토큰 전체를 복사했는지 확인하세요. 여전히 로그인되지 않으면 계정 메뉴에서 %4$s 항목을 선택하세요.\n\n내 토큰을 가진 사람은 누구나 내 계정에 접근할 수 있습니다.</string>
+    <string name="token_login_guide">1. 로그인한 기기에서 Donnify 계정 메뉴를 열고 %1$s 항목을 선택하세요. %2$s 옵션을 켜고 토큰 전체를 복사하세요.\n2. 이 기기에서 %2$s 옵션을 켜고 입력란의 텍스트를 모두 내 토큰으로 바꾼 다음 %3$s 항목을 선택하세요.\n\n인증에 실패하면 인터넷 연결을 확인하고 토큰 전체를 복사했는지 확인하세요. 여전히 로그인되지 않으면 계정 메뉴에서 %4$s 항목을 선택하세요.\n\n내 토큰을 가진 사람은 누구나 내 계정에 접근할 수 있습니다.</string>
     <string name="artist_metadata_pair">%1$s • %2$s</string>
     <string name="replace_system_previous_with_like">이전 버튼을 좋아요 버튼으로 교체</string>
     <string name="replace_system_previous_with_like_desc">Android 기본 미디어 컨트롤에 좋아요 버튼을 표시합니다. 이전 버튼은 추가 작업으로 이동하며 일부 기기에서는 숨겨질 수 있습니다.</string>

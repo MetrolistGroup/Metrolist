@@ -251,7 +251,7 @@
     <string name="open_github_profile">Avaa GitHub-profiili</string>
     <string name="sponsor_developer">Sponsoroi kehittäjää</string>
     <string name="credits_license_name">Lisenssi</string>
-    <string name="credits_license_desc">Metrolist on GPL-3.0-lisenssin alainen</string>
+    <string name="credits_license_desc">Donnify on GPL-3.0-lisenssin alainen</string>
     <string name="devmode_already_active" translatable="true">Kehittäjätila on jo käytössä</string>
     <string name="discord_enable_rich_presence">Discord Rich Presence</string>
     <string name="discord_listen_to_metrolist">Kuuntele Metrolistillä</string>
@@ -264,7 +264,7 @@
     <string name="discord_status_not_initialized">Ei alustettu</string>
     <string name="discord_status_authorized">Valtuutettu</string>
     <string name="discord_error_denied">Discord eväsi valtuutuksen.</string>
-    <string name="discord_error_connection_failed">Discordiin yhdistäminen epäonnistui. Metrolist yrittää automaattisesti uudelleen.</string>
+    <string name="discord_error_connection_failed">Discordiin yhdistäminen epäonnistui. Donnify yrittää automaattisesti uudelleen.</string>
     <string name="discord_error_no_browser">Discord-valtuutuksen avaamiseen sopivaa sovellusta ei löytynyt.</string>
     <string name="discord_error_token_exchange_failed">Tokenin vaihto epäonnistui. Yritä uudelleen.</string>
     <string name="discord_error_token_refresh_failed">Tokenin päivitys epäonnistui. Kirjaudu uudelleen sisään.</string>
@@ -320,7 +320,7 @@
     <string name="app_icon_original">Alkuperäinen</string>
     <string name="app_icon_static">Static (Staattinen)</string>
     <string name="app_font_choose">Valitse fonttitiedosto</string>
-    <string name="app_font_picker_desc">Valitse TTF- tai OTF-tiedosto. Metrolist kopioi sen omaan sovellustallennustilaansa.</string>
+    <string name="app_font_picker_desc">Valitse TTF- tai OTF-tiedosto. Donnify kopioi sen omaan sovellustallennustilaansa.</string>
     <string name="app_font_system">Järjestelmän oletus</string>
     <string name="app_font_applied">Käytössä: %1$s</string>
     <string name="app_font_invalid">Fonttia ei voi käyttää. Valitse kelvollinen TTF- tai OTF-tiedosto, jonka koko on alle 20 Mt.</string>
@@ -489,7 +489,7 @@
     <string name="listenbrainz_now_playing_description">Näytä kuuntelussa oleva kappale ListenBrainzissa</string>
     <string name="listenbrainz_connect_title">Yhdistä ListenBrainz</string>
     <string name="listenbrainz_user_token">Käyttäjätoken</string>
-    <string name="restore_database_incompatible">Tämä varmuuskopio käyttää tietokantaversiota %1$d, mutta nykyinen sovellus ei tue uudempia versioita kuin %2$d. Päivitä Metrolist ja yritä uudelleen.</string>
+    <string name="restore_database_incompatible">Tämä varmuuskopio käyttää tietokantaversiota %1$d, mutta nykyinen sovellus ei tue uudempia versioita kuin %2$d. Päivitä Donnify ja yritä uudelleen.</string>
     <string name="restore_failed_detail">Varmuuskopion tuonti epäonnistui vaiheessa %1$s.\n\nSyy: %2$s</string>
     <string name="restore_error_unknown">Lisätietoja ei ole saatavilla.</string>
     <string name="restore_stage_reading_backup">Luetaan varmuuskopiotiedostoa</string>
@@ -557,7 +557,7 @@
     <string name="updates_title">Sovelluspäivitykset</string>
     <string name="updates_check">Hae päivityksiä</string>
     <string name="updates_checking">Haetaan päivityksiä…</string>
-    <string name="updates_no_updates">Metrolist on ajan tasalla</string>
+    <string name="updates_no_updates">Donnify on ajan tasalla</string>
     <string name="updates_error">Päivitysten hakeminen epäonnistui</string>
     <string name="updates_status_current">Päivitetty Metrolistin versioon %1$s</string>
     <string name="updates_auto_check">Hae päivityksiä automaattisesti</string>
@@ -571,13 +571,13 @@
     <string name="updates_changelog">Muutosloki</string>
     <string name="updates_install">Asenna</string>
     <string name="updates_retry">Yritä uudelleen</string>
-    <string name="updates_available_title">Metrolist %1$s on saatavilla</string>
+    <string name="updates_available_title">Donnify %1$s on saatavilla</string>
     <string name="updates_available_message">Lataa päivitys ja siirry Androidin asennusohjelmaan napauttamalla Päivitä.</string>
     <string name="updates_changelog_preview">Uutuudet</string>
     <string name="updates_pending_parenthetical">(päivitys odottamassa)</string>
     <string name="update_pending">Päivitys odottamassa</string>
     <string name="updates_action">Päivitä</string>
-    <string name="updates_notification_title">Metrolist %1$s on valmiina</string>
+    <string name="updates_notification_title">Donnify %1$s on valmiina</string>
     <string name="updates_notification_text">Klikkaa ladataksesi ja asentaaksesi päivityksen</string>
     <string name="updates_channel_name">Sovelluspäivitykset</string>
     <string name="updates_channel_description">Ilmoituksia Metrolistin uusista versioista</string>
@@ -1553,7 +1553,7 @@
     <string name="backup_created">Varmuuskopio luotu</string>
     <string name="backup_failed">Varmuuskopio epäonnistui: %1$s</string>
     <string name="could_not_open_file_picker">Tiedostoselaimen avaaminen epäonnistui: %1$s</string>
-    <string name="restore_replaces_data">Tämä korvaa nykyiset asetuksesi, kirjautumistietosi, tilisi ja kirjastosi tiedot. Metrolist käynnistyy automaattisesti uudelleen.</string>
+    <string name="restore_replaces_data">Tämä korvaa nykyiset asetuksesi, kirjautumistietosi, tilisi ja kirjastosi tiedot. Donnify käynnistyy automaattisesti uudelleen.</string>
     <string name="create_backup_countdown">Luo varmuuskopio (%1$d)</string>
     <string name="listen_together_how_it_works">Kuinka se toimii</string>
     <string name="listen_together_how_it_works_body">Kuuntele musiikkia samassa tahdissa kavereidesi kanssa. Ylläpitäjä ohjaa toistoa, ja vieraiden toisto pysyy mukana automaattisesti.</string>
@@ -1615,7 +1615,7 @@
     <string name="tray_show_window">Näytä ikkuna</string>
     <string name="tray_show_miniplayer">Näytä minisoitin</string>
     <string name="tray_settings">Asetukset</string>
-    <string name="tray_quit_metrolist">Sulje Metrolist</string>
+    <string name="tray_quit_metrolist">Sulje Donnify</string>
     <string name="sign_in_discord">Kirjaudu sisään Discordiin</string>
     <string name="discord_sign_in_unavailable">Discord-kirjautuminen ei ole saatavilla</string>
     <string name="sign_in_youtube_music">Kirjaudu sisään YouTube Musiciin</string>
@@ -2016,9 +2016,9 @@
     <string name="updates_notification_settings">Androidin ilmoitusasetukset</string>
     <string name="widget_recognizer_open_result">Avaa tunnistettu kappale</string>
     <string name="statistics_load_failed">Tilastojen päivitys epäonnistui. Yritä uudelleen.</string>
-    <string name="desktop_platform_unsupported">Metrolist ei tue tätä käyttöjärjestelmää. Käytä Windows 10:tä tai uudempaa, macOS:ää tai jotain muuta Linux-distroa kuin Omarchy.</string>
+    <string name="desktop_platform_unsupported">Donnify ei tue tätä käyttöjärjestelmää. Käytä Windows 10:tä tai uudempaa, macOS:ää tai jotain muuta Linux-distroa kuin Omarchy.</string>
     <string name="shortcut_toggle_expanded">Näytä tai piilota laajennettu soitin</string>
-    <string name="desktop_display_unavailable">Metrolist ei saanut yhteyttä tämän istunnon X-näyttöön. Käynnistä se työpöytäistunnosta, jossa DISPLAY on asetettu.</string>
+    <string name="desktop_display_unavailable">Donnify ei saanut yhteyttä tämän istunnon X-näyttöön. Käynnistä se työpöytäistunnosta, jossa DISPLAY on asetettu.</string>
     <string name="webkit_install_hint">Sisäänrakennettu kirjautuminen vaatii WebKitGTK 4.1:n (%1$s). Asenna se järjestelmäsi paketinhallinnalla.</string>
     <string name="webkit_install_command">Asenna komennolla:\n%1$s</string>
     <string name="webkit_appimage_hint">Myös AppImage-versiot käyttävät kirjautumiseen järjestelmän WebKitGTK-kirjastoja.</string>
@@ -2045,7 +2045,7 @@
     <string name="queue_youtube_history_paused_desc">Ota kuunteluhistoria taas käyttöön, jotta offline-kuuntelut tallennetaan jonoon</string>
     <string name="search_online_failed">Verkkohaku epäonnistui. Tarkista yhteys ja yritä uudelleen.</string>
     <string name="search_load_more_failed">Lisää tuloksia ei voitu ladata.</string>
-    <string name="discord_error_gateway_configuration">Discord hylkäsi yhteysasetukset. Päivitä Metrolist ennen uutta yritystä.</string>
+    <string name="discord_error_gateway_configuration">Discord hylkäsi yhteysasetukset. Päivitä Donnify ennen uutta yritystä.</string>
     <string name="discord_preview_buttons_adjusted">Discord lyhentää pitkiä painiketekstejä ja jättää pois painikkeet, joiden linkit ovat liian pitkiä. Tämä esikatselu näyttää lähetettävät painikkeet.</string>
     <string name="discord_presence_status_warning">Kun Rich Presence on käytössä, se lähettää Discordiin Paikalla-tilan. Se voi ohittaa Näkymätön- tai Älä häiritse -tilan myös toiston pysähtyessä.</string>
     <string name="discord_refresh_queued">Läsnäolotietojen päivitys lisätty jonoon.</string>
@@ -2300,7 +2300,7 @@
     <string name="auto_playlist_downloaded_subtitle">Offline-kappaleet</string>
     <string name="could_not_load_info">Artistin tietojen lataaminen epäonnistui</string>
     <string name="device_connect_direct_address">IP-osoite ja portti</string>
-    <string name="desktop_minimize_to_tray_desc">Kun suljet ikkunan, Metrolist pienenee ilmoitusalueelle</string>
+    <string name="desktop_minimize_to_tray_desc">Kun suljet ikkunan, Donnify pienenee ilmoitusalueelle</string>
     <string name="learn_more">Lisätietoja</string>
     <string name="artist_photo_view_on_lastfm">Näytä Last.fm-palvelussa</string>
     <string name="desktop_tray_toggle_on_click_desc">Avaa tai sulje Metrolistin ikkuna napsauttamalla ilmoitusalueen kuvaketta hiiren vasemmalla painikkeella</string>
@@ -2405,11 +2405,11 @@
     <string name="recognize">Tunnista</string>
     <string name="ai_setup_browser_failed">Selaimen avaaminen epäonnistui. Yritä uudelleen.</string>
     <string name="ai_setup_verify_description">Kun valitset Valmis, valitsemallesi maksuttomalle mallille lähetetään lyhyt näyte. Käännös otetaan käyttöön vasta, kun testi onnistuu.</string>
-    <string name="account_keyring_required">Metrolist tarvitsee pääsyn järjestelmän avainnippuun tilisi palauttamista varten. Avaa avainnipun lukitus. Metrolist yrittää automaattisesti uudelleen.</string>
+    <string name="account_keyring_required">Donnify tarvitsee pääsyn järjestelmän avainnippuun tilisi palauttamista varten. Avaa avainnipun lukitus. Donnify yrittää automaattisesti uudelleen.</string>
     <string name="lyrics_editor_import">Tuo tai liitä JSON- tai LRC-muodossa</string>
     <string name="settings_cast_title">Striimaus</string>
     <string name="no_bio_title">Esittelyä ei ole saatavilla</string>
-    <string name="account_linux_keyring_required">Metrolist tarvitsee järjestelmän avainnipun tilisi palauttamista varten. Asenna libsecret-tools tai jakelusi paketti, joka sisältää komennon secret-tool. Varmista, että avainnippu on käynnissä ja sen lukitus on avattu. Metrolist yrittää automaattisesti uudelleen.</string>
+    <string name="account_linux_keyring_required">Donnify tarvitsee järjestelmän avainnipun tilisi palauttamista varten. Asenna libsecret-tools tai jakelusi paketti, joka sisältää komennon secret-tool. Varmista, että avainnippu on käynnissä ja sen lukitus on avattu. Donnify yrittää automaattisesti uudelleen.</string>
     <string name="statistics_choose_dates">Valitse päivämäärät</string>
     <string name="reconnect">Yhdistä uudelleen</string>
     <string name="ai_translation_failed_daily">Maksuttomien käännösten päiväkohtainen raja tuli vastaan. Yritä huomenna uudelleen tai lisää saldoa OpenRouteriin.</string>
@@ -2472,7 +2472,7 @@
     <string name="window_title_now_playing">%1$s • %2$s</string>
     <string name="play_oldest_first">Aloita vanhimmasta</string>
     <string name="updates_share_apk">Jaa sovelluksen APK</string>
-    <string name="desktop_omarchy_unsupported">Metrolist ei toimi Omarchyssa. Käytä toista Linux-jakelua, Windows 10:tä tai uudempaa Windows-versiota tai macOS:ää.</string>
+    <string name="desktop_omarchy_unsupported">Donnify ei toimi Omarchyssa. Käytä toista Linux-jakelua, Windows 10:tä tai uudempaa Windows-versiota tai macOS:ää.</string>
     <string name="ai_setup_rate_hint">Odota ja yritä uudelleen tai valitse toinen maksuton malli. OpenRouter rajoittaa maksuttomien pyyntöjen määrää minuutissa ja päivässä. Mallin vaihtaminen ei välttämättä auta, jos raja on tilikohtainen.</string>
     <string name="login">Kirjaudu sisään</string>
     <string name="listen_together_suggestion_auto_approved">Kappale-ehdotus hyväksyttiin automaattisesti</string>
@@ -2555,7 +2555,7 @@
     <string name="automatic_backup_daily">Päivittäin</string>
     <string name="automatic_backup_weekly">Viikoittain</string>
     <string name="automatic_backup_monthly">Kuukausittain</string>
-    <string name="automatic_backup_location">Varmuuskopiot säilyvät tällä laitteella. Mobiilikäyttöjärjestelmät voivat lykätä varmuuskopiointia. Tietokoneella varmuuskopiot luodaan, kun Metrolist on auki.</string>
+    <string name="automatic_backup_location">Varmuuskopiot säilyvät tällä laitteella. Mobiilikäyttöjärjestelmät voivat lykätä varmuuskopiointia. Tietokoneella varmuuskopiot luodaan, kun Donnify on auki.</string>
     <string name="automatic_backup_restore">Palauta automaattinen varmuuskopio</string>
     <string name="automatic_backup_restore_empty">Automaattisia varmuuskopioita ei ole.</string>
     <string name="automatic_backup_restore_desc">Valitse palautettava automaattinen varmuuskopio.</string>
@@ -2573,8 +2573,8 @@
     <string name="widget_track_description">%1$s, %2$s</string>
     <string name="widget_play_item">Toista %1$s</string>
     <string name="classic_recommendations">Perinteiset suositukset</string>
-    <string name="classic_recommendations_desc">Kokoa pikalista omasta kuunteluhistoriastasi ja toista YouTuben sinulle ehdottamat seuraavat kappaleet järjestyksessä Metrolist 13:n tapaan</string>
-    <string name="classic_recommendations_desc_desktop">Toista YouTuben sinulle ehdottamat seuraavat kappaleet järjestyksessä Metrolist 13:n tapaan</string>
+    <string name="classic_recommendations_desc">Kokoa pikalista omasta kuunteluhistoriastasi ja toista YouTuben sinulle ehdottamat seuraavat kappaleet järjestyksessä Donnify 13:n tapaan</string>
+    <string name="classic_recommendations_desc_desktop">Toista YouTuben sinulle ehdottamat seuraavat kappaleet järjestyksessä Donnify 13:n tapaan</string>
     <string name="clearing_search_history">Poistetaan hakuhistoriaa…</string>
     <string name="devtools_playback_log_title">Sovelluksen tapahtumaloki</string>
     <string name="recently_played">Äskettäin kuunneltu</string>
@@ -2625,7 +2625,7 @@
     <string name="appearance_swipe_song_gesture_queue_description">Pyyhkäise kappaletta aloitusreunaa kohti poistaaksesi sen jonosta myös lukittuna</string>
     <string name="hide_playlist_recommendations">Piilota soittolistojen suositukset</string>
     <string name="hide_playlist_recommendations_desc">Piilota soittolistojen pohjalla olevat suositellut kappaleet</string>
-    <string name="webview_runtime_unavailable">Upotettua selainta ei kyetty käynnistämään. Asenna tai korjaa Microsoft Edge WebView2 Runtime ja käynnistä sitten Metrolist uudelleen.</string>
+    <string name="webview_runtime_unavailable">Upotettua selainta ei kyetty käynnistämään. Asenna tai korjaa Microsoft Edge WebView2 Runtime ja käynnistä sitten Donnify uudelleen.</string>
     <string name="application_failure_log_raw_empty">Tapahtumia ei vielä ole tallennettu.</string>
     <string name="clipboard_copy_failed">Leikepöydälle kopioiminen epäonnistui</string>
     <string name="playlist_cover_local">Vain Metrolistissä</string>
@@ -2715,7 +2715,7 @@
     <string name="monochrome_player_controls_description">Käytä teemavärien sijaan tummassa tilassa valkoisia ja vaaleassa tilassa mustia painikkeita</string>
     <string name="player_actions_at_bottom">Soittimen toiminnot alareunassa</string>
     <string name="player_actions_at_bottom_description">Siirrä pienennys-, striimaus- ja videopainikkeet alareunaan peukalon ulottuville</string>
-    <string name="updates_installing_prompt_description">Vahvista päivitys, jos järjestelmä pyytää sitä. Metrolist sulkeutuu hetkeksi, kun Android asentaa päivityksen.</string>
+    <string name="updates_installing_prompt_description">Vahvista päivitys, jos järjestelmä pyytää sitä. Donnify sulkeutuu hetkeksi, kun Android asentaa päivityksen.</string>
     <string name="updates_install_prompt_notification_title">Päivitys on valmis asennettavaksi</string>
     <string name="updates_install_prompt_notification_text">Napauta ja vahvista päivitys Androidin kehotteessa</string>
     <string name="updates_install_failed_title">Päivityksen asennus epäonnistui</string>
@@ -2744,8 +2744,8 @@
     <string name="replace_system_previous_with_like">Korvaa Edellinen-painike Tykkää-painikkeella</string>
     <string name="replace_system_previous_with_like_desc">Näytä Tykkää-painike Androidin ensisijaisissa mediaohjaimissa. Edellinen-painike siirtyy lisätoimintoihin, joissa se voi jäädä piiloon joillakin laitteilla.</string>
     <string name="cast_add_device_url">Lisää laite URL-osoitteella</string>
-    <string name="cast_keep_app_open">Pidä Metrolist auki, jotta striimaus ei keskeydy.</string>
-    <string name="cast_background_expired">Striimaus taustalla päättyi. Muodosta yhteys uudelleen ja pidä Metrolist auki.</string>
+    <string name="cast_keep_app_open">Pidä Donnify auki, jotta striimaus ei keskeydy.</string>
+    <string name="cast_background_expired">Striimaus taustalla päättyi. Muodosta yhteys uudelleen ja pidä Donnify auki.</string>
     <string name="cast_listen_together_active">Poistu Listen Together -huoneesta ennen striimausta.</string>
     <string name="cast_device_description_url">Laitekuvauksen URL-osoite</string>
     <string name="cast_device_description_url_hint">Käytä toistolaitteen laitekuvauksen HTTP-osoitetta, jossa on laitteen yksityinen IPv4-osoite. Verkkonimiä ei tueta.</string>
@@ -2810,7 +2810,7 @@
     <string name="discord_preview_edit_hint">Muokkaa riviä napauttamalla sitä esikatselussa</string>
     <string name="discord_time_left">%1$s jäljellä</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
-    <string name="wrapped">Metrolist Wrapped</string>
+    <string name="wrapped">Donnify Wrapped</string>
     <string name="wrapped_short">Wrapped</string>
     <string name="wrapped_cover_heading">Painoit toistopainiketta.</string>
     <string name="wrapped_time_heading">Hyvin käytettyä aikaa</string>
@@ -2849,8 +2849,8 @@
     <string name="car_lights_enable">Ota auton valot käyttöön</string>
     <string name="car_lights_enable_description">Lähetä teemavärit auton valoihin Bluetoothin kautta</string>
     <string name="car_lights_auto_connect">Yhdistä automaattisesti</string>
-    <string name="car_lights_auto_connect_description">Yhdistä kantaman sisällä oleviin tallennettuihin valoihin, kun Metrolist on käynnissä</string>
-    <string name="car_lights_auto_connect_description_legacy">Yhdistä, kun Metrolist on auki tai toistaa musiikkia. Android 10 ja 11 rajoittavat laitehakua taustalla.</string>
+    <string name="car_lights_auto_connect_description">Yhdistä kantaman sisällä oleviin tallennettuihin valoihin, kun Donnify on käynnissä</string>
+    <string name="car_lights_auto_connect_description_legacy">Yhdistä, kun Donnify on auki tai toistaa musiikkia. Android 10 ja 11 rajoittavat laitehakua taustalla.</string>
     <string name="car_lights_zone_all">Valon väri</string>
     <string name="car_lights_status">Tila</string>
     <string name="car_lights_status_off">Ei yhteyttä</string>
@@ -2885,5 +2885,5 @@
     <string name="car_lights_vivid_description">Lisää vaaleiden teemavärien kylläisyyttä LED-valoissa</string>
     <string name="car_lights_send_now">Lähetä värit nyt</string>
     <string name="car_lights_send_now_description">Lähetä nykyiset teemavärit uudelleen</string>
-    <string name="linux_audio_legacy_fallback">Metrolist käyttää Linuxissa äänentoistoon PipeWirea. PipeWire ei ole käytettävissä, joten toisto käyttää vanhaa äänilähtöä. PulseAudion käyttäjät voivat jatkaa kuuntelua tai siirtyä PipeWireen.</string>
+    <string name="linux_audio_legacy_fallback">Donnify käyttää Linuxissa äänentoistoon PipeWirea. PipeWire ei ole käytettävissä, joten toisto käyttää vanhaa äänilähtöä. PulseAudion käyttäjät voivat jatkaa kuuntelua tai siirtyä PipeWireen.</string>
 </resources>

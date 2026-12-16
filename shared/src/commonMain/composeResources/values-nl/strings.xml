@@ -239,7 +239,7 @@
     <string name="about">Over</string>
     <string name="credits_android_lead">Hoofdontwikkelaar van de Android-versie</string>
     <string name="credits_desktop_lead">Hoofdontwikkelaar van de desktopversie</string>
-    <string name="credits_creator">Maker van Metrolist</string>
+    <string name="credits_creator">Maker van Donnify</string>
     <string name="credits_android_developer">Android-ontwikkelaar</string>
     <string name="credits_desktop_developer">Desktopontwikkelaar</string>
     <string name="credits_macos_developer">macOS-ontwikkelaar</string>
@@ -251,20 +251,20 @@
     <string name="open_github_profile">GitHub-profiel openen</string>
     <string name="sponsor_developer">Sponsor ontwikkelaar</string>
     <string name="credits_license_name">Licentie</string>
-    <string name="credits_license_desc">Metrolist valt onder de GPL-3.0-licentie.</string>
+    <string name="credits_license_desc">Donnify valt onder de GPL-3.0-licentie.</string>
     <string name="devmode_already_active" translatable="true">Ontwikkelaarsmodus is al actief</string>
     <string name="discord_enable_rich_presence">Discord Rich Presence</string>
-    <string name="discord_listen_to_metrolist">Luister naar Metrolist</string>
+    <string name="discord_listen_to_metrolist">Luister naar Donnify</string>
     <string name="discord_login_description">Koppel je Discord-account</string>
     <string name="discord_rich_presence">Rich presence</string>
     <string name="discord_state">Status</string>
     <string name="discord_button1_text_default">Luister op YouTube Music</string>
-    <string name="discord_button2_text_default">Bezoek Metrolist</string>
+    <string name="discord_button2_text_default">Bezoek Donnify</string>
     <string name="discord_status_authorizing">Goedkeuren…</string>
     <string name="discord_status_not_initialized">Niet geïnitialiseerd</string>
     <string name="discord_status_authorized">Goedgekeurd</string>
     <string name="discord_error_denied">Discord heeft de autorisatie geweigerd.</string>
-    <string name="discord_error_connection_failed">Kan geen verbinding maken met Discord. Metrolist probeert het automatisch opnieuw.</string>
+    <string name="discord_error_connection_failed">Kan geen verbinding maken met Discord. Donnify probeert het automatisch opnieuw.</string>
     <string name="discord_error_no_browser">Geen app beschikbaar om de Discord-autorisatie te openen.</string>
     <string name="discord_error_token_exchange_failed">Tokenuitwisseling mislukt. Probeer het opnieuw.</string>
     <string name="discord_error_token_refresh_failed">Tokenvernieuwing mislukt. Meld je opnieuw aan.</string>
@@ -294,8 +294,8 @@
     <string name="settings_application_about">Applicatie &amp; over</string>
     <string name="settings_open_supported_links_title">Open ondersteunde links</string>
     <string name="settings_updates_title">Updates</string>
-    <string name="settings_updates_available_description">Er is een nieuwe update voor Metrolist beschikbaar</string>
-    <string name="settings_about_title">Over Metrolist</string>
+    <string name="settings_updates_available_description">Er is een nieuwe update voor Donnify beschikbaar</string>
+    <string name="settings_about_title">Over Donnify</string>
     <string name="settings_search_placeholder">Instellingen doorzoeken</string>
     <string name="settings_search_no_results">Geen instellingen gevonden</string>
     <string name="settings_search_no_results_desc">Geen resultaten voor %1$s gevonden</string>
@@ -319,7 +319,7 @@
     <string name="app_icon_original">Origineel</string>
     <string name="app_icon_static">Statisch</string>
     <string name="app_font_choose">Lettertypebestand kiezen</string>
-    <string name="app_font_picker_desc">Selecteer een TTF- of OTF-bestand. Metrolist kopieert het naar de eigen appopslag.</string>
+    <string name="app_font_picker_desc">Selecteer een TTF- of OTF-bestand. Donnify kopieert het naar de eigen appopslag.</string>
     <string name="app_font_system">Systeemstandaard</string>
     <string name="app_font_applied">Gebruik %1$s</string>
     <string name="app_font_invalid">Dit lettertype kan niet worden gebruikt. Kies een geldig TTF- of OTF-bestand dat kleiner is dan 20 MB.</string>
@@ -863,7 +863,7 @@
     <string name="play_pause">Afspelen/pauzeren</string>
     <string name="next">Volgende</string>
     <string name="not_playing">Er wordt geen nummer afgespeeld</string>
-    <string name="tap_to_play">Tik om Metrolist te openen</string>
+    <string name="tap_to_play">Tik om Donnify te openen</string>
     <string name="widget_description">Widget voor een muziekspeler met afspeelknoppen</string>
     <string name="turntable_widget_description">Widget met ronde albumhoes en afspeelknoppen</string>
     <string name="widget_music_player">Muziekspeler</string>
@@ -936,8 +936,8 @@
     <string name="onboarding_migration_title">Je bibliotheek uit versie 13 is hier</string>
     <string name="onboarding_migration_description">We hebben een losse Metrolist-database gevonden. Zet afspeellijsten, geschiedenis, likes en bibliotheekgegevens op hun huidige locatie over. Als het overzetten mislukt, kun je de oorspronkelijke database herstellen.</string>
     <string name="onboarding_migration_complete_title">Je account is overgezet</string>
-    <string name="onboarding_migration_complete_description">Je account, afspeellijsten, geschiedenis, likes en bibliotheekgegevens zijn beschikbaar in deze versie van Metrolist.</string>
-    <string name="onboarding_crash_reports_title">Help Metrolist te verbeteren</string>
+    <string name="onboarding_migration_complete_description">Je account, afspeellijsten, geschiedenis, likes en bibliotheekgegevens zijn beschikbaar in deze versie van Donnify.</string>
+    <string name="onboarding_crash_reports_title">Help Donnify te verbeteren</string>
     <string name="onboarding_crash_reports_description">Deel desgewenst diagnostische gegevens via Sentry om ons te helpen problemen op te sporen en op te lossen. Je kunt dit altijd wijzigen in Instellingen.</string>
     <string name="onboarding_notifications_title">Meldingen toestaan</string>
     <string name="onboarding_notifications_description">Schakel meldingen voor afspelen en downloads in.</string>
@@ -1051,7 +1051,7 @@
     <string name="import_error_file_read_failed">Het afspeellijstbestand kon niet worden gelezen. Kies het opnieuw en verleen toegang tot het bestand.</string>
     <string name="lyrics_source_preference">Handmatige songtekstbronnen</string>
     <string name="lyrics_offset">Songtekstverschuiving</string>
-    <string name="startup_error_title">Opstartfout van Metrolist</string>
+    <string name="startup_error_title">Opstartfout van Donnify</string>
     <string name="lyrics_show_translations">Vertalingen</string>
     <string name="top_tracks">Topnummers</string>
     <string name="animated_cover_resolution_desc">Clips met één resolutie gebruiken hun oorspronkelijke resolutie</string>
@@ -1080,7 +1080,7 @@
     <string name="available_devices">Beschikbare apparaten</string>
     <string name="no_device_connected">Geen apparaat verbonden</string>
     <string name="no_device_found">Geen apparaat gevonden</string>
-    <string name="no_compatible_devices">Geen apparaat gevonden dat compatibel is met Google Cast, FCast, DLNA of Metrolist.</string>
+    <string name="no_compatible_devices">Geen apparaat gevonden dat compatibel is met Google Cast, FCast, DLNA of Donnify.</string>
     <string name="show_player_cast_button">Castknop tonen</string>
     <string name="show_player_video_button">Audio-/videokiezer tonen</string>
     <string name="onboarding_language_lyrics_description">Kies de taal van de app en hoe songteksten worden getoond.</string>
@@ -1143,7 +1143,7 @@
     <string name="onboarding_continue_without_migration">Doorgaan met een lege bibliotheek</string>
     <string name="onboarding_migration_recovery_description">Je kunt het opnieuw proberen of doorgaan met een lege bibliotheek. Een herstelkopie van je oorspronkelijke database blijft op dit apparaat staan. Na het instellen kun je een reservekopie terugzetten.</string>
     <string name="onboarding_migration_failed">Je bibliotheek kon niet worden voorbereid. Je oorspronkelijke gegevens zijn behouden.</string>
-    <string name="onboarding_library_migrated_description">Je afspeellijsten, geschiedenis, likes en bibliotheekgegevens staan klaar in deze versie van Metrolist.</string>
+    <string name="onboarding_library_migrated_description">Je afspeellijsten, geschiedenis, likes en bibliotheekgegevens staan klaar in deze versie van Donnify.</string>
     <string name="onboarding_notifications_denied">Meldingen zijn uitgeschakeld. Je kunt ze later inschakelen in de Android-appinstellingen of Nee kiezen om door te gaan.</string>
     <string name="mini_player_video_prerequisite">Schakel eerst Muziekvideo's afspelen in bij de afspeelinstellingen</string>
     <string name="download_folder_access_failed">De toegang tot deze map kon niet worden opgeslagen. Kies een map met lees- en schrijftoegang.</string>
@@ -1168,9 +1168,9 @@
     <string name="updates_notification_settings">Android-meldingsinstellingen</string>
     <string name="widget_recognizer_open_result">Herkend nummer openen</string>
     <string name="statistics_load_failed">Statistieken konden niet worden vernieuwd. Probeer het opnieuw.</string>
-    <string name="desktop_platform_unsupported">Dit besturingssysteem wordt niet ondersteund door Metrolist. Gebruik Windows 10 of nieuwer, macOS of een andere Linux-distributie dan Omarchy.</string>
+    <string name="desktop_platform_unsupported">Dit besturingssysteem wordt niet ondersteund door Donnify. Gebruik Windows 10 of nieuwer, macOS of een andere Linux-distributie dan Omarchy.</string>
     <string name="shortcut_toggle_expanded">Uitgevouwen speler in- of uitschakelen</string>
-    <string name="desktop_display_unavailable">Metrolist kon geen verbinding maken met het X-display van deze sessie. Start de app vanuit je desktopsessie met DISPLAY ingesteld.</string>
+    <string name="desktop_display_unavailable">Donnify kon geen verbinding maken met het X-display van deze sessie. Start de app vanuit je desktopsessie met DISPLAY ingesteld.</string>
     <string name="webkit_install_hint">Inloggen binnen de app vereist WebKitGTK 4.1 (%1$s). Installeer dit met de pakketbeheerder van je systeem.</string>
     <string name="webkit_install_command">Installeer dit met:\n%1$s</string>
     <string name="webkit_appimage_hint">AppImage-versies gebruiken ook de WebKitGTK-bibliotheken van het systeem om in te loggen.</string>
@@ -1183,7 +1183,7 @@
     <string name="video_stats_latency_value">%1$s ms</string>
     <string name="video_stats_media_stream_value">%1$s / %2$s MB (%3$s%)</string>
     <string name="video_stats_position_volume_value">%1$s | Volume: %2$s</string>
-    <string name="download_folder_unavailable">Deze map kon niet worden gebruikt. Kies een beschrijfbare map waartoe je systeem of sandbox Metrolist toegang geeft.</string>
+    <string name="download_folder_unavailable">Deze map kon niet worden gebruikt. Kies een beschrijfbare map waartoe je systeem of sandbox Donnify toegang geeft.</string>
     <string name="window_maximize">Maximaliseren</string>
     <string name="window_restore">Venster herstellen</string>
     <string name="equalizer_stream_unavailable">Equalizer en voorversterker zijn niet beschikbaar voor deze stream. Wijzigingen worden toegepast zodra een ondersteund nummer wordt afgespeeld.</string>
@@ -1197,7 +1197,7 @@
     <string name="queue_youtube_history_paused_desc">Hervat de luistergeschiedenis om offline luisterbeurten in de wachtrij te zetten</string>
     <string name="search_online_failed">Online zoeken is mislukt. Controleer je verbinding en probeer het opnieuw.</string>
     <string name="search_load_more_failed">Meer resultaten laden is mislukt.</string>
-    <string name="discord_error_gateway_configuration">Discord heeft de verbindingsconfiguratie geweigerd. Werk Metrolist bij voordat je het opnieuw probeert.</string>
+    <string name="discord_error_gateway_configuration">Discord heeft de verbindingsconfiguratie geweigerd. Werk Donnify bij voordat je het opnieuw probeert.</string>
     <string name="discord_preview_buttons_adjusted">Discord kort lange knopteksten in en laat knoppen met te lange links weg. Dit voorbeeld toont de knoppen die worden verstuurd.</string>
     <string name="discord_presence_status_warning">Als je Rich Presence inschakelt, wordt de status Online naar Discord gestuurd. Dit kan Onzichtbaar of Niet storen overschrijven, ook wanneer het afspelen stopt.</string>
     <string name="discord_refresh_queued">Vernieuwen van activiteitsinformatie staat in de wachtrij.</string>
@@ -1232,8 +1232,8 @@
     <string name="theme_color_rose">Roze</string>
     <string name="theme_color_red">Rood</string>
     <string name="theme_color_gold">Goud</string>
-    <string name="backup_unsupported_format">De indeling van deze reservekopie wordt niet ondersteund door deze versie van Metrolist.</string>
-    <string name="backup_unsupported_database">De databaseversie in deze reservekopie wordt niet ondersteund door deze versie van Metrolist.</string>
+    <string name="backup_unsupported_format">De indeling van deze reservekopie wordt niet ondersteund door deze versie van Donnify.</string>
+    <string name="backup_unsupported_database">De databaseversie in deze reservekopie wordt niet ondersteund door deze versie van Donnify.</string>
     <string name="backup_too_large">De reservekopie overschrijdt de ondersteunde grootte of het maximale aantal items.</string>
     <string name="backup_invalid_data">De reservekopie kon niet worden gelezen of gevalideerd. Deze is mogelijk beschadigd of bevat niet-ondersteunde gegevens.</string>
     <string name="search_history_removal_failed">De zoekgeschiedenis van je account kon niet worden gewist. Probeer het opnieuw wanneer je verbonden bent.</string>
@@ -1243,7 +1243,7 @@
     <string name="top_period_past_month">Afgelopen maand</string>
     <string name="top_period_past_year">Afgelopen jaar</string>
     <string name="onboarding_sentry_opt_in">Sentry-rapportage is optioneel en wordt alleen ingeschakeld als je Ja kiest.</string>
-    <string name="onboarding_settings_hint">Open Instellingen via het menu rechtsboven om Metrolist aan te passen.</string>
+    <string name="onboarding_settings_hint">Open Instellingen via het menu rechtsboven om Donnify aan te passen.</string>
     <string name="onboarding_backup_picker_title">Metrolist-reservekopie herstellen</string>
     <string name="onboarding_backup_picker_error">De reservekopiekiezer kon niet worden geopend: %1$s</string>
     <string name="onboarding_backup_restore_failed">Herstellen mislukt: %1$s</string>
@@ -1260,7 +1260,7 @@
     <string name="settings_appearance_overview">Thema, lettertypes en weergave van de speler</string>
     <string name="settings_android_auto_overview">Afspeellijsten voor onderweg en bestemming voor snel toevoegen</string>
     <string name="settings_about_overview">Bijdragers, communitylinks en licenties</string>
-    <string name="settings_supported_links_overview">Kies welke YouTube-links in Metrolist openen</string>
+    <string name="settings_supported_links_overview">Kies welke YouTube-links in Donnify openen</string>
     <string name="settings_equalizer_overview">Geluidsvoorinstellingen, frequentiebanden en profielen</string>
     <string name="settings_fonts_overview">Lettertypes kiezen en importeren</string>
     <string name="settings_artwork_overview">Geanimeerde hoezen, afbeeldingsbronnen en videokwaliteit</string>
@@ -1276,7 +1276,7 @@
     <string name="settings_listen_together_overview">Server, deelnameverzoeken en nummervoorstellen</string>
     <string name="settings_device_connect_overview">Apparaten in de buurt, koppeling en afspelen op afstand</string>
     <string name="settings_release_overview">Versieopmerkingen en installatieopties</string>
-    <string name="settings_notification_access_summary">Kies welke meldingen Android voor Metrolist toestaat</string>
+    <string name="settings_notification_access_summary">Kies welke meldingen Android voor Donnify toestaat</string>
     <string name="settings_crash_reports_summary">Lees en deel opgeslagen crashrapporten</string>
     <string name="settings_content_language_summary">Taal voor zoekopdrachten en aanbevelingen van YouTube Music</string>
     <string name="settings_content_country_summary">Regio voor hitlijsten en aanbevelingen van YouTube Music</string>
@@ -1296,7 +1296,7 @@
     <string name="settings_canvas_playback_summary">Speel korte clips of de volledige muziekvideo achter de speler af</string>
     <string name="settings_normalization_summary">Stem het volume tussen nummers af om grote verschillen te voorkomen</string>
     <string name="settings_loudness_target_summary">Stel het doelvolume in wanneer audionormalisatie aanstaat</string>
-    <string name="settings_stop_on_close_summary">Stop het afspelen wanneer je Metrolist uit de recente apps veegt. Op Android TV pauzeert het afspelen ook als je de app verlaat.</string>
+    <string name="settings_stop_on_close_summary">Stop het afspelen wanneer je Donnify uit de recente apps veegt. Op Android TV pauzeert het afspelen ook als je de app verlaat.</string>
     <string name="settings_screen_awake_summary">Kies of de speler of songteksten het scherm aanhouden</string>
     <string name="settings_translation_mode_summary">Vertaal woorden of schrijf hun uitspraak in het doelschrift</string>
     <string name="settings_translation_provider_summary">Kies de dienst die songteksten vertaalt</string>
@@ -1356,7 +1356,7 @@
     <string name="restore_error_unknown">Er zijn geen verdere details beschikbaar.</string>
     <string name="system_equalizer_unavailable">De systeemequalizer is niet beschikbaar. Start het afspelen op dit apparaat en controleer of er een equalizer-app is geïnstalleerd.</string>
     <string name="updates_installing_description">Update downloaden en installeren</string>
-    <string name="updates_channel_description">Meldingen over nieuwe versies van Metrolist</string>
+    <string name="updates_channel_description">Meldingen over nieuwe versies van Donnify</string>
     <string name="playlist_imports_title">Afspeellijsten importeren</string>
     <string name="import_error_details_summary">Kan %1$d nummers niet laden of koppelen:</string>
     <string name="ai_setup_privacy_hint">Je gegevensbeleid bij OpenRouter sluit de eindpunten van dit model uit. Controleer de opties voor gratis modellen en aanbieders in de privacyinstellingen van OpenRouter en probeer het opnieuw.</string>
@@ -1562,7 +1562,7 @@
     <string name="device_connect_direct_address">IP-adres en poort</string>
     <string name="listen_together_how_it_works_bullets">• Maak een kamer aan om host te worden\n• Deel je kamercode met vrienden\n• Gasten kunnen met de kamercode deelnemen\n• Alleen de host kan het afspelen bedienen</string>
     <string name="density_very_compact">Zeer compact (65%)</string>
-    <string name="desktop_minimize_to_tray_desc">Als je het venster sluit, wordt Metrolist geminimaliseerd naar het systeemvak</string>
+    <string name="desktop_minimize_to_tray_desc">Als je het venster sluit, wordt Donnify geminimaliseerd naar het systeemvak</string>
     <string name="learn_more">Meer informatie</string>
     <string name="lastfm_login_session_invalid">Ongeldig antwoord op sessieverzoek</string>
     <string name="slider_track_thickness">Dikte van schuifregelaar</string>
@@ -1732,7 +1732,7 @@
     <string name="audio_track_playback_params_description">Gebruik AudioTrack van Android voor de afspeelsnelheid. Bij wijzigingen in de toonhoogte schakelt de app automatisch over op softwarematige verwerking. Start de app opnieuw om deze instelling toe te passen.</string>
     <string name="lyrics_plus_lighter">Plus-lighter</string>
     <string name="add_to_top_of_queue">Bovenaan je wachtrij toevoegen</string>
-    <string name="discord_continue_in_browser">Ga in je browser verder met aanmelden bij Discord. Ga daarna terug naar Metrolist.</string>
+    <string name="discord_continue_in_browser">Ga in je browser verder met aanmelden bij Discord. Ga daarna terug naar Donnify.</string>
     <string name="device_connect_pair_code_message">Controleer of deze code overeenkomt met de code op %1$s en keur de koppeling op beide apparaten goed.</string>
     <string name="start">Starten</string>
     <string name="playback_unable_to_play_queued_track">Kan dit nummer in de wachtrij niet afspelen.</string>
@@ -1772,7 +1772,7 @@
     <string name="restore_backup_confirm">Back-up terugzetten?</string>
     <string name="could_not_open_file_picker">Kan de bestandskiezer niet openen: %1$s</string>
     <string name="ai_provider_group_services">Vertaaldiensten</string>
-    <string name="tray_quit_metrolist">Metrolist afsluiten</string>
+    <string name="tray_quit_metrolist">Donnify afsluiten</string>
     <string name="device_connect_pair_same_account_message">%1$s gebruikt hetzelfde account. Dit apparaat goedkeuren?</string>
     <string name="listen_together_end_session">Sessie beëindigen</string>
     <string name="artist_monthly_audience">Maandelijks publiek</string>
@@ -1790,7 +1790,7 @@
     <string name="ai_test_connection">Verbinding testen</string>
     <string name="listen_together_log_server_error">Serverfout</string>
     <string name="clearing_signin_session">Onvoltooide aanmeldsessie wissen…</string>
-    <string name="menu_about_metrolist">Over Metrolist</string>
+    <string name="menu_about_metrolist">Over Donnify</string>
     <string name="about_play_favorite_song">Wil je het favoriete nummer van deze persoon afspelen?</string>
     <string name="playback_error_unable_to_play_link">Kan de gevraagde link niet afspelen.</string>
     <string name="playback_speed">Afspeelsnelheid</string>
@@ -1845,7 +1845,7 @@
     <string name="device_connect_offline">Offline</string>
     <string name="leave">Verlaten</string>
     <string name="menu_paste">Plakken</string>
-    <string name="restore_database_incompatible">Deze back-up gebruikt databaseversie %1$d. Deze app ondersteunt maximaal versie %2$d. Werk Metrolist bij en probeer het opnieuw.</string>
+    <string name="restore_database_incompatible">Deze back-up gebruikt databaseversie %1$d. Deze app ondersteunt maximaal versie %2$d. Werk Donnify bij en probeer het opnieuw.</string>
     <string name="move_to_bottom">Helemaal naar beneden verplaatsen</string>
     <string name="menu_switch_account">Van account wisselen…</string>
     <string name="technical_information">Technische informatie</string>
@@ -1875,7 +1875,7 @@
     <string name="playback_error_explicit_sign_in">Meld je aan bij YouTube Music om dit expliciete nummer af te spelen.</string>
     <string name="lyrics_editor_save_error">Kan je songtekst niet opslaan. Probeer het opnieuw voordat je de editor verlaat.</string>
     <string name="no_provider_results_found">Geen resultaten gevonden bij de aanbieders</string>
-    <string name="updates_available_title">Metrolist %1$s is beschikbaar</string>
+    <string name="updates_available_title">Donnify %1$s is beschikbaar</string>
     <string name="device_connect_default_device_description">Start het afspelen op dit gekoppelde apparaat als het verbonden is. Kies Geen om de standaardkeuze te wissen.</string>
     <string name="import_deezer_selected_count">%1$d geselecteerd</string>
     <string name="token_login_saving">Token verifiëren…</string>
@@ -1898,7 +1898,7 @@
     <string name="density_slightly_large">Iets groter (115%)</string>
     <string name="ai_setup_browser_failed">Kan de browser niet openen. Probeer het opnieuw.</string>
     <string name="ai_setup_verify_description">Als je op Klaar tikt, wordt een kort voorbeeld naar het gekozen gratis model gestuurd. De vertaalfunctie wordt pas ingeschakeld als de test slaagt.</string>
-    <string name="account_keyring_required">Metrolist heeft toegang tot de sleutelbos van je systeem nodig om je account te herstellen. Ontgrendel de sleutelbos. Metrolist probeert het automatisch opnieuw.</string>
+    <string name="account_keyring_required">Donnify heeft toegang tot de sleutelbos van je systeem nodig om je account te herstellen. Ontgrendel de sleutelbos. Donnify probeert het automatisch opnieuw.</string>
     <string name="ai_provider_group_custom">Aangepaste eindpunten</string>
     <string name="menu_repeat">Herhalen</string>
     <string name="updates_changelog_preview">Wat is er nieuw?</string>
@@ -1919,7 +1919,7 @@
     <string name="privacy_policy">Lees ons privacybeleid</string>
     <string name="import_error_no_tracks_recognized">Geen nummers herkend in de opgegeven tekst of link</string>
     <string name="no_bio_title">Geen biografie beschikbaar</string>
-    <string name="account_linux_keyring_required">Metrolist heeft een systeemsleutelbos nodig om je account te herstellen. Installeer libsecret-tools of het pakket van je distributie dat secret-tool bevat. Zorg dat je sleutelbos actief en ontgrendeld is. Metrolist probeert het automatisch opnieuw.</string>
+    <string name="account_linux_keyring_required">Donnify heeft een systeemsleutelbos nodig om je account te herstellen. Installeer libsecret-tools of het pakket van je distributie dat secret-tool bevat. Zorg dat je sleutelbos actief en ontgrendeld is. Donnify probeert het automatisch opnieuw.</string>
     <string name="widget_recognizer_name">Muziekherkenner</string>
     <string name="device_connect_name_label">Apparaatnaam</string>
     <string name="compact_rounded">Compact en afgerond</string>
@@ -1927,7 +1927,7 @@
     <string name="apple_music_sign_in">Aanmelden bij Apple Music</string>
     <string name="listen_together_entry_subtitle">Luister in realtime met vrienden naar muziek.</string>
     <string name="statistics_choose_dates">Datums kiezen</string>
-    <string name="updates_notification_title">Metrolist %1$s staat klaar</string>
+    <string name="updates_notification_title">Donnify %1$s staat klaar</string>
     <string name="csv_mapping_title">CSV-kolommen koppelen</string>
     <string name="reconnect">Opnieuw verbinden</string>
     <string name="select_download_directory">Downloadmap selecteren</string>
@@ -1985,7 +1985,7 @@
     <string name="ai_setup_view_limits">Huidige limieten bekijken</string>
     <string name="lyrics_romanization_syllable_description">Toon de romanisatie onder elk woord bij per woord gesynchroniseerde songteksten (zoals in Apple Music)</string>
     <string name="listen_together_username_required">Gebruikersnaam is verplicht</string>
-    <string name="restore_replaces_data">Dit vervangt je huidige instellingen, inloggegevens, accounts en bibliotheekgegevens. Metrolist start automatisch opnieuw.</string>
+    <string name="restore_replaces_data">Dit vervangt je huidige instellingen, inloggegevens, accounts en bibliotheekgegevens. Donnify start automatisch opnieuw.</string>
     <string name="settings_disable_wayland_fix_description">Schakel automatische schaaldetectie voor Wayland-sessies uit. Opnieuw starten vereist.</string>
     <string name="auto_playlist_downloaded_title">Gedownload</string>
     <string name="updates_share_app">App delen</string>
@@ -2027,7 +2027,7 @@
     <string name="menu_enter_full_screen">Volledig scherm openen</string>
     <string name="lyrics_editor_shift_all_later">Alle regels 0,5 s later tonen</string>
     <string name="adjust_audio_equalizer">Audio-equalizer aanpassen</string>
-    <string name="updates_no_updates">Metrolist is up-to-date</string>
+    <string name="updates_no_updates">Donnify is up-to-date</string>
     <string name="allow_song_to_be_liked_again">Toestaan dat dit nummer weer geliket wordt</string>
     <string name="menu_seek_backward">Terugspoelen</string>
     <string name="failed_to_export_logs">Exporteren van logboeken mislukt</string>
@@ -2048,7 +2048,7 @@
     <string name="settings_color_hex">Hexadecimale kleurcode</string>
     <string name="menu_shuffle_off">Uit</string>
     <string name="device_connect_account_unresolved">Kan de identiteit van het account niet vaststellen. Meld je opnieuw aan op beide apparaten en selecteer hetzelfde YouTube-kanaal.</string>
-    <string name="ai_setup_account_description">OpenRouter verbindt Metrolist met AI-modellen die songteksten vertalen.</string>
+    <string name="ai_setup_account_description">OpenRouter verbindt Donnify met AI-modellen die songteksten vertalen.</string>
     <string name="menu_copy_link">Link kopiëren</string>
     <string name="device_connect_pair_code_accessibility">Koppelingscode: %1$s</string>
     <string name="updates_available_message">Tik op Bijwerken om de update te downloaden en het installatieprogramma van Android te openen.</string>
@@ -2096,7 +2096,7 @@
     <string name="menu_remove_download">Download verwijderen</string>
     <string name="updates_share_apk">APK van de app delen</string>
     <string name="refresh_home">Startpagina vernieuwen</string>
-    <string name="desktop_omarchy_unsupported">Metrolist werkt niet op Omarchy. Gebruik een andere Linux-distributie, Windows 10 of hoger of macOS.</string>
+    <string name="desktop_omarchy_unsupported">Donnify werkt niet op Omarchy. Gebruik een andere Linux-distributie, Windows 10 of hoger of macOS.</string>
     <string name="ai_setup_rate_hint">Wacht even en probeer het opnieuw of kies een ander gratis model. OpenRouter beperkt het aantal gratis verzoeken per minuut en per dag. Een accountlimiet kan ook voor andere modellen gelden.</string>
     <string name="menu_unlove_song">Uit gelikete nummers verwijderen</string>
     <string name="update_failed">Bijwerken mislukt</string>
@@ -2148,7 +2148,7 @@
     <string name="ai_setup_response_hint">Het model heeft geen bruikbare vertaling teruggestuurd. Probeer het opnieuw of kies een ander gratis model.</string>
     <string name="prefer_word_synced_lyrics">Voorkeur voor per woord gesynchroniseerde songteksten</string>
     <string name="app_version">Appversie</string>
-    <string name="updates_release_notes_title">Wat is er nieuw in Metrolist %1$s?</string>
+    <string name="updates_release_notes_title">Wat is er nieuw in Donnify %1$s?</string>
     <string name="playback_error_unknown_resolution">Onbekende fout bij het bepalen van de stream.</string>
     <string name="playback_error_no_playable_stream">Geen afspeelbare audiostream gevonden.</string>
     <string name="playback_error_explicit_signed_in">Je kunt dit expliciete nummer niet afspelen met de huidige YouTube-sessie.</string>
@@ -2159,7 +2159,7 @@
     <string name="lyrics_editor_invalid_timestamp">Ongeldige tijdstempel op regel %1$d. Gebruik [mm:ss.cc]. Je concept blijft bewaard totdat je de fout corrigeert.</string>
     <string name="ai_translation_failed_model">AI-vertaling mislukt: model niet beschikbaar</string>
     <string name="clear_collection_confirm">%1$s wissen?</string>
-    <string name="side_menu_welcome">Welkom bij Metrolist</string>
+    <string name="side_menu_welcome">Welkom bij Donnify</string>
     <string name="video_stats_video_codec">Videocodec</string>
     <string name="scrobble_max_delay_description">Maximaal aantal seconden voordat de app automatisch scrobbelt</string>
     <string name="crossfade">Crossfade</string>
@@ -2175,7 +2175,7 @@
     <string name="varispeed">Varispeed</string>
     <string name="recognition_service_temporarily_unavailable">Muziekherkenning is tijdelijk niet beschikbaar</string>
     <string name="menu_add_to_queue">Toevoegen aan wachtrij</string>
-    <string name="updates_status_current">Bijgewerkt naar Metrolist %1$s</string>
+    <string name="updates_status_current">Bijgewerkt naar Donnify %1$s</string>
     <string name="suggest_track">Nummer voorstellen</string>
     <string name="uploading_action">Bezig met uploaden</string>
     <string name="genres">Genres</string>
@@ -2328,7 +2328,7 @@
     <string name="wavy">Golvend</string>
     <string name="share_lyrics">Liedtekst delen</string>
     <string name="tap_to_recognize">Tik om te herkennen</string>
-    <string name="play_on_app">Afspelen in Metrolist</string>
+    <string name="play_on_app">Afspelen in Donnify</string>
     <string name="seek_seconds_addup">Steeds verder spoelen</string>
     <string name="lyrics">Liedtekst</string>
     <string name="player_background_style">Achtergrond</string>
@@ -2368,7 +2368,7 @@
     <string name="clipboard_copy_failed">Kan niet naar het klembord kopiëren</string>
     <string name="lyrics_capability_line_syllable_unsynced">Regel, lettergreep en ongesynchroniseerd</string>
     <string name="lyrics_capability_unsynced">Ongesynchroniseerd</string>
-    <string name="playlist_cover_local">Alleen in Metrolist</string>
+    <string name="playlist_cover_local">Alleen in Donnify</string>
     <string name="playlist_cover_local_description">Wijzig de coverafbeelding op dit apparaat zonder YouTube Music te wijzigen.</string>
     <string name="playlist_cover_youtube">Synchroniseer met YouTube Music</string>
     <string name="edit_playlist_cover_note">Om de hoes van een afspeellijst met YouTube Music te synchroniseren, heb je een Google-account nodig dat met een telefoonnummer is geverifieerd.</string>
@@ -2376,8 +2376,8 @@
     <string name="external_activity_unavailable">Er is geen app die deze actie kan uitvoeren, of de toegang is geweigerd.</string>
     <string name="lyrics_curated_by">(ingediend door %1$s)</string>
     <string name="classic_recommendations">Klassieke aanbevelingen</string>
-    <string name="classic_recommendations_desc">Stel 'Snelle keuzes' samen op basis van je eigen luistergeschiedenis en speel je persoonlijke YouTube-wachtrij op volgorde af, zoals in Metrolist 13</string>
-    <string name="classic_recommendations_desc_desktop">Speel je persoonlijke YouTube-wachtrij op volgorde af, zoals in Metrolist 13</string>
+    <string name="classic_recommendations_desc">Stel 'Snelle keuzes' samen op basis van je eigen luistergeschiedenis en speel je persoonlijke YouTube-wachtrij op volgorde af, zoals in Donnify 13</string>
+    <string name="classic_recommendations_desc_desktop">Speel je persoonlijke YouTube-wachtrij op volgorde af, zoals in Donnify 13</string>
     <string name="player_canvas_desc">Speel Spotify- en YouTube-Canvas-video's af achter de uitgevouwen speler, indien beschikbaar. Dit verbruikt meer opslagruimte en mobiele data.</string>
     <string name="disable_animated_artwork_on_mobile_data">Schakel geanimeerde afbeeldingen uit op mobiele data</string>
     <string name="disable_animated_artwork_on_mobile_data_desc">Toon bij gebruik van mobiele data statische afbeeldingen, ook als de animaties in de cache staan</string>
@@ -2401,7 +2401,7 @@
     <string name="bottom_sheet_pane_title">Onderste paneel</string>
     <string name="credits_multiplatform_developer">Multiplatform-ontwikkelaar</string>
     <string name="support_prompt_title">Bevalt de app?</string>
-    <string name="support_prompt_message">Steun Metrolist door de ontwikkelaars erachter te steunen. Tik op iemand om diens donatiepagina te openen.</string>
+    <string name="support_prompt_message">Steun Donnify door de ontwikkelaars erachter te steunen. Tik op iemand om diens donatiepagina te openen.</string>
     <string name="support_prompt_never_show">Toon dit nooit meer</string>
     <string name="credits_collaborators_section">Medeontwikkelaars</string>
     <string name="credits_leads_section">Projectleiders</string>
@@ -2550,7 +2550,7 @@
     <string name="voice_search_unavailable">Gesproken zoekopdrachten zijn niet beschikbaar op dit apparaat.</string>
     <string name="spotify_sign_in">Aanmelden bij Spotify</string>
     <string name="spotify_sign_in_again">Opnieuw aanmelden</string>
-    <string name="spotify_choose_playlists_supporting">Selecteer de afspeellijsten die je in Metrolist wilt importeren.</string>
+    <string name="spotify_choose_playlists_supporting">Selecteer de afspeellijsten die je in Donnify wilt importeren.</string>
     <plurals name="spotify_selected_playlist_count">
         <item quantity="one">%1$d afspeellijst geselecteerd</item>
         <item quantity="other">%1$d afspeellijsten geselecteerd</item>
@@ -2565,7 +2565,7 @@
     <string name="automatic_backup_daily">Dagelijks</string>
     <string name="automatic_backup_weekly">Wekelijks</string>
     <string name="automatic_backup_monthly">Maandelijks</string>
-    <string name="automatic_backup_location">Back-ups blijven op dit apparaat. Mobiele besturingssystemen kunnen ze uitstellen. Op de desktop worden back-ups gemaakt terwijl Metrolist geopend is.</string>
+    <string name="automatic_backup_location">Back-ups blijven op dit apparaat. Mobiele besturingssystemen kunnen ze uitstellen. Op de desktop worden back-ups gemaakt terwijl Donnify geopend is.</string>
     <string name="automatic_backup_restore">Automatische back-up terugzetten</string>
     <string name="automatic_backup_restore_empty">Er zijn geen automatische back-ups beschikbaar.</string>
     <string name="automatic_backup_restore_desc">Kies een opgeslagen automatische back-up om terug te zetten.</string>
@@ -2636,11 +2636,11 @@
     <string name="monochrome_player_controls_description">Gebruik witte knoppen in de donkere modus en zwarte knoppen in de lichte modus in plaats van de themakleuren</string>
     <string name="player_actions_at_bottom">Speleracties onderaan</string>
     <string name="player_actions_at_bottom_description">Verplaats inklappen, casten en video naar de onderste knoppen, binnen duimbereik</string>
-    <string name="updates_installing_prompt_description">Bevestig de update als het systeem daarom vraagt. Metrolist sluit even terwijl Android de update installeert.</string>
+    <string name="updates_installing_prompt_description">Bevestig de update als het systeem daarom vraagt. Donnify sluit even terwijl Android de update installeert.</string>
     <string name="updates_install_prompt_notification_title">Update klaar voor installatie</string>
     <string name="updates_install_prompt_notification_text">Tik om de update in Android te bevestigen</string>
     <string name="updates_install_failed_title">Kan de update niet installeren</string>
-    <string name="updates_install_failed_notification_title">Bijwerken van Metrolist mislukt</string>
+    <string name="updates_install_failed_notification_title">Bijwerken van Donnify mislukt</string>
     <string name="updates_install_failed_notification_text">Tik om de details van de update te bekijken en het opnieuw te proberen</string>
     <string name="updates_install_status_blocked">Het systeem of de beveiligingsinstellingen van het apparaat hebben de installatie geblokkeerd.</string>
     <string name="updates_install_status_conflict">Het gedownloade pakket conflicteert met de geïnstalleerde app.</string>
@@ -2672,7 +2672,7 @@
     </plurals>
     <string name="seek_feedback_seconds">%1$d s</string>
     <string name="skip_silence_instant_desc">Spoel na 2 seconden stilte maximaal 15 seconden vooruit. Hierdoor kun je zachte passages missen.</string>
-    <string name="token_login_guide">1. Open op een apparaat waarop je bent aangemeld het accountmenu van Metrolist en selecteer %1$s. Schakel %2$s in en kopieer het volledige token.\n2. Schakel op dit apparaat %2$s in, vervang alle tekst door je token en selecteer %3$s.\n\nAls de verificatie mislukt, controleer dan je verbinding en kijk of je het volledige token hebt gekopieerd. Ben je nog steeds afgemeld, kies dan %4$s in het accountmenu.\n\nIedereen met je token heeft toegang tot je account.</string>
+    <string name="token_login_guide">1. Open op een apparaat waarop je bent aangemeld het accountmenu van Donnify en selecteer %1$s. Schakel %2$s in en kopieer het volledige token.\n2. Schakel op dit apparaat %2$s in, vervang alle tekst door je token en selecteer %3$s.\n\nAls de verificatie mislukt, controleer dan je verbinding en kijk of je het volledige token hebt gekopieerd. Ben je nog steeds afgemeld, kies dan %4$s in het accountmenu.\n\nIedereen met je token heeft toegang tot je account.</string>
     <string name="legacy_shuffle_desc">Bij klassieke shuffle komt het huidige nummer vooraan en worden ook al afgespeelde nummers gehusseld. Schakel dit uit om alleen de volgende nummers te husselen. Nummers die als automix of aanbeveling zijn gemarkeerd, behouden in beide modi hun volgorde.</string>
     <string name="upload_date">Uploaddatum</string>
     <string name="dislikes">Dislikes (schatting van Return YouTube Dislike)</string>
@@ -2682,8 +2682,8 @@
     <string name="replace_system_previous_with_like">Vorige vervangen door Leuk vinden</string>
     <string name="replace_system_previous_with_like_desc">Zet Leuk vinden bij de hoofdknoppen van de Android-mediaspeler. Vorige verhuist naar de extra acties en is op sommige apparaten mogelijk niet zichtbaar.</string>
     <string name="cast_add_device_url">Apparaat toevoegen via URL</string>
-    <string name="cast_keep_app_open">Houd Metrolist open om zonder onderbrekingen te casten.</string>
-    <string name="cast_background_expired">Casten op de achtergrond is gestopt. Maak opnieuw verbinding en houd Metrolist open.</string>
+    <string name="cast_keep_app_open">Houd Donnify open om zonder onderbrekingen te casten.</string>
+    <string name="cast_background_expired">Casten op de achtergrond is gestopt. Maak opnieuw verbinding en houd Donnify open.</string>
     <string name="cast_listen_together_active">Verlaat Samen Luisteren voordat je gaat casten.</string>
     <string name="cast_device_description_url">URL van apparaatbeschrijving</string>
     <string name="cast_device_description_url_hint">Gebruik de HTTP-URL van de apparaatbeschrijving van de renderer met het privé-IPv4-adres. Hostnamen worden niet ondersteund.</string>
@@ -2705,7 +2705,7 @@
     <string name="account_logout_message">Je wordt op dit apparaat afgemeld bij je YouTube Music-account. Gedownloade en lokale inhoud blijft beschikbaar.</string>
     <string name="account_downloading_nightly_update">Nightly-update downloaden</string>
     <string name="account_nightly_update_available">Nieuwe nightly-versie beschikbaar</string>
-    <string name="webview_runtime_unavailable">Kan de ingebouwde browser niet starten. Installeer of herstel Microsoft Edge WebView2 Runtime en start Metrolist opnieuw.</string>
+    <string name="webview_runtime_unavailable">Kan de ingebouwde browser niet starten. Installeer of herstel Microsoft Edge WebView2 Runtime en start Donnify opnieuw.</string>
     <string name="settings_seconds_value">%1$d seconden</string>
     <string name="offset_ms">%1$d ms</string>
     <plurals name="remove_songs_from_device_confirm">
@@ -2811,7 +2811,7 @@
     <string name="discord_preview_edit_hint">Tik op een regel in het voorbeeld om die te bewerken</string>
     <string name="discord_time_left">Nog %1$s</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
-    <string name="wrapped">Metrolist Wrapped</string>
+    <string name="wrapped">Donnify Wrapped</string>
     <string name="wrapped_short">Wrapped</string>
     <string name="wrapped_cover_heading">Je drukte op afspelen.</string>
     <string name="wrapped_time_heading">Goed bestede tijd</string>
@@ -2849,8 +2849,8 @@
     <string name="car_lights_enable">Autoverlichting inschakelen</string>
     <string name="car_lights_enable_description">Stuur themakleuren via Bluetooth naar je autoverlichting</string>
     <string name="car_lights_auto_connect">Automatisch verbinden</string>
-    <string name="car_lights_auto_connect_description">Maak verbinding met opgeslagen verlichting binnen bereik zolang Metrolist actief is</string>
-    <string name="car_lights_auto_connect_description_legacy">Maak verbinding als Metrolist geopend is of muziek afspeelt. Android 10 en 11 beperken het zoeken op de achtergrond.</string>
+    <string name="car_lights_auto_connect_description">Maak verbinding met opgeslagen verlichting binnen bereik zolang Donnify actief is</string>
+    <string name="car_lights_auto_connect_description_legacy">Maak verbinding als Donnify geopend is of muziek afspeelt. Android 10 en 11 beperken het zoeken op de achtergrond.</string>
     <string name="car_lights_zone_all">Lichtkleur</string>
     <string name="car_lights_status">Status</string>
     <string name="car_lights_status_off">Niet verbonden</string>
@@ -2885,5 +2885,5 @@
     <string name="car_lights_vivid_description">Verhoog de verzadiging van bleke themakleuren op leds</string>
     <string name="car_lights_send_now">Kleuren nu versturen</string>
     <string name="car_lights_send_now_description">De huidige themakleuren opnieuw versturen</string>
-    <string name="linux_audio_legacy_fallback">Metrolist gebruikt PipeWire voor audio op Linux. PipeWire is niet beschikbaar, dus het afspelen verloopt via de oude audio-uitgang. Gebruikers van PulseAudio kunnen blijven luisteren of overstappen op PipeWire.</string>
+    <string name="linux_audio_legacy_fallback">Donnify gebruikt PipeWire voor audio op Linux. PipeWire is niet beschikbaar, dus het afspelen verloopt via de oude audio-uitgang. Gebruikers van PulseAudio kunnen blijven luisteren of overstappen op PipeWire.</string>
 </resources>

@@ -5,7 +5,7 @@
     <string name="import_error_unsupported_playlist_entries">Šajā atskaņošanas sarakstā ir lokāli faili vai tiešas saites, kam Android nevar piekļūt. Importē sarakstu ar YouTube saitēm vai izvēlies lokālos failus datorā.</string>
     <string name="import_error_local_files_require_local_playlist">Lokālus audiofailus var importēt tikai lokālā atskaņošanas sarakstā.</string>
     <string name="import_error_file_read_failed">Neizdevās nolasīt atskaņošanas saraksta failu. Izvēlies to vēlreiz un piešķir piekļuvi failam.</string>
-    <string name="startup_error_title">Metrolist palaišanas kļūda</string>
+    <string name="startup_error_title">Donnify palaišanas kļūda</string>
     <string name="lyrics_show_translations">Rādīt tulkojumus</string>
     <string name="artist_latest_release">Jaunākais izdevums</string>
     <string name="top_tracks">Populārākie ieraksti</string>
@@ -49,7 +49,7 @@
     <string name="available_devices">Pieejamās ierīces</string>
     <string name="no_device_connected">Nav pievienotu ierīču</string>
     <string name="no_device_found">Neviena ierīce nav atrasta</string>
-    <string name="no_compatible_devices">Nav atrasta neviena ar Google Cast, FCast, DLNA vai Metrolist saderīga ierīce.</string>
+    <string name="no_compatible_devices">Nav atrasta neviena ar Google Cast, FCast, DLNA vai Donnify saderīga ierīce.</string>
     <string name="show_player_cast_button">Rādīt apraides pogu</string>
     <string name="show_player_video_button">Rādīt audio/video pārslēgu</string>
     <string name="onboarding_language_lyrics_description">Izvēlies lietotnes valodu un dziesmu vārdu rādīšanas veidu.</string>
@@ -122,7 +122,7 @@
     <string name="onboarding_continue_without_migration">Turpināt ar tukšu bibliotēku</string>
     <string name="onboarding_migration_recovery_description">Vari mēģināt vēlreiz vai turpināt ar tukšu bibliotēku. Sākotnējās datubāzes atkopšanas kopija paliks šajā ierīcē. Pēc iestatīšanas vari atjaunot datus no dublējuma.</string>
     <string name="onboarding_migration_failed">Neizdevās sagatavot bibliotēku. Sākotnējie dati ir saglabāti.</string>
-    <string name="onboarding_library_migrated_description">Tavi atskaņošanas saraksti, vēsture, atzīmes “Patīk” un bibliotēkas dati ir gatavi lietošanai šajā Metrolist versijā.</string>
+    <string name="onboarding_library_migrated_description">Tavi atskaņošanas saraksti, vēsture, atzīmes “Patīk” un bibliotēkas dati ir gatavi lietošanai šajā Donnify versijā.</string>
     <string name="onboarding_notifications_denied">Paziņojumi ir izslēgti. Vari tos vēlāk ieslēgt Android lietotnes iestatījumos vai izvēlēties “Nē”, lai turpinātu.</string>
     <string name="mini_player_video_prerequisite">Vispirms atskaņošanas iestatījumos ieslēdz “Atskaņot mūzikas videoklipus”</string>
     <string name="download_folder_access_failed">Neizdevās saglabāt piekļuves atļauju šai mapei. Izvēlies mapi ar lasīšanas un rakstīšanas piekļuvi.</string>
@@ -147,9 +147,9 @@
     <string name="updates_notification_settings">Android paziņojumu iestatījumi</string>
     <string name="widget_recognizer_open_result">Atvērt atpazīto dziesmu</string>
     <string name="statistics_load_failed">Neizdevās atsvaidzināt statistiku. Mēģini vēlreiz.</string>
-    <string name="desktop_platform_unsupported">Metrolist neatbalsta šo operētājsistēmu. Izmanto Windows 10 vai jaunāku versiju, macOS vai Linux izplatījumu, kas nav Omarchy.</string>
+    <string name="desktop_platform_unsupported">Donnify neatbalsta šo operētājsistēmu. Izmanto Windows 10 vai jaunāku versiju, macOS vai Linux izplatījumu, kas nav Omarchy.</string>
     <string name="shortcut_toggle_expanded">Izvērst vai sakļaut atskaņotāju</string>
-    <string name="desktop_display_unavailable">Metrolist neizdevās izveidot savienojumu ar šīs sesijas X displeju. Palaid to no darbvirsmas sesijas ar iestatītu mainīgo DISPLAY.</string>
+    <string name="desktop_display_unavailable">Donnify neizdevās izveidot savienojumu ar šīs sesijas X displeju. Palaid to no darbvirsmas sesijas ar iestatītu mainīgo DISPLAY.</string>
     <string name="webkit_install_hint">Iebūvētajai pierakstīšanās funkcijai nepieciešams WebKitGTK 4.1 (%1$s). Instalē to ar sistēmas pakotņu pārvaldnieku.</string>
     <string name="webkit_install_command">Instalē ar komandu:\n%1$s</string>
     <string name="webkit_appimage_hint">Arī AppImage versijās pierakstīšanai tiek izmantotas sistēmas WebKitGTK bibliotēkas.</string>
@@ -162,7 +162,7 @@
     <string name="video_stats_latency_value">%1$s ms</string>
     <string name="video_stats_media_stream_value">%1$s / %2$s MB (%3$s%)</string>
     <string name="video_stats_position_volume_value">%1$s | Skaļums: %2$s</string>
-    <string name="download_folder_unavailable">Neizdevās izmantot šo mapi. Izvēlies mapi ar rakstīšanas piekļuvi, kurai sistēma vai izolētā vide ļauj piekļūt lietotnei Metrolist.</string>
+    <string name="download_folder_unavailable">Neizdevās izmantot šo mapi. Izvēlies mapi ar rakstīšanas piekļuvi, kurai sistēma vai izolētā vide ļauj piekļūt lietotnei Donnify.</string>
     <string name="window_maximize">Maksimizēt</string>
     <string name="window_restore">Atjaunot logu</string>
     <string name="equalizer_stream_unavailable">Ekvalaizers un priekšpastiprinātājs šai straumei nav pieejami. Izmaiņas tiks piemērotas, kad tiks atskaņota atbalstīta dziesma.</string>
@@ -177,7 +177,7 @@
     <string name="queue_youtube_history_paused_desc">Atsāc klausīšanās vēstures saglabāšanu, lai bezsaistes atskaņošanas reizes ievietotu sinhronizācijas rindā</string>
     <string name="search_online_failed">Neizdevās meklēt tiešsaistē. Pārbaudi savienojumu un mēģini vēlreiz.</string>
     <string name="search_load_more_failed">Neizdevās ielādēt vairāk rezultātu.</string>
-    <string name="discord_error_gateway_configuration">Discord noraidīja savienojuma konfigurāciju. Pirms mēģini vēlreiz, atjaunini Metrolist.</string>
+    <string name="discord_error_gateway_configuration">Discord noraidīja savienojuma konfigurāciju. Pirms mēģini vēlreiz, atjaunini Donnify.</string>
     <string name="discord_preview_buttons_adjusted">Discord saīsina garus pogu nosaukumus un izlaiž pogas ar pārāk garām saitēm. Šajā priekšskatījumā ir redzamas pogas, kas tiks nosūtītas.</string>
     <string name="discord_presence_status_warning">Kad Rich Presence ir ieslēgts, tas nosūta Discord statusu “Tiešsaistē”. Tas var aizstāt statusu “Neredzams” vai “Netraucēt” arī tad, kad atskaņošana apstājas.</string>
     <string name="discord_refresh_queued">Statusa atsvaidzināšana ievietota rindā.</string>
@@ -212,8 +212,8 @@
     <string name="theme_color_rose">Rozā</string>
     <string name="theme_color_red">Sarkana</string>
     <string name="theme_color_gold">Zeltaina</string>
-    <string name="backup_unsupported_format">Šī Metrolist versija neatbalsta šo dublējuma formātu.</string>
-    <string name="backup_unsupported_database">Šī Metrolist versija neatbalsta šajā dublējumā esošo datubāzes versiju.</string>
+    <string name="backup_unsupported_format">Šī Donnify versija neatbalsta šo dublējuma formātu.</string>
+    <string name="backup_unsupported_database">Šī Donnify versija neatbalsta šajā dublējumā esošo datubāzes versiju.</string>
     <string name="backup_too_large">Dublējums pārsniedz atbalstīto lielumu vai ierakstu skaita ierobežojumu.</string>
     <string name="backup_invalid_data">Neizdevās nolasīt vai pārbaudīt dublējumu. Tas var būt bojāts vai saturēt neatbalstītus datus.</string>
     <string name="search_history_removal_failed">Neizdevās notīrīt konta meklēšanas vēsturi. Mēģini vēlreiz, kad ir savienojums ar internetu.</string>
@@ -224,10 +224,10 @@
     <string name="top_period_past_year">Pēdējais gads</string>
     <string name="onboarding_welcome_description">Pirms pirmās klausīšanās iestati konfidencialitāti un sistēmas atļaujas.</string>
     <string name="onboarding_migration_title">Tava 13. versijas bibliotēka ir šeit</string>
-    <string name="onboarding_migration_description">Atrasta atsevišķa Metrolist datubāze. Pārcel atskaņošanas sarakstus, vēsturi, atzīmes “Patīk” un bibliotēkas datus turpat ierīcē. Ja pārcelšana neizdodas, vari atjaunot sākotnējo datubāzi.</string>
+    <string name="onboarding_migration_description">Atrasta atsevišķa Donnify datubāze. Pārcel atskaņošanas sarakstus, vēsturi, atzīmes “Patīk” un bibliotēkas datus turpat ierīcē. Ja pārcelšana neizdodas, vari atjaunot sākotnējo datubāzi.</string>
     <string name="onboarding_migration_complete_title">Tavs konts ir pārcelts</string>
-    <string name="onboarding_migration_complete_description">Tavs konts, atskaņošanas saraksti, vēsture, atzīmes “Patīk” un bibliotēkas dati ir gatavi lietošanai šajā Metrolist versijā.</string>
-    <string name="onboarding_crash_reports_title">Palīdzi uzlabot Metrolist</string>
+    <string name="onboarding_migration_complete_description">Tavs konts, atskaņošanas saraksti, vēsture, atzīmes “Patīk” un bibliotēkas dati ir gatavi lietošanai šajā Donnify versijā.</string>
+    <string name="onboarding_crash_reports_title">Palīdzi uzlabot Donnify</string>
     <string name="onboarding_crash_reports_description">Ja vēlies, kopīgo diagnostikas datus, izmantojot Sentry, lai palīdzētu mums atrast un novērst problēmas. To jebkurā laikā var mainīt iestatījumos.</string>
     <string name="onboarding_notifications_title">Atļaut paziņojumus</string>
     <string name="onboarding_notifications_description">Iespējo paziņojumus par atskaņošanu un lejupielādēm.</string>
@@ -243,10 +243,10 @@
     <string name="onboarding_finish_title">Viss ir gatavs</string>
     <string name="onboarding_finish_description">Iestatīšana ir pabeigta. Sāc klausīties vai vispirms pārcel savu kontu un datus.</string>
     <string name="onboarding_restore_backup">Atjaunot no dublējuma</string>
-    <string name="onboarding_settings_hint">Lai pielāgotu Metrolist, atver iestatījumus izvēlnē augšējā labajā stūrī.</string>
+    <string name="onboarding_settings_hint">Lai pielāgotu Donnify, atver iestatījumus izvēlnē augšējā labajā stūrī.</string>
     <string name="onboarding_no_saved_accounts">Netika atrasts neviens saistīts konts.</string>
     <string name="onboarding_account_picture">Lietotāja %1$s profila attēls</string>
-    <string name="onboarding_backup_picker_title">Atjaunot Metrolist dublējumu</string>
+    <string name="onboarding_backup_picker_title">Atjaunot Donnify dublējumu</string>
     <string name="onboarding_backup_picker_error">Neizdevās atvērt dublējuma atlasītāju: %1$s</string>
     <string name="onboarding_backup_restore_failed">Atjaunošana neizdevās: %1$s</string>
     <string name="new_badge">Jauns</string>
@@ -330,7 +330,7 @@
     <string name="settings_discord_advanced_summary">Rādīt darbību veidnes un pielāgotas saišu pogas</string>
     <string name="display_density">Displeja blīvums</string>
     <string name="updates_installing_description">Lejupielādē un instalē atjauninājumu</string>
-    <string name="updates_channel_description">Paziņojumi par jaunām Metrolist versijām</string>
+    <string name="updates_channel_description">Paziņojumi par jaunām Donnify versijām</string>
     <string name="playlist_imports_title">Atskaņošanas sarakstu importēšana</string>
     <string name="import_error_details_summary">Ieraksti, kurus neizdevās ielādēt vai kuriem neatrada atbilstību (%1$d):</string>
     <string name="search_placeholder">Meklēt mūziku…</string>
@@ -643,7 +643,7 @@
     <string name="filter_library">Bibliotēka</string>
     <string name="updates_notification_text">Pieskaries, lai lejupielādētu un instalētu atjauninājumu</string>
     <string name="see_all">Skatīt visu</string>
-    <string name="discord_button2_text_default">Apmeklēt Metrolist vietni</string>
+    <string name="discord_button2_text_default">Apmeklēt Donnify vietni</string>
     <string name="linear">Lineārs</string>
     <string name="queue_select_hint">Vairākatlase: nospied OK, lai atlasītu ierakstus. Nospied pogu pa labi vai turi nospiestu OK, lai atvērtu darbību izvēlni.</string>
     <string name="backup_restore_export_desc">Eksportēt iestatījumus, bibliotēkas datubāzi, atskaņošanas sarakstus, atzīmes “Patīk” un vēsturi ZIP failā</string>
@@ -664,7 +664,7 @@
     <string name="restore_hidden_item_title">Rādīt atkal?</string>
     <string name="updates_notifications">Paziņojumi par atjauninājumiem</string>
     <string name="csv_first_row_header">Pirmajā rindā ir virsraksti</string>
-    <string name="backup_picker_title">Atjaunot Metrolist dublējumu</string>
+    <string name="backup_picker_title">Atjaunot Donnify dublējumu</string>
     <string name="cache_size_warning_message">Jaunais kešatmiņas ierobežojums ir mazāks par pašlaik aizņemto vietu (%1$s). Lai ievērotu jauno ierobežojumu, lietotne var noņemt dažus failus no %2$s. Turpināt?</string>
     <string name="downloading">Lejupielādē</string>
     <string name="device_connect_device_type_desktop">Dators</string>
@@ -789,7 +789,7 @@
     <string name="device_connect_direct_address">IP adrese un ports</string>
     <string name="listen_together_how_it_works_bullets">• Izveido istabu, lai kļūtu par tās vadītāju\n• Kopīgo istabas kodu ar draugiem\n• Viesi var pievienoties ar istabas kodu\n• Tikai vadītājs var kontrolēt atskaņošanu</string>
     <string name="density_very_compact">Ļoti kompakts (65%)</string>
-    <string name="desktop_minimize_to_tray_desc">Aizverot logu, Metrolist tiks minimizēta sistēmas teknē</string>
+    <string name="desktop_minimize_to_tray_desc">Aizverot logu, Donnify tiks minimizēta sistēmas teknē</string>
     <string name="learn_more">Uzzināt vairāk</string>
     <string name="lastfm_login_session_invalid">Nederīga sesijas atbilde</string>
     <string name="slider_track_thickness">Slīdņa biezums</string>
@@ -808,7 +808,7 @@
     <string name="menu_pause">Pauzēt</string>
     <string name="updates_auto_check">Automātiski meklēt atjauninājumus</string>
     <string name="lastfm_invalid_credentials">Nederīgs lietotājvārds vai parole. Pārbaudi savus Last.fm piekļuves datus.</string>
-    <string name="desktop_tray_toggle_on_click_desc">Ar peles kreiso pogu noklikšķinot uz ikonas teknē, tiks atvērts vai aizvērts Metrolist logs</string>
+    <string name="desktop_tray_toggle_on_click_desc">Ar peles kreiso pogu noklikšķinot uz ikonas teknē, tiks atvērts vai aizvērts Donnify logs</string>
     <string name="update_downloading_manager">Lejupielādē atjauninājumu pārvaldnieku</string>
     <string name="liked_songs_subtitle">Tavas iecienītākās dziesmas</string>
     <string name="choose_from_library">Izvēlēties no bibliotēkas</string>
@@ -840,7 +840,7 @@
     <string name="export_as_format">Eksportēt kā “%1$s”</string>
     <string name="statistics_share">Kopīgot klausīšanās statistiku</string>
     <string name="recognition_no_match_message">Šo dziesmu neizdevās atpazīt.</string>
-    <string name="backup_restore_import_desc">Atjaunot datus no Metrolist dublējuma. Pēc sekmīgas atjaunošanas lietotne tiks restartēta.</string>
+    <string name="backup_restore_import_desc">Atjaunot datus no Donnify dublējuma. Pēc sekmīgas atjaunošanas lietotne tiks restartēta.</string>
     <string name="settings_localization">Valoda un reģions</string>
     <string name="lyrics_text_size">Dziesmas vārdu teksta lielums</string>
     <string name="device_connect_unshareable_queue">Šajā rindā ir lokāli faili, tāpēc to nevar kopīgot.</string>
@@ -860,7 +860,7 @@
     <string name="blocked_songs_empty">Nav bloķētu dziesmu</string>
     <string name="music_video_type">Mūzikas videoklips</string>
     <string name="view_artist">Skatīt izpildītāju</string>
-    <string name="updates_version">Metrolist versija</string>
+    <string name="updates_version">Donnify versija</string>
     <string name="close_fullscreen_player">Aizvērt pilnekrāna atskaņotāju</string>
     <string name="shortcut_previous_track">Iepriekšējais ieraksts</string>
     <string name="edit">Rediģēt</string>
@@ -907,7 +907,7 @@
     <string name="ai_translation_failed_key">MI tulkošana neizdevās: atslēga nav derīga vai tai beidzies derīguma termiņš</string>
     <string name="listen_together_log_kicked_from_room">Izraidīts no istabas</string>
     <string name="yeah">Jā!</string>
-    <string name="settings_updates_available_description">Pieejams jauns Metrolist atjauninājums</string>
+    <string name="settings_updates_available_description">Pieejams jauns Donnify atjauninājums</string>
     <string name="appearance_slim_bottom_nav">Šaura apakšējā navigācijas josla</string>
     <string name="menu_increase_volume">Palielināt skaļumu</string>
     <string name="ai_translation_for_track">Šī ieraksta MI tulkojums</string>
@@ -1027,7 +1027,7 @@
     <string name="big">Liels</string>
     <string name="codecs">Kodeki</string>
     <string name="video_stats_mv_source">Mūzikas videoklipa avots</string>
-    <string name="tap_to_play">Pieskaries, lai atvērtu Metrolist</string>
+    <string name="tap_to_play">Pieskaries, lai atvērtu Donnify</string>
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">Mūzikas videoklipu noklusējuma izšķirtspēja</string>
     <string name="audio_boost">Priekšpastiprinātājs</string>
     <string name="ai_setup_daily_hint">Mēģini rīt vai papildini OpenRouter kredītu atlikumu, lai palielinātu dienas bezmaksas pieprasījumu limitu. Modeļa maiņa šo limitu neatcels.</string>
@@ -1100,11 +1100,11 @@
     <string name="menu_window">Logs</string>
     <string name="ai_model_api_key_needed">Pievieno API atslēgu, lai ielādētu modeļu sarakstu</string>
     <string name="updates_share_apk_error">Neizdevās sagatavot lietotnes APK kopīgošanai.</string>
-    <string name="settings_supported_links_overview">Izvēlies, kuras YouTube saites atvērt lietotnē Metrolist</string>
+    <string name="settings_supported_links_overview">Izvēlies, kuras YouTube saites atvērt lietotnē Donnify</string>
     <string name="recognition_match_found">Atbilstība atrasta</string>
     <string name="lyrics_hide_status_bar_fullscreen">Slēpt atskaņošanas vadīklas pilnekrāna režīmā</string>
     <string name="device_connect_grant_permission">Piešķirt atļauju</string>
-    <string name="settings_check_releases_summary">Pārbaudīt, vai GitHub ir jaunāks Metrolist laidiens</string>
+    <string name="settings_check_releases_summary">Pārbaudīt, vai GitHub ir jaunāks Donnify laidiens</string>
     <string name="ai_translation_trigger_manual_description">Katram ierakstam izmantot slēdzi dziesmas vārdu izvēlnē</string>
     <string name="app_font_active">Aktīvs</string>
     <string name="density_large">Liels (125%)</string>
@@ -1120,7 +1120,7 @@
     <string name="unlock_queue">Atbloķēt rindu</string>
     <string name="add_to_top_of_queue">Pievienot rindas sākumā</string>
     <string name="appearance_play_videos_in_mini_player" tools:ignore="MissingTranslation">Atskaņot videoklipus mazajā atskaņotājā</string>
-    <string name="discord_continue_in_browser">Turpini pierakstīšanos pakalpojumā Discord pārlūkprogrammā. Kad esi pabeidzis, atgriezies lietotnē Metrolist.</string>
+    <string name="discord_continue_in_browser">Turpini pierakstīšanos pakalpojumā Discord pārlūkprogrammā. Kad esi pabeidzis, atgriezies lietotnē Donnify.</string>
     <string name="settings_app_layout_summary">Izvēlies, kā sadalīt logu starp saturu un atskaņotāju</string>
     <string name="device_connect_pair_code_message">Pārbaudi, vai ierīcē %1$s redzams tāds pats kods, un apstiprini abās ierīcēs.</string>
     <string name="enable_song_cache_desc">Atskaņošanas laikā automātiski saglabāt dziesmas kešatmiņā</string>
@@ -1197,7 +1197,7 @@
     <string name="page_load_failed_with_error">Neizdevās ielādēt lapu: %1$s</string>
     <string name="discord_error_denied">Discord noraidīja autorizāciju.</string>
     <string name="song_already_in_playlist">“%1$s” jau ir šajā atskaņošanas sarakstā.</string>
-    <string name="tray_quit_metrolist">Iziet no Metrolist</string>
+    <string name="tray_quit_metrolist">Iziet no Donnify</string>
     <string name="appearance_mini_player">Mazais atskaņotājs</string>
     <string name="artwork">Vāka attēls</string>
     <string name="device_connect_pair_same_account_message">Ierīcē %1$s tiek izmantots tas pats konts. Apstiprināt šo ierīci?</string>
@@ -1206,7 +1206,7 @@
     <string name="artist_monthly_audience">Klausītāji mēnesī</string>
     <string name="playback_error_unknown">Nezināma atskaņošanas kļūda.</string>
     <string name="lyrics_romanization_larger_text_description">Izvēlies, kuru tekstu rādīt lielāku, kad redzami gan dziesmas vārdi, gan to atveide latīņu burtiem.</string>
-    <string name="equalizer_usage_warning">Metrolist komanda neuzņemas atbildību par to, kā tu izmanto MetroEQ.</string>
+    <string name="equalizer_usage_warning">Donnify komanda neuzņemas atbildību par to, kā tu izmanto MetroEQ.</string>
     <string name="copied">Kopēts starpliktuvē</string>
     <string name="settings_room_blocks_summary">Personas, kurām esi liedzis pievienoties tavām istabām</string>
     <string name="duplicate_song">Dziesmas dublikāts</string>
@@ -1222,7 +1222,7 @@
     <string name="settings_floating_search_description">Atvērt meklēšanu izceltā uznirstošajā logā</string>
     <string name="could_not_add_to_playlist">Neizdevās pievienot sarakstam “%1$s”: %2$s</string>
     <string name="home_unavailable">Sākumlapa nav pieejama</string>
-    <string name="desktop_tray_toggle_on_click_desc_mac">Ar peles labo pogu noklikšķinot uz ikonas teknē, tiks atvērts vai aizvērts Metrolist logs</string>
+    <string name="desktop_tray_toggle_on_click_desc_mac">Ar peles labo pogu noklikšķinot uz ikonas teknē, tiks atvērts vai aizvērts Donnify logs</string>
     <string name="blocked_artists_empty">Nav bloķētu izpildītāju</string>
     <string name="mute">Izslēgt skaņu</string>
     <string name="device_connect_beta">Beta versija</string>
@@ -1230,7 +1230,7 @@
     <string name="appearance_misc">Dažādi</string>
     <string name="listen_together_log_server_error">Servera kļūda</string>
     <string name="clearing_signin_session">Notīra nepabeigto pierakstīšanās sesiju…</string>
-    <string name="menu_about_metrolist">Par Metrolist</string>
+    <string name="menu_about_metrolist">Par Donnify</string>
     <string name="retry">Mēģināt vēlreiz</string>
     <string name="song_cache_location_internal_desc">Paslēpta lietotnes krātuvē</string>
     <string name="about_play_favorite_song">Vai vēlies atskaņot šī cilvēka iecienītāko dziesmu?</string>
@@ -1333,7 +1333,7 @@
     <string name="import_paste_apple_music_link">Ielīmēt Apple Music saiti</string>
     <string name="select_all">Atlasīt visu</string>
     <string name="restore_stage_reading_backup">Dublējuma faila lasīšana</string>
-    <string name="discord_listen_to_metrolist">Klausīties Metrolist</string>
+    <string name="discord_listen_to_metrolist">Klausīties Donnify</string>
     <string name="delete_all_recent_searches_question">Dzēst visus nesenos meklējumus?</string>
     <string name="listen_together_custom_server_name">Pielāgots serveris</string>
     <string name="device_connect_offline">Bezsaistē</string>
@@ -1346,7 +1346,7 @@
     <string name="clear_recognition_history_question">Notīrīt atpazīšanas vēsturi?</string>
     <string name="menu_paste">Ielīmēt</string>
     <string name="stored_clear_cache_title">Notīrīt visas kešatmiņā saglabātās dziesmas?</string>
-    <string name="restore_database_incompatible">Dublējumā ir datubāzes versija %1$d, bet šī lietotne atbalsta versijas līdz %2$d. Atjaunini Metrolist un mēģini vēlreiz.</string>
+    <string name="restore_database_incompatible">Dublējumā ir datubāzes versija %1$d, bet šī lietotne atbalsta versijas līdz %2$d. Atjaunini Donnify un mēģini vēlreiz.</string>
     <string name="download_paused">Pauzēts</string>
     <string name="move_to_bottom">Pārvietot uz beigām</string>
     <string name="menu_switch_account">Mainīt kontu…</string>
@@ -1417,7 +1417,7 @@
     <string name="error_title">Kļūda</string>
     <string name="lyrics_editor_save_error">Neizdevās saglabāt tavus dziesmas vārdus. Pirms iziešanas no redaktora mēģini vēlreiz.</string>
     <string name="no_provider_results_found">Avotos nav atrasts neviens rezultāts</string>
-    <string name="updates_available_title">Pieejama Metrolist %1$s versija</string>
+    <string name="updates_available_title">Pieejama Donnify %1$s versija</string>
     <string name="history_playlist_monthly">Mēneša klausītākās dziesmas</string>
     <string name="device_connect_default_device_description">Sākt atskaņošanu šajā pārī savienotajā ierīcē, kad ir izveidots savienojums. Izvēlies “Nav”, lai noņemtu noklusējumu.</string>
     <string name="import_deezer_selected_count">Atlasīts: %1$d</string>
@@ -1454,7 +1454,7 @@
     <string name="density_slightly_large">Nedaudz palielināts (115%)</string>
     <string name="ai_setup_browser_failed">Neizdevās atvērt pārlūkprogrammu. Mēģini vēlreiz.</string>
     <string name="ai_setup_verify_description">Nospiežot “Gatavs”, tu nosūtīsi īsu paraugu izvēlētajam bezmaksas modelim. Tulkošana ieslēgsies tikai pēc veiksmīgas pārbaudes.</string>
-    <string name="account_keyring_required">Lai atjaunotu tavu kontu, lietotnei Metrolist vajadzīga piekļuve sistēmas atslēgu saišķim. Atbloķē to. Metrolist automātiski mēģinās vēlreiz.</string>
+    <string name="account_keyring_required">Lai atjaunotu tavu kontu, lietotnei Donnify vajadzīga piekļuve sistēmas atslēgu saišķim. Atbloķē to. Donnify automātiski mēģinās vēlreiz.</string>
     <string name="language_chinese">Ķīniešu</string>
     <string name="settings_quick_add_summary">Atskaņošanas saraksts Android Auto pogai “Pievienot atskaņošanas sarakstam”</string>
     <string name="ai_provider_group_custom">Pielāgoti galapunkti</string>
@@ -1510,7 +1510,7 @@
     <string name="saved_to_library">Saglabāts bibliotēkā</string>
     <string name="no_bio_title">Biogrāfija nav pieejama</string>
     <string name="app_font_downloading">Lejupielādē %1$s…</string>
-    <string name="account_linux_keyring_required">Lai atjaunotu tavu kontu, lietotnei Metrolist vajadzīgs sistēmas atslēgu saišķis. Instalē libsecret-tools vai sava izplatījuma pakotni, kurā ir secret-tool, un pārliecinies, ka atslēgu saišķis darbojas un ir atbloķēts. Metrolist automātiski mēģinās vēlreiz.</string>
+    <string name="account_linux_keyring_required">Lai atjaunotu tavu kontu, lietotnei Donnify vajadzīgs sistēmas atslēgu saišķis. Instalē libsecret-tools vai sava izplatījuma pakotni, kurā ir secret-tool, un pārliecinies, ka atslēgu saišķis darbojas un ir atbloķēts. Donnify automātiski mēģinās vēlreiz.</string>
     <string name="widget_recognizer_name">Mūzikas atpazinējs</string>
     <string name="device_connect_name_label">Ierīces nosaukums</string>
     <string name="compact_rounded">Kompakts un noapaļots</string>
@@ -1522,7 +1522,7 @@
     <string name="listen_together_entry_subtitle">Klausies mūziku kopā ar draugiem reāllaikā.</string>
     <string name="statistics_choose_dates">Izvēlēties datumus</string>
     <string name="new_releases">Jaunumi</string>
-    <string name="updates_notification_title">Metrolist %1$s ir gatava</string>
+    <string name="updates_notification_title">Donnify %1$s ir gatava</string>
     <string name="csv_mapping_title">Sasaistīt CSV kolonnas ar laukiem</string>
     <string name="block_screenshots">Bloķēt ekrānuzņēmumus</string>
     <string name="reconnect">Atjaunot savienojumu</string>
@@ -1639,7 +1639,7 @@
     <string name="duplicates">Dublikāti</string>
     <string name="credits_windows_developer">Windows versijas izstrādātājs</string>
     <string name="make_available_offline">Padarīt pieejamu atskaņošanai bezsaistē</string>
-    <string name="settings_about_title">Par Metrolist</string>
+    <string name="settings_about_title">Par Donnify</string>
     <string name="lyrics_curated_by">(iesniedza %1$s)</string>
     <string name="queue_move">Pārvietot</string>
     <string name="device_connect_available">Pieejams</string>
@@ -1653,9 +1653,9 @@
     <string name="most_viewed_videos">Skatītākie mūzikas videoklipi</string>
     <string name="ai_setup_view_limits">Pārbaudīt pašreizējos limitus</string>
     <string name="lyrics_romanization_syllable_description">Pa vārdiem sinhronizētā tekstā zem katra vārda rādīt tā atveidi latīņu burtiem Apple Music stilā</string>
-    <string name="app_font_picker_desc">Atlasi TTF vai OTF failu. Metrolist to kopēs lietotnes privātajā krātuvē.</string>
+    <string name="app_font_picker_desc">Atlasi TTF vai OTF failu. Donnify to kopēs lietotnes privātajā krātuvē.</string>
     <string name="listen_together_username_required">Jānorāda lietotājvārds</string>
-    <string name="restore_replaces_data">Tiks aizstāti tavi pašreizējie iestatījumi, piekļuves dati, konti un bibliotēkas dati. Metrolist automātiski restartēsies.</string>
+    <string name="restore_replaces_data">Tiks aizstāti tavi pašreizējie iestatījumi, piekļuves dati, konti un bibliotēkas dati. Donnify automātiski restartēsies.</string>
     <string name="settings_disable_wayland_fix_description">Izslēgt automātisku mēroga noteikšanu Wayland sesijās. Nepieciešama restartēšana.</string>
     <string name="settings_normalization_summary">Izlīdzināt dziesmu skaļumu, lai novērstu krasas izmaiņas</string>
     <string name="history_deleting_title">Dzēš vēstures ierakstu</string>
@@ -1747,7 +1747,7 @@
     <string name="listen_together_room_code">Istabas kods</string>
     <string name="adjust_audio_equalizer">Pielāgot audio ekvalaizeru</string>
     <string name="statistics">Statistika</string>
-    <string name="updates_no_updates">Metrolist ir atjaunināta</string>
+    <string name="updates_no_updates">Donnify ir atjaunināta</string>
     <string name="auto_load_more_desc">Kad radio vai miksa rinda tuvojas beigām, automātiski pievienot līdzīgas dziesmas</string>
     <string name="voice_search">Meklēšana ar balsi</string>
     <string name="credits_license_name">Licence</string>
@@ -1786,7 +1786,7 @@
     <string name="settings_color_hex">Krāsas heksadecimālais kods</string>
     <string name="menu_shuffle_off">Izslēgts</string>
     <string name="device_connect_account_unresolved">Konta identitāte nav pieejama. Abās ierīcēs pieraksties vēlreiz un atlasi vienu un to pašu YouTube kanālu.</string>
-    <string name="ai_setup_account_description">OpenRouter savieno Metrolist ar MI modeļiem, kas tulko dziesmu vārdus.</string>
+    <string name="ai_setup_account_description">OpenRouter savieno Donnify ar MI modeļiem, kas tulko dziesmu vārdus.</string>
     <string name="menu_copy_link">Kopēt saiti</string>
     <string name="device_connect_pair_code_accessibility">Kods savienošanai pārī: %1$s</string>
     <string name="prompt_continue_playback">Jautāt pirms atskaņošanas turpināšanas</string>
@@ -1885,7 +1885,7 @@
     <string name="playlist_name">Atskaņošanas saraksta nosaukums</string>
     <string name="rename_playlist">Pārdēvēt atskaņošanas sarakstu</string>
     <string name="refresh_home">Atsvaidzināt sākumlapu</string>
-    <string name="desktop_omarchy_unsupported">Metrolist nedarbojas vidē Omarchy. Izmanto citu Linux izplatījumu, Windows 10 vai jaunāku versiju vai macOS.</string>
+    <string name="desktop_omarchy_unsupported">Donnify nedarbojas vidē Omarchy. Izmanto citu Linux izplatījumu, Windows 10 vai jaunāku versiju vai macOS.</string>
     <string name="settings_lyrics_sources_overview">Iespējot dziesmu vārdu avotus un iestatīt to prioritāti</string>
     <string name="settings_fonts_overview">Fontu izvēle un importēšana</string>
     <string name="ai_setup_rate_hint">Uzgaidi un mēģini vēlreiz vai izvēlies citu bezmaksas modeli. OpenRouter ierobežo bezmaksas pieprasījumu skaitu minūtē un dienā. Konta limits var palikt spēkā arī pēc modeļa maiņas.</string>
@@ -1994,7 +1994,7 @@
     <string name="ai_setup_response_hint">Modelis neatgrieza lietojamu tulkojumu. Mēģini vēlreiz vai izvēlies citu bezmaksas modeli.</string>
     <string name="prefer_word_synced_lyrics">Dot priekšroku pa vārdiem sinhronizētam tekstam</string>
     <string name="app_version">Lietotnes versija</string>
-    <string name="updates_release_notes_title">Jaunumi versijā Metrolist %1$s</string>
+    <string name="updates_release_notes_title">Jaunumi versijā Donnify %1$s</string>
     <string name="downloads_empty_hint">Šeit lejupielādes laikā būs redzamas dziesmas, ko saglabā klausīšanai bezsaistē.</string>
     <string name="discord_status_authorizing">Autorizē…</string>
     <string name="playback_error_unknown_resolution">Nezināma kļūda, nosakot straumi.</string>
@@ -2013,7 +2013,7 @@
     <string name="clear_collection_confirm">Notīrīt “%1$s”?</string>
     <string name="hide_from_home">Paslēpt sākumlapā</string>
     <string name="language_korean">Korejiešu</string>
-    <string name="side_menu_welcome">Laipni lūdzam lietotnē Metrolist</string>
+    <string name="side_menu_welcome">Laipni lūdzam lietotnē Donnify</string>
     <string name="keep_listening">Turpināt klausīties</string>
     <string name="appearance_floating_bottom_nav_description">Rādīt peldošu joslu virs sistēmas navigācijas apgabala. Tajā ir sākumlapa, bibliotēka un atsevišķa meklēšanas poga.</string>
     <string name="settings_auto_playlist_summary">Rādīt šo automātisko atskaņošanas sarakstu bibliotēkā</string>
@@ -2048,7 +2048,7 @@
     <string name="settings_privacy_security">Konfidencialitāte un drošība</string>
     <string name="action_backup">Izveidot dublējumu</string>
     <string name="lyrics_capability_line_syllable">Pa rindiņām un zilbēm</string>
-    <string name="updates_status_current">Atjaunināta uz Metrolist %1$s</string>
+    <string name="updates_status_current">Atjaunināta uz Donnify %1$s</string>
     <string name="song_liked">Tu atzīmēji šo dziesmu ar “Patīk”</string>
     <string name="suggest_track">Ieteikt ierakstu</string>
     <string name="uploading_action">Augšupielādē</string>
@@ -2061,7 +2061,7 @@
     <string name="import_spotify_account_playlists">Izvēlēties no Spotify bibliotēkas</string>
     <string name="continue_playback_message">Turpināt atskaņot “%1$s”?</string>
     <string name="more_options">Citas opcijas</string>
-    <string name="spotify_choose_playlists_supporting">Atlasi atskaņošanas sarakstus, ko vēlies importēt lietotnē Metrolist.</string>
+    <string name="spotify_choose_playlists_supporting">Atlasi atskaņošanas sarakstus, ko vēlies importēt lietotnē Donnify.</string>
     <string name="media_details">Informācija par multividi</string>
     <string name="theme_palette_tonal_spot">Toņu akcents</string>
     <string name="download_completion_summary">Lejupielādēts: %1$d, neizdevās: %2$d</string>
@@ -2069,7 +2069,7 @@
     <string name="channel_switch_browse_hint">YouTube Music lapā atver profila attēla izvēlni un izvēlies savu kanālu, pēc tam atlasi “%1$s”.</string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">Automātiska</string>
     <string name="restore_hidden_item_message">Atkal rādīt “%1$s”?</string>
-    <string name="play_on_app">Atskaņot lietotnē Metrolist</string>
+    <string name="play_on_app">Atskaņot lietotnē Donnify</string>
     <string name="queue_youtube_history_when_offline_desc">Lietotne saglabā klausīšanās datus šajā ierīcē un, ja tā darbojas, pēc savienojuma atjaunošanas mēģina tos nosūtīt vēlreiz. Kad vēstures saglabāšana ir pauzēta, atskaņošana netiek reģistrēta.</string>
     <string name="download_cancel_all">Atcelt visas</string>
     <string name="devtools_render_backend">Renderēšanas programma</string>
@@ -2153,7 +2153,7 @@
     <string name="removed_from_library">Noņemts no bibliotēkas</string>
     <string name="top_playlist_subtitle">Pēc tavas atskaņošanas vēstures</string>
     <string name="listen_together_host_action">Vadīt</string>
-    <string name="restore_backup_desc">Importēt Metrolist Android vai datora versijas dublējumu un restartēt lietotni</string>
+    <string name="restore_backup_desc">Importēt Donnify Android vai datora versijas dublējumu un restartēt lietotni</string>
     <string name="spotify_login_waiting">Gaida pierakstīšanos pakalpojumā Spotify…</string>
     <string name="no_episode_description">Šai epizodei nav pieejams apraksts.</string>
     <string name="album_order_original">Albuma secība</string>
@@ -2222,7 +2222,7 @@
     <string name="settings_log_directory_summary">Pārlūkot saglabātos žurnālfailus failu pārvaldniekā</string>
     <string name="action_login">Pierakstīties</string>
     <string name="token_login_sensitive_warning_generic">NEKOPĪGO pilnvaru.</string>
-    <string name="credits_license_desc">Uz Metrolist attiecas GPL-3.0 licence</string>
+    <string name="credits_license_desc">Uz Donnify attiecas GPL-3.0 licence</string>
     <string name="update_pending">Gaida atjaunināšanu</string>
     <string name="token_login_title">Pierakstīšanās pilnvara</string>
     <string name="metroeq_preset_rock">Roks</string>
@@ -2258,14 +2258,14 @@
     <string name="import_error_empty_input">Ievades lauks nedrīkst būt tukšs</string>
     <string name="stored_remove_selected_message">Atlasītie saglabātie audiofaili tiks dzēsti.</string>
     <string name="repeat_mode_one">Atkārtot pašreizējo dziesmu</string>
-    <string name="settings_notification_access_summary">Izvēlies, kurus Metrolist paziņojumus Android atļauj</string>
+    <string name="settings_notification_access_summary">Izvēlies, kurus Donnify paziņojumus Android atļauj</string>
     <string name="app_icon_original">Sākotnējā</string>
     <string name="device_connect_enable">Iespējot</string>
     <string name="updates_nightly_builds">Nakts būvējumi</string>
     <string name="listen_together_disconnected">Atvienots</string>
     <string name="album_charts">Populārākie albumi</string>
     <string name="lyrics_text_color">Dziesmas vārdu krāsa</string>
-    <string name="discord_error_connection_failed">Neizdevās izveidot savienojumu ar Discord. Metrolist automātiski mēģinās vēlreiz.</string>
+    <string name="discord_error_connection_failed">Neizdevās izveidot savienojumu ar Discord. Donnify automātiski mēģinās vēlreiz.</string>
     <string name="lyrics_hide_status_bar_fullscreen_desc">Slēpt atskaņošanas vadīklas, kad dziesmas vārdi aizņem visu ekrānu</string>
     <string name="hide_queue">Paslēpt rindu</string>
     <string name="playlist_direction_descending">Secība: dilstoša</string>
@@ -2281,7 +2281,7 @@
     <string name="video_id">Video ID</string>
     <string name="today">Šodien</string>
     <string name="privacy_diagnostics">Diagnostika</string>
-    <string name="credits_creator">Metrolist autors</string>
+    <string name="credits_creator">Donnify autors</string>
     <string name="theme_mode">Motīva režīms</string>
     <string name="collection_sort_newest">Jaunākie</string>
     <string name="ai_deepl_formality_more">Formālāk</string>
@@ -2318,7 +2318,7 @@
     <string name="switch_youtube_channel">Mainīt YouTube kanālu</string>
     <string name="android_auto_pinned_playlists_count">Piesprausti: %1$d no %2$d</string>
     <string name="done">Gatavs</string>
-    <string name="create_backup_dialog_title">Izveidot Metrolist dublējumu</string>
+    <string name="create_backup_dialog_title">Izveidot Donnify dublējumu</string>
     <string name="menu_back">Atpakaļ</string>
     <string name="spotify_session_read_failed">Neizdevās nolasīt Spotify sesiju.</string>
     <string name="unknown_artist">Nezināms izpildītājs</string>
@@ -2342,7 +2342,7 @@
     <string name="loudness_value">%1$s dB</string>
     <string name="clipboard_copy_failed">Neizdevās kopēt starpliktuvē</string>
     <string name="lyrics_search_online_query">%1$s %2$s dziesmas vārdi</string>
-    <string name="playlist_cover_local">Tikai lietotnē Metrolist</string>
+    <string name="playlist_cover_local">Tikai lietotnē Donnify</string>
     <string name="playlist_cover_local_description">Mainīt vāku šajā ierīcē, saglabājot esošo vāku pakalpojumā YouTube Music.</string>
     <string name="playlist_cover_youtube">Sinhronizēt ar YouTube Music</string>
     <string name="edit_playlist_cover_note">Lai sinhronizētu atskaņošanas saraksta vāku ar YouTube Music, vajadzīgs Google konts, kas verificēts ar tālruņa numuru.</string>
@@ -2365,13 +2365,13 @@
     <string name="stopping_at_end_of_playlist">Atskaņošana apstāsies saraksta beigās</string>
     <string name="external_activity_unavailable">Neviena pieejamā lietotne nevar veikt šo darbību vai arī piekļuve ir liegta.</string>
     <string name="classic_recommendations">Klasiskie ieteikumi</string>
-    <string name="classic_recommendations_desc">Veidot ātro izvēli pēc tavas klausīšanās vēstures un secīgi atskaņot tavu personisko YouTube rindu kā lietotnē Metrolist 13</string>
-    <string name="classic_recommendations_desc_desktop">Secīgi atskaņot tavu personisko YouTube rindu kā lietotnē Metrolist 13</string>
+    <string name="classic_recommendations_desc">Veidot ātro izvēli pēc tavas klausīšanās vēstures un secīgi atskaņot tavu personisko YouTube rindu kā lietotnē Donnify 13</string>
+    <string name="classic_recommendations_desc_desktop">Secīgi atskaņot tavu personisko YouTube rindu kā lietotnē Donnify 13</string>
     <string name="clearing_search_history">Notīra meklēšanas vēsturi…</string>
     <string name="clearing_search_history_progress">Notīra meklēšanas vēsturi… Dzēšanai pakalpojumā YouTube Music nosūtīts: %1$d</string>
     <string name="credits_desktop_lead">Vadošais datora versijas izstrādātājs</string>
     <string name="support_prompt_title">Patīk lietotne?</string>
-    <string name="support_prompt_message">Atbalsti Metrolist izstrādi, finansiāli palīdzot tās izstrādātājiem. Pieskaries izstrādātāja vārdam, lai atvērtu atbalsta lapu.</string>
+    <string name="support_prompt_message">Atbalsti Donnify izstrādi, finansiāli palīdzot tās izstrādātājiem. Pieskaries izstrādātāja vārdam, lai atvērtu atbalsta lapu.</string>
     <string name="support_prompt_never_show">Vairs nerādīt</string>
     <string name="discord_activity_sharing_hint">Ja citi neredz, ko klausies, pārbaudi šī Discord konta iestatījumu “Kopīgot manas darbības”.</string>
     <string name="discord_browsing">Pārlūkošana</string>
@@ -2430,7 +2430,7 @@
     <string name="automatic_backup_daily">Katru dienu</string>
     <string name="automatic_backup_weekly">Katru nedēļu</string>
     <string name="automatic_backup_monthly">Katru mēnesi</string>
-    <string name="automatic_backup_location">Dublējumi paliek šajā ierīcē. Mobilās operētājsistēmas var atlikt dublēšanu. Datorā dublēšana notiek, kamēr Metrolist ir atvērta.</string>
+    <string name="automatic_backup_location">Dublējumi paliek šajā ierīcē. Mobilās operētājsistēmas var atlikt dublēšanu. Datorā dublēšana notiek, kamēr Donnify ir atvērta.</string>
     <string name="automatic_backup_restore">Atjaunot no automātiskā dublējuma</string>
     <string name="automatic_backup_restore_empty">Nav pieejamu automātisko dublējumu.</string>
     <string name="automatic_backup_restore_desc">Izvēlies saglabātu automātisko dublējumu, no kura atjaunot datus.</string>
@@ -2485,11 +2485,11 @@
     <string name="monochrome_player_controls_description">Motīva krāsu vietā tumšajā režīmā izmantot baltas pogas un gaišajā režīmā melnas pogas</string>
     <string name="player_actions_at_bottom">Atskaņotāja darbības apakšā</string>
     <string name="player_actions_at_bottom_description">Pārvietot sakļaušanas, apraides un video pogas pie apakšējām vadīklām, lai tās varētu aizsniegt ar īkšķi</string>
-    <string name="updates_installing_prompt_description">Ja sistēma prasa apstiprinājumu, apstiprini atjaunināšanu. Metrolist uz brīdi aizvērsies, kamēr Android instalēs atjauninājumu.</string>
+    <string name="updates_installing_prompt_description">Ja sistēma prasa apstiprinājumu, apstiprini atjaunināšanu. Donnify uz brīdi aizvērsies, kamēr Android instalēs atjauninājumu.</string>
     <string name="updates_install_prompt_notification_title">Atjauninājums gatavs instalēšanai</string>
     <string name="updates_install_prompt_notification_text">Pieskaries, lai apstiprinātu Android atjaunināšanas pieprasījumu</string>
     <string name="updates_install_failed_title">Neizdevās instalēt atjauninājumu</string>
-    <string name="updates_install_failed_notification_title">Metrolist atjaunināšana neizdevās</string>
+    <string name="updates_install_failed_notification_title">Donnify atjaunināšana neizdevās</string>
     <string name="updates_install_failed_notification_text">Pieskaries, lai skatītu informāciju par atjauninājumu un mēģinātu vēlreiz</string>
     <string name="updates_install_status_blocked">Sistēma vai ierīces drošības iestatījumi bloķēja instalēšanu.</string>
     <string name="updates_install_status_conflict">Lejupielādētā pakotne konfliktē ar pašlaik instalēto lietotni.</string>
@@ -2517,7 +2517,7 @@
     <string name="library_albums_liked_empty">Nav albumu ar atzīmi “Patīk”. Atlasi “Bibliotēka”, lai skatītu bibliotēkā esošo dziesmu albumus.</string>
     <string name="seek_feedback_seconds">%1$d s</string>
     <string name="skip_silence_instant_desc">Pēc 2 sekunžu klusuma pārlēkt līdz 15 sekundēm uz priekšu. Var tikt izlaistas arī klusas skaņas.</string>
-    <string name="token_login_guide">1. Ierīcē, kurā esi pierakstījies, atver Metrolist konta izvēlni un atlasi “%1$s”. Ieslēdz “%2$s” un kopē visu pilnvaru.\n2. Šajā ierīcē ieslēdz “%2$s”, aizstāj visu tekstu ar savu pilnvaru un atlasi “%3$s”.\n\nJa pārbaude neizdodas, pārbaudi savienojumu un pārliecinies, ka nokopēji visu pilnvaru. Ja joprojām neesi pierakstījies, konta izvēlnē izvēlies “%4$s”.\n\nIkviens, kam ir tava pilnvara, var piekļūt tavam kontam.</string>
+    <string name="token_login_guide">1. Ierīcē, kurā esi pierakstījies, atver Donnify konta izvēlni un atlasi “%1$s”. Ieslēdz “%2$s” un kopē visu pilnvaru.\n2. Šajā ierīcē ieslēdz “%2$s”, aizstāj visu tekstu ar savu pilnvaru un atlasi “%3$s”.\n\nJa pārbaude neizdodas, pārbaudi savienojumu un pārliecinies, ka nokopēji visu pilnvaru. Ja joprojām neesi pierakstījies, konta izvēlnē izvēlies “%4$s”.\n\nIkviens, kam ir tava pilnvara, var piekļūt tavam kontam.</string>
     <string name="legacy_shuffle_desc">Iepriekšējais jaukšanas režīms novieto pašreizējo dziesmu sākumā un sajauc arī jau atskaņotās dziesmas. Izslēdz to, lai sajauktu tikai nākamās dziesmas. Automātiskā miksa ieraksti un ieteikumi abos režīmos saglabā savu secību.</string>
     <string name="upload_date">Augšupielādes datums</string>
     <string name="dislikes">Atzīmes “Nepatīk” pēc Return YouTube Dislike aplēsēm</string>
@@ -2527,8 +2527,8 @@
     <string name="replace_system_previous_with_like">Aizstāt pogu “Iepriekšējais” ar “Patīk”</string>
     <string name="replace_system_previous_with_like_desc">Rādīt “Patīk” starp galvenajām Android atskaņošanas vadīklām. Poga “Iepriekšējais” pārvietosies uz papildu darbībām un dažās ierīcēs var būt paslēpta.</string>
     <string name="cast_add_device_url">Pievienot ierīci pēc URL</string>
-    <string name="cast_keep_app_open">Lai apraide nepārtrūktu, turi Metrolist atvērtu.</string>
-    <string name="cast_background_expired">Apraide fonā beidzās. Izveido savienojumu vēlreiz un turi Metrolist atvērtu.</string>
+    <string name="cast_keep_app_open">Lai apraide nepārtrūktu, turi Donnify atvērtu.</string>
+    <string name="cast_background_expired">Apraide fonā beidzās. Izveido savienojumu vēlreiz un turi Donnify atvērtu.</string>
     <string name="cast_listen_together_active">Pirms apraides izej no kopīgās klausīšanās.</string>
     <string name="cast_device_description_url">Ierīces apraksta URL</string>
     <string name="cast_device_description_url_hint">Izmanto atskaņošanas ierīces apraksta HTTP URL ar tās privāto IPv4 adresi. Resursdatoru nosaukumi netiek atbalstīti.</string>
@@ -2550,7 +2550,7 @@
     <string name="account_logout_message">Tu izrakstīsies no sava YouTube Music konta šajā ierīcē. Lejupielādētais un lokālais saturs joprojām būs pieejams.</string>
     <string name="account_downloading_nightly_update">Lejupielādē nakts būvējuma atjauninājumu</string>
     <string name="account_nightly_update_available">Pieejams jauns nakts būvējums</string>
-    <string name="webview_runtime_unavailable">Neizdevās palaist iebūvēto pārlūkprogrammu. Instalē vai labo Microsoft Edge WebView2 Runtime un restartē Metrolist.</string>
+    <string name="webview_runtime_unavailable">Neizdevās palaist iebūvēto pārlūkprogrammu. Instalē vai labo Microsoft Edge WebView2 Runtime un restartē Donnify.</string>
     <string name="settings_seconds_value">%1$d s</string>
     <string name="offset_ms">%1$d ms</string>
     <string name="go_forward">Pāriet uz priekšu</string>
@@ -2613,7 +2613,7 @@
     <string name="youtube_request_failed">Neizdevās ielādēt saturu no YouTube Music. Mēģini vēlreiz.</string>
     <string name="youtube_request_failed_http">YouTube Music nevarēja pabeigt pieprasījumu (HTTP %1$d). Mēģini vēlāk.</string>
     <string name="artist_about_title">Par izpildītāju</string>
-    <string name="settings_stop_on_close_summary">Apturēt atskaņošanu, kad Metrolist ar vilkšanas žestu noņem no nesenajām lietotnēm. Android TV ierīcēs atskaņošana tiek pauzēta arī tad, kad izej no lietotnes.</string>
+    <string name="settings_stop_on_close_summary">Apturēt atskaņošanu, kad Donnify ar vilkšanas žestu noņem no nesenajām lietotnēm. Android TV ierīcēs atskaņošana tiek pauzēta arī tad, kad izej no lietotnes.</string>
     <string name="settings_resume_prompt_summary">Attiecas tikai uz gadījumiem, kad lietotnes aizvēršanas brīdī notika atskaņošana</string>
     <string name="lyrics_share_square_image">Kvadrātveida attēls</string>
     <string name="lyrics_share_story_image">Stāsta attēls</string>
@@ -2622,7 +2622,7 @@
     <string name="discord_preview_edit_hint">Pieskaries rindiņai priekšskatījumā, lai to rediģētu</string>
     <string name="discord_time_left">Atlicis: %1$s</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
-    <string name="wrapped">Metrolist Wrapped</string>
+    <string name="wrapped">Donnify Wrapped</string>
     <string name="wrapped_short">Wrapped</string>
     <string name="wrapped_cover_heading">Tu nospiedi atskaņošanas pogu.</string>
     <string name="wrapped_time_heading">Labi pavadīts laiks</string>
@@ -2661,8 +2661,8 @@
     <string name="car_lights_enable">Iespējot automašīnas apgaismojumu</string>
     <string name="car_lights_enable_description">Nosūtīt motīva krāsas automašīnas apgaismojumam, izmantojot Bluetooth</string>
     <string name="car_lights_auto_connect">Automātiska savienošana</string>
-    <string name="car_lights_auto_connect_description">Kamēr darbojas Metrolist, izveidot savienojumu ar tuvumā esošo saglabāto apgaismojumu</string>
-    <string name="car_lights_auto_connect_description_legacy">Izveidot savienojumu, kamēr Metrolist ir atvērta vai atskaņo mūziku. Android 10 un 11 ierobežo meklēšanu fonā.</string>
+    <string name="car_lights_auto_connect_description">Kamēr darbojas Donnify, izveidot savienojumu ar tuvumā esošo saglabāto apgaismojumu</string>
+    <string name="car_lights_auto_connect_description_legacy">Izveidot savienojumu, kamēr Donnify ir atvērta vai atskaņo mūziku. Android 10 un 11 ierobežo meklēšanu fonā.</string>
     <string name="car_lights_zone_all">Apgaismojuma krāsa</string>
     <string name="car_lights_status">Statuss</string>
     <string name="car_lights_status_off">Nav savienojuma</string>
@@ -2697,7 +2697,7 @@
     <string name="car_lights_vivid_description">Palielināt blāvu motīva krāsu piesātinājumu gaismas diodēs</string>
     <string name="car_lights_send_now">Nosūtīt krāsas tagad</string>
     <string name="car_lights_send_now_description">Vēlreiz nosūtīt pašreizējās motīva krāsas</string>
-    <string name="linux_audio_legacy_fallback">Linux vidē Metrolist skaņai izmanto PipeWire. PipeWire nav pieejams, tāpēc atskaņošanai tiek izmantota iepriekšējā audio izvade. PulseAudio lietotāji var turpināt klausīties vai pāriet uz PipeWire.</string>
+    <string name="linux_audio_legacy_fallback">Linux vidē Donnify skaņai izmanto PipeWire. PipeWire nav pieejams, tāpēc atskaņošanai tiek izmantota iepriekšējā audio izvade. PulseAudio lietotāji var turpināt klausīties vai pāriet uz PipeWire.</string>
     <plurals name="import_playlists_notice">
         <item quantity="zero">Importē no %2$d atskaņošanas sarakstiem: %1$s. Importēšana notiks fonā. Kad tā būs pabeigta, saņemsi paziņojumu.</item>
         <item quantity="one">Importē no %2$d atskaņošanas saraksta: %1$s. Importēšana notiks fonā. Kad tā būs pabeigta, saņemsi paziņojumu.</item>

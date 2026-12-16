@@ -279,7 +279,7 @@
     <string name="import_error_unsupported_playlist_entries">تحتوي قائمة التشغيل هذه على ملفات محلية أو روابط مباشرة لا يستطيع Android الوصول إليها. استورد قائمة تشغيل تحتوي على روابط YouTube، أو اختر الملفات المحلية على سطح المكتب.</string>
     <string name="import_error_local_files_require_local_playlist">لا يمكن استيراد ملفات الصوت المحلية إلا إلى قائمة تشغيل محلية.</string>
     <string name="import_error_file_read_failed">تعذرت قراءة ملف قائمة التشغيل. اختره مرة أخرى وامنح إذن الوصول إلى الملف.</string>
-    <string name="startup_error_title">خطأ في بدء تشغيل Metrolist</string>
+    <string name="startup_error_title">خطأ في بدء تشغيل Donnify</string>
     <string name="lyrics_show_translations">إظهار الترجمات</string>
     <string name="artist_latest_release">أحدث إصدار</string>
     <string name="top_tracks">أشهر المقاطع</string>
@@ -335,7 +335,7 @@
     <string name="available_devices">الأجهزة المتاحة</string>
     <string name="no_device_connected">لا يوجد جهاز متصل</string>
     <string name="no_device_found">لم يتم العثور على جهاز</string>
-    <string name="no_compatible_devices">لم يتم العثور على جهاز متوافق مع Google Cast أو FCast أو DLNA أو Metrolist.</string>
+    <string name="no_compatible_devices">لم يتم العثور على جهاز متوافق مع Google Cast أو FCast أو DLNA أو Donnify.</string>
     <string name="show_player_cast_button">إظهار زر البث</string>
     <string name="show_player_video_button">إظهار محدد الصوت والفيديو</string>
     <string name="onboarding_language_lyrics_description">اختر لغة التطبيق وطريقة عرض كلمات الأغاني.</string>
@@ -405,7 +405,7 @@
     <string name="onboarding_continue_without_migration">المتابعة بمكتبة فارغة</string>
     <string name="onboarding_migration_recovery_description">يمكنك المحاولة مجددًا أو المتابعة بمكتبة فارغة. ستبقى نسخة استرداد من قاعدة بياناتك الأصلية على هذا الجهاز. يمكنك استعادة نسخة احتياطية بعد الإعداد.</string>
     <string name="onboarding_migration_failed">تعذر تجهيز مكتبتك. تم الاحتفاظ ببياناتك الأصلية.</string>
-    <string name="onboarding_library_migrated_description">قوائم التشغيل والسجل والإعجابات وبيانات مكتبتك جاهزة في هذا الإصدار من Metrolist.</string>
+    <string name="onboarding_library_migrated_description">قوائم التشغيل والسجل والإعجابات وبيانات مكتبتك جاهزة في هذا الإصدار من Donnify.</string>
     <string name="onboarding_notifications_denied">الإشعارات معطّلة. يمكنك تفعيلها لاحقًا في إعدادات التطبيق على Android، أو اختيار «لا» للمتابعة.</string>
     <string name="mini_player_video_prerequisite">فعّل «تشغيل مقاطع الفيديو الموسيقية» في إعدادات التشغيل أولًا</string>
     <string name="download_folder_access_failed">تعذر حفظ إذن الوصول إلى هذا المجلد. اختر مجلدًا يسمح بالقراءة والكتابة.</string>
@@ -430,9 +430,9 @@
     <string name="updates_notification_settings">إعدادات إشعارات Android</string>
     <string name="widget_recognizer_open_result">فتح الأغنية التي تم التعرّف عليها</string>
     <string name="statistics_load_failed">تعذر تحديث الإحصاءات. حاول مجددًا.</string>
-    <string name="desktop_platform_unsupported">نظام التشغيل هذا غير مدعوم في Metrolist. استخدم Windows 10 أو أحدث، أو macOS، أو توزيعة Linux غير Omarchy.</string>
+    <string name="desktop_platform_unsupported">نظام التشغيل هذا غير مدعوم في Donnify. استخدم Windows 10 أو أحدث، أو macOS، أو توزيعة Linux غير Omarchy.</string>
     <string name="shortcut_toggle_expanded">تبديل توسيع المشغّل</string>
-    <string name="desktop_display_unavailable">تعذر على Metrolist الاتصال بشاشة X لهذه الجلسة. شغّله من جلسة سطح المكتب مع ضبط المتغير DISPLAY.</string>
+    <string name="desktop_display_unavailable">تعذر على Donnify الاتصال بشاشة X لهذه الجلسة. شغّله من جلسة سطح المكتب مع ضبط المتغير DISPLAY.</string>
     <string name="webkit_install_hint">يتطلب تسجيل الدخول المضمّن WebKitGTK 4.1 (%1$s). ثبّته باستخدام مدير حزم النظام.</string>
     <string name="webkit_install_command">ثبّته باستخدام:\n%1$s</string>
     <string name="webkit_appimage_hint">تستخدم إصدارات AppImage أيضًا مكتبات WebKitGTK في النظام لتسجيل الدخول.</string>
@@ -445,7 +445,7 @@
     <string name="video_stats_latency_value">%1$s مللي ثانية</string>
     <string name="video_stats_media_stream_value">%1$s / %2$s ميغابايت (%3$s%)</string>
     <string name="video_stats_position_volume_value">%1$s | مستوى الصوت: %2$s</string>
-    <string name="download_folder_unavailable">تعذر استخدام هذا المجلد. اختر مجلدًا قابلًا للكتابة يسمح النظام أو بيئة العزل لتطبيق Metrolist بالوصول إليه.</string>
+    <string name="download_folder_unavailable">تعذر استخدام هذا المجلد. اختر مجلدًا قابلًا للكتابة يسمح النظام أو بيئة العزل لتطبيق Donnify بالوصول إليه.</string>
     <string name="window_maximize">تكبير</string>
     <string name="window_restore">استعادة حجم النافذة</string>
     <string name="equalizer_stream_unavailable">لا يتوفّر معادل الصوت ولا المضخّم الأولي لهذا البث. تُطبّق التغييرات عند تشغيل مقطع مدعوم.</string>
@@ -463,7 +463,7 @@
     <string name="queue_youtube_history_paused_desc">استأنف تسجيل سجل الاستماع لحفظ مرات التشغيل أثناء عدم الاتصال ومزامنتها لاحقًا</string>
     <string name="search_online_failed">تعذر البحث عبر الإنترنت. تحقّق من اتصالك وحاول مجددًا.</string>
     <string name="search_load_more_failed">تعذر تحميل المزيد من النتائج.</string>
-    <string name="discord_error_gateway_configuration">رفض Discord إعدادات الاتصال. حدّث Metrolist قبل المحاولة مجددًا.</string>
+    <string name="discord_error_gateway_configuration">رفض Discord إعدادات الاتصال. حدّث Donnify قبل المحاولة مجددًا.</string>
     <string name="discord_preview_buttons_adjusted">يختصر Discord تسميات الأزرار الطويلة ويستبعد الأزرار ذات الروابط الطويلة جدًا. تعرض هذه المعاينة الأزرار التي ستُرسل.</string>
     <string name="discord_presence_status_warning">عند تفعيل الحالة التفصيلية، يرسل التطبيق حالة «متصل» إلى Discord. قد تحلّ هذه الحالة محلّ «مخفي» أو «عدم الإزعاج» حتى عند توقف التشغيل.</string>
     <string name="discord_refresh_queued">تمت إضافة تحديث حالة النشاط إلى قائمة الانتظار.</string>
@@ -498,8 +498,8 @@
     <string name="theme_color_rose">وردي</string>
     <string name="theme_color_red">أحمر</string>
     <string name="theme_color_gold">ذهبي</string>
-    <string name="backup_unsupported_format">تنسيق هذه النسخة الاحتياطية غير مدعوم في هذا الإصدار من Metrolist.</string>
-    <string name="backup_unsupported_database">إصدار قاعدة البيانات في هذه النسخة الاحتياطية غير مدعوم في هذا الإصدار من Metrolist.</string>
+    <string name="backup_unsupported_format">تنسيق هذه النسخة الاحتياطية غير مدعوم في هذا الإصدار من Donnify.</string>
+    <string name="backup_unsupported_database">إصدار قاعدة البيانات في هذه النسخة الاحتياطية غير مدعوم في هذا الإصدار من Donnify.</string>
     <string name="backup_too_large">تتجاوز النسخة الاحتياطية الحد المسموح للحجم أو عدد الإدخالات.</string>
     <string name="backup_invalid_data">تعذرت قراءة النسخة الاحتياطية أو التحقّق من صحتها. قد تكون تالفة أو تحتوي على بيانات غير مدعومة.</string>
     <string name="search_history_removal_failed">تعذر مسح سجل البحث في الحساب. حاول مجددًا عند الاتصال.</string>
@@ -510,10 +510,10 @@
     <string name="top_period_past_year">السنة الماضية</string>
     <string name="onboarding_welcome_description">اضبط الخصوصية وأذونات النظام قبل الاستماع للمرة الأولى.</string>
     <string name="onboarding_migration_title">مكتبتك من الإصدار 13 موجودة هنا</string>
-    <string name="onboarding_migration_description">عثرنا على قاعدة بيانات مستقلة لـ Metrolist. انقل قوائم التشغيل والسجل والإعجابات وبيانات المكتبة في مكانها. يمكنك استعادة قاعدة البيانات الأصلية إذا فشل النقل.</string>
+    <string name="onboarding_migration_description">عثرنا على قاعدة بيانات مستقلة لـ Donnify. انقل قوائم التشغيل والسجل والإعجابات وبيانات المكتبة في مكانها. يمكنك استعادة قاعدة البيانات الأصلية إذا فشل النقل.</string>
     <string name="onboarding_migration_complete_title">تم نقل حسابك</string>
-    <string name="onboarding_migration_complete_description">حسابك وقوائم التشغيل والسجل والإعجابات وبيانات مكتبتك جاهزة في هذا الإصدار من Metrolist.</string>
-    <string name="onboarding_crash_reports_title">ساعد في تحسين Metrolist</string>
+    <string name="onboarding_migration_complete_description">حسابك وقوائم التشغيل والسجل والإعجابات وبيانات مكتبتك جاهزة في هذا الإصدار من Donnify.</string>
+    <string name="onboarding_crash_reports_title">ساعد في تحسين Donnify</string>
     <string name="onboarding_crash_reports_description">شارك بيانات تشخيصية اختيارية عبر Sentry لمساعدتنا في العثور على المشكلات وإصلاحها. يمكنك تغيير ذلك في أي وقت من الإعدادات.</string>
     <string name="onboarding_notifications_title">السماح بالإشعارات</string>
     <string name="onboarding_notifications_description">فعّل التنبيهات للتشغيل والتنزيلات.</string>
@@ -529,10 +529,10 @@
     <string name="onboarding_finish_title">كل شيء جاهز</string>
     <string name="onboarding_finish_description">اكتمل الإعداد. ابدأ الاستماع، أو انقل حسابك وبياناتك أولًا.</string>
     <string name="onboarding_restore_backup">استعادة من نسخة احتياطية</string>
-    <string name="onboarding_settings_hint">افتح الإعدادات من القائمة في أعلى اليمين لتخصيص Metrolist.</string>
+    <string name="onboarding_settings_hint">افتح الإعدادات من القائمة في أعلى اليمين لتخصيص Donnify.</string>
     <string name="onboarding_no_saved_accounts">لم يُعثر على حسابات مرتبطة.</string>
     <string name="onboarding_account_picture">صورة الملف الشخصي لـ %1$s</string>
-    <string name="onboarding_backup_picker_title">استعادة نسخة Metrolist الاحتياطية</string>
+    <string name="onboarding_backup_picker_title">استعادة نسخة Donnify الاحتياطية</string>
     <string name="onboarding_backup_picker_error">تعذر فتح أداة اختيار النسخة الاحتياطية: %1$s</string>
     <string name="onboarding_backup_restore_failed">فشلت الاستعادة: %1$s</string>
     <string name="new_badge">جديد</string>
@@ -582,7 +582,7 @@
     <string name="settings_appearance_overview">المظهر والخطوط وشكل المشغل</string>
     <string name="settings_android_auto_overview">قوائم التشغيل في السيارة ووجهة الإضافة السريعة</string>
     <string name="settings_about_overview">المساهمون وروابط المجتمع والتراخيص</string>
-    <string name="settings_supported_links_overview">اختر روابط YouTube التي تُفتح في Metrolist</string>
+    <string name="settings_supported_links_overview">اختر روابط YouTube التي تُفتح في Donnify</string>
     <string name="settings_equalizer_overview">إعدادات الصوت المسبقة ونطاقات التردد وملفات الإعدادات</string>
     <string name="settings_fonts_overview">اختيار الخطوط واستيرادها</string>
     <string name="settings_artwork_overview">الأغلفة المتحركة ومصادر الصور وجودة الفيديو</string>
@@ -598,7 +598,7 @@
     <string name="settings_listen_together_overview">الخادم وطلبات الانضمام واقتراحات الأغاني</string>
     <string name="settings_device_connect_overview">الأجهزة القريبة والاقتران والتشغيل عن بُعد</string>
     <string name="settings_release_overview">ملاحظات الإصدار وخيارات التثبيت</string>
-    <string name="settings_notification_access_summary">اختر الإشعارات التي يسمح بها Android لتطبيق Metrolist</string>
+    <string name="settings_notification_access_summary">اختر الإشعارات التي يسمح بها Android لتطبيق Donnify</string>
     <string name="settings_crash_reports_summary">اقرأ تقارير الأعطال المحفوظة وشاركها</string>
     <string name="settings_content_language_summary">لغة البحث والتوصيات في YouTube Music</string>
     <string name="settings_content_country_summary">منطقة قوائم الأغاني الرائجة والتوصيات في YouTube Music</string>
@@ -618,7 +618,7 @@
     <string name="settings_canvas_playback_summary">شغّل مقاطع قصيرة أو الفيديو الموسيقي كاملًا خلف المشغل</string>
     <string name="settings_normalization_summary">وازن مستوى الصوت بين الأغاني لتجنب الفروق الكبيرة</string>
     <string name="settings_loudness_target_summary">حدد مستوى الصوت المستهدف عند تفعيل تسوية الصوت</string>
-    <string name="settings_stop_on_close_summary">أوقف التشغيل عند إزالة Metrolist من التطبيقات الأخيرة. على Android TV، يتوقف التشغيل مؤقتًا أيضًا عند مغادرة التطبيق.</string>
+    <string name="settings_stop_on_close_summary">أوقف التشغيل عند إزالة Donnify من التطبيقات الأخيرة. على Android TV، يتوقف التشغيل مؤقتًا أيضًا عند مغادرة التطبيق.</string>
     <string name="settings_screen_awake_summary">اختر ما إذا كان المشغل أو كلمات الأغاني يبقيان الشاشة مضاءة</string>
     <string name="settings_translation_mode_summary">ترجم الكلمات أو اكتب نطقها بأحرف نظام الكتابة المستهدف</string>
     <string name="settings_translation_provider_summary">اختر الخدمة التي تترجم كلمات الأغاني</string>
@@ -637,7 +637,7 @@
     <string name="settings_reset_download_folder_summary">استخدم المجلد الافتراضي للأغاني المنزّلة</string>
     <string name="settings_diagnostic_logs_summary">اقرأ سجل تشخيص التطبيق وانسخه</string>
     <string name="settings_log_directory_summary">تصفح ملفات السجل المحفوظة في مدير الملفات</string>
-    <string name="settings_check_releases_summary">ابحث عن إصدار أحدث من Metrolist على GitHub</string>
+    <string name="settings_check_releases_summary">ابحث عن إصدار أحدث من Donnify على GitHub</string>
     <string name="settings_share_apk_summary">شارك حزمة التطبيق المثبت كملف</string>
     <string name="settings_system_font_summary">استخدم الخط الذي يوفره نظام التشغيل</string>
     <string name="settings_thumbnail_shape_summary">اختر شكل الأغلفة في المشغل الموسع</string>
@@ -698,7 +698,7 @@
     <string name="restore_error_unknown">لا توجد تفاصيل إضافية متاحة.</string>
     <string name="system_equalizer_unavailable">معادل النظام غير متاح. ابدأ التشغيل المحلي وتأكد من تثبيت تطبيق معادل.</string>
     <string name="updates_installing_description">جارٍ تنزيل التحديث وتثبيته</string>
-    <string name="updates_channel_description">إشعارات حول إصدارات Metrolist الجديدة</string>
+    <string name="updates_channel_description">إشعارات حول إصدارات Donnify الجديدة</string>
     <string name="playlist_imports_title">عمليات استيراد قوائم التشغيل</string>
     <string name="import_error_details_summary">تعذّر تحميل أو مطابقة %1$d مقطع:</string>
     <string name="search_placeholder">ابحث عن موسيقى…</string>
@@ -852,7 +852,7 @@
     <string name="menu_download">تنزيل</string>
     <string name="podcast">بودكاست</string>
     <string name="lyrics_provider_better_lyrics_description">كلمات TTML متزامنة حسب الكلمة مع أدوار المؤدّين، والأصوات الخلفية، والنقل الصوتي عند توفره</string>
-    <string name="restoring_backup">جارٍ استعادة نسختك الاحتياطية…\nسيُعاد تشغيل Metrolist تلقائيًا.</string>
+    <string name="restoring_backup">جارٍ استعادة نسختك الاحتياطية…\nسيُعاد تشغيل Donnify تلقائيًا.</string>
     <string name="settings_library_grid_columns">أعمدة شبكة المكتبة</string>
     <string name="spotify_import_alert_title">استيراد Spotify</string>
     <string name="remove">إزالة</string>
@@ -940,7 +940,7 @@
     <string name="create_backup">إنشاء نسخة احتياطية</string>
     <string name="updates_notification_text">اضغط لتنزيل التحديث وتثبيته</string>
     <string name="see_all">عرض الكل</string>
-    <string name="discord_button2_text_default">زِر Metrolist</string>
+    <string name="discord_button2_text_default">زِر Donnify</string>
     <string name="linear">خطي</string>
     <string name="queue_select_hint">التحديد المتعدد: اضغط OK لتحديد المقاطع. اضغط لليمين أو استمر في الضغط على OK لفتح الإجراءات.</string>
     <string name="backup_restore_export_desc">تصدير الإعدادات وقاعدة بيانات المكتبة وقوائم التشغيل والإعجابات والسجل إلى ملف ZIP</string>
@@ -958,7 +958,7 @@
     <string name="restore_hidden_item_title">عَرض مرة أُخرى؟</string>
     <string name="updates_notifications">إشعارات التحديث</string>
     <string name="csv_first_row_header">يحتوي الصف الأول على عناوين الأعمدة</string>
-    <string name="backup_picker_title">استعادة نسخة Metrolist الاحتياطية</string>
+    <string name="backup_picker_title">استعادة نسخة Donnify الاحتياطية</string>
     <string name="cache_size_warning_message">حد التخزين المؤقت الجديد أصغر من الاستخدام الحالي (%1$s). قد يزيل التطبيق بعض الملفات من %2$s للوصول إلى الحد الجديد. هل تريد المتابعة؟</string>
     <string name="device_connect_device_type_desktop">سطح المكتب</string>
     <string name="scrobble_enable">تسجيل الاستماع</string>
@@ -1054,7 +1054,7 @@
     <string name="device_connect_direct_address">عنوان IP والمنفذ</string>
     <string name="listen_together_how_it_works_bullets">• أنشئ غرفة لتصبح المضيف\n• شارك رمز غرفتك مع أصدقائك\n• يمكن للضيوف الانضمام باستخدام رمز الغرفة\n• المضيف وحده يمكنه التحكم في التشغيل</string>
     <string name="density_very_compact">مضغوط جدًا (65%)</string>
-    <string name="desktop_minimize_to_tray_desc">سيؤدي إغلاق النافذة إلى تصغير Metrolist إلى شريط النظام بدلًا من ذلك</string>
+    <string name="desktop_minimize_to_tray_desc">سيؤدي إغلاق النافذة إلى تصغير Donnify إلى شريط النظام بدلًا من ذلك</string>
     <string name="learn_more">اعرف المزيد</string>
     <string name="lastfm_login_session_invalid">استجابة جلسة غير صالحة</string>
     <string name="slider_track_thickness">سماكة شريط التمرير</string>
@@ -1070,7 +1070,7 @@
     <string name="menu_pause">إيقاف مؤقت</string>
     <string name="updates_auto_check">التحقق التلقائي من التحديثات</string>
     <string name="lastfm_invalid_credentials">اسم المستخدم أو كلمة المرور غير صحيحة. تحقق من بيانات حسابك في Last.fm.</string>
-    <string name="desktop_tray_toggle_on_click_desc">سيؤدي النقر بالزر الأيسر على أيقونة الشريط إلى فتح نافذة Metrolist أو إغلاقها</string>
+    <string name="desktop_tray_toggle_on_click_desc">سيؤدي النقر بالزر الأيسر على أيقونة الشريط إلى فتح نافذة Donnify أو إغلاقها</string>
     <string name="update_downloading_manager">جارٍ تنزيل مدير التحديثات</string>
     <string name="liked_songs_subtitle">أغانيك المفضلة</string>
     <string name="tray_pause">إيقاف مؤقت</string>
@@ -1096,7 +1096,7 @@
     <string name="export_as_format">تصدير بصيغة %1$s</string>
     <string name="statistics_share">مشاركة إحصاءات الاستماع</string>
     <string name="recognition_no_match_message">تعذّر علينا التعرّف على هذه الأغنية.</string>
-    <string name="backup_restore_import_desc">استعد نسخة احتياطية من Metrolist. سيُعاد تشغيل التطبيق بعد استعادة ناجحة.</string>
+    <string name="backup_restore_import_desc">استعد نسخة احتياطية من Donnify. سيُعاد تشغيل التطبيق بعد استعادة ناجحة.</string>
     <string name="settings_localization">اللغة والمنطقة</string>
     <string name="device_connect_unshareable_queue">تحتوي قائمة الانتظار هذه على ملفات محلية ولا يمكن مشاركتها.</string>
     <string name="updates_date">التاريخ</string>
@@ -1111,7 +1111,7 @@
     <string name="settings_queue_description">استعادة قائمة الانتظار والخلط والتنزيلات التلقائية</string>
     <string name="blocked_songs_empty">لا توجد أغانٍ محظورة</string>
     <string name="music_video_type">فيديو موسيقي</string>
-    <string name="updates_version">إصدار Metrolist</string>
+    <string name="updates_version">إصدار Donnify</string>
     <string name="close_fullscreen_player">إغلاق المشغّل بملء الشاشة</string>
     <string name="shortcut_previous_track">المقطع السابق</string>
     <string name="seek_duration_description">عدد الثواني للتخطي بمفاتيح الأسهم</string>
@@ -1144,7 +1144,7 @@
     <string name="ai_translation_failed_key">فشلت الترجمة بالذكاء الاصطناعي: مفتاح غير صالح أو منتهٍ</string>
     <string name="listen_together_log_kicked_from_room">طُرد من الغرفة</string>
     <string name="yeah">نعم!</string>
-    <string name="settings_updates_available_description">تحديث جديد لـ Metrolist متوفر</string>
+    <string name="settings_updates_available_description">تحديث جديد لـ Donnify متوفر</string>
     <string name="appearance_slim_bottom_nav">شريط تنقّل سفلي رفيع</string>
     <string name="menu_increase_volume">رفع مستوى الصوت</string>
     <string name="ai_translation_for_track">ترجمة بالذكاء الاصطناعي لهذا المقطع</string>
@@ -1262,7 +1262,7 @@
     <string name="statistics_date_range">%1$s – %2$s</string>
     <string name="import_default_imported_playlist_title">قائمة تشغيل مستوردة</string>
     <string name="language_arabic">العربية</string>
-    <string name="restore_in_progress">جارٍ استعادة نسختك الاحتياطية…\nسيُعاد تشغيل Metrolist تلقائيًا.</string>
+    <string name="restore_in_progress">جارٍ استعادة نسختك الاحتياطية…\nسيُعاد تشغيل Donnify تلقائيًا.</string>
     <string name="menu_select_all">تحديد الكل</string>
     <string name="enable_landscape_scaling">تحجيم الوضع الأفقي</string>
     <string name="listen_together_pending_suggestions">الاقتراحات المعلّقة</string>
@@ -1327,7 +1327,7 @@
     <string name="unlock_queue">فتح قفل قائمة الانتظار</string>
     <string name="add_to_top_of_queue">أضف إلى أعلى قائمة الانتظار</string>
     <string name="appearance_play_videos_in_mini_player" tools:ignore="MissingTranslation">تشغيل الفيديوهات في المشغل المصُغر</string>
-    <string name="discord_continue_in_browser">أكمل تسجيل الدخول إلى Discord في متصفحك. عد إلى Metrolist عند الانتهاء.</string>
+    <string name="discord_continue_in_browser">أكمل تسجيل الدخول إلى Discord في متصفحك. عد إلى Donnify عند الانتهاء.</string>
     <string name="device_connect_pair_code_message">تأكد من تطابق هذا الرمز على %1$s، ثم وافق على كلا الجهازين.</string>
     <string name="start">بدء</string>
     <string name="cd_playback_position">موضع التشغيل</string>
@@ -1390,7 +1390,7 @@
     <string name="page_load_failed_with_error">فشل تحميل الصفحة: %1$s</string>
     <string name="discord_error_denied">رفض Discord التفويض.</string>
     <string name="song_already_in_playlist">%1$s موجود بالفعل في قائمة التشغيل هذه.</string>
-    <string name="tray_quit_metrolist">إنهاء Metrolist</string>
+    <string name="tray_quit_metrolist">إنهاء Donnify</string>
     <string name="appearance_mini_player">المشغل المُصغر</string>
     <string name="artwork">الغلاف</string>
     <string name="device_connect_pair_same_account_message">يستخدم %1$s الحساب نفسه. هل توافق على هذا الجهاز؟</string>
@@ -1399,7 +1399,7 @@
     <string name="artist_monthly_audience">الجمهور الشهري</string>
     <string name="playback_error_unknown">خطأ تشغيل غير معروف.</string>
     <string name="lyrics_romanization_larger_text_description">اختر ما يظهر أكبر عند عرض الكلمات والرومنة معًا.</string>
-    <string name="equalizer_usage_warning">لا يتحمل فريق Metrolist أي مسؤولية عن استخدامك لـ MetroEQ.</string>
+    <string name="equalizer_usage_warning">لا يتحمل فريق Donnify أي مسؤولية عن استخدامك لـ MetroEQ.</string>
     <string name="duplicate_song">أغنية مكررة</string>
     <string name="no_track_playing">لا يتم التشغيل</string>
     <string name="no_shortcuts_matching">لا توجد اختصارات تطابق %1$s</string>
@@ -1410,13 +1410,13 @@
     <string name="choose_cover_image">اختيار صورة</string>
     <string name="settings_floating_search_description">افتح البحث في نافذة منبثقة سريعة</string>
     <string name="could_not_add_to_playlist">تعذّرت الإضافة إلى %1$s: %2$s</string>
-    <string name="desktop_tray_toggle_on_click_desc_mac">سيؤدي النقر بالزر الأيمن على أيقونة الشريط إلى فتح نافذة Metrolist أو إغلاقها</string>
+    <string name="desktop_tray_toggle_on_click_desc_mac">سيؤدي النقر بالزر الأيمن على أيقونة الشريط إلى فتح نافذة Donnify أو إغلاقها</string>
     <string name="blocked_artists_empty">لا يوجد فنانون محظورون</string>
     <string name="device_connect_beta">تجريبي</string>
     <string name="ai_test_connection">اختبار الاتصال</string>
     <string name="listen_together_log_server_error">خطأ في الخادم</string>
     <string name="clearing_signin_session">جارٍ مسح جلسة تسجيل الدخول غير المكتملة…</string>
-    <string name="menu_about_metrolist">حول Metrolist</string>
+    <string name="menu_about_metrolist">حول Donnify</string>
     <string name="about_play_favorite_song">هل تريد تشغيل أغنيتهم المفضلة؟</string>
     <string name="download_not_found">التنزيل غير موجود</string>
     <string name="playback_error_unable_to_play_link">تعذّر تشغيل الرابط المطلوب.</string>
@@ -1494,7 +1494,7 @@
     <string name="import_paste_apple_music_link">الصق رابط Apple Music</string>
     <string name="select_all">تحديد الكل</string>
     <string name="restore_stage_reading_backup">قراءة ملف النسخة الاحتياطية</string>
-    <string name="discord_listen_to_metrolist">استمع إلى Metrolist</string>
+    <string name="discord_listen_to_metrolist">استمع إلى Donnify</string>
     <string name="delete_all_recent_searches_question">حذف كل عمليات البحث الأخيرة؟</string>
     <string name="listen_together_custom_server_name">خادم مخصص</string>
     <string name="device_connect_offline">دون اتصال</string>
@@ -1506,7 +1506,7 @@
     <string name="clear_recognition_history_question">مسح سجل التعرّف؟</string>
     <string name="menu_paste">لصق</string>
     <string name="stored_clear_cache_title">مسح جميع الأغاني المخزّنة مؤقتًا؟</string>
-    <string name="restore_database_incompatible">تستخدم هذه النسخة الاحتياطية إصدار قاعدة البيانات %1$d، لكن هذا التطبيق يدعم حتى الإصدار %2$d. حدّث Metrolist وحاول مرة أخرى.</string>
+    <string name="restore_database_incompatible">تستخدم هذه النسخة الاحتياطية إصدار قاعدة البيانات %1$d، لكن هذا التطبيق يدعم حتى الإصدار %2$d. حدّث Donnify وحاول مرة أخرى.</string>
     <string name="move_to_bottom">نقل إلى النهاية</string>
     <string name="menu_switch_account">تبديل الحساب…</string>
     <string name="lyrics_provider_unknown_description">مصدر إضافي للكلمات</string>
@@ -1561,7 +1561,7 @@
     <string name="playback_error_explicit_sign_in">سجّل الدخول إلى YouTube Music لتشغيل هذا المقطع الصريح.</string>
     <string name="lyrics_editor_save_error">تعذّر حفظ كلماتك. أعد المحاولة قبل مغادرة المحرر.</string>
     <string name="no_provider_results_found">لم يُعثر على نتائج من المصادر</string>
-    <string name="updates_available_title">Metrolist %1$s متاح</string>
+    <string name="updates_available_title">Donnify %1$s متاح</string>
     <string name="device_connect_default_device_description">ابدأ التشغيل على هذا الجهاز المقترن عند اتصاله. اختر «بلا» لإلغاء تعيين الجهاز الافتراضي.</string>
     <string name="import_deezer_selected_count">%1$d محددة</string>
     <string name="token_login_saving">جارٍ التحقق من الرمز…</string>
@@ -1592,7 +1592,7 @@
     <string name="density_slightly_large">كبير قليلًا (115%)</string>
     <string name="ai_setup_browser_failed">تعذّر فتح المتصفح. حاول مرة أخرى.</string>
     <string name="ai_setup_verify_description">يرسل زر تمّ عيّنة قصيرة إلى النموذج المجاني الذي اخترته. لا تُفعّل الترجمة إلا بعد نجاح الاختبار.</string>
-    <string name="account_keyring_required">تحتاج Metrolist إلى الوصول إلى حلقة مفاتيح النظام لاستعادة حسابك. افتح حلقة المفاتيح. ستُعيد Metrolist المحاولة تلقائيًا.</string>
+    <string name="account_keyring_required">تحتاج Donnify إلى الوصول إلى حلقة مفاتيح النظام لاستعادة حسابك. افتح حلقة المفاتيح. ستُعيد Donnify المحاولة تلقائيًا.</string>
     <string name="language_chinese">الصينية</string>
     <string name="ai_provider_group_custom">نقاط نهاية مخصصة</string>
     <string name="menu_repeat">تكرار</string>
@@ -1632,7 +1632,7 @@
     <string name="saved_to_library">حُفظ في المكتبة</string>
     <string name="no_bio_title">لا توجد سيرة متاحة</string>
     <string name="app_font_downloading">جارٍ تنزيل %1$s…</string>
-    <string name="account_linux_keyring_required">تحتاج Metrolist إلى حلقة مفاتيح في النظام لاستعادة حسابك. ثبّت libsecret-tools أو حزمة توزيعتك التي توفر secret-tool، وتأكد من أن حلقة المفاتيح تعمل ومفتوحة. ستُعيد Metrolist المحاولة تلقائيًا.</string>
+    <string name="account_linux_keyring_required">تحتاج Donnify إلى حلقة مفاتيح في النظام لاستعادة حسابك. ثبّت libsecret-tools أو حزمة توزيعتك التي توفر secret-tool، وتأكد من أن حلقة المفاتيح تعمل ومفتوحة. ستُعيد Donnify المحاولة تلقائيًا.</string>
     <string name="device_connect_name_label">اسم الجهاز</string>
     <string name="compact_rounded">مضغوط بزوايا دائرية</string>
     <string name="discord_error_invalid_scope">نطاق الصلاحيات غير صالح. سجّل الدخول مرة أخرى.</string>
@@ -1641,7 +1641,7 @@
     <string name="artwork_sources">مصادر الأغلفة</string>
     <string name="listen_together_entry_subtitle">استمع إلى الموسيقى مع أصدقائك في الوقت الفعلي.</string>
     <string name="statistics_choose_dates">اختر التواريخ</string>
-    <string name="updates_notification_title">Metrolist %1$s جاهز</string>
+    <string name="updates_notification_title">Donnify %1$s جاهز</string>
     <string name="csv_mapping_title">ربط أعمدة CSV</string>
     <string name="reconnect">إعادة الاتصال</string>
     <string name="select_download_directory">اختر مجلد التنزيل</string>
@@ -1725,7 +1725,7 @@
     <string name="scrobble_tap_to_disconnect">اضغط لقطع الاتصال</string>
     <string name="credits_windows_developer">مطور Windows</string>
     <string name="make_available_offline">جعلها متاحة للتشغيل دون اتصال</string>
-    <string name="settings_about_title">حول Metrolist</string>
+    <string name="settings_about_title">حول Donnify</string>
     <string name="lyrics_curated_by">(تم التزويد من قبل %1$s)</string>
     <string name="queue_move">نقل</string>
     <string name="device_connect_available">متاح</string>
@@ -1736,9 +1736,9 @@
     <string name="share_lyrics">مشاركة الكلمات</string>
     <string name="ai_setup_view_limits">التحقق من الحدود الحالية</string>
     <string name="lyrics_romanization_syllable_description">اعرض الرومنة أسفل كل كلمة في الكلمات المتزامنة كلمةً بكلمة (بأسلوب Apple Music)</string>
-    <string name="app_font_picker_desc">اختر ملف TTF أو OTF. ينسخه Metrolist إلى مساحة التخزين الخاصة بالتطبيق.</string>
+    <string name="app_font_picker_desc">اختر ملف TTF أو OTF. ينسخه Donnify إلى مساحة التخزين الخاصة بالتطبيق.</string>
     <string name="listen_together_username_required">اسم المستخدم مطلوب</string>
-    <string name="restore_replaces_data">سيؤدي ذلك إلى استبدال إعداداتك الحالية وبيانات اعتمادك وحساباتك وبيانات مكتبتك. سيُعاد تشغيل Metrolist تلقائيًا.</string>
+    <string name="restore_replaces_data">سيؤدي ذلك إلى استبدال إعداداتك الحالية وبيانات اعتمادك وحساباتك وبيانات مكتبتك. سيُعاد تشغيل Donnify تلقائيًا.</string>
     <string name="settings_disable_wayland_fix_description">أوقف الكشف التلقائي عن المقياس في جلسات Wayland. يتطلب إعادة التشغيل.</string>
     <string name="history_deleting_title">حذف عنصر السجل</string>
     <string name="auto_playlist_downloaded_title">المنزّلة</string>
@@ -1810,7 +1810,7 @@
     <string name="lyrics_editor_shift_all_later">إزاحة كل الأسطر +0.5 ث</string>
     <string name="adjust_audio_equalizer">اضبط معادل الصوت</string>
     <string name="statistics">الإحصاءات</string>
-    <string name="updates_no_updates">Metrolist محدّث</string>
+    <string name="updates_no_updates">Donnify محدّث</string>
     <string name="voice_search">بحث صوتي</string>
     <string name="allow_song_to_be_liked_again">السماح بالإعجاب بهذه الأغنية مرة أخرى</string>
     <string name="menu_seek_backward">إرجاع</string>
@@ -1842,7 +1842,7 @@
     <string name="settings_color_hex">لون سداسي عشري</string>
     <string name="menu_shuffle_off">معطّل</string>
     <string name="device_connect_account_unresolved">هوية الحساب غير متاحة. سجّل الدخول مرة أخرى على كلا الجهازين واختر قناة YouTube نفسها.</string>
-    <string name="ai_setup_account_description">يربط OpenRouter تطبيق Metrolist بنماذج الذكاء الاصطناعي التي تترجم الكلمات.</string>
+    <string name="ai_setup_account_description">يربط OpenRouter تطبيق Donnify بنماذج الذكاء الاصطناعي التي تترجم الكلمات.</string>
     <string name="menu_copy_link">نسخ الرابط</string>
     <string name="device_connect_pair_code_accessibility">رمز الاقتران: %1$s</string>
     <string name="prompt_continue_playback">اسأل قبل متابعة التشغيل</string>
@@ -1916,7 +1916,7 @@
     <string name="updates_share_apk">مشاركة APK التطبيق</string>
     <string name="rename_playlist">إعادة تسمية قائمة التشغيل</string>
     <string name="refresh_home">تحديث الصفحة الرئيسية</string>
-    <string name="desktop_omarchy_unsupported">لا يعمل Metrolist على Omarchy. استخدم توزيعة Linux أخرى، أو Windows 10 أو أحدث، أو macOS.</string>
+    <string name="desktop_omarchy_unsupported">لا يعمل Donnify على Omarchy. استخدم توزيعة Linux أخرى، أو Windows 10 أو أحدث، أو macOS.</string>
     <string name="ai_setup_rate_hint">انتظر وأعد المحاولة، أو اختر نموذجًا مجانيًا آخر. يحدّ OpenRouter الطلبات المجانية في الدقيقة واليوم. قد لا يؤدي تبديل النماذج إلى تجاوز حد الحساب.</string>
     <string name="app_font_import_custom">استورد ملف TTF أو OTF</string>
     <string name="lyrics_romanization_display">العرض</string>
@@ -2007,7 +2007,7 @@
     <string name="ai_setup_response_hint">لم يُرجع النموذج ترجمة قابلة للاستخدام. أعد المحاولة أو اختر نموذجًا مجانيًا آخر.</string>
     <string name="prefer_word_synced_lyrics">تفضيل الكلمات المتزامنة كلمةً بكلمة</string>
     <string name="app_version">إصدار التطبيق</string>
-    <string name="updates_release_notes_title">الجديد في Metrolist %1$s</string>
+    <string name="updates_release_notes_title">الجديد في Donnify %1$s</string>
     <string name="discord_status_authorizing">جارٍ التفويض…</string>
     <string name="playback_error_unknown_resolution">حدث خطأ غير معروف أثناء البحث عن مصدر البث.</string>
     <string name="playback_error_no_playable_stream">لم يُعثر على بث صوتي قابل للتشغيل.</string>
@@ -2023,7 +2023,7 @@
     <string name="clear_collection_confirm">مسح %1$s؟</string>
     <string name="hide_from_home">إخفاء من الصفحة الرئيسية</string>
     <string name="language_korean">الكورية</string>
-    <string name="side_menu_welcome">مرحبًا بك في Metrolist</string>
+    <string name="side_menu_welcome">مرحبًا بك في Donnify</string>
     <string name="appearance_floating_bottom_nav_description">إظهار شريط عائم فوق شريط تنقّل النظام، يضمّ الصفحة الرئيسية والمكتبة وزرًّا منفصلًا للبحث.</string>
     <string name="video_stats_video_codec">ترميز الفيديو</string>
     <string name="scrobble_max_delay_description">أقصى عدد ثوانٍ قبل التسجيل الإجباري</string>
@@ -2049,7 +2049,7 @@
     <string name="share_song">مشاركة الأغنية</string>
     <string name="settings_privacy_security">الخصوصية و الحماية</string>
     <string name="lyrics_capability_line_syllable">حسب السطر والمقطع الصوتي</string>
-    <string name="updates_status_current">حُدِّث إلى Metrolist %1$s</string>
+    <string name="updates_status_current">حُدِّث إلى Donnify %1$s</string>
     <string name="song_liked">أعجبتك هذه الأغنية</string>
     <string name="suggest_track">اقتراح مقطع</string>
     <string name="uploading_action">جارٍ الرفع</string>
@@ -2061,7 +2061,7 @@
     <string name="import_spotify_account_playlists">اختر من مكتبة Spotify</string>
     <string name="continue_playback_message">هل تريد متابعة تشغيل «%1$s» ؟</string>
     <string name="more_options">مزيد من الخيارات</string>
-    <string name="spotify_choose_playlists_supporting">اختر قوائم التشغيل التي تريد استيرادها إلى Metrolist.</string>
+    <string name="spotify_choose_playlists_supporting">اختر قوائم التشغيل التي تريد استيرادها إلى Donnify.</string>
     <string name="media_details">تفاصيل الوسائط</string>
     <string name="theme_palette_tonal_spot">النقطة اللونية</string>
     <string name="album_save_to_account">حفظ في YouTube Music</string>
@@ -2133,7 +2133,7 @@
     <string name="removed_from_library">أُزيل من المكتبة</string>
     <string name="top_playlist_subtitle">استنادًا إلى سجل تشغيلك</string>
     <string name="listen_together_host_action">استضافة</string>
-    <string name="restore_backup_desc">استورد نسخة احتياطية من Metrolist على Android أو سطح المكتب وأعد التشغيل</string>
+    <string name="restore_backup_desc">استورد نسخة احتياطية من Donnify على Android أو سطح المكتب وأعد التشغيل</string>
     <string name="spotify_login_waiting">بانتظار تسجيل الدخول إلى Spotify…</string>
     <string name="no_episode_description">لا يوجد وصف متاح لهذه الحلقة.</string>
     <string name="album_order_original">ترتيب الألبوم</string>
@@ -2190,7 +2190,7 @@
     <string name="shortcuts_music_video">فيديو موسيقي</string>
     <string name="duration">المدة</string>
     <string name="token_login_sensitive_warning_generic">لا تشارك الرمز.</string>
-    <string name="credits_license_desc">Metrolist مرخص تحت GPL-3.0</string>
+    <string name="credits_license_desc">Donnify مرخص تحت GPL-3.0</string>
     <string name="update_pending">تحديث معلّق</string>
     <string name="token_login_title">رمز تسجيل الدخول</string>
     <string name="metroeq_preset_rock">روك</string>
@@ -2225,7 +2225,7 @@
     <string name="updates_nightly_builds">الإصدارات الليلية</string>
     <string name="album_charts">أفضل الألبومات</string>
     <string name="lyrics_text_color">لون نص الكلمات</string>
-    <string name="discord_error_connection_failed">تعذّر الاتصال بـ Discord. سيعيد Metrolist المحاولة تلقائيًا.</string>
+    <string name="discord_error_connection_failed">تعذّر الاتصال بـ Discord. سيعيد Donnify المحاولة تلقائيًا.</string>
     <string name="lyrics_hide_status_bar_fullscreen_desc">إخفاء عناصر التحكم بالوسائط عند عرض الكلمات بملء الشاشة</string>
     <string name="hide_queue">إخفاء قائمة الانتظار</string>
     <string name="playlist_direction_descending">الاتجاه: تنازلي</string>
@@ -2240,7 +2240,7 @@
     <string name="chip_content_description">%1$s، شريحة</string>
     <string name="video_id">معرّف الفيديو</string>
     <string name="privacy_diagnostics">التشخيصات</string>
-    <string name="credits_creator">منشئ Metrolist</string>
+    <string name="credits_creator">منشئ Donnify</string>
     <string name="collection_sort_newest">الأحدث</string>
     <string name="ai_deepl_formality_more">أكثر رسمية</string>
     <string name="playlist_removed_from_youtube">لم تعد قائمة التشغيل هذه متاحة على YouTube Music وأُزيلت من مكتبتك. الأغاني التي نزّلتها ما زالت متاحة.</string>
@@ -2272,7 +2272,7 @@
     <string name="switch_youtube_channel">تبديل قناة YouTube</string>
     <string name="android_auto_pinned_playlists_count">المثبتة: %1$d من أصل %2$d</string>
     <string name="done">تم</string>
-    <string name="create_backup_dialog_title">إنشاء نسخة Metrolist احتياطية</string>
+    <string name="create_backup_dialog_title">إنشاء نسخة Donnify احتياطية</string>
     <string name="menu_back">رجوع</string>
     <string name="spotify_session_read_failed">تعذّرت قراءة جلسة Spotify.</string>
     <string name="unknown_artist">فنان غير معروف</string>
@@ -2316,7 +2316,7 @@
     <string name="copy">نسخ</string>
     <string name="discord_advanced_mode">الوضع المتقدم</string>
     <string name="upload_failed">فشل الرفع</string>
-    <string name="tap_to_play">اضغط لفتح Metrolist</string>
+    <string name="tap_to_play">اضغط لفتح Donnify</string>
     <string name="create_room">إنشاء غرفة</string>
     <string name="together">معًا</string>
     <string name="restore_confirm_title">استعادة النسخة الاحتياطية؟</string>
@@ -2364,7 +2364,7 @@
     <string name="export_failed">فشل تصدير قائمة التشغيل</string>
     <string name="crossfade">التلاشي المتقاطع</string>
     <string name="discord_activity_type">نوع النشاط</string>
-    <string name="play_on_app">التشغيل في Metrolist</string>
+    <string name="play_on_app">التشغيل في Donnify</string>
     <string name="listening">جارٍ الاستماع…</string>
     <string name="reject">رفض</string>
     <string name="unmute">إلغاء الكتم</string>
@@ -2418,11 +2418,11 @@
     <string name="download_desc">اجعلها متاحة للتشغيل دون اتصال</string>
     <string name="varispeed">سرعة متغيرة</string>
     <string name="support_prompt_title">هل تستمتع باستخدام التطبيق؟</string>
-    <string name="support_prompt_message">ادعم تطوير Metrolist من خلال دعم المطورين القائمين عليه. انقر على أحدهم لفتح صفحة دعمه.</string>
+    <string name="support_prompt_message">ادعم تطوير Donnify من خلال دعم المطورين القائمين عليه. انقر على أحدهم لفتح صفحة دعمه.</string>
     <string name="support_prompt_never_show">عدم إظهار هذا مرة أخرى</string>
     <string name="classic_recommendations">المقترحات الكلاسيكية</string>
-    <string name="classic_recommendations_desc">إنشاء اختيارات سريعة من سجل استماعك وتشغيل قائمة «التالي» في YouTube بالترتيب، كما في Metrolist 13</string>
-    <string name="classic_recommendations_desc_desktop">شغّل قائمة «التالي» على YouTube بالترتيب، كما في Metrolist 13</string>
+    <string name="classic_recommendations_desc">إنشاء اختيارات سريعة من سجل استماعك وتشغيل قائمة «التالي» في YouTube بالترتيب، كما في Donnify 13</string>
+    <string name="classic_recommendations_desc_desktop">شغّل قائمة «التالي» على YouTube بالترتيب، كما في Donnify 13</string>
     <string name="clearing_search_history">جارٍ مسح سجل البحث…</string>
     <string name="credits_license_name">الرخصة</string>
     <string name="devtools_playback_log_title">سجل أحداث التطبيق</string>
@@ -2459,7 +2459,7 @@
     <string name="resume_on_open_nothing">عدم اتخاذ أي إجراء</string>
     <string name="resume_on_open_continue">متابعة التشغيل عند فتح التطبيق</string>
     <string name="clipboard_copy_failed">تعذّر النسخ إلى الحافظة</string>
-    <string name="playlist_cover_local">حصرياً على Metrolist</string>
+    <string name="playlist_cover_local">حصرياً على Donnify</string>
     <string name="playlist_cover_local_description">غيّر الغلاف على هذا الجهاز دون تغيير YouTube Music.</string>
     <string name="playlist_cover_youtube">المزامنة مع YouTube Music</string>
     <string name="external_activity_unavailable">لا يوجد تطبيق متاح يمكنه تنفيذ هذا الإجراء، أو أن الوصول قد رُفض.</string>
@@ -2502,11 +2502,11 @@
     <string name="updates_shizuku_denied">رُفض إذن Shizuku</string>
     <string name="updates_auto_install">تثبيت التحديثات تلقائيًا</string>
     <string name="updates_auto_install_desc">نزّل التحديثات وثبّتها عندما لا يكون هناك شيء قيد التشغيل. يتطلب Root أو Shizuku أو Android 12 أو أحدث مع إذن تثبيت التطبيقات.</string>
-    <string name="updates_installing_prompt_description">وافق على تحديث التطبيق إذا طلب النظام ذلك. سيُغلق Metrolist لفترة وجيزة أثناء تطبيق Android للتحديث.</string>
+    <string name="updates_installing_prompt_description">وافق على تحديث التطبيق إذا طلب النظام ذلك. سيُغلق Donnify لفترة وجيزة أثناء تطبيق Android للتحديث.</string>
     <string name="updates_install_prompt_notification_title">التحديث جاهز للتثبيت</string>
     <string name="updates_install_prompt_notification_text">اضغط لتأكيد طلب تحديث التطبيق الذي يعرضه Android</string>
     <string name="updates_install_failed_title">تعذّر تثبيت التحديث</string>
-    <string name="updates_install_failed_notification_title">فشل تحديث Metrolist</string>
+    <string name="updates_install_failed_notification_title">فشل تحديث Donnify</string>
     <string name="updates_install_failed_notification_text">اضغط لعرض تفاصيل التحديث والمحاولة مرة أخرى</string>
     <string name="updates_install_status_blocked">حُجب التثبيت بواسطة النظام أو إعدادات أمان الجهاز.</string>
     <string name="updates_install_status_conflict">تتعارض الحزمة المنزّلة مع التطبيق المثبّت حاليًا.</string>
@@ -2518,8 +2518,8 @@
     <string name="car_lights_enable">تفعيل أضواء السيارة</string>
     <string name="car_lights_enable_description">أرسل ألوان السمة إلى أضواء سيارتك عبر Bluetooth</string>
     <string name="car_lights_auto_connect">الاتصال التلقائي</string>
-    <string name="car_lights_auto_connect_description">اتصل بالأضواء المحفوظة ضمن النطاق أثناء تشغيل Metrolist</string>
-    <string name="car_lights_auto_connect_description_legacy">اتصل أثناء فتح Metrolist أو التشغيل. يقيّد Android 10 و11 الفحص في الخلفية.</string>
+    <string name="car_lights_auto_connect_description">اتصل بالأضواء المحفوظة ضمن النطاق أثناء تشغيل Donnify</string>
+    <string name="car_lights_auto_connect_description_legacy">اتصل أثناء فتح Donnify أو التشغيل. يقيّد Android 10 و11 الفحص في الخلفية.</string>
     <string name="car_lights_zone_all">لون الضوء</string>
     <string name="car_lights_status">الحالة</string>
     <string name="car_lights_status_off">غير متصل</string>
@@ -2562,7 +2562,7 @@
     <string name="discord_presence_competing_in">يتنافس في</string>
     <string name="discord_preview_edit_hint">اضغط على سطر في المعاينة لتعديله</string>
     <string name="discord_time_left">الوقت المتبقي: %1$s</string>
-    <string name="wrapped">Metrolist Wrapped</string>
+    <string name="wrapped">Donnify Wrapped</string>
     <string name="wrapped_short">Wrapped</string>
     <string name="wrapped_cover_heading">ضغطت على زر التشغيل.</string>
     <string name="wrapped_time_heading">وقت أحسنت قضاءه</string>
@@ -2603,7 +2603,7 @@
     <string name="automatic_backup_daily">يوميًا</string>
     <string name="automatic_backup_weekly">أسبوعيًا</string>
     <string name="automatic_backup_monthly">شهريًا</string>
-    <string name="automatic_backup_location">تبقى النسخ الاحتياطية على هذا الجهاز. قد تؤجّلها أنظمة التشغيل المحمولة. تعمل نسخ سطح المكتب أثناء فتح Metrolist.</string>
+    <string name="automatic_backup_location">تبقى النسخ الاحتياطية على هذا الجهاز. قد تؤجّلها أنظمة التشغيل المحمولة. تعمل نسخ سطح المكتب أثناء فتح Donnify.</string>
     <string name="automatic_backup_restore">استعادة نسخة احتياطية تلقائية</string>
     <string name="automatic_backup_restore_empty">لا توجد نسخ احتياطية تلقائية متاحة.</string>
     <string name="automatic_backup_restore_desc">اختر نسخة احتياطية تلقائية محفوظة لاستعادتها.</string>
@@ -2632,7 +2632,7 @@
     <string name="widget_time_pair">%1$s / %2$s</string>
     <string name="widget_track_description">%1$s، %2$s</string>
     <string name="widget_play_item">تشغيل %1$s</string>
-    <string name="webview_runtime_unavailable">تعذّر تشغيل المتصفح المضمّن. ثبّت Microsoft Edge WebView2 Runtime أو أصلحه، ثم أعد تشغيل Metrolist.</string>
+    <string name="webview_runtime_unavailable">تعذّر تشغيل المتصفح المضمّن. ثبّت Microsoft Edge WebView2 Runtime أو أصلحه، ثم أعد تشغيل Donnify.</string>
     <string name="go_forward">تقدّم</string>
     <string name="desktop_show_taskbar_progress">إظهار تقدم التشغيل على شريط المهام</string>
     <string name="desktop_show_taskbar_progress_desc">اعرض تقدم المقطع الحالي على أيقونة شريط المهام</string>
@@ -2645,7 +2645,7 @@
     <string name="youtube_request_failed">تعذّر تحميل المحتوى من YouTube Music. حاول مرة أخرى.</string>
     <string name="youtube_request_failed_http">تعذّر على YouTube Music إكمال الطلب (HTTP %1$d). حاول لاحقًا.</string>
     <string name="wrapped_artist_mix">مزيج فنّانيك</string>
-    <string name="linux_audio_legacy_fallback">يستخدم Metrolist PipeWire للصوت على Linux. PipeWire غير متاح، لذا يستخدم التشغيل مخرج الصوت القديم. يمكن لمستخدمي PulseAudio متابعة الاستماع أو التبديل إلى PipeWire.</string>
+    <string name="linux_audio_legacy_fallback">يستخدم Donnify PipeWire للصوت على Linux. PipeWire غير متاح، لذا يستخدم التشغيل مخرج الصوت القديم. يمكن لمستخدمي PulseAudio متابعة الاستماع أو التبديل إلى PipeWire.</string>
     <string name="download_cancel_all_confirmation">هل تريد إلغاء جميع التنزيلات في قائمة الانتظار؟ ستبقى التنزيلات المكتملة.</string>
     <string name="sleep_timer_stop_playback">إيقاف التشغيل</string>
     <string name="sleep_timer_mode_in">بعد</string>
@@ -2934,7 +2934,7 @@
     </plurals>
     <string name="seek_feedback_seconds">%1$d ث</string>
     <string name="skip_silence_instant_desc">بعد ثانيتين من الصمت، يتقدّم التشغيل حتى 15 ثانية. قد يتخطى أصواتًا خافتة.</string>
-    <string name="token_login_guide">1. على جهاز سجّلت الدخول عليه، افتح قائمة الحساب في Metrolist واختر %1$s. فعّل %2$s وانسخ الرمز كاملًا.\n2. على هذا الجهاز، فعّل %2$s واستبدل النص بالكامل برمزك ثم اختر %3$s.\n\nإذا فشل التحقّق، فتحقّق من اتصالك وتأكّد من نسخ الرمز كاملًا. إذا لم تتمكّن من تسجيل الدخول بعد ذلك، فاختر %4$s في قائمة الحساب.\n\nيمكن لأي شخص لديه رمزك الوصول إلى حسابك.</string>
+    <string name="token_login_guide">1. على جهاز سجّلت الدخول عليه، افتح قائمة الحساب في Donnify واختر %1$s. فعّل %2$s وانسخ الرمز كاملًا.\n2. على هذا الجهاز، فعّل %2$s واستبدل النص بالكامل برمزك ثم اختر %3$s.\n\nإذا فشل التحقّق، فتحقّق من اتصالك وتأكّد من نسخ الرمز كاملًا. إذا لم تتمكّن من تسجيل الدخول بعد ذلك، فاختر %4$s في قائمة الحساب.\n\nيمكن لأي شخص لديه رمزك الوصول إلى حسابك.</string>
     <string name="artist_metadata_pair">%1$s • %2$s</string>
     <plurals name="seconds">
         <item quantity="zero">%1$d ثانية</item>
@@ -2948,8 +2948,8 @@
     <string name="replace_system_previous_with_like">استبدال زر «السابق» بزر «إعجاب»</string>
     <string name="replace_system_previous_with_like_desc">عرض «إعجاب» ضمن عناصر التحكم الرئيسية بالوسائط في Android. ينتقل «السابق» إلى الإجراءات الإضافية وقد يختفي على بعض الأجهزة.</string>
     <string name="cast_add_device_url">إضافة جهاز عبر عنوان URL</string>
-    <string name="cast_keep_app_open">أبقِ Metrolist مفتوحًا لمواصلة البث دون انقطاع.</string>
-    <string name="cast_background_expired">انتهى البث في الخلفية. أعد الاتصال وأبقِ Metrolist مفتوحًا.</string>
+    <string name="cast_keep_app_open">أبقِ Donnify مفتوحًا لمواصلة البث دون انقطاع.</string>
+    <string name="cast_background_expired">انتهى البث في الخلفية. أعد الاتصال وأبقِ Donnify مفتوحًا.</string>
     <string name="cast_listen_together_active">غادر الاستماع الجماعي قبل البث.</string>
     <string name="cast_device_description_url">عنوان URL لوصف الجهاز</string>
     <string name="cast_device_description_url_hint">استخدم عنوان URL لوصف جهاز العرض عبر HTTP مع عنوان IPv4 الخاص به على الشبكة المحلية. أسماء المضيفين غير مدعومة.</string>
