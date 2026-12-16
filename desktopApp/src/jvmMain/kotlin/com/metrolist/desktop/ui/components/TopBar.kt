@@ -1118,7 +1118,7 @@ fun M3ExpressiveSearchBar(
                         },
                 decorator = { innerTextField ->
                     Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp),
+                        modifier = Modifier.fillMaxSize().padding(horizontal = 14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(
