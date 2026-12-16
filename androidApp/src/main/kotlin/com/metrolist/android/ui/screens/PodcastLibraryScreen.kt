@@ -102,7 +102,7 @@ import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.BuiltinPlaylist
 import com.metrolist.shared.model.matchesNormalizedSongQuery
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.settings.displayName
+import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.EpisodePlayedIndicator
 import com.metrolist.shared.ui.components.ExpandableSearchBar
@@ -743,7 +743,7 @@ private fun PodcastLibraryEpisodeRow(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                val author = song.orderedArtists.joinToString { it.displayName }.ifBlank { song.song.albumName.orEmpty() }
+                val author = song.orderedArtists.displayNames().ifBlank { song.song.albumName.orEmpty() }
                 Text(
                     listOfNotNull(
                         author.takeIf { it.isNotBlank() },

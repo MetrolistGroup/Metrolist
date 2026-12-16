@@ -25,9 +25,7 @@ import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.model.BuiltinPlaylist
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.ui.components.DropdownMenuPopup
-import com.metrolist.shared.ui.components.ModalBottomSheet
 import com.metrolist.shared.ui.components.localizedBuiltinPlaylist
-import com.metrolist.shared.ui.components.rememberModalSheetState
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.tv.tvFocusHighlight
@@ -88,7 +86,5 @@ fun BuiltinPlaylistMenu(
             isPinned = pin.isPinned,
             onTogglePin = pin.toggle,
         )
-    ModalBottomSheet(sheetState = rememberModalSheetState(), onDismissRequest = onDismiss) {
-        MediaMenuSheetContent(model)
-    }
+    MediaMenuSheet(model = model, onDismiss = onDismiss)
 }

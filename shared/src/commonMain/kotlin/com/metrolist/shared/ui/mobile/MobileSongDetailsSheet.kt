@@ -7,7 +7,6 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.ui.components.ModalBottomSheet
 import com.metrolist.shared.ui.menu.SongDetailsContent
 import com.metrolist.shared.ui.playback.PlaybackUiState
-import com.metrolist.shared.ui.theme.ComponentShapes
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -17,7 +16,7 @@ internal fun MobileSongDetailsSheet(
     onDismiss: () -> Unit,
     song: SongItem? = state.currentSong,
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss, shape = ComponentShapes.BottomSheetShape) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
         SongDetailsContent(
             song = song,
             database = database,

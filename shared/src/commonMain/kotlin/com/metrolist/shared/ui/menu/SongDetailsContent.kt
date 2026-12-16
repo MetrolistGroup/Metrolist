@@ -92,7 +92,7 @@ import com.metrolist.shared.generated.resources.volume
 import com.metrolist.shared.generated.resources.yes
 import com.metrolist.shared.generated.resources.youtube_music
 import com.metrolist.shared.model.SongItem
-import com.metrolist.shared.settings.displayName
+import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.components.Scrollbar
 import com.metrolist.shared.ui.components.images.AsyncImage
@@ -177,7 +177,7 @@ fun SongDetailsContent(
                     ?.orderedArtists
                     ?.joinToString(", ") { it.name }
                     ?.takeIf { it.isNotBlank() }
-                ?: song.artists.joinToString(", ") { it.displayName }
+                ?: song.artists.displayNames()
         val albumText = storedSong?.albumName ?: localSong?.album?.title ?: song.album?.name
         val duration = storedSong?.duration?.takeIf { it >= 0 }?.toLong() ?: song.duration
         val durationText = (durationMs ?: duration?.times(1000))?.takeIf { it > 0 }?.let(::formatDuration)

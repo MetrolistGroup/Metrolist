@@ -46,7 +46,7 @@ import com.metrolist.shared.playback.PlaybackSeekSource
 import com.metrolist.shared.playback.asManuallyAddedQueueItem
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.settings.displayName
+import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.utils.canonicalArtworkUrl
@@ -81,7 +81,7 @@ private fun SongItem.toMediaItem(
             MediaMetadata
                 .Builder()
                 .setTitle(title)
-                .setArtist(artists.joinToString { it.displayName })
+                .setArtist(artists.displayNames())
                 .setAlbumTitle(album?.name)
                 .setArtworkUri(artworkUri(thumbnail))
                 .build(),

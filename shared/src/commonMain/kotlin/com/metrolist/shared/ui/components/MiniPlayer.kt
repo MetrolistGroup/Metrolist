@@ -94,7 +94,7 @@ import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.settings.MiniPlayerType
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.settings.displayName
+import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.design.expressive.components.ExpressiveMiniPlayer
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
@@ -407,7 +407,7 @@ fun MiniPlayer(
                         )
 
                         Text(
-                            text = song.artists.joinToString { it.displayName }.takeIf { it.isNotBlank() } ?: "",
+                            text = song.artists.displayNames(),
                             color = secondaryContentColor,
                             fontSize = 11.sp,
                             lineHeight = 14.sp,
@@ -460,7 +460,7 @@ fun MiniPlayer(
                             modifier = marqueeModifier,
                         )
                         Text(
-                            text = song.artists.joinToString { it.displayName }.takeIf { it.isNotBlank() } ?: "",
+                            text = song.artists.displayNames(),
                             color = secondaryContentColor,
                             fontSize = 11.sp,
                             maxLines = 1,

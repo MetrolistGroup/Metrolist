@@ -116,8 +116,6 @@ interface PlayerPlatform {
     @Composable
     fun ModalSheet(
         onDismissRequest: () -> Unit,
-        sheetMaxWidth: Dp,
-        dragHandle: @Composable () -> Unit,
         content: @Composable ColumnScope.() -> Unit,
     )
 

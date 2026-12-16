@@ -533,6 +533,10 @@ private fun MediaContextMenuHeader(
         }
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                if (isExplicit && subtitle.isNullOrBlank()) {
+                    MediaMenuExplicitBadge()
+                    Spacer(Modifier.width(6.dp))
+                }
                 Text(
                     title,
                     style = MaterialTheme.typography.titleMedium,
@@ -541,13 +545,13 @@ private fun MediaContextMenuHeader(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false).playbackMarquee(),
                 )
-                if (isExplicit && subtitle.isNullOrBlank()) {
-                    Spacer(Modifier.width(6.dp))
-                    MediaMenuExplicitBadge()
-                }
             }
             subtitle?.takeIf(String::isNotBlank)?.let {
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (isExplicit) {
+                        MediaMenuExplicitBadge()
+                        Spacer(Modifier.width(6.dp))
+                    }
                     Text(
                         subtitleLinks ?: AnnotatedString(it),
                         style = MaterialTheme.typography.bodyMedium,
@@ -559,10 +563,6 @@ private fun MediaContextMenuHeader(
                                 if (subtitleLinks == null) Modifier.playbackMarquee() else Modifier,
                             ),
                     )
-                    if (isExplicit) {
-                        Spacer(Modifier.width(6.dp))
-                        MediaMenuExplicitBadge()
-                    }
                 }
             }
         }

@@ -12,7 +12,6 @@ import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -25,9 +24,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -45,9 +42,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.db.entities.Playlist
 import com.metrolist.shared.generated.resources.Res
@@ -212,35 +207,11 @@ fun PlaylistChooserContent(
             modifier
         }
     Column(chooserModifier.fillMaxWidth()) {
-        Row(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(start = 16.dp, end = 16.dp, top = if (sheet) 4.dp else 8.dp, bottom = if (sheet) 8.dp else 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = stringResource(Res.string.add_to_playlist),
-                style = if (sheet) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                modifier =
-                    Modifier
-                        .weight(1f)
-                        .semantics { heading() },
-            )
-            if (!sheet) {
-                FilledTonalIconButton(
-                    onClick = onDismiss,
-                    enabled = !busy,
-                    shapes = IconButtonDefaults.shapes(),
-                ) {
-                    Icon(
-                        imageVector = MetrolistIcons.Outlined.Close,
-                        contentDescription = stringResource(Res.string.close),
-                    )
-                }
-            }
-        }
+        SheetHeader(
+            title = stringResource(Res.string.add_to_playlist),
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = if (sheet) 4.dp else 8.dp, bottom = if (sheet) 8.dp else 12.dp),
+            actions = { if (!sheet) SheetCloseButton(onClick = onDismiss, enabled = !busy) },
+        )
 
         if (busy) {
             LinearWavyProgressIndicator(Modifier.fillMaxWidth())

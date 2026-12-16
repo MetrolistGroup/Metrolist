@@ -2,10 +2,8 @@ package com.metrolist.shared.ui.equalizer
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -13,25 +11,23 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.back
-import com.metrolist.shared.generated.resources.close
 import com.metrolist.shared.generated.resources.equalizer
 import com.metrolist.shared.generated.resources.playback_speed
 import com.metrolist.shared.generated.resources.tempo_and_pitch
 import com.metrolist.shared.ui.components.ModalBottomSheet
 import com.metrolist.shared.ui.components.PlayerMenuActionGroup
+import com.metrolist.shared.ui.components.SheetCloseButton
+import com.metrolist.shared.ui.components.SheetHeader
 import com.metrolist.shared.ui.components.rememberModalSheetState
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.tempoPitchMenuAction
@@ -60,16 +56,8 @@ fun MetroEqSheet(
             modifier = Modifier.heightIn(max = 800.dp).fillMaxHeight(0.9f),
         ) { tempoPitch ->
             Column(Modifier.fillMaxSize()) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    if (tempoPitch) {
-                        IconButton(onClick = { showTempoPitch = false }, shapes = IconButtonDefaults.shapes()) {
-                            Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
-                        }
-                    }
-                    Text(
+                SheetHeader(
+                    title =
                         stringResource(
                             if (tempoPitch) {
                                 if (varispeed) Res.string.playback_speed else Res.string.tempo_and_pitch
@@ -77,13 +65,19 @@ fun MetroEqSheet(
                                 Res.string.equalizer
                             },
                         ),
-                        style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier.weight(1f),
-                    )
-                    IconButton(onClick = onDismiss, shapes = IconButtonDefaults.shapes()) {
-                        Icon(MetrolistIcons.Default.Close, stringResource(Res.string.close))
-                    }
-                }
+                    modifier = Modifier.padding(start = if (tempoPitch) 4.dp else 16.dp, end = 16.dp),
+                    navigationIcon =
+                        if (tempoPitch) {
+                            {
+                                IconButton(onClick = { showTempoPitch = false }, shapes = IconButtonDefaults.shapes()) {
+                                    Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
+                                }
+                            }
+                        } else {
+                            null
+                        },
+                    actions = { SheetCloseButton(onClick = onDismiss) },
+                )
                 if (tempoPitch) {
                     Box(Modifier.weight(1f).padding(16.dp)) {
                         tempoPitchContent { showTempoPitch = false }

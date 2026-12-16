@@ -188,7 +188,7 @@ import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.playlistimport.PlaylistImportProgressIndicator
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.settings.displayName
+import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.ui.components.PlayerControlColors
 import com.metrolist.shared.ui.components.playbackMarquee
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -625,7 +625,7 @@ fun DesktopWindowScope.TopBarWithPlayer(
                                                     ),
                                             )
                                             Text(
-                                                currentTrack.artists.joinToString { it.displayName },
+                                                currentTrack.artists.displayNames(),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis,

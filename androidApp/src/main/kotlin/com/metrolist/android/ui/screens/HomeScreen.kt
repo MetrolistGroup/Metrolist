@@ -14,14 +14,12 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -31,7 +29,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Text
@@ -68,10 +65,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.metrolist.android.LocalMiniPlayerBottomInset
 import com.metrolist.android.LocalStartupPresentation
 import com.metrolist.android.playback.LocalPlayerConnection
-import com.metrolist.android.ui.component.AdaptiveModalBottomSheet
 import com.metrolist.android.ui.component.tabContentTopPadding
 import com.metrolist.android.ui.components.ErrorBox
 import com.metrolist.android.ui.components.handleItemClick
+import com.metrolist.android.ui.menu.MediaMenuBottomSheet
 import com.metrolist.android.ui.utils.playSong
 import com.metrolist.android.viewmodels.HomeViewModel
 import com.metrolist.shared.db.MusicDatabase
@@ -97,10 +94,13 @@ import com.metrolist.shared.settings.LibraryFilterType
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.ChipShelf
 import com.metrolist.shared.ui.components.HomeLoadingPlaceholder
+import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.RefreshIndicator
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.localizedYouTubeRequestError
+import com.metrolist.shared.ui.menu.MediaMenuModel
+import com.metrolist.shared.ui.menu.MediaMenuSheetContent
 import com.metrolist.shared.ui.navigation.LocalRootContentActive
 import com.metrolist.shared.ui.screens.HomeContent
 import com.metrolist.shared.ui.screens.HomeShelf
@@ -513,34 +513,31 @@ private fun HomeFloatingActions(
 }
 
 @Composable
-@OptIn(ExperimentalMaterial3Api::class)
 private fun HomeSpeedDialSurpriseMenu(
     isPinned: Boolean,
     onDismiss: () -> Unit,
     onSetPinned: (Boolean) -> Unit,
 ) {
-    AdaptiveModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-            Text(
-                text = stringResource(Res.string.shuffle),
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-            )
-            ListItem(
-                leadingContent = {
-                    Icon(
-                        if (isPinned) MetrolistIcons.Outlined.KeepOff else MetrolistIcons.Filled.PushPin,
-                        contentDescription = null,
-                    )
-                },
-                modifier =
-                    Modifier.clickable {
-                        onSetPinned(!isPinned)
-                        onDismiss()
-                    },
-            ) {
-                Text(stringResource(if (isPinned) Res.string.unpin_from_speed_dial else Res.string.pin_to_speed_dial))
-            }
-        }
+    val model =
+        MediaMenuModel(
+            title = stringResource(Res.string.shuffle),
+            subtitle = null,
+            thumbnail = null,
+            fallbackIcon = MetrolistIcons.Rounded.Shuffle,
+            actionGroups =
+                listOf(
+                    listOf(
+                        PlayerMenuAction(
+                            icon = if (isPinned) MetrolistIcons.Outlined.KeepOff else MetrolistIcons.Filled.PushPin,
+                            title = stringResource(if (isPinned) Res.string.unpin_from_speed_dial else Res.string.pin_to_speed_dial),
+                        ) {
+                            onSetPinned(!isPinned)
+                            onDismiss()
+                        },
+                    ),
+                ),
+        )
+    MediaMenuBottomSheet(model = model, onDismissRequest = onDismiss) {
+        MediaMenuSheetContent(model)
     }
 }

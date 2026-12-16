@@ -89,7 +89,6 @@ import com.metrolist.android.playback.SongDownloadManager
 import com.metrolist.android.ui.component.AdaptiveModalBottomSheet
 import com.metrolist.android.ui.component.SwipeGestureHandler
 import com.metrolist.android.ui.components.CollectionCoverEditor
-import com.metrolist.android.ui.components.SongMetadataRow
 import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.android.ui.menu.CollectionExportDialog
 import com.metrolist.android.ui.menu.PlaylistMenu
@@ -820,20 +819,28 @@ fun AutoPlaylistScreen(
                         }
                         val action =
                             when (currentType) {
-                                "liked" -> ({ showCollectionMenu = true })
+                                "liked" -> {
+                                    ({ showCollectionMenu = true })
+                                }
 
-                                "downloaded", "cached" -> ({ showClearConfirmation = true })
+                                "downloaded", "cached" -> {
+                                    ({ showClearConfirmation = true })
+                                }
 
-                                "uploaded" -> (
-                                    {
-                                        uploadLauncher.launchSafely(
-                                            context,
-                                            arrayOf("audio/*", "application/ogg", "application/octet-stream"),
-                                        )
-                                    }
-                                )
+                                "uploaded" -> {
+                                    (
+                                        {
+                                            uploadLauncher.launchSafely(
+                                                context,
+                                                arrayOf("audio/*", "application/ogg", "application/octet-stream"),
+                                            )
+                                        }
+                                    )
+                                }
 
-                                else -> null
+                                else -> {
+                                    null
+                                }
                             }
                         if (currentType != "liked") {
                             IconButton(

@@ -11,6 +11,7 @@ import com.metrolist.innertubex.utils.YouTubeUrlParser
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.app_name
 import com.metrolist.shared.settings.displayName
+import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.utils.parseYouTubeUrl
 import dev.nucleusframework.media.control.MediaControlEvent
 import dev.nucleusframework.media.control.MediaControlService
@@ -99,7 +100,7 @@ object SystemMediaManager {
                             track?.let {
                                 MediaMetadata(
                                     title = it.title,
-                                    artist = it.artists.joinToString(", ") { artist -> artist.displayName },
+                                    artist = it.artists.displayNames(),
                                     album = it.album?.name.orEmpty(),
                                     coverUrl = artworkUrl ?: it.thumbnail.orEmpty(),
                                     duration = duration.takeIf { ms -> ms > 0L } ?: it.duration?.times(1000L),

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -30,7 +29,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -48,7 +46,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.metrolist.android.R
-import com.metrolist.android.ui.component.AdaptiveModalBottomSheet
+import com.metrolist.android.ui.component.TaskBottomSheet
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.clear
@@ -72,7 +70,6 @@ import meow.nyx.spotlib.PlaylistMeta
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.res.stringResource as androidStringResource
-import com.metrolist.shared.ui.components.rememberModalSheetState as rememberBottomSheetState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -86,129 +83,112 @@ internal fun SpotifyPlaylistPickerSheet(
 ) {
     val resources = LocalResources.current
     val allSelected = playlists.isNotEmpty() && selectedUris.size == playlists.size
-    AdaptiveModalBottomSheet(
+    TaskBottomSheet(
+        title = title,
+        supportingText = stringResource(Res.string.spotify_choose_playlists_supporting),
         onDismissRequest = onDismiss,
-        sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        dragHandle = null,
-        gesturesEnabled = false,
-    ) {
-        Column(modifier = Modifier.fillMaxWidth().fillMaxHeight()) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+        header = {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    title,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
+                    pluralStringResource(
+                        Res.plurals.spotify_selected_playlist_count,
+                        selectedUris.size,
+                        selectedUris.size,
+                    ),
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
                 )
-                Text(
-                    stringResource(Res.string.spotify_choose_playlists_supporting),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
+                TextButton(
+                    onClick = {
+                        onSelectionChange(
+                            if (allSelected) emptySet() else playlists.mapTo(linkedSetOf(), PlaylistMeta::uri),
+                        )
+                    },
+                    shapes = ButtonDefaults.shapes(),
                 ) {
-                    Text(
-                        pluralStringResource(
-                            Res.plurals.spotify_selected_playlist_count,
-                            selectedUris.size,
-                            selectedUris.size,
-                        ),
-                        modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    TextButton(
-                        onClick = {
-                            onSelectionChange(
-                                if (allSelected) emptySet() else playlists.mapTo(linkedSetOf(), PlaylistMeta::uri),
-                            )
-                        },
-                        shapes = ButtonDefaults.shapes(),
-                    ) {
-                        Text(stringResource(if (allSelected) Res.string.clear else Res.string.select_all))
-                    }
+                    Text(stringResource(if (allSelected) Res.string.clear else Res.string.select_all))
                 }
             }
-            HorizontalDivider()
-            LazyColumn(
-                modifier = Modifier.fillMaxWidth().weight(1f),
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                items(playlists, key = PlaylistMeta::uri) { playlist ->
-                    val selected = playlist.uri in selectedUris
-                    val rowShape = MaterialTheme.shapes.large
-                    Surface(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .clip(rowShape)
-                                .toggleable(
-                                    value = selected,
-                                    role = Role.Checkbox,
-                                ) {
-                                    onSelectionChange(
-                                        if (selected) selectedUris - playlist.uri else selectedUris + playlist.uri,
-                                    )
-                                },
-                        shape = rowShape,
-                        color = if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+        },
+    ) {
+        HorizontalDivider()
+        LazyColumn(
+            modifier = Modifier.fillMaxWidth().weight(1f),
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            items(playlists, key = PlaylistMeta::uri) { playlist ->
+                val selected = playlist.uri in selectedUris
+                val rowShape = MaterialTheme.shapes.large
+                Surface(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(rowShape)
+                            .toggleable(
+                                value = selected,
+                                role = Role.Checkbox,
+                            ) {
+                                onSelectionChange(
+                                    if (selected) selectedUris - playlist.uri else selectedUris + playlist.uri,
+                                )
+                            },
+                    shape = rowShape,
+                    color = if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            SpotifyPlaylistArtwork(playlist)
-                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        SpotifyPlaylistArtwork(playlist)
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                playlist.name,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            val details =
+                                listOfNotNull(
+                                    playlist.trackCount.takeIf { it > 0 }?.let {
+                                        pluralStringResource(Res.plurals.spotify_playlist_track_count, it, it)
+                                    },
+                                    playlist.owner?.takeIf(String::isNotBlank),
+                                    playlist.folderPath.takeIf(List<String>::isNotEmpty)?.joinToString(" /\u00a0"),
+                                ).joinToString(" /\u00a0")
+                            if (details.isNotBlank()) {
                                 Text(
-                                    playlist.name,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.SemiBold,
+                                    details,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 2,
                                     overflow = TextOverflow.Ellipsis,
                                 )
-                                val details =
-                                    listOfNotNull(
-                                        playlist.trackCount.takeIf { it > 0 }?.let {
-                                            pluralStringResource(Res.plurals.spotify_playlist_track_count, it, it)
-                                        },
-                                        playlist.owner?.takeIf(String::isNotBlank),
-                                        playlist.folderPath.takeIf(List<String>::isNotEmpty)?.joinToString(" /\u00a0"),
-                                    ).joinToString(" /\u00a0")
-                                if (details.isNotBlank()) {
-                                    Text(
-                                        details,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 2,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                }
                             }
-                            Checkbox(checked = selected, onCheckedChange = null)
                         }
+                        Checkbox(checked = selected, onCheckedChange = null)
                     }
                 }
             }
-            HorizontalDivider()
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
-                    Text(androidStringResource(android.R.string.cancel))
-                }
-                Spacer(Modifier.weight(1f))
-                Button(onClick = onReview, enabled = selectedUris.isNotEmpty(), shapes = ButtonDefaults.shapes()) {
-                    Text(stringResource(Res.string.spotify_import_review, selectedUris.size))
-                }
+        }
+        HorizontalDivider()
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            TextButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
+                Text(androidStringResource(android.R.string.cancel))
+            }
+            Spacer(Modifier.weight(1f))
+            Button(onClick = onReview, enabled = selectedUris.isNotEmpty(), shapes = ButtonDefaults.shapes()) {
+                Text(stringResource(Res.string.spotify_import_review, selectedUris.size))
             }
         }
     }
@@ -227,156 +207,139 @@ internal fun SpotifyPlaylistPreviewSheet(
     val resources = LocalResources.current
     val selectedPlaylist = playlists.firstOrNull { it.uri == selectedPlaylistUri } ?: playlists.first()
     val totalTracks = playlists.sumOf { it.tracks.size }
-    AdaptiveModalBottomSheet(
+    TaskBottomSheet(
+        title =
+            title
+                ?: pluralStringResource(
+                    Res.plurals.import_review_playlists,
+                    playlists.size,
+                    stringResource(Res.string.import_provider_spotify),
+                ),
+        supportingText =
+            stringResource(
+                Res.string.spotify_preview_summary,
+                pluralStringResource(Res.plurals.spotify_playlist_count, playlists.size, playlists.size),
+                pluralStringResource(Res.plurals.spotify_playlist_track_count, totalTracks, totalTracks),
+            ),
         onDismissRequest = onBack,
-        sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        dragHandle = null,
-        gesturesEnabled = false,
     ) {
-        Column(modifier = Modifier.fillMaxWidth().fillMaxHeight()) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+        if (playlists.size > 1) {
+            LazyRow(
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(horizontal = 20.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text(
-                    title
-                        ?: pluralStringResource(
-                            Res.plurals.import_review_playlists,
-                            playlists.size,
-                            stringResource(Res.string.import_provider_spotify),
-                        ),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                )
-                Text(
-                    stringResource(
-                        Res.string.spotify_preview_summary,
-                        pluralStringResource(Res.plurals.spotify_playlist_count, playlists.size, playlists.size),
-                        pluralStringResource(Res.plurals.spotify_playlist_track_count, totalTracks, totalTracks),
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                items(playlists, key = SpotifyImportManager.LoadedPlaylist::uri) { playlist ->
+                    ExpressiveFilterChip(
+                        selected = playlist.uri == selectedPlaylist.uri,
+                        onClick = { onPlaylistSelected(playlist.uri) },
+                        label = {
+                            Text(
+                                playlist.name,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        },
+                    )
+                }
             }
-            if (playlists.size > 1) {
-                LazyRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentPadding = PaddingValues(horizontal = 20.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    items(playlists, key = SpotifyImportManager.LoadedPlaylist::uri) { playlist ->
-                        ExpressiveFilterChip(
-                            selected = playlist.uri == selectedPlaylist.uri,
-                            onClick = { onPlaylistSelected(playlist.uri) },
-                            label = {
-                                Text(
-                                    playlist.name,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            },
+        }
+        key(selectedPlaylist.uri) {
+            LazyColumn(
+                modifier = Modifier.fillMaxWidth().weight(1f),
+                contentPadding = PaddingValues(vertical = 8.dp),
+            ) {
+                if (playlists.any { it.reachedTrackLimit }) {
+                    item(key = "track-limit-warning") {
+                        Text(
+                            stringResource(Res.string.spotify_track_limit_warning),
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
                         )
                     }
                 }
-            }
-            key(selectedPlaylist.uri) {
-                LazyColumn(
-                    modifier = Modifier.fillMaxWidth().weight(1f),
-                    contentPadding = PaddingValues(vertical = 8.dp),
-                ) {
-                    if (playlists.any { it.reachedTrackLimit }) {
-                        item(key = "track-limit-warning") {
+                item(key = "playlist-summary") {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        SpotifyPlaylistArtwork(selectedPlaylist.image)
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                stringResource(Res.string.spotify_track_limit_warning),
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+                                selectedPlaylist.name,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                pluralStringResource(
+                                    Res.plurals.spotify_playlist_track_count,
+                                    selectedPlaylist.tracks.size,
+                                    selectedPlaylist.tracks.size,
+                                ),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.error,
-                            )
-                        }
-                    }
-                    item(key = "playlist-summary") {
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            SpotifyPlaylistArtwork(selectedPlaylist.image)
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    selectedPlaylist.name,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                                Text(
-                                    pluralStringResource(
-                                        Res.plurals.spotify_playlist_track_count,
-                                        selectedPlaylist.tracks.size,
-                                        selectedPlaylist.tracks.size,
-                                    ),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        }
-                    }
-                    item(key = "playlist-divider") { HorizontalDivider() }
-                    itemsIndexed(
-                        items = selectedPlaylist.tracks,
-                        key = { index, _ -> "${selectedPlaylist.uri}:$index" },
-                    ) { index, track ->
-                        Row(
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .heightIn(min = 56.dp)
-                                    .padding(horizontal = 20.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            Text(
-                                (index + 1).toString(),
-                                modifier = Modifier.width(32.dp),
-                                style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                textAlign = TextAlign.End,
                             )
-                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        }
+                    }
+                }
+                item(key = "playlist-divider") { HorizontalDivider() }
+                itemsIndexed(
+                    items = selectedPlaylist.tracks,
+                    key = { index, _ -> "${selectedPlaylist.uri}:$index" },
+                ) { index, track ->
+                    Row(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 56.dp)
+                                .padding(horizontal = 20.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Text(
+                            (index + 1).toString(),
+                            modifier = Modifier.width(32.dp),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.End,
+                        )
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                track.title,
+                                style = MaterialTheme.typography.bodyLarge,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            if (track.artist.isNotBlank()) {
                                 Text(
-                                    track.title,
-                                    style = MaterialTheme.typography.bodyLarge,
+                                    track.artist,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
-                                if (track.artist.isNotBlank()) {
-                                    Text(
-                                        track.artist,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                }
                             }
                         }
                     }
                 }
             }
-            HorizontalDivider()
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                TextButton(onClick = onBack, shapes = ButtonDefaults.shapes()) {
-                    Text(stringResource(Res.string.back))
-                }
-                Spacer(Modifier.weight(1f))
-                Button(onClick = onContinue, shapes = ButtonDefaults.shapes()) {
-                    Text(stringResource(Res.string.continue_action))
-                }
+        }
+        HorizontalDivider()
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            TextButton(onClick = onBack, shapes = ButtonDefaults.shapes()) {
+                Text(stringResource(Res.string.back))
+            }
+            Spacer(Modifier.weight(1f))
+            Button(onClick = onContinue, shapes = ButtonDefaults.shapes()) {
+                Text(stringResource(Res.string.continue_action))
             }
         }
     }

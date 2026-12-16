@@ -4,17 +4,12 @@
 
 package com.metrolist.shared.ui.mobile
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -35,7 +30,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.auth.AuthManager
@@ -65,7 +59,6 @@ import com.metrolist.shared.ui.components.PlaylistChooser
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.rememberModalSheetState
-import com.metrolist.shared.ui.theme.ComponentShapes
 import kotlinx.coroutines.CancellationException
 import org.jetbrains.compose.resources.stringResource
 
@@ -151,16 +144,6 @@ internal fun MobilePlaylistActions(
                     enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
                     confirmValueChange = { !workflow.busy || it != SheetValue.Hidden },
                 ),
-            shape = ComponentShapes.BottomSheetShape,
-            dragHandle = {
-                Box(
-                    Modifier
-                        .padding(vertical = 12.dp)
-                        .size(width = 40.dp, height = 4.dp)
-                        .clip(RoundedCornerShape(2.dp))
-                        .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)),
-                )
-            },
         ) {
             // Full height from the first frame, so playlists that load or sync later cannot leave the sheet half open.
             PlaylistChooser(

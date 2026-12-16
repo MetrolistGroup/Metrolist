@@ -125,6 +125,18 @@ fun PlayerArtistLine(
         horizontalArrangement = if (centered) Arrangement.Center else Arrangement.Start,
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (isExplicit) {
+            val badgeModifier =
+                if (style.fontSize.isSp) {
+                    Modifier.size(with(LocalDensity.current) { style.fontSize.toDp() })
+                } else {
+                    Modifier
+                }
+            ExplicitBadge(badgeModifier, tint = color)
+            if (!artists.isNullOrEmpty() || (artists == null && fallbackText.isNotEmpty())) {
+                Spacer(Modifier.width(4.dp))
+            }
+        }
         ArtistMarquee(
             artists = artists,
             onNavigateToArtist = onNavigateToArtist,
@@ -135,18 +147,6 @@ fun PlayerArtistLine(
             fallbackText = fallbackText,
             modifier = Modifier.weight(1f, fill = false),
         )
-        if (isExplicit) {
-            if (!artists.isNullOrEmpty() || (artists == null && fallbackText.isNotEmpty())) {
-                Spacer(Modifier.width(4.dp))
-            }
-            val badgeModifier =
-                if (style.fontSize.isSp) {
-                    Modifier.size(with(LocalDensity.current) { style.fontSize.toDp() })
-                } else {
-                    Modifier
-                }
-            ExplicitBadge(badgeModifier, tint = color)
-        }
     }
 }
 

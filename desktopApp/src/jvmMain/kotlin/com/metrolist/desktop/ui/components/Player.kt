@@ -681,6 +681,10 @@ fun StandardBottomPlayer(
                                 trackMarquee,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
+                                if (PlayerState.currentTrack?.isExplicit == true) {
+                                    ExplicitBadge()
+                                    Spacer(Modifier.width(4.dp))
+                                }
                                 artists.forEachIndexed { idx, artist ->
                                     Text(
                                         text = artist.displayName,
@@ -703,10 +707,6 @@ fun StandardBottomPlayer(
                                             color = colorScheme.onSurfaceVariant,
                                         )
                                     }
-                                }
-                                if (PlayerState.currentTrack?.isExplicit == true) {
-                                    Spacer(Modifier.width(4.dp))
-                                    ExplicitBadge()
                                 }
                             }
                         }
@@ -888,6 +888,10 @@ fun StandardBottomPlayer(
                                     trackMarquee,
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
+                                    if (PlayerState.currentTrack?.isExplicit == true) {
+                                        ExplicitBadge()
+                                        Spacer(Modifier.width(4.dp))
+                                    }
                                     artists.forEachIndexed { idx, artist ->
                                         Text(
                                             text = artist.displayName,
@@ -910,10 +914,6 @@ fun StandardBottomPlayer(
                                                 color = colorScheme.onSurfaceVariant,
                                             )
                                         }
-                                    }
-                                    if (PlayerState.currentTrack?.isExplicit == true) {
-                                        Spacer(Modifier.width(4.dp))
-                                        ExplicitBadge()
                                     }
                                 }
                             }

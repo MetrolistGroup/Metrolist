@@ -126,7 +126,6 @@ import com.metrolist.shared.generated.resources.artist_metadata_pair
 import com.metrolist.shared.generated.resources.artist_refresh
 import com.metrolist.shared.generated.resources.artist_subscriber_count
 import com.metrolist.shared.generated.resources.back
-import com.metrolist.shared.generated.resources.downloaded
 import com.metrolist.shared.generated.resources.error_occurred
 import com.metrolist.shared.generated.resources.error_unknown
 import com.metrolist.shared.generated.resources.loading
@@ -135,7 +134,6 @@ import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.generated.resources.play
 import com.metrolist.shared.generated.resources.radio
 import com.metrolist.shared.generated.resources.retry
-import com.metrolist.shared.generated.resources.saved_to_library
 import com.metrolist.shared.generated.resources.see_all
 import com.metrolist.shared.generated.resources.shuffle
 import com.metrolist.shared.generated.resources.song_count
@@ -156,16 +154,15 @@ import com.metrolist.shared.model.previewAspectRatio
 import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.settings.displayName
+import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.settings.displayTitle
-import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.BlurredArtworkBackground
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.ExplicitBadge
 import com.metrolist.shared.ui.components.FittingText
+import com.metrolist.shared.ui.components.ItemStatusBadges
 import com.metrolist.shared.ui.components.ListItemTitle
-import com.metrolist.shared.ui.components.LocalDownloadedSongIds
 import com.metrolist.shared.ui.components.RefreshIndicator
 import com.metrolist.shared.ui.components.SectionTitle
 import com.metrolist.shared.ui.components.SubscribeConfetti
@@ -182,7 +179,6 @@ import com.metrolist.shared.ui.components.loadingShimmer
 import com.metrolist.shared.ui.components.rememberCurrentSongArtworkRotation
 import com.metrolist.shared.ui.components.squareArtworkSlot
 import com.metrolist.shared.ui.icons.MetrolistIcons
-import com.metrolist.shared.ui.icons.SongStatusIcons
 import com.metrolist.shared.ui.menu.artworkMenuActions
 import com.metrolist.shared.ui.menu.onSecondaryClick
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
@@ -1893,9 +1889,13 @@ private fun ArtistWideSpotlightSection(
                             verticalArrangement = Arrangement.SpaceBetween,
                         ) {
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                artistMetadata(latestRelease.type, latestRelease.year)
-                                    .takeIf(String::isNotBlank)
-                                    ?.let { meta ->
+                                val meta = artistMetadata(latestRelease.type, latestRelease.year)
+                                if (latestRelease.isExplicit || meta.isNotBlank()) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                    ) {
+                                        if (latestRelease.isExplicit) ExplicitBadge()
                                         Text(
                                             text = meta,
                                             style = MaterialTheme.typography.labelMedium,
@@ -1904,20 +1904,14 @@ private fun ArtistWideSpotlightSection(
                                             overflow = TextOverflow.Ellipsis,
                                         )
                                     }
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                ) {
-                                    Text(
-                                        text = latestRelease.title,
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        maxLines = 2,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.weight(1f, fill = false),
-                                    )
-                                    if (latestRelease.isExplicit) ExplicitBadge()
                                 }
+                                Text(
+                                    text = latestRelease.title,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
                             }
                             if (onPlayItem != null) {
                                 FilledTonalIconButton(
@@ -2052,28 +2046,32 @@ private fun ArtistCompactSongColumn(
                         }
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            ArtistSongTitleRow(
-                                song = song,
+                            ListItemTitle(
+                                text = song.title,
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 color = colors.content,
                                 modifier = Modifier.fillMaxWidth(),
+                                maxLines = if (Settings.shared.multilineSongTitles) 3 else 1,
                             )
                             val subtitle =
                                 artistMetadata(
                                     song.album?.name?.takeIf(String::isNotBlank)
-                                        ?: song.artists.joinToString { it.displayName }.takeIf(String::isNotBlank),
+                                        ?: song.artists.displayNames().takeIf(String::isNotBlank),
                                     song.playCountText?.withoutPlaybackCountLabel()?.takeIf(String::isNotBlank)
                                         ?: song.duration?.let { formatDuration(it * 1000) },
                                 )
-                            if (subtitle.isNotBlank()) {
-                                Text(
-                                    text = subtitle,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = colors.subtitle,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                ItemStatusBadges(song)
+                                if (subtitle.isNotBlank()) {
+                                    Text(
+                                        text = subtitle,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = colors.subtitle,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
                             }
                         }
                         if (onLikeSong != null) {
@@ -2217,25 +2215,31 @@ private fun ArtistSongListItem(
             }
         }
         Spacer(Modifier.width(16.dp))
-        ArtistSongTitleRow(
-            song = song,
+        ListItemTitle(
+            text = song.title,
             style = MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.Medium,
             color = contentColor,
             modifier = Modifier.weight(1f),
+            maxLines = if (Settings.shared.multilineSongTitles) 3 else 1,
         )
-        Text(
-            text =
-                listOfNotNull(
-                    song.artists.joinToString { it.displayName },
-                    song.duration?.let { formatDuration(it * 1000) },
-                ).joinToString(" • "),
+        Row(
             modifier = Modifier.weight(0.7f).padding(horizontal = 8.dp),
-            style = MaterialTheme.typography.bodyMedium,
-            color = subtitleColor,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ItemStatusBadges(song)
+            Text(
+                text =
+                    listOfNotNull(
+                        song.artists.displayNames(),
+                        song.duration?.let { formatDuration(it * 1000) },
+                    ).joinToString(" • "),
+                style = MaterialTheme.typography.bodyMedium,
+                color = subtitleColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
         FittingText(
             text = song.playCountText.orEmpty(),
             compactText = song.playCountText?.withoutPlaybackCountLabel().orEmpty(),
@@ -2273,43 +2277,6 @@ private fun ArtistSongListItem(
                 MetrolistIcons.Default.MoreVert,
                 stringResource(Res.string.artist_actions),
                 tint = subtitleColor,
-            )
-        }
-    }
-}
-
-@Composable
-private fun ArtistSongTitleRow(
-    song: SongItem,
-    style: TextStyle,
-    fontWeight: FontWeight,
-    color: Color,
-    modifier: Modifier = Modifier,
-) {
-    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        ListItemTitle(
-            text = song.title,
-            isExplicit = song.isExplicit,
-            modifier = Modifier.weight(1f, fill = false),
-            style = style,
-            fontWeight = fontWeight,
-            color = color,
-            maxLines = if (Settings.shared.multilineSongTitles) 3 else 1,
-        )
-        if (SongMetadataState.isInLibraryAsState(song)) {
-            Icon(
-                imageVector = SongStatusIcons.Saved,
-                contentDescription = stringResource(Res.string.saved_to_library),
-                tint = Color.Unspecified,
-                modifier = Modifier.padding(start = 8.dp).size(10.dp),
-            )
-        }
-        if (song.id in LocalDownloadedSongIds.current) {
-            Icon(
-                imageVector = SongStatusIcons.Downloaded,
-                contentDescription = stringResource(Res.string.downloaded),
-                tint = Color.Unspecified,
-                modifier = Modifier.padding(start = 8.dp).size(11.dp),
             )
         }
     }

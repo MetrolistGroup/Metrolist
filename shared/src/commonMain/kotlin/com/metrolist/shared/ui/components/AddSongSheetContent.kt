@@ -37,10 +37,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.add
 import com.metrolist.shared.generated.resources.add_a_song
 import com.metrolist.shared.generated.resources.add_anyway
 import com.metrolist.shared.generated.resources.clear_search
@@ -67,7 +67,17 @@ fun AddSongSheetContent(
     onDismiss: () -> Unit,
     onAddSong: (SongItem, Boolean) -> Unit,
     songContent: @Composable (SongItem, () -> Unit) -> Unit = { song, onClick ->
-        SongListItem(song = song, onClick = onClick, onShowMenu = onClick, showThumbnail = true)
+        SongListItem(
+            song = song,
+            onClick = onClick,
+            onShowMenu = onClick,
+            showThumbnail = true,
+            trailingContent = {
+                IconButton(onClick = onClick, shapes = IconButtonDefaults.shapes()) {
+                    Icon(MetrolistIcons.Default.Add, contentDescription = stringResource(Res.string.add))
+                }
+            },
+        )
     },
 ) {
     var query by remember { mutableStateOf("") }
@@ -112,11 +122,7 @@ fun AddSongSheetContent(
                 .padding(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(
-            text = stringResource(Res.string.add_a_song),
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
-        )
+        SheetHeader(stringResource(Res.string.add_a_song))
         val textFieldState = rememberTextFieldState(initialText = query)
         val searchBarState = rememberSearchBarState(initialValue = SearchBarValue.Expanded)
         val latestQuery by rememberUpdatedState(query)
