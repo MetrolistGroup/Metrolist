@@ -2821,4 +2821,11 @@
     <string name="car_lights_send_now">立即发送颜色</string>
     <string name="car_lights_send_now_description">重新发送当前主题色</string>
     <string name="linux_audio_legacy_fallback">Metrolist 在 Linux 上使用 PipeWire 播放音频。由于 PipeWire 不可用，当前使用旧版音频输出。PulseAudio 用户可以继续收听或切换到 PipeWire。</string>
+    <string name="skip_all">全部跳过</string>
+    <string name="copy_error">复制错误</string>
+    <string name="playlist_save_stopped">已停止添加到 %1$s。请重试以完成操作。</string>
+    <string name="playlist_cache_failed">已保存到 YouTube 上的 %1$s。请重试以刷新此设备。</string>
+    <string name="playlist_save_failed">无法添加到 %1$s</string>
+    <string name="playlist_save_pending">已保存到 %1$s。在线时将进行同步。</string>
+    <string name="playlist_save_skipped">已跳过 %1$s 中的重复项</string>
 </resources>
