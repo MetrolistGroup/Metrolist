@@ -180,6 +180,18 @@ open class DesktopLyricsState internal constructor(
         fetchLyrics(song, cacheOnly = cacheOnly)
     }
 
+    fun refreshLyricsForSettings(song: SongItem) {
+        val provider = currentLyricsProvider?.let(LyricsProvider::parseTokenFromSettings)
+        val skipCache = provider in LyricsProvider.userConfigurable && provider !in lyricsEnabledProviders
+        val preserveCustomQuery = currentLyricsSongId == song.id
+        fetchLyrics(
+            song = song,
+            skipCache = skipCache,
+            customTitle = if (preserveCustomQuery) queryTitle else null,
+            customArtist = if (preserveCustomQuery) queryArtist else null,
+        )
+    }
+
     fun fetchLyrics(
         song: SongItem,
         skipCache: Boolean = false,

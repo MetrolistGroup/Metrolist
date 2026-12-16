@@ -249,16 +249,7 @@ internal fun DesktopLyricsContent(
                         Settings.shared.lyricsYoutubeCaptionsEnabled,
                     ) {
                         if (currentSongId != null) {
-                            PlayerState.currentTrack?.let { track ->
-                                val currentProvider =
-                                    LyricsState.currentLyricsProvider?.let {
-                                        LyricsProvider.parseTokenFromSettings(it)
-                                    }
-                                val isCurrentProviderDisabled =
-                                    currentProvider in LyricsProvider.userConfigurable &&
-                                        currentProvider !in LyricsState.lyricsEnabledProviders
-                                LyricsState.fetchLyrics(track, skipCache = isCurrentProviderDisabled)
-                            }
+                            PlayerState.currentTrack?.let(LyricsState::refreshLyricsForSettings)
                         }
                     }
                     DesktopLyricsContent(textColor = textBackgroundColor, isVisible = isVisible)

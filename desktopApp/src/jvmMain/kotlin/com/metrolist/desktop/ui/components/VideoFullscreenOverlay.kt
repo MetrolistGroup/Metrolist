@@ -9,9 +9,11 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
@@ -95,6 +97,7 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.close_video_fullscreen
 import com.metrolist.shared.generated.resources.copy_debug_info
 import com.metrolist.shared.generated.resources.copy_url_at_current_time
+import com.metrolist.shared.generated.resources.lyrics_menu
 import com.metrolist.shared.generated.resources.lyrics_overlay_on_video
 import com.metrolist.shared.generated.resources.next
 import com.metrolist.shared.generated.resources.pause
@@ -103,7 +106,6 @@ import com.metrolist.shared.generated.resources.previous
 import com.metrolist.shared.generated.resources.stats_for_nerds
 import com.metrolist.shared.generated.resources.switch_to_audio
 import com.metrolist.shared.generated.resources.thumbnail
-import com.metrolist.shared.model.LyricsProvider
 import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.model.isLive
 import com.metrolist.shared.model.previewThumbnailUrl
@@ -122,6 +124,7 @@ import com.metrolist.shared.ui.components.VintagePlayerControls
 import com.metrolist.shared.ui.components.VintagePlayerControlsText
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.isLikedAsState
+import com.metrolist.shared.ui.components.lyrics.LyricsOffsetEditor
 import com.metrolist.shared.ui.components.lyrics.rememberCaptionLyricsPositionState
 import com.metrolist.shared.ui.components.playbackMarquee
 import com.metrolist.shared.ui.components.sliders.MetroProgressTransitionState
@@ -130,6 +133,7 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.CursorDropdownMenu
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
+import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.theme.uiEnhanced
 import com.metrolist.shared.utils.OsUtil
@@ -291,6 +295,11 @@ fun VideoFullscreenOverlay(
 private fun VideoLyricsOverlay(
     width: Dp,
     bottomClearance: Dp,
+    colorScheme: ColorScheme,
+    showControls: Boolean,
+    showLyricsMenu: Boolean,
+    onShowLyricsMenuChange: (Boolean) -> Unit,
+    controlsInteractionSource: MutableInteractionSource,
     modifier: Modifier = Modifier,
 ) {
     LaunchedEffect(
@@ -299,10 +308,7 @@ private fun VideoLyricsOverlay(
         Settings.shared.lyricsEnabledProviders,
         Settings.shared.lyricsYoutubeCaptionsEnabled,
     ) {
-        val track = PlayerState.currentTrack ?: return@LaunchedEffect
-        val provider = LyricsState.currentLyricsProvider?.let(LyricsProvider::parseTokenFromSettings)
-        val skipCache = provider in LyricsProvider.userConfigurable && provider !in LyricsState.lyricsEnabledProviders
-        LyricsState.fetchLyrics(track, skipCache = skipCache)
+        PlayerState.currentTrack?.let(LyricsState::refreshLyricsForSettings)
     }
 
     Box(
@@ -342,16 +348,66 @@ private fun VideoLyricsOverlay(
                         }
                     },
         )
-        Box(
+        Column(
             modifier =
                 Modifier
                     .fillMaxSize()
                     .padding(top = 56.dp, bottom = bottomClearance, start = 16.dp, end = 24.dp),
         ) {
-            DesktopLyricsContent(
-                textColor = Color.White,
-                isVisible = true,
-            )
+            Box(modifier = Modifier.weight(1f)) {
+                DesktopLyricsContent(
+                    textColor = Color.White,
+                    isVisible = true,
+                )
+            }
+            AnimatedVisibility(
+                visible = LyricsState.showLyricsOffsetEditor,
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut(),
+            ) {
+                LyricsOffsetEditor(
+                    offsetMs = LyricsState.currentLyricsOffsetMs,
+                    onOffsetChange = { LyricsState.updateLyricsOffset(it) },
+                    onDone = { LyricsState.showLyricsOffsetEditor = false },
+                    contentColor = Color.White,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+            }
+        }
+        AnimatedVisibility(
+            visible = showControls || showLyricsMenu,
+            modifier = Modifier.align(Alignment.TopEnd).padding(top = 64.dp, end = 16.dp),
+            enter = fadeIn(tween(200)),
+            exit = fadeOut(tween(200)),
+        ) {
+            Box {
+                IconButton(
+                    onClick = { onShowLyricsMenuChange(!showLyricsMenu) },
+                    modifier =
+                        Modifier
+                            .hoverable(controlsInteractionSource)
+                            .background(Color.Black.copy(alpha = 0.5f), CircleShape)
+                            .size(36.dp)
+                            .navigationPopupSource(),
+                    shapes = IconButtonDefaults.shapes(),
+                ) {
+                    Icon(
+                        imageVector = MetrolistIcons.Outlined.MoreVert,
+                        contentDescription = stringResource(Res.string.lyrics_menu),
+                        tint = Color.White,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+                LyricsActionsMenuCard(
+                    expanded = showLyricsMenu,
+                    colorScheme = colorScheme,
+                    onDismiss = { onShowLyricsMenuChange(false) },
+                    onShowLyricsOffset = {
+                        onShowLyricsMenuChange(false)
+                        LyricsState.showLyricsOffsetEditor = true
+                    },
+                )
+            }
         }
     }
 }
@@ -380,13 +436,19 @@ private fun VideoPlayerArea(
     val isBottomControlsHovered by bottomControlsInteractionSource.collectIsHoveredAsState()
     val topControlsInteractionSource = remember { MutableInteractionSource() }
     val isTopControlsHovered by topControlsInteractionSource.collectIsHoveredAsState()
+    var showOverlayLyricsMenu by remember { mutableStateOf(false) }
+
+    LaunchedEffect(showOverlayLyrics) {
+        if (!showOverlayLyrics) showOverlayLyricsMenu = false
+    }
 
     val areControlsVisible =
         isControlsVisible ||
             !PlayerState.isPlaying ||
             isDraggingSeekbar ||
             isBottomControlsHovered ||
-            isTopControlsHovered
+            isTopControlsHovered ||
+            showOverlayLyricsMenu
 
     val resetInactivity =
         remember {
@@ -412,12 +474,14 @@ private fun VideoPlayerArea(
         isDraggingSeekbar,
         isBottomControlsHovered,
         isTopControlsHovered,
+        showOverlayLyricsMenu,
     ) {
         if (!isControlsVisible ||
             !PlayerState.isPlaying ||
             isDraggingSeekbar ||
             isBottomControlsHovered ||
-            isTopControlsHovered
+            isTopControlsHovered ||
+            showOverlayLyricsMenu
         ) {
             return@LaunchedEffect
         }
@@ -555,6 +619,14 @@ private fun VideoPlayerArea(
             VideoLyricsOverlay(
                 width = overlayLyricsWidth,
                 bottomClearance = (controlsHeight - 48.dp).coerceAtLeast(148.dp),
+                colorScheme = colorScheme,
+                showControls = areControlsVisible,
+                showLyricsMenu = showOverlayLyricsMenu,
+                onShowLyricsMenuChange = {
+                    resetInactivity()
+                    showOverlayLyricsMenu = it
+                },
+                controlsInteractionSource = topControlsInteractionSource,
             )
         }
 
