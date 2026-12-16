@@ -12,6 +12,9 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -41,32 +44,32 @@ import androidx.compose.material3.carousel.CarouselItemDrawInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.ViewConfiguration
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
@@ -92,6 +95,8 @@ import com.metrolist.shared.generated.resources.playlist
 import com.metrolist.shared.generated.resources.podcast
 import com.metrolist.shared.generated.resources.song_type
 import com.metrolist.shared.generated.resources.video_type
+import com.metrolist.shared.generated.resources.view_album
+import com.metrolist.shared.generated.resources.view_artist
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.ArtistTiny
@@ -150,19 +155,9 @@ fun MetadataLink(
         Text(text, modifier, color = color, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
         return
     }
-    val currentClick = rememberUpdatedState(onClick)
-    val linkStyles =
-        TextLinkStyles(
-            focusedStyle = SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline),
-            hoveredStyle = SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline),
-        )
-    val annotatedText =
-        remember(text, id, enabled, linkStyles) {
-            buildAnnotatedString {
-                withLink(LinkAnnotation.Clickable(id, linkStyles) { currentClick.value(id) }) { append(text) }
-            }
-        }
-    MetadataText(annotatedText, modifier.navigationPageSource(), style, color)
+    MetadataText(text, modifier.navigationPageSource(), style, color, linkColor, stringResource(Res.string.view_album)) {
+        onClick(id)
+    }
 }
 
 @Composable
@@ -175,53 +170,48 @@ fun ArtistSubtitle(
     clickable: Boolean = true,
     linkColor: Color = MaterialTheme.colorScheme.primary,
 ) {
-    if (!clickable || onArtistClick == null) {
+    if (!clickable || onArtistClick == null || artists.isEmpty()) {
         val text = remember(artists, ArtistNameAliases.aliases) { artists.displayNames() }
         Text(text, modifier, color = color, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
         return
     }
-    val currentClick = rememberUpdatedState(onArtistClick)
-    val linkStyles =
-        TextLinkStyles(
-            style = SpanStyle(color = color),
-            focusedStyle = SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline),
-            hoveredStyle = SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline),
-        )
-    val text =
-        remember(artists, linkStyles, ArtistNameAliases.aliases) {
-            buildAnnotatedString {
-                artists.forEachIndexed { index, artist ->
-                    val artistId = artist.id
-                    if (artistId != null) {
-                        withLink(
-                            LinkAnnotation.Clickable(
-                                tag = artistId,
-                                styles = linkStyles,
-                                linkInteractionListener = {
-                                    CollectionPreviews.record(artist)
-                                    currentClick.value(artistId)
-                                },
-                            ),
-                        ) {
-                            append(artist.displayName)
-                        }
-                    } else {
-                        append(artist.displayName)
-                    }
-                    if (index < artists.lastIndex) append(", ")
+    val viewArtist = stringResource(Res.string.view_artist)
+    // Compose measures inline links during placement, which can skip lookahead when the window resizes.
+    Row(
+        modifier = modifier,
+        horizontalArrangement = if (style.textAlign == TextAlign.Center) Arrangement.Center else Arrangement.Start,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        artists.forEachIndexed { index, artist ->
+            if (index > 0) Text(", ", style = style, color = color, maxLines = 1, softWrap = false)
+            val id = artist.id
+            if (id.isNullOrBlank()) {
+                Text(artist.displayName, style = style, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            } else {
+                MetadataText(artist.displayName, Modifier, style, color, linkColor, viewArtist) {
+                    CollectionPreviews.record(artist)
+                    onArtistClick(id)
                 }
             }
         }
-    MetadataText(text, modifier, style, color)
+    }
 }
 
 @Composable
 private fun MetadataText(
-    text: AnnotatedString,
+    text: String,
     modifier: Modifier,
     style: TextStyle,
     color: Color,
+    linkColor: Color,
+    onClickLabel: String,
+    onClick: () -> Unit,
 ) {
+    val interactions = remember { MutableInteractionSource() }
+    val hovered by interactions.collectIsHoveredAsState()
+    val focused by interactions.collectIsFocusedAsState()
+    val highlighted = hovered || focused
+    var visible by remember { mutableStateOf(true) }
     val configuration = LocalViewConfiguration.current
     val linkConfiguration =
         remember(configuration) {
@@ -232,9 +222,21 @@ private fun MetadataText(
     CompositionLocalProvider(LocalViewConfiguration provides linkConfiguration) {
         Text(
             text = text,
-            modifier = modifier,
+            modifier =
+                modifier
+                    .onSizeChanged { visible = it.width > 0 }
+                    .focusProperties { canFocus = visible }
+                    .pointerHoverIcon(PointerIcon.Hand)
+                    .clickable(
+                        interactionSource = interactions,
+                        indication = null,
+                        role = Role.Button,
+                        onClickLabel = onClickLabel,
+                        onClick = onClick,
+                    ),
             style = style,
-            color = color,
+            color = if (highlighted) linkColor else color,
+            textDecoration = if (highlighted) TextDecoration.Underline else null,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
