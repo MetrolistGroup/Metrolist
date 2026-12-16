@@ -68,11 +68,13 @@ class RemoteApiServerTest {
         body: String,
         token: String? = null,
         origin: String? = null,
+        version: String? = null,
     ): HttpResponse =
         runBlocking {
             client.post("$base$path") {
                 token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
                 origin?.let { header(HttpHeaders.Origin, it) }
+                version?.let { header("MCP-Protocol-Version", it) }
                 setBody(body)
             }
         }
@@ -159,7 +161,9 @@ class RemoteApiServerTest {
                 HttpStatusCode.Accepted,
                 post("/mcp", """{"jsonrpc":"2.0","method":"notifications/initialized"}""", added.token).status,
             )
-            val tools = post("/mcp", """{"jsonrpc":"2.0","id":1,"method":"tools/list"}""", added.token).bodyAsText()
+            val listTools = """{"jsonrpc":"2.0","id":1,"method":"tools/list"}"""
+            assertEquals(HttpStatusCode.BadRequest, post("/mcp", listTools, added.token, version = "unsupported").status)
+            val tools = post("/mcp", listTools, added.token, version = "2025-06-18").bodyAsText()
             assertTrue(tools.contains("\"echo\""))
             val failed =
                 post("/mcp", """{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"boom"}}""", added.token).bodyAsText()

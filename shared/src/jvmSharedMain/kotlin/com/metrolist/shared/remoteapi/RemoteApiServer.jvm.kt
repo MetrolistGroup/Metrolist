@@ -76,6 +76,7 @@ actual class RemoteApiServer {
                                         fromLoopback = call.isFromLoopback(),
                                         hasOrigin = call.request.headers[HttpHeaders.Origin] != null,
                                         authorization = call.request.headers[HttpHeaders.Authorization],
+                                        mcpProtocolVersion = call.request.headers["MCP-Protocol-Version"],
                                         readBody = { call.readBodyWithinLimit() },
                                     )
                                 val response = handler(request)

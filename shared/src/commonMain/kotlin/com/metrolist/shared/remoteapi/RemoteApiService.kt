@@ -24,6 +24,7 @@ class ApiRequest(
     val fromLoopback: Boolean,
     val hasOrigin: Boolean,
     val authorization: String?,
+    val mcpProtocolVersion: String? = null,
     /** Returns the body text, or null when it is larger than [REMOTE_API_MAX_BODY_BYTES]. */
     val readBody: suspend () -> String?,
 )
@@ -78,6 +79,9 @@ class RemoteApiService(
     private suspend fun handleMcp(request: ApiRequest): ApiResponse {
         // This server never pushes messages, so it offers no SSE stream or session to delete.
         if (request.method != "POST") return ApiResponse(METHOD_NOT_ALLOWED)
+        if (request.mcpProtocolVersion != null && request.mcpProtocolVersion !in McpAdapter.SUPPORTED_PROTOCOL_VERSIONS) {
+            return ApiResponse(BAD_REQUEST)
+        }
         val body = request.readBody() ?: return ApiResponse(PAYLOAD_TOO_LARGE)
         val response = mcp.handle(body) ?: return ApiResponse(ACCEPTED)
         return ApiResponse(OK, response)
