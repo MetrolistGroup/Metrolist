@@ -2,131 +2,416 @@ import AppIntents
 import SwiftUI
 import WidgetKit
 
-// Written by IosNowPlayingWidget in shared/src/iosMain.
-struct NowPlayingSnapshot: Decodable {
-    struct Labels: Decodable {
-        let nowPlaying: String
-        let description: String
-        let playPause: String
-        let next: String
-        let previous: String
-    }
-
-    let title: String?
-    let artists: String?
-    let isPlaying: Bool
-    let positionMs: Double
-    let durationMs: Double
-    let rate: Double
-    let updatedAtMs: Double
-    let canPlayPause: Bool
-    let canSkipNext: Bool
-    let canSkipPrevious: Bool
-    let labels: Labels
-
-    static func load() -> NowPlayingSnapshot? {
-        guard let group = Bundle.main.object(forInfoDictionaryKey: "MetrolistWidgetAppGroupIdentifier") as? String,
-              let json = UserDefaults(suiteName: group)?.string(forKey: "MetrolistWidgetSnapshot")
-        else { return nil }
-        return try? JSONDecoder().decode(NowPlayingSnapshot.self, from: Data(json.utf8))
-    }
-
-    // Wall-clock span of the track while it advances; nil when paused, buffering or past its end.
-    var playingInterval: ClosedRange<Date>? {
-        guard rate > 0, durationMs > 0 else { return nil }
-        let start = Date(timeIntervalSince1970: (updatedAtMs - positionMs / rate) / 1_000)
-        let end = start.addingTimeInterval(durationMs / rate / 1_000)
-        return end > Date() ? start...end : nil
-    }
-
-    // Past its projected end the app was killed or suspended, so the stored play state is stale.
-    var showsPlaying: Bool { isPlaying && !(rate > 0 && durationMs > 0 && playingInterval == nil) }
-
-    var progress: Double {
-        guard durationMs > 0 else { return 0 }
-        return rate > 0 ? 1 : min(max(positionMs / durationMs, 0), 1)
-    }
-}
-
-struct NowPlayingEntry: TimelineEntry {
-    let date = Date()
-    let snapshot: NowPlayingSnapshot?
-}
-
-struct NowPlayingProvider: TimelineProvider {
-    func placeholder(in context: Context) -> NowPlayingEntry {
-        NowPlayingEntry(snapshot: nil)
-    }
-
-    func getSnapshot(in context: Context, completion: @escaping (NowPlayingEntry) -> Void) {
-        completion(NowPlayingEntry(snapshot: .load()))
-    }
-
-    func getTimeline(in context: Context, completion: @escaping (Timeline<NowPlayingEntry>) -> Void) {
-        let entry = NowPlayingEntry(snapshot: .load())
-        // The app reloads on every change; re-read at track end in case it was suspended meanwhile.
-        let policy = entry.snapshot?.playingInterval.map { TimelineReloadPolicy.after($0.upperBound) } ?? .never
-        completion(Timeline(entries: [entry], policy: policy))
-    }
-}
-
-@main
-struct NowPlayingWidget: Widget {
+struct MusicPlayerWidget: Widget {
     var body: some WidgetConfiguration {
-        let labels = NowPlayingSnapshot.load()?.labels
+        let labels = WidgetLabels.load()
+        // Kept from the first widget release so placed widgets survive updates.
         return StaticConfiguration(kind: "MetrolistNowPlayingWidget", provider: NowPlayingProvider()) { entry in
-            NowPlayingWidgetView(snapshot: entry.snapshot)
-                .containerBackground(.fill.tertiary, for: .widget)
+            MusicPlayerWidgetView(entry: entry)
         }
-        .configurationDisplayName(labels?.nowPlaying ?? Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "")
-        .description(labels?.description ?? "")
+        .configurationDisplayName(labels?.musicPlayer ?? WidgetStore.appName)
+        .description(labels?.musicPlayerDescription ?? "")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryCircular, .accessoryRectangular, .accessoryInline])
+    }
+}
+
+struct ExpressivePlayerWidget: Widget {
+    var body: some WidgetConfiguration {
+        let labels = WidgetLabels.load()
+        return StaticConfiguration(kind: "MetrolistExpressiveWidget", provider: NowPlayingProvider()) { entry in
+            ExpressivePlayerWidgetView(entry: entry)
+        }
+        .configurationDisplayName(labels?.expressivePlayer ?? WidgetStore.appName)
+        .description(labels?.expressivePlayerDescription ?? "")
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
 
-private struct NowPlayingWidgetView: View {
+struct TurntableWidget: Widget {
+    var body: some WidgetConfiguration {
+        let labels = WidgetLabels.load()
+        return StaticConfiguration(kind: "MetrolistTurntableWidget", provider: NowPlayingProvider()) { entry in
+            TurntableWidgetView(entry: entry)
+        }
+        .configurationDisplayName(labels?.turntable ?? WidgetStore.appName)
+        .description(labels?.turntableDescription ?? "")
+        .supportedFamilies([.systemSmall, .systemLarge])
+    }
+}
+
+enum PlaybackCommand: String {
+    case previous
+    case playPause
+    case next
+    case like
+}
+
+/// Prev, play/pause, next and like buttons driving PlaybackControlIntent.
+struct PlaybackButton<Background: View>: View {
+    let command: PlaybackCommand
     let snapshot: NowPlayingSnapshot?
+    let labels: WidgetLabels?
+    let foreground: Color
+    var iconScale: CGFloat = 0.45
+    @ViewBuilder let background: () -> Background
 
     var body: some View {
-        if let snapshot {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(snapshot.title ?? snapshot.labels.nowPlaying)
-                    .font(.headline)
-                    .lineLimit(1)
-                if let artists = snapshot.artists {
-                    Text(artists)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
+        Button(intent: PlaybackControlIntent(command: command.rawValue)) {
+            GeometryReader { proxy in
+                ZStack {
+                    background()
+                    Image(systemName: symbol)
+                        .font(.system(size: min(proxy.size.width, proxy.size.height) * iconScale, weight: .semibold))
+                        .foregroundStyle(foreground)
                 }
-                Spacer(minLength: 0)
-                if let interval = snapshot.playingInterval {
-                    ProgressView(timerInterval: interval, countsDown: false, label: { EmptyView() }, currentValueLabel: { EmptyView() })
-                } else {
-                    ProgressView(value: snapshot.progress)
-                }
-                HStack(spacing: 12) {
-                    control("previous", "backward.fill", snapshot.labels.previous, enabled: snapshot.canSkipPrevious)
-                    control("playPause", snapshot.showsPlaying ? "pause.fill" : "play.fill", snapshot.labels.playPause, enabled: snapshot.canPlayPause)
-                    control("next", "forward.fill", snapshot.labels.next, enabled: snapshot.canSkipNext)
-                }
+                .frame(width: proxy.size.width, height: proxy.size.height)
+                .contentShape(Rectangle())
             }
-        } else {
-            Image(systemName: "music.note")
-                .font(.largeTitle)
-                .foregroundStyle(.secondary)
-        }
-    }
-
-    private func control(_ command: String, _ systemImage: String, _ label: String, enabled: Bool) -> some View {
-        Button(intent: PlaybackControlIntent(command: command)) {
-            Image(systemName: systemImage)
-                .resizable()
-                .scaledToFit()
-                .frame(width: 18, height: 18)
         }
         .buttonStyle(.plain)
         .disabled(!enabled)
+        .opacity(enabled ? 1 : 0.38)
         .accessibilityLabel(label)
+    }
+
+    private var isLiked: Bool { snapshot?.isLiked == true }
+
+    private var symbol: String {
+        switch command {
+        case .previous: "backward.fill"
+        case .playPause: snapshot?.showsPlaying == true ? "pause.fill" : "play.fill"
+        case .next: "forward.fill"
+        case .like: isLiked ? "heart.fill" : "heart"
+        }
+    }
+
+    private var enabled: Bool {
+        guard let snapshot else { return false }
+        switch command {
+        case .previous: return snapshot.canSkipPrevious
+        case .playPause: return snapshot.canPlayPause
+        case .next: return snapshot.canSkipNext
+        case .like: return snapshot.canLike == true
+        }
+    }
+
+    private var label: String {
+        switch command {
+        case .previous: labels?.previous ?? ""
+        case .playPause: labels?.playPause ?? ""
+        case .next: labels?.next ?? ""
+        case .like: (isLiked ? labels?.unlike : labels?.like) ?? ""
+        }
+    }
+}
+
+extension PlaybackButton where Background == EmptyView {
+    init(_ command: PlaybackCommand, _ snapshot: NowPlayingSnapshot?, _ labels: WidgetLabels?, foreground: Color, iconScale: CGFloat = 0.6) {
+        self.init(command: command, snapshot: snapshot, labels: labels, foreground: foreground, iconScale: iconScale) { EmptyView() }
+    }
+}
+
+/// Elapsed progress that keeps moving while the track plays.
+struct PlaybackProgress: View {
+    let snapshot: NowPlayingSnapshot?
+    let theme: WidgetTheme
+
+    var body: some View {
+        Group {
+            if let interval = snapshot?.playingInterval {
+                ProgressView(timerInterval: interval, countsDown: false, label: { EmptyView() }, currentValueLabel: { EmptyView() })
+            } else {
+                ProgressView(value: snapshot?.progress ?? 0)
+            }
+        }
+        .tint(theme.primary)
+    }
+}
+
+struct PlaybackTimes: View {
+    let snapshot: NowPlayingSnapshot
+    let theme: WidgetTheme
+
+    var body: some View {
+        HStack {
+            if let interval = snapshot.playingInterval {
+                // A timer counts wall-clock seconds, which only match the track position at normal speed.
+                if snapshot.rate == 1 {
+                    Text(timerInterval: interval, countsDown: false)
+                }
+            } else {
+                Text(formatPlaybackTime(snapshot.positionMs))
+            }
+            Spacer(minLength: 4)
+            Text(formatPlaybackTime(snapshot.durationMs))
+        }
+        .font(.caption2.monospacedDigit())
+        .foregroundStyle(theme.onSurfaceVariant)
+    }
+}
+
+struct SongText: View {
+    let snapshot: NowPlayingSnapshot?
+    let labels: WidgetLabels?
+    let theme: WidgetTheme
+    var titleFont: Font = .headline
+    var subtitleFont: Font = .subheadline
+    var alignment: HorizontalAlignment = .leading
+    var titleLines = 1
+    var idleSubtitle: String?
+
+    var body: some View {
+        VStack(alignment: alignment, spacing: 2) {
+            Text(title)
+                .font(titleFont)
+                .foregroundStyle(theme.onSurface)
+                .lineLimit(titleLines)
+            if let subtitle {
+                Text(subtitle)
+                    .font(subtitleFont)
+                    .foregroundStyle(theme.onSurfaceVariant)
+                    .lineLimit(1)
+            }
+        }
+    }
+
+    private var title: String {
+        guard let snapshot, snapshot.hasSong else { return labels?.notPlaying ?? WidgetStore.appName }
+        return snapshot.title ?? labels?.nowPlaying ?? ""
+    }
+
+    private var subtitle: String? {
+        guard let snapshot, snapshot.hasSong else { return idleSubtitle ?? labels?.tapToOpen }
+        return snapshot.artists
+    }
+}
+
+private struct MusicPlayerWidgetView: View {
+    let entry: NowPlayingEntry
+    @Environment(\.widgetFamily) private var family
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var snapshot: NowPlayingSnapshot? { entry.snapshot }
+    private var labels: WidgetLabels? { entry.labels }
+    private var theme: WidgetTheme { snapshot?.palette?.theme(colorScheme) ?? .system }
+
+    var body: some View {
+        content
+            .widgetURL(WidgetLinks.player)
+            .containerBackground(for: .widget) {
+                if family.isAccessory {
+                    Color.clear
+                } else {
+                    theme.surface
+                }
+            }
+    }
+
+    @ViewBuilder private var content: some View {
+        switch family {
+        case .accessoryCircular:
+            ZStack {
+                AccessoryWidgetBackground()
+                PlaybackButton(.playPause, snapshot, labels, foreground: .primary, iconScale: 0.4)
+                    .widgetAccentable()
+            }
+        case .accessoryRectangular:
+            VStack(alignment: .leading, spacing: 2) {
+                Text(snapshot?.hasSong == true ? snapshot?.title ?? "" : labels?.notPlaying ?? WidgetStore.appName)
+                    .font(.headline)
+                    .widgetAccentable()
+                    .lineLimit(1)
+                if snapshot?.hasSong == true, let artists = snapshot?.artists {
+                    Text(artists)
+                        .font(.caption)
+                        .lineLimit(1)
+                }
+                PlaybackProgress(snapshot: snapshot, theme: .system)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        case .accessoryInline:
+            Label {
+                Text(snapshot?.hasSong == true ? [snapshot?.title, snapshot?.artists].compactMap { $0 }.joined(separator: " · ") : labels?.notPlaying ?? WidgetStore.appName)
+            } icon: {
+                Image(systemName: snapshot?.showsPlaying == true ? "play.fill" : "music.note")
+            }
+        case .systemMedium:
+            medium
+        case .systemLarge:
+            large
+        default:
+            small
+        }
+    }
+
+    private var small: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 10) {
+                artwork(corner: 12)
+                    .frame(width: 48, height: 48)
+                SongText(snapshot: snapshot, labels: labels, theme: theme, titleFont: .subheadline.weight(.semibold), subtitleFont: .caption, titleLines: 2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            Spacer(minLength: 0)
+            PlaybackProgress(snapshot: snapshot, theme: theme)
+            controls(playSize: 40, sideSize: 32)
+        }
+    }
+
+    private var medium: some View {
+        HStack(spacing: 14) {
+            artwork(corner: 18)
+                .aspectRatio(1, contentMode: .fit)
+            VStack(alignment: .leading, spacing: 4) {
+                SongText(snapshot: snapshot, labels: labels, theme: theme)
+                Spacer(minLength: 0)
+                if let snapshot, snapshot.hasSong {
+                    VStack(spacing: 2) {
+                        PlaybackProgress(snapshot: snapshot, theme: theme)
+                        PlaybackTimes(snapshot: snapshot, theme: theme)
+                    }
+                }
+                controls(playSize: 36, sideSize: 28, like: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private var large: some View {
+        VStack(spacing: 12) {
+            artwork(corner: 24)
+                .aspectRatio(1, contentMode: .fit)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .layoutPriority(-1)
+            SongText(snapshot: snapshot, labels: labels, theme: theme, titleFont: .title3.weight(.semibold), alignment: .center)
+                .multilineTextAlignment(.center)
+            if let snapshot, snapshot.hasSong {
+                VStack(spacing: 2) {
+                    PlaybackProgress(snapshot: snapshot, theme: theme)
+                    PlaybackTimes(snapshot: snapshot, theme: theme)
+                }
+            }
+            controls(playSize: 52, sideSize: 40, like: true)
+        }
+    }
+
+    private func artwork(corner: CGFloat) -> some View {
+        ArtworkView(name: snapshot?.artwork, theme: theme)
+            .aspectRatio(1, contentMode: .fit)
+            .clipShape(RoundedRectangle(cornerRadius: corner, style: .continuous))
+    }
+
+    private func controls(playSize: CGFloat, sideSize: CGFloat, like: Bool = false) -> some View {
+        HStack(spacing: 0) {
+            if like {
+                PlaybackButton(.like, snapshot, labels, foreground: theme.onSurfaceVariant)
+                    .frame(width: sideSize, height: sideSize)
+                Spacer(minLength: 0)
+            }
+            PlaybackButton(.previous, snapshot, labels, foreground: theme.onSurface)
+                .frame(width: sideSize, height: sideSize)
+            Spacer(minLength: 0)
+            PlaybackButton(command: .playPause, snapshot: snapshot, labels: labels, foreground: theme.onPrimary) {
+                Circle().fill(theme.primary)
+            }
+            .frame(width: playSize, height: playSize)
+            Spacer(minLength: 0)
+            PlaybackButton(.next, snapshot, labels, foreground: theme.onSurface)
+                .frame(width: sideSize, height: sideSize)
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+/// Pill artwork that plays or pauses, over two scalloped skip buttons.
+private struct ExpressivePlayerWidgetView: View {
+    let entry: NowPlayingEntry
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var snapshot: NowPlayingSnapshot? { entry.snapshot }
+    private var theme: WidgetTheme { snapshot?.palette?.theme(colorScheme) ?? .system }
+
+    var body: some View {
+        VStack(spacing: 8) {
+            PlaybackButton(command: .playPause, snapshot: snapshot, labels: entry.labels, foreground: .white, iconScale: 0.4) {
+                ZStack {
+                    ArtworkView(name: snapshot?.artwork, theme: theme)
+                    Color.black.opacity(0.35)
+                }
+                .clipShape(Capsule())
+            }
+            HStack(spacing: 8) {
+                skip(.previous)
+                skip(.next)
+            }
+        }
+        .widgetURL(WidgetLinks.player)
+        .containerBackground(theme.surface, for: .widget)
+    }
+
+    private func skip(_ command: PlaybackCommand) -> some View {
+        PlaybackButton(command: command, snapshot: snapshot, labels: entry.labels, foreground: theme.onSecondaryContainer, iconScale: 0.32) {
+            CookieShape(lobes: 12).fill(theme.secondaryContainer)
+        }
+    }
+}
+
+/// Scalloped artwork with skip, play and like buttons in its corners.
+private struct TurntableWidgetView: View {
+    let entry: NowPlayingEntry
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var snapshot: NowPlayingSnapshot? { entry.snapshot }
+    private var theme: WidgetTheme { snapshot?.palette?.theme(colorScheme) ?? .system }
+
+    var body: some View {
+        GeometryReader { proxy in
+            let side = min(proxy.size.width, proxy.size.height)
+            let button = side * 0.3
+            ZStack {
+                ArtworkView(name: snapshot?.artwork, theme: theme)
+                    .frame(width: side * 0.92, height: side * 0.92)
+                    .clipShape(CookieShape(lobes: 12))
+                HStack(spacing: 0) {
+                    PlaybackButton(.previous, snapshot, entry.labels, foreground: theme.onSurface)
+                    PlaybackButton(.next, snapshot, entry.labels, foreground: theme.onSurface)
+                }
+                .padding(.horizontal, button * 0.12)
+                .frame(width: button * 1.9, height: button * 0.8)
+                .background(Capsule().fill(theme.surfaceContainerHighest))
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                PlaybackButton(command: .playPause, snapshot: snapshot, labels: entry.labels, foreground: theme.onPrimaryContainer) {
+                    CookieShape(lobes: 12).fill(theme.primaryContainer)
+                }
+                .frame(width: button, height: button)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+                PlaybackButton(command: .like, snapshot: snapshot, labels: entry.labels, foreground: likeForeground, iconScale: 0.4) {
+                    if snapshot?.isLiked == true {
+                        CookieShape(lobes: 9, depth: 0.14).fill(theme.tertiaryContainer)
+                    } else {
+                        Circle().fill(theme.surfaceContainerHighest)
+                    }
+                }
+                .frame(width: button, height: button)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+            }
+            .frame(width: side, height: side)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .widgetURL(WidgetLinks.player)
+        .containerBackground(theme.surface, for: .widget)
+    }
+
+    private var likeForeground: Color {
+        snapshot?.isLiked == true ? theme.onTertiaryContainer : theme.onSurfaceVariant
+    }
+}
+
+extension WidgetFamily {
+    var isAccessory: Bool {
+        switch self {
+        case .accessoryCircular, .accessoryRectangular, .accessoryInline: true
+        default: false
+        }
     }
 }

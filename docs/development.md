@@ -568,6 +568,14 @@ Music layouts order Previous, Play/Pause, Next and Like. Play/Pause shows a loca
 
 `MusicService` runs one 10-second progress sampler while a track with a known duration plays, the screen is on and unlocked, and a music or expanded playlist widget has a progress layout. Screen return, seeks and resizes refresh immediately. Progress requires a full publication for the current song first. Music widgets republish full cached RemoteViews because Android does not merge child actions in size wrappers; playlist widgets use partial updates. Neither reloads artwork for progress.
 
+## iOS widgets
+
+The WidgetKit extension in `iosApp/MetrolistWidget` has the same five widgets as Android. Music player supports the small, medium and large Home Screen families and the circular, rectangular and inline Lock Screen families. Expressive supports small and medium, Turntable small and large, Playlists small, medium and large, and Recognizer small, medium and the circular Lock Screen family. The Music player keeps the `MetrolistNowPlayingWidget` kind so placed widgets survive updates.
+
+The app writes JSON snapshots to the app group's `UserDefaults` and square JPEG artwork to the group container's `Widgets` directory, then reloads widget timelines. `IosWidgets` binds the writers while the Compose app is running. `IosNowPlayingWidget` writes playback state and the like state. `IosPlaylistWidget` writes the same quick picks as Android, which `WidgetQuickPicks.kt` ranks for both platforms. `IosRecognitionWidget` writes every recognition result, including Siri's. `IosWidgetLabels` writes the widget text in the app language, because the extension has no string catalog. Each snapshot carries light and dark Material color roles built from the app's theme settings and, when song artwork colors are on, the artwork seed.
+
+Playback, like and playlist buttons are `AudioPlaybackIntent`s that iOS runs in the app process. Their handlers act on the bound controller, so they do nothing until the app has started its Compose content. Recording needs the app in the foreground, so the Recognizer opens `metrolist://recognize` with a random token kept in the app group, which starts a recognition and shows the result as a snackbar. Without that token the link only opens the app, so web pages and other apps cannot start recording. Playlist tiles open `metrolist://playlist/`, `local-playlist/`, `auto-playlist/` or `history` links, and their corner button plays the pick.
+
 ## Troubleshooting
 
 - For missing desktop resources, check the source directory and filename case.

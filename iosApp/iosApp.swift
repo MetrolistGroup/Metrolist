@@ -26,9 +26,10 @@ struct MetrolistApp: App {
         IosCastNetwork.shared.register(provider: IosCastNetworkHost())
         configureAppAudioSession()
         IosNowPlayingAnimatedArtworkBridge.shared.register(provider: IosNowPlayingAnimatedArtworkHost())
-        IosNowPlayingWidget.shared.register(reloader: WidgetTimelineReloader())
+        IosWidgets.shared.register(reloader: WidgetTimelineReloader())
         if #available(iOS 17.0, *) {
             PlaybackControlIntent.handler = { IosNowPlayingWidget.shared.handle(command: $0) }
+            PlayPlaylistIntent.handler = { IosPlaylistWidget.shared.play(type: $0, id: $1, title: $2) }
         }
         if UserDefaults.standard.object(forKey: "iosOnboardingComplete") == nil {
             let existingDatabase = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)
@@ -186,6 +187,17 @@ private struct AppHostView: View {
                 statusBarHidden = (notification.object as? NSNumber)?.boolValue ?? false
             }
             .onOpenURL { url in
+                // The recognizer widget opens this link because recording needs the app in the foreground.
+                // Links from anywhere else only open the app.
+                if url.scheme == "metrolist", url.host == "recognize" {
+                    guard IosWidgets.shared.isRecognizeLink(url: url.absoluteString) else { return }
+                    IosRecognitionWidget.shared.showListening()
+                    Task {
+                        let message = await IosRecognitionManager.shared.recognize()
+                        IosRecognitionWidget.shared.showResult(message: message)
+                    }
+                    return
+                }
                 MainViewControllerKt.handleOpenUrl(url: url.absoluteString)
             }
             .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in

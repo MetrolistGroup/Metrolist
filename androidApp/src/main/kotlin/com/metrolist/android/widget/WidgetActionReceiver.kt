@@ -9,15 +9,13 @@ import com.metrolist.android.App
 import com.metrolist.android.playback.MusicService
 import com.metrolist.android.playback.PlayerConnection
 import com.metrolist.android.utils.launchAsync
+import com.metrolist.android.viewmodels.loadOrderedCachedSongs
 import com.metrolist.shared.db.MusicDatabase
-import com.metrolist.shared.db.entities.toSongItem
-import com.metrolist.shared.db.refreshHistoryPlaylist
 import com.metrolist.shared.model.BuiltinPlaylist
-import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.state.SongLikeState
+import com.metrolist.shared.widget.widgetTargetSongs
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import org.koin.core.context.GlobalContext
 import timber.log.Timber
@@ -111,20 +109,7 @@ class WidgetActionReceiver : BroadcastReceiver() {
                             val songs =
                                 withContext(Dispatchers.IO) {
                                     val database = GlobalContext.get().get<MusicDatabase>()
-                                    val builtin = widgetBuiltinPlaylist(type, id)
-                                    if (builtin != null) {
-                                        database.widgetBuiltinSongs(builtin)
-                                    } else if (type == PlaylistWidgetReceiver.TARGET_TYPE_LOCAL) {
-                                        database.refreshHistoryPlaylist(id)
-                                        database
-                                            .dao()
-                                            .playlistSongs(id)
-                                            .first()
-                                            .map { it.song.toSongItem() }
-                                            .fromPlaylist(id)
-                                    } else {
-                                        emptyList()
-                                    }
+                                    database.widgetTargetSongs(type, id) { loadOrderedCachedSongs(database) }
                                 }
                             if (songs.isNotEmpty()) connection.playQueue(songs, queueTitle = title, finite = true)
                         }

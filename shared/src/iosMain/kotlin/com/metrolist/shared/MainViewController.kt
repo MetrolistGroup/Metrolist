@@ -115,7 +115,7 @@ import com.metrolist.shared.utils.ArtworkSizingInterceptor
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.utils.formatHistoryMonth
 import com.metrolist.shared.utils.isCrashReportingAvailable
-import com.metrolist.shared.widget.IosNowPlayingWidget
+import com.metrolist.shared.widget.IosWidgets
 import com.metrolist.shared.youtube.playback.IosPageBoundTokenHost
 import com.metrolist.shared.youtube.playback.IosPlaybackNetworkMonitor
 import com.metrolist.shared.youtube.playback.StreamResolver
@@ -238,9 +238,9 @@ private fun MetrolistIOSContent() {
             )
         }
     IosDiscordPresenceEffect(playbackController.state, player.playbackSpeed, playbackController.externalReportingEnabled)
-    DisposableEffect(playbackController, player, appScope) {
-        IosNowPlayingWidget.bind(playbackController, player, appScope)
-        onDispose { IosNowPlayingWidget.unbind() }
+    DisposableEffect(playbackController, player, database, appScope) {
+        IosWidgets.bind(playbackController, player, database, appScope)
+        onDispose { IosWidgets.unbind() }
     }
     val listenTogetherClient = remember(appScope) { createHttpClient() }
     val listenTogetherMessages by rememberUpdatedState(listenTogetherPresentationMessages())

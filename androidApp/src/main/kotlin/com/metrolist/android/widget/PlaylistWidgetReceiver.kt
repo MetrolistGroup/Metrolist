@@ -10,6 +10,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.os.Bundle
 import com.metrolist.android.App
+import com.metrolist.shared.widget.WidgetPlaylistTargetType
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -77,11 +78,11 @@ class PlaylistWidgetReceiver :
         const val EXTRA_TARGET_ID = "playlist_widget_target_id"
         const val EXTRA_TARGET_TITLE = "playlist_widget_target_title"
 
-        const val TARGET_TYPE_LOCAL = "local"
-        const val TARGET_TYPE_ONLINE = "online"
-        const val TARGET_TYPE_LIKED = "liked"
-        const val TARGET_TYPE_DOWNLOADED = "downloaded"
-        const val TARGET_TYPE_COLLECTION = "collection"
-        const val TARGET_TYPE_TOP = "top"
+        const val TARGET_TYPE_LOCAL = WidgetPlaylistTargetType.LOCAL
+        const val TARGET_TYPE_ONLINE = WidgetPlaylistTargetType.ONLINE
+        const val TARGET_TYPE_LIKED = WidgetPlaylistTargetType.LIKED
+        const val TARGET_TYPE_DOWNLOADED = WidgetPlaylistTargetType.DOWNLOADED
+        const val TARGET_TYPE_COLLECTION = WidgetPlaylistTargetType.COLLECTION
+        const val TARGET_TYPE_TOP = WidgetPlaylistTargetType.TOP
     }
 }

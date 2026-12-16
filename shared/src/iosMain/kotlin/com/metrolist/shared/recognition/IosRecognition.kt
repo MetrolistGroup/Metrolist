@@ -10,6 +10,7 @@ import com.metrolist.shared.generated.resources.recognition_network_error
 import com.metrolist.shared.generated.resources.recognition_no_match_try_clearer_section
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.utils.Logger
+import com.metrolist.shared.widget.IosRecognitionWidget
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.readBytes
 import kotlinx.coroutines.CancellationException
@@ -28,7 +29,8 @@ private const val LOG_TAG = "MusicRecognition"
 object IosRecognition {
     private val enrichmentScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
-    suspend fun microphoneDeniedMessage(): String = getString(Res.string.recognition_microphone_permission_not_granted)
+    suspend fun reportMicrophoneDenied(): String =
+        getString(Res.string.recognition_microphone_permission_not_granted).also { IosRecognitionWidget.failure(it, noMatch = false) }
 
     // Returns "title - artist" for a match, otherwise a localized error message.
     suspend fun recognize(
@@ -39,7 +41,7 @@ object IosRecognition {
             val length = pcm.length.toInt()
             val bytes = pcm.bytes?.takeIf { length > 0 && inputRate > 0 }?.readBytes(length)
             if (bytes == null) {
-                getString(Res.string.recognition_failed)
+                getString(Res.string.recognition_failed).also { IosRecognitionWidget.failure(it, noMatch = false) }
             } else {
                 val (signature, sampleDurationMs) =
                     withContext(Dispatchers.Default) {
@@ -49,19 +51,20 @@ object IosRecognition {
                     }
                 val result = ShazamRecognitionClient.recognize(signature, sampleDurationMs).getOrThrow()
                 save(result)
+                IosRecognitionWidget.match(result)
                 "${result.title} - ${result.artist}"
             }
         } catch (error: CancellationException) {
             throw error
         } catch (error: NoRecognitionMatchException) {
-            getString(Res.string.recognition_no_match_try_clearer_section)
+            getString(Res.string.recognition_no_match_try_clearer_section).also { IosRecognitionWidget.failure(it, noMatch = true) }
         } catch (error: Exception) {
             Logger.e(LOG_TAG, "Music recognition failed", error)
             when (error) {
                 is RecognitionUserException -> error.message?.takeIf { it.isNotBlank() } ?: getString(Res.string.recognition_failed)
                 is IOException -> getString(Res.string.recognition_network_error)
                 else -> getString(Res.string.recognition_failed)
-            }
+            }.also { IosRecognitionWidget.failure(it, noMatch = false) }
         }
 
     private suspend fun save(result: RecognitionResult) {

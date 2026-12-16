@@ -320,6 +320,10 @@ internal fun resolveMobileDeepLink(callback: String): MobileDeepLink? {
                     id("podcast/")?.let { MobileDeepLink.Destination(MobileRoute.Podcast(it, "")) }
                 }
 
+                path.startsWith("local-playlist/") -> {
+                    id("local-playlist/")?.let { MobileDeepLink.Destination(MobileRoute.SongCollection("local", "", it)) }
+                }
+
                 path.startsWith("auto-playlist/") || path == "auto-playlist" -> {
                     id("auto-playlist/", "type")?.let { MobileDeepLink.Destination(MobileRoute.SongCollection(it, "")) }
                 }
