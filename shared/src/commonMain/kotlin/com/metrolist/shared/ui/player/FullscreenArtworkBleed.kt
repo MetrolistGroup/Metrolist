@@ -223,27 +223,30 @@ internal fun FullscreenArtworkBleed(
                 bleed?.top?.let { drawImage(it, alpha = bleedAlpha) }
             }
         }
-        if (tone != null) {
-            val scrim = lerp(tone, Color.Black, SCRIM_DARKEN)
+        // A viewport too short for a continuation never builds a bleed, so its scrim falls back to plain dark.
+        val needsBleed = container.height > detailTop
+        if (tone != null || !needsBleed) {
+            val scrim = lerp(tone ?: Color.Black, Color.Black, SCRIM_DARKEN)
+            val scrimAlpha = if (needsBleed) previewAlpha else 1f
             val textTop = textBounds?.takeUnless { it.isEmpty }?.top ?: (size.height * COVER_HEIGHT_FRACTION)
             val fadeTop = textTop - size.height * SCRIM_FADE
             drawRect(
                 easedScrim(scrim, fadeTop, textTop, 0f, SCRIM_TEXT_ALPHA),
                 topLeft = Offset(0f, fadeTop),
                 size = Size(size.width, size.height * SCRIM_FADE),
-                alpha = previewAlpha,
+                alpha = scrimAlpha,
             )
             drawRect(
                 easedScrim(scrim, textTop, size.height, SCRIM_TEXT_ALPHA, SCRIM_BOTTOM_ALPHA),
                 topLeft = Offset(0f, textTop),
                 size = Size(size.width, size.height - textTop),
-                alpha = previewAlpha,
+                alpha = scrimAlpha,
             )
             val topFade = inset * SCRIM_TOP_REACH
             drawRect(
                 easedScrim(scrim, 0f, topFade, SCRIM_TOP_ALPHA, 0f),
                 size = Size(size.width, topFade),
-                alpha = previewAlpha,
+                alpha = scrimAlpha,
             )
         }
     }
