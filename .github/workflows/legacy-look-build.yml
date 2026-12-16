@@ -25,3 +25,5 @@ jobs:
       upload-artifact: true
       artifact-name: metrolist-clean-14.1-legacy-look
       require-signing: false
+
+# Legacy UI rebuild trigger
