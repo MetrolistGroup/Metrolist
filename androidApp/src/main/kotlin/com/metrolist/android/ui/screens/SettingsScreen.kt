@@ -130,6 +130,20 @@ fun SettingsScreen(
     onNavigateToArtist: (String) -> Unit = {},
     initialPage: SettingsPageId? = null,
 ) {
+    val host = rememberAndroidSettingsHost(onNavigateBack, onNavigateToDownloads, onNavigateToArtist, initialPage)
+    Box(Modifier.fillMaxSize()) {
+        SharedSettingsScreen(host = host, modifier = Modifier.fillMaxSize())
+    }
+}
+
+/** Builds the Android settings host: choices, actions, page content and change effects for the shared settings UI. */
+@Composable
+internal fun rememberAndroidSettingsHost(
+    onNavigateBack: () -> Unit,
+    onNavigateToDownloads: () -> Unit,
+    onNavigateToArtist: (String) -> Unit = {},
+    initialPage: SettingsPageId? = null,
+): SharedSettingsHost {
     val pageViewModels = rememberViewModelStoreProvider()
     var currentPage by remember { mutableStateOf<SettingsPageId?>(null) }
     val formatFileSize = rememberFileSizeFormatter()
@@ -386,215 +400,209 @@ fun SettingsScreen(
         context.startActivitySafely(fallback)
     }
 
-    Box(Modifier.fillMaxSize()) {
-        SharedSettingsScreen(
-            host =
-                SharedSettingsHost(
-                    platform = SettingsPlatform.ANDROID,
-                    lyricsPreview = { modifier ->
-                        val viewModel: PlayerViewModel = koinInject()
-                        val castState = playerConnection?.castState?.collectAsState()?.value
-                        PlayerLyricsSettingsPreview(
-                            viewModel = viewModel,
-                            modifier = modifier,
-                            isCasting = castState?.isConnected == true,
-                            isBuffering = castState?.isBuffering == true,
-                        )
-                    },
-                    rememberMetroEqProfilePicker = { onPicked -> rememberMetroEqProfilePicker(onPicked) },
-                    onClose = onNavigateBack,
-                    onOpenArtist = onNavigateToArtist,
-                    homeSections = settingsHomeSections(homeState),
-                    onHomeSectionVisibilityChanged = SharedPreferences.shared::toggleHomeSectionVisibility,
-                    bottomContentPadding = miniPlayerInset,
-                    storageSummary =
-                        if (isCalculatingCacheSize) {
-                            stringResource(Res.string.calculating)
-                        } else {
-                            stringResource(
-                                Res.string.settings_storage_summary,
-                                formatFileSize(totalCacheSize),
-                                formatFileSize(freeStorageSize),
-                            )
-                        },
-                    updateSummary =
-                        if (
-                            appUpdateState is AppUpdateState.Available ||
-                            appUpdateState is AppUpdateState.Downloading ||
-                            appUpdateState is AppUpdateState.Downloaded ||
-                            (appUpdateState as? AppUpdateState.Error)?.release != null
-                        ) {
-                            stringResource(Res.string.settings_updates_available_description)
-                        } else {
-                            stringResource(Res.string.updates_no_updates)
-                        },
-                    availablePages = availablePages,
-                    initialPage = initialPage,
-                    externalPages = setOf(SettingsPageId.SUPPORTED_LINKS),
-                    onPageChanged = { page ->
-                        if (page != currentPage) {
-                            currentPage?.let(pageViewModels::clearKey)
-                            currentPage = page
-                        }
-                    },
-                    customPageIcons =
-                        mapOf(
-                            SettingsPageId.ANDROID_AUTO to { tint ->
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_android_auto),
-                                    contentDescription = null,
-                                    tint = tint,
-                                    modifier = Modifier.size(24.dp),
-                                )
-                            },
-                        ),
-                    hostChoices =
-                        mapOf(
-                            SettingsHostChoice.CONTENT_LANGUAGE to contentLanguageChoices,
-                            SettingsHostChoice.CONTENT_COUNTRY to contentCountryChoices,
-                            SettingsHostChoice.APP_LANGUAGE to contentLanguageChoices,
-                            SettingsHostChoice.LYRICS_TARGET_LANGUAGE to lyricsTargetLanguageChoices,
-                            SettingsHostChoice.APP_ICON to appIconChoices,
-                        ),
-                    onAppIconClick = { showAppIconDialog = true },
-                    onHostChoiceSelected = { choice, selected ->
-                        when (choice) {
-                            SettingsHostChoice.CONTENT_LANGUAGE -> {
-                                SharedPreferences.shared.contentLanguage = selected
-                            }
+    return SharedSettingsHost(
+        platform = SettingsPlatform.ANDROID,
+        lyricsPreview = { modifier ->
+            val viewModel: PlayerViewModel = koinInject()
+            val castState = playerConnection?.castState?.collectAsState()?.value
+            PlayerLyricsSettingsPreview(
+                viewModel = viewModel,
+                modifier = modifier,
+                isCasting = castState?.isConnected == true,
+                isBuffering = castState?.isBuffering == true,
+            )
+        },
+        rememberMetroEqProfilePicker = { onPicked -> rememberMetroEqProfilePicker(onPicked) },
+        onClose = onNavigateBack,
+        onOpenArtist = onNavigateToArtist,
+        homeSections = settingsHomeSections(homeState),
+        onHomeSectionVisibilityChanged = SharedPreferences.shared::toggleHomeSectionVisibility,
+        bottomContentPadding = miniPlayerInset,
+        storageSummary =
+            if (isCalculatingCacheSize) {
+                stringResource(Res.string.calculating)
+            } else {
+                stringResource(
+                    Res.string.settings_storage_summary,
+                    formatFileSize(totalCacheSize),
+                    formatFileSize(freeStorageSize),
+                )
+            },
+        updateSummary =
+            if (
+                appUpdateState is AppUpdateState.Available ||
+                appUpdateState is AppUpdateState.Downloading ||
+                appUpdateState is AppUpdateState.Downloaded ||
+                (appUpdateState as? AppUpdateState.Error)?.release != null
+            ) {
+                stringResource(Res.string.settings_updates_available_description)
+            } else {
+                stringResource(Res.string.updates_no_updates)
+            },
+        availablePages = availablePages,
+        initialPage = initialPage,
+        externalPages = setOf(SettingsPageId.SUPPORTED_LINKS),
+        onPageChanged = { page ->
+            if (page != currentPage) {
+                currentPage?.let(pageViewModels::clearKey)
+                currentPage = page
+            }
+        },
+        customPageIcons =
+            mapOf(
+                SettingsPageId.ANDROID_AUTO to { tint ->
+                    Icon(
+                        painter = painterResource(R.drawable.ic_android_auto),
+                        contentDescription = null,
+                        tint = tint,
+                        modifier = Modifier.size(24.dp),
+                    )
+                },
+            ),
+        hostChoices =
+            mapOf(
+                SettingsHostChoice.CONTENT_LANGUAGE to contentLanguageChoices,
+                SettingsHostChoice.CONTENT_COUNTRY to contentCountryChoices,
+                SettingsHostChoice.APP_LANGUAGE to contentLanguageChoices,
+                SettingsHostChoice.LYRICS_TARGET_LANGUAGE to lyricsTargetLanguageChoices,
+                SettingsHostChoice.APP_ICON to appIconChoices,
+            ),
+        onAppIconClick = { showAppIconDialog = true },
+        onHostChoiceSelected = { choice, selected ->
+            when (choice) {
+                SettingsHostChoice.CONTENT_LANGUAGE -> {
+                    SharedPreferences.shared.contentLanguage = selected
+                }
 
-                            SettingsHostChoice.CONTENT_COUNTRY -> {
-                                SharedPreferences.shared.contentCountry = selected
-                            }
+                SettingsHostChoice.CONTENT_COUNTRY -> {
+                    SharedPreferences.shared.contentCountry = selected
+                }
 
-                            SettingsHostChoice.APP_LANGUAGE -> {
-                                SharedPreferences.shared.appLanguage = selected
-                                AppLocale.applySelection(context, selected)
-                                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                                    context.findActivity()?.recreate()
-                                }
-                            }
+                SettingsHostChoice.APP_LANGUAGE -> {
+                    SharedPreferences.shared.appLanguage = selected
+                    AppLocale.applySelection(context, selected)
+                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                        context.findActivity()?.recreate()
+                    }
+                }
 
-                            SettingsHostChoice.LYRICS_TARGET_LANGUAGE -> {
-                                SharedPreferences.shared.lyricsAiTargetLanguage = selected
-                            }
+                SettingsHostChoice.LYRICS_TARGET_LANGUAGE -> {
+                    SharedPreferences.shared.lyricsAiTargetLanguage = selected
+                }
 
-                            SettingsHostChoice.APP_ICON -> {
-                                applyAppIcon(AppIcon.fromPreference(selected))
-                            }
+                SettingsHostChoice.APP_ICON -> {
+                    applyAppIcon(AppIcon.fromPreference(selected))
+                }
 
-                            SettingsHostChoice.ARTIST_ICON_SOURCE,
-                            SettingsHostChoice.ARTIST_BANNER_SOURCE,
-                            -> {
-                            }
-                        }
-                        if (choice == SettingsHostChoice.CONTENT_LANGUAGE || choice == SettingsHostChoice.CONTENT_COUNTRY) {
-                            GlobalYouTube.applyContentRegion(
-                                contentCountry = SharedPreferences.shared.contentCountry,
-                                contentLanguage = SharedPreferences.shared.contentLanguage,
-                                systemLocale = systemLocale,
-                            )
-                            homeViewModel.shared.refresh {}
-                        }
-                    },
-                    fontPrimaryActions = fontPrimaryActions,
-                    fontDownloadActions = fontDownloadActions,
-                    onClearSearchHistory = searchViewModel.shared::clearSearchHistory,
-                    onOpenPage = { page ->
-                        if (page == SettingsPageId.SUPPORTED_LINKS) openSupportedLinks()
-                    },
-                    pageContent = { page, onBack, onNavigate ->
-                        CompositionLocalProvider(
-                            LocalViewModelStoreOwner provides rememberViewModelStoreOwner(page, pageViewModels),
-                        ) {
-                            when (page) {
-                                SettingsPageId.ANDROID_AUTO -> {
-                                    AndroidAutoScreen(onNavigateBack = onBack)
-                                }
+                SettingsHostChoice.ARTIST_ICON_SOURCE,
+                SettingsHostChoice.ARTIST_BANNER_SOURCE,
+                -> {
+                }
+            }
+            if (choice == SettingsHostChoice.CONTENT_LANGUAGE || choice == SettingsHostChoice.CONTENT_COUNTRY) {
+                GlobalYouTube.applyContentRegion(
+                    contentCountry = SharedPreferences.shared.contentCountry,
+                    contentLanguage = SharedPreferences.shared.contentLanguage,
+                    systemLocale = systemLocale,
+                )
+                homeViewModel.shared.refresh {}
+            }
+        },
+        fontPrimaryActions = fontPrimaryActions,
+        fontDownloadActions = fontDownloadActions,
+        onClearSearchHistory = searchViewModel.shared::clearSearchHistory,
+        onOpenPage = { page ->
+            if (page == SettingsPageId.SUPPORTED_LINKS) openSupportedLinks()
+        },
+        pageContent = { page, onBack, onNavigate ->
+            CompositionLocalProvider(
+                LocalViewModelStoreOwner provides rememberViewModelStoreOwner(page, pageViewModels),
+            ) {
+                when (page) {
+                    SettingsPageId.ANDROID_AUTO -> {
+                        AndroidAutoScreen(onNavigateBack = onBack)
+                    }
 
-                                SettingsPageId.STORAGE -> {
-                                    StorageSettingsScreen(onBack, onNavigateToDownloads)
-                                }
+                    SettingsPageId.STORAGE -> {
+                        StorageSettingsScreen(onBack, onNavigateToDownloads)
+                    }
 
-                                SettingsPageId.BACKUP_RESTORE -> {
-                                    BackupRestoreScreen(onNavigateBack = onBack)
-                                }
+                    SettingsPageId.BACKUP_RESTORE -> {
+                        BackupRestoreScreen(onNavigateBack = onBack)
+                    }
 
-                                SettingsPageId.UPDATES -> {
-                                    UpdatesScreen(onBack) { onNavigate(SettingsPageId.UPDATE_DETAILS) }
-                                }
+                    SettingsPageId.UPDATES -> {
+                        UpdatesScreen(onBack) { onNavigate(SettingsPageId.UPDATE_DETAILS) }
+                    }
 
-                                SettingsPageId.UPDATE_DETAILS -> {
-                                    UpdateDetailsScreen(onNavigateBack = onBack)
-                                }
+                    SettingsPageId.UPDATE_DETAILS -> {
+                        UpdateDetailsScreen(onNavigateBack = onBack)
+                    }
 
-                                SettingsPageId.ABOUT -> {
-                                    var openDevtools by remember { mutableStateOf(false) }
-                                    LaunchedEffect(openDevtools) {
-                                        if (openDevtools) {
-                                            onNavigate(SettingsPageId.DEVTOOLS)
-                                            openDevtools = false
-                                        }
-                                    }
-                                    AndroidAboutScreen(onBack, onDevtoolsUnlocked = { openDevtools = true })
-                                }
-
-                                SettingsPageId.DEVTOOLS -> {
-                                    DevtoolsSettingsScreen(onBack) { onNavigate(SettingsPageId.PLAYBACK_BENCHMARK) }
-                                }
-
-                                SettingsPageId.PLAYBACK_BENCHMARK -> {
-                                    PlaybackBenchmarkSettingsScreen(onNavigateBack = onBack)
-                                }
-
-                                else -> {
-                                }
+                    SettingsPageId.ABOUT -> {
+                        var openDevtools by remember { mutableStateOf(false) }
+                        LaunchedEffect(openDevtools) {
+                            if (openDevtools) {
+                                onNavigate(SettingsPageId.DEVTOOLS)
+                                openDevtools = false
                             }
                         }
-                    },
-                    onFloatSettingChanged = { effect, value -> applyPlaybackFloatSetting(playerConnection, effect, value) },
-                    onSettingChanged = { effect, value ->
-                        when (effect) {
-                            SettingsChangeEffect.AUDIO -> {
-                                playerConnection?.applyAudioPreferences()
-                            }
+                        AndroidAboutScreen(onBack, onDevtoolsUnlocked = { openDevtools = true })
+                    }
 
-                            SettingsChangeEffect.VIDEO_PLAYBACK -> {
-                                if (value == false) playerConnection?.setVideoMode(false)
-                            }
+                    SettingsPageId.DEVTOOLS -> {
+                        DevtoolsSettingsScreen(onBack) { onNavigate(SettingsPageId.PLAYBACK_BENCHMARK) }
+                    }
 
-                            SettingsChangeEffect.SENTRY -> {
-                                value?.let(SentryManager::setEnabled)
-                            }
+                    SettingsPageId.PLAYBACK_BENCHMARK -> {
+                        PlaybackBenchmarkSettingsScreen(onNavigateBack = onBack)
+                    }
 
-                            SettingsChangeEffect.AUTO_DOWNLOAD_ON_LIKE -> {
-                                if (value == true) {
-                                    requireDownloadNotifications { SharedPreferences.shared.autoDownloadOnLike = true }
-                                } else {
-                                    SharedPreferences.shared.autoDownloadOnLike = false
-                                }
-                            }
+                    else -> {
+                    }
+                }
+            }
+        },
+        onFloatSettingChanged = { effect, value -> applyPlaybackFloatSetting(playerConnection, effect, value) },
+        onSettingChanged = { effect, value ->
+            when (effect) {
+                SettingsChangeEffect.AUDIO -> {
+                    playerConnection?.applyAudioPreferences()
+                }
 
-                            SettingsChangeEffect.AUTO_DOWNLOAD_SAVED_COLLECTIONS -> {
-                                if (value == true) {
-                                    requireDownloadNotifications { SharedPreferences.shared.autoDownloadSavedCollections = true }
-                                } else {
-                                    SharedPreferences.shared.autoDownloadSavedCollections = false
-                                }
-                            }
+                SettingsChangeEffect.VIDEO_PLAYBACK -> {
+                    if (value == false) playerConnection?.setVideoMode(false)
+                }
 
-                            SettingsChangeEffect.CONTENT,
-                            SettingsChangeEffect.RESTART,
-                            SettingsChangeEffect.PLAYBACK_SPEED,
-                            SettingsChangeEffect.PLAYBACK_PITCH,
-                            SettingsChangeEffect.LOGGING,
-                            -> {}
-                        }
-                    },
-                ),
-            modifier = Modifier.fillMaxSize(),
-        )
-    }
+                SettingsChangeEffect.SENTRY -> {
+                    value?.let(SentryManager::setEnabled)
+                }
+
+                SettingsChangeEffect.AUTO_DOWNLOAD_ON_LIKE -> {
+                    if (value == true) {
+                        requireDownloadNotifications { SharedPreferences.shared.autoDownloadOnLike = true }
+                    } else {
+                        SharedPreferences.shared.autoDownloadOnLike = false
+                    }
+                }
+
+                SettingsChangeEffect.AUTO_DOWNLOAD_SAVED_COLLECTIONS -> {
+                    if (value == true) {
+                        requireDownloadNotifications { SharedPreferences.shared.autoDownloadSavedCollections = true }
+                    } else {
+                        SharedPreferences.shared.autoDownloadSavedCollections = false
+                    }
+                }
+
+                SettingsChangeEffect.CONTENT,
+                SettingsChangeEffect.RESTART,
+                SettingsChangeEffect.PLAYBACK_SPEED,
+                SettingsChangeEffect.PLAYBACK_PITCH,
+                SettingsChangeEffect.LOGGING,
+                -> {}
+            }
+        },
+    )
 }
 
 private fun File.calculateDirectorySize(): Long {

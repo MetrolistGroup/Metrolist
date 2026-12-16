@@ -138,26 +138,29 @@ fun SharedSettingsScreen(
     host: SharedSettingsHost,
     modifier: Modifier = Modifier,
 ) {
-    val settingsHost =
-        host.copy(
-            availablePages = host.availablePages + SettingsPageId.EQUALIZER,
-            pageContent = { page, onBack, onNavigate ->
-                if (page == SettingsPageId.EQUALIZER) {
-                    MetroEqScreen(
-                        rememberProfilePicker = host.rememberMetroEqProfilePicker,
-                        isAudioProcessingAvailable = host.isAudioProcessingAvailable,
-                    )
-                } else if (page == SettingsPageId.LYRICS_AI_SETUP) {
-                    AiTranslationSetup(host.hostChoices[SettingsHostChoice.LYRICS_TARGET_LANGUAGE].orEmpty(), onBack)
-                } else {
-                    host.pageContent(page, onBack, onNavigate)
-                }
-            },
-        )
+    val settingsHost = host.withSharedPages()
     SharedSettingsRegistryScreen(settingsHost, modifier) { settingsRevision ->
         rememberMetrolistSettingsRegistry(settingsHost, settingsRevision)
     }
 }
+
+/** Adds the pages whose content lives in shared code: the equalizer and the AI translation setup. */
+fun SharedSettingsHost.withSharedPages(): SharedSettingsHost =
+    copy(
+        availablePages = availablePages + SettingsPageId.EQUALIZER,
+        pageContent = { page, onBack, onNavigate ->
+            if (page == SettingsPageId.EQUALIZER) {
+                MetroEqScreen(
+                    rememberProfilePicker = rememberMetroEqProfilePicker,
+                    isAudioProcessingAvailable = isAudioProcessingAvailable,
+                )
+            } else if (page == SettingsPageId.LYRICS_AI_SETUP) {
+                AiTranslationSetup(hostChoices[SettingsHostChoice.LYRICS_TARGET_LANGUAGE].orEmpty(), onBack)
+            } else {
+                pageContent(page, onBack, onNavigate)
+            }
+        },
+    )
 
 private fun SharedSettingsHost.pageRefresh(pageId: SettingsPageId): (() -> Unit)? =
     if (pageId in refreshablePages) ({ onPageRefresh(pageId) }) else null

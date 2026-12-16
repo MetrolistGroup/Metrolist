@@ -6,6 +6,9 @@
     <color name="tv_focus">#FFFFFF</color>
     <color name="tv_focus_fill">#2B2F38</color>
     <color name="tv_selected_indicator">#8AB4F8</color>
+    <color name="tv_selected_fill">#1E222A</color>
+    <color name="tv_surface">#1B1E24</color>
+    <color name="tv_error">#F28B82</color>
 
     <!-- Overscan-safe margins: 5% of a 1920x1080 window. -->
     <dimen name="tv_safe_horizontal">48dp</dimen>
@@ -20,6 +23,9 @@
     <dimen name="tv_card_artwork_radius">12dp</dimen>
     <dimen name="tv_card_spacing">12dp</dimen>
     <dimen name="tv_row_padding">10dp</dimen>
+    <dimen name="tv_settings_pages_width">340dp</dimen>
+    <dimen name="tv_settings_row_min_height">72dp</dimen>
+    <dimen name="tv_settings_dialog_width">560dp</dimen>
 
     <style name="Theme.Metrolist.Tv" parent="@android:style/Theme.DeviceDefault.NoActionBar">
         <item name="android:windowBackground">@color/tv_background</item>
@@ -27,6 +33,36 @@
         <item name="android:textColorPrimary">@color/tv_on_background</item>
         <item name="android:textColorSecondary">@color/tv_on_background_muted</item>
         <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <style name="Theme.Metrolist.Tv.Dialog" parent="@android:style/Theme.DeviceDefault.Dialog.NoActionBar">
+        <item name="android:windowBackground">@drawable/tv_dialog_background</item>
+        <item name="android:colorBackground">@color/tv_surface</item>
+        <item name="android:textColorPrimary">@color/tv_on_background</item>
+        <item name="android:textColorSecondary">@color/tv_on_background_muted</item>
+        <item name="android:windowMinWidthMajor">@dimen/tv_settings_dialog_width</item>
+        <item name="android:windowMinWidthMinor">@dimen/tv_settings_dialog_width</item>
+    </style>
+
+    <style name="Theme.Metrolist.Tv.FullscreenDialog" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">@color/tv_background</item>
+        <item name="android:colorBackground">@color/tv_background</item>
+        <item name="android:windowIsFloating">false</item>
+    </style>
+
+    <style name="TvSettingsTitle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/tv_on_background</item>
+        <item name="android:textSize">22sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TvSettingsBody">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/tv_on_background_muted</item>
+        <item name="android:textSize">18sp</item>
     </style>
 
     <style name="TvTab">

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <TextView
+        android:id="@+id/tv_settings_dialog_title"
+        style="@style/TvSettingsTitle"
+        android:textSize="28sp" />
+
+    <TextView
+        android:id="@+id/tv_settings_dialog_message"
+        style="@style/TvSettingsBody"
+        android:layout_marginTop="12dp"
+        android:visibility="gone" />
+
+    <EditText
+        android:id="@+id/tv_settings_dialog_input"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:textColor="@color/tv_on_background"
+        android:textColorHint="@color/tv_on_background_muted"
+        android:textSize="22sp"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/tv_settings_dialog_error"
+        style="@style/TvSettingsBody"
+        android:layout_marginTop="4dp"
+        android:textColor="@color/tv_error"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:gravity="end"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/tv_settings_dialog_cancel"
+            style="@style/TvTab"
+            android:text="@string/cancel" />
+
+        <TextView
+            android:id="@+id/tv_settings_dialog_confirm"
+            style="@style/TvTab"
+            android:layout_marginStart="@dimen/tv_tab_spacing" />
+    </LinearLayout>
+</LinearLayout>

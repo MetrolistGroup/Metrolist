@@ -36,3 +36,27 @@ To add a screen, create a `Fragment`, place a `TvShelfView` in its layout, map y
 Item menus are not available on TV yet. The existing menus depend on composition locals that only `MetrolistApp` provides, and hosting them in a dialog could not be checked without a device. `TvShelfView.onCardMenu` is ready for them.
 
 `TvActivity` applies the content region, restores the account session and binds the playback service, as `MainActivity` does for the phone UI.
+
+## Settings
+
+`TvSettingsFragment` shows the settings registry that the phone and desktop use (`rememberMetrolistSettingsRegistry` with the Android host from `rememberAndroidSettingsHost`), so every page and setting stays reachable. The registry exists only as composables, so a zero-size `ComposeView` runs it and publishes a `TvSettingsModel` to the fragment. After each change the fragment bumps a revision, which rebuilds the registry. Nothing is drawn by that view.
+
+The left pane lists the root pages by group and the right pane lists the rows of the selected page. Focusing a page shows it. Center or Right on a page moves focus into its rows. Back leaves a sub-page, then moves focus from the rows to the page list, then to the tab strip.
+
+| Setting type | TV control |
+| --- | --- |
+| Switch, main switch | Center toggles. A main switch that is off hides the groups below it, as on the phone. |
+| Choice | Center opens a focusable list dialog with the current choice focused. |
+| Text | Center opens a dialog with an input, the registry's validation message and Cancel and Done. |
+| Slider | Left and Right step the value and apply it at once. Steps follow the registered step count, or 20 steps for a continuous range. |
+| Action | Center runs it. Actions with a confirmation message open a confirm dialog that starts on Cancel. |
+| Navigation | Center opens the sub-page. Pages the host handles itself, such as supported links, open as they do on the phone. |
+| Custom row, custom page | The existing Compose content opens in a `ComponentDialog`. See below. |
+
+Settings for the phone's bottom navigation bar are hidden on TV: the home, search and library tab switches, slim and floating navigation, the floating top bar and forced bottom navigation (`bottomNavigationSettingIds` in `TvSettingsRows.kt`). The Integrations screen is not part of the settings registry and is not on TV yet.
+
+### Compose content in dialogs
+
+Rows the XML cannot edit cleanly, such as inline sliders with a reset button, the theme colour picker and previews, show their Compose content in a dialog. Pages that are Compose screens (storage, backup and restore, updates, equalizer, Android Auto, about, developer tools) open in a full-screen dialog with their own title and Back handling. The dialogs and the hidden registry view provide the theme (always dark), `LocalIsTv`, the player connection and playback controller, and the activity view model store. Dialog content is read from the latest published model, so it follows value changes.
+
+Focus and Back in these dialogs rely on `ComponentDialog` and Compose's own focus handling, and were checked by reading the code only. A dialog requests focus on its `ComposeView` when shown, and Back dismisses it or pops a sub-page first. Dismissing any dialog moves focus back to the row that opened it.

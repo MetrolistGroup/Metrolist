@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginVertical="2dp"
+    android:background="@drawable/tv_settings_page_background"
+    android:clickable="true"
+    android:focusable="true"
+    android:minHeight="@dimen/tv_tab_min_height"
+    android:orientation="vertical"
+    android:gravity="center_vertical"
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="8dp">
+
+    <TextView
+        android:id="@+id/tv_settings_page_title"
+        style="@style/TvSettingsTitle"
+        android:ellipsize="end"
+        android:singleLine="true" />
+
+    <TextView
+        android:id="@+id/tv_settings_page_subtitle"
+        style="@style/TvSettingsBody"
+        android:ellipsize="end"
+        android:singleLine="true"
+        android:textSize="16sp" />
+</LinearLayout>

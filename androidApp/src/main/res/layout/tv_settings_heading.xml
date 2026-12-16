@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:focusable="false"
+    android:orientation="vertical"
+    android:paddingHorizontal="16dp"
+    android:paddingTop="16dp"
+    android:paddingBottom="6dp">
+
+    <TextView
+        android:id="@+id/tv_settings_heading_title"
+        style="@style/TvSettingsTitle"
+        android:textColor="@color/tv_selected_indicator" />
+
+    <TextView
+        android:id="@+id/tv_settings_heading_body"
+        style="@style/TvSettingsBody"
+        android:layout_marginTop="4dp" />
+</LinearLayout>
