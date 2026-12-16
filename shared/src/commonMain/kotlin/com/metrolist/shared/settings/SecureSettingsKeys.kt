@@ -5,9 +5,9 @@ import com.metrolist.shared.constants.DelegatedSessionIdKey
 import com.metrolist.shared.constants.DiscordPendingAuthSessionKey
 import com.metrolist.shared.constants.LyricsOpenRouterOAuthKey
 import com.metrolist.shared.constants.LyricsOpenRouterOAuthSessionKey
+import com.metrolist.shared.constants.RemoteApiClientsKey
 import com.metrolist.shared.constants.SonosphereTokenKey
 import com.metrolist.shared.constants.TealAppPasswordKey
-import com.metrolist.shared.constants.RemoteApiClientsKey
 
 internal val secureSettingsKeys =
     setOf(

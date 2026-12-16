@@ -171,58 +171,6 @@ class RemoteApiServerTest {
         }
 
     @Test
-    fun publicLinkSecretOpensOnlyTheMcpPathAndOnlyForTheLinkClient() =
-        runBlocking {
-            val ping = """{"jsonrpc":"2.0","id":1,"method":"ping"}"""
-
-            suspend fun viaTunnel(
-                path: String,
-                method: String = "POST",
-                authorization: String? = null,
-                hasOrigin: Boolean = false,
-            ) = service.handleTunnel(ApiRequest(method, path, true, hasOrigin, authorization) { ping })
-            val link = assertNotNull(clients.replaceTunnelClient("Link"))
-            val script = assertNotNull(clients.add("Script"))
-            assertEquals(404, viaTunnel("/mcp/${link.token}").status)
-            mcpEnabled = true
-            assertEquals(200, viaTunnel("/mcp/${link.token}").status)
-            assertEquals(403, viaTunnel("/mcp/${link.token}", hasOrigin = true).status)
-            assertEquals(404, viaTunnel("/mcp/${link.token}x").status)
-            assertEquals(404, viaTunnel("/mcp/").status)
-            assertEquals(404, viaTunnel("/mcp", authorization = "Bearer ${link.token}").status)
-            assertEquals(404, viaTunnel("/mcp/${script.token}").status)
-            assertEquals(404, viaTunnel("/api/v1/echo/${link.token}").status)
-            assertEquals(404, viaTunnel("/mcp/${link.token}/extra").status)
-            assertEquals(405, viaTunnel("/mcp/${link.token}", method = "GET").status)
-            // The link's secret is no header token, and header tokens keep working on the normal listener.
-            assertEquals(HttpStatusCode.Unauthorized, post("/mcp", ping, link.token).status)
-            assertEquals(HttpStatusCode.OK, post("/mcp", ping, script.token).status)
-            assertFalse(settings.remoteApiClients.contains(link.token))
-            val next = assertNotNull(clients.replaceTunnelClient("Link"))
-            assertEquals(404, viaTunnel("/mcp/${link.token}").status)
-            assertEquals(200, viaTunnel("/mcp/${next.token}").status)
-            clients.revokeTunnelClients()
-            assertEquals(404, viaTunnel("/mcp/${next.token}").status)
-            assertEquals(listOf(script.client.id), clients.clients().map { it.id })
-        }
-
-    @Test
-    fun tunnelProviderOutputGivesThePublicAddress() {
-        val registered =
-            """{"specversion":"1.0","type":"run.localhost.tunnel.registered","data":{"address":"91a527dd861fe5.app.lhr.life","message":"x","port":80}}"""
-        assertEquals("91a527dd861fe5.app.lhr.life", TunnelProviderOutput.parseAddress(registered))
-        val notice = """{"type":"run.localhost.tunnel.notice","data":{"address":"a.lhr.life","message":"slowed"}}"""
-        assertNull(TunnelProviderOutput.parseAddress(notice))
-        assertNull(TunnelProviderOutput.parseAddress("not json"))
-        assertNull(TunnelProviderOutput.parseAddress(""))
-        assertNull(TunnelProviderOutput.parseAddress("""{"type":"run.localhost.tunnel.registered","data":{}}"""))
-        val hostile = """{"type":"run.localhost.tunnel.registered","data":{"address":"evil.example/path?x=1"}}"""
-        assertNull(TunnelProviderOutput.parseAddress(hostile))
-        assertEquals(2_000L, tunnelRetryDelayMs(0))
-        assertEquals(60_000L, tunnelRetryDelayMs(40))
-    }
-
-    @Test
     fun clientCredentialsAreStoredAsHashesOnly() {
         val added = assertNotNull(clients.add("Script"))
         assertFalse(settings.remoteApiClients.contains(added.token))

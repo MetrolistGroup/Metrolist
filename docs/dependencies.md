@@ -38,10 +38,6 @@ Car App Library 1.9 still requires `MediaSessionCompat.Token` in `MediaPlaybackM
 
 The current ktlint engine embeds a Kotlin compiler that uses `sun.misc.Unsafe`. Java 25 reports that deprecated access during lint. JVM tests and packaged desktop runtimes already permit their dependencies' Unsafe access explicitly; the build tool warning remains visible.
 
-## SSH tunnel
-
-The remote API's public link uses [mwiede's JSch fork](https://github.com/mwiede/jsch) (**2.28.9**, pure Java, no dependencies, no kotlin-reflect) in `jvmSharedMain`. JSch loads its algorithms by class name, so Android and desktop ProGuard rules keep `com.jcraft.jsch.**`. The tunnel configuration names only algorithms that Android's JCA provides on every API level (RSA host key with `rsa-sha2-256`, finite-field Diffie-Hellman, AES-CTR, HMAC-SHA-256), because Ed25519 and X25519 need API 33. See [remote-api.md](remote-api.md#public-link-for-chatgpt).
-
 ## Cast TLS
 
 The current Cast sender accepts self-signed TLS certificates on the selected LAN connection without authenticating the receiver. Android lint reports two `TrustAllX509TrustManager` warnings for this shared code. These warnings remain visible. Receiver authentication needs a separate Cast protocol change and receiver testing.

@@ -295,7 +295,7 @@ class PlaylistImportManager(
 
             val session = repository.playbackTrackingSession()
             val firstThumbnail = importSongs.firstOrNull { !it.thumbnail.isNullOrBlank() }?.thumbnail
-            val playlist =
+            var playlist =
                 when (destination) {
                     Destination.NewLocal -> {
                         PlaylistEntity(
@@ -336,6 +336,12 @@ class PlaylistImportManager(
                         error("Favorites handled above")
                     }
                 }
+
+            suspend fun currentDestination(): PlaylistEntity =
+                database.dao().findPlaylistEntity(playlist.id)?.takeIf {
+                    it.id == playlist.id && it.isEditable && it.isLocal == playlist.isLocal && it.browseId == playlist.browseId
+                } ?: throw ImportException(ImportErrorKey.Generic)
+
             val remoteId = playlist.browseId?.removePrefix("VL")?.takeUnless { playlist.isLocal }
             resumablePlaylist = playlist.takeIf { remoteId != null || destination is Destination.EXISTING }
             val remoteCounts =
@@ -353,7 +359,10 @@ class PlaylistImportManager(
                     var committedCount = 0
                     database.useWriterConnection { connection ->
                         connection.immediateTransaction {
-                            if (batchIndex == 0) {
+                            // Matching can outlive a rename or deletion. Never write the original destination back.
+                            if (destination is Destination.EXISTING) {
+                                playlist = currentDestination()
+                            } else if (batchIndex == 0) {
                                 database.dao().upsert(playlist)
                             }
                             var nextPosition = database.dao().nextPlaylistPosition(playlist.id)
@@ -370,7 +379,11 @@ class PlaylistImportManager(
                     onProgress(importedSongCount, importSongs.size, chunk.lastOrNull())
                 }
             } else {
-                database.dao().upsert(playlist)
+                if (destination is Destination.EXISTING) {
+                    playlist = currentDestination()
+                } else {
+                    database.dao().upsert(playlist)
+                }
                 val originalRemoteCounts = remoteCounts.toMap()
                 val selectedIds = importSongs.map { it.id }
                 if (sourceYouTubePlaylistId != null && selectedIds.none { it in remoteCounts }) {
@@ -412,6 +425,7 @@ class PlaylistImportManager(
                     val persisted =
                         database.useWriterConnection { connection ->
                             connection.immediateTransaction {
+                                if (destination is Destination.EXISTING) playlist = currentDestination()
                                 persistSong(
                                     playlist,
                                     song,

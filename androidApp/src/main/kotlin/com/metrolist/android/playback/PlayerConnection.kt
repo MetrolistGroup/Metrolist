@@ -80,7 +80,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.jetbrains.compose.resources.getString
 import timber.log.Timber
-import java.util.concurrent.atomic.AtomicLong
 
 val LocalPlayerConnection = staticCompositionLocalOf<PlayerConnection?> { null }
 
@@ -892,13 +891,6 @@ class PlayerConnection(
         playWhenConnected(generation) { playSongInternal(song, url, startPositionMs, startVideo) }
     }
 
-    private val explicitGeneration = AtomicLong(0L)
-
-    /** Counts explicit playback commands, so a request that resolved slowly can tell a newer command replaced it. */
-    val explicitPlaybackGeneration: Long get() = explicitGeneration.get()
-
-    fun reserveExplicitPlaybackGeneration(): Long = explicitGeneration.incrementAndGet()
-
     private fun localSongChangeStartsPlayback(): Boolean =
         _castState.value.isConnected ||
             shouldPlayAfterSongChange(
@@ -1073,7 +1065,6 @@ class PlayerConnection(
         finite: Boolean = false,
         playlistPage: PlaylistPage? = null,
         songsOnly: Boolean = false,
-        startPlaying: Boolean? = null,
     ) {
         val playableSongs = BlockedContent.filterPlayableSongs(songs)
         if (playableSongs.isEmpty()) return
@@ -1086,7 +1077,6 @@ class PlayerConnection(
             playlistPage = playlistPage,
             songsOnly = songsOnly,
             startVideo = false,
-            startPlaying = startPlaying,
         )
     }
 
@@ -1099,7 +1089,6 @@ class PlayerConnection(
         playlistPage: PlaylistPage? = null,
         songsOnly: Boolean = false,
         startVideo: Boolean = false,
-        startPlaying: Boolean? = null,
     ) {
         Settings.shared.pendingContinuePlayback = false
         if (songs.any { it.isUnavailable }) {
@@ -1114,7 +1103,6 @@ class PlayerConnection(
                     playlistPage,
                     songsOnly,
                     startVideo,
-                    startPlaying,
                 )
             }
             return
@@ -1122,6 +1110,29 @@ class PlayerConnection(
         val generation = reserveExplicitPlaybackGeneration()
         playWhenConnected(generation) {
             playConnectedQueue(generation, songs, startIndex, queueTitle, finite, shuffleModeEnabled, playlistPage, songsOnly, startVideo)
+        }
+    }
+
+    internal fun playQueueAtGeneration(
+        generation: Long,
+        songs: List<SongItem>,
+        shuffle: Boolean,
+    ) {
+        if (songs.isEmpty()) return
+        playWhenConnected(generation) {
+            Settings.shared.pendingContinuePlayback = false
+            playConnectedQueue(
+                generation,
+                songs,
+                startIndex = if (shuffle) songs.indices.random() else 0,
+                queueTitle = null,
+                finite = false,
+                shuffleModeEnabled = shuffle,
+                playlistPage = null,
+                songsOnly = false,
+                startVideo = false,
+                startPlaying = true,
+            )
         }
     }
 
@@ -1135,6 +1146,7 @@ class PlayerConnection(
         playlistPage: PlaylistPage?,
         songsOnly: Boolean,
         startVideo: Boolean,
+        startPlaying: Boolean? = null,
     ) {
         // Synced queue snapshots have no continuation cursor in the wire protocol.
         if (playlistPage?.hasMore == true &&
@@ -1161,7 +1173,6 @@ class PlayerConnection(
                                 shuffleModeEnabled,
                                 songsOnly = songsOnly,
                                 startVideo = startVideo,
-                                startPlaying = startPlaying,
                             )
                         }
                     } catch (e: CancellationException) {
@@ -1243,7 +1254,6 @@ class PlayerConnection(
         pendingDismissContinuePlayback = false
         Settings.shared.pendingContinuePlayback = false
         if (deferUntilConnected { play() }) return
-        explicitGeneration.incrementAndGet()
         if (AndroidListenTogetherManager.isGuestPlaybackLocked) return
         if (AndroidDeviceConnect.intercept(DcPlaybackCommand(DcPlaybackAction.PLAY), expectedQueue = _queueSnapshot.value)) return
         val service = musicService ?: return
@@ -1274,7 +1284,6 @@ class PlayerConnection(
         pendingDismissContinuePlayback = false
         Settings.shared.pendingContinuePlayback = false
         if (deferUntilConnected { togglePlayPause() }) return
-        explicitGeneration.incrementAndGet()
         if (AndroidListenTogetherManager.isGuestPlaybackLocked) return
         val action =
             if (wantsPlayback) {

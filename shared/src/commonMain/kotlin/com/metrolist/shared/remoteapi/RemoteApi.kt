@@ -11,13 +11,18 @@ import com.metrolist.shared.db.entities.PlaylistEntity
 import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.model.playlistLibraryKey
+import com.metrolist.shared.playlist.LibraryBookmarkMutations
 import com.metrolist.shared.playlistimport.ImportException
 import com.metrolist.shared.playlistimport.PlaylistImportManager
 import com.metrolist.shared.playlistimport.UnifiedPlaylistImporter
 import com.metrolist.shared.playlistimport.UniversalPlaylistParser
+import com.metrolist.shared.settings.BlockedContent
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.playback.PlaybackController
 import com.metrolist.shared.ui.playback.PlaybackUiState
 import com.metrolist.shared.utils.Logger
+import com.metrolist.shared.viewmodels.currentLibraryAccountKey
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -222,22 +227,20 @@ class RemoteApi(
         return buildJsonArray { songs.forEach { add(it.toJson()) } }
     }
 
+    private fun isVisible(playlist: PlaylistEntity): Boolean {
+        if (playlist.isLocal) return true
+        if (playlist.bookmarkedAt == null) return false
+        // Stored remote bookmarks have no owner. Wait for this account's refresh or an explicit bookmark.
+        LibraryBookmarkMutations.choice(playlistLibraryKey(playlist.browseId ?: playlist.id))?.let { return it }
+        return Settings.shared.lastLibraryRefreshAccount == currentLibraryAccountKey() ||
+            (!repository.canManagePlaylists() && Settings.shared.innerTubeCookie.isBlank())
+    }
+
     private suspend fun listPlaylists(): JsonElement {
-        val playlists =
-            database
-                .dao()
-                .allPlaylists()
-                .first()
-                .filter { it.bookmarkedAt != null || it.isLocal }
+        val playlists = database.dao().libraryPlaylistsWithCounts()
         return buildJsonArray {
-            playlists.forEach { entity ->
-                val songCount =
-                    database
-                        .dao()
-                        .playlist(entity.id)
-                        .first()
-                        ?.songCount
-                add(entity.toJson(songCount))
+            playlists.forEach { row ->
+                if (isVisible(row.playlist)) add(row.playlist.toJson(row.songCount))
             }
         }
     }
@@ -277,8 +280,13 @@ class RemoteApi(
         if (tracks.size > PlaylistImportManager.MAX_PLAYLIST_TRACKS) {
             throw ApiException("Too many tracks; the limit is ${PlaylistImportManager.MAX_PLAYLIST_TRACKS}.")
         }
+        val session = repository.playbackTrackingSession()
         val matches = importManager.resolveImportTracks(tracks, destination, provider = null)
         if (matches.isEmpty()) throw ApiException("None of the tracks matched a song on YouTube Music.")
+        if (destination != PlaylistImportManager.Destination.NewLocal && !repository.isPlaybackTrackingSessionCurrent(session)) {
+            throw ApiException("The account changed during matching. Try again.")
+        }
+        if (destination is PlaylistImportManager.Destination.EXISTING) requirePlaylist(destination.playlist.id)
         val result =
             importManager.importResolvedTracks(name, matches, destination, provider = null).getOrElse { error ->
                 if (error is CancellationException) throw error
@@ -326,16 +334,17 @@ class RemoteApi(
                 if (videoIds.isEmpty()) throw ApiException("Pass playlist_id or video_ids.")
                 songsForVideoIds(videoIds)
             }
-        if (songs.isEmpty()) throw ApiException("There are no songs to play.")
+        val playable = BlockedContent.filterPlayableSongs(songs)
+        if (playable.isEmpty()) throw ApiException("There are no playable songs.")
         // Without "shuffle" the queue plays in order, even when the player keeps shuffle on across queues.
         val shuffle = arguments.boolean("shuffle") == true
         withContext(Dispatchers.Main) {
             if (playback.explicitPlaybackGeneration != generation) {
                 throw ApiException("Playback was changed before this request finished, so it was not applied.")
             }
-            playback.playQueueAtGeneration(generation, songs, shuffle)
+            playback.playQueueAtGeneration(generation, playable, shuffle)
         }
-        return buildJsonObject { put("queued_songs", songs.size) }
+        return buildJsonObject { put("queued_songs", playable.size) }
     }
 
     private suspend fun playbackControl(arguments: JsonObject): JsonElement {
@@ -383,7 +392,7 @@ class RemoteApi(
             .playlist(id)
             .first()
             ?.playlist
-            ?.takeIf { it.bookmarkedAt != null || it.isLocal }
+            ?.takeIf(::isVisible)
             ?: throw ApiException("No playlist with ID $id. Use list_playlists to find one.")
 
     private suspend fun playlistSongs(playlistId: String): List<SongItem> =
@@ -409,12 +418,13 @@ class RemoteApi(
 
     private fun JsonObject.tracks(): List<PlaylistImportManager.CsvTrack> {
         val listed =
-            (this["tracks"] as? JsonArray)
-                ?.mapNotNull { element ->
-                    val track = element as? JsonObject ?: return@mapNotNull null
+            this["tracks"]
+                ?.let { it as? JsonArray ?: throw ApiException("Expected a tracks array.") }
+                ?.map { element ->
+                    val track = element as? JsonObject ?: throw ApiException("Expected a track object.")
                     val videoId = track.string("video_id")?.let(UniversalPlaylistParser::extractVideoId)
                     val title = track.string("title").orEmpty()
-                    if (title.isBlank() && videoId == null) return@mapNotNull null
+                    if (title.isBlank() && videoId == null) throw ApiException("Each track needs a title or a valid video ID.")
                     PlaylistImportManager.CsvTrack(title, track.string("artist").orEmpty(), videoId)
                 }.orEmpty()
         val parsed =

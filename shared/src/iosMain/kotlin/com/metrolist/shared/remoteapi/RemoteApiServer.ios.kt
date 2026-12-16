@@ -19,10 +19,3 @@ actual class RemoteApiServer {
 }
 
 actual fun remoteApiNetworkAddresses(): List<String> = emptyList()
-
-actual class TunnelSession {
-    actual suspend fun run(
-        localPort: Int,
-        onAddress: (String) -> Unit,
-    ): Unit = throw UnsupportedOperationException("The public link is not available on iOS")
-}

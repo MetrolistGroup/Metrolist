@@ -8,7 +8,6 @@ import com.metrolist.shared.cast.CastDevice
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.playlistOccurrenceIdentity
-import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.ui.playback.PlaybackController
 import com.metrolist.shared.ui.playback.PlaybackListState
 import com.metrolist.shared.ui.playback.PlaybackUiState
@@ -187,11 +186,10 @@ class DesktopPlaybackController(
         shuffle: Boolean,
     ) {
         if (explicitPlaybackGeneration != expectedGeneration) return
-        val playable = BlockedContent.filterPlayableSongs(songs)
-        val song = (if (shuffle) playable.randomOrNull() else playable.firstOrNull()) ?: return
+        val song = (if (shuffle) songs.randomOrNull() else songs.firstOrNull()) ?: return
         PlayerState.playTrack(
             song,
-            playable,
+            songs,
             shuffleModeEnabled = shuffle,
             startPlayingOverride = true,
             advanceGeneration = false,

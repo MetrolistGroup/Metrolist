@@ -21,8 +21,6 @@ import com.metrolist.shared.remoteapi.REMOTE_API_BASE_PATH
 import com.metrolist.shared.remoteapi.REMOTE_API_MCP_PATH
 import com.metrolist.shared.remoteapi.RemoteApiState
 import com.metrolist.shared.remoteapi.RemoteApiStatus
-import com.metrolist.shared.remoteapi.RemoteApiTunnelState
-import com.metrolist.shared.remoteapi.RemoteApiTunnelStatus
 import com.metrolist.shared.remoteapi.remoteApiNetworkAddresses
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -59,7 +57,6 @@ internal fun SettingsUiRegistryBuilder.remoteApiPage(
 ) {
     // State changes must rebuild the registry that owns these rows.
     val state by RemoteApiStatus.state.collectAsState()
-    val tunnelState by RemoteApiTunnelStatus.state.collectAsState()
     val settings = Settings.shared
     val store = remember { ApiClientStore(settings) }
     var created by remember { mutableStateOf<NewApiClient?>(null) }
@@ -75,8 +72,6 @@ internal fun SettingsUiRegistryBuilder.remoteApiPage(
     val mcpAddressTitle = stringResource(Res.string.remote_api_mcp_address)
     val neverUsed = stringResource(Res.string.remote_api_client_never_used)
     val localNetworkDenied = stringResource(Res.string.remote_api_local_network_denied)
-    val tunnelLinkTitle = stringResource(Res.string.remote_api_tunnel_link)
-    val tunnelEnabled = settings.remoteApiTunnelEnabled
 
     page(
         id = SettingsPageId.REMOTE_API,
@@ -103,7 +98,6 @@ internal fun SettingsUiRegistryBuilder.remoteApiPage(
                 action(
                     id = "remoteApiFailed",
                     title = stringResource(Res.string.remote_api_failed),
-                    description = (state as RemoteApiState.Failed).message,
                     enabled = false,
                 ) {}
             }
@@ -157,45 +151,6 @@ internal fun SettingsUiRegistryBuilder.remoteApiPage(
                         description = mcpUrl,
                         valueLabel = stringResource(Res.string.copy),
                     ) { onCopyText(mcpAddressTitle, mcpUrl) }
-                }
-            }
-        }
-        group("remoteApiTunnel", stringResource(Res.string.remote_api_tunnel), enabled = enabled && mcpEnabled) {
-            switch(
-                id = "remoteApiTunnelEnabled",
-                title = stringResource(Res.string.remote_api_tunnel),
-                description = stringResource(Res.string.remote_api_tunnel_summary),
-                checked = tunnelEnabled,
-            ) { settings.remoteApiTunnelEnabled = it }
-            if (tunnelEnabled && enabled && mcpEnabled) {
-                when (val tunnel = tunnelState) {
-                    RemoteApiTunnelState.Off -> {}
-
-                    RemoteApiTunnelState.Connecting -> {
-                        action(
-                            id = "remoteApiTunnelStatus",
-                            title = stringResource(Res.string.remote_api_tunnel_connecting),
-                            enabled = false,
-                        ) {}
-                    }
-
-                    is RemoteApiTunnelState.Online -> {
-                        action(
-                            id = "remoteApiTunnelLink",
-                            title = tunnelLinkTitle,
-                            description = tunnel.displayUrl,
-                            valueLabel = stringResource(Res.string.copy),
-                        ) { onCopySensitiveText(tunnelLinkTitle, tunnel.url) }
-                    }
-
-                    is RemoteApiTunnelState.Failed -> {
-                        action(
-                            id = "remoteApiTunnelStatus",
-                            title = stringResource(Res.string.remote_api_tunnel_failed),
-                            description = tunnel.message,
-                            enabled = false,
-                        ) {}
-                    }
                 }
             }
         }

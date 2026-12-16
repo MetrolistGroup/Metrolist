@@ -27,6 +27,8 @@ import org.junit.Test
 import java.nio.file.Files
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class PlaylistCopyImportTest {
     @Test
@@ -67,6 +69,36 @@ class PlaylistCopyImportTest {
                 val text = manager.prepareFromInput("Artist - Song", titles).getOrThrow()
                 assertEquals("Song", text.tracks.single().title)
                 assertEquals("Artist", text.tracks.single().artist)
+            } finally {
+                Settings.replaceSharedForTest(null)
+                tube.close()
+                client.close()
+                database.close()
+                Files.deleteIfExists(path)
+            }
+        }
+
+    @Test
+    fun matchingDoesNotUndoLocalPlaylistEdits() =
+        runBlocking {
+            val path = Files.createTempFile("playlist-edits", ".db")
+            Files.deleteIfExists(path)
+            val database = getDatabaseBuilder(path.toFile()).build()
+            val client = HttpClient(MockEngine { error("Local imports need no network") })
+            val tube = InnerTube(client, retryDelay = {})
+            Settings.replaceSharedForTest(Settings(MapSettings()))
+            try {
+                val manager = PlaylistImportManager(database, YouTubeRepository(tube))
+                val original = PlaylistEntity(name = "Original", isLocal = true)
+                val destination = PlaylistImportManager.Destination.EXISTING(original)
+                val songs = listOf(SongItem("song-1", "Song", null, emptyList(), null))
+                database.dao().insert(original.copy(name = "Renamed"))
+                manager.importVerbose(original.name, songs, destination).getOrThrow()
+                assertEquals("Renamed", database.dao().findPlaylistEntity(original.id)?.name)
+
+                database.dao().deletePlaylistById(original.id)
+                assertTrue(manager.importVerbose(original.name, songs, destination).isFailure)
+                assertNull(database.dao().findPlaylistEntity(original.id))
             } finally {
                 Settings.replaceSharedForTest(null)
                 tube.close()
@@ -169,6 +201,7 @@ class PlaylistCopyImportTest {
         try {
             val manager = PlaylistImportManager(database, YouTubeRepository(tube))
             val destination = PlaylistEntity(id = "local-cache", name = "Destination", browseId = "PLdestination", isEditable = true)
+            database.dao().insert(destination.copy(name = "Renamed during matching"))
             val songs = (1..selectedCount).map { SongItem("song-$it", "Song $it", null, emptyList(), null) }
             val result =
                 manager
@@ -178,6 +211,7 @@ class PlaylistCopyImportTest {
                         PlaylistImportManager.Destination.EXISTING(destination),
                         sourceYouTubePlaylistId = sourceId,
                     ).getOrThrow()
+            assertEquals("Renamed during matching", database.dao().findPlaylistEntity(destination.id)?.name)
             assertEquals(selectedCount, result.importedSongCount)
             assertEquals(expectedCopies, copies)
             assertEquals(expectedAdds, adds)
