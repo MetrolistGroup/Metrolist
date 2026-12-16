@@ -35,4 +35,12 @@ To add a screen, create a `Fragment`, place a `TvShelfView` in its layout, map y
 
 Item menus are not available on TV yet. The existing menus depend on composition locals that only `MetrolistApp` provides, and hosting them in a dialog could not be checked without a device. `TvShelfView.onCardMenu` is ready for them.
 
+## Library
+
+`TvLibraryFragment` uses the phone's `LibraryViewModel` (shared per activity) and `LibraryPresentation`, so filtering, hidden items, blocked content, artist aliases and sorting match the phone. The chips are the phone's: Playlists, Artists, Albums, Podcasts (unless hidden), Downloaded, Liked and Tracks. Selecting the chosen chip again clears the filter, and the choice is stored in the same `libraryFilter` setting as the phone. The sort button (`Sort by: <name>`) opens a list of the sorts that apply to the filter, and the order button (`Order: ascending` or `Order: descending`) reverses it. Both write the phone's per-filter sorting setting. Both are text buttons, and the order button is disabled for manual order.
+
+Items are shown as a grid of `TvShelf` rows with as many cards per row as fit the window. Center on a song plays the displayed songs as a queue, starting at that song. Other item types do not navigate until there are detail screens.
+
+Not yet on TV: item menus (same reason as Home), search, the list view, the auto playlists (Liked, Downloaded and so on), the Podcasts sub-tabs, reordering a manual order, and sorting by recently played, which needs album and playlist play times that only the phone UI observes.
+
 `TvActivity` applies the content region, restores the account session and binds the playback service, as `MainActivity` does for the phone UI.

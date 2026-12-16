@@ -12,7 +12,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-internal data class LibraryPresentationInput(
+data class LibraryPresentationInput(
     val items: List<YTItem>,
     val filter: LibraryFilter?,
     val hiddenItemKeys: Set<HiddenLibraryItemKey>,
@@ -35,7 +35,7 @@ class LibraryPresentation(
 
     internal fun cached(input: LibraryPresentationInput): List<YTItem>? = items.takeIf { this.input == input }
 
-    internal suspend fun prepare(input: LibraryPresentationInput): List<YTItem> {
+    suspend fun prepare(input: LibraryPresentationInput): List<YTItem> {
         cached(input)?.let { return it }
         val prepared =
             withContext(dispatcher) {

@@ -5962,4 +5962,10 @@
     <string name="diagnostics_unavailable" translatable="false">unavailable</string>
     <string name="diagnostics_android" translatable="false">Android</string>
     <string name="linux_audio_legacy_fallback">Metrolist uses PipeWire for audio on Linux. PipeWire is unavailable, so playback is using the legacy audio output. PulseAudio users can keep listening or switch to PipeWire.</string>
+    <!-- Translators: Android TV Library button that opens the list of sort options. %1$s is the current sort, for example "Name". -->
+    <string name="tv_library_sort_by">Sort by: %1$s</string>
+    <!-- Translators: Android TV Library button that shows the sort order is ascending and reverses it when selected. -->
+    <string name="tv_library_order_ascending">Order: ascending</string>
+    <!-- Translators: Android TV Library button that shows the sort order is descending and reverses it when selected. -->
+    <string name="tv_library_order_descending">Order: descending</string>
 </resources>

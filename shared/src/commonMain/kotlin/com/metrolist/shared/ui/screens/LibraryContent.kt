@@ -1040,7 +1040,7 @@ private fun LibraryHeader(
     }
 }
 
-private fun LibrarySortType.isAvailableFor(filter: LibraryFilter?): Boolean =
+fun LibrarySortType.isAvailableFor(filter: LibraryFilter?): Boolean =
     when (this) {
         LibrarySortType.DOWNLOADED -> {
             filter?.isSongFilter == true
@@ -1380,7 +1380,7 @@ internal fun <T : Comparable<T>> List<YTItem>.sortedByLibraryMetadata(
             }
         }.map { it.first }
 
-internal val LibrarySortType.defaultDirection: SortDirection
+val LibrarySortType.defaultDirection: SortDirection
     get() =
         if (this in
             setOf(

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:orientation="vertical">
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:paddingStart="@dimen/tv_row_padding"
+            android:paddingEnd="@dimen/tv_row_padding"
+            android:paddingTop="@dimen/tv_row_padding"
+            android:paddingBottom="@dimen/tv_row_padding"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/tv_library_filters"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:clipChildren="false"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/tv_row_padding"
+            android:paddingEnd="@dimen/tv_row_padding"
+            android:paddingBottom="@dimen/tv_row_padding">
+
+            <TextView
+                android:id="@+id/tv_library_sort"
+                style="@style/TvTab" />
+
+            <TextView
+                android:id="@+id/tv_library_order"
+                style="@style/TvTab"
+                android:layout_marginStart="@dimen/tv_tab_spacing" />
+        </LinearLayout>
+
+        <com.metrolist.android.ui.tv.TvShelfView
+            android:id="@+id/tv_library_shelves"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tv_library_status"
+        style="@style/TvStatus"
+        android:layout_gravity="center"
+        android:visibility="gone" />
+</FrameLayout>

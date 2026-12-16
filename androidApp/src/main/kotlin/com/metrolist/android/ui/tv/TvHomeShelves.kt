@@ -31,7 +31,7 @@ internal fun List<HomeShelf>.toTvShelves(cachedSongIds: Set<String>?): List<TvSh
         )
     }
 
-private fun YTItem.toTvCard(
+internal fun YTItem.toTvCard(
     id: String,
     enabled: Boolean,
 ): TvCard {
@@ -46,7 +46,7 @@ private fun YTItem.toTvCard(
     )
 }
 
-private fun YTItem.tvCardId(): String =
+internal fun YTItem.tvCardId(): String =
     when (this) {
         is SongItem -> "song_$id"
         is AlbumItem -> "album_$id"
