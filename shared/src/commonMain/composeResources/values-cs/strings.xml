@@ -262,7 +262,7 @@
     <string name="credits_windows_developer">Vývojář pro Windows</string>
     <string name="credits_lyrics_ui_services">Rozhraní a služby pro text skladeb</string>
     <string name="credits_android_designer">UI designér</string>
-    <string name="credits_wearos_designer">Vývojář pro WearOS</string>
+    <string name="credits_wearos_designer">Designér pro Wear OS</string>
     <string name="open_website">Otevřít stránku</string>
     <string name="open_github_profile">Otevřít GitHub profil</string>
     <string name="sponsor_developer">Podpořit vývojáře</string>
@@ -374,7 +374,7 @@
     <string name="appearance_show_search_tab">Zobrazit kartu Vyhledávat</string>
     <string name="appearance_show_library_tab">Zobrazit kartu Knihovna</string>
     <string name="mysterious_fourth_tab">Tajemná čtvrtá karta</string>
-    <string name="mysterious_fourth_tab_description">Ostatní karty jsou skryté. Otevřete menu účtu, přejděte do Nastavení a povolte je zpět.</string>
+    <string name="mysterious_fourth_tab_description">Karty Domů, Vyhledávání a Knihovna jsou skryté. Pokud je chcete znovu zobrazit, otevřete nabídku účtu a přejděte do Nastavení.</string>
     <string name="appearance_slim_bottom_nav">Štíhlá spodní navigační lišta</string>
     <string name="appearance_slim_bottom_nav_description">Odstranit názvy z navigační lišty</string>
     <string name="appearance_swipe_song_gesture">Gesto přejetí po skladbě</string>
@@ -395,7 +395,7 @@
     <string name="lyrics_provider_better_lyrics_description">Text skladby synchronizován po slovech ve formátu TTML se zpěváckými rolemi, doprovodnými vokály a přepisy, jsou-li k dispozici</string>
     <string name="lyrics_provider_unison_description">Komunitní přiřazování zdrojů podle ID YouTube nebo metadat. Vrací texty synchronizované po slovech či řádcích nebo prostý text.</string>
     <string name="lyrics_provider_lrclib_description">Komunitní databáze s textem skladeb synchronizovaným po řádcích nebo v čisté textové podobě</string>
-    <string name="lyrics_provider_kugou_description">Texty ve formátu LRC synchonizované po řádcích s odpovídající délkou skladeb, vhodné zejména pro čínskou a asijskou hudbu</string>
+    <string name="lyrics_provider_kugou_description">Texty ve formátu LRC synchronizované po řádcích s odpovídající délkou skladeb, vhodné zejména pro čínskou a asijskou hudbu</string>
     <string name="lyrics_provider_paxsenix_description">Paxsenix vyhledává na Apple Music a stahuje texty skladeb synchronizované po slovech, doprovodné vokály a přepisy</string>
     <string name="lyrics_provider_lyrics_plus_description">Vícezdrojový poskytovatel s časováním slov či řádků, rolemi zpěváků, doprovodnými vokály a přepisy</string>
     <string name="lyrics_provider_unknown_description">Další zdroj textů skladeb</string>
@@ -405,23 +405,23 @@
     <string name="lyrics_respect_agent_positioning">Zarovnat text skladby podle zpěváka</string>
     <string name="lyrics_respect_agent_positioning_desc">Zarovnat řádky textu skladby na základě zpěvácké role, včetně doprovodných vokálů</string>
     <string name="lyrics_alignment">Zarovnání textu skladby</string>
-    <string name="lyrics_behavior">Chovaní textu skladby</string>
+    <string name="lyrics_behavior">Chování textu skladby</string>
     <string name="lyrics_hide_status_bar_fullscreen">Skrýt ovládání médií v režimu celé obrazovky</string>
     <string name="lyrics_hide_status_bar_fullscreen_desc">Skrýt ovládání médií, když je aktivní režim textu na celé obrazovce</string>
     <string name="lyrics_change_on_tap">Posunout přehrávání klepnutím na text skladby</string>
     <string name="lyrics_change_on_tap_desc">Pokud je zapnuto, klepnutí na řádek posune přehrávání skladby na začátek tohoto řádku. Pokud je vypnuto, klepnutí nic neudělá.</string>
     <string name="lyrics_auto_scroll">Automaticky posouvat text skladby</string>
     <string name="lyrics_auto_scroll_desc">Automaticky posouvat synchronizovaný text skladby při přehrávání</string>
-    <string name="lyrics_show_on_player">Zobrazit text skladby v přehrávači</string>
+    <string name="lyrics_show_on_player">Aktivní řádek textu skladby</string>
     <string name="lyrics_show_on_player_desc">Zobrazit aktuální řádek textu skladby v přehrávači</string>
     <string name="lyrics_display">Zobrazení</string>
     <string name="privacy_settings_title">Soukromí</string>
     <string name="sentry_reporting">Hlášení pádů a výkonu</string>
     <string name="sentry_reporting_desc">Odesílá do Sentry pády, chyby, údaje o výkonu a podrobnosti o přehrávání, například informace o skladbě. Přihlašovací údaje nejsou zahrnuty.</string>
     <string name="history_duration_desc">Minimální doba přehrávání před uložením do historie</string>
-    <string name="privacy_blocklists">Zablokované seznamy</string>
-    <string name="blocked_artists">Zablokování umělci</string>
-    <string name="blocked_artists_desc">Umělci blokování z front, doporučení a statistik</string>
+    <string name="privacy_blocklists">Seznamy blokovaných položek</string>
+    <string name="blocked_artists">Zablokovaní umělci</string>
+    <string name="blocked_artists_desc">Umělci vyloučení z front, doporučení a statistik</string>
     <string name="blocked_artists_empty">Žádní zablokovaní umělci</string>
     <string name="blocked_artists_empty_desc">Zablokovat umělce z menu přehrávače pro vyloučení z přehrávání a doporučení</string>
     <plurals name="blocked_artists_count">
@@ -452,7 +452,7 @@
     <string name="voice_search_prompt">Co chcete poslouchat?</string>
     <string name="voice_search_unavailable">Hlasové vyhledávání není k dispozici na tomto zařízení.</string>
     <string name="voice_search_setting_desc">Použijte tlačítko mikrofonu pro vyhledávání hlasem. Přidržte položku „Hledat“ pro rozpoznání skladby v okolí.</string>
-    <string name="backup_restore_title">Záloha a obnovení</string>
+    <string name="backup_restore_title">Zálohování a import</string>
     <string name="spotify_sign_in">Přihlásit se do Spotify</string>
     <string name="spotify_sign_in_again">Přihlásit se znovu</string>
     <string name="spotify_choose_playlists_supporting">Vybrat playlisty, které chcete přenést do Metrolistu.</string>
@@ -509,7 +509,7 @@
     <string name="lastfm_enable_description">Odeslat přehrané skladby na váš Last.fm účet</string>
     <string name="lastfm_now_playing_description">Zobrazovat aktuálně přehrávanou skladbu na Last.fm</string>
     <string name="lastfm_connect_title">Připojit Last.fm účet</string>
-    <string name="lastfm_connect_description">Zadejte své přihlašovací údaje na Last.fm pro povolení scroblování</string>
+    <string name="lastfm_connect_description">Zadejte své přihlašovací údaje k účtu Last.fm pro povolení scrobblingu</string>
     <string name="listenbrainz_connect_token">Připojit se pomocí uživatelského tokenu ListenBrainz</string>
     <string name="listenbrainz_enable_description">Odeslat přehrané skladby na ListenBrainz</string>
     <string name="listenbrainz_now_playing_description">Zobrazovat aktuálně přehrávanou skladbu na ListenBrainz</string>
@@ -533,7 +533,7 @@
     <string name="hide_video_songs">Skrýt videoklipy</string>
     <string name="hide_video_songs_desc">Skrýt videoklipy skladeb ve vyhledávání a playlistech</string>
     <string name="hide_non_musical_videos">Skrýt videa bez hudby</string>
-    <string name="hide_non_musical_videos_desc">Ponechat oficiální videoklipy ale skrýt ostatní video obsah, jako například vlogy nebo trailery</string>
+    <string name="hide_non_musical_videos_desc">Ponechat oficiální videoklipy a skrýt ostatní videa, například vlogy a upoutávky</string>
     <string name="hide_podcasts">Skrýt podcasty</string>
     <string name="hide_podcasts_desc">Skrýt podcasty a epizody z procházení, vyhledávání a přehrávání</string>
     <string name="hide_short_songs">Skrýt krátké skladby</string>
@@ -577,13 +577,13 @@
     <string name="queue_current_paused">Aktuální skladba, pozastaveno</string>
     <string name="lyrics_timing_unsynced">Nesynchronizovaný text</string>
     <string name="lyrics_timing_line_synced">Text synchronizovaný po řádcích</string>
-    <string name="lyrics_timing_word_synced">Text synchronizovaný po slovech</string>
+    <string name="lyrics_timing_word_synced">Text synchronizovaný po slabikách</string>
     <string name="lyrics_providers_loading">Prohledávání poskytovatelů textů…</string>
     <string name="use_rounded_rect_play_button">Použít zaoblený obdélník pro tlačítko přehrávání</string>
     <string name="artwork">Obal alba</string>
     <string name="updates_title">Aktualizace aplikace</string>
     <string name="updates_check">Zkontrolovat aktualizace</string>
-    <string name="updates_checking">Vyhledávaní aktualizací…</string>
+    <string name="updates_checking">Vyhledávání aktualizací…</string>
     <string name="updates_no_updates">Verze Metrolistu je aktuální</string>
     <string name="updates_error">Nepodařilo se zkontrolovat aktualizace</string>
     <string name="updates_status_current">Aktualizováno na Metrolist %1$s</string>
@@ -633,7 +633,7 @@
     <string name="ai_prompt">Prompt</string>
     <string name="ai_prompt_line_count_description">Volitelné. Použijte {lineCount}, pokud potřebujete ve svém promptu přesný počet řádků vstupu.</string>
     <string name="ai_provider_default">Výchozí nastavení poskytovatele</string>
-    <string name="ai_provider_compatible">%1$s kompatibilní</string>
+    <string name="ai_provider_compatible">Kompatibilní s %1$s</string>
     <string name="ai_provider_keyless">%1$s (bez klíče)</string>
     <string name="ai_runtime">Runtime</string>
     <string name="ai_api_key_label">API klíč</string>
@@ -730,7 +730,7 @@
     <string name="history_just_now">právě teď</string>
     <string name="history_no_search_results">Žádné výsledky vyhledávání v historii</string>
     <string name="history_refresh">Obnovit historii</string>
-    <string name="history_remote_delete_unavailable">Vzdálené odstranění je nedostupné, dokud tato položka nebude synchronizována z YouTube dokud jste přihlášeni.</string>
+    <string name="history_remote_delete_unavailable">Vzdálené odstranění bude dostupné až po synchronizaci této položky z YouTube. Při synchronizaci musíte být přihlášeni.</string>
     <string name="history_remove_item_message">Odstranit %1$s z vaší historie přehrávání.</string>
     <string name="history_sort_listening_time">Čas poslechu</string>
     <string name="home_load_item_failed">Nepodařilo se načíst %1$s</string>
@@ -1021,10 +1021,10 @@
         <item quantity="other">%1$d stažení ve frontě</item>
     </plurals>
     <plurals name="queued_songs">
-        <item quantity="one">ve frontě je %1$d/%2$d skladby</item>
-        <item quantity="few">ve frontě je %1$d/%2$d skladeb</item>
+        <item quantity="one">Skladby přidané do fronty: %1$d z %2$d</item>
+        <item quantity="few">Skladby přidané do fronty: %1$d z %2$d</item>
         <item quantity="many">ve frontě je %1$d/%2$d skladeb</item>
-        <item quantity="other">ve frontě je %1$d/%2$d skladeb</item>
+        <item quantity="other">Skladby přidané do fronty: %1$d z %2$d</item>
     </plurals>
     <plurals name="removed_downloads">
         <item quantity="one">%1$d stažený soubor odstraněn</item>
@@ -1085,7 +1085,7 @@
     <string name="token_login_title">Přihlašovací token</string>
     <string name="token_login_show_token">Zobrazit token</string>
     <string name="token_login_sensitive_warning_title">Tento token obsahuje citlivá data.</string>
-    <string name="token_login_error_missing_auth_cookie">V cookie chybí autentifikační pole SAPISID, __Secure-1PAPISID nebo __Secure-3PAPISID.</string>
+    <string name="token_login_error_missing_auth_cookie">Zadejte soubor cookie SAPISID, __Secure-1PAPISID nebo __Secure-3PAPISID s neprázdnou hodnotou.</string>
     <string name="account_picker_title">Vyberte YouTube kanál</string>
     <string name="account_picker_subtitle">Tento Google účet má několik kanálů. Vyberte ten, který chcete používat.</string>
     <string name="statistics">Statistiky</string>
@@ -1137,9 +1137,9 @@
     <string name="play_next_desc">Přidat jako další ve frontě</string>
     <string name="add_to_queue_desc">Přidat jako poslední ve frontě</string>
     <string name="download_desc">Zpřístupnit pro poslech v offline režimu</string>
-    <string name="refetch_desc">Získat nejnovější metadata z Youtube Music</string>
+    <string name="refetch_desc">Získat nejnovější metadata z YouTube Music</string>
     <string name="cache_size_warning_title">Snížit limit mezipaměti?</string>
-    <string name="cache_size_warning_message">Vybraný limit je menší, než kolik aplikace aktuálně používá (%1$s). Pokračování může způsobit odstranění některých %2$s v mezipaměti. Chcete přesto pokračovat?</string>
+    <string name="cache_size_warning_message">Nový limit mezipaměti je nižší než aktuální využití (%1$s). Aby aplikace dodržela nový limit, může odstranit některé soubory z %2$s. Pokračovat?</string>
     <string name="lyrics_animation_style">Styl animace slovo po slově</string>
     <string name="none">Žádné</string>
     <string name="expressive_style">Expresivní</string>
@@ -1577,7 +1577,7 @@
     <string name="device_connect_waiting_approval">Čekání na schválení…</string>
     <string name="device_connect_pair_title">Spárovat s %1$s?</string>
     <string name="device_connect_pair_same_account_message">%1$s používá stejný účet. Chcete povolit toto zařízení?</string>
-    <string name="device_connect_paired">Zpárováno</string>
+    <string name="device_connect_paired">Spárováno</string>
     <string name="device_connect_signed_out_pairing">Jste odhlášeni. Před potvrzením porovnejte párovací kódy na obou zařízeních.</string>
     <string name="device_connect_pair">Párovat</string>
     <string name="device_connect_pairing">Párování…</string>
@@ -2044,7 +2044,7 @@
     <string name="edit_playlist_cover_note_wait">Po výběru obrázku chvíli počkejte, než se nový obal zobrazí ve vašem playlistu</string>
     <string name="playlist_cover_update_failed">Nepodařilo se aktualizovat obal playlistu</string>
     <string name="bottom_sheet_pane_title">Spodní panel</string>
-    <string name="lyrics_provider_lrcred_description">Databáze textů skladeb synchronizovaných po řádcích a slovech, s časovými značkami a automatickou synchronizací</string>
+    <string name="lyrics_provider_lrcred_description">Databáze textů skladeb synchronizovaných po řádcích a slovech pomocí časových značek nebo automaticky</string>
     <string name="foreign_import_title">Import z jiné aplikace</string>
     <string name="foreign_import_desc">Sloučit oblíbené skladby, playlisty a historii z aplikací ArchiveTune, VIVI Music, InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic, Prism a dalších kompatibilních aplikací. Importovat historii poslechu z aplikace BitChord a kompatibilních záloh Replay ve formátu JSON.</string>
     <string name="foreign_import_success">Importováno %1$d skladeb, %2$d oblíbených, %3$d playlistů a %4$d přehrávání</string>
@@ -2869,7 +2869,7 @@
     <string name="player_actions_at_bottom_description">Přesune tlačítka pro sbalení, odesílání a video do spodní lišty na dosah palce</string>
     <string name="updates_installing_prompt_description">Pokud se zobrazí systémová výzva k aktualizaci, potvrďte ji. Během instalace v systému Android se Metrolist na chvíli zavře.</string>
     <string name="updates_install_prompt_notification_title">Aktualizace připravena k instalaci</string>
-    <string name="updates_install_prompt_notification_text">Klepnutím potvrdíte výzvu k aktualizaci systému Android</string>
+    <string name="updates_install_prompt_notification_text">Klepnutím potvrdíte výzvu systému Android k aktualizaci aplikace</string>
     <string name="updates_install_failed_title">Nepodařilo se nainstalovat aktualizaci</string>
     <string name="updates_install_failed_notification_title">Aktualizace Metrolistu selhala</string>
     <string name="updates_install_failed_notification_text">Klepnutím zobrazíte podrobnosti a zkusíte aktualizaci znovu</string>
