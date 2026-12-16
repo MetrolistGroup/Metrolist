@@ -74,6 +74,10 @@
     <string name="this_week">This week</string>
     <!-- Translators: Label for last week in the listening history. -->
     <string name="last_week">Last week</string>
+    <!-- Translators: Song menu action in the listening history that edits the title, artists or album saved for one play. -->
+    <string name="edit_history_entry">Edit history entry</string>
+    <!-- Translators: Song menu action in the listening history that deletes one play from the history. -->
+    <string name="remove_from_history">Remove from history</string>
 
     <!-- Translators: Label for most viewed videos in the Home and browse screens. -->
     <string name="most_viewed_videos">Most viewed music videos</string>
@@ -3295,10 +3299,6 @@
     <!-- Translators: Option or section label for password in the integration settings. -->
     <string name="password">Password</string>
 
-    <!-- Translators: Supporting text beneath the play next option in the media item menus and playback queue. -->
-    <string name="play_next_desc">Add to the top of your queue</string>
-    <!-- Translators: Supporting text beneath the add to queue option in the media item menus and playback queue. -->
-    <string name="add_to_queue_desc">Add to the bottom of your queue</string>
     <!-- Translators: Supporting text beneath the download option in the downloads. -->
     <string name="download_desc">Make available for offline playback</string>
     <!-- Translators: Supporting text beneath the refetch option in the multiple app screens. -->

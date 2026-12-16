@@ -45,6 +45,7 @@ import com.metrolist.shared.ui.components.ExpandableText
 import com.metrolist.shared.ui.components.MenuBottomSheet
 import com.metrolist.shared.ui.components.ModalSheetState
 import com.metrolist.shared.ui.components.PlayerMenuActionGroup
+import com.metrolist.shared.ui.components.PlayerMenuActionPair
 import com.metrolist.shared.ui.components.PlayerMenuPrimaryActions
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.isAutoPlaylistIcon
@@ -101,20 +102,27 @@ fun MediaMenuSheetContent(model: MediaMenuModel) {
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
         )
     }
-    if (model.primaryActions.isEmpty()) {
+    // More than four tiles cannot fit their labels on a phone, so the rest lead the list instead.
+    val tiles = model.primaryActions.take(MAX_SHEET_TILES)
+    val spilledTiles = model.primaryActions.drop(MAX_SHEET_TILES)
+    if (tiles.isEmpty()) {
         Spacer(Modifier.height(12.dp))
     }
     PlayerMenuPrimaryActions(
-        actions = model.primaryActions,
+        actions = tiles,
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
     )
-    model.actionGroups.filter { it.isNotEmpty() }.forEach { actions ->
-        PlayerMenuActionGroup(
-            actions = actions,
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
-        )
+    (listOf(spilledTiles) + model.actionGroups).filter { it.isNotEmpty() }.forEach { actions ->
+        val groupModifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
+        if (actions.size == 2 && actions.all { it.description == null }) {
+            PlayerMenuActionPair(actions = actions, modifier = groupModifier)
+        } else {
+            PlayerMenuActionGroup(actions = actions, modifier = groupModifier)
+        }
     }
 }
+
+private const val MAX_SHEET_TILES = 4
 
 @Composable
 fun ExpressiveMediaMenuHeader(
