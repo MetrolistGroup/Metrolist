@@ -1,5 +1,7 @@
-name: Build donn aka lancar
+name: Donnify
 on: workflow_dispatch
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -23,7 +25,15 @@ jobs:
         run: |
           sed -i '/^org.gradle.java.home=/d' gradle.properties
           bash gradlew :androidApp:assembleStandardBenchmark --no-daemon -Dorg.gradle.jvmargs=-Xmx8g
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: donn-aka
-          path: androidApp/build/outputs/apk/standard/benchmark/*.apk
+      - name: Terbitkan APK ke Releases
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp "$(ls androidApp/build/outputs/apk/standard/benchmark/*.apk | head -1)" Donnify.apk
+          gh release create "donnify-$GITHUB_RUN_NUMBER" Donnify.apk \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Donnify #$GITHUB_RUN_NUMBER" \
+            --notes "Build otomatis Donnify" \
+            --latest
