@@ -126,6 +126,7 @@ import com.metrolist.shared.settings.LibraryGridPinch
 import com.metrolist.shared.settings.LibrarySorting
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
+import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.settings.displayTitle
 import com.metrolist.shared.settings.moveLibraryItems
 import com.metrolist.shared.settings.orderLibraryItems
@@ -1156,11 +1157,11 @@ private fun LibraryItem(
     val subtitle =
         when (item) {
             is SongItem -> {
-                item.artists.joinToString { it.displayName }
+                item.artists.displayNames()
             }
 
             is AlbumItem -> {
-                item.artists.joinToString { it.displayName }
+                item.artists.displayNames()
             }
 
             is ArtistItem -> {

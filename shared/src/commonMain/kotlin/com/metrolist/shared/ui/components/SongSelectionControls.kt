@@ -8,7 +8,7 @@ import androidx.compose.runtime.setValue
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.menu.MediaDownloadState
-import com.metrolist.shared.ui.menu.SongSelectionMenuSheet
+import com.metrolist.shared.ui.menu.MediaMenuSheet
 import com.metrolist.shared.ui.menu.songSelectionMenuModel
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.selection.SelectionTopBar
@@ -47,7 +47,7 @@ fun SongSelectionControls(
     )
     if (menuOpen && selectedSongs.isNotEmpty()) {
         val dismiss = { menuOpen = false }
-        SongSelectionMenuSheet(
+        MediaMenuSheet(
             model =
                 songSelectionMenuModel(
                     songs = selectedSongs,

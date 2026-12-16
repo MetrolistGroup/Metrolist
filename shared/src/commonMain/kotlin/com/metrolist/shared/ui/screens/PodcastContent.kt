@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -47,7 +46,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -139,7 +137,6 @@ import com.metrolist.shared.utils.isDesktop
 import com.metrolist.shared.utils.normalizeForSearch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import com.metrolist.shared.ui.components.rememberModalSheetState as rememberBottomSheetState
 
 @Composable
 fun PodcastContent(
@@ -768,16 +765,13 @@ private fun EpisodeDetails(
             },
         )
     } else {
-        ModalBottomSheet(
-            onDismissRequest = onDismiss,
-            sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden),
-        ) {
+        ModalBottomSheet(onDismissRequest = onDismiss) {
             EpisodeDetailsBody(
                 episode,
                 onPlay,
                 channelId,
                 onChannelClick,
-                Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 16.dp).navigationBarsPadding(),
+                Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 16.dp),
             )
         }
     }

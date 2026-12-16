@@ -40,7 +40,7 @@ import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.previewAspectRatio
 import com.metrolist.shared.playback.QueueRemoval
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.settings.displayName
+import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.components.PopupVisibility
@@ -111,7 +111,7 @@ internal fun DesktopQueueContent(
     ) = QueueTrack(
         id = id,
         title = title,
-        artist = artists.joinToString(", ") { it.displayName },
+        artist = artists.displayNames(),
         thumbnailUrl = thumbnail,
         duration = duration?.times(1000L),
         isExplicit = isExplicit,

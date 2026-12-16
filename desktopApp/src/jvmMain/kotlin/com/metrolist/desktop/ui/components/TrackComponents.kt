@@ -98,6 +98,7 @@ import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.settings.ArtistNameAliases
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
+import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.settings.displayTitle
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
@@ -171,7 +172,7 @@ fun SongMetadataRow(
         Text(
             text =
                 buildString {
-                    append(effectiveSong.artists.joinToString { it.displayName })
+                    append(effectiveSong.artists.displayNames())
                     effectiveSong.duration?.let {
                         if (isNotEmpty()) append(" ·\u00a0")
                         append(formatDuration(it * 1000))

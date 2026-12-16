@@ -216,7 +216,7 @@ import com.metrolist.shared.settings.awaitDesktopCredentialChanges
 import com.metrolist.shared.settings.defaultOpenTabRoot
 import com.metrolist.shared.settings.defaultOpenTabScreen
 import com.metrolist.shared.settings.desktopDefaultOpenTab
-import com.metrolist.shared.settings.displayName
+import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.settings.flushDesktopCredentialWarnings
 import com.metrolist.shared.settings.flushDesktopSettings
 import com.metrolist.shared.settings.recoverDesktopCredentials
@@ -1581,7 +1581,7 @@ private fun runDesktopApp(args: Array<String>) {
         val windowTitle =
             if (backendReady) {
                 PlayerState.currentTrack?.takeIf { it.title.isNotBlank() }?.let { track ->
-                    val artists = track.artists.joinToString { it.displayName }
+                    val artists = track.artists.displayNames()
                     if (artists.isBlank()) track.title else stringResource(Res.string.window_title_now_playing, track.title, artists)
                 } ?: appTitle
             } else {

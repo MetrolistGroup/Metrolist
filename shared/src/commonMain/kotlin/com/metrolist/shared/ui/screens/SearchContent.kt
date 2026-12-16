@@ -125,6 +125,7 @@ import com.metrolist.shared.model.thumbnailAspectRatio
 import com.metrolist.shared.settings.ArtistNameAliases
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
+import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.settings.displayTitle
 import com.metrolist.shared.ui.components.AlbumPlayButton
 import com.metrolist.shared.ui.components.AlertDialog
@@ -2208,7 +2209,7 @@ private fun searchItemSubtitle(
     when (item) {
         is SongItem -> {
             listOfNotNull(
-                item.artists.joinToString(", ") { it.displayName }.takeIf { it.isNotBlank() },
+                item.artists.displayNames().takeIf { it.isNotBlank() },
                 item.duration?.let { formatDuration(it * 1000) },
                 item.playCountText,
             ).joinToString(" ·\u00a0")
@@ -2216,7 +2217,7 @@ private fun searchItemSubtitle(
 
         is AlbumItem -> {
             listOfNotNull(
-                item.artists.joinToString(", ") { it.displayName }.takeIf { it.isNotBlank() },
+                item.artists.displayNames().takeIf { it.isNotBlank() },
                 item.year,
             ).joinToString(" ·\u00a0")
         }

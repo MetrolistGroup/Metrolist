@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -62,7 +61,7 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.previewAspectRatio
 import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.settings.displayName
+import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.ui.components.ExpressiveSwitch
 import com.metrolist.shared.ui.components.Material3MenuGroup
 import com.metrolist.shared.ui.components.Material3MenuItemData
@@ -169,11 +168,7 @@ fun LyricsMenu(
         )
     }
 
-    LocalPlayerPlatform.current.ModalSheet(
-        onDismissRequest = onDismiss,
-        sheetMaxWidth = BottomSheetDefaults.SheetMaxWidth,
-        dragHandle = { BottomSheetDefaults.DragHandle() },
-    ) {
+    LocalPlayerPlatform.current.ModalSheet(onDismissRequest = onDismiss) {
         Column(
             modifier =
                 Modifier
@@ -184,7 +179,7 @@ fun LyricsMenu(
         ) {
             ExpressiveMediaMenuHeader(
                 title = song.title,
-                subtitle = song.artists.joinToString { it.displayName },
+                subtitle = song.artists.displayNames(),
                 thumbnail = song.previewThumbnailUrl,
                 thumbnailAspectRatio = song.previewAspectRatio,
             )

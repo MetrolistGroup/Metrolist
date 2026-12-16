@@ -61,7 +61,7 @@ import com.metrolist.shared.generated.resources.song_already_in_playlist
 import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.settings.displayName
+import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.components.AddSongSources
 import com.metrolist.shared.ui.components.AlertDialog
@@ -261,7 +261,7 @@ private fun AddSongResultRow(
                 )
                 if (song.artists.isNotEmpty()) {
                     Text(
-                        song.artists.joinToString(", ") { it.displayName },
+                        song.artists.displayNames(),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.bodyMedium,

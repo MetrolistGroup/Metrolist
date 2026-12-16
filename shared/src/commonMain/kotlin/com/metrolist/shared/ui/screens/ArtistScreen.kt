@@ -156,7 +156,7 @@ import com.metrolist.shared.model.previewAspectRatio
 import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.settings.displayName
+import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.settings.displayTitle
 import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.LocalIsTv
@@ -2062,7 +2062,7 @@ private fun ArtistCompactSongColumn(
                             val subtitle =
                                 artistMetadata(
                                     song.album?.name?.takeIf(String::isNotBlank)
-                                        ?: song.artists.joinToString { it.displayName }.takeIf(String::isNotBlank),
+                                        ?: song.artists.displayNames().takeIf(String::isNotBlank),
                                     song.playCountText?.withoutPlaybackCountLabel()?.takeIf(String::isNotBlank)
                                         ?: song.duration?.let { formatDuration(it * 1000) },
                                 )
@@ -2227,7 +2227,7 @@ private fun ArtistSongListItem(
         Text(
             text =
                 listOfNotNull(
-                    song.artists.joinToString { it.displayName },
+                    song.artists.displayNames(),
                     song.duration?.let { formatDuration(it * 1000) },
                 ).joinToString(" • "),
             modifier = Modifier.weight(0.7f).padding(horizontal = 8.dp),

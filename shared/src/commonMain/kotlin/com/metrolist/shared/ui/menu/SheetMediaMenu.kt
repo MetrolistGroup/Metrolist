@@ -41,16 +41,31 @@ import com.metrolist.shared.generated.resources.show_more
 import com.metrolist.shared.ui.components.AutoPlaylistThumbnail
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.ExpandableText
+import com.metrolist.shared.ui.components.MenuBottomSheet
+import com.metrolist.shared.ui.components.ModalSheetState
 import com.metrolist.shared.ui.components.PlayerMenuActionGroup
 import com.metrolist.shared.ui.components.PlayerMenuPrimaryActions
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.isAutoPlaylistIcon
 import com.metrolist.shared.ui.components.playbackMarquee
+import com.metrolist.shared.ui.components.rememberModalSheetState
 import com.metrolist.shared.ui.components.squareArtworkSlot
 import com.metrolist.shared.ui.icons.SongStatusIcons
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.artistArtworkShape
 import org.jetbrains.compose.resources.stringResource
+
+/** A media item's menu in a modal bottom sheet. */
+@Composable
+fun MediaMenuSheet(
+    model: MediaMenuModel,
+    onDismiss: () -> Unit,
+    sheetState: ModalSheetState = rememberModalSheetState(),
+) {
+    MenuBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+        MediaMenuSheetContent(model)
+    }
+}
 
 @Composable
 fun MediaMenuSheetContent(model: MediaMenuModel) {

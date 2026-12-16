@@ -17,9 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.BottomSheetDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -347,140 +344,130 @@ fun AuthorInfoSheet(
             AboutContributorRole.WEAROS_DESIGNER -> sharedStringResource(Res.string.credits_wearos_designer)
         }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        containerColor = colorScheme.surfaceContainerLow,
-        dragHandle = { BottomSheetDefaults.DragHandle() },
-    ) {
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = MaterialTheme.shapes.extraLarge,
-            colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainerLow),
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Column(
-                modifier = Modifier.padding(24.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+            Row(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable(enabled = onProfileClick != null) { onProfileClick?.invoke() },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Row(
+                val avatarShape = contributorShape(contributor)
+                AsyncImage(
+                    url = contributor.avatarUrl,
+                    modifier = Modifier.size(72.dp).clip(avatarShape),
+                    contentDescription = contributor.name,
+                    shape = avatarShape,
+                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = contributor.name,
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = colorScheme.onSurface,
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = roleLabel,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+
+            contributor.websiteUrl?.let { url ->
+                Surface(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .clickable(enabled = onProfileClick != null) { onProfileClick?.invoke() },
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            .clickable { onOpenUrl(url) },
+                    shape = MaterialTheme.shapes.medium,
+                    color = colorScheme.tertiaryContainer,
                 ) {
-                    val avatarShape = contributorShape(contributor)
-                    AsyncImage(
-                        url = contributor.avatarUrl,
-                        modifier = Modifier.size(72.dp).clip(avatarShape),
-                        contentDescription = contributor.name,
-                        shape = avatarShape,
-                    )
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = contributor.name,
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = colorScheme.onSurface,
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center,
+                    ) {
+                        Icon(
+                            imageVector = MetrolistIcons.Outlined.Language,
+                            contentDescription = null,
+                            tint = colorScheme.onTertiaryContainer,
+                            modifier = Modifier.size(20.dp),
                         )
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = roleLabel,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = colorScheme.onSurfaceVariant,
+                            text = sharedStringResource(Res.string.open_website),
+                            color = colorScheme.onTertiaryContainer,
+                            fontWeight = FontWeight.Medium,
                         )
                     }
                 }
+            }
 
-                contributor.websiteUrl?.let { url ->
-                    Surface(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .clickable { onOpenUrl(url) },
-                        shape = MaterialTheme.shapes.medium,
-                        color = colorScheme.tertiaryContainer,
+            contributor.githubUrl?.let { url ->
+                Surface(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable { onOpenUrl(url) },
+                    shape = MaterialTheme.shapes.medium,
+                    color = colorScheme.primaryContainer,
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center,
                     ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center,
-                        ) {
+                        Icon(
+                            imageVector = MetrolistIconsBrand.Github,
+                            contentDescription = null,
+                            tint = colorScheme.onPrimaryContainer,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = sharedStringResource(Res.string.open_github_profile),
+                            color = colorScheme.onPrimaryContainer,
+                            fontWeight = FontWeight.Medium,
+                        )
+                    }
+                }
+            }
+
+            contributor.sponsorUrl?.let { url ->
+                Surface(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable { onOpenUrl(url) },
+                    shape = MaterialTheme.shapes.medium,
+                    color = colorScheme.secondaryContainer,
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center,
+                    ) {
+                        if (url.contains("buymeacoffee.com", ignoreCase = true)) {
                             Icon(
-                                imageVector = MetrolistIcons.Outlined.Language,
+                                imageVector = MetrolistIconsBrand.BuyMeACoffee,
                                 contentDescription = null,
-                                tint = colorScheme.onTertiaryContainer,
+                                tint = colorScheme.onSecondaryContainer,
                                 modifier = Modifier.size(20.dp),
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = sharedStringResource(Res.string.open_website),
-                                color = colorScheme.onTertiaryContainer,
-                                fontWeight = FontWeight.Medium,
-                            )
                         }
-                    }
-                }
-
-                contributor.githubUrl?.let { url ->
-                    Surface(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .clickable { onOpenUrl(url) },
-                        shape = MaterialTheme.shapes.medium,
-                        color = colorScheme.primaryContainer,
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center,
-                        ) {
-                            Icon(
-                                imageVector = MetrolistIconsBrand.Github,
-                                contentDescription = null,
-                                tint = colorScheme.onPrimaryContainer,
-                                modifier = Modifier.size(20.dp),
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = sharedStringResource(Res.string.open_github_profile),
-                                color = colorScheme.onPrimaryContainer,
-                                fontWeight = FontWeight.Medium,
-                            )
-                        }
-                    }
-                }
-
-                contributor.sponsorUrl?.let { url ->
-                    Surface(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .clickable { onOpenUrl(url) },
-                        shape = MaterialTheme.shapes.medium,
-                        color = colorScheme.secondaryContainer,
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center,
-                        ) {
-                            if (url.contains("buymeacoffee.com", ignoreCase = true)) {
-                                Icon(
-                                    imageVector = MetrolistIconsBrand.BuyMeACoffee,
-                                    contentDescription = null,
-                                    tint = colorScheme.onSecondaryContainer,
-                                    modifier = Modifier.size(20.dp),
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                            }
-                            Text(
-                                text = sharedStringResource(Res.string.sponsor_developer),
-                                color = colorScheme.onSecondaryContainer,
-                                fontWeight = FontWeight.Medium,
-                            )
-                        }
+                        Text(
+                            text = sharedStringResource(Res.string.sponsor_developer),
+                            color = colorScheme.onSecondaryContainer,
+                            fontWeight = FontWeight.Medium,
+                        )
                     }
                 }
             }

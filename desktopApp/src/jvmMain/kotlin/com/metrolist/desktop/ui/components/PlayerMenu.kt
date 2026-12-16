@@ -95,6 +95,7 @@ import com.metrolist.shared.listentogether.ListenTogetherRoomRole
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
+import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.ExpressiveSwitch
@@ -575,7 +576,7 @@ fun PlayerMenuPanel(
         preferSidePlacement = true,
         tonalElevation = 6.dp,
         title = currentTrack?.title ?: stringResource(Res.string.no_track_playing),
-        subtitle = currentTrack?.artists?.joinToString(", ") { it.displayName },
+        subtitle = currentTrack?.artists?.displayNames(),
         subtitleLinks =
             artistLinksText(currentTrack?.artists.orEmpty()) {
                 ArtistState.fetchArtistData(it)

@@ -111,6 +111,7 @@ import com.metrolist.shared.model.thumbnailAspectRatio
 import com.metrolist.shared.settings.ArtistNameAliases
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
+import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.settings.displayTitle
 import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.components.images.AsyncImage
@@ -176,7 +177,7 @@ fun ArtistSubtitle(
     linkColor: Color = MaterialTheme.colorScheme.primary,
 ) {
     if (!clickable || onArtistClick == null) {
-        val text = remember(artists, ArtistNameAliases.aliases) { artists.joinToString { it.displayName } }
+        val text = remember(artists, ArtistNameAliases.aliases) { artists.displayNames() }
         Text(text, modifier, color = color, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
         return
     }

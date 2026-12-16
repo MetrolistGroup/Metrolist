@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -39,7 +38,6 @@ import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -56,7 +54,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
@@ -79,7 +76,7 @@ import com.metrolist.android.spotifyimport.SpotifyLoginScreen
 import com.metrolist.android.spotifyimport.SpotifyPlaylistPickerSheet
 import com.metrolist.android.spotifyimport.SpotifyPlaylistPreviewSheet
 import com.metrolist.android.spotifyimport.androidSpotifyImportManager
-import com.metrolist.android.ui.component.AdaptiveModalBottomSheet
+import com.metrolist.android.ui.component.TaskBottomSheet
 import com.metrolist.android.utils.launchSafely
 import com.metrolist.shared.amazonmusicimport.AmazonMusicImportManager
 import com.metrolist.shared.backup.AutoBackupFrequency
@@ -235,7 +232,6 @@ import java.io.File
 import kotlin.time.Duration.Companion.milliseconds
 import androidx.compose.ui.res.stringResource as androidStringResource
 import com.metrolist.android.ui.component.DensityAwareDialog as Dialog
-import com.metrolist.shared.ui.components.rememberModalSheetState as rememberBottomSheetState
 
 enum class DestinationType {
     LOCAL,
@@ -1141,155 +1137,145 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                     returnToInput?.invoke()
                 }
             }
-            AdaptiveModalBottomSheet(
+            TaskBottomSheet(
+                title = pluralStringResource(Res.plurals.import_playlists, data.sourcePlaylistCount),
                 onDismissRequest = onBack,
-                sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)),
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                dragHandle = null,
-                gesturesEnabled = false,
+                modifier = Modifier.imePadding(),
             ) {
-                Column(modifier = Modifier.fillMaxWidth().fillMaxHeight().imePadding()) {
-                    Text(
-                        pluralStringResource(Res.plurals.import_playlists, data.sourcePlaylistCount),
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    HorizontalDivider()
-                    LazyColumn(
-                        modifier = Modifier.fillMaxWidth().weight(1f),
-                        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        item {
-                            Text(
-                                pluralStringResource(
-                                    Res.plurals.import_playlists_notice,
-                                    data.sourcePlaylistCount,
-                                    pluralStringResource(Res.plurals.n_song, data.tracks.size, data.tracks.size),
-                                    data.sourcePlaylistCount,
-                                ),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                HorizontalDivider()
+                LazyColumn(
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    item {
+                        Text(
+                            pluralStringResource(
+                                Res.plurals.import_playlists_notice,
+                                data.sourcePlaylistCount,
+                                pluralStringResource(Res.plurals.n_song, data.tracks.size, data.tracks.size),
+                                data.sourcePlaylistCount,
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    item {
+                        OutlinedTextField(
+                            state =
+                                if (destinationType == DestinationType.FAVORITES) {
+                                    val title = stringResource(Res.string.import_destination_favorites)
+                                    remember(title) { TextFieldState(title) }
+                                } else {
+                                    customPlaylistTitle
+                                },
+                            label = { Text(stringResource(Res.string.playlist_name)) },
+                            enabled = selectedDestinationPlaylist == null && destinationType != DestinationType.FAVORITES,
+                            lineLimits = TextFieldLineLimits.SingleLine,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                    item {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            ExpressiveFilterChip(
+                                selected = selectedDestinationPlaylist == null && destinationType == DestinationType.LOCAL,
+                                onClick = {
+                                    selectedDestinationPlaylist = null
+                                    destinationType = DestinationType.LOCAL
+                                },
+                                label = { Text(stringResource(Res.string.local_playlist)) },
                             )
-                        }
-                        item {
-                            OutlinedTextField(
-                                state =
-                                    if (destinationType == DestinationType.FAVORITES) {
-                                        val title = stringResource(Res.string.import_destination_favorites)
-                                        remember(title) { TextFieldState(title) }
-                                    } else {
-                                        customPlaylistTitle
-                                    },
-                                label = { Text(stringResource(Res.string.playlist_name)) },
-                                enabled = selectedDestinationPlaylist == null && destinationType != DestinationType.FAVORITES,
-                                lineLimits = TextFieldLineLimits.SingleLine,
-                                modifier = Modifier.fillMaxWidth(),
+                            ExpressiveFilterChip(
+                                selected = selectedDestinationPlaylist == null && destinationType == DestinationType.FAVORITES,
+                                onClick = {
+                                    selectedDestinationPlaylist = null
+                                    destinationType = DestinationType.FAVORITES
+                                },
+                                label = { Text(stringResource(Res.string.import_destination_favorites)) },
                             )
-                        }
-                        item {
-                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (canManagePlaylists) {
                                 ExpressiveFilterChip(
-                                    selected = selectedDestinationPlaylist == null && destinationType == DestinationType.LOCAL,
+                                    selected = selectedDestinationPlaylist == null && destinationType == DestinationType.SYNCED,
                                     onClick = {
                                         selectedDestinationPlaylist = null
-                                        destinationType = DestinationType.LOCAL
+                                        destinationType = DestinationType.SYNCED
                                     },
-                                    label = { Text(stringResource(Res.string.local_playlist)) },
+                                    label = { Text(stringResource(Res.string.youtube_music)) },
                                 )
-                                ExpressiveFilterChip(
-                                    selected = selectedDestinationPlaylist == null && destinationType == DestinationType.FAVORITES,
-                                    onClick = {
-                                        selectedDestinationPlaylist = null
-                                        destinationType = DestinationType.FAVORITES
-                                    },
-                                    label = { Text(stringResource(Res.string.import_destination_favorites)) },
-                                )
-                                if (canManagePlaylists) {
-                                    ExpressiveFilterChip(
-                                        selected = selectedDestinationPlaylist == null && destinationType == DestinationType.SYNCED,
-                                        onClick = {
-                                            selectedDestinationPlaylist = null
-                                            destinationType = DestinationType.SYNCED
-                                        },
-                                        label = { Text(stringResource(Res.string.youtube_music)) },
-                                    )
-                                }
-                            }
-                        }
-                        if (editablePlaylists.isNotEmpty()) {
-                            item {
-                                Text(
-                                    stringResource(Res.string.or_choose_existing_playlist),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            items(editablePlaylists) { playlist ->
-                                Row(
-                                    modifier =
-                                        Modifier
-                                            .fillMaxWidth()
-                                            .selectable(
-                                                selected = selectedDestinationPlaylist?.id == playlist.id,
-                                                onClick = { selectedDestinationPlaylist = playlist },
-                                                role = Role.RadioButton,
-                                            ),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    RadioButton(
-                                        selected = selectedDestinationPlaylist?.id == playlist.id,
-                                        onClick = null,
-                                    )
-                                    Text(playlist.name, modifier = Modifier.padding(start = 8.dp))
-                                }
                             }
                         }
                     }
-                    HorizontalDivider()
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        TextButton(onClick = onBack, modifier = Modifier.tvFocusHighlight(CircleShape), shapes = ButtonDefaults.shapes()) {
-                            Text(stringResource(Res.string.back))
+                    if (editablePlaylists.isNotEmpty()) {
+                        item {
+                            Text(
+                                stringResource(Res.string.or_choose_existing_playlist),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
-                        Spacer(Modifier.weight(1f))
-                        Button(
-                            modifier = Modifier.tvFocusHighlight(CircleShape),
-                            enabled =
+                        items(editablePlaylists) { playlist ->
+                            Row(
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .selectable(
+                                            selected = selectedDestinationPlaylist?.id == playlist.id,
+                                            onClick = { selectedDestinationPlaylist = playlist },
+                                            role = Role.RadioButton,
+                                        ),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                RadioButton(
+                                    selected = selectedDestinationPlaylist?.id == playlist.id,
+                                    onClick = null,
+                                )
+                                Text(playlist.name, modifier = Modifier.padding(start = 8.dp))
+                            }
+                        }
+                    }
+                }
+                HorizontalDivider()
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    TextButton(onClick = onBack, modifier = Modifier.tvFocusHighlight(CircleShape), shapes = ButtonDefaults.shapes()) {
+                        Text(stringResource(Res.string.back))
+                    }
+                    Spacer(Modifier.weight(1f))
+                    Button(
+                        modifier = Modifier.tvFocusHighlight(CircleShape),
+                        enabled =
 
-                                selectedDestinationPlaylist != null ||
-                                    destinationType == DestinationType.FAVORITES ||
-                                    customPlaylistTitle.text.isNotBlank(),
-                            onClick = {
-                                val destination =
-                                    when {
-                                        selectedDestinationPlaylist != null -> {
-                                            PlaylistImportManager.Destination.EXISTING(selectedDestinationPlaylist!!)
-                                        }
-
-                                        destinationType == DestinationType.FAVORITES -> {
-                                            PlaylistImportManager.Destination.Favorites
-                                        }
-
-                                        destinationType == DestinationType.SYNCED -> {
-                                            PlaylistImportManager.Destination.NewSynced
-                                        }
-
-                                        else -> {
-                                            PlaylistImportManager.Destination.NewLocal
-                                        }
+                            selectedDestinationPlaylist != null ||
+                                destinationType == DestinationType.FAVORITES ||
+                                customPlaylistTitle.text.isNotBlank(),
+                        onClick = {
+                            val destination =
+                                when {
+                                    selectedDestinationPlaylist != null -> {
+                                        PlaylistImportManager.Destination.EXISTING(selectedDestinationPlaylist!!)
                                     }
-                                showDestinationPicker = false
-                                startUnifiedImport(data, destination)
-                            },
-                            shapes = ButtonDefaults.shapes(),
-                        ) {
-                            Text(stringResource(Res.string.import_action_start))
-                        }
+
+                                    destinationType == DestinationType.FAVORITES -> {
+                                        PlaylistImportManager.Destination.Favorites
+                                    }
+
+                                    destinationType == DestinationType.SYNCED -> {
+                                        PlaylistImportManager.Destination.NewSynced
+                                    }
+
+                                    else -> {
+                                        PlaylistImportManager.Destination.NewLocal
+                                    }
+                                }
+                            showDestinationPicker = false
+                            startUnifiedImport(data, destination)
+                        },
+                        shapes = ButtonDefaults.shapes(),
+                    ) {
+                        Text(stringResource(Res.string.import_action_start))
                     }
                 }
             }
