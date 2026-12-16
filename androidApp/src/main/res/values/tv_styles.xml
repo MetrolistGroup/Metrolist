@@ -14,6 +14,12 @@
     <dimen name="tv_focus_radius">16dp</dimen>
     <dimen name="tv_tab_min_height">56dp</dimen>
     <dimen name="tv_tab_spacing">12dp</dimen>
+    <dimen name="tv_card_width">200dp</dimen>
+    <dimen name="tv_card_padding">6dp</dimen>
+    <dimen name="tv_card_artwork_size">188dp</dimen>
+    <dimen name="tv_card_artwork_radius">12dp</dimen>
+    <dimen name="tv_card_spacing">12dp</dimen>
+    <dimen name="tv_row_padding">10dp</dimen>
 
     <style name="Theme.Metrolist.Tv" parent="@android:style/Theme.DeviceDefault.NoActionBar">
         <item name="android:windowBackground">@color/tv_background</item>
@@ -37,5 +43,75 @@
         <item name="android:singleLine">true</item>
         <item name="android:focusable">true</item>
         <item name="android:clickable">true</item>
+    </style>
+
+    <style name="TvCardTitle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:textColor">@color/tv_on_background</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <style name="TvCardSubtitle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/tv_on_background_muted</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <style name="TvShelfRowTitle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingStart">@dimen/tv_row_padding</item>
+        <item name="android:paddingEnd">@dimen/tv_row_padding</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:textColor">@color/tv_on_background</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <style name="TvShelfHeaderTitle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">44dp</item>
+        <item name="android:paddingStart">@dimen/tv_row_padding</item>
+        <item name="android:paddingEnd">@dimen/tv_row_padding</item>
+        <item name="android:gravity">bottom</item>
+        <item name="android:textColor">@color/tv_on_background</item>
+        <item name="android:textSize">32sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <style name="TvShelfHeaderSubtitle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">28dp</item>
+        <item name="android:paddingStart">@dimen/tv_row_padding</item>
+        <item name="android:paddingEnd">@dimen/tv_row_padding</item>
+        <item name="android:textColor">@color/tv_on_background_muted</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <style name="TvStatus">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">@dimen/tv_tab_min_height</item>
+        <item name="android:gravity">center</item>
+        <item name="android:padding">24dp</item>
+        <item name="android:background">@drawable/tv_tab_background</item>
+        <item name="android:textColor">@color/tv_on_background</item>
+        <item name="android:textSize">24sp</item>
     </style>
 </resources>

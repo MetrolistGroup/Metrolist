@@ -135,6 +135,7 @@ androidx-car-app = { module = "androidx.car.app:app", version.ref = "carApp" }
 # MediaSessionCompat.Token for MediaPlaybackManager; the car library only has it at runtime.
 androidx-media = { module = "androidx.media:media", version = "1.8.0" }
 androidx-fragment-ktx = { module = "androidx.fragment:fragment-ktx", version = "1.8.9" }
+androidx-recyclerview = { module = "androidx.recyclerview:recyclerview", version = "1.4.0" }
 room-runtime = { module = "androidx.room3:room3-runtime", version.ref = "room" }
 room-compiler = { module = "androidx.room3:room3-compiler", version.ref = "room" }
 sentry = { module = "io.sentry:sentry", version.ref = "sentry" }

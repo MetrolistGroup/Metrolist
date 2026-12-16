@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/tv_shelf_row_title"
+        style="@style/TvShelfRowTitle" />
+
+    <com.metrolist.android.ui.tv.TvRowRecyclerView
+        android:id="@+id/tv_shelf_row_cards"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:focusable="false"
+        android:paddingStart="@dimen/tv_row_padding"
+        android:paddingEnd="@dimen/tv_row_padding"
+        android:paddingTop="@dimen/tv_row_padding"
+        android:paddingBottom="@dimen/tv_row_padding" />
+</LinearLayout>

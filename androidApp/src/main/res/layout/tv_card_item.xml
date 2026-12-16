@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.metrolist.android.ui.tv.TvCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="@dimen/tv_card_width"
+    android:layout_height="wrap_content"
+    android:layout_marginEnd="@dimen/tv_card_spacing"
+    android:background="@drawable/tv_card_background"
+    android:clickable="true"
+    android:focusable="true"
+    android:orientation="vertical"
+    android:padding="@dimen/tv_card_padding">
+
+    <ImageView
+        android:id="@+id/tv_card_artwork"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/tv_card_artwork_size"
+        android:background="@drawable/tv_card_artwork_background"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop" />
+
+    <TextView
+        android:id="@+id/tv_card_title"
+        style="@style/TvCardTitle" />
+
+    <TextView
+        android:id="@+id/tv_card_subtitle"
+        style="@style/TvCardSubtitle" />
+</com.metrolist.android.ui.tv.TvCardView>

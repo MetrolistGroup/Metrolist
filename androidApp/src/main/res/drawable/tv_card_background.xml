@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/tv_focus_fill" />
+            <stroke android:width="@dimen/tv_focus_stroke" android:color="@color/tv_focus" />
+            <corners android:radius="@dimen/tv_focus_radius" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@android:color/transparent" />
+            <stroke android:width="@dimen/tv_focus_stroke" android:color="@android:color/transparent" />
+            <corners android:radius="@dimen/tv_focus_radius" />
+        </shape>
+    </item>
+</selector>

@@ -5,7 +5,16 @@ import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.commit
+import androidx.lifecycle.lifecycleScope
 import com.metrolist.android.R
+import com.metrolist.android.locale.AppLocale
+import com.metrolist.android.playback.PlayerConnection
+import com.metrolist.shared.auth.AuthManager
+import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.state.GlobalYouTube
+import com.metrolist.shared.state.applyContentRegion
+import kotlinx.coroutines.launch
+import org.koin.android.ext.android.get
 
 /**
  * Host for the view-based Android TV interface. It shows [TvTopTabStrip] above a fragment container.
@@ -15,10 +24,24 @@ class TvActivity : FragmentActivity() {
     private lateinit var tabStrip: TvTopTabStrip
 
     /** Screens registered by destination. A destination without an entry leaves the container empty. */
-    private val screens: Map<TvDestination, () -> Fragment> = emptyMap()
+    private val screens: Map<TvDestination, () -> Fragment> =
+        mapOf(
+            TvDestination.Home to ::TvHomeFragment,
+        )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        GlobalYouTube.applyContentRegion(
+            contentCountry = Settings.shared.contentCountry,
+            contentLanguage = Settings.shared.contentLanguage,
+            systemLocale = AppLocale.systemLocale(this),
+        )
+        lifecycleScope.launch {
+            val authManager = AuthManager()
+            authManager.restorePersistedSession()
+            authManager.restoreSession()
+        }
+        get<PlayerConnection>().ensureConnected()
         setContentView(R.layout.tv_activity)
         tabStrip = findViewById(R.id.tv_tab_strip)
         tabStrip.setDestinations(TvDestination.entries)
