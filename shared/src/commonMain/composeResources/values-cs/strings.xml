@@ -133,7 +133,7 @@
         <item quantity="many">%1$d let</item>
         <item quantity="other">%1$d let</item>
     </plurals>
-    <string name="undo">Zrušit</string>
+    <string name="undo">Vrátit zpět</string>
     <string name="lyrics_not_found">Text skladby nenalezen</string>
     <string name="sleep_timer">Časovač spánku</string>
     <string name="sleep_timer_end_current_song">Konec současné skladby</string>
@@ -147,7 +147,7 @@
     <string name="repeat_mode_all">Opakovat frontu</string>
     <string name="up_next">Nadcházející</string>
     <string name="queue_loading">Načítání fronty…</string>
-    <string name="calculating">Vypočítavám…</string>
+    <string name="calculating">Vypočítávám…</string>
     <plurals name="queue_track_count_duration">
         <item quantity="one">%1$d skladba · %2$s</item>
         <item quantity="few">%1$d skladby · %2$s</item>
@@ -206,7 +206,7 @@
     <string name="song_cache_location_internal">Interní úložiště aplikace</string>
     <string name="song_cache_location_internal_desc">Skryto v úložišti aplikace</string>
     <string name="song_cache_location_shared_media">Sdílené úložiště médií</string>
-    <string name="song_cache_location_shared_media_desc">Viditelné ve složce Android/media pro správce souboru a skenery médií</string>
+    <string name="song_cache_location_shared_media_desc">Viditelné ve složce Android/media pro správce souborů a skenery médií</string>
     <string name="song_cache_location_custom">Vlastní složka</string>
     <string name="song_cache_location_custom_desc">Vlastní složka vybraná pomocí Storage Access Framework</string>
     <string name="song_cache_directory">Adresář mezipaměti skladeb</string>
@@ -1680,7 +1680,7 @@
     <string name="apple_music_artist_video_quality_title">Kvalita videa profilu umělce</string>
     <string name="apple_music_artist_video_quality_description">Vyberte maximální rozlišení pro animovaná videa na profilu umělce</string>
     <string name="youtube_canvas_quality">Kvalita plátna YouTube</string>
-    <string name="youtube_canvas_quality_desc">Rozlišení použité pro YouTube videoklipy použitá jako pozadí plátna</string>
+    <string name="youtube_canvas_quality_desc">Rozlišení videoklipů z YouTube používaných jako pozadí plátna</string>
     <string name="youtube_canvas_mode">Přehrávání plátna YouTube</string>
     <string name="youtube_video_canvas">Videoplátno YouTube</string>
     <string name="play_music_videos">Přehrávat hudební videa</string>
@@ -2303,7 +2303,7 @@
     <string name="leave_room">Opustit místnost</string>
     <string name="room_code">Kód místnosti</string>
     <string name="add_to_library">Přidat do knihovny</string>
-    <string name="player_canvas_desc">Přehrávat videa ze Spotify a YouTube plátna v pozadí přehrávače, pokud jsou k dispozici. Spotřebovává více úložiště a mobilních dat.</string>
+    <string name="player_canvas_desc">Přehrávat videa Canvas ze Spotify a YouTube na pozadí rozbaleného přehrávače, pokud jsou k dispozici. Spotřebovává více místa v úložišti a mobilních dat.</string>
     <string name="disable_animated_artwork_on_mobile_data">Zakázat animované obaly alb při připojení přes mobilní data</string>
     <string name="disable_animated_artwork_on_mobile_data_desc">Zobrazovat statické obaly alb při připojení přes mobilní data, i když jsou animace uloženy v mezipaměti</string>
     <string name="hidden_home_items_desc">Zobrazit a odkrýt umělce a podcasty skryté na Domovské stránce. Položky připnuté na Rychlý výběr zůstanou viditelné.</string>
