@@ -242,7 +242,7 @@ fun DesktopWindowScope.CustomTitleBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Row(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).fillMaxHeight(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Start,
             ) {
@@ -260,7 +260,7 @@ fun DesktopWindowScope.CustomTitleBar(
             }
 
             Box(
-                modifier = Modifier.weight(2f),
+                modifier = Modifier.weight(2f).fillMaxHeight(),
                 contentAlignment = Alignment.Center,
             ) {
                 if (hideSearch) {
@@ -284,7 +284,7 @@ fun DesktopWindowScope.CustomTitleBar(
             }
 
             Row(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).fillMaxHeight(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.End,
             ) {
@@ -382,7 +382,7 @@ fun DesktopWindowScope.TopBarWithPlayer(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Row(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).fillMaxHeight(),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -410,7 +410,7 @@ fun DesktopWindowScope.TopBarWithPlayer(
 
             if (currentTrack != null) {
                 Row(
-                    modifier = Modifier.weight(2f),
+                    modifier = Modifier.weight(2f).fillMaxHeight(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
@@ -744,7 +744,7 @@ fun DesktopWindowScope.TopBarWithPlayer(
             }
 
             Row(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).fillMaxHeight(),
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -1041,7 +1041,7 @@ fun M3ExpressiveSearchBar(
                     Modifier
                         .focusRequester(focusRequester)
                         .fillMaxWidth()
-                        .height(40.dp)
+                        .height(36.dp)
                         .semantics { contentDescription = searchMusicDesc }
                         .onFocusChanged {
                             if (Settings.shared.floatingSearch && it.isFocused) {

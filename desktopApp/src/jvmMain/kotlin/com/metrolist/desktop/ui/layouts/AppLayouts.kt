@@ -585,7 +585,7 @@ private fun ColumnScope.MainLayoutContent(
                     Modifier
                         .fillMaxSize()
                         .background(colorScheme.surfaceContainer)
-                        .padding(MainContentPadding),
+                        .padding(start = MainContentPadding, end = MainContentPadding, bottom = MainContentPadding),
             ) {
                 StandardContentSurface(
                     route = route,
