@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -339,7 +340,8 @@ private fun DurationField(
     ScrollField(
         state = state,
         contentDescription = label,
-        modifier = modifier.tvFocusHighlight(shape).retainPlaybackKeyFocus(),
+        // ScrollField is a VerticalPager without its own height; the dialog's scrolling column would give it infinite height.
+        modifier = modifier.height(ScrollFieldDefaults.ScrollFieldHeight).tvFocusHighlight(shape).retainPlaybackKeyFocus(),
     )
 }
 
