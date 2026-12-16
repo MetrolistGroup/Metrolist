@@ -18,12 +18,12 @@ import com.metrolist.android.viewmodels.HistoryError
 import com.metrolist.android.viewmodels.HistoryViewModel
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
-import com.metrolist.shared.generated.resources.delete
 import com.metrolist.shared.generated.resources.delete_failed
 import com.metrolist.shared.generated.resources.device_connect_unshareable_queue
-import com.metrolist.shared.generated.resources.edit
+import com.metrolist.shared.generated.resources.edit_history_entry
 import com.metrolist.shared.generated.resources.error_unknown
 import com.metrolist.shared.generated.resources.history
+import com.metrolist.shared.generated.resources.remove_from_history
 import com.metrolist.shared.model.BuiltinPlaylist
 import com.metrolist.shared.model.HistoryEntryUi
 import com.metrolist.shared.model.toSongItem
@@ -139,16 +139,13 @@ fun HistoryScreen(
             onAddToQueue = { playerConnection.addToQueue(song) },
             onLike = { SongLikeState.toggleLike(song) },
             showEditAction = false,
-            leadingPrimaryActions =
+            entryActions =
                 listOf(
-                    PlayerMenuAction(MetrolistIcons.Outlined.Edit, stringResource(Res.string.edit)) {
+                    PlayerMenuAction(MetrolistIcons.Outlined.Edit, stringResource(Res.string.edit_history_entry)) {
                         menuEntry = null
                         editEntry = entry
                     },
-                ),
-            trailingPrimaryActions =
-                listOf(
-                    PlayerMenuAction(MetrolistIcons.Outlined.Delete, stringResource(Res.string.delete)) {
+                    PlayerMenuAction(MetrolistIcons.Outlined.Delete, stringResource(Res.string.remove_from_history)) {
                         menuEntry = null
                         deleteEntry = entry
                     },

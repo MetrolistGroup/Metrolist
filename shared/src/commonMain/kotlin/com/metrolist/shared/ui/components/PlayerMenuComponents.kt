@@ -6,11 +6,14 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -26,10 +29,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.navigation.navigationPopupSource
@@ -116,7 +121,6 @@ fun PlayerMenuActionGroup(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun PlayerMenuPrimaryActions(
     actions: List<PlayerMenuAction>,
@@ -126,18 +130,13 @@ fun PlayerMenuPrimaryActions(
 
     val appColorScheme = LocalPlayerAppColorScheme.current ?: MaterialTheme.colorScheme
 
+    // Intrinsic height keeps every tile as tall as the one whose label wraps.
     Row(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().height(IntrinsicSize.Min),
         horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         actions.forEachIndexed { index, action ->
-            val shape =
-                when {
-                    actions.size == 1 -> RoundedCornerShape(28.dp)
-                    index == 0 -> RoundedCornerShape(topStart = 28.dp, bottomStart = 28.dp, topEnd = 6.dp, bottomEnd = 6.dp)
-                    index == actions.lastIndex -> RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp, topEnd = 28.dp, bottomEnd = 28.dp)
-                    else -> RoundedCornerShape(6.dp)
-                }
+            val shape = connectedRowShape(index, actions.size)
             Surface(
                 shape = shape,
                 color = appColorScheme.secondaryContainer,
@@ -145,39 +144,22 @@ fun PlayerMenuPrimaryActions(
                 modifier =
                     Modifier
                         .weight(1f)
-                        .height(86.dp)
-                        .semantics { role = Role.Button }
-                        .tvFocusHighlight(shape)
-                        .navigationPopupSource(shape)
-                        .clip(shape)
-                        .then(
-                            if (action.enabled) {
-                                if (action.onLongClick != null) {
-                                    Modifier.combinedClickable(
-                                        onClick = action.onClick,
-                                        onLongClick = {
-                                            action.onLongClick.invoke()
-                                        },
-                                    )
-                                } else {
-                                    Modifier.clickable(onClick = action.onClick)
-                                }
-                            } else {
-                                Modifier
-                            },
-                        ),
+                        .fillMaxHeight()
+                        .heightIn(min = 80.dp)
+                        .playerMenuActionClickable(action, shape),
             ) {
                 Column(
-                    modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 12.dp),
+                    modifier = Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    PlayerMenuActionIcon(action, Modifier.size(28.dp))
-                    Spacer(Modifier.height(8.dp))
+                    PlayerMenuActionIcon(action, Modifier.size(26.dp))
+                    Spacer(Modifier.height(6.dp))
                     Text(
                         text = action.title,
-                        style = MaterialTheme.typography.titleSmall,
-                        maxLines = 1,
+                        style = MaterialTheme.typography.labelLarge,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
@@ -185,6 +167,78 @@ fun PlayerMenuPrimaryActions(
         }
     }
 }
+
+/** Two short actions side by side as one connected pill, like a split button. */
+@Composable
+fun PlayerMenuActionPair(
+    actions: List<PlayerMenuAction>,
+    modifier: Modifier = Modifier,
+) {
+    if (actions.isEmpty()) return
+
+    Row(
+        modifier = modifier.fillMaxWidth().height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        actions.forEachIndexed { index, action ->
+            val shape = connectedRowShape(index, actions.size)
+            Surface(
+                shape = shape,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .heightIn(min = 56.dp)
+                        .alpha(if (action.enabled) 1f else 0.6f)
+                        .playerMenuActionClickable(action, shape),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    PlayerMenuActionIcon(action, Modifier.size(22.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Text(
+                        text = action.title,
+                        style = MaterialTheme.typography.titleSmall,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
+    }
+}
+
+private fun connectedRowShape(
+    index: Int,
+    count: Int,
+): RoundedCornerShape =
+    when {
+        count == 1 -> RoundedCornerShape(28.dp)
+        index == 0 -> RoundedCornerShape(topStart = 28.dp, bottomStart = 28.dp, topEnd = 6.dp, bottomEnd = 6.dp)
+        index == count - 1 -> RoundedCornerShape(topStart = 6.dp, bottomStart = 6.dp, topEnd = 28.dp, bottomEnd = 28.dp)
+        else -> RoundedCornerShape(6.dp)
+    }
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun Modifier.playerMenuActionClickable(
+    action: PlayerMenuAction,
+    shape: Shape,
+): Modifier =
+    semantics { role = Role.Button }
+        .tvFocusHighlight(shape)
+        .navigationPopupSource(shape)
+        .clip(shape)
+        .then(
+            when {
+                !action.enabled -> Modifier
+                action.onLongClick != null -> Modifier.combinedClickable(onClick = action.onClick, onLongClick = action.onLongClick)
+                else -> Modifier.clickable(onClick = action.onClick)
+            },
+        )
 
 @Composable
 fun PlayerMenuActionIcon(
