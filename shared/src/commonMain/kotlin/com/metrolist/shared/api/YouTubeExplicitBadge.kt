@@ -42,6 +42,27 @@ internal fun JsonObject.hasExplicitBadge(): Boolean =
 
 internal fun JsonObject.musicVideoType(): String? = findStringValue("musicVideoType")
 
+internal fun resolveParsedMusicVideoType(
+    primaryRenderer: JsonObject,
+    fallbackRenderer: JsonObject? = null,
+    title: String,
+    duration: Long?,
+): String? {
+    if ((duration == null || duration <= 0L) &&
+        (primaryRenderer.hasLiveBadge() || fallbackRenderer?.hasLiveBadge() == true)
+    ) {
+        return MUSIC_VIDEO_TYPE_LIVE
+    }
+    return primaryRenderer.musicVideoType()
+        ?: fallbackRenderer?.musicVideoType()
+        ?: title.inferredMusicVideoType(primaryRenderer.hasVideoThumbnail())
+}
+
+private fun JsonObject.hasLiveBadge(): Boolean =
+    listOfNotNull(this["badges"] as? JsonArray, this["subtitleBadges"] as? JsonArray).any { array ->
+        array.any { badge -> (badge as? JsonObject)?.get("liveBadge") is JsonObject }
+    }
+
 private fun JsonElement.findStringValue(key: String): String? =
     when (this) {
         is JsonObject -> {
