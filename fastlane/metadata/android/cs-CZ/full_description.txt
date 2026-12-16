@@ -1,16 +1,16 @@
-- Bleskurychlé přehrávání YouTube Music bez přerušení
-- Podpora přihlášení do YouTube Music; i odhlášení uživatelé mohou aplikaci plně využívat
+- Bleskurychlé přehrávání hudby z YouTube Music bez přerušení
+- Přihlaste se do YouTube Music nebo aplikaci používejte bez přihlášení
 - Design Material 3 Expressive
-- Discord Rich Presence, scrobblování přes Last.fm a Listenbrainz
+- Discord Rich Presence a scrobblování přes Last.fm a ListenBrainz
 - Žádné reklamy
-- Společný poslech s ostatními uživateli online v reálném čase
-- Streamování na zařízení Google Cast, F-Cast, SONOS a přes DLNA
-- Import záloh/playlistů z více než 30 jiných klientů a 6 různých služeb
+- Společný poslech s ostatními online v reálném čase
+- Přenos hudby do zařízení Google Cast a F-Cast, do reproduktorů SONOS nebo přes DLNA
+- Import záloh a playlistů z nejméně 30 dalších klientů a 6 různých služeb
 - Rozpoznávání hudby přes Shazam
-- Rychlý poskytovatel textů skladeb na míru, překlady textů a podpora převodu do latinky
-- Překlad do více než 15 jazyků
+- Vlastní služba pro rychlé vyhledávání textů písní, jejich překlady a přepis do latinky
+- Rozhraní přeložené do více než 15 jazyků
 - Podpora přehrávání videí
-- Rozsáhlé filtrování obsahu
+- Široké možnosti filtrování obsahu
 - Canvas z Apple Music, Spotify a YouTube Music
-- Výběr z několika typů přehrávačů, miniatur, mini přehrávačů a pozadí
-- … a mnohem více!
+- Výběr z několika stylů přehrávače, miniatur, minipřehrávače a pozadí
+- ... a mnohem více!
