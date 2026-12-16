@@ -5,6 +5,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -31,11 +32,16 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.tv.tvFocusHighlight
@@ -168,7 +174,10 @@ fun PlayerMenuPrimaryActions(
     }
 }
 
-/** Two short actions side by side as one connected pill, like a split button. */
+/**
+ * Two short actions side by side as one connected pill, like a split button.
+ * Falls back to full-width rows when a label would need more than two lines at half width.
+ */
 @Composable
 fun PlayerMenuActionPair(
     actions: List<PlayerMenuAction>,
@@ -176,9 +185,43 @@ fun PlayerMenuActionPair(
 ) {
     if (actions.isEmpty()) return
 
+    val labelStyle = MaterialTheme.typography.titleSmall
+    val textMeasurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val gap = 2.dp
+        val labelWidth = (maxWidth - gap * (actions.size - 1)) / actions.size - PAIR_LABEL_INSET
+        val labelsFit =
+            labelWidth > 0.dp &&
+                actions.all { action ->
+                    !textMeasurer
+                        .measure(
+                            text = action.title,
+                            style = labelStyle,
+                            maxLines = 2,
+                            constraints = Constraints(maxWidth = with(density) { labelWidth.roundToPx() }),
+                        ).hasVisualOverflow
+                }
+        if (labelsFit) {
+            PlayerMenuActionPairRow(actions, labelStyle, gap)
+        } else {
+            PlayerMenuActionGroup(actions)
+        }
+    }
+}
+
+// Horizontal padding on both sides, the icon and the gap after it.
+private val PAIR_LABEL_INSET = 18.dp * 2 + 22.dp + 12.dp
+
+@Composable
+private fun PlayerMenuActionPairRow(
+    actions: List<PlayerMenuAction>,
+    labelStyle: TextStyle,
+    gap: Dp,
+) {
     Row(
-        modifier = modifier.fillMaxWidth().height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+        horizontalArrangement = Arrangement.spacedBy(gap),
     ) {
         actions.forEachIndexed { index, action ->
             val shape = connectedRowShape(index, actions.size)
@@ -201,7 +244,7 @@ fun PlayerMenuActionPair(
                     Spacer(Modifier.width(12.dp))
                     Text(
                         text = action.title,
-                        style = MaterialTheme.typography.titleSmall,
+                        style = labelStyle,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
