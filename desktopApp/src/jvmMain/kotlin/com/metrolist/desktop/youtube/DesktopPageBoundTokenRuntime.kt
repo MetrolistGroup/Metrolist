@@ -113,11 +113,19 @@ class DesktopPageBoundTokenRuntime(
         if (loadedPage == page) return
         val url = "$PAGE_BOUND_TOKEN_ORIGIN_URL?metrolistSession=$session"
         val panel = view.nativeWebView
-        while (!panel.isReady()) delay(PAGE_POLL_INTERVAL_MS)
+        while (!panel.isReady()) awaitPagePoll(view)
         view.loadUrl(url)
         // wry exposes page loads only through polling, as its Compose wrapper does.
-        while (panel.isLoading() || panel.getCurrentUrl() != url) delay(PAGE_POLL_INTERVAL_MS)
+        while (panel.isLoading() || panel.getCurrentUrl() != url) awaitPagePoll(view)
         loadedPage = page
+    }
+
+    /** Fails a page load as soon as the view fails or detaches, as pending script callbacks do. */
+    private suspend fun awaitPagePoll(view: IWebView) {
+        delay(PAGE_POLL_INTERVAL_MS)
+        val current = webView.value
+        current?.exceptionOrNull()?.let { throw it }
+        check(current?.getOrNull() === view) { "Desktop page-bound WebView detached" }
     }
 
     override suspend fun reset() {
