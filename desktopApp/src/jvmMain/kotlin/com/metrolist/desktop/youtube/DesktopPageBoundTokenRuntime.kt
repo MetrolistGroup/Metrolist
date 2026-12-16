@@ -20,10 +20,10 @@ import com.metrolist.shared.youtube.playback.DesktopPoTokenJavaScriptRuntime
 import com.metrolist.shared.youtube.playback.PAGE_BOUND_PO_TOKEN_USER_AGENT
 import com.metrolist.shared.youtube.playback.PAGE_BOUND_TOKEN_ORIGIN_URL
 import com.metrolist.shared.youtube.playback.PAGE_BOUND_TOKEN_SCRIPT
-import io.github.kdroidfilter.webview.web.IWebView
 import io.github.kdroidfilter.webview.web.WebContent
 import io.github.kdroidfilter.webview.web.WebViewState
 import io.github.kdroidfilter.webview.web.rememberWebViewNavigator
+import io.github.kdroidfilter.webview.wry.WryWebViewPanel
 import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -46,6 +46,36 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlin.time.Duration.Companion.milliseconds
 
+internal const val BLANK_PAGE_URL = "about:blank"
+
+internal interface TokenWebView {
+    fun isReady(): Boolean
+
+    fun navigate(url: String)
+
+    fun hasLoaded(url: String): Boolean
+
+    fun evaluateJavaScript(
+        script: String,
+        callback: (String) -> Unit,
+    )
+}
+
+private class PanelTokenWebView(
+    private val panel: WryWebViewPanel,
+) : TokenWebView {
+    override fun isReady() = panel.isReady()
+
+    override fun navigate(url: String) = panel.loadUrl(url)
+
+    override fun hasLoaded(url: String) = !panel.isLoading() && panel.getCurrentUrl() == url
+
+    override fun evaluateJavaScript(
+        script: String,
+        callback: (String) -> Unit,
+    ) = panel.evaluateJavaScript(script, callback)
+}
+
 class DesktopPageBoundTokenRuntime(
     isPlatformAvailable: () -> Boolean = { !OsUtil.isLinux || isLinuxWebKitAvailable() },
 ) : DesktopPoTokenJavaScriptRuntime {
@@ -54,7 +84,7 @@ class DesktopPageBoundTokenRuntime(
     private val pending = ConcurrentHashMap<Long, CancellableContinuation<String>>()
 
     internal val hostRequested = MutableStateFlow(false)
-    private val webView = MutableStateFlow<Result<IWebView>?>(null)
+    private val webView = MutableStateFlow<Result<TokenWebView>?>(null)
     private val platformAvailable by lazy(isPlatformAvailable)
     private val reaper = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -73,11 +103,11 @@ class DesktopPageBoundTokenRuntime(
         failPending(error)
     }
 
-    internal fun attach(view: IWebView) {
+    internal fun attach(view: TokenWebView) {
         if (available) webView.value = Result.success(view)
     }
 
-    internal fun detach(view: IWebView) {
+    internal fun detach(view: TokenWebView) {
         if (webView.value?.getOrNull() !== view) return
         webView.value = null
         failPending(IllegalStateException("Desktop page-bound WebView detached"))
@@ -89,15 +119,19 @@ class DesktopPageBoundTokenRuntime(
             requested = true
             hostRequested.value = true
             withTimeoutOrNull(EVALUATION_TIMEOUT_MS.milliseconds) {
-                val view = webView.filterNotNull().first().getOrThrow()
                 withContext(Dispatchers.Main) {
+                    val view = webView.filterNotNull().first().getOrThrow()
                     loadPage(view)
                     suspendCancellableCoroutine { continuation ->
                         val requestId = generation.incrementAndGet()
                         pending[requestId] = continuation
                         continuation.invokeOnCancellation { pending.remove(requestId) }
-                        view.evaluateJavaScript(script) { result ->
-                            pending.remove(requestId)?.resume(normalizeJavaScriptResult(result))
+                        try {
+                            view.evaluateJavaScript(script) { result ->
+                                pending.remove(requestId)?.resume(normalizeJavaScriptResult(result))
+                            }
+                        } catch (error: Exception) {
+                            pending.remove(requestId)?.resumeWithException(error)
                         }
                     }
                 }
@@ -108,20 +142,19 @@ class DesktopPageBoundTokenRuntime(
      * Drives the native view directly. A window hidden to the tray renders no frames, so Compose never recomposes
      * the host and a page change made through Compose state would not load until the window is shown again.
      */
-    private suspend fun loadPage(view: IWebView) {
+    private suspend fun loadPage(view: TokenWebView) {
         val page = LoadedPage(view, session)
         if (loadedPage == page) return
         val url = "$PAGE_BOUND_TOKEN_ORIGIN_URL?metrolistSession=$session"
-        val panel = view.nativeWebView
-        while (!panel.isReady()) awaitPagePoll(view)
-        view.loadUrl(url)
+        while (!view.isReady()) awaitPagePoll(view)
+        view.navigate(url)
         // wry exposes page loads only through polling, as its Compose wrapper does.
-        while (panel.isLoading() || panel.getCurrentUrl() != url) awaitPagePoll(view)
+        while (!view.hasLoaded(url)) awaitPagePoll(view)
         loadedPage = page
     }
 
     /** Fails a page load as soon as the view fails or detaches, as pending script callbacks do. */
-    private suspend fun awaitPagePoll(view: IWebView) {
+    private suspend fun awaitPagePoll(view: TokenWebView) {
         delay(PAGE_POLL_INTERVAL_MS)
         val current = webView.value
         current?.exceptionOrNull()?.let { throw it }
@@ -136,8 +169,8 @@ class DesktopPageBoundTokenRuntime(
                 loadedPage = null
                 webView.value
                     ?.getOrNull()
-                    ?.takeIf { it.nativeWebView.isReady() }
-                    ?.loadUrl(BLANK_PAGE_URL)
+                    ?.takeIf { it.isReady() }
+                    ?.navigate(BLANK_PAGE_URL)
                 failPending(IllegalStateException("Desktop page-bound WebView reset"))
             }
         }
@@ -157,7 +190,7 @@ class DesktopPageBoundTokenRuntime(
     }
 
     private data class LoadedPage(
-        val view: IWebView,
+        val view: TokenWebView,
         val session: Long,
     )
 
@@ -166,7 +199,6 @@ class DesktopPageBoundTokenRuntime(
         const val EVALUATION_TIMEOUT_MS = 10_000L
         const val NETWORK_PROCESS_REAP_DELAY_MS = 3_000L
         const val PAGE_POLL_INTERVAL_MS = 50L
-        const val BLANK_PAGE_URL = "about:blank"
     }
 }
 
@@ -191,6 +223,12 @@ private fun DesktopPageBoundTokenView(runtime: DesktopPageBoundTokenRuntime) {
         }
         return
     }
+    if (OsUtil.isWindows) {
+        LaunchedEffect(runtime) {
+            runtime.runWindowsTokenWebView(webViewDataDirectory.getOrThrow())
+        }
+        return
+    }
     // The runtime loads every page itself, so the state never navigates on its own.
     val state =
         remember {
@@ -202,10 +240,11 @@ private fun DesktopPageBoundTokenView(runtime: DesktopPageBoundTokenRuntime) {
                 webSettings.desktopWebSettings.initScript = PAGE_BOUND_TOKEN_SCRIPT
             }
         }
-    val webView = state.webView
-    DisposableEffect(runtime, webView) {
-        webView?.let(runtime::attach)
-        onDispose { webView?.let(runtime::detach) }
+    val panel = state.webView?.nativeWebView
+    DisposableEffect(runtime, panel) {
+        val view = panel?.let(::PanelTokenWebView)
+        view?.let(runtime::attach)
+        onDispose { view?.let(runtime::detach) }
     }
     Box(Modifier.size(1.dp)) {
         DesktopWebView(
