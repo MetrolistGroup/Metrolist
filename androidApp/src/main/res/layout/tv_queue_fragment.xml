@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/tv_queue_title"
+        style="@style/TvShelfHeaderTitle" />
+
+    <TextView
+        android:id="@+id/tv_queue_hint"
+        style="@style/TvShelfHeaderSubtitle" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/tv_queue_list"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="8dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingVertical="8dp" />
+
+    <TextView
+        android:id="@+id/tv_queue_status"
+        style="@style/TvStatus"
+        android:layout_gravity="center"
+        android:visibility="gone" />
+</LinearLayout>

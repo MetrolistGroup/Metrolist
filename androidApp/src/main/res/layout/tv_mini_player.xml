@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.metrolist.android.ui.tv.TvCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tv_mini_player"
+    android:contentDescription="@string/now_playing"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/tv_tab_spacing"
+    android:background="@drawable/tv_card_background"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="@dimen/tv_card_padding"
+    android:visibility="gone">
+
+    <ImageView
+        android:id="@+id/tv_mini_artwork"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:background="@drawable/tv_card_artwork_background"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tv_mini_title"
+            style="@style/TvCardTitle"
+            android:layout_marginTop="0dp" />
+
+        <TextView
+            android:id="@+id/tv_mini_artist"
+            style="@style/TvCardSubtitle" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/tv_mini_state"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:layout_marginHorizontal="12dp"
+        android:importantForAccessibility="no" />
+</com.metrolist.android.ui.tv.TvCardView>

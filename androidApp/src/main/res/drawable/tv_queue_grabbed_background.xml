@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/tv_grabbed_fill" />
+    <stroke android:width="@dimen/tv_focus_stroke" android:color="@color/tv_selected_indicator" />
+    <corners android:radius="@dimen/tv_focus_radius" />
+</shape>

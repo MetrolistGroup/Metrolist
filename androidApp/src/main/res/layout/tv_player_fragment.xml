@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+
+        <com.metrolist.android.ui.tv.TvSquareImageView
+            android:id="@+id/tv_player_artwork"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:background="@drawable/tv_card_artwork_background"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="40dp"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tv_player_title"
+                style="@style/TvPlayerTitle" />
+
+            <TextView
+                android:id="@+id/tv_player_artist"
+                style="@style/TvPlayerArtist" />
+
+            <TextView
+                android:id="@+id/tv_player_lyrics_status"
+                style="@style/TvPlayerArtist"
+                android:layout_marginTop="16dp"
+                android:visibility="gone" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/tv_player_lyrics"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="16dp"
+                android:layout_weight="1"
+                android:clipToPadding="false"
+                android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/tv_player_elapsed"
+            style="@style/TvPlayerTime" />
+
+        <SeekBar
+            android:id="@+id/tv_player_seek"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:focusable="true" />
+
+        <TextView
+            android:id="@+id/tv_player_duration"
+            style="@style/TvPlayerTime"
+            android:gravity="end" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/tv_player_controls"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center_horizontal"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/tv_control_previous"
+            style="@style/TvControlButton"
+            android:drawableTop="@drawable/ic_tv_skip_previous"
+            android:text="@string/previous" />
+
+        <TextView
+            android:id="@+id/tv_control_play_pause"
+            style="@style/TvControlButton"
+            android:drawableTop="@drawable/ic_tv_play"
+            android:text="@string/play" />
+
+        <TextView
+            android:id="@+id/tv_control_next"
+            style="@style/TvControlButton"
+            android:drawableTop="@drawable/ic_tv_skip_next"
+            android:text="@string/next" />
+
+        <TextView
+            android:id="@+id/tv_control_repeat"
+            style="@style/TvControlButton"
+            android:drawableTop="@drawable/ic_tv_repeat"
+            android:text="@string/repeat_mode_off" />
+
+        <TextView
+            android:id="@+id/tv_control_shuffle"
+            style="@style/TvControlButton"
+            android:drawableTop="@drawable/ic_tv_shuffle"
+            android:text="@string/shuffle" />
+
+        <TextView
+            android:id="@+id/tv_control_like"
+            style="@style/TvControlButton"
+            android:drawableTop="@drawable/ic_tv_favorite_border"
+            android:text="@string/action_like" />
+
+        <TextView
+            android:id="@+id/tv_control_queue"
+            style="@style/TvControlButton"
+            android:drawableTop="@drawable/ic_tv_queue_music"
+            android:text="@string/queue" />
+
+        <TextView
+            android:id="@+id/tv_control_lyrics"
+            style="@style/TvControlButton"
+            android:drawableTop="@drawable/ic_tv_lyrics"
+            android:text="@string/lyrics" />
+    </LinearLayout>
+</LinearLayout>

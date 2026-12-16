@@ -6,6 +6,7 @@
     <color name="tv_focus">#FFFFFF</color>
     <color name="tv_focus_fill">#2B2F38</color>
     <color name="tv_selected_indicator">#8AB4F8</color>
+    <color name="tv_grabbed_fill">#3A4A66</color>
 
     <!-- Overscan-safe margins: 5% of a 1920x1080 window. -->
     <dimen name="tv_safe_horizontal">48dp</dimen>
@@ -102,6 +103,49 @@
         <item name="android:textSize">20sp</item>
         <item name="android:singleLine">true</item>
         <item name="android:ellipsize">end</item>
+    </style>
+
+    <style name="TvControlButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minWidth">104dp</item>
+        <item name="android:layout_marginEnd">8dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:padding">10dp</item>
+        <item name="android:background">@drawable/tv_tab_background</item>
+        <item name="android:drawableTint">@color/tv_on_background</item>
+        <item name="android:textColor">@color/tv_on_background</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:focusable">true</item>
+        <item name="android:clickable">true</item>
+    </style>
+
+    <style name="TvPlayerTitle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/tv_on_background</item>
+        <item name="android:textSize">40sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <style name="TvPlayerArtist">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/tv_on_background_muted</item>
+        <item name="android:textSize">26sp</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <style name="TvPlayerTime">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minWidth">72dp</item>
+        <item name="android:textColor">@color/tv_on_background_muted</item>
+        <item name="android:textSize">20sp</item>
     </style>
 
     <style name="TvStatus">

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.metrolist.android.ui.tv.TvCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginVertical="2dp"
+    android:layout_marginHorizontal="@dimen/tv_row_padding"
+    android:background="@drawable/tv_card_background"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="@dimen/tv_card_padding">
+
+    <ImageView
+        android:id="@+id/tv_queue_artwork"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:background="@drawable/tv_card_artwork_background"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tv_queue_item_title"
+            style="@style/TvCardTitle"
+            android:layout_marginTop="0dp"
+            android:textSize="22sp" />
+
+        <TextView
+            android:id="@+id/tv_queue_item_artist"
+            style="@style/TvCardSubtitle"
+            android:textSize="18sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tv_queue_item_duration"
+        style="@style/TvPlayerTime"
+        android:layout_marginHorizontal="16dp"
+        android:gravity="end" />
+</com.metrolist.android.ui.tv.TvCardView>

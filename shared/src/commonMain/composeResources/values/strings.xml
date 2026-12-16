@@ -5603,6 +5603,8 @@
     <string name="queue_multi_select">Multi-select</string>
     <string name="queue_move_hint">Move: press OK to pick up or place a track, Up/Down to move it, and Back to finish.</string>
     <string name="queue_select_hint">Multi-select: press OK to select tracks. Press Right or hold OK to open actions.</string>
+    <string name="tv_queue_hint">Press OK to grab a track and move it. Hold OK to play it.</string>
+    <string name="tv_queue_grabbed_hint">Up and Down move the track. OK drops it. Back cancels.</string>
     <string name="device_connect_direct_title">Connect by IP address</string>
     <string name="device_connect_direct_address">IP address and port</string>
     <string name="device_connect_direct_hint">This device listens on port %1$d. Enter the other device’s LAN or VPN IP and its listening port as IPv4:port or [IPv6]:port. Compare the pairing code on both devices.</string>

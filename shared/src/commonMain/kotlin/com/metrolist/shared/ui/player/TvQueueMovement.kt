@@ -1,6 +1,6 @@
 package com.metrolist.shared.ui.player
 
-internal data class TvQueueMovement(
+data class TvQueueMovement(
     val enabled: Boolean = false,
     val grabbedEntryKey: Long? = null,
 ) {

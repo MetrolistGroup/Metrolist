@@ -1,20 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:paddingHorizontal="@dimen/tv_safe_horizontal"
-    android:paddingVertical="@dimen/tv_safe_vertical">
+    android:layout_height="match_parent">
 
-    <com.metrolist.android.ui.tv.TvTopTabStrip
-        android:id="@+id/tv_tab_strip"
+    <LinearLayout
+        android:id="@+id/tv_main"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/tv_safe_horizontal"
+        android:paddingVertical="@dimen/tv_safe_vertical">
+
+        <com.metrolist.android.ui.tv.TvTopTabStrip
+            android:id="@+id/tv_tab_strip"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <androidx.fragment.app.FragmentContainerView
+            android:id="@+id/tv_content"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layout_marginTop="@dimen/tv_tab_spacing" />
+
+        <include
+            android:id="@+id/tv_mini_player"
+            layout="@layout/tv_mini_player" />
+    </LinearLayout>
 
     <androidx.fragment.app.FragmentContainerView
-        android:id="@+id/tv_content"
+        android:id="@+id/tv_overlay"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:layout_marginTop="@dimen/tv_tab_spacing" />
-</LinearLayout>
+        android:layout_height="match_parent"
+        android:background="@color/tv_background"
+        android:paddingHorizontal="@dimen/tv_safe_horizontal"
+        android:paddingVertical="@dimen/tv_safe_vertical"
+        android:visibility="gone" />
+</FrameLayout>
