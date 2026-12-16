@@ -226,7 +226,9 @@ fun localizedHiddenLibraryItem(item: HiddenLibraryItem): HiddenLibraryItem =
             if (builtin != null) item.copy(title = stringResource(builtin.title)) else item
         }
 
-        else -> item
+        else -> {
+            item
+        }
     }
 
 @Composable
