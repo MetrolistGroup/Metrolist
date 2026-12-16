@@ -3203,7 +3203,13 @@ class MusicService :
         serviceScope.launch {
             androidx.compose.runtime
                 .snapshotFlow {
-                    Triple(Settings.shared.widgetGlass, Settings.shared.widgetGlassOpacity, Settings.shared.widgetGlassTint)
+                    listOf(
+                        Settings.shared.widgetGlass,
+                        Settings.shared.widgetGlassOpacity,
+                        Settings.shared.widgetGlassTint,
+                        Settings.shared.widgetButtonStyle,
+                        Settings.shared.widgetIconColor,
+                    )
                 }.drop(1)
                 .collect { updateWidgetsNow() }
         }

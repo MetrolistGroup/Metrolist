@@ -611,6 +611,49 @@ class MetrolistWidgetManager(
             isLiked,
             if (com.metrolist.shared.settings.Settings.shared.widgetGlass) glassWidgetSchemes(schemes) else schemes,
         )
+        applyButtonStyle(views, schemes)
+    }
+
+    /** User's button style and icon colour, applied on top of the normal widget colours. */
+    private fun applyButtonStyle(
+        views: RemoteViews,
+        base: WidgetColorSchemes,
+    ) {
+        val settings = com.metrolist.shared.settings.Settings.shared
+        val style = settings.widgetButtonStyle
+        val used = if (settings.widgetGlass) glassWidgetSchemes(base) else base
+        val side = intArrayOf(R.id.widget_prev_background, R.id.widget_next_background, R.id.widget_like_background, R.id.widget_controls_pill_bg)
+
+        // A translucent tint would let the drawable's own colour through, so fade the image instead.
+        side.forEach { id ->
+            when (style) {
+                "COLOR" -> views.setInt(id, "setImageAlpha", 255)
+                "GLASS" -> {
+                    views.setInt(id, "setColorFilter", android.graphics.Color.WHITE)
+                    views.setInt(id, "setImageAlpha", 48)
+                }
+                else -> views.setInt(id, "setImageAlpha", 0)
+            }
+        }
+        val plainPlay = style == "PLAIN"
+        views.setInt(R.id.widget_play_background, "setImageAlpha", if (plainPlay) 0 else 255)
+
+        val icons = mutableListOf<Int>()
+        if (style != "COLOR") icons += listOf(R.id.widget_prev, R.id.widget_next, R.id.widget_like_button)
+        if (plainPlay) icons += R.id.widget_play_pause
+        val fixed =
+            when (settings.widgetIconColor) {
+                "WHITE" -> Color.White
+                "BLACK" -> Color(0xFF111111)
+                "ALBUM" -> base.dark.primary
+                else -> null
+            }
+        if (fixed != null) {
+            icons += listOf(R.id.widget_prev, R.id.widget_next, R.id.widget_like_button)
+            if (plainPlay) icons += R.id.widget_play_pause
+        }
+        icons.distinct().forEach { id -> views.setWidgetTint(context, id, used) { fixed ?: it.onSurface } }
+        if (plainPlay) views.setWidgetTextColor(context, R.id.widget_play_pause_label, used) { fixed ?: it.onSurface }
     }
 
     @Volatile

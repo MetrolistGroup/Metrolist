@@ -349,6 +349,20 @@ internal fun SettingsUiRegistryBuilder.registerExtraSettings(host: SharedSetting
             SettingsChoice("LIGHT", "Terang"),
             SettingsChoice("ACCENT", "Warna tema"),
         )
+    val widgetButtonStyles =
+        listOf(
+            SettingsChoice("NONE", "Tanpa latar"),
+            SettingsChoice("PLAIN", "Polos semua (termasuk play)"),
+            SettingsChoice("GLASS", "Latar kaca"),
+            SettingsChoice("COLOR", "Latar berwarna"),
+        )
+    val widgetIconColors =
+        listOf(
+            SettingsChoice("AUTO", "Otomatis"),
+            SettingsChoice("WHITE", "Putih"),
+            SettingsChoice("BLACK", "Hitam"),
+            SettingsChoice("ALBUM", "Warna album"),
+        )
     page(
         id = SettingsPageId.GLASS_CUSTOM,
         title = "Kaca & widget",
@@ -439,6 +453,20 @@ internal fun SettingsUiRegistryBuilder.registerExtraSettings(host: SharedSetting
                     selectedChoiceId = settings.widgetGlassTint,
                     enabled = settings.widgetGlass,
                 ) { settings.widgetGlassTint = it }
+                choice(
+                    id = "widgetButtonStyle",
+                    title = "Gaya tombol widget",
+                    valueLabel = widgetButtonStyles.first { it.id == settings.widgetButtonStyle }.label,
+                    choices = widgetButtonStyles,
+                    selectedChoiceId = settings.widgetButtonStyle,
+                ) { settings.widgetButtonStyle = it }
+                choice(
+                    id = "widgetIconColor",
+                    title = "Warna ikon widget",
+                    valueLabel = widgetIconColors.first { it.id == settings.widgetIconColor }.label,
+                    choices = widgetIconColors,
+                    selectedChoiceId = settings.widgetIconColor,
+                ) { settings.widgetIconColor = it }
             }
         }
     }
