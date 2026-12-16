@@ -221,8 +221,7 @@ internal fun SettingsUiRegistryBuilder.registerPrivacySettings(host: SharedSetti
                         onClick = {},
                     )
                 } else {
-                    hiddenItems.forEach { storedItem ->
-                        val item = localizedHiddenLibraryItem(storedItem)
+                    hiddenItems.forEach { item ->
                         custom(
                             id = "hiddenHome:${item.type}:${item.id}",
                             title = item.title,
@@ -262,7 +261,8 @@ internal fun SettingsUiRegistryBuilder.registerPrivacySettings(host: SharedSetti
                         onClick = {},
                     )
                 } else {
-                    hiddenItems.forEach { item ->
+                    hiddenItems.forEach { storedItem ->
+                        val item = localizedHiddenLibraryItem(storedItem)
                         val typeLabel =
                             when (item.type) {
                                 HiddenLibraryItemType.AUTO -> stringResource(Res.string.hidden_item_type_auto)
