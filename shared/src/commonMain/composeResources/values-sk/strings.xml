@@ -1315,7 +1315,6 @@
     <string name="menu_report_issue">Nahlásiť problém…</string>
     <string name="ai_translation_failed">Preklad pomocou AI zlyhal</string>
     <string name="follow_agent_positioning_hints">Riadiť sa pokynmi na umiestnenie podľa speváka</string>
-    <string name="play_next_desc">Pridať na začiatok poradia</string>
     <string name="restoring_backup">Obnovujú sa údaje zo zálohy…\nMetrolist sa automaticky reštartuje.</string>
     <string name="settings_library_grid_columns">Počet stĺpcov mriežky knižnice</string>
     <string name="spotify_import_alert_title">Import zo Spotify</string>
@@ -1551,7 +1550,6 @@
     <string name="menu_show_lyrics">Zobraziť text piesne</string>
     <string name="upload_failed">Nahrávanie zlyhalo</string>
     <string name="active_lyrics_alignment">Zarovnanie aktívneho riadka textu</string>
-    <string name="add_to_queue_desc">Pridať na koniec poradia</string>
     <string name="auto_playlist_cached_title">V medzipamäti</string>
     <string name="lyrics_editor_redo">Znova</string>
     <string name="update_available">K dispozícii je aktualizácia</string>

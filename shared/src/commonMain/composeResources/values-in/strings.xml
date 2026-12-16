@@ -1774,7 +1774,6 @@
     <string name="ai_translation_model">Model terjemahan</string>
     <string name="ai_target_language">Bahasa sasaran</string>
     <string name="ai_deepl_formality">Formalitas</string>
-    <string name="add_to_queue_desc">Tambahkan ke bagian bawah antrean Anda</string>
     <string name="recognition_match_found">Kecocokan ditemukan</string>
     <string name="recognition_listening_hint">Tahan ponsel Anda di dekat musik</string>
     <string name="no_recognized_songs_hint">Lagu yang Anda identifikasi akan muncul di sini.</string>
@@ -1998,7 +1997,6 @@
     <string name="cast_playback_failed">Perangkat Cast gagal menjalankan tindakan pemutaran tersebut.</string>
     <string name="lyrics_romanization_syllable_description">Tampilkan romanisasi di bawah setiap kata dalam lirik yang disinkronkan per kata (gaya Apple Music)</string>
     <string name="username">Nama pengguna</string>
-    <string name="play_next_desc">Tambahkan ke bagian atas antrean Anda</string>
     <string name="refetch_desc">Ambil metadata terbaru dari YouTube Music</string>
     <string name="cache_size_warning_title">Kurangi batas cache?</string>
     <string name="cache_size_warning_message">Batas cache baru lebih kecil dari penggunaan saat ini (%1$s). Aplikasi mungkin menghapus beberapa file dari %2$s agar sesuai dengan batas baru. Lanjutkan?</string>

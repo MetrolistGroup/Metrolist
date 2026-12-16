@@ -805,7 +805,6 @@
     <string name="follow_agent_positioning_hints">پیروی از راهنمای موقعیت خواننده</string>
     <string name="menu_download">دانلود</string>
     <string name="podcast">پادکست</string>
-    <string name="play_next_desc">افزودن به ابتدای صف شما</string>
     <string name="lyrics_provider_better_lyrics_description">متن TTML با زمان‌بندی واژه‌به‌واژه و در صورت وجود، نقش خوانندگان، هم‌خوانی و نویسه‌گردانی</string>
     <string name="restoring_backup">در حال بازیابی نسخهٔ پشتیبان شما…\nMetrolist خودکار دوباره راه‌اندازی می‌شود.</string>
     <string name="settings_library_grid_columns">ستون‌های نمای شبکه‌ای مجموعه</string>
@@ -1167,7 +1166,6 @@
     <string name="menu_show_lyrics">نمایش متن ترانه</string>
     <string name="upload_failed">بارگذاری ناموفق بود</string>
     <string name="active_lyrics_alignment">تراز خط فعال ترانه</string>
-    <string name="add_to_queue_desc">افزودن به انتهای صف شما</string>
     <string name="auto_playlist_cached_title">در حافظهٔ پنهان</string>
     <string name="lyrics_editor_redo">انجام دوباره</string>
     <string name="update_available">به‌روزرسانی در دسترس است</string>

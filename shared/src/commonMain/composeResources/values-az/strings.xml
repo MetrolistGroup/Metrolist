@@ -1482,8 +1482,6 @@
     <string name="lyrics_romanization_syllable_description">Sözbəsöz sinxronlaşdırılmış mətndə hər sözün altında latın qrafikasında yazılışını göstər (Apple Music üslubu)</string>
     <string name="username">İstifadəçi adı</string>
     <string name="password">Parol</string>
-    <string name="play_next_desc">Növbənizin əvvəlinə əlavə et</string>
-    <string name="add_to_queue_desc">Növbənizin sonuna əlavə et</string>
     <string name="download_desc">Oflayn oxutma üçün əlçatan et</string>
     <string name="refetch_desc">YouTube Music-dən ən son metadatanı əldə et</string>
     <string name="cache_size_warning_title">Keş limiti azaldılsın?</string>

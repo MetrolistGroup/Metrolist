@@ -801,7 +801,6 @@
     <string name="follow_agent_positioning_hints">Järgi agendi paigutusvihjeid</string>
     <string name="menu_download">Laadi alla</string>
     <string name="podcast">Taskuhääling</string>
-    <string name="play_next_desc">Lisa esitusjärjekorra algusse</string>
     <string name="lyrics_provider_better_lyrics_description">Sõnahaaval sünkroonitud TTML koos lauljate rollide, taustavokaali ja transliteratsioonidega, kui need on saadaval</string>
     <string name="restoring_backup">Varukoopia taastamine…\nMetrolist käivitub automaatselt uuesti.</string>
     <string name="settings_library_grid_columns">Muusikakogu ruudustiku veerud</string>
@@ -1148,7 +1147,6 @@
     <string name="menu_show_lyrics">Kuva laulusõnad</string>
     <string name="upload_failed">Üleslaadimine nurjus</string>
     <string name="active_lyrics_alignment">Aktiivse laulusõnarea joondus</string>
-    <string name="add_to_queue_desc">Lisa esitusjärjekorra lõppu</string>
     <string name="auto_playlist_cached_title">Vahemälus</string>
     <string name="lyrics_editor_redo">Tee uuesti</string>
     <string name="update_available">Uuendus on saadaval</string>

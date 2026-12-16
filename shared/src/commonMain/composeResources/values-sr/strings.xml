@@ -1322,7 +1322,6 @@
     <string name="ai_translation_failed">AI prevod nije uspeo</string>
     <string name="stored_search_songs">Pretraži sačuvane pesme</string>
     <string name="follow_agent_positioning_hints">Prati smernice za položaj teksta izvođača</string>
-    <string name="play_next_desc">Dodaj na početak reda</string>
     <string name="lyrics_provider_better_lyrics_description">TTML sinhronizovan po rečima, sa ulogama pevača, pratećim vokalima i transliteracijama kada su dostupni</string>
     <string name="restoring_backup">Vraćanje rezervne kopije…\nMetrolist će se automatski ponovo pokrenuti.</string>
     <string name="settings_library_grid_columns">Broj kolona u mreži biblioteke</string>
@@ -1563,7 +1562,6 @@
     <string name="stored_sort_last_used">Poslednje korišćenje</string>
     <string name="menu_show_lyrics">Prikaži tekst pesme</string>
     <string name="active_lyrics_alignment">Poravnanje trenutnog stiha</string>
-    <string name="add_to_queue_desc">Dodaj na kraj reda</string>
     <string name="auto_playlist_cached_title">Keširano</string>
     <string name="lyrics_editor_redo">Ponovi</string>
     <string name="import_provider_file_desc">Uvezi datoteke plejlista (CSV, TSV, M3U, M3U8, JSON)</string>

@@ -1099,8 +1099,6 @@
     <string name="lyrics_romanization_syllable_description">Mostrar a romanização abaixo de cada palavra nas letras sincronizadas por palavra (estilo Apple Music)</string>
     <string name="username">Nome de usuário</string>
     <string name="password">Senha</string>
-    <string name="play_next_desc">Adicionar ao início da fila</string>
-    <string name="add_to_queue_desc">Adicionar ao fim da fila</string>
     <string name="download_desc">Disponibilizar para reprodução offline</string>
     <string name="refetch_desc">Obter os metadados mais recentes do YouTube Music</string>
     <string name="cache_size_warning_title">Reduzir o limite de cache?</string>

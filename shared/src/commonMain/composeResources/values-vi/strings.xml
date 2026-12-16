@@ -1545,8 +1545,6 @@
     <string name="lyrics_romanization_syllable_description">Hiện chữ Latinh dưới từng từ trong lời đồng bộ theo từ (kiểu Apple Music)</string>
     <string name="username">Tên người dùng</string>
     <string name="password">Mật khẩu</string>
-    <string name="play_next_desc">Thêm vào đầu hàng đợi</string>
-    <string name="add_to_queue_desc">Thêm vào cuối hàng đợi</string>
     <string name="download_desc">Cho phép phát ngoại tuyến</string>
     <string name="refetch_desc">Lấy siêu dữ liệu mới nhất từ YouTube Music</string>
     <string name="cache_size_warning_title">Giảm giới hạn bộ nhớ đệm?</string>

@@ -2400,7 +2400,6 @@
     <string name="connect">連線</string>
     <string name="my_top">我的排行</string>
     <string name="refetch_desc">從 YouTube Music 取得最新中繼資料</string>
-    <string name="play_next_desc">加入待播清單頂部</string>
     <string name="no_downloaded_episodes">無已下載的單集</string>
     <string name="listen_together_auto_approval_suggestions_desc">自動核准來賓建議的歌曲並加入佇列</string>
     <string name="downloaded_episodes">已下載的單集</string>
@@ -2408,7 +2407,6 @@
     <string name="system_equalizer">系統等化器</string>
     <string name="yeah">是的！</string>
     <string name="crossfade_gapless_desc">對於無間隙專輯跳過交叉漸入漸出</string>
-    <string name="add_to_queue_desc">加入待播清單末尾</string>
     <string name="together">一起聽</string>
     <string name="download_desc">下載以供離線播放</string>
     <string name="listen_together_no_logs">還沒有記錄</string>

@@ -718,7 +718,6 @@
     <string name="follow_agent_positioning_hints">Følg plasseringsforslagene fra agenten</string>
     <string name="menu_download">Last ned</string>
     <string name="podcast">Podkast</string>
-    <string name="play_next_desc">Legg til øverst i køen din</string>
     <string name="lyrics_provider_better_lyrics_description">Ordsynkronisert TTML med vokalistroller, bakgrunnsvokal og translitterering når det er tilgjengelig</string>
     <string name="restoring_backup">Gjenoppretter sikkerhetskopien …\nMetrolist starter automatisk på nytt.</string>
     <string name="settings_library_grid_columns">Kolonner i biblioteksrutenettet</string>
@@ -1087,7 +1086,6 @@
     <string name="menu_show_lyrics">Vis sangtekst</string>
     <string name="upload_failed">Opplastingen mislyktes</string>
     <string name="active_lyrics_alignment">Plassering av aktiv tekstlinje</string>
-    <string name="add_to_queue_desc">Legg til nederst i køen din</string>
     <string name="auto_playlist_cached_title">Mellomlagret</string>
     <string name="lyrics_editor_redo">Gjør om</string>
     <string name="update_available">Oppdatering tilgjengelig</string>

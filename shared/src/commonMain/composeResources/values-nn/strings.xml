@@ -655,7 +655,6 @@
     <string name="follow_agent_positioning_hints">Følg plasseringsforslaga frå agenten</string>
     <string name="menu_download">Last ned</string>
     <string name="podcast">Podkast</string>
-    <string name="play_next_desc">Legg til øvst i køen din</string>
     <string name="lyrics_provider_better_lyrics_description">Ordsynkronisert TTML med vokalistroller, bakgrunnsvokal og translitterering når det er tilgjengeleg</string>
     <string name="restoring_backup">Gjenopprettar tryggleikskopien …\nMetrolist startar automatisk på nytt.</string>
     <string name="settings_library_grid_columns">Kolonnar i bibliotekrutenettet</string>
@@ -1027,7 +1026,6 @@
     <string name="menu_show_lyrics">Vis songtekst</string>
     <string name="upload_failed">Opplastinga mislukkast</string>
     <string name="active_lyrics_alignment">Plassering av aktiv tekstlinje</string>
-    <string name="add_to_queue_desc">Legg til nedst i køen din</string>
     <string name="auto_playlist_cached_title">Mellomlagra</string>
     <string name="lyrics_editor_redo">Gjer om</string>
     <string name="update_available">Oppdatering tilgjengeleg</string>

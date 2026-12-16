@@ -662,7 +662,6 @@
     <string name="follow_agent_positioning_hints">പാടുന്നയാൾക്കനുസരിച്ചുള്ള സ്ഥാനനിർദേശങ്ങൾ പിന്തുടരുക</string>
     <string name="menu_download">ഡൗൺലോഡ്</string>
     <string name="podcast">പോഡ്‌കാസ്റ്റ്</string>
-    <string name="play_next_desc">ക്യൂവിന്റെ തുടക്കത്തിൽ ചേർക്കുക</string>
     <string name="lyrics_provider_better_lyrics_description">ഓരോ വാക്കിനും സമയം ക്രമീകരിച്ച TTML. ലഭ്യമെങ്കിൽ ആരാണ് പാടുന്നത് എന്ന വിവരവും പശ്ചാത്തല ആലാപനവും ലിപ്യന്തരണവും ഉൾപ്പെടും</string>
     <string name="restoring_backup">ബാക്കപ്പ് പുനഃസ്ഥാപിക്കുന്നു…\nMetrolist സ്വയമേവ പുനരാരംഭിക്കും.</string>
     <string name="settings_library_grid_columns">ലൈബ്രറി ഗ്രിഡിലെ കോളങ്ങൾ</string>
@@ -1047,7 +1046,6 @@
     <string name="menu_show_lyrics">പാട്ടുവരികൾ കാണിക്കുക</string>
     <string name="upload_failed">അപ്‌ലോഡ് പരാജയപ്പെട്ടു</string>
     <string name="active_lyrics_alignment">നിലവിലെ വരിയുടെ വിന്യാസം</string>
-    <string name="add_to_queue_desc">ക്യൂവിന്റെ അവസാനം ചേർക്കുക</string>
     <string name="auto_playlist_cached_title">കാഷിലുള്ളവ</string>
     <string name="lyrics_editor_redo">വീണ്ടും ചെയ്യുക</string>
     <string name="update_available">അപ്‌ഡേറ്റ് ലഭ്യമാണ്</string>

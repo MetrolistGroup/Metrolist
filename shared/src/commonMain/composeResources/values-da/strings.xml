@@ -589,7 +589,6 @@
     <string name="menu_download">Download</string>
     <string name="podcast">Podcast</string>
     <string name="add_anyway">Tilføj alligevel</string>
-    <string name="play_next_desc">Føj øverst i din kø</string>
     <string name="lyrics_provider_better_lyrics_description">Ordsynkroniseret TTML med sangroller, korstemmer og translitterationer, når de er tilgængelige</string>
     <string name="restoring_backup">Gendanner din sikkerhedskopi…\nMetrolist genstarter automatisk.</string>
     <string name="settings_library_grid_columns">Kolonner i bibliotekets gitter</string>
@@ -986,7 +985,6 @@
     <string name="menu_show_lyrics">Vis sangtekst</string>
     <string name="upload_failed">Upload mislykkedes</string>
     <string name="active_lyrics_alignment">Justering af den aktive tekstlinje</string>
-    <string name="add_to_queue_desc">Føj nederst i din kø</string>
     <string name="auto_playlist_cached_title">Cachelagret</string>
     <string name="lyrics_editor_redo">Gentag handling</string>
     <string name="update_available">Opdatering tilgængelig</string>

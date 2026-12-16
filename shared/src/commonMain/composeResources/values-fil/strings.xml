@@ -1078,8 +1078,6 @@
     <string name="lyrics_romanization_syllable_description">Ipakita ang romanisasyon nang direkta sa ilalim ng bawat salita sa mga lirikong naka-sync sa salita (istilong Apple Music)</string>
     <string name="username">Username</string>
     <string name="password">Password</string>
-    <string name="play_next_desc">Idagdag sa unahan ng iyong pila</string>
-    <string name="add_to_queue_desc">Idagdag sa dulo ng iyong pila</string>
     <string name="download_desc">Gawing available para sa offline na playback</string>
     <string name="refetch_desc">Kunin ang pinakabagong metadata mula sa YouTube Music</string>
     <string name="cache_size_warning_title">Bawasan ang limitasyon ng cache?</string>

@@ -1107,8 +1107,6 @@
     <string name="lyrics_romanization_syllable_description">Afișează romanizarea sub fiecare cuvânt din versurile sincronizate la nivel de cuvânt (stil Apple Music)</string>
     <string name="username">Nume de utilizator</string>
     <string name="password">Parolă</string>
-    <string name="play_next_desc">Adaugă la începutul cozii</string>
-    <string name="add_to_queue_desc">Adaugă la sfârșitul cozii</string>
     <string name="download_desc">Fă disponibil pentru redare offline</string>
     <string name="refetch_desc">Preia metadatele cele mai recente de la YouTube Music</string>
     <string name="cache_size_warning_title">Reduci limita de cache?</string>

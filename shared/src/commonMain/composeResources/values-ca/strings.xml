@@ -1092,8 +1092,6 @@
     <string name="lyrics_romanization_syllable_description">Mostra la romanització sota cada paraula en lletres sincronitzades per paraula (estil Apple Music)</string>
     <string name="username">Nom d’usuari</string>
     <string name="password">Contrasenya</string>
-    <string name="play_next_desc">Afegeix al capdamunt de la teva cua</string>
-    <string name="add_to_queue_desc">Afegeix al final de la teva cua</string>
     <string name="download_desc">Fes que estigui disponible per a la reproducció sense connexió</string>
     <string name="refetch_desc">Obtén les metadades més recents de YouTube Music</string>
     <string name="cache_size_warning_title">Vols reduir el límit de la memòria cau?</string>
