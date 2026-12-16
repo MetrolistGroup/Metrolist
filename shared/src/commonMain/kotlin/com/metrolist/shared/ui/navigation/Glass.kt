@@ -128,6 +128,53 @@ fun Modifier.glass(
 }
 
 /**
+ * Always-on frosted panel for popups: it blurs whatever the surrounding [glassSource] recorded,
+ * regardless of the Liquid Glass switch, and keeps a dark tint so white text stays readable.
+ */
+@Composable
+fun Modifier.glassPanel(
+    shape: Shape,
+    blurRadius: Dp = 36.dp,
+): Modifier {
+    val backdrop = LocalGlassBackdrop.current
+    val blurLayer = rememberGraphicsLayer()
+    var position by remember { mutableStateOf(Offset.Zero) }
+    val radiusPx = with(LocalDensity.current) { blurRadius.toPx() }
+    val canBlur = backdrop != null && renderEffectBlurSupported
+    return this
+        .onGloballyPositioned { position = it.positionInRoot() }
+        .clip(shape)
+        .drawWithContent {
+            if (canBlur && backdrop != null) {
+                blurLayer.renderEffect = BlurEffect(radiusPx, radiusPx, TileMode.Clamp)
+                blurLayer.record(size = IntSize(size.width.toInt(), size.height.toInt())) {
+                    translate(left = backdrop.origin.x - position.x, top = backdrop.origin.y - position.y) {
+                        drawLayer(backdrop.layer)
+                    }
+                }
+                drawLayer(blurLayer)
+                drawRect(Color.Black.copy(alpha = 0.38f))
+            } else {
+                drawRect(Color(0xE61C1C1E))
+            }
+            drawRect(
+                Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.14f), Color.White.copy(alpha = 0.03f))),
+            )
+            drawContent()
+            drawOutline(
+                outline = shape.createOutline(size, layoutDirection, this),
+                brush =
+                    Brush.linearGradient(
+                        colors = listOf(Color.White.copy(alpha = 0.55f), Color.White.copy(alpha = 0.06f), Color.White.copy(alpha = 0.30f)),
+                        start = Offset.Zero,
+                        end = Offset(size.width, size.height),
+                    ),
+                style = Stroke(width = 1.2.dp.toPx()),
+            )
+        }
+}
+
+/**
  * Lens bubble: a clear glass drop that magnifies the backdrop slightly and has a bright specular rim.
  * Meant for the selected item of the floating navigation bar, drawn on top of a frosted [glass] surface.
  */

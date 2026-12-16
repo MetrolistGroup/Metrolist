@@ -14,7 +14,7 @@
         android:id="@+id/widget_player_container"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@drawable/widget_background"
+        android:background="@drawable/widget_clip_background"
         android:clipToOutline="true"
         tools:ignore="UselessParent">
 

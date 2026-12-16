@@ -3200,6 +3200,13 @@ class MusicService :
                 .distinctUntilChanged()
                 .collect { updateWidgetProgress() }
         }
+        serviceScope.launch {
+            androidx.compose.runtime
+                .snapshotFlow {
+                    Triple(Settings.shared.widgetGlass, Settings.shared.widgetGlassOpacity, Settings.shared.widgetGlassTint)
+                }.drop(1)
+                .collect { updateWidgetsNow() }
+        }
         player.addPlayerListener(
             object : Player.Listener {
                 override fun onAudioSessionIdChanged(audioSessionId: Int) {

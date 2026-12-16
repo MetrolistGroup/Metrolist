@@ -1169,6 +1169,11 @@ fun MetrolistApp(
                     var lyricsVisible by remember { mutableStateOf(false) }
                     val activeImport by PlaylistImportStatusManager.activeImport.collectAsState()
                     val hostView = LocalView.current
+                    SideEffect {
+                        com.metrolist.shared.ui.player.AmbientMode.windowEffect = {
+                            com.metrolist.android.ui.player.AmbientImmersive()
+                        }
+                    }
                     val keepScreenOn =
                         (isPlayerExpanded && Settings.shared.keepScreenOnMode.keepsAwake(isPlaying, lyricsVisible)) ||
                             (currentRoute in setOf(Screen.PlaylistImport, Screen.BackupRestore) && activeImport?.isRunning == true) ||

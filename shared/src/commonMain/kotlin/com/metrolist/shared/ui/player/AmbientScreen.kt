@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.displayCutoutPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -66,6 +67,9 @@ import kotlin.time.Clock
 /** While the ambient screen is open the host keeps the display awake if the user asked for it. */
 object AmbientMode {
     var keepAwake by mutableStateOf(false)
+
+    /** The Android host sets this to make the dialog window edge-to-edge and hide the system bars. */
+    var windowEffect: (@Composable () -> Unit)? = null
 }
 
 @Composable
@@ -110,6 +114,7 @@ internal fun AmbientScreen(onDismiss: () -> Unit) {
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box(Modifier.fillMaxSize().background(Color.Black)) {
+            AmbientMode.windowEffect?.invoke()
             when (settings.ambientBackground) {
                 "BLACK" -> Unit
 
@@ -142,7 +147,7 @@ internal fun AmbientScreen(onDismiss: () -> Unit) {
             Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = settings.ambientDim.coerceIn(0f, 0.9f))))
 
             Column(
-                Modifier.fillMaxSize().systemBarsPadding().padding(horizontal = 28.dp, vertical = 16.dp),
+                Modifier.fillMaxSize().displayCutoutPadding().systemBarsPadding().padding(horizontal = 28.dp, vertical = 16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.SpaceEvenly,
             ) {

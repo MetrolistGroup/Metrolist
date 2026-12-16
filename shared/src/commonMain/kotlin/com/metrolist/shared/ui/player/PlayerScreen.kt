@@ -93,6 +93,8 @@ import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import com.metrolist.shared.ui.glass.glassSource
+import com.metrolist.shared.ui.glass.rememberGlassBackdrop
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -1234,10 +1236,14 @@ fun PlayerScreen(
             } else {
                 Pair(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer)
             }
+        var showTopMenu by remember { mutableStateOf(false) }
+        val glassBackdrop = rememberGlassBackdrop()
+        Box(modifier.fillMaxSize()) {
         BoxWithConstraints(
             modifier =
-                modifier
+                Modifier
                     .fillMaxSize()
+                    .then(if (showTopMenu) Modifier.glassSource(glassBackdrop) else Modifier)
                     .focusGroup(),
         ) {
             val screenWidth = this.maxWidth
@@ -2312,6 +2318,13 @@ fun PlayerScreen(
                                                                 )
                                                             }
                                                         }
+                                                        if (!isTv) {
+                                                            PlayerTopMenuButton(
+                                                                containerColor = topActionContainerColor,
+                                                                contentColor = topActionContentColor,
+                                                                onClick = { showTopMenu = true },
+                                                            )
+                                                        }
                                                     }
                                                 }
                                             }
@@ -2853,20 +2866,6 @@ fun PlayerScreen(
                                     }
                                 }
 
-                                playerControlsTransition.AnimatedVisibility(
-                                    visible = { (expanded, minimalUi) ->
-                                        (!expanded || showControlsInFullscreen) && !minimalUi
-                                    },
-                                    enter = lyricsControlsEnter,
-                                    exit = lyricsControlsExit,
-                                ) {
-                                    if (!isTv) {
-                                        Box(
-                                            modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
-                                            contentAlignment = Alignment.Center,
-                                        ) { PlayerExtrasRow() }
-                                    }
-                                }
 
                                 playerControlsTransition.AnimatedVisibility(
                                     visible = { (expanded, minimalUi) ->
@@ -3368,6 +3367,13 @@ fun PlayerScreen(
                     }
                 }
             }
+        }
+        PlayerGlassMenuHost(
+            visible = showTopMenu,
+            backdrop = glassBackdrop,
+            onDismiss = { showTopMenu = false },
+            onAllOptions = { showPlayerMenu = true },
+        )
         }
     }
 }

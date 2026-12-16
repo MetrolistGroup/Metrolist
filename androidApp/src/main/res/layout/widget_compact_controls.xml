@@ -13,7 +13,7 @@
         android:id="@+id/widget_pill_container"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@drawable/widget_pill_background"
+        android:background="@drawable/widget_clip_pill"
         android:clipToOutline="true"
         tools:ignore="UselessParent">
 

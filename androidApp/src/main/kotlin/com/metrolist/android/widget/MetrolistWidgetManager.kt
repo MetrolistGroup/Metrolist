@@ -165,6 +165,16 @@ class MetrolistWidgetManager(
             if (musicWidgetIds.isNotEmpty() || expressiveWidgetIds.isNotEmpty() || turntableWidgetIds.isNotEmpty()) {
                 val albumArt = getCachedAlbumArt(artworkUri)
                 val schemes = resolveSchemesForArtwork(albumArt)
+                glassBackground =
+                    if (com.metrolist.shared.settings.Settings.shared.widgetGlass) {
+                        buildGlassBackground(
+                            albumArt,
+                            com.metrolist.shared.settings.Settings.shared.widgetGlassTint,
+                            com.metrolist.shared.settings.Settings.shared.widgetGlassOpacity,
+                        )
+                    } else {
+                        null
+                    }
                 progressBuckets.clear()
                 musicWidgetIds.forEach { widgetId ->
                     val options = appWidgetManager.getAppWidgetOptions(widgetId)
@@ -603,6 +613,9 @@ class MetrolistWidgetManager(
         )
     }
 
+    @Volatile
+    private var glassBackground: Bitmap? = null
+
     private fun bindMusicColorsWith(
         views: RemoteViews,
         layout: MusicWidgetLayout,
@@ -610,7 +623,15 @@ class MetrolistWidgetManager(
         isLiked: Boolean,
         schemes: WidgetColorSchemes,
     ) {
-        views.setWidgetTint(context, R.id.widget_surface_background, schemes, ::widgetSurfaceRole)
+        val glassSettings = com.metrolist.shared.settings.Settings.shared
+        val glassArt = glassBackground
+        if (glassSettings.widgetGlass && glassArt != null && layout != MusicWidgetLayout.CONTROLS) {
+            views.setImageViewBitmap(R.id.widget_surface_background, glassArt)
+            views.setInt(R.id.widget_surface_background, "setColorFilter", 0)
+            views.setInt(R.id.widget_surface_background, "setImageAlpha", 255)
+        } else {
+            views.setWidgetTint(context, R.id.widget_surface_background, schemes, ::widgetSurfaceRole)
+        }
 
         when (layout) {
             MusicWidgetLayout.CONTROLS -> {
