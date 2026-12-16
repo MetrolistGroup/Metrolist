@@ -6135,4 +6135,16 @@
     <string name="settings_lyrics_appearance_description">Text size, colors, animation, accessibility and alignment</string>
     <string name="ios_glass_title">iOS Glass</string>
     <string name="ios_glass_description">Turn these on for the iOS glass look: a floating bottom bar and floating round buttons at the top.</string>
+    <string name="theme_color_neutral">Neutral</string>
+    <string name="theme_glow">Artwork glow</string>
+    <string name="theme_glow_description">Song artwork color fades down from the top of every page</string>
+    <string name="theme_glow_off">Off</string>
+    <string name="theme_glow_light">Light</string>
+    <string name="theme_glow_full">Full</string>
+    <string name="theme_group_reset">Reset</string>
+    <string name="theme_reset">Reset appearance</string>
+    <string name="theme_reset_description">Bring theme, colors and floating bars back to default</string>
+    <string name="theme_reset_confirm">Reset theme and appearance settings to default?</string>
+    <string name="ios_glass_preset">Apply iOS Glass style</string>
+    <string name="ios_glass_preset_description">One tap: neutral theme, pure black, floating bottom bar and floating top bar</string>
 </resources>

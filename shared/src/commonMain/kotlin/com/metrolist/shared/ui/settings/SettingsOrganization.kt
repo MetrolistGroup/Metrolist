@@ -31,7 +31,7 @@ internal fun organizeSettingsRegistry(registry: SettingsUiRegistry): SettingsUiR
             stringResource(Res.string.settings_appearance_theme),
             stringResource(Res.string.settings_appearance_theme_description),
             moreSettings,
-            groupIds = setOf("theme", "themeColors", "themeStyle"),
+            groupIds = setOf("theme", "themeColors", "themeStyle", "themeReset"),
         ).withSubpage(
             SettingsPageId.APPEARANCE,
             SettingsPageId.APPEARANCE_DISPLAY,

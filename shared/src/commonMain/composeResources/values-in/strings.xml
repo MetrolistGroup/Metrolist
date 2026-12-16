@@ -2928,4 +2928,16 @@
     <string name="settings_lyrics_appearance_description">Ukuran teks, warna, animasi, aksesibilitas, dan perataan</string>
     <string name="ios_glass_title">iOS Glass</string>
     <string name="ios_glass_description">Nyalakan ini untuk tampilan iOS glass: bar bawah mengambang dan tombol bulat mengambang di bagian atas.</string>
+    <string name="theme_color_neutral">Netral</string>
+    <string name="theme_glow">Cahaya sampul</string>
+    <string name="theme_glow_description">Warna sampul lagu turun dari atas setiap halaman</string>
+    <string name="theme_glow_off">Mati</string>
+    <string name="theme_glow_light">Tipis</string>
+    <string name="theme_glow_full">Penuh</string>
+    <string name="theme_group_reset">Atur ulang</string>
+    <string name="theme_reset">Atur ulang tampilan</string>
+    <string name="theme_reset_description">Kembalikan tema, warna, dan bar mengambang ke bawaan</string>
+    <string name="theme_reset_confirm">Atur ulang pengaturan tema dan tampilan ke bawaan?</string>
+    <string name="ios_glass_preset">Terapkan gaya iOS Glass</string>
+    <string name="ios_glass_preset_description">Sekali tap: tema netral, hitam pekat, bar bawah dan bar atas mengambang</string>
 </resources>

@@ -15,6 +15,11 @@ import android.graphics.Bitmap
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.Modifier
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MotionScheme
@@ -189,7 +194,28 @@ fun MetrolistTheme(
         ) {
             CompositionLocalProvider(LocalIsTv provides isTv) {
                 MetrolistHapticsProvider {
-                    FocusOutlineProvider(enabled = isTv, content = content)
+                    val glowLevel = Settings.shared.themeGlowLevel
+                    val glowColor = if (themeColorFromArtwork) themeColor else colorScheme.primary
+                    val glowModifier =
+                        if (glowLevel > 0) {
+                            val glowAlpha = if (glowLevel >= 2) 0.38f else 0.16f
+                            Modifier.drawWithContent {
+                                drawContent()
+                                drawRect(
+                                    brush =
+                                        Brush.verticalGradient(
+                                            colors = listOf(glowColor.copy(alpha = glowAlpha), Color.Transparent),
+                                            startY = 0f,
+                                            endY = size.height * 0.4f,
+                                        ),
+                                )
+                            }
+                        } else {
+                            Modifier
+                        }
+                    Box(Modifier.fillMaxSize().then(glowModifier)) {
+                        FocusOutlineProvider(enabled = isTv, content = content)
+                    }
                 }
             }
         }

@@ -412,6 +412,7 @@ class Settings(
     var dynamicTheme by preference(true)
     var themeMode by preference(ThemeMode.AUTO)
     var themeNeutral by preference(false)
+    var themeGlowLevel by preference(0)
     var autoPureBlack by preference(AutoPureBlackKey, false)
     var selectedThemeColor by preference(0L)
     var themePaletteStyle by preference(ThemePaletteStyle.DYNAMIC)

@@ -10,6 +10,9 @@ internal fun List<SettingsGroupRegistration>.prioritized(page: SettingsPageId): 
                     "subpages",
                     "iosGlass",
                     "theme",
+                    "themeColors",
+                    "themeStyle",
+                    "themeReset",
                     "playerAppearance",
                     "tabs",
                     "desktopLayouts",
@@ -64,9 +67,11 @@ internal fun List<SettingsGroupRegistration>.prioritized(page: SettingsPageId): 
                         "themeColor",
                         "dynamicTheme",
                         "paletteStyle",
+                        "themeGlow",
                         "fonts",
                         "appIcon",
                         "uiEnhancements",
+                        "resetAppearance",
                     )
                 }
 

@@ -485,6 +485,8 @@ internal fun ThemeSeedColorSetting(
     description: String,
     selectedValue: Long,
     onColorSelected: (Long) -> Unit,
+    neutralSelected: Boolean = false,
+    onNeutralSelected: (() -> Unit)? = null,
 ) {
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -525,7 +527,7 @@ internal fun ThemeSeedColorSetting(
         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             presets.forEach { (color, labelResource) ->
                 val label = stringResource(labelResource)
-                val isSelected = color.toHexRgb() == selectedColor.toHexRgb()
+                val isSelected = !neutralSelected && color.toHexRgb() == selectedColor.toHexRgb()
                 val scheme = remember(color, isDark, paletteStyle) { themeColorScheme(color, isDark, paletteStyle) }
                 Surface(
                     modifier =
@@ -552,6 +554,35 @@ internal fun ThemeSeedColorSetting(
                         drawArc(scheme.primary, 180f, 180f, useCenter = true)
                         drawArc(scheme.secondary, 90f, 90f, useCenter = true)
                         drawArc(scheme.tertiary, 0f, 90f, useCenter = true)
+                    }
+                }
+            }
+            if (onNeutralSelected != null) {
+                val neutralLabel = stringResource(Res.string.theme_color_neutral)
+                Surface(
+                    modifier =
+                        Modifier
+                            .size(48.dp)
+                            .semantics {
+                                contentDescription = neutralLabel
+                                selected = neutralSelected
+                            }.border(
+                                width = if (neutralSelected) 3.dp else 1.dp,
+                                color = if (neutralSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outlineVariant,
+                                shape = CircleShape,
+                            ),
+                    shape = CircleShape,
+                    color = Color(0xFF2C2C2E),
+                    onClick = {
+                        onNeutralSelected()
+                        focusManager.clearFocus()
+                        keyboardController?.hide()
+                    },
+                ) {
+                    Canvas(Modifier.fillMaxSize().padding(if (neutralSelected) 6.dp else 4.dp)) {
+                        drawArc(Color(0xFFF2F2F7), 180f, 180f, useCenter = true)
+                        drawArc(Color(0xFF8E8E93), 90f, 90f, useCenter = true)
+                        drawArc(Color(0xFF48484A), 0f, 90f, useCenter = true)
                     }
                 }
             }

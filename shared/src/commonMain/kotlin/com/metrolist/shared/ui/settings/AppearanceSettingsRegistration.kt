@@ -141,9 +141,12 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                         description = stringResource(Res.string.settings_theme_color_description),
                         selectedValue = settings.selectedThemeColor,
                         onColorSelected = { color ->
+                            settings.themeNeutral = false
                             settings.selectedThemeColor = color
                             host.onSeedColorSelected(color)
                         },
+                        neutralSelected = settings.themeNeutral,
+                        onNeutralSelected = { settings.themeNeutral = true },
                     )
                 }
             }
@@ -163,6 +166,20 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 description = stringResource(Res.string.settings_palette_style_summary),
                 enabled = !matugenActive,
             ) { settings.themePaletteStyle = ThemePaletteStyle.valueOf(it) }
+            val glowChoices =
+                listOf(
+                    SettingsChoice("0", stringResource(Res.string.theme_glow_off)),
+                    SettingsChoice("1", stringResource(Res.string.theme_glow_light)),
+                    SettingsChoice("2", stringResource(Res.string.theme_glow_full)),
+                )
+            choice(
+                id = "themeGlow",
+                title = stringResource(Res.string.theme_glow),
+                description = stringResource(Res.string.theme_glow_description),
+                valueLabel = (glowChoices.firstOrNull { it.id == settings.themeGlowLevel.toString() } ?: glowChoices.first()).label,
+                choices = glowChoices,
+                selectedChoiceId = settings.themeGlowLevel.toString(),
+            ) { settings.themeGlowLevel = it.toIntOrNull() ?: 0 }
         }
         group("themeStyle", stringResource(Res.string.theme_group_style)) {
             if (SettingsPageId.FONTS in host.availablePages) {
@@ -202,6 +219,25 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 description = stringResource(Res.string.ui_enhancements_description),
                 checked = settings.uiEnhancements,
             ) { settings.uiEnhancements = it }
+        }
+        group("themeReset", stringResource(Res.string.theme_group_reset)) {
+            action(
+                id = "resetAppearance",
+                title = stringResource(Res.string.theme_reset),
+                description = stringResource(Res.string.theme_reset_description),
+                confirmationMessage = stringResource(Res.string.theme_reset_confirm),
+            ) {
+                settings.themeMode = ThemeMode.AUTO
+                settings.themeNeutral = false
+                settings.materialYouEnabled = true
+                settings.dynamicTheme = true
+                settings.selectedThemeColor = 0L
+                settings.themePaletteStyle = ThemePaletteStyle.DYNAMIC
+                settings.themeGlowLevel = 0
+                settings.uiEnhancements = true
+                settings.floatingNavBar = true
+                settings.floatingTopBar = false
+            }
         }
         group("listAppearance", stringResource(Res.string.appearance_misc)) {
             switch(
@@ -455,6 +491,16 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 title = stringResource(Res.string.ios_glass_title),
                 description = stringResource(Res.string.ios_glass_description),
             ) {
+                action(
+                    id = "iosGlassPreset",
+                    title = stringResource(Res.string.ios_glass_preset),
+                    description = stringResource(Res.string.ios_glass_preset_description),
+                ) {
+                    settings.themeNeutral = true
+                    settings.themeMode = ThemeMode.PURE_BLACK
+                    settings.floatingNavBar = true
+                    if (host.platform == SettingsPlatform.ANDROID) settings.floatingTopBar = true
+                }
                 switch(
                     id = "floatingNavigation",
                     title = stringResource(Res.string.appearance_floating_bottom_nav),
