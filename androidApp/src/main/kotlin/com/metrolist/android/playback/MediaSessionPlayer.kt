@@ -363,6 +363,7 @@ class MediaSessionPlayer(
     private val scope: CoroutineScope = CoroutineScope(Dispatchers.Main + SupervisorJob()),
     private val awaitLikes: suspend () -> Unit = {},
     private val extendPlaylistBeforeSkip: () -> Boolean = { false },
+    private val carConnected: StateFlow<Boolean> = MutableStateFlow(false),
 ) : Player {
     companion object {
         const val TAG = "MediaSessionPlayer"
@@ -506,6 +507,9 @@ class MediaSessionPlayer(
                 musicPlayer.playbackSuppressionReason,
             ) { _, _, _, _, _ -> }
                 .collect { publishPlaybackState() }
+        }
+        scope.launch {
+            carConnected.collect { publishPlaybackState() }
         }
         scope.launch {
             var previousSong: SongItem? = null
@@ -743,6 +747,15 @@ class MediaSessionPlayer(
             // the foreground service at once, and Android 17 mutes the next track when it starts in the background.
             musicPlayer.playbackState == Player.STATE_IDLE && musicPlayer.playbackCompletedAtEof -> {
                 Player.STATE_ENDED
+            }
+
+            // A restored queue stays unprepared until play. Android Auto shows an idle session as a blank
+            // "Tap to open" card, so report it as paused while a car is connected.
+            musicPlayer.playbackState == Player.STATE_IDLE &&
+                carConnected.value &&
+                !musicPlayer.wantsPlayback &&
+                musicPlayer.currentSong.value != null -> {
+                Player.STATE_READY
             }
 
             else -> {
