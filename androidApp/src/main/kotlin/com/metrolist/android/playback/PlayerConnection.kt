@@ -109,12 +109,12 @@ internal class PodcastSkipPresses {
     fun shouldSeek(
         id: String,
         forward: Boolean,
+        pressedAtMs: Long = SystemClock.elapsedRealtime(),
     ): Boolean {
-        val now = SystemClock.elapsedRealtime()
-        if (songId != id || this.forward != forward || now - lastPressMs > 700L) reset()
+        if (songId != id || this.forward != forward || pressedAtMs - lastPressMs > 700L) reset()
         songId = id
         this.forward = forward
-        lastPressMs = now
+        lastPressMs = pressedAtMs
         if (++count < 3) return true
         reset()
         return false
@@ -1323,19 +1323,29 @@ class PlayerConnection(
         musicService?.disconnectCast()
     }
 
-    override fun skipToNext() {
-        if (AndroidListenTogetherManager.isGuestPlaybackLocked) return
-        // A cold start (e.g. from the widget) only knows whether this is a podcast once the service restores its queue.
-        if (deferUntilConnected { skipToNext() }) return
-        if (seekOnPodcastPress(forward = true)) return
-        skipToNextTrack()
+    override fun skipToNext() = skipOnPress(forward = true)
+
+    override fun skipToPrevious() = skipOnPress(forward = false)
+
+    private fun skipOnPress(
+        forward: Boolean,
+        pressedAtMs: Long = SystemClock.elapsedRealtime(),
+        generation: Long = PlaybackSelections.reserve(),
+    ) {
+        if (AndroidListenTogetherManager.isGuestPlaybackLocked || generation <= explicitPlaybackGeneration) return
+        // Only the restored queue tells us whether this press seeks or selects another track.
+        if (deferUntilConnected { skipOnPress(forward, pressedAtMs, generation) }) return
+        if (seekOnPodcastPress(forward, pressedAtMs)) return
+        if (forward) skipToNext(expectedSongId = null, generation = generation) else skipToPreviousTrack(generation)
     }
 
     override fun skipToNextTrack() = skipToNext(expectedSongId = null)
 
-    private fun skipToNext(expectedSongId: String?) {
-        if (AndroidListenTogetherManager.isGuestPlaybackLocked) return
-        PlaybackSelections.select()
+    private fun skipToNext(
+        expectedSongId: String?,
+        generation: Long = PlaybackSelections.reserve(),
+    ) {
+        if (AndroidListenTogetherManager.isGuestPlaybackLocked || !PlaybackSelections.trySelect(generation)) return
         podcastPresses.reset()
         if (AndroidDeviceConnect.intercept(DcPlaybackCommand(DcPlaybackAction.NEXT))) return
         skipToNextInternal(local = true, expectedSongId = expectedSongId)
@@ -1360,18 +1370,14 @@ class PlayerConnection(
         }
     }
 
-    override fun skipToPrevious() {
-        if (AndroidListenTogetherManager.isGuestPlaybackLocked) return
-        if (deferUntilConnected { skipToPrevious() }) return
-        if (seekOnPodcastPress(forward = false)) return
-        skipToPreviousTrack()
-    }
+    override fun skipToPreviousTrack() = skipToPreviousTrack(PlaybackSelections.reserve())
 
-    override fun skipToPreviousTrack() {
+    private fun skipToPreviousTrack(generation: Long) {
         if (AndroidListenTogetherManager.isGuestPlaybackLocked) return
-        PlaybackSelections.select()
+        if (deferUntilConnected { skipToPreviousTrack(generation) }) return
+        if (!PlaybackSelections.trySelect(generation)) return
         podcastPresses.reset()
-        if (_currentSong.value.canSeekPodcast(Settings.shared.podcastSeekOnSkip, _currentPlaybackResource.value?.isLive == true)) {
+        if (currentSeekablePodcast() != null) {
             val queue = currentQueueSnapshot()
             val index =
                 when {
@@ -1381,7 +1387,6 @@ class PlayerConnection(
                 }
             if (index !in queue.displayedItems.indices) return
             if (AndroidDeviceConnect.intercept(DcPlaybackCommand(DcPlaybackAction.SELECT, index = index), expectedQueue = queue)) return
-            if (deferUntilConnected { skipToPreviousTrack() }) return
             val player = musicService?.player ?: return
             if (player.queueSnapshot() != queue) return
             player.skipToQueueItem(
@@ -1404,11 +1409,20 @@ class PlayerConnection(
         )
     }
 
-    private fun seekOnPodcastPress(forward: Boolean): Boolean {
-        // Read the service player directly: right after binding, _currentSong may not have caught up yet.
-        val song = musicService?.player?.currentSong?.value ?: _currentSong.value ?: return false
-        if (!song.canSeekPodcast(Settings.shared.podcastSeekOnSkip, _currentPlaybackResource.value?.isLive == true)) return false
-        if (!podcastPresses.shouldSeek(song.id, forward)) return false
+    private fun currentSeekablePodcast(): SongItem? {
+        // The connection's flows can still show the previous song just after restore.
+        val player = musicService?.player ?: return null
+        return player.currentSong.value?.takeIf {
+            it.canSeekPodcast(Settings.shared.podcastSeekOnSkip, player.currentPlaybackResource.value?.isLive == true)
+        }
+    }
+
+    private fun seekOnPodcastPress(
+        forward: Boolean,
+        pressedAtMs: Long,
+    ): Boolean {
+        val song = currentSeekablePodcast() ?: return false
+        if (!podcastPresses.shouldSeek(song.id, forward, pressedAtMs)) return false
         val current = if (_castState.value.isConnected) _currentPosition.value else currentPositionMs()
         val delta = Settings.shared.seekDurationSeconds * 1000L
         val target = if (forward) current + delta else current - delta
