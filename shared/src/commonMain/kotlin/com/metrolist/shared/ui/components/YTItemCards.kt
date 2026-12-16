@@ -85,6 +85,7 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.album_type
 import com.metrolist.shared.generated.resources.artist
 import com.metrolist.shared.generated.resources.artist_list_ellipsis
+import com.metrolist.shared.generated.resources.artist_list_separator
 import com.metrolist.shared.generated.resources.artist_type
 import com.metrolist.shared.generated.resources.browse
 import com.metrolist.shared.generated.resources.episode
@@ -117,7 +118,6 @@ import com.metrolist.shared.model.thumbnailAspectRatio
 import com.metrolist.shared.settings.ArtistNameAliases
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
-import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.settings.displayTitle
 import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.components.images.AsyncImage
@@ -171,8 +171,9 @@ fun ArtistSubtitle(
     clickable: Boolean = true,
     linkColor: Color = MaterialTheme.colorScheme.primary,
 ) {
+    val separator = stringResource(Res.string.artist_list_separator)
     if (!clickable || onArtistClick == null || artists.isEmpty()) {
-        val text = remember(artists, ArtistNameAliases.aliases) { artists.displayNames() }
+        val text = remember(artists, ArtistNameAliases.aliases, separator) { artists.joinToString(separator) { it.displayName } }
         Text(text, modifier, color = color, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
         return
     }
@@ -202,7 +203,7 @@ fun ArtistSubtitle(
         modifier = modifier,
         content = {
             artists.forEachIndexed { index, artist ->
-                if (index > 0) Text(", ", style = style, color = color, maxLines = 1, softWrap = false)
+                if (index > 0) Text(separator, style = style, color = color, maxLines = 1, softWrap = false)
                 ArtistName(artist)
             }
             Text(stringResource(Res.string.artist_list_ellipsis), style = style, color = color, maxLines = 1)
