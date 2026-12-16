@@ -2,6 +2,7 @@
 
 package com.metrolist.shared.ui.wrapped
 
+import com.metrolist.shared.ui.glass.glassRim
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -106,9 +107,9 @@ private fun WrappedHomeCardContent(
     val turn = rememberArtworkShapeRotation(spinning = isPlaying, motionEnabled = wrappedMotionEnabled())
     Surface(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).glassRim(RoundedCornerShape(28.dp)),
         shape = RoundedCornerShape(28.dp),
-        color = container,
+        color = container.copy(alpha = 0.6f),
         contentColor = content,
     ) {
         Row(

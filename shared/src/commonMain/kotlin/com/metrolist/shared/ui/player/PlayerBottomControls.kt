@@ -7,6 +7,7 @@
 
 package com.metrolist.shared.ui.player
 
+import com.metrolist.shared.ui.glass.glassRim
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -178,6 +179,7 @@ internal fun PlayerBottomControls(
                     modifier =
                         Modifier
                             .size(touchTarget)
+                            .glassRim(CircleShape)
                             .focusedPlayerBorder(CircleShape)
                             .playerControlBlend(),
                     colors =
@@ -302,6 +304,7 @@ internal fun PlayerBottomControls(
                     modifier =
                         Modifier
                             .size(touchTarget)
+                            .glassRim(CircleShape)
                             .focusedPlayerBorder(CircleShape)
                             .navigationPopupSource()
                             .playerControlBlend(),

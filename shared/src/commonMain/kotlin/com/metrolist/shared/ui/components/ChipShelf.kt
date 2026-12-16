@@ -1,5 +1,6 @@
 package com.metrolist.shared.ui.components
 
+import com.metrolist.shared.ui.glass.glassRim
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.horizontalScroll
@@ -147,7 +148,7 @@ fun ExpressiveFilterChip(
         shapes = ToggleButtonDefaults.shapesFor(ButtonDefaults.ExtraSmallContainerHeight),
         colors =
             ToggleButtonDefaults.colors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
                 contentColor = MaterialTheme.colorScheme.onSurface,
                 checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                 checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -156,6 +157,7 @@ fun ExpressiveFilterChip(
         modifier =
             modifier
                 .height(ButtonDefaults.ExtraSmallContainerHeight)
+                .glassRim(ToggleButtonDefaults.shape)
                 .tvFocusHighlight(ToggleButtonDefaults.shape)
                 .semantics { this.selected = selected },
     ) {

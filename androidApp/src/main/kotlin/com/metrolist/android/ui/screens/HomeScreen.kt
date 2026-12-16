@@ -7,6 +7,7 @@
 
 package com.metrolist.android.ui.screens
 
+import com.metrolist.shared.ui.glass.iosMaterial
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -490,9 +491,11 @@ private fun HomeFloatingActions(
         ) {
             SmallFloatingActionButton(
                 onClick = onRecognizeMusic,
-                shape = RoundedCornerShape(8.dp),
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                shape = androidx.compose.foundation.shape.CircleShape,
+                modifier = Modifier.iosMaterial(androidx.compose.foundation.shape.CircleShape),
+                containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                elevation = androidx.compose.material3.FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
             ) {
                 Icon(
                     imageVector = MetrolistIcons.Outlined.AudioCapture,
@@ -501,7 +504,11 @@ private fun HomeFloatingActions(
             }
             FloatingActionButton(
                 onClick = onShuffle,
-                shape = RoundedCornerShape(12.dp),
+                shape = androidx.compose.foundation.shape.CircleShape,
+                modifier = Modifier.iosMaterial(androidx.compose.foundation.shape.CircleShape),
+                containerColor = androidx.compose.ui.graphics.Color.Transparent,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                elevation = androidx.compose.material3.FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
             ) {
                 Icon(
                     imageVector = MetrolistIcons.Rounded.Shuffle,

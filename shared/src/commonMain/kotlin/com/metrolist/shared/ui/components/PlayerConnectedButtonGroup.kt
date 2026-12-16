@@ -2,6 +2,7 @@
 
 package com.metrolist.shared.ui.components
 
+import com.metrolist.shared.ui.glass.glassRim
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -204,6 +205,7 @@ fun PlayerConnectedButtonGroup(
                             Modifier
                                 .navigationPopupSource()
                                 .then(if (action.text != null) Modifier.widthIn(min = buttonWidth) else Modifier.width(buttonWidth))
+                                .glassRim(playerGroupButtonShapes(leading, trailing).shape)
                                 .tvFocusHighlight(playerGroupButtonShapes(leading, trailing).shape, bringIntoView = false),
                     ) {
                         if (action.text != null) {

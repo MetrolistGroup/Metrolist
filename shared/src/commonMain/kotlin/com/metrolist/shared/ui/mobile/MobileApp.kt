@@ -4,6 +4,7 @@
 
 package com.metrolist.shared.ui.mobile
 
+import com.metrolist.shared.ui.glass.iosMaterial
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandHorizontally
@@ -2364,7 +2365,11 @@ private fun MobileHomeShuffleFab(
     ) {
         FloatingActionButton(
             onClick = onShuffle,
-            shape = RoundedCornerShape(16.dp),
+            shape = CircleShape,
+            modifier = Modifier.iosMaterial(CircleShape),
+            containerColor = androidx.compose.ui.graphics.Color.Transparent,
+            contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
+            elevation = androidx.compose.material3.FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
         ) {
             Icon(
                 MetrolistIcons.Rounded.Shuffle,

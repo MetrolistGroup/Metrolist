@@ -1,5 +1,8 @@
 package com.metrolist.shared.ui.glass
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.composed
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.material3.ColorScheme
@@ -73,6 +76,7 @@ fun Modifier.glass(
     blurRadius: Dp = 28.dp,
     tint: Color = Color.White.copy(alpha = 0.14f),
 ): Modifier {
+    val light = MaterialTheme.colorScheme.surface.luminance() > 0.5f
     val backdrop = LocalGlassBackdrop.current
     val blurLayer = rememberGraphicsLayer()
     var position by remember { mutableStateOf(Offset.Zero) }
@@ -90,9 +94,9 @@ fun Modifier.glass(
                     }
                 }
                 drawLayer(blurLayer)
-                drawRect(Color.Black.copy(alpha = 0.12f))
+                drawRect(if (light) Color.White.copy(alpha = 0.58f) else Color.Black.copy(alpha = 0.34f))
             } else {
-                drawRect(Color(0xE61C1C1E))
+                drawRect(if (light) Color(0xE6F2F2F7) else Color(0xE61C1C1E))
             }
             drawRect(
                 Brush.verticalGradient(
@@ -108,7 +112,7 @@ fun Modifier.glass(
                         colors =
                             listOf(
                                 Color.White.copy(alpha = 0.55f),
-                                Color.White.copy(alpha = 0.04f),
+                                if (light) Color.Black.copy(alpha = 0.12f) else Color.White.copy(alpha = 0.04f),
                                 Color.White.copy(alpha = 0.30f),
                             ),
                         start = Offset.Zero,
@@ -129,6 +133,7 @@ fun Modifier.glassLens(
     magnification: Float = 1.22f,
     blurRadius: Dp = 2.dp,
 ): Modifier {
+    val light = MaterialTheme.colorScheme.surface.luminance() > 0.5f
     val backdrop = LocalGlassBackdrop.current
     val lensLayer = rememberGraphicsLayer()
     var position by remember { mutableStateOf(Offset.Zero) }
@@ -149,9 +154,9 @@ fun Modifier.glassLens(
                 }
                 drawLayer(lensLayer)
                 // Slight dimming keeps white labels readable over bright artwork.
-                drawRect(Color.Black.copy(alpha = 0.14f))
+                drawRect(if (light) Color.White.copy(alpha = 0.45f) else Color.Black.copy(alpha = 0.14f))
             } else {
-                drawRect(Color.White.copy(alpha = 0.20f))
+                drawRect(if (light) Color.Black.copy(alpha = 0.08f) else Color.White.copy(alpha = 0.20f))
             }
             // Light pools at the top edge and thins out at the bottom, which gives the drop its volume.
             drawRect(
@@ -216,7 +221,7 @@ private fun TextStyle.ios(
     family: FontFamily,
     tracking: Float,
     weight: FontWeight,
-): TextStyle = copy(fontFamily = family, letterSpacing = tracking.sp, fontWeight = weight)
+): TextStyle = copy(fontFamily = fontFamily?.takeIf { it != FontFamily.Default } ?: family, letterSpacing = tracking.sp, fontWeight = weight)
 
 /**
  * iOS material without backdrop sampling: translucent fill, soft light at the top and a thin rim.
@@ -224,19 +229,36 @@ private fun TextStyle.ios(
  */
 fun Modifier.iosMaterial(
     shape: Shape,
-    fill: Color = Color(0xFF2C2C2E).copy(alpha = 0.78f),
+    fill: Color = Color.Unspecified,
 ): Modifier =
-    this
-        .clip(shape)
-        .background(fill, shape)
-        .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.10f), Color.Transparent)), shape)
-        .border(
+    composed {
+        val light = MaterialTheme.colorScheme.surface.luminance() > 0.5f
+        val base =
+            when {
+                fill != Color.Unspecified -> fill
+                light -> Color.White.copy(alpha = 0.78f)
+                else -> Color(0xFF2C2C2E).copy(alpha = 0.72f)
+            }
+        clip(shape).background(base, shape).glassRim(shape)
+    }
+
+/** Thin bright rim that follows the light or dark theme. */
+fun Modifier.glassRim(shape: Shape): Modifier =
+    composed {
+        val light = MaterialTheme.colorScheme.surface.luminance() > 0.5f
+        border(
             1.dp,
-            Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.30f), Color.White.copy(alpha = 0.05f))),
+            Brush.verticalGradient(
+                if (light) {
+                    listOf(Color.White, Color.Black.copy(alpha = 0.12f))
+                } else {
+                    listOf(Color.White.copy(alpha = 0.40f), Color.White.copy(alpha = 0.08f))
+                },
+            ),
             shape,
         )
+    }
 
-/** Neutral iOS-style dark palette: pure black screens, dark gray cards, white accents. */
 fun ColorScheme.iosGlassDark(): ColorScheme =
     copy(
         primary = Color.White,
