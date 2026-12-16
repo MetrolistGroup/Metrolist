@@ -473,7 +473,7 @@ class SongDownloadManager(
     ) {
         val queue = readQueue()
         val updated = updateDownloadQueue(queue, songId, transform)
-        if (updated !== queue) writeQueue(updated)
+        if (updated !== queue) writeQueue(updated, completion = downloadCompletionSummary(updated))
     }
 
     private fun restoreQueue(): List<DownloadRequest> =
@@ -487,10 +487,13 @@ class SongDownloadManager(
             emptyList()
         }
 
-    private fun writeQueue(requests: List<DownloadRequest>) {
+    private fun writeQueue(
+        requests: List<DownloadRequest>,
+        completion: Pair<Int, Int>? = null,
+    ) {
         requestState.value = requests
         persistence.submit(requests)
-        updateCompletionNotification(requests)
+        updateCompletionNotification(completion)
         if (isDownloadQueuePaused(requests)) {
             notify(PAUSED_NOTIFICATION_ID, aggregateNotification())
         } else {
@@ -584,8 +587,7 @@ class SongDownloadManager(
         if (queuedRequests().any { it.state.isRunnable }) notify(NOTIFICATION_ID, aggregateNotification())
     }
 
-    private fun updateCompletionNotification(requests: List<DownloadRequest>) {
-        val summary = downloadCompletionSummary(requests)
+    private fun updateCompletionNotification(summary: Pair<Int, Int>?) {
         if (summary == null) {
             NotificationManagerCompat.from(context).cancel(COMPLETION_NOTIFICATION_ID)
             return
