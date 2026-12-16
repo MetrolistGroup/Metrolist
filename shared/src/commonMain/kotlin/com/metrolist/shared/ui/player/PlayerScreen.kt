@@ -1597,10 +1597,9 @@ fun PlayerScreen(
                     !showVideoSurface && !(renderAnimatedCover && isArtworkCover) && !usesCanvasThumbnail
             // Static fullscreen artwork keeps its text and controls white; the artwork background darkens behind them.
             val whiteOverArtwork = staticFullscreenArtwork && !useLandscapeLayout
-            val metadataColor = textBackgroundColor
             // This scope never reads the animated colour while composing, so a SideEffect would keep the previous contrast.
             LaunchedEffect(backdropIsDark) {
-                snapshotFlow { metadataColor.luminance() >= 0.5f }.collect { backdropIsDark.value = it }
+                snapshotFlow { textBackgroundColor.luminance() >= 0.5f }.collect { backdropIsDark.value = it }
             }
             var songTitleTopPx by remember { mutableFloatStateOf(Float.NaN) }
             var artistBottomPx by remember { mutableFloatStateOf(Float.NaN) }
@@ -2820,7 +2819,7 @@ fun PlayerScreen(
                                                                 MaterialTheme.typography.titleLarge
                                                             },
                                                         fontWeight = FontWeight.Bold,
-                                                        color = metadataColor,
+                                                        color = textBackgroundColor,
                                                         maxLines = if (compactLyrics) 2 else 1,
                                                         softWrap = compactLyrics,
                                                         overflow = TextOverflow.Ellipsis,
@@ -2851,7 +2850,7 @@ fun PlayerScreen(
                                                                 MaterialTheme.typography.titleMedium
                                                             },
                                                         color =
-                                                            metadataColor.copy(
+                                                            textBackgroundColor.copy(
                                                                 alpha =
                                                                     if (whiteOverArtwork ||
                                                                         (
@@ -2974,12 +2973,12 @@ fun PlayerScreen(
                                             viewModel = viewModel,
                                             duration = duration,
                                             isPlaying = isPlaying,
-                                            textBackgroundColor = metadataColor,
+                                            textBackgroundColor = textBackgroundColor,
                                             canSeek = !isListenTogetherGuest,
                                             isCasting = castState.isConnected,
                                             songId = currentSong?.id,
                                             progressColor =
-                                                metadataColor.takeIf {
+                                                textBackgroundColor.takeIf {
                                                     whiteOverArtwork && playerType == PlayerType.MODERN
                                                 },
                                             isLive = uiState.isLive || playbackResource?.isLive == true,
@@ -3044,7 +3043,7 @@ fun PlayerScreen(
                                                             toggleDisplayedLike()
                                                         },
                                                         favoriteContentColor =
-                                                            metadataColor.takeIf {
+                                                            textBackgroundColor.takeIf {
                                                                 usesAdaptiveMonochromePlayerControls() && whiteOverArtwork
                                                             },
                                                         favoriteModifier =
