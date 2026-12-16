@@ -753,6 +753,7 @@ class MusicService :
                 onRemotePlaybackChange = ::setCastPlayback,
                 onRemoteStop = ::stopCastPlayback,
                 onRemoteSeek = ::seekCastTo,
+                onLocalSeek = ::updatePendingRestorePosition,
                 onRemoteVolumeChange = ::setCastVolume,
                 onQueueChanged = ::synchronizeMediaSessionQueue,
                 onLocalQueueEdit = { previousEntries, positionMs ->

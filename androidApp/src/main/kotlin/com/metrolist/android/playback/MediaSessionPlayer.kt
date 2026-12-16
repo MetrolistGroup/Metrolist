@@ -345,6 +345,7 @@ class MediaSessionPlayer(
     private val onRemotePlaybackChange: (Boolean) -> Unit = {},
     private val onRemoteStop: () -> Unit = {},
     private val onRemoteSeek: (Long) -> Unit = {},
+    private val onLocalSeek: (Long) -> Unit = {},
     private val onRemoteVolumeChange: (Float) -> Unit = {},
     private val onQueueChanged: (replacesQueue: Boolean) -> Unit = {},
     private val onQueueCleared: () -> Unit = {},
@@ -708,6 +709,7 @@ class MediaSessionPlayer(
         } else if (remotePlaybackState?.value?.isConnected == true) {
             onRemoteSeek(position)
         } else {
+            onLocalSeek(position)
             musicPlayer.seekTo(position, source)
         }
     }
