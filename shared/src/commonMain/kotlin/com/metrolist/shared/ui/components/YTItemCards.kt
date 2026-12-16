@@ -84,6 +84,7 @@ import com.metrolist.shared.constants.currentGridThumbnailHeight
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.album_type
 import com.metrolist.shared.generated.resources.artist
+import com.metrolist.shared.generated.resources.artist_list_ellipsis
 import com.metrolist.shared.generated.resources.artist_type
 import com.metrolist.shared.generated.resources.browse
 import com.metrolist.shared.generated.resources.episode
@@ -176,23 +177,69 @@ fun ArtistSubtitle(
         return
     }
     val viewArtist = stringResource(Res.string.view_artist)
-    // Compose measures inline links during placement, which can skip lookahead when the window resizes.
-    Row(
-        modifier = modifier,
-        horizontalArrangement = if (style.textAlign == TextAlign.Center) Arrangement.Center else Arrangement.Start,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        artists.forEachIndexed { index, artist ->
-            if (index > 0) Text(", ", style = style, color = color, maxLines = 1, softWrap = false)
-            val id = artist.id
-            if (id.isNullOrBlank()) {
-                Text(artist.displayName, style = style, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            } else {
-                MetadataText(artist.displayName, Modifier, style, color, linkColor, viewArtist) {
-                    CollectionPreviews.record(artist)
-                    onArtistClick(id)
-                }
+
+    @Composable
+    fun ArtistName(artist: ArtistTiny) {
+        val id = artist.id
+        if (id.isNullOrBlank()) {
+            Text(artist.displayName, style = style, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        } else {
+            MetadataText(artist.displayName, Modifier, style, color, linkColor, viewArtist) {
+                CollectionPreviews.record(artist)
+                onArtistClick(id)
             }
+        }
+    }
+
+    // Compose measures inline links during placement, which can skip lookahead when the window resizes.
+    if (artists.size == 1) {
+        Box(modifier, contentAlignment = if (style.textAlign == TextAlign.Center) Alignment.Center else Alignment.CenterStart) {
+            ArtistName(artists.first())
+        }
+        return
+    }
+    Layout(
+        modifier = modifier,
+        content = {
+            artists.forEachIndexed { index, artist ->
+                if (index > 0) Text(", ", style = style, color = color, maxLines = 1, softWrap = false)
+                ArtistName(artist)
+            }
+            Text(stringResource(Res.string.artist_list_ellipsis), style = style, color = color, maxLines = 1)
+        },
+    ) { measurables, constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val marker = measurables.last().measure(loose)
+        val parts = measurables.subList(0, measurables.lastIndex)
+        val widths = IntArray(parts.size) { parts[it].maxIntrinsicWidth(constraints.maxHeight) }
+        val reserve = if (widths.sum() > constraints.maxWidth) marker.width else 0
+        var used = 0
+        var end = parts.size
+        var showMarker = false
+        val children =
+            parts.mapIndexed { index, part ->
+                val remaining = if (constraints.hasBoundedWidth) constraints.maxWidth - used else Constraints.Infinity
+                var limit = remaining
+                if (index < end && widths[index] > remaining - reserve) {
+                    // A long name draws its own ellipsis. Stop before a separator or a name too short to truncate.
+                    val fits = widths[index] <= remaining
+                    showMarker = index % 2 == 1 || (fits && remaining - reserve < reserve)
+                    end = if (showMarker) index else index + 1
+                    if (fits) limit -= reserve
+                }
+                part.measure(loose.copy(maxWidth = if (index < end) limit else 0)).also { used += it.width }
+            }
+        if (showMarker) used += marker.width
+        val width = constraints.constrainWidth(used)
+        val height = constraints.constrainHeight(children.maxOf { it.height })
+        val placeAll = isLookingAhead
+        layout(width, height) {
+            var x = if (style.textAlign == TextAlign.Center) (width - used) / 2 else 0
+            children.forEachIndexed { index, child ->
+                if (placeAll || index < end) child.placeRelative(x, (height - child.height) / 2)
+                x += child.width
+            }
+            if (placeAll || showMarker) marker.placeRelative(x, (height - marker.height) / 2)
         }
     }
 }
