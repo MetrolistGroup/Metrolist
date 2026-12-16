@@ -30,6 +30,7 @@ import com.metrolist.shared.utils.artworkColors
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.readBytes
 import kotlinx.cinterop.usePinned
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -50,8 +51,11 @@ import org.jetbrains.skia.impl.use
 import platform.Foundation.NSBundle
 import platform.Foundation.NSData
 import platform.Foundation.NSFileManager
+import platform.Foundation.NSPropertyListImmutable
+import platform.Foundation.NSPropertyListSerialization
 import platform.Foundation.NSUserDefaults
 import platform.Foundation.create
+import platform.Foundation.dataWithContentsOfFile
 import platform.Foundation.writeToFile
 import kotlin.uuid.Uuid
 
@@ -70,9 +74,7 @@ interface IosWidgetTimelineReloader {
 object IosWidgets {
     private var reloader: IosWidgetTimelineReloader? = null
 
-    private val group: String? by lazy {
-        (NSBundle.mainBundle.objectForInfoDictionaryKey(APP_GROUP_INFO_KEY) as? String)?.takeIf(String::isNotBlank)
-    }
+    private val group: String? by lazy(::resolveAppGroup)
     private val defaults: NSUserDefaults? by lazy { group?.let { NSUserDefaults(suiteName = it) } }
     private val imageDirectory: String? by lazy {
         val container =
@@ -338,3 +340,29 @@ private fun ColorScheme.toWidgetColors(): WidgetColors =
     )
 
 private fun Color.argb(): Long = toArgb().toLong() and 0xFFFFFFFFL
+
+// SideStore registers the app group under the signing team, as group.com.metrolist.MetrolistApp.TEAMID, and only the
+// embedded provisioning profile names it. WidgetStore in iosApp/MetrolistWidget/WidgetSupport.swift resolves it the same way.
+private fun resolveAppGroup(): String? {
+    val configured =
+        (NSBundle.mainBundle.objectForInfoDictionaryKey(APP_GROUP_INFO_KEY) as? String)?.takeIf(String::isNotBlank) ?: return null
+    val provisioned = provisionedAppGroups()
+    return (provisioned.filter { it.startsWith(configured, ignoreCase = true) } + configured + provisioned)
+        .firstOrNull { NSFileManager.defaultManager.containerURLForSecurityApplicationGroupIdentifier(it) != null }
+        ?: configured
+}
+
+private fun provisionedAppGroups(): List<String> {
+    val path = NSBundle.mainBundle.pathForResource("embedded", ofType = "mobileprovision") ?: return emptyList()
+    val data = NSData.dataWithContentsOfFile(path) ?: return emptyList()
+    val bytes = data.bytes?.readBytes(data.length.toInt()) ?: return emptyList()
+    // The profile is a CMS envelope around an XML property list.
+    val text = bytes.decodeToString()
+    val start = text.indexOf("<?xml").takeIf { it >= 0 } ?: return emptyList()
+    val end = text.indexOf("</plist>", start).takeIf { it >= 0 } ?: return emptyList()
+    val xml = text.substring(start, end + "</plist>".length).encodeToByteArray()
+    val plist = xml.usePinned { NSData.create(it.addressOf(0), xml.size.toULong()) }
+    val profile = NSPropertyListSerialization.propertyListWithData(plist, NSPropertyListImmutable, null, null) as? Map<*, *>
+    val entitlements = profile?.get("Entitlements") as? Map<*, *>
+    return (entitlements?.get("com.apple.security.application-groups") as? List<*>)?.filterIsInstance<String>().orEmpty()
+}
