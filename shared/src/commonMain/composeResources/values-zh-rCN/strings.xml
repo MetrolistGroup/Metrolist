@@ -165,7 +165,7 @@
     <string name="music_video_resolution_current" tools:ignore="MissingTranslation">正在播放</string>
     <string name="music_video_cache" tools:ignore="MissingTranslation">音乐视频缓存</string>
     <string name="clear_music_video_cache" tools:ignore="MissingTranslation">清除音乐视频缓存</string>
-    <string xmlns:tools="http://schemas.android.com/tools" name="clear_music_video_cache_desc" tools:ignore="MissingTranslation">移除缓存的歌曲与视频匹配记录</string>
+    <string xmlns:tools="http://schemas.android.com/tools" name="clear_music_video_cache_desc" tools:ignore="MissingTranslation">移除已缓存的歌曲与视频分辨率匹配记录</string>
     <string name="image_cache">图像缓存</string>
     <string name="song_cache">歌曲缓存</string>
     <string name="unlimited">无限制</string>
@@ -1490,7 +1490,7 @@
     <string name="exit_focus_mode">退出专注模式</string>
     <string name="search_ellipsis">搜索…</string>
     <string name="hidden_items_count">隐藏的项目（%1$d）</string>
-    <string name="follow_agent_positioning_hints">遵循代理定位提示</string>
+    <string name="follow_agent_positioning_hints">按演唱者的位置提示排列歌词</string>
     <string name="restoring_backup">正在恢复您的备份…\nMetrolist 将自动重启。</string>
     <string name="song_count_with_hidden">%1$s，%2$s</string>
     <string name="downloading_percent">正在下载… %1$d%2$s</string>
