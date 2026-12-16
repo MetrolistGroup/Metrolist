@@ -133,7 +133,7 @@ Generated palettes use MaterialKolor 6's upstream color engine, which corrects E
 
 Android publishes system dark mode to shared settings before palette resolution. Check Auto mode after a system theme change. Player action groups use Screen blending over non-solid dark backgrounds and SrcOver in light mode or over solid backgrounds. Filled player controls pair surface-variant containers with on-surface-variant icons, including over artwork in light mode.
 
-Static fullscreen artwork uses normal compositing for player controls so bright covers cannot wash out their containers and icons. Portrait title and artist colors follow the rendered artwork continuation under their measured bounds, including white and grayscale pixels. Their contrast uses every sampled area, and the text has no background fill. Sampled metadata stays opaque. The Classic favorite icon samples its own position and uses a local wash when neither foreground works across it. Samples apply only to their displayed artwork URL; missing artwork restores the normal foreground.
+Static fullscreen artwork uses normal compositing for player controls so bright covers cannot wash out their containers and icons. In portrait, the title, artist and controls stay white on every cover. The artwork bleed draws a scrim in the cover's darkened shadow tone instead: it fades in above the measured title, deepens toward the bottom edge, and a lighter one sits under the status bar and top buttons.
 
 Android status-bar icons follow the full player's foreground contrast while the player is visible. Collapsing the player or pausing the activity releases its override, so the app theme and artist header control the icons again.
 
