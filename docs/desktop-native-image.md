@@ -26,6 +26,8 @@ Linux's PipeWire output uses the existing JNA binding path. Linux reachability m
 The opt-in Gradle init script adds native entry points for that invocation only, exports the original dependency JARs and copies the platform sidecars. ProGuard output cannot be used, because it removes OkHttp's build feature.
 
 ```sh
+export WORK="$HOME/metrolist-native"         # absolute path on disk for inputs, image and packages
+export GRAALVM_HOME=/path/to/pinned/graalvm  # installed with toolchain.py
 JAVA_TOOL_OPTIONS=-Djava.awt.headless=true ./gradlew \
   -I scripts/desktop-native-image/prepare.init.gradle \
   -PnativeExperimentDir="$WORK" \
