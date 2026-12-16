@@ -231,6 +231,12 @@ interface AndroidPlaybackPlayer {
 
     fun getAudioSessionId(): Int
 
+    /** Routes a share of the output into an auxiliary effect such as a reverb; pass [effectId] 0 to detach. */
+    fun setAuxEffect(
+        effectId: Int,
+        sendLevel: Float,
+    ) {}
+
     fun getRealtimePositionMs(): Long
 
     fun setVideoSurface(surface: Any?)

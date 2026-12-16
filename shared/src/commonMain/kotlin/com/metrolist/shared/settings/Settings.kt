@@ -602,6 +602,8 @@ class Settings(
     var audioOffloadFailedBuild by preference(AudioOffloadFailedBuildKey, "")
     var sponsorBlockEnabled by preference(SponsorBlockEnabledKey, false)
     var skipSilence by preference(false)
+    var playAlongsideOtherApps by preference(false)
+    var streakRecoveries by preference("")
     var skipSilenceInstant by preference(false)
     var keepPausedOnSongChange by preference(KeepPausedOnSongChangeKey, false)
     var autoSkipNextOnError by preference(false)

@@ -43,9 +43,13 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.metrolist.shared.generated.resources.*
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 import com.metrolist.shared.equalizer.EqualizerProfiles
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -102,7 +106,38 @@ object SoundShapes {
             SoundShape("Ruang gema", reverb = 1),
         )
 
-    val reverbNames = listOf("Mati", "Kamar", "Aula", "Konser")
+    private val labels: Map<String, StringResource> =
+        mapOf(
+            "Bass tebal" to Res.string.ss_n_bass_heavy,
+            "Jernih" to Res.string.ss_n_clear,
+            "Lirih" to Res.string.ss_n_soft,
+            "Konser" to Res.string.ss_n_concert,
+            "Keliling" to Res.string.ss_n_surround,
+            "Lo-fi" to Res.string.ss_n_lofi,
+            "Pelan + gema" to Res.string.ss_n_slow_reverb,
+            "Cepat" to Res.string.ss_n_fast,
+            "Melesat" to Res.string.ss_n_rocket,
+            "Akustik" to Res.string.ss_n_acoustic,
+            "Vokal bersih" to Res.string.ss_n_clean_vocal,
+            "Pop" to Res.string.ss_n_pop,
+            "Rock" to Res.string.ss_n_rock,
+            "EDM" to Res.string.ss_n_edm,
+            "Hip-hop" to Res.string.ss_n_hiphop,
+            "Malam" to Res.string.ss_n_night,
+            "Studio" to Res.string.ss_n_studio,
+            "Ruang gema" to Res.string.ss_n_echo_room,
+            "Asli" to Res.string.ss_original,
+            "Kustom" to Res.string.ss_custom,
+        )
+
+    /** Built-in shapes keep their stored name as an id; only the label follows the app language. */
+    @Composable
+    fun label(name: String): String = labels[name]?.let { stringResource(it) } ?: name
+
+    const val CUSTOM_NAME = "Kustom"
+
+    val reverbLabels: List<StringResource> =
+        listOf(Res.string.ss_reverb_off, Res.string.ss_reverb_room, Res.string.ss_reverb_hall, Res.string.ss_reverb_concert)
 
     fun current(): SoundShape {
         val s = Settings.shared
@@ -180,7 +215,7 @@ fun SoundShapeScreen(onDismiss: () -> Unit) {
     }
 
     fun tweak(next: SoundShape) {
-        val custom = if (next.name == SoundShapes.original.name || SoundShapes.builtIn.any { it.name == next.name }) next.copy(name = "Kustom") else next
+        val custom = if (next.name == SoundShapes.original.name || SoundShapes.builtIn.any { it.name == next.name }) next.copy(name = SoundShapes.CUSTOM_NAME) else next
         shape = custom
         SoundShapes.apply(custom)
     }
@@ -195,19 +230,19 @@ fun SoundShapeScreen(onDismiss: () -> Unit) {
                         onClick = onDismiss,
                         modifier = Modifier.size(48.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh),
                     ) {
-                        Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, contentDescription = "Kembali")
+                        Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.ss_back))
                     }
                     Text(
-                        "Bentuk suara",
+                        stringResource(Res.string.ux_sound_shape),
                         modifier = Modifier.weight(1f),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        textAlign = TextAlign.Center,
                     )
                     Spacer(Modifier.size(48.dp))
                 }
 
-                SectionLabel("Pilih suara")
+                SectionLabel(stringResource(Res.string.ss_choose))
                 OriginalCard(selected = shape.name == SoundShapes.original.name) { pick(SoundShapes.original) }
                 Spacer(Modifier.size(10.dp))
 
@@ -226,7 +261,7 @@ fun SoundShapeScreen(onDismiss: () -> Unit) {
                 }
 
                 if (customs.isNotEmpty()) {
-                    SectionLabel("Tersimpan")
+                    SectionLabel(stringResource(Res.string.ss_saved))
                     customs.chunked(3).forEachIndexed { row, items ->
                         Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             items.forEachIndexed { column, item ->
@@ -245,7 +280,7 @@ fun SoundShapeScreen(onDismiss: () -> Unit) {
                         }
                     }
                     Text(
-                        "Ketuk lama pada suara tersimpan untuk menghapusnya.",
+                        stringResource(Res.string.ss_saved_hint),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(bottom = 10.dp),
@@ -253,39 +288,39 @@ fun SoundShapeScreen(onDismiss: () -> Unit) {
                 }
 
                 Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    ActionTile("+", "Simpan", Modifier.weight(1f)) { saving = true }
-                    ActionTile("–", "Semua asli", Modifier.weight(1f)) { pick(SoundShapes.original) }
+                    ActionTile("+", stringResource(Res.string.ss_save), Modifier.weight(1f)) { saving = true }
+                    ActionTile("–", stringResource(Res.string.ss_all_original), Modifier.weight(1f)) { pick(SoundShapes.original) }
                     Spacer(Modifier.weight(1f))
                 }
 
-                SectionLabel("Bentuk sendiri")
+                SectionLabel(stringResource(Res.string.ss_build_own))
                 Column(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(16.dp),
                 ) {
-                    ShapeSlider("Kecepatan", "${(shape.speed * 100).roundToInt()}%", shape.speed, 0.5f..2f) { tweak(shape.copy(speed = it)) }
-                    ShapeSlider("Nada", "${(shape.pitch * 100).roundToInt()}%", shape.pitch, 0.5f..1.5f) { tweak(shape.copy(pitch = it)) }
-                    ShapeSlider("Bass", db(shape.bass), shape.bass, -12f..12f) { tweak(shape.copy(bass = it)) }
-                    ShapeSlider("Vokal", db(shape.mid), shape.mid, -12f..12f) { tweak(shape.copy(mid = it)) }
-                    ShapeSlider("Jernih", db(shape.treble), shape.treble, -12f..12f) { tweak(shape.copy(treble = it)) }
-                    ShapeSlider("Volume", db(shape.boost), shape.boost, -12f..12f) { tweak(shape.copy(boost = it)) }
-                    ShapeSlider("Penguat bass", "${shape.bassBoost / 10}%", shape.bassBoost.toFloat(), 0f..1000f) {
+                    ShapeSlider(stringResource(Res.string.ss_speed), "${(shape.speed * 100).roundToInt()}%", shape.speed, 0.5f..2f) { tweak(shape.copy(speed = it)) }
+                    ShapeSlider(stringResource(Res.string.ss_pitch), "${(shape.pitch * 100).roundToInt()}%", shape.pitch, 0.5f..1.5f) { tweak(shape.copy(pitch = it)) }
+                    ShapeSlider(stringResource(Res.string.ss_bass), db(shape.bass), shape.bass, -12f..12f) { tweak(shape.copy(bass = it)) }
+                    ShapeSlider(stringResource(Res.string.ss_vocal), db(shape.mid), shape.mid, -12f..12f) { tweak(shape.copy(mid = it)) }
+                    ShapeSlider(stringResource(Res.string.ss_clear), db(shape.treble), shape.treble, -12f..12f) { tweak(shape.copy(treble = it)) }
+                    ShapeSlider(stringResource(Res.string.ss_volume), db(shape.boost), shape.boost, -12f..12f) { tweak(shape.copy(boost = it)) }
+                    ShapeSlider(stringResource(Res.string.ss_bass_boost), "${shape.bassBoost / 10}%", shape.bassBoost.toFloat(), 0f..1000f) {
                         tweak(shape.copy(bassBoost = it.roundToInt()))
                     }
-                    ShapeSlider("Keliling", "${shape.surround / 10}%", shape.surround.toFloat(), 0f..1000f) {
+                    ShapeSlider(stringResource(Res.string.ss_surround), "${shape.surround / 10}%", shape.surround.toFloat(), 0f..1000f) {
                         tweak(shape.copy(surround = it.roundToInt()))
                     }
-                    Text("Gema", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp, bottom = 6.dp))
+                    Text(stringResource(Res.string.ss_reverb), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp, bottom = 6.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        SoundShapes.reverbNames.forEachIndexed { index, label ->
+                        SoundShapes.reverbLabels.forEachIndexed { index, label ->
                             FilterChip(
                                 selected = shape.reverb == index,
                                 onClick = { tweak(shape.copy(reverb = index)) },
-                                label = { Text(label) },
+                                label = { Text(stringResource(label)) },
                             )
                         }
                     }
                     Text(
-                        "Penguat bass, keliling, dan gema memakai efek bawaan perangkat, jadi hasilnya bisa berbeda di tiap HP.",
+                        stringResource(Res.string.ss_device_note),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 8.dp),
@@ -300,8 +335,8 @@ fun SoundShapeScreen(onDismiss: () -> Unit) {
         var name by remember { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { saving = false },
-            title = { Text("Simpan bentuk suara") },
-            text = { OutlinedTextField(value = name, onValueChange = { name = it }, singleLine = true, label = { Text("Nama") }) },
+            title = { Text(stringResource(Res.string.ss_save_title)) },
+            text = { OutlinedTextField(value = name, onValueChange = { name = it }, singleLine = true, label = { Text(stringResource(Res.string.ss_name)) }) },
             confirmButton = {
                 TextButton(
                     enabled = name.isNotBlank(),
@@ -313,9 +348,9 @@ fun SoundShapeScreen(onDismiss: () -> Unit) {
                         customs = SoundShapes.customs()
                         saving = false
                     },
-                ) { Text("Simpan") }
+                ) { Text(stringResource(Res.string.ss_save)) }
             },
-            dismissButton = { TextButton(onClick = { saving = false }) { Text("Batal") } },
+            dismissButton = { TextButton(onClick = { saving = false }) { Text(stringResource(Res.string.ss_cancel)) } },
         )
     }
 }
@@ -354,8 +389,8 @@ private fun OriginalCard(
             contentAlignment = Alignment.Center,
         ) { WaveGlyph(0, MaterialTheme.colorScheme.onSurface, Modifier.size(28.dp)) }
         Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
-            Text("Asli", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Text("Lagu apa adanya", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(Res.string.ss_original), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(Res.string.ss_original_desc), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (selected) Icon(MetrolistIcons.Filled.Check, contentDescription = null)
     }
@@ -385,7 +420,7 @@ private fun ShapeTile(
             Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(content.copy(alpha = 0.12f)),
             contentAlignment = Alignment.Center,
         ) { WaveGlyph(seed, content, Modifier.size(26.dp)) }
-        Text(label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = content, maxLines = 2)
+        Text(SoundShapes.label(label), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = content, maxLines = 2)
     }
 }
 

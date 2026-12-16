@@ -20,6 +20,7 @@ import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.media3.common.AudioAttributes
+import androidx.media3.common.AuxEffectInfo
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
@@ -323,20 +324,21 @@ internal enum class AndroidPlaybackPlayerRole(
 // when the focus request fails, so skip its focus handling only when the configured op mode itself is denied
 // (using the raw check so MODE_FOREGROUND is not misread as MODE_IGNORED during background startup).
 internal fun appMayTakeAudioFocus(context: Context): Boolean =
-    runCatching {
-        val appOps = context.getSystemService(AppOpsManager::class.java) ?: return true
-        val mode =
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
-                appOps.checkOpRawNoThrow(OPSTR_TAKE_AUDIO_FOCUS, Process.myUid(), context.packageName, null)
-            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                @Suppress("DEPRECATION")
-                appOps.unsafeCheckOpRawNoThrow(OPSTR_TAKE_AUDIO_FOCUS, Process.myUid(), context.packageName)
-            } else {
-                @Suppress("DEPRECATION")
-                appOps.checkOpNoThrow(OPSTR_TAKE_AUDIO_FOCUS, Process.myUid(), context.packageName)
-            }
-        mode != AppOpsManager.MODE_IGNORED && mode != AppOpsManager.MODE_ERRORED
-    }.getOrDefault(true)
+    !Settings.shared.playAlongsideOtherApps &&
+        runCatching {
+            val appOps = context.getSystemService(AppOpsManager::class.java) ?: return@runCatching true
+            val mode =
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+                    appOps.checkOpRawNoThrow(OPSTR_TAKE_AUDIO_FOCUS, Process.myUid(), context.packageName, null)
+                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    @Suppress("DEPRECATION")
+                    appOps.unsafeCheckOpRawNoThrow(OPSTR_TAKE_AUDIO_FOCUS, Process.myUid(), context.packageName)
+                } else {
+                    @Suppress("DEPRECATION")
+                    appOps.checkOpNoThrow(OPSTR_TAKE_AUDIO_FOCUS, Process.myUid(), context.packageName)
+                }
+            mode != AppOpsManager.MODE_IGNORED && mode != AppOpsManager.MODE_ERRORED
+        }.getOrDefault(true)
 
 private const val OPSTR_TAKE_AUDIO_FOCUS = "android:take_audio_focus"
 
@@ -1411,6 +1413,8 @@ class ExoPlaybackPlayer(
     }
 
     override fun applyAudioPreferences() {
+        // Only the primary player owns audio focus, so a changed "play alongside other apps" choice lands here.
+        exo.setAudioAttributes(playbackAudioAttributes, appMayTakeAudioFocus(context))
         normalizationProcessors.values.forEach { it.refreshGain() }
         applyPlaybackGains()
     }
@@ -1721,6 +1725,22 @@ class ExoPlaybackPlayer(
     }
 
     override fun getAudioSessionId() = exo.audioSessionId
+
+    private var auxEffectInfo = AuxEffectInfo(AuxEffectInfo.NO_AUX_EFFECT_ID, 0f)
+
+    override fun setAuxEffect(
+        effectId: Int,
+        sendLevel: Float,
+    ) {
+        auxEffectInfo =
+            if (effectId == AuxEffectInfo.NO_AUX_EFFECT_ID) {
+                AuxEffectInfo(AuxEffectInfo.NO_AUX_EFFECT_ID, 0f)
+            } else {
+                AuxEffectInfo(effectId, sendLevel)
+            }
+        exo.setAuxEffectInfo(auxEffectInfo)
+        nextPlayer?.setAuxEffectInfo(auxEffectInfo)
+    }
 
     private fun getLiveSessionPositionMs(): Long {
         val now = SystemClock.elapsedRealtime()

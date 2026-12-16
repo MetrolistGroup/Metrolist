@@ -72,6 +72,7 @@ val LocalFloatingNavBar = compositionLocalOf { false }
 
 private val FloatingBarHeight = 64.dp
 private val FloatingItemHeight = 48.dp
+private val FloatingBarInset = 8.dp
 
 @Composable
 internal fun <T> FloatingNavigation(
@@ -134,6 +135,8 @@ private fun <T> FloatingNavigationBar(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        // Item bounds are measured inside the padded row but the bubble and drag use the bar's own coordinates.
+        val insetPx = with(LocalDensity.current) { FloatingBarInset.toPx() }
         val bounds = remember { mutableStateMapOf<Any?, ClosedFloatingPointRange<Float>>() }
         var dragX by remember { mutableStateOf<Float?>(null) }
         val selectedBounds = bounds[selectedKey]
@@ -188,7 +191,7 @@ private fun <T> FloatingNavigationBar(
                 )
             }
             Row(
-                modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp),
+                modifier = Modifier.fillMaxSize().padding(horizontal = FloatingBarInset),
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -199,7 +202,7 @@ private fun <T> FloatingNavigationBar(
                         onClick = { onSelect(item.key) },
                         modifier =
                             Modifier.weight(1f).then(itemModifier(item.key)).onGloballyPositioned {
-                                val left = it.positionInParent().x
+                                val left = it.positionInParent().x + insetPx
                                 bounds[item.key] = left..(left + it.size.width)
                             },
                     )

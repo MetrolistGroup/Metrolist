@@ -242,11 +242,12 @@ internal fun SettingsUiRegistryBuilder.registerExtraSettings(host: SharedSetting
                 host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
             }
             switch(
-                id = "plusSkipSilence",
-                title = stringResource(Res.string.ux_skip_silence),
-                checked = settings.skipSilence,
+                id = "plusPlayAlongside",
+                title = stringResource(Res.string.ux_play_alongside),
+                description = stringResource(Res.string.ux_play_alongside_desc),
+                checked = settings.playAlongsideOtherApps,
             ) {
-                settings.skipSilence = it
+                settings.playAlongsideOtherApps = it
                 host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
             }
         }
@@ -542,11 +543,13 @@ private fun QualityTiles(
     Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         options.forEach { (id, label, level) ->
             val on = selected == id
+            // primaryContainer equals surfaceContainerHighest in the black theme, so the chosen tile used primary instead.
+            val content = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
             Column(
                 Modifier
                     .weight(1f)
                     .clip(RoundedCornerShape(20.dp))
-                    .background(if (on) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest)
+                    .background(if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest)
                     .clickable { onSelect(id) }
                     .padding(vertical = 16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -559,11 +562,7 @@ private fun QualityTiles(
                                 .height(h.dp)
                                 .clip(RoundedCornerShape(3.dp))
                                 .background(
-                                    if (i < level) {
-                                        if (on) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f)
-                                    },
+                                    if (i < level) content else content.copy(alpha = 0.25f),
                                 ),
                         )
                     }
@@ -571,6 +570,7 @@ private fun QualityTiles(
                 Text(
                     label,
                     style = MaterialTheme.typography.labelLarge,
+                    color = content,
                     fontWeight = if (on) FontWeight.Bold else FontWeight.Normal,
                     modifier = Modifier.padding(top = 10.dp),
                 )

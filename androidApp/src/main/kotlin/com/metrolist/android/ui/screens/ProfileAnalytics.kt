@@ -21,6 +21,7 @@ import com.metrolist.shared.generated.resources.streak_level_welding
 import org.jetbrains.compose.resources.StringResource
 import java.time.Instant
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.ZoneId
 
 internal data class RankedItem(
@@ -79,12 +80,16 @@ internal data class ListeningStreak(
     val musicDays: Int,
 )
 
-internal fun computeStreaks(playedAtMillis: List<Long>): ListeningStreak {
+internal fun computeStreaks(
+    playedAtMillis: List<Long>,
+    restoredDays: Set<LocalDate> = emptySet(),
+): ListeningStreak {
     val zone = ZoneId.systemDefault()
     val days =
         playedAtMillis
             .filter { it > 0L }
             .mapTo(sortedSetOf<LocalDate>()) { Instant.ofEpochMilli(it).atZone(zone).toLocalDate() }
+    days.addAll(restoredDays)
     if (days.isEmpty()) return ListeningStreak(0, 0, 0)
 
     var longest = 0
@@ -104,6 +109,80 @@ internal fun computeStreaks(playedAtMillis: List<Long>): ListeningStreak {
         cursor = cursor.minusDays(1)
     }
     return ListeningStreak(current, longest, days.size)
+}
+
+internal const val STREAK_RECOVERY_LIMIT_PER_MONTH = 5
+internal const val STREAK_RECOVERY_MIN_LISTEN_MS = 10L * 60_000L
+
+/** A longer gap is a streak that ended for good; only a short lapse can be brought back. */
+internal const val STREAK_RECOVERY_MAX_GAP_DAYS = 7
+
+/** One recovery: the day it was done and the missed days it filled in. */
+internal data class StreakRecovery(
+    val performedOn: LocalDate,
+    val restored: List<LocalDate>,
+)
+
+internal fun encodeStreakRecoveries(recoveries: List<StreakRecovery>): String =
+    recoveries.joinToString(";") { entry ->
+        "${entry.performedOn}=${entry.restored.joinToString(",")}"
+    }
+
+internal fun parseStreakRecoveries(raw: String): List<StreakRecovery> =
+    raw
+        .split(';')
+        .mapNotNull { part ->
+            runCatching {
+                val (performed, restored) = part.split('=', limit = 2)
+                StreakRecovery(
+                    performedOn = LocalDate.parse(performed),
+                    restored = restored.split(',').filter { it.isNotBlank() }.map(LocalDate::parse),
+                )
+            }.getOrNull()
+        }
+
+internal data class StreakRecoveryState(
+    /** Days between the last streak day and yesterday that a recovery would fill; empty when nothing can be recovered. */
+    val missedDays: List<LocalDate>,
+    val usedThisMonth: Int,
+    val listenedTodayMs: Long,
+) {
+    val remaining: Int get() = (STREAK_RECOVERY_LIMIT_PER_MONTH - usedThisMonth).coerceAtLeast(0)
+    val available: Boolean get() = missedDays.isNotEmpty()
+    val listenedEnough: Boolean get() = listenedTodayMs >= STREAK_RECOVERY_MIN_LISTEN_MS
+    val canRecover: Boolean get() = available && remaining > 0 && listenedEnough
+}
+
+internal fun computeStreakRecovery(
+    history: List<HistoryEntry>,
+    recoveries: List<StreakRecovery>,
+): StreakRecoveryState {
+    val zone = ZoneId.systemDefault()
+    val today = LocalDate.now(zone)
+    fun HistoryEntry.day(): LocalDate = Instant.ofEpochMilli(playedAt).atZone(zone).toLocalDate()
+
+    val days =
+        history
+            .filter { it.playedAt > 0L }
+            .mapTo(sortedSetOf<LocalDate>()) { it.day() }
+    recoveries.forEach { days.addAll(it.restored) }
+
+    val listenedToday = history.filter { it.playedAt > 0L && it.day() == today }.sumOf { it.playTimeMs ?: 0L }
+    val used = recoveries.count { YearMonth.from(it.performedOn) == YearMonth.from(today) }
+
+    val yesterday = today.minusDays(1)
+    val lastDay = days.lastOrNull { it < today }
+    val missed =
+        if (lastDay == null || lastDay >= yesterday) {
+            emptyList()
+        } else {
+            generateSequence(lastDay.plusDays(1)) { it.plusDays(1) }.takeWhile { it <= yesterday }.toList()
+        }
+    return StreakRecoveryState(
+        missedDays = missed.takeIf { it.size <= STREAK_RECOVERY_MAX_GAP_DAYS }.orEmpty(),
+        usedThisMonth = used,
+        listenedTodayMs = listenedToday,
+    )
 }
 
 internal enum class FlameTier(

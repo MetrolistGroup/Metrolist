@@ -6,6 +6,12 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import com.metrolist.shared.generated.resources.streak_days_unit
+import com.metrolist.shared.generated.resources.streak_recover_button
+import com.metrolist.shared.generated.resources.streak_recover_desc
+import com.metrolist.shared.generated.resources.streak_recover_left
+import com.metrolist.shared.generated.resources.streak_recover_listen
+import com.metrolist.shared.generated.resources.streak_recover_none
+import com.metrolist.shared.generated.resources.streak_recover_title
 import com.metrolist.shared.generated.resources.streak_days_left
 import com.metrolist.shared.generated.resources.streak_current_flame
 import com.metrolist.shared.generated.resources.streak_music_days
@@ -62,6 +68,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -168,7 +175,12 @@ fun ProfileScreen(
     }
 
     val recentSongs = remember(history) { history.distinctBy { it.songId }.take(PICKER_SONG_COUNT) }
-    val streak = remember(history) { computeStreaks(history.map { it.playedAt }) }
+    var recoveries by remember { mutableStateOf(parseStreakRecoveries(Settings.shared.streakRecoveries)) }
+    val streak =
+        remember(history, recoveries) {
+            computeStreaks(history.map { it.playedAt }, recoveries.flatMapTo(mutableSetOf()) { it.restored })
+        }
+    val recovery = remember(history, recoveries) { computeStreakRecovery(history, recoveries) }
     val stats = remember(history) { computeStats(history) }
     var showStreak by remember { mutableStateOf(false) }
     var period by remember { mutableStateOf(ProfilePeriod.MONTH) }
@@ -382,7 +394,15 @@ fun ProfileScreen(
     }
 
     if (showStreak) {
-        StreakSheet(streak = streak, onDismiss = { showStreak = false })
+        StreakSheet(
+            streak = streak,
+            recovery = recovery,
+            onRecover = {
+                recoveries = recoveries + StreakRecovery(LocalDate.now(), recovery.missedDays)
+                Settings.shared.streakRecoveries = encodeStreakRecoveries(recoveries)
+            },
+            onDismiss = { showStreak = false },
+        )
     }
 
     if (showEdit) {
@@ -680,6 +700,8 @@ private fun TopSongRow(
 @Composable
 private fun StreakSheet(
     streak: ListeningStreak,
+    recovery: StreakRecoveryState,
+    onRecover: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val current = FlameTier.forStreak(streak.current)
@@ -721,6 +743,10 @@ private fun StreakSheet(
                 }
             }
             Spacer(Modifier.height(20.dp))
+            if (recovery.available) {
+                StreakRecoveryCard(recovery = recovery, onRecover = onRecover)
+                Spacer(Modifier.height(20.dp))
+            }
             if (next != null) {
                 val base = current?.days ?: 0
                 val fraction = ((streak.current - base).toFloat() / (next.days - base).coerceAtLeast(1)).coerceIn(0f, 1f)
@@ -791,6 +817,55 @@ private fun StreakSheet(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun StreakRecoveryCard(
+    recovery: StreakRecoveryState,
+    onRecover: () -> Unit,
+) {
+    val listenedMinutes = (recovery.listenedTodayMs / 60_000L).toInt()
+    val requiredMinutes = (STREAK_RECOVERY_MIN_LISTEN_MS / 60_000L).toInt()
+    Column(
+        modifier = Modifier.fillMaxWidth().iosMaterial(RoundedCornerShape(20.dp)).padding(16.dp),
+    ) {
+        Text(
+            text = stringResource(Res.string.streak_recover_title),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+        )
+        Text(
+            text = stringResource(Res.string.streak_recover_desc, recovery.missedDays.size),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(12.dp))
+        LinearProgressIndicator(
+            progress = { (recovery.listenedTodayMs.toFloat() / STREAK_RECOVERY_MIN_LISTEN_MS).coerceIn(0f, 1f) },
+            modifier = Modifier.fillMaxWidth().height(8.dp).clip(CircleShape),
+            trackColor = Color.White.copy(alpha = 0.12f),
+        )
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = stringResource(Res.string.streak_recover_listen, listenedMinutes.coerceAtMost(requiredMinutes), requiredMinutes),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text =
+                if (recovery.remaining > 0) {
+                    stringResource(Res.string.streak_recover_left, recovery.remaining, STREAK_RECOVERY_LIMIT_PER_MONTH)
+                } else {
+                    stringResource(Res.string.streak_recover_none)
+                },
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(12.dp))
+        Button(onClick = onRecover, enabled = recovery.canRecover, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(Res.string.streak_recover_button))
         }
     }
 }

@@ -16,7 +16,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.runtime.Composable
 import com.metrolist.shared.generated.resources.*
 import com.metrolist.shared.settings.KeepScreenOnMode
-import com.metrolist.shared.settings.LoudnessLevel
 import com.metrolist.shared.settings.ResumeOnOpenMode
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -31,26 +30,6 @@ import kotlin.math.roundToInt
 @Composable
 internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSettingsHost) {
     val settings = Settings.shared
-    val audioQualityChoices =
-        listOf(
-            SettingsChoice("LOW", stringResource(Res.string.audio_quality_low)),
-            SettingsChoice("AUTO", stringResource(Res.string.audio_quality_auto)),
-            SettingsChoice("HIGH", stringResource(Res.string.audio_quality_high)),
-        )
-    val loudnessLevelChoices =
-        LoudnessLevel.entries.map { level ->
-            SettingsChoice(
-                level.name,
-                stringResource(
-                    when (level) {
-                        LoudnessLevel.AGGRESSIVE -> Res.string.loudness_level_aggressive
-                        LoudnessLevel.LOUD -> Res.string.loudness_level_loud
-                        LoudnessLevel.BALANCED -> Res.string.loudness_level_balanced
-                        LoudnessLevel.QUIET -> Res.string.loudness_level_quiet
-                    },
-                ),
-            )
-        }
     page(
         id = SettingsPageId.PLAYER,
         title = stringResource(Res.string.player_settings_title),
@@ -83,17 +62,6 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
         }
 
         group("audio", stringResource(Res.string.general)) {
-            choice(
-                id = "audioQuality",
-                title = stringResource(Res.string.audio_quality),
-                valueLabel = audioQualityChoices.firstOrNull { it.id == settings.audioQuality }?.label,
-                choices = audioQualityChoices,
-                selectedChoiceId = settings.audioQuality,
-                description = stringResource(Res.string.settings_audio_quality_summary),
-            ) {
-                settings.audioQuality = it
-                host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
-            }
             switch(
                 id = "sponsorBlockEnabled",
                 title = stringResource(Res.string.sponsorblock_podcasts),
@@ -223,27 +191,6 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
             }
         }
         group("sound", stringResource(Res.string.settings_sound)) {
-            switch(
-                "audioNormalization",
-                stringResource(Res.string.audio_normalization),
-                checked = settings.audioNormalization,
-                description = stringResource(Res.string.settings_normalization_summary),
-            ) {
-                settings.audioNormalization = it
-                host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
-            }
-            choice(
-                id = "loudnessLevel",
-                title = stringResource(Res.string.loudness_level),
-                valueLabel = loudnessLevelChoices.first { it.id == settings.loudnessLevel.name }.label,
-                choices = loudnessLevelChoices,
-                selectedChoiceId = settings.loudnessLevel.name,
-                enabled = settings.audioNormalization,
-                description = stringResource(Res.string.settings_loudness_target_summary),
-            ) {
-                settings.loudnessLevel = LoudnessLevel.valueOf(it)
-                host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
-            }
             if (SettingsPageId.EQUALIZER in host.availablePages) {
                 navigation(
                     "equalizer",
@@ -251,43 +198,6 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                     SettingsPageId.EQUALIZER,
                     description = stringResource(Res.string.settings_equalizer_overview),
                 )
-            }
-            switch(
-                id = "crossfadeEnabled",
-                title = stringResource(Res.string.crossfade),
-                description = stringResource(Res.string.track_transition_fade_desc),
-                checked = settings.crossfadeEnabled,
-            ) {
-                settings.crossfadeEnabled = it
-                host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
-            }
-            inlineSlider(
-                id = "crossfadeDuration",
-                title = stringResource(Res.string.crossfade_duration),
-                valueLabel =
-                    pluralStringResource(
-                        Res.plurals.seconds,
-                        settings.crossfadeDuration.roundToInt(),
-                        settings.crossfadeDuration.roundToInt(),
-                    ),
-                value = settings.crossfadeDuration,
-                defaultValue = settings.defaultValue(settings::crossfadeDuration),
-                range = 1f..15f,
-                steps = 13,
-                enabled = settings.crossfadeEnabled,
-            ) {
-                settings.crossfadeDuration = it.roundToInt().toFloat()
-                host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
-            }
-            switch(
-                id = "crossfadeGapless",
-                title = stringResource(Res.string.crossfade_gapless),
-                description = stringResource(Res.string.crossfade_gapless_desc),
-                checked = settings.crossfadeGapless,
-                enabled = settings.crossfadeEnabled,
-            ) {
-                settings.crossfadeGapless = it
-                host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
             }
         }
         group("queue", stringResource(Res.string.queue)) {

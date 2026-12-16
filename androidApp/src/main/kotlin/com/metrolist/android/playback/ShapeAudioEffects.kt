@@ -1,15 +1,19 @@
 package com.metrolist.android.playback
 
+import android.media.audiofx.AudioEffect
 import android.media.audiofx.BassBoost
 import android.media.audiofx.PresetReverb
 import android.media.audiofx.Virtualizer
+import androidx.media3.common.AuxEffectInfo
 import timber.log.Timber
 
 /**
  * Hardware-style effects for "Atur suara": penguat bass, keliling (virtualizer) and gema (preset reverb).
  * Support differs per device, so every call is guarded and an unsupported effect is simply skipped.
  */
-internal class ShapeAudioEffects {
+internal class ShapeAudioEffects(
+    private val setAuxEffect: (effectId: Int, sendLevel: Float) -> Unit,
+) {
     private var sessionId = 0
     private var bassBoost: BassBoost? = null
     private var virtualizer: Virtualizer? = null
@@ -32,15 +36,49 @@ internal class ShapeAudioEffects {
         virtualizer = configure(virtualizer, surroundStrength > 0, { Virtualizer(0, sessionId) }) {
             it.setStrength(surroundStrength.coerceIn(0, 1000).toShort())
         }
-        reverb = configure(reverb, reverbLevel > 0, { PresetReverb(0, sessionId) }) {
-            it.preset = reverbPreset(reverbLevel)
+        updateReverb(reverbLevel)
+    }
+
+    /**
+     * A preset reverb only behaves as an auxiliary send. Attached as an insert on the player
+     * session it adds its own gain and ignores the volume, so it is routed through the player instead.
+     */
+    private fun updateReverb(level: Int) {
+        if (level <= 0) {
+            if (reverb != null) {
+                setAuxEffect(AuxEffectInfo.NO_AUX_EFFECT_ID, 0f)
+                runCatching { reverb?.release() }
+                reverb = null
+            }
+            return
+        }
+        try {
+            val effect = reverb ?: PresetReverb(0, 0).also { reverb = it }
+            effect.preset = reverbPreset(level)
+            effect.enabled = true
+            setAuxEffect(effect.id, reverbSendLevel(level))
+        } catch (error: Exception) {
+            Timber.w(error, "Reverb unavailable on this device")
+            setAuxEffect(AuxEffectInfo.NO_AUX_EFFECT_ID, 0f)
+            runCatching { reverb?.release() }
+            reverb = null
         }
     }
+
+    private fun reverbSendLevel(level: Int): Float =
+        when (level) {
+            1 -> 0.3f
+            2 -> 0.4f
+            else -> 0.5f
+        }
 
     fun release() {
         runCatching { bassBoost?.release() }
         runCatching { virtualizer?.release() }
-        runCatching { reverb?.release() }
+        if (reverb != null) {
+            runCatching { setAuxEffect(AuxEffectInfo.NO_AUX_EFFECT_ID, 0f) }
+            runCatching { reverb?.release() }
+        }
         bassBoost = null
         virtualizer = null
         reverb = null
@@ -54,7 +92,7 @@ internal class ShapeAudioEffects {
             else -> PresetReverb.PRESET_LARGEHALL
         }
 
-    private fun <T : android.media.audiofx.AudioEffect> configure(
+    private fun <T : AudioEffect> configure(
         current: T?,
         wanted: Boolean,
         create: () -> T,

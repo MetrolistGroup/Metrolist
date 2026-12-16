@@ -1018,7 +1018,7 @@ class MusicService :
         applyShapeEffects()
     }
 
-    private val shapeEffects = ShapeAudioEffects()
+    private val shapeEffects = ShapeAudioEffects { effectId, sendLevel -> player.setAuxEffect(effectId, sendLevel) }
 
     private fun applyShapeEffects() {
         runCatching {

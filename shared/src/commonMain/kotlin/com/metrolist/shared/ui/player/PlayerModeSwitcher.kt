@@ -38,8 +38,8 @@ import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.ux_audio
 import com.metrolist.shared.generated.resources.video
-import com.metrolist.shared.ui.glass.glassLens
 import com.metrolist.shared.ui.glass.playerTopGlass
+import com.metrolist.shared.ui.glass.playerTopLens
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
@@ -107,7 +107,7 @@ internal fun PlayerModeSwitcher(
                 .graphicsLayer {
                     scaleX = 1f + 0.12f * press
                     scaleY = 1f + 0.25f * press
-                }.glassLens(CircleShape),
+                }.playerTopLens(CircleShape),
         )
         Row(
             Modifier.fillMaxSize().padding(horizontal = SwitcherInset),

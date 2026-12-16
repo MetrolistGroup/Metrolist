@@ -361,14 +361,33 @@ fun ColorScheme.iosGlassDark(): ColorScheme =
  */
 fun Modifier.playerTopGlass(shape: Shape): Modifier =
     clip(shape)
-        .background(Color.Black.copy(alpha = 0.34f), shape)
+        .background(Color.Black.copy(alpha = 0.52f), shape)
         .background(
-            Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.22f), Color.White.copy(alpha = 0.05f))),
+            Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.18f), Color.White.copy(alpha = 0.04f))),
             shape,
         ).border(
             1.dp,
             Brush.linearGradient(
                 listOf(Color.White.copy(alpha = 0.60f), Color.White.copy(alpha = 0.08f), Color.White.copy(alpha = 0.34f)),
+            ),
+            shape,
+        )
+
+/**
+ * Selected-item bubble for the player's Audio / Video pill. [glassLens] samples the main screen
+ * backdrop, which is not what sits behind the player, so the bubble looked see-through there. This one
+ * is a solid light fill with the same specular rim and works over any cover or video.
+ */
+fun Modifier.playerTopLens(shape: Shape): Modifier =
+    clip(shape)
+        .background(Color.White.copy(alpha = 0.30f), shape)
+        .background(
+            Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.26f), Color.Transparent, Color.White.copy(alpha = 0.08f))),
+            shape,
+        ).border(
+            1.5.dp,
+            Brush.linearGradient(
+                listOf(Color.White.copy(alpha = 0.90f), Color.White.copy(alpha = 0.10f), Color.White.copy(alpha = 0.55f)),
             ),
             shape,
         )
