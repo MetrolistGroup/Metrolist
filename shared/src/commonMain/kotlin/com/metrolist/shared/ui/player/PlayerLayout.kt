@@ -955,6 +955,7 @@ internal fun LandscapePlayerContent(
     isVideoModeResolving: Boolean = false,
     usesFullscreenThumbnail: Boolean = false,
     usesCanvasThumbnail: Boolean = false,
+    fullscreenSwipeState: FullscreenArtworkSwipeState? = null,
     onClose: (() -> Unit)? = null,
     // Overlays compact controls on a fullscreen canvas and on the cover beside fullscreen lyrics.
     overlayControls: Boolean = false,
@@ -1435,6 +1436,7 @@ internal fun LandscapePlayerContent(
                                     onPrevious = viewModel::previous,
                                     onNext = viewModel::next,
                                     swipeEdgePadding = artworkSwipeEdgePadding,
+                                    fullscreenSwipeState = fullscreenSwipeState,
                                     modifier =
                                         (
                                             if (usesFullscreenThumbnail || usesCanvasThumbnail) {
