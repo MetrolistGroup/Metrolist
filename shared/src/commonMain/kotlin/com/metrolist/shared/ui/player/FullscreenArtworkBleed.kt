@@ -14,30 +14,28 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.ImageShader
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.TileMode
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
-import com.metrolist.shared.ui.components.lyrics.lyricsContrastScrimAlpha
-import com.metrolist.shared.ui.theme.contrastRatio
 import com.metrolist.shared.ui.utils.pixelsToImageBitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -60,7 +58,7 @@ import androidx.compose.ui.graphics.Canvas as GraphicsCanvas
 private val BLUR_RADII = floatArrayOf(0f, 1f, 2f, 3.5f, 5.5f, 8f, 11f, 15f, 20f, 27f, 36f, 48f, 63f, 82f, 105f, 135f, 170f, 210f, 250f)
 private const val REFERENCE_WIDTH = 1080f
 private const val BLUR_START = 0.84f
-private const val BLUR_END = 1.60f
+private const val BLUR_END = 1.45f
 
 // A steep start keeps the first blurred rows indistinguishable from the sharp art.
 private const val BLUR_CURVE = 1.8f
@@ -81,6 +79,17 @@ private const val QUARTER_RES_SIGMA = 8f
 private const val GRAIN_TILE = 64
 private const val GRAIN_ALPHA = 3
 private const val BLEED_CACHE_SIZE = 4
+
+// The scrim behind the white text and controls: it fades in over SCRIM_FADE of the height above the text, then deepens to
+// the bottom; at the text it keeps white near 4.5:1 even on a white cover. The top one reaches SCRIM_TOP_REACH status-bar
+// fades down. All take the bleed's tone, pulled toward black.
+private const val SCRIM_FADE = 0.20f
+private const val SCRIM_TEXT_ALPHA = 0.62f
+private const val SCRIM_BOTTOM_ALPHA = 0.78f
+private const val SCRIM_TOP_ALPHA = 0.45f
+private const val SCRIM_TOP_REACH = 1.5f
+private const val SCRIM_DARKEN = 0.5f
+private const val SCRIM_STOPS = 12
 
 // Only the cover's bottom rows feed the area below it, so no large shape can be reflected there.
 private const val BLEED_SOURCE = 0.18f
@@ -125,17 +134,13 @@ private val grainBrush: ShaderBrush by lazy {
     ShaderBrush(ImageShader(pixelsToImageBitmap(pixels, GRAIN_TILE, GRAIN_TILE), TileMode.Repeated, TileMode.Repeated))
 }
 
-internal data class FullscreenArtworkContrast(
-    val textColor: Color,
-    val favoriteColor: Color?,
-    val favoriteScrimColor: Color?,
-)
-
 /**
  * Static artwork for the portrait Full screen style: the cover starts [topInset] below the top and is zoomed so it fills
  * most of the player, continuing below into a stretched copy of its bottom rows under a progressive blur, so no sharp
  * layer ghosts over the blur. Above it a mirrored copy of its top rows blurs out under the status bar and top buttons.
  * The bleed is built at the zoomed width and centered, which crops the cover's sides.
+ * Text and controls over it stay white, so a scrim in the cover's shadow colour darkens the area from just above
+ * [textBounds] down to the bottom, and a lighter one sits under the status bar.
  */
 @Composable
 internal fun FullscreenArtworkBleed(
@@ -144,14 +149,8 @@ internal fun FullscreenArtworkBleed(
     viewport: IntSize,
     topInset: Int,
     textBounds: Rect?,
-    favoriteBounds: Rect?,
-    onContrastChanged: (String, FullscreenArtworkContrast?) -> Unit,
 ) {
-    val onContrast by rememberUpdatedState(onContrastChanged)
-    if (artwork == null) {
-        LaunchedEffect(url) { onContrast(url, null) }
-        return
-    }
+    if (artwork == null) return
     if (viewport.width <= 0 || viewport.height <= 0) return
     val coverHeight = viewport.width * artwork.height / artwork.width.toFloat()
     val inset = topInset.coerceIn(0, viewport.height / 4)
@@ -198,98 +197,12 @@ internal fun FullscreenArtworkBleed(
                 if (bleedCache.size > BLEED_CACHE_SIZE) bleedCache.remove(bleedCache.keys.first())
             }
     }
-    val preview = bleed?.preview
-    val tone = bleed?.tone
-    // The blurred continuation can be bright even when the artwork palette excludes its white border.
-    LaunchedEffect(url, artwork, preview, textBounds, favoriteBounds, displayScale, coverTop) {
-        if (preview == null || tone == null || textBounds == null || textBounds.isEmpty) {
-            onContrast(url, null)
-            return@LaunchedEffect
-        }
-        val contrast =
-            withContext(Dispatchers.Default) {
-                // Reads only the sampled region, once per bitmap: a full-size pixel copy ran small-heap phones out of
-                // memory, and on Android every readPixels call copies a whole hardware bitmap.
-                fun ImageBitmap.grid(
-                    xs: List<Int>,
-                    ys: List<Int>,
-                ): (Int, Int) -> Color {
-                    val cx = xs.map { it.coerceIn(0, width - 1) }
-                    val cy = ys.map { it.coerceIn(0, height - 1) }
-                    val left = cx.min()
-                    val top = cy.min()
-                    val regionWidth = cx.max() - left + 1
-                    val pixels = IntArray(regionWidth * (cy.max() - top + 1))
-                    readPixels(pixels, left, top, regionWidth, pixels.size / regionWidth)
-                    return { x, y -> Color(pixels[(cy[y] - top) * regionWidth + cx[x] - left]) }
-                }
-
-                fun samples(bounds: Rect): List<Color> {
-                    val pxs =
-                        List(8) { x ->
-                            (bounds.left + bounds.width * (x + 0.5f) / 8 + (displayWidth - viewport.width) / 2f) /
-                                displayScale
-                        }
-                    val pys = List(8) { y -> (bounds.top + bounds.height * (y + 0.5f) / 8 - coverTop) / displayScale }
-                    val source =
-                        artwork.grid(
-                            pxs.map { (it * artwork.width / container.width).toInt() },
-                            pys.map { (it * artwork.height / artHeight).toInt() },
-                        )
-                    val continuation =
-                        pys.filter { it >= detailTop }.takeIf { it.isNotEmpty() }?.let { rows ->
-                            preview.grid(
-                                pxs.map { (it / SOFT_DIVISOR).toInt() },
-                                rows.map { ((it - detailTop) / SOFT_DIVISOR).toInt() },
-                            )
-                        }
-                    val firstContinuationRow = pys.indexOfFirst { it >= detailTop }
-                    return buildList {
-                        repeat(8) { y ->
-                            repeat(8) { x ->
-                                val sourceColor = source(x, y).compositeOver(tone)
-                                add(
-                                    if (continuation != null && y >= firstContinuationRow) {
-                                        continuation(x, y - firstContinuationRow).compositeOver(sourceColor)
-                                    } else {
-                                        sourceColor
-                                    },
-                                )
-                            }
-                        }
-                    }
-                }
-                val backgrounds = samples(textBounds)
-                val darkAlpha = lyricsContrastScrimAlpha(Color.Black, backgrounds)
-                val lightAlpha = lyricsContrastScrimAlpha(Color.White, backgrounds)
-                val lightText = lightAlpha <= darkAlpha
-                val favoriteContrast =
-                    favoriteBounds?.takeUnless { it.isEmpty }?.let { bounds ->
-                        val favoriteBackgrounds = samples(bounds)
-                        val foreground =
-                            if (favoriteBackgrounds.minOf { contrastRatio(Color.Black, it) } >
-                                favoriteBackgrounds.minOf { contrastRatio(Color.White, it) }
-                            ) {
-                                Color.Black
-                            } else {
-                                Color.White
-                            }
-                        val scrim = if (foreground == Color.Black) Color.White else Color.Black
-                        foreground to scrim.copy(alpha = lyricsContrastScrimAlpha(foreground, favoriteBackgrounds))
-                    }
-                FullscreenArtworkContrast(
-                    textColor = if (lightText) Color.White else Color.Black,
-                    favoriteColor = favoriteContrast?.first,
-                    favoriteScrimColor = favoriteContrast?.second,
-                )
-            }
-        onContrast(url, contrast)
-    }
     val previewAlpha by animateFloatAsState(if (bleed?.preview != null) 1f else 0f, tween(CANVAS_CROSSFADE_DURATION_MS))
     val bleedAlpha by animateFloatAsState(if (bleed?.detail != null) 1f else 0f, tween(CANVAS_CROSSFADE_DURATION_MS))
 
     Canvas(Modifier.fillMaxSize()) {
-        bleed?.let { drawRect(it.tone) }
+        val tone = bleed?.tone
+        tone?.let { drawRect(it) }
         translate(left = (size.width - displayWidth) / 2f) {
             translate(top = coverTop) {
                 drawImage(artwork, dstSize = IntSize(displayWidth, displayArtHeight), filterQuality = FilterQuality.High)
@@ -310,8 +223,52 @@ internal fun FullscreenArtworkBleed(
                 bleed?.top?.let { drawImage(it, alpha = bleedAlpha) }
             }
         }
+        // A viewport too short for a continuation never builds a bleed, so its scrim falls back to plain dark.
+        val needsBleed = container.height > detailTop
+        if (tone != null || !needsBleed) {
+            val scrim = lerp(tone ?: Color.Black, Color.Black, SCRIM_DARKEN)
+            val scrimAlpha = if (needsBleed) previewAlpha else 1f
+            val textTop = textBounds?.takeUnless { it.isEmpty }?.top ?: (size.height * COVER_HEIGHT_FRACTION)
+            val fadeTop = textTop - size.height * SCRIM_FADE
+            drawRect(
+                easedScrim(scrim, fadeTop, textTop, 0f, SCRIM_TEXT_ALPHA),
+                topLeft = Offset(0f, fadeTop),
+                size = Size(size.width, size.height * SCRIM_FADE),
+                alpha = scrimAlpha,
+            )
+            drawRect(
+                easedScrim(scrim, textTop, size.height, SCRIM_TEXT_ALPHA, SCRIM_BOTTOM_ALPHA),
+                topLeft = Offset(0f, textTop),
+                size = Size(size.width, size.height - textTop),
+                alpha = scrimAlpha,
+            )
+            val topFade = inset * SCRIM_TOP_REACH
+            drawRect(
+                easedScrim(scrim, 0f, topFade, SCRIM_TOP_ALPHA, 0f),
+                size = Size(size.width, topFade),
+                alpha = scrimAlpha,
+            )
+        }
     }
 }
+
+// Many eased stops instead of a linear ramp, so the scrim has no visible start or end line.
+private fun easedScrim(
+    color: Color,
+    startY: Float,
+    endY: Float,
+    fromAlpha: Float,
+    toAlpha: Float,
+): Brush =
+    Brush.verticalGradient(
+        colorStops =
+            Array(SCRIM_STOPS + 1) { i ->
+                val t = i / SCRIM_STOPS.toFloat()
+                t to color.copy(alpha = fromAlpha + (toAlpha - fromAlpha) * smootherstep(t))
+            },
+        startY = startY,
+        endY = endY,
+    )
 
 internal fun fullscreenArtworkDetailTop(
     width: Int,

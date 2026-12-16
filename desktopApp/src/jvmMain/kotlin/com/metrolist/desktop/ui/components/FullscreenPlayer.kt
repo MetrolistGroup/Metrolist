@@ -244,9 +244,8 @@ fun FullscreenPlayerView(
                 val animatedCoverUrl = PlayerState.animatedCoverUrl
                 var artworkCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
                 var metadataBounds by remember { mutableStateOf<Rect?>(null) }
-                var metadataColor by remember(artworkUrl, animatedCoverUrl, fullscreenArtwork, isWide) {
-                    mutableStateOf<Color?>(null)
-                }
+                // The static artwork backdrop darkens behind its metadata, which stays white.
+                val metadataColor = Color.White.takeIf { fullscreenArtwork && artworkUrl != null && !isWide && animatedCoverUrl == null }
                 var hasAnimatedFrame by remember(animatedCoverUrl, fullscreenArtwork, isWide) { mutableStateOf(false) }
 
                 if (fullscreenArtwork && artworkUrl != null) {
@@ -261,7 +260,6 @@ fun FullscreenPlayerView(
                             metadataBounds = metadataBounds,
                             hasAnimatedFrame = hasAnimatedFrame,
                             onHasAnimatedFrameChanged = { hasAnimatedFrame = it },
-                            onTextColorChanged = { url, color -> if (url == artworkUrl) metadataColor = color },
                         )
                         if (isWide || animatedCoverUrl != null) {
                             val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -505,7 +503,6 @@ private fun FullscreenArtworkBackdrop(
     metadataBounds: Rect?,
     hasAnimatedFrame: Boolean,
     onHasAnimatedFrameChanged: (Boolean) -> Unit,
-    onTextColorChanged: (String, Color?) -> Unit,
 ) {
     val artworkAnimating = PlayerState.isPlaying && !UiState.videoFullscreenObscuresPlayer && rememberNavigationMotion().enabled
     PlayerFullscreenArtworkBackground(
@@ -516,7 +513,6 @@ private fun FullscreenArtworkBackdrop(
         isLandscape = isWide,
         active = artworkAnimating,
         textBounds = metadataBounds,
-        onTextColorChanged = onTextColorChanged,
         canvasKey = animatedCoverUrl?.let { artworkUrl to it },
         canvasReady = hasAnimatedFrame,
         canvasContent =
