@@ -113,8 +113,11 @@ import com.metrolist.shared.generated.resources.use_search_text
 import com.metrolist.shared.generated.resources.use_suggestion
 import com.metrolist.shared.generated.resources.verified_artists
 import com.metrolist.shared.generated.resources.voice_search
+import com.metrolist.shared.model.BuiltinPlaylist
 import com.metrolist.shared.model.CollectionSort
 import com.metrolist.shared.model.PlaylistSongSort
+import com.metrolist.shared.settings.HiddenLibraryItem
+import com.metrolist.shared.settings.HiddenLibraryItemType
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.CollectionFilterBarText
 import com.metrolist.shared.ui.components.PlaylistOrderControlsText
@@ -196,56 +199,94 @@ fun libraryContentText() =
     )
 
 @Composable
+private fun libraryAutoPlaylistLabels(type: String): Pair<String, String>? {
+    val resources =
+        when (type) {
+            "liked" -> Res.string.liked to Res.string.library_favorite_songs
+            "downloaded" -> Res.string.filter_downloaded to Res.string.library_offline_songs
+            "top100" -> Res.string.my_top_100 to Res.string.library_top_songs
+            "cached" -> Res.string.cached_playlist to Res.string.library_cached_songs
+            "uploaded" -> Res.string.uploaded_playlist_name to Res.string.library_uploaded_songs
+            else -> return null
+        }
+    return stringResource(resources.first) to stringResource(resources.second)
+}
+
+@Composable
+fun localizedHiddenLibraryItem(item: HiddenLibraryItem): HiddenLibraryItem =
+    when (item.type) {
+        HiddenLibraryItemType.AUTO -> {
+            val labels = libraryAutoPlaylistLabels(item.id)
+            val title = labels?.first ?: BuiltinPlaylist.fromId(item.id)?.let { stringResource(it.title) } ?: item.title
+            item.copy(title = title, subtitle = labels?.second ?: item.subtitle)
+        }
+
+        HiddenLibraryItemType.PLAYLIST -> {
+            val builtin = BuiltinPlaylist.fromId(item.id)
+            if (builtin != null) item.copy(title = stringResource(builtin.title)) else item
+        }
+
+        else -> {
+            item
+        }
+    }
+
+@Composable
 fun libraryAutoPlaylists(hasNewUploads: Boolean = false): List<LibraryAutoPlaylist> {
     val newLabel = stringResource(Res.string.new_label)
     val playlists =
         buildList {
             if (Settings.shared.showLikedPlaylist) {
+                val (title, subtitle) = checkNotNull(libraryAutoPlaylistLabels("liked"))
                 add(
                     LibraryAutoPlaylist(
                         "liked",
-                        stringResource(Res.string.liked),
-                        stringResource(Res.string.library_favorite_songs),
+                        title,
+                        subtitle,
                         MetrolistIcons.Rounded.FavoriteBorder,
                     ),
                 )
             }
             if (Settings.shared.showDownloadedPlaylist) {
+                val (title, subtitle) = checkNotNull(libraryAutoPlaylistLabels("downloaded"))
                 add(
                     LibraryAutoPlaylist(
                         "downloaded",
-                        stringResource(Res.string.filter_downloaded),
-                        stringResource(Res.string.library_offline_songs),
+                        title,
+                        subtitle,
                         MetrolistIcons.Outlined.Download,
                     ),
                 )
             }
             if (Settings.shared.showTopPlaylist) {
+                val (title, subtitle) = checkNotNull(libraryAutoPlaylistLabels("top100"))
                 add(
                     LibraryAutoPlaylist(
                         "top100",
-                        stringResource(Res.string.my_top_100),
-                        stringResource(Res.string.library_top_songs),
+                        title,
+                        subtitle,
                         MetrolistIcons.AutoMirrored.Outlined.TrendingUp,
                     ),
                 )
             }
             if (Settings.shared.showCachedPlaylist) {
+                val (title, subtitle) = checkNotNull(libraryAutoPlaylistLabels("cached"))
                 add(
                     LibraryAutoPlaylist(
                         "cached",
-                        stringResource(Res.string.cached_playlist),
-                        stringResource(Res.string.library_cached_songs),
+                        title,
+                        subtitle,
                         MetrolistIcons.Outlined.Cached,
                     ),
                 )
             }
             if (Settings.shared.showUploadedPlaylist) {
+                val (title, subtitle) = checkNotNull(libraryAutoPlaylistLabels("uploaded"))
                 add(
                     LibraryAutoPlaylist(
                         "uploaded",
-                        stringResource(Res.string.uploaded_playlist_name),
-                        stringResource(Res.string.library_uploaded_songs),
+                        title,
+                        subtitle,
                         MetrolistIcons.Outlined.CloudUpload,
                         badge = newLabel.takeIf { hasNewUploads },
                     ),
