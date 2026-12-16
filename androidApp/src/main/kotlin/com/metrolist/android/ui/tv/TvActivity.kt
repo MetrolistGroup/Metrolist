@@ -27,6 +27,7 @@ class TvActivity : FragmentActivity() {
     private val screens: Map<TvDestination, () -> Fragment> =
         mapOf(
             TvDestination.Home to ::TvHomeFragment,
+            TvDestination.Search to ::TvSearchFragment,
         )
 
     override fun onCreate(savedInstanceState: Bundle?) {

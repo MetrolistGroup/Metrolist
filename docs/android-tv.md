@@ -36,3 +36,13 @@ To add a screen, create a `Fragment`, place a `TvShelfView` in its layout, map y
 Item menus are not available on TV yet. The existing menus depend on composition locals that only `MetrolistApp` provides, and hosting them in a dialog could not be checked without a device. `TvShelfView.onCardMenu` is ready for them.
 
 `TvActivity` applies the content region, restores the account session and binds the playback service, as `MainActivity` does for the phone UI.
+
+## Search
+
+`TvSearchFragment` uses the phone's `SearchViewModel` (shared per activity, so the query and results survive tab switches). The input field does not open the keyboard when it gains focus, so D-pad traversal through it never covers the screen. Center or Enter opens the keyboard, and the keyboard's Search action submits the query.
+
+- **Idle:** the search history is a list of focusable rows with a "Clear search history" row at the end. Center runs the query. A long press on Center or the Menu key on a history row asks to remove it, and clearing everything asks first, as on the phone.
+- **Typing:** up to five suggested queries appear as rows. Center runs one.
+- **Results:** a chip row (All and the available filters, which follow the hide-videos and hide-podcasts settings) sits above the results. Without a filter, each result section is a row of cards. With a filter, the list is split into rows of five cards and reaching the last rows loads the next page, retrying a failed page. After a new query, focus moves to the first result once. Changing a filter keeps focus on its chip.
+
+Songs and episodes play as on the phone, and songs are added to the recent search songs. Other item types do not navigate until the TV interface has detail screens. Item menus are not available on TV yet, for the reason given under Home. The recommended items in suggestions and the recently played songs list are not shown.

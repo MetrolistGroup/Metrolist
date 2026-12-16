@@ -18,18 +18,22 @@ private const val SUBTITLE_SEPARATOR = " • "
 /** Maps Home shelves to TV rows. [cachedSongIds] is non-null while offline and limits playable items to cached ones. */
 internal fun List<HomeShelf>.toTvShelves(cachedSongIds: Set<String>?): List<TvShelf> =
     map { shelf ->
-        val seen = HashSet<String>()
         TvShelf(
             id = shelf.key,
             title = shelf.title.takeIf(String::isNotBlank),
-            cards =
-                shelf.items.map { item ->
-                    val base = item.tvCardId()
-                    val id = if (seen.add(base)) base else "${base}_${seen.size}".also(seen::add)
-                    item.toTvCard(id, enabled = !item.isUnavailable && (cachedSongIds == null || item.isAvailableOffline(cachedSongIds)))
-                },
+            cards = shelf.items.toTvCards(cachedSongIds),
         )
     }
+
+/** Maps items to cards with ids that are unique within the list. A non-null [cachedSongIds] dims items that are not cached. */
+internal fun List<YTItem>.toTvCards(cachedSongIds: Set<String>?): List<TvCard> {
+    val seen = HashSet<String>()
+    return map { item ->
+        val base = item.tvCardId()
+        val id = if (seen.add(base)) base else "${base}_${seen.size}".also(seen::add)
+        item.toTvCard(id, enabled = !item.isUnavailable && (cachedSongIds == null || item.isAvailableOffline(cachedSongIds)))
+    }
+}
 
 private fun YTItem.toTvCard(
     id: String,
