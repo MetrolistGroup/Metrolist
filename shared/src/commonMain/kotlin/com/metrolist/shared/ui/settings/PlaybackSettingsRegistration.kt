@@ -132,6 +132,14 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 description = stringResource(Res.string.keep_paused_on_song_change_description),
                 checked = settings.keepPausedOnSongChange,
             ) { settings.keepPausedOnSongChange = it }
+            if (host.platform == SettingsPlatform.ANDROID) {
+                switch(
+                    id = "playAlongsideOtherApps",
+                    title = stringResource(Res.string.play_alongside_other_apps),
+                    description = stringResource(Res.string.play_alongside_other_apps_description),
+                    checked = settings.playAlongsideOtherApps,
+                ) { settings.playAlongsideOtherApps = it }
+            }
             switch(
                 id = "autoSkipOnError",
                 title = stringResource(Res.string.auto_skip_next_on_error),
