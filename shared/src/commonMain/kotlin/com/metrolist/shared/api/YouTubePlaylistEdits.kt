@@ -449,9 +449,10 @@ internal class YouTubePlaylistEdits(
         videoIds: List<String>,
         allowDuplicate: Boolean = true,
         session: InnerTube.SessionSnapshot = innerTube.sessionSnapshot(),
-    ): Result<Unit> =
+    ): Result<List<String>> =
         try {
             require(videoIds.size in 1..100)
+            var setVideoIds = emptyList<String>()
             runSessionPlaylistEdit(playlistId, session = session) { requestTube, id, requestSession ->
                 require(innerTube.hasSapCookieAuth(requestSession))
                 currentEditSession(requestSession)
@@ -462,11 +463,19 @@ internal class YouTubePlaylistEdits(
                 val response = requestTube.addToPlaylist(YouTubeClient.WEB_REMIX, id, videoIds)
                 if (response.status.value == 404) throw PlaylistNotFoundException(id)
                 check(response.status.isSuccess()) { "Add song failed with HTTP ${response.status.value}" }
-                val status = response.bodyLimited<JsonObject>(SMALL_RESPONSE_LIMIT)["status"]?.jsonPrimitive?.contentOrNull
+                val acknowledgement = response.bodyLimited<JsonObject>(SMALL_RESPONSE_LIMIT)
+                val status = acknowledgement["status"]?.jsonPrimitive?.contentOrNull
                 check(status == "STATUS_SUCCEEDED") { "Add song failed with status ${status ?: "missing"}" }
                 playlistMembership.added(currentEditSession(requestSession), id, videoIds, before)
+                setVideoIds =
+                    (acknowledgement["playlistEditResults"] as? JsonArray).orEmpty().mapNotNull { result ->
+                        ((result as? JsonObject)?.get("playlistEditVideoAddedResultData") as? JsonObject)
+                            ?.get("setVideoId")
+                            ?.jsonPrimitive
+                            ?.contentOrNull
+                    }
             }
-            Result.success(Unit)
+            Result.success(setVideoIds)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
