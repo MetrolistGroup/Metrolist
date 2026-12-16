@@ -120,7 +120,7 @@ if [[ "$mode" == "ipa" ]]; then
     local identifier entitlements
     identifier="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$bundle/Info.plist")"
     entitlements="$entitlements_dir/$identifier.plist"
-    python3 "$root_dir/scripts/ios_entitlements.py" resolve "$build_settings" "$identifier" "$entitlements"
+    python3 "$root_dir/scripts/ios_entitlements.py" resolve "$build_settings" "$bundle" "$identifier" "$entitlements"
     if [[ ! -f "$entitlements" ]]; then
       echo "Error: $identifier has no CODE_SIGN_ENTITLEMENTS, so it cannot share the app group." >&2
       exit 1

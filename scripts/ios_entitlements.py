@@ -4,8 +4,9 @@
 Sideloading tools such as SideStore read entitlements from the signed binaries and register an app group only when
 the binary declares one, so the app and its widget need their real entitlements to share data.
 
-  ios_entitlements.py resolve SETTINGS_JSON BUNDLE_ID OUTPUT
-      Writes the bundle's CODE_SIGN_ENTITLEMENTS with build settings substituted, or nothing when it has none.
+  ios_entitlements.py resolve SETTINGS_JSON BUNDLE BUNDLE_ID OUTPUT
+      Writes the entitlements of the target building BUNDLE with build settings substituted, or nothing when it has
+      none.
       SETTINGS_JSON is `xcodebuild -showBuildSettings -json -alltargets` output.
   ios_entitlements.py check BUNDLE EXPECTED
       Fails unless the bundle's signature carries exactly the entitlements in EXPECTED.
@@ -37,14 +38,22 @@ def expand(value, settings: dict, source: str):
     return value
 
 
-def resolve(settings_path: Path, bundle_id: str, output: Path) -> None:
+def resolve(settings_path: Path, bundle: Path, bundle_id: str, output: Path) -> None:
+    entries = json.loads(settings_path.read_text())
+    # Package targets inherit the project's settings, bundle ID included, so the product name tells them apart.
     targets = [
         entry["buildSettings"]
-        for entry in json.loads(settings_path.read_text())
+        for entry in entries
         if entry.get("buildSettings", {}).get("PRODUCT_BUNDLE_IDENTIFIER") == bundle_id
+        and entry["buildSettings"].get("FULL_PRODUCT_NAME") == bundle.name
     ]
     if len(targets) != 1:
-        raise SystemExit(f"Expected one target with bundle ID {bundle_id}, found {len(targets)}")
+        found = ", ".join(
+            f"{entry.get('target')} ({entry.get('buildSettings', {}).get('FULL_PRODUCT_NAME')}, "
+            f"{entry.get('buildSettings', {}).get('PRODUCT_BUNDLE_IDENTIFIER')})"
+            for entry in entries
+        )
+        raise SystemExit(f"Expected one target building {bundle.name} as {bundle_id}, found {len(targets)} among: {found}")
     settings = targets[0]
     relative = settings.get("CODE_SIGN_ENTITLEMENTS", "")
     if not relative:
@@ -68,8 +77,8 @@ def check(bundle: Path, expected_path: Path) -> None:
 
 def main() -> None:
     arguments = sys.argv[1:]
-    if len(arguments) == 4 and arguments[0] == "resolve":
-        resolve(Path(arguments[1]), arguments[2], Path(arguments[3]))
+    if len(arguments) == 5 and arguments[0] == "resolve":
+        resolve(Path(arguments[1]), Path(arguments[2]), arguments[3], Path(arguments[4]))
     elif len(arguments) == 3 and arguments[0] == "check":
         check(Path(arguments[1]), Path(arguments[2]))
     else:
