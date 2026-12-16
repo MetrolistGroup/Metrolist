@@ -5,6 +5,10 @@
 
 package com.metrolist.shared.ui.player
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -168,7 +172,34 @@ internal fun PlayerProgressSlider(
     val metroTransitionState = remember { MetroProgressTransitionState() }
     val occurrenceId by viewModel.currentTrackOccurrenceId.collectWhilePlayerActive(positionActive)
     key(songId, isLive) {
-        PlaybackProgressSlider(
+        if (com.metrolist.shared.settings.Settings.shared.cleanPlayer && !isLive) {
+            ThinSeekBar(
+                value = if (isDraggingSlider) sliderValue else pendingSeek?.let { it.targetMs.toFloat() / duration } ?: progress(),
+                color = progressColor ?: textBackgroundColor,
+                enabled = canSeek && duration > 0L,
+                modifier = Modifier.onSizeChanged { trackWidthPx = it.width }.semantics {
+                    contentDescription = positionLabel
+                    stateDescription = timeDescription
+                },
+                onValueChange = {
+                    pendingSeek = null
+                    isDraggingSlider = true
+                    sliderValue = it
+                },
+                onValueChangeFinished = {
+                    if (isDraggingSlider) {
+                        hapticManager.perform(HapticEvent.CONFIRM)
+                        val seek =
+                            PendingSeekPosition(
+                                targetMs = (sliderValue.coerceIn(0f, 1f).toDouble() * duration).toLong(),
+                                previousPositionMs = viewModel.currentPosition.value,
+                            )
+                        if (viewModel.seekTo(sliderValue, duration, songId)) pendingSeek = seek
+                    }
+                    isDraggingSlider = false
+                },
+            )
+        } else PlaybackProgressSlider(
             songId = occurrenceId,
             metroTransitionState = metroTransitionState,
             modifier =
@@ -268,4 +299,35 @@ internal fun PlayerProgressSlider(
             }
         }
     }
+}
+
+/** A slim, faded seek bar without a thumb. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun ThinSeekBar(
+    value: Float,
+    color: Color,
+    enabled: Boolean,
+    modifier: Modifier,
+    onValueChange: (Float) -> Unit,
+    onValueChangeFinished: () -> Unit,
+) {
+    val shape = androidx.compose.foundation.shape.CircleShape
+    androidx.compose.material3.Slider(
+        value = value.coerceIn(0f, 1f),
+        onValueChange = onValueChange,
+        onValueChangeFinished = onValueChangeFinished,
+        enabled = enabled,
+        modifier = modifier,
+        thumb = { androidx.compose.foundation.layout.Spacer(Modifier.size(width = 1.dp, height = 24.dp)) },
+        track = { state ->
+            androidx.compose.foundation.layout.Box(
+                Modifier.fillMaxWidth().height(5.dp).clip(shape).background(color.copy(alpha = 0.22f)),
+            ) {
+                androidx.compose.foundation.layout.Box(
+                    Modifier.fillMaxWidth(state.value.coerceIn(0f, 1f)).height(5.dp).background(color.copy(alpha = 0.7f)),
+                )
+            }
+        },
+    )
 }

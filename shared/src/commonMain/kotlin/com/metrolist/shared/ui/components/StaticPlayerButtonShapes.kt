@@ -68,7 +68,7 @@ fun PlayerGroupToggleButton(
         shapes = playerGroupButtonShapes(leading, trailing),
         colors =
             ToggleButtonDefaults.colors(
-                containerColor = playerInactiveControlContainerColor(),
+                containerColor = if (com.metrolist.shared.settings.Settings.shared.cleanPlayer) androidx.compose.ui.graphics.Color.Transparent else playerInactiveControlContainerColor(),
                 contentColor = playerControlContentColor(),
                 checkedContainerColor =
                     if (usesAdaptiveMonochromePlayerControls()) playerAccentContainerColor() else MaterialTheme.colorScheme.secondary,

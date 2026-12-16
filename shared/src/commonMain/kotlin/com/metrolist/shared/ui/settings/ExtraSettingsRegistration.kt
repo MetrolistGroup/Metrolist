@@ -431,6 +431,12 @@ internal fun SettingsUiRegistryBuilder.registerExtraSettings(host: SharedSetting
                 footer = "Perubahan tampil saat widget diperbarui, misalnya ketika lagu berganti.",
             ) {
                 switch(
+                    id = "cleanPlayer",
+                    title = "Pemutar polos",
+                    description = "Tombol tanpa latar dan bar durasi tipis",
+                    checked = settings.cleanPlayer,
+                ) { settings.cleanPlayer = it }
+                switch(
                     id = "widgetGlass",
                     title = "Widget bergaya kaca",
                     description = "Latar widget musik dibuat tembus pandang",

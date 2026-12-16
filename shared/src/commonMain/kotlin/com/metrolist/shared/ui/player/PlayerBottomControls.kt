@@ -180,12 +180,12 @@ internal fun PlayerBottomControls(
                     modifier =
                         Modifier
                             .size(touchTarget)
-                            .glassRim(CircleShape)
+                            .then(if (com.metrolist.shared.settings.Settings.shared.cleanPlayer) Modifier else Modifier.glassRim(CircleShape))
                             .focusedPlayerBorder(CircleShape)
                             .playerControlBlend(),
                     colors =
                         IconButtonDefaults.filledTonalIconButtonColors(
-                            containerColor = playerInactiveControlContainerColor(),
+                            containerColor = if (com.metrolist.shared.settings.Settings.shared.cleanPlayer) androidx.compose.ui.graphics.Color.Transparent else playerInactiveControlContainerColor(),
                             contentColor = playerControlContentColor(),
                         ),
                 ) {
@@ -306,13 +306,13 @@ internal fun PlayerBottomControls(
                         modifier =
                             Modifier
                                 .size(touchTarget)
-                                .glassRim(CircleShape)
+                                .then(if (com.metrolist.shared.settings.Settings.shared.cleanPlayer) Modifier else Modifier.glassRim(CircleShape))
                                 .focusedPlayerBorder(CircleShape)
                                 .navigationPopupSource()
                                 .playerControlBlend(),
                         colors =
                             IconButtonDefaults.filledTonalIconButtonColors(
-                                containerColor = playerInactiveControlContainerColor(),
+                                containerColor = if (com.metrolist.shared.settings.Settings.shared.cleanPlayer) androidx.compose.ui.graphics.Color.Transparent else playerInactiveControlContainerColor(),
                                 contentColor = playerControlContentColor(),
                             ),
                     ) {
@@ -333,12 +333,12 @@ internal fun PlayerBottomControls(
                         modifier =
                             Modifier
                                 .size(touchTarget)
-                                .glassRim(CircleShape)
+                                .then(if (com.metrolist.shared.settings.Settings.shared.cleanPlayer) Modifier else Modifier.glassRim(CircleShape))
                                 .focusedPlayerBorder(CircleShape)
                                 .playerControlBlend(),
                         colors =
                             IconButtonDefaults.filledTonalIconButtonColors(
-                                containerColor = playerInactiveControlContainerColor(),
+                                containerColor = if (com.metrolist.shared.settings.Settings.shared.cleanPlayer) androidx.compose.ui.graphics.Color.Transparent else playerInactiveControlContainerColor(),
                                 contentColor = playerControlContentColor(),
                             ),
                     ) {

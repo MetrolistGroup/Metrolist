@@ -205,7 +205,7 @@ fun PlayerConnectedButtonGroup(
                             Modifier
                                 .navigationPopupSource()
                                 .then(if (action.text != null) Modifier.widthIn(min = buttonWidth) else Modifier.width(buttonWidth))
-                                .glassRim(playerGroupButtonShapes(leading, trailing).shape)
+                                .then(if (com.metrolist.shared.settings.Settings.shared.cleanPlayer) Modifier else Modifier.glassRim(playerGroupButtonShapes(leading, trailing).shape))
                                 .tvFocusHighlight(playerGroupButtonShapes(leading, trailing).shape, bringIntoView = false),
                     ) {
                         if (action.text != null) {

@@ -343,6 +343,30 @@ fun PlayerPrimaryControls(
     nextText: String = stringResource(Res.string.next),
     showLoadingIndicator: Boolean = true,
 ) {
+    if (Settings.shared.cleanPlayer) {
+        Row(
+            modifier = modifier.height(buttonHeight),
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceEvenly,
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        ) {
+            val white = sideButtonContentColor
+            CleanButton(previousText, onSkipPrevious) { CleanSkip(white, forward = false) }
+            CleanButton(
+                if (isPlaying) pauseText else playText,
+                onTogglePlay,
+                playPauseFocusRequester?.let { Modifier.focusRequester(it) } ?: Modifier,
+            ) {
+                androidx.compose.material3.Icon(
+                    if (isPlaying) MetrolistIcons.Default.Pause else MetrolistIcons.Default.PlayArrow,
+                    contentDescription = null,
+                    tint = white,
+                    modifier = Modifier.size(60.dp),
+                )
+            }
+            CleanButton(nextText, onSkipNext) { CleanSkip(white, forward = true) }
+        }
+        return
+    }
     val haptics = rememberMetrolistHaptics()
     val prevInteractionSource = remember { MutableInteractionSource() }
     val nextInteractionSource = remember { MutableInteractionSource() }
@@ -939,6 +963,42 @@ fun PlayerLikeShareButtons(
                     modifier = Modifier.size(iconSize),
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun CleanButton(
+    label: String,
+    onClick: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    androidx.compose.material3.IconButton(
+        onClick = { onClick?.invoke() },
+        enabled = onClick != null,
+        modifier = modifier.size(72.dp).semantics { contentDescription = label },
+    ) { content() }
+}
+
+/** The iOS-style double triangle. */
+@Composable
+private fun CleanSkip(
+    color: Color,
+    forward: Boolean,
+) {
+    androidx.compose.foundation.Canvas(Modifier.size(width = 46.dp, height = 30.dp)) {
+        val half = size.width / 2f
+        for (index in 0..1) {
+            val start = index * half
+            val base = if (forward) start else start + half
+            val tip = if (forward) start + half else start
+            val path = androidx.compose.ui.graphics.Path()
+            path.moveTo(base, 0f)
+            path.lineTo(tip, size.height / 2f)
+            path.lineTo(base, size.height)
+            path.close()
+            drawPath(path, color)
         }
     }
 }
