@@ -150,29 +150,38 @@ object IosPlaylistWidget {
                 downloaded = getString(environment, Res.string.downloaded_songs),
                 top = getString(environment, Res.string.my_top),
             )
+        val quickPicks = source.quickPicks(titles)
         val picks =
-            source.quickPicks(titles).map { pick ->
-                val artwork =
-                    pick.thumbnailUrl?.let { url ->
-                        IosWidgets.storeImage(widgetImageName(PICK_PREFIX, url, PICK_ARTWORK_SIZE)) {
-                            widgetImageBytes(url, PICK_ARTWORK_SIZE)
-                        }
-                    }
+            quickPicks.map { pick ->
                 WidgetPlaylistPick(
                     key = pick.key,
                     type = pick.targetType,
                     id = pick.targetId,
                     title = pick.title,
                     playLabel = getString(environment, Res.string.widget_play_item, pick.title),
-                    artwork = artwork,
+                    artwork = pick.artworkName()?.let(IosWidgets::storedImage),
                     openUrl = pick.openUrl(),
                     isLiked = pick.targetType == WidgetPlaylistTargetType.LIKED,
                 )
             }
+        // Picks show at once with the artwork already stored; the rest follows as it loads.
         IosWidgets.write(PLAYLISTS_KEY, Json.encodeToString(WidgetPlaylistsSnapshot(picks)))
-        IosWidgets.pruneImages(PICK_PREFIX, picks.mapNotNullTo(mutableSetOf()) { it.artwork })
+        val loaded =
+            picks.zip(quickPicks) { pick, quickPick ->
+                val url = quickPick.thumbnailUrl
+                val name = quickPick.artworkName()
+                if (pick.artwork != null || url == null || name == null) {
+                    pick
+                } else {
+                    pick.copy(artwork = IosWidgets.storeImage(name) { widgetImageBytes(url, PICK_ARTWORK_SIZE) })
+                }
+            }
+        if (loaded != picks) IosWidgets.write(PLAYLISTS_KEY, Json.encodeToString(WidgetPlaylistsSnapshot(loaded)))
+        IosWidgets.pruneImages(PICK_PREFIX, loaded.mapNotNullTo(mutableSetOf()) { it.artwork })
     }
 }
+
+private fun WidgetQuickPick.artworkName(): String? = thumbnailUrl?.let { widgetImageName(PICK_PREFIX, it, PICK_ARTWORK_SIZE) }
 
 // Resolved by resolveMobileDeepLink in shared/src/commonMain/kotlin/com/metrolist/shared/ui/mobile/MobileRoutes.kt.
 private fun WidgetQuickPick.openUrl(): String {

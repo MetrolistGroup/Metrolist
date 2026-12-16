@@ -136,6 +136,12 @@ object IosWidgets {
         reloader?.reloadTimelines()
     }
 
+    /** The file name the widget reads for [name] if it is already stored, without loading anything. */
+    internal fun storedImage(name: String): String? {
+        val directory = imageDirectory ?: return null
+        return name.takeIf { NSFileManager.defaultManager.fileExistsAtPath("$directory/$it") }
+    }
+
     /** Writes a square JPEG once per [name] and returns the file name the widget reads, or null when it cannot be stored. */
     internal suspend fun storeImage(
         name: String,
