@@ -222,7 +222,7 @@
     <string name="animated_cover_resolution_high">Vysoká (1080p)</string>
     <string name="animated_cover_resolution_original">Původní</string>
     <string name="enable_animated_covers">Animované obaly</string>
-    <string name="enable_animated_covers_desc">Zobrazovat animované obaly alb ze Spotify a Apple Music, pokud jsou k dispozici. Spotřebovává více místa v úložišti a mobilních dat.</string>
+    <string name="enable_animated_covers_desc">Zobrazovat animované obaly alb ze Spotify a Apple Music, pokud jsou k dispozici. Spotřebovává více úložiště a mobilních dat.</string>
     <string name="pause_listen_history">Pozastavit historii poslechu</string>
     <string name="queue_youtube_history_when_offline">Přidávat YouTube historii do fronty v offline režimu</string>
     <string name="queue_youtube_history_when_offline_desc">Ukládá záznamy poslechu na tomto zařízení a po obnovení připojení je odešle, pokud je aplikace spuštěná. Při pozastavené historii se poslech nezaznamenává.</string>
@@ -1100,7 +1100,7 @@
     <string name="auto_download_on_like">Automaticky stahovat při přidání do oblíbených</string>
     <string name="clear_song_cache_dialog">Opravdu chcete smazat všechny skladby z mezipaměti?</string>
     <string name="clear_image_cache_dialog">Opravdu chcete smazat všechny obrázky z mezipaměti?</string>
-    <string name="clear_music_video_cache_dialog" tools:ignore="MissingTranslation">Opravdu chcete vymazat všechny rozlišení videoklipů z mezipaměti?</string>
+    <string name="clear_music_video_cache_dialog" tools:ignore="MissingTranslation">Opravdu chcete z mezipaměti vymazat všechna přiřazení skladeb k videoklipům?</string>
     <string name="disable">Zakázat</string>
     <string name="history_duration">Délka historie</string>
     <string name="information">Informace</string>
@@ -1139,7 +1139,7 @@
     <string name="download_desc">Zpřístupnit pro poslech v offline režimu</string>
     <string name="refetch_desc">Získat nejnovější metadata z YouTube Music</string>
     <string name="cache_size_warning_title">Snížit limit mezipaměti?</string>
-    <string name="cache_size_warning_message">Nový limit mezipaměti je nižší než aktuální využití (%1$s). Aby aplikace dodržela nový limit, může odstranit některé soubory z %2$s. Pokračovat?</string>
+    <string name="cache_size_warning_message">Nový limit mezipaměti je nižší než aktuální využití (%1$s). Aby aplikace dodržela nový limit, může odstranit některé soubory z %2$s. Chcete přesto pokračovat?</string>
     <string name="lyrics_animation_style">Styl animace slovo po slově</string>
     <string name="none">Žádné</string>
     <string name="expressive_style">Expresivní</string>
@@ -1374,7 +1374,7 @@
     <string name="menu_repeat">Opakování</string>
     <string name="menu_repeat_off">Vypnuto</string>
     <string name="menu_repeat_all">Vše</string>
-    <string name="menu_repeat_one">Jednou</string>
+    <string name="menu_repeat_one">Jednu</string>
     <string name="menu_increase_volume">Zvýšit hlasitost</string>
     <string name="menu_decrease_volume">Snížit hlasitost</string>
     <string name="menu_mute">Ztlumit</string>
@@ -1783,7 +1783,7 @@
     <string name="shortcut_toggle_video">Přepnout režim videa / prohlížeč</string>
     <string name="shortcut_toggle_fullscreen_video">Přepnout video na celou obrazovku</string>
     <string name="shortcut_developer_log">Prohlížeč vývojářských záznamů</string>
-    <string name="restore_replaces_data">Tím se nahradí vaše stávající nastavení, přihlašovací údaje, účty a data knihovny. Metrolist se automaticky restartuje.</string>
+    <string name="restore_replaces_data">Tímto se nahradí vaše stávající nastavení, přihlašovací údaje, účty a data knihovny. Metrolist se automaticky restartuje.</string>
     <string name="discord_logged_in">Jste přihlášeni</string>
     <string name="lastfm_logged_in_as">Přihlášen jako %1$s</string>
     <string name="lastfm_scrobble_percentage">Procento: %1$d %2$s</string>
@@ -1796,7 +1796,7 @@
     <string name="error_with_message">Chyba: %1$s</string>
     <string name="shortcut_toggle_lyrics">Přepnout panel / výsuvný panel pro text skladby</string>
     <string name="shortcut_toggle_queue">Přepnout panel / výsuvný panel pro frontu</string>
-    <string name="shortcut_dismiss_dialogs">Zavřít dialogová okna nebo režim celé obrazovky</string>
+    <string name="shortcut_dismiss_dialogs">Zavřít dialogová okna / ukončit režim celé obrazovky</string>
     <string name="romanize_track">Převést skladbu do latinky</string>
     <string name="select_to_cancel">Kliknutím zrušíte</string>
     <string name="listenbrainz_description">Propojte si účet ListenBrainz a nastavte si chování scrobbleru</string>
@@ -2303,7 +2303,7 @@
     <string name="leave_room">Opustit místnost</string>
     <string name="room_code">Kód místnosti</string>
     <string name="add_to_library">Přidat do knihovny</string>
-    <string name="player_canvas_desc">Přehrávat videa Canvas ze Spotify a YouTube na pozadí rozbaleného přehrávače, pokud jsou k dispozici. Spotřebovává více místa v úložišti a mobilních dat.</string>
+    <string name="player_canvas_desc">Přehrávat videa Canvas ze Spotify a YouTube na pozadí rozbaleného přehrávače, pokud jsou k dispozici. Spotřebovává více úložiště a mobilních dat.</string>
     <string name="disable_animated_artwork_on_mobile_data">Zakázat animované obaly alb při připojení přes mobilní data</string>
     <string name="disable_animated_artwork_on_mobile_data_desc">Zobrazovat statické obaly alb při připojení přes mobilní data, i když jsou animace uloženy v mezipaměti</string>
     <string name="hidden_home_items_desc">Zobrazit a odkrýt umělce a podcasty skryté na Domovské stránce. Položky připnuté na Rychlý výběr zůstanou viditelné.</string>
@@ -2942,8 +2942,8 @@
     <string name="lyrics_provider_limusic_description">Texty od komunity synchronizované s konkrétním videem na YouTube</string>
     <string name="device_connect_server_port_label">Pevný port serveru</string>
     <string name="device_connect_server_port_hint">Zadejte číslo od 1024 do 65535 nebo 0 pro automatický výběr.</string>
-    <string name="device_connect_server_port_auto">Automaticky (náhodně)</string>
-    <string name="device_connect_server_port_auto_active">Automaticky (%1$d)</string>
+    <string name="device_connect_server_port_auto">Automatický (náhodně)</string>
+    <string name="device_connect_server_port_auto_active">Automatický (%1$d)</string>
     <string name="artist_about_title">O umělci</string>
     <string name="sleep_timer_end_of_playlist">Konec playlistu</string>
     <string name="sleep_timer_finish_song">Dohrát aktuální skladbu</string>
@@ -2952,13 +2952,13 @@
     <string name="sleep_timer_fade_description">Během poslední minuty postupně snížit hlasitost</string>
     <string name="sleep_timer_end_of_playlist_description">Časovač spánku: konec playlistu</string>
     <string name="stopping_at_end_of_playlist">Přehrávání se zastaví na konci playlistu</string>
-    <string name="clearing_search_history_progress">Mazání historie vyhledávání… Počet dotazů odeslaných k odstranění do služby YouTube Music: %1$d</string>
-    <string name="metro_easter_egg_enabled">🚇 Vítejte v metru! Pozor na mezeru mezi vlakem a nástupištěm.</string>
-    <string name="metro_easter_egg_disabled">Režim metra vypnut</string>
-    <string name="metro_easter_egg_title">Režim metra</string>
+    <string name="clearing_search_history_progress">Mazání historie vyhledávání… Odesláno k odstranění na YouTube Music: %1$d</string>
+    <string name="metro_easter_egg_enabled">🚇 Vítejte v metru! Ukončete výstup a nástup, dveře se zavírají.</string>
+    <string name="metro_easter_egg_disabled">Režim metro vypnut</string>
+    <string name="metro_easter_egg_title">Režim metro</string>
     <string name="metro_easter_egg_description">Projeďte se vlakem MP14 po ukazateli průběhu přehrávání. Ilustraci vlaku vytvořil @ipsumhh (x.com/ipsumhh).</string>
     <string name="android_auto_show_tracks">Zobrazit skladby</string>
-    <string name="token_login_guide">1. Na zařízení, kde jste přihlášeni, otevřete nabídku účtu v aplikaci Metrolist a vyberte %1$s. Zapněte %2$s a zkopírujte celý token.\n2. Na tomto zařízení zapněte %2$s, nahraďte veškerý text svým tokenem a vyberte %3$s.\n\nPokud se ověření nezdaří, zkontrolujte připojení a ujistěte se, že jste zkopírovali celý token. Pokud stále nejste přihlášeni, vyberte v nabídce účtu %4$s.\n\nKaždý, kdo má váš token, má přístup k vašemu účtu.</string>
+    <string name="token_login_guide">1. Na zařízení, kde jste přihlášeni, otevřete nabídku účtu Metrolist a vyberte možnost %1$s. Zapněte volbu %2$s a zkopírujte celý token.\n2. Na tomto zařízení zapněte volbu %2$s, nahraďte veškerý text svým tokenem a vyberte %3$s.\n\nPokud se ověření nezdaří, zkontrolujte připojení a ujistěte se, že jste zkopírovali celý token. Pokud stále nejste přihlášeni, zvolte v nabídce účtu možnost %4$s.\n\nKdokoli s vaším tokenem může získat přístup k vašemu účtu.</string>
     <string name="artist_metadata_pair">%1$s • %2$s</string>
     <string name="pin_miniplayer_on_hyprland">Zobrazovat mini přehrávač na všech pracovních plochách</string>
     <string name="pin_miniplayer_on_hyprland_description">Při příštím otevření mini přehrávače v prostředí Hyprland připnout plovoucí okno</string>
@@ -2973,4 +2973,15 @@
     <string name="refresh_rate_144">144 Hz</string>
     <string name="refresh_rate_165">165 Hz</string>
     <string name="refresh_rate_185">185 Hz</string>
+    <string name="app_icon_neural_aero">Neural Aero</string>
+    <string name="app_icon_neural_synth">Neural Synth</string>
+    <string name="app_icon_rainbow_aurora">Duhová polární záře</string>
+    <string name="app_icon_rainbow_spectrum">Duhové spektrum</string>
+    <string name="skip_all">Přeskočit vše</string>
+    <string name="copy_error">Kopírovat chybu</string>
+    <string name="playlist_save_stopped">Přidávání do %1$s zastaveno. Zkuste to znovu pro dokončení.</string>
+    <string name="playlist_cache_failed">Uloženo do %1$s na YouTube. Zkuste to znovu pro obnovení v tomto zařízení.</string>
+    <string name="playlist_save_failed">Nepodařilo se přidat do %1$s</string>
+    <string name="playlist_save_pending">Uloženo do %1$s. Synchronizuje se, až budete online.</string>
+    <string name="playlist_save_skipped">Duplikáty v %1$s byly přeskočeny</string>
 </resources>
