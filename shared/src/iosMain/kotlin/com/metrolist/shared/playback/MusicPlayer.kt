@@ -516,7 +516,10 @@ class MusicPlayer internal constructor(
         val bridgeFile: String?,
         val bridgeHeadMs: Long,
         val crossfadeSwitchMs: Long?,
-    )
+    ) {
+        // The mixed start without the previous song's reporting, so a failed reload keeps the gain the file was mixed for.
+        var mixedStart: BridgeOverlap? = null
+    }
 
     private var resourceReloadFallback: ResourceReloadFallback? = null
         set(value) {
@@ -1130,6 +1133,7 @@ class MusicPlayer internal constructor(
         discardCrossfadeBridge()
         // The new item does not hold the previous song's tail, so its play ends here even when a failed reload brings the
         // mixed file back.
+        val mixedStart = bridgeOverlap
         finishBridgeOverlap(currentPositionMs())
         if (!preservePlaybackInstance) {
             finishFadeOut()
@@ -1175,6 +1179,10 @@ class MusicPlayer internal constructor(
                             crossfadeSwitchMs = crossfadeSwitchMs,
                         )
                 }
+            }
+            mixedStart?.let { overlap ->
+                resourceReloadFallback?.takeIf { it.bridgeFile != null && it.mixedStart == null }?.mixedStart =
+                    BridgeOverlap(overlap.switchMs, overlap.endMs, overlap.tapGain, null, null, null, null)
             }
             cleanupItemObservers()
             isResourceReloadSeekPending = false
@@ -2932,6 +2940,7 @@ class MusicPlayer internal constructor(
         retireBridgeFile()
         bridgeFile = fallback.bridgeFile?.also { retiredBridgeFiles.remove(it) }
         bridgeHeadMs = fallback.bridgeHeadMs
+        bridgeOverlap = fallback.mixedStart
         crossfadeSwitchMs = fallback.crossfadeSwitchMs
         observePlayerItem(fallback.item)
         audioTapInstalled = fallback.audioTapInstalled
@@ -2943,6 +2952,7 @@ class MusicPlayer internal constructor(
         _duration.value = fallback.durationMs
         _bufferedPosition.value = fallback.durationMs
         _currentPosition.value = positionMs
+        if (bridgeOverlap != null) applyPlaybackVolume()
         didEmitEof = false
         pendingEofPlaybackInstanceId = null
         val instanceId = playbackInstanceId
