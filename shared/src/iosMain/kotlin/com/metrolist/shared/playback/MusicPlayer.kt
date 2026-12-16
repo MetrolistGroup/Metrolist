@@ -659,6 +659,7 @@ class MusicPlayer internal constructor(
                 .distinctUntilChanged()
                 .collect { (enabled, _, _) ->
                     if (!enabled) {
+                        val _ = completeCrossfadeBridge()
                         cancelActiveCrossfade()
                         cancelBridgeHead()
                     }
@@ -885,6 +886,7 @@ class MusicPlayer internal constructor(
             canUseIosAudioProcessingTap(prepared.resource, prepared.resource.url) &&
             needsAudioTap(prepared.resource)
         ) {
+            if (completeCrossfadeBridge()) return
             val nextSong = prepared.song
             val nextResource = prepared.resource
             val nextIndex = prepared.queueIndex
@@ -1021,7 +1023,7 @@ class MusicPlayer internal constructor(
                 val carAudio = session.currentRoute.hasCarAudioOutput()
                 if (carAudioRoute != carAudio) {
                     carAudioRoute = carAudio
-                    if (!carAudio) discardCrossfadeBridge()
+                    if (!carAudio && !completeCrossfadeBridge()) discardCrossfadeBridge()
                     // The route switch interrupts the audio itself, so the early end can change with it.
                     if (crossfadeBridge == null) setCrossfadeSwitch(plannedCrossfadeSwitchMs(playbackEndMs(), nativePositionMs()))
                 }
@@ -1341,7 +1343,7 @@ class MusicPlayer internal constructor(
         resource: PlaybackResource,
         crossfadePlanPositionMs: Long? = null,
     ): Boolean {
-        if (_currentSong.value?.id != song.id || playbackInstanceId == 0L) return false
+        if (completeCrossfadeBridge() || _currentSong.value?.id != song.id || playbackInstanceId == 0L) return false
         cancelActiveCrossfade()
         return play(
             song,
@@ -1411,7 +1413,7 @@ class MusicPlayer internal constructor(
                                 stalled = true
                             }
                         }
-                        if (!isCurrent()) return@withTimeoutOrNull false
+                        if (!isCurrent() || completeCrossfadeBridge()) return@withTimeoutOrNull false
                         if (playing != advancing() || abs(currentPositionMs() - targetMs) > 100L) continue
 
                         cancelPreparedPlayback()
@@ -1480,6 +1482,7 @@ class MusicPlayer internal constructor(
     }
 
     fun pause() {
+        val _ = completeCrossfadeBridge()
         playbackCommandEvents.update { it + 1 }
         failedPlaybackWanted = false
         _currentPosition.value = currentPositionMs()
@@ -1509,6 +1512,7 @@ class MusicPlayer internal constructor(
     }
 
     internal fun suspendForQueueTransition(nextVideoId: String? = null) {
+        val _ = completeCrossfadeBridge()
         if (preparedPlayback?.song?.id != nextVideoId) cancelPreparedPlayback()
         if (_currentSong.value?.id != nextVideoId) {
             resourceReloadFallback = null
@@ -1528,10 +1532,11 @@ class MusicPlayer internal constructor(
         playbackCommandEvents.update { it + 1 }
         pauseOnMute.cancelResume()
         if (isQueueTransitionPending) return
+        val _ = completeCrossfadeBridge()
         audioSessionInterrupted = false
         wasPlayingBeforeInterruption = false
         pendingInterruptionRecovery = false
-        if (_currentPlaybackResource.value == null || _loadError.value != null) {
+        if (player.currentItem == null || _currentPlaybackResource.value == null || _loadError.value != null) {
             _currentSong.value?.let { emitQueuePlayback(it) }
             return
         }
@@ -1619,6 +1624,8 @@ class MusicPlayer internal constructor(
         position: Long,
         publishCommand: Boolean = true,
     ) {
+        // An automatic skip was calculated for the outgoing song.
+        if (completeCrossfadeBridge() && (!publishCommand || player.currentItem == null)) return
         if (publishCommand) playbackCommandEvents.update { it + 1 }
         _currentPosition.value = currentPositionMs()
         sampleChanges.trySend(Unit)
@@ -1744,7 +1751,7 @@ class MusicPlayer internal constructor(
         resource: PlaybackResource,
         queueIndex: Int,
     ) {
-        if (isListenTogetherActive()) return
+        if (isListenTogetherActive() || completeCrossfadeBridge()) return
         if (queue.songs.value
                 .getOrNull(queueIndex)
                 ?.id != song.id || !isNextQueueIndex(queueIndex)
@@ -1846,6 +1853,7 @@ class MusicPlayer internal constructor(
     }
 
     internal fun cancelCrossfadeTransition() {
+        val _ = completeCrossfadeBridge()
         cancelPreparedPlayback()
         cancelBridgeHead()
     }
@@ -2317,7 +2325,7 @@ class MusicPlayer internal constructor(
         )
     }
 
-    /** Makes the bridge the current song once the queue has moved on to it. */
+    // AVQueuePlayer can advance before the currentItem observer runs on Main. Commands must use the song already playing.
     private fun completeCrossfadeBridge(): Boolean {
         val bridge = crossfadeBridge?.takeIf { it.queued } ?: return false
         val item = bridge.item ?: return false
@@ -2326,7 +2334,10 @@ class MusicPlayer internal constructor(
             // The queue changed right before the join, so the bridge holds the wrong song; end like a normal song end.
             discardCrossfadeBridge()
             crossfadeSwitchMs = null
-            notifyPlaybackEnded()
+            if (!didEmitEof && wantsPlayback) {
+                _currentPosition.value = bridge.switchMs
+                reportPlaybackEnded()
+            }
         }
         return true
     }
@@ -3102,7 +3113,7 @@ class MusicPlayer internal constructor(
                     scope.launch {
                         delay(CROSSFADE_BRIDGE_JOIN_TIMEOUT_MS)
                         bridge.joinTimeout = null
-                        if (crossfadeBridge !== bridge) return@launch
+                        if (crossfadeBridge !== bridge || completeCrossfadeBridge()) return@launch
                         failCrossfadeBridge(bridge, "join")
                         notifyPlaybackEnded()
                     }
@@ -3133,6 +3144,10 @@ class MusicPlayer internal constructor(
                 if (finishPreparedPlaybackTransition(requireIncomingPlaying = crossfadeWasPending)) return
             }
         if (crossfadeWasPending) cancelPreparedPlayback()
+        reportPlaybackEnded()
+    }
+
+    private fun reportPlaybackEnded() {
         // The incoming song can end before the outgoing tail does, so silence the tail before reporting the stop.
         finishFadeOut()
         resourceReloadFallback = null
