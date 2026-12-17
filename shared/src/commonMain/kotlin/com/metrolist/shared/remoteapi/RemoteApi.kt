@@ -319,19 +319,28 @@ class RemoteApi(
         }
     }
 
+    // Main orders overlapping lookups without cancelling playback until a request has playable songs.
+    private var nextPlayId = 0L
+    private var appliedPlayId = 0L
+    private var appliedGeneration: Long? = null
+
     private suspend fun play(arguments: JsonObject): JsonElement {
-        // Reserve before the lookups so a newer local or remote play request wins over this one.
-        val generation = withContext(Dispatchers.Main) { playback.reserveExplicitPlaybackGeneration() }
         val playlistId = arguments.string("playlist_id")
+        val videoIds =
+            (arguments["video_ids"] as? JsonArray)
+                ?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf(String::isNotEmpty) }
+                .orEmpty()
+        if (playlistId == null && videoIds.isEmpty()) throw ApiException("Pass playlist_id or video_ids.")
+
+        val (requestId, initialGeneration) =
+            withContext(Dispatchers.Main) {
+                nextPlayId++
+                nextPlayId to playback.explicitPlaybackGeneration
+            }
         val songs =
             if (playlistId != null) {
                 playlistSongs(requirePlaylist(playlistId).id)
             } else {
-                val videoIds =
-                    (arguments["video_ids"] as? JsonArray)
-                        ?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf(String::isNotEmpty) }
-                        .orEmpty()
-                if (videoIds.isEmpty()) throw ApiException("Pass playlist_id or video_ids.")
                 songsForVideoIds(videoIds)
             }
         val playable = BlockedContent.filterPlayableSongs(songs)
@@ -339,9 +348,14 @@ class RemoteApi(
         // Without "shuffle" the queue plays in order, even when the player keeps shuffle on across queues.
         val shuffle = arguments.boolean("shuffle") == true
         withContext(Dispatchers.Main) {
-            if (playback.explicitPlaybackGeneration != generation) {
+            val current = playback.explicitPlaybackGeneration
+            // Only an earlier API request may have advanced playback during this lookup.
+            if (requestId <= appliedPlayId || (current != initialGeneration && current != appliedGeneration)) {
                 throw ApiException("Playback was changed before this request finished, so it was not applied.")
             }
+            val generation = playback.reserveExplicitPlaybackGeneration()
+            appliedPlayId = requestId
+            appliedGeneration = generation
             playback.playQueueAtGeneration(generation, playable, shuffle)
         }
         return buildJsonObject { put("queued_songs", playable.size) }

@@ -43,7 +43,7 @@ curl -H "Authorization: Bearer <token>" -d '{"query":"Daft Punk One More Time"}'
 | `get_playlist` | Songs stored for a library playlist. |
 | `create_playlist` | New local playlist, or synced with `sync_to_youtube`. |
 | `add_to_playlist` | Adds songs to an editable library playlist. |
-| `play` | Replaces the queue with a playlist or video IDs, optionally shuffled. The count excludes blocked and unavailable songs. A newer selection or stop cancels a pending request. |
+| `play` | Replaces the queue with a playlist or video IDs, optionally shuffled. The count excludes blocked and unavailable songs. A newer selection or stop cancels a pending request. Rejected requests leave pending playback alone. |
 | `playback_control` | `pause`, `resume`, `toggle`, `next` or `previous`. `pause` and `resume` act on the playback intent, so they are safe while a track loads. |
 | `now_playing` | Current song, play state, position and queue length. |
 
