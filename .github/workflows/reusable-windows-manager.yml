@@ -119,7 +119,9 @@ jobs:
           $env:METROLIST_MANAGER_E2E_BINARY = (Resolve-Path "dist/$env:INSTALLER").Path
           $env:METROLIST_MANAGER_E2E_PAYLOAD = $env:PORTABLE_PAYLOAD
           $env:METROLIST_MANAGER_E2E_VERSION = $env:APP_VERSION
-          dotnet test --project manager-source/tests/MetrolistManager.Tests
+          # dotnet test reads global.json, which selects Microsoft.Testing.Platform, from the working directory.
+          Set-Location manager-source
+          dotnet test --project tests/MetrolistManager.Tests
           if ($LASTEXITCODE -ne 0) { throw "dotnet test failed with exit code $LASTEXITCODE" }
 
       - name: Upload manager artifact
