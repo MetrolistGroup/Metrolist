@@ -13,6 +13,8 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY = "MetrolistGroup/Metrolist"
+# Releases before the ARM64 Windows installer shipped still get recipes, without that WinGet entry.
+OPTIONAL_ASSETS = {"WINDOWS_ARM64"}
 
 
 def release_assets(version):
@@ -57,6 +59,8 @@ def verified_release(assets_dir, metadata):
     if len(set(names)) != len(names):
         raise ValueError("Duplicate release asset names")
     for key, name in release_assets(tag[1:]).items():
+        if key in OPTIONAL_ASSETS and name not in names and name not in checksums:
+            continue
         if name not in names or name not in checksums:
             raise ValueError(f"Missing release asset or checksum: {name}")
         path = assets_dir / name
@@ -77,9 +81,10 @@ def verified_release(assets_dir, metadata):
 
 
 def render(path, substitutions):
-    def replace(match):
-        return substitutions[match[1]]
-    return re.sub(r"@([A-Z0-9_]+)@", replace, path.read_text())
+    template = path.read_text()
+    if "WINDOWS_ARM64_URL" not in substitutions:
+        template = re.sub(r"  - Architecture: arm64\n(?:    .*\n)*", "", template)
+    return re.sub(r"@([A-Z0-9_]+)@", lambda match: substitutions[match[1]], template)
 
 
 def generate(assets_dir, metadata, output):

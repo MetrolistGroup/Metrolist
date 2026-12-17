@@ -26,7 +26,7 @@ The workflow keeps `distribution-recipes` for 30 days. Cleanup removes only inte
 
 ## WinGet
 
-`packaging/winget/` defines version, locale and installer manifests under `manifests/m/MetrolistGroup/Metrolist/VERSION/`. WinGet uses the release-bound MetrolistManager executables for x64 and ARM64, not the portable ZIPs. Their silent options and per-user uninstall identity must match that pinned manager.
+`packaging/winget/` defines version, locale and installer manifests under `manifests/m/MetrolistGroup/Metrolist/VERSION/`. WinGet uses the release-bound MetrolistManager executables for x64 and ARM64, not the portable ZIPs. Their silent options and per-user uninstall identity must match that pinned manager. The generator drops the ARM64 entry for older releases that have no ARM64 installer.
 
 Run `winget validate --manifest PATH` on Windows, then test clean install, upgrade and uninstall before submission. Do not request elevation or purge user data.
 

@@ -81,6 +81,18 @@ class DistributionTest(unittest.TestCase):
                     self.generate()
                 self.assertFalse(self.output.exists())
 
+    def test_releases_without_the_arm64_installer_omit_its_winget_entry(self):
+        name = release_assets(self.version)['WINDOWS_ARM64']
+        (self.assets / name).unlink()
+        sums = self.assets / 'SHA256SUMS'
+        sums.write_text(''.join(line + '\n' for line in sums.read_text().splitlines() if not line.endswith(name)))
+        self.release['assets'] = [asset for asset in self.release['assets'] if asset['name'] != name]
+        self.generate()
+        installer = next((self.output / 'winget').rglob('*.installer.yaml')).read_text()
+        self.assertIn('metrolist-installer-windows-x64-14.0.0.exe', installer)
+        self.assertNotIn('arm64', installer)
+        self.assertTrue(installer.rstrip().endswith('ManifestVersion: 1.28.0'))
+
     def test_rejects_checksum_mismatch_missing_asset_and_duplicate_sum(self):
         name = next(iter(release_assets(self.version).values()))
         file = self.assets / name
