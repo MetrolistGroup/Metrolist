@@ -14,7 +14,7 @@ Release callers pass `run-verification: false` only after the gate passes. `-Pme
 | Windows manager tests and payload installation | `build-desktop.yml` with `windows-manager=true` |
 | Shared JAR integrity checks | Linux verification; manual packaging also checks final distributables |
 
-Packaging jobs always keep the macOS architecture inspection, APK signature checks, archive existence and version checks, provenance, Sentry uploads, staging and publication. The stable Windows manager installer builds in parallel with portable packaging.
+Packaging jobs always keep the macOS architecture inspection, APK signature checks, archive existence and version checks, provenance, Sentry uploads, staging and publication. The stable x64 and ARM64 Windows manager installers build after their portable packages, which they install during verification.
 
 ## Caches
 

@@ -48,6 +48,7 @@ class DistributionTest(unittest.TestCase):
         self.assertIn('Silent: --silent\n', installer)
         self.assertIn('Custom: --launch=false', installer)
         self.assertIn('metrolist-installer-windows-x64-14.0.0.exe', installer)
+        self.assertIn('metrolist-installer-windows-arm64-14.0.0.exe', installer)
         self.assertNotIn('Metrolist-Desktop-windows.zip', installer)
         data = json.loads((self.output / 'nix/packaging/release.json').read_text())
         self.assertEqual(set(data['linux']), {'x86_64-linux', 'aarch64-linux'})

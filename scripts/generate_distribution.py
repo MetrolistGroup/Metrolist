@@ -17,7 +17,8 @@ REPOSITORY = "MetrolistGroup/Metrolist"
 
 def release_assets(version):
     return {
-        "WINDOWS": f"metrolist-installer-windows-x64-{version}.exe",
+        "WINDOWS_X64": f"metrolist-installer-windows-x64-{version}.exe",
+        "WINDOWS_ARM64": f"metrolist-installer-windows-arm64-{version}.exe",
         "MACOS_ARM64": f"metrolist-desktop-macos-arm64-{version}.dmg",
         "MACOS_X64": f"metrolist-desktop-macos-x64-{version}.dmg",
         "LINUX_X64": f"metrolist-desktop-linux-x64-{version}.AppImage",

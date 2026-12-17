@@ -16,7 +16,7 @@ The gate first tries the release revision, then each metadata-equivalent ancesto
 gh workflow run ci.yml --ref main
 ```
 
-Once the gate passes, release jobs build, sign and upload. They skip unit tests, lint, JVM launch smoke tests, verification-only Gradle dependencies and the duplicate iOS simulator job. They still inspect archive versions and native architectures and verify APK signatures. `metrolist.verifyPackaging=false` removes the Gradle verification dependencies only in these gated jobs; normal builds keep them. Manual package dispatches keep final distributable inspection. `build-desktop.yml` with `windows-manager=true` builds and tests the pinned Windows installer against the native portable ZIP, including install, repair and uninstall. Run it when changing installer or payload behavior. Stable releases run the same installer test against the native Windows x64 ZIP before publishing, and the native Linux x64 and Windows x64 jobs run the strict launch smoke. See [release verification gate](build-performance.md#release-verification-gate) for where skipped checks run.
+Once the gate passes, release jobs build, sign and upload. They skip unit tests, lint, JVM launch smoke tests, verification-only Gradle dependencies and the duplicate iOS simulator job. They still inspect archive versions and native architectures and verify APK signatures. `metrolist.verifyPackaging=false` removes the Gradle verification dependencies only in these gated jobs; normal builds keep them. Manual package dispatches keep final distributable inspection. `build-desktop.yml` with `windows-manager=true` builds the pinned Windows installers for x64 and ARM64 and tests each against its architecture's portable ZIP, including install, repair and uninstall. Run it when changing installer or payload behavior. Stable releases run the same installer tests against the native Windows x64 ZIP and the Windows ARM64 ZIP before publishing, and the native Linux x64 and Windows x64 jobs run the strict launch smoke. See [release verification gate](build-performance.md#release-verification-gate) for where skipped checks run.
 
 The prepare jobs have read-only Actions and checks permissions for this gate. Release credentials stay in the platform and publication jobs. Credential-bearing Gradle configuration caches are never persisted.
 
@@ -30,7 +30,7 @@ Run [Build Desktop](../.github/workflows/build-desktop.yml) with `windows-test-s
 
 The x64 signing build uses the same checked-in Native Image metadata as release tags and runs the strict packaged launch checks. Use the native tester dispatch to collect an extra JVM startup trace on an interactive Windows runner.
 
-The `metrolist` project uses the `test-signing` policy. The `windows-binaries` configuration signs the installer and both architectures of the launcher and login helper. The [packaging script](../scripts/build_windows_signing.ps1) checks the test certificate, updates the helper checksums and builds the portable ZIPs. It then builds a separate test MSIX identity for x64 and ARM64. The `windows-msix` configuration signs the combined bundle. When replacing the test certificate, verify its thumbprint in SignPath and update the pin in the script.
+The `metrolist` project uses the `test-signing` policy. The `windows-binaries` configuration signs the x64 installer and both architectures of the launcher and login helper. The [packaging script](../scripts/build_windows_signing.ps1) checks the test certificate, updates the helper checksums and builds the portable ZIPs. It then builds a separate test MSIX identity for x64 and ARM64. The `windows-msix` configuration signs the combined bundle. When replacing the test certificate, verify its thumbprint in SignPath and update the pin in the script.
 
 The run summary links both signing requests. The `windows-test-signed` artifact contains the installer, two ZIPs, the bundle and SHA256SUMS for four days. The test certificate is self-signed. Never publish these files as releases. The installer targets the corresponding GitHub release, so use the ZIPs or bundle to exercise the test-signed apps.
 
@@ -75,7 +75,7 @@ To check reproducibility, build the same committed source in two fresh recursive
 
 1. Run the affected [checks](checks.md) before tagging.
 2. Supply Android signing, Last.fm and Lyprio credentials. The workflow checks the APK with `apksigner`.
-3. Let platform jobs produce Android, desktop, the pinned Windows manager installer and unsigned iOS packages.
+3. Let platform jobs produce Android, desktop, the pinned x64 and ARM64 Windows manager installers and unsigned iOS packages.
 4. Publication validates expected assets and checksums in a draft, then publishes. A rerun cannot modify a published release; it succeeds only when all expected assets already exist.
 5. Sentry finalization and intermediate-artifact cleanup run after successful publication. Failures keep artifacts for retry within their retention period.
 
