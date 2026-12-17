@@ -1113,6 +1113,29 @@ class PlayerConnection(
         }
     }
 
+    internal fun playQueueAtGeneration(
+        generation: Long,
+        songs: List<SongItem>,
+        shuffle: Boolean,
+    ) {
+        if (songs.isEmpty()) return
+        playWhenConnected(generation) {
+            Settings.shared.pendingContinuePlayback = false
+            playConnectedQueue(
+                generation,
+                songs,
+                startIndex = if (shuffle) songs.indices.random() else 0,
+                queueTitle = null,
+                finite = true,
+                shuffleModeEnabled = shuffle,
+                playlistPage = null,
+                songsOnly = false,
+                startVideo = false,
+                startPlaying = true,
+            )
+        }
+    }
+
     private fun playConnectedQueue(
         generation: Long,
         songs: List<SongItem>,
@@ -1123,6 +1146,7 @@ class PlayerConnection(
         playlistPage: PlaylistPage?,
         songsOnly: Boolean,
         startVideo: Boolean,
+        startPlaying: Boolean? = null,
     ) {
         // Synced queue snapshots have no continuation cursor in the wire protocol.
         if (playlistPage?.hasMore == true &&
@@ -1184,8 +1208,9 @@ class PlayerConnection(
             shuffleModeEnabled = shuffleModeEnabled,
             playlistPage = playlistPage,
             songsOnly = songsOnly,
-            startPlaying = localSongChangeStartsPlayback(),
+            startPlaying = startPlaying ?: localSongChangeStartsPlayback(),
             startVideo = startVideo,
+            castAutoplay = startPlaying,
         )
     }
 
@@ -1240,28 +1265,34 @@ class PlayerConnection(
         }
     }
 
-    override fun togglePlayPause() {
+    /** The playback intent that [togglePlayPause] flips: the cast state while casting, else the player's. */
+    val wantsPlayback: Boolean
+        get() = _castState.value.takeIf { it.isConnected }?.isPlaying ?: (musicService?.player?.wantsPlayback == true)
+
+    fun pausePlayback() = setPlayback(false)
+
+    fun resumePlayback() = setPlayback(true)
+
+    override fun togglePlayPause() = setPlayback(null)
+
+    private fun setPlayback(requested: Boolean?) {
         pendingDismissContinuePlayback = false
         Settings.shared.pendingContinuePlayback = false
-        if (deferUntilConnected { togglePlayPause() }) return
+        if (deferUntilConnected { setPlayback(requested) }) return
         if (AndroidListenTogetherManager.isGuestPlaybackLocked) return
-        val action =
-            if (_castState.value.takeIf { it.isConnected }?.isPlaying
-                ?: (musicService?.player?.wantsPlayback == true)
-            ) {
-                DcPlaybackAction.PAUSE
-            } else {
-                DcPlaybackAction.PLAY
-            }
-        if (AndroidDeviceConnect.intercept(DcPlaybackCommand(action), expectedQueue = _queueSnapshot.value)) return
         val service = musicService ?: return
-        if (_castState.value.isConnected) {
-            service.toggleCastPlayback()
-        } else if (service.player.wantsPlayback) {
+        val casting = service.castManager.state.value
+        val current = if (casting.isConnected) casting.isPlaying else service.player.wantsPlayback
+        // Only local playback has immediate intent. Remote reports can lag several commands.
+        if (requested == current && !casting.isConnected && !AndroidDeviceConnect.manager.remote.hasActiveOrPendingSession) return
+        val playing = requested ?: !current
+        val action = if (playing) DcPlaybackAction.PLAY else DcPlaybackAction.PAUSE
+        if (AndroidDeviceConnect.intercept(DcPlaybackCommand(action), expectedQueue = _queueSnapshot.value)) return
+        if (casting.isConnected) {
+            service.setCastPlayback(playing)
+        } else if (!playing) {
             service.player.pause()
-        } else if (service.player.retryPendingQueuePlayback()) {
-            return
-        } else {
+        } else if (!service.player.retryPendingQueuePlayback()) {
             service.player.resume()
         }
     }

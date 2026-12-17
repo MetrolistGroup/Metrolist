@@ -62,6 +62,7 @@ enum class SettingsPageId {
     DISCORD,
     SCROBBLING,
     DEVICE_CONNECT,
+    REMOTE_API,
     LISTEN_TOGETHER,
     EQUALIZER,
 }

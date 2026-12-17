@@ -1439,7 +1439,11 @@ class MusicService :
 
     fun toggleCastPlayback() = setCastPlayback(!castManager.state.value.isPlaying)
 
+    private var castPlaybackIntent: Pair<Long, Boolean>? = null
+
     fun setCastPlayback(playing: Boolean) {
+        // A control received while the replacement stream loads supersedes its initial autoplay setting.
+        castPlaybackIntent = player.latestQueuePlaybackRequestId to playing
         serviceScope.launch { if (playing) castManager.play() else castManager.pause() }
     }
 
@@ -2328,12 +2332,16 @@ class MusicService :
         if (!isCurrentRequest()) return false
         if (remoteState != null) {
             val resource = withQueueLoading(isPlaybackLoading = true) { castStream(request.song, remoteState.device?.protocol) }
+
+            fun remoteAutoplay(): Boolean =
+                castPlaybackIntent?.takeIf { it.first == request.requestId }?.second
+                    ?: request.castAutoplay
+                    ?: (remoteState.isPlaying || remoteState.hasEnded)
             var handedOff = false
             val replacementResult =
                 try {
                     if (!isCurrentRequest()) return false
                     if (resource == null) castManager.showError(CastError.UNSUPPORTED_STREAM)
-                    val remoteAutoplay = remoteState.isPlaying || remoteState.hasEnded
                     routeCastQueueReplacement(
                         suppression = castDisconnectSuppression,
                         isCurrentRequest = { isCurrentRequest() },
@@ -2353,7 +2361,7 @@ class MusicService :
                                             player.queueState.value.let { it.entries.getOrNull(it.currentIndex) },
                                         ),
                                     positionMs = targetPosition,
-                                    autoplay = remoteAutoplay,
+                                    autoplay = remoteAutoplay(),
                                     volume = remoteState.volume,
                                     shouldCommit = { isCurrentRequest() },
                                 )
@@ -2367,7 +2375,6 @@ class MusicService :
                 } finally {
                     if (!handedOff) resource?.discardCastTemporaryFile()
                 }
-            val remoteAutoplay = remoteState.isPlaying || remoteState.hasEnded
             when (replacementResult) {
                 CastQueueReplacementResult.REMOTE -> {
                     streamRecoveryVideoId = null
@@ -2385,7 +2392,7 @@ class MusicService :
                 }
 
                 CastQueueReplacementResult.LOCAL -> {
-                    player.setPendingPlaybackIntent(request.requestId, remoteAutoplay)
+                    player.setPendingPlaybackIntent(request.requestId, remoteAutoplay())
                 }
             }
         }
@@ -3492,6 +3499,7 @@ class MusicService :
         startPositionMs: Long = 0L,
         startPlaying: Boolean = true,
         startVideo: Boolean = false,
+        castAutoplay: Boolean? = null,
     ) {
         playbackBenchmark.cancel()
         queueCoordinator.playQueue(
@@ -3506,6 +3514,7 @@ class MusicService :
             startPositionMs,
             startPlaying,
             startVideo,
+            castAutoplay = castAutoplay,
         )
     }
 

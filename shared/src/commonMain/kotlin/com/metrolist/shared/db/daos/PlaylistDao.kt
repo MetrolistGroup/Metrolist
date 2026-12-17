@@ -117,6 +117,9 @@ interface PlaylistDao {
             PlaylistSortType.LAST_UPDATED -> playlistsByUpdatedDateAsc()
         }.map { it.reversed(descending) }
 
+    @Query("SELECT *, $PLAYLIST_SONG_COUNT AS songCount FROM playlist WHERE isLocal OR bookmarkedAt IS NOT NULL")
+    suspend fun libraryPlaylistsWithCounts(): List<Playlist>
+
     @Transaction
     @Query(
         "SELECT *, $PLAYLIST_SONG_COUNT AS songCount FROM playlist WHERE id = :playlistId",

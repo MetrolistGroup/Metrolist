@@ -180,9 +180,32 @@ class DesktopPlaybackController(
         )
     }
 
+    override fun playQueueAtGeneration(
+        expectedGeneration: Long,
+        songs: List<SongItem>,
+        shuffle: Boolean,
+    ) {
+        if (explicitPlaybackGeneration != expectedGeneration) return
+        val song = (if (shuffle) songs.randomOrNull() else songs.firstOrNull()) ?: return
+        PlayerState.playTrack(
+            song,
+            songs,
+            shuffleModeEnabled = shuffle,
+            startPlayingOverride = true,
+            advanceGeneration = false,
+            expectedReplacementGeneration = playbackReplacementGeneration,
+        )
+    }
+
     override fun currentPositionMs(): Long = PlayerState.currentMediaPositionMs()
 
     override fun togglePlayPause() = PlayerState.togglePlay()
+
+    override fun pausePlayback() = PlayerState.pause()
+
+    override fun resumePlayback() = PlayerState.play()
+
+    override val wantsPlayback: Boolean get() = PlayerState.wantsPlayback
 
     override fun seekTo(positionMs: Long) = PlayerState.seekToPosition(positionMs)
 
