@@ -556,8 +556,8 @@ object PlayerState {
     private val podcastProgress =
         PodcastPlaybackProgress(
             scope,
-            save = { song, position, duration, metadata ->
-                PodcastLibrary.updatePlaybackPosition(database, song, position, duration, metadata)
+            save = { song, position, duration, metadata, explicitChoiceEpoch ->
+                PodcastLibrary.updatePlaybackPosition(database, song, position, duration, metadata, explicitChoiceEpoch)
             },
             onError = { Logger.e("PlayerState", "Failed to persist podcast progress", it) },
         )

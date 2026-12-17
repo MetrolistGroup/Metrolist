@@ -26,6 +26,15 @@ import kotlin.time.Clock
 object PodcastLibrary {
     private val _libraryChanges = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val libraryChanges: SharedFlow<Unit> = _libraryChanges.asSharedFlow()
+    private var explicitChoiceEpochCounter = 0L
+    private val explicitChoiceEpochs = mutableMapOf<String, Long>()
+
+    internal fun explicitChoiceEpoch(songId: String): Long = explicitChoiceEpochs[songId] ?: 0L
+
+    private fun noteExplicitChoice(songId: String) {
+        explicitChoiceEpochCounter += 1L
+        explicitChoiceEpochs[songId] = explicitChoiceEpochCounter
+    }
 
     suspend fun resumePosition(
         database: MusicDatabase,
@@ -159,7 +168,9 @@ object PodcastLibrary {
         positionMs: Long,
         durationMs: Long = song.duration?.times(1000L) ?: 0L,
         updateMetadata: Boolean = true,
+        explicitChoiceEpoch: Long? = null,
     ) {
+        if (explicitChoiceEpoch != null && explicitChoiceEpoch(song.id) > explicitChoiceEpoch) return
         if (!updateMetadata && database.dao().updatePlaybackPosition(song.id, positionMs) > 0) return
         database.withDatabaseTransaction {
             val existing = database.dao().getSongById(song.id)?.song
@@ -178,6 +189,7 @@ object PodcastLibrary {
         played: Boolean,
     ) {
         if (!song.isPodcast) return
+        noteExplicitChoice(song.id)
         database.withDatabaseTransaction {
             val existing = database.dao().getSongById(song.id)?.song
             database.dao().upsert(

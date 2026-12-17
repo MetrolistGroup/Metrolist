@@ -706,17 +706,15 @@ fun AutoPlaylistScreen(
                         }
                     }.getOrDefault(emptyList())
                 val episodes =
-                    BlockedContent.filterSongs(
-                        if (remoteEpisodes.isNotEmpty()) {
-                            remoteEpisodes
-                        } else {
-                            database
-                                .dao()
-                                .savedPodcastEpisodesByCreateDateAsc()
-                                .first()
-                                .map { it.toSongItem() }
-                        },
-                    )
+                    if (remoteEpisodes.isNotEmpty()) {
+                        remoteEpisodes
+                    } else {
+                        database
+                            .dao()
+                            .savedPodcastEpisodesByCreateDateAsc()
+                            .first()
+                            .map { it.toSongItem() }
+                    }
                 songs = episodes
                 isLoading = false
                 EpisodeListeningState.progress.collect { progress ->

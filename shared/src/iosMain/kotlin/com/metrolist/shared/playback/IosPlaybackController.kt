@@ -631,8 +631,8 @@ internal class IosPlaybackController(
     private val podcastProgress =
         PodcastPlaybackProgress(
             CoroutineScope(scope.coroutineContext + persistenceDispatcher),
-            save = { song, position, duration, metadata ->
-                PodcastLibrary.updatePlaybackPosition(database, song, position, duration, metadata)
+            save = { song, position, duration, metadata, explicitChoiceEpoch ->
+                PodcastLibrary.updatePlaybackPosition(database, song, position, duration, metadata, explicitChoiceEpoch)
             },
             onError = { Logger.e("IosPlaybackController", "Failed to persist podcast progress", it) },
         )

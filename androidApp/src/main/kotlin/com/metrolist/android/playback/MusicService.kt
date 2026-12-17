@@ -479,8 +479,8 @@ class MusicService :
     private val podcastProgress by lazy {
         PodcastPlaybackProgress(
             writerScope = podcastWriterScope,
-            save = { song, position, duration, metadata ->
-                PodcastLibrary.updatePlaybackPosition(database, song, position, duration, metadata)
+            save = { song, position, duration, metadata, explicitChoiceEpoch ->
+                PodcastLibrary.updatePlaybackPosition(database, song, position, duration, metadata, explicitChoiceEpoch)
             },
             onError = { Timber.e(it, "Failed to persist podcast progress") },
         )

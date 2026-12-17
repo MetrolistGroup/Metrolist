@@ -31,6 +31,9 @@ fun episodeProgressFraction(
     val status = progress[episodeId]
     if (status?.isPlayed == false) return null
     if (status?.isComplete(durationSeconds) == true) return 1f
+    // Local progress is authoritative over the stale server completion after an unplayed
+    // override is cleared; the user re-started the episode and has not finished it yet.
+    if ((status?.playbackPosition ?: 0L) > 0L) return status?.fraction(durationSeconds)
     val serverFraction = serverProgressPercent?.takeIf { it > 0 }?.coerceAtMost(100)?.div(100f)
     return listOfNotNull(status?.fraction(durationSeconds), serverFraction).maxOrNull()
 }

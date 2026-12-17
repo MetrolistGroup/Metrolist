@@ -32,7 +32,13 @@ fun EpisodeListeningProgress?.isEpisodePlayed(
 ): Boolean =
     when {
         this?.isPlayed == false -> false
+
         this?.isComplete(durationSeconds) == true -> true
+
+        // Local progress is authoritative over the stale server completion after an unplayed
+        // override is cleared; the user re-started the episode and has not finished it yet.
+        (this?.playbackPosition ?: 0L) > 0L -> false
+
         else -> serverProgressPercent != null && serverProgressPercent >= 100
     }
 

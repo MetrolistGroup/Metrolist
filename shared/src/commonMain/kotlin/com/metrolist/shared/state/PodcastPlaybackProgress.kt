@@ -13,7 +13,7 @@ import kotlin.time.TimeSource
 /** Called on the player thread; ordered writes may outlive the playback service. */
 class PodcastPlaybackProgress(
     private val writerScope: CoroutineScope,
-    private val save: suspend (SongItem, Long, Long, Boolean) -> Unit,
+    private val save: suspend (SongItem, Long, Long, Boolean, Long) -> Unit,
     private val onError: (Exception) -> Unit,
     private val timeSource: TimeSource = TimeSource.Monotonic,
 ) {
@@ -21,6 +21,7 @@ class PodcastPlaybackProgress(
         val song: SongItem,
         val position: Long,
         val duration: Long,
+        val explicitChoiceEpoch: Long,
     )
 
     private class WriteAttempt(
@@ -48,7 +49,7 @@ class PodcastPlaybackProgress(
             lastAttempt = null
         }
         val previous = current
-        current = song?.takeIf { it.isPodcast }?.let { Checkpoint(it, positionMs.coerceAtLeast(0L), durationMs) }
+        current = song?.takeIf { it.isPodcast }?.let { Checkpoint(it, positionMs.coerceAtLeast(0L), durationMs, PodcastLibrary.explicitChoiceEpoch(it.id)) }
         val checkpoint = current
         val intervalElapsed = lastWrite.elapsedNow().inWholeMilliseconds >= PLAYBACK_CHECKPOINT_INTERVAL_MS
         val retryFailedCheckpoint = lastAttempt?.let { it.checkpoint == checkpoint && it.failed.value } == true
@@ -80,7 +81,7 @@ class PodcastPlaybackProgress(
                 previousWrite?.join()
                 try {
                     val metadata = checkpoint.song to checkpoint.duration
-                    save(checkpoint.song, checkpoint.position, checkpoint.duration, metadata != savedMetadata)
+                    save(checkpoint.song, checkpoint.position, checkpoint.duration, metadata != savedMetadata, checkpoint.explicitChoiceEpoch)
                     savedMetadata = metadata
                 } catch (error: CancellationException) {
                     throw error
