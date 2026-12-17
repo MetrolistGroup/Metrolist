@@ -71,11 +71,11 @@ data class ActivityPayload(
 )
 
 object DiscordPresence {
-    private const val MAX_ACTIVITY_TEXT_CODE_UNITS = 128
+    private const val MAX_ACTIVITY_TEXT_BYTES = 128
     private const val MAX_ACTIVITY_URL_CODE_UNITS = 512
     private const val MAX_ASSET_IMAGE_CODE_UNITS = 313
     private const val MAX_ASSET_URL_CODE_UNITS = 256
-    private const val MAX_BUTTON_LABEL_CODE_UNITS = 32
+    private const val MAX_BUTTON_LABEL_BYTES = 32
     private const val MAX_ACTIVITY_BUTTONS = 2
 
     private val json = Json { ignoreUnknownKeys = true }
@@ -143,9 +143,9 @@ object DiscordPresence {
         buttons
             .take(MAX_ACTIVITY_BUTTONS)
             .mapNotNull { (label, url) ->
-                url.takeIfWithinDiscordFieldLimit(MAX_ACTIVITY_URL_CODE_UNITS)?.let {
-                    label.truncateDiscordField(MAX_BUTTON_LABEL_CODE_UNITS) to it
-                }
+                val link = url.takeIfWithinDiscordFieldLimit(MAX_ACTIVITY_URL_CODE_UNITS) ?: return@mapNotNull null
+                val text = label.truncateDiscordField(MAX_BUTTON_LABEL_BYTES)
+                if (text.isBlank() || link.isBlank()) null else text to link
             }
 
     private fun activityToJson(activity: ActivityPayload): JsonObject {
@@ -158,12 +158,12 @@ object DiscordPresence {
         val inviteCoverImage = activity.inviteCoverImage.takeIfWithinDiscordFieldLimit(MAX_ASSET_IMAGE_CODE_UNITS)
 
         return buildJsonObject {
-            put("name", activity.name.truncateDiscordField(MAX_ACTIVITY_TEXT_CODE_UNITS))
+            put("name", activity.name.truncateDiscordField(MAX_ACTIVITY_TEXT_BYTES))
             put("type", activity.type)
             activity.applicationId?.let { put("application_id", it) }
             put("created_at", MetrolistClock.nowMs())
-            activity.details?.let { put("details", it.truncateDiscordField(MAX_ACTIVITY_TEXT_CODE_UNITS)) }
-            activity.state?.let { put("state", it.truncateDiscordField(MAX_ACTIVITY_TEXT_CODE_UNITS)) }
+            activity.details?.let { put("details", it.truncateDiscordField(MAX_ACTIVITY_TEXT_BYTES)) }
+            activity.state?.let { put("state", it.truncateDiscordField(MAX_ACTIVITY_TEXT_BYTES)) }
             activityUrl?.let { put("url", it) }
 
             if (activity.startMs != null || activity.endMs != null) {
@@ -181,10 +181,10 @@ object DiscordPresence {
                     "assets",
                     buildJsonObject {
                         largeImage?.let { put("large_image", it) }
-                        activity.largeText?.let { put("large_text", it.truncateDiscordField(MAX_ACTIVITY_TEXT_CODE_UNITS)) }
+                        activity.largeText?.let { put("large_text", it.truncateDiscordField(MAX_ACTIVITY_TEXT_BYTES)) }
                         largeUrl?.let { put("large_url", it) }
                         smallImage?.let { put("small_image", it) }
-                        activity.smallText?.let { put("small_text", it.truncateDiscordField(MAX_ACTIVITY_TEXT_CODE_UNITS)) }
+                        activity.smallText?.let { put("small_text", it.truncateDiscordField(MAX_ACTIVITY_TEXT_BYTES)) }
                         smallUrl?.let { put("small_url", it) }
                         inviteCoverImage?.let { put("invite_cover_image", it) }
                     },
@@ -209,10 +209,13 @@ object DiscordPresence {
 
     private fun String?.takeIfWithinDiscordFieldLimit(maxCodeUnits: Int): String? = this?.takeIf { it.length <= maxCodeUnits }
 
-    private fun String.truncateDiscordField(maxCodeUnits: Int): String {
-        if (length <= maxCodeUnits) return this
-        // Discord applies its limits to UTF-16 code units; do not leave a lone surrogate.
-        val end = if (this[maxCodeUnits - 1] in '\uD800'..'\uDBFF') maxCodeUnits - 1 else maxCodeUnits
-        return substring(0, end)
+    private fun String.truncateDiscordField(maxBytes: Int): String {
+        // Encode one extra unit so we can tell whether the byte limit cuts through a code point.
+        val bytes = encodeToByteArray(endIndex = minOf(length, maxBytes + 1))
+        if (bytes.size <= maxBytes) return this
+
+        var end = maxBytes
+        while ((bytes[end].toInt() and 0xC0) == 0x80) end--
+        return bytes.decodeToString(endIndex = end)
     }
 }
