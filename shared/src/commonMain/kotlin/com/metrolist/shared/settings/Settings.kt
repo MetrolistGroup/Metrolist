@@ -1522,6 +1522,7 @@ class Settings(
                     SpeedDialArtworkRefreshTimesKey,
                     "customDownloadPath",
                     DownloadQueueJsonKey,
+                    AutoDownloadPlaylistAdditionsKey,
                     KeepDownloadedPlaylistsJsonKey,
                     CarLightsDeviceAddressKey,
                     CarLightsDeviceNameKey,

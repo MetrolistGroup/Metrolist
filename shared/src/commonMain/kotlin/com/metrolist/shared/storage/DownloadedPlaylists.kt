@@ -14,6 +14,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.utils.Logger
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.CancellationException
@@ -47,6 +48,8 @@ object DownloadedPlaylists {
                 .getOrDefault(emptySet())
                 .mapNotNullTo(mutableSetOf(), ::trackedDownloadPlaylistId)
         }
+
+    fun contains(id: String): Boolean = trackedDownloadPlaylistId(id) in ids()
 
     private fun autoDownloadIds(): Set<String> = if (Settings.shared.autoDownloadPlaylistAdditions) ids() else emptySet()
 
@@ -96,7 +99,10 @@ object DownloadedPlaylists {
                     refreshOnEnable = true
                     return@collectLatest
                 }
-                if (refreshOnEnable) sync(database, enqueue)
+                if (refreshOnEnable) {
+                    PlaybackNetworkStateStore.state.first { it.connected }
+                    sync(database, enqueue)
+                }
                 observeDownloadedPlaylists(snapshotFlow { ids() }, { membership(database, it) }, enqueue)
             }
         }

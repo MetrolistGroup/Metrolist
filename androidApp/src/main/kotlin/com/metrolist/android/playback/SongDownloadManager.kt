@@ -224,6 +224,8 @@ class SongDownloadManager(
             added
         }
 
+    fun isTrackingPlaylist(playlistId: String): Boolean = DownloadedPlaylists.contains(playlistId)
+
     fun shouldAutoDownload(playlistId: String): Boolean = DownloadedPlaylists.shouldAutoDownload(playlistId)
 
     private fun readTrackedPlaylistIds(): Set<String> = DownloadedPlaylists.ids()
