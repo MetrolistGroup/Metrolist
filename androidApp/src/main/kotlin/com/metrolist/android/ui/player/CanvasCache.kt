@@ -2,6 +2,7 @@ package com.metrolist.android.ui.player
 
 import android.content.Context
 import android.net.Uri
+import androidx.media3.common.C
 import androidx.media3.database.DatabaseProvider
 import androidx.media3.database.StandaloneDatabaseProvider
 import androidx.media3.datasource.DataSource
@@ -22,7 +23,9 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import java.io.EOFException
 import java.io.File
+import java.io.IOException
 import java.security.MessageDigest
 
 class CanvasCache(
@@ -88,7 +91,7 @@ class CanvasCache(
             .Factory()
             .setCache(cache)
             .setCacheKeyFactory { if (hls) it.key ?: it.uri.toString() else contentKey }
-            .setUpstreamDataSourceFactory(upstream)
+            .setUpstreamDataSourceFactory(upstream?.lengthChecked())
             .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
     }
 
@@ -105,17 +108,21 @@ class CanvasCache(
         val limit = synchronized(this) { if (enabled) evictor.limit else 0L }
         if (limit == 0L) return null
         val source = factory(key, upstream, identity, mimeType, durationMs).createDataSource()
+        val cancellation = currentCoroutineContext()
         try {
             source.open(DataSpec.Builder().setUri(uri).build())
             val buffer = ByteArray(8192)
             var read = 0L
-            val cancellation = currentCoroutineContext()
             while (read < limit) {
                 cancellation.ensureActive()
                 val size = source.read(buffer, 0, minOf(buffer.size.toLong(), limit - read).toInt())
                 if (size == -1) break
                 read += size
             }
+        } catch (error: IOException) {
+            // Cancelling a preload closes its stream, so report the cancellation instead of the read failure.
+            cancellation.ensureActive()
+            throw error
         } finally {
             source.close()
         }
@@ -159,7 +166,7 @@ class CanvasCache(
             CacheDataSource
                 .Factory()
                 .setCache(cache)
-                .setUpstreamDataSourceFactory(upstream)
+                .setUpstreamDataSourceFactory(upstream.lengthChecked())
                 .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
         }
 
@@ -290,7 +297,15 @@ class CanvasCache(
             source: String,
             quality: String = "",
         ): String {
-            val revision = if (source == CanvasContentSource.APPLE_MUSIC.name) "hls-safe-album-match" else ""
+            val revision =
+                when (source) {
+                    CanvasContentSource.APPLE_MUSIC.name -> "hls-safe-album-match"
+
+                    // Older builds could store a partly streamed video as complete; skip those entries.
+                    CanvasContentSource.YOUTUBE_MUSIC_VIDEO.name -> "length-checked"
+
+                    else -> ""
+                }
             return "canvas-cache:///" + hash("$songId\n$source\n$quality$revision")
         }
 
@@ -311,3 +326,28 @@ internal fun PlaybackResource.canvasCacheIdentity(): String =
         videoCodecs,
         sabrVideoBootstrap?.selectedVideoFormat?.lastModified,
     ).joinToString("|")
+
+private fun DataSource.Factory.lengthChecked(): DataSource.Factory = DataSource.Factory { LengthCheckedDataSource(createDataSource()) }
+
+// CacheDataSource stores an early end of input as the content length, so a closed stream would look like a complete video.
+private class LengthCheckedDataSource(
+    private val upstream: DataSource,
+) : DataSource by upstream {
+    private var bytesRemaining = C.LENGTH_UNSET.toLong()
+
+    override fun open(dataSpec: DataSpec): Long = upstream.open(dataSpec).also { bytesRemaining = it }
+
+    override fun read(
+        buffer: ByteArray,
+        offset: Int,
+        length: Int,
+    ): Int {
+        val count = upstream.read(buffer, offset, length)
+        if (count == C.RESULT_END_OF_INPUT) {
+            if (bytesRemaining > 0L) throw EOFException("Canvas source ended $bytesRemaining bytes early")
+        } else if (bytesRemaining != C.LENGTH_UNSET.toLong()) {
+            bytesRemaining -= count
+        }
+        return count
+    }
+}
