@@ -1416,17 +1416,6 @@ class DeviceConnectManagerIntegrationTest {
                     rightPort.state.first { !it.playing }
                     leftPort.state.first { !it.playing }
                 }
-
-                val pausedAt = rightPort.state.value.positionMs
-                val staleSeek =
-                    DcPlaybackCommand(
-                        DcPlaybackAction.SEEK,
-                        positionMs = 0L,
-                        expectedTrackRevision = checkNotNull(left.remote.trackRevision) - 1L,
-                    )
-                assertTrue(left.remote.intercept(staleSeek))
-                withTimeout(TEST_TIMEOUT_MS.milliseconds) { left.remote.state.first { it.error == DcSyncError.STALE_QUEUE } }
-                assertEquals(pausedAt, rightPort.state.value.positionMs)
             } finally {
                 release(left, right)
             }
@@ -1515,6 +1504,20 @@ class DeviceConnectManagerIntegrationTest {
                 assertEquals(60_000L, port.state.value.positionMs)
                 assertTrue(edit.selectionRevision > advance.revision)
                 assertTrue(edit.selectionRevision < edited.revision)
+
+                // A seek for the previous episode must not move the newly selected one.
+                target.onMessage(
+                    RIGHT_ID,
+                    DcSyncMessage(
+                        DcSyncMessageType.COMMAND,
+                        sessionId = edited.sessionId,
+                        queueRevision = edited.queueRevision,
+                        command = DcPlaybackCommand(DcPlaybackAction.SEEK, positionMs = 0L, expectedTrackRevision = advance.trackRevision),
+                    ),
+                )
+                testScheduler.runCurrent()
+                assertEquals(DcSyncError.STALE_QUEUE, sent.last { it.type == DcSyncMessageType.ERROR }.error)
+                assertEquals(60_000L, port.state.value.positionMs)
 
                 assertTrue(target.intercept(DcPlaybackCommand(DcPlaybackAction.NEXT)))
                 testScheduler.runCurrent()
