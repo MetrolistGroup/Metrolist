@@ -50,6 +50,7 @@ import com.metrolist.android.spotifyimport.SpotifyLoginScreen
 import com.metrolist.android.spotifyimport.androidSpotifyImportManager
 import com.metrolist.android.ui.component.rememberMetroEqProfilePicker
 import com.metrolist.android.ui.components.AppIconSelectorDialog
+import com.metrolist.android.ui.components.getRegionFilteredAppIcons
 import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.android.ui.player.CanvasCache
 import com.metrolist.android.ui.screens.settings.AndroidAboutScreen
@@ -151,6 +152,9 @@ fun SettingsScreen(
     val miniPlayerInset = LocalMiniPlayerBottomInset.current
     val appUpdateState by AppUpdateManager.state.collectAsState()
     val configuration = LocalConfiguration.current
+    var availableAppIcons by remember(context, configuration) {
+        mutableStateOf(getRegionFilteredAppIcons(context))
+    }
     val systemLocale = remember(configuration) { AppLocale.systemLocale(context) }
     val systemDefaultLabel = stringResource(Res.string.app_language_system)
     val contentLanguageChoices = rememberAppLanguageChoices()
@@ -184,6 +188,7 @@ fun SettingsScreen(
     var showAppIconDialog by remember { mutableStateOf(false) }
     if (showAppIconDialog) {
         AppIconSelectorDialog(
+            availableIcons = availableAppIcons,
             currentIcon = AppIcon.fromPreference(SharedPreferences.shared.appIcon),
             onDismiss = { showAppIconDialog = false },
             onApply = { icon ->
@@ -193,7 +198,7 @@ fun SettingsScreen(
         )
     }
     val appIconChoices =
-        AppIcon.entries.map { icon ->
+        availableAppIcons.map { icon ->
             SettingsChoice(
                 id = icon.name,
                 label = stringResource(icon.labelRes),
@@ -331,10 +336,13 @@ fun SettingsScreen(
     }
 
     val lifecycleOwner = LocalLifecycleOwner.current
-    DisposableEffect(lifecycleOwner) {
+    DisposableEffect(lifecycleOwner, configuration) {
         val observer =
             LifecycleEventObserver { _, event ->
-                if (event == Lifecycle.Event.ON_RESUME) updateStorageStats()
+                if (event == Lifecycle.Event.ON_RESUME) {
+                    updateStorageStats()
+                    availableAppIcons = getRegionFilteredAppIcons(context)
+                }
             }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
@@ -456,7 +464,10 @@ fun SettingsScreen(
                             SettingsHostChoice.LYRICS_TARGET_LANGUAGE to lyricsTargetLanguageChoices,
                             SettingsHostChoice.APP_ICON to appIconChoices,
                         ),
-                    onAppIconClick = { showAppIconDialog = true },
+                    onAppIconClick = {
+                        availableAppIcons = getRegionFilteredAppIcons(context)
+                        showAppIconDialog = true
+                    },
                     onHostChoiceSelected = { choice, selected ->
                         when (choice) {
                             SettingsHostChoice.CONTENT_LANGUAGE -> {
