@@ -73,6 +73,8 @@ import platform.Foundation.NSFileHandle
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSFileSize
 import platform.Foundation.NSFileSystemFreeSize
+import platform.Foundation.NSFileType
+import platform.Foundation.NSFileTypeRegular
 import platform.Foundation.NSNumber
 import platform.Foundation.NSSearchPathForDirectoriesInDomains
 import platform.Foundation.NSURL
@@ -1096,7 +1098,14 @@ class IosAudioDownloadManager(
             if (isManagedPath(entry.filePath, downloadsDirectory)) return@forEach
             val name = entry.filePath.substringAfterLast('/')
             val legacyPath = "$legacyDownloadsDirectory/$name"
-            if (name.isBlank() || name.endsWith(".part") || !fileManager.fileExistsAtPath(legacyPath)) return@forEach
+            if (!isManagedPath(legacyPath, legacyDownloadsDirectory) || name.endsWith(".part") ||
+                fileManager.attributesOfItemAtPath(legacyPath, error = null)?.get(NSFileType) != NSFileTypeRegular
+            ) {
+                return@forEach
+            }
+            // Point a stale container path at the file's real location first, so a failure below never leaves
+            // a row that reconciliation would drop while the file sits in the legacy folder.
+            if (entry.filePath != legacyPath) database.dao().upsert(entry.copy(filePath = legacyPath))
             val extension = name.substringAfterLast('.', "").let { if (it.isEmpty()) "" else ".$it" }
             val target =
                 uniqueDownloadPath(readableAudioFileName(entry.artist, entry.title, name.removeSuffix(extension)), extension, reservedNames)
@@ -1107,8 +1116,6 @@ class IosAudioDownloadManager(
                     fileManager.copyItemAtPath(legacyPath, toPath = target, error = null)
             if (!placed) {
                 migrated = false
-                // Point a stale container path at the file's real location so it stays playable.
-                if (entry.filePath != legacyPath) database.dao().upsert(entry.copy(filePath = legacyPath))
                 return@forEach
             }
             excludeFromBackup(target)
