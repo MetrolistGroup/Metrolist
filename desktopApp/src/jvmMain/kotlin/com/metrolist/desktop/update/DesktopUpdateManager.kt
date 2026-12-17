@@ -142,8 +142,8 @@ object DesktopUpdateManager {
     }
 
     /**
-     * Installs the release under [tag]. The nightly tag is rebuilt in place, so [installerDigest], when known, binds
-     * the download to the installer that was offered.
+     * Installs the release under [tag]. The nightly tag is rebuilt in place, so a nightly needs [installerDigest] to
+     * bind the download to the installer that was offered.
      */
     suspend fun downloadAndLaunch(
         tag: String,
@@ -158,6 +158,7 @@ object DesktopUpdateManager {
                 val errorMsg = getString(Res.string.update_not_published_stable)
                 check(release.tagName == tag && release.canInstall(registeredInstallation = true)) { errorMsg }
                 val asset = checkNotNull(release.installer) { "Release $tag does not contain an installer" }
+                check(installerDigest != null || !release.isNightly) { "The offered nightly installer has no digest" }
                 check(installerDigest == null || asset.digest == installerDigest) { "Release $tag changed after it was offered" }
                 check(asset.state == "uploaded") { "The update manager is not ready" }
                 check(asset.size in 1..MAX_MANAGER_BYTES) { "The update manager has an invalid size" }
@@ -334,7 +335,7 @@ data class GitHubDesktopRelease(
         registeredInstallation &&
             !draft &&
             if (isNightly) {
-                prerelease && installer != null
+                prerelease && installer?.digest != null
             } else {
                 !prerelease && ReleaseVersion.parse(version)?.prerelease?.isEmpty() == true
             }
