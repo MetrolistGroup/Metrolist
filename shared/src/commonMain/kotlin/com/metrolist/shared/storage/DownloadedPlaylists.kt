@@ -89,11 +89,16 @@ object DownloadedPlaylists {
         enqueue: suspend (String, List<SongItem>) -> Unit,
     ) {
         scope.launch {
-            observeDownloadedPlaylists(
-                snapshotFlow { autoDownloadIds() },
-                { membership(database, it) },
-                enqueue,
-            )
+            // Each platform schedules its own startup sync. Refresh on later enablement before reading cached membership.
+            var refreshOnEnable = false
+            snapshotFlow { Settings.shared.autoDownloadPlaylistAdditions }.collectLatest { enabled ->
+                if (!enabled) {
+                    refreshOnEnable = true
+                    return@collectLatest
+                }
+                if (refreshOnEnable) sync(database, enqueue)
+                observeDownloadedPlaylists(snapshotFlow { ids() }, { membership(database, it) }, enqueue)
+            }
         }
         scope.launch {
             PlaylistChanges.flow.collect { id ->
