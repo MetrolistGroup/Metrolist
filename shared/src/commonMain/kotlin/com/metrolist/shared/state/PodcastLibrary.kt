@@ -35,6 +35,7 @@ object PodcastLibrary {
     ): Long {
         if (requestedPositionMs != null || !song.isPodcast) return requestedPositionMs?.coerceAtLeast(0L) ?: 0L
         val stored = database.dao().getSongById(song.id)?.song
+        if (stored?.isPlayed != null) return 0L
         return podcastResumePosition(
             song,
             savedPositionMs = stored?.playbackPosition,
@@ -163,26 +164,53 @@ object PodcastLibrary {
         database.withDatabaseTransaction {
             val existing = database.dao().getSongById(song.id)?.song
             database.dao().upsert(
-                existing?.copy(
-                    title = song.title,
-                    duration = durationMs.takeIf { it > 0L }?.div(1000L)?.toInt() ?: existing.duration,
-                    thumbnailUrl = song.thumbnail ?: existing.thumbnailUrl,
-                    albumId = song.podcastId ?: song.album?.id ?: existing.albumId,
-                    albumName = song.album?.name ?: existing.albumName,
-                    isEpisode = true,
+                episodeSongEntity(song, existing, durationMs).copy(
                     playbackPosition = positionMs,
-                ) ?: SongEntity(
-                    id = song.id,
-                    title = song.title,
-                    duration = durationMs.takeIf { it > 0L }?.div(1000L)?.toInt() ?: -1,
-                    thumbnailUrl = song.thumbnail,
-                    albumId = song.podcastId ?: song.album?.id,
-                    albumName = song.album?.name,
-                    isEpisode = true,
-                    playbackPosition = positionMs,
+                    isPlayed = null,
                 ),
             )
         }
+    }
+
+    suspend fun setEpisodePlayed(
+        database: MusicDatabase,
+        song: SongItem,
+        played: Boolean,
+    ) {
+        if (!song.isPodcast) return
+        database.withDatabaseTransaction {
+            val existing = database.dao().getSongById(song.id)?.song
+            database.dao().upsert(
+                episodeSongEntity(song, existing).copy(
+                    playbackPosition = if (played) existing?.playbackPosition else 0L,
+                    isPlayed = played,
+                ),
+            )
+        }
+    }
+
+    private fun episodeSongEntity(
+        song: SongItem,
+        existing: SongEntity?,
+        durationMs: Long = song.duration?.times(1000L) ?: 0L,
+    ): SongEntity {
+        val durationSeconds = durationMs.takeIf { it > 0L }?.div(1000L)?.toInt()
+        return existing?.copy(
+            title = song.title,
+            duration = durationSeconds ?: existing.duration,
+            thumbnailUrl = song.thumbnail ?: existing.thumbnailUrl,
+            albumId = song.podcastId ?: song.album?.id ?: existing.albumId,
+            albumName = song.album?.name ?: existing.albumName,
+            isEpisode = true,
+        ) ?: SongEntity(
+            id = song.id,
+            title = song.title,
+            duration = durationSeconds ?: -1,
+            thumbnailUrl = song.thumbnail,
+            albumId = song.podcastId ?: song.album?.id,
+            albumName = song.album?.name,
+            isEpisode = true,
+        )
     }
 
     private suspend fun upsertEpisode(

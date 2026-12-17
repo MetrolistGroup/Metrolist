@@ -67,4 +67,6 @@ data class SongEntity(
     val explicitness: Boolean? = null,
     @ColumnInfo(defaultValue = "0")
     val isUnavailable: Boolean = false,
+    @ColumnInfo(name = "isPlayed", defaultValue = "NULL")
+    val isPlayed: Boolean? = null,
 )

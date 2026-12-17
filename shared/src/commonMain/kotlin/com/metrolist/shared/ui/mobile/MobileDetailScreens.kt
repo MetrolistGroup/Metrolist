@@ -1083,6 +1083,11 @@ internal fun MobilePodcastScreen(
                 }
             }
         },
+        onToggleEpisodePlayed = { episode, played ->
+            scope.launch {
+                PodcastLibrary.setEpisodePlayed(database, episode.toSongItem(currentPage?.podcast?.title), played)
+            }
+        },
         onPlayNext = { episode ->
             playbackController.playNext(listOf(episode.toSongItem(currentPage?.podcast?.title)))
         },

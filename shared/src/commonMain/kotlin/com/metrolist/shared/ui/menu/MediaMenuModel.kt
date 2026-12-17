@@ -38,6 +38,8 @@ import com.metrolist.shared.generated.resources.export_playlist
 import com.metrolist.shared.generated.resources.hide_from_home
 import com.metrolist.shared.generated.resources.hide_from_library
 import com.metrolist.shared.generated.resources.hide_from_library_local
+import com.metrolist.shared.generated.resources.mark_as_played
+import com.metrolist.shared.generated.resources.mark_as_unplayed
 import com.metrolist.shared.generated.resources.monthly_audience_short
 import com.metrolist.shared.generated.resources.move_down
 import com.metrolist.shared.generated.resources.move_up
@@ -74,6 +76,7 @@ import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.previewAspectRatio
 import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.settings.ArtistNameAliases
@@ -88,6 +91,7 @@ import com.metrolist.shared.ui.components.Material3MenuGroup
 import com.metrolist.shared.ui.components.Material3MenuItemData
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PopupVisibility
+import com.metrolist.shared.ui.components.episodeProgressFraction
 import com.metrolist.shared.ui.components.isInLibraryAsState
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
@@ -196,6 +200,7 @@ fun songMediaMenuModel(
     onAddToQueue: (() -> Unit)? = null,
     onTogglePin: (() -> Unit)? = null,
     onDownload: (() -> Unit)? = null,
+    onSetEpisodePlayed: ((Boolean) -> Unit)? = null,
     onBlockArtist: (() -> Unit)? = null,
     onHideFromLibrary: (() -> Unit)? = null,
     onMoveUp: (() -> Unit)? = null,
@@ -233,6 +238,21 @@ fun songMediaMenuModel(
     val editLabel = stringResource(Res.string.edit)
     val editDesc = stringResource(Res.string.edit_song_description)
     val navigation = songMenuNavigation(song)
+    val isEpisodePlayed =
+        if (song.isPodcast && onSetEpisodePlayed != null) {
+            episodeProgressFraction(song.id, song.duration, song.playbackProgressPercent) == 1f
+        } else {
+            false
+        }
+    val episodePlayedAction =
+        onSetEpisodePlayed?.takeIf { song.isPodcast }?.let { onSetPlayed ->
+            action(
+                if (isEpisodePlayed) MetrolistIcons.Outlined.Replay else MetrolistIcons.Filled.Check,
+                stringResource(if (isEpisodePlayed) Res.string.mark_as_unplayed else Res.string.mark_as_played),
+                onDismiss,
+                { onSetPlayed(!isEpisodePlayed) },
+            )
+        }
     val artistAction = artistNavigationMenuAction(navigation.artists, onGoToArtist, onDismiss)
     val download =
         downloadAction(downloadState, downloadProgress, false, onDismiss, onDownload)?.let {
@@ -315,6 +335,7 @@ fun songMediaMenuModel(
                     download.takeIf { isPlayerMenu },
                     pinAction(isPinned, onDismiss, onTogglePin),
                     libraryAction,
+                    episodePlayedAction,
                     hideAction(onDismiss, onHideFromLibrary),
                     dislikeMenuAction(isDisliked, onDismiss, onDislike),
                     blockArtistMenuAction(onDismiss, onBlockArtist),

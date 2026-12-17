@@ -29,6 +29,7 @@ fun episodeProgressFraction(
 ): Float? {
     val progress by EpisodeListeningState.progress.collectAsState()
     val status = progress[episodeId]
+    if (status?.isPlayed == false) return null
     if (status?.isComplete(durationSeconds) == true) return 1f
     val serverFraction = serverProgressPercent?.takeIf { it > 0 }?.coerceAtMost(100)?.div(100f)
     return listOfNotNull(status?.fraction(durationSeconds), serverFraction).maxOrNull()

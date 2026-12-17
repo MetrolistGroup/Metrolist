@@ -161,6 +161,7 @@ import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
+import com.metrolist.shared.state.PodcastLibrary
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.Material3MenuGroup
@@ -291,8 +292,8 @@ fun SongContextMenu(
 ) {
     var showDetails by remember(song.id) { mutableStateOf(false) }
     var showEditDialog by remember(song.id) { mutableStateOf(false) }
-    val deleteUploadAction =
-        if (expanded) rememberDeleteUploadAction(song, remember { GlobalContext.get().get<MusicDatabase>() }, onDismiss) else null
+    val database = remember { GlobalContext.get().get<MusicDatabase>() }
+    val deleteUploadAction = if (expanded) rememberDeleteUploadAction(song, database, onDismiss) else null
     if (showEditDialog) {
         SongMetadataEditorDialog(
             song = song,
@@ -362,6 +363,7 @@ fun SongContextMenu(
                     DownloadManager.download(song)
                 }
             },
+            onSetEpisodePlayed = { played -> AppState.scope.launch { PodcastLibrary.setEpisodePlayed(database, song, played) } },
             onBlockArtist =
                 song.artists.firstOrNull { it.id != null }?.let { artist ->
                     { PlayerState.blockArtist(artist) }

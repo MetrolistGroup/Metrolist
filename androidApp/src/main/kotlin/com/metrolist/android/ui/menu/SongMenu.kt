@@ -37,6 +37,7 @@ import com.metrolist.shared.model.editSongMetadata
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.resetSongMetadata
 import com.metrolist.shared.settings.BlockedContent
+import com.metrolist.shared.state.PodcastLibrary
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.LocalIsTv
@@ -181,6 +182,7 @@ fun SongMenu(
             onAddToQueue = onAddToQueue,
             onTogglePin = speedDialToggle.toggle,
             onDownload = downloadAction.invoke,
+            onSetEpisodePlayed = { played -> scope.launch { PodcastLibrary.setEpisodePlayed(database, song, played) } },
             onBlockArtist =
                 song.artists.firstOrNull { it.id != null }?.let { artist ->
                     {

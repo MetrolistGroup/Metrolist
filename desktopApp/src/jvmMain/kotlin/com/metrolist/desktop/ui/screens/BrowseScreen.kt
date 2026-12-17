@@ -28,6 +28,7 @@ import com.metrolist.desktop.state.content.PodcastState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.ui.components.AlbumContextMenu
 import com.metrolist.desktop.ui.components.SongContextMenu
+import com.metrolist.shared.db.entities.isEpisodePlayed
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.error
 import com.metrolist.shared.generated.resources.play
@@ -43,6 +44,7 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.toSongItem
 import com.metrolist.shared.settings.BlockedContent
+import com.metrolist.shared.state.EpisodeListeningState
 import com.metrolist.shared.ui.menu.cursorContextMenu
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
 import com.metrolist.shared.ui.navigation.LocalNavigator
@@ -70,8 +72,39 @@ fun BrowseScreen(
             }
         }
     val blockedVersion by BlockedContent.version.collectAsState()
+    val episodeProgress by EpisodeListeningState.progress.collectAsState()
+    val browseId = if (section == null) BrowseState.selectedBrowseId else section.section?.browseId
     val page = if (section == null) BrowseState.browsePageData else sectionModel?.page ?: BrowsePageData(title = section.title)
-    val visiblePage = remember(page, blockedVersion) { page.copy(sections = BlockedContent.filterSections(page.sections)) }
+    val visiblePage =
+        remember(page, blockedVersion, browseId, episodeProgress) {
+            val filteredSections = BlockedContent.filterSections(page.sections)
+            val sections =
+                if (browseId == "VLRDPN") {
+                    filteredSections.map { shelf ->
+                        shelf.copy(
+                            items =
+                                shelf.items.filterNot { item ->
+                                    when (item) {
+                                        is SongItem -> {
+                                            episodeProgress[item.id].isEpisodePlayed(item.duration, item.playbackProgressPercent)
+                                        }
+
+                                        is EpisodeItem -> {
+                                            episodeProgress[item.id].isEpisodePlayed(item.duration, item.playbackProgressPercent)
+                                        }
+
+                                        else -> {
+                                            false
+                                        }
+                                    }
+                                },
+                        )
+                    }
+                } else {
+                    filteredSections
+                }
+            page.copy(sections = sections)
+        }
     val songs =
         visiblePage.sections
             .flatMap { it.items }
@@ -83,7 +116,7 @@ fun BrowseScreen(
     Box(Modifier.fillMaxSize().cursorContextMenu(menu, openOnSecondaryClick = false)) {
         BrowseContent(
             page = visiblePage,
-            browseId = if (section == null) BrowseState.selectedBrowseId else section.section?.browseId,
+            browseId = browseId,
             title = section?.title ?: BrowseState.browsePageData.title ?: BrowseState.selectedBrowseTitle,
             sectionPage = section != null,
             isLoading = sectionModel?.isLoading ?: (section == null && BrowseState.isBrowseLoading),

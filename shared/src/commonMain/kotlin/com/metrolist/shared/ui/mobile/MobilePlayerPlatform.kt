@@ -36,6 +36,7 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.state.PodcastLibrary
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.CastDeviceDialog
@@ -285,6 +286,7 @@ internal class MobilePlayerPlatform(
                     onAddToPlaylist = { onAddToPlaylist(listOf(song)) },
                     downloadState = downloadState(isDownloaded),
                     onDownload = { if (isDownloaded) onRemoveDownloads(listOf(song.id)) else onDownloadSongs(listOf(song)) },
+                    onSetEpisodePlayed = { played -> scope.launch { PodcastLibrary.setEpisodePlayed(database, song, played) } },
                     onGoToArtist = onNavigateToArtist,
                     onGoToAlbum = song.album?.id?.let { albumId -> { onNavigateToAlbum(albumId) } },
                     onShare = viewModel::shareSong,
@@ -512,6 +514,7 @@ internal class MobilePlayerPlatform(
                     onAddToQueue = onAddToQueue,
                     downloadState = downloadState(isDownloaded),
                     onDownload = { if (isDownloaded) onRemoveDownloads(listOf(song.id)) else onDownload() },
+                    onSetEpisodePlayed = { played -> scope.launch { PodcastLibrary.setEpisodePlayed(database, song, played) } },
                     onShowDetails = {
                         scope.launch { if (menuSheetState.hide()) showDetails = true }
                     },

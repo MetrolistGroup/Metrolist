@@ -95,8 +95,8 @@ private const val SQLITE_MAX_BIND_PARAMETERS = 999
 interface SongDao {
     @Query(
         """
-        SELECT id, duration, playbackPosition,
-            (totalPlayTime > 0 OR EXISTS (SELECT 1 FROM event WHERE songId = song.id AND timestamp > 0)) AS played
+        SELECT id, duration, playbackPosition, isPlayed,
+            (totalPlayTime > 0 OR EXISTS (SELECT 1 FROM event WHERE songId = song.id AND timestamp > 0)) AS hasHistory
         FROM song WHERE isEpisode = 1
         """,
     )
@@ -712,7 +712,7 @@ interface SongDao {
         cached: Boolean,
     )
 
-    @Query("UPDATE song SET playbackPosition = :position WHERE id = :songId")
+    @Query("UPDATE song SET playbackPosition = :position, isPlayed = NULL WHERE id = :songId")
     suspend fun updatePlaybackPosition(
         songId: String,
         position: Long?,

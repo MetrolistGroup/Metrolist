@@ -40,6 +40,7 @@ import com.metrolist.shared.settings.HiddenLibraryItems
 import com.metrolist.shared.state.AlbumLikeState
 import com.metrolist.shared.state.AlbumLikeToggleAlreadyInProgressException
 import com.metrolist.shared.state.GlobalYouTubeRepository
+import com.metrolist.shared.state.PodcastLibrary
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.storage.trackedDownloadPlaylistId
 import com.metrolist.shared.ui.components.AlertDialog
@@ -193,6 +194,7 @@ internal fun MobileItemMenu(
                         onPlayNext = { playbackController.playNext(listOf(song.fromPlaylist(queuePlaylistId))) },
                         onAddToQueue = { playbackController.addToQueue(listOf(song.fromPlaylist(queuePlaylistId))) },
                         onTogglePin = pin.toggle,
+                        onSetEpisodePlayed = { played -> scope.launch { PodcastLibrary.setEpisodePlayed(database, song, played) } },
                         onAddToPlaylist = {
                             onAddToPlaylist(song)
                             onDismiss()

@@ -18,7 +18,7 @@ object EpisodeListeningState {
             .get<MusicDatabase>()
             .dao()
             .episodeListeningProgress()
-            .map { rows -> rows.filter { it.hasStarted }.associateBy { it.id } }
+            .map { rows -> rows.filter { it.hasStarted || it.isPlayed == false }.associateBy { it.id } }
             .distinctUntilChanged()
             .stateIn(scope, SharingStarted.WhileSubscribed(5_000), emptyMap())
     }

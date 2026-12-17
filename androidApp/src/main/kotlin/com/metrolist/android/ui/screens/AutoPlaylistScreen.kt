@@ -102,6 +102,7 @@ import com.metrolist.shared.db.collectionPlayCounts
 import com.metrolist.shared.db.entities.CachedAudioEntity
 import com.metrolist.shared.db.entities.KIND_CACHE
 import com.metrolist.shared.db.entities.KIND_DOWNLOAD
+import com.metrolist.shared.db.entities.isEpisodePlayed
 import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.db.refreshUploadedSongs
 import com.metrolist.shared.db.synchronizeUploadedSongs
@@ -161,6 +162,7 @@ import com.metrolist.shared.settings.SavedPlaylistCollectionSorting
 import com.metrolist.shared.settings.SavedPlaylistSongSorting
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
+import com.metrolist.shared.state.EpisodeListeningState
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
@@ -703,16 +705,27 @@ fun AutoPlaylistScreen(
                             GlobalYouTubeRepository.instance.getNewPodcastEpisodes()
                         }
                     }.getOrDefault(emptyList())
-                songs =
-                    if (remoteEpisodes.isNotEmpty()) {
-                        remoteEpisodes
-                    } else {
-                        database
-                            .dao()
-                            .savedPodcastEpisodesByCreateDateAsc()
-                            .first()
-                            .map { it.toSongItem() }
-                    }
+                val episodes =
+                    BlockedContent.filterSongs(
+                        if (remoteEpisodes.isNotEmpty()) {
+                            remoteEpisodes
+                        } else {
+                            database
+                                .dao()
+                                .savedPodcastEpisodesByCreateDateAsc()
+                                .first()
+                                .map { it.toSongItem() }
+                        },
+                    )
+                songs = episodes
+                isLoading = false
+                EpisodeListeningState.progress.collect { progress ->
+                    songs =
+                        episodes.filterNot { song ->
+                            progress[song.id].isEpisodePlayed(song.duration, song.playbackProgressPercent)
+                        }
+                }
+                return@LaunchedEffect
             }
 
             "SE" -> {

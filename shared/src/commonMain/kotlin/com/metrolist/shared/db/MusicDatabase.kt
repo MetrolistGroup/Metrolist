@@ -43,7 +43,10 @@ import com.metrolist.shared.db.entities.SortedSongArtistMap
 import com.metrolist.shared.db.entities.SpeedDialItem
 import com.metrolist.shared.scrobble.PendingScrobble
 
-const val DATABASE_VERSION = 72
+const val DATABASE_VERSION = 73
+
+internal val MIGRATION_72_73_SQL =
+    listOf("ALTER TABLE song ADD COLUMN isPlayed INTEGER DEFAULT NULL")
 
 internal val MIGRATION_71_72_SQL =
     listOf("ALTER TABLE event ADD COLUMN playlistId TEXT")

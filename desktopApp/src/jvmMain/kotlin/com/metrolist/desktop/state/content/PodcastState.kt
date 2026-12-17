@@ -132,6 +132,17 @@ object PodcastState {
         }
     }
 
+    fun setEpisodePlayed(
+        episode: EpisodeItem,
+        played: Boolean,
+    ) {
+        val current = page ?: return
+        AppState.scope.launch {
+            val database = GlobalContext.get().get<MusicDatabase>()
+            PodcastLibrary.setEpisodePlayed(database, episode.toSongItem(current.podcast.title), played)
+        }
+    }
+
     fun clear() {
         loadJob?.cancel()
         loadJob = null

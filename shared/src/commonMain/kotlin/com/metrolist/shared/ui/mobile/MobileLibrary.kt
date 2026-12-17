@@ -59,6 +59,7 @@ import com.metrolist.shared.db.collectionPlayCounts
 import com.metrolist.shared.db.entities.CachedAudioEntity
 import com.metrolist.shared.db.entities.KIND_CACHE
 import com.metrolist.shared.db.entities.KIND_DOWNLOAD
+import com.metrolist.shared.db.entities.isEpisodePlayed
 import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.db.mostPlayedHistorySongs
 import com.metrolist.shared.db.refreshHistoryPlaylist
@@ -107,6 +108,7 @@ import com.metrolist.shared.settings.LibraryFilterType
 import com.metrolist.shared.settings.SavedPlaylistCollectionSorting
 import com.metrolist.shared.settings.SavedPlaylistSongSorting
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.state.EpisodeListeningState
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
@@ -656,11 +658,17 @@ internal fun MobileSongCollectionScreen(
 
     val songMetadataRevision by SongMetadataState.revision.collectAsState()
     val likedSongRecency by SongLikeState.likedSongRecency.collectAsState()
+    val episodeProgress by EpisodeListeningState.progress.collectAsState()
     val playbackValues = SongMetadataState.playbackValues(playlistSort.takeIf { isLikedCollection || localPlaylistId != null })
     val playlistEntries = remember(playlistReorder.entries, blocked) { playlistReorder.entries.filterNot { blocked.isBlocked(it.first) } }
     val baseSongs =
-        remember(localPlaylistId, playlistEntries, loadedSongs, blocked) {
-            if (localPlaylistId != null) playlistEntries.map { it.first } else loadedSongs.filterNot(blocked::isBlocked)
+        remember(localPlaylistId, playlistEntries, loadedSongs, blocked, type, episodeProgress) {
+            val songs = if (localPlaylistId != null) playlistEntries.map { it.first } else loadedSongs.filterNot(blocked::isBlocked)
+            if (localPlaylistId == null && type == "podcasts") {
+                songs.filterNot { song -> episodeProgress[song.id].isEpisodePlayed(song.duration, song.playbackProgressPercent) }
+            } else {
+                songs
+            }
         }
     val artistAliases = if (isStoredCollection && collectionSort == CollectionSort.ARTIST) ArtistNameAliases.aliases else emptyMap()
     val sortedSongs =
