@@ -1086,7 +1086,7 @@ internal fun MobilePodcastScreen(
         onToggleEpisodePlayed = { episode, played ->
             scope.launch {
                 try {
-                    val updated = PodcastLibrary.setEpisodePlayed(episode, played).getOrThrow()
+                    val updated = PodcastLibrary.setEpisodePlayed(database, episode, played).getOrThrow()
                     page =
                         page?.let { latest ->
                             latest.copy(episodes = latest.episodes.map { if (it.id == updated.id) updated else it })

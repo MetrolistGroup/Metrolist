@@ -155,7 +155,7 @@ fun PodcastScreen(
             },
             onToggleEpisodePlayed = { episode, played ->
                 scope.launch {
-                    PodcastLibrary.setEpisodePlayed(episode, played).onSuccess { updated ->
+                    PodcastLibrary.setEpisodePlayed(database, episode, played).onSuccess { updated ->
                         pager.updatePage { latest ->
                             latest.copy(episodes = latest.episodes.map { if (it.id == updated.id) updated else it })
                         }

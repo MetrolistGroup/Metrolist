@@ -138,7 +138,8 @@ object PodcastState {
     ) {
         val current = page ?: return
         AppState.scope.launch {
-            PodcastLibrary.setEpisodePlayed(episode, played).onSuccess { updated ->
+            val database = GlobalContext.get().get<MusicDatabase>()
+            PodcastLibrary.setEpisodePlayed(database, episode, played).onSuccess { updated ->
                 val latest = page?.takeIf { it.podcast.id == current.podcast.id } ?: return@onSuccess
                 pager?.updatePage { latest.copy(episodes = latest.episodes.map { if (it.id == updated.id) updated else it }) }
             }
