@@ -118,6 +118,7 @@ data class SharedSettingsHost(
     val onSettingChanged: (SettingsChangeEffect, Boolean?) -> Unit = { _, _ -> },
     val onFloatSettingChanged: (SettingsChangeEffect, Float) -> Unit = { _, _ -> },
     val hostChoices: Map<SettingsHostChoice, List<SettingsChoice>> = emptyMap(),
+    val hostChoiceLabels: Map<SettingsHostChoice, String> = emptyMap(),
     val onHostChoiceSelected: (SettingsHostChoice, String) -> Unit = { _, _ -> },
     val onAppIconClick: (() -> Unit)? = null,
     val onSeedColorSelected: (Long) -> Unit = {},

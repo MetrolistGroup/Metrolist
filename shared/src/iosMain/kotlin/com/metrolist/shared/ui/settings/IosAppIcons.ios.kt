@@ -25,6 +25,8 @@ import com.metrolist.shared.generated.resources.app_icon_train_white
 import com.metrolist.shared.generated.resources.app_icon_zenith_dark
 import com.metrolist.shared.generated.resources.app_icon_zenith_light
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.utils.isArabRegion
+import com.metrolist.shared.utils.systemCountryCode
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import platform.Foundation.NSNotificationCenter
@@ -109,11 +111,22 @@ actual fun rememberIosAppIconActions(onError: () -> Unit): IosAppIconActions {
             ) { IosAppIconSelection.sync() }
         onDispose { NSNotificationCenter.defaultCenter.removeObserver(observer) }
     }
+    val restricted = supported && isArabRegion(systemCountryCode())
     val choices =
         if (supported) {
-            IosAppIcon.entries.map { SettingsChoice(it.name, stringResource(it.label)) }
+            val visible =
+                IosAppIcon.entries.filterNot {
+                    restricted && (it == IosAppIcon.PRIDE_SPECIAL || it == IosAppIcon.PRIDE_SPECTRUM)
+                }
+            visible.map { SettingsChoice(it.name, stringResource(it.label)) }
         } else {
             emptyList()
         }
-    return IosAppIconActions(choices) { IosAppIconSelection.select(it) { latestError.value() } }
+    val selectedIconLabel =
+        IosAppIcon.entries
+            .firstOrNull { it.name == Settings.shared.appIcon }
+            ?.takeUnless {
+                restricted && (it == IosAppIcon.PRIDE_SPECIAL || it == IosAppIcon.PRIDE_SPECTRUM)
+            }?.let { stringResource(it.label) }
+    return IosAppIconActions(choices, selectedIconLabel) { IosAppIconSelection.select(it) { latestError.value() } }
 }

@@ -1621,6 +1621,10 @@ fun MobileApp(
                                                     appLanguageChoices,
                                                 SettingsHostChoice.LYRICS_TARGET_LANGUAGE to lyricsLanguageChoices,
                                             ),
+                                        hostChoiceLabels =
+                                            appIcons.selectedIconLabel
+                                                ?.let { mapOf(SettingsHostChoice.APP_ICON to it) }
+                                                .orEmpty(),
                                         onHostChoiceSelected = { choice, selected ->
                                             when (choice) {
                                                 SettingsHostChoice.APP_ICON -> {
