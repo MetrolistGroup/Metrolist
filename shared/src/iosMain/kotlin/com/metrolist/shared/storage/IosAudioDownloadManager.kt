@@ -243,15 +243,17 @@ class IosAudioDownloadManager(
     suspend fun downloadAll(songs: List<SongItem>): Int = enqueueAll(songs)
 
     suspend fun downloadPlaylist(playlistId: String): Int {
-        DownloadedPlaylists.track(playlistId)
-        return enqueueAll(DownloadedPlaylists.songs(playlistId, database))
+        queueMutex.withLock { DownloadedPlaylists.track(playlistId) }
+        return enqueueAll(DownloadedPlaylists.songs(playlistId, database, manual = true))
     }
 
-    fun stopTrackingPlaylist(playlistId: String) = DownloadedPlaylists.stop(playlistId)
+    suspend fun stopTrackingPlaylist(playlistId: String) = queueMutex.withLock { DownloadedPlaylists.stop(playlistId) }
 
     private suspend fun beginPlaylistDownloadBatch(): PlaylistDownloadBatch {
         val generation = queueMutex.withLock { enqueueGeneration }
-        return { id, songs -> enqueueAll(songs, preserveBlockedRequests = true, trackedPlaylistId = id, batchGeneration = generation) }
+        return { subscription, songs ->
+            enqueueAll(songs, preserveBlockedRequests = true, subscription = subscription, batchGeneration = generation)
+        }
     }
 
     suspend fun syncTrackedPlaylists() {
@@ -581,7 +583,7 @@ class IosAudioDownloadManager(
     private suspend fun enqueueAll(
         songs: List<SongItem>,
         preserveBlockedRequests: Boolean = false,
-        trackedPlaylistId: String? = null,
+        subscription: PlaylistSubscription? = null,
         batchGeneration: Long? = null,
     ): Int {
         ready.await()
@@ -602,7 +604,7 @@ class IosAudioDownloadManager(
             }
         return queueMutex.withLock {
             if (generation != enqueueGeneration ||
-                (trackedPlaylistId != null && !DownloadedPlaylists.shouldAutoDownload(trackedPlaylistId))
+                subscription?.isActive == false
             ) {
                 return@withLock 0
             }

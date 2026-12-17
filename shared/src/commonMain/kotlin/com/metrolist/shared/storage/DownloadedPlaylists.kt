@@ -1,6 +1,7 @@
 package com.metrolist.shared.storage
 
 import androidx.compose.runtime.snapshotFlow
+import com.metrolist.shared.api.PlaylistNotFoundException
 import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.api.playlistSongs
 import com.metrolist.shared.db.MusicDatabase
@@ -36,7 +37,14 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 
-typealias PlaylistDownloadBatch = suspend (String, List<SongItem>) -> Unit
+// Downloading a stopped playlist again creates a new subscription, even if its ID is unchanged.
+class PlaylistSubscription internal constructor(
+    val id: String,
+) {
+    val isActive: Boolean get() = DownloadedPlaylists.subscription(id) === this
+}
+
+typealias PlaylistDownloadBatch = suspend (PlaylistSubscription, List<SongItem>) -> Unit
 
 fun trackedDownloadPlaylistId(id: String): String? =
     when (val normalized = id.removePrefix("VL")) {
@@ -47,7 +55,7 @@ fun trackedDownloadPlaylistId(id: String): String? =
 
 object DownloadedPlaylists {
     private val lock = SynchronizedObject()
-    private val subscriptions = mutableMapOf<String, Any>()
+    private val subscriptions = mutableMapOf<String, PlaylistSubscription>()
 
     fun ids(): Set<String> =
         synchronized(lock) {
@@ -60,7 +68,17 @@ object DownloadedPlaylists {
 
     private fun autoDownloadIds(): Set<String> = if (Settings.shared.autoDownloadPlaylistAdditions) ids() else emptySet()
 
-    fun shouldAutoDownload(id: String): Boolean = trackedDownloadPlaylistId(id) in autoDownloadIds()
+    fun subscription(id: String): PlaylistSubscription? {
+        val normalized = trackedDownloadPlaylistId(id) ?: return null
+        return synchronized(lock) {
+            if (normalized in autoDownloadIds()) subscriptions.getOrPut(normalized) { PlaylistSubscription(normalized) } else null
+        }
+    }
+
+    private fun activeSubscriptions(): Set<PlaylistSubscription> =
+        synchronized(lock) {
+            autoDownloadIds().mapTo(mutableSetOf()) { id -> subscriptions.getOrPut(id) { PlaylistSubscription(id) } }
+        }
 
     fun track(id: String) {
         val normalized = trackedDownloadPlaylistId(id) ?: return
@@ -75,18 +93,12 @@ object DownloadedPlaylists {
         }
     }
 
-    private fun initialDownloadBatch(enqueue: PlaylistDownloadBatch): PlaylistDownloadBatch {
-        // Stopping and downloading the same playlist again must not revive its earlier refresh.
-        val original = synchronized(lock) { ids().associateWith { subscriptions.getOrPut(it) { Any() } } }
-        return { id, songs ->
-            if (synchronized(lock) { id !in original || subscriptions[id] === original[id] }) enqueue(id, songs)
-        }
-    }
-
     suspend fun songs(
         id: String,
         database: MusicDatabase,
         repository: YouTubeRepository = GlobalYouTubeRepository.instance,
+        subscription: PlaylistSubscription? = null,
+        manual: Boolean = false,
     ): List<SongItem> {
         val normalized = trackedDownloadPlaylistId(id) ?: return emptyList()
         if (normalized == "LM") return SongLikeState.likedSongs.value
@@ -99,7 +111,9 @@ object DownloadedPlaylists {
                 .first()
                 .map { it.toSongItem() }
         }
-        val page = database.loadAndCachePlaylistPage(repository, stored?.id ?: normalized)
+        val playlistId = stored?.id ?: normalized
+        if (manual) return database.loadPlaylistForDownload(playlistId, repository)
+        val page = database.loadAndCachePlaylistPage(repository, playlistId, shouldCache = { subscription?.isActive != false })
         check(!page.isOffline) { "Playlist is only available offline" }
         return BlockedContent.filterItemSections(page.sections).playlistSongs()
     }
@@ -118,17 +132,18 @@ object DownloadedPlaylists {
                     return@collectLatest
                 }
                 // The refresh and first stored membership belong to the same cancellable request.
-                val initialBatch = initialDownloadBatch(beginBatch())
+                val initialBatch = beginBatch()
+                val initial = activeSubscriptions()
                 if (refreshOnEnable) {
                     PlaybackNetworkStateStore.state.first { it.connected }
-                    sync(database, initialBatch)
+                    sync(database, initialBatch, initial)
                 }
-                observeDownloadedPlaylists(snapshotFlow { ids() }, { membership(database, it) }, beginBatch, initialBatch)
+                observeDownloadedPlaylists(database, beginBatch, initialBatch, initial)
             }
         }
         scope.launch {
             PlaylistChanges.flow.collect { id ->
-                if (shouldAutoDownload(id)) reconcile(id, database, beginBatch())
+                subscription(id)?.let { reconcile(it, database, beginBatch()) }
             }
         }
     }
@@ -136,24 +151,25 @@ object DownloadedPlaylists {
     suspend fun sync(
         database: MusicDatabase,
         enqueue: PlaylistDownloadBatch,
+        tracked: Set<PlaylistSubscription> = activeSubscriptions(),
     ): Boolean {
         var success = true
-        for (id in autoDownloadIds()) {
+        for (subscription in tracked) {
             if (!Settings.shared.autoDownloadPlaylistAdditions) return false
-            if (!reconcile(id, database, enqueue)) success = false
+            if (subscription.isActive && !reconcile(subscription, database, enqueue)) success = false
         }
         return success
     }
 
     private suspend fun reconcile(
-        id: String,
+        subscription: PlaylistSubscription,
         database: MusicDatabase,
         enqueue: PlaylistDownloadBatch,
     ): Boolean =
         try {
-            val refreshed = trackedDownloadPlaylistId(id) != "LM" || SongLikeState.refreshLikesFromRemote(force = true)
-            val songs = songs(id, database)
-            if (shouldAutoDownload(id)) enqueue(id, songs)
+            val refreshed = subscription.id != "LM" || SongLikeState.refreshLikesFromRemote(force = true)
+            val songs = songs(subscription.id, database, subscription = subscription)
+            if (subscription.isActive) enqueue(subscription, songs)
             refreshed
         } catch (_: CancellationException) {
             // A session change can cancel a single request while the playlist observer is still active.
@@ -188,41 +204,64 @@ object DownloadedPlaylists {
                 }
             }
     }
-}
 
-internal suspend fun observeDownloadedPlaylists(
-    ids: Flow<Set<String>>,
-    membership: (String) -> Flow<List<SongItem>>,
-    beginBatch: suspend () -> PlaylistDownloadBatch,
-    initialBatch: PlaylistDownloadBatch,
-) {
-    coroutineScope {
-        // Stopping one playlist must not replay the initial download for every other playlist.
-        val observers = mutableMapOf<String, Job>()
-        var firstBatch: PlaylistDownloadBatch? = initialBatch
-        ids.collect { tracked ->
-            (observers.keys - tracked).forEach { observers.remove(it)?.cancelAndJoin() }
-            (tracked - observers.keys).forEach { id ->
-                var nextBatch = firstBatch
-                observers[id] =
-                    launch {
-                        membership(id)
-                            .map { songs -> songs.filterNot(SongItem::isLocal).distinctBy(SongItem::id) }
-                            .distinctUntilChanged { old, new -> old.map(SongItem::id) == new.map(SongItem::id) }
-                            .collect { songs ->
-                                try {
-                                    val batch = nextBatch ?: beginBatch()
-                                    nextBatch = null
-                                    batch(id, songs)
-                                } catch (error: CancellationException) {
-                                    throw error
-                                } catch (error: Exception) {
-                                    Logger.w("DownloadedPlaylists", "Could not enqueue playlist additions", error)
+    private suspend fun observeDownloadedPlaylists(
+        database: MusicDatabase,
+        beginBatch: suspend () -> PlaylistDownloadBatch,
+        initialBatch: PlaylistDownloadBatch,
+        initial: Set<PlaylistSubscription>,
+    ) {
+        coroutineScope {
+            // Stopping one playlist must not replay the initial download for every other playlist.
+            val observers = mutableMapOf<PlaylistSubscription, Job>()
+            snapshotFlow { activeSubscriptions() }.collect { tracked ->
+                (observers.keys - tracked).forEach { observers.remove(it)?.cancelAndJoin() }
+                (tracked - observers.keys).forEach { subscription ->
+                    var nextBatch = initialBatch.takeIf { subscription in initial }
+                    observers[subscription] =
+                        launch {
+                            membership(database, subscription.id)
+                                .map { songs -> songs.filterNot(SongItem::isLocal).distinctBy(SongItem::id) }
+                                .distinctUntilChanged { old, new -> old.map(SongItem::id) == new.map(SongItem::id) }
+                                .collect { songs ->
+                                    try {
+                                        val batch = nextBatch ?: beginBatch()
+                                        nextBatch = null
+                                        batch(subscription, songs)
+                                    } catch (error: CancellationException) {
+                                        throw error
+                                    } catch (error: Exception) {
+                                        Logger.w("DownloadedPlaylists", "Could not enqueue playlist additions", error)
+                                    }
                                 }
-                            }
-                    }
+                        }
+                }
             }
-            firstBatch = null
         }
     }
+}
+
+suspend fun MusicDatabase.loadPlaylistForDownload(
+    id: String,
+    repository: YouTubeRepository = GlobalYouTubeRepository.instance,
+): List<SongItem> {
+    suspend fun storedSongs(): List<SongItem>? {
+        val playlist = dao().findPlaylistEntity(id) ?: return null
+        val songs = dao().playlistSongs(playlist.id).first().map { it.toSongItem() }
+        return BlockedContent.filterPlayableSongs(songs).takeIf { it.isNotEmpty() }
+    }
+
+    val page =
+        try {
+            loadAndCachePlaylistPage(repository, id)
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: PlaylistNotFoundException) {
+            throw error
+        } catch (error: Exception) {
+            return storedSongs() ?: throw error
+        }
+    // Offline pages only contain playable songs, so use stored membership for an explicit download.
+    if (page.isOffline) storedSongs()?.let { return it }
+    return BlockedContent.filterItemSections(page.sections).playlistSongs()
 }

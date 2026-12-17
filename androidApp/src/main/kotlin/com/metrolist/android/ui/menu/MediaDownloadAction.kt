@@ -20,12 +20,8 @@ import androidx.lifecycle.lifecycleScope
 import com.metrolist.android.playback.AudioCacheManager
 import com.metrolist.android.playback.SongDownloadManager
 import com.metrolist.android.ui.download.rememberDownloadPermissionGate
-import com.metrolist.shared.api.PlaylistNotFoundException
-import com.metrolist.shared.api.playlistSongs
 import com.metrolist.shared.db.MusicDatabase
-import com.metrolist.shared.db.cachedRemotePlaylistSections
 import com.metrolist.shared.db.entities.KIND_DOWNLOAD
-import com.metrolist.shared.db.loadAndCachePlaylistPage
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.home_load_item_failed
@@ -38,8 +34,7 @@ import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
-import com.metrolist.shared.settings.BlockedContent
-import com.metrolist.shared.state.GlobalYouTubeRepository
+import com.metrolist.shared.storage.loadPlaylistForDownload
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.menu.loadMediaItemSongs
@@ -229,25 +224,6 @@ internal fun rememberMediaDownloadAction(
             }
         },
     )
-}
-
-private suspend fun MusicDatabase.loadPlaylistForDownload(id: String): List<SongItem> {
-    val page =
-        try {
-            loadAndCachePlaylistPage(GlobalYouTubeRepository.instance, id)
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: PlaylistNotFoundException) {
-            throw error
-        } catch (error: Exception) {
-            val cached = cachedRemotePlaylistSections(id) ?: throw error
-            return BlockedContent.filterItemSections(cached).playlistSongs()
-        }
-    // Offline pages only contain playable songs, so prefer the complete stored list for a download.
-    if (page.isOffline) {
-        cachedRemotePlaylistSections(id)?.let { return BlockedContent.filterItemSections(it).playlistSongs() }
-    }
-    return page.sections.playlistSongs()
 }
 
 internal fun areAllSongsDownloaded(
