@@ -2,6 +2,7 @@
 
 package com.metrolist.shared.ui.components
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
@@ -14,7 +15,9 @@ import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.player.asStaticShape
@@ -26,7 +29,10 @@ internal fun ToggleButtonShapes.withStaticCorners(): ToggleButtonShapes =
         checkedShape = checkedShape.asStaticShape(),
     )
 
-/** Connected-group corners that turn fully round when checked; a lone button is always round. */
+/**
+ * Connected-group corners that turn fully round when checked; a lone button is always round. The shapes stay
+ * corner based so ToggleButton morphs between them.
+ */
 @Composable
 internal fun playerGroupButtonShapes(
     leading: Boolean,
@@ -52,7 +58,7 @@ internal fun playerGroupButtonShapes(
         else -> {
             ButtonGroupDefaults.connectedMiddleButtonShapes()
         }
-    }.withStaticCorners()
+    }
 
 /** Width of an icon-only button in a player group of the given height. */
 internal fun playerGroupButtonWidth(height: Dp): Dp = height + 8.dp
@@ -74,6 +80,27 @@ fun PlayerGroupToggleButton(
     contentPadding: PaddingValues = PaddingValues(0.dp),
     content: @Composable RowScope.() -> Unit,
 ) {
+    val monochrome = usesAdaptiveMonochromePlayerControls()
+    // ToggleButton morphs its shape but swaps colours instantly, so fade them alongside the morph.
+    val colorSpec = MaterialTheme.motionScheme.fastEffectsSpec<Color>()
+    val containerColor by animateColorAsState(
+        targetValue =
+            when {
+                !checked -> playerInactiveControlContainerColor()
+                monochrome -> playerAccentContainerColor()
+                else -> MaterialTheme.colorScheme.secondary
+            },
+        animationSpec = colorSpec,
+    )
+    val contentColor by animateColorAsState(
+        targetValue =
+            when {
+                !checked -> playerControlContentColor()
+                monochrome -> playerOnAccentContentColor()
+                else -> MaterialTheme.colorScheme.onSecondary
+            },
+        animationSpec = colorSpec,
+    )
     ToggleButton(
         checked = checked,
         onCheckedChange = onCheckedChange,
@@ -83,12 +110,10 @@ fun PlayerGroupToggleButton(
         shapes = playerGroupButtonShapes(leading, trailing),
         colors =
             ToggleButtonDefaults.colors(
-                containerColor = playerInactiveControlContainerColor(),
-                contentColor = playerControlContentColor(),
-                checkedContainerColor =
-                    if (usesAdaptiveMonochromePlayerControls()) playerAccentContainerColor() else MaterialTheme.colorScheme.secondary,
-                checkedContentColor =
-                    if (usesAdaptiveMonochromePlayerControls()) playerOnAccentContentColor() else MaterialTheme.colorScheme.onSecondary,
+                containerColor = containerColor,
+                contentColor = contentColor,
+                checkedContainerColor = containerColor,
+                checkedContentColor = contentColor,
             ),
         contentPadding = contentPadding,
         interactionSource = interactionSource,
