@@ -49,10 +49,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlin.time.Duration.Companion.milliseconds
 
 internal fun searchSummaryTitleForTypeLabel(typeLabel: String): String =
-    when (typeLabel) {
-        "Profile" -> "Profiles"
-        else -> typeLabel
-    }
+    if (typeLabel.equals("Profile", ignoreCase = true)) "Profiles" else typeLabel
 
 internal class YouTubeSearchOperations(
     private val innerTube: InnerTube,

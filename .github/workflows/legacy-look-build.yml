@@ -6,6 +6,7 @@ on:
     paths:
       - "shared/src/commonMain/**"
       - "androidApp/src/main/kotlin/com/metrolist/android/playback/**"
+      - "androidApp/src/main/kotlin/com/metrolist/android/ui/components/MiniPlayer.kt"
       - "androidApp/build.gradle.kts"
       - ".github/workflows/legacy-look-build.yml"
       - ".github/workflows/reusable-android-build.yml"
