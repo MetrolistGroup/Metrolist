@@ -2207,10 +2207,23 @@ class MusicPlayer internal constructor(
         return true
     }
 
-    // The route ignores player volume, so only the gain applied inside an audio tap reaches the listener.
-    private fun crossfadeBridgeGains(prepared: PreparedPlayback): Pair<Float, Float> =
-        (if (audioTapInstalled) normalizationBoostGain(_currentPlaybackResource.value) else 1f) to
-            (if (needsBridgeAudioTap(prepared)) normalizationBoostGain(prepared.resource) else 1f)
+    // CarPlay ignores player volume, so only the gain applied inside an audio tap reaches the listener there. AirPlay
+    // applies it, and the next song's attenuation covers the whole bridge, so the tail is mixed relative to it.
+    private fun crossfadeBridgeGains(prepared: PreparedPlayback): Pair<Float, Float> {
+        val outgoingResource = _currentPlaybackResource.value
+        val outgoingTapGain = if (audioTapInstalled) normalizationBoostGain(outgoingResource) else 1f
+        val incomingTapGain = if (needsBridgeAudioTap(prepared)) normalizationBoostGain(prepared.resource) else 1f
+        val tailVolume = if (airPlayRoute) normalizationAttenuation(outgoingResource) / normalizationAttenuation(prepared.resource) else 1f
+        return outgoingTapGain * tailVolume to incomingTapGain
+    }
+
+    private fun normalizationAttenuation(resource: PlaybackResource?): Float =
+        playbackNormalizationGain(
+            resource?.loudnessDb,
+            Settings.shared.audioNormalization,
+            Settings.shared.loudnessLevel,
+            resource?.perceptualLoudnessDb,
+        ).coerceAtMost(1f)
 
     private fun needsBridgeAudioTap(prepared: PreparedPlayback): Boolean =
         canUseIosAudioProcessingTap(prepared.resource, prepared.resource.url) && needsAudioTap(prepared.resource)
