@@ -68,6 +68,7 @@ import kotlinx.serialization.json.Json
 import platform.Foundation.NSApplicationSupportDirectory
 import platform.Foundation.NSCachesDirectory
 import platform.Foundation.NSData
+import platform.Foundation.NSDocumentDirectory
 import platform.Foundation.NSFileHandle
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSFileSize
@@ -128,7 +129,14 @@ class IosAudioDownloadManager(
     private var queuePersistenceJob: Job? = null
     private var enqueueGeneration = 0L
 
+    // Documents is shown in the Files app because Info.plist enables file sharing.
     private val downloadsDirectory: String by lazy {
+        val documents =
+            NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, true)
+                .firstOrNull() as? String ?: error("Documents directory unavailable")
+        "$documents/Downloads"
+    }
+    private val legacyDownloadsDirectory: String by lazy {
         val support =
             NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask, true)
                 .firstOrNull() as? String ?: error("Application Support directory unavailable")
@@ -150,7 +158,15 @@ class IosAudioDownloadManager(
         started = true
         managerScope.launch {
             try {
-                withContext(Dispatchers.IO) { ensureDirectories() }
+                withContext(Dispatchers.IO) {
+                    ensureDirectories()
+                    storageMutex.withLock {
+                        runCatching { migrateLegacyDownloads() }.onFailure { error ->
+                            if (error is CancellationException) throw error
+                            Logger.w("IosAudioDownloadManager", "Could not migrate downloads", error)
+                        }
+                    }
+                }
                 playbackCache.initialize()
                 queueMutex.withLock {
                     downloadQueue = IosDownloadQueue(Settings.shared.downloadQueueJson)
@@ -356,8 +372,6 @@ class IosAudioDownloadManager(
                 val entries = database.dao().cachedAudioByLastAccessed(KIND_DOWNLOAD)
                 var removed = true
                 entries.forEach { entry -> if (!removeStoredAudio(entry)) removed = false }
-                val retainedPaths = database.dao().cachedAudioByLastAccessed(KIND_DOWNLOAD).mapTo(mutableSetOf()) { it.filePath }
-                if (!removeDirectoryFiles(downloadsDirectory, retainedPaths)) removed = false
                 check(removed) { "Could not remove all audio files" }
             }
         }
@@ -397,8 +411,7 @@ class IosAudioDownloadManager(
                 val rawEntry = database.dao().cachedAudio(song.id) ?: return@withLock null
                 if (isQuarantinedDownload(rawEntry)) return@withLock null
                 val entry = rebaseEntryIfNeeded(rawEntry)
-                val expectedDirectory = if (entry.kind == KIND_DOWNLOAD) downloadsDirectory else cacheDirectory
-                val size = if (isManagedPath(entry.filePath, expectedDirectory)) audioSize(entry.filePath) else 0L
+                val size = if (isManagedAudioPath(entry.filePath, entry.kind)) audioSize(entry.filePath) else 0L
                 if (size < MINIMUM_AUDIO_BYTES) {
                     removeStoredAudio(entry)
                     return@withLock null
@@ -488,10 +501,18 @@ class IosAudioDownloadManager(
         }
     }
 
-    private fun refreshStorageUsageLocked(): IosStorageUsage =
+    private suspend fun refreshStorageUsageLocked(): IosStorageUsage =
         IosStorageUsage(
             cacheBytes = totalAudioSize(listOf(directorySize(cacheDirectory), directorySize(playbackCache.directory))),
-            downloadBytes = directorySize(downloadsDirectory),
+            // Count only recorded downloads; the Files app folder can also hold the user's own files.
+            downloadBytes =
+                totalAudioSize(
+                    database
+                        .dao()
+                        .cachedAudioByLastAccessed(KIND_DOWNLOAD)
+                        .filter { isManagedAudioPath(it.filePath, KIND_DOWNLOAD) }
+                        .map { audioSize(it.filePath) },
+                ),
             freeBytes = availableSpace(downloadsDirectory),
         ).also { mutableStorageUsage.value = it }
 
@@ -522,7 +543,7 @@ class IosAudioDownloadManager(
                             } else {
                                 original
                             }
-                        val size = if (isManagedPath(entry.filePath, directory)) audioSize(entry.filePath) else 0L
+                        val size = if (isManagedAudioPath(entry.filePath, kind)) audioSize(entry.filePath) else 0L
                         val valid = size >= MINIMUM_AUDIO_BYTES
                         if (!shouldRetainAudioFile(entry, valid)) {
                             removeStoredAudio(entry)
@@ -535,6 +556,8 @@ class IosAudioDownloadManager(
                             }
                         }
                     }
+                    // The Files app exposes the downloads folder, so unknown files there may belong to the user.
+                    if (kind == KIND_DOWNLOAD) return@forEach
                     fileManager
                         .contentsOfDirectoryAtPath(directory, error = null)
                         ?.filterIsInstance<String>()
@@ -730,6 +753,10 @@ class IosAudioDownloadManager(
             val unique = NSUUID.UUID().UUIDString
             val directory = if (kind == KIND_DOWNLOAD) downloadsDirectory else cacheDirectory
             val temporaryPath = "$directory/.$id-$unique.part"
+            val storedArtist =
+                (song.canonicalArtists ?: song.artists)
+                    .joinToString(", ") { it.name }
+                    .ifBlank { song.customArtist.orEmpty() }
             val generation: Long
             val previous: CachedAudioEntity?
             var copiedCache: Pair<String?, Long>? = null
@@ -802,7 +829,12 @@ class IosAudioDownloadManager(
                         evictCacheLocked(size, completedTemporaryBytes = size)
                     }
                     val extension = iosAudioFileExtension(storedMimeType)
-                    val publishedPath = "$directory/$id-$unique$extension"
+                    val publishedPath =
+                        if (kind == KIND_DOWNLOAD) {
+                            uniqueDownloadPath(readableAudioFileName(storedArtist, song.title, id), extension, referencedDownloadPaths())
+                        } else {
+                            "$directory/$id-$unique$extension"
+                        }
                     finalPath = publishedPath
                     check(
                         fileManager.moveItemAtPath(temporaryPath, toPath = publishedPath, error = null),
@@ -873,12 +905,7 @@ class IosAudioDownloadManager(
                                 CachedAudioEntity(
                                     songId = song.id,
                                     title = song.title,
-                                    artist =
-                                        (song.canonicalArtists ?: song.artists)
-                                            .joinToString(
-                                                ", ",
-                                            ) { it.name }
-                                            .ifBlank { song.customArtist.orEmpty() },
+                                    artist = storedArtist,
                                     album = song.album?.name,
                                     thumbnailUrl = song.thumbnail,
                                     filePath = publishedPath,
@@ -1044,6 +1071,59 @@ class IosAudioDownloadManager(
         check(excludeFromBackup(downloadsDirectory)) { "Could not exclude downloads from iCloud backup" }
     }
 
+    // A record can outlive its file when the user deletes it in Files, so its path stays reserved until reconciliation.
+    private suspend fun referencedDownloadPaths(): Set<String> =
+        database.dao().cachedAudioByLastAccessed(KIND_DOWNLOAD).mapTo(mutableSetOf()) { it.filePath }
+
+    private fun uniqueDownloadPath(
+        baseName: String,
+        extension: String,
+        reservedPaths: Set<String>,
+    ): String =
+        generateSequence(1) { it + 1 }
+            .map { index ->
+                if (index == 1) "$downloadsDirectory/$baseName$extension" else "$downloadsDirectory/$baseName ($index)$extension"
+            }.first { !fileManager.fileExistsAtPath(it) && it !in activeTemporaryPaths && it !in reservedPaths }
+
+    private suspend fun migrateLegacyDownloads() {
+        if (!fileManager.fileExistsAtPath(legacyDownloadsDirectory)) return
+        var migrated = true
+        val entries = database.dao().cachedAudioByLastAccessed(KIND_DOWNLOAD)
+        val reservedPaths = entries.mapTo(mutableSetOf()) { it.filePath }
+        entries.forEach { entry ->
+            val name = entry.filePath.substringAfterLast('/')
+            val legacyPath = "$legacyDownloadsDirectory/$name"
+            if (name.isBlank() || name.endsWith(".part") || !fileManager.fileExistsAtPath(legacyPath)) return@forEach
+            val extension = name.substringAfterLast('.', "").let { if (it.isEmpty()) "" else ".$it" }
+            val target =
+                uniqueDownloadPath(readableAudioFileName(entry.artist, entry.title, name.removeSuffix(extension)), extension, reservedPaths)
+            reservedPaths += target
+            // Keep the original until the new path is committed, so an interrupted migration retries from it.
+            val placed =
+                fileManager.linkItemAtPath(legacyPath, toPath = target, error = null) ||
+                    fileManager.copyItemAtPath(legacyPath, toPath = target, error = null)
+            if (!placed) {
+                migrated = false
+                // Point a stale container path at the file's real location so it stays playable.
+                if (entry.filePath != legacyPath) database.dao().upsert(entry.copy(filePath = legacyPath))
+                return@forEach
+            }
+            excludeFromBackup(target)
+            try {
+                database.dao().upsert(entry.copy(filePath = target))
+            } catch (error: Throwable) {
+                fileManager.removeItemAtPath(target, error = null)
+                throw error
+            }
+            if (!fileManager.removeItemAtPath(legacyPath, error = null)) migrated = false
+        }
+        if (!migrated) {
+            Logger.w("IosAudioDownloadManager", "Could not move every download out of Application Support")
+        } else if (!fileManager.removeItemAtPath(legacyDownloadsDirectory, error = null)) {
+            Logger.w("IosAudioDownloadManager", "Could not remove the old downloads directory")
+        }
+    }
+
     private fun excludeFromBackup(path: String): Boolean =
         NSURL.fileURLWithPath(path).setResourceValue(true, NSURLIsExcludedFromBackupKey, error = null)
 
@@ -1055,8 +1135,7 @@ class IosAudioDownloadManager(
     private fun isValidAudio(
         path: String,
         kind: String,
-    ): Boolean =
-        isManagedPath(path, if (kind == KIND_DOWNLOAD) downloadsDirectory else cacheDirectory) && audioSize(path) >= MINIMUM_AUDIO_BYTES
+    ): Boolean = isManagedAudioPath(path, kind) && audioSize(path) >= MINIMUM_AUDIO_BYTES
 
     private fun audioSize(path: String): Long =
         (fileManager.attributesOfItemAtPath(path, error = null)?.get(NSFileSize) as? NSNumber)?.longLongValue?.coerceAtLeast(0L)
@@ -1066,6 +1145,17 @@ class IosAudioDownloadManager(
         val entries = fileManager.contentsOfDirectoryAtPath(path, error = null)?.filterIsInstance<String>().orEmpty()
         return totalAudioSize(entries.map { audioSize("$path/$it") })
     }
+
+    // Downloads that could not be migrated yet stay playable and removable in the legacy folder.
+    private fun isManagedAudioPath(
+        path: String,
+        kind: String,
+    ): Boolean =
+        if (kind == KIND_DOWNLOAD) {
+            isManagedPath(path, downloadsDirectory) || isManagedPath(path, legacyDownloadsDirectory)
+        } else {
+            isManagedPath(path, cacheDirectory)
+        }
 
     private fun isManagedPath(
         path: String,
@@ -1105,7 +1195,7 @@ class IosAudioDownloadManager(
             synchronized(verifiedMp4PathsLock) { verifiedMp4Paths.remove(path) }
             if (!fileManager.fileExistsAtPath(path)) return true
             val removed =
-                (isManagedPath(path, downloadsDirectory) || isManagedPath(path, cacheDirectory)) &&
+                (isManagedAudioPath(path, KIND_DOWNLOAD) || isManagedAudioPath(path, KIND_CACHE)) &&
                     fileManager.removeItemAtPath(path, error = null)
             if (!removed) Logger.w("IosAudioDownloadManager", "Could not remove managed audio file")
             return removed
@@ -1118,7 +1208,7 @@ class IosAudioDownloadManager(
         fileManager
             .contentsOfDirectoryAtPath(directory, error = null)
             ?.filterIsInstance<String>()
-            ?.filter { it.endsWith(".part") && "$directory/$it" !in activeTemporaryPaths }
+            ?.filter { TEMPORARY_AUDIO_NAME.matches(it) && "$directory/$it" !in activeTemporaryPaths }
             ?.forEach { deleteManagedFile("$directory/$it") }
     }
 
@@ -1148,6 +1238,9 @@ class IosAudioDownloadManager(
 
     companion object {
         private const val STARTUP_MAINTENANCE_DELAY_MS = 1_500L
+
+        // Matches the ".<id>-<UUID>.part" names saveAudio writes, never a user's own file.
+        private val TEMPORARY_AUDIO_NAME = Regex("""\.[A-Za-z0-9._-]+-[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}\.part""")
         private const val MAXIMUM_CACHE_FILE_BYTES = 512L * 1024 * 1024
         private const val STORAGE_RESERVE_BYTES = 16L * 1024L * 1024L
         private const val BYTES_PER_MEGABYTE = 1_048_576L
