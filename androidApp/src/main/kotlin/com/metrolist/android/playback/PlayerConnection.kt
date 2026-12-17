@@ -1210,6 +1210,7 @@ class PlayerConnection(
             songsOnly = songsOnly,
             startPlaying = startPlaying ?: localSongChangeStartsPlayback(),
             startVideo = startVideo,
+            castAutoplay = startPlaying,
         )
     }
 
@@ -1268,38 +1269,30 @@ class PlayerConnection(
     val wantsPlayback: Boolean
         get() = _castState.value.takeIf { it.isConnected }?.isPlaying ?: (musicService?.player?.wantsPlayback == true)
 
-    /** Pauses only when playback is wanted. A deferred call reads the intent when it runs, not when it was queued. */
-    fun pausePlayback() {
-        if (deferUntilConnected { pausePlayback() }) return
-        if (wantsPlayback) togglePlayPause()
-    }
+    fun pausePlayback() = setPlayback(false)
 
-    /** Starts playback only when it is not wanted. A deferred call reads the intent when it runs, not when it was queued. */
-    fun resumePlayback() {
-        if (deferUntilConnected { resumePlayback() }) return
-        if (!wantsPlayback) togglePlayPause()
-    }
+    fun resumePlayback() = setPlayback(true)
 
-    override fun togglePlayPause() {
+    override fun togglePlayPause() = setPlayback(null)
+
+    private fun setPlayback(requested: Boolean?) {
         pendingDismissContinuePlayback = false
         Settings.shared.pendingContinuePlayback = false
-        if (deferUntilConnected { togglePlayPause() }) return
+        if (deferUntilConnected { setPlayback(requested) }) return
         if (AndroidListenTogetherManager.isGuestPlaybackLocked) return
-        val action =
-            if (wantsPlayback) {
-                DcPlaybackAction.PAUSE
-            } else {
-                DcPlaybackAction.PLAY
-            }
-        if (AndroidDeviceConnect.intercept(DcPlaybackCommand(action), expectedQueue = _queueSnapshot.value)) return
         val service = musicService ?: return
-        if (_castState.value.isConnected) {
-            service.toggleCastPlayback()
-        } else if (service.player.wantsPlayback) {
+        val casting = service.castManager.state.value
+        val current = if (casting.isConnected) casting.isPlaying else service.player.wantsPlayback
+        if (!casting.isConnected && requested == current) return
+        val playing = requested ?: !current
+        val action = if (playing) DcPlaybackAction.PLAY else DcPlaybackAction.PAUSE
+        if (AndroidDeviceConnect.intercept(DcPlaybackCommand(action), expectedQueue = _queueSnapshot.value)) return
+        if (casting.isConnected) {
+            // Receiver reports can lag several commands. Always send explicit play and pause requests.
+            service.setCastPlayback(playing)
+        } else if (!playing) {
             service.player.pause()
-        } else if (service.player.retryPendingQueuePlayback()) {
-            return
-        } else {
+        } else if (!service.player.retryPendingQueuePlayback()) {
             service.player.resume()
         }
     }

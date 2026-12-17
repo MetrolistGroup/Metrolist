@@ -460,6 +460,7 @@ internal class AndroidQueueCoordinator(
         startPlaying: Boolean = true,
         startVideo: Boolean = false,
         radioQueue: Boolean = false,
+        castAutoplay: Boolean? = null,
     ) {
         val (playableSongs, adjustedStartIndex) =
             filteredQueueSelection(songs, startIndex, BlockedContent.snapshot()::isBlocked) ?: return
@@ -495,6 +496,7 @@ internal class AndroidQueueCoordinator(
                 preparePlayback = true,
                 startPositionMs = startPositionMs,
                 recommendationsSongsOnly = songsOnly,
+                castAutoplay = castAutoplay,
             )
             if (shuffleEnabled) player.toggleShuffle(preserveHistory = shuffleModeEnabled != true)
             _shuffleModeEnabled.value = player.isShuffleEnabled

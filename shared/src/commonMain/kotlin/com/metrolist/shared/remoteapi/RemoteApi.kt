@@ -9,6 +9,7 @@ import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.PlaylistEntity
 import com.metrolist.shared.db.entities.toSongItem
+import com.metrolist.shared.db.hasCompleteStoredSongs
 import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.playlistLibraryKey
@@ -247,7 +248,7 @@ class RemoteApi(
 
     private suspend fun getPlaylist(arguments: JsonObject): JsonElement {
         val playlist = requirePlaylist(arguments.requireString("playlist_id"))
-        val songs = playlistSongs(playlist.id)
+        val songs = playlistSongs(playlist)
         return buildJsonObject {
             put("playlist", playlist.toJson(songs.size))
             putJsonArray("songs") { songs.forEach { add(it.toJson()) } }
@@ -342,7 +343,7 @@ class RemoteApi(
             }
         val songs =
             if (playlistId != null) {
-                playlistSongs(requirePlaylist(playlistId).id)
+                playlistSongs(requirePlaylist(playlistId))
             } else {
                 songsForVideoIds(videoIds)
             }
@@ -369,7 +370,6 @@ class RemoteApi(
         val action =
             PlaybackAction.entries.firstOrNull { it.id == id }
                 ?: throw ApiException("Unknown action: $id")
-        // Pause and resume read the playback intent on Main right before acting, so a stale snapshot cannot flip them.
         withContext(Dispatchers.Main) {
             when (action) {
                 PlaybackAction.PAUSE -> playback.pausePlayback()
@@ -412,12 +412,24 @@ class RemoteApi(
             ?.takeIf(::isVisible)
             ?: throw ApiException("No playlist with ID $id. Use list_playlists to find one.")
 
-    private suspend fun playlistSongs(playlistId: String): List<SongItem> =
-        database
-            .dao()
-            .playlistSongs(playlistId)
-            .first()
-            .map { it.toSongItem() }
+    private suspend fun playlistSongs(playlist: PlaylistEntity): List<SongItem> {
+        val session = repository.playbackTrackingSession()
+        val stored =
+            database
+                .dao()
+                .playlistSongs(playlist.id)
+                .first()
+                .map { it.toSongItem() }
+        val remoteId = playlist.browseId ?: return stored
+        if (playlist.hasCompleteStoredSongs(stored)) return stored
+
+        val firstPage = repository.getPlaylistPageData(remoteId, applyContentFilters = false)
+        val page = repository.completePlaylistPage(firstPage, applyContentFilters = false)
+        if (!repository.isPlaybackTrackingSessionCurrent(session) || requirePlaylist(playlist.id).browseId != remoteId) {
+            throw ApiException("The playlist or account changed during loading. Try again.")
+        }
+        return page.songs
+    }
 
     private suspend fun songsForVideoIds(videoIds: List<String>): List<SongItem> {
         val known =

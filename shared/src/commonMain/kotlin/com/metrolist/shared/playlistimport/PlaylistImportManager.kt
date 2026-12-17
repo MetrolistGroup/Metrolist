@@ -23,9 +23,11 @@ import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.artworkExplicitness
 import com.metrolist.shared.model.isVideoType
+import com.metrolist.shared.playlist.PlaylistChanges
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongLikeState
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -33,6 +35,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -463,6 +466,12 @@ class PlaylistImportManager(
                     error
                 },
             )
+        } finally {
+            // Earlier batches stay committed even if a later batch fails or the import is cancelled.
+            val local = resumablePlaylist
+            if (local?.isLocal == true && importedSongCount > 0) {
+                withContext(NonCancellable) { PlaylistChanges.notifyChanged(local.id) }
+            }
         }
     }
 

@@ -157,6 +157,7 @@ interface AndroidPlaybackPlayer {
         startPositionMs: Long = 0L,
         preparePlayback: Boolean = startPlaying,
         recommendationsSongsOnly: Boolean = false,
+        castAutoplay: Boolean? = null,
     )
 
     fun insertQueueItems(
