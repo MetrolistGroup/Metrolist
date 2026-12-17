@@ -81,8 +81,15 @@ fun AppIconSelectorDialog(
     val icons =
         remember {
             val telephony = context.getSystemService(TelephonyManager::class.java)
+            val telephonyFeature =
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    PackageManager.FEATURE_TELEPHONY_RADIO_ACCESS
+                } else {
+                    PackageManager.FEATURE_TELEPHONY
+                }
+            val hasTelephonyFeature = context.packageManager.hasSystemFeature(telephonyFeature)
             val networkCountryIso =
-                if (context.packageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY_RADIO_ACCESS)) {
+                if (hasTelephonyFeature) {
                     telephony?.networkCountryIso
                 } else {
                     null
@@ -100,6 +107,9 @@ fun AppIconSelectorDialog(
         }
     var selectedIcon by remember(currentIcon) {
         mutableStateOf(if (currentIcon in icons) currentIcon else AppIcon.ORIGINAL)
+    }
+    var hasExplicitSelection by remember(currentIcon) {
+        mutableStateOf(currentIcon in icons)
     }
     val gridState = rememberLazyGridState()
     val isAtEnd by remember {
@@ -143,41 +153,43 @@ fun AppIconSelectorDialog(
                             .weight(1f, fill = false)
                             .verticalScroll(rememberScrollState()),
                 ) {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        colors =
-                            CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                            ),
-                        shape = RoundedCornerShape(20.dp),
-                    ) {
-                        Column(
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .padding(16.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
+                    if (hasExplicitSelection) {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            colors =
+                                CardDefaults.cardColors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                                ),
+                            shape = RoundedCornerShape(20.dp),
                         ) {
-                            AppIconPreview(
-                                icon = selectedIcon,
+                            Column(
                                 modifier =
                                     Modifier
-                                        .size(76.dp)
-                                        .clip(RoundedCornerShape(20.dp)),
-                            )
+                                        .fillMaxWidth()
+                                        .padding(16.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                AppIconPreview(
+                                    icon = selectedIcon,
+                                    modifier =
+                                        Modifier
+                                            .size(76.dp)
+                                            .clip(RoundedCornerShape(20.dp)),
+                                )
 
-                            Spacer(modifier = Modifier.height(10.dp))
+                                Spacer(modifier = Modifier.height(10.dp))
 
-                            Text(
-                                text = stringResource(selectedIcon.labelRes),
-                                style = MaterialTheme.typography.titleMedium,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
+                                Text(
+                                    text = stringResource(selectedIcon.labelRes),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
                         }
-                    }
 
-                    Spacer(modifier = Modifier.height(14.dp))
+                        Spacer(modifier = Modifier.height(14.dp))
+                    }
 
                     LazyVerticalGrid(
                         columns = GridCells.Adaptive(minSize = 64.dp),
@@ -192,7 +204,7 @@ fun AppIconSelectorDialog(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         items(icons, key = { it.name }) { icon ->
-                            val isSelected = icon == selectedIcon
+                            val isSelected = hasExplicitSelection && icon == selectedIcon
                             Column(
                                 modifier =
                                     Modifier
@@ -200,7 +212,10 @@ fun AppIconSelectorDialog(
                                         .selectable(
                                             selected = isSelected,
                                             role = Role.RadioButton,
-                                            onClick = { selectedIcon = icon },
+                                            onClick = {
+                                                selectedIcon = icon
+                                                hasExplicitSelection = true
+                                            },
                                         ).padding(4.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
@@ -271,7 +286,12 @@ fun AppIconSelectorDialog(
                     TextButton(onClick = onDismiss) {
                         Text(stringResource(Res.string.cancel))
                     }
-                    Button(onClick = { onApply(selectedIcon) }) {
+                    Button(
+                        onClick = {
+                            if (hasExplicitSelection) onApply(selectedIcon)
+                        },
+                        enabled = hasExplicitSelection,
+                    ) {
                         Text(stringResource(Res.string.apply))
                     }
                 }
