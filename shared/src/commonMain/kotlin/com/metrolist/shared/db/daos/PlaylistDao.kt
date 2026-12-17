@@ -145,6 +145,13 @@ interface PlaylistDao {
         songId: String,
     ): Int
 
+    @Query("SELECT playlistId, songId FROM playlist_song_map WHERE playlistId IN (:playlistIds)")
+    suspend fun playlistMembersByIdsChunk(playlistIds: List<String>): List<PlaylistSongMembership>
+
+    @Transaction
+    suspend fun playlistMembersByIds(playlistIds: List<String>): List<PlaylistSongMembership> =
+        playlistIds.chunked(SQLITE_MAX_BIND_PARAMETERS).flatMap { playlistMembersByIdsChunk(it) }
+
     @Query("SELECT DISTINCT playlistId, songId FROM playlist_song_map WHERE playlistId IN (:playlistIds) AND songId IN (:songIds)")
     suspend fun playlistSongMembershipChunk(
         playlistIds: List<String>,

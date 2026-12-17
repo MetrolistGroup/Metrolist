@@ -113,6 +113,7 @@ import com.metrolist.shared.model.displayThumbnailUrl
 import com.metrolist.shared.model.filterForLibrarySearch
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.isSystemPlaylist
+import com.metrolist.shared.model.librarySearchKey
 import com.metrolist.shared.model.parseDisplayCount
 import com.metrolist.shared.model.thumbnailAspectRatio
 import com.metrolist.shared.settings.ArtistNameAliases
@@ -289,7 +290,7 @@ fun LibraryContent(
     albumItems: List<AlbumItem>? = null,
     downloadedItems: List<SongItem> = emptyList(),
     downloadedAlbums: List<AlbumItem> = emptyList(),
-    downloadedAlbumSongIds: Map<String, List<String>> = emptyMap(),
+    downloadedCollectionSongIds: Map<String, List<String>> = emptyMap(),
 ) {
     val currentSongIdState = rememberUpdatedState(currentSongId)
     val isPlayingState = rememberUpdatedState(isPlaying)
@@ -404,7 +405,7 @@ fun LibraryContent(
             searchMatches,
             artistAliases,
             playbackValues,
-            downloadedAlbumSongIds,
+            downloadedCollectionSongIds,
         ) {
             LibraryPresentationInput(
                 contentItems,
@@ -418,7 +419,7 @@ fun LibraryContent(
                 searchMatches,
                 artistAliases,
                 playbackValues.orEmpty(),
-                downloadedAlbumSongIds,
+                downloadedCollectionSongIds,
             )
         }
     val preparedItems =
@@ -1448,7 +1449,7 @@ internal fun prepareLibraryItems(
     query: String,
     contentMatchedSongs: List<SongItem>,
     artistAliases: Map<String, String> = emptyMap(),
-    downloadedAlbumSongIds: Map<String, List<String>> = emptyMap(),
+    downloadedCollectionSongIds: Map<String, List<String>> = emptyMap(),
     playbackValues: Map<String, Long> = emptyMap(),
 ): List<YTItem> {
     val visibleItems =
@@ -1464,8 +1465,13 @@ internal fun prepareLibraryItems(
     val groupedMatches =
         if (filter == LibraryFilter.DOWNLOADED) {
             val albumIds = matches.filterIsInstance<AlbumItem>().mapTo(mutableSetOf(), AlbumItem::id)
-            val albumSongIds = albumIds.flatMapTo(mutableSetOf()) { downloadedAlbumSongIds[it].orEmpty() }
-            matches.filterNot { it is SongItem && (it.album?.id in albumIds || it.id in albumSongIds) }
+            val groupedSongIds = mutableSetOf<String>()
+            matches.forEach { item ->
+                if (item is AlbumItem || item is PlaylistItem) {
+                    groupedSongIds.addAll(downloadedCollectionSongIds[item.librarySearchKey()].orEmpty())
+                }
+            }
+            matches.filterNot { it is SongItem && (it.album?.id in albumIds || it.id in groupedSongIds) }
         } else {
             matches
         }

@@ -48,7 +48,7 @@ object LibraryContentState {
         private set
     var downloadedAlbums by mutableStateOf<List<AlbumItem>>(emptyList())
         private set
-    var downloadedAlbumSongIds by mutableStateOf<Map<String, List<String>>>(emptyMap())
+    var downloadedCollectionSongIds by mutableStateOf<Map<String, List<String>>>(emptyMap())
         private set
     var libraryError by mutableStateOf(false)
         private set
@@ -65,7 +65,7 @@ object LibraryContentState {
                 libraryAlbums = state.albums
                 downloadedSongs = state.downloadedSongs
                 downloadedAlbums = state.downloadedAlbums
-                downloadedAlbumSongIds = state.downloadedAlbumSongIds
+                downloadedCollectionSongIds = state.downloadedCollectionSongIds
                 isLibraryLoading = state.isLoading || state.isRefreshing
                 libraryError = state.error
             }
