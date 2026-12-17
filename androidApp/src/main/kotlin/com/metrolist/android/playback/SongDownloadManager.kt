@@ -29,6 +29,7 @@ import com.metrolist.shared.playback.findPlaybackHttpStatusCode
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.storage.DownloadedPlaylists
+import com.metrolist.shared.storage.PlaylistDownloadBatch
 import com.metrolist.shared.storage.trackedDownloadPlaylistId
 import com.metrolist.shared.youtube.extraction.models.toContentHints
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
@@ -180,7 +181,7 @@ class SongDownloadManager(
             scope,
             database,
             enqueue = { id, songs -> downloadMissing(songs, id) },
-            refresh = ::syncTrackedPlaylists,
+            beginBatch = ::beginPlaylistDownloadBatch,
         )
     }
 
@@ -206,11 +207,13 @@ class SongDownloadManager(
             showAggregateNotification(force = true)
         }
 
+    private fun beginPlaylistDownloadBatch(): PlaylistDownloadBatch {
+        val revision = synchronized(queueLock) { cancellationRevision }
+        return { id, songs -> enqueueMissingTracked(songs, id, revision) }
+    }
+
     suspend fun syncTrackedPlaylists(): Boolean =
-        withContext(Dispatchers.IO) {
-            val revision = synchronized(queueLock) { cancellationRevision }
-            DownloadedPlaylists.sync(database) { id, songs -> enqueueMissingTracked(songs, id, revision) }
-        }
+        withContext(Dispatchers.IO) { DownloadedPlaylists.sync(database, beginPlaylistDownloadBatch()) }
 
     private suspend fun enqueueMissingTracked(
         songs: List<SongItem>,

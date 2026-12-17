@@ -20,6 +20,8 @@ import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -33,6 +35,8 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
+
+typealias PlaylistDownloadBatch = suspend (String, List<SongItem>) -> Unit
 
 fun trackedDownloadPlaylistId(id: String): String? =
     when (val normalized = id.removePrefix("VL")) {
@@ -91,8 +95,8 @@ object DownloadedPlaylists {
     fun observe(
         scope: CoroutineScope,
         database: MusicDatabase,
-        enqueue: suspend (String, List<SongItem>) -> Unit,
-        refresh: suspend () -> Boolean = { sync(database, enqueue) },
+        enqueue: PlaylistDownloadBatch,
+        beginBatch: () -> PlaylistDownloadBatch = { enqueue },
     ) {
         scope.launch {
             // Each platform schedules its own startup sync. Refresh on later enablement before reading cached membership.
@@ -102,23 +106,25 @@ object DownloadedPlaylists {
                     refreshOnEnable = true
                     return@collectLatest
                 }
+                // The refresh and first stored membership belong to the same cancellable request.
+                val initialBatch = beginBatch()
                 if (refreshOnEnable) {
                     PlaybackNetworkStateStore.state.first { it.connected }
-                    refresh()
+                    sync(database, initialBatch)
                 }
-                observeDownloadedPlaylists(snapshotFlow { ids() }, { membership(database, it) }, enqueue)
+                observeDownloadedPlaylists(snapshotFlow { ids() }, { membership(database, it) }, enqueue, initialBatch)
             }
         }
         scope.launch {
             PlaylistChanges.flow.collect { id ->
-                if (shouldAutoDownload(id)) reconcile(id, database, enqueue)
+                if (shouldAutoDownload(id)) reconcile(id, database, beginBatch())
             }
         }
     }
 
     suspend fun sync(
         database: MusicDatabase,
-        enqueue: suspend (String, List<SongItem>) -> Unit,
+        enqueue: PlaylistDownloadBatch,
     ): Boolean {
         var success = true
         for (id in autoDownloadIds()) {
@@ -131,7 +137,7 @@ object DownloadedPlaylists {
     private suspend fun reconcile(
         id: String,
         database: MusicDatabase,
-        enqueue: suspend (String, List<SongItem>) -> Unit,
+        enqueue: PlaylistDownloadBatch,
     ): Boolean =
         try {
             val refreshed = trackedDownloadPlaylistId(id) != "LM" || SongLikeState.refreshLikesFromRemote(force = true)
@@ -176,26 +182,36 @@ object DownloadedPlaylists {
 internal suspend fun observeDownloadedPlaylists(
     ids: Flow<Set<String>>,
     membership: (String) -> Flow<List<SongItem>>,
-    enqueue: suspend (String, List<SongItem>) -> Unit,
+    enqueue: PlaylistDownloadBatch,
+    initialBatch: PlaylistDownloadBatch,
 ) {
-    ids.collectLatest { tracked ->
-        coroutineScope {
-            tracked.forEach { id ->
-                launch {
-                    membership(id)
-                        .map { songs -> songs.filterNot(SongItem::isLocal).distinctBy(SongItem::id) }
-                        .distinctUntilChanged { old, new -> old.map(SongItem::id) == new.map(SongItem::id) }
-                        .collect { songs ->
-                            try {
-                                enqueue(id, songs)
-                            } catch (error: CancellationException) {
-                                throw error
-                            } catch (error: Exception) {
-                                Logger.w("DownloadedPlaylists", "Could not enqueue playlist additions", error)
+    coroutineScope {
+        // Stopping one playlist must not replay the initial download for every other playlist.
+        val observers = mutableMapOf<String, Job>()
+        var firstBatch = initialBatch
+        ids.collect { tracked ->
+            (observers.keys - tracked).forEach { observers.remove(it)?.cancelAndJoin() }
+            (tracked - observers.keys).forEach { id ->
+                var nextBatch = firstBatch
+                observers[id] =
+                    launch {
+                        membership(id)
+                            .map { songs -> songs.filterNot(SongItem::isLocal).distinctBy(SongItem::id) }
+                            .distinctUntilChanged { old, new -> old.map(SongItem::id) == new.map(SongItem::id) }
+                            .collect { songs ->
+                                try {
+                                    val batch = nextBatch
+                                    nextBatch = enqueue
+                                    batch(id, songs)
+                                } catch (error: CancellationException) {
+                                    throw error
+                                } catch (error: Exception) {
+                                    Logger.w("DownloadedPlaylists", "Could not enqueue playlist additions", error)
+                                }
                             }
-                        }
-                }
+                    }
             }
+            firstBatch = enqueue
         }
     }
 }
