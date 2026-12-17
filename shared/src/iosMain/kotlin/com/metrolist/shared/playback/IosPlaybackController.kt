@@ -2548,6 +2548,8 @@ internal class IosPlaybackController(
     ) {
         if (guestLocked || controllerPlayback.value != null) return
         if (suggestedTracks.value.none { it.id == song.id }) return
+        // A suggestion that was queued ahead of its fade would stay behind the chosen one without being played.
+        revokePromotedSuggestion()
         val queue = activeQueue
         suggestedTracks.value = suggestedTracks.value.filterNot { it.id == song.id }
         requestPlayback(song, queue + song, queue.size, startPlaying = startPlaying)
