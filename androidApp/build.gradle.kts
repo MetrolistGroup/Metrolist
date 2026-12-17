@@ -338,7 +338,7 @@ android {
             matchingFallbacks += "release"
         }
         debug {
-            applicationIdSuffix = ".legacy"
+            applicationIdSuffix = ".legacyclassic"
             manifestPlaceholders["appLabel"] = "@string/app_name_debug"
         }
     }
