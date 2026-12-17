@@ -20,10 +20,8 @@ import androidx.lifecycle.lifecycleScope
 import com.metrolist.android.playback.AudioCacheManager
 import com.metrolist.android.playback.SongDownloadManager
 import com.metrolist.android.ui.download.rememberDownloadPermissionGate
-import com.metrolist.shared.api.playlistSongs
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.KIND_DOWNLOAD
-import com.metrolist.shared.db.loadAndCachePlaylist
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.home_load_item_failed
@@ -36,7 +34,7 @@ import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
-import com.metrolist.shared.state.GlobalYouTubeRepository
+import com.metrolist.shared.storage.loadPlaylistForDownload
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.menu.loadMediaItemSongs
@@ -174,7 +172,7 @@ internal fun rememberMediaDownloadAction(
                             try {
                                 val songs =
                                     if (item is PlaylistItem && !item.isLocal && !item.id.startsWith("auto:")) {
-                                        database.loadAndCachePlaylist(GlobalYouTubeRepository.instance, item.id).playlistSongs()
+                                        database.loadPlaylistForDownload(item.id)
                                     } else {
                                         loadSongs()
                                     }

@@ -17,6 +17,8 @@ import coil3.SingletonImageLoader
 import coil3.compose.LocalPlatformContext
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.auto_download_on_like
+import com.metrolist.shared.generated.resources.auto_download_playlist_additions
+import com.metrolist.shared.generated.resources.auto_download_playlist_additions_desc
 import com.metrolist.shared.generated.resources.cache_size_warning_message
 import com.metrolist.shared.generated.resources.cache_size_warning_title
 import com.metrolist.shared.generated.resources.calculating
@@ -277,8 +279,16 @@ fun IosStorageSettingsPage(
                     autoDownloadOnLike = !autoDownloadOnLike
                     Settings.shared.autoDownloadOnLike = autoDownloadOnLike
                 },
-                isLast = true,
                 trailingContent = { Switch(autoDownloadOnLike, onCheckedChange = null) },
+            )
+            val keepDownloaded = Settings.shared.autoDownloadPlaylistAdditions
+            StorageSettingRow(
+                stringResource(Res.string.auto_download_playlist_additions),
+                stringResource(Res.string.auto_download_playlist_additions_desc),
+                checked = keepDownloaded,
+                onClick = { Settings.shared.autoDownloadPlaylistAdditions = !keepDownloaded },
+                isLast = true,
+                trailingContent = { Switch(keepDownloaded, onCheckedChange = null) },
             )
         }
         StorageSection(songTitle) {

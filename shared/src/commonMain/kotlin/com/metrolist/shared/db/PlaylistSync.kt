@@ -235,11 +235,12 @@ suspend fun MusicDatabase.loadAndCachePlaylist(
     repository: YouTubeRepository,
     id: String,
     onFirstPage: suspend (PlaylistPage) -> Unit = {},
-): Map<String, List<YTItem>> = loadAndCachePlaylistPage(repository, id, onFirstPage).sections
+): Map<String, List<YTItem>> = loadAndCachePlaylistPage(repository, id, onFirstPage = onFirstPage).sections
 
 suspend fun MusicDatabase.loadAndCachePlaylistPage(
     repository: YouTubeRepository,
     id: String,
+    shouldCache: () -> Boolean = { true },
     onFirstPage: suspend (PlaylistPage) -> Unit = {},
 ): PlaylistPage {
     val remoteId = dao().findPlaylistEntity(id)?.browseId ?: id
@@ -247,7 +248,7 @@ suspend fun MusicDatabase.loadAndCachePlaylistPage(
     onFirstPage(firstPage)
     val page = repository.completePlaylistPage(firstPage, applyContentFilters = false)
     val header = checkNotNull(page.sections["header"]?.firstOrNull() as? PlaylistItem)
-    if (!page.isOffline) cacheRemotePlaylist(id, header, page.songs)
+    if (!page.isOffline && shouldCache()) cacheRemotePlaylist(id, header, page.songs)
     return page.copy(sections = page.sections + ("header" to listOf(header)))
 }
 

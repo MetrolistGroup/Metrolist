@@ -49,6 +49,7 @@ import com.metrolist.shared.constants.AudioTrackPlaybackParamsKey
 import com.metrolist.shared.constants.AutoBackupEnabledKey
 import com.metrolist.shared.constants.AutoBackupFrequencyKey
 import com.metrolist.shared.constants.AutoBackupLastSuccessEpochKey
+import com.metrolist.shared.constants.AutoDownloadPlaylistAdditionsKey
 import com.metrolist.shared.constants.AutoInstallUpdatesKey
 import com.metrolist.shared.constants.AutoPureBlackKey
 import com.metrolist.shared.constants.BlockAiSlopArtistsKey
@@ -699,6 +700,7 @@ class Settings(
     var customDownloadPath by preference("")
     var autoDownloadOnLike by preference(false)
     var autoDownloadSavedCollections by preference(false)
+    var autoDownloadPlaylistAdditions by preference(AutoDownloadPlaylistAdditionsKey, false)
     var keepDownloadedPlaylistsJson by preference(KeepDownloadedPlaylistsJsonKey, "")
     var desktopStoppedDownloadIdsJson by preference(DesktopStoppedDownloadIdsJsonKey, "")
     var androidLastStorageAudit by preference(AndroidLastStorageAuditKey, 0L)
@@ -1520,6 +1522,7 @@ class Settings(
                     SpeedDialArtworkRefreshTimesKey,
                     "customDownloadPath",
                     DownloadQueueJsonKey,
+                    AutoDownloadPlaylistAdditionsKey,
                     KeepDownloadedPlaylistsJsonKey,
                     CarLightsDeviceAddressKey,
                     CarLightsDeviceNameKey,

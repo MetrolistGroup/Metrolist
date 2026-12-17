@@ -492,7 +492,7 @@ class App :
         }
         get<CoroutineScope>().launch {
             val now = System.currentTimeMillis()
-            if (PlaybackNetworkStateStore.current.connected &&
+            if (Settings.shared.autoDownloadPlaylistAdditions && PlaybackNetworkStateStore.current.connected &&
                 startupMaintenanceDue(Settings.shared.androidLastTrackedPlaylistSync, now, TRACKED_PLAYLIST_SYNC_INTERVAL_MS)
             ) {
                 if (get<SongDownloadManager>().syncTrackedPlaylists()) Settings.shared.androidLastTrackedPlaylistSync = now

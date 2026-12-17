@@ -619,7 +619,7 @@ fun PlaylistScreen(
     val suggestionsTitle = stringResource(Res.string.suggestions)
 
     LaunchedEffect(playlistId, songs) {
-        if (downloadManager.isTrackingPlaylist(playlistId)) downloadManager.downloadMissing(songs, playlistId)
+        downloadManager.downloadMissing(songs, playlistId)
     }
 
     val artworkLookahead = PLAYLIST_ARTWORK_PREFETCH_COUNT

@@ -26,6 +26,8 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.storage.DownloadedPlaylists
+import com.metrolist.shared.storage.PlaylistDownloadBatch
+import com.metrolist.shared.storage.PlaylistSubscription
 import com.metrolist.shared.utils.PortableMode
 import com.metrolist.shared.utils.XdgUtils
 import com.metrolist.shared.youtube.extraction.models.toContentHints
@@ -316,8 +318,8 @@ object DownloadManager {
                 }
             }
             database?.let {
-                DownloadedPlaylists.observe(scope, it, ::downloadMissing)
-                DownloadedPlaylists.sync(it, ::downloadMissing)
+                DownloadedPlaylists.observe(scope, it) { beginPlaylistDownloadBatch() }
+                DownloadedPlaylists.sync(it, beginPlaylistDownloadBatch())
             }
         }
     }
@@ -823,21 +825,22 @@ object DownloadManager {
         }
     }
 
-    private fun downloadMissing(
-        playlistId: String,
-        songs: List<SongItem>,
-    ) = enqueueDownloads(songs, playlistId)
+    private fun beginPlaylistDownloadBatch(): PlaylistDownloadBatch {
+        val generation = synchronized(metadataLock) { downloadRequestGeneration }
+        return { subscription, songs -> enqueueDownloads(songs, subscription, generation) }
+    }
 
     fun downloadAll(songs: List<SongItem>) = enqueueDownloads(songs)
 
     private fun enqueueDownloads(
         songs: List<SongItem>,
-        playlistId: String? = null,
+        subscription: PlaylistSubscription? = null,
+        batchGeneration: Long? = null,
     ) {
         val requestIds = mutableSetOf<String>()
         val (generation, removalRevision) =
             synchronized(metadataLock) {
-                if (released) return
+                if (released || (batchGeneration != null && batchGeneration != downloadRequestGeneration)) return
                 songs.filter { isDownloadableSong(it) && !isDownloaded(it.id) }.mapTo(requestIds, SongItem::id)
                 deferredDownloadBatches.add(requestIds)
                 downloadRequestGeneration to downloadRemovalRevision
@@ -846,7 +849,7 @@ object DownloadManager {
             .launch {
                 synchronized(metadataLock) {
                     if (released || generation != downloadRequestGeneration ||
-                        (playlistId != null && !DownloadedPlaylists.contains(playlistId))
+                        subscription?.isActive == false
                     ) {
                         return@launch
                     }
@@ -856,7 +859,7 @@ object DownloadManager {
                                 isDownloadableSong(song) && !isDownloaded(song.id) && !activeJobs.containsKey(song.id) &&
                                     (downloadRemovalRevisions[song.id] ?: 0L) <= removalRevision &&
                                     (
-                                        playlistId == null ||
+                                        subscription == null ||
                                             (
                                                 song.id !in removedDownloadIds && song.id !in stoppedDownloadIds &&
                                                     _downloadStates.value[song.id] != DownloadState.FAILED

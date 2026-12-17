@@ -203,9 +203,7 @@ class IosAudioDownloadManager(
                         if (!enabled || limit == 0) playbackCache.invalidate()
                     }
                 }
-                DownloadedPlaylists.observe(managerScope, database) { id, songs ->
-                    enqueueAll(songs, preserveBlockedRequests = true, trackedPlaylistId = id)
-                }
+                DownloadedPlaylists.observe(managerScope, database, ::beginPlaylistDownloadBatch)
                 managerScope.launch(Dispatchers.IO) {
                     delay(STARTUP_MAINTENANCE_DELAY_MS)
                     runCatching { reconcileStorage() }.onFailure { error ->
@@ -245,16 +243,21 @@ class IosAudioDownloadManager(
     suspend fun downloadAll(songs: List<SongItem>): Int = enqueueAll(songs)
 
     suspend fun downloadPlaylist(playlistId: String): Int {
-        DownloadedPlaylists.track(playlistId)
-        return enqueueAll(DownloadedPlaylists.songs(playlistId, database))
+        queueMutex.withLock { DownloadedPlaylists.track(playlistId) }
+        return enqueueAll(DownloadedPlaylists.songs(playlistId, database, manual = true))
     }
 
-    fun stopTrackingPlaylist(playlistId: String) = DownloadedPlaylists.stop(playlistId)
+    suspend fun stopTrackingPlaylist(playlistId: String) = queueMutex.withLock { DownloadedPlaylists.stop(playlistId) }
+
+    private suspend fun beginPlaylistDownloadBatch(): PlaylistDownloadBatch {
+        val generation = queueMutex.withLock { enqueueGeneration }
+        return { subscription, songs ->
+            enqueueAll(songs, preserveBlockedRequests = true, subscription = subscription, batchGeneration = generation)
+        }
+    }
 
     suspend fun syncTrackedPlaylists() {
-        DownloadedPlaylists.sync(database) { id, songs ->
-            enqueueAll(songs, preserveBlockedRequests = true, trackedPlaylistId = id)
-        }
+        DownloadedPlaylists.sync(database, beginPlaylistDownloadBatch())
     }
 
     suspend fun pauseAll() {
@@ -580,11 +583,12 @@ class IosAudioDownloadManager(
     private suspend fun enqueueAll(
         songs: List<SongItem>,
         preserveBlockedRequests: Boolean = false,
-        trackedPlaylistId: String? = null,
+        subscription: PlaylistSubscription? = null,
+        batchGeneration: Long? = null,
     ): Int {
         ready.await()
         val candidates = songs.filter { !it.isLocal && it.id.isNotBlank() }.distinctBy(SongItem::id)
-        val (generation, observed) = queueMutex.withLock { enqueueGeneration to downloadQueue.snapshot() }
+        val (generation, observed) = queueMutex.withLock { (batchGeneration ?: enqueueGeneration) to downloadQueue.snapshot() }
         val candidateIds = candidates.mapTo(mutableSetOf(), SongItem::id)
         val downloaded =
             withContext(Dispatchers.IO) {
@@ -600,7 +604,7 @@ class IosAudioDownloadManager(
             }
         return queueMutex.withLock {
             if (generation != enqueueGeneration ||
-                (trackedPlaylistId != null && !DownloadedPlaylists.contains(trackedPlaylistId))
+                subscription?.isActive == false
             ) {
                 return@withLock 0
             }
