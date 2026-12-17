@@ -22,8 +22,10 @@ class NightlyWorkflowTest(unittest.TestCase):
                 output.write_text('')
                 result = self.run_step('Add the commit as build metadata', root, GITHUB_OUTPUT=str(output))
                 self.assertEqual(0, result.returncode, result.stderr)
-                value = output.read_text().strip().removeprefix('value=')
-                self.assertEqual(declared.split('+')[0] + '+abcdef0', value)
+                outputs = dict(line.split('=', 1) for line in output.read_text().splitlines())
+                self.assertEqual(declared.split('+')[0] + '+abcdef0', outputs['value'])
+                # The Windows installer accepts only stable base versions.
+                self.assertEqual('false' if '-' in declared else 'true', outputs['installer'])
 
     def run_step(self, step, directory, **env):
         return subprocess.run(
