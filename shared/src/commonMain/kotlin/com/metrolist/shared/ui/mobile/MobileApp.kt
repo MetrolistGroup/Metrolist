@@ -266,6 +266,7 @@ import com.metrolist.shared.ui.screens.SearchScreen
 import com.metrolist.shared.ui.screens.SupportPrompt
 import com.metrolist.shared.ui.screens.homeContentText
 import com.metrolist.shared.ui.screens.pageKey
+import com.metrolist.shared.ui.screens.searchPlaylistPlayer
 import com.metrolist.shared.ui.screens.searchScreenText
 import com.metrolist.shared.ui.screens.toHomeSection
 import com.metrolist.shared.ui.settings.DeviceConnectSettingsHost
@@ -1346,6 +1347,7 @@ fun MobileApp(
                                     onRemoveHistoryItem = searchViewModel::removeSearchHistoryItem,
                                     onRemoveRecentItem = searchViewModel::removeRecentPlayedSearchSong,
                                     onClearRecentItems = searchViewModel::clearRecentPlayedSearchSongs,
+                                    onPlaylistPlay = searchPlaylistPlayer(scope, snackbarHostState),
                                     currentSongId = playerState.currentSong?.id,
                                     isPlaying = playerState.isPlaying,
                                     onAlbumPlay = ::playAlbum,
