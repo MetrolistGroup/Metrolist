@@ -401,7 +401,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 }
             }
         }
-        if (host.platform != SettingsPlatform.DESKTOP) {
+        if (host.platform != SettingsPlatform.DESKTOP || host.supportsKeepScreenOn) {
             group("device", stringResource(Res.string.appearance_misc)) {
                 if (host.platform == SettingsPlatform.ANDROID) {
                     switch(
@@ -425,40 +425,44 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                         checked = settings.replaceSystemPreviousWithLike,
                     ) { settings.replaceSystemPreviousWithLike = it }
                 }
-                switch(
-                    id = "resumeOnBluetoothConnect",
-                    title = stringResource(Res.string.resume_on_bluetooth_connect),
-                    description = stringResource(Res.string.resume_on_bluetooth_connect_desc),
-                    checked = settings.resumeOnBluetoothConnect,
-                ) { settings.resumeOnBluetoothConnect = it }
-                switch(
-                    id = "pauseOnMute",
-                    title = stringResource(Res.string.pause_music_when_media_is_muted),
-                    description = stringResource(Res.string.pause_music_when_media_is_muted_desc),
-                    checked = settings.pauseOnMute,
-                ) { settings.pauseOnMute = it }
-                val choices =
-                    listOf(
-                        SettingsChoice(KeepScreenOnMode.NEVER.name, stringResource(Res.string.none)),
-                        SettingsChoice(KeepScreenOnMode.PLAYER.name, stringResource(Res.string.appearance_player)),
-                        SettingsChoice(KeepScreenOnMode.LYRICS.name, stringResource(Res.string.lyrics)),
-                        SettingsChoice(
-                            KeepScreenOnMode.PLAYER_AND_LYRICS.name,
-                            stringResource(
-                                Res.string.keep_screen_on_both,
-                                stringResource(Res.string.lyrics),
-                                stringResource(Res.string.appearance_player),
+                if (host.platform != SettingsPlatform.DESKTOP) {
+                    switch(
+                        id = "resumeOnBluetoothConnect",
+                        title = stringResource(Res.string.resume_on_bluetooth_connect),
+                        description = stringResource(Res.string.resume_on_bluetooth_connect_desc),
+                        checked = settings.resumeOnBluetoothConnect,
+                    ) { settings.resumeOnBluetoothConnect = it }
+                    switch(
+                        id = "pauseOnMute",
+                        title = stringResource(Res.string.pause_music_when_media_is_muted),
+                        description = stringResource(Res.string.pause_music_when_media_is_muted_desc),
+                        checked = settings.pauseOnMute,
+                    ) { settings.pauseOnMute = it }
+                }
+                if (host.supportsKeepScreenOn) {
+                    val choices =
+                        listOf(
+                            SettingsChoice(KeepScreenOnMode.NEVER.name, stringResource(Res.string.none)),
+                            SettingsChoice(KeepScreenOnMode.PLAYER.name, stringResource(Res.string.appearance_player)),
+                            SettingsChoice(KeepScreenOnMode.LYRICS.name, stringResource(Res.string.lyrics)),
+                            SettingsChoice(
+                                KeepScreenOnMode.PLAYER_AND_LYRICS.name,
+                                stringResource(
+                                    Res.string.keep_screen_on_both,
+                                    stringResource(Res.string.lyrics),
+                                    stringResource(Res.string.appearance_player),
+                                ),
                             ),
-                        ),
-                    )
-                choice(
-                    id = "keepScreenOnMode",
-                    title = stringResource(Res.string.keep_screen_on),
-                    valueLabel = choices.first { it.id == settings.keepScreenOnMode.name }.label,
-                    choices = choices,
-                    selectedChoiceId = settings.keepScreenOnMode.name,
-                    description = stringResource(Res.string.settings_screen_awake_summary),
-                ) { settings.keepScreenOnMode = KeepScreenOnMode.valueOf(it) }
+                        )
+                    choice(
+                        id = "keepScreenOnMode",
+                        title = stringResource(Res.string.keep_screen_on),
+                        valueLabel = choices.first { it.id == settings.keepScreenOnMode.name }.label,
+                        choices = choices,
+                        selectedChoiceId = settings.keepScreenOnMode.name,
+                        description = stringResource(Res.string.settings_screen_awake_summary),
+                    ) { settings.keepScreenOnMode = KeepScreenOnMode.valueOf(it) }
+                }
             }
         }
     }
