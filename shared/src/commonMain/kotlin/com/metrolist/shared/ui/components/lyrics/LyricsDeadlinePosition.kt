@@ -13,11 +13,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.withFrameNanos
 import com.metrolist.shared.api.lyrics.LyricsUtils
 import com.metrolist.shared.model.LyricsEntry
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.LocalVisualWorkActive
 import com.metrolist.shared.ui.components.lyrics.words.LyricsAnimationStyle
+import com.metrolist.shared.utils.pacesLyricsFrames
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,6 +28,9 @@ import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlin.math.ceil
 import kotlin.time.TimeSource
+
+private const val DEADLINE_FRAME_SYNC_WINDOW_MS = 48L
+private const val DEADLINE_IDLE_POLL_MS = 100L
 
 internal data class LyricsDeadlinePosition(
     val positionMs: Long,
@@ -74,81 +79,146 @@ internal fun deadlineLyricsPositions(
     anchor: LyricsPlaybackAnchor =
         LyricsPlaybackAnchor(initial.positionMs, isPlaying && !isBuffering, if (isCasting) 1f else playbackSpeed, timeSource),
     positionReader: (() -> Long)? = null,
+    displayLeadMs: (Long) -> Long = { 0L },
 ): Flow<LyricsDeadlinePosition> =
     channelFlow {
-        val effectiveReader = if (isCasting) null else positionReader
-        val effectiveSpeed = if (isCasting) 1f else playbackSpeed
-        val discontinuityToleranceMs =
-            if (isCasting) CAST_PLAYBACK_DISCONTINUITY_TOLERANCE_MS else DEFAULT_PLAYBACK_DISCONTINUITY_TOLERANCE_MS
-        val shouldInterpolate = isPlaying && !isBuffering
-        var published = initial
-        visibility.collectLatest { shown ->
-            if (!shown) {
-                anchor.needsReseed = true
-                positionFlow.collect { rawSample ->
-                    val sample = rawSample.coerceAtLeast(0L)
-                    anchor.positionMs = sample
-                    anchor.mark = timeSource.markNow()
-                    published = LyricsDeadlinePosition(sample, published.seekGeneration)
-                    send(published)
-                }
-                return@collectLatest
-            }
-            var firstSample = true
-            positionFlow.collectLatest sample@{ rawSample ->
-                val sample = (effectiveReader?.invoke() ?: rawSample).coerceAtLeast(0L)
-                val mark = timeSource.markNow()
-                val isSeek =
-                    anchor.needsReseed || sample < anchor.positionMs - 80L ||
-                        isPlaybackPositionDiscontinuity(
-                            anchor.positionMs,
-                            sample,
-                            if (anchor.isPlaying) anchor.mark.elapsedNow().inWholeMilliseconds else 0L,
-                            anchor.playbackSpeed,
-                            discontinuityToleranceMs,
-                        )
-                anchor.needsReseed = false
+        collectDeadlineLyricsPositions(
+            positionFlow = positionFlow,
+            deadlines = deadlines,
+            initial = initial,
+            isPlaying = isPlaying,
+            isCasting = isCasting,
+            playbackSpeed = playbackSpeed,
+            timingOffsetMs = timingOffsetMs,
+            visibility = visibility,
+            isBuffering = isBuffering,
+            timeSource = timeSource,
+            anchor = anchor,
+            positionReader = positionReader,
+            displayLeadMs = displayLeadMs,
+            awaitFrame = null,
+            onPosition = { trySend(it) },
+        )
+    }
+
+private suspend fun collectDeadlineLyricsPositions(
+    positionFlow: StateFlow<Long>,
+    deadlines: List<Long>,
+    initial: LyricsDeadlinePosition,
+    isPlaying: Boolean,
+    isCasting: Boolean,
+    playbackSpeed: Float,
+    timingOffsetMs: Int,
+    visibility: StateFlow<Boolean>,
+    isBuffering: Boolean,
+    timeSource: TimeSource,
+    anchor: LyricsPlaybackAnchor,
+    positionReader: (() -> Long)?,
+    displayLeadMs: (Long) -> Long,
+    awaitFrame: (suspend ((Long) -> Long?) -> Long?)?,
+    onPosition: (LyricsDeadlinePosition) -> Unit,
+) {
+    val effectiveReader = if (isCasting) null else positionReader
+    val effectiveSpeed = if (isCasting) 1f else playbackSpeed
+    val discontinuityToleranceMs =
+        if (isCasting) CAST_PLAYBACK_DISCONTINUITY_TOLERANCE_MS else DEFAULT_PLAYBACK_DISCONTINUITY_TOLERANCE_MS
+    val shouldInterpolate = isPlaying && !isBuffering
+    val leadMsFor: (Long) -> Long = { frameTimeNanos ->
+        if (shouldInterpolate && !isCasting) {
+            scaledDisplayLeadMs(displayLeadMs(frameTimeNanos), effectiveSpeed)
+        } else {
+            0L
+        }
+    }
+    var published = initial
+    visibility.collectLatest { shown ->
+        if (!shown) {
+            anchor.needsReseed = true
+            positionFlow.collect { rawSample ->
+                val sample = rawSample.coerceAtLeast(0L)
                 anchor.positionMs = sample
-                anchor.mark = mark
-                anchor.isPlaying = shouldInterpolate
-                anchor.playbackSpeed = effectiveSpeed
-                val effectiveSample =
-                    if (!isSeek && !firstSample && shouldInterpolate && published.positionMs - sample in 1L..250L) {
-                        published.positionMs
-                    } else {
-                        sample
-                    }
-                val generation = published.seekGeneration + if (isSeek) 1 else 0
-                if (firstSample || isSeek || !shouldInterpolate ||
-                    nextLyricsDeadlineIndex(deadlines, effectiveSample + timingOffsetMs) !=
+                anchor.mark = timeSource.markNow()
+                published = LyricsDeadlinePosition(sample, published.seekGeneration)
+                onPosition(published)
+            }
+            return@collectLatest
+        }
+        var firstSample = true
+        positionFlow.collectLatest sample@{ rawSample ->
+            val sample = (effectiveReader?.invoke() ?: rawSample).coerceAtLeast(0L)
+            val mark = timeSource.markNow()
+            val isSeek =
+                anchor.needsReseed || sample < anchor.positionMs - 80L ||
+                    isPlaybackPositionDiscontinuity(
+                        anchor.positionMs,
+                        sample,
+                        if (anchor.isPlaying) anchor.mark.elapsedNow().inWholeMilliseconds else 0L,
+                        anchor.playbackSpeed,
+                        discontinuityToleranceMs,
+                    )
+            anchor.needsReseed = false
+            anchor.positionMs = sample
+            anchor.mark = mark
+            anchor.isPlaying = shouldInterpolate
+            anchor.playbackSpeed = effectiveSpeed
+            val projectedSample = (sample + leadMsFor(0L)).coerceAtLeast(0L)
+            val effectiveSample =
+                if (!isSeek && !firstSample && shouldInterpolate && published.positionMs - projectedSample in 1L..250L) {
+                    published.positionMs
+                } else {
+                    projectedSample
+                }
+            val generation = published.seekGeneration + if (isSeek) 1 else 0
+            if (firstSample || isSeek || !shouldInterpolate ||
+                nextLyricsDeadlineIndex(deadlines, effectiveSample + timingOffsetMs) !=
+                nextLyricsDeadlineIndex(deadlines, published.positionMs + timingOffsetMs)
+            ) {
+                published = LyricsDeadlinePosition(effectiveSample, generation)
+                onPosition(published)
+            }
+            firstSample = false
+            if (!shouldInterpolate || !effectiveSpeed.isFinite() || effectiveSpeed <= 0f) return@sample
+
+            fun evaluate(frameTimeNanos: Long): Long? {
+                val rawPosition =
+                    effectiveReader?.invoke()
+                        ?: (sample + (mark.elapsedNow().inWholeMilliseconds * effectiveSpeed.toDouble()).toLong())
+                val position =
+                    maxOf(
+                        effectiveSample,
+                        published.positionMs,
+                        (rawPosition + leadMsFor(frameTimeNanos)).coerceAtLeast(0L),
+                    )
+                if (nextLyricsDeadlineIndex(deadlines, position + timingOffsetMs) !=
                     nextLyricsDeadlineIndex(deadlines, published.positionMs + timingOffsetMs)
                 ) {
-                    published = LyricsDeadlinePosition(effectiveSample, generation)
-                    send(published)
+                    published = LyricsDeadlinePosition(position, generation)
+                    onPosition(published)
                 }
-                firstSample = false
-                if (!shouldInterpolate || !effectiveSpeed.isFinite() || effectiveSpeed <= 0f) return@sample
+                return nextLyricsDeadlineDelay(deadlines, position + timingOffsetMs, effectiveSpeed)
+            }
 
-                while (true) {
-                    val position =
-                        maxOf(
-                            effectiveSample,
-                            published.positionMs,
-                            effectiveReader?.invoke()
-                                ?: (sample + (mark.elapsedNow().inWholeMilliseconds * effectiveSpeed.toDouble()).toLong()),
-                        )
-                    if (nextLyricsDeadlineIndex(deadlines, position + timingOffsetMs) !=
-                        nextLyricsDeadlineIndex(deadlines, published.positionMs + timingOffsetMs)
-                    ) {
-                        published = LyricsDeadlinePosition(position, generation)
-                        send(published)
-                    }
-                    val waitMs = nextLyricsDeadlineDelay(deadlines, position + timingOffsetMs, effectiveSpeed) ?: break
-                    delay(if (effectiveReader != null) minOf(waitMs, 16L) else waitMs)
+            var waitMs = evaluate(0L)
+            while (waitMs != null) {
+                if (awaitFrame != null && waitMs <= DEADLINE_FRAME_SYNC_WINDOW_MS) {
+                    waitMs = awaitFrame { frameTimeNanos -> evaluate(frameTimeNanos) }
+                } else {
+                    val sleepMs =
+                        if (awaitFrame != null) {
+                            val untilWindowMs = (waitMs - DEADLINE_FRAME_SYNC_WINDOW_MS).coerceAtLeast(1L)
+                            if (effectiveReader != null) minOf(untilWindowMs, DEADLINE_IDLE_POLL_MS) else untilWindowMs
+                        } else if (effectiveReader != null) {
+                            minOf(waitMs, 16L)
+                        } else {
+                            waitMs
+                        }
+                    delay(sleepMs)
+                    waitMs = evaluate(0L)
                 }
             }
         }
     }
+}
 
 @Composable
 internal fun rememberDeadlineLyricsPositionState(
@@ -164,24 +234,34 @@ internal fun rememberDeadlineLyricsPositionState(
     positionReader: (() -> Long)? = null,
 ): State<LyricsDeadlinePosition> {
     val visibility = LocalVisualWorkActive.current
+    val presentationLead =
+        rememberLyricsPresentationLeadProvider(
+            active = enabled && isPlaying && !isBuffering && !isCasting,
+            continuous = false,
+        )
+    val effectiveSpeed = if (isCasting) 1f else playbackSpeed
     val position =
         remember(songId, positionFlow, enabled) {
-            val initial =
-                if (enabled && visibility.value &&
-                    !isCasting
-                ) {
+            val initialRaw =
+                if (enabled && visibility.value && !isCasting) {
                     positionReader?.invoke() ?: positionFlow.value
                 } else {
                     positionFlow.value
                 }
-            mutableStateOf(LyricsDeadlinePosition(initial.coerceAtLeast(0L)))
+            val initialLead =
+                if (enabled && visibility.value && isPlaying && !isBuffering && !isCasting) {
+                    scaledDisplayLeadMs(presentationLead.leadMs(), effectiveSpeed)
+                } else {
+                    0L
+                }
+            mutableStateOf(LyricsDeadlinePosition((initialRaw + initialLead).coerceAtLeast(0L)))
         }
     val anchor =
         remember(songId) {
             LyricsPlaybackAnchor(
                 positionFlow.value.coerceAtLeast(0L),
                 isPlaying && !isBuffering,
-                if (isCasting) 1f else playbackSpeed,
+                effectiveSpeed,
                 TimeSource.Monotonic,
             )
         }
@@ -199,6 +279,7 @@ internal fun rememberDeadlineLyricsPositionState(
         playbackSpeed,
         visibility,
         hasLiveReader,
+        presentationLead,
     ) {
         if (!enabled) {
             anchor.needsReseed = true
@@ -209,19 +290,23 @@ internal fun rememberDeadlineLyricsPositionState(
             }
             return@LaunchedEffect
         }
-        deadlineLyricsPositions(
-            positionFlow,
-            deadlines,
-            position.value,
-            isPlaying,
-            isCasting,
-            playbackSpeed,
-            timingOffsetMs,
-            visibility,
+        collectDeadlineLyricsPositions(
+            positionFlow = positionFlow,
+            deadlines = deadlines,
+            initial = position.value,
+            isPlaying = isPlaying,
+            isCasting = isCasting,
+            playbackSpeed = playbackSpeed,
+            timingOffsetMs = timingOffsetMs,
+            visibility = visibility,
             isBuffering = isBuffering,
+            timeSource = TimeSource.Monotonic,
             anchor = anchor,
             positionReader = if (hasLiveReader && !isCasting) ({ readPosition?.invoke() ?: positionFlow.value }) else null,
-        ).collect { position.value = it }
+            displayLeadMs = presentationLead::leadMs,
+            awaitFrame = if (!pacesLyricsFrames) ({ block -> withFrameNanos(block) }) else null,
+            onPosition = { position.value = it },
+        )
     }
     return position
 }

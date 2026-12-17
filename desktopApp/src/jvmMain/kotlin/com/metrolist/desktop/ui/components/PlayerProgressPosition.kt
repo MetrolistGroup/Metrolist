@@ -61,6 +61,7 @@ internal fun rememberPlayerProgressPosition(
         playbackSpeed = speed,
         isCasting = isCasting,
         enabled = !isLive,
+        compensateDisplayLatency = false,
     )
 }
 
