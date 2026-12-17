@@ -152,10 +152,9 @@ fun SettingsScreen(
     val miniPlayerInset = LocalMiniPlayerBottomInset.current
     val appUpdateState by AppUpdateManager.state.collectAsState()
     val configuration = LocalConfiguration.current
-    val availableAppIcons =
-        remember(context, configuration) {
-            getRegionFilteredAppIcons(context)
-        }
+    var availableAppIcons by remember(context, configuration) {
+        mutableStateOf(getRegionFilteredAppIcons(context))
+    }
     val systemLocale = remember(configuration) { AppLocale.systemLocale(context) }
     val systemDefaultLabel = stringResource(Res.string.app_language_system)
     val contentLanguageChoices = rememberAppLanguageChoices()
@@ -340,7 +339,10 @@ fun SettingsScreen(
     DisposableEffect(lifecycleOwner) {
         val observer =
             LifecycleEventObserver { _, event ->
-                if (event == Lifecycle.Event.ON_RESUME) updateStorageStats()
+                if (event == Lifecycle.Event.ON_RESUME) {
+                    updateStorageStats()
+                    availableAppIcons = getRegionFilteredAppIcons(context)
+                }
             }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
@@ -462,7 +464,10 @@ fun SettingsScreen(
                             SettingsHostChoice.LYRICS_TARGET_LANGUAGE to lyricsTargetLanguageChoices,
                             SettingsHostChoice.APP_ICON to appIconChoices,
                         ),
-                    onAppIconClick = { showAppIconDialog = true },
+                    onAppIconClick = {
+                        availableAppIcons = getRegionFilteredAppIcons(context)
+                        showAppIconDialog = true
+                    },
                     onHostChoiceSelected = { choice, selected ->
                         when (choice) {
                             SettingsHostChoice.CONTENT_LANGUAGE -> {
