@@ -703,7 +703,8 @@ class LibraryViewModel(
                         }
                         database?.let { db ->
                             val savedPlaylists =
-                                loadLocalItems(db, setOf(LocalLibraryCollection.PLAYLISTS)).filterIsInstance<PlaylistItem>()
+                                loadLocalItems(db, setOf(LocalLibraryCollection.PLAYLISTS), groupDownloads = false)
+                                    .filterIsInstance<PlaylistItem>()
                             db.repairRemotePlaylistMembership(repository, savedPlaylists) {
                                 isCurrentRefresh()
                             }
@@ -974,6 +975,7 @@ class LibraryViewModel(
     internal suspend fun loadLocalItems(
         database: MusicDatabase,
         collections: Set<LocalLibraryCollection> = LocalLibraryCollection.entries.toSet(),
+        groupDownloads: Boolean = true,
     ): List<YTItem> {
         val dao = database.dao()
         if (LocalLibraryCollection.PLAYLISTS in collections || LocalLibraryCollection.ALBUMS in collections) {
@@ -994,19 +996,9 @@ class LibraryViewModel(
                             add(PlaylistEntity.MONTHLY_MOST_PLAYLIST_ID)
                         }
                     }
-                val storedPlaylists = dao.allPlaylists().first()
-                val downloadedPlaylists =
-                    storedPlaylists
-                        .filter { it.id !in autoPlaylistIds && "playlist:${it.browseId ?: it.id}" in downloadedKeys }
-                        .associate { it.id to playlistLibraryKey(it.browseId ?: it.id) }
-                localDownloadedPlaylistSongIds =
-                    dao
-                        .playlistMembersByIds(downloadedPlaylists.keys.toList())
-                        .groupBy({ downloadedPlaylists.getValue(it.playlistId) }, { it.songId })
-                val playlistEntities =
-                    storedPlaylists.filter { entity ->
-                        entity.id !in autoPlaylistIds && (entity.bookmarkedAt != null || entity.isLocal)
-                    }
+                val storedPlaylists = dao.allPlaylists().first().filterNot { it.id in autoPlaylistIds }
+                if (groupDownloads) localDownloadedPlaylistSongIds = downloadedPlaylistSongs(dao, storedPlaylists)
+                val playlistEntities = storedPlaylists.filter { it.bookmarkedAt != null || it.isLocal }
                 val playlistStats =
                     playlistEntities
                         .takeIf { it.isNotEmpty() }
@@ -1159,6 +1151,28 @@ class LibraryViewModel(
             }
         return (playlists + songs + episodes + artists + albums + podcasts).distinctBy(::libraryItemKey)
     }
+
+    private suspend fun downloadedPlaylistSongs(
+        dao: DatabaseDao,
+        playlists: List<PlaylistEntity>,
+    ): Map<String, List<String>> =
+        try {
+            val keysByStoredId = mutableMapOf<String, String>()
+            playlists.groupBy { (it.browseId ?: it.id).removePrefix("VL") }.forEach { (id, rows) ->
+                if (rows.none { "playlist:${it.browseId ?: it.id}" in downloadedKeys }) return@forEach
+                // Older local copies can share a browse ID. Resolve those as the playlist screen does.
+                val stored = rows.singleOrNull() ?: dao.findPlaylistEntity(id) ?: return@forEach
+                keysByStoredId[stored.id] = playlistLibraryKey(id)
+            }
+            dao
+                .playlistMembersByIds(keysByStoredId.keys.toList())
+                .groupBy({ keysByStoredId.getValue(it.playlistId) }, { it.songId })
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            YtLogger.w("Library", "Could not group downloaded playlist songs: ${error::class.simpleName}")
+            emptyMap()
+        }
 
     private suspend fun loadDownloadedAlbums(dao: DatabaseDao) {
         val completeIds = downloadedKeys.filter { it.startsWith("album:") }.mapTo(linkedSetOf()) { it.removePrefix("album:") }
