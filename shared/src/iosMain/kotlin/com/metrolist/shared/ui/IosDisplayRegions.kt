@@ -25,6 +25,8 @@ import platform.UIKit.UIEdgeInsets
 import platform.UIKit.UIEdgeInsetsMake
 import platform.UIKit.UIView
 import platform.UIKit.UIViewController
+import platform.UIKit.additionalSafeAreaInsets
+import platform.UIKit.statusBarManager
 import kotlin.math.abs
 
 /** A rectangle in a view's coordinate space, in points. */
