@@ -47,6 +47,8 @@ curl -H "Authorization: Bearer <token>" -d '{"query":"Daft Punk One More Time"}'
 | `playback_control` | `pause`, `resume`, `toggle`, `next` or `previous`. `pause` and `resume` act on the playback intent, so they are safe while a track loads. |
 | `now_playing` | Current song, play state, position and queue length. |
 
+Creating or editing a synced playlist requires YouTube Music sign-in. Local playlists work while signed out.
+
 `create_playlist` and `add_to_playlist` accept `tracks` (objects with `video_id`, or `title` and `artist`) and `text`, which goes through the playlist file parser (`Artist - Title` lines, CSV, M3U, JSON). A track without a valid video ID or title rejects the request before import. The response lists unmatched tracks. If an import stops part way, the error includes the `playlist` and `added_songs` so the client can finish it with `add_to_playlist`.
 
 ## MCP adapter

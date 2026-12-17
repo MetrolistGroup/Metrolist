@@ -231,10 +231,7 @@ class PlaylistImportManager(
                 throw ImportException(ImportErrorKey.Generic)
             }
             val now = Clock.System.now().toLocalDateTime(TimeZone.UTC)
-            val remoteDestination =
-                destination == Destination.NewSynced ||
-                    (destination is Destination.EXISTING && !destination.playlist.isLocal)
-            if (remoteDestination && importSongs.any(SongItem::isLocal)) {
+            if (destination.isRemote && importSongs.any(SongItem::isLocal)) {
                 throw ImportException(ImportErrorKey.LocalFilesRequireLocalPlaylist)
             }
 
@@ -638,6 +635,8 @@ class PlaylistImportManager(
     }
 
     sealed interface Destination {
+        val isRemote: Boolean get() = this == NewSynced || (this is EXISTING && !playlist.isLocal)
+
         data object NewLocal : Destination
 
         data object NewSynced : Destination

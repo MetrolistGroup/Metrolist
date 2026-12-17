@@ -281,6 +281,9 @@ class RemoteApi(
             throw ApiException("Too many tracks; the limit is ${PlaylistImportManager.MAX_PLAYLIST_TRACKS}.")
         }
         val session = repository.playbackTrackingSession()
+        if (destination.isRemote && !repository.canManagePlaylists()) {
+            throw ApiException("Sign in to YouTube Music to create or edit a synced playlist.")
+        }
         val matches = importManager.resolveImportTracks(tracks, destination, provider = null)
         if (matches.isEmpty()) throw ApiException("None of the tracks matched a song on YouTube Music.")
         if (destination != PlaylistImportManager.Destination.NewLocal && !repository.isPlaybackTrackingSessionCurrent(session)) {
