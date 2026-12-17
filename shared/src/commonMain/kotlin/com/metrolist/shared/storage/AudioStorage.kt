@@ -73,6 +73,33 @@ internal fun safeAudioFileId(id: String): String =
         .take(120)
         .ifBlank { "audio" }
 
+// APFS caps names at 255 UTF-8 bytes; leave room for a " (n)" suffix and the extension.
+private const val MAX_READABLE_AUDIO_NAME_BYTES = 200
+
+internal fun readableAudioFileName(
+    artist: String?,
+    title: String?,
+    fallback: String,
+): String {
+    fun clean(value: String?): String =
+        value
+            .orEmpty()
+            .map { if (it == '/' || it == '\\' || it == ':' || it.isISOControl()) ' ' else it }
+            .joinToString("")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+    var name =
+        listOf(clean(artist), clean(title))
+            .filter(String::isNotEmpty)
+            .joinToString(" - ")
+            .trimStart('.', ' ')
+            .ifEmpty { fallback }
+    while (name.encodeToByteArray().size > MAX_READABLE_AUDIO_NAME_BYTES) {
+        name = name.dropLast(if (name.length >= 2 && name[name.length - 2].isHighSurrogate()) 2 else 1)
+    }
+    return name.trimEnd()
+}
+
 internal fun canWriteAudioChunk(
     writtenBytes: Long,
     chunkBytes: Long,
