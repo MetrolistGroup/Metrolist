@@ -5,6 +5,7 @@
 
 package com.metrolist.android.ui.components
 
+import android.content.pm.PackageManager
 import android.os.Build
 import android.telephony.TelephonyManager
 import androidx.compose.animation.core.animateFloatAsState
@@ -80,9 +81,15 @@ fun AppIconSelectorDialog(
     val icons =
         remember {
             val telephony = context.getSystemService(TelephonyManager::class.java)
+            val networkCountryIso =
+                if (context.packageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY_RADIO_ACCESS)) {
+                    telephony?.networkCountryIso
+                } else {
+                    null
+                }
             val restricted =
                 isArabRegion(
-                    telephony?.networkCountryIso,
+                    networkCountryIso,
                     telephony?.simCountryIso,
                     Locale.getDefault().country,
                 )
