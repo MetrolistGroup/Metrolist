@@ -32,6 +32,20 @@ object AndroidDeviceConnect {
         manager.remote.intercept(command, expectedQueue = expectedQueue) ||
             (AndroidListenTogetherManager.isGuestPlaybackLocked && command.action != DcPlaybackAction.VOLUME)
 
+    // A relative skip must never start playback on a paired default device.
+    internal fun interceptPreviousEpisode(
+        index: Int,
+        queue: MusicQueueSnapshot,
+    ): Boolean {
+        val remote = manager.remote
+        val session = remote.state.value.sessionId ?: return false
+        return remote.intercept(
+            DcPlaybackCommand(DcPlaybackAction.SELECT, index = index, expectedTrackRevision = remote.trackRevision),
+            expectedSessionId = session,
+            expectedQueue = queue,
+        )
+    }
+
     internal fun requiredLocalNetworkPermission(): String? = deviceConnectLocalNetworkPermission(Build.VERSION.SDK_INT)
 
     internal fun canUseLocalNetwork(context: Context): Boolean =

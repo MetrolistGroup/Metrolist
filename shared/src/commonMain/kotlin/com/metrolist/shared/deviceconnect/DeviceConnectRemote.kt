@@ -178,7 +178,20 @@ class DeviceConnectRemote(
         ) {
             return false
         }
-        val revision = expectedQueueRevision ?: canonical?.queueRevision ?: 0L
+        val snapshot = canonical
+        val revision = expectedQueueRevision ?: snapshot?.queueRevision ?: 0L
+        // A seek calculated on the controller belongs to the episode it was displaying.
+        val checkedCommand =
+            if (command.action == DcPlaybackAction.SEEK && expectedSession != null && expectedQueue != null) {
+                if (snapshot == null || snapshot.sessionId != expectedSession) return true
+                val current = snapshot.playback.queue
+                val index = expectedQueue.currentIndex
+                val song = expectedQueue.displayedItems.getOrNull(index) ?: return true
+                if (current.currentIndex != index || current.displayedItems.getOrNull(index)?.id != song.id) return true
+                command.copy(expectedTrackRevision = command.expectedTrackRevision ?: snapshot.trackRevision)
+            } else {
+                command
+            }
         val defaultPlaybackGeneration = defaultPlaybackGeneration
         if (expectedSession == null) startingDefaultPlayback = true
         val accepted =
@@ -198,10 +211,7 @@ class DeviceConnectRemote(
                     val displayed = (expectedQueue ?: port?.snapshot()?.queue)?.forDeviceConnect()
                     val current = canonical?.playback?.queue
                     if (displayed == null || current == null || !sameDcQueue(displayed, current) ||
-                        (
-                            command.action == DcPlaybackAction.REMOVE && command.expectedTrackRevision != null &&
-                                displayed.currentIndex != current.currentIndex
-                        )
+                        (command.expectedTrackRevision != null && displayed.currentIndex != current.currentIndex)
                     ) {
                         _state.value = _state.value.copy(error = DcSyncError.STALE_QUEUE)
                         if (isFollowing) state.value.targetId?.let { requestState(it) }
@@ -220,12 +230,12 @@ class DeviceConnectRemote(
                         DcSyncMessage(
                             DcSyncMessageType.COMMAND,
                             sessionId = state.value.sessionId,
-                            command = command,
+                            command = checkedCommand,
                             queueRevision = commandRevision,
                         ),
                     )
                 } else {
-                    handleCommand(localDeviceId(), command, commandRevision)
+                    handleCommand(localDeviceId(), checkedCommand, commandRevision)
                 }
             }
         if (!accepted) startingDefaultPlayback = false
@@ -834,11 +844,8 @@ class DeviceConnectRemote(
     ) {
         val current = canonical ?: return
         if ((command.isQueueIndexed() && expectedQueue != current.queueRevision) ||
-            (command.action == DcPlaybackAction.REPLACE_CURRENT && command.expectedTrackRevision != current.trackRevision) ||
-            (
-                command.action == DcPlaybackAction.REMOVE && command.expectedTrackRevision != null &&
-                    command.expectedTrackRevision != current.trackRevision
-            )
+            (command.action == DcPlaybackAction.REPLACE_CURRENT && command.expectedTrackRevision == null) ||
+            (command.expectedTrackRevision != null && command.expectedTrackRevision != current.trackRevision)
         ) {
             commandError(sender, DcSyncError.STALE_QUEUE)
             if (sender != localDeviceId()) sendSnapshot(sender)

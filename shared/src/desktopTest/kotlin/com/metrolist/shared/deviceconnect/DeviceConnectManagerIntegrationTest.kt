@@ -1407,13 +1407,26 @@ class DeviceConnectManagerIntegrationTest {
                 assertTrue(rightPort.audioOutputEnabled.value)
                 assertEquals(initial.queue, leftPort.state.value.queue)
 
-                assertTrue(left.remote.intercept(DcPlaybackCommand(DcPlaybackAction.SEEK, positionMs = 9_876)))
+                assertTrue(
+                    left.remote.intercept(DcPlaybackCommand(DcPlaybackAction.SEEK, positionMs = 9_876), expectedQueue = initial.queue),
+                )
                 withTimeout(TEST_TIMEOUT_MS.milliseconds) { rightPort.state.first { it.positionMs in 9_876L..20_000L } }
                 assertTrue(left.remote.intercept(DcPlaybackCommand(DcPlaybackAction.PAUSE)))
                 withTimeout(TEST_TIMEOUT_MS.milliseconds) {
                     rightPort.state.first { !it.playing }
                     leftPort.state.first { !it.playing }
                 }
+
+                val pausedAt = rightPort.state.value.positionMs
+                val staleSeek =
+                    DcPlaybackCommand(
+                        DcPlaybackAction.SEEK,
+                        positionMs = 0L,
+                        expectedTrackRevision = checkNotNull(left.remote.trackRevision) - 1L,
+                    )
+                assertTrue(left.remote.intercept(staleSeek))
+                withTimeout(TEST_TIMEOUT_MS.milliseconds) { left.remote.state.first { it.error == DcSyncError.STALE_QUEUE } }
+                assertEquals(pausedAt, rightPort.state.value.positionMs)
             } finally {
                 release(left, right)
             }

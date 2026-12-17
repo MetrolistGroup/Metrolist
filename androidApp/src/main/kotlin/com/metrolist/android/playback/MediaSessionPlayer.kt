@@ -31,6 +31,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.util.Util
 import androidx.media3.session.SessionError
 import androidx.media3.session.SessionResult
+import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.deviceconnect.toDeviceConnectRepeatMode
 import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.shared.cast.CastState
@@ -1022,7 +1023,8 @@ class MediaSessionPlayer(
     ) {
         if (isPlaybackLockedProvider()) return
         val song = musicPlayer.currentSong.value
-        val podcast = song.canSeekPodcast(Settings.shared.podcastSeekOnSkip, musicPlayer.currentPlaybackResource.value?.isLive == true)
+        val podcast =
+            !mediaItem && song.canSeekPodcast(Settings.shared.podcastSeekOnSkip, musicPlayer.currentPlaybackResource.value?.isLive == true)
         if (!podcast) podcastPresses.reset()
         if (podcast && song != null && podcastPresses.shouldSeek(song.id, forward)) {
             seekByIncrement(forward, publishToRoom = true)
@@ -1032,7 +1034,7 @@ class MediaSessionPlayer(
             val index = getPreviousMediaItemIndex()
             if (index == C.INDEX_UNSET) return
             PlaybackSelections.select()
-            if (interceptDeviceConnect(DcPlaybackCommand(DcPlaybackAction.SELECT, index = index), musicPlayer.queueSnapshot())) return
+            if (AndroidDeviceConnect.interceptPreviousEpisode(index, musicPlayer.queueSnapshot())) return
             seekToPreviousMediaItemInternal()
             return
         }

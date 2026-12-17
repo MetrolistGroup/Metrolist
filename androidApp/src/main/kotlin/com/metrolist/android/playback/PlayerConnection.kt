@@ -427,8 +427,7 @@ class PlayerConnection(
             _repeatMode,
             AndroidListenTogetherManager.isGuestPlaybackLockedFlow,
             playlistPageState,
-            podcastSeekActive,
-        ) { (isConnected, deviceConnectState, queue), repeatMode, isPlaybackLocked, playlistPage, seekActive ->
+        ) { (isConnected, deviceConnectState, queue), repeatMode, isPlaybackLocked, playlistPage ->
             canSkipToNext(
                 isConnected || queue.displayedItems.isNotEmpty(),
                 deviceConnectState.sessionId != null,
@@ -436,9 +435,13 @@ class PlayerConnection(
                 repeatMode,
                 isPlaybackLocked,
                 hasPlaylistContinuation = playlistPage?.hasMore == true,
-                podcastSeekActive = seekActive,
             )
         }.stateIn(scope, SharingStarted.Eagerly, false)
+
+    // Buttons can seek within the last episode. Artwork swipes still need a next track.
+    val canPressNext =
+        combine(canSkipNext, podcastSeekActive) { hasNext, canSeek -> hasNext || canSeek }
+            .stateIn(scope, SharingStarted.Eagerly, false)
 
     enum class PlaybackState {
         IDLE,
@@ -1271,7 +1274,8 @@ class PlayerConnection(
     ) {
         if (_currentSong.value?.isLive == true || _currentPlaybackResource.value?.isLive == true) return
         if (AndroidListenTogetherManager.isGuestPlaybackLocked) return
-        if (AndroidDeviceConnect.intercept(DcPlaybackCommand(DcPlaybackAction.SEEK, positionMs = position))) return
+        val command = DcPlaybackCommand(DcPlaybackAction.SEEK, positionMs = position)
+        if (AndroidDeviceConnect.intercept(command, expectedQueue = currentQueueSnapshot())) return
         seekToInternal(position, publishToRoom = true, source = source)
     }
 
@@ -1386,7 +1390,7 @@ class PlayerConnection(
                     else -> return
                 }
             if (index !in queue.displayedItems.indices) return
-            if (AndroidDeviceConnect.intercept(DcPlaybackCommand(DcPlaybackAction.SELECT, index = index), expectedQueue = queue)) return
+            if (AndroidDeviceConnect.interceptPreviousEpisode(index, queue)) return
             val player = musicService?.player ?: return
             if (player.queueSnapshot() != queue) return
             player.skipToQueueItem(
