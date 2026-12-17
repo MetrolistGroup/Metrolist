@@ -2556,8 +2556,8 @@ fun PlayerScreen(
                                                     replacementArtworkReady = replacementArtworkReady,
                                                     currentPositionFlow = viewModel.currentPosition,
                                                     playbackTrackKey = viewModel::currentTrackKey,
-                                                    onPrevious = viewModel::previous,
-                                                    onNext = viewModel::next,
+                                                    onPrevious = viewModel::previousTrack,
+                                                    onNext = viewModel::nextTrack,
                                                     fullscreenSwipeState = activeFullscreenSwipeState,
                                                     modifier =
                                                         Modifier
@@ -3037,6 +3037,16 @@ fun PlayerScreen(
                                                             hapticManager.perform(HapticEvent.PRESS)
                                                             viewModel.next()
                                                         },
+                                                        onLongSkipPrevious = {
+                                                            Logger.d("Haptics", "Trigger PlayerScreen previous long click")
+                                                            hapticManager.perform(HapticEvent.PRESS)
+                                                            viewModel.previousTrack()
+                                                        },
+                                                        onLongSkipNext = {
+                                                            Logger.d("Haptics", "Trigger PlayerScreen next long click")
+                                                            hapticManager.perform(HapticEvent.PRESS)
+                                                            viewModel.nextTrack()
+                                                        },
                                                         onToggleLike = {
                                                             Logger.d("Haptics", "Trigger PlayerScreen like click liked=$isLiked")
                                                             hapticManager.toggle(!isLiked)
@@ -3088,6 +3098,16 @@ fun PlayerScreen(
                                                             hapticManager.perform(HapticEvent.PRESS)
                                                             viewModel.next()
                                                         },
+                                                        onLongSkipPrevious = {
+                                                            Logger.d("Haptics", "Trigger PlayerScreen previous long click")
+                                                            hapticManager.perform(HapticEvent.PRESS)
+                                                            viewModel.previousTrack()
+                                                        },
+                                                        onLongSkipNext = {
+                                                            Logger.d("Haptics", "Trigger PlayerScreen next long click")
+                                                            hapticManager.perform(HapticEvent.PRESS)
+                                                            viewModel.nextTrack()
+                                                        },
                                                         sideButtonColor = playerAccentContentColor(),
                                                         modifier = Modifier.fillMaxWidth(),
                                                     )
@@ -3116,6 +3136,16 @@ fun PlayerScreen(
                                                             Logger.d("Haptics", "Trigger PlayerScreen next click")
                                                             hapticManager.perform(HapticEvent.PRESS)
                                                             viewModel.next()
+                                                        },
+                                                        onLongSkipPrevious = {
+                                                            Logger.d("Haptics", "Trigger PlayerScreen previous long click")
+                                                            hapticManager.perform(HapticEvent.PRESS)
+                                                            viewModel.previousTrack()
+                                                        },
+                                                        onLongSkipNext = {
+                                                            Logger.d("Haptics", "Trigger PlayerScreen next long click")
+                                                            hapticManager.perform(HapticEvent.PRESS)
+                                                            viewModel.nextTrack()
                                                         },
                                                         showLabels = true,
                                                         sideButtonContainerColor = sideButtonContainerColor,

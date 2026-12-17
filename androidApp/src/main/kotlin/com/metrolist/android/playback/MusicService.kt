@@ -3088,9 +3088,7 @@ class MusicService :
                 player.isPlaying,
                 player.duration,
                 SongMetadataState.revision,
-                snapshotFlow {
-                    Settings.shared.artistNameAliasesJson
-                },
+                snapshotFlow { Settings.shared.artistNameAliasesJson to Settings.shared.podcastSeekOnSkip },
             ) { songState, _, _, _, _ -> songState }
                 .collectLatest { (song, liked, requested) -> updateWidgetsSnapshot(song, liked, requested) }
         }
@@ -3147,6 +3145,11 @@ class MusicService :
                             _repeatMode.value,
                             AndroidListenTogetherManager.isGuestPlaybackLocked,
                             hasPlaylistContinuation = queueCoordinator.playlistPage?.hasMore == true,
+                            podcastSeekActive =
+                                currentSong.canSeekPodcast(
+                                    Settings.shared.podcastSeekOnSkip,
+                                    player.currentPlaybackResource.value?.isLive == true,
+                                ),
                         ),
                     canLike = currentSong != null,
                     playbackRequested = playbackRequested,

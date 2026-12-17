@@ -1407,7 +1407,9 @@ class DeviceConnectManagerIntegrationTest {
                 assertTrue(rightPort.audioOutputEnabled.value)
                 assertEquals(initial.queue, leftPort.state.value.queue)
 
-                assertTrue(left.remote.intercept(DcPlaybackCommand(DcPlaybackAction.SEEK, positionMs = 9_876)))
+                assertTrue(
+                    left.remote.intercept(DcPlaybackCommand(DcPlaybackAction.SEEK, positionMs = 9_876), expectedQueue = initial.queue),
+                )
                 withTimeout(TEST_TIMEOUT_MS.milliseconds) { rightPort.state.first { it.positionMs in 9_876L..20_000L } }
                 assertTrue(left.remote.intercept(DcPlaybackCommand(DcPlaybackAction.PAUSE)))
                 withTimeout(TEST_TIMEOUT_MS.milliseconds) {
@@ -1502,6 +1504,20 @@ class DeviceConnectManagerIntegrationTest {
                 assertEquals(60_000L, port.state.value.positionMs)
                 assertTrue(edit.selectionRevision > advance.revision)
                 assertTrue(edit.selectionRevision < edited.revision)
+
+                // A seek for the previous episode must not move the newly selected one.
+                target.onMessage(
+                    RIGHT_ID,
+                    DcSyncMessage(
+                        DcSyncMessageType.COMMAND,
+                        sessionId = edited.sessionId,
+                        queueRevision = edited.queueRevision,
+                        command = DcPlaybackCommand(DcPlaybackAction.SEEK, positionMs = 0L, expectedTrackRevision = advance.trackRevision),
+                    ),
+                )
+                testScheduler.runCurrent()
+                assertEquals(DcSyncError.STALE_QUEUE, sent.last { it.type == DcSyncMessageType.ERROR }.error)
+                assertEquals(60_000L, port.state.value.positionMs)
 
                 assertTrue(target.intercept(DcPlaybackCommand(DcPlaybackAction.NEXT)))
                 testScheduler.runCurrent()

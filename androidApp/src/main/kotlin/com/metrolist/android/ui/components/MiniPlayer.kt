@@ -280,7 +280,8 @@ fun MiniPlayer(
         playerConnection.bufferedProgress.collectPlaybackDisplayState(progressActive && !isModern && !isExpressiveMiniPlayer) {
             if (isLive) 1f else progressAtPixel(it, progressLengthPx)
         }
-    val canSkipNext by playerConnection.canSkipNext.collectAsState(initial = false)
+    val canSwipeNext by playerConnection.canSkipNext.collectAsState()
+    val canSkipNext by playerConnection.canPressNext.collectAsState()
     val canSkipPrevious by playerConnection.canSkipPrevious.collectAsState(initial = false)
     val crossfadeState = if (miniPlayerActive) playerConnection.crossfadeState.collectAsState() else remember { mutableStateOf(null) }
     val isVideoModeActive by playerConnection.isVideoModeActive.collectAsState()
@@ -373,10 +374,10 @@ fun MiniPlayer(
                     },
                     onResetDragOffset = ::resetDragOffset,
                     swipeThreshold = swipeThreshold,
-                    canSkipNext = canSkipNext && !isListenTogetherGuest,
+                    canSkipNext = canSwipeNext && !isListenTogetherGuest,
                     canSkipPrevious = canSkipPrevious && !isListenTogetherGuest,
-                    onSkipNext = { playerConnection.skipToNext() },
-                    onSkipPrevious = { playerConnection.skipToPrevious() },
+                    onSkipNext = { playerConnection.skipToNextTrack() },
+                    onSkipPrevious = { playerConnection.skipToPreviousTrack() },
                 ),
     ) {
         if (isExpressiveMiniPlayer) {
@@ -410,6 +411,11 @@ fun MiniPlayer(
                     playerConnection.skipToNext()
                 },
                 onSkipPrevious = { playerConnection.skipToPrevious() },
+                onSwipeNext = {
+                    hapticManager.perform(HapticEvent.PRESS)
+                    playerConnection.skipToNextTrack()
+                },
+                onSwipePrevious = { playerConnection.skipToPreviousTrack() },
                 onExpand = {
                     hapticManager.perform(HapticEvent.PRESS)
                     onExpand()

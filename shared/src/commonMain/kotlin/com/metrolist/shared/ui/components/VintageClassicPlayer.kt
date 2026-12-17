@@ -90,6 +90,8 @@ fun VintageClassicControls(
     onSkipPrevious: (() -> Unit)?,
     onTogglePlay: () -> Unit,
     onSkipNext: (() -> Unit)?,
+    onLongSkipPrevious: (() -> Unit)? = null,
+    onLongSkipNext: (() -> Unit)? = null,
     onToggleLike: () -> Unit,
     contentColor: Color,
     buttonColor: Color,
@@ -137,7 +139,11 @@ fun VintageClassicControls(
                 onClick = { onSkipPrevious?.invoke() },
                 enabled = onSkipPrevious != null,
                 colors = iconColors,
-                modifier = Modifier.size(48.dp).tvFocusHighlight(CircleShape),
+                modifier =
+                    Modifier
+                        .size(48.dp)
+                        .tvFocusHighlight(CircleShape)
+                        .episodeLongPress(onSkipPrevious != null, forward = false, action = onLongSkipPrevious),
                 shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(
@@ -190,7 +196,11 @@ fun VintageClassicControls(
                 onClick = { onSkipNext?.invoke() },
                 enabled = onSkipNext != null,
                 colors = iconColors,
-                modifier = Modifier.size(48.dp).tvFocusHighlight(CircleShape),
+                modifier =
+                    Modifier
+                        .size(48.dp)
+                        .tvFocusHighlight(CircleShape)
+                        .episodeLongPress(onSkipNext != null, forward = true, action = onLongSkipNext),
                 shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(

@@ -66,9 +66,19 @@ interface PlayerSession {
 
     fun setPlaybackSpeed(speed: Float)
 
+    val podcastSeekActive: StateFlow<Boolean>? get() = null
+
     fun skipToNext()
 
     fun skipToPrevious()
+
+    fun skipToNextTrack() {
+        skipToNext()
+    }
+
+    fun skipToPreviousTrack() {
+        skipToPrevious()
+    }
 
     fun skipToQueueEntry(entryKey: Long)
 

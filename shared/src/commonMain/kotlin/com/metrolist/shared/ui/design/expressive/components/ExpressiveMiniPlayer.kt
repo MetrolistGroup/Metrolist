@@ -128,6 +128,9 @@ fun ExpressiveMiniPlayer(
     onSubscribeToggle: (() -> Unit)?,
     onAddToPlaylist: (() -> Unit)?,
     onDpadExpand: () -> Unit = onExpand,
+    // Swipes always change track, even where the buttons seek within a podcast episode.
+    onSwipeNext: () -> Unit = onSkipNext,
+    onSwipePrevious: () -> Unit = onSkipPrevious,
     playbackActionLabel: String? = null,
     playbackActionIcon: ImageVector? = null,
 ) {
@@ -178,9 +181,9 @@ fun ExpressiveMiniPlayer(
                                 onDragEnd = {
                                     val logical = if (layoutDirection == LayoutDirection.Rtl) -dragOffsetX else dragOffsetX
                                     if (logical < -swipeThresholdPx && canSkipNext) {
-                                        onSkipNext()
+                                        onSwipeNext()
                                     } else if (logical > swipeThresholdPx && canSkipPrevious) {
-                                        onSkipPrevious()
+                                        onSwipePrevious()
                                     }
                                     val from = dragOffsetX
                                     scope.launch {

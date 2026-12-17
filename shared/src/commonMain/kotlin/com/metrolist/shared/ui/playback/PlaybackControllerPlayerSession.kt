@@ -196,9 +196,15 @@ class PlaybackControllerPlayerSession(
 
     override fun setPlaybackSpeed(speed: Float) = controller.setPlaybackSpeed(speed)
 
+    override val podcastSeekActive get() = controller.podcastSeekActive
+
     override fun skipToNext() = controller.skipToNext()
 
     override fun skipToPrevious() = controller.skipToPrevious()
+
+    override fun skipToNextTrack() = controller.skipToNextTrack()
+
+    override fun skipToPreviousTrack() = controller.skipToPreviousTrack()
 
     override fun skipToQueueEntry(entryKey: Long) {
         val song = queueSong(entryKey) ?: return

@@ -96,7 +96,7 @@ internal fun DesktopMiniPlayerContent(
 ) {
     val player = LocalPlayerConnection.current ?: return
     val canSkipPrevious by player.canSkipPrevious.collectAsState()
-    val canSkipNext by player.canSkipNext.collectAsState()
+    val canSkipNext by player.canPressNext.collectAsState()
     val shuffled by player.shuffleModeEnabled.collectAsState()
     val repeatMode by player.repeatMode.collectAsState()
     val volume by player.volume.collectAsState()
