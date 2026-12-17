@@ -185,7 +185,7 @@ fun ProfileScreen(
 
     var history by remember { mutableStateOf<List<HistoryEntry>>(emptyList()) }
     LaunchedEffect(Unit) {
-        history = runCatching { repository.getRecentHistory(limit = HISTORY_SCAN_LIMIT) }.getOrDefault(emptyList())
+        history = runCatching { repository.getRecentPlays(limit = HISTORY_SCAN_LIMIT) }.getOrDefault(emptyList())
     }
 
     val recentSongs = remember(history) { history.distinctBy { it.songId }.take(PICKER_SONG_COUNT) }

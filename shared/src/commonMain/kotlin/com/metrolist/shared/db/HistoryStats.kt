@@ -1121,6 +1121,42 @@ internal suspend fun MusicDatabase.visibleHistoryRows(
     }
 }
 
+/**
+ * Every play event, newest first, without collapsing repeats of the same song.
+ * [visibleHistoryRows] keeps only the latest event per song because the History screen lists each song once,
+ * which made per-song play counts, listening time and streaks undercount. A local play and its synced
+ * YouTube copy still count once, the same way Statistics and Wrapped count them.
+ */
+suspend fun MusicDatabase.recentPlayEvents(
+    limit: Int,
+    catalogArtistIds: Boolean = false,
+): List<StoredHistoryRow> {
+    require(limit >= 0)
+    if (limit == 0) return emptyList()
+    return withContext(Dispatchers.Default) {
+        withHistoryStatExclusions(Long.MIN_VALUE, Long.MAX_VALUE, true) {
+            dao()
+                .historyRowsPage(
+                    historyStatsQuery(
+                        "SELECT e.*, s.title AS title, s.albumName AS album, s.duration AS duration, s.thumbnailUrl AS thumbnailUrl, " +
+                            "(SELECT GROUP_CONCAT(name, ', ') FROM (SELECT a.name FROM song_artist_map m JOIN artist a ON a.id = " +
+                            "m.artistId WHERE m.songId = e.songId ORDER BY m.position)) AS artists," +
+                            "h.eventId AS snapshotEventId, h.title AS snapshotTitle, h.artists AS snapshotArtists, h.album AS " +
+                            "snapshotAlbum," +
+                            "h.duration AS snapshotDuration, h.thumbnailUrl AS snapshotThumbnailUrl, h.remoteFeedbackToken AS " +
+                            "snapshotToken," +
+                            "h.artistNamesJson AS snapshotArtistNamesJson, h.albumId AS snapshotAlbumId, s.albumId AS catalogAlbumId",
+                        Long.MIN_VALUE,
+                        Long.MAX_VALUE,
+                        catalogArtistIds,
+                        "ORDER BY e.timestamp DESC, e.remoteOrder DESC, e.id DESC LIMIT $limit",
+                        mergeSourcesByDay = true,
+                    ),
+                ).map { it.toStoredHistoryRow() }
+        }
+    }
+}
+
 private const val HISTORY_TITLE = "CASE WHEN h.eventId IS NOT NULL THEN h.title ELSE s.title END"
 private const val HISTORY_ARTISTS =
     "CASE WHEN h.eventId IS NOT NULL THEN h.artists ELSE " +

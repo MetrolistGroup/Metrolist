@@ -14,6 +14,7 @@ import com.metrolist.shared.db.historySongStatistics
 import com.metrolist.shared.db.historyStatisticsSnapshot
 import com.metrolist.shared.db.localUtcOffsetMinutes
 import com.metrolist.shared.db.parseHistoryDate
+import com.metrolist.shared.db.recentPlayEvents
 import com.metrolist.shared.db.recentVisibleHistory
 import com.metrolist.shared.db.refreshYouTubeHistory
 import com.metrolist.shared.db.statisticsSongs
@@ -91,6 +92,28 @@ class PlayHistoryRepository(
     ): List<HistoryEntry> =
         withContext(Dispatchers.Default) {
             database.recentVisibleHistory(limit, before = before, catalogArtistIds = true).map {
+                HistoryEntry(
+                    it.id,
+                    it.songId,
+                    it.title,
+                    it.artists,
+                    it.album,
+                    it.duration,
+                    it.playTimeMs,
+                    it.thumbnailUrl,
+                    it.playedAt,
+                    it.source,
+                    it.remoteFeedbackToken,
+                    remoteDateLabel = it.remoteDateLabel,
+                    remoteOrder = it.remoteOrder,
+                )
+            }
+        }
+
+    /** Every play (repeats included), newest first. Use this for counts, listening time and streaks. */
+    suspend fun getRecentPlays(limit: Int = 500): List<HistoryEntry> =
+        withContext(Dispatchers.Default) {
+            database.recentPlayEvents(limit, catalogArtistIds = true).map {
                 HistoryEntry(
                     it.id,
                     it.songId,
