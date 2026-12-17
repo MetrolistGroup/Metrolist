@@ -40,6 +40,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.SearchBarValue
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSearchBarState
@@ -74,19 +75,28 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.playlist_unavailable
 import com.metrolist.shared.generated.resources.remove_recent_search_action
 import com.metrolist.shared.model.AlbumItem
+import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
+import com.metrolist.shared.playback.fromPlaylist
+import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.DropdownMenu
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.menu.loadMediaItemSongs
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.ContentMaxWidth
 import com.metrolist.shared.ui.navigation.widthBreakpoint
+import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.viewmodels.SearchViewModel
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
 data class SearchScreenText(
@@ -96,6 +106,26 @@ data class SearchScreenText(
     val clear: String,
     val microphoneContentDescription: String,
 )
+
+@Composable
+fun searchPlaylistPlayer(
+    scope: CoroutineScope,
+    snackbar: SnackbarHostState,
+): (PlaylistItem) -> Unit {
+    val playback = LocalPlaybackController.current
+    return { playlist ->
+        val generation = playback.reserveExplicitPlaybackGeneration()
+        scope.launch {
+            val songs = BlockedContent.filterPlayableSongs(loadMediaItemSongs(playlist)).fromPlaylist(playlist.id)
+            if (generation != playback.explicitPlaybackGeneration) return@launch
+            if (songs.isEmpty()) {
+                snackbar.showSnackbar(getString(Res.string.playlist_unavailable))
+            } else {
+                playback.playQueueAtGeneration(generation, songs, queueTitle = playlist.title)
+            }
+        }
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -108,6 +138,7 @@ fun SearchScreen(
     onItemClick: (YTItem) -> Unit,
     onVideoItemClick: (YTItem) -> Unit = onItemClick,
     onItemLongClick: (YTItem) -> Unit,
+    onPlaylistPlay: (PlaylistItem) -> Unit,
     onSongSave: (SongItem) -> Unit,
     onHistoryItemClick: (String) -> Unit,
     onHistoryItemInsert: (String) -> Unit,
@@ -191,6 +222,7 @@ fun SearchScreen(
                         onVideoItemClick(it)
                     },
                     onItemLongClick = onItemLongClick,
+                    onPlaylistPlay = onPlaylistPlay,
                     onSongSave = onSongSave,
                     onHistoryItemClick = {
                         dismissKeyboard()

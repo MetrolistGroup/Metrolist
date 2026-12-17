@@ -49,6 +49,7 @@ import com.metrolist.shared.ui.menu.contextMenuAnchor
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
 import com.metrolist.shared.ui.playback.LocalPlaybackKeyFocus
 import com.metrolist.shared.ui.screens.SearchScreen
+import com.metrolist.shared.ui.screens.searchPlaylistPlayer
 import com.metrolist.shared.ui.screens.searchScreenText
 import kotlinx.coroutines.launch
 
@@ -88,6 +89,7 @@ fun SearchResultsList(
                 menuAnchor.open()
             },
             onSongSave = { PlayerState.showAddToPlaylistSong = it },
+            onPlaylistPlay = searchPlaylistPlayer(AppState.scope, AppState.snackbarHostState),
             onAlbumPlay = { PlaylistAlbumState.playAlbum(it.id) },
             onHistoryItemClick = { query ->
                 SearchState.search(query)

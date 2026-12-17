@@ -482,6 +482,10 @@ fun SearchScreen(
                                 else -> {}
                             }
                         },
+                        onPlaylistPlay = { playlist ->
+                            dismissKeyboardAndFocus()
+                            playerConnection?.playPlaylist(playlist.id, playlist.title)
+                        },
                         onAlbumPlay = { album ->
                             dismissKeyboardAndFocus()
                             playerConnection?.playAlbum(album.id, album.title)
