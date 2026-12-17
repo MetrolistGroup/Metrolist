@@ -134,7 +134,11 @@ jobs:
 
   windows-sign:
     name: Test Windows signing
-    if: inputs.windows-test-signing && github.repository == 'MetrolistGroup/Metrolist'
+    # Signing uses only the x64 installer, so an ARM64 installer failure must not skip it. Staging fails if the x64 installer is missing.
+    if: >-
+      always() && inputs.windows-test-signing && github.repository == 'MetrolistGroup/Metrolist'
+      && needs.changes.result == 'success' && needs.windows.result == 'success' && needs.windows-arm64.result == 'success'
+      && (needs.windows-manager.result == 'success' || needs.windows-manager.result == 'failure')
     needs: [changes, windows, windows-arm64, windows-manager]
     runs-on: windows-2025
     timeout-minutes: 40
