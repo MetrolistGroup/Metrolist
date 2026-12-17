@@ -1,12 +1,15 @@
 package com.metrolist.android.ui.menu
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.metrolist.android.playback.SongDownloadManager
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.stop_downloading
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.storage.trackedDownloadPlaylistId
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.localizedBuiltinPlaylist
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -42,8 +45,11 @@ fun PlaylistMenu(
     val playlist = localizedBuiltinPlaylist(playlist)
     val download = rememberMediaDownloadAction(playlist, onDismiss, onDownload, loadSongs)
     val downloadManager: SongDownloadManager = koinInject()
+    val requests by downloadManager.requests.collectAsStateWithLifecycle()
+    val trackedId = trackedDownloadPlaylistId(playlist.id)
+    val canStop = downloadManager.shouldAutoDownload(playlist.id) || requests.any { it.isPending && trackedId in it.playlistIds }
     val stopDownload =
-        if (!download.isDownloaded && downloadManager.isTrackingPlaylist(playlist.id)) {
+        if (!download.isDownloaded && canStop) {
             PlayerMenuAction(MetrolistIcons.Default.Close, stringResource(Res.string.stop_downloading)) {
                 downloadManager.stopTrackingPlaylist(playlist.id)
                 onDismiss()

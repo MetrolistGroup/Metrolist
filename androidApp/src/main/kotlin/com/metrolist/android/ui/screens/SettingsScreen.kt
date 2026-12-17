@@ -594,6 +594,14 @@ fun SettingsScreen(
                                 }
                             }
 
+                            SettingsChangeEffect.AUTO_DOWNLOAD_PLAYLIST_ADDITIONS -> {
+                                if (value == true) {
+                                    requireDownloadNotifications { SharedPreferences.shared.autoDownloadPlaylistAdditions = true }
+                                } else {
+                                    SharedPreferences.shared.autoDownloadPlaylistAdditions = false
+                                }
+                            }
+
                             SettingsChangeEffect.CONTENT,
                             SettingsChangeEffect.RESTART,
                             SettingsChangeEffect.PLAYBACK_SPEED,

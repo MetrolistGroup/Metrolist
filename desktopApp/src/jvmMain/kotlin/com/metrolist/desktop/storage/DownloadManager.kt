@@ -846,7 +846,7 @@ object DownloadManager {
             .launch {
                 synchronized(metadataLock) {
                     if (released || generation != downloadRequestGeneration ||
-                        (playlistId != null && !DownloadedPlaylists.contains(playlistId))
+                        (playlistId != null && !DownloadedPlaylists.shouldAutoDownload(playlistId))
                     ) {
                         return@launch
                     }

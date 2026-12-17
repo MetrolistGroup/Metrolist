@@ -600,7 +600,7 @@ class IosAudioDownloadManager(
             }
         return queueMutex.withLock {
             if (generation != enqueueGeneration ||
-                (trackedPlaylistId != null && !DownloadedPlaylists.contains(trackedPlaylistId))
+                (trackedPlaylistId != null && !DownloadedPlaylists.shouldAutoDownload(trackedPlaylistId))
             ) {
                 return@withLock 0
             }

@@ -48,7 +48,9 @@ object DownloadedPlaylists {
                 .mapNotNullTo(mutableSetOf(), ::trackedDownloadPlaylistId)
         }
 
-    fun contains(id: String): Boolean = trackedDownloadPlaylistId(id) in ids()
+    private fun autoDownloadIds(): Set<String> = if (Settings.shared.autoDownloadPlaylistAdditions) ids() else emptySet()
+
+    fun shouldAutoDownload(id: String): Boolean = trackedDownloadPlaylistId(id) in autoDownloadIds()
 
     fun track(id: String) {
         val normalized = trackedDownloadPlaylistId(id) ?: return
@@ -87,11 +89,15 @@ object DownloadedPlaylists {
         enqueue: suspend (String, List<SongItem>) -> Unit,
     ) {
         scope.launch {
-            observeDownloadedPlaylists(snapshotFlow { ids() }, { membership(database, it) }, enqueue)
+            observeDownloadedPlaylists(
+                snapshotFlow { autoDownloadIds() },
+                { membership(database, it) },
+                enqueue,
+            )
         }
         scope.launch {
             PlaylistChanges.flow.collect { id ->
-                if (contains(id)) reconcile(id, database, enqueue)
+                if (shouldAutoDownload(id)) reconcile(id, database, enqueue)
             }
         }
     }
@@ -101,7 +107,10 @@ object DownloadedPlaylists {
         enqueue: suspend (String, List<SongItem>) -> Unit,
     ): Boolean {
         var success = true
-        ids().forEach { if (!reconcile(it, database, enqueue)) success = false }
+        for (id in autoDownloadIds()) {
+            if (!Settings.shared.autoDownloadPlaylistAdditions) return false
+            if (!reconcile(id, database, enqueue)) success = false
+        }
         return success
     }
 
@@ -113,7 +122,7 @@ object DownloadedPlaylists {
         try {
             val refreshed = trackedDownloadPlaylistId(id) != "LM" || SongLikeState.refreshLikesFromRemote(force = true)
             val songs = songs(id, database)
-            if (contains(id)) enqueue(id, songs)
+            if (shouldAutoDownload(id)) enqueue(id, songs)
             refreshed
         } catch (error: CancellationException) {
             throw error

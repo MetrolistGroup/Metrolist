@@ -388,6 +388,18 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                     }
                 }
             }
+            switch(
+                id = "autoDownloadPlaylistAdditions",
+                title = stringResource(Res.string.auto_download_playlist_additions),
+                description = stringResource(Res.string.auto_download_playlist_additions_desc),
+                checked = settings.autoDownloadPlaylistAdditions,
+            ) { enabled ->
+                if (host.platform == SettingsPlatform.ANDROID) {
+                    host.onSettingChanged(SettingsChangeEffect.AUTO_DOWNLOAD_PLAYLIST_ADDITIONS, enabled)
+                } else {
+                    settings.autoDownloadPlaylistAdditions = enabled
+                }
+            }
         }
         if (host.platform != SettingsPlatform.DESKTOP) {
             group("device", stringResource(Res.string.appearance_misc)) {

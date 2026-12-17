@@ -224,7 +224,7 @@ class SongDownloadManager(
             added
         }
 
-    fun isTrackingPlaylist(playlistId: String): Boolean = DownloadedPlaylists.contains(playlistId)
+    fun shouldAutoDownload(playlistId: String): Boolean = DownloadedPlaylists.shouldAutoDownload(playlistId)
 
     private fun readTrackedPlaylistIds(): Set<String> = DownloadedPlaylists.ids()
 
@@ -434,7 +434,11 @@ class SongDownloadManager(
         val added =
             synchronized(queueLock) {
                 if (trackedPlaylistId != null && trackedPlaylistId !in readTrackedPlaylistIds()) return 0
-                if (syncRevision != null && syncRevision != cancellationRevision) return 0
+                if (syncRevision != null &&
+                    (syncRevision != cancellationRevision || !Settings.shared.autoDownloadPlaylistAdditions)
+                ) {
+                    return 0
+                }
                 val retained = prepareDownloadBatch(readQueue())
                 val merged =
                     mergeDownloadQueue(retained, songs, System.currentTimeMillis(), trackedPlaylistId, syncing = syncRevision != null)
