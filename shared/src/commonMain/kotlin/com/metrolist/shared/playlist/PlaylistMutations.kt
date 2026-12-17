@@ -521,6 +521,7 @@ internal suspend fun appendPlaylistSongs(
     playlistId: String,
     songs: List<SongItem>,
     pendingAccountKey: String?,
+    setVideoIds: List<String?> = emptyList(),
 ) {
     database.withDatabaseTransaction {
         val dao = database.dao()
@@ -529,12 +530,13 @@ internal suspend fun appendPlaylistSongs(
         var position = dao.nextPlaylistPosition(entity.id)
         val count = entity.remoteSongCount ?: dao.localPlaylistSongCount(entity.id)
         dao.upsertHistorySongs(songs)
-        for (song in songs) {
+        songs.forEachIndexed { index, song ->
             dao.insert(
                 PlaylistSongMap(
                     playlistId = entity.id,
                     songId = song.id,
                     position = position++,
+                    setVideoId = setVideoIds.getOrNull(index),
                     pendingAccountKey = pendingAccountKey,
                 ),
             )
@@ -576,11 +578,15 @@ suspend fun addSongToStoredPlaylist(
                 repository.playbackReportingAccountKey(session)?.takeIf {
                     remoteId != null && !allowDuplicate && !PlaybackNetworkStateStore.current.connected
                 }
-            if (remoteId != null && pendingAccountKey == null) {
-                repository.addToPlaylistLocked(remoteId, song.id, allowDuplicate, notifyChange = false, session = session).getOrThrow()
-            }
+            val setVideoId =
+                if (remoteId != null && pendingAccountKey == null) {
+                    repository.addToPlaylistLocked(remoteId, song.id, allowDuplicate, notifyChange = false, session = session).getOrThrow()
+                } else {
+                    null
+                }
 
-            appendPlaylistSongs(database, targetLocalId, listOf(song), pendingAccountKey)
+            // Storing YouTube's item ID keeps the row complete, so no refetch replaces it with a browse page that lags the edit.
+            appendPlaylistSongs(database, targetLocalId, listOf(song), pendingAccountKey, listOf(setVideoId))
             PlaylistChanges.notifyChanged(remoteId ?: targetLocalId)
         }
     }

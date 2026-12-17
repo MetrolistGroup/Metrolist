@@ -741,7 +741,7 @@ class PlaylistViewModel(
                         } else if (remoteId != null) {
                             repositoryProvider().addToPlaylist(remoteId, song.id, allowDuplicate = allowDuplicate).getOrThrow()
                         }
-                        if (remoteId != null && _playlistId.value == playlistId) loadPlaylist(playlistId, forceRefresh = true)
+                        if (remoteId != null && _playlistId.value == playlistId) loadPlaylist(playlistId, forceRefresh = playlist == null)
                     }
                     _operationState.value =
                         PlaylistOperationState(
