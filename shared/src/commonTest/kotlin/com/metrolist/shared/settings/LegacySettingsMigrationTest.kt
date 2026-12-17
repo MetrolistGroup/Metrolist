@@ -546,6 +546,15 @@ class LegacySettingsMigrationTest {
     }
 
     @Test
+    fun freshInstallUsesVintageMiniPlayerDefault() {
+        val backing = MapSettings()
+        val settings = Settings(backing)
+
+        assertEquals(MiniPlayerType.VINTAGE, settings.miniPlayerType)
+        assertEquals(MiniPlayerType.VINTAGE, Settings(backing).miniPlayerType)
+    }
+
+    @Test
     fun preservesCurrentSensitivityAndDoesNotRetireFailedConversion() {
         val backing = MapSettings("swipeSensitivity" to 73f, "crossfadeDurationFloat" to "not-a-number")
         val settings = Settings(backing)

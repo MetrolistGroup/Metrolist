@@ -290,10 +290,15 @@ class Settings(
     }
 
     private fun migrateInitialSettings() {
+        // Capture the old explicit preference before migrateLegacySettings removes its key.
+        val hadLegacyMiniPlayerPreference = settings.hasKey("useNewMiniPlayerDesign")
         migrateLegacySettings(settings)
         migrateAnimatedArtworkCacheSettings(settings)
         if (!settings.getBoolean("legacyLookMiniPlayerAppliedV1", false)) {
-            settings.putInt("miniPlayerType", MiniPlayerType.VINTAGE.ordinal)
+            // Preserve the old app's explicit choice; only set the familiar default on fresh installs.
+            if (!hadLegacyMiniPlayerPreference) {
+                settings.putInt("miniPlayerType", MiniPlayerType.VINTAGE.ordinal)
+            }
             settings.putBoolean("legacyLookMiniPlayerAppliedV1", true)
         }
         if (!settings.getBoolean(WrappedCardV141ResetKey, false) &&
