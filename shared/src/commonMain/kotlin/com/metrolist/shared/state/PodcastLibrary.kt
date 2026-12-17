@@ -96,7 +96,7 @@ object PodcastLibrary {
         if (token.isNullOrBlank()) {
             return Result.failure(IllegalStateException("Episode played action is unavailable"))
         }
-        return repository.markEpisodePlayed(token).map {
+        return repository.markEpisodePlayed(token, episode.podcastId).map {
             val existing = database.dao().getSongById(episode.id)?.song
             val durationSeconds =
                 episode.duration?.takeIf { it > 0L }

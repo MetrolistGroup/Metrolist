@@ -246,6 +246,14 @@ fun EpisodeItem.toSongItem(podcastTitle: String? = null): SongItem =
         isUnavailable = isUnavailable,
     )
 
+/** Apply only played-state fields so a concurrent save/update is not overwritten. */
+fun EpisodeItem.withPlayedUpdate(update: EpisodeItem): EpisodeItem =
+    copy(
+        markedPlayed = update.markedPlayed,
+        playbackProgressPercent = update.playbackProgressPercent,
+        playbackPositionMs = update.playbackPositionMs,
+    )
+
 @Immutable
 @Serializable
 data class BrowseItem(
