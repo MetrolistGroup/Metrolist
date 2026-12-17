@@ -226,6 +226,7 @@ import com.metrolist.shared.ui.components.PlayerControlColors
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PlayerPrimaryControls
 import com.metrolist.shared.ui.components.PopupVisibility
+import com.metrolist.shared.ui.components.SheetCollapseBackHandler
 import com.metrolist.shared.ui.components.SleepTimerDialog
 import com.metrolist.shared.ui.components.TopRoundedSurfaceShape
 import com.metrolist.shared.ui.components.VintageAudioVideoModeSwitcher
@@ -263,7 +264,6 @@ import com.metrolist.shared.ui.components.usesAdaptiveMonochromePlayerControls
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
-import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.theme.ComponentShapes
 import com.metrolist.shared.ui.theme.LocalPlayerDarkThemeColorScheme
@@ -1067,7 +1067,13 @@ fun PlayerScreen(
         derivedStateOf { bottomSheetState.progress > 0.2f && !bottomSheetState.isDismissed }
     }
 
-    NavigationBackHandler(enabled = isPlayerBackHandlerEnabled) {
+    val backClosesPlayer =
+        !showLyricsOffsetEditor && !uiState.isLyricsExpanded && !uiState.isQueueVisible && !(isFullscreen && !uiState.isLyricsVisible)
+    SheetCollapseBackHandler(
+        state = bottomSheetState,
+        enabled = isPlayerBackHandlerEnabled,
+        collapses = backClosesPlayer,
+    ) {
         when {
             showLyricsOffsetEditor -> showLyricsOffsetEditor = false
             uiState.isLyricsExpanded -> viewModel.setLyricsExpanded(false)

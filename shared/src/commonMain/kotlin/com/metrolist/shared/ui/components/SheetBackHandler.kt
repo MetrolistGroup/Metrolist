@@ -4,6 +4,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
@@ -12,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.GraphicsLayerScope
@@ -22,6 +24,7 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.NavigationEventTransitionState
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import com.metrolist.shared.ui.navigation.rememberNavigationMotion
 import kotlinx.coroutines.launch
 
 private val SheetBackEasing = CubicBezierEasing(0.1f, 0.1f, 0f, 1f)
@@ -71,6 +74,46 @@ internal fun rememberSheetBackProgress(
         }
     }
     return progress.asState()
+}
+
+// Share of the expanded-to-collapsed distance a full back gesture pulls the sheet before release.
+private const val SHEET_COLLAPSE_BACK_TRAVEL = 1f / 3f
+
+/**
+ * Back handler that pulls [state] toward its collapsed bound while a predictive back gesture runs, previewing the
+ * same motion as dragging the sheet down. [collapses] tells whether [onBack] will collapse the sheet.
+ */
+@Composable
+internal fun SheetCollapseBackHandler(
+    state: BottomSheetState,
+    enabled: Boolean,
+    collapses: Boolean,
+    onBack: () -> Unit,
+) {
+    val back = rememberNavigationEventState(NavigationEventInfo.None)
+    val currentOnBack by rememberUpdatedState(onBack)
+    val currentCollapses by rememberUpdatedState(collapses)
+    val motionEnabled = rememberNavigationMotion().enabled
+    NavigationBackHandler(
+        state = back,
+        isBackEnabled = enabled,
+        onBackCancelled = { state.endCollapseSeek(cancelled = true) },
+        onBackCompleted = {
+            state.endCollapseSeek(cancelled = !currentCollapses)
+            currentOnBack()
+        },
+    )
+    LaunchedEffect(back, state, motionEnabled) {
+        snapshotFlow { (back.transitionState as? NavigationEventTransitionState.InProgress)?.latestEvent?.progress }
+            .collect { progress ->
+                if (progress != null && motionEnabled && (state.isSeekingCollapse || currentCollapses)) {
+                    state.seekCollapse(SheetBackEasing.transform(progress) * SHEET_COLLAPSE_BACK_TRAVEL)
+                }
+            }
+    }
+    DisposableEffect(state) {
+        onDispose { state.endCollapseSeek(cancelled = true) }
+    }
 }
 
 internal fun GraphicsLayerScope.applySheetBackTransform(
