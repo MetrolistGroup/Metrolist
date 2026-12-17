@@ -3022,4 +3022,6 @@
     <string name="remote_api_local_network_denied">Другие устройства не смогут подключиться к Metrolist без разрешения на доступ к локальной сети. Предоставьте его в системных настройках, чтобы включить этот параметр.</string>
     <string name="remote_api_revoke">Отозвать</string>
     <string name="remote_api_revoke_message">Клиент %1$s будет отключён и больше не сможет подключаться. Это действие нельзя отменить.</string>
+    <string name="auto_download_playlist_additions">Обновлять скачанные плейлисты</string>
+    <string name="auto_download_playlist_additions_desc">Автоматически скачивать новые и недостающие треки из скачанных вами плейлистов.</string>
 </resources>
