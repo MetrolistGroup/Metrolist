@@ -22,6 +22,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       value: ${{ steps.version.outputs.value }}
+      installer: ${{ steps.version.outputs.installer }}
       changed: ${{ steps.changed.outputs.value }}
     steps:
       - name: Check out repository
@@ -37,6 +38,9 @@ jobs:
           version="$(sed -n 's/^appVersion=//p' gradle.properties)"
           # Build metadata keeps nightlies equal to their base release in update checks, unlike a prerelease suffix.
           echo "value=${version%%+*}+${GITHUB_SHA:0:7}" >> "$GITHUB_OUTPUT"
+          # The Windows installer handles only stable base versions, so an alpha's nightly ships without it.
+          [[ "${version%%+*}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] && installer=true || installer=false
+          echo "installer=$installer" >> "$GITHUB_OUTPUT"
 
       - name: Skip a scheduled run when main has not moved
         id: changed
@@ -110,6 +114,19 @@ jobs:
       LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
       LYPRIO_BASE_URL: ${{ secrets.LYPRIO_BASE_URL }}
       LYPRIO_HMAC_KEY: ${{ secrets.LYPRIO_HMAC_KEY }}
+
+  # Registered Windows installs on the nightly channel update in place through this installer.
+  windows-manager:
+    needs: [version, windows]
+    if: needs.version.outputs.installer == 'true'
+    uses: ./.github/workflows/reusable-windows-manager.yml
+    permissions:
+      contents: read
+    with:
+      architectures: '["x64"]'
+      flex-scheduling: ${{ github.event_name == 'schedule' }}
+      version: ${{ needs.version.outputs.value }}
+      portable-artifact: desktop-native-windows-x64
 
   macos:
     needs: version
@@ -240,7 +257,14 @@ jobs:
 
   publish:
     name: Publish nightly prerelease
-    needs: [version, notes, android, linux, windows, macos, ios]
+    needs: [version, notes, android, linux, windows, windows-manager, macos, ios]
+    # A skipped installer is allowed only when the version job ruled it out.
+    if: >-
+      !cancelled()
+      && needs.notes.result == 'success' && needs.android.result == 'success' && needs.linux.result == 'success'
+      && needs.windows.result == 'success' && needs.macos.result == 'success' && needs.ios.result == 'success'
+      && (needs.windows-manager.result == 'success'
+        || (needs.windows-manager.result == 'skipped' && needs.version.outputs.installer == 'false'))
     runs-on: ${{ github.event_name == 'schedule' && 'blacksmith-2vcpu-ubuntu-2604;scheduling=flex' || 'blacksmith-2vcpu-ubuntu-2604' }}
     timeout-minutes: 10
     permissions:
@@ -270,6 +294,13 @@ jobs:
           name: desktop-native-windows-x64
           path: artifacts/windows
 
+      - name: Download Windows x64 installer
+        if: needs.version.outputs.installer == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: release-windows-manager
+          path: artifacts/windows-installer
+
       - name: Download macOS arm64 DMG
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
@@ -284,19 +315,24 @@ jobs:
 
       - name: Prepare nightly assets
         shell: bash
+        env:
+          INSTALLER: ${{ needs.version.outputs.installer }}
         run: |
           set -euo pipefail
           shopt -s nullglob
           apks=(artifacts/android/*.apk)
           appimages=(artifacts/linux/*.AppImage)
           zips=(artifacts/windows/*.zip)
+          installers=(artifacts/windows-installer/*.exe)
           dmgs=(artifacts/macos/*.dmg)
           ipas=(artifacts/ios/*.ipa)
-          [[ ${#apks[@]} -eq 1 && ${#appimages[@]} -eq 1 && ${#zips[@]} -eq 1 && ${#dmgs[@]} -eq 1 && ${#ipas[@]} -eq 1 ]] || {
-            echo "Expected one signed APK, one native AppImage, one native portable ZIP, one macOS DMG and one iOS IPA" >&2
+          expected_installers=0
+          [[ "$INSTALLER" != true ]] || expected_installers=1
+          [[ ${#apks[@]} -eq 1 && ${#appimages[@]} -eq 1 && ${#zips[@]} -eq 1 && ${#installers[@]} -eq $expected_installers && ${#dmgs[@]} -eq 1 && ${#ipas[@]} -eq 1 ]] || {
+            echo "Expected one signed APK, one native AppImage, one native portable ZIP, $expected_installers Windows installer, one macOS DMG and one iOS IPA" >&2
             exit 1
           }
-          for file in "${apks[0]}" "${appimages[0]}" "${zips[0]}" "${dmgs[0]}" "${ipas[0]}"; do
+          for file in "${apks[0]}" "${appimages[0]}" "${zips[0]}" "${installers[@]}" "${dmgs[0]}" "${ipas[0]}"; do
             test -s "$file" || { echo "Empty nightly asset: $file" >&2; exit 1; }
           done
           # Fixed names, so latest-nightly download links never change; the release notes carry the version.
@@ -304,6 +340,7 @@ jobs:
           cp "${apks[0]}" nightly-assets/Metrolist.apk
           cp "${appimages[0]}" nightly-assets/Metrolist-Desktop-linux-x64.AppImage
           cp "${zips[0]}" nightly-assets/Metrolist-Desktop-windows.zip
+          [[ "$INSTALLER" != true ]] || cp "${installers[0]}" nightly-assets/Metrolist-Installer-windows-x64.exe
           cp "${dmgs[0]}" nightly-assets/Metrolist-Desktop-macos-arm64.dmg
           cp "${ipas[0]}" nightly-assets/Metrolist.ipa
 

@@ -202,7 +202,10 @@ object DesktopCrashRecovery {
                                 update.isEnabled = false
                                 Thread({
                                     val installed =
-                                        release.inApp && runBlocking { DesktopUpdateManager.downloadAndLaunch(release.version).isSuccess }
+                                        release.inApp &&
+                                            runBlocking {
+                                                DesktopUpdateManager.downloadAndLaunch(release.tag, release.installerDigest).isSuccess
+                                            }
                                     if (installed) exitProcess(0)
                                     openUrl(release.url)
                                     EventQueue.invokeLater { update.isEnabled = true }

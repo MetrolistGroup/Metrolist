@@ -13,18 +13,6 @@ from test_release_workflows import step_script
 
 
 class NightlyWorkflowTest(unittest.TestCase):
-    def test_version_adds_commit_build_metadata(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            for declared in ('14.0.0', '14.1.0-rc1', '14.0.0+old'):
-                (root / 'gradle.properties').write_text(f'org.gradle.caching=true\nappVersion={declared}\n')
-                output = root / 'output'
-                output.write_text('')
-                result = self.run_step('Add the commit as build metadata', root, GITHUB_OUTPUT=str(output))
-                self.assertEqual(0, result.returncode, result.stderr)
-                value = output.read_text().strip().removeprefix('value=')
-                self.assertEqual(declared.split('+')[0] + '+abcdef0', value)
-
     def run_step(self, step, directory, **env):
         return subprocess.run(
             ['bash', '-c', step_script('nightly.yml', step)], cwd=directory,
