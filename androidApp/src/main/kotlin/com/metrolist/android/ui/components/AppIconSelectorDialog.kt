@@ -62,8 +62,6 @@ import com.metrolist.android.utils.AppIcon
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.appearance_app_icon
 import com.metrolist.shared.generated.resources.appearance_app_icon_credit
-import com.metrolist.shared.generated.resources.app_icon_rainbow_aurora
-import com.metrolist.shared.generated.resources.app_icon_rainbow_spectrum
 import com.metrolist.shared.generated.resources.apply
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.ui.components.Dialog
@@ -90,7 +88,7 @@ fun AppIconSelectorDialog(
                 )
             AppIcon.entries.filterNot {
                 restricted &&
-                    (it.labelRes == Res.string.app_icon_rainbow_aurora || it.labelRes == Res.string.app_icon_rainbow_spectrum)
+                    (it == AppIcon.PRIDE_SPECIAL || it == AppIcon.PRIDE_SPECTRUM)
             }
         }
     var selectedIcon by remember(currentIcon) {

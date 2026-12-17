@@ -111,9 +111,9 @@ actual fun rememberIosAppIconActions(onError: () -> Unit): IosAppIconActions {
             ) { IosAppIconSelection.sync() }
         onDispose { NSNotificationCenter.defaultCenter.removeObserver(observer) }
     }
+    val restricted = supported && isArabRegion(systemCountryCode())
     val choices =
         if (supported) {
-            val restricted = isArabRegion(systemCountryCode())
             val visible =
                 IosAppIcon.entries.filterNot {
                     restricted && (it == IosAppIcon.PRIDE_SPECIAL || it == IosAppIcon.PRIDE_SPECTRUM)
@@ -122,5 +122,11 @@ actual fun rememberIosAppIconActions(onError: () -> Unit): IosAppIconActions {
         } else {
             emptyList()
         }
-    return IosAppIconActions(choices) { IosAppIconSelection.select(it) { latestError.value() } }
+    val selectedIconLabel =
+        IosAppIcon.entries
+            .firstOrNull { it.name == Settings.shared.appIcon }
+            ?.takeUnless {
+                restricted && (it == IosAppIcon.PRIDE_SPECIAL || it == IosAppIcon.PRIDE_SPECTRUM)
+            }?.let { stringResource(it.label) }
+    return IosAppIconActions(choices, selectedIconLabel) { IosAppIconSelection.select(it) { latestError.value() } }
 }

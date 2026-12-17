@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 
 class IosAppIconActions(
     val choices: List<SettingsChoice>,
+    val selectedIconLabel: String?,
     val select: (String) -> Unit,
 )
 
