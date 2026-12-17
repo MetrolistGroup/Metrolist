@@ -22,6 +22,9 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import platform.Foundation.NSNotificationCenter
+import platform.Foundation.NSOperationQueue
+import platform.UIKit.UIApplicationWillTerminateNotification
 import kotlin.math.abs
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
@@ -125,28 +128,45 @@ object IosNowPlayingWidget {
         job =
             scope.launch {
                 var written: WidgetSnapshot? = null
-                combine(
-                    combine(
-                        controller.presentationState,
-                        controller.guestLockedFlow,
-                        SongMetadataState.revision,
-                        combine(player.playbackCommands, player.automaticSeeks) { command, autoSeek -> command to autoSeek },
-                        combine(
-                            player.currentPosition.map { it > 3_000L }.distinctUntilChanged(),
-                            snapshotFlow { Settings.shared.autoLoadMore to Settings.shared.disableLoadMoreWhenRepeatAll },
-                        ) { canRestart, autoLoad -> canRestart to autoLoad },
-                    ) { presentation, _, _, _, _ -> presentation },
-                    artworkWithPalette,
-                    SongLikeState.likedSongIdsForDisplay,
-                ) { presentation, (art, palette), likedIds ->
-                    presentation.toSnapshot(controller, art, palette, likedIds)
-                }.collect { snapshot ->
-                    if (written?.let(snapshot::matches) != true) {
-                        IosWidgets.write(SNAPSHOT_KEY, Json.encodeToString(snapshot))
-                        // Older artwork goes only once no stored snapshot points at it.
-                        snapshot.artwork?.let { IosWidgets.pruneImages(ARTWORK_PREFIX, setOf(it)) }
-                        written = snapshot
+                // Local playback ends with the app, but the widget would keep advancing the stored track until its end.
+                // A cast receiver or a followed Device Connect host keeps playing.
+                val center = NSNotificationCenter.defaultCenter
+                val terminationObserver =
+                    center.addObserverForName(UIApplicationWillTerminateNotification, null, NSOperationQueue.mainQueue) {
+                        if (controller.castOwnsPlayback || controller.isFollowingDeviceConnect.value) {
+                            return@addObserverForName
+                        }
+                        written?.stopped(controller.currentPositionMs())?.let { paused ->
+                            IosWidgets.write(SNAPSHOT_KEY, Json.encodeToString(paused))
+                            written = paused
+                        }
                     }
+                try {
+                    combine(
+                        combine(
+                            controller.presentationState,
+                            controller.guestLockedFlow,
+                            SongMetadataState.revision,
+                            combine(player.playbackCommands, player.automaticSeeks) { command, autoSeek -> command to autoSeek },
+                            combine(
+                                player.currentPosition.map { it > 3_000L }.distinctUntilChanged(),
+                                snapshotFlow { Settings.shared.autoLoadMore to Settings.shared.disableLoadMoreWhenRepeatAll },
+                            ) { canRestart, autoLoad -> canRestart to autoLoad },
+                        ) { presentation, _, _, _, _ -> presentation },
+                        artworkWithPalette,
+                        SongLikeState.likedSongIdsForDisplay,
+                    ) { presentation, (art, palette), likedIds ->
+                        presentation.toSnapshot(controller, art, palette, likedIds)
+                    }.collect { snapshot ->
+                        if (written?.let(snapshot::matches) != true) {
+                            IosWidgets.write(SNAPSHOT_KEY, Json.encodeToString(snapshot))
+                            // Older artwork goes only once no stored snapshot points at it.
+                            snapshot.artwork?.let { IosWidgets.pruneImages(ARTWORK_PREFIX, setOf(it)) }
+                            written = snapshot
+                        }
+                    }
+                } finally {
+                    center.removeObserver(terminationObserver)
                 }
             }
     }
@@ -165,6 +185,15 @@ private fun WidgetSnapshot.matches(previous: WidgetSnapshot): Boolean {
     val expectedMs = previous.positionMs + ((updatedAtMs - previous.updatedAtMs) * previous.rate).toLong()
     return abs(positionMs - expectedMs) <= SEEK_TOLERANCE_MS
 }
+
+/** This snapshot paused at [positionMs], or null when it already shows no playback. */
+private fun WidgetSnapshot.stopped(positionMs: Long): WidgetSnapshot? =
+    takeIf { isPlaying || rate > 0f }?.copy(
+        isPlaying = false,
+        positionMs = positionMs.coerceAtLeast(0L),
+        rate = 0f,
+        updatedAtMs = Clock.System.now().toEpochMilliseconds(),
+    )
 
 private fun PlaybackUiState.toSnapshot(
     controller: IosPlaybackController,

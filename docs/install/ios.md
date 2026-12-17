@@ -2,7 +2,7 @@
 
 ## Requirements and download
 
-Use iOS or iPadOS 17 or later. Get `Metrolist.ipa` through [the project channels](README.md#get-the-package) and [verify its checksum](README.md#verify-a-download). The workflow produces an unsigned IPA; sign it for your device before installation.
+Use iOS or iPadOS 17 or later. Get `Metrolist.ipa` through [the project channels](README.md#get-the-package) and [verify its checksum](README.md#verify-a-download). The workflow signs the IPA ad hoc so sideloading tools keep its entitlements. Sign it for your device before installation.
 
 ## Sideloading
 

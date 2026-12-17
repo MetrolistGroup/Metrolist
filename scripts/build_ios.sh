@@ -102,7 +102,48 @@ if [[ "$mode" == "ipa" ]]; then
   lipo "$executable" -verify_arch arm64
   xcrun vtool -show-build "$executable" | grep -Eq 'platform[[:space:]]+IOS$'
 
-  echo "Step 2: Creating unsigned IPA package in dist/..."
+  echo "Step 2: Signing the app ad hoc with its entitlements..."
+  # Sideloading tools re-sign with only the entitlements the binaries declare. Unsigned, the app and its widget get no
+  # shared app group and the widget never sees playback.
+  build_settings="$build_dir/build-settings.json"
+  entitlements_dir="$build_dir/entitlements"
+  rm -rf "$entitlements_dir"
+  mkdir -p "$entitlements_dir"
+  xcodebuild -showBuildSettings -json \
+    -project "$project_path" \
+    -alltargets \
+    -configuration "$configuration" \
+    -sdk iphoneos > "$build_settings"
+
+  sign_bundle() {
+    local bundle="$1"
+    local identifier entitlements
+    identifier="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$bundle/Info.plist")"
+    entitlements="$entitlements_dir/$identifier.plist"
+    python3 "$root_dir/scripts/ios_entitlements.py" resolve "$build_settings" "$bundle" "$identifier" "$entitlements"
+    if [[ ! -f "$entitlements" ]]; then
+      echo "Error: $identifier has no CODE_SIGN_ENTITLEMENTS, so it cannot share the app group." >&2
+      exit 1
+    fi
+    codesign --force --sign - --timestamp=none --generate-entitlement-der --entitlements "$entitlements" "$bundle"
+    python3 "$root_dir/scripts/ios_entitlements.py" check "$bundle" "$entitlements"
+  }
+
+  # Deepest first, because a bundle's signature seals the code nested in it.
+  while IFS= read -r nested; do
+    if [[ "$nested" == *.appex ]]; then
+      sign_bundle "$nested"
+    else
+      codesign --force --sign - --timestamp=none "$nested"
+    fi
+  done < <(
+    find "$app_bundle" -mindepth 1 \( -name '*.appex' -o -name '*.framework' -o -name '*.dylib' \) -print |
+      awk -F/ '{ print NF "\t" $0 }' | sort -rn | cut -f2-
+  )
+  sign_bundle "$app_bundle"
+  codesign --verify --deep --strict "$app_bundle"
+
+  echo "Step 3: Creating IPA package in dist/..."
   payload_dir="$build_dir/Payload"
   rm -rf "$payload_dir" "$dist_dir/Metrolist.ipa"
   mkdir -p "$payload_dir"
