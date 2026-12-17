@@ -56,7 +56,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: MetrolistGroup/MetrolistManager
-          ref: b361bb9434a6d5b5d512c3d3fdd212fc0af48109
+          ref: eccb985f421d8c84666a615762042ddda596be37
           path: manager-source
           persist-credentials: false
 
