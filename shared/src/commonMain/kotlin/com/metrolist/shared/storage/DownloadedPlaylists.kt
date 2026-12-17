@@ -47,6 +47,7 @@ fun trackedDownloadPlaylistId(id: String): String? =
 
 object DownloadedPlaylists {
     private val lock = SynchronizedObject()
+    private val subscriptions = mutableMapOf<String, Any>()
 
     fun ids(): Set<String> =
         synchronized(lock) {
@@ -68,7 +69,18 @@ object DownloadedPlaylists {
 
     fun stop(id: String) {
         val normalized = trackedDownloadPlaylistId(id) ?: return
-        synchronized(lock) { Settings.shared.keepDownloadedPlaylistsJson = Json.encodeToString(ids() - normalized) }
+        synchronized(lock) {
+            Settings.shared.keepDownloadedPlaylistsJson = Json.encodeToString(ids() - normalized)
+            subscriptions.remove(normalized)
+        }
+    }
+
+    private fun initialDownloadBatch(enqueue: PlaylistDownloadBatch): PlaylistDownloadBatch {
+        // Stopping and downloading the same playlist again must not revive its earlier refresh.
+        val original = synchronized(lock) { ids().associateWith { subscriptions.getOrPut(it) { Any() } } }
+        return { id, songs ->
+            if (synchronized(lock) { id !in original || subscriptions[id] === original[id] }) enqueue(id, songs)
+        }
     }
 
     suspend fun songs(
@@ -95,8 +107,7 @@ object DownloadedPlaylists {
     fun observe(
         scope: CoroutineScope,
         database: MusicDatabase,
-        enqueue: PlaylistDownloadBatch,
-        beginBatch: () -> PlaylistDownloadBatch = { enqueue },
+        beginBatch: suspend () -> PlaylistDownloadBatch,
     ) {
         scope.launch {
             // Each platform schedules its own startup sync. Refresh on later enablement before reading cached membership.
@@ -107,12 +118,12 @@ object DownloadedPlaylists {
                     return@collectLatest
                 }
                 // The refresh and first stored membership belong to the same cancellable request.
-                val initialBatch = beginBatch()
+                val initialBatch = initialDownloadBatch(beginBatch())
                 if (refreshOnEnable) {
                     PlaybackNetworkStateStore.state.first { it.connected }
                     sync(database, initialBatch)
                 }
-                observeDownloadedPlaylists(snapshotFlow { ids() }, { membership(database, it) }, enqueue, initialBatch)
+                observeDownloadedPlaylists(snapshotFlow { ids() }, { membership(database, it) }, beginBatch, initialBatch)
             }
         }
         scope.launch {
@@ -182,13 +193,13 @@ object DownloadedPlaylists {
 internal suspend fun observeDownloadedPlaylists(
     ids: Flow<Set<String>>,
     membership: (String) -> Flow<List<SongItem>>,
-    enqueue: PlaylistDownloadBatch,
+    beginBatch: suspend () -> PlaylistDownloadBatch,
     initialBatch: PlaylistDownloadBatch,
 ) {
     coroutineScope {
         // Stopping one playlist must not replay the initial download for every other playlist.
         val observers = mutableMapOf<String, Job>()
-        var firstBatch = initialBatch
+        var firstBatch: PlaylistDownloadBatch? = initialBatch
         ids.collect { tracked ->
             (observers.keys - tracked).forEach { observers.remove(it)?.cancelAndJoin() }
             (tracked - observers.keys).forEach { id ->
@@ -200,8 +211,8 @@ internal suspend fun observeDownloadedPlaylists(
                             .distinctUntilChanged { old, new -> old.map(SongItem::id) == new.map(SongItem::id) }
                             .collect { songs ->
                                 try {
-                                    val batch = nextBatch
-                                    nextBatch = enqueue
+                                    val batch = nextBatch ?: beginBatch()
+                                    nextBatch = null
                                     batch(id, songs)
                                 } catch (error: CancellationException) {
                                     throw error
@@ -211,7 +222,7 @@ internal suspend fun observeDownloadedPlaylists(
                             }
                     }
             }
-            firstBatch = enqueue
+            firstBatch = null
         }
     }
 }

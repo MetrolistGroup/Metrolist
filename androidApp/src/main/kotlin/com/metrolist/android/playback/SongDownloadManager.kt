@@ -126,7 +126,7 @@ class SongDownloadManager(
         workerScope.launch {
             queueRestored.await()
             synchronized(queueLock) {
-                cancellationRevision++
+                // Automatic batches skip this song's CANCELLED entry. Only Cancel all invalidates the batch.
                 writeQueue(cancelDownloadQueue(readQueue(), song))
                 activeDownloads[song.id]?.control?.cancel()
             }
@@ -177,12 +177,7 @@ class SongDownloadManager(
     ): Int = enqueueMissingTracked(songs, playlistId, synchronized(queueLock) { cancellationRevision })
 
     fun observeTrackedPlaylists(scope: CoroutineScope) {
-        DownloadedPlaylists.observe(
-            scope,
-            database,
-            enqueue = { id, songs -> downloadMissing(songs, id) },
-            beginBatch = ::beginPlaylistDownloadBatch,
-        )
+        DownloadedPlaylists.observe(scope, database) { beginPlaylistDownloadBatch() }
     }
 
     fun trackPlaylist(playlistId: String) = synchronized(queueLock) { DownloadedPlaylists.track(playlistId) }

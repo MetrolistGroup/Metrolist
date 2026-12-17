@@ -203,11 +203,7 @@ class IosAudioDownloadManager(
                         if (!enabled || limit == 0) playbackCache.invalidate()
                     }
                 }
-                DownloadedPlaylists.observe(
-                    managerScope,
-                    database,
-                    enqueue = { id, songs -> enqueueAll(songs, preserveBlockedRequests = true, trackedPlaylistId = id) },
-                )
+                DownloadedPlaylists.observe(managerScope, database, ::beginPlaylistDownloadBatch)
                 managerScope.launch(Dispatchers.IO) {
                     delay(STARTUP_MAINTENANCE_DELAY_MS)
                     runCatching { reconcileStorage() }.onFailure { error ->
@@ -253,10 +249,13 @@ class IosAudioDownloadManager(
 
     fun stopTrackingPlaylist(playlistId: String) = DownloadedPlaylists.stop(playlistId)
 
+    private suspend fun beginPlaylistDownloadBatch(): PlaylistDownloadBatch {
+        val generation = queueMutex.withLock { enqueueGeneration }
+        return { id, songs -> enqueueAll(songs, preserveBlockedRequests = true, trackedPlaylistId = id, batchGeneration = generation) }
+    }
+
     suspend fun syncTrackedPlaylists() {
-        DownloadedPlaylists.sync(database) { id, songs ->
-            enqueueAll(songs, preserveBlockedRequests = true, trackedPlaylistId = id)
-        }
+        DownloadedPlaylists.sync(database, beginPlaylistDownloadBatch())
     }
 
     suspend fun pauseAll() {
@@ -583,10 +582,11 @@ class IosAudioDownloadManager(
         songs: List<SongItem>,
         preserveBlockedRequests: Boolean = false,
         trackedPlaylistId: String? = null,
+        batchGeneration: Long? = null,
     ): Int {
         ready.await()
         val candidates = songs.filter { !it.isLocal && it.id.isNotBlank() }.distinctBy(SongItem::id)
-        val (generation, observed) = queueMutex.withLock { enqueueGeneration to downloadQueue.snapshot() }
+        val (generation, observed) = queueMutex.withLock { (batchGeneration ?: enqueueGeneration) to downloadQueue.snapshot() }
         val candidateIds = candidates.mapTo(mutableSetOf(), SongItem::id)
         val downloaded =
             withContext(Dispatchers.IO) {
