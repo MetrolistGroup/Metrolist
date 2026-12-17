@@ -2927,4 +2927,10 @@
     <string name="app_icon_neural_synth">Sintesi neurale</string>
     <string name="app_icon_rainbow_aurora">Aurora arcobaleno</string>
     <string name="app_icon_rainbow_spectrum">Spettro arcobaleno</string>
+    <string name="edit_history_entry">Modifica voce della cronologia</string>
+    <string name="remove_from_history">Rimuovi dalla cronologia</string>
+    <string name="artist_list_separator">,</string>
+    <string name="backup_share_title">Condividi backup</string>
+    <string name="backup_share_desc">Crea un backup e invialo su un'altra app</string>
+    <string name="podcast_seek_on_skip">Avanzamento rapido podcast al salto</string>
 </resources>
