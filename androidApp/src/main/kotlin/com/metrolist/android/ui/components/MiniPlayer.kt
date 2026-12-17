@@ -640,7 +640,8 @@ internal fun MiniPlayerCard(
     val previousLabel = stringResource(Res.string.previous)
     val nextLabel = stringResource(Res.string.next)
     val isTv = LocalIsTv.current
-    val artworkUrl = currentSong.previewThumbnailUrl
+    val miniPlayerType = Settings.shared.miniPlayerType
+    val artworkUrl = currentSong.previewThumbnailUrl.takeIf { miniPlayerType != MiniPlayerType.VINTAGE }
     val useBlurMiniPlayer =
         Settings.shared.miniPlayerBackgroundStyle == "BLURRED_ARTWORK" && artworkUrl != null
     val useGradientMiniPlayer =
@@ -671,7 +672,6 @@ internal fun MiniPlayerCard(
     val isFocused by interactionSource.collectIsFocusedAsState()
     val isPressed by interactionSource.collectIsPressedAsState()
 
-    val miniPlayerType = Settings.shared.miniPlayerType
     val isModern = miniPlayerType == MiniPlayerType.MODERN && !useDesktopLayout
 
     val animatedScale =
@@ -687,7 +687,7 @@ internal fun MiniPlayerCard(
         } else if (isModern) {
             modernMiniPlayerHeight(LocalDensity.current) / 2
         } else {
-            16.dp
+            MiniPlayerHeight / 2
         }
 
     PlayerSheetSurface(
@@ -847,6 +847,8 @@ internal fun MiniPlayerCard(
                 buttonBorderColor = buttonBorderColor,
                 miniPlayerType = miniPlayerType,
                 onTogglePlayPause = onTogglePlayPause,
+                canSkipPrevious = canSkipPrevious,
+                onSkipPrevious = onSkipPrevious,
                 canSkipNext = canSkipNext,
                 onSkipNext = onSkipNext,
                 isListenTogetherGuest = isListenTogetherGuest,
@@ -930,6 +932,8 @@ private fun MiniPlayerContent(
     buttonBorderColor: Color,
     miniPlayerType: MiniPlayerType,
     onTogglePlayPause: () -> Unit,
+    canSkipPrevious: Boolean,
+    onSkipPrevious: () -> Unit,
     canSkipNext: Boolean,
     onSkipNext: () -> Unit,
     isListenTogetherGuest: Boolean,
@@ -1031,6 +1035,8 @@ private fun MiniPlayerContent(
             contentColor = contentColor,
             secondaryContentColor = secondaryContentColor,
             onTogglePlayPause = onTogglePlayPause,
+            canSkipPrevious = canSkipPrevious,
+            onSkipPrevious = onSkipPrevious,
             canSkipNext = canSkipNext,
             onSkipNext = onSkipNext,
             isListenTogetherGuest = isListenTogetherGuest,
@@ -1163,6 +1169,8 @@ private fun VintageMiniPlayerContent(
     contentColor: Color,
     secondaryContentColor: Color,
     onTogglePlayPause: () -> Unit,
+    canSkipPrevious: Boolean,
+    onSkipPrevious: () -> Unit,
     canSkipNext: Boolean,
     onSkipNext: () -> Unit,
     isListenTogetherGuest: Boolean,
@@ -1177,35 +1185,6 @@ private fun VintageMiniPlayerContent(
                 .fillMaxSize()
                 .padding(horizontal = 10.dp),
     ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier =
-                Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(8.dp)),
-        ) {
-            if (showVideo) {
-                MusicVideoSurface(
-                    player = videoPlayer,
-                    artworkUrl = artworkUrl,
-                    modifier = Modifier.fillMaxSize(),
-                    cornerRadius = 8.dp,
-                    fillContainer = true,
-                )
-            } else {
-                CrossfadeArtwork(
-                    currentUrl = artworkUrl,
-                    nextUrl = nextArtworkUrl,
-                    progress = artworkCrossfadeProgress,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.width(12.dp))
-
         Column(
             modifier = Modifier.weight(1f).then(metadataModifier),
             verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
@@ -1237,59 +1216,72 @@ private fun VintageMiniPlayerContent(
             )
         }
 
-        IconButton(
-            onClick = onTogglePlayPause,
-            modifier = Modifier.testTag("mini_player_play").tvFocusHighlight(CircleShape, scale = 1f),
-            shapes = IconButtonDefaults.shapes(),
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            if (isPlaybackLoading) {
-                val loadingText = stringResource(Res.string.loading)
-                LoadingIndicator(
-                    modifier = Modifier.size(32.dp).semantics { contentDescription = loadingText },
-                    color = contentColor,
-                )
-            } else {
+            IconButton(
+                onClick = onSkipPrevious,
+                enabled = canSkipPrevious,
+                modifier = Modifier.testTag("mini_player_skip_previous").tvFocusHighlight(CircleShape, scale = 1f),
+                shapes = IconButtonDefaults.shapes(),
+            ) {
                 Icon(
-                    imageVector =
-                        when {
-                            isListenTogetherGuest && isMuted -> MetrolistIcons.AutoMirrored.Filled.VolumeOff
-                            isListenTogetherGuest -> MetrolistIcons.AutoMirrored.Filled.VolumeUp
-                            isPlaying -> MetrolistIcons.Rounded.Pause
-                            else -> MetrolistIcons.Rounded.PlayArrow
-                        },
-                    contentDescription =
-                        stringResource(
-                            when {
-                                isListenTogetherGuest && isMuted -> Res.string.unmute
-                                isListenTogetherGuest -> Res.string.mute
-                                isPlaying -> Res.string.pause
-                                else -> Res.string.play
-                            },
-                        ),
-                    modifier = Modifier.size(28.dp),
+                    imageVector = MetrolistIcons.Rounded.SkipPrevious,
+                    contentDescription = stringResource(Res.string.previous),
+                    modifier = Modifier.size(26.dp),
                     tint = contentColor,
                 )
             }
-        }
 
-        Spacer(modifier = Modifier.width(8.dp))
+            IconButton(
+                onClick = onTogglePlayPause,
+                modifier = Modifier.testTag("mini_player_play").tvFocusHighlight(CircleShape, scale = 1f),
+                shapes = IconButtonDefaults.shapes(),
+            ) {
+                if (isPlaybackLoading) {
+                    val loadingText = stringResource(Res.string.loading)
+                    LoadingIndicator(
+                        modifier = Modifier.size(28.dp).semantics { contentDescription = loadingText },
+                        color = contentColor,
+                    )
+                } else {
+                    Icon(
+                        imageVector =
+                            when {
+                                isListenTogetherGuest && isMuted -> MetrolistIcons.AutoMirrored.Filled.VolumeOff
+                                isListenTogetherGuest -> MetrolistIcons.AutoMirrored.Filled.VolumeUp
+                                isPlaying -> MetrolistIcons.Rounded.Pause
+                                else -> MetrolistIcons.Rounded.PlayArrow
+                            },
+                        contentDescription =
+                            stringResource(
+                                when {
+                                    isListenTogetherGuest && isMuted -> Res.string.unmute
+                                    isListenTogetherGuest -> Res.string.mute
+                                    isPlaying -> Res.string.pause
+                                    else -> Res.string.play
+                                },
+                            ),
+                        modifier = Modifier.size(28.dp),
+                        tint = contentColor,
+                    )
+                }
+            }
 
-        IconButton(
-            onClick = onSkipNext,
-            enabled = canSkipNext,
-            colors =
-                IconButtonDefaults.iconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                ),
-            modifier = Modifier.testTag("mini_player_skip_next").tvFocusHighlight(CircleShape, scale = 1f),
-            shapes = IconButtonDefaults.shapes(),
-        ) {
-            Icon(
-                imageVector = MetrolistIcons.Rounded.SkipNext,
-                contentDescription = stringResource(Res.string.next),
-                modifier = Modifier.size(28.dp),
-            )
+            IconButton(
+                onClick = onSkipNext,
+                enabled = canSkipNext,
+                modifier = Modifier.testTag("mini_player_skip_next").tvFocusHighlight(CircleShape, scale = 1f),
+                shapes = IconButtonDefaults.shapes(),
+            ) {
+                Icon(
+                    imageVector = MetrolistIcons.Rounded.SkipNext,
+                    contentDescription = stringResource(Res.string.next),
+                    modifier = Modifier.size(26.dp),
+                    tint = contentColor,
+                )
+            }
         }
     }
 }
