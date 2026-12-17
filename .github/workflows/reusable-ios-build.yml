@@ -66,7 +66,7 @@ jobs:
   build-ios:
     name: Validate iOS
     if: inputs.run-verification
-    runs-on: ${{ inputs.flex-scheduling && 'blacksmith-6vcpu-macos-latest;scheduling=flex' || 'blacksmith-6vcpu-macos-latest' }}
+    runs-on: ${{ inputs.flex-scheduling && 'blacksmith-6vcpu-macos-27;scheduling=flex' || 'blacksmith-6vcpu-macos-27' }}
     timeout-minutes: 45
     env:
       LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
@@ -168,7 +168,7 @@ jobs:
   package-ios:
     name: Package iOS IPA
     if: inputs.build-ipa || inputs.upload-artifact || inputs.staging-release-tag != ''
-    runs-on: ${{ inputs.flex-scheduling && 'blacksmith-6vcpu-macos-latest;scheduling=flex' || 'blacksmith-6vcpu-macos-latest' }}
+    runs-on: ${{ inputs.flex-scheduling && 'blacksmith-6vcpu-macos-27;scheduling=flex' || 'blacksmith-6vcpu-macos-27' }}
     timeout-minutes: 45
     env:
       LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}

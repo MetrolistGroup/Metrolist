@@ -49,7 +49,7 @@ The second command runs desktop checks but not shared tests. Linux login needs s
 
 ### iOS
 
-Use macOS with Xcode, its command-line tools and an installed iOS Simulator runtime. Boot a simulator before using `--run`.
+Use macOS with Xcode 27.1 or later, its command-line tools and an installed iOS Simulator runtime. The Swift host reads iPhone Duo reserved regions and bar placement, which need the iOS 27.1 SDK, and apps built with older SDKs do not extend under the iPhone Duo status bar. Boot a simulator before using `--run`.
 
 ```bash
 ./scripts/build_ios.sh --sim --run
