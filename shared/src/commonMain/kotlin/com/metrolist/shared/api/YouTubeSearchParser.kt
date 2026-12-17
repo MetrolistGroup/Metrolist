@@ -4,6 +4,7 @@ import com.metrolist.shared.api.YouTubeResponseParser.findFirstObject
 import com.metrolist.shared.api.YouTubeResponseParser.parseItem
 import com.metrolist.shared.model.YTItem
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -67,67 +68,73 @@ internal object YouTubeSearchParser {
     }
 
     internal fun parseSearchResponse(response: JsonObject): List<YTItem> {
-        val items = mutableListOf<YTItem>()
-        val contents =
-            response["contents"]
-                ?.jsonObject
+        val contents = response["contents"]?.jsonObject
+        val tabs =
+            contents
                 ?.get("tabbedSearchResultsRenderer")
                 ?.jsonObject
                 ?.get("tabs")
                 ?.jsonArray
-                ?.getOrNull(0)
+        val selectedTab =
+            tabs
+                ?.firstOrNull { tab ->
+                    tab.jsonObject["tabRenderer"]
+                        ?.jsonObject
+                        ?.get("selected")
+                        ?.jsonPrimitive
+                        ?.contentOrNull == "true"
+                } ?: tabs?.firstOrNull()
+        val root =
+            selectedTab
                 ?.jsonObject
                 ?.get("tabRenderer")
                 ?.jsonObject
                 ?.get("content")
-                ?.jsonObject
-                ?.get("sectionListRenderer")
-                ?.jsonObject
-                ?.get("contents")
-                ?.jsonArray
+                ?: contents?.get("sectionListRenderer")
                 ?: response["contents"]
-                    ?.jsonObject
-                    ?.get("sectionListRenderer")
-                    ?.jsonObject
-                    ?.get("contents")
-                    ?.jsonArray
+                ?: return emptyList()
 
-        contents?.forEach { section ->
-            val sectionObj = section.jsonObject
+        val items = mutableListOf<YTItem>()
+        val seenIds = mutableSetOf<String>()
 
-            val cardShelf = sectionObj["musicCardShelfRenderer"]?.jsonObject
-            if (cardShelf != null) {
-                val cardItem = parseCardShelfItem(cardShelf)
-                if (cardItem != null) items.add(cardItem)
+        fun add(item: YTItem?) {
+            if (item != null && seenIds.add(item.id)) items += item
+        }
 
-                cardShelf["contents"]?.jsonArray?.forEach { item ->
-                    val ytItem = parseItem(item.jsonObject)
-                    if (ytItem != null) items.add(ytItem)
+        fun visit(element: JsonElement) {
+            when (element) {
+                is JsonObject -> {
+                    val cardShelf = element["musicCardShelfRenderer"]?.jsonObject
+                    if (cardShelf != null) {
+                        add(parseCardShelfItem(cardShelf))
+                    } else {
+                        val hasItemRenderer =
+                            listOf(
+                                "musicResponsiveListItemRenderer",
+                                "musicTwoRowItemRenderer",
+                                "musicNavigationButtonRenderer",
+                                "musicMultiRowListItemRenderer",
+                                "musicCategoryListItemRenderer",
+                            ).any(element::containsKey)
+                        if (hasItemRenderer ||
+                            element.containsKey("flexColumns") ||
+                            element.containsKey("playlistItemData")
+                        ) {
+                            add(parseItem(element))
+                        }
+                    }
+                    element.values.forEach(::visit)
                 }
-                return@forEach
-            }
 
-            val shelf = sectionObj["musicShelfRenderer"]?.jsonObject
-            if (shelf != null) {
-                shelf["contents"]?.jsonArray?.forEach { item ->
-                    val ytItem = parseItem(item.jsonObject)
-                    if (ytItem != null) items.add(ytItem)
-                }
-            } else {
-                val itemSection = sectionObj["itemSectionRenderer"]?.jsonObject
-                itemSection?.get("contents")?.jsonArray?.forEach { item ->
-                    val itemObj = item.jsonObject
-                    val ytItem =
-                        parseItem(
-                            itemObj["musicResponsiveListItemRenderer"]?.jsonObject
-                                ?: itemObj["musicTwoRowItemRenderer"]?.jsonObject
-                                ?: itemObj["musicNavigationButtonRenderer"]?.jsonObject
-                                ?: itemObj,
-                        )
-                    if (ytItem != null) items.add(ytItem)
-                }
+                is JsonArray -> element.forEach(::visit)
+                else -> Unit
             }
         }
+
+        // Traverse the selected search tab rather than assuming results only live in
+        // musicShelfRenderer or itemSectionRenderer. YouTube Music also nests artist
+        // rows in carousel, playlist, multi-row, and card-shelf renderers.
+        visit(root)
         return items
     }
 }

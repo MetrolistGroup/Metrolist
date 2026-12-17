@@ -267,6 +267,16 @@ internal class YouTubeSearchOperations(
                     mergeSummary(blockSnapshot, summaries, label, items)
                 }
 
+                // Preserve the shelf-based layout, but recover valid result renderers that
+                // appear inside carousel, playlist, multi-row, or otherwise unfamiliar containers.
+                val knownIds = summaries.values.flatten().mapTo(mutableSetOf()) { it.id }
+                val ungroupedItems = parseSearchResponse(response).filter { knownIds.add(it.id) }
+                if (ungroupedItems.isNotEmpty()) {
+                    groupItemsByType(ungroupedItems).forEach { summary ->
+                        mergeSummary(blockSnapshot, summaries, summary.title, summary.items)
+                    }
+                }
+
                 SearchSummaryPage(
                     summaries.map { (title, items) ->
                         SearchSummary(title, items.toList(), isTopResult = title.isEmpty() && topItems.isNotEmpty())
