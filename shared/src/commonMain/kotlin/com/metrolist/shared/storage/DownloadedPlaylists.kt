@@ -21,6 +21,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
@@ -90,6 +92,7 @@ object DownloadedPlaylists {
         scope: CoroutineScope,
         database: MusicDatabase,
         enqueue: suspend (String, List<SongItem>) -> Unit,
+        refresh: suspend () -> Boolean = { sync(database, enqueue) },
     ) {
         scope.launch {
             // Each platform schedules its own startup sync. Refresh on later enablement before reading cached membership.
@@ -101,7 +104,7 @@ object DownloadedPlaylists {
                 }
                 if (refreshOnEnable) {
                     PlaybackNetworkStateStore.state.first { it.connected }
-                    sync(database, enqueue)
+                    refresh()
                 }
                 observeDownloadedPlaylists(snapshotFlow { ids() }, { membership(database, it) }, enqueue)
             }
@@ -135,8 +138,10 @@ object DownloadedPlaylists {
             val songs = songs(id, database)
             if (shouldAutoDownload(id)) enqueue(id, songs)
             refreshed
-        } catch (error: CancellationException) {
-            throw error
+        } catch (_: CancellationException) {
+            // A session change can cancel a single request while the playlist observer is still active.
+            currentCoroutineContext().ensureActive()
+            false
         } catch (error: Exception) {
             Logger.w("DownloadedPlaylists", "Could not reconcile downloaded playlist", error)
             false

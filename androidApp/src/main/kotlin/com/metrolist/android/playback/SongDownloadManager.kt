@@ -176,7 +176,12 @@ class SongDownloadManager(
     ): Int = enqueueMissingTracked(songs, playlistId, synchronized(queueLock) { cancellationRevision })
 
     fun observeTrackedPlaylists(scope: CoroutineScope) {
-        DownloadedPlaylists.observe(scope, database) { id, songs -> downloadMissing(songs, id) }
+        DownloadedPlaylists.observe(
+            scope,
+            database,
+            enqueue = { id, songs -> downloadMissing(songs, id) },
+            refresh = ::syncTrackedPlaylists,
+        )
     }
 
     fun trackPlaylist(playlistId: String) = synchronized(queueLock) { DownloadedPlaylists.track(playlistId) }

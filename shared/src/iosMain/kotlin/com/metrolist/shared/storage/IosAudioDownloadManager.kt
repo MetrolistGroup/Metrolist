@@ -203,9 +203,11 @@ class IosAudioDownloadManager(
                         if (!enabled || limit == 0) playbackCache.invalidate()
                     }
                 }
-                DownloadedPlaylists.observe(managerScope, database) { id, songs ->
-                    enqueueAll(songs, preserveBlockedRequests = true, trackedPlaylistId = id)
-                }
+                DownloadedPlaylists.observe(
+                    managerScope,
+                    database,
+                    enqueue = { id, songs -> enqueueAll(songs, preserveBlockedRequests = true, trackedPlaylistId = id) },
+                )
                 managerScope.launch(Dispatchers.IO) {
                     delay(STARTUP_MAINTENANCE_DELAY_MS)
                     runCatching { reconcileStorage() }.onFailure { error ->
