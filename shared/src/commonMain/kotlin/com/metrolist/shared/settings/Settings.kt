@@ -292,6 +292,10 @@ class Settings(
     private fun migrateInitialSettings() {
         migrateLegacySettings(settings)
         migrateAnimatedArtworkCacheSettings(settings)
+        if (!settings.getBoolean("legacyLookMiniPlayerAppliedV1", false)) {
+            settings.putInt("miniPlayerType", MiniPlayerType.VINTAGE.ordinal)
+            settings.putBoolean("legacyLookMiniPlayerAppliedV1", true)
+        }
         if (!settings.getBoolean(WrappedCardV141ResetKey, false) &&
             ReleaseVersion.parse(BuildConfig.APP_VERSION)?.let { it >= ReleaseVersion(14, 1, 0, emptyList()) } == true
         ) {
@@ -473,7 +477,7 @@ class Settings(
     var equalizerEnabled by preference(EqualizerEnabledKey, false)
     var audioBoostDb by preference(AudioBoostDbKey, 0f)
     var playerType by preference(PlayerType.MODERN)
-    var miniPlayerType by preference(MiniPlayerType.MODERN)
+    var miniPlayerType by preference(MiniPlayerType.VINTAGE)
     var useRoundedRectPlayButton by preference(false)
     var playerActionsAtBottom by preference(PlayerActionsAtBottomKey, false)
     var monochromePlayerControls by preference(MonochromePlayerControlsKey, false)

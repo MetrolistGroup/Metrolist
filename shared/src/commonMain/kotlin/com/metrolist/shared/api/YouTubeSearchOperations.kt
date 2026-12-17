@@ -48,6 +48,12 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlin.time.Duration.Companion.milliseconds
 
+internal fun searchSummaryTitleForTypeLabel(typeLabel: String): String =
+    when (typeLabel) {
+        "Profile" -> "Profiles"
+        else -> typeLabel
+    }
+
 internal class YouTubeSearchOperations(
     private val innerTube: InnerTube,
 ) {
@@ -184,7 +190,7 @@ internal class YouTubeSearchOperations(
                                         ?: itemObj,
                                 )?.let { items.add(it) }
                             }
-                            if (items.isNotEmpty() && !title.equals("Profiles", ignoreCase = true)) {
+                            if (items.isNotEmpty()) {
                                 shelfSummaries.add(title to items)
                             }
                             return@forEach
@@ -216,9 +222,7 @@ internal class YouTubeSearchOperations(
                                     ?: contentObj,
                             )
                         if (ytItem != null) {
-                            if (typeLabel != "Profile") {
-                                allItems.add(ytItem to typeLabel)
-                            }
+                            allItems.add(ytItem to typeLabel)
                         }
                     }
                 }
@@ -246,7 +250,7 @@ internal class YouTubeSearchOperations(
                 if (unlabeledItems.isNotEmpty()) {
                     groupItemsByType(unlabeledItems).forEach { mergeSummary(blockSnapshot, summaries, it.title, it.items) }
                 }
-                val categoryOrder = listOf("Song", "Video", "Album", "Artist", "Playlist", "Podcast", "Episode")
+                val categoryOrder = listOf("Song", "Video", "Album", "Artist", "Playlist", "Podcast", "Episode", "Profile")
                 val categoryTitles =
                     mapOf(
                         "Song" to "Songs",
@@ -256,15 +260,16 @@ internal class YouTubeSearchOperations(
                         "Playlist" to "Playlists",
                         "Podcast" to "Podcasts",
                         "Episode" to "Episodes",
+                        "Profile" to "Profiles",
                     )
                 for (type in categoryOrder) {
                     val items = categoryItems.remove(type)
                     if (items != null) {
-                        mergeSummary(blockSnapshot, summaries, categoryTitles[type] ?: type, items)
+                        mergeSummary(blockSnapshot, summaries, searchSummaryTitleForTypeLabel(categoryTitles[type] ?: type), items)
                     }
                 }
                 categoryItems.forEach { (label, items) ->
-                    mergeSummary(blockSnapshot, summaries, label, items)
+                    mergeSummary(blockSnapshot, summaries, searchSummaryTitleForTypeLabel(label), items)
                 }
 
                 // Preserve the shelf-based layout, but recover valid result renderers that

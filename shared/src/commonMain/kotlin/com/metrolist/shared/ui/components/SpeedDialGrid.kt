@@ -469,14 +469,6 @@ fun SpeedDialGridItem(
                     },
         )
 
-        if (!Settings.shared.uiEnhancements && (item is SongItem || item is EpisodeItem)) {
-            SongThumbnailPlayOverlay(
-                isActive = isCurrent,
-                isPlaying = isPlaying,
-                shape = artworkShape,
-            )
-        }
-
         Row(
             modifier =
                 Modifier
