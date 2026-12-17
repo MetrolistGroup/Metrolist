@@ -19,7 +19,10 @@ AppsAndFeaturesEntries:
     ProductCode: Metrolist
 Installers:
   - Architecture: x64
-    InstallerUrl: '@WINDOWS_URL@'
-    InstallerSha256: '@WINDOWS_SHA256@'
+    InstallerUrl: '@WINDOWS_X64_URL@'
+    InstallerSha256: '@WINDOWS_X64_SHA256@'
+  - Architecture: arm64
+    InstallerUrl: '@WINDOWS_ARM64_URL@'
+    InstallerSha256: '@WINDOWS_ARM64_SHA256@'
 ManifestType: installer
 ManifestVersion: 1.28.0

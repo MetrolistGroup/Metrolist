@@ -13,7 +13,7 @@ The [release workflow](../../.github/workflows/release.yml) defines these packag
 | Android | `Metrolist.apk` |
 | iOS | `Metrolist.ipa` |
 | Windows x64 | `Metrolist-Desktop-windows.zip`, `metrolist-installer-windows-x64-VERSION.exe` |
-| Windows ARM64 | `metrolist-desktop-windows-arm64-VERSION.zip` |
+| Windows ARM64 | `metrolist-desktop-windows-arm64-VERSION.zip`, `metrolist-installer-windows-arm64-VERSION.exe` |
 | macOS | `metrolist-desktop-macos-arm64-VERSION.dmg`, `metrolist-desktop-macos-x64-VERSION.dmg` |
 | Linux | `metrolist-desktop-linux-x64-VERSION.AppImage`, `metrolist-desktop-linux-arm64-VERSION.AppImage` |
 

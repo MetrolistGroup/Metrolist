@@ -87,7 +87,7 @@ jobs:
   windows-manager:
     name: Verify Windows installer
     if: github.event_name == 'workflow_dispatch' && (inputs.windows-manager || inputs.windows-test-signing)
-    needs: [changes, windows]
+    needs: [changes, windows, windows-arm64]
     uses: ./.github/workflows/reusable-windows-manager.yml
     permissions:
       contents: read
@@ -95,16 +95,18 @@ jobs:
       version: ${{ needs.changes.outputs.version }}
       test-signing: ${{ inputs.windows-test-signing }}
       portable-artifact: desktop-windows
+      portable-artifact-arm64: desktop-windows-arm64
 
   windows-arm64:
     needs: changes
-    if: inputs.windows-test-signing
+    name: Windows ARM64 package
+    if: github.event_name == 'workflow_dispatch' && (inputs.windows-manager || inputs.windows-test-signing)
     uses: ./.github/workflows/reusable-desktop-windows.yml
     permissions:
       contents: read
     with:
       architectures: '["arm64"]'
-      test-signing-version: ${{ needs.changes.outputs.version }}
+      test-signing-version: ${{ inputs.windows-test-signing && needs.changes.outputs.version || '' }}
       upload-artifact: true
       cache-read-only: true
     secrets:
@@ -132,7 +134,11 @@ jobs:
 
   windows-sign:
     name: Test Windows signing
-    if: inputs.windows-test-signing && github.repository == 'MetrolistGroup/Metrolist'
+    # Signing uses only the x64 installer, so an ARM64 installer failure must not skip it. Staging fails if the x64 installer is missing.
+    if: >-
+      always() && inputs.windows-test-signing && github.repository == 'MetrolistGroup/Metrolist'
+      && needs.changes.result == 'success' && needs.windows.result == 'success' && needs.windows-arm64.result == 'success'
+      && (needs.windows-manager.result == 'success' || needs.windows-manager.result == 'failure')
     needs: [changes, windows, windows-arm64, windows-manager]
     runs-on: windows-2025
     timeout-minutes: 40

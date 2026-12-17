@@ -275,6 +275,11 @@ jobs:
               $expected = "${{ matrix.arch == 'arm64' && 'AA64' || '8664' }}"
               if ($machine -ne $expected) { throw "$($entry.FullName) targets machine $machine, expected $expected" }
             }
+            # Metrolist Manager installs only a ZIP whose manifest names its own architecture.
+            $reader = New-Object IO.StreamReader($manifest.Open())
+            try { $architecture = ($reader.ReadToEnd() | ConvertFrom-Json).architecture } finally { $reader.Dispose() }
+            $expectedArchitecture = "${{ matrix.arch == 'arm64' && 'aarch64' || 'x86_64' }}"
+            if ($architecture -ne $expectedArchitecture) { throw "install-manifest.json names $architecture, expected $expectedArchitecture" }
           } finally {
             $zip.Dispose()
           }

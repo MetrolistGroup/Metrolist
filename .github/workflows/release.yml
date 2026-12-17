@@ -240,14 +240,15 @@ jobs:
 
   windows-manager:
     name: Windows manager
-    needs: [prepare, windows-native]
+    needs: [prepare, windows-native, windows]
     uses: ./.github/workflows/reusable-windows-manager.yml
     permissions:
       contents: read
     with:
       version: ${{ needs.prepare.outputs.version }}
-      # Installs the native payload through the same registry contract the in-app updater reads.
+      # Each installer installs its architecture's release payload through the registry contract the in-app updater reads.
       portable-artifact: release-desktop-windows
+      portable-artifact-arm64: release-desktop-windows-arm64
 
   publish:
     name: Publish stable release
@@ -313,6 +314,7 @@ jobs:
             "release-assets/metrolist-altstore.json"
             "release-assets/Metrolist-Desktop-windows.zip"
             "release-assets/metrolist-installer-windows-x64-${APP_VERSION}.exe"
+            "release-assets/metrolist-installer-windows-arm64-${APP_VERSION}.exe"
             "release-assets/metrolist-desktop-windows-arm64-${APP_VERSION}.zip"
             "release-assets/metrolist-desktop-linux-x64-${APP_VERSION}.AppImage"
             "release-assets/metrolist-desktop-linux-arm64-${APP_VERSION}.AppImage"
@@ -526,7 +528,7 @@ jobs:
           identifier: MetrolistGroup.Metrolist
           version: ${{ needs.prepare.outputs.version }}
           release-tag: ${{ github.ref_name }}
-          installers-regex: 'metrolist-installer-windows-x64-.*\.exe$'
+          installers-regex: 'metrolist-installer-windows-(x64|arm64)-.*\.exe$'
           token: ${{ secrets.WINGET_TOKEN }}
           fork-user: MetrolistGroup
 
