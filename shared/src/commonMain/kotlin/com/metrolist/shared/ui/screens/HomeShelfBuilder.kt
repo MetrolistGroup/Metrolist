@@ -102,58 +102,6 @@ object HomeShelfBuilder {
             val seenShelfTitles = mutableSetOf<String>()
 
             val userPlaylistIds = state.userPlaylists.map { it.id.removePrefix("VL") }.toSet()
-            if (isVisible("speed_dial", text.speedDial)) {
-                // Speed Dial recommendations are drawn from the other shelves, so hiding a shelf must hide its items here too.
-                val hiddenItemIds =
-                    if (includeHidden) {
-                        emptySet()
-                    } else {
-                        speedDialHiddenItemIds(
-                            state = state,
-                            titles =
-                                HomeShelfTitles(
-                                    keepListening = text.keepListening,
-                                    quickPicks = text.quickPicks,
-                                    forgottenFavorites = text.forgottenFavorites,
-                                    newReleases = text.newReleases,
-                                    charts = text.charts,
-                                    albumCharts = text.albumCharts,
-                                    editorialPlaylists = text.editorialPlaylists,
-                                ),
-                            isVisible = { key, title, legacyKey -> isVisible(key, title, legacyKey) },
-                        )
-                    }
-                val uniqueSpeedDial =
-                    state.speedDialItems
-                        .distinctBy(::canonicalHomeItemId)
-                        .filter { item ->
-                            val isPinned = item.id in state.speedDialPinnedIds
-                            isPinned ||
-                                (
-                                    !(item is PlaylistItem && (item.isEditable || canonicalHomeItemId(item) in userPlaylistIds)) &&
-                                        canonicalHomeItemId(item) !in hiddenItemIds
-                                )
-                        }
-                if (uniqueSpeedDial.isNotEmpty()) {
-                    text.speedDial
-                        .trim()
-                        .lowercase()
-                        .takeIf { it.isNotBlank() }
-                        ?.let { seenShelfTitles.add(it) }
-                    add(
-                        HomeShelf(
-                            key = "speed_dial",
-                            title = text.speedDial,
-                            items = uniqueSpeedDial,
-                            style = HomeShelfStyle.SPEED_DIAL,
-                            rows = 3,
-                            speedDialPinnedIds = state.speedDialPinnedIds,
-                            speedDialSurprisePinned = state.speedDialSurprisePinned,
-                        ),
-                    )
-                }
-            }
-
             if (isVisible("keep_listening", text.keepListening)) {
                 val listenAgainSection =
                     state.data?.firstOrNull { section ->
