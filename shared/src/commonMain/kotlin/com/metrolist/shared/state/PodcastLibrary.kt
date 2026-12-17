@@ -86,6 +86,47 @@ object PodcastLibrary {
         }
     }
 
+    suspend fun setEpisodePlayed(
+        database: MusicDatabase,
+        episode: EpisodeItem,
+        played: Boolean,
+        repository: YouTubeRepository = GlobalYouTubeRepository.instance,
+    ): Result<EpisodeItem> {
+        val token = if (played) episode.markPlayedToken else episode.markUnplayedToken
+        if (token.isNullOrBlank()) {
+            return Result.failure(IllegalStateException("Episode played action is unavailable"))
+        }
+        return repository.markEpisodePlayed(token, episode.podcastId).map {
+            val existing = database.dao().getSongById(episode.id)?.song
+            val durationSeconds =
+                episode.duration?.takeIf { it > 0L }
+                    ?: existing?.duration?.takeIf { it > 0 }?.toLong()
+            val durationMs = durationSeconds?.times(1000L) ?: 0L
+            val positionMs =
+                when {
+                    !played -> 0L
+                    durationMs > 0L -> durationMs
+                    else -> existing?.playbackPosition?.takeIf { it > 0L } ?: 0L
+                }
+            val updated =
+                episode.copy(
+                    markedPlayed = played,
+                    playbackProgressPercent = if (played) 100 else null,
+                    playbackPositionMs = positionMs,
+                )
+            // Keep SongEntity.playbackPosition aligned so local progress cannot override the remote action.
+            if (existing != null || played || positionMs > 0L) {
+                updatePlaybackPosition(
+                    database = database,
+                    song = updated.toSongItem(),
+                    positionMs = positionMs,
+                    durationMs = durationMs,
+                )
+            }
+            updated
+        }
+    }
+
     suspend fun setEpisodeSaved(
         database: MusicDatabase,
         episode: EpisodeItem,

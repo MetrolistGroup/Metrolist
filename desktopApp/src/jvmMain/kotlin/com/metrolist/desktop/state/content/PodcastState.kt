@@ -9,10 +9,13 @@ import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.innertubex.InnerTube
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.error_occurred
 import com.metrolist.shared.generated.resources.unable_to_load_podcast
 import com.metrolist.shared.model.EpisodeItem
 import com.metrolist.shared.model.PodcastPage
 import com.metrolist.shared.model.toSongItem
+import com.metrolist.shared.model.withPlayedUpdate
+import com.metrolist.shared.model.withSavedUpdate
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.PodcastLibrary
@@ -127,8 +130,40 @@ object PodcastState {
             val database = GlobalContext.get().get<MusicDatabase>()
             PodcastLibrary.setEpisodeSaved(database, episode, !episode.saved).onSuccess { updated ->
                 val latest = page?.takeIf { it.podcast.id == current.podcast.id } ?: return@onSuccess
-                pager?.updatePage { latest.copy(episodes = latest.episodes.map { if (it.id == updated.id) updated else it }) }
+                pager?.updatePage {
+                    latest.copy(
+                        episodes =
+                            latest.episodes.map { currentEpisode ->
+                                if (currentEpisode.id == updated.id) currentEpisode.withSavedUpdate(updated) else currentEpisode
+                            },
+                    )
+                }
             }
+        }
+    }
+
+    fun setEpisodePlayed(
+        episode: EpisodeItem,
+        played: Boolean,
+    ) {
+        val current = page ?: return
+        AppState.scope.launch {
+            val database = GlobalContext.get().get<MusicDatabase>()
+            PodcastLibrary
+                .setEpisodePlayed(database, episode, played)
+                .onSuccess { updated ->
+                    val latest = page?.takeIf { it.podcast.id == current.podcast.id } ?: return@onSuccess
+                    pager?.updatePage {
+                        latest.copy(
+                            episodes =
+                                latest.episodes.map { currentEpisode ->
+                                    if (currentEpisode.id == updated.id) currentEpisode.withPlayedUpdate(updated) else currentEpisode
+                                },
+                        )
+                    }
+                }.onFailure {
+                    AppState.snackbarHostState.showSnackbar(getString(Res.string.error_occurred))
+                }
         }
     }
 

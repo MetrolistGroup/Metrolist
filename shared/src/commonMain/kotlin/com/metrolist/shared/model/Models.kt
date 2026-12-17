@@ -208,8 +208,14 @@ data class EpisodeItem(
     val durationText: String? = null,
     val playbackProgressPercent: Int? = null,
     val playbackPositionMs: Long? = null,
+    val markPlayedToken: String? = null,
+    val markUnplayedToken: String? = null,
+    val markedPlayed: Boolean = false,
     override val isUnavailable: Boolean = false,
-) : YTItem()
+) : YTItem() {
+    val isPlayed: Boolean
+        get() = markedPlayed || (playbackProgressPercent != null && playbackProgressPercent >= 100)
+}
 
 fun YTItem.isAvailableOffline(cachedSongIds: Set<String>): Boolean =
     when (this) {
@@ -238,6 +244,21 @@ fun EpisodeItem.toSongItem(podcastTitle: String? = null): SongItem =
         playbackPositionMs = playbackPositionMs,
         playbackProgressPercent = playbackProgressPercent,
         isUnavailable = isUnavailable,
+    )
+
+/** Apply only played-state fields so a concurrent save/update is not overwritten. */
+fun EpisodeItem.withPlayedUpdate(update: EpisodeItem): EpisodeItem =
+    copy(
+        markedPlayed = update.markedPlayed,
+        playbackProgressPercent = update.playbackProgressPercent,
+        playbackPositionMs = update.playbackPositionMs,
+    )
+
+/** Apply only saved-state fields so a concurrent played update is not overwritten. */
+fun EpisodeItem.withSavedUpdate(update: EpisodeItem): EpisodeItem =
+    copy(
+        saved = update.saved,
+        playlistSetVideoId = update.playlistSetVideoId,
     )
 
 @Immutable

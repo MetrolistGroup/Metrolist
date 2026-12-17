@@ -66,6 +66,8 @@ import com.metrolist.shared.model.playlistSearchIndices
 import com.metrolist.shared.model.sortedForPlaylist
 import com.metrolist.shared.model.toSongItem
 import com.metrolist.shared.model.withDownloadsPlayable
+import com.metrolist.shared.model.withPlayedUpdate
+import com.metrolist.shared.model.withSavedUpdate
 import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.playback.fullArtistShelfQueue
 import com.metrolist.shared.playlist.PlaylistChanges
@@ -1074,7 +1076,32 @@ internal fun MobilePodcastScreen(
                     val updated = PodcastLibrary.setEpisodeSaved(database, episode, !episode.saved).getOrThrow()
                     page =
                         page?.let { latest ->
-                            latest.copy(episodes = latest.episodes.map { if (it.id == updated.id) updated else it })
+                            latest.copy(
+                                episodes =
+                                    latest.episodes.map { current ->
+                                        if (current.id == updated.id) current.withSavedUpdate(updated) else current
+                                    },
+                            )
+                        }
+                } catch (error: CancellationException) {
+                    throw error
+                } catch (_: Exception) {
+                    onSaveError(episodeSaveError)
+                }
+            }
+        },
+        onToggleEpisodePlayed = { episode, played ->
+            scope.launch {
+                try {
+                    val updated = PodcastLibrary.setEpisodePlayed(database, episode, played).getOrThrow()
+                    page =
+                        page?.let { latest ->
+                            latest.copy(
+                                episodes =
+                                    latest.episodes.map { current ->
+                                        if (current.id == updated.id) current.withPlayedUpdate(updated) else current
+                                    },
+                            )
                         }
                 } catch (error: CancellationException) {
                     throw error

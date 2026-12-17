@@ -26,6 +26,7 @@ import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.android.ui.menu.PodcastMenu
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.error_occurred
 import com.metrolist.shared.generated.resources.removed_from_library
 import com.metrolist.shared.generated.resources.saved_to_library
 import com.metrolist.shared.generated.resources.unable_to_load_podcast
@@ -33,6 +34,8 @@ import com.metrolist.shared.generated.resources.unable_to_update_podcast
 import com.metrolist.shared.model.EpisodeItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.toSongItem
+import com.metrolist.shared.model.withPlayedUpdate
+import com.metrolist.shared.model.withSavedUpdate
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.PodcastLibrary
 import com.metrolist.shared.ui.components.PopupContent
@@ -148,9 +151,32 @@ fun PodcastScreen(
                 scope.launch {
                     PodcastLibrary.setEpisodeSaved(database, episode, !episode.saved).onSuccess { updated ->
                         pager.updatePage { latest ->
-                            latest.copy(episodes = latest.episodes.map { if (it.id == updated.id) updated else it })
+                            latest.copy(
+                                episodes =
+                                    latest.episodes.map { current ->
+                                        if (current.id == updated.id) current.withSavedUpdate(updated) else current
+                                    },
+                            )
                         }
                     }
+                }
+            },
+            onToggleEpisodePlayed = { episode, played ->
+                scope.launch {
+                    PodcastLibrary
+                        .setEpisodePlayed(database, episode, played)
+                        .onSuccess { updated ->
+                            pager.updatePage { latest ->
+                                latest.copy(
+                                    episodes =
+                                        latest.episodes.map { current ->
+                                            if (current.id == updated.id) current.withPlayedUpdate(updated) else current
+                                        },
+                                )
+                            }
+                        }.onFailure {
+                            snackbarHostState.showSnackbar(getString(Res.string.error_occurred))
+                        }
                 }
             },
             onPlayNext = { playerConnection?.addToQueue(it.toSongItem(currentPage?.podcast?.title), playNext = true) },
