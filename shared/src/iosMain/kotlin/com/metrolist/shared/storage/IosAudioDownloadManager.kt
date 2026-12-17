@@ -831,7 +831,7 @@ class IosAudioDownloadManager(
                     val extension = iosAudioFileExtension(storedMimeType)
                     val publishedPath =
                         if (kind == KIND_DOWNLOAD) {
-                            uniqueDownloadPath(readableAudioFileName(storedArtist, song.title, id), extension, referencedDownloadPaths())
+                            uniqueDownloadPath(readableAudioFileName(storedArtist, song.title, id), extension, referencedDownloadNames())
                         } else {
                             "$directory/$id-$unique$extension"
                         }
@@ -1072,25 +1072,26 @@ class IosAudioDownloadManager(
         check(excludeFromBackup(downloadsDirectory)) { "Could not exclude downloads from iCloud backup" }
     }
 
-    // A record can outlive its file when the user deletes it in Files, so its path stays reserved until reconciliation.
-    private suspend fun referencedDownloadPaths(): Set<String> =
-        database.dao().cachedAudioByLastAccessed(KIND_DOWNLOAD).mapTo(mutableSetOf()) { it.filePath }
+    // A record can outlive its file when the user deletes it in Files, so its name stays reserved until reconciliation.
+    // Compare names, not paths: a stored path can carry an old container prefix that still rebases into this folder.
+    private suspend fun referencedDownloadNames(): Set<String> =
+        database.dao().cachedAudioByLastAccessed(KIND_DOWNLOAD).mapTo(mutableSetOf()) { it.filePath.substringAfterLast('/') }
 
     private fun uniqueDownloadPath(
         baseName: String,
         extension: String,
-        reservedPaths: Set<String>,
+        reservedNames: Set<String>,
     ): String =
         generateSequence(1) { it + 1 }
             .map { index ->
                 if (index == 1) "$downloadsDirectory/$baseName$extension" else "$downloadsDirectory/$baseName ($index)$extension"
-            }.first { !fileManager.fileExistsAtPath(it) && it !in activeTemporaryPaths && it !in reservedPaths }
+            }.first { !fileManager.fileExistsAtPath(it) && it !in activeTemporaryPaths && it.substringAfterLast('/') !in reservedNames }
 
     private suspend fun migrateLegacyDownloads() {
         if (!fileManager.fileExistsAtPath(legacyDownloadsDirectory)) return
         var migrated = true
         val entries = database.dao().cachedAudioByLastAccessed(KIND_DOWNLOAD)
-        val reservedPaths = entries.mapTo(mutableSetOf()) { it.filePath }
+        val reservedNames = entries.mapTo(mutableSetOf()) { it.filePath.substringAfterLast('/') }
         entries.forEach { entry ->
             if (isManagedPath(entry.filePath, downloadsDirectory)) return@forEach
             val name = entry.filePath.substringAfterLast('/')
@@ -1098,8 +1099,8 @@ class IosAudioDownloadManager(
             if (name.isBlank() || name.endsWith(".part") || !fileManager.fileExistsAtPath(legacyPath)) return@forEach
             val extension = name.substringAfterLast('.', "").let { if (it.isEmpty()) "" else ".$it" }
             val target =
-                uniqueDownloadPath(readableAudioFileName(entry.artist, entry.title, name.removeSuffix(extension)), extension, reservedPaths)
-            reservedPaths += target
+                uniqueDownloadPath(readableAudioFileName(entry.artist, entry.title, name.removeSuffix(extension)), extension, reservedNames)
+            reservedNames += target.substringAfterLast('/')
             // Keep the original until the new path is committed, so an interrupted migration retries from it.
             val placed =
                 fileManager.linkItemAtPath(legacyPath, toPath = target, error = null) ||
