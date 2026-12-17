@@ -1327,41 +1327,48 @@ class PlayerConnection(
         musicService?.disconnectCast()
     }
 
-    override fun skipToNext() = skipOnPress(forward = true)
+    override fun skipToNext() = skip(forward = true, pressedAtMs = SystemClock.elapsedRealtime())
 
-    override fun skipToPrevious() = skipOnPress(forward = false)
+    override fun skipToPrevious() = skip(forward = false, pressedAtMs = SystemClock.elapsedRealtime())
 
-    private fun skipOnPress(
+    override fun skipToNextTrack() = skip(forward = true)
+
+    override fun skipToPreviousTrack() = skip(forward = false)
+
+    private var pendingSkipGeneration: Long? = null
+
+    private fun skip(
         forward: Boolean,
-        pressedAtMs: Long = SystemClock.elapsedRealtime(),
-        generation: Long = PlaybackSelections.reserve(),
-    ) {
-        if (AndroidListenTogetherManager.isGuestPlaybackLocked || generation <= explicitPlaybackGeneration) return
-        // Only the restored queue tells us whether this press seeks or selects another track.
-        if (deferUntilConnected { skipOnPress(forward, pressedAtMs, generation) }) return
-        if (seekOnPodcastPress(forward, pressedAtMs)) return
-        if (forward) skipToNext(expectedSongId = null, generation = generation) else skipToPreviousTrack(generation)
-    }
-
-    override fun skipToNextTrack() = skipToNext(expectedSongId = null)
-
-    private fun skipToNext(
-        expectedSongId: String?,
-        generation: Long = PlaybackSelections.reserve(),
-    ) {
-        if (AndroidListenTogetherManager.isGuestPlaybackLocked || !PlaybackSelections.trySelect(generation)) return
-        podcastPresses.reset()
-        if (AndroidDeviceConnect.intercept(DcPlaybackCommand(DcPlaybackAction.NEXT))) return
-        skipToNextInternal(local = true, expectedSongId = expectedSongId)
-    }
-
-    private fun skipToNextInternal(
-        local: Boolean = false,
+        pressedAtMs: Long? = null,
         expectedSongId: String? = null,
     ) {
-        if (deferUntilConnected { skipToNextInternal(local, expectedSongId) }) return
+        if (AndroidListenTogetherManager.isGuestPlaybackLocked) return
+        val deferred = !pendingCommands.ready
+        if (!deferred && pressedAtMs != null && seekOnPodcastPress(forward, pressedAtMs)) return
+
+        // Cancel older loads now. Consecutive deferred presses share a generation until a newer selection wins.
+        val generation =
+            pendingSkipGeneration?.takeIf { deferred && it == explicitPlaybackGeneration }
+                ?: reserveExplicitPlaybackGeneration()
+        if (deferred) pendingSkipGeneration = generation
+        playWhenConnected(generation) {
+            pendingSkipGeneration = null
+            if (AndroidListenTogetherManager.isGuestPlaybackLocked) return@playWhenConnected
+            if (deferred && pressedAtMs != null && seekOnPodcastPress(forward, pressedAtMs)) return@playWhenConnected
+            val player = musicService?.player ?: return@playWhenConnected
+            if (expectedSongId != null && player.currentSong.value?.id != expectedSongId) return@playWhenConnected
+            podcastPresses.reset()
+            if (!forward) {
+                skipPreviousTrack()
+            } else if (!AndroidDeviceConnect.intercept(DcPlaybackCommand(DcPlaybackAction.NEXT))) {
+                skipToNextInternal(local = true)
+            }
+        }
+    }
+
+    private fun skipToNextInternal(local: Boolean = false) {
+        if (deferUntilConnected { skipToNextInternal(local) }) return
         val player = musicService?.player ?: return
-        if (expectedSongId != null && player.currentSong.value?.id != expectedSongId) return
         val resumePlayback = if (local && !_castState.value.isConnected) localSongChangeStartsPlayback() else player.wantsPlayback
         if (musicService?.extendPlaylistBeforeSkip(resumePlayback) == true) return
         val mode = _repeatMode.value
@@ -1374,13 +1381,7 @@ class PlayerConnection(
         }
     }
 
-    override fun skipToPreviousTrack() = skipToPreviousTrack(PlaybackSelections.reserve())
-
-    private fun skipToPreviousTrack(generation: Long) {
-        if (AndroidListenTogetherManager.isGuestPlaybackLocked) return
-        if (deferUntilConnected { skipToPreviousTrack(generation) }) return
-        if (!PlaybackSelections.trySelect(generation)) return
-        podcastPresses.reset()
+    private fun skipPreviousTrack() {
         if (currentSeekablePodcast() != null) {
             val queue = currentQueueSnapshot()
             val index =
@@ -1863,7 +1864,7 @@ class PlayerConnection(
     }
 
     override fun onSongDisliked(songId: String) {
-        if (currentSong.value?.id == songId) skipToNext(expectedSongId = songId)
+        if (currentSong.value?.id == songId) skip(forward = true, expectedSongId = songId)
     }
 
     override fun blockArtist(artistId: String) {

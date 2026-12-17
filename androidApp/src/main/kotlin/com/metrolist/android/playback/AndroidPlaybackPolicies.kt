@@ -575,15 +575,9 @@ internal object PlaybackSelections {
     @Synchronized
     fun select(reserved: Long? = null): Long {
         val generation = reserved ?: reserve()
-        if (!trySelect(generation)) throw CancellationException()
-        return generation
-    }
-
-    @Synchronized
-    fun trySelect(generation: Long): Boolean {
-        if (generation <= current) return false
+        if (generation <= current) throw CancellationException()
         current = generation
-        return true
+        return generation
     }
 }
 
