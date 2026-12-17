@@ -1575,10 +1575,11 @@ internal class IosPlaybackController(
                                     }
                                     if (nextQueuedSong == null) {
                                         // Queue the suggestion just before the crossfade window so it can be prepared
-                                        // and faded into. Earlier promotion would persist an unplayed recommendation.
+                                        // and faded into. Earlier promotion would show an unplayed recommendation in the queue,
+                                        // but AirPlay buffers so far ahead that the fade needs the song as early as possible.
                                         combine(player.currentPosition, player.duration) { position, duration ->
-                                            val leadMs = (Settings.shared.crossfadeDuration * 1000f).toLong() + SUGGESTION_PREPARE_LEAD_MS
-                                            Settings.shared.crossfadeEnabled && duration > 0L && duration - position <= leadMs
+                                            Settings.shared.crossfadeEnabled && duration > 0L &&
+                                                (player.airPlayRoute || duration - position <= suggestionPrepareLeadMs())
                                         }.first { it }
                                         // Waiting can outlive a signed URL; the resolver reuses only fresh cache entries.
                                         resource = resolveAudioResource(nextSong)
@@ -1661,13 +1662,15 @@ internal class IosPlaybackController(
                     }
                 }.collect { (instance, position, duration) ->
                     val promoted = promotedSuggestion ?: return@collect
-                    val leadMs = (Settings.shared.crossfadeDuration * 1000f).toLong() + SUGGESTION_PREPARE_LEAD_MS
                     // Replaying an earlier entry or seeking back leaves the preparation window.
                     // The extra lead allows small duration corrections before demoting the suggestion.
                     if (instance != null &&
                         (
                             instance != promoted.playbackInstanceId ||
-                                (duration > 0L && duration - position > leadMs + SUGGESTION_PREPARE_LEAD_MS)
+                                (
+                                    !player.airPlayRoute && duration > 0L &&
+                                        duration - position > suggestionPrepareLeadMs() + SUGGESTION_PREPARE_LEAD_MS
+                                )
                         ) &&
                         pendingPlayback.value == null && !player.isCrossfadeReportingActive.value
                     ) {
@@ -2410,6 +2413,8 @@ internal class IosPlaybackController(
         ) {
             return
         }
+        // Over AirPlay a suggestion can wait in the queue for most of the song; an added song still plays before it.
+        if (player.duration.value - player.currentPosition.value > suggestionPrepareLeadMs()) revokePromotedSuggestion()
         editQueue { addToQueue(songs, Settings.shared.preventDuplicateTracksInQueue) }
         selectIdleQueue()
     }
@@ -2490,6 +2495,8 @@ internal class IosPlaybackController(
         player.pause()
         savePlaybackState()
     }
+
+    private fun suggestionPrepareLeadMs(): Long = (Settings.shared.crossfadeDuration * 1000f).toLong() + SUGGESTION_PREPARE_LEAD_MS
 
     private fun revokePromotedSuggestion(restoreToSuggestions: Boolean = true) {
         val promoted = promotedSuggestion ?: return

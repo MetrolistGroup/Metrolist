@@ -93,6 +93,7 @@ import platform.AVFAudio.AVAudioSessionInterruptionOptionShouldResume
 import platform.AVFAudio.AVAudioSessionInterruptionTypeBegan
 import platform.AVFAudio.AVAudioSessionInterruptionTypeEnded
 import platform.AVFAudio.AVAudioSessionInterruptionTypeKey
+import platform.AVFAudio.AVAudioSessionPortAirPlay
 import platform.AVFAudio.AVAudioSessionPortBluetoothA2DP
 import platform.AVFAudio.AVAudioSessionPortBluetoothHFP
 import platform.AVFAudio.AVAudioSessionPortBluetoothLE
@@ -131,6 +132,7 @@ import platform.AVFoundation.AVURLAsset
 import platform.AVFoundation.CMTimeRangeValue
 import platform.AVFoundation.actionAtItemEnd
 import platform.AVFoundation.addPeriodicTimeObserverForInterval
+import platform.AVFoundation.allowsExternalPlayback
 import platform.AVFoundation.audioTimePitchAlgorithm
 import platform.AVFoundation.automaticallyWaitsToMinimizeStalling
 import platform.AVFoundation.currentItem
@@ -316,7 +318,9 @@ class MusicPlayer internal constructor(
     private var isPositionSeekPending = false
     private var volumeObservation: IosKeyValueObservation? = null
     private var stopAfterSongFade = false
-    private var carAudioRoute = false
+    private var singlePlayerRoute = false
+    internal var airPlayRoute = false
+        private set
     private var crossfadeBridge: CrossfadeBridge? = null
 
     // Where the current item stops ahead of its real end so a bridge can follow it.
@@ -850,6 +854,8 @@ class MusicPlayer internal constructor(
             actionAtItemEnd = AVPlayerActionAtItemEndPause
             automaticallyWaitsToMinimizeStalling = true
             preventsDisplaySleepDuringVideoPlayback = false
+            // External playback hands the stream to the AirPlay receiver, which plays it silently. The phone must render it.
+            allowsExternalPlayback = false
         }
 
     private fun audioTimePitchAlgorithm(speed: Float) =
@@ -969,7 +975,8 @@ class MusicPlayer internal constructor(
         val center = NSNotificationCenter.defaultCenter
         val session = AVAudioSession.sharedInstance()
         bluetoothOutputs = session.currentRoute.bluetoothOutputIds()
-        carAudioRoute = session.currentRoute.hasCarAudioOutput()
+        singlePlayerRoute = session.currentRoute.hasSinglePlayerOutput()
+        airPlayRoute = session.currentRoute.hasAirPlayOutput()
         scope.launch(Dispatchers.IO) { purgeIosCrossfadeBridgeFiles() }
         interruptionObserverToken =
             center.addObserverForName(
@@ -1023,10 +1030,11 @@ class MusicPlayer internal constructor(
                 val currentOutputs = session.currentRoute.bluetoothOutputIds()
                 val addedOutputs = currentOutputs - bluetoothOutputs
                 bluetoothOutputs = currentOutputs
-                val carAudio = session.currentRoute.hasCarAudioOutput()
-                if (carAudioRoute != carAudio) {
-                    carAudioRoute = carAudio
-                    if (!carAudio && !completeCrossfadeBridge()) discardCrossfadeBridge()
+                airPlayRoute = session.currentRoute.hasAirPlayOutput()
+                val singlePlayer = session.currentRoute.hasSinglePlayerOutput()
+                if (singlePlayerRoute != singlePlayer) {
+                    singlePlayerRoute = singlePlayer
+                    if (!singlePlayer && !completeCrossfadeBridge()) discardCrossfadeBridge()
                     // The route switch interrupts the audio itself, so the early end can change with it.
                     if (crossfadeBridge == null) setCrossfadeSwitch(plannedCrossfadeSwitchMs(playbackEndMs(), nativePositionMs()))
                 }
@@ -1056,8 +1064,16 @@ class MusicPlayer internal constructor(
             }
     }
 
-    private fun AVAudioSessionRouteDescription.hasCarAudioOutput(): Boolean =
-        outputs.filterIsInstance<AVAudioSessionPortDescription>().any { it.portType == AVAudioSessionPortCarAudio }
+    // CarPlay and AirPlay render only the newest player, so the previous one goes silent when the next one starts.
+    private fun AVAudioSessionRouteDescription.hasSinglePlayerOutput(): Boolean =
+        hasAirPlayOutput() ||
+            outputs.filterIsInstance<AVAudioSessionPortDescription>().any { it.portType == AVAudioSessionPortCarAudio }
+
+    private fun AVAudioSessionRouteDescription.hasAirPlayOutput(): Boolean =
+        outputs.filterIsInstance<AVAudioSessionPortDescription>().any { it.portType == AVAudioSessionPortAirPlay }
+
+    // AirPlay buffers far ahead and goes silent at a song change that was queued after it reached the early end.
+    private fun crossfadeBridgeLeadMs(): Long = if (airPlayRoute) Long.MAX_VALUE else CROSSFADE_BRIDGE_LEAD_MS
 
     private fun AVAudioSessionRouteDescription.bluetoothOutputIds(): Set<String> =
         outputs
@@ -1639,7 +1655,11 @@ class MusicPlayer internal constructor(
         // A seek interrupts the audio itself, so the early end can follow the new position. A reloaded song already
         // got its end for that position before it started.
         if (!reloadBridgeHead(position) && crossfadeBridge == null) {
-            setCrossfadeSwitch(plannedCrossfadeSwitchMs(playbackEndMs(), position))
+            // Over AirPlay, an end this close is set when the bridge is queued, so the short stall comes before the fade.
+            setCrossfadeSwitch(
+                plannedCrossfadeSwitchMs(playbackEndMs(), position)
+                    ?.takeUnless { airPlayRoute && it - position < CROSSFADE_BRIDGE_LEAD_MS },
+            )
         }
         lastSilenceSkipEndMs = 0L
         val resumeAfterReloadSeek = isResourceReloadSeekPending && wantsPlayback
@@ -2019,8 +2039,8 @@ class MusicPlayer internal constructor(
             }
         val switchMs = crossfadeSwitchMs
         val bridgeStart =
-            ((switchMs ?: (endMs - fadeDurationMs)) - CROSSFADE_BRIDGE_LEAD_MS)
-                .takeIf { carAudioRoute && fadeDurationMs > 0L && crossfadeBridge == null }
+            ((switchMs ?: (endMs - fadeDurationMs)) - crossfadeBridgeLeadMs())
+                .takeIf { singlePlayerRoute && fadeDurationMs > 0L && crossfadeBridge == null }
         val switchRelease = switchMs?.minus(CROSSFADE_BRIDGE_QUEUE_MARGIN_MS)?.takeIf { crossfadeBridge?.queued != true }
         val nextBoundary =
             listOfNotNull(
@@ -2153,16 +2173,16 @@ class MusicPlayer internal constructor(
     }
 
     /**
-     * CarPlay renders only the newest player and ignores player volume, so two players cannot overlap there. The fade is
-     * rendered into a file that follows the current item in the same player instead. Returns true while that route is
-     * active and a fade is due, so the two-player crossfade does not start.
+     * CarPlay and AirPlay render only the newest player, so two players cannot overlap there. The fade is rendered into a
+     * file that follows the current item in the same player instead. Returns true while that route is active and a fade is
+     * due, so the two-player crossfade does not start.
      */
     private fun updateCrossfadeBridge(
         prepared: PreparedPlayback,
         positionMs: Long,
         durationMs: Long,
     ): Boolean {
-        val configuredFadeMs = if (carAudioRoute && player is AVQueuePlayer) preparedFadeDurationMs(prepared, durationMs) else 0L
+        val configuredFadeMs = if (singlePlayerRoute && player is AVQueuePlayer) preparedFadeDurationMs(prepared, durationMs) else 0L
         var bridge = crossfadeBridge
         // A bridge is mixed for the tap gains at render time, so a change before the switch renders it again.
         if (bridge != null &&
@@ -2176,11 +2196,11 @@ class MusicPlayer internal constructor(
         }
         if (configuredFadeMs == 0L) {
             // No fade follows this song after all, so it plays to its real end.
-            if (carAudioRoute) setCrossfadeSwitch(null)
+            if (singlePlayerRoute) setCrossfadeSwitch(null)
             return false
         }
         if (bridge == null) {
-            if ((crossfadeSwitchMs ?: (durationMs - configuredFadeMs)) - positionMs > CROSSFADE_BRIDGE_LEAD_MS) return true
+            if ((crossfadeSwitchMs ?: (durationMs - configuredFadeMs)) - positionMs > crossfadeBridgeLeadMs()) return true
             bridge = startCrossfadeBridge(prepared, positionMs, durationMs, configuredFadeMs)
         }
         if (!bridge.failed && !bridge.queued && bridge.rendered) queueCrossfadeBridge(bridge, positionMs)
@@ -2316,7 +2336,7 @@ class MusicPlayer internal constructor(
         bridge.observation = IosKeyValueObservation(queuePlayer, listOf("currentItem"), scope) { val _ = completeCrossfadeBridge() }
         PlaybackEventLog.info(
             PlaybackEventKind.PLAYER,
-            "CarPlay crossfade queued",
+            "Single-player crossfade queued",
             videoId = bridge.prepared.resource.videoId,
             details =
                 mapOf(
@@ -2354,7 +2374,7 @@ class MusicPlayer internal constructor(
         releaseCrossfadeBridge(bridge)
         PlaybackEventLog.warn(
             PlaybackEventKind.PLAYER,
-            "CarPlay crossfade unavailable",
+            "Single-player crossfade unavailable",
             videoId = bridge.prepared.resource.videoId,
             details = mapOf("reason" to reason),
         )
@@ -2405,7 +2425,7 @@ class MusicPlayer internal constructor(
         song: SongItem? = _currentSong.value,
         queueIndex: Int = queue.currentIndex.value,
     ): Long? {
-        if (!carAudioRoute || durationMs <= 0L || stopAfterSongFade || isListenTogetherActive()) return null
+        if (!singlePlayerRoute || durationMs <= 0L || stopAfterSongFade || isListenTogetherActive()) return null
         val next = queue.songs.value.getOrNull(queueIndex + 1)
         val fadeMs =
             playbackCrossfadeDurationMs(

@@ -94,7 +94,7 @@ internal fun hasSpaceForIosCrossfadeBridge(durationSeconds: Double): Boolean {
 
 /**
  * Writes the incoming song as 32-bit float PCM to [destination] with the outgoing song's tail faded into its first [fadeSeconds].
- * Routes that render only one player, such as CarPlay, can then crossfade by queueing the file behind the outgoing
+ * Routes that render only one player, such as CarPlay and AirPlay, can then crossfade by queueing the file behind the outgoing
  * item. A frame's time in the file equals its time in the incoming song. Returns the number of frames written.
  */
 internal suspend fun renderIosCrossfadeBridge(
