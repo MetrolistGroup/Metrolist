@@ -16,6 +16,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.lifecycleScope
 import com.metrolist.android.LocalListenTogetherManager
 import com.metrolist.android.LocalPlaylistAdder
 import com.metrolist.android.listentogether.AndroidListenTogetherManager
@@ -107,6 +109,7 @@ fun SongMenu(
     var showEditDialog by remember { mutableStateOf(false) }
     var showDetails by remember(song.id) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val lifecycleScope = LocalLifecycleOwner.current.lifecycleScope
     val menuSheetState = rememberModalSheetState(confirmValueChange = { it != SheetValue.Hidden || !downloadAction.isConfirming() })
     val isTv = LocalIsTv.current
     val isMouseInput = LocalContextMenuAnchor.current.isMouseInput
@@ -182,7 +185,7 @@ fun SongMenu(
             onAddToQueue = onAddToQueue,
             onTogglePin = speedDialToggle.toggle,
             onDownload = downloadAction.invoke,
-            onSetEpisodePlayed = { played -> scope.launch { PodcastLibrary.setEpisodePlayed(database, song, played) } },
+            onSetEpisodePlayed = { played -> lifecycleScope.launch { PodcastLibrary.setEpisodePlayed(database, song, played) } },
             onBlockArtist =
                 song.artists.firstOrNull { it.id != null }?.let { artist ->
                     {
