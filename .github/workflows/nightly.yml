@@ -111,6 +111,18 @@ jobs:
       LYPRIO_BASE_URL: ${{ secrets.LYPRIO_BASE_URL }}
       LYPRIO_HMAC_KEY: ${{ secrets.LYPRIO_HMAC_KEY }}
 
+  # Registered Windows installs on the nightly channel update in place through this installer.
+  windows-manager:
+    needs: [version, windows]
+    uses: ./.github/workflows/reusable-windows-manager.yml
+    permissions:
+      contents: read
+    with:
+      architectures: '["x64"]'
+      flex-scheduling: ${{ github.event_name == 'schedule' }}
+      version: ${{ needs.version.outputs.value }}
+      portable-artifact: desktop-native-windows-x64
+
   macos:
     needs: version
     if: needs.version.outputs.changed == 'true'
@@ -240,7 +252,7 @@ jobs:
 
   publish:
     name: Publish nightly prerelease
-    needs: [version, notes, android, linux, windows, macos, ios]
+    needs: [version, notes, android, linux, windows, windows-manager, macos, ios]
     runs-on: ${{ github.event_name == 'schedule' && 'blacksmith-2vcpu-ubuntu-2604;scheduling=flex' || 'blacksmith-2vcpu-ubuntu-2604' }}
     timeout-minutes: 10
     permissions:
@@ -270,6 +282,12 @@ jobs:
           name: desktop-native-windows-x64
           path: artifacts/windows
 
+      - name: Download Windows x64 installer
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: release-windows-manager
+          path: artifacts/windows-installer
+
       - name: Download macOS arm64 DMG
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
@@ -290,13 +308,14 @@ jobs:
           apks=(artifacts/android/*.apk)
           appimages=(artifacts/linux/*.AppImage)
           zips=(artifacts/windows/*.zip)
+          installers=(artifacts/windows-installer/*.exe)
           dmgs=(artifacts/macos/*.dmg)
           ipas=(artifacts/ios/*.ipa)
-          [[ ${#apks[@]} -eq 1 && ${#appimages[@]} -eq 1 && ${#zips[@]} -eq 1 && ${#dmgs[@]} -eq 1 && ${#ipas[@]} -eq 1 ]] || {
-            echo "Expected one signed APK, one native AppImage, one native portable ZIP, one macOS DMG and one iOS IPA" >&2
+          [[ ${#apks[@]} -eq 1 && ${#appimages[@]} -eq 1 && ${#zips[@]} -eq 1 && ${#installers[@]} -eq 1 && ${#dmgs[@]} -eq 1 && ${#ipas[@]} -eq 1 ]] || {
+            echo "Expected one signed APK, one native AppImage, one native portable ZIP, one Windows installer, one macOS DMG and one iOS IPA" >&2
             exit 1
           }
-          for file in "${apks[0]}" "${appimages[0]}" "${zips[0]}" "${dmgs[0]}" "${ipas[0]}"; do
+          for file in "${apks[0]}" "${appimages[0]}" "${zips[0]}" "${installers[0]}" "${dmgs[0]}" "${ipas[0]}"; do
             test -s "$file" || { echo "Empty nightly asset: $file" >&2; exit 1; }
           done
           # Fixed names, so latest-nightly download links never change; the release notes carry the version.
@@ -304,6 +323,7 @@ jobs:
           cp "${apks[0]}" nightly-assets/Metrolist.apk
           cp "${appimages[0]}" nightly-assets/Metrolist-Desktop-linux-x64.AppImage
           cp "${zips[0]}" nightly-assets/Metrolist-Desktop-windows.zip
+          cp "${installers[0]}" nightly-assets/Metrolist-Installer-windows-x64.exe
           cp "${dmgs[0]}" nightly-assets/Metrolist-Desktop-macos-arm64.dmg
           cp "${ipas[0]}" nightly-assets/Metrolist.ipa
 

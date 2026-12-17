@@ -52,6 +52,7 @@ object DesktopUpdateManager {
     @Volatile private var activeDownload: Call? = null
 
     data class RecoveryRelease(
+        val tag: String,
         val version: String,
         val url: String,
         val inApp: Boolean,
@@ -65,6 +66,7 @@ object DesktopUpdateManager {
                 (findUpdate(releasesJson, BuildConfig.APP_VERSION) ?: newNightly(parseReleases(releasesJson), confirm = false))
                     ?.let {
                         RecoveryRelease(
+                            it.tagName,
                             it.version,
                             it.url,
                             it.canInstall(installationRoot() != null),
@@ -138,21 +140,17 @@ object DesktopUpdateManager {
     }
 
     suspend fun downloadAndLaunch(
-        version: String,
+        tag: String,
         onLaunched: suspend () -> Unit = {},
     ): Result<Unit> =
         withContext(Dispatchers.IO) {
             mutableDownloadProgress.value = null
             runCatching {
                 val root = checkNotNull(installationRoot()) { "Metrolist installation was not found" }.root
-                val release = getRelease("$API_BASE/releases/tags/v$version")
+                val release = getRelease("$API_BASE/releases/tags/$tag")
                 val errorMsg = getString(Res.string.update_not_published_stable)
-                check(release.tagName == "v$version" && release.canInstall(registeredInstallation = true)) { errorMsg }
-                val expectedName = windowsInstallerName(version)
-                val asset =
-                    checkNotNull(release.installer) {
-                        "Release v$version does not contain $expectedName"
-                    }
+                check(release.tagName == tag && release.canInstall(registeredInstallation = true)) { errorMsg }
+                val asset = checkNotNull(release.installer) { "Release $tag does not contain an installer" }
                 check(asset.state == "uploaded") { "The update manager is not ready" }
                 check(asset.size in 1..MAX_MANAGER_BYTES) { "The update manager has an invalid size" }
                 val expectedDigest = parseGitHubSHA256(asset.digest)
@@ -310,13 +308,28 @@ data class GitHubDesktopRelease(
                     }
             }
     val installer: GitHubDesktopAsset?
-        get() = assets.singleOrNull { it.name == windowsInstallerName(version) }
+        get() {
+            // Nightlies publish only an x64 installer, under a fixed name like their other assets.
+            val name =
+                when {
+                    !isNightly -> windowsInstallerName(version)
+                    desktopArchitecture() == "x64" -> NIGHTLY_WINDOWS_INSTALLER
+                    else -> return null
+                }
+            return assets.singleOrNull { it.name == name }
+        }
     val url: String get() =
         nightlyAsset?.takeIf { isNightly }?.downloadUrl
             ?: "https://github.com/MetrolistGroup/Metrolist/releases/tag/$tagName"
 
     internal fun canInstall(registeredInstallation: Boolean): Boolean =
-        registeredInstallation && !draft && !prerelease && ReleaseVersion.parse(version)?.prerelease?.isEmpty() == true
+        registeredInstallation &&
+            !draft &&
+            if (isNightly) {
+                prerelease && installer != null
+            } else {
+                !prerelease && ReleaseVersion.parse(version)?.prerelease?.isEmpty() == true
+            }
 }
 
 @Serializable
@@ -386,6 +399,8 @@ internal fun desktopUpdateCheckIsDue(
     lastAttempt: Long,
     now: Long,
 ): Boolean = lastAttempt !in 1..now || now - lastAttempt >= 60 * 60 * 1_000L
+
+private const val NIGHTLY_WINDOWS_INSTALLER = "Metrolist-Installer-windows-x64.exe"
 
 // Each manager installs only its own architecture's portable ZIP, so updates keep the installed architecture.
 private fun windowsInstallerName(version: String): String = "metrolist-installer-windows-${desktopArchitecture()}-$version.exe"

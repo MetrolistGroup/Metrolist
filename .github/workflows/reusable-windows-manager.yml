@@ -3,6 +3,14 @@ name: Windows manager
 on:
   workflow_call:
     inputs:
+      architectures:
+        description: JSON array of installer architectures to build, from x64 and arm64
+        default: '["x64","arm64"]'
+        type: string
+      flex-scheduling:
+        description: Let Blacksmith x64 jobs wait for capacity
+        default: false
+        type: boolean
       test-signing:
         description: Build on GitHub runners with version metadata for SignPath
         default: false
@@ -27,20 +35,14 @@ on:
 jobs:
   build:
     name: Windows manager (${{ matrix.arch }})
-    runs-on: ${{ matrix.arch == 'arm64' && (inputs.test-signing && 'windows-11-arm' || vars.WINDOWS_ARM64_RUNNER || 'windows-11-arm') || (inputs.test-signing && 'windows-2025' || 'blacksmith-2vcpu-windows-2025') }}
+    runs-on: ${{ matrix.arch == 'arm64' && (inputs.test-signing && 'windows-11-arm' || vars.WINDOWS_ARM64_RUNNER || 'windows-11-arm') || (inputs.test-signing && 'windows-2025' || format('blacksmith-2vcpu-windows-2025{0}', inputs.flex-scheduling && ';scheduling=flex' || '')) }}
     timeout-minutes: 30
     permissions:
       contents: read
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - arch: x64
-            machine: '8664'
-            portable-artifact: ${{ inputs.portable-artifact }}
-          - arch: arm64
-            machine: AA64
-            portable-artifact: ${{ inputs.portable-artifact-arm64 }}
+        arch: ${{ fromJSON(inputs.architectures) }}
     env:
       APP_VERSION: ${{ inputs.version }}
       INSTALLER: metrolist-installer-windows-${{ matrix.arch }}-${{ inputs.version }}.exe
@@ -64,7 +66,7 @@ jobs:
         if: inputs.run-verification
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          name: ${{ matrix.portable-artifact }}
+          name: ${{ matrix.arch == 'arm64' && inputs.portable-artifact-arm64 || inputs.portable-artifact }}
           path: release-input
 
       - name: Locate portable payload
@@ -105,7 +107,8 @@ jobs:
           $file = Get-Item "dist/$env:INSTALLER"
           $bytes = [IO.File]::ReadAllBytes($file.FullName)
           $machine = [BitConverter]::ToUInt16($bytes, [BitConverter]::ToInt32($bytes, 0x3c) + 4).ToString('X4')
-          if ($machine -ne '${{ matrix.machine }}') { throw "$env:INSTALLER targets PE machine $machine, expected ${{ matrix.machine }}" }
+          $expected = '${{ matrix.arch == 'arm64' && 'AA64' || '8664' }}'
+          if ($machine -ne $expected) { throw "$env:INSTALLER targets PE machine $machine, expected $expected" }
           $info = $file.VersionInfo
           if ($info.ProductName -cne 'Metrolist' -or $info.ProductVersion -cne $env:APP_VERSION) {
             throw "Unexpected product metadata: $($info.ProductName) $($info.ProductVersion)"
