@@ -59,6 +59,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import com.metrolist.android.locale.AppLocale
 import com.metrolist.android.utils.AppIcon
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.appearance_app_icon
@@ -68,7 +69,6 @@ import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.ui.components.Dialog
 import com.metrolist.shared.utils.isArabRegion
 import org.jetbrains.compose.resources.stringResource
-import java.util.Locale
 
 internal fun getRegionFilteredAppIcons(context: Context): List<AppIcon> {
     val telephony = context.getSystemService(TelephonyManager::class.java)
@@ -84,7 +84,7 @@ internal fun getRegionFilteredAppIcons(context: Context): List<AppIcon> {
         isArabRegion(
             networkCountryIso,
             telephony?.simCountryIso,
-            Locale.getDefault().country,
+            AppLocale.systemLocale(context).country,
         )
 
     return AppIcon.entries.filterNot {
