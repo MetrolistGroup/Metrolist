@@ -1888,7 +1888,7 @@
     <string name="listen_together_custom_server_maintainer">用户</string>
     <string name="listen_together_location_poland">波兰</string>
     <string name="ready_to_migrate">准备迁移</string>
-    <string name="listen_together_insecure_server_message">能够监控或更改此网络流量的人员可以像您一样加入您的房间并更改播放内容。请仅在您信任的网络上使用此服务器。</string>
+    <string name="listen_together_insecure_server_message">能够监控或更改此网络流量的人可以冒用您的身份加入房间并更改播放内容。请仅在您信任的网络上使用此服务器。</string>
     <string name="discord_logout_message">您将退出登录 Discord，Rich Presence 将停止更新。</string>
     <string name="account_logout_message">您将在此设备上退出登录您的 YouTube Music 账号。下载的内容和本地内容将仍然可用。</string>
     <string name="account_keyring_required">Metrolist 需要访问您的系统密钥环才能恢复您的账号。请解锁密钥环。Metrolist 将自动重试。</string>
@@ -2826,4 +2826,6 @@
     <string name="playlist_save_failed">无法添加到 %1$s</string>
     <string name="playlist_save_pending">已保存到 %1$s。在线时将进行同步。</string>
     <string name="playlist_save_skipped">已跳过 %1$s 中的重复项</string>
+    <string name="edit_history_entry">编辑历史记录条目</string>
+    <string name="remove_from_history">从历史记录中移除</string>
 </resources>
