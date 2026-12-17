@@ -49,6 +49,7 @@ private class AndroidLyricsPresentationLeadProvider(
     private val view: View,
 ) : LyricsPresentationLeadProvider {
     private var smoothedFrameSpanNs = Long.MIN_VALUE
+    private var sampledRefreshPeriodNs = 0L
     private var active = false
     private var continuous = false
     private val vsyncTracker =
@@ -74,6 +75,11 @@ private class AndroidLyricsPresentationLeadProvider(
         val display = view.display
         val refreshPeriodNs = refreshPeriodNanos(display)
         val halfRefreshNs = refreshPeriodNs / 2L
+        if (smoothedFrameSpanNs > 0L && sampledRefreshPeriodNs != refreshPeriodNs) {
+            // The display mode changed, so the cached span is stale; use the fallback until a fresh vsync sample lands.
+            smoothedFrameSpanNs = Long.MIN_VALUE
+            if (active) vsyncTracker?.start()
+        }
         val spanNs =
             if (smoothedFrameSpanNs > 0L) {
                 smoothedFrameSpanNs
@@ -130,12 +136,14 @@ private class AndroidLyricsPresentationLeadProvider(
             val expectedPresentNs = data.preferredFrameTimeline.expectedPresentationTimeNanos
             if (expectedPresentNs > frameTimeNs) {
                 val spanNs = expectedPresentNs - frameTimeNs
+                val refreshPeriodNs = refreshPeriodNanos(view.display)
                 smoothedFrameSpanNs =
-                    if (smoothedFrameSpanNs == Long.MIN_VALUE) {
+                    if (smoothedFrameSpanNs == Long.MIN_VALUE || sampledRefreshPeriodNs != refreshPeriodNs) {
                         spanNs
                     } else {
                         smoothedFrameSpanNs + (spanNs - smoothedFrameSpanNs) / FRAME_SPAN_SMOOTHING_DIVISOR
                     }
+                sampledRefreshPeriodNs = refreshPeriodNs
             }
             if (active && continuous) {
                 choreographer.postVsyncCallback(this)
