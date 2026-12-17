@@ -801,7 +801,7 @@ class IosAudioDownloadManager(
                         checkCacheBudget(size)
                         evictCacheLocked(size, completedTemporaryBytes = size)
                     }
-                    val extension = audioExtension(storedMimeType)
+                    val extension = iosAudioFileExtension(storedMimeType)
                     val publishedPath = "$directory/$id-$unique$extension"
                     finalPath = publishedPath
                     check(
@@ -1137,14 +1137,6 @@ class IosAudioDownloadManager(
 
     private fun now(): Long = Clock.System.now().toEpochMilliseconds()
 
-    private fun audioExtension(mimeType: String?): String =
-        when (mimeType?.substringBefore(';')?.lowercase()) {
-            "audio/mp4", "audio/aac", "audio/x-m4a" -> ".m4a"
-            "audio/mpeg", "audio/mp3" -> ".mp3"
-            "audio/wav", "audio/x-wav" -> ".wav"
-            else -> ".audio"
-        }
-
     private fun writeChunk(
         file: NSFileHandle,
         bytes: ByteArray,
@@ -1173,3 +1165,11 @@ data class IosStorageUsage(
 }
 
 private typealias IosDownloadQueueState = AudioDownloadState
+
+internal fun iosAudioFileExtension(mimeType: String?): String =
+    when (mimeType?.substringBefore(';')?.lowercase()) {
+        "audio/mp4", "audio/aac", "audio/x-m4a" -> ".m4a"
+        "audio/mpeg", "audio/mp3" -> ".mp3"
+        "audio/wav", "audio/x-wav" -> ".wav"
+        else -> ".audio"
+    }
