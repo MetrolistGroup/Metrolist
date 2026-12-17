@@ -5,6 +5,7 @@
 
 package com.metrolist.android.ui.components
 
+import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.telephony.TelephonyManager
@@ -52,7 +53,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -70,46 +70,41 @@ import com.metrolist.shared.utils.isArabRegion
 import org.jetbrains.compose.resources.stringResource
 import java.util.Locale
 
+internal fun getRegionFilteredAppIcons(context: Context): List<AppIcon> {
+    val telephony = context.getSystemService(TelephonyManager::class.java)
+    val telephonyFeature =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            PackageManager.FEATURE_TELEPHONY_RADIO_ACCESS
+        } else {
+            PackageManager.FEATURE_TELEPHONY
+        }
+    val hasTelephonyFeature = context.packageManager.hasSystemFeature(telephonyFeature)
+    val networkCountryIso = if (hasTelephonyFeature) telephony?.networkCountryIso else null
+    val restricted =
+        isArabRegion(
+            networkCountryIso,
+            telephony?.simCountryIso,
+            Locale.getDefault().country,
+        )
+
+    return AppIcon.entries.filterNot {
+        restricted && (it == AppIcon.PRIDE_SPECIAL || it == AppIcon.PRIDE_SPECTRUM)
+    }
+}
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AppIconSelectorDialog(
+    availableIcons: List<AppIcon>,
     currentIcon: AppIcon,
     onDismiss: () -> Unit,
     onApply: (AppIcon) -> Unit,
 ) {
-    val context = LocalContext.current
-    val icons =
-        remember {
-            val telephony = context.getSystemService(TelephonyManager::class.java)
-            val telephonyFeature =
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    PackageManager.FEATURE_TELEPHONY_RADIO_ACCESS
-                } else {
-                    PackageManager.FEATURE_TELEPHONY
-                }
-            val hasTelephonyFeature = context.packageManager.hasSystemFeature(telephonyFeature)
-            val networkCountryIso =
-                if (hasTelephonyFeature) {
-                    telephony?.networkCountryIso
-                } else {
-                    null
-                }
-            val restricted =
-                isArabRegion(
-                    networkCountryIso,
-                    telephony?.simCountryIso,
-                    Locale.getDefault().country,
-                )
-            AppIcon.entries.filterNot {
-                restricted &&
-                    (it == AppIcon.PRIDE_SPECIAL || it == AppIcon.PRIDE_SPECTRUM)
-            }
-        }
-    var selectedIcon by remember(currentIcon) {
-        mutableStateOf(if (currentIcon in icons) currentIcon else AppIcon.ORIGINAL)
+    var selectedIcon by remember(currentIcon, availableIcons) {
+        mutableStateOf(if (currentIcon in availableIcons) currentIcon else AppIcon.ORIGINAL)
     }
-    var hasExplicitSelection by remember(currentIcon) {
-        mutableStateOf(currentIcon in icons)
+    var hasExplicitSelection by remember(currentIcon, availableIcons) {
+        mutableStateOf(currentIcon in availableIcons)
     }
     val gridState = rememberLazyGridState()
     val isAtEnd by remember {
@@ -203,7 +198,7 @@ fun AppIconSelectorDialog(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        items(icons, key = { it.name }) { icon ->
+                        items(availableIcons, key = { it.name }) { icon ->
                             val isSelected = hasExplicitSelection && icon == selectedIcon
                             Column(
                                 modifier =

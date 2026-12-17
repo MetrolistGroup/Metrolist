@@ -50,6 +50,7 @@ import com.metrolist.android.spotifyimport.SpotifyLoginScreen
 import com.metrolist.android.spotifyimport.androidSpotifyImportManager
 import com.metrolist.android.ui.component.rememberMetroEqProfilePicker
 import com.metrolist.android.ui.components.AppIconSelectorDialog
+import com.metrolist.android.ui.components.getRegionFilteredAppIcons
 import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.android.ui.player.CanvasCache
 import com.metrolist.android.ui.screens.settings.AndroidAboutScreen
@@ -151,6 +152,10 @@ fun SettingsScreen(
     val miniPlayerInset = LocalMiniPlayerBottomInset.current
     val appUpdateState by AppUpdateManager.state.collectAsState()
     val configuration = LocalConfiguration.current
+    val availableAppIcons =
+        remember(context, configuration) {
+            getRegionFilteredAppIcons(context)
+        }
     val systemLocale = remember(configuration) { AppLocale.systemLocale(context) }
     val systemDefaultLabel = stringResource(Res.string.app_language_system)
     val contentLanguageChoices = rememberAppLanguageChoices()
@@ -184,6 +189,7 @@ fun SettingsScreen(
     var showAppIconDialog by remember { mutableStateOf(false) }
     if (showAppIconDialog) {
         AppIconSelectorDialog(
+            availableIcons = availableAppIcons,
             currentIcon = AppIcon.fromPreference(SharedPreferences.shared.appIcon),
             onDismiss = { showAppIconDialog = false },
             onApply = { icon ->
@@ -193,7 +199,7 @@ fun SettingsScreen(
         )
     }
     val appIconChoices =
-        AppIcon.entries.map { icon ->
+        availableAppIcons.map { icon ->
             SettingsChoice(
                 id = icon.name,
                 label = stringResource(icon.labelRes),
