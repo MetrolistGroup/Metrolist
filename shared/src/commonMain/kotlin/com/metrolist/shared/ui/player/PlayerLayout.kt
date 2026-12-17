@@ -2329,10 +2329,12 @@ internal fun ActiveLyricsLine(
                     .fillMaxWidth(),
             contentAlignment = Alignment.Center,
         ) {
+            val alignment = LyricsUtils.textAlignment(Settings.shared.activeLyricsTextPosition)
+            val lyricColor = resolveLyricsTextColor(textColor)
             val style =
                 MaterialTheme.typography.titleMedium.copy(
                     fontWeight = FontWeight.Bold,
-                    textAlign = LyricsUtils.textAlignment(Settings.shared.activeLyricsTextPosition),
+                    textAlign = alignment,
                     // Keeps the boxless line readable over bright artwork.
                     shadow = if (hasBackground) Shadow(Color.Black.copy(alpha = 0.85f), Offset(0f, 2f), blurRadius = 12f) else null,
                 )
@@ -2363,13 +2365,12 @@ internal fun ActiveLyricsLine(
                             positionProvider = { lyricsPositionState.value },
                             lineEndTimeMs = displayedLineEndTime,
                             isPlaying = isPlaying,
-                            textColor = if (hasBackground) Color.White else resolveLyricsTextColor(textColor),
+                            textColor = lyricColor,
                             useFixedTone = false,
                             lyricStyle = style,
                             textMeasurer = rememberTextMeasurer(),
                             maxLines = 2,
-                            alignment = LyricsUtils.textAlignment(Settings.shared.activeLyricsTextPosition),
-                            fillWidth = !hasBackground,
+                            alignment = alignment,
                             mainLineOnly = hasBackground,
                         )
                     }
@@ -2390,7 +2391,7 @@ internal fun ActiveLyricsLine(
                         Text(
                             text = contextLyricsText(line),
                             style = style.copy(fontWeight = FontWeight.Medium),
-                            color = (if (hasBackground) Color.White else resolveLyricsTextColor(textColor)).copy(alpha = alpha),
+                            color = lyricColor.copy(alpha = alpha),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.fillMaxWidth(),
@@ -2431,10 +2432,6 @@ internal fun ActiveLyricsLine(
                             }
                         }
                     }
-                }
-
-                hasBackground -> {
-                    Box(modifier = Modifier.padding(horizontal = 24.dp)) { lyricsContent() }
                 }
 
                 else -> {

@@ -2506,12 +2506,7 @@ fun PlayerScreen(
                                                         timingOffsetMs = uiState.lyricsOffsetMs,
                                                         isPlaying = isPlaying,
                                                         showLyrics = showActiveLyrics,
-                                                        textColor =
-                                                            if (usesFullscreenThumbnail || canvasMinimalUi) {
-                                                                Color.White
-                                                            } else {
-                                                                textBackgroundColor
-                                                            },
+                                                        textColor = textBackgroundColor,
                                                         isCasting = castState.isConnected,
                                                         isBuffering = castState.isBuffering,
                                                         hasBackground = usesFullscreenThumbnail || canvasMinimalUi,
