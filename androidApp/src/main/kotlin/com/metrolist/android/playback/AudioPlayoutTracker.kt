@@ -1,5 +1,6 @@
 package com.metrolist.android.playback
 
+import androidx.media3.common.C
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.audio.AudioProcessorChain
 import androidx.media3.common.util.Util
@@ -11,10 +12,17 @@ import androidx.media3.exoplayer.audio.ForwardingAudioOutputProvider
 import java.nio.ByteBuffer
 
 internal class AudioPlayoutTracker {
+    @Volatile var waitingForStart = false
+
+    @Volatile var fade: PcmCrossfade.Fade? = null
+    val canFadePcm: Boolean get() = output?.crossfade != null
+
     internal class OutputProgress(
         val config: AudioOutputProvider.OutputConfig,
         val audioOutput: AudioOutput,
     ) {
+        val crossfade =
+            if (config.encoding == C.ENCODING_PCM_16BIT && !config.isOffload && !config.isTunneling) PcmCrossfade(this) else null
         var writtenBytes = 0L
 
         @Volatile var positionUs = -1L
@@ -79,9 +87,11 @@ internal class AudioPlayoutTracker {
                         presentationTimeUs: Long,
                     ): Boolean {
                         val before = buffer.position()
-                        return super.write(buffer, encodedAccessUnitCount, presentationTimeUs).also {
-                            progress.writtenBytes += buffer.position() - before
-                        }
+                        val handled =
+                            progress.crossfade?.write(buffer, waitingForStart, fade, encodedAccessUnitCount, presentationTimeUs)
+                                ?: super.write(buffer, encodedAccessUnitCount, presentationTimeUs)
+                        progress.writtenBytes += buffer.position() - before
+                        return handled
                     }
 
                     override fun getPositionUs(): Long = super.getPositionUs().also { progress.positionUs = it }

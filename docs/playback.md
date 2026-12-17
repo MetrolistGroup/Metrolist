@@ -34,7 +34,7 @@ Linux desktop prefers native PipeWire output. An unavailable library or daemon, 
 
 ## Android track transitions
 
-When crossfade is disabled, or same-album gapless is enabled for consecutive tracks on one album, Android adds the resolved next audio source to the active ExoPlayer playlist before the current track ends. ExoPlayer handles the boundary without replacing the player or its audio session. Output volume applies user, sleep timer, crossfade and normalization attenuation gains, while `NormalizationAudioProcessor` handles boost on PCM. Offload requires gapless support only for queued same-album gapless transitions and stays disabled when either queued track needs normalization boost.
+When crossfade is disabled, or same-album gapless is enabled for consecutive tracks on one album, Android adds the resolved next audio source to the active ExoPlayer playlist before the current track ends. ExoPlayer handles the boundary without replacing the player or its audio session. Output volume applies user, sleep timer and normalization attenuation gains, while `NormalizationAudioProcessor` handles boost on PCM. Android applies [shared-session crossfades](audio-processing.md#equalizer-and-gain) to each player's PCM samples. Offload requires gapless support only for queued same-album gapless transitions and stays disabled when either queued track needs normalization boost.
 
 After a native handover, Android removes finished playlist items before queue promotion. The active player holds only the current source and, while preloading, the next source.
 
