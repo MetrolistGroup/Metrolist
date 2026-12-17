@@ -198,7 +198,7 @@ fun currentAdaptiveLayout(
     return calculateAdaptiveLayout(
         formFactor = formFactor,
         windowSizeClass = adaptiveInfo.windowSizeClass,
-        isTabletop = adaptiveInfo.windowPosture.isTabletop,
+        isTabletop = currentWindowPosture().isTabletop,
         forceBottomNavBar = forceBottomNavBar,
         slimNavBar = slimNavBar,
     )

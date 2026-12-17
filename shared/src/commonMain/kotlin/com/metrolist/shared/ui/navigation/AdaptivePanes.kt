@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.separatingVerticalHingeBounds
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
@@ -68,7 +67,7 @@ private fun separatingHinge(
     minimumPaneWidth: Dp,
 ): Rect? {
     val minimumPanePx = with(LocalDensity.current) { minimumPaneWidth.toPx() }
-    return currentWindowAdaptiveInfoV2().windowPosture.separatingVerticalHingeBounds.firstOrNull { hinge ->
+    return currentWindowPosture().separatingVerticalHingeBounds.firstOrNull { hinge ->
         hinge.top < bounds.bottom && hinge.bottom > bounds.top &&
             hinge.left - bounds.left >= minimumPanePx && bounds.right - hinge.right >= minimumPanePx
     }

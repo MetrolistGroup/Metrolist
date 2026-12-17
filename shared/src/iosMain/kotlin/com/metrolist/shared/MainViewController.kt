@@ -90,6 +90,7 @@ import com.metrolist.shared.state.closestContentCountry
 import com.metrolist.shared.state.contentCountryCodes
 import com.metrolist.shared.storage.IosAudioDownloadManager
 import com.metrolist.shared.storage.ResizableImageDiskCache
+import com.metrolist.shared.ui.IosDisplayRegionsHost
 import com.metrolist.shared.ui.crash.CrashLogsScreen
 import com.metrolist.shared.ui.listentogether.listenTogetherPresentationMessages
 import com.metrolist.shared.ui.mobile.IosLoginScreen
@@ -180,7 +181,9 @@ fun handleOpenUrl(url: String) {
 
 @Composable
 fun MetrolistIOSApp() {
-    IosDensityProvider { MetrolistIOSContent() }
+    IosDisplayRegionsHost {
+        IosDensityProvider { MetrolistIOSContent() }
+    }
 }
 
 @OptIn(ExperimentalForeignApi::class)
