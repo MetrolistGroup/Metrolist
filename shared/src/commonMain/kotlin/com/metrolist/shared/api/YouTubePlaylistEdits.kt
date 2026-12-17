@@ -23,6 +23,7 @@ import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
@@ -469,10 +470,8 @@ internal class YouTubePlaylistEdits(
                 playlistMembership.added(currentEditSession(requestSession), id, videoIds, before)
                 setVideoIds =
                     (acknowledgement["playlistEditResults"] as? JsonArray).orEmpty().mapNotNull { result ->
-                        ((result as? JsonObject)?.get("playlistEditVideoAddedResultData") as? JsonObject)
-                            ?.get("setVideoId")
-                            ?.jsonPrimitive
-                            ?.contentOrNull
+                        val added = (result as? JsonObject)?.get("playlistEditVideoAddedResultData") as? JsonObject
+                        (added?.get("setVideoId") as? JsonPrimitive)?.contentOrNull
                     }
             }
             Result.success(setVideoIds)
