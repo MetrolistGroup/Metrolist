@@ -2828,4 +2828,8 @@
     <string name="playlist_save_skipped">已跳过 %1$s 中的重复项</string>
     <string name="edit_history_entry">编辑历史记录条目</string>
     <string name="remove_from_history">从历史记录中移除</string>
+    <string name="backup_share_desc">创建备份并将其直接发送到另一个应用</string>
+    <string name="backup_share_title">分享备份</string>
+    <string name="play_alongside_other_apps">与其他应用一起播放</string>
+    <string name="play_alongside_other_apps_description">当其他应用播放音频或使用麦克风时，继续播放音乐。Metrolist 不会请求音频焦点。</string>
 </resources>
