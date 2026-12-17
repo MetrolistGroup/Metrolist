@@ -25,6 +25,8 @@ import com.metrolist.shared.generated.resources.app_icon_train_white
 import com.metrolist.shared.generated.resources.app_icon_zenith_dark
 import com.metrolist.shared.generated.resources.app_icon_zenith_light
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.utils.isArabRegion
+import com.metrolist.shared.utils.systemCountryCode
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import platform.Foundation.NSNotificationCenter
@@ -111,7 +113,12 @@ actual fun rememberIosAppIconActions(onError: () -> Unit): IosAppIconActions {
     }
     val choices =
         if (supported) {
-            IosAppIcon.entries.map { SettingsChoice(it.name, stringResource(it.label)) }
+            val restricted = isArabRegion(systemCountryCode())
+            val visible =
+                IosAppIcon.entries.filterNot {
+                    restricted && (it == IosAppIcon.PRIDE_SPECIAL || it == IosAppIcon.PRIDE_SPECTRUM)
+                }
+            visible.map { SettingsChoice(it.name, stringResource(it.label)) }
         } else {
             emptyList()
         }
