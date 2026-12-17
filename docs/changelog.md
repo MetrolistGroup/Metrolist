@@ -1,3 +1,33 @@
+---v14.2.0
+# Android Auto, rebuilt
+Search, a queue and openable pinned playlists in the car. Playback also starts faster and uses less battery.
+
+## Highlights
+- Android Auto search, queue and new car screens (@nyxiereal @Ugoyo @IdanHo @FireLion137)
+- Redesigned Windows installer built with WinUI 3, for x64 and ARM64 (@nyxiereal)
+- Faster playback start, lower battery use and whole-song caching on by default (@nyxiereal @toohiggh)
+- iOS gets casting, Device Connect, every widget and iPhone Duo layouts (@nyxiereal @hehbveh @bryan08tw)
+- Redesigned artist header, sleep timer and predictive back (@applxcake @nyxiereal @mayuur-naik)
+
+## New features
+- Downloaded and liked filters and new sort options in Library (@nyxiereal @mostafaalagamy)
+- Sonosphere and teal.fm scrobbling (@nyxiereal)
+- Opt-in API and MCP server to control Metrolist from other apps (@noelpatata)
+- AI song detection also uses YouTube Music's AI-generated label (@nyxiereal)
+- Neural app icons and an icon picker (@mostafaalagamy @toohiggh)
+- Like button in place of Previous in Android media controls (@PrinceG16)
+- Crossfade switches songs as the next one fades in (@hehbveh)
+- Desktop Classic player layout and a resizable miniplayer with volume (@nyxiereal @7heMech @MolexAlex)
+
+## Fixes
+- Android audio no longer stalls, and plays in the background on Android 17 (@nyxiereal)
+- Cast, DLNA and Sonos playback work again (@nyxiereal @RubeldiRubelda)
+- More reliable downloads, lyrics sync and Discord Rich Presence (@nyxiereal @sahuadarsh0 @hilmoo)
+
+New contributors: @bryan08tw (#5394), @ifritov-dev (#5682), @FreezWRLD (#5696), @RubeldiRubelda (#5777), @MolexAlex (#5781), @SyberHexen (#5796), @WillyJL (#5877), @shplack (#5902), @PrinceG16 (#5903), @alejandrovegab (#5924), @SnowSzn (#5951), @aph11 (#5963), @Cap-Rehan (#6033), @IdanHo (#6073), @malev1994 (#6128), @mumtazka (#6134), @7heMech (#6148), @Ugoyo (#6150) and @4LPH7 (#6213)
+
+Full changelog: https://github.com/MetrolistGroup/Metrolist/compare/v14.1.0...v14.2.0
+
 ---v14.1.0
 # Metrolist Wrapped is here
 Share your Wrapped recaps on [Discord](https://dsc.gg/metrolist) or [r/metrolist](https://www.reddit.com/r/metrolist/).
