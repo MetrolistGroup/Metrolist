@@ -86,6 +86,24 @@ object PodcastLibrary {
         }
     }
 
+    suspend fun setEpisodePlayed(
+        episode: EpisodeItem,
+        played: Boolean,
+        repository: YouTubeRepository = GlobalYouTubeRepository.instance,
+    ): Result<EpisodeItem> {
+        val token = if (played) episode.markPlayedToken else episode.markUnplayedToken
+        if (token.isNullOrBlank()) {
+            return Result.failure(IllegalStateException("Episode played action is unavailable"))
+        }
+        return repository.markEpisodePlayed(token).map {
+            episode.copy(
+                markedPlayed = played,
+                playbackProgressPercent = if (played) 100 else null,
+                playbackPositionMs = if (played) episode.playbackPositionMs else 0L,
+            )
+        }
+    }
+
     suspend fun setEpisodeSaved(
         database: MusicDatabase,
         episode: EpisodeItem,

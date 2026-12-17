@@ -153,6 +153,15 @@ fun PodcastScreen(
                     }
                 }
             },
+            onToggleEpisodePlayed = { episode, played ->
+                scope.launch {
+                    PodcastLibrary.setEpisodePlayed(episode, played).onSuccess { updated ->
+                        pager.updatePage { latest ->
+                            latest.copy(episodes = latest.episodes.map { if (it.id == updated.id) updated else it })
+                        }
+                    }
+                }
+            },
             onPlayNext = { playerConnection?.addToQueue(it.toSongItem(currentPage?.podcast?.title), playNext = true) },
             onAddToQueue = { playerConnection?.addToQueue(it.toSongItem(currentPage?.podcast?.title)) },
             onDownload = { episode ->

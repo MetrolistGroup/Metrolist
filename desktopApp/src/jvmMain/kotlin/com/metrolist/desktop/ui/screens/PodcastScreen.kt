@@ -46,6 +46,7 @@ fun PodcastScreen(colorScheme: ColorScheme) {
                 songs.getOrNull(index)?.let { PlayerState.playTrack(it, songs) }
             },
             onToggleEpisodeSaved = PodcastState::toggleEpisodeSaved,
+            onToggleEpisodePlayed = PodcastState::setEpisodePlayed,
             onPlayNext = { PlayerState.playNext(it.toSongItem(page?.podcast?.title)) },
             onAddToQueue = { PlayerState.addToQueue(it.toSongItem(page?.podcast?.title)) },
             onDownload = { DownloadManager.download(it.toSongItem(page?.podcast?.title)) },

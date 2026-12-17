@@ -254,6 +254,45 @@ class NewPodcastEpisodeParserTest {
     }
 
     @Test
+    fun parsesMarkPlayedFeedbackTokensFromEpisodeMenu() {
+        val item =
+            Json
+                .parseToJsonElement(
+                    """
+                    {"musicMultiRowListItemRenderer": {
+                      "onTap": {"watchEndpoint": {"videoId": "ep", "watchEndpointMusicSupportedConfigs": {"watchEndpointMusicConfig": {"musicVideoType": "MUSIC_VIDEO_TYPE_PODCAST_EPISODE"}}}},
+                      "title": {"runs": [{"text": "Episode"}]},
+                      "menu": {"menuRenderer": {"items": [
+                        {"toggleMenuServiceItemRenderer": {
+                          "defaultText": {"runs": [{"text": "Save to library"}]},
+                          "defaultIcon": {"iconType": "BOOKMARK_BORDER"},
+                          "defaultServiceEndpoint": {"feedbackEndpoint": {"feedbackToken": "save"}},
+                          "toggledText": {"runs": [{"text": "Remove from library"}]},
+                          "toggledIcon": {"iconType": "BOOKMARK"},
+                          "toggledServiceEndpoint": {"feedbackEndpoint": {"feedbackToken": "unsave"}},
+                          "isToggled": false
+                        }},
+                        {"toggleMenuServiceItemRenderer": {
+                          "defaultText": {"runs": [{"text": "Mark as played"}]},
+                          "defaultIcon": {"iconType": "CHECK"},
+                          "defaultServiceEndpoint": {"feedbackEndpoint": {"feedbackToken": "mark-played"}},
+                          "toggledText": {"runs": [{"text": "Mark as unplayed"}]},
+                          "toggledIcon": {"iconType": "ARROW_UNDO"},
+                          "toggledServiceEndpoint": {"feedbackEndpoint": {"feedbackToken": "mark-unplayed"}},
+                          "isToggled": true
+                        }}
+                      ]}}
+                    }}
+                    """.trimIndent(),
+                ).jsonObject
+        val episode = YouTubeResponseParser.parseItem(item) as EpisodeItem
+        assertEquals("mark-played", episode.markPlayedToken)
+        assertEquals("mark-unplayed", episode.markUnplayedToken)
+        assertEquals(true, episode.markedPlayed)
+        assertEquals(true, episode.isPlayed)
+    }
+
+    @Test
     fun parsesWatchResumePointWithoutChangingEpisodeId() {
         val renderer = """{
             "onTap": {"watchEndpoint": {"videoId": "episode-id", "startTimeSeconds": 2813,

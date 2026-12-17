@@ -208,8 +208,14 @@ data class EpisodeItem(
     val durationText: String? = null,
     val playbackProgressPercent: Int? = null,
     val playbackPositionMs: Long? = null,
+    val markPlayedToken: String? = null,
+    val markUnplayedToken: String? = null,
+    val markedPlayed: Boolean = false,
     override val isUnavailable: Boolean = false,
-) : YTItem()
+) : YTItem() {
+    val isPlayed: Boolean
+        get() = markedPlayed || (playbackProgressPercent != null && playbackProgressPercent >= 100)
+}
 
 fun YTItem.isAvailableOffline(cachedSongIds: Set<String>): Boolean =
     when (this) {

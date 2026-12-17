@@ -5593,6 +5593,10 @@
     <string name="sponsorblock_podcasts_description">Skip sponsors, self-promotion and interaction reminders in podcast episodes only. (https://sponsor.ajay.app)</string>
     <string name="sponsorblock_skipped">Skipped promotional segment</string>
     <string name="episode_played">Played</string>
+    <!-- Translators: Imperative action label for marking a podcast episode as played. -->
+    <string name="mark_as_played">Mark as played</string>
+    <!-- Translators: Imperative action label for marking a podcast episode as unplayed. -->
+    <string name="mark_as_unplayed">Mark as unplayed</string>
     <string name="lastfm_service_error">Last.fm sign-in is unavailable. Please try again later.</string>
     <string name="crash_logs" translatable="false">Crash logs</string>
     <string name="crash_restart" translatable="false">Restart app</string>

@@ -1513,6 +1513,19 @@ class YouTubeRepository(
             .onFailure { error -> YtLogger.e(TAG, "saveEpisode failed type=${error::class.simpleName ?: "unknown"}") }
             .isSuccess
 
+    suspend fun markEpisodePlayed(feedbackToken: String): Result<Unit> =
+        try {
+            val token =
+                feedbackToken.takeIf { it.isNotBlank() } ?: return Result.failure(IllegalArgumentException("Missing episode played token"))
+            val response = innerTube.feedback(YouTubeClient.WEB_REMIX, listOf(token))
+            check(response.status.isSuccess()) { "Episode played update failed with HTTP ${response.status.value}" }
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+
     suspend fun setEpisodeSaved(
         episodeId: String,
         saved: Boolean,
