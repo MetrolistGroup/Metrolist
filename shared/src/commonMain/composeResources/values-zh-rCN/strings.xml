@@ -1250,7 +1250,7 @@
     <string name="classic_recommendations_desc">从您自己的收听记录中生成猜你喜欢，然后按顺序播放您专属的 YouTube 接下来播放，就像 Metrolist 13 那样</string>
     <string name="classic_recommendations_desc_desktop">按顺序播放您专属的 YouTube 接下来播放，就像 Metrolist 13 那样</string>
     <string name="no_new_playlist_suggestions">没有新的播放列表建议</string>
-    <string name="share_song_to_story">分享到故事</string>
+    <string name="share_song_to_story">分享到快拍</string>
     <string name="song_share_link">歌曲链接</string>
     <string name="content_undo_hint">您可以在 %1$s 中撤销此操作。</string>
     <string name="content_undo_path">%1$s &gt; %2$s &gt; %3$s</string>
