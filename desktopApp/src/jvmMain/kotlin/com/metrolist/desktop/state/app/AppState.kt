@@ -209,7 +209,7 @@ object AppState {
                         return@launch
                     }
                     DesktopUpdateManager
-                        .downloadAndLaunch(release.tagName) {
+                        .downloadAndLaunch(release.tagName, release.installer?.digest) {
                             withContext(Dispatchers.Main) { UiState.updateManagerStarted = true }
                         }.fold(
                             onSuccess = {},
