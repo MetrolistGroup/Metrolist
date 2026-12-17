@@ -1223,6 +1223,11 @@ private fun VintageMiniPlayerContent(
             IconButton(
                 onClick = onSkipPrevious,
                 enabled = canSkipPrevious,
+                colors =
+                    IconButtonDefaults.iconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    ),
                 modifier = Modifier.testTag("mini_player_skip_previous").tvFocusHighlight(CircleShape, scale = 1f),
                 shapes = IconButtonDefaults.shapes(),
             ) {
@@ -1236,6 +1241,11 @@ private fun VintageMiniPlayerContent(
 
             IconButton(
                 onClick = onTogglePlayPause,
+                colors =
+                    IconButtonDefaults.iconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                    ),
                 modifier = Modifier.testTag("mini_player_play").tvFocusHighlight(CircleShape, scale = 1f),
                 shapes = IconButtonDefaults.shapes(),
             ) {
@@ -1264,7 +1274,7 @@ private fun VintageMiniPlayerContent(
                                 },
                             ),
                         modifier = Modifier.size(28.dp),
-                        tint = contentColor,
+                        tint = MaterialTheme.colorScheme.onPrimary,
                     )
                 }
             }
@@ -1272,6 +1282,11 @@ private fun VintageMiniPlayerContent(
             IconButton(
                 onClick = onSkipNext,
                 enabled = canSkipNext,
+                colors =
+                    IconButtonDefaults.iconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    ),
                 modifier = Modifier.testTag("mini_player_skip_next").tvFocusHighlight(CircleShape, scale = 1f),
                 shapes = IconButtonDefaults.shapes(),
             ) {
