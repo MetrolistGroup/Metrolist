@@ -48,6 +48,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.NavigationItemIconPosition
 import androidx.compose.material3.ShortNavigationBar
@@ -364,7 +366,10 @@ fun <T> AdaptiveNavigationScaffold(
             )
     val floatingBar = floatingNavigation && navigationSuiteType.isNavigationBar
     val slimBar = !floatingBar && navigationSuiteType.isShortNavigationBar
-    val customNavigation = desktopRail || floatingBar || slimBar
+    val classicBottomBar =
+        layout.formFactor == AdaptiveFormFactor.TOUCH && navigationSuiteType.isNavigationBar &&
+            !floatingBar && !slimBar
+    val customNavigation = desktopRail || floatingBar || slimBar || classicBottomBar
     val density = LocalDensity.current
 
     // Keep the screen under one lookahead parent when navigation preferences or window size change.
@@ -426,7 +431,15 @@ fun <T> AdaptiveNavigationScaffold(
                         }
                     }
                 }
-                if (slimBar) {
+                if (classicBottomBar) {
+                    ClassicBottomNavigationBar(
+                        items = visibleItems,
+                        selectedKey = selectedKey,
+                        onSelect = onSelect,
+                        navigationVisible = navigationVisible,
+                        itemModifier = itemModifier,
+                    )
+                } else if (slimBar) {
                     SlimNavigationBar(
                         items = visibleItems,
                         selectedKey = selectedKey,
@@ -663,6 +676,49 @@ private fun <T> DesktopWideNavigationRail(
                         navigationFooter(isSidebarExpanded)
                     }
                 }
+            }
+        }
+    }
+}
+
+ 
+@Composable
+private fun <T> ColumnScope.ClassicBottomNavigationBar(
+    items: List<AdaptiveNavigationItem<T>>,
+    selectedKey: T?,
+    onSelect: (T) -> Unit,
+    navigationVisible: Boolean,
+    itemModifier: @Composable (T) -> Modifier,
+) {
+    AnimatedVisibility(
+        visible = navigationVisible,
+        enter = expandVertically(expandFrom = Alignment.Bottom),
+        exit = shrinkVertically(shrinkTowards = Alignment.Bottom),
+    ) {
+        NavigationBar(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        ) {
+            items.forEach { item ->
+                val selected = item.key == selectedKey
+                NavigationBarItem(
+                    selected = selected,
+                    onClick = { onSelect(item.key) },
+                    icon = {
+                        Icon(
+                            imageVector = if (selected) item.selectedIcon else item.icon,
+                            contentDescription = item.label,
+                        )
+                    },
+                    label = {
+                        Text(
+                            text = item.label,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
+                    modifier = itemModifier(item.key),
+                )
             }
         }
     }
