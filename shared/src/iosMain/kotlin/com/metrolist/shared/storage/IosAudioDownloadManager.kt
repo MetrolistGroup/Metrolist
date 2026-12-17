@@ -835,10 +835,11 @@ class IosAudioDownloadManager(
                         } else {
                             "$directory/$id-$unique$extension"
                         }
-                    finalPath = publishedPath
                     check(
                         fileManager.moveItemAtPath(temporaryPath, toPath = publishedPath, error = null),
                     ) { "Could not publish audio file" }
+                    // Set only after the move, so a failed move never deletes a file someone else put at that name.
+                    finalPath = publishedPath
                     synchronized(verifiedMp4PathsLock) { verifiedMp4Paths += publishedPath }
                     if (kind == KIND_DOWNLOAD) excludeFromBackup(publishedPath)
                     val currentTime = now()
@@ -1091,6 +1092,7 @@ class IosAudioDownloadManager(
         val entries = database.dao().cachedAudioByLastAccessed(KIND_DOWNLOAD)
         val reservedPaths = entries.mapTo(mutableSetOf()) { it.filePath }
         entries.forEach { entry ->
+            if (isManagedPath(entry.filePath, downloadsDirectory)) return@forEach
             val name = entry.filePath.substringAfterLast('/')
             val legacyPath = "$legacyDownloadsDirectory/$name"
             if (name.isBlank() || name.endsWith(".part") || !fileManager.fileExistsAtPath(legacyPath)) return@forEach
