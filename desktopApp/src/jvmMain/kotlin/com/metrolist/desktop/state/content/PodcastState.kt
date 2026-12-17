@@ -15,6 +15,7 @@ import com.metrolist.shared.model.EpisodeItem
 import com.metrolist.shared.model.PodcastPage
 import com.metrolist.shared.model.toSongItem
 import com.metrolist.shared.model.withPlayedUpdate
+import com.metrolist.shared.model.withSavedUpdate
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.PodcastLibrary
@@ -129,7 +130,14 @@ object PodcastState {
             val database = GlobalContext.get().get<MusicDatabase>()
             PodcastLibrary.setEpisodeSaved(database, episode, !episode.saved).onSuccess { updated ->
                 val latest = page?.takeIf { it.podcast.id == current.podcast.id } ?: return@onSuccess
-                pager?.updatePage { latest.copy(episodes = latest.episodes.map { if (it.id == updated.id) updated else it }) }
+                pager?.updatePage {
+                    latest.copy(
+                        episodes =
+                            latest.episodes.map { currentEpisode ->
+                                if (currentEpisode.id == updated.id) currentEpisode.withSavedUpdate(updated) else currentEpisode
+                            },
+                    )
+                }
             }
         }
     }

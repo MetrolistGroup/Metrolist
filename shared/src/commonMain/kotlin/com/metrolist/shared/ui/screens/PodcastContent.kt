@@ -551,8 +551,9 @@ private fun EpisodeRow(
     val isPressed by interactionSource.collectIsPressedAsState()
     val serverProgressPercent = if (episode.markedPlayed) 100 else episode.playbackProgressPercent
     val progress = episodeProgressFraction(episode.id, episode.duration, serverProgressPercent)
+    val isPlayed = episode.isPlayed || (progress != null && progress >= 1f)
     val canTogglePlayed =
-        if (episode.isPlayed) !episode.markUnplayedToken.isNullOrBlank() else !episode.markPlayedToken.isNullOrBlank()
+        if (isPlayed) !episode.markUnplayedToken.isNullOrBlank() else !episode.markPlayedToken.isNullOrBlank()
     val primaryTint =
         when {
             progress == null -> 0f
@@ -626,11 +627,11 @@ private fun EpisodeRow(
                                     shape = groupedMenuItemShapes(itemIndex++, menuItemCount).shape,
                                     text =
                                         stringResource(
-                                            if (episode.isPlayed) Res.string.mark_as_unplayed else Res.string.mark_as_played,
+                                            if (isPlayed) Res.string.mark_as_unplayed else Res.string.mark_as_played,
                                         ),
                                 ) {
                                     showMenu = false
-                                    onTogglePlayed(!episode.isPlayed)
+                                    onTogglePlayed(!isPlayed)
                                 }
                             }
                             EpisodeAction(stringResource(Res.string.play_next), enabled = !episode.isUnavailable) {

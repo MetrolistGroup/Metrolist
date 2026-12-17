@@ -254,6 +254,13 @@ fun EpisodeItem.withPlayedUpdate(update: EpisodeItem): EpisodeItem =
         playbackPositionMs = update.playbackPositionMs,
     )
 
+/** Apply only saved-state fields so a concurrent played update is not overwritten. */
+fun EpisodeItem.withSavedUpdate(update: EpisodeItem): EpisodeItem =
+    copy(
+        saved = update.saved,
+        playlistSetVideoId = update.playlistSetVideoId,
+    )
+
 @Immutable
 @Serializable
 data class BrowseItem(
