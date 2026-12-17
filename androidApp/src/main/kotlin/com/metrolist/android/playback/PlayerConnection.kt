@@ -1126,7 +1126,7 @@ class PlayerConnection(
                 songs,
                 startIndex = if (shuffle) songs.indices.random() else 0,
                 queueTitle = null,
-                finite = false,
+                finite = true,
                 shuffleModeEnabled = shuffle,
                 playlistPage = null,
                 songsOnly = false,
@@ -1283,12 +1283,12 @@ class PlayerConnection(
         val service = musicService ?: return
         val casting = service.castManager.state.value
         val current = if (casting.isConnected) casting.isPlaying else service.player.wantsPlayback
-        if (!casting.isConnected && requested == current) return
+        // Only local playback has immediate intent. Remote reports can lag several commands.
+        if (requested == current && !casting.isConnected && !AndroidDeviceConnect.manager.remote.hasActiveOrPendingSession) return
         val playing = requested ?: !current
         val action = if (playing) DcPlaybackAction.PLAY else DcPlaybackAction.PAUSE
         if (AndroidDeviceConnect.intercept(DcPlaybackCommand(action), expectedQueue = _queueSnapshot.value)) return
         if (casting.isConnected) {
-            // Receiver reports can lag several commands. Always send explicit play and pause requests.
             service.setCastPlayback(playing)
         } else if (!playing) {
             service.player.pause()

@@ -43,6 +43,7 @@ class DeviceConnectRemote(
     private val _state = MutableStateFlow(DcSyncState())
     val state: StateFlow<DcSyncState> = _state.asStateFlow()
     val isActive: Boolean get() = state.value.sessionId != null
+    val hasActiveOrPendingSession: Boolean get() = startingDefaultPlayback || isActive
 
     val willStartRemotePlayback: Boolean get() = isActive || availableDefaultDevice() != null
 
