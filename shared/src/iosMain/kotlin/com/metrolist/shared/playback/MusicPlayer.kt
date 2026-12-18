@@ -492,6 +492,7 @@ class MusicPlayer internal constructor(
         var joinTimeout: Job? = null
         var durationMs = 0L
         var nextSwitchMs: Long? = null
+        val audioTapGain = MutableStateFlow(1f)
         var outgoingGain = 1f
         var incomingGain = 1f
     }
@@ -1038,6 +1039,7 @@ class MusicPlayer internal constructor(
                     // The route switch interrupts the audio itself, so the early end can change with it.
                     if (crossfadeBridge == null) setCrossfadeSwitch(plannedCrossfadeSwitchMs(playbackEndMs(), nativePositionMs()))
                 }
+                if (bridgeFile != null) applyPlaybackVolume()
                 sampleChanges.trySend(Unit)
                 val userInfo = notification?.userInfo ?: return@addObserverForName
                 val reasonNumber = userInfo[AVAudioSessionRouteChangeReasonKey] as? NSNumber ?: return@addObserverForName
@@ -1715,7 +1717,10 @@ class MusicPlayer internal constructor(
         val nextNormalizationGain =
             playbackNormalizationGain(nextResource?.loudnessDb, normalizationEnabled, level, nextResource?.perceptualLoudnessDb)
         // The mixed start was rendered for one tap gain, and changing it there would also move the previous song's tail.
-        audioTapGain.value = bridgeOverlap?.tapGain ?: currentNormalizationGain.coerceAtLeast(1f)
+        val overlap = bridgeOverlap
+        val attenuateInTap = bridgeFile != null && airPlayRoute && audioTapInstalled
+        val tapGain = overlap?.tapGain ?: currentNormalizationGain.coerceAtLeast(1f)
+        audioTapGain.value = if (attenuateInTap) tapGain * currentNormalizationGain.coerceAtMost(1f) else tapGain
         preparedPlayback?.audioTapGain?.value = nextNormalizationGain.coerceAtLeast(1f)
         val fading = fadingOut
         val progress =
@@ -1732,7 +1737,11 @@ class MusicPlayer internal constructor(
                 _volume.value,
                 sleepTimerGain,
                 if (fading != null) incomingGain else outgoingGain,
-                if (audioTapInstalled) currentNormalizationGain.coerceAtMost(1f) else currentNormalizationGain,
+                when {
+                    attenuateInTap -> 1f
+                    audioTapInstalled -> currentNormalizationGain.coerceAtMost(1f)
+                    else -> currentNormalizationGain
+                },
             )
         if (fading != null) {
             val tailNormalizationGain =
@@ -2309,12 +2318,16 @@ class MusicPlayer internal constructor(
                         created.forwardPlaybackEndTime = crossfadeSwitchTime(it)
                     }
                 if (needsBridgeAudioTap(bridge.prepared)) {
+                    // AVQueuePlayer can process the mixed tail before the item change reaches the main thread.
+                    // Apply AirPlay attenuation before the tap limits samples, without changing the prepared player.
+                    bridge.audioTapGain.value =
+                        if (airPlayRoute) bridge.incomingGain * normalizationAttenuation(bridge.prepared.resource) else bridge.incomingGain
                     bridge.audioTapAttempted = true
                     installIosAudioProcessingTap(
                         scope,
                         asset,
                         created,
-                        bridge.prepared.audioTapGain,
+                        bridge.audioTapGain,
                         playbackPitch,
                         bridge.prepared.pitchAvailability,
                     ) { installed ->
@@ -2615,7 +2628,7 @@ class MusicPlayer internal constructor(
         audioProcessingReady = bridge != null || prepared.audioProcessingReady
         audioTapInstalled = bridge?.audioTapInstalled ?: prepared.audioTapInstalled
         audioTapAttempted = bridge?.audioTapAttempted ?: prepared.audioTapAttempted
-        audioTapGain = prepared.audioTapGain
+        audioTapGain = bridge?.audioTapGain ?: prepared.audioTapGain
         activePitchAvailability.value = prepared.pitchAvailability
         preparedPlayback = null
         crossfadeStartMs = null
