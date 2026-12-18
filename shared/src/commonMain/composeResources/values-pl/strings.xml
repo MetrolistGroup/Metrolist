@@ -137,7 +137,7 @@
     <string name="lyrics_not_found">Nie znaleziono tekstu</string>
     <string name="sleep_timer">Wyłącznik czasowy</string>
     <string name="sleep_timer_end_current_song">Koniec bieżącego utworu</string>
-    <string name="sleep_timer_fade_out_enabled">Dźwięk będzie stopniowo wyciszany w ciągu ostatniej minuty.</string>
+    <string name="sleep_timer_fade_out_enabled">Dźwięk będzie stopniowo wyciszany w ciągu ostatniej minuty</string>
     <string name="sleep_timer_remaining">Pozostało: %1$s</string>
     <string name="sleep_timer_cancel">Anuluj wyłącznik czasowy</string>
     <string name="error_unknown">Nieznany błąd</string>
@@ -378,7 +378,7 @@
     <string name="appearance_slim_bottom_nav_description">Usuń etykiety z paska nawigacyjnego</string>
     <string name="appearance_swipe_song_gesture">Gest przesunięcia utworu</string>
     <string name="appearance_swipe_song_gesture_description">Przesuń utwór w lewo, aby dodać go do kolejki, lub w prawo, aby odtworzyć jako następny</string>
-    <string name="appearance_swipe_song_gesture_playlists">Gest przesunięcia utworu w playlistach</string>
+    <string name="appearance_swipe_song_gesture_playlists">Gest przesunięcia utworu na playlistach</string>
     <string name="appearance_swipe_song_gesture_playlists_description">Przesuń utwór, aby usunąć go z playlisty</string>
     <string name="appearance_enable_haptic_feedback">Wibracje</string>
     <string name="appearance_enable_haptic_feedback_description">Wibracje przy stuknięciach w przyciski i interakcjach</string>
@@ -468,7 +468,7 @@
         <item quantity="many">%1$d playlist</item>
         <item quantity="other">%1$d playlist</item>
     </plurals>
-    <string name="spotify_track_limit_warning">Import ze Spotify jest ograniczony do pierwszych 5000 utworów w każdej playliście.</string>
+    <string name="spotify_track_limit_warning">Import ze Spotify jest ograniczony do pierwszych 5000 utworów na każdej playliście.</string>
     <plurals name="spotify_playlist_track_count">
         <item quantity="one">%1$d utwór</item>
         <item quantity="few">%1$d utwory</item>
@@ -640,7 +640,7 @@
     <string name="ai_api_key_label">Klucz API</string>
     <string name="ai_system_prompt_label">Prompt systemowy</string>
     <string name="ai_translation_enable">Tłumacz teksty piosenek</string>
-    <string name="ai_translation_enable_description">Pokazuj tekst piosenki w Twoim języku pod oryginalnymi słowami</string>
+    <string name="ai_translation_enable_description">Wyświetla tekst utworu w Twoim języku pod oryginalnym tekstem</string>
     <string name="ai_translation_for_track">Tłumaczenie AI dla tego utworu</string>
     <string name="ai_translation_new_title">Nowe tłumaczenie tekstów przez AI</string>
     <string name="ai_translation_new_desc">Utwórz nowe tłumaczenie</string>
@@ -733,7 +733,7 @@
     <string name="history_just_now">przed chwilą</string>
     <string name="history_no_search_results">Brak historii pasującej do wyszukiwania</string>
     <string name="history_refresh">Odśwież historię</string>
-    <string name="history_remote_delete_unavailable">Zdalne usuwanie będzie możliwe dopiero po zsynchronizowaniu elementu z YouTube, gdy jesteś zalogowany.</string>
+    <string name="history_remote_delete_unavailable">Zdalne usuwanie jest niedostępne, dopóki ten element nie zsynchronizuje się z YouTube po zalogowaniu.</string>
     <string name="history_remove_item_message">Usuń %1$s ze swojej historii odtwarzania.</string>
     <string name="history_sort_listening_time">Czas odtwarzania</string>
     <string name="home_load_item_failed">Nie udało się wczytać %1$s</string>
@@ -882,7 +882,7 @@
     <string name="skipped_duplicate">Pominięto duplikat</string>
     <string name="small_album_art">Mała okładka albumu</string>
     <string name="solid_black">Czysta czerń</string>
-    <string name="song_already_in_playlist">%1$s znajduje się już w playliście.</string>
+    <string name="song_already_in_playlist">%1$s znajduje się już na tej playliście.</string>
     <string name="song_already_in_named_playlist">%1$s znajduje się już w %2$s.</string>
     <string name="song_details">Szczegóły utworu</string>
     <string name="music_video_not_found">Brak teledysku dla tego utworu.</string>
@@ -895,8 +895,8 @@
     <string name="source">Źródło</string>
     <string name="start_typing_to_search_music">Zacznij pisać, aby wyszukać w YouTube Music</string>
     <string name="statistics_activity">Aktywność</string>
-    <string name="statistics_duration_hours_minutes">%1$dh %2$dm</string>
-    <string name="statistics_duration_minutes">%1$dm</string>
+    <string name="statistics_duration_hours_minutes">%1$d g %2$d min</string>
+    <string name="statistics_duration_minutes">%1$d min</string>
     <string name="statistics_lifetime">Łącznie</string>
     <string name="statistics_listening_habits">Zwyczaje słuchania</string>
     <string name="statistics_overview">Przegląd</string>
@@ -1295,7 +1295,7 @@
     <string name="spotify_import_selected_count">Wybrano: %1$d</string>
     <string name="spotify_import_playlist_label">Playlista Spotify</string>
     <string name="spotify_import_review">Przejrzyj (%1$d)</string>
-    <string name="spotify_import_limit_warning">Import ze Spotify jest ograniczony do pierwszych 5000 utworów w każdej playliście.</string>
+    <string name="spotify_import_limit_warning">Import ze Spotify jest ograniczony do pierwszych 5000 pozycji na każdej playliście.</string>
     <string name="spotify_import_choose_destination">Wybierz miejsce docelowe</string>
     <string name="spotify_import_destination_description">Utwórz zsynchronizowaną playlistę YouTube Music lub dodaj te utwory do jednej, którą możesz edytować.</string>
     <string name="spotify_import_create_new_playlist">Utwórz nową playlistę YouTube Music</string>
@@ -1317,7 +1317,7 @@
     <string name="spotify_import_imported_partial">Zaimportowane playlisty: %1$d z %2$d. Liczba utworów: %3$d. Nieudane importy: %4$d.</string>
     <string name="spotify_import_imported_none">Nie udało się zaimportować żadnej z wybranych playlist ze Spotify.</string>
     <string name="spotify_import_canceled">Anulowano import ze Spotify. Przetworzone playlisty: %1$d z %2$d.</string>
-    <string name="spotify_import_all_already_in_destination">Wszystkie dopasowane utwory są już w docelowej playliście.</string>
+    <string name="spotify_import_all_already_in_destination">Wszystkie dopasowane utwory są już na docelowej playliście.</string>
     <string name="spotify_import_alert_title">Import ze Spotify</string>
     <string name="settings_localization">Język i region</string>
     <string name="settings_content_language">Domyślny język treści</string>
@@ -1805,7 +1805,7 @@
     <string name="lastfm_scrobble_percentage">Procent: %1$d%2$s</string>
     <string name="lyrics_offset">Przesunięcie tekstu</string>
     <string name="device_connect_paired">Sparowano</string>
-    <string name="device_connect_signed_out_pairing">Nie jesteś zalogowany. Przed zatwierdzeniem porównaj kod parowania na obu urządzeniach.</string>
+    <string name="device_connect_signed_out_pairing">Wylogowano. Przed zatwierdzeniem porównaj kod parowania na obu urządzeniach.</string>
     <string name="device_connect_pair">Sparuj</string>
     <string name="device_connect_waiting_approval">Oczekiwanie na zatwierdzenie…</string>
     <string name="device_connect_pairing">Parowanie…</string>
@@ -1964,7 +1964,7 @@
     <string name="ai_provider_group_services">Usługi tłumaczeniowe</string>
     <string name="ai_connection">Połączenie</string>
     <string name="ai_models">Modele</string>
-    <string name="ai_openrouter_oauth_active">Zalogowano przez OpenRouter. Aplikacja ignoruje klucz API podany poniżej, gdy jesteś zalogowany.</string>
+    <string name="ai_openrouter_oauth_active">Zalogowano przez OpenRouter. Po zalogowaniu aplikacja ignoruje klucz API podany poniżej.</string>
     <string name="ai_model_free">Darmowy</string>
     <string name="ai_model_speed">~%1$s tokenów/s</string>
     <string name="ai_model_same_as_translation">Tak jak model tłumaczenia</string>
@@ -1984,7 +1984,7 @@
     <string name="ai_test_missing_credentials">Dodaj dane uwierzytelniające przed rozpoczęciem testowania.</string>
     <string name="ai_test_detection_result">Wykryto: wymaga tłumaczenia = %1$s</string>
     <string name="ai_test_translation_result">Przykładowe tłumaczenie: %1$s</string>
-    <string name="openrouter_signed_in_description">Zalogowano. Aplikacja ignoruje Twój klucz API, dopóki pozostajesz zalogowany.</string>
+    <string name="openrouter_signed_in_description">Zalogowano. Po zalogowaniu aplikacja ignoruje Twój klucz API.</string>
     <string name="export_as_format">Eksportuj jako „%1$s”</string>
     <string name="exporting_collection">Eksportowanie: %1$s</string>
     <string name="device_connect_pair_hint">Aby sparować nowe urządzenie, przejdź do sekcji Integracje w Ustawieniach.</string>
@@ -2408,7 +2408,7 @@
     <string name="settings_equalizer_overview">Presety dźwięku, pasma częstotliwości i profile</string>
     <string name="settings_fonts_overview">Wybór i import czcionek</string>
     <string name="settings_artwork_overview">Animowane okładki, źródła grafik i jakość wideo</string>
-    <string name="settings_mini_player_overview">Układ, grafiki i przyciski odtwarzania</string>
+    <string name="settings_mini_player_overview">Układ, okładki i przyciski odtwarzania</string>
     <string name="settings_lyrics_sources_overview">Włącz źródła tekstów i ustal ich priorytet</string>
     <string name="settings_lyrics_translation_overview">Języki tłumaczenia, dostawcy i modele</string>
     <string name="settings_lyrics_romanization_overview">Teksty w alfabecie łacińskim, położenie i wykrywanie języka</string>
@@ -2826,11 +2826,11 @@
     <string name="android_auto_voice_search_prefer_artist">Preferuj wykonawcę</string>
     <string name="scrobble_service">Serwis</string>
     <string name="scrobble_connected_as">Połączono jako %1$s</string>
-    <string name="sonosphere_now_playing_description">Pokaż aktualną piosenkę na Sonosphere</string>
+    <string name="sonosphere_now_playing_description">Wyświetla aktualnie odtwarzany utwór na Sonosphere</string>
     <string name="sonosphere_connect_token">Połącz za pomocą tokena Sonosphere</string>
     <string name="sonosphere_connect_title">Połącz z Sonosphere</string>
     <string name="sonosphere_token">Token</string>
-    <string name="teal_now_playing_description">Pokaż aktualną piosenkę na teal.fm</string>
+    <string name="teal_now_playing_description">Wyświetla aktualnie odtwarzany utwór na teal.fm</string>
     <string name="teal_connect_account">Połącz z kontem Atmosphere</string>
     <string name="teal_connect_title">Połącz z teal.fm</string>
     <string name="teal_app_password">Hasło aplikacji</string>
@@ -3028,4 +3028,5 @@
     <string name="recognition_resolving_youtube">Wyszukiwanie w YouTube Music…</string>
     <string name="recognition_not_on_youtube">Nie znaleziono dopasowania w YouTube Music</string>
     <string name="search_in_app">Szukaj w Metrolist</string>
+    <string name="auto_download_playlist_additions">Pobieraj na bieżąco utwory z playlist</string>
 </resources>
