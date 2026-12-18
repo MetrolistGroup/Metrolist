@@ -719,7 +719,7 @@ private fun SQLiteConnection.bookmarks(
 
 suspend fun MusicDatabase.importForeignLibrary(
     library: ForeignLibrary,
-    onNewLikes: (List<SongItem>) -> Unit = SongLikeState::appendLikes,
+    onNewLikes: (List<SongItem>) -> Unit = SongLikeState.captureLikeImporter(),
 ): ForeignImportSummary {
     val now = Clock.System.now().toEpochMilliseconds()
     val sourceSongs = library.songs.filter { !it.isLocal && !it.isLive && isYouTubeVideoId(it.id) }.associateBy(ForeignSong::id)
