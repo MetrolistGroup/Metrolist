@@ -714,12 +714,9 @@
     <string name="delete_downloaded_episodes">Supprimer les épisodes téléchargés</string>
     <string name="youtube_canvas_quality">Qualité des canvas YouTube</string>
     <string name="youtube_canvas_quality_desc">Résolution des clips vidéo YouTube utilisés en arrière-plan pendant la lecture</string>
-    <string name="youtube_canvas_mode">Lecture des canvas YouTube</string>
     <string name="youtube_video_canvas">Canvas vidéo YouTube</string>
     <string name="play_music_videos">Lire les clips musicaux</string>
     <string name="video">Vidéo</string>
-    <string name="youtube_canvas_mode_short_clips">Short</string>
-    <string name="youtube_canvas_mode_full_video">Vidéo entière</string>
     <string name="animated_cover_resolution_desc">Les clips disponibles dans une seule résolution utilisent leur résolution d’origine</string>
     <string name="apple_music_artist_images_title">Images d’artistes Apple Music</string>
     <string name="apple_music_artist_images_description">Utilise les images d'artistes haute résolution d'Apple Music sur leur page</string>
@@ -2191,7 +2188,6 @@
     <string name="settings_player_control_summary">Affiche cette commande dans le lecteur</string>
     <string name="settings_mini_player_control_summary">Affiche cette commande dans le mini-lecteur</string>
     <string name="settings_mini_player_progress_summary">Affiche la barre de progression sous forme de cercle autour de la pochette du mini-lecteur</string>
-    <string name="settings_canvas_playback_summary">Lisez de courts extraits ou le clip musical complet derrière le lecteur</string>
     <string name="settings_normalization_summary">Équilibre le volume entre chaque titre pour éviter de trop grands écarts</string>
     <string name="settings_loudness_target_summary">Volume cible pour la normalisation audio</string>
     <string name="settings_stop_on_close_summary">Arrêter la lecture quand Metrolist est retiré des applications récentes. Sur Android TV, la lecture se met en pause si vous quittez l'application.</string>

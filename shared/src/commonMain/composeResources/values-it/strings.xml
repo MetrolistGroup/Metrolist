@@ -1793,11 +1793,8 @@
     <string name="apple_music_artist_video_quality_description">Scegli la risoluzione massima per i video animati del profilo artista</string>
     <string name="youtube_canvas_quality">Qualità canvas di YouTube</string>
     <string name="youtube_canvas_quality_desc">Risoluzione per i video musicali di YouTube usati come sfondo canvas</string>
-    <string name="youtube_canvas_mode">Riproduzione canvas di YouTube</string>
     <string name="youtube_video_canvas">Canvas video di YouTube</string>
     <string name="play_music_videos">Riproduci video musicali</string>
-    <string name="youtube_canvas_mode_short_clips">Brevi clip</string>
-    <string name="youtube_canvas_mode_full_video">Video musicale completo</string>
     <string name="canvas_content_order">Ordine fonti Canvas</string>
     <string name="canvas_content_order_desc">Scegli la priorità delle fonti per le copertine animate</string>
     <string name="canvas_source_youtube_music_video">Video musicale da YouTube</string>
@@ -2450,7 +2447,6 @@
     <string name="settings_player_control_summary">Mostra questo controllo nel lettore espanso</string>
     <string name="settings_mini_player_control_summary">Mostra questo controllo nel mini lettore</string>
     <string name="settings_mini_player_progress_summary">Mostra l'avanzamento della riproduzione intorno alla copertina nel mini lettore</string>
-    <string name="settings_canvas_playback_summary">Riproduci brevi clip o il video musicale completo dietro il lettore</string>
     <string name="settings_normalization_summary">Bilancia il volume tra i brani per evitare grandi differenze</string>
     <string name="settings_loudness_target_summary">Imposta l'intensità sonora di riferimento quando la normalizzazione audio è attiva</string>
     <string name="settings_stop_on_close_summary">Interrompe la riproduzione quando Metrolist viene chiusa dalle app recenti. Su Android TV, la riproduzione viene messa in pausa anche quando esci dall'app.</string>

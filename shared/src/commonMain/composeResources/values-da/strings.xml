@@ -35,12 +35,9 @@
     <string name="apple_music_artist_video_quality_description">Vælg den maksimale opløsning for animerede kunstnerprofilvideoer</string>
     <string name="youtube_canvas_quality">YouTube-lærredskvalitet</string>
     <string name="youtube_canvas_quality_desc">Opløsning for YouTube-musikvideoer vist som lærredsbaggrunde</string>
-    <string name="youtube_canvas_mode">YouTube-lærredsafspilning</string>
     <string name="youtube_video_canvas">YouTube-videolærred</string>
     <string name="play_music_videos">Afspil musikvideoer</string>
     <string name="video">Video</string>
-    <string name="youtube_canvas_mode_short_clips">Korte klip</string>
-    <string name="youtube_canvas_mode_full_video">Fuld musikvideo</string>
     <string name="enable_animated_covers">Aktiver animerede covers</string>
     <string name="canvas_content_order">Rækkefølge af lærredsindhold</string>
     <string name="canvas_content_order_desc">Vælg, hvilken kilde til animerede billeder der prøves først.</string>
@@ -301,7 +298,6 @@
     <string name="settings_player_control_summary">Vis dette kontrolelement i den udvidede afspiller</string>
     <string name="settings_mini_player_control_summary">Vis dette kontrolelement i miniafspilleren</string>
     <string name="settings_mini_player_progress_summary">Vis afspilningsforløbet rundt om miniafspillerens omslag</string>
-    <string name="settings_canvas_playback_summary">Afspil korte klip eller hele musikvideoen bag afspilleren</string>
     <string name="settings_normalization_summary">Udjævn lydstyrken mellem sange for at undgå store forskelle</string>
     <string name="settings_loudness_target_summary">Indstil mållydstyrken, når lydnormalisering er slået til</string>
     <string name="settings_stop_on_close_summary">Stop afspilningen, når du stryger Metrolist væk fra seneste apps. På Android TV sættes afspilningen også på pause, når du forlader appen.</string>

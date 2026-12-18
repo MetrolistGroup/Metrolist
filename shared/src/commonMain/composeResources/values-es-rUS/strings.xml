@@ -1809,11 +1809,8 @@
     <string name="animated_cover_resolution_desc">Los clips de resolución única utilizan su resolución original</string>
     <string name="youtube_canvas_quality">Calidad del video de YouTube utilizado como fondo</string>
     <string name="youtube_canvas_quality_desc">Resolución utilizada para los videos musicales de YouTube mostrados como fondos</string>
-    <string name="youtube_canvas_mode">Reproducción del video de YouTube utilizado como fondo</string>
     <string name="youtube_video_canvas">Canvas de video de YouTube</string>
     <string name="play_music_videos">Reproducir videos musicales</string>
-    <string name="youtube_canvas_mode_short_clips">Clips cortos</string>
-    <string name="youtube_canvas_mode_full_video">Video musical completo</string>
     <string name="canvas_content_order">Orden de contenido de Canvas</string>
     <string name="canvas_content_order_desc">Selecciona qué fuente de arte animado se intenta primero</string>
     <string name="canvas_source_youtube_music_video">Video musical de YouTube</string>
@@ -2103,7 +2100,6 @@
     <string name="settings_player_control_summary">Muestra este control en el reproductor expandido</string>
     <string name="settings_mini_player_control_summary">Muestra este control en el minirreproductor</string>
     <string name="settings_mini_player_progress_summary">Muestra el progreso de reproducción alrededor de la imagen del minirreproductor</string>
-    <string name="settings_canvas_playback_summary">Reproduce clips cortos o el video musical completo detrás del reproductor</string>
     <string name="settings_normalization_summary">Equilibra el volumen entre canciones para evitar grandes cambios</string>
     <string name="settings_loudness_target_summary">Establece la sonoridad objetivo cuando la normalización de audio esté activada</string>
     <string name="settings_stop_on_close_summary">Detener la reproducción al deslizar Metrolist para quitarla de las aplicaciones recientes. En Android TV, la reproducción también se pausa al salir de la aplicación.</string>

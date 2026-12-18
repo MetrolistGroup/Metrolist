@@ -201,12 +201,9 @@
     <string name="apple_music_artist_video_quality_description">Изберете максималната разделителна способност за анимираните видеоклипове в профилите на изпълнителите</string>
     <string name="youtube_canvas_quality">Качество на Canvas от YouTube</string>
     <string name="youtube_canvas_quality_desc">Резолюция на музикалните видеоклипове от YouTube, използвани като фон в Canvas</string>
-    <string name="youtube_canvas_mode">Възпроизвеждане на Canvas от YouTube</string>
     <string name="youtube_video_canvas">Видео от YouTube за Canvas</string>
     <string name="play_music_videos">Пускане на музикални видеоклипове</string>
     <string name="video">Видео</string>
-    <string name="youtube_canvas_mode_short_clips">Кратки клипове</string>
-    <string name="youtube_canvas_mode_full_video">Пълно музикално видео</string>
     <string name="enable_animated_covers">Активиране на анимирани корици</string>
     <string name="canvas_content_order">Ред на съдържанието в Canvas</string>
     <string name="canvas_content_order_desc">Изберете кой източник на анимирани изображения да се проверява първо</string>
@@ -471,7 +468,6 @@
     <string name="settings_player_control_summary">Показване на този контрол в разгънатия плейър</string>
     <string name="settings_mini_player_control_summary">Показване на този контрол в миниплейъра</string>
     <string name="settings_mini_player_progress_summary">Показване на напредъка на възпроизвеждането около обложката в миниплейъра</string>
-    <string name="settings_canvas_playback_summary">Възпроизвеждане на кратки клипове или целия музикален видеоклип зад плейъра</string>
     <string name="settings_normalization_summary">Изравняване на силата на звука между песните, за да няма големи разлики</string>
     <string name="settings_loudness_target_summary">Задайте целевата гръмкост при включена нормализация на звука</string>
     <string name="settings_stop_on_close_summary">Спиране на възпроизвеждането при премахване на Metrolist с плъзгане от последните приложения. На Android TV възпроизвеждането се поставя на пауза и при излизане от приложението.</string>

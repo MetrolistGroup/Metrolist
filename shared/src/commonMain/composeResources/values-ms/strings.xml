@@ -883,11 +883,8 @@
     <string name="apple_music_artist_video_quality_description">Pilih resolusi maksimum untuk video profil artis animasi</string>
     <string name="youtube_canvas_quality">Kualiti kanvas YouTube</string>
     <string name="youtube_canvas_quality_desc">Resolusi video muzik YouTube yang digunakan sebagai latar belakang kanvas</string>
-    <string name="youtube_canvas_mode">Main balik kanvas YouTube</string>
     <string name="youtube_video_canvas">Kanvas video YouTube</string>
     <string name="play_music_videos">Mainkan video muzik</string>
-    <string name="youtube_canvas_mode_short_clips">Klip pendek</string>
-    <string name="youtube_canvas_mode_full_video">Video muzik penuh</string>
     <string name="canvas_content_order">Susunan kandungan Canvas</string>
     <string name="canvas_content_order_desc">Pilih sumber karya seni animasi yang dicuba dahulu</string>
     <string name="canvas_source_youtube_music_video">Video muzik YouTube</string>
@@ -1168,7 +1165,6 @@
     <string name="settings_player_control_summary">Paparkan kawalan ini dalam pemain yang dikembangkan</string>
     <string name="settings_mini_player_control_summary">Paparkan kawalan ini dalam pemain mini</string>
     <string name="settings_mini_player_progress_summary">Paparkan kemajuan main balik di sekeliling kulit pemain mini</string>
-    <string name="settings_canvas_playback_summary">Mainkan klip pendek atau seluruh video muzik di belakang pemain</string>
     <string name="settings_normalization_summary">Seimbangkan kelantangan antara lagu untuk mengelakkan perbezaan besar</string>
     <string name="settings_loudness_target_summary">Tetapkan kelantangan sasaran apabila penormalan audio dihidupkan</string>
     <string name="settings_stop_on_close_summary">Hentikan main balik apabila Metrolist dikeluarkan daripada senarai aplikasi terkini dengan leretan. Pada Android TV, main balik turut dijeda apabila anda keluar daripada aplikasi.</string>

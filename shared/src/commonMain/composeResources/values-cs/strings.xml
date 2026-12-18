@@ -1678,11 +1678,8 @@
     <string name="apple_music_artist_video_quality_description">Vyberte maximální rozlišení pro animovaná videa na profilu umělce</string>
     <string name="youtube_canvas_quality">Kvalita plátna YouTube</string>
     <string name="youtube_canvas_quality_desc">Rozlišení videoklipů z YouTube používaných jako pozadí plátna</string>
-    <string name="youtube_canvas_mode">Přehrávání plátna YouTube</string>
     <string name="youtube_video_canvas">Videoplátno YouTube</string>
     <string name="play_music_videos">Přehrávat hudební videa</string>
-    <string name="youtube_canvas_mode_short_clips">Krátké klipy</string>
-    <string name="youtube_canvas_mode_full_video">Kompletní hudební video</string>
     <string name="canvas_content_order">Pořadí obsahu plátna</string>
     <string name="canvas_content_order_desc">Vyberte, který zdroj animovaných obrázků se zkusí jako první</string>
     <string name="canvas_source_youtube_music_video">Hudební video na YouTube</string>
@@ -2241,7 +2238,6 @@
     <string name="settings_player_control_summary">Zobrazit tento ovládací prvek v rozbaleném přehrávači</string>
     <string name="settings_mini_player_control_summary">Zobrazit tento ovládací prvek v mini přehrávači</string>
     <string name="settings_mini_player_progress_summary">Zobrazit průběh přehrávání kolem obalu v mini přehrávači</string>
-    <string name="settings_canvas_playback_summary">Přehrávat krátké klipy nebo celé hudební video za přehrávačem</string>
     <string name="settings_normalization_summary">Vyrovnat hlasitost skladeb a předejít velkým rozdílům</string>
     <string name="settings_loudness_target_summary">Nastavte cílovou hlasitost při zapnuté normalizaci zvuku</string>
     <string name="settings_stop_on_close_summary">Zastavit přehrávání po odebrání aplikace Metrolist ze seznamu nedávných aplikací. Na Android TV se přehrávání pozastaví také při opuštění aplikace.</string>

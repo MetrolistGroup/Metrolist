@@ -864,12 +864,9 @@
     <string name="apple_music_artist_video_quality_description">एनिमेटेड कलाकार प्रोफाइल भिडियोहरूको लागि अधिकतम रिजोलुसन छनौट गर्नुहोस्</string>
     <string name="youtube_canvas_quality">YouTube क्यानभास गुणस्तर</string>
     <string name="youtube_canvas_quality_desc">क्यानभास पृष्ठभूमिमा देखाइने YouTube संगीत भिडियोहरूको रिजोल्युसन</string>
-    <string name="youtube_canvas_mode">YouTube क्यानभास प्लेब्याक</string>
     <string name="youtube_video_canvas">YouTube भिडियो क्यानभास</string>
     <string name="play_music_videos">सङ्गीत भिडियोहरू प्ले गर्नुहोस्</string>
     <string name="video">भिडियो</string>
-    <string name="youtube_canvas_mode_short_clips">छोटो क्लिपहरू</string>
-    <string name="youtube_canvas_mode_full_video">पूरा म्युजिक भिडियो</string>
     <string name="canvas_content_order">क्यानभास सामग्री क्रम</string>
     <string name="canvas_content_order_desc">कुन एनिमेटेड कलाकृति स्रोत पहिले प्रयोग गर्ने हो छान्नुहोस्</string>
     <string name="canvas_source_youtube_music_video">YouTube संगीत भिडियो</string>
@@ -1833,7 +1830,6 @@
     <string name="account_sign_in">लग इन</string>
     <string name="filter_channels">च्यानलहरू</string>
     <string name="gradient">ग्रेडियन्ट</string>
-    <string name="settings_canvas_playback_summary">प्लेयरको पछाडि छोटा क्लिप वा पूरा म्युजिक भिडियो बजाउनुहोस्</string>
     <string name="ai_model_free">निःशुल्क</string>
     <string name="playback_error_message">प्लेब्याकमा त्रुटि: %1$s</string>
     <string name="menu_love_song">मन परेका गीतहरूमा थप्नुहोस्</string>

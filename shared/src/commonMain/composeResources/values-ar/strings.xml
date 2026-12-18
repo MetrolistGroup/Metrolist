@@ -301,12 +301,9 @@
     <string name="apple_music_artist_video_quality_description">اختر أقصى دقة لفيديوهات الملفات الشخصية المتحركة للفنانين</string>
     <string name="youtube_canvas_quality">جودة خلفية YouTube</string>
     <string name="youtube_canvas_quality_desc">دقة فيديوهات YouTube الموسيقية المستخدمة كخلفيات Canvas</string>
-    <string name="youtube_canvas_mode">تشغيل خلفيات Canvas من YouTube</string>
     <string name="youtube_video_canvas">خلفية فيديو من YouTube</string>
     <string name="play_music_videos">تشغيل مقاطع الفيديو الموسيقية</string>
     <string name="video">فيديو</string>
-    <string name="youtube_canvas_mode_short_clips">مقاطع قصيرة</string>
-    <string name="youtube_canvas_mode_full_video">الفيديو الموسيقي بالكامل</string>
     <string name="canvas_content_order">ترتيب محتوى Canvas</string>
     <string name="canvas_content_order_desc">اختر مصدر الأغلفة المتحركة الذي يجرّبه التطبيق أولًا</string>
     <string name="canvas_source_youtube_music_video">فيديو موسيقي من YouTube</string>
@@ -613,7 +610,6 @@
     <string name="settings_player_control_summary">أظهر عنصر التحكم هذا في المشغل الموسع</string>
     <string name="settings_mini_player_control_summary">أظهر عنصر التحكم هذا في المشغل المصغر</string>
     <string name="settings_mini_player_progress_summary">أظهر تقدم التشغيل حول غلاف المشغل المصغر</string>
-    <string name="settings_canvas_playback_summary">شغّل مقاطع قصيرة أو الفيديو الموسيقي كاملًا خلف المشغل</string>
     <string name="settings_normalization_summary">وازن مستوى الصوت بين الأغاني لتجنب الفروق الكبيرة</string>
     <string name="settings_loudness_target_summary">حدد مستوى الصوت المستهدف عند تفعيل تسوية الصوت</string>
     <string name="settings_stop_on_close_summary">أوقف التشغيل عند إزالة Metrolist من التطبيقات الأخيرة. على Android TV، يتوقف التشغيل مؤقتًا أيضًا عند مغادرة التطبيق.</string>

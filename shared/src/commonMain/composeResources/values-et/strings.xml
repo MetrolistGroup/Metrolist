@@ -338,12 +338,9 @@
     <string name="apple_music_artist_video_quality_description">Vali esitajate animeeritud profiilivideote suurim eraldusvõime</string>
     <string name="youtube_canvas_quality">YouTube'i lõuendi kvaliteet</string>
     <string name="youtube_canvas_quality_desc">Lõuendi taustana kuvatavate YouTube'i muusikavideote eraldusvõime</string>
-    <string name="youtube_canvas_mode">YouTube'i lõuendi taasesitus</string>
     <string name="youtube_video_canvas">YouTube'i videolõuend</string>
     <string name="play_music_videos">Esita muusikavideoid</string>
     <string name="video">Video</string>
-    <string name="youtube_canvas_mode_short_clips">Lühikesed klipid</string>
-    <string name="youtube_canvas_mode_full_video">Täielik muusikavideo</string>
     <string name="canvas_content_order">Lõuendi sisu järjekord</string>
     <string name="canvas_content_order_desc">Vali, millist animeeritud piltide allikat rakendus esimesena proovib</string>
     <string name="canvas_source_youtube_music_video">YouTube'i muusikavideo</string>
@@ -1495,7 +1492,6 @@
     <string name="remove_from_device_desc">Eemalda seadmest</string>
     <string name="account_sign_in">Logi sisse</string>
     <string name="filter_channels">Kanalid</string>
-    <string name="settings_canvas_playback_summary">Esita mängija taustal lühiklippe või tervet muusikavideot</string>
     <string name="ai_model_free">Tasuta</string>
     <string name="playback_error_message">Esitusviga: %1$s</string>
     <string name="menu_love_song">Lisa meeldivaks märgitud lugude hulka</string>

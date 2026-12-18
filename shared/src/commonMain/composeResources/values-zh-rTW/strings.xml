@@ -359,12 +359,9 @@
     <string name="apple_music_artist_video_quality_description">選擇動態藝人個人資料影片的最高解析度</string>
     <string name="youtube_canvas_quality">YouTube Canvas 畫質</string>
     <string name="youtube_canvas_quality_desc">作為 Canvas 背景顯示的 YouTube 音樂影片解析度</string>
-    <string name="youtube_canvas_mode">YouTube Canvas 播放</string>
     <string name="youtube_video_canvas">YouTube 影片畫布（Canvas）</string>
     <string name="play_music_videos">播放音樂影片</string>
     <string name="video">影片</string>
-    <string name="youtube_canvas_mode_short_clips">短片段</string>
-    <string name="youtube_canvas_mode_full_video">完整音樂影片</string>
     <string name="canvas_content_order">Canvas 內容順序</string>
     <string name="canvas_content_order_desc">選擇優先嘗試的動態封面來源</string>
     <string name="canvas_source_youtube_music_video">YouTube 音樂影片</string>
@@ -623,7 +620,6 @@
     <string name="settings_player_control_summary">在展開的播放器中顯示這個控制項</string>
     <string name="settings_mini_player_control_summary">在迷你播放器中顯示這個控制項</string>
     <string name="settings_mini_player_progress_summary">在迷你播放器封面周圍顯示播放進度</string>
-    <string name="settings_canvas_playback_summary">在播放器背景播放短片段或完整音樂影片</string>
     <string name="settings_normalization_summary">平衡歌曲之間的音量，避免音量變化過大</string>
     <string name="settings_loudness_target_summary">啟用音量標準化時設定目標響度</string>
     <string name="settings_stop_on_close_summary">從最近使用的應用程式中滑除 Metrolist 時停止播放。在 Android TV 上，離開應用程式時也會暫停播放。</string>

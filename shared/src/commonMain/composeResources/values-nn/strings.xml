@@ -201,12 +201,9 @@
     <string name="apple_music_artist_video_quality_description">Vel den høgaste oppløysinga for animerte artistprofilvideoar</string>
     <string name="youtube_canvas_quality">Kvalitet på YouTube-lerret</string>
     <string name="youtube_canvas_quality_desc">Oppløysinga for YouTube-musikkvideoar viste som lerretsbakgrunn</string>
-    <string name="youtube_canvas_mode">YouTube-lerretavspeling</string>
     <string name="youtube_video_canvas">YouTube-videolerret</string>
     <string name="play_music_videos">Spel av musikkvideoar</string>
     <string name="video">Video</string>
-    <string name="youtube_canvas_mode_short_clips">Korte klipp</string>
-    <string name="youtube_canvas_mode_full_video">Heil musikkvideo</string>
     <string name="enable_animated_covers">Animerte omslag</string>
     <string name="canvas_content_order">Rekkjefølgje på Canvas-innhald</string>
     <string name="canvas_content_order_desc">Vel kva kjelde for animert grafikk som skal prøvast først.</string>
@@ -1417,7 +1414,6 @@
     <string name="remove_from_device_desc">Fjern frå eininga</string>
     <string name="account_sign_in">Logg inn</string>
     <string name="filter_channels">Kanalar</string>
-    <string name="settings_canvas_playback_summary">Spel korte klipp eller heile musikkvideoen bak spelaren</string>
     <string name="ai_model_free">Gratis</string>
     <string name="disable_animated_artwork_on_mobile_data">Slå av animerte omslag ved bruk av mobildata</string>
     <string name="playback_error_message">Avspelingsfeil: %1$s</string>

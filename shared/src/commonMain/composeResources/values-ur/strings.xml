@@ -30,12 +30,9 @@
     <string name="apple_music_artist_video_quality_description">فنکاروں کی متحرک پروفائل ویڈیوز کے لیے زیادہ سے زیادہ ریزولوشن منتخب کریں</string>
     <string name="youtube_canvas_quality">YouTube کینوس کا معیار</string>
     <string name="youtube_canvas_quality_desc">کینوس کے پس منظر میں دکھائی جانے والی YouTube میوزک ویڈیوز کی ریزولوشن</string>
-    <string name="youtube_canvas_mode">YouTube کینوس پلے بیک</string>
     <string name="youtube_video_canvas">YouTube ویڈیو کینوس</string>
     <string name="play_music_videos">میوزک ویڈیوز چلائیں</string>
     <string name="video">ویڈیو</string>
-    <string name="youtube_canvas_mode_short_clips">مختصر کلپس</string>
-    <string name="youtube_canvas_mode_full_video">مکمل میوزک ویڈیو</string>
     <string name="enable_animated_covers">متحرک کور</string>
     <string name="canvas_content_order">کینوس کے مواد کی ترتیب</string>
     <string name="canvas_content_order_desc">منتخب کریں کہ ایپ متحرک تصاویر کے لیے کون سا ذریعہ پہلے آزمائے</string>
@@ -296,7 +293,6 @@
     <string name="settings_player_control_summary">یہ کنٹرول کھلے ہوئے بڑے پلیئر میں دکھائیں</string>
     <string name="settings_mini_player_control_summary">یہ کنٹرول منی پلیئر میں دکھائیں</string>
     <string name="settings_mini_player_progress_summary">منی پلیئر کے کور کے گرد پلے بیک کی پیش رفت دکھائیں</string>
-    <string name="settings_canvas_playback_summary">پلیئر کے پیچھے مختصر کلپس یا پوری میوزک ویڈیو چلائیں</string>
     <string name="settings_normalization_summary">گانوں کی آواز برابر کریں تاکہ بڑا فرق نہ ہو</string>
     <string name="settings_loudness_target_summary">آڈیو نارملائزیشن فعال ہونے پر آواز کی مطلوبہ سطح طے کریں</string>
     <string name="settings_stop_on_close_summary">حالیہ ایپس سے Metrolist کو سوائپ کر کے ہٹانے پر پلے بیک روکیں۔ Android TV پر ایپ سے نکلنے پر بھی پلے بیک عارضی طور پر رک جاتا ہے۔</string>

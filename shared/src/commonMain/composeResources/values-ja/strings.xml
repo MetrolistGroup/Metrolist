@@ -193,12 +193,9 @@
     <string name="apple_music_artist_video_quality_description">アニメーションプロフィール動画の最大解像度を選択します</string>
     <string name="youtube_canvas_quality">YouTube Canvasの画質</string>
     <string name="youtube_canvas_quality_desc">Canvasの背景に表示するYouTubeミュージックビデオの解像度</string>
-    <string name="youtube_canvas_mode">YouTube Canvasの再生方法</string>
     <string name="youtube_video_canvas">YouTube 動画キャンバス</string>
     <string name="play_music_videos">ミュージックビデオを再生</string>
     <string name="video">動画</string>
-    <string name="youtube_canvas_mode_short_clips">短いクリップ</string>
-    <string name="youtube_canvas_mode_full_video">ミュージックビデオ全編</string>
     <string name="enable_animated_covers">アニメーションカバーを有効にする</string>
     <string name="enable_animated_covers_desc">利用可能な場合、SpotifyとApple Musicのアニメーションカバーを表示します。ストレージとモバイルデータの使用量が増えます。</string>
     <string name="canvas_content_order">Canvasコンテンツの順序</string>
@@ -463,7 +460,6 @@
     <string name="settings_player_control_summary">展開したプレーヤーにこの操作部品を表示</string>
     <string name="settings_mini_player_control_summary">ミニプレーヤーにこの操作部品を表示</string>
     <string name="settings_mini_player_progress_summary">ミニプレーヤーのカバーの周囲に再生の進行状況を表示</string>
-    <string name="settings_canvas_playback_summary">プレーヤーの背景で短いクリップまたは音楽動画全体を再生</string>
     <string name="settings_normalization_summary">曲ごとの音量をそろえて大きな音量差を抑制</string>
     <string name="settings_loudness_target_summary">音量の正規化が有効なときの目標音量を設定</string>
     <string name="settings_stop_on_close_summary">最近使ったアプリからMetrolistをスワイプして削除すると再生を停止します。Android TVではアプリを離れたときにも再生を一時停止します。</string>

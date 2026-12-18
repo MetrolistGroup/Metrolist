@@ -194,12 +194,9 @@
     <string name="apple_music_artist_video_quality_description">เลือกความละเอียดสูงสุดสำหรับวิดีโอโปรไฟล์ศิลปินแบบเคลื่อนไหว</string>
     <string name="youtube_canvas_quality">คุณภาพแคนวาสของ YouTube</string>
     <string name="youtube_canvas_quality_desc">ความละเอียดของมิวสิควิดีโอ YouTube ที่ใช้เป็นพื้นหลังแคนวาส</string>
-    <string name="youtube_canvas_mode">การเล่น YouTube Canvas</string>
     <string name="youtube_video_canvas">แคนวาสวิดีโอ YouTube</string>
     <string name="play_music_videos">เล่นมิวสิกวิดีโอ</string>
     <string name="video">วิดีโอ</string>
-    <string name="youtube_canvas_mode_short_clips">คลิปสั้น</string>
-    <string name="youtube_canvas_mode_full_video">มิวสิกวิดีโอเต็มเพลง</string>
     <string name="enable_animated_covers">ปกแบบเคลื่อนไหว</string>
     <string name="canvas_content_order">ลำดับเนื้อหาแคนวาส</string>
     <string name="canvas_content_order_desc">เลือกว่าจะลองแหล่งอาร์ตเวิร์กเคลื่อนไหวใดก่อน</string>
@@ -463,7 +460,6 @@
     <string name="settings_player_control_summary">แสดงส่วนควบคุมนี้ในเครื่องเล่นที่ขยายแล้ว</string>
     <string name="settings_mini_player_control_summary">แสดงส่วนควบคุมนี้ในเครื่องเล่นขนาดเล็ก</string>
     <string name="settings_mini_player_progress_summary">แสดงความคืบหน้าการเล่นรอบปกในเครื่องเล่นขนาดเล็ก</string>
-    <string name="settings_canvas_playback_summary">เล่นคลิปสั้นหรือมิวสิกวิดีโอเต็มเป็นพื้นหลังเครื่องเล่น</string>
     <string name="settings_normalization_summary">ปรับระดับเสียงระหว่างเพลงให้ใกล้เคียงกันเพื่อเลี่ยงความต่างมาก</string>
     <string name="settings_loudness_target_summary">ตั้งระดับเสียงเป้าหมายเมื่อเปิดการปรับระดับเสียงให้เท่ากัน</string>
     <string name="settings_stop_on_close_summary">หยุดเล่นเมื่อปัด Metrolist ออกจากรายการแอปล่าสุด บน Android TV การเล่นจะหยุดชั่วคราวเมื่อคุณออกจากแอปด้วย</string>
