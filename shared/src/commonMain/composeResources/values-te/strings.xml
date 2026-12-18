@@ -55,13 +55,13 @@
     <string name="downloads_completed">డౌన్‌లోడ్‌లు అయిపోయాయి</string>
     <string name="downloads_finished">అసలు స్థితికి మార్చండి</string>
     <string name="completed_downloads">పూర్తయిన డౌన్‌లోడ్‌లు</string>
-    <string name="download_completion_summary">%1$d డౌన్‌లోడ్ అయ్యాయి, %2$d విఫలమయ్యాయి</string>
+    <string name="download_completion_summary">%1$d డౌన్‌లోడ్ అయ్యాయి, %2$d అవ్వలేదు</string>
     <plurals name="download_notification_progress">
-        <item quantity="one">మొత్తం %2$d పాట · డౌన్‌లోడ్ అయినవి: %1$d · విఫలమైనవి: %3$d</item>
-        <item quantity="other">మొత్తం %2$d పాటలు · డౌన్‌లోడ్ అయినవి: %1$d · విఫలమైనవి: %3$d</item>
+        <item quantity="one">%2$d పాటలు నుండి %1$d డౌన్‌లోడ్ అయ్యాయి, %3$d అవ్వలేదు</item>
+        <item quantity="other">%2$d పాటలు నుండి %1$d డౌన్‌లోడ్ అయ్యాయి, %3$d అవ్వలేదు</item>
     </plurals>
-    <string name="download_pause_all">అన్నీ పాజ్ చేయండి</string>
-    <string name="download_resume_all">అన్నీ కొనసాగించండి</string>
+    <string name="download_pause_all">అన్ని ఆపేయండి</string>
+    <string name="download_resume_all">అన్నీ మొదలుపెట్టండి</string>
     <string name="download_cancel_all">అన్నీ రద్దు చేయండి</string>
     <string name="remove_download">డౌన్‌లోడ్ తొలగించండి</string>
     <string name="add_to_playlist">ప్లేలిస్ట్‌లో చేర్చండి</string>
@@ -640,16 +640,16 @@
     <string name="lastfm_service_error">Last.fm సైన్ ఇన్ అందుబాటులో లేదు. దయచేసి తర్వాత మళ్లీ ప్రయత్నించండి.</string>
     <string name="settings_reset_to_default">డిఫాల్ట్‌కు రీసెట్ చేయండి</string>
     <plurals name="downloads_failed_banner">
-        <item quantity="one">%1$d డౌన్‌లోడ్ విఫలమైంది</item>
-        <item quantity="other">%1$d డౌన్‌లోడ్‌లు విఫలమయ్యాయి</item>
+        <item quantity="one">%1$d డౌన్‌లోడ్ అవలేదు</item>
+        <item quantity="other">%1$d డౌన్‌లోడ్‌లు అవలేదు</item>
     </plurals>
     <plurals name="download_queue_pending">
         <item quantity="one">డౌన్‌లోడ్ క్యూలో %1$d పాట ఉంది</item>
         <item quantity="other">డౌన్‌లోడ్ క్యూలో %1$d పాటలు ఉన్నాయి</item>
     </plurals>
     <string name="download_paused">పాజ్ అయింది</string>
-    <string name="downloads_empty">ప్రస్తుతం డౌన్‌లోడ్‌లేవీ జరగడం లేదు</string>
-    <string name="downloads_empty_hint">ఆఫ్‌లైన్‌లో వినడానికి మీరు సేవ్ చేసే పాటలు డౌన్‌లోడ్ అవుతున్నప్పుడు ఇక్కడ కనిపిస్తాయి.</string>
+    <string name="downloads_empty">ప్రస్తుతం డౌన్‌లోడ్‌లు ఏవీ అవ్వడం లేదు</string>
+    <string name="downloads_empty_hint">ఆఫ్‌లైన్‌లో వినడానికి మీరు సేవ్ చేసిన పాటలు డౌన్‌లోడ్ అవుతున్నప్పుడు ఇక్కడ కనిపిస్తాయి.</string>
     <string name="remove_all_downloads">అన్ని డౌన్‌లోడ్‌లను తీసివేయండి</string>
     <string name="lyrics_song_artist">పాట కళాకారుడు</string>
     <string name="lyrics_capability_unsynced">సమకాలీకరణ లేకుండా</string>
