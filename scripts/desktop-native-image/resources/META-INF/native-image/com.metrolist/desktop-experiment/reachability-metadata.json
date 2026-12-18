@@ -4863,6 +4863,11 @@
     },
     {
       "type": "sun.security.x509.CRLDistributionPointsExtension",
+      "fields": [
+        {
+          "name": "NAME"
+        }
+      ],
       "methods": [
         {
           "name": "<init>",
