@@ -131,7 +131,7 @@
     <string name="repeat_mode_off">రిపీట్ మోడ్ ఆఫ్‌లో ఉంది</string>
     <string name="repeat_mode_one">ప్రస్తుత పాటను మళ్లీ విునండి</string>
     <string name="repeat_mode_all">క్యూను మళ్లీ వినండి</string>
-    <string name="up_next">తర్వాత ప్లే అయ్యేవి</string>
+    <string name="up_next">తర్వాత వినేవి</string>
     <string name="queue_loading">క్యూ లోడ్ అవుతోంది…</string>
     <string name="calculating">లెక్కిస్తోంది…</string>
     <plurals name="queue_track_count_duration">
@@ -143,12 +143,12 @@
     <string name="settings">సెట్టింగ్‌లు</string>
     <string name="theme_mode">థీమ్ మోడ్</string>
     <string name="pure_black">స్వచ్ఛమైన నలుపు</string>
-    <string name="lyrics_provided_by">సాహిత్యం అందించినవారు: %1$s</string>
+    <string name="lyrics_provided_by">పాట సాహిత్యం %1$s అందించేరు</string>
     <string name="lyrics_written_by">%1$s రాసేరు</string>
     <string name="lyrics_auto_scroll_btn">స్వయం స్క్రోల్</string>
     <string name="squiggly">స్క్విగ్లీ</string>
     <string name="action_logout">నిష్క్రమించండి</string>
-    <string name="action_login">లాగిన్</string>
+    <string name="action_login">ప్రవేశించండి</string>
     <string name="action_not_now">ఇప్పుడు కాదు</string>
     <string name="youtube_session_expired_title">మీరు సైన్ అవుట్ అయి ఉండవచ్చు</string>
     <string name="youtube_session_expired_message">YouTube ఖాతా సదుపాయాలను పునరుద్ధరించడానికి మళ్లీ సైన్ ఇన్ చేయండి. డౌన్‌లోడ్ చేసిన, కాష్ చేసిన కంటెంట్‌ను ఆఫ్‌లైన్‌లో వాడటం కొనసాగించవచ్చు.</string>
