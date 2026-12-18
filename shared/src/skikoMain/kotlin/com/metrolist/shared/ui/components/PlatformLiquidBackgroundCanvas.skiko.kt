@@ -515,7 +515,7 @@ private class ArtworkShaderRenderer : RememberObserver {
             }
         }
         // Window repaints such as seek bar ticks replay the last snapshot; the shader reruns only when this key changes.
-        val isLiveFrame = active === liveSkiaImage || previous === liveSkiaImage
+        val isLiveFrame = liveSkiaImage != null && (active === liveSkiaImage || previous === liveSkiaImage)
         if (isLiveFrame && !softwareRendering) {
             releaseSnapshot()
             return drawShader(w, h, active, previous, alpha, time, style) { shaderPaint ->

@@ -679,10 +679,13 @@ private fun LandscapeFullscreenThumbnailBackground(
             animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
             label = "landscapeArtworkAlignment",
         )
+        val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+        val physicalArtworkOnEnd = artworkOnEnd != isRtl
+        val physicalArtworkEndBias = if (isRtl) 1f - artworkEndBias else artworkEndBias
         val seamOverlap = 0.08f
         val horizontalMirrorSeam =
-            artworkEndBias * (1f - artWidthFraction + seamOverlap) +
-                (1f - artworkEndBias) * (artWidthFraction - seamOverlap)
+            physicalArtworkEndBias * (1f - artWidthFraction + seamOverlap) +
+                (1f - physicalArtworkEndBias) * (artWidthFraction - seamOverlap)
         val cutoutBlurFraction =
             if (cutoutOuter > 0.dp) {
                 ((cutoutOuter + 24.dp) / artWidth).coerceIn(0.10f, 0.20f)
@@ -697,9 +700,9 @@ private fun LandscapeFullscreenThumbnailBackground(
                 blurRadiusPx = landscapeBackdropBlurPx,
                 scrimAlpha = LANDSCAPE_BACKDROP_SCRIM_ALPHA,
                 horizontalCropWidth = artWidthFraction,
-                horizontalArtworkBias = artworkEndBias,
+                horizontalArtworkBias = physicalArtworkEndBias,
                 horizontalMirrorSeam = horizontalMirrorSeam,
-                horizontalMirrorFromEnd = artworkOnEnd,
+                horizontalMirrorFromEnd = physicalArtworkOnEnd,
                 liveArtwork = { canvasFrame }.takeIf { canvasContent != null || animatedCoverUrl != null },
             )
         }
@@ -732,13 +735,13 @@ private fun LandscapeFullscreenThumbnailBackground(
         ) {
             val edgeBlurLeftEnd =
                 when {
-                    artworkOnEnd -> maxOf(0.28f, cutoutBlurFraction)
+                    physicalArtworkOnEnd -> maxOf(0.28f, cutoutBlurFraction)
                     cutoutBlurFraction > 0f -> cutoutBlurFraction
                     else -> 0f
                 }
             val edgeBlurRightStart =
                 when {
-                    !artworkOnEnd -> minOf(0.72f, if (cutoutBlurFraction > 0f) 1f - cutoutBlurFraction else 1f)
+                    !physicalArtworkOnEnd -> minOf(0.72f, if (cutoutBlurFraction > 0f) 1f - cutoutBlurFraction else 1f)
                     cutoutBlurFraction > 0f -> 1f - cutoutBlurFraction
                     else -> 1f
                 }
@@ -758,7 +761,7 @@ private fun LandscapeFullscreenThumbnailBackground(
                         AsyncImage(
                             url = currentUrl,
                             contentDescription = null,
-                            modifier = Modifier.fillMaxSize().then(edgeBlurModifier).landscapeArtworkMask({ artworkEndBias }),
+                            modifier = Modifier.fillMaxSize().then(edgeBlurModifier).landscapeArtworkMask({ physicalArtworkEndBias }),
                             contentScale = ContentScale.Crop,
                         )
                     }
@@ -766,7 +769,7 @@ private fun LandscapeFullscreenThumbnailBackground(
                     AsyncImage(
                         url = currentUrl,
                         contentDescription = null,
-                        modifier = Modifier.fillMaxSize().then(edgeBlurModifier).landscapeArtworkMask({ artworkEndBias }),
+                        modifier = Modifier.fillMaxSize().then(edgeBlurModifier).landscapeArtworkMask({ physicalArtworkEndBias }),
                         contentScale = ContentScale.Crop,
                     )
                 }
@@ -776,7 +779,7 @@ private fun LandscapeFullscreenThumbnailBackground(
                 val videoModifier =
                     Modifier
                         .fillMaxSize()
-                        .landscapeArtworkMask({ artworkEndBias }) { if (canvasContent != null) 1f else videoVisible }
+                        .landscapeArtworkMask({ physicalArtworkEndBias }) { if (canvasContent != null) 1f else videoVisible }
                 if (canvasContent != null) {
                     canvasContent(videoModifier) { canvasFrame = it }
                 } else if (animatedCoverUrl != null) {

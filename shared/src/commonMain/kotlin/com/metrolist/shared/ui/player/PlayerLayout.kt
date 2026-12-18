@@ -3013,10 +3013,13 @@ fun LandscapeLyricsFullscreenShell(
     progressBar: (@Composable (Modifier) -> Unit)? = null,
     externalInteractionNonce: Int = 0,
     autoHideDelayMs: Long = 15_000L,
+    keepControlsVisible: Boolean = false,
+    disableAutoHide: Boolean = false,
     onSecondaryButtonsVisibleChanged: (Boolean) -> Unit = {},
     onCollapseButtonPositioned: ((LayoutCoordinates) -> Unit)? = null,
 ) {
     val hapticManager = rememberMetrolistHaptics()
+    val accessibilityManager = LocalAccessibilityManager.current
     var showSecondaryButtons by rememberSaveable { mutableStateOf(true) }
     var interactionNonce by remember { mutableIntStateOf(0) }
     LaunchedEffect(externalInteractionNonce) {
@@ -3028,9 +3031,20 @@ fun LandscapeLyricsFullscreenShell(
     LaunchedEffect(showSecondaryButtons) {
         onSecondaryButtonsVisibleChanged(showSecondaryButtons)
     }
-    LaunchedEffect(showSecondaryButtons, interactionNonce, showLyricsOffsetEditor, autoHideDelayMs) {
+    LaunchedEffect(showSecondaryButtons, interactionNonce, showLyricsOffsetEditor, keepControlsVisible, autoHideDelayMs, disableAutoHide) {
+        if (keepControlsVisible || disableAutoHide) {
+            showSecondaryButtons = true
+            return@LaunchedEffect
+        }
         if (showSecondaryButtons && !showLyricsOffsetEditor) {
-            delay(autoHideDelayMs)
+            val timeoutMs =
+                accessibilityManager?.calculateRecommendedTimeoutMillis(
+                    autoHideDelayMs,
+                    containsIcons = true,
+                    containsText = true,
+                    containsControls = true,
+                ) ?: autoHideDelayMs
+            delay(timeoutMs)
             showSecondaryButtons = false
         }
     }
@@ -3049,7 +3063,7 @@ fun LandscapeLyricsFullscreenShell(
                         interactionNonce++
                     },
         ) {
-            val isLargePane = maxWidth >= 520.dp && maxHeight >= 520.dp
+            val isLargePane = maxWidth >= 680.dp && maxHeight >= 520.dp
             val rowHorizontalPadding = if (isLargePane) 32.dp else 20.dp
             val rowVerticalPadding = if (isLargePane) 28.dp else 16.dp
             val effectsEnter = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
@@ -3327,6 +3341,7 @@ internal fun LandscapeLyricsFullscreenContent(
         onSkipNext = viewModel::next,
         onCollapseLyrics = { viewModel.setLyricsExpanded(false) },
         onShowLyricsMenu = onShowLyricsMenu,
+        disableAutoHide = LocalPlayerPlatform.current.isTouchExplorationEnabled(),
         isLiked = isLiked,
         progressBar = { barModifier ->
             Column(barModifier) {

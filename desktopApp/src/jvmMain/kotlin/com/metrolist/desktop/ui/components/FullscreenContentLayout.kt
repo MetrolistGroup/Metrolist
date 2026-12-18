@@ -445,6 +445,7 @@ private fun WidePlayerLayout(
                                     onExitFullscreenLyrics()
                                 },
                                 onShowLyricsMenu = { showLyricsMenu = !showLyricsMenu },
+                                keepControlsVisible = keepBottomButtonsVisible,
                                 isLiked = currentTrack?.id?.let(PlayerState::isLiked) == true,
                                 lyricsMenuOverlay = {
                                     LyricsActionsMenuCard(

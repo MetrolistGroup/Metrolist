@@ -372,7 +372,9 @@ internal fun LegacyArtworkBackground(
             },
     ) {
         val activeArtwork = liveArtwork?.invoke() ?: artwork
-        val crop = artworkCrop(size.width, size.height, activeArtwork.width.toFloat() / activeArtwork.height, style)
+        // LegacyArtworkBackground only supports vertical mirroring, so keep the crop full-width.
+        val crop =
+            artworkCrop(size.width, size.height, activeArtwork.width.toFloat() / activeArtwork.height, style.copy(horizontalCropWidth = 0f))
 
         fun DrawScope.image() {
             drawImage(

@@ -165,15 +165,14 @@ internal fun playerContentColor(): Color {
 internal val LocalFullscreenArtworkTextColor = staticCompositionLocalOf<Color?> { null }
 internal val LocalPlayerMetadataPlaced = staticCompositionLocalOf<((LayoutCoordinates) -> Unit)?> { null }
 internal val LocalFullscreenArtworkIsStacked = staticCompositionLocalOf { false }
-internal val LocalUsesFullscreenPlayerArtwork = compositionLocalOf { false }
+internal val LocalUsesFullscreenPlayerArtwork = compositionLocalOf<Boolean?> { null }
 
 @Composable
 internal fun usesFullscreenPlayerArtwork(): Boolean =
-    LocalUsesFullscreenPlayerArtwork.current ||
-        (
-            Settings.shared.playerThumbnailStyle == PlayerThumbnailStyle.FULLSCREEN &&
-                !UiState.showLyricsDrawer && !PlayerState.currentArtworkUrl.isNullOrBlank()
-        )
+    LocalUsesFullscreenPlayerArtwork.current ?: (
+        Settings.shared.playerThumbnailStyle == PlayerThumbnailStyle.FULLSCREEN &&
+            !UiState.showLyricsDrawer && !PlayerState.currentArtworkUrl.isNullOrBlank()
+    )
 
 internal fun playerArtworkRatio(currentTrack: SongItem?): Float =
     if (PlayerState.animatedCoverUrl != null) 1f else (currentTrack?.previewAspectRatio ?: 1f).coerceAtLeast(1f)

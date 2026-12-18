@@ -2049,26 +2049,70 @@ fun PlayerScreen(
                                 ) { mode ->
                                     when (mode) {
                                         0 -> {
-                                            LandscapeBigAnimatedCoverContent(
-                                                viewModel = viewModel,
-                                                currentSong = currentSong,
-                                                isPlaying = isPlaying,
-                                                duration = duration,
-                                                isLiked = isLiked,
-                                                uiState = uiState,
-                                                onNavigateToArtist = onNavigateToArtist,
-                                                onNavigateToAlbum = onNavigateToAlbum,
-                                                sleepTimerState = sleepTimerState,
-                                                onShowSleepTimer = { showSleepTimerDialog = true },
-                                                onOpenQueue = ::openQueueSheet,
-                                                onShowPlayerMenu = { showPlayerMenu = true },
-                                                onIsLyricsVisibleChange = { visible -> viewModel.setLyricsVisible(visible) },
-                                                onShareSong = { shareDisplayedSong() },
-                                                onAltShareSong = copyDisplayedSongLink,
-                                                onToggleLike = toggleDisplayedLike,
-                                                isListenTogetherGuest = isListenTogetherGuest,
-                                                castState = castState,
-                                            )
+                                            ArtworkSwipeBox(
+                                                enabled = artworkSwipeEnabled,
+                                                sensitivity = Settings.shared.swipeSensitivity,
+                                                canNavigatePrevious = uiState.hasPreviousTrack(),
+                                                canNavigateNext = uiState.canSkipNext,
+                                                previousArtworkUrl = uiState.previousArtworkUrl(),
+                                                nextArtworkUrl = uiState.nextArtworkUrl(),
+                                                trackKey =
+                                                    uiState.queueItems.getOrNull(uiState.currentQueueIndex)?.id?.let { id ->
+                                                        "$id#${uiState.queueEntryKeys.getOrNull(uiState.currentQueueIndex)}"
+                                                    },
+                                                trackArtworkUrl = uiState.queueItems.getOrNull(uiState.currentQueueIndex)?.thumbnail,
+                                                replacementArtworkReady = replacementArtworkReady,
+                                                currentPositionFlow = viewModel.currentPosition,
+                                                playbackTrackKey = viewModel::currentTrackKey,
+                                                onPrevious = viewModel::previous,
+                                                onNext = viewModel::next,
+                                                modifier =
+                                                    Modifier
+                                                        .fillMaxSize()
+                                                        .artworkSeekGestures(
+                                                            seekEnabled = !isListenTogetherGuest,
+                                                            stepMs = Settings.shared.seekDurationSeconds * 1000L,
+                                                            onTap = null,
+                                                            tapLabel = null,
+                                                            progressive = Settings.shared.seekExtraSeconds,
+                                                            onSeek = onArtworkSeek,
+                                                        ),
+                                                overlay = {
+                                                    SeekFeedbackOverlay(
+                                                        feedback = seekFeedback,
+                                                        visible = seekFeedbackVisible,
+                                                    )
+                                                },
+                                                adjacentArtwork = { url ->
+                                                    AsyncImage(
+                                                        url = url,
+                                                        contentDescription = null,
+                                                        contentScale = ContentScale.Crop,
+                                                        modifier = Modifier.fillMaxSize(),
+                                                    )
+                                                },
+                                            ) {
+                                                LandscapeBigAnimatedCoverContent(
+                                                    viewModel = viewModel,
+                                                    currentSong = currentSong,
+                                                    isPlaying = isPlaying,
+                                                    duration = duration,
+                                                    isLiked = isLiked,
+                                                    uiState = uiState,
+                                                    onNavigateToArtist = onNavigateToArtist,
+                                                    onNavigateToAlbum = onNavigateToAlbum,
+                                                    sleepTimerState = sleepTimerState,
+                                                    onShowSleepTimer = { showSleepTimerDialog = true },
+                                                    onOpenQueue = ::openQueueSheet,
+                                                    onShowPlayerMenu = { showPlayerMenu = true },
+                                                    onIsLyricsVisibleChange = { visible -> viewModel.setLyricsVisible(visible) },
+                                                    onShareSong = { shareDisplayedSong() },
+                                                    onAltShareSong = copyDisplayedSongLink,
+                                                    onToggleLike = toggleDisplayedLike,
+                                                    isListenTogetherGuest = isListenTogetherGuest,
+                                                    castState = castState,
+                                                )
+                                            }
                                         }
 
                                         1 -> {
