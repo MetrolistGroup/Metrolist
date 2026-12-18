@@ -30,21 +30,19 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -109,6 +107,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -117,6 +116,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.LayoutDirection
@@ -236,21 +236,9 @@ fun DesktopWindowScope.CustomTitleBar(
         TopBarRefreshButton(onRefresh)
     }
     val titlebarContent: @Composable () -> Unit = {
-        Row(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .height(DesktopTitleBarHeight)
-                    .background(colorScheme.surfaceContainer)
-                    .windowInsetsPadding(LocalCaptionBarInsets.current.only(WindowInsetsSides.Right))
-                    .padding(horizontal = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Row(
-                modifier = Modifier.weight(1f).fillMaxHeight(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Start,
-            ) {
+        TitleBarLayout(
+            background = colorScheme.surfaceContainer,
+            start = {
                 if (isMacOS) {
                     Spacer(Modifier.width(12.dp))
                 }
@@ -262,12 +250,8 @@ fun DesktopWindowScope.CustomTitleBar(
                 )
                 navItems()
                 DevtoolsButton(colorScheme)
-            }
-
-            Box(
-                modifier = Modifier.weight(2f).fillMaxHeight(),
-                contentAlignment = Alignment.Center,
-            ) {
+            },
+            center = {
                 if (hideSearch) {
                     IconButton(onClick = { UiState.showFloatingSearch = true }, shapes = IconButtonDefaults.shapes()) {
                         Icon(
@@ -286,13 +270,8 @@ fun DesktopWindowScope.CustomTitleBar(
                         searchWidth = searchWidth,
                     )
                 }
-            }
-
-            Row(
-                modifier = Modifier.weight(1f).fillMaxHeight(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.End,
-            ) {
+            },
+            end = {
                 if (!UiState.showSettings) {
                     PlaylistImportProgressIndicator()
                 }
@@ -303,21 +282,12 @@ fun DesktopWindowScope.CustomTitleBar(
                     onDismissAccountMenu = { showAccountPanel = false },
                     colorScheme = colorScheme,
                 )
-            }
-        }
+            },
+        )
     }
 
     if (isMacOS && !Settings.shared.enableSystemWindowFrame) {
-        val trafficLightOffset = if (UiState.isNativeFullscreen) 0.dp else 78.dp
-        Row(
-            modifier = Modifier.fillMaxWidth().height(DesktopTitleBarHeight).background(colorScheme.surfaceContainer),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (trafficLightOffset > 0.dp) Spacer(Modifier.width(trafficLightOffset))
-            Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                titlebarContent()
-            }
-        }
+        titlebarContent()
     } else if (OsUtil.isLinux && !Settings.shared.enableSystemWindowFrame) {
         WindowDragHandle(
             isMaximized = UiState.isMaximized,
@@ -375,22 +345,10 @@ fun DesktopWindowScope.TopBarWithPlayer(
             },
         )
     val titlebarContent2: @Composable () -> Unit = {
-        val bgColor = colorScheme.surfaceContainer
-        Row(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .height(DesktopTitleBarHeight)
-                    .background(bgColor)
-                    .windowInsetsPadding(LocalCaptionBarInsets.current.only(WindowInsetsSides.Right))
-                    .padding(horizontal = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Row(
-                modifier = Modifier.weight(1f).fillMaxHeight(),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+        TitleBarLayout(
+            background = colorScheme.surfaceContainer,
+            startSpacing = 4.dp,
+            start = {
                 TopBarNavigationButtons(
                     canGoBack = canGoBack,
                     canGoForward = canGoForward,
@@ -411,11 +369,11 @@ fun DesktopWindowScope.TopBarWithPlayer(
                         )
                     }
                 }
-            }
-
-            if (currentTrack != null) {
+            },
+            center = {
+                if (currentTrack == null) return@TitleBarLayout
                 Row(
-                    modifier = Modifier.weight(2f).fillMaxHeight(),
+                    modifier = Modifier.fillMaxSize(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
@@ -744,15 +702,8 @@ fun DesktopWindowScope.TopBarWithPlayer(
                         }
                     }
                 }
-            } else {
-                Spacer(Modifier.weight(2f))
-            }
-
-            Row(
-                modifier = Modifier.weight(1f).fillMaxHeight(),
-                horizontalArrangement = Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            },
+            end = {
                 if (!UiState.showSettings) {
                     PlaylistImportProgressIndicator()
                 }
@@ -763,21 +714,12 @@ fun DesktopWindowScope.TopBarWithPlayer(
                     onDismissAccountMenu = { showAccountPanel = false },
                     colorScheme = colorScheme,
                 )
-            }
-        }
+            },
+        )
     }
 
     if (isMacOS && !Settings.shared.enableSystemWindowFrame) {
-        val trafficLightOffset = if (UiState.isNativeFullscreen) 0.dp else 78.dp
-        Row(
-            modifier = Modifier.fillMaxWidth().height(DesktopTitleBarHeight).background(colorScheme.surfaceContainer),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (trafficLightOffset > 0.dp) Spacer(Modifier.width(trafficLightOffset))
-            Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                titlebarContent2()
-            }
-        }
+        titlebarContent2()
     } else if (OsUtil.isLinux) {
         WindowDragHandle(
             isMaximized = UiState.isMaximized,
@@ -788,6 +730,81 @@ fun DesktopWindowScope.TopBarWithPlayer(
         titlebarContent2()
     } else {
         asComposeWindowScope()?.WindowDraggableArea(content = titlebarContent2) ?: titlebarContent2()
+    }
+}
+
+/**
+ * Lays out the title bar so [center] sits in the middle of the whole window, not of the space left
+ * beside the window buttons. The center moves aside only when [start] or [end] would overlap it.
+ */
+@Composable
+private fun TitleBarLayout(
+    background: Color,
+    start: @Composable RowScope.() -> Unit,
+    center: @Composable () -> Unit,
+    end: @Composable RowScope.() -> Unit,
+    startSpacing: Dp = 0.dp,
+) {
+    val captionInsets = LocalCaptionBarInsets.current
+    val trafficLightInset =
+        if (OsUtil.isMac && !Settings.shared.enableSystemWindowFrame && !UiState.isNativeFullscreen) 78.dp else 0.dp
+    Layout(
+        contents =
+            listOf(
+                {
+                    Row(
+                        modifier = Modifier.fillMaxHeight(),
+                        horizontalArrangement = Arrangement.spacedBy(startSpacing),
+                        verticalAlignment = Alignment.CenterVertically,
+                        content = start,
+                    )
+                },
+                { Box(Modifier.fillMaxHeight(), contentAlignment = Alignment.Center) { center() } },
+                {
+                    Row(
+                        modifier = Modifier.fillMaxHeight(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        content = end,
+                    )
+                },
+            ),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .height(DesktopTitleBarHeight)
+                .background(background),
+    ) { (startMeasurables, centerMeasurables, endMeasurables), constraints ->
+        val width = constraints.maxWidth
+        val height = constraints.maxHeight
+        val edgePadding = 8.dp.roundToPx()
+        val leftInset = trafficLightInset.roundToPx() + edgePadding
+        val rightInset = captionInsets.getRight(this, layoutDirection) + edgePadding
+        val usableWidth = (width - leftInset - rightInset).coerceAtLeast(0)
+        // Same budget as the old 1:2:1 weights: half the usable width for the center, a quarter per side.
+        val centerPlaceable =
+            centerMeasurables.first().measure(
+                Constraints(maxWidth = usableWidth / 2, minHeight = height, maxHeight = height),
+            )
+        val sideConstraints =
+            Constraints(maxWidth = (usableWidth - centerPlaceable.width) / 2, minHeight = height, maxHeight = height)
+        val startPlaceable = startMeasurables.first().measure(sideConstraints)
+        val endPlaceable = endMeasurables.first().measure(sideConstraints)
+        // Window insets are physical, so place in physical coordinates and swap the groups for RTL.
+        val isRtl = layoutDirection == LayoutDirection.Rtl
+        val leftPlaceable = if (isRtl) endPlaceable else startPlaceable
+        val rightPlaceable = if (isRtl) startPlaceable else endPlaceable
+        val leftEdge = leftInset + leftPlaceable.width
+        val rightEdge = width - rightInset - rightPlaceable.width
+        val centerX =
+            ((width - centerPlaceable.width) / 2)
+                .coerceAtMost(rightEdge - centerPlaceable.width)
+                .coerceAtLeast(leftEdge)
+
+        layout(width, height) {
+            leftPlaceable.place(leftInset, 0)
+            rightPlaceable.place(rightEdge, 0)
+            centerPlaceable.place(centerX, 0)
+        }
     }
 }
 
