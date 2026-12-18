@@ -3,13 +3,8 @@
 package com.metrolist.shared.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsDraggedAsState
-import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -19,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.DropdownMenuItem
@@ -29,11 +23,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
-import androidx.compose.material3.SliderDefaults
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.VerticalSlider
-import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -47,27 +37,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
-import androidx.compose.ui.input.pointer.PointerEventType
-import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.IntRect
-import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.takeOrElse
-import androidx.compose.ui.window.Popup
-import androidx.compose.ui.window.PopupPositionProvider
-import androidx.compose.ui.window.PopupProperties
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.cast
 import com.metrolist.shared.generated.resources.close_miniplayer
@@ -86,12 +62,8 @@ import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
-import com.metrolist.shared.ui.theme.currentAppLocaleList
 import com.metrolist.shared.ui.utils.measureAtLookaheadSize
-import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
-import java.text.NumberFormat
-import java.util.Locale
 
 @Composable
 fun DesktopPlayerConnectedButtonGroup(
@@ -223,21 +195,7 @@ fun DesktopPlayerConnectedButtonGroup(
             },
         )
     val volumeLabel = stringResource(Res.string.volume)
-    val volumeLocale = currentAppLocaleList()[0].toLanguageTag()
-    val volumeFormat = remember(volumeLocale) { NumberFormat.getPercentInstance(Locale.forLanguageTag(volumeLocale)) }
-    val volumeHover = remember { MutableInteractionSource() }
-    val popupHover = remember { MutableInteractionSource() }
-    val sliderInteraction = remember { MutableInteractionSource() }
-    val hovered by volumeHover.collectIsHoveredAsState()
-    val popupHovered by popupHover.collectIsHoveredAsState()
-    val dragging by sliderInteraction.collectIsDraggedAsState()
-    var keyboardVolume by remember { mutableStateOf(false) }
-    var showVolume by remember { mutableStateOf(false) }
     var previousVolume by remember { mutableStateOf(0.5f) }
-    LaunchedEffect(hovered, popupHovered, dragging) {
-        delay(if (hovered || popupHovered || dragging) 200 else 300)
-        showVolume = hovered || popupHovered || dragging
-    }
     val volumeAction =
         PlayerControlAction(
             when {
@@ -256,18 +214,6 @@ fun DesktopPlayerConnectedButtonGroup(
             },
             false,
         )
-    val sliderState = rememberSliderState(value = volume)
-    sliderState.value = volume
-    val volumeScrollModifier =
-        Modifier.onPointerEvent(PointerEventType.Scroll) { event ->
-            val delta =
-                event.changes
-                    .firstOrNull()
-                    ?.scrollDelta
-                    ?.y ?: 0f
-            onVolumeChange((volume - delta * 0.05f).coerceIn(0f, 1f))
-            event.changes.forEach { it.consume() }
-        }
     val minimumTouchTarget = LocalMinimumInteractiveComponentSize.current.takeOrElse { 0.dp }
 
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
@@ -341,7 +287,7 @@ fun DesktopPlayerConnectedButtonGroup(
                             if (restoreFocus) {
                                 LaunchedEffect(endsSegment) { focusRequester.requestFocus() }
                             }
-                            Box {
+                            val button: @Composable (Modifier) -> Unit = { volumeModifier ->
                                 PlayerGroupToggleButton(
                                     checked = action.checked == true,
                                     interactionSource = interactionSource,
@@ -364,27 +310,7 @@ fun DesktopPlayerConnectedButtonGroup(
                                                 } else {
                                                     Modifier.width(playerGroupButtonWidth(height))
                                                 },
-                                            ).then(
-                                                if (action ===
-                                                    volumeAction
-                                                ) {
-                                                    Modifier
-                                                        .onPreviewKeyEvent { event ->
-                                                            if (event.key in
-                                                                listOf(Key.DirectionUp, Key.DirectionDown, Key.Enter, Key.Spacebar)
-                                                            ) {
-                                                                if (event.type == KeyEventType.KeyDown) keyboardVolume = true
-                                                                true
-                                                            } else {
-                                                                false
-                                                            }
-                                                        }.hoverable(
-                                                            volumeHover,
-                                                        ).then(volumeScrollModifier)
-                                                } else {
-                                                    Modifier
-                                                },
-                                            ),
+                                            ).then(volumeModifier),
                                 ) {
                                     if (action.text !=
                                         null
@@ -402,61 +328,11 @@ fun DesktopPlayerConnectedButtonGroup(
                                         Icon(action.icon, action.contentDescription, Modifier.size(iconSize))
                                     }
                                 }
-                                if (action === volumeAction) {
-                                    // Fade and scale like the app's other popups instead of appearing at once.
-                                    PopupVisibility(visible = showVolume || keyboardVolume) {
-                                        Popup(
-                                            popupPositionProvider = remember { VolumePopupPosition },
-                                            onDismissRequest = {
-                                                showVolume = false
-                                                keyboardVolume = false
-                                            },
-                                            properties = PopupProperties(focusable = keyboardVolume),
-                                        ) {
-                                            Surface(
-                                                shape = RoundedCornerShape(20.dp),
-                                                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(0.75f),
-                                                contentColor = MaterialTheme.colorScheme.onSurface,
-                                                modifier =
-                                                    Modifier
-                                                        .popupMotion()
-                                                        .hoverable(popupHover)
-                                                        .padding(bottom = 8.dp)
-                                                        .then(volumeScrollModifier),
-                                            ) {
-                                                Column(
-                                                    modifier = Modifier.padding(12.dp),
-                                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                                                ) {
-                                                    Text(
-                                                        text = volumeFormat.format(sliderState.value.toDouble()),
-                                                        style = MaterialTheme.typography.labelLarge,
-                                                        maxLines = 1,
-                                                    )
-                                                    VerticalSlider(
-                                                        state = sliderState,
-                                                        onValueChange = onVolumeChange,
-                                                        topToBottom = false,
-                                                        interactionSource = sliderInteraction,
-                                                        modifier =
-                                                            Modifier.height(200.dp).semantics {
-                                                                contentDescription =
-                                                                    volumeLabel
-                                                            },
-                                                        track = {
-                                                            SliderDefaults.Track(
-                                                                sliderState = it,
-                                                                trackCornerSize = Dp.Unspecified,
-                                                                modifier = Modifier.width(32.dp),
-                                                            )
-                                                        },
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
+                            }
+                            if (action === volumeAction) {
+                                DesktopVolumePopupAnchor(volume = volume, onVolumeChange = onVolumeChange, anchor = button)
+                            } else {
+                                button(Modifier)
                             }
                         },
                         menuContent = { menu ->
@@ -490,20 +366,4 @@ fun DesktopPlayerConnectedButtonGroup(
             }
         }
     }
-}
-
-private object VolumePopupPosition : PopupPositionProvider {
-    override fun calculatePosition(
-        anchorBounds: IntRect,
-        windowSize: IntSize,
-        layoutDirection: LayoutDirection,
-        popupContentSize: IntSize,
-    ): IntOffset =
-        IntOffset(
-            (anchorBounds.left + (anchorBounds.width - popupContentSize.width) / 2).coerceIn(
-                0,
-                (windowSize.width - popupContentSize.width).coerceAtLeast(0),
-            ),
-            (anchorBounds.top - popupContentSize.height).coerceAtLeast(0),
-        )
 }
