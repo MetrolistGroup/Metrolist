@@ -61,6 +61,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
@@ -168,13 +169,13 @@ import com.metrolist.shared.generated.resources.recognition_history_save_failed
 import com.metrolist.shared.generated.resources.recognition_listening_hint
 import com.metrolist.shared.generated.resources.recognition_listening_internal_hint
 import com.metrolist.shared.generated.resources.recognition_match_found
-import com.metrolist.shared.generated.resources.recognition_not_on_youtube
-import com.metrolist.shared.generated.resources.recognition_resolving_youtube
-import com.metrolist.shared.generated.resources.search_in_app
 import com.metrolist.shared.generated.resources.recognition_microphone_permission_description
 import com.metrolist.shared.generated.resources.recognition_microphone_permission_not_granted
 import com.metrolist.shared.generated.resources.recognition_no_match_message
+import com.metrolist.shared.generated.resources.recognition_not_on_youtube
+import com.metrolist.shared.generated.resources.recognition_resolving_youtube
 import com.metrolist.shared.generated.resources.recognize
+import com.metrolist.shared.generated.resources.search_in_app
 import com.metrolist.shared.generated.resources.search_recognized_songs
 import com.metrolist.shared.generated.resources.shortcut_open_settings
 import com.metrolist.shared.generated.resources.tap_to_recognize
@@ -1380,6 +1381,7 @@ private fun RecognitionResultActions(
                         )
                     }
                 }
+
                 isResolvingYoutubeMatch -> {
                     ConnectedResultButton(
                         onAction = {},
@@ -1401,6 +1403,7 @@ private fun RecognitionResultActions(
                         )
                     }
                 }
+
                 else -> {
                     ConnectedResultButton(
                         onAction = onSearchInApp,
@@ -1411,7 +1414,7 @@ private fun RecognitionResultActions(
                         modifier = Modifier.weight(1f),
                     ) {
                         Icon(
-                            imageVector = MetrolistIcons.Rounded.Search,
+                            imageVector = MetrolistIcons.Default.Search,
                             contentDescription = null,
                             modifier = Modifier.size(20.dp),
                         )

@@ -15,10 +15,11 @@ internal suspend fun completeRecognition(
     publish: (RecognitionStatus.Success) -> Unit,
     enrichmentScope: CoroutineScope,
 ): RecognitionStatus.Success {
-    var success = RecognitionStatus.Success(
-        result = result,
-        isResolvingYoutubeMatch = result.youtubeVideoId == null,
-    )
+    var success =
+        RecognitionStatus.Success(
+            result = result,
+            isResolvingYoutubeMatch = result.youtubeVideoId == null,
+        )
     try {
         save()
     } catch (error: CancellationException) {
