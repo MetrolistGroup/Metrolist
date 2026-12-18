@@ -202,6 +202,7 @@ import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
+import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.state.UploadNotificationState
 import com.metrolist.shared.state.rememberArtistSubscription
 import com.metrolist.shared.state.toggleArtistSubscription
@@ -2243,7 +2244,7 @@ fun MobileApp(
                                 ) {
                                     MiniPlayer(
                                         isActive = miniPlayerActive,
-                                        song = song,
+                                        song = SongMetadataState.displayed(song),
                                         isPlaying = playbackState.isPlaying,
                                         isLoading = playbackState.isLoading,
                                         positionMs = { positionMs.value },
