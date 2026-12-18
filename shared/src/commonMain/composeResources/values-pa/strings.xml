@@ -452,7 +452,6 @@
     <string name="collection_sort_oldest">ਸਭ ਤੋਂ ਪੁਰਾਣੇ</string>
     <string name="updates_checking">ਅੱਪਡੇਟ ਜਾਂਚੇ ਜਾ ਰਹੇ ਹਨ…</string>
     <string name="library_favorite_songs">ਮਨਪਸੰਦ ਗੀਤ</string>
-    <string name="android_auto_pinned_playlists_desc">ਕਾਰ ਦੀ ਹੋਮ ਸਕ੍ਰੀਨ 'ਤੇ ਪਹਿਲਾਂ ਦਿਖਾਉਣ ਲਈ ਛੇ ਤੱਕ ਪਲੇਲਿਸਟਾਂ ਚੁਣੋ। ਇਨ੍ਹਾਂ ਨੂੰ ਇੱਕ ਟੈਪ ਨਾਲ ਚਲਾ ਸਕਦੇ ਹੋ। ਚੁਣਨ ਦੀ ਤਰਤੀਬ ਕਾਇਮ ਰਹੇਗੀ।</string>
     <string name="hidden_playlists_empty">ਲਾਇਬ੍ਰੇਰੀ ਵਿੱਚ ਕੋਈ ਲੁਕਾਈ ਆਈਟਮ ਨਹੀਂ</string>
     <string name="settings_home_section_items">%1$d ਆਈਟਮਾਂ</string>
     <string name="album_no_songs">ਇਸ ਐਲਬਮ ਵਿੱਚ ਕੋਈ ਗੀਤ ਨਹੀਂ</string>

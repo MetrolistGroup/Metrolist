@@ -469,7 +469,6 @@
     <string name="android_auto_pinned_playlists">Pripnuté playlisty na jazdu</string>
     <string name="android_auto_choose_pinned_playlists">Vyberte playlisty na jazdu</string>
     <string name="voice_search_setting_desc">Na hlasové vyhľadávanie použite tlačidlo mikrofónu. Podržaním položky Hľadať na navigačnom paneli rozpoznáte hudbu hrajúcu v okolí.</string>
-    <string name="android_auto_pinned_playlists_desc">Vyberte až šesť playlistov, ktoré sa majú ako prvé zobraziť na domovskej obrazovke v aute a umožniť tak prehrávanie jediným klepnutím. Ich poradie výberu zostane zachované.</string>
     <string name="scrobble_max_delay">Maximálne oneskorenie</string>
     <string name="appearance_show_top_playlist">Zobraziť playlist najpočúvanejších skladieb</string>
     <string name="android_auto_no_playlists">Nie sú k dispozícii žiadne playlisty.</string>

@@ -544,7 +544,6 @@
     <string name="collection_sort_oldest">Legrégebbi</string>
     <string name="updates_checking">Frissítések keresése…</string>
     <string name="library_favorite_songs">Kedvenc dalok</string>
-    <string name="android_auto_pinned_playlists_desc">Válassz legfeljebb hat lejátszási listát. Ezek a kiválasztás sorrendjében az autó kezdőképernyőjének elejére kerülnek, és egy koppintással elindíthatók.</string>
     <string name="hidden_playlists_empty">Nincsenek rejtett könyvtárelemek</string>
     <string name="settings_home_section_items">%1$d elem</string>
     <string name="album_no_songs">Az albumon nincsenek dalok</string>

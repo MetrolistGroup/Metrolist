@@ -472,7 +472,6 @@
     <string name="collection_sort_oldest">ഏറ്റവും പഴയത്</string>
     <string name="updates_checking">അപ്‌ഡേറ്റുകൾ പരിശോധിക്കുന്നു…</string>
     <string name="library_favorite_songs">പ്രിയപ്പെട്ട പാട്ടുകൾ</string>
-    <string name="android_auto_pinned_playlists_desc">കാറിലെ ഹോം സ്ക്രീനിൽ ആദ്യം കാണിക്കാൻ ആറ് പ്ലേലിസ്റ്റുകൾ വരെ തിരഞ്ഞെടുക്കാം. ഒറ്റ ടാപ്പിൽ പ്ലേ ചെയ്യാം. തിരഞ്ഞെടുത്ത ക്രമം നിലനിർത്തും.</string>
     <string name="hidden_playlists_empty">ലൈബ്രറിയിൽ മറച്ച ഇനങ്ങളില്ല</string>
     <string name="settings_home_section_items">%1$d ഇനങ്ങൾ</string>
     <string name="album_no_songs">ഈ ആൽബത്തിൽ പാട്ടുകളില്ല</string>

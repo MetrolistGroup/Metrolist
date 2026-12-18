@@ -597,7 +597,6 @@
     <string name="collection_sort_oldest">Спочатку найстаріші</string>
     <string name="updates_checking">Перевірка наявності оновлень…</string>
     <string name="library_favorite_songs">Улюблені пісні</string>
-    <string name="android_auto_pinned_playlists_desc">Виберіть до шести плейлистів для запуску одним дотиком. Вони з’являться першими на головному екрані автомобіля в порядку вибору.</string>
     <string name="hidden_playlists_empty">У бібліотеці немає прихованих елементів</string>
     <string name="settings_home_section_items">Елементів: %1$d</string>
     <string name="album_no_songs">У цьому альбомі немає пісень</string>

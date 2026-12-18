@@ -431,7 +431,6 @@
         <item quantity="other">%1$d umělců zablokováno</item>
     </plurals>
     <string name="android_auto_pinned_playlists">Připnuté playlisty při řízení</string>
-    <string name="android_auto_pinned_playlists_desc">Vyberte až šest playlistů, které se zobrazí jako první na domovské obrazovce v autě pro přehrání jedním klepnutím. Jejich pořadí je zachováno.</string>
     <string name="android_auto_pinned_playlists_count">Připnuto: %1$d z %2$d</string>
     <string name="android_auto_choose_pinned_playlists">Vybrat playlisty při řízení</string>
     <string name="android_auto_pinned_playlist_mode">Přehrávání playlistu</string>

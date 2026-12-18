@@ -416,7 +416,6 @@
         <item quantity="other">%1$d artistes bloquejats</item>
     </plurals>
     <string name="android_auto_pinned_playlists">Llistes fixades per conduir</string>
-    <string name="android_auto_pinned_playlists_desc">Tria fins a sis llistes de reproducció perquè apareguin primer a la pantalla d’inici del cotxe i poder reproduir-les amb un sol toc. Es conserva l’ordre de selecció.</string>
     <string name="android_auto_pinned_playlists_count">Fixades: %1$d de %2$d</string>
     <string name="android_auto_choose_pinned_playlists">Tria llistes de reproducció per conduir</string>
     <string name="android_auto_pinned_playlist_mode">Reproducció de la llista de reproducció</string>

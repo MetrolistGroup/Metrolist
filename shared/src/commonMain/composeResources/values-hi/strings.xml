@@ -411,7 +411,6 @@
         <item quantity="other">%1$d अवरुद्ध कलाकार</item>
     </plurals>
     <string name="android_auto_pinned_playlists">पिन की गई ड्राइविंग प्लेलिस्ट</string>
-    <string name="android_auto_pinned_playlists_desc">कार की होम स्क्रीन पर सबसे पहले दिखाने के लिए ज़्यादा से ज़्यादा छह प्लेलिस्ट चुनें। वे चुने गए क्रम में दिखेंगी और आप एक टैप से उन्हें चला सकेंगे।</string>
     <string name="android_auto_pinned_playlists_count">पिन किया गया: %2$d में से %1$d</string>
     <string name="android_auto_choose_pinned_playlists">ड्राइविंग प्लेलिस्ट चुनें</string>
     <string name="android_auto_pinned_playlist_mode">प्लेलिस्ट प्लेबैक</string>

@@ -762,7 +762,6 @@
         <item quantity="other">%1$d కళాకారులను నిరోధించాము</item>
     </plurals>
     <string name="android_auto_pinned_playlists">పిన్ చేసిన డ్రైవింగ్ ప్లేలిస్ట్‌లు</string>
-    <string name="android_auto_pinned_playlists_desc">ఒక్కసారి నొక్కి ప్లే చేయడానికి కారు హోమ్ స్క్రీన్‌లో ముందుగా చూపించాల్సిన ఆరు ప్లేలిస్ట్‌ల వరకు ఎంచుకోండి. అవి మీరు ఎంచుకున్న క్రమంలోనే ఉంటాయి.</string>
     <string name="android_auto_pinned_playlists_count">పిన్ చేసినవి: %2$dలో %1$d</string>
     <string name="android_auto_choose_pinned_playlists">డ్రైవింగ్ ప్లేలిస్టులు ఎంచుకోండి</string>
     <string name="android_auto_pinned_playlist_mode">ప్లేలిస్ట్ ప్లేబ్యాక్</string>

@@ -812,7 +812,6 @@
     <string name="collection_sort_oldest">最舊</string>
     <string name="updates_checking">正在檢查更新…</string>
     <string name="library_favorite_songs">喜歡的歌曲</string>
-    <string name="android_auto_pinned_playlists_desc">最多可選擇六個播放清單，依選取順序優先顯示在車機首頁，輕觸即可播放。</string>
     <string name="settings_home_section_items">%1$d 項</string>
     <string name="album_no_songs">此專輯中沒有歌曲</string>
     <string name="restore_error_unknown">沒有其他詳細資訊。</string>

@@ -1215,7 +1215,6 @@
     <string name="lyrics_romanization_show_romanization">Prikaži romanizaciju</string>
     <string name="ai_test_detection_result">Prepoznavanje: potreban prevod = %1$s</string>
     <string name="updates_checking">Provera ažuriranja…</string>
-    <string name="android_auto_pinned_playlists_desc">Izaberi do šest plejlista koje će se prve prikazati na početnom ekranu automobila za puštanje jednim dodirom. Redosled izbora se čuva.</string>
     <string name="hidden_playlists_empty">Nema sakrivenih stavki u biblioteci</string>
     <string name="album_no_songs">Na ovom albumu nema pesama</string>
     <string name="hidden_from_home">Sakriveno sa početne: %1$s</string>

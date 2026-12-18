@@ -422,7 +422,6 @@
         <item quantity="other">%1$d de artiști blocați</item>
     </plurals>
     <string name="android_auto_pinned_playlists">Playlisturi pentru condus fixate</string>
-    <string name="android_auto_pinned_playlists_desc">Alege până la șase playlisturi pentru a le afișa primele pe ecranul de pornire al mașinii pentru redare cu o singură atingere. Ordinea lor este păstrată.</string>
     <string name="android_auto_pinned_playlists_count">Fixate: %1$d din %2$d</string>
     <string name="android_auto_choose_pinned_playlists">Alege playlisturi pentru condus</string>
     <string name="android_auto_pinned_playlist_mode">Redarea playlisturilor</string>

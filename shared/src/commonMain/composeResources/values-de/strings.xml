@@ -413,7 +413,6 @@
         <item quantity="other">%1$d Künstler blockiert</item>
     </plurals>
     <string name="android_auto_pinned_playlists">Angepinnte Fahr-Playlists</string>
-    <string name="android_auto_pinned_playlists_desc">Wähle bis zu sechs Playlists aus, die für die Wiedergabe mit einem Fingertipp zuerst auf dem Auto-Startbildschirm angezeigt werden sollen. Die Reihenfolge der Auswahl bleibt erhalten.</string>
     <string name="android_auto_pinned_playlists_count">Angepinnt: %1$d von %2$d</string>
     <string name="android_auto_choose_pinned_playlists">Fahr-Playlists auswählen</string>
     <string name="android_auto_pinned_playlist_mode">Playlist-Wiedergabe</string>

@@ -378,7 +378,6 @@
     <string name="collection_sort_oldest">قدیم ترین</string>
     <string name="updates_checking">اپ ڈیٹس چیک ہو رہی ہیں…</string>
     <string name="library_favorite_songs">پسندیدہ گانے</string>
-    <string name="android_auto_pinned_playlists_desc">گاڑی کی ہوم اسکرین پر سب سے پہلے دکھانے اور ایک ٹیپ سے چلانے کے لیے چھ تک پلے لسٹس منتخب کریں۔ ان کی ترتیب وہی رہے گی جس میں آپ نے انہیں منتخب کیا ہے۔</string>
     <string name="hidden_playlists_empty">لائبریری میں کوئی پوشیدہ شے نہیں</string>
     <string name="settings_home_section_items">%1$d اشیا</string>
     <string name="lyrics_text_position_left">بائیں</string>

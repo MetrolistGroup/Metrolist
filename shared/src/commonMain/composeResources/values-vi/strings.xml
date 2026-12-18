@@ -823,7 +823,6 @@
         <item quantity="other">Đã chặn %1$d nghệ sĩ</item>
     </plurals>
     <string name="android_auto_pinned_playlists">Danh sách phát lái xe đã ghim</string>
-    <string name="android_auto_pinned_playlists_desc">Chọn tối đa sáu danh sách phát để hiện đầu tiên trên màn hình chính trên xe, phát bằng một chạm. Thứ tự bạn chọn được giữ nguyên.</string>
     <string name="android_auto_pinned_playlists_count">Đã ghim: %1$d/%2$d</string>
     <string name="android_auto_choose_pinned_playlists">Chọn danh sách phát lái xe</string>
     <string name="android_auto_pinned_playlist_mode">Phát danh sách phát</string>

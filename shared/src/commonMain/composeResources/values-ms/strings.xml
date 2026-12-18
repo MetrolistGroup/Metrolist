@@ -395,7 +395,6 @@
     <string name="blocked_artists_empty">Tiada artis yang disekat</string>
     <string name="blocked_artists_empty_desc">Sekat artis melalui menu pemain supaya lagunya tidak dimainkan atau dicadangkan</string>
     <string name="android_auto_pinned_playlists">Senarai main pemanduan yang disematkan</string>
-    <string name="android_auto_pinned_playlists_desc">Pilih sehingga enam senarai main untuk dipaparkan dahulu pada skrin utama kereta untuk main balik sekali ketik. Susunan pilihannya dikekalkan.</string>
     <string name="android_auto_pinned_playlists_count">Disematkan: %1$d daripada %2$d</string>
     <string name="android_auto_choose_pinned_playlists">Pilih senarai main untuk pemanduan</string>
     <string name="android_auto_pinned_playlist_mode">Main balik senarai main</string>

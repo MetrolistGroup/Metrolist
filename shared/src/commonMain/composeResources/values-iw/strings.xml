@@ -553,7 +553,6 @@
     <string name="collection_sort_oldest">הישנים ביותר</string>
     <string name="updates_checking">בודק אם יש עדכונים…</string>
     <string name="library_favorite_songs">שירים מועדפים</string>
-    <string name="android_auto_pinned_playlists_desc">בחר עד שישה פלייליסטים שיופיעו ראשונים במסך הבית ברכב להשמעה בהקשה אחת. סדר הבחירה יישמר.</string>
     <string name="hidden_playlists_empty">אין פריטים מוסתרים בספרייה</string>
     <string name="settings_home_section_items">%1$d פריטים</string>
     <string name="album_no_songs">אין שירים באלבום הזה</string>

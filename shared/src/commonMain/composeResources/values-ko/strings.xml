@@ -541,7 +541,6 @@
     <string name="updates_checking">업데이트 확인 중…</string>
     <string name="library_favorite_songs">좋아하는 노래</string>
     <string name="shortcut_volume_step">음량 한 단계 높이기 / 낮추기</string>
-    <string name="android_auto_pinned_playlists_desc">차량 홈 화면에 먼저 표시해 탭 한 번으로 재생할 재생목록을 최대 6개까지 선택하세요. 선택한 순서가 유지됩니다.</string>
     <string name="hidden_playlists_empty">숨긴 보관함 항목 없음</string>
     <string name="settings_home_section_items">항목 %1$d개</string>
     <string name="album_no_songs">이 앨범에 노래가 없습니다</string>

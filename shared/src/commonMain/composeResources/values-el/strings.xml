@@ -542,7 +542,6 @@
     <string name="collection_sort_oldest">Παλαιότερα</string>
     <string name="updates_checking">Έλεγχος για ενημερώσεις…</string>
     <string name="library_favorite_songs">Αγαπημένα τραγούδια</string>
-    <string name="android_auto_pinned_playlists_desc">Επιλέξτε έως έξι λίστες για να εμφανίζονται πρώτες στην αρχική οθόνη του αυτοκινήτου και να παίζουν με ένα πάτημα. Διατηρείται η σειρά επιλογής τους.</string>
     <string name="hidden_playlists_empty">Δεν υπάρχουν κρυφά στοιχεία βιβλιοθήκης</string>
     <string name="settings_home_section_items">%1$d στοιχεία</string>
     <string name="album_no_songs">Δεν υπάρχουν τραγούδια σε αυτό το άλμπουμ</string>

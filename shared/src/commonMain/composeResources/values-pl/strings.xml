@@ -431,7 +431,6 @@
         <item quantity="other">%1$d zablokowanych wykonawców</item>
     </plurals>
     <string name="android_auto_pinned_playlists">Przypięte playlisty do jazdy</string>
-    <string name="android_auto_pinned_playlists_desc">Wybierz do sześciu playlist, które będą wyświetlane w pierwszej kolejności na ekranie głównym w samochodzie, umożliwiając odtwarzanie jednym stuknięciem. Kolejność ich wyboru zostanie zachowana.</string>
     <string name="android_auto_pinned_playlists_count">Przypięto: %1$d z %2$d</string>
     <string name="android_auto_choose_pinned_playlists">Wybierz playlisty do jazdy</string>
     <string name="android_auto_pinned_playlist_mode">Odtwarzanie playlist</string>

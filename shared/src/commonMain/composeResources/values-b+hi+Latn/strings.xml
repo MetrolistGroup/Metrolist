@@ -412,7 +412,6 @@
         <item quantity="other">%1$d kalakar block hue</item>
     </plurals>
     <string name="android_auto_pinned_playlists">Driving ke liye pin ki gayi playlists</string>
-    <string name="android_auto_pinned_playlists_desc">Car ki Home screen par sabse pehle dikhane ke liye zyada se zyada chhah playlists chunein. Ye usi kram mein dikhengi jis mein aap inhe chunenge. Inhe ek tap se chala sakte hain.</string>
     <string name="android_auto_pinned_playlists_count">%2$d me se %1$d pin ki gayi</string>
     <string name="android_auto_choose_pinned_playlists">Driving ke liye playlists chunein</string>
     <string name="android_auto_pinned_playlist_mode">Playlist ka playback</string>

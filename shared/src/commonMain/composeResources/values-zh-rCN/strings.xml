@@ -378,7 +378,6 @@
         <item quantity="other">%1$d 位艺人已屏蔽</item>
     </plurals>
     <string name="android_auto_pinned_playlists">置顶驾驶播放列表</string>
-    <string name="android_auto_pinned_playlists_desc">最多选择六个播放列表，在车载主页优先显示，以便一键播放。选择顺序将保留。</string>
     <string name="android_auto_pinned_playlists_count">已置顶：%1$d / %2$d</string>
     <string name="android_auto_choose_pinned_playlists">选择驾驶播放列表</string>
     <string name="android_auto_pinned_playlist_mode">播放列表播放</string>

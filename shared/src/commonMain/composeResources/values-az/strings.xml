@@ -577,7 +577,6 @@
         <item quantity="other">%1$d ifaçı bloklandı</item>
     </plurals>
     <string name="android_auto_pinned_playlists">Avtomobil üçün bərkidilmiş pleylistlər</string>
-    <string name="android_auto_pinned_playlists_desc">Bir toxunuşla oxutmaq üçün avtomobilin ana ekranında ilk görünəcək altıyadək pleylist seçin. Pleylistlər seçdiyiniz ardıcıllıqla göstəriləcək.</string>
     <string name="android_auto_pinned_playlists_count">Bərkidilib: %1$d / %2$d</string>
     <string name="android_auto_choose_pinned_playlists">Avtomobil üçün pleylistlər seçin</string>
     <string name="android_auto_pinned_playlist_mode">Pleylistin oxudulması</string>

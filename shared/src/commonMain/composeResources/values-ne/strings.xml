@@ -413,7 +413,6 @@
         <item quantity="other">%1$d कलाकारहरू अवरोध गरिएका छन्</item>
     </plurals>
     <string name="android_auto_pinned_playlists">पिन गरिएका ड्राइभिङ प्लेलिस्टहरू</string>
-    <string name="android_auto_pinned_playlists_desc">वन-ट्याप प्लेब्याकका लागि कारको होम स्क्रिनमा सुरुमा देखाउन बढीमा छवटा प्लेलिस्ट छान्नुहोस्। तिनीहरूलाई छानिएको क्रम सुरक्षित रहनेछ।</string>
     <string name="android_auto_pinned_playlists_count">पिन गरिएका: %2$d मध्ये %1$d</string>
     <string name="android_auto_choose_pinned_playlists">ड्राइभिङ प्लेलिस्टहरू छान्नुहोस्</string>
     <string name="android_auto_pinned_playlist_mode">प्लेलिस्ट प्लेब्याक</string>

@@ -420,7 +420,6 @@
         <item quantity="other">%1$d artisti bloccati</item>
     </plurals>
     <string name="android_auto_pinned_playlists">Playlist fissate per la guida</string>
-    <string name="android_auto_pinned_playlists_desc">Scegli fino a sei playlist da mostrare per prime nella schermata Home dell'auto per avviarle con un solo tocco. L'ordine di selezione viene mantenuto.</string>
     <string name="android_auto_pinned_playlists_count">Fissate: %1$d di %2$d</string>
     <string name="android_auto_choose_pinned_playlists">Scegli playlist per la guida</string>
     <string name="android_auto_pinned_playlist_mode">Riproduzione playlist</string>

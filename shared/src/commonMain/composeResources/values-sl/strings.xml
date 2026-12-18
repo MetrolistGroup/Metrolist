@@ -604,7 +604,6 @@
     <string name="collection_sort_oldest">Najstarejše</string>
     <string name="updates_checking">Preverjanje posodobitev…</string>
     <string name="library_favorite_songs">Priljubljene skladbe</string>
-    <string name="android_auto_pinned_playlists_desc">Izberite do šest seznamov predvajanja, ki bodo na vrhu domačega zaslona v avtomobilu in jih boste lahko predvajali z enim dotikom. Vrstni red izbire se ohrani.</string>
     <string name="settings_home_section_items">Število elementov: %1$d</string>
     <string name="lyrics_text_position_left">Levo</string>
     <string name="album_no_songs">V tem albumu ni skladb</string>

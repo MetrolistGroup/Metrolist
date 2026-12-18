@@ -383,7 +383,6 @@
     <string name="collection_sort_oldest">Ældste</string>
     <string name="updates_checking">Søger efter opdateringer…</string>
     <string name="library_favorite_songs">Favoritsange</string>
-    <string name="android_auto_pinned_playlists_desc">Vælg op til seks afspilningslister, der skal vises først på bilens startskærm og kan afspilles med ét tryk. De vises i den rækkefølge, du vælger dem.</string>
     <string name="hidden_playlists_empty">Ingen skjulte elementer i biblioteket</string>
     <string name="settings_home_section_items">%1$d elementer</string>
     <string name="lyrics_text_position_left">Venstre</string>

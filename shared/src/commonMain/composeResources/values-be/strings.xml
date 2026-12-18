@@ -461,7 +461,6 @@
     <string name="collection_sort_oldest">Спачатку старэйшыя</string>
     <string name="updates_checking">Праверка наяўнасці абнаўленняў…</string>
     <string name="library_favorite_songs">Абраныя песні</string>
-    <string name="android_auto_pinned_playlists_desc">Выберыце да шасці плэй-лістоў, якія будуць першымі на галоўным экране аўтамабіля. Прайграваць іх можна адным націсканнем. Парадак выбару захаваецца.</string>
     <string name="hidden_playlists_empty">У бібліятэцы няма схаваных элементаў</string>
     <string name="settings_home_section_items">Элементаў: %1$d</string>
     <string name="album_no_songs">У гэтым альбоме няма песень</string>

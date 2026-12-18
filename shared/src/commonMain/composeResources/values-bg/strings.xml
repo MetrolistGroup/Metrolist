@@ -544,7 +544,6 @@
     <string name="collection_sort_oldest">Най-стари</string>
     <string name="updates_checking">Проверка за актуализации…</string>
     <string name="library_favorite_songs">Любими песни</string>
-    <string name="android_auto_pinned_playlists_desc">Изберете до шест плейлиста, които да се показват първи на началния екран в автомобила и да се пускат с едно докосване. Редът на избиране се запазва.</string>
     <string name="hidden_playlists_empty">Няма скрити елементи в библиотеката</string>
     <string name="settings_home_section_items">%1$d елемента</string>
     <string name="album_no_songs">В този албум няма песни</string>

@@ -523,7 +523,6 @@
     <string name="collection_sort_oldest">পুরনোতম</string>
     <string name="updates_checking">আপডেট খোঁজা হচ্ছে…</string>
     <string name="library_favorite_songs">প্রিয় গান</string>
-    <string name="android_auto_pinned_playlists_desc">গাড়ির হোম স্ক্রিনে প্রথমে দেখাতে সর্বাধিক ছয়টি প্লেলিস্ট বাছুন। এক ট্যাপেই বাজাতে পারবেন। যে ক্রমে বাছবেন সেই ক্রম বজায় থাকবে।</string>
     <string name="hidden_playlists_empty">লাইব্রেরিতে কোনো লুকানো আইটেম নেই</string>
     <string name="settings_home_section_items">%1$dটি আইটেম</string>
     <string name="album_no_songs">এই অ্যালবামে গান নেই</string>

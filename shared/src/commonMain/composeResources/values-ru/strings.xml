@@ -431,7 +431,6 @@
         <item quantity="other">%1$d исполнителей заблокировано</item>
     </plurals>
     <string name="android_auto_pinned_playlists">Закрепленные плейлисты для вождения</string>
-    <string name="android_auto_pinned_playlists_desc">Выберите до шести плейлистов, которые будут отображаться первыми на главном экране автомобиля для запуска в одно касание. Порядок выбора сохраняется.</string>
     <string name="android_auto_pinned_playlists_count">Закреплено: %1$d из %2$d</string>
     <string name="android_auto_choose_pinned_playlists">Выбрать плейлисты для вождения</string>
     <string name="android_auto_pinned_playlist_mode">Воспроизведение плейлиста</string>
