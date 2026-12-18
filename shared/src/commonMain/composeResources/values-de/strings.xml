@@ -2885,4 +2885,5 @@
     <string name="auto_download_playlist_additions">Playlists heruntergeladen lassen</string>
     <string name="auto_download_playlist_additions_desc">Lade neue und fehlende Titel aus den von dir heruntergeladenen Playlisten automatisch herunter.</string>
     <string name="recognition_resolving_youtube">Auf YouTube Music gefunden…</string>
+    <string name="app_icon_palestine">Palästina</string>
 </resources>
