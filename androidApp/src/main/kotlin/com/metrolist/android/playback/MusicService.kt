@@ -685,6 +685,7 @@ class MusicService :
                 isVideoTransitionPending = { ::videoMode.isInitialized && videoMode.isVideoModeResolving.value },
                 isCasting = { castManager.state.value.isConnected },
                 sabrPlaybackCache = audioCacheManager.sabrPlaybackCache,
+                carConnected = carConnected,
             )
         restorePlaybackParameters()
         queueCoordinator =
