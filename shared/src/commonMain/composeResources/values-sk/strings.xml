@@ -469,7 +469,6 @@
     <string name="android_auto_pinned_playlists">Pripnuté playlisty na jazdu</string>
     <string name="android_auto_choose_pinned_playlists">Vyberte playlisty na jazdu</string>
     <string name="voice_search_setting_desc">Na hlasové vyhľadávanie použite tlačidlo mikrofónu. Podržaním položky Hľadať na navigačnom paneli rozpoznáte hudbu hrajúcu v okolí.</string>
-    <string name="android_auto_pinned_playlists_desc">Vyberte až šesť playlistov, ktoré sa majú ako prvé zobraziť na domovskej obrazovke v aute a umožniť tak prehrávanie jediným klepnutím. Ich poradie výberu zostane zachované.</string>
     <string name="scrobble_max_delay">Maximálne oneskorenie</string>
     <string name="appearance_show_top_playlist">Zobraziť playlist najpočúvanejších skladieb</string>
     <string name="android_auto_no_playlists">Nie sú k dispozícii žiadne playlisty.</string>
@@ -587,11 +586,8 @@
     <string name="apple_music_artist_video_quality_description">Vyberte maximálne rozlíšenie pre animované videá profilu interpreta</string>
     <string name="youtube_canvas_quality">Kvalita videí Canvas z YouTube</string>
     <string name="youtube_canvas_quality_desc">Rozlíšenie videoklipov z YouTube použitých ako pozadie Canvas</string>
-    <string name="youtube_canvas_mode">Prehrávanie videí Canvas z YouTube</string>
     <string name="youtube_video_canvas">Videá Canvas z YouTube</string>
     <string name="play_music_videos">Prehrávať hudobné videá</string>
-    <string name="youtube_canvas_mode_short_clips">Krátke klipy</string>
-    <string name="youtube_canvas_mode_full_video">Kompletné hudobné video</string>
     <string name="canvas_content_order">Poradie obsahu Canvas</string>
     <string name="canvas_content_order_desc">Vyberte, ktorý zdroj animovaných obrázkov sa vyskúša ako prvý</string>
     <string name="canvas_source_youtube_music_video">Hudobné video na YouTube</string>
@@ -1123,7 +1119,6 @@
     <string name="settings_player_control_summary">Zobraziť tento ovládací prvok v rozbalenom prehrávači</string>
     <string name="settings_mini_player_control_summary">Zobraziť tento ovládací prvok v miniprehrávači</string>
     <string name="settings_mini_player_progress_summary">Zobraziť priebeh prehrávania okolo obalu v miniprehrávači</string>
-    <string name="settings_canvas_playback_summary">Prehrávať krátke klipy alebo celé hudobné video za prehrávačom</string>
     <string name="settings_normalization_summary">Vyrovnať hlasitosť skladieb a predísť veľkým rozdielom</string>
     <string name="settings_loudness_target_summary">Nastavte cieľovú hlasitosť pri zapnutej normalizácii zvuku</string>
     <string name="settings_stop_on_close_summary">Zastaviť prehrávanie po odstránení aplikácie Metrolist potiahnutím zo zoznamu nedávnych aplikácií. V systéme Android TV sa prehrávanie pozastaví aj pri opustení aplikácie.</string>
@@ -1315,7 +1310,6 @@
     <string name="menu_report_issue">Nahlásiť problém…</string>
     <string name="ai_translation_failed">Preklad pomocou AI zlyhal</string>
     <string name="follow_agent_positioning_hints">Riadiť sa pokynmi na umiestnenie podľa speváka</string>
-    <string name="play_next_desc">Pridať na začiatok poradia</string>
     <string name="restoring_backup">Obnovujú sa údaje zo zálohy…\nMetrolist sa automaticky reštartuje.</string>
     <string name="settings_library_grid_columns">Počet stĺpcov mriežky knižnice</string>
     <string name="spotify_import_alert_title">Import zo Spotify</string>
@@ -1551,7 +1545,6 @@
     <string name="menu_show_lyrics">Zobraziť text piesne</string>
     <string name="upload_failed">Nahrávanie zlyhalo</string>
     <string name="active_lyrics_alignment">Zarovnanie aktívneho riadka textu</string>
-    <string name="add_to_queue_desc">Pridať na koniec poradia</string>
     <string name="auto_playlist_cached_title">V medzipamäti</string>
     <string name="lyrics_editor_redo">Znova</string>
     <string name="update_available">K dispozícii je aktualizácia</string>

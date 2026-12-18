@@ -338,12 +338,9 @@
     <string name="apple_music_artist_video_quality_description">Vali esitajate animeeritud profiilivideote suurim eraldusvõime</string>
     <string name="youtube_canvas_quality">YouTube'i lõuendi kvaliteet</string>
     <string name="youtube_canvas_quality_desc">Lõuendi taustana kuvatavate YouTube'i muusikavideote eraldusvõime</string>
-    <string name="youtube_canvas_mode">YouTube'i lõuendi taasesitus</string>
     <string name="youtube_video_canvas">YouTube'i videolõuend</string>
     <string name="play_music_videos">Esita muusikavideoid</string>
     <string name="video">Video</string>
-    <string name="youtube_canvas_mode_short_clips">Lühikesed klipid</string>
-    <string name="youtube_canvas_mode_full_video">Täielik muusikavideo</string>
     <string name="canvas_content_order">Lõuendi sisu järjekord</string>
     <string name="canvas_content_order_desc">Vali, millist animeeritud piltide allikat rakendus esimesena proovib</string>
     <string name="canvas_source_youtube_music_video">YouTube'i muusikavideo</string>
@@ -644,7 +641,6 @@
     <string name="collection_sort_oldest">Vanimad</string>
     <string name="updates_checking">Uuenduste otsimine…</string>
     <string name="library_favorite_songs">Lemmiklood</string>
-    <string name="android_auto_pinned_playlists_desc">Vali kuni kuus esitusloendit, mis kuvatakse auto avakuval esimesena ja mida saad esitada ühe puudutusega. Valikujärjekord säilib.</string>
     <string name="settings_home_section_items">%1$d üksust</string>
     <string name="album_no_songs">Selles albumis pole lugusid</string>
     <string name="restore_error_unknown">Lisateavet pole saadaval.</string>
@@ -801,7 +797,6 @@
     <string name="follow_agent_positioning_hints">Järgi agendi paigutusvihjeid</string>
     <string name="menu_download">Laadi alla</string>
     <string name="podcast">Taskuhääling</string>
-    <string name="play_next_desc">Lisa esitusjärjekorra algusse</string>
     <string name="lyrics_provider_better_lyrics_description">Sõnahaaval sünkroonitud TTML koos lauljate rollide, taustavokaali ja transliteratsioonidega, kui need on saadaval</string>
     <string name="restoring_backup">Varukoopia taastamine…\nMetrolist käivitub automaatselt uuesti.</string>
     <string name="settings_library_grid_columns">Muusikakogu ruudustiku veerud</string>
@@ -1148,7 +1143,6 @@
     <string name="menu_show_lyrics">Kuva laulusõnad</string>
     <string name="upload_failed">Üleslaadimine nurjus</string>
     <string name="active_lyrics_alignment">Aktiivse laulusõnarea joondus</string>
-    <string name="add_to_queue_desc">Lisa esitusjärjekorra lõppu</string>
     <string name="auto_playlist_cached_title">Vahemälus</string>
     <string name="lyrics_editor_redo">Tee uuesti</string>
     <string name="update_available">Uuendus on saadaval</string>
@@ -1498,7 +1492,6 @@
     <string name="remove_from_device_desc">Eemalda seadmest</string>
     <string name="account_sign_in">Logi sisse</string>
     <string name="filter_channels">Kanalid</string>
-    <string name="settings_canvas_playback_summary">Esita mängija taustal lühiklippe või tervet muusikavideot</string>
     <string name="ai_model_free">Tasuta</string>
     <string name="playback_error_message">Esitusviga: %1$s</string>
     <string name="menu_love_song">Lisa meeldivaks märgitud lugude hulka</string>

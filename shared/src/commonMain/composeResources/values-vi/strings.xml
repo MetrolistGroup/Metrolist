@@ -194,12 +194,9 @@
     <string name="apple_music_artist_video_quality_description">Chọn độ phân giải tối đa cho video hồ sơ động của nghệ sĩ</string>
     <string name="youtube_canvas_quality">Chất lượng canvas YouTube</string>
     <string name="youtube_canvas_quality_desc">Độ phân giải của video nhạc YouTube dùng làm nền canvas</string>
-    <string name="youtube_canvas_mode">Phát Canvas của YouTube</string>
     <string name="youtube_video_canvas">Canvas video YouTube</string>
     <string name="play_music_videos">Phát video nhạc</string>
     <string name="video">Video</string>
-    <string name="youtube_canvas_mode_short_clips">Clip ngắn</string>
-    <string name="youtube_canvas_mode_full_video">Video nhạc đầy đủ</string>
     <string name="enable_animated_covers">Bật ảnh bìa động</string>
     <string name="canvas_content_order">Thứ tự nội dung canvas</string>
     <string name="canvas_content_order_desc">Chọn nguồn ảnh động để thử trước</string>
@@ -463,7 +460,6 @@
     <string name="settings_player_control_summary">Hiện nút điều khiển này trong trình phát mở rộng</string>
     <string name="settings_mini_player_control_summary">Hiện nút điều khiển này trong trình phát thu nhỏ</string>
     <string name="settings_mini_player_progress_summary">Hiện tiến trình phát quanh ảnh bìa của trình phát thu nhỏ</string>
-    <string name="settings_canvas_playback_summary">Phát đoạn ngắn hoặc toàn bộ video nhạc phía sau trình phát</string>
     <string name="settings_normalization_summary">Cân bằng âm lượng giữa các bài để tránh chênh lệch lớn</string>
     <string name="settings_loudness_target_summary">Đặt âm lượng mục tiêu khi bật chuẩn hóa âm thanh</string>
     <string name="settings_stop_on_close_summary">Dừng phát nhạc khi vuốt tắt Metrolist khỏi màn hình ứng dụng gần đây. Trên Android TV, nhạc cũng sẽ tạm dừng khi bạn thoát khỏi ứng dụng.</string>
@@ -823,7 +819,6 @@
         <item quantity="other">Đã chặn %1$d nghệ sĩ</item>
     </plurals>
     <string name="android_auto_pinned_playlists">Danh sách phát lái xe đã ghim</string>
-    <string name="android_auto_pinned_playlists_desc">Chọn tối đa sáu danh sách phát để hiện đầu tiên trên màn hình chính trên xe, phát bằng một chạm. Thứ tự bạn chọn được giữ nguyên.</string>
     <string name="android_auto_pinned_playlists_count">Đã ghim: %1$d/%2$d</string>
     <string name="android_auto_choose_pinned_playlists">Chọn danh sách phát lái xe</string>
     <string name="android_auto_pinned_playlist_mode">Phát danh sách phát</string>
@@ -1545,8 +1540,6 @@
     <string name="lyrics_romanization_syllable_description">Hiện chữ Latinh dưới từng từ trong lời đồng bộ theo từ (kiểu Apple Music)</string>
     <string name="username">Tên người dùng</string>
     <string name="password">Mật khẩu</string>
-    <string name="play_next_desc">Thêm vào đầu hàng đợi</string>
-    <string name="add_to_queue_desc">Thêm vào cuối hàng đợi</string>
     <string name="download_desc">Cho phép phát ngoại tuyến</string>
     <string name="refetch_desc">Lấy siêu dữ liệu mới nhất từ YouTube Music</string>
     <string name="cache_size_warning_title">Giảm giới hạn bộ nhớ đệm?</string>

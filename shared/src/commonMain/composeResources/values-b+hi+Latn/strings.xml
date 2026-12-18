@@ -412,7 +412,6 @@
         <item quantity="other">%1$d kalakar block hue</item>
     </plurals>
     <string name="android_auto_pinned_playlists">Driving ke liye pin ki gayi playlists</string>
-    <string name="android_auto_pinned_playlists_desc">Car ki Home screen par sabse pehle dikhane ke liye zyada se zyada chhah playlists chunein. Ye usi kram mein dikhengi jis mein aap inhe chunenge. Inhe ek tap se chala sakte hain.</string>
     <string name="android_auto_pinned_playlists_count">%2$d me se %1$d pin ki gayi</string>
     <string name="android_auto_choose_pinned_playlists">Driving ke liye playlists chunein</string>
     <string name="android_auto_pinned_playlist_mode">Playlist ka playback</string>
@@ -632,12 +631,9 @@
     <string name="apple_music_artist_video_quality_description">Animated artist profile videos ke liye maximum resolution chunein</string>
     <string name="youtube_canvas_quality">YouTube Canvas ki quality</string>
     <string name="youtube_canvas_quality_desc">Canvas backgrounds ke roop mein dikhaye gaye YouTube music videos ka resolution</string>
-    <string name="youtube_canvas_mode">YouTube Canvas ka playback</string>
     <string name="youtube_video_canvas">YouTube video ka canvas</string>
     <string name="play_music_videos">Music videos chalayein</string>
     <string name="video">Video</string>
-    <string name="youtube_canvas_mode_short_clips">Chhote clips</string>
-    <string name="youtube_canvas_mode_full_video">Pura music video</string>
     <string name="canvas_content_order">Canvas content ka kram</string>
     <string name="canvas_content_order_desc">Chunein ki animated artwork ka kaunsa source pehle aazmaya jaye</string>
     <string name="canvas_source_youtube_music_video">YouTube music video</string>
@@ -884,7 +880,6 @@
     <string name="settings_player_control_summary">Yeh control bade player mein dikhayein</string>
     <string name="settings_mini_player_control_summary">Yeh control mini player mein dikhayein</string>
     <string name="settings_mini_player_progress_summary">Mini player ke artwork ke chaaron taraf playback ki progress dikhayein</string>
-    <string name="settings_canvas_playback_summary">Player ke peeche chhote clips ya poora music video chalayein</string>
     <string name="settings_normalization_summary">Gaanon ki awaaz ek jaisi rakhein taaki volume achaanak na badle</string>
     <string name="settings_loudness_target_summary">Audio normalization chalu hone par awaaz ka level tay karein</string>
     <string name="settings_stop_on_close_summary">Recent apps se Metrolist ko swipe karke hatane par playback rok dein. Android TV par app se baahar nikalne par bhi playback ruk jaata hai.</string>
@@ -1094,7 +1089,6 @@
     <string name="follow_agent_positioning_hints">Gaayak ki jagah ke liye diye gaye sanket maanein</string>
     <string name="menu_download">Download karein</string>
     <string name="podcast">Podcast</string>
-    <string name="play_next_desc">Apni kataar mein sabse upar jodein</string>
     <string name="restoring_backup">Aapka backup restore ho raha hai…\nMetrolist apne aap phir se shuru hoga.</string>
     <string name="settings_library_grid_columns">Library grid mein columns</string>
     <string name="spotify_import_alert_title">Spotify se import</string>
@@ -1390,7 +1384,6 @@
     <string name="menu_show_lyrics">Lyrics dikhayein</string>
     <string name="upload_failed">Upload nahi ho paya</string>
     <string name="active_lyrics_alignment">Abhi gaayi ja rahi line ki jagah</string>
-    <string name="add_to_queue_desc">Apni kataar mein sabse neeche jodein</string>
     <string name="auto_playlist_cached_title">Cache mein</string>
     <string name="lyrics_editor_redo">Phir karein</string>
     <string name="update_available">Update uplabdh hai</string>

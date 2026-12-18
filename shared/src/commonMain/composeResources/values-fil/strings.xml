@@ -395,7 +395,6 @@
         <item quantity="other">%1$d na artista ang naka-block</item>
     </plurals>
     <string name="android_auto_pinned_playlists">Mga naka-pin na driving playlist</string>
-    <string name="android_auto_pinned_playlists_desc">Pumili ng hanggang anim na playlist na unang ipapakita sa home screen ng kotse para mapatugtog sa isang tap. Mananatili ang pagkakasunod-sunod ng pagpili mo.</string>
     <string name="android_auto_pinned_playlists_count">Naka-pin: %1$d sa %2$d</string>
     <string name="android_auto_choose_pinned_playlists">Pumili ng mga driving playlist</string>
     <string name="android_auto_pinned_playlist_mode_desc">Pumili kung paano magsisimula ang mga naka-pin na driving playlist</string>
@@ -1058,15 +1057,12 @@
     <string name="animated_cover_resolution_desc">Ang mga clip na single-resolution ay gumagamit ng orihinal na resolution</string>
     <string name="youtube_canvas_quality">Kalidad ng YouTube canvas</string>
     <string name="youtube_canvas_quality_desc">Resolusyon ng mga music video sa YouTube na ginagamit bilang background ng canvas</string>
-    <string name="youtube_canvas_mode_short_clips">Maiikling clip</string>
-    <string name="youtube_canvas_mode_full_video">Buong music video</string>
     <string name="apple_music_artist_images_title">Mga larawan ng Apple Music artist</string>
     <string name="apple_music_artist_images_description">Gamitin ang mga profile image ng Apple Music na may mataas na resolusyon sa mga artist page</string>
     <string name="apple_music_artist_videos_title">Mga video sa profile ng artist ng Apple Music</string>
     <string name="apple_music_artist_videos_description">I-play ang mga animated na video ng profile sa Apple Music sa mga page ng artista kapag available</string>
     <string name="apple_music_artist_video_quality_title">Kalidad ng video ng profile ng artist</string>
     <string name="apple_music_artist_video_quality_description">Piliin ang maximum na resolution para sa mga animated video ng mga artist profile</string>
-    <string name="youtube_canvas_mode">Pag-playback ng canvas sa YouTube</string>
     <string name="youtube_video_canvas">Canvas ng video sa YouTube</string>
     <string name="play_music_videos">Magpatugtog ng mga bidyong pangmusika</string>
     <string name="canvas_content_order">Pagkakasunod-sunod ng content ng canvas</string>
@@ -1078,8 +1074,6 @@
     <string name="lyrics_romanization_syllable_description">Ipakita ang romanisasyon nang direkta sa ilalim ng bawat salita sa mga lirikong naka-sync sa salita (istilong Apple Music)</string>
     <string name="username">Username</string>
     <string name="password">Password</string>
-    <string name="play_next_desc">Idagdag sa unahan ng iyong pila</string>
-    <string name="add_to_queue_desc">Idagdag sa dulo ng iyong pila</string>
     <string name="download_desc">Gawing available para sa offline na playback</string>
     <string name="refetch_desc">Kunin ang pinakabagong metadata mula sa YouTube Music</string>
     <string name="cache_size_warning_title">Bawasan ang limitasyon ng cache?</string>
@@ -1928,7 +1922,6 @@
     <string name="settings_player_control_summary">Ipakita ang kontrol na ito sa pinalaking player</string>
     <string name="settings_mini_player_control_summary">Ipakita ang kontrol na ito sa mini player</string>
     <string name="settings_mini_player_progress_summary">Ipakita ang progreso ng playback sa paligid ng cover ng mini player</string>
-    <string name="settings_canvas_playback_summary">Mag-play ng maiikling clip o buong music video sa likod ng player</string>
     <string name="settings_normalization_summary">Pantayin ang lakas ng tunog ng mga kanta para maiwasan ang malaking pagkakaiba</string>
     <string name="settings_loudness_target_summary">Itakda ang target na lakas ng tunog kapag naka-on ang audio normalization</string>
     <string name="settings_stop_on_close_summary">Ihinto ang pagpapatugtog kapag inalis sa pamamagitan ng pag-swipe ang Metrolist sa mga kamakailang app. Sa Android TV, magpa-pause rin ang pagpapatugtog kapag umalis ka sa app.</string>

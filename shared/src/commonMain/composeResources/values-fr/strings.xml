@@ -412,7 +412,6 @@
     <string name="lyrics_source_preference">Gérer les sources de paroles</string>
     <string name="blocked_artists_empty_desc">Bloquez un·e artiste dans le menu du lecteur pour l'exclure de la lecture et des recommandations</string>
     <string name="spotify_track_limit_warning">Les importations depuis Spotify sont limitées aux 5000 premiers titres de chaque playlist.</string>
-    <string name="android_auto_pinned_playlists_desc">Sélectionnez jusqu'à six playlists à afficher en premier sur l'écran d'accueil de votre voiture pour une lecture en un clic. L'ordre de sélection est préservé.</string>
     <string name="lyrics_provider_better_lyrics_description">Paroles TTML synchronisées mot par mot avec les rôles des chanteurs, les chœurs et les translittérations, le cas échéant</string>
     <string name="lyrics_alignment">Alignement des paroles</string>
     <string name="lyrics_auto_scroll">Défilement automatique</string>
@@ -715,12 +714,9 @@
     <string name="delete_downloaded_episodes">Supprimer les épisodes téléchargés</string>
     <string name="youtube_canvas_quality">Qualité des canvas YouTube</string>
     <string name="youtube_canvas_quality_desc">Résolution des clips vidéo YouTube utilisés en arrière-plan pendant la lecture</string>
-    <string name="youtube_canvas_mode">Lecture des canvas YouTube</string>
     <string name="youtube_video_canvas">Canvas vidéo YouTube</string>
     <string name="play_music_videos">Lire les clips musicaux</string>
     <string name="video">Vidéo</string>
-    <string name="youtube_canvas_mode_short_clips">Short</string>
-    <string name="youtube_canvas_mode_full_video">Vidéo entière</string>
     <string name="animated_cover_resolution_desc">Les clips disponibles dans une seule résolution utilisent leur résolution d’origine</string>
     <string name="apple_music_artist_images_title">Images d’artistes Apple Music</string>
     <string name="apple_music_artist_images_description">Utilise les images d'artistes haute résolution d'Apple Music sur leur page</string>
@@ -758,8 +754,6 @@
     <string name="playlist_reorder">Réorganiser</string>
     <string name="export_playlist">Exporter la playlist</string>
     <string name="export_failed">Impossible d'exporter la playlist</string>
-    <string name="play_next_desc">Ajoute au début de la file d'attente</string>
-    <string name="add_to_queue_desc">Ajoute à la fin de la file d'attente</string>
     <string name="edit_song_description">Modifiez le nom et l'artiste du titre</string>
     <string name="download_desc">Rendre disponible hors ligne</string>
     <string name="make_available_offline">Rendre disponible hors ligne</string>
@@ -2194,7 +2188,6 @@
     <string name="settings_player_control_summary">Affiche cette commande dans le lecteur</string>
     <string name="settings_mini_player_control_summary">Affiche cette commande dans le mini-lecteur</string>
     <string name="settings_mini_player_progress_summary">Affiche la barre de progression sous forme de cercle autour de la pochette du mini-lecteur</string>
-    <string name="settings_canvas_playback_summary">Lisez de courts extraits ou le clip musical complet derrière le lecteur</string>
     <string name="settings_normalization_summary">Équilibre le volume entre chaque titre pour éviter de trop grands écarts</string>
     <string name="settings_loudness_target_summary">Volume cible pour la normalisation audio</string>
     <string name="settings_stop_on_close_summary">Arrêter la lecture quand Metrolist est retiré des applications récentes. Sur Android TV, la lecture se met en pause si vous quittez l'application.</string>

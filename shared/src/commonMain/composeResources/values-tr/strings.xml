@@ -417,7 +417,6 @@
         <item quantity="other">%1$d sanatçı engellendi</item>
     </plurals>
     <string name="android_auto_pinned_playlists">Sabitlenmiş sürüş listeleri</string>
-    <string name="android_auto_pinned_playlists_desc">Tek dokunuşla oynatma için araç ana ekranında ilk sırada gösterilecek en fazla altı çalma listesi seçin. Seçim sırası korunur.</string>
     <string name="android_auto_pinned_playlists_count">Sabitlendi: %1$d / %2$d</string>
     <string name="android_auto_choose_pinned_playlists">Sürüş listelerini seçin</string>
     <string name="android_auto_pinned_playlist_mode">Çalma listesi oynatma</string>
@@ -1076,8 +1075,6 @@
     <string name="lyrics_romanization_syllable_description">Kelime düzeyinde senkronize şarkı sözlerinde her kelimenin altında Latin harfleriyle okunuşunu göster (Apple Music stili)</string>
     <string name="username">Kullanıcı adı</string>
     <string name="password">Şifre</string>
-    <string name="play_next_desc">Sıranızın en üstüne ekleyin</string>
-    <string name="add_to_queue_desc">Sıranızın en sonuna ekleyin</string>
     <string name="download_desc">Çevrimdışı oynatma için kullanılabilir yapın</string>
     <string name="refetch_desc">YouTube Music’ten en son meta verileri alın</string>
     <string name="cache_size_warning_title">Önbellek sınırı küçültülsün mü?</string>
@@ -1750,11 +1747,8 @@
     <string name="animated_cover_resolution_desc">Tek çözünürlüklü klipler orijinal çözünürlüklerini kullanır</string>
     <string name="youtube_canvas_quality">YouTube Canvas kalitesi</string>
     <string name="youtube_canvas_quality_desc">Canvas arka planı olarak kullanılan YouTube müzik videolarının çözünürlüğü</string>
-    <string name="youtube_canvas_mode">YouTube Canvas oynatma</string>
     <string name="youtube_video_canvas">YouTube videolarıyla Canvas</string>
     <string name="play_music_videos">Müzik videolarını oynat</string>
-    <string name="youtube_canvas_mode_short_clips">Kısa klipler</string>
-    <string name="youtube_canvas_mode_full_video">Tam müzik videosu</string>
     <string name="canvas_content_order">Canvas içerik sırası</string>
     <string name="canvas_content_order_desc">Hareketli resimler için önce hangi kaynağın deneneceğini seçin</string>
     <string name="canvas_source_youtube_music_video">YouTube müzik videosu</string>
@@ -1973,7 +1967,6 @@
     <string name="settings_player_control_summary">Bu denetimi genişletilmiş müzik çalarda gösterin</string>
     <string name="settings_mini_player_control_summary">Bu denetimi mini müzik çalarda gösterin</string>
     <string name="settings_mini_player_progress_summary">Oynatma ilerlemesini mini müzik çaların kapağı çevresinde gösterin</string>
-    <string name="settings_canvas_playback_summary">Müzik çaların arkasında kısa klipleri veya müzik videosunun tamamını oynatın</string>
     <string name="settings_normalization_summary">Büyük farkları önlemek için şarkıların ses düzeylerini dengeleyin</string>
     <string name="settings_loudness_target_summary">Ses normalleştirme açıkken hedef ses düzeyini ayarlayın</string>
     <string name="settings_stop_on_close_summary">Metrolist son kullanılan uygulamalardan kaydırılarak kaldırıldığında oynatma durur. Android TV'de uygulamadan ayrıldığınızda da oynatma duraklatılır.</string>

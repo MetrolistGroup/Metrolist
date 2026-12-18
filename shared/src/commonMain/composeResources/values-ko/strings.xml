@@ -194,12 +194,9 @@
     <string name="apple_music_artist_video_quality_description">애니메이션 아티스트 프로필 동영상의 최대 해상도를 선택합니다</string>
     <string name="youtube_canvas_quality">YouTube Canvas 화질</string>
     <string name="youtube_canvas_quality_desc">Canvas 배경에 표시할 YouTube 뮤직비디오 해상도</string>
-    <string name="youtube_canvas_mode">YouTube Canvas 재생</string>
     <string name="youtube_video_canvas">YouTube 동영상 Canvas</string>
     <string name="play_music_videos">뮤직비디오 재생</string>
     <string name="video">동영상</string>
-    <string name="youtube_canvas_mode_short_clips">짧은 클립</string>
-    <string name="youtube_canvas_mode_full_video">전체 뮤직비디오</string>
     <string name="enable_animated_covers">움직이는 커버 사용</string>
     <string name="canvas_content_order">Canvas 콘텐츠 순서</string>
     <string name="canvas_content_order_desc">먼저 시도할 움직이는 아트워크 소스를 선택합니다</string>
@@ -463,7 +460,6 @@
     <string name="settings_player_control_summary">확장된 플레이어에 이 컨트롤 표시</string>
     <string name="settings_mini_player_control_summary">미니 플레이어에 이 컨트롤 표시</string>
     <string name="settings_mini_player_progress_summary">미니 플레이어 아트워크 둘레에 재생 진행 상황 표시</string>
-    <string name="settings_canvas_playback_summary">플레이어 배경에서 짧은 클립 또는 전체 뮤직비디오 재생</string>
     <string name="settings_normalization_summary">곡 사이의 음량을 맞춰 큰 차이 방지</string>
     <string name="settings_loudness_target_summary">오디오 정규화가 켜져 있을 때 목표 음량 설정</string>
     <string name="settings_stop_on_close_summary">최근 앱 목록에서 Metrolist를 지우면 재생을 중지합니다. Android TV에서는 앱을 나갈 때도 재생이 일시중지됩니다.</string>
@@ -541,7 +537,6 @@
     <string name="updates_checking">업데이트 확인 중…</string>
     <string name="library_favorite_songs">좋아하는 노래</string>
     <string name="shortcut_volume_step">음량 한 단계 높이기 / 낮추기</string>
-    <string name="android_auto_pinned_playlists_desc">차량 홈 화면에 먼저 표시해 탭 한 번으로 재생할 재생목록을 최대 6개까지 선택하세요. 선택한 순서가 유지됩니다.</string>
     <string name="hidden_playlists_empty">숨긴 보관함 항목 없음</string>
     <string name="settings_home_section_items">항목 %1$d개</string>
     <string name="album_no_songs">이 앨범에 노래가 없습니다</string>
@@ -2341,7 +2336,6 @@
     <string name="lyrics_romanize_title">로마자 표기</string>
     <string name="no_match_found">일치하는 곡 없음</string>
     <string name="integrations">연동</string>
-    <string name="play_next_desc">대기열 맨 앞에 추가</string>
     <string name="ai_provider">제공업체</string>
     <string name="edit_playlist_cover_note_wait">이미지를 선택한 후 새 커버가 재생목록에 표시될 때까지 잠시 기다리세요</string>
     <plurals name="listen_together_blocked_users_count">
@@ -2378,7 +2372,6 @@
     <string name="yeah">네!</string>
     <string name="crossfade_gapless_desc">갭리스 앨범에서는 크로스페이드하지 않음</string>
     <string name="upload_failed">업로드 실패</string>
-    <string name="add_to_queue_desc">대기열 맨 뒤에 추가</string>
     <string name="description">설명</string>
     <string name="player_background_style">배경</string>
     <string name="background_color">배경 색상</string>

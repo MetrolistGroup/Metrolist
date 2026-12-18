@@ -301,12 +301,9 @@
     <string name="apple_music_artist_video_quality_description">اختر أقصى دقة لفيديوهات الملفات الشخصية المتحركة للفنانين</string>
     <string name="youtube_canvas_quality">جودة خلفية YouTube</string>
     <string name="youtube_canvas_quality_desc">دقة فيديوهات YouTube الموسيقية المستخدمة كخلفيات Canvas</string>
-    <string name="youtube_canvas_mode">تشغيل خلفيات Canvas من YouTube</string>
     <string name="youtube_video_canvas">خلفية فيديو من YouTube</string>
     <string name="play_music_videos">تشغيل مقاطع الفيديو الموسيقية</string>
     <string name="video">فيديو</string>
-    <string name="youtube_canvas_mode_short_clips">مقاطع قصيرة</string>
-    <string name="youtube_canvas_mode_full_video">الفيديو الموسيقي بالكامل</string>
     <string name="canvas_content_order">ترتيب محتوى Canvas</string>
     <string name="canvas_content_order_desc">اختر مصدر الأغلفة المتحركة الذي يجرّبه التطبيق أولًا</string>
     <string name="canvas_source_youtube_music_video">فيديو موسيقي من YouTube</string>
@@ -613,7 +610,6 @@
     <string name="settings_player_control_summary">أظهر عنصر التحكم هذا في المشغل الموسع</string>
     <string name="settings_mini_player_control_summary">أظهر عنصر التحكم هذا في المشغل المصغر</string>
     <string name="settings_mini_player_progress_summary">أظهر تقدم التشغيل حول غلاف المشغل المصغر</string>
-    <string name="settings_canvas_playback_summary">شغّل مقاطع قصيرة أو الفيديو الموسيقي كاملًا خلف المشغل</string>
     <string name="settings_normalization_summary">وازن مستوى الصوت بين الأغاني لتجنب الفروق الكبيرة</string>
     <string name="settings_loudness_target_summary">حدد مستوى الصوت المستهدف عند تفعيل تسوية الصوت</string>
     <string name="settings_stop_on_close_summary">أوقف التشغيل عند إزالة Metrolist من التطبيقات الأخيرة. على Android TV، يتوقف التشغيل مؤقتًا أيضًا عند مغادرة التطبيق.</string>
@@ -688,7 +684,6 @@
     <string name="collection_sort_oldest">الأقدم</string>
     <string name="updates_checking">جارٍ التحقق من التحديثات…</string>
     <string name="library_favorite_songs">الأغاني المفضلة</string>
-    <string name="android_auto_pinned_playlists_desc">حدّد حتى ٦ قوائم تشغيل لعرضها في مقدمة شاشة السيارة للتشغيل بلمسة واحدة، ويُحفظ ترتيب اختيارك لها.</string>
     <string name="hidden_playlists_empty">لا توجد أي عناصر مخفية في المكتبة</string>
     <string name="settings_home_section_items">%1$d عنصر</string>
     <string name="album_no_songs">لا توجد أغانٍ في هذا الألبوم</string>
@@ -2410,8 +2405,6 @@
     <string name="clear_image_cache_dialog">مسح جميع الصور المخزّنة مؤقتًا؟</string>
     <string name="auto_download_on_like">التنزيل التلقائي عند الإعجاب</string>
     <string name="refetch_desc">اجلب أحدث البيانات الوصفية من YouTube Music</string>
-    <string name="play_next_desc">أضف إلى أعلى قائمة الانتظار</string>
-    <string name="add_to_queue_desc">أضف إلى أسفل قائمة الانتظار</string>
     <string name="download_desc">اجعلها متاحة للتشغيل دون اتصال</string>
     <string name="varispeed">سرعة متغيرة</string>
     <string name="support_prompt_title">هل تستمتع باستخدام التطبيق؟</string>

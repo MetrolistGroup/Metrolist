@@ -201,12 +201,9 @@
     <string name="apple_music_artist_video_quality_description">அனிமேஷன் கலைஞர் சுயவிவர வீடியோக்களுக்கான அதிகபட்ச தெளிவுத்திறனைத் தேர்வுசெய்யவும்</string>
     <string name="youtube_canvas_quality">YouTube கேன்வாஸ் தரம்</string>
     <string name="youtube_canvas_quality_desc">கேன்வாஸ் பின்னணியாகக் காட்டப்படும் YouTube இசை வீடியோக்களின் தெளிவுத்திறன்</string>
-    <string name="youtube_canvas_mode">YouTube கேன்வாஸ் இயக்கம்</string>
     <string name="youtube_video_canvas">YouTube வீடியோ கேன்வாஸ்</string>
     <string name="play_music_videos">இசை வீடியோக்களை இயக்கு</string>
     <string name="video">வீடியோ</string>
-    <string name="youtube_canvas_mode_short_clips">குறுகிய கிளிப்புகள்</string>
-    <string name="youtube_canvas_mode_full_video">முழு இசை வீடியோ</string>
     <string name="enable_animated_covers">அசைவூட்டப்பட்ட அட்டைகள்</string>
     <string name="canvas_content_order">கேன்வாஸ் உள்ளடக்க வரிசை</string>
     <string name="canvas_content_order_desc">அசைவூட்டப்பட்ட படங்களுக்கு முதலில் எந்த மூலத்தைச் செயலி முயல வேண்டும் எனத் தேர்ந்தெடுக்கவும்</string>
@@ -472,7 +469,6 @@
     <string name="collection_sort_oldest">பழையவை முதலில்</string>
     <string name="updates_checking">புதுப்பிப்புகள் சரிபார்க்கப்படுகின்றன…</string>
     <string name="library_favorite_songs">பிடித்த பாடல்கள்</string>
-    <string name="android_auto_pinned_playlists_desc">ஒரே தட்டில் இயக்கக் காரின் முகப்புத் திரையில் முதலில் காட்ட ஆறு பாடல் பட்டியல்கள் வரை தேர்ந்தெடுக்கவும். தேர்ந்தெடுத்த வரிசை மாறாது.</string>
     <string name="hidden_playlists_empty">நூலகத்தில் எதையும் மறைக்கவில்லை</string>
     <string name="settings_home_section_items">%1$d உருப்படிகள்</string>
     <string name="album_no_songs">இந்த ஆல்பத்தில் பாடல்கள் இல்லை</string>
@@ -661,7 +657,6 @@
     <string name="follow_agent_positioning_hints">பாடகருக்கான இட அமைப்புக் குறிப்புகளைப் பின்பற்று</string>
     <string name="menu_download">பதிவிறக்கு</string>
     <string name="podcast">பாட்காஸ்ட்</string>
-    <string name="play_next_desc">வரிசையின் தொடக்கத்தில் சேர்</string>
     <string name="lyrics_provider_better_lyrics_description">சொல் வாரியாக ஒத்திசைத்த TTML. கிடைத்தால் பாடகர் பங்குகள், பின்னணிக் குரல்கள் மற்றும் ஒலிபெயர்ப்புகளும் அடங்கும்</string>
     <string name="restoring_backup">உங்கள் காப்புப்பிரதி மீட்டெடுக்கப்படுகிறது…\nMetrolist தானாக மீண்டும் தொடங்கும்.</string>
     <string name="settings_library_grid_columns">நூலகக் கட்டத்தின் நெடுவரிசைகள்</string>
@@ -1045,7 +1040,6 @@
     <string name="menu_show_lyrics">பாடல் வரிகளைக் காட்டு</string>
     <string name="upload_failed">பதிவேற்றம் தோல்வியடைந்தது</string>
     <string name="active_lyrics_alignment">தற்போதைய வரியின் சீரமைப்பு</string>
-    <string name="add_to_queue_desc">வரிசையின் முடிவில் சேர்</string>
     <string name="auto_playlist_cached_title">தற்காலிகமாகச் சேமித்தவை</string>
     <string name="lyrics_editor_redo">மீண்டும் செய்</string>
     <string name="update_available">புதுப்பிப்பு கிடைக்கிறது</string>
@@ -1447,7 +1441,6 @@
     <string name="account_sign_in">உள்நுழை</string>
     <string name="filter_channels">சேனல்கள்</string>
     <string name="gradient">நிறச்சாய்வு</string>
-    <string name="settings_canvas_playback_summary">இசைப்பானின் பின்னணியில் சிறு காட்சிகளையோ முழு இசை வீடியோவையோ இயக்கு</string>
     <string name="ai_model_free">இலவசம்</string>
     <string name="disable_animated_artwork_on_mobile_data">மொபைல் தரவில் அசைவூட்டத்தை முடக்கு</string>
     <string name="playback_error_message">இயக்கப் பிழை: %1$s</string>

@@ -359,12 +359,9 @@
     <string name="apple_music_artist_video_quality_description">選擇動態藝人個人資料影片的最高解析度</string>
     <string name="youtube_canvas_quality">YouTube Canvas 畫質</string>
     <string name="youtube_canvas_quality_desc">作為 Canvas 背景顯示的 YouTube 音樂影片解析度</string>
-    <string name="youtube_canvas_mode">YouTube Canvas 播放</string>
     <string name="youtube_video_canvas">YouTube 影片畫布（Canvas）</string>
     <string name="play_music_videos">播放音樂影片</string>
     <string name="video">影片</string>
-    <string name="youtube_canvas_mode_short_clips">短片段</string>
-    <string name="youtube_canvas_mode_full_video">完整音樂影片</string>
     <string name="canvas_content_order">Canvas 內容順序</string>
     <string name="canvas_content_order_desc">選擇優先嘗試的動態封面來源</string>
     <string name="canvas_source_youtube_music_video">YouTube 音樂影片</string>
@@ -623,7 +620,6 @@
     <string name="settings_player_control_summary">在展開的播放器中顯示這個控制項</string>
     <string name="settings_mini_player_control_summary">在迷你播放器中顯示這個控制項</string>
     <string name="settings_mini_player_progress_summary">在迷你播放器封面周圍顯示播放進度</string>
-    <string name="settings_canvas_playback_summary">在播放器背景播放短片段或完整音樂影片</string>
     <string name="settings_normalization_summary">平衡歌曲之間的音量，避免音量變化過大</string>
     <string name="settings_loudness_target_summary">啟用音量標準化時設定目標響度</string>
     <string name="settings_stop_on_close_summary">從最近使用的應用程式中滑除 Metrolist 時停止播放。在 Android TV 上，離開應用程式時也會暫停播放。</string>
@@ -812,7 +808,6 @@
     <string name="collection_sort_oldest">最舊</string>
     <string name="updates_checking">正在檢查更新…</string>
     <string name="library_favorite_songs">喜歡的歌曲</string>
-    <string name="android_auto_pinned_playlists_desc">最多可選擇六個播放清單，依選取順序優先顯示在車機首頁，輕觸即可播放。</string>
     <string name="settings_home_section_items">%1$d 項</string>
     <string name="album_no_songs">此專輯中沒有歌曲</string>
     <string name="restore_error_unknown">沒有其他詳細資訊。</string>
@@ -2400,7 +2395,6 @@
     <string name="connect">連線</string>
     <string name="my_top">我的排行</string>
     <string name="refetch_desc">從 YouTube Music 取得最新中繼資料</string>
-    <string name="play_next_desc">加入待播清單頂部</string>
     <string name="no_downloaded_episodes">無已下載的單集</string>
     <string name="listen_together_auto_approval_suggestions_desc">自動核准來賓建議的歌曲並加入佇列</string>
     <string name="downloaded_episodes">已下載的單集</string>
@@ -2408,7 +2402,6 @@
     <string name="system_equalizer">系統等化器</string>
     <string name="yeah">是的！</string>
     <string name="crossfade_gapless_desc">對於無間隙專輯跳過交叉漸入漸出</string>
-    <string name="add_to_queue_desc">加入待播清單末尾</string>
     <string name="together">一起聽</string>
     <string name="download_desc">下載以供離線播放</string>
     <string name="listen_together_no_logs">還沒有記錄</string>
@@ -2820,4 +2813,5 @@
     <string name="car_lights_send_now">立即傳送顏色</string>
     <string name="car_lights_send_now_description">重新傳送目前主題色</string>
     <string name="linux_audio_legacy_fallback">Metrolist 在 Linux 上使用 PipeWire 播放音訊。由於 PipeWire 不可用，目前使用舊版音訊輸出。PulseAudio 使用者可以繼續聆聽或切換到 PipeWire。</string>
+    <string name="edit_history_entry">更改歷史紀錄</string>
 </resources>

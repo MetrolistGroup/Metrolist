@@ -409,7 +409,6 @@
         <item quantity="other">%1$d artister blockerade</item>
     </plurals>
     <string name="android_auto_pinned_playlists">Fästa spellistor för bilresan</string>
-    <string name="android_auto_pinned_playlists_desc">Välj upp till sex spellistor som ska visas först på bilens startskärm och kunna spelas upp med ett tryck. De visas i den ordning du valde dem.</string>
     <string name="android_auto_pinned_playlists_count">Fästa: %1$d av %2$d</string>
     <string name="android_auto_choose_pinned_playlists">Välj spellistor för bilresan</string>
     <string name="android_auto_pinned_playlist_mode">Uppspelning av spellista</string>
@@ -1067,8 +1066,6 @@
     <string name="lyrics_romanization_syllable_description">Visa romanisering under varje ord i ordsynkroniserade låttexter (Apple Music-stil)</string>
     <string name="username">Användarnamn</string>
     <string name="password">Lösenord</string>
-    <string name="play_next_desc">Lägg till överst i din kö</string>
-    <string name="add_to_queue_desc">Lägg till längst ner i din kö</string>
     <string name="download_desc">Gör tillgänglig för uppspelning offline</string>
     <string name="refetch_desc">Hämta senaste metadata från YouTube Music</string>
     <string name="cache_size_warning_title">Minska cachegränsen?</string>
@@ -1403,11 +1400,8 @@
     <string name="apple_music_artist_video_quality_description">Välj maximal upplösning för animerade artistprofilvideor</string>
     <string name="youtube_canvas_quality">Canvaskvalitet för YouTube</string>
     <string name="youtube_canvas_quality_desc">Upplösning för YouTube-musikvideor som visas som canvasbakgrunder</string>
-    <string name="youtube_canvas_mode">YouTube-canvasuppspelning</string>
     <string name="youtube_video_canvas">YouTube-videocanvas</string>
     <string name="play_music_videos">Spela upp musikvideor</string>
-    <string name="youtube_canvas_mode_short_clips">Korta klipp</string>
-    <string name="youtube_canvas_mode_full_video">Hela musikvideon</string>
     <string name="canvas_content_order">Ordning för canvasinnehåll</string>
     <string name="canvas_content_order_desc">Välj vilken källa till animerade omslag som appen ska prova först</string>
     <string name="canvas_source_youtube_music_video">YouTube-musikvideo</string>
@@ -1615,7 +1609,6 @@
     <string name="settings_player_control_summary">Visa den här kontrollen i den utökade spelaren</string>
     <string name="settings_mini_player_control_summary">Visa den här kontrollen i minispelaren</string>
     <string name="settings_mini_player_progress_summary">Visa uppspelningsförloppet runt minispelarens omslag</string>
-    <string name="settings_canvas_playback_summary">Spela korta klipp eller hela musikvideon bakom spelaren</string>
     <string name="settings_normalization_summary">Jämna ut volymen mellan låtar för att undvika stora skillnader</string>
     <string name="settings_loudness_target_summary">Ange målvolymen när ljudnormalisering är på</string>
     <string name="settings_stop_on_close_summary">Stoppa uppspelningen när Metrolist sveps bort från de senaste apparna. På Android TV pausas uppspelningen även när du lämnar appen.</string>

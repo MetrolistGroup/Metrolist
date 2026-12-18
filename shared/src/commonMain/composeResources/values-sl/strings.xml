@@ -323,12 +323,9 @@
     <string name="apple_music_artist_video_quality_description">Izberite največjo ločljivost za animirane videoposnetke profila izvajalca</string>
     <string name="youtube_canvas_quality">Kakovost platna YouTube</string>
     <string name="youtube_canvas_quality_desc">Ločljivost glasbenih videoposnetkov YouTube, prikazanih kot ozadja platna</string>
-    <string name="youtube_canvas_mode">Predvajanje platna YouTube</string>
     <string name="youtube_video_canvas">Video platno YouTube</string>
     <string name="play_music_videos">Predvajaj glasbene videe</string>
     <string name="video">Video</string>
-    <string name="youtube_canvas_mode_short_clips">Kratki posnetki</string>
-    <string name="youtube_canvas_mode_full_video">Celoten glasbeni video</string>
     <string name="canvas_content_order">Vrstni red vsebine platna</string>
     <string name="canvas_content_order_desc">Izberite, kateri vir animiranih slik bo najprej preverjen</string>
     <string name="canvas_source_youtube_music_video">YouTube glasbeni video</string>
@@ -604,7 +601,6 @@
     <string name="collection_sort_oldest">Najstarejše</string>
     <string name="updates_checking">Preverjanje posodobitev…</string>
     <string name="library_favorite_songs">Priljubljene skladbe</string>
-    <string name="android_auto_pinned_playlists_desc">Izberite do šest seznamov predvajanja, ki bodo na vrhu domačega zaslona v avtomobilu in jih boste lahko predvajali z enim dotikom. Vrstni red izbire se ohrani.</string>
     <string name="settings_home_section_items">Število elementov: %1$d</string>
     <string name="lyrics_text_position_left">Levo</string>
     <string name="album_no_songs">V tem albumu ni skladb</string>
@@ -777,7 +773,6 @@
     <string name="follow_agent_positioning_hints">Upoštevaj namige za položaj besedila posameznih pevcev</string>
     <string name="menu_download">Prenesi</string>
     <string name="podcast">Podkast</string>
-    <string name="play_next_desc">Dodaj na začetek čakalne vrste</string>
     <string name="lyrics_provider_better_lyrics_description">TTML s sinhronizacijo po besedah, vlogami pevcev, spremljevalnimi vokali in prečrkovanjem, kadar so na voljo</string>
     <string name="restoring_backup">Obnavljanje varnostne kopije…\nMetrolist se bo samodejno znova zagnal.</string>
     <string name="settings_library_grid_columns">Stolpci mreže knjižnice</string>
@@ -1137,7 +1132,6 @@
     <string name="menu_show_lyrics">Prikaži besedilo</string>
     <string name="upload_failed">Nalaganje ni uspelo</string>
     <string name="active_lyrics_alignment">Poravnava trenutne vrstice besedila</string>
-    <string name="add_to_queue_desc">Dodaj na konec čakalne vrste</string>
     <string name="auto_playlist_cached_title">V predpomnilniku</string>
     <string name="lyrics_editor_redo">Uveljavi</string>
     <string name="update_available">Na voljo je posodobitev</string>
@@ -1501,7 +1495,6 @@
     <string name="spotify_login_open">Prijava je odprta</string>
     <string name="remove_from_device_desc">Odstrani iz naprave</string>
     <string name="account_sign_in">Prijava</string>
-    <string name="settings_canvas_playback_summary">V ozadju predvajalnika predvajaj kratke posnetke ali celoten glasbeni videoposnetek</string>
     <string name="ai_model_free">Brezplačno</string>
     <string name="disable_animated_artwork_on_mobile_data">Pri uporabi mobilnih podatkov onemogoči animirane slike</string>
     <string name="playback_error_message">Napaka pri predvajanju: %1$s</string>

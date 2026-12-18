@@ -208,12 +208,9 @@
     <string name="apple_music_artist_video_quality_description">Odaberite maksimalnu rezoluciju za animirane videozapise profila izvođača</string>
     <string name="youtube_canvas_quality">Kvalitet videozapisa YouTube Canvas</string>
     <string name="youtube_canvas_quality_desc">Rezolucija muzičkih spotova s YouTubea koji se koriste kao pozadine za Canvas</string>
-    <string name="youtube_canvas_mode">Reprodukcija videozapisa YouTube Canvas</string>
     <string name="youtube_video_canvas">Videopozadina YouTube Canvas</string>
     <string name="play_music_videos">Reproduciraj muzičke spotove</string>
     <string name="video">Video</string>
-    <string name="youtube_canvas_mode_short_clips">Kratki klipovi</string>
-    <string name="youtube_canvas_mode_full_video">Cijeli muzički spot</string>
     <string name="enable_animated_covers">Animirane naslovnice</string>
     <string name="canvas_content_order">Redoslijed sadržaja za Canvas</string>
     <string name="canvas_content_order_desc">Odaberite koji izvor animiranih slika prvo provjeriti</string>
@@ -481,7 +478,6 @@
     <string name="collection_sort_oldest">Najstarije</string>
     <string name="updates_checking">Provjera ažuriranja…</string>
     <string name="library_favorite_songs">Omiljene pjesme</string>
-    <string name="android_auto_pinned_playlists_desc">Odaberite do šest playlista koje će se prve prikazati na početnom ekranu automobila za reprodukciju jednim dodirom. Zadržat će redoslijed odabira.</string>
     <string name="hidden_playlists_empty">Nema skrivenih stavki u biblioteci</string>
     <string name="settings_home_section_items">Broj stavki: %1$d</string>
     <string name="album_no_songs">Na ovom albumu nema pjesama</string>
@@ -670,7 +666,6 @@
     <string name="follow_agent_positioning_hints">Slijedi upute agenta za pozicioniranje</string>
     <string name="menu_download">Preuzmi</string>
     <string name="podcast">Podcast</string>
-    <string name="play_next_desc">Dodaj na početak reda</string>
     <string name="lyrics_provider_better_lyrics_description">TTML sinhroniziran po riječima s ulogama pjevača, pratećim vokalima i transliteracijama kad su dostupni</string>
     <string name="restoring_backup">Vraćanje rezervne kopije…\nMetrolist će se automatski ponovo pokrenuti.</string>
     <string name="settings_library_grid_columns">Kolone mreže biblioteke</string>
@@ -1051,7 +1046,6 @@
     <string name="menu_show_lyrics">Prikaži tekst pjesme</string>
     <string name="upload_failed">Prijenos nije uspio</string>
     <string name="active_lyrics_alignment">Poravnanje aktivnog stiha</string>
-    <string name="add_to_queue_desc">Dodaj na kraj reda</string>
     <string name="auto_playlist_cached_title">Keširano</string>
     <string name="lyrics_editor_redo">Ponovi radnju</string>
     <string name="update_available">Dostupno je ažuriranje</string>
@@ -1445,7 +1439,6 @@
     <string name="remove_from_device_desc">Ukloni s uređaja</string>
     <string name="account_sign_in">Prijavi se</string>
     <string name="filter_channels">Kanali</string>
-    <string name="settings_canvas_playback_summary">Reproduciraj kratke klipove ili cijeli muzički spot u pozadini plejera</string>
     <string name="ai_model_free">Besplatno</string>
     <string name="disable_animated_artwork_on_mobile_data">Isključi animirane naslovnice na mobilnoj mreži</string>
     <string name="playback_error_message">Greška pri reprodukciji: %1$s</string>

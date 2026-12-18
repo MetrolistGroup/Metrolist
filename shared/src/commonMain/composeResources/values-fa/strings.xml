@@ -235,12 +235,9 @@
     <string name="apple_music_artist_video_quality_description">حداکثر وضوح ویدیوهای متحرک نمایهٔ هنرمندان را انتخاب کنید</string>
     <string name="youtube_canvas_quality">کیفیت بوم YouTube</string>
     <string name="youtube_canvas_quality_desc">وضوح ویدیوهای موسیقی YouTube که پس‌زمینه بوم هستند</string>
-    <string name="youtube_canvas_mode">پخش بوم YouTube</string>
     <string name="youtube_video_canvas">بوم ویدیویی YouTube</string>
     <string name="play_music_videos">پخش ویدیوهای موسیقی</string>
     <string name="video">ویدیو</string>
-    <string name="youtube_canvas_mode_short_clips">کلیپ‌های کوتاه</string>
-    <string name="youtube_canvas_mode_full_video">موزیک‌ویدیوی کامل</string>
     <string name="enable_animated_covers">جلدهای متحرک</string>
     <string name="canvas_content_order">ترتیب محتوای بوم</string>
     <string name="canvas_content_order_desc">انتخاب کنید کدام منبع اثر هنری متحرک ابتدا امتحان شود</string>
@@ -560,7 +557,6 @@
     <string name="settings_player_control_summary">نمایش این کنترل در پخش‌کنندهٔ بازشده</string>
     <string name="settings_mini_player_control_summary">نمایش این کنترل در پخش‌کنندهٔ کوچک</string>
     <string name="settings_mini_player_progress_summary">نمایش پیشرفت پخش دور جلد پخش‌کنندهٔ کوچک</string>
-    <string name="settings_canvas_playback_summary">پخش کلیپ‌های کوتاه یا کل موزیک‌ویدیو پشت پخش‌کننده</string>
     <string name="settings_normalization_summary">متعادل کردن بلندی صدا میان آهنگ‌ها برای جلوگیری از اختلاف زیاد</string>
     <string name="settings_loudness_target_summary">تنظیم بلندی صدای هدف هنگام فعال بودن یکسان‌سازی صدا</string>
     <string name="settings_stop_on_close_summary">وقتی Metrolist را با کشیدن از فهرست برنامه‌های اخیر خارج می‌کنید، پخش متوقف می‌شود. در Android TV با خروج از برنامه هم پخش به حالت مکث می‌رود.</string>
@@ -638,7 +634,6 @@
     <string name="collection_sort_oldest">قدیمی‌ترین</string>
     <string name="updates_checking">در حال بررسی به‌روزرسانی‌ها…</string>
     <string name="library_favorite_songs">آهنگ‌های دلخواه</string>
-    <string name="android_auto_pinned_playlists_desc">حداکثر شش فهرست‌پخش انتخاب کنید تا در ابتدای صفحهٔ اصلی خودرو نمایش داده شوند و با یک ضربه پخش شوند. ترتیب انتخاب شما حفظ می‌شود.</string>
     <string name="settings_home_section_items">%1$d مورد</string>
     <string name="album_no_songs">این آلبوم آهنگی ندارد</string>
     <string name="hidden_from_home">%1$s از صفحهٔ اصلی پنهان شد</string>
@@ -805,7 +800,6 @@
     <string name="follow_agent_positioning_hints">پیروی از راهنمای موقعیت خواننده</string>
     <string name="menu_download">دانلود</string>
     <string name="podcast">پادکست</string>
-    <string name="play_next_desc">افزودن به ابتدای صف شما</string>
     <string name="lyrics_provider_better_lyrics_description">متن TTML با زمان‌بندی واژه‌به‌واژه و در صورت وجود، نقش خوانندگان، هم‌خوانی و نویسه‌گردانی</string>
     <string name="restoring_backup">در حال بازیابی نسخهٔ پشتیبان شما…\nMetrolist خودکار دوباره راه‌اندازی می‌شود.</string>
     <string name="settings_library_grid_columns">ستون‌های نمای شبکه‌ای مجموعه</string>
@@ -1167,7 +1161,6 @@
     <string name="menu_show_lyrics">نمایش متن ترانه</string>
     <string name="upload_failed">بارگذاری ناموفق بود</string>
     <string name="active_lyrics_alignment">تراز خط فعال ترانه</string>
-    <string name="add_to_queue_desc">افزودن به انتهای صف شما</string>
     <string name="auto_playlist_cached_title">در حافظهٔ پنهان</string>
     <string name="lyrics_editor_redo">انجام دوباره</string>
     <string name="update_available">به‌روزرسانی در دسترس است</string>

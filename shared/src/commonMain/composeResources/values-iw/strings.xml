@@ -208,12 +208,9 @@
     <string name="apple_music_artist_video_quality_description">בחר את הרזולוציה המרבית לסרטוני פרופיל מונפשים של אמנים</string>
     <string name="youtube_canvas_quality">איכות קנבס של YouTube</string>
     <string name="youtube_canvas_quality_desc">רזולוציית סרטוני המוזיקה מ-YouTube המוצגים כרקע קנבס</string>
-    <string name="youtube_canvas_mode">השמעת קנבס של YouTube</string>
     <string name="youtube_video_canvas">קנבס וידאו של YouTube</string>
     <string name="play_music_videos">נגן סרטוני מוזיקה</string>
     <string name="video">וידאו</string>
-    <string name="youtube_canvas_mode_short_clips">קטעים קצרים</string>
-    <string name="youtube_canvas_mode_full_video">קליפ מלא</string>
     <string name="enable_animated_covers">אפשר עטיפות מונפשות</string>
     <string name="canvas_content_order">סדר תוכן קנבס</string>
     <string name="canvas_content_order_desc">בחר איזה מקור לעטיפות מונפשות לנסות קודם</string>
@@ -479,7 +476,6 @@
     <string name="settings_player_control_summary">הצגת הפקד הזה בנגן המורחב</string>
     <string name="settings_mini_player_control_summary">הצגת הפקד הזה בנגן הממוזער</string>
     <string name="settings_mini_player_progress_summary">הצגת התקדמות הנגינה מסביב לעטיפה בנגן הממוזער</string>
-    <string name="settings_canvas_playback_summary">נגינת קטעים קצרים או הקליפ המלא מאחורי הנגן</string>
     <string name="settings_normalization_summary">איזון עוצמת השמע בין שירים למניעת הבדלים גדולים</string>
     <string name="settings_loudness_target_summary">הגדרת עוצמת השמע הרצויה כשנרמול השמע פעיל</string>
     <string name="settings_stop_on_close_summary">עצירת ההשמעה כשמסירים את Metrolist בהחלקה מרשימת האפליקציות האחרונות. ב־Android TV ההשמעה מושהית גם ביציאה מהאפליקציה.</string>
@@ -553,7 +549,6 @@
     <string name="collection_sort_oldest">הישנים ביותר</string>
     <string name="updates_checking">בודק אם יש עדכונים…</string>
     <string name="library_favorite_songs">שירים מועדפים</string>
-    <string name="android_auto_pinned_playlists_desc">בחר עד שישה פלייליסטים שיופיעו ראשונים במסך הבית ברכב להשמעה בהקשה אחת. סדר הבחירה יישמר.</string>
     <string name="hidden_playlists_empty">אין פריטים מוסתרים בספרייה</string>
     <string name="settings_home_section_items">%1$d פריטים</string>
     <string name="album_no_songs">אין שירים באלבום הזה</string>
@@ -720,7 +715,6 @@
     <string name="follow_agent_positioning_hints">יישור לפי הנחיות המיקום של המבצע</string>
     <string name="menu_download">הורד</string>
     <string name="podcast">פודקאסט</string>
-    <string name="play_next_desc">הוסף לראש התור שלך</string>
     <string name="lyrics_provider_better_lyrics_description">TTML מסונכרן לפי מילה עם חלוקת תפקידים בין זמרים, קולות רקע ותעתיקים כשזמינים</string>
     <string name="restoring_backup">משחזר את הגיבוי שלך…\nMetrolist תופעל מחדש באופן אוטומטי.</string>
     <string name="settings_library_grid_columns">עמודות ברשת הספרייה</string>
@@ -1065,7 +1059,6 @@
     <string name="menu_show_lyrics">הצג את מילות השיר</string>
     <string name="upload_failed">ההעלאה נכשלה</string>
     <string name="active_lyrics_alignment">יישור השורה הפעילה במילות השיר</string>
-    <string name="add_to_queue_desc">הוסף לסוף התור שלך</string>
     <string name="auto_playlist_cached_title">במטמון</string>
     <string name="lyrics_editor_redo">ביצוע חוזר</string>
     <string name="update_available">יש עדכון זמין</string>

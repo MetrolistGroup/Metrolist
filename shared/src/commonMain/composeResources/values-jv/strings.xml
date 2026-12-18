@@ -255,11 +255,8 @@
     <string name="apple_music_artist_video_quality_description">Pilih résolusi paling dhuwur kanggo video animasi profil artis</string>
     <string name="youtube_canvas_quality">Kualitas kanvas YouTube</string>
     <string name="youtube_canvas_quality_desc">Résolusi video musik YouTube sing dienggo latar kanvas</string>
-    <string name="youtube_canvas_mode">Puteran kanvas YouTube</string>
     <string name="youtube_video_canvas">Kanvas video YouTube</string>
     <string name="play_music_videos">Puter video musik</string>
-    <string name="youtube_canvas_mode_short_clips">Klip cendhak</string>
-    <string name="youtube_canvas_mode_full_video">Video musik wutuh</string>
     <string name="player_canvas_desc">Puter video Canvas saka Spotify lan YouTube ing mburi pamuter sing digedhèkaké yèn ana. Iki nganggo papan panyimpenan lan data seluler luwih akèh.</string>
     <string name="enable_animated_covers">Sampul animasi</string>
     <string name="disable_animated_artwork_on_mobile_data">Patèni animasi gambar nalika nganggo data seluler</string>
@@ -566,7 +563,6 @@
         <item quantity="other">%1$d artis diblokir</item>
     </plurals>
     <string name="android_auto_pinned_playlists">Dhaptar lagu kanggo nyopir sing disemataké</string>
-    <string name="android_auto_pinned_playlists_desc">Pilih nganti enem dhaptar lagu supaya katon dhisik ing kaca ngarep mobil lan bisa diputer kanthi sapisan tutul. Urutané manut pilihanmu.</string>
     <string name="android_auto_pinned_playlists_count">Disemataké: %1$d saka %2$d</string>
     <string name="android_auto_choose_pinned_playlists">Pilih dhaptar lagu kanggo nyopir</string>
     <string name="android_auto_pinned_playlist_mode">Puteran dhaptar lagu</string>
@@ -1444,8 +1440,6 @@
     <string name="lyrics_romanization_syllable_description">Tampilaké romanisasi ing ngisor saben tembung ing lirik sing disinkronaké saben tembung (gaya Apple Music)</string>
     <string name="username">Jeneng panganggo</string>
     <string name="password">Sandhi</string>
-    <string name="play_next_desc">Tambahaké ing wiwitan antrèanmu</string>
-    <string name="add_to_queue_desc">Tambahaké ing pungkasan antrèanmu</string>
     <string name="download_desc">Siapaké supaya bisa diputer offline</string>
     <string name="refetch_desc">Jupuk metadata paling anyar saka YouTube Music</string>
     <string name="cache_size_warning_title">Cilikaké wates cache?</string>
@@ -2665,7 +2659,6 @@
     <string name="settings_player_control_summary">Tampilaké kontrol iki ing pamuter sing digedhèkaké</string>
     <string name="settings_mini_player_control_summary">Tampilaké kontrol iki ing pamuter mini</string>
     <string name="settings_mini_player_progress_summary">Tampilaké kemajuan puteran ngubengi gambar pamuter mini</string>
-    <string name="settings_canvas_playback_summary">Puter klip cendhak utawa video musik wutuh ing mburi pamuter</string>
     <string name="settings_normalization_summary">Imbangaké volume saben lagu supaya banteré ora béda adoh</string>
     <string name="settings_loudness_target_summary">Setèl banteré swara sing dikarepaké nalika normalisasi audio urip</string>
     <string name="settings_stop_on_close_summary">Mandhegaké puteran nalika Metrolist diusap metu saka dhaptar aplikasi pungkasan. Ing Android TV, puteran uga dijedha nalika kowé metu saka aplikasi.</string>

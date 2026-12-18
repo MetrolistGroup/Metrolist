@@ -200,12 +200,9 @@
     <string name="apple_music_artist_video_quality_description">Velg maksimal oppløsning for animerte artistprofilvideoer</string>
     <string name="youtube_canvas_quality">YouTube-lerretskvalitet</string>
     <string name="youtube_canvas_quality_desc">Oppløsning for YouTube-musikkvideoer vist som lerretsbakgrunner</string>
-    <string name="youtube_canvas_mode">YouTube-lerretavspilling</string>
     <string name="youtube_video_canvas">YouTube-videolerret</string>
     <string name="play_music_videos">Spill av musikkvideoer</string>
     <string name="video">Video</string>
-    <string name="youtube_canvas_mode_short_clips">Korte klipp</string>
-    <string name="youtube_canvas_mode_full_video">Full musikkvideo</string>
     <string name="enable_animated_covers">Animerte omslag</string>
     <string name="canvas_content_order">Innholdsrekkefølge på lerret</string>
     <string name="canvas_content_order_desc">Velg hvilken kilde til animerte bilder som skal prøves først.</string>
@@ -461,7 +458,6 @@
     <string name="settings_player_control_summary">Vis denne kontrollen i den utvidede spilleren</string>
     <string name="settings_mini_player_control_summary">Vis denne kontrollen i minispilleren</string>
     <string name="settings_mini_player_progress_summary">Vis avspillingsfremdriften rundt omslaget i minispilleren</string>
-    <string name="settings_canvas_playback_summary">Spill korte klipp eller hele musikkvideoen bak spilleren</string>
     <string name="settings_normalization_summary">Jevn ut volumet mellom sanger for å unngå store forskjeller</string>
     <string name="settings_loudness_target_summary">Angi målvolumet når lydnormalisering er på</string>
     <string name="settings_stop_on_close_summary">Stopp avspillingen når Metrolist sveipes bort fra nylige apper. På Android TV settes avspillingen også på pause når du forlater appen.</string>
@@ -537,7 +533,6 @@
     <string name="collection_sort_oldest">Eldste først</string>
     <string name="updates_checking">Ser etter oppdateringer …</string>
     <string name="library_favorite_songs">Favorittsanger</string>
-    <string name="android_auto_pinned_playlists_desc">Velg opptil seks spillelister som skal vises først på startskjermen i bilen og kunne spilles av med ett trykk. De vises i den rekkefølgen du velger dem.</string>
     <string name="hidden_playlists_empty">Ingen skjulte elementer i biblioteket</string>
     <string name="settings_home_section_items">%1$d elementer</string>
     <string name="album_no_songs">Ingen sanger på dette albumet</string>
@@ -718,7 +713,6 @@
     <string name="follow_agent_positioning_hints">Følg plasseringsforslagene fra agenten</string>
     <string name="menu_download">Last ned</string>
     <string name="podcast">Podkast</string>
-    <string name="play_next_desc">Legg til øverst i køen din</string>
     <string name="lyrics_provider_better_lyrics_description">Ordsynkronisert TTML med vokalistroller, bakgrunnsvokal og translitterering når det er tilgjengelig</string>
     <string name="restoring_backup">Gjenoppretter sikkerhetskopien …\nMetrolist starter automatisk på nytt.</string>
     <string name="settings_library_grid_columns">Kolonner i biblioteksrutenettet</string>
@@ -1087,7 +1081,6 @@
     <string name="menu_show_lyrics">Vis sangtekst</string>
     <string name="upload_failed">Opplastingen mislyktes</string>
     <string name="active_lyrics_alignment">Plassering av aktiv tekstlinje</string>
-    <string name="add_to_queue_desc">Legg til nederst i køen din</string>
     <string name="auto_playlist_cached_title">Mellomlagret</string>
     <string name="lyrics_editor_redo">Gjør om</string>
     <string name="update_available">Oppdatering tilgjengelig</string>

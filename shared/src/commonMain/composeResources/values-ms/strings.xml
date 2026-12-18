@@ -395,7 +395,6 @@
     <string name="blocked_artists_empty">Tiada artis yang disekat</string>
     <string name="blocked_artists_empty_desc">Sekat artis melalui menu pemain supaya lagunya tidak dimainkan atau dicadangkan</string>
     <string name="android_auto_pinned_playlists">Senarai main pemanduan yang disematkan</string>
-    <string name="android_auto_pinned_playlists_desc">Pilih sehingga enam senarai main untuk dipaparkan dahulu pada skrin utama kereta untuk main balik sekali ketik. Susunan pilihannya dikekalkan.</string>
     <string name="android_auto_pinned_playlists_count">Disematkan: %1$d daripada %2$d</string>
     <string name="android_auto_choose_pinned_playlists">Pilih senarai main untuk pemanduan</string>
     <string name="android_auto_pinned_playlist_mode">Main balik senarai main</string>
@@ -884,11 +883,8 @@
     <string name="apple_music_artist_video_quality_description">Pilih resolusi maksimum untuk video profil artis animasi</string>
     <string name="youtube_canvas_quality">Kualiti kanvas YouTube</string>
     <string name="youtube_canvas_quality_desc">Resolusi video muzik YouTube yang digunakan sebagai latar belakang kanvas</string>
-    <string name="youtube_canvas_mode">Main balik kanvas YouTube</string>
     <string name="youtube_video_canvas">Kanvas video YouTube</string>
     <string name="play_music_videos">Mainkan video muzik</string>
-    <string name="youtube_canvas_mode_short_clips">Klip pendek</string>
-    <string name="youtube_canvas_mode_full_video">Video muzik penuh</string>
     <string name="canvas_content_order">Susunan kandungan Canvas</string>
     <string name="canvas_content_order_desc">Pilih sumber karya seni animasi yang dicuba dahulu</string>
     <string name="canvas_source_youtube_music_video">Video muzik YouTube</string>
@@ -1169,7 +1165,6 @@
     <string name="settings_player_control_summary">Paparkan kawalan ini dalam pemain yang dikembangkan</string>
     <string name="settings_mini_player_control_summary">Paparkan kawalan ini dalam pemain mini</string>
     <string name="settings_mini_player_progress_summary">Paparkan kemajuan main balik di sekeliling kulit pemain mini</string>
-    <string name="settings_canvas_playback_summary">Mainkan klip pendek atau seluruh video muzik di belakang pemain</string>
     <string name="settings_normalization_summary">Seimbangkan kelantangan antara lagu untuk mengelakkan perbezaan besar</string>
     <string name="settings_loudness_target_summary">Tetapkan kelantangan sasaran apabila penormalan audio dihidupkan</string>
     <string name="settings_stop_on_close_summary">Hentikan main balik apabila Metrolist dikeluarkan daripada senarai aplikasi terkini dengan leretan. Pada Android TV, main balik turut dijeda apabila anda keluar daripada aplikasi.</string>
@@ -1369,7 +1364,6 @@
     <string name="stored_search_songs">Cari lagu tersimpan</string>
     <string name="follow_agent_positioning_hints">Ikut panduan kedudukan ejen</string>
     <string name="menu_download">Muat turun</string>
-    <string name="play_next_desc">Tambah ke awal giliran anda</string>
     <string name="restoring_backup">Memulihkan sandaran anda…\nMetrolist akan dimulakan semula secara automatik.</string>
     <string name="settings_library_grid_columns">Lajur grid pustaka</string>
     <string name="spotify_import_alert_title">Import Spotify</string>
@@ -1606,7 +1600,6 @@
     <string name="menu_show_lyrics">Papar lirik</string>
     <string name="upload_failed">Muat naik gagal</string>
     <string name="active_lyrics_alignment">Penjajaran baris lirik aktif</string>
-    <string name="add_to_queue_desc">Tambah ke akhir giliran anda</string>
     <string name="auto_playlist_cached_title">Dalam cache</string>
     <string name="lyrics_editor_redo">Buat semula</string>
     <string name="update_available">Kemas kini tersedia</string>

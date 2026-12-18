@@ -413,7 +413,6 @@
         <item quantity="other">%1$d artistia estetty</item>
     </plurals>
     <string name="android_auto_pinned_playlists">Kiinnitetyt autosoittolistat</string>
-    <string name="android_auto_pinned_playlists_desc">Valitse enintään kuusi soittolistaa, jotka näkyvät ensimmäisinä auton aloitusnäytössä ja jotka voit käynnistää yhdellä napautuksella. Listat näkyvät valintajärjestyksessä.</string>
     <string name="android_auto_pinned_playlists_count">Kiinnitetty %1$d/%2$d</string>
     <string name="android_auto_choose_pinned_playlists">Valitse autosoittolistat</string>
     <string name="android_auto_pinned_playlist_mode">Soittolistan toisto</string>
@@ -1104,7 +1103,6 @@
     <string name="lyrics_romanize_as_main">Näytä latinaistetut sanoitukset ensisijaisina</string>
     <string name="lyrics_romanization_syllable_title">Tavujen latinaistaminen sanojen alla</string>
     <string name="password">Salasana</string>
-    <string name="play_next_desc">Lisää jonon alkuun</string>
     <string name="download_desc">Lataa offline-tilaa varten</string>
     <string name="refetch_desc">Hae uusimmat metatiedot YouTube Musicista</string>
     <string name="lyrics_text_size">Sanoitusten fonttikoko</string>
@@ -1245,7 +1243,6 @@
     <string name="new_episodes">Uusia jaksoja</string>
     <string name="listen_together_sync_volume">Synkronoi ylläpitäjän äänenvoimakkuus</string>
     <string name="error_title">Virhe</string>
-    <string name="add_to_queue_desc">Lisää jonon loppuun</string>
     <string name="listen_together_error">Yhteysongelma</string>
     <string name="lyrics_offset">Sanoitusten poikkeama</string>
     <string name="startup_error_title">Metrolistin käynnistysvirhe</string>
@@ -1351,11 +1348,8 @@
     <string name="animated_cover_resolution_desc">Klipit, joilla on vain yksi resoluutio, käyttävät sitä</string>
     <string name="youtube_canvas_quality">YouTube-taustojen laatu</string>
     <string name="youtube_canvas_quality_desc">Soittimen taustana näytettävien YouTube-musiikkivideoiden resoluutio</string>
-    <string name="youtube_canvas_mode">YouTube-taustojen toisto</string>
     <string name="youtube_video_canvas">YouTube-videotausta</string>
     <string name="play_music_videos">Toista musiikkivideot</string>
-    <string name="youtube_canvas_mode_short_clips">Lyhyet klipit</string>
-    <string name="youtube_canvas_mode_full_video">Kokonaiset musiikkivideot</string>
     <string name="apple_music_artist_images_title">Artistien kuvat Apple Musicista</string>
     <string name="apple_music_artist_images_description">Käytä korkearesoluutioisia Apple Music -profiilikuvia artistisivuilla</string>
     <string name="apple_music_artist_videos_title">Apple Music -artistiprofiilivideot</string>
@@ -2147,7 +2141,6 @@
     <string name="settings_player_control_summary">Näytä tämä säädin laajennetussa soittimessa</string>
     <string name="settings_mini_player_control_summary">Näytä tämä säädin minisoittimessa</string>
     <string name="settings_mini_player_progress_summary">Näytä toiston eteneminen minisoittimen kansikuvan ympärillä</string>
-    <string name="settings_canvas_playback_summary">Toista lyhyitä leikkeitä tai koko musiikkivideo soittimen taustalla</string>
     <string name="settings_normalization_summary">Tasaa kappaleiden äänenvoimakkuutta suurten erojen välttämiseksi</string>
     <string name="settings_loudness_target_summary">Aseta tavoitevoimakkuus, kun äänen normalisointi on käytössä</string>
     <string name="settings_stop_on_close_summary">Pysäytä toisto, kun pyyhkäiset Metrolistin pois viimeksi käytetyistä sovelluksista. Android TV:ssä toisto keskeytyy myös, kun poistut sovelluksesta.</string>

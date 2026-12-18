@@ -841,11 +841,8 @@
     <string name="apple_music_artist_video_quality_description">Izaberi maksimalnu rezoluciju animiranih video-snimaka na profilima izvođača</string>
     <string name="youtube_canvas_quality">Kvalitet YouTube platna</string>
     <string name="youtube_canvas_quality_desc">Rezolucija YouTube spotova koji se koriste kao pozadine na platnu</string>
-    <string name="youtube_canvas_mode">Reprodukcija YouTube platna</string>
     <string name="youtube_video_canvas">Platno od YouTube videa</string>
     <string name="play_music_videos">Pusti spotove</string>
-    <string name="youtube_canvas_mode_short_clips">Kratki klipovi</string>
-    <string name="youtube_canvas_mode_full_video">Ceo spot</string>
     <string name="canvas_content_order">Redosled sadržaja platna</string>
     <string name="canvas_content_order_desc">Izaberi koji će izvor animiranih slika aplikacija prvo isprobati</string>
     <string name="canvas_source_youtube_music_video">YouTube spot</string>
@@ -1084,7 +1081,6 @@
     <string name="settings_player_control_summary">Prikaži ovu kontrolu u proširenom plejeru</string>
     <string name="settings_mini_player_control_summary">Prikaži ovu kontrolu u mini-plejeru</string>
     <string name="settings_mini_player_progress_summary">Prikaži napredak reprodukcije oko omota mini-plejera</string>
-    <string name="settings_canvas_playback_summary">Puštaj kratke klipove ili ceo muzički spot iza plejera</string>
     <string name="settings_normalization_summary">Ujednači jačinu zvuka pesama da ne bi bilo velikih razlika</string>
     <string name="settings_loudness_target_summary">Postavite ciljnu jačinu zvuka kada je normalizacija uključena</string>
     <string name="settings_stop_on_close_summary">Zaustavi reprodukciju kada se Metrolist prevlačenjem ukloni iz nedavnih aplikacija. Na Android TV-u reprodukcija se pauzira i pri izlasku iz aplikacije.</string>
@@ -1215,7 +1211,6 @@
     <string name="lyrics_romanization_show_romanization">Prikaži romanizaciju</string>
     <string name="ai_test_detection_result">Prepoznavanje: potreban prevod = %1$s</string>
     <string name="updates_checking">Provera ažuriranja…</string>
-    <string name="android_auto_pinned_playlists_desc">Izaberi do šest plejlista koje će se prve prikazati na početnom ekranu automobila za puštanje jednim dodirom. Redosled izbora se čuva.</string>
     <string name="hidden_playlists_empty">Nema sakrivenih stavki u biblioteci</string>
     <string name="album_no_songs">Na ovom albumu nema pesama</string>
     <string name="hidden_from_home">Sakriveno sa početne: %1$s</string>
@@ -1322,7 +1317,6 @@
     <string name="ai_translation_failed">AI prevod nije uspeo</string>
     <string name="stored_search_songs">Pretraži sačuvane pesme</string>
     <string name="follow_agent_positioning_hints">Prati smernice za položaj teksta izvođača</string>
-    <string name="play_next_desc">Dodaj na početak reda</string>
     <string name="lyrics_provider_better_lyrics_description">TTML sinhronizovan po rečima, sa ulogama pevača, pratećim vokalima i transliteracijama kada su dostupni</string>
     <string name="restoring_backup">Vraćanje rezervne kopije…\nMetrolist će se automatski ponovo pokrenuti.</string>
     <string name="settings_library_grid_columns">Broj kolona u mreži biblioteke</string>
@@ -1563,7 +1557,6 @@
     <string name="stored_sort_last_used">Poslednje korišćenje</string>
     <string name="menu_show_lyrics">Prikaži tekst pesme</string>
     <string name="active_lyrics_alignment">Poravnanje trenutnog stiha</string>
-    <string name="add_to_queue_desc">Dodaj na kraj reda</string>
     <string name="auto_playlist_cached_title">Keširano</string>
     <string name="lyrics_editor_redo">Ponovi</string>
     <string name="import_provider_file_desc">Uvezi datoteke plejlista (CSV, TSV, M3U, M3U8, JSON)</string>

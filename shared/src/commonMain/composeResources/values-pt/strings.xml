@@ -395,7 +395,6 @@
         <item quantity="other">%1$d artistas bloqueados</item>
     </plurals>
     <string name="android_auto_pinned_playlists">Listas de reprodução fixadas para condução</string>
-    <string name="android_auto_pinned_playlists_desc">Escolha até seis listas de reprodução para mostrar primeiro no ecrã inicial do carro e reproduzir com um toque. A ordem de seleção é mantida.</string>
     <string name="android_auto_pinned_playlists_count">Fixadas: %1$d de %2$d</string>
     <string name="android_auto_choose_pinned_playlists">Escolher listas de reprodução para condução</string>
     <string name="android_auto_pinned_playlist_mode">Reprodução da lista de reprodução</string>
@@ -597,12 +596,9 @@
     <string name="apple_music_artist_video_quality_description">Escolha a resolução máxima dos vídeos de perfil animados</string>
     <string name="youtube_canvas_quality">Qualidade do fundo do YouTube</string>
     <string name="youtube_canvas_quality_desc">Resolução dos vídeos musicais do YouTube apresentados como fundos do Canvas</string>
-    <string name="youtube_canvas_mode">Reprodução do Canvas do YouTube</string>
     <string name="youtube_video_canvas">Canvas de vídeo do YouTube</string>
     <string name="play_music_videos">Reproduzir vídeos musicais</string>
     <string name="video">Vídeo</string>
-    <string name="youtube_canvas_mode_short_clips">Clipes curtos</string>
-    <string name="youtube_canvas_mode_full_video">Vídeo musical completo</string>
     <string name="canvas_content_order">Ordem do conteúdo do Canvas</string>
     <string name="canvas_content_order_desc">Escolha que fonte de arte animada experimentar primeiro</string>
     <string name="canvas_source_youtube_music_video">Vídeo musical do YouTube</string>
@@ -869,7 +865,6 @@
     <string name="settings_player_control_summary">Mostre este controlo no leitor expandido</string>
     <string name="settings_mini_player_control_summary">Mostre este controlo no minileitor</string>
     <string name="settings_mini_player_progress_summary">Mostre o progresso da reprodução à volta da capa do minileitor</string>
-    <string name="settings_canvas_playback_summary">Reproduza excertos curtos ou o vídeo musical completo atrás do leitor</string>
     <string name="settings_normalization_summary">Equilibre o volume entre músicas para evitar grandes diferenças</string>
     <string name="settings_loudness_target_summary">Defina o volume de referência quando a normalização de áudio estiver ativa</string>
     <string name="settings_stop_on_close_summary">Parar a reprodução ao remover o Metrolist das aplicações recentes. No Android TV, a reprodução também fica em pausa ao sair da aplicação.</string>
@@ -2447,13 +2442,11 @@
     <string name="close">Fechar</string>
     <string name="subscribed">Subscrito</string>
     <string name="refetch_desc">Obter os metadados mais recentes do YouTube Music</string>
-    <string name="play_next_desc">Adicionar ao início da fila</string>
     <string name="lyrics">Letras</string>
     <string name="cache_size_warning_message">O novo limite da cache é inferior à utilização atual (%1$s). A aplicação pode remover alguns ficheiros de %2$s para respeitar o novo limite. Continuar?</string>
     <string name="system_equalizer">Equalizador do sistema</string>
     <string name="slim">Fino</string>
     <string name="information">Informação</string>
-    <string name="add_to_queue_desc">Adicionar ao fim da fila</string>
     <string name="description">Descrição</string>
     <string name="background_color">Cor de fundo</string>
     <string name="likes">Gostos</string>

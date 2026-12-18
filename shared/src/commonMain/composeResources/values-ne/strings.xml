@@ -7,8 +7,8 @@
     <string name="albums">एल्बमहरू</string>
     <string name="playlists">प्लेलिस्टहरू</string>
     <plurals name="n_selected">
-        <item quantity="one">%1$d वटा छानियो</item>
-        <item quantity="other">%1$d वटा छानिए</item>
+        <item quantity="one">%1$dवटा छानियो</item>
+        <item quantity="other">%1$dवटा छानिए</item>
     </plurals>
     <string name="history">सुनाइ इतिहास</string>
     <string name="mood_and_genres">मुड र विधाहरू</string>
@@ -413,7 +413,6 @@
         <item quantity="other">%1$d कलाकारहरू अवरोध गरिएका छन्</item>
     </plurals>
     <string name="android_auto_pinned_playlists">पिन गरिएका ड्राइभिङ प्लेलिस्टहरू</string>
-    <string name="android_auto_pinned_playlists_desc">वन-ट्याप प्लेब्याकका लागि कारको होम स्क्रिनमा सुरुमा देखाउन बढीमा छवटा प्लेलिस्ट छान्नुहोस्। तिनीहरूलाई छानिएको क्रम सुरक्षित रहनेछ।</string>
     <string name="android_auto_pinned_playlists_count">पिन गरिएका: %2$d मध्ये %1$d</string>
     <string name="android_auto_choose_pinned_playlists">ड्राइभिङ प्लेलिस्टहरू छान्नुहोस्</string>
     <string name="android_auto_pinned_playlist_mode">प्लेलिस्ट प्लेब्याक</string>
@@ -865,12 +864,9 @@
     <string name="apple_music_artist_video_quality_description">एनिमेटेड कलाकार प्रोफाइल भिडियोहरूको लागि अधिकतम रिजोलुसन छनौट गर्नुहोस्</string>
     <string name="youtube_canvas_quality">YouTube क्यानभास गुणस्तर</string>
     <string name="youtube_canvas_quality_desc">क्यानभास पृष्ठभूमिमा देखाइने YouTube संगीत भिडियोहरूको रिजोल्युसन</string>
-    <string name="youtube_canvas_mode">YouTube क्यानभास प्लेब्याक</string>
     <string name="youtube_video_canvas">YouTube भिडियो क्यानभास</string>
     <string name="play_music_videos">सङ्गीत भिडियोहरू प्ले गर्नुहोस्</string>
     <string name="video">भिडियो</string>
-    <string name="youtube_canvas_mode_short_clips">छोटो क्लिपहरू</string>
-    <string name="youtube_canvas_mode_full_video">पूरा म्युजिक भिडियो</string>
     <string name="canvas_content_order">क्यानभास सामग्री क्रम</string>
     <string name="canvas_content_order_desc">कुन एनिमेटेड कलाकृति स्रोत पहिले प्रयोग गर्ने हो छान्नुहोस्</string>
     <string name="canvas_source_youtube_music_video">YouTube संगीत भिडियो</string>
@@ -1345,7 +1341,6 @@
     <string name="follow_agent_positioning_hints">गायकको स्थानसम्बन्धी सङ्केत पालना गर्नुहोस्</string>
     <string name="menu_download">डाउनलोड गर्नुहोस्</string>
     <string name="podcast">पोडकास्ट</string>
-    <string name="play_next_desc">आफ्नो क्युको सुरुमा थप्नुहोस्</string>
     <string name="restoring_backup">तपाईंको ब्याकअप पुनर्स्थापना हुँदैछ…\nMetrolist स्वतः पुनः सुरु हुनेछ।</string>
     <string name="settings_library_grid_columns">लाइब्रेरी ग्रिडका स्तम्भहरू</string>
     <string name="spotify_import_alert_title">Spotify बाट आयात</string>
@@ -1588,7 +1583,6 @@
     <string name="stored_sort_last_used">पछिल्लो प्रयोग</string>
     <string name="menu_show_lyrics">लिरिक्स देखाउनुहोस्</string>
     <string name="active_lyrics_alignment">लिरिक्सको सक्रिय हरफको स्थान</string>
-    <string name="add_to_queue_desc">आफ्नो क्युको अन्त्यमा थप्नुहोस्</string>
     <string name="auto_playlist_cached_title">क्यास गरिएका</string>
     <string name="lyrics_editor_redo">रिडु गर्नुहोस्</string>
     <string name="album_type">एल्बम</string>
@@ -1836,7 +1830,6 @@
     <string name="account_sign_in">लग इन</string>
     <string name="filter_channels">च्यानलहरू</string>
     <string name="gradient">ग्रेडियन्ट</string>
-    <string name="settings_canvas_playback_summary">प्लेयरको पछाडि छोटा क्लिप वा पूरा म्युजिक भिडियो बजाउनुहोस्</string>
     <string name="ai_model_free">निःशुल्क</string>
     <string name="playback_error_message">प्लेब्याकमा त्रुटि: %1$s</string>
     <string name="menu_love_song">मन परेका गीतहरूमा थप्नुहोस्</string>

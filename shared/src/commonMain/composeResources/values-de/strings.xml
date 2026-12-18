@@ -413,7 +413,6 @@
         <item quantity="other">%1$d Künstler blockiert</item>
     </plurals>
     <string name="android_auto_pinned_playlists">Angepinnte Fahr-Playlists</string>
-    <string name="android_auto_pinned_playlists_desc">Wähle bis zu sechs Playlists aus, die für die Wiedergabe mit einem Fingertipp zuerst auf dem Auto-Startbildschirm angezeigt werden sollen. Die Reihenfolge der Auswahl bleibt erhalten.</string>
     <string name="android_auto_pinned_playlists_count">Angepinnt: %1$d von %2$d</string>
     <string name="android_auto_choose_pinned_playlists">Fahr-Playlists auswählen</string>
     <string name="android_auto_pinned_playlist_mode">Playlist-Wiedergabe</string>
@@ -1069,8 +1068,6 @@
     <string name="lyrics_romanization_syllable_description">Romanisierung unter jedem Wort in wortsynchronen Lyrics anzeigen (Apple Music-Stil)</string>
     <string name="username">Benutzername</string>
     <string name="password">Passwort</string>
-    <string name="play_next_desc">An den Anfang der Warteschlange hinzufügen</string>
-    <string name="add_to_queue_desc">Am Ende der Warteschlange hinzufügen</string>
     <string name="download_desc">Für die Offline-Wiedergabe verfügbar machen</string>
     <string name="refetch_desc">Neueste Metadaten von YouTube Music abrufen</string>
     <string name="cache_size_warning_title">Cache-Limit reduzieren?</string>
@@ -1761,11 +1758,8 @@
     <string name="animated_cover_resolution_desc">Clips, die nur eine Auflösung haben, nutzen die Originalauflösung</string>
     <string name="youtube_canvas_quality">YouTube Canvas-Qualität</string>
     <string name="youtube_canvas_quality_desc">Auflösung für YouTube-Musikvideos, die als Canvas-Hintergründe genutzt werden</string>
-    <string name="youtube_canvas_mode">YouTube Canvas-Wiedergabe</string>
     <string name="youtube_video_canvas">YouTube-Video-Canvas</string>
     <string name="play_music_videos">Musikvideos abspielen</string>
-    <string name="youtube_canvas_mode_short_clips">Kurze Clips</string>
-    <string name="youtube_canvas_mode_full_video">Vollständiges Musikvideo</string>
     <string name="canvas_content_order">Reihenfolge der Canvas-Inhalte</string>
     <string name="canvas_content_order_desc">Wähle, welche Quelle animierter Grafiken zuerst verwendet wird</string>
     <string name="canvas_source_youtube_music_video">YouTube-Musikvideo</string>
@@ -2350,7 +2344,6 @@
     <string name="settings_player_control_summary">Zeige dieses Bedienelement im erweiterten Player</string>
     <string name="settings_mini_player_control_summary">Zeige dieses Bedienelement im Mini-Player</string>
     <string name="settings_mini_player_progress_summary">Zeige den Wiedergabefortschritt um das Cover des Mini-Players</string>
-    <string name="settings_canvas_playback_summary">Spiele kurze Clips oder das ganze Musikvideo hinter dem Player ab</string>
     <string name="settings_normalization_summary">Gleiche die Lautstärke zwischen Songs an, um große Unterschiede zu vermeiden</string>
     <string name="settings_loudness_target_summary">Lege die Ziellautheit bei aktivierter Audionormalisierung fest</string>
     <string name="settings_stop_on_close_summary">Stoppe die Wiedergabe, wenn du Metrolist aus der Übersicht der zuletzt verwendeten Apps wischst. Auf Android TV pausiert die Wiedergabe auch, wenn du die App verlässt.</string>
@@ -2877,4 +2870,20 @@
     <string name="refresh_rate_144">144 Hz</string>
     <string name="refresh_rate_165">165 Hz</string>
     <string name="refresh_rate_185">185 Hz</string>
+    <string name="edit_history_entry">Verlaufseintrag bearbeiten</string>
+    <string name="app_icon_plus">Plus</string>
+    <string name="app_icon_pink_sass">Pink Sass</string>
+    <string name="app_icon_midnight_blue">Mitternachtsblau</string>
+    <string name="app_icon_electric_lime">Electric Lime</string>
+    <string name="app_icon_ember">Glut</string>
+    <string name="app_icon_deep_teal">Tiefes Blaugrün</string>
+    <string name="app_icon_lavender">Lavendel</string>
+    <string name="app_icon_grape">Traube</string>
+    <string name="android_auto_pinned_playlists_order">Die Playlisten werden auf dem Startbildschirm des Fahrzeugs in der Reihenfolge angezeigt, in der Sie sie angeheftet haben.</string>
+    <string name="skip_soundproof_artists">KI-Musik mit SoundProof überspringen</string>
+    <string name="skip_soundproof_artists_desc">Lädt die SoundProof-Liste täglich von GitHub herunter. Metrolist überprüft die Künstlernamen auf diesem Gerät und überspringt möglicherweise Künstler, die denselben Namen tragen. Daten von NuclearBlox (ODbL 1.0) und Soul0verAI von xoundbyte (CC BY 4.0).</string>
+    <string name="auto_download_playlist_additions">Playlists heruntergeladen lassen</string>
+    <string name="auto_download_playlist_additions_desc">Lade neue und fehlende Titel aus den von dir heruntergeladenen Playlisten automatisch herunter.</string>
+    <string name="recognition_resolving_youtube">Auf YouTube Music gefunden…</string>
+    <string name="app_icon_palestine">Palästina</string>
 </resources>

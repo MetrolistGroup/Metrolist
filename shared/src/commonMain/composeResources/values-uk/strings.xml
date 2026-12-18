@@ -215,12 +215,9 @@
     <string name="apple_music_artist_video_quality_description">Виберіть максимальну роздільну здатність для анімованих відео профілю виконавця</string>
     <string name="youtube_canvas_quality">Якість полотна YouTube</string>
     <string name="youtube_canvas_quality_desc">Роздільна здатність музичних відео YouTube, що відображаються як фонове полотно</string>
-    <string name="youtube_canvas_mode">Відтворення полотна YouTube</string>
     <string name="youtube_video_canvas">Відеополотно YouTube</string>
     <string name="play_music_videos">Відтворювати музичні відео</string>
     <string name="video">Відео</string>
-    <string name="youtube_canvas_mode_short_clips">Короткі кліпи</string>
-    <string name="youtube_canvas_mode_full_video">Повне музичне відео</string>
     <string name="enable_animated_covers">Увімкнути анімовані обкладинки</string>
     <string name="canvas_content_order">Порядок вмісту Canvas</string>
     <string name="canvas_content_order_desc">Виберіть, яке джерело анімованих зображень перевіряти першим</string>
@@ -487,7 +484,6 @@
     <string name="settings_player_control_summary">Показувати цей елемент керування в розгорнутому плеєрі</string>
     <string name="settings_mini_player_control_summary">Показувати цей елемент керування в мініплеєрі</string>
     <string name="settings_mini_player_progress_summary">Показувати перебіг відтворення навколо обкладинки мініплеєра</string>
-    <string name="settings_canvas_playback_summary">Відтворювати короткі фрагменти або повний кліп позаду плеєра</string>
     <string name="settings_normalization_summary">Вирівнювати гучність пісень, щоб уникнути різких перепадів</string>
     <string name="settings_loudness_target_summary">Задайте цільову гучність, коли нормалізацію звуку ввімкнено</string>
     <string name="settings_stop_on_close_summary">Зупиняти відтворення після вилучення Metrolist зі списку нещодавніх застосунків. На Android TV відтворення також призупиняється, коли ви виходите із застосунку.</string>
@@ -597,7 +593,6 @@
     <string name="collection_sort_oldest">Спочатку найстаріші</string>
     <string name="updates_checking">Перевірка наявності оновлень…</string>
     <string name="library_favorite_songs">Улюблені пісні</string>
-    <string name="android_auto_pinned_playlists_desc">Виберіть до шести плейлистів для запуску одним дотиком. Вони з’являться першими на головному екрані автомобіля в порядку вибору.</string>
     <string name="hidden_playlists_empty">У бібліотеці немає прихованих елементів</string>
     <string name="settings_home_section_items">Елементів: %1$d</string>
     <string name="album_no_songs">У цьому альбомі немає пісень</string>
@@ -765,7 +760,6 @@
     <string name="follow_agent_positioning_hints">Враховувати вказівки щодо розташування партій виконавців</string>
     <string name="menu_download">Завантажити</string>
     <string name="podcast">Подкаст</string>
-    <string name="play_next_desc">Додати на початок черги</string>
     <string name="lyrics_provider_better_lyrics_description">TTML із синхронізацією за словами, розподілом партій між виконавцями, бек-вокалом і транслітерацією за наявності</string>
     <string name="restoring_backup">Відновлення з резервної копії…\nMetrolist перезапуститься автоматично.</string>
     <string name="settings_library_grid_columns">Стовпці сітки бібліотеки</string>
@@ -1107,7 +1101,6 @@
     <string name="menu_show_lyrics">Показати текст пісні</string>
     <string name="upload_failed">Не вдалося вивантажити</string>
     <string name="active_lyrics_alignment">Вирівнювання поточного рядка</string>
-    <string name="add_to_queue_desc">Додати в кінець черги</string>
     <string name="auto_playlist_cached_title">Кешовані</string>
     <string name="lyrics_editor_redo">Повторити</string>
     <string name="update_available">Доступне оновлення</string>

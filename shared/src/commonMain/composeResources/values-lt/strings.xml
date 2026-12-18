@@ -32,12 +32,9 @@
     <string name="apple_music_artist_video_quality_description">Pasirinkite didžiausią animuotų atlikėjų profilių vaizdo įrašų raišką</string>
     <string name="youtube_canvas_quality">„YouTube“ drobės kokybė</string>
     <string name="youtube_canvas_quality_desc">„YouTube“ muzikinių vaizdo įrašų, rodomų kaip drobės fonas, skiriamoji geba</string>
-    <string name="youtube_canvas_mode">„YouTube“ drobės atkūrimas</string>
     <string name="youtube_video_canvas">„YouTube“ vaizdo drobė</string>
     <string name="play_music_videos">Leisti muzikinius vaizdo įrašus</string>
     <string name="video">Vaizdo įrašas</string>
-    <string name="youtube_canvas_mode_short_clips">Trumpi klipai</string>
-    <string name="youtube_canvas_mode_full_video">Pilnas muzikinis klipas</string>
     <string name="enable_animated_covers">Įgalinti animuotus viršelius</string>
     <string name="canvas_content_order">Drobės turinio tvarka</string>
     <string name="canvas_content_order_desc">Pasirinkite, kurį animuotų vaizdų šaltinį išbandyti pirmiausia</string>
@@ -318,7 +315,6 @@
     <string name="collection_sort_oldest">Seniausi</string>
     <string name="updates_checking">Tikrinama, ar yra atnaujinimų…</string>
     <string name="library_favorite_songs">Mėgstamiausios dainos</string>
-    <string name="android_auto_pinned_playlists_desc">Pasirinkite iki šešių grojaraščių, kurie bus rodomi automobilio pradžios ekrano viršuje ir paleidžiami vienu palietimu. Pasirinkimo tvarka išliks.</string>
     <string name="hidden_playlists_empty">Paslėptų bibliotekos elementų nėra</string>
     <string name="settings_home_section_items">Elementų: %1$d</string>
     <string name="lyrics_text_position_left">Kairėje</string>
@@ -521,7 +517,6 @@
     <string name="menu_download">Atsisiųsti</string>
     <string name="podcast">Tinklalaidė</string>
     <string name="add_anyway">Vis tiek pridėti</string>
-    <string name="play_next_desc">Pridėti į eilės pradžią</string>
     <string name="lyrics_provider_better_lyrics_description">Pagal žodžius sinchronizuotas TTML su atlikėjų vaidmenimis, pritariamuoju vokalu ir transliteracija, jei yra</string>
     <string name="restoring_backup">Atkuriama iš atsarginės kopijos…\n„Metrolist“ bus automatiškai paleista iš naujo.</string>
     <string name="settings_library_grid_columns">Bibliotekos tinklelio stulpeliai</string>
@@ -918,7 +913,6 @@
     <string name="menu_show_lyrics">Rodyti dainos žodžius</string>
     <string name="upload_failed">Įkelti nepavyko</string>
     <string name="active_lyrics_alignment">Dabartinės dainos žodžių eilutės lygiuotė</string>
-    <string name="add_to_queue_desc">Pridėti į eilės pabaigą</string>
     <string name="auto_playlist_cached_title">Podėlyje</string>
     <string name="lyrics_editor_redo">Grąžinti</string>
     <string name="update_available">Yra atnaujinimas</string>
@@ -1330,7 +1324,6 @@
     <string name="account_sign_in">Prisijungti</string>
     <string name="filter_channels">Kanalai</string>
     <string name="action_download">Atsisiųsti</string>
-    <string name="settings_canvas_playback_summary">Grotuvo fone leisti trumpas ištraukas arba visą muzikinį vaizdo klipą</string>
     <string name="ai_model_free">Nemokama</string>
     <string name="disable_animated_artwork_on_mobile_data">Išjungti viršelių animaciją naudojant mobiliuosius duomenis</string>
     <string name="playback_error_message">Atkūrimo klaida: %1$s</string>

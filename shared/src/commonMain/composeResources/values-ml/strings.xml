@@ -201,12 +201,9 @@
     <string name="apple_music_artist_video_quality_description">ആനിമേറ്റഡ് ആർട്ടിസ്റ്റ് പ്രൊഫൈൽ വീഡിയോകൾക്കായി പരമാവധി മിഴിവ് തിരഞ്ഞെടുക്കുക</string>
     <string name="youtube_canvas_quality">YouTube ക്യാൻവാസ് നിലവാരം</string>
     <string name="youtube_canvas_quality_desc">ക്യാൻവാസ് പശ്ചാത്തലമായി കാണിക്കുന്ന YouTube സംഗീത വീഡിയോകളുടെ മിഴിവ്</string>
-    <string name="youtube_canvas_mode">YouTube ക്യാൻവാസ് പ്ലേബാക്ക്</string>
     <string name="youtube_video_canvas">YouTube വീഡിയോ ക്യാൻവാസ്</string>
     <string name="play_music_videos">സംഗീത വീഡിയോകൾ പ്ലേ ചെയ്യുക</string>
     <string name="video">വീഡിയോ</string>
-    <string name="youtube_canvas_mode_short_clips">ചെറിയ ക്ലിപ്പുകൾ</string>
-    <string name="youtube_canvas_mode_full_video">മുഴുവൻ സംഗീത വീഡിയോ</string>
     <string name="enable_animated_covers">ആനിമേറ്റഡ് കവറുകൾ</string>
     <string name="canvas_content_order">ക്യാൻവാസ് ഉള്ളടക്ക ക്രമം</string>
     <string name="canvas_content_order_desc">ഏത് ആനിമേറ്റഡ് ആർട്ട് വർക്ക് ഉറവിടം ആദ്യം ഉപയോഗിക്കണമെന്ന് തിരഞ്ഞെടുക്കുക</string>
@@ -472,7 +469,6 @@
     <string name="collection_sort_oldest">ഏറ്റവും പഴയത്</string>
     <string name="updates_checking">അപ്‌ഡേറ്റുകൾ പരിശോധിക്കുന്നു…</string>
     <string name="library_favorite_songs">പ്രിയപ്പെട്ട പാട്ടുകൾ</string>
-    <string name="android_auto_pinned_playlists_desc">കാറിലെ ഹോം സ്ക്രീനിൽ ആദ്യം കാണിക്കാൻ ആറ് പ്ലേലിസ്റ്റുകൾ വരെ തിരഞ്ഞെടുക്കാം. ഒറ്റ ടാപ്പിൽ പ്ലേ ചെയ്യാം. തിരഞ്ഞെടുത്ത ക്രമം നിലനിർത്തും.</string>
     <string name="hidden_playlists_empty">ലൈബ്രറിയിൽ മറച്ച ഇനങ്ങളില്ല</string>
     <string name="settings_home_section_items">%1$d ഇനങ്ങൾ</string>
     <string name="album_no_songs">ഈ ആൽബത്തിൽ പാട്ടുകളില്ല</string>
@@ -662,7 +658,6 @@
     <string name="follow_agent_positioning_hints">പാടുന്നയാൾക്കനുസരിച്ചുള്ള സ്ഥാനനിർദേശങ്ങൾ പിന്തുടരുക</string>
     <string name="menu_download">ഡൗൺലോഡ്</string>
     <string name="podcast">പോഡ്‌കാസ്റ്റ്</string>
-    <string name="play_next_desc">ക്യൂവിന്റെ തുടക്കത്തിൽ ചേർക്കുക</string>
     <string name="lyrics_provider_better_lyrics_description">ഓരോ വാക്കിനും സമയം ക്രമീകരിച്ച TTML. ലഭ്യമെങ്കിൽ ആരാണ് പാടുന്നത് എന്ന വിവരവും പശ്ചാത്തല ആലാപനവും ലിപ്യന്തരണവും ഉൾപ്പെടും</string>
     <string name="restoring_backup">ബാക്കപ്പ് പുനഃസ്ഥാപിക്കുന്നു…\nMetrolist സ്വയമേവ പുനരാരംഭിക്കും.</string>
     <string name="settings_library_grid_columns">ലൈബ്രറി ഗ്രിഡിലെ കോളങ്ങൾ</string>
@@ -1047,7 +1042,6 @@
     <string name="menu_show_lyrics">പാട്ടുവരികൾ കാണിക്കുക</string>
     <string name="upload_failed">അപ്‌ലോഡ് പരാജയപ്പെട്ടു</string>
     <string name="active_lyrics_alignment">നിലവിലെ വരിയുടെ വിന്യാസം</string>
-    <string name="add_to_queue_desc">ക്യൂവിന്റെ അവസാനം ചേർക്കുക</string>
     <string name="auto_playlist_cached_title">കാഷിലുള്ളവ</string>
     <string name="lyrics_editor_redo">വീണ്ടും ചെയ്യുക</string>
     <string name="update_available">അപ്‌ഡേറ്റ് ലഭ്യമാണ്</string>
@@ -1449,7 +1443,6 @@
     <string name="account_sign_in">സൈൻ ഇൻ ചെയ്യുക</string>
     <string name="filter_channels">ചാനലുകൾ</string>
     <string name="gradient">ഗ്രേഡിയന്റ്</string>
-    <string name="settings_canvas_playback_summary">പ്ലെയറിന്റെ പശ്ചാത്തലത്തിൽ ചെറിയ ക്ലിപ്പുകളോ മുഴുവൻ സംഗീത വീഡിയോയോ പ്ലേ ചെയ്യുക</string>
     <string name="ai_model_free">സൗജന്യം</string>
     <string name="disable_animated_artwork_on_mobile_data">മൊബൈൽ ഡാറ്റയിൽ ആനിമേറ്റഡ് ചിത്രങ്ങൾ ഓഫാക്കുക</string>
     <string name="playback_error_message">പ്ലേബാക്ക് പിശക്: %1$s</string>

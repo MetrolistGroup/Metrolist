@@ -378,7 +378,6 @@
         <item quantity="other">%1$d 位艺人已屏蔽</item>
     </plurals>
     <string name="android_auto_pinned_playlists">置顶驾驶播放列表</string>
-    <string name="android_auto_pinned_playlists_desc">最多选择六个播放列表，在车载主页优先显示，以便一键播放。选择顺序将保留。</string>
     <string name="android_auto_pinned_playlists_count">已置顶：%1$d / %2$d</string>
     <string name="android_auto_choose_pinned_playlists">选择驾驶播放列表</string>
     <string name="android_auto_pinned_playlist_mode">播放列表播放</string>
@@ -454,12 +453,9 @@
     <string name="apple_music_artist_video_quality_description">选择动态艺人个人资料视频的最高分辨率</string>
     <string name="youtube_canvas_quality">YouTube Canvas 画质</string>
     <string name="youtube_canvas_quality_desc">用作 Canvas 背景的 YouTube 音乐视频分辨率</string>
-    <string name="youtube_canvas_mode">YouTube Canvas 播放方式</string>
     <string name="youtube_video_canvas">YouTube 视频 Canvas</string>
     <string name="play_music_videos">播放音乐视频</string>
     <string name="video">视频</string>
-    <string name="youtube_canvas_mode_short_clips">短片段</string>
-    <string name="youtube_canvas_mode_full_video">完整音乐视频</string>
     <string name="canvas_content_order">Canvas 内容顺序</string>
     <string name="canvas_content_order_desc">选择优先尝试的动态封面来源</string>
     <string name="canvas_source_youtube_music_video">YouTube 音乐视频</string>
@@ -680,7 +676,7 @@
     <string name="metroeq_q_value">Q: %1$s</string>
     <string name="metroeq_frequency_value">%1$s Hz</string>
     <string name="sponsorblock_podcasts">SponsorBlock（播客）</string>
-    <string name="sponsorblock_podcasts_description">仅在播客单集中跳过赞助、自我推广和互动请求片段。 (https://sponsor.ajay.app)</string>
+    <string name="sponsorblock_podcasts_description">仅在播客分集中跳过赞助、自我推广和互动请求片段。 (https://sponsor.ajay.app)</string>
     <string name="sponsorblock_skipped">已跳过推广片段</string>
     <string name="episode_played">已播放</string>
     <string name="lastfm_service_error">暂时无法登录 Last.fm。请稍后重试。</string>
@@ -720,7 +716,6 @@
     <string name="settings_player_control_summary">在展开的播放器中显示此控件</string>
     <string name="settings_mini_player_control_summary">在迷你播放器中显示此控件</string>
     <string name="settings_mini_player_progress_summary">在迷你播放器封面周围显示播放进度</string>
-    <string name="settings_canvas_playback_summary">在播放器背景中播放短片段或完整音乐视频</string>
     <string name="settings_normalization_summary">平衡歌曲之间的音量，避免音量变化过大</string>
     <string name="settings_loudness_target_summary">启用音频标准化时设置目标响度</string>
     <string name="settings_stop_on_close_summary">从最近任务中划掉 Metrolist 时停止播放。在 Android TV 上，离开应用时也会暂停播放。</string>
@@ -1250,7 +1245,7 @@
     <string name="classic_recommendations_desc">从您自己的收听记录中生成猜你喜欢，然后按顺序播放您专属的 YouTube 接下来播放，就像 Metrolist 13 那样</string>
     <string name="classic_recommendations_desc_desktop">按顺序播放您专属的 YouTube 接下来播放，就像 Metrolist 13 那样</string>
     <string name="no_new_playlist_suggestions">没有新的播放列表建议</string>
-    <string name="share_song_to_story">分享到故事</string>
+    <string name="share_song_to_story">分享到快拍</string>
     <string name="song_share_link">歌曲链接</string>
     <string name="content_undo_hint">您可以在 %1$s 中撤销此操作。</string>
     <string name="content_undo_path">%1$s &gt; %2$s &gt; %3$s</string>
@@ -1888,7 +1883,7 @@
     <string name="listen_together_custom_server_maintainer">用户</string>
     <string name="listen_together_location_poland">波兰</string>
     <string name="ready_to_migrate">准备迁移</string>
-    <string name="listen_together_insecure_server_message">能够监控或更改此网络流量的人员可以像您一样加入您的房间并更改播放内容。请仅在您信任的网络上使用此服务器。</string>
+    <string name="listen_together_insecure_server_message">能够监控或更改此网络流量的人可以冒用您的身份加入房间并更改播放内容。请仅在您信任的网络上使用此服务器。</string>
     <string name="discord_logout_message">您将退出登录 Discord，Rich Presence 将停止更新。</string>
     <string name="account_logout_message">您将在此设备上退出登录您的 YouTube Music 账号。下载的内容和本地内容将仍然可用。</string>
     <string name="account_keyring_required">Metrolist 需要访问您的系统密钥环才能恢复您的账号。请解锁密钥环。Metrolist 将自动重试。</string>
@@ -1986,7 +1981,6 @@
     <string name="view_podcast">查看播客</string>
     <string name="refetch_desc">从 YouTube Music 获取最新元数据</string>
     <string name="no_match_found">未找到匹配</string>
-    <string name="play_next_desc">添加到待播列表顶部</string>
     <plurals name="listen_together_blocked_users_count">
         <item quantity="other">已屏蔽 %1$d 位用户</item>
     </plurals>
@@ -2003,7 +1997,6 @@
     <string name="show_more">显示更多</string>
     <string name="yeah">是的！</string>
     <string name="crossfade_gapless_desc">对于无间隙专辑跳过交叉渐入渐出</string>
-    <string name="add_to_queue_desc">添加到待播列表末尾</string>
     <string name="authentication_data_extraction_failed">无法提取身份验证数据。请重试。</string>
     <string name="tap_to_play">点击打开 Metrolist</string>
     <string name="enable_landscape_scaling">横屏缩放</string>
@@ -2828,4 +2821,39 @@
     <string name="playlist_save_failed">无法添加到 %1$s</string>
     <string name="playlist_save_pending">已保存到 %1$s。在线时将进行同步。</string>
     <string name="playlist_save_skipped">已跳过 %1$s 中的重复项</string>
+    <string name="edit_history_entry">编辑历史记录条目</string>
+    <string name="remove_from_history">从历史记录中移除</string>
+    <string name="backup_share_desc">创建备份并将其直接发送到另一个应用</string>
+    <string name="backup_share_title">分享备份</string>
+    <string name="play_alongside_other_apps">与其他应用一起播放</string>
+    <string name="play_alongside_other_apps_description">当其他应用播放音频或使用麦克风时，继续播放音乐。Metrolist 不会请求音频焦点。</string>
+    <string name="podcast_skip_next_episode">跳到下一集</string>
+    <string name="podcast_skip_previous_episode">跳到上一集</string>
+    <string name="remote_api_title">远程 API</string>
+    <string name="settings_remote_api_overview">允许脚本和 AI 助手管理播放列表和播放</string>
+    <string name="remote_api_enable">启用远程 API</string>
+    <string name="remote_api_summary">允许脚本和 AI 助手通过 HTTP 搜索歌曲、创建和编辑播放列表以及控制播放。每个客户端都需要自己的访问令牌。</string>
+    <string name="remote_api_footer">当 Metrolist 处于打开状态时，API 才会运行。默认情况下，仅限本设备上的应用可以连接。</string>
+    <string name="remote_api_failed">无法启动远程 API</string>
+    <string name="remote_api_mcp">MCP 适配器</string>
+    <string name="remote_api_mcp_summary">还为 AI 助手提供模型上下文协议（MCP）服务。它使用与 API 相同的客户端和权限。</string>
+    <string name="remote_api_allow_network">允许其他设备</string>
+    <string name="remote_api_allow_network_summary">客户端会通过 HTTP 以明文形式发送访问令牌。任何能够读取流量的人都可以使用该令牌。请仅在受信任的网络或 VPN 上启用此功能。</string>
+    <string name="remote_api_port">端口</string>
+    <string name="remote_api_port_hint">%1$d 到 %2$d</string>
+    <string name="remote_api_address">API 地址</string>
+    <string name="remote_api_mcp_address">MCP 地址</string>
+    <string name="remote_api_token">访问令牌</string>
+    <string name="remote_api_clients">客户端</string>
+    <string name="remote_api_add_client">添加客户端</string>
+    <string name="remote_api_add_client_summary">为脚本或助手创建访问令牌</string>
+    <string name="remote_api_client_name_hint">客户端名称</string>
+    <string name="remote_api_new_token">%1$s 的令牌</string>
+    <string name="remote_api_new_token_summary">%1$s\n请立即复制。它不再显示。</string>
+    <string name="remote_api_new_token_done">完成</string>
+    <string name="remote_api_client_last_used">上次使用 %1$s</string>
+    <string name="remote_api_client_never_used">从未使用</string>
+    <string name="remote_api_local_network_denied">如果没有本地网络权限，其他设备将无法访问 Metrolist。请在系统设置中允许此权限以开启此功能。</string>
+    <string name="remote_api_revoke">撤销</string>
+    <string name="remote_api_revoke_message">%1$s 已断开连接且无法再次连接。此操作无法撤销。</string>
 </resources>

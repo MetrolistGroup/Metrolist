@@ -30,12 +30,9 @@
     <string name="apple_music_artist_video_quality_description">فنکاروں کی متحرک پروفائل ویڈیوز کے لیے زیادہ سے زیادہ ریزولوشن منتخب کریں</string>
     <string name="youtube_canvas_quality">YouTube کینوس کا معیار</string>
     <string name="youtube_canvas_quality_desc">کینوس کے پس منظر میں دکھائی جانے والی YouTube میوزک ویڈیوز کی ریزولوشن</string>
-    <string name="youtube_canvas_mode">YouTube کینوس پلے بیک</string>
     <string name="youtube_video_canvas">YouTube ویڈیو کینوس</string>
     <string name="play_music_videos">میوزک ویڈیوز چلائیں</string>
     <string name="video">ویڈیو</string>
-    <string name="youtube_canvas_mode_short_clips">مختصر کلپس</string>
-    <string name="youtube_canvas_mode_full_video">مکمل میوزک ویڈیو</string>
     <string name="enable_animated_covers">متحرک کور</string>
     <string name="canvas_content_order">کینوس کے مواد کی ترتیب</string>
     <string name="canvas_content_order_desc">منتخب کریں کہ ایپ متحرک تصاویر کے لیے کون سا ذریعہ پہلے آزمائے</string>
@@ -296,7 +293,6 @@
     <string name="settings_player_control_summary">یہ کنٹرول کھلے ہوئے بڑے پلیئر میں دکھائیں</string>
     <string name="settings_mini_player_control_summary">یہ کنٹرول منی پلیئر میں دکھائیں</string>
     <string name="settings_mini_player_progress_summary">منی پلیئر کے کور کے گرد پلے بیک کی پیش رفت دکھائیں</string>
-    <string name="settings_canvas_playback_summary">پلیئر کے پیچھے مختصر کلپس یا پوری میوزک ویڈیو چلائیں</string>
     <string name="settings_normalization_summary">گانوں کی آواز برابر کریں تاکہ بڑا فرق نہ ہو</string>
     <string name="settings_loudness_target_summary">آڈیو نارملائزیشن فعال ہونے پر آواز کی مطلوبہ سطح طے کریں</string>
     <string name="settings_stop_on_close_summary">حالیہ ایپس سے Metrolist کو سوائپ کر کے ہٹانے پر پلے بیک روکیں۔ Android TV پر ایپ سے نکلنے پر بھی پلے بیک عارضی طور پر رک جاتا ہے۔</string>
@@ -378,7 +374,6 @@
     <string name="collection_sort_oldest">قدیم ترین</string>
     <string name="updates_checking">اپ ڈیٹس چیک ہو رہی ہیں…</string>
     <string name="library_favorite_songs">پسندیدہ گانے</string>
-    <string name="android_auto_pinned_playlists_desc">گاڑی کی ہوم اسکرین پر سب سے پہلے دکھانے اور ایک ٹیپ سے چلانے کے لیے چھ تک پلے لسٹس منتخب کریں۔ ان کی ترتیب وہی رہے گی جس میں آپ نے انہیں منتخب کیا ہے۔</string>
     <string name="hidden_playlists_empty">لائبریری میں کوئی پوشیدہ شے نہیں</string>
     <string name="settings_home_section_items">%1$d اشیا</string>
     <string name="lyrics_text_position_left">بائیں</string>
@@ -584,7 +579,6 @@
     <string name="menu_download">ڈاؤن لوڈ کریں</string>
     <string name="podcast">پوڈکاسٹ</string>
     <string name="add_anyway">پھر بھی شامل کریں</string>
-    <string name="play_next_desc">اپنی قطار کے شروع میں شامل کریں</string>
     <string name="lyrics_provider_better_lyrics_description">ہر لفظ کے وقت کے ساتھ TTML، اور دستیاب ہونے پر گلوکاروں کے کردار، پس منظر کی آوازیں اور نقل حرفی</string>
     <string name="restoring_backup">آپ کا بیک اپ بحال ہو رہا ہے…\nMetrolist خود بخود دوبارہ شروع ہو گا۔</string>
     <string name="settings_library_grid_columns">لائبریری گرڈ کے کالم</string>
@@ -982,7 +976,6 @@
     <string name="menu_show_lyrics">بول دکھائیں</string>
     <string name="upload_failed">اپ لوڈ ناکام رہا</string>
     <string name="active_lyrics_alignment">موجودہ مصرعے کی سیدھ</string>
-    <string name="add_to_queue_desc">اپنی قطار کے آخر میں شامل کریں</string>
     <string name="auto_playlist_cached_title">کیش میں محفوظ</string>
     <string name="lyrics_editor_redo">دوبارہ کریں</string>
     <string name="update_available">اپ ڈیٹ دستیاب ہے</string>

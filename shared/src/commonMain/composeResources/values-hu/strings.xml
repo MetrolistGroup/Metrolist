@@ -201,12 +201,9 @@
     <string name="apple_music_artist_video_quality_description">Válaszd ki az animált előadói profilvideók maximális felbontását</string>
     <string name="youtube_canvas_quality">YouTube-vászon minősége</string>
     <string name="youtube_canvas_quality_desc">A vászonháttérként megjelenített YouTube zenei videók felbontása</string>
-    <string name="youtube_canvas_mode">YouTube-vászon lejátszása</string>
     <string name="youtube_video_canvas">YouTube-videovászon</string>
     <string name="play_music_videos">Zenei videók lejátszása</string>
     <string name="video">Videó</string>
-    <string name="youtube_canvas_mode_short_clips">Rövid klipek</string>
-    <string name="youtube_canvas_mode_full_video">Teljes zenei videó</string>
     <string name="enable_animated_covers">Animált borítók engedélyezése</string>
     <string name="canvas_content_order">Vászontartalom sorrendje</string>
     <string name="canvas_content_order_desc">Válaszd ki, melyik forrásból próbáljon először animált borítót betölteni az alkalmazás</string>
@@ -471,7 +468,6 @@
     <string name="settings_player_control_summary">Jelenjen meg ez a vezérlő a kibontott lejátszóban</string>
     <string name="settings_mini_player_control_summary">Jelenjen meg ez a vezérlő a minilejátszóban</string>
     <string name="settings_mini_player_progress_summary">Jelenjen meg a lejátszás állása a minilejátszó borítója körül</string>
-    <string name="settings_canvas_playback_summary">Rövid klipek vagy a teljes videóklip lejátszása a lejátszó mögött</string>
     <string name="settings_normalization_summary">Egyenlítsd ki a dalok hangerejét a nagy eltérések elkerüléséhez</string>
     <string name="settings_loudness_target_summary">Állítsd be a célhangerőt bekapcsolt hangnormalizálás mellett</string>
     <string name="settings_stop_on_close_summary">Álljon le a lejátszás, ha elhúzással eltávolítod a Metrolistot a legutóbbi alkalmazások közül. Android TV-n a lejátszás akkor is szünetel, ha kilépsz az alkalmazásból.</string>
@@ -544,7 +540,6 @@
     <string name="collection_sort_oldest">Legrégebbi</string>
     <string name="updates_checking">Frissítések keresése…</string>
     <string name="library_favorite_songs">Kedvenc dalok</string>
-    <string name="android_auto_pinned_playlists_desc">Válassz legfeljebb hat lejátszási listát. Ezek a kiválasztás sorrendjében az autó kezdőképernyőjének elejére kerülnek, és egy koppintással elindíthatók.</string>
     <string name="hidden_playlists_empty">Nincsenek rejtett könyvtárelemek</string>
     <string name="settings_home_section_items">%1$d elem</string>
     <string name="album_no_songs">Az albumon nincsenek dalok</string>
@@ -2171,7 +2166,6 @@
     <string name="subscribed">Feliratkozva</string>
     <string name="refetch_desc">Legfrissebb metaadatok lekérése a YouTube Musicból</string>
     <string name="discord_activity_playing">Játék</string>
-    <string name="play_next_desc">Hozzáadás a lejátszási sor elejéhez</string>
     <string name="ai_provider">Szolgáltató</string>
     <string name="edit_playlist_cover_note_wait">A kép kiválasztása után várj egy kicsit, amíg az új borító megjelenik a lejátszási listán</string>
     <string name="no_downloaded_episodes">Nincsenek letöltött epizódok</string>
@@ -2195,7 +2189,6 @@
     <string name="yeah">Igen!</string>
     <string name="crossfade_gapless_desc">Ne legyen átkeverés, ha az album számai között nincs szünet</string>
     <string name="upload_failed">Sikertelen feltöltés</string>
-    <string name="add_to_queue_desc">Hozzáadás a lejátszási sor végéhez</string>
     <string name="description">Leírás</string>
     <string name="player_background_style">Háttér</string>
     <string name="background_color">Háttérszín</string>

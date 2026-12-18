@@ -172,12 +172,9 @@
     <string name="apple_music_artist_video_quality_description">শিল্পীর অ্যানিমেটেড প্রোফাইল ভিডিওর সর্বোচ্চ রেজোলিউশন বাছুন</string>
     <string name="youtube_canvas_quality">YouTube ক্যানভাসের মান</string>
     <string name="youtube_canvas_quality_desc">ক্যানভাস ব্যাকগ্রাউন্ডে দেখানো YouTube মিউজিক ভিডিওর রেজোলিউশন</string>
-    <string name="youtube_canvas_mode">YouTube ক্যানভাস প্লেব্যাক</string>
     <string name="youtube_video_canvas">YouTube ভিডিও ক্যানভাস</string>
     <string name="play_music_videos">মিউজিক ভিডিও চালান</string>
     <string name="video">ভিডিও</string>
-    <string name="youtube_canvas_mode_short_clips">ছোট ক্লিপ</string>
-    <string name="youtube_canvas_mode_full_video">সম্পূর্ণ মিউজিক ভিডিও</string>
     <string name="enable_animated_covers">অ্যানিমেটেড কভার</string>
     <string name="canvas_content_order">ক্যানভাসে কনটেন্টের ক্রম</string>
     <string name="canvas_content_order_desc">কোন অ্যানিমেটেড আর্টওয়ার্ক উৎসটি আগে ব্যবহার করা হবে তা বেছে নিন</string>
@@ -444,7 +441,6 @@
     <string name="collection_sort_oldest">পুরনোতম</string>
     <string name="updates_checking">আপডেট খোঁজা হচ্ছে…</string>
     <string name="library_favorite_songs">প্রিয় গান</string>
-    <string name="android_auto_pinned_playlists_desc">গাড়ির হোম স্ক্রিনে প্রথমে দেখাতে সর্বাধিক ছয়টি প্লেলিস্ট বাছুন। এক ট্যাপেই বাজাতে পারবেন। যে ক্রমে বাছবেন সেই ক্রম বজায় থাকবে।</string>
     <string name="hidden_playlists_empty">লাইব্রেরিতে কোনও লুকানো আইটেম নেই</string>
     <string name="settings_home_section_items">%1$dটি আইটেম</string>
     <string name="album_no_songs">এই অ্যালবামে গান নেই</string>
@@ -638,7 +634,6 @@
     <string name="menu_download">ডাউনলোড</string>
     <string name="podcast">পডকাস্ট</string>
     <string name="add_anyway">তবুও যোগ করুন</string>
-    <string name="play_next_desc">কিউয়ের শুরুতে যোগ করুন</string>
     <string name="lyrics_provider_better_lyrics_description">শব্দের সঙ্গে সিঙ্ক করা TTML। পাওয়া গেলে গায়কের ভূমিকা, নেপথ্য কণ্ঠ ও লিপ্যন্তরও থাকে</string>
     <string name="restoring_backup">ব্যাকআপ পুনরুদ্ধার হচ্ছে…\nMetrolist নিজে থেকেই আবার চালু হবে।</string>
     <string name="settings_library_grid_columns">লাইব্রেরির গ্রিডে কলাম সংখ্যা</string>
@@ -1027,7 +1022,6 @@
     <string name="menu_show_lyrics">গানের কথা দেখান</string>
     <string name="upload_failed">আপলোড ব্যর্থ হয়েছে</string>
     <string name="active_lyrics_alignment">গানের চলতি লাইনের অবস্থান</string>
-    <string name="add_to_queue_desc">কিউয়ের শেষে যোগ করুন</string>
     <string name="auto_playlist_cached_title">ক্যাশে রাখা</string>
     <string name="lyrics_editor_redo">আবার করুন</string>
     <string name="update_available">আপডেট এসেছে</string>
@@ -1436,7 +1430,6 @@
     <string name="account_sign_in">সাইন ইন করুন</string>
     <string name="filter_channels">চ্যানেল</string>
     <string name="gradient">গ্রেডিয়েন্ট</string>
-    <string name="settings_canvas_playback_summary">প্লেয়ারের পেছনে ছোট ক্লিপ বা সম্পূর্ণ মিউজিক ভিডিও চালান</string>
     <string name="ai_model_free">বিনামূল্যে</string>
     <string name="disable_animated_artwork_on_mobile_data">মোবাইল ডেটায় অ্যানিমেশন বন্ধ রাখুন</string>
     <string name="playback_error_message">প্লেব্যাকে ত্রুটি: %1$s</string>

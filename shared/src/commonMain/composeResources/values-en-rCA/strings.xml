@@ -34,12 +34,9 @@
     <string name="apple_music_artist_video_quality_description">Choose the maximum resolution for animated artist profile videos</string>
     <string name="youtube_canvas_quality">YouTube canvas quality</string>
     <string name="youtube_canvas_quality_desc">Resolution for YouTube music videos used as canvas backgrounds</string>
-    <string name="youtube_canvas_mode">YouTube canvas playback</string>
     <string name="youtube_video_canvas">YouTube video canvas</string>
     <string name="play_music_videos">Play music videos</string>
     <string name="video">Video</string>
-    <string name="youtube_canvas_mode_short_clips">Short clips</string>
-    <string name="youtube_canvas_mode_full_video">Full music video</string>
     <string name="enable_animated_covers">Animated covers</string>
     <string name="enable_animated_covers_desc">Show animated covers from Spotify and Apple Music when available. Uses more storage and mobile data.</string>
     <string name="canvas_content_order">Canvas content order</string>
@@ -296,7 +293,6 @@
     <string name="settings_player_control_summary">Show this control in the expanded player</string>
     <string name="settings_mini_player_control_summary">Show this control in the mini-player</string>
     <string name="settings_mini_player_progress_summary">Show playback progress around the mini-player's artwork</string>
-    <string name="settings_canvas_playback_summary">Play short clips or the full music video behind the player</string>
     <string name="settings_normalization_summary">Balance volume between songs to avoid large changes</string>
     <string name="settings_loudness_target_summary">Set the target loudness when audio normalization is on</string>
     <string name="settings_stop_on_close_summary">Stop playback when you swipe Metrolist off the Recents screen. On Android TV, playback also pauses when you leave the app.</string>
@@ -377,7 +373,6 @@
     <string name="collection_sort_oldest">Oldest</string>
     <string name="updates_checking">Checking for updates…</string>
     <string name="library_favorite_songs">Favourite songs</string>
-    <string name="android_auto_pinned_playlists_desc">Choose up to six playlists to show first on the car home screen for one-tap playback. Their selection order is preserved.</string>
     <string name="hidden_playlists_empty">No hidden library items</string>
     <string name="settings_home_section_items">Items: %1$d</string>
     <string name="lyrics_text_position_left">Left</string>
@@ -582,7 +577,6 @@
     <string name="menu_download">Download</string>
     <string name="podcast">Podcast</string>
     <string name="add_anyway">Add anyway</string>
-    <string name="play_next_desc">Add to the top of your queue</string>
     <string name="lyrics_provider_better_lyrics_description">Word-synced TTML with singer roles, background vocals, and transliterations when available</string>
     <string name="restoring_backup">Restoring your backup…\nMetrolist will restart automatically.</string>
     <string name="settings_library_grid_columns">Library grid columns</string>
@@ -978,7 +972,6 @@
     <string name="menu_show_lyrics">Show lyrics</string>
     <string name="upload_failed">Upload failed</string>
     <string name="active_lyrics_alignment">Active lyric line alignment</string>
-    <string name="add_to_queue_desc">Add to the bottom of your queue</string>
     <string name="auto_playlist_cached_title">Cached</string>
     <string name="lyrics_editor_redo">Redo</string>
     <string name="update_available">Update available</string>

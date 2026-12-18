@@ -186,12 +186,9 @@
     <string name="apple_music_artist_video_quality_description">Выберыце максімальную раздзяляльнасць для анімаваных відэа ў профілі выканаўцы</string>
     <string name="youtube_canvas_quality">Якасць палатна YouTube</string>
     <string name="youtube_canvas_quality_desc">Раздзяляльнасць музычных відэа YouTube, якія выкарыстоўваюцца як фон палатна</string>
-    <string name="youtube_canvas_mode">Прайграванне палатна YouTube</string>
     <string name="youtube_video_canvas">Відэапалатно YouTube</string>
     <string name="play_music_videos">Прайграваць музычныя відэа</string>
     <string name="video">Відэа</string>
-    <string name="youtube_canvas_mode_short_clips">Кароткія кліпы</string>
-    <string name="youtube_canvas_mode_full_video">Поўнае музычнае відэа</string>
     <string name="enable_animated_covers">Анімаваныя вокладкі</string>
     <string name="canvas_content_order">Парадак змесціва Canvas</string>
     <string name="canvas_content_order_desc">Выберыце, якую крыніцу анімаваных выяў правяраць першай</string>
@@ -461,7 +458,6 @@
     <string name="collection_sort_oldest">Спачатку старэйшыя</string>
     <string name="updates_checking">Праверка наяўнасці абнаўленняў…</string>
     <string name="library_favorite_songs">Абраныя песні</string>
-    <string name="android_auto_pinned_playlists_desc">Выберыце да шасці плэй-лістоў, якія будуць першымі на галоўным экране аўтамабіля. Прайграваць іх можна адным націсканнем. Парадак выбару захаваецца.</string>
     <string name="hidden_playlists_empty">У бібліятэцы няма схаваных элементаў</string>
     <string name="settings_home_section_items">Элементаў: %1$d</string>
     <string name="album_no_songs">У гэтым альбоме няма песень</string>
@@ -647,7 +643,6 @@
     <string name="menu_download">Спампаваць</string>
     <string name="podcast">Падкаст</string>
     <string name="add_anyway">Усё адно дадаць</string>
-    <string name="play_next_desc">Дадаць у пачатак чаргі</string>
     <string name="lyrics_provider_better_lyrics_description">TTML з сінхранізацыяй па словах, партыямі выканаўцаў, бэк-вакалам і транслітарацыяй, калі яны даступныя</string>
     <string name="restoring_backup">Аднаўленне рэзервовай копіі…\nMetrolist перазапусціцца аўтаматычна.</string>
     <string name="settings_library_grid_columns">Слупкі сеткі бібліятэкі</string>
@@ -1026,7 +1021,6 @@
     <string name="menu_show_lyrics">Паказаць тэкст песні</string>
     <string name="upload_failed">Не ўдалося запампаваць</string>
     <string name="active_lyrics_alignment">Выраўноўванне актыўнага радка</string>
-    <string name="add_to_queue_desc">Дадаць у канец чаргі</string>
     <string name="auto_playlist_cached_title">У кэшы</string>
     <string name="lyrics_editor_redo">Паўтарыць дзеянне</string>
     <string name="update_available">Даступна абнаўленне</string>
@@ -1417,7 +1411,6 @@
     <string name="remove_from_device_desc">Выдаліць з прылады</string>
     <string name="account_sign_in">Увайсці</string>
     <string name="filter_channels">Каналы</string>
-    <string name="settings_canvas_playback_summary">Прайграваць кароткія кліпы або поўнае музычнае відэа на фоне прайгравальніка</string>
     <string name="ai_model_free">Бясплатна</string>
     <string name="disable_animated_artwork_on_mobile_data">Адключаць анімаваныя вокладкі пры выкарыстанні мабільных даных</string>
     <string name="playback_error_message">Памылка прайгравання: %1$s</string>

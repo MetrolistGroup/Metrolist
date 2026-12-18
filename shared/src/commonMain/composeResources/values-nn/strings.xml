@@ -201,12 +201,9 @@
     <string name="apple_music_artist_video_quality_description">Vel den høgaste oppløysinga for animerte artistprofilvideoar</string>
     <string name="youtube_canvas_quality">Kvalitet på YouTube-lerret</string>
     <string name="youtube_canvas_quality_desc">Oppløysinga for YouTube-musikkvideoar viste som lerretsbakgrunn</string>
-    <string name="youtube_canvas_mode">YouTube-lerretavspeling</string>
     <string name="youtube_video_canvas">YouTube-videolerret</string>
     <string name="play_music_videos">Spel av musikkvideoar</string>
     <string name="video">Video</string>
-    <string name="youtube_canvas_mode_short_clips">Korte klipp</string>
-    <string name="youtube_canvas_mode_full_video">Heil musikkvideo</string>
     <string name="enable_animated_covers">Animerte omslag</string>
     <string name="canvas_content_order">Rekkjefølgje på Canvas-innhald</string>
     <string name="canvas_content_order_desc">Vel kva kjelde for animert grafikk som skal prøvast først.</string>
@@ -473,7 +470,6 @@
     <string name="collection_sort_oldest">Eldste først</string>
     <string name="updates_checking">Ser etter oppdateringar …</string>
     <string name="library_favorite_songs">Favorittsongar</string>
-    <string name="android_auto_pinned_playlists_desc">Vel opptil seks spelelister som skal visast først på startskjermen i bilen og kunne spelast av med eitt trykk. Dei kjem i den rekkjefølgja du vel dei.</string>
     <string name="hidden_playlists_empty">Ingen gøymde element i biblioteket</string>
     <string name="settings_home_section_items">%1$d element</string>
     <string name="album_no_songs">Ingen songar på dette albumet</string>
@@ -655,7 +651,6 @@
     <string name="follow_agent_positioning_hints">Følg plasseringsforslaga frå agenten</string>
     <string name="menu_download">Last ned</string>
     <string name="podcast">Podkast</string>
-    <string name="play_next_desc">Legg til øvst i køen din</string>
     <string name="lyrics_provider_better_lyrics_description">Ordsynkronisert TTML med vokalistroller, bakgrunnsvokal og translitterering når det er tilgjengeleg</string>
     <string name="restoring_backup">Gjenopprettar tryggleikskopien …\nMetrolist startar automatisk på nytt.</string>
     <string name="settings_library_grid_columns">Kolonnar i bibliotekrutenettet</string>
@@ -1027,7 +1022,6 @@
     <string name="menu_show_lyrics">Vis songtekst</string>
     <string name="upload_failed">Opplastinga mislukkast</string>
     <string name="active_lyrics_alignment">Plassering av aktiv tekstlinje</string>
-    <string name="add_to_queue_desc">Legg til nedst i køen din</string>
     <string name="auto_playlist_cached_title">Mellomlagra</string>
     <string name="lyrics_editor_redo">Gjer om</string>
     <string name="update_available">Oppdatering tilgjengeleg</string>
@@ -1420,7 +1414,6 @@
     <string name="remove_from_device_desc">Fjern frå eininga</string>
     <string name="account_sign_in">Logg inn</string>
     <string name="filter_channels">Kanalar</string>
-    <string name="settings_canvas_playback_summary">Spel korte klipp eller heile musikkvideoen bak spelaren</string>
     <string name="ai_model_free">Gratis</string>
     <string name="disable_animated_artwork_on_mobile_data">Slå av animerte omslag ved bruk av mobildata</string>
     <string name="playback_error_message">Avspelingsfeil: %1$s</string>

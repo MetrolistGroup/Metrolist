@@ -416,7 +416,6 @@
         <item quantity="other">%1$d artistes bloquejats</item>
     </plurals>
     <string name="android_auto_pinned_playlists">Llistes fixades per conduir</string>
-    <string name="android_auto_pinned_playlists_desc">Tria fins a sis llistes de reproducció perquè apareguin primer a la pantalla d’inici del cotxe i poder reproduir-les amb un sol toc. Es conserva l’ordre de selecció.</string>
     <string name="android_auto_pinned_playlists_count">Fixades: %1$d de %2$d</string>
     <string name="android_auto_choose_pinned_playlists">Tria llistes de reproducció per conduir</string>
     <string name="android_auto_pinned_playlist_mode">Reproducció de la llista de reproducció</string>
@@ -1092,8 +1091,6 @@
     <string name="lyrics_romanization_syllable_description">Mostra la romanització sota cada paraula en lletres sincronitzades per paraula (estil Apple Music)</string>
     <string name="username">Nom d’usuari</string>
     <string name="password">Contrasenya</string>
-    <string name="play_next_desc">Afegeix al capdamunt de la teva cua</string>
-    <string name="add_to_queue_desc">Afegeix al final de la teva cua</string>
     <string name="download_desc">Fes que estigui disponible per a la reproducció sense connexió</string>
     <string name="refetch_desc">Obtén les metadades més recents de YouTube Music</string>
     <string name="cache_size_warning_title">Vols reduir el límit de la memòria cau?</string>
@@ -1792,11 +1789,8 @@
     <string name="animated_cover_resolution_desc">Els clips amb una sola resolució utilitzen la resolució original</string>
     <string name="youtube_canvas_quality">Qualitat de Canvas de YouTube</string>
     <string name="youtube_canvas_quality_desc">Resolució dels vídeos musicals de YouTube que es mostren com a fons de Canvas</string>
-    <string name="youtube_canvas_mode">Reproducció de Canvas de YouTube</string>
     <string name="youtube_video_canvas">Canvas de vídeo de YouTube</string>
     <string name="play_music_videos">Reprodueix vídeos musicals</string>
-    <string name="youtube_canvas_mode_short_clips">Clips curts</string>
-    <string name="youtube_canvas_mode_full_video">Vídeo musical complet</string>
     <string name="canvas_content_order">Ordre de les fonts de contingut de Canvas</string>
     <string name="canvas_content_order_desc">Tria quina font de portades animades ha de provar primer l’aplicació</string>
     <string name="canvas_source_youtube_music_video">Vídeo musical de YouTube</string>
@@ -2178,7 +2172,6 @@
     <string name="settings_player_control_summary">Mostra aquest control al reproductor ampliat</string>
     <string name="settings_mini_player_control_summary">Mostra aquest control al minireproductor</string>
     <string name="settings_mini_player_progress_summary">Mostra el progrés de reproducció al voltant de la imatge del minireproductor</string>
-    <string name="settings_canvas_playback_summary">Reprodueix fragments curts o el vídeo musical sencer darrere del reproductor</string>
     <string name="settings_normalization_summary">Equilibra el volum entre cançons per evitar grans canvis</string>
     <string name="settings_loudness_target_summary">Estableix la sonoritat objectiu quan la normalització d’àudio està activada</string>
     <string name="settings_stop_on_close_summary">Atura la reproducció quan fas lliscar Metrolist per treure’l de les aplicacions recents. A Android TV, la reproducció també es posa en pausa quan surts de l’aplicació.</string>

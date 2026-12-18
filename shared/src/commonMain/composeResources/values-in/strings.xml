@@ -1089,11 +1089,8 @@
     <string name="apple_music_artist_video_quality_description">Pilih resolusi maksimum untuk video profil artis animasi</string>
     <string name="youtube_canvas_quality">Kualitas kanvas YouTube</string>
     <string name="youtube_canvas_quality_desc">Resolusi video musik YouTube yang digunakan sebagai latar kanvas</string>
-    <string name="youtube_canvas_mode">Pemutaran kanvas YouTube</string>
     <string name="youtube_video_canvas">Kanvas video YouTube</string>
     <string name="play_music_videos">Putar video musik</string>
-    <string name="youtube_canvas_mode_short_clips">Klip pendek</string>
-    <string name="youtube_canvas_mode_full_video">Video musik lengkap</string>
     <string name="canvas_content_order">Urutan konten kanvas</string>
     <string name="canvas_content_order_desc">Pilih sumber artwork animasi mana yang aplikasi coba terlebih dahulu</string>
     <string name="logout">Keluar</string>
@@ -1407,7 +1404,6 @@
     <string name="lyrics_respect_agent_positioning_desc">Gunakan peran penyanyi untuk menyelaraskan baris lirik, termasuk vokal latar</string>
     <string name="lyrics_behavior">Perilaku lirik</string>
     <string name="android_auto_pinned_playlists">Playlist berkendara yang disematkan</string>
-    <string name="android_auto_pinned_playlists_desc">Pilih hingga enam playlist untuk ditampilkan pertama kali di layar beranda mobil untuk pemutaran satu ketuk. Urutan pilihannya dipertahankan.</string>
     <string name="android_auto_choose_pinned_playlists">Pilih playlist berkendara</string>
     <string name="android_auto_pinned_playlist_mode_desc">Pilih cara playlist berkendara yang disematkan dimulai</string>
     <string name="voice_search_setting_desc">Gunakan tombol mikrofon untuk mencari dengan suara. Tahan item navigasi Pencarian untuk mengenali musik yang sedang terdengar di sekitar.</string>
@@ -1774,7 +1770,6 @@
     <string name="ai_translation_model">Model terjemahan</string>
     <string name="ai_target_language">Bahasa sasaran</string>
     <string name="ai_deepl_formality">Formalitas</string>
-    <string name="add_to_queue_desc">Tambahkan ke bagian bawah antrean Anda</string>
     <string name="recognition_match_found">Kecocokan ditemukan</string>
     <string name="recognition_listening_hint">Tahan ponsel Anda di dekat musik</string>
     <string name="no_recognized_songs_hint">Lagu yang Anda identifikasi akan muncul di sini.</string>
@@ -1998,7 +1993,6 @@
     <string name="cast_playback_failed">Perangkat Cast gagal menjalankan tindakan pemutaran tersebut.</string>
     <string name="lyrics_romanization_syllable_description">Tampilkan romanisasi di bawah setiap kata dalam lirik yang disinkronkan per kata (gaya Apple Music)</string>
     <string name="username">Nama pengguna</string>
-    <string name="play_next_desc">Tambahkan ke bagian atas antrean Anda</string>
     <string name="refetch_desc">Ambil metadata terbaru dari YouTube Music</string>
     <string name="cache_size_warning_title">Kurangi batas cache?</string>
     <string name="cache_size_warning_message">Batas cache baru lebih kecil dari penggunaan saat ini (%1$s). Aplikasi mungkin menghapus beberapa file dari %2$s agar sesuai dengan batas baru. Lanjutkan?</string>
@@ -2350,7 +2344,6 @@
     <string name="settings_player_control_summary">Tampilkan kontrol ini di pemutar yang diperluas</string>
     <string name="settings_mini_player_control_summary">Tampilkan kontrol ini di pemutar mini</string>
     <string name="settings_mini_player_progress_summary">Tampilkan kemajuan pemutaran di sekeliling sampul pemutar mini</string>
-    <string name="settings_canvas_playback_summary">Putar klip pendek atau seluruh video musik di belakang pemutar</string>
     <string name="settings_normalization_summary">Seimbangkan volume antar lagu agar tidak berbeda jauh</string>
     <string name="settings_loudness_target_summary">Atur target kelantangan saat normalisasi audio aktif</string>
     <string name="settings_stop_on_close_summary">Hentikan pemutaran saat Metrolist digeser keluar dari aplikasi terbaru. Di Android TV, pemutaran juga dijeda saat Anda keluar dari aplikasi.</string>

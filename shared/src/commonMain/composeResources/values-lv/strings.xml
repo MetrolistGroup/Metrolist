@@ -31,12 +31,9 @@
     <string name="apple_music_artist_video_quality_description">Izvēlēties maksimālo izšķirtspēju animētajiem izpildītāju profila videoklipiem</string>
     <string name="youtube_canvas_quality">YouTube kanvas kvalitāte</string>
     <string name="youtube_canvas_quality_desc">Kanvas fonā rādīto YouTube mūzikas videoklipu izšķirtspēja</string>
-    <string name="youtube_canvas_mode">YouTube kanvas atskaņošana</string>
     <string name="youtube_video_canvas">YouTube video kanva</string>
     <string name="play_music_videos">Atskaņot mūzikas videoklipus</string>
     <string name="video">Video</string>
-    <string name="youtube_canvas_mode_short_clips">Īsi klipi</string>
-    <string name="youtube_canvas_mode_full_video">Pilns mūzikas video</string>
     <string name="enable_animated_covers">Iespējot animētus vākus</string>
     <string name="canvas_content_order">Kanvas satura secība</string>
     <string name="canvas_content_order_desc">Izvēlies, kuru animēto attēlu avotu izmēģināt vispirms</string>
@@ -315,7 +312,6 @@
     <string name="collection_sort_oldest">Vecākie</string>
     <string name="updates_checking">Meklē atjauninājumus…</string>
     <string name="library_favorite_songs">Izlases dziesmas</string>
-    <string name="android_auto_pinned_playlists_desc">Izvēlies līdz sešiem sarakstiem, ko automašīnas sākumekrānā rādīt pirmos un atskaņot ar vienu pieskārienu. Tie būs redzami atlases secībā.</string>
     <string name="hidden_playlists_empty">Bibliotēkā nav paslēptu vienumu</string>
     <string name="settings_home_section_items">Vienumu skaits: %1$d</string>
     <string name="lyrics_text_position_left">Pa kreisi</string>
@@ -528,7 +524,6 @@
     <string name="menu_download">Lejupielādēt</string>
     <string name="podcast">Aplāde</string>
     <string name="add_anyway">Tomēr pievienot</string>
-    <string name="play_next_desc">Pievienot rindas sākumā</string>
     <string name="lyrics_provider_better_lyrics_description">Pa vārdiem sinhronizēts TTML ar dziedātāju lomām, fona vokālu un transliterāciju, ja šie dati pieejami</string>
     <string name="restoring_backup">Atjauno datus no dublējuma…\nMetrolist automātiski restartēsies.</string>
     <string name="settings_library_grid_columns">Bibliotēkas režģa kolonnas</string>
@@ -938,7 +933,6 @@
     <string name="menu_show_lyrics">Rādīt dziesmas vārdus</string>
     <string name="upload_failed">Augšupielāde neizdevās</string>
     <string name="active_lyrics_alignment">Aktīvās rindiņas līdzinājums</string>
-    <string name="add_to_queue_desc">Pievienot rindas beigās</string>
     <string name="auto_playlist_cached_title">Kešatmiņā</string>
     <string name="lyrics_editor_redo">Atcelt atsaukšanu</string>
     <string name="update_available">Pieejams atjauninājums</string>
@@ -1361,7 +1355,6 @@
     <string name="filter_channels">Kanāli</string>
     <string name="action_download">Lejupielādēt</string>
     <string name="gradient">Krāsu pāreja</string>
-    <string name="settings_canvas_playback_summary">Atskaņot īsus klipus vai pilnu mūzikas videoklipu atskaņotāja fonā</string>
     <string name="ai_model_free">Bez maksas</string>
     <string name="disable_animated_artwork_on_mobile_data">Atspējot animētos attēlus, izmantojot mobilos datus</string>
     <string name="playback_error_message">Atskaņošanas kļūda: %1$s</string>

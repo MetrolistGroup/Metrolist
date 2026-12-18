@@ -422,7 +422,6 @@
         <item quantity="other">%1$d artistas bloqueados</item>
     </plurals>
     <string name="android_auto_pinned_playlists">Listas de reprodução para dirigir fixadas</string>
-    <string name="android_auto_pinned_playlists_desc">Escolha até seis playlists para exibir primeiro na tela inicial do carro e reproduzir com um toque. A ordem de seleção é mantida.</string>
     <string name="android_auto_pinned_playlists_count">Fixadas: %1$d de %2$d</string>
     <string name="android_auto_choose_pinned_playlists">Escolher as listas de reprodução para dirigir</string>
     <string name="android_auto_pinned_playlist_mode">Reprodução de playlist</string>
@@ -1099,8 +1098,6 @@
     <string name="lyrics_romanization_syllable_description">Mostrar a romanização abaixo de cada palavra nas letras sincronizadas por palavra (estilo Apple Music)</string>
     <string name="username">Nome de usuário</string>
     <string name="password">Senha</string>
-    <string name="play_next_desc">Adicionar ao início da fila</string>
-    <string name="add_to_queue_desc">Adicionar ao fim da fila</string>
     <string name="download_desc">Disponibilizar para reprodução offline</string>
     <string name="refetch_desc">Obter os metadados mais recentes do YouTube Music</string>
     <string name="cache_size_warning_title">Reduzir o limite de cache?</string>
@@ -1492,11 +1489,8 @@
     <string name="apple_music_artist_images_description">Usa imagens de perfil do Apple Music em alta resolução nas páginas de artistas</string>
     <string name="youtube_canvas_quality">Qualidade do fundo do YouTube</string>
     <string name="youtube_canvas_quality_desc">Resolução dos vídeos musicais do YouTube exibidos como fundos do Canvas</string>
-    <string name="youtube_canvas_mode">Reprodução do canvas do YouTube</string>
     <string name="youtube_video_canvas">Canvas de vídeo do YouTube</string>
     <string name="play_music_videos">Reproduzir videoclipes</string>
-    <string name="youtube_canvas_mode_short_clips">Clipes curtos</string>
-    <string name="youtube_canvas_mode_full_video">Videoclipe completo</string>
     <string name="canvas_content_order">Ordem do conteúdo do Canvas</string>
     <string name="canvas_content_order_desc">Escolha qual fonte de arte animada é testada primeiro</string>
     <string name="canvas_source_youtube_music_video">Videoclipe do YouTube</string>
@@ -2241,7 +2235,6 @@
     <string name="settings_player_control_summary">Mostre este controle no reprodutor expandido</string>
     <string name="settings_mini_player_control_summary">Mostre este controle no minirreprodutor</string>
     <string name="settings_mini_player_progress_summary">Mostre o progresso da reprodução ao redor da capa do minirreprodutor</string>
-    <string name="settings_canvas_playback_summary">Reproduza clipes curtos ou o videoclipe inteiro atrás do reprodutor</string>
     <string name="settings_normalization_summary">Equilibre o volume entre as músicas para evitar grandes mudanças</string>
     <string name="settings_loudness_target_summary">Defina o volume desejado quando a normalização de áudio estiver ativada</string>
     <string name="settings_stop_on_close_summary">Pare a reprodução quando o Metrolist for removido dos aplicativos recentes. No Android TV, a reprodução também é pausada ao sair do aplicativo.</string>

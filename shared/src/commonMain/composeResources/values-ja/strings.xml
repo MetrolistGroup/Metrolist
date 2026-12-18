@@ -193,12 +193,9 @@
     <string name="apple_music_artist_video_quality_description">アニメーションプロフィール動画の最大解像度を選択します</string>
     <string name="youtube_canvas_quality">YouTube Canvasの画質</string>
     <string name="youtube_canvas_quality_desc">Canvasの背景に表示するYouTubeミュージックビデオの解像度</string>
-    <string name="youtube_canvas_mode">YouTube Canvasの再生方法</string>
     <string name="youtube_video_canvas">YouTube 動画キャンバス</string>
     <string name="play_music_videos">ミュージックビデオを再生</string>
     <string name="video">動画</string>
-    <string name="youtube_canvas_mode_short_clips">短いクリップ</string>
-    <string name="youtube_canvas_mode_full_video">ミュージックビデオ全編</string>
     <string name="enable_animated_covers">アニメーションカバーを有効にする</string>
     <string name="enable_animated_covers_desc">利用可能な場合、SpotifyとApple Musicのアニメーションカバーを表示します。ストレージとモバイルデータの使用量が増えます。</string>
     <string name="canvas_content_order">Canvasコンテンツの順序</string>
@@ -463,7 +460,6 @@
     <string name="settings_player_control_summary">展開したプレーヤーにこの操作部品を表示</string>
     <string name="settings_mini_player_control_summary">ミニプレーヤーにこの操作部品を表示</string>
     <string name="settings_mini_player_progress_summary">ミニプレーヤーのカバーの周囲に再生の進行状況を表示</string>
-    <string name="settings_canvas_playback_summary">プレーヤーの背景で短いクリップまたは音楽動画全体を再生</string>
     <string name="settings_normalization_summary">曲ごとの音量をそろえて大きな音量差を抑制</string>
     <string name="settings_loudness_target_summary">音量の正規化が有効なときの目標音量を設定</string>
     <string name="settings_stop_on_close_summary">最近使ったアプリからMetrolistをスワイプして削除すると再生を停止します。Android TVではアプリを離れたときにも再生を一時停止します。</string>
@@ -636,7 +632,6 @@
     <string name="collection_sort_oldest">古い順</string>
     <string name="updates_checking">アップデートを確認中…</string>
     <string name="library_favorite_songs">お気に入りの曲</string>
-    <string name="android_auto_pinned_playlists_desc">車のホーム画面の先頭に表示し、ワンタップで再生できるプレイリストを6件まで選べます。選択した順に表示されます。</string>
     <string name="hidden_playlists_empty">非表示のライブラリ項目はありません</string>
     <string name="settings_home_section_items">%1$d件</string>
     <string name="album_no_songs">このアルバムには曲がありません</string>
@@ -2277,7 +2272,6 @@
     <string name="discord_activity_playing">プレイ中</string>
     <string name="no_match_found">一致する曲が見つかりませんでした</string>
     <string name="integrations">連携機能</string>
-    <string name="play_next_desc">キューの先頭に追加</string>
     <string name="ai_provider">プロバイダ</string>
     <string name="play_pause">再生/一時停止</string>
     <string name="album_art">アルバムアート</string>
@@ -2311,7 +2305,6 @@
     <string name="yeah">はい！</string>
     <string name="crossfade_gapless_desc">曲間に空白がないアルバムではクロスフェードしません</string>
     <string name="upload_failed">アップロードに失敗しました</string>
-    <string name="add_to_queue_desc">キューの末尾に追加</string>
     <string name="player_background_style">背景</string>
     <string name="background_color">背景色</string>
     <string name="create_room">ルームを作成</string>

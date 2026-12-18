@@ -225,11 +225,8 @@
     <string name="apple_music_artist_video_quality_description">بەرزترین وردی بۆ ڤیدیۆی جووڵاوی پرۆفایلی هونەرمەندان هەڵبژێرە</string>
     <string name="youtube_canvas_quality">کوالێتیی Canvasی YouTube</string>
     <string name="youtube_canvas_quality_desc">وردیی ڤیدیۆکلیپەکانی YouTube کە وەک پاشبنەمای Canvas بەکاردێن</string>
-    <string name="youtube_canvas_mode">پەخشی Canvasی YouTube</string>
     <string name="youtube_video_canvas">ڤیدیۆی YouTube وەک Canvas</string>
     <string name="play_music_videos">ڤیدیۆکلیپ پەخش بکە</string>
-    <string name="youtube_canvas_mode_short_clips">کلیپی کورت</string>
-    <string name="youtube_canvas_mode_full_video">ڤیدیۆکلیپی تەواو</string>
     <string name="player_canvas_desc">کاتێک بەردەستن ڤیدیۆکانی Canvasی Spotify و YouTube لە پشت پەخشکەرە فراوانکراوەکە پەخش بکە. بیرگە و داتای مۆبایلی زیاتر بەکاردێت.</string>
     <string name="enable_animated_covers">بەرگە جووڵاوەکان</string>
     <string name="disable_animated_artwork_on_mobile_data">لەسەر داتای مۆبایل وێنەی جووڵاو ناچالاک بکە</string>
@@ -533,7 +530,6 @@
     <string name="blocked_artists_empty">هیچ هونەرمەندێک گەمارۆ نەدراوە</string>
     <string name="blocked_artists_empty_desc">لە منیوی پەخشکەر هونەرمەندێک گەمارۆ بدە بۆ ئەوەی لە پەخش و پێشنیارەکاندا دەرنەکەوێت</string>
     <string name="android_auto_pinned_playlists">لیستە جێگیرکراوەکانی پەخش بۆ شۆفێری</string>
-    <string name="android_auto_pinned_playlists_desc">تا شەش لیستی پەخش هەڵبژێرە بۆ ئەوەی لە سەرەتای شاشەی سەرەکیی ئۆتۆمبێل دەربکەون و بە یەک لێدان پەخش بکرێن. ڕیزی هەڵبژاردنیان دەپارێزرێت.</string>
     <string name="android_auto_pinned_playlists_count">جێگیرکراو: %1$d لە %2$d</string>
     <string name="android_auto_choose_pinned_playlists">لیستەکانی پەخش بۆ شۆفێری هەڵبژێرە</string>
     <string name="android_auto_pinned_playlist_mode">پەخشکردنی لیستی پەخش</string>
@@ -1330,8 +1326,6 @@
     <string name="lyrics_romanization_syllable_description">لە دەقی گۆرانیی کاتبەندیکراوی وشە بە وشەدا لاتیننووسی لە ژێر هەر وشەیەک پیشان بدە (شێوازی Apple Music)</string>
     <string name="username">ناوی بەکارهێنەر</string>
     <string name="password">وشەی نهێنی</string>
-    <string name="play_next_desc">بیخەرە سەرەتای ڕیزەکەت</string>
-    <string name="add_to_queue_desc">بیخەرە کۆتایی ڕیزەکەت</string>
     <string name="download_desc">بۆ پەخشی ئۆفلاین بەردەستی بکە</string>
     <string name="refetch_desc">نوێترین زانیاریی وەسفی لە YouTube Music بهێنە</string>
     <string name="cache_size_warning_title">سنووری کاش کەم بکەیتەوە؟</string>
@@ -2518,7 +2512,6 @@
     <string name="settings_player_control_summary">ئەم کۆنترۆڵە لە پەخشکەری فراوانکراو پیشان بدە</string>
     <string name="settings_mini_player_control_summary">ئەم کۆنترۆڵە لە پەخشکەری بچووک پیشان بدە</string>
     <string name="settings_mini_player_progress_summary">پێشکەوتنی پەخش بە دەوری وێنەی پەخشکەری بچووک پیشان بدە</string>
-    <string name="settings_canvas_playback_summary">کلیپی کورت یان ڤیدیۆکلیپی تەواو لە پشت پەخشکەر پەخش بکە</string>
     <string name="settings_normalization_summary">ئاستی دەنگی گۆرانییەکان هاوسەنگ بکە تا جیاوازیی زۆر نەبێت</string>
     <string name="settings_loudness_target_summary">کاتێک یەکسانکردنی ئاستی دەنگ چالاکە، بەرزیی دەنگی ئامانج دیاری بکە</string>
     <string name="settings_stop_on_close_summary">کاتێک بە ڕاکێشانی پەنجە Metrolist لە بەرنامەکانی ئەم دواییە لادەبەیت، پەخش بوەستێنە. لە Android TV کاتێک بەرنامەکە بەجێ دەهێڵیت پەخشیش ڕادەگیرێت.</string>

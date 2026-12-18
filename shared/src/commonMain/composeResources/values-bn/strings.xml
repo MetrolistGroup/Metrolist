@@ -245,12 +245,9 @@
     <string name="apple_music_artist_video_quality_description">অ্যানিমেটেড আর্টিস্ট প্রোফাইল ভিডিওর জন্য সর্বোচ্চ রেজোলিউশন বেছে নিন</string>
     <string name="youtube_canvas_quality">YouTube ক্যানভাসের মান</string>
     <string name="youtube_canvas_quality_desc">ক্যানভাস ব্যাকগ্রাউন্ডে দেখানো YouTube মিউজিক ভিডিওর রেজোলিউশন</string>
-    <string name="youtube_canvas_mode">YouTube ক্যানভাস প্লেব্যাক</string>
     <string name="youtube_video_canvas">YouTube ভিডিও ক্যানভাস</string>
     <string name="play_music_videos">মিউজিক ভিডিও চালান</string>
     <string name="video">ভিডিও</string>
-    <string name="youtube_canvas_mode_short_clips">ছোট ক্লিপ</string>
-    <string name="youtube_canvas_mode_full_video">সম্পূর্ণ মিউজিক ভিডিও</string>
     <string name="enable_animated_covers">অ্যানিমেটেড কভার</string>
     <string name="canvas_content_order">ক্যানভাসে কনটেন্টের ক্রম</string>
     <string name="canvas_content_order_desc">কোন অ্যানিমেটেড আর্টওয়ার্ক উৎসটি আগে ব্যবহার করা হবে তা বেছে নিন</string>
@@ -523,7 +520,6 @@
     <string name="collection_sort_oldest">পুরনোতম</string>
     <string name="updates_checking">আপডেট খোঁজা হচ্ছে…</string>
     <string name="library_favorite_songs">প্রিয় গান</string>
-    <string name="android_auto_pinned_playlists_desc">গাড়ির হোম স্ক্রিনে প্রথমে দেখাতে সর্বাধিক ছয়টি প্লেলিস্ট বাছুন। এক ট্যাপেই বাজাতে পারবেন। যে ক্রমে বাছবেন সেই ক্রম বজায় থাকবে।</string>
     <string name="hidden_playlists_empty">লাইব্রেরিতে কোনো লুকানো আইটেম নেই</string>
     <string name="settings_home_section_items">%1$dটি আইটেম</string>
     <string name="album_no_songs">এই অ্যালবামে গান নেই</string>
@@ -1383,7 +1379,6 @@
     <string name="spotify_login_open">সাইন ইন পাতা খোলা আছে</string>
     <string name="remove_from_device_desc">ডিভাইস থেকে সরান</string>
     <string name="account_sign_in">সাইন ইন করুন</string>
-    <string name="settings_canvas_playback_summary">প্লেয়ারের পেছনে ছোট ক্লিপ বা সম্পূর্ণ মিউজিক ভিডিও চালান</string>
     <string name="ai_model_free">বিনামূল্যে</string>
     <string name="disable_animated_artwork_on_mobile_data">মোবাইল ডেটায় অ্যানিমেশন বন্ধ রাখুন</string>
     <string name="playback_error_message">প্লেব্যাকে ত্রুটি: %1$s</string>
@@ -2198,7 +2193,6 @@
     <string name="lyrics_romanize_title">রোমানীকরণ</string>
     <string name="no_match_found">কিছুই মেলেনি</string>
     <string name="integrations">অন্যান্য পরিষেবার সংযোগ</string>
-    <string name="play_next_desc">কিউয়ের শুরুতে যোগ করুন</string>
     <string name="ai_provider">পরিষেবাদাতা</string>
     <string name="play_pause">বাজান/থামান</string>
     <string name="album_art">অ্যালবামের ছবি</string>
@@ -2240,7 +2234,6 @@
     <string name="yeah">হ্যাঁ!</string>
     <string name="crossfade_gapless_desc">অ্যালবামে গানের মাঝে বিরতি না থাকলে ক্রসফেড করবেন না</string>
     <string name="upload_failed">আপলোড ব্যর্থ হয়েছে</string>
-    <string name="add_to_queue_desc">কিউয়ের শেষে যোগ করুন</string>
     <string name="description">বিবরণ</string>
     <string name="player_background_style">পটভূমি</string>
     <string name="background_color">পটভূমির রং</string>

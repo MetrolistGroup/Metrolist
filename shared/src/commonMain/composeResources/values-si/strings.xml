@@ -31,12 +31,9 @@
     <string name="apple_music_artist_video_quality_description">සජීවිකරණ කලාකරුවන්ගේ පැතිකඩ වීඩියෝ සඳහා උපරිම විභේදනය තෝරන්න</string>
     <string name="youtube_canvas_quality">YouTube කැන්වස් ගුණත්වය</string>
     <string name="youtube_canvas_quality_desc">කැන්වස් පසුබිම් ලෙස පෙන්වන YouTube සංගීත වීඩියෝවල විභේදනය</string>
-    <string name="youtube_canvas_mode">YouTube කැන්වස් වාදනය</string>
     <string name="youtube_video_canvas">YouTube වීඩියෝ කැන්වස්</string>
     <string name="play_music_videos">සංගීත වීඩියෝ වාදනය කරන්න</string>
     <string name="video">වීඩියෝ</string>
-    <string name="youtube_canvas_mode_short_clips">කෙටි ක්ලිප්</string>
-    <string name="youtube_canvas_mode_full_video">සම්පූර්ණ සංගීත වීඩියෝව</string>
     <string name="enable_animated_covers">සජීවිකරණ ආවරණ සබල කරන්න</string>
     <string name="canvas_content_order">කැන්වස් අන්තර්ගත අනුපිළිවෙළ</string>
     <string name="canvas_content_order_desc">පළමුව උත්සාහ කරන්නේ කුමන සජීවිකරණ කලා කෘති මූලාශ්‍රයද යන්න තෝරන්න</string>
@@ -314,7 +311,6 @@
     <string name="collection_sort_oldest">පැරණිම</string>
     <string name="updates_checking">යාවත්කාලීන කිරීම් තිබේදැයි බලමින්…</string>
     <string name="library_favorite_songs">ප්‍රියතම ගීත</string>
-    <string name="android_auto_pinned_playlists_desc">එක් තට්ටු කිරීමකින් වාදනය කිරීමට මෝටර් රථයේ මුල් තිරයේ මුලින්ම පෙන්වන ධාවන ලැයිස්තු හයක් දක්වා තෝරන්න. ඒවා තේරූ පිළිවෙළට තබා ගැනේ.</string>
     <string name="hidden_playlists_empty">පුස්තකාලයේ සැඟවූ අයිතම නැත</string>
     <string name="settings_home_section_items">අයිතම %1$dක්</string>
     <string name="lyrics_text_position_left">වම</string>
@@ -527,7 +523,6 @@
     <string name="menu_download">බාගන්න</string>
     <string name="podcast">පොඩ්කාස්ට්</string>
     <string name="add_anyway">කෙසේ වුවත් එක් කරන්න</string>
-    <string name="play_next_desc">ඔබේ පෝලිමේ මුලට එක් කරන්න</string>
     <string name="lyrics_provider_better_lyrics_description">වචනයෙන් වචනය සමමුහුර්ත කළ TTML. තිබේ නම් ගායක භූමිකා, පසුබිම් ගායනා සහ අක්ෂර පරිවර්තන ද ඇතුළත් වේ</string>
     <string name="restoring_backup">ඔබේ උපස්ථය ප්‍රතිසාධනය කරමින්…\nMetrolist ස්වයංක්‍රීයව නැවත ආරම්භ වේ.</string>
     <string name="settings_library_grid_columns">පුස්තකාල ජාලකයේ තීරු</string>
@@ -937,7 +932,6 @@
     <string name="menu_show_lyrics">ගී පද පෙන්වන්න</string>
     <string name="upload_failed">උඩුගත කිරීම අසාර්ථකයි</string>
     <string name="active_lyrics_alignment">සක්‍රිය ගී පද පේළියේ පෙළගැස්ම</string>
-    <string name="add_to_queue_desc">ඔබේ පෝලිමේ අගට එක් කරන්න</string>
     <string name="auto_playlist_cached_title">හැඹිලිගත</string>
     <string name="lyrics_editor_redo">යළි කරන්න</string>
     <string name="update_available">යාවත්කාලීනයක් තිබේ</string>
@@ -1360,7 +1354,6 @@
     <string name="filter_channels">නාලිකා</string>
     <string name="action_download">බාගන්න</string>
     <string name="gradient">වර්ණ සංක්‍රමණය</string>
-    <string name="settings_canvas_playback_summary">වාදකය පිටුපස කෙටි ක්ලිප් හෝ සම්පූර්ණ සංගීත වීඩියෝව වාදනය කරන්න</string>
     <string name="ai_model_free">නොමිලේ</string>
     <string name="disable_animated_artwork_on_mobile_data">ජංගම දත්ත මත සජීවිකරණ රූප අක්‍රිය කරන්න</string>
     <string name="playback_error_message">වාදන දෝෂයක්: %1$s</string>

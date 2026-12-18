@@ -420,7 +420,6 @@
         <item quantity="other">%1$d artistas bloqueados</item>
     </plurals>
     <string name="android_auto_pinned_playlists">Listas de reproducción fijadas para conducir</string>
-    <string name="android_auto_pinned_playlists_desc">Selecciona hasta seis listas de reproducción para mostrar primero en la pantalla de inicio del vehículo para reproducción con un solo toque. El orden de selección se conserva.</string>
     <string name="android_auto_pinned_playlists_count">Fijadas: %1$d de %2$d</string>
     <string name="android_auto_choose_pinned_playlists">Seleccionar listas de reproducción para conducir</string>
     <string name="android_auto_pinned_playlist_mode">Reproducción de listas</string>
@@ -713,7 +712,7 @@
     <string name="hidden_item_type_other">Otro</string>
     <string name="history_also_delete_from_youtube">Eliminar también de YouTube</string>
     <string name="history_delete_item_title">¿Eliminar elemento del historial?</string>
-    <string name="history_deleting_message">Se está eliminando el registro del historial.</string>
+    <string name="history_deleting_message">Se está eliminando el registro del historial…</string>
     <string name="history_deleting_title">Eliminando elemento del historial</string>
     <string name="history_empty">Sin historial de reproducción</string>
     <string name="history_just_now">justo ahora</string>
@@ -1104,8 +1103,6 @@
     <string name="lyrics_romanization_syllable_description">Mostrar la romanización directamente bajo cada palabra en letras sincronizadas por palabra (estilo Apple Music)</string>
     <string name="username">Nombre de usuario</string>
     <string name="password">Contraseña</string>
-    <string name="play_next_desc">Agregar al inicio de tu fila</string>
-    <string name="add_to_queue_desc">Agregar al final de tu fila</string>
     <string name="download_desc">Disponible para reproducción sin conexión</string>
     <string name="refetch_desc">Obtener los últimos metadatos de YouTube Music</string>
     <string name="cache_size_warning_title">¿Reducir el límite de caché?</string>
@@ -1812,11 +1809,8 @@
     <string name="animated_cover_resolution_desc">Los clips de resolución única utilizan su resolución original</string>
     <string name="youtube_canvas_quality">Calidad del video de YouTube utilizado como fondo</string>
     <string name="youtube_canvas_quality_desc">Resolución utilizada para los videos musicales de YouTube mostrados como fondos</string>
-    <string name="youtube_canvas_mode">Reproducción del video de YouTube utilizado como fondo</string>
     <string name="youtube_video_canvas">Canvas de video de YouTube</string>
     <string name="play_music_videos">Reproducir videos musicales</string>
-    <string name="youtube_canvas_mode_short_clips">Clips cortos</string>
-    <string name="youtube_canvas_mode_full_video">Video musical completo</string>
     <string name="canvas_content_order">Orden de contenido de Canvas</string>
     <string name="canvas_content_order_desc">Selecciona qué fuente de arte animado se intenta primero</string>
     <string name="canvas_source_youtube_music_video">Video musical de YouTube</string>
@@ -2106,7 +2100,6 @@
     <string name="settings_player_control_summary">Muestra este control en el reproductor expandido</string>
     <string name="settings_mini_player_control_summary">Muestra este control en el minirreproductor</string>
     <string name="settings_mini_player_progress_summary">Muestra el progreso de reproducción alrededor de la imagen del minirreproductor</string>
-    <string name="settings_canvas_playback_summary">Reproduce clips cortos o el video musical completo detrás del reproductor</string>
     <string name="settings_normalization_summary">Equilibra el volumen entre canciones para evitar grandes cambios</string>
     <string name="settings_loudness_target_summary">Establece la sonoridad objetivo cuando la normalización de audio esté activada</string>
     <string name="settings_stop_on_close_summary">Detener la reproducción al deslizar Metrolist para quitarla de las aplicaciones recientes. En Android TV, la reproducción también se pausa al salir de la aplicación.</string>
@@ -2939,4 +2932,10 @@
     <string name="car_lights_send_now">Enviar colores ahora</string>
     <string name="car_lights_send_now_description">Enviar los colores del tema actual de nuevo</string>
     <string name="linux_audio_legacy_fallback">Metrolist utiliza PipeWire para el audio en Linux. PipeWire no está disponible, por lo que la reproducción se realiza a través de la salida de audio tradicional. Los usuarios de PulseAudio pueden seguir escuchando o cambiar a PipeWire.</string>
+    <string name="android_auto_pinned_playlists_order">Las listas de reproducción aparecen en la pantalla del coche en el orden en que se pinean.</string>
+    <string name="skip_soundproof_artists">Saltar música IA con SoundProof</string>
+    <string name="skip_soundproof_artists_desc">Descargar la lista SoundProof de GitHub diariamente. Metrolist comprueba nombres de artistas en este dispositivo y puede saltar artistas que comparten un nombre. Datos de NuclearBlox (ODbL 1.0) y Soul0verAI por xoundbyte (CC BY 4.0).</string>
+    <string name="recognition_resolving_youtube">Encontrando en Youtube Music…</string>
+    <string name="recognition_not_on_youtube">No se encontraron coincidencias en YouTube Music</string>
+    <string name="search_in_app">Buscar en Metrolist</string>
 </resources>

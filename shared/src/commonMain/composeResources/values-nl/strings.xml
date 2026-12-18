@@ -844,8 +844,6 @@
     <string name="lyrics_romanize_as_main">Geromaniseerde songtekst als hoofdtekst tonen</string>
     <string name="username">Gebruikersnaam</string>
     <string name="password">Wachtwoord</string>
-    <string name="play_next_desc">Voeg aan het begin van je wachtrij toe</string>
-    <string name="add_to_queue_desc">Voeg aan het einde van je wachtrij toe</string>
     <string name="download_desc">Beschikbaar maken voor offline afspelen</string>
     <string name="refetch_desc">Haal de meest recente metadata op van YouTube Music</string>
     <string name="cache_size_warning_title">Cachelimiet verlagen?</string>
@@ -1063,12 +1061,9 @@
     <string name="apple_music_artist_video_quality_description">Kies de maximale resolutie voor geanimeerde video's met artiestenprofielen</string>
     <string name="youtube_canvas_quality">Canvaskwaliteit van YouTube</string>
     <string name="youtube_canvas_quality_desc">Resolutie van YouTube-muziekvideo's die als canvasachtergronden dienen</string>
-    <string name="youtube_canvas_mode">YouTube-canvas afspelen</string>
     <string name="youtube_video_canvas">YouTube-videocanvas</string>
     <string name="play_music_videos">Muziekvideo's afspelen</string>
     <string name="video">Video</string>
-    <string name="youtube_canvas_mode_short_clips">Korte clips</string>
-    <string name="youtube_canvas_mode_full_video">Volledige muziekvideo</string>
     <string name="canvas_content_order">Volgorde canvasinhoud</string>
     <string name="canvas_content_order_desc">Kies welke bron van geanimeerde illustraties als eerste wordt geprobeerd.</string>
     <string name="canvas_source_youtube_music_video">YouTube-muziekvideo</string>
@@ -1291,7 +1286,6 @@
     <string name="settings_player_control_summary">Toon dit bedieningselement in de uitgeklapte speler</string>
     <string name="settings_mini_player_control_summary">Toon dit bedieningselement in de minispeler</string>
     <string name="settings_mini_player_progress_summary">Toon de afspeelvoortgang rond de hoes van de minispeler</string>
-    <string name="settings_canvas_playback_summary">Speel korte clips of de volledige muziekvideo achter de speler af</string>
     <string name="settings_normalization_summary">Stem het volume tussen nummers af om grote verschillen te voorkomen</string>
     <string name="settings_loudness_target_summary">Stel het doelvolume in wanneer audionormalisatie aanstaat</string>
     <string name="settings_stop_on_close_summary">Stop het afspelen wanneer je Metrolist uit de recente apps veegt. Op Android TV pauzeert het afspelen ook als je de app verlaat.</string>
@@ -2500,7 +2494,6 @@
         <item quantity="other">%1$d artiesten geblokkeerd</item>
     </plurals>
     <string name="android_auto_pinned_playlists">Vastgezette afspeellijsten voor onderweg</string>
-    <string name="android_auto_pinned_playlists_desc">Kies maximaal zes afspeellijsten die bovenaan het startscherm van de auto komen te staan. Je kunt ze met één tik afspelen. Ze blijven in de volgorde waarin je ze kiest.</string>
     <string name="android_auto_pinned_playlists_count">Vastgezet: %1$d van %2$d</string>
     <string name="android_auto_choose_pinned_playlists">Afspeellijsten voor onderweg kiezen</string>
     <string name="android_auto_pinned_playlist_mode_desc">Kies hoe vastgezette afspeellijsten voor onderweg starten</string>

@@ -206,12 +206,9 @@
     <string name="apple_music_artist_video_quality_description">Επιλέξτε τη μέγιστη ανάλυση για κινούμενα βίντεο προφίλ καλλιτέχνη</string>
     <string name="youtube_canvas_quality">Ποιότητα καμβά YouTube</string>
     <string name="youtube_canvas_quality_desc">Ανάλυση των μουσικών βίντεο YouTube που εμφανίζονται ως φόντο καμβά</string>
-    <string name="youtube_canvas_mode">Αναπαραγωγή καμβά YouTube</string>
     <string name="youtube_video_canvas">Καμβάς βίντεο YouTube</string>
     <string name="play_music_videos">Αναπαραγωγή μουσικών βίντεο</string>
     <string name="video">Βίντεο</string>
-    <string name="youtube_canvas_mode_short_clips">Σύντομα κλιπ</string>
-    <string name="youtube_canvas_mode_full_video">Πλήρες μουσικό βίντεο</string>
     <string name="enable_animated_covers">Ενεργοποίηση κινούμενων εξώφυλλων</string>
     <string name="canvas_content_order">Σειρά περιεχομένου καμβά</string>
     <string name="canvas_content_order_desc">Επιλέξτε ποια πηγή κινούμενων εικόνων θα δοκιμάζει πρώτη η εφαρμογή</string>
@@ -467,7 +464,6 @@
     <string name="settings_player_control_summary">Εμφάνιση αυτού του χειριστηρίου στον ανεπτυγμένο αναπαραγωγέα</string>
     <string name="settings_mini_player_control_summary">Εμφάνιση αυτού του χειριστηρίου στον μικρό αναπαραγωγέα</string>
     <string name="settings_mini_player_progress_summary">Εμφάνιση της προόδου αναπαραγωγής γύρω από το εξώφυλλο του μικρού αναπαραγωγέα</string>
-    <string name="settings_canvas_playback_summary">Αναπαραγωγή σύντομων κλιπ ή ολόκληρου του μουσικού βίντεο πίσω από τον αναπαραγωγέα</string>
     <string name="settings_normalization_summary">Εξισορρόπηση της έντασης μεταξύ τραγουδιών για αποφυγή μεγάλων διαφορών</string>
     <string name="settings_loudness_target_summary">Ορίστε την επιθυμητή ένταση όταν είναι ενεργή η κανονικοποίηση ήχου</string>
     <string name="settings_stop_on_close_summary">Διακοπή αναπαραγωγής όταν αφαιρείτε το Metrolist με σάρωση από τις πρόσφατες εφαρμογές. Στο Android TV η αναπαραγωγή παύει επίσης όταν βγαίνετε από την εφαρμογή.</string>
@@ -542,7 +538,6 @@
     <string name="collection_sort_oldest">Παλαιότερα</string>
     <string name="updates_checking">Έλεγχος για ενημερώσεις…</string>
     <string name="library_favorite_songs">Αγαπημένα τραγούδια</string>
-    <string name="android_auto_pinned_playlists_desc">Επιλέξτε έως έξι λίστες για να εμφανίζονται πρώτες στην αρχική οθόνη του αυτοκινήτου και να παίζουν με ένα πάτημα. Διατηρείται η σειρά επιλογής τους.</string>
     <string name="hidden_playlists_empty">Δεν υπάρχουν κρυφά στοιχεία βιβλιοθήκης</string>
     <string name="settings_home_section_items">%1$d στοιχεία</string>
     <string name="album_no_songs">Δεν υπάρχουν τραγούδια σε αυτό το άλμπουμ</string>
@@ -711,7 +706,6 @@
     <string name="follow_agent_positioning_hints">Χρήση υποδείξεων θέσης ανά ερμηνευτή</string>
     <string name="menu_download">Λήψη</string>
     <string name="podcast">Podcast</string>
-    <string name="play_next_desc">Προσθήκη στην αρχή της ουράς σας</string>
     <string name="lyrics_provider_better_lyrics_description">TTML με συγχρονισμό ανά λέξη, ρόλους τραγουδιστών, δεύτερες φωνές και μεταγραφές, όταν διατίθενται</string>
     <string name="restoring_backup">Επαναφορά του αντιγράφου ασφαλείας σας…\nΤο Metrolist θα επανεκκινηθεί αυτόματα.</string>
     <string name="settings_library_grid_columns">Στήλες πλέγματος βιβλιοθήκης</string>
@@ -1059,7 +1053,6 @@
     <string name="stored_sort_last_used">Τελευταία χρήση</string>
     <string name="menu_show_lyrics">Εμφάνιση στίχων</string>
     <string name="active_lyrics_alignment">Στοίχιση ενεργής γραμμής στίχων</string>
-    <string name="add_to_queue_desc">Προσθήκη στο τέλος της ουράς σας</string>
     <string name="auto_playlist_cached_title">Στην κρυφή μνήμη</string>
     <string name="lyrics_editor_redo">Επανάληψη ενέργειας</string>
     <string name="update_available">Διαθέσιμη ενημέρωση</string>
