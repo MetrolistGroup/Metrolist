@@ -12,6 +12,8 @@
 package com.metrolist.shared.deviceconnect
 
 import androidx.compose.runtime.snapshotFlow
+import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.device_connect_endpoint_save_failed
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
@@ -53,6 +55,7 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import org.jetbrains.compose.resources.getString
 import kotlin.concurrent.Volatile
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeMark
@@ -2127,7 +2130,15 @@ class DeviceConnectManager
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (error: Exception) {
-                        logWarn("$logTag could not remember the direct connection endpoint: ${error.message}", error)
+                        val message =
+                            try {
+                                getString(Res.string.device_connect_endpoint_save_failed)
+                            } catch (cancelled: CancellationException) {
+                                throw cancelled
+                            } catch (_: Exception) {
+                                "DEVICE_CONNECT_ENDPOINT_SAVE_FAILED"
+                            }
+                        logWarn("$logTag $message", error)
                         false
                     }
                 if (changed) refreshPairedDevices()
