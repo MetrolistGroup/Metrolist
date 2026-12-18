@@ -2875,4 +2875,5 @@
     <string name="refresh_rate_144">144 Hz</string>
     <string name="refresh_rate_165">165 Hz</string>
     <string name="refresh_rate_185">185 Hz</string>
+    <string name="edit_history_entry">Verlaufseintrag bearbeiten</string>
 </resources>
