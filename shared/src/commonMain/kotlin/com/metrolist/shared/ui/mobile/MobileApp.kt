@@ -2230,8 +2230,9 @@ fun MobileApp(
                                 val miniPlayerActive = !sheetState.isExpanded && lifecycleState == Lifecycle.State.RESUMED
                                 val positionMs = playerSession.currentPosition.collectWhilePlayerActive(miniPlayerActive)
                                 val song = playbackState.currentSong
+                                val displayedSong = SongMetadataState.displayed(song)
                                 val isLiked = SongLikeState.isLikedAsState(song.id)
-                                val artist = song.artists.firstOrNull { !it.id.isNullOrBlank() }
+                                val artist = displayedSong.artists.firstOrNull { !it.id.isNullOrBlank() }
                                 val artistId = artist?.id
                                 val isArtistSubscribed = rememberArtistSubscription(database, artistId)
                                 val subscribedMessage = stringResource(Res.string.subscribed_to_artist, artist?.displayName.orEmpty())
@@ -2244,7 +2245,7 @@ fun MobileApp(
                                 ) {
                                     MiniPlayer(
                                         isActive = miniPlayerActive,
-                                        song = SongMetadataState.displayed(song),
+                                        song = displayedSong,
                                         isPlaying = playbackState.isPlaying,
                                         isLoading = playbackState.isLoading,
                                         positionMs = { positionMs.value },
@@ -2261,7 +2262,8 @@ fun MobileApp(
                                                         database,
                                                         GlobalYouTubeRepository.instance,
                                                         artistId,
-                                                        artist.displayName,
+                                                        displayedSong.canonicalArtists?.firstOrNull { it.id == artistId }?.name
+                                                            ?: artist.name,
                                                         onSubscriptionChanged = { subscribed ->
                                                             if (subscribed) onSwipeFeedback(subscribedMessage)
                                                         },
