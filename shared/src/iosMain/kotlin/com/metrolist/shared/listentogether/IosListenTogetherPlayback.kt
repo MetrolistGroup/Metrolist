@@ -46,6 +46,8 @@ internal class IosListenTogetherPlayback(
 
     override fun playbackSpeed(): Float = player.playbackSpeed()
 
+    override val playbackSelectionGeneration: Long get() = controller.explicitPlaybackGeneration
+
     override fun playbackInstanceId(): Long? = player.playbackInstance.value?.first
 
     override suspend fun playQueueFromRemote(

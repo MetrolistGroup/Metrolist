@@ -12,16 +12,25 @@ import com.metrolist.shared.listentogether.ListenTogetherPlayback
 import com.metrolist.shared.listentogether.PlaybackReadiness
 import com.metrolist.shared.model.SongItem
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class DesktopListenTogetherPlayback : ListenTogetherPlayback {
     override val connected: StateFlow<Boolean> = PlayerState.playbackConnected
     override val currentSong: StateFlow<SongItem?> = PlayerState.player.currentSong
     override val playing: StateFlow<Boolean> = PlayerState.desiredPlayback
-    override val actualPlaying: StateFlow<Boolean> = PlayerState.player.isPlaying
+    override val actualPlaying =
+        combine(PlayerState.player.isPlaying, PlayerState.castManager.state, currentSong) { local, cast, song ->
+            if (cast.isConnected) {
+                cast.isActivelyPlaying && song != null && (cast.queueEntry?.song?.id ?: cast.mediaVideoId) == song.id
+            } else {
+                local
+            }
+        }.stateIn(AppState.scope, SharingStarted.Eagerly, PlayerState.player.isPlaying.value)
     override val positionMs: StateFlow<Long> = PlayerState.player.currentPosition
     override val durationMs: StateFlow<Long> = PlayerState.player.duration
     override val volume: StateFlow<Float> = PlayerState.volumeState
@@ -59,6 +68,8 @@ class DesktopListenTogetherPlayback : ListenTogetherPlayback {
     override fun currentPositionMs(): Long = PlayerState.player.currentPlaybackPositionMs()
 
     override fun playbackSpeed(): Float = PlayerState.player.playbackSpeed()
+
+    override val playbackSelectionGeneration: Long get() = PlayerState.playbackReplacementGeneration
 
     override fun playbackInstanceId(): Long? = PlayerState.player.currentPlaybackInstanceId.takeIf { it != 0L }
 

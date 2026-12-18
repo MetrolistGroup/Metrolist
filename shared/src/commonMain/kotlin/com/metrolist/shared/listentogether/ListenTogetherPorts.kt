@@ -42,6 +42,8 @@ interface ListenTogetherPlayback {
 
     fun playbackSpeed(): Float
 
+    val playbackSelectionGeneration: Long?
+
     fun playbackInstanceId(): Long? = null
 
     /** Returns the track selected after filtering. Readiness is reported separately. */

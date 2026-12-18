@@ -424,6 +424,32 @@ class ListenTogetherManagerLifecycleTest {
         }
 
     @Test
+    fun newHostSelectionWinsWhileTheRoomTrackIsResolving() {
+        val resolving = CompletableDeferred<Unit>()
+        val resume = CompletableDeferred<Unit>()
+        var retry = false
+        val resolver =
+            ListenTogetherTrackResolver { track ->
+                if (!retry) return@ListenTogetherTrackResolver null
+                resolving.complete(Unit)
+                resume.await()
+                track.toSongItem()
+            }
+        withPromotedHost(resolver = resolver) { manager, playback, server ->
+            retry = true
+            manager.retryRoomTrack()
+            withTimeout(5_000) { resolving.await() }
+            playback.playbackSelectionGeneration++
+            playback.currentSong.value = playback.currentSong.value!!.copy(id = "selected")
+            playback.playing.value = true
+            resume.complete(Unit)
+            val actions = server.awaitPlaybackAction(PlaybackActions.PLAY)
+            assertEquals("selected", actions.last { it.action == PlaybackActions.PLAY }.trackId)
+            assertNull(manager.failedRoomTrack.value)
+        }
+    }
+
+    @Test
     fun pausedHostPublishesAfterRetryWithoutRestartingTheTrack() =
         withPromotedHost { manager, playback, server ->
             val room = manager.roomState.value!!
@@ -444,13 +470,14 @@ class ListenTogetherManagerLifecycleTest {
 
     private fun withPromotedHost(
         idle: Boolean = false,
+        resolver: ListenTogetherTrackResolver = ListenTogetherTrackResolver { null },
         verify: suspend (ListenTogetherManager, FakePlayback, HandoffTestServer) -> Unit,
     ) = runBlocking {
         val server = HandoffTestServer()
         val client = loopbackClient(server.port())
         val caller = CoroutineScope(coroutineContext + SupervisorJob())
         val playback = FakePlayback()
-        val manager = handoffManager(caller, client, sessionPersistenceEnabled = false, playback = playback)
+        val manager = handoffManager(caller, client, sessionPersistenceEnabled = false, playback = playback, resolver = resolver)
         try {
             manager.setServerUrl("wss://127.0.0.1:${server.port()}/ws")
             manager.createRoom("Listener")
@@ -2085,12 +2112,13 @@ class ListenTogetherManagerLifecycleTest {
         codecDispatcher: CoroutineDispatcher = Dispatchers.Unconfined,
         monotonicClockMs: () -> Long = { 0L },
         playback: FakePlayback = FakePlayback(),
+        resolver: ListenTogetherTrackResolver = ListenTogetherTrackResolver { null },
     ) = ListenTogetherManager(
         codecDispatcher = codecDispatcher,
         callerScope = callerScope,
         httpClient = client,
         playback = playback,
-        resolver = ListenTogetherTrackResolver { null },
+        resolver = resolver,
         monotonicClockMs = monotonicClockMs,
         wallClockMs = { 1_000L },
         timestampFormatter = { it.toString() },
@@ -2323,6 +2351,7 @@ class ListenTogetherManagerLifecycleTest {
     }
 
     private class FakePlayback : ListenTogetherPlayback {
+        override var playbackSelectionGeneration = 0L
         override val connected = MutableStateFlow(false)
         override val currentSong = MutableStateFlow<SongItem?>(null)
         override val playing = MutableStateFlow(false)

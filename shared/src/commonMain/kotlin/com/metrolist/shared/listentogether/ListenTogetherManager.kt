@@ -2069,12 +2069,12 @@ class ListenTogetherManager(
         if (adopting && track == null) awaitHostPlayback()
     }
 
-    private fun awaitHostPlayback() {
+    private fun awaitHostPlayback(waitForPause: Boolean = true) {
         // An idle room or a failed load can leave an unrelated song selected. Wait for a new play.
         readinessRecoveryJob?.cancel()
         readinessRecoveryJob =
             scope.launch(start = CoroutineStart.UNDISPATCHED) {
-                playback.actualPlaying.first { !it }
+                if (waitForPause) playback.actualPlaying.first { !it }
                 playback.actualPlaying.first { it }
                 completeHostHandoff()
             }
@@ -2111,16 +2111,23 @@ class ListenTogetherManager(
         val currentStateQueue = _roomState.value?.takeIf { it.currentTrack?.id == track.id }?.queue
         val effectiveQueue = if (queue == null) null else currentStateQueue ?: queue
         loadingQueue = effectiveQueue
+        val hostSelection = if (_role.value == ListenTogetherRoomRole.HOST) playback.playbackSelectionGeneration else null
+
+        fun replacedByHost() = hostSelection != null && playback.playbackSelectionGeneration != hostSelection
+
         remotePlaybackJob =
             scope.launch {
-                applyingRemoteState = true
                 try {
+                    if (replacedByHost()) return@launch awaitHostPlayback(waitForPause = false)
                     playback.setPlayingFromRemote(false)
                     val queuedSong = playback.currentQueueSnapshot().displayedItems.firstOrNull { it.id == track.id }
                     val currentSong =
                         queuedSong?.let { track.mergeInto(it) }
-                            ?: resolver.resolve(track) ?: return@launch recoverFromLoadFailure(track.id)
+                            ?: resolver.resolve(track)
                     if (generation != playbackGeneration) return@launch
+                    if (replacedByHost()) return@launch awaitHostPlayback(waitForPause = false)
+                    if (currentSong == null) return@launch recoverFromLoadFailure(track.id)
+                    applyingRemoteState = true
                     val songs =
                         if (effectiveQueue == null) {
                             listOf(currentSong)
@@ -2158,7 +2165,9 @@ class ListenTogetherManager(
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {
-                    if (generation == playbackGeneration) recoverFromLoadFailure(track.id)
+                    if (generation != playbackGeneration) return@launch
+                    if (!applyingRemoteState && replacedByHost()) return@launch awaitHostPlayback(waitForPause = false)
+                    recoverFromLoadFailure(track.id)
                     return@launch
                 } finally {
                     if (generation == playbackGeneration) {

@@ -290,6 +290,8 @@ private class AndroidListenTogetherPlayback(
 
     override fun playbackSpeed(): Float = currentPlayer?.playbackSpeed() ?: 1f
 
+    override val playbackSelectionGeneration: Long? get() = currentPlayer?.explicitPlaybackGeneration
+
     override fun playbackInstanceId(): Long? = currentPlayer?.playbackInstanceId()
 
     override suspend fun playQueueFromRemote(
