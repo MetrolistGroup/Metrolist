@@ -334,6 +334,11 @@ class ListenTogetherManager(
 
     private var applyingRemoteState = false
 
+    // A promoted host must adopt the room track before local playback can replace it.
+    private var hostPlaybackReady = false
+    private val canPublishHostPlayback: Boolean
+        get() = hostPlaybackReady && _role.value == ListenTogetherRoomRole.HOST && _isInRoom.value && !applyingRemoteState
+
     @Volatile
     private var pendingAction: PendingAction? = null
 
@@ -625,7 +630,7 @@ class ListenTogetherManager(
     }
 
     fun retryRoomTrack() {
-        if (!_roomAuthenticated.value || _role.value != ListenTogetherRoomRole.GUEST) return
+        if (!_roomAuthenticated.value || hostPlaybackReady) return
         val state = _roomState.value ?: return
         val track = state.currentTrack ?: return
         startRemotePlayback(track, state.queue, state.position, state.isPlaying, state.lastUpdate, barrier = false)
@@ -757,7 +762,7 @@ class ListenTogetherManager(
     }
 
     fun sendSeek(positionMs: Long) {
-        if (_role.value != ListenTogetherRoomRole.HOST || !_isInRoom.value || applyingRemoteState) return
+        if (!canPublishHostPlayback) return
         launchPlaybackAction(
             PlaybackActionPayload(PlaybackActions.SEEK, playback.currentSong.value?.id, positionMs, hostSequence = nextHostSequence()),
         )
@@ -1048,7 +1053,7 @@ class ListenTogetherManager(
 
     private suspend fun publishHostPlayback(forceTrackChange: Boolean = false) =
         hostPublicationMutex.withLock {
-            if (_role.value != ListenTogetherRoomRole.HOST || !_isInRoom.value || applyingRemoteState) return@withLock
+            if (!canPublishHostPlayback) return@withLock
             if (!playback.connected.value) return@withLock
             if (
                 socket == null ||
@@ -1569,8 +1574,12 @@ class ListenTogetherManager(
                 } else {
                     val failedRoomRequest = hasPendingRoomRequest
                     val userNotFound = error.code == "user_not_found" || error.message == "User not found in room"
+                    // Without request IDs, a missing guest is still distinct from a lost host session (not_in_room).
+                    val missingTarget =
+                        requestType == MessageTypes.TRANSFER_HOST ||
+                            (requestType == null && _roomAuthenticated.value && _role.value == ListenTogetherRoomRole.HOST)
                     if (
-                        (userNotFound && requestType != MessageTypes.TRANSFER_HOST) ||
+                        (userNotFound && !missingTarget) ||
                         error.code == "session_not_found" ||
                         error.code == "session_expired" ||
                         error.code == "room_not_found" ||
@@ -1622,6 +1631,7 @@ class ListenTogetherManager(
         restoredRoomCode = payload.roomCode
         sessionStartedAt = wallClockMs()
         _userId.value = payload.userId
+        hostPlaybackReady = true
         _role.value = ListenTogetherRoomRole.HOST
         authenticatedConnectionGeneration = connectionGeneration
         _roomAuthenticated.value = true
@@ -1640,7 +1650,7 @@ class ListenTogetherManager(
                 queue = currentUpcomingTrackInfo(),
                 queueTitle = playback.currentQueueTitle(),
             )
-        persistSession(isHost = true)
+        persistSession()
         markRoomActive()
         emitNotice(ListenTogetherText.ROOM_CREATED)
     }
@@ -1665,12 +1675,13 @@ class ListenTogetherManager(
         restoredRoomCode = payload.roomCode
         sessionStartedAt = wallClockMs()
         _userId.value = payload.userId
+        hostPlaybackReady = false
         _role.value = ListenTogetherRoomRole.GUEST
         authenticatedConnectionGeneration = connectionGeneration
         _roomAuthenticated.value = true
         revisionFilter.reset(payload.state.revision)
         _roomState.value = payload.state
-        persistSession(isHost = false)
+        persistSession()
         markRoomActive()
         emitNotice(ListenTogetherText.JOINED_ROOM)
         applyRoomState(payload.state, barrier = false)
@@ -1694,10 +1705,8 @@ class ListenTogetherManager(
 
     private suspend fun handleHostChanged(payload: HostChangedPayload) {
         val becameHost = _userId.value == payload.newHostId
-        if (becameHost) {
-            cancelRemotePlayback()
-            _failedRoomTrack.value = null
-        }
+        if (becameHost) cancelRemotePlayback()
+        hostPlaybackReady = false
         _roomState.value =
             _roomState.value?.let { state ->
                 state.copy(
@@ -1708,10 +1717,10 @@ class ListenTogetherManager(
         if (!becameHost) synchronized(participationLock) { autoApprovingSuggestions.clear() }
         _role.value = if (becameHost) ListenTogetherRoomRole.HOST else ListenTogetherRoomRole.GUEST
         if (becameHost) {
-            resetHostObservation()
             _roomState.value?.let { applyRoomState(it, barrier = false) }
+        } else {
+            persistSession()
         }
-        persistSession(isHost = becameHost)
         emitNotice(if (becameHost) ListenTogetherText.BECAME_HOST else ListenTogetherText.HOST_CHANGED)
     }
 
@@ -1927,6 +1936,7 @@ class ListenTogetherManager(
             if (!payload.isHost || _roomState.value?.roomCode != payload.roomCode) autoApprovingSuggestions.clear()
             restoredRoomCode = payload.roomCode
             _userId.value = payload.userId
+            if (!payload.isHost) hostPlaybackReady = false
             _role.value = if (payload.isHost) ListenTogetherRoomRole.HOST else ListenTogetherRoomRole.GUEST
             // Clear before publications can see authentication, so markers they add afterwards survive.
             if (payload.isHost) pendingHostQueues.clear()
@@ -1934,17 +1944,17 @@ class ListenTogetherManager(
             _roomAuthenticated.value = true
             revisionFilter.reset(payload.state.revision)
             _roomState.value = payload.state
-            persistSession(payload.isHost)
+            persistSession()
             markRoomActive()
             reconnectAttempts = 0
             sessionReconnectRejected = false
         }
         emitNotice(ListenTogetherText.RECONNECTED)
-        if (payload.isHost) {
+        if (hostPlaybackReady) {
             syncHostReconnectedPlayback(payload.state)
         } else {
             applyRoomState(payload.state, barrier = false)
-            sendPendingSuggestions()
+            if (!payload.isHost) sendPendingSuggestions()
         }
     }
 
@@ -2034,8 +2044,14 @@ class ListenTogetherManager(
         barrier: Boolean,
     ) {
         if (_role.value == ListenTogetherRoomRole.NONE) return
+        val adopting = _role.value == ListenTogetherRoomRole.HOST
+        if (adopting) {
+            resetHostObservation()
+            _failedRoomTrack.value = null
+        }
         val track = state.currentTrack
-        if (track != null && (hasLoadedRoomTrack || loadingTrackId == track.id)) {
+        val loaded = hasLoadedRoomTrack && (!adopting || playback.readiness.value == PlaybackReadiness.READY)
+        if (track != null && (loaded || loadingTrackId == track.id)) {
             applyCanonicalQueue(state.queue)
             if (!updatePendingBarrier(track.id, state.position, state.lastUpdate, state.isPlaying) && loadingTrackId == null) {
                 syncPosition(state.position, state.lastUpdate, state.isPlaying)
@@ -2048,6 +2064,13 @@ class ListenTogetherManager(
             playback.setPlayingFromRemote(false)
         }
         applyHostVolume(state.volume)
+        if (adopting && (track == null || loaded)) completeHostHandoff()
+    }
+
+    private fun completeHostHandoff() {
+        if (_role.value != ListenTogetherRoomRole.HOST || !_roomAuthenticated.value || hostPlaybackReady) return
+        hostPlaybackReady = true
+        persistSession()
     }
 
     private fun startRemotePlayback(
@@ -2113,6 +2136,7 @@ class ListenTogetherManager(
                         applyPendingCanonicalQueue()
                         syncPosition(latestPosition, latestTime, latestPlaying)
                         playback.setPlayingFromRemote(latestPlaying)
+                        if (generation == playbackGeneration) completeHostHandoff()
                     }
                 } catch (cancelled: CancellationException) {
                     throw cancelled
@@ -2475,6 +2499,7 @@ class ListenTogetherManager(
         activeQueueImport.getAndUpdate { null }?.job?.cancel()
         cancelDrift()
         _roomState.value = null
+        hostPlaybackReady = false
         _role.value = ListenTogetherRoomRole.NONE
         _userId.value = null
         authenticatedConnectionGeneration = -1L
@@ -2683,7 +2708,7 @@ class ListenTogetherManager(
         lastVolume = null
     }
 
-    private fun persistSession(isHost: Boolean) {
+    private fun persistSession() {
         if (!sessionPersistenceEnabled) return
         val token = sessionToken ?: return
         val roomCode = restoredRoomCode ?: return
@@ -2692,7 +2717,7 @@ class ListenTogetherManager(
                 token,
                 roomCode,
                 _username.value,
-                isHost.toString(),
+                hostPlaybackReady.toString(),
                 sessionStartedAt.toString(),
                 _serverUrl.value,
             ).joinToString(SESSION_SEPARATOR)
@@ -2712,6 +2737,7 @@ class ListenTogetherManager(
             return
         }
         if (_username.value.isBlank()) _username.value = fields[2]
+        hostPlaybackReady = fields[3].toBoolean()
         sessionStartedAt = fields[4].toLongOrNull() ?: 0L
         _serverUrl.value = restoredUrl
     }

@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import com.metrolist.listentogether.codec.MessageCodec
 import com.metrolist.shared.listentogether.network.ApproveSuggestionPayload
 import com.metrolist.shared.listentogether.network.ErrorPayload
+import com.metrolist.shared.listentogether.network.HostChangedPayload
 import com.metrolist.shared.listentogether.network.JoinRejectedPayload
 import com.metrolist.shared.listentogether.network.JoinRoomPayload
 import com.metrolist.shared.listentogether.network.KickUserPayload
@@ -35,7 +36,9 @@ import com.metrolist.shared.listentogether.network.SuggestionReceivedPayload
 import com.metrolist.shared.listentogether.network.SuggestionSubmittedPayload
 import com.metrolist.shared.listentogether.network.SyncStatePayload
 import com.metrolist.shared.listentogether.network.TrackInfo
+import com.metrolist.shared.listentogether.network.TransferHostPayload
 import com.metrolist.shared.listentogether.network.UserInfo
+import com.metrolist.shared.listentogether.network.UserJoinedPayload
 import com.metrolist.shared.listentogether.network.isAllowedListenTogetherServerUrl
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.settings.ContentUndoHints
@@ -360,6 +363,74 @@ class ListenTogetherManagerLifecycleTest {
             if (paused) pending.trySend(context to block).getOrThrow() else Dispatchers.Default.dispatch(context, block)
         }
     }
+
+    @Test
+    fun transferToDepartedGuestKeepsHostSessionWithoutRequestIds() =
+        runBlocking {
+            val server = HandoffTestServer()
+            val client = loopbackClient(server.port())
+            val caller = CoroutineScope(coroutineContext + SupervisorJob())
+            val manager = handoffManager(caller, client, sessionPersistenceEnabled = true)
+            try {
+                manager.setServerUrl("wss://127.0.0.1:${server.port()}/ws")
+                manager.createRoom("Host")
+                withTimeout(5_000) { manager.isInRoom.first { it } }
+                val session = Settings.shared.listenTogetherDesktopSession
+                assertTrue(session.isNotBlank())
+                manager.handleBinary(MessageCodec().encode(MessageTypes.USER_JOINED, UserJoinedPayload("guest", "Guest")))
+                val rejection =
+                    async(start = CoroutineStart.UNDISPATCHED) { manager.events.filterIsInstance<ListenTogetherEvent.Failure>().first() }
+                manager.transferHost("guest")
+                val failure = withTimeout(5_000) { rejection.await() }
+                assertEquals(ListenTogetherText.SERVER_ERROR, failure.key)
+                assertEquals("Missing guest", failure.reason)
+                assertEquals(ListenTogetherRoomRole.HOST, manager.role.value)
+                assertTrue(manager.roomAuthenticated.value)
+                assertEquals(session, Settings.shared.listenTogetherDesktopSession)
+            } finally {
+                manager.close()
+                caller.cancel()
+                client.close()
+                server.stop()
+            }
+        }
+
+    @Test
+    fun promotedHostRetriesRoomTrackOnReconnectInsteadOfPublishingLocalPlayback() =
+        runBlocking {
+            val server = HandoffTestServer()
+            val client = loopbackClient(server.port())
+            val caller = CoroutineScope(coroutineContext + SupervisorJob())
+            val playback = FakePlayback()
+            val manager = handoffManager(caller, client, sessionPersistenceEnabled = false, playback = playback)
+            try {
+                manager.setServerUrl("wss://127.0.0.1:${server.port()}/ws")
+                manager.createRoom("Listener")
+                withTimeout(5_000) { manager.isInRoom.first { it } }
+                val track = TrackInfo("room-track", "Room track", "Artist", duration = 180_000L)
+                val room = manager.roomState.value!!.copy(hostId = "previous-host", currentTrack = track)
+                manager.handleReconnected(ReconnectedPayload(room.roomCode, "room-user", room, false))
+                playback.currentSong.value = track.copy(id = "local-track").toSongItem()
+                playback.connected.value = true
+                manager.handleBinary(MessageCodec().encode(MessageTypes.HOST_CHANGED, HostChangedPayload("room-user", "Listener")))
+                withTimeout(5_000) { manager.failedRoomTrack.first { it != null } }
+
+                manager.handleReconnected(ReconnectedPayload(room.roomCode, "room-user", room.copy(hostId = "room-user"), true))
+                assertEquals(
+                    track.id,
+                    manager.roomState.value
+                        ?.currentTrack
+                        ?.id,
+                )
+                withTimeout(5_000) { manager.failedRoomTrack.first { it != null } }
+                assertEquals(ListenTogetherRoomRole.HOST, manager.role.value)
+            } finally {
+                manager.close()
+                caller.cancel()
+                client.close()
+                server.stop()
+            }
+        }
 
     @Test
     fun lostSuggestionAcknowledgementRetriesWithoutDuplicatingTheHostApproval() =
@@ -1973,11 +2044,12 @@ class ListenTogetherManagerLifecycleTest {
         roomRequestTimeoutMs: Long = 5 * 60_000L,
         codecDispatcher: CoroutineDispatcher = Dispatchers.Unconfined,
         monotonicClockMs: () -> Long = { 0L },
+        playback: FakePlayback = FakePlayback(),
     ) = ListenTogetherManager(
         codecDispatcher = codecDispatcher,
         callerScope = callerScope,
         httpClient = client,
-        playback = FakePlayback(),
+        playback = playback,
         resolver = ListenTogetherTrackResolver { null },
         monotonicClockMs = monotonicClockMs,
         wallClockMs = { 1_000L },
@@ -2100,6 +2172,12 @@ class ListenTogetherManagerLifecycleTest {
                                     ReconnectedPayload("ROOM123", "room-user", roomState(), reconnectAsHost),
                                 )
                             }
+                        }
+
+                        MessageTypes.TRANSFER_HOST -> {
+                            val target = codec.decodePayload(type, envelope.payload) as TransferHostPayload
+                            val error = ErrorPayload("user_not_found", "Missing ${target.newHostId}")
+                            session.sendProtocol(codec, MessageTypes.ERROR, error)
                         }
 
                         MessageTypes.KICK_USER -> {
