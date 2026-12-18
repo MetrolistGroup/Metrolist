@@ -137,7 +137,10 @@ class ArtworkSizingInterceptor(
             val status = (result.throwable as? HttpException)?.response?.code
             if (status == 403 || status == 404 || status == 410) {
                 val playlistId = YouTubePlaylistParser.customCoverPlaylistId(sizedUrl)
-                if (playlistId != null) return sizedRequest.refreshPlaylistCover(playlistId, result)
+                if (playlistId != null) {
+                    val failure = result
+                    return sizedRequest.refreshArtwork { sizedRequest.refreshPlaylistCover(playlistId, failure) }
+                }
             }
         }
         if (cachedFallback == null && result is SuccessResult && needsSourceRefresh(result)) {
@@ -286,7 +289,7 @@ class ArtworkSizingInterceptor(
         }
     }
 
-    private suspend fun Interceptor.Chain.refreshArtwork(): ImageResult {
+    private suspend fun Interceptor.Chain.refreshArtwork(refreshCover: (suspend () -> ImageResult)? = null): ImageResult {
         val key = request.diskCacheKey ?: request.data.toString()
         while (true) {
             val pending = CompletableDeferred<Unit>()
@@ -305,7 +308,8 @@ class ArtworkSizingInterceptor(
                             .networkCachePolicy(CachePolicy.DISABLED)
                             .build(),
                     ).proceed()
-                if (cached is SuccessResult && hasVerifiedSource(cached)) return cached
+                if (cached is SuccessResult && (refreshCover != null || hasVerifiedSource(cached))) return cached
+                if (refreshCover != null) return refreshCover()
                 val result = refreshArtworkExclusively()
                 if (result is SuccessResult) rememberVerifiedSource(result, request.diskCachePolicy.writeEnabled)
                 return result
