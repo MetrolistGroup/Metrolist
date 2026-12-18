@@ -1039,7 +1039,7 @@ class MusicPlayer internal constructor(
                     // The route switch interrupts the audio itself, so the early end can change with it.
                     if (crossfadeBridge == null) setCrossfadeSwitch(plannedCrossfadeSwitchMs(playbackEndMs(), nativePositionMs()))
                 }
-                if (bridgeFile != null) applyPlaybackVolume()
+                if (bridgeFile != null || crossfadeBridge != null) applyPlaybackVolume()
                 sampleChanges.trySend(Unit)
                 val userInfo = notification?.userInfo ?: return@addObserverForName
                 val reasonNumber = userInfo[AVAudioSessionRouteChangeReasonKey] as? NSNumber ?: return@addObserverForName
@@ -1722,6 +1722,8 @@ class MusicPlayer internal constructor(
         val tapGain = overlap?.tapGain ?: currentNormalizationGain.coerceAtLeast(1f)
         audioTapGain.value = if (attenuateInTap) tapGain * currentNormalizationGain.coerceAtMost(1f) else tapGain
         preparedPlayback?.audioTapGain?.value = nextNormalizationGain.coerceAtLeast(1f)
+        // Equal changes to both songs' attenuation leave the rendered mix unchanged.
+        crossfadeBridge?.updateTapGain()
         val fading = fadingOut
         val progress =
             if (fading != null) {
@@ -2234,6 +2236,10 @@ class MusicPlayer internal constructor(
             resource?.perceptualLoudnessDb,
         ).coerceAtMost(1f)
 
+    private fun CrossfadeBridge.updateTapGain() {
+        audioTapGain.value = if (airPlayRoute) incomingGain * normalizationAttenuation(prepared.resource) else incomingGain
+    }
+
     private fun needsBridgeAudioTap(prepared: PreparedPlayback): Boolean =
         canUseIosAudioProcessingTap(prepared.resource, prepared.resource.url) && needsAudioTap(prepared.resource)
 
@@ -2320,8 +2326,7 @@ class MusicPlayer internal constructor(
                 if (needsBridgeAudioTap(bridge.prepared)) {
                     // AVQueuePlayer can process the mixed tail before the item change reaches the main thread.
                     // Apply AirPlay attenuation before the tap limits samples, without changing the prepared player.
-                    bridge.audioTapGain.value =
-                        if (airPlayRoute) bridge.incomingGain * normalizationAttenuation(bridge.prepared.resource) else bridge.incomingGain
+                    bridge.updateTapGain()
                     bridge.audioTapAttempted = true
                     installIosAudioProcessingTap(
                         scope,
