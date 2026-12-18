@@ -36,6 +36,7 @@ import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
 
 private const val CURRENT_ARTWORK_TARGET_PX = 512
 private const val CURRENT_ARTWORK_UPGRADE_TIMEOUT_MS = 4_000L
@@ -92,8 +93,10 @@ class MediaArtworkProvider : ContentProvider() {
     private val artworkUpgrade = CurrentArtworkUpgradeCooldown()
 
     companion object {
-        // Cached artwork reveals listening history, so only trusted connected media controllers may read it.
-        internal val allowedPackages: MutableSet<String> = ConcurrentHashMap.newKeySet()
+        internal val controllerPackages: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
+        // A host can have overlapping car sessions and its Media3 controller can time out independently.
+        internal val carHostPackages = CopyOnWriteArrayList<String>()
 
         // Queue and Auto browsing can evict approvals while the current metadata still holds its URI.
         @Volatile
@@ -121,7 +124,12 @@ class MediaArtworkProvider : ContentProvider() {
         if (mode != "r" || uri.path != "/artwork") throw FileNotFoundException()
         val caller = callingPackage
         // A null caller is an in-process call, not a binder request from another app.
-        if (caller != null && caller != context?.packageName && caller !in allowedPackages && !isSystemMediaUi()) {
+        if (caller != null &&
+            caller != context?.packageName &&
+            caller !in controllerPackages &&
+            caller !in carHostPackages &&
+            !isSystemMediaUi()
+        ) {
             throw SecurityException()
         }
         val key = uri.getQueryParameter("key") ?: throw FileNotFoundException()
