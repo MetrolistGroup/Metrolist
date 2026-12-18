@@ -669,6 +669,12 @@
     <string name="lyrics_offset_decrease">−%1$d ms</string>
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
+    <string name="skip_all">Pular todos</string>
+    <string name="copy_error">Copiar erro</string>
+    <string name="playlist_save_stopped">A playlist %1$s parou de adicionar músicas. Tenta novamente para terminar.</string>
+    <string name="playlist_cache_failed">As alterações de %1$s foram guardadas no YouTube. Clique em tentar novamente para atualizar dados no dispositivo.</string>
+    <string name="playlist_save_failed">Não foi possível adicionar as músicas a %1$s</string>
+    <string name="playlist_save_skipped">Foram puladas músicas duplicadas em %1$s</string>
     <string name="playlist_add_progress">Processadas %1$d de %2$d músicas</string>
     <string name="upload_sign_in_required">Inicie sessão no YouTube Music antes de carregar músicas.</string>
     <string name="upload_unsupported_type">Tipo de ficheiro não suportado. Utilize mp3, m4a, wma, flac ou ogg.</string>
