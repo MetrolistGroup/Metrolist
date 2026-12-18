@@ -2989,7 +2989,7 @@
     <string name="podcast_skip_next_episode">Перейти к следующему выпуску</string>
     <string name="podcast_skip_previous_episode">Перейти к предыдущему выпуску</string>
     <string name="play_alongside_other_apps">Воспроизводить одновременно с другими приложениями</string>
-    <string name="play_alongside_other_apps_description">Не останавливать музыку, когда другие приложения воспроизводят звук или используют микрофон. Metrolist не будет запрашивать аудиофокус.</string>
+    <string name="play_alongside_other_apps_description">Не останавливать музыку, когда другие приложения воспроизводят звук или используют микрофон. Metrolist не будет запрашивать аудиофокус, кроме как в автомобилях, где он нужен для воспроизведения звука.</string>
     <string name="remote_api_title">Удалённый API</string>
     <string name="settings_remote_api_overview">Позволяет скриптам и ИИ-ассистентам управлять плейлистами и воспроизведением</string>
     <string name="remote_api_enable">Включить удалённый API</string>
@@ -3033,4 +3033,7 @@
     <string name="android_auto_pinned_playlists_order">Плейлисты отображаются на главном экране автомобиля в порядке закрепления.</string>
     <string name="skip_soundproof_artists">Пропускать ИИ-музыку с помощью SoundProof</string>
     <string name="skip_soundproof_artists_desc">Ежедневно загружать список SoundProof с GitHub. Metrolist проверяет имена исполнителей на этом устройстве и может пропускать исполнителей с совпадающими именами. Данные: NuclearBlox (ODbL 1.0) и Soul0verAI от xoundbyte (CC BY 4.0).</string>
+    <string name="recognition_resolving_youtube">Поиск в YouTube Music…</string>
+    <string name="recognition_not_on_youtube">Совпадений в YouTube Music не найдено</string>
+    <string name="search_in_app">Искать в Metrolist</string>
 </resources>
