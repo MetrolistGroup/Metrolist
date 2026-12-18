@@ -49,7 +49,7 @@ import com.metrolist.shared.generated.resources.android_auto_pinned_playlist_mod
 import com.metrolist.shared.generated.resources.android_auto_pinned_playlist_mode_desc
 import com.metrolist.shared.generated.resources.android_auto_pinned_playlists
 import com.metrolist.shared.generated.resources.android_auto_pinned_playlists_count
-import com.metrolist.shared.generated.resources.android_auto_pinned_playlists_desc
+import com.metrolist.shared.generated.resources.android_auto_pinned_playlists_order
 import com.metrolist.shared.generated.resources.android_auto_play_in_order
 import com.metrolist.shared.generated.resources.android_auto_play_queue
 import com.metrolist.shared.generated.resources.android_auto_play_radio
@@ -178,7 +178,7 @@ fun AndroidAutoScreen(onNavigateBack: () -> Unit) {
             automaticChoices.firstOrNull { it.source == pin.source && it.id == pin.id } ?: pin
         }
     val pinnedDescription =
-        "${stringResource(Res.string.android_auto_pinned_playlists_desc)} ${
+        "${stringResource(Res.string.android_auto_pinned_playlists_order)} ${
             stringResource(
                 Res.string.android_auto_pinned_playlists_count,
                 pinnedPlaylists.size,

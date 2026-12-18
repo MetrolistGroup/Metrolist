@@ -1367,7 +1367,7 @@
     <!-- Translators: Option or section label for pinned playlists in the Android Auto settings. -->
     <string name="android_auto_pinned_playlists">Pinned driving playlists</string>
     <!-- Translators: Supporting text beneath the pinned playlists option in the Android Auto settings. -->
-    <string name="android_auto_pinned_playlists_desc">Choose up to six playlists to show first on the car home screen for one-tap playback. Their selection order is preserved.</string>
+    <string name="android_auto_pinned_playlists_order">Playlists appear on the car home screen in the order you pin them.</string>
     <!-- Translators: Option or section label for pinned playlists count in the Android Auto settings. %1$d is the pinned playlist count; %2$d is the total playlist count. -->
     <string name="android_auto_pinned_playlists_count">Pinned: %1$d of %2$d</string>
     <!-- Translators: Imperative action label for choose pinned playlists in the Android Auto settings. -->
