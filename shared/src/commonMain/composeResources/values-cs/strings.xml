@@ -2977,4 +2977,6 @@
     <string name="playlist_save_failed">Nepodařilo se přidat do %1$s</string>
     <string name="playlist_save_pending">Uloženo do %1$s. Synchronizuje se, až budete online.</string>
     <string name="playlist_save_skipped">Duplikáty v %1$s byly přeskočeny</string>
+    <string name="edit_history_entry">Upravit záznam v historii</string>
+    <string name="remove_from_history">Odstanit z historie</string>
 </resources>
