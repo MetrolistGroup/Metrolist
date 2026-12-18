@@ -3108,6 +3108,16 @@ class YouTubeRepository(
             false
         }
 
+    internal suspend fun fetchPlaylistThumbnail(playlistId: String): String? {
+        val session = innerTube.sessionSnapshot()
+        val response =
+            innerTube
+                .browse(YouTubeClient.WEB_REMIX, browseId = playlistId.toPlaylistBrowseId(), setLogin = true)
+                .bodyLimited<BrowseResponse>(FEED_RESPONSE_LIMIT)
+        requireVisitorCompatibleSession(session)
+        return YouTubePlaylistParser.microformatThumbnail(response)
+    }
+
     suspend fun fetchArtistThumbnail(browseId: String): String? =
         try {
             val response =

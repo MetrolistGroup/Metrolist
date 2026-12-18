@@ -16,7 +16,10 @@ import coil3.request.ImageResult
 import coil3.request.SuccessResult
 import coil3.size.Dimension
 import coil3.size.Precision
+import com.metrolist.shared.api.YouTubePlaylistParser
+import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -130,6 +133,13 @@ class ArtworkSizingInterceptor(
                     }.build(),
             )
         var result = if (cachedFallback != null) sizedRequest.refreshArtwork() else sizedRequest.proceed()
+        if (result is ErrorResult && connected && request.networkCachePolicy.readEnabled) {
+            val status = (result.throwable as? HttpException)?.response?.code
+            if (status == 403 || status == 404 || status == 410) {
+                val playlistId = YouTubePlaylistParser.customCoverPlaylistId(sizedUrl)
+                if (playlistId != null) return sizedRequest.refreshPlaylistCover(playlistId, result)
+            }
+        }
         if (cachedFallback == null && result is SuccessResult && needsSourceRefresh(result)) {
             cachedFallback = result
             result = sizedRequest.refreshArtwork()
@@ -164,6 +174,32 @@ class ArtworkSizingInterceptor(
             if (cached is SuccessResult) return cached
         }
         return sizedRequest.withVideoArtworkFallback(result)
+    }
+
+    private suspend fun Interceptor.Chain.refreshPlaylistCover(
+        playlistId: String,
+        failure: ErrorResult,
+    ): ImageResult {
+        val url = request.data.toString()
+        val fresh =
+            try {
+                GlobalYouTubeRepository.instance.fetchPlaylistThumbnail(playlistId)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                return failure
+            }
+        if (fresh.isNullOrBlank() || fresh == url) return failure
+        // Replace the failed response under the signed URL that the pin still uses.
+        return withRequest(
+            request
+                .newBuilder()
+                .data(fresh)
+                .memoryCacheKey(request.memoryCacheKey ?: url)
+                .diskCacheKey(request.diskCacheKey ?: url)
+                .diskCachePolicy(if (request.diskCachePolicy.writeEnabled) CachePolicy.WRITE_ONLY else CachePolicy.DISABLED)
+                .build(),
+        ).proceed()
     }
 
     private suspend fun hasVerifiedSource(result: SuccessResult): Boolean {

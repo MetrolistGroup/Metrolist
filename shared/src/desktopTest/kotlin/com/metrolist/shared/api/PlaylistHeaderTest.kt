@@ -205,6 +205,20 @@ class PlaylistHeaderTest {
     }
 
     @Test
+    fun customCoverRefreshKeepsTheSignedThumbnailUrl() {
+        val id = "PL0lWidlklHD3QbacsbO-eN3vYHLrqjGJ3"
+        val path = "https://i.ytimg.com/pl_c/$id/studio_square_thumbnail.jpg"
+        val fresh = "$path?sqp=CPD8lNkG-oaymwEKCMAWENQMIABIWqLzl_8DBgjHlLPDBg&rs=AMzJL3l-miP5JzYyIYWOyBX2Lbfgr6CK-w"
+        val response =
+            repositoryJson.decodeFromString<BrowseResponse>(
+                """{"microformat":{"microformatDataRenderer":{"thumbnail":{"thumbnails":[{"url":"$fresh","width":2880,"height":1620}]}}}}""",
+            )
+        assertEquals(id, YouTubePlaylistParser.customCoverPlaylistId("$path?sqp=old&rs=old"))
+        assertNull(YouTubePlaylistParser.customCoverPlaylistId(path.replace("i.ytimg.com", "example.com")))
+        assertEquals(fresh, YouTubePlaylistParser.microformatThumbnail(response))
+    }
+
+    @Test
     fun ownLegacyPlaylistAndMicroformatFallbackKeepExistingMetadata() {
         val own =
             parse(
