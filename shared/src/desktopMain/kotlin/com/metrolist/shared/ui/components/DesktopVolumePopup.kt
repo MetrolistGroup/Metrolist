@@ -62,7 +62,9 @@ import java.util.Locale
 /**
  * Shows a volume slider popup while [anchor] is hovered or opened from the keyboard.
  *
- * [anchor] must apply the modifier it receives. Scrolling over the anchor or the popup changes volume.
+ * [anchor] must apply the modifier it receives. Scrolling over the anchor or the popup changes volume
+ * relative to [currentVolume], which callers can read live so fast wheel input accumulates.
+ * Arrow keys open the popup; Enter and Space do too unless [activationKeysOpenPopup] is false.
  * Short windows such as the miniplayer can use a horizontal slider or a shorter [sliderLength],
  * because popups are drawn inside the window.
  */
@@ -73,6 +75,8 @@ fun DesktopVolumePopupAnchor(
     modifier: Modifier = Modifier,
     vertical: Boolean = true,
     sliderLength: Dp = 200.dp,
+    currentVolume: () -> Float = { volume },
+    activationKeysOpenPopup: Boolean = true,
     onPopupVisibleChange: (Boolean) -> Unit = {},
     anchor: @Composable (Modifier) -> Unit,
 ) {
@@ -103,7 +107,7 @@ fun DesktopVolumePopupAnchor(
                     .firstOrNull()
                     ?.scrollDelta
                     ?.y ?: 0f
-            onVolumeChange((volume - delta * 0.05f).coerceIn(0f, 1f))
+            onVolumeChange((currentVolume() - delta * 0.05f).coerceIn(0f, 1f))
             event.changes.forEach { it.consume() }
         }
 
@@ -111,7 +115,11 @@ fun DesktopVolumePopupAnchor(
         anchor(
             Modifier
                 .onPreviewKeyEvent { event ->
-                    if (event.key in listOf(Key.DirectionUp, Key.DirectionDown, Key.Enter, Key.Spacebar)) {
+                    val opensPopup =
+                        event.key == Key.DirectionUp ||
+                            event.key == Key.DirectionDown ||
+                            (activationKeysOpenPopup && (event.key == Key.Enter || event.key == Key.Spacebar))
+                    if (opensPopup) {
                         if (event.type == KeyEventType.KeyDown) keyboardVolume = true
                         true
                     } else {

@@ -1037,6 +1037,9 @@ private fun MiniplayerVolumeButton(
         onVolumeChange = PlayerState::setVolumeLevel,
         vertical = vertical,
         sliderLength = sliderLength,
+        currentVolume = { PlayerState.volume },
+        // Enter and Space keep toggling mute here; the arrow keys open the popup.
+        activationKeysOpenPopup = false,
         onPopupVisibleChange = onPopupVisibleChange,
     ) { anchorModifier ->
         IconButton(
