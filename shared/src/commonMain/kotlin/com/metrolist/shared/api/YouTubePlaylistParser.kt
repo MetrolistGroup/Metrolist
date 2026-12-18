@@ -17,6 +17,18 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 internal object YouTubePlaylistParser {
+    private val customPlaylistCover = Regex("""https://i\.ytimg\.com/pl_c/(PL[\w-]+)/studio_square_thumbnail\.jpg""")
+
+    fun customCoverPlaylistId(url: String): String? =
+        customPlaylistCover.matchEntire(url.substringBefore('?').substringBefore('#'))?.groupValues?.get(1)
+
+    fun microformatThumbnail(response: BrowseResponse): String? =
+        response.microformat
+            ?.get("microformatDataRenderer")
+            .asObject()
+            ?.get("thumbnail")
+            .thumbnailUrl()
+
     fun parsePlaylistSections(
         response: BrowseResponse,
         parsed: YouTubeResponseParser.ParsedBrowse,
@@ -52,7 +64,7 @@ internal object YouTubePlaylistParser {
         val thumbnail =
             headers.firstNotNullOfOrNull { it["thumbnail"].thumbnailUrl() }
                 ?: editable?.get("thumbnail").thumbnailUrl()
-                ?: microformat?.get("thumbnail").thumbnailUrl()
+                ?: microformatThumbnail(response)
         val description =
             headers.firstNotNullOfOrNull { it["description"].descriptionText() }
                 ?: editable?.get("description").descriptionText()
