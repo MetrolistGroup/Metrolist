@@ -3,6 +3,7 @@ package com.metrolist.shared.api
 import com.metrolist.innertubex.models.response.BrowseResponse
 import com.metrolist.shared.api.YouTubeResponseParser.browseId
 import com.metrolist.shared.api.YouTubeResponseParser.descriptionRunsToTextWithUrls
+import com.metrolist.shared.api.YouTubeResponseParser.isMetadataSeparator
 import com.metrolist.shared.api.YouTubeResponseParser.parseItem
 import com.metrolist.shared.api.YouTubeResponseParser.tabSectionList
 import com.metrolist.shared.model.AlbumItem
@@ -166,6 +167,7 @@ internal object YouTubeAlbumParser {
         }
 
         for ((id, name) in parsedArtists) {
+            if (name.trim().isMetadataSeparator()) continue
             var thumb: String? = null
             if (header != null) {
                 val runs =

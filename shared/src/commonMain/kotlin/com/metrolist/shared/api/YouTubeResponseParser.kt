@@ -504,7 +504,7 @@ internal object YouTubeResponseParser {
             .primitiveText()
             ?.replace(thumbnailDimensionsPattern, "=s0")
 
-    private fun String.isMetadataSeparator(): Boolean = isBlank() || this == "•" || this == "&" || this == ","
+    internal fun String.isMetadataSeparator(): Boolean = isBlank() || this == "•" || this == "&" || this == ","
 
     private fun JsonArray?.uploadArtists(): List<ArtistTiny> =
         this

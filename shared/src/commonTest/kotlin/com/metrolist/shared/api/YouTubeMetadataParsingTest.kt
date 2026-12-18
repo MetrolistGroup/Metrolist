@@ -75,6 +75,22 @@ class YouTubeMetadataParsingTest {
     }
 
     @Test
+    fun albumArtistCreditsSkipStandaloneAmpersands() {
+        val response =
+            Json.decodeFromString<BrowseResponse>(
+                """{"microformat":{"microformatDataRenderer":{"urlCanonical":"https://music.youtube.com/playlist?list=OLAK5uy_test"}},
+                "header":{"musicResponsiveHeaderRenderer":{"straplineTextOne":{"runs":[
+                    {"text":"Aly & Fila","navigationEndpoint":{"browseEndpoint":{"browseId":"UCfirst"}}},
+                    {"text":" "},{"text":"&"},{"text":" "},
+                    {"text":"Ferry Tayle","navigationEndpoint":{"browseEndpoint":{"browseId":"UCsecond"}}}
+                ]}}}}""",
+            )
+
+        val album = requireNotNull(YouTubeAlbumParser.parseAlbumHeader(response, "MPREtest")).item
+        assertEquals(listOf("UCfirst" to "Aly & Fila", "UCsecond" to "Ferry Tayle"), album.artists.map { it.id to it.name })
+    }
+
+    @Test
     fun parsesClockDurationsButNotYears() {
         assertEquals(225L, parseDurationSeconds("3:45"))
         assertEquals(3_723L, parseDurationSeconds("1:02:03"))
