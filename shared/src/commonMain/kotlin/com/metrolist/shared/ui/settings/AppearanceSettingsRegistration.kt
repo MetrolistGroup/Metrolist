@@ -744,11 +744,13 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                         checked = settings.immersivePlayer,
                     ) { settings.immersivePlayer = it }
                 }
-                switch(
-                    id = "roundedPlayButton",
-                    title = stringResource(Res.string.use_rounded_rect_play_button),
-                    checked = settings.useRoundedRectPlayButton,
-                ) { settings.useRoundedRectPlayButton = it }
+                if (selectedPlayerType == PlayerType.MODERN) {
+                    switch(
+                        id = "roundedPlayButton",
+                        title = stringResource(Res.string.use_rounded_rect_play_button),
+                        checked = settings.useRoundedRectPlayButton,
+                    ) { settings.useRoundedRectPlayButton = it }
+                }
                 switch(
                     id = "monochromePlayerControls",
                     title = stringResource(Res.string.monochrome_player_controls),
