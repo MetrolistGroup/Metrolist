@@ -378,6 +378,13 @@
     <string name="lyrics_offset_decrease">−%1$d مللي ثانية</string>
     <string name="lyrics_offset_increase">+%1$d مللي ثانية</string>
     <string name="milliseconds_unit">مللي ثانية</string>
+    <string name="skip_all">تخطي الكل</string>
+    <string name="copy_error">نسخ الخطأ</string>
+    <string name="playlist_save_stopped">تم إيقاف الإضافة إلى %1$s. أعد المحاولة للإكمال.</string>
+    <string name="playlist_cache_failed">تم الحفظ في %1$s على YouTube. أعد المحاولة لتحديث هذا الجهاز.</string>
+    <string name="playlist_save_failed">تعذّرت الإضافة إلى %1$s</string>
+    <string name="playlist_save_pending">تم الحفظ في %1$s. ستتم المزامنة عند الاتصال بالإنترنت.</string>
+    <string name="playlist_save_skipped">تم تخطي المكرّر في %1$s</string>
     <string name="playlist_add_progress">تمت معالجة %1$d من أصل %2$d أغنية</string>
     <string name="upload_sign_in_required">سجّل الدخول إلى YouTube Music قبل رفع الأغاني.</string>
     <string name="upload_unsupported_type">نوع الملف غير مدعوم. استخدم mp3 أو m4a أو wma أو flac أو ogg.</string>
