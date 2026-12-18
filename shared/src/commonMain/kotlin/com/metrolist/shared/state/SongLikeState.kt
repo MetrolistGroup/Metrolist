@@ -313,15 +313,16 @@ object SongLikeState {
     ) {
         customOrdersCache = null
         val orders = loadCustomOrders().toMutableMap()
-        val migratedOrder =
-            if (oldAccount in customOrderUpdates) {
-                customOrderUpdates[oldAccount]?.map(SongItem::id)
-            } else {
-                orders[oldAccount]
-            }
+        val offlineAccount = OFFLINE_ACCOUNT + oldAccount
+        val migratedOrder = savedCustomOrder(oldAccount)
         val existingNewOrder = savedCustomOrder(newAccount)
         val hasFinalOrder =
             when {
+                settings.likedSongsOrderAccount == offlineAccount && settings.likedSongsOrderCustomized -> {
+                    orders[newAccount] = mergeOfflineOrder(existingNewOrder ?: migratedOrder.orEmpty(), _likedSongsFlow.value)
+                    true
+                }
+
                 existingNewOrder != null -> {
                     orders[newAccount] = existingNewOrder
                     updateLikedSongs(_likedSongsFlow.value.applyCustomOrder(existingNewOrder))
@@ -343,7 +344,7 @@ object SongLikeState {
                     false
                 }
             }
-        // Keep likedSongsOrderAccount on oldAccount until the likes snapshot is written so both customized and uncustomized retries stay idempotent.
+        // Keep the source identity until the likes snapshot is written so a failed migration can retry.
         val stagedOrdersJson = Json.encodeToString(orders)
         val songsJson = Json.encodeToString(_likedSongsFlow.value)
         val recencyJson = Json.encodeToString(likedSongRecency.value)
@@ -357,7 +358,7 @@ object SongLikeState {
             settings.likedSongsOrderCustomized = hasFinalOrder
             settings.likedSongsOrderAccount = newAccount
         }
-        val cleanedOrders = orders.toMutableMap().apply { remove(oldAccount) }
+        val cleanedOrders = orders - oldAccount - offlineAccount
         if (cleanedOrders.size != orders.size) {
             val cleanedOrdersJson = Json.encodeToString(cleanedOrders)
             persistenceGate.withLock {
@@ -366,7 +367,7 @@ object SongLikeState {
             }
         }
         customOrdersCache = cleanedOrders
-        customOrderUpdates = customOrderUpdates - oldAccount - newAccount
+        customOrderUpdates = customOrderUpdates - oldAccount - offlineAccount - newAccount
         successfulRefresh = null
         enqueueSnapshot()
     }
@@ -399,9 +400,10 @@ object SongLikeState {
         if (!isVerifiedPersonalSession(settings, current)) return null
         val oldAccount = cookieOrderAccount(settings.innerTubeCookie, settings.innerTubeAuthUser) ?: return null
         if (oldAccount == current) return null
-        return oldAccount.takeIf {
-            previous.removePrefix(OFFLINE_ACCOUNT) == oldAccount || (previous == current && oldAccount in loadCustomOrders())
-        }
+        if (previous.removePrefix(OFFLINE_ACCOUNT) == oldAccount) return oldAccount
+        if (previous != current) return null
+        val orders = loadCustomOrders()
+        return oldAccount.takeIf { it in orders || OFFLINE_ACCOUNT + it in orders }
     }
 
     internal fun hasPendingCookieOrderMigration(): Boolean =

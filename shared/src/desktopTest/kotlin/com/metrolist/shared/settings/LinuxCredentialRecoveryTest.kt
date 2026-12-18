@@ -902,13 +902,19 @@ class LinuxCredentialRecoveryTest {
                     SongLikeState.refreshFromSettings()
                     SongLikeState.activateCurrentAccount()
                     assertTrue(SongLikeState.addLike(saved))
+                    assertTrue(SongLikeState.addLike(localSong))
                     val finishDiscoveryImport = SongLikeState.captureLikeImporter()
                     authManager.clearAllCredentials {}.getOrThrow()
+                    val offlineAccount = Settings.shared.likedSongsOrderAccount
+                    SongLikeState.moveLike(saved.id, localSong.id)
                     authManager.saveCredentials("SAPISID=discovering", "", "", accountInfo, "0")
                     assertTrue(resolveDelegatedSessionSafely { listOf(personal, brand) })
+                    val migratedOrders = Json.decodeFromString<Map<String, List<String>>>(Settings.shared.likedSongsCustomOrdersJson)
+                    assertEquals(listOf(saved.id, localSong.id), migratedOrders["personal-user|0"])
+                    assertFalse(offlineAccount in migratedOrders)
                     finishDiscoveryImport(listOf(remoteSong2))
                     finishGuestImport(listOf(remoteSong3))
-                    assertEquals(setOf(saved.id, remoteSong2.id, remoteSong3.id), SongLikeState.likedSongIds.value)
+                    assertEquals(setOf(saved.id, localSong.id, remoteSong2.id, remoteSong3.id), SongLikeState.likedSongIds.value)
                     assertEquals(
                         mapOf(saved.id to "LIKE", remoteSong2.id to "LIKE", remoteSong3.id to "LIKE"),
                         Json.decodeFromString<Map<String, String>>(Settings.shared.pendingSongVotesJson),
