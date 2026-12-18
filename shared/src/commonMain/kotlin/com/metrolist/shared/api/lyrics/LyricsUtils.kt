@@ -218,7 +218,7 @@ object LyricsUtils {
                 textAlign = base
             }
 
-            if (textAlign != TextAlign.Center) {
+            if (singerId != null && textAlign != TextAlign.Center) {
                 totalCount++
                 if (textAlign == TextAlign.End) rightCount++
             }
@@ -229,6 +229,7 @@ object LyricsUtils {
             (rightCount.toFloat() / totalCount) >= 0.85f
         ) {
             assignments.keys.forEach { idx ->
+                if (lyrics[idx].agent == null) return@forEach
                 assignments[idx] =
                     when (assignments[idx]) {
                         TextAlign.Start -> TextAlign.End
