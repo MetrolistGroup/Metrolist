@@ -2818,4 +2818,5 @@
     <string name="car_lights_send_now">立即傳送顏色</string>
     <string name="car_lights_send_now_description">重新傳送目前主題色</string>
     <string name="linux_audio_legacy_fallback">Metrolist 在 Linux 上使用 PipeWire 播放音訊。由於 PipeWire 不可用，目前使用舊版音訊輸出。PulseAudio 使用者可以繼續聆聽或切換到 PipeWire。</string>
+    <string name="edit_history_entry">更改歷史紀錄</string>
 </resources>
