@@ -566,7 +566,6 @@
         <item quantity="other">%1$d artis diblokir</item>
     </plurals>
     <string name="android_auto_pinned_playlists">Dhaptar lagu kanggo nyopir sing disemataké</string>
-    <string name="android_auto_pinned_playlists_desc">Pilih nganti enem dhaptar lagu supaya katon dhisik ing kaca ngarep mobil lan bisa diputer kanthi sapisan tutul. Urutané manut pilihanmu.</string>
     <string name="android_auto_pinned_playlists_count">Disemataké: %1$d saka %2$d</string>
     <string name="android_auto_choose_pinned_playlists">Pilih dhaptar lagu kanggo nyopir</string>
     <string name="android_auto_pinned_playlist_mode">Puteran dhaptar lagu</string>

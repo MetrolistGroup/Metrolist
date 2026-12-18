@@ -409,7 +409,6 @@
         <item quantity="other">%1$d artister blockerade</item>
     </plurals>
     <string name="android_auto_pinned_playlists">Fästa spellistor för bilresan</string>
-    <string name="android_auto_pinned_playlists_desc">Välj upp till sex spellistor som ska visas först på bilens startskärm och kunna spelas upp med ett tryck. De visas i den ordning du valde dem.</string>
     <string name="android_auto_pinned_playlists_count">Fästa: %1$d av %2$d</string>
     <string name="android_auto_choose_pinned_playlists">Välj spellistor för bilresan</string>
     <string name="android_auto_pinned_playlist_mode">Uppspelning av spellista</string>

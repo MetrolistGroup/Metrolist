@@ -2498,7 +2498,6 @@
         <item quantity="other">%1$d artiesten geblokkeerd</item>
     </plurals>
     <string name="android_auto_pinned_playlists">Vastgezette afspeellijsten voor onderweg</string>
-    <string name="android_auto_pinned_playlists_desc">Kies maximaal zes afspeellijsten die bovenaan het startscherm van de auto komen te staan. Je kunt ze met één tik afspelen. Ze blijven in de volgorde waarin je ze kiest.</string>
     <string name="android_auto_pinned_playlists_count">Vastgezet: %1$d van %2$d</string>
     <string name="android_auto_choose_pinned_playlists">Afspeellijsten voor onderweg kiezen</string>
     <string name="android_auto_pinned_playlist_mode_desc">Kies hoe vastgezette afspeellijsten voor onderweg starten</string>

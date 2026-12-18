@@ -540,7 +540,6 @@
     <string name="collection_sort_oldest">เก่าสุด</string>
     <string name="updates_checking">กำลังตรวจหาอัปเดต…</string>
     <string name="library_favorite_songs">เพลงโปรด</string>
-    <string name="android_auto_pinned_playlists_desc">เลือกได้สูงสุด 6 เพลย์ลิสต์เพื่อแสดงเป็นอันดับแรกบนหน้าจอหลักของรถและแตะเล่นได้ทันที เพลย์ลิสต์จะเรียงตามลำดับที่เลือก</string>
     <string name="hidden_playlists_empty">ไม่มีรายการที่ซ่อนในคลังเพลง</string>
     <string name="settings_home_section_items">%1$d รายการ</string>
     <string name="album_no_songs">ไม่มีเพลงในอัลบั้มนี้</string>

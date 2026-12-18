@@ -413,7 +413,6 @@
         <item quantity="other">%1$d artistia estetty</item>
     </plurals>
     <string name="android_auto_pinned_playlists">Kiinnitetyt autosoittolistat</string>
-    <string name="android_auto_pinned_playlists_desc">Valitse enintään kuusi soittolistaa, jotka näkyvät ensimmäisinä auton aloitusnäytössä ja jotka voit käynnistää yhdellä napautuksella. Listat näkyvät valintajärjestyksessä.</string>
     <string name="android_auto_pinned_playlists_count">Kiinnitetty %1$d/%2$d</string>
     <string name="android_auto_choose_pinned_playlists">Valitse autosoittolistat</string>
     <string name="android_auto_pinned_playlist_mode">Soittolistan toisto</string>

@@ -636,7 +636,6 @@
     <string name="collection_sort_oldest">古い順</string>
     <string name="updates_checking">アップデートを確認中…</string>
     <string name="library_favorite_songs">お気に入りの曲</string>
-    <string name="android_auto_pinned_playlists_desc">車のホーム画面の先頭に表示し、ワンタップで再生できるプレイリストを6件まで選べます。選択した順に表示されます。</string>
     <string name="hidden_playlists_empty">非表示のライブラリ項目はありません</string>
     <string name="settings_home_section_items">%1$d件</string>
     <string name="album_no_songs">このアルバムには曲がありません</string>

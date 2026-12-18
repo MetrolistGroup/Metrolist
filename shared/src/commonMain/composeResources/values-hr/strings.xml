@@ -628,7 +628,6 @@
     <string name="collection_sort_oldest">Najstarije</string>
     <string name="updates_checking">Provjera ažuriranja…</string>
     <string name="library_favorite_songs">Omiljene pjesme</string>
-    <string name="android_auto_pinned_playlists_desc">Odaberite do šest playlista koje će se prve prikazati na početnom zaslonu automobila za reprodukciju jednim dodirom. Zadržat će redoslijed odabira.</string>
     <string name="settings_home_section_items">Broj stavki: %1$d</string>
     <string name="album_no_songs">Na ovom albumu nema pjesama</string>
     <string name="hidden_from_home">Skriveno s početne stranice: %1$s</string>

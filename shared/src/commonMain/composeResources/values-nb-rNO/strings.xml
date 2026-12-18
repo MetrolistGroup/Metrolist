@@ -537,7 +537,6 @@
     <string name="collection_sort_oldest">Eldste først</string>
     <string name="updates_checking">Ser etter oppdateringer …</string>
     <string name="library_favorite_songs">Favorittsanger</string>
-    <string name="android_auto_pinned_playlists_desc">Velg opptil seks spillelister som skal vises først på startskjermen i bilen og kunne spilles av med ett trykk. De vises i den rekkefølgen du velger dem.</string>
     <string name="hidden_playlists_empty">Ingen skjulte elementer i biblioteket</string>
     <string name="settings_home_section_items">%1$d elementer</string>
     <string name="album_no_songs">Ingen sanger på dette albumet</string>

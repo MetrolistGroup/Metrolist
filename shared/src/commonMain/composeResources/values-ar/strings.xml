@@ -688,7 +688,6 @@
     <string name="collection_sort_oldest">الأقدم</string>
     <string name="updates_checking">جارٍ التحقق من التحديثات…</string>
     <string name="library_favorite_songs">الأغاني المفضلة</string>
-    <string name="android_auto_pinned_playlists_desc">حدّد حتى ٦ قوائم تشغيل لعرضها في مقدمة شاشة السيارة للتشغيل بلمسة واحدة، ويُحفظ ترتيب اختيارك لها.</string>
     <string name="hidden_playlists_empty">لا توجد أي عناصر مخفية في المكتبة</string>
     <string name="settings_home_section_items">%1$d عنصر</string>
     <string name="album_no_songs">لا توجد أغانٍ في هذا الألبوم</string>

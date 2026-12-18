@@ -314,7 +314,6 @@
     <string name="collection_sort_oldest">පැරණිම</string>
     <string name="updates_checking">යාවත්කාලීන කිරීම් තිබේදැයි බලමින්…</string>
     <string name="library_favorite_songs">ප්‍රියතම ගීත</string>
-    <string name="android_auto_pinned_playlists_desc">එක් තට්ටු කිරීමකින් වාදනය කිරීමට මෝටර් රථයේ මුල් තිරයේ මුලින්ම පෙන්වන ධාවන ලැයිස්තු හයක් දක්වා තෝරන්න. ඒවා තේරූ පිළිවෙළට තබා ගැනේ.</string>
     <string name="hidden_playlists_empty">පුස්තකාලයේ සැඟවූ අයිතම නැත</string>
     <string name="settings_home_section_items">අයිතම %1$dක්</string>
     <string name="lyrics_text_position_left">වම</string>

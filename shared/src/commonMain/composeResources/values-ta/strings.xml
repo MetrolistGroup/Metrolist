@@ -472,7 +472,6 @@
     <string name="collection_sort_oldest">பழையவை முதலில்</string>
     <string name="updates_checking">புதுப்பிப்புகள் சரிபார்க்கப்படுகின்றன…</string>
     <string name="library_favorite_songs">பிடித்த பாடல்கள்</string>
-    <string name="android_auto_pinned_playlists_desc">ஒரே தட்டில் இயக்கக் காரின் முகப்புத் திரையில் முதலில் காட்ட ஆறு பாடல் பட்டியல்கள் வரை தேர்ந்தெடுக்கவும். தேர்ந்தெடுத்த வரிசை மாறாது.</string>
     <string name="hidden_playlists_empty">நூலகத்தில் எதையும் மறைக்கவில்லை</string>
     <string name="settings_home_section_items">%1$d உருப்படிகள்</string>
     <string name="album_no_songs">இந்த ஆல்பத்தில் பாடல்கள் இல்லை</string>

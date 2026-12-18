@@ -412,7 +412,6 @@
     <string name="lyrics_source_preference">Gérer les sources de paroles</string>
     <string name="blocked_artists_empty_desc">Bloquez un·e artiste dans le menu du lecteur pour l'exclure de la lecture et des recommandations</string>
     <string name="spotify_track_limit_warning">Les importations depuis Spotify sont limitées aux 5000 premiers titres de chaque playlist.</string>
-    <string name="android_auto_pinned_playlists_desc">Sélectionnez jusqu'à six playlists à afficher en premier sur l'écran d'accueil de votre voiture pour une lecture en un clic. L'ordre de sélection est préservé.</string>
     <string name="lyrics_provider_better_lyrics_description">Paroles TTML synchronisées mot par mot avec les rôles des chanteurs, les chœurs et les translittérations, le cas échéant</string>
     <string name="lyrics_alignment">Alignement des paroles</string>
     <string name="lyrics_auto_scroll">Défilement automatique</string>

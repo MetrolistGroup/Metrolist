@@ -377,7 +377,6 @@
     <string name="collection_sort_oldest">Oldest</string>
     <string name="updates_checking">Checking for updates…</string>
     <string name="library_favorite_songs">Favourite songs</string>
-    <string name="android_auto_pinned_playlists_desc">Choose up to six playlists to show first on the car home screen for one-tap playback. Their selection order is preserved.</string>
     <string name="hidden_playlists_empty">No hidden library items</string>
     <string name="settings_home_section_items">Items: %1$d</string>
     <string name="lyrics_text_position_left">Left</string>

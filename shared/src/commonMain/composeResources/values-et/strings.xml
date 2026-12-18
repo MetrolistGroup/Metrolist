@@ -644,7 +644,6 @@
     <string name="collection_sort_oldest">Vanimad</string>
     <string name="updates_checking">Uuenduste otsimine…</string>
     <string name="library_favorite_songs">Lemmiklood</string>
-    <string name="android_auto_pinned_playlists_desc">Vali kuni kuus esitusloendit, mis kuvatakse auto avakuval esimesena ja mida saad esitada ühe puudutusega. Valikujärjekord säilib.</string>
     <string name="settings_home_section_items">%1$d üksust</string>
     <string name="album_no_songs">Selles albumis pole lugusid</string>
     <string name="restore_error_unknown">Lisateavet pole saadaval.</string>

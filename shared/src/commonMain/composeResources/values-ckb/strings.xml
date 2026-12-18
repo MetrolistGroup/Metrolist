@@ -533,7 +533,6 @@
     <string name="blocked_artists_empty">هیچ هونەرمەندێک گەمارۆ نەدراوە</string>
     <string name="blocked_artists_empty_desc">لە منیوی پەخشکەر هونەرمەندێک گەمارۆ بدە بۆ ئەوەی لە پەخش و پێشنیارەکاندا دەرنەکەوێت</string>
     <string name="android_auto_pinned_playlists">لیستە جێگیرکراوەکانی پەخش بۆ شۆفێری</string>
-    <string name="android_auto_pinned_playlists_desc">تا شەش لیستی پەخش هەڵبژێرە بۆ ئەوەی لە سەرەتای شاشەی سەرەکیی ئۆتۆمبێل دەربکەون و بە یەک لێدان پەخش بکرێن. ڕیزی هەڵبژاردنیان دەپارێزرێت.</string>
     <string name="android_auto_pinned_playlists_count">جێگیرکراو: %1$d لە %2$d</string>
     <string name="android_auto_choose_pinned_playlists">لیستەکانی پەخش بۆ شۆفێری هەڵبژێرە</string>
     <string name="android_auto_pinned_playlist_mode">پەخشکردنی لیستی پەخش</string>

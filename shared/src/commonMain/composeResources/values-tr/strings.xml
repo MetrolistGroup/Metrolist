@@ -417,7 +417,6 @@
         <item quantity="other">%1$d sanatçı engellendi</item>
     </plurals>
     <string name="android_auto_pinned_playlists">Sabitlenmiş sürüş listeleri</string>
-    <string name="android_auto_pinned_playlists_desc">Tek dokunuşla oynatma için araç ana ekranında ilk sırada gösterilecek en fazla altı çalma listesi seçin. Seçim sırası korunur.</string>
     <string name="android_auto_pinned_playlists_count">Sabitlendi: %1$d / %2$d</string>
     <string name="android_auto_choose_pinned_playlists">Sürüş listelerini seçin</string>
     <string name="android_auto_pinned_playlist_mode">Çalma listesi oynatma</string>

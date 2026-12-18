@@ -318,7 +318,6 @@
     <string name="collection_sort_oldest">Seniausi</string>
     <string name="updates_checking">Tikrinama, ar yra atnaujinimų…</string>
     <string name="library_favorite_songs">Mėgstamiausios dainos</string>
-    <string name="android_auto_pinned_playlists_desc">Pasirinkite iki šešių grojaraščių, kurie bus rodomi automobilio pradžios ekrano viršuje ir paleidžiami vienu palietimu. Pasirinkimo tvarka išliks.</string>
     <string name="hidden_playlists_empty">Paslėptų bibliotekos elementų nėra</string>
     <string name="settings_home_section_items">Elementų: %1$d</string>
     <string name="lyrics_text_position_left">Kairėje</string>

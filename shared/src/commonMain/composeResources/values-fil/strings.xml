@@ -395,7 +395,6 @@
         <item quantity="other">%1$d na artista ang naka-block</item>
     </plurals>
     <string name="android_auto_pinned_playlists">Mga naka-pin na driving playlist</string>
-    <string name="android_auto_pinned_playlists_desc">Pumili ng hanggang anim na playlist na unang ipapakita sa home screen ng kotse para mapatugtog sa isang tap. Mananatili ang pagkakasunod-sunod ng pagpili mo.</string>
     <string name="android_auto_pinned_playlists_count">Naka-pin: %1$d sa %2$d</string>
     <string name="android_auto_choose_pinned_playlists">Pumili ng mga driving playlist</string>
     <string name="android_auto_pinned_playlist_mode_desc">Pumili kung paano magsisimula ang mga naka-pin na driving playlist</string>
