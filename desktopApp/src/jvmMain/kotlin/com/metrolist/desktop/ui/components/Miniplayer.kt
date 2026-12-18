@@ -3,7 +3,7 @@
  * Licensed under GPL-3.0 | See git history for contributors
  */
 
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalComposeUiApi::class)
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
 package com.metrolist.desktop.ui.components
 
@@ -47,12 +47,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderColors
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -70,7 +66,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
@@ -79,9 +74,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerIcon
-import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -94,6 +87,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.WindowPosition
@@ -132,12 +126,12 @@ import com.metrolist.shared.generated.resources.pause
 import com.metrolist.shared.generated.resources.play
 import com.metrolist.shared.generated.resources.previous
 import com.metrolist.shared.generated.resources.unmute
-import com.metrolist.shared.generated.resources.volume
 import com.metrolist.shared.model.isLive
 import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.ArtistSubtitle
+import com.metrolist.shared.ui.components.DesktopVolumePopupAnchor
 import com.metrolist.shared.ui.components.MetadataLink
 import com.metrolist.shared.ui.components.lyrics.contextLyricsText
 import com.metrolist.shared.ui.components.lyrics.rememberLyricsLineSyncState
@@ -515,11 +509,18 @@ private fun StandardMiniplayer(
                                 PlaybackControls(colorScheme)
                                 Spacer(Modifier.width(8.dp))
                             }
-                            MiniplayerVolume(
-                                iconTint = colorScheme.onSurfaceVariant,
-                                sliderColors = SliderDefaults.colors(),
-                                modifier = Modifier.weight(1f),
-                            )
+                            // Narrow Linux windows can leave no room beside the playback controls.
+                            BoxWithConstraints(Modifier.weight(1f)) {
+                                if (maxWidth >= 40.dp) {
+                                    // The window is too short for the player bar's vertical slider.
+                                    MiniplayerVolumeButton(
+                                        tint = colorScheme.onSurfaceVariant,
+                                        iconSize = 20.dp,
+                                        vertical = false,
+                                        sliderLength = 120.dp,
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -687,7 +688,9 @@ private fun FocusModeMiniplayer(
     val interactionSource = remember { MutableInteractionSource() }
     val isHovered by interactionSource.collectIsHoveredAsState()
     var hasFocus by remember { mutableStateOf(false) }
-    val showControls = isHovered || hasFocus
+    // The popup draws over the window, so hovering it no longer counts as hovering the miniplayer.
+    var volumePopupVisible by remember { mutableStateOf(false) }
+    val showControls = isHovered || hasFocus || volumePopupVisible
     Surface(
         modifier =
             Modifier
@@ -736,6 +739,13 @@ private fun FocusModeMiniplayer(
                         modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
+                        MiniplayerVolumeButton(
+                            tint = Color.White,
+                            iconSize = 18.dp,
+                            vertical = true,
+                            sliderLength = 160.dp,
+                            onPopupVisibleChange = { volumePopupVisible = it },
+                        )
                         IconButton(
                             onClick = { Settings.shared.miniplayerFocusMode = !Settings.shared.miniplayerFocusMode },
                             modifier = Modifier.size(40.dp),
@@ -883,19 +893,6 @@ private fun FocusModeMiniplayer(
                                 }
                             }
                         }
-
-                        Spacer(Modifier.height(8.dp))
-
-                        MiniplayerVolume(
-                            iconTint = Color.White,
-                            sliderColors =
-                                SliderDefaults.colors(
-                                    thumbColor = Color.White,
-                                    activeTrackColor = Color.White,
-                                    inactiveTrackColor = Color.White.copy(alpha = 0.3f),
-                                ),
-                            modifier = Modifier.width(200.dp),
-                        )
                     }
 
                     MiniplayerProgress(
@@ -1027,82 +1024,43 @@ private fun PlaybackControls(colorScheme: ColorScheme) {
 }
 
 @Composable
-private fun MiniplayerVolume(
-    iconTint: Color,
-    sliderColors: SliderColors,
-    modifier: Modifier = Modifier,
+private fun MiniplayerVolumeButton(
+    tint: Color,
+    iconSize: Dp,
+    vertical: Boolean,
+    sliderLength: Dp,
+    onPopupVisibleChange: (Boolean) -> Unit = {},
 ) {
     val volume = PlayerState.volume
-    val volumeLabel = stringResource(Res.string.volume)
-    val sliderInteraction = remember { MutableInteractionSource() }
-    val sliderState = rememberSliderState(value = volume)
-    sliderState.value = volume
-    BoxWithConstraints(
-        modifier.onPointerEvent(PointerEventType.Scroll) { event ->
-            val delta =
-                event.changes
-                    .firstOrNull()
-                    ?.scrollDelta
-                    ?.y ?: 0f
-            PlayerState.setVolumeLevel(PlayerState.volume - delta * 0.05f)
-            event.changes.forEach { it.consume() }
-        },
-    ) {
-        // Narrow Linux windows can leave no room beside the playback controls.
-        if (maxWidth < 32.dp) return@BoxWithConstraints
-        val showSlider = maxWidth >= 80.dp
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(
-                onClick = {
-                    if (volume > 0f) {
-                        PlayerState.previousVolume = volume
-                        PlayerState.setVolumeLevel(0f)
-                    } else {
-                        PlayerState.setVolumeLevel(PlayerState.previousVolume)
-                    }
+    DesktopVolumePopupAnchor(
+        volume = volume,
+        onVolumeChange = PlayerState::setVolumeLevel,
+        vertical = vertical,
+        sliderLength = sliderLength,
+        onPopupVisibleChange = onPopupVisibleChange,
+    ) { anchorModifier ->
+        IconButton(
+            onClick = {
+                if (volume > 0f) {
+                    PlayerState.previousVolume = volume
+                    PlayerState.setVolumeLevel(0f)
+                } else {
+                    PlayerState.setVolumeLevel(PlayerState.previousVolume)
+                }
+            },
+            modifier = anchorModifier.size(40.dp),
+            shapes = IconButtonDefaults.shapes(),
+        ) {
+            Icon(
+                when {
+                    volume > 0.66f -> MetrolistIcons.AutoMirrored.Filled.VolumeUp
+                    volume > 0f -> MetrolistIcons.AutoMirrored.Filled.VolumeDown
+                    else -> MetrolistIcons.AutoMirrored.Filled.VolumeOff
                 },
-                modifier = Modifier.size(32.dp),
-                shapes = IconButtonDefaults.shapes(),
-            ) {
-                Icon(
-                    when {
-                        volume > 0.66f -> MetrolistIcons.AutoMirrored.Filled.VolumeUp
-                        volume > 0f -> MetrolistIcons.AutoMirrored.Filled.VolumeDown
-                        else -> MetrolistIcons.AutoMirrored.Filled.VolumeOff
-                    },
-                    stringResource(if (volume > 0f) Res.string.mute else Res.string.unmute),
-                    modifier = Modifier.size(18.dp),
-                    tint = iconTint,
-                )
-            }
-            if (showSlider) {
-                Slider(
-                    state = sliderState,
-                    onValueChange = PlayerState::setVolumeLevel,
-                    colors = sliderColors,
-                    interactionSource = sliderInteraction,
-                    thumb = {
-                        SliderDefaults.Thumb(
-                            interactionSource = sliderInteraction,
-                            colors = sliderColors,
-                            thumbSize = DpSize(4.dp, 20.dp),
-                        )
-                    },
-                    track = {
-                        SliderDefaults.Track(
-                            sliderState = it,
-                            modifier = Modifier.height(6.dp),
-                            colors = sliderColors,
-                            drawStopIndicator = null,
-                        )
-                    },
-                    modifier =
-                        Modifier
-                            .weight(1f)
-                            .height(32.dp)
-                            .semantics { contentDescription = volumeLabel },
-                )
-            }
+                stringResource(if (volume > 0f) Res.string.mute else Res.string.unmute),
+                modifier = Modifier.size(iconSize),
+                tint = tint,
+            )
         }
     }
 }
