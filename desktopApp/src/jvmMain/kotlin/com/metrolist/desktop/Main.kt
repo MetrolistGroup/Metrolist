@@ -168,6 +168,7 @@ import com.metrolist.desktop.window.DesktopWindowScope
 import com.metrolist.desktop.window.IconResources
 import com.metrolist.desktop.window.LinuxWindowFrame
 import com.metrolist.desktop.window.WindowFrame
+import com.metrolist.desktop.window.WindowFrameStyle
 import com.metrolist.desktop.window.WindowVisibility
 import com.metrolist.desktop.window.asComposeFrameWindowScope
 import com.metrolist.desktop.window.desktopApplication
@@ -1598,7 +1599,7 @@ private fun runDesktopApp(args: Array<String>) {
             onCloseRequest = { minimizeToTrayOrClose() },
             title = windowTitle,
             state = windowState,
-            undecorated = isLinux && !useSystemWindowFrame,
+            frameStyle = if (isLinux && !useSystemWindowFrame) WindowFrameStyle.Custom else WindowFrameStyle.System,
             transparent = false,
             icon = dynamicIcon,
             minimumSize = DpSize(800.dp, 500.dp),
