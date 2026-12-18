@@ -1146,8 +1146,7 @@ class ExoPlaybackPlayer(
         attachPlayerListeners(exo)
         scope.launch {
             snapshotFlow { Settings.shared.playAlongsideOtherApps }
-                .combine(carConnected) { _, _ -> wantsAudioFocus() }
-                .distinctUntilChanged()
+                .combine(carConnected) { _, _ -> }
                 .drop(1)
                 .collect { exo.setAudioAttributes(playbackAudioAttributes, shouldHandleAudioFocus()) }
         }
