@@ -270,7 +270,8 @@ android {
         applicationId = "com.metrolist.music"
         minSdk = 24
         targetSdk = 37
-        versionCode = 156
+        // CI passes -PdonnifyBuild=<run number>; local builds keep the old fixed code.
+        versionCode = providers.gradleProperty("donnifyBuild").orNull?.toIntOrNull()?.let { 1000 + it } ?: 156
         versionName = appVersion
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

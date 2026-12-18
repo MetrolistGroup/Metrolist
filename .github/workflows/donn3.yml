@@ -21,17 +21,28 @@ jobs:
           packages: ''
       - shell: bash
         run: android --sdk="$ANDROID_HOME" --no-metrics sdk install platform-tools < <(yes)
+      - name: Pakai keystore tetap supaya update bisa terpasang
+        shell: bash
+        env:
+          DEBUG_KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$DEBUG_KEYSTORE_B64" ]; then
+            echo "::warning::Secret DEBUG_KEYSTORE_B64 belum diisi, tanda tangan APK berubah tiap build"
+            exit 0
+          fi
+          mkdir -p ~/.android
+          echo "$DEBUG_KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
       - shell: bash
         run: |
           sed -i '/^org.gradle.java.home=/d' gradle.properties
-          bash gradlew :androidApp:assembleStandardBenchmark --no-daemon -Dorg.gradle.jvmargs=-Xmx8g
+          bash gradlew :androidApp:assembleStandardBenchmark --no-daemon -PappVersion="$GITHUB_RUN_NUMBER.0.0" -PdonnifyBuild="$GITHUB_RUN_NUMBER" -Dorg.gradle.jvmargs=-Xmx8g
       - name: Terbitkan APK ke Releases
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp "$(ls androidApp/build/outputs/apk/standard/benchmark/*.apk | head -1)" Donnify.apk
-          gh release create "donnify-$GITHUB_RUN_NUMBER" Donnify.apk \
+          gh release create "v$GITHUB_RUN_NUMBER.0.0" Donnify.apk \
             --repo "$GITHUB_REPOSITORY" \
             --title "Donnify #$GITHUB_RUN_NUMBER" \
             --notes "Build otomatis Donnify" \
