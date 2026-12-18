@@ -23,7 +23,7 @@ internal actual fun ImageBitmap.markPixelsImmutable() {
     asSkiaBitmap().setImmutable()
 }
 
-internal actual fun ImageBitmap.filteredImageShader(): Shader =
+internal actual fun ImageBitmap.filteredImageShader(): Shader? =
     asSkiaBitmap().makeShader(FilterTileMode.CLAMP, FilterTileMode.CLAMP, SamplingMode.LINEAR).asComposeShader()
 
 internal actual fun pixelsToImageBitmap(

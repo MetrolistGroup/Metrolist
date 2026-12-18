@@ -7,6 +7,7 @@ package com.metrolist.shared.ui.components.lyrics.words
 
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Canvas
@@ -17,6 +18,7 @@ import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.ImageBitmapConfig
 import androidx.compose.ui.graphics.LinearGradientShader
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.SolidColor
@@ -407,6 +409,7 @@ internal fun DrawScope.drawMaskBand(
 private val BAND_STOPS = listOf(0f, 0.1f, 0.9f, 1f)
 
 // Masks the gradient in one shader. saveLayer + BlendMode.SrcIn drew the band as a solid box on Direct3D.
+// Platforms without a filtered mask shader fall back to that layer.
 internal fun DrawScope.drawMaskGradient(
     mask: ImageBitmap,
     maskScale: Float,
@@ -426,11 +429,31 @@ internal fun DrawScope.drawMaskGradient(
             colors = colors,
             colorStops = stops,
         )
-    val shader = CompositeShader(dst = mask.filteredImageShader(), src = gradient, blendMode = BlendMode.SrcIn)
+    val maskShader = mask.filteredImageShader()
+    val size = Size(mask.width.toFloat(), mask.height.toFloat())
     withTransform({
         scale(inv, inv, Offset.Zero)
         translate(-padM, -padM)
     }) {
-        drawRect(brush = ShaderBrush(shader), size = Size(mask.width.toFloat(), mask.height.toFloat()), alpha = alpha)
+        if (maskShader != null) {
+            val shader = CompositeShader(dst = maskShader, src = gradient, blendMode = BlendMode.SrcIn)
+            drawRect(brush = ShaderBrush(shader), size = size, alpha = alpha)
+        } else {
+            val canvas = drawContext.canvas
+            maskLayerPaint.alpha = alpha
+            canvas.saveLayer(Rect(Offset.Zero, size), maskLayerPaint)
+            drawImage(
+                image = mask,
+                srcOffset = IntOffset.Zero,
+                srcSize = IntSize(mask.width, mask.height),
+                dstOffset = IntOffset.Zero,
+                dstSize = IntSize(mask.width, mask.height),
+                filterQuality = FilterQuality.Low,
+            )
+            drawRect(brush = ShaderBrush(gradient), size = size, blendMode = BlendMode.SrcIn)
+            canvas.restore()
+        }
     }
 }
+
+private val maskLayerPaint = Paint()
