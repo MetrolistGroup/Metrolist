@@ -112,6 +112,7 @@ object SongLikeState {
     val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
     private val voteSyncMutex = Mutex()
     private var importVoteChanges: MutableSet<String>? = null
+    private var importOwner = Any()
     private val voteRevision = atomic(0L)
     private val remoteSyncGate = ReentrantLock()
     private val remoteSyncGeneration = LatestCallGate()
@@ -438,6 +439,7 @@ object SongLikeState {
         val previous = settings.likedSongsOrderAccount
         loadCustomOrders()
         if (previous.isBlank()) {
+            importOwner = Any()
             settings.likedSongsOrderAccount = current
             if (settings.likedSongsOrderCustomized && savedCustomOrder(current) == null) {
                 saveLikedSongs()
@@ -454,6 +456,8 @@ object SongLikeState {
         val signingOut = current == OFFLINE_ACCOUNT + previous
         val returning = previous == OFFLINE_ACCOUNT + current
         val guest = previous.startsWith("signed-out|") && !previous.startsWith(OFFLINE_ACCOUNT)
+        // Imports follow the same library through first login, sign-out and verified account discovery.
+        if (!signingOut && !returning && !guest) importOwner = Any()
         val songs = _likedSongsFlow.value
         val retained =
             when {
@@ -877,25 +881,20 @@ object SongLikeState {
         }
 
     internal fun captureLikeImporter(): (List<SongItem>) -> Unit {
-        val account = activateCurrentAccount()
-        return { songs -> appendLikes(songs, account) }
+        val owner =
+            remoteSyncGate.withLock {
+                activateOrderAccount()
+                importOwner
+            }
+        return { songs -> appendLikes(songs, owner) }
     }
 
-    fun appendLikes(
+    private fun appendLikes(
         songs: List<SongItem>,
-        account: String,
+        owner: Any,
     ) = remoteSyncGate.withLock {
         activateOrderAccount()
-        val settings = Settings.shared
-        val current = settings.likedSongsOrderAccount
-        if (current != account && account != OFFLINE_ACCOUNT + current) {
-            // Discovery may have verified the same personal account while the database import was running.
-            if (!isVerifiedPersonalSession(settings, current) ||
-                account.removePrefix(OFFLINE_ACCOUNT) != cookieOrderAccount(settings.innerTubeCookie, settings.innerTubeAuthUser)
-            ) {
-                return@withLock
-            }
-        }
+        if (owner !== importOwner) return@withLock
         val acknowledged = songs.filterNot { importVoteChanges?.contains(it.id) == true }
         val currentList = _likedSongsFlow.value.toMutableList()
         val existingIds = currentList.mapTo(HashSet()) { it.id }

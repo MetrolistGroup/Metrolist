@@ -248,6 +248,7 @@ class PlaylistImportManager(
                 val account = SongLikeState.activateCurrentAccount()
                 val voteSession = SongLikeState.voteSession(repository, account)
                 return SongLikeState.withImportVoteSync {
+                    val appendLikes = SongLikeState.captureLikeImporter()
                     if (SongLikeState.activateCurrentAccount() != account) throw CancellationException("YouTube account changed")
                     val songsToLike = importSongs.filterNot { SongLikeState.isLiked(it.id) }
 
@@ -285,7 +286,7 @@ class PlaylistImportManager(
                         }
                         Result.success(ImportResult(playlist, importedSongCount))
                     } finally {
-                        SongLikeState.appendLikes(persistedLikes, account)
+                        appendLikes(persistedLikes)
                     }
                 }
             }

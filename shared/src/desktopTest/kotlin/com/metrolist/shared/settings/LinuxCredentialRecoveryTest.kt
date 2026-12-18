@@ -885,6 +885,8 @@ class LinuxCredentialRecoveryTest {
                     // Sign out before discovery, then finish a backup import after the same login is verified.
                     Settings.replaceSharedForTest(Settings(MapSettings()))
                     resetDelegatedSessionLookup()
+                    SongLikeState.refreshFromSettings()
+                    val finishGuestImport = SongLikeState.captureLikeImporter()
                     authManager.saveCredentials("SAPISID=discovering", "", "", accountInfo, "0")
                     SongLikeState.refreshFromSettings()
                     SongLikeState.activateCurrentAccount()
@@ -894,11 +896,18 @@ class LinuxCredentialRecoveryTest {
                     authManager.saveCredentials("SAPISID=discovering", "", "", accountInfo, "0")
                     assertTrue(resolveDelegatedSessionSafely { listOf(personal, brand) })
                     finishDiscoveryImport(listOf(remoteSong2))
-                    assertEquals(setOf(saved.id, remoteSong2.id), SongLikeState.likedSongIds.value)
+                    finishGuestImport(listOf(remoteSong3))
+                    assertEquals(setOf(saved.id, remoteSong2.id, remoteSong3.id), SongLikeState.likedSongIds.value)
                     assertEquals(
-                        mapOf(saved.id to "LIKE", remoteSong2.id to "LIKE"),
+                        mapOf(saved.id to "LIKE", remoteSong2.id to "LIKE", remoteSong3.id to "LIKE"),
                         Json.decodeFromString<Map<String, String>>(Settings.shared.pendingSongVotesJson),
                     )
+
+                    val finishSignedInImport = SongLikeState.captureLikeImporter()
+                    authManager.clearAllCredentials {}.getOrThrow()
+                    finishSignedInImport(listOf(unchanged))
+                    assertTrue(SongLikeState.isLiked(unchanged.id))
+                    assertEquals("LIKE", Json.decodeFromString<Map<String, String>>(Settings.shared.pendingSongVotesJson)[unchanged.id])
                 } finally {
                     voteClient.close()
                 }
