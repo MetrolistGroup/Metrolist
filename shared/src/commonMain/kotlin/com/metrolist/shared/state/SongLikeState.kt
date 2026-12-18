@@ -302,7 +302,7 @@ object SongLikeState {
         if (dataSyncId.isBlank() || settings.delegatedSessionDataSyncId == dataSyncId) return false
         if (current != "$dataSyncId|${settings.innerTubeAuthUser}") return false
         val oldAccount = cookieOrderAccount(settings.innerTubeCookie, settings.innerTubeAuthUser) ?: return false
-        return previous == oldAccount && previous != current
+        return previous.removePrefix(OFFLINE_ACCOUNT) == oldAccount && previous != current
     }
 
     private fun migrateCookieOrderState(
@@ -385,7 +385,7 @@ object SongLikeState {
         remoteSyncGate.withLock {
             commitIdentity()
             val settings = Settings.shared
-            if (settings.likedSongsOrderAccount != oldAccount) return
+            if (settings.likedSongsOrderAccount.removePrefix(OFFLINE_ACCOUNT) != oldAccount) return
             migrateCookieOrderState(settings, oldAccount, newAccount)
         }
     }
@@ -398,7 +398,9 @@ object SongLikeState {
         if (!isVerifiedPersonalSession(settings, current)) return null
         val oldAccount = cookieOrderAccount(settings.innerTubeCookie, settings.innerTubeAuthUser) ?: return null
         if (oldAccount == current) return null
-        return oldAccount.takeIf { previous == oldAccount || (previous == current && oldAccount in loadCustomOrders()) }
+        return oldAccount.takeIf {
+            previous.removePrefix(OFFLINE_ACCOUNT) == oldAccount || (previous == current && oldAccount in loadCustomOrders())
+        }
     }
 
     internal fun hasPendingCookieOrderMigration(): Boolean =
@@ -884,7 +886,16 @@ object SongLikeState {
         account: String,
     ) = remoteSyncGate.withLock {
         activateOrderAccount()
-        if (Settings.shared.likedSongsOrderAccount != account) return@withLock
+        val settings = Settings.shared
+        val current = settings.likedSongsOrderAccount
+        if (current != account && account != OFFLINE_ACCOUNT + current) {
+            // Discovery may have verified the same personal account while the database import was running.
+            if (!isVerifiedPersonalSession(settings, current) ||
+                account.removePrefix(OFFLINE_ACCOUNT) != cookieOrderAccount(settings.innerTubeCookie, settings.innerTubeAuthUser)
+            ) {
+                return@withLock
+            }
+        }
         val acknowledged = songs.filterNot { importVoteChanges?.contains(it.id) == true }
         val currentList = _likedSongsFlow.value.toMutableList()
         val existingIds = currentList.mapTo(HashSet()) { it.id }
