@@ -780,14 +780,15 @@ private fun TitleBarLayout(
         val leftInset = trafficLightInset.roundToPx() + edgePadding
         val rightInset = captionInsets.getRight(this, layoutDirection) + edgePadding
         val usableWidth = (width - leftInset - rightInset).coerceAtLeast(0)
-        // The center keeps the half-width it had under the old 1:2:1 weights; the sides share the rest.
+        // Same budget as the old 1:2:1 weights: half the usable width for the center, a quarter per side.
         val centerPlaceable =
             centerMeasurables.first().measure(
                 Constraints(maxWidth = usableWidth / 2, minHeight = height, maxHeight = height),
             )
-        val sideWidth = usableWidth - centerPlaceable.width
-        val endPlaceable = endMeasurables.first().measure(sideConstraints(sideWidth, height))
-        val startPlaceable = startMeasurables.first().measure(sideConstraints(sideWidth - endPlaceable.width, height))
+        val sideConstraints =
+            Constraints(maxWidth = (usableWidth - centerPlaceable.width) / 2, minHeight = height, maxHeight = height)
+        val startPlaceable = startMeasurables.first().measure(sideConstraints)
+        val endPlaceable = endMeasurables.first().measure(sideConstraints)
         // Window insets are physical, so place in physical coordinates and swap the groups for RTL.
         val isRtl = layoutDirection == LayoutDirection.Rtl
         val leftPlaceable = if (isRtl) endPlaceable else startPlaceable
@@ -806,11 +807,6 @@ private fun TitleBarLayout(
         }
     }
 }
-
-private fun sideConstraints(
-    maxWidth: Int,
-    height: Int,
-) = Constraints(maxWidth = maxWidth.coerceAtLeast(0), minHeight = height, maxHeight = height)
 
 @Composable
 fun TopBarRefreshButton(onRefresh: (() -> Unit)?) {
