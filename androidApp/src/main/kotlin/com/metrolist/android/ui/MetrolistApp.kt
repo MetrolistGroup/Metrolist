@@ -594,7 +594,7 @@ fun MetrolistApp(
         val updateScope = rememberCoroutineScope()
         val appUpdateState by AppUpdateManager.state.collectAsState()
         val hasPendingUpdate =
-                BuildConfig.UPDATER_ENABLED &&
+            BuildConfig.UPDATER_ENABLED &&
                 when (val state = appUpdateState) {
                     is AppUpdateState.Available,
                     is AppUpdateState.Downloading,
