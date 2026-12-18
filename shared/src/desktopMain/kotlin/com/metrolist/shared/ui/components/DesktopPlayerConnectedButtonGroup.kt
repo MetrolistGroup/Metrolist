@@ -333,9 +333,9 @@ fun DesktopPlayerConnectedButtonGroup(
                             val startsSegment = index == 0
                             val endsSegment = index == lastVisibleIndex
                             val focusRequester = remember { FocusRequester() }
-                            var focused by remember(action.contentDescription) { mutableStateOf(false) }
+                            var focused by remember { mutableStateOf(false) }
                             // Capture focus before the position change replaces the toggle's focus target.
-                            val restoreFocus = remember(endsSegment, action.contentDescription) { focused && action.enabled }
+                            val restoreFocus = remember(endsSegment) { focused && action.enabled }
                             if (restoreFocus) {
                                 LaunchedEffect(endsSegment) { focusRequester.requestFocus() }
                             }
