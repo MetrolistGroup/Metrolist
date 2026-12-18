@@ -983,8 +983,10 @@ internal fun LandscapePlayerContent(
     val repeatMode = uiState.repeatMode
     val isShuffleOn = uiState.isShuffleOn
     val isTv = LocalIsTv.current
-    val artworkBehindControls =
-        Settings.shared.playerBackgroundStyle != PlayerBackgroundStyle.SOLID && currentSong?.displayThumbnail != null
+    val playerBackground = Settings.shared.playerBackgroundStyle
+    val artworkBehindControls = playerBackground != PlayerBackgroundStyle.SOLID && currentSong?.displayThumbnail != null
+    val liquidBehindControls =
+        artworkBehindControls && playerBackground == PlayerBackgroundStyle.LIQUID && !(usesFullscreenThumbnail && showVideoSurface)
     val controlsColor =
         if (isTv) {
             val color by animateColorAsState(
@@ -1284,7 +1286,7 @@ internal fun LandscapePlayerContent(
             }
         }
 
-        if (isTv) {
+        if (isTv && !liquidBehindControls) {
             Box(
                 Modifier.fillMaxSize().drawBehind {
                     val start = if (layoutDirection == LayoutDirection.Ltr) 0f else size.width
