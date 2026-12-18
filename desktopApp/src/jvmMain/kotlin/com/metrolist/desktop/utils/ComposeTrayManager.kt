@@ -52,6 +52,8 @@ import kotlin.time.Duration.Companion.milliseconds
 import androidx.compose.ui.window.Tray as StockTray
 import dev.nucleusframework.tray.Tray as NativeTray
 
+internal const val MINIMIZED_ARGUMENT = "--minimized"
+
 object ComposeTrayManager {
     init {
         if (OsUtil.isMac) {
@@ -65,6 +67,16 @@ object ComposeTrayManager {
     private var onQuit: (() -> Unit)? = null
     private var isWindowVisible = mutableStateOf(true)
     internal val windowVisible: Boolean get() = isWindowVisible.value
+    private val hiddenAtStart = mutableStateOf(false)
+
+    /** True until the tray first shows a window that was launched with [MINIMIZED_ARGUMENT]. */
+    internal val isHiddenAtStart: Boolean get() = hiddenAtStart.value
+
+    fun startHidden() {
+        hiddenAtStart.value = true
+        isWindowVisible.value = false
+    }
+
     private val trayEnabled = mutableStateOf(true)
     private var trayDisposed = CompletableDeferred(Unit)
 
@@ -114,6 +126,7 @@ object ComposeTrayManager {
     }
 
     fun showWindow() {
+        hiddenAtStart.value = false
         runOnDesktopUiThread {
             val tao = mainTaoWindow
             if (tao != null) {

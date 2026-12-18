@@ -142,6 +142,7 @@ import com.metrolist.desktop.utils.DesktopNativeCrashRecovery
 import com.metrolist.desktop.utils.DesktopSingleInstance
 import com.metrolist.desktop.utils.DesktopStartup
 import com.metrolist.desktop.utils.DesktopUrlHandler
+import com.metrolist.desktop.utils.MINIMIZED_ARGUMENT
 import com.metrolist.desktop.utils.MacDockIcon
 import com.metrolist.desktop.utils.MatugenColors
 import com.metrolist.desktop.utils.NativeMemoryTrimmer
@@ -1098,6 +1099,7 @@ private fun runDesktopApp(args: Array<String>) {
         exitWithStartupMessage(runBlocking { getString(Res.string.desktop_platform_unsupported) })
     }
     val isLinux = OsUtil.isLinux
+    if (OsUtil.isWindows && MINIMIZED_ARGUMENT in args) ComposeTrayManager.startHidden()
     if (OsUtil.isWindows) {
         WindowsAppIdentity.setProcessIdentity()
     }
@@ -1598,6 +1600,7 @@ private fun runDesktopApp(args: Array<String>) {
             onCloseRequest = { minimizeToTrayOrClose() },
             title = windowTitle,
             state = windowState,
+            visible = !ComposeTrayManager.isHiddenAtStart,
             undecorated = isLinux && !useSystemWindowFrame,
             transparent = false,
             icon = dynamicIcon,
@@ -1606,7 +1609,7 @@ private fun runDesktopApp(args: Array<String>) {
             LaunchedEffect(awtFrame, taoWindow) {
                 val frame = awtFrame
                 if (frame != null) {
-                    if (!frame.isShowing) {
+                    if (!frame.isShowing && !ComposeTrayManager.isHiddenAtStart) {
                         suspendCancellableCoroutine { continuation ->
                             val listener =
                                 object : HierarchyListener {
@@ -1643,6 +1646,10 @@ private fun runDesktopApp(args: Array<String>) {
                     softwareRendering = false
                     AppLogger.info("Main", "Native Wayland backend active (Tao EGL)")
                 }
+            }
+            // A window launched hidden draws nothing, so its startup stages complete without a frame.
+            LaunchedEffect(backendReady) {
+                if (ComposeTrayManager.isHiddenAtStart) startup.frameDrawn(backendReady)
             }
             if (!backendReady) {
                 DesktopDensityProvider {
