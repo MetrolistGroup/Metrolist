@@ -3823,6 +3823,7 @@ class MusicService :
         } finally {
             compatSessionToken.value = null
             mediaSession?.release()
+            MediaArtworkProvider.controllerPackages.clear()
             updateCastWakeLocks(false)
             MediaArtworkProvider.currentArtwork = null
             player.release()
@@ -3929,7 +3930,7 @@ class MusicService :
                     commands.add(MediaSessionConstants.CommandToggleShuffle)
                     commands.add(MediaSessionConstants.CommandToggleRepeat)
                     commands.add(MediaSessionConstants.CommandToggleStartRadio)
-                    MediaArtworkProvider.allowedPackages += controller.packageName
+                    MediaArtworkProvider.controllerPackages += controller.packageName
                 }
                 return MediaSession.ConnectionResult.accept(
                     commands.build(),
@@ -3950,7 +3951,7 @@ class MusicService :
                     .add(MediaSessionConstants.CommandAddToQueue)
                     .add(MediaSessionConstants.CommandAddToTargetPlaylist)
                     .build()
-            MediaArtworkProvider.allowedPackages += controller.packageName
+            MediaArtworkProvider.controllerPackages += controller.packageName
             return MediaSession.ConnectionResult.accept(
                 sessionCommands,
                 automotivePlayerCommands(),
@@ -3978,7 +3979,7 @@ class MusicService :
             automotiveRootBrowsableOnly.remove(controller)
             automotiveRootChildrenLimit.remove(controller)
             if (session.connectedControllers.none { it != controller && it.packageName == controller.packageName }) {
-                MediaArtworkProvider.allowedPackages -= controller.packageName
+                MediaArtworkProvider.controllerPackages -= controller.packageName
             }
             Timber.tag(TAG).d("Media controller disconnected")
             super.onDisconnected(session, controller)

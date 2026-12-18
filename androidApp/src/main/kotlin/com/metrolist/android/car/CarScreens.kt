@@ -82,8 +82,7 @@ internal class CarMediaConnection(
     val tokenRegistered = MutableStateFlow(false)
 
     init {
-        // The host loads artwork URIs from MediaArtworkProvider, which only serves connected media clients.
-        hostPackage?.let { MediaArtworkProvider.allowedPackages += it }
+        hostPackage?.let { MediaArtworkProvider.carHostPackages += it }
         lifecycle.coroutineScope.launch {
             MusicService.compatSessionToken.filterNotNull().collect(::registerToken)
         }
@@ -97,7 +96,7 @@ internal class CarMediaConnection(
 
                 override fun onDestroy(owner: LifecycleOwner) {
                     browser?.let(MediaBrowser::releaseFuture)
-                    hostPackage?.let { MediaArtworkProvider.allowedPackages -= it }
+                    hostPackage?.let { MediaArtworkProvider.carHostPackages -= it }
                 }
             },
         )
