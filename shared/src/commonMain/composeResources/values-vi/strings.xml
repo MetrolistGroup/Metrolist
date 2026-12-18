@@ -702,7 +702,6 @@
     <string name="back">Quay lại</string>
     <string name="appearance_style">Kiểu</string>
     <string name="appearance_app_icon">Biểu tượng ứng dụng</string>
-    <string name="appearance_app_icon_credit">Biểu tượng thay thế do Kayé (@thy_k trên Discord) thiết kế</string>
     <string name="material_you_description">Dùng bảng màu Material được tạo tự động</string>
     <string name="ui_enhancements">Cải tiến giao diện</string>
     <string name="ui_enhancements_description">Ảnh bìa bo tròn hơn, hình nghệ sĩ biểu cảm và chỉ báo đang phát thay cho nút phát</string>

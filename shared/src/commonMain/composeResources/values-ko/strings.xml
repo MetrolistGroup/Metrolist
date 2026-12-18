@@ -1019,7 +1019,6 @@
     <string name="lyrics_share_selected_count">%1$d / %2$d 선택됨</string>
     <string name="metroeq_preset_v_shape">V자형</string>
     <string name="remove_from_recent_question">최근 항목에서 삭제할까요?</string>
-    <string name="appearance_app_icon_credit">대체 아이콘 제작: Kayé (Discord @thy_k)</string>
     <string name="scrobble_min_duration_description">스크로블할 최소 곡 길이(초)</string>
     <string name="metroeq_preset_vocal">보컬</string>
     <string name="queue_current_playing">현재 곡, 재생 중</string>

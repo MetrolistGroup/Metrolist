@@ -311,7 +311,6 @@
     <string name="appearance_theme">Tema</string>
     <string name="appearance_style">Estilo</string>
     <string name="appearance_app_icon">Ícone da aplicação</string>
-    <string name="appearance_app_icon_credit">Ícones alternativos por Kayé (@thy_k no Discord)</string>
     <string name="material_you_description">Usar uma paleta de cores gerada automaticamente pelo Material You</string>
     <string name="song_artwork_colors">Cores da capa da música</string>
     <string name="song_artwork_colors_description">Substituir as cores da aplicação pelas da capa da música atual, quando disponíveis</string>

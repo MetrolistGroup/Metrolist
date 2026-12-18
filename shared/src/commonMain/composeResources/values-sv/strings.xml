@@ -301,7 +301,6 @@
     <string name="appearance_theme">Tema</string>
     <string name="appearance_style">Stil</string>
     <string name="appearance_app_icon">Appikon</string>
-    <string name="appearance_app_icon_credit">Alternativa ikoner av Kayé (@thy_k på Discord)</string>
     <string name="material_you" translatable="false">Material You</string>
     <string name="material_you_description">Använd ett genererat Material-färgschema</string>
     <string name="song_artwork_colors">Färger från låtens omslagsbild</string>

@@ -274,7 +274,6 @@
     <string name="appearance_theme">主题</string>
     <string name="appearance_style">样式</string>
     <string name="appearance_app_icon">应用图标</string>
-    <string name="appearance_app_icon_credit">备选图标由 Kayé（Discord 用户名：@thy_k）设计</string>
     <string name="song_artwork_colors">歌曲封面颜色</string>
     <string name="song_artwork_colors_description">如有当前歌曲封面，则将其覆盖应用颜色</string>
     <string name="theme_palette_style">调色板样式</string>

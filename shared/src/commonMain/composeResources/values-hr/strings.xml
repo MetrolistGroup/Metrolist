@@ -254,7 +254,6 @@
     <string name="appearance_theme">Tema</string>
     <string name="appearance_style">Stil</string>
     <string name="appearance_app_icon">Ikona aplikacije</string>
-    <string name="appearance_app_icon_credit">Alternativne ikone od Kayé (@thy_k na Discordu)</string>
     <string name="material_you" translatable="false">Material You</string>
     <string name="material_you_description">Koristi generiranu Material šemu boja</string>
     <string name="song_artwork_colors">Boje naslovnice</string>

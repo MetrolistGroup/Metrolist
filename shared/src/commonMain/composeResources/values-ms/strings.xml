@@ -291,7 +291,6 @@
     <string name="appearance_theme">Tema</string>
     <string name="appearance_style">Gaya</string>
     <string name="appearance_app_icon">Ikon aplikasi</string>
-    <string name="appearance_app_icon_credit">Ikon alternatif oleh Kayé (@thy_k di Discord)</string>
     <string name="material_you" translatable="false">Material You</string>
     <string name="material_you_description">Gunakan skema warna Material yang dijana</string>
     <string name="song_artwork_colors">Warna daripada karya seni lagu</string>

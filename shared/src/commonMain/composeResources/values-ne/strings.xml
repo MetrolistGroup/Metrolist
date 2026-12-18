@@ -305,7 +305,6 @@
     <string name="appearance_theme">थीम</string>
     <string name="appearance_style">स्टाइल</string>
     <string name="appearance_app_icon">एप आइकन</string>
-    <string name="appearance_app_icon_credit">वैकलपिक आइकन Kayé (@thy_k on Discord) द्वारा</string>
     <string name="material_you" translatable="false">Material You</string>
     <string name="material_you_description">उत्पन्न गरिएको Material रंग योजना प्रयोग गर्नुहोस्</string>
     <string name="song_artwork_colors">गीतको आर्टवर्कबाट रङ्गहरू</string>

@@ -305,7 +305,6 @@
     <string name="appearance_theme">Design</string>
     <string name="appearance_style">Style</string>
     <string name="appearance_app_icon">App-Icon</string>
-    <string name="appearance_app_icon_credit">Alternative Icons von Kayé (@thy_k auf Discord)</string>
     <string name="material_you" translatable="false">Material You</string>
     <string name="material_you_description">Nutze ein generiertes Material You Farbschema</string>
     <string name="song_artwork_colors">Farben vom Song Cover</string>

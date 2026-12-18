@@ -311,7 +311,6 @@
     <string name="appearance_theme">Tema</string>
     <string name="appearance_style">Estilo</string>
     <string name="appearance_app_icon">Ícono de aplicación</string>
-    <string name="appearance_app_icon_credit">Íconos alternativos por Kayé (@thy_k en Discord)</string>
     <string name="material_you" translatable="false">Material You</string>
     <string name="material_you_description">Utilice la paleta de colores dinámica Material You</string>
     <string name="song_artwork_colors">Colores de la portada</string>

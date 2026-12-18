@@ -308,7 +308,6 @@
     <string name="appearance_theme">Tema</string>
     <string name="appearance_style">Estil</string>
     <string name="appearance_app_icon">Icona de l’aplicació</string>
-    <string name="appearance_app_icon_credit">Icones alternatives de Kayé (@thy_k a Discord)</string>
     <string name="material_you" translatable="false">Material You</string>
     <string name="material_you_description">Fes servir un esquema de color de material generat</string>
     <string name="song_artwork_colors">Colors de la portada de la cançó</string>

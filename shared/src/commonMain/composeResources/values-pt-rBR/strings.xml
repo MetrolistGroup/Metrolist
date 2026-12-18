@@ -313,7 +313,6 @@
     <string name="appearance_theme">Tema</string>
     <string name="appearance_style">Estilo</string>
     <string name="appearance_app_icon">Ícone do aplicativo</string>
-    <string name="appearance_app_icon_credit">Ícones alternativos criados por Kayé (@thy_k no Discord)</string>
     <string name="material_you" translatable="false">Material You</string>
     <string name="material_you_description">Use um esquema de cores Material You gerado automaticamente</string>
     <string name="song_artwork_colors">Cores da capa da música</string>

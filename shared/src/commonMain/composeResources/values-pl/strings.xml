@@ -321,7 +321,6 @@
     <string name="appearance_theme">Motyw</string>
     <string name="appearance_style">Styl</string>
     <string name="appearance_app_icon">Ikona aplikacji</string>
-    <string name="appearance_app_icon_credit">Alternatywne ikony aplikacji zostały stworzone przez Kayé (@thy_k na Discordzie)</string>
     <string name="material_you" translatable="false">Material You</string>
     <string name="material_you_description">Używa wygenerowanego schematu kolorów Material</string>
     <string name="song_artwork_colors">Kolory z okładki utworu</string>
