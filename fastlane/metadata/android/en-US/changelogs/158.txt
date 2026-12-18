@@ -1,0 +1,3 @@
+- Removed the dependency metadata that caused F-Droid to reject the APK
+- Added nine app icons
+- Restored the original Metrolist icon on the startup screen on Android 12 and later
