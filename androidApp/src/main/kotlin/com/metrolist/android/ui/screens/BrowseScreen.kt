@@ -66,8 +66,11 @@ fun BrowseScreen(
         )
     val page = viewModel.shared.page
     val blockedVersion by BlockedContent.version.collectAsState()
-    // Labels found while the page is open must still drop songs from this feed.
-    val visiblePage = remember(page, blockedVersion) { page.copy(sections = BlockedContent.filterSections(page.sections)) }
+    // Labels found while the page is open must still drop songs from feeds; artist pages keep them.
+    val visiblePage =
+        remember(page, blockedVersion, artistId) {
+            page.copy(sections = BlockedContent.filterSections(page.sections, BlockedContent.browseSnapshot(artistId)))
+        }
 
     var selectedMenuSong by remember { mutableStateOf<SongItem?>(null) }
     var selectedMenuAlbum by remember { mutableStateOf<AlbumItem?>(null) }

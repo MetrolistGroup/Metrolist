@@ -65,7 +65,10 @@ internal fun MobileBrowseScreen(
     val page = model.page
 
     BrowseContent(
-        page = remember(page, blockedVersion) { page.copy(sections = BlockedContent.filterSections(page.sections)) },
+        page =
+            remember(page, blockedVersion, destination.artistId) {
+                page.copy(sections = BlockedContent.filterSections(page.sections, BlockedContent.browseSnapshot(destination.artistId)))
+            },
         browseId = destination.id,
         isLoading = model.isLoading,
         isLoadingMore = model.isLoadingMore,

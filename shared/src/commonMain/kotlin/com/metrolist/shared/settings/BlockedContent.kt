@@ -252,6 +252,9 @@ object BlockedContent {
     /** Filters for feeds: Home, browse, radio and autoplay, search suggestions and playlist suggestions. */
     fun feedSnapshot(): SongBlockSnapshot = snapshot(aiSongIds = AiSongLabels.labeledIds)
 
+    /** Browse pages opened from an artist are that artist's collection; other browse pages are feeds. */
+    fun browseSnapshot(artistId: String?): SongBlockSnapshot = if (artistId == null) feedSnapshot() else snapshot()
+
     private fun snapshot(aiSongIds: Set<String>): SongBlockSnapshot {
         val lists = lists()
         return SongBlockSnapshot(
