@@ -44,6 +44,7 @@ import com.metrolist.shared.listentogether.network.SuggestionRejectedPayload
 import com.metrolist.shared.listentogether.network.SuggestionSubmittedPayload
 import com.metrolist.shared.listentogether.network.SyncStatePayload
 import com.metrolist.shared.listentogether.network.TrackInfo
+import com.metrolist.shared.listentogether.network.TransferHostPayload
 import com.metrolist.shared.listentogether.network.UserDisconnectedPayload
 import com.metrolist.shared.listentogether.network.UserInfo
 import com.metrolist.shared.listentogether.network.UserJoinedPayload
@@ -672,6 +673,13 @@ class ListenTogetherManager(
         launchSend(MessageTypes.REJECT_JOIN, RejectJoinPayload(userId, reason)) {
             _pendingJoinRequests.value = _pendingJoinRequests.value.filterNot { it.userId == userId }
         }
+    }
+
+    fun transferHost(userId: String) {
+        if (_role.value != ListenTogetherRoomRole.HOST || userId == _userId.value) return
+        val room = _roomState.value ?: return
+        if (room.users.none { it.userId == userId && it.isConnected }) return
+        launchSend(MessageTypes.TRANSFER_HOST, TransferHostPayload(userId))
     }
 
     fun kickUser(
@@ -1560,13 +1568,13 @@ class ListenTogetherManager(
                     connectJob?.cancel()
                 } else {
                     val failedRoomRequest = hasPendingRoomRequest
+                    val userNotFound = error.code == "user_not_found" || error.message == "User not found in room"
                     if (
-                        error.code == "user_not_found" ||
+                        (userNotFound && requestType != MessageTypes.TRANSFER_HOST) ||
                         error.code == "session_not_found" ||
                         error.code == "session_expired" ||
                         error.code == "room_not_found" ||
                         error.code == "not_in_room" ||
-                        error.message == "User not found in room" ||
                         error.message == "You are not in a room"
                     ) {
                         cleanupRoom(clearSession = true)
