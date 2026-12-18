@@ -967,7 +967,8 @@ class LinuxCredentialRecoveryTest {
 
                     failSongsWrite = false
                     requestDelegatedSessionResolution()
-                    withTimeout(2_000L) {
+                    // A lookup already in flight can hold the resolver for its 2.5 s account timeout before this request reruns.
+                    withTimeout(10_000L) {
                         while (GlobalInnerTube.instance.sessionSnapshot().dataSyncId != "personal-user" ||
                             Settings.shared.likedSongsOrderAccount != "personal-user|0"
                         ) {
