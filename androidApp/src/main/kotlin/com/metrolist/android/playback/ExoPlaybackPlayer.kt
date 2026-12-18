@@ -3,6 +3,7 @@ package com.metrolist.android.playback
 import android.app.AppOpsManager
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.net.Uri
@@ -51,7 +52,6 @@ import androidx.media3.exoplayer.util.EventLogger
 import androidx.media3.extractor.DefaultExtractorsFactory
 import androidx.media3.extractor.ExtractorsFactory
 import com.metrolist.android.BuildConfig
-import com.metrolist.android.utils.isAndroidAutomotive
 import com.metrolist.innertubex.extraction.generateClientPlaybackNonce
 import com.metrolist.innertubex.extraction.strategy.PlaybackClientCatalog
 import com.metrolist.innertubex.sabr.ExperimentalSabrApi
@@ -393,7 +393,7 @@ class ExoPlaybackPlayer(
     private val context = context.applicationContext
 
     // The Android Auto connection provider only exists on phones, so native car builds are checked directly.
-    private val isAutomotive = this.context.isAndroidAutomotive()
+    private val isAutomotive = this.context.packageManager.hasSystemFeature(PackageManager.FEATURE_AUTOMOTIVE)
     private val powerManager = this.context.getSystemService(PowerManager::class.java)
     private val scope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
     private val playbackReporters = linkedSetOf<YouTubePlaybackReporter>()
