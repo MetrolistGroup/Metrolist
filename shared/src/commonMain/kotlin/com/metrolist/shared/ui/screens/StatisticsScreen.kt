@@ -92,6 +92,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -142,6 +143,7 @@ import com.metrolist.shared.generated.resources.statistics_plays_label
 import com.metrolist.shared.generated.resources.statistics_time
 import com.metrolist.shared.generated.resources.wrapped
 import com.metrolist.shared.generated.resources.wrapped_short
+import com.metrolist.shared.ui.components.AiBadge
 import com.metrolist.shared.ui.components.CollapsingTopAppBar
 import com.metrolist.shared.ui.components.DropdownMenu
 import com.metrolist.shared.ui.components.ExpressiveFilterChip
@@ -150,6 +152,7 @@ import com.metrolist.shared.ui.components.LoadingScreen
 import com.metrolist.shared.ui.components.RefreshIndicator
 import com.metrolist.shared.ui.components.ScrollingFabState
 import com.metrolist.shared.ui.components.images.AsyncImage
+import com.metrolist.shared.ui.components.isAiLabeled
 import com.metrolist.shared.ui.components.rememberScrollingFabState
 import com.metrolist.shared.ui.components.withStaticCorners
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -874,13 +877,7 @@ fun StatisticsDetailScreen(
                                 overflow = TextOverflow.Ellipsis,
                                 style = MaterialTheme.typography.titleMedium,
                             )
-                            Text(
-                                item.subtitle,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+                            StatisticsSubtitle(item, MaterialTheme.typography.bodyMedium)
                         }
                         openMenu?.let { menu ->
                             IconButton(onClick = { menu(item) }, enabled = !isLoading, shapes = IconButtonDefaults.shapes()) {
@@ -891,6 +888,25 @@ fun StatisticsDetailScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun StatisticsSubtitle(
+    item: StatisticsItem,
+    style: TextStyle,
+    modifier: Modifier = Modifier,
+) {
+    val aiLabeled = item.id.startsWith("track:") && isAiLabeled(item.id.removePrefix("track:"))
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        if (aiLabeled) AiBadge(Modifier.padding(end = 4.dp))
+        Text(
+            item.subtitle,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            style = style,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -1065,14 +1081,7 @@ private fun StatisticsCarousel(
                             overflow = TextOverflow.Ellipsis,
                             style = MaterialTheme.typography.titleSmall,
                         )
-                        Text(
-                            item.subtitle,
-                            modifier = Modifier.height(subtitleHeight),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        StatisticsSubtitle(item, MaterialTheme.typography.bodySmall, Modifier.height(subtitleHeight))
                     }
                 }
             }

@@ -702,13 +702,20 @@ private fun RecentSearchItemCard(
             color = MaterialTheme.colorScheme.onSurface,
         )
         val subtitle = searchItemSubtitle(item, text)
-        if (subtitle.isNotEmpty()) {
-            FittingText(
-                text = subtitle,
-                compactText = if (item is SongItem) subtitle.withoutPlaybackCountLabel() else subtitle,
-                style = if (isWide) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        val aiLabeled = item.isAiLabeled()
+        if (subtitle.isNotEmpty() || aiLabeled) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (aiLabeled) AiBadge(Modifier.padding(end = 4.dp))
+                if (subtitle.isNotEmpty()) {
+                    FittingText(
+                        text = subtitle,
+                        compactText = if (item is SongItem) subtitle.withoutPlaybackCountLabel() else subtitle,
+                        style = if (isWide) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                }
+            }
         }
     }
 }
