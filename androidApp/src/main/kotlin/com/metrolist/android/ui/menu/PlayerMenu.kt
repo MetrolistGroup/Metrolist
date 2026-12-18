@@ -144,6 +144,7 @@ import kotlin.math.roundToInt
 @Composable
 fun PlayerMenu(
     playerViewModel: PlayerViewModel,
+    hasSleepTimerButton: Boolean,
     volume: Float,
     onVolumeChange: (Float) -> Unit,
     playbackSpeed: Float,
@@ -597,7 +598,7 @@ fun PlayerMenu(
                                                 }
                                             }),
                                             tempoPitchMenuAction(Settings.shared.varispeed) { showPlaybackSpeed = true },
-                                            playerSession?.takeUnless { isGuest }?.let {
+                                            playerSession?.takeUnless { isGuest || hasSleepTimerButton }?.let {
                                                 PlayerMenuAction(
                                                     icon = MetrolistIcons.Outlined.Bedtime,
                                                     title = stringResource(Res.string.sleep_timer),
