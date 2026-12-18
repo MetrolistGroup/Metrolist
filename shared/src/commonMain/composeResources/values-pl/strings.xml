@@ -3029,4 +3029,11 @@
     <string name="recognition_not_on_youtube">Nie znaleziono dopasowania w YouTube Music</string>
     <string name="search_in_app">Szukaj w Metrolist</string>
     <string name="auto_download_playlist_additions">Pobieraj na bieżąco utwory z playlist</string>
+    <string name="skip_all">Pomiń wszystko</string>
+    <string name="copy_error">Kopiuj błąd</string>
+    <string name="playlist_save_stopped">Zatrzymano dodawanie do playlisty %1$s. Ponów próbę, aby dokończyć.</string>
+    <string name="playlist_cache_failed">Zapisano na playliście %1$s w YouTube. Ponów próbę, aby odświeżyć dane na tym urządzeniu.</string>
+    <string name="playlist_save_failed">Nie udało się dodać do playlisty %1$s</string>
+    <string name="playlist_save_pending">Zapisano na playliście %1$s. Synchronizacja nastąpi po połączeniu z siecią.</string>
+    <string name="playlist_save_skipped">Pominięto duplikaty na playliście %1$s</string>
 </resources>
