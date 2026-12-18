@@ -8,9 +8,11 @@
 package com.metrolist.shared.ui.screens
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -55,6 +57,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Shape
@@ -63,6 +66,8 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -74,6 +79,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.BuildConfig
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.about_bg_blackhole
+import com.metrolist.shared.generated.resources.about_logo_eye
 import com.metrolist.shared.generated.resources.about_play_favorite_song
 import com.metrolist.shared.generated.resources.app_name
 import com.metrolist.shared.generated.resources.back
@@ -92,8 +99,10 @@ import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.utils.toPolygonShape
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
+import com.metrolist.shared.ui.utils.setText
 import com.metrolist.shared.utils.getAppArchitecture
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -127,6 +136,7 @@ fun AboutScreen(
     val playFavoriteMessage = stringResource(Res.string.about_play_favorite_song)
     val playLabel = stringResource(Res.string.play)
     val uriHandler = LocalUriHandler.current
+    val clipboard = LocalClipboard.current
     var selectedContributor by remember { mutableStateOf<AboutContributor?>(null) }
     val openCommunityLink =
         onOpenCommunityLink ?: { link: AboutCommunityLink ->
@@ -232,43 +242,48 @@ fun AboutScreen(
                 onLogoClick = ::handleLogoClick,
             )
 
-            CommunitySection(
-                text = text,
-                onOpenLink = openCommunityLink,
+            DonnifyCommunitySection(
+                onDiscord = {
+                    if (DONNIFY_DISCORD_USER_ID.isNotBlank()) {
+                        openCommunityLink(
+                            AboutCommunityLink(
+                                AboutCommunityLinkKind.DISCORD,
+                                "https://discord.com/users/$DONNIFY_DISCORD_USER_ID",
+                            ),
+                        )
+                    } else {
+                        coroutineScope.launch {
+                            clipboard.setText(DONNIFY_DISCORD_USERNAME)
+                            snackbarHostState.currentSnackbarData?.dismiss()
+                            snackbarHostState.showSnackbar("Username Discord disalin: $DONNIFY_DISCORD_USERNAME")
+                        }
+                    }
+                },
+                onInstagram = { openCommunityLink(AboutCommunityLink(AboutCommunityLinkKind.TELEGRAM, DONNIFY_INSTAGRAM_URL)) },
+                onGithub = { openCommunityLink(AboutCommunityLink(AboutCommunityLinkKind.REPOSITORY, DONNIFY_GITHUB_URL)) },
             )
 
             CollaboratorsList(
-                contributors = listOf(AboutContributors.lead),
+                contributors = listOf(AboutContributors.lead, AboutContributors.mahira),
                 text = text,
                 title = text.creatorSection,
                 avatarSize = 64.dp,
                 colorScheme = colorScheme,
                 onContributorClick = { selectedContributor = it },
-                onContributorLongClick = onContributorLongClick,
+                onContributorLongClick = null,
             )
 
             CollaboratorsList(
-                contributors = AboutContributors.leads,
+                contributors = listOf(AboutContributors.claude),
                 text = text,
-                title = text.leadsSection,
+                title = "Dibantu oleh",
                 avatarSize = 64.dp,
                 colorScheme = colorScheme,
                 onContributorClick = { selectedContributor = it },
-                onContributorLongClick = onContributorLongClick,
+                onContributorLongClick = null,
             )
 
-            CollaboratorsList(
-                contributors = AboutContributors.collaborators,
-                text = text,
-                colorScheme = colorScheme,
-                onContributorClick = { contributor ->
-                    val unlockedNow = isShowProfile(contributor) && handleShowProfileClick()
-                    if (!unlockedNow) {
-                        selectedContributor = contributor
-                    }
-                },
-                onContributorLongClick = onContributorLongClick,
-            )
+            BiasSection(colorScheme = colorScheme)
 
             Text(
                 text = text.licenseDescription,
@@ -338,59 +353,72 @@ private fun AppHeaderCard(
 ) {
     Card(
         shape = RoundedCornerShape(28.dp),
-        colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainer),
+        colors = CardDefaults.cardColors(containerColor = Color.Black),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .logoStripes(logo, colorScheme.primary.copy(alpha = 0.08f))
-                    .padding(horizontal = 24.dp, vertical = 28.dp),
-        ) {
-            Surface(
-                onClick = onLogoClick,
-                shape = RoundedCornerShape(28.dp),
-                color = colorScheme.primaryContainer,
-                modifier = Modifier.size(112.dp),
-            ) {
-                Image(
-                    painter = logo,
-                    contentDescription = stringResource(Res.string.app_name),
-                    colorFilter = ColorFilter.tint(colorScheme.onPrimaryContainer, BlendMode.SrcIn),
-                    modifier = Modifier.padding(12.dp),
-                )
-            }
-
-            Spacer(Modifier.height(16.dp))
-
-            Text(
-                text = appName.ifBlank { stringResource(Res.string.app_name) },
-                style = MaterialTheme.typography.headlineLarge,
-                fontWeight = FontWeight.Bold,
-                color = colorScheme.onSurface,
-                textAlign = TextAlign.Center,
+        Box(Modifier.fillMaxWidth()) {
+            Image(
+                painter = painterResource(Res.drawable.about_bg_blackhole),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.matchParentSize(),
             )
-
-            Spacer(Modifier.height(12.dp))
-
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(Color.Black.copy(alpha = 0.25f), Color.Black.copy(alpha = 0.75f)),
+                        ),
+                    ),
+            )
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp, vertical = 28.dp),
             ) {
-                InfoBadge(
-                    version,
-                    colorScheme.surfaceContainerHighest,
-                    colorScheme.onSurfaceVariant,
+                Surface(
+                    onClick = onLogoClick,
+                    shape = RoundedCornerShape(28.dp),
+                    color = Color.Black,
+                    modifier = Modifier.size(112.dp),
+                ) {
+                    Image(
+                        painter = painterResource(Res.drawable.about_logo_eye),
+                        contentDescription = stringResource(Res.string.app_name),
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+
+                Spacer(Modifier.height(16.dp))
+
+                Text(
+                    text = appName.ifBlank { stringResource(Res.string.app_name) },
+                    style = MaterialTheme.typography.headlineLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                    textAlign = TextAlign.Center,
                 )
-                InfoBadge(architecture, colorScheme.surfaceContainerHighest, colorScheme.onSurfaceVariant)
-                InfoBadge(
-                    stringResource(if (isDebug) Res.string.build_type_debug else Res.string.build_type_release),
-                    colorScheme.secondaryContainer,
-                    colorScheme.onSecondaryContainer,
-                )
+
+                Spacer(Modifier.height(12.dp))
+
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    val badgeBg = Color.White.copy(alpha = 0.18f)
+                    InfoBadge(version, badgeBg, Color.White)
+                    InfoBadge(architecture, badgeBg, Color.White)
+                    InfoBadge(
+                        stringResource(if (isDebug) Res.string.build_type_debug else Res.string.build_type_release),
+                        Color.White.copy(alpha = 0.3f),
+                        Color.White,
+                    )
+                }
             }
         }
     }
@@ -456,12 +484,21 @@ private fun ContributorAvatar(
         color = colorScheme.surfaceContainerHighest,
         tonalElevation = 4.dp,
     ) {
-        AsyncImage(
-            url = contributor.avatarUrl,
-            contentDescription = null,
-            shape = shape,
-            modifier = Modifier.fillMaxSize(),
-        )
+        if (contributor.avatarRes != null) {
+            Image(
+                painter = painterResource(contributor.avatarRes),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        } else {
+            AsyncImage(
+                url = contributor.avatarUrl,
+                contentDescription = null,
+                shape = shape,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
     }
 }
 

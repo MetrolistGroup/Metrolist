@@ -7,6 +7,7 @@
 
 package com.metrolist.shared.ui.screens
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,10 +32,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.about
+import com.metrolist.shared.generated.resources.about_bias_1
+import com.metrolist.shared.generated.resources.about_bias_2
+import com.metrolist.shared.generated.resources.about_bias_3
+import com.metrolist.shared.generated.resources.about_bias_4
+import com.metrolist.shared.generated.resources.about_bias_5
+import com.metrolist.shared.generated.resources.about_claude
+import com.metrolist.shared.generated.resources.about_dony
+import com.metrolist.shared.generated.resources.about_mahira
 import com.metrolist.shared.generated.resources.brand_discord
 import com.metrolist.shared.generated.resources.brand_github
 import com.metrolist.shared.generated.resources.brand_telegram
@@ -64,6 +74,8 @@ import com.metrolist.shared.ui.components.PlayerMenuPrimaryActions
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.icons.MetrolistIconsBrand
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource as sharedStringResource
 
 @Composable
@@ -105,6 +117,8 @@ enum class AboutContributorRole {
     LYRICS_UI_SERVICES,
     ANDROID_DESIGNER,
     WEAROS_DESIGNER,
+    IDEA_CONCEPT,
+    AI_ASSISTANT,
 }
 
 enum class AboutAvatarShape {
@@ -126,23 +140,43 @@ data class AboutContributor(
     val avatarShape: AboutAvatarShape,
     val customAvatarUrl: String? = null,
     val favoriteSongVideoId: String? = null,
+    val avatarRes: DrawableResource? = null,
+    val extraLinkUrl: String? = null,
+    val extraLinkLabel: String? = null,
 ) {
     val avatarUrl: String =
         customAvatarUrl
             ?: githubHandle?.let { "https://github.com/$it.png" }
-            ?: error("Contributor $name needs a GitHub handle or customAvatarUrl")
+            ?: if (avatarRes != null) "" else error("Contributor $name needs a GitHub handle, customAvatarUrl or avatarRes")
     val githubUrl: String? = githubHandle?.let { "https://github.com/$it" }
 }
 
 object AboutContributors {
     val lead: AboutContributor =
         AboutContributor(
-            name = "Mo Agamy",
+            name = "Dony",
             role = AboutContributorRole.CREATOR,
-            githubHandle = "mostafaalagamy",
-            sponsorUrl = "https://buymeacoffee.com/mostafaalagamy",
+            githubHandle = DONNIFY_GITHUB_HANDLE,
             avatarShape = AboutAvatarShape.COOKIE_9_SIDED,
-            favoriteSongVideoId = "Mh2JWGWvy_Y",
+            avatarRes = Res.drawable.about_dony,
+        )
+
+    val mahira: AboutContributor =
+        AboutContributor(
+            name = "Mahira",
+            role = AboutContributorRole.IDEA_CONCEPT,
+            avatarShape = AboutAvatarShape.COOKIE_6_SIDED,
+            avatarRes = Res.drawable.about_mahira,
+        )
+
+    val claude: AboutContributor =
+        AboutContributor(
+            name = "Claude",
+            role = AboutContributorRole.AI_ASSISTANT,
+            avatarShape = AboutAvatarShape.SUNNY,
+            avatarRes = Res.drawable.about_claude,
+            extraLinkUrl = CLAUDE_CHAT_URL.ifBlank { "https://claude.ai" },
+            extraLinkLabel = "Lihat percakapan dengan Claude",
         )
 
     val leads: List<AboutContributor> =
@@ -229,6 +263,18 @@ object AboutContributors {
     val all: List<AboutContributor> = listOf(lead) + leads + collaborators
 }
 
+const val DONNIFY_GITHUB_HANDLE = "donnn67"
+const val DONNIFY_GITHUB_URL = "https://github.com/donnn67"
+const val DONNIFY_INSTAGRAM_URL = "https://instagram.com/donyzuikejeh"
+const val DONNIFY_DISCORD_USERNAME = "dontdonkenow"
+
+// Isi dengan Discord User ID kamu (angka) supaya tombol Discord langsung buka profil.
+// Kalau kosong, tombol Discord menyalin username ke clipboard.
+const val DONNIFY_DISCORD_USER_ID = ""
+
+// Isi dengan link share percakapan Claude (claude.ai/share/...). Kalau kosong, buka claude.ai.
+const val CLAUDE_CHAT_URL = ""
+
 enum class AboutCommunityLinkKind {
     DISCORD,
     TELEGRAM,
@@ -288,6 +334,8 @@ data class AboutScreenText(
             AboutContributorRole.LYRICS_UI_SERVICES -> lyricsUiServicesRole
             AboutContributorRole.ANDROID_DESIGNER -> androidDesignerRole
             AboutContributorRole.WEAROS_DESIGNER -> wearOsDesignerRole
+            AboutContributorRole.IDEA_CONCEPT -> "Ide & Konsep"
+            AboutContributorRole.AI_ASSISTANT -> "Asisten AI & Partner Coding"
         }
 
     fun communityLabel(kind: AboutCommunityLinkKind): String =
@@ -345,6 +393,8 @@ fun AuthorInfoSheet(
             AboutContributorRole.LYRICS_UI_SERVICES -> sharedStringResource(Res.string.credits_lyrics_ui_services)
             AboutContributorRole.ANDROID_DESIGNER -> sharedStringResource(Res.string.credits_android_designer)
             AboutContributorRole.WEAROS_DESIGNER -> sharedStringResource(Res.string.credits_wearos_designer)
+            AboutContributorRole.IDEA_CONCEPT -> "Ide & Konsep"
+            AboutContributorRole.AI_ASSISTANT -> "Asisten AI & Partner Coding"
         }
 
     ModalBottomSheet(
@@ -370,12 +420,21 @@ fun AuthorInfoSheet(
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     val avatarShape = contributorShape(contributor)
-                    AsyncImage(
-                        url = contributor.avatarUrl,
-                        modifier = Modifier.size(72.dp).clip(avatarShape),
-                        contentDescription = contributor.name,
-                        shape = avatarShape,
-                    )
+                    if (contributor.avatarRes != null) {
+                        Image(
+                            painter = painterResource(contributor.avatarRes),
+                            contentDescription = contributor.name,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.size(72.dp).clip(avatarShape),
+                        )
+                    } else {
+                        AsyncImage(
+                            url = contributor.avatarUrl,
+                            modifier = Modifier.size(72.dp).clip(avatarShape),
+                            contentDescription = contributor.name,
+                            shape = avatarShape,
+                        )
+                    }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = contributor.name,
@@ -389,6 +448,36 @@ fun AuthorInfoSheet(
                             style = MaterialTheme.typography.bodyMedium,
                             color = colorScheme.onSurfaceVariant,
                         )
+                    }
+                }
+
+                contributor.extraLinkUrl?.let { url ->
+                    Surface(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .clickable { onOpenUrl(url) },
+                        shape = MaterialTheme.shapes.medium,
+                        color = colorScheme.tertiaryContainer,
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center,
+                        ) {
+                            Icon(
+                                imageVector = MetrolistIcons.Outlined.Language,
+                                contentDescription = null,
+                                tint = colorScheme.onTertiaryContainer,
+                                modifier = Modifier.size(20.dp),
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = contributor.extraLinkLabel ?: url,
+                                color = colorScheme.onTertiaryContainer,
+                                fontWeight = FontWeight.Medium,
+                            )
+                        }
                     }
                 }
 
@@ -481,6 +570,91 @@ fun AuthorInfoSheet(
                                 fontWeight = FontWeight.Medium,
                             )
                         }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun DonnifyCommunitySection(
+    onDiscord: () -> Unit,
+    onInstagram: () -> Unit,
+    onGithub: () -> Unit,
+) {
+    PlayerMenuPrimaryActions(
+        actions =
+            listOf(
+                PlayerMenuAction(icon = MetrolistIconsBrand.Discord, title = "Discord", onClick = onDiscord),
+                PlayerMenuAction(icon = MetrolistIconsBrand.Instagram, title = "Instagram", onClick = onInstagram),
+                PlayerMenuAction(icon = MetrolistIconsBrand.Github, title = "GitHub", onClick = onGithub),
+            ),
+    )
+}
+
+private data class AboutBias(
+    val name: String,
+    val photo: DrawableResource,
+)
+
+private val aboutBiases: List<AboutBias> =
+    listOf(
+        AboutBias("Carmen", Res.drawable.about_bias_1),
+        AboutBias("Jiwoo", Res.drawable.about_bias_2),
+        AboutBias("Ian", Res.drawable.about_bias_3),
+        AboutBias("Stella", Res.drawable.about_bias_4),
+        AboutBias("Yeon", Res.drawable.about_bias_5),
+    )
+
+@Composable
+internal fun BiasSection(colorScheme: ColorScheme) {
+    Column(Modifier.fillMaxWidth()) {
+        Text(
+            text = "Top 5 Bias Kink Dony",
+            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium),
+            color = colorScheme.primary,
+            modifier = Modifier.padding(top = 8.dp, bottom = 12.dp),
+        )
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            aboutBiases.forEachIndexed { index, bias ->
+                val shape =
+                    androidx.compose.foundation.shape.RoundedCornerShape(
+                        topStart = if (index == 0) 20.dp else 5.dp,
+                        topEnd = if (index == 0) 20.dp else 5.dp,
+                        bottomStart = if (index == aboutBiases.lastIndex) 20.dp else 5.dp,
+                        bottomEnd = if (index == aboutBiases.lastIndex) 20.dp else 5.dp,
+                    )
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = shape,
+                    color = colorScheme.surfaceContainer,
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Text(
+                            text = "#${index + 1}",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = colorScheme.primary,
+                            modifier = Modifier.width(32.dp),
+                        )
+                        Image(
+                            painter = painterResource(bias.photo),
+                            contentDescription = bias.name,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.size(56.dp).clip(androidx.compose.foundation.shape.CircleShape),
+                        )
+                        Text(
+                            text = bias.name,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = colorScheme.onSurface,
+                            modifier = Modifier.weight(1f),
+                        )
                     }
                 }
             }

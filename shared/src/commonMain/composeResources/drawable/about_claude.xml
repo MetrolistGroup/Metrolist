@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <path
+        android:fillColor="#D97757"
+        android:pathData="M0,0h96v96h-96z" />
+    <group android:pivotX="48" android:pivotY="48" android:rotation="0">
+        <path android:strokeColor="#FFF4EC" android:strokeWidth="7" android:strokeLineCap="round" android:pathData="M48,18L48,78" />
+    </group>
+    <group android:pivotX="48" android:pivotY="48" android:rotation="30">
+        <path android:strokeColor="#FFF4EC" android:strokeWidth="7" android:strokeLineCap="round" android:pathData="M48,18L48,78" />
+    </group>
+    <group android:pivotX="48" android:pivotY="48" android:rotation="60">
+        <path android:strokeColor="#FFF4EC" android:strokeWidth="7" android:strokeLineCap="round" android:pathData="M48,18L48,78" />
+    </group>
+    <group android:pivotX="48" android:pivotY="48" android:rotation="90">
+        <path android:strokeColor="#FFF4EC" android:strokeWidth="7" android:strokeLineCap="round" android:pathData="M48,18L48,78" />
+    </group>
+    <group android:pivotX="48" android:pivotY="48" android:rotation="120">
+        <path android:strokeColor="#FFF4EC" android:strokeWidth="7" android:strokeLineCap="round" android:pathData="M48,18L48,78" />
+    </group>
+    <group android:pivotX="48" android:pivotY="48" android:rotation="150">
+        <path android:strokeColor="#FFF4EC" android:strokeWidth="7" android:strokeLineCap="round" android:pathData="M48,18L48,78" />
+    </group>
+</vector>
