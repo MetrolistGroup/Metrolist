@@ -735,8 +735,7 @@ fun DesktopWindowScope.TopBarWithPlayer(
 
 /**
  * Lays out the title bar so [center] sits in the middle of the whole window, not of the space left
- * beside the window buttons. The center gets at most half the usable width and moves aside only
- * when [start] or [end] would overlap it.
+ * beside the window buttons. The center moves aside only when [start] or [end] would overlap it.
  */
 @Composable
 private fun TitleBarLayout(
@@ -781,21 +780,20 @@ private fun TitleBarLayout(
         val leftInset = trafficLightInset.roundToPx() + edgePadding
         val rightInset = captionInsets.getRight(this, layoutDirection) + edgePadding
         val usableWidth = (width - leftInset - rightInset).coerceAtLeast(0)
-        val sideConstraints = Constraints(maxWidth = usableWidth, minHeight = height, maxHeight = height)
-
-        val startPlaceable = startMeasurables.first().measure(sideConstraints)
-        val endPlaceable = endMeasurables.first().measure(sideConstraints)
+        // The center keeps the half-width it had under the old 1:2:1 weights; the sides share the rest.
+        val centerPlaceable =
+            centerMeasurables.first().measure(
+                Constraints(maxWidth = usableWidth / 2, minHeight = height, maxHeight = height),
+            )
+        val sideWidth = usableWidth - centerPlaceable.width
+        val endPlaceable = endMeasurables.first().measure(sideConstraints(sideWidth, height))
+        val startPlaceable = startMeasurables.first().measure(sideConstraints(sideWidth - endPlaceable.width, height))
         // Window insets are physical, so place in physical coordinates and swap the groups for RTL.
         val isRtl = layoutDirection == LayoutDirection.Rtl
         val leftPlaceable = if (isRtl) endPlaceable else startPlaceable
         val rightPlaceable = if (isRtl) startPlaceable else endPlaceable
         val leftEdge = leftInset + leftPlaceable.width
         val rightEdge = width - rightInset - rightPlaceable.width
-        val centerMaxWidth = minOf(usableWidth / 2, rightEdge - leftEdge).coerceAtLeast(0)
-        val centerPlaceable =
-            centerMeasurables.first().measure(
-                Constraints(maxWidth = centerMaxWidth, minHeight = height, maxHeight = height),
-            )
         val centerX =
             ((width - centerPlaceable.width) / 2)
                 .coerceAtMost(rightEdge - centerPlaceable.width)
@@ -808,6 +806,11 @@ private fun TitleBarLayout(
         }
     }
 }
+
+private fun sideConstraints(
+    maxWidth: Int,
+    height: Int,
+) = Constraints(maxWidth = maxWidth.coerceAtLeast(0), minHeight = height, maxHeight = height)
 
 @Composable
 fun TopBarRefreshButton(onRefresh: (() -> Unit)?) {
