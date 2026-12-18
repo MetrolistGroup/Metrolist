@@ -210,6 +210,7 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.daysUntil
+import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.datetime.todayIn
@@ -308,6 +309,11 @@ private fun computeListeningAge(
         )
 }
 
+private fun StatisticsDateRange.wrappedHistoryBounds(): Pair<Long, Long> {
+    val (since, until) = epochRange()
+    return since to minOf(until, Clock.System.now().toEpochMilliseconds())
+}
+
 @Composable
 fun WrappedScreen(
     database: MusicDatabase,
@@ -321,7 +327,11 @@ fun WrappedScreen(
     onHomeCardRetired: (message: String) -> Unit = {},
 ) {
     val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
-    val range = remember(today) { StatisticsDateRange(LocalDate(today.year, 1, 1), today) }
+    val range =
+        remember(today) {
+            val end = if (today.dayOfYear == 1) today.minus(1, DateTimeUnit.DAY) else today
+            StatisticsDateRange(LocalDate(end.year, 1, 1), end)
+        }
     val lastFmUser =
         Settings.shared.lastFmUsername.takeIf {
             it.isNotBlank() && Settings.shared.lastFmSession.isNotBlank() &&
@@ -344,16 +354,10 @@ fun WrappedScreen(
         lastFmLoading = true
         lastFmFailed = false
         try {
-            val (since, _) = range.epochRange()
+            val (since, until) = range.wrappedHistoryBounds()
             lastFm =
                 withTimeout(1_800_000) {
-                    LastFM
-                        .getListeningHistory(
-                            GlobalYouTube.client,
-                            lastFmUser,
-                            since,
-                            Clock.System.now().toEpochMilliseconds(),
-                        ).getOrThrow()
+                    LastFM.getListeningHistory(GlobalYouTube.client, lastFmUser, since, until).getOrThrow()
                 }
             lastFmLoaded = true
         } catch (_: TimeoutCancellationException) {
@@ -370,10 +374,10 @@ fun WrappedScreen(
         database.historyChanges().collectLatest {
             try {
                 loadFailed = false
-                val (since, _) = range.epochRange()
+                val (since, until) = range.wrappedHistoryBounds()
                 val listens = lastFm
                 val revision = syncRevision
-                snapshot = database.wrappedStatisticsSnapshot(since, Clock.System.now().toEpochMilliseconds(), listens)
+                snapshot = database.wrappedStatisticsSnapshot(since, until, listens)
                 appliedLastFm = listens
                 appliedSyncRevision = revision
             } catch (error: CancellationException) {
