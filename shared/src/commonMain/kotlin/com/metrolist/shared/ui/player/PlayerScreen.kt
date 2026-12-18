@@ -2052,6 +2052,7 @@ fun PlayerScreen(
                                             ArtworkSwipeBox(
                                                 enabled = artworkSwipeEnabled,
                                                 sensitivity = Settings.shared.swipeSensitivity,
+                                                fullscreenSwipeState = activeFullscreenSwipeState,
                                                 canNavigatePrevious = uiState.hasPreviousTrack(),
                                                 canNavigateNext = uiState.canSkipNext,
                                                 previousArtworkUrl = uiState.previousArtworkUrl(),
