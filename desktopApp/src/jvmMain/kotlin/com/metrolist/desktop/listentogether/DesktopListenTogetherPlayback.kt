@@ -69,7 +69,9 @@ class DesktopListenTogetherPlayback : ListenTogetherPlayback {
 
     override fun playbackSpeed(): Float = PlayerState.player.playbackSpeed()
 
-    override val playbackSelectionGeneration: Long get() = PlayerState.playbackTransitionGeneration
+    // Both counters only increase. Album choices reserve a replacement before the playback transition starts.
+    override val playbackSelectionGeneration: Long
+        get() = PlayerState.playbackReplacementGeneration + PlayerState.playbackTransitionGeneration
 
     override fun playbackInstanceId(): Long? = PlayerState.player.currentPlaybackInstanceId.takeIf { it != 0L }
 
@@ -84,7 +86,8 @@ class DesktopListenTogetherPlayback : ListenTogetherPlayback {
         onSelection: (Long) -> Unit,
     ): String? {
         val song = songs.getOrNull(startIndex) ?: return null
-        var selection = playbackSelectionGeneration
+        val replacement = PlayerState.playbackReplacementGeneration
+        var selection = replacement + PlayerState.playbackTransitionGeneration
         val prepared =
             PlayerState.playTrackInternalSuspend(
                 song,
@@ -92,8 +95,8 @@ class DesktopListenTogetherPlayback : ListenTogetherPlayback {
                 startIndex = startIndex,
                 startPaused = true,
                 onSelection = {
-                    selection = it
-                    onSelection(it)
+                    selection = replacement + it
+                    onSelection(selection)
                 },
                 shouldCommit = { selection == playbackSelectionGeneration },
             )
