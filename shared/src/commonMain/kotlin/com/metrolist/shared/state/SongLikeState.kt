@@ -478,18 +478,42 @@ object SongLikeState {
         voteRevision.incrementAndGet()
         customOrdersCache = null
         val savedOrder = savedCustomOrder(current)
-        val customized = savedOrder != null || ((returning || guest) && settings.likedSongsOrderCustomized)
+        val offlineOrder =
+            if (returning && settings.likedSongsOrderCustomized) {
+                val merged = mergeOfflineOrder(savedOrder.orEmpty(), retained)
+                (loadCustomOrders() - previous) + (current to merged)
+            } else {
+                null
+            }
+        val customized = !signingOut && (savedOrder != null || ((returning || guest) && settings.likedSongsOrderCustomized))
         updateLikedSongs(retained)
         persistenceGate.withLock {
             persistenceRevision.incrementAndGet()
             settings.likedSongsJson = Json.encodeToString(_likedSongsFlow.value)
             settings.likedSongsRecencyJson = Json.encodeToString(likedSongRecency.value)
             settings.likedSongIds = _likedSongsFlow.value.joinToString(",", transform = SongItem::id)
+            if (offlineOrder != null) {
+                settings.likedSongsCustomOrdersJson = Json.encodeToString(offlineOrder)
+                customOrdersCache = offlineOrder
+                customOrderUpdates = customOrderUpdates - previous - current
+            }
             settings.likedSongsOrderCustomized = customized
             settings.likedSongsOrderAccount = current
         }
-        if ((returning || guest) && savedOrder == null) saveLikedSongs() else enqueueSnapshot()
+        if (guest && savedOrder == null) saveLikedSongs() else enqueueSnapshot()
         return true
+    }
+
+    private fun mergeOfflineOrder(
+        saved: List<String>,
+        retained: List<SongItem>,
+    ): List<String> {
+        // Refill the visible slots in their edited order, keeping remote-only songs in place.
+        val visible = retained.map(SongItem::id)
+        val remaining = visible.toMutableSet()
+        val slots = saved.map { id -> if (remaining.remove(id)) null else id }
+        var index = remaining.size
+        return visible.take(index) + slots.map { it ?: visible[index++] }
     }
 
     private fun saveLikedSongs() {

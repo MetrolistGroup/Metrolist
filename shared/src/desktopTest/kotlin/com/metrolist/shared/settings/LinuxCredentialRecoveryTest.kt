@@ -842,9 +842,20 @@ class LinuxCredentialRecoveryTest {
                     val unchanged = remoteSong2.copy(libraryRemoveToken = "unchanged")
                     SongLikeState.replaceLikesFromRemote(listOf(saved, unchanged, remoteSong3))
                     assertTrue(SongLikeState.addLike(localSong))
+                    SongLikeState.replaceLikesLocally(listOf(saved, remoteSong3, unchanged, localSong), orderCustomized = true)
+                    authManager.clearAllCredentials {}.getOrThrow()
+                    assertEquals(setOf(saved.id, unchanged.id, localSong.id), SongLikeState.likedSongIds.value)
+                    SongLikeState.moveLike(unchanged.id, saved.id)
+                    authManager.saveCredentials("SAPISID=returning", "", "", accountInfo, "0")
+                    assertTrue(resolveDelegatedSessionSafely { listOf(personal, brand) })
+                    SongLikeState.replaceLikesFromRemote(listOf(saved, unchanged, remoteSong3))
+                    assertEquals(
+                        listOf(unchanged.id, remoteSong3.id, saved.id, localSong.id),
+                        SongLikeState.likedSongs.value.map(SongItem::id),
+                    )
+
                     authManager.clearAllCredentials {}.getOrThrow()
                     SongLikeState.refreshFromSettings()
-                    assertEquals(setOf(saved.id, unchanged.id, localSong.id), SongLikeState.likedSongIds.value)
                     assertTrue(SongLikeState.removeLike(saved.id))
                     assertTrue(SongLikeState.addLike(remoteSong3))
                     SongLikeState.syncPendingVotes(voteRepo)
