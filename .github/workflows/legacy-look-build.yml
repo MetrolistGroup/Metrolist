@@ -11,6 +11,13 @@ on:
       - "androidApp/build.gradle.kts"
       - ".github/workflows/legacy-look-build.yml"
       - ".github/workflows/reusable-android-build.yml"
+  pull_request:
+    branches: [clean-14.1-legacy-look]
+    paths:
+      - "shared/src/commonMain/**"
+      - "androidApp/src/main/kotlin/com/metrolist/android/ui/**"
+      - "androidApp/build.gradle.kts"
+      - ".github/workflows/legacy-look-build.yml"
   workflow_dispatch:
 
 permissions:
