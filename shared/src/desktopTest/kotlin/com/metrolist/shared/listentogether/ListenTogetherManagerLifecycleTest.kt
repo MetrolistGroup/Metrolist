@@ -396,41 +396,81 @@ class ListenTogetherManagerLifecycleTest {
         }
 
     @Test
-    fun promotedHostRetriesRoomTrackOnReconnectInsteadOfPublishingLocalPlayback() =
-        runBlocking {
-            val server = HandoffTestServer()
-            val client = loopbackClient(server.port())
-            val caller = CoroutineScope(coroutineContext + SupervisorJob())
-            val playback = FakePlayback()
-            val manager = handoffManager(caller, client, sessionPersistenceEnabled = false, playback = playback)
-            try {
-                manager.setServerUrl("wss://127.0.0.1:${server.port()}/ws")
-                manager.createRoom("Listener")
-                withTimeout(5_000) { manager.isInRoom.first { it } }
-                val track = TrackInfo("room-track", "Room track", "Artist", duration = 180_000L)
-                val room = manager.roomState.value!!.copy(hostId = "previous-host", currentTrack = track)
-                manager.handleReconnected(ReconnectedPayload(room.roomCode, "room-user", room, false))
-                playback.currentSong.value = track.copy(id = "local-track").toSongItem()
-                playback.connected.value = true
-                manager.handleBinary(MessageCodec().encode(MessageTypes.HOST_CHANGED, HostChangedPayload("room-user", "Listener")))
-                withTimeout(5_000) { manager.failedRoomTrack.first { it != null } }
+    fun promotedHostRetriesRoomTrackOnReconnectAndCanPlayAReplacement() =
+        withPromotedHost { manager, playback, server ->
+            val room = manager.roomState.value!!
+            manager.handleReconnected(ReconnectedPayload(room.roomCode, "room-user", room, true))
+            assertEquals(room.currentTrack, manager.roomState.value?.currentTrack)
+            withTimeout(5_000) { manager.failedRoomTrack.first { it != null } }
+            assertEquals(ListenTogetherRoomRole.HOST, manager.role.value)
 
-                manager.handleReconnected(ReconnectedPayload(room.roomCode, "room-user", room.copy(hostId = "room-user"), true))
-                assertEquals(
-                    track.id,
-                    manager.roomState.value
-                        ?.currentTrack
-                        ?.id,
-                )
-                withTimeout(5_000) { manager.failedRoomTrack.first { it != null } }
-                assertEquals(ListenTogetherRoomRole.HOST, manager.role.value)
-            } finally {
-                manager.close()
-                caller.cancel()
-                client.close()
-                server.stop()
-            }
+            playback.currentSong.value = room.currentTrack!!.copy(id = "replacement").toSongItem()
+            playback.playing.value = true
+            val actions = server.awaitPlaybackAction(PlaybackActions.PLAY)
+            assertEquals(listOf("replacement"), actions.filter { it.action == PlaybackActions.CHANGE_TRACK }.map { it.trackId })
+            assertNull(manager.failedRoomTrack.value)
         }
+
+    @Test
+    fun idleRoomDoesNotPublishTheNewHostsPreviousSongOnReconnect() =
+        withPromotedHost(idle = true) { manager, playback, server ->
+            val room = manager.roomState.value!!
+            manager.handleReconnected(ReconnectedPayload(room.roomCode, "room-user", room, true))
+            assertNull(manager.roomState.value?.currentTrack)
+            playback.currentSong.value = playback.currentSong.value!!.copy(id = "selected")
+            playback.playing.value = true
+            val actions = server.awaitPlaybackAction(PlaybackActions.PLAY)
+            assertEquals(listOf("selected"), actions.filter { it.action == PlaybackActions.CHANGE_TRACK }.map { it.trackId })
+        }
+
+    @Test
+    fun pausedHostPublishesAfterRetryWithoutRestartingTheTrack() =
+        withPromotedHost { manager, playback, server ->
+            val room = manager.roomState.value!!
+            val song = room.currentTrack!!.toSongItem()
+            playback.positionMs.value = room.position
+            playback.currentSong.value = song
+            playback.queue.value = listOf(song, song.copy(id = "next"))
+            playback.volume.value = 0.4f
+            playback.readiness.value = PlaybackReadiness.READY
+            manager.retryRoomTrack()
+            val actions = server.awaitPlaybackAction(PlaybackActions.PAUSE)
+            assertTrue(actions.none { it.action == PlaybackActions.CHANGE_TRACK })
+            assertEquals(room.position, actions.last { it.action == PlaybackActions.PAUSE }.position)
+            assertEquals(0.4f, actions.last { it.action == PlaybackActions.SET_VOLUME }.volume)
+            val queue = actions.last { it.action == PlaybackActions.SYNC_QUEUE }.queue
+            assertEquals("next", queue?.single()?.id)
+        }
+
+    private fun withPromotedHost(
+        idle: Boolean = false,
+        verify: suspend (ListenTogetherManager, FakePlayback, HandoffTestServer) -> Unit,
+    ) = runBlocking {
+        val server = HandoffTestServer()
+        val client = loopbackClient(server.port())
+        val caller = CoroutineScope(coroutineContext + SupervisorJob())
+        val playback = FakePlayback()
+        val manager = handoffManager(caller, client, sessionPersistenceEnabled = false, playback = playback)
+        try {
+            manager.setServerUrl("wss://127.0.0.1:${server.port()}/ws")
+            manager.createRoom("Listener")
+            withTimeout(5_000) { manager.isInRoom.first { it } }
+            val track = TrackInfo("room-track", "Room track", "Artist", duration = 180_000L)
+            val room =
+                manager.roomState.value!!.copy(hostId = "previous-host", currentTrack = track.takeUnless { idle }, position = 12_000L)
+            manager.handleReconnected(ReconnectedPayload(room.roomCode, "room-user", room, false))
+            playback.currentSong.value = track.copy(id = "local-track").toSongItem()
+            playback.connected.value = true
+            manager.handleBinary(MessageCodec().encode(MessageTypes.HOST_CHANGED, HostChangedPayload("room-user", "Listener")))
+            if (!idle) withTimeout(5_000) { manager.failedRoomTrack.first { it != null } }
+            verify(manager, playback, server)
+        } finally {
+            manager.close()
+            caller.cancel()
+            client.close()
+            server.stop()
+        }
+    }
 
     @Test
     fun lostSuggestionAcknowledgementRetriesWithoutDuplicatingTheHostApproval() =
@@ -2074,6 +2114,7 @@ class ListenTogetherManagerLifecycleTest {
         /** Track IDs awaiting a host decision; the real server deduplicates only these. */
         val pendingSuggestionIds = MutableStateFlow<Set<String>>(emptySet())
         val kickedUsers = MutableStateFlow<List<String>>(emptyList())
+        private val playbackActions = MutableStateFlow<List<PlaybackActionPayload>>(emptyList())
         val suggestionAttempts = AtomicInteger(0)
         private val activeSession = AtomicBoolean(false)
         private val resumableSession = AtomicBoolean(false)
@@ -2103,6 +2144,9 @@ class ListenTogetherManagerLifecycleTest {
         fun stop() {
             server.stop(0L, 1_000L)
         }
+
+        suspend fun awaitPlaybackAction(action: String): List<PlaybackActionPayload> =
+            withTimeout(5_000) { playbackActions.first { messages -> messages.any { it.action == action } } }
 
         private suspend fun handleSession(session: DefaultWebSocketServerSession) {
             val codec = MessageCodec()
@@ -2172,6 +2216,10 @@ class ListenTogetherManagerLifecycleTest {
                                     ReconnectedPayload("ROOM123", "room-user", roomState(), reconnectAsHost),
                                 )
                             }
+                        }
+
+                        MessageTypes.PLAYBACK_ACTION -> {
+                            playbackActions.value += codec.decodePayload(type, envelope.payload) as PlaybackActionPayload
                         }
 
                         MessageTypes.TRANSFER_HOST -> {

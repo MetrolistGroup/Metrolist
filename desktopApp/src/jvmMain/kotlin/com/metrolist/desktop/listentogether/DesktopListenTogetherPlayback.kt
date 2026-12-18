@@ -21,6 +21,7 @@ class DesktopListenTogetherPlayback : ListenTogetherPlayback {
     override val connected: StateFlow<Boolean> = PlayerState.playbackConnected
     override val currentSong: StateFlow<SongItem?> = PlayerState.player.currentSong
     override val playing: StateFlow<Boolean> = PlayerState.desiredPlayback
+    override val actualPlaying: StateFlow<Boolean> = PlayerState.player.isPlaying
     override val positionMs: StateFlow<Long> = PlayerState.player.currentPosition
     override val durationMs: StateFlow<Long> = PlayerState.player.duration
     override val volume: StateFlow<Float> = PlayerState.volumeState

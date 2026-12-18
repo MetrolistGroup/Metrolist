@@ -94,6 +94,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -1705,7 +1706,7 @@ class ListenTogetherManager(
 
     private suspend fun handleHostChanged(payload: HostChangedPayload) {
         val becameHost = _userId.value == payload.newHostId
-        if (becameHost) cancelRemotePlayback()
+        if (becameHost || _role.value == ListenTogetherRoomRole.HOST) cancelRemotePlayback()
         hostPlaybackReady = false
         _roomState.value =
             _roomState.value?.let { state ->
@@ -2064,13 +2065,30 @@ class ListenTogetherManager(
             playback.setPlayingFromRemote(false)
         }
         applyHostVolume(state.volume)
-        if (adopting && (track == null || loaded)) completeHostHandoff()
+        if (adopting && loaded) completeHostHandoff()
+        if (adopting && track == null) awaitHostPlayback()
+    }
+
+    private fun awaitHostPlayback() {
+        // An idle room or a failed load can leave an unrelated song selected. Wait for a new play.
+        readinessRecoveryJob?.cancel()
+        readinessRecoveryJob =
+            scope.launch(start = CoroutineStart.UNDISPATCHED) {
+                playback.actualPlaying.first { !it }
+                playback.actualPlaying.first { it }
+                completeHostHandoff()
+            }
     }
 
     private fun completeHostHandoff() {
         if (_role.value != ListenTogetherRoomRole.HOST || !_roomAuthenticated.value || hostPlaybackReady) return
+        // Sending CHANGE_TRACK for the inherited song would reset the server position to zero.
+        lastTrackId = _roomState.value?.currentTrack?.id
+        lastTrackInstanceId = playback.playbackInstanceId()
+        _failedRoomTrack.value = null
         hostPlaybackReady = true
         persistSession()
+        publishHostPlaybackChange(trackChanged = false)
     }
 
     private fun startRemotePlayback(
@@ -2136,12 +2154,12 @@ class ListenTogetherManager(
                         applyPendingCanonicalQueue()
                         syncPosition(latestPosition, latestTime, latestPlaying)
                         playback.setPlayingFromRemote(latestPlaying)
-                        if (generation == playbackGeneration) completeHostHandoff()
                     }
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {
                     if (generation == playbackGeneration) recoverFromLoadFailure(track.id)
+                    return@launch
                 } finally {
                     if (generation == playbackGeneration) {
                         applyingRemoteState = false
@@ -2150,6 +2168,7 @@ class ListenTogetherManager(
                         remotePlaybackJob = null
                     }
                 }
+                if (!barrier && generation == playbackGeneration) completeHostHandoff()
             }
     }
 
@@ -2248,6 +2267,7 @@ class ListenTogetherManager(
         loadingTrackId = null
         loadingQueue = null
         pendingCanonicalQueue = null
+        if (_role.value == ListenTogetherRoomRole.HOST) return awaitHostPlayback()
         readinessRecoveryJob?.cancel()
         readinessRecoveryJob =
             scope.launch {
