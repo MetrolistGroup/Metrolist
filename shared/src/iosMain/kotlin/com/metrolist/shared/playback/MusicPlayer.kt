@@ -1031,6 +1031,7 @@ class MusicPlayer internal constructor(
                 val currentOutputs = session.currentRoute.bluetoothOutputIds()
                 val addedOutputs = currentOutputs - bluetoothOutputs
                 bluetoothOutputs = currentOutputs
+                val wasAirPlay = airPlayRoute
                 airPlayRoute = session.currentRoute.hasAirPlayOutput()
                 val singlePlayer = session.currentRoute.hasSinglePlayerOutput()
                 if (singlePlayerRoute != singlePlayer) {
@@ -1039,7 +1040,7 @@ class MusicPlayer internal constructor(
                     // The route switch interrupts the audio itself, so the early end can change with it.
                     if (crossfadeBridge == null) setCrossfadeSwitch(plannedCrossfadeSwitchMs(playbackEndMs(), nativePositionMs()))
                 }
-                if (bridgeFile != null || crossfadeBridge != null) applyPlaybackVolume()
+                if (wasAirPlay != airPlayRoute) applyPlaybackVolume()
                 sampleChanges.trySend(Unit)
                 val userInfo = notification?.userInfo ?: return@addObserverForName
                 val reasonNumber = userInfo[AVAudioSessionRouteChangeReasonKey] as? NSNumber ?: return@addObserverForName
@@ -1716,12 +1717,9 @@ class MusicPlayer internal constructor(
             playbackNormalizationGain(resource?.loudnessDb, normalizationEnabled, level, resource?.perceptualLoudnessDb)
         val nextNormalizationGain =
             playbackNormalizationGain(nextResource?.loudnessDb, normalizationEnabled, level, nextResource?.perceptualLoudnessDb)
-        // The mixed start was rendered for one tap gain, and changing it there would also move the previous song's tail.
-        val overlap = bridgeOverlap
-        val attenuateInTap = bridgeFile != null && airPlayRoute && audioTapInstalled
-        val tapGain = overlap?.tapGain ?: currentNormalizationGain.coerceAtLeast(1f)
-        audioTapGain.value = if (attenuateInTap) tapGain * currentNormalizationGain.coerceAtMost(1f) else tapGain
-        preparedPlayback?.audioTapGain?.value = nextNormalizationGain.coerceAtLeast(1f)
+        // Keep AirPlay attenuation before the limiter on both sides of the handoff.
+        audioTapGain.value = tapNormalizationGain(currentNormalizationGain, bridgeOverlap?.tapGain)
+        preparedPlayback?.audioTapGain?.value = tapNormalizationGain(nextNormalizationGain)
         // Equal changes to both songs' attenuation leave the rendered mix unchanged.
         crossfadeBridge?.updateTapGain()
         val fading = fadingOut
@@ -1739,40 +1737,48 @@ class MusicPlayer internal constructor(
                 _volume.value,
                 sleepTimerGain,
                 if (fading != null) incomingGain else outgoingGain,
-                when {
-                    attenuateInTap -> 1f
-                    audioTapInstalled -> currentNormalizationGain.coerceAtMost(1f)
-                    else -> currentNormalizationGain
-                },
+                playerNormalizationGain(currentNormalizationGain, audioTapInstalled),
             )
         if (fading != null) {
             val tailNormalizationGain =
                 playbackNormalizationGain(fading.resource?.loudnessDb, normalizationEnabled, level, fading.resource?.perceptualLoudnessDb)
-            fading.audioTapGain.value = tailNormalizationGain.coerceAtLeast(1f)
+            fading.audioTapGain.value = tapNormalizationGain(tailNormalizationGain)
             fading.player.volume =
                 playbackOutputGain(
                     _volume.value,
                     sleepTimerGain,
                     outgoingGain,
-                    if (fading.audioTapInstalled) tailNormalizationGain.coerceAtMost(1f) else tailNormalizationGain,
+                    playerNormalizationGain(tailNormalizationGain, fading.audioTapInstalled),
                 )
         }
-        val incomingNormalizationGain =
-            if (preparedPlayback?.audioTapInstalled ==
-                true
-            ) {
-                nextNormalizationGain.coerceAtMost(1f)
-            } else {
-                nextNormalizationGain
-            }
-        preparedPlayback?.player?.volume =
-            playbackOutputGain(
-                _volume.value,
-                sleepTimerGain,
-                incomingGain,
-                incomingNormalizationGain,
-            )
+        preparedPlayback?.let { prepared ->
+            prepared.player.volume =
+                playbackOutputGain(
+                    _volume.value,
+                    sleepTimerGain,
+                    incomingGain,
+                    playerNormalizationGain(nextNormalizationGain, prepared.audioTapInstalled),
+                )
+        }
     }
+
+    private fun tapNormalizationGain(
+        gain: Float,
+        mixedBoost: Float? = null,
+    ): Float {
+        val boost = mixedBoost ?: gain.coerceAtLeast(1f)
+        return if (airPlayRoute) boost * gain.coerceAtMost(1f) else boost
+    }
+
+    private fun playerNormalizationGain(
+        gain: Float,
+        tapInstalled: Boolean,
+    ): Float =
+        when {
+            !tapInstalled -> gain
+            airPlayRoute -> 1f
+            else -> gain.coerceAtMost(1f)
+        }
 
     private fun isNextQueueIndex(index: Int): Boolean {
         val currentIndex = queue.currentIndex.value
@@ -2237,7 +2243,7 @@ class MusicPlayer internal constructor(
         ).coerceAtMost(1f)
 
     private fun CrossfadeBridge.updateTapGain() {
-        audioTapGain.value = if (airPlayRoute) incomingGain * normalizationAttenuation(prepared.resource) else incomingGain
+        audioTapGain.value = tapNormalizationGain(normalizationAttenuation(prepared.resource), incomingGain)
     }
 
     private fun needsBridgeAudioTap(prepared: PreparedPlayback): Boolean =
