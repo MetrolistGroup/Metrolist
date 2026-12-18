@@ -1261,7 +1261,6 @@
     <string name="no_track_playing">Nincs lejátszás</string>
     <string name="no_shortcuts_matching">Nincs ennek megfelelő billentyűparancs: %1$s</string>
     <string name="device_connect_direct_failed">Nem sikerült csatlakozni vagy befejezni a párosítást. Ellenőrizd a címet, a figyelőportot, a VPN-hozzáférést és a párosítás jóváhagyását, majd próbáld újra.</string>
-    <string name="device_connect_endpoint_save_failed">Nem sikerült menteni a közvetlen kapcsolat címét.</string>
     <string name="account_picker_subtitle">Ehhez a Google-fiókhoz több csatorna tartozik. Válaszd ki, melyiket szeretnéd használni.</string>
     <string name="listen_together_you_are_blocked">Le vagy tiltva</string>
     <string name="shortcuts_navigation_interface">Navigáció és felület</string>

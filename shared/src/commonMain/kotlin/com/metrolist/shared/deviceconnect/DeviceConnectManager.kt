@@ -2136,9 +2136,10 @@ class DeviceConnectManager
                             } catch (cancelled: CancellationException) {
                                 throw cancelled
                             } catch (_: Exception) {
-                                "DEVICE_CONNECT_ENDPOINT_SAVE_FAILED"
+                                Logger.w(loggerTag, logTag, error)
+                                null
                             }
-                        logWarn("$logTag $message", error)
+                        if (message != null) logWarn("$logTag $message", error)
                         false
                     }
                 if (changed) refreshPairedDevices()
