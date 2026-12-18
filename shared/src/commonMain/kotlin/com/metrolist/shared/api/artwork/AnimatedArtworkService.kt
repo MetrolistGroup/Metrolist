@@ -360,7 +360,10 @@ class AnimatedArtworkService internal constructor(
         }
     }
 
-    suspend fun fetchArtistArtwork(artist: String): ArtistArtworkFetchResult {
+    suspend fun fetchArtistArtwork(
+        artist: String,
+        catalogTitles: List<String> = emptyList(),
+    ): ArtistArtworkFetchResult {
         val includeImage = Settings.shared.enableAppleMusicArtistImages
         val includeVideo = Settings.shared.enableAppleMusicArtistVideos && Settings.shared.isAnimatedArtworkAllowedOnNetwork()
         if (!includeImage && !includeVideo) return ArtistArtworkFetchResult.Unavailable
@@ -377,7 +380,16 @@ class AnimatedArtworkService internal constructor(
                 .takeIf(String::isNotBlank)
                 .orEmpty()
         val videoResolution = Settings.shared.appleMusicArtistVideoResolution
-        val cacheKey = "v6|$country|$language|${normalizeArtistProfileName(artist)}|$includeImage|$includeVideo|${videoResolution.name}"
+        val normalizedCatalog =
+            catalogTitles
+                .map(::normalizeTitleText)
+                .filter(String::isNotBlank)
+                .distinct()
+                .sorted()
+                .take(8)
+        val catalogKey = if (normalizedCatalog.isEmpty()) "" else normalizedCatalog.joinToString("\u0000").hashCode().toString()
+        val cacheKey =
+            "v7|$country|$language|${normalizeArtistProfileName(artist)}|$catalogKey|$includeImage|$includeVideo|${videoResolution.name}"
         val generation =
             cacheMutex.withLock {
                 artistCache[cacheKey]?.let { entry ->
@@ -392,7 +404,13 @@ class AnimatedArtworkService internal constructor(
             try {
                 val artistId =
                     withContext(Dispatchers.Default) {
-                        resolveArtistId(artist, preserveFullName = true, country = country, propagateFailures = true)
+                        resolveArtistId(
+                            artist,
+                            preserveFullName = true,
+                            country = country,
+                            propagateFailures = true,
+                            catalogTitles = catalogTitles,
+                        )
                     }
                 if (artistId == null) {
                     ArtistAssetsFetch(null, videoFailed = false)
@@ -860,6 +878,7 @@ class AnimatedArtworkService internal constructor(
         preserveFullName: Boolean = false,
         country: String = Settings.shared.lastResolvedContentCountry,
         propagateFailures: Boolean = false,
+        catalogTitles: List<String> = emptyList(),
     ): Long? {
         try {
             val response =
@@ -888,7 +907,17 @@ class AnimatedArtworkService internal constructor(
                             if (preserveFullName) normalizeArtistProfileName(result.artistName) else normalizeArtist(result.artistName)
                         resultName == targetName && result.artistId > 0L
                     }.distinctBy { it.artistId }
-            if (matches.size > 1 && !preserveFullName) {
+            if (matches.size > 1) {
+                if (preserveFullName && catalogTitles.isNotEmpty()) {
+                    val disambiguated =
+                        disambiguateArtistIdByCatalog(
+                            artistName = artistName,
+                            candidateIds = matches.mapTo(mutableSetOf()) { it.artistId },
+                            catalogTitles = catalogTitles,
+                            country = country,
+                        )
+                    if (disambiguated != null) return disambiguated
+                }
                 YtLogger.w(TAG, "Artist ID lookup is ambiguous (${matches.size} exact matches)")
                 return null
             }
@@ -904,6 +933,43 @@ class AnimatedArtworkService internal constructor(
             if (propagateFailures) throw e
         }
         return null
+    }
+
+    private suspend fun disambiguateArtistIdByCatalog(
+        artistName: String,
+        candidateIds: Set<Long>,
+        catalogTitles: List<String>,
+        country: String,
+    ): Long? {
+        val targetTitles = catalogTitles.map(::normalizeTitleText).filter(String::isNotBlank).toSet()
+        if (targetTitles.isEmpty() || candidateIds.isEmpty()) return null
+        val response =
+            withTimeout(8_000.milliseconds) {
+                httpClient
+                    .prepareGet("https://itunes.apple.com/search") {
+                        parameter("term", artistName)
+                        parameter("entity", "song")
+                        parameter("attribute", "artistTerm")
+                        parameter("limit", 100)
+                        parameter("country", country)
+                    }.readTextLimited(MAX_JSON_RESPONSE_BYTES)
+            }
+        val body = response.body
+        if (!response.status.isSuccess() || body.isNullOrBlank()) return null
+        val parsed = json.decodeFromString<AniTunesSearchResponse>(body)
+        val matchedTitlesByArtist = mutableMapOf<Long, MutableSet<String>>()
+        for (result in parsed.results) {
+            if (result.artistId !in candidateIds) continue
+            val trackTitle = normalizeTitleText(result.trackName)
+            val albumTitle = result.collectionName?.let(::normalizeTitleText).orEmpty()
+            val matched = matchedTitlesByArtist.getOrPut(result.artistId) { mutableSetOf() }
+            if (trackTitle in targetTitles) matched += trackTitle
+            if (albumTitle in targetTitles) matched += albumTitle
+        }
+        val bestCount = matchedTitlesByArtist.values.maxOfOrNull { it.size } ?: return null
+        if (bestCount == 0) return null
+        val winners = matchedTitlesByArtist.entries.filter { it.value.size == bestCount }
+        return winners.singleOrNull()?.key
     }
 
     private fun matchesArtist(
@@ -1591,6 +1657,7 @@ private data class AniTunesSearchResponse(
 private data class AniTunesSearchResult(
     val trackName: String = "",
     val artistName: String = "",
+    val artistId: Long = 0,
     val collectionId: Long? = null,
     val collectionName: String? = null,
     val collectionExplicitness: String? = null,

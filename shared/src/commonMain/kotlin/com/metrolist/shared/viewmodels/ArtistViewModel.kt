@@ -124,8 +124,9 @@ class ArtistViewModel(
                 loadItemMetadata(filteredSections.values.flatten().filter { it.id in metadataToReload })
                 val artistName = artistInfo?.title
                 if (artistName != null) {
-                    fetchLastFmMetadata(artistInfo.id, artistName, artistCatalogTitles(artistPage.sections))
-                    fetchAppleMusicArtwork(artistName)
+                    val catalogTitles = artistCatalogTitles(artistPage.sections)
+                    fetchLastFmMetadata(artistInfo.id, artistName, catalogTitles)
+                    fetchAppleMusicArtwork(artistName, catalogTitles)
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -157,9 +158,10 @@ class ArtistViewModel(
     fun refresh(onComplete: () -> Unit) = loadArtist(onComplete)
 
     fun refreshAppleMusicArtwork() {
-        _uiState.value.artistInfo
+        val state = _uiState.value
+        state.artistInfo
             ?.title
-            ?.let(::fetchAppleMusicArtwork)
+            ?.let { fetchAppleMusicArtwork(it, artistCatalogTitles(state.unfilteredSections)) }
     }
 
     fun refreshLastFmForLanguage() {
@@ -180,7 +182,10 @@ class ArtistViewModel(
         }
     }
 
-    private fun fetchAppleMusicArtwork(artistName: String) {
+    private fun fetchAppleMusicArtwork(
+        artistName: String,
+        catalogTitles: List<String> = emptyList(),
+    ) {
         val requestKey =
             listOf(
                 artistId,
@@ -207,7 +212,7 @@ class ArtistViewModel(
         }
         appleMusicArtworkJob =
             scope.launch {
-                when (val result = animatedArtworkService.fetchArtistArtwork(artistName)) {
+                when (val result = animatedArtworkService.fetchArtistArtwork(artistName, catalogTitles)) {
                     is ArtistArtworkFetchResult.Found -> {
                         if (appleMusicArtworkRequestKey != requestKey) return@launch
                         if (result.videoFailed) appleMusicArtworkRequestKey = null
