@@ -855,7 +855,7 @@
     <string name="remove_selected_count">Usuń (%1$d)</string>
     <string name="rename">Zmień nazwę</string>
     <string name="rename_playlist">Zmień nazwę playlisty</string>
-    <string name="rename_playlist_description">Zmień nazwę playlisty</string>
+    <string name="rename_playlist_description">Edytuj playlistę</string>
     <string name="replace">Zastąp</string>
     <string name="required">Wymagane</string>
     <string name="saved">Zapisano</string>
@@ -2689,11 +2689,11 @@
     <string name="wrapped_share_lastfm_included">Uwzględniono dane z Last.fm; niejednoznaczne dopasowania zostały pominięte.</string>
     <string name="wrapped_soundtrack">Ścieżka dźwiękowa</string>
     <string name="wrapped_summary">Twój rok z muzyką</string>
-    <string name="wrapped_year">Twoje podsumowanie Wrapped %1$s</string>
+    <string name="wrapped_year">Twoje Wrapped %1$s</string>
     <string name="wrapped_share_lastfm_loading">Historia z Last.fm nadal się wczytuje.</string>
-    <string name="wrapped_top_artist">Twój najczęściej słuchany wykonawca</string>
+    <string name="wrapped_top_artist">Twój wykonawca nr 1</string>
     <string name="wrapped_share_lastfm_failed">Odświeżenie danych z Last.fm nie powiodło się; mogą zostać użyte zapisane wyniki.</string>
-    <string name="wrapped_top_song">Twój najczęściej odtwarzany utwór</string>
+    <string name="wrapped_top_song">Twój hit nr 1</string>
     <string name="wrapped_minutes_listened">przesłuchanych minut</string>
     <string name="wrapped_home_body">Zobacz swój muzyczny rok i udostępnij go znajomym.</string>
     <string name="wrapped_home_title">Twoje podsumowanie Wrapped %1$s jest już dostępne!</string>
@@ -2703,7 +2703,7 @@
     <string name="wrapped_share_history_note">Podsumowanie opiera się na zapisanej historii. Może w niej brakować starszych odtworzeń z YouTube. Nakładanie się danych z tego samego dnia może zaniżać wynik.</string>
     <string name="wrapped_share_sync_failed">Odświeżanie YouTube nie powiodło się.</string>
     <string name="wrapped_lastfm_failed">Nie udało się odświeżyć danych z Last.fm. To podsumowanie korzysta z ostatnich kompletnych wyników z tej wizyty, jeśli są dostępne.</string>
-    <string name="wrapped_top_album">Twój najczęściej odtwarzany album</string>
+    <string name="wrapped_top_album">Twój album nr 1</string>
     <string name="wrapped_artist_mix">Twój miks wykonawców</string>
     <string name="wrapped_biggest_day">Twój rekordowy dzień</string>
     <string name="wrapped_longest_session">Twoja najdłuższa sesja</string>
