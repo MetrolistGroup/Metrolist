@@ -139,6 +139,7 @@ class SpotifyClient internal constructor(
                 if (expectedStatusCodes.isNotEmpty()) attributes.put(ExpectedHttpFailureStatusCodes, expectedStatusCodes)
                 headers {
                     append(HttpHeaders.Accept, "application/json")
+                    config.acceptLanguage?.let { append(HttpHeaders.AcceptLanguage, it) }
                     append(HttpHeaders.ContentType, "application/json;charset=UTF-8")
                     append(HttpHeaders.Origin, "https://open.spotify.com")
                     append(HttpHeaders.Referrer, "https://open.spotify.com/")
