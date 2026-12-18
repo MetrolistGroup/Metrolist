@@ -594,17 +594,17 @@ fun MetrolistApp(
         val updateScope = rememberCoroutineScope()
         val appUpdateState by AppUpdateManager.state.collectAsState()
         val hasPendingUpdate =
-            BuildConfig.UPDATER_ENABLED &&
-            when (val state = appUpdateState) {
-                is AppUpdateState.Available,
-                is AppUpdateState.Downloading,
-                is AppUpdateState.Downloaded,
-                -> true
+                BuildConfig.UPDATER_ENABLED &&
+                when (val state = appUpdateState) {
+                    is AppUpdateState.Available,
+                    is AppUpdateState.Downloading,
+                    is AppUpdateState.Downloaded,
+                    -> true
 
-                is AppUpdateState.Error -> state.release != null
+                    is AppUpdateState.Error -> state.release != null
 
-                else -> false
-            }
+                    else -> false
+                }
 
         LaunchedEffect(Unit) {
             if (!BuildConfig.UPDATER_ENABLED) return@LaunchedEffect
