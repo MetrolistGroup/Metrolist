@@ -340,6 +340,7 @@ android {
         debug {
             applicationIdSuffix = ".legacyclassic"
             manifestPlaceholders["appLabel"] = "@string/app_name_debug"
+            buildConfigField("Boolean", "UPDATER_ENABLED", "false")
         }
     }
 
