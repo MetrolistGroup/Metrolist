@@ -1,268 +1,133 @@
 <div align="center">
-  <img src="fastlane/metadata/android/en-US/images/donn/donn-eye.png" alt="Logo Donn Eye" width="180" height="180" />
 
-  # Metrolist — Donn Edition
-
-  **Klien YouTube Music bergaya Material Design untuk Android, iOS, dan desktop**
-  <br>
-  Fork pribadi dari [MetrolistGroup/Metrolist](https://github.com/MetrolistGroup/Metrolist)
-
-  <br>
-
-  <a href="https://github.com/donnn67/Metrolist/blob/main/LICENSE"><img src="https://img.shields.io/github/license/MetrolistGroup/metrolist?style=for-the-badge&labelColor=0d1117" alt="License" /></a>
-  <a href="https://github.com/MetrolistGroup/Metrolist/releases"><img src="https://img.shields.io/github/v/release/MetrolistGroup/Metrolist?style=for-the-badge&labelColor=0d1117" alt="Rilis upstream" /></a>
-</div>
+<img src="assets/donnify/hero.png" alt="Donnify — pemutar YouTube Music bergaya kaca untuk Android" width="100%" />
 
 <br>
 
-> [!WARNING]
-> Memakai Metrolist untuk mengakses YouTube Music dapat melanggar Ketentuan Layanan YouTube. Risiko ditanggung sendiri.
->
-> YouTube Music dibatasi per wilayah. Jika layanan tidak tersedia di wilayahmu, gunakan [VPN atau proxy](https://one.one.one.one/) di wilayah yang didukung. [Mengganti DNS](https://developers.cloudflare.com/1.1.1.1/setup/) juga bisa membantu melewati sebagian blokir.
+<a href="https://github.com/donnn67/Metrolist/releases/latest/download/Donnify.apk"><img src="https://img.shields.io/badge/UNDUH_APK-d62839?style=for-the-badge&labelColor=0a0a0c" alt="Unduh APK terbaru" height="38" /></a>
+&nbsp;
+<a href="https://github.com/donnn67/Metrolist/releases"><img src="https://img.shields.io/github/v/release/donnn67/Metrolist?style=for-the-badge&label=RILIS&labelColor=0a0a0c&color=2b2b30" alt="Rilis terbaru" height="38" /></a>
+&nbsp;
+<a href="LICENSE"><img src="https://img.shields.io/badge/LISENSI-GPL--3.0-2b2b30?style=for-the-badge&labelColor=0a0a0c" alt="Lisensi GPL-3.0" height="38" /></a>
 
-<div align="center">
+<br><br>
 
-<h1><a id="screenshots"></a>Tampilan Aplikasi</h1>
-
-<img src="fastlane/metadata/android/en-US/images/donn/home.jpg" alt="Beranda" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/donn/library.jpg" alt="Pustaka" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/donn/profile.jpg" alt="Profil" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/donn/player.jpg" alt="Pemutar" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/donn/lyrics.jpg" alt="Lirik" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/donn/settings.jpg" alt="Pengaturan" width="30%" />
-
-</div>
-
-<div align="center">
-<h1>Fitur</h1>
-</div>
-
-
-- YouTube Music playback with or without signing in
-- Android 7+, iOS 15+, Windows 10+, macOS 15+ and Linux support
-- Material 3 Expressive design
-- Discord Rich Presence and scrobbling through Last.fm and ListenBrainz
-- No ads
-- Listen Together for shared playback online
-- Casting to Google Cast, F-Cast and SONOS devices, and over DLNA (Android and desktop)
-- Backup and playlist imports from 30+ clients and 6 services
-- Music recognition through Shazam
-- Lyrics with translation and romanization
-- Translations in over 15 languages
-- Video playback (Android and desktop)
-- Content filters for AI-generated content, explicit-only playback and SFW-only playback
-- Canvas from Apple Music, Spotify and YouTube Music
-- Player, thumbnail, miniplayer and background styles
-- Custom fonts and app icons
-
-> [!TIP]
-> <p>See the <a href="https://metrolist.cc/#faq">FAQ</a> for common questions.</p>
-
-<br>
-
-<div align="center">
-
-<h1><a id="download-now"></a>Download now</h1>
-
-<p>Setup guides: <a href="docs/install/android.md">Android</a> · <a href="docs/install/ios.md">iOS</a> · <a href="docs/install/windows.md">Windows</a> · <a href="docs/install/macos.md">macOS</a> · <a href="docs/install/linux.md">Linux</a></p>
-
-<h3>Android</h3>
-<p><sub>Android 7+ · updates itself from inside the app</sub></p>
-<p>
-  <a href="https://github.com/MetrolistGroup/Metrolist/releases/latest/download/Metrolist.apk"><img alt="Download the stable Android APK" src="assets/badges/platform/android-stable.svg"></a>
-  <a href="https://github.com/MetrolistGroup/Metrolist/releases/download/nightly/Metrolist.apk"><img alt="Download the nightly Android APK" src="assets/badges/platform/android-nightly.svg"></a>
-</p>
-<p>
-  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/MetrolistGroup/Metrolist/"><img alt="Add Metrolist to Obtainium" src="assets/badges/platform/store-obtainium.svg"></a>
-  <a href="https://apt.izzysoft.de/fdroid/index/apk/com.metrolist.music"><img alt="Get Metrolist from IzzyOnDroid" src="assets/badges/platform/store-izzyondroid.svg"></a>
-  <a href="https://www.openapk.net/metrolist/com.metrolist.music/"><img alt="Get Metrolist on OpenAPK" src="assets/badges/platform/store-openapk.svg"></a>
-</p>
-
-<h3>iOS</h3>
-<p><sub>iPhone and iPad · iOS 15+ · sideload with AltStore, SideStore, TrollStore or Sideloadly</sub></p>
-<p>
-  <a href="https://github.com/MetrolistGroup/Metrolist/releases/latest/download/Metrolist.ipa"><img alt="Download the iOS IPA" src="assets/badges/platform/ios-ipa.svg"></a>
-</p>
-<p><sub>For updates, add the <a href="https://github.com/MetrolistGroup/Metrolist/releases/latest/download/metrolist-altstore.json">AltStore and SideStore source</a></sub></p>
-
-<h3>Windows</h3>
-<p><sub>Windows 10+</sub></p>
-<p>
-  <a href="https://github.com/MetrolistGroup/Metrolist/releases/latest"><img alt="Download the Windows x64 installer" src="assets/badges/platform/windows-installer.svg"></a>
-  <a href="https://github.com/MetrolistGroup/Metrolist/releases/latest/download/Metrolist-Desktop-windows.zip"><img alt="Download the portable Windows x64 ZIP" src="assets/badges/platform/windows-portable.svg"></a>
-  <a href="https://github.com/MetrolistGroup/Metrolist/releases/latest"><img alt="Download the portable Windows ARM64 ZIP" src="assets/badges/platform/windows-arm64.svg"></a>
-</p>
-<p><b>Scoop</b></p>
-
-```powershell
-scoop bucket add metrolist https://github.com/MetrolistGroup/scoop-bucket
-scoop install metrolist/metrolist
-```
-
-<h3>macOS</h3>
-<p><sub>macOS 15+ · unsigned, so you need to trust it on first launch</sub></p>
-<p>
-  <a href="https://github.com/MetrolistGroup/Metrolist/releases/latest"><img alt="Download the macOS DMG for Apple silicon" src="assets/badges/platform/macos-apple-silicon.svg"></a>
-  <a href="https://github.com/MetrolistGroup/Metrolist/releases/latest"><img alt="Download the macOS DMG for Intel" src="assets/badges/platform/macos-intel.svg"></a>
-</p>
-<p><b>Homebrew</b></p>
-
-```sh
-brew trust metrolistgroup/tap
-brew install --cask metrolistgroup/tap/metrolist
-brew install metrolistgroup/tap/metrolist
-```
-
-<h3>Linux</h3>
-<p><sub>glibc · x86_64 and ARM64</sub></p>
-<p>
-  <a href="https://github.com/MetrolistGroup/Metrolist/releases/latest"><img alt="Download the Linux AppImage" src="assets/badges/platform/linux-appimage.svg"></a>
-</p>
-<p><b>Flatpak</b> <sub>from <a href="https://flatpark.org/apps/com.metrolist.desktop/">flatpark</a></sub></p>
-
-```sh
-flatpak install https://dl.flatpark.org/com.metrolist.desktop.flatpakref
-```
-
-<p><b>Arch Linux</b> <sub>community <a href="https://aur.archlinux.org/packages/metrolist-desktop-bin">AUR package</a>, x86_64 only</sub></p>
-
-```sh
-yay -S metrolist-desktop-bin
-```
-
-<p><b>Nix</b></p>
-
-```sh
-nix profile install github:MetrolistGroup/Metrolist
-```
-
-<p><b>Homebrew</b></p>
-
-```sh
-brew trust metrolistgroup/tap
-brew install --cask metrolistgroup/tap/metrolist
-brew install metrolistgroup/tap/metrolist
-```
+<sub><code>ANDROID 7+</code> &nbsp;·&nbsp; <code>TANPA IKLAN</code> &nbsp;·&nbsp; <code>FORK DARI METROLIST</code></sub>
 
 </div>
 
 <br>
 
-<div align="center">
+<img src="assets/donnify/divider.png" width="100%" alt="" />
 
-<h1><a id="support-the-project"></a>Support the project</h1>
+## `01` &nbsp; Sekilas
 
-Metrolist is free and open-source. Donations support its development.
-
-<p>
-  <a href="https://github.com/sponsors/nyxiereal">
-    <img src="https://img.shields.io/badge/Sponsor-nyxiereal-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor nyxiereal" />
-  </a>
-  <a href="https://www.buymeacoffee.com/mostafaalagamy">
-    <img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-mostafaalagamy-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Buy Me a Coffee" />
-  </a>
-  <a href="https://github.com/sponsors/l6t9">
-    <img src="https://img.shields.io/badge/Sponsor-l6t9-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor l6t9" />
-  </a>
-  <a href="https://github.com/sponsors/adrielggmotion">
-    <img src="https://img.shields.io/badge/Sponsor-adrielggmotion-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor adrielggmotion" />
-  </a>
-</p>
-
-<details>
-  <summary>Donate Monero to Mo Agamy</summary>
-  <p>
-    <img src="assets/XMR.png" alt="Monero QR code" width="150" />
-  </p>
-
-44XjSELSWcgJTZiCKzjpCQWyXhokrH9RqH3rpp35FkSKi57T25hniHWHQNhLeXyFn3DDYqufmfRB1iEtENerZpJc7xJCcqt
-
-</details>
-</div>
+Donnify adalah fork dari [Metrolist](https://github.com/MetrolistGroup/Metrolist), klien YouTube Music yang bebas iklan. Mesin pemutarnya tetap Metrolist. Yang berubah adalah **tampilannya**: semuanya dibuat berlapis kaca, dan halaman profil serta pemutarnya dirombak.
 
 <br>
 
-<div align="center">
+<img src="assets/donnify/divider.png" width="100%" alt="" />
 
-<h1>Special thanks</h1>
-
-Metrolist uses these projects and services.
+## `02` &nbsp; Tampilan
 
 <table>
-  <thead>
-    <tr>
-      <th align="center">Project</th>
-      <th align="center">Contribution</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td align="center"><a href="https://github.com/aleksey-saenko/MusicRecognizer">MusicRecognizer</a></td>
-      <td>Music recognition through the Shazam API</td>
-    </tr>
-    <tr>
-      <td align="center"><a href="https://github.com/MetrolistGroup/innertubex">InnerTubeX</a></td>
-      <td>YouTube streaming engine, developed with help from <a href="https://github.com/ZemerTeam/">ZemerTeam</a></td>
-    </tr>
-    <tr>
-      <td align="center">Lyprio</td>
-      <td>Lyrics provider</td>
-    </tr>
-    <tr>
-      <td align="center"><a href="https://github.com/MetrolistGroup/metroserver">metroserver</a></td>
-      <td>Listen Together real-time synchronization backend</td>
-    </tr>
-    <tr>
-      <td align="center"><a href="https://www.blacksmith.sh">Blacksmith</a></td>
-      <td>GitHub Actions runners for CI</td>
-    </tr>
-    <tr>
-      <td align="center"><a href="https://app.greptile.com/signup?ref=MTM4MzkwOjA5NzYwNWQ3LTcxMjEtNDFhZS04MzRkLTExOTNiNGYzYWRkYQ==">Greptile</a></td>
-      <td>AI code review on pull requests</td>
-    </tr>
-  </tbody>
+  <tr>
+    <td align="center" width="33%"><img src="assets/donnify/home.webp" alt="Beranda" width="100%" /><br><sub><code>01</code> &nbsp;BERANDA</sub></td>
+    <td align="center" width="33%"><img src="assets/donnify/library.webp" alt="Library" width="100%" /><br><sub><code>02</code> &nbsp;LIBRARY</sub></td>
+    <td align="center" width="33%"><img src="assets/donnify/profile.webp" alt="Profil" width="100%" /><br><sub><code>03</code> &nbsp;PROFIL</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><img src="assets/donnify/player.webp" alt="Pemutar" width="100%" /><br><sub><code>04</code> &nbsp;PEMUTAR</sub></td>
+    <td align="center" width="33%"><img src="assets/donnify/lyrics.webp" alt="Lirik" width="100%" /><br><sub><code>05</code> &nbsp;LIRIK</sub></td>
+    <td align="center" width="33%"><img src="assets/donnify/settings.webp" alt="Pengaturan" width="100%" /><br><sub><code>06</code> &nbsp;PENGATURAN</sub></td>
+  </tr>
 </table>
-</div>
 
 <br>
 
-<div align="center">
+<img src="assets/donnify/divider.png" width="100%" alt="" />
 
-<h1><a id="translations"></a>Translations</h1>
+## `03` &nbsp; Yang beda dari Metrolist
 
-[![Translation status](https://img.shields.io/weblate/progress/metrolist?style=for-the-badge&labelColor=0d1117)](https://hosted.weblate.org/engage/metrolist/)
+| | |
+|---|---|
+| **Kaca** | Bar navigasi dan mini player melayang bergaya kaca. Pill **Audio / Video** di pemutar ikut bergaya kaca. Tingkat efeknya diatur di **Glass & widgets**, dan **Performance** membatasi efek visual untuk HP yang lebih lemah. |
+| **Pemutar** | Mode *ambient* layar penuh. **Bentuk suara** punya 18 preset (Bass tebal, Lo-fi, Pelan + gema, dan lainnya), bisa disesuaikan dan disimpan sendiri. Lirik tampil dengan **romanisasi dan terjemahan**. |
+| **Profil** | Nama dengan **chip streak** berapi yang bergerak dan menunjukkan progres (misalnya `4/7`). Bubble mood, lagu favorit di atas, dan **podium top artist** dengan juara 1 di tengah. Putaran berulang tetap dihitung. |
+| **Streak** | Streak yang padam bisa **dipulihkan**: maksimal **5× per bulan**, dengan syarat sudah mendengarkan **minimal 10 menit** hari itu. Best streak dan strip minggu ada di sheet streak. |
+| **Latar belakang** | Ada opsi **tetap putar bersama aplikasi lain**. Lagu tidak terjeda saat kamu membuka video status WhatsApp. Letaknya di **Pengaturan → Playback → While playing**. |
+| **Wrapped** | Kartu **Wrapped** tahunan muncul di Beranda. |
 
-<p>We use Weblate to translate Metrolist. <a href="https://hosted.weblate.org/projects/Metrolist/">Contribute a translation</a>.</p>
+Semua fitur bawaan Metrolist tetap ada: login atau tanpa login, scrobbling, Listen Together, casting, pengenal lagu, filter konten, dan lainnya. Daftar lengkapnya ada di [README Metrolist](https://github.com/MetrolistGroup/Metrolist#features).
 
-<a href="https://hosted.weblate.org/projects/Metrolist/">
-  <img src="https://hosted.weblate.org/widget/Metrolist/horizontal-auto.svg" alt="Translation status" />
-</a>
-</div>
+<br>
+
+<img src="assets/donnify/divider.png" width="100%" alt="" />
+
+## `04` &nbsp; Pasang
+
+1. Buka **[Releases](https://github.com/donnn67/Metrolist/releases/latest)** dan unduh `Donnify.apk`.
+2. Ketuk file-nya dan izinkan **pasang dari sumber ini** kalau diminta.
+3. **Update**: unduh APK terbaru dan pasang di atas yang lama. Data tetap aman selama tanda tangannya sama.
+
+> [!NOTE]
+> Rilis dibuat otomatis oleh GitHub Actions setiap ada build baru. Nomor build sama dengan nomor rilisnya (`v<nomor>.0.0`).
+
+<details>
+<summary><b>Build sendiri</b></summary>
 
 <br>
 
-<div align="center">
-<h1>Contributors</h1>
-<p>To contribute code, start with the <a href="docs/README.md">developer docs</a>.</p>
-<a href="https://github.com/MetrolistGroup/Metrolist/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=MetrolistGroup/Metrolist" alt="Contributors" />
-</a>
-</div>
+Siapkan JDK dan Android SDK seperti di [docs/development.md](docs/development.md), lalu jalankan:
+
+```sh
+bash gradlew :androidApp:assembleStandardBenchmark
+```
+
+APK keluar di `androidApp/build/outputs/apk/standard/benchmark/`. Workflow CI ada di [`.github/workflows/donn3.yml`](.github/workflows/donn3.yml).
+
+</details>
 
 <br>
+
+<img src="assets/donnify/divider.png" width="100%" alt="" />
+
+## `05` &nbsp; Baca dulu
 
 > [!WARNING]
-> <h2>Legal disclaimer</h2>
-> <p>This project is not affiliated with, funded, authorized or endorsed by YouTube, Google LLC, MetroList MLS, or their affiliates and subsidiaries.</p>
+> Memakai Donnify untuk mengakses YouTube Music **bisa melanggar Ketentuan Layanan YouTube**. Risikonya ada di kamu sendiri, dan para pengembang tidak bertanggung jawab atas tindakan terhadap akunmu. Sampai sekarang belum ada laporan akun terkena pembatasan, tapi itu bukan jaminan.
 >
-> <p>All trademarks, service marks, and intellectual property rights referenced in this project belong to their respective owners.</p>
+> YouTube Music dibatasi per wilayah. Kalau layanannya tidak tersedia di tempatmu, pakai [VPN atau proxy](https://one.one.one.one/) ke wilayah yang didukung.
 
-<br/>
+<br>
+
+<img src="assets/donnify/divider.png" width="100%" alt="" />
+
+## `06` &nbsp; Kredit
+
+Donnify berdiri di atas kerja banyak orang. Terima kasih untuk:
+
+| Proyek | Peran |
+|---|---|
+| [**Metrolist**](https://github.com/MetrolistGroup/Metrolist) | Basis seluruh aplikasi. Fork ini mengikuti lisensi GPL-3.0 yang sama. |
+| [InnerTubeX](https://github.com/MetrolistGroup/innertubex) | Mesin streaming YouTube |
+| [MusicRecognizer](https://github.com/aleksey-saenko/MusicRecognizer) | Pengenal lagu lewat Shazam API |
+| [metroserver](https://github.com/MetrolistGroup/metroserver) | Backend sinkronisasi Listen Together |
+| Lyprio | Penyedia lirik |
+
+Terjemahan aplikasi dikelola Metrolist lewat [Weblate](https://hosted.weblate.org/projects/Metrolist/). Mau menyumbang kode atau donasi ke proyek aslinya? Lihat [repo Metrolist](https://github.com/MetrolistGroup/Metrolist).
+
+<br>
+
+> [!IMPORTANT]
+> Proyek ini tidak berafiliasi, didanai, diizinkan, atau didukung oleh YouTube, Google LLC, MetroList MLS, maupun afiliasi dan anak perusahaannya. Semua merek dagang dan hak kekayaan intelektual yang disebut adalah milik pemiliknya masing-masing.
+
+<br>
 
 <div align="center">
 
-**Developed by [the Metrolist development team](https://github.com/MetrolistGroup)**
+<img src="assets/donnify/logo.png" alt="" width="56" />
 
-**This project stands with Palestine 🇵🇸**
+<sub><code>DONNIFY</code> &nbsp;·&nbsp; dibuat oleh <a href="https://github.com/donnn67">donnn67</a> &nbsp;·&nbsp; GPL-3.0</sub>
 
 </div>
