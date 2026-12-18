@@ -347,6 +347,7 @@ internal class AndroidQueueTransitions(
             player.songQueue.value
                 .getOrNull(player.currentMediaItemIndex.value + 1)
                 ?.takeIf { it.id == trigger.nextVideoId } ?: return
+        if (SoundProof.matches(nextSong)) return
         val sourceSong = SongMetadataState.apply(nextSong)
         val wantNextVideo =
             shouldRequestQueueVideo(
@@ -383,7 +384,7 @@ internal class AndroidQueueTransitions(
                                 remotePlaybackActive = AndroidDeviceConnect.manager.remote.isActive,
                                 guestPlaybackLocked = AndroidListenTogetherManager.isGuestPlaybackLocked,
                             ),
-                        isCounterpartAllowed = { !BlockedContent.isBlocked(it) },
+                        isCounterpartAllowed = { !BlockedContent.isBlocked(it) && !SoundProof.matches(it) },
                         resolveMusicTrack = musicVideoResolver::resolveMusicTrack,
                     )
                 var playbackSong = selection.song
@@ -856,6 +857,7 @@ internal class AndroidQueueTransitions(
 
     private fun isPreloadedPlaybackModeCurrent(): Boolean {
         val sourceSong = nextTrackPreloadSourceSong ?: return false
+        if (SoundProof.matches(sourceSong) || nextTrackPreloadSong?.let { SoundProof.matches(it) } == true) return false
         val attempt = nextTrackPreloadAttempt ?: return false
         return isQueuePlaybackModeCurrent(
             song = sourceSong,

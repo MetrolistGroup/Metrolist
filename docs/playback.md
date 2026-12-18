@@ -32,6 +32,16 @@ Android checks the AudioTrack playback head once per second throughout offload s
 
 Linux desktop prefers native PipeWire output. An unavailable library or daemon, a disconnected stream, or five seconds without consuming a full PCM ring selects Java Sound for the session and triggers one in-app notice. Output replacement retains unplayed PCM. Creation failures after fallback and drain failures use the existing audio-output error handling. See [Linux audio setup](desktop.md#linux-audio-setup) for routing and sandbox requirements.
 
+## SoundProof on Android
+
+Turn on **Skip AI music with SoundProof** in Content settings to check the queue against the [SoundProof artist database](https://github.com/NuclearBlox/SoundProof-Dumps). The switch starts off. Metrolist downloads the list from GitHub once a day and keeps the last successful list in the device cache for offline use. It sends no song or artist names to SoundProof or GitHub.
+
+Metrolist follows [SoundProof's default skip rules](https://github.com/NuclearBlox/SoundProof-extension/blob/main/Utils/processCurrentSong.js). It skips verified AI artists and artists with at least three votes when the AI vote margin rounds to 50% or more of all votes. It compares displayed and original artist names without regard to case. Artists who share a name can match the same entry. Local files, uploads and podcasts are exempt.
+
+Metrolist removes matches before choosing the next track for crossfade or gapless playback. If a list update flags a prepared track, the player discards that preload and prepares the next eligible track. The update leaves queues controlled by another device or a Listen Together host alone.
+
+The filtered list uses data from NuclearBlox's SoundProof under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) and [Soul0verAI by xoundbyte](https://github.com/xoundbyte/soul-over-ai) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
 ## Android track transitions
 
 When crossfade is disabled, or same-album gapless is enabled for consecutive tracks on one album, Android adds the resolved next audio source to the active ExoPlayer playlist before the current track ends. ExoPlayer handles the boundary without replacing the player or its audio session. Output volume applies user, sleep timer and normalization attenuation gains, while `NormalizationAudioProcessor` handles boost on PCM. Android applies [shared-session crossfades](audio-processing.md#equalizer-and-gain) to each player's PCM samples. Offload requires gapless support only for queued same-album gapless transitions and stays disabled when either queued track needs normalization boost.

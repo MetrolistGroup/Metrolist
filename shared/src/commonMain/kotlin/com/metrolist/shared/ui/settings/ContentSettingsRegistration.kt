@@ -37,22 +37,27 @@ internal fun SettingsUiRegistryBuilder.registerContentSettings(host: SharedSetti
     val settings = Settings.shared
     val scope = rememberCoroutineScope()
     val blocklistDescription = stringResource(Res.string.block_ai_slop_artists_desc)
-    val blocklistLink =
-        buildAnnotatedString {
-            append(blocklistDescription)
-            val sourceName = AiSlopBlocklist.CONTRIBUTION_URL.substringAfterLast('/')
-            val sourceIndex = blocklistDescription.indexOf(sourceName)
-            val start = if (sourceIndex >= 0) sourceIndex else length.also { append(" ") } + 1
-            if (sourceIndex < 0) append(AiSlopBlocklist.CONTRIBUTION_URL)
-            addLink(
-                LinkAnnotation.Url(
-                    AiSlopBlocklist.CONTRIBUTION_URL,
-                    TextLinkStyles(SpanStyle(color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline)),
-                ),
-                start,
-                if (sourceIndex >= 0) start + sourceName.length else length,
-            )
-        }
+    val linkColor = MaterialTheme.colorScheme.primary
+
+    fun sourceLink(
+        description: String,
+        url: String,
+        sourceName: String = url.substringAfterLast('/'),
+    ) = buildAnnotatedString {
+        append(description)
+        val sourceIndex = description.indexOf(sourceName)
+        val start = if (sourceIndex >= 0) sourceIndex else length.also { append(" ") } + 1
+        if (sourceIndex < 0) append(url)
+        addLink(
+            LinkAnnotation.Url(
+                url,
+                TextLinkStyles(SpanStyle(color = linkColor, textDecoration = TextDecoration.Underline)),
+            ),
+            start,
+            if (sourceIndex >= 0) start + sourceName.length else length,
+        )
+    }
+    val soundProofDescription = stringResource(Res.string.skip_soundproof_artists_desc)
     page(
         id = SettingsPageId.CONTENT,
         title = stringResource(Res.string.settings_content_title),
@@ -137,13 +142,27 @@ internal fun SettingsUiRegistryBuilder.registerContentSettings(host: SharedSetti
                 id = "blockAiArtists",
                 title = stringResource(Res.string.block_ai_slop_artists),
                 description = blocklistDescription,
-                annotatedDescription = blocklistLink,
+                annotatedDescription = sourceLink(blocklistDescription, AiSlopBlocklist.CONTRIBUTION_URL),
                 checked = settings.blockAiSlopArtists,
             ) {
                 settings.blockAiSlopArtists = it
                 BlockedContent.contentFiltersChanged()
                 if (it) scope.launch { BlockedContent.refreshAiSlopBlocklist(force = true) }
                 host.onSettingChanged(SettingsChangeEffect.CONTENT, null)
+            }
+            if (host.platform == SettingsPlatform.ANDROID) {
+                switch(
+                    id = "skipSoundProofArtists",
+                    title = stringResource(Res.string.skip_soundproof_artists),
+                    description = soundProofDescription,
+                    annotatedDescription =
+                        sourceLink(
+                            soundProofDescription,
+                            "https://github.com/NuclearBlox/SoundProof-Dumps",
+                            "SoundProof",
+                        ),
+                    checked = settings.skipSoundProofArtists,
+                ) { settings.skipSoundProofArtists = it }
             }
             switch(
                 id = "hideVideoSongs",
