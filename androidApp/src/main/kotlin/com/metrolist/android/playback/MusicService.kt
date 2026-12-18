@@ -1830,7 +1830,10 @@ class MusicService :
                 if (Settings.shared.enableDiscordIntegration) syncDiscordState()
             }
         }
-        queueCoordinator.observeSoundProof(::clearPersistedPlaybackState)
+        queueCoordinator.observeSoundProof {
+            clearPersistedPlaybackState()
+            if (castManager.state.value.isConnected) stopCastPlayback()
+        }
         queueCoordinator.observeAutoLoadMore()
         serviceScope.launch {
             combine(
