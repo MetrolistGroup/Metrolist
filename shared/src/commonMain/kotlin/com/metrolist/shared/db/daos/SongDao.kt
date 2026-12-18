@@ -27,6 +27,7 @@ import com.metrolist.shared.db.entities.SongAlbumMap
 import com.metrolist.shared.db.entities.SongArtistMap
 import com.metrolist.shared.db.entities.SongEntity
 import com.metrolist.shared.extensions.reversed
+import com.metrolist.shared.storage.IOS_QUARANTINED_DOWNLOAD_LOCATION
 import com.metrolist.shared.utils.containsNormalized
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -686,6 +687,19 @@ interface SongDao {
         "SELECT * FROM song WHERE isDownloaded = 1 AND (isEpisode = 0 OR isEpisode IS NULL) ORDER BY dateDownload",
     )
     fun downloadedSongsByCreateDateAsc(): Flow<List<Song>>
+
+    // Reads the stored audio itself, so a stale isDownloaded flag cannot list songs that have no download.
+    @Transaction
+    @Query(
+        """
+        SELECT s.* FROM song s
+        JOIN cached_audio c ON c.songId = s.id AND c.kind = 'DOWNLOAD' AND c.fileSize > 0
+            AND c.cacheLocation != '$IOS_QUARANTINED_DOWNLOAD_LOCATION'
+        WHERE s.isEpisode = 0 OR s.isEpisode IS NULL
+        ORDER BY c.cachedAt
+        """,
+    )
+    suspend fun storedDownloadSongs(): List<Song>
 
     @Transaction
     @Query(
