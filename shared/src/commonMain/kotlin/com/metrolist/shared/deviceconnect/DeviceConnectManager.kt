@@ -466,16 +466,19 @@ class DeviceConnectManager
                         ) {
                             return@withLock null
                         }
-                        val discovered = discoveredEndpoints.first(deviceId)
-                        if (discovered != null && current != null) {
-                            return@withLock current.copy(
-                                host = discovered.host,
-                                port = discovered.port,
-                                serviceName = discovered.serviceName,
-                            )
+                        val saved = paired.directAddress?.let(::parseDeviceConnectEndpoint)
+                        if (saved == null || !autoConnectRetry.shouldTrySavedEndpoint(deviceId, saved)) {
+                            val discovered = discoveredEndpoints.first(deviceId)
+                            if (discovered != null && current != null) {
+                                return@withLock current.copy(
+                                    host = discovered.host,
+                                    port = discovered.port,
+                                    serviceName = discovered.serviceName,
+                                )
+                            }
+                            if (current != null && hasAvailableDeviceConnectEndpoint(current)) return@withLock current
                         }
-                        if (current != null && hasAvailableDeviceConnectEndpoint(current)) return@withLock current
-                        val saved = paired.directAddress?.let(::parseDeviceConnectEndpoint) ?: return@withLock null
+                        if (saved == null) return@withLock null
                         PeerDevice(
                             id = deviceId,
                             name = paired.deviceName,
@@ -1123,7 +1126,7 @@ class DeviceConnectManager
                 }
                 val firstFailure =
                     stateMutex.withLock {
-                        allowNewPairing || autoConnectRetry.failed(deviceId, autoConnectNowMs())
+                        allowNewPairing || autoConnectRetry.failed(deviceId, autoConnectNowMs(), DeviceConnectEndpoint(host, port))
                     }
                 finishFailedConnectAttempt(deviceId, host, port, serviceName)
                 if (expectedDeviceId == null) reportDirectConnectionFailure()
@@ -1173,7 +1176,7 @@ class DeviceConnectManager
                             awaitMaintenanceChange()
                         }
                         val currentNetwork = PlaybackNetworkStateStore.current
-                        if (currentNetwork != network) stateMutex.withLock { autoConnectRetry.makeDue() }
+                        if (currentNetwork != network) stateMutex.withLock { autoConnectRetry.resetBackoff() }
                         network = currentNetwork
                         pairs = settings.deviceConnectPairedDevices
                         refreshDiscoveryAfterNetworkChange()
@@ -1223,7 +1226,7 @@ class DeviceConnectManager
                 localAddresses = addresses
                 stateMutex.withLock {
                     discoveryRetry.reset(nowMs())
-                    autoConnectRetry.makeDue()
+                    autoConnectRetry.resetBackoff()
                     _state.value = _state.value.copy(localAddress = addresses.sorted().firstOrNull().orEmpty())
                 }
                 logInfo("Local network changed; restarting service discovery.")
@@ -2477,7 +2480,7 @@ class DeviceConnectManager
                             if (intentionalClosure) {
                                 autoConnectRetry.cancel(id)
                             } else {
-                                autoConnectRetry.failed(id, autoConnectNowMs())
+                                autoConnectRetry.failed(id, autoConnectNowMs(), DeviceConnectEndpoint(device.host, device.port))
                             }
                         }
                         val wasPlaybackPeer = playbackPeers.remove(id)

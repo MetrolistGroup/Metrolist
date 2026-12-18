@@ -5,6 +5,7 @@ internal class DeviceConnectAutoConnectRetry {
         val intervalMs: Long = 0,
         val notBeforeMs: Long = 0,
         val inFlight: Boolean = false,
+        val lastFailedEndpoint: DeviceConnectEndpoint? = null,
     )
 
     private val attempts = mutableMapOf<String, Attempt>()
@@ -26,12 +27,19 @@ internal class DeviceConnectAutoConnectRetry {
     fun failed(
         deviceId: String,
         nowMs: Long,
+        endpoint: DeviceConnectEndpoint? = null,
     ): Boolean {
         val previous = attempts[deviceId] ?: Attempt()
         val interval = if (previous.intervalMs == 0L) 30_000L else (previous.intervalMs * 2).coerceAtMost(600_000L)
-        attempts[deviceId] = Attempt(interval, nowMs + interval)
+        attempts[deviceId] =
+            Attempt(interval, nowMs + interval, lastFailedEndpoint = endpoint ?: previous.lastFailedEndpoint)
         return previous.intervalMs == 0L
     }
+
+    fun shouldTrySavedEndpoint(
+        deviceId: String,
+        saved: DeviceConnectEndpoint,
+    ): Boolean = attempts[deviceId]?.lastFailedEndpoint?.let { it != saved } ?: false
 
     fun cancel(deviceId: String) {
         attempts[deviceId]?.let { attempts[deviceId] = it.copy(inFlight = false) }
@@ -41,9 +49,9 @@ internal class DeviceConnectAutoConnectRetry {
         attempts.remove(deviceId)
     }
 
-    fun makeDue() {
+    fun resetBackoff() {
         attempts.keys.toList().forEach { id ->
-            attempts[id]?.let { if (!it.inFlight) attempts[id] = it.copy(notBeforeMs = 0) }
+            attempts[id]?.let { attempts[id] = it.copy(intervalMs = 0, notBeforeMs = 0) }
         }
     }
 
