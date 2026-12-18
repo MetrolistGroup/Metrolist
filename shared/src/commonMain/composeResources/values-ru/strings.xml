@@ -2845,8 +2845,8 @@
     <string name="app_icon_aurum_light">Аурум (светлая)</string>
     <string name="app_icon_haze_dark">Дымка (тёмная)</string>
     <string name="app_icon_haze_light">Дымка (светлая)</string>
-    <string name="app_icon_leap_dark">Лаванда (тёмная)</string>
-    <string name="app_icon_leap_light">Лаванда (светлая)</string>
+    <string name="app_icon_leap_dark">Скачок (тёмная)</string>
+    <string name="app_icon_leap_light">Скачок (светлая)</string>
     <string name="app_icon_zenith_dark">Зенит (тёмная)</string>
     <string name="app_icon_zenith_light">Зенит (светлая)</string>
     <string name="resume_on_open_title">Если при закрытии играла музыка</string>
@@ -3024,4 +3024,15 @@
     <string name="remote_api_revoke_message">Клиент %1$s будет отключён и больше не сможет подключаться. Это действие нельзя отменить.</string>
     <string name="auto_download_playlist_additions">Обновлять скачанные плейлисты</string>
     <string name="auto_download_playlist_additions_desc">Автоматически скачивать новые и недостающие треки из скачанных вами плейлистов.</string>
+    <string name="app_icon_palestine">Палестина</string>
+    <string name="app_icon_plus">Плюс</string>
+    <string name="app_icon_pink_sass">Дерзкий розовый</string>
+    <string name="app_icon_midnight_blue">Полуночный синий</string>
+    <string name="app_icon_electric_lime">Неоновый лайм</string>
+    <string name="app_icon_ember">Уголёк</string>
+    <string name="app_icon_deep_teal">Глубокий бирюзовый</string>
+    <string name="app_icon_lavender">Лаванда</string>
+    <string name="app_icon_grape">Виноград</string>
+    <string name="mark_as_played">Отметить как прослушанное</string>
+    <string name="mark_as_unplayed">Отметить как непрослушанное</string>
 </resources>
