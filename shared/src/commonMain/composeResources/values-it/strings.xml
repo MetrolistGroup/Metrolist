@@ -2967,4 +2967,15 @@
     <string name="remote_api_local_network_denied">Gli altri dispositivi non possono raggiungere Metrolist senza l'autorizzazione per la rete locale. Consentila nelle impostazioni di sistema per attivare questa opzione.</string>
     <string name="remote_api_revoke">Revoca</string>
     <string name="remote_api_revoke_message">%1$s è stato disconnesso e non potrà più riconnettersi. Questa operazione non può essere annullata.</string>
+    <string name="app_icon_palestine">Palestina</string>
+    <string name="app_icon_plus">Plus</string>
+    <string name="app_icon_pink_sass">Pink Sass</string>
+    <string name="app_icon_midnight_blue">Midnight Blue</string>
+    <string name="app_icon_electric_lime">Electric Lime</string>
+    <string name="app_icon_ember">Ember</string>
+    <string name="app_icon_deep_teal">Deep Teal</string>
+    <string name="app_icon_lavender">Lavender</string>
+    <string name="app_icon_grape">Grape</string>
+    <string name="mark_as_played">Segna come riprodotto</string>
+    <string name="mark_as_unplayed">Segna come non riprodotto</string>
 </resources>
