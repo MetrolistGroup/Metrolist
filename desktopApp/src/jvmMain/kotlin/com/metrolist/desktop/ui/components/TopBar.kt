@@ -51,6 +51,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.selectAll
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.window.WindowDraggableArea
 import androidx.compose.material3.ButtonDefaults
@@ -978,14 +979,15 @@ fun M3ExpressiveSearchBar(
         onDispose { UiState.isInlineSearchAvailable = false }
     }
 
-    LaunchedEffect(UiState.focusInlineSearchTrigger) {
-        if (UiState.focusInlineSearchTrigger > 0) {
-            if (isSearchFocused) {
-                isSearchFocused = false
-                requestBackgroundFocus()
-            } else {
-                focusRequester.requestFocus()
-            }
+    val searchTrigger = UiState.focusInlineSearchTrigger
+    val initialSearchTrigger = remember { searchTrigger }
+    LaunchedEffect(searchTrigger) {
+        if (searchTrigger == initialSearchTrigger) return@LaunchedEffect
+        if (isSearchFocused && textFieldState.text.isEmpty()) {
+            isSearchFocused = false
+            requestBackgroundFocus()
+        } else if (isSearchFocused || focusRequester.requestFocus()) {
+            textFieldState.edit { selectAll() }
         }
     }
 
