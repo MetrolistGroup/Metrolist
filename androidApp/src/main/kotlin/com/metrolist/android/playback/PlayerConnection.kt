@@ -45,7 +45,6 @@ import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.playback.isRecommendationGeneratedQueueSource
 import com.metrolist.shared.playback.isRecommendedQueueSource
 import com.metrolist.shared.playback.shouldPlayAfterSongChange
-import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.MusicVideoQuality
 import com.metrolist.shared.settings.ResumeOnOpenMode
 import com.metrolist.shared.settings.Settings
@@ -590,7 +589,7 @@ class PlayerConnection(
                             val raw = Settings.shared.persistentPlaybackState
                             if (raw.isBlank()) return@runCatching null
                             decodePersistPlayerState(raw, Settings.shared.persistentPlaybackPosition)
-                                .restoredPlaybackState(Settings.shared.rememberShuffleAndRepeat, BlockedContent.snapshot()::isBlocked)
+                                .restoredPlaybackState(Settings.shared.rememberShuffleAndRepeat, queueBlockFilter())
                         }.onFailure { Timber.w(it, "Could not restore playback preview") }.getOrNull()
                     } ?: return@launch
                 if (bindingRequested || musicService != null || MusicService.running.value) return@launch
@@ -1000,7 +999,7 @@ class PlayerConnection(
     ) {
         scope.launch {
             try {
-                val songs = BlockedContent.filterPlayableSongs(withContext(Dispatchers.IO) { load() })
+                val songs = playableQueueSongs(withContext(Dispatchers.IO) { load() })
                 if (songs.isEmpty()) {
                     Toast.makeText(context, getString(Res.string.playlist_unavailable), Toast.LENGTH_SHORT).show()
                 } else {
@@ -1027,7 +1026,7 @@ class PlayerConnection(
                     val page =
                         withContext(Dispatchers.IO) {
                             var loaded = load()
-                            while (loaded != null && loaded.hasMore && BlockedContent.filterPlayableSongs(loaded.songs).isEmpty()) {
+                            while (loaded != null && loaded.hasMore && playableQueueSongs(loaded.songs).isEmpty()) {
                                 loaded = GlobalYouTubeRepository.instance.continuePlaylistPage(loaded, applyContentFilters = false)
                             }
                             loaded
@@ -1037,7 +1036,7 @@ class PlayerConnection(
                     val songs =
                         page
                             ?.songs
-                            ?.let(BlockedContent::filterPlayableSongs)
+                            ?.let(::playableQueueSongs)
                             .orEmpty()
                             .fromPlaylist(playlistId)
                     if (songs.isEmpty()) {
@@ -1066,7 +1065,7 @@ class PlayerConnection(
         playlistPage: PlaylistPage? = null,
         songsOnly: Boolean = false,
     ) {
-        val playableSongs = BlockedContent.filterPlayableSongs(songs)
+        val playableSongs = playableQueueSongs(songs)
         if (playableSongs.isEmpty()) return
         playQueue(
             playableSongs,
@@ -1164,7 +1163,7 @@ class PlayerConnection(
                             }
                         if (generation == explicitPlaybackGeneration) {
                             playlistRequestJob = null
-                            val additions = BlockedContent.filterPlayableSongs(complete.songs.drop(playlistPage.songs.size))
+                            val additions = playableQueueSongs(complete.songs.drop(playlistPage.songs.size))
                             playQueue(
                                 songs + additions.fromPlaylist(songs.firstOrNull()?.queuePlaylistId),
                                 startIndex,
@@ -1684,7 +1683,7 @@ class PlayerConnection(
         if (AndroidListenTogetherManager.isGuestPlaybackLocked || songs.isEmpty()) return
         if (deferUntilConnected { addToQueue(songs, playNext) }) return
         val preparedSongs =
-            BlockedContent.filterPlayableSongs(songs).map { song ->
+            playableQueueSongs(songs).map { song ->
                 if (song.queueSourceTitle.isRecommendationGeneratedQueueSource()) {
                     song.copy(queueSourceTitle = QUEUE_SOURCE_ADDED_MANUALLY)
                 } else {
