@@ -280,7 +280,7 @@ fun PlaylistScreen(
     var suggestionsLoadFailed by remember(playlistId) { mutableStateOf(false) }
     var suggestionsRetry by remember(playlistId) { mutableIntStateOf(0) }
     val noNewSuggestions = stringResource(Res.string.no_new_playlist_suggestions)
-    val suggestionCandidates = remoteSuggestions?.songs.orEmpty() + suggestions
+    val suggestionCandidates = (remoteSuggestions?.songs.orEmpty() + suggestions).withoutAiLabeled()
     val displayedSuggestions =
         when {
             hideRecommendations -> emptyList()

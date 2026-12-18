@@ -149,6 +149,7 @@ internal class YouTubeBrowseOperations(
         params: String? = null,
         title: String? = null,
         loadAllPages: Boolean = true,
+        hideAiLabeled: Boolean = true,
     ): BrowsePageData =
         withContext(responseDecodeDispatcher) {
             try {
@@ -191,7 +192,7 @@ internal class YouTubeBrowseOperations(
 
                 BrowsePageData(
                     title = title ?: response.pageTitle(),
-                    sections = BlockedContent.filterSections(sections),
+                    sections = BlockedContent.filterSections(sections, browseSnapshot(hideAiLabeled)),
                     continuation = primarySectionList?.continuationToken() ?: secondarySectionList?.continuationToken(),
                     visitorData = visitorData,
                 )
@@ -351,6 +352,7 @@ internal class YouTubeBrowseOperations(
         isPersonal: Boolean = false,
         loadAllPages: Boolean = true,
         visitorData: String? = null,
+        hideAiLabeled: Boolean = true,
     ): Pair<List<HomeSection>, String?> =
         withContext(responseDecodeDispatcher) {
             val setLogin = isPersonal || innerTube.useLoginForBrowse
@@ -402,6 +404,9 @@ internal class YouTubeBrowseOperations(
                             }
                         }.awaitAll()
                 }
-            return@withContext BlockedContent.filterSections(filledSections) to next
+            return@withContext BlockedContent.filterSections(filledSections, browseSnapshot(hideAiLabeled)) to next
         }
+
+    // Artist pages are collections, so they keep AI-labeled songs that feeds hide.
+    private fun browseSnapshot(hideAiLabeled: Boolean) = if (hideAiLabeled) BlockedContent.feedSnapshot() else BlockedContent.snapshot()
 }

@@ -754,7 +754,9 @@ fun YTGridItem(
                     }
                 }
 
-            if (useRichArtistSubtitle || plainSubtitle.isNotEmpty()) {
+            // Checked outside the subtitle guard so songs without artist metadata still get labeled.
+            val aiLabeled = (displayedSong ?: item).isAiLabeled()
+            if (useRichArtistSubtitle || plainSubtitle.isNotEmpty() || aiLabeled) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.Top,
