@@ -501,14 +501,14 @@ class MusicPlayer internal constructor(
     private class BridgeOverlap(
         val switchMs: Long,
         val endMs: Long,
-        val tapGain: Float,
+        val mixedGain: Float,
         val outgoing: Pair<Long, SongItem>?,
         val incoming: Pair<Long, SongItem>?,
         val reporter: YouTubePlaybackReporter?,
         val resource: PlaybackResource?,
     ) {
         fun withoutReporting(): BridgeOverlap =
-            if (outgoing == null) this else BridgeOverlap(switchMs, endMs, tapGain, null, null, null, null)
+            if (outgoing == null) this else BridgeOverlap(switchMs, endMs, mixedGain, null, null, null, null)
     }
 
     private data class ResourceReloadFallback(
@@ -1718,10 +1718,9 @@ class MusicPlayer internal constructor(
         val nextNormalizationGain =
             playbackNormalizationGain(nextResource?.loudnessDb, normalizationEnabled, level, nextResource?.perceptualLoudnessDb)
         // Keep AirPlay attenuation before the limiter on both sides of the handoff.
-        audioTapGain.value = tapNormalizationGain(currentNormalizationGain, bridgeOverlap?.tapGain)
+        val mixedGain = bridgeOverlap?.mixedGain
+        audioTapGain.value = mixedGain ?: tapNormalizationGain(currentNormalizationGain)
         preparedPlayback?.audioTapGain?.value = tapNormalizationGain(nextNormalizationGain)
-        // Equal changes to both songs' attenuation leave the rendered mix unchanged.
-        crossfadeBridge?.updateTapGain()
         val fading = fadingOut
         val progress =
             if (fading != null) {
@@ -1737,7 +1736,11 @@ class MusicPlayer internal constructor(
                 _volume.value,
                 sleepTimerGain,
                 if (fading != null) incomingGain else outgoingGain,
-                playerNormalizationGain(currentNormalizationGain, audioTapInstalled),
+                when {
+                    mixedGain == null -> playerNormalizationGain(currentNormalizationGain, audioTapInstalled)
+                    audioTapInstalled -> 1f
+                    else -> mixedGain
+                },
             )
         if (fading != null) {
             val tailNormalizationGain =
@@ -1762,13 +1765,7 @@ class MusicPlayer internal constructor(
         }
     }
 
-    private fun tapNormalizationGain(
-        gain: Float,
-        mixedBoost: Float? = null,
-    ): Float {
-        val boost = mixedBoost ?: gain.coerceAtLeast(1f)
-        return if (airPlayRoute) boost * gain.coerceAtMost(1f) else boost
-    }
+    private fun tapNormalizationGain(gain: Float): Float = if (airPlayRoute) gain else gain.coerceAtLeast(1f)
 
     private fun playerNormalizationGain(
         gain: Float,
@@ -2220,7 +2217,12 @@ class MusicPlayer internal constructor(
             if ((crossfadeSwitchMs ?: (durationMs - configuredFadeMs)) - positionMs > crossfadeBridgeLeadMs()) return true
             bridge = startCrossfadeBridge(prepared, positionMs, durationMs, configuredFadeMs)
         }
-        if (!bridge.failed && !bridge.queued && bridge.rendered) queueCrossfadeBridge(bridge, positionMs)
+        // Refresh only after validating the mix. A queued item can become current before its observer runs.
+        if (!bridge.failed) {
+            bridge.audioTapGain.value =
+                if (airPlayRoute) bridge.incomingGain * normalizationAttenuation(prepared.resource) else bridge.incomingGain
+            if (!bridge.queued && bridge.rendered) queueCrossfadeBridge(bridge, positionMs)
+        }
         return true
     }
 
@@ -2241,10 +2243,6 @@ class MusicPlayer internal constructor(
             Settings.shared.loudnessLevel,
             resource?.perceptualLoudnessDb,
         ).coerceAtMost(1f)
-
-    private fun CrossfadeBridge.updateTapGain() {
-        audioTapGain.value = tapNormalizationGain(normalizationAttenuation(prepared.resource), incomingGain)
-    }
 
     private fun needsBridgeAudioTap(prepared: PreparedPlayback): Boolean =
         canUseIosAudioProcessingTap(prepared.resource, prepared.resource.url) && needsAudioTap(prepared.resource)
@@ -2332,7 +2330,6 @@ class MusicPlayer internal constructor(
                 if (needsBridgeAudioTap(bridge.prepared)) {
                     // AVQueuePlayer can process the mixed tail before the item change reaches the main thread.
                     // Apply AirPlay attenuation before the tap limits samples, without changing the prepared player.
-                    bridge.updateTapGain()
                     bridge.audioTapAttempted = true
                     installIosAudioProcessingTap(
                         scope,
@@ -2622,7 +2619,7 @@ class MusicPlayer internal constructor(
                 BridgeOverlap(
                     switchMs = bridge.switchMs,
                     endMs = bridge.fadeMs,
-                    tapGain = bridge.incomingGain,
+                    mixedGain = bridge.audioTapGain.value,
                     outgoing = outgoingInstance,
                     incoming = incomingInstance,
                     reporter = outgoingReporter.takeIf { incomingInstance != null },
