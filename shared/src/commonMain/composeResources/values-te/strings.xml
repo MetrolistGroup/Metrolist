@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="home">హోమ్</string>
+    <string name="home">ఇల్లు</string>
     <string name="offline_mode">ఆఫ్‌లైన్ మోడ్</string>
     <string name="songs">పాటలు</string>
     <string name="artists">కళాకారులు</string>
@@ -10,35 +10,35 @@
         <item quantity="one">%1$d ఎంచుకున్నారు</item>
         <item quantity="other">%1$d ఎంచుకున్నారు</item>
     </plurals>
-    <string name="history">వినికిడి చరిత్ర</string>
+    <string name="history">వింటున్న చరిత్ర</string>
     <string name="mood_and_genres">భావాలు, సంగీత శైలులు</string>
     <string name="account">ఖాతా</string>
     <string name="quick_picks">త్వరిత ఎంపికలు</string>
     <string name="forgotten_favorites">మరచిపోయిన ఇష్టమైన పాటలు</string>
     <string name="keep_listening">వింటూ ఉండండి</string>
     <string name="similar_to">దీనికి సమానమైనది</string>
-    <string name="new_releases">కొత్త విడుదలలు</string>
+    <string name="new_releases">కొత్తగా వచ్చిన పాటలు</string>
     <string name="podcasts_for_you">మీ కోసం పాడ్‌కాస్ట్‌లు</string>
-    <string name="recap">రీక్యాప్</string>
+    <string name="recap">సారాంశం</string>
     <string name="home_unavailable">హోమ్ అందుబాటులో లేదు</string>
     <string name="today">ఈరోజు</string>
     <string name="yesterday">నిన్న</string>
     <string name="this_week">ఈ వారం</string>
     <string name="last_week">గత వారం</string>
-    <string name="most_viewed_videos">అత్యధికంగా చూసిన మ్యూజిక్ వీడియోలు</string>
+    <string name="most_viewed_videos">ఎక్కువగా చూసిన పాట వీడియోలు</string>
     <string name="search">వెతుకు</string>
-    <string name="search_library">మీ లైబ్రరీలో వెతకండి</string>
-    <string name="filter_library">లైబ్రరీ</string>
+    <string name="search_library">మీ గ్రంథాలయం ను వెతకండి</string>
+    <string name="filter_library">గ్రంథాలయం</string>
     <string name="filter_downloaded">డౌన్‌లోడ్ చేసినవి</string>
     <string name="filter_all">అన్నీ</string>
     <string name="filter_videos">వీడియోలు</string>
-    <string name="filter_community_playlists">కమ్యూనిటీ ప్లేలిస్ట్‌లు</string>
+    <string name="filter_community_playlists">సమాజం చేసిన ప్లేలిస్ట్‌లు</string>
     <string name="filter_featured_playlists">ప్రత్యేక ప్లేలిస్ట్‌లు</string>
     <string name="other_versions">ఇతర వెర్షన్లు</string>
     <string name="liked_songs">నచ్చిన పాటలు</string>
     <string name="downloaded_songs">డౌన్‌లోడ్ చేసిన పాటలు</string>
     <string name="retry">మళ్ళీ ప్రయత్నించండి</string>
-    <string name="shuffle">షఫుల్</string>
+    <string name="shuffle">కలపండి</string>
     <string name="reset">రీసెట్ చేయండి</string>
     <string name="mix">మిక్స్</string>
     <string name="details">వివరాలు</string>
@@ -52,8 +52,8 @@
     <string name="action_download">డౌన్‌లోడ్ చేయండి</string>
     <string name="download_notification_title">పాటలు డౌన్‌లోడ్ అవుతున్నాయి</string>
     <string name="download_notification_paused">డౌన్‌లోడ్‌లు పాజ్ అయ్యాయి</string>
-    <string name="downloads_completed">డౌన్‌లోడ్‌లు పూర్తయ్యాయి</string>
-    <string name="downloads_finished">డౌన్‌లోడ్‌లు ముగిశాయి</string>
+    <string name="downloads_completed">డౌన్‌లోడ్‌లు అయిపోయాయి</string>
+    <string name="downloads_finished">అసలు స్థితికి మార్చండి</string>
     <string name="completed_downloads">పూర్తయిన డౌన్‌లోడ్‌లు</string>
     <string name="download_completion_summary">%1$d డౌన్‌లోడ్ అయ్యాయి, %2$d విఫలమయ్యాయి</string>
     <plurals name="download_notification_progress">
@@ -2407,7 +2407,7 @@
     <string name="seek_seconds_addup">క్రమంగా ఎక్కువ దాటవేయండి</string>
     <string name="cached_playlist">కాష్‌లో ఉన్నవి</string>
     <string name="listen_together_room_code">గది కోడ్</string>
-    <string name="recently_played">ఇటీవల ప్లే చేసినవి</string>
+    <string name="recently_played">ఇటీవల విన్న</string>
     <string name="download_cancel_all_confirmation">క్యూలోని డౌన్‌లోడ్‌లన్నీ రద్దు చేయాలా? పూర్తయిన డౌన్‌లోడ్‌లు అలాగే ఉంటాయి.</string>
     <string name="view_artists">కళాకారుల వివరాలు చూడండి</string>
     <string name="search_online_short">ఆన్‌లైన్</string>
@@ -2868,4 +2868,6 @@
         <item quantity="one">ప్లేలిస్ట్‌ను దిగుమతి చేయండి</item>
         <item quantity="other">ప్లేలిస్ట్‌లను దిగుమతి చేయండి</item>
     </plurals>
+    <string name="edit_history_entry">చరిత్రలోని ప్రవేశం ను మార్చండి</string>
+    <string name="remove_from_history">చరిత్ర నుండి తోలగించండి</string>
 </resources>
