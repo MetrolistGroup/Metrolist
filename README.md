@@ -1,75 +1,42 @@
-<div style="display: flex; gap: 1rem;">
-  <img src="fastlane/metadata/android/en-US/images/icon.png" alt="Metrolist app icon" width="200" height="200" />
-  <div>
-      <h1>Metrolist</h1>
-      <h3>A Material Design YouTube Music client for Android, iOS and desktop</h3>
-      <div style="display: flex; gap: 1rem;">
-        <a href="https://github.com/MetrolistGroup/Metrolist/releases"><img src="https://img.shields.io/github/v/release/MetrolistGroup/Metrolist?style=for-the-badge&labelColor=0d1117" alt="Latest release" /></a>
-        <a href="https://github.com/MetrolistGroup/Metrolist/blob/main/LICENSE"><img src="https://img.shields.io/github/license/MetrolistGroup/metrolist?style=for-the-badge&labelColor=0d1117" alt="License" /></a>
-        <a href="https://github.com/MetrolistGroup/Metrolist/releases"><img src="https://img.shields.io/github/downloads/MetrolistGroup/Metrolist/total?style=for-the-badge&labelColor=0d1117" alt="Downloads" /></a>
-      </div>
-  </div>
-</div>
+<div align="center">
+  <img src="fastlane/metadata/android/en-US/images/donn/donn-eye.png" alt="Logo Donn Eye" width="180" height="180" />
 
-<br>
+  # Metrolist — Donn Edition
 
-<div style="display: flex; gap: 0.5rem; align-items: center;">
-  <a href="https://www.blacksmith.sh"><img src="assets/blacksmith-powered.svg" alt="CI powered by Blacksmith" height="32" /></a>
-  <a href="https://app.greptile.com/signup?ref=MTM4MzkwOjA5NzYwNWQ3LTcxMjEtNDFhZS04MzRkLTExOTNiNGYzYWRkYQ=="><img src="assets/greptile-powered.svg" alt="Reviews powered by Greptile" height="32" /></a>
+  **Klien YouTube Music bergaya Material Design untuk Android, iOS, dan desktop**
   <br>
-  <a href="https://dsc.gg/metrolist"><img src="https://img.shields.io/badge/Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord" height="32" /></a>
-  <a href="https://t.me/metrolistapp"><img src="https://img.shields.io/badge/Telegram-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white" alt="Telegram" height="32" /></a>
+  Fork pribadi dari [MetrolistGroup/Metrolist](https://github.com/MetrolistGroup/Metrolist)
+
+  <br>
+
+  <a href="https://github.com/donnn67/Metrolist/blob/main/LICENSE"><img src="https://img.shields.io/github/license/MetrolistGroup/metrolist?style=for-the-badge&labelColor=0d1117" alt="License" /></a>
+  <a href="https://github.com/MetrolistGroup/Metrolist/releases"><img src="https://img.shields.io/github/v/release/MetrolistGroup/Metrolist?style=for-the-badge&labelColor=0d1117" alt="Rilis upstream" /></a>
 </div>
 
 <br>
 
 > [!WARNING]
-> <details>
->   <summary>The use of Metrolist to access YouTube Music may violate YouTube's Terms of Service.</summary>
->   <p>You use Metrolist at your own risk. You are solely responsible for any consequences. Metrolist's contributors are not liable for damages, claims or actions against your account. We have received no reports of bans or restrictions for using Metrolist, but that does not guarantee your account's safety.</p>
-> </details>
+> Memakai Metrolist untuk mengakses YouTube Music dapat melanggar Ketentuan Layanan YouTube. Risiko ditanggung sendiri.
 >
-> YouTube Music is region-restricted. If the service is unavailable in your region, you need a [VPN or proxy in a supported region](https://one.one.one.one/) to use the app. [Changing your DNS](https://developers.cloudflare.com/1.1.1.1/setup/) can bypass some blocks.
+> YouTube Music dibatasi per wilayah. Jika layanan tidak tersedia di wilayahmu, gunakan [VPN atau proxy](https://one.one.one.one/) di wilayah yang didukung. [Mengganti DNS](https://developers.cloudflare.com/1.1.1.1/setup/) juga bisa membantu melewati sebagian blokir.
 
 <div align="center">
 
-<h1><a id="screenshots"></a>Android screenshots</h1>
+<h1><a id="screenshots"></a>Tampilan Aplikasi</h1>
 
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/android-1.png" alt="Android - Home screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/android-2.png" alt="Android - Library screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/android-3.png" alt="Android - Recognize music screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/android-4.png" alt="Android - Listen together screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/android-5.png" alt="Android - Player screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/android-6.png" alt="Android - Lyrics screen" width="30%" />
+<img src="fastlane/metadata/android/en-US/images/donn/home.jpg" alt="Beranda" width="30%" />
+<img src="fastlane/metadata/android/en-US/images/donn/library.jpg" alt="Pustaka" width="30%" />
+<img src="fastlane/metadata/android/en-US/images/donn/profile.jpg" alt="Profil" width="30%" />
+<img src="fastlane/metadata/android/en-US/images/donn/player.jpg" alt="Pemutar" width="30%" />
+<img src="fastlane/metadata/android/en-US/images/donn/lyrics.jpg" alt="Lirik" width="30%" />
+<img src="fastlane/metadata/android/en-US/images/donn/settings.jpg" alt="Pengaturan" width="30%" />
 
 </div>
 
 <div align="center">
-
-<h1><a id="screenshots"></a>Desktop screenshots</h1>
-
-<img src="fastlane/metadata/android/en-US/images/Screenshots/desktop-1.png" alt="Home screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/Screenshots/desktop-2.png" alt="Library screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/Screenshots/desktop-3.png" alt="Player screen" width="30%" />
-
+<h1>Fitur</h1>
 </div>
 
-<div align="center">
-
-<h1><a id="screenshots"></a>iOS screenshots</h1>
-
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/ios/ios-1.png" alt="iOS - Home screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/ios/ios-2.png" alt="iOS - Library screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/ios/ios-3.png" alt="iOS - Listen together screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/ios/ios-4.png" alt="iOS - Player screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/ios/ios-5.png" alt="iOS - Artist screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/ios/ios-6.png" alt="iOS - Account menu" width="30%" />
-
-</div>
-
-<div align="center">
-<h1>Features</h1>
-</div>
 
 - YouTube Music playback with or without signing in
 - Android 7+, iOS 15+, Windows 10+, macOS 15+ and Linux support
