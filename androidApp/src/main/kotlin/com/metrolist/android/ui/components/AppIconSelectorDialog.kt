@@ -310,7 +310,7 @@ private fun AppIconPreview(
         }
         // Adaptive foreground uses a 108dp canvas; launchers crop to the inner 72dp viewport.
         val foregroundScale =
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && icon == AppIcon.ORIGINAL) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && (icon.adaptivePreview || icon == AppIcon.ORIGINAL)) {
                 1.5f
             } else {
                 1f

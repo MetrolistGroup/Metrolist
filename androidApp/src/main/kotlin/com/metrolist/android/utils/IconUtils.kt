@@ -13,16 +13,25 @@ import com.metrolist.android.R
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.app_icon_aurum_dark
 import com.metrolist.shared.generated.resources.app_icon_aurum_light
+import com.metrolist.shared.generated.resources.app_icon_deep_teal
+import com.metrolist.shared.generated.resources.app_icon_electric_lime
+import com.metrolist.shared.generated.resources.app_icon_ember
 import com.metrolist.shared.generated.resources.app_icon_gradient_dark
 import com.metrolist.shared.generated.resources.app_icon_gradient_light
+import com.metrolist.shared.generated.resources.app_icon_grape
 import com.metrolist.shared.generated.resources.app_icon_haze_dark
 import com.metrolist.shared.generated.resources.app_icon_haze_light
+import com.metrolist.shared.generated.resources.app_icon_lavender
 import com.metrolist.shared.generated.resources.app_icon_leap_dark
 import com.metrolist.shared.generated.resources.app_icon_leap_light
 import com.metrolist.shared.generated.resources.app_icon_metromallow
+import com.metrolist.shared.generated.resources.app_icon_midnight_blue
 import com.metrolist.shared.generated.resources.app_icon_neural_aero
 import com.metrolist.shared.generated.resources.app_icon_neural_synth
 import com.metrolist.shared.generated.resources.app_icon_original
+import com.metrolist.shared.generated.resources.app_icon_palestine
+import com.metrolist.shared.generated.resources.app_icon_pink_sass
+import com.metrolist.shared.generated.resources.app_icon_plus
 import com.metrolist.shared.generated.resources.app_icon_rainbow_aurora
 import com.metrolist.shared.generated.resources.app_icon_rainbow_spectrum
 import com.metrolist.shared.generated.resources.app_icon_static
@@ -42,6 +51,7 @@ enum class AppIcon(
     @DrawableRes val previewRes: Int,
     @DrawableRes val previewBackgroundRes: Int? = null,
     val enabledByDefault: Boolean = false,
+    val adaptivePreview: Boolean = false,
 ) {
     ORIGINAL(
         aliasName = "MainActivityOriginal",
@@ -49,6 +59,81 @@ enum class AppIcon(
         previewRes = R.drawable.ic_launcher_foreground,
         previewBackgroundRes = R.drawable.app_icon_original_background,
         enabledByDefault = true,
+    ),
+    PALESTINE(
+        aliasName = "MainActivityPalestine",
+        labelRes = Res.string.app_icon_palestine,
+        previewRes = R.drawable.app_icon_palestine_adaptive_foreground,
+        previewBackgroundRes = R.drawable.app_icon_palestine_background,
+        adaptivePreview = true,
+    ),
+    PLUS(
+        aliasName = "MainActivityPlus",
+        labelRes = Res.string.app_icon_plus,
+        previewRes = R.drawable.app_icon_plus_adaptive_foreground,
+        previewBackgroundRes = R.drawable.app_icon_plus_background,
+        adaptivePreview = true,
+    ),
+    ZENITH_WHITE(
+        aliasName = "MainActivityZenithWhite",
+        labelRes = Res.string.app_icon_zenith_dark,
+        previewRes = R.drawable.app_icon_zenith_white_foreground,
+        previewBackgroundRes = R.drawable.app_icon_zenith_white_background,
+    ),
+    ZENITH_BLACK(
+        aliasName = "MainActivityZenithBlack",
+        labelRes = Res.string.app_icon_zenith_light,
+        previewRes = R.drawable.app_icon_zenith_black_foreground,
+        previewBackgroundRes = R.drawable.app_icon_zenith_black_background,
+    ),
+    PINK_SASS(
+        aliasName = "MainActivityPinkSass",
+        labelRes = Res.string.app_icon_pink_sass,
+        previewRes = R.drawable.app_icon_pink_sass_adaptive_foreground,
+        previewBackgroundRes = R.drawable.app_icon_pink_sass_background,
+        adaptivePreview = true,
+    ),
+    MIDNIGHT_BLUE(
+        aliasName = "MainActivityMidnightBlue",
+        labelRes = Res.string.app_icon_midnight_blue,
+        previewRes = R.drawable.app_icon_midnight_blue_adaptive_foreground,
+        previewBackgroundRes = R.drawable.app_icon_midnight_blue_background,
+        adaptivePreview = true,
+    ),
+    ELECTRIC_LIME(
+        aliasName = "MainActivityElectricLime",
+        labelRes = Res.string.app_icon_electric_lime,
+        previewRes = R.drawable.app_icon_electric_lime_adaptive_foreground,
+        previewBackgroundRes = R.drawable.app_icon_electric_lime_background,
+        adaptivePreview = true,
+    ),
+    EMBER(
+        aliasName = "MainActivityEmber",
+        labelRes = Res.string.app_icon_ember,
+        previewRes = R.drawable.app_icon_ember_adaptive_foreground,
+        previewBackgroundRes = R.drawable.app_icon_ember_background,
+        adaptivePreview = true,
+    ),
+    DEEP_TEAL(
+        aliasName = "MainActivityDeepTeal",
+        labelRes = Res.string.app_icon_deep_teal,
+        previewRes = R.drawable.app_icon_deep_teal_adaptive_foreground,
+        previewBackgroundRes = R.drawable.app_icon_deep_teal_background,
+        adaptivePreview = true,
+    ),
+    LAVENDER(
+        aliasName = "MainActivityLavender",
+        labelRes = Res.string.app_icon_lavender,
+        previewRes = R.drawable.app_icon_lavender_adaptive_foreground,
+        previewBackgroundRes = R.drawable.app_icon_lavender_background,
+        adaptivePreview = true,
+    ),
+    GRAPE(
+        aliasName = "MainActivityGrape",
+        labelRes = Res.string.app_icon_grape,
+        previewRes = R.drawable.app_icon_grape_adaptive_foreground,
+        previewBackgroundRes = R.drawable.app_icon_grape_background,
+        adaptivePreview = true,
     ),
     AURUM_DARK(
         aliasName = "MainActivityAurumDark",
@@ -119,18 +204,6 @@ enum class AppIcon(
         labelRes = Res.string.app_icon_static,
         previewRes = R.drawable.app_icon_static_foreground,
         previewBackgroundRes = R.drawable.app_icon_static_background,
-    ),
-    ZENITH_WHITE(
-        aliasName = "MainActivityZenithWhite",
-        labelRes = Res.string.app_icon_zenith_dark,
-        previewRes = R.drawable.app_icon_zenith_white_foreground,
-        previewBackgroundRes = R.drawable.app_icon_zenith_white_background,
-    ),
-    ZENITH_BLACK(
-        aliasName = "MainActivityZenithBlack",
-        labelRes = Res.string.app_icon_zenith_light,
-        previewRes = R.drawable.app_icon_zenith_black_foreground,
-        previewBackgroundRes = R.drawable.app_icon_zenith_black_background,
     ),
     GRADIENT(
         aliasName = "MainActivityGradient",
