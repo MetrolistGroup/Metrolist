@@ -3646,10 +3646,14 @@ object PlayerState {
         startIndex: Int? = null,
         startPaused: Boolean = false,
         resumeCurrent: Boolean = false,
+        onSelection: (Long) -> Unit = {},
         shouldCommit: () -> Boolean = { true },
     ): Boolean {
-        if (!shouldCommit()) return false
-        val generation = withContext(Dispatchers.Main) { beginPlaybackTransition(allowAutomaticCache = false) }
+        val generation =
+            withContext(Dispatchers.Main) {
+                if (!shouldCommit()) return@withContext null
+                beginPlaybackTransition(allowAutomaticCache = false).also(onSelection)
+            } ?: return false
 
         val loadContext = currentCoroutineContext()
 
