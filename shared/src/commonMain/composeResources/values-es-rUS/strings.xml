@@ -713,7 +713,7 @@
     <string name="hidden_item_type_other">Otro</string>
     <string name="history_also_delete_from_youtube">Eliminar también de YouTube</string>
     <string name="history_delete_item_title">¿Eliminar elemento del historial?</string>
-    <string name="history_deleting_message">Se está eliminando el registro del historial.</string>
+    <string name="history_deleting_message">Se está eliminando el registro del historial…</string>
     <string name="history_deleting_title">Eliminando elemento del historial</string>
     <string name="history_empty">Sin historial de reproducción</string>
     <string name="history_just_now">justo ahora</string>
