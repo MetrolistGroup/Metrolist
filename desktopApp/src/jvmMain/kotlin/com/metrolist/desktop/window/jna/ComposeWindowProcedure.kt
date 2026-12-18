@@ -213,12 +213,19 @@ internal class ComposeWindowProcedure(
                     var topInset = if (isMaximized) frameY + padding else edgeY
                     var bottomInset = if (isMaximized) frameY + padding else edgeY
                     if (isMaximized && lParam.toLong() != 0L) {
-                        val autoHideEdge = findAutoHideTaskbarEdge(user32, hWnd)
+                        val clientRect = Pointer(lParam.toLong())
+                        val proposedRect =
+                            WinDef.RECT().apply {
+                                left = clientRect.getInt(0)
+                                top = clientRect.getInt(4)
+                                right = clientRect.getInt(8)
+                                bottom = clientRect.getInt(12)
+                            }
+                        val autoHideEdge = findAutoHideTaskbarEdge(user32, proposedRect)
                         if (autoHideEdge != null) {
                             val (edge, monitorRect) = autoHideEdge
                             // Leave a 1px inset on the auto-hide taskbar edge so Windows doesn't treat the maximized
                             // custom-chrome window as fullscreen and block the taskbar from appearing.
-                            val clientRect = Pointer(lParam.toLong())
                             when (edge) {
                                 ShellAPI.ABE_LEFT -> {
                                     clientRect.setInt(0, maxOf(clientRect.getInt(0), monitorRect.left + 1))
@@ -355,9 +362,9 @@ internal class ComposeWindowProcedure(
 
     private fun findAutoHideTaskbarEdge(
         user32: User32Extend,
-        hWnd: HWND,
+        proposedRect: WinDef.RECT,
     ): Pair<Int, WinDef.RECT>? {
-        val monitor = user32.MonitorFromWindow(hWnd, WinUser.MONITOR_DEFAULTTONEAREST) ?: return null
+        val monitor = user32.MonitorFromRect(proposedRect, WinUser.MONITOR_DEFAULTTONEAREST) ?: return null
         val monitorInfo = WinUser.MONITORINFO().apply { cbSize = size() }
         if (!user32.GetMonitorInfo(monitor, monitorInfo).booleanValue()) return null
         val monitorRect = monitorInfo.rcMonitor
