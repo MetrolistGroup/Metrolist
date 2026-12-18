@@ -51,6 +51,7 @@ import androidx.media3.exoplayer.util.EventLogger
 import androidx.media3.extractor.DefaultExtractorsFactory
 import androidx.media3.extractor.ExtractorsFactory
 import com.metrolist.android.BuildConfig
+import com.metrolist.android.utils.isAndroidAutomotive
 import com.metrolist.innertubex.extraction.generateClientPlaybackNonce
 import com.metrolist.innertubex.extraction.strategy.PlaybackClientCatalog
 import com.metrolist.innertubex.sabr.ExperimentalSabrApi
@@ -390,6 +391,9 @@ class ExoPlaybackPlayer(
     private val carConnected: StateFlow<Boolean> = MutableStateFlow(false),
 ) : AndroidPlaybackPlayer {
     private val context = context.applicationContext
+
+    // The Android Auto connection provider only exists on phones, so native car builds are checked directly.
+    private val isAutomotive = this.context.isAndroidAutomotive()
     private val powerManager = this.context.getSystemService(PowerManager::class.java)
     private val scope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
     private val playbackReporters = linkedSetOf<YouTubePlaybackReporter>()
@@ -425,8 +429,8 @@ class ExoPlaybackPlayer(
     private var outputRecoveryState = AudioOutputRecoveryState()
     private val a2dpMonitor = BluetoothA2dpMonitor(this.context) { maybeRecoverAudioOutput(a2dpStateChanged = true) }
 
-    // Android Auto head units only route media audio from the app holding focus, so a car overrides mixing.
-    private fun wantsAudioFocus() = !Settings.shared.playAlongsideOtherApps || carConnected.value
+    // Cars only route media audio from the app holding focus, so a car overrides mixing.
+    private fun wantsAudioFocus() = !Settings.shared.playAlongsideOtherApps || isAutomotive || carConnected.value
 
     private fun shouldHandleAudioFocus() = wantsAudioFocus() && appMayTakeAudioFocus(context)
 
