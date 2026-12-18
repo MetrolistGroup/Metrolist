@@ -145,7 +145,7 @@ Car lights take the primary, secondary and tertiary roles of the scheme the app 
 
 On iOS, wide windows can show artwork beside the controls. Portrait windows keep the single-column layout for canvas playback, the active lyric line and full lyrics. In landscape the lyrics get the wider pane, with the playback and queue controls grouped alongside them.
 
-The landscape TV player uses Liquid's own shading behind the controls. Other artwork backgrounds keep the TV scrim. Solid backgrounds keep their surface and content color pair. Both color changes animate with the theme motion scheme.
+The landscape TV player uses Liquid's own shading behind the controls. Fullscreen covers and other artwork backgrounds keep the TV scrim. Solid backgrounds keep their surface and content color pair. Both color changes animate with the theme motion scheme.
 
 The full-screen artwork style also applies to audio tracks in immersive landscape mode. Immersive mode hides system bars without changing the selected artwork style. Playing music videos retain their inline surface and fullscreen controls.
 

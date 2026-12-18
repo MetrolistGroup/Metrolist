@@ -986,7 +986,8 @@ internal fun LandscapePlayerContent(
     val playerBackground = Settings.shared.playerBackgroundStyle
     val artworkBehindControls = playerBackground != PlayerBackgroundStyle.SOLID && currentSong?.displayThumbnail != null
     val liquidBehindControls =
-        artworkBehindControls && playerBackground == PlayerBackgroundStyle.LIQUID && !(usesFullscreenThumbnail && showVideoSurface)
+        artworkBehindControls && playerBackground == PlayerBackgroundStyle.LIQUID &&
+            (!usesFullscreenThumbnail || uiState.isLyricsVisible)
     val controlsColor =
         if (isTv) {
             val color by animateColorAsState(
