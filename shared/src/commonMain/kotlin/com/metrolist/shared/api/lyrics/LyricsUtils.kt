@@ -159,8 +159,8 @@ object LyricsUtils {
 
     fun textAlignment(lyricsTextPosition: String): TextAlign =
         when (lyricsTextPosition.uppercase()) {
-            "LEFT" -> TextAlign.Start
-            "RIGHT" -> TextAlign.End
+            "LEFT" -> TextAlign.Left
+            "RIGHT" -> TextAlign.Right
             else -> TextAlign.Center
         }
 
