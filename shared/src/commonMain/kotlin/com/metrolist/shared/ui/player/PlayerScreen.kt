@@ -1458,6 +1458,12 @@ fun PlayerScreen(
             val landscapeOverlayControls = supportsLandscapeOverlayControls && !isTv && playerType == PlayerType.MODERN
             val landscapeLyricsExpanded =
                 controlsBesideArtwork && canExpandLandscapeLyrics && uiState.isLyricsVisible && uiState.isLyricsExpanded
+            val showSleepTimerButton =
+                when {
+                    isFullscreen -> true
+                    useLandscapeLayout -> !landscapeLyricsExpanded
+                    else -> !playerActionsAtBottom
+                }
             LaunchedEffect(useLandscapeLayout, canExpandLandscapeLyrics, uiState.isLyricsExpanded) {
                 if (useLandscapeLayout && !canExpandLandscapeLyrics && uiState.isLyricsExpanded) {
                     viewModel.setLyricsExpanded(false)
@@ -3299,8 +3305,7 @@ fun PlayerScreen(
                                                 isVideoActive = isVideoModeActive,
                                                 isVideoEnabled = !isVideoModeResolving,
                                                 onCollapse = onClose.takeIf { playerActionsAtBottom },
-                                                // The player menu also opens the sleep timer.
-                                                showSleepTimerButton = !playerActionsAtBottom,
+                                                showSleepTimerButton = showSleepTimerButton,
                                                 compactHandleSpace = usesCompactQueuePeek,
                                             )
                                         }
@@ -3457,6 +3462,7 @@ fun PlayerScreen(
                             PopupVisibility(visible = showPlayerMenu) {
                                 platform.PlayerMenu(
                                     viewModel = viewModel,
+                                    hasSleepTimerButton = showSleepTimerButton,
                                     onDismiss = { showPlayerMenu = false },
                                     onNavigateToAlbum = onNavigateToAlbum,
                                     onNavigateToArtist = onNavigateToArtist,
