@@ -1,61 +1,120 @@
 # Install Metrolist
 
-Choose your platform: [Android](android.md), [iOS and iPadOS](ios.md), [Windows](windows.md), [macOS](macos.md), or [Linux](linux.md).
+Get Metrolist running on your device in just a few steps.
 
-## Get the package
+Metrolist is available for Android, iOS, Windows, macOS, and Linux. Choose your platform below to find the correct download and installation instructions.
 
-Use [Metrolist releases](https://github.com/MetrolistGroup/Metrolist/releases) for downloads. The table describes workflow outputs, not a guarantee that every package is published.
+## Choose your platform
 
-The [release workflow](../../.github/workflows/release.yml) defines these packages. `VERSION` below means the version in the download's filename.
+| Platform | Minimum requirement | Installation guide |
+|---|---|---|
+| Android | Android 7.0+ | [Android installation](android.md) |
+| iOS / iPadOS | iOS 15+ | [iOS installation](ios.md) |
+| Windows | Windows 10+ | [Windows installation](windows.md) |
+| macOS | macOS 15+ | [macOS installation](macos.md) |
+| Linux | glibc, x86_64 or ARM64 | [Linux installation](linux.md) |
 
-| Platform | Release asset |
-| --- | --- |
+## Download Metrolist
+
+**Always download Metrolist from the official GitHub releases page.**
+
+[**Download the latest release →**](https://github.com/MetrolistGroup/Metrolist/releases/latest)
+
+For testing upcoming changes, you can also explore [nightly builds](https://github.com/MetrolistGroup/Metrolist/releases/tag/nightly).
+
+### Available release packages
+
+| Platform | Package |
+|---|---|
 | Android | `Metrolist.apk` |
 | iOS | `Metrolist.ipa` |
 | Windows x64 | `Metrolist-Desktop-windows.zip`, `metrolist-installer-windows-x64-VERSION.exe` |
 | Windows ARM64 | `metrolist-desktop-windows-arm64-VERSION.zip`, `metrolist-installer-windows-arm64-VERSION.exe` |
-| macOS | `metrolist-desktop-macos-arm64-VERSION.dmg`, `metrolist-desktop-macos-x64-VERSION.dmg` |
-| Linux | `metrolist-desktop-linux-x64-VERSION.AppImage`, `metrolist-desktop-linux-arm64-VERSION.AppImage` |
+| macOS Apple Silicon | `metrolist-desktop-macos-arm64-VERSION.dmg` |
+| macOS Intel | `metrolist-desktop-macos-x64-VERSION.dmg` |
+| Linux x86_64 | `metrolist-desktop-linux-x64-VERSION.AppImage` |
+| Linux ARM64 | `metrolist-desktop-linux-arm64-VERSION.AppImage` |
 
-The workflows do not publish MSI, DEB, RPM or Flatpak files. DEB/RPM Gradle targets and a local Flatpak build exist, but they are not release downloads; the Flatpak comes from [flatpark](linux.md#flatpak). See the [desktop reference](../desktop.md#native-packages) for local packaging.
+`VERSION` represents the version number included in the downloaded filename. Not every package format is published as a release asset.
 
-## Verify a download
+## Verify your download
 
-Download `SHA256SUMS` from the same release. Calculate the package's SHA-256 digest before opening it. Enter the full path when prompted.
+Before installing, verify the downloaded file using its SHA-256 checksum.
 
-On Linux:
+1. Open the [latest release](https://github.com/MetrolistGroup/Metrolist/releases/latest).
+2. Download the `SHA256SUMS` file.
+3. Calculate the checksum of your downloaded package.
+4. Compare the result with the matching entry in `SHA256SUMS`.
 
-```sh
-printf 'Downloaded file path: '
-read -r package
-sha256sum -- "$package"
+**Linux**
+```bash
+sha256sum Metrolist.AppImage
 ```
 
-On macOS:
-
-```sh
-printf 'Downloaded file path: '
-read -r package
-shasum -a 256 -- "$package"
+**macOS**
+```bash
+shasum -a 256 Metrolist.dmg
 ```
 
-On Windows, use PowerShell:
-
+**Windows PowerShell**
 ```powershell
-$package = Read-Host 'Downloaded file path'
-Get-FileHash -Algorithm SHA256 -LiteralPath $package
+Get-FileHash -Algorithm SHA256 -LiteralPath ".\Metrolist.exe"
 ```
 
-Compare all 64 hexadecimal characters with the matching entry in the checksum file. Letter case does not matter.
+The checksum must match exactly. If it doesn't, download the package again and do not install the mismatched file.
 
-A mismatch means you should download the file again. Do not install a mismatched file. If the publisher supplies no checksum, you cannot perform this comparison. A checksum confirms that the file matches the publisher's copy; it is not a code-signing certificate.
+A checksum verifies that your download matches the publisher's published checksum; it does not independently prove who published the file.
 
-For Android or iOS, you can verify the APK or IPA on a computer before transferring it unchanged to the device. After installation, check the version in Metrolist's settings, open a song and confirm audible playback. Platform guides add checks for login and signing.
+## Updating Metrolist
 
-## Before updating or uninstalling
+For a smooth update:
 
-Export a backup from Metrolist's settings and keep it outside the installation directory or mobile app storage. Keep downloaded music separately if you need it. Do not assume a backup includes every downloaded audio file.
+- Download the latest version for your platform.
+- Use the same installation method and architecture.
+- Back up your data before major updates.
+- Avoid downgrading to a version older than the one that created your database.
 
-Use the same platform, architecture and installation method for updates. Avoid downgrading a database created by a newer version; see [downgrade safety](../crash-recovery.md). Uninstalling a mobile app deletes its local data. Removing a desktop application can leave settings, credentials, caches and downloaded music behind.
+**Important:** Uninstalling the mobile application removes its local app data. Export a backup first and keep it somewhere outside the application.
 
-If installation or startup still fails, include the package filename, app version, OS version, CPU architecture and exact error in a report to the [issue tracker](https://github.com/MetrolistGroup/Metrolist/issues). For desktop failures, collect the [application log](../desktop.md#logs-and-profiling). Remove account details and tokens before sharing logs.
+See the [crash recovery and downgrade guide](../crash-recovery.md) for more information.
+
+## Troubleshooting
+
+### The application won't install
+- Check that your device meets the minimum platform requirements.
+- Make sure you downloaded the correct architecture and package.
+- On Android, check whether your device permits installation from your chosen source.
+
+### The application crashes on startup
+- Check that you are running a supported OS version.
+- Try installing the latest release.
+- If the problem continues, collect the application logs where available.
+
+### The download appears corrupted
+- Verify its SHA-256 checksum.
+- If the checksum doesn't match, download the file again from the official releases page.
+
+### Still need help?
+
+[Report a bug or request support on GitHub Issues](https://github.com/MetrolistGroup/Metrolist/issues).
+
+When reporting a problem, include:
+
+- Metrolist version
+- Operating system and version
+- Device model and CPU architecture
+- Installation method
+- Steps to reproduce the problem
+- Relevant error messages or logs
+
+**Never share passwords, authentication tokens, or private account information in an issue.**
+
+---
+
+**Useful links**
+
+- [GitHub repository](https://github.com/MetrolistGroup/Metrolist)
+- [All releases](https://github.com/MetrolistGroup/Metrolist/releases)
+- [Frequently asked questions](https://metrolist.cc/#faq)
+- [Community on Discord](https://dsc.gg/metrolist)
+- [Community on Telegram](https://t.me/metrolistapp)
