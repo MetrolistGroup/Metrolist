@@ -216,6 +216,45 @@ internal object YouTubeResponseParser {
             ?.jsonPrimitive
             ?.contentOrNull
 
+    internal fun JsonObject.songLibraryFeedbackToken(
+        videoId: String,
+        saved: Boolean,
+    ): String? {
+        for (song in findAllObjects("playlistPanelVideoRenderer")) {
+            val id =
+                song["videoId"].primitiveText()
+                    ?: song["navigationEndpoint"]
+                        .asObject()
+                        ?.get("watchEndpoint")
+                        .asObject()
+                        ?.get("videoId")
+                        .primitiveText()
+            if (id != videoId) continue
+            val menu = song["menu"].asObject()?.get("menuRenderer").asObject()
+            for (item in menu?.get("items").asArray().orEmpty()) {
+                val toggle = item.asObject()?.get("toggleMenuServiceItemRenderer").asObject() ?: continue
+                val defaultAdds =
+                    when (toggle["defaultIcon"].asObject()?.get("iconType").primitiveText()) {
+                        "BOOKMARK_BORDER", "LIBRARY_ADD" -> true
+                        "BOOKMARK", "LIBRARY_SAVED", "LIBRARY_REMOVE" -> false
+                        else -> continue
+                    }
+                val endpoint = if (defaultAdds == saved) "defaultServiceEndpoint" else "toggledServiceEndpoint"
+                toggle[endpoint]
+                    .asObject()
+                    .feedbackToken()
+                    ?.takeIf(String::isNotBlank)
+                    ?.let { return it }
+            }
+        }
+        return null
+    }
+
+    internal fun JsonObject.isLibraryFeedbackProcessed(): Boolean {
+        val result = this["feedbackResponses"].asArray()?.singleOrNull().asObject() ?: return false
+        return !isYouTubeLoggedOut() && result["isProcessed"]?.jsonPrimitive?.booleanOrNull == true
+    }
+
     private fun JsonObject?.browseEndpoint(): JsonObject? = this?.get("browseEndpoint")?.jsonObject
 
     internal fun JsonObject?.browseId(): String? = browseEndpoint()?.get("browseId")?.jsonPrimitive?.contentOrNull

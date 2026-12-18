@@ -33,6 +33,7 @@ import com.metrolist.shared.api.YouTubeResponseParser.primitiveText
 import com.metrolist.shared.api.YouTubeResponseParser.runText
 import com.metrolist.shared.api.YouTubeResponseParser.secondarySectionList
 import com.metrolist.shared.api.YouTubeResponseParser.sectionListRenderer
+import com.metrolist.shared.api.YouTubeResponseParser.songLibraryFeedbackToken
 import com.metrolist.shared.api.YouTubeResponseParser.textContent
 import com.metrolist.shared.api.YouTubeResponseParser.uploadShelfObjects
 import com.metrolist.shared.api.musicvideo.MusicVideoCounterpart
@@ -2868,6 +2869,16 @@ class YouTubeRepository(
                 synchronized(nextRequestsLock) { if (nextRequests[key] === request) nextRequests.remove(key) }
             }
         }
+    }
+
+    internal suspend fun getSongLibraryFeedbackToken(
+        videoId: String,
+        saved: Boolean,
+        session: InnerTube.SessionSnapshot,
+    ): String {
+        val response = nextResponse(videoId = videoId, session = session)
+        if (response.isYouTubeLoggedOut()) throw YouTubeSessionExpiredException()
+        return checkNotNull(response.songLibraryFeedbackToken(videoId, saved)) { "Missing library feedback token" }
     }
 
     suspend fun startRadio(videoId: String): List<SongItem> =
