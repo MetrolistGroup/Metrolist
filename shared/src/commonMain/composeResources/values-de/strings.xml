@@ -317,6 +317,10 @@
     <string name="theme_palette_monochrome">Monochrome</string>
     <string name="theme_palette_neutral">Neutral</string>
     <string name="app_icon_original">Original</string>
+    <string name="app_icon_neural_aero">Neural Aero</string>
+    <string name="app_icon_neural_synth">Neural Synth</string>
+    <string name="app_icon_rainbow_aurora">Rainbow Aurora</string>
+    <string name="app_icon_rainbow_spectrum">Rainbow Spectrum</string>
     <string name="app_icon_static">Static</string>
     <string name="app_font_choose">Schriftartdatei auswählen</string>
     <string name="app_font_picker_desc">Wähle eine TTF- oder OTF-Datei aus. Metrolist kopiert sie in den privaten App-Speicher.</string>
@@ -462,6 +466,7 @@
         <item quantity="other">%1$d Titel importiert</item>
     </plurals>
     <string name="backup_restore_export_desc">Einstellungen, Bibliotheksdatenbank, Playlists, Likes und Verlauf in eine ZIP-Datei exportieren</string>
+    <string name="backup_share_title">Sicherungsdatei teilen</string>
     <string name="backup_restore_import_desc">Stelle ein Metrolist-Backup wieder her. Die App startet nach erfolgreicher Wiederherstellung neu.</string>
     <string name="backup_restore_busy">Wird ausgeführt…</string>
     <string name="backup_sensitive_title">Sensibles Backup</string>
@@ -1932,6 +1937,11 @@
     <string name="lyrics_offset_decrease">−%1$d ms</string>
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
+    <string name="skip_all">Alle überspringen</string>
+    <string name="playlist_save_stopped">Das Hinzufügen zu %1$s wurde unterbrochen. Versuchen Sie es erneut, um den Vorgang abzuschließen.</string>
+    <string name="playlist_cache_failed">Auf YouTube unter %1$s gespeichert. Versuchen Sie es erneut, um dieses Gerät zu aktualisieren.</string>
+    <string name="playlist_save_pending">Unter %1$s gespeichert. Wird synchronisiert, sobald eine Internetverbindung besteht.</string>
+    <string name="playlist_save_skipped">Übersprungene Duplikate in %1$s</string>
     <string name="playlist_add_progress">%1$d von %2$d Titel verarbeitet</string>
     <string name="upload_sign_in_required">Melde dich bei YouTube Music an, bevor du Songs hochlädst.</string>
     <string name="upload_unsupported_type">Youtube Music unterstützt diesen Dateityp nicht. Konvertiere ihn zu MP3, M4A, WMA, FLAC oder OGG vor dem Hochladen. OGG-Opus-Dateien (.opus) sind auch untetstützt.</string>
@@ -1968,6 +1978,7 @@
     <string name="recognition_network_error">Konnte den Erkennungsdienst nicht erreichen. Überprüfe deine Internetverbindung und versuche es noch einmal.</string>
     <string name="seek_seconds_addup">Progressives Springen</string>
     <string name="seek_seconds_addup_desc">Die Sprungweite bei jedem schnellen Springen erhöhen</string>
+    <string name="podcast_skip_next_episode">Zur nächsten Folge springen</string>
     <string name="pause_music_when_media_is_muted">Pausieren, wenn Medien stummgeschaltet sind</string>
     <string name="pause_music_when_media_is_muted_desc">Wiedergabe pausieren, wenn die Medienlautstärke des Geräts stummgeschaltet ist. Die App setzt die Wiedergabe fort, wenn die Stummschaltung aufgehoben wird.</string>
     <string name="no_episode_description">Für diese Episode ist keine Beschreibung verfügbar.</string>
@@ -2440,6 +2451,7 @@
     <string name="lyrics_editor_save_error">Konnte deine Lyrics nicht speichern. Versuche es erneut, bevor du den Editor verlässt.</string>
     <string name="lyrics_editor_limit_error">Diese Lyrics überschreiten die unterstützte Länge. Dein Entwurf wird gespeichert. Kürze ihn, bevor du ihn exportiertst oder synchronisierst.</string>
     <string name="edit_history_entry">Verlaufseintrag bearbeiten</string>
+    <string name="remove_from_history">Aus dem Verlauf entfernen</string>
     <string name="app_icon_plus">Plus</string>
     <string name="app_icon_pink_sass">Pink Sass</string>
     <string name="app_icon_midnight_blue">Mitternachtsblau</string>

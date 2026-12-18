@@ -397,6 +397,13 @@
     <string name="lyrics_offset_decrease">−%1$d ms</string>
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
+    <string name="skip_all">Jäta kõik vahele</string>
+    <string name="copy_error">Kopeeri viga</string>
+    <string name="playlist_save_stopped">Peatasin lisamise „%1$s“ esitusloendisse. Lõpetamiseks proovi uuesti.</string>
+    <string name="playlist_cache_failed">Salvestasin „%1$s“ esitusloendisse YouTube'is. Selle seadme andmete uuendamiseks proovi uuesti.</string>
+    <string name="playlist_save_failed">„%1$s“ esitusloendisse lisamine ei õnnestunud</string>
+    <string name="playlist_save_pending">Salvestatud „%1$s“ esitusloendisse. Võrguühenduse olemasolul andmed sünkroniseeritakse.</string>
+    <string name="playlist_save_skipped">„%1$s“ esitusloendi topeltkirjed jäid vahele</string>
     <string name="playlist_add_progress">Töödeldud %1$d lugu %2$d-st</string>
     <string name="upload_sign_in_required">Enne lugude üleslaadimist logi YouTube Musicusse sisse.</string>
     <string name="upload_unsupported_type">Toetamata failitüüp. Kasuta vormingut mp3, m4a, wma, flac või ogg.</string>

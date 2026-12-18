@@ -422,6 +422,7 @@
         <item quantity="other">%1$d de artiști blocați</item>
     </plurals>
     <string name="android_auto_pinned_playlists">Playlisturi pentru condus fixate</string>
+    <string name="android_auto_pinned_playlists_order">Playlisturile apar pe ecranul principal al mașinii în ordinea în care le fixezi.</string>
     <string name="android_auto_pinned_playlists_count">Fixate: %1$d din %2$d</string>
     <string name="android_auto_choose_pinned_playlists">Alege playlisturi pentru condus</string>
     <string name="android_auto_pinned_playlist_mode">Redarea playlisturilor</string>
@@ -526,6 +527,8 @@
     <string name="hide_short_songs_desc">Ascunde previzualizările, audio de pe Shorts și alte piese mai scurte decât durata stabilită</string>
     <string name="minimum_song_duration">Durata minimă a melodiilor</string>
     <string name="minimum_song_duration_desc">Ascunde melodiile mai scurte de %1$d  (de) secunde</string>
+    <string name="skip_soundproof_artists">Omite muzica AI cu SoundProof</string>
+    <string name="skip_soundproof_artists_desc">Descarcă zilnic lista SoundProof de pe GitHub. Metrolist verifică numele artiștilor pe acest dispozitiv și poate omite artiști cu același nume. Date de la NuclearBlox (ODbL 1.0) și Soul0verAI de xoundbyte (CC BY 4.0).</string>
     <string name="block_ai_slop_artists">Blochează artiștii generați de AI cunoscuți</string>
     <string name="block_ai_slop_artists_desc">Ascunde canalele incluse în lista Override92/AiSList. Lista, publicată sub licența CC BY-NC 4.0, se actualizează zilnic și rămâne disponibilă și offline.</string>
     <string name="listen_together_entry_subtitle">Ascultă muzică cu prietenii în timp real.</string>
@@ -2046,6 +2049,9 @@
     <string name="audio_track_playback_params_description">Folosește AudioTrack din Android pentru viteza de redare. Pentru schimbarea tonalității, aplicația va comuta automat la procesarea software. Această setare necesită o repornire a aplicației.</string>
     <string name="no_other_devices_nearby">Niciun alt dispozitiv în apropiere</string>
     <string name="recognition_match_found">Potrivire găsită</string>
+    <string name="recognition_resolving_youtube">Se caută pe YouTube Music…</string>
+    <string name="recognition_not_on_youtube">Nu s-a găsit nicio potrivire pe YouTube Music</string>
+    <string name="search_in_app">Caută în Metrolist</string>
     <string name="recognition_listening_hint">Ține-ți telefonul aproape de muzică</string>
     <string name="no_recognized_songs_hint">Melodiile pe care le identifici vor apărea aici.</string>
     <string name="recognition_no_match_message">Nu am putut identifica această melodie.</string>

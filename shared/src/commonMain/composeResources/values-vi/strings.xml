@@ -265,6 +265,13 @@
     <string name="lyrics_offset_decrease">−%1$d ms</string>
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
+    <string name="skip_all">Bỏ qua tất cả</string>
+    <string name="copy_error">Sao chép lỗi</string>
+    <string name="playlist_save_stopped">Đã dừng thêm vào %1$s. Thử lại để hoàn tất.</string>
+    <string name="playlist_cache_failed">Đã lưu vào %1$s trên YouTube. Thử lại để làm mới trên thiết bị này.</string>
+    <string name="playlist_save_failed">Không thể thêm vào %1$s</string>
+    <string name="playlist_save_pending">Đã lưu vào %1$s. Sẽ đồng bộ khi có mạng.</string>
+    <string name="playlist_save_skipped">Đã bỏ qua các bài trùng lặp trong %1$s</string>
     <string name="playlist_add_progress">Đã xử lý %1$d trên %2$d bài hát</string>
     <string name="upload_sign_in_required">Đăng nhập vào YouTube Music trước khi tải bài hát lên.</string>
     <string name="upload_unsupported_type">Loại tệp không được hỗ trợ. Hãy dùng mp3, m4a, wma, flac hoặc ogg.</string>

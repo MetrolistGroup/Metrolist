@@ -265,6 +265,12 @@
     <string name="lyrics_offset_decrease">−%1$d ミリ秒</string>
     <string name="lyrics_offset_increase">+%1$d ミリ秒</string>
     <string name="milliseconds_unit">ミリ秒</string>
+    <string name="skip_all">すべてスキップ</string>
+    <string name="playlist_save_stopped">%1$s への追加が中断されました。完了するには、もう一度お試しください。</string>
+    <string name="playlist_cache_failed">YouTube の %1$s に保存されました。このデバイスに反映するには、再試行してください。</string>
+    <string name="playlist_save_failed">%1$s に追加できませんでした</string>
+    <string name="playlist_save_pending">%1$s に保存しました。オンラインになると同期されます。</string>
+    <string name="playlist_save_skipped">%1$s 内の重複項目は追加されませんでした</string>
     <string name="playlist_add_progress">%2$d 曲中 %1$d 曲を処理しました</string>
     <string name="upload_sign_in_required">曲をアップロードする前に YouTube Music にログインしてください。</string>
     <string name="upload_unsupported_type">対応していないファイル形式です。mp3、m4a、wma、flac、ogg を使用してください。</string>

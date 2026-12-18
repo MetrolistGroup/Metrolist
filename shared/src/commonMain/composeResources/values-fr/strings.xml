@@ -753,7 +753,7 @@
     <string name="playlist_reorder">Réorganiser</string>
     <string name="export_playlist">Exporter la playlist</string>
     <string name="export_failed">Impossible d\u0027exporter la playlist</string>
-    <string name="edit_song_description">Modifiez le nom et l\u0027artiste du titre</string>
+    <string name="edit_song_description">Modifier le nom et l'artiste</string>
     <string name="download_desc">Rendre disponible hors ligne</string>
     <string name="make_available_offline">Rendre disponible hors ligne</string>
     <string name="you">Vous</string>
@@ -1964,6 +1964,13 @@
     <string name="lyrics_offset_decrease">−%1$d ms</string>
     <string name="lyrics_offset_increase">+%1$d ms</string>
     <string name="milliseconds_unit">ms</string>
+    <string name="skip_all">Tout ignorer</string>
+    <string name="copy_error">Copier l'erreur</string>
+    <string name="playlist_save_stopped">Ajout à %1$s interrompu. Réessayez pour terminer.</string>
+    <string name="playlist_cache_failed">Enregistré dans %1$s sur YouTube. Réessayez pour actualiser cet appareil.</string>
+    <string name="playlist_save_failed">Impossible d'ajouter à %1$s</string>
+    <string name="playlist_save_pending">Enregistré dans %1$s. Sera synchronisé une fois en ligne.</string>
+    <string name="playlist_save_skipped">Doublons ignorés dans %1$s</string>
     <string name="playlist_add_progress">%1$d titres traités sur %2$d</string>
     <string name="upload_sign_in_required">Connectez-vous à YouTube Music avant d'importer des titres.</string>
     <string name="upload_unsupported_type">Type de fichier non pris en charge. Utilisez mp3, m4a, wma, flac ou ogg.</string>
@@ -2700,6 +2707,10 @@
     <string name="app_icon_leap_dark">Rebond Sombre</string>
     <string name="app_icon_leap_light">Rebond Clair</string>
     <string name="app_icon_metromallow">Metromallow</string>
+    <string name="app_icon_neural_aero">Neural Aero</string>
+    <string name="app_icon_neural_synth">Neural Synth</string>
+    <string name="app_icon_rainbow_aurora">Aurore arc-en-ciel</string>
+    <string name="app_icon_rainbow_spectrum">Spectre arc-en-ciel</string>
     <string name="app_icon_zenith_dark">Zénith Sombre</string>
     <string name="app_icon_zenith_light">Zénith Clair</string>
     <string name="app_icon_gradient_dark">Dégradé Sombre</string>

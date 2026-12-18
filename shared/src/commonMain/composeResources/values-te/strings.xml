@@ -179,7 +179,7 @@
     <string name="image_cache">చిత్రం కాష్</string>
     <string name="song_cache">పాట కాష్</string>
     <string name="unlimited">అపరిమితం</string>
-    <string name="clear_all_downloads">అన్ని డౌన్‌లోడ్‌లను క్లియర్ చేయి</string>
+    <string name="clear_all_downloads">అన్ని డౌన్‌లోడ్‌లను తొలగించండి</string>
     <string name="clear_all_downloads_dialog">అన్ని పాట ఫైళ్లను తొలగించాలా?</string>
     <string name="max_image_cache_size">గరిష్ట చిత్రం కాష్ పరిమాణం</string>
     <string name="clear_image_cache">చిత్రం కాష్‌ను క్లియర్ చేయండి</string>
@@ -223,7 +223,7 @@
     <string name="hidden_playlists_empty">గ్రంథాలయంలో ఏవి దాచిన విషయాలు లేవు</string>
     <string name="hidden_playlists_empty_desc">విషయాలు గ్రంథాలయం నుండి దాచితె ఇక్కడ కనిపిస్తాయి</string>
     <string name="hide_from_library">గ్రంథాలయం నుండి దాచండి</string>
-    <string name="hide_from_library_local">ఈ పరికరంలో దాచు</string>
+    <string name="hide_from_library_local">ఈ పరికరంలో దాచండి</string>
     <string name="hide_explicit">అభ్యంతరకరమైన కంటెంట్‌ను దాచు</string>
     <string name="hide_explicit_desc">బ్రౌజింగ్, శోధన మరియు ప్లేబ్యాక్ నుండి స్పష్ట పాటలను దాచు</string>
     <string name="explicit_only">స్పష్ట పాటలు మాత్రమే</string>
@@ -232,11 +232,11 @@
     <string name="action_restore">పునరుద్ధరణ</string>
     <string name="backup_create_success">బ్యాకప్ చేయబడింది</string>
     <string name="backup_create_failed">బ్యాకప్ సృష్టించలేకపోయాము</string>
-    <string name="restore_failed">బ్యాకప్‌ను పునరుద్ధరించడంలో విఫలమైంది</string>
+    <string name="restore_failed">బ్యాకప్‌ను పునరుద్ధరించలేకపోయాము</string>
     <string name="dismiss">తొలగించు</string>
     <string name="preview">పరిదృశ్యం</string>
     <string name="about">గురించి</string>
-    <string name="credits_android_lead">Android ముఖ్య డెవలపర్</string>
+    <string name="credits_android_lead">Android కోసం ముఖ్య డెవలపర్</string>
     <string name="credits_desktop_lead">Desktop ముఖ్య డెవలపర్</string>
     <string name="credits_creator">Metrolist సృష్టికర్త</string>
     <string name="credits_android_developer">Android డెవలపర్</string>
@@ -313,7 +313,13 @@
     <string name="theme_palette_monochrome">ఏకవర్ణ</string>
     <string name="theme_palette_neutral">తటస్థం</string>
     <string name="app_icon_original">మొదలైన</string>
+    <string name="app_icon_neural_aero">న్యూరల్ ఏరో</string>
+    <string name="app_icon_neural_synth">న్యూరల్ సింత్</string>
+    <string name="app_icon_rainbow_aurora">ఇంద్రధనస్సు అరోరా</string>
+    <string name="app_icon_rainbow_spectrum">ఇంద్రధనస్సు రంగులు</string>
     <string name="app_icon_static">స్థిర (Static)</string>
+    <string name="app_icon_palestine">పాలస్తీనా</string>
+    <string name="app_icon_plus">ప్లస్</string>
     <string name="app_font_choose">ఫాంట్ ఫైలను ఎంచుకోండి</string>
     <string name="app_font_picker_desc">TTF లేకపోతే OTF ఫైల్‌ను ఎంచుకోండి. Metrolist దినిని సొంత యాప్ నిల్వలోకు కాపీ చేస్తుంది.</string>
     <string name="app_font_system">సిస్టమ్ డిఫాల్ట్</string>
@@ -414,7 +420,7 @@
     <string name="youtube_canvas_quality">YouTube కాన్వాస్ నాణ్యత</string>
     <string name="youtube_canvas_quality_desc">కాన్వాస్ బ్యాక్‌గ్రౌండ్‌లుగా చూపబడే యుట్యుబ్ మ్యూజిక్ వీడియోల కోసం రిజల్యూషన్ ఉపయోగించబడుతుంది</string>
     <string name="youtube_video_canvas">YouTube వీడియో కాన్వాస్</string>
-    <string name="play_music_videos">సంగీత వీడియోలను ప్లే చేయండి</string>
+    <string name="play_music_videos">సంగీత వీడియోలను మొదలు పెట్టండి</string>
     <string name="video">వీడియో</string>
     <string name="canvas_content_order">కాన్వాస్ కంటెంట్ ఆర్డర్</string>
     <string name="canvas_content_order_desc">ముందుగా ఏ యానిమేటెడ్ ఆర్ట్‌వర్క్ సోర్స్‌ని ప్రయత్నించాలో ఎంచుకోండి</string>
@@ -862,7 +868,7 @@
     <string name="add_to_library">గ్రంథాలయంలో జోడించండి</string>
     <string name="recently_played">ఇటీవల విన్న</string>
     <string name="clipboard_copy_failed">క్లిప్‌బోర్డ్‌లో పెట్టలేకపోయాము</string>
-    <string name="playlist_cover_local_description">YouTube Musicలో మార్చకుండా ఈ డివైస్లో ముఖచిత్రాన్ని మార్చండి.</string>
+    <string name="playlist_cover_local_description">YouTube Musicలో మార్చకుండా ఈ డివైస్‌లో ముఖచిత్రాన్ని మార్చండి.</string>
     <string name="sleep_timer_finish_song_description">చివరి పాట పూర్తి అయ్యే వరకు వింటూ ఉండండి</string>
     <string name="sleep_timer_fade_description">చివరి నిమిషంలో ధ్వని క్రమంగా తగ్గించండి</string>
     <string name="sleep_timer_end_of_playlist_description">నిద్ర టైమర్: ప్లేలిస్ట్ పూర్తి వరకు</string>

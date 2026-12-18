@@ -286,6 +286,8 @@
     <string name="lyrics_offset_decrease">−%1$d мс</string>
     <string name="lyrics_offset_increase">+%1$d мс</string>
     <string name="milliseconds_unit">мс</string>
+    <string name="skip_all">Пропустити всі</string>
+    <string name="copy_error">Скопіювати помилку</string>
     <string name="playlist_add_progress">Оброблено %1$d з %2$d композицій</string>
     <string name="upload_sign_in_required">Увійдіть у YouTube Music, перш ніж завантажувати музику.</string>
     <string name="upload_unsupported_type">Непідтримуваний тип файлу. Використовуйте mp3, m4a, wma, flac або ogg.</string>
