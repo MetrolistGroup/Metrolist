@@ -93,6 +93,7 @@ import platform.AVFAudio.AVAudioSessionInterruptionOptionShouldResume
 import platform.AVFAudio.AVAudioSessionInterruptionTypeBegan
 import platform.AVFAudio.AVAudioSessionInterruptionTypeEnded
 import platform.AVFAudio.AVAudioSessionInterruptionTypeKey
+import platform.AVFAudio.AVAudioSessionPortAirPlay
 import platform.AVFAudio.AVAudioSessionPortBluetoothA2DP
 import platform.AVFAudio.AVAudioSessionPortBluetoothHFP
 import platform.AVFAudio.AVAudioSessionPortBluetoothLE
@@ -131,6 +132,7 @@ import platform.AVFoundation.AVURLAsset
 import platform.AVFoundation.CMTimeRangeValue
 import platform.AVFoundation.actionAtItemEnd
 import platform.AVFoundation.addPeriodicTimeObserverForInterval
+import platform.AVFoundation.allowsExternalPlayback
 import platform.AVFoundation.audioTimePitchAlgorithm
 import platform.AVFoundation.automaticallyWaitsToMinimizeStalling
 import platform.AVFoundation.currentItem
@@ -316,7 +318,9 @@ class MusicPlayer internal constructor(
     private var isPositionSeekPending = false
     private var volumeObservation: IosKeyValueObservation? = null
     private var stopAfterSongFade = false
-    private var carAudioRoute = false
+    private var singlePlayerRoute = false
+    internal var airPlayRoute = false
+        private set
     private var crossfadeBridge: CrossfadeBridge? = null
 
     // Where the current item stops ahead of its real end so a bridge can follow it.
@@ -488,6 +492,8 @@ class MusicPlayer internal constructor(
         var joinTimeout: Job? = null
         var durationMs = 0L
         var nextSwitchMs: Long? = null
+        val audioTapGain = MutableStateFlow(1f)
+        val pitchAvailability = MutableStateFlow(prepared.pitchAvailability.value)
         var outgoingGain = 1f
         var incomingGain = 1f
     }
@@ -496,14 +502,14 @@ class MusicPlayer internal constructor(
     private class BridgeOverlap(
         val switchMs: Long,
         val endMs: Long,
-        val tapGain: Float,
+        val mixedGain: Float,
         val outgoing: Pair<Long, SongItem>?,
         val incoming: Pair<Long, SongItem>?,
         val reporter: YouTubePlaybackReporter?,
         val resource: PlaybackResource?,
     ) {
         fun withoutReporting(): BridgeOverlap =
-            if (outgoing == null) this else BridgeOverlap(switchMs, endMs, tapGain, null, null, null, null)
+            if (outgoing == null) this else BridgeOverlap(switchMs, endMs, mixedGain, null, null, null, null)
     }
 
     private data class ResourceReloadFallback(
@@ -850,26 +856,31 @@ class MusicPlayer internal constructor(
             actionAtItemEnd = AVPlayerActionAtItemEndPause
             automaticallyWaitsToMinimizeStalling = true
             preventsDisplaySleepDuringVideoPlayback = false
+            // External playback hands the stream to the AirPlay receiver, which plays it silently. The phone must render it.
+            allowsExternalPlayback = false
         }
 
     private fun audioTimePitchAlgorithm(speed: Float) =
         if (speed == 1f) AVAudioTimePitchAlgorithmVarispeed else AVAudioTimePitchAlgorithmSpectral
 
-    private fun normalizationBoostGain(resource: PlaybackResource?): Float =
+    private fun normalizationGain(resource: PlaybackResource?): Float =
         playbackNormalizationGain(
             resource?.loudnessDb,
             Settings.shared.audioNormalization,
             Settings.shared.loudnessLevel,
             resource?.perceptualLoudnessDb,
-        ).coerceAtLeast(1f)
-
-    private fun needsAudioTap(resource: PlaybackResource?): Boolean =
-        needsIosAudioProcessingTap(
-            equalizerIdentity = EqualizerProfiles.configuration.isIdentity,
-            normalizationGain = normalizationBoostGain(resource),
-            pitch = _playbackPitch.value,
-            spectrumMeterActive = AudioSpectrumMeter.hasConsumers.value,
         )
+
+    private fun needsAudioTap(resource: PlaybackResource?): Boolean {
+        val gain = normalizationGain(resource)
+        return (airPlayRoute && gain != 1f) ||
+            needsIosAudioProcessingTap(
+                equalizerIdentity = EqualizerProfiles.configuration.isIdentity,
+                normalizationGain = gain,
+                pitch = _playbackPitch.value,
+                spectrumMeterActive = AudioSpectrumMeter.hasConsumers.value,
+            )
+    }
 
     private fun ensureAudioTapIfNeeded() {
         val song = _currentSong.value ?: return
@@ -969,7 +980,8 @@ class MusicPlayer internal constructor(
         val center = NSNotificationCenter.defaultCenter
         val session = AVAudioSession.sharedInstance()
         bluetoothOutputs = session.currentRoute.bluetoothOutputIds()
-        carAudioRoute = session.currentRoute.hasCarAudioOutput()
+        singlePlayerRoute = session.currentRoute.hasSinglePlayerOutput()
+        airPlayRoute = session.currentRoute.hasAirPlayOutput()
         scope.launch(Dispatchers.IO) { purgeIosCrossfadeBridgeFiles() }
         interruptionObserverToken =
             center.addObserverForName(
@@ -1023,12 +1035,18 @@ class MusicPlayer internal constructor(
                 val currentOutputs = session.currentRoute.bluetoothOutputIds()
                 val addedOutputs = currentOutputs - bluetoothOutputs
                 bluetoothOutputs = currentOutputs
-                val carAudio = session.currentRoute.hasCarAudioOutput()
-                if (carAudioRoute != carAudio) {
-                    carAudioRoute = carAudio
-                    if (!carAudio && !completeCrossfadeBridge()) discardCrossfadeBridge()
+                val wasAirPlay = airPlayRoute
+                airPlayRoute = session.currentRoute.hasAirPlayOutput()
+                val singlePlayer = session.currentRoute.hasSinglePlayerOutput()
+                if (singlePlayerRoute != singlePlayer) {
+                    singlePlayerRoute = singlePlayer
+                    if (!singlePlayer && !completeCrossfadeBridge()) discardCrossfadeBridge()
                     // The route switch interrupts the audio itself, so the early end can change with it.
                     if (crossfadeBridge == null) setCrossfadeSwitch(plannedCrossfadeSwitchMs(playbackEndMs(), nativePositionMs()))
+                }
+                if (wasAirPlay != airPlayRoute) {
+                    applyPlaybackVolume()
+                    if (airPlayRoute) ensureAudioTapIfNeeded()
                 }
                 sampleChanges.trySend(Unit)
                 val userInfo = notification?.userInfo ?: return@addObserverForName
@@ -1056,8 +1074,16 @@ class MusicPlayer internal constructor(
             }
     }
 
-    private fun AVAudioSessionRouteDescription.hasCarAudioOutput(): Boolean =
-        outputs.filterIsInstance<AVAudioSessionPortDescription>().any { it.portType == AVAudioSessionPortCarAudio }
+    // CarPlay and AirPlay render only the newest player, so the previous one goes silent when the next one starts.
+    private fun AVAudioSessionRouteDescription.hasSinglePlayerOutput(): Boolean =
+        hasAirPlayOutput() ||
+            outputs.filterIsInstance<AVAudioSessionPortDescription>().any { it.portType == AVAudioSessionPortCarAudio }
+
+    private fun AVAudioSessionRouteDescription.hasAirPlayOutput(): Boolean =
+        outputs.filterIsInstance<AVAudioSessionPortDescription>().any { it.portType == AVAudioSessionPortAirPlay }
+
+    // AirPlay buffers far ahead and goes silent at a song change that was queued after it reached the early end.
+    private fun crossfadeBridgeLeadMs(): Long = if (airPlayRoute) Long.MAX_VALUE else CROSSFADE_BRIDGE_LEAD_MS
 
     private fun AVAudioSessionRouteDescription.bluetoothOutputIds(): Set<String> =
         outputs
@@ -1639,7 +1665,11 @@ class MusicPlayer internal constructor(
         // A seek interrupts the audio itself, so the early end can follow the new position. A reloaded song already
         // got its end for that position before it started.
         if (!reloadBridgeHead(position) && crossfadeBridge == null) {
-            setCrossfadeSwitch(plannedCrossfadeSwitchMs(playbackEndMs(), position))
+            // Over AirPlay, an end this close is set when the bridge is queued, so the short stall comes before the fade.
+            setCrossfadeSwitch(
+                plannedCrossfadeSwitchMs(playbackEndMs(), position)
+                    ?.takeUnless { airPlayRoute && it - position < CROSSFADE_BRIDGE_LEAD_MS },
+            )
         }
         lastSilenceSkipEndMs = 0L
         val resumeAfterReloadSeek = isResourceReloadSeekPending && wantsPlayback
@@ -1694,9 +1724,10 @@ class MusicPlayer internal constructor(
             playbackNormalizationGain(resource?.loudnessDb, normalizationEnabled, level, resource?.perceptualLoudnessDb)
         val nextNormalizationGain =
             playbackNormalizationGain(nextResource?.loudnessDb, normalizationEnabled, level, nextResource?.perceptualLoudnessDb)
-        // The mixed start was rendered for one tap gain, and changing it there would also move the previous song's tail.
-        audioTapGain.value = bridgeOverlap?.tapGain ?: currentNormalizationGain.coerceAtLeast(1f)
-        preparedPlayback?.audioTapGain?.value = nextNormalizationGain.coerceAtLeast(1f)
+        // Keep AirPlay attenuation before the limiter on both sides of the handoff.
+        val mixedGain = bridgeOverlap?.mixedGain
+        audioTapGain.value = mixedGain ?: tapNormalizationGain(currentNormalizationGain)
+        preparedPlayback?.audioTapGain?.value = tapNormalizationGain(nextNormalizationGain)
         val fading = fadingOut
         val progress =
             if (fading != null) {
@@ -1712,36 +1743,46 @@ class MusicPlayer internal constructor(
                 _volume.value,
                 sleepTimerGain,
                 if (fading != null) incomingGain else outgoingGain,
-                if (audioTapInstalled) currentNormalizationGain.coerceAtMost(1f) else currentNormalizationGain,
+                when {
+                    mixedGain == null -> playerNormalizationGain(currentNormalizationGain, audioTapInstalled)
+                    audioTapInstalled -> 1f
+                    else -> mixedGain
+                },
             )
         if (fading != null) {
             val tailNormalizationGain =
                 playbackNormalizationGain(fading.resource?.loudnessDb, normalizationEnabled, level, fading.resource?.perceptualLoudnessDb)
-            fading.audioTapGain.value = tailNormalizationGain.coerceAtLeast(1f)
+            fading.audioTapGain.value = tapNormalizationGain(tailNormalizationGain)
             fading.player.volume =
                 playbackOutputGain(
                     _volume.value,
                     sleepTimerGain,
                     outgoingGain,
-                    if (fading.audioTapInstalled) tailNormalizationGain.coerceAtMost(1f) else tailNormalizationGain,
+                    playerNormalizationGain(tailNormalizationGain, fading.audioTapInstalled),
                 )
         }
-        val incomingNormalizationGain =
-            if (preparedPlayback?.audioTapInstalled ==
-                true
-            ) {
-                nextNormalizationGain.coerceAtMost(1f)
-            } else {
-                nextNormalizationGain
-            }
-        preparedPlayback?.player?.volume =
-            playbackOutputGain(
-                _volume.value,
-                sleepTimerGain,
-                incomingGain,
-                incomingNormalizationGain,
-            )
+        preparedPlayback?.let { prepared ->
+            prepared.player.volume =
+                playbackOutputGain(
+                    _volume.value,
+                    sleepTimerGain,
+                    incomingGain,
+                    playerNormalizationGain(nextNormalizationGain, prepared.audioTapInstalled),
+                )
+        }
     }
+
+    private fun tapNormalizationGain(gain: Float): Float = if (airPlayRoute) gain else gain.coerceAtLeast(1f)
+
+    private fun playerNormalizationGain(
+        gain: Float,
+        tapInstalled: Boolean,
+    ): Float =
+        when {
+            !tapInstalled -> gain
+            airPlayRoute -> 1f
+            else -> gain.coerceAtMost(1f)
+        }
 
     private fun isNextQueueIndex(index: Int): Boolean {
         val currentIndex = queue.currentIndex.value
@@ -2019,8 +2060,8 @@ class MusicPlayer internal constructor(
             }
         val switchMs = crossfadeSwitchMs
         val bridgeStart =
-            ((switchMs ?: (endMs - fadeDurationMs)) - CROSSFADE_BRIDGE_LEAD_MS)
-                .takeIf { carAudioRoute && fadeDurationMs > 0L && crossfadeBridge == null }
+            ((switchMs ?: (endMs - fadeDurationMs)) - crossfadeBridgeLeadMs())
+                .takeIf { singlePlayerRoute && fadeDurationMs > 0L && crossfadeBridge == null }
         val switchRelease = switchMs?.minus(CROSSFADE_BRIDGE_QUEUE_MARGIN_MS)?.takeIf { crossfadeBridge?.queued != true }
         val nextBoundary =
             listOfNotNull(
@@ -2153,22 +2194,33 @@ class MusicPlayer internal constructor(
     }
 
     /**
-     * CarPlay renders only the newest player and ignores player volume, so two players cannot overlap there. The fade is
-     * rendered into a file that follows the current item in the same player instead. Returns true while that route is
-     * active and a fade is due, so the two-player crossfade does not start.
+     * CarPlay and AirPlay render only the newest player, so two players cannot overlap there. The fade is rendered into a
+     * file that follows the current item in the same player instead. Returns true while that route is active and a fade is
+     * due, so the two-player crossfade does not start.
      */
     private fun updateCrossfadeBridge(
         prepared: PreparedPlayback,
         positionMs: Long,
         durationMs: Long,
     ): Boolean {
-        val configuredFadeMs = if (carAudioRoute && player is AVQueuePlayer) preparedFadeDurationMs(prepared, durationMs) else 0L
+        val configuredFadeMs = if (singlePlayerRoute && player is AVQueuePlayer) preparedFadeDurationMs(prepared, durationMs) else 0L
+        // AVQueuePlayer shares its volume across items and can advance before the item observer runs.
+        // If the stream cannot apply its own normalization, let it play through instead.
+        if (airPlayRoute && !audioTapInstalled && normalizationGain(_currentPlaybackResource.value) != 1f) {
+            discardCrossfadeBridge()
+            setCrossfadeSwitch(null)
+            return configuredFadeMs > 0L
+        }
         var bridge = crossfadeBridge
         // A bridge is mixed for the tap gains at render time, so a change before the switch renders it again.
         if (bridge != null &&
             (
                 bridge.prepared !== prepared || bridge.configuredFadeMs != configuredFadeMs ||
-                    (!bridge.failed && crossfadeBridgeGains(prepared) != (bridge.outgoingGain to bridge.incomingGain))
+                    (!bridge.failed && crossfadeBridgeGains(prepared) != (bridge.outgoingGain to bridge.incomingGain)) ||
+                    (
+                        bridge.item != null && bridge.itemReady && !bridge.audioTapInstalled && airPlayRoute &&
+                            normalizationGain(prepared.resource) != 1f
+                    )
             )
         ) {
             discardCrossfadeBridge()
@@ -2176,21 +2228,32 @@ class MusicPlayer internal constructor(
         }
         if (configuredFadeMs == 0L) {
             // No fade follows this song after all, so it plays to its real end.
-            if (carAudioRoute) setCrossfadeSwitch(null)
+            if (singlePlayerRoute) setCrossfadeSwitch(null)
             return false
         }
         if (bridge == null) {
-            if ((crossfadeSwitchMs ?: (durationMs - configuredFadeMs)) - positionMs > CROSSFADE_BRIDGE_LEAD_MS) return true
+            if ((crossfadeSwitchMs ?: (durationMs - configuredFadeMs)) - positionMs > crossfadeBridgeLeadMs()) return true
             bridge = startCrossfadeBridge(prepared, positionMs, durationMs, configuredFadeMs)
         }
-        if (!bridge.failed && !bridge.queued && bridge.rendered) queueCrossfadeBridge(bridge, positionMs)
+        // Refresh only after validating the mix. A queued item can become current before its observer runs.
+        if (!bridge.failed) {
+            bridge.audioTapGain.value =
+                if (airPlayRoute) normalizationGain(prepared.resource) else bridge.incomingGain
+            if (!bridge.queued && bridge.rendered) queueCrossfadeBridge(bridge, positionMs)
+        }
         return true
     }
 
-    // The route ignores player volume, so only the gain applied inside an audio tap reaches the listener.
-    private fun crossfadeBridgeGains(prepared: PreparedPlayback): Pair<Float, Float> =
-        (if (audioTapInstalled) normalizationBoostGain(_currentPlaybackResource.value) else 1f) to
-            (if (needsBridgeAudioTap(prepared)) normalizationBoostGain(prepared.resource) else 1f)
+    // CarPlay ignores player volume, so only the gain applied inside an audio tap reaches the listener there. AirPlay
+    // applies it, and the next song's attenuation covers the whole bridge, so the tail is mixed relative to it.
+    private fun crossfadeBridgeGains(prepared: PreparedPlayback): Pair<Float, Float> {
+        val outgoing = normalizationGain(_currentPlaybackResource.value)
+        val incoming = normalizationGain(prepared.resource)
+        val outgoingTapGain = if (audioTapInstalled) outgoing.coerceAtLeast(1f) else 1f
+        val incomingTapGain = if (airPlayRoute || needsBridgeAudioTap(prepared)) incoming.coerceAtLeast(1f) else 1f
+        val tailVolume = if (airPlayRoute) outgoing.coerceAtMost(1f) / incoming.coerceAtMost(1f) else 1f
+        return outgoingTapGain * tailVolume to incomingTapGain
+    }
 
     private fun needsBridgeAudioTap(prepared: PreparedPlayback): Boolean =
         canUseIosAudioProcessingTap(prepared.resource, prepared.resource.url) && needsAudioTap(prepared.resource)
@@ -2275,21 +2338,23 @@ class MusicPlayer internal constructor(
                     plannedCrossfadeSwitchMs(bridge.durationMs, 0L, bridge.prepared.song, bridge.prepared.queueIndex)?.also {
                         created.forwardPlaybackEndTime = crossfadeSwitchTime(it)
                     }
-                if (needsBridgeAudioTap(bridge.prepared)) {
+                if (needsBridgeAudioTap(bridge.prepared) || bridge.audioTapGain.value != 1f) {
+                    // AVQueuePlayer can process the mixed tail before the item change reaches the main thread.
+                    // Apply AirPlay attenuation before the tap limits samples, without changing the prepared player.
                     bridge.audioTapAttempted = true
                     installIosAudioProcessingTap(
                         scope,
                         asset,
                         created,
-                        bridge.prepared.audioTapGain,
+                        bridge.audioTapGain,
                         playbackPitch,
-                        bridge.prepared.pitchAvailability,
+                        bridge.pitchAvailability,
                     ) { installed ->
                         scope.launch(Dispatchers.Main.immediate) {
                             if (crossfadeBridge !== bridge) return@launch
                             bridge.audioTapInstalled = installed
-                            if (!installed && bridge.incomingGain != 1f) {
-                                // The tail was mixed for the gain of a tap that is missing, so it would play too quietly.
+                            if (!installed && bridge.audioTapGain.value != 1f) {
+                                // The queued item must apply its gain before the native handoff.
                                 failCrossfadeBridge(bridge, "tap")
                             } else {
                                 bridge.itemReady = true
@@ -2316,7 +2381,7 @@ class MusicPlayer internal constructor(
         bridge.observation = IosKeyValueObservation(queuePlayer, listOf("currentItem"), scope) { val _ = completeCrossfadeBridge() }
         PlaybackEventLog.info(
             PlaybackEventKind.PLAYER,
-            "CarPlay crossfade queued",
+            "Single-player crossfade queued",
             videoId = bridge.prepared.resource.videoId,
             details =
                 mapOf(
@@ -2354,7 +2419,7 @@ class MusicPlayer internal constructor(
         releaseCrossfadeBridge(bridge)
         PlaybackEventLog.warn(
             PlaybackEventKind.PLAYER,
-            "CarPlay crossfade unavailable",
+            "Single-player crossfade unavailable",
             videoId = bridge.prepared.resource.videoId,
             details = mapOf("reason" to reason),
         )
@@ -2405,7 +2470,7 @@ class MusicPlayer internal constructor(
         song: SongItem? = _currentSong.value,
         queueIndex: Int = queue.currentIndex.value,
     ): Long? {
-        if (!carAudioRoute || durationMs <= 0L || stopAfterSongFade || isListenTogetherActive()) return null
+        if (!singlePlayerRoute || durationMs <= 0L || stopAfterSongFade || isListenTogetherActive()) return null
         val next = queue.songs.value.getOrNull(queueIndex + 1)
         val fadeMs =
             playbackCrossfadeDurationMs(
@@ -2565,7 +2630,7 @@ class MusicPlayer internal constructor(
                 BridgeOverlap(
                     switchMs = bridge.switchMs,
                     endMs = bridge.fadeMs,
-                    tapGain = bridge.incomingGain,
+                    mixedGain = bridge.audioTapGain.value,
                     outgoing = outgoingInstance,
                     incoming = incomingInstance,
                     reporter = outgoingReporter.takeIf { incomingInstance != null },
@@ -2582,8 +2647,8 @@ class MusicPlayer internal constructor(
         audioProcessingReady = bridge != null || prepared.audioProcessingReady
         audioTapInstalled = bridge?.audioTapInstalled ?: prepared.audioTapInstalled
         audioTapAttempted = bridge?.audioTapAttempted ?: prepared.audioTapAttempted
-        audioTapGain = prepared.audioTapGain
-        activePitchAvailability.value = prepared.pitchAvailability
+        audioTapGain = bridge?.audioTapGain ?: prepared.audioTapGain
+        activePitchAvailability.value = bridge?.pitchAvailability ?: prepared.pitchAvailability
         preparedPlayback = null
         crossfadeStartMs = null
         crossfadeEndMs = null

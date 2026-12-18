@@ -26,6 +26,7 @@ import platform.AVFoundation.AVPlayerItemFailedToPlayToEndTimeNotification
 import platform.AVFoundation.AVPlayerItemStatusFailed
 import platform.AVFoundation.AVPlayerItemStatusReadyToPlay
 import platform.AVFoundation.AVURLAsset
+import platform.AVFoundation.allowsExternalPlayback
 import platform.AVFoundation.currentItem
 import platform.AVFoundation.pause
 import platform.AVFoundation.play
@@ -52,7 +53,11 @@ private class IosWrappedAudioPlayer(
     initialVolume: Float,
 ) : WrappedAudioPlayer {
     private val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
-    private val player = AVPlayer().apply { volume = initialVolume }
+    private val player =
+        AVPlayer().apply {
+            volume = initialVolume
+            allowsExternalPlayback = false
+        }
     private var observation: IosKeyValueObservation? = null
     private val itemObservers = mutableListOf<NSObjectProtocol>()
     private val sessionObservers = mutableListOf<NSObjectProtocol>()
