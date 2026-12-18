@@ -594,6 +594,7 @@ fun MetrolistApp(
         val updateScope = rememberCoroutineScope()
         val appUpdateState by AppUpdateManager.state.collectAsState()
         val hasPendingUpdate =
+            BuildConfig.UPDATER_ENABLED &&
             when (val state = appUpdateState) {
                 is AppUpdateState.Available,
                 is AppUpdateState.Downloading,
@@ -606,6 +607,7 @@ fun MetrolistApp(
             }
 
         LaunchedEffect(Unit) {
+            if (!BuildConfig.UPDATER_ENABLED) return@LaunchedEffect
             if (!App.claimStartupUpdateCheck()) return@LaunchedEffect
             val previousVersion = Settings.shared.lastRunAppVersion
             val wasUpdated = previousVersion.isNotBlank() && previousVersion != BuildConfig.VERSION_NAME
@@ -651,6 +653,7 @@ fun MetrolistApp(
         }
 
         LaunchedEffect(Unit) {
+            if (!BuildConfig.UPDATER_ENABLED) return@LaunchedEffect
             // Recreating the activity cancels a pending automatic install; resume it instead of waiting for the next check.
             val pending =
                 when (val state = AppUpdateManager.state.value) {
@@ -850,7 +853,7 @@ fun MetrolistApp(
         val immersiveContent = remember { mutableStateOf(false) }
         val shouldRenderMiniPlayer = shouldShowMiniPlayer && !shouldHideMiniPlayerForIme
 
-        val topLevelScreens = remember { setOf(Screen.Home, Screen.Library, Screen.EasterEgg) }
+        val topLevelScreens = remember { setOf(Screen.Search, Screen.Library) }
         val shouldShowTopBar =
             navigationState.topLevelRoute in topLevelScreens && currentRoute in topLevelScreens
 
@@ -1545,8 +1548,8 @@ fun MetrolistApp(
                                                                     stringResource(Res.string.filter_library)
                                                                 }
 
-                                                                Screen.EasterEgg -> {
-                                                                    stringResource(Res.string.mysterious_fourth_tab)
+                                                                Screen.Search -> {
+                                                                    stringResource(Res.string.search)
                                                                 }
 
                                                                 else -> {
@@ -1632,7 +1635,9 @@ fun MetrolistApp(
                                                             )
                                                         }
                                                     }
-                                                    if (Settings.shared.listenTogetherEnabled && Screen.ListenTogether !in railScreens) {
+                                                    if (displayedTopBarRoute != Screen.Search &&
+                                                        Settings.shared.listenTogetherEnabled && Screen.ListenTogether !in railScreens
+                                                    ) {
                                                         TopBarIconButton(
                                                             floating = useFloatingTopBar,
                                                             onClick = { navigator.navigate(Screen.ListenTogether) },
@@ -2565,22 +2570,8 @@ fun Intent.widgetTargetDestination(): IncomingDestination? {
 fun String.sanitizeRoomCode(): String = filter { it.isLetterOrDigit() }.uppercase().take(8)
 
 fun resolveAndPersistStartupScreen(): Screen {
-    val default =
-        when {
-            Settings.shared.defaultOpenTab == "MYSTERIOUS" -> {
-                Screen.EasterEgg
-            }
-
-            else -> {
-                when (defaultOpenTabRoot(Settings.shared.defaultOpenTab)) {
-                    "SEARCH" -> Screen.Search
-                    "LIBRARY" -> Screen.Library
-                    else -> Screen.Home
-                }
-            }
-        }
     Settings.shared.isExpanded = false
-    return default
+    return Screen.Search
 }
 
 fun NavKey.isVisibleNavigationScreen(): Boolean =
