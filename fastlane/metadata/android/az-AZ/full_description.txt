@@ -1,16 +1,23 @@
-- YouTube Music-də mahnıları dərhal başladın və fasiləsiz dinləyin
-- YouTube Music hesabınıza daxil olun və ya tətbiqdən daxil olmadan istifadə edin
-- Material 3 Expressive dizaynı
-- Discord Rich Presence dəstəyi və dinlədiyiniz mahnıların Last.fm və ListenBrainz-də avtomatik qeydə alınması
-- Reklamsız
-- İnternetdə başqaları ilə eyni anda musiqi dinləyin
-- Musiqini Google Cast və F-Cast cihazlarına, SONOS dinamiklərinə və ya DLNA vasitəsilə ötürün
-- Ən azı 30 başqa tətbiqdən və 6 fərqli xidmətdən ehtiyat nüsxələri və pleylistləri idxal edin
-- Shazam ilə mahnıları tanıyın
-- Tətbiqin öz xidməti ilə mahnı sözlərini tez tapın, tərcümələrini və latın qrafikası ilə yazılışını oxuyun
-- İnterfeys 15-dən çox dilə tərcümə olunub
-- Videoları oynadın
-- Məzmunu süzgəcdən keçirmək üçün geniş seçimlər
-- Apple Music, Spotify və YouTube Music-dən Canvas videoları
-- Pleyer, miniatürlər, minipleyer və fon üçün müxtəlif üslublar seçin
-- ... və daha çox!
+Android üçün Material 3 YouTube Music klienti
+
+Xüsusiyyətlər:
+
+- YT Music-dən istənilən mahnını və ya videonu oxudun
+- Arxa fonda oxutma
+- Fərdiləşdirilmiş sürətli seçimlər
+- Kitabxana idarəetməsi
+- Oflayn oxutma üçün mahnıları yükləyin və keşləyin
+- Mahnıları, albomları, sənətçiləri, videoları və pleylistləri axtarın
+- Canlı sözlər
+- YouTube Music hesabına giriş dəstəyi
+- Mahnıların, sənətçilərin, albomların və pleylistlərin hesabınızdan və hesabınıza sinxronlaşdırılması
+- Səssizliyi atlayın
+- Pleylistləri idxal edin
+- Səs normallaşdırması
+- Temp/tonu tənzimləyin
+- Yerli pleylist idarəetməsi
+- Mahnıları pleylistdə və ya növbədə yenidən sıralayın
+- Açıq - Tünd - qara - Dinamik mövzu
+- Yuxu taymeri
+- Material 3
+- və s.
