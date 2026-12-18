@@ -1,5 +1,7 @@
 package com.metrolist.shared.api
 
+import com.metrolist.shared.api.YouTubeResponseParser.isLibraryFeedbackProcessed
+import com.metrolist.shared.api.YouTubeResponseParser.songLibraryFeedbackToken
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_LIVE
 import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_OMV
@@ -16,6 +18,46 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class YouTubeItemParserTest {
+    @Test
+    fun libraryFeedbackUsesTheRequestedTrackAndSkipsListenAgainPins() {
+        val response =
+            renderer(
+                """{"contents":[
+                  {"playlistPanelVideoRenderer":{"videoId":"other","menu":{"menuRenderer":{"items":[
+                    {"toggleMenuServiceItemRenderer":{
+                      "defaultIcon":{"iconType":"BOOKMARK_BORDER"},
+                      "defaultServiceEndpoint":{"feedbackEndpoint":{"feedbackToken":"other-add"}}
+                    }}
+                  ]}}}},
+                  {"playlistPanelVideoWrapperRenderer":{"primaryRenderer":{"playlistPanelVideoRenderer":{
+                    "videoId":"track","menu":{"menuRenderer":{"items":[
+                      {"toggleMenuServiceItemRenderer":{
+                        "defaultIcon":{"iconType":"KEEP"},
+                        "defaultServiceEndpoint":{"feedbackEndpoint":{"feedbackToken":"pin"}}
+                      }},
+                      {"toggleMenuServiceItemRenderer":{
+                        "defaultIcon":{"iconType":"BOOKMARK"},
+                        "defaultServiceEndpoint":{"feedbackEndpoint":{"feedbackToken":"remove"}},
+                        "toggledServiceEndpoint":{"feedbackEndpoint":{"feedbackToken":"add"}}
+                      }}
+                    ]}}
+                  }}}}
+                ]}""",
+            )
+
+        assertEquals("add", response.songLibraryFeedbackToken("track", saved = true))
+        assertEquals("remove", response.songLibraryFeedbackToken("track", saved = false))
+        assertEquals("other-add", response.songLibraryFeedbackToken("other", saved = true))
+        assertNull(response.songLibraryFeedbackToken("other", saved = false))
+    }
+
+    @Test
+    fun libraryFeedbackRequiresConfirmation() {
+        assertTrue(renderer("""{"feedbackResponses":[{"isProcessed":true}]}""").isLibraryFeedbackProcessed())
+        assertFalse(renderer("""{"feedbackResponses":[{"isProcessed":false}]}""").isLibraryFeedbackProcessed())
+        assertFalse(renderer("""{"feedbackResponses":[]}""").isLibraryFeedbackProcessed())
+    }
+
     @Test
     fun albumNavigationTakesPriorityOverTheThumbnailPlayAction() {
         val item =
