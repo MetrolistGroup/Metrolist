@@ -266,10 +266,18 @@ object ArtistState {
         artistName: String,
         catalogTitles: List<String> = emptyList(),
     ) {
+        val catalogKey =
+            catalogTitles
+                .map { it.trim().lowercase() }
+                .filter(String::isNotBlank)
+                .distinct()
+                .sorted()
+                .joinToString("\u0000")
         val requestKey =
             listOf(
                 artistId,
                 artistName,
+                catalogKey,
                 Settings.shared.enableAppleMusicArtistImages,
                 Settings.shared.enableAppleMusicArtistVideos,
                 Settings.shared.appleMusicArtistVideoResolution,

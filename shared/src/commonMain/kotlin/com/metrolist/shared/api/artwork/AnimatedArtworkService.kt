@@ -386,7 +386,6 @@ class AnimatedArtworkService internal constructor(
                 .filter(String::isNotBlank)
                 .distinct()
                 .sorted()
-                .take(8)
         val catalogKey = if (normalizedCatalog.isEmpty()) "" else normalizedCatalog.joinToString("\u0000").hashCode().toString()
         val cacheKey =
             "v7|$country|$language|${normalizeArtistProfileName(artist)}|$catalogKey|$includeImage|$includeVideo|${videoResolution.name}"
@@ -915,6 +914,7 @@ class AnimatedArtworkService internal constructor(
                             candidateIds = matches.mapTo(mutableSetOf()) { it.artistId },
                             catalogTitles = catalogTitles,
                             country = country,
+                            propagateFailures = propagateFailures,
                         )
                     if (disambiguated != null) return disambiguated
                 }
@@ -940,6 +940,7 @@ class AnimatedArtworkService internal constructor(
         candidateIds: Set<Long>,
         catalogTitles: List<String>,
         country: String,
+        propagateFailures: Boolean = false,
     ): Long? {
         val targetTitles = catalogTitles.map(::normalizeTitleText).filter(String::isNotBlank).toSet()
         if (targetTitles.isEmpty() || candidateIds.isEmpty()) return null
@@ -955,7 +956,11 @@ class AnimatedArtworkService internal constructor(
                     }.readTextLimited(MAX_JSON_RESPONSE_BYTES)
             }
         val body = response.body
-        if (!response.status.isSuccess() || body.isNullOrBlank()) return null
+        if (!response.status.isSuccess() || body.isNullOrBlank()) {
+            YtLogger.w(TAG, "Artist catalog lookup skipped: status=${response.status}, emptyBody=${body.isNullOrBlank()}")
+            if (propagateFailures) throw ArtistArtworkFetchException("Artist catalog lookup unavailable")
+            return null
+        }
         val parsed = json.decodeFromString<AniTunesSearchResponse>(body)
         val matchedTitlesByArtist = mutableMapOf<Long, MutableSet<String>>()
         for (result in parsed.results) {
