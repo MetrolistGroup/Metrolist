@@ -3254,7 +3254,7 @@ object PlayerState {
                     songs = songs,
                     index = startIndex ?: index,
                     finite = list != null,
-                    enabled = shuffleModeEnabled,
+                    enabled = shuffleModeEnabled ?: (Settings.shared.persistentShuffleAcrossQueues && shuffleEnabled),
                     preserveHistory = false,
                 ),
                 expectedQueue = queue.snapshots.value,
