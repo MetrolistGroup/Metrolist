@@ -104,7 +104,6 @@ import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
@@ -423,21 +422,12 @@ fun LyricsView(
         }
 
     val hasMultipleSingers =
-        remember(lineAlignments, agents, lyrics, Settings.shared.respectAgentPositioning) {
+        remember(agents, lyrics, Settings.shared.respectAgentPositioning) {
             Settings.shared.respectAgentPositioning &&
-                (
-                    lineAlignments.values.distinct().size > 1 ||
-                        agents.size > 1 ||
-                        lyrics.mapNotNull { it.agent }.distinct().size > 1
-                )
+                (agents.size > 1 || lyrics.mapNotNull { it.agent }.distinct().size > 1)
         }
 
-    val providerTextAlign =
-        when (Settings.shared.lyricsTextPosition.uppercase()) {
-            "LEFT" -> TextAlign.Start
-            "RIGHT" -> TextAlign.End
-            else -> TextAlign.Center
-        }
+    val providerTextAlign = LyricsUtils.textAlignment(Settings.shared.lyricsTextPosition)
 
     val syncSnapshotState =
         remember(
@@ -1555,7 +1545,7 @@ fun LyricsView(
                                                             isInteractive = isInteractive,
                                                             isSelected = selectedIndices.contains(idx),
                                                             isSelectionMode = isSelectionMode,
-                                                            alignment = lineAlignments[idx] ?: TextAlign.Start,
+                                                            alignment = lineAlignments[idx] ?: providerTextAlign,
                                                             hasMultipleSingers = hasMultipleSingers,
                                                             textSizeMultiplier = textSizeMultiplier,
                                                             textColor = textColor,

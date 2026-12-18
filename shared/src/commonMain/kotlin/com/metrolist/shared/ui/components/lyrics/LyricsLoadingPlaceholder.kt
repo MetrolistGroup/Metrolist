@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,6 +47,8 @@ internal fun LyricsLoadingPlaceholder(
     val label = stringResource(Res.string.loading)
     val alignment =
         when (textAlign) {
+            TextAlign.Left -> AbsoluteAlignment.Left
+            TextAlign.Right -> AbsoluteAlignment.Right
             TextAlign.Start -> Alignment.Start
             TextAlign.End -> Alignment.End
             else -> Alignment.CenterHorizontally
