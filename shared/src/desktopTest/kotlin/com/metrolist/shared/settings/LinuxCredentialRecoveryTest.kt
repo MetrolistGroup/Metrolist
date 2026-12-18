@@ -833,7 +833,54 @@ class LinuxCredentialRecoveryTest {
                     assertTrue(resolveDelegatedSessionSafely { listOf(personal, brand) })
                     assertFalse(isDelegatedSessionLookupPending())
                     SongLikeState.syncPendingVotes(voteRepo)
+                    assertEquals(0, voteRequests)
+                    voteTube.replaceSession("SAPISID=pending-vote", null, "personal-user", "0", true)
+                    SongLikeState.syncPendingVotes(voteRepo)
                     assertEquals(1, voteRequests)
+
+                    val saved = remoteSong1.copy(libraryRemoveToken = "saved")
+                    val unchanged = remoteSong2.copy(libraryRemoveToken = "unchanged")
+                    SongLikeState.replaceLikesFromRemote(listOf(saved, unchanged, remoteSong3))
+                    assertTrue(SongLikeState.addLike(localSong))
+                    authManager.clearAllCredentials {}.getOrThrow()
+                    SongLikeState.refreshFromSettings()
+                    assertEquals(setOf(saved.id, unchanged.id, localSong.id), SongLikeState.likedSongIds.value)
+                    assertTrue(SongLikeState.removeLike(saved.id))
+                    assertTrue(SongLikeState.addLike(remoteSong3))
+                    SongLikeState.syncPendingVotes(voteRepo)
+                    assertEquals(1, voteRequests)
+
+                    authManager.saveCredentials("SAPISID=returning", "", "", accountInfo, "0")
+                    assertTrue(resolveDelegatedSessionSafely { listOf(personal, brand) })
+                    voteTube.replaceSession("SAPISID=returning", null, "personal-user", "0", true)
+                    SongLikeState.syncPendingVotes(voteRepo)
+                    assertEquals(3, voteRequests)
+                    assertEquals(
+                        mapOf(saved.id to "INDIFFERENT", remoteSong3.id to "LIKE"),
+                        Json.decodeFromString<Map<String, String>>(Settings.shared.pendingSongVotesJson),
+                    )
+                    assertEquals(setOf(unchanged.id, remoteSong3.id, localSong.id), SongLikeState.likedSongIds.value)
+
+                    authManager.clearAllCredentials {}.getOrThrow()
+                    val finishImport = SongLikeState.captureLikeImporter()
+                    assertTrue(SongLikeState.removeLike(unchanged.id))
+                    assertTrue(SongLikeState.addLike(saved))
+                    assertTrue(
+                        authManager.validateAndSaveCredentials(
+                            cookie = "SAPISID=other",
+                            visitorData = "",
+                            dataSyncId = "",
+                            authUser = "0",
+                            fetchAccountInfo = { accountInfo },
+                            fetchAccounts = { listOf(unselectedPersonal, selectedBrand) },
+                        ),
+                    )
+                    finishImport(listOf(remoteSong3))
+                    voteTube.replaceSession("SAPISID=other", null, "brand-page", "0", true, "brand-page")
+                    SongLikeState.syncPendingVotes(voteRepo)
+                    assertEquals(3, voteRequests)
+                    assertEquals(setOf(localSong.id), SongLikeState.likedSongIds.value)
+                    assertEquals("{}", Settings.shared.pendingSongVotesJson)
                 } finally {
                     voteClient.close()
                 }

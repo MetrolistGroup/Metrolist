@@ -2147,15 +2147,27 @@ class YouTubeRepository(
         }
     }
 
-    suspend fun likeVideo(videoId: String): Boolean =
-        runSongVote { session -> innerTube.likeVideo(YouTubeClient.WEB_REMIX, videoId, session) }
+    internal fun songVoteSession(): InnerTube.SessionSnapshot = innerTube.sessionSnapshot()
+
+    internal suspend fun sendSongVote(
+        videoId: String,
+        vote: SongVote,
+        requestSession: InnerTube.SessionSnapshot,
+    ): Boolean =
+        runSongVote(requestSession) { session ->
+            when (vote) {
+                SongVote.LIKE -> innerTube.likeVideo(YouTubeClient.WEB_REMIX, videoId, session)
+                SongVote.DISLIKE -> innerTube.dislikeVideo(YouTubeClient.WEB_REMIX, videoId, session)
+                SongVote.INDIFFERENT -> innerTube.unlikeVideo(YouTubeClient.WEB_REMIX, videoId, session)
+            }
+        }
 
     internal suspend fun likeVideos(
         videoIds: List<String>,
+        requestSession: InnerTube.SessionSnapshot?,
         onLiked: suspend (String) -> Unit = {},
     ): SongVoteBatchResult {
-        val requestSession = innerTube.sessionSnapshot()
-        if (!innerTube.hasSapCookieAuth(requestSession)) {
+        if (requestSession == null || !innerTube.hasSapCookieAuth(requestSession)) {
             return SongVoteBatchResult(
                 authenticated = false,
                 succeededIds = emptyList(),
@@ -2165,13 +2177,7 @@ class YouTubeRepository(
         videoIds.forEach { videoId ->
             val success =
                 try {
-                    runSongVote(requestSession) { session ->
-                        innerTube.likeVideo(
-                            YouTubeClient.WEB_REMIX,
-                            videoId,
-                            session,
-                        )
-                    }
+                    sendSongVote(videoId, SongVote.LIKE, requestSession)
                 } catch (error: CancellationException) {
                     throw error
                 } catch (_: Exception) {
@@ -2184,12 +2190,6 @@ class YouTubeRepository(
         }
         return SongVoteBatchResult(authenticated = true, succeededIds = succeeded)
     }
-
-    suspend fun dislikeVideo(videoId: String): Boolean =
-        runSongVote { session -> innerTube.dislikeVideo(YouTubeClient.WEB_REMIX, videoId, session) }
-
-    suspend fun unlikeVideo(videoId: String): Boolean =
-        runSongVote { session -> innerTube.unlikeVideo(YouTubeClient.WEB_REMIX, videoId, session) }
 
     suspend fun deleteUploadedSong(entityId: String): Boolean =
         try {

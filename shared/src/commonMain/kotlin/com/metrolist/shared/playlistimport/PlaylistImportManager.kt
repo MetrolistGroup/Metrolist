@@ -24,7 +24,6 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.artworkExplicitness
 import com.metrolist.shared.model.isVideoType
 import com.metrolist.shared.playlist.PlaylistChanges
-import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongLikeState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
@@ -246,11 +245,10 @@ class PlaylistImportManager(
                         isLocal = true,
                     )
                 resumablePlaylist = playlist
-                SongLikeState.activateCurrentAccount()
-                val account = Settings.shared.likedSongsOrderAccount
+                val account = SongLikeState.activateCurrentAccount()
+                val voteSession = SongLikeState.voteSession(repository, account)
                 return SongLikeState.withImportVoteSync {
-                    SongLikeState.activateCurrentAccount()
-                    if (Settings.shared.likedSongsOrderAccount != account) throw CancellationException("YouTube account changed")
+                    if (SongLikeState.activateCurrentAccount() != account) throw CancellationException("YouTube account changed")
                     val songsToLike = importSongs.filterNot { SongLikeState.isLiked(it.id) }
 
                     val persistedLikes = mutableListOf<SongItem>()
@@ -272,10 +270,9 @@ class PlaylistImportManager(
                         }
                         val remoteSongs = songsToLike.filterNot(SongItem::isLocal)
                         val remoteById = remoteSongs.associateBy(SongItem::id)
-                        SongLikeState.activateCurrentAccount()
-                        if (Settings.shared.likedSongsOrderAccount != account) throw CancellationException("YouTube account changed")
+                        if (SongLikeState.activateCurrentAccount() != account) throw CancellationException("YouTube account changed")
                         val voteResult =
-                            repository.likeVideos(remoteSongs.map(SongItem::id)) { id ->
+                            repository.likeVideos(remoteSongs.map(SongItem::id), voteSession) { id ->
                                 remoteById[id]?.let { persistLikedSong(it) }
                             }
                         if (!voteResult.authenticated) remoteSongs.forEach { persistLikedSong(it) }

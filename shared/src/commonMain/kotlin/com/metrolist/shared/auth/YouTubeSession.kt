@@ -73,6 +73,8 @@ internal fun invalidateYouTubeSessionIfCurrent(
 private fun clearStoredYouTubeSession() {
     YtLogger
         .w("YouTubeSession", "Clearing stored YouTube session data from Settings")
+    // A user can sign out before the first likes refresh has recorded the account.
+    val _ = runCatching { SongLikeState.activateCurrentAccount() }
     val _ = runCatching { Settings.shared.lastHomePageJson = "" }
     Settings.shared.applyStringBatch(
         mapOf(
