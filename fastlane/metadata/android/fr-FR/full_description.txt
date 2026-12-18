@@ -1,16 +1,21 @@
-- Lancez vos morceaux sur YouTube Music en un instant et écoutez-les sans interruption
-- Connectez-vous à YouTube Music ou utilisez l'application sans vous connecter
-- Interface Material 3 Expressive
-- Discord Rich Presence et scrobbling via Last.fm et ListenBrainz
-- Sans publicité
-- Écoutez de la musique à plusieurs en ligne et en temps réel
-- Diffusez votre musique sur des appareils Google Cast et F-Cast, sur des enceintes SONOS ou via DLNA
-- Importez des sauvegardes et des playlists depuis au moins 30 autres clients et 6 services différents
-- Identifiez les morceaux avec Shazam
-- Trouvez rapidement les paroles grâce au service intégré à l'application et consultez leur traduction ou leur transcription en alphabet latin
-- Interface traduite dans plus de 15 langues
-- Regardez des vidéos
-- Choisissez parmi de nombreuses options de filtrage du contenu
-- Vidéos Canvas d'Apple Music, de Spotify et de YouTube Music
-- Choisissez le style du lecteur, des vignettes, du mini-lecteur et de l'arrière-plan
+Client YouTube Music Material 3 pour Android
+
+Fonctionnalités :
+
+- Lecture YouTube Music ultra-rapide et sans interruption
+- Prise en charge de la connexion à YouTube Music (les utilisateurs non connectés peuvent aussi profiter pleinement de l'application)
+- Design **Material 3 Expressive**
+- **Discord Rich Presence**, Scrobbling via **Last.fm et Listenbrainz**
+- **Sans publicité**, pour toujours
+- Écoute en groupe (Listen Together) avec d'autres personnes en ligne et en temps réel
+- Diffusion vers **Google Cast**, F-Cast, des appareils SONOS et via DLNA
+- Importation de sauvegardes/playlists depuis plus de 29 autres clients et 6 services différents
+- Reconnaissance musicale via **Shazam**
+- Fournisseur de paroles personnalisées rapide, prise en charge des traductions de paroles et de la romanisation
+- Traductions dans plus de 15 langues
+- Prise en charge de la **lecture vidéo**
+- Filtrage de contenu étendu
+- **Canvas (visuels animés) provenant d'Apple Music**, Spotify et YouTube Music
+- Plusieurs types de lecteurs, de vignettes, de mini-lecteurs et d'arrière-plans au choix
+- Prise en charge des polices personnalisées et des icônes d'application
 - ... et bien plus encore !

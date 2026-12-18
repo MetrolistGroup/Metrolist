@@ -1996,7 +1996,7 @@
     <string name="bottom_sheet_pane_title">Riquadro inferiore</string>
     <string name="lyrics_provider_lrcred_description">Database di testi con sincronizzazione riga per riga e parola per parola con indicatori temporali o sincronizzazione automatica</string>
     <string name="foreign_import_title">Importa da un'altra app</string>
-    <string name="foreign_import_desc">Unisci i brani piaciuti, le playlist e la cronologia di ArchiveTune, VIVI Music, InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic, Prism e altre app compatibili. Importa la cronologia di ascolto da BitChord e dai backup Replay compatibili in formato JSON.</string>
+    <string name="foreign_import_desc">Importa i brani piaciuti, le playlist e la cronologia d'ascolto da un backup di InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic o Prism. La libreria attuale viene mantenuta.</string>
     <string name="foreign_import_success">Importati %1$d brani, %2$d Mi piace, %3$d playlist e %4$d riproduzioni</string>
     <string name="foreign_import_unsupported">Il file non è un backup di un'app musicale supportata</string>
     <string name="foreign_import_failed">Importazione non riuscita: %1$s</string>
@@ -2282,7 +2282,7 @@
         <item quantity="other">Importa playlist</item>
     </plurals>
     <plurals name="import_playlists_notice">
-        <item quantity="one">Importazione di %1$s da %2$d playlist. L'importazione continuerà in background e ti notificherà quando finisce.</item>
+        <item quantity="one">Importazione di %1$s da una playlist. L'importazione continuerà in background e ti notificherà quando finisce.</item>
         <item quantity="many">Importazione di %1$s da %2$d playlist. L'importazione continuerà in background e ti notificherà quando finisce.</item>
         <item quantity="other">Importazione di %1$s da %2$d playlist. L'importazione continuerà in background e ti notificherà quando finisce.</item>
     </plurals>
@@ -2893,24 +2893,6 @@
     <string name="artist_metadata_pair">%1$s • %2$s</string>
     <string name="pin_miniplayer_on_hyprland">Mantieni visibile il mini lettore in tutti gli spazi di lavoro</string>
     <string name="pin_miniplayer_on_hyprland_description">Fissa la finestra mobile su Hyprland alla prossima apertura del mini lettore</string>
-    <string name="sleep_timer_end_of_playlist">Fine della playlist</string>
-    <string name="sleep_timer_finish_song">Termina il brano in corso</string>
-    <string name="sleep_timer_finish_song_description">Continua la riproduzione fino alla fine dell'ultimo brano</string>
-    <string name="sleep_timer_fade">Dissolvenza in uscita</string>
-    <string name="sleep_timer_fade_description">Abbassa il volume durante l'ultimo minuto</string>
-    <string name="sleep_timer_end_of_playlist_description">Timer di spegnimento: fine della playlist</string>
-    <string name="stopping_at_end_of_playlist">La riproduzione si interromperà alla fine della playlist</string>
-    <string name="login_webview2_unavailable">Su questo computer Microsoft Edge WebView2 è assente o bloccato, quindi non è possibile aprire la finestra di accesso. Scegli invece Accesso con token.</string>
-    <string name="display_settings">Schermo</string>
-    <string name="refresh_rate_title">Frequenza di aggiornamento preferita</string>
-    <string name="refresh_rate_description">L'app richiede questa frequenza per la propria finestra. Android può usare una frequenza diversa in base alle frequenze supportate dallo schermo, al risparmio energetico, ai limiti termici o alle impostazioni di sistema.</string>
-    <string name="refresh_rate_system">Predefinita di sistema</string>
-    <string name="refresh_rate_maximum">Massima disponibile</string>
-    <string name="refresh_rate_90">90 Hz</string>
-    <string name="refresh_rate_120">120 Hz</string>
-    <string name="refresh_rate_144">144 Hz</string>
-    <string name="refresh_rate_165">165 Hz</string>
-    <string name="refresh_rate_185">185 Hz</string>
     <string name="skip_all">Salta tutto</string>
     <string name="copy_error">Copia errore</string>
     <string name="playlist_save_stopped">Aggiunta a %1$s interrotta. Riprova per completare.</string>
@@ -2918,10 +2900,10 @@
     <string name="playlist_save_failed">Impossibile aggiungere a %1$s</string>
     <string name="playlist_save_pending">Salvato in %1$s. Verrà sincronizzato quando sei online.</string>
     <string name="playlist_save_skipped">Duplicati saltati in %1$s</string>
-    <string name="app_icon_neural_aero">Aero neurale</string>
-    <string name="app_icon_neural_synth">Sintesi neurale</string>
-    <string name="app_icon_rainbow_aurora">Aurora arcobaleno</string>
-    <string name="app_icon_rainbow_spectrum">Spettro arcobaleno</string>
+    <string name="app_icon_neural_aero">Neural Aero</string>
+    <string name="app_icon_neural_synth">Neural Synth</string>
+    <string name="app_icon_rainbow_aurora">Rainbow Aurora</string>
+    <string name="app_icon_rainbow_spectrum">Rainbow Spectrum</string>
     <string name="edit_history_entry">Modifica voce della cronologia</string>
     <string name="remove_from_history">Rimuovi dalla cronologia</string>
     <string name="artist_list_separator">,</string>

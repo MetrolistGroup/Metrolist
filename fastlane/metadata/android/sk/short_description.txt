@@ -1,1 +1,1 @@
-Multiplatformový klient pre YouTube Music v štýle Material Design
+Materiál 3 YouTube Music klient pre Android

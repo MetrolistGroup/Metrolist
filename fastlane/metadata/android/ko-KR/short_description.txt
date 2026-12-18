@@ -1,1 +1,1 @@
-Material Design을 적용한 멀티플랫폼 YouTube Music 클라이언트
+머티리얼 3 안드로이드 유튜브 뮤직 클라이언트

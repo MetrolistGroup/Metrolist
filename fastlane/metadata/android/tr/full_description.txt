@@ -1,16 +1,21 @@
-- YouTube Music'teki şarkıları anında çalmaya başlayın ve kesintisiz dinleyin
-- YouTube Music'te oturum açın veya uygulamayı oturum açmadan kullanın
-- Material 3 Expressive tasarımı
-- Discord Rich Presence desteği ve dinlediğiniz şarkıların Last.fm ile ListenBrainz'e otomatik olarak kaydedilmesi
-- Reklam yok
-- Çevrimiçi olarak başkalarıyla aynı anda müzik dinleyin
-- Müziği Google Cast ve F-Cast cihazlarına, SONOS hoparlörlere veya DLNA üzerinden aktarın
-- En az 30 başka istemciden ve 6 farklı hizmetten yedekleri ve çalma listelerini içe aktarın
-- Shazam ile şarkıları tanıyın
-- Uygulamanın kendi hizmetiyle şarkı sözlerini hızla bulun, çevirilerini ve Latin harfleriyle yazılışlarını görün
-- 15'ten fazla dile çevrilmiş arayüz
-- Video oynatın
-- İçerikleri filtrelemek için çok sayıda seçenek
-- Apple Music, Spotify ve YouTube Music'ten Canvas videoları
-- Oynatıcı, küçük resim, mini oynatıcı ve arka plan için farklı görünümler arasından seçim yapın
+Android için Material 3 tasarımlı YouTube Music istemcisi
+
+**Özellikler:**
+
+- Son derece hızlı ve kesintisiz YouTube Music oynatma
+- YouTube Music oturum açma desteği. Oturum açmayan kullanıcılar da uygulamanın tüm özelliklerinden yararlanabilir.
+- **Material 3 Expressive** tasarım
+- **Discord Rich Presence**, **Last.fm ve ListenBrainz** üzerinden dinleme geçmişi paylaşımı
+- Kesinlikle **reklam yok**
+- Diğer kişilerle çevrimiçi olarak gerçek zamanlı birlikte müzik dinleme
+- **Google Cast**, F-Cast, SONOS cihazlarına ve DLNA üzerinden yayın yapma
+- 29'dan fazla farklı istemciden ve 6 farklı hizmetten yedekleri ve çalma listelerini içe aktarma
+- **Shazam** üzerinden müzik tanıma
+- Hızlı ve özelleştirilebilir şarkı sözü sağlayıcısı, şarkı sözü çevirileri ve Latin harfli okunuş desteği
+- 15'ten fazla dilde çeviri desteği
+- **Video oynatma** desteği
+- Gelişmiş içerik filtreleme
+- Apple Music, Spotify ve YouTube Music **Canvas** desteği
+- Farklı oynatıcı, küçük resim, mini oynatıcı ve arka plan türleri arasından seçim yapma
+- Özel yazı tipi ve uygulama simgesi desteği
 - ... ve çok daha fazlası!
