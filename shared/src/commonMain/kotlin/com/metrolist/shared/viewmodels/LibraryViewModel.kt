@@ -94,7 +94,7 @@ internal enum class LocalLibraryCollection(
     val tables: Set<String>,
 ) {
     PLAYLISTS(setOf("playlist", "playlist_song_map", "song", "album", "song_album_map", "cached_audio")),
-    SONGS(setOf("song", "artist", "song_artist_map", "album", "song_album_map", "format", "playlist", "playlist_song_map")),
+    SONGS(setOf("song", "artist", "song_artist_map", "album", "song_album_map", "format", "playlist", "playlist_song_map", "cached_audio")),
     EPISODES(setOf("song", "artist", "song_artist_map", "album", "song_album_map", "format")),
     ARTISTS(setOf("artist", "song_artist_map", "song")),
     ALBUMS(setOf("album", "album_artist_map", "artist", "song", "song_album_map", "playlist", "playlist_song_map", "cached_audio")),
@@ -1057,7 +1057,7 @@ class LibraryViewModel(
                     )
                 }
                 val downloads =
-                    (downloadedSongIds?.first()?.let { dao.getSongsByIds(it.toList()) } ?: dao.downloadedSongsByCreateDateAsc().first())
+                    (downloadedSongIds?.first()?.let { dao.getSongsByIds(it.toList()) } ?: dao.storedDownloadSongs())
                         .filterNot { it.song.isEpisode }
                 localDownloadedSongs =
                     downloads.map { it.toLibrarySongItem() }.withDownloadsPlayable(downloads.mapTo(mutableSetOf(), Song::id))
