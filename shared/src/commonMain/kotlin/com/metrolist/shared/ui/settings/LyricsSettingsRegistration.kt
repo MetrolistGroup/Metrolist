@@ -27,6 +27,7 @@ import com.metrolist.shared.api.lyrics.AiProviderPresets
 import com.metrolist.shared.generated.resources.*
 import com.metrolist.shared.repository.LyricsRepository
 import com.metrolist.shared.settings.LyricsTextSizeRange
+import com.metrolist.shared.settings.LyricsVerticalAlignment
 import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.lyrics.LyricsOffsetEditor
@@ -47,6 +48,16 @@ internal fun SettingsUiRegistryBuilder.registerLyricsSettings(host: SharedSettin
             SettingsChoice("CENTER", stringResource(Res.string.lyrics_text_position_center)),
             SettingsChoice("RIGHT", stringResource(Res.string.lyrics_text_position_right)),
         )
+    val verticalAlignmentChoices =
+        LyricsVerticalAlignment.entries.map { alignment ->
+            val label =
+                when (alignment) {
+                    LyricsVerticalAlignment.TOP -> Res.string.lyrics_vertical_alignment_top
+                    LyricsVerticalAlignment.CENTER -> Res.string.lyrics_text_position_center
+                    LyricsVerticalAlignment.BOTTOM -> Res.string.lyrics_vertical_alignment_bottom
+                }
+            SettingsChoice(alignment.name, stringResource(label))
+        }
     val lyricsAnimationChoices =
         listOf(
             SettingsChoice("Apple", stringResource(Res.string.apple_music_style)),
@@ -77,6 +88,13 @@ internal fun SettingsUiRegistryBuilder.registerLyricsSettings(host: SharedSettin
                 choices = lyricsPositionChoices,
                 selectedChoiceId = settings.activeLyricsTextPosition.uppercase(),
             ) { settings.activeLyricsTextPosition = it }
+            choice(
+                id = "lyricsVerticalAlignment",
+                title = stringResource(Res.string.lyrics_vertical_alignment),
+                valueLabel = verticalAlignmentChoices.first { it.id == settings.lyricsVerticalAlignment.name }.label,
+                choices = verticalAlignmentChoices,
+                selectedChoiceId = settings.lyricsVerticalAlignment.name,
+            ) { settings.lyricsVerticalAlignment = LyricsVerticalAlignment.valueOf(it) }
             switch(
                 id = "respectAgentPositioning",
                 title = stringResource(Res.string.lyrics_respect_agent_positioning),

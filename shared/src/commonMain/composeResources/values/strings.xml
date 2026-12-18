@@ -1283,6 +1283,9 @@
     <!-- Translators: Label for alignment in the lyrics. -->
     <string name="active_lyrics_alignment">Active lyric line alignment</string>
     <string name="lyrics_alignment">Lyrics alignment</string>
+    <string name="lyrics_vertical_alignment">Vertical lyrics alignment</string>
+    <string name="lyrics_vertical_alignment_top">Top</string>
+    <string name="lyrics_vertical_alignment_bottom">Bottom</string>
     <!-- Translators: Label for behavior in the lyrics. -->
     <string name="lyrics_behavior">Lyrics behavior</string>
     <!-- Translators: Label for source preference in the lyrics. -->

@@ -47,6 +47,12 @@ enum class AppLayout {
     DYNAMIC,
 }
 
+enum class LyricsVerticalAlignment {
+    TOP,
+    CENTER,
+    BOTTOM,
+}
+
 enum class SliderStyle {
     DEFAULT,
     WAVY,

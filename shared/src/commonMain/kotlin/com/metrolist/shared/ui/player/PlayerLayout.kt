@@ -153,6 +153,7 @@ import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.playback.PlaybackSeekSource
 import com.metrolist.shared.playback.SleepTimerState
 import com.metrolist.shared.repository.isLocalLyricsProvider
+import com.metrolist.shared.settings.LyricsVerticalAlignment
 import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.PlayerType
 import com.metrolist.shared.settings.Settings
@@ -1006,6 +1007,7 @@ internal fun LandscapePlayerContent(
     val hapticManager = rememberMetrolistHaptics()
     val platform = LocalPlayerPlatform.current
     val lyricsExpanded = canExpandLyrics && uiState.isLyricsVisible && uiState.isLyricsExpanded
+    val moveLyricsFullscreenButton = !overlayControls && Settings.shared.lyricsVerticalAlignment == LyricsVerticalAlignment.TOP
     val controlsVisible = !uiState.isLyricsExpanded || !Settings.shared.lyricsHideStatusBarInFullscreen
     val playerConnection = LocalPlayerSession.current
     val artworkSeekStepMs = Settings.shared.seekDurationSeconds * 1000L
@@ -1368,6 +1370,16 @@ internal fun LandscapePlayerContent(
             )
         }
 
+        if (lyricsExpanded && moveLyricsFullscreenButton) {
+            Box(Modifier.align(Alignment.BottomEnd).padding(end = horizontalPadding, bottom = verticalPadding).zIndex(1f)) {
+                LyricsHeaderButton(
+                    icon = MetrolistIcons.Default.FullscreenExit,
+                    contentDescription = stringResource(Res.string.collapse),
+                    onClick = { viewModel.setLyricsExpanded(false) },
+                )
+            }
+        }
+
         Row(
             modifier =
                 Modifier
@@ -1387,7 +1399,7 @@ internal fun LandscapePlayerContent(
                 val tvArtworkSize = minOf(LandscapePlayerArtworkSize, maxHeight, maxWidth)
                 Column(modifier = Modifier.fillMaxSize()) {
                     // Overlay layouts keep the fullscreen toggle beside the title or on the cover.
-                    if (canExpandLyrics && uiState.isLyricsVisible && !overlayControls) {
+                    if (canExpandLyrics && uiState.isLyricsVisible && !overlayControls && !moveLyricsFullscreenButton) {
                         FilledIconButton(
                             onClick = {
                                 hapticManager.perform(HapticEvent.PRESS)
@@ -1698,7 +1710,7 @@ internal fun LandscapePlayerContent(
                                         collapseDescription = stringResource(Res.string.collapse),
                                         moreDescription = stringResource(Res.string.more_options),
                                         moreLyricsDescription = stringResource(Res.string.more_lyrics_options),
-                                        onToggleLyricsExpanded = {},
+                                        onToggleLyricsExpanded = { viewModel.setLyricsExpanded(true) },
                                         onShowLyricsMenu = {
                                             hapticManager.perform(HapticEvent.PRESS)
                                             onShowLyricsMenu()
@@ -1713,12 +1725,12 @@ internal fun LandscapePlayerContent(
                                         },
                                         buttonColor = playerInactiveControlContainerColor(),
                                         onButtonColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                        showExpandButton = false,
+                                        showExpandButton = canExpandLyrics && moveLyricsFullscreenButton,
                                     )
                                 } else if (uiState.isLyricsVisible) {
                                     // Like portrait, lyrics controls replace like/share so the title keeps its width.
                                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        if (canExpandLyrics && overlayControls) {
+                                        if (canExpandLyrics && (overlayControls || moveLyricsFullscreenButton)) {
                                             LyricsHeaderButton(
                                                 icon = MetrolistIcons.Default.Fullscreen,
                                                 contentDescription = stringResource(Res.string.expand),

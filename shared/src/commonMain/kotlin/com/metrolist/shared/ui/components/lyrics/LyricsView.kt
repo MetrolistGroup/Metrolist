@@ -124,6 +124,7 @@ import com.metrolist.shared.model.LyricsEntry
 import com.metrolist.shared.model.LyricsTranslationProgress
 import com.metrolist.shared.model.MlxMeta
 import com.metrolist.shared.playback.PlaybackSeekSource
+import com.metrolist.shared.settings.LyricsVerticalAlignment
 import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.zoomedLyricsTextSize
@@ -664,9 +665,16 @@ fun LyricsView(
                 .focusable(enabled = isSelectionMode),
     ) {
         val viewportHeightPx = constraints.maxHeight.toFloat()
+        val density = LocalDensity.current
+        val settings = Settings.shared
+        val verticalAlignment = if (isLrcSynced) settings.lyricsVerticalAlignment else LyricsVerticalAlignment.CENTER
+        val spacedLyricLineHeight = (settings.lyricsTextSize * textSizeMultiplier * settings.lyricsLineSpacing).sp
+        val rowVerticalInsets = if (compactLines) 4.dp else 24.dp
+        val edgeInset = with(density) { (spacedLyricLineHeight.toDp() + itemGap + rowVerticalInsets).coerceAtMost(maxHeight / 3) }
         val fadeTop = if (compactLines) minOf(24.dp, maxHeight / 10) else minOf(LYRICS_FADE_TOP_DP, maxHeight / 4)
         val fadeBottom = if (compactLines) minOf(32.dp, maxHeight / 10) else minOf(LYRICS_FADE_BOTTOM_DP, maxHeight / 4)
-        val density = LocalDensity.current
+        val topFade = if (verticalAlignment == LyricsVerticalAlignment.TOP) minOf(fadeTop, edgeInset) else fadeTop
+        val bottomFade = if (verticalAlignment == LyricsVerticalAlignment.BOTTOM) minOf(fadeBottom, edgeInset) else fadeBottom
         val activeLineGroupHeightPx by remember(lazyListState, scrollTargetState, lyricsItemIndex) {
             derivedStateOf(structuralEqualityPolicy()) {
                 val target = scrollTargetState.value
@@ -683,24 +691,37 @@ fun LyricsView(
                 }
             }
         }
-        val anchorY = viewportHeightPx * LYRICS_ANCHOR_RATIO
+        val edgeInsetPx = with(density) { edgeInset.toPx() }
+        val anchorY =
+            when (verticalAlignment) {
+                LyricsVerticalAlignment.TOP -> edgeInsetPx
+                LyricsVerticalAlignment.CENTER -> viewportHeightPx * LYRICS_ANCHOR_RATIO
+                LyricsVerticalAlignment.BOTTOM -> viewportHeightPx - edgeInsetPx
+            }
         val activeLineHalfHeightPx = activeLineGroupHeightPx / 2f
+        val activeCenterY =
+            when (verticalAlignment) {
+                LyricsVerticalAlignment.TOP -> anchorY + activeLineHalfHeightPx
+                LyricsVerticalAlignment.CENTER -> anchorY
+                LyricsVerticalAlignment.BOTTOM -> anchorY - activeLineHalfHeightPx
+            }
+        val centerFraction = (activeCenterY / viewportHeightPx.coerceAtLeast(1f)).coerceIn(0f, 1f)
         val topBlurEndPx =
             if (activeLineGroupHeightPx > 0) {
-                anchorY - activeLineHalfHeightPx
+                activeCenterY - activeLineHalfHeightPx
             } else {
                 with(density) { fadeTop.toPx() }
             }
         val bottomBlurStartPx =
             if (activeLineGroupHeightPx > 0) {
-                anchorY + activeLineHalfHeightPx
+                activeCenterY + activeLineHalfHeightPx
             } else {
                 viewportHeightPx - with(density) { fadeBottom.toPx() }
             }
         val targetBlurTopEndFraction =
-            (topBlurEndPx / viewportHeightPx.coerceAtLeast(1f)).coerceIn(0f, 0.5f)
+            (topBlurEndPx / viewportHeightPx.coerceAtLeast(1f)).coerceIn(0f, centerFraction)
         val targetBlurBottomStartFraction =
-            (bottomBlurStartPx / viewportHeightPx.coerceAtLeast(1f)).coerceIn(0.5f, 1f)
+            (bottomBlurStartPx / viewportHeightPx.coerceAtLeast(1f)).coerceIn(centerFraction, 1f)
         val progressiveBlurEnabled =
             supportsNativeBlur() &&
                 isVisible &&
@@ -749,6 +770,7 @@ fun LyricsView(
             isWordByWord,
             lyricsPositionState,
             scrollTargetState,
+            verticalAlignment,
         ) {
             if (!isVisible) return@LaunchedEffect
             var lastTargetIndex = -1
@@ -815,17 +837,20 @@ fun LyricsView(
                 val runBottom = bottom - latestGapPx
                 val fits =
                     runCount > 0 && runCount == runEnd - runStart + 1 && runBottom - top <= latestViewportHeightPx
-                val center =
-                    if (fits) {
-                        (top + runBottom) / 2
-                    } else if (newestIndex != Int.MIN_VALUE) {
-                        newestEffTop + (newestEffSize - latestGapPx) / 2
-                    } else if (hasTarget) {
-                        targetEffTop + (targetEffSize - latestGapPx) / 2
-                    } else {
-                        return null
+                val (blockTop, blockBottom) =
+                    when {
+                        fits -> top to runBottom
+                        newestIndex != Int.MIN_VALUE -> newestEffTop to (newestEffTop + newestEffSize - latestGapPx)
+                        hasTarget -> targetEffTop to (targetEffTop + targetEffSize - latestGapPx)
+                        else -> return null
                     }
-                return center - (lazyListState.layoutInfo.viewportStartOffset + latestKeepAliveZonePx + latestAnchorPx)
+                val blockAnchor =
+                    when (verticalAlignment) {
+                        LyricsVerticalAlignment.TOP -> blockTop
+                        LyricsVerticalAlignment.CENTER -> blockTop + (blockBottom - blockTop) / 2
+                        LyricsVerticalAlignment.BOTTOM -> blockBottom
+                    }
+                return blockAnchor - (lazyListState.layoutInfo.viewportStartOffset + latestKeepAliveZonePx + latestAnchorPx)
             }
 
             launch {
@@ -1182,8 +1207,8 @@ fun LyricsView(
                                 .fillMaxSize()
                                 .expressiveEntrance()
                                 .fadingEdge(
-                                    top = fadeTop,
-                                    bottom = fadeBottom,
+                                    top = topFade,
+                                    bottom = bottomFade,
                                     blendMode = if (isPlusLighter) BlendMode.Plus else BlendMode.SrcOver,
                                 ).artworkVerticalProgressiveBlur(
                                     topStartFraction = { 0f },
