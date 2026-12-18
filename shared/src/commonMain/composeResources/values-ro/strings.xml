@@ -320,18 +320,18 @@
     <string name="song_artwork_colors_description">Înlocuiește culorile aplicației cu cele din coperta de album atunci când sunt disponibile</string>
     <string name="theme_palette_style">Stilul paletei</string>
     <string name="theme_palette_tonal_spot">Pată tonală</string>
-    <string name="theme_palette_vibrant">Vibrant</string>
+    <string name="theme_palette_vibrant">Vibrantă</string>
     <string name="theme_palette_rainbow">Curcubeu</string>
     <string name="theme_palette_fruit_salad">Salată de fructe</string>
-    <string name="theme_palette_monochrome">Monocrom</string>
-    <string name="theme_palette_neutral">Neutru</string>
+    <string name="theme_palette_monochrome">Monocromă</string>
+    <string name="theme_palette_neutral">Neutră</string>
     <string name="app_icon_original">Originală</string>
     <string name="app_icon_static">Statică</string>
     <string name="app_font_choose">Alege fișierul fontului</string>
     <string name="app_font_picker_desc">Selectează un fișier TTF sau OTF. Metrolist îl va copia în stocarea privată a aplicației.</string>
     <string name="app_font_system">Prestabilit de sistem</string>
     <string name="app_font_applied">Se folosește %1$s</string>
-    <string name="app_font_invalid">Nu s-a putut folosi acest font. Alege un fișier TTF sau OTF valid, mai mic de 20 MB.</string>
+    <string name="app_font_invalid">Nu s-a putut folosi acel font. Alege un fișier TTF sau OTF valid mai mic de 20 MB.</string>
     <string name="app_font_downloads">Descărcare rapidă fonturi</string>
     <string name="app_font_checking">Se verifică fontul instalat…</string>
     <string name="app_font_reset">Resetează fontul</string>
@@ -526,7 +526,7 @@
     <string name="hide_short_songs">Ascunde melodiile scurte</string>
     <string name="hide_short_songs_desc">Ascunde previzualizările, audio de pe Shorts și alte piese mai scurte decât durata stabilită</string>
     <string name="minimum_song_duration">Durata minimă a melodiilor</string>
-    <string name="minimum_song_duration_desc">Ascunde melodiile mai scurte de %1$d s</string>
+    <string name="minimum_song_duration_desc">Ascunde melodiile mai scurte de %1$d  (de) secunde</string>
     <string name="block_ai_slop_artists">Ascunde muzica generată de AI</string>
     <string name="block_ai_slop_artists_desc">Verifică melodiile vizibile cu YouTube Music și ascunde-le pe cele etichetate ca fiind generate de AI. Ascunde și artiștii din lista Override92/AiSList. Lista CC BY-NC 4.0 se actualizează zilnic și funcționează offline.</string>
     <string name="listen_together_entry_subtitle">Ascultă muzică cu prietenii în timp real.</string>
@@ -1300,7 +1300,7 @@
     <string name="settings_artist_icon_source">Sursa pentru pictograma artistului</string>
     <string name="settings_artist_banner_source">Sursa pentru bannerul artistului</string>
     <string name="settings_artist_source_custom">Personalizată</string>
-    <string name="settings_seconds_value">%1$d s</string>
+    <string name="settings_seconds_value">%1$d secunde</string>
     <string name="settings_playback_speed_locked_listen_together">Viteza de redare este fixă în timpul folosirii funcției Ascultați împreună</string>
     <string name="settings_diagnostic_logging">Jurnale pentru diagnosticare</string>
     <string name="settings_diagnostic_logging_description">Salvează informațiile de diagnosticare ale aplicației în fișierul local de jurnal</string>
@@ -1945,7 +1945,7 @@
     <string name="ai_model_same_as_translation">Același ca modelul de traducere</string>
     <string name="ai_model_search">Caută modele</string>
     <string name="ai_model_custom_id">Folosește ID personalizat al modelului</string>
-    <string name="ai_model_price">%1$s la intrare / %2$s la ieșire pentru un milion de tokeni</string>
+    <string name="ai_model_price">%1$s la intrare / %2$s la ieșire pentru 1M de tokeni</string>
     <string name="ai_model_free">Gratuit</string>
     <string name="ai_model_speed">~%1$s tokeni/s</string>
     <string name="ai_model_load_failed">Nu s-au putut încărca modelele</string>
@@ -2908,9 +2908,9 @@
     <string name="sleep_timer_fade_description">Redu treptat volumul în ultimul minut</string>
     <string name="sleep_timer_end_of_playlist_description">Temporizator de somn: sfârșitul playlistului</string>
     <string name="stopping_at_end_of_playlist">Se oprește la sfârșitul playlistului</string>
-    <string name="clearing_search_history_progress">Se șterge istoricul căutărilor… Cereri de eliminare trimise către YouTube Music: %1$d</string>
-    <string name="discord_activity_sharing_hint">Dacă ceilalți nu-ți pot vedea muzica, verifică opțiunea „Partajează-mi activitatea” din setările Discord ale acestui cont.</string>
-    <string name="lyrics_provider_limusic_description">Versuri oferite de comunitate, sincronizate cu videoclipul YouTube respectiv</string>
+    <string name="clearing_search_history_progress">Se șterge istoricul căutărilor… %1$d (de) cereri trimise către YouTube Music pentru eliminare</string>
+    <string name="discord_activity_sharing_hint">Dacă ceilalți nu-ți pot vedea muzica, verifică opțiunea „Partajează-mi activitatea” din setările acestui cont de Discord.</string>
+    <string name="lyrics_provider_limusic_description">Versuri oferite de comunitate sincronizate cu videoclipul YouTube respectiv</string>
     <string name="android_auto_show_tracks">Afișează piesele</string>
     <string name="refresh_rate_title">Rata de reîmprospătare preferată</string>
     <string name="refresh_rate_description">Solicită această rată pentru fereastra aplicației. Android poate folosi o rată diferită în funcție de ratele acceptate de ecran, de economisirea bateriei, de limitele termice sau de setările sistemului.</string>
@@ -2934,7 +2934,7 @@
     <string name="metro_easter_egg_enabled">🚇 Bine ai venit la metrou! Atenție la spațiul dintre tren și peron.</string>
     <string name="metro_easter_egg_disabled">Modul metrou a fost dezactivat</string>
     <string name="metro_easter_egg_title">Mod metrou</string>
-    <string name="metro_easter_egg_description">Mergi cu trenul MP14 de-a lungul barei de progres a redării. Ilustrația trenului a fost realizată de @ipsumhh (x.com/ipsumhh).</string>
+    <string name="metro_easter_egg_description">Mergi cu trenul MP14 de-a lungul barei de progres a redării. Ilustrația trenului realizată de @ipsumhh (x.com/ipsumhh).</string>
     <string name="login_webview2_unavailable">Fereastra de autentificare nu se poate deschide deoarece Microsoft Edge WebView2 lipsește sau este blocat pe acest computer. Alege „Autentificare cu token” pentru a te conecta.</string>
     <string name="skip_all">Omite tot</string>
     <string name="copy_error">Eroare la copiere</string>
@@ -2947,7 +2947,7 @@
     <string name="app_icon_rainbow_spectrum">Spectru curcubeu</string>
     <string name="app_icon_neural_aero">Aero neural</string>
     <string name="app_icon_neural_synth">Sintetizator neural</string>
-    <string name="edit_history_entry">Editează elementul din istoric</string>
+    <string name="edit_history_entry">Editează intrarea din istoric</string>
     <string name="remove_from_history">Elimină din istoric</string>
     <string name="backup_share_title">Distribuie backupul</string>
     <string name="backup_share_desc">Creează un backup și trimite-l direct la o altă aplicație</string>
@@ -2963,7 +2963,7 @@
     <string name="remote_api_mcp_summary">Furnizează și Model Context Protocol pentru asistențiiAI. Folosește aceiași clienți și aceleași permisiuni ca API-ul.</string>
     <string name="remote_api_allow_network">Permite alte dispozitive</string>
     <string name="remote_api_allow_network_summary">Clienții trimit tokenuri de acces necriptate prin HTTP. Oricine poate citi traficul poate folosi tokenul. Activează această opțiune numai într-o rețea de încredere sau prin VPN.</string>
-    <string name="remote_api_port">Portul</string>
+    <string name="remote_api_port">Port</string>
     <string name="remote_api_port_hint">de la %1$d până la %2$d</string>
     <string name="remote_api_address">Adresa API</string>
     <string name="remote_api_mcp_address">Adresa MCP</string>
@@ -2973,7 +2973,7 @@
     <string name="remote_api_add_client_summary">Creează un token de acces pentru un script sau un asistent</string>
     <string name="remote_api_client_name_hint">Numele clientului</string>
     <string name="remote_api_new_token">Token pentru %1$s</string>
-    <string name="remote_api_new_token_summary">%1$s\nCopiază-l acum. Nu va mai fi afișat.</string>
+    <string name="remote_api_new_token_summary">%1$s\nCopiază-l acum. Nu va mai fi afișat din nou.</string>
     <string name="remote_api_new_token_done">Gata</string>
     <string name="remote_api_client_last_used">Utilizat ultima dată pe %1$s</string>
     <string name="remote_api_client_never_used">Niciodată utilizat</string>
@@ -2987,4 +2987,15 @@
     <string name="artist_list_separator">,</string>
     <string name="auto_download_playlist_additions">Păstrează playlisturile descărcate</string>
     <string name="auto_download_playlist_additions_desc">Descarcă automat melodiile noi și pe cele care lipsesc din playlisturile pe care le-ai descărcat.</string>
+    <string name="app_icon_palestine">Palestina</string>
+    <string name="app_icon_plus">Plus</string>
+    <string name="app_icon_pink_sass">Roz îndrăzneț</string>
+    <string name="app_icon_midnight_blue">Albastru de miezul nopții</string>
+    <string name="app_icon_electric_lime">Lime electric</string>
+    <string name="app_icon_ember">Tăciune</string>
+    <string name="app_icon_deep_teal">Turcoaz intens</string>
+    <string name="app_icon_lavender">Lavandă</string>
+    <string name="app_icon_grape">Strugure</string>
+    <string name="mark_as_played">Marchează ca redat</string>
+    <string name="mark_as_unplayed">Marchează ca neredat</string>
 </resources>
