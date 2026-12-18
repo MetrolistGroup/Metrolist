@@ -114,6 +114,7 @@ import com.metrolist.shared.generated.resources.previous
 import com.metrolist.shared.generated.resources.share
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.settings.PlayerBackgroundStyle
+import com.metrolist.shared.settings.PlayerType
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.haptics.HapticEvent
@@ -425,7 +426,7 @@ fun PlayerPrimaryControls(
             targetValue =
                 when {
                     isPlayPausePressed -> 8.dp
-                    useRoundedRect -> 16.dp
+                    useRoundedRect && Settings.shared.playerType == PlayerType.MODERN -> 16.dp
                     isCompact -> if (isPlaying) 14.dp else 28.dp
                     else -> if (isPlaying) 20.dp else 48.dp
                 },
