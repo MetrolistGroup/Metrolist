@@ -66,7 +66,6 @@ internal fun PlayerProgressSlider(
     isCasting: Boolean,
     songId: String? = null,
     showTimers: Boolean = true,
-    progressColor: Color? = null,
     timerTextStyle: TextStyle = MaterialTheme.typography.labelMedium,
     isLive: Boolean = false,
 ) {
@@ -216,7 +215,7 @@ internal fun PlayerProgressSlider(
             animate = active,
             colors =
                 if (isLive) {
-                    val activeColor = progressColor ?: MaterialTheme.colorScheme.primary
+                    val activeColor = MaterialTheme.colorScheme.primary
                     val inactiveColor = activeColor.copy(alpha = 0.24f)
                     SliderDefaults.colors(
                         thumbColor = activeColor,
@@ -227,7 +226,7 @@ internal fun PlayerProgressSlider(
                         disabledInactiveTrackColor = inactiveColor,
                     )
                 } else {
-                    val activeColor = progressColor ?: MaterialTheme.colorScheme.primary
+                    val activeColor = MaterialTheme.colorScheme.primary
                     val inactive = activeColor.copy(alpha = activeColor.alpha * (77f / 255f))
                     SliderDefaults.colors(
                         thumbColor = activeColor,
