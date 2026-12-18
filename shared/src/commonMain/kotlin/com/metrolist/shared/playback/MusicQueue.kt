@@ -137,7 +137,7 @@ class MusicQueue {
         } else {
             val wasShuffled = isShuffled && persistentShuffle
             setQueue(playableSongs, playableIndex)
-            if (wasShuffled && songs.isNotEmpty()) toggleShuffle(legacyShuffle = legacyShuffle)
+            if (wasShuffled && songs.isNotEmpty()) toggleShuffle(preserveHistory = false, legacyShuffle = legacyShuffle)
         }
     }
 
