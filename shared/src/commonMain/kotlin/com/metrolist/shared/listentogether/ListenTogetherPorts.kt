@@ -46,11 +46,15 @@ interface ListenTogetherPlayback {
 
     fun playbackInstanceId(): Long? = null
 
-    /** Returns the track selected after filtering. Readiness is reported separately. */
+    /**
+     * Return the track selected after filtering. Readiness is reported separately.
+     * Report any selection reserved by this load so the caller can distinguish it from a newer local choice.
+     */
     suspend fun playQueueFromRemote(
         songs: List<SongItem>,
         startIndex: Int = 0,
         title: String? = null,
+        onSelection: (Long) -> Unit = {},
     ): String?
 
     fun setQueueTitleFromRemote(title: String?)

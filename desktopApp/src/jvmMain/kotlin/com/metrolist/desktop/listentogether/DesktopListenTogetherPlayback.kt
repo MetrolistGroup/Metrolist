@@ -69,7 +69,7 @@ class DesktopListenTogetherPlayback : ListenTogetherPlayback {
 
     override fun playbackSpeed(): Float = PlayerState.player.playbackSpeed()
 
-    override val playbackSelectionGeneration: Long get() = PlayerState.playbackReplacementGeneration
+    override val playbackSelectionGeneration: Long get() = PlayerState.playbackTransitionGeneration
 
     override fun playbackInstanceId(): Long? = PlayerState.player.currentPlaybackInstanceId.takeIf { it != 0L }
 
@@ -81,22 +81,28 @@ class DesktopListenTogetherPlayback : ListenTogetherPlayback {
         songs: List<SongItem>,
         startIndex: Int,
         title: String?,
+        onSelection: (Long) -> Unit,
     ): String? {
         val song = songs.getOrNull(startIndex) ?: return null
-        readiness.value = PlaybackReadiness.BUFFERING
-        readiness.value =
-            if (PlayerState.playTrackInternalSuspend(song, songs, startIndex = startIndex, startPaused = true)) {
-                PlaybackReadiness.READY
-            } else {
-                PlaybackReadiness.FAILED
-            }
-        if (readiness.value == PlaybackReadiness.READY) {
-            PlayerState.setQueueTitleFromSync(title)
-            DesktopDeviceConnect.manager.remote.localStateChanged(trackChanged = true)
-            return PlayerState.player.currentSong.value
-                ?.id
-        }
-        return null
+        var selection = playbackSelectionGeneration
+        val prepared =
+            PlayerState.playTrackInternalSuspend(
+                song,
+                songs,
+                startIndex = startIndex,
+                startPaused = true,
+                onSelection = {
+                    selection = it
+                    onSelection(it)
+                },
+                shouldCommit = { selection == playbackSelectionGeneration },
+            )
+        if (selection != playbackSelectionGeneration) return null
+        readiness.value = if (prepared) PlaybackReadiness.READY else PlaybackReadiness.FAILED
+        if (!prepared) return null
+        PlayerState.setQueueTitleFromSync(title)
+        DesktopDeviceConnect.manager.remote.localStateChanged(trackChanged = true)
+        return currentSong.value?.id
     }
 
     override fun setQueueTitleFromRemote(title: String?) = PlayerState.setQueueTitleFromSync(title)

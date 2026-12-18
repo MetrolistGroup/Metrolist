@@ -450,6 +450,46 @@ class ListenTogetherManagerLifecycleTest {
     }
 
     @Test
+    fun newHostSelectionWinsWhenPreviousPreparationFails() =
+        withPromotedHost { manager, playback, server ->
+            val preparing = CompletableDeferred<Unit>()
+            val finish = CompletableDeferred<String?>()
+            playback.prepare = {
+                preparing.complete(Unit)
+                finish.await()
+            }
+            val track = manager.roomState.value!!.currentTrack!!
+            playback.queue.value = listOf(track.toSongItem())
+            manager.retryRoomTrack()
+            withTimeout(5_000) { preparing.await() }
+            playback.playbackSelectionGeneration++
+            playback.currentSong.value = playback.currentSong.value!!.copy(id = "selected")
+            playback.playing.value = true
+            finish.complete(null)
+            val actions = server.awaitPlaybackAction(PlaybackActions.PLAY)
+            assertEquals("selected", actions.last { it.action == PlaybackActions.PLAY }.trackId)
+            assertNull(manager.failedRoomTrack.value)
+        }
+
+    @Test
+    fun promotedHostKeepsQueueUpdatesReceivedDuringPreparation() =
+        withPromotedHost { manager, playback, server ->
+            val track = manager.roomState.value!!.currentTrack!!
+            val next = track.copy(id = "updated-next")
+            playback.queue.value = listOf(track.toSongItem())
+            playback.prepare = {
+                val sync = SyncStatePayload(track, false, 12_000L, 2_000L, listOf(next), revision = 2L)
+                manager.handleBinary(MessageCodec().encode(MessageTypes.SYNC_STATE, sync))
+                playback.currentSong.value = track.toSongItem()
+                playback.readiness.value = PlaybackReadiness.READY
+                track.id
+            }
+            manager.retryRoomTrack()
+            server.awaitPlaybackAction(PlaybackActions.PAUSE)
+            assertEquals(listOf(next.id), playback.queue.value.map { it.id })
+        }
+
+    @Test
     fun pausedHostPublishesAfterRetryWithoutRestartingTheTrack() =
         withPromotedHost { manager, playback, server ->
             val room = manager.roomState.value!!
@@ -1445,6 +1485,7 @@ class ListenTogetherManagerLifecycleTest {
                         songs: List<SongItem>,
                         startIndex: Int,
                         title: String?,
+                        onSelection: (Long) -> Unit,
                     ): String? {
                         val selected = songs.lastOrNull() ?: return null
                         playback.queue.value = listOf(selected)
@@ -2352,6 +2393,7 @@ class ListenTogetherManagerLifecycleTest {
 
     private class FakePlayback : ListenTogetherPlayback {
         override var playbackSelectionGeneration = 0L
+        var prepare: (suspend () -> String?)? = null
         override val connected = MutableStateFlow(false)
         override val currentSong = MutableStateFlow<SongItem?>(null)
         override val playing = MutableStateFlow(false)
@@ -2384,7 +2426,12 @@ class ListenTogetherManagerLifecycleTest {
             songs: List<SongItem>,
             startIndex: Int,
             title: String?,
-        ): String? = songs.getOrNull(startIndex)?.id
+            onSelection: (Long) -> Unit,
+        ): String? {
+            onSelection(++playbackSelectionGeneration)
+            prepare?.let { return it() }
+            return songs.getOrNull(startIndex)?.id
+        }
 
         override fun setQueueTitleFromRemote(title: String?) = Unit
 
