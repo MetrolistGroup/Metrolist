@@ -28,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -164,10 +165,15 @@ internal fun playerContentColor(): Color {
 internal val LocalFullscreenArtworkTextColor = staticCompositionLocalOf<Color?> { null }
 internal val LocalPlayerMetadataPlaced = staticCompositionLocalOf<((LayoutCoordinates) -> Unit)?> { null }
 internal val LocalFullscreenArtworkIsStacked = staticCompositionLocalOf { false }
+internal val LocalUsesFullscreenPlayerArtwork = compositionLocalOf { false }
 
+@Composable
 internal fun usesFullscreenPlayerArtwork(): Boolean =
-    Settings.shared.playerThumbnailStyle == PlayerThumbnailStyle.FULLSCREEN &&
-        !UiState.showLyricsDrawer && !PlayerState.currentArtworkUrl.isNullOrBlank()
+    LocalUsesFullscreenPlayerArtwork.current ||
+        (
+            Settings.shared.playerThumbnailStyle == PlayerThumbnailStyle.FULLSCREEN &&
+                !UiState.showLyricsDrawer && !PlayerState.currentArtworkUrl.isNullOrBlank()
+        )
 
 internal fun playerArtworkRatio(currentTrack: SongItem?): Float =
     if (PlayerState.animatedCoverUrl != null) 1f else (currentTrack?.previewAspectRatio ?: 1f).coerceAtLeast(1f)
@@ -217,6 +223,9 @@ fun PlayerTrackHeader(
     modifier: Modifier = Modifier,
     titleStyle: TextStyle = MaterialTheme.typography.headlineMedium.copy(fontSize = 24.sp, lineHeight = 32.sp),
     artistStyle: TextStyle = MaterialTheme.typography.titleMedium.copy(fontSize = 12.sp, lineHeight = 16.sp),
+    actionHeight: Dp = 40.dp,
+    actionWidth: Dp = 48.dp,
+    actionIconSize: Dp = 20.dp,
     actions: (@Composable () -> Unit)? = null,
 ) {
     val fullscreenTextColor = LocalFullscreenArtworkTextColor.current
@@ -228,6 +237,7 @@ fun PlayerTrackHeader(
     ) {
         Column(
             modifier = Modifier.weight(1f).onGloballyPositioned { onMetadataPlaced?.invoke(it) },
+            verticalArrangement = Arrangement.spacedBy((-2).dp),
         ) {
             Text(
                 currentTrack?.title ?: stringResource(Res.string.not_playing),
@@ -254,7 +264,6 @@ fun PlayerTrackHeader(
                             velocity = 30.dp,
                         ),
             )
-            Spacer(Modifier.height(2.dp))
             PlayerArtistLine(
                 artists = currentTrack?.artists,
                 isExplicit = currentTrack?.isExplicit == true,
@@ -280,9 +289,9 @@ fun PlayerTrackHeader(
                         AppState.copyToClipboard(ShareUrls.song(track.id))
                     }
                 },
-                groupHeight = 40.dp,
-                buttonWidth = 48.dp,
-                iconSize = 20.dp,
+                groupHeight = actionHeight,
+                buttonWidth = actionWidth,
+                iconSize = actionIconSize,
             )
         }
     }
@@ -292,6 +301,9 @@ fun PlayerTrackHeader(
 fun PlayerMoreMenu(
     playerMenu: CursorContextMenuState,
     dialogs: PlayerDialogState,
+    buttonHeight: Dp = 40.dp,
+    buttonWidth: Dp = 48.dp,
+    iconSize: Dp = 20.dp,
     content: (@Composable () -> Unit)? = null,
 ) {
     Box {
@@ -304,17 +316,17 @@ fun PlayerMoreMenu(
                 onCheckedChange = { playerMenu.openAnchored() },
                 leading = true,
                 trailing = true,
-                height = 40.dp,
+                height = buttonHeight,
                 modifier =
                     Modifier
-                        .width(48.dp)
+                        .width(buttonWidth)
                         .semantics { contentDescription = moreDescription }
                         .navigationPopupSource(),
             ) {
                 Icon(
                     MetrolistIcons.Default.MoreVert,
                     contentDescription = null,
-                    modifier = Modifier.size(20.dp),
+                    modifier = Modifier.size(iconSize),
                 )
             }
         }
@@ -409,6 +421,7 @@ fun PlayerSecondaryButtons(
     toggleWindowFullscreen: () -> Unit,
     modifier: Modifier = Modifier,
     sectioned: Boolean = true,
+    touchTarget: Dp = 40.dp,
 ) {
     val castConnection =
         remember {
@@ -422,7 +435,7 @@ fun PlayerSecondaryButtons(
     DesktopPlayerConnectedButtonGroup(
         modifier = modifier,
         sectioned = sectioned && !isClassic,
-        touchTarget = 40.dp,
+        touchTarget = touchTarget,
         onShuffleClick = if (!isListenTogetherGuest) ({ PlayerState.toggleShuffle() }) else null,
         isShuffled = PlayerState.shuffleEnabled,
         onRepeatClick = if (!isListenTogetherGuest && !isClassic) ({ PlayerState.cycleRepeatMode() }) else null,
