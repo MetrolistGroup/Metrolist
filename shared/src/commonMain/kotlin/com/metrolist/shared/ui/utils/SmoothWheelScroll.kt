@@ -3,6 +3,7 @@ package com.metrolist.shared.ui.utils
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.ScrollScope
 import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.runtime.Composable
@@ -29,7 +30,10 @@ import androidx.compose.ui.unit.LayoutDirection
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import kotlin.math.abs
+import kotlin.math.exp
 import kotlin.math.sign
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
 /** Distance in pixels of one wheel notch for [event], or null to leave the event to Foundation. */
 fun interface WheelStep {
@@ -59,6 +63,16 @@ private const val MAX_INITIAL_SLOPE = 1000f
 private const val SLOPE_SAMPLE_STEP = 0.001f
 private const val UNCONSUMED_STOP_PX = 0.5f
 private const val SAME_POSITION_PX = 0.01f
+
+// Kinetic glide after a quick flick of the wheel: notches closer than STREAK_GAP_MS continue the flick, and after
+// MIN_STREAK_NOTCHES of them the scroll keeps moving at the flick's speed and decays like a touchpad fling.
+private const val STREAK_GAP_MS = 120L
+private const val MIN_STREAK_NOTCHES = 3
+private const val MIN_STREAK_SECONDS = 0.05f
+private const val GLIDE_GAIN = 0.6f
+private const val GLIDE_DECAY_SECONDS = 0.3f
+private const val MAX_GLIDE_DP_PER_SECOND = 6000f
+private const val MIN_GLIDE_DP_PER_SECOND = 40f
 
 /**
  * Animates mouse-wheel input on [state] with Chromium's eased, retargeting curve instead of
@@ -181,8 +195,27 @@ private class WheelScrollAnimator(
     private var applied = 0f
     private var easing = CubicBezierEasing(EASE_X1, 0f, EASE_X2, 1f)
 
+    // Kinetic glide state; target stays equal to applied while gliding.
+    private var gliding = false
+    private var glideVelocity = 0f
+    private var lastFrameNanos = 0L
+    private val clock = TimeSource.Monotonic
+    private var lastNotch: TimeMark? = null
+    private var streakStart: TimeMark? = null
+    private var streakNotches = 0
+    private var streakDistance = 0f
+
     fun scrollBy(delta: Float) {
+        trackStreak(delta)
         if (running) {
+            if (gliding && sign(delta) != sign(glideVelocity)) {
+                // An opposite notch stops the glide where it is, then scrolls back from rest.
+                gliding = false
+                glideVelocity = 0f
+                initial = applied
+                target = applied
+                segmentSeconds = 0f
+            }
             retarget(target + delta)
             return
         }
@@ -208,20 +241,74 @@ private class WheelScrollAnimator(
         state.scroll(MutatePriority.UserInput) {
             while (running) {
                 withFrameNanos { now ->
+                    val elapsedSeconds = if (lastFrameNanos == 0L) 0f else (now - lastFrameNanos) / 1_000_000_000f
+                    lastFrameNanos = now
                     frameNanos = now
+                    if (gliding) {
+                        val wanted = glideVelocity * elapsedSeconds
+                        glideVelocity *= exp(-elapsedSeconds / GLIDE_DECAY_SECONDS)
+                        val stuck = applyScroll(wanted)
+                        target = applied
+                        initial = applied
+                        if (stuck || abs(glideVelocity) < MIN_GLIDE_DP_PER_SECOND * density) {
+                            gliding = false
+                            running = false
+                        }
+                        return@withFrameNanos
+                    }
                     if (segmentStartNanos < 0L) segmentStartNanos = now
                     val progress = progressAt(now)
-                    val wanted = valueAt(progress) - applied
-                    val preConsumed = dispatcher.dispatchPreScroll(wanted.toOffset(), NestedScrollSource.UserInput).toAxis()
-                    val consumed = scrollBy(wanted - preConsumed)
-                    val left = wanted - preConsumed - consumed
-                    val postConsumed =
-                        dispatcher.dispatchPostScroll(consumed.toOffset(), left.toOffset(), NestedScrollSource.UserInput).toAxis()
-                    applied += preConsumed + consumed + postConsumed
-                    if (progress >= 1f || abs(left - postConsumed) > UNCONSUMED_STOP_PX) running = false
+                    val stuck = applyScroll(valueAt(progress) - applied)
+                    if (stuck) {
+                        running = false
+                    } else if (progress >= 1f && !startGlide()) {
+                        running = false
+                    }
                 }
             }
+            lastFrameNanos = 0L
+            gliding = false
         }
+    }
+
+    /** Scrolls by [wanted] through nested scrolling; returns true when the content could not move as far as asked. */
+    private fun ScrollScope.applyScroll(wanted: Float): Boolean {
+        val preConsumed = dispatcher.dispatchPreScroll(wanted.toOffset(), NestedScrollSource.UserInput).toAxis()
+        val consumed = scrollBy(wanted - preConsumed)
+        val left = wanted - preConsumed - consumed
+        val postConsumed =
+            dispatcher.dispatchPostScroll(consumed.toOffset(), left.toOffset(), NestedScrollSource.UserInput).toAxis()
+        applied += preConsumed + consumed + postConsumed
+        return abs(left - postConsumed) > UNCONSUMED_STOP_PX
+    }
+
+    private fun trackStreak(delta: Float) {
+        val now = clock.markNow()
+        val continues =
+            lastNotch?.let { it.elapsedNow().inWholeMilliseconds < STREAK_GAP_MS } == true &&
+                sign(delta) == sign(streakDistance)
+        if (continues) {
+            streakNotches++
+            streakDistance += delta
+        } else {
+            streakNotches = 1
+            streakDistance = delta
+            streakStart = now
+        }
+        lastNotch = now
+    }
+
+    /** Continues a quick flick as a decaying glide once its eased segment ends; returns whether it started. */
+    private fun startGlide(): Boolean {
+        val flickOngoing = lastNotch?.let { it.elapsedNow().inWholeMilliseconds < STREAK_GAP_MS } == true
+        if (streakNotches < MIN_STREAK_NOTCHES || !flickOngoing) return false
+        val seconds = (streakStart?.elapsedNow()?.inWholeMicroseconds ?: 0L) / 1_000_000f
+        val speed = streakDistance / seconds.coerceAtLeast(MIN_STREAK_SECONDS) * GLIDE_GAIN
+        val limit = MAX_GLIDE_DP_PER_SECOND * density
+        glideVelocity = speed.coerceIn(-limit, limit)
+        streakNotches = 0
+        gliding = abs(glideVelocity) >= MIN_GLIDE_DP_PER_SECOND * density
+        return gliding
     }
 
     private fun Float.toOffset(): Offset {
@@ -241,11 +328,21 @@ private class WheelScrollAnimator(
     // Keeps the current velocity across notches, as Chromium's UpdateTarget does.
     private fun retarget(newTarget: Float) {
         val started = segmentStartNanos >= 0L
-        val progress = if (started) progressAt(frameNanos) else 0f
-        val current = valueAt(progress)
+        val fromGlide = gliding
+        val progress = if (started && !fromGlide) progressAt(frameNanos) else 0f
+        val current = if (fromGlide) applied else valueAt(progress)
         val sample = progress.coerceAtMost(1f - SLOPE_SAMPLE_STEP)
         val slope = (easing.transform(sample + SLOPE_SAMPLE_STEP) - easing.transform(sample)) / SLOPE_SAMPLE_STEP
-        val velocity = if (segmentSeconds > 0f) slope * (target - initial) / segmentSeconds else 0f
+        val velocity =
+            when {
+                // A notch during a glide takes over from the glide's speed.
+                fromGlide -> glideVelocity
+
+                segmentSeconds > 0f -> slope * (target - initial) / segmentSeconds
+
+                else -> 0f
+            }
+        gliding = false
         val remaining = newTarget - current
         initial = current
         target = newTarget
