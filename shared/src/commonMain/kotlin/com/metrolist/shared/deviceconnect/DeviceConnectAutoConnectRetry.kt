@@ -41,6 +41,12 @@ internal class DeviceConnectAutoConnectRetry {
         attempts.remove(deviceId)
     }
 
+    fun makeDue() {
+        attempts.keys.toList().forEach { id ->
+            attempts[id]?.let { if (!it.inFlight) attempts[id] = it.copy(notBeforeMs = 0) }
+        }
+    }
+
     fun clear() {
         attempts.clear()
     }

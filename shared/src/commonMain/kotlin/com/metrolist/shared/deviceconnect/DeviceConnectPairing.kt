@@ -122,6 +122,7 @@ internal data class DevicePair(
     val anonymous: Boolean,
     val secret: ByteArray,
     val peerDeviceType: DeviceConnectDeviceType = DeviceConnectDeviceType.UNKNOWN,
+    val directAddress: String? = null,
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -136,6 +137,7 @@ internal data class DevicePair(
         if (accountFingerprint != other.accountFingerprint) return false
         if (!secret.contentEquals(other.secret)) return false
         if (peerDeviceType != other.peerDeviceType) return false
+        if (directAddress != other.directAddress) return false
 
         return true
     }
@@ -148,6 +150,7 @@ internal data class DevicePair(
         result = 31 * result + accountFingerprint.hashCode()
         result = 31 * result + secret.contentHashCode()
         result = 31 * result + peerDeviceType.hashCode()
+        result = 31 * result + directAddress.hashCode()
         return result
     }
 }
@@ -168,6 +171,7 @@ private data class StoredDevicePair(
     val secret: String,
     val peerDeviceType: String = DeviceConnectDeviceType.UNKNOWN.wireName,
     val usageCount: Long = 0,
+    val directAddress: String? = null,
 )
 
 internal class DevicePairStore(
@@ -301,6 +305,32 @@ internal class DevicePairStore(
         return changed
     }
 
+    fun rememberDirectAddress(
+        peerDeviceId: String,
+        identity: AccountIdentitySnapshot,
+        secret: ByteArray,
+        address: String,
+    ): Boolean {
+        if (!identity.resolved || parseDeviceConnectEndpoint(address) == null) return false
+        var changed = false
+        val pairs =
+            readForWrite().map { stored ->
+                if (stored.peerDeviceId == peerDeviceId &&
+                    stored.accountFingerprint == identity.fingerprint &&
+                    stored.anonymous == identity.anonymous &&
+                    stored.directAddress != address &&
+                    stored.toDevicePair()?.secret?.contentEquals(secret) == true
+                ) {
+                    changed = true
+                    stored.copy(directAddress = address)
+                } else {
+                    stored
+                }
+            }
+        if (changed) write(pairs)
+        return changed
+    }
+
     fun recordUsage(
         peerDeviceIds: Set<String>,
         identity: AccountIdentitySnapshot,
@@ -371,6 +401,7 @@ private fun StoredDevicePair.toDevicePair(): DevicePair? =
             anonymous = anonymous,
             secret = decodedSecret,
             peerDeviceType = DeviceConnectDeviceType.fromWireName(peerDeviceType),
+            directAddress = directAddress?.takeIf { parseDeviceConnectEndpoint(it) != null },
         )
     }.getOrNull()
 
