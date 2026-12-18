@@ -160,6 +160,9 @@ import kotlin.time.Duration.Companion.milliseconds
 private val miniplayerDefaultSize = DpSize(420.dp, 160.dp)
 private val miniplayerLyricsHeight = 240.dp
 
+// The miniplayer draws its own resize grip. Windows keeps a fixed size in its native frame.
+private val miniplayerResizable = OsUtil.isLinux || OsUtil.isMac
+
 @Composable
 fun MiniplayerWindow() {
     if (!PlayerState.showMiniplayer) return
@@ -182,7 +185,7 @@ fun MiniplayerWindow() {
             else -> miniplayerDefaultSize
         }
     // Keep the native window fixed so tiling window managers still open it as a floating window.
-    val canResize = OsUtil.isLinux && !isFocusMode
+    val canResize = miniplayerResizable && !isFocusMode
     var preferredSize by remember { mutableStateOf<DpSize?>(null) }
     var manuallyResizedWithLyrics by remember(showLyricsOnPlayer) { mutableStateOf(false) }
     var lyricBounds by remember { mutableStateOf<Rect?>(null) }
@@ -382,7 +385,7 @@ private fun StandardMiniplayer(
             val showArtwork = !adaptive || (maxWidth >= 350.dp && maxHeight >= 90.dp)
             val showProgress = !adaptive || maxHeight >= 138.dp
             val showMetadata = !adaptive || (maxWidth >= 350.dp && maxHeight >= 148.dp)
-            val showLyrics = Settings.shared.showLyricsOnPlayer && (!OsUtil.isLinux || maxHeight >= 210.dp)
+            val showLyrics = Settings.shared.showLyricsOnPlayer && (!miniplayerResizable || maxHeight >= 210.dp)
 
             if (!OsUtil.isLinux) {
                 if (Settings.shared.playerBackgroundStyle == PlayerBackgroundStyle.BLURRED_ARTWORK) {
@@ -524,7 +527,7 @@ private fun StandardMiniplayer(
                     }
                 }
 
-                if (showLyrics && !OsUtil.isLinux) {
+                if (showLyrics && !miniplayerResizable) {
                     Box(
                         modifier = Modifier.fillMaxWidth().weight(1f),
                         contentAlignment = Alignment.Center,
@@ -544,7 +547,7 @@ private fun StandardMiniplayer(
                     )
                 }
 
-                if (showLyrics && OsUtil.isLinux) {
+                if (showLyrics && miniplayerResizable) {
                     MiniplayerLyrics(
                         onBoundsChanged = onLyricBoundsChanged,
                         modifier = Modifier.fillMaxWidth().weight(1f),
