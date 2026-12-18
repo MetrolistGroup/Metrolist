@@ -1055,8 +1055,8 @@ private fun ArtistHeader(
                             },
                             modifier =
                                 (if (showLogo) titleModifier else Modifier)
-                                    .width(if (useCompactControls) 260.dp else 380.dp)
-                                    .height(if (useCompactControls) 56.dp else 74.dp)
+                                    .width(if (useCompactControls) 280.dp else 440.dp)
+                                    .height(if (useCompactControls) 76.dp else 108.dp)
                                     .alpha(if (showLogo) 1f else 0f),
                         )
                     }
