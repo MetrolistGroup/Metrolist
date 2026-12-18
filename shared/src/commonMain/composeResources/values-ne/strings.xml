@@ -7,8 +7,8 @@
     <string name="albums">एल्बमहरू</string>
     <string name="playlists">प्लेलिस्टहरू</string>
     <plurals name="n_selected">
-        <item quantity="one">%1$d वटा छानियो</item>
-        <item quantity="other">%1$d वटा छानिए</item>
+        <item quantity="one">%1$dवटा छानियो</item>
+        <item quantity="other">%1$dवटा छानिए</item>
     </plurals>
     <string name="history">सुनाइ इतिहास</string>
     <string name="mood_and_genres">मुड र विधाहरू</string>
