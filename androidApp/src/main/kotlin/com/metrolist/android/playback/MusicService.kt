@@ -415,7 +415,7 @@ class MusicService :
                         title = radioSeed?.let { getString(R.string.song_mix_title, it.title) } ?: queueTitle,
                         finite = radioSeed == null,
                         enabled = shuffleEnabled,
-                        preserveHistory = shuffleModeEnabled != true,
+                        preserveHistory = false,
                         recommendationsLocked = intent.selectedSongOnly,
                         repeatMode = intent.remoteRepeatMode,
                         explicitRadioQueue = radioSeed != null,
@@ -429,7 +429,7 @@ class MusicService :
                     }
                     val initialRequestId = player.latestQueuePlaybackRequestId
                     replacement()
-                    if (shuffleEnabled) player.toggleShuffle(preserveHistory = shuffleModeEnabled != true)
+                    if (shuffleEnabled) player.toggleShuffle(preserveHistory = false)
                     _shuffleModeEnabled.value = player.isShuffleEnabled
                     if (songPlaybackMode == AutomotiveSongPlaybackMode.RADIO) {
                         songs.getOrNull(startIndex)?.let { song ->

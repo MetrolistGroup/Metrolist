@@ -2774,7 +2774,7 @@ object PlayerState {
         shuffleEnabled = retainShuffle
         if (retainShuffle) {
             queue.toggleShuffle(
-                preserveHistory = shuffleModeEnabled != true,
+                preserveHistory = false,
                 legacyShuffle = Settings.shared.useLegacyShuffle,
             )
         }
@@ -3254,9 +3254,8 @@ object PlayerState {
                     songs = songs,
                     index = startIndex ?: index,
                     finite = list != null,
-                    enabled = shuffleModeEnabled,
-                    preserveHistory =
-                        shuffleModeEnabled != true,
+                    enabled = shuffleModeEnabled ?: (Settings.shared.persistentShuffleAcrossQueues && shuffleEnabled),
+                    preserveHistory = false,
                 ),
                 expectedQueue = queue.snapshots.value,
             )

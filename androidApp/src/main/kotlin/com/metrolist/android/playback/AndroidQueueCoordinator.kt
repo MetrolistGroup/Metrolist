@@ -480,7 +480,7 @@ internal class AndroidQueueCoordinator(
                     finite = finite ?: true,
                     explicitRadioQueue = radioQueue,
                     enabled = shuffleEnabled,
-                    preserveHistory = shuffleModeEnabled != true,
+                    preserveHistory = false,
                     positionMs = startPositionMs,
                 ),
             )
@@ -498,7 +498,7 @@ internal class AndroidQueueCoordinator(
                 recommendationsSongsOnly = songsOnly,
                 castAutoplay = castAutoplay,
             )
-            if (shuffleEnabled) player.toggleShuffle(preserveHistory = shuffleModeEnabled != true)
+            if (shuffleEnabled) player.toggleShuffle(preserveHistory = false)
             _shuffleModeEnabled.value = player.isShuffleEnabled
         }
     }
@@ -530,7 +530,7 @@ internal class AndroidQueueCoordinator(
             val preparedQueue =
                 MusicQueue().apply {
                     setQueue(preparedSongs, adjustedStartIndex)
-                    if (shuffleEnabled) toggleShuffle(legacyShuffle = Settings.shared.useLegacyShuffle)
+                    if (shuffleEnabled) toggleShuffle(preserveHistory = false, legacyShuffle = Settings.shared.useLegacyShuffle)
                 }
             replaceQueueSession(preparedSongs, adjustedStartIndex, title, finite = true) {
                 player.restoreQueue(preparedQueue.snapshot())
