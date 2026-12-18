@@ -1458,11 +1458,11 @@ fun PlayerScreen(
             val landscapeOverlayControls = supportsLandscapeOverlayControls && !isTv && playerType == PlayerType.MODERN
             val landscapeLyricsExpanded =
                 controlsBesideArtwork && canExpandLandscapeLyrics && uiState.isLyricsVisible && uiState.isLyricsExpanded
-            val showSleepTimerButton =
+            val hasSleepTimerButton =
                 when {
                     isFullscreen -> true
                     useLandscapeLayout -> !landscapeLyricsExpanded
-                    else -> !playerActionsAtBottom
+                    else -> !playerActionsAtBottom && !canvasMinimalUi && !(uiState.isLyricsVisible && uiState.isLyricsExpanded)
                 }
             LaunchedEffect(useLandscapeLayout, canExpandLandscapeLyrics, uiState.isLyricsExpanded) {
                 if (useLandscapeLayout && !canExpandLandscapeLyrics && uiState.isLyricsExpanded) {
@@ -3305,7 +3305,7 @@ fun PlayerScreen(
                                                 isVideoActive = isVideoModeActive,
                                                 isVideoEnabled = !isVideoModeResolving,
                                                 onCollapse = onClose.takeIf { playerActionsAtBottom },
-                                                showSleepTimerButton = showSleepTimerButton,
+                                                showSleepTimerButton = !playerActionsAtBottom,
                                                 compactHandleSpace = usesCompactQueuePeek,
                                             )
                                         }
@@ -3462,7 +3462,7 @@ fun PlayerScreen(
                             PopupVisibility(visible = showPlayerMenu) {
                                 platform.PlayerMenu(
                                     viewModel = viewModel,
-                                    hasSleepTimerButton = showSleepTimerButton,
+                                    hasSleepTimerButton = hasSleepTimerButton,
                                     onDismiss = { showPlayerMenu = false },
                                     onNavigateToAlbum = onNavigateToAlbum,
                                     onNavigateToArtist = onNavigateToArtist,
