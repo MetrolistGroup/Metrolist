@@ -871,12 +871,13 @@ class MusicPlayer internal constructor(
         ).coerceAtLeast(1f)
 
     private fun needsAudioTap(resource: PlaybackResource?): Boolean =
-        needsIosAudioProcessingTap(
-            equalizerIdentity = EqualizerProfiles.configuration.isIdentity,
-            normalizationGain = normalizationBoostGain(resource),
-            pitch = _playbackPitch.value,
-            spectrumMeterActive = AudioSpectrumMeter.hasConsumers.value,
-        )
+        (airPlayRoute && normalizationAttenuation(resource) < 1f) ||
+            needsIosAudioProcessingTap(
+                equalizerIdentity = EqualizerProfiles.configuration.isIdentity,
+                normalizationGain = normalizationBoostGain(resource),
+                pitch = _playbackPitch.value,
+                spectrumMeterActive = AudioSpectrumMeter.hasConsumers.value,
+            )
 
     private fun ensureAudioTapIfNeeded() {
         val song = _currentSong.value ?: return
@@ -1040,7 +1041,10 @@ class MusicPlayer internal constructor(
                     // The route switch interrupts the audio itself, so the early end can change with it.
                     if (crossfadeBridge == null) setCrossfadeSwitch(plannedCrossfadeSwitchMs(playbackEndMs(), nativePositionMs()))
                 }
-                if (wasAirPlay != airPlayRoute) applyPlaybackVolume()
+                if (wasAirPlay != airPlayRoute) {
+                    applyPlaybackVolume()
+                    if (airPlayRoute) ensureAudioTapIfNeeded()
+                }
                 sampleChanges.trySend(Unit)
                 val userInfo = notification?.userInfo ?: return@addObserverForName
                 val reasonNumber = userInfo[AVAudioSessionRouteChangeReasonKey] as? NSNumber ?: return@addObserverForName
@@ -2197,12 +2201,23 @@ class MusicPlayer internal constructor(
         durationMs: Long,
     ): Boolean {
         val configuredFadeMs = if (singlePlayerRoute && player is AVQueuePlayer) preparedFadeDurationMs(prepared, durationMs) else 0L
+        // AVQueuePlayer shares its volume across items and can advance before the item observer runs.
+        // If the stream cannot apply its own attenuation, let it play through instead.
+        if (airPlayRoute && !audioTapInstalled && normalizationAttenuation(_currentPlaybackResource.value) < 1f) {
+            discardCrossfadeBridge()
+            setCrossfadeSwitch(null)
+            return configuredFadeMs > 0L
+        }
         var bridge = crossfadeBridge
         // A bridge is mixed for the tap gains at render time, so a change before the switch renders it again.
         if (bridge != null &&
             (
                 bridge.prepared !== prepared || bridge.configuredFadeMs != configuredFadeMs ||
-                    (!bridge.failed && crossfadeBridgeGains(prepared) != (bridge.outgoingGain to bridge.incomingGain))
+                    (!bridge.failed && crossfadeBridgeGains(prepared) != (bridge.outgoingGain to bridge.incomingGain)) ||
+                    (
+                        bridge.item != null && bridge.itemReady && !bridge.audioTapInstalled && airPlayRoute &&
+                            normalizationAttenuation(prepared.resource) < 1f
+                    )
             )
         ) {
             discardCrossfadeBridge()
@@ -2327,7 +2342,7 @@ class MusicPlayer internal constructor(
                     plannedCrossfadeSwitchMs(bridge.durationMs, 0L, bridge.prepared.song, bridge.prepared.queueIndex)?.also {
                         created.forwardPlaybackEndTime = crossfadeSwitchTime(it)
                     }
-                if (needsBridgeAudioTap(bridge.prepared)) {
+                if (needsBridgeAudioTap(bridge.prepared) || bridge.audioTapGain.value != 1f) {
                     // AVQueuePlayer can process the mixed tail before the item change reaches the main thread.
                     // Apply AirPlay attenuation before the tap limits samples, without changing the prepared player.
                     bridge.audioTapAttempted = true
@@ -2342,8 +2357,8 @@ class MusicPlayer internal constructor(
                         scope.launch(Dispatchers.Main.immediate) {
                             if (crossfadeBridge !== bridge) return@launch
                             bridge.audioTapInstalled = installed
-                            if (!installed && bridge.incomingGain != 1f) {
-                                // The tail was mixed for the gain of a tap that is missing, so it would play too quietly.
+                            if (!installed && bridge.audioTapGain.value != 1f) {
+                                // The queued item must apply its gain before the native handoff.
                                 failCrossfadeBridge(bridge, "tap")
                             } else {
                                 bridge.itemReady = true
