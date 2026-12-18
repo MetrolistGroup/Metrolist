@@ -753,7 +753,7 @@
     <string name="playlist_reorder">Réorganiser</string>
     <string name="export_playlist">Exporter la playlist</string>
     <string name="export_failed">Impossible d\u0027exporter la playlist</string>
-    <string name="edit_song_description">Modifiez le nom et l\u0027artiste du titre</string>
+    <string name="edit_song_description">Modifier le nom et l'artiste</string>
     <string name="download_desc">Rendre disponible hors ligne</string>
     <string name="make_available_offline">Rendre disponible hors ligne</string>
     <string name="you">Vous</string>
