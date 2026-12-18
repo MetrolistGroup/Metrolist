@@ -127,6 +127,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.settings.displayTitle
+import com.metrolist.shared.ui.components.AiBadge
 import com.metrolist.shared.ui.components.AlbumPlayButton
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.ArtistSubtitle
@@ -143,7 +144,7 @@ import com.metrolist.shared.ui.components.VideoShelf
 import com.metrolist.shared.ui.components.YTListItem
 import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.components.images.AsyncImage
-import com.metrolist.shared.ui.components.isHiddenByAiLabel
+import com.metrolist.shared.ui.components.isAiLabeled
 import com.metrolist.shared.ui.components.squareArtworkSlot
 import com.metrolist.shared.ui.components.visibleRecommendations
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -660,7 +661,6 @@ private fun RecentSearchItemCard(
     onLongClick: () -> Unit,
     isWide: Boolean = false,
 ) {
-    if (item.isHiddenByAiLabel()) return
     val cardSize = if (isWide) 180.dp else 130.dp
     val inset = gridCellInset()
     Column(
@@ -702,13 +702,20 @@ private fun RecentSearchItemCard(
             color = MaterialTheme.colorScheme.onSurface,
         )
         val subtitle = searchItemSubtitle(item, text)
-        if (subtitle.isNotEmpty()) {
-            FittingText(
-                text = subtitle,
-                compactText = if (item is SongItem) subtitle.withoutPlaybackCountLabel() else subtitle,
-                style = if (isWide) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        val aiLabeled = item.isAiLabeled()
+        if (subtitle.isNotEmpty() || aiLabeled) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (aiLabeled) AiBadge(Modifier.padding(end = 4.dp))
+                if (subtitle.isNotEmpty()) {
+                    FittingText(
+                        text = subtitle,
+                        compactText = if (item is SongItem) subtitle.withoutPlaybackCountLabel() else subtitle,
+                        style = if (isWide) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                }
+            }
         }
     }
 }
@@ -897,7 +904,7 @@ private fun SearchRecommendationRow(
     onClick: () -> Unit,
     onMenuClick: (() -> Unit)?,
 ) {
-    if (item.isHiddenByAiLabel()) return
+    if (item.isAiLabeled()) return
     val artworkShape =
         when (item) {
             is ArtistItem -> artistArtworkShape(item.id)
@@ -1254,7 +1261,6 @@ private fun TopResultCard(
     isWide: Boolean = false,
     onAlbumPlay: (() -> Unit)? = null,
 ) {
-    if (mainItem.isHiddenByAiLabel()) return
     val podcastActions = if (mainItem is PodcastItem) rememberPodcastSearchActions(mainItem) else null
     val onPlay: () -> Unit = {
         when {
@@ -1622,6 +1628,7 @@ private fun TopResultCard(
                                             val subtitleColor = MaterialTheme.colorScheme.onSurfaceVariant
 
                                             if (mainItem is SongItem) {
+                                                if (mainItem.isAiLabeled()) AiBadge(Modifier.padding(end = 4.dp))
                                                 if (mainItem.isExplicit) {
                                                     Icon(
                                                         imageVector = SongStatusIcons.Explicit,
@@ -1821,7 +1828,6 @@ private fun TopResultItem(
     onArtistClick: ((String) -> Unit)? = null,
     clickableMetadata: Boolean = true,
 ) {
-    if (item.isHiddenByAiLabel()) return
     val isCurrentSong = item is SongItem && item.id == currentSongId
 
     Row(
@@ -1880,6 +1886,7 @@ private fun TopResultItem(
             )
 
             Row(verticalAlignment = Alignment.CenterVertically) {
+                if (item.isAiLabeled()) AiBadge(Modifier.padding(end = 4.dp))
                 if (item is SongItem && item.isExplicit) {
                     Icon(
                         imageVector = SongStatusIcons.Explicit,

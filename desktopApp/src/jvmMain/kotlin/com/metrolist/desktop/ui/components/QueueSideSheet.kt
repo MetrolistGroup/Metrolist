@@ -264,7 +264,7 @@ internal fun DesktopQueueContent(
                         }
 
                         QueueEvent.SelectAll -> {
-                            selectedEntryKeys = tracks.filterNot { it.hiddenByAiLabel }.mapTo(mutableSetOf()) { it.entryKey }
+                            selectedEntryKeys = tracks.mapTo(mutableSetOf()) { it.entryKey }
                         }
 
                         QueueEvent.AddSelectedToPlaylist -> {

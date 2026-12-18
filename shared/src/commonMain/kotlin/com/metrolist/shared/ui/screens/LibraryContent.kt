@@ -134,6 +134,7 @@ import com.metrolist.shared.settings.moveLibraryItems
 import com.metrolist.shared.settings.orderLibraryItems
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
+import com.metrolist.shared.ui.components.AiBadge
 import com.metrolist.shared.ui.components.ChipShelf
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
@@ -143,7 +144,7 @@ import com.metrolist.shared.ui.components.GridCard
 import com.metrolist.shared.ui.components.ListCard
 import com.metrolist.shared.ui.components.ReorderMenu
 import com.metrolist.shared.ui.components.albumPlayOverlay
-import com.metrolist.shared.ui.components.isHiddenByAiLabel
+import com.metrolist.shared.ui.components.isAiLabeled
 import com.metrolist.shared.ui.components.libraryArtwork
 import com.metrolist.shared.ui.components.libraryCover
 import com.metrolist.shared.ui.components.menuAnchorSemantics
@@ -1162,7 +1163,6 @@ private fun LibraryItem(
     isCurrent: Boolean,
     isPlaying: Boolean,
 ) {
-    if (item.isHiddenByAiLabel()) return
     val artworkOverlay: (@Composable BoxScope.() -> Unit)? =
         if (item is SongItem) {
             null
@@ -1208,6 +1208,12 @@ private fun LibraryItem(
         }
     val isDownloaded = (item as? PlaylistItem)?.isDownloaded == true || (item as? AlbumItem)?.isDownloaded == true
     val artistId = (item as? ArtistItem)?.id
+    val subtitleBadge: (@Composable () -> Unit)? =
+        if (item is SongItem && item.isAiLabeled()) {
+            { AiBadge(Modifier.padding(end = 4.dp)) }
+        } else {
+            null
+        }
     val localArtwork =
         (item as? PlaylistItem)
             ?.takeIf { it.isLocal && it.customThumbnail.isNullOrBlank() }
@@ -1229,6 +1235,7 @@ private fun LibraryItem(
                 artworkAspectRatio = item.thumbnailAspectRatio,
                 isCurrent = isCurrent,
                 isPlaying = isPlaying,
+                subtitleBadge = subtitleBadge,
             )
             if (isDownloaded) DownloadedCollectionIcon(Modifier.align(Alignment.TopEnd).padding(8.dp))
             reorderHandle?.invoke(Modifier.align(Alignment.TopStart))
@@ -1257,6 +1264,7 @@ private fun LibraryItem(
                     artworkAspectRatio = item.thumbnailAspectRatio,
                     isCurrent = isCurrent,
                     isPlaying = isPlaying,
+                    subtitleBadge = subtitleBadge,
                 )
             }
             if (isDownloaded) DownloadedCollectionIcon(Modifier.padding(horizontal = 8.dp))

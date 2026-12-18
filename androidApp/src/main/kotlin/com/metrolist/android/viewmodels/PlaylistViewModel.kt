@@ -171,7 +171,12 @@ class PlaylistViewModel(
         val metadataRevision = SongMetadataState.revision.value
         val loaded =
             withContext(Dispatchers.Default) {
-                prepareLoadedPlaylist(BlockedContent.filterSongs(songs), BlockedContent.filterSongs(suggestions), options, hasMore)
+                prepareLoadedPlaylist(
+                    BlockedContent.filterSongs(songs),
+                    BlockedContent.filterSongs(suggestions, BlockedContent.feedSnapshot()),
+                    options,
+                    hasMore,
+                )
             }
         // A drag can change the displayed order while the remote item IDs are being cached.
         if (expectedSongs != null && _songs.value !== expectedSongs) return

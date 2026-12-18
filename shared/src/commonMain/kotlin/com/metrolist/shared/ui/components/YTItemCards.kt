@@ -322,7 +322,6 @@ fun SongListItem(
     longClickEnabled: Boolean = true,
     enabled: Boolean = !song.isUnavailable,
 ) {
-    if (song.isHiddenByAiLabel()) return
     val effectiveSong = SongMetadataState.displayed(song)
     val hasArtwork = song.thumbnail != null && (isCurrent || showThumbnail || leadingContent != null || index == null)
     val colors = animateCurrentSongColors(isCurrent)
@@ -536,7 +535,6 @@ fun YTGridItem(
     artwork: AlbumArtworkSource? = null,
     showDurationBadge: Boolean = false,
 ) {
-    if (item.isHiddenByAiLabel()) return
     val displayedSong = (item as? SongItem)?.let { SongMetadataState.displayed(it) }
     val itemEnabled = enabled && !item.isUnavailable
     val pageArtwork = artwork ?: rememberAlbumArtworkSource(item, onClick)
@@ -756,7 +754,9 @@ fun YTGridItem(
                     }
                 }
 
-            if (useRichArtistSubtitle || plainSubtitle.isNotEmpty()) {
+            // Checked outside the subtitle guard so songs without artist metadata still get labeled.
+            val aiLabeled = (displayedSong ?: item).isAiLabeled()
+            if (useRichArtistSubtitle || plainSubtitle.isNotEmpty() || aiLabeled) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.Top,
@@ -840,7 +840,6 @@ fun YTListItem(
     contentPadding: PaddingValues = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
     onAlbumPlay: (() -> Unit)? = null,
 ) {
-    if (item.isHiddenByAiLabel()) return
     val displayedSong = (item as? SongItem)?.let { SongMetadataState.displayed(it) }
     val pageArtwork = rememberAlbumArtworkSource(item, onClick)
     val itemEnabled = enabled && !item.isUnavailable
@@ -1162,6 +1161,7 @@ fun GridCard(
     isPlaylistArtwork: Boolean = false,
     isCurrent: Boolean = false,
     isPlaying: Boolean = false,
+    subtitleBadge: (@Composable () -> Unit)? = null,
 ) {
     val isArtist = artistId != null
     Column(
@@ -1197,16 +1197,13 @@ fun GridCard(
             textAlign = if (isArtist) TextAlign.Center else TextAlign.Start,
             modifier = titleModifier,
         )
-        if (subtitle.isNotEmpty()) {
-            Text(
-                subtitle,
-                style = MaterialTheme.typography.labelSmall.copy(lineHeight = 12.sp),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = if (isArtist) TextAlign.Center else TextAlign.Start,
-                modifier = subtitleModifier,
-            )
+        if (subtitleBadge != null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                subtitleBadge()
+                CardSubtitle(subtitle, subtitleModifier.weight(1f, fill = false))
+            }
+        } else if (subtitle.isNotEmpty()) {
+            CardSubtitle(subtitle, subtitleModifier, if (isArtist) TextAlign.Center else TextAlign.Start)
         }
         Spacer(Modifier.height(GridCaptionSafeSpace))
     }
@@ -1230,6 +1227,7 @@ fun ListCard(
     isPlaylistArtwork: Boolean = false,
     isCurrent: Boolean = false,
     isPlaying: Boolean = false,
+    subtitleBadge: (@Composable () -> Unit)? = null,
 ) {
     Row(
         Modifier.fillMaxWidth().height(48.dp),
@@ -1260,18 +1258,33 @@ fun ListCard(
                 overflow = TextOverflow.Ellipsis,
                 modifier = titleModifier,
             )
-            if (subtitle.isNotEmpty()) {
-                Text(
-                    subtitle,
-                    style = MaterialTheme.typography.labelSmall.copy(lineHeight = 12.sp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = subtitleModifier,
-                )
+            if (subtitleBadge != null) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    subtitleBadge()
+                    CardSubtitle(subtitle, subtitleModifier.weight(1f, fill = false))
+                }
+            } else if (subtitle.isNotEmpty()) {
+                CardSubtitle(subtitle, subtitleModifier)
             }
         }
     }
+}
+
+@Composable
+private fun CardSubtitle(
+    subtitle: String,
+    modifier: Modifier,
+    textAlign: TextAlign = TextAlign.Start,
+) {
+    Text(
+        subtitle,
+        style = MaterialTheme.typography.labelSmall.copy(lineHeight = 12.sp),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        textAlign = textAlign,
+        modifier = modifier,
+    )
 }
 
 @Composable

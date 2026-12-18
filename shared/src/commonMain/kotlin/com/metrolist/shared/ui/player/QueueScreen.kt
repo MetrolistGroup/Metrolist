@@ -157,6 +157,7 @@ import com.metrolist.shared.playback.SleepTimerState
 import com.metrolist.shared.settings.AiSongLabels
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
+import com.metrolist.shared.ui.components.AiBadge
 import com.metrolist.shared.ui.components.ChipShelf
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.LocalPlayerAppColorScheme
@@ -166,7 +167,7 @@ import com.metrolist.shared.ui.components.animateCurrentSongColors
 import com.metrolist.shared.ui.components.animatedCurrentSongArtworkShape
 import com.metrolist.shared.ui.components.currentSongSemantics
 import com.metrolist.shared.ui.components.images.AsyncImage
-import com.metrolist.shared.ui.components.isHiddenByAiLabel
+import com.metrolist.shared.ui.components.isAiLabeled
 import com.metrolist.shared.ui.components.rememberArtworkShapeRotation
 import com.metrolist.shared.ui.components.squareArtworkSlot
 import com.metrolist.shared.ui.haptics.HapticEvent
@@ -290,7 +291,7 @@ data class QueueTrack(
     val thumbnailAspectRatio: Float = 1f,
     val checkAiLabel: Boolean = false,
 ) {
-    val hiddenByAiLabel: Boolean get() = checkAiLabel && id in AiSongLabels.hiddenIds
+    val aiLabeled: Boolean get() = checkAiLabel && id in AiSongLabels.labeledIds
 }
 
 internal fun prepareQueueTracks(
@@ -401,23 +402,13 @@ fun QueueScreen(
     isDesktopPanel: Boolean = false,
     headerActions: @Composable RowScope.() -> Unit = {},
 ) {
-    // Retain original entry keys and indices for playback and reordering. Never drop a selected row during an action.
-    val hidden = AiSongLabels.hiddenIds
-    val tracks =
-        remember(queueState.tracks, queueState.selectedEntryKeys, hidden) {
-            if (hidden.isEmpty()) {
-                queueState.tracks
-            } else {
-                queueState.tracks.filterNot {
-                    it.hiddenByAiLabel && it.entryKey !in queueState.selectedEntryKeys
-                }
-            }
-        }
+    // Suggested tracks are a feed, so labeled songs leave them. Queued songs stay and show a badge.
+    val labeled = AiSongLabels.labeledIds
     val suggestions =
-        remember(queueState.suggestedTracks, hidden) {
-            if (hidden.isEmpty()) queueState.suggestedTracks else queueState.suggestedTracks.filterNot { it.hiddenByAiLabel }
+        remember(queueState.suggestedTracks, labeled) {
+            if (labeled.isEmpty()) queueState.suggestedTracks else queueState.suggestedTracks.filterNot { it.aiLabeled }
         }
-    val state = if (hidden.isEmpty()) queueState else queueState.copy(tracks = tracks, suggestedTracks = suggestions)
+    val state = if (suggestions === queueState.suggestedTracks) queueState else queueState.copy(suggestedTracks = suggestions)
     val lazyListState = session?.listState ?: rememberLazyListState()
     val hapticManager = rememberMetrolistHaptics()
     val hasSelection = state.selectedEntryKeys.isNotEmpty()
@@ -707,7 +698,6 @@ fun QueueScreen(
                             key = { _, item -> item.uniqueKey },
                             contentType = { _, _ -> "track" },
                         ) { index, track ->
-                            if (track.checkAiLabel) isHiddenByAiLabel(track.id)
                             val queueIndex = track.queueIndex
                             val isSelected = track.entryKey in state.selectedEntryKeys
                             val isActive = track.entryKey == state.currentEntryKey
@@ -866,7 +856,6 @@ fun QueueScreen(
                                 key = { item -> item.uniqueKey },
                                 contentType = { "suggested-track" },
                             ) { track ->
-                                if (track.checkAiLabel) isHiddenByAiLabel(track.id)
                                 val isActive = track.entryKey == state.currentEntryKey
                                 Box {
                                     val canSwipeRemove = track.canRemove && !hasSelection && canControlPlayback
@@ -1554,8 +1543,10 @@ private fun TrackItem(
                         },
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    MetadataIcons(track = track)
+                    val aiLabeled = track.checkAiLabel && isAiLabeled(track.id)
+                    MetadataIcons(track = track, aiLabeled = aiLabeled)
                     if (
+                        aiLabeled ||
                         track.isLiked ||
                         track.isExplicit ||
                         track.isSaved ||
@@ -1614,6 +1605,7 @@ private fun TrackItem(
 @Composable
 private fun MetadataIcons(
     track: QueueTrack,
+    aiLabeled: Boolean,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -1621,6 +1613,7 @@ private fun MetadataIcons(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(1.3.dp),
     ) {
+        if (aiLabeled) AiBadge()
         if (track.isLiked) {
             Icon(
                 imageVector = SongStatusIcons.Liked,
@@ -1925,7 +1918,7 @@ fun QueueScreen(
 
                 QueueEvent.SelectAll -> {
                     selectedEntryKeys =
-                        tracks.filter { !it.isSuggested && it.canRemove && !it.hiddenByAiLabel }.mapTo(mutableSetOf(), QueueTrack::entryKey)
+                        tracks.filter { !it.isSuggested && it.canRemove }.mapTo(mutableSetOf(), QueueTrack::entryKey)
                 }
 
                 QueueEvent.AddSelectedToPlaylist -> {

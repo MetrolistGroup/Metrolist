@@ -71,7 +71,11 @@ fun BrowseScreen(
         }
     val blockedVersion by BlockedContent.version.collectAsState()
     val page = if (section == null) BrowseState.browsePageData else sectionModel?.page ?: BrowsePageData(title = section.title)
-    val visiblePage = remember(page, blockedVersion) { page.copy(sections = BlockedContent.filterSections(page.sections)) }
+    val artistId = if (section == null) BrowseState.selectedArtistId else null
+    val visiblePage =
+        remember(page, blockedVersion, artistId) {
+            page.copy(sections = BlockedContent.filterSections(page.sections, BlockedContent.browseSnapshot(artistId)))
+        }
     val songs =
         visiblePage.sections
             .flatMap { it.items }

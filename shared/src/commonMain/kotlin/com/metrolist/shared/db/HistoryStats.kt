@@ -11,7 +11,6 @@ import com.metrolist.shared.model.HistorySortMode
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.SortDirection
 import com.metrolist.shared.model.filterAndSortHistory
-import com.metrolist.shared.settings.AiSongLabels
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
@@ -213,15 +212,12 @@ internal val HISTORY_EXCLUSION_TRIGGERS: Map<String, String> =
 private suspend fun <T> MusicDatabase.withHistoryStatExclusions(
     sinceMs: Long = Long.MIN_VALUE,
     untilMs: Long = Long.MAX_VALUE,
-    excludeAiSongs: Boolean = true,
     block: suspend () -> T,
 ): T =
     withDatabaseTransaction {
         installHistoryExclusionInvalidation()
         val artists = BlockedContent.artists()
-        // The exclusion table persists. Never write IDs from browsing unless they are already in history.
-        val tagged = if (excludeAiSongs) AiSongLabels.hiddenIds.chunked(999).flatMap { dao().playedSongIds(it) } else emptyList()
-        val songIds = BlockedContent.songIds() + tagged
+        val songIds = BlockedContent.songIds()
         val blocklist = Json.encodeToString(listOf(Json.encodeToString(artists), Json.encodeToString(songIds.sorted())))
         val prepared = dao().historyExclusionScope()?.let { Json.decodeFromString<HistoryExclusionScope>(it) }
         if (prepared != null && prepared.blocklist == blocklist && prepared.sinceMs <= sinceMs && prepared.untilMs >= untilMs) {
@@ -664,7 +660,7 @@ data class HistorySongCount(
 )
 
 private suspend fun MusicDatabase.excludedLastFmNames(): Set<Pair<String, String>> {
-    val blockedIds = BlockedContent.songIds() + AiSongLabels.hiddenIds
+    val blockedIds = BlockedContent.songIds()
     if (blockedIds.isEmpty()) return emptySet()
     return buildSet {
         for (song in dao().getSongsByIds(blockedIds.toList())) {
@@ -1022,12 +1018,11 @@ internal suspend fun MusicDatabase.visibleHistoryRows(
     direction: SortDirection = SortDirection.DESCENDING,
     offset: Int = 0,
     preserveUnicodeOrder: Boolean = false,
-    excludeAiSongs: Boolean = true,
 ): List<StoredHistoryRow> {
     require(limit >= 0 && offset >= 0)
     if (limit == 0) return emptyList()
     return withContext(Dispatchers.Default) {
-        withHistoryStatExclusions(sinceMs ?: Long.MIN_VALUE, untilMs ?: Long.MAX_VALUE, excludeAiSongs) {
+        withHistoryStatExclusions(sinceMs ?: Long.MIN_VALUE, untilMs ?: Long.MAX_VALUE) {
             // Values here are typed integers; keep the range explicit so SQLite seeks to the cursor.
             val cursor =
                 before
@@ -1153,29 +1148,15 @@ suspend fun MusicDatabase.visibleHistoryPage(
     catalogArtistIds: Boolean = false,
     preserveUnicodeOrder: Boolean = false,
 ): List<StoredHistoryRow> =
-    // HistoryContent hides tagged rows after paging so new labels cannot shift the next offset.
-    visibleHistoryRows(
-        limit,
-        null,
-        null,
-        null,
-        catalogArtistIds,
-        query,
-        sortMode,
-        direction,
-        offset,
-        preserveUnicodeOrder,
-        excludeAiSongs = false,
-    )
+    visibleHistoryRows(limit, null, null, null, catalogArtistIds, query, sortMode, direction, offset, preserveUnicodeOrder)
 
 suspend fun MusicDatabase.visibleHistoryIds(
     query: String,
     catalogArtistIds: Boolean = false,
     preserveUnicodeOrder: Boolean = false,
-    excludeAiSongs: Boolean = true,
 ): Set<Long> =
     withContext(Dispatchers.Default) {
-        withHistoryStatExclusions(excludeAiSongs = excludeAiSongs) {
+        withHistoryStatExclusions {
             val accountKey = visibleHistoryAccountKey()
             val context = currentCoroutineContext()
             if (query.isNotBlank()) {

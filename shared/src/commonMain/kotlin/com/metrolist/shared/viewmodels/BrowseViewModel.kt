@@ -72,7 +72,8 @@ class BrowseViewModel(
         loadJob =
             scope.launch {
                 try {
-                    val loaded = repository.getBrowsePageData(browseId, params, title, loadAllPages = false)
+                    val loaded =
+                        repository.getBrowsePageData(browseId, params, title, loadAllPages = false, hideAiLabeled = artistId == null)
                     if (generation == requestGeneration) page = applyPageTransforms(loaded)
                 } catch (error: CancellationException) {
                     throw error
@@ -111,6 +112,7 @@ class BrowseViewModel(
                                     isPersonal = requestLogin,
                                     loadAllPages = false,
                                     visitorData = current.visitorData,
+                                    hideAiLabeled = artistId == null,
                                 )
                             },
                             loadShelf = { repository.getBrowseShelfContinuation(it, requestLogin, current.visitorData) },

@@ -35,9 +35,6 @@ interface HistoryDao {
     @Query("SELECT encodedValue FROM history_stat_exclusion WHERE kind = 'prepared' AND value = 'scope'")
     suspend fun historyExclusionScope(): String?
 
-    @Query("SELECT DISTINCT songId FROM event WHERE songId IN (:ids)")
-    suspend fun playedSongIds(ids: List<String>): List<String>
-
     @Query("DELETE FROM history_stat_exclusion")
     suspend fun clearHistoryStatExclusions()
 

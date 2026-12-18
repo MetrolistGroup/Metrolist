@@ -1423,7 +1423,8 @@ internal class AndroidQueueCoordinator(
         return false
     }
 
-    private fun isSongBlocked(song: SongItem): Boolean = BlockedContent.isSongBlocked(song.id) || SoundProof.matches(song)
+    // Only radio candidates pass through here, so feed filtering applies.
+    private fun isSongBlocked(song: SongItem): Boolean = BlockedContent.isHiddenFromFeeds(song) || SoundProof.matches(song)
 
     suspend fun <T> withQueueLoading(
         isPlaybackLoading: Boolean = false,

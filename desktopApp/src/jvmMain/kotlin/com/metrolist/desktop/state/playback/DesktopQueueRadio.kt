@@ -23,7 +23,7 @@ internal class DesktopQueueRadio(
     private val queue: MusicQueue,
     private val onQueueChanged: () -> Unit,
     private val radio: suspend (String) -> RadioQueuePage = { GlobalYouTubeRepository.instance.startRadioQueue(it) },
-    private val isBlocked: (SongItem) -> Boolean = BlockedContent::isBlocked,
+    private val isBlocked: (SongItem) -> Boolean = BlockedContent::isHiddenFromFeeds,
     private val continueRadio: suspend (String) -> RadioQueuePage = { GlobalYouTubeRepository.instance.continueRadioQueue(it) },
     private val autoLoadMore: () -> Boolean = { Settings.shared.autoLoadMore },
     private val recommendationHistory: RadioRecommendationHistory = RadioRecommendationHistory(),

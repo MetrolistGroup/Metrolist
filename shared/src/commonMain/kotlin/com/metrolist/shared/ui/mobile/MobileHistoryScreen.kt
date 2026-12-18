@@ -134,7 +134,6 @@ internal fun MobileHistoryScreen(
                         selectedQuery,
                         catalogArtistIds = true,
                         preserveUnicodeOrder = true,
-                        excludeAiSongs = false,
                     ).mapTo(mutableSetOf(), Long::toString)
             currentCoroutineContext().ensureActive()
             if (query != selectedQuery) break
@@ -247,7 +246,7 @@ internal fun MobileHistoryScreen(
                 else -> refreshKey++
             }
         },
-        onPlay = { entry, _ -> scope.launch { database.historySong(entry.id.toLong())?.let(playbackController::play) } },
+        onPlay = { entry -> scope.launch { database.historySong(entry.id.toLong())?.let(playbackController::play) } },
         onSongMenu = { entry -> scope.launch { database.historySong(entry.id.toLong())?.let(onSongMenu) } },
         onToggleSelection = { id ->
             selectionJob?.cancel()
@@ -272,7 +271,7 @@ internal fun MobileHistoryScreen(
                                 ).mapTo(mutableSetOf(), Long::toString)
                         currentCoroutineContext().ensureActive()
                         if (query == selectedQuery) {
-                            selectedIds = allIds + selectedIds.intersect(ids)
+                            selectedIds = allIds
                             selectionRevision++
                         }
                     }

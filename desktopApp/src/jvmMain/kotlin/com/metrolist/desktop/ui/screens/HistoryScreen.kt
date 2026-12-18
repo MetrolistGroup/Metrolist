@@ -89,7 +89,7 @@ fun HistoryScreen() {
             state.sortDirection = it.defaultDirection
         },
         onRefresh = { state.refreshKey++ },
-        onPlay = { entry, _ -> PlayerState.playFromId(entry.songId) },
+        onPlay = { PlayerState.playFromId(it.songId) },
         onSongMenu = {
             menuSong = it.toSongItem()
             songMenu.open()
