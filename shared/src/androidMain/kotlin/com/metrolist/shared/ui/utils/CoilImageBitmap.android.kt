@@ -1,10 +1,12 @@
 package com.metrolist.shared.ui.utils
 
 import android.graphics.Bitmap
+import android.graphics.BitmapShader
+import android.graphics.Shader.TileMode
 import android.os.Build
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.ImageShader
 import androidx.compose.ui.graphics.Shader
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import coil3.Image
 import coil3.request.ImageRequest
@@ -25,8 +27,24 @@ actual fun Image.toImageBitmap(): ImageBitmap {
 
 internal actual fun ImageBitmap.markPixelsImmutable() = Unit
 
-// Android filters bitmap shaders through the paint, which Compose draws with FilterQuality.Low.
-internal actual fun ImageBitmap.filteredImageShader(): Shader = ImageShader(this)
+// From API 31, ComposeShader rebuilds a default-mode child BitmapShader without the paint's filter flag, so the
+// mask is point-sampled. API 33 can force linear sampling; API 31 and 32 cannot. Older versions filter through the paint.
+internal actual fun ImageBitmap.filteredImageShader(): Shader? =
+    when {
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> {
+            BitmapShader(asAndroidBitmap(), TileMode.CLAMP, TileMode.CLAMP).apply {
+                filterMode = BitmapShader.FILTER_MODE_LINEAR
+            }
+        }
+
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+            null
+        }
+
+        else -> {
+            BitmapShader(asAndroidBitmap(), TileMode.CLAMP, TileMode.CLAMP)
+        }
+    }
 
 internal actual fun pixelsToImageBitmap(
     pixels: IntArray,
