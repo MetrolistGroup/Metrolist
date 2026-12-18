@@ -147,11 +147,6 @@ enum class AnimatedCoverResolution {
     ORIGINAL,
 }
 
-enum class YouTubeCanvasMode {
-    SHORT_CLIPS,
-    FULL_VIDEO,
-}
-
 enum class LoudnessLevel(
     val targetLufs: Float,
 ) {

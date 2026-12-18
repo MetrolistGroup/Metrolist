@@ -52,7 +52,6 @@ fun Settings.toPlaybackLogDetails(): Map<String, String> =
         put("playVideosInMiniPlayer", playVideosInMiniPlayer.toString())
         put("videoViewerVisible", videoViewerVisible.toString())
         put("musicVideoPlaybackEnabled", musicVideoPlaybackEnabled.toString())
-        put("youtubeCanvasMode", youtubeCanvasMode.name)
         put("canvasEnabledSources", canvasEnabledSources)
         put("devtoolsPlaybackClient", devtoolsPlaybackClient)
         put("autoSkipNextOnError", autoSkipNextOnError.toString())

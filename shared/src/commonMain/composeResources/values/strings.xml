@@ -644,16 +644,10 @@
     <string name="youtube_canvas_quality">YouTube canvas quality</string>
     <!-- Translators: Supporting text for YouTube canvas quality. This is independent from normal music video quality. -->
     <string name="youtube_canvas_quality_desc">Resolution for YouTube music videos used as canvas backgrounds</string>
-    <!-- Translators: Option or section label for YouTube canvas playback mode. -->
-    <string name="youtube_canvas_mode">YouTube canvas playback</string>
     <!-- Translators: Section heading for YouTube videos used as animated Canvas artwork. -->
     <string name="youtube_video_canvas">YouTube video canvas</string>
     <!-- Translators: Switch that enables music-video playback while retaining audio-only playback for video songs when off. -->
     <string name="play_music_videos">Play music videos</string>
-    <!-- Translators: YouTube canvas mode that loops several short segments. -->
-    <string name="youtube_canvas_mode_short_clips">Short clips</string>
-    <!-- Translators: YouTube canvas mode that plays the full video. -->
-    <string name="youtube_canvas_mode_full_video">Full music video</string>
     <!-- Translators: Supporting text beneath the Canvas option in the settings. -->
     <string name="player_canvas_desc">Play Spotify and YouTube Canvas videos behind the expanded player when available. Uses more storage and mobile data.</string>
     <!-- Translators: Imperative action label for enable animated covers in the settings. -->
@@ -5820,7 +5814,6 @@
     <string name="settings_player_control_summary">Show this control in the expanded player</string>
     <string name="settings_mini_player_control_summary">Show this control in the mini player</string>
     <string name="settings_mini_player_progress_summary">Show playback progress around the mini player's artwork</string>
-    <string name="settings_canvas_playback_summary">Play short clips or the full music video behind the player</string>
     <string name="settings_normalization_summary">Balance volume between songs to avoid large changes</string>
     <string name="settings_loudness_target_summary">Set the target loudness when audio normalization is on</string>
     <string name="settings_stop_on_close_summary">Stop playback when Metrolist is swiped out of recent apps. On Android TV, playback also pauses when you leave the app.</string>

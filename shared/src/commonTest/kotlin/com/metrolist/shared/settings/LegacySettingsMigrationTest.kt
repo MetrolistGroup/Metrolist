@@ -702,7 +702,7 @@ class LegacySettingsMigrationTest {
         )
         assertTrue(backing.getBoolean("resumeOnBluetoothConnect", false))
         assertEquals("APPLE_MUSIC,YOUTUBE_MUSIC_VIDEO", backing.getString("canvasContentOrder", ""))
-        assertEquals(YouTubeCanvasMode.FULL_VIDEO.ordinal, backing.getInt("youtubeCanvasMode", -1))
+        assertFalse(backing.hasKey("youtubeCanvasMode"))
         assertEquals(MusicVideoQuality.P720.ordinal, backing.getInt("youtubeCanvasQuality", -1))
         assertEquals(AnimatedCoverResolution.HIGH_1080.ordinal, backing.getInt("appleMusicArtistVideoResolution", -1))
         assertEquals("{}", backing.getString("appleMusicArtistCacheJson", ""))

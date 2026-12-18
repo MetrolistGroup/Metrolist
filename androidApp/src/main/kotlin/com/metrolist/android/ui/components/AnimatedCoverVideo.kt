@@ -60,8 +60,6 @@ import com.metrolist.shared.api.artwork.runYouTubeCanvasPlaybackClock
 import com.metrolist.shared.api.artwork.youtubeCanvasSeekPrerollMs
 import com.metrolist.shared.playback.SeekableMediaSource
 import com.metrolist.shared.playback.ffmpeg.SabrInputStream
-import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.settings.YouTubeCanvasMode
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.youtube.logging.YtLogger
 import com.metrolist.shared.youtube.playback.PlaybackResource
@@ -153,7 +151,6 @@ fun AnimatedCoverVideo(
         if (!active) return@LaunchedEffect
         val prepareShortClips =
             playbackResource != null &&
-                Settings.shared.youtubeCanvasMode == YouTubeCanvasMode.SHORT_CLIPS &&
                 !CanvasCache.isCachedUrl(url) &&
                 clips.isNotEmpty() &&
                 !playbackResource.hasSabrVideo

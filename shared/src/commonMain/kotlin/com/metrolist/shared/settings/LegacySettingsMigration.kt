@@ -15,7 +15,6 @@ import com.metrolist.shared.constants.EnableLandscapeScalingKey
 import com.metrolist.shared.constants.ForceBottomNavBarKey
 import com.metrolist.shared.constants.LoudnessLevelKey
 import com.metrolist.shared.constants.ResumeOnOpenModeKey
-import com.metrolist.shared.constants.YouTubeCanvasModeKey
 import com.metrolist.shared.constants.YouTubeCanvasQualityKey
 import com.metrolist.shared.model.CollectionSort
 import com.metrolist.shared.model.PlaylistSongSort
@@ -37,6 +36,8 @@ internal fun normalizeLegacyStringSetting(
         key == "visitorData" && value == "null" -> ""
         else -> value
     }
+
+private const val RETIRED_YOUTUBE_CANVAS_MODE_KEY = "youtubeCanvasMode"
 
 private val removedPlayerSettingsKeys =
     setOf(
@@ -179,7 +180,6 @@ private val enumTypes =
         AnimatedCoverResolutionKey to AnimatedCoverResolution.entries.map { it.name },
         AppleMusicArtistVideoResolutionKey to AnimatedCoverResolution.entries.map { it.name },
         YouTubeCanvasQualityKey to MusicVideoQuality.entries.map { it.name },
-        YouTubeCanvasModeKey to YouTubeCanvasMode.entries.map { it.name },
         "androidAutoPinnedPlaylistPlaybackMode" to AutomotivePinnedPlaylistPlaybackMode.entries.map { it.name },
     )
 
@@ -320,6 +320,8 @@ private val floatKeys =
     )
 
 internal fun migrateLegacySettings(settings: MultiplatformSettings) {
+    // The canvas always plays short clips now; a saved full-video choice would otherwise linger unread.
+    settings.remove(RETIRED_YOUTUBE_CANVAS_MODE_KEY)
     // Earlier migrations could mark the store complete with legacy enum names still present.
     enumTypes.keys.forEach { key ->
         val raw = settings.readStringOrNull(key) ?: return@forEach
