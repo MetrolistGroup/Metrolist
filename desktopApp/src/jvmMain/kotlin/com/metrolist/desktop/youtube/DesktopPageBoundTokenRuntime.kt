@@ -78,6 +78,7 @@ private class PanelTokenWebView(
 
 class DesktopPageBoundTokenRuntime(
     isPlatformAvailable: () -> Boolean = { !OsUtil.isLinux || isLinuxWebKitAvailable() },
+    private val isHostAvailable: () -> Boolean = { true },
 ) : DesktopPoTokenJavaScriptRuntime {
     private val mutex = Mutex()
     private val generation = AtomicLong()
@@ -96,7 +97,7 @@ class DesktopPageBoundTokenRuntime(
     private var loadedPage: LoadedPage? = null
 
     override val available: Boolean
-        get() = webView.value?.isFailure != true && platformAvailable
+        get() = webView.value?.isFailure != true && platformAvailable && isHostAvailable()
 
     internal fun failInitialization(error: Throwable) {
         webView.value = Result.failure(error)
