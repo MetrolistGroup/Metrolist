@@ -31,12 +31,9 @@
     <string name="apple_music_artist_video_quality_description">Izvēlēties maksimālo izšķirtspēju animētajiem izpildītāju profila videoklipiem</string>
     <string name="youtube_canvas_quality">YouTube kanvas kvalitāte</string>
     <string name="youtube_canvas_quality_desc">Kanvas fonā rādīto YouTube mūzikas videoklipu izšķirtspēja</string>
-    <string name="youtube_canvas_mode">YouTube kanvas atskaņošana</string>
     <string name="youtube_video_canvas">YouTube video kanva</string>
     <string name="play_music_videos">Atskaņot mūzikas videoklipus</string>
     <string name="video">Video</string>
-    <string name="youtube_canvas_mode_short_clips">Īsi klipi</string>
-    <string name="youtube_canvas_mode_full_video">Pilns mūzikas video</string>
     <string name="enable_animated_covers">Iespējot animētus vākus</string>
     <string name="canvas_content_order">Kanvas satura secība</string>
     <string name="canvas_content_order_desc">Izvēlies, kuru animēto attēlu avotu izmēģināt vispirms</string>
@@ -1358,7 +1355,6 @@
     <string name="filter_channels">Kanāli</string>
     <string name="action_download">Lejupielādēt</string>
     <string name="gradient">Krāsu pāreja</string>
-    <string name="settings_canvas_playback_summary">Atskaņot īsus klipus vai pilnu mūzikas videoklipu atskaņotāja fonā</string>
     <string name="ai_model_free">Bez maksas</string>
     <string name="disable_animated_artwork_on_mobile_data">Atspējot animētos attēlus, izmantojot mobilos datus</string>
     <string name="playback_error_message">Atskaņošanas kļūda: %1$s</string>

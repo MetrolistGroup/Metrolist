@@ -414,12 +414,9 @@
     <string name="apple_music_artist_video_quality_description">యానిమేటెడ్ కళాకారుని ప్రొఫైల్ వీడియోల కోసం గరిష్ట రిజల్యూషన్‌ని ఎంచుకోండి</string>
     <string name="youtube_canvas_quality">YouTube కాన్వాస్ నాణ్యత</string>
     <string name="youtube_canvas_quality_desc">కాన్వాస్ నేపథ్యాలుగా వాడే YouTube మ్యూజిక్ వీడియోల రిజల్యూషన్</string>
-    <string name="youtube_canvas_mode">YouTube కాన్వాస్ ప్లేబ్యాక్</string>
     <string name="youtube_video_canvas">YouTube వీడియో కాన్వాస్</string>
     <string name="play_music_videos">సంగీత వీడియోలను ప్లే చేయండి</string>
     <string name="video">వీడియో</string>
-    <string name="youtube_canvas_mode_short_clips">చిన్న క్లిప్‌లు</string>
-    <string name="youtube_canvas_mode_full_video">పూర్తి మ్యూజిక్ వీడియో</string>
     <string name="canvas_content_order">కాన్వాస్ కంటెంట్ ఆర్డర్</string>
     <string name="canvas_content_order_desc">ముందుగా ఏ యానిమేటెడ్ ఆర్ట్‌వర్క్ సోర్స్‌ని ప్రయత్నించాలో ఎంచుకోండి</string>
     <string name="canvas_source_youtube_music_video">YouTube మ్యూజిక్ వీడియో</string>
@@ -1666,7 +1663,6 @@
     <string name="remove_from_device_desc">పరికరం నుండి తీసివేయండి</string>
     <string name="account_sign_in">సైన్ ఇన్ చేయండి</string>
     <string name="filter_channels">ఛానెల్‌లు</string>
-    <string name="settings_canvas_playback_summary">ప్లేయర్ వెనుక చిన్న క్లిప్‌లు లేదా పూర్తి మ్యూజిక్ వీడియో ప్లే చేయండి</string>
     <string name="ai_model_free">ఉచితం</string>
     <string name="playback_error_message">ప్లేబ్యాక్ లోపం: %1$s</string>
     <string name="menu_love_song">నచ్చిన పాటల్లో చేర్చండి</string>

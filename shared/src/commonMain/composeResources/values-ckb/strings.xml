@@ -225,11 +225,8 @@
     <string name="apple_music_artist_video_quality_description">بەرزترین وردی بۆ ڤیدیۆی جووڵاوی پرۆفایلی هونەرمەندان هەڵبژێرە</string>
     <string name="youtube_canvas_quality">کوالێتیی Canvasی YouTube</string>
     <string name="youtube_canvas_quality_desc">وردیی ڤیدیۆکلیپەکانی YouTube کە وەک پاشبنەمای Canvas بەکاردێن</string>
-    <string name="youtube_canvas_mode">پەخشی Canvasی YouTube</string>
     <string name="youtube_video_canvas">ڤیدیۆی YouTube وەک Canvas</string>
     <string name="play_music_videos">ڤیدیۆکلیپ پەخش بکە</string>
-    <string name="youtube_canvas_mode_short_clips">کلیپی کورت</string>
-    <string name="youtube_canvas_mode_full_video">ڤیدیۆکلیپی تەواو</string>
     <string name="player_canvas_desc">کاتێک بەردەستن ڤیدیۆکانی Canvasی Spotify و YouTube لە پشت پەخشکەرە فراوانکراوەکە پەخش بکە. بیرگە و داتای مۆبایلی زیاتر بەکاردێت.</string>
     <string name="enable_animated_covers">بەرگە جووڵاوەکان</string>
     <string name="disable_animated_artwork_on_mobile_data">لەسەر داتای مۆبایل وێنەی جووڵاو ناچالاک بکە</string>
@@ -2515,7 +2512,6 @@
     <string name="settings_player_control_summary">ئەم کۆنترۆڵە لە پەخشکەری فراوانکراو پیشان بدە</string>
     <string name="settings_mini_player_control_summary">ئەم کۆنترۆڵە لە پەخشکەری بچووک پیشان بدە</string>
     <string name="settings_mini_player_progress_summary">پێشکەوتنی پەخش بە دەوری وێنەی پەخشکەری بچووک پیشان بدە</string>
-    <string name="settings_canvas_playback_summary">کلیپی کورت یان ڤیدیۆکلیپی تەواو لە پشت پەخشکەر پەخش بکە</string>
     <string name="settings_normalization_summary">ئاستی دەنگی گۆرانییەکان هاوسەنگ بکە تا جیاوازیی زۆر نەبێت</string>
     <string name="settings_loudness_target_summary">کاتێک یەکسانکردنی ئاستی دەنگ چالاکە، بەرزیی دەنگی ئامانج دیاری بکە</string>
     <string name="settings_stop_on_close_summary">کاتێک بە ڕاکێشانی پەنجە Metrolist لە بەرنامەکانی ئەم دواییە لادەبەیت، پەخش بوەستێنە. لە Android TV کاتێک بەرنامەکە بەجێ دەهێڵیت پەخشیش ڕادەگیرێت.</string>

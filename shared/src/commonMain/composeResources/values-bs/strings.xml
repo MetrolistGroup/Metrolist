@@ -208,12 +208,9 @@
     <string name="apple_music_artist_video_quality_description">Odaberite maksimalnu rezoluciju za animirane videozapise profila izvođača</string>
     <string name="youtube_canvas_quality">Kvalitet videozapisa YouTube Canvas</string>
     <string name="youtube_canvas_quality_desc">Rezolucija muzičkih spotova s YouTubea koji se koriste kao pozadine za Canvas</string>
-    <string name="youtube_canvas_mode">Reprodukcija videozapisa YouTube Canvas</string>
     <string name="youtube_video_canvas">Videopozadina YouTube Canvas</string>
     <string name="play_music_videos">Reproduciraj muzičke spotove</string>
     <string name="video">Video</string>
-    <string name="youtube_canvas_mode_short_clips">Kratki klipovi</string>
-    <string name="youtube_canvas_mode_full_video">Cijeli muzički spot</string>
     <string name="enable_animated_covers">Animirane naslovnice</string>
     <string name="canvas_content_order">Redoslijed sadržaja za Canvas</string>
     <string name="canvas_content_order_desc">Odaberite koji izvor animiranih slika prvo provjeriti</string>
@@ -1442,7 +1439,6 @@
     <string name="remove_from_device_desc">Ukloni s uređaja</string>
     <string name="account_sign_in">Prijavi se</string>
     <string name="filter_channels">Kanali</string>
-    <string name="settings_canvas_playback_summary">Reproduciraj kratke klipove ili cijeli muzički spot u pozadini plejera</string>
     <string name="ai_model_free">Besplatno</string>
     <string name="disable_animated_artwork_on_mobile_data">Isključi animirane naslovnice na mobilnoj mreži</string>
     <string name="playback_error_message">Greška pri reprodukciji: %1$s</string>

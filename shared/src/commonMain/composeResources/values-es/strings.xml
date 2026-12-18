@@ -1799,11 +1799,8 @@
     <string name="animated_cover_resolution_desc">Los clips de una sola resolución utilizan su resolución original</string>
     <string name="youtube_canvas_quality">Calidad de Canvas de YouTube</string>
     <string name="youtube_canvas_quality_desc">Resolución de los vídeos musicales de YouTube que se muestran como fondos de canvas</string>
-    <string name="youtube_canvas_mode">Reproducción de canvas de YouTube</string>
     <string name="youtube_video_canvas">Canvas de vídeo de YouTube</string>
     <string name="play_music_videos">Reproducir vídeos musicales</string>
-    <string name="youtube_canvas_mode_short_clips">Clips cortos</string>
-    <string name="youtube_canvas_mode_full_video">Vídeo musical completo</string>
     <string name="canvas_content_order">Orden de las fuentes de contenido de Canvas</string>
     <string name="canvas_content_order_desc">Elige qué fuente de ilustraciones animadas debe probar primero la aplicación</string>
     <string name="canvas_source_youtube_music_video">Vídeo musical de YouTube</string>
@@ -2196,7 +2193,6 @@
     <string name="settings_player_control_summary">Muestra este control en el reproductor expandido</string>
     <string name="settings_mini_player_control_summary">Muestra este control en el minirreproductor</string>
     <string name="settings_mini_player_progress_summary">Muestra el progreso de reproducción alrededor de la imagen del minirreproductor</string>
-    <string name="settings_canvas_playback_summary">Reproduce clips cortos o el vídeo musical completo detrás del reproductor</string>
     <string name="settings_normalization_summary">Equilibra el volumen entre canciones para evitar grandes cambios</string>
     <string name="settings_loudness_target_summary">Establece la sonoridad objetivo cuando la normalización de audio esté activada</string>
     <string name="settings_stop_on_close_summary">Detén la reproducción al quitar Metrolist de las aplicaciones recientes</string>

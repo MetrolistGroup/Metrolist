@@ -180,12 +180,9 @@
     <string name="apple_music_artist_video_quality_description">ਐਨੀਮੇਟਡ ਕਲਾਕਾਰ ਪ੍ਰੋਫਾਈਲ ਵੀਡੀਓਜ਼ ਲਈ ਅਧਿਕਤਮ ਰੈਜ਼ੋਲਿਊਸ਼ਨ ਚੁਣੋ</string>
     <string name="youtube_canvas_quality">YouTube ਕੈਨਵਸ ਦੀ ਗੁਣਵੱਤਾ</string>
     <string name="youtube_canvas_quality_desc">ਕੈਨਵਸ ਦੇ ਪਿਛੋਕੜ ਵਜੋਂ ਦਿਖਾਏ ਜਾਂਦੇ YouTube ਸੰਗੀਤ ਵੀਡੀਓਜ਼ ਦਾ ਰੈਜ਼ੋਲਿਊਸ਼ਨ</string>
-    <string name="youtube_canvas_mode">YouTube ਕੈਨਵਸ ਪਲੇਬੈਕ</string>
     <string name="youtube_video_canvas">YouTube ਵੀਡੀਓ ਕੈਨਵਸ</string>
     <string name="play_music_videos">ਸੰਗੀਤ ਵੀਡੀਓ ਚਲਾਓ</string>
     <string name="video">ਵੀਡੀਓ</string>
-    <string name="youtube_canvas_mode_short_clips">ਛੋਟੀਆਂ ਕਲਿੱਪਾਂ</string>
-    <string name="youtube_canvas_mode_full_video">ਪੂਰਾ ਸੰਗੀਤ ਵੀਡੀਓ</string>
     <string name="enable_animated_covers">ਐਨੀਮੇਟਡ ਕਵਰ</string>
     <string name="canvas_content_order">ਕੈਨਵਸ ਸਮੱਗਰੀ ਦੀ ਤਰਤੀਬ</string>
     <string name="canvas_content_order_desc">ਚੁਣੋ ਕਿ ਕਿਹੜਾ ਐਨੀਮੇਟਡ ਆਰਟਵਰਕ ਸਰੋਤ ਪਹਿਲਾਂ ਅਜ਼ਮਾਇਆ ਜਾਵੇ</string>
@@ -1438,7 +1435,6 @@
     <string name="account_sign_in">ਸਾਈਨ ਇਨ ਕਰੋ</string>
     <string name="filter_channels">ਚੈਨਲ</string>
     <string name="gradient">ਗਰੇਡੀਐਂਟ</string>
-    <string name="settings_canvas_playback_summary">ਪਲੇਅਰ ਪਿੱਛੇ ਛੋਟੀਆਂ ਕਲਿੱਪਾਂ ਜਾਂ ਪੂਰਾ ਸੰਗੀਤ ਵੀਡੀਓ ਚਲਾਓ</string>
     <string name="ai_model_free">ਮੁਫ਼ਤ</string>
     <string name="disable_animated_artwork_on_mobile_data">ਮੋਬਾਈਲ ਡਾਟੇ 'ਤੇ ਐਨੀਮੇਟਡ ਤਸਵੀਰਾਂ ਬੰਦ ਕਰੋ</string>
     <string name="playback_error_message">ਪਲੇਬੈਕ ਵਿੱਚ ਗਲਤੀ: %1$s</string>

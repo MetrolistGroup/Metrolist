@@ -1838,11 +1838,8 @@
     <string name="animated_cover_resolution_desc">Klipy z pojedynczą rozdzielczością zachowują swoją oryginalną rozdzielczość</string>
     <string name="youtube_canvas_quality">Jakość animowanego tła YouTube</string>
     <string name="youtube_canvas_quality_desc">Rozdzielczość teledysków YouTube używanych jako animowane tła</string>
-    <string name="youtube_canvas_mode">Odtwarzanie animowanego tła YouTube</string>
     <string name="youtube_video_canvas">Wideo z YouTube jako tło</string>
     <string name="play_music_videos">Odtwarzaj teledyski</string>
-    <string name="youtube_canvas_mode_short_clips">Krótkie klipy</string>
-    <string name="youtube_canvas_mode_full_video">Pełny teledysk</string>
     <string name="canvas_content_order">Kolejność treści animowanego tła</string>
     <string name="canvas_content_order_desc">Wybierz, z którego źródła animowanych grafik aplikacja ma skorzystać w pierwszej kolejności</string>
     <string name="canvas_source_youtube_music_video">Teledyski z YouTube</string>
@@ -2440,7 +2437,6 @@
     <string name="settings_player_control_summary">Pokaż ten element sterowania w rozwiniętym odtwarzaczu</string>
     <string name="settings_mini_player_control_summary">Pokaż ten element sterowania w miniodtwarzaczu</string>
     <string name="settings_mini_player_progress_summary">Pokaż postęp odtwarzania wokół okładki w miniodtwarzaczu</string>
-    <string name="settings_canvas_playback_summary">Odtwarzaj krótkie fragmenty lub cały teledysk w tle odtwarzacza</string>
     <string name="settings_normalization_summary">Wyrównaj głośność utworów, aby uniknąć dużych różnic</string>
     <string name="settings_loudness_target_summary">Ustaw docelową głośność przy włączonej normalizacji dźwięku</string>
     <string name="settings_stop_on_close_summary">Zatrzymuje odtwarzanie po usunięciu aplikacji Metrolist z ostatnich aplikacji. Na Android TV odtwarzanie jest również wstrzymywane po opuszczeniu aplikacji.</string>

@@ -631,12 +631,9 @@
     <string name="apple_music_artist_video_quality_description">Animated artist profile videos ke liye maximum resolution chunein</string>
     <string name="youtube_canvas_quality">YouTube Canvas ki quality</string>
     <string name="youtube_canvas_quality_desc">Canvas backgrounds ke roop mein dikhaye gaye YouTube music videos ka resolution</string>
-    <string name="youtube_canvas_mode">YouTube Canvas ka playback</string>
     <string name="youtube_video_canvas">YouTube video ka canvas</string>
     <string name="play_music_videos">Music videos chalayein</string>
     <string name="video">Video</string>
-    <string name="youtube_canvas_mode_short_clips">Chhote clips</string>
-    <string name="youtube_canvas_mode_full_video">Pura music video</string>
     <string name="canvas_content_order">Canvas content ka kram</string>
     <string name="canvas_content_order_desc">Chunein ki animated artwork ka kaunsa source pehle aazmaya jaye</string>
     <string name="canvas_source_youtube_music_video">YouTube music video</string>
@@ -883,7 +880,6 @@
     <string name="settings_player_control_summary">Yeh control bade player mein dikhayein</string>
     <string name="settings_mini_player_control_summary">Yeh control mini player mein dikhayein</string>
     <string name="settings_mini_player_progress_summary">Mini player ke artwork ke chaaron taraf playback ki progress dikhayein</string>
-    <string name="settings_canvas_playback_summary">Player ke peeche chhote clips ya poora music video chalayein</string>
     <string name="settings_normalization_summary">Gaanon ki awaaz ek jaisi rakhein taaki volume achaanak na badle</string>
     <string name="settings_loudness_target_summary">Audio normalization chalu hone par awaaz ka level tay karein</string>
     <string name="settings_stop_on_close_summary">Recent apps se Metrolist ko swipe karke hatane par playback rok dein. Android TV par app se baahar nikalne par bhi playback ruk jaata hai.</string>

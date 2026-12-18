@@ -186,12 +186,9 @@
     <string name="apple_music_artist_video_quality_description">Выберыце максімальную раздзяляльнасць для анімаваных відэа ў профілі выканаўцы</string>
     <string name="youtube_canvas_quality">Якасць палатна YouTube</string>
     <string name="youtube_canvas_quality_desc">Раздзяляльнасць музычных відэа YouTube, якія выкарыстоўваюцца як фон палатна</string>
-    <string name="youtube_canvas_mode">Прайграванне палатна YouTube</string>
     <string name="youtube_video_canvas">Відэапалатно YouTube</string>
     <string name="play_music_videos">Прайграваць музычныя відэа</string>
     <string name="video">Відэа</string>
-    <string name="youtube_canvas_mode_short_clips">Кароткія кліпы</string>
-    <string name="youtube_canvas_mode_full_video">Поўнае музычнае відэа</string>
     <string name="enable_animated_covers">Анімаваныя вокладкі</string>
     <string name="canvas_content_order">Парадак змесціва Canvas</string>
     <string name="canvas_content_order_desc">Выберыце, якую крыніцу анімаваных выяў правяраць першай</string>
@@ -1414,7 +1411,6 @@
     <string name="remove_from_device_desc">Выдаліць з прылады</string>
     <string name="account_sign_in">Увайсці</string>
     <string name="filter_channels">Каналы</string>
-    <string name="settings_canvas_playback_summary">Прайграваць кароткія кліпы або поўнае музычнае відэа на фоне прайгравальніка</string>
     <string name="ai_model_free">Бясплатна</string>
     <string name="disable_animated_artwork_on_mobile_data">Адключаць анімаваныя вокладкі пры выкарыстанні мабільных даных</string>
     <string name="playback_error_message">Памылка прайгравання: %1$s</string>

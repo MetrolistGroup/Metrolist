@@ -172,12 +172,9 @@
     <string name="apple_music_artist_video_quality_description">শিল্পীর অ্যানিমেটেড প্রোফাইল ভিডিওর সর্বোচ্চ রেজোলিউশন বাছুন</string>
     <string name="youtube_canvas_quality">YouTube ক্যানভাসের মান</string>
     <string name="youtube_canvas_quality_desc">ক্যানভাস ব্যাকগ্রাউন্ডে দেখানো YouTube মিউজিক ভিডিওর রেজোলিউশন</string>
-    <string name="youtube_canvas_mode">YouTube ক্যানভাস প্লেব্যাক</string>
     <string name="youtube_video_canvas">YouTube ভিডিও ক্যানভাস</string>
     <string name="play_music_videos">মিউজিক ভিডিও চালান</string>
     <string name="video">ভিডিও</string>
-    <string name="youtube_canvas_mode_short_clips">ছোট ক্লিপ</string>
-    <string name="youtube_canvas_mode_full_video">সম্পূর্ণ মিউজিক ভিডিও</string>
     <string name="enable_animated_covers">অ্যানিমেটেড কভার</string>
     <string name="canvas_content_order">ক্যানভাসে কনটেন্টের ক্রম</string>
     <string name="canvas_content_order_desc">কোন অ্যানিমেটেড আর্টওয়ার্ক উৎসটি আগে ব্যবহার করা হবে তা বেছে নিন</string>
@@ -1433,7 +1430,6 @@
     <string name="account_sign_in">সাইন ইন করুন</string>
     <string name="filter_channels">চ্যানেল</string>
     <string name="gradient">গ্রেডিয়েন্ট</string>
-    <string name="settings_canvas_playback_summary">প্লেয়ারের পেছনে ছোট ক্লিপ বা সম্পূর্ণ মিউজিক ভিডিও চালান</string>
     <string name="ai_model_free">বিনামূল্যে</string>
     <string name="disable_animated_artwork_on_mobile_data">মোবাইল ডেটায় অ্যানিমেশন বন্ধ রাখুন</string>
     <string name="playback_error_message">প্লেব্যাকে ত্রুটি: %1$s</string>

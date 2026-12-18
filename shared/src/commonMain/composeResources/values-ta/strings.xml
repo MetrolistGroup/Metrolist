@@ -201,12 +201,9 @@
     <string name="apple_music_artist_video_quality_description">அனிமேஷன் கலைஞர் சுயவிவர வீடியோக்களுக்கான அதிகபட்ச தெளிவுத்திறனைத் தேர்வுசெய்யவும்</string>
     <string name="youtube_canvas_quality">YouTube கேன்வாஸ் தரம்</string>
     <string name="youtube_canvas_quality_desc">கேன்வாஸ் பின்னணியாகக் காட்டப்படும் YouTube இசை வீடியோக்களின் தெளிவுத்திறன்</string>
-    <string name="youtube_canvas_mode">YouTube கேன்வாஸ் இயக்கம்</string>
     <string name="youtube_video_canvas">YouTube வீடியோ கேன்வாஸ்</string>
     <string name="play_music_videos">இசை வீடியோக்களை இயக்கு</string>
     <string name="video">வீடியோ</string>
-    <string name="youtube_canvas_mode_short_clips">குறுகிய கிளிப்புகள்</string>
-    <string name="youtube_canvas_mode_full_video">முழு இசை வீடியோ</string>
     <string name="enable_animated_covers">அசைவூட்டப்பட்ட அட்டைகள்</string>
     <string name="canvas_content_order">கேன்வாஸ் உள்ளடக்க வரிசை</string>
     <string name="canvas_content_order_desc">அசைவூட்டப்பட்ட படங்களுக்கு முதலில் எந்த மூலத்தைச் செயலி முயல வேண்டும் எனத் தேர்ந்தெடுக்கவும்</string>
@@ -1444,7 +1441,6 @@
     <string name="account_sign_in">உள்நுழை</string>
     <string name="filter_channels">சேனல்கள்</string>
     <string name="gradient">நிறச்சாய்வு</string>
-    <string name="settings_canvas_playback_summary">இசைப்பானின் பின்னணியில் சிறு காட்சிகளையோ முழு இசை வீடியோவையோ இயக்கு</string>
     <string name="ai_model_free">இலவசம்</string>
     <string name="disable_animated_artwork_on_mobile_data">மொபைல் தரவில் அசைவூட்டத்தை முடக்கு</string>
     <string name="playback_error_message">இயக்கப் பிழை: %1$s</string>

@@ -1812,11 +1812,8 @@
     <string name="animated_cover_resolution_desc">Clipurile cu o singură rezoluție folosesc rezoluția originală</string>
     <string name="youtube_canvas_quality">Calitatea canvasului YouTube</string>
     <string name="youtube_canvas_quality_desc">Rezoluția videoclipurilor muzicale YouTube utilizate ca fundaluri Canvas</string>
-    <string name="youtube_canvas_mode">Redare canvas YouTube</string>
     <string name="youtube_video_canvas">Canvas video YouTube</string>
     <string name="play_music_videos">Redă videoclipuri muzicale</string>
-    <string name="youtube_canvas_mode_short_clips">Clipuri scurte</string>
-    <string name="youtube_canvas_mode_full_video">Videoclip muzical complet</string>
     <string name="canvas_content_order">Ordinea conținutului Canvas</string>
     <string name="canvas_content_order_desc">Alege sursa de conținut animat pe care aplicația o încearcă mai întâi</string>
     <string name="canvas_source_youtube_music_video">Videoclip muzical YouTube</string>
@@ -2415,7 +2412,6 @@
     <string name="settings_player_control_summary">Afișează această comandă în playerul extins</string>
     <string name="settings_mini_player_control_summary">Afișează această comandă în mini player</string>
     <string name="settings_mini_player_progress_summary">Afișează progresul redării în jurul copertei din mini player</string>
-    <string name="settings_canvas_playback_summary">Redă fragmente scurte sau întregul videoclip muzical în spatele playerului</string>
     <string name="settings_normalization_summary">Echilibrează volumul între melodii pentru a evita diferențele mari</string>
     <string name="settings_loudness_target_summary">Setează nivelul de zgomot țintă atunci când normalizarea audio este activată</string>
     <string name="settings_stop_on_close_summary">Oprește redarea atunci când aplicația Metrolist este eliminată din aplicațiile recente. Pe Android TV, redarea este, de asemenea, întreruptă atunci când părăsești aplicația.</string>

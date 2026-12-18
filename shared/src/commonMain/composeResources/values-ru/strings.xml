@@ -1837,11 +1837,8 @@
     <string name="animated_cover_resolution_desc">Клипы одного разрешения используют исходное разрешение</string>
     <string name="youtube_canvas_quality">Качество фона YouTube</string>
     <string name="youtube_canvas_quality_desc">Разрешение клипов YouTube, используемых в качестве фона</string>
-    <string name="youtube_canvas_mode">Воспроизведение видеофона YouTube</string>
     <string name="youtube_video_canvas">Видеофон YouTube</string>
     <string name="play_music_videos">Воспроизводить клипы</string>
-    <string name="youtube_canvas_mode_short_clips">Короткие клипы</string>
-    <string name="youtube_canvas_mode_full_video">Полный клип</string>
     <string name="canvas_content_order">Порядок содержимого фона</string>
     <string name="canvas_content_order_desc">Выберите, какой источник анимированной обложки будет использоваться первым</string>
     <string name="canvas_source_youtube_music_video">Клип YouTube</string>
@@ -2068,7 +2065,6 @@
     <string name="settings_player_control_summary">Показывать этот элемент управления в развёрнутом плеере</string>
     <string name="settings_mini_player_control_summary">Показывать этот элемент управления в мини-плеере</string>
     <string name="settings_mini_player_progress_summary">Показывать ход воспроизведения вокруг обложки мини-плеера</string>
-    <string name="settings_canvas_playback_summary">Воспроизводить короткие фрагменты или полный клип на фоне плеера</string>
     <string name="settings_normalization_summary">Выравнивать громкость песен, чтобы избежать резких перепадов</string>
     <string name="settings_loudness_target_summary">Задайте целевую громкость при включённой нормализации звука</string>
     <string name="settings_stop_on_close_summary">Останавливать воспроизведение при смахивании Metrolist из недавних приложений. На Android TV воспроизведение также приостанавливается при выходе из приложения.</string>

@@ -1348,11 +1348,8 @@
     <string name="animated_cover_resolution_desc">Klipit, joilla on vain yksi resoluutio, käyttävät sitä</string>
     <string name="youtube_canvas_quality">YouTube-taustojen laatu</string>
     <string name="youtube_canvas_quality_desc">Soittimen taustana näytettävien YouTube-musiikkivideoiden resoluutio</string>
-    <string name="youtube_canvas_mode">YouTube-taustojen toisto</string>
     <string name="youtube_video_canvas">YouTube-videotausta</string>
     <string name="play_music_videos">Toista musiikkivideot</string>
-    <string name="youtube_canvas_mode_short_clips">Lyhyet klipit</string>
-    <string name="youtube_canvas_mode_full_video">Kokonaiset musiikkivideot</string>
     <string name="apple_music_artist_images_title">Artistien kuvat Apple Musicista</string>
     <string name="apple_music_artist_images_description">Käytä korkearesoluutioisia Apple Music -profiilikuvia artistisivuilla</string>
     <string name="apple_music_artist_videos_title">Apple Music -artistiprofiilivideot</string>
@@ -2144,7 +2141,6 @@
     <string name="settings_player_control_summary">Näytä tämä säädin laajennetussa soittimessa</string>
     <string name="settings_mini_player_control_summary">Näytä tämä säädin minisoittimessa</string>
     <string name="settings_mini_player_progress_summary">Näytä toiston eteneminen minisoittimen kansikuvan ympärillä</string>
-    <string name="settings_canvas_playback_summary">Toista lyhyitä leikkeitä tai koko musiikkivideo soittimen taustalla</string>
     <string name="settings_normalization_summary">Tasaa kappaleiden äänenvoimakkuutta suurten erojen välttämiseksi</string>
     <string name="settings_loudness_target_summary">Aseta tavoitevoimakkuus, kun äänen normalisointi on käytössä</string>
     <string name="settings_stop_on_close_summary">Pysäytä toisto, kun pyyhkäiset Metrolistin pois viimeksi käytetyistä sovelluksista. Android TV:ssä toisto keskeytyy myös, kun poistut sovelluksesta.</string>

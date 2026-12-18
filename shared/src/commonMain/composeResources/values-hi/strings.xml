@@ -876,12 +876,9 @@
     <string name="apple_music_artist_video_quality_description">एनिमेटेड कलाकार प्रोफ़ाइल वीडियो का अधिकतम रिज़ॉल्यूशन चुनें</string>
     <string name="youtube_canvas_quality">YouTube Canvas की गुणवत्ता</string>
     <string name="youtube_canvas_quality_desc">Canvas पृष्ठभूमि के रूप में दिखाए गए YouTube संगीत वीडियो का रिज़ॉल्यूशन</string>
-    <string name="youtube_canvas_mode">YouTube Canvas प्लेबैक</string>
     <string name="youtube_video_canvas">YouTube वीडियो कैनवस</string>
     <string name="play_music_videos">संगीत वीडियो चलाएँ</string>
     <string name="video">वीडियो</string>
-    <string name="youtube_canvas_mode_short_clips">छोटी क्लिप</string>
-    <string name="youtube_canvas_mode_full_video">पूरा संगीत वीडियो</string>
     <string name="canvas_content_order">Canvas के कॉन्टेंट का क्रम</string>
     <string name="canvas_content_order_desc">चुनें कि एनिमेटेड आर्टवर्क का कौन-सा स्रोत पहले आज़माया जाए</string>
     <string name="canvas_source_youtube_music_video">YouTube संगीत वीडियो</string>
@@ -1209,7 +1206,6 @@
     <string name="settings_player_control_summary">यह कंट्रोल बड़े प्लेयर में दिखाएँ</string>
     <string name="settings_mini_player_control_summary">यह कंट्रोल मिनी प्लेयर में दिखाएँ</string>
     <string name="settings_mini_player_progress_summary">मिनी प्लेयर के कवर के चारों ओर गाने की प्रगति दिखाएँ</string>
-    <string name="settings_canvas_playback_summary">प्लेयर के पीछे छोटे क्लिप या पूरा म्यूज़िक वीडियो चलाएँ</string>
     <string name="settings_normalization_summary">गानों की आवाज़ का स्तर बराबर रखें ताकि बड़ा फ़र्क न हो</string>
     <string name="settings_loudness_target_summary">ऑडियो नॉर्मलाइज़ेशन चालू होने पर आवाज़ का लक्ष्य स्तर तय करें</string>
     <string name="settings_stop_on_close_summary">हाल के ऐप्स से Metrolist को स्वाइप करके हटाने पर प्लेबैक रोकें। Android TV पर ऐप से बाहर निकलने पर भी प्लेबैक रुकता है।</string>

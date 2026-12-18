@@ -323,12 +323,9 @@
     <string name="apple_music_artist_video_quality_description">Izberite največjo ločljivost za animirane videoposnetke profila izvajalca</string>
     <string name="youtube_canvas_quality">Kakovost platna YouTube</string>
     <string name="youtube_canvas_quality_desc">Ločljivost glasbenih videoposnetkov YouTube, prikazanih kot ozadja platna</string>
-    <string name="youtube_canvas_mode">Predvajanje platna YouTube</string>
     <string name="youtube_video_canvas">Video platno YouTube</string>
     <string name="play_music_videos">Predvajaj glasbene videe</string>
     <string name="video">Video</string>
-    <string name="youtube_canvas_mode_short_clips">Kratki posnetki</string>
-    <string name="youtube_canvas_mode_full_video">Celoten glasbeni video</string>
     <string name="canvas_content_order">Vrstni red vsebine platna</string>
     <string name="canvas_content_order_desc">Izberite, kateri vir animiranih slik bo najprej preverjen</string>
     <string name="canvas_source_youtube_music_video">YouTube glasbeni video</string>
@@ -1498,7 +1495,6 @@
     <string name="spotify_login_open">Prijava je odprta</string>
     <string name="remove_from_device_desc">Odstrani iz naprave</string>
     <string name="account_sign_in">Prijava</string>
-    <string name="settings_canvas_playback_summary">V ozadju predvajalnika predvajaj kratke posnetke ali celoten glasbeni videoposnetek</string>
     <string name="ai_model_free">Brezplačno</string>
     <string name="disable_animated_artwork_on_mobile_data">Pri uporabi mobilnih podatkov onemogoči animirane slike</string>
     <string name="playback_error_message">Napaka pri predvajanju: %1$s</string>

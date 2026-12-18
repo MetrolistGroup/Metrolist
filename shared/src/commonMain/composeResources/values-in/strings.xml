@@ -1089,11 +1089,8 @@
     <string name="apple_music_artist_video_quality_description">Pilih resolusi maksimum untuk video profil artis animasi</string>
     <string name="youtube_canvas_quality">Kualitas kanvas YouTube</string>
     <string name="youtube_canvas_quality_desc">Resolusi video musik YouTube yang digunakan sebagai latar kanvas</string>
-    <string name="youtube_canvas_mode">Pemutaran kanvas YouTube</string>
     <string name="youtube_video_canvas">Kanvas video YouTube</string>
     <string name="play_music_videos">Putar video musik</string>
-    <string name="youtube_canvas_mode_short_clips">Klip pendek</string>
-    <string name="youtube_canvas_mode_full_video">Video musik lengkap</string>
     <string name="canvas_content_order">Urutan konten kanvas</string>
     <string name="canvas_content_order_desc">Pilih sumber artwork animasi mana yang aplikasi coba terlebih dahulu</string>
     <string name="logout">Keluar</string>
@@ -2347,7 +2344,6 @@
     <string name="settings_player_control_summary">Tampilkan kontrol ini di pemutar yang diperluas</string>
     <string name="settings_mini_player_control_summary">Tampilkan kontrol ini di pemutar mini</string>
     <string name="settings_mini_player_progress_summary">Tampilkan kemajuan pemutaran di sekeliling sampul pemutar mini</string>
-    <string name="settings_canvas_playback_summary">Putar klip pendek atau seluruh video musik di belakang pemutar</string>
     <string name="settings_normalization_summary">Seimbangkan volume antar lagu agar tidak berbeda jauh</string>
     <string name="settings_loudness_target_summary">Atur target kelantangan saat normalisasi audio aktif</string>
     <string name="settings_stop_on_close_summary">Hentikan pemutaran saat Metrolist digeser keluar dari aplikasi terbaru. Di Android TV, pemutaran juga dijeda saat Anda keluar dari aplikasi.</string>

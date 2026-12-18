@@ -265,11 +265,8 @@
     <string name="apple_music_artist_video_quality_description">İfaçıların animasiyalı profil videoları üçün maksimum ayırdetməni seçin</string>
     <string name="youtube_canvas_quality">YouTube Canvas keyfiyyəti</string>
     <string name="youtube_canvas_quality_desc">Canvas fonu kimi istifadə olunan YouTube musiqi videolarının ayırdetməsi</string>
-    <string name="youtube_canvas_mode">YouTube Canvas videolarının oxudulması</string>
     <string name="youtube_video_canvas">YouTube video fonu</string>
     <string name="play_music_videos">Musiqi videolarını oxut</string>
-    <string name="youtube_canvas_mode_short_clips">Qısa kliplər</string>
-    <string name="youtube_canvas_mode_full_video">Tam musiqi videosu</string>
     <string name="player_canvas_desc">Mövcud olduqda genişləndirilmiş pleyerin fonunda Spotify və YouTube Canvas videolarını oxut. Daha çox yaddaş və mobil internet sərf edir.</string>
     <string name="enable_animated_covers">Animasiyalı üz qabıqları</string>
     <string name="disable_animated_artwork_on_mobile_data">Mobil internetdən istifadə edərkən animasiyalı şəkilləri söndür</string>
@@ -2711,7 +2708,6 @@
     <string name="settings_player_control_summary">Bu idarəetmə elementini genişləndirilmiş pleyerdə göstər</string>
     <string name="settings_mini_player_control_summary">Bu idarəetmə elementini mini pleyerdə göstər</string>
     <string name="settings_mini_player_progress_summary">Oxutmanın gedişini mini pleyerdə üz qabığının ətrafında göstər</string>
-    <string name="settings_canvas_playback_summary">Pleyerin fonunda qısa kliplər və ya tam musiqi videosunu oxut</string>
     <string name="settings_normalization_summary">Kəskin dəyişikliklərin qarşısını almaq üçün mahnıların səs səviyyəsini tarazla</string>
     <string name="settings_loudness_target_summary">Səsin normallaşdırılması aktiv olduqda hədəf səs şiddətini təyin edin</string>
     <string name="settings_stop_on_close_summary">Metrolist son tətbiqlər siyahısından sürüşdürülüb çıxarılanda oxutmanı dayandır. Android TV-də tətbiqdən çıxanda da oxutma dayandırılır.</string>

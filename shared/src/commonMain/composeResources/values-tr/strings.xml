@@ -1747,11 +1747,8 @@
     <string name="animated_cover_resolution_desc">Tek çözünürlüklü klipler orijinal çözünürlüklerini kullanır</string>
     <string name="youtube_canvas_quality">YouTube Canvas kalitesi</string>
     <string name="youtube_canvas_quality_desc">Canvas arka planı olarak kullanılan YouTube müzik videolarının çözünürlüğü</string>
-    <string name="youtube_canvas_mode">YouTube Canvas oynatma</string>
     <string name="youtube_video_canvas">YouTube videolarıyla Canvas</string>
     <string name="play_music_videos">Müzik videolarını oynat</string>
-    <string name="youtube_canvas_mode_short_clips">Kısa klipler</string>
-    <string name="youtube_canvas_mode_full_video">Tam müzik videosu</string>
     <string name="canvas_content_order">Canvas içerik sırası</string>
     <string name="canvas_content_order_desc">Hareketli resimler için önce hangi kaynağın deneneceğini seçin</string>
     <string name="canvas_source_youtube_music_video">YouTube müzik videosu</string>
@@ -1970,7 +1967,6 @@
     <string name="settings_player_control_summary">Bu denetimi genişletilmiş müzik çalarda gösterin</string>
     <string name="settings_mini_player_control_summary">Bu denetimi mini müzik çalarda gösterin</string>
     <string name="settings_mini_player_progress_summary">Oynatma ilerlemesini mini müzik çaların kapağı çevresinde gösterin</string>
-    <string name="settings_canvas_playback_summary">Müzik çaların arkasında kısa klipleri veya müzik videosunun tamamını oynatın</string>
     <string name="settings_normalization_summary">Büyük farkları önlemek için şarkıların ses düzeylerini dengeleyin</string>
     <string name="settings_loudness_target_summary">Ses normalleştirme açıkken hedef ses düzeyini ayarlayın</string>
     <string name="settings_stop_on_close_summary">Metrolist son kullanılan uygulamalardan kaydırılarak kaldırıldığında oynatma durur. Android TV'de uygulamadan ayrıldığınızda da oynatma duraklatılır.</string>

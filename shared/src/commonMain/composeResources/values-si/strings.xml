@@ -31,12 +31,9 @@
     <string name="apple_music_artist_video_quality_description">සජීවිකරණ කලාකරුවන්ගේ පැතිකඩ වීඩියෝ සඳහා උපරිම විභේදනය තෝරන්න</string>
     <string name="youtube_canvas_quality">YouTube කැන්වස් ගුණත්වය</string>
     <string name="youtube_canvas_quality_desc">කැන්වස් පසුබිම් ලෙස පෙන්වන YouTube සංගීත වීඩියෝවල විභේදනය</string>
-    <string name="youtube_canvas_mode">YouTube කැන්වස් වාදනය</string>
     <string name="youtube_video_canvas">YouTube වීඩියෝ කැන්වස්</string>
     <string name="play_music_videos">සංගීත වීඩියෝ වාදනය කරන්න</string>
     <string name="video">වීඩියෝ</string>
-    <string name="youtube_canvas_mode_short_clips">කෙටි ක්ලිප්</string>
-    <string name="youtube_canvas_mode_full_video">සම්පූර්ණ සංගීත වීඩියෝව</string>
     <string name="enable_animated_covers">සජීවිකරණ ආවරණ සබල කරන්න</string>
     <string name="canvas_content_order">කැන්වස් අන්තර්ගත අනුපිළිවෙළ</string>
     <string name="canvas_content_order_desc">පළමුව උත්සාහ කරන්නේ කුමන සජීවිකරණ කලා කෘති මූලාශ්‍රයද යන්න තෝරන්න</string>
@@ -1357,7 +1354,6 @@
     <string name="filter_channels">නාලිකා</string>
     <string name="action_download">බාගන්න</string>
     <string name="gradient">වර්ණ සංක්‍රමණය</string>
-    <string name="settings_canvas_playback_summary">වාදකය පිටුපස කෙටි ක්ලිප් හෝ සම්පූර්ණ සංගීත වීඩියෝව වාදනය කරන්න</string>
     <string name="ai_model_free">නොමිලේ</string>
     <string name="disable_animated_artwork_on_mobile_data">ජංගම දත්ත මත සජීවිකරණ රූප අක්‍රිය කරන්න</string>
     <string name="playback_error_message">වාදන දෝෂයක්: %1$s</string>

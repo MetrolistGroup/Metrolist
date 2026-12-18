@@ -1758,11 +1758,8 @@
     <string name="animated_cover_resolution_desc">Clips, die nur eine Auflösung haben, nutzen die Originalauflösung</string>
     <string name="youtube_canvas_quality">YouTube Canvas-Qualität</string>
     <string name="youtube_canvas_quality_desc">Auflösung für YouTube-Musikvideos, die als Canvas-Hintergründe genutzt werden</string>
-    <string name="youtube_canvas_mode">YouTube Canvas-Wiedergabe</string>
     <string name="youtube_video_canvas">YouTube-Video-Canvas</string>
     <string name="play_music_videos">Musikvideos abspielen</string>
-    <string name="youtube_canvas_mode_short_clips">Kurze Clips</string>
-    <string name="youtube_canvas_mode_full_video">Vollständiges Musikvideo</string>
     <string name="canvas_content_order">Reihenfolge der Canvas-Inhalte</string>
     <string name="canvas_content_order_desc">Wähle, welche Quelle animierter Grafiken zuerst verwendet wird</string>
     <string name="canvas_source_youtube_music_video">YouTube-Musikvideo</string>
@@ -2347,7 +2344,6 @@
     <string name="settings_player_control_summary">Zeige dieses Bedienelement im erweiterten Player</string>
     <string name="settings_mini_player_control_summary">Zeige dieses Bedienelement im Mini-Player</string>
     <string name="settings_mini_player_progress_summary">Zeige den Wiedergabefortschritt um das Cover des Mini-Players</string>
-    <string name="settings_canvas_playback_summary">Spiele kurze Clips oder das ganze Musikvideo hinter dem Player ab</string>
     <string name="settings_normalization_summary">Gleiche die Lautstärke zwischen Songs an, um große Unterschiede zu vermeiden</string>
     <string name="settings_loudness_target_summary">Lege die Ziellautheit bei aktivierter Audionormalisierung fest</string>
     <string name="settings_stop_on_close_summary">Stoppe die Wiedergabe, wenn du Metrolist aus der Übersicht der zuletzt verwendeten Apps wischst. Auf Android TV pausiert die Wiedergabe auch, wenn du die App verlässt.</string>

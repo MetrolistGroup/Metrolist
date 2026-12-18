@@ -208,12 +208,9 @@
     <string name="apple_music_artist_video_quality_description">בחר את הרזולוציה המרבית לסרטוני פרופיל מונפשים של אמנים</string>
     <string name="youtube_canvas_quality">איכות קנבס של YouTube</string>
     <string name="youtube_canvas_quality_desc">רזולוציית סרטוני המוזיקה מ-YouTube המוצגים כרקע קנבס</string>
-    <string name="youtube_canvas_mode">השמעת קנבס של YouTube</string>
     <string name="youtube_video_canvas">קנבס וידאו של YouTube</string>
     <string name="play_music_videos">נגן סרטוני מוזיקה</string>
     <string name="video">וידאו</string>
-    <string name="youtube_canvas_mode_short_clips">קטעים קצרים</string>
-    <string name="youtube_canvas_mode_full_video">קליפ מלא</string>
     <string name="enable_animated_covers">אפשר עטיפות מונפשות</string>
     <string name="canvas_content_order">סדר תוכן קנבס</string>
     <string name="canvas_content_order_desc">בחר איזה מקור לעטיפות מונפשות לנסות קודם</string>
@@ -479,7 +476,6 @@
     <string name="settings_player_control_summary">הצגת הפקד הזה בנגן המורחב</string>
     <string name="settings_mini_player_control_summary">הצגת הפקד הזה בנגן הממוזער</string>
     <string name="settings_mini_player_progress_summary">הצגת התקדמות הנגינה מסביב לעטיפה בנגן הממוזער</string>
-    <string name="settings_canvas_playback_summary">נגינת קטעים קצרים או הקליפ המלא מאחורי הנגן</string>
     <string name="settings_normalization_summary">איזון עוצמת השמע בין שירים למניעת הבדלים גדולים</string>
     <string name="settings_loudness_target_summary">הגדרת עוצמת השמע הרצויה כשנרמול השמע פעיל</string>
     <string name="settings_stop_on_close_summary">עצירת ההשמעה כשמסירים את Metrolist בהחלקה מרשימת האפליקציות האחרונות. ב־Android TV ההשמעה מושהית גם ביציאה מהאפליקציה.</string>

@@ -235,12 +235,9 @@
     <string name="apple_music_artist_video_quality_description">حداکثر وضوح ویدیوهای متحرک نمایهٔ هنرمندان را انتخاب کنید</string>
     <string name="youtube_canvas_quality">کیفیت بوم YouTube</string>
     <string name="youtube_canvas_quality_desc">وضوح ویدیوهای موسیقی YouTube که پس‌زمینه بوم هستند</string>
-    <string name="youtube_canvas_mode">پخش بوم YouTube</string>
     <string name="youtube_video_canvas">بوم ویدیویی YouTube</string>
     <string name="play_music_videos">پخش ویدیوهای موسیقی</string>
     <string name="video">ویدیو</string>
-    <string name="youtube_canvas_mode_short_clips">کلیپ‌های کوتاه</string>
-    <string name="youtube_canvas_mode_full_video">موزیک‌ویدیوی کامل</string>
     <string name="enable_animated_covers">جلدهای متحرک</string>
     <string name="canvas_content_order">ترتیب محتوای بوم</string>
     <string name="canvas_content_order_desc">انتخاب کنید کدام منبع اثر هنری متحرک ابتدا امتحان شود</string>
@@ -560,7 +557,6 @@
     <string name="settings_player_control_summary">نمایش این کنترل در پخش‌کنندهٔ بازشده</string>
     <string name="settings_mini_player_control_summary">نمایش این کنترل در پخش‌کنندهٔ کوچک</string>
     <string name="settings_mini_player_progress_summary">نمایش پیشرفت پخش دور جلد پخش‌کنندهٔ کوچک</string>
-    <string name="settings_canvas_playback_summary">پخش کلیپ‌های کوتاه یا کل موزیک‌ویدیو پشت پخش‌کننده</string>
     <string name="settings_normalization_summary">متعادل کردن بلندی صدا میان آهنگ‌ها برای جلوگیری از اختلاف زیاد</string>
     <string name="settings_loudness_target_summary">تنظیم بلندی صدای هدف هنگام فعال بودن یکسان‌سازی صدا</string>
     <string name="settings_stop_on_close_summary">وقتی Metrolist را با کشیدن از فهرست برنامه‌های اخیر خارج می‌کنید، پخش متوقف می‌شود. در Android TV با خروج از برنامه هم پخش به حالت مکث می‌رود.</string>
