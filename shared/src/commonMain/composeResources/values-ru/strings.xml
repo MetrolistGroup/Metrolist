@@ -3030,4 +3030,7 @@
     <string name="app_icon_grape">Виноград</string>
     <string name="mark_as_played">Отметить как прослушанное</string>
     <string name="mark_as_unplayed">Отметить как непрослушанное</string>
+    <string name="android_auto_pinned_playlists_order">Плейлисты отображаются на главном экране автомобиля в порядке закрепления.</string>
+    <string name="skip_soundproof_artists">Пропускать ИИ-музыку с помощью SoundProof</string>
+    <string name="skip_soundproof_artists_desc">Ежедневно загружать список SoundProof с GitHub. Metrolist проверяет имена исполнителей на этом устройстве и может пропускать исполнителей с совпадающими именами. Данные: NuclearBlox (ODbL 1.0) и Soul0verAI от xoundbyte (CC BY 4.0).</string>
 </resources>
