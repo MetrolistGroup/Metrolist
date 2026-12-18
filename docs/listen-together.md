@@ -35,7 +35,7 @@ Empty legacy pongs confirm transport liveness without calibrating the clock. Hos
 
 The host can tap or long-press a connected guest and choose **Transfer host**. Both clients keep their roles until the server sends `host_changed`. If the guest leaves first, the host stays in the room even on servers without `request_id`.
 
-The new host loads the room track and syncs playback even when paused. A transfer keeps the current position. If loading fails, Retry and reconnect both try the room track again. The host can also start another song. Idle rooms stay idle until the new host starts playback.
+The new host loads the room track and syncs playback even when paused. A transfer keeps the current position. If loading fails, Retry and reconnect both try the room track again. If the new host chooses another song during the transfer, that choice survives a reconnect as host of the same room. Idle rooms stay idle until the new host starts playback.
 
 ## Queue and recovery
 

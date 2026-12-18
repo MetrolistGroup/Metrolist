@@ -1983,11 +1983,11 @@ class PlayerConnection(
         songs: List<SongItem>,
         startIndex: Int,
         title: String?,
+        expectedSelection: Long?,
         onSelection: (Long) -> Unit,
     ): String? {
-        val selection = explicitPlaybackGeneration
         awaitConnected()
-        if (selection != explicitPlaybackGeneration) return null
+        if (expectedSelection != null && expectedSelection != explicitPlaybackGeneration) return null
         onSelection(reserveExplicitPlaybackGeneration())
         return musicService?.playQueueFromRemote(songs, startIndex, title)
     }

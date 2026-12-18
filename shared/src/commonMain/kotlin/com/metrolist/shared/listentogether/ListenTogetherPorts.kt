@@ -48,12 +48,14 @@ interface ListenTogetherPlayback {
 
     /**
      * Return the track selected after filtering. Readiness is reported separately.
+     * Guests pass null for expectedSelection because a suggestion can reserve a selection without changing playback.
      * Report any selection reserved by this load so the caller can distinguish it from a newer local choice.
      */
     suspend fun playQueueFromRemote(
         songs: List<SongItem>,
         startIndex: Int = 0,
         title: String? = null,
+        expectedSelection: Long? = playbackSelectionGeneration,
         onSelection: (Long) -> Unit = {},
     ): String?
 

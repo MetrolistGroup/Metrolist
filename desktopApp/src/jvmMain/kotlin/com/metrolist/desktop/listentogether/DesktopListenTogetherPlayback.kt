@@ -83,11 +83,14 @@ class DesktopListenTogetherPlayback : ListenTogetherPlayback {
         songs: List<SongItem>,
         startIndex: Int,
         title: String?,
+        expectedSelection: Long?,
         onSelection: (Long) -> Unit,
     ): String? {
         val song = songs.getOrNull(startIndex) ?: return null
         val replacement = PlayerState.playbackReplacementGeneration
-        var selection = replacement + PlayerState.playbackTransitionGeneration
+        var selection = expectedSelection
+
+        fun isCurrent() = selection == null || selection == playbackSelectionGeneration
         val prepared =
             PlayerState.playTrackInternalSuspend(
                 song,
@@ -95,12 +98,13 @@ class DesktopListenTogetherPlayback : ListenTogetherPlayback {
                 startIndex = startIndex,
                 startPaused = true,
                 onSelection = {
-                    selection = replacement + it
-                    onSelection(selection)
+                    val reserved = replacement + it
+                    if (expectedSelection != null) selection = reserved
+                    onSelection(reserved)
                 },
-                shouldCommit = { selection == playbackSelectionGeneration },
+                shouldCommit = ::isCurrent,
             )
-        if (selection != playbackSelectionGeneration) return null
+        if (!isCurrent()) return null
         readiness.value = if (prepared) PlaybackReadiness.READY else PlaybackReadiness.FAILED
         if (!prepared) return null
         PlayerState.setQueueTitleFromSync(title)

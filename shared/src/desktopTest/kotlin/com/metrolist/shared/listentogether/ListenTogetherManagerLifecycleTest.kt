@@ -412,6 +412,22 @@ class ListenTogetherManagerLifecycleTest {
         }
 
     @Test
+    fun reconnectPreservesTheNewHostsReplacementAfterAFailedLoad() =
+        withPromotedHost { manager, playback, server ->
+            val room = manager.roomState.value!!
+            val selected = room.currentTrack!!.copy(id = "selected").toSongItem()
+            playback.playbackSelectionGeneration++
+            playback.currentSong.value = selected
+            playback.queue.value = listOf(selected, selected.copy(id = "next"))
+            manager.handleReconnected(ReconnectedPayload(room.roomCode, "room-user", room, true))
+            playback.playing.value = true
+            val actions = server.awaitPlaybackAction(PlaybackActions.PLAY)
+            val change = actions.last { it.action == PlaybackActions.CHANGE_TRACK }
+            assertEquals("selected", change.trackId)
+            assertEquals("next", change.queue?.single()?.id)
+        }
+
+    @Test
     fun idleRoomDoesNotPublishTheNewHostsPreviousSongOnReconnect() =
         withPromotedHost(idle = true) { manager, playback, server ->
             val room = manager.roomState.value!!
@@ -1485,6 +1501,7 @@ class ListenTogetherManagerLifecycleTest {
                         songs: List<SongItem>,
                         startIndex: Int,
                         title: String?,
+                        expectedSelection: Long?,
                         onSelection: (Long) -> Unit,
                     ): String? {
                         val selected = songs.lastOrNull() ?: return null
@@ -2426,6 +2443,7 @@ class ListenTogetherManagerLifecycleTest {
             songs: List<SongItem>,
             startIndex: Int,
             title: String?,
+            expectedSelection: Long?,
             onSelection: (Long) -> Unit,
         ): String? {
             onSelection(++playbackSelectionGeneration)

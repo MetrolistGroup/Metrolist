@@ -2469,17 +2469,26 @@ internal class IosPlaybackController(
         songs: List<SongItem>,
         startIndex: Int,
         title: String?,
+        shouldCommit: () -> Boolean,
     ): String? {
         deviceConnectRemote?.stopAndAwait(clearPeers = false)
         val song = songs.getOrNull(startIndex) ?: return null
         val selected =
-            requestPlayback(song, songs, startIndex, startPositionMs = 0L, startPlaying = false, preserveShuffle = false) ?: return null
+            requestPlayback(
+                song,
+                songs,
+                startIndex,
+                startPositionMs = 0L,
+                startPlaying = false,
+                preserveShuffle = false,
+                shouldCommit = shouldCommit,
+            ) ?: return null
         val job = resolveJob
         job?.invokeOnCompletion { error ->
             if (error == null && resolveJob === job) {
                 if (pendingPlayback.value != null) {
                     discardPendingPlayback()
-                } else {
+                } else if (shouldCommit()) {
                     clearRadioState()
                     isFiniteQueue = true
                     queueTitle.value = title

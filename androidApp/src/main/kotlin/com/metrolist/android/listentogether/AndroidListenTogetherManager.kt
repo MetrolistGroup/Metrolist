@@ -298,17 +298,18 @@ private class AndroidListenTogetherPlayback(
         songs: List<SongItem>,
         startIndex: Int,
         title: String?,
+        expectedSelection: Long?,
         onSelection: (Long) -> Unit,
     ): String? {
         val player = currentPlayer ?: return null
         readiness.value = PlaybackReadiness.BUFFERING
-        var selection = player.explicitPlaybackGeneration
+        var selection = expectedSelection
         val selectedTrackId =
-            player.playQueueFromRemote(songs, startIndex, title) {
-                selection = it
+            player.playQueueFromRemote(songs, startIndex, title, expectedSelection) {
+                if (expectedSelection != null) selection = it
                 onSelection(it)
             }
-        if (selection != player.explicitPlaybackGeneration) return null
+        if (selection != null && selection != player.explicitPlaybackGeneration) return null
         if (selectedTrackId == null) {
             readiness.value = PlaybackReadiness.FAILED
         } else {
