@@ -122,6 +122,7 @@ import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.SongSelectionControls
 import com.metrolist.shared.ui.components.images.AsyncImage
+import com.metrolist.shared.ui.components.withoutAiLabeled
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.contextMenuAnchor
 import com.metrolist.shared.ui.menu.cursorContextMenu
@@ -187,8 +188,9 @@ fun PlaylistScreen(
             val songIds = songs.mapTo(hashSetOf()) { it.id }
             BlockedContent.filterSongs(
                 (remoteSuggestions?.songs.orEmpty() + inlineSuggestions).filterNot { it.id in songIds }.distinctBy { it.id },
+                BlockedContent.feedSnapshot(),
             )
-        }
+        }.withoutAiLabeled()
     val reorderMode = sortMode.isReordering(Settings.shared.playlistEditLock, isEditable)
     var searchQuery by remember(playlistInfo?.id) { mutableStateOf("") }
     val selection = rememberSelectionState(playlistInfo?.id)

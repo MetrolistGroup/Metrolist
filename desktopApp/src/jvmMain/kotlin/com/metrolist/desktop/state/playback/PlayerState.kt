@@ -4732,7 +4732,7 @@ object PlayerState {
             recommendationHistory.select(
                 firstPage = firstPage,
                 classic = classic,
-                filter = { songs -> songs.filter { it.id != seedId && !isSongBlocked(it) } },
+                filter = { songs -> songs.filter { it.id != seedId && !it.isUnavailable && !BlockedContent.isHiddenFromFeeds(it) } },
                 isCurrent = { isCurrentPlaybackTransition(generation) },
                 loadMore = { repository.continueRadioQueue(it) },
             ) ?: return null
@@ -4747,7 +4747,7 @@ object PlayerState {
         initialRecommendationsGeneration = null
         if (bootstrap == null) return false
         radio.acceptBootstrap(bootstrap)
-        val blocked = BlockedContent.snapshot()
+        val blocked = BlockedContent.feedSnapshot()
         val existing = queue.items.value.mapTo(mutableSetOf()) { it.id }
         val additions = bootstrap.page.songs.filter { !it.isUnavailable && !blocked.isBlocked(it) && existing.add(it.id) }
         if (additions.isEmpty()) return false

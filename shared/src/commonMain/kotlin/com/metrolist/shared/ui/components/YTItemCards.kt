@@ -322,7 +322,6 @@ fun SongListItem(
     longClickEnabled: Boolean = true,
     enabled: Boolean = !song.isUnavailable,
 ) {
-    if (song.isHiddenByAiLabel()) return
     val effectiveSong = SongMetadataState.displayed(song)
     val hasArtwork = song.thumbnail != null && (isCurrent || showThumbnail || leadingContent != null || index == null)
     val colors = animateCurrentSongColors(isCurrent)
@@ -536,7 +535,6 @@ fun YTGridItem(
     artwork: AlbumArtworkSource? = null,
     showDurationBadge: Boolean = false,
 ) {
-    if (item.isHiddenByAiLabel()) return
     val displayedSong = (item as? SongItem)?.let { SongMetadataState.displayed(it) }
     val itemEnabled = enabled && !item.isUnavailable
     val pageArtwork = artwork ?: rememberAlbumArtworkSource(item, onClick)
@@ -840,7 +838,6 @@ fun YTListItem(
     contentPadding: PaddingValues = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
     onAlbumPlay: (() -> Unit)? = null,
 ) {
-    if (item.isHiddenByAiLabel()) return
     val displayedSong = (item as? SongItem)?.let { SongMetadataState.displayed(it) }
     val pageArtwork = rememberAlbumArtworkSource(item, onClick)
     val itemEnabled = enabled && !item.isUnavailable

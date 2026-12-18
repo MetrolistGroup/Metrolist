@@ -38,7 +38,7 @@ internal object AiSongLabels {
     private val cooldown = ExtractionCooldown()
     private val locks = Array(32) { Mutex() }
 
-    val hiddenIds: Set<String> get() = if (Settings.shared.blockAiSlopArtists) tagged else emptySet()
+    val labeledIds: Set<String> get() = if (Settings.shared.blockAiSlopArtists) tagged else emptySet()
 
     fun isFreshlyChecked(id: String): Boolean =
         synchronized(checkedLock) {

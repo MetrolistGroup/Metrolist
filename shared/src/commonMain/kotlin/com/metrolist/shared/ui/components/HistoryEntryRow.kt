@@ -77,6 +77,7 @@ fun HistoryEntryRow(
     showInlineMenu: Boolean = true,
     editText: String = stringResource(Res.string.edit),
     deleteText: String = stringResource(Res.string.delete),
+    isAiLabeled: Boolean = false,
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
 
@@ -142,13 +143,16 @@ fun HistoryEntryRow(
                     maxLines = if (Settings.shared.multilineSongTitles) 3 else 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Text(
-                    "${artists}${if (album != null) " ·\u00a0$album" else ""}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (isAiLabeled) AiBadge(Modifier.padding(end = 4.dp))
+                    Text(
+                        "${artists}${if (album != null) " ·\u00a0$album" else ""}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 if (relativeTimeText != null) {
                     Text(
                         relativeTimeText,

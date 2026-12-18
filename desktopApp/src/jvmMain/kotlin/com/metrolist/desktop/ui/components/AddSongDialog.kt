@@ -64,10 +64,11 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.components.AddSongSources
+import com.metrolist.shared.ui.components.AiBadge
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.PopupContent
-import com.metrolist.shared.ui.components.isHiddenByAiLabel
+import com.metrolist.shared.ui.components.isAiLabeled
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.theme.ComponentShapes
 import com.metrolist.shared.ui.theme.MdSpacing
@@ -228,7 +229,6 @@ private fun AddSongResultRow(
     isDuplicate: Boolean,
     onClick: () -> Unit,
 ) {
-    if (song.isHiddenByAiLabel()) return
     Surface(
         onClick = onClick,
         color =
@@ -259,14 +259,18 @@ private fun AddSongResultRow(
                     overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.titleMedium,
                 )
-                if (song.artists.isNotEmpty()) {
-                    Text(
-                        song.artists.displayNames(),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                val aiLabeled = song.isAiLabeled()
+                if (song.artists.isNotEmpty() || aiLabeled) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (aiLabeled) AiBadge(Modifier.padding(end = 4.dp))
+                        Text(
+                            song.artists.displayNames(),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
             Icon(MetrolistIcons.Default.Add, contentDescription = stringResource(Res.string.add))

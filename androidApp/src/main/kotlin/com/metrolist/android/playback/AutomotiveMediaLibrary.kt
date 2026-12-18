@@ -479,7 +479,7 @@ internal class AutomotiveMediaLibrary(
                 }
             }
             if (identity != currentHomeIdentity()) return@withLock emptyList()
-            BlockedContent.filterItems(homeItems).mapNotNull { item ->
+            BlockedContent.filterItems(homeItems, BlockedContent.feedSnapshot()).mapNotNull { item ->
                 when (item) {
                     is SongItem -> {
                         song(item)

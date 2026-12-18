@@ -435,7 +435,7 @@ internal class YouTubeSearchOperations(
                         parseItem(content.jsonObject["musicResponsiveListItemRenderer"]?.jsonObject)
                     }.orEmpty()
 
-            SearchSuggestions(queries = queries, recommendedItems = BlockedContent.filterItems(items))
+            SearchSuggestions(queries = queries, recommendedItems = BlockedContent.filterItems(items, BlockedContent.feedSnapshot()))
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {

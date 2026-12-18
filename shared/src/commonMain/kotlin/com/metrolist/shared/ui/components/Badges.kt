@@ -19,10 +19,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.ai_badge
+import com.metrolist.shared.generated.resources.ai_badge_description
 import com.metrolist.shared.generated.resources.downloaded
 import com.metrolist.shared.generated.resources.explicit
 import com.metrolist.shared.generated.resources.liked
@@ -124,11 +128,36 @@ fun LiveBadge(
 
 @Composable
 fun NewBadge(modifier: Modifier = Modifier) {
+    TextBadge(
+        text = stringResource(Res.string.new_badge),
+        container = MaterialTheme.colorScheme.secondaryContainer,
+        content = MaterialTheme.colorScheme.onSecondaryContainer,
+        modifier = modifier,
+    )
+}
+
+/** Marks a song YouTube Music labels as AI-generated. */
+@Composable
+fun AiBadge(modifier: Modifier = Modifier) {
+    val description = stringResource(Res.string.ai_badge_description)
+    TextBadge(
+        text = stringResource(Res.string.ai_badge),
+        container = MaterialTheme.colorScheme.tertiaryContainer,
+        content = MaterialTheme.colorScheme.onTertiaryContainer,
+        modifier = modifier.clearAndSetSemantics { contentDescription = description },
+    )
+}
+
+@Composable
+private fun TextBadge(
+    text: String,
+    container: Color,
+    content: Color,
+    modifier: Modifier = Modifier,
+) {
     Surface(
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        shape =
-            androidx.compose.foundation.shape
-                .RoundedCornerShape(2.dp),
+        color = container,
+        shape = RoundedCornerShape(2.dp),
         modifier = modifier.height(14.dp),
     ) {
         Box(
@@ -136,12 +165,12 @@ fun NewBadge(modifier: Modifier = Modifier) {
             contentAlignment = Alignment.Center,
         ) {
             Text(
-                stringResource(Res.string.new_badge),
+                text,
                 style =
                     MaterialTheme.typography.labelSmall.copy(
                         fontSize = 8.sp,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        color = content,
                     ),
             )
         }
@@ -156,8 +185,9 @@ fun SongStatusBadges(
 ) {
     val isLiked = SongLikeState.isLikedAsState(song.id)
     val isInLibrary = SongMetadataState.isInLibraryAsState(song)
+    val aiLabeled = song.isAiLabeled()
     if (!isLiked && !isInLibrary && !isDownloaded && !(showExplicit && song.isExplicit) && !song.isNew &&
-        !song.isLive
+        !song.isLive && !aiLabeled
     ) {
         return
     }
@@ -169,6 +199,7 @@ fun SongStatusBadges(
     ) {
         if (song.isLive) LiveBadge(compact = true)
         if (song.isNew) NewBadge()
+        if (aiLabeled) AiBadge()
         if (isLiked) {
             Icon(
                 imageVector = SongStatusIcons.Liked,

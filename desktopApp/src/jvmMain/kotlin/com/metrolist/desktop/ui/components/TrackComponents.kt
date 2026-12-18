@@ -102,13 +102,14 @@ import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.settings.displayTitle
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
+import com.metrolist.shared.ui.components.AiBadge
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.ListItemTitle
 import com.metrolist.shared.ui.components.animateCurrentSongColors
 import com.metrolist.shared.ui.components.animatedCurrentSongArtworkShape
 import com.metrolist.shared.ui.components.currentSongSemantics
 import com.metrolist.shared.ui.components.images.AsyncImage
-import com.metrolist.shared.ui.components.isHiddenByAiLabel
+import com.metrolist.shared.ui.components.isAiLabeled
 import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.playbackMarquee
 import com.metrolist.shared.ui.components.rememberCurrentSongArtworkRotation
@@ -169,6 +170,7 @@ fun SongMetadataRow(
                 modifier = Modifier.size(10.dp),
             )
         }
+        if (song.isAiLabeled()) AiBadge()
         if (song.isExplicit) ExplicitBadge()
         SongDownloadBadge(song.id, colorScheme)
         Text(
@@ -264,7 +266,6 @@ fun YTListItem(
     onDeletePlaylist: ((PlaylistItem) -> Unit)? = null,
     onClick: () -> Unit,
 ) {
-    if (item.isHiddenByAiLabel()) return
     val enabled = !item.isUnavailable
     val contextMenu = rememberCursorContextMenuState()
     val hoverIS = remember { MutableInteractionSource() }

@@ -253,12 +253,9 @@ object HistoryRepository {
             ).map(StoredHistoryRow::toHistoryEntry)
     }
 
-    suspend fun getVisibleHistoryIds(
-        query: String,
-        excludeAiSongs: Boolean,
-    ): Set<Long> {
+    suspend fun getVisibleHistoryIds(query: String): Set<Long> {
         initialize()
-        return database.visibleHistoryIds(query, preserveUnicodeOrder = true, excludeAiSongs = excludeAiSongs)
+        return database.visibleHistoryIds(query, preserveUnicodeOrder = true)
     }
 
     suspend fun hasHistoryRemoteTokens(ids: Set<Long>): Boolean {
