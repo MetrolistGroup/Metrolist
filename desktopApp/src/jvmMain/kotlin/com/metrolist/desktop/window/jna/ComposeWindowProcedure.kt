@@ -362,13 +362,6 @@ internal class ComposeWindowProcedure(
         if (!user32.GetMonitorInfo(monitor, monitorInfo).booleanValue()) return null
         val monitorRect = monitorInfo.rcMonitor
         val workRect = monitorInfo.rcWork
-        if (workRect.left != monitorRect.left ||
-            workRect.top != monitorRect.top ||
-            workRect.right != monitorRect.right ||
-            workRect.bottom != monitorRect.bottom
-        ) {
-            return null
-        }
         val appBarData =
             ShellAPI.APPBARDATA().apply {
                 cbSize = DWORD(size().toLong())
@@ -376,6 +369,15 @@ internal class ComposeWindowProcedure(
             }
         val message = DWORD(ABM_GETAUTOHIDEBAREX.toLong())
         for (edge in AUTO_HIDE_EDGES) {
+            val edgeTouchesMonitor =
+                when (edge) {
+                    ShellAPI.ABE_LEFT -> workRect.left == monitorRect.left
+                    ShellAPI.ABE_TOP -> workRect.top == monitorRect.top
+                    ShellAPI.ABE_RIGHT -> workRect.right == monitorRect.right
+                    ShellAPI.ABE_BOTTOM -> workRect.bottom == monitorRect.bottom
+                    else -> false
+                }
+            if (!edgeTouchesMonitor) continue
             appBarData.uEdge = UINT(edge.toLong())
             if (Shell32.INSTANCE.SHAppBarMessage(message, appBarData).toLong() != 0L) {
                 return edge to monitorRect
