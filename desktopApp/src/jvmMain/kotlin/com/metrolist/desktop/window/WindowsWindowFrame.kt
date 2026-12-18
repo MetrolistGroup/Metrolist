@@ -32,6 +32,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -69,6 +70,7 @@ import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.ui.components.DesktopTitleBarHeight
 import com.metrolist.desktop.utils.AppLogger
+import com.metrolist.desktop.utils.ComposeTrayManager
 import com.metrolist.desktop.utils.TaskbarProgressManager
 import com.metrolist.desktop.window.jna.ComposeWindowProcedure
 import com.metrolist.desktop.window.jna.User32Extend
@@ -92,6 +94,7 @@ import dev.nucleusframework.launcher.windows.TaskbarIconSource
 import dev.nucleusframework.launcher.windows.ThumbnailToolbarButton
 import dev.nucleusframework.launcher.windows.WindowsThumbnailToolbar
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -452,6 +455,8 @@ fun FrameWindowScope.WindowsWindowFrame(
 
     // TaskbarButtonCreated can arrive before the procedure is installed; register anyway once the window has settled.
     LaunchedEffect(taskbar) {
+        // A window started hidden with --minimized waits for the tray to show it instead of polling.
+        snapshotFlow { ComposeTrayManager.isHiddenAtStart }.first { !it }
         while (!window.isShowing) delay(16.milliseconds)
         delay(2000.milliseconds)
         taskbar.taskbarCreated()

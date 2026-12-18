@@ -1099,7 +1099,12 @@ private fun runDesktopApp(args: Array<String>) {
         exitWithStartupMessage(runBlocking { getString(Res.string.desktop_platform_unsupported) })
     }
     val isLinux = OsUtil.isLinux
-    if (OsUtil.isWindows && MINIMIZED_ARGUMENT in args) ComposeTrayManager.startHidden()
+    if (OsUtil.isWindows && MINIMIZED_ARGUMENT in args) {
+        ComposeTrayManager.startHidden()
+        // A hidden window never draws, so its startup stages complete without a frame.
+        startup.windowShown.complete(Unit)
+        startup.frameDrawn(backendReady = false)
+    }
     if (OsUtil.isWindows) {
         WindowsAppIdentity.setProcessIdentity()
     }
@@ -1115,7 +1120,8 @@ private fun runDesktopApp(args: Array<String>) {
     if (PortableMode.directory != null) {
         System.setProperty("org.bytedeco.javacpp.cachedir", File(XdgUtils.getXdgCacheHome(), "javacpp").path)
     }
-    if (!DesktopSingleInstance.acquire(args)) return
+    // Startup flags must not be forwarded to a running instance as its URL argument.
+    if (!DesktopSingleInstance.acquire(args.filterNot { it == MINIMIZED_ARGUMENT }.toTypedArray())) return
     installGracefulShutdownSignals()
     DesktopBackupRestoreManager
         .applyPendingRestore(Settings.shared)
@@ -1377,6 +1383,7 @@ private fun runDesktopApp(args: Array<String>) {
         }
 
         backendReady = true
+        if (ComposeTrayManager.isHiddenAtStart) startup.frameDrawn(backendReady = true)
         startup.appFrame.await()
         DesktopAutomaticBackupScheduler.start(applicationScope)
         applicationScope.launch(Dispatchers.IO) {
@@ -1646,10 +1653,6 @@ private fun runDesktopApp(args: Array<String>) {
                     softwareRendering = false
                     AppLogger.info("Main", "Native Wayland backend active (Tao EGL)")
                 }
-            }
-            // A window launched hidden draws nothing, so its startup stages complete without a frame.
-            LaunchedEffect(backendReady) {
-                if (ComposeTrayManager.isHiddenAtStart) startup.frameDrawn(backendReady)
             }
             if (!backendReady) {
                 DesktopDensityProvider {
@@ -1980,7 +1983,7 @@ private fun runDesktopApp(args: Array<String>) {
             }
         }
 
-        if (integrationsReady && Settings.shared.desktopOnboardingComplete) {
+        if (integrationsReady && Settings.shared.desktopOnboardingComplete && !ComposeTrayManager.isHiddenAtStart) {
             MiniplayerWindow()
         }
 
