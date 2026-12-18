@@ -377,7 +377,7 @@ class AnimatedArtworkService internal constructor(
                 .takeIf(String::isNotBlank)
                 .orEmpty()
         val videoResolution = Settings.shared.appleMusicArtistVideoResolution
-        val cacheKey = "v4|$country|$language|${normalizeArtistProfileName(artist)}|$includeImage|$includeVideo|${videoResolution.name}"
+        val cacheKey = "v6|$country|$language|${normalizeArtistProfileName(artist)}|$includeImage|$includeVideo|${videoResolution.name}"
         val generation =
             cacheMutex.withLock {
                 artistCache[cacheKey]?.let { entry ->
@@ -888,7 +888,7 @@ class AnimatedArtworkService internal constructor(
                             if (preserveFullName) normalizeArtistProfileName(result.artistName) else normalizeArtist(result.artistName)
                         resultName == targetName && result.artistId > 0L
                     }.distinctBy { it.artistId }
-            if (matches.size > 1) {
+            if (matches.size > 1 && !preserveFullName) {
                 YtLogger.w(TAG, "Artist ID lookup is ambiguous (${matches.size} exact matches)")
                 return null
             }
