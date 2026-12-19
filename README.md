@@ -257,13 +257,9 @@ Metrolist uses these projects and services.
 
 <h1><a id="translations"></a>Translations</h1>
 
-[![Translation status](https://img.shields.io/weblate/progress/metrolist?style=for-the-badge&labelColor=0d1117)](https://hosted.weblate.org/engage/metrolist/)
+[![Crowdin](https://badges.crowdin.net/metrolist/localized.svg)](https://crowdin.com/project/metrolist)
 
-<p>We use Weblate to translate Metrolist. <a href="https://hosted.weblate.org/projects/Metrolist/">Contribute a translation</a>.</p>
-
-<a href="https://hosted.weblate.org/projects/Metrolist/">
-  <img src="https://hosted.weblate.org/widget/Metrolist/horizontal-auto.svg" alt="Translation status" />
-</a>
+<p>We use Crowdin to translate Metrolist. <a href="https://crowdin.com/project/metrolist">Contribute a translation</a>.</p>
 </div>
 
 <br>

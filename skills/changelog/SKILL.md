@@ -22,7 +22,7 @@ A release needs two texts:
 1. Find the previous stable tag: `git tag --sort=-creatordate | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -1`.
 2. List merged PRs since its date: `gh pr list --state merged --search "merged:>=<date>" --limit 500 --json number,title,author`.
 3. Also read `git log --format='%h %an %s' <tag>..HEAD` for commits pushed without a PR. Map git author names to GitHub logins through their PRs.
-4. Drop `chore`, `ci`, `test`, `docs`, `build`, `style` and Weblate translation work. Refactors count only when users see the result.
+4. Drop `chore`, `ci`, `test`, `docs`, `build`, `style` and Crowdin or Weblate translation work. Refactors count only when users see the result.
 5. Find new contributors: for each PR author, `gh pr list --state merged --author <login> --search "merged:<<date>" --limit 1` returning nothing means it is their first release. Use their lowest merged PR number. Skip bots.
 
 ## Format
