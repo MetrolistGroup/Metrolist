@@ -3055,7 +3055,9 @@ fun LandscapeLyricsFullscreenShell(
                     containsControls = true,
                 ) ?: autoHideDelayMs
             delay(timeoutMs)
-            showSecondaryButtons = false
+            if (!pointerDown) {
+                showSecondaryButtons = false
+            }
         }
     }
     val swipeThresholdPx = with(LocalDensity.current) { 56.dp.toPx() }
