@@ -24,6 +24,12 @@ import com.metrolist.shared.generated.resources.app_icon_neural_aero
 import com.metrolist.shared.generated.resources.app_icon_neural_synth
 import com.metrolist.shared.generated.resources.app_icon_original
 import com.metrolist.shared.generated.resources.app_icon_palestine
+import com.metrolist.shared.generated.resources.app_icon_palestine_flag
+import com.metrolist.shared.generated.resources.app_icon_palestine_keffiyeh_classic
+import com.metrolist.shared.generated.resources.app_icon_palestine_keffiyeh_gray
+import com.metrolist.shared.generated.resources.app_icon_palestine_keffiyeh_soft
+import com.metrolist.shared.generated.resources.app_icon_palestine_plain
+import com.metrolist.shared.generated.resources.app_icon_palestine_white
 import com.metrolist.shared.generated.resources.app_icon_pink_sass
 import com.metrolist.shared.generated.resources.app_icon_plus
 import com.metrolist.shared.generated.resources.app_icon_rainbow_aurora
@@ -33,12 +39,6 @@ import com.metrolist.shared.generated.resources.app_icon_train_black
 import com.metrolist.shared.generated.resources.app_icon_train_white
 import com.metrolist.shared.generated.resources.app_icon_zenith_dark
 import com.metrolist.shared.generated.resources.app_icon_zenith_light
-import com.metrolist.shared.generated.resources.app_icon_palestine_keffiyeh_soft
-import com.metrolist.shared.generated.resources.app_icon_palestine_keffiyeh_gray
-import com.metrolist.shared.generated.resources.app_icon_palestine_keffiyeh_classic
-import com.metrolist.shared.generated.resources.app_icon_palestine_plain
-import com.metrolist.shared.generated.resources.app_icon_palestine_white
-import com.metrolist.shared.generated.resources.app_icon_palestine_flag
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.utils.isArabRegion
 import com.metrolist.shared.utils.systemCountryCode
@@ -94,16 +94,6 @@ private enum class IosAppIcon(
     val assetName: String? get() = name.takeUnless { this == ORIGINAL }
 }
 
-private val palestineVariants =
-    setOf(
-        IosAppIcon.PALESTINE_KEFFIYEH_SOFT,
-        IosAppIcon.PALESTINE_KEFFIYEH_GRAY,
-        IosAppIcon.PALESTINE_KEFFIYEH_CLASSIC,
-        IosAppIcon.PALESTINE_PLAIN,
-        IosAppIcon.PALESTINE_WHITE,
-        IosAppIcon.PALESTINE_FLAG,
-    )
-
 private object IosAppIconSelection {
     private var changing = false
 
@@ -154,13 +144,9 @@ actual fun rememberIosAppIconActions(onError: () -> Unit): IosAppIconActions {
     val restricted = supported && isArabRegion(systemCountryCode())
     val choices =
         if (supported) {
-            // The Palestine styles are revealed once Palestine (or one of its styles) is the selected icon.
-            val current = Settings.shared.appIcon
-            val showPalestineStyles = current == IosAppIcon.PALESTINE.name || palestineVariants.any { it.name == current }
             val visible =
                 IosAppIcon.entries.filterNot {
-                    (restricted && (it == IosAppIcon.PRIDE_SPECIAL || it == IosAppIcon.PRIDE_SPECTRUM)) ||
-                        (it in palestineVariants && !showPalestineStyles)
+                    restricted && (it == IosAppIcon.PRIDE_SPECIAL || it == IosAppIcon.PRIDE_SPECTRUM)
                 }
             visible.map { SettingsChoice(it.name, stringResource(it.label)) }
         } else {
