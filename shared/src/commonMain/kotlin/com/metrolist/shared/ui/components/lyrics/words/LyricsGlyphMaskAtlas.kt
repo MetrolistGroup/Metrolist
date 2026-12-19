@@ -131,6 +131,8 @@ internal class GlyphMaskAtlasPage(
     fun seal() {
         if (sealed) return
         image = image.sealAtlasPage()
+        // The cached shader still samples the previous mutable bitmap; drop it so filteredShader() rebuilds.
+        shader = null
         canvas = null
         sealed = true
         epoch++
