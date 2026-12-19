@@ -6,6 +6,11 @@ on:
     paths:
       - gradle.properties
   workflow_dispatch:
+    inputs:
+      rebuild_existing:
+        description: Rebuild and replace assets on an existing release
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -43,7 +48,11 @@ jobs:
         run: |
           set -euo pipefail
           if gh release view "v${{ steps.version.outputs.version }}" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
+            if [ "${{ inputs.rebuild_existing }}" = "true" ]; then
+              echo "exists=false" >> "$GITHUB_OUTPUT"
+            else
+              echo "exists=true" >> "$GITHUB_OUTPUT"
+            fi
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
@@ -125,6 +134,8 @@ jobs:
           python3 scripts/collect_android_apks.py \
             androidApp/build/outputs/apk/standard/release dist "$VERSION" release
           mv dist/Metrolist.apk dist/Metrofork.apk
+          # Existing installs only recognize the old asset name.
+          cp dist/Metrofork.apk dist/Metrolist.apk
           apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort | tail -n 1)"
           "$apksigner" verify --verbose dist/Metrofork.apk
           ls -la dist
@@ -137,7 +148,13 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           set -euo pipefail
-          gh release create "v$VERSION" dist/Metrofork.apk \
-            --repo "$GITHUB_REPOSITORY" \
-            --title "Metrofork $VERSION" \
-            --notes "Metrofork Android $VERSION built from $GITHUB_SHA."
+          if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "v$VERSION" dist/Metrofork.apk dist/Metrolist.apk \
+              --repo "$GITHUB_REPOSITORY" \
+              --clobber
+          else
+            gh release create "v$VERSION" dist/Metrofork.apk dist/Metrolist.apk \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "Metrofork $VERSION" \
+              --notes "Metrofork Android $VERSION built from $GITHUB_SHA."
+          fi
