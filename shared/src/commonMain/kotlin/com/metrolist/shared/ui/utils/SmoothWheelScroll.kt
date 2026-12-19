@@ -204,6 +204,7 @@ private class WheelScrollAnimator(
     private var streakStart: TimeMark? = null
     private var streakNotches = 0
     private var streakDistance = 0f
+    private var flickQualified = false
 
     fun scrollBy(delta: Float) {
         trackStreak(delta)
@@ -219,6 +220,8 @@ private class WheelScrollAnimator(
             retarget(target + delta)
             return
         }
+        // A drag can cancel a glide mid-flight and skip its resets, so a fresh animation starts from a clean state.
+        resetGlide()
         running = true
         initial = 0f
         applied = 0f
@@ -232,7 +235,10 @@ private class WheelScrollAnimator(
                 run()
             } finally {
                 // A newer animation may have replaced this one; leave its flag alone.
-                if (generation == launched) running = false
+                if (generation == launched) {
+                    resetGlide()
+                    running = false
+                }
             }
         }
     }
@@ -245,8 +251,11 @@ private class WheelScrollAnimator(
                     lastFrameNanos = now
                     frameNanos = now
                     if (gliding) {
-                        val wanted = glideVelocity * elapsedSeconds
-                        glideVelocity *= exp(-elapsedSeconds / GLIDE_DECAY_SECONDS)
+                        // Exact displacement of an exponentially decaying velocity over the elapsed frame interval,
+                        // so a stalled frame cannot apply the old speed for its whole length.
+                        val decay = exp(-elapsedSeconds / GLIDE_DECAY_SECONDS)
+                        val wanted = glideVelocity * GLIDE_DECAY_SECONDS * (1f - decay)
+                        glideVelocity *= decay
                         val stuck = applyScroll(wanted)
                         target = applied
                         initial = applied
@@ -290,18 +299,27 @@ private class WheelScrollAnimator(
         if (continues) {
             streakNotches++
             streakDistance += delta
+            if (streakNotches >= MIN_STREAK_NOTCHES) flickQualified = true
         } else {
             streakNotches = 1
             streakDistance = delta
             streakStart = now
+            flickQualified = false
         }
         lastNotch = now
     }
 
+    private fun resetGlide() {
+        gliding = false
+        glideVelocity = 0f
+        lastFrameNanos = 0L
+    }
+
     /** Continues a quick flick as a decaying glide once its eased segment ends; returns whether it started. */
     private fun startGlide(): Boolean {
-        val flickOngoing = lastNotch?.let { it.elapsedNow().inWholeMilliseconds < STREAK_GAP_MS } == true
-        if (streakNotches < MIN_STREAK_NOTCHES || !flickOngoing) return false
+        // Eligibility was decided when the flick's notches arrived, because the final eased segment can outlast the gap.
+        if (!flickQualified) return false
+        flickQualified = false
         val seconds = (streakStart?.elapsedNow()?.inWholeMicroseconds ?: 0L) / 1_000_000f
         val speed = streakDistance / seconds.coerceAtLeast(MIN_STREAK_SECONDS) * GLIDE_GAIN
         val limit = MAX_GLIDE_DP_PER_SECOND * density
