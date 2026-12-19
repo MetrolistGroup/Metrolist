@@ -33,7 +33,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import com.metrolist.shared.ui.utils.filteredImageShader
 import com.metrolist.shared.ui.utils.glyphMaskAtlasSupported
-import com.metrolist.shared.ui.utils.markPixelsImmutable
+import com.metrolist.shared.ui.utils.sealAtlasPage
 import com.metrolist.shared.utils.isDesktop
 import kotlin.math.ceil
 import kotlin.math.max
@@ -131,7 +131,7 @@ internal class GlyphMaskAtlasPage(
     /** The page takes no further writes, so the platform may treat its pixels as final. */
     fun seal() {
         if (sealed) return
-        image.markPixelsImmutable()
+        image = image.sealAtlasPage()
         canvas = null
         sealed = true
         epoch++
