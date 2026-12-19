@@ -471,6 +471,9 @@ class AnimatedArtworkService internal constructor(
                                         val lookupKey = if (resolvedUnambiguously) unambiguousLookupKey else missCacheKey
                                         if (artistCache[lookupKey] != entry) {
                                             artistCache[lookupKey] = entry
+                                            while (artistCache.size > MAX_ARTIST_CACHE_ENTRIES) {
+                                                artistCache.minByOrNull { it.value.cachedAt }?.key?.let(artistCache::remove)
+                                            }
                                             shouldPersistLookup = true
                                         }
                                     }
@@ -1041,36 +1044,37 @@ class AnimatedArtworkService internal constructor(
     ): Long? {
         val targetSongs = catalogSongs.map(::normalizeTitleText).filter(String::isNotBlank).toSet()
         val targetAlbums = catalogAlbums.map(::normalizeTitleText).filter(String::isNotBlank).toSet()
-        if ((targetSongs.isEmpty() && targetAlbums.isEmpty()) || candidateIds.isEmpty()) return null
-        val response =
-            withTimeout(8_000.milliseconds) {
-                httpClient
-                    .prepareGet("https://itunes.apple.com/search") {
-                        parameter("term", artistName)
-                        parameter("entity", "song")
-                        parameter("attribute", "artistTerm")
-                        parameter("limit", 100)
-                        parameter("country", country)
-                    }.readTextLimited(MAX_JSON_RESPONSE_BYTES)
-            }
-        val body = response.body
-        if (!response.status.isSuccess() || body.isNullOrBlank()) {
-            YtLogger.w(TAG, "Artist catalog lookup skipped: status=${response.status}, emptyBody=${body.isNullOrBlank()}")
-            if (propagateFailures) throw ArtistArtworkFetchException("Artist catalog lookup unavailable")
-            return null
-        }
-        val parsed = json.decodeFromString<AniTunesSearchResponse>(body)
+        if ((targetSongs.isEmpty() && targetAlbums.isEmpty()) || candidateIds.isEmpty() || candidateIds.size > 5) return null
         val matchedSongsByArtist = mutableMapOf<Long, MutableSet<String>>()
         val matchedAlbumsByArtist = mutableMapOf<Long, MutableSet<String>>()
-        for (result in parsed.results) {
-            if (result.artistId !in candidateIds) continue
-            val trackTitle = normalizeTitleText(result.trackName)
-            if (trackTitle in targetSongs) {
-                matchedSongsByArtist.getOrPut(result.artistId) { mutableSetOf() } += trackTitle
+        for (candidateId in candidateIds) {
+            val response =
+                withTimeout(8_000.milliseconds) {
+                    httpClient
+                        .prepareGet("https://itunes.apple.com/lookup") {
+                            parameter("id", candidateId)
+                            parameter("entity", "song")
+                            parameter("limit", 100)
+                            parameter("country", country)
+                        }.readTextLimited(MAX_JSON_RESPONSE_BYTES)
+                }
+            val body = response.body
+            if (!response.status.isSuccess() || body.isNullOrBlank()) {
+                YtLogger.w(TAG, "Artist catalog lookup skipped: status=${response.status}, emptyBody=${body.isNullOrBlank()}")
+                if (propagateFailures) throw ArtistArtworkFetchException("Artist catalog lookup unavailable")
+                return null
             }
-            val albumTitle = result.collectionName?.let(::normalizeTitleText).orEmpty()
-            if (albumTitle in targetAlbums) {
-                matchedAlbumsByArtist.getOrPut(result.artistId) { mutableSetOf() } += albumTitle
+            val parsed = json.decodeFromString<AniTunesSearchResponse>(body)
+            for (result in parsed.results) {
+                if (result.artistId != candidateId) continue
+                val trackTitle = normalizeTitleText(result.trackName)
+                if (trackTitle in targetSongs) {
+                    matchedSongsByArtist.getOrPut(candidateId) { mutableSetOf() } += trackTitle
+                }
+                val albumTitle = result.collectionName?.let(::normalizeTitleText).orEmpty()
+                if (albumTitle in targetAlbums) {
+                    matchedAlbumsByArtist.getOrPut(candidateId) { mutableSetOf() } += albumTitle
+                }
             }
         }
         val scores =
