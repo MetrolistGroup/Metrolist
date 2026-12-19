@@ -119,6 +119,7 @@ private class BraccatoStatics(
     val waveDur = FloatArray(n) { WAVE_MS }
     val emphasise = BooleanArray(n)
     val longWord = BooleanArray(n)
+    var hasLongWord = false
     var lineStartMs = Long.MAX_VALUE
     var lineEndMs = 0L
     var fxEndMs = 0L
@@ -192,6 +193,7 @@ private fun buildBraccatoStatics(
         out.durMs[i] = timedDur
         out.lineSynced[i] = rawDur == 0f
         out.longWord[i] = timedDur > LONG_WORD_MS
+        if (out.longWord[i]) out.hasLongWord = true
         out.emphasise[i] = kind == KIND_LETTER && out.longWord[i]
         out.lineStartMs = min(out.lineStartMs, startMs.toLong())
         out.lineEndMs = max(out.lineEndMs, max(startMs, endMs).toLong())
@@ -616,6 +618,8 @@ internal fun BraccatoWordAnimation(
             var glowLayerSyl = -1
             for (pass in 0..2) {
                 if (pass > 0 && mode == 0) continue
+                // Only long words glow; without one the glow pass would recompute every cluster's state to draw nothing.
+                if (pass == 1 && !bst.hasLongWord) continue
 
                 for (i in 0 until n) {
                     val kind = bst.kind[i]
@@ -779,8 +783,6 @@ internal fun BraccatoWordAnimation(
                             val x1 = (e0 + edgeLen) * w
                             val edgeStart = if (rtl) w - x0 else x0
                             val edgeEnd = if (rtl) w - x1 else max(x1, x0 + 0.01f)
-                            val edgeColors = listOf(litColor, litTransparent)
-                            val brush = Brush.horizontalGradient(edgeColors, startX = edgeStart, endX = edgeEnd)
                             val fullyLit = e0 >= 1f
                             val litMask = baseCache.peek(i)
                             if (litMask != null) {
@@ -801,14 +803,23 @@ internal fun BraccatoWordAnimation(
                                         baseCache.padPx,
                                         edgeStart,
                                         edgeEnd,
-                                        edgeColors,
+                                        listOf(litColor, litTransparent),
                                         alpha = litOpacity,
                                     )
                                 }
                             } else {
                                 drawText(
                                     textLayoutResult = vc.subLayout,
-                                    brush = if (fullyLit) pastBrush else brush,
+                                    brush =
+                                        if (fullyLit) {
+                                            pastBrush
+                                        } else {
+                                            Brush.horizontalGradient(
+                                                listOf(litColor, litTransparent),
+                                                startX = edgeStart,
+                                                endX = edgeEnd,
+                                            )
+                                        },
                                     alpha = litOpacity,
                                     shadow = LyricsClearShadow,
                                 )
