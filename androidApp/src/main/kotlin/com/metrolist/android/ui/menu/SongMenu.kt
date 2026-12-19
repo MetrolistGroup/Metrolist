@@ -180,6 +180,7 @@ fun SongMenu(
             onPlayNext = onPlayNext,
             onAddToQueue = onAddToQueue,
             onTogglePin = speedDialToggle.toggle,
+            pinMoves = speedDialToggle.moves,
             onDownload = downloadAction.invoke,
             onBlockArtist =
                 song.artists.firstOrNull { it.id != null }?.let { artist ->
