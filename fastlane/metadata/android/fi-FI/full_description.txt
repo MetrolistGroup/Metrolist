@@ -1,21 +1,16 @@
-Material 3 Youtube Music -sovellus Androidille
-
-Ominaisuudet:
-
--Älyttömän nopea katkeamaton toisto Youtube Musicista
--Mahdollisuus Youtube Music -kirjautumiseen, mutta sovellus toimii myös kirjautumatta
--**Material 3 Expressive** -muotoilu
-- **Discord Rich Presence**, Scrobblaaminen **Last.fm:in and Listenbrainzin** kautta
-- **Ei mainoksia**, ikinä
-- Listen Togetherillä voit kuunnella musiikkia reaaliajassa muiden kanssa
-- **Google Cast**-, F-Cast-, SONOS-laitteisiin, ja DLNA:lla striimaaminen
-- Varmuuskopioiden/soittolistojen tuonti yli 29:stä muusta ohjelmasta ja 6:sta eri palvelusta
-- Musiikintunnistus **Shazamilla**
-- Nopea sanoituslähde, sanoitusten käännökset ja translitterointituki
-- Käännetty yli 15:lle kielelle
-- Mahdollisuus **Videotoistoon**
-- Kattava sisällön suodatus
-- **Canvas-videot Apple Musicista**, Spotifysta ja YouTube Musicista
-- Valittavana useita soittimen, kansikuvien, minisoittimen, ja taustan tyyppejä
-- Mukautettujen fonttien ja sovelluskuvakkeiden tuki
-- ... ja paljon muuta!
+- Blazingly fast interruption-free YouTube Music playback
+- YouTube Music login support, logged-out users can also enjoy the app
+- Material 3 Expressive design
+- Discord Rich Presence, Scrobbling thru Last.fm and Listenbrainz
+- No ads
+- Listen Together with other people online in real-time
+- Casting to Google Cast, F-Cast, SONOS speakers, and over DLNA
+- Importing backups/playlists from 30+ other clients and 6 different services
+- Music recognition thru Shazam
+- Fast custom lyrics provider, lyrics translations and romanization
+- Translations in over 15 languages
+- Video playback support
+- Extensive content filtering options
+- Canvas from Apple Music, Spotify, and YouTube Music
+- Multiple player, thumbnail, miniplayer, and background types to choose from
+- ... and much more!
