@@ -1029,19 +1029,8 @@ private fun exitOnOmarchy(): Nothing {
     exitProcess(1)
 }
 
+// Taskbars and the Dock show through translucent icon pixels, so the gradient blends toward white and black instead of fading.
 private fun iconGradient(
-    iconColor: Color,
-    start: Offset,
-    end: Offset,
-): Brush =
-    Brush.linearGradient(
-        colors = listOf(iconColor.copy(alpha = 0.8f), iconColor, iconColor.copy(alpha = 0.6f)),
-        start = start,
-        end = end,
-    )
-
-// The Dock shows through translucent icon pixels, so the macOS gradient blends toward white and black instead of fading.
-private fun macIconGradient(
     iconColor: Color,
     start: Offset,
     end: Offset,
@@ -1052,29 +1041,17 @@ private fun macIconGradient(
         end = end,
     )
 
-private fun DrawScope.drawIconForeground(
-    logoPainter: Painter,
-    iconColor: Color,
-    contentTopLeft: Offset,
-    contentSize: Size,
-) {
-    val center = contentTopLeft + Offset(contentSize.width / 2f, contentSize.height / 2f)
-    drawCircle(color = iconColor, radius = contentSize.minDimension / 2.5f, center = center)
-    drawIconLogo(logoPainter, iconColor, contentTopLeft, contentSize)
-}
-
 private fun DrawScope.drawIconLogo(
     logoPainter: Painter,
     iconColor: Color,
     contentTopLeft: Offset,
     contentSize: Size,
 ) {
+    // The logo vector carries its own padding, so drawing it at full size matches the Android launcher glyph.
     with(logoPainter) {
-        val logoSize = contentSize * 0.75f
-        val offset = contentTopLeft + Offset((contentSize.width - logoSize.width) / 2f, (contentSize.height - logoSize.height) / 2f)
-        translate(offset.x, offset.y) {
+        translate(contentTopLeft.x, contentTopLeft.y) {
             draw(
-                logoSize,
+                contentSize,
                 colorFilter =
                     ColorFilter.tint(
                         color =
@@ -1558,7 +1535,7 @@ private fun runDesktopApp(args: Array<String>) {
                             radius = size.minDimension / 2,
                             center = center,
                         )
-                        drawIconForeground(logoPainter, iconColor, Offset.Zero, size)
+                        drawIconLogo(logoPainter, iconColor, Offset.Zero, size)
                     }
                 }
             }
@@ -1578,7 +1555,7 @@ private fun runDesktopApp(args: Array<String>) {
                             val contentSize = Size(size.width - inset * 2, size.height - inset * 2)
                             drawRoundRect(
                                 brush =
-                                    macIconGradient(
+                                    iconGradient(
                                         iconColor,
                                         contentTopLeft,
                                         contentTopLeft + Offset(contentSize.width, contentSize.height),
@@ -1587,7 +1564,6 @@ private fun runDesktopApp(args: Array<String>) {
                                 size = contentSize,
                                 cornerRadius = CornerRadius(contentSize.minDimension * 0.22f),
                             )
-                            // The round icon's inner circle does not fit the squircle, so only the logo is drawn.
                             drawIconLogo(logoPainter, iconColor, contentTopLeft, contentSize)
                         }
                     }
