@@ -2,6 +2,7 @@ package com.metrolist.shared.ui.utils
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
@@ -217,3 +218,18 @@ actual fun Modifier.artworkVerticalProgressiveBlur(
         }
     }
 }
+
+// Desktop keeps the unfused fadingEdge + artworkVerticalProgressiveBlur chain built by the common wrapper.
+@Suppress("UNUSED_PARAMETER")
+@Composable
+internal actual fun Modifier.lyricsFusedFadeProgressiveBlurOrNull(
+    fadeTop: Dp,
+    fadeBottom: Dp,
+    fadeBlendMode: BlendMode,
+    topStartFraction: () -> Float,
+    topEndFraction: () -> Float,
+    bottomStartFraction: () -> Float,
+    bottomEndFraction: () -> Float,
+    maxRadius: Dp,
+    enabled: Boolean,
+): Modifier? = null
