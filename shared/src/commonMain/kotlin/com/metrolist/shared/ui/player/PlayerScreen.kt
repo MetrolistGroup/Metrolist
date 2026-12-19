@@ -1425,7 +1425,7 @@ fun PlayerScreen(
             val landscapeLyricsOnLeft = Settings.shared.landscapeLyricsOnLeft
             val showLandscapeBigAnimatedCover =
                 !isTv && useLandscapeLayout && playerType == PlayerType.MODERN && showFullBleedLandscapeCanvas &&
-                    !uiState.isLyricsVisible && !landscapeQueueVisible
+                    !uiState.isLyricsVisible && !landscapeQueueVisible && !showVideoSurface
             val showFullscreenThumbnailBackground =
                 usesFullscreenThumbnail || (useLandscapeFeatheredArtwork && (!uiState.isLyricsVisible || landscapeLyricsExpanded))
             val textBackgroundColor by animateColorAsState(
@@ -1436,6 +1436,7 @@ fun PlayerScreen(
                             (usesFullscreenThumbnail || useLandscapeFeatheredArtwork || landscapeLyricsExpanded) &&
                                 currentSong?.displayThumbnail != null &&
                                 (!uiState.isLyricsVisible || landscapeLyricsExpanded) &&
+                                (!showVideoSurface || landscapeLyricsExpanded) &&
                                 !(
                                     useLandscapeLayout && !showVideoSurface && playerBackground == PlayerBackgroundStyle.LIQUID &&
                                         playerColorScheme.surface.luminance() >= 0.5f
