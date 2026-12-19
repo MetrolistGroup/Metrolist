@@ -1,0 +1,16 @@
+- Błyskawiczne odtwarzanie z YouTube Music bez przerw
+- Obsługa logowania do YouTube Music — z aplikacji można korzystać także bez logowania
+- Wygląd w stylu Material 3 Expressive
+- Discord Rich Presence oraz scrobbling przez Last.fm i ListenBrainz
+- Brak reklam
+- Słuchaj razem z innymi osobami online w czasie rzeczywistym
+- Przesyłanie na urządzenia Google Cast, F-Cast, głośniki SONOS oraz przez DLNA
+- Importowanie kopii zapasowych i playlist z ponad 30 innych klientów oraz 6 różnych usług
+- Rozpoznawanie muzyki przez Shazam
+- Szybki własny dostawca tekstów, tłumaczenia tekstów i romanizacja
+- Tłumaczenia na ponad 15 języków
+- Obsługa odtwarzania wideo
+- Rozbudowane opcje filtrowania treści
+- Animacje Canvas z Apple Music, Spotify i YouTube Music
+- Wiele stylów odtwarzacza, okładek, miniodtwarzacza i tła do wyboru
+- … i wiele więcej!
