@@ -1503,7 +1503,37 @@ class FFmpegFrameGrabber : FrameGrabber {
         keyFrames: Boolean,
     ): Frame? = grabFrame(doAudio, doVideo, doProcessing, keyFrames, true)
 
+    /** Returns the samples the resampler still holds once the decoder has run dry, so a converted stream keeps its end. */
     @Synchronized
+    private fun flushResampledSamples(): Boolean {
+        val ctx = samples_convert_ctx ?: return false
+        val ptrsOut = samples_ptr_out ?: return false
+        val bufsOut = samples_buf_out ?: return false
+        val ptrOut = plane_ptr ?: return false
+        val planesOut = ptrsOut.size
+        if (planesOut > ptrOut.capacity()) return false
+        val bytesPerSample = av_get_bytes_per_sample(samples_format)
+        if (bytesPerSample <= 0) return false
+        val channelsPerPlane = if (planesOut > 1) 1 else samples_channels
+        val firstPlane = ptrsOut[0] ?: return false
+        val capacity = (firstPlane.capacity() / (bytesPerSample.toLong() * channelsPerPlane)).toInt()
+        val pending = swr_get_out_samples(ctx, 0)
+        if (pending <= 0 || capacity <= 0) return false
+        for (i in 0 until planesOut) ptrOut.put(i.toLong(), ptrsOut[i]?.position(0L))
+        val ret = swr_convert(ctx, ptrOut, minOf(pending, capacity), null as PointerPointer<*>?, 0)
+        if (ret <= 0) return false
+        val outLimit = ret * channelsPerPlane
+        for (i in 0 until planesOut) {
+            ptrsOut[i]?.position(0L)?.limit(outLimit.toLong())
+            bufsOut[i]?.position(0)?.limit(outLimit)
+        }
+        frame!!.sampleRate = sampleRate
+        frame!!.audioChannels = samples_channels
+        frame!!.samples = bufsOut
+        frame!!.opaque = null
+        return true
+    }
+
     fun grabFrame(
         doAudio: Boolean,
         doVideo: Boolean,
@@ -1639,7 +1669,10 @@ class FFmpegFrameGrabber : FrameGrabber {
                         if (ret == AVERROR_EAGAIN() || ret == AVERROR_EOF()) {
                             if (pkt!!.data() == null && pkt!!.size() == 0) {
                                 pkt!!.stream_index(-1)
-                                return null
+                                if (!doProcessing || !flushResampledSamples()) return null
+                                frame!!.timestamp = _timestamp
+                                frame!!.type = Frame.Type.AUDIO
+                                return frame
                             } else {
                                 readPacket = true
                                 break

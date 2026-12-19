@@ -1839,6 +1839,10 @@ class MusicPlayer(
                 currentPlaybackInstanceId == nextExpectedCurrentInstanceId && primaryVideoId == nextExpectedCurrentVideoId
         }
 
+    /** True once the current song has ended and handed its output to the prepared next song, before the queue promotes it. */
+    val nextOwnsOutput: Boolean
+        get() = synchronized(playerLock) { nextPlayer?.adoptedOutput == true }
+
     /** Lets the prepared next song take over the output once the queue can promote it at the current song's end. */
     fun allowContinuousTransition(token: PlaybackPreloadToken): Boolean =
         synchronized(playerLock) {

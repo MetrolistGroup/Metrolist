@@ -5123,6 +5123,8 @@ object PlayerState {
             scope.launch { seekCastTo(positionMs) }
             return
         }
+        // The current song has already ended into the next one's output, and its pending EOF promotes that song.
+        if (player.nextOwnsOutput) return
         cancelCrossfadeForManualAction()
         invalidatePersistedRestore()
         val dur = player.duration.value
