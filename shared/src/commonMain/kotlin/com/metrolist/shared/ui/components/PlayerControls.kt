@@ -137,6 +137,7 @@ data class PlayerControlAction(
     val text: String? = null,
     val wide: Boolean = false,
     val trailingText: String? = null,
+    val shortcut: String? = null,
 )
 
 @Composable

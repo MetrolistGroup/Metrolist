@@ -4370,6 +4370,8 @@
     <string name="keyboard_shortcuts_sheet">Keyboard shortcuts sheet</string>
     <!-- Translators: Label for keyboard shortcuts in the desktop app. -->
     <string name="keyboard_shortcuts">Keyboard shortcuts</string>
+    <!-- Translators: Tooltip for a desktop player button. %1$s is the button's name, %2$s is its keyboard shortcut, for example "Shuffle (S)". -->
+    <string name="control_with_shortcut">%1$s (%2$s)</string>
     <!-- Translators: Label for press x or esc to dismiss in the desktop app. %1$s is the keyboard shortcut. -->
     <string name="press_x_or_esc_to_dismiss">Press %1$s ` or Esc to dismiss</string>
     <!-- Translators: Progress or status message for shortcuts in the search. -->
