@@ -982,6 +982,12 @@
     <string name="app_icon_train_white">Vlak bílý</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
     <string name="app_icon_palestine">Palestina</string>
+    <string name="app_icon_palestine_keffiyeh_soft">Keffiyeh Soft</string>
+    <string name="app_icon_palestine_keffiyeh_gray">Keffiyeh Gray</string>
+    <string name="app_icon_palestine_keffiyeh_classic">Keffiyeh Classic</string>
+    <string name="app_icon_palestine_plain">Palestine Plain</string>
+    <string name="app_icon_palestine_white">Palestine White</string>
+    <string name="app_icon_palestine_flag">Palestine Flag</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
     <string name="app_icon_plus">Plus</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
@@ -3434,9 +3440,9 @@
     <!-- Translators: Imperative action label for unpin from speed dial in the multiple app screens. -->
     <string name="unpin_from_speed_dial">Odepnout z Rychlého výběru</string>
     <!-- Translators: Menu action that moves a pinned item one place toward the start of Speed dial. -->
-    <string name="speed_dial_move_earlier">Move earlier in Speed dial</string>
+    <string name="speed_dial_move_earlier">Posunout dopředu v Rychlém výběru</string>
     <!-- Translators: Menu action that moves a pinned item one place toward the end of Speed dial. -->
-    <string name="speed_dial_move_later">Move later in Speed dial</string>
+    <string name="speed_dial_move_later">Posunout dozadu v Rychlém výběru</string>
     <!-- Translators: Dialog or notice body text for logout dialog; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Imperative action label for view podcast in the media item menus and media item menu. -->
     <string name="view_podcast">Zobrazit podcast</string>
