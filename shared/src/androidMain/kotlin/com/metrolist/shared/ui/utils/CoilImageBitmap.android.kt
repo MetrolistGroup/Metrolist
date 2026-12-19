@@ -25,7 +25,19 @@ actual fun Image.toImageBitmap(): ImageBitmap {
     }
 }
 
-internal actual fun ImageBitmap.markPixelsImmutable() = Unit
+// HWUI pins and unpins every draw of a mutable bitmap each frame, so a mutable mask rebuilds its GPU texture
+// per frame. An immutable copy in the same config keeps one texture. The mutable source is only ever owned by
+// the caller, so it is released once the copy exists. If the copy is unavailable the mutable bitmap still draws
+// identically, just without the saving.
+internal actual fun ImageBitmap.finalizeMaskPixels(): ImageBitmap {
+    val source = asAndroidBitmap()
+    if (!source.isMutable || source.isRecycled) return this
+    val config = source.config ?: return this
+    val immutable = source.copy(config, false)
+    if (immutable == null || immutable === source || immutable.isMutable) return this
+    source.recycle()
+    return immutable.asImageBitmap()
+}
 
 // From API 31, ComposeShader rebuilds a default-mode child BitmapShader without the paint's filter flag, so the
 // mask is point-sampled. API 33 can force linear sampling; API 31 and 32 cannot. Older versions filter through the paint.
