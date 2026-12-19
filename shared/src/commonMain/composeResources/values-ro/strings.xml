@@ -343,11 +343,11 @@
     <!-- Translators: Sleep timer option that lowers the volume before playback stops. -->
     <string name="sleep_timer_fade">Estompare</string>
     <!-- Translators: Description of the sleep timer option "Fade out". -->
-    <string name="sleep_timer_fade_description">Lower the volume over the last minute</string>
+    <string name="sleep_timer_fade_description">Micșorează volumul în minutul final</string>
     <!-- Translators: Content description of the sleep timer button while the timer stops at the end of the playlist. -->
-    <string name="sleep_timer_end_of_playlist_description">Sleep timer: end of playlist</string>
+    <string name="sleep_timer_end_of_playlist_description">Temporizator de somn: la finalul playlistului</string>
     <!-- Translators: Label in the player menu while the sleep timer stops at the end of the playlist. -->
-    <string name="stopping_at_end_of_playlist">Stopping at end of playlist</string>
+    <string name="stopping_at_end_of_playlist">Oprire la finalul playlistului</string>
     <!-- Translators: Error message about unknown in the multiple app screens. -->
     <string name="error_unknown">Eroare necunoscută</string>
     <string name="external_activity_unavailable">Nicio aplicație disponibilă nu poate face această acțiune sau accesul a fost refuzat.</string>
@@ -797,7 +797,7 @@
     <string name="integration_on_account">Pornită · %1$s</string>
     <string name="integration_on_signed_out">Pornită · Neautentificat</string>
     <string name="discord_integration_description">Afișează muzica pe care o redai pe profilul tău de Discord</string>
-    <string name="device_connect_peer_details">%1$s\n%2$s</string>
+    <string name="device_connect_peer_details">%1$s \n %2$s</string>
     <string name="listen_together_server_label">%1$s · %2$s</string>
     <string name="integrations">Integrări</string>
     <!-- Translators: Supporting text beneath the integration option; retained for translation compatibility but not currently referenced by app code. -->
@@ -843,9 +843,9 @@
     <string name="settings_about_title">Despre Metrolist</string>
     <!-- Translators: Heading for devtools in the settings and app-wide dialogs. -->
     <!-- Translators: Label for devtools enabled in the About screen. -->
-    <string name="metro_easter_egg_enabled">🚇 Welcome to the Metro! Mind the gap.</string>
-    <string name="metro_easter_egg_disabled">Metro mode disabled</string>
-    <string name="metro_easter_egg_title">Metro mode</string>
+    <string name="metro_easter_egg_enabled">🚇 Bun venit la metrou! Ai grijă la spațiul dintre tren și peron.</string>
+    <string name="metro_easter_egg_disabled">Mod metrou dezactivat</string>
+    <string name="metro_easter_egg_title">Mod metrou</string>
     <string name="metro_easter_egg_description">Mergi cu trenul MP14 de-a lungul barei de progres a redării. Ilustrația trenului realizată de @ipsumhh (x.com/ipsumhh).</string>
     <string name="devtools_render_backend">Backend randare</string>
     <string name="devtools_render_backend_description">Modificările vor avea efect după o repornire. Suprascrierile API-ului de randare ale mediului și al JVM vor avea prioritate. Skiko poate reveni dacă backend-ul selectat nu poate fi inițializat.</string>
@@ -1251,7 +1251,7 @@
     <!-- Translators: Imperative action label for play in order in the Android Auto settings. -->
     <string name="android_auto_play_in_order">Redă în ordine</string>
     <!-- Translators: Option for pinned playlist mode in the Android Auto settings. Tapping a pinned playlist opens its track list instead of starting playback. -->
-    <string name="android_auto_show_tracks">Show tracks</string>
+    <string name="android_auto_show_tracks">Afișează piesele</string>
     <!-- Translators: Option or section label for no playlists in the Android Auto settings. -->
     <string name="android_auto_no_playlists">Niciun playlist disponibil.</string>
     <!-- Translators: Option or section label for local playlist in the Android Auto settings. -->
@@ -1671,7 +1671,7 @@
     <string name="listen_together_host">Gazdă</string>
     <!-- Verb for the tab that starts a room. listen_together_host names the host role. -->
     <string name="listen_together_host_action">Găzduiește</string>
-    <string name="listen_together_transfer_host">Transfer host</string>
+    <string name="listen_together_transfer_host">Transferă rolul de gazdă</string>
     <!-- Settings: Player Style -->
     <!-- Translators: Option or section label for player type in the settings. -->
     <string name="player_type">Tip player</string>
@@ -1914,10 +1914,10 @@
     <string name="device_connect_device_type_and_model">%1$s · %2$s</string>
     <string name="device_connect_picker_title">Conectează-te la un dispozitiv</string>
     <string name="device_connect_available">Disponibil</string>
-    <string name="device_connect_server_port_label">Fixed server port</string>
-    <string name="device_connect_server_port_hint">Enter 1024 to 65535 or 0 for auto.</string>
-    <string name="device_connect_server_port_auto">Auto (random)</string>
-    <string name="device_connect_server_port_auto_active">Auto (%1$d)</string>
+    <string name="device_connect_server_port_label">Port server fix</string>
+    <string name="device_connect_server_port_hint">Introdu o valoare între 1024 și 65535 sau 0 pentru automat.</string>
+    <string name="device_connect_server_port_auto">Automat (aleatoriu)</string>
+    <string name="device_connect_server_port_auto_active">Automat (%1$d)</string>
     <!-- Crash report -->
     <!-- Translators: Message explaining upload disclosure in the crash reporting. -->
     <!-- Translators: Progress or status message for uploading in the crash reporting. -->
@@ -2995,7 +2995,7 @@
     <!-- Translators: Warning beneath the sensitive-data message in advanced YouTube sign-in. -->
     <string name="token_login_sensitive_warning_generic">NU partaja tokenul.</string>
     <!-- Translators: The labels are the signed-in token menu item, Show token, Save changes and Sign in. -->
-    <string name="token_login_guide">1. On a device where you are signed in, open the Metrolist account menu and select "%1$s". Turn on "%2$s" and copy the entire token.\n2. On this device, turn on "%2$s", replace all the text with your token and select "%3$s".\n\nIf verification fails, check your connection and make sure you copied the whole token. If you are still signed out, choose "%4$s" in the account menu.\n\nAnyone with your token can access your account.</string>
+    <string name="token_login_guide">1. Pe un dispozitiv pe care ești conectat, deschide meniul contului Metrolist și selectează „%1$s”. Activează „%2$s” și copiază întregul token.\n2. Pe acest dispozitiv, activează „%2$s”, înlocuiește tot textul cu tokenul tău și selectează „%3$s”.\n\nDacă verificarea eșuează, verifică-ți conexiunea și asigură-te că ai copiat întregul token. Dacă ești încă deconectat(ă), alege „%4$s” din meniul contului.\n\nOrice persoană care deține tokenul tău îți poate accesa contul.</string>
     <!-- Translators: Error message about missing auth cookie in the advanced YouTube sign-in. -->
     <string name="token_login_error_missing_auth_cookie">Include un cookie SAPISID, __Secure-1PAPISID sau __Secure-3PAPISID negol.</string>
     <!-- Translators: Heading for picker in the account menu. -->
@@ -3395,9 +3395,9 @@
     <!-- Translators: Imperative action label for unpin from speed dial in the multiple app screens. -->
     <string name="unpin_from_speed_dial">Anulează fixarea la Acces rapid</string>
     <!-- Translators: Menu action that moves a pinned item one place toward the start of Speed dial. -->
-    <string name="speed_dial_move_earlier">Move earlier in Speed dial</string>
+    <string name="speed_dial_move_earlier">Mută mai în față în Acces rapid</string>
     <!-- Translators: Menu action that moves a pinned item one place toward the end of Speed dial. -->
-    <string name="speed_dial_move_later">Move later in Speed dial</string>
+    <string name="speed_dial_move_later">Mută mai în spate în Acces rapid</string>
     <!-- Translators: Dialog or notice body text for logout dialog; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Imperative action label for view podcast in the media item menus and media item menu. -->
     <string name="view_podcast">Vezi podcast</string>
@@ -4136,8 +4136,8 @@
     <string name="thumbnail">Miniatură</string>
     <!-- Translators: Label for miniplayer in the mini player. -->
     <string name="miniplayer">Miniplayer</string>
-    <string name="pin_miniplayer_on_hyprland">Keep miniplayer visible across workspaces</string>
-    <string name="pin_miniplayer_on_hyprland_description">Pin the floating window on Hyprland the next time you open the miniplayer</string>
+    <string name="pin_miniplayer_on_hyprland">Menține miniplayerul vizibil în spațiile de lucru</string>
+    <string name="pin_miniplayer_on_hyprland_description">Fixează fereastra flotantă pe Hyprland data viitoare când vei deschide miniplayerului</string>
     <!-- Translators: Empty-state message for no track playing in the mini player and player menu. -->
     <string name="no_track_playing">Nicio piesă în redare</string>
     <!-- Translators: Imperative action label for enter focus mode in the mini player. -->
@@ -4614,7 +4614,7 @@
     <string name="login_window_closed_unfinished">Fereastra de autentificare s-a închis înainte de finalizare.</string>
     <!-- Translators: Error message about login window closed or in the sign-in flow. -->
     <string name="login_window_closed_or_failed">Fereastra de autentificare s-a închis sau a eșuat.</string>
-    <string name="login_webview2_unavailable">Microsoft Edge WebView2 is missing or blocked on this computer, so the login window cannot open. Use Token login to sign in instead.</string>
+    <string name="login_webview2_unavailable">Microsoft Edge WebView2 lipsește sau este blocat pe acest calculator, așadar fereastra pentru autentificare nu poate fi deschisă. Folosește în schimb autentificare pe bază de token.</string>
     <!-- Translators: Error message about login helper in the sign-in flow. %1$s is the helper error details. -->
     <string name="login_helper_failed">Asistentul a eșuat: %1$s</string>
     <!-- Desktop: Listen Together -->
@@ -4998,13 +4998,13 @@
     <string name="csv_named_column">Coloana %1$d: %2$s</string>
     <string name="csv_url_column">URL sau ID YouTube</string>
     <string name="csv_mapping_hint">Alege o coloană pentru titlu sau URL-ul YouTube. Coloanele pentru artist și album sunt opționale. Folosește câte o coloană diferită pentru fiecare câmp.</string>
-    <string name="display_settings">Display</string>
+    <string name="display_settings">Afișaj</string>
     <string name="display_density">Densitate afișare</string>
     <!-- Translators: Settings option for requesting an Android app-window display refresh rate. The operating system may apply a different rate. -->
-    <string name="refresh_rate_title">Preferred refresh rate</string>
-    <string name="refresh_rate_description">Requests this rate for the app window. Android may use a different rate based on display support, battery saver, thermal limits, or system settings.</string>
-    <string name="refresh_rate_system">System default</string>
-    <string name="refresh_rate_maximum">Highest available</string>
+    <string name="refresh_rate_title">Rată de reîmprospătare preferată</string>
+    <string name="refresh_rate_description">Solicită această rată pentru fereastra aplicației. Android s-ar putea să folosească o rată de reîmprospătare diferită bazată pe suportul afișajului, economizorul de baterie, limite termale sau setări de sistem.</string>
+    <string name="refresh_rate_system">Prestabilită de sistem</string>
+    <string name="refresh_rate_maximum">Cea mai mare disponibilă</string>
     <string name="refresh_rate_90">90 Hz</string>
     <string name="refresh_rate_120">120 Hz</string>
     <string name="refresh_rate_144">144 Hz</string>
@@ -5164,7 +5164,7 @@
     <!-- Translators: Short badge on songs YouTube Music labels as AI-generated. Keep it to two or three characters. -->
     <string name="ai_badge">AI</string>
     <!-- Translators: Screen reader description of the AI badge on a song row. -->
-    <string name="ai_badge_description">Labeled as AI-generated by YouTube Music</string>
+    <string name="ai_badge_description">Etichetată ca fiind generată cu AI de YouTube Music</string>
     <string name="live">ÎN DIRECT</string>
     <string name="playback_event_log_raw_description">Diagnosticele de redare sunt mereu pornite. Copiază sau emisia acestjurnal brut atunci când redarea se defectează.</string>
     <string name="playback_event_log_raw_empty">Nociv eveniment de redare înregistrat încă. Redă o piesă pentru a captura diagnostice.</string>
@@ -5300,7 +5300,7 @@
     <string name="video_stats_fps_value">%1$s / %2$s nominal</string>
     <string name="video_stats_dropped_frames_value">%1$d / %2$d pierdute (%3$s%)</string>
     <string name="video_stats_av_sync_value">%1$s ms (PTS: %2$s | Audio: %3$s)</string>
-    <string name="video_stats_latency_value">%1$s ms</string>
+    <string name="video_stats_latency_value">%1$s  ms</string>
     <string name="video_stats_media_stream_value">%1$s / %2$s MB (%3$s%)</string>
     <string name="video_stats_position_volume_value">%1$s | Volum: %2$s</string>
     <string name="download_folder_unavailable">Nu s-a putut folosi acest folder. Alege un folder cu permisiuni de scriere la care sistemul sau sandboxul permite aplicației Metrolist să-l acceseze.</string>
@@ -5419,7 +5419,7 @@
     <string name="lastfm_profile_hint">Poți ajuta adăugând informații la profilul său de Last.fm.</string>
     <string name="lastfm_link_text">Profil Last.fm</string>
     <!-- Translators: Heading above the artist biography card on the Artist screen. Not the Settings About destination. -->
-    <string name="artist_about_title">About</string>
+    <string name="artist_about_title">Despre</string>
     <string name="artist_monthly_audience">Audiență lunară</string>
     <string name="total_views">Vizualizări totale</string>
     <string name="no_bio_title">Nicio biografie dispoibilă</string>
