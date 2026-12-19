@@ -835,14 +835,19 @@ class AudioPlayer(
 
     fun setPlaybackPitch(pitch: Float) {
         require(pitch.isFinite() && pitch in 0.5f..2f)
-        currentPlaybackPitch = pitch
-        renderer?.setPlaybackPitch(pitch)
+        // Adoption copies this value under the same lock, so the adopted output never keeps a stale one.
+        synchronized(preparationLock) {
+            currentPlaybackPitch = pitch
+            renderer?.setPlaybackPitch(pitch)
+        }
     }
 
     fun setPlaybackSpeed(speed: Float) {
         require(speed.isFinite() && speed in 0.5f..2f)
-        currentPlaybackSpeed = speed
-        renderer?.setPlaybackSpeed(speed)
+        synchronized(preparationLock) {
+            currentPlaybackSpeed = speed
+            renderer?.setPlaybackSpeed(speed)
+        }
     }
 
     fun getVolume(): Float = synchronized(preparationLock) { renderer?.getVolume() ?: effectiveVolume() }

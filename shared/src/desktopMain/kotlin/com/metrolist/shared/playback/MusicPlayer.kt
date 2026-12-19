@@ -1839,9 +1839,18 @@ class MusicPlayer(
                 currentPlaybackInstanceId == nextExpectedCurrentInstanceId && primaryVideoId == nextExpectedCurrentVideoId
         }
 
-    /** True once the current song has ended and handed its output to the prepared next song, before the queue promotes it. */
-    val nextOwnsOutput: Boolean
-        get() = synchronized(playerLock) { nextPlayer?.adoptedOutput == true }
+    /**
+     * Stops the prepared next song from taking over the output before a seek cancels it. Returns false when the current
+     * song has already ended into the next song's output, which its pending EOF promotes, so the seek must not apply.
+     */
+    fun releaseOutputHandoff(): Boolean =
+        synchronized(playerLock) {
+            val next = nextPlayer ?: return true
+            // Revoking takes the successor's seekLock, so adoptedOutput is final once it returns.
+            next.setOutputAdoptionAllowed(false)
+            nextContinuous = false
+            !next.adoptedOutput
+        }
 
     /** Lets the prepared next song take over the output once the queue can promote it at the current song's end. */
     fun allowContinuousTransition(token: PlaybackPreloadToken): Boolean =
