@@ -335,13 +335,13 @@
     <string name="sleep_timer_hour">Oră</string>
     <string name="sleep_timer_minute">Minut</string>
     <!-- Translators: Sleep timer chip that pauses playback after the last song of the playlist or queue the user started. -->
-    <string name="sleep_timer_end_of_playlist">End of playlist</string>
+    <string name="sleep_timer_end_of_playlist">Sfârșitul playlistului</string>
     <!-- Translators: Sleep timer option that lets the playing song end after the time runs out. -->
-    <string name="sleep_timer_finish_song">Finish current song</string>
+    <string name="sleep_timer_finish_song">Finalizează melodia curentă</string>
     <!-- Translators: Description of the sleep timer option "Finish current song". -->
-    <string name="sleep_timer_finish_song_description">Keep playing until the final song ends</string>
+    <string name="sleep_timer_finish_song_description">Continuă redarea până când ultima melodie se termină</string>
     <!-- Translators: Sleep timer option that lowers the volume before playback stops. -->
-    <string name="sleep_timer_fade">Fade out</string>
+    <string name="sleep_timer_fade">Estompare</string>
     <!-- Translators: Description of the sleep timer option "Fade out". -->
     <string name="sleep_timer_fade_description">Lower the volume over the last minute</string>
     <!-- Translators: Content description of the sleep timer button while the timer stops at the end of the playlist. -->
@@ -2995,7 +2995,7 @@
     <!-- Translators: Warning beneath the sensitive-data message in advanced YouTube sign-in. -->
     <string name="token_login_sensitive_warning_generic">NU partaja tokenul.</string>
     <!-- Translators: The labels are the signed-in token menu item, Show token, Save changes and Sign in. -->
-    <string name="token_login_guide">1. On a device where you are signed in, open the Metrolist account menu and select "%1$s". Turn on "%2$s" and copy the entire token.\n2. On this device, turn on "%2$s", replace all the text with your token and select "%3$s".\n\nIf verification fails, check your connection and make sure you copied the whole token. If you are still signed out, choose "%4$s" in the account menu.\n\nAnyone with your token can access your account.</string>
+    <string name="token_login_guide">1. On a device where you are signed in, open the Metrolist account menu and select \"%1$s\". Turn on \"%2$s\" and copy the entire token.\n2. On this device, turn on \"%2$s\", replace all the text with your token and select \"%3$s\".\n\nIf verification fails, check your connection and make sure you copied the whole token. If you are still signed out, choose \"%4$s\" in the account menu.\n\nAnyone with your token can access your account.</string>
     <!-- Translators: Error message about missing auth cookie in the advanced YouTube sign-in. -->
     <string name="token_login_error_missing_auth_cookie">Include un cookie SAPISID, __Secure-1PAPISID sau __Secure-3PAPISID negol.</string>
     <!-- Translators: Heading for picker in the account menu. -->
@@ -3394,6 +3394,10 @@
     <string name="pin_to_speed_dial">Fixează la Acces rapid</string>
     <!-- Translators: Imperative action label for unpin from speed dial in the multiple app screens. -->
     <string name="unpin_from_speed_dial">Anulează fixarea la Acces rapid</string>
+    <!-- Translators: Menu action that moves a pinned item one place toward the start of Speed dial. -->
+    <string name="speed_dial_move_earlier">Move earlier in Speed dial</string>
+    <!-- Translators: Menu action that moves a pinned item one place toward the end of Speed dial. -->
+    <string name="speed_dial_move_later">Move later in Speed dial</string>
     <!-- Translators: Dialog or notice body text for logout dialog; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Imperative action label for view podcast in the media item menus and media item menu. -->
     <string name="view_podcast">Vezi podcast</string>
