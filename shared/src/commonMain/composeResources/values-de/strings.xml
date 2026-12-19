@@ -31,12 +31,12 @@
     <!-- Home -->
     <!-- Translators: Home-screen destination that opens listening history. -->
     <string name="history">Hörverlauf</string>
-    <string name="recently_played">Recently played</string>
+    <string name="recently_played">Vor kurzem gehört</string>
     <!-- Translators: Label for mood and genres in the Home and browse screens. -->
     <string name="mood_and_genres">Stimmungen und Genres</string>
     <!-- Translators: Label for footer greeting in the Home. -->
     <!-- Translators: Option or section label for account in the Listen Together and integration settings. -->
-    <string name="account">Account</string>
+    <string name="account">Konto</string>
     <!-- Translators: Label for quick picks in the Home and browse screens. -->
     <string name="quick_picks">Schnellauswahl</string>
     <!-- Translators: Label for forgotten favorites in the Home and browse screens. -->
@@ -125,7 +125,7 @@
     <string name="add_to_queue">Zur Warteschlange hinzufügen</string>
     <!-- Translators: Imperative action label for remove from library in the multiple app screens. -->
     <!-- Translators: Song menu action that saves the song to the library. -->
-    <string name="add_to_library">Add to library</string>
+    <string name="add_to_library">Zur Bibliothek hinzufügen</string>
     <string name="remove_from_library">Aus Bibliothek entfernen</string>
     <!-- Translators: Imperative action that downloads media for offline playback. -->
     <string name="action_download">Herunterladen</string>
@@ -165,7 +165,7 @@
     <!-- Translators: Imperative action label for cancel all in the downloads. -->
     <string name="download_cancel_all">Alle abbrechen</string>
     <!-- Translators: Confirmation before canceling every download in the queue. Completed downloads are kept. -->
-    <string name="download_cancel_all_confirmation">Cancel all queued downloads? Completed downloads will be kept.</string>
+    <string name="download_cancel_all_confirmation">Alle Downloads in der Warteschlange abbrechen? Abgeschlossene Downloads werden bleiben.</string>
     <!-- Translators: Empty-state message shown on the downloads screen when nothing is downloading. -->
     <string name="downloads_empty">Keine aktiven Downloads</string>
     <!-- Translators: Empty-state guidance shown on the downloads screen when nothing is downloading. -->
@@ -181,7 +181,7 @@
     <!-- Translators: Imperative action label for view artist in the multiple app screens. -->
     <string name="view_artist">Künstler ansehen</string>
     <!-- Translators: Imperative action label that opens the artist list for a song with several artists. -->
-    <string name="view_artists">View artists</string>
+    <string name="view_artists">Künstler ansehen</string>
     <!-- Translators: Imperative action label for view song info in the player menu. -->
     <string name="view_song_info">Songinformationen ansehen</string>
     <!-- Translators: Imperative action label for view album in the multiple app screens. -->
@@ -229,7 +229,7 @@
     <!-- Translators: Confirmation message about copied in the multiple app screens. -->
     <string name="copied">In die Zwischenablage kopiert</string>
     <!-- Translators: Error shown when the clipboard rejects a copy action. -->
-    <string name="clipboard_copy_failed">Could not copy to clipboard</string>
+    <string name="clipboard_copy_failed">Konnte nicht zur Zwischenablage kopiert werden</string>
     <!-- Translators: Imperative action label for edit lyrics in the player menu and lyrics view. -->
     <string name="edit_lyrics">Lyrics bearbeiten</string>
     <string name="lyrics_song_artist">Song-Künstler</string>
@@ -242,7 +242,7 @@
     <!-- Translators: Title of the manual lyrics search dialog. -->
     <string name="search_lyrics">Lyrics suchen</string>
     <!-- Translators: Web search query sent by Search online in the manual lyrics search dialog. %1$s is the artist; %2$s is the song title. Translate "lyrics" and reorder the parts as a search in your language would read. -->
-    <string name="lyrics_search_online_query">%1$s %2$s lyrics</string>
+    <string name="lyrics_search_online_query">%1$s %2$s Lyrics</string>
     <!-- Translators: Imperative action label for select songs in the media item menus. -->
     <string name="select_songs">Songs auswählen</string>
     <!-- Translators: Imperative action label for edit song in the edit-song dialog. -->
@@ -257,9 +257,9 @@
     <string name="edit_playlist">Playlist bearbeiten</string>
     <!-- Translators: Action label for editing the playlist cover image. -->
     <string name="edit_playlist_cover">Playlist-Cover bearbeiten</string>
-    <string name="playlist_cover_local">Only in Metrolist</string>
-    <string name="playlist_cover_local_description">Change the cover on this device without changing YouTube Music.</string>
-    <string name="playlist_cover_youtube">Sync with YouTube Music</string>
+    <string name="playlist_cover_local">Nur in Metrolist</string>
+    <string name="playlist_cover_local_description">Ändere das Cover auf diesem Gerät, ohne es auf YouTube Music zu ändern.</string>
+    <string name="playlist_cover_youtube">Mit YouTube Music synchronisieren</string>
     <!-- Translators: Notice explaining that a YouTube Music account must be verified to change a synced playlist cover. -->
     <string name="edit_playlist_cover_note">Dein Account muss mit einer Telefonnummer verknüpft und bei YouTube Music verifiziert sein, um das Playlist-Cover zu ändern</string>
     <!-- Translators: Notice that the new playlist cover takes a moment to appear after selecting an image. -->
@@ -326,22 +326,22 @@
     <string name="sleep_timer_hour">Stunde</string>
     <string name="sleep_timer_minute">Minute</string>
     <!-- Translators: Sleep timer chip that pauses playback after the last song of the playlist or queue the user started. -->
-    <string name="sleep_timer_end_of_playlist">End of playlist</string>
+    <string name="sleep_timer_end_of_playlist">Ende der Playlist</string>
     <!-- Translators: Sleep timer option that lets the playing song end after the time runs out. -->
-    <string name="sleep_timer_finish_song">Finish current song</string>
+    <string name="sleep_timer_finish_song">Ende des aktuellen Songs</string>
     <!-- Translators: Description of the sleep timer option "Finish current song". -->
-    <string name="sleep_timer_finish_song_description">Keep playing until the final song ends</string>
+    <string name="sleep_timer_finish_song_description">Spiele weiter, bis der letzte Song endet</string>
     <!-- Translators: Sleep timer option that lowers the volume before playback stops. -->
-    <string name="sleep_timer_fade">Fade out</string>
+    <string name="sleep_timer_fade">Ausblenden</string>
     <!-- Translators: Description of the sleep timer option "Fade out". -->
-    <string name="sleep_timer_fade_description">Lower the volume over the last minute</string>
+    <string name="sleep_timer_fade_description">Die Lautstärke im Laufe der letzten Minute verringern</string>
     <!-- Translators: Content description of the sleep timer button while the timer stops at the end of the playlist. -->
-    <string name="sleep_timer_end_of_playlist_description">Sleep timer: end of playlist</string>
+    <string name="sleep_timer_end_of_playlist_description">Schlaf-Timer: Ende der Playlist</string>
     <!-- Translators: Label in the player menu while the sleep timer stops at the end of the playlist. -->
-    <string name="stopping_at_end_of_playlist">Stopping at end of playlist</string>
+    <string name="stopping_at_end_of_playlist">Stoppt am Ende der Playlist</string>
     <!-- Translators: Error message about unknown in the multiple app screens. -->
     <string name="error_unknown">Unbekannter Fehler</string>
-    <string name="external_activity_unavailable">No available app can open this action, or access was denied.</string>
+    <string name="external_activity_unavailable">Keine verfügbare App kann diese Aktion ausführen oder der Zugriff wurde verweigert.</string>
     <!-- Translators: Heading for benchmark in the playback benchmark settings. -->
     <!-- Translators: Supporting text beneath the benchmark option in the playback benchmark settings. -->
     <!-- Translators: Imperative action label for open in the playback benchmark settings. -->
@@ -419,7 +419,7 @@
     <!-- Translators: Label for provided by in the lyrics. %1$s is the lyrics provider name. -->
     <string name="lyrics_provided_by">Lyrics bereitgestellt von %1$s</string>
     <!-- Translators: Continuation of the lyrics provider credit. %1$s is the curator name. -->
-    <string name="lyrics_curated_by">(submitted by %1$s)</string>
+    <string name="lyrics_curated_by">(eingereicht von %1$s)</string>
     <!-- Translators: Label for written by in the lyrics. %1$s is the songwriter name. -->
     <string name="lyrics_written_by">Geschrieben von %1$s</string>
     <!-- Translators: Label for auto scroll btn in the lyrics. -->
@@ -457,7 +457,7 @@
     <string name="auto_load_more">Ähnliche Songs automatisch laden</string>
     <!-- Translators: Supporting text beneath the auto load more option in the settings. -->
     <string name="auto_load_more_desc">Automatisch ähnliche Songs zu Radio- oder Mixwarteschlangen hinzufügen, wenn sie sich dem Ende nähern</string>
-    <string name="classic_recommendations">Classic recommendations</string>
+    <string name="classic_recommendations">Klassische Empfehlungen</string>
     <string name="classic_recommendations_desc">Build Quick picks from your own listening history and play your personal YouTube up next in order, like Metrolist 13</string>
     <string name="classic_recommendations_desc_desktop">Play your personal YouTube up next in order, like Metrolist 13</string>
     <!-- Translators: Imperative action label for skip silence in the settings. -->
@@ -599,7 +599,7 @@
     <!-- Translators: Imperative action label for history in the search. -->
     <string name="search_history">Verlauf durchsuchen</string>
     <!-- Translators: Privacy switch that hides songs played from search without deleting them. -->
-    <string name="hide_recent_searches">Verstecke "Aus kürzlichen Suchanfragen"</string>
+    <string name="hide_recent_searches">Verstecke \"Aus kürzlichen Suchanfragen\"</string>
     <!-- Translators: Imperative action label for pause search history in the settings. -->
     <string name="pause_search_history">Suchverlauf pausieren</string>
     <!-- Translators: Imperative action label for clear search history in the Home and browse screens and settings. -->
@@ -699,7 +699,7 @@
     <!-- Translators: Label for sponsor developer in the About screen. -->
     <string name="sponsor_developer">Entwickler unterstützen</string>
     <string name="support_prompt_title">Enjoying the app?</string>
-    <string name="support_prompt_message">Support Metrolist's development by supporting the developers behind it. Tap someone to open their support page.</string>
+    <string name="support_prompt_message">Support Metrolist\'s development by supporting the developers behind it. Tap someone to open their support page.</string>
     <string name="support_prompt_never_show">Never show this again</string>
     <!-- Translators: Label for credits collaborator; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for discord in the multiple app screens. -->
@@ -744,7 +744,7 @@
     <string name="discord_status_not_initialized">Nicht initialisiert</string>
     <!-- Translators: Label for authorized in the Discord integration. -->
     <string name="discord_status_authorized">Autorisiert</string>
-    <string name="discord_activity_sharing_hint">If others can't see your music, check "Share my activity" in this account's Discord settings.</string>
+    <string name="discord_activity_sharing_hint">If others can\'t see your music, check \"Share my activity\" in this account\'s Discord settings.</string>
     <!-- Translators: Error message about denied in the Discord integration. -->
     <string name="discord_error_denied">Autorisierung von Discord abgelehnt.</string>
     <!-- Translators: Error message about connection in the Discord integration. -->
@@ -1096,15 +1096,15 @@
     <!-- Translators: Option or section label for auto playlists in the Appearance settings. -->
     <string name="appearance_auto_playlists">Automatische Playlists</string>
     <!-- Translators: Imperative action label for show liked playlist in the Appearance settings. -->
-    <string name="appearance_show_liked_playlist">"Gelikte Songs"-Playlist</string>
+    <string name="appearance_show_liked_playlist">\"Gelikte Songs\"-Playlist</string>
     <!-- Translators: Imperative action label for show downloaded playlist in the Appearance settings. -->
-    <string name="appearance_show_downloaded_playlist">"Downloads"-Playlist</string>
+    <string name="appearance_show_downloaded_playlist">\"Downloads\"-Playlist</string>
     <!-- Translators: Imperative action label for show top playlist in the Appearance settings. -->
     <string name="appearance_show_top_playlist">Top-Playlist</string>
     <!-- Translators: Confirmation message about show uploaded playlist in the Appearance settings. -->
-    <string name="appearance_show_uploaded_playlist">"Hochgeladen"-Playlist</string>
+    <string name="appearance_show_uploaded_playlist">\"Hochgeladen\"-Playlist</string>
     <!-- Translators: Imperative action label for show cached playlist in the Appearance settings. -->
-    <string name="appearance_show_cached_playlist">"Im Cache"-Playlist</string>
+    <string name="appearance_show_cached_playlist">\"Im Cache\"-Playlist</string>
     <!-- Player Settings -->
     <!-- Translators: Heading for player settings in the settings. -->
     <string name="player_settings_title">Player und Audio</string>
@@ -1266,7 +1266,7 @@
     <!-- Translators: Title of the Android Auto setting for voice queries that match both a song title and an artist name. -->
     <string name="android_auto_voice_search_name_conflict">Voice search name conflicts</string>
     <!-- Translators: Description text beneath the voice search name conflict option in the Android Auto settings. -->
-    <string name="android_auto_voice_search_name_conflict_desc">Choose whether a name that matches both a song and an artist starts the song or the artist's songs.</string>
+    <string name="android_auto_voice_search_name_conflict_desc">Choose whether a name that matches both a song and an artist starts the song or the artist\'s songs.</string>
     <!-- Translators: Option label for preferring the song title when a voice query matches both a song and an artist. -->
     <string name="android_auto_voice_search_prefer_song">Prefer song</string>
     <!-- Translators: Option label for preferring the artist when a voice query matches both a song and an artist. -->
@@ -1417,7 +1417,7 @@
     <!-- Translators: Imperative action label for scrobble enable in the scrobbling settings. -->
     <string name="scrobble_enable">Scrobbeln</string>
     <!-- Translators: Option or section label for now playing in the scrobbling settings. -->
-    <string name="scrobble_now_playing">"Aktuelle Wiedergabe"-Updates</string>
+    <string name="scrobble_now_playing">\"Aktuelle Wiedergabe\"-Updates</string>
     <!-- Translators: Status while connecting a scrobbling service account. -->
     <string name="scrobble_connecting">Verbindung wird hergestellt…</string>
     <!-- Translators: Error message about login required; retained for translation compatibility but not currently referenced by app code. -->
@@ -2958,7 +2958,7 @@
     <!-- Translators: Warning beneath the sensitive-data message in advanced YouTube sign-in. -->
     <string name="token_login_sensitive_warning_generic">Teile NICHT diesen Token.</string>
     <!-- Translators: The labels are the signed-in token menu item, Show token, Save changes and Sign in. -->
-    <string name="token_login_guide">1. On a device where you are signed in, open the Metrolist account menu and select "%1$s". Turn on "%2$s" and copy the entire token.\n2. On this device, turn on "%2$s", replace all the text with your token and select "%3$s".\n\nIf verification fails, check your connection and make sure you copied the whole token. If you are still signed out, choose "%4$s" in the account menu.\n\nAnyone with your token can access your account.</string>
+    <string name="token_login_guide">1. On a device where you are signed in, open the Metrolist account menu and select \"%1$s\". Turn on \"%2$s\" and copy the entire token.\n2. On this device, turn on \"%2$s\", replace all the text with your token and select \"%3$s\".\n\nIf verification fails, check your connection and make sure you copied the whole token. If you are still signed out, choose \"%4$s\" in the account menu.\n\nAnyone with your token can access your account.</string>
     <!-- Translators: Error message about missing auth cookie in the advanced YouTube sign-in. -->
     <string name="token_login_error_missing_auth_cookie">Inkludiere einen nicht-leeren APISID, __Secure-1PAPISID oder __Secure-3PAPISID-Cookie.</string>
     <!-- Translators: Heading for picker in the account menu. -->
@@ -3094,7 +3094,7 @@
     <string name="cast_background_expired">Background casting ended. Reconnect and keep Metrolist open.</string>
     <string name="cast_listen_together_active">Leave Listen Together before casting.</string>
     <string name="cast_device_description_url">Device description URL</string>
-    <string name="cast_device_description_url_hint">Use the renderer's HTTP device description URL with its private IPv4 address. Hostnames are not supported.</string>
+    <string name="cast_device_description_url_hint">Use the renderer\'s HTTP device description URL with its private IPv4 address. Hostnames are not supported.</string>
     <!-- Translators: Message explaining permission required in the casting. -->
     <string name="cast_permission_required">Um Cast-Geräte zu finden, ist Zugriff auf das lokale Netzwerk erforderlich.</string>
     <!-- Translators: Imperative action label for no media in the casting. -->
@@ -3500,7 +3500,7 @@
     <!-- Translators: Imperative action label for sign in in the account menu. -->
     <string name="account_sign_in">Anmelden</string>
     <string name="account_keyring_required">Metrolist needs access to your system keyring to restore your account. Unlock the keyring. Metrolist will retry automatically.</string>
-    <string name="account_linux_keyring_required">Metrolist needs a system keyring to restore your account. Install libsecret-tools or your distribution's package that provides secret-tool, and make sure your keyring is running and unlocked. Metrolist will retry automatically.</string>
+    <string name="account_linux_keyring_required">Metrolist needs a system keyring to restore your account. Install libsecret-tools or your distribution\'s package that provides secret-tool, and make sure your keyring is running and unlocked. Metrolist will retry automatically.</string>
     <!-- Translators: Error message about logout WebView in the account menu. -->
     <string name="account_logout_webview_failed">Abgemeldet, aber das WebView-Anmeldeprofil konnte nicht entfernt werden.</string>
     <!-- Translators: Error message about WebView remove in the account menu. -->
@@ -4939,7 +4939,7 @@
     <string name="lyrics_share_story_style">Customize image</string>
     <string name="lyrics_share_color">%1$s: %2$s</string>
     <string name="lyrics_share_save_image">PNG speichern</string>
-    <string name="lyrics_share_text">"%1$s"\n\n%2$s - %3$s\n%4$s</string>
+    <string name="lyrics_share_text">\"%1$s\"\n\n%2$s - %3$s\n%4$s</string>
     <string name="edit_artist">Künstler bearbeiten</string>
     <string name="artist_name">Künstlername</string>
     <string name="clear_artist_alias">Künstler-Alias leeren</string>
@@ -5078,7 +5078,7 @@
     <string name="copy_error">Copy error</string>
     <string name="playlist_save_stopped">Das Hinzufügen zu %1$s wurde unterbrochen. Versuchen Sie es erneut, um den Vorgang abzuschließen.</string>
     <string name="playlist_cache_failed">Auf YouTube unter %1$s gespeichert. Versuchen Sie es erneut, um dieses Gerät zu aktualisieren.</string>
-    <string name="playlist_save_failed">Couldn't add to %1$s</string>
+    <string name="playlist_save_failed">Couldn\'t add to %1$s</string>
     <string name="playlist_save_pending">Unter %1$s gespeichert. Wird synchronisiert, sobald eine Internetverbindung besteht.</string>
     <string name="playlist_save_skipped">Übersprungene Duplikate in %1$s</string>
     <string name="playlist_add_progress">%1$d von %2$d Titel verarbeitet</string>
@@ -5090,8 +5090,8 @@
     <string name="upload_already_exists">Dieser Song ist bereits in deinen YouTube Music-Uploads.</string>
     <string name="delete_upload">Upload löschen</string>
     <string name="delete_upload_question">Diesen Upload aus YouTube Music löschen?</string>
-    <string name="like_all">Alle zu "Favoriten" hinzufügen</string>
-    <string name="dislike_all">Alle aus "Favoriten" entfernen</string>
+    <string name="like_all">Alle zu \"Favoriten\" hinzufügen</string>
+    <string name="dislike_all">Alle aus \"Favoriten\" entfernen</string>
     <!-- Translators: Review heading. Quantity is the number of selected playlists; %1$s is the provider name. -->
     <plurals name="import_review_playlists">
         <item quantity="one">%1$s Playlist überprüfen</item>
@@ -5392,7 +5392,7 @@
     <string name="keep_paused_on_song_change">Pause beim Wechseln von Songs beibehalten</string>
     <string name="keep_paused_on_song_change_description">Bleibe pausiert, wenn du auf diesem Gerät einen Song überspringst oder zu einem anderen wechselst</string>
     <string name="play_alongside_other_apps">Play alongside other apps</string>
-    <string name="play_alongside_other_apps_description">Keep music playing when other apps play audio or use the microphone. Metrolist won't request audio focus except in cars, which need it to play sound.</string>
+    <string name="play_alongside_other_apps_description">Keep music playing when other apps play audio or use the microphone. Metrolist won\'t request audio focus except in cars, which need it to play sound.</string>
     <string name="error_audio_output_unavailable">Der Audio-Ausgang ist nicht verfügbar. Überprüfe deine System-Audioeinstellungen und versuche es erneut.</string>
     <string name="playlist_removed_from_youtube">Diese Playlist ist nicht länger auf YouTube Music verfügbar und wurde aus deiner Bibliothek entfernt. Heruntergeladene Songs sind weiterhin verfügbar.</string>
     <string name="mini_player_cookie_artwork">Keksgeformte Cover</string>
@@ -5516,15 +5516,15 @@
     <string name="ai_setup_browser_failed">Could not open the browser. Try again.</string>
     <string name="ai_setup_sign_in">Sign in to OpenRouter</string>
     <string name="ai_setup_configure">Choose your model and language</string>
-    <string name="ai_setup_model_description">This model translates your lyrics for free within OpenRouter's limits. A song can use more than one request. You can choose paid models and other providers in the advanced settings.</string>
+    <string name="ai_setup_model_description">This model translates your lyrics for free within OpenRouter\'s limits. A song can use more than one request. You can choose paid models and other providers in the advanced settings.</string>
     <string name="ai_setup_verify_description">Done sends a short sample to your chosen free model. Translation turns on only after the test succeeds.</string>
     <string name="ai_setup_verifying">Testing translation…</string>
-    <string name="ai_setup_privacy_hint">Your OpenRouter data policy excludes this model's endpoints. Review the free-model and provider options in OpenRouter's privacy settings, then retry.</string>
+    <string name="ai_setup_privacy_hint">Your OpenRouter data policy excludes this model\'s endpoints. Review the free-model and provider options in OpenRouter\'s privacy settings, then retry.</string>
     <string name="ai_setup_key_hint">Sign in to OpenRouter again to replace the invalid or expired key, then retry.</string>
     <string name="ai_setup_credit_hint">Check your account balance and the credit limit on your OpenRouter key. An OAuth key can have its own limit. Retry after resolving the limit.</string>
     <string name="ai_setup_rate_hint">Wait and retry, or choose another free model. OpenRouter limits free requests per minute and per day. Switching models may not bypass an account limit.</string>
     <string name="ai_setup_daily_hint">Try tomorrow or add credits in OpenRouter to raise your free daily limit. Changing models will not bypass this limit.</string>
-    <string name="ai_setup_minute_hint">Wait for OpenRouter's per-minute limit to reset, then retry. Changing models will not bypass this limit.</string>
+    <string name="ai_setup_minute_hint">Wait for OpenRouter\'s per-minute limit to reset, then retry. Changing models will not bypass this limit.</string>
     <string name="ai_setup_busy_hint">The available free models are temporarily busy. Try again later.</string>
     <string name="ai_setup_model_hint">Choose another free model, or retry when this model is available.</string>
     <string name="ai_setup_network_hint">Check your internet connection, then retry.</string>
@@ -5565,7 +5565,7 @@
     <!-- Translators: Sticker label for the Listening Age chapter in Wrapped. -->
     <string name="wrapped_listening_age_eyebrow">Your listening age</string>
     <!-- Translators: Headline showing the user's calculated listening age in Wrapped. -->
-    <string name="wrapped_listening_age_headline">You listen like you're %1$d</string>
+    <string name="wrapped_listening_age_headline">You listen like you\'re %1$d</string>
     <!-- Translators: Subtitle explaining the average release year and dominant decade in Wrapped. -->
     <string name="wrapped_listening_age_detail">Your streams average %1$d, with %2$ds energy leading the way.</string>
     <string name="wrapped_artist_mix">Your artist mix</string>
