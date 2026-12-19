@@ -9,6 +9,7 @@ import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
+import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
@@ -73,9 +74,22 @@ data class ArtistCatalogEvidence(
 }
 
 fun artistCatalogEvidence(sections: Map<String, List<YTItem>>): ArtistCatalogEvidence {
+    val headerArtistId =
+        sections["header"]
+            ?.filterIsInstance<ArtistItem>()
+            ?.firstOrNull()
+            ?.id
+            ?.takeIf(String::isNotBlank)
     val items = sections.values.flatten()
     return ArtistCatalogEvidence(
-        songs = items.filterIsInstance<SongItem>().map(YTItem::title),
+        songs =
+            items
+                .filterIsInstance<SongItem>()
+                .filter { song ->
+                    headerArtistId == null ||
+                        !song.isVideoSong ||
+                        song.artists.any { it.id == headerArtistId }
+                }.map(YTItem::title),
         albums = items.filterIsInstance<AlbumItem>().map(YTItem::title),
     )
 }
