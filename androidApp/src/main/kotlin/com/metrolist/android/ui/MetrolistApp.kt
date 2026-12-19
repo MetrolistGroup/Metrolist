@@ -2,6 +2,8 @@
 
 package com.metrolist.android.ui
 
+import com.metrolist.android.widget.StreakWidgets
+import com.metrolist.android.streak.StreakReminderWorker
 import android.app.SearchManager
 import android.content.Context
 import android.content.Intent
@@ -414,6 +416,13 @@ fun MetrolistApp(
     LaunchedEffect(Unit) { applyDonnifyDefaultsOnce() }
     val hasDynamicColorSdk = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val context = LocalContext.current
+    PowerSaverEffect()
+    val streakReminderEnabled = Settings.shared.streakReminderEnabled
+    val streakReminderHour = Settings.shared.streakReminderHour
+    LaunchedEffect(streakReminderEnabled, streakReminderHour) {
+        StreakReminderWorker.schedule(context.applicationContext, streakReminderEnabled, streakReminderHour)
+    }
+    LaunchedEffect(Unit) { runCatching { StreakWidgets.update(context.applicationContext) } }
     val directionToNavigationRail = if (LocalLayoutDirection.current == LayoutDirection.Ltr) FocusDirection.Left else FocusDirection.Right
     val stopPlaybackLabel = stringResource(Res.string.menu_stop)
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE

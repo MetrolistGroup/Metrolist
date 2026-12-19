@@ -1,5 +1,6 @@
 package com.metrolist.shared.ui.glass
 
+import com.metrolist.shared.ui.utils.PowerSaver
 import com.metrolist.shared.settings.Settings
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.luminance
@@ -82,7 +83,7 @@ fun Modifier.glass(
     val blurLayer = rememberGraphicsLayer()
     var position by remember { mutableStateOf(Offset.Zero) }
     val radiusPx = with(LocalDensity.current) { blurRadius.toPx() }
-    val canBlur = backdrop != null && renderEffectBlurSupported && Settings.shared.perfGlassBlur
+    val canBlur = backdrop != null && renderEffectBlurSupported && Settings.shared.perfGlassBlur && !PowerSaver.reduceEffects
     if (!Settings.shared.liquidGlass) {
         return this.clip(shape).background(MaterialTheme.colorScheme.surfaceContainer)
     }
@@ -189,7 +190,7 @@ fun Modifier.glassLens(
     val lensLayer = rememberGraphicsLayer()
     var position by remember { mutableStateOf(Offset.Zero) }
     val radiusPx = with(LocalDensity.current) { blurRadius.toPx() }
-    val canMagnify = backdrop != null && renderEffectBlurSupported && Settings.shared.perfGlassLens
+    val canMagnify = backdrop != null && renderEffectBlurSupported && Settings.shared.perfGlassLens && !PowerSaver.reduceEffects
     if (!Settings.shared.liquidGlass) {
         return this.clip(shape).background(MaterialTheme.colorScheme.secondaryContainer)
     }

@@ -121,6 +121,12 @@ internal fun SettingsUiRegistryBuilder.registerExtraSettings(host: SharedSetting
                 choices = perfModeChoices,
                 selectedChoiceId = settings.performanceMode,
             ) { applyPerformanceMode(it) }
+            switch(
+                id = "autoSaverOnPowerSave",
+                title = stringResource(Res.string.ux_auto_saver_title),
+                description = stringResource(Res.string.ux_auto_saver_desc),
+                checked = settings.autoSaverOnPowerSave,
+            ) { settings.autoSaverOnPowerSave = it }
         }
         group("perfDetail", stringResource(Res.string.ux_details), footer = if (editable) null else stringResource(Res.string.ux_change_via_custom)) {
             switch(
@@ -397,6 +403,25 @@ internal fun SettingsUiRegistryBuilder.registerExtraSettings(host: SharedSetting
                 settings.glassTintStrength = 0.26f
                 settings.glassRimStrength = 0.7f
             }
+            action(
+                id = "glassPresetSaveMine",
+                title = stringResource(Res.string.ux_preset_mine_save),
+                description = stringResource(Res.string.ux_preset_mine_save_desc),
+            ) {
+                settings.glassCustomPreset = "${settings.glassBlurRadius};${settings.glassTintStrength};${settings.glassRimStrength}"
+            }
+            action(
+                id = "glassPresetUseMine",
+                title = stringResource(Res.string.ux_preset_mine_use),
+                description = stringResource(Res.string.ux_preset_mine_use_desc),
+            ) {
+                val saved = settings.glassCustomPreset.split(";").mapNotNull { it.toFloatOrNull() }
+                if (saved.size == 3) {
+                    settings.glassBlurRadius = saved[0].coerceIn(4f, 60f)
+                    settings.glassTintStrength = saved[1].coerceIn(0f, 0.4f)
+                    settings.glassRimStrength = saved[2].coerceIn(0f, 2f)
+                }
+            }
             slider(
                 id = "glassBlurRadius",
                 title = stringResource(Res.string.ux_blur_strength),
@@ -426,6 +451,27 @@ internal fun SettingsUiRegistryBuilder.registerExtraSettings(host: SharedSetting
             ) { settings.glassRimStrength = it }
         }
         if (host.platform == SettingsPlatform.ANDROID) {
+            group(
+                id = "streakReminderGroup",
+                title = stringResource(Res.string.streak_reminder_group),
+                footer = stringResource(Res.string.streak_reminder_footer),
+            ) {
+                switch(
+                    id = "streakReminderEnabled",
+                    title = stringResource(Res.string.streak_reminder_title),
+                    description = stringResource(Res.string.streak_reminder_desc),
+                    checked = settings.streakReminderEnabled,
+                ) { settings.streakReminderEnabled = it }
+                val reminderHours = listOf(18, 19, 20, 21, 22).map { SettingsChoice(it.toString(), "$it:00") }
+                choice(
+                    id = "streakReminderHour",
+                    title = stringResource(Res.string.streak_reminder_time),
+                    valueLabel = "${settings.streakReminderHour}:00",
+                    choices = reminderHours,
+                    selectedChoiceId = settings.streakReminderHour.toString(),
+                    enabled = settings.streakReminderEnabled,
+                ) { settings.streakReminderHour = it.toIntOrNull() ?: 20 }
+            }
             group(
                 id = "widgetGlassGroup",
                 title = stringResource(Res.string.ux_player_widget),

@@ -1,5 +1,6 @@
 package com.metrolist.shared.ui.player
 
+import com.metrolist.shared.ui.utils.PowerSaver
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -95,7 +96,7 @@ internal fun AmbientScreen(onDismiss: () -> Unit) {
         onDispose { AmbientMode.keepAwake = false }
     }
 
-    val motion = settings.perfAmbientMotion
+    val motion = settings.perfAmbientMotion && !PowerSaver.reduceEffects
     val transition = rememberInfiniteTransition(label = "ambient")
     val animatedScale by transition.animateFloat(
         initialValue = 1.15f,

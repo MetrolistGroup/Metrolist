@@ -195,6 +195,7 @@ fun ProfileScreen(
             computeStreaks(history.map { it.playedAt }, recoveries.flatMapTo(mutableSetOf()) { it.restored })
         }
     val recovery = remember(history, recoveries) { computeStreakRecovery(history, recoveries) }
+    val achievementStats = remember(history, streak, recoveries) { computeAchievementStats(history, streak, recoveries) }
     val listenedDays: Set<LocalDate> =
         remember(history, recoveries) {
             history.filter { it.playedAt > 0L }.mapTo(mutableSetOf()) { it.localDate() } +
@@ -400,6 +401,7 @@ fun ProfileScreen(
     if (showStreak) {
         StreakSheet(
             streak = streak,
+            achievements = achievementStats,
             playedDays = listenedDays,
             recovery = recovery,
             onRecover = {
@@ -863,6 +865,7 @@ private fun TopSongRow(
 @Composable
 private fun StreakSheet(
     streak: ListeningStreak,
+    achievements: AchievementStats,
     playedDays: Set<LocalDate>,
     recovery: StreakRecoveryState,
     onRecover: () -> Unit,
@@ -970,7 +973,13 @@ private fun StreakSheet(
                     )
                 }
             }
+            if (streak.current > 0) {
+                Spacer(Modifier.height(12.dp))
+                StreakShareButton(days = streak.current)
+            }
             Spacer(Modifier.height(24.dp))
+            AchievementsSection(achievements)
+            Spacer(Modifier.height(12.dp))
             Text(
                 text = stringResource(Res.string.streak_levels_title),
                 style = MaterialTheme.typography.headlineSmall,
