@@ -26,6 +26,8 @@ The shared mobile playlist menu offers local hiding for remote and stored playli
 
 Built-in collections use the Speed Dial pin action and playlist rows: Liked songs, Downloaded, My top 100, Cached, Uploaded, New episodes, Episodes for later, History, and the weekly and monthly history playlists. Shortcut IDs resolve to their Library destinations. Tiles resolve titles from resources and use collection covers or icons, including for empty collections and signed-out users. Account playlist aliases share pin state with the corresponding shortcut. Desktop Home shows these pins in Speed Dial and excludes library and local sections elsewhere.
 
+Menus for a pinned item also offer Move earlier and Move later in Speed dial. Each moves the pin one place through the stored Speed Dial order, and the action is hidden for the first or last pin. Desktop reads the pin order from Home state, so it hides both actions while a Home chip is selected.
+
 ## Presentation
 
 | Surface | Difference and reason |
