@@ -23,6 +23,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: l10n_main
+          fetch-depth: 0
       - name: Normalize escapes
         run: python3 scripts/normalize_crowdin_escapes.py
       - name: Commit and re-run CI
@@ -35,4 +36,5 @@ jobs:
           git commit -qam 'chore(i18n): normalize Crowdin escapes for Compose'
           git push origin HEAD:l10n_main
           # Pushes made with GITHUB_TOKEN start no pull_request runs, so CI is dispatched for the new head.
-          gh workflow run ci.yml --ref l10n_main
+          # Passing the merge base keeps check selection, including the iOS limit, the same as on the pull request.
+          gh workflow run ci.yml --ref l10n_main -f diff_base="$(git merge-base origin/main HEAD)"
