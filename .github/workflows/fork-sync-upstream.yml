@@ -2,7 +2,7 @@ name: Sync fork main from upstream
 
 on:
   schedule:
-    - cron: '0 * * * *'
+    - cron: '0 3 * * *'
   workflow_dispatch:
   push:
     paths:
@@ -33,5 +33,22 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git remote add upstream https://github.com/MetrolistGroup/Metrolist.git
           git fetch upstream main
-          git merge --no-edit upstream/main
+          if git merge --no-edit upstream/main; then
+            git push origin main
+            exit 0
+          fi
+          mapfile -t conflicts < <(git diff --name-only --diff-filter=U)
+          for path in "${conflicts[@]}"; do
+            # Files removed on the fork stay removed even when upstream edits them.
+            if ! git cat-file -e "HEAD:$path" 2>/dev/null; then
+              git rm -q -- "$path"
+            fi
+          done
+          if [ -n "$(git diff --name-only --diff-filter=U)" ]; then
+            echo "Unresolved merge conflicts:" >&2
+            git diff --name-only --diff-filter=U >&2
+            git merge --abort
+            exit 1
+          fi
+          git commit --no-edit
           git push origin main
