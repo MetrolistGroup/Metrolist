@@ -2888,7 +2888,7 @@
     <!-- Translators: Content description for the info button next to seasonal decorations in Appearance settings. -->
     <string name="seasonal_theme_info_content_description">Seasonal decorations info</string>
     <!-- Translators: Info dialog message explaining that seasonal decorations are limited-time and auto-hide after each season ends. -->
-    <string name="seasonal_theme_info_message">Seasonal decorations are limited-time additions and automatically hide after each season ends.</string>
+    <string name="seasonal_theme_info_message">Seasonal decorations are limited-time additions and automatically hide after each season ends. Winter is available from December 1 through March 15.</string>
     <!-- Translators: Option for no seasonal theme addition in Appearance settings. -->
     <string name="seasonal_theme_none">None</string>
     <!-- Translators: Option for Winter theme addition in Appearance settings. -->
