@@ -344,19 +344,19 @@
     <string name="sleep_timer_hour">Hodina</string>
     <string name="sleep_timer_minute">Minuta</string>
     <!-- Translators: Sleep timer chip that pauses playback after the last song of the playlist or queue the user started. -->
-    <string name="sleep_timer_end_of_playlist">End of playlist</string>
+    <string name="sleep_timer_end_of_playlist">Konec playlistu</string>
     <!-- Translators: Sleep timer option that lets the playing song end after the time runs out. -->
-    <string name="sleep_timer_finish_song">Finish current song</string>
+    <string name="sleep_timer_finish_song">Dohrát aktuální skladbu</string>
     <!-- Translators: Description of the sleep timer option "Finish current song". -->
-    <string name="sleep_timer_finish_song_description">Keep playing until the final song ends</string>
+    <string name="sleep_timer_finish_song_description">Přehrávat až do konce poslední skladby</string>
     <!-- Translators: Sleep timer option that lowers the volume before playback stops. -->
-    <string name="sleep_timer_fade">Fade out</string>
+    <string name="sleep_timer_fade">Postupné ztišení</string>
     <!-- Translators: Description of the sleep timer option "Fade out". -->
-    <string name="sleep_timer_fade_description">Lower the volume over the last minute</string>
+    <string name="sleep_timer_fade_description">Postupně snížit hlasitost v poslední minutě</string>
     <!-- Translators: Content description of the sleep timer button while the timer stops at the end of the playlist. -->
-    <string name="sleep_timer_end_of_playlist_description">Sleep timer: end of playlist</string>
+    <string name="sleep_timer_end_of_playlist_description">Časovač spánku: konec playlistu</string>
     <!-- Translators: Label in the player menu while the sleep timer stops at the end of the playlist. -->
-    <string name="stopping_at_end_of_playlist">Stopping at end of playlist</string>
+    <string name="stopping_at_end_of_playlist">Zastaví se na konci playlistu</string>
     <!-- Translators: Error message about unknown in the multiple app screens. -->
     <string name="error_unknown">Neznámá chyba</string>
     <string name="external_activity_unavailable">Tuto akci nemůže otevřít žádná dostupná aplikace, nebo byl odepřen přístup.</string>
@@ -764,7 +764,7 @@
     <string name="discord_status_not_initialized">Neinicializováno</string>
     <!-- Translators: Label for authorized in the Discord integration. -->
     <string name="discord_status_authorized">Autorizováno</string>
-    <string name="discord_activity_sharing_hint">If others can't see your music, check "Share my activity" in this account's Discord settings.</string>
+    <string name="discord_activity_sharing_hint">Pokud ostatní nevidí, co posloucháte, zapněte v nastavení tohoto účtu na Discordu možnost „Sdílet moji aktivitu“.</string>
     <!-- Translators: Error message about denied in the Discord integration. -->
     <string name="discord_error_denied">Discord zamítl autorizaci.</string>
     <!-- Translators: Error message about connection in the Discord integration. -->
@@ -856,7 +856,7 @@
     <string name="metro_easter_egg_enabled">🚇 Vítejte v metru! Ukončete výstup a nástup, dveře se zavírají.</string>
     <string name="metro_easter_egg_disabled">Režim metro vypnut</string>
     <string name="metro_easter_egg_title">Režim metro</string>
-    <string name="metro_easter_egg_description">Ride the MP14 train along the playback progress bar. Train artwork by @ipsumhh (x.com/ipsumhh).</string>
+    <string name="metro_easter_egg_description">Projeďte se vlakem MP14 po ukazateli průběhu přehrávání. Ilustraci vlaku vytvořil @ipsumhh (x.com/ipsumhh).</string>
     <string name="devtools_render_backend">Vykreslovací backend</string>
     <string name="devtools_render_backend_description">Změny se projeví po restartu. Přednost mají předvolby z prostředí a JVM renderovacího API. Pokud se vybraný backend nepodaří inicializovat, Skiko může přepnout na záložní.</string>
     <string name="devtools_render_backend_auto">Automatický</string>
@@ -1139,7 +1139,7 @@
     <!-- Translators: Supporting text beneath the upstream providers option in the lyrics. -->
     <!-- Translators: Supporting text beneath the provider better lyrics option in the lyrics. -->
     <string name="lyrics_provider_better_lyrics_description">Text skladby synchronizován po slovech ve formátu TTML se zpěváckými rolemi, doprovodnými vokály a přepisy, jsou-li k dispozici</string>
-    <string name="lyrics_provider_limusic_description">Community lyrics synced to the exact YouTube video</string>
+    <string name="lyrics_provider_limusic_description">Texty od komunity synchronizované s konkrétním videem na YouTube</string>
     <!-- Translators: Supporting text beneath the provider unison option in the lyrics. -->
     <string name="lyrics_provider_unison_description">Komunitní přiřazování zdrojů podle ID YouTube nebo metadat. Vrací texty synchronizované po slovech či řádcích nebo prostý text.</string>
     <!-- Translators: Supporting text beneath the provider LrcLib option in the lyrics. -->
@@ -1262,7 +1262,7 @@
     <!-- Translators: Imperative action label for play in order in the Android Auto settings. -->
     <string name="android_auto_play_in_order">Přehrát v pořadí</string>
     <!-- Translators: Option for pinned playlist mode in the Android Auto settings. Tapping a pinned playlist opens its track list instead of starting playback. -->
-    <string name="android_auto_show_tracks">Show tracks</string>
+    <string name="android_auto_show_tracks">Zobrazit skladby</string>
     <!-- Translators: Option or section label for no playlists in the Android Auto settings. -->
     <string name="android_auto_no_playlists">Nejsou dostupné žádné playlisty.</string>
     <!-- Translators: Option or section label for local playlist in the Android Auto settings. -->
@@ -1930,8 +1930,8 @@
     <string name="device_connect_device_type_and_model">%1$s · %2$s</string>
     <string name="device_connect_picker_title">Připojit k zařízení</string>
     <string name="device_connect_available">Dostupné</string>
-    <string name="device_connect_server_port_label">Fixed server port</string>
-    <string name="device_connect_server_port_hint">Enter 1024 to 65535 or 0 for auto.</string>
+    <string name="device_connect_server_port_label">Pevný port serveru</string>
+    <string name="device_connect_server_port_hint">Zadejte číslo od 1024 do 65535 nebo 0 pro automatický výběr.</string>
     <string name="device_connect_server_port_auto">Automatický (náhodně)</string>
     <string name="device_connect_server_port_auto_active">Automatický (%1$d)</string>
     <!-- Crash report -->
@@ -4173,8 +4173,8 @@
     <string name="thumbnail">Miniatura</string>
     <!-- Translators: Label for miniplayer in the mini player. -->
     <string name="miniplayer">Mini přehrávač</string>
-    <string name="pin_miniplayer_on_hyprland">Keep miniplayer visible across workspaces</string>
-    <string name="pin_miniplayer_on_hyprland_description">Pin the floating window on Hyprland the next time you open the miniplayer</string>
+    <string name="pin_miniplayer_on_hyprland">Zobrazovat mini přehrávač na všech pracovních plochách</string>
+    <string name="pin_miniplayer_on_hyprland_description">Při příštím otevření mini přehrávače v prostředí Hyprland připnout plovoucí okno</string>
     <!-- Translators: Empty-state message for no track playing in the mini player and player menu. -->
     <string name="no_track_playing">Nepřehrává se</string>
     <!-- Translators: Imperative action label for enter focus mode in the mini player. -->
@@ -4655,7 +4655,7 @@
     <string name="login_window_closed_unfinished">Přihlašovací okno bylo zavřeno před dokončením.</string>
     <!-- Translators: Error message about login window closed or in the sign-in flow. -->
     <string name="login_window_closed_or_failed">Přihlašovací okno bylo zavřeno nebo selhalo.</string>
-    <string name="login_webview2_unavailable">Microsoft Edge WebView2 is missing or blocked on this computer, so the login window cannot open. Use Token login to sign in instead.</string>
+    <string name="login_webview2_unavailable">Na tomto počítači chybí Microsoft Edge WebView2 nebo je zablokovaný, takže přihlašovací okno nelze otevřít. Použijte přihlášení pomocí tokenu.</string>
     <!-- Translators: Error message about login helper in the sign-in flow. %1$s is the helper error details. -->
     <string name="login_helper_failed">Pomocník selhal: %1$s</string>
     <!-- Desktop: Listen Together -->
@@ -5039,13 +5039,13 @@
     <string name="csv_named_column">Sloupec %1$d: %2$s</string>
     <string name="csv_url_column">YouTube URL nebo ID</string>
     <string name="csv_mapping_hint">Vyberte sloupec s názvem skladby nebo URL YouTube. Umělec a album jsou volitelné. Pro každé pole použijte jiný sloupec.</string>
-    <string name="display_settings">Display</string>
+    <string name="display_settings">Zobrazení</string>
     <string name="display_density">Hustota zobrazení</string>
     <!-- Translators: Settings option for requesting an Android app-window display refresh rate. The operating system may apply a different rate. -->
-    <string name="refresh_rate_title">Preferred refresh rate</string>
-    <string name="refresh_rate_description">Requests this rate for the app window. Android may use a different rate based on display support, battery saver, thermal limits, or system settings.</string>
-    <string name="refresh_rate_system">System default</string>
-    <string name="refresh_rate_maximum">Highest available</string>
+    <string name="refresh_rate_title">Preferovaná obnovovací frekvence</string>
+    <string name="refresh_rate_description">Aplikace požádá o tuto obnovovací frekvenci pro své okno. Android může použít jinou frekvenci podle možností displeje, úsporného režimu, teplotních limitů nebo nastavení systému.</string>
+    <string name="refresh_rate_system">Výchozí nastavení systému</string>
+    <string name="refresh_rate_maximum">Nejvyšší dostupná</string>
     <string name="refresh_rate_90">90 Hz</string>
     <string name="refresh_rate_120">120 Hz</string>
     <string name="refresh_rate_144">144 Hz</string>
