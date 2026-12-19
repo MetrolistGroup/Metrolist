@@ -113,6 +113,22 @@ internal fun SettingsUiRegistryBuilder.registerContentSettings(host: SharedSetti
                 }
             }
         }
+        val voiceSearchLanguageChoices = host.hostChoices[SettingsHostChoice.APP_LANGUAGE].orEmpty()
+        if (host.platform == SettingsPlatform.ANDROID && voiceSearchLanguageChoices.isNotEmpty()) {
+            val selectedVoiceSearchLanguage = settings.voiceSearchLanguage
+            group("voiceSearch", stringResource(Res.string.voice_search)) {
+                choice(
+                    id = "voiceSearchLanguage",
+                    title = stringResource(Res.string.voice_search_language),
+                    valueLabel =
+                        voiceSearchLanguageChoices.firstOrNull { it.id == selectedVoiceSearchLanguage }?.label
+                            ?: selectedVoiceSearchLanguage,
+                    choices = voiceSearchLanguageChoices,
+                    selectedChoiceId = selectedVoiceSearchLanguage,
+                    description = stringResource(Res.string.voice_search_language_desc),
+                ) { settings.voiceSearchLanguage = it }
+            }
+        }
         group("filtering", stringResource(Res.string.content_filters_filtering)) {
             switch(
                 id = "hideExplicit",
