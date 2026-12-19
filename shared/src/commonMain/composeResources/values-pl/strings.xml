@@ -4901,7 +4901,7 @@ Każdy, kto ma Twój token, może uzyskać dostęp do Twojego konta.</string>
     <!-- Translators: Heading for duplicate playlist in the playlist import. -->
     <string name="import_duplicate_playlist_title">Playlista już istnieje</string>
     <!-- Translators: Confirmation prompt for duplicate playlist in the playlist import. %1$s is the playlist name; %2$d is the existing song count. -->
-    <string name="import_duplicate_playlist_message">Playlista o nazwie \"%1$s\" już istnieje z utworami w ilości %2$d. Czy importować mimo tego?</string>
+    <string name="import_duplicate_playlist_message">Playlista o nazwie "%1$s" już istnieje z utworami w ilości %2$d. Czy importować mimo tego?</string>
     <!-- Translators: Imperative action label for duplicate playlist import anyway in the playlist import. -->
     <string name="import_duplicate_playlist_import_anyway">Importuj mimo to</string>
     <!-- Translators: Imperative action label for duplicate playlist skip in the playlist import. -->
