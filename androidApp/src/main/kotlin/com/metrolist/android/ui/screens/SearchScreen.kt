@@ -351,6 +351,9 @@ fun SearchScreen(
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                 putExtra(RecognizerIntent.EXTRA_PROMPT, voiceSearchPromptText)
                 putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+                Settings.shared.voiceSearchLanguageTag?.let { language ->
+                    putExtra(RecognizerIntent.EXTRA_LANGUAGE, language)
+                }
             }
         if (intent.resolveActivity(context.packageManager) != null) {
             voiceSearchLauncher.launch(intent)

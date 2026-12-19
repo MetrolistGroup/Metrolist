@@ -8,8 +8,8 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom navigation -->
     <!-- Translators: Label for app name in the multiple app screens. -->
-    <string name="app_name" translatable="false">Metrolist</string>
-    <string name="app_name_debug" translatable="false">Metrolist Debug</string>
+    <string name="app_name" translatable="false">Metrofork</string>
+    <string name="app_name_debug" translatable="false">Metrofork Debug</string>
     <string name="account_menu_license" translatable="false">GPL-3.0 MetrolistGroup</string>
     <!-- Translators: Apple mobile platform name displayed in application information. -->
     <!-- Translators: Navigation label for home in the multiple app screens. -->
@@ -1433,6 +1433,10 @@
     <string name="voice_search_unavailable">Voice search is not available on this device.</string>
     <!-- Translators: Supporting text beneath the voice search setting option in the settings. -->
     <string name="voice_search_setting_desc">Use the microphone button to search by voice. Hold the Search navigation item to recognize music playing nearby.</string>
+    <!-- Translators: Title of the language setting in the voice search group. -->
+    <string name="voice_search_language">Language</string>
+    <!-- Translators: Supporting text beneath the voice search language setting. -->
+    <string name="voice_search_language_desc">Language for voice search. System default follows the phone.</string>
 
     <!-- Settings: Backup & Restore -->
     <!-- Translators: Heading for restore in the Backup & Restore. -->

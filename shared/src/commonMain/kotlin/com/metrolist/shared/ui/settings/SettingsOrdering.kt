@@ -25,7 +25,7 @@ internal fun List<SettingsGroupRegistration>.prioritized(page: SettingsPageId): 
             }
 
             SettingsPageId.CONTENT -> {
-                listOf("youtubeAccount", "localization", "filtering", "homeSections", "autoPlaylists", "artistSources")
+                listOf("youtubeAccount", "localization", "voiceSearch", "filtering", "homeSections", "autoPlaylists", "artistSources")
             }
 
             SettingsPageId.PRIVACY -> {
@@ -113,6 +113,10 @@ internal fun List<SettingsGroupRegistration>.prioritized(page: SettingsPageId): 
 
                 SettingsPageId.CONTENT to "localization" -> {
                     listOf("appLanguage", "contentLanguage", "contentCountry")
+                }
+
+                SettingsPageId.CONTENT to "voiceSearch" -> {
+                    listOf("voiceSearchLanguage")
                 }
 
                 SettingsPageId.CONTENT to "filtering" -> {
