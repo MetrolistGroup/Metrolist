@@ -15,5 +15,11 @@ internal actual fun ImageBitmap.sealAtlasPage(): ImageBitmap {
     // Previously recorded frames can still reference the mutable page.
     val bitmap = asAndroidBitmap()
     val config = bitmap.config ?: return this
-    return bitmap.copy(config, false)?.asImageBitmap() ?: this
+    val immutable =
+        try {
+            bitmap.copy(config, false)
+        } catch (_: OutOfMemoryError) {
+            return this
+        }
+    return immutable?.asImageBitmap() ?: this
 }
