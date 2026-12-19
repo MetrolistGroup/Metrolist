@@ -25,7 +25,20 @@ actual fun Image.toImageBitmap(): ImageBitmap {
     }
 }
 
-internal actual fun ImageBitmap.markPixelsImmutable() = Unit
+// Previously recorded frames may still reference the mutable source. Let Android release it.
+internal actual fun ImageBitmap.finalizeMaskPixels(): ImageBitmap {
+    val source = asAndroidBitmap()
+    if (!source.isMutable || source.isRecycled) return this
+    val config = source.config ?: return this
+    val immutable =
+        try {
+            source.copy(config, false)
+        } catch (_: OutOfMemoryError) {
+            return this
+        }
+    if (immutable == null || immutable === source || immutable.isMutable) return this
+    return immutable.asImageBitmap()
+}
 
 // From API 31, ComposeShader rebuilds a default-mode child BitmapShader without the paint's filter flag, so the
 // mask is point-sampled. API 33 can force linear sampling; API 31 and 32 cannot. Older versions filter through the paint.
