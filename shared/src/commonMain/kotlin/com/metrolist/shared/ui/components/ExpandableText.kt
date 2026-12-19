@@ -19,7 +19,6 @@ import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.utils.toLinkSegments
@@ -47,25 +46,35 @@ fun ExpandableText(
 
     val runs = remember(text) { text.toLinkSegments() }
 
+    // Collapsed text still lays out the hidden lines' links, and Compose maps their hit areas onto
+    // the ellipsis, so links are clipped to the last visible character while collapsed.
+    var collapsedVisibleEnd by remember(text) { mutableStateOf<Int?>(null) }
+    val linkEnd = if (isExpanded) null else collapsedVisibleEnd
+
     val annotatedText: AnnotatedString =
-        remember(text, runs, linkColor) {
+        remember(text, runs, linkColor, linkEnd) {
             if (runs.isEmpty()) {
                 AnnotatedString(text)
             } else {
                 buildAnnotatedString {
                     runs.forEach { segment ->
+                        val start = length
                         if (segment.url != null) {
-                            val link =
-                                LinkAnnotation.Clickable(
-                                    tag = segment.url,
-                                    linkInteractionListener = {
-                                        openUrl(segment.url)
-                                    },
+                            withStyle(SpanStyle(color = linkColor)) {
+                                append(segment.text)
+                            }
+                            val end = linkEnd?.let { minOf(length, it) } ?: length
+                            if (end > start) {
+                                addLink(
+                                    LinkAnnotation.Clickable(
+                                        tag = segment.url,
+                                        linkInteractionListener = {
+                                            openUrl(segment.url)
+                                        },
+                                    ),
+                                    start,
+                                    end,
                                 )
-                            withLink(link) {
-                                withStyle(SpanStyle(color = linkColor)) {
-                                    append(segment.text)
-                                }
                             }
                         } else {
                             append(segment.text)
@@ -90,6 +99,12 @@ fun ExpandableText(
             overflow = TextOverflow.Ellipsis,
             onTextLayout = { layoutResult ->
                 hasOverflow = layoutResult.hasVisualOverflow || layoutResult.lineCount > collapsedMaxLines
+                if (!isExpanded) {
+                    collapsedVisibleEnd =
+                        layoutResult
+                            .takeIf { it.hasVisualOverflow }
+                            ?.let { it.getLineEnd(it.lineCount - 1, visibleEnd = true) }
+                }
             },
         )
 
