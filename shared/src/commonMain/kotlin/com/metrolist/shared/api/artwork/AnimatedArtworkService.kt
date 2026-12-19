@@ -419,17 +419,16 @@ class AnimatedArtworkService internal constructor(
                         if (currentTimeSeconds() - entry.cachedAt <= maxAge) return entry.toFetchResult()
                         artistCache.remove(key)
                     }
-                } else {
-                    artistCache[unambiguousLookupKey]?.let { entry ->
-                        val maxAge = if (entry.shortLived) ARTIST_NEGATIVE_CACHE_MAX_AGE_SECONDS else CACHE_MAX_AGE_SECONDS
-                        if (currentTimeSeconds() - entry.cachedAt <= maxAge) return entry.toFetchResult()
-                        artistCache.remove(unambiguousLookupKey)
-                    }
-                    artistCache[missCacheKey]?.let { entry ->
-                        val maxAge = if (entry.shortLived) ARTIST_NEGATIVE_CACHE_MAX_AGE_SECONDS else CACHE_MAX_AGE_SECONDS
-                        if (currentTimeSeconds() - entry.cachedAt <= maxAge) return entry.toFetchResult()
-                        artistCache.remove(missCacheKey)
-                    }
+                }
+                artistCache[unambiguousLookupKey]?.let { entry ->
+                    val maxAge = if (entry.shortLived) ARTIST_NEGATIVE_CACHE_MAX_AGE_SECONDS else CACHE_MAX_AGE_SECONDS
+                    if (currentTimeSeconds() - entry.cachedAt <= maxAge) return entry.toFetchResult()
+                    artistCache.remove(unambiguousLookupKey)
+                }
+                artistCache[missCacheKey]?.let { entry ->
+                    val maxAge = if (entry.shortLived) ARTIST_NEGATIVE_CACHE_MAX_AGE_SECONDS else CACHE_MAX_AGE_SECONDS
+                    if (currentTimeSeconds() - entry.cachedAt <= maxAge) return entry.toFetchResult()
+                    artistCache.remove(missCacheKey)
                 }
                 cachedId to cacheGeneration
             }
