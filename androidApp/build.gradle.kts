@@ -192,7 +192,6 @@ java {
 
 val sentryAuthToken = providers.environmentVariable("SENTRY_AUTH_TOKEN").filter(String::isNotBlank)
 val appVersion = providers.gradleProperty("appVersion").get()
-val forkVersionSuffix = providers.gradleProperty("forkVersionSuffix").orElse("").get()
 // Match isCrashReportingAvailable. Nightlies never initialize Sentry.
 val includeCrashReporting = '+' !in appVersion
 val bundledLanguageParser =
@@ -273,11 +272,11 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.achhiong.metrolist"
+        applicationId = "com.achhiong.metrofork"
         minSdk = 24
         targetSdk = 37
         versionCode = 157
-        versionName = "$appVersion$forkVersionSuffix"
+        versionName = appVersion
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true

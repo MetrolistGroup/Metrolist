@@ -901,7 +901,7 @@ object AppUpdateManager {
     fun pendingReleaseForInstalledVersion(): GitHubRelease? =
         runCatching { json.decodeFromString<GitHubRelease>(Settings.shared.pendingUpdateReleaseJson) }
             .getOrNull()
-            ?.takeIf { compareVersions(it.version, BuildConfig.VERSION_NAME) == 0 }
+            ?.takeIf { it.version == BuildConfig.VERSION_NAME.removePrefix("v") }
 
     fun clearPendingRelease() {
         Settings.shared.pendingUpdateReleaseJson = ""
@@ -932,7 +932,7 @@ object AppUpdateManager {
             .getOrDefault(emptyList())
 
     fun releaseForInstalledVersion(): GitHubRelease? =
-        mutableReleases.value.firstOrNull { compareVersions(it.version, BuildConfig.VERSION_NAME) == 0 }
+        mutableReleases.value.firstOrNull { it.version == BuildConfig.VERSION_NAME.removePrefix("v") }
 
     private suspend fun notifyAvailable(
         context: Context,

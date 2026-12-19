@@ -109,7 +109,7 @@ configurations.matching { it.name.startsWith("jvm") }.configureEach {
 }
 
 group = "com.metrolist"
-val appVersion = providers.gradleProperty("appVersion").get() + providers.gradleProperty("forkVersionSuffix").orElse("").get()
+val appVersion = providers.gradleProperty("appVersion").get()
 version = appVersion
 
 val desktopMemoryJvmArgs =
