@@ -30,7 +30,12 @@ internal actual fun ImageBitmap.finalizeMaskPixels(): ImageBitmap {
     val source = asAndroidBitmap()
     if (!source.isMutable || source.isRecycled) return this
     val config = source.config ?: return this
-    val immutable = source.copy(config, false)
+    val immutable =
+        try {
+            source.copy(config, false)
+        } catch (_: OutOfMemoryError) {
+            return this
+        }
     if (immutable == null || immutable === source || immutable.isMutable) return this
     return immutable.asImageBitmap()
 }
