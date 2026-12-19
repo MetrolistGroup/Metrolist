@@ -20,7 +20,7 @@ Use plain apostrophes and single percent signs in shared text. Compose displays 
 
 The Android generator converts apostrophes to `\u0027`, including plural items and nested markup. Do not apply Android escaping to the shared source catalog.
 
-Crowdin exports these catalogs as Android XML. If a Crowdin pull request adds `\'` or `%%`, the escape check fails it; fix the export rather than the check, because Compose displays both literally.
+Crowdin exports these catalogs as Android XML, which escapes quotes with backslashes that Compose displays literally. The `Normalize Crowdin export` workflow runs `scripts/normalize_crowdin_escapes.py` on every push to Crowdin's `l10n_main` branch, commits the result and dispatches CI for it. If a Crowdin pull request still fails the escape check, fix the normalizer rather than the check.
 
 ## Translation mechanics
 
