@@ -1634,7 +1634,7 @@ fun PlayerScreen(
             var playerRootCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
             var lyricsExpandOrigin by remember { mutableStateOf<Offset?>(null) }
             val showLandscapeWaterBackdrop =
-                useLandscapeLayout && !isTv && landscapeLyricsExpanded && showFullscreenThumbnailBackground
+                useLandscapeLayout && !isTv && landscapeLyricsExpanded
             val landscapeWaterRevealProgress by animateFloatAsState(
                 targetValue = if (showLandscapeWaterBackdrop) 1f else 0f,
                 animationSpec =
@@ -2251,6 +2251,7 @@ fun PlayerScreen(
                                                         isVideoModeResolving = isVideoModeResolving,
                                                         lyricsOnLeft = landscapeLyricsOnLeft,
                                                         onLyricsOnLeftChange = { Settings.shared.landscapeLyricsOnLeft = it },
+                                                        fullscreenSwipeState = activeFullscreenSwipeState,
                                                         usesFullscreenThumbnail =
                                                             showFullscreenThumbnailBackground ||
                                                                 useLandscapeFeatheredArtwork,

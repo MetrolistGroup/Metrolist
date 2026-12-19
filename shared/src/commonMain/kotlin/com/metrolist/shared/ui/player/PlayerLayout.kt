@@ -198,6 +198,7 @@ import com.metrolist.shared.ui.components.VintagePlayerControls
 import com.metrolist.shared.ui.components.VintagePlayerControlsText
 import com.metrolist.shared.ui.components.classicPlayerControlContainerColor
 import com.metrolist.shared.ui.components.classicPlayerControlContentColor
+import com.metrolist.shared.ui.components.episodeLongPress
 import com.metrolist.shared.ui.components.formatSleepTimerRemaining
 import com.metrolist.shared.ui.components.hasPreviousTrack
 import com.metrolist.shared.ui.components.images.AsyncImage
@@ -2614,6 +2615,8 @@ fun LandscapeCompactTransportControls(
     onTogglePlay: () -> Unit,
     onSkipPrevious: () -> Unit,
     onSkipNext: () -> Unit,
+    onLongSkipPrevious: (() -> Unit)? = null,
+    onLongSkipNext: (() -> Unit)? = null,
     onInteraction: () -> Unit = {},
     modifier: Modifier = Modifier,
     pillWidth: Dp = 54.dp,
@@ -2671,6 +2674,7 @@ fun LandscapeCompactTransportControls(
             modifier =
                 Modifier
                     .size(width = skipWidth, height = skipHeight)
+                    .episodeLongPress(canControlPlayback, forward = false, action = onLongSkipPrevious)
                     .drawBehind {
                         drawCircle(
                             brush =
@@ -2705,6 +2709,7 @@ fun LandscapeCompactTransportControls(
             modifier =
                 Modifier
                     .size(width = skipWidth, height = skipHeight)
+                    .episodeLongPress(canControlPlayback, forward = true, action = onLongSkipNext)
                     .drawBehind {
                         drawCircle(
                             brush =
@@ -3527,6 +3532,8 @@ internal fun LandscapeQueuePlayerContent(
                         onTogglePlay = viewModel::togglePlayPause,
                         onSkipPrevious = viewModel::previous,
                         onSkipNext = viewModel::next,
+                        onLongSkipPrevious = viewModel::previousTrack,
+                        onLongSkipNext = viewModel::nextTrack,
                     )
                 }
             }
@@ -3604,6 +3611,8 @@ internal fun LandscapeQueuePlayerContent(
                         onTogglePlay = viewModel::togglePlayPause,
                         onSkipPrevious = viewModel::previous,
                         onSkipNext = viewModel::next,
+                        onLongSkipPrevious = viewModel::previousTrack,
+                        onLongSkipNext = viewModel::nextTrack,
                     )
                 }
             }

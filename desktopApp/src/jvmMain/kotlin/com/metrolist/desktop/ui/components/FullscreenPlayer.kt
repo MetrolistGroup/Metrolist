@@ -218,6 +218,21 @@ fun FullscreenPlayerView(
 
         var rootBoxCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
         var artworkRevealOrigin by remember { mutableStateOf<Offset?>(null) }
+        val artworkUrl = PlayerState.currentArtworkUrl
+        val motionEnabled = rememberNavigationMotion().enabled
+        val showFeatheredBackdrop = fullscreenArtwork && artworkUrl != null
+        val fullscreenRevealProgress by animateFloatAsState(
+            targetValue = if (showFeatheredBackdrop) 1f else 0f,
+            animationSpec =
+                if (!motionEnabled) {
+                    snap()
+                } else if (showFeatheredBackdrop) {
+                    tween(durationMillis = 560, easing = CubicBezierEasing(0.16f, 1f, 0.3f, 1f))
+                } else {
+                    tween(durationMillis = 420, easing = CubicBezierEasing(0.4f, 0f, 0.2f, 1f))
+                },
+            label = "fullscreenArtworkWaterReveal",
+        )
         Box(
             modifier =
                 Modifier
@@ -225,10 +240,12 @@ fun FullscreenPlayerView(
                     .background(baseBackgroundColor)
                     .onGloballyPositioned { rootBoxCoordinates = it },
         ) {
-            FullscreenBackdropLayer(
-                playerBackgroundStyle = playerBackgroundStyle,
-                seedColor = seedColor,
-            )
+            if (!showFeatheredBackdrop || fullscreenRevealProgress < 0.999f) {
+                FullscreenBackdropLayer(
+                    playerBackgroundStyle = playerBackgroundStyle,
+                    seedColor = seedColor,
+                )
+            }
             if (!isSolid) {
                 val hasArtworkLayer =
                     playerBackgroundStyle == PlayerBackgroundStyle.BLURRED_ARTWORK ||
@@ -267,7 +284,6 @@ fun FullscreenPlayerView(
                 animationSpec = spring(dampingRatio = 0.84f, stiffness = 340f),
                 label = "desktopQueueOverlayProgress",
             )
-            val artworkUrl = PlayerState.currentArtworkUrl
             val animatedCoverUrl = PlayerState.animatedCoverUrl
             var artworkCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
             var metadataBounds by remember { mutableStateOf<Rect?>(null) }
@@ -286,20 +302,6 @@ fun FullscreenPlayerView(
             val artworkIconTint = if (fullscreenArtwork && !isWideWindow) Color.White.copy(alpha = 0.8f) else iconTint
             val controlsBackdrop = if (artworkIconTint.luminance() > 0.5f) Color.Black else Color.White
 
-            val motionEnabled = rememberNavigationMotion().enabled
-            val showFeatheredBackdrop = fullscreenArtwork && artworkUrl != null
-            val fullscreenRevealProgress by animateFloatAsState(
-                targetValue = if (showFeatheredBackdrop) 1f else 0f,
-                animationSpec =
-                    if (!motionEnabled) {
-                        snap()
-                    } else if (showFeatheredBackdrop) {
-                        tween(durationMillis = 560, easing = CubicBezierEasing(0.16f, 1f, 0.3f, 1f))
-                    } else {
-                        tween(durationMillis = 420, easing = CubicBezierEasing(0.4f, 0f, 0.2f, 1f))
-                    },
-                label = "fullscreenArtworkWaterReveal",
-            )
             val keepAnimatedBackdropWarm =
                 isWideWindow && UiState.showLyricsDrawer && animatedCoverUrl != null && !queueDrawerOpen
             if ((fullscreenRevealProgress > 0.001f || keepAnimatedBackdropWarm) && artworkUrl != null) {
