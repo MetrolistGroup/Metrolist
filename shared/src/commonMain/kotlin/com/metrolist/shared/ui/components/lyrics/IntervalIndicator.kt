@@ -121,6 +121,7 @@ internal fun IntervalIndicator(
             }
         }
     val progressStep = remember(exactProgress) { derivedStateOf { (exactProgress() * PROGRESS_SEMANTICS_STEPS).toInt() } }
+    val drawingRing = remember { booleanArrayOf(false) }
     val lastLayoutH = remember { intArrayOf(-1) }
     Box(
         modifier =
@@ -143,11 +144,16 @@ internal fun IntervalIndicator(
     ) {
         if (surfaceVisible && hasVisibleRing) {
             WavyCircularProgressIndicator(
-                // Material3 reads this lambda for semantics, its wave cache and the arc draw. Only the step is observed, so
-                // semantics and the cache update PROGRESS_SEMANTICS_STEPS times per gap; the arc draw below observes the exact value.
+                // Material3 reads this lambda for semantics and for the arc, in its draw (Android) or its draw cache (desktop, iOS).
+                // Semantics observe only the step, so accessibility updates PROGRESS_SEMANTICS_STEPS times per gap. Reads made while
+                // the ring draws observe the exact value, so the arc stays smooth where the cache captures the progress.
                 progress = {
-                    progressStep.value
-                    Snapshot.withoutReadObservation(exactProgress)
+                    if (drawingRing[0]) {
+                        exactProgress()
+                    } else {
+                        progressStep.value
+                        Snapshot.withoutReadObservation(exactProgress)
+                    }
                 },
                 animate = isPlaying && visible,
                 modifier =
@@ -159,7 +165,12 @@ internal fun IntervalIndicator(
                             scaleY = animScale.value
                         }.drawWithContent {
                             exactProgress()
-                            drawContent()
+                            drawingRing[0] = true
+                            try {
+                                drawContent()
+                            } finally {
+                                drawingRing[0] = false
+                            }
                         },
                 color = color,
                 trackColor = color.copy(alpha = 0.4f),
