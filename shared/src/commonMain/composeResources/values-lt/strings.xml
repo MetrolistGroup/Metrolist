@@ -719,7 +719,7 @@
     <!-- Translators: Label for sponsor developer in the About screen. -->
     <string name="sponsor_developer">Sponsor developer</string>
     <string name="support_prompt_title">Enjoying the app?</string>
-    <string name="support_prompt_message">Support Metrolist\'s development by supporting the developers behind it. Tap someone to open their support page.</string>
+    <string name="support_prompt_message">Support Metrolist's development by supporting the developers behind it. Tap someone to open their support page.</string>
     <string name="support_prompt_never_show">Never show this again</string>
     <!-- Translators: Label for credits collaborator; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for discord in the multiple app screens. -->
@@ -764,7 +764,7 @@
     <string name="discord_status_not_initialized">Not initialized</string>
     <!-- Translators: Label for authorized in the Discord integration. -->
     <string name="discord_status_authorized">Authorized</string>
-    <string name="discord_activity_sharing_hint">If others can\'t see your music, check \"Share my activity\" in this account\'s Discord settings.</string>
+    <string name="discord_activity_sharing_hint">If others can't see your music, check "Share my activity" in this account's Discord settings.</string>
     <!-- Translators: Error message about denied in the Discord integration. -->
     <string name="discord_error_denied">Authorization denied by Discord.</string>
     <!-- Translators: Error message about connection in the Discord integration. -->
@@ -900,7 +900,7 @@
     <!-- Translators: Empty-state message for no results in the Home and browse screens and settings. -->
     <string name="settings_search_no_results">No settings found</string>
     <!-- Translators: Supporting text beneath the no results option in the settings. %1$s is the search query. -->
-    <string name="settings_search_no_results_desc">No matches for \"%1$s\"</string>
+    <string name="settings_search_no_results_desc">No matches for "%1$s"</string>
     <!-- Translators: Empty-state message for no results in the search. -->
     <string name="search_no_results">No results found</string>
     <!-- Translators: Label for back in the multiple app screens. -->
@@ -1122,15 +1122,15 @@
     <!-- Translators: Option or section label for auto playlists in the Appearance settings. -->
     <string name="appearance_auto_playlists">Auto playlists</string>
     <!-- Translators: Imperative action label for show liked playlist in the Appearance settings. -->
-    <string name="appearance_show_liked_playlist">\"Liked\" playlist</string>
+    <string name="appearance_show_liked_playlist">"Liked" playlist</string>
     <!-- Translators: Imperative action label for show downloaded playlist in the Appearance settings. -->
-    <string name="appearance_show_downloaded_playlist">\"Downloaded\" playlist</string>
+    <string name="appearance_show_downloaded_playlist">"Downloaded" playlist</string>
     <!-- Translators: Imperative action label for show top playlist in the Appearance settings. -->
-    <string name="appearance_show_top_playlist">\"Top\" playlist</string>
+    <string name="appearance_show_top_playlist">"Top" playlist</string>
     <!-- Translators: Confirmation message about show uploaded playlist in the Appearance settings. -->
-    <string name="appearance_show_uploaded_playlist">\"Uploaded\" playlist</string>
+    <string name="appearance_show_uploaded_playlist">"Uploaded" playlist</string>
     <!-- Translators: Imperative action label for show cached playlist in the Appearance settings. -->
-    <string name="appearance_show_cached_playlist">\"Cached\" playlist</string>
+    <string name="appearance_show_cached_playlist">"Cached" playlist</string>
     <!-- Player Settings -->
     <!-- Translators: Heading for player settings in the settings. -->
     <string name="player_settings_title">Player and audio</string>
@@ -1294,7 +1294,7 @@
     <!-- Translators: Title of the Android Auto setting for voice queries that match both a song title and an artist name. -->
     <string name="android_auto_voice_search_name_conflict">Voice search name conflicts</string>
     <!-- Translators: Description text beneath the voice search name conflict option in the Android Auto settings. -->
-    <string name="android_auto_voice_search_name_conflict_desc">Choose whether a name that matches both a song and an artist starts the song or the artist\'s songs.</string>
+    <string name="android_auto_voice_search_name_conflict_desc">Choose whether a name that matches both a song and an artist starts the song or the artist's songs.</string>
     <!-- Translators: Option label for preferring the song title when a voice query matches both a song and an artist. -->
     <string name="android_auto_voice_search_prefer_song">Prefer song</string>
     <!-- Translators: Option label for preferring the artist when a voice query matches both a song and an artist. -->
@@ -2510,7 +2510,7 @@
     <string name="recognition_failed">Recognition failed</string>
     <!-- Translators: Error message about failed with code in the music recognition. %1$d is the numeric code. -->
     <!-- Translators: Error message shown in the music recognition when the recognition service cannot be reached, for example because the device is offline. -->
-    <string name="recognition_network_error">Couldn\'t reach the recognition service. Check your internet connection and try again.</string>
+    <string name="recognition_network_error">Couldn't reach the recognition service. Check your internet connection and try again.</string>
     <!-- Translators: Label for microphone permission not granted in the music recognition. -->
     <string name="recognition_microphone_permission_not_granted">Microphone permission not granted</string>
     <!-- Translators: Message explaining no match try clearer section in the music recognition. -->
@@ -3038,7 +3038,7 @@
     <!-- Translators: Warning beneath the sensitive-data message in advanced YouTube sign-in. -->
     <string name="token_login_sensitive_warning_generic">DO NOT share the token.</string>
     <!-- Translators: The labels are the signed-in token menu item, Show token, Save changes and Sign in. -->
-    <string name="token_login_guide">1. On a device where you are signed in, open the Metrolist account menu and select \"%1$s\". Turn on \"%2$s\" and copy the entire token.\n2. On this device, turn on \"%2$s\", replace all the text with your token and select \"%3$s\".\n\nIf verification fails, check your connection and make sure you copied the whole token. If you are still signed out, choose \"%4$s\" in the account menu.\n\nAnyone with your token can access your account.</string>
+    <string name="token_login_guide">1. On a device where you are signed in, open the Metrolist account menu and select "%1$s". Turn on "%2$s" and copy the entire token.\n2. On this device, turn on "%2$s", replace all the text with your token and select "%3$s".\n\nIf verification fails, check your connection and make sure you copied the whole token. If you are still signed out, choose "%4$s" in the account menu.\n\nAnyone with your token can access your account.</string>
     <!-- Translators: Error message about missing auth cookie in the advanced YouTube sign-in. -->
     <string name="token_login_error_missing_auth_cookie">Include a nonempty SAPISID, __Secure-1PAPISID or __Secure-3PAPISID cookie.</string>
     <!-- Translators: Heading for picker in the account menu. -->
@@ -3176,7 +3176,7 @@
     <string name="cast_background_expired">Background casting ended. Reconnect and keep Metrolist open.</string>
     <string name="cast_listen_together_active">Leave Listen Together before casting.</string>
     <string name="cast_device_description_url">Device description URL</string>
-    <string name="cast_device_description_url_hint">Use the renderer\'s HTTP device description URL with its private IPv4 address. Hostnames are not supported.</string>
+    <string name="cast_device_description_url_hint">Use the renderer's HTTP device description URL with its private IPv4 address. Hostnames are not supported.</string>
     <!-- Translators: Message explaining permission required in the casting. -->
     <string name="cast_permission_required">Local network access is required to find casting devices.</string>
     <!-- Translators: Imperative action label for no media in the casting. -->
@@ -3588,7 +3588,7 @@
     <!-- Translators: Imperative action label for sign in in the account menu. -->
     <string name="account_sign_in">Sign in</string>
     <string name="account_keyring_required">Metrolist needs access to your system keyring to restore your account. Unlock the keyring. Metrolist will retry automatically.</string>
-    <string name="account_linux_keyring_required">Metrolist needs a system keyring to restore your account. Install libsecret-tools or your distribution\'s package that provides secret-tool, and make sure your keyring is running and unlocked. Metrolist will retry automatically.</string>
+    <string name="account_linux_keyring_required">Metrolist needs a system keyring to restore your account. Install libsecret-tools or your distribution's package that provides secret-tool, and make sure your keyring is running and unlocked. Metrolist will retry automatically.</string>
     <!-- Translators: Error message about logout WebView in the account menu. -->
     <string name="account_logout_webview_failed">Signed out, but the WebView login profile could not be removed.</string>
     <!-- Translators: Error message about WebView remove in the account menu. -->
@@ -4204,7 +4204,7 @@
     <!-- Translators: Progress or status message for shortcuts in the search. -->
     <string name="search_shortcuts">Search shortcuts…</string>
     <!-- Translators: Empty-state message for no shortcuts matching in the desktop app. %1$s is the search query. -->
-    <string name="no_shortcuts_matching">No shortcuts matching \"%1$s\"</string>
+    <string name="no_shortcuts_matching">No shortcuts matching "%1$s"</string>
     <!-- Translators: Label for or in the Backup & Restore. -->
     <string name="or">or</string>
     <!-- Translators: Empty-state message for no lyrics for this track in the lyrics view. -->
@@ -5039,7 +5039,7 @@
     <string name="lyrics_share_story_style">Customize image</string>
     <string name="lyrics_share_color">%1$s: #%2$s</string>
     <string name="lyrics_share_save_image">Save PNG</string>
-    <string name="lyrics_share_text">\"%1$s\"\n\n%2$s - %3$s\n%4$s</string>
+    <string name="lyrics_share_text">"%1$s"\n\n%2$s - %3$s\n%4$s</string>
     <string name="edit_artist">Edit artist</string>
     <string name="artist_name">Artist name</string>
     <string name="clear_artist_alias">Clear artist alias</string>
@@ -5178,7 +5178,7 @@
     <string name="copy_error">Copy error</string>
     <string name="playlist_save_stopped">Stopped adding to %1$s. Retry to finish.</string>
     <string name="playlist_cache_failed">Saved to %1$s on YouTube. Retry to refresh this device.</string>
-    <string name="playlist_save_failed">Couldn\'t add to %1$s</string>
+    <string name="playlist_save_failed">Couldn't add to %1$s</string>
     <string name="playlist_save_pending">Saved to %1$s. Will sync when online.</string>
     <string name="playlist_save_skipped">Skipped duplicates in %1$s</string>
     <string name="playlist_add_progress">Apdorota %1$d iš %2$d dainų</string>
@@ -5426,7 +5426,7 @@
     <string name="lastfm_service_error">Prisijungimas prie Last.fm negalimas. Bandykite dar kartą vėliau.</string>
     <string name="chip_content_description">%1$s, chip</string>
     <string name="global_lyrics_offset">Global lyrics offset</string>
-    <string name="global_lyrics_offset_description">This offset applies to all songs in addition to each song\'s adjustment. Positive values show lyrics earlier. Negative values show them later.</string>
+    <string name="global_lyrics_offset_description">This offset applies to all songs in addition to each song's adjustment. Positive values show lyrics earlier. Negative values show them later.</string>
     <string name="tempo_pitch_presets">Saved presets</string>
     <string name="tempo_pitch_save_preset">Save preset</string>
     <string name="tempo_pitch_preset_name">Preset name</string>
@@ -5484,7 +5484,7 @@
     <string name="artist_photo_open_original">Open original</string>
     <string name="artist_photo_content_description">Photo of %1$s</string>
     <string name="artist_photo_uploaded">Uploaded %1$s</string>
-    <string name="artist_photo_view_author">View uploader\'s Last.fm profile</string>
+    <string name="artist_photo_view_author">View uploader's Last.fm profile</string>
     <string name="artist_photo_details_unavailable">Image details unavailable</string>
     <string name="android_auto_quick_add_playlist">Quick-add playlist</string>
     <string name="android_auto_quick_add_playlist_not_set">Choose a quick-add playlist in Android Auto settings.</string>
@@ -5500,7 +5500,7 @@
     <string name="keep_paused_on_song_change">Keep paused when changing songs</string>
     <string name="keep_paused_on_song_change_description">Stay paused when skipping or selecting another song on this device</string>
     <string name="play_alongside_other_apps">Play alongside other apps</string>
-    <string name="play_alongside_other_apps_description">Keep music playing when other apps play audio or use the microphone. Metrolist won\'t request audio focus except in cars, which need it to play sound.</string>
+    <string name="play_alongside_other_apps_description">Keep music playing when other apps play audio or use the microphone. Metrolist won't request audio focus except in cars, which need it to play sound.</string>
     <string name="error_audio_output_unavailable">The audio output is unavailable. Check your system audio settings, then try playing again.</string>
     <string name="playlist_removed_from_youtube">This playlist is no longer available on YouTube Music and was removed from your library. Downloaded songs are still available.</string>
     <string name="mini_player_cookie_artwork">Cookie-shaped artwork</string>
@@ -5567,7 +5567,7 @@
     <string name="settings_swipe_sensitivity_summary">Adjust how easily a swipe changes tracks</string>
     <string name="settings_player_control_summary">Show this control in the expanded player</string>
     <string name="settings_mini_player_control_summary">Show this control in the mini player</string>
-    <string name="settings_mini_player_progress_summary">Show playback progress around the mini player\'s artwork</string>
+    <string name="settings_mini_player_progress_summary">Show playback progress around the mini player's artwork</string>
     <string name="settings_normalization_summary">Balance volume between songs to avoid large changes</string>
     <string name="settings_loudness_target_summary">Set the target loudness when audio normalization is on</string>
     <string name="settings_stop_on_close_summary">Stop playback when Metrolist is swiped out of recent apps. On Android TV, playback also pauses when you leave the app.</string>
@@ -5587,7 +5587,7 @@
     <string name="settings_room_address_summary">Add and manage custom room servers</string>
     <string name="settings_download_folder_summary">Choose where downloaded songs are saved</string>
     <string name="settings_reset_download_folder_summary">Use the default folder for downloaded songs</string>
-    <string name="settings_diagnostic_logs_summary">Read and copy the app\'s diagnostic log</string>
+    <string name="settings_diagnostic_logs_summary">Read and copy the app's diagnostic log</string>
     <string name="settings_log_directory_summary">Browse saved log files in your file manager</string>
     <string name="settings_check_releases_summary">Check GitHub for a newer Metrolist release</string>
     <string name="settings_share_apk_summary">Share the installed app package as a file</string>
@@ -5624,15 +5624,15 @@
     <string name="ai_setup_browser_failed">Could not open the browser. Try again.</string>
     <string name="ai_setup_sign_in">Sign in to OpenRouter</string>
     <string name="ai_setup_configure">Choose your model and language</string>
-    <string name="ai_setup_model_description">This model translates your lyrics for free within OpenRouter\'s limits. A song can use more than one request. You can choose paid models and other providers in the advanced settings.</string>
+    <string name="ai_setup_model_description">This model translates your lyrics for free within OpenRouter's limits. A song can use more than one request. You can choose paid models and other providers in the advanced settings.</string>
     <string name="ai_setup_verify_description">Done sends a short sample to your chosen free model. Translation turns on only after the test succeeds.</string>
     <string name="ai_setup_verifying">Testing translation…</string>
-    <string name="ai_setup_privacy_hint">Your OpenRouter data policy excludes this model\'s endpoints. Review the free-model and provider options in OpenRouter\'s privacy settings, then retry.</string>
+    <string name="ai_setup_privacy_hint">Your OpenRouter data policy excludes this model's endpoints. Review the free-model and provider options in OpenRouter's privacy settings, then retry.</string>
     <string name="ai_setup_key_hint">Sign in to OpenRouter again to replace the invalid or expired key, then retry.</string>
     <string name="ai_setup_credit_hint">Check your account balance and the credit limit on your OpenRouter key. An OAuth key can have its own limit. Retry after resolving the limit.</string>
     <string name="ai_setup_rate_hint">Wait and retry, or choose another free model. OpenRouter limits free requests per minute and per day. Switching models may not bypass an account limit.</string>
     <string name="ai_setup_daily_hint">Try tomorrow or add credits in OpenRouter to raise your free daily limit. Changing models will not bypass this limit.</string>
-    <string name="ai_setup_minute_hint">Wait for OpenRouter\'s per-minute limit to reset, then retry. Changing models will not bypass this limit.</string>
+    <string name="ai_setup_minute_hint">Wait for OpenRouter's per-minute limit to reset, then retry. Changing models will not bypass this limit.</string>
     <string name="ai_setup_busy_hint">The available free models are temporarily busy. Try again later.</string>
     <string name="ai_setup_model_hint">Choose another free model, or retry when this model is available.</string>
     <string name="ai_setup_network_hint">Check your internet connection, then retry.</string>
@@ -5673,7 +5673,7 @@
     <!-- Translators: Sticker label for the Listening Age chapter in Wrapped. -->
     <string name="wrapped_listening_age_eyebrow">Your listening age</string>
     <!-- Translators: Headline showing the user's calculated listening age in Wrapped. -->
-    <string name="wrapped_listening_age_headline">You listen like you\'re %1$d</string>
+    <string name="wrapped_listening_age_headline">You listen like you're %1$d</string>
     <!-- Translators: Subtitle explaining the average release year and dominant decade in Wrapped. -->
     <string name="wrapped_listening_age_detail">Your streams average %1$d, with %2$ds energy leading the way.</string>
     <string name="wrapped_artist_mix">Your artist mix</string>
