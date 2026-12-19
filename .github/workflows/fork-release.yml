@@ -124,8 +124,9 @@ jobs:
           set -euo pipefail
           python3 scripts/collect_android_apks.py \
             androidApp/build/outputs/apk/standard/release dist "$VERSION" release
+          mv dist/Metrolist.apk dist/Metrofork.apk
           apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort | tail -n 1)"
-          "$apksigner" verify --verbose dist/Metrolist.apk
+          "$apksigner" verify --verbose dist/Metrofork.apk
           ls -la dist
 
       - name: Publish GitHub release
@@ -136,7 +137,7 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           set -euo pipefail
-          gh release create "v$VERSION" dist/Metrolist.apk \
+          gh release create "v$VERSION" dist/Metrofork.apk \
             --repo "$GITHUB_REPOSITORY" \
             --title "Metrofork $VERSION" \
             --notes "Metrofork Android $VERSION built from $GITHUB_SHA."
