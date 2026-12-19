@@ -288,7 +288,6 @@ import org.koin.core.context.stopKoin
 import sun.misc.Signal
 import sun.misc.SignalHandler
 import java.awt.Desktop
-import java.awt.Frame
 import java.awt.GraphicsEnvironment
 import java.awt.Toolkit
 import java.awt.desktop.AppReopenedListener
@@ -302,7 +301,6 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.sql.DriverManager
 import java.util.concurrent.atomic.AtomicBoolean
-import javax.imageio.ImageIO
 import javax.swing.JOptionPane
 import javax.swing.SwingUtilities
 import kotlin.coroutines.resume
@@ -1717,22 +1715,6 @@ private fun runDesktopApp(args: Array<String>) {
                 return@DesktopWindow
             }
             val appPlaybackController = playbackController ?: return@DesktopWindow
-            LaunchedEffect(awtFrame) {
-                val frame = awtFrame ?: return@LaunchedEffect
-                val _ =
-                    runCatching {
-                        val icon =
-                            withContext(Dispatchers.IO) {
-                                Thread
-                                    .currentThread()
-                                    .contextClassLoader
-                                    .getResourceAsStream("logo.png")
-                                    ?.use(ImageIO::read)
-                            }
-                        if (icon != null) (frame as? Frame)?.iconImage = icon
-                    }
-            }
-
             if (OsUtil.isMac) {
                 asComposeFrameWindowScope()?.apply {
                     DesktopMenuBar(
