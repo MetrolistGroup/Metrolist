@@ -205,6 +205,8 @@ import com.metrolist.android.ui.screens.HomeSectionScreen
 import com.metrolist.android.ui.screens.IntegrationsScreen
 import com.metrolist.android.ui.screens.LibraryScreen
 import com.metrolist.android.ui.screens.LoginScreen
+import com.metrolist.android.ui.screens.OFFLINE_MIX
+import com.metrolist.android.ui.screens.OfflineMixScreen
 import com.metrolist.android.ui.screens.PlaylistScreen
 import com.metrolist.android.ui.screens.PodcastScreen
 import com.metrolist.android.ui.screens.RecognitionHistoryScreen
@@ -2759,6 +2761,7 @@ fun getEntryProvider(
                 collectionType != null -> {
                     AutoPlaylistScreen(
                         type = collectionType,
+                        onOpenOfflineMix = { navigator.navigate(Screen.AutoPlaylist(OFFLINE_MIX)) },
                         onBackClick = { navigator.goBack() },
                         onArtistClick = { navigator.navigate(Screen.Artist(it)) },
                         onAlbumClick = { navigator.navigate(Screen.Album(it)) },
@@ -2787,13 +2790,18 @@ fun getEntryProvider(
         }
 
         entry<Screen.AutoPlaylist>(metadata = navTabMetadata) { autoPlaylist ->
-            AutoPlaylistScreen(
-                type = autoPlaylist.type,
-                onBackClick = { navigator.goBack() },
-                onArtistClick = { artistId -> navigator.navigate(Screen.Artist(artistId)) },
-                onAlbumClick = { albumId -> navigator.navigate(Screen.Album(albumId)) },
-                onOpenDownloadQueue = { navigator.navigate(Screen.Downloads) },
-            )
+            if (autoPlaylist.type == OFFLINE_MIX) {
+                OfflineMixScreen(onBack = { navigator.goBack() })
+            } else {
+                AutoPlaylistScreen(
+                    type = autoPlaylist.type,
+                    onOpenOfflineMix = { navigator.navigate(Screen.AutoPlaylist(OFFLINE_MIX)) },
+                    onBackClick = { navigator.goBack() },
+                    onArtistClick = { artistId -> navigator.navigate(Screen.Artist(artistId)) },
+                    onAlbumClick = { albumId -> navigator.navigate(Screen.Album(albumId)) },
+                    onOpenDownloadQueue = { navigator.navigate(Screen.Downloads) },
+                )
+            }
         }
 
         entry<Screen.About>(metadata = navTabMetadata) {

@@ -229,6 +229,7 @@ data class LibraryAutoPlaylist(
     val subtitle: String,
     val icon: ImageVector,
     val badge: String? = null,
+    val artworkOverlay: (@Composable BoxScope.() -> Unit)? = null,
 )
 
 @Composable
@@ -1112,6 +1113,7 @@ private fun AutoPlaylistItem(
                 thumbnail = Settings.shared.collectionCovers[playlist.type],
                 icon = playlist.icon,
                 artworkModifier = artworkModifier,
+                artworkOverlay = playlist.artworkOverlay,
             )
             playlist.badge?.let { AutoPlaylistBadge(it, Modifier.align(Alignment.TopEnd).padding(8.dp)) }
         }
@@ -1124,6 +1126,7 @@ private fun AutoPlaylistItem(
                 thumbnail = Settings.shared.collectionCovers[playlist.type],
                 icon = playlist.icon,
                 artworkModifier = artworkModifier,
+                artworkOverlay = playlist.artworkOverlay,
             )
             playlist.badge?.let { AutoPlaylistBadge(it, Modifier.align(Alignment.CenterEnd).padding(end = 8.dp)) }
         }

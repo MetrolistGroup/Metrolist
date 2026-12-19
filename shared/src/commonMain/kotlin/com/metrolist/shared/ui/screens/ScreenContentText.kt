@@ -232,7 +232,10 @@ fun localizedHiddenLibraryItem(item: HiddenLibraryItem): HiddenLibraryItem =
     }
 
 @Composable
-fun libraryAutoPlaylists(hasNewUploads: Boolean = false): List<LibraryAutoPlaylist> {
+fun libraryAutoPlaylists(
+    hasNewUploads: Boolean = false,
+    offlineMix: LibraryAutoPlaylist? = null,
+): List<LibraryAutoPlaylist> {
     val newLabel = stringResource(Res.string.new_label)
     val playlists =
         buildList {
@@ -258,6 +261,7 @@ fun libraryAutoPlaylists(hasNewUploads: Boolean = false): List<LibraryAutoPlayli
                     ),
                 )
             }
+            offlineMix?.let { add(it) }
             if (Settings.shared.showTopPlaylist) {
                 val (title, subtitle) = checkNotNull(libraryAutoPlaylistLabels("top100"))
                 add(

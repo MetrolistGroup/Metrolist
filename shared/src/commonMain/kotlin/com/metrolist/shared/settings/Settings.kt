@@ -49,6 +49,7 @@ import com.metrolist.shared.constants.AudioTrackPlaybackParamsKey
 import com.metrolist.shared.constants.AutoBackupEnabledKey
 import com.metrolist.shared.constants.AutoBackupFrequencyKey
 import com.metrolist.shared.constants.AutoBackupLastSuccessEpochKey
+import com.metrolist.shared.constants.AutoDownloadOfflineMixKey
 import com.metrolist.shared.constants.AutoDownloadPlaylistAdditionsKey
 import com.metrolist.shared.constants.AutoInstallUpdatesKey
 import com.metrolist.shared.constants.AutoPureBlackKey
@@ -170,6 +171,12 @@ import com.metrolist.shared.constants.MultilineSongTitlesKey
 import com.metrolist.shared.constants.MusicVideoCacheJsonKey
 import com.metrolist.shared.constants.MusicVideoPlaybackEnabledKey
 import com.metrolist.shared.constants.MusicVideoQualityKey
+import com.metrolist.shared.constants.OfflineMixChargingOnlyKey
+import com.metrolist.shared.constants.OfflineMixDiscoveryKey
+import com.metrolist.shared.constants.OfflineMixDownloadIdsKey
+import com.metrolist.shared.constants.OfflineMixIntervalHoursKey
+import com.metrolist.shared.constants.OfflineMixOwnedFilesKey
+import com.metrolist.shared.constants.OfflineMixSizeKey
 import com.metrolist.shared.constants.PauseOnMuteKey
 import com.metrolist.shared.constants.PendingContinuePlaybackKey
 import com.metrolist.shared.constants.PendingRemoteLibraryRemovalKeysJsonKey
@@ -702,6 +709,13 @@ class Settings(
     var autoDownloadOnLike by preference(false)
     var autoDownloadSavedCollections by preference(false)
     var autoDownloadPlaylistAdditions by preference(AutoDownloadPlaylistAdditionsKey, false)
+    var autoDownloadOfflineMix by preference(AutoDownloadOfflineMixKey, false)
+    var offlineMixDownloadIds by preference(OfflineMixDownloadIdsKey, "")
+    var offlineMixSize by preference(OfflineMixSizeKey, 25)
+    var offlineMixDiscovery by preference(OfflineMixDiscoveryKey, 100)
+    var offlineMixIntervalHours by preference(OfflineMixIntervalHoursKey, 24)
+    var offlineMixChargingOnly by preference(OfflineMixChargingOnlyKey, false)
+    var offlineMixOwnedFiles by preference(OfflineMixOwnedFilesKey, "")
     var keepDownloadedPlaylistsJson by preference(KeepDownloadedPlaylistsJsonKey, "")
     var desktopStoppedDownloadIdsJson by preference(DesktopStoppedDownloadIdsJsonKey, "")
     var androidLastStorageAudit by preference(AndroidLastStorageAuditKey, 0L)
@@ -1524,6 +1538,13 @@ class Settings(
                     "customDownloadPath",
                     DownloadQueueJsonKey,
                     AutoDownloadPlaylistAdditionsKey,
+                    AutoDownloadOfflineMixKey,
+                    OfflineMixDownloadIdsKey,
+                    OfflineMixSizeKey,
+                    OfflineMixDiscoveryKey,
+                    OfflineMixIntervalHoursKey,
+                    OfflineMixChargingOnlyKey,
+                    OfflineMixOwnedFilesKey,
                     KeepDownloadedPlaylistsJsonKey,
                     CarLightsDeviceAddressKey,
                     CarLightsDeviceNameKey,
