@@ -807,8 +807,7 @@
     <string name="integration_on_account">Wł. · %1$s</string>
     <string name="integration_on_signed_out">Wł. · Nie zalogowano</string>
     <string name="discord_integration_description">Wyświetla odtwarzaną muzykę na Twoim profilu Discord</string>
-    <string name="device_connect_peer_details">%1$s
-%2$s</string>
+    <string name="device_connect_peer_details">%1$s\n%2$s</string>
     <string name="listen_together_server_label">%1$s · %2$s</string>
     <string name="integrations">Integracje</string>
     <!-- Translators: Supporting text beneath the integration option; retained for translation compatibility but not currently referenced by app code. -->
@@ -3039,12 +3038,7 @@
     <!-- Translators: Warning beneath the sensitive-data message in advanced YouTube sign-in. -->
     <string name="token_login_sensitive_warning_generic">NIE udostępniaj tokena.</string>
     <!-- Translators: The labels are the signed-in token menu item, Show token, Save changes and Sign in. -->
-    <string name="token_login_guide">1. Na urządzeniu, na którym korzystasz już z konta, otwórz menu konta w Metrolist i wybierz %1$s. Włącz %2$s i skopiuj cały token.
-2. Na tym urządzeniu włącz %2$s, zastąp cały tekst swoim tokenem i wybierz %3$s.
-
-Jeśli weryfikacja się nie powiedzie, sprawdź połączenie i upewnij się, że token został skopiowany w całości. Jeśli nadal nie udało się zalogować, wybierz %4$s w menu konta.
-
-Każdy, kto ma Twój token, może uzyskać dostęp do Twojego konta.</string>
+    <string name="token_login_guide">1. Na urządzeniu, na którym korzystasz już z konta, otwórz menu konta w Metrolist i wybierz „%1$s”. Włącz „%2$s” i skopiuj cały token.\n2. Na tym urządzeniu włącz „%2$s”, zastąp cały tekst swoim tokenem i wybierz „%3$s”.\n\nJeśli weryfikacja się nie powiedzie, sprawdź połączenie i upewnij się, że token został skopiowany w całości. Jeśli nadal nie udało się zalogować, wybierz „%4$s” w menu konta.\n\nKażdy, kto ma Twój token, może uzyskać dostęp do Twojego konta.</string>
     <!-- Translators: Error message about missing auth cookie in the advanced YouTube sign-in. -->
     <string name="token_login_error_missing_auth_cookie">Dołącz niepusty plik cookie SAPISID, __Secure-1PAPISID lub __Secure-3PAPISID.</string>
     <!-- Translators: Heading for picker in the account menu. -->
@@ -3180,7 +3174,7 @@ Każdy, kto ma Twój token, może uzyskać dostęp do Twojego konta.</string>
     <string name="cast_add_device_url">Dodaj urządzenie za pomocą adresu URL</string>
     <string name="cast_keep_app_open">Pozostaw aplikację Metrolist otwartą, aby przesyłać dźwięk bez przerw.</string>
     <string name="cast_background_expired">Przesyłanie w tle zakończone. Połącz się ponownie i pozostaw aplikację Metrolist otwartą.</string>
-    <string name="cast_listen_together_active">Przed rozpoczęciem przesyłania opuść sesję Słuchaj Razem.</string>
+    <string name="cast_listen_together_active">Przed rozpoczęciem przesyłania opuść sesję Słuchaj razem.</string>
     <string name="cast_device_description_url">Adres URL opisu urządzenia</string>
     <string name="cast_device_description_url_hint">Podaj adres URL opisu urządzenia odtwarzającego z użyciem protokołu HTTP i prywatnego adresu IPv4 urządzenia. Nazwy hostów nie są obsługiwane.</string>
     <!-- Translators: Message explaining permission required in the casting. -->
@@ -3446,9 +3440,9 @@ Każdy, kto ma Twój token, może uzyskać dostęp do Twojego konta.</string>
     <!-- Translators: Imperative action label for unpin from speed dial in the multiple app screens. -->
     <string name="unpin_from_speed_dial">Odepnij od szybkiego wybierania</string>
     <!-- Translators: Menu action that moves a pinned item one place toward the start of Speed dial. -->
-    <string name="speed_dial_move_earlier">Move earlier in Speed dial</string>
+    <string name="speed_dial_move_earlier">Przesuń bliżej początku w szybkim wybieraniu</string>
     <!-- Translators: Menu action that moves a pinned item one place toward the end of Speed dial. -->
-    <string name="speed_dial_move_later">Move later in Speed dial</string>
+    <string name="speed_dial_move_later">Przesuń bliżej końca w szybkim wybieraniu</string>
     <!-- Translators: Dialog or notice body text for logout dialog; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Imperative action label for view podcast in the media item menus and media item menu. -->
     <string name="view_podcast">Zobacz podcast</string>
@@ -4907,7 +4901,7 @@ Każdy, kto ma Twój token, może uzyskać dostęp do Twojego konta.</string>
     <!-- Translators: Heading for duplicate playlist in the playlist import. -->
     <string name="import_duplicate_playlist_title">Playlista już istnieje</string>
     <!-- Translators: Confirmation prompt for duplicate playlist in the playlist import. %1$s is the playlist name; %2$d is the existing song count. -->
-    <string name="import_duplicate_playlist_message">Playlista o nazwie "%1$s" już istnieje z utworami w ilości %2$d. Czy importować mimo tego?</string>
+    <string name="import_duplicate_playlist_message">Playlista o nazwie \"%1$s\" już istnieje z utworami w ilości %2$d. Czy importować mimo tego?</string>
     <!-- Translators: Imperative action label for duplicate playlist import anyway in the playlist import. -->
     <string name="import_duplicate_playlist_import_anyway">Importuj mimo to</string>
     <!-- Translators: Imperative action label for duplicate playlist skip in the playlist import. -->
@@ -5045,10 +5039,7 @@ Każdy, kto ma Twój token, może uzyskać dostęp do Twojego konta.</string>
     <string name="lyrics_share_story_style">Dostosuj obraz</string>
     <string name="lyrics_share_color">%1$s: #%2$s</string>
     <string name="lyrics_share_save_image">Zapisz jako plik PNG</string>
-    <string name="lyrics_share_text">%1$s
-
-%2$s - %3$s
-%4$s</string>
+    <string name="lyrics_share_text">%1$s\n\n%2$s - %3$s\n%4$s</string>
     <string name="edit_artist">Edytuj wykonawcę</string>
     <string name="artist_name">Nazwa wykonawcy</string>
     <string name="clear_artist_alias">Usuń pseudonim wykonawcy</string>
