@@ -419,7 +419,9 @@ internal fun FullscreenThumbnailBackground(
 
         PlayerBackgroundArtwork(thumbnailUrl, artworkCrossfade, snapTransition = snapTransition) { currentUrl ->
             val artworkBitmap = rememberFullscreenArtworkBitmap(currentUrl, artworkSize)
-            val fitWideArtwork = isStaticArtwork && artworkBitmap != null && artworkBitmap.width > artworkBitmap.height
+            // A cover a few pixels wider than tall is still a square cover, so only clearly wide art gets the fitted layout.
+            val fitWideArtwork =
+                isStaticArtwork && artworkBitmap != null && artworkBitmap.width > artworkBitmap.height * WIDE_ARTWORK_MIN_ASPECT
             if (isStaticArtwork && !fitWideArtwork) {
                 FullscreenArtworkBleed(
                     url = currentUrl,
@@ -1027,6 +1029,8 @@ internal val LandscapePlayerArtworkSize = 392.dp
 private const val LANDSCAPE_CONTROLS_SCRIM_ALPHA = 0.6f
 internal val PlayerArtworkCornerRadius = 12.dp
 val PlayerArtworkShape = RoundedCornerShape(PlayerArtworkCornerRadius)
+
+private const val WIDE_ARTWORK_MIN_ASPECT = 1.1f
 
 // Even a white poster must leave enough contrast behind the controls after platform blur.
 private val WideArtworkScrimAlpha = lyricsContrastScrimAlpha(Color.White, listOf(Color.White))
