@@ -77,6 +77,8 @@ open class DesktopLyricsState internal constructor(
     var currentLyricsSongId by mutableStateOf<String?>(null)
     var queryTitle by mutableStateOf<String?>(null)
     var queryArtist by mutableStateOf<String?>(null)
+    private var activeQueryTitle: String? = null
+    private var activeQueryArtist: String? = null
 
     var mvLyricsRetimed by mutableStateOf(false)
 
@@ -154,6 +156,8 @@ open class DesktopLyricsState internal constructor(
         providerSearch = null
         queryTitle = null
         queryArtist = null
+        activeQueryTitle = null
+        activeQueryArtist = null
         mvLyricsRetimed = false
     }
 
@@ -178,6 +182,18 @@ open class DesktopLyricsState internal constructor(
             return
         }
         fetchLyrics(song, cacheOnly = cacheOnly)
+    }
+
+    fun refreshLyricsForSettings(song: SongItem) {
+        val provider = currentLyricsProvider?.let(LyricsProvider::parseTokenFromSettings)
+        val skipCache = provider in LyricsProvider.userConfigurable && provider !in lyricsEnabledProviders
+        val preserveCustomQuery = currentLyricsSongId == song.id
+        fetchLyrics(
+            song = song,
+            skipCache = skipCache,
+            customTitle = if (preserveCustomQuery) activeQueryTitle else null,
+            customArtist = if (preserveCustomQuery) activeQueryArtist else null,
+        )
     }
 
     fun fetchLyrics(
@@ -251,6 +267,8 @@ open class DesktopLyricsState internal constructor(
         providerSearch = null
         queryTitle = resolvedTitle
         queryArtist = resolvedArtist
+        activeQueryTitle = resolvedTitle.takeIf { isCustomQuery }
+        activeQueryArtist = resolvedArtist.takeIf { isCustomQuery }
         isLyricsLoading = skipCache
         lyricsFetchJob =
             scope.launch {
@@ -491,6 +509,12 @@ open class DesktopLyricsState internal constructor(
         val previousRetimeJob = lyricsRetimingJob
         previousFetchJob?.cancel()
         previousRetimeJob?.cancel()
+        val defaultArtist = song.artists.joinToString { it.name }
+        val selectedTitle = queryTitle?.takeIf { it.isNotBlank() } ?: song.title
+        val selectedArtist = queryArtist?.trim() ?: defaultArtist
+        val isCustomSelectedQuery =
+            (queryTitle != null || queryArtist != null) &&
+                LyricsUtils.isCustomLyricsQuery(selectedTitle, selectedArtist, song.title, defaultArtist)
         providerSearch?.cancel()
         isLyricsLoading = true
         translationProgress = LyricsTranslationProgress()
@@ -508,6 +532,9 @@ open class DesktopLyricsState internal constructor(
                     val document = withContext(Dispatchers.Default) { LyricsUtils.parseMlxDocument(effectiveResult.lyrics) }
                     val parsed = document?.lines ?: withContext(Dispatchers.Default) { LyricsUtils.parseLyrics(effectiveResult.lyrics) }
                     if (currentTrack()?.id != song.id || requestId != lyricsRequestId) return@launch
+                    currentLyricsSongId = song.id
+                    activeQueryTitle = selectedTitle.takeIf { isCustomSelectedQuery }
+                    activeQueryArtist = selectedArtist.takeIf { isCustomSelectedQuery }
                     currentLyrics = effectiveResult.lyrics
                     currentLyricsAgents = document?.agents ?: emptyMap()
                     val mlxSongwriters = document?.song?.songwriters.orEmpty()
