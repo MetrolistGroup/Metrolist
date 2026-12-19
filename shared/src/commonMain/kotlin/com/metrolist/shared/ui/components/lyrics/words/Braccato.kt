@@ -505,7 +505,7 @@ internal fun BraccatoWordAnimation(
             }
         val n = clusters.size
 
-        val baseCache = remember(clusters, extraPaddingPx) { ClusterMaskCache(n, extraPaddingPx) }
+        val baseCache = remember(clusters, extraPaddingPx) { AtlasClusterMasks(n, extraPaddingPx) }
         LaunchedEffect(baseCache, bst, prewarmMasks) {
             if (!prewarmMasks) return@LaunchedEffect
             var mark = TimeSource.Monotonic.markNow()
@@ -757,9 +757,8 @@ internal fun BraccatoWordAnimation(
                         }
                     }) {
                         if (pass == 0) {
-                            val baseMask = baseCache.peek(i)
-                            if (baseMask != null) {
-                                drawMaskTinted(baseMask, baseCache.scaleOf(i), baseCache.padPx, baseTint)
+                            if (baseCache.has(i)) {
+                                drawClusterMaskTinted(baseCache, i, baseTint)
                             } else {
                                 drawText(textLayoutResult = vc.subLayout, brush = baseBrush, shadow = LyricsClearShadow)
                             }
@@ -782,28 +781,13 @@ internal fun BraccatoWordAnimation(
                             val edgeColors = listOf(litColor, litTransparent)
                             val brush = Brush.horizontalGradient(edgeColors, startX = edgeStart, endX = edgeEnd)
                             val fullyLit = e0 >= 1f
-                            val litMask = baseCache.peek(i)
-                            if (litMask != null) {
+                            if (baseCache.has(i)) {
                                 if (fullyLit && litOpacity >= 0.999f) {
-                                    drawMaskTinted(litMask, baseCache.scaleOf(i), baseCache.padPx, baseCache.pastTint.get(litColor))
+                                    drawClusterMaskTinted(baseCache, i, baseCache.pastTint.get(litColor))
                                 } else if (fullyLit) {
-                                    drawMaskTinted(
-                                        litMask,
-                                        baseCache.scaleOf(i),
-                                        baseCache.padPx,
-                                        baseCache.pastTint.get(litColor),
-                                        alpha = litOpacity,
-                                    )
+                                    drawClusterMaskTinted(baseCache, i, baseCache.pastTint.get(litColor), alpha = litOpacity)
                                 } else {
-                                    drawMaskGradient(
-                                        litMask,
-                                        baseCache.scaleOf(i),
-                                        baseCache.padPx,
-                                        edgeStart,
-                                        edgeEnd,
-                                        edgeColors,
-                                        alpha = litOpacity,
-                                    )
+                                    drawClusterMaskGradient(baseCache, i, edgeStart, edgeEnd, edgeColors, alpha = litOpacity)
                                 }
                             } else {
                                 drawText(
