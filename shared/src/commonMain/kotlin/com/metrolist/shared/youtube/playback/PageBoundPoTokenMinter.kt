@@ -161,7 +161,7 @@ internal class PageBoundPoTokenMinter private constructor(
 private suspend fun io.ktor.client.statement.HttpResponse.limitedBody(maxBytes: Int): String {
     if (!status.isSuccess()) {
         discardBody()
-        error("BotGuard request failed with HTTP $status")
+        error("BotGuard watch page request failed with HTTP ${status.value}")
     }
     return bodyAsTextLimited(maxBytes)
 }
