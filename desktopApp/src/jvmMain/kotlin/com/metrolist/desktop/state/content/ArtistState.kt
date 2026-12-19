@@ -33,10 +33,11 @@ import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.localizedPageLoadError
 import com.metrolist.shared.ui.navigation.Screen
 import com.metrolist.shared.utils.Logger
+import com.metrolist.shared.viewmodels.ArtistCatalogEvidence
 import com.metrolist.shared.viewmodels.ArtistSubscriptionState
 import com.metrolist.shared.viewmodels.ArtistTracksLoader
 import com.metrolist.shared.viewmodels.ArtistViewModel.ArtistUiState
-import com.metrolist.shared.viewmodels.artistCatalogTitles
+import com.metrolist.shared.viewmodels.artistCatalogEvidence
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -204,7 +205,7 @@ object ArtistState {
                     val headerItem = (result.sections["header"]?.firstOrNull() as? ArtistItem)
                     headerItem?.title?.let { name ->
                         loadArtistLastFmMetadata(name, headerItem.id)
-                        loadAppleMusicArtwork(id, name, artistCatalogTitles(result.sections))
+                        loadAppleMusicArtwork(id, name, artistCatalogEvidence(result.sections))
                     }
                     val subscribed =
                         database.resolveArtistSubscribed(
@@ -240,6 +241,15 @@ object ArtistState {
                                 artistTracksState = state
                                 unfilteredArtistData = state.unfilteredSections
                                 applyBlockedContentFilter()
+                                val artistName = (artistData["header"]?.firstOrNull() as? ArtistItem)?.title
+                                val unresolved =
+                                    appleMusicArtworkUrl == null &&
+                                        appleMusicVideoUrl == null &&
+                                        appleMusicLogoUrl == null
+                                val evidence = artistCatalogEvidence(state.unfilteredSections)
+                                if (artistName != null && unresolved && evidence.normalizedKey().isNotEmpty()) {
+                                    loadAppleMusicArtwork(id, artistName, evidence)
+                                }
                             }
                         }
                     }
@@ -258,26 +268,19 @@ object ArtistState {
     fun refreshAppleMusicArtwork() {
         val artistId = selectedArtistId ?: return
         val artistName = (artistData["header"]?.firstOrNull() as? ArtistItem)?.title ?: return
-        loadAppleMusicArtwork(artistId, artistName, artistCatalogTitles(unfilteredArtistData))
+        loadAppleMusicArtwork(artistId, artistName, artistCatalogEvidence(unfilteredArtistData))
     }
 
     private fun loadAppleMusicArtwork(
         artistId: String,
         artistName: String,
-        catalogTitles: List<String> = emptyList(),
+        catalog: ArtistCatalogEvidence = ArtistCatalogEvidence(),
     ) {
-        val catalogKey =
-            catalogTitles
-                .map { it.trim().lowercase() }
-                .filter(String::isNotBlank)
-                .distinct()
-                .sorted()
-                .joinToString("\u0000")
         val requestKey =
             listOf(
                 artistId,
                 artistName,
-                catalogKey,
+                catalog.normalizedKey(),
                 Settings.shared.enableAppleMusicArtistImages,
                 Settings.shared.enableAppleMusicArtistVideos,
                 Settings.shared.appleMusicArtistVideoResolution,
@@ -296,7 +299,7 @@ object ArtistState {
         updateAppleMusicBannerCache(artistId)
         artistArtworkLoadJob =
             AppState.scope.launch {
-                when (val result = AppState.animatedArtworkService.fetchArtistArtwork(artistName, catalogTitles)) {
+                when (val result = AppState.animatedArtworkService.fetchArtistArtwork(artistName, catalog.songs, catalog.albums)) {
                     is ArtistArtworkFetchResult.Found -> {
                         if (retainedArtistId != artistId || artistArtworkRequestKey != requestKey) return@launch
                         if (result.videoFailed) artistArtworkRequestKey = null

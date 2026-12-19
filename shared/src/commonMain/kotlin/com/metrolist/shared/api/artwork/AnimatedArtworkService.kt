@@ -162,6 +162,7 @@ class AnimatedArtworkService internal constructor(
     private val cache = mutableMapOf<String, CacheEntry>()
     private val cacheMutex = Mutex()
     private val artistCache = mutableMapOf<String, ArtistCacheEntry>()
+    private val unambiguousArtistIds = mutableMapOf<String, Long>()
     private var saveJob: Job? = null
     private var artistSaveJob: Job? = null
     private var cacheGeneration = 0L
@@ -362,7 +363,8 @@ class AnimatedArtworkService internal constructor(
 
     suspend fun fetchArtistArtwork(
         artist: String,
-        catalogTitles: List<String> = emptyList(),
+        catalogSongs: List<String> = emptyList(),
+        catalogAlbums: List<String> = emptyList(),
     ): ArtistArtworkFetchResult {
         val includeImage = Settings.shared.enableAppleMusicArtistImages
         val includeVideo = Settings.shared.enableAppleMusicArtistVideos && Settings.shared.isAnimatedArtworkAllowedOnNetwork()
@@ -380,43 +382,91 @@ class AnimatedArtworkService internal constructor(
                 .takeIf(String::isNotBlank)
                 .orEmpty()
         val videoResolution = Settings.shared.appleMusicArtistVideoResolution
-        val normalizedCatalog =
-            catalogTitles
+        val normalizedArtist = normalizeArtistProfileName(artist)
+        val nameKey = "$country|$normalizedArtist"
+        val normalizedSongs =
+            catalogSongs
                 .map(::normalizeTitleText)
                 .filter(String::isNotBlank)
                 .distinct()
                 .sorted()
-        val catalogKey = if (normalizedCatalog.isEmpty()) "" else normalizedCatalog.joinToString("\u0000").hashCode().toString()
-        val cacheKey =
-            "v7|$country|$language|${normalizeArtistProfileName(artist)}|$catalogKey|$includeImage|$includeVideo|${videoResolution.name}"
-        val generation =
+        val normalizedAlbums =
+            catalogAlbums
+                .map(::normalizeTitleText)
+                .filter(String::isNotBlank)
+                .distinct()
+                .sorted()
+        val catalogKey =
+            if (normalizedSongs.isEmpty() && normalizedAlbums.isEmpty()) {
+                ""
+            } else {
+                "s:${normalizedSongs.joinToString("\u0000") { "${it.length}:$it" }}|" +
+                    "a:${normalizedAlbums.joinToString("\u0000") { "${it.length}:$it" }}"
+            }
+        val missCacheKey = "v8|name:$country|$language|$normalizedArtist|$catalogKey|$includeImage|$includeVideo|${videoResolution.name}"
+
+        fun assetCacheKey(artistId: Long): String = "v8|id:$artistId|$country|$language|$includeImage|$includeVideo|${videoResolution.name}"
+
+        val (knownArtistId, generation) =
             cacheMutex.withLock {
-                artistCache[cacheKey]?.let { entry ->
-                    val maxAge = if (entry.shortLived) ARTIST_NEGATIVE_CACHE_MAX_AGE_SECONDS else CACHE_MAX_AGE_SECONDS
-                    if (currentTimeSeconds() - entry.cachedAt <= maxAge) return entry.toFetchResult()
-                    artistCache.remove(cacheKey)
+                val cachedId = unambiguousArtistIds[nameKey]
+                if (cachedId != null) {
+                    val key = assetCacheKey(cachedId)
+                    artistCache[key]?.let { entry ->
+                        val maxAge = if (entry.shortLived) ARTIST_NEGATIVE_CACHE_MAX_AGE_SECONDS else CACHE_MAX_AGE_SECONDS
+                        if (currentTimeSeconds() - entry.cachedAt <= maxAge) return entry.toFetchResult()
+                        artistCache.remove(key)
+                    }
+                } else {
+                    artistCache[missCacheKey]?.let { entry ->
+                        val maxAge = if (entry.shortLived) ARTIST_NEGATIVE_CACHE_MAX_AGE_SECONDS else CACHE_MAX_AGE_SECONDS
+                        if (currentTimeSeconds() - entry.cachedAt <= maxAge) return entry.toFetchResult()
+                        artistCache.remove(missCacheKey)
+                    }
                 }
-                cacheGeneration
+                cachedId to cacheGeneration
             }
 
+        var resolvedId: Long? = knownArtistId
+        var resolvedUnambiguously = knownArtistId != null
         val fetchResult =
             try {
-                val artistId =
-                    withContext(Dispatchers.Default) {
-                        resolveArtistId(
-                            artist,
-                            preserveFullName = true,
-                            country = country,
-                            propagateFailures = true,
-                            catalogTitles = catalogTitles,
-                        )
-                    }
-                if (artistId == null) {
+                if (resolvedId == null) {
+                    val (id, unambiguous) =
+                        withContext(Dispatchers.Default) {
+                            resolveArtistIdDetailed(
+                                artist,
+                                preserveFullName = true,
+                                country = country,
+                                propagateFailures = true,
+                                catalogSongs = normalizedSongs,
+                                catalogAlbums = normalizedAlbums,
+                            )
+                        }
+                    resolvedId = id
+                    resolvedUnambiguously = unambiguous
+                }
+                val id = resolvedId
+                if (id == null) {
                     ArtistAssetsFetch(null, videoFailed = false)
                 } else {
+                    val sharedKey = assetCacheKey(id)
+                    val cachedAsset =
+                        cacheMutex.withLock {
+                            if (resolvedUnambiguously && cacheGeneration == generation) {
+                                unambiguousArtistIds[nameKey] = id
+                            }
+                            artistCache[sharedKey]?.let { entry ->
+                                val maxAge = if (entry.shortLived) ARTIST_NEGATIVE_CACHE_MAX_AGE_SECONDS else CACHE_MAX_AGE_SECONDS
+                                if (currentTimeSeconds() - entry.cachedAt <= maxAge) return@withLock entry.toFetchResult()
+                                artistCache.remove(sharedKey)
+                            }
+                            null
+                        }
+                    if (cachedAsset != null) return cachedAsset
                     val token = withContext(Dispatchers.Default) { getDevToken(country) } ?: return ArtistArtworkFetchResult.Unavailable
                     withContext(Dispatchers.Default) {
-                        fetchArtistAssets(artistId, token, country, language, includeImage, includeVideo, videoResolution)
+                        fetchArtistAssets(id, token, country, language, includeImage, includeVideo, videoResolution)
                     }
                 }
             } catch (e: TimeoutCancellationException) {
@@ -435,10 +485,14 @@ class AnimatedArtworkService internal constructor(
                 ?: ArtistArtworkFetchResult.Unavailable
         }
         val result = fetchResult.artwork
+        val writeKey = resolvedId?.let(::assetCacheKey) ?: missCacheKey
         val shouldSave =
             cacheMutex.withLock {
                 if (cacheGeneration != generation) return@withLock false
-                artistCache[cacheKey] =
+                if (resolvedUnambiguously && resolvedId != null) {
+                    unambiguousArtistIds[nameKey] = resolvedId
+                }
+                artistCache[writeKey] =
                     ArtistCacheEntry(
                         imageUrl = result?.imageUrl,
                         videoUrl = result?.videoUrl,
@@ -643,6 +697,7 @@ class AnimatedArtworkService internal constructor(
         cacheMutex.withLock {
             cache.clear()
             artistCache.clear()
+            unambiguousArtistIds.clear()
             cacheGeneration++
         }
         saveJob?.cancel()
@@ -877,8 +932,22 @@ class AnimatedArtworkService internal constructor(
         preserveFullName: Boolean = false,
         country: String = Settings.shared.lastResolvedContentCountry,
         propagateFailures: Boolean = false,
-        catalogTitles: List<String> = emptyList(),
-    ): Long? {
+    ): Long? =
+        resolveArtistIdDetailed(
+            artistName = artistName,
+            preserveFullName = preserveFullName,
+            country = country,
+            propagateFailures = propagateFailures,
+        ).first
+
+    private suspend fun resolveArtistIdDetailed(
+        artistName: String,
+        preserveFullName: Boolean = false,
+        country: String = Settings.shared.lastResolvedContentCountry,
+        propagateFailures: Boolean = false,
+        catalogSongs: List<String> = emptyList(),
+        catalogAlbums: List<String> = emptyList(),
+    ): Pair<Long?, Boolean> {
         try {
             val response =
                 withTimeout(8_000.milliseconds) {
@@ -895,7 +964,7 @@ class AnimatedArtworkService internal constructor(
             if (!response.status.isSuccess() || body.isNullOrBlank()) {
                 YtLogger.w(TAG, "Artist ID lookup skipped: status=${response.status}, emptyBody=${body.isNullOrBlank()}")
                 if (propagateFailures) throw ArtistArtworkFetchException("Artist ID lookup unavailable")
-                return null
+                return null to false
             }
             val parsed = json.decodeFromString<AniTunesArtistSearchResponse>(body)
             val targetName = if (preserveFullName) normalizeArtistProfileName(artistName) else artistName
@@ -907,21 +976,23 @@ class AnimatedArtworkService internal constructor(
                         resultName == targetName && result.artistId > 0L
                     }.distinctBy { it.artistId }
             if (matches.size > 1) {
-                if (preserveFullName && catalogTitles.isNotEmpty()) {
+                if (preserveFullName && (catalogSongs.isNotEmpty() || catalogAlbums.isNotEmpty())) {
                     val disambiguated =
                         disambiguateArtistIdByCatalog(
                             artistName = artistName,
                             candidateIds = matches.mapTo(mutableSetOf()) { it.artistId },
-                            catalogTitles = catalogTitles,
+                            catalogSongs = catalogSongs,
+                            catalogAlbums = catalogAlbums,
                             country = country,
                             propagateFailures = propagateFailures,
                         )
-                    if (disambiguated != null) return disambiguated
+                    if (disambiguated != null) return disambiguated to false
                 }
                 YtLogger.w(TAG, "Artist ID lookup is ambiguous (${matches.size} exact matches)")
-                return null
+                return null to false
             }
-            return matches.firstOrNull()?.artistId
+            val singleId = matches.firstOrNull()?.artistId
+            return singleId to (singleId != null)
         } catch (e: TimeoutCancellationException) {
             YtLogger.w(TAG, "Artist ID lookup timed out")
             if (propagateFailures) throw e
@@ -932,18 +1003,20 @@ class AnimatedArtworkService internal constructor(
             YtLogger.w(TAG, "Artist ID lookup failed (${e::class.simpleName})")
             if (propagateFailures) throw e
         }
-        return null
+        return null to false
     }
 
     private suspend fun disambiguateArtistIdByCatalog(
         artistName: String,
         candidateIds: Set<Long>,
-        catalogTitles: List<String>,
+        catalogSongs: List<String>,
+        catalogAlbums: List<String>,
         country: String,
         propagateFailures: Boolean = false,
     ): Long? {
-        val targetTitles = catalogTitles.map(::normalizeTitleText).filter(String::isNotBlank).toSet()
-        if (targetTitles.isEmpty() || candidateIds.isEmpty()) return null
+        val targetSongs = catalogSongs.map(::normalizeTitleText).filter(String::isNotBlank).toSet()
+        val targetAlbums = catalogAlbums.map(::normalizeTitleText).filter(String::isNotBlank).toSet()
+        if ((targetSongs.isEmpty() && targetAlbums.isEmpty()) || candidateIds.isEmpty()) return null
         val response =
             withTimeout(8_000.milliseconds) {
                 httpClient
@@ -962,18 +1035,26 @@ class AnimatedArtworkService internal constructor(
             return null
         }
         val parsed = json.decodeFromString<AniTunesSearchResponse>(body)
-        val matchedTitlesByArtist = mutableMapOf<Long, MutableSet<String>>()
+        val matchedSongsByArtist = mutableMapOf<Long, MutableSet<String>>()
+        val matchedAlbumsByArtist = mutableMapOf<Long, MutableSet<String>>()
         for (result in parsed.results) {
             if (result.artistId !in candidateIds) continue
             val trackTitle = normalizeTitleText(result.trackName)
+            if (trackTitle in targetSongs) {
+                matchedSongsByArtist.getOrPut(result.artistId) { mutableSetOf() } += trackTitle
+            }
             val albumTitle = result.collectionName?.let(::normalizeTitleText).orEmpty()
-            val matched = matchedTitlesByArtist.getOrPut(result.artistId) { mutableSetOf() }
-            if (trackTitle in targetTitles) matched += trackTitle
-            if (albumTitle in targetTitles) matched += albumTitle
+            if (albumTitle in targetAlbums) {
+                matchedAlbumsByArtist.getOrPut(result.artistId) { mutableSetOf() } += albumTitle
+            }
         }
-        val bestCount = matchedTitlesByArtist.values.maxOfOrNull { it.size } ?: return null
+        val scores =
+            candidateIds.associateWith { id ->
+                (matchedSongsByArtist[id]?.size ?: 0) + (matchedAlbumsByArtist[id]?.size ?: 0)
+            }
+        val bestCount = scores.values.maxOrNull() ?: return null
         if (bestCount == 0) return null
-        val winners = matchedTitlesByArtist.entries.filter { it.value.size == bestCount }
+        val winners = scores.entries.filter { it.value == bestCount }
         return winners.singleOrNull()?.key
     }
 
