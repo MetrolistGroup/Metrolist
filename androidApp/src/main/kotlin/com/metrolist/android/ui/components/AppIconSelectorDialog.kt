@@ -106,6 +106,25 @@ fun AppIconSelectorDialog(
     var hasExplicitSelection by remember(currentIcon, availableIcons) {
         mutableStateOf(currentIcon in availableIcons)
     }
+    // The Palestine styles appear next to the Palestine icon once it is tapped.
+    val palestineStyles = remember(availableIcons) { availableIcons.filter { it.isPalestineVariant } }
+    val mainIcons = remember(availableIcons) { availableIcons.filterNot { it.isPalestineVariant } }
+    var palestineExpanded by remember(currentIcon, availableIcons) {
+        mutableStateOf(
+            palestineStyles.isNotEmpty() &&
+                currentIcon in availableIcons &&
+                (currentIcon == AppIcon.PALESTINE || currentIcon.isPalestineVariant),
+        )
+    }
+    val gridIcons =
+        remember(mainIcons, palestineStyles, palestineExpanded) {
+            buildList {
+                mainIcons.forEach {
+                    add(it)
+                    if (it == AppIcon.PALESTINE && palestineExpanded) addAll(palestineStyles)
+                }
+            }
+        }
     val gridState = rememberLazyGridState()
     val isAtEnd by remember {
         derivedStateOf {
@@ -198,16 +217,31 @@ fun AppIconSelectorDialog(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        items(availableIcons, key = { it.name }) { icon ->
+                        items(gridIcons, key = { it.name }) { icon ->
                             val isSelected = hasExplicitSelection && icon == selectedIcon
                             Column(
                                 modifier =
                                     Modifier
+                                        .animateItem()
                                         .clip(RoundedCornerShape(14.dp))
                                         .selectable(
                                             selected = isSelected,
                                             role = Role.RadioButton,
                                             onClick = {
+                                                palestineExpanded =
+                                                    when {
+                                                        icon == AppIcon.PALESTINE && palestineStyles.isNotEmpty() -> {
+                                                            !(palestineExpanded && selectedIcon == AppIcon.PALESTINE)
+                                                        }
+
+                                                        icon.isPalestineVariant -> {
+                                                            true
+                                                        }
+
+                                                        else -> {
+                                                            false
+                                                        }
+                                                    }
                                                 selectedIcon = icon
                                                 hasExplicitSelection = true
                                             },

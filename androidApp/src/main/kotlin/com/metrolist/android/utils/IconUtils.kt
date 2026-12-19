@@ -30,6 +30,12 @@ import com.metrolist.shared.generated.resources.app_icon_neural_aero
 import com.metrolist.shared.generated.resources.app_icon_neural_synth
 import com.metrolist.shared.generated.resources.app_icon_original
 import com.metrolist.shared.generated.resources.app_icon_palestine
+import com.metrolist.shared.generated.resources.app_icon_palestine_flag
+import com.metrolist.shared.generated.resources.app_icon_palestine_keffiyeh_classic
+import com.metrolist.shared.generated.resources.app_icon_palestine_keffiyeh_gray
+import com.metrolist.shared.generated.resources.app_icon_palestine_keffiyeh_soft
+import com.metrolist.shared.generated.resources.app_icon_palestine_plain
+import com.metrolist.shared.generated.resources.app_icon_palestine_white
 import com.metrolist.shared.generated.resources.app_icon_pink_sass
 import com.metrolist.shared.generated.resources.app_icon_plus
 import com.metrolist.shared.generated.resources.app_icon_rainbow_aurora
@@ -52,6 +58,7 @@ enum class AppIcon(
     @DrawableRes val previewBackgroundRes: Int? = null,
     val enabledByDefault: Boolean = false,
     val adaptivePreview: Boolean = false,
+    val isPalestineVariant: Boolean = false,
 ) {
     ORIGINAL(
         aliasName = "MainActivityOriginal",
@@ -66,6 +73,54 @@ enum class AppIcon(
         previewRes = R.drawable.app_icon_palestine_adaptive_foreground,
         previewBackgroundRes = R.drawable.app_icon_palestine_background,
         adaptivePreview = true,
+    ),
+    PALESTINE_KEFFIYEH_SOFT(
+        aliasName = "MainActivityPalestineKeffiyehSoft",
+        labelRes = Res.string.app_icon_palestine_keffiyeh_soft,
+        previewRes = R.drawable.app_icon_palestine_logo_foreground,
+        previewBackgroundRes = R.drawable.app_icon_palestine_keffiyeh_soft_background,
+        adaptivePreview = true,
+        isPalestineVariant = true,
+    ),
+    PALESTINE_KEFFIYEH_GRAY(
+        aliasName = "MainActivityPalestineKeffiyehGray",
+        labelRes = Res.string.app_icon_palestine_keffiyeh_gray,
+        previewRes = R.drawable.app_icon_palestine_logo_foreground,
+        previewBackgroundRes = R.drawable.app_icon_palestine_keffiyeh_gray_background,
+        adaptivePreview = true,
+        isPalestineVariant = true,
+    ),
+    PALESTINE_KEFFIYEH_CLASSIC(
+        aliasName = "MainActivityPalestineKeffiyehClassic",
+        labelRes = Res.string.app_icon_palestine_keffiyeh_classic,
+        previewRes = R.drawable.app_icon_palestine_logo_foreground,
+        previewBackgroundRes = R.drawable.app_icon_palestine_keffiyeh_classic_background,
+        adaptivePreview = true,
+        isPalestineVariant = true,
+    ),
+    PALESTINE_PLAIN(
+        aliasName = "MainActivityPalestinePlain",
+        labelRes = Res.string.app_icon_palestine_plain,
+        previewRes = R.drawable.app_icon_palestine_logo_foreground,
+        previewBackgroundRes = R.drawable.app_icon_palestine_plain_background,
+        adaptivePreview = true,
+        isPalestineVariant = true,
+    ),
+    PALESTINE_WHITE(
+        aliasName = "MainActivityPalestineWhite",
+        labelRes = Res.string.app_icon_palestine_white,
+        previewRes = R.drawable.app_icon_palestine_logo_foreground,
+        previewBackgroundRes = R.drawable.app_icon_palestine_white_background,
+        adaptivePreview = true,
+        isPalestineVariant = true,
+    ),
+    PALESTINE_FLAG(
+        aliasName = "MainActivityPalestineFlag",
+        labelRes = Res.string.app_icon_palestine_flag,
+        previewRes = R.drawable.app_icon_palestine_flag_foreground,
+        previewBackgroundRes = R.drawable.app_icon_palestine_flag_background,
+        adaptivePreview = true,
+        isPalestineVariant = true,
     ),
     PLUS(
         aliasName = "MainActivityPlus",
