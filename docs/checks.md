@@ -38,7 +38,7 @@ Other script tests run in their own jobs or not at all:
 
 The isolated Gradle tests (`test_generate_android_strings.py`, `test_dmg_packaging.py`) accept `GRADLE` to choose the Gradle command. Dispatch `verify-repository-checks.yml` to parse the Flatpak manifest and dry-run its Makefile targets.
 
-The escape check rejects Android-only `\'` and `%%`, which Compose renders literally. Weblate and catalog pruning are in [strings.md](strings.md).
+The escape check rejects Android-only `\'` and `%%`, which Compose renders literally. Crowdin and catalog pruning are in [strings.md](strings.md).
 
 ## Hooks
 

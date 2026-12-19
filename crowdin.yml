@@ -1,0 +1,47 @@
+pull_request_title: "chore(i18n): update translations from Crowdin"
+commit_message: "chore(i18n): update %language% translations from Crowdin"
+append_commit_message: false
+preserve_hierarchy: true
+
+files:
+  - source: /shared/src/commonMain/composeResources/values/strings.xml
+    translation: /shared/src/commonMain/composeResources/values-%two_letters_code%/%original_file_name%
+    type: android
+    skip_untranslated_strings: true
+    languages_mapping:
+      two_letters_code:
+        bn-IN: bn-rIN
+        ckb: ckb
+        en-CA: en-rCA
+        es-US: es-rUS
+        he: iw
+        hi-Latn: b+hi+Latn
+        id: in
+        nb: nb-rNO
+        pt-BR: pt-rBR
+        zh-CN: zh-rCN
+        zh-TW: zh-rTW
+
+  - source: /fastlane/metadata/android/en-US/*.txt
+    translation: /fastlane/metadata/android/%locale%/%original_file_name%
+    skip_untranslated_files: true
+    languages_mapping:
+      locale:
+        af: af
+        ar: ar
+        bg: bg
+        bn: bn
+        ca: ca
+        es-ES: es
+        et: et
+        fil: fil
+        id: id
+        it: it
+        lt: lt
+        pt-PT: pt
+        ro: ro
+        sk: sk
+        sl: sl
+        sq: sq
+        tr: tr
+        vi: vi
