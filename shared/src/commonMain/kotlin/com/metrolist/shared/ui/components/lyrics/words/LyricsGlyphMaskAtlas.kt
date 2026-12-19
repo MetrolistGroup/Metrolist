@@ -56,8 +56,7 @@ private val sharedGlyphMaskAtlas by lazy { GlyphMaskAtlas() }
 /** The process-wide atlas, or null where the platform keeps standalone mask bitmaps. */
 internal fun defaultGlyphMaskAtlas(): GlyphMaskAtlas? = if (glyphMaskAtlasSupported) sharedGlyphMaskAtlas else null
 
-private fun atlasMaskConfig(): ImageBitmapConfig =
-    if (isDesktop) ImageBitmapConfig.Argb8888 else ImageBitmapConfig.Alpha8
+private fun atlasMaskConfig(): ImageBitmapConfig = if (isDesktop) ImageBitmapConfig.Argb8888 else ImageBitmapConfig.Alpha8
 
 /** A mask's pixels inside an atlas page, without its gutter. */
 internal class GlyphMaskSlice(
