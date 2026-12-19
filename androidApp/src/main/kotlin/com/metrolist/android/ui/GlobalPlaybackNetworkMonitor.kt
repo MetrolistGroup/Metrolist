@@ -21,10 +21,11 @@ class GlobalPlaybackNetworkMonitor(
     private val state = DefaultPlaybackNetworkState<Network>()
     private var started = false
     private var httpProxy: String? = null
+    private var routes = emptyList<String>()
     private val callback =
         object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) {
-                if (state.network != network) httpProxy = null
+                if (state.network != network) updateLinkProperties(null)
                 state.available(network)
             }
 
@@ -47,7 +48,7 @@ class GlobalPlaybackNetworkMonitor(
                 linkProperties: LinkProperties,
             ) {
                 if (state.network == network) {
-                    httpProxy = linkProperties.httpProxy?.toString()
+                    updateLinkProperties(linkProperties)
                     publish()
                 }
             }
@@ -61,7 +62,7 @@ class GlobalPlaybackNetworkMonitor(
 
             override fun onLost(network: Network) {
                 if (state.lost(network)) {
-                    httpProxy = null
+                    updateLinkProperties(null)
                     publish()
                 }
             }
@@ -123,7 +124,7 @@ class GlobalPlaybackNetworkMonitor(
             connectivityManager.activeNetwork?.let { network ->
                 state.available(network)
                 state.blocked(network, false)
-                httpProxy = connectivityManager.getLinkProperties(network)?.httpProxy?.toString()
+                updateLinkProperties(connectivityManager.getLinkProperties(network))
                 connectivityManager.getNetworkCapabilities(network)?.let { capabilities ->
                     state.capabilities(
                         network,
@@ -135,6 +136,11 @@ class GlobalPlaybackNetworkMonitor(
             publish()
         }
 
+    private fun updateLinkProperties(properties: LinkProperties?) {
+        httpProxy = properties?.httpProxy?.toString()
+        routes = properties?.routes?.map { it.toString() }?.sorted().orEmpty()
+    }
+
     private fun publish() =
         withLiveSystem {
             val network = state.network
@@ -142,7 +148,7 @@ class GlobalPlaybackNetworkMonitor(
                 if (network == null) {
                     "offline"
                 } else {
-                    val fingerprint = "${network.networkHandle}|$httpProxy"
+                    val fingerprint = "${network.networkHandle}|$httpProxy|${routes.joinToString(",")}"
                     val digest =
                         MessageDigest
                             .getInstance("SHA-256")

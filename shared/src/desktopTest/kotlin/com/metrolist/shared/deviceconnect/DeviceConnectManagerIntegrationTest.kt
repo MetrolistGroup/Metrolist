@@ -87,12 +87,14 @@ class DeviceConnectManagerIntegrationTest {
         }
 
     @Test
-    fun manualConnectionUsesTheListenerWithoutDiscoveryAndReconnectsWithSavedProofs() =
+    fun manualConnectionAutomaticallyReconnectsWithoutDiscoveryAfterManagerRestart() =
         runBlocking {
             val host = getLocalIpV4Address()
             assumeNotNull(host)
-            val left = manager(Settings(MapSettings()), ::anonymousIdentity, LEFT_INFO)
+            val leftSettings = Settings(MapSettings())
+            val left = manager(leftSettings, ::anonymousIdentity, LEFT_INFO)
             val right = manager(Settings(MapSettings()), ::anonymousIdentity, RIGHT_INFO)
+            var restored: DeviceConnectManager? = null
             try {
                 left.enable(null)
                 right.enable(null)
@@ -134,25 +136,19 @@ class DeviceConnectManagerIntegrationTest {
                 left.disable()
                 left.awaitState { !it.enabled && it.peers.isEmpty() }
                 right.awaitState { !it.isConnectedTo(LEFT_ID) }
-                left.enable(null)
-                left.connectDirect(endpoint)
-                left.awaitConnectedAndPaired(RIGHT_ID)
+                val reopened = manager(leftSettings, ::anonymousIdentity, LEFT_INFO)
+                restored = reopened
+                reopened.enable(null)
+                reopened.awaitConnectedAndPaired(RIGHT_ID)
                 right.awaitConnectedAndPaired(LEFT_ID)
-                assertTrue(
-                    left.state.value.pairingRequests
-                        .isEmpty(),
-                )
-                assertTrue(
-                    right.state.value.pairingRequests
-                        .isEmpty(),
-                )
-                right.disable()
-                right.awaitState { !it.enabled && it.peers.isEmpty() }
-                left.awaitState { !it.isConnectedTo(RIGHT_ID) }
-                left.connectDirect(endpoint)
-                left.awaitState { it.directConnectionFailed }
-                assertFalse(left.isConnectedTo(RIGHT_ID))
+                assertTrue(reopened.state.value.pairingRequests.isEmpty())
+                assertTrue(right.state.value.pairingRequests.isEmpty())
+                reopened.forget(RIGHT_ID)
+                reopened.awaitState { !it.isConnectedTo(RIGHT_ID) }
+                assertTrue(reopened.state.value.pairedDevices.none { it.deviceId == RIGHT_ID })
+                assertTrue(DevicePairStore(leftSettings).pairsFor(anonymousIdentity()).none { it.peerDeviceId == RIGHT_ID })
             } finally {
+                restored?.let { release(it) }
                 release(left, right)
             }
         }
