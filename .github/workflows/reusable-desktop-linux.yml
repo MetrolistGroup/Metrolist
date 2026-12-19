@@ -98,6 +98,11 @@ jobs:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
         run: test -n "$SENTRY_AUTH_TOKEN" || { echo "SENTRY_AUTH_TOKEN is required when Sentry upload is enabled" >&2; exit 1; }
 
+      - name: Bundle PO token sidecar
+        uses: ./.github/actions/bundle-pot-sidecar
+        with:
+          asset: bgutil-pot-linux-${{ matrix.arch == 'arm64' && 'aarch64' || 'x86_64' }}
+
       - name: Build Linux AppImage
         shell: bash
         env:

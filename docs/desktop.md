@@ -141,7 +141,7 @@ The Arch recipe is in [`aur/`](../aur/). `make aur-install` builds from the loca
 
 Windows login uses `metro-wv2-helper`. With the .NET SDK selected by `metro-wv2-helper/global.json`, run `metro-wv2-helper/build_helper.bat`. It copies the self-contained x64 helper into desktop resources. Run `dotnet run --project metro-wv2-helper/tests/LoginCompletion.Tests.csproj` for backend checks.
 
-Sidecars under `desktopApp/src/desktopMain/resources/{linux,macos,windows}/` are gitignored. `generateSidecarChecksums` records the files present during packaging.
+Sidecars under `desktopApp/src/desktopMain/resources/{linux,macos,windows}/` are gitignored. `generateSidecarChecksums` records the files present during packaging. CI packaging jobs place the bgutil PO-token sidecar for their target there with the [`bundle-pot-sidecar`](../.github/actions/bundle-pot-sidecar/action.yml) action, which reads the release, asset path and SHA-256 from `DesktopTokenProvider` and fails when the download does not match. Builds without it, such as local ones, download the same pinned asset on first use. Windows ARM64 has no sidecar. Packages carry the sidecar notice and the GPL-3.0 text under `licenses/`.
 
 ### macOS package verification
 

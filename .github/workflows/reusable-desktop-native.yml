@@ -155,6 +155,11 @@ jobs:
           dotnet publish metro-wv2-helper/metro-wv2-helper.csproj --configuration Release --runtime win-x64 --self-contained true --output desktopApp/src/desktopMain/resources/windows -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false -p:PublishReadyToRun=true @versionArgs
           if ($LASTEXITCODE -ne 0) { throw 'Windows login helper build failed' }
 
+      - name: Bundle PO token sidecar
+        uses: ./.github/actions/bundle-pot-sidecar
+        with:
+          asset: ${{ fromJSON('{"linux-x64":"bgutil-pot-linux-x86_64","linux-arm64":"bgutil-pot-linux-aarch64","windows-x64":"bgutil-pot-windows-x86_64.exe","macos-arm64":"bgutil-pot-macos-aarch64"}')[inputs.platform] }}
+
       - name: Prepare native application inputs
         shell: bash
         env:
