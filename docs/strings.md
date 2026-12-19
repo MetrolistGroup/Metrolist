@@ -36,7 +36,7 @@ Imported catalogs retain source headers and the [attribution notice](translation
 
 ## Validation
 
-The validator uses CLDR plural categories. For LOLCAT (`values-lol`), it uses Crowdin's rule. Every plural needs both `one` and `other`. Only `one` can spell out the count instead of using its placeholder.
+The validator checks each locale's CLDR plural categories. For LOLCAT (`values-lol`), Crowdin requires both `one` and `other`. In that catalog, only `one` can spell out the count instead of using its placeholder.
 
 ```sh
 python3 scripts/check_compose_resource_escapes.py
