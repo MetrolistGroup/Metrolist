@@ -46,7 +46,10 @@ import com.sun.jna.NativeLibrary
 import com.sun.jna.Pointer
 import com.sun.jna.platform.win32.Advapi32Util
 import com.sun.jna.platform.win32.BaseTSD.LONG_PTR
+import com.sun.jna.platform.win32.Shell32
+import com.sun.jna.platform.win32.ShellAPI
 import com.sun.jna.platform.win32.WinDef
+import com.sun.jna.platform.win32.WinDef.DWORD
 import com.sun.jna.platform.win32.WinDef.HMENU
 import com.sun.jna.platform.win32.WinDef.HWND
 import com.sun.jna.platform.win32.WinDef.LPARAM
@@ -77,6 +80,8 @@ internal class ComposeWindowProcedure(
         const val WM_NCDESTROY = 0x0082
         const val WM_COMMAND = 0x0111
         const val THBN_CLICKED = 0x1800L
+        const val ABM_GETAUTOHIDEBAREX = 0x0000000B
+        val AUTO_HIDE_EDGES = intArrayOf(ShellAPI.ABE_BOTTOM, ShellAPI.ABE_TOP, ShellAPI.ABE_LEFT, ShellAPI.ABE_RIGHT)
     }
 
     private val windowPointer =
@@ -203,32 +208,53 @@ internal class ComposeWindowProcedure(
                     edgeY = user32.GetSystemMetricsForDpi(WinUser.SM_CYEDGE, dpi)
                     padding = user32.GetSystemMetricsForDpi(WinUser.SM_CXPADDEDBORDER, dpi)
                     isMaximized = user32.isWindowInMaximized(hWnd)
+                    var leftInset = if (isMaximized) frameX + padding else edgeX
+                    var rightInset = if (isMaximized) frameX + padding else edgeX
+                    var topInset = if (isMaximized) frameY + padding else edgeY
+                    var bottomInset = if (isMaximized) frameY + padding else edgeY
+                    if (isMaximized && lParam.toLong() != 0L) {
+                        val clientRect = Pointer(lParam.toLong())
+                        val proposedRect =
+                            WinDef.RECT().apply {
+                                left = clientRect.getInt(0)
+                                top = clientRect.getInt(4)
+                                right = clientRect.getInt(8)
+                                bottom = clientRect.getInt(12)
+                            }
+                        val autoHideEdge = findAutoHideTaskbarEdge(user32, proposedRect)
+                        if (autoHideEdge != null) {
+                            val (edge, monitorRect) = autoHideEdge
+                            // Leave a 1px inset on the auto-hide taskbar edge so Windows doesn't treat the maximized
+                            // custom-chrome window as fullscreen and block the taskbar from appearing.
+                            when (edge) {
+                                ShellAPI.ABE_LEFT -> {
+                                    clientRect.setInt(0, maxOf(clientRect.getInt(0), monitorRect.left + 1))
+                                    leftInset = 0
+                                }
+
+                                ShellAPI.ABE_TOP -> {
+                                    clientRect.setInt(4, maxOf(clientRect.getInt(4), monitorRect.top + 1))
+                                    topInset = 0
+                                }
+
+                                ShellAPI.ABE_RIGHT -> {
+                                    clientRect.setInt(8, minOf(clientRect.getInt(8), monitorRect.right - 1))
+                                    rightInset = 0
+                                }
+
+                                ShellAPI.ABE_BOTTOM -> {
+                                    clientRect.setInt(12, minOf(clientRect.getInt(12), monitorRect.bottom - 1))
+                                    bottomInset = 0
+                                }
+                            }
+                        }
+                    }
                     onWindowInsetUpdate(
                         WindowInsets(
-                            left =
-                                if (isMaximized) {
-                                    frameX + padding
-                                } else {
-                                    edgeX
-                                },
-                            right =
-                                if (isMaximized) {
-                                    frameX + padding
-                                } else {
-                                    edgeX
-                                },
-                            top =
-                                if (isMaximized) {
-                                    frameY + padding
-                                } else {
-                                    edgeY
-                                },
-                            bottom =
-                                if (isMaximized) {
-                                    frameY + padding
-                                } else {
-                                    edgeY
-                                },
+                            left = leftInset,
+                            right = rightInset,
+                            top = topInset,
+                            bottom = bottomInset,
                         ),
                     )
                     LRESULT(0)
@@ -332,6 +358,39 @@ internal class ComposeWindowProcedure(
                 User32Extend.instance?.CallWindowProc(defaultWindowProcedure, hWnd, uMsg, wParam, lParam) ?: LRESULT(0)
             }
         }
+    }
+
+    private fun findAutoHideTaskbarEdge(
+        user32: User32Extend,
+        proposedRect: WinDef.RECT,
+    ): Pair<Int, WinDef.RECT>? {
+        val monitor = user32.MonitorFromRect(proposedRect, WinUser.MONITOR_DEFAULTTONEAREST) ?: return null
+        val monitorInfo = WinUser.MONITORINFO().apply { cbSize = size() }
+        if (!user32.GetMonitorInfo(monitor, monitorInfo).booleanValue()) return null
+        val monitorRect = monitorInfo.rcMonitor
+        val workRect = monitorInfo.rcWork
+        val appBarData =
+            ShellAPI.APPBARDATA().apply {
+                cbSize = DWORD(size().toLong())
+                rc = monitorRect
+            }
+        val message = DWORD(ABM_GETAUTOHIDEBAREX.toLong())
+        for (edge in AUTO_HIDE_EDGES) {
+            val edgeTouchesMonitor =
+                when (edge) {
+                    ShellAPI.ABE_LEFT -> workRect.left == monitorRect.left
+                    ShellAPI.ABE_TOP -> workRect.top == monitorRect.top
+                    ShellAPI.ABE_RIGHT -> workRect.right == monitorRect.right
+                    ShellAPI.ABE_BOTTOM -> workRect.bottom == monitorRect.bottom
+                    else -> false
+                }
+            if (!edgeTouchesMonitor) continue
+            appBarData.uEdge = UINT(edge.toLong())
+            if (Shell32.INSTANCE.SHAppBarMessage(message, appBarData).toLong() != 0L) {
+                return edge to monitorRect
+            }
+        }
+        return null
     }
 
     // Refresh hit-test geometry when the window moves to another monitor.
