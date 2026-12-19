@@ -25,17 +25,13 @@ actual fun Image.toImageBitmap(): ImageBitmap {
     }
 }
 
-// HWUI pins and unpins every draw of a mutable bitmap each frame, so a mutable mask rebuilds its GPU texture
-// per frame. An immutable copy in the same config keeps one texture. The mutable source is only ever owned by
-// the caller, so it is released once the copy exists. If the copy is unavailable the mutable bitmap still draws
-// identically, just without the saving.
+// Previously recorded frames may still reference the mutable source. Let Android release it.
 internal actual fun ImageBitmap.finalizeMaskPixels(): ImageBitmap {
     val source = asAndroidBitmap()
     if (!source.isMutable || source.isRecycled) return this
     val config = source.config ?: return this
     val immutable = source.copy(config, false)
     if (immutable == null || immutable === source || immutable.isMutable) return this
-    source.recycle()
     return immutable.asImageBitmap()
 }
 
