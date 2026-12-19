@@ -286,6 +286,14 @@ fun AboutScreen(
             BiasSection(colorScheme = colorScheme)
 
             Text(
+                text = "Berbasis Metrolist oleh Mo Agamy dan kontributor",
+                style = MaterialTheme.typography.bodySmall,
+                textAlign = TextAlign.Center,
+                color = colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            Text(
                 text = text.licenseDescription,
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
@@ -484,7 +492,9 @@ private fun ContributorAvatar(
         color = colorScheme.surfaceContainerHighest,
         tonalElevation = 4.dp,
     ) {
-        if (contributor.avatarRes != null) {
+        if (contributor.showInitials) {
+            AboutInitials(contributor.name, Modifier.fillMaxSize(), colorScheme)
+        } else if (contributor.avatarRes != null) {
             Image(
                 painter = painterResource(contributor.avatarRes),
                 contentDescription = null,

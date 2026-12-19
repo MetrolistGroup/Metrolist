@@ -1054,7 +1054,7 @@ object AppUpdateManager {
     }
 }
 
-private const val CHECK_INTERVAL_MILLIS = 60 * 60 * 1_000L
+private const val CHECK_INTERVAL_MILLIS = 5 * 60 * 1_000L
 private const val CACHE_SOURCE = "github-releases-donnify-v1"
 private val PREFERRED_APK_NAMES =
     listOf(

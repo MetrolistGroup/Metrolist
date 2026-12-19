@@ -10,6 +10,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           submodules: recursive
+          fetch-depth: 0
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with:
           distribution: temurin
@@ -42,8 +43,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp "$(ls androidApp/build/outputs/apk/standard/benchmark/*.apk | head -1)" Donnify.apk
+          PREV=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1 --json tagName -q '.[0].tagName')
+          if [ -n "$PREV" ] && git rev-parse -q --verify "refs/tags/$PREV" >/dev/null; then
+            git log "$PREV..HEAD" --no-merges --pretty='- %s' | head -30 > notes.md
+          fi
+          [ -s notes.md ] || echo "- Perbaikan dan peningkatan kecil" > notes.md
           gh release create "v$GITHUB_RUN_NUMBER.0.0" Donnify.apk \
             --repo "$GITHUB_REPOSITORY" \
             --title "Donnify #$GITHUB_RUN_NUMBER" \
-            --notes "Build otomatis Donnify" \
+            --notes-file notes.md \
             --latest

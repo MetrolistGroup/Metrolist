@@ -7,6 +7,7 @@
 
 package com.metrolist.shared.ui.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -141,11 +142,12 @@ data class AboutContributor(
     val customAvatarUrl: String? = null,
     val favoriteSongVideoId: String? = null,
     val avatarRes: DrawableResource? = null,
+    val showInitials: Boolean = false,
     val extraLinkUrl: String? = null,
     val extraLinkLabel: String? = null,
 ) {
     val avatarUrl: String =
-        customAvatarUrl
+        if (showInitials) "" else customAvatarUrl
             ?: githubHandle?.let { "https://github.com/$it.png" }
             ?: if (avatarRes != null) "" else error("Contributor $name needs a GitHub handle, customAvatarUrl or avatarRes")
     val githubUrl: String? = githubHandle?.let { "https://github.com/$it" }
@@ -158,7 +160,7 @@ object AboutContributors {
             role = AboutContributorRole.CREATOR,
             githubHandle = DONNIFY_GITHUB_HANDLE,
             avatarShape = AboutAvatarShape.COOKIE_9_SIDED,
-            avatarRes = Res.drawable.about_dony,
+            showInitials = true,
         )
 
     val mahira: AboutContributor =
@@ -166,7 +168,7 @@ object AboutContributors {
             name = "Mahira",
             role = AboutContributorRole.IDEA_CONCEPT,
             avatarShape = AboutAvatarShape.COOKIE_6_SIDED,
-            avatarRes = Res.drawable.about_mahira,
+            showInitials = true,
         )
 
     val claude: AboutContributor =
@@ -270,7 +272,7 @@ const val DONNIFY_DISCORD_USERNAME = "dontdonkenow"
 
 // Isi dengan Discord User ID kamu (angka) supaya tombol Discord langsung buka profil.
 // Kalau kosong, tombol Discord menyalin username ke clipboard.
-const val DONNIFY_DISCORD_USER_ID = ""
+const val DONNIFY_DISCORD_USER_ID = "804693731403497492"
 
 // Isi dengan link share percakapan Claude (claude.ai/share/...). Kalau kosong, buka claude.ai.
 const val CLAUDE_CHAT_URL = ""
@@ -420,7 +422,9 @@ fun AuthorInfoSheet(
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     val avatarShape = contributorShape(contributor)
-                    if (contributor.avatarRes != null) {
+                    if (contributor.showInitials) {
+                        AboutInitials(contributor.name, Modifier.size(72.dp).clip(avatarShape), colorScheme)
+                    } else if (contributor.avatarRes != null) {
                         Image(
                             painter = painterResource(contributor.avatarRes),
                             contentDescription = contributor.name,
@@ -659,5 +663,24 @@ internal fun BiasSection(colorScheme: ColorScheme) {
                 }
             }
         }
+    }
+}
+
+@Composable
+internal fun AboutInitials(
+    name: String,
+    modifier: Modifier,
+    colorScheme: ColorScheme,
+) {
+    androidx.compose.foundation.layout.Box(
+        modifier = modifier.background(colorScheme.primaryContainer),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = name.take(1).uppercase(),
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold,
+            color = colorScheme.onPrimaryContainer,
+        )
     }
 }
