@@ -1846,8 +1846,10 @@ class MusicPlayer(
     /** Lets the prepared next song take over the output once the queue can promote it at the current song's end. */
     fun allowContinuousTransition(token: PlaybackPreloadToken): Boolean =
         synchronized(playerLock) {
-            if (!isPreloadedNextActive(token) || nextPlayerFailed || isCrossfading) return false
+            val next = nextPlayer
+            if (next == null || !isPreloadedNextActive(token) || nextPlayerFailed || isCrossfading) return false
             nextContinuous = true
+            next.setOutputAdoptionAllowed(true)
             true
         }
 
@@ -2079,6 +2081,8 @@ class MusicPlayer(
                 player
             }
         if (cancelledPlayer != null) {
+            // An output-handoff already holding the successor finishes or fails before the close begins.
+            cancelledPlayer.setOutputAdoptionAllowed(false)
             cancelledReporter?.let {
                 it.onPlaybackStopped(cancelledPlaybackInstanceId, cancelledPlayer.getCurrentPosition())
                 retirePlaybackReporter(it)

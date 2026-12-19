@@ -5113,6 +5113,7 @@ object PlayerState {
         if (userAction) _explicitPlaybackGeneration.updateAndGet { it + 1 }
         val dur = playbackDuration.value
         val targetMs = if (dur > 0) positionMs.coerceIn(0, dur) else positionMs.coerceAtLeast(0)
+        if (!castManager.state.value.isConnected && player.nextOwnsOutput) return
         ListenTogetherState.listenTogetherManager.sendSeek(targetMs)
         seekToPositionInternal(targetMs)
     }
@@ -5166,6 +5167,7 @@ object PlayerState {
             scope.launch { seekCastTo(targetMs) }
             return
         }
+        if (player.nextOwnsOutput) return
         cancelCrossfadeForManualAction()
         invalidatePersistedRestore()
         val dur = player.duration.value

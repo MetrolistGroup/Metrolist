@@ -81,6 +81,9 @@ class AudioPlayer(
     internal var adoptedOutput = false
         private set
 
+    // Set by the owner while the queue can promote this player; checked again when it adopts an output.
+    private var outputAdoptionAllowed = false
+
     private var startPending = false
     private var startGeneration = 0L
     private var pendingRendererPositionMs: Long? = null
@@ -511,9 +514,17 @@ class AudioPlayer(
         return false
     }
 
+    /**
+     * Allows or revokes adopting a finishing player's output. Revoking takes seekLock, so once it returns an adoption
+     * has either finished or can no longer happen.
+     */
+    internal fun setOutputAdoptionAllowed(allowed: Boolean) {
+        synchronized(seekLock) { outputAdoptionAllowed = allowed }
+    }
+
     private fun canAdoptOutput(output: AudioRenderer): Boolean {
         val d = decoder ?: return false
-        return !closeStarted.get() && !hasFailed && !isRunning && !startPending && !isSeeking &&
+        return outputAdoptionAllowed && !closeStarted.get() && !hasFailed && !isRunning && !startPending && !isSeeking &&
             decodeThread?.isAlive != true && renderThread?.isAlive != true && d.outputFormat == output.outputFormat
     }
 
