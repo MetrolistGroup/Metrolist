@@ -57,7 +57,8 @@ fun DesktopWindowScope.WindowDragHandle(
             content()
             return
         }
-    if (!OsUtil.isLinux) {
+    // macOS uses the pointer-based move below so canStartDrag can leave miniplayer lyric drags to the list.
+    if (!OsUtil.isLinux && !OsUtil.isMac) {
         val awtScope =
             remember(window) {
                 object : WindowScope {
@@ -78,7 +79,7 @@ fun DesktopWindowScope.WindowDragHandle(
                         val down = awaitFirstDown(requireUnconsumed = true, pass = PointerEventPass.Final)
                         if (!currentEvent.buttons.isPrimaryPressed || !currentCanStartDrag(down.position)) continue
                         // A failed native move falls back to moving the window from AWT.
-                        if (runCatching { LinuxWindowMove.start(window) }.getOrDefault(false)) {
+                        if (OsUtil.isLinux && runCatching { LinuxWindowMove.start(window) }.getOrDefault(false)) {
                             down.consume()
                             continue
                         }
