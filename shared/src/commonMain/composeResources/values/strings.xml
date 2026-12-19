@@ -2881,6 +2881,18 @@
     <string name="theme_mode_dark">Dark</string>
     <!-- Translators: Option or section label for mode light in the Appearance settings. -->
     <string name="theme_mode_light">Light</string>
+    <!-- Translators: Setting title for seasonal decorations in Appearance settings. -->
+    <string name="seasonal_theme">Seasonal decorations</string>
+    <!-- Translators: Description for seasonal decorations in Appearance settings. -->
+    <string name="seasonal_theme_description">Adds seasonal effects on top of your current theme</string>
+    <!-- Translators: Content description for the info button next to seasonal decorations in Appearance settings. -->
+    <string name="seasonal_theme_info_content_description">Seasonal decorations info</string>
+    <!-- Translators: Info dialog message explaining that seasonal decorations are limited-time and auto-hide after each season ends. -->
+    <string name="seasonal_theme_info_message">Seasonal decorations are limited-time additions and automatically hide after each season ends.</string>
+    <!-- Translators: Option for no seasonal theme addition in Appearance settings. -->
+    <string name="seasonal_theme_none">None</string>
+    <!-- Translators: Option for Winter theme addition in Appearance settings. -->
+    <string name="seasonal_theme_winter">Winter</string>
     <!-- Translators: Message explaining tv sign in warning in the sign-in flow. -->
     <string name="tv_sign_in_warning">Google sign-in pages may be difficult to use with a remote. Connect a keyboard or mouse if D-pad navigation does not reach a field.</string>
     <!-- Translators: Error message about unable to load podcast in the podcast screen. -->

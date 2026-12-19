@@ -31,6 +31,7 @@ import com.materialkolor.dynamiccolor.ColorSpec
 import com.materialkolor.hct.Hct
 import com.materialkolor.material3.dynamicColorScheme
 import com.materialkolor.score.Score
+import com.metrolist.shared.settings.SeasonalTheme
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.ThemePaletteStyle
 import com.metrolist.shared.ui.haptics.MetrolistHapticsProvider
@@ -39,10 +40,26 @@ import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.utils.artworkColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.Month
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Clock
 
 val DefaultThemeColor = Color(0xFF6750A4)
 
 val LocalPlayerDarkThemeColorScheme = staticCompositionLocalOf<ColorScheme?> { null }
+val LocalSeasonalTheme = staticCompositionLocalOf { SeasonalTheme.NONE }
+
+fun resolveActiveSeasonalTheme(theme: SeasonalTheme): SeasonalTheme {
+    if (theme != SeasonalTheme.WINTER) return theme
+    val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+    val inWinter =
+        today.month == Month.DECEMBER ||
+            today.month == Month.JANUARY ||
+            today.month == Month.FEBRUARY ||
+            (today.month == Month.MARCH && today.day <= 15)
+    return if (inWinter) SeasonalTheme.WINTER else SeasonalTheme.NONE
+}
 
 // Official material-color-utilities Score fallback (Google Blue), used when the artwork has no usable colour.
 val ArtworkFallbackSeedColor = Color(0xFF4285F4)
@@ -110,7 +127,10 @@ fun MetrolistTheme(
     val motionScheme = remember { MotionScheme.expressive() }
     val animatedColorScheme = animateColorScheme(colorScheme, motionScheme)
 
-    CompositionLocalProvider(LocalPlayerDarkThemeColorScheme provides darkPlayerColorScheme) {
+    CompositionLocalProvider(
+        LocalPlayerDarkThemeColorScheme provides darkPlayerColorScheme,
+        LocalSeasonalTheme provides resolveActiveSeasonalTheme(Settings.shared.seasonalTheme),
+    ) {
         IosAppearanceProvider {
             MaterialExpressiveTheme(
                 colorScheme = animatedColorScheme,

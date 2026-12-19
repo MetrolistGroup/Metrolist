@@ -109,6 +109,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
+import com.metrolist.shared.settings.SeasonalTheme
+import com.metrolist.shared.ui.theme.LocalSeasonalTheme
+import com.metrolist.shared.ui.theme.seasonal.SnowfallOverlay
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -1845,6 +1849,21 @@ fun MetrolistApp(
                             }
                         }
 
+                        SnowfallOverlay(
+                            visible =
+                                LocalSeasonalTheme.current == SeasonalTheme.WINTER &&
+                                    currentRoute == Screen.Home &&
+                                    playerBottomSheetState.isCollapsed &&
+                                    !immersiveContent.value,
+                            isDark = MaterialTheme.colorScheme.surface.luminance() < 0.5f,
+                            modifier = Modifier.zIndex(if (playerBottomSheetState.isCollapsed) 2f else 0f),
+                            pileTopInsetFromBottom =
+                                if (navigationConsumesSpace && shouldShowNavigationBar) {
+                                    if (shouldRenderMiniPlayer) miniPlayerCollapsedBound else navigationBottomInset
+                                } else {
+                                    null
+                                },
+                        )
                         BottomSheet(
                             state = playerBottomSheetState,
                             modifier =

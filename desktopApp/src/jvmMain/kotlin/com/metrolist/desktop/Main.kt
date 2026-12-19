@@ -85,6 +85,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.rememberWindowState
+import androidx.compose.ui.zIndex
 import coil3.compose.setSingletonImageLoaderFactory
 import com.materialkolor.ktx.isLight
 import com.materialkolor.utils.ColorUtils
@@ -216,6 +217,7 @@ import com.metrolist.shared.scrobble.ScrobbleSessions
 import com.metrolist.shared.settings.AppLayout
 import com.metrolist.shared.settings.LibraryFilterType
 import com.metrolist.shared.settings.PlayerBackgroundStyle
+import com.metrolist.shared.settings.SeasonalTheme
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.awaitDesktopCredentialChanges
 import com.metrolist.shared.settings.defaultOpenTabRoot
@@ -253,6 +255,8 @@ import com.metrolist.shared.ui.navigation.rememberNavigationState
 import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.screens.SupportPrompt
 import com.metrolist.shared.ui.settings.SettingsPageId
+import com.metrolist.shared.ui.theme.LocalSeasonalTheme
+import com.metrolist.shared.ui.theme.seasonal.SnowfallOverlay
 import com.metrolist.shared.ui.utils.LocalMouseScrollFactors
 import com.metrolist.shared.ui.utils.LocalSmoothWheelStep
 import com.metrolist.shared.ui.utils.desktopMouseScrollFactors
@@ -680,17 +684,39 @@ private fun DesktopWindowScope.AppContent(
                                     ),
                         ) {
                             DesktopContentVisibility(obscured = playerObscuresContent || settingsObscuresContent) {
+                                var bottomPlayerHeight by remember { mutableStateOf(0.dp) }
                                 key(UiState.appRefreshKey) {
                                     when (Settings.shared.appLayout) {
                                         AppLayout.COMFORTABLE,
                                         AppLayout.EXPRESS,
-                                        -> ExpressLayout(onMaximized, toggleWindowFullscreen) { rootFocusRequester.requestFocus() }
+                                        ->
+                                            ExpressLayout(
+                                                onMaximized = onMaximized,
+                                                toggleWindowFullscreen = toggleWindowFullscreen,
+                                                onBottomPlayerHeightChanged = { bottomPlayerHeight = it },
+                                            ) { rootFocusRequester.requestFocus() }
 
                                         AppLayout.DYNAMIC,
                                         AppLayout.FOCUSED,
                                         -> FocusedLayout(onMaximized, toggleWindowFullscreen) { rootFocusRequester.requestFocus() }
                                     }
                                 }
+                                SnowfallOverlay(
+                                    visible = LocalSeasonalTheme.current == SeasonalTheme.WINTER,
+                                    isDark = colorScheme.surface.luminance() < 0.5f,
+                                    modifier = Modifier.zIndex(2f),
+                                    pileTopInsetFromBottom =
+                                        if (
+                                            Settings.shared.appLayout in setOf(AppLayout.COMFORTABLE, AppLayout.EXPRESS) &&
+                                            PlayerState.currentTrack != null &&
+                                            !PlayerState.isExpanded &&
+                                            bottomPlayerHeight > 0.dp
+                                        ) {
+                                            bottomPlayerHeight
+                                        } else {
+                                            null
+                                        },
+                                )
                             }
                         }
                     }
