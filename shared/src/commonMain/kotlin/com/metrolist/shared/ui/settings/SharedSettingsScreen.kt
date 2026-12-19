@@ -48,6 +48,7 @@ import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import com.metrolist.shared.ui.components.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -57,6 +58,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -1191,6 +1193,7 @@ private fun SettingsItemRow(
     val interactive = item.enabled && item.control != SettingsControl.CUSTOM
     var choiceMenuExpanded by remember(item.id) { mutableStateOf(false) }
     var choiceMenuOffset by remember(item.id) { mutableStateOf(IntOffset.Zero) }
+    var infoDialogVisible by remember(item.id) { mutableStateOf(false) }
     Box(modifier = Modifier.fillMaxWidth().trackPressPosition { choiceMenuOffset = it.round() }) {
         Row(
             modifier =
@@ -1242,8 +1245,21 @@ private fun SettingsItemRow(
                             } else {
                                 titleColor.copy(alpha = 0.38f)
                             },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f, fill = item.infoMessage == null),
                     )
+                    if (item.infoMessage != null) {
+                        IconButton(
+                            onClick = { infoDialogVisible = true },
+                            modifier = Modifier.padding(start = 4.dp).size(28.dp),
+                        ) {
+                            Icon(
+                                imageVector = MetrolistIcons.Outlined.Info,
+                                contentDescription = item.infoContentDescription,
+                                tint = descriptionColor.copy(alpha = if (item.enabled) 1f else 0.38f),
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                    }
                 }
                 (item.annotatedDescription ?: item.description?.let(::AnnotatedString))?.let {
                     Text(
@@ -1332,6 +1348,19 @@ private fun SettingsItemRow(
                 onOptionSelected = { choice ->
                     item.onChoiceSelected?.invoke(choice.id)
                     onSettingValueChanged()
+                },
+            )
+        }
+        val infoMessage = item.infoMessage
+        if (infoDialogVisible && infoMessage != null) {
+            AlertDialog(
+                onDismissRequest = { infoDialogVisible = false },
+                title = { Text(item.title) },
+                text = { Text(infoMessage) },
+                confirmButton = {
+                    TextButton(onClick = { infoDialogVisible = false }) {
+                        Text(stringResource(Res.string.ok))
+                    }
                 },
             )
         }

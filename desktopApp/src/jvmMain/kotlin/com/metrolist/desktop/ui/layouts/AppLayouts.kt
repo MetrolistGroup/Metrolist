@@ -56,6 +56,7 @@ import androidx.compose.material3.WideNavigationRailDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -68,6 +69,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
@@ -347,6 +349,7 @@ private fun DesktopNavigationScaffold(
 fun DesktopWindowScope.ExpressLayout(
     onMaximized: () -> Unit,
     toggleWindowFullscreen: () -> Unit,
+    onBottomPlayerHeightChanged: (Dp) -> Unit = {},
     requestBackgroundFocus: () -> Unit,
 ) {
     AdaptiveDesktopLayout(
@@ -354,6 +357,7 @@ fun DesktopWindowScope.ExpressLayout(
         toggleWindowFullscreen = toggleWindowFullscreen,
         requestBackgroundFocus = requestBackgroundFocus,
         playerInTopBar = false,
+        onBottomPlayerHeightChanged = onBottomPlayerHeightChanged,
     )
 }
 
@@ -377,6 +381,7 @@ private fun DesktopWindowScope.AdaptiveDesktopLayout(
     toggleWindowFullscreen: () -> Unit,
     requestBackgroundFocus: () -> Unit,
     playerInTopBar: Boolean,
+    onBottomPlayerHeightChanged: (Dp) -> Unit = {},
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val visibleItems by LayoutUtils.rememberVisibleNavItems()
@@ -469,9 +474,20 @@ private fun DesktopWindowScope.AdaptiveDesktopLayout(
         }
 
         if (!playerInTopBar && PlayerState.currentTrack != null) {
+            val density = LocalDensity.current
             DesktopPlayerVisibility(visible = !PlayerState.isExpanded) {
-                PlayerControlColors {
-                    StandardBottomPlayer(MaterialTheme.colorScheme, toggleWindowFullscreen)
+                DisposableEffect(Unit) {
+                    onDispose { onBottomPlayerHeightChanged(0.dp) }
+                }
+                Box(
+                    modifier =
+                        Modifier.onSizeChanged { size ->
+                            onBottomPlayerHeightChanged(with(density) { size.height.toDp() })
+                        },
+                ) {
+                    PlayerControlColors {
+                        StandardBottomPlayer(MaterialTheme.colorScheme, toggleWindowFullscreen)
+                    }
                 }
             }
         }

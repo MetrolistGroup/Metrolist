@@ -28,6 +28,7 @@ import com.metrolist.shared.settings.MusicVideoQuality
 import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.PlayerThumbnailStyle
 import com.metrolist.shared.settings.PlayerType
+import com.metrolist.shared.settings.SeasonalTheme
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.SliderStyle
 import com.metrolist.shared.settings.ThemeMode
@@ -97,6 +98,26 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 selectedChoiceId = selectedThemeMode.name,
             ) { id ->
                 settings.themeMode = ThemeMode.valueOf(id)
+            }
+            if (host.platform == SettingsPlatform.ANDROID || host.platform == SettingsPlatform.DESKTOP) {
+                val seasonalChoices =
+                    listOf(
+                        SettingsChoice(SeasonalTheme.NONE.name, stringResource(Res.string.seasonal_theme_none)),
+                        SettingsChoice(SeasonalTheme.WINTER.name, stringResource(Res.string.seasonal_theme_winter)),
+                    )
+                val selectedSeasonal = settings.seasonalTheme
+                choice(
+                    id = "seasonalTheme",
+                    title = stringResource(Res.string.seasonal_theme),
+                    description = stringResource(Res.string.seasonal_theme_description),
+                    valueLabel = seasonalChoices.first { it.id == selectedSeasonal.name }.label,
+                    choices = seasonalChoices,
+                    selectedChoiceId = selectedSeasonal.name,
+                    infoMessage = stringResource(Res.string.seasonal_theme_info_message),
+                    infoContentDescription = stringResource(Res.string.seasonal_theme_info_content_description),
+                ) { id ->
+                    settings.seasonalTheme = SeasonalTheme.valueOf(id)
+                }
             }
             val appIconChoices = host.hostChoices[SettingsHostChoice.APP_ICON].orEmpty()
             if (appIconChoices.isNotEmpty()) {

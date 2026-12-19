@@ -15,6 +15,7 @@ import com.metrolist.shared.constants.EnableLandscapeScalingKey
 import com.metrolist.shared.constants.ForceBottomNavBarKey
 import com.metrolist.shared.constants.LoudnessLevelKey
 import com.metrolist.shared.constants.ResumeOnOpenModeKey
+import com.metrolist.shared.constants.SeasonalThemeKey
 import com.metrolist.shared.constants.YouTubeCanvasQualityKey
 import com.metrolist.shared.model.CollectionSort
 import com.metrolist.shared.model.PlaylistSongSort
@@ -159,6 +160,7 @@ private val enumTypes =
     mapOf(
         LoudnessLevelKey to LoudnessLevel.entries.map { it.name },
         "themeMode" to ThemeMode.entries.map { it.name },
+        SeasonalThemeKey to SeasonalTheme.entries.map { it.name },
         "appLayout" to AppLayout.entries.map { it.name },
         "sliderStyle" to SliderStyle.entries.map { it.name },
         "playerThumbnailStyle" to PlayerThumbnailStyle.entries.map { it.name },

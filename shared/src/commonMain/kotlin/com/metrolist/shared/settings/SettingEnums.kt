@@ -14,6 +14,11 @@ enum class ThemeMode {
     PURE_BLACK,
 }
 
+enum class SeasonalTheme {
+    NONE,
+    WINTER,
+}
+
 enum class ResumeOnOpenMode {
     NOTHING,
     CONTINUE,
