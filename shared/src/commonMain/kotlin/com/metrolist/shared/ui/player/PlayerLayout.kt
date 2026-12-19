@@ -3022,6 +3022,7 @@ fun LandscapeLyricsFullscreenShell(
     val accessibilityManager = LocalAccessibilityManager.current
     var showSecondaryButtons by rememberSaveable { mutableStateOf(true) }
     var interactionNonce by remember { mutableIntStateOf(0) }
+    var pointerDown by remember { mutableStateOf(false) }
     LaunchedEffect(externalInteractionNonce) {
         if (externalInteractionNonce > 0) {
             showSecondaryButtons = true
@@ -3031,11 +3032,20 @@ fun LandscapeLyricsFullscreenShell(
     LaunchedEffect(showSecondaryButtons) {
         onSecondaryButtonsVisibleChanged(showSecondaryButtons)
     }
-    LaunchedEffect(showSecondaryButtons, interactionNonce, showLyricsOffsetEditor, keepControlsVisible, autoHideDelayMs, disableAutoHide) {
+    LaunchedEffect(
+        showSecondaryButtons,
+        interactionNonce,
+        pointerDown,
+        showLyricsOffsetEditor,
+        keepControlsVisible,
+        autoHideDelayMs,
+        disableAutoHide,
+    ) {
         if (keepControlsVisible || disableAutoHide) {
             showSecondaryButtons = true
             return@LaunchedEffect
         }
+        if (pointerDown) return@LaunchedEffect
         if (showSecondaryButtons && !showLyricsOffsetEditor) {
             val timeoutMs =
                 accessibilityManager?.calculateRecommendedTimeoutMillis(
@@ -3232,7 +3242,22 @@ fun LandscapeLyricsFullscreenShell(
                 .using(SizeTransform(clip = false))
         },
         label = "landscapeLyricsFlip",
-        modifier = modifier.fillMaxSize(),
+        modifier =
+            modifier
+                .fillMaxSize()
+                .pointerInput(Unit) {
+                    try {
+                        awaitPointerEventScope {
+                            while (true) {
+                                val event = awaitPointerEvent(PointerEventPass.Initial)
+                                if (event.type == PointerEventType.Press && showSecondaryButtons) interactionNonce++
+                                pointerDown = event.changes.any { it.pressed }
+                            }
+                        }
+                    } finally {
+                        pointerDown = false
+                    }
+                },
     ) { showLyricsOnLeft ->
         val lyricsDragModifier =
             Modifier.pointerInput(showLyricsOnLeft, swipeThresholdPx) {
