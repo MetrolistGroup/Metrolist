@@ -13,7 +13,6 @@ import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.BrowseItem
 import com.metrolist.shared.model.EpisodeItem
-import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_OMV
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
@@ -207,20 +206,21 @@ internal object YouTubeItemParser {
             )
         } else {
             val isExplicit = flags.explicit
+            val songDuration = duration ?: metadata.duration
             SongItem(
                 videoId,
                 title,
                 thumbnail,
                 artists,
                 album = metadata.album,
-                duration = duration ?: metadata.duration,
+                duration = songDuration,
                 isExplicit = isExplicit,
                 playlistSetVideoId = playlistSetVideoId,
                 explicitness = isExplicit,
-                musicVideoType = item.musicVideoType() ?: title.inferredMusicVideoType(item.hasVideoThumbnail()),
+                musicVideoType = resolveParsedMusicVideoType(primaryRenderer = item, title = title, duration = songDuration),
                 playCountText = metadata.playCountText,
                 isNew = flags.newRelease,
-                isUnavailable = isUnavailable(item, title, duration ?: metadata.duration),
+                isUnavailable = isUnavailable(item, title, songDuration),
             )
         }
     }
@@ -429,7 +429,7 @@ internal object YouTubeItemParser {
             isExplicit = isExplicit,
             playlistSetVideoId = playlistSetVideoId,
             explicitness = isExplicit,
-            musicVideoType = renderer.musicVideoType() ?: title.inferredMusicVideoType(renderer.hasVideoThumbnail()),
+            musicVideoType = resolveParsedMusicVideoType(primaryRenderer = renderer, title = title, duration = duration),
             playCountText = playCountText,
             isNew = flags.newRelease,
             isUnavailable = isUnavailable(renderer, title, duration),

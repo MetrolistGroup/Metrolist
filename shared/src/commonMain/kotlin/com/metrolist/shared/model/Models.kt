@@ -498,8 +498,7 @@ val SongItem.canSwitchToMusicVideo: Boolean
 val SongItem.canSwitchToAudioTrack: Boolean
     get() =
         isVideoSong &&
-            !isUploaded &&
-            !isUploadedType(musicVideoType) &&
+            !isLive &&
             !isLocal &&
             !id.startsWith("local_") &&
             !isPodcast
