@@ -30,7 +30,7 @@
     <!-- Home -->
     <!-- Translators: Home-screen destination that opens listening history. -->
     <string name="history">Riwayat mendengarkan</string>
-    <string name="recently_played">Recently played</string>
+    <string name="recently_played">Baru baru ini diputar</string>
     <!-- Translators: Label for mood and genres in the Home and browse screens. -->
     <string name="mood_and_genres">Mood dan genre</string>
     <!-- Translators: Label for footer greeting in the Home. -->
@@ -67,7 +67,7 @@
     <!-- Translators: Song menu action in the listening history that edits the title, artists or album saved for one play. -->
     <string name="edit_history_entry">Edit history entry</string>
     <!-- Translators: Song menu action in the listening history that deletes one play from the history. -->
-    <string name="remove_from_history">Remove from history</string>
+    <string name="remove_from_history">Hapus dari riwayat</string>
     <!-- Translators: Label for most viewed videos in the Home and browse screens. -->
     <string name="most_viewed_videos">Video musik paling ditonton</string>
     <!-- Search -->
