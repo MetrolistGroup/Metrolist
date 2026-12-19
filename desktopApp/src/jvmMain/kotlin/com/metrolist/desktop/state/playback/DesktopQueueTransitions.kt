@@ -222,6 +222,8 @@ internal class DesktopQueueTransitions(
                 preloadToken = token
                 if (crossfades) {
                     crossfadeJob = launch { crossfade(next, resource, token, fadeDurationMs) }
+                } else {
+                    player.allowContinuousTransition(token)
                 }
             }
     }

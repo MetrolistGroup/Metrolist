@@ -251,7 +251,7 @@ class MusicPlayer(
     private var nextExpectedCurrentVideoId: String? = null
     private var nextStartsPaused = false
 
-    // The prepared next song continues on the current output when the current stream ends, without a fade.
+    // Set once the prepared next song is prebuffered and registered with the queue, so it can continue on the current output.
     private var nextContinuous = false
     private var nextGeneration = 0L
     private var recoveryReportingFloor: RecoveryReportingFloor? = null
@@ -1739,7 +1739,7 @@ class MusicPlayer(
                 nextExpectedCurrentInstanceId = expectedCurrentPlaybackInstanceId
                 nextExpectedCurrentVideoId = expectedCurrentVideoId
                 nextStartsPaused = startPaused
-                nextContinuous = continuous
+                nextContinuous = false
                 // Decoding at the current output's rate and layout lets the next song share its output line.
                 if (continuous) outputFormat = audioPlayer.outputFormat
                 reportedNextPlayerFailure = false
@@ -1837,6 +1837,14 @@ class MusicPlayer(
             val next = nextPlayer ?: return false
             !next.hasFailed && token.generation == nextGeneration && token.playerInstanceId == nextPlaybackInstanceId &&
                 currentPlaybackInstanceId == nextExpectedCurrentInstanceId && primaryVideoId == nextExpectedCurrentVideoId
+        }
+
+    /** Lets the prepared next song take over the output once the queue can promote it at the current song's end. */
+    fun allowContinuousTransition(token: PlaybackPreloadToken): Boolean =
+        synchronized(playerLock) {
+            if (!isPreloadedNextActive(token) || nextPlayerFailed || isCrossfading) return false
+            nextContinuous = true
+            true
         }
 
     fun startNextPlayback(token: PlaybackPreloadToken): Boolean =
