@@ -783,6 +783,7 @@ internal fun BraccatoWordAnimation(
                             val x1 = (e0 + edgeLen) * w
                             val edgeStart = if (rtl) w - x0 else x0
                             val edgeEnd = if (rtl) w - x1 else max(x1, x0 + 0.01f)
+                            val edgeColors = if (e0 >= 1f) emptyList() else listOf(litColor, litTransparent)
                             val fullyLit = e0 >= 1f
                             val litMask = baseCache.peek(i)
                             if (litMask != null) {
@@ -803,7 +804,7 @@ internal fun BraccatoWordAnimation(
                                         baseCache.padPx,
                                         edgeStart,
                                         edgeEnd,
-                                        listOf(litColor, litTransparent),
+                                        edgeColors,
                                         alpha = litOpacity,
                                     )
                                 }
@@ -815,7 +816,7 @@ internal fun BraccatoWordAnimation(
                                             pastBrush
                                         } else {
                                             Brush.horizontalGradient(
-                                                listOf(litColor, litTransparent),
+                                                edgeColors,
                                                 startX = edgeStart,
                                                 endX = edgeEnd,
                                             )
