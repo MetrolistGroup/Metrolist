@@ -82,6 +82,12 @@ class AudioDecoderTest {
                 assertPcm(name, AudioDecoder(input, maximumSize = 0), sampleRate)
             }
         }
+        // A gapless handover decodes the next song at the current output's rate.
+        for ((name, sampleRate) in listOf("opus-251.webm" to 44_100, "aac-140.m4a" to 48_000)) {
+            javaClass.getResourceAsStream("/ffmpeg/$name")!!.use { input ->
+                assertPcm(name, AudioDecoder(input, maximumSize = 0, outputFormat = AudioOutputFormat(sampleRate, 2)), sampleRate)
+            }
+        }
     }
 
     @Test(timeout = 30_000)

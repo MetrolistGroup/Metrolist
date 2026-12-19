@@ -597,6 +597,8 @@ class FFmpegFrameGrabber : FrameGrabber {
             super.sampleRate = value
         }
 
+    private fun decodedSampleRate(): Int = audio_c?.takeUnless { it.isNull }?.sample_rate() ?: 0
+
     override fun getLengthInTime(): Long = (oc?.takeUnless { it.isNull }?.duration() ?: 0L) * 1000000L / AV_TIME_BASE
 
     override fun start() {
@@ -1734,6 +1736,8 @@ class FFmpegFrameGrabber : FrameGrabber {
                     }
                     video_c?.let { avcodec_flush_buffers(it) }
                     audio_c?.let { avcodec_flush_buffers(it) }
+                    // Drop samples the resampler still holds from before the seek.
+                    samples_convert_ctx?.let { swr_init(it) }
                     pkt?.let {
                         if (it.stream_index() != -1) {
                             av_packet_unref(it)
@@ -1752,8 +1756,8 @@ class FFmpegFrameGrabber : FrameGrabber {
                 var frameDuration = 0.0
                 if (seekFrame.type == Frame.Type.VIDEO && frameRate > 0) {
                     frameDuration = AV_TIME_BASE / frameRate
-                } else if (seekFrame.samples != null && samples_frame != null && sampleRate > 0) {
-                    frameDuration = AV_TIME_BASE * samples_frame!!.nb_samples() / sampleRate.toDouble()
+                } else if (seekFrame.samples != null && samples_frame != null && decodedSampleRate() > 0) {
+                    frameDuration = AV_TIME_BASE * samples_frame!!.nb_samples() / decodedSampleRate().toDouble()
                 }
 
                 if (frameDuration > 0.0) {
@@ -1773,8 +1777,8 @@ class FFmpegFrameGrabber : FrameGrabber {
                     frameDuration = 0.0
                     if (seekFrame.type == Frame.Type.VIDEO && frameRate > 0) {
                         frameDuration = AV_TIME_BASE / frameRate
-                    } else if (seekFrame.samples != null && samples_frame != null && sampleRate > 0) {
-                        frameDuration = AV_TIME_BASE * samples_frame!!.nb_samples() / sampleRate.toDouble()
+                    } else if (seekFrame.samples != null && samples_frame != null && decodedSampleRate() > 0) {
+                        frameDuration = AV_TIME_BASE * samples_frame!!.nb_samples() / decodedSampleRate().toDouble()
                     }
 
                     var delta = 0.0
@@ -1796,6 +1800,8 @@ class FFmpegFrameGrabber : FrameGrabber {
                 }
                 video_c?.let { avcodec_flush_buffers(it) }
                 audio_c?.let { avcodec_flush_buffers(it) }
+                // Drop samples the resampler still holds from before the seek.
+                samples_convert_ctx?.let { swr_init(it) }
                 pkt?.let {
                     if (it.stream_index() != -1) {
                         av_packet_unref(it)
