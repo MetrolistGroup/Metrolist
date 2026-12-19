@@ -458,6 +458,7 @@ class AnimatedArtworkService internal constructor(
                     ArtistAssetsFetch(null, videoFailed = false)
                 } else {
                     val sharedKey = assetCacheKey(id)
+                    var shouldPersistLookup = false
                     val cachedAsset =
                         cacheMutex.withLock {
                             if (resolvedUnambiguously && cacheGeneration == generation) {
@@ -465,11 +466,21 @@ class AnimatedArtworkService internal constructor(
                             }
                             artistCache[sharedKey]?.let { entry ->
                                 val maxAge = if (entry.shortLived) ARTIST_NEGATIVE_CACHE_MAX_AGE_SECONDS else CACHE_MAX_AGE_SECONDS
-                                if (currentTimeSeconds() - entry.cachedAt <= maxAge) return@withLock entry.toFetchResult()
+                                if (currentTimeSeconds() - entry.cachedAt <= maxAge) {
+                                    if (cacheGeneration == generation) {
+                                        val lookupKey = if (resolvedUnambiguously) unambiguousLookupKey else missCacheKey
+                                        if (artistCache[lookupKey] != entry) {
+                                            artistCache[lookupKey] = entry
+                                            shouldPersistLookup = true
+                                        }
+                                    }
+                                    return@withLock entry.toFetchResult()
+                                }
                                 artistCache.remove(sharedKey)
                             }
                             null
                         }
+                    if (shouldPersistLookup) scheduleArtistCacheSave()
                     if (cachedAsset != null) return cachedAsset
                     val token = withContext(Dispatchers.Default) { getDevToken(country) } ?: return ArtistArtworkFetchResult.Unavailable
                     withContext(Dispatchers.Default) {
