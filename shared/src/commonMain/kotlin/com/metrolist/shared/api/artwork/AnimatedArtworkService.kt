@@ -418,6 +418,7 @@ class AnimatedArtworkService internal constructor(
                         val maxAge = if (entry.shortLived) ARTIST_NEGATIVE_CACHE_MAX_AGE_SECONDS else CACHE_MAX_AGE_SECONDS
                         if (currentTimeSeconds() - entry.cachedAt <= maxAge) return entry.toFetchResult()
                         artistCache.remove(key)
+                        unambiguousArtistIds.remove(nameKey)
                     }
                 }
                 artistCache[unambiguousLookupKey]?.let { entry ->
