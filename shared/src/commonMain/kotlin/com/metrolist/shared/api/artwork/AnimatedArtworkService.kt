@@ -403,6 +403,8 @@ class AnimatedArtworkService internal constructor(
                 "s:${normalizedSongs.joinToString("\u0000") { "${it.length}:$it" }}|" +
                     "a:${normalizedAlbums.joinToString("\u0000") { "${it.length}:$it" }}"
             }
+        val unambiguousLookupKey =
+            "v8|unambig:$country|$language|$normalizedArtist|$includeImage|$includeVideo|${videoResolution.name}"
         val missCacheKey = "v8|name:$country|$language|$normalizedArtist|$catalogKey|$includeImage|$includeVideo|${videoResolution.name}"
 
         fun assetCacheKey(artistId: Long): String = "v8|id:$artistId|$country|$language|$includeImage|$includeVideo|${videoResolution.name}"
@@ -418,6 +420,11 @@ class AnimatedArtworkService internal constructor(
                         artistCache.remove(key)
                     }
                 } else {
+                    artistCache[unambiguousLookupKey]?.let { entry ->
+                        val maxAge = if (entry.shortLived) ARTIST_NEGATIVE_CACHE_MAX_AGE_SECONDS else CACHE_MAX_AGE_SECONDS
+                        if (currentTimeSeconds() - entry.cachedAt <= maxAge) return entry.toFetchResult()
+                        artistCache.remove(unambiguousLookupKey)
+                    }
                     artistCache[missCacheKey]?.let { entry ->
                         val maxAge = if (entry.shortLived) ARTIST_NEGATIVE_CACHE_MAX_AGE_SECONDS else CACHE_MAX_AGE_SECONDS
                         if (currentTimeSeconds() - entry.cachedAt <= maxAge) return entry.toFetchResult()
@@ -485,22 +492,29 @@ class AnimatedArtworkService internal constructor(
                 ?: ArtistArtworkFetchResult.Unavailable
         }
         val result = fetchResult.artwork
-        val writeKey = resolvedId?.let(::assetCacheKey) ?: missCacheKey
+        val entry =
+            ArtistCacheEntry(
+                imageUrl = result?.imageUrl,
+                videoUrl = result?.videoUrl,
+                logoUrl = result?.logoUrl,
+                cachedAt = currentTimeSeconds(),
+                isMissing = result == null,
+                shortLived = result == null || (includeVideo && result.videoUrl == null),
+            )
         val shouldSave =
             cacheMutex.withLock {
                 if (cacheGeneration != generation) return@withLock false
-                if (resolvedUnambiguously && resolvedId != null) {
-                    unambiguousArtistIds[nameKey] = resolvedId
+                if (resolvedId != null) {
+                    artistCache[assetCacheKey(resolvedId)] = entry
+                    if (resolvedUnambiguously) {
+                        unambiguousArtistIds[nameKey] = resolvedId
+                        artistCache[unambiguousLookupKey] = entry
+                    } else {
+                        artistCache[missCacheKey] = entry
+                    }
+                } else {
+                    artistCache[missCacheKey] = entry
                 }
-                artistCache[writeKey] =
-                    ArtistCacheEntry(
-                        imageUrl = result?.imageUrl,
-                        videoUrl = result?.videoUrl,
-                        logoUrl = result?.logoUrl,
-                        cachedAt = currentTimeSeconds(),
-                        isMissing = result == null,
-                        shortLived = result == null || (includeVideo && result.videoUrl == null),
-                    )
                 while (artistCache.size > MAX_ARTIST_CACHE_ENTRIES) {
                     artistCache.minByOrNull { it.value.cachedAt }?.key?.let(artistCache::remove)
                 }
