@@ -193,6 +193,7 @@ internal class DesktopQueueTransitions(
         targetKey = target.key
         targetSongId = target.song.id
         val videoId = player.currentPlaybackResource.value?.videoId ?: player.currentSong.value?.id
+        val crossfades = !gapless && Settings.shared.crossfadeEnabled && fadeDurationMs > 0L
         preloadInstanceId = instanceId
         preloadJob =
             scope.launch {
@@ -209,6 +210,7 @@ internal class DesktopQueueTransitions(
                             startPaused = true,
                             shouldCommit = { context.isActive },
                             song = next,
+                            continuous = !crossfades,
                         )
                     } ?: return@launch
                 if (!allowed() || !hasCurrentTarget() || player.currentPlaybackInstanceId != instanceId) {
@@ -218,8 +220,10 @@ internal class DesktopQueueTransitions(
                 preloadSong = next
                 preloadResource = resource
                 preloadToken = token
-                if (!gapless && Settings.shared.crossfadeEnabled && fadeDurationMs > 0L) {
+                if (crossfades) {
                     crossfadeJob = launch { crossfade(next, resource, token, fadeDurationMs) }
+                } else {
+                    player.allowContinuousTransition(token)
                 }
             }
     }

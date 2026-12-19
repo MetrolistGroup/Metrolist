@@ -18,6 +18,8 @@ class AudioPlayer(
     private val onPlaybackFailed: (AudioPlayer, Throwable) -> Unit = { _, _ -> },
     private val onStateChanged: () -> Unit = {},
     private val rendererFactory: (Int, Int, Any?) -> AudioRenderer = ::AudioRenderer,
+    // Returns the player that should continue on this player's output when its stream ends.
+    private val gaplessSuccessor: (AudioPlayer) -> AudioPlayer? = { null },
 ) {
     @Volatile
     private var decoder: AudioDecoder? = null
@@ -69,6 +71,18 @@ class AudioPlayer(
 
     @Volatile
     private var atEnd = false
+
+    // This player's stream ended and its output now belongs to the next song's player.
+    @Volatile
+    private var outputHandedOff = false
+
+    /** Whether this player took over a previous player's running output instead of opening its own. */
+    @Volatile
+    internal var adoptedOutput = false
+        private set
+
+    // Set by the owner while the queue can promote this player; checked again when it adopts an output.
+    private var outputAdoptionAllowed = false
 
     private var startPending = false
     private var startGeneration = 0L
@@ -154,14 +168,16 @@ class AudioPlayer(
         path: String,
         headers: Map<String, String> = emptyMap(),
         startPaused: Boolean = true,
-    ): Boolean = prepareDecoder(startPaused, null) { AudioDecoder(path, headers) }
+        outputFormat: AudioOutputFormat? = null,
+    ): Boolean = prepareDecoder(startPaused, null) { AudioDecoder(path, headers, outputFormat) }
 
     internal fun prepareStream(
         inputStream: InputStream,
         maximumSize: Int,
         startPaused: Boolean = true,
+        outputFormat: AudioOutputFormat? = null,
     ): Boolean {
-        val prepared = prepareDecoder(startPaused, inputStream) { AudioDecoder(inputStream, maximumSize) }
+        val prepared = prepareDecoder(startPaused, inputStream) { AudioDecoder(inputStream, maximumSize, outputFormat) }
         if (!prepared) {
             (inputStream as? PlaybackPositionInput)?.streamFailure?.let { lastPrepareFailure = it }
             val _ = runCatching { inputStream.close() }
@@ -176,6 +192,8 @@ class AudioPlayer(
     ): Boolean {
         close()
         closeStarted.set(false)
+        outputHandedOff = false
+        adoptedOutput = false
         frameQueue = LinkedBlockingQueue(15)
         synchronized(ptsLock) {
             anchorAudioPtsMs = null
@@ -279,7 +297,7 @@ class AudioPlayer(
         }
 
     fun play() {
-        if (decodeThread?.isAlive == true || renderThread?.isAlive == true) return
+        if (outputHandedOff || decodeThread?.isAlive == true || renderThread?.isAlive == true) return
 
         val d = decoder ?: return
         val r = ensureRenderer(d) ?: return
@@ -392,6 +410,10 @@ class AudioPlayer(
 
                         if (frame.data == null) {
                             val completionSeekVersion = frame.seekVersion
+                            if (handOffOutput(r, completionSeekVersion)) {
+                                if (!closeStarted.get()) onPlaybackCompleted(this)
+                                break
+                            }
                             val drained =
                                 r.drain {
                                     isRunning && renderer === r && !isSeeking && seekRequestVersion == completionSeekVersion
@@ -454,6 +476,92 @@ class AudioPlayer(
             }
     }
 
+    /**
+     * Gives this player's running output to the next song's player, so the next song's first sample follows this
+     * song's last one in the same device buffer. Returns false when the stream should drain as usual instead.
+     */
+    private fun handOffOutput(
+        r: AudioRenderer,
+        seekVersion: Long,
+    ): Boolean {
+        fun current() = isRunning && renderer === r && !isSeeking && seekRequestVersion == seekVersion && !closeStarted.get()
+        while (current()) {
+            workerSignal.awaitWhile { current() && isPaused }
+            if (!current()) return false
+            val successor = gaplessSuccessor(this)?.takeIf { it !== this && it.canAdoptOutput(r) } ?: return false
+            if (!r.finishStream(::current)) return false
+            val handedOff =
+                synchronized(preparationLock) {
+                    synchronized(seekLock) {
+                        // pause() takes seekLock, so a pause either lands before this check or reaches the successor.
+                        if (!current() || isPaused) return@synchronized false
+                        if (!successor.adoptOutput(r)) return false
+                        renderer = null
+                        outputHandedOff = true
+                        atEnd = true
+                        isPaused = true
+                        playbackWasRequested = false
+                        acceptingSeeks = false
+                        isRunning = false
+                        true
+                    }
+                }
+            if (handedOff) {
+                signalStateChanged()
+                return true
+            }
+        }
+        return false
+    }
+
+    /**
+     * Allows or revokes adopting a finishing player's output. Revoking takes seekLock, so once it returns an adoption
+     * has either finished or can no longer happen.
+     */
+    internal fun setOutputAdoptionAllowed(allowed: Boolean) {
+        synchronized(seekLock) { outputAdoptionAllowed = allowed }
+    }
+
+    private fun canAdoptOutput(output: AudioRenderer): Boolean {
+        val d = decoder ?: return false
+        return outputAdoptionAllowed && !closeStarted.get() && !hasFailed && !isRunning && !startPending && !isSeeking &&
+            decodeThread?.isAlive != true && renderThread?.isAlive != true && d.outputFormat == output.outputFormat
+    }
+
+    /** Starts playback on [output] after the audio it already holds, replacing this player's idle output. */
+    private fun adoptOutput(output: AudioRenderer): Boolean {
+        val previous =
+            synchronized(preparationLock) {
+                synchronized(seekLock) {
+                    val d = decoder ?: return false
+                    if (!canAdoptOutput(output) || pendingSeek != null) return false
+                    val idle = renderer
+                    val startMs = idle?.getMeasuredPlayedPositionMs() ?: pendingRendererPositionMs ?: 0L
+                    output.setVolume(effectiveVolume())
+                    output.normalizationGain = normalizationGain
+                    output.setPreferredDevice(preferredDevice)
+                    output.setPlaybackSpeed(currentPlaybackSpeed)
+                    output.setPlaybackPitch(currentPlaybackPitch)
+                    if (!output.continueStream(startMs)) return false
+                    pendingRendererPositionMs = null
+                    renderer = output
+                    adoptedOutput = true
+                    isPaused = false
+                    playbackWasRequested = true
+                    startWorkers(d, output)
+                    idle
+                }
+            }
+        // Closing a device line can block, and the outgoing player still holds its locks.
+        previous?.let {
+            Thread({ val _ = runCatching { it.close() } }, "AudioClose-Thread").apply {
+                isDaemon = true
+                start()
+            }
+        }
+        return true
+    }
+
     private fun claimCompletion(
         expectedSeekVersion: Long,
         expectedRenderer: AudioRenderer,
@@ -477,9 +585,11 @@ class AudioPlayer(
         }
 
     fun pause() {
-        isPaused = true
-        playbackWasRequested = false
-        renderer?.pause()
+        synchronized(seekLock) {
+            isPaused = true
+            playbackWasRequested = false
+            renderer?.pause()
+        }
         signalStateChanged()
     }
 
@@ -493,14 +603,17 @@ class AudioPlayer(
     }
 
     internal fun pauseForHandoff() {
-        isPaused = true
-        renderer?.pause()
+        synchronized(seekLock) {
+            isPaused = true
+            renderer?.pause()
+        }
         signalStateChanged()
     }
 
     fun resume() {
         var asyncStart: Pair<AudioDecoder, Long>? = null
         synchronized(seekLock) {
+            if (outputHandedOff) return
             playbackWasRequested = true
             val dur = getDuration()
             if (!hasFailed && (atEnd || (dur > 0L && getFastCurrentPosition() >= dur && getCurrentPosition() >= dur))) {
@@ -722,14 +835,19 @@ class AudioPlayer(
 
     fun setPlaybackPitch(pitch: Float) {
         require(pitch.isFinite() && pitch in 0.5f..2f)
-        currentPlaybackPitch = pitch
-        renderer?.setPlaybackPitch(pitch)
+        // Adoption copies this value under the same lock, so the adopted output never keeps a stale one.
+        synchronized(preparationLock) {
+            currentPlaybackPitch = pitch
+            renderer?.setPlaybackPitch(pitch)
+        }
     }
 
     fun setPlaybackSpeed(speed: Float) {
         require(speed.isFinite() && speed in 0.5f..2f)
-        currentPlaybackSpeed = speed
-        renderer?.setPlaybackSpeed(speed)
+        synchronized(preparationLock) {
+            currentPlaybackSpeed = speed
+            renderer?.setPlaybackSpeed(speed)
+        }
     }
 
     fun getVolume(): Float = synchronized(preparationLock) { renderer?.getVolume() ?: effectiveVolume() }
@@ -746,6 +864,8 @@ class AudioPlayer(
     fun getAudioSessionId(): Int = renderer?.getAudioSessionId() ?: 0
 
     fun getDuration(): Long = decoder?.duration ?: 0L
+
+    internal val outputFormat: AudioOutputFormat? get() = decoder?.outputFormat
 
     val streamFailure: Throwable? get() = decoder?.streamFailure
 
@@ -851,12 +971,15 @@ class AudioPlayer(
     }
 
     private fun beginClose(): Boolean {
-        if (!closeStarted.compareAndSet(false, true)) return false
-        acceptingSeeks = false
-        isRunning = false
-        isPaused = false
-        playbackWasRequested = false
-        renderer?.pause()
+        // A handover holds seekLock, so close either stops it or finds the output already handed off.
+        synchronized(seekLock) {
+            if (!closeStarted.compareAndSet(false, true)) return false
+            acceptingSeeks = false
+            isRunning = false
+            isPaused = false
+            playbackWasRequested = false
+            renderer?.pause()
+        }
         signalStateChanged()
         return true
     }

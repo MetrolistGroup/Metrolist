@@ -61,6 +61,7 @@ class AudioRenderer internal constructor(
     )
 
     private val audioFormat = AudioFormat(sampleRate.toFloat(), 16, channelCount, true, false)
+    internal val outputFormat = AudioOutputFormat(sampleRate, channelCount)
 
     @Volatile
     private var line: AudioSink
@@ -116,6 +117,9 @@ class AudioRenderer internal constructor(
     private var processorPitch = 1f
     private var positionSpeed = 1f
     private var writtenFrameCount = 0L
+
+    // First output frame of the current stream; earlier frames still queued belong to the previous song.
+    private var streamStartFrame = 0L
 
     // Retain the unplayed tail so a replacement line can replay frames accepted by a closed device.
     private val pendingOutputChunks = ArrayDeque<ByteArray>()
@@ -650,14 +654,15 @@ class AudioRenderer internal constructor(
     }
 
     private fun publishClockSnapshotLocked(positionMs: Long) {
-        val queuedFrames = (writtenFrameCount - lastValidOutputFrame).coerceAtLeast(0L)
+        val queuedFrames = (writtenFrameCount - maxOf(lastValidOutputFrame, streamStartFrame)).coerceAtLeast(0L)
         val queuedMs = (queuedFrames * 1_000.0 * positionSpeed / sampleRate).toLong()
         clockSnapshot =
             ClockSnapshot(
                 positionMs = positionMs,
                 sampledAtNs = System.nanoTime(),
                 speed = positionSpeed,
-                playing = isPlaying && hasWrittenAudio && !closed,
+                // The clock holds at the stream start until the previous song's queued tail has played.
+                playing = isPlaying && hasWrittenAudio && !closed && lastValidOutputFrame >= streamStartFrame,
                 maxPositionMs = positionMs + queuedMs,
             )
     }
@@ -840,6 +845,7 @@ class AudioRenderer internal constructor(
             safeLock.notifyAll()
             val lineFrame = if (line === currentLine) updateOutputFrameLocked(hwFrame) else lastValidOutputFrame
             writtenFrameCount = lineFrame
+            streamStartFrame = lineFrame
             pendingOutputChunks.clear()
             pendingOutputChunkOffset = 0
             pendingOutputBaseFrame = lineFrame
@@ -970,22 +976,58 @@ class AudioRenderer internal constructor(
             synchronized(safeLock) {
                 if (closed || !shouldContinue()) return false
                 expectingOutput = false
-                val chunks =
-                    buildList {
-                        val tail = silenceSkipper.drain()
-                        if (tail.isNotEmpty()) {
-                            tempoProcessor?.process(tail) { add(RenderedAudioChunk(it, processorSpeed)) }
-                                ?: add(RenderedAudioChunk(tail, 1f))
-                        }
-                        tempoProcessor?.process(null) { add(RenderedAudioChunk(it, processorSpeed)) }
-                    }
-                chunks to outputGeneration
+                takeStreamTailLocked() to outputGeneration
             }
         for (chunk in pending) {
             if (!shouldContinue() || !writeOutput(chunk.data, generation, chunk.playbackSpeed)) return false
         }
         return drainOutput(generation, shouldContinue)
     }
+
+    /** Samples the silence skipper and tempo filter still hold at the end of a stream. */
+    private fun takeStreamTailLocked(): List<RenderedAudioChunk> =
+        buildList {
+            val tail = silenceSkipper.drain()
+            if (tail.isNotEmpty()) {
+                tempoProcessor?.process(tail) { add(RenderedAudioChunk(it, processorSpeed)) }
+                    ?: add(RenderedAudioChunk(tail, 1f))
+            }
+            tempoProcessor?.process(null) { add(RenderedAudioChunk(it, processorSpeed)) }
+        }
+
+    /** Queues the end of the current stream without waiting for the device to play it. */
+    internal fun finishStream(shouldContinue: () -> Boolean): Boolean {
+        val (pending, generation) =
+            synchronized(safeLock) {
+                if (closed || !shouldContinue()) return false
+                val tail = takeStreamTailLocked()
+                // The next stream starts a fresh filter instead of inheriting this one's latency.
+                tempoProcessor?.close()
+                tempoProcessor = null
+                tail to outputGeneration
+            }
+        for (chunk in pending) {
+            if (!shouldContinue() || !writeOutput(chunk.data, generation, chunk.playbackSpeed, shouldContinue)) return false
+        }
+        return synchronized(safeLock) { !closed && generation == outputGeneration && shouldContinue() }
+    }
+
+    /**
+     * Starts a new stream directly after the audio already queued. Its position reads [mediaMs] until the device
+     * reaches the first new frame, then advances from there.
+     */
+    internal fun continueStream(mediaMs: Long): Boolean =
+        synchronized(safeLock) {
+            if (closed) return false
+            streamStartFrame = writtenFrameCount
+            positionSpeed = playbackSpeed
+            positionClock.reset(mediaMs, streamStartFrame, playbackSpeed)
+            silenceSkipper.reset()
+            endingFade = false
+            fadeEndFrame = Long.MAX_VALUE
+            publishClockSnapshotLocked(mediaMs.coerceAtLeast(0L))
+            true
+        }
 
     private tailrec fun drainOutput(
         generation: Long,
