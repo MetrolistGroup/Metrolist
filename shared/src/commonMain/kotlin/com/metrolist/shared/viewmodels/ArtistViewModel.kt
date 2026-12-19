@@ -98,6 +98,7 @@ class ArtistViewModel(
     private var loadGeneration = 0L
     private val tracksLoader = ArtistTracksLoader(artistId, scope, _uiState)
     private var appleMusicArtworkRequestKey: String? = null
+    private var lastAutoAttemptedCatalogKey: String? = null
     private var lastFmCacheJob: Job? = null
     private var lastFmLanguage: String? = null
     private var appleMusicArtworkJob: Job? = null
@@ -133,7 +134,8 @@ class ArtistViewModel(
                     state.appleMusicArtworkUrl == null &&
                         state.appleMusicVideoUrl == null &&
                         state.appleMusicLogoUrl == null
-                if (name != null && key.isNotEmpty() && unresolved && complete) {
+                if (name != null && key.isNotEmpty() && unresolved && complete && key != lastAutoAttemptedCatalogKey) {
+                    lastAutoAttemptedCatalogKey = key
                     fetchAppleMusicArtwork(name, evidence)
                 }
             }.launchIn(scope)
@@ -251,6 +253,7 @@ class ArtistViewModel(
             ).joinToString("|")
         if (appleMusicArtworkRequestKey == requestKey) return
         appleMusicArtworkRequestKey = requestKey
+        lastAutoAttemptedCatalogKey = catalog.normalizedKey()
         appleMusicArtworkJob?.cancel()
         val includeImage = Settings.shared.enableAppleMusicArtistImages
         val includeLogo = includeImage || Settings.shared.enableAppleMusicArtistVideos
