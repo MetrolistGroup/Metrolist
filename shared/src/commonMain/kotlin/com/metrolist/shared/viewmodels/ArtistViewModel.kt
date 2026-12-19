@@ -121,15 +121,19 @@ class ArtistViewModel(
             .map { state ->
                 val name = state.artistInfo?.title
                 val evidence = artistCatalogEvidence(state.unfilteredSections)
-                Triple(name, evidence.normalizedKey(), evidence)
-            }.distinctUntilChanged { old, new -> old.first == new.first && old.second == new.second }
-            .onEach { (name, key, evidence) ->
+                val complete = state.isAppleMusicImageLookupComplete
+                listOf(name, evidence.normalizedKey(), complete) to evidence
+            }.distinctUntilChanged { old, new -> old.first == new.first }
+            .onEach { (meta, evidence) ->
+                val name = meta[0] as String?
+                val key = meta[1] as String
+                val complete = meta[2] as Boolean
                 val state = _uiState.value
                 val unresolved =
                     state.appleMusicArtworkUrl == null &&
                         state.appleMusicVideoUrl == null &&
                         state.appleMusicLogoUrl == null
-                if (name != null && key.isNotEmpty() && unresolved && state.isAppleMusicImageLookupComplete) {
+                if (name != null && key.isNotEmpty() && unresolved && complete) {
                     fetchAppleMusicArtwork(name, evidence)
                 }
             }.launchIn(scope)
