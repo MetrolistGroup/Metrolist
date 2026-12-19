@@ -5,20 +5,22 @@ preserve_hierarchy: true
 
 files:
   - source: /shared/src/commonMain/composeResources/values/strings.xml
-    translation: /shared/src/commonMain/composeResources/values-%two_letters_code%/%original_file_name%
+    translation: /shared/src/commonMain/composeResources/values-%osx_locale%/%original_file_name%
     type: android
     skip_untranslated_strings: true
+    # osx_locale is unique per Crowdin language, unlike two_letters_code, which Crowdin rejects as ambiguous.
     languages_mapping:
-      two_letters_code:
+      osx_locale:
         bn-IN: bn-rIN
-        ckb: ckb
         en-CA: en-rCA
         es-US: es-rUS
         he: iw
         hi-Latn: b+hi+Latn
         id: in
         nb: nb-rNO
+        nn-NO: nn
         pt-BR: pt-rBR
+        sr-CS: sr
         zh-CN: zh-rCN
         zh-TW: zh-rTW
 
