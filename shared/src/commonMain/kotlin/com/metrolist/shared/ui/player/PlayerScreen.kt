@@ -1433,7 +1433,7 @@ fun PlayerScreen(
                     if (
                         isCanvasBackdropVisible ||
                         (
-                            (usesFullscreenThumbnail || useLandscapeFeatheredArtwork) &&
+                            (usesFullscreenThumbnail || useLandscapeFeatheredArtwork || landscapeLyricsExpanded) &&
                                 currentSong?.displayThumbnail != null &&
                                 (!uiState.isLyricsVisible || landscapeLyricsExpanded) &&
                                 !(
