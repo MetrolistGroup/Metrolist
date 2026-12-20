@@ -108,6 +108,12 @@ fun PlayerLyricsSettingsPreview(
     )
 }
 
+private class PreviewLyrics(
+    val providerName: String,
+    val document: MlxDocument?,
+    val lines: List<LyricsEntry>,
+)
+
 @Composable
 fun LyricsSettingsPreview(
     modifier: Modifier = Modifier,
@@ -128,7 +134,7 @@ fun LyricsSettingsPreview(
 ) {
     val useCurrentLyrics = useCurrentLyricsForPreview(songId, isPlaying, currentLyrics)
     val repository = remember { KoinPlatform.getKoin().get<LyricsRepository>() }
-    var result by remember { mutableStateOf<Pair<String, MlxDocument>?>(null) }
+    var result by remember { mutableStateOf<PreviewLyrics?>(null) }
     var loading by remember { mutableStateOf(true) }
     var attempt by remember { mutableIntStateOf(0) }
     LaunchedEffect(repository, attempt, useCurrentLyrics, Settings.shared.lyricsYoutubeCaptionsEnabled) {
@@ -138,7 +144,8 @@ fun LyricsSettingsPreview(
             result =
                 withContext(Dispatchers.Default) {
                     val preview = repository.getPreviewLyrics() ?: return@withContext null
-                    LyricsUtils.parseMlxDocument(preview.lyrics)?.let { preview.providerName to it }
+                    val document = LyricsUtils.parseMlxDocument(preview.lyrics)
+                    PreviewLyrics(preview.providerName, document, document?.lines ?: LyricsUtils.parseLyrics(preview.lyrics))
                 }
         } catch (error: CancellationException) {
             throw error
@@ -148,8 +155,8 @@ fun LyricsSettingsPreview(
             loading = false
         }
     }
-    val document = result?.second
-    val lyrics = document?.lines.orEmpty()
+    val document = result?.document
+    val lyrics = result?.lines.orEmpty()
     val duration = maxOf(LYRICS_PREVIEW_DURATION_MS, document?.song?.durationMs ?: 0L, lyrics.maxOfOrNull { it.endTime ?: it.time } ?: 0L)
     var seekPosition by remember(result) { mutableLongStateOf(lyrics.firstOrNull { it.text.isNotBlank() }?.time ?: 0L) }
     var position by remember(result) { mutableLongStateOf(seekPosition) }
@@ -172,7 +179,7 @@ fun LyricsSettingsPreview(
     }
     val noLyrics = stringResource(Res.string.lyrics_not_found)
     val autoScroll = stringResource(Res.string.lyrics_auto_scroll_btn)
-    val provider = if (useCurrentLyrics) currentProvider else result?.first
+    val provider = if (useCurrentLyrics) currentProvider else result?.providerName
     val displayedProvider = if (isLocalLyricsProvider(provider)) stringResource(Res.string.local) else provider
     val providerText = displayedProvider?.let { stringResource(Res.string.lyrics_provided_by, it) }.orEmpty()
     val loadingText = stringResource(Res.string.loading)
