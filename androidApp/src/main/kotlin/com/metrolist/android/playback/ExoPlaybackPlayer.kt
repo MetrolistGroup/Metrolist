@@ -99,6 +99,7 @@ import com.metrolist.shared.youtube.benchmark.PlaybackBenchmarkPlayer
 import com.metrolist.shared.youtube.logging.MetrolistInnerTubeLogger
 import com.metrolist.shared.youtube.playback.PlaybackBandwidthMeter
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
+import com.metrolist.shared.youtube.playback.PlaybackEventLevel
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import com.metrolist.shared.youtube.playback.matchingLiveState
@@ -396,6 +397,7 @@ class ExoPlaybackPlayer(
     private val isAutomotive = this.context.packageManager.hasSystemFeature(PackageManager.FEATURE_AUTOMOTIVE)
     private val powerManager = this.context.getSystemService(PowerManager::class.java)
     private val scope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
+    private val diagnosticDispatcher = Dispatchers.IO.limitedParallelism(1)
     private val playbackReporters = linkedSetOf<YouTubePlaybackReporter>()
     private var playbackReporter =
         YouTubePlaybackReporter.create(scope, GlobalYouTubeRepository.instance).also(playbackReporters::add)
@@ -451,7 +453,8 @@ class ExoPlaybackPlayer(
                     scope.launch {
                         recordPlaybackState(
                             "Android audio output $event.",
-                            outputDiagnosticDetails(createdPlayer) + details,
+                            details,
+                            outputPlayer = createdPlayer,
                         )
                         // Media3 silently replaces a stalled offloaded track, and the replacement can stay mute.
                         // Any player's stall counts: offload is per build, and the player may have been swapped since.
@@ -1072,19 +1075,14 @@ class ExoPlaybackPlayer(
                 elapsedSinceLastFeedMs: Long,
             ) {
                 if (source !== exo) return
-                PlaybackEventLog.warn(
-                    PlaybackEventKind.PLAYER,
+                recordPlaybackState(
                     "Android audio output underrun.",
-                    videoId = currentResource?.videoId,
-                    clientName = currentResource?.clientName,
-                    profileId = currentResource?.profileId,
-                    details =
-                        playbackStateDetails() +
-                            mapOf(
-                                "audioBufferBytes" to bufferSize.toString(),
-                                "audioBufferMs" to bufferSizeMs.toString(),
-                                "lastAudioFeedMs" to elapsedSinceLastFeedMs.toString(),
-                            ),
+                    mapOf(
+                        "audioBufferBytes" to bufferSize.toString(),
+                        "audioBufferMs" to bufferSizeMs.toString(),
+                        "lastAudioFeedMs" to elapsedSinceLastFeedMs.toString(),
+                    ),
+                    level = PlaybackEventLevel.WARN,
                 )
             }
 
@@ -3998,29 +3996,35 @@ class ExoPlaybackPlayer(
         resource: PlaybackResource?,
         player: Player,
     ) {
-        PlaybackEventLog.error(
-            kind = PlaybackEventKind.PLAYER,
-            message = message,
-            videoId = failure.videoId,
-            clientName = resource?.clientName,
-            profileId = resource?.profileId,
-            details =
-                buildMap {
-                    resource?.let { putAll(it.toPlaybackLogDetails()) }
-                    putAll(failure.toPlaybackLogDetails())
-                    put("playerState", playbackStateName(player.playbackState))
-                    put("playerLoading", player.isLoading.toString())
-                    put("screenInteractive", powerManager.isInteractive.toString())
-                    put("powerSaveMode", powerManager.isPowerSaveMode.toString())
-                    put("playbackSuppressionReason", player.playbackSuppressionReason.toString())
-                    put("bufferedPositionMs", player.bufferedPosition.coerceAtLeast(0L).toString())
-                    (failure.cause as? PlaybackException)?.let {
-                        put("media3ErrorCode", it.errorCode.toString())
-                        put("media3ErrorCodeName", it.errorCodeName)
-                    }
-                },
-            error = failure.cause,
-        )
+        val details =
+            buildMap {
+                resource?.let { putAll(it.toPlaybackLogDetails()) }
+                putAll(failure.toPlaybackLogDetails())
+                put("playerState", playbackStateName(player.playbackState))
+                put("playerLoading", player.isLoading.toString())
+                put("playbackSuppressionReason", player.playbackSuppressionReason.toString())
+                put("bufferedPositionMs", player.bufferedPosition.coerceAtLeast(0L).toString())
+                (failure.cause as? PlaybackException)?.let {
+                    put("media3ErrorCode", it.errorCode.toString())
+                    put("media3ErrorCodeName", it.errorCodeName)
+                }
+            }
+        scope.launch(diagnosticDispatcher) {
+            PlaybackEventLog.error(
+                kind = PlaybackEventKind.PLAYER,
+                message = message,
+                videoId = failure.videoId,
+                clientName = resource?.clientName,
+                profileId = resource?.profileId,
+                details =
+                    details +
+                        mapOf(
+                            "screenInteractive" to powerManager.isInteractive.toString(),
+                            "powerSaveMode" to powerManager.isPowerSaveMode.toString(),
+                        ),
+                error = failure.cause,
+            )
+        }
     }
 
     private fun playbackStateDetails(): Map<String, String> =
@@ -4060,7 +4064,6 @@ class ExoPlaybackPlayer(
             "nextHeldAtStart" to nextHeldAtStart.toString(),
             "nextPlaying" to (nextPlayer?.isPlaying == true).toString(),
             "nextWantsPlayback" to (nextPlayer?.playWhenReady == true).toString(),
-            "screenInteractive" to powerManager.isInteractive.toString(),
         ) + silenceSupport[exo]?.audioDiagnosticDetails().orEmpty()
 
     private fun outputDiagnosticDetails(player: ExoPlayer): Map<String, String> =
@@ -4086,32 +4089,53 @@ class ExoPlaybackPlayer(
             put("metroEqPreampDb", equalizer.preampDb.toString())
             put("appSessionEffects", "none; MetroEQ and normalization process PCM")
             put("externalSessionEffects", "requires AudioFlinger dump")
-            try {
-                val manager = context.getSystemService(AudioManager::class.java)
-                put("audioMode", manager.mode.toString())
-                put("musicStreamVolume", manager.getStreamVolume(AudioManager.STREAM_MUSIC).toString())
-                put("musicStreamMuted", manager.isStreamMute(AudioManager.STREAM_MUSIC).toString())
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S_V2) {
-                    put("spatializerEnabled", manager.spatializer.isEnabled.toString())
-                    put("spatializerAvailable", manager.spatializer.isAvailable.toString())
-                }
-            } catch (error: RuntimeException) {
-                put("audioManagerDiagnosticsError", error.javaClass.simpleName)
-            }
         }
+
+    private fun MutableMap<String, String>.addAudioManagerDetails() {
+        try {
+            val manager = context.getSystemService(AudioManager::class.java)
+            put("audioMode", manager.mode.toString())
+            put("musicStreamVolume", manager.getStreamVolume(AudioManager.STREAM_MUSIC).toString())
+            put("musicStreamMuted", manager.isStreamMute(AudioManager.STREAM_MUSIC).toString())
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S_V2) {
+                put("spatializerEnabled", manager.spatializer.isEnabled.toString())
+                put("spatializerAvailable", manager.spatializer.isAvailable.toString())
+            }
+        } catch (error: RuntimeException) {
+            put("audioManagerDiagnosticsError", error.javaClass.simpleName)
+        }
+    }
 
     private fun recordPlaybackState(
         message: String,
         details: Map<String, String> = emptyMap(),
+        level: PlaybackEventLevel = PlaybackEventLevel.INFO,
+        outputPlayer: ExoPlayer? = null,
     ) {
-        PlaybackEventLog.info(
-            PlaybackEventKind.PLAYER,
-            message,
-            videoId = currentResource?.videoId,
-            clientName = currentResource?.clientName,
-            profileId = currentResource?.profileId,
-            details = playbackStateDetails() + details,
-        )
+        // Snapshot player state on its looper before querying Android services over Binder.
+        val resource = currentResource
+        val state = playbackStateDetails()
+        val output = outputPlayer?.let { outputDiagnosticDetails(it) }
+        scope.launch(diagnosticDispatcher) {
+            PlaybackEventLog.record(
+                level,
+                PlaybackEventKind.PLAYER,
+                message,
+                videoId = resource?.videoId,
+                clientName = resource?.clientName,
+                profileId = resource?.profileId,
+                details =
+                    buildMap {
+                        putAll(state)
+                        put("screenInteractive", powerManager.isInteractive.toString())
+                        if (output != null) {
+                            putAll(output)
+                            addAudioManagerDetails()
+                        }
+                        putAll(details)
+                    },
+            )
+        }
     }
 
     private fun logCommand(command: String) {
