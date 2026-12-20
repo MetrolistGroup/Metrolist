@@ -490,7 +490,7 @@ class IosAudioDownloadManager(
                 KIND_CACHE,
                 cacheMayPublish = { capture.mayPublish && Settings.shared.songCacheEnabled },
             ) { _, path ->
-                capture.copyCompleted(path)
+                capture.copyCompleted(path, maximumBytes = playbackCache.publicationLimit())
             }
             capture.mayPublish = false
             evictCache()
