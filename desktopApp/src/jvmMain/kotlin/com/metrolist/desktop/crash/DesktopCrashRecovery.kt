@@ -61,22 +61,35 @@ object DesktopCrashRecovery {
 
     private val shareScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
+    @Volatile
+    private var handler: FatalCrashHandler? = null
+
+    /** True once a fatal crash is being handed off; the process halts when the prompt closes. */
+    val isHandlingCrash: Boolean get() = handler?.isHandling == true
+
     fun install(onFailure: (Throwable) -> Unit) {
         val fallback =
             Thread.getDefaultUncaughtExceptionHandler() ?: Thread.UncaughtExceptionHandler { _, error ->
                 System.err.println(redactCrashReport(error.stackTraceToString()))
                 exitProcess(1)
             }
-        Thread.setDefaultUncaughtExceptionHandler(
-            FatalCrashHandler(fallback) { thread, error ->
+        // The prompt's modal loop keeps running Compose on the scene the first crash left mid-measure,
+        // so follow-up failures must not exit before the user picks Reload or Let it crash.
+        val whileHandling =
+            Thread.UncaughtExceptionHandler { _, error ->
+                System.err.println(redactCrashReport(error.stackTraceToString()))
+            }
+        val crashHandler =
+            FatalCrashHandler(fallback, whileHandling) { thread, error ->
                 onFailure(error)
                 val report = createReport(thread, error)
                 handoffDesktopCrash(report, store, { prompt(report.text) }, ::desktopRestartCommand) { command ->
                     ProcessBuilder(command).prepareDesktopRelaunch().inheritIO().start()
                 }
                 Runtime.getRuntime().halt(1)
-            },
-        )
+            }
+        handler = crashHandler
+        Thread.setDefaultUncaughtExceptionHandler(crashHandler)
     }
 
     fun saveRecoveredFailure(error: Throwable) {
