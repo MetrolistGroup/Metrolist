@@ -217,7 +217,6 @@ jobs:
               exit 1
               ;;
           esac
-          echo "gradle_variant=$gradle_variant" >> "$GITHUB_OUTPUT"
           echo "apk_subdir=$apk_subdir" >> "$GITHUB_OUTPUT"
           gradle_variant_task="${gradle_variant^}"
           extra_args=()
@@ -262,15 +261,11 @@ jobs:
         env:
           BUILD_VARIANT: ${{ inputs.variant }}
           APP_VERSION: ${{ steps.config.outputs.version }}
-          GRADLE_VARIANT: ${{ steps.build.outputs.gradle_variant }}
           APK_SUBDIR: ${{ steps.build.outputs.apk_subdir }}
         run: |
           set -euo pipefail
           python3 scripts/collect_android_apks.py \
             "androidApp/build/outputs/apk/$APK_SUBDIR" dist "$APP_VERSION" "$BUILD_VARIANT"
-          if [[ "$BUILD_VARIANT" == release ]]; then
-            cp "androidApp/build/outputs/mapping/$GRADLE_VARIANT/mapping.txt" dist/Metrolist-mapping.txt
-          fi
 
       - name: Compress and sign the universal APK
         if: inputs.assemble && inputs.variant == 'release'
@@ -309,9 +304,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: ${{ inputs.artifact-name }}
-          path: |
-            dist/*.apk
-            dist/*-mapping.txt
+          path: dist/*.apk
           if-no-files-found: error
           retention-days: 4
 
