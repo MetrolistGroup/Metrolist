@@ -106,8 +106,7 @@ internal class IosPlaybackCache(
             return null
         }
         val knownLength = (resource.sabrBootstrap?.contentLengthBytes ?: resource.contentLengthBytes)?.takeIf { it > 0L }
-        val configured = Settings.shared.maxSongCacheSize.toLong() * AUDIO_RANGE_BYTES
-        val cacheBudget = if (configured < 0L) MAX_CAPTURE_BYTES else minOf(configured, MAX_CAPTURE_BYTES)
+        val cacheBudget = publicationLimit()
         val publish =
             Settings.shared.songCacheEnabled && Settings.shared.maxSongCacheSize != 0 && !resource.isSabr &&
                 (knownLength == null || knownLength <= cacheBudget)
@@ -128,7 +127,7 @@ internal class IosPlaybackCache(
             when {
                 remuxOpus -> IOS_OPUS_MAX_INPUT_BYTES
 
-                // An unknown length is checked against the cache limit at publication, so playback is not capped by it.
+                // An unknown length is checked against the cache limit when it is published, so playback is not capped by it.
                 publish && knownLength != null -> cacheBudget
 
                 else -> MAX_CAPTURE_BYTES
@@ -158,12 +157,17 @@ internal class IosPlaybackCache(
                     files.removeItemAtPath(path, error = null)
                     return null
                 }
-            IosPlaybackCapture(resource, reservation, path, file, client, scope, onFilesChanged, remuxOpus, cacheBudget).also {
+            IosPlaybackCapture(resource, reservation, path, file, client, scope, onFilesChanged, remuxOpus).also {
                 it.mayPublish = publish
                 it.retainOwner()
                 captures.add(it)
             }
         }.getOrNull()
+    }
+
+    fun publicationLimit(): Long {
+        val configured = Settings.shared.maxSongCacheSize.toLong() * AUDIO_RANGE_BYTES
+        return if (configured < 0L) MAX_CAPTURE_BYTES else minOf(configured, MAX_CAPTURE_BYTES)
     }
 
     fun release(capture: IosPlaybackCapture?) {
@@ -217,7 +221,6 @@ internal class IosPlaybackCapture(
     private val scope: CoroutineScope,
     private val onFilesChanged: () -> Unit,
     private val remuxOpus: Boolean = false,
-    private val publishLimit: Long = Long.MAX_VALUE,
 ) : NSObject(),
     AVAssetResourceLoaderDelegateProtocol {
     @Volatile var users = 0
@@ -520,6 +523,7 @@ internal class IosPlaybackCapture(
     suspend fun copyCompleted(
         destination: String,
         mayContinue: () -> Boolean = { mayPublish },
+        maximumBytes: Long = Long.MAX_VALUE,
     ): Pair<String?, Long> {
         // Opus captures publish the MP4 that AVPlayer played, since iOS cannot play the WebM source.
         remuxed()?.let { pending ->
@@ -530,7 +534,7 @@ internal class IosPlaybackCapture(
         }
         var result: Pair<String?, Long>? = null
         source.copyComplete(mayContinue) { mimeType, size ->
-            check(size <= publishLimit) { "Captured audio exceeds the song cache limit" }
+            check(size <= maximumBytes) { "Captured audio exceeds the requested limit" }
             val actual = (files.attributesOfItemAtPath(path, null)?.get(NSFileSize) as? NSNumber)?.longLongValue
             check(actual == size) { "Captured audio length does not match" }
             check(files.copyItemAtPath(path, toPath = destination, error = null)) { "Could not copy captured audio" }
