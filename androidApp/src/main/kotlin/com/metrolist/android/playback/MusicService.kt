@@ -230,6 +230,9 @@ import com.metrolist.shared.generated.resources.start_radio as sharedStartRadio
 
 private const val QUEUE_RESOLVE_RETRY_DELAY_MS = 350L
 private const val CONTENT_METADATA_TIMEOUT_MS = 2_000L
+
+// How long a start command that arrives during a cold start waits for startup before the service gives it up.
+private const val STARTUP_START_TIMEOUT_MS = 10_000L
 private const val MAX_CAST_STAGED_BYTES = 512L * 1024 * 1024
 private const val MIN_CAST_FREE_BYTES = 16L * 1024 * 1024
 
@@ -3066,13 +3069,22 @@ class MusicService :
         val app = application as App
         if (!app.startup.isReady && !app.restoringBackup && !app.recovery.isRecovering) {
             serviceScope.launch(start = CoroutineStart.UNDISPATCHED) {
-                try {
-                    app.startup.await()
-                } catch (error: CancellationException) {
-                    if (isActive) stopSelf(startId)
-                    throw error
+                val ready =
+                    try {
+                        withTimeoutOrNull(STARTUP_START_TIMEOUT_MS) { app.startup.await() } != null
+                    } catch (error: CancellationException) {
+                        if (!isActive) throw error
+                        false
+                    }
+                if (ready) {
+                    handleStartCommand(intent, flags, startId, foregroundStart)
+                } else {
+                    // Do not stay foreground for a command that startup will never let us handle.
+                    if (foregroundStart && !::player.isInitialized) {
+                        ServiceCompat.stopForeground(this@MusicService, ServiceCompat.STOP_FOREGROUND_REMOVE)
+                    }
+                    stopSelf(startId)
                 }
-                handleStartCommand(intent, flags, startId, foregroundStart)
             }
         } else {
             handleStartCommand(intent, flags, startId, foregroundStart)
