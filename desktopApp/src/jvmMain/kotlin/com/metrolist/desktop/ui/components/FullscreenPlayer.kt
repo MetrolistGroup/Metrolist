@@ -3,20 +3,14 @@
 package com.metrolist.desktop.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -52,14 +46,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -69,7 +61,6 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
@@ -87,8 +78,10 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.playback.PlayerState
@@ -110,7 +103,6 @@ import com.metrolist.shared.generated.resources.up_next
 import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.settings.PlayerBackgroundStyle
-import com.metrolist.shared.settings.PlayerThumbnailStyle
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.LiquidBackground
@@ -128,7 +120,6 @@ import com.metrolist.shared.ui.utils.ArtworkBlurStyle
 import com.metrolist.shared.utils.OsUtil
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import kotlin.math.hypot
 import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
@@ -150,6 +141,23 @@ fun FullscreenPlayerView(
     fun closeExpandedPlayer() {
         PlayerState.exitExpanded()
     }
+    val fullscreenArtwork = usesFullscreenPlayerArtwork()
+    val isSolid = playerBackgroundStyle == PlayerBackgroundStyle.SOLID && !fullscreenArtwork
+    val baseBackgroundColor = if (isSolid) colorScheme.surfaceContainer else Color.Black
+    val iconTint =
+        when {
+            isSolid -> {
+                colorScheme.onSurface.copy(alpha = 0.8f)
+            }
+
+            playerBackgroundStyle == PlayerBackgroundStyle.LIQUID && colorScheme.surface.luminance() >= 0.5f -> {
+                Color.Black.copy(alpha = 0.8f)
+            }
+
+            else -> {
+                Color.White.copy(alpha = 0.8f)
+            }
+        }
     val captionInsets =
         when {
             PlayerState.isFullscreen || UiState.isNativeFullscreen -> WindowInsets(0)
@@ -157,12 +165,12 @@ fun FullscreenPlayerView(
             !Settings.shared.enableSystemWindowFrame -> WindowInsets(top = 32.dp)
             else -> WindowInsets(0)
         }
-    val desktopLyricsOnLeft = Settings.shared.landscapeLyricsOnLeft
 
-    BoxWithConstraints(
+    Box(
         modifier =
             Modifier
                 .fillMaxSize()
+                .background(baseBackgroundColor)
                 .focusRequester(fullscreenFocusRequester)
                 .onFocusChanged { onBackgroundFocusChanged(it.isFocused) }
                 .clickable(
@@ -171,242 +179,125 @@ fun FullscreenPlayerView(
                     onClick = {},
                 ),
     ) {
-        val availableWidth = maxWidth
-        val windowSize = LocalWindowInfo.current.containerSize
-        val preferredWidth =
-            when (AdaptiveWidthBreakpoint.of(currentWindowAdaptiveInfoV2().windowSizeClass.minWidthDp.dp)) {
-                AdaptiveWidthBreakpoint.COMPACT -> 320.dp
-                AdaptiveWidthBreakpoint.MEDIUM -> 360.dp
-                else -> 420.dp
-            }
-        val queueDrawerOpen = UiState.showPersistentPlayerDrawer
-        val isWideWindow = availableWidth >= 760.dp && windowSize.width > windowSize.height
-        var showFullscreenLyrics by rememberSaveable { mutableStateOf(false) }
-        LaunchedEffect(UiState.showLyricsDrawer, isWideWindow, queueDrawerOpen, PlayerState.isExpanded) {
-            if (!UiState.showLyricsDrawer || !isWideWindow || queueDrawerOpen || !PlayerState.isExpanded) {
-                showFullscreenLyrics = false
-            }
+        if (!fullscreenArtwork) {
+            FullscreenBackdropLayer(
+                playerBackgroundStyle = playerBackgroundStyle,
+                seedColor = seedColor,
+            )
         }
-        val fullscreenLyricsActive = isWideWindow && UiState.showLyricsDrawer && showFullscreenLyrics && !queueDrawerOpen
-        val modernLandscapeMode = fullscreenLyricsActive
-        val hasArtwork = !PlayerState.currentArtworkUrl.isNullOrBlank()
-        val showWideFeatheredArtwork = fullscreenLyricsActive && hasArtwork
-        val fullscreenArtwork =
-            showWideFeatheredArtwork ||
-                (
-                    Settings.shared.playerThumbnailStyle == PlayerThumbnailStyle.FULLSCREEN &&
-                        !UiState.showLyricsDrawer &&
-                        hasArtwork
-                )
-        val isSolid = playerBackgroundStyle == PlayerBackgroundStyle.SOLID && !fullscreenArtwork
-        val baseBackgroundColor = if (isSolid) colorScheme.surfaceContainer else Color.Black
-        val iconTint =
-            when {
-                isSolid -> {
-                    colorScheme.onSurface.copy(alpha = 0.8f)
-                }
-
-                playerBackgroundStyle == PlayerBackgroundStyle.LIQUID && colorScheme.surface.luminance() >= 0.5f -> {
-                    Color.Black.copy(alpha = 0.8f)
-                }
-
-                else -> {
-                    Color.White.copy(alpha = 0.8f)
-                }
-            }
-
-        var rootBoxCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
-        var artworkRevealOrigin by remember { mutableStateOf<Offset?>(null) }
-        val artworkUrl = PlayerState.currentArtworkUrl
-        val motionEnabled = rememberNavigationMotion().enabled
-        val showFeatheredBackdrop = fullscreenArtwork && artworkUrl != null
-        val fullscreenRevealProgress by animateFloatAsState(
-            targetValue = if (showFeatheredBackdrop) 1f else 0f,
-            animationSpec =
-                if (!motionEnabled) {
-                    snap()
-                } else if (showFeatheredBackdrop) {
-                    tween(durationMillis = 560, easing = CubicBezierEasing(0.16f, 1f, 0.3f, 1f))
-                } else {
-                    tween(durationMillis = 420, easing = CubicBezierEasing(0.4f, 0f, 0.2f, 1f))
-                },
-            label = "fullscreenArtworkWaterReveal",
-        )
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .background(baseBackgroundColor)
-                    .onGloballyPositioned { rootBoxCoordinates = it },
+        if (!isSolid && !fullscreenArtwork) {
+            val hasArtwork =
+                playerBackgroundStyle == PlayerBackgroundStyle.BLURRED_ARTWORK ||
+                    playerBackgroundStyle == PlayerBackgroundStyle.LIQUID
+            LyricsContrastScrim(
+                backgroundColors =
+                    when (playerBackgroundStyle) {
+                        PlayerBackgroundStyle.BLURRED_ARTWORK -> listOf(colorScheme.surfaceContainerHigh)
+                        PlayerBackgroundStyle.LIQUID -> listOf(baseBackgroundColor)
+                        else -> getGradientColors(seedColor)
+                    },
+                artworkUrl = PlayerState.currentArtworkUrl.takeIf { hasArtwork },
+                artworkScrimAlpha = 0.5f,
+                artworkSaturation = 1.25f,
+                isLiquid = playerBackgroundStyle == PlayerBackgroundStyle.LIQUID,
+                visible = UiState.showLyricsDrawer,
+                foregroundColor = iconTint.copy(alpha = 1f),
+            )
+        }
+        BoxWithConstraints(
+            modifier = Modifier.fillMaxSize(),
         ) {
-            if (!showFeatheredBackdrop || fullscreenRevealProgress < 0.999f) {
-                FullscreenBackdropLayer(
-                    playerBackgroundStyle = playerBackgroundStyle,
-                    seedColor = seedColor,
-                )
-            }
-            // Keeps lyrics readable over bright artwork or gradients; fullscreen lyrics draw a second one over the artwork backdrop.
-            val lyricsContrastScrim: @Composable (Boolean) -> Unit = { visible ->
-                if (!isSolid) {
-                    val hasArtworkLayer =
-                        playerBackgroundStyle == PlayerBackgroundStyle.BLURRED_ARTWORK ||
-                            playerBackgroundStyle == PlayerBackgroundStyle.LIQUID
-                    LyricsContrastScrim(
-                        backgroundColors =
-                            when (playerBackgroundStyle) {
-                                PlayerBackgroundStyle.BLURRED_ARTWORK -> listOf(colorScheme.surfaceContainerHigh)
-                                PlayerBackgroundStyle.LIQUID -> listOf(baseBackgroundColor)
-                                else -> getGradientColors(seedColor)
-                            },
-                        artworkUrl = PlayerState.currentArtworkUrl.takeIf { hasArtworkLayer },
-                        artworkScrimAlpha = 0.5f,
-                        artworkSaturation = 1.25f,
-                        isLiquid = playerBackgroundStyle == PlayerBackgroundStyle.LIQUID,
-                        visible = visible,
-                        foregroundColor = iconTint.copy(alpha = 1f),
-                    )
+            val availableWidth = maxWidth
+            val windowSize = LocalWindowInfo.current.containerSize
+            val preferredWidth =
+                when (AdaptiveWidthBreakpoint.of(currentWindowAdaptiveInfoV2().windowSizeClass.minWidthDp.dp)) {
+                    AdaptiveWidthBreakpoint.COMPACT -> 320.dp
+                    AdaptiveWidthBreakpoint.MEDIUM -> 360.dp
+                    else -> 420.dp
                 }
-            }
-            lyricsContrastScrim(UiState.showLyricsDrawer && !fullscreenArtwork)
+            val queueDrawerOpen = UiState.showPersistentPlayerDrawer
             SideEffect {
                 if (PlayerState.isExpanded) {
                     UiState.playerPanels.canShowBoth = availableWidth - preferredWidth > 900.dp
                 }
             }
             val dockQueue = availableWidth.widthBreakpoint >= AdaptiveWidthBreakpoint.EXPANDED
-            val targetQueueWidth = minOf(preferredWidth, if (dockQueue) availableWidth - 480.dp else availableWidth)
-            val queueDrawerWidth = if (queueDrawerOpen) targetQueueWidth else 0.dp
+            val queueDrawerWidth =
+                if (queueDrawerOpen) {
+                    minOf(preferredWidth, if (dockQueue) availableWidth - 480.dp else availableWidth)
+                } else {
+                    0.dp
+                }
             val animatedQueueWidth by animateDpAsState(
                 targetValue = queueDrawerWidth,
                 animationSpec = spring(dampingRatio = 0.82f, stiffness = 380f),
                 label = "queueWidth",
             )
-            val useDesktopQueueOverlay = modernLandscapeMode && dockQueue && !UiState.showLyricsDrawer
-            val queueTransitionProgress by animateFloatAsState(
-                targetValue = if (useDesktopQueueOverlay && queueDrawerOpen) 1f else 0f,
-                animationSpec = spring(dampingRatio = 0.84f, stiffness = 340f),
-                label = "desktopQueueOverlayProgress",
-            )
-            // A docked queue narrows the player, so the artwork backdrop and the controls share these bounds and orientation.
-            val playerEndPadding = if (dockQueue && !useDesktopQueueOverlay) animatedQueueWidth.coerceAtLeast(0.dp) else 0.dp
-            val isWidePlayer =
-                modernLandscapeMode || (availableWidth - playerEndPadding >= 760.dp && windowSize.width > windowSize.height)
-            val animatedCoverUrl = PlayerState.animatedCoverUrl
-            var artworkCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
-            var metadataBounds by remember { mutableStateOf<Rect?>(null) }
-            var metadataColor by remember(artworkUrl, animatedCoverUrl, fullscreenArtwork, isWidePlayer) {
-                mutableStateOf<Color?>(null)
-            }
-            var hasAnimatedFrame by remember(animatedCoverUrl, isWidePlayer) { mutableStateOf(false) }
-            val artworkAnimating =
-                PlayerState.isPlaying && !UiState.videoFullscreenObscuresPlayer && rememberNavigationMotion().enabled
-            val sharedAnimatedCover =
-                rememberAnimatedCoverState(
-                    url = animatedCoverUrl,
-                    active = artworkAnimating,
-                    sampleBlur = isWideWindow || fullscreenArtwork,
-                )
-            val artworkIconTint = if (fullscreenArtwork && !isWidePlayer) Color.White.copy(alpha = 0.8f) else iconTint
-            val controlsBackdrop = if (artworkIconTint.luminance() > 0.5f) Color.Black else Color.White
+            BoxWithConstraints(
+                modifier = Modifier.fillMaxSize().padding(end = if (dockQueue) animatedQueueWidth.coerceAtLeast(0.dp) else 0.dp),
+            ) {
+                // The window's minimum width is above the breakpoint, so the window's shape decides the layout too.
+                val isWide = maxWidth >= 760.dp && windowSize.width > windowSize.height
+                val artworkIconTint = if (fullscreenArtwork && !isWide) Color.White.copy(alpha = 0.8f) else iconTint
+                val controlsBackdrop = if (artworkIconTint.luminance() > 0.5f) Color.Black else Color.White
+                val artworkUrl = PlayerState.currentArtworkUrl
+                val animatedCoverUrl = PlayerState.animatedCoverUrl
+                var artworkCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
+                var metadataBounds by remember { mutableStateOf<Rect?>(null) }
+                // The static artwork backdrop darkens behind its metadata, which stays white.
+                val metadataColor = Color.White.takeIf { fullscreenArtwork && artworkUrl != null && !isWide && animatedCoverUrl == null }
+                var hasAnimatedFrame by remember(animatedCoverUrl, fullscreenArtwork, isWide) { mutableStateOf(false) }
 
-            val keepAnimatedBackdropWarm =
-                isWideWindow && UiState.showLyricsDrawer && animatedCoverUrl != null && !queueDrawerOpen
-            if ((fullscreenRevealProgress > 0.001f || keepAnimatedBackdropWarm) && artworkUrl != null) {
-                Box(
-                    Modifier
-                        .matchParentSize()
-                        .padding(end = playerEndPadding)
-                        .onGloballyPositioned { artworkCoordinates = it }
-                        .then(
-                            if (fullscreenRevealProgress <= 0.001f) {
-                                Modifier.graphicsLayer { alpha = 0f }
-                            } else if (fullscreenRevealProgress < 0.999f) {
-                                Modifier
-                                    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                                    .drawWithContent {
-                                        drawContent()
-                                        val p = fullscreenRevealProgress.coerceIn(0f, 1f)
-                                        val origin =
-                                            artworkRevealOrigin ?: Offset(size.width * 0.72f, size.height * 0.42f)
-                                        val maxRadius =
-                                            hypot(
-                                                maxOf(origin.x, size.width - origin.x),
-                                                maxOf(origin.y, size.height - origin.y),
-                                            ).coerceAtLeast(1f)
-                                        val outerRadius = (maxRadius * 1.18f * p).coerceAtLeast(1f)
-                                        val featherWidth = maxRadius * 0.26f
-                                        val innerStop = ((outerRadius - featherWidth) / outerRadius).coerceIn(0f, 0.94f)
-                                        drawRect(
-                                            brush =
-                                                Brush.radialGradient(
-                                                    0f to Color.Black,
-                                                    innerStop to Color.Black,
-                                                    1f to Color.Transparent,
-                                                    center = origin,
-                                                    radius = outerRadius,
-                                                ),
-                                            blendMode = BlendMode.DstIn,
-                                        )
-                                    }
-                            } else {
-                                Modifier
-                            },
-                        ),
-                ) {
-                    FullscreenArtworkBackdrop(
-                        artworkUrl = artworkUrl,
-                        animatedCoverUrl = animatedCoverUrl,
-                        playerBackgroundStyle = playerBackgroundStyle,
-                        baseBackgroundColor = baseBackgroundColor,
-                        seedColor = seedColor,
-                        isWide = isWidePlayer,
-                        metadataBounds = metadataBounds,
-                        hasAnimatedFrame = hasAnimatedFrame,
-                        onHasAnimatedFrameChanged = { hasAnimatedFrame = it },
-                        onTextColorChanged = { url, color -> if (url == artworkUrl) metadataColor = color },
-                        controlsBesideArtwork = isWidePlayer,
-                        artworkOnEnd = isWidePlayer && !queueDrawerOpen && UiState.showLyricsDrawer && desktopLyricsOnLeft,
-                        lyricsVisible = isWidePlayer && UiState.showLyricsDrawer,
-                        sharedAnimatedCover = sharedAnimatedCover,
-                        updateTargetSize = fullscreenRevealProgress > 0.001f,
-                    )
-                    lyricsContrastScrim(modernLandscapeMode)
-                    if (!isWidePlayer && animatedCoverUrl != null) {
-                        val fadeHeight = with(LocalDensity.current) { 48.dp.toPx() }
-                        Box(
-                            Modifier.matchParentSize().drawBehind {
-                                val controlsTop = (metadataBounds?.top ?: size.height * 0.5f).coerceIn(0f, size.height)
-                                drawRect(
-                                    Brush.verticalGradient(
-                                        colors = listOf(Color.Transparent, controlsBackdrop.copy(alpha = 0.8f)),
-                                        startY = controlsTop - fadeHeight,
-                                        endY = controlsTop,
-                                    ),
-                                )
-                            },
+                if (fullscreenArtwork && artworkUrl != null) {
+                    Box(Modifier.matchParentSize().onGloballyPositioned { artworkCoordinates = it }) {
+                        FullscreenArtworkBackdrop(
+                            artworkUrl = artworkUrl,
+                            animatedCoverUrl = animatedCoverUrl,
+                            playerBackgroundStyle = playerBackgroundStyle,
+                            baseBackgroundColor = baseBackgroundColor,
+                            seedColor = seedColor,
+                            isWide = isWide,
+                            metadataBounds = metadataBounds,
+                            hasAnimatedFrame = hasAnimatedFrame,
+                            onHasAnimatedFrameChanged = { hasAnimatedFrame = it },
                         )
+                        if (isWide || animatedCoverUrl != null) {
+                            val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+                            val fadeHeight = with(LocalDensity.current) { 48.dp.toPx() }
+                            Box(
+                                Modifier.matchParentSize().drawBehind {
+                                    val controlsTop = (metadataBounds?.top ?: size.height * 0.5f).coerceIn(0f, size.height)
+                                    drawRect(
+                                        if (isWide) {
+                                            Brush.horizontalGradient(
+                                                0f to Color.Transparent,
+                                                0.35f to Color.Transparent,
+                                                0.5f to controlsBackdrop.copy(alpha = 0.8f),
+                                                1f to controlsBackdrop.copy(alpha = 0.8f),
+                                                startX = if (rtl) size.width else 0f,
+                                                endX = if (rtl) 0f else size.width,
+                                            )
+                                        } else {
+                                            Brush.verticalGradient(
+                                                colors = listOf(Color.Transparent, controlsBackdrop.copy(alpha = 0.8f)),
+                                                startY = controlsTop - fadeHeight,
+                                                endY = controlsTop,
+                                            )
+                                        },
+                                    )
+                                },
+                            )
+                        }
                     }
                 }
-            }
-
-            BoxWithConstraints(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .padding(end = playerEndPadding),
-            ) {
-                val isWide = isWidePlayer
 
                 BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(captionInsets)) {
-                    var chromeControlsVisible by remember { mutableStateOf(true) }
                     val content = @Composable {
                         // Non-solid backdrops are dark even in light theme; iconTint already tracks that.
                         PlayerControlColors(
                             LocalPlayerControlBlendMode provides BlendMode.SrcOver.takeIf { fullscreenArtwork },
                             LocalFullscreenArtworkTextColor provides metadataColor,
                             LocalFullscreenArtworkIsStacked provides (fullscreenArtwork && !isWide),
-                            LocalUsesFullscreenPlayerArtwork provides fullscreenArtwork,
-                            LocalSharedAnimatedCoverState provides sharedAnimatedCover,
                             LocalPlayerMetadataPlaced provides { coordinates ->
                                 val root = artworkCoordinates
                                 if (fullscreenArtwork && root?.isAttached == true && coordinates.isAttached) {
@@ -424,30 +315,10 @@ fun FullscreenPlayerView(
                                 iconTint = artworkIconTint,
                                 closeButtonContainerColor =
                                     if (fullscreenArtwork && artworkUrl != null) {
-                                        controlsBackdrop.copy(alpha = 0.36f)
+                                        controlsBackdrop.copy(alpha = 0.8f)
                                     } else {
                                         Color.Transparent
                                     },
-                                queueOpen = queueDrawerOpen,
-                                modernLandscape = modernLandscapeMode,
-                                lyricsOnLeft = desktopLyricsOnLeft,
-                                onLyricsOnLeftChange = { Settings.shared.landscapeLyricsOnLeft = it },
-                                onEnterFullscreenLyrics = {
-                                    // Fullscreen lyrics replace the queue, so entering them closes it.
-                                    UiState.showPersistentPlayerDrawer = false
-                                    showFullscreenLyrics = true
-                                },
-                                onExitFullscreenLyrics = { showFullscreenLyrics = false },
-                                onArtworkPositioned = { coords ->
-                                    val root = rootBoxCoordinates
-                                    if (root?.isAttached == true && coords.isAttached) {
-                                        artworkRevealOrigin = root.localBoundingBoxOf(coords, clipBounds = false).center
-                                    }
-                                },
-                                dockedQueueWidth = if (useDesktopQueueOverlay) targetQueueWidth else 0.dp,
-                                queueTransitionProgress = queueTransitionProgress,
-                                useQueueOverlayTransition = useDesktopQueueOverlay,
-                                onControlsVisibleChanged = { chromeControlsVisible = it },
                             )
                         }
                     }
@@ -475,35 +346,32 @@ fun FullscreenPlayerView(
 
                     val backButton = @Composable {
                         if (isWide) {
-                            AnimatedVisibility(
-                                visible = chromeControlsVisible,
-                                enter = fadeIn(animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()),
-                                exit = fadeOut(animationSpec = MaterialTheme.motionScheme.fastEffectsSpec()),
-                                modifier = Modifier.align(Alignment.TopStart).padding(24.dp),
+                            IconButton(
+                                onClick = {
+                                    PlayerState.toggleExpandedMode()
+                                },
+                                modifier =
+                                    Modifier
+                                        .align(Alignment.TopStart)
+                                        .padding(24.dp)
+                                        .size(48.dp),
+                                colors =
+                                    IconButtonDefaults.iconButtonColors(
+                                        containerColor =
+                                            if (fullscreenArtwork && artworkUrl != null) {
+                                                controlsBackdrop.copy(alpha = 0.8f)
+                                            } else {
+                                                Color.Transparent
+                                            },
+                                    ),
+                                shapes = IconButtonDefaults.shapes(),
                             ) {
-                                IconButton(
-                                    onClick = {
-                                        PlayerState.toggleExpandedMode()
-                                    },
-                                    modifier = Modifier.size(48.dp),
-                                    colors =
-                                        IconButtonDefaults.iconButtonColors(
-                                            containerColor =
-                                                if (fullscreenArtwork && artworkUrl != null) {
-                                                    controlsBackdrop.copy(alpha = 0.36f)
-                                                } else {
-                                                    Color.Transparent
-                                                },
-                                        ),
-                                    shapes = IconButtonDefaults.shapes(),
-                                ) {
-                                    Icon(
-                                        imageVector = MetrolistIcons.AutoMirrored.Filled.ArrowBack,
-                                        contentDescription = stringResource(Res.string.exit_expanded_mode),
-                                        tint = artworkIconTint,
-                                        modifier = Modifier.size(24.dp),
-                                    )
-                                }
+                                Icon(
+                                    imageVector = MetrolistIcons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = stringResource(Res.string.exit_expanded_mode),
+                                    tint = artworkIconTint,
+                                    modifier = Modifier.size(24.dp),
+                                )
                             }
                         }
                     }
@@ -511,13 +379,7 @@ fun FullscreenPlayerView(
                     content()
                     if (!OsUtil.isWindows) {
                         if (PlayerState.isFullscreen) {
-                            Box(
-                                Modifier
-                                    .fillMaxSize()
-                                    .padding(end = if (useDesktopQueueOverlay) targetQueueWidth * queueTransitionProgress else 0.dp),
-                            ) {
-                                closeButton()
-                            }
+                            closeButton()
                         } else {
                             backButton()
                         }
@@ -540,60 +402,28 @@ fun FullscreenPlayerView(
                     visible = queueDrawerOpen,
                     modifier = Modifier.fillMaxHeight(),
                     enter =
-                        if (useDesktopQueueOverlay) {
-                            slideInVertically(
-                                initialOffsetY = { it },
-                                animationSpec = spring(dampingRatio = 0.84f, stiffness = 340f),
-                            ) + fadeIn(tween(220))
-                        } else {
-                            expandHorizontally(
-                                expandFrom = Alignment.End,
+                        expandHorizontally(
+                            expandFrom = Alignment.End,
+                            animationSpec = spring(dampingRatio = 0.82f, stiffness = 380f),
+                        ) +
+                            slideInHorizontally(
+                                initialOffsetX = { it },
                                 animationSpec = spring(dampingRatio = 0.82f, stiffness = 380f),
-                            ) +
-                                slideInHorizontally(
-                                    initialOffsetX = { it },
-                                    animationSpec = spring(dampingRatio = 0.82f, stiffness = 380f),
-                                ) + fadeIn()
-                        },
+                            ) + fadeIn(),
                     exit =
-                        if (useDesktopQueueOverlay) {
-                            slideOutVertically(
-                                targetOffsetY = { it },
-                                animationSpec = spring(dampingRatio = 0.90f, stiffness = 420f),
-                            ) + fadeOut(tween(180))
-                        } else {
-                            shrinkHorizontally(
-                                shrinkTowards = Alignment.End,
+                        shrinkHorizontally(
+                            shrinkTowards = Alignment.End,
+                            animationSpec = spring(dampingRatio = 0.88f, stiffness = 450f),
+                        ) +
+                            slideOutHorizontally(
+                                targetOffsetX = { it },
                                 animationSpec = spring(dampingRatio = 0.88f, stiffness = 450f),
-                            ) +
-                                slideOutHorizontally(
-                                    targetOffsetX = { it },
-                                    animationSpec = spring(dampingRatio = 0.88f, stiffness = 450f),
-                                ) + fadeOut()
-                        },
+                            ) + fadeOut(),
                 ) {
-                    val desktopQueueCardColor =
-                        if (colorScheme.surface.luminance() < 0.5f) {
-                            colorScheme.surfaceContainer.copy(alpha = 0.72f)
-                        } else {
-                            colorScheme.surfaceContainerLow.copy(alpha = 0.78f)
-                        }
                     DesktopQueueContent(
                         onDismiss = { UiState.showPersistentPlayerDrawer = false },
                         colorScheme = MaterialTheme.colorScheme,
-                        shape = RoundedCornerShape(24.dp),
-                        containerColor = desktopQueueCardColor,
-                        tonalElevation = 0.dp,
-                        expressiveRows = true,
-                        modifier =
-                            Modifier
-                                .width(
-                                    if (useDesktopQueueOverlay) {
-                                        targetQueueWidth
-                                    } else {
-                                        animatedQueueWidth.coerceAtLeast(0.dp)
-                                    },
-                                ).padding(top = 8.dp, end = 8.dp, bottom = 8.dp),
+                        modifier = Modifier.width(animatedQueueWidth.coerceAtLeast(0.dp)).padding(top = 8.dp, end = 8.dp, bottom = 8.dp),
                     )
                 }
             }
@@ -673,12 +503,6 @@ private fun FullscreenArtworkBackdrop(
     metadataBounds: Rect?,
     hasAnimatedFrame: Boolean,
     onHasAnimatedFrameChanged: (Boolean) -> Unit,
-    onTextColorChanged: (String, Color?) -> Unit,
-    controlsBesideArtwork: Boolean,
-    artworkOnEnd: Boolean,
-    lyricsVisible: Boolean,
-    sharedAnimatedCover: AnimatedCoverState,
-    updateTargetSize: Boolean,
 ) {
     val artworkAnimating = PlayerState.isPlaying && !UiState.videoFullscreenObscuresPlayer && rememberNavigationMotion().enabled
     PlayerFullscreenArtworkBackground(
@@ -691,20 +515,14 @@ private fun FullscreenArtworkBackdrop(
         textBounds = metadataBounds,
         canvasKey = animatedCoverUrl?.let { artworkUrl to it },
         canvasReady = hasAnimatedFrame,
-        controlsBesideArtwork = controlsBesideArtwork,
-        artworkOnEnd = artworkOnEnd,
-        lyricsVisible = lyricsVisible,
         canvasContent =
             animatedCoverUrl?.let { url ->
-                @Composable { modifier, onFrame ->
+                @Composable { modifier ->
                     AnimatedCover(
                         url = url,
                         modifier = modifier,
                         active = artworkAnimating,
                         onFrameAvailabilityChanged = onHasAnimatedFrameChanged,
-                        onFrame = onFrame,
-                        sharedState = sharedAnimatedCover,
-                        updateTargetSize = updateTargetSize,
                     )
                 }
             },

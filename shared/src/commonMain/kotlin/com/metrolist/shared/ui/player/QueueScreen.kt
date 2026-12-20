@@ -9,7 +9,6 @@ package com.metrolist.shared.ui.player
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
@@ -41,7 +40,6 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -53,7 +51,6 @@ import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilledTonalIconToggleButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -95,7 +92,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -200,7 +196,7 @@ import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
 private val queueHorizontalInset = 12.dp
-private val queueItemGap = 2.dp
+private val queueItemGap = 4.dp
 private val queueItemShape = RoundedCornerShape(12.dp)
 
 sealed class QueueEvent {
@@ -404,7 +400,6 @@ fun QueueScreen(
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     session: QueueSession? = null,
     isDesktopPanel: Boolean = false,
-    expressiveRows: Boolean = !isDesktopPanel,
     headerActions: @Composable RowScope.() -> Unit = {},
 ) {
     // Suggested tracks are a feed, so labeled songs leave them. Queued songs stay and show a badge.
@@ -555,22 +550,13 @@ fun QueueScreen(
             ) {
                 Spacer(modifier = Modifier.height(4.dp))
 
-                val useExpressiveQueue = !isTv && expressiveRows
                 PlaylistHeader(
                     playlist = state.playlist,
                     shape =
                         if (isDesktopPanel) {
                             RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomStart = 12.dp, bottomEnd = 12.dp)
-                        } else if (useExpressiveQueue) {
-                            RoundedCornerShape(20.dp)
                         } else {
                             queueItemShape
-                        },
-                    containerColor =
-                        if (useExpressiveQueue) {
-                            Color.Transparent
-                        } else {
-                            MaterialTheme.colorScheme.surfaceContainer
                         },
                     isQueueLoading = state.isQueueLoading,
                     selectedCount = state.selectedEntryKeys.size,
@@ -768,10 +754,6 @@ fun QueueScreen(
                                         showReorderHandleSpace = showReorderHandleSpace,
                                         isMoving = grabbed,
                                         movementMode = isTv && tvMovement.enabled,
-                                        isFirst = index == 0 || state.tracks[index - 1].entryKey == state.currentEntryKey,
-                                        isLast =
-                                            index == state.tracks.lastIndex || state.tracks[index + 1].entryKey == state.currentEntryKey,
-                                        expressiveGroupShape = useExpressiveQueue,
                                         modifier =
                                             Modifier
                                                 .focusRequester(rowFocusRequester)
@@ -869,11 +851,11 @@ fun QueueScreen(
                             item(key = "suggested-heading", contentType = "heading") {
                                 QueueSectionHeading(stringResource(Res.string.suggested_tracks))
                             }
-                            itemsIndexed(
+                            items(
                                 items = state.suggestedTracks,
-                                key = { _, item -> item.uniqueKey },
-                                contentType = { _, _ -> "suggested-track" },
-                            ) { suggestedIndex, track ->
+                                key = { item -> item.uniqueKey },
+                                contentType = { "suggested-track" },
+                            ) { track ->
                                 val isActive = track.entryKey == state.currentEntryKey
                                 Box {
                                     val canSwipeRemove = track.canRemove && !hasSelection && canControlPlayback
@@ -896,13 +878,6 @@ fun QueueScreen(
                                             isSelected = false,
                                             isReorderable = false,
                                             showReorderHandleSpace = showReorderHandleSpace,
-                                            isFirst =
-                                                suggestedIndex == 0 ||
-                                                    state.suggestedTracks[suggestedIndex - 1].entryKey == state.currentEntryKey,
-                                            isLast =
-                                                suggestedIndex == state.suggestedTracks.lastIndex ||
-                                                    state.suggestedTracks[suggestedIndex + 1].entryKey == state.currentEntryKey,
-                                            expressiveGroupShape = useExpressiveQueue,
                                             onEvent = trackEvent,
                                             modifier = Modifier.onFocusChanged { if (it.isFocused) focusedEntryKey = track.entryKey },
                                             onClick = {
@@ -955,37 +930,12 @@ fun QueueScreen(
         }
 
         if (!isTv && (hasSelection || canControlPlayback)) {
-            val toolbarMoreActions =
-                if (!isDesktopPanel && !hasSelection) {
-                    listOf(
-                        PlayerMenuAction(
-                            icon = if (isUnlocked) MetrolistIcons.Rounded.Lock else MetrolistIcons.Rounded.LockOpen,
-                            title = stringResource(if (isUnlocked) Res.string.lock_queue else Res.string.unlock_queue),
-                            onClick = {
-                                if (isUnlocked) onEvent(QueueEvent.ClearSelection)
-                                Settings.shared.isQueueLocked = isUnlocked
-                            },
-                        ),
-                        PlayerMenuAction(
-                            icon = MetrolistIcons.Filled.Check,
-                            title = stringResource(Res.string.select_all),
-                            enabled = state.tracks.any { !it.isSuggested && it.canRemove },
-                            onClick = {
-                                Settings.shared.isQueueLocked = false
-                                onEvent(QueueEvent.SelectAll)
-                            },
-                        ),
-                    )
-                } else {
-                    emptyList()
-                }
             QueueBottomToolbar(
                 isShuffleOn = state.isShuffleOn,
                 repeatMode = state.repeatMode,
                 collapseIcon =
                     if (isDesktopPanel) MetrolistIcons.AutoMirrored.Filled.KeyboardArrowRight else MetrolistIcons.Rounded.KeyboardArrowDown,
                 selectionActions = queueSelectionActions.takeIf { hasSelection },
-                moreActions = toolbarMoreActions,
                 onEvent = onEvent,
                 modifier =
                     Modifier
@@ -1025,7 +975,6 @@ private fun QueueBottomToolbar(
     repeatMode: Int,
     collapseIcon: ImageVector,
     selectionActions: List<PlayerMenuAction>? = null,
-    moreActions: List<PlayerMenuAction> = emptyList(),
     onEvent: (QueueEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -1033,13 +982,13 @@ private fun QueueBottomToolbar(
         ?: remember { mutableStateOf(SleepTimerState()) }
     val hapticManager = rememberMetrolistHaptics()
     Row(
-        modifier = modifier.wrapContentWidth().height(64.dp),
+        modifier = modifier.width(240.dp).height(72.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Surface(
-            modifier = Modifier.width(168.dp).height(60.dp),
-            shape = RoundedCornerShape(30.dp),
+            modifier = Modifier.width(176.dp).height(72.dp),
+            shape = RoundedCornerShape(36.dp),
             color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.85f),
         ) {
             Row(
@@ -1146,7 +1095,7 @@ private fun QueueBottomToolbar(
         } else {
             Surface(
                 onClick = { onEvent(QueueEvent.Dismiss) },
-                modifier = Modifier.size(52.dp).tvFocusHighlight(RoundedCornerShape(16.dp), scale = 1f),
+                modifier = Modifier.size(56.dp).tvFocusHighlight(RoundedCornerShape(16.dp), scale = 1f),
                 shape = RoundedCornerShape(16.dp),
                 color = MaterialTheme.colorScheme.tertiaryFixedDim.copy(alpha = 0.85f),
                 contentColor = MaterialTheme.colorScheme.onTertiaryFixedVariant,
@@ -1156,36 +1105,6 @@ private fun QueueBottomToolbar(
                         imageVector = collapseIcon,
                         contentDescription = stringResource(Res.string.collapse),
                         modifier = Modifier.size(32.dp),
-                    )
-                }
-            }
-            if (moreActions.isNotEmpty()) {
-                var moreMenuOpen by remember { mutableStateOf(false) }
-                Box {
-                    IconButton(
-                        onClick = {
-                            hapticManager.perform(HapticEvent.PRESS)
-                            moreMenuOpen = true
-                        },
-                        modifier = Modifier.size(40.dp).navigationPopupSource(),
-                        shapes = IconButtonDefaults.shapes(),
-                    ) {
-                        Icon(
-                            imageVector = MetrolistIcons.Default.MoreVert,
-                            contentDescription = stringResource(Res.string.more_options),
-                            tint = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.size(22.dp),
-                        )
-                    }
-                    ExpressiveSelectionMenu(
-                        expanded = moreMenuOpen,
-                        onDismissRequest = { moreMenuOpen = false },
-                        options = moreActions,
-                        selectedOption = null,
-                        onOptionSelected = { it.onClick() },
-                        optionLabel = { it.title },
-                        optionIcon = { Icon(it.icon, contentDescription = null) },
-                        optionEnabled = { it.enabled },
                     )
                 }
             }
@@ -1206,10 +1125,9 @@ private fun PlaylistHeader(
     onUnlockedChange: (Boolean) -> Unit,
     actions: @Composable RowScope.() -> Unit,
     modifier: Modifier = Modifier,
-    containerColor: Color = MaterialTheme.colorScheme.surfaceContainer,
 ) {
     Surface(
-        color = containerColor,
+        color = MaterialTheme.colorScheme.surfaceContainer,
         shape = shape,
         modifier =
             modifier
@@ -1440,9 +1358,6 @@ private fun TrackItem(
     onMoveDown: (() -> Unit)? = null,
     onMoveToTop: (() -> Unit)? = null,
     onMoveToBottom: (() -> Unit)? = null,
-    isFirst: Boolean = true,
-    isLast: Boolean = true,
-    expressiveGroupShape: Boolean = false,
 ) {
     val hapticManager = rememberMetrolistHaptics()
     val interactionSource = remember { MutableInteractionSource() }
@@ -1454,38 +1369,20 @@ private fun TrackItem(
             animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
             label = "queueCurrentShape",
         ).value.coerceIn(0f, 1f)
-    val baseTopCorner by animateDpAsState(
-        targetValue = if (expressiveGroupShape) (if (isFirst || isPressed) 20.dp else 4.dp) else 12.dp,
-        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
-        label = "queueItemTopCorner",
-    )
-    val baseBottomCorner by animateDpAsState(
-        targetValue = if (expressiveGroupShape) (if (isLast || isPressed) 20.dp else 4.dp) else 12.dp,
-        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
-        label = "queueItemBottomCorner",
-    )
-
-    fun lerpedCorner(baseDp: Dp): CornerSize =
-        object : CornerSize {
-            override fun toPx(
-                shapeSize: Size,
-                density: Density,
-            ): Float =
-                with(density) {
-                    lerp(
-                        baseDp.toPx(),
-                        CircleShape.topStart.toPx(shapeSize, density),
-                        highlightProgress,
-                    )
-                }
-        }
     val shape =
-        remember(baseTopCorner, baseBottomCorner, highlightProgress) {
+        remember(highlightProgress) {
             RoundedCornerShape(
-                topStart = lerpedCorner(baseTopCorner),
-                topEnd = lerpedCorner(baseTopCorner),
-                bottomEnd = lerpedCorner(baseBottomCorner),
-                bottomStart = lerpedCorner(baseBottomCorner),
+                object : CornerSize {
+                    override fun toPx(
+                        shapeSize: Size,
+                        density: Density,
+                    ): Float =
+                        lerp(
+                            queueItemShape.topStart.toPx(shapeSize, density),
+                            CircleShape.topStart.toPx(shapeSize, density),
+                            highlightProgress,
+                        )
+                },
             )
         }
     val artworkShape = animatedCurrentSongArtworkShape(isActive, RoundedCornerShape(6.dp))
@@ -1511,18 +1408,6 @@ private fun TrackItem(
             track.title,
             track.artist,
         )
-    val unselectedRowColor =
-        if (expressiveGroupShape) {
-            if (MaterialTheme.colorScheme.surface.luminance() >= 0.5f) {
-                MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.84f)
-            } else {
-                MaterialTheme.colorScheme.onSurface
-                    .copy(alpha = 0.12f)
-                    .compositeOver(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.72f))
-            }
-        } else {
-            MaterialTheme.colorScheme.surfaceContainer
-        }
     val colors =
         animateCurrentSongColors(
             isCurrent = isActive,
@@ -1532,7 +1417,7 @@ private fun TrackItem(
                 ) {
                     MaterialTheme.colorScheme.primaryContainer
                 } else {
-                    unselectedRowColor
+                    MaterialTheme.colorScheme.surfaceContainer
                 },
             content = if (isSelected || isMoving) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
             subtitle =
