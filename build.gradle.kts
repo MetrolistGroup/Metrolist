@@ -43,7 +43,7 @@ fun forkVersionName(): String {
             ?.take(7)
             ?.lowercase()
     val commitHash = listOf(gitHash, sourceHash).firstOrNull { it?.matches(Regex("[0-9a-f]{7,40}")) == true }
-    return if (commitHash == null) appVersion else "$appVersion+fork.$commitHash"
+    return if (commitHash == null) appVersion else "$appVersion+$commitHash"
 }
 
 extra["metroforkVersionName"] = forkVersionName()

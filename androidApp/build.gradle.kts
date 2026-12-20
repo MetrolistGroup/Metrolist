@@ -192,8 +192,8 @@ java {
 
 val sentryAuthToken = providers.environmentVariable("SENTRY_AUTH_TOKEN").filter(String::isNotBlank)
 val appVersion = rootProject.extra["metroforkVersionName"] as String
-// Match isCrashReportingAvailable. Nightlies never initialize Sentry.
-val includeCrashReporting = !Regex("""^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?\+[0-9a-fA-F]{7,}$""").matches(appVersion)
+// Fork releases are stable even though their version carries commit hash build metadata.
+val includeCrashReporting = true
 val bundledLanguageParser =
     DocumentBuilderFactory
         .newInstance()

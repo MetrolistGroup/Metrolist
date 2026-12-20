@@ -268,6 +268,7 @@ import com.metrolist.shared.model.SortDirection
 import com.metrolist.shared.playback.SleepTimerDefaults
 import com.metrolist.shared.remoteapi.DEFAULT_REMOTE_API_PORT
 import com.metrolist.shared.update.ReleaseVersion
+import com.metrolist.shared.update.UPDATE_CHANNEL_STABLE
 import com.metrolist.shared.youtube.playback.PlaybackNetworkState
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import com.russhwolf.settings.get
@@ -713,7 +714,7 @@ class Settings(
 
     var checkForUpdates by preference(true)
     var updateNotifications by preference(true)
-    var updateChannel by preference("")
+    var updateChannel by preference(UPDATE_CHANNEL_STABLE)
 
     /** Android only: name of the update install method (SYSTEM, ROOT or SHIZUKU). */
     var updateInstallMethod by preference(UpdateInstallMethodKey, "SYSTEM")
