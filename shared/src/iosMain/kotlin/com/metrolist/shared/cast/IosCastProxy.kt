@@ -147,6 +147,8 @@ internal class IosCastProxy(
                 respond(socket, 405)
                 return
             }
+            val mediaInfoRequested =
+                lines.any { it.substringBefore(':').equals("getMediaInfo.sec", true) && it.substringAfter(':').trim() == "1" }
             val rangeHeaders = lines.filter { it.substringBefore(':').equals("Range", true) }
             if (rangeHeaders.size > 1) {
                 respond(socket, 416)
@@ -167,7 +169,7 @@ internal class IosCastProxy(
                 buildString {
                     append("Content-Type: $mime\r\nContent-Length: ${range.length}\r\nAccept-Ranges: bytes\r\n")
                     if (status == 206) append("Content-Range: bytes ${range.start}-${range.endInclusive}/$size\r\n")
-                    append("transferMode.dlna.org: Streaming\r\ncontentFeatures.dlna.org: $DLNA_CONTENT_FEATURES\r\n")
+                    appendDlnaHeaders(stream.media.durationMs, mediaInfoRequested)
                 }
             // Validate and read the first upstream range before promising a successful media response.
             var offset = range.start
