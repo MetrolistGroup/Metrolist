@@ -599,7 +599,7 @@
     <!-- Translators: Imperative action label for history in the search. -->
     <string name="search_history">Verlauf durchsuchen</string>
     <!-- Translators: Privacy switch that hides songs played from search without deleting them. -->
-    <string name="hide_recent_searches">Verstecke "Aus kürzlichen Suchanfragen"</string>
+    <string name="hide_recent_searches">Verstecke \"Aus kürzlichen Suchanfragen\"</string>
     <!-- Translators: Imperative action label for pause search history in the settings. -->
     <string name="pause_search_history">Suchverlauf pausieren</string>
     <!-- Translators: Imperative action label for clear search history in the Home and browse screens and settings. -->
@@ -628,17 +628,17 @@
     <string name="hidden_playlists_empty">Keine ausgeblendeten Bibliothekselemente</string>
     <!-- Translators: Supporting text beneath the hidden playlists empty option in the settings. -->
     <string name="hidden_playlists_empty_desc">Elemente, die du aus der Bibliothek ausblendest, werden hier erscheinen</string>
-    <string name="hide_from_home">Hide from Home</string>
-    <string name="hidden_from_home">%1$s hidden from Home</string>
-    <string name="hidden_home_items">Hidden from Home</string>
-    <string name="hidden_home_items_desc">Show and unhide artists and podcasts hidden from Home. Explicit Speed dial pins stay visible.</string>
-    <string name="hidden_home_items_empty">No items hidden from Home</string>
-    <string name="show_on_home">Show on Home</string>
-    <string name="show_again">Show again</string>
-    <string name="restore_hidden_item_title">Show again?</string>
-    <string name="restore_hidden_item_message">Show “%1$s” again?</string>
-    <string name="unblock_artist_title">Unblock artist?</string>
-    <string name="unblock_artist_message">Allow “%1$s” in queues, recommendations, and stats again?</string>
+    <string name="hide_from_home">Von der Startseite ausblenden</string>
+    <string name="hidden_from_home">%1$s auf der Startseite ausgeblendet</string>
+    <string name="hidden_home_items">Auf der Startseite ausgeblendet</string>
+    <string name="hidden_home_items_desc">Auf der Startseite ausgeblendete Künstler und Podcasts anzeigen bzw. ausblenden. Pins für Inhalte mit explizitem Inhalt bleiben sichtbar.</string>
+    <string name="hidden_home_items_empty">Keine auf der Startseite ausgeblendeten Elemente</string>
+    <string name="show_on_home">Auf der Startseite anzeigen</string>
+    <string name="show_again">Wieder anzeigen</string>
+    <string name="restore_hidden_item_title">Wieder anzeigen?</string>
+    <string name="restore_hidden_item_message">„%1$s“ wieder anzeigen?</string>
+    <string name="unblock_artist_title">Künstler blockieren?</string>
+    <string name="unblock_artist_message">„%1$s“ wieder in Warteschlangen, Empfehlungen und Statistiken zulassen?</string>
     <!-- Translators: Imperative action label for hide from library in the multiple app screens. -->
     <string name="hide_from_library">Aus Bibliothek ausblenden</string>
     <string name="hide_from_library_local">Lokal ausblenden</string>
@@ -698,9 +698,9 @@
     <string name="open_github_profile">GitHub-Profil öffnen</string>
     <!-- Translators: Label for sponsor developer in the About screen. -->
     <string name="sponsor_developer">Entwickler unterstützen</string>
-    <string name="support_prompt_title">Enjoying the app?</string>
-    <string name="support_prompt_message">Support Metrolist's development by supporting the developers behind it. Tap someone to open their support page.</string>
-    <string name="support_prompt_never_show">Never show this again</string>
+    <string name="support_prompt_title">Gefällt dir die App?</string>
+    <string name="support_prompt_message">Unterstützen Sie die Weiterentwicklung von Metrolist, indem Sie die Entwickler hinter dem Projekt unterstützen. Tippen Sie auf einen Namen, um dessen Unterstützungsseite zu öffnen.</string>
+    <string name="support_prompt_never_show">Dies nicht mehr anzeigen</string>
     <!-- Translators: Label for credits collaborator; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for discord in the multiple app screens. -->
     <!-- Translators: Label for telegram in the About screen. -->
@@ -744,14 +744,14 @@
     <string name="discord_status_not_initialized">Nicht initialisiert</string>
     <!-- Translators: Label for authorized in the Discord integration. -->
     <string name="discord_status_authorized">Autorisiert</string>
-    <string name="discord_activity_sharing_hint">If others can't see your music, check "Share my activity" in this account's Discord settings.</string>
+    <string name="discord_activity_sharing_hint">Wenn andere deine Musik nicht sehen können, aktiviere in den Discord-Einstellungen dieses Kontos die Option „Meine Aktivitäten teilen“.</string>
     <!-- Translators: Error message about denied in the Discord integration. -->
     <string name="discord_error_denied">Autorisierung von Discord abgelehnt.</string>
     <!-- Translators: Error message about connection in the Discord integration. -->
     <string name="discord_error_connection_failed">Konnte nicht mit Discord verbunden werden. Metrolist wird es automatisch erneut versuchen.</string>
     <!-- Translators: Error message about no browser in the Discord integration. -->
     <string name="discord_error_no_browser">Keine App verfügbar, um die Discord-Autorisierung zu öffnen.</string>
-    <string name="discord_browsing">Browsing</string>
+    <string name="discord_browsing">Stöbern</string>
     <!-- Translators: Error message about token exchange in the Discord integration. -->
     <string name="discord_error_token_exchange_failed">Token-Austausch fehlgeschlagen. Versuche es erneut.</string>
     <!-- Translators: Error message about token refresh in the Discord integration. -->
@@ -826,19 +826,19 @@
     <!-- Translators: Heading for open supported links in the settings. -->
     <string name="settings_open_supported_links_title">Öffne unterstützte Links</string>
     <!-- Translators: Heading for updates in the settings. -->
-    <string name="settings_updates_title">Updates</string>
+    <string name="settings_updates_title">Aktualisierungen</string>
     <!-- Translators: Supporting text beneath the available option in the settings. -->
     <string name="settings_updates_available_description">Ein neues Metrolist-Update ist verfügbar</string>
     <!-- Translators: Heading for about in the settings. -->
     <string name="settings_about_title">Über Metrolist</string>
     <!-- Translators: Heading for devtools in the settings and app-wide dialogs. -->
     <!-- Translators: Label for devtools enabled in the About screen. -->
-    <string name="metro_easter_egg_enabled">🚇 Welcome to the Metro! Mind the gap.</string>
-    <string name="metro_easter_egg_disabled">Metro mode disabled</string>
-    <string name="metro_easter_egg_title">Metro mode</string>
-    <string name="metro_easter_egg_description">Ride the MP14 train along the playback progress bar. Train artwork by @ipsumhh (x.com/ipsumhh).</string>
-    <string name="devtools_render_backend">Render backend</string>
-    <string name="devtools_render_backend_description">Changes take effect after a restart. Environment and JVM render API overrides take priority. Skiko may fall back if the selected backend cannot initialize.</string>
+    <string name="metro_easter_egg_enabled">🚇 Willkommen in der U-Bahn! Achten Sie auf den Spalt zwischen Bahn und Bahnsteig.</string>
+    <string name="metro_easter_egg_disabled">U-Banh-Modus deaktiviert</string>
+    <string name="metro_easter_egg_title">U-Bahn-Modus</string>
+    <string name="metro_easter_egg_description">Fahre mit dem Zug „MP14“ entlang des Wiedergabe-Fortschrittsbalkens. Zug-Grafik von @ipsumhh (x.com/ipsumhh).</string>
+    <string name="devtools_render_backend">Render-Backend</string>
+    <string name="devtools_render_backend_description">Änderungen werden erst nach einem Neustart wirksam. Überschreibungen der Umgebung und der JVM-Render-API haben Vorrang. Skiko weicht möglicherweise auf das Standard-Backend aus, wenn das ausgewählte Backend nicht initialisiert werden kann.</string>
     <string name="devtools_render_backend_auto">Auto</string>
     <string name="devtools_render_backend_direct3d">Direct3D</string>
     <string name="devtools_render_backend_opengl">OpenGL</string>
@@ -921,11 +921,11 @@
     <!-- Translators: Option or section label for palette vibrant in the Appearance settings. -->
     <string name="theme_palette_vibrant">Vibrant</string>
     <!-- Translators: Option or section label for palette rainbow in the Appearance settings. -->
-    <string name="theme_palette_rainbow">Rainbow</string>
+    <string name="theme_palette_rainbow">Regenbogen</string>
     <!-- Translators: Option or section label for palette fruit salad in the Appearance settings. -->
     <string name="theme_palette_fruit_salad">Fruit Salad</string>
     <!-- Translators: Option or section label for palette monochrome in the Appearance settings. -->
-    <string name="theme_palette_monochrome">Monochrome</string>
+    <string name="theme_palette_monochrome">Monochrom</string>
     <!-- Translators: Option or section label for palette neutral in the Appearance settings. -->
     <string name="theme_palette_neutral">Neutral</string>
     <!-- Translators: Name of the app’s original icon in the icon picker. -->
@@ -1102,15 +1102,15 @@
     <!-- Translators: Option or section label for auto playlists in the Appearance settings. -->
     <string name="appearance_auto_playlists">Automatische Playlists</string>
     <!-- Translators: Imperative action label for show liked playlist in the Appearance settings. -->
-    <string name="appearance_show_liked_playlist">"Gelikte Songs"-Playlist</string>
+    <string name="appearance_show_liked_playlist">\"Gelikte Songs\"-Playlist</string>
     <!-- Translators: Imperative action label for show downloaded playlist in the Appearance settings. -->
-    <string name="appearance_show_downloaded_playlist">"Downloads"-Playlist</string>
+    <string name="appearance_show_downloaded_playlist">\"Downloads\"-Playlist</string>
     <!-- Translators: Imperative action label for show top playlist in the Appearance settings. -->
     <string name="appearance_show_top_playlist">Top-Playlist</string>
     <!-- Translators: Confirmation message about show uploaded playlist in the Appearance settings. -->
-    <string name="appearance_show_uploaded_playlist">"Hochgeladen"-Playlist</string>
+    <string name="appearance_show_uploaded_playlist">\"Hochgeladen\"-Playlist</string>
     <!-- Translators: Imperative action label for show cached playlist in the Appearance settings. -->
-    <string name="appearance_show_cached_playlist">"Im Cache"-Playlist</string>
+    <string name="appearance_show_cached_playlist">\"Im Cache\"-Playlist</string>
     <!-- Player Settings -->
     <!-- Translators: Heading for player settings in the settings. -->
     <string name="player_settings_title">Player und Audio</string>
@@ -1272,7 +1272,7 @@
     <!-- Translators: Title of the Android Auto setting for voice queries that match both a song title and an artist name. -->
     <string name="android_auto_voice_search_name_conflict">Voice search name conflicts</string>
     <!-- Translators: Description text beneath the voice search name conflict option in the Android Auto settings. -->
-    <string name="android_auto_voice_search_name_conflict_desc">Choose whether a name that matches both a song and an artist starts the song or the artist's songs.</string>
+    <string name="android_auto_voice_search_name_conflict_desc">Choose whether a name that matches both a song and an artist starts the song or the artist\'s songs.</string>
     <!-- Translators: Option label for preferring the song title when a voice query matches both a song and an artist. -->
     <string name="android_auto_voice_search_prefer_song">Prefer song</string>
     <!-- Translators: Option label for preferring the artist when a voice query matches both a song and an artist. -->
@@ -1423,7 +1423,7 @@
     <!-- Translators: Imperative action label for scrobble enable in the scrobbling settings. -->
     <string name="scrobble_enable">Scrobbeln</string>
     <!-- Translators: Option or section label for now playing in the scrobbling settings. -->
-    <string name="scrobble_now_playing">"Aktuelle Wiedergabe"-Updates</string>
+    <string name="scrobble_now_playing">\"Aktuelle Wiedergabe\"-Updates</string>
     <!-- Translators: Status while connecting a scrobbling service account. -->
     <string name="scrobble_connecting">Verbindung wird hergestellt…</string>
     <!-- Translators: Error message about login required; retained for translation compatibility but not currently referenced by app code. -->
@@ -2964,7 +2964,7 @@
     <!-- Translators: Warning beneath the sensitive-data message in advanced YouTube sign-in. -->
     <string name="token_login_sensitive_warning_generic">Teile NICHT diesen Token.</string>
     <!-- Translators: The labels are the signed-in token menu item, Show token, Save changes and Sign in. -->
-    <string name="token_login_guide">1. On a device where you are signed in, open the Metrolist account menu and select "%1$s". Turn on "%2$s" and copy the entire token.\n2. On this device, turn on "%2$s", replace all the text with your token and select "%3$s".\n\nIf verification fails, check your connection and make sure you copied the whole token. If you are still signed out, choose "%4$s" in the account menu.\n\nAnyone with your token can access your account.</string>
+    <string name="token_login_guide">1. On a device where you are signed in, open the Metrolist account menu and select \"%1$s\". Turn on \"%2$s\" and copy the entire token.\n2. On this device, turn on \"%2$s\", replace all the text with your token and select \"%3$s\".\n\nIf verification fails, check your connection and make sure you copied the whole token. If you are still signed out, choose \"%4$s\" in the account menu.\n\nAnyone with your token can access your account.</string>
     <!-- Translators: Error message about missing auth cookie in the advanced YouTube sign-in. -->
     <string name="token_login_error_missing_auth_cookie">Inkludiere einen nicht-leeren APISID, __Secure-1PAPISID oder __Secure-3PAPISID-Cookie.</string>
     <!-- Translators: Heading for picker in the account menu. -->
@@ -3100,7 +3100,7 @@
     <string name="cast_background_expired">Background casting ended. Reconnect and keep Metrolist open.</string>
     <string name="cast_listen_together_active">Leave Listen Together before casting.</string>
     <string name="cast_device_description_url">Device description URL</string>
-    <string name="cast_device_description_url_hint">Use the renderer's HTTP device description URL with its private IPv4 address. Hostnames are not supported.</string>
+    <string name="cast_device_description_url_hint">Use the renderer\'s HTTP device description URL with its private IPv4 address. Hostnames are not supported.</string>
     <!-- Translators: Message explaining permission required in the casting. -->
     <string name="cast_permission_required">Um Cast-Geräte zu finden, ist Zugriff auf das lokale Netzwerk erforderlich.</string>
     <!-- Translators: Imperative action label for no media in the casting. -->
@@ -3510,7 +3510,7 @@
     <!-- Translators: Imperative action label for sign in in the account menu. -->
     <string name="account_sign_in">Anmelden</string>
     <string name="account_keyring_required">Metrolist needs access to your system keyring to restore your account. Unlock the keyring. Metrolist will retry automatically.</string>
-    <string name="account_linux_keyring_required">Metrolist needs a system keyring to restore your account. Install libsecret-tools or your distribution's package that provides secret-tool, and make sure your keyring is running and unlocked. Metrolist will retry automatically.</string>
+    <string name="account_linux_keyring_required">Metrolist needs a system keyring to restore your account. Install libsecret-tools or your distribution\'s package that provides secret-tool, and make sure your keyring is running and unlocked. Metrolist will retry automatically.</string>
     <!-- Translators: Error message about logout WebView in the account menu. -->
     <string name="account_logout_webview_failed">Abgemeldet, aber das WebView-Anmeldeprofil konnte nicht entfernt werden.</string>
     <!-- Translators: Error message about WebView remove in the account menu. -->
@@ -4949,7 +4949,7 @@
     <string name="lyrics_share_story_style">Customize image</string>
     <string name="lyrics_share_color">%1$s: %2$s</string>
     <string name="lyrics_share_save_image">PNG speichern</string>
-    <string name="lyrics_share_text">"%1$s"\n\n%2$s - %3$s\n%4$s</string>
+    <string name="lyrics_share_text">\"%1$s\"\n\n%2$s - %3$s\n%4$s</string>
     <string name="edit_artist">Künstler bearbeiten</string>
     <string name="artist_name">Künstlername</string>
     <string name="clear_artist_alias">Künstler-Alias leeren</string>
@@ -5088,7 +5088,7 @@
     <string name="copy_error">Copy error</string>
     <string name="playlist_save_stopped">Das Hinzufügen zu %1$s wurde unterbrochen. Versuchen Sie es erneut, um den Vorgang abzuschließen.</string>
     <string name="playlist_cache_failed">Auf YouTube unter %1$s gespeichert. Versuchen Sie es erneut, um dieses Gerät zu aktualisieren.</string>
-    <string name="playlist_save_failed">Couldn't add to %1$s</string>
+    <string name="playlist_save_failed">Couldn\'t add to %1$s</string>
     <string name="playlist_save_pending">Unter %1$s gespeichert. Wird synchronisiert, sobald eine Internetverbindung besteht.</string>
     <string name="playlist_save_skipped">Übersprungene Duplikate in %1$s</string>
     <string name="playlist_add_progress">%1$d von %2$d Titel verarbeitet</string>
@@ -5100,8 +5100,8 @@
     <string name="upload_already_exists">Dieser Song ist bereits in deinen YouTube Music-Uploads.</string>
     <string name="delete_upload">Upload löschen</string>
     <string name="delete_upload_question">Diesen Upload aus YouTube Music löschen?</string>
-    <string name="like_all">Alle zu "Favoriten" hinzufügen</string>
-    <string name="dislike_all">Alle aus "Favoriten" entfernen</string>
+    <string name="like_all">Alle zu \"Favoriten\" hinzufügen</string>
+    <string name="dislike_all">Alle aus \"Favoriten\" entfernen</string>
     <!-- Translators: Review heading. Quantity is the number of selected playlists; %1$s is the provider name. -->
     <plurals name="import_review_playlists">
         <item quantity="one">%1$s Playlist überprüfen</item>
@@ -5402,7 +5402,7 @@
     <string name="keep_paused_on_song_change">Pause beim Wechseln von Songs beibehalten</string>
     <string name="keep_paused_on_song_change_description">Bleibe pausiert, wenn du auf diesem Gerät einen Song überspringst oder zu einem anderen wechselst</string>
     <string name="play_alongside_other_apps">Play alongside other apps</string>
-    <string name="play_alongside_other_apps_description">Keep music playing when other apps play audio or use the microphone. Metrolist won't request audio focus except in cars, which need it to play sound.</string>
+    <string name="play_alongside_other_apps_description">Keep music playing when other apps play audio or use the microphone. Metrolist won\'t request audio focus except in cars, which need it to play sound.</string>
     <string name="error_audio_output_unavailable">Der Audio-Ausgang ist nicht verfügbar. Überprüfe deine System-Audioeinstellungen und versuche es erneut.</string>
     <string name="playlist_removed_from_youtube">Diese Playlist ist nicht länger auf YouTube Music verfügbar und wurde aus deiner Bibliothek entfernt. Heruntergeladene Songs sind weiterhin verfügbar.</string>
     <string name="mini_player_cookie_artwork">Keksgeformte Cover</string>
@@ -5526,15 +5526,15 @@
     <string name="ai_setup_browser_failed">Could not open the browser. Try again.</string>
     <string name="ai_setup_sign_in">Sign in to OpenRouter</string>
     <string name="ai_setup_configure">Choose your model and language</string>
-    <string name="ai_setup_model_description">This model translates your lyrics for free within OpenRouter's limits. A song can use more than one request. You can choose paid models and other providers in the advanced settings.</string>
+    <string name="ai_setup_model_description">This model translates your lyrics for free within OpenRouter\'s limits. A song can use more than one request. You can choose paid models and other providers in the advanced settings.</string>
     <string name="ai_setup_verify_description">Done sends a short sample to your chosen free model. Translation turns on only after the test succeeds.</string>
     <string name="ai_setup_verifying">Testing translation…</string>
-    <string name="ai_setup_privacy_hint">Your OpenRouter data policy excludes this model's endpoints. Review the free-model and provider options in OpenRouter's privacy settings, then retry.</string>
+    <string name="ai_setup_privacy_hint">Your OpenRouter data policy excludes this model\'s endpoints. Review the free-model and provider options in OpenRouter\'s privacy settings, then retry.</string>
     <string name="ai_setup_key_hint">Sign in to OpenRouter again to replace the invalid or expired key, then retry.</string>
     <string name="ai_setup_credit_hint">Check your account balance and the credit limit on your OpenRouter key. An OAuth key can have its own limit. Retry after resolving the limit.</string>
     <string name="ai_setup_rate_hint">Wait and retry, or choose another free model. OpenRouter limits free requests per minute and per day. Switching models may not bypass an account limit.</string>
     <string name="ai_setup_daily_hint">Try tomorrow or add credits in OpenRouter to raise your free daily limit. Changing models will not bypass this limit.</string>
-    <string name="ai_setup_minute_hint">Wait for OpenRouter's per-minute limit to reset, then retry. Changing models will not bypass this limit.</string>
+    <string name="ai_setup_minute_hint">Wait for OpenRouter\'s per-minute limit to reset, then retry. Changing models will not bypass this limit.</string>
     <string name="ai_setup_busy_hint">The available free models are temporarily busy. Try again later.</string>
     <string name="ai_setup_model_hint">Choose another free model, or retry when this model is available.</string>
     <string name="ai_setup_network_hint">Check your internet connection, then retry.</string>
@@ -5575,7 +5575,7 @@
     <!-- Translators: Sticker label for the Listening Age chapter in Wrapped. -->
     <string name="wrapped_listening_age_eyebrow">Your listening age</string>
     <!-- Translators: Headline showing the user's calculated listening age in Wrapped. -->
-    <string name="wrapped_listening_age_headline">You listen like you're %1$d</string>
+    <string name="wrapped_listening_age_headline">You listen like you\'re %1$d</string>
     <!-- Translators: Subtitle explaining the average release year and dominant decade in Wrapped. -->
     <string name="wrapped_listening_age_detail">Your streams average %1$d, with %2$ds energy leading the way.</string>
     <string name="wrapped_artist_mix">Your artist mix</string>
@@ -5650,18 +5650,18 @@
     <string name="remote_api_token">Access token</string>
     <string name="remote_api_clients">Clients</string>
     <string name="remote_api_add_client">Add client</string>
-    <string name="remote_api_add_client_summary">Create an access token for a script or assistant</string>
+    <string name="remote_api_add_client_summary">Erstellen Sie ein Zugriffstoken für ein Skript oder einen Assistenten</string>
     <string name="remote_api_client_name_hint">Client name</string>
     <!-- Translators: %1$s is the name of the client that was just added. -->
-    <string name="remote_api_new_token">Token for %1$s</string>
+    <string name="remote_api_new_token">Token für %1$s</string>
     <!-- Translators: %1$s is the access token, shown once so it can be copied or typed on another device. -->
-    <string name="remote_api_new_token_summary">%1$s\nCopy it now. It is not shown again.</string>
-    <string name="remote_api_new_token_done">Done</string>
+    <string name="remote_api_new_token_summary">%1$s\nJetzt kopieren. Es wird nicht erneut angezeigt.</string>
+    <string name="remote_api_new_token_done">Fertig</string>
     <!-- Translators: %1$s is the date and time a client last used the API. -->
-    <string name="remote_api_client_last_used">Last used %1$s</string>
-    <string name="remote_api_client_never_used">Never used</string>
-    <string name="remote_api_local_network_denied">Other devices cannot reach Metrolist without the local network permission. Allow it in the system settings to turn this on.</string>
-    <string name="remote_api_revoke">Revoke</string>
+    <string name="remote_api_client_last_used">Zuletzt verwendet: %1$s</string>
+    <string name="remote_api_client_never_used">Nie benutzt</string>
+    <string name="remote_api_local_network_denied">Andere Geräte können ohne die Berechtigung für das lokale Netzwerk nicht auf Metrolist zugreifen. Erlauben Sie dies in den Systemeinstellungen, um diese Funktion zu aktivieren.</string>
+    <string name="remote_api_revoke">Widerrufen</string>
     <!-- Translators: %1$s is the name of a client. -->
-    <string name="remote_api_revoke_message">%1$s is disconnected and can no longer connect. This cannot be undone.</string>
+    <string name="remote_api_revoke_message">%1$s ist getrennt und kann keine Verbindung mehr herstellen. Dieser Vorgang kann nicht rückgängig gemacht werden.</string>
 </resources>
