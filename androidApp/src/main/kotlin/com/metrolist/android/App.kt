@@ -208,6 +208,7 @@ class App :
                         initializeApp(appStart)
                         infrastructureReady = true
                         withContext(Dispatchers.IO) {
+                            playbackNetworkMonitor.start()
                             Snapshot.withMutableSnapshot { SongLikeState.initialize() }
                             AuthManager().restorePersistedSession()
                         }
@@ -296,7 +297,6 @@ class App :
         checkAndroidDatabaseVersion(this)
         LastFM.initialize(SharedBuildConfig.LASTFM_API_KEY, SharedBuildConfig.LASTFM_SECRET)
         LastFM.renderedPageLoader = LastFmGalleryBrowser::load
-        playbackNetworkMonitor.start()
         AppLocale.sync(this)
         legacyInstallMigration = LegacyInstallMigration(this)
         hadLegacyInstallationAtStartup = legacyInstallMigration.hasLegacyInstallation()
