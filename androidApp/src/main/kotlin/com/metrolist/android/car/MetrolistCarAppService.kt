@@ -24,14 +24,14 @@ class MetrolistCarAppService : CarAppService() {
         if (BuildConfig.DEBUG) {
             HostValidator.ALLOW_ALL_HOSTS_VALIDATOR
         } else {
-            HostValidator.Builder(applicationContext)
+            HostValidator
+                .Builder(applicationContext)
                 .addAllowedHosts(CarAppR.array.hosts_allowlist_sample)
                 // AARE's official release signing certificate (https://github.com/prototux/AARE#install)
                 .addAllowedHost(
                     "net.prototux.aare",
                     "63ef0de1db2c09bb7fb25ce7ea4adc3538af423b885278b59df2889c7f18286f",
-                )
-                .build()
+                ).build()
         }
 
     override fun onCreateSession(): Session = MetrolistCarSession()
