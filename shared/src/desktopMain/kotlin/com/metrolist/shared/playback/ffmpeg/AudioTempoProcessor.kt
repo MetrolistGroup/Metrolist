@@ -188,7 +188,11 @@ internal class AudioTempoProcessor(
             try {
                 avfilter_get_by_name("atempo") != null
             } catch (error: UnsatisfiedLinkError) {
-                PlaybackEventLog.warn(PlaybackEventKind.PLAYER, "FFmpeg filters unavailable. Playing at normal speed and pitch.")
+                PlaybackEventLog.warn(
+                    PlaybackEventKind.PLAYER,
+                    "FFmpeg filters unavailable. Playing at normal speed and pitch.",
+                    error = error,
+                )
                 false
             }
         }
