@@ -219,6 +219,12 @@ class App :
                             playbackNetworkMonitor.start()
                             // Open Room under startup recovery before background observers race to configure the journal.
                             if (onboardingManager.isComplete) get<MusicDatabase>().useReaderConnection { }
+                            Snapshot.withMutableSnapshot {
+                                migrateLegacyEqualizerProfiles()
+                                EqualizerProfiles.ensureDefaultProfile()
+                                // A new default writes JSON after the initial profile lookup. Warm the playback cache too.
+                                EqualizerProfiles.configuration
+                            }
                             Snapshot.withMutableSnapshot { SongLikeState.initialize() }
                             AuthManager().restorePersistedSession()
                         }
@@ -316,8 +322,6 @@ class App :
         setPlaybackServicesEnabled(onboardingManager.isComplete)
         migrateTelemetryConsent()
         migrateCleartextIntegrations()
-        migrateLegacyEqualizerProfiles()
-        EqualizerProfiles.ensureDefaultProfile()
 
         if (onboardingManager.isComplete) SentryManager.initialize(this)
 
