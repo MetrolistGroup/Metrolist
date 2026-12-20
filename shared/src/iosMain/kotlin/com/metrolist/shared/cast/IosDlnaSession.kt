@@ -117,6 +117,11 @@ internal class IosDlnaSession(
                 }
             }
             setUriFailure?.let { throw it }
+            synchronized(seekLock) {
+                if (closed) return@withContext
+                mediaDurationMs = media.durationMs
+                _state.value = _state.value.withAcceptedDlnaTrack(mediaDurationMs, mediaGeneration)
+            }
             normalizeSonosPlayMode()
             val receiverVolume = readVolume(logFailure = false)
             // Samsung and many other renderers reject Seek while STOPPED (UPnP 701), so retry it once playback starts.
@@ -144,7 +149,6 @@ internal class IosDlnaSession(
             loading.ensureActive()
             synchronized(seekLock) {
                 if (closed) return@withContext
-                mediaDurationMs = media.durationMs
                 _state.value =
                     CastSessionState(
                         connected = true,

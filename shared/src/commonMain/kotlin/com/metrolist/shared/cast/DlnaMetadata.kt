@@ -50,6 +50,17 @@ private fun StringBuilder.appendOptionalTrackMetadata(media: CastMedia) {
     }
 }
 
+// A cancelled handoff can resume observation after SetAVTransportURI but before Play or Seek finishes.
+internal fun CastSessionState.withAcceptedDlnaTrack(
+    durationMs: Long,
+    mediaGeneration: Long,
+): CastSessionState =
+    if (connected) {
+        CastSessionState(connected = true, durationMs = durationMs, volume = volume, mediaGeneration = mediaGeneration)
+    } else {
+        this
+    }
+
 internal fun dlnaTrackDurationMs(
     mediaDurationMs: Long,
     currentMs: Long,
