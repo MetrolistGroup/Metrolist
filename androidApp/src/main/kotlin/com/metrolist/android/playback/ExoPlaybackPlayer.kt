@@ -475,7 +475,7 @@ class ExoPlaybackPlayer(
                         if (createdPlayer === exo) {
                             val initialRoute = !routeObserved
                             if (signal.routeId != null) routeObserved = true
-                            maybeRecoverAudioOutput(signal.copy(initialRoute = initialRoute))
+                            maybeRecoverAudioOutput(if (initialRoute) signal.copy(initialRoute = true) else signal)
                         }
                     }
                 },
@@ -1124,10 +1124,8 @@ class ExoPlaybackPlayer(
                 if (source !== exo) return
                 sleepingForOffloadState.value = sleepingForOffload
                 if (sleepingForOffload && offloadRequested()) {
-                    offloadSleepStallTracker.onSleepingForOffload(
-                        nowMs = SystemClock.elapsedRealtime(),
-                        outputPosition = silenceSupport[source]?.playbackHeadPosition,
-                    )
+                    offloadSleepStallTracker.onSleepingForOffload(SystemClock.elapsedRealtime())
+                    silenceSupport[source]?.pollPlaybackHead()
                 } else if (!sleepingForOffload) {
                     offloadSleepStallTracker.reset()
                 }
@@ -3781,9 +3779,9 @@ class ExoPlaybackPlayer(
                 nowMs = now,
             )
         val playbackProgressStalledMs = progressWatchdog.stalledForMs(now)
-        if (offloadRequested() &&
+        if (sleepingForOffloadState.value && offloadRequested() &&
             offloadSleepStallTracker.shouldDisableOffload(
-                outputPosition = silenceSupport[exo]?.playbackHeadPosition,
+                sample = silenceSupport[exo]?.pollPlaybackHead(),
                 expectProgress = expectProgress,
                 nowMs = now,
             )
