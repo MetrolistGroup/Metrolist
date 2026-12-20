@@ -19,9 +19,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import com.metrolist.android.BuildConfig
 import com.metrolist.android.extensions.findActivity
 import com.metrolist.android.locale.AppLocale
 import com.metrolist.android.locale.rememberAppLanguageChoices
+import com.metrolist.android.utils.isAndroidCrashReportingAvailable
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.brand_discord
@@ -65,7 +67,6 @@ import com.metrolist.shared.ui.settings.SettingsHostChoice
 import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.ui.settings.SettingsPlatform
 import com.metrolist.shared.ui.settings.SharedSettingsHost
-import com.metrolist.shared.utils.isCrashReportingAvailable
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
@@ -88,7 +89,7 @@ internal fun OnboardingScreen(
                 add(OnboardingPage.WELCOME)
                 if (hasLegacyInstallation && !libraryStartedFresh) add(OnboardingPage.MIGRATION)
                 if (hasLegacyInstallation && !libraryStartedFresh) add(OnboardingPage.MIGRATION_COMPLETE)
-                if (isCrashReportingAvailable()) add(OnboardingPage.CRASH_REPORTS)
+                if (isAndroidCrashReportingAvailable()) add(OnboardingPage.CRASH_REPORTS)
                 add(OnboardingPage.NOTIFICATIONS)
                 add(OnboardingPage.LANGUAGE_LYRICS)
                 add(OnboardingPage.PLAYBACK)
@@ -97,6 +98,7 @@ internal fun OnboardingScreen(
         }
     var currentPageName by rememberSaveable { mutableStateOf(OnboardingPage.WELCOME.name) }
     var sendCrashReports by rememberSaveable { mutableStateOf(false) }
+    var fossNoticeDismissed by rememberSaveable { mutableStateOf(false) }
     var startingFresh by rememberSaveable { mutableStateOf(false) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
@@ -141,7 +143,7 @@ internal fun OnboardingScreen(
                     libraryStartedFresh = true
                     error = null
                     currentPageName =
-                        if (isCrashReportingAvailable()) OnboardingPage.CRASH_REPORTS.name else OnboardingPage.NOTIFICATIONS.name
+                        if (isAndroidCrashReportingAvailable()) OnboardingPage.CRASH_REPORTS.name else OnboardingPage.NOTIFICATIONS.name
                 } else {
                     nextPage()
                 }
@@ -378,6 +380,9 @@ internal fun OnboardingScreen(
             onLogin = { onComplete(sendCrashReports, OnboardingDestination.LOGIN) },
             onRestore = { onComplete(sendCrashReports, OnboardingDestination.BACKUP_RESTORE) },
         )
+    }
+    if (BuildConfig.FOSS && page == OnboardingPage.WELCOME && !fossNoticeDismissed) {
+        FossNoticeDialog(onDismiss = { fossNoticeDismissed = true })
     }
 }
 
