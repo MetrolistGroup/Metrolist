@@ -1534,8 +1534,38 @@ fun PlayerScreen(
                 (showFullscreenThumbnailBackground || usesCanvasThumbnail) &&
                     !showVideoSurface &&
                     !uiState.isLyricsVisible &&
-                    !(useLandscapeLayout && (useTabletLayout || landscapeQueueVisible))
+                    !(useLandscapeLayout && useTabletLayout)
             val activeFullscreenSwipeState = fullscreenSwipeState.takeIf { swipesFullscreenBackground }
+            // Only the visible artwork swipe box drives the backdrop: the queue's while it is open, else the player's.
+            val playerSwipeState = activeFullscreenSwipeState.takeUnless { landscapeQueueVisible }
+            val queueSwipeState = activeFullscreenSwipeState.takeIf { landscapeQueueVisible }
+            // Keeps lyrics readable over bright artwork or gradients; a no-op for the solid background.
+            val playerLyricsContrastScrim: @Composable (Boolean) -> Unit = { visible ->
+                if (playerBackground != PlayerBackgroundStyle.SOLID) {
+                    val hasArtwork =
+                        playerBackground == PlayerBackgroundStyle.BLURRED_ARTWORK ||
+                            playerBackground == PlayerBackgroundStyle.LIQUID
+                    if (!hasArtwork || currentSong?.displayThumbnail != null) {
+                        LyricsContrastScrim(
+                            backgroundColors =
+                                if (!hasArtwork) {
+                                    gradientColorStops
+                                        .map { (_, color) ->
+                                            Color.Black.copy(alpha = 0.2f).compositeOver(color.compositeOver(backgroundColor))
+                                        }.ifEmpty { listOf(backgroundColor) }
+                                } else {
+                                    listOf(backgroundColor)
+                                },
+                            artworkUrl = currentSong?.displayThumbnail.takeIf { hasArtwork },
+                            artworkScrimAlpha = 0.3f,
+                            artworkWhiteAlpha = 0.12f,
+                            isLiquid = playerBackground == PlayerBackgroundStyle.LIQUID,
+                            visible = visible,
+                            foregroundColor = textBackgroundColor,
+                        )
+                    }
+                }
+            }
             val landscapeOverlayControls = supportsLandscapeOverlayControls && !isTv && playerType == PlayerType.MODERN
             val hasSleepTimerButton =
                 when {
@@ -1804,31 +1834,8 @@ fun PlayerScreen(
                                     artworkCrossfade = artworkCrossfade,
                                 )
                             }
-                            if (playerBackground != PlayerBackgroundStyle.SOLID) {
-                                val hasArtwork =
-                                    playerBackground == PlayerBackgroundStyle.BLURRED_ARTWORK ||
-                                        playerBackground == PlayerBackgroundStyle.LIQUID
-                                val isLiquid = playerBackground == PlayerBackgroundStyle.LIQUID
-                                if (!hasArtwork || currentSong?.displayThumbnail != null) {
-                                    LyricsContrastScrim(
-                                        backgroundColors =
-                                            if (!hasArtwork) {
-                                                gradientColorStops
-                                                    .map { (_, color) ->
-                                                        Color.Black.copy(alpha = 0.2f).compositeOver(color.compositeOver(backgroundColor))
-                                                    }.ifEmpty { listOf(backgroundColor) }
-                                            } else {
-                                                listOf(backgroundColor)
-                                            },
-                                        artworkUrl = currentSong?.displayThumbnail.takeIf { hasArtwork },
-                                        artworkScrimAlpha = 0.3f,
-                                        artworkWhiteAlpha = 0.12f,
-                                        isLiquid = isLiquid,
-                                        visible = uiState.isLyricsVisible && !(landscapeLyricsExpanded && !isTv),
-                                        foregroundColor = textBackgroundColor,
-                                    )
-                                }
-                            }
+                            // The fullscreen lyrics overlay draws its own scrim over its own backdrop.
+                            playerLyricsContrastScrim(uiState.isLyricsVisible && !(landscapeLyricsExpanded && !isTv))
                             val handleBackdropInFullscreenOverlay = useLandscapeLayout && !isTv && uiState.isLyricsVisible
                             if (!uiState.isLyricsVisible && !handleBackdropInFullscreenOverlay) {
                                 val renderFeatheredCanvas =
@@ -2108,7 +2115,7 @@ fun PlayerScreen(
                                                 ArtworkSwipeBox(
                                                     enabled = artworkSwipeEnabled,
                                                     sensitivity = Settings.shared.swipeSensitivity,
-                                                    fullscreenSwipeState = activeFullscreenSwipeState,
+                                                    fullscreenSwipeState = playerSwipeState,
                                                     canNavigatePrevious = uiState.hasPreviousTrack(),
                                                     canNavigateNext = uiState.canSkipNext,
                                                     previousArtworkUrl = uiState.previousArtworkUrl(),
@@ -2298,7 +2305,7 @@ fun PlayerScreen(
                                                                 isVideoModeResolving = isVideoModeResolving,
                                                                 lyricsOnLeft = landscapeLyricsOnLeft,
                                                                 onLyricsOnLeftChange = { Settings.shared.landscapeLyricsOnLeft = it },
-                                                                fullscreenSwipeState = activeFullscreenSwipeState,
+                                                                fullscreenSwipeState = playerSwipeState,
                                                                 usesFullscreenThumbnail =
                                                                     showFullscreenThumbnailBackground ||
                                                                         useLandscapeFeatheredArtwork,
@@ -2349,6 +2356,7 @@ fun PlayerScreen(
                                                                 onArtworkSeek = onArtworkSeek,
                                                                 seekFeedback = seekFeedback,
                                                                 seekFeedbackVisible = seekFeedbackVisible,
+                                                                fullscreenSwipeState = queueSwipeState,
                                                             )
                                                         }
                                                     }
@@ -2427,6 +2435,7 @@ fun PlayerScreen(
                                                 )
                                             }
                                         }
+                                        playerLyricsContrastScrim(true)
                                         LandscapeLyricsFullscreenContent(
                                             viewModel = viewModel,
                                             currentSong = currentSong,

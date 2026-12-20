@@ -3570,6 +3570,7 @@ internal fun LandscapeQueuePlayerContent(
     onArtworkSeek: (Long) -> Unit,
     seekFeedback: SeekFeedback?,
     seekFeedbackVisible: Boolean,
+    fullscreenSwipeState: FullscreenArtworkSwipeState? = null,
     modifier: Modifier = Modifier,
 ) {
     val isPlaybackLoading by viewModel.isPlaybackLoading.collectWhilePlayerActive()
@@ -3641,7 +3642,8 @@ internal fun LandscapeQueuePlayerContent(
             Box(modifier = Modifier.fillMaxSize()) {
                 if (currentSong?.displayThumbnail != null) {
                     ArtworkSwipeBox(
-                        enabled = artworkSwipeEnabled,
+                        // The box draws no cover of its own; without the backdrop's swipe state a drag would slide covers over a still one.
+                        enabled = artworkSwipeEnabled && fullscreenSwipeState != null,
                         sensitivity = artworkSwipeSensitivity,
                         canNavigatePrevious = uiState.hasPreviousTrack(),
                         canNavigateNext = uiState.canSkipNext,
@@ -3658,6 +3660,7 @@ internal fun LandscapeQueuePlayerContent(
                         onPrevious = viewModel::previousTrack,
                         onNext = viewModel::nextTrack,
                         swipeEdgePadding = 0.dp,
+                        fullscreenSwipeState = fullscreenSwipeState,
                         modifier =
                             Modifier
                                 .fillMaxSize()
