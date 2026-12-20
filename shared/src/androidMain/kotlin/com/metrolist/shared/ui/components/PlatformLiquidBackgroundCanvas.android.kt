@@ -622,7 +622,20 @@ private class ArtworkShaderRenderer {
             shader.setFloatUniform("crossfade", if (previous == null) 1f else alpha)
             shader.setFloatUniform("liquid", if (style == null) 1f else 0f)
             shader.setFloatUniform("crop", crop)
-            shader.setFloatUniform("treatment", style?.scrimAlpha ?: 0f, if (style?.lyricsGradient == true) 1f else 0f, 0f, 0f)
+            val horizontalSeamPx = (style?.horizontalMirrorSeam ?: 0f) * w
+            val horizontalDir =
+                when {
+                    style == null || style.horizontalMirrorSeam <= 0f -> 0f
+                    style.horizontalMirrorFromEnd -> -1f
+                    else -> 1f
+                }
+            shader.setFloatUniform(
+                "treatment",
+                style?.scrimAlpha ?: 0f,
+                if (style?.lyricsGradient == true) 1f else 0f,
+                horizontalSeamPx,
+                horizontalDir,
+            )
             shader.setFloatUniform("mirror", (style?.mirrorSeam ?: 0f) * h, (style?.mirrorFadeStart ?: 0f) * h)
             paint.shader = shader
             scope.drawIntoCanvas { it.nativeCanvas.drawRect(0f, 0f, w, h, paint) }
@@ -639,6 +652,7 @@ internal actual fun PlatformArtworkBackgroundCanvas(
     artwork: ImageBitmap,
     modifier: Modifier,
     style: ArtworkBackdropStyle,
+    liveArtwork: (() -> ImageBitmap?)?,
 ) {
     val renderer = remember { if (Build.VERSION.SDK_INT >= 33) ArtworkShaderRenderer() else null }
     val bitmap =
@@ -654,7 +668,15 @@ internal actual fun PlatformArtworkBackgroundCanvas(
             }
         }
     if (Build.VERSION.SDK_INT >= 33 && renderer?.available == true) {
-        Canvas(modifier.fillMaxSize()) { renderer.draw(this, bitmap, null, 1f, 0L, style) }
+        Canvas(modifier.fillMaxSize()) {
+            val activeBitmap =
+                liveArtwork
+                    ?.invoke()
+                    ?.asAndroidBitmap()
+                    ?.takeIf { it.config != Bitmap.Config.HARDWARE }
+                    ?: bitmap
+            renderer.draw(this, activeBitmap, null, 1f, 0L, style)
+        }
     } else if (Build.VERSION.SDK_INT < 31 && style.blurRadiusPx > 0f) {
         BoxWithConstraints(modifier) {
             val density = LocalDensity.current
@@ -679,6 +701,6 @@ internal actual fun PlatformArtworkBackgroundCanvas(
             )
         }
     } else {
-        LegacyArtworkBackground(artwork, modifier, style)
+        LegacyArtworkBackground(artwork, modifier, style, liveArtwork)
     }
 }

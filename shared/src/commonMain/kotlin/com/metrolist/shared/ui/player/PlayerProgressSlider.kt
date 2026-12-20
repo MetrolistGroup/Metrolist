@@ -68,6 +68,7 @@ internal fun PlayerProgressSlider(
     showTimers: Boolean = true,
     timerTextStyle: TextStyle = MaterialTheme.typography.labelMedium,
     isLive: Boolean = false,
+    timerBloom: Boolean = false,
 ) {
     val active = LocalPlayerContentActive.current
     val positionActive = LocalPlayerPositionActive.current
@@ -241,28 +242,32 @@ internal fun PlayerProgressSlider(
     }
 
     if (showTimers) {
+        val timerModifier = if (timerBloom) Modifier.coverTimestampBloom() else Modifier
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (isLive) {
-                LiveBadge()
+                LiveBadge(modifier = timerModifier)
                 Text(
                     text = elapsedText,
                     style = timerTextStyle,
                     color = textBackgroundColor.copy(alpha = 0.75f),
+                    modifier = timerModifier,
                 )
             } else {
                 Text(
                     text = elapsedText,
                     style = timerTextStyle,
                     color = textBackgroundColor.copy(alpha = 0.75f),
+                    modifier = timerModifier,
                 )
                 Text(
                     text = durationText,
                     style = timerTextStyle,
                     color = textBackgroundColor.copy(alpha = 0.75f),
+                    modifier = timerModifier,
                 )
             }
         }

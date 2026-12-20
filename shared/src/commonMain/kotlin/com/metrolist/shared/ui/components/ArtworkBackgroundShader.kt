@@ -109,6 +109,36 @@ internal val artworkBackgroundShader =
             }
             edge = half4(edge.rgb*0.88, edge.a);
             color = reflection + (edge-reflection)*smoothstep(0.0, 0.3, d);
+        } else if (abs(treatment.w) > 0.5 && (p.x - treatment.z) * treatment.w > 0.0) {
+            float seamX = treatment.z;
+            float dir = treatment.w;
+            float distPx = (p.x - seamX) * dir;
+            float d = distPx / viewport.x;
+            float spread = viewport.y * (0.06 + 0.16 * smoothstep(0.0, 0.35, d));
+            // Shallow reflection right at the seam so the feathered edge transitions cleanly without pulling in the center subject.
+            float2 m = float2(seamX - dir * 0.12 * distPx, p.y);
+            half4 reflection = half4(0.0);
+            for (int i = 0; i < 8; i++) {
+                float r = sqrt((float(i) + 0.5) / 8.0) * spread;
+                float a = float(i) * 2.39996;
+                reflection += sampleArt((m + r * float2(cos(a), sin(a)) - crop.xy) / crop.zw, 0.0) * (1.0 / 8.0);
+            }
+            // Extend the artwork's outer perimeter at the current vertical level so colors & brightness match top-to-bottom.
+            float seamU = clamp((seamX - crop.x) / crop.z, 0.06, 0.94);
+            float farU = dir > 0.0 ? 0.06 : 0.94;
+            float localV = clamp((p.y - crop.y) / crop.w, 0.08, 0.92);
+            float vUp = clamp(localV - 0.18, 0.06, 0.94);
+            float vDown = clamp(localV + 0.18, 0.06, 0.94);
+            half4 backdrop =
+                sampleArt(float2(seamU, localV), 0.0) * 0.28 +
+                sampleArt(float2(farU, localV), 0.0) * 0.24 +
+                sampleArt(float2(seamU, vUp), 0.0) * 0.14 +
+                sampleArt(float2(seamU, vDown), 0.0) * 0.14 +
+                sampleArt(float2(farU, vUp), 0.0) * 0.10 +
+                sampleArt(float2(farU, vDown), 0.0) * 0.10;
+            half4 base = sampleArt((p - crop.xy) / crop.zw, 0.0);
+            half4 extended = reflection + (backdrop - reflection) * smoothstep(0.0, 0.28, d);
+            color = base + (extended - base) * smoothstep(0.0, 0.14, d);
         } else {
             color = sampleArt((p-crop.xy)/crop.zw,0.0);
         }
@@ -154,6 +184,10 @@ internal data class ArtworkBackdropStyle(
     val mirrorFadeStart: Float = 0f,
     val pendingScrimAlpha: Float = scrimAlpha,
     val cropOverride: FloatArray? = null,
+    val horizontalCropWidth: Float = 0f,
+    val horizontalArtworkBias: Float = 0f,
+    val horizontalMirrorSeam: Float = 0f,
+    val horizontalMirrorFromEnd: Boolean = false,
 )
 
 internal fun artworkCrop(
@@ -164,6 +198,18 @@ internal fun artworkCrop(
 ): FloatArray {
     if (style.cropOverride != null) {
         return style.cropOverride
+    }
+    if (style.horizontalCropWidth > 0f) {
+        val boxWidth = style.horizontalCropWidth * width
+        val boxLeft = (width - boxWidth) * style.horizontalArtworkBias
+        val imageHeight = max(height, boxWidth / ratio)
+        val imageWidth = imageHeight * ratio
+        return floatArrayOf(
+            boxLeft + (boxWidth - imageWidth) / 2f,
+            (height - imageHeight) * (1f + style.verticalBias) / 2f,
+            imageWidth,
+            imageHeight,
+        )
     }
     val imageHeight = if (style.mirrorSeam > 0f) height * style.mirrorSeam else max(height, width / ratio)
     val imageWidth = imageHeight * ratio
@@ -186,6 +232,7 @@ internal expect fun PlatformArtworkBackgroundCanvas(
     artwork: ImageBitmap,
     modifier: Modifier,
     style: ArtworkBackdropStyle,
+    liveArtwork: (() -> ImageBitmap?)? = null,
 )
 
 @Composable
@@ -200,6 +247,11 @@ internal fun BlurredArtworkBackground(
     mirrorFadeStart: Float = 0f,
     pendingScrimAlpha: Float = scrimAlpha,
     cropOverride: FloatArray? = null,
+    horizontalCropWidth: Float = 0f,
+    horizontalArtworkBias: Float = 0f,
+    horizontalMirrorSeam: Float = 0f,
+    horizontalMirrorFromEnd: Boolean = false,
+    liveArtwork: (() -> ImageBitmap?)? = null,
 ) {
     PlatformArtworkBackgroundCanvas(
         artwork,
@@ -213,7 +265,12 @@ internal fun BlurredArtworkBackground(
             mirrorFadeStart = mirrorFadeStart,
             pendingScrimAlpha = pendingScrimAlpha,
             cropOverride = cropOverride,
+            horizontalCropWidth = horizontalCropWidth,
+            horizontalArtworkBias = horizontalArtworkBias,
+            horizontalMirrorSeam = horizontalMirrorSeam,
+            horizontalMirrorFromEnd = horizontalMirrorFromEnd,
         ),
+        liveArtwork = liveArtwork,
     )
 }
 
@@ -240,6 +297,11 @@ fun BlurredArtworkBackground(
     verticalBias: Float = 0f,
     pendingScrimAlpha: Float = scrimAlpha,
     crossfade: Boolean = false,
+    horizontalCropWidth: Float = 0f,
+    horizontalArtworkBias: Float = 0f,
+    horizontalMirrorSeam: Float = 0f,
+    horizontalMirrorFromEnd: Boolean = false,
+    liveArtwork: (() -> ImageBitmap?)? = null,
 ) {
     val prepared = LocalPlayerTrackArtwork.current?.takeIf { it.url == url }
     val bitmap =
@@ -262,6 +324,11 @@ fun BlurredArtworkBackground(
                 lyricsGradient,
                 verticalBias,
                 pendingScrimAlpha = pendingScrimAlpha,
+                horizontalCropWidth = horizontalCropWidth,
+                horizontalArtworkBias = horizontalArtworkBias,
+                horizontalMirrorSeam = horizontalMirrorSeam,
+                horizontalMirrorFromEnd = horizontalMirrorFromEnd,
+                liveArtwork = liveArtwork,
             )
         }
     }
@@ -277,6 +344,7 @@ internal fun LegacyArtworkBackground(
     artwork: ImageBitmap,
     modifier: Modifier,
     style: ArtworkBackdropStyle,
+    liveArtwork: (() -> ImageBitmap?)? = null,
 ) {
     Canvas(
         modifier
@@ -303,11 +371,14 @@ internal fun LegacyArtworkBackground(
                 }
             },
     ) {
-        val crop = artworkCrop(size.width, size.height, artwork.width.toFloat() / artwork.height, style)
+        val activeArtwork = liveArtwork?.invoke() ?: artwork
+        // LegacyArtworkBackground only supports vertical mirroring, so keep the crop full-width.
+        val crop =
+            artworkCrop(size.width, size.height, activeArtwork.width.toFloat() / activeArtwork.height, style.copy(horizontalCropWidth = 0f))
 
         fun DrawScope.image() {
             drawImage(
-                artwork,
+                activeArtwork,
                 dstOffset = IntOffset(crop[0].toInt(), crop[1].toInt()),
                 dstSize = IntSize(crop[2].toInt().coerceAtLeast(1), crop[3].toInt().coerceAtLeast(1)),
             )
