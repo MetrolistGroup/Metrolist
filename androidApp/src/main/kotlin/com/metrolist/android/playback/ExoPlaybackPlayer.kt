@@ -1792,6 +1792,8 @@ class ExoPlaybackPlayer(
         activeVideoSource?.closePlaybackSource()
         activeVideoSource = null
         activeMediaSource = null
+        // cancelNextInternal() can promote the queued track and start a new capture after the first clear.
+        sabrPlaybackCache.clear()
         releasePlayer(exo)
         if (stoppedInstance > 0L) playbackReporter.onPlaybackStopped(stoppedInstance, stoppedPosition)
         val reporters = playbackReporters.toList()
