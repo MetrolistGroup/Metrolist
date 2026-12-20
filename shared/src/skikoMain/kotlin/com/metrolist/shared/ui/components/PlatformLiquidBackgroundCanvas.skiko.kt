@@ -526,15 +526,16 @@ private class ArtworkShaderRenderer : RememberObserver {
         if (snapshotSource !== active || snapshotPrevious !== previous || snapshotKey != key) {
             releaseSnapshot()
             if (softwareRendering || isLiveFrame) {
-                // Live animated-artwork frames update ~6.6x/sec; render into a small 320px surface
-                // instead of allocating a 4 MP PictureRecorder GPU texture on every frame.
+                // Software rendering redraws every live frame, so it renders them into a 320px surface and scales up.
                 val targetW = if (isLiveFrame) minOf(320, ceil(w).toInt()).coerceAtLeast(1) else ceil(w).toInt()
                 val targetH = if (isLiveFrame) ((targetW * h) / w).roundToInt().coerceAtLeast(1) else ceil(h).toInt()
                 Surface.makeRasterN32Premul(targetW, targetH).use { surface ->
                     val tw = targetW.toFloat()
                     val th = targetH.toFloat()
+                    // The blur radius is in display pixels; scale it with the surface so blur strength stays the same.
+                    val surfaceStyle = if (tw < w) style?.copy(blurRadiusPx = style.blurRadiusPx * tw / w) else style
                     val drawn =
-                        drawShader(tw, th, active, previous, alpha, time, style) {
+                        drawShader(tw, th, active, previous, alpha, time, surfaceStyle) {
                             surface.canvas.drawRect(Rect.makeWH(tw, th), it)
                         }
                     if (!drawn) return false

@@ -194,8 +194,7 @@ fun FullscreenPlayerView(
         val fullscreenArtwork =
             showWideFeatheredArtwork ||
                 (
-                    !isWideWindow &&
-                        Settings.shared.playerThumbnailStyle == PlayerThumbnailStyle.FULLSCREEN &&
+                    Settings.shared.playerThumbnailStyle == PlayerThumbnailStyle.FULLSCREEN &&
                         !UiState.showLyricsDrawer &&
                         hasArtwork
                 )
@@ -423,7 +422,11 @@ fun FullscreenPlayerView(
                                 modernLandscape = modernLandscapeMode,
                                 lyricsOnLeft = desktopLyricsOnLeft,
                                 onLyricsOnLeftChange = { Settings.shared.landscapeLyricsOnLeft = it },
-                                onEnterFullscreenLyrics = { showFullscreenLyrics = true },
+                                onEnterFullscreenLyrics = {
+                                    // Fullscreen lyrics replace the queue, so entering them closes it.
+                                    UiState.showPersistentPlayerDrawer = false
+                                    showFullscreenLyrics = true
+                                },
                                 onExitFullscreenLyrics = { showFullscreenLyrics = false },
                                 onArtworkPositioned = { coords ->
                                     val root = rootBoxCoordinates

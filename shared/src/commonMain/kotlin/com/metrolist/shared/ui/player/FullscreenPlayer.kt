@@ -237,7 +237,7 @@ fun FullscreenPlayerContent(
                         showControls = false,
                         onFullscreenClick = null,
                     )
-                } else if (currentSong?.displayThumbnail != null) {
+                } else if (currentSong?.displayThumbnail != null || animatedArtworkContent != null) {
                     val artworkShape = RoundedCornerShape(28.dp)
                     Box(
                         modifier =
@@ -247,12 +247,14 @@ fun FullscreenPlayerContent(
                                 .clip(artworkShape)
                                 .shadow(24.dp, artworkShape),
                     ) {
-                        AsyncImage(
-                            url = currentSong.displayThumbnail,
-                            contentDescription = stringResource(Res.string.album_art),
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop,
-                        )
+                        currentSong?.displayThumbnail?.let { thumbnail ->
+                            AsyncImage(
+                                url = thumbnail,
+                                contentDescription = stringResource(Res.string.album_art),
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Crop,
+                            )
+                        }
                         animatedArtworkContent?.invoke(Modifier.fillMaxSize())
                     }
                 }

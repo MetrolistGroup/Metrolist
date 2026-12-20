@@ -1457,8 +1457,10 @@ fun PlayerScreen(
             val landscapeLyricsExpanded =
                 controlsBesideArtwork && canExpandLandscapeLyrics && uiState.isLyricsVisible && uiState.isLyricsExpanded
             val showFullBleedLandscapeCanvas = usesCanvasThumbnail && isCanvasLandscape
+            // The normal player keeps the chosen thumbnail style; expanded lyrics always sit over the feathered artwork.
             val useLandscapeFeatheredArtwork =
                 !isTv && useLandscapeLayout && playerType == PlayerType.MODERN &&
+                    (usesFullscreenThumbnail || landscapeLyricsExpanded) &&
                     (!showFullBleedLandscapeCanvas || landscapeQueueVisible || landscapeLyricsExpanded)
             val landscapeLyricsOnLeft = Settings.shared.landscapeLyricsOnLeft
             val showLandscapeBigAnimatedCover =
@@ -1822,6 +1824,10 @@ fun PlayerScreen(
                                                 canRenderCanvasThumbnail &&
                                                 (!isCanvasLandscape || landscapeQueueVisible)
                                         )
+                                // Exactly one renderer draws the canvas: the feathered backdrop when it is shown, else the full-screen one.
+                                val featheredCanvasActive =
+                                    renderFeatheredCanvas && showFullscreenThumbnailBackground &&
+                                        currentSong?.displayThumbnail != null && !showVideoSurface
                                 Box(Modifier.fillMaxSize().clipToBounds()) {
                                     Box(Modifier.fillMaxSize()) {
                                         if (
@@ -1839,7 +1845,7 @@ fun PlayerScreen(
                                                     transitionBounds = transitionBounds,
                                                     isLandscape = useLandscapeLayout,
                                                     controlsBesideArtwork = controlsBesideArtwork,
-                                                    canvasReady = animatedCoverReady && isArtworkCover,
+                                                    canvasReady = animatedCoverReady && renderFeatheredCanvas,
                                                     canvasKey = currentCanvasLayer?.key,
                                                     canvasTall = currentCanvasLayer?.tall == true,
                                                     artworkCrossfade = artworkCrossfade,
@@ -1847,7 +1853,7 @@ fun PlayerScreen(
                                                     textBounds = fullscreenTextBounds,
                                                     favoriteBounds = fullscreenFavoriteBounds.takeIf { playerType == PlayerType.CLASSIC },
                                                     canvasContent =
-                                                        if (renderAnimatedCover && !uiState.isLyricsVisible && isArtworkCover) {
+                                                        if (renderAnimatedCover && renderFeatheredCanvas) {
                                                             { modifier, onFrame ->
                                                                 canvasLayers.Render(
                                                                     current = currentCanvasLayer,
@@ -1905,7 +1911,9 @@ fun PlayerScreen(
                                             )
                                         }
 
-                                        if (canRenderCanvasThumbnail && renderAnimatedCover && !showVideoSurface) {
+                                        if (canRenderCanvasThumbnail && renderAnimatedCover && !showVideoSurface &&
+                                            !featheredCanvasActive
+                                        ) {
                                             Box(Modifier.fillMaxSize()) {
                                                 canvasLayers.Render(
                                                     current = currentCanvasLayer,
@@ -2074,6 +2082,7 @@ fun PlayerScreen(
                                 ) { mode ->
                                     when (mode) {
                                         0 -> {
+                                            var bigCoverControlsVisible by rememberSaveable(currentSong?.id) { mutableStateOf(true) }
                                             ArtworkSwipeBox(
                                                 enabled = artworkSwipeEnabled,
                                                 sensitivity = Settings.shared.swipeSensitivity,
@@ -2090,15 +2099,15 @@ fun PlayerScreen(
                                                 replacementArtworkReady = replacementArtworkReady,
                                                 currentPositionFlow = viewModel.currentPosition,
                                                 playbackTrackKey = viewModel::currentTrackKey,
-                                                onPrevious = viewModel::previous,
-                                                onNext = viewModel::next,
+                                                onPrevious = viewModel::previousTrack,
+                                                onNext = viewModel::nextTrack,
                                                 modifier =
                                                     Modifier
                                                         .fillMaxSize()
                                                         .artworkSeekGestures(
                                                             seekEnabled = !isListenTogetherGuest,
                                                             stepMs = Settings.shared.seekDurationSeconds * 1000L,
-                                                            onTap = null,
+                                                            onTap = { bigCoverControlsVisible = !bigCoverControlsVisible },
                                                             tapLabel = null,
                                                             progressive = Settings.shared.seekExtraSeconds,
                                                             onSeek = onArtworkSeek,
@@ -2137,31 +2146,10 @@ fun PlayerScreen(
                                                     onToggleLike = toggleDisplayedLike,
                                                     isListenTogetherGuest = isListenTogetherGuest,
                                                     castState = castState,
+                                                    showExtendedControls = bigCoverControlsVisible,
+                                                    onShowExtendedControlsChange = { bigCoverControlsVisible = it },
                                                 )
                                             }
-                                        }
-
-                                        1 -> {
-                                            LandscapeLyricsFullscreenContent(
-                                                viewModel = viewModel,
-                                                currentSong = currentSong,
-                                                isPlaying = isPlaying,
-                                                isLiked = isLiked,
-                                                uiState = uiState,
-                                                textBackgroundColor = textBackgroundColor,
-                                                castState = castState,
-                                                isListenTogetherGuest = isListenTogetherGuest,
-                                                showLyricsOffsetEditor = showLyricsOffsetEditor,
-                                                onLyricsOffsetChange = { offset ->
-                                                    currentSong?.let { viewModel.setLyricsOffset(it.id, offset) }
-                                                },
-                                                onDoneLyricsOffset = { showLyricsOffsetEditor = false },
-                                                onNavigateToArtist = onNavigateToArtist,
-                                                onNavigateToAlbum = onNavigateToAlbum,
-                                                onShowLyricsMenu = { showLyricsMenu = true },
-                                                lyricsOnLeft = landscapeLyricsOnLeft,
-                                                onLyricsOnLeftChange = { Settings.shared.landscapeLyricsOnLeft = it },
-                                            )
                                         }
 
                                         3 -> {

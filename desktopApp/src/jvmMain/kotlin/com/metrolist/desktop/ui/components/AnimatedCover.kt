@@ -42,6 +42,10 @@ class AnimatedCoverState internal constructor() {
     internal val player = AnimatedCoverPlayer()
     var frame by mutableStateOf<VideoFrame?>(null, neverEqualPolicy())
         internal set
+
+    // The cover URL that produced [frame]; an old player can still publish frames while a new URL starts.
+    @Volatile
+    internal var frameUrl: String? = null
     var hasFrame by mutableStateOf(false)
         internal set
     var blurFrame by mutableStateOf<ImageBitmap?>(null)
@@ -67,6 +71,10 @@ fun rememberAnimatedCoverState(
     }
 
     LaunchedEffect(state.player, url, visible) {
+        if (state.frameUrl != url) {
+            state.frame = null
+            state.hasFrame = false
+        }
         if (url == null) {
             state.hasFrame = false
             state.blurFrame = null
@@ -92,6 +100,7 @@ fun rememberAnimatedCoverState(
                     url = url,
                     active = combine(snapshotFlow { latestActive }, visible) { playing, shown -> playing && shown },
                 ) { nextFrame ->
+                    state.frameUrl = url
                     state.frame = nextFrame
                     val hasNext = nextFrame != null
                     if (state.hasFrame != hasNext) state.hasFrame = hasNext
@@ -150,16 +159,21 @@ fun AnimatedCover(
         }
     }
 
+    // A renderer can become the active one without resizing, so publish its last measured size when it does.
+    var measuredViewport by remember { mutableStateOf(IntSize.Zero) }
+    val fillViewport = contentScale == ContentScale.Crop
+    LaunchedEffect(state, updateTargetSize, measuredViewport, fillViewport) {
+        if (updateTargetSize && measuredViewport.width > 0 && measuredViewport.height > 0) {
+            state.targetViewport = measuredViewport
+            state.fillViewport = fillViewport
+        }
+    }
+
     VideoRenderer(
         modifier = modifier.graphicsLayer(),
         contentScale = contentScale,
-        frameProvider = { state.frame },
-        onViewportSizeChanged = { width, height ->
-            if (updateTargetSize && width > 0 && height > 0) {
-                state.targetViewport = IntSize(width, height)
-                state.fillViewport = contentScale == ContentScale.Crop
-            }
-        },
+        frameProvider = { state.frame.takeIf { state.frameUrl == url } },
+        onViewportSizeChanged = { width, height -> measuredViewport = IntSize(width, height) },
     )
 }
 

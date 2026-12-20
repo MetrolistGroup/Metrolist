@@ -1297,7 +1297,7 @@ internal fun shouldUseRangeStreamForVideoUrl(url: String): Boolean = url.toHttpU
 
 internal fun restartLoop(grabber: FFmpegFrameGrabber): Frame? {
     try {
-        grabber.setTimestamp(0L, false)
+        grabber.setTimestamp(0L, true)
         grabber.grabFrame(false, true, false, false, false)?.let { return it }
     } catch (_: Exception) {
         // Some remote demuxers cannot seek. Reopen only after rewind actually fails.

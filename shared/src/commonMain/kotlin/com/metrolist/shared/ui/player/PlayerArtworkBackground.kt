@@ -719,7 +719,7 @@ private fun LandscapeFullscreenThumbnailBackground(
     }
 }
 
-private fun Modifier.landscapeArtworkMask(
+internal fun Modifier.landscapeArtworkMask(
     artworkEndBias: () -> Float,
     alpha: () -> Float = { 1f },
 ): Modifier =

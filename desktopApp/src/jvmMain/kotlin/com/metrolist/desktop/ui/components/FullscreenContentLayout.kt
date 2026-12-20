@@ -49,10 +49,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -69,6 +71,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -332,8 +335,10 @@ private fun WidePlayerLayout(
                     showBottomButtons = false
                 }
             }
+            // The outgoing pane stays composed during its exit fade and must not hide the back button after leaving.
+            val isTargetPane by rememberUpdatedState(modernLandscape)
             LaunchedEffect(showBottomButtons) {
-                onControlsVisibleChanged(showBottomButtons)
+                if (isTargetPane) onControlsVisibleChanged(showBottomButtons)
             }
             val bottomButtonsAlpha by animateFloatAsState(
                 targetValue = if (showBottomButtons) 1f else 0f,
@@ -341,10 +346,15 @@ private fun WidePlayerLayout(
                 label = "desktopBottomButtonsAlpha",
             )
 
+            // Only the controls pane hosts the player menu panel, so other panes must not open or keep it.
+            val playerMenuHosted = paneState == 2
+            LaunchedEffect(playerMenuHosted) {
+                if (!playerMenuHosted) playerMenu.dismiss()
+            }
             Box(
                 Modifier
                     .fillMaxSize()
-                    .cursorContextMenu(playerMenu)
+                    .then(if (playerMenuHosted) Modifier.cursorContextMenu(playerMenu) else Modifier)
                     .onPreviewKeyEvent { event ->
                         showBottomButtons = true
                         interactionNonce++
@@ -472,7 +482,7 @@ private fun WidePlayerLayout(
                                 autoHideDelayMs = 5_000L,
                                 onSecondaryButtonsVisibleChanged = { visible ->
                                     showBottomButtons = visible
-                                    onControlsVisibleChanged(visible)
+                                    if (isTargetPane) onControlsVisibleChanged(visible)
                                 },
                                 modifier = Modifier.fillMaxSize(),
                             )
@@ -580,6 +590,8 @@ private fun WidePlayerLayout(
                 label = "wideLyricsSideProgress",
             )
             val swipeThresholdPx = with(LocalDensity.current) { 72.dp.toPx() }
+            // Panes are placed relative to the layout direction, so RTL mirrors which physical drag swaps them.
+            val dragDirection = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
             val ratio = playerArtworkRatio(currentTrack)
 
             BoxWithConstraints(Modifier.fillMaxSize().cursorContextMenu(playerMenu)) {
@@ -597,11 +609,11 @@ private fun WidePlayerLayout(
                                     .onGloballyPositioned(onArtworkPositioned)
                                     .then(
                                         if (lyricsOpen) {
-                                            Modifier.pointerInput(lyricsOnLeft, swipeThresholdPx) {
+                                            Modifier.pointerInput(lyricsOnLeft, swipeThresholdPx, dragDirection) {
                                                 var dragAccumulatedPx = 0f
                                                 detectHorizontalDragGestures(
                                                     onDragStart = { dragAccumulatedPx = 0f },
-                                                    onHorizontalDrag = { _, dragAmount -> dragAccumulatedPx += dragAmount },
+                                                    onHorizontalDrag = { _, dragAmount -> dragAccumulatedPx += dragAmount * dragDirection },
                                                     onDragEnd = {
                                                         if (lyricsOnLeft && dragAccumulatedPx < -swipeThresholdPx) {
                                                             onLyricsOnLeftChange(false)
@@ -640,11 +652,11 @@ private fun WidePlayerLayout(
                                 Modifier
                                     .fillMaxSize()
                                     .blockInput(!lyricsOpen || progress < 1f)
-                                    .pointerInput(lyricsOnLeft, swipeThresholdPx) {
+                                    .pointerInput(lyricsOnLeft, swipeThresholdPx, dragDirection) {
                                         var dragAccumulatedPx = 0f
                                         detectHorizontalDragGestures(
                                             onDragStart = { dragAccumulatedPx = 0f },
-                                            onHorizontalDrag = { _, dragAmount -> dragAccumulatedPx += dragAmount },
+                                            onHorizontalDrag = { _, dragAmount -> dragAccumulatedPx += dragAmount * dragDirection },
                                             onDragEnd = {
                                                 if (lyricsOnLeft && dragAccumulatedPx > swipeThresholdPx) {
                                                     onLyricsOnLeftChange(false)
@@ -668,15 +680,29 @@ private fun WidePlayerLayout(
                                     },
                             ) {
                                 LyricsSection(textSizeMultiplier = 1.3f)
-                                AnimatedVisibility(
-                                    visible = lyricsOpen && isLyricsHovered,
-                                    enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
-                                    exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
-                                    modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
-                                ) {
+                                if (lyricsOpen) {
+                                    // Stays composed so keyboard focus can reach it; hover or focus reveals it.
+                                    var fullscreenButtonFocused by remember { mutableStateOf(false) }
+                                    val revealed = isLyricsHovered || fullscreenButtonFocused
+                                    val fullscreenButtonAlpha by animateFloatAsState(
+                                        targetValue = if (revealed) 1f else 0f,
+                                        animationSpec =
+                                            if (revealed) {
+                                                MaterialTheme.motionScheme.defaultEffectsSpec()
+                                            } else {
+                                                MaterialTheme.motionScheme.fastEffectsSpec()
+                                            },
+                                        label = "fullscreenLyricsButtonAlpha",
+                                    )
                                     IconButton(
                                         onClick = onEnterFullscreenLyrics,
-                                        modifier = Modifier.size(44.dp),
+                                        modifier =
+                                            Modifier
+                                                .align(Alignment.TopEnd)
+                                                .padding(8.dp)
+                                                .graphicsLayer { alpha = fullscreenButtonAlpha }
+                                                .onFocusChanged { fullscreenButtonFocused = it.isFocused }
+                                                .size(44.dp),
                                         colors =
                                             IconButtonDefaults.iconButtonColors(
                                                 containerColor = textColor.copy(alpha = 0.14f),

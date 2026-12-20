@@ -748,11 +748,11 @@ internal fun TabletPlayerContent(
                             alpha = lyricsFraction
                         }.then(
                             if (uiState.isLyricsVisible && !compactWidth) {
-                                Modifier.pointerInput(lyricsOnLeft, swipeThresholdPx) {
+                                Modifier.pointerInput(lyricsOnLeft, swipeThresholdPx, drawerDirection) {
                                     var dragAccumulatedPx = 0f
                                     detectHorizontalDragGestures(
                                         onDragStart = { dragAccumulatedPx = 0f },
-                                        onHorizontalDrag = { _, dragAmount -> dragAccumulatedPx += dragAmount },
+                                        onHorizontalDrag = { _, dragAmount -> dragAccumulatedPx += dragAmount * drawerDirection },
                                         onDragEnd = {
                                             if (lyricsOnLeft && dragAccumulatedPx > swipeThresholdPx) {
                                                 onLyricsOnLeftChange(false)
@@ -987,6 +987,7 @@ private fun LandscapePlayerCastButton(
 private val LandscapeRightPaneStartGap = 24.dp
 private val LandscapeRightPaneEndGap = 32.dp
 private val LandscapeOverlayTransportWidth = 160.dp
+private const val BIG_COVER_CONTROLS_TIMEOUT_MS = 15_000L
 private const val LANDSCAPE_CHROME_TIMEOUT_MS = 15_000L
 
 /** Hides neighboring landscape artwork; keep padding below the 32.dp pane gap. */
@@ -1450,6 +1451,8 @@ internal fun LandscapePlayerContent(
         }
 
         val lyricsSwipeThresholdPx = with(LocalDensity.current) { 72.dp.toPx() }
+        // Lyrics sides are logical, so RTL mirrors which physical drag moves them.
+        val lyricsDragDirection = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
         val showLyricsRight = uiState.isLyricsVisible && !lyricsOnLeft && !lyricsBesideCover && !lyricsExpanded && !canvasOverlay
 
         val primaryPane: @Composable (Modifier) -> Unit = { paneModifier ->
@@ -1506,11 +1509,13 @@ internal fun LandscapePlayerContent(
                                             .fillMaxSize()
                                             .then(
                                                 if (!lyricsExpanded) {
-                                                    Modifier.pointerInput(lyricsOnLeft, lyricsSwipeThresholdPx) {
+                                                    Modifier.pointerInput(lyricsOnLeft, lyricsSwipeThresholdPx, lyricsDragDirection) {
                                                         var dragAccumulatedPx = 0f
                                                         detectHorizontalDragGestures(
                                                             onDragStart = { dragAccumulatedPx = 0f },
-                                                            onHorizontalDrag = { _, dragAmount -> dragAccumulatedPx += dragAmount },
+                                                            onHorizontalDrag = { _, dragAmount ->
+                                                                dragAccumulatedPx += dragAmount * lyricsDragDirection
+                                                            },
                                                             onDragEnd = {
                                                                 if (lyricsOnLeft && dragAccumulatedPx > lyricsSwipeThresholdPx) {
                                                                     onLyricsOnLeftChange(false)
@@ -1621,18 +1626,13 @@ internal fun LandscapePlayerContent(
                                     }
                                     if (showVideoSurface || prepareVideoSurface) {
                                         val isFeatheredVideo = !isTv && usesFullscreenThumbnail && showVideoSurface
+                                        // The video pane sits at the layout start, which is the physical right in RTL.
+                                        val videoEndBias = if (LocalLayoutDirection.current == LayoutDirection.Rtl) 1f else 0f
                                         val videoModifier =
                                             if (isFeatheredVideo) {
                                                 Modifier
                                                     .fillMaxSize()
-                                                    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                                                    .drawWithContent {
-                                                        drawContent()
-                                                        drawRect(
-                                                            brush = landscapeArtworkFadeMask(size = size, artworkOnEnd = false),
-                                                            blendMode = BlendMode.DstIn,
-                                                        )
-                                                    }
+                                                    .landscapeArtworkMask({ videoEndBias })
                                             } else {
                                                 Modifier.requiredSize(artworkSize)
                                             }
@@ -1777,13 +1777,16 @@ internal fun LandscapePlayerContent(
                                     if (isClassic) {
                                         VintageClassicActionButtons(
                                             isLyricsVisible = uiState.isLyricsVisible,
-                                            isLyricsExpanded = false,
+                                            isLyricsExpanded = lyricsExpanded,
                                             shareDescription = stringResource(Res.string.share),
                                             expandDescription = stringResource(Res.string.expand),
                                             collapseDescription = stringResource(Res.string.collapse),
                                             moreDescription = stringResource(Res.string.more_options),
                                             moreLyricsDescription = stringResource(Res.string.more_lyrics_options),
-                                            onToggleLyricsExpanded = {},
+                                            onToggleLyricsExpanded = {
+                                                hapticManager.perform(HapticEvent.PRESS)
+                                                viewModel.setLyricsExpanded(!lyricsExpanded)
+                                            },
                                             onShowLyricsMenu = {
                                                 hapticManager.perform(HapticEvent.PRESS)
                                                 onShowLyricsMenu()
@@ -1798,7 +1801,13 @@ internal fun LandscapePlayerContent(
                                             },
                                             buttonColor = playerInactiveControlContainerColor(),
                                             onButtonColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                            showExpandButton = false,
+                                            modifier =
+                                                if (onExpandLyricsButtonPositioned != null) {
+                                                    Modifier.onGloballyPositioned(onExpandLyricsButtonPositioned)
+                                                } else {
+                                                    Modifier
+                                                },
+                                            showExpandButton = !isTv && canExpandLyrics,
                                         )
                                     } else if (uiState.isLyricsVisible) {
                                         if (!isTv && canExpandLyrics) {
@@ -2504,6 +2513,7 @@ private fun LandscapePlayPausePillButton(
     playText: String,
     pauseText: String,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     width: Dp = 54.dp,
     height: Dp = 38.dp,
     iconSize: Dp = 20.dp,
@@ -2531,6 +2541,7 @@ private fun LandscapePlayPausePillButton(
             hapticManager.toggle(!isPlaying)
             onTogglePlay()
         },
+        enabled = enabled,
         interactionSource = interactionSource,
         shape = RoundedCornerShape(corner),
         colors =
@@ -2670,10 +2681,11 @@ fun LandscapeCompactTransportControls(
             isLoading = isLoading,
             onTogglePlay = {
                 onInteraction()
-                if (canControlPlayback) onTogglePlay()
+                onTogglePlay()
             },
             playText = playText,
             pauseText = pauseText,
+            enabled = canControlPlayback,
             width = pillWidth,
             height = pillHeight,
             iconSize = iconSize,
@@ -2791,6 +2803,8 @@ internal fun LandscapeBigAnimatedCoverContent(
     onToggleLike: () -> Unit,
     isListenTogetherGuest: Boolean,
     castState: CastState,
+    showExtendedControls: Boolean,
+    onShowExtendedControlsChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val hapticManager = rememberMetrolistHaptics()
@@ -2799,13 +2813,23 @@ internal fun LandscapeBigAnimatedCoverContent(
     val volume by playerConnection?.volume?.collectWhilePlayerActive() ?: remember { mutableFloatStateOf(1f) }
     val bottomNavPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
-    var showExtendedControls by rememberSaveable(currentSong?.id) { mutableStateOf(true) }
+    val accessibilityManager = LocalAccessibilityManager.current
+    val disableAutoHide = LocalPlayerPlatform.current.isTouchExplorationEnabled()
+    val currentOnShowExtendedControlsChange by rememberUpdatedState(onShowExtendedControlsChange)
     var interactionNonce by remember { mutableIntStateOf(0) }
-    LaunchedEffect(showExtendedControls, interactionNonce, currentSong?.id) {
-        if (showExtendedControls) {
-            delay(15_000L)
-            showExtendedControls = false
-        }
+    var pointerDown by remember { mutableStateOf(false) }
+    LaunchedEffect(showExtendedControls, interactionNonce, currentSong?.id, pointerDown, disableAutoHide) {
+        // A held pointer may be dragging the seek bar, so the countdown starts after release.
+        if (!showExtendedControls || disableAutoHide || pointerDown) return@LaunchedEffect
+        delay(
+            accessibilityManager?.calculateRecommendedTimeoutMillis(
+                BIG_COVER_CONTROLS_TIMEOUT_MS,
+                containsIcons = true,
+                containsText = true,
+                containsControls = true,
+            ) ?: BIG_COVER_CONTROLS_TIMEOUT_MS,
+        )
+        currentOnShowExtendedControlsChange(false)
     }
 
     val playText = stringResource(Res.string.play)
@@ -2818,12 +2842,18 @@ internal fun LandscapeBigAnimatedCoverContent(
         modifier =
             modifier
                 .fillMaxSize()
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                ) {
-                    showExtendedControls = !showExtendedControls
-                    interactionNonce++
+                // Taps reach the parent's artwork gestures, which toggle the controls and handle double-tap seeking.
+                .pointerInput(Unit) {
+                    try {
+                        awaitPointerEventScope {
+                            while (true) {
+                                val event = awaitPointerEvent(PointerEventPass.Initial)
+                                pointerDown = event.changes.any { it.pressed }
+                            }
+                        }
+                    } finally {
+                        pointerDown = false
+                    }
                 },
     ) {
         Box(
@@ -3101,6 +3131,8 @@ fun LandscapeLyricsFullscreenShell(
         }
     }
     val swipeThresholdPx = with(LocalDensity.current) { 56.dp.toPx() }
+    // Lyrics sides are logical, so RTL mirrors which physical drag moves them.
+    val dragDirection = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
     var dragAccumulatedPx by remember { mutableFloatStateOf(0f) }
 
     val coverPane: @Composable (Modifier) -> Unit = { paneModifier ->
@@ -3115,7 +3147,8 @@ fun LandscapeLyricsFullscreenShell(
                         interactionNonce++
                     },
         ) {
-            val isLargePane = maxWidth >= 680.dp && maxHeight >= 520.dp
+            // The large row needs about 700dp: a 208dp transport, a 256dp progress bar, the actions and padding.
+            val isLargePane = maxWidth >= 760.dp && maxHeight >= 520.dp
             val rowHorizontalPadding = if (isLargePane) 32.dp else 20.dp
             val rowVerticalPadding = if (isLargePane) 28.dp else 16.dp
             val effectsEnter = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
@@ -3298,11 +3331,11 @@ fun LandscapeLyricsFullscreenShell(
                 },
     ) { showLyricsOnLeft ->
         val lyricsDragModifier =
-            Modifier.pointerInput(showLyricsOnLeft, swipeThresholdPx) {
+            Modifier.pointerInput(showLyricsOnLeft, swipeThresholdPx, dragDirection) {
                 var lyricsDragPx = 0f
                 detectHorizontalDragGestures(
                     onDragStart = { lyricsDragPx = 0f },
-                    onHorizontalDrag = { _, dragAmount -> lyricsDragPx += dragAmount },
+                    onHorizontalDrag = { _, dragAmount -> lyricsDragPx += dragAmount * dragDirection },
                     onDragEnd = {
                         if (showLyricsOnLeft && lyricsDragPx > swipeThresholdPx) {
                             onLyricsOnLeftChange(false)
@@ -3315,11 +3348,11 @@ fun LandscapeLyricsFullscreenShell(
                 )
             }
         val coverDragModifier =
-            Modifier.pointerInput(showLyricsOnLeft, swipeThresholdPx) {
+            Modifier.pointerInput(showLyricsOnLeft, swipeThresholdPx, dragDirection) {
                 var coverDragPx = 0f
                 detectHorizontalDragGestures(
                     onDragStart = { coverDragPx = 0f },
-                    onHorizontalDrag = { _, dragAmount -> coverDragPx += dragAmount },
+                    onHorizontalDrag = { _, dragAmount -> coverDragPx += dragAmount * dragDirection },
                     onDragEnd = {
                         if (showLyricsOnLeft && coverDragPx < -swipeThresholdPx) {
                             onLyricsOnLeftChange(false)
@@ -3587,8 +3620,8 @@ internal fun LandscapeQueuePlayerContent(
                         replacementArtworkReady = replacementArtworkReady,
                         currentPositionFlow = viewModel.currentPosition,
                         playbackTrackKey = viewModel::currentTrackKey,
-                        onPrevious = viewModel::previous,
-                        onNext = viewModel::next,
+                        onPrevious = viewModel::previousTrack,
+                        onNext = viewModel::nextTrack,
                         swipeEdgePadding = 0.dp,
                         modifier =
                             Modifier
@@ -3744,9 +3777,10 @@ internal fun PortraitQueueHeaderRow(
             LandscapePlayPausePillButton(
                 isPlaying = isPlaying,
                 isLoading = isPlaybackLoading && LocalPlayerContentActive.current,
-                onTogglePlay = { if (!isListenTogetherGuest) viewModel.togglePlayPause() },
+                onTogglePlay = viewModel::togglePlayPause,
                 playText = stringResource(Res.string.play),
                 pauseText = stringResource(Res.string.pause),
+                enabled = !isListenTogetherGuest,
                 width = 46.dp,
                 height = 36.dp,
             )
