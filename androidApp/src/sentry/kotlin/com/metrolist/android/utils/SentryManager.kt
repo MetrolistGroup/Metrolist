@@ -18,11 +18,20 @@ import com.metrolist.shared.utils.sendPlaybackClientStats
 import io.sentry.Sentry
 import io.sentry.SentryOptions
 import io.sentry.android.core.SentryAndroid
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 internal fun androidSentryRelease(version: String): String = "com.metrolist.music@$version"
 
 object SentryManager {
+    private val dispatcher = Dispatchers.IO.limitedParallelism(1)
+    private val scope = CoroutineScope(dispatcher)
     private lateinit var application: Application
+
+    @Volatile
+    private var consented = false
 
     @Synchronized
     fun initialize(application: Application) {
@@ -38,16 +47,26 @@ object SentryManager {
 
     suspend fun reportPlaybackClientStats() {
         val report = PlaybackClientStats.takeReportOnLaunch() ?: return
-        if (Sentry.isEnabled()) sendPlaybackClientStats(report)
+        // Wait for startup initialization before sending the launch report.
+        withContext(dispatcher) {
+            if (consented && Sentry.isEnabled()) sendPlaybackClientStats(report)
+        }
     }
 
     private fun applyEnabled(enabled: Boolean) {
-        if (!enabled || !isCrashReportingAvailable()) {
-            Sentry.close()
-            return
+        val shouldEnable = enabled && isCrashReportingAvailable()
+        if (consented == shouldEnable) return
+        consented = shouldEnable
+        scope.launch {
+            if (!shouldEnable) {
+                Sentry.close()
+            } else if (consented && !Sentry.isEnabled()) {
+                initializeSdk()
+            }
         }
-        if (Sentry.isEnabled()) return
+    }
 
+    private fun initializeSdk() {
         SentryAndroid.init(application) { options ->
             options.dsn = "https://fe4474514a54a507252b26c60e229016@o4511744603193344.ingest.de.sentry.io/4511744608436304"
             options.release = androidSentryRelease(BuildConfig.APP_VERSION)
@@ -67,7 +86,9 @@ object SentryManager {
             options.logs.isEnabled = true
             options.logs.beforeSend =
                 SentryOptions.Logs.BeforeSendLogCallback { log ->
-                    log.takeIf { it.body == PLAYBACK_CLIENT_STATS_MESSAGE || it.body.startsWith(PLAYBACK_FAILURE_LOG_PREFIX) }
+                    log.takeIf {
+                        consented && (it.body == PLAYBACK_CLIENT_STATS_MESSAGE || it.body.startsWith(PLAYBACK_FAILURE_LOG_PREFIX))
+                    }
                 }
             options.beforeBreadcrumb =
                 SentryOptions.BeforeBreadcrumbCallback { breadcrumb, _ ->
@@ -75,7 +96,7 @@ object SentryManager {
                 }
             options.beforeSend =
                 SentryOptions.BeforeSendCallback { event, _ ->
-                    event.takeUnless { it.getTag("playback.recovered") == "true" }?.let(::sanitizeSentryEvent)
+                    event.takeUnless { !consented || it.getTag("playback.recovered") == "true" }?.let(::sanitizeSentryEvent)
                 }
         }
     }
