@@ -1912,6 +1912,7 @@ class YouTubeRepository(
         session: InnerTube.SessionSnapshot,
         block: suspend (YouTubeSearchOperations) -> T,
     ): T {
+        searchOperations.awaitPendingHistoryWrites()
         requireCurrentSession(session)
         val requestTube = innerTube.createIsolatedSession(true)
         requestTube.replaceSession(

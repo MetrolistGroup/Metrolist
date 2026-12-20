@@ -45,6 +45,9 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonArray
@@ -65,6 +68,12 @@ internal class YouTubeSearchOperations(
         const val MAX_STALE_SEARCH_HISTORY_READS = 5
         const val SEARCH_HISTORY_TIMEOUT_MS = 3_000L
         const val TOP_RESULT_ALBUM_TIMEOUT_MS = 3_000L
+    }
+
+    private val pendingHistoryWrites = MutableStateFlow(0)
+
+    suspend fun awaitPendingHistoryWrites() {
+        pendingHistoryWrites.first { it == 0 }
     }
 
     suspend fun search(
@@ -136,6 +145,7 @@ internal class YouTubeSearchOperations(
         // Start on this account before suspending. InnerTube cancels the request on session changes.
         val history =
             innerTube.httpClient.async(start = CoroutineStart.UNDISPATCHED) {
+                pendingHistoryWrites.update { it + 1 }
                 try {
                     withTimeoutOrNull(SEARCH_HISTORY_TIMEOUT_MS) { innerTube.request(true) }
                 } catch (e: CancellationException) {
@@ -143,12 +153,13 @@ internal class YouTubeSearchOperations(
                 } catch (e: Exception) {
                     Logger.w("YouTubeSearch", "Search history request failed type=${e::class.simpleName}")
                     null
+                } finally {
+                    pendingHistoryWrites.update { it - 1 }
                 }
             }
         return try {
             catalog()
         } catch (e: CancellationException) {
-            history.cancel()
             throw e
         } catch (e: Exception) {
             val fallback = history.await() ?: throw e
@@ -592,6 +603,7 @@ internal class YouTubeSearchOperations(
             }
         }
         try {
+            awaitPendingHistoryWrites()
             val requestOperations = YouTubeSearchOperations(requestTube)
             var tokens = initialFeedbackTokens.filter(String::isNotBlank).distinct()
             val removedTokens = mutableSetOf<String>()

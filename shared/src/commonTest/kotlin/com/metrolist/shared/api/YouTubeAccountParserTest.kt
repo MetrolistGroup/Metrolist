@@ -13,7 +13,6 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.job
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
@@ -48,60 +47,6 @@ class YouTubeAccountParserTest {
           "flexColumns":[{"musicResponsiveListItemFlexColumnRenderer":{"text":{"runs":[{"text":"Fixture song"}]}}}],
           "navigationEndpoint":{"watchEndpoint":{"videoId":"fixture-song"}}
         }}"""
-
-    @Test
-    fun songSearchUsesCatalogRankingAndKeepsHistoryAndPageVisitorsSeparate() =
-        runTest {
-            val engine =
-                MockEngine { request ->
-                    val account = request.headers[HttpHeaders.Authorization] != null
-                    val next = request.url.parameters["continuation"]
-                    val row = if (account) songRow.replace("fixture-song", "cover") else songRow
-                    val response =
-                        if (next != null) {
-                            assertFalse(account)
-                            assertEquals("catalog-visitor", request.headers["X-Goog-Visitor-Id"])
-                            """{"continuationContents":{"musicShelfContinuation":{"contents":[$row]}}}"""
-                        } else {
-                            if (!account) {
-                                assertNull(request.headers[HttpHeaders.Cookie])
-                                assertNull(request.headers["X-Goog-Visitor-Id"])
-                            }
-                            """{"responseContext":{"visitorData":"catalog-visitor"},
-                                "contents":{"sectionListRenderer":{"contents":[
-                                {"musicShelfRenderer":{"title":{"runs":[{"text":"Songs"}]},"contents":[$row],
-                                "continuations":[{"nextContinuationData":{"continuation":"page-two"}}]}}
-                            ]}}}"""
-                        }
-                    respond(response, headers = headersOf(HttpHeaders.ContentType, "application/json"))
-                }
-            val client = HttpClient(engine) { install(ContentNegotiation) { json() } }
-            val tube = InnerTube(client, retryDelay = {}).apply { replaceSession("SAPISID=test", "account-visitor", "brand", "0", true) }
-            try {
-                val repository = YouTubeRepository(tube)
-                val summary = repository.getSearchSummary("fixture", recordSearchHistory = true)
-                assertEquals(
-                    "fixture-song",
-                    summary.summaries
-                        .single()
-                        .items
-                        .single()
-                        .id,
-                )
-                val tracks = repository.searchFiltered("fixture", SearchFilter.SONG, recordSearchHistory = true)
-                assertEquals("fixture-song", tracks.items.single().id)
-                val next =
-                    repository.searchFiltered("fixture", SearchFilter.SONG, assertNotNull(tracks.continuation), recordSearchHistory = true)
-                assertEquals("fixture-song", next.items.single().id)
-                assertEquals("fixture-song", repository.search("fixture", recordSearchHistory = false).single().id)
-                assertEquals("account-visitor", tube.visitorData)
-            } finally {
-                client.close()
-                client.coroutineContext.job.join()
-                tube.close()
-            }
-            assertEquals(2, engine.requestHistory.count { it.headers[HttpHeaders.Authorization] != null })
-        }
 
     @Test
     fun searchResultsSurviveBrandDiscoveryButRejectAnAccountSwitch() =

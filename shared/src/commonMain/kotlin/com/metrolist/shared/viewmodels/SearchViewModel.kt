@@ -361,7 +361,10 @@ class SearchViewModel(
             if (currentHistory.size > 10) {
                 currentHistory.removeAt(currentHistory.size - 1)
             }
-            state.copy(searchHistory = currentHistory)
+            state.copy(
+                searchHistory = currentHistory,
+                remoteSearchHistoryFeedbackTokens = state.remoteSearchHistoryFeedbackTokens - query,
+            )
         }
     }
 
