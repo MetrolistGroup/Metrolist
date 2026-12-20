@@ -242,6 +242,12 @@ class MainActivity : ComponentActivity() {
                 }
                 consumeDiscordCallback(intent)
                 app.restoreDeviceConnectIfEnabled()
+                // Applied before setContent; MetrolistApp only follows later changes.
+                GlobalYouTube.applyContentRegion(
+                    contentCountry = Settings.shared.contentCountry,
+                    contentLanguage = Settings.shared.contentLanguage,
+                    systemLocale = AppLocale.systemLocale(this@MainActivity),
+                )
                 prepareIncomingPlayback()
                 showContent()
             }
@@ -251,11 +257,6 @@ class MainActivity : ComponentActivity() {
     private fun prepareIncomingPlayback() {
         if (!(application as App).onboardingManager.isComplete) return
         val destination = incomingIntentState.value?.toIncomingDestination() as? IncomingDestination.PlayVideo ?: return
-        GlobalYouTube.applyContentRegion(
-            contentCountry = Settings.shared.contentCountry,
-            contentLanguage = Settings.shared.contentLanguage,
-            systemLocale = AppLocale.systemLocale(this),
-        )
         lifecycleScope.launch {
             (get<TokenProvider>() as? AndroidTokenProvider)?.prewarm()
         }
