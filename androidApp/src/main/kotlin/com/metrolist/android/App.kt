@@ -205,11 +205,11 @@ class App :
                         }
                     },
                     start = {
-                        // SoundProof and playback read the network state as soon as initializeApp starts them.
-                        playbackNetworkMonitor.start()
+                        // Runs before the first suspension so a cold MusicService bind finds the infrastructure ready.
                         initializeApp(appStart)
                         infrastructureReady = true
                         withContext(Dispatchers.IO) {
+                            playbackNetworkMonitor.start()
                             Snapshot.withMutableSnapshot { SongLikeState.initialize() }
                             AuthManager().restorePersistedSession()
                         }
@@ -354,6 +354,8 @@ class App :
             BlockedContent.refreshAiSlopBlocklist()
         }
         get<CoroutineScope>().launch(Dispatchers.IO) {
+            // SoundProof waits for connectivity, so it needs the first network snapshot.
+            playbackNetworkMonitor.start()
             SoundProof.observe(cacheDir)
         }
 
