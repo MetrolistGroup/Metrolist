@@ -1457,10 +1457,10 @@ fun PlayerScreen(
             val landscapeLyricsExpanded =
                 controlsBesideArtwork && canExpandLandscapeLyrics && uiState.isLyricsVisible && uiState.isLyricsExpanded
             val showFullBleedLandscapeCanvas = usesCanvasThumbnail && isCanvasLandscape
-            // The normal player keeps the chosen thumbnail style; expanded lyrics always sit over the feathered artwork.
+            // The normal player keeps the chosen thumbnail style; the queue overlay and expanded lyrics always sit over the feathered artwork.
             val useLandscapeFeatheredArtwork =
                 !isTv && useLandscapeLayout && playerType == PlayerType.MODERN &&
-                    (usesFullscreenThumbnail || landscapeLyricsExpanded) &&
+                    (usesFullscreenThumbnail || landscapeQueueVisible || landscapeLyricsExpanded) &&
                     (!showFullBleedLandscapeCanvas || landscapeQueueVisible || landscapeLyricsExpanded)
             val landscapeLyricsOnLeft = Settings.shared.landscapeLyricsOnLeft
             val showLandscapeBigAnimatedCover =

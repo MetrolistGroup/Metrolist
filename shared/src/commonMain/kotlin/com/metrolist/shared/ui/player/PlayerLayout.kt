@@ -2904,6 +2904,8 @@ internal fun LandscapeBigAnimatedCoverContent(
                     onTogglePlay = viewModel::togglePlayPause,
                     onSkipPrevious = viewModel::previous,
                     onSkipNext = viewModel::next,
+                    onLongSkipPrevious = viewModel::previousTrack,
+                    onLongSkipNext = viewModel::nextTrack,
                     onInteraction = { interactionNonce++ },
                 )
 
@@ -3079,6 +3081,8 @@ fun LandscapeLyricsFullscreenShell(
     lyricsPane: @Composable (Modifier) -> Unit,
     modifier: Modifier = Modifier,
     isLiked: Boolean = false,
+    onLongSkipPrevious: (() -> Unit)? = null,
+    onLongSkipNext: (() -> Unit)? = null,
     lyricsMenuOverlay: @Composable () -> Unit = {},
     progressBar: (@Composable (Modifier) -> Unit)? = null,
     externalInteractionNonce: Int = 0,
@@ -3175,6 +3179,8 @@ fun LandscapeLyricsFullscreenShell(
                     onTogglePlay = onTogglePlay,
                     onSkipPrevious = onSkipPrevious,
                     onSkipNext = onSkipNext,
+                    onLongSkipPrevious = onLongSkipPrevious,
+                    onLongSkipNext = onLongSkipNext,
                     onInteraction = { if (showSecondaryButtons) interactionNonce++ },
                     pillWidth = if (isLargePane) 88.dp else 62.dp,
                     pillHeight = if (isLargePane) 58.dp else 44.dp,
@@ -3435,6 +3441,8 @@ internal fun LandscapeLyricsFullscreenContent(
         onTogglePlay = viewModel::togglePlayPause,
         onSkipPrevious = viewModel::previous,
         onSkipNext = viewModel::next,
+        onLongSkipPrevious = viewModel::previousTrack,
+        onLongSkipNext = viewModel::nextTrack,
         onCollapseLyrics = { viewModel.setLyricsExpanded(false) },
         onShowLyricsMenu = onShowLyricsMenu,
         disableAutoHide = LocalPlayerPlatform.current.isTouchExplorationEnabled(),
@@ -3663,7 +3671,7 @@ internal fun LandscapeQueuePlayerContent(
                 ) {
                     LandscapeTitleArtistColumn(
                         currentSong = currentSong,
-                        textColor = Color.White,
+                        textColor = textBackgroundColor,
                         onNavigateToAlbum = onNavigateToAlbum,
                         onNavigateToArtist = onNavigateToArtist,
                     )
@@ -3672,7 +3680,7 @@ internal fun LandscapeQueuePlayerContent(
                         isPlaying = isPlaying,
                         isLoading = isPlaybackLoading && LocalPlayerContentActive.current,
                         canControlPlayback = !isListenTogetherGuest,
-                        textColor = Color.White,
+                        textColor = textBackgroundColor,
                         onTogglePlay = viewModel::togglePlayPause,
                         onSkipPrevious = viewModel::previous,
                         onSkipNext = viewModel::next,
