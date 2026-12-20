@@ -120,6 +120,7 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -128,6 +129,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
@@ -338,6 +340,42 @@ private fun FullscreenSwipePreviewArtwork(url: String) {
     }
 }
 
+/** Share of the width the soft edge between the two covers spreads over. */
+private const val FULLSCREEN_SWIPE_FEATHER = 0.63f
+
+/**
+ * Reveals the neighboring cover through a soft horizontal gradient that follows the finger, so the two covers blend
+ * instead of meeting at a hard edge. [fromLeft] is the side the neighbor comes from and [reveal] is 0..1.
+ */
+private fun Modifier.fullscreenSwipeReveal(
+    fromLeft: Boolean,
+    reveal: () -> Float,
+): Modifier =
+    graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+        .drawWithContent {
+            drawContent()
+            val t = reveal().coerceIn(0f, 1f)
+            val feather = (size.width * FULLSCREEN_SWIPE_FEATHER).coerceAtLeast(1f)
+            // The edge starts and ends fully outside the screen so the cover is fully hidden at 0 and fully shown at 1.
+            val travel = -feather / 2f + t * (size.width + feather)
+            val edge = if (fromLeft) travel else size.width - travel
+            val brush =
+                if (fromLeft) {
+                    Brush.horizontalGradient(
+                        listOf(Color.Black, Color.Transparent),
+                        startX = edge - feather / 2f,
+                        endX = edge + feather / 2f,
+                    )
+                } else {
+                    Brush.horizontalGradient(
+                        listOf(Color.Transparent, Color.Black),
+                        startX = edge - feather / 2f,
+                        endX = edge + feather / 2f,
+                    )
+                }
+            drawRect(brush = brush, blendMode = BlendMode.DstIn)
+        }
+
 @Composable
 private fun FullscreenSwipeAdjacentOverlay(
     state: FullscreenArtworkSwipeState,
@@ -352,7 +390,8 @@ private fun FullscreenSwipeAdjacentOverlay(
                     .graphicsLayer {
                         val held = state.holdSide == -1
                         alpha = if (held || state.offsetFraction > 0f) 1f else 0f
-                        translationX = if (held) 0f else (state.offsetFraction - 1f) * size.width
+                    }.fullscreenSwipeReveal(fromLeft = true) {
+                        if (state.holdSide == -1) 1f else state.offsetFraction
                     },
         ) {
             previewContent(url)
@@ -367,7 +406,8 @@ private fun FullscreenSwipeAdjacentOverlay(
                     .graphicsLayer {
                         val held = state.holdSide == 1
                         alpha = if (held || state.offsetFraction < 0f) 1f else 0f
-                        translationX = if (held) 0f else (state.offsetFraction + 1f) * size.width
+                    }.fullscreenSwipeReveal(fromLeft = false) {
+                        if (state.holdSide == 1) 1f else -state.offsetFraction
                     },
         ) {
             previewContent(url)
@@ -1718,18 +1758,7 @@ fun PlayerScreen(
                             }
                             if (!uiState.isLyricsVisible) {
                                 Box(Modifier.fillMaxSize().clipToBounds()) {
-                                    Box(
-                                        Modifier
-                                            .fillMaxSize()
-                                            .graphicsLayer {
-                                                translationX =
-                                                    if (swipesFullscreenBackground) {
-                                                        fullscreenSwipeState.offsetFraction * size.width
-                                                    } else {
-                                                        0f
-                                                    }
-                                            },
-                                    ) {
+                                    Box(Modifier.fillMaxSize()) {
                                         if (
                                             showFullscreenThumbnailBackground &&
                                             currentSong?.displayThumbnail != null &&
