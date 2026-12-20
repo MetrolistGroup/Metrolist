@@ -171,7 +171,7 @@ jobs:
         run: android --sdk="$ANDROID_HOME" --no-metrics sdk install platform-tools < <(yes)
 
       - name: Prepare Android signing
-        if: inputs.variant != 'debug'
+        if: inputs.assemble && inputs.variant != 'debug'
         id: signing
         uses: ./.github/actions/prepare-android-signing
         env:
@@ -181,7 +181,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
 
       - name: Require Android signing
-        if: inputs.variant != 'debug' && inputs.require-signing && steps.signing.outputs.signing_available != 'true'
+        if: inputs.assemble && inputs.variant != 'debug' && inputs.require-signing && steps.signing.outputs.signing_available != 'true'
         shell: bash
         run: |
           echo "Android release signing credentials are required" >&2
@@ -215,7 +215,11 @@ jobs:
           gradle_variant_task="${gradle_variant^}"
           extra_args=()
           if [[ "$BUILD_VARIANT" != "debug" ]]; then
-            tasks=(":androidApp:assemble$gradle_variant_task")
+            if [[ "$ASSEMBLE" == "true" ]]; then
+              tasks=(":androidApp:assemble$gradle_variant_task")
+            else
+              tasks=(":androidApp:compile${gradle_variant_task}Kotlin")
+            fi
             # Matches persist-configuration-cache above: keep credentials out of the entry.
             extra_args+=(--no-configuration-cache)
             if [[ "$BUILD_VARIANT" == "foss" ]]; then
@@ -262,7 +266,7 @@ jobs:
             "androidApp/build/outputs/apk/$APK_SUBDIR" dist "$APP_VERSION" "$BUILD_VARIANT"
 
       - name: Check out a second copy for the FOSS rebuild
-        if: inputs.variant == 'foss'
+        if: inputs.assemble && inputs.variant == 'foss'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           path: rebuild
@@ -270,7 +274,7 @@ jobs:
           persist-credentials: false
 
       - name: Compare unsigned FOSS APKs
-        if: inputs.variant == 'foss'
+        if: inputs.assemble && inputs.variant == 'foss'
         working-directory: rebuild
         shell: bash
         env:
@@ -311,7 +315,7 @@ jobs:
           "$tools/zipalign" -c 4 "$apk"
 
       - name: Verify APK signature
-        if: inputs.variant != 'debug' && inputs.require-signing
+        if: inputs.assemble && inputs.variant != 'debug' && inputs.require-signing
         shell: bash
         run: |
           set -euo pipefail
@@ -322,7 +326,7 @@ jobs:
           done
 
       - name: Upload Android artifact
-        if: inputs.upload-artifact
+        if: inputs.assemble && inputs.upload-artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: ${{ inputs.artifact-name }}
@@ -331,7 +335,7 @@ jobs:
           retention-days: 4
 
       - name: Upload Android staging asset
-        if: inputs.staging-release-tag != ''
+        if: inputs.assemble && inputs.staging-release-tag != ''
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
