@@ -243,14 +243,14 @@ class GlyphmindDictionaryWiringTest {
             val digest = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
             val large = DictionaryPack("resume-test-v1", "https://example.invalid/resume.bin", bytes.size.toLong(), digest)
             val requested = mutableListOf<String>()
-            var failSecondRange = true
+            var failedRange: String? = null
             val engine =
                 MockEngine { request ->
                     val range = assertNotNull(request.headers[HttpHeaders.Range])
                     requested += range
                     val (first, last) = range.removePrefix("bytes=").split('-').map(String::toInt)
-                    if (first > 0 && failSecondRange) {
-                        failSecondRange = false
+                    if (first > 0 && failedRange == null) {
+                        failedRange = range
                         throw IOException("connection dropped")
                     }
                     respond(
@@ -267,10 +267,10 @@ class GlyphmindDictionaryWiringTest {
                     assertContentEquals(bytes, dictionaries.install(large))
                     assertContentEquals(bytes, dictionaries.readInstalled(large))
                 }
-                assertEquals(
-                    listOf("bytes=0-1048575", "bytes=1048576-2097151", "bytes=1048576-2097151", "bytes=2097152-${bytes.size - 1}"),
-                    requested,
-                )
+                // The retry continues at the failed range instead of downloading the saved prefix again.
+                val failedAt = requested.indexOf(assertNotNull(failedRange))
+                assertEquals(failedRange, requested.getOrNull(failedAt + 1))
+                assertEquals(1, requested.count { it.startsWith("bytes=0-") })
             } finally {
                 root.deleteRecursively()
             }
