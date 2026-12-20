@@ -4112,6 +4112,8 @@
     <string name="start_login_process">Start login process</string>
     <!-- Translators: Label for complete sign in in the sign-in flow. -->
     <string name="complete_sign_in">Complete sign-in</string>
+    <!-- Translators: Error shown when the sign-in screen cannot start the system WebView. -->
+    <string name="login_webview_unavailable">The sign-in page could not open. Enable or update Android System WebView or Chrome, then try again.</string>
     <!-- Translators: Message explaining YouTube login WebView unwritable in the sign-in flow. -->
     <string name="youtube_login_webview_unwritable">YouTube login cannot start because its WebView data directory is not writable.</string>
     <!-- Translators: Message explaining login WebView unwritable in the Discord integration. -->
