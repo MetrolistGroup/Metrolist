@@ -656,7 +656,7 @@
     <string name="show_on_home">Показать на Главной</string>
     <string name="show_again">Показать снова</string>
     <string name="restore_hidden_item_title">Показать снова?</string>
-    <string name="restore_hidden_item_message">Показать "%1$s" снова?</string>
+    <string name="restore_hidden_item_message">Показать \"%1$s\" снова?</string>
     <string name="unblock_artist_title">Разблокировать исполнителя?</string>
     <string name="unblock_artist_message">Снова показывать «%1$s» в очередях, рекомендациях и статистике?</string>
     <!-- Translators: Imperative action label for hide from library in the multiple app screens. -->
@@ -4878,14 +4878,14 @@
     <!-- Translators: Supporting text beneath the notification channel option in the playlist import. -->
     <string name="import_notification_channel_desc">Показывает прогресс и результат импортов плейлиста</string>
     <!-- Translators: Progress or status message for notification in progress in the playlist import. %1$s is the playlist name. -->
-    <string name="import_notification_in_progress">Импорт "%1$s"</string>
+    <string name="import_notification_in_progress">Импорт \"%1$s\"</string>
     <!-- Translators: Label for notification matching; retained for translation compatibility but not currently referenced by app code. %1$d is the matched song count; %2$d is the total song count. -->
     <!-- Translators: Confirmation message about notification in the playlist import. %1$d is the imported song count; %2$s is the playlist name. -->
-    <string name="import_notification_success">Импортировано %1$d песен в "%2$s"</string>
+    <string name="import_notification_success">Импортировано %1$d песен в \"%2$s\"</string>
     <!-- Translators: Label for notification partial in the playlist import. %1$d is the imported song count; %2$s is the playlist name; %3$d is the unmatched song count. -->
-    <string name="import_notification_partial">Импортировано %1$d песен в "%2$s" (%3$d не найдено)</string>
+    <string name="import_notification_partial">Импортировано %1$d песен в \"%2$s\" (%3$d не найдено)</string>
     <!-- Translators: Error message about notification in the playlist import. %1$s is the playlist name; %2$s is the failure reason. -->
-    <string name="import_notification_failed">Не удалось импортировать "%1$s": %2$s</string>
+    <string name="import_notification_failed">Не удалось импортировать \"%1$s\": %2$s</string>
     <!-- Translators: Error message about unsupported link in the playlist import. -->
     <string name="import_error_unsupported_link">Эта ссылка не распознана или не поддерживается.</string>
     <!-- Translators: Error message about empty playlist in the playlist import. -->
@@ -4899,7 +4899,7 @@
     <!-- Translators: Heading for duplicate playlist in the playlist import. -->
     <string name="import_duplicate_playlist_title">Плейлист уже существует</string>
     <!-- Translators: Confirmation prompt for duplicate playlist in the playlist import. %1$s is the playlist name; %2$d is the existing song count. -->
-    <string name="import_duplicate_playlist_message">Плейлист с названием "%1$s" и %2$d песнями уже существует. Все равно импортировать?</string>
+    <string name="import_duplicate_playlist_message">Плейлист с названием \"%1$s\" и %2$d песнями уже существует. Все равно импортировать?</string>
     <!-- Translators: Imperative action label for duplicate playlist import anyway in the playlist import. -->
     <string name="import_duplicate_playlist_import_anyway">Импорт в любом случае</string>
     <!-- Translators: Imperative action label for duplicate playlist skip in the playlist import. -->
