@@ -136,7 +136,7 @@ object HomeShelfBuilder {
                                     albumCharts = text.albumCharts,
                                     editorialPlaylists = text.editorialPlaylists,
                                 ),
-                            isVisible = { key, title, legacyKey -> isVisible(key, title, legacyKey) },
+                            isVisible = Settings.shared::canRecommendFromHomeSection,
                         )
                     }
                 val uniqueSpeedDial =
@@ -550,6 +550,7 @@ class HomeShelfCache {
     private var state: HomeUiState? = null
     private var text: HomeContentText? = null
     private var visibility: String? = null
+    private var selectedOnly = false
     private var shelves: List<HomeShelf> = emptyList()
 
     fun build(
@@ -558,7 +559,9 @@ class HomeShelfCache {
         pageWidth: Dp,
     ): List<HomeShelf> {
         val visibility = Settings.shared.homeSectionVisibility
-        if (this.rawState === state && this.text == text && this.visibility == visibility) {
+        val selectedOnly = Settings.shared.showOnlySelectedHomeSections
+        val visibilityChanged = this.visibility != visibility || this.selectedOnly != selectedOnly
+        if (this.rawState === state && this.text == text && !visibilityChanged) {
             return shelves
         }
         val content =
@@ -572,11 +575,12 @@ class HomeShelfCache {
                 loadMoreError = false,
                 error = null,
             )
-        if (this.state != content || this.text != text || this.visibility != visibility) {
+        if (this.state != content || this.text != text || visibilityChanged) {
             shelves = HomeShelfBuilder.build(content, text, pageWidth)
             this.state = content
             this.text = text
             this.visibility = visibility
+            this.selectedOnly = selectedOnly
         }
         this.rawState = state
         return shelves

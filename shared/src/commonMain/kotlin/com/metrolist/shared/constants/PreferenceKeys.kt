@@ -32,6 +32,7 @@ val CastVolumeStepKey = "castVolumeStep"
 val ShowPlayerCastButtonKey = "showPlayerCastButton"
 val ShowPlayerVideoButtonKey = "showPlayerVideoButton"
 
+val ShowOnlySelectedHomeSectionsKey = "showOnlySelectedHomeSections"
 val HiddenHomeItemsJsonKey = "hiddenHomeItemsJson"
 val HiddenLibraryUndoHintShownKey = "hiddenLibraryUndoHintShown"
 val HiddenHomeUndoHintShownKey = "hiddenHomeUndoHintShown"

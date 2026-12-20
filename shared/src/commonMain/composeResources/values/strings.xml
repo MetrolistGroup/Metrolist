@@ -3927,6 +3927,8 @@
     <string name="settings_home_sections">Home sections</string>
     <!-- Translators: Supporting text beneath the sections option in the settings. -->
     <string name="settings_home_sections_description">Choose which sections appear on the home page</string>
+    <string name="settings_home_sections_selected_only">Show only selected sections</string>
+    <string name="settings_home_sections_selected_only_description">New sections stay hidden until you turn them on here.</string>
     <!-- Translators: Option or section label for section items in the settings. %1$d is the item count. -->
     <string name="settings_home_section_items">%1$d items</string>
     <!-- Translators: Option or section label for section dynamic in the settings. -->

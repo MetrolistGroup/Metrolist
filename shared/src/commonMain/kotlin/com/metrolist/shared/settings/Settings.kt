@@ -220,6 +220,7 @@ import com.metrolist.shared.constants.ShowLyricsOnPlayerKey
 import com.metrolist.shared.constants.ShowMiniPlayerLikeButtonKey
 import com.metrolist.shared.constants.ShowMiniPlayerPlaylistButtonKey
 import com.metrolist.shared.constants.ShowMiniPlayerSubscribeButtonKey
+import com.metrolist.shared.constants.ShowOnlySelectedHomeSectionsKey
 import com.metrolist.shared.constants.ShowPlayerCastButtonKey
 import com.metrolist.shared.constants.ShowPlayerVideoButtonKey
 import com.metrolist.shared.constants.ShowTaskbarProgressKey
@@ -1062,6 +1063,7 @@ class Settings(
     var hiddenLibraryPlaylistsJson by preference("[]")
     var hiddenHomeItemsJson by preference(HiddenHomeItemsJsonKey, "[]")
 
+    var showOnlySelectedHomeSections by preference(ShowOnlySelectedHomeSectionsKey, false)
     var homeSectionVisibility by preference("")
     var lastHomePageJson by blobPreference("lastHomePageJson")
 
@@ -1453,10 +1455,23 @@ class Settings(
         sectionKey: String,
         legacyTitle: String = sectionKey,
         legacyKey: String? = null,
-    ): Boolean {
+    ): Boolean = savedHomeSectionVisibility(sectionKey, legacyTitle, legacyKey) ?: !showOnlySelectedHomeSections
+
+    // Speed Dial draws from other sections. Only an explicit hide should exclude their items.
+    internal fun canRecommendFromHomeSection(
+        sectionKey: String,
+        title: String,
+        legacyKey: String?,
+    ): Boolean = savedHomeSectionVisibility(sectionKey, title, legacyKey) != false
+
+    private fun savedHomeSectionVisibility(
+        sectionKey: String,
+        legacyTitle: String,
+        legacyKey: String?,
+    ): Boolean? {
         val current = sectionVisibility
         current[sectionKey]?.let { return it }
-        val legacy = legacyKey?.let(current::get) ?: current[legacyTitle] ?: return true
+        val legacy = legacyKey?.let(current::get) ?: current[legacyTitle] ?: return null
         homeSectionVisibility = Json.encodeToString(current + (sectionKey to legacy))
         return legacy
     }
