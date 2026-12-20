@@ -190,6 +190,7 @@ import com.metrolist.shared.ui.components.playerControlContentColor
 import com.metrolist.shared.ui.components.playerInactiveControlContainerColor
 import com.metrolist.shared.ui.components.playerOnAccentContentColor
 import com.metrolist.shared.ui.components.previousArtworkUrl
+import com.metrolist.shared.ui.components.previousTrackFromSwipe
 import com.metrolist.shared.ui.components.rememberTrackMarquee
 import com.metrolist.shared.ui.components.usesAdaptiveMonochromePlayerControls
 import com.metrolist.shared.ui.haptics.HapticEvent
@@ -445,7 +446,7 @@ internal fun TabletPlayerContent(
                                     replacementArtworkReady = replacementArtworkReady,
                                     currentPositionFlow = viewModel.currentPosition,
                                     playbackTrackKey = viewModel::currentTrackKey,
-                                    onPrevious = viewModel::previousTrack,
+                                    onPrevious = viewModel::previousTrackFromSwipe,
                                     onNext = viewModel::nextTrack,
                                     modifier =
                                         Modifier
@@ -1458,7 +1459,7 @@ internal fun LandscapePlayerContent(
                                     replacementArtworkReady = replacementArtworkReady,
                                     currentPositionFlow = viewModel.currentPosition,
                                     playbackTrackKey = viewModel::currentTrackKey,
-                                    onPrevious = viewModel::previousTrack,
+                                    onPrevious = viewModel::previousTrackFromSwipe,
                                     onNext = viewModel::nextTrack,
                                     swipeEdgePadding = artworkSwipeEdgePadding,
                                     fullscreenSwipeState = fullscreenSwipeState,
