@@ -7,7 +7,6 @@ import com.metrolist.shared.playback.canRetireIosCaptureFor
 import com.metrolist.shared.playback.canReuseCachedAudio
 import com.metrolist.shared.playback.isWebmOpus
 import com.metrolist.shared.playback.opus.OpusMp4Remuxer
-import com.metrolist.shared.playback.requiresIosAudioCapture
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import io.ktor.client.HttpClient
@@ -522,8 +521,8 @@ internal class IosPlaybackCapture(
 
     suspend fun copyCompleted(
         destination: String,
-        mayContinue: () -> Boolean = { mayPublish },
         maximumBytes: Long = Long.MAX_VALUE,
+        mayContinue: () -> Boolean = { mayPublish },
     ): Pair<String?, Long> {
         // Opus captures publish the MP4 that AVPlayer played, since iOS cannot play the WebM source.
         remuxed()?.let { pending ->
