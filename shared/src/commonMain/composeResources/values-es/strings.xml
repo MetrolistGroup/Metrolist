@@ -744,7 +744,7 @@
     <string name="discord_status_not_initialized">No inicializado</string>
     <!-- Translators: Label for authorized in the Discord integration. -->
     <string name="discord_status_authorized">Autorizado</string>
-    <string name="discord_activity_sharing_hint">Si otros no pueden ver tu música, marca \"Compartir mi actividad\" en la configuración de Discord de esta cuenta.</string>
+    <string name="discord_activity_sharing_hint">Si otros no pueden ver tu música, marca "Compartir mi actividad" en la configuración de Discord de esta cuenta.</string>
     <!-- Translators: Error message about denied in the Discord integration. -->
     <string name="discord_error_denied">Autorización denegada por Discord.</string>
     <!-- Translators: Error message about connection in the Discord integration. -->
@@ -1268,7 +1268,7 @@
     <!-- Translators: Title of the Android Auto setting for voice queries that match both a song title and an artist name. -->
     <string name="android_auto_voice_search_name_conflict">Voice search name conflicts</string>
     <!-- Translators: Description text beneath the voice search name conflict option in the Android Auto settings. -->
-    <string name="android_auto_voice_search_name_conflict_desc">Choose whether a name that matches both a song and an artist starts the song or the artist\'s songs.</string>
+    <string name="android_auto_voice_search_name_conflict_desc">Choose whether a name that matches both a song and an artist starts the song or the artist's songs.</string>
     <!-- Translators: Option label for preferring the song title when a voice query matches both a song and an artist. -->
     <string name="android_auto_voice_search_prefer_song">Prefer song</string>
     <!-- Translators: Option label for preferring the artist when a voice query matches both a song and an artist. -->
@@ -2960,7 +2960,7 @@
     <!-- Translators: Warning beneath the sensitive-data message in advanced YouTube sign-in. -->
     <string name="token_login_sensitive_warning_generic">NO compartas el token.</string>
     <!-- Translators: The labels are the signed-in token menu item, Show token, Save changes and Sign in. -->
-    <string name="token_login_guide">1. On a device where you are signed in, open the Metrolist account menu and select \"%1$s\". Turn on \"%2$s\" and copy the entire token.\n2. On this device, turn on \"%2$s\", replace all the text with your token and select \"%3$s\".\n\nIf verification fails, check your connection and make sure you copied the whole token. If you are still signed out, choose \"%4$s\" in the account menu.\n\nAnyone with your token can access your account.</string>
+    <string name="token_login_guide">1. On a device where you are signed in, open the Metrolist account menu and select "%1$s". Turn on "%2$s" and copy the entire token.\n2. On this device, turn on "%2$s", replace all the text with your token and select "%3$s".\n\nIf verification fails, check your connection and make sure you copied the whole token. If you are still signed out, choose "%4$s" in the account menu.\n\nAnyone with your token can access your account.</string>
     <!-- Translators: Error message about missing auth cookie in the advanced YouTube sign-in. -->
     <string name="token_login_error_missing_auth_cookie">Incluye una cookie SAPISID, __Secure-1PAPISID o __Secure-3PAPISID que no esté vacía.</string>
     <!-- Translators: Heading for picker in the account menu. -->
@@ -3096,7 +3096,7 @@
     <string name="cast_background_expired">Background casting ended. Reconnect and keep Metrolist open.</string>
     <string name="cast_listen_together_active">Leave Listen Together before casting.</string>
     <string name="cast_device_description_url">Device description URL</string>
-    <string name="cast_device_description_url_hint">Use the renderer\'s HTTP device description URL with its private IPv4 address. Hostnames are not supported.</string>
+    <string name="cast_device_description_url_hint">Use the renderer's HTTP device description URL with its private IPv4 address. Hostnames are not supported.</string>
     <!-- Translators: Message explaining permission required in the casting. -->
     <string name="cast_permission_required">Se requiere acceso a la red local para encontrar dispositivos de transmisión.</string>
     <!-- Translators: Imperative action label for no media in the casting. -->
@@ -5398,7 +5398,7 @@
     <string name="keep_paused_on_song_change">Mantener en pausa al cambiar de canción</string>
     <string name="keep_paused_on_song_change_description">Mantener en pausa al saltar o seleccionar otra canción en este dispositivo</string>
     <string name="play_alongside_other_apps">Reproduce junto con otras apps</string>
-    <string name="play_alongside_other_apps_description">Keep music playing when other apps play audio or use the microphone. Metrolist won\'t request audio focus except in cars, which need it to play sound.</string>
+    <string name="play_alongside_other_apps_description">Keep music playing when other apps play audio or use the microphone. Metrolist won't request audio focus except in cars, which need it to play sound.</string>
     <string name="error_audio_output_unavailable">La salida de audio no está disponible. Comprueba la configuración de audio del sistema y vuelve a intentar reproducir.</string>
     <string name="playlist_removed_from_youtube">Esta lista de reproducción ya no está disponible en YouTube Music y se eliminó de tu biblioteca. Las canciones descargadas siguen disponibles.</string>
     <string name="mini_player_cookie_artwork">Ilustración con forma de galleta</string>
@@ -5571,7 +5571,7 @@
     <!-- Translators: Sticker label for the Listening Age chapter in Wrapped. -->
     <string name="wrapped_listening_age_eyebrow">Your listening age</string>
     <!-- Translators: Headline showing the user's calculated listening age in Wrapped. -->
-    <string name="wrapped_listening_age_headline">You listen like you\'re %1$d</string>
+    <string name="wrapped_listening_age_headline">You listen like you're %1$d</string>
     <!-- Translators: Subtitle explaining the average release year and dominant decade in Wrapped. -->
     <string name="wrapped_listening_age_detail">Your streams average %1$d, with %2$ds energy leading the way.</string>
     <string name="wrapped_artist_mix">Your artist mix</string>

@@ -734,7 +734,7 @@
     <string name="discord_status_not_initialized">Chưa khởi tạo</string>
     <!-- Translators: Label for authorized in the Discord integration. -->
     <string name="discord_status_authorized">Đã ủy quyền</string>
-    <string name="discord_activity_sharing_hint">Nếu nhạc bạn đang phát không hiển thị, hãy bật \"Chia sẻ hoạt động của tôi\" trong cài đặt quyền riêng tư của Discord.</string>
+    <string name="discord_activity_sharing_hint">Nếu nhạc bạn đang phát không hiển thị, hãy bật "Chia sẻ hoạt động của tôi" trong cài đặt quyền riêng tư của Discord.</string>
     <!-- Translators: Error message about denied in the Discord integration. -->
     <string name="discord_error_denied">Discord đã từ chối ủy quyền.</string>
     <!-- Translators: Error message about connection in the Discord integration. -->
@@ -870,7 +870,7 @@
     <!-- Translators: Empty-state message for no results in the Home and browse screens and settings. -->
     <string name="settings_search_no_results">Không tìm thấy cài đặt nào</string>
     <!-- Translators: Supporting text beneath the no results option in the settings. %1$s is the search query. -->
-    <string name="settings_search_no_results_desc">Không có kết quả cho \"%1$s\"</string>
+    <string name="settings_search_no_results_desc">Không có kết quả cho "%1$s"</string>
     <!-- Translators: Empty-state message for no results in the search. -->
     <string name="search_no_results">Không tìm thấy kết quả</string>
     <!-- Translators: Label for back in the multiple app screens. -->
@@ -1257,7 +1257,7 @@
     <!-- Translators: Title of the Android Auto setting for voice queries that match both a song title and an artist name. -->
     <string name="android_auto_voice_search_name_conflict">Voice search name conflicts</string>
     <!-- Translators: Description text beneath the voice search name conflict option in the Android Auto settings. -->
-    <string name="android_auto_voice_search_name_conflict_desc">Choose whether a name that matches both a song and an artist starts the song or the artist\'s songs.</string>
+    <string name="android_auto_voice_search_name_conflict_desc">Choose whether a name that matches both a song and an artist starts the song or the artist's songs.</string>
     <!-- Translators: Option label for preferring the song title when a voice query matches both a song and an artist. -->
     <string name="android_auto_voice_search_prefer_song">Prefer song</string>
     <!-- Translators: Option label for preferring the artist when a voice query matches both a song and an artist. -->
@@ -1278,7 +1278,7 @@
     <!-- Translators: Confirmation prompt for continue playback in the app-wide dialogs. -->
     <string name="continue_playback_title">Tiếp tục phát?</string>
     <!-- Translators: Confirmation prompt for continue playback in the app-wide dialogs. %1$s is the song title. -->
-    <string name="continue_playback_message">Tiếp tục phát \"%1$s\"?</string>
+    <string name="continue_playback_message">Tiếp tục phát "%1$s"?</string>
     <!-- Translators: Label for yes in the multiple app screens. -->
     <string name="yes">Có</string>
     <!-- Translators: Label for no in the multiple app screens. -->
@@ -2175,7 +2175,7 @@
     <!-- Translators: Supporting text beneath the export format m3u option in the collection export dialog. -->
     <string name="export_format_m3u_description">Tệp danh sách phát chứa liên kết YouTube Music</string>
     <!-- Translators: Option in the collection export dialog. %1$s is the file extension, e.g. csv or m3u. -->
-    <string name="export_as_format">Xuất dưới dạng \"%1$s\"</string>
+    <string name="export_as_format">Xuất dưới dạng "%1$s"</string>
     <!-- Translators: Progress message while a collection is being exported. %1$s is the collection name. -->
     <string name="exporting_collection">Đang xuất %1$s</string>
     <!-- Translators: Confirmation message about export saved in the collection export dialog. -->
@@ -2923,7 +2923,7 @@
     <!-- Translators: Warning beneath the sensitive-data message in advanced YouTube sign-in. -->
     <string name="token_login_sensitive_warning_generic">KHÔNG chia sẻ mã thông báo.</string>
     <!-- Translators: The labels are the signed-in token menu item, Show token, Save changes and Sign in. -->
-    <string name="token_login_guide">1. On a device where you are signed in, open the Metrolist account menu and select \"%1$s\". Turn on \"%2$s\" and copy the entire token.\n2. On this device, turn on \"%2$s\", replace all the text with your token and select \"%3$s\".\n\nIf verification fails, check your connection and make sure you copied the whole token. If you are still signed out, choose \"%4$s\" in the account menu.\n\nAnyone with your token can access your account.</string>
+    <string name="token_login_guide">1. On a device where you are signed in, open the Metrolist account menu and select "%1$s". Turn on "%2$s" and copy the entire token.\n2. On this device, turn on "%2$s", replace all the text with your token and select "%3$s".\n\nIf verification fails, check your connection and make sure you copied the whole token. If you are still signed out, choose "%4$s" in the account menu.\n\nAnyone with your token can access your account.</string>
     <!-- Translators: Error message about missing auth cookie in the advanced YouTube sign-in. -->
     <string name="token_login_error_missing_auth_cookie">Cần có cookie SAPISID, __Secure-1PAPISID hoặc __Secure-3PAPISID không rỗng.</string>
     <!-- Translators: Heading for picker in the account menu. -->
@@ -3058,7 +3058,7 @@
     <string name="cast_background_expired">Background casting ended. Reconnect and keep Metrolist open.</string>
     <string name="cast_listen_together_active">Leave Listen Together before casting.</string>
     <string name="cast_device_description_url">Device description URL</string>
-    <string name="cast_device_description_url_hint">Use the renderer\'s HTTP device description URL with its private IPv4 address. Hostnames are not supported.</string>
+    <string name="cast_device_description_url_hint">Use the renderer's HTTP device description URL with its private IPv4 address. Hostnames are not supported.</string>
     <!-- Translators: Message explaining permission required in the casting. -->
     <string name="cast_permission_required">Cần quyền truy cập mạng cục bộ để tìm thiết bị truyền.</string>
     <!-- Translators: Imperative action label for no media in the casting. -->
@@ -4741,14 +4741,14 @@
     <!-- Translators: Supporting text beneath the notification channel option in the playlist import. -->
     <string name="import_notification_channel_desc">Hiển thị tiến trình và kết quả nhập danh sách phát</string>
     <!-- Translators: Progress or status message for notification in progress in the playlist import. %1$s is the playlist name. -->
-    <string name="import_notification_in_progress">Đang nhập \"%1$s\"</string>
+    <string name="import_notification_in_progress">Đang nhập "%1$s"</string>
     <!-- Translators: Label for notification matching; retained for translation compatibility but not currently referenced by app code. %1$d is the matched song count; %2$d is the total song count. -->
     <!-- Translators: Confirmation message about notification in the playlist import. %1$d is the imported song count; %2$s is the playlist name. -->
-    <string name="import_notification_success">Đã nhập %1$d bài hát vào \"%2$s\"</string>
+    <string name="import_notification_success">Đã nhập %1$d bài hát vào "%2$s"</string>
     <!-- Translators: Label for notification partial in the playlist import. %1$d is the imported song count; %2$s is the playlist name; %3$d is the unmatched song count. -->
-    <string name="import_notification_partial">Đã nhập %1$d bài hát vào \"%2$s\" (không tìm thấy %3$d bài)</string>
+    <string name="import_notification_partial">Đã nhập %1$d bài hát vào "%2$s" (không tìm thấy %3$d bài)</string>
     <!-- Translators: Error message about notification in the playlist import. %1$s is the playlist name; %2$s is the failure reason. -->
-    <string name="import_notification_failed">Không thể nhập \"%1$s\": %2$s</string>
+    <string name="import_notification_failed">Không thể nhập "%1$s": %2$s</string>
     <!-- Translators: Error message about unsupported link in the playlist import. -->
     <string name="import_error_unsupported_link">Liên kết này không được nhận diện hoặc không được hỗ trợ.</string>
     <!-- Translators: Error message about empty playlist in the playlist import. -->
@@ -4762,7 +4762,7 @@
     <!-- Translators: Heading for duplicate playlist in the playlist import. -->
     <string name="import_duplicate_playlist_title">Danh sách phát đã tồn tại</string>
     <!-- Translators: Confirmation prompt for duplicate playlist in the playlist import. %1$s is the playlist name; %2$d is the existing song count. -->
-    <string name="import_duplicate_playlist_message">Đã có danh sách phát tên \"%1$s\" với %2$d bài hát. Vẫn nhập?</string>
+    <string name="import_duplicate_playlist_message">Đã có danh sách phát tên "%1$s" với %2$d bài hát. Vẫn nhập?</string>
     <!-- Translators: Imperative action label for duplicate playlist import anyway in the playlist import. -->
     <string name="import_duplicate_playlist_import_anyway">Vẫn nhập</string>
     <!-- Translators: Imperative action label for duplicate playlist skip in the playlist import. -->
@@ -5349,7 +5349,7 @@
     <string name="keep_paused_on_song_change">Giữ tạm dừng khi đổi bài</string>
     <string name="keep_paused_on_song_change_description">Giữ trạng thái tạm dừng khi bỏ qua hoặc chọn bài khác trên thiết bị này</string>
     <string name="play_alongside_other_apps">Play alongside other apps</string>
-    <string name="play_alongside_other_apps_description">Keep music playing when other apps play audio or use the microphone. Metrolist won\'t request audio focus except in cars, which need it to play sound.</string>
+    <string name="play_alongside_other_apps_description">Keep music playing when other apps play audio or use the microphone. Metrolist won't request audio focus except in cars, which need it to play sound.</string>
     <string name="error_audio_output_unavailable">Đầu ra âm thanh không khả dụng. Hãy kiểm tra cài đặt âm thanh hệ thống rồi thử phát lại.</string>
     <string name="playlist_removed_from_youtube">Danh sách phát này không còn trên YouTube Music và đã bị xóa khỏi thư viện của bạn. Các bài hát đã tải xuống vẫn dùng được.</string>
     <string name="mini_player_cookie_artwork">Ảnh bìa hình bánh quy</string>
@@ -5522,7 +5522,7 @@
     <!-- Translators: Sticker label for the Listening Age chapter in Wrapped. -->
     <string name="wrapped_listening_age_eyebrow">Your listening age</string>
     <!-- Translators: Headline showing the user's calculated listening age in Wrapped. -->
-    <string name="wrapped_listening_age_headline">You listen like you\'re %1$d</string>
+    <string name="wrapped_listening_age_headline">You listen like you're %1$d</string>
     <!-- Translators: Subtitle explaining the average release year and dominant decade in Wrapped. -->
     <string name="wrapped_listening_age_detail">Your streams average %1$d, with %2$ds energy leading the way.</string>
     <string name="wrapped_artist_mix">Your artist mix</string>
