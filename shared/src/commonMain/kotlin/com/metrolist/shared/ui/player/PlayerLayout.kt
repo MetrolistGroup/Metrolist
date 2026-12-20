@@ -103,6 +103,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
@@ -113,7 +114,11 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -988,6 +993,7 @@ private val LandscapeRightPaneStartGap = 24.dp
 private val LandscapeRightPaneEndGap = 32.dp
 private val LandscapeOverlayTransportWidth = 160.dp
 private const val BIG_COVER_CONTROLS_TIMEOUT_MS = 15_000L
+private val ControlActivationKeys = setOf(Key.Enter, Key.NumPadEnter, Key.Spacebar, Key.DirectionCenter)
 private const val LANDSCAPE_CHROME_TIMEOUT_MS = 15_000L
 
 /** Hides neighboring landscape artwork; keep padding below the 32.dp pane gap. */
@@ -3105,6 +3111,7 @@ fun LandscapeLyricsFullscreenShell(
     var showSecondaryButtons by rememberSaveable { mutableStateOf(true) }
     var interactionNonce by remember { mutableIntStateOf(0) }
     var pointerDown by remember { mutableStateOf(false) }
+    var coverFocused by remember { mutableStateOf(false) }
     LaunchedEffect(externalInteractionNonce) {
         if (externalInteractionNonce > 0) {
             showSecondaryButtons = true
@@ -3151,6 +3158,7 @@ fun LandscapeLyricsFullscreenShell(
         BoxWithConstraints(
             modifier =
                 paneModifier
+                    .onFocusChanged { coverFocused = it.isFocused }
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
@@ -3332,11 +3340,13 @@ fun LandscapeLyricsFullscreenShell(
         modifier =
             modifier
                 .fillMaxSize()
-                .onPreviewKeyEvent {
+                .onPreviewKeyEvent { event ->
                     // Keyboard and D-pad use counts as interaction, so focused controls stay visible.
+                    val wasHidden = !showSecondaryButtons
                     showSecondaryButtons = true
                     interactionNonce++
-                    false
+                    // Activating the focused cover to reveal hidden controls stops here, so its click toggle can't hide them again.
+                    wasHidden && coverFocused && event.type == KeyEventType.KeyDown && event.key in ControlActivationKeys
                 }.pointerInput(Unit) {
                     try {
                         awaitPointerEventScope {
