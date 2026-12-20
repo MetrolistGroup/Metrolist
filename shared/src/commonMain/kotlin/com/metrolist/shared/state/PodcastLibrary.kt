@@ -18,8 +18,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -210,18 +211,18 @@ object PodcastLibrary {
         podcastId: String,
         repository: YouTubeRepository = GlobalYouTubeRepository.instance,
     ): Flow<Boolean?> =
-        database.dao().podcast(podcastId).map { podcast ->
+        combine(database.dao().podcast(podcastId), repository.sessionFlow) { podcast, _ ->
             if (repository.canManagePlaylists()) null else podcast?.bookmarkedAt != null
-        }
+        }.distinctUntilChanged()
 
     /** Like [signedOutPodcastSaved], for the IDs of saved episodes. */
     fun signedOutSavedEpisodeIds(
         database: MusicDatabase,
         repository: YouTubeRepository = GlobalYouTubeRepository.instance,
     ): Flow<Set<String>?> =
-        database.dao().savedPodcastEpisodesByCreateDateAsc().map { episodes ->
+        combine(database.dao().savedPodcastEpisodesByCreateDateAsc(), repository.sessionFlow) { episodes, _ ->
             if (repository.canManagePlaylists()) null else episodes.mapTo(hashSetOf()) { it.id }
-        }
+        }.distinctUntilChanged()
 
     suspend fun updatePlaybackPosition(
         database: MusicDatabase,
