@@ -406,7 +406,6 @@ private fun AppHeaderCard(
                 style = MaterialTheme.typography.displaySmall,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
-                maxLines = 1,
                 modifier = Modifier.semantics { heading() },
             )
 
