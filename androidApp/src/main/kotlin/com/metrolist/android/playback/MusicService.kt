@@ -3046,9 +3046,11 @@ class MusicService :
         startId: Int,
     ): Int {
         val foregroundStart = requiresPlaybackForegroundStart(intent)
-        if (foregroundStart) {
+        // Media3 promotes synchronously before Android delivers its actionless self-start.
+        val alreadyPromoted = foregroundStart && intent?.action == null && ::player.isInitialized && isPlaybackOngoing
+        if (foregroundStart && !alreadyPromoted) {
             try {
-                setupNotificationChannel()
+                if (!::player.isInitialized) setupNotificationChannel()
                 // Media buttons and paused notification actions can arrive before a queue is restored.
                 promotePlaybackServiceStart(mediaNotificationProvider?.latestNotification)
             } catch (error: RuntimeException) {
