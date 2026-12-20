@@ -747,6 +747,7 @@
     <string name="foreign_import_unsupported">Tento súbor nie je zálohou z podporovanej hudobnej aplikácie</string>
     <string name="foreign_import_title">Import z inej aplikácie</string>
     <string name="download_paused">Pozastavené</string>
+    <string name="ui_enhancements_description">Zaoblenejšie grafické prvky, výrazné tvary a indikátory prehrávania namiesto tlačidiel „prehrať“</string>
     <string name="lyrics_provider_lrcred_description">Databáza textov piesní synchronizovaných po riadkoch a slovách, s časovými značkami aj automatickou synchronizáciou</string>
     <string name="blocked_artists_empty_desc">Zablokujte interpreta v ponuke prehrávača, aby sa nezobrazoval v prehrávaní ani v odporúčaniach</string>
     <string name="listen_together_join_tab">Pripojiť</string>

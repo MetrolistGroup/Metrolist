@@ -713,6 +713,8 @@
     <string name="appearance_style">樣式</string>
     <string name="appearance_app_icon">應用程式圖示</string>
     <string name="material_you_description">使用自動產生的色彩配置</string>
+    <string name="ui_enhancements">介面優化</string>
+    <string name="ui_enhancements_description">圖片圓角更圓潤，多元的藝人頭像形狀及以播放指示圖示取代播放按鈕</string>
     <string name="song_artwork_colors">歌曲封面中顏色</string>
     <string name="song_artwork_colors_description">以目前的歌曲封面覆寫應用程式色彩配置</string>
     <string name="theme_palette_vibrant">鮮豔</string>

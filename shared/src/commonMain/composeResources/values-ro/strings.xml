@@ -1930,6 +1930,8 @@
         <item quantity="other">%1$d de melodii în coada de descărcare</item>
     </plurals>
     <string name="download_paused">Întreruptă</string>
+    <string name="ui_enhancements">Îmbunătățiri IU</string>
+    <string name="ui_enhancements_description">Coperte de album mai rotunjite, forme expresive ale artiștilor și indicatoare de redare în loc de butoane de redare</string>
     <string name="updates_installing_title">Se instalează actualizarea</string>
     <string name="updates_installing_description">Se descarcă și instalează actualizarea</string>
     <string name="ai_provider_group_gateways">Gateway-uri</string>

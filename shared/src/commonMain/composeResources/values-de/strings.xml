@@ -1874,6 +1874,8 @@
         <item quantity="other">%1$d Songs in Download-Warteschlange</item>
     </plurals>
     <string name="download_paused">Pausiert</string>
+    <string name="ui_enhancements">UI-Verbesserungen</string>
+    <string name="ui_enhancements_description">Rundere Cover, ausdrucksstarke Künstlerformen und Wiedergabeindikatoren statt Wiedergabeschaltflächen</string>
     <string name="updates_installing_title">Installiere das Update</string>
     <string name="updates_installing_description">Lädt das Update herunter und installiert es</string>
     <string name="ai_provider_group_gateways">Gateways</string>

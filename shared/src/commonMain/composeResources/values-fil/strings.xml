@@ -1728,6 +1728,7 @@
         <item quantity="other">%1$d na download ay nabigo</item>
     </plurals>
     <string name="download_paused">Paused</string>
+    <string name="ui_enhancements_description">Mas bilog na artwork, expressive artist shapes, at playing indicators imbes na play buttons</string>
     <string name="subscribed_to_artist">Naka-subscribe kay %1$s</string>
     <string name="mini_player_subscribe_artist">Mag-subscribe sa artist</string>
     <string name="mini_player_unsubscribe_artist">Mag-unsubscribe sa artist</string>

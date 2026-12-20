@@ -1135,6 +1135,8 @@
     <string name="playlist_cover_update_failed">प्लेलिस्ट कभर अद्यावधिक गर्न सकिएन</string>
     <string name="now_playing">अहिले बजिरहेको</string>
     <string name="bottom_sheet_pane_title">बटम शिट</string>
+    <string name="ui_enhancements">युआईमा सुधारहरू</string>
+    <string name="ui_enhancements_description">गोलाकार आर्टवर्क, कलात्मक कलाकारका आकृतिहरू र प्ले बटनहरूको सट्टा चल्दै गरेका सूचकहरू</string>
     <string name="settings_reset_to_default">पूर्वनिर्धारितमा रिसेट गर्नुहोस्</string>
     <string name="remove_all_downloads">सबै डाउनलोडहरू हटाउनुहोस्</string>
     <string name="disable_animated_artwork_on_mobile_data">मोबाइल डेटामा एनिमेटेड कलाकृति असक्षम पार्नुहोस्</string>

@@ -1955,6 +1955,8 @@
         <item quantity="other">%1$d utworów w kolejce pobierania</item>
     </plurals>
     <string name="download_paused">Wstrzymano</string>
+    <string name="ui_enhancements">Ulepszenia interfejsu</string>
+    <string name="ui_enhancements_description">Zaokrąglone grafiki, wyraziste kształty artystów oraz wskaźniki zamiast przycisków odtwarzania</string>
     <string name="ai_provider_group_gateways">Bramy API</string>
     <string name="ai_provider_group_direct">Bezpośredni dostawcy</string>
     <string name="ai_provider_group_custom">Własne punkty końcowe</string>

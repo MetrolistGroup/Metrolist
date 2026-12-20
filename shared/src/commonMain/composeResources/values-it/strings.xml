@@ -1908,6 +1908,8 @@
         <item quantity="other">%1$d brani in coda di download</item>
     </plurals>
     <string name="download_paused">In pausa</string>
+    <string name="ui_enhancements">Miglioramenti dell'interfaccia</string>
+    <string name="ui_enhancements_description">Copertine più arrotondate, forme espressive per gli artisti e indicatori di riproduzione al posto dei pulsanti di riproduzione</string>
     <string name="updates_installing_title">Installazione dell'aggiornamento</string>
     <string name="updates_installing_description">Download e installazione dell'aggiornamento</string>
     <string name="ai_provider_group_gateways">Gateway</string>

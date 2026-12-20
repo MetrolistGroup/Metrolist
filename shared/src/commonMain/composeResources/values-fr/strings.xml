@@ -1707,6 +1707,8 @@
         <item quantity="other">%1$d titres en cours de téléchargement</item>
     </plurals>
     <string name="download_paused">En pause</string>
+    <string name="ui_enhancements">Améliorations de l'interface</string>
+    <string name="ui_enhancements_description">Angles des pochettes plus arrondis, formes d\u0027images d\u0027artistes expressives et indicateurs de lecture améliorés</string>
     <string name="updates_installing_title">Installation de la mise à jour</string>
     <string name="updates_installing_description">Téléchargement et installation de la mise à jour</string>
     <string name="ai_provider_group_gateways">Passerelles</string>
