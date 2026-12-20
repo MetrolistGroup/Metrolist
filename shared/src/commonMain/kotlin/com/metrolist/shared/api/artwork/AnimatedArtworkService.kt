@@ -411,7 +411,7 @@ class AnimatedArtworkService internal constructor(
 
         val (knownArtistId, generation) =
             cacheMutex.withLock {
-                val cachedId = unambiguousArtistIds[nameKey]
+                var cachedId = unambiguousArtistIds[nameKey]
                 if (cachedId != null) {
                     val key = assetCacheKey(cachedId)
                     artistCache[key]?.let { entry ->
@@ -419,6 +419,7 @@ class AnimatedArtworkService internal constructor(
                         if (currentTimeSeconds() - entry.cachedAt <= maxAge) return entry.toFetchResult()
                         artistCache.remove(key)
                         unambiguousArtistIds.remove(nameKey)
+                        cachedId = null
                     }
                 }
                 artistCache[unambiguousLookupKey]?.let { entry ->

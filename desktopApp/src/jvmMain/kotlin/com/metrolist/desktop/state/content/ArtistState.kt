@@ -74,6 +74,7 @@ object ArtistState {
     private var artistMetadataLoadJob: Job? = null
     private var artistArtworkLoadJob: Job? = null
     private var artistArtworkRequestKey: String? = null
+    private var lastAutoAttemptedCatalogKey: String? = null
     private var artistSubscriptionJob: Job? = null
     private var artistSongsPlaybackJob: Job? = null
 
@@ -196,6 +197,7 @@ object ArtistState {
         artistMetadataLoadJob?.cancel()
         artistArtworkLoadJob?.cancel()
         artistArtworkRequestKey = null
+        lastAutoAttemptedCatalogKey = null
         if (artistChanged) artistSubscriptionJob?.cancel()
         artistLoadJob =
             AppState.scope.launch {
@@ -247,7 +249,10 @@ object ArtistState {
                                         appleMusicVideoUrl == null &&
                                         appleMusicLogoUrl == null
                                 val evidence = artistCatalogEvidence(state.unfilteredSections)
-                                if (artistName != null && unresolved && evidence.normalizedKey().isNotEmpty()) {
+                                val evidenceKey = evidence.normalizedKey()
+                                if (artistName != null && unresolved && evidenceKey.isNotEmpty() &&
+                                    evidenceKey != lastAutoAttemptedCatalogKey
+                                ) {
                                     loadAppleMusicArtwork(id, artistName, evidence)
                                 }
                             }
@@ -289,6 +294,7 @@ object ArtistState {
             ).joinToString("|")
         if (artistArtworkRequestKey == requestKey) return
         artistArtworkRequestKey = requestKey
+        lastAutoAttemptedCatalogKey = catalog.normalizedKey()
         artistArtworkLoadJob?.cancel()
         val includeImage = Settings.shared.enableAppleMusicArtistImages
         val includeLogo = includeImage || Settings.shared.enableAppleMusicArtistVideos
