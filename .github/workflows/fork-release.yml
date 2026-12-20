@@ -135,11 +135,11 @@ jobs:
         if: steps.check.outputs.exists == 'false'
         shell: bash
         env:
-          VERSION: ${{ steps.version.outputs.version }}
+          DISPLAY_VERSION: ${{ steps.version.outputs.display_version }}
         run: |
           set -euo pipefail
           python3 scripts/collect_android_apks.py \
-            androidApp/build/outputs/apk/standard/release dist "$VERSION" release
+            androidApp/build/outputs/apk/standard/release dist "$DISPLAY_VERSION" release
           mv dist/Metrolist.apk dist/Metrofork.apk
           # Existing installs only recognize the old asset name.
           cp dist/Metrofork.apk dist/Metrolist.apk
