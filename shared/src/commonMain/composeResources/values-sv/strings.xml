@@ -8,7 +8,7 @@
     <!-- Translators: Label for app name in the multiple app screens. -->
     <!-- Translators: Apple mobile platform name displayed in application information. -->
     <!-- Translators: Navigation label for home in the multiple app screens. -->
-    <string name="home">Hem</string>
+    <string name="home">Startsida</string>
     <!-- Translators: Label for offline mode in the app-wide dialogs. -->
     <string name="offline_mode">Offline-läge</string>
     <!-- Translators: Label for songs in the multiple app screens. -->
@@ -55,7 +55,7 @@
     <!-- Translators: Label for recap in the Home and browse screens. -->
     <string name="recap">Sammanfattning</string>
     <!-- Translators: Error message about unavailable in the Home. -->
-    <string name="home_unavailable">Hem otillgängligt</string>
+    <string name="home_unavailable">Startsida otillgängligt</string>
     <!-- History -->
     <!-- Translators: Label for today in the listening history. -->
     <string name="today">Idag</string>
@@ -632,11 +632,11 @@
     <string name="hidden_from_home">%1$s dold från Startsidan</string>
     <string name="hidden_home_items">Dolda från Startsidan</string>
     <string name="hidden_home_items_desc">Visa och dölj artister och poddar från Hem-vyn. Snabblänkar till explicit innehåll förblir synliga.</string>
-    <string name="hidden_home_items_empty">Inga objekt dolda från Hem</string>
+    <string name="hidden_home_items_empty">Inga objekt dolda från Startsidan</string>
     <string name="show_on_home">Visa på startsidan</string>
     <string name="show_again">Visa igen</string>
     <string name="restore_hidden_item_title">Visa igen?</string>
-    <string name="restore_hidden_item_message">Visa "%1$s" igen?</string>
+    <string name="restore_hidden_item_message">Visa \"%1$s\" igen?</string>
     <string name="unblock_artist_title">Avblockera artist?</string>
     <string name="unblock_artist_message">Tillåt ”%1$s” i köer, rekommendationer och statistik igen?</string>
     <!-- Translators: Imperative action label for hide from library in the multiple app screens. -->
@@ -662,7 +662,7 @@
     <string name="restore_failed">Det gick inte att återställa säkerhetskopian</string>
     <!-- Translators: Imperative action label for dismiss in the playlist import and integration settings. -->
     <string name="dismiss">Avfärda</string>
-    <string name="bottom_sheet_pane_title">Bottom sheet</string>
+    <string name="bottom_sheet_pane_title">Nedre panel</string>
     <!-- Translators: Label for preview; retained for translation compatibility but not currently referenced by app code. -->
     <string name="preview">Förhandsvisa</string>
     <!-- Translators: Settings destination containing app information and credits. -->
@@ -714,8 +714,8 @@
     <!-- Translators: Message explaining yeah; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for credits collaborators section in the About screen. -->
     <string name="credits_collaborators_section">Samarbetspartner</string>
-    <string name="credits_leads_section">Leads</string>
-    <string name="credits_creator_section">Creator</string>
+    <string name="credits_leads_section">Projektledare</string>
+    <string name="credits_creator_section">Skapare</string>
     <!-- Translators: Label for community and info in the About screen. -->
     <!-- Translators: Label for buy mo a coffee; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for devmode already active in the About screen. -->
@@ -744,14 +744,14 @@
     <string name="discord_status_not_initialized">Inte initierad</string>
     <!-- Translators: Label for authorized in the Discord integration. -->
     <string name="discord_status_authorized">Auktoriserad</string>
-    <string name="discord_activity_sharing_hint">If others can't see your music, check "Share my activity" in this account's Discord settings.</string>
+    <string name="discord_activity_sharing_hint">Om andra inte kan se din musik, kontrollera ”Dela min aktivitet” i Discord-inställningarna för det här kontot.</string>
     <!-- Translators: Error message about denied in the Discord integration. -->
     <string name="discord_error_denied">Auktorisering nekad av Discord.</string>
     <!-- Translators: Error message about connection in the Discord integration. -->
     <string name="discord_error_connection_failed">Det gick inte att ansluta till Discord. Metrolist kommer försöka igen automatiskt.</string>
     <!-- Translators: Error message about no browser in the Discord integration. -->
     <string name="discord_error_no_browser">Det finns ingen app tillgänglig för att öppna Discord-auktoriseringen.</string>
-    <string name="discord_browsing">Browsing</string>
+    <string name="discord_browsing">Bläddring</string>
     <!-- Translators: Error message about token exchange in the Discord integration. -->
     <string name="discord_error_token_exchange_failed">Utbyte av token misslyckades. Försök igen.</string>
     <!-- Translators: Error message about token refresh in the Discord integration. -->
@@ -781,12 +781,12 @@
     <string name="discord_refresh_error">Det gick inte att uppdatera närvarostatusen</string>
     <!-- Integrations Screen -->
     <!-- Translators: Option or section label for integrations in the integration settings and account menu. -->
-    <string name="advanced">Advanced</string>
-    <string name="integration_on">On</string>
-    <string name="integration_off">Off</string>
-    <string name="integration_on_account">On · %1$s</string>
-    <string name="integration_on_signed_out">On · Not logged in</string>
-    <string name="discord_integration_description">Show the music you play on your Discord profile</string>
+    <string name="advanced">Avancerad</string>
+    <string name="integration_on">På</string>
+    <string name="integration_off">Av</string>
+    <string name="integration_on_account">På · %1$s</string>
+    <string name="integration_on_signed_out">På · Inte inloggad</string>
+    <string name="discord_integration_description">Visa musiken du spelar på din Discord-profil</string>
     <string name="device_connect_peer_details">%1$s\n%2$s</string>
     <string name="listen_together_server_label">%1$s · %2$s</string>
     <string name="integrations">Integrationer</string>
@@ -804,7 +804,7 @@
     <!-- Translators: Supporting text beneath the player audio option in the settings. -->
     <string name="settings_player_audio_description">Ljud, övergångar, kö</string>
     <!-- Translators: Heading for loudness normalization, MetroEQ and crossfade in the Player settings. -->
-    <string name="settings_sound">Sound</string>
+    <string name="settings_sound">Ljud</string>
     <!-- Translators: Supporting text beneath the track transition fade option in the settings. -->
     <string name="track_transition_fade_desc">Tonar mjukt över mellan det aktuella och nästa spår</string>
     <!-- Translators: Heading for content in the settings. -->
@@ -833,16 +833,16 @@
     <string name="settings_about_title">Om Metrolist</string>
     <!-- Translators: Heading for devtools in the settings and app-wide dialogs. -->
     <!-- Translators: Label for devtools enabled in the About screen. -->
-    <string name="metro_easter_egg_enabled">🚇 Welcome to the Metro! Mind the gap.</string>
-    <string name="metro_easter_egg_disabled">Metro mode disabled</string>
-    <string name="metro_easter_egg_title">Metro mode</string>
-    <string name="metro_easter_egg_description">Ride the MP14 train along the playback progress bar. Train artwork by @ipsumhh (x.com/ipsumhh).</string>
-    <string name="devtools_render_backend">Render backend</string>
-    <string name="devtools_render_backend_description">Changes take effect after a restart. Environment and JVM render API overrides take priority. Skiko may fall back if the selected backend cannot initialize.</string>
+    <string name="metro_easter_egg_enabled">🚇 Välkommen till Metron! Se upp för glappet.</string>
+    <string name="metro_easter_egg_disabled">Metro-läge inaktiverat</string>
+    <string name="metro_easter_egg_title">Metro-läge</string>
+    <string name="metro_easter_egg_description">Låt tåget MP14 åka längs uppspelningsfältet. Tågillustration av @ipsumhh (x.com/ipsumhh).</string>
+    <string name="devtools_render_backend">Renderingsbackend</string>
+    <string name="devtools_render_backend_description">Ändringar träder i kraft efter en omstart. Åsidosättningar via miljövariabler eller JVM-parametrar för renderings-API har företräde. Skiko kan falla tillbaka på ett annat alternativ om den valda backend-lösningen inte kan initieras.</string>
     <string name="devtools_render_backend_auto">Auto</string>
     <string name="devtools_render_backend_direct3d">Direct3D</string>
     <string name="devtools_render_backend_opengl">OpenGL</string>
-    <string name="devtools_render_backend_software">Software</string>
+    <string name="devtools_render_backend_software">Mjukvara</string>
     <string name="devtools_render_backend_metal">Metal</string>
     <!-- Translators: Label for client in the playback developer tools. -->
     <!-- Translators: Supporting text beneath the client option; retained for translation compatibility but not currently referenced by app code. -->
@@ -860,20 +860,20 @@
     <!-- Translators: Label for client legend content in the playback developer tools. -->
     <!-- Translators: Label for client legend access in the playback developer tools. -->
     <!-- Translators: Heading for the application failure log in the developer tools. -->
-    <string name="devtools_playback_log_title">Application event log</string>
+    <string name="devtools_playback_log_title">Programhändelselogg</string>
     <!-- Translators: Supporting text beneath the application failure log. -->
     <!-- Translators: Empty-state message for the application failure log. -->
     <!-- Translators: Label for the application failure log count. %1$d is the captured event count. -->
-    <string name="devtools_playback_log_count">%1$d events captured</string>
+    <string name="devtools_playback_log_count">%1$d händelser registrerade</string>
     <!-- Translators: Label for log filter all in the playback developer tools. -->
     <!-- Translators: Label for log filter warnings in the playback developer tools. -->
     <!-- Translators: Error message about log filter errors in the playback developer tools. -->
     <!-- Translators: Label for log cleared in the playback developer tools. -->
-    <string name="devtools_playback_log_cleared">Application log cleared</string>
+    <string name="devtools_playback_log_cleared">Applikationsloggen rensad</string>
     <!-- Translators: Error message about log export in the playback developer tools. -->
-    <string name="devtools_playback_log_export_failed">Could not export the application log</string>
+    <string name="devtools_playback_log_export_failed">Det gick inte att exportera applikationsloggen</string>
     <!-- Translators: Share-sheet title for the application failure log. -->
-    <string name="devtools_playback_log_share_title">Export application log</string>
+    <string name="devtools_playback_log_share_title">Exportera applikationslogg</string>
     <!-- Translators: Input hint for search in the settings. -->
     <string name="settings_search_placeholder">Sök i inställningar</string>
     <!-- Translators: Imperative action label for results; retained for translation compatibility but not currently referenced by app code. -->
@@ -895,7 +895,7 @@
     <!-- Translators: Option or section label for app icon in the Appearance settings. -->
     <string name="appearance_app_icon">Appikon</string>
     <!-- Translators: Credit line shown in the app icon selector for alternate icon designers. -->
-    <string name="appearance_app_icon_credit">Alternate icons by Kayé (@thy_k) and Tenzor (@tenzor_kaelith)</string>
+    <string name="appearance_app_icon_credit">Alternativa ikoner av Kayé (@thy_k) och Tenzor (@tenzor_kaelith)</string>
     <!-- Translators: Option or section label for material you in the settings. -->
     <!-- Translators: Supporting text beneath the material you option in the settings. -->
     <string name="material_you_description">Använd ett genererat Material-färgschema</string>
@@ -904,12 +904,12 @@
     <!-- Translators: Supporting text beneath the song artwork colors option in the settings. -->
     <string name="song_artwork_colors_description">Åsidosätt appfärger med omslagsbilden för den aktuella låten när den finns tillgänglig</string>
     <!-- Translators: Switch label in the desktop Appearance settings. Matugen is the name of a program and should not be translated. -->
-    <string name="matugen_colors">Matugen colors</string>
+    <string name="matugen_colors">Matugen-färger</string>
     <!-- Translators: Supporting text beneath the Matugen colors switch. Keep the file path unchanged. -->
-    <string name="matugen_colors_description">Use the wallpaper palette Matugen writes to ~/.config/metrolist/matugen.properties</string>
+    <string name="matugen_colors_description">Använd bakgrundsbild paletten; Matugen skriver till ~/.config/metrolist/matugen.properties</string>
     <!-- Translators: Option or section label for palette style in the Appearance settings. -->
-    <string name="theme_palette_content">Content</string>
-    <string name="theme_palette_dynamic">Dynamic</string>
+    <string name="theme_palette_content">Innehåll</string>
+    <string name="theme_palette_dynamic">Dynamisk</string>
     <string name="theme_palette_style">Palettstil</string>
     <!-- Translators: Supporting text beneath the palette style system option in the Appearance settings. -->
     <!-- Translators: Option or section label for palette tonal spot in the Appearance settings. -->
@@ -927,59 +927,59 @@
     <!-- Translators: Name of the app’s original icon in the icon picker. -->
     <string name="app_icon_original">Original</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
-    <string name="app_icon_aurum_dark">Aurum Dark</string>
+    <string name="app_icon_aurum_dark">Aurum Mörk</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
-    <string name="app_icon_aurum_light">Aurum Light</string>
+    <string name="app_icon_aurum_light">Aurum Ljus</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
-    <string name="app_icon_haze_dark">Haze Dark</string>
+    <string name="app_icon_haze_dark">Haze Mörk</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
-    <string name="app_icon_haze_light">Haze Light</string>
+    <string name="app_icon_haze_light">Haze Ljus</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
-    <string name="app_icon_leap_dark">Leap Dark</string>
+    <string name="app_icon_leap_dark">Leap Mörk</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
-    <string name="app_icon_leap_light">Leap Light</string>
+    <string name="app_icon_leap_light">Leap Ljus</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
     <string name="app_icon_metromallow">Metromallow</string>
-    <string name="app_icon_neural_aero">Neural Aero</string>
-    <string name="app_icon_neural_synth">Neural Synth</string>
+    <string name="app_icon_neural_aero">Neutral Aero</string>
+    <string name="app_icon_neural_synth">Neutral Synth</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
-    <string name="app_icon_rainbow_aurora">Rainbow Aurora</string>
+    <string name="app_icon_rainbow_aurora">Regnbågs Aurora</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
-    <string name="app_icon_rainbow_spectrum">Rainbow Spectrum</string>
+    <string name="app_icon_rainbow_spectrum">Rengbågs Spectrum</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
     <string name="app_icon_static">Statisk</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
-    <string name="app_icon_zenith_dark">Zenith Dark</string>
+    <string name="app_icon_zenith_dark">Zenith Mörk</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
-    <string name="app_icon_zenith_light">Zenith Light</string>
-    <string name="app_icon_gradient_dark">Gradient Dark</string>
-    <string name="app_icon_gradient_light">Gradient Light</string>
-    <string name="app_icon_train_black">Train Black</string>
-    <string name="app_icon_train_white">Train White</string>
+    <string name="app_icon_zenith_light">Zenith Ljus</string>
+    <string name="app_icon_gradient_dark">Gradient Mörk</string>
+    <string name="app_icon_gradient_light">Gradient Ljus</string>
+    <string name="app_icon_train_black">Tåg Svart</string>
+    <string name="app_icon_train_white">Tåg Ljus</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
-    <string name="app_icon_palestine">Palestine</string>
-    <string name="app_icon_palestine_keffiyeh_soft">Keffiyeh Soft</string>
-    <string name="app_icon_palestine_keffiyeh_gray">Keffiyeh Gray</string>
-    <string name="app_icon_palestine_keffiyeh_classic">Keffiyeh Classic</string>
-    <string name="app_icon_palestine_plain">Palestine Plain</string>
-    <string name="app_icon_palestine_white">Palestine White</string>
-    <string name="app_icon_palestine_flag">Palestine Flag</string>
+    <string name="app_icon_palestine">Palestina</string>
+    <string name="app_icon_palestine_keffiyeh_soft">Keffiyeh Mjuk</string>
+    <string name="app_icon_palestine_keffiyeh_gray">Keffiyeh Grå</string>
+    <string name="app_icon_palestine_keffiyeh_classic">Keffiyeh Klassisk</string>
+    <string name="app_icon_palestine_plain">Palestina Slät</string>
+    <string name="app_icon_palestine_white">Palestina Vit</string>
+    <string name="app_icon_palestine_flag">Palestina</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
     <string name="app_icon_plus">Plus</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
-    <string name="app_icon_pink_sass">Pink Sass</string>
+    <string name="app_icon_pink_sass">Rosa Sass</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
-    <string name="app_icon_midnight_blue">Midnight Blue</string>
+    <string name="app_icon_midnight_blue">Midnattsblå</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
-    <string name="app_icon_electric_lime">Electric Lime</string>
+    <string name="app_icon_electric_lime">Elektrisk lime</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
     <string name="app_icon_ember">Ember</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
-    <string name="app_icon_deep_teal">Deep Teal</string>
+    <string name="app_icon_deep_teal">Mörk blågrön</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
-    <string name="app_icon_lavender">Lavender</string>
+    <string name="app_icon_lavender">Lavendel</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
-    <string name="app_icon_grape">Grape</string>
+    <string name="app_icon_grape">Lila</string>
     <!-- Translators: Imperative action label for choose in the font settings. -->
     <string name="app_font_choose">Välj typsnittsfil</string>
     <!-- Translators: Supporting text beneath the picker option; retained for translation compatibility but not currently referenced by app code. -->
@@ -1058,7 +1058,7 @@
     <!-- Translators: Option or section label for navigation tabs in the Appearance settings. -->
     <string name="appearance_navigation_tabs">Navigeringsflikar</string>
     <!-- Translators: Imperative action label for show home tab in the Appearance settings. -->
-    <string name="appearance_show_home_tab">Visa fliken Hem</string>
+    <string name="appearance_show_home_tab">Visa fliken Start</string>
     <!-- Translators: Imperative action label for show search tab in the Appearance settings. -->
     <string name="appearance_show_search_tab">Visa fliken Sök</string>
     <!-- Translators: Imperative action label for show library tab in the Appearance settings. -->
@@ -1072,13 +1072,13 @@
     <!-- Translators: Supporting text beneath the slim bottom nav option in the Appearance settings. -->
     <string name="appearance_slim_bottom_nav_description">Ta bort etiketter från navigeringsfältet</string>
     <!-- Translators: Option label for the floating bottom navigation bar in the Appearance settings. -->
-    <string name="appearance_floating_bottom_nav">Floating navigation bar</string>
+    <string name="appearance_floating_bottom_nav">Flytande navigeringsfält</string>
     <!-- Translators: Supporting text beneath the floating bottom nav option in the Appearance settings. -->
-    <string name="appearance_floating_bottom_nav_description">Show a floating bar above the system navigation area. It has Home, Library and a separate Search button.</string>
+    <string name="appearance_floating_bottom_nav_description">Visa ett flytande fält ovanför systemnavigeringsområdet. Det innehåller Startsida, Bibliotek och en separat sökknapp.</string>
     <!-- Translators: Option label for the floating top app bar in the Appearance settings. -->
-    <string name="appearance_floating_top_bar">Floating top bar</string>
+    <string name="appearance_floating_top_bar">Flytande topp fält</string>
     <!-- Translators: Supporting text beneath the floating top bar option in the Appearance settings. -->
-    <string name="appearance_floating_top_bar_description">Show the top bar as separate floating rounded buttons instead of a bar attached to the top of the screen.</string>
+    <string name="appearance_floating_top_bar_description">Visa det översta fältet som separata, flytande och rundade knappar, istället för som ett fält som sitter fast högst upp på skärmen.</string>
     <!-- Translators: Option or section label for swipe song gesture in the Appearance settings. -->
     <string name="appearance_swipe_song_gesture">Svepgest för låt</string>
     <!-- Translators: Supporting text beneath the swipe song gesture option in the Appearance settings. -->
@@ -1088,9 +1088,9 @@
     <!-- Translators: Supporting text beneath the swipe song gesture playlists option in the Appearance settings. -->
     <string name="appearance_swipe_song_gesture_playlists_description">Svep på en låt för att ta bort den från en spellista</string>
     <!-- Translators: Option or section label for swipe song gesture in queue in the Appearance settings. -->
-    <string name="appearance_swipe_song_gesture_queue">Swipe song gesture in queue</string>
+    <string name="appearance_swipe_song_gesture_queue">Svepgest för låt i kön</string>
     <!-- Translators: Supporting text beneath the swipe song gesture in queue option in the Appearance settings. The swipe moves toward the start edge (left in LTR layouts, right in RTL layouts). -->
-    <string name="appearance_swipe_song_gesture_queue_description">Swipe a song toward the start edge to remove it from the queue even when locked</string>
+    <string name="appearance_swipe_song_gesture_queue_description">Svep en låt mot startkanten för att ta bort den från kön, även när enheten är låst</string>
     <!-- Translators: Option or section label for enable haptic feedback in the Appearance settings. -->
     <string name="appearance_enable_haptic_feedback">Haptisk återkoppling</string>
     <!-- Translators: Supporting text beneath the enable haptic feedback option in the Appearance settings. -->
@@ -1114,20 +1114,20 @@
     <!-- Translators: Title of the Lyrics settings screen. -->
     <string name="lyrics_settings_title">Låttext</string>
     <!-- Translators: Action to open lyrics settings from the lyrics menu. -->
-    <string name="open_lyrics_settings">Lyrics settings</string>
+    <string name="open_lyrics_settings">Inställningar för låttexter</string>
     <!-- Translators: Label for upstream providers; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for sources in the player menu and lyrics view. -->
     <string name="sources">Källor</string>
     <!-- Translators: Supporting text beneath the upstream providers option in the lyrics. -->
     <!-- Translators: Supporting text beneath the provider better lyrics option in the lyrics. -->
     <string name="lyrics_provider_better_lyrics_description">Ord-synkroniserad TTML med sångarroller, bakgrundssång och translittereringar där sådana finns tillgängliga</string>
-    <string name="lyrics_provider_limusic_description">Community lyrics synced to the exact YouTube video</string>
+    <string name="lyrics_provider_limusic_description">Community-bidragna låttexter synkroniserade med den specifika YouTube-videon</string>
     <!-- Translators: Supporting text beneath the provider unison option in the lyrics. -->
     <string name="lyrics_provider_unison_description">Gemenskapskälla med matchning via YouTube-ID eller metadata. Kan ge låttexter synkroniserade på ord- eller radnivå, eller vanlig låttext.</string>
     <!-- Translators: Supporting text beneath the provider LrcLib option in the lyrics. -->
     <string name="lyrics_provider_lrclib_description">Gemenskapsdriven databas med radssynkroniserad eller vanlig låttext</string>
     <!-- Translators: Supporting text beneath the provider lrc.red option in the lyrics. -->
-    <string name="lyrics_provider_lrcred_description">Database of line-level and word-by-word lyrics with timestamps or automatic syncing</string>
+    <string name="lyrics_provider_lrcred_description">Databas med låttexter på radnivå och ord för ord, med tidsstämplar eller automatisk synkronisering</string>
     <!-- Translators: Supporting text beneath the provider KuGou option in the lyrics. -->
     <string name="lyrics_provider_kugou_description">Radsynkroniserad LRC med matchad längd, särskilt användbart för kinesisk och asiatisk musik</string>
     <!-- Translators: Supporting text beneath the provider Paxsenix option in the lyrics. -->
@@ -1147,7 +1147,7 @@
     <!-- Translators: Supporting text beneath the respect agent positioning option in the lyrics. -->
     <string name="lyrics_respect_agent_positioning_desc">Justera låttexten utifrån aktörens roll (t.ex. bakgrundssång).</string>
     <!-- Translators: Label for alignment in the lyrics. -->
-    <string name="active_lyrics_alignment">Active lyric line alignment</string>
+    <string name="active_lyrics_alignment">Aktiv justering av textrader</string>
     <string name="lyrics_alignment">Justering av låttext</string>
     <!-- Translators: Label for behavior in the lyrics. -->
     <string name="lyrics_behavior">Låttextbeteende</string>
@@ -1170,30 +1170,30 @@
     <!-- Translators: Supporting text beneath the show on player option in the lyrics. -->
     <string name="lyrics_show_on_player_desc">Visa den aktuella textraden under skivomslaget</string>
     <!-- Translators: Switch label in the lyrics settings that places the active lyric line above the album art in the player. -->
-    <string name="lyrics_active_line_above_artwork">Lyrics above artwork</string>
+    <string name="lyrics_active_line_above_artwork">Text ovanför bildverket</string>
     <!-- Translators: Supporting text beneath the lyrics above artwork option in the lyrics settings. -->
-    <string name="lyrics_active_line_above_artwork_desc">Show the active lyric line above the album art instead of below it</string>
+    <string name="lyrics_active_line_above_artwork_desc">Visa den aktuella textraden ovanför skivomslaget istället för nedanför det</string>
     <!-- Translators: Heading for general lyric-display options. -->
     <string name="lyrics_display">Visning</string>
     <!-- Translators: Heading for lyric accessibility options. -->
-    <string name="lyrics_accessibility">Accessibility</string>
+    <string name="lyrics_accessibility">Tillgänglighet</string>
     <!-- Translators: Toggle for highlighting lyrics only during their own timestamps. -->
-    <string name="lyrics_active_by_real_timing">Highlight lyrics by their timestamps</string>
+    <string name="lyrics_active_by_real_timing">Markera låttexter utifrån deras tidsstämplar</string>
     <!-- Translators: Supporting text beneath the real-timing lyrics accessibility option. -->
-    <string name="lyrics_active_by_real_timing_description">Highlight each line only during its own timing, even when lines overlap</string>
+    <string name="lyrics_active_by_real_timing_description">Markera varje rad endast under dess egen tidsperiod, även när rader överlappar varandra</string>
     <!-- Translators: Toggle for progressively blurring lyrics farther from the active line. -->
-    <string name="lyrics_progressive_blur">Progressive lyrics blur</string>
+    <string name="lyrics_progressive_blur">Progressiva låttexter suddas ut</string>
     <!-- Translators: Supporting text beneath the progressive lyrics blur accessibility option. -->
-    <string name="lyrics_progressive_blur_description">Gradually blur lines toward the edges while keeping the active line clear</string>
+    <string name="lyrics_progressive_blur_description">Låt linjerna gradvis suddas ut mot kanterna, samtidigt som den aktiva linjen hålls tydlig.</string>
     <!-- Translators: Label for plus lighter blend mode toggle in lyrics settings. -->
-    <string name="lyrics_plus_lighter">Plus lighter</string>
+    <string name="lyrics_plus_lighter">Plus tändare</string>
     <!-- Translators: Supporting text beneath the plus lighter option in lyrics settings. -->
-    <string name="lyrics_plus_lighter_desc">Brighten lyrics with plus-lighter blending on liquid backgrounds</string>
+    <string name="lyrics_plus_lighter_desc">Gör texten ljusare med blandningsläget ”plus-ljusare” mot flytande bakgrunder</string>
     <!-- Privacy Settings -->
     <!-- Translators: Heading for privacy settings in the Privacy settings. -->
     <string name="privacy_settings_title">Integritet</string>
     <!-- Translators: Option or section label for diagnostics in the Privacy settings. -->
-    <string name="privacy_diagnostics">Diagnostics</string>
+    <string name="privacy_diagnostics">Diagnostik</string>
     <!-- Translators: Switch label for sending crash and performance reports to Sentry in the Privacy settings. -->
     <string name="sentry_reporting">Krasch- och prestandarapporter</string>
     <!-- Translators: Supporting text beneath the crash and performance reports switch in the Privacy settings. -->
@@ -1203,13 +1203,13 @@
     <!-- Translators: Option or section label for blocklists in the Privacy settings. -->
     <string name="privacy_blocklists">Blockeringslistor</string>
     <!-- Translators: Option or section label for blocked songs in the Privacy settings. -->
-    <string name="blocked_songs">Blocked songs</string>
+    <string name="blocked_songs">Blockerade låtar</string>
     <!-- Translators: Supporting text beneath the blocked songs option in the settings. -->
-    <string name="blocked_songs_desc">Restore songs you disliked or blocked</string>
+    <string name="blocked_songs_desc">Återställ låtar som du har markerat som ogillade eller blockerat</string>
     <!-- Translators: Empty state shown when no songs are blocked. -->
-    <string name="blocked_songs_empty">No blocked songs</string>
+    <string name="blocked_songs_empty">Inga blockerade låtar</string>
     <!-- Translators: One-time message after hiding or blocking something. %1$s is a settings path such as "Settings > Privacy > Blocked artists". -->
-    <string name="content_undo_hint">You can undo this in %1$s.</string>
+    <string name="content_undo_hint">Du kan ångra detta på %1$s.</string>
     <!-- Translators: Settings navigation path; keep the separators. %1$s, %2$s and %3$s are page names. -->
     <string name="content_undo_path">%1$s &gt; %2$s &gt; %3$s</string>
     <!-- Translators: Option or section label for blocked artists in the settings. -->
@@ -1230,7 +1230,7 @@
     <!-- Translators: Option or section label for pinned playlists in the Android Auto settings. -->
     <string name="android_auto_pinned_playlists">Nålade spellistor för körande</string>
     <!-- Translators: Supporting text beneath the pinned playlists option in the Android Auto settings. -->
-    <string name="android_auto_pinned_playlists_order">Playlists appear on the car home screen in the order you pin them.</string>
+    <string name="android_auto_pinned_playlists_order">Spellistor visas på bilens hemskärm i den ordning du fäster dem.</string>
     <!-- Translators: Option or section label for pinned playlists count in the Android Auto settings. %1$d is the pinned playlist count; %2$d is the total playlist count. -->
     <string name="android_auto_pinned_playlists_count">Nålad: %1$d av %2$d</string>
     <!-- Translators: Imperative action label for choose pinned playlists in the Android Auto settings. -->
@@ -1242,7 +1242,7 @@
     <!-- Translators: Imperative action label for play in order in the Android Auto settings. -->
     <string name="android_auto_play_in_order">Spela i ordning</string>
     <!-- Translators: Option for pinned playlist mode in the Android Auto settings. Tapping a pinned playlist opens its track list instead of starting playback. -->
-    <string name="android_auto_show_tracks">Show tracks</string>
+    <string name="android_auto_show_tracks">Visa spår</string>
     <!-- Translators: Option or section label for no playlists in the Android Auto settings. -->
     <string name="android_auto_no_playlists">Inga spellistor är tillgängliga.</string>
     <!-- Translators: Option or section label for local playlist in the Android Auto settings. -->
@@ -1252,27 +1252,27 @@
     <!-- Translators: Option or section label for driving playlists in the Android Auto settings. -->
     <string name="android_auto_driving_playlists">Spellistor för bilresan</string>
     <!-- Translators: Title of the setting that controls what happens when a song is selected in Android Auto search results. -->
-    <string name="android_auto_song_playback_mode">Search song playback</string>
+    <string name="android_auto_song_playback_mode">Sök i låtuppspelning</string>
     <!-- Translators: Description text beneath the song playback mode option in the Android Auto settings. -->
-    <string name="android_auto_song_playback_mode_desc">Select what plays when clicking a song from the search results</string>
+    <string name="android_auto_song_playback_mode_desc">Välj vad som ska spelas upp när du trycker på en låt i sökresultaten</string>
     <!-- Translators: Option label for playing a queue of search results in the Android Auto settings. -->
-    <string name="android_auto_play_queue">Search results queue</string>
+    <string name="android_auto_play_queue">Sök resultatskö</string>
     <!-- Translators: Option label for playing only the selected song in the Android Auto settings. -->
-    <string name="android_auto_play_single_song">Selected song only</string>
+    <string name="android_auto_play_single_song">Endast vald låt</string>
     <!-- Translators: Option label for playing a radio mix starting from the selected song in the Android Auto settings. -->
-    <string name="android_auto_play_radio">Selected song radio mix</string>
+    <string name="android_auto_play_radio">Radiomix av vald låt</string>
     <!-- Translators: Switch title in the Android Auto settings for the car screens built from Android Auto templates. -->
-    <string name="android_auto_templates">Driver-focused car screens</string>
+    <string name="android_auto_templates">Förarfokuserade bilskärmar</string>
     <!-- Translators: Description of the Android Auto templates switch. -->
-    <string name="android_auto_templates_desc">Show home sections and a full playback screen in Android Auto. Turn off to use the standard media browser. Reconnect your phone to apply.</string>
+    <string name="android_auto_templates_desc">Visa hemsektioner och en fullständig uppspelningsskärm i Android Auto. Stäng av för att använda den vanliga mediabläddraren. Återanslut telefonen för att ändringen ska träda i kraft.</string>
     <!-- Translators: Title of the Android Auto setting for voice queries that match both a song title and an artist name. -->
-    <string name="android_auto_voice_search_name_conflict">Voice search name conflicts</string>
+    <string name="android_auto_voice_search_name_conflict">Namnkonflikter vid röstsökning</string>
     <!-- Translators: Description text beneath the voice search name conflict option in the Android Auto settings. -->
-    <string name="android_auto_voice_search_name_conflict_desc">Choose whether a name that matches both a song and an artist starts the song or the artist's songs.</string>
+    <string name="android_auto_voice_search_name_conflict_desc">Välj om ett namn som matchar både en låt och en artist ska inleda låten eller artistens låtar.</string>
     <!-- Translators: Option label for preferring the song title when a voice query matches both a song and an artist. -->
-    <string name="android_auto_voice_search_prefer_song">Prefer song</string>
+    <string name="android_auto_voice_search_prefer_song">Föredra låt</string>
     <!-- Translators: Option label for preferring the artist when a voice query matches both a song and an artist. -->
-    <string name="android_auto_voice_search_prefer_artist">Prefer artist</string>
+    <string name="android_auto_voice_search_prefer_artist">Föredra artist</string>
     <!-- Translators: Label for my top 100 in the multiple app screens. -->
     <string name="my_top_100">Mina 100 bästa</string>
     <!-- Translators: Confirmation message about uploaded playlist name in the multiple app screens. -->
@@ -1280,11 +1280,11 @@
     <!-- Translators: Option or section label for prompt continue playback in the settings. -->
     <string name="prompt_continue_playback">Fråga innan uppspelningen fortsätter</string>
     <!-- Translators: Setting title for what the app does on launch if music was playing when it was closed. -->
-    <string name="resume_on_open_title">If music was playing when closed</string>
+    <string name="resume_on_open_title">Om musik spelades vid stängning</string>
     <!-- Translators: Setting option: do nothing on launch. -->
-    <string name="resume_on_open_nothing">Do nothing</string>
+    <string name="resume_on_open_nothing">Gör ingenting</string>
     <!-- Translators: Setting option: resume playback automatically when the app opens. -->
-    <string name="resume_on_open_continue">Continue on app open</string>
+    <string name="resume_on_open_continue">Fortsätt vid öppning av appen</string>
     <!-- Translators: Supporting text beneath the prompt continue playback option in the settings. -->
     <!-- Translators: Confirmation prompt for continue playback in the app-wide dialogs. -->
     <string name="continue_playback_title">Fortsätta uppspelningen?</string>
@@ -1371,39 +1371,39 @@
     <!-- Translators: Supporting text beneath the restore export option in the Backup & Restore. -->
     <string name="backup_restore_export_desc">Exportera inställningar, biblioteksdatabas, spellistor, gillamarkeringar och historik till en zip-fil</string>
     <!-- Translators: Backup & Restore option that creates a backup and opens the system share sheet instead of saving it to a chosen folder. -->
-    <string name="backup_share_title">Share backup</string>
+    <string name="backup_share_title">Dela säkerhetskopia</string>
     <!-- Translators: Supporting text beneath the share backup option in the Backup & Restore. -->
-    <string name="backup_share_desc">Create a backup and send it straight to another app</string>
+    <string name="backup_share_desc">Skapa en säkerhetskopia och skicka den direkt till en annan app</string>
     <!-- Translators: Supporting text beneath the restore import option in the Backup & Restore. -->
     <string name="backup_restore_import_desc">Återställ en Metrolist-säkerhetskopia. Appen startar om efter en lyckad återställning.</string>
     <!-- Translators: Progress or status message for restore busy in the Backup & Restore. -->
     <string name="backup_restore_busy">Arbetar…</string>
-    <string name="automatic_backup">Automatic backup</string>
-    <string name="automatic_backup_description">Save a local backup automatically and keep the 10 most recent copies.</string>
-    <string name="automatic_backup_frequency">Backup frequency</string>
-    <string name="automatic_backup_daily">Daily</string>
-    <string name="automatic_backup_weekly">Weekly</string>
-    <string name="automatic_backup_monthly">Monthly</string>
-    <string name="automatic_backup_location">Backups stay on this device. Mobile operating systems may defer them. Desktop backups run while Metrolist is open.</string>
-    <string name="automatic_backup_restore">Restore an automatic backup</string>
-    <string name="automatic_backup_restore_empty">No automatic backups are available.</string>
-    <string name="automatic_backup_restore_desc">Choose a saved automatic backup to restore.</string>
+    <string name="automatic_backup">Automatisk säkerhetskopiering</string>
+    <string name="automatic_backup_description">Spara en lokal säkerhetskopia automatiskt och behåll de 10 senaste kopiorna.</string>
+    <string name="automatic_backup_frequency">Säkerhetskopieringsfrekvens</string>
+    <string name="automatic_backup_daily">Varje dag</string>
+    <string name="automatic_backup_weekly">Varje vecka</string>
+    <string name="automatic_backup_monthly">Varje månad</string>
+    <string name="automatic_backup_location">Säkerhetskopior stannar på den här enheten. Mobila operativsystem kan komma att skjuta upp dem. Säkerhetskopior på datorn körs medan Metrolist är öppet.</string>
+    <string name="automatic_backup_restore">Återställ en automatisk säkerhetskopia</string>
+    <string name="automatic_backup_restore_empty">Inga automatiska säkerhetskopior finns tillgängliga.</string>
+    <string name="automatic_backup_restore_desc">Välj en sparad automatisk säkerhetskopia att återställa.</string>
     <!-- Translators: Title of the Backup & Restore option that imports a backup made by a different YouTube Music app. -->
-    <string name="foreign_import_title">Import from another app</string>
+    <string name="foreign_import_title">Importera från en annan app</string>
     <!-- Translators: Supporting text beneath the import-from-another-app option in the Backup & Restore. App names are product names. -->
-    <string name="foreign_import_desc">Merge likes, playlists and history from ArchiveTune, VIVI Music, InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic, Prism and compatible apps. Import listening history from BitChord and compatible Replay JSON backups.</string>
-    <string name="legacy_recovery_export_title">Export old library</string>
-    <string name="legacy_recovery_export_desc">Save the library that could not be migrated from version 13 as a backup file. Restore that file to try the migration again.</string>
-    <string name="legacy_recovery_export_success">Old library exported</string>
-    <string name="legacy_recovery_export_failed">Could not export the old library</string>
+    <string name="foreign_import_desc">Slå samman gillamarkeringar, spellistor och historik från ArchiveTune, VIVI Music, InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic, Prism och kompatibla appar. Importera lyssningshistorik från BitChord och kompatibla Replay JSON-säkerhetskopior.</string>
+    <string name="legacy_recovery_export_title">Exportera gammalt bibliotek</string>
+    <string name="legacy_recovery_export_desc">Spara biblioteket som inte kunde migreras från version 13 som en säkerhetskopia. Återställ filen för att försöka migrera på nytt.</string>
+    <string name="legacy_recovery_export_success">Gammalt bibliotek exporterat</string>
+    <string name="legacy_recovery_export_failed">Det gick inte att exportera det gamla biblioteket</string>
     <!-- Translators: Result message after importing another app's backup. %1$d songs, %2$d newly liked songs, %3$d playlists, %4$d history plays. -->
-    <string name="foreign_import_success">Imported %1$d songs, %2$d likes, %3$d playlists and %4$d plays</string>
+    <string name="foreign_import_success">Importerade %1$d låtar, %2$d gilla-markeringar, %3$d spellistor och %4$d uppspelningar</string>
     <!-- Translators: Error shown when the selected file is not a backup from a supported music app. -->
-    <string name="foreign_import_unsupported">This file is not a backup from a supported music app</string>
+    <string name="foreign_import_unsupported">Den här filen är inte en säkerhetskopia från en musikapp som stöds</string>
     <!-- Translators: Error shown when importing another app's backup fails. %1$s is the technical error message. -->
-    <string name="foreign_import_failed">Import failed: %1$s</string>
+    <string name="foreign_import_failed">Importen misslyckades: %1$s</string>
     <!-- Translators: Generic error shown when importing another app's backup fails. -->
-    <string name="foreign_import_error_generic">The backup could not be imported</string>
+    <string name="foreign_import_error_generic">Säkerhetskopian kunde inte importeras</string>
     <!-- Translators: Heading for sensitive in the Backup & Restore. -->
     <string name="backup_sensitive_title">Känslig säkerhetskopia</string>
     <!-- Translators: Dialog or notice body text for sensitive in the Backup & Restore. -->
@@ -1464,11 +1464,11 @@
     <!-- Translators: Option or section label for user token in the ListenBrainz settings. -->
     <string name="listenbrainz_user_token">Användartoken</string>
     <!-- Translators: Section heading for lyrics already saved from lyrics providers, in the lyrics source settings. -->
-    <string name="fetched_lyrics">Fetched lyrics</string>
+    <string name="fetched_lyrics">Hämtad låttext</string>
     <!-- Translators: Action that deletes lyrics saved from lyrics providers. -->
-    <string name="clear_fetched_lyrics">Clear fetched lyrics</string>
+    <string name="clear_fetched_lyrics">Glöm hämtade låttexter</string>
     <!-- Translators: Supporting text for the clear fetched lyrics action. -->
-    <string name="clear_fetched_lyrics_description">Fetch lyrics again from your current providers. Your own lyrics, lyrics you picked for a song and lyric offsets stay.</string>
+    <string name="clear_fetched_lyrics_description">Hämta låttexter på nytt från dina nuvarande leverantörer. Dina egna låttexter, låttexter som du har valt för en låt samt tidsförskjutningar för låttexter finns kvar.</string>
     <!-- Translators: Confirmation message before clearing fetched lyrics. -->
     <string name="clear_fetched_lyrics_confirm">Delete all lyrics fetched from providers? They are fetched again the next time each song plays.</string>
     <!-- Translators: Setting title on the Android updates screen for how downloaded updates are installed. -->
@@ -1599,7 +1599,7 @@
     <!-- Translators: Imperative action label for block AI slop artists in the settings. -->
     <string name="block_ai_slop_artists">Blockera kända AI-genererade artister</string>
     <!-- Translators: Supporting text beneath the block AI slop artists option in the settings. -->
-    <string name="block_ai_slop_artists_desc">Dölj kanaler som listas av Override92/AiSList. Listan (licensierad under CC BY-NC 4.0) uppdateras dagligen och är tillgänglig även offline.</string>
+    <string name="block_ai_slop_artists_desc">Kontrollera vilka låtar som visas i YouTube Music. Låtar som markerats som AI-genererade döljs från startsidan, radio och förslag, och visas med en AI-märkning i dina spellistor, ditt bibliotek och vid sökningar. Dölj även artister som finns med på Override92/AiSList. Listan, som omfattas av licensen CC BY-NC 4.0, uppdateras dagligen och fungerar även offline.</string>
     <!-- Settings: Listen Together -->
     <!-- Translators: Imperative action label for create room; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Imperative action label for join room; retained for translation compatibility but not currently referenced by app code. -->
@@ -2474,7 +2474,7 @@
     <string name="recognition_failed">Identifieringen misslyckades</string>
     <!-- Translators: Error message about failed with code in the music recognition. %1$d is the numeric code. -->
     <!-- Translators: Error message shown in the music recognition when the recognition service cannot be reached, for example because the device is offline. -->
-    <string name="recognition_network_error">Couldn't reach the recognition service. Check your internet connection and try again.</string>
+    <string name="recognition_network_error">Couldn\'t reach the recognition service. Check your internet connection and try again.</string>
     <!-- Translators: Label for microphone permission not granted in the music recognition. -->
     <string name="recognition_microphone_permission_not_granted">Tillåtelse för mikrofon har inte beviljats</string>
     <!-- Translators: Message explaining no match try clearer section in the music recognition. -->
@@ -2960,7 +2960,7 @@
     <!-- Translators: Warning beneath the sensitive-data message in advanced YouTube sign-in. -->
     <string name="token_login_sensitive_warning_generic">DO NOT share the token.</string>
     <!-- Translators: The labels are the signed-in token menu item, Show token, Save changes and Sign in. -->
-    <string name="token_login_guide">1. On a device where you are signed in, open the Metrolist account menu and select "%1$s". Turn on "%2$s" and copy the entire token.\n2. On this device, turn on "%2$s", replace all the text with your token and select "%3$s".\n\nIf verification fails, check your connection and make sure you copied the whole token. If you are still signed out, choose "%4$s" in the account menu.\n\nAnyone with your token can access your account.</string>
+    <string name="token_login_guide">1. On a device where you are signed in, open the Metrolist account menu and select \"%1$s\". Turn on \"%2$s\" and copy the entire token.\n2. On this device, turn on \"%2$s\", replace all the text with your token and select \"%3$s\".\n\nIf verification fails, check your connection and make sure you copied the whole token. If you are still signed out, choose \"%4$s\" in the account menu.\n\nAnyone with your token can access your account.</string>
     <!-- Translators: Error message about missing auth cookie in the advanced YouTube sign-in. -->
     <string name="token_login_error_missing_auth_cookie">Kakan saknar SAPISID/APISID autentiseringsfält. Se till att du kopierade hela kakan.</string>
     <!-- Translators: Heading for picker in the account menu. -->
@@ -3096,7 +3096,7 @@
     <string name="cast_background_expired">Background casting ended. Reconnect and keep Metrolist open.</string>
     <string name="cast_listen_together_active">Leave Listen Together before casting.</string>
     <string name="cast_device_description_url">Device description URL</string>
-    <string name="cast_device_description_url_hint">Use the renderer's HTTP device description URL with its private IPv4 address. Hostnames are not supported.</string>
+    <string name="cast_device_description_url_hint">Use the renderer\'s HTTP device description URL with its private IPv4 address. Hostnames are not supported.</string>
     <!-- Translators: Message explaining permission required in the casting. -->
     <string name="cast_permission_required">Åtkomst till det lokala nätverket krävs för att hitta cast-enheter.</string>
     <!-- Translators: Imperative action label for no media in the casting. -->
@@ -3506,7 +3506,7 @@
     <!-- Translators: Imperative action label for sign in in the account menu. -->
     <string name="account_sign_in">Logga in</string>
     <string name="account_keyring_required">Metrolist needs access to your system keyring to restore your account. Unlock the keyring. Metrolist will retry automatically.</string>
-    <string name="account_linux_keyring_required">Metrolist needs a system keyring to restore your account. Install libsecret-tools or your distribution's package that provides secret-tool, and make sure your keyring is running and unlocked. Metrolist will retry automatically.</string>
+    <string name="account_linux_keyring_required">Metrolist needs a system keyring to restore your account. Install libsecret-tools or your distribution\'s package that provides secret-tool, and make sure your keyring is running and unlocked. Metrolist will retry automatically.</string>
     <!-- Translators: Error message about logout WebView in the account menu. -->
     <string name="account_logout_webview_failed">Utloggad, men WebView-inloggningsprofilen kunde inte tas bort.</string>
     <!-- Translators: Error message about WebView remove in the account menu. -->
@@ -4947,7 +4947,7 @@
     <string name="lyrics_share_story_style">Customize image</string>
     <string name="lyrics_share_color">%1$s: #%2$s</string>
     <string name="lyrics_share_save_image">Save PNG</string>
-    <string name="lyrics_share_text">"%1$s"\n\n%2$s - %3$s\n%4$s</string>
+    <string name="lyrics_share_text">\"%1$s\"\n\n%2$s - %3$s\n%4$s</string>
     <string name="edit_artist">Edit artist</string>
     <string name="artist_name">Artist name</string>
     <string name="clear_artist_alias">Clear artist alias</string>
@@ -5086,7 +5086,7 @@
     <string name="copy_error">Copy error</string>
     <string name="playlist_save_stopped">Stopped adding to %1$s. Retry to finish.</string>
     <string name="playlist_cache_failed">Saved to %1$s on YouTube. Retry to refresh this device.</string>
-    <string name="playlist_save_failed">Couldn't add to %1$s</string>
+    <string name="playlist_save_failed">Couldn\'t add to %1$s</string>
     <string name="playlist_save_pending">Saved to %1$s. Will sync when online.</string>
     <string name="playlist_save_skipped">Skipped duplicates in %1$s</string>
     <string name="playlist_add_progress">Bearbetat %1$d av %2$d spår</string>
@@ -5326,7 +5326,7 @@
     <string name="lastfm_service_error">Inloggning på Last.fm är inte tillgänglig. Försök igen senare.</string>
     <string name="chip_content_description">%1$s, chip</string>
     <string name="global_lyrics_offset">Global lyrics offset</string>
-    <string name="global_lyrics_offset_description">This offset applies to all songs in addition to each song's adjustment. Positive values show lyrics earlier. Negative values show them later.</string>
+    <string name="global_lyrics_offset_description">This offset applies to all songs in addition to each song\'s adjustment. Positive values show lyrics earlier. Negative values show them later.</string>
     <string name="tempo_pitch_presets">Saved presets</string>
     <string name="tempo_pitch_save_preset">Save preset</string>
     <string name="tempo_pitch_preset_name">Preset name</string>
@@ -5384,7 +5384,7 @@
     <string name="artist_photo_open_original">Open original</string>
     <string name="artist_photo_content_description">Photo of %1$s</string>
     <string name="artist_photo_uploaded">Uploaded %1$s</string>
-    <string name="artist_photo_view_author">View uploader's Last.fm profile</string>
+    <string name="artist_photo_view_author">View uploader\'s Last.fm profile</string>
     <string name="artist_photo_details_unavailable">Image details unavailable</string>
     <string name="android_auto_quick_add_playlist">Quick-add playlist</string>
     <string name="android_auto_quick_add_playlist_not_set">Choose a quick-add playlist in Android Auto settings.</string>
@@ -5400,7 +5400,7 @@
     <string name="keep_paused_on_song_change">Keep paused when changing songs</string>
     <string name="keep_paused_on_song_change_description">Stay paused when skipping or selecting another song on this device</string>
     <string name="play_alongside_other_apps">Play alongside other apps</string>
-    <string name="play_alongside_other_apps_description">Keep music playing when other apps play audio or use the microphone. Metrolist won't request audio focus except in cars, which need it to play sound.</string>
+    <string name="play_alongside_other_apps_description">Keep music playing when other apps play audio or use the microphone. Metrolist won\'t request audio focus except in cars, which need it to play sound.</string>
     <string name="error_audio_output_unavailable">The audio output is unavailable. Check your system audio settings, then try playing again.</string>
     <string name="playlist_removed_from_youtube">This playlist is no longer available on YouTube Music and was removed from your library. Downloaded songs are still available.</string>
     <string name="mini_player_cookie_artwork">Cookie-shaped artwork</string>
@@ -5524,15 +5524,15 @@
     <string name="ai_setup_browser_failed">Could not open the browser. Try again.</string>
     <string name="ai_setup_sign_in">Sign in to OpenRouter</string>
     <string name="ai_setup_configure">Choose your model and language</string>
-    <string name="ai_setup_model_description">This model translates your lyrics for free within OpenRouter's limits. A song can use more than one request. You can choose paid models and other providers in the advanced settings.</string>
+    <string name="ai_setup_model_description">This model translates your lyrics for free within OpenRouter\'s limits. A song can use more than one request. You can choose paid models and other providers in the advanced settings.</string>
     <string name="ai_setup_verify_description">Done sends a short sample to your chosen free model. Translation turns on only after the test succeeds.</string>
     <string name="ai_setup_verifying">Testing translation…</string>
-    <string name="ai_setup_privacy_hint">Your OpenRouter data policy excludes this model's endpoints. Review the free-model and provider options in OpenRouter's privacy settings, then retry.</string>
+    <string name="ai_setup_privacy_hint">Your OpenRouter data policy excludes this model\'s endpoints. Review the free-model and provider options in OpenRouter\'s privacy settings, then retry.</string>
     <string name="ai_setup_key_hint">Sign in to OpenRouter again to replace the invalid or expired key, then retry.</string>
     <string name="ai_setup_credit_hint">Check your account balance and the credit limit on your OpenRouter key. An OAuth key can have its own limit. Retry after resolving the limit.</string>
     <string name="ai_setup_rate_hint">Wait and retry, or choose another free model. OpenRouter limits free requests per minute and per day. Switching models may not bypass an account limit.</string>
     <string name="ai_setup_daily_hint">Try tomorrow or add credits in OpenRouter to raise your free daily limit. Changing models will not bypass this limit.</string>
-    <string name="ai_setup_minute_hint">Wait for OpenRouter's per-minute limit to reset, then retry. Changing models will not bypass this limit.</string>
+    <string name="ai_setup_minute_hint">Wait for OpenRouter\'s per-minute limit to reset, then retry. Changing models will not bypass this limit.</string>
     <string name="ai_setup_busy_hint">The available free models are temporarily busy. Try again later.</string>
     <string name="ai_setup_model_hint">Choose another free model, or retry when this model is available.</string>
     <string name="ai_setup_network_hint">Check your internet connection, then retry.</string>
@@ -5573,7 +5573,7 @@
     <!-- Translators: Sticker label for the Listening Age chapter in Wrapped. -->
     <string name="wrapped_listening_age_eyebrow">Your listening age</string>
     <!-- Translators: Headline showing the user's calculated listening age in Wrapped. -->
-    <string name="wrapped_listening_age_headline">You listen like you're %1$d</string>
+    <string name="wrapped_listening_age_headline">You listen like you\'re %1$d</string>
     <!-- Translators: Subtitle explaining the average release year and dominant decade in Wrapped. -->
     <string name="wrapped_listening_age_detail">Your streams average %1$d, with %2$ds energy leading the way.</string>
     <string name="wrapped_artist_mix">Your artist mix</string>
