@@ -97,14 +97,20 @@ internal class IosPlaybackCache(
 
     fun acquire(resource: PlaybackResource): IosPlaybackCapture? {
         val remuxOpus = resource.isWebmOpus()
-        val required = resource.requiresIosAudioCapture
-        val publish = Settings.shared.songCacheEnabled && Settings.shared.maxSongCacheSize != 0 && !resource.isSabr
-        if ((!publish && !required) ||
-            (!resource.isSabr && (!resource.isDirectFile || !isTrustedAudioDownloadUrl(resource.url))) ||
+        // Googlevideo throttles ranges above about 10 MiB to near real time, and AVPlayer asks for the whole file,
+        // so long direct files never become ready. Captures fetch 1 MiB ranges, so every direct file streams
+        // through one even when the song cache is off or too small to keep it.
+        if ((!resource.isSabr && (!resource.isDirectFile || !isTrustedAudioDownloadUrl(resource.url))) ||
             (!remuxOpus && !isIosPlayableAudioMimeType(resource.mimeType))
         ) {
             return null
         }
+        val knownLength = (resource.sabrBootstrap?.contentLengthBytes ?: resource.contentLengthBytes)?.takeIf { it > 0L }
+        val configured = Settings.shared.maxSongCacheSize.toLong() * AUDIO_RANGE_BYTES
+        val cacheBudget = if (configured < 0L) MAX_CAPTURE_BYTES else minOf(configured, MAX_CAPTURE_BYTES)
+        val publish =
+            Settings.shared.songCacheEnabled && Settings.shared.maxSongCacheSize != 0 && !resource.isSabr &&
+                (knownLength == null || knownLength <= cacheBudget)
         captures
             .filter { it.canRetireFor(resource) }
             .forEach { expired ->
@@ -112,25 +118,19 @@ internal class IosPlaybackCache(
                 discard(expired)
             }
         if (captures.any { it.failedFor(resource) }) return null
-        captures.lastOrNull { it.matches(resource) && (it.mayPublish || (required && !publish && it.users > 0)) }?.let {
+        captures.lastOrNull { it.matches(resource) && (it.mayPublish || (!publish && it.users > 0)) }?.let {
             it.bind(resource)
             it.renewAsset()
             it.retainOwner()
             return it
         }
-        val configured = Settings.shared.maxSongCacheSize.toLong() * AUDIO_RANGE_BYTES
         val budget =
-            if (remuxOpus) {
-                IOS_OPUS_MAX_INPUT_BYTES
-            } else if (!publish ||
-                configured < 0L
-            ) {
-                MAX_CAPTURE_BYTES
-            } else {
-                minOf(configured, MAX_CAPTURE_BYTES)
+            when {
+                remuxOpus -> IOS_OPUS_MAX_INPUT_BYTES
+                publish -> cacheBudget
+                else -> MAX_CAPTURE_BYTES
             }
         val captureDirectory = runCatching { initializedDirectory }.getOrNull() ?: return null
-        val knownLength = (resource.sabrBootstrap?.contentLengthBytes ?: resource.contentLengthBytes)?.takeIf { it > 0L }
         if (knownLength != null && knownLength !in MINIMUM_AUDIO_BYTES..budget) return null
         var reservation: Long
         while (true) {
