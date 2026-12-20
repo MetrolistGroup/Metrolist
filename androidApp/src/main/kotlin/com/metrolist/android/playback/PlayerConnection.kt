@@ -580,9 +580,10 @@ class PlayerConnection(
             return
         }
         if (previewJob?.isActive == true) return
-        val writerRevision = MusicService.playbackPersistenceRevision()
         previewJob =
             scope.launch {
+                MusicService.awaitFinalPlaybackState()
+                val writerRevision = MusicService.playbackPersistenceRevision()
                 val restored =
                     withContext(Dispatchers.IO) {
                         runCatching {
@@ -1929,8 +1930,7 @@ class PlayerConnection(
             _currentPosition.value = 0L
             _duration.value = 0L
             Settings.shared.pendingContinuePlayback = false
-            Settings.shared.persistentPlaybackState = ""
-            Settings.shared.persistentPlaybackPosition = ""
+            MusicService.clearPlaybackPreview()
             updateProgress()
             return
         }
