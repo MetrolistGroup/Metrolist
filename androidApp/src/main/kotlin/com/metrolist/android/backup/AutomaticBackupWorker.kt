@@ -9,6 +9,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
+import com.metrolist.android.App
 import com.metrolist.shared.backup.AutoBackupFrequency
 import com.metrolist.shared.backup.defaultBackupFilename
 import com.metrolist.shared.db.MusicDatabase
@@ -30,6 +31,8 @@ class AutomaticBackupWorker(
             return runCatching { pruneBackups(File(applicationContext.filesDir, BACKUP_DIRECTORY)) }
                 .fold({ Result.success() }, { Result.retry() })
         }
+        // A scheduled run can start the process; settings and Koin are prepared off the main thread.
+        (applicationContext as App).startup.await()
         val settings = Settings.shared
         if (!settings.autoBackupEnabled) return Result.success()
 

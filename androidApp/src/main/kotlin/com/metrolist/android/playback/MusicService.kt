@@ -3042,6 +3042,8 @@ class MusicService :
         }
     }
 
+    // super.onStartCommand runs in handleStartCommand, which waits for startup when the process starts cold.
+    @SuppressLint("MissingSuperCall")
     override fun onStartCommand(
         intent: Intent?,
         flags: Int,
