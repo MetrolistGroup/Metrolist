@@ -3769,6 +3769,8 @@
     <string name="settings_home_sections">Domovské sekce</string>
     <!-- Translators: Supporting text beneath the sections option in the settings. -->
     <string name="settings_home_sections_description">Vybrat sekce, které se zobrazují na domovské stránce</string>
+    <string name="settings_home_sections_selected_only">Show only selected sections</string>
+    <string name="settings_home_sections_selected_only_description">New sections stay hidden until you turn them on here.</string>
     <!-- Translators: Option or section label for section items in the settings. %1$d is the item count. -->
     <string name="settings_home_section_items">Počet položek: %1$d</string>
     <!-- Translators: Option or section label for section dynamic in the settings. -->
