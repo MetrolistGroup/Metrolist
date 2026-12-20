@@ -5,6 +5,7 @@
 
 package com.metrolist.desktop.utils
 
+import com.metrolist.desktop.crash.DesktopCrashRecovery
 import com.metrolist.shared.BuildConfig
 import com.metrolist.shared.playback.PlaybackClientStats
 import com.metrolist.shared.settings.Settings
@@ -132,6 +133,8 @@ internal fun configureDesktopSentry(
         }
     options.beforeSend =
         SentryOptions.BeforeSendCallback { event, _ ->
+            // Failures after a fatal crash come from the broken UI it left behind, not new bugs.
+            if (DesktopCrashRecovery.isHandlingCrash) return@BeforeSendCallback null
             event.takeUnless { it.getTag("playback.recovered") == "true" }?.let(::sanitizeSentryEvent)
         }
 }
