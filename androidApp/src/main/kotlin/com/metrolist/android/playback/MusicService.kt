@@ -206,7 +206,6 @@ import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.guava.future
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.getString
@@ -321,6 +320,7 @@ class MusicService :
                 writeStoredValue = { Settings.shared.persistentPlaybackState = it },
             )
         private var finalPlaybackPersistence: Job? = null
+        private var finalPodcastWrite: Job? = null
         private val sessionIds = AtomicLong()
         private const val TAG = "MusicService"
         private const val MUSIC_VIDEO_TAG = "MusicVideo"
@@ -339,6 +339,23 @@ class MusicService :
         @Volatile
         var isRunning: Boolean = false
             private set
+
+        internal suspend fun awaitFinalPlaybackState() {
+            finalPlaybackPersistence?.join()
+        }
+
+        internal fun clearPlaybackPreview() {
+            launchFinalPersistence(playbackPersistenceWriter.requestClear())
+        }
+
+        private fun launchFinalPersistence(request: PlaybackPersistenceWriter.Request): Job? {
+            finalPlaybackPersistence =
+                CoroutineScope(Dispatchers.IO).launch {
+                    runCatching { playbackPersistenceWriter.write(request) }
+                        .onFailure { Timber.e(it, "Failed to persist playback") }
+                }
+            return finalPlaybackPersistence
+        }
 
         internal fun playbackPersistenceRevision(): Long = playbackPersistenceWriter.currentRevision()
 
@@ -2325,6 +2342,7 @@ class MusicService :
                             )
                     )
             }
+        if (request.song.isPodcast) finalPodcastWrite?.join()
         podcastProgress.flush()?.join()
         if (stagedShouldCommit == null && !isCurrentRequest()) return false
         val requestedPosition =
@@ -3387,15 +3405,6 @@ class MusicService :
         return launchFinalPersistence(playbackPersistenceWriter.requestClear())
     }
 
-    private fun launchFinalPersistence(request: PlaybackPersistenceWriter.Request): Job? {
-        finalPlaybackPersistence =
-            CoroutineScope(Dispatchers.IO).launch {
-                runCatching { playbackPersistenceWriter.write(request) }
-                    .onFailure { Timber.e(it, "Failed to persist playback") }
-            }
-        return finalPlaybackPersistence
-    }
-
     internal suspend fun awaitPlaybackRestore() = playbackRestoreJob.join()
 
     private suspend fun restorePersistedPlayback() {
@@ -3406,7 +3415,7 @@ class MusicService :
         }
         val expectedQueueSessionId = queueCoordinator.queueSessionId
         try {
-            finalPlaybackPersistence?.join()
+            awaitFinalPlaybackState()
             val raw = withContext(Dispatchers.IO) { Settings.shared.persistentPlaybackState }
             if (raw.isBlank()) {
                 Settings.shared.pendingContinuePlayback = false
@@ -3838,16 +3847,14 @@ class MusicService :
     }
 
     private fun releasePlaybackState() {
-        val checkpoint = saveFinalPlaybackState()
-        updatePodcastProgress()
-        val podcastWrite = podcastProgress.flush()
+        // These writers outlive serviceScope. Only readers need to wait for their writes.
+        saveFinalPlaybackState()
+        val podcastWrite = flushPodcastProgress()
+        if (podcastWrite != null) finalPodcastWrite = podcastWrite
         if (podcastWrite == null) podcastWriterScope.cancel() else podcastWrite.invokeOnCompletion { podcastWriterScope.cancel() }
         // A fading-out song's scrobble is queued before the scope that would finish it is cancelled.
         scrobbleManager.finishFadingOutSession()
-        val historyWrite = listeningHistory.flush()
-        runBlocking {
-            awaitFinalPlaybackCheckpoints(checkpoint, historyWrite, podcastWrite)
-        }
+        listeningHistory.flush()
         isRunning = false
         running.value = false
         if (Settings.shared.enableDiscordIntegration) {

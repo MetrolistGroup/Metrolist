@@ -1767,6 +1767,8 @@ class ExoPlaybackPlayer(
         a2dpMonitor.close()
         requestCounter++
         playbackTransitions.clear()
+        // Invalidate both streams before release so neither retains a capture just to discard it.
+        sabrPlaybackCache.clear()
         finishFadingOut()
         cancelNextInternal()
         progressJob?.cancel()
@@ -1790,7 +1792,6 @@ class ExoPlaybackPlayer(
         activeVideoSource?.closePlaybackSource()
         activeVideoSource = null
         activeMediaSource = null
-        sabrPlaybackCache.clear()
         releasePlayer(exo)
         if (stoppedInstance > 0L) playbackReporter.onPlaybackStopped(stoppedInstance, stoppedPosition)
         val reporters = playbackReporters.toList()
