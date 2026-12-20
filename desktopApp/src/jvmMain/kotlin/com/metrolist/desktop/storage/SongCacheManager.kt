@@ -156,6 +156,7 @@ object SongCacheManager {
     private val jobs = ConcurrentHashMap<String, Job>()
     private val indexLock = Any()
     private val accessTimes = CacheAccessTimes()
+    private var indexRetryJob: Job? = null
     private var accessSaveJob: Job? = null
     private var entriesById: Map<String, CachedSongEntry> = emptyMap()
     private val downloadMutex = Mutex()
@@ -264,16 +265,43 @@ object SongCacheManager {
         _cachedSongs.value = entries.sortedByDescending { it.cachedAt }
     }
 
-    private fun saveIndex(entries: List<CachedSongEntry>) =
-        synchronized(indexLock) {
-            val temp = File(indexFile.parentFile, "$CACHE_INDEX_FILE_NAME.${System.nanoTime()}.tmp")
+    private fun saveIndex(
+        entries: List<CachedSongEntry>,
+        retry: Boolean = true,
+    ) {
+        indexRetryJob?.cancel()
+        indexRetryJob = null
+        try {
+            Files.createDirectories(cacheDir.toPath())
+            val temp = File.createTempFile("$CACHE_INDEX_FILE_NAME.", ".tmp", cacheDir)
             try {
                 temp.writeText(json.encodeToString(entries))
-                check(DownloadManager.promoteTempFile(temp, indexFile, 1)) { "Failed to save cache index" }
+                if (!DownloadManager.promoteTempFile(temp, indexFile, 1)) {
+                    throw IOException("Could not replace the song cache index")
+                }
             } finally {
                 temp.delete()
             }
+        } catch (e: IOException) {
+            if (retry) {
+                // A Windows file lock can outlast this save. Retry the latest state off the playback thread.
+                indexRetryJob =
+                    scope.launch {
+                        delay(250)
+                        synchronized(indexLock) {
+                            if (indexRetryJob === coroutineContext[Job]) {
+                                indexRetryJob = null
+                                saveIndex(accessTimes.applyTo(_cachedSongs.value), retry = false)
+                            }
+                        }
+                    }
+            } else {
+                AppLogger.warning("SongCacheManager", "Could not save the song cache index", e)
+            }
+        } catch (e: SecurityException) {
+            AppLogger.warning("SongCacheManager", "Access denied saving the song cache index", e)
         }
+    }
 
     private fun saveAndPublish(entries: List<CachedSongEntry>) =
         synchronized(indexLock) {
@@ -281,16 +309,6 @@ object SongCacheManager {
             saveIndex(updated)
             publishIndex(updated)
             accessTimes.clear()
-        }
-
-    private fun flushAccessTimes() =
-        synchronized(indexLock) {
-            if (accessTimes.isEmpty) return@synchronized
-            try {
-                saveIndex(accessTimes.applyTo(_cachedSongs.value))
-            } catch (e: Exception) {
-                AppLogger.error("SongCacheManager", "Could not save cache access time", e)
-            }
         }
 
     private fun mutateIndex(block: (MutableList<CachedSongEntry>) -> Unit) =
@@ -339,7 +357,7 @@ object SongCacheManager {
                         scope.launch {
                             delay(60_000)
                             synchronized(indexLock) {
-                                flushAccessTimes()
+                                if (!accessTimes.isEmpty) saveIndex(accessTimes.applyTo(_cachedSongs.value))
                                 accessSaveJob = null
                             }
                         }
@@ -829,7 +847,9 @@ object SongCacheManager {
     fun release() {
         synchronized(indexLock) {
             accessSaveJob?.cancel()
-            flushAccessTimes()
+            if (indexRetryJob != null || !accessTimes.isEmpty) {
+                saveIndex(accessTimes.applyTo(_cachedSongs.value), retry = false)
+            }
         }
         DirectPlaybackCache.clear(playbackCaptureDirectory())
         jobs.values.forEach { it.cancel() }
