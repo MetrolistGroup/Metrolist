@@ -205,10 +205,11 @@ class App :
                         }
                     },
                     start = {
+                        // SoundProof and playback read the network state as soon as initializeApp starts them.
+                        playbackNetworkMonitor.start()
                         initializeApp(appStart)
                         infrastructureReady = true
                         withContext(Dispatchers.IO) {
-                            playbackNetworkMonitor.start()
                             Snapshot.withMutableSnapshot { SongLikeState.initialize() }
                             AuthManager().restorePersistedSession()
                         }
