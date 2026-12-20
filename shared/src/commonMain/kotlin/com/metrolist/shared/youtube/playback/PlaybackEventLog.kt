@@ -86,8 +86,8 @@ object PlaybackEventLog {
         details: Map<String, String> = emptyMap(),
         error: Throwable? = null,
         describePlaybackError: Boolean = true,
+        timestampMs: Long = Clock.System.now().toEpochMilliseconds(),
     ) {
-        val timestampMs = Clock.System.now().toEpochMilliseconds()
         val diagnosticMessage =
             redactDiagnosticText(
                 when {
