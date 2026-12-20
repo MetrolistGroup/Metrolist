@@ -599,7 +599,7 @@
     <!-- Translators: Imperative action label for history in the search. -->
     <string name="search_history">Verlauf durchsuchen</string>
     <!-- Translators: Privacy switch that hides songs played from search without deleting them. -->
-    <string name="hide_recent_searches">Verstecke "Aus kürzlichen Suchanfragen"</string>
+    <string name="hide_recent_searches">Verstecke \"Aus kürzlichen Suchanfragen\"</string>
     <!-- Translators: Imperative action label for pause search history in the settings. -->
     <string name="pause_search_history">Suchverlauf pausieren</string>
     <!-- Translators: Imperative action label for clear search history in the Home and browse screens and settings. -->
@@ -1090,7 +1090,7 @@
     <!-- Translators: Option or section label for swipe song gesture in queue in the Appearance settings. -->
     <string name="appearance_swipe_song_gesture_queue">Wischgeste für Songs in der Warteschlange</string>
     <!-- Translators: Supporting text beneath the swipe song gesture in queue option in the Appearance settings. The swipe moves toward the start edge (left in LTR layouts, right in RTL layouts). -->
-    <string name="appearance_swipe_song_gesture_queue_description">Swipe a song toward the start edge to remove it from the queue even when locked</string>
+    <string name="appearance_swipe_song_gesture_queue_description">Wische einen Song zum Anfangsrand hin, um ihn aus der Warteschlange zu entfernen – auch im gesperrten Zustand</string>
     <!-- Translators: Option or section label for enable haptic feedback in the Appearance settings. -->
     <string name="appearance_enable_haptic_feedback">Haptisches Feedback</string>
     <!-- Translators: Supporting text beneath the enable haptic feedback option in the Appearance settings. -->
@@ -1098,15 +1098,15 @@
     <!-- Translators: Option or section label for auto playlists in the Appearance settings. -->
     <string name="appearance_auto_playlists">Automatische Playlists</string>
     <!-- Translators: Imperative action label for show liked playlist in the Appearance settings. -->
-    <string name="appearance_show_liked_playlist">"Gelikte Songs"-Playlist</string>
+    <string name="appearance_show_liked_playlist">\"Gelikte Songs\"-Playlist</string>
     <!-- Translators: Imperative action label for show downloaded playlist in the Appearance settings. -->
-    <string name="appearance_show_downloaded_playlist">"Downloads"-Playlist</string>
+    <string name="appearance_show_downloaded_playlist">\"Downloads\"-Playlist</string>
     <!-- Translators: Imperative action label for show top playlist in the Appearance settings. -->
     <string name="appearance_show_top_playlist">Top-Playlist</string>
     <!-- Translators: Confirmation message about show uploaded playlist in the Appearance settings. -->
-    <string name="appearance_show_uploaded_playlist">"Hochgeladen"-Playlist</string>
+    <string name="appearance_show_uploaded_playlist">\"Hochgeladen\"-Playlist</string>
     <!-- Translators: Imperative action label for show cached playlist in the Appearance settings. -->
-    <string name="appearance_show_cached_playlist">"Im Cache"-Playlist</string>
+    <string name="appearance_show_cached_playlist">\"Im Cache\"-Playlist</string>
     <!-- Player Settings -->
     <!-- Translators: Heading for player settings in the settings. -->
     <string name="player_settings_title">Player und Audio</string>
@@ -1114,14 +1114,14 @@
     <!-- Translators: Title of the Lyrics settings screen. -->
     <string name="lyrics_settings_title">Lyrics</string>
     <!-- Translators: Action to open lyrics settings from the lyrics menu. -->
-    <string name="open_lyrics_settings">Lyrics settings</string>
+    <string name="open_lyrics_settings">Einstellungen für Liedtexte</string>
     <!-- Translators: Label for upstream providers; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for sources in the player menu and lyrics view. -->
     <string name="sources">Quellen</string>
     <!-- Translators: Supporting text beneath the upstream providers option in the lyrics. -->
     <!-- Translators: Supporting text beneath the provider better lyrics option in the lyrics. -->
     <string name="lyrics_provider_better_lyrics_description">Wortsynchronisiertes TTML mit Sänger-Rollen, Backing Vocals und Transliterationen, sofern verfügbar</string>
-    <string name="lyrics_provider_limusic_description">Community lyrics synced to the exact YouTube video</string>
+    <string name="lyrics_provider_limusic_description">Von der Community bereitgestellte Liedtexte, die genau auf das YouTube-Video abgestimmt sind</string>
     <!-- Translators: Supporting text beneath the provider unison option in the lyrics. -->
     <string name="lyrics_provider_unison_description">Community-Quelle mit Abgleich über YouTube-ID oder Metadaten. Kann wortsynchrone, zeilensynchrone oder einfache Lyrics liefern.</string>
     <!-- Translators: Supporting text beneath the provider LrcLib option in the lyrics. -->
@@ -1147,7 +1147,7 @@
     <!-- Translators: Supporting text beneath the respect agent positioning option in the lyrics. -->
     <string name="lyrics_respect_agent_positioning_desc">Lyrics basierend auf der Gesangsrolle ausrichten, z.B. Hintergrundgesang</string>
     <!-- Translators: Label for alignment in the lyrics. -->
-    <string name="active_lyrics_alignment">Active lyric line alignment</string>
+    <string name="active_lyrics_alignment">Aktive Ausrichtung der Liedtextzeilen</string>
     <string name="lyrics_alignment">Lyrics-Ausrichtung</string>
     <!-- Translators: Label for behavior in the lyrics. -->
     <string name="lyrics_behavior">Lyrics-Verhalten</string>
@@ -1170,9 +1170,9 @@
     <!-- Translators: Supporting text beneath the show on player option in the lyrics. -->
     <string name="lyrics_show_on_player_desc">Die derzeitige Lyrics-Zeile im Player anzeigen</string>
     <!-- Translators: Switch label in the lyrics settings that places the active lyric line above the album art in the player. -->
-    <string name="lyrics_active_line_above_artwork">Lyrics above artwork</string>
+    <string name="lyrics_active_line_above_artwork">Songtext über dem Bild</string>
     <!-- Translators: Supporting text beneath the lyrics above artwork option in the lyrics settings. -->
-    <string name="lyrics_active_line_above_artwork_desc">Show the active lyric line above the album art instead of below it</string>
+    <string name="lyrics_active_line_above_artwork_desc">Die aktuelle Textzeile über dem Albumcover anzeigen, statt darunter</string>
     <!-- Translators: Heading for general lyric-display options. -->
     <string name="lyrics_display">Anzeige</string>
     <!-- Translators: Heading for lyric accessibility options. -->
@@ -1203,13 +1203,13 @@
     <!-- Translators: Option or section label for blocklists in the Privacy settings. -->
     <string name="privacy_blocklists">Blockierlisten</string>
     <!-- Translators: Option or section label for blocked songs in the Privacy settings. -->
-    <string name="blocked_songs">Blocked songs</string>
+    <string name="blocked_songs">Blockierte Songs</string>
     <!-- Translators: Supporting text beneath the blocked songs option in the settings. -->
-    <string name="blocked_songs_desc">Restore songs you disliked or blocked</string>
+    <string name="blocked_songs_desc">Songs wiederherstellen, die dir nicht gefallen haben oder die du blockiert hast</string>
     <!-- Translators: Empty state shown when no songs are blocked. -->
-    <string name="blocked_songs_empty">No blocked songs</string>
+    <string name="blocked_songs_empty">Keine blockierten Songs</string>
     <!-- Translators: One-time message after hiding or blocking something. %1$s is a settings path such as "Settings > Privacy > Blocked artists". -->
-    <string name="content_undo_hint">You can undo this in %1$s.</string>
+    <string name="content_undo_hint">Sie können dies in %1$s rückgängig machen.</string>
     <!-- Translators: Settings navigation path; keep the separators. %1$s, %2$s and %3$s are page names. -->
     <string name="content_undo_path">%1$s &gt; %2$s &gt; %3$s</string>
     <!-- Translators: Option or section label for blocked artists in the settings. -->
@@ -1242,7 +1242,7 @@
     <!-- Translators: Imperative action label for play in order in the Android Auto settings. -->
     <string name="android_auto_play_in_order">In Reihenfolge abspielen</string>
     <!-- Translators: Option for pinned playlist mode in the Android Auto settings. Tapping a pinned playlist opens its track list instead of starting playback. -->
-    <string name="android_auto_show_tracks">Show tracks</string>
+    <string name="android_auto_show_tracks">Songs anzeigen</string>
     <!-- Translators: Option or section label for no playlists in the Android Auto settings. -->
     <string name="android_auto_no_playlists">Keine Playlists verfügbar.</string>
     <!-- Translators: Option or section label for local playlist in the Android Auto settings. -->
@@ -1268,7 +1268,7 @@
     <!-- Translators: Title of the Android Auto setting for voice queries that match both a song title and an artist name. -->
     <string name="android_auto_voice_search_name_conflict">Voice search name conflicts</string>
     <!-- Translators: Description text beneath the voice search name conflict option in the Android Auto settings. -->
-    <string name="android_auto_voice_search_name_conflict_desc">Choose whether a name that matches both a song and an artist starts the song or the artist's songs.</string>
+    <string name="android_auto_voice_search_name_conflict_desc">Choose whether a name that matches both a song and an artist starts the song or the artist\'s songs.</string>
     <!-- Translators: Option label for preferring the song title when a voice query matches both a song and an artist. -->
     <string name="android_auto_voice_search_prefer_song">Prefer song</string>
     <!-- Translators: Option label for preferring the artist when a voice query matches both a song and an artist. -->
@@ -1419,7 +1419,7 @@
     <!-- Translators: Imperative action label for scrobble enable in the scrobbling settings. -->
     <string name="scrobble_enable">Scrobbeln</string>
     <!-- Translators: Option or section label for now playing in the scrobbling settings. -->
-    <string name="scrobble_now_playing">"Aktuelle Wiedergabe"-Updates</string>
+    <string name="scrobble_now_playing">\"Aktuelle Wiedergabe\"-Updates</string>
     <!-- Translators: Status while connecting a scrobbling service account. -->
     <string name="scrobble_connecting">Verbindung wird hergestellt…</string>
     <!-- Translators: Error message about login required; retained for translation compatibility but not currently referenced by app code. -->
@@ -2960,7 +2960,7 @@
     <!-- Translators: Warning beneath the sensitive-data message in advanced YouTube sign-in. -->
     <string name="token_login_sensitive_warning_generic">Teile NICHT diesen Token.</string>
     <!-- Translators: The labels are the signed-in token menu item, Show token, Save changes and Sign in. -->
-    <string name="token_login_guide">1. On a device where you are signed in, open the Metrolist account menu and select "%1$s". Turn on "%2$s" and copy the entire token.\n2. On this device, turn on "%2$s", replace all the text with your token and select "%3$s".\n\nIf verification fails, check your connection and make sure you copied the whole token. If you are still signed out, choose "%4$s" in the account menu.\n\nAnyone with your token can access your account.</string>
+    <string name="token_login_guide">1. On a device where you are signed in, open the Metrolist account menu and select \"%1$s\". Turn on \"%2$s\" and copy the entire token.\n2. On this device, turn on \"%2$s\", replace all the text with your token and select \"%3$s\".\n\nIf verification fails, check your connection and make sure you copied the whole token. If you are still signed out, choose \"%4$s\" in the account menu.\n\nAnyone with your token can access your account.</string>
     <!-- Translators: Error message about missing auth cookie in the advanced YouTube sign-in. -->
     <string name="token_login_error_missing_auth_cookie">Inkludiere einen nicht-leeren APISID, __Secure-1PAPISID oder __Secure-3PAPISID-Cookie.</string>
     <!-- Translators: Heading for picker in the account menu. -->
@@ -3096,7 +3096,7 @@
     <string name="cast_background_expired">Background casting ended. Reconnect and keep Metrolist open.</string>
     <string name="cast_listen_together_active">Leave Listen Together before casting.</string>
     <string name="cast_device_description_url">Device description URL</string>
-    <string name="cast_device_description_url_hint">Use the renderer's HTTP device description URL with its private IPv4 address. Hostnames are not supported.</string>
+    <string name="cast_device_description_url_hint">Use the renderer\'s HTTP device description URL with its private IPv4 address. Hostnames are not supported.</string>
     <!-- Translators: Message explaining permission required in the casting. -->
     <string name="cast_permission_required">Um Cast-Geräte zu finden, ist Zugriff auf das lokale Netzwerk erforderlich.</string>
     <!-- Translators: Imperative action label for no media in the casting. -->
@@ -3506,7 +3506,7 @@
     <!-- Translators: Imperative action label for sign in in the account menu. -->
     <string name="account_sign_in">Anmelden</string>
     <string name="account_keyring_required">Metrolist needs access to your system keyring to restore your account. Unlock the keyring. Metrolist will retry automatically.</string>
-    <string name="account_linux_keyring_required">Metrolist needs a system keyring to restore your account. Install libsecret-tools or your distribution's package that provides secret-tool, and make sure your keyring is running and unlocked. Metrolist will retry automatically.</string>
+    <string name="account_linux_keyring_required">Metrolist needs a system keyring to restore your account. Install libsecret-tools or your distribution\'s package that provides secret-tool, and make sure your keyring is running and unlocked. Metrolist will retry automatically.</string>
     <!-- Translators: Error message about logout WebView in the account menu. -->
     <string name="account_logout_webview_failed">Abgemeldet, aber das WebView-Anmeldeprofil konnte nicht entfernt werden.</string>
     <!-- Translators: Error message about WebView remove in the account menu. -->
@@ -4945,7 +4945,7 @@
     <string name="lyrics_share_story_style">Customize image</string>
     <string name="lyrics_share_color">%1$s: %2$s</string>
     <string name="lyrics_share_save_image">PNG speichern</string>
-    <string name="lyrics_share_text">"%1$s"\n\n%2$s - %3$s\n%4$s</string>
+    <string name="lyrics_share_text">\"%1$s\"\n\n%2$s - %3$s\n%4$s</string>
     <string name="edit_artist">Künstler bearbeiten</string>
     <string name="artist_name">Künstlername</string>
     <string name="clear_artist_alias">Künstler-Alias leeren</string>
@@ -5084,7 +5084,7 @@
     <string name="copy_error">Copy error</string>
     <string name="playlist_save_stopped">Das Hinzufügen zu %1$s wurde unterbrochen. Versuchen Sie es erneut, um den Vorgang abzuschließen.</string>
     <string name="playlist_cache_failed">Auf YouTube unter %1$s gespeichert. Versuchen Sie es erneut, um dieses Gerät zu aktualisieren.</string>
-    <string name="playlist_save_failed">Couldn't add to %1$s</string>
+    <string name="playlist_save_failed">Couldn\'t add to %1$s</string>
     <string name="playlist_save_pending">Unter %1$s gespeichert. Wird synchronisiert, sobald eine Internetverbindung besteht.</string>
     <string name="playlist_save_skipped">Übersprungene Duplikate in %1$s</string>
     <string name="playlist_add_progress">%1$d von %2$d Titel verarbeitet</string>
@@ -5096,8 +5096,8 @@
     <string name="upload_already_exists">Dieser Song ist bereits in deinen YouTube Music-Uploads.</string>
     <string name="delete_upload">Upload löschen</string>
     <string name="delete_upload_question">Diesen Upload aus YouTube Music löschen?</string>
-    <string name="like_all">Alle zu "Favoriten" hinzufügen</string>
-    <string name="dislike_all">Alle aus "Favoriten" entfernen</string>
+    <string name="like_all">Alle zu \"Favoriten\" hinzufügen</string>
+    <string name="dislike_all">Alle aus \"Favoriten\" entfernen</string>
     <!-- Translators: Review heading. Quantity is the number of selected playlists; %1$s is the provider name. -->
     <plurals name="import_review_playlists">
         <item quantity="one">%1$s Playlist überprüfen</item>
@@ -5398,7 +5398,7 @@
     <string name="keep_paused_on_song_change">Pause beim Wechseln von Songs beibehalten</string>
     <string name="keep_paused_on_song_change_description">Bleibe pausiert, wenn du auf diesem Gerät einen Song überspringst oder zu einem anderen wechselst</string>
     <string name="play_alongside_other_apps">Play alongside other apps</string>
-    <string name="play_alongside_other_apps_description">Keep music playing when other apps play audio or use the microphone. Metrolist won't request audio focus except in cars, which need it to play sound.</string>
+    <string name="play_alongside_other_apps_description">Keep music playing when other apps play audio or use the microphone. Metrolist won\'t request audio focus except in cars, which need it to play sound.</string>
     <string name="error_audio_output_unavailable">Der Audio-Ausgang ist nicht verfügbar. Überprüfe deine System-Audioeinstellungen und versuche es erneut.</string>
     <string name="playlist_removed_from_youtube">Diese Playlist ist nicht länger auf YouTube Music verfügbar und wurde aus deiner Bibliothek entfernt. Heruntergeladene Songs sind weiterhin verfügbar.</string>
     <string name="mini_player_cookie_artwork">Keksgeformte Cover</string>
@@ -5522,15 +5522,15 @@
     <string name="ai_setup_browser_failed">Could not open the browser. Try again.</string>
     <string name="ai_setup_sign_in">Sign in to OpenRouter</string>
     <string name="ai_setup_configure">Choose your model and language</string>
-    <string name="ai_setup_model_description">This model translates your lyrics for free within OpenRouter's limits. A song can use more than one request. You can choose paid models and other providers in the advanced settings.</string>
+    <string name="ai_setup_model_description">This model translates your lyrics for free within OpenRouter\'s limits. A song can use more than one request. You can choose paid models and other providers in the advanced settings.</string>
     <string name="ai_setup_verify_description">Done sends a short sample to your chosen free model. Translation turns on only after the test succeeds.</string>
     <string name="ai_setup_verifying">Testing translation…</string>
-    <string name="ai_setup_privacy_hint">Your OpenRouter data policy excludes this model's endpoints. Review the free-model and provider options in OpenRouter's privacy settings, then retry.</string>
+    <string name="ai_setup_privacy_hint">Your OpenRouter data policy excludes this model\'s endpoints. Review the free-model and provider options in OpenRouter\'s privacy settings, then retry.</string>
     <string name="ai_setup_key_hint">Sign in to OpenRouter again to replace the invalid or expired key, then retry.</string>
     <string name="ai_setup_credit_hint">Check your account balance and the credit limit on your OpenRouter key. An OAuth key can have its own limit. Retry after resolving the limit.</string>
     <string name="ai_setup_rate_hint">Wait and retry, or choose another free model. OpenRouter limits free requests per minute and per day. Switching models may not bypass an account limit.</string>
     <string name="ai_setup_daily_hint">Try tomorrow or add credits in OpenRouter to raise your free daily limit. Changing models will not bypass this limit.</string>
-    <string name="ai_setup_minute_hint">Wait for OpenRouter's per-minute limit to reset, then retry. Changing models will not bypass this limit.</string>
+    <string name="ai_setup_minute_hint">Wait for OpenRouter\'s per-minute limit to reset, then retry. Changing models will not bypass this limit.</string>
     <string name="ai_setup_busy_hint">The available free models are temporarily busy. Try again later.</string>
     <string name="ai_setup_model_hint">Choose another free model, or retry when this model is available.</string>
     <string name="ai_setup_network_hint">Check your internet connection, then retry.</string>
@@ -5574,15 +5574,15 @@
     <string name="wrapped_listening_age_headline">Du hörst Musik, als wärst Du %1$d</string>
     <!-- Translators: Subtitle explaining the average release year and dominant decade in Wrapped. -->
     <string name="wrapped_listening_age_detail">Deine Streams liegen im Durchschnitt bei %1$d, wobei %2$ds Energie den Ton angeben.</string>
-    <string name="wrapped_artist_mix">Your artist mix</string>
-    <string name="wrapped_minutes_listened">minutes listened</string>
-    <string name="wrapped_peak_hour">Your peak hour</string>
-    <string name="wrapped_longest_streak">Your longest streak</string>
-    <string name="wrapped_longest_session">Your longest session</string>
-    <string name="wrapped_biggest_day">Your biggest day</string>
-    <string name="wrapped_home_title">Your %1$s Wrapped is here</string>
-    <string name="wrapped_home_body">See your year in music and share it.</string>
-    <string name="wrapped_home_card_dismissed">You can find your %1$s Wrapped in Statistics until December 31.</string>
+    <string name="wrapped_artist_mix">Dein Künstler-Mix</string>
+    <string name="wrapped_minutes_listened">Minuten gehört</string>
+    <string name="wrapped_peak_hour">Deine Spitzenstunde</string>
+    <string name="wrapped_longest_streak">Deine längste Serie</string>
+    <string name="wrapped_longest_session">Deine längste Sitzung</string>
+    <string name="wrapped_biggest_day">Dein größter Tag</string>
+    <string name="wrapped_home_title">Dein %1$s Wrapped ist da</string>
+    <string name="wrapped_home_body">Lass dein Musikjahr Revue passieren und teile es mit anderen.</string>
+    <string name="wrapped_home_card_dismissed">Bis zum 31. Dezember findest du dein %1$s in „Wrapped in Statistiken“.</string>
     <string name="car_lights_title">Car lights</string>
     <string name="settings_car_lights_overview">Magic CarLight theme colors over Bluetooth</string>
     <string name="car_lights_enable">Enable car lights</string>
