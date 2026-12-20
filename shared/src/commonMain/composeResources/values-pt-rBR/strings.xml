@@ -1910,8 +1910,6 @@
         <item quantity="other">%1$d músicas na fila de transferência</item>
     </plurals>
     <string name="download_paused">Pausado</string>
-    <string name="ui_enhancements">Melhorias da interface</string>
-    <string name="ui_enhancements_description">Arte mais arredondada, formas expressivas dos artistas e indicadores de reprodução em vez de botões de reprodução</string>
     <string name="updates_installing_title">Instalando a atualização</string>
     <string name="updates_installing_description">Baixando e instalando a atualização</string>
     <string name="ai_provider_group_gateways">Gateways</string>

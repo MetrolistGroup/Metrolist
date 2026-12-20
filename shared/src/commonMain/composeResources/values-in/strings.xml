@@ -1385,8 +1385,6 @@
     <string name="settings_theme_color">Warna tema</string>
     <string name="menu_file">File</string>
     <string name="settings_home_section_items">%1$d item</string>
-    <string name="ui_enhancements">Peningkatan UI</string>
-    <string name="ui_enhancements_description">Artwork yang lebih bulat, bentuk artis yang ekspresif, dan indikator pemutaran sebagai pengganti tombol putar</string>
     <string name="lyrics_provider_lyrics_plus_description">Sumber multi-backend dengan sinkronisasi per kata atau baris, peran penyanyi, vokal latar, dan transliterasi</string>
     <plurals name="download_queue_pending">
         <item quantity="other">%1$d lagu dalam antrean unduhan</item>
