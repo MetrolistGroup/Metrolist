@@ -919,10 +919,6 @@
     <!-- Translators: Option or section label for material you in the settings. -->
     <!-- Translators: Supporting text beneath the material you option in the settings. -->
     <string name="material_you_description">Używa wygenerowanego schematu kolorów Material</string>
-    <!-- Translators: Title of the appearance switch that toggles the refreshed artwork and thumbnail design. -->
-    <string name="ui_enhancements">Ulepszenia interfejsu</string>
-    <!-- Translators: Supporting text for the UI enhancements switch in appearance settings. -->
-    <string name="ui_enhancements_description">Zaokrąglone grafiki, wyraziste kształty artystów oraz wskaźniki zamiast przycisków odtwarzania</string>
     <!-- Translators: Option or section label for song artwork colors in the settings. -->
     <string name="song_artwork_colors">Kolory z okładki utworu</string>
     <!-- Translators: Supporting text beneath the song artwork colors option in the settings. -->
@@ -4901,7 +4897,7 @@
     <!-- Translators: Heading for duplicate playlist in the playlist import. -->
     <string name="import_duplicate_playlist_title">Playlista już istnieje</string>
     <!-- Translators: Confirmation prompt for duplicate playlist in the playlist import. %1$s is the playlist name; %2$d is the existing song count. -->
-    <string name="import_duplicate_playlist_message">Playlista o nazwie "%1$s" już istnieje z utworami w ilości %2$d. Czy importować mimo tego?</string>
+    <string name="import_duplicate_playlist_message">Playlista o nazwie \"%1$s\" już istnieje z utworami w ilości %2$d. Czy importować mimo tego?</string>
     <!-- Translators: Imperative action label for duplicate playlist import anyway in the playlist import. -->
     <string name="import_duplicate_playlist_import_anyway">Importuj mimo to</string>
     <!-- Translators: Imperative action label for duplicate playlist skip in the playlist import. -->
