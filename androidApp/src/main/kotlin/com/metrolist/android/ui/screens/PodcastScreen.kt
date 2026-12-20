@@ -88,6 +88,15 @@ fun PodcastScreen(
             Logger.w("PodcastScreen", "Saved episode membership loading failed", failure)
         }
     }
+    LaunchedEffect(pager, database) {
+        try {
+            PodcastLibrary.signedOutPodcastSaved(database, podcastId).collect(pager::updateSavedPodcast)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            Logger.w("PodcastScreen", "Saved podcast state loading failed", failure)
+        }
+    }
 
     fun withAllEpisodes(action: (List<SongItem>) -> Unit) {
         scope.launch {
@@ -135,9 +144,7 @@ fun PodcastScreen(
                                     getString(if (saved) Res.string.saved_to_library else Res.string.removed_from_library),
                                 )
                             }.onFailure {
-                                snackbarHostState.showSnackbar(
-                                    it.message ?: getString(Res.string.unable_to_update_podcast),
-                                )
+                                snackbarHostState.showSnackbar(getString(Res.string.unable_to_update_podcast))
                             }
                         isSaving = false
                     }
