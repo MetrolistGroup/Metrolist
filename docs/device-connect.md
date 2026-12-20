@@ -22,7 +22,7 @@ The native P-256, HKDF and AES-GCM implementation and interoperability fixtures 
 
 Device Connect picks a TCP port automatically by default. To keep the same port across restarts, set Fixed server port to a value between 1024 and 65535. Clear the field or enter `0` to return to automatic selection. Changing the port disconnects peers and restarts the listener. If the port is busy, choose another port or free it and tap Retry.
 
-Connect by IP address accepts `IPv4:port` or `[IPv6]:port`. It supports private IPv4, shared IPv4 space `100.64.0.0/10` and local IPv6. For a local tunnel, enter its loopback address and forwarded port. Public addresses and hostnames are blocked. Multicast discovery is unnecessary, but the firewall/VPN must permit peer traffic. Re-enter the endpoint after losing a manual connection.
+Connect by IP address accepts `IPv4:port` or `[IPv6]:port`. It supports private IPv4, shared IPv4 space `100.64.0.0/10` and local IPv6. For a local tunnel, enter its loopback address and forwarded port. Public addresses and hostnames are blocked. Multicast discovery is unnecessary, but the firewall/VPN must permit peer traffic. The device that entered a direct endpoint remembers it after pairing and retries it automatically when disconnected, without relying on multicast. Forgetting the peer also removes its saved endpoint.
 
 The same identity handshake, pairing proofs and encryption apply. A default playback device is used only when its authenticated connection is available and there is no active session. Unavailable defaults and local-file queues play locally. Cast and room ownership take precedence. Discovery alone never moves playback.
 
