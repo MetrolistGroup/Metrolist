@@ -3952,6 +3952,8 @@
     <string name="start_login_process">Spustit proces přihlášení</string>
     <!-- Translators: Label for complete sign in in the sign-in flow. -->
     <string name="complete_sign_in">Dokončit přihlášení</string>
+    <!-- Translators: Error shown when the sign-in screen cannot start the system WebView. -->
+    <string name="login_webview_unavailable">The sign-in page could not open. Enable or update Android System WebView or Chrome, then try again.</string>
     <!-- Translators: Message explaining YouTube login WebView unwritable in the sign-in flow. -->
     <string name="youtube_login_webview_unwritable">Přihlášení k YouTube nelze spustit, protože do adresáře dat prohlížeče WebView nelze zapisovat.</string>
     <!-- Translators: Message explaining login WebView unwritable in the Discord integration. -->
