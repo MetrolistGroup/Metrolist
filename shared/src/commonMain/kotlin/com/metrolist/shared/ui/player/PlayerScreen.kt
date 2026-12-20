@@ -133,6 +133,7 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
@@ -1209,6 +1210,13 @@ fun PlayerScreen(
             val height = resource.videoHeight
             if (width != null && height != null && height > 0) width > height else null
         }
+    // Cached canvases can lack video dimensions, so the first rendered frame settles the orientation.
+    val recordCanvasOrientation: ((ImageBitmap?) -> Unit)? =
+        if (resourceLandscape == null && canvasFrameLandscape == null) {
+            { frame -> if (frame != null && frame.height > 0) canvasFrameLandscape = frame.width > frame.height * 1.15f }
+        } else {
+            null
+        }
     val isCanvasLandscape =
         when (currentCanvasLayer?.source) {
             CanvasContentSource.YOUTUBE_MUSIC_VIDEO -> resourceLandscape ?: canvasFrameLandscape ?: true
@@ -1920,6 +1928,7 @@ fun PlayerScreen(
                                                     playing = true,
                                                     onError = { layer -> viewModel.retryMusicVideoCanvas(layer.songId, layer.url) },
                                                     modifier = Modifier.fillMaxSize(),
+                                                    onFrame = recordCanvasOrientation,
                                                 )
                                                 // Overlay controls sit along the bottom edge, so they use the vertical scrim instead.
                                                 val canvasControlsBeside =
@@ -2028,6 +2037,7 @@ fun PlayerScreen(
                                                 playing = true,
                                                 onError = { layer -> viewModel.retryMusicVideoCanvas(layer.songId, layer.url) },
                                                 modifier = artworkModifier,
+                                                onFrame = recordCanvasOrientation,
                                             )
                                         }
                                     } else {
@@ -2223,75 +2233,85 @@ fun PlayerScreen(
                                                                     showPhoneLandscapeQueueOverlay && landscapeQueueProgress > 0.1f,
                                                                 ),
                                                     ) {
-                                                        LandscapePlayerContent(
-                                                            viewModel = viewModel,
-                                                            artworkOverlay = artworkOverlay,
-                                                            onToggleFullscreen = onToggleFullscreen,
-                                                            adaptControlsToWidth = useTwoPanesOnLargePortrait,
-                                                            canExpandLyrics = canExpandLandscapeLyrics,
-                                                            showLyricsOffsetEditor = showLyricsOffsetEditor,
-                                                            onLyricsOffsetChange = { offset ->
-                                                                currentSong?.let { viewModel.setLyricsOffset(it.id, offset) }
-                                                            },
-                                                            onDoneLyricsOffset = { showLyricsOffsetEditor = false },
-                                                            currentSong = currentSong,
-                                                            replacementArtworkReady = replacementArtworkReady,
-                                                            crossfadeNextArtworkUrl = crossfadeNextArtworkUrl,
-                                                            artworkCrossfadeProgress = artworkCrossfadeProgress,
-                                                            isPlaying = isPlaying,
-                                                            duration = duration,
-                                                            isLiked = isLiked,
-                                                            uiState = uiState,
-                                                            textBackgroundColor = textBackgroundColor,
-                                                            sideButtonContainerColor = sideButtonContainerColor,
-                                                            sideButtonContentColor = sideButtonContentColor,
-                                                            onNavigateToArtist = onNavigateToArtist,
-                                                            onNavigateToAlbum = onNavigateToAlbum,
-                                                            sleepTimerState = sleepTimerState,
-                                                            onShowSleepTimer = { showSleepTimerDialog = true },
-                                                            onShowLyricsMenu = { showLyricsMenu = true },
-                                                            onOpenQueue = ::openQueueSheet,
-                                                            onShowPlayerMenu = { showPlayerMenu = true },
-                                                            onIsLyricsVisibleChange = { visible -> viewModel.setLyricsVisible(visible) },
-                                                            onShareSong = { shareDisplayedSong() },
-                                                            onAltShareSong = copyDisplayedSongLink,
-                                                            onToggleLike = toggleDisplayedLike,
-                                                            isListenTogetherGuest = isListenTogetherGuest,
-                                                            artworkSwipeEnabled = artworkSwipeEnabled,
-                                                            artworkSwipeSensitivity = Settings.shared.swipeSensitivity,
-                                                            onArtworkSeek = onArtworkSeek,
-                                                            seekFeedback = seekFeedback,
-                                                            seekFeedbackVisible = seekFeedbackVisible,
-                                                            playerType = playerType,
-                                                            playPauseFocusRequester = playPauseFocusRequester,
-                                                            showVideoSurface = showVideoSurface,
-                                                            prepareVideoSurface = prepareVideoSurface,
-                                                            castState = castState,
-                                                            showVideoButton = showVideoButton,
-                                                            isVideoModeActive = isVideoModeActive,
-                                                            isVideoModeResolving = isVideoModeResolving,
-                                                            lyricsOnLeft = landscapeLyricsOnLeft,
-                                                            onLyricsOnLeftChange = { Settings.shared.landscapeLyricsOnLeft = it },
-                                                            fullscreenSwipeState = activeFullscreenSwipeState,
-                                                            usesFullscreenThumbnail =
-                                                                showFullscreenThumbnailBackground ||
-                                                                    useLandscapeFeatheredArtwork,
-                                                            usesCanvasThumbnail = usesCanvasThumbnail,
-                                                            onClose =
-                                                                onClose.takeIf {
-                                                                    useTwoPanesOnLargePortrait && screenWidth <= maxHeight
+                                                        // The settled queue overlay hides this pane, so its lyric clock pauses.
+                                                        val queueCoversPane =
+                                                            showPhoneLandscapeQueueOverlay && landscapeQueueProgress >= 0.999f
+                                                        CompositionLocalProvider(
+                                                            LocalPlayerPositionActive provides
+                                                                (LocalPlayerPositionActive.current && !queueCoversPane),
+                                                        ) {
+                                                            LandscapePlayerContent(
+                                                                viewModel = viewModel,
+                                                                artworkOverlay = artworkOverlay,
+                                                                onToggleFullscreen = onToggleFullscreen,
+                                                                adaptControlsToWidth = useTwoPanesOnLargePortrait,
+                                                                canExpandLyrics = canExpandLandscapeLyrics,
+                                                                showLyricsOffsetEditor = showLyricsOffsetEditor,
+                                                                onLyricsOffsetChange = { offset ->
+                                                                    currentSong?.let { viewModel.setLyricsOffset(it.id, offset) }
                                                                 },
-                                                            controlsTransitionProgress =
-                                                                if (usePhoneLandscapeQueueOverlay) landscapeQueueProgress else 0f,
-                                                            onExpandLyricsButtonPositioned = { coords ->
-                                                                playerRootCoordinates?.let { root ->
-                                                                    if (root.isAttached && coords.isAttached) {
-                                                                        lyricsExpandOrigin =
-                                                                            root.localBoundingBoxOf(coords, clipBounds = false).center
+                                                                onDoneLyricsOffset = { showLyricsOffsetEditor = false },
+                                                                currentSong = currentSong,
+                                                                replacementArtworkReady = replacementArtworkReady,
+                                                                crossfadeNextArtworkUrl = crossfadeNextArtworkUrl,
+                                                                artworkCrossfadeProgress = artworkCrossfadeProgress,
+                                                                isPlaying = isPlaying,
+                                                                duration = duration,
+                                                                isLiked = isLiked,
+                                                                uiState = uiState,
+                                                                textBackgroundColor = textBackgroundColor,
+                                                                sideButtonContainerColor = sideButtonContainerColor,
+                                                                sideButtonContentColor = sideButtonContentColor,
+                                                                onNavigateToArtist = onNavigateToArtist,
+                                                                onNavigateToAlbum = onNavigateToAlbum,
+                                                                sleepTimerState = sleepTimerState,
+                                                                onShowSleepTimer = { showSleepTimerDialog = true },
+                                                                onShowLyricsMenu = { showLyricsMenu = true },
+                                                                onOpenQueue = ::openQueueSheet,
+                                                                onShowPlayerMenu = { showPlayerMenu = true },
+                                                                onIsLyricsVisibleChange = { visible ->
+                                                                    viewModel.setLyricsVisible(visible)
+                                                                },
+                                                                onShareSong = { shareDisplayedSong() },
+                                                                onAltShareSong = copyDisplayedSongLink,
+                                                                onToggleLike = toggleDisplayedLike,
+                                                                isListenTogetherGuest = isListenTogetherGuest,
+                                                                artworkSwipeEnabled = artworkSwipeEnabled,
+                                                                artworkSwipeSensitivity = Settings.shared.swipeSensitivity,
+                                                                onArtworkSeek = onArtworkSeek,
+                                                                seekFeedback = seekFeedback,
+                                                                seekFeedbackVisible = seekFeedbackVisible,
+                                                                playerType = playerType,
+                                                                playPauseFocusRequester = playPauseFocusRequester,
+                                                                showVideoSurface = showVideoSurface,
+                                                                prepareVideoSurface = prepareVideoSurface,
+                                                                castState = castState,
+                                                                showVideoButton = showVideoButton,
+                                                                isVideoModeActive = isVideoModeActive,
+                                                                isVideoModeResolving = isVideoModeResolving,
+                                                                lyricsOnLeft = landscapeLyricsOnLeft,
+                                                                onLyricsOnLeftChange = { Settings.shared.landscapeLyricsOnLeft = it },
+                                                                fullscreenSwipeState = activeFullscreenSwipeState,
+                                                                usesFullscreenThumbnail =
+                                                                    showFullscreenThumbnailBackground ||
+                                                                        useLandscapeFeatheredArtwork,
+                                                                usesCanvasThumbnail = usesCanvasThumbnail,
+                                                                onClose =
+                                                                    onClose.takeIf {
+                                                                        useTwoPanesOnLargePortrait && screenWidth <= maxHeight
+                                                                    },
+                                                                controlsTransitionProgress =
+                                                                    if (usePhoneLandscapeQueueOverlay) landscapeQueueProgress else 0f,
+                                                                onExpandLyricsButtonPositioned = { coords ->
+                                                                    playerRootCoordinates?.let { root ->
+                                                                        if (root.isAttached && coords.isAttached) {
+                                                                            lyricsExpandOrigin =
+                                                                                root.localBoundingBoxOf(coords, clipBounds = false).center
+                                                                        }
                                                                     }
-                                                                }
-                                                            },
-                                                        )
+                                                                },
+                                                            )
+                                                        }
                                                     }
                                                     if (showPhoneLandscapeQueueOverlay) {
                                                         val queueOverlayAlpha =
