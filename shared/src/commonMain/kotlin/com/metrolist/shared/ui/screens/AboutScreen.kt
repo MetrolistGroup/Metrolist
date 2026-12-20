@@ -7,9 +7,13 @@
 
 package com.metrolist.shared.ui.screens
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -23,9 +27,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -53,14 +56,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalUriHandler
@@ -90,6 +96,7 @@ import com.metrolist.shared.settings.SliderStyle
 import com.metrolist.shared.ui.components.CollapsingTopAppBar
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.toPolygonShape
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.getAppArchitecture
@@ -336,9 +343,23 @@ private fun AppHeaderCard(
     colorScheme: ColorScheme,
     onLogoClick: () -> Unit,
 ) {
-    Card(
-        shape = RoundedCornerShape(28.dp),
-        colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceContainer),
+    val logoShape = MaterialShapes.Cookie9Sided.toPolygonShape()
+    val accentShapes = listOf(MaterialShapes.Sunny.toPolygonShape(), MaterialShapes.Clover4Leaf.toPolygonShape())
+    val logoRotation = remember { Animatable(0f) }
+    val logoInteraction = remember { MutableInteractionSource() }
+    val logoPressed by logoInteraction.collectIsPressedAsState()
+    val logoScale by animateFloatAsState(
+        targetValue = if (logoPressed) 0.9f else 1f,
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+        label = "aboutLogoScale",
+    )
+    val spinSpec = MaterialTheme.motionScheme.slowSpatialSpec<Float>()
+    val coroutineScope = rememberCoroutineScope()
+
+    Surface(
+        shape = RoundedCornerShape(32.dp),
+        color = colorScheme.primaryContainer,
+        contentColor = colorScheme.onPrimaryContainer,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
@@ -346,80 +367,83 @@ private fun AppHeaderCard(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .logoStripes(logo, colorScheme.primary.copy(alpha = 0.08f))
-                    .padding(horizontal = 24.dp, vertical = 28.dp),
+                    .accentShapes(accentShapes, colorScheme.primary.copy(alpha = 0.12f))
+                    .padding(start = 24.dp, end = 24.dp, top = 36.dp, bottom = 24.dp),
         ) {
             Surface(
-                onClick = onLogoClick,
-                shape = RoundedCornerShape(28.dp),
-                color = colorScheme.primaryContainer,
-                modifier = Modifier.size(112.dp),
+                onClick = {
+                    onLogoClick()
+                    // One spin step is a ninth of a turn, so the cookie always settles on the same silhouette.
+                    coroutineScope.launch { logoRotation.animateTo(logoRotation.targetValue + 40f, spinSpec) }
+                },
+                shape = logoShape,
+                color = colorScheme.primary,
+                interactionSource = logoInteraction,
+                modifier =
+                    Modifier
+                        .size(136.dp)
+                        .graphicsLayer {
+                            rotationZ = logoRotation.value
+                            scaleX = logoScale
+                            scaleY = logoScale
+                        }.tvFocusHighlight(logoShape),
             ) {
                 Image(
                     painter = logo,
                     contentDescription = stringResource(Res.string.app_name),
-                    colorFilter = ColorFilter.tint(colorScheme.onPrimaryContainer, BlendMode.SrcIn),
-                    modifier = Modifier.padding(12.dp),
+                    colorFilter = ColorFilter.tint(colorScheme.onPrimary, BlendMode.SrcIn),
+                    modifier =
+                        Modifier
+                            .padding(30.dp)
+                            .graphicsLayer { rotationZ = -logoRotation.value },
                 )
             }
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(20.dp))
 
             Text(
                 text = appName.ifBlank { stringResource(Res.string.app_name) },
-                style = MaterialTheme.typography.headlineLarge,
+                style = MaterialTheme.typography.displaySmall,
                 fontWeight = FontWeight.Bold,
-                color = colorScheme.onSurface,
                 textAlign = TextAlign.Center,
+                maxLines = 1,
+                modifier = Modifier.semantics { heading() },
             )
 
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(16.dp))
 
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                InfoBadge(
-                    version,
-                    colorScheme.surfaceContainerHighest,
-                    colorScheme.onSurfaceVariant,
-                )
-                InfoBadge(architecture, colorScheme.surfaceContainerHighest, colorScheme.onSurfaceVariant)
+                InfoBadge(version, colorScheme.primary, colorScheme.onPrimary)
+                InfoBadge(architecture, colorScheme.onPrimaryContainer.copy(alpha = 0.1f), colorScheme.onPrimaryContainer)
                 InfoBadge(
                     stringResource(if (isDebug) Res.string.build_type_debug else Res.string.build_type_release),
-                    colorScheme.secondaryContainer,
-                    colorScheme.onSecondaryContainer,
+                    if (isDebug) colorScheme.tertiary else colorScheme.onPrimaryContainer.copy(alpha = 0.1f),
+                    if (isDebug) colorScheme.onTertiary else colorScheme.onPrimaryContainer,
                 )
             }
         }
     }
 }
 
-private fun Modifier.logoStripes(
-    logo: Painter,
-    tint: Color,
+/** Two oversized Material shapes bleeding off opposite corners of the header. */
+private fun Modifier.accentShapes(
+    shapes: List<Shape>,
+    color: Color,
 ): Modifier =
     drawWithCache {
-        val iconSize = 20.dp.toPx()
-        val columnSpacing = 36.dp.toPx()
-        val rowSpacing = 56.dp.toPx()
-        val colorFilter = ColorFilter.tint(tint, BlendMode.SrcIn)
-        val reach = size.width + size.height
+        val large = size.width * 0.62f
+        val small = size.width * 0.42f
+        val topEnd = shapes[0].createOutline(Size(large, large), layoutDirection, this)
+        val bottomStart = shapes[1].createOutline(Size(small, small), layoutDirection, this)
         onDrawBehind {
             clipRect {
-                rotate(-45f) {
-                    var row = 0
-                    var y = center.y - reach
-                    while (y < center.y + reach) {
-                        var x = center.x - reach + if (row % 2 == 0) 0f else columnSpacing / 2
-                        while (x < center.x + reach) {
-                            translate(x, y) { with(logo) { draw(Size(iconSize, iconSize), colorFilter = colorFilter) } }
-                            x += columnSpacing
-                        }
-                        y += rowSpacing
-                        row++
-                    }
+                translate(size.width - large * 0.62f, -large * 0.38f) { drawOutline(topEnd, color) }
+                translate(-small * 0.4f, size.height - small * 0.58f) {
+                    rotate(20f, Offset(small / 2f, small / 2f)) { drawOutline(bottomStart, color) }
                 }
             }
         }
@@ -431,14 +455,15 @@ private fun InfoBadge(
     containerColor: Color,
     contentColor: Color,
 ) {
-    Surface(shape = RoundedCornerShape(20.dp), color = containerColor, contentColor = contentColor) {
+    Surface(shape = CircleShape, color = containerColor, contentColor = contentColor) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Medium,
             maxLines = 1,
             softWrap = false,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
         )
     }
 }
