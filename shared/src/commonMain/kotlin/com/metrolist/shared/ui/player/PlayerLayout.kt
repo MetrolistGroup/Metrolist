@@ -3773,7 +3773,10 @@ internal fun PortraitQueueHeaderRow(
                     viewModel.previous()
                 },
                 enabled = !isListenTogetherGuest,
-                modifier = Modifier.size(36.dp),
+                modifier =
+                    Modifier
+                        .size(36.dp)
+                        .episodeLongPress(!isListenTogetherGuest, forward = false, action = viewModel::previousTrack),
                 shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(
@@ -3798,7 +3801,10 @@ internal fun PortraitQueueHeaderRow(
                     viewModel.next()
                 },
                 enabled = !isListenTogetherGuest,
-                modifier = Modifier.size(36.dp),
+                modifier =
+                    Modifier
+                        .size(36.dp)
+                        .episodeLongPress(!isListenTogetherGuest, forward = true, action = viewModel::nextTrack),
                 shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(
