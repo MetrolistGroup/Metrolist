@@ -215,7 +215,10 @@ class DesktopPlaybackController(
 
     override fun skipToPrevious() = PlayerState.skipPrevious()
 
-    override fun playQueueIndex(index: Int) {
+    override fun playQueueIndex(
+        index: Int,
+        backward: Boolean,
+    ) {
         val entry =
             PlayerState.queue.state.value.entries
                 .getOrNull(index) ?: return

@@ -2548,7 +2548,10 @@ internal class IosPlaybackController(
         }
     }
 
-    override fun playQueueIndex(index: Int) {
+    override fun playQueueIndex(
+        index: Int,
+        backward: Boolean,
+    ) {
         if (guestLocked) return
         if (interceptDeviceCommand(
                 DcPlaybackCommand(DcPlaybackAction.SELECT, index = index, startPlaying = localSongChangeStartsPlayback()),
@@ -2557,7 +2560,9 @@ internal class IosPlaybackController(
             return
         }
         val queue = activeQueue
-        queue.getOrNull(index)?.let { requestPlayback(it, queue, index, startPlaying = localSongChangeStartsPlayback()) }
+        queue.getOrNull(index)?.let {
+            requestPlayback(it, queue, index, startPlaying = localSongChangeStartsPlayback(), backward = backward)
+        }
     }
 
     override fun playSuggestedTrack(song: SongItem) {

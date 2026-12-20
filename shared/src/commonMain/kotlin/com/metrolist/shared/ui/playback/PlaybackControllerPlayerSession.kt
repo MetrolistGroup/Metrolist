@@ -218,6 +218,7 @@ class PlaybackControllerPlayerSession(
                 controller.state.value
                     .queuedEntries()
                     .indexOfFirst { it.key == entryKey },
+                backward = backward,
             )
         }
     }
