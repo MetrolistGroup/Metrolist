@@ -813,7 +813,13 @@ class DesktopTokenProvider internal constructor(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            YtLogger.w(TAG, "Bootstrap of PO token sidecar failed type=${e::class.simpleName}")
+            // Download checks name the failed step (HTTP status, size, SHA-256); they carry no path or URL.
+            val reason =
+                e.message
+                    ?.takeIf { e is IllegalStateException }
+                    ?.let { ": ${it.take(MAX_FAILURE_MESSAGE_LENGTH)}" }
+                    .orEmpty()
+            YtLogger.w(TAG, "Bootstrap of PO token sidecar failed type=${e::class.simpleName}$reason")
             null
         } finally {
             download.delete()
