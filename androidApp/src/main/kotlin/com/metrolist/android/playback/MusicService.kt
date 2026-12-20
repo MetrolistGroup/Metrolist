@@ -230,6 +230,9 @@ import com.metrolist.shared.generated.resources.start_radio as sharedStartRadio
 
 private const val QUEUE_RESOLVE_RETRY_DELAY_MS = 350L
 private const val CONTENT_METADATA_TIMEOUT_MS = 2_000L
+
+// How long a start command that arrives during a cold start waits for startup before the service gives it up.
+private const val STARTUP_START_TIMEOUT_MS = 10_000L
 private const val MAX_CAST_STAGED_BYTES = 512L * 1024 * 1024
 private const val MIN_CAST_FREE_BYTES = 16L * 1024 * 1024
 
@@ -641,6 +644,7 @@ class MusicService :
     }
 
     override fun onBind(intent: Intent?): IBinder? {
+        if (!(application as App).ensureBoundServiceInfrastructure()) return null
         initializePlaybackIfNeeded()
         if (!::player.isInitialized) return null
         return if (intent?.getBooleanExtra("internal_bind", false) == true) binder else super.onBind(intent)
@@ -3041,6 +3045,8 @@ class MusicService :
         }
     }
 
+    // super.onStartCommand runs in handleStartCommand, which waits for startup when the process starts cold.
+    @SuppressLint("MissingSuperCall")
     override fun onStartCommand(
         intent: Intent?,
         flags: Int,
@@ -3060,11 +3066,43 @@ class MusicService :
                 return START_NOT_STICKY
             }
         }
+        val app = application as App
+        if (!app.startup.isReady && !app.restoringBackup && !app.recovery.isRecovering) {
+            serviceScope.launch(start = CoroutineStart.UNDISPATCHED) {
+                val ready =
+                    try {
+                        withTimeoutOrNull(STARTUP_START_TIMEOUT_MS) { app.startup.await() } != null
+                    } catch (error: CancellationException) {
+                        if (!isActive) throw error
+                        false
+                    }
+                if (ready) {
+                    handleStartCommand(intent, flags, startId, foregroundStart)
+                } else {
+                    // Do not stay foreground for a command that startup will never let us handle.
+                    if (foregroundStart && !::player.isInitialized) {
+                        ServiceCompat.stopForeground(this@MusicService, ServiceCompat.STOP_FOREGROUND_REMOVE)
+                    }
+                    stopSelf(startId)
+                }
+            }
+        } else {
+            handleStartCommand(intent, flags, startId, foregroundStart)
+        }
+        return START_NOT_STICKY
+    }
+
+    private fun handleStartCommand(
+        intent: Intent?,
+        flags: Int,
+        startId: Int,
+        foregroundStart: Boolean,
+    ) {
         initializePlaybackIfNeeded(notificationChannelReady = foregroundStart)
         if (!::player.isInitialized) {
             if (foregroundStart) ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
             stopSelf(startId)
-            return START_NOT_STICKY
+            return
         }
         if (foregroundStart) {
             foregroundStartCleanupJob?.cancel()
@@ -3121,7 +3159,6 @@ class MusicService :
                 }
             }
         }
-        return START_NOT_STICKY
     }
 
     private fun toggleFavorite() {

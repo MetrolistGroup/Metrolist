@@ -90,15 +90,20 @@ import com.metrolist.shared.youtube.playback.AndroidContextProvider
 import com.metrolist.shared.youtube.playback.PlaybackEventLevel
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
+import com.metrolist.shared.youtube.strategy.ClientHealthTracker
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import okhttp3.OkHttp
 import org.jetbrains.compose.resources.ExperimentalResourceApi
@@ -135,6 +140,7 @@ class App :
 
     companion object {
         private const val TAG = "App"
+        private const val COLD_BIND_TIMEOUT_MS = 1_500L
         lateinit var instance: App
             private set
 
@@ -185,7 +191,6 @@ class App :
         AndroidContextProvider.applicationContext = applicationContext
         val processName = currentProcessName()
         if (processName == packageName) {
-            Settings.shared.hasCanvasToggle = true
             recovery.run { initializeMainProcess() }
             return
         }
@@ -196,24 +201,31 @@ class App :
         if (processName == "$packageName:potoken" && BuildConfig.DEBUG) Timber.plant(Timber.DebugTree())
     }
 
+    private lateinit var preparation: Deferred<Unit>
+    private var appStart = 0L
+
     @OptIn(ExperimentalResourceApi::class)
     private fun initializeMainProcess() {
         setResourceReaderAndroidContext(applicationContext)
-        val appStart = SystemClock.elapsedRealtime()
+        appStart = SystemClock.elapsedRealtime()
         val hasPendingRestore = BackupRestoreManager.hasPendingRestore(this)
         restoringBackup = hasPendingRestore
+        preparation =
+            CoroutineScope(Dispatchers.IO).async {
+                Settings.shared.hasCanvasToggle = true
+                if (hasPendingRestore) {
+                    BackupRestoreManager.applyPendingRestore(this@App)
+                    Settings.shared.androidLastStorageAudit = 0L
+                    Settings.shared.androidLastTrackedPlaylistSync = 0L
+                }
+                prepareSettings()
+            }
         CoroutineScope(Dispatchers.Main.immediate).launch(start = CoroutineStart.UNDISPATCHED) {
             try {
                 startup.initialize(
-                    restore = {
-                        if (hasPendingRestore) {
-                            withContext(Dispatchers.IO) { BackupRestoreManager.applyPendingRestore(this@App) }
-                            Settings.shared.androidLastStorageAudit = 0L
-                            Settings.shared.androidLastTrackedPlaylistSync = 0L
-                        }
-                    },
+                    restore = { preparation.await() },
                     start = {
-                        initializeApp(appStart)
+                        finishInfrastructure()
                         withContext(Dispatchers.IO) {
                             playbackNetworkMonitor.start()
                             AppUpdateManager.ensureNotificationChannel(this@App)
@@ -310,20 +322,28 @@ class App :
         get<CoroutineScope>().launch { refreshInstalledWidgetsTheme() }
     }
 
-    private suspend fun initializeApp(appStart: Long) {
+    private fun prepareSettings() {
         // Startup and Room's first connection must see the same recovered database.
         val legacyInstallation by lazy {
             legacyInstallMigration = LegacyInstallMigration(this)
             checkAndroidDatabaseVersion(this)
             legacyInstallMigration.hasLegacyInstallation()
         }
-        LastFM.initialize(SharedBuildConfig.LASTFM_API_KEY, SharedBuildConfig.LASTFM_SECRET)
-        LastFM.renderedPageLoader = LastFmGalleryBrowser::load
-        AppLocale.sync(this)
         migrateCleartextIntegrations()
-
-        if (BuildConfig.DEBUG) {
-            Timber.plant(Timber.DebugTree())
+        // Consent must be migrated before Sentry reads it in finishInfrastructure.
+        migrateTelemetryConsent()
+        // The delegates cache the decrypted values used by playback and account observers.
+        with(Settings.shared) {
+            innerTubeCookie
+            innerTubeAuthUser
+            visitorData
+            dataSyncId
+            delegatedSessionId
+            delegatedSessionDataSyncId
+            accountName
+            accountEmail
+            accountChannelHandle
+            accountThumbnail
         }
 
         val koinStart = SystemClock.elapsedRealtime()
@@ -332,20 +352,41 @@ class App :
             modules(coreModule, sharedModule, appModule { legacyInstallation })
         }
         Timber.tag(TAG).d("Koin init complete elapsed=%dms", SystemClock.elapsedRealtime() - koinStart)
-        // A cold service bind needs Koin before Application.onCreate returns.
-        infrastructureReady = true
-        hadLegacyInstallationAtStartup = withContext(Dispatchers.IO) { legacyInstallation }
+        get<ClientHealthTracker>()
+        hadLegacyInstallationAtStartup = legacyInstallation
         onboardingManager = OnboardingManager(this, hadLegacyInstallationAtStartup)
-        applyTvContinuePlaybackDefault()
         if (hadLegacyInstallationAtStartup) {
             Settings.shared.migrateLegacyV13AccountSettings()
             // A cold MusicService bind may already have loaded the accounts before the migration ran.
             ScrobbleSessions.restorePersistedAccounts()
         }
+        LastFmSessionNotification.register(this)
+    }
+
+    // Android Auto needs a session before onBind returns. A stalled Keystore must not hold Main indefinitely.
+    internal fun ensureBoundServiceInfrastructure(): Boolean {
+        if (!infrastructureReady && !restoringBackup) {
+            recovery.run {
+                val ready = runBlocking { withTimeoutOrNull(COLD_BIND_TIMEOUT_MS) { preparation.await() } }
+                if (ready != null) finishInfrastructure()
+            }
+        }
+        return infrastructureReady
+    }
+
+    private fun finishInfrastructure() {
+        if (infrastructureReady) return
+        check(!recovery.isRecovering)
+        LastFM.initialize(SharedBuildConfig.LASTFM_API_KEY, SharedBuildConfig.LASTFM_SECRET)
+        LastFM.renderedPageLoader = LastFmGalleryBrowser::load
+        AppLocale.sync(this)
+        applyTvContinuePlaybackDefault()
         setPlaybackServicesEnabled(onboardingManager.isComplete)
-        // Consent must be migrated before Sentry reads it.
-        withContext(Dispatchers.IO) { migrateTelemetryConsent() }
         if (onboardingManager.isComplete) SentryManager.initialize(this)
+
+        if (BuildConfig.DEBUG) {
+            Timber.plant(Timber.DebugTree())
+        }
 
         CarLights.start(
             context = this,
@@ -397,8 +438,8 @@ class App :
                 .setName(getString(R.string.completed_downloads))
                 .build(),
         )
-        LastFmSessionNotification.register(this)
 
+        infrastructureReady = true
         Timber.tag(TAG).d("App onCreate complete elapsed=%dms", SystemClock.elapsedRealtime() - appStart)
     }
 
