@@ -51,6 +51,7 @@ import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import androidx.media3.exoplayer.util.EventLogger
 import androidx.media3.extractor.DefaultExtractorsFactory
 import androidx.media3.extractor.ExtractorsFactory
+import com.metrolist.android.App
 import com.metrolist.android.BuildConfig
 import com.metrolist.innertubex.extraction.generateClientPlaybackNonce
 import com.metrolist.innertubex.extraction.strategy.PlaybackClientCatalog
@@ -393,6 +394,7 @@ class ExoPlaybackPlayer(
     private val carConnected: StateFlow<Boolean> = MutableStateFlow(false),
 ) : AndroidPlaybackPlayer {
     private val context = context.applicationContext
+    private val startup = (this.context as App).startup
 
     // The Android Auto connection provider only exists on phones, so native car builds are checked directly.
     private val isAutomotive = this.context.packageManager.hasSystemFeature(PackageManager.FEATURE_AUTOMOTIVE)
@@ -1135,6 +1137,7 @@ class ExoPlaybackPlayer(
 
     init {
         scope.launch {
+            startup.await()
             snapshotFlow {
                 Triple(
                     EqualizerProfiles.configuration,
@@ -2326,7 +2329,7 @@ class ExoPlaybackPlayer(
             }
         val normalizationGain = resource.normalizationGain()
         val canOffload =
-            player === exo && normalizationProcessors[player] != null &&
+            startup.isReady && player === exo && normalizationProcessors[player] != null &&
                 silenceSupport.keys.none { it !== player && it.audioSessionId == player.audioSessionId } &&
                 (nextPlaylistIndex == C.INDEX_UNSET || nextResource.normalizationGain() <= 1f) &&
                 AudioOffloadEligibility(
@@ -4093,9 +4096,11 @@ class ExoPlaybackPlayer(
                     "candidate_or_retired"
                 },
             )
-            val equalizer = EqualizerProfiles.configuration
-            put("metroEqEnabled", (equalizer.profile != null).toString())
-            put("metroEqPreampDb", equalizer.preampDb.toString())
+            if (startup.isReady) {
+                val equalizer = EqualizerProfiles.configuration
+                put("metroEqEnabled", (equalizer.profile != null).toString())
+                put("metroEqPreampDb", equalizer.preampDb.toString())
+            }
             put("appSessionEffects", "none; MetroEQ and normalization process PCM")
             put("externalSessionEffects", "requires AudioFlinger dump")
         }
