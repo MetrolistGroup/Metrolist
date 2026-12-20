@@ -132,7 +132,7 @@
     <!-- Translators: Imperative action that downloads media for offline playback. -->
     <string name="action_download">Pobierz</string>
     <!-- Translators: Heading for notification in the downloads. -->
-    <string name="download_notification_title">Pobieranie…</string>
+    <string name="download_notification_title">Pobieranie utworów</string>
     <!-- Translators: Label for notification paused in the downloads. -->
     <string name="download_notification_paused">Pobieranie wstrzymane</string>
     <!-- Translators: Confirmation message about downloads completed in the Android app. -->
@@ -167,17 +167,17 @@
     <!-- Translators: Status label for a single song whose download is paused. -->
     <string name="download_paused">Wstrzymano</string>
     <!-- Translators: Imperative action label for pause all in the downloads. -->
-    <string name="download_pause_all">Wstrzymaj</string>
+    <string name="download_pause_all">Wstrzymaj wszystkie</string>
     <!-- Translators: Imperative action label for resume all in the downloads. -->
     <string name="download_resume_all">Wznów wszystkie</string>
     <!-- Translators: Imperative action label for cancel all in the downloads. -->
-    <string name="download_cancel_all">Anuluj</string>
+    <string name="download_cancel_all">Anuluj wszystkie</string>
     <!-- Translators: Confirmation before canceling every download in the queue. Completed downloads are kept. -->
     <string name="download_cancel_all_confirmation">Anulować wszystkie pobierania w kolejce? Już pobrane utwory zostaną zachowane.</string>
     <!-- Translators: Empty-state message shown on the downloads screen when nothing is downloading. -->
     <string name="downloads_empty">Brak aktywnych pobierań</string>
     <!-- Translators: Empty-state guidance shown on the downloads screen when nothing is downloading. -->
-    <string name="downloads_empty_hint">Utwory dostępne w trybie offline pojawią się tutaj podczas pobierania.</string>
+    <string name="downloads_empty_hint">Tutaj zobaczysz postęp pobierania utworów zapisywanych do słuchania offline.</string>
     <!-- Translators: Imperative action label for remove download in the multiple app screens. -->
     <string name="remove_download">Usuń z pobranych</string>
     <!-- Translators: Removes every download from the Downloaded collection after confirmation. -->
@@ -185,7 +185,7 @@
     <!-- Translators: Imperative action label for add to playlist in the multiple app screens. -->
     <string name="add_to_playlist">Dodaj do playlisty</string>
     <!-- Translators: Include the space after the comma if your language uses one between artist names. -->
-    <string name="artist_list_separator">,</string>
+    <string name="artist_list_separator">, </string>
     <!-- Translators: Imperative action label for view artist in the multiple app screens. -->
     <string name="view_artist">Pokaż wykonawcę</string>
     <!-- Translators: Imperative action label that opens the artist list for a song with several artists. -->
@@ -219,7 +219,7 @@
     <!-- Translators: Label for mime type in the song details. -->
     <string name="mime_type">Typ MIME</string>
     <!-- Translators: Label for codecs in the song details. -->
-    <string name="codecs">Kodek</string>
+    <string name="codecs">Kodeki</string>
     <!-- Translators: Label for bitrate in the song details. -->
     <string name="bitrate">Przepływność bitowa (bitrate)</string>
     <!-- Translators: Label for sample rate in the song details. -->
@@ -269,7 +269,7 @@
     <string name="playlist_cover_local_description">Zmień okładkę playlisty na tym urządzeniu bez wprowadzania zmian w YouTube Music.</string>
     <string name="playlist_cover_youtube">Synchronizuj z YouTube Music</string>
     <!-- Translators: Notice explaining that a YouTube Music account must be verified to change a synced playlist cover. -->
-    <string name="edit_playlist_cover_note">Aby zmienić okładkę playlisty, Twoje konto musi być połączone z numerem telefonu i zweryfikowane w YouTube Music</string>
+    <string name="edit_playlist_cover_note">Synchronizacja okładki playlisty z YouTube Music wymaga konta Google zweryfikowanego numerem telefonu.</string>
     <!-- Translators: Notice that the new playlist cover takes a moment to appear after selecting an image. -->
     <string name="edit_playlist_cover_note_wait">Po wybraniu obrazu odczekaj chwilę, aż nowa okładka pojawi się na playliście</string>
     <!-- Translators: Action label for choosing a replacement image from the device library. -->
@@ -292,29 +292,29 @@
     <!-- Noun -->
     <!-- Translators: Pluralized count or status for artist in the listening statistics. %1$d is the artist count. -->
     <plurals name="n_artist">
-        <item quantity="one">%1$d artysta</item>
-        <item quantity="few">%1$d artystów</item>
-        <item quantity="many">%1$d artystów</item>
-        <item quantity="other">%1$d artystów</item>
+        <item quantity="one">%1$d wykonawca</item>
+        <item quantity="few">%1$d wykonawców</item>
+        <item quantity="many">%1$d wykonawców</item>
+        <item quantity="other">%1$d wykonawców</item>
     </plurals>
     <!-- Translators: Pluralized count or status for album in the listening statistics. %1$d is the album count. -->
     <plurals name="n_album">
         <item quantity="one">%1$d album</item>
-        <item quantity="few">%1$d albumów</item>
+        <item quantity="few">%1$d albumy</item>
         <item quantity="many">%1$d albumów</item>
         <item quantity="other">%1$d albumów</item>
     </plurals>
     <!-- Translators: Pluralized count or status for week in the listening statistics. %1$d is the week count. -->
     <plurals name="n_week">
         <item quantity="one">%1$d tydzień</item>
-        <item quantity="few">%1$d tygodni</item>
+        <item quantity="few">%1$d tygodnie</item>
         <item quantity="many">%1$d tygodni</item>
         <item quantity="other">%1$d tygodni</item>
     </plurals>
     <!-- Translators: Pluralized count or status for month in the listening statistics. %1$d is the month count. -->
     <plurals name="n_month">
         <item quantity="one">%1$d miesiąc</item>
-        <item quantity="few">%1$d miesięcy</item>
+        <item quantity="few">%1$d miesiące</item>
         <item quantity="many">%1$d miesięcy</item>
         <item quantity="other">%1$d miesięcy</item>
     </plurals>
@@ -340,7 +340,7 @@
     <!-- Translators: Label for remaining in the sleep timer. %1$s is the formatted time remaining. -->
     <string name="sleep_timer_remaining">Pozostało: %1$s</string>
     <!-- Translators: Imperative action label for cancel in the sleep timer. -->
-    <string name="sleep_timer_cancel">Zatrzymaj</string>
+    <string name="sleep_timer_cancel">Anuluj wyłącznik czasowy</string>
     <string name="sleep_timer_hour">Godzina</string>
     <string name="sleep_timer_minute">Minuta</string>
     <!-- Translators: Sleep timer chip that pauses playback after the last song of the playlist or queue the user started. -->
@@ -443,7 +443,7 @@
     <!-- Translators: Label for written by in the lyrics. %1$s is the songwriter name. -->
     <string name="lyrics_written_by">Autor tekstu: %1$s</string>
     <!-- Translators: Label for auto scroll btn in the lyrics. -->
-    <string name="lyrics_auto_scroll_btn">Synchronizuj ponownie</string>
+    <string name="lyrics_auto_scroll_btn">Automatyczne przewijanie</string>
     <!-- Translators: Option or section label for squiggly in the settings. -->
     <string name="squiggly">Falisty</string>
     <!-- Translators: Imperative action label for logout in the account menu. -->
@@ -501,7 +501,7 @@
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">Automatyczna</string>
     <!-- Translators: Label for quality resolution in the music video playback. %1$s is the vertical video resolution. -->
     <!-- Translators: Label for resolution in the music video playback. -->
-    <string name="music_video_resolution" tools:ignore="MissingTranslation">Jakość wideo</string>
+    <string name="music_video_resolution" tools:ignore="MissingTranslation">Rozdzielczość wideo</string>
     <!-- Translators: Supporting text beneath the resolution option in the music video playback. -->
     <string name="music_video_resolution_desc" tools:ignore="MissingTranslation">Zmienia rozdzielczość tego teledysku</string>
     <!-- Translators: Label for resolution current in the music video playback. -->
@@ -517,7 +517,7 @@
     <!-- Translators: Option or section label for song cache in the settings. -->
     <string name="song_cache">Pamięć podręczna utworów</string>
     <!-- Translators: Option or section label for unlimited in the settings. -->
-    <string name="unlimited">Nieskończony</string>
+    <string name="unlimited">Bez ograniczeń</string>
     <!-- Translators: Imperative action label for clear all downloads in the settings. -->
     <string name="clear_all_downloads">Wyczyść pobrane</string>
     <!-- Translators: Confirmation prompt for clear all downloads dialog in the settings. -->
@@ -706,16 +706,16 @@
     <!-- Translators: Label for credits windows developer in the About screen. -->
     <string name="credits_windows_developer">Programista wersji dla systemu Windows</string>
     <!-- Translators: Label for credits lyrics ui services in the About screen. -->
-    <string name="credits_lyrics_ui_services">Interfejs i usługa tekstów utworów</string>
+    <string name="credits_lyrics_ui_services">Interfejs i usługi tekstów utworów</string>
     <!-- Translators: Label for credits UI designer in the About screen. -->
     <string name="credits_android_designer">Projektant interfejsu</string>
     <!-- Translators: Label for credits wearos designer in the About screen. -->
     <string name="credits_wearos_designer">Projektant wersji dla WearOS</string>
     <!-- Translators: Label for sponsor android development; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Imperative action label for open website in the About screen. -->
-    <string name="open_website">Strona</string>
+    <string name="open_website">Otwórz stronę internetową</string>
     <!-- Translators: Imperative action label for open github profile in the About screen. -->
-    <string name="open_github_profile">GitHub</string>
+    <string name="open_github_profile">Otwórz profil na GitHubie</string>
     <!-- Translators: Label for sponsor developer in the About screen. -->
     <string name="sponsor_developer">Wesprzyj</string>
     <string name="support_prompt_title">Podoba Ci się aplikacja?</string>
@@ -1044,7 +1044,7 @@
     <!-- Translators: Option or section label for player in the Appearance settings. -->
     <string name="appearance_player">Odtwarzacz</string>
     <!-- Translators: Option or section label for player style in the Appearance settings. -->
-    <string name="appearance_player_style">Odtwarzacz</string>
+    <string name="appearance_player_style">Styl odtwarzacza</string>
     <!-- Translators: Supporting text beneath the player style option in the Appearance settings. -->
     <string name="appearance_player_style_description">Odtwarzacz, okładki, tła, suwaki, kolory przycisków</string>
     <!-- Translators: Supporting text beneath the player artwork option in the settings. -->
@@ -1140,7 +1140,7 @@
     <string name="sources">Źródła</string>
     <!-- Translators: Supporting text beneath the upstream providers option in the lyrics. -->
     <!-- Translators: Supporting text beneath the provider better lyrics option in the lyrics. -->
-    <string name="lyrics_provider_better_lyrics_description">Synchronizacja słów TTML z rolami wykonawców, chórkami i romanizacjami, jeśli są dostępne</string>
+    <string name="lyrics_provider_better_lyrics_description">Teksty TTML synchronizowane co do słowa, z podziałem na wykonawców, chórkami i transliteracją, gdy są dostępne</string>
     <string name="lyrics_provider_limusic_description">Teksty od społeczności zsynchronizowane z konkretnym filmem na YouTube</string>
     <!-- Translators: Supporting text beneath the provider unison option in the lyrics. -->
     <string name="lyrics_provider_unison_description">Źródło społecznościowe dopasowujące teksty według identyfikatora YouTube lub metadanych. Obsługuje teksty synchronizowane co do słowa, synchronizowane wierszami oraz zwykły tekst.</string>
@@ -1151,9 +1151,9 @@
     <!-- Translators: Supporting text beneath the provider KuGou option in the lyrics. -->
     <string name="lyrics_provider_kugou_description">Format LRC synchronizowany wierszami z dopasowywaniem czasu trwania, szczególnie przydatny w przypadku muzyki chińskiej i azjatyckiej</string>
     <!-- Translators: Supporting text beneath the provider Paxsenix option in the lyrics. -->
-    <string name="lyrics_provider_paxsenix_description">Paxsenix przeszukuje Apple Music i pobiera teksty synchronizowane co do słowa, chórki oraz romanizacje</string>
+    <string name="lyrics_provider_paxsenix_description">Paxsenix przeszukuje Apple Music i pobiera teksty synchronizowane co do słowa, chórki oraz transliteracje</string>
     <!-- Translators: Supporting text beneath the provider Lyprio option in the lyrics. -->
-    <string name="lyrics_provider_lyrics_plus_description">Wieloplatformowe źródło z synchronizacją co do słowa lub wersu, rolami wykonawców, chórkami i romanizacjami</string>
+    <string name="lyrics_provider_lyrics_plus_description">Źródło korzystające z kilku usług, z synchronizacją co do słowa lub wersu, podziałem na wykonawców, chórkami i transliteracją</string>
     <!-- Translators: Supporting text beneath the provider unknown option in the lyrics. -->
     <string name="lyrics_provider_unknown_description">Dodatkowe źródło tekstów</string>
     <!-- Translators: Label for text position left in the lyrics. -->
@@ -1188,7 +1188,7 @@
     <!-- Translators: Imperative action label for show on player in the lyrics. -->
     <string name="lyrics_show_on_player">Aktualna linia tekstu</string>
     <!-- Translators: Supporting text beneath the show on player option in the lyrics. -->
-    <string name="lyrics_show_on_player_desc">Wyświetla aktualną linię tekstu pod okładką utworu</string>
+    <string name="lyrics_show_on_player_desc">Wyświetla aktualny wers tekstu w odtwarzaczu</string>
     <!-- Translators: Switch label in the lyrics settings that places the active lyric line above the album art in the player. -->
     <string name="lyrics_active_line_above_artwork">Tekst nad okładką</string>
     <!-- Translators: Supporting text beneath the lyrics above artwork option in the lyrics settings. -->
@@ -1326,7 +1326,7 @@
     <string name="voice_search_setting_desc">Użyj przycisku mikrofonu, aby wyszukiwać głosem. Przytrzymaj element nawigacyjny Szukaj, aby rozpoznać odtwarzaną w pobliżu muzykę.</string>
     <!-- Settings: Backup & Restore -->
     <!-- Translators: Heading for restore in the Backup & Restore. -->
-    <string name="backup_restore_title">Kopia zapasowa i przywracanie</string>
+    <string name="backup_restore_title">Kopia zapasowa i import</string>
     <!-- Translators: Imperative action label for csv playlist; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Supporting text beneath the csv playlist option; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Imperative action label for YouTube playlist; retained for translation compatibility but not currently referenced by app code. -->
@@ -1421,13 +1421,13 @@
     <!-- Translators: Title of the Backup & Restore option that imports a backup made by a different YouTube Music app. -->
     <string name="foreign_import_title">Importuj z innej aplikacji</string>
     <!-- Translators: Supporting text beneath the import-from-another-app option in the Backup & Restore. App names are product names. -->
-    <string name="foreign_import_desc">Zaimportuj polubienia, playlisty i historię odtwarzania z kopii zapasowej InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic lub Prism. Aplikacja zachowa Twoją obecną bibliotekę.</string>
+    <string name="foreign_import_desc">Dołącz polubienia, playlisty i historię odtwarzania z aplikacji ArchiveTune, VIVI Music, InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic, Prism i innych zgodnych aplikacji. Importuj historię odtwarzania z BitChord i zgodnych kopii zapasowych w formacie Replay JSON.</string>
     <string name="legacy_recovery_export_title">Eksportuj starą bibliotekę</string>
     <string name="legacy_recovery_export_desc">Zapisuje bibliotekę z wersji 13, której nie udało się przenieść, jako plik kopii zapasowej. Przywróć ten plik, aby ponownie spróbować migracji.</string>
     <string name="legacy_recovery_export_success">Wyeksportowano starą bibliotekę</string>
     <string name="legacy_recovery_export_failed">Nie udało się wyeksportować starej biblioteki</string>
     <!-- Translators: Result message after importing another app's backup. %1$d songs, %2$d newly liked songs, %3$d playlists, %4$d history plays. -->
-    <string name="foreign_import_success">Zaimportowano %1$d utworów, %2$d polubień, %3$d playlist i %4$d odtworzeń</string>
+    <string name="foreign_import_success">Zaimportowane utwory: %1$d, polubienia: %2$d, playlisty: %3$d, odtworzenia: %4$d</string>
     <!-- Translators: Error shown when the selected file is not a backup from a supported music app. -->
     <string name="foreign_import_unsupported">Ten plik nie jest kopią zapasową z obsługiwanej aplikacji muzycznej</string>
     <!-- Translators: Error shown when importing another app's backup fails. %1$s is the technical error message. -->
@@ -1435,7 +1435,7 @@
     <!-- Translators: Generic error shown when importing another app's backup fails. -->
     <string name="foreign_import_error_generic">Nie udało się zaimportować kopii zapasowej</string>
     <!-- Translators: Heading for sensitive in the Backup & Restore. -->
-    <string name="backup_sensitive_title">Wrażliwa kopia zapasowa</string>
+    <string name="backup_sensitive_title">Kopia zapasowa zawiera poufne dane</string>
     <!-- Translators: Dialog or notice body text for sensitive in the Backup & Restore. -->
     <string name="backup_sensitive_message">Kopie zapasowe zawierają Twoje klucze API, dane logowania do kont, pliki cookie uwierzytelniania, tokeny sesji i inne poufne informacje. Każdy, kto ma ten plik, może uzyskać dostęp do Twoich kont. Przechowuj go w bezpiecznym miejscu i nigdy go nie udostępniaj.</string>
     <!-- Translators: Progress or status message for in progress in the Backup & Restore. -->
@@ -1484,7 +1484,7 @@
     <!-- Translators: Heading for friends in the Last.fm settings. -->
     <!-- Translators: Supporting text beneath the friends option in the Last.fm settings. -->
     <!-- Translators: Imperative action label for connect token in the ListenBrainz settings. -->
-    <string name="listenbrainz_connect_token">Połącz tokenem użytkownika ListenBrainz</string>
+    <string name="listenbrainz_connect_token">Połącz za pomocą tokena użytkownika ListenBrainz</string>
     <!-- Translators: Supporting text beneath the ListenBrainz enable option in the ListenBrainz settings. -->
     <string name="listenbrainz_enable_description">Przesyła odtworzone utwory do ListenBrainz</string>
     <!-- Translators: Supporting text beneath the now playing option in the ListenBrainz settings. -->
@@ -1569,7 +1569,7 @@
     <!-- Translators: Message explaining database incompatible in the Backup & Restore. %1$d is the backup database version; %2$d is the newest supported database version. -->
     <string name="restore_database_incompatible">Ta kopia zapasowa korzysta z bazy danych w wersji %1$d, ale aplikacja obsługuje maksymalnie wersję %2$d. Zaktualizuj Metrolist i spróbuj ponownie.</string>
     <!-- Translators: Error message about failed detail in the Backup & Restore. %1$s is the restore stage; %2$s is the failure reason. -->
-    <string name="restore_failed_detail">Nie udało się przywrócić kopii zapasowej podczas: %1$s.\n\nPrzyczyna: %2$s</string>
+    <string name="restore_failed_detail">Nie udało się przywrócić kopii zapasowej na etapie „%1$s”.\n\nPrzyczyna: %2$s</string>
     <!-- Translators: Error message about unknown in the Backup & Restore. -->
     <string name="restore_error_unknown">Brak dodatkowych informacji.</string>
     <!-- Translators: Label for stage reading backup in the Backup & Restore. -->
@@ -1587,11 +1587,11 @@
     <!-- Translators: Label for stage verifying database in the Backup & Restore. -->
     <string name="restore_stage_verifying_database">Otwieranie przywróconej bazy danych</string>
     <!-- Translators: Label for stage applying settings in the Backup & Restore. -->
-    <string name="restore_stage_applying_settings">Aplikowanie przywróconych ustawień</string>
+    <string name="restore_stage_applying_settings">Stosowanie przywróconych ustawień</string>
     <!-- Translators: Label for stage restarting app in the Backup & Restore. -->
     <string name="restore_stage_restarting_app">Uruchamianie aplikacji ponownie</string>
     <!-- Translators: Supporting text beneath the playlists option in the Android home-screen widget. -->
-    <string name="widget_playlists_description">Skróty do playlist z kontrolą miniodtwarzacza</string>
+    <string name="widget_playlists_description">Skróty do playlist z przyciskami miniodtwarzacza</string>
     <!-- Translators: Imperative action label for choose something below in the Android home-screen widget. -->
     <string name="choose_something_below">Wybierz pozycję poniżej</string>
     <!-- Settings: Content Filters -->
@@ -1627,7 +1627,7 @@
     <string name="skip_soundproof_artists">Pomijaj muzykę AI za pomocą SoundProof</string>
     <string name="skip_soundproof_artists_desc">Codziennie pobiera listę SoundProof z GitHuba. Aplikacja Metrolist sprawdza nazwy wykonawców na tym urządzeniu i może pominąć wykonawców o takiej samej nazwie. Dane: NuclearBlox (ODbL 1.0) oraz Soul0verAI autorstwa xoundbyte (CC BY 4.0).</string>
     <!-- Translators: Imperative action label for block AI slop artists in the settings. -->
-    <string name="block_ai_slop_artists">Zablokuj znanych wykonawców korzystających z AI</string>
+    <string name="block_ai_slop_artists">Ukryj muzykę wygenerowaną przez AI</string>
     <!-- Translators: Supporting text beneath the block AI slop artists option in the settings. -->
     <string name="block_ai_slop_artists_desc">Sprawdza w YouTube Music widoczne utwory i ukrywa te oznaczone jako wygenerowane przez AI. Ukrywa też wykonawców z listy Override92/AiSList. Lista na licencji CC BY-NC 4.0 aktualizuje się codziennie i działa offline.</string>
     <!-- Settings: Listen Together -->
@@ -1707,7 +1707,7 @@
     <!-- Translators: Option or section label for themed in the settings. -->
     <string name="themed">Zgodnie z motywem</string>
     <!-- Translators: Option or section label for slider style in the settings. -->
-    <string name="slider_style">Style paska postępu</string>
+    <string name="slider_style">Styl paska postępu</string>
     <!-- Translators: Slider style using the stock Material 3 component. -->
     <string name="slider_standard">Standardowy</string>
     <!-- Translators: Slider style using the stock Material 3 component that also shades the part of the song already buffered. -->
@@ -1727,7 +1727,7 @@
     <!-- Translators: Label for equalizer in the player menu. -->
     <string name="equalizer">Korektor</string>
     <!-- Translators: Label for adjust audio equalizer in the player menu. -->
-    <string name="adjust_audio_equalizer">Dostosuj equalizer</string>
+    <string name="adjust_audio_equalizer">Dostosuj korektor dźwięku</string>
     <!-- Translators: Empty-state message for equalizer not found in the player menu. -->
     <!-- Translators: Subtitle of the equalizer dialog. %1$d is the number of saved equalizer profiles. -->
     <plurals name="equalizer_profile_count">
@@ -1737,7 +1737,7 @@
         <item quantity="other">%1$d profilów</item>
     </plurals>
     <!-- Translators: Equalizer dialog option that turns equalization off. -->
-    <string name="eq_disabled">Wyłącz</string>
+    <string name="eq_disabled">Wyłączony</string>
     <!-- Translators: Empty-state message in the equalizer dialog when no profiles are saved. -->
     <string name="no_profiles">Brak profili korektora</string>
     <!-- Translators: Button in the equalizer dialog that opens the profile import options. -->
@@ -1746,7 +1746,7 @@
     <!-- Translators: Button in the equalizer dialog that opens Android's built-in equalizer. -->
     <string name="system_equalizer">Korektor systemowy</string>
     <!-- Translators: Import option that searches the AutoEQ headphone database. AutoEQ is a project name. -->
-    <string name="eq_wizard">Baza profili AutoEQ</string>
+    <string name="eq_wizard">Kreator AutoEQ</string>
     <!-- Translators: Import option that loads an equalizer profile from a text file. -->
     <string name="import_from_file">Importuj z pliku</string>
     <!-- Translators: Empty search result in the AutoEQ headphone search. -->
@@ -1760,7 +1760,7 @@
     <!-- Translators: Label for current playing in the playback queue. -->
     <string name="queue_current_playing">Obecnie odtwarzany utwór</string>
     <!-- Translators: Label for current paused in the playback queue. -->
-    <string name="queue_current_paused">Obecnie zatrzymany utwór</string>
+    <string name="queue_current_paused">Bieżący utwór, odtwarzanie wstrzymane</string>
     <!-- Translators: Lyrics-provider timing type for lyrics without playback-synchronized timestamps. -->
     <string name="lyrics_timing_unsynced">Niezsynchronizowany</string>
     <!-- Translators: Lyrics-provider timing type for timestamps synchronized to each line. -->
@@ -1768,7 +1768,7 @@
     <!-- Translators: Lyrics-provider timing type for timestamps synchronized to each word. -->
     <string name="lyrics_timing_word_synced">Sylaby</string>
     <!-- Translators: Progress or status message for providers loading in the lyrics. -->
-    <string name="lyrics_providers_loading">Wyszukiwanie dostawców tekstów…</string>
+    <string name="lyrics_providers_loading">Wyszukiwanie tekstu u dostawców…</string>
     <!-- Translators: Imperative action label for use rounded rect play button in the settings. -->
     <string name="use_rounded_rect_play_button">Zaokrąglony prostokąt jako przycisk odtwarzania</string>
     <string name="monochrome_player_controls">Monochromatyczne elementy sterujące odtwarzacza</string>
@@ -1811,7 +1811,7 @@
     <!-- Translators: Option or section label for changelogs in the update settings. -->
     <string name="updates_changelogs">Listy zmian</string>
     <!-- Translators: Option or section label for last check in the update settings. -->
-    <string name="updates_last_check">Ostatnie sprawdzenie aktualizacji</string>
+    <string name="updates_last_check">Ostatnie udane sprawdzenie dostępności aktualizacji</string>
     <!-- Translators: Heading for pending in the update settings. -->
     <string name="updates_pending_title">Oczekująca aktualizacja</string>
     <string name="updates_installing_title">Instalowanie aktualizacji</string>
@@ -1987,13 +1987,13 @@
     <string name="ai_model_same_as_translation">Tak jak model tłumaczenia</string>
     <string name="ai_model_search">Szukaj modeli</string>
     <string name="ai_model_custom_id">Użyj niestandardowego ID modelu</string>
-    <string name="ai_model_price">%1$s wej. / %2$s wyj. na 1M tokenów</string>
+    <string name="ai_model_price">%1$s wej. / %2$s wyj. za 1 mln tokenów</string>
     <string name="ai_model_free">Darmowy</string>
     <string name="ai_model_speed">~%1$s tokenów/s</string>
     <string name="ai_model_load_failed">Nie udało się wczytać modeli</string>
     <string name="ai_model_api_key_needed">Dodaj klucz API, aby wczytać listę modeli</string>
     <string name="ai_model_none_found">Brak modeli pasujących do wyszukiwania</string>
-    <string name="ai_provider_default">Domyślny dostawca</string>
+    <string name="ai_provider_default">Domyślne ustawienie dostawcy</string>
     <!-- Translators: Option or section label for provider compatible in the AI lyrics translation settings. %1$s is the provider name. -->
     <string name="ai_provider_compatible">Zgodne z %1$s</string>
     <!-- Translators: Option or section label for provider keyless in the AI lyrics translation settings. %1$s is the provider name. -->
@@ -2165,7 +2165,7 @@
     <string name="delete_playlist_question">Usunąć playlistę?</string>
     <!-- Translators: Dialog or notice body text for delete playlist YouTube; retained for translation compatibility but not currently referenced by app code. %1$s is the playlist name. -->
     <!-- Translators: Imperative action label for delete selected count in the listening history. %1$d is the selected-item count. -->
-    <string name="delete_selected_count">Usuń %1$d</string>
+    <string name="delete_selected_count">Usuń (%1$d)</string>
     <!-- Translators: Label for deselect all in the listening history and Home and browse screens. -->
     <string name="deselect_all">Odznacz wszystko</string>
     <!-- Translators: Label for devices in the Device Connect. -->
@@ -2218,7 +2218,7 @@
     <string name="export_collection">Eksportuj %1$s</string>
     <!-- Translators: Label for export format csv in the collection export dialog. -->
     <!-- Translators: Supporting text beneath the export format csv option in the collection export dialog. -->
-    <string name="export_format_csv_description">Lista utworów do eksportu w arkuszu kalkulacyjnym</string>
+    <string name="export_format_csv_description">Lista utworów do arkuszy kalkulacyjnych</string>
     <!-- Translators: Label for export format m3u in the collection export dialog. -->
     <!-- Translators: Supporting text beneath the export format m3u option in the collection export dialog. -->
     <string name="export_format_m3u_description">Plik playlisty z linkami do YouTube Music</string>
@@ -2247,7 +2247,7 @@
     <!-- Translators: Dialog or notice body text for deleting in the listening history. -->
     <string name="history_deleting_message">Trwa usuwanie elementu z historii…</string>
     <!-- Translators: Heading for deleting in the listening history. -->
-    <string name="history_deleting_title">Usunięcie elementu z historii</string>
+    <string name="history_deleting_title">Usuwanie elementu z historii</string>
     <!-- Translators: Heading for edit metadata; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Empty-state message for empty in the listening history. -->
     <string name="history_empty">Brak historii odtwarzania</string>
@@ -2285,7 +2285,7 @@
     <!-- Translators: Option or section label for French; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Option or section label for German; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Option or section label for Hindi in the app language settings. -->
-    <string name="language_hindi">Hinduski</string>
+    <string name="language_hindi">Hindi</string>
     <!-- Translators: Option or section label for Italian; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Option or section label for Japanese in the app language settings. -->
     <string name="language_japanese">Japoński</string>
@@ -2358,7 +2358,7 @@
     <!-- Translators: Label for log kicked from room in the Listen Together. -->
     <string name="listen_together_log_kicked_from_room">Wyrzucono z pokoju</string>
     <!-- Translators: Label for log reconnected to room in the Listen Together. -->
-    <string name="listen_together_log_reconnected_to_room">Połączono ponownie do pokoju</string>
+    <string name="listen_together_log_reconnected_to_room">Ponownie połączono z pokojem</string>
     <!-- Translators: Label for log rejected blocked join; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for log room created in the Listen Together. -->
     <string name="listen_together_log_room_created">Utworzono pokój</string>
@@ -2546,7 +2546,7 @@
     <!-- Translators: Confirmation message about remove from saved episodes in the podcast screen and media item menu. -->
     <string name="remove_from_saved_episodes">Usuń z zapisanych odcinków</string>
     <!-- Translators: Imperative action label for remove from speed dial in the search. -->
-    <string name="remove_from_speed_dial">Usuń z szybkiego dostępu</string>
+    <string name="remove_from_speed_dial">Usuń z szybkiego wybierania</string>
     <!-- Translators: Supporting text beneath the remove recent search option in the Home and browse screens. %1$s is the search query. -->
     <string name="remove_recent_search_description">Usunąć %1$s z ostatnich wyszukiwań?</string>
     <!-- Translators: Supporting text beneath the remove recent search item option in the Home and browse screens. %1$s is the search query. -->
@@ -2564,7 +2564,7 @@
     <!-- Translators: Imperative action label for rename playlist in the Library. -->
     <string name="rename_playlist">Zmień nazwę playlisty</string>
     <!-- Translators: Supporting text beneath the rename playlist option in the media item menus. -->
-    <string name="rename_playlist_description">Edytuj playlistę</string>
+    <string name="rename_playlist_description">Zmienia nazwę, okładkę i opis playlisty</string>
     <!-- Translators: Imperative action label for replace in the Listen Together. -->
     <string name="replace">Zastąp</string>
     <!-- Translators: Label for required in the multiple app screens. -->
@@ -2584,7 +2584,7 @@
     <string name="search_songs">Wyszukaj utwory</string>
     <string name="search_episodes">Wyszukaj odcinki</string>
     <!-- Translators: Imperative action label for songs artists podcasts in the search. -->
-    <string name="search_songs_artists_podcasts">Wyszukaj…</string>
+    <string name="search_songs_artists_podcasts">Szukaj utworów, wykonawców i podcastów</string>
     <!-- Translators: Label for see all in the artist screen and Home screen. -->
     <string name="see_all">Pokaż wszystko</string>
     <!-- Translators: Imperative action label for select all in the multiple app screens. -->
@@ -2676,7 +2676,7 @@
     <!-- Translators: Label for overview in the listening statistics. -->
     <string name="statistics_overview">Przegląd</string>
     <!-- Translators: Message explaining period summary in the listening statistics. %1$s is the selected period; %2$s is the localized play count; %3$s is the listening duration. -->
-    <string name="statistics_period_summary">%1$s: %2$s, %3$s odsłuchania.</string>
+    <string name="statistics_period_summary">%1$s: %2$s, czas słuchania: %3$s.</string>
     <!-- Translators: Statistics summary for a period where no play recorded its duration. %1$s is the selected period; %2$s is the localized play count. -->
     <string name="statistics_period_summary_no_time">%1$s: %2$s.</string>
     <!-- Translators: Statistics summary. %1$s is a localized play count; %2$s is a listening duration. Keep the separator. -->
@@ -2702,7 +2702,7 @@
     <!-- Translators: Dialog or notice body text for remove selected in the downloaded and cached songs. -->
     <string name="stored_remove_selected_message">Zaznaczone pliki audio zostaną usunięte.</string>
     <!-- Translators: Imperative action label for search songs in the downloaded and cached songs. -->
-    <string name="stored_search_songs">Szukaj w pobranych utworach</string>
+    <string name="stored_search_songs">Szukaj w zapisanych utworach</string>
     <!-- Translators: Label for sort last used in the downloaded and cached songs. -->
     <string name="stored_sort_last_used">Ostatnio używane</string>
     <!-- Translators: Generic subscriber-count label outside an artist header. -->
@@ -2733,7 +2733,7 @@
     <!-- Translators: Option or section label for mode light in the Appearance settings. -->
     <string name="theme_mode_light">Jasny</string>
     <!-- Translators: Message explaining tv sign in warning in the sign-in flow. -->
-    <string name="tv_sign_in_warning">Logowanie do konta Google za pomocą pilota może być trudne. Jeśli nawigacja za pomocą przycisków kierunkowych nie dosięga danego pola, podłącz klawiaturę lub mysz.</string>
+    <string name="tv_sign_in_warning">Logowanie do konta Google za pomocą pilota może być trudne. Jeśli przyciskami kierunkowymi nie można wybrać danego pola, podłącz klawiaturę lub mysz.</string>
     <!-- Translators: Error message about unable to load podcast in the podcast screen. -->
     <string name="unable_to_load_podcast">Nie udało się wczytać podcastu</string>
     <!-- Translators: Error message about unable to update podcast in the podcast screen. -->
@@ -2793,7 +2793,7 @@
     <!-- Translators: Label for the listening period that covers the whole listening history in the My top playlist. -->
     <string name="top_period_all_time">Cały okres</string>
     <!-- Translators: Label for the listening period of the last 24 hours in the My top playlist. -->
-    <string name="top_period_past_24_hours">Ostatnie 24 godziny</string>
+    <string name="top_period_past_24_hours">Ostatnie 24 godziny</string>
     <!-- Translators: Label for the listening period of the last week in the My top playlist. -->
     <string name="top_period_past_week">Ostatni tydzień</string>
     <!-- Translators: Label for the listening period of the last month in the My top playlist. -->
@@ -2882,10 +2882,10 @@
     </plurals>
     <!-- Translators: Pluralized count or status for suggest tracks to host in the Listen Together. %1$d is the track count. -->
     <plurals name="listen_together_suggest_tracks_to_host">
-        <item quantity="one">Zaproponuj %1$d utwór hostowi. Tylko gospodarz może zastąpić kolejkę pokoju.</item>
-        <item quantity="few">Zaproponuj %1$d utwory hostowi. Tylko gospodarz może zastąpić kolejkę pokoju.</item>
-        <item quantity="many">Zaproponuj %1$d utworów hostowi. Tylko gospodarz może zastąpić kolejkę pokoju.</item>
-        <item quantity="other">Zaproponuj %1$d utworów hostowi. Tylko gospodarz może zastąpić kolejkę pokoju.</item>
+        <item quantity="one">Zaproponuj hostowi %1$d utwór. Tylko host może zastąpić kolejkę pokoju.</item>
+        <item quantity="few">Zaproponuj hostowi %1$d utwory. Tylko host może zastąpić kolejkę pokoju.</item>
+        <item quantity="many">Zaproponuj hostowi %1$d utworów. Tylko host może zastąpić kolejkę pokoju.</item>
+        <item quantity="other">Zaproponuj hostowi %1$d utworów. Tylko host może zastąpić kolejkę pokoju.</item>
     </plurals>
     <!-- Translators: Pluralized count or status for minutes in the Android app. %1$d is the minute count. -->
     <plurals name="minutes">
@@ -2952,10 +2952,10 @@
     </plurals>
     <!-- Translators: Pluralized count or status for remove selected in the downloaded and cached songs. %1$d is the selected-item count. -->
     <plurals name="stored_remove_selected_title">
-        <item quantity="one">Usuń %1$d utwór z tego urządzenia?</item>
-        <item quantity="few">Usuń %1$d utwory z tego urządzenia?</item>
-        <item quantity="many">Usuń %1$d utworów z tego urządzenia?</item>
-        <item quantity="other">Usuń %1$d utworów z tego urządzenia?</item>
+        <item quantity="one">Usunąć %1$d utwór z tego urządzenia?</item>
+        <item quantity="few">Usunąć %1$d utwory z tego urządzenia?</item>
+        <item quantity="many">Usunąć %1$d utworów z tego urządzenia?</item>
+        <item quantity="other">Usunąć %1$d utworów z tego urządzenia?</item>
     </plurals>
     <!-- Translators: Option or section label for fonts in the settings. -->
     <string name="fonts">Czcionki</string>
@@ -3050,7 +3050,7 @@
     <!-- Translators: Player setting for the original Metrolist shuffle behavior. -->
     <string name="legacy_shuffle">Klasyczne losowanie</string>
     <!-- Translators: Turning this setting off shuffles only upcoming songs. -->
-    <string name="legacy_shuffle_desc">Losuje wszystkie utwory, w tym już odtworzone, ustawiając bieżący utwór na początku. Wyłącz, aby korzystać z nowego algorytmu, który zachowuje odtworzone utwory na swoich miejscach i losuje tylko nadchodzące.</string>
+    <string name="legacy_shuffle_desc">Klasyczne losowanie umieszcza bieżący utwór na początku i miesza także już odtworzone pozycje. Wyłącz tę opcję, aby losować wyłącznie nadchodzące utwory. Pozycje oznaczone jako automiks lub rekomendacje zachowują swoją kolejność w obu trybach.</string>
     <!-- Translators: Heading for persistent shuffle in the settings. -->
     <string name="persistent_shuffle_title">Trwałe losowanie</string>
     <!-- Translators: Supporting text beneath the persistent shuffle option in the settings. -->
@@ -3078,7 +3078,7 @@
     <string name="clear_image_cache_dialog">Usunąć wszystkie obrazy z pamięci podręcznej?</string>
     <!-- Translators: Confirmation prompt for clear animated cover cache dialog in the settings. -->
     <!-- Translators: Confirmation prompt for clear music video cache dialog in the settings. -->
-    <string name="clear_music_video_cache_dialog" tools:ignore="MissingTranslation">Wyczyścić wszystkie zapisane rozdzielczości teledysków z pamięci podręcznej?</string>
+    <string name="clear_music_video_cache_dialog" tools:ignore="MissingTranslation">Usunąć z pamięci podręcznej wszystkie dopasowania teledysków do utworów?</string>
     <!-- Translators: Generic imperative action that turns a feature off. -->
     <string name="disable">Wyłącz</string>
     <!-- Translators: Label for current version; retained for translation compatibility but not currently referenced by app code. -->
@@ -3154,7 +3154,7 @@
     <string name="lyrics_offset">Przesunięcie tekstu</string>
     <!-- Settings home items -->
     <!-- Translators: Option or section label for lyrics translation in the settings. -->
-    <string name="settings_ai_lyrics_translation">Tłumaczenie tekstów AI</string>
+    <string name="settings_ai_lyrics_translation">Tłumaczenie tekstów utworów przez AI</string>
     <!-- Updater -->
     <!-- Translators: Heading for available in the app updates. -->
     <string name="update_available_title">Dostępna aktualizacja</string>
@@ -3206,10 +3206,10 @@
     <!-- Translators: Heading for size warning in the download and cache management. -->
     <string name="cache_size_warning_title">Zmniejszyć limit pamięci podręcznej?</string>
     <!-- Translators: Confirmation prompt for size warning in the download and cache management. %1$s is the current cache use; %2$s is the cached media type. -->
-    <string name="cache_size_warning_message">Nowy limit pamięci podręcznej jest mniejszy niż bieżące użycie (%1$s). Aplikacja może usunąć część plików z sekcji %2$s, aby dopasować się do nowego limitu. Kontynuować?</string>
+    <string name="cache_size_warning_message">Nowy limit pamięci podręcznej jest niższy niż jej bieżące użycie (%1$s). Aplikacja może usunąć część plików z sekcji %2$s, aby zmieścić się w nowym limicie. Kontynuować?</string>
     <!-- Lyrics Animation Styles -->
     <!-- Translators: Label for animation style in the lyrics. -->
-    <string name="lyrics_animation_style">Styl animacji słowo-po-słowie</string>
+    <string name="lyrics_animation_style">Styl animacji poszczególnych słów</string>
     <!-- Translators: Option or section label for none in the settings. -->
     <string name="none">Brak</string>
     <!-- Translators: Label for style in the Apple Music playlist import. -->
@@ -3330,7 +3330,7 @@
     <!-- Translators: Label for sync volume in the Listen Together. -->
     <string name="listen_together_sync_volume">Synchronizuj głośność hosta</string>
     <!-- Translators: Supporting text beneath the sync volume option in the Listen Together. -->
-    <string name="listen_together_sync_volume_desc">Goście podążają za poziomem głośności hosta</string>
+    <string name="listen_together_sync_volume_desc">Głośność u gości zmienia się wraz z głośnością u hosta</string>
     <!-- Translators: Message explaining not configured in the Listen Together. -->
     <string name="listen_together_not_configured">Funkcja Słuchaj razem nie jest skonfigurowana. Ustaw adres URL serwera w sekcji Ustawienia → Integracje → Słuchaj razem.</string>
     <!-- Translators: Label for room created in the Listen Together. %1$s is the room code. -->
@@ -3383,7 +3383,7 @@
     <!-- Translators: Option or section label for target language in the AI lyrics translation settings. -->
     <string name="ai_target_language">Język docelowy</string>
     <!-- Translators: Option or section label for DeepL formality in the AI lyrics translation settings. -->
-    <string name="ai_deepl_formality">Formalność</string>
+    <string name="ai_deepl_formality">Stopień formalności</string>
     <!-- Translators: DeepL formality option that lets the provider choose its default tone. -->
     <string name="ai_deepl_formality_default">Domyślny</string>
     <!-- Translators: Option or section label for DeepL formality more in the AI lyrics translation settings. -->
@@ -3430,7 +3430,7 @@
     <!-- Translators: Label for advanced mode in the Discord integration. -->
     <string name="discord_advanced_mode">Tryb zaawansowany</string>
     <!-- Translators: Label for speed dial in the Home and browse screens. -->
-    <string name="speed_dial">Szybki wybór</string>
+    <string name="speed_dial">Szybkie wybieranie</string>
     <!-- Translators: Imperative action label for pin to speed dial in the multiple app screens. -->
     <string name="pin_to_speed_dial">Przypnij do szybkiego wybierania</string>
     <!-- Translators: Imperative action label for unpin from speed dial in the multiple app screens. -->
@@ -3638,7 +3638,7 @@
     <!-- Translators: Supporting text beneath the picker option in the Spotify playlist import. -->
     <string name="spotify_import_picker_description">Wybierz jedną playlistę, aby dodać ją do istniejącego miejsca docelowego, lub kilka, aby utworzyć je osobno.</string>
     <!-- Translators: Label for selected count in the Spotify playlist import. %1$d is the selected-item count. -->
-    <string name="spotify_import_selected_count">%1$d wybrane</string>
+    <string name="spotify_import_selected_count">Wybrano: %1$d</string>
     <!-- Translators: Field or option label for playlist in the Spotify playlist import. -->
     <string name="spotify_import_playlist_label">Playlista Spotify</string>
     <!-- Translators: Label for review in the Spotify playlist import. %1$d is the selected playlist count. -->
@@ -3681,13 +3681,13 @@
         <item quantity="other">Pominięto %1$d playlist Spotify, które nie zawierały żadnych utworów do importu.</item>
     </plurals>
     <!-- Translators: Message explaining imported all in the Spotify playlist import. %1$d is the imported playlist count; %2$d is the imported song count. -->
-    <string name="spotify_import_imported_all">Zaimportowano %1$d playlist Spotify zawierających %2$d utworów.</string>
+    <string name="spotify_import_imported_all">Import ze Spotify zakończony. Liczba playlist: %1$d. Liczba utworów: %2$d.</string>
     <!-- Translators: Message explaining imported partial in the Spotify playlist import. %1$d is the imported playlist count; %2$d is the total playlist count; %3$d is the imported song count; %4$d is the failed playlist count. -->
-    <string name="spotify_import_imported_partial">Zaimportowano %1$d z %2$d playlist (%3$d utworów). Nie powiodło się: %4$d.</string>
+    <string name="spotify_import_imported_partial">Zaimportowane playlisty: %1$d z %2$d. Liczba utworów: %3$d. Nieudane importy: %4$d.</string>
     <!-- Translators: Message explaining imported none in the Spotify playlist import. -->
     <string name="spotify_import_imported_none">Nie udało się zaimportować żadnej z wybranych playlist ze Spotify.</string>
     <!-- Translators: Message explaining canceled in the Spotify playlist import. %1$d is the processed playlist count; %2$d is the total playlist count. -->
-    <string name="spotify_import_canceled">Anulowano import Spotify po %1$d z %2$d playlist.</string>
+    <string name="spotify_import_canceled">Anulowano import ze Spotify. Przetworzone playlisty: %1$d z %2$d.</string>
     <!-- Translators: Message explaining all already in destination in the Spotify playlist import. -->
     <string name="spotify_import_all_already_in_destination">Wszystkie dopasowane utwory są już na docelowej playliście.</string>
     <!-- Translators: Message explaining imported songs in the Spotify playlist import. %1$d is the song count. -->
@@ -3725,7 +3725,7 @@
     <!-- Translators: Supporting text beneath the disable wayland fix option in the settings. -->
     <string name="settings_disable_wayland_fix_description">Wyłącza automatyczne wykrywanie skalowania w sesjach Wayland. Wymaga ponownego uruchomienia.</string>
     <!-- Translators: Option or section label for crop album art in the settings. -->
-    <string name="settings_crop_album_art">Przytnij okładkę utworu</string>
+    <string name="settings_crop_album_art">Przytnij okładkę albumu</string>
     <!-- Translators: Supporting text beneath the crop album art option in the settings. -->
     <string name="settings_crop_album_art_description">Przycina okładkę albumu, aby dopasować ją do interfejsu odtwarzacza</string>
     <!-- Translators: Option or section label for default in the settings. -->
@@ -3748,7 +3748,7 @@
     <!-- Translators: Option or section label for artist source custom in the settings. -->
     <string name="settings_artist_source_custom">Własne</string>
     <!-- Translators: Option or section label for seconds value in the settings. %1$d is the second count. -->
-    <string name="settings_seconds_value">%1$d sekund</string>
+    <string name="settings_seconds_value">%1$d s</string>
     <!-- Translators: Option or section label for speed locked listen together in the settings. -->
     <string name="settings_playback_speed_locked_listen_together">Prędkość odtwarzania jest stała podczas korzystania z funkcji Słuchaj razem</string>
     <!-- Translators: Option or section label for diagnostic logging in the settings. -->
@@ -3769,8 +3769,10 @@
     <string name="settings_home_sections">Sekcje strony głównej</string>
     <!-- Translators: Supporting text beneath the sections option in the settings. -->
     <string name="settings_home_sections_description">Wybierz sekcje, które pojawią się na stronie głównej</string>
+    <string name="settings_home_sections_selected_only">Show only selected sections</string>
+    <string name="settings_home_sections_selected_only_description">New sections stay hidden until you turn them on here.</string>
     <!-- Translators: Option or section label for section items in the settings. %1$d is the item count. -->
-    <string name="settings_home_section_items">%1$d elementów</string>
+    <string name="settings_home_section_items">Liczba elementów: %1$d</string>
     <!-- Translators: Option or section label for section dynamic in the settings. -->
     <string name="settings_home_section_dynamic">Dynamiczna sekcja ze strony głównej</string>
     <!-- Translators: Label for advanced lyrics; retained for translation compatibility but not currently referenced by app code. -->
@@ -3787,7 +3789,7 @@
     <!-- Translators: Label for account in the desktop application menu. -->
     <string name="menu_account">Konto</string>
     <!-- Translators: Imperative action label for view in the desktop application menu. -->
-    <string name="menu_view">Wyświetl</string>
+    <string name="menu_view">Widok</string>
     <!-- Translators: Label for window in the desktop application menu. -->
     <string name="menu_window">Okno</string>
     <!-- Translators: Label for help in the desktop application menu. -->
@@ -3957,7 +3959,7 @@
     <!-- Translators: Message explaining confirm delete stored audio in the downloaded and cached songs. -->
     <string name="confirm_delete_stored_audio">Wybrane zapisane pliki audio zostaną usunięte.</string>
     <!-- Translators: Confirmation prompt for clear collection in the downloaded and cached songs. %1$s is the collection name. -->
-    <string name="clear_collection_confirm">Wyczyść %1$s?</string>
+    <string name="clear_collection_confirm">Wyczyścić %1$s?</string>
     <!-- Translators: Message explaining confirm clear collection in the downloaded and cached songs. -->
     <string name="confirm_clear_collection">Wszystkie zapisane pliki audio w tej kolekcji zostaną usunięte.</string>
     <!-- Translators: Imperative action label for enable rich presence; retained for translation compatibility but not currently referenced by app code. -->
@@ -4059,7 +4061,7 @@
     <!-- Translators: Imperative action label for from spotify; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Supporting text beneath the from spotify option; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for sensitive backup in the Backup & Restore. -->
-    <string name="sensitive_backup">Wrażliwa kopia zapasowa</string>
+    <string name="sensitive_backup">Kopia zapasowa zawiera poufne dane</string>
     <!-- Translators: Confirmation prompt for backup in the Backup & Restore. -->
     <string name="restore_backup_confirm">Przywrócić kopię zapasową?</string>
     <!-- Translators: Imperative action label for restore in the Library and Backup & Restore. -->
@@ -4145,7 +4147,7 @@
     <!-- Translators: Label for queued in the desktop app. -->
     <string name="queued">W kolejce</string>
     <!-- Translators: Progress or status message for stop downloading in the desktop app. -->
-    <string name="stop_downloading">Zatrzymaj</string>
+    <string name="stop_downloading">Zatrzymaj pobieranie</string>
     <!-- Translators: Imperative action label for cancel editing and collapse; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Imperative action label for collapse navigation rail; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for done editing navigation; retained for translation compatibility but not currently referenced by app code. -->
@@ -4167,7 +4169,7 @@
     <!-- Translators: Imperative action label for close search in the search. -->
     <string name="close_search">Zamknij wyszukiwanie</string>
     <!-- Translators: Progress or status message for for music in the search. -->
-    <string name="search_for_music">Szukaj utwory…</string>
+    <string name="search_for_music">Szukaj muzyki…</string>
     <!-- Translators: Imperative action label for close video fullscreen in the music video player. -->
     <string name="close_video_fullscreen">Wyjdź z trybu pełnoekranowego wideo</string>
     <string name="switch_to_audio">Przełącz na dźwięk</string>
@@ -4196,7 +4198,7 @@
     <!-- Translators: Label for keyboard shortcuts in the desktop app. -->
     <string name="keyboard_shortcuts">Skróty klawiszowe</string>
     <!-- Translators: Label for press x or esc to dismiss in the desktop app. %1$s is the keyboard shortcut. -->
-    <string name="press_x_or_esc_to_dismiss">Naciśnij %1$s lub Esc, aby zamknąć</string>
+    <string name="press_x_or_esc_to_dismiss">Naciśnij %1$s ` lub Esc, aby zamknąć</string>
     <!-- Translators: Progress or status message for shortcuts in the search. -->
     <string name="search_shortcuts">Szukaj skrótów…</string>
     <!-- Translators: Empty-state message for no shortcuts matching in the desktop app. %1$s is the search query. -->
@@ -4215,11 +4217,11 @@
     <!-- Translators: Label for shortcuts navigation interface in the desktop app. -->
     <string name="shortcuts_navigation_interface">Nawigacja i interfejs</string>
     <!-- Translators: Imperative action label for play pause in the desktop keyboard shortcuts. -->
-    <string name="shortcut_play_pause">Odtwarzaj / Pauza</string>
+    <string name="shortcut_play_pause">Odtwórz / wstrzymaj</string>
     <!-- Translators: Label for seek backward forward in the desktop keyboard shortcuts. -->
     <string name="shortcut_seek_backward_forward">Przewiń wstecz / do przodu o 5 s</string>
     <!-- Translators: Label for jump percent in the desktop keyboard shortcuts. -->
-    <string name="shortcut_jump_percent" formatted="false">Przeskocz do 0\u0025 – 90\u0025</string>
+    <string name="shortcut_jump_percent" formatted="false">Przeskocz do 0% – 90%</string>
     <!-- Translators: Imperative action label for next track in the desktop keyboard shortcuts. -->
     <string name="shortcut_next_track">Następny utwór</string>
     <!-- Translators: Imperative action label for previous track in the desktop keyboard shortcuts. -->
@@ -4229,17 +4231,17 @@
     <!-- Translators: Label for cycle repeat in the desktop keyboard shortcuts. -->
     <string name="shortcut_cycle_repeat">Zmień tryb powtarzania</string>
     <!-- Translators: Label for volume up down in the desktop keyboard shortcuts. -->
-    <string name="shortcut_volume_up_down">Zwiększ / zmniejsz głośność o 10\u0025</string>
+    <string name="shortcut_volume_up_down">Zwiększ / zmniejsz głośność o 10%</string>
     <!-- Translators: Label for volume step in the desktop keyboard shortcuts. -->
     <string name="shortcut_volume_step">Zwiększ / zmniejsz głośność o jeden poziom</string>
     <!-- Translators: Label for mute unmute in the desktop keyboard shortcuts. -->
-    <string name="shortcut_mute_unmute">Wycisz / Włącz dźwięk</string>
+    <string name="shortcut_mute_unmute">Wycisz / włącz dźwięk</string>
     <!-- Translators: Imperative action label for toggle video in the desktop keyboard shortcuts. -->
-    <string name="shortcut_toggle_video">Przełącz tryb wideo</string>
+    <string name="shortcut_toggle_video">Przełącz tryb wideo / widok filmu</string>
     <!-- Translators: Imperative action label for toggle fullscreen video in the desktop keyboard shortcuts. -->
-    <string name="shortcut_toggle_fullscreen_video">Przełącz tryb pełnoekranowy</string>
+    <string name="shortcut_toggle_fullscreen_video">Przełącz tryb pełnoekranowy wideo</string>
     <!-- Translators: Imperative action label for toggle captions in the desktop keyboard shortcuts. -->
-    <string name="shortcut_toggle_captions">Przełącz napisy</string>
+    <string name="shortcut_toggle_captions">Przełącz napisy dla niesłyszących / dialogowe</string>
     <!-- Translators: Imperative action label for open search in the desktop keyboard shortcuts. -->
     <string name="shortcut_open_search">Otwórz wyszukiwanie</string>
     <!-- Translators: Imperative action label for toggle lyrics in the desktop keyboard shortcuts. -->
@@ -4255,7 +4257,7 @@
     <!-- Translators: Label for developer log in the desktop keyboard shortcuts. -->
     <string name="shortcut_developer_log">Podgląd dzienników deweloperskich</string>
     <!-- Translators: Imperative action label for dismiss dialogs in the desktop keyboard shortcuts. -->
-    <string name="shortcut_dismiss_dialogs">Zamknij okna dialogowe lub tryb pełnoekranowy</string>
+    <string name="shortcut_dismiss_dialogs">Zamknij okna dialogowe / wyjdź z trybu pełnoekranowego</string>
     <!-- Translators: Label for reload app in the desktop keyboard shortcuts. -->
     <string name="shortcut_reload_app">Przeładuj aplikację</string>
     <!-- Desktop player & lyrics menu -->
@@ -4276,7 +4278,7 @@
     <!-- Translators: Progress or status message for downloading percent in the media item menus and media item menu. %1$d is the percentage; %2$s is the percent symbol. -->
     <string name="downloading_percent">Pobieranie… %1$d%2$s</string>
     <!-- Translators: Label for follow agent positioning hints in the player menu. -->
-    <string name="follow_agent_positioning_hints">Śledź wskazówki pozycjonowania agenta</string>
+    <string name="follow_agent_positioning_hints">Uwzględniaj wskazówki dotyczące rozmieszczenia tekstu według wykonawców</string>
     <!-- Translators: Imperative action label for hide lyrics in the player menu. -->
     <string name="hide_lyrics">Ukryj tekst</string>
     <!-- Translators: Imperative action label for hide queue in the player menu. -->
@@ -4471,7 +4473,7 @@
     <!-- Translators: Label for more uppercase; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Imperative action label for show less uppercase; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for artist actions in the artist screen. -->
-    <string name="artist_actions">Działania wykonawcy</string>
+    <string name="artist_actions">Opcje wykonawcy</string>
     <!-- Translators: Label for subscribed with count; retained for translation compatibility but not currently referenced by app code. %1$s is the optional subscriber count. -->
     <!-- Translators: Label for subscribe with count; retained for translation compatibility but not currently referenced by app code. %1$s is the optional subscriber count. -->
     <!-- Translators: Option or section label for photo source; retained for translation compatibility but not currently referenced by app code. -->
@@ -4501,7 +4503,7 @@
     <!-- Translators: Imperative action label for playlist create in the Library. -->
     <string name="playlist_create_action">Utwórz</string>
     <!-- Translators: Imperative action label for playlist rename in the Library and playlist screen. -->
-    <string name="playlist_rename_action">Zmień nazwę</string>
+    <string name="playlist_rename_action">Edytuj playlistę</string>
     <!-- Desktop: local playlist screens -->
     <!-- Translators: Heading for liked songs in the playlist screen. -->
     <string name="liked_songs_title">Polubione utwory</string>
@@ -4526,7 +4528,7 @@
     <!-- Translators: Empty-state message for downloaded songs empty in the playlist screen. -->
     <string name="downloaded_songs_empty">Brak pobranych utworów</string>
     <!-- Translators: Empty-state guidance for downloaded songs in the playlist screen. -->
-    <string name="downloaded_songs_empty_hint">Stuknij przycisk pobierania przy dowolnym utworze, aby zapisać go do odtwarzania offline.</string>
+    <string name="downloaded_songs_empty_hint">Kliknij przycisk pobierania przy dowolnym utworze, aby zapisać go do odtwarzania offline.</string>
     <!-- Translators: Heading for cached songs in the playlist screen. -->
     <string name="cached_songs_title">Utwory w pamięci podręcznej</string>
     <!-- Translators: Supporting label for cached songs subtitle in the playlist screen. %1$s is the cache size in megabytes. -->
@@ -4554,7 +4556,7 @@
     <string name="remove_from_device_desc">Usuń z urządzenia</string>
     <!-- Desktop: podcast screen -->
     <!-- Translators: Label for actions in the podcasts. -->
-    <string name="podcast_actions">Działania podcastów</string>
+    <string name="podcast_actions">Opcje podcastu</string>
     <!-- Translators: Message shown in the episode details when an episode has no description. -->
     <string name="no_episode_description">Brak dostępnego opisu dla tego odcinka.</string>
     <!-- Translators: Episode duration hours component, e.g. "2 hr". %1$d is the number of hours. -->
@@ -4689,7 +4691,7 @@
     <!-- Translators: Option or section label for cached images count in the settings. %1$d is the image count. -->
     <!-- Translators: Field or option label for total size in the settings. %1$s is the formatted total size. -->
     <!-- Translators: Option or section label for cached resolutions in the settings. %1$d is the resolution count. -->
-    <string name="cached_resolutions">Rozdzielczości wideo w pamięci podręcznej: %1$d</string>
+    <string name="cached_resolutions">Dopasowania teledysków w pamięci podręcznej: %1$d</string>
     <!-- Shared UI components -->
     <!-- Translators: Label for pinned in the media badges. -->
     <string name="pinned">Przypięte</string>
@@ -4709,7 +4711,7 @@
     <!-- Translators: Error message about explicit signed in in the playback. -->
     <string name="playback_error_explicit_signed_in">Nie można odtworzyć tego utworu zawierającego wulgaryzmy w bieżącej sesji YouTube.</string>
     <!-- Translators: Error message about explicit sign in in the playback. -->
-    <string name="playback_error_explicit_sign_in">Zaloguj się do YouTube Music, aby odtworzyć ten utwór posiadający wulgaryzmy.</string>
+    <string name="playback_error_explicit_sign_in">Zaloguj się do YouTube Music, aby odtworzyć ten utwór zawierający wulgaryzmy.</string>
     <!-- Translators: Error message about no playable stream in the playback. -->
     <string name="playback_error_no_playable_stream">Nie znaleziono strumienia audio do odtworzenia.</string>
     <!-- Translators: Error message about track unavailable in the playback. -->
@@ -4721,7 +4723,7 @@
     <!-- Translators: Error message about network in the playback. -->
     <string name="playback_error_network">Nie udało się połączyć z YouTube w celu pobrania danych strumienia.</string>
     <!-- Translators: Error message about unknown resolution in the playback. -->
-    <string name="playback_error_unknown_resolution">Nieznany błąd rozdzielczości strumienia.</string>
+    <string name="playback_error_unknown_resolution">Nieznany błąd podczas ustalania źródła strumienia.</string>
     <!-- Translators: Error message about unknown in the playback. -->
     <string name="playback_error_unknown">Nieznany błąd odtwarzania.</string>
     <!-- Translators: Error message about track not found in the playback. -->
@@ -4826,7 +4828,7 @@
     <!-- Translators: Supporting text beneath the deezer picker option in the playlist import. -->
     <string name="import_deezer_picker_description">Wybierz playlisty, które chcesz zaimportować</string>
     <!-- Translators: Label for deezer selected count in the playlist import. %1$d is the selected-item count. -->
-    <string name="import_deezer_selected_count">%1$d wybrane</string>
+    <string name="import_deezer_selected_count">Wybrano: %1$d</string>
     <!-- Translators: Error message about login in the Deezer playlist import. -->
     <string name="deezer_login_failed">Nie udało się zalogować do Deezera</string>
     <!-- Translators: Imperative action label for connect tidal account in the playlist import. -->
@@ -4839,7 +4841,7 @@
     <!-- Translators: Supporting text beneath the tidal picker option in the playlist import. -->
     <string name="import_tidal_picker_description">Wybierz playlisty, które chcesz zaimportować</string>
     <!-- Translators: Label for tidal selected count in the playlist import. %1$d is the selected-item count. -->
-    <string name="import_tidal_selected_count">%1$d wybranych</string>
+    <string name="import_tidal_selected_count">Wybrano: %1$d</string>
     <!-- Translators: Error message about login in the Tidal playlist import. -->
     <string name="tidal_login_failed">Nie udało się zalogować do Tidala</string>
     <!-- Translators: Imperative action label for connect amazon music account in the playlist import. -->
@@ -4852,11 +4854,11 @@
     <!-- Translators: Supporting text beneath the amazon picker option in the playlist import. -->
     <string name="import_amazon_picker_description">Wybierz playlisty, które chcesz zaimportować</string>
     <!-- Translators: Label for amazon selected count in the playlist import. %1$d is the selected-item count. -->
-    <string name="import_amazon_selected_count">%1$d wybranych</string>
+    <string name="import_amazon_selected_count">Wybrano: %1$d</string>
     <!-- Translators: Error message about login in the Amazon Music playlist import. -->
     <string name="amazon_music_login_failed">Nie udało się zalogować do Amazon Music</string>
     <!-- Translators: Heading for notifier; retained for translation compatibility but not currently referenced by app code. -->
-    <string name="import_notifier_title">Importowanie playlist</string>
+    <string name="import_notifier_title">Importowanie playlisty</string>
     <!-- Translators: Progress or status message for fetching metadata in the playlist import. -->
     <string name="import_status_fetching_metadata">Pobieranie metadanych playlisty…</string>
     <!-- Translators: Progress or status message for fetching tracks in the playlist import. %1$d is the loaded track count; %2$s is the total-track summary. -->
@@ -4893,11 +4895,11 @@
     <!-- Translators: Heading for details in the playlist import. -->
     <string name="import_error_details_title">Szczegóły importu i błędy</string>
     <!-- Translators: Error message about details summary in the playlist import. %1$d is the failed or unmatched track count. -->
-    <string name="import_error_details_summary">%1$d utworów nie udało się załadować lub dopasować:</string>
+    <string name="import_error_details_summary">Nie udało się wczytać lub dopasować następujących utworów (%1$d):</string>
     <!-- Translators: Heading for duplicate playlist in the playlist import. -->
     <string name="import_duplicate_playlist_title">Playlista już istnieje</string>
     <!-- Translators: Confirmation prompt for duplicate playlist in the playlist import. %1$s is the playlist name; %2$d is the existing song count. -->
-    <string name="import_duplicate_playlist_message">Playlista o nazwie "%1$s" już istnieje z utworami w ilości %2$d. Czy importować mimo tego?</string>
+    <string name="import_duplicate_playlist_message">Playlista „%1$s” już istnieje. Liczba utworów: %2$d. Zaimportować mimo to?</string>
     <!-- Translators: Imperative action label for duplicate playlist import anyway in the playlist import. -->
     <string name="import_duplicate_playlist_import_anyway">Importuj mimo to</string>
     <!-- Translators: Imperative action label for duplicate playlist skip in the playlist import. -->
@@ -4911,7 +4913,7 @@
     <string name="import_cancel">Anuluj import</string>
     <!-- Translators: Error message about view errors; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for tracks found in the playlist import. %1$d is the track count. -->
-    <string name="import_tracks_found">Znaleziono %1$d utworów</string>
+    <string name="import_tracks_found">Liczba znalezionych utworów: %1$d</string>
     <!-- Translators: Label for destination favorites in the playlist import. -->
     <string name="import_destination_favorites">Ulubione</string>
     <!-- Translators: Error message about empty input in the playlist import. -->
@@ -4923,9 +4925,9 @@
     <!-- Translators: Error message about no tracks recognized in the playlist import. -->
     <string name="import_error_no_tracks_recognized">Nie udało się rozpoznać żadnych utworów z podanego tekstu lub linku</string>
     <!-- Translators: Heading for default imported playlist in the playlist import. -->
-    <string name="import_default_imported_playlist_title">Importowana playlista</string>
+    <string name="import_default_imported_playlist_title">Zaimportowana playlista</string>
     <!-- Translators: Label for source text file in the playlist import. -->
-    <string name="import_source_text_file">Tekst / plik</string>
+    <string name="import_source_text_file">Tekst / plik</string>
     <!-- Translators: Error message about no tracks to import in the playlist import. -->
     <string name="import_error_no_tracks_to_import">Brak utworów do importowania</string>
     <!-- Translators: Error message about no library matches in the playlist import. -->
@@ -4962,7 +4964,7 @@
     <!-- Translators: Label for stats resolution in the music video playback. -->
     <string name="video_stats_resolution">Rozdzielczość</string>
     <!-- Translators: Label for stats current fps in the music video playback. -->
-    <string name="video_stats_current_fps">Aktualne klatki na sekundę</string>
+    <string name="video_stats_current_fps">Bieżąca liczba klatek na sekundę</string>
     <!-- Translators: Label for stats dropped frames in the music video playback. -->
     <string name="video_stats_dropped_frames">Odrzucone klatki</string>
     <!-- Translators: Label for stats av sync in the music video playback. -->
@@ -4976,7 +4978,7 @@
     <!-- Translators: Label for stats media stream in the music video playback. -->
     <string name="video_stats_media_stream">Strumień multimediów</string>
     <!-- Translators: Label for stats position vol in the music video playback. -->
-    <string name="video_stats_position_vol">Pozycja / głośność</string>
+    <string name="video_stats_position_vol">Pozycja / głośność</string>
     <!-- Translators: Label for stats date in the music video playback. -->
     <string name="video_stats_date">Data</string>
     <!-- Album / item type fallbacks -->
@@ -4989,7 +4991,7 @@
     <!-- Translators: Label for artist type in the media cards. -->
     <string name="artist_type">Wykonawca</string>
     <!-- Translators: Label for playlist type in the Backup & Restore. -->
-    <string name="playlist_type">Typ playlisty</string>
+    <string name="playlist_type">Playlista</string>
     <!-- Translators: Label for favorites in the playlist import. -->
     <string name="favorites">Ulubione</string>
     <!-- Translators: Label for user in the macOS application menu and desktop application menu. -->
@@ -4997,7 +4999,7 @@
     <!-- Translators: Label for ms unit in the Android app. -->
     <string name="bitrate_value">%1$d kbit/s</string>
     <string name="sample_rate_value">%1$d Hz</string>
-    <string name="import_error_unsupported_playlist_entries">Ta playlista zawiera pliki lokalne lub bezpośrednie odnośniki, do których aplikacja nie ma dostępu na tym urządzeniu. Zaimportuj playlistę z odnośnikami YouTube albo dodaj pliki lokalne na urządzeniu, na którym się znajdują.</string>
+    <string name="import_error_unsupported_playlist_entries">Ta playlista zawiera pliki lokalne lub bezpośrednie adresy URL, do których Android nie ma dostępu. Zaimportuj playlistę z linkami do YouTube lub wybierz pliki lokalne na komputerze.</string>
     <string name="import_error_local_files_require_local_playlist">Lokalne pliki dźwiękowe można importować tylko na lokalną playlistę.</string>
     <string name="import_error_file_read_failed">Nie udało się odczytać pliku playlisty. Wybierz go ponownie i przyznaj dostęp.</string>
     <string name="device_connect_sync_conflict">Zatrzymaj zdalne odtwarzanie przed rozpoczęciem przesyłania.</string>
@@ -5014,7 +5016,7 @@
     <!-- Translators: Label for YouTube Music video Canvas content. -->
     <string name="canvas_source_youtube_music_video">Teledyski z YouTube</string>
     <!-- Translators: Apple Music brand name; keep untranslated. -->
-    <string name="tempo_and_pitch">Tempo i wysokość</string>
+    <string name="tempo_and_pitch">Tempo i wysokość dźwięku</string>
     <string name="playback_pitch">Wysokość dźwięku (półtony)</string>
     <!-- Translators: Option label for linking pitch to playback speed in the settings. -->
     <string name="varispeed">Varispeed</string>
@@ -5073,14 +5075,14 @@
     <string name="density_slightly_compact">Nieco kompaktowa (85%)</string>
     <string name="density_compact">Kompaktowa (75%)</string>
     <string name="density_very_compact">Bardzo kompaktowa (65%)</string>
-    <string name="density_ultra_compact">Ultra kompaktowa (55%)</string>
+    <string name="density_ultra_compact">Ultrakompaktowa (55%)</string>
     <string name="loudness_level">Poziom głośności</string>
     <string name="loudness_level_aggressive">Agresywny (-7 dB)</string>
     <string name="loudness_level_loud">Głośny (-11 dB)</string>
     <string name="loudness_level_balanced">Zrównoważony (-14 dB)</string>
     <string name="loudness_level_quiet">Cichy (-19 dB)</string>
     <string name="lyrics_share_limit">Maksymalna liczba wierszy do wybrania: %1$d.</string>
-    <string name="lyrics_share_selected_count">Wybrano %1$d z %2$d</string>
+    <string name="lyrics_share_selected_count">Wybrano %1$d / %2$d</string>
     <string name="lyrics_share_text_size">Rozmiar tekstu: %1$d%</string>
     <string name="lyrics_share_content_scale">Skala zawartości: %1$d%</string>
     <string name="lyrics_share_auto_fit">Przywróć autodopasowanie</string>
@@ -5091,7 +5093,7 @@
     <string name="no_other_devices_nearby">Brak urządzeń w pobliżu</string>
     <string name="no_device_found">Nie znaleziono urządzeń</string>
     <string name="no_compatible_devices">Nie znaleziono urządzenia zgodnego z Google Cast, FCast, DLNA ani Metrolist.</string>
-    <string name="playlist_order_original">Kolejność playlist</string>
+    <string name="playlist_order_original">Kolejność na playliście</string>
     <string name="album_order_original">Kolejność na albumie</string>
     <string name="show_player_cast_button">Przycisk przesyłania</string>
     <string name="show_player_video_button">Przełącznik dźwięku i wideo</string>
@@ -5135,7 +5137,7 @@
     <!-- Translators: Message explaining project stands with Palestine in the About screen. -->
     <string name="stands_with_palestine">Ten projekt wspiera Palestynę</string>
     <!-- Translators: Snackbar shown after long-pressing a contributor in the About screen. -->
-    <string name="about_play_favorite_song">Czy chcesz odtworzyć ich ulubiony utwór?</string>
+    <string name="about_play_favorite_song">Czy chcesz odtworzyć ulubiony utwór tej osoby?</string>
     <!-- Translators: Label for about mini player follow artist in the mini player. -->
     <string name="mini_player_subscribe_artist">Subskrybuj wykonawcę</string>
     <!-- Translators: Content description for the artist subscription button in the mini player. -->
@@ -5187,7 +5189,7 @@
     <string name="delete_upload">Usuń przesłany plik</string>
     <string name="delete_upload_question">Usunąć ten przesłany plik z YouTube Music?</string>
     <string name="like_all">Polub wszystko</string>
-    <string name="dislike_all">Cofnij wszystkie polubienia</string>
+    <string name="dislike_all">Oznacz wszystkie jako nielubiane</string>
     <!-- Translators: Review heading. Quantity is the number of selected playlists; %1$s is the provider name. -->
     <plurals name="import_review_playlists">
         <item quantity="one">Przejrzyj playlistę: %1$s</item>
@@ -5204,7 +5206,7 @@
     </plurals>
     <!-- Translators: Background import notice. Quantity is the number of source playlists; %1$s is the localized song count; %2$d is the playlist count. -->
     <plurals name="import_playlists_notice">
-        <item quantity="one">Importowanie %1$s z jednej playlisty. Import będzie działać w tle, a po jego zakończeniu otrzymasz powiadomienie.</item>
+        <item quantity="one">Importowanie %1$s z %2$d playlisty. Import będzie działać w tle, a po jego zakończeniu otrzymasz powiadomienie.</item>
         <item quantity="few">Importowanie %1$s z %2$d playlist. Import będzie działać w tle, a po jego zakończeniu otrzymasz powiadomienie.</item>
         <item quantity="many">Importowanie %1$s z %2$d playlist. Import będzie działać w tle, a po jego zakończeniu otrzymasz powiadomienie.</item>
         <item quantity="other">Importowanie %1$s z %2$d playlist. Import będzie działać w tle, a po jego zakończeniu otrzymasz powiadomienie.</item>
@@ -5234,7 +5236,7 @@
     <string name="scrobble_login_failed">Błąd logowania</string>
     <string name="together">Razem</string>
     <string name="equalizer_create_custom">Utwórz własny EQ</string>
-    <string name="equalizer_band_gain">%1$s Hz · %2$s dB</string>
+    <string name="equalizer_band_gain">%1$s Hz · %2$s dB</string>
     <string name="metroeq_q_value">Q: %1$s</string>
     <string name="metroeq_frequency_value">%1$s Hz</string>
     <string name="api_key">Klucz API</string>
@@ -5266,7 +5268,7 @@
     <string name="reconnect">Połącz ponownie</string>
     <string name="all">Wszystko</string>
     <string name="errors">Błędy</string>
-    <string name="done_editing">Edycja zakończona</string>
+    <string name="done_editing">Zakończ edycję</string>
     <string name="offset">Przesunięcie</string>
     <string name="add_to_bottom_of_queue">Dodaj na koniec kolejki</string>
     <string name="add_to_top_of_queue">Dodaj na początek kolejki</string>
@@ -5284,7 +5286,7 @@
     <string name="import_status_matching_tracks">Dopasowywanie utworu %1$d z %2$d: %3$s…</string>
     <string name="canvas">Animowane tło</string>
     <string name="canvas_cache">Pamięć podręczna animowanych teł</string>
-    <string name="library_grid_columns">Kolumny siatki biblioteki</string>
+    <string name="library_grid_columns">Liczba kolumn siatki w bibliotece</string>
     <string name="metroeq_profiles">Zapisane profile</string>
     <string name="metroeq_preset_treble">Podbicie wysokich tonów</string>
     <string name="metroeq_preset_flat">Płaski</string>
@@ -5292,7 +5294,7 @@
     <string name="metroeq_preset_v_shape">Kształt V</string>
     <string name="metroeq_profile_name">Nazwa profilu</string>
     <string name="metroeq_custom_profile">Własny profil</string>
-    <string name="metroeq_peak_reduction">Ochrona szczytowa: %1$s dB</string>
+    <string name="metroeq_peak_reduction">Ochrona przed szczytami sygnału: %1$s dB</string>
     <string name="metroeq_preset_vocal">Wokal</string>
     <string name="metroeq">MetroEQ</string>
     <string name="metroeq_preset_rock">Rock</string>
@@ -5364,7 +5366,7 @@
         <item quantity="one">%1$d odtworzenie</item>
         <item quantity="few">%1$d odtworzenia</item>
         <item quantity="many">%1$d odtworzeń</item>
-        <item quantity="other">%1$d odtworzenia</item>
+        <item quantity="other">%1$d odtworzeń</item>
     </plurals>
     <string name="queue_youtube_history_paused_desc">Wznów historię słuchania, aby zapisywać odtworzenia offline w kolejce do synchronizacji</string>
     <string name="search_online_failed">Nie udało się wyszukać online. Sprawdź połączenie i spróbuj ponownie.</string>
@@ -5373,7 +5375,7 @@
     <string name="search_load_more_failed">Nie udało się wczytać kolejnych wyników.</string>
     <string name="discord_error_gateway_configuration">Discord odrzucił konfigurację połączenia. Zaktualizuj Metrolist przed kolejną próbą.</string>
     <string name="discord_preview_buttons_adjusted">Discord skraca długie etykiety przycisków i pomija przyciski ze zbyt długimi linkami. Ten podgląd pokazuje przyciski, które zostaną wysłane.</string>
-    <string name="discord_presence_status_warning">Rozszerzony status wysyła do Discord status Dostępny. Może zastąpić Niewidoczny lub Nie przeszkadzać, także po zatrzymaniu odtwarzania.</string>
+    <string name="discord_presence_status_warning">Gdy funkcja Rich Presence jest włączona, wysyła do Discorda status „Dostępny”. Może on zastąpić status „Niewidoczny” lub „Nie przeszkadzać”, nawet po zatrzymaniu odtwarzania.</string>
     <string name="discord_refresh_queued">Odświeżenie statusu dodano do kolejki.</string>
     <string name="metroeq_delete_profile_confirm">Usunąć zapisany profil „%1$s”?</string>
     <string name="metroeq_switch_profile_confirm">Zapisać zmiany przed przełączeniem profilu?</string>
@@ -5429,8 +5431,8 @@
     <string name="tempo_pitch_delete_preset">Usunąć profil „%1$s”?</string>
     <string name="back_again_to_exit">Naciśnij ponownie przycisk wstecz, aby wyjść</string>
     <string name="system_equalizer_unavailable">Korektor systemowy jest niedostępny. Uruchom odtwarzanie lokalne i upewnij się, że aplikacja korektora jest zainstalowana.</string>
-    <string name="download_filter_in_playlist">W playliście</string>
-    <string name="download_filter_not_in_playlist">Nie w playliście</string>
+    <string name="download_filter_in_playlist">Na playliście</string>
+    <string name="download_filter_not_in_playlist">Poza playlistą</string>
     <string name="download_filter_unavailable">Nie udało się załadować całej playlisty. Wyświetlane są wszystkie pobrane utwory. Spróbuj ponownie, aby zastosować filtr playlisty.</string>
     <string name="statistics_share">Udostępnij statystyki słuchania</string>
     <string name="statistics_save_image">Zapisz grafikę ze statystykami</string>
@@ -5465,7 +5467,7 @@
     <string name="settings_navigation_gestures_description">Strona początkowa, karty nawigacji i gesty przesunięcia</string>
     <string name="settings_queue_description">Przywracanie kolejki, losowanie i automatyczne pobieranie</string>
     <string name="settings_home_library">Strona główna i biblioteka</string>
-    <string name="settings_home_library_description">Sekcje strony głównej i automatyczne skróty do playlist</string>
+    <string name="settings_home_library_description">Sekcje strony głównej i skróty do automatycznych playlist</string>
     <string name="could_not_load_info">Nie udało się załadować informacji o wykonawcy</string>
     <string name="lastfm_profile_hint">Możesz pomóc, dodając informacje w profilu wykonawcy na Last.fm.</string>
     <string name="lastfm_link_text">Profil Last.fm</string>
@@ -5506,7 +5508,7 @@
     <string name="mini_player_play_pause_button">Przycisk odtwórz/wstrzymaj</string>
     <string name="statistics_continuous_mode">Ciągły</string>
     <string name="statistics_calendar_mode">Kalendarz</string>
-    <string name="lyrics_provider_user">Użytkownik/własne</string>
+    <string name="lyrics_provider_user">Użytkownik</string>
     <string name="lyrics_provider_user_description">Twoje edycje zawsze mają pierwszeństwo. Przywróć tekst w edytorze tekstów, aby skorzystać z wersji od dostawcy.</string>
     <string name="lyrics_editor_title">Edytuj: %1$s</string>
     <string name="lyrics_editor_earlier">-0,5 s</string>
@@ -5566,7 +5568,7 @@
     <string name="settings_mini_player_progress_summary">Pokaż postęp odtwarzania wokół okładki w miniodtwarzaczu</string>
     <string name="settings_normalization_summary">Wyrównaj głośność utworów, aby uniknąć dużych różnic</string>
     <string name="settings_loudness_target_summary">Ustaw docelową głośność przy włączonej normalizacji dźwięku</string>
-    <string name="settings_stop_on_close_summary">Zatrzymaj odtwarzanie po usunięciu Metrolist z ostatnich aplikacji</string>
+    <string name="settings_stop_on_close_summary">Zatrzymuje odtwarzanie po usunięciu aplikacji Metrolist z ostatnich aplikacji. Na Android TV odtwarzanie jest również wstrzymywane po opuszczeniu aplikacji.</string>
     <string name="settings_screen_awake_summary">Wybierz, czy odtwarzacz lub teksty utrzymują włączony ekran</string>
     <string name="settings_translation_mode_summary">Tłumacz słowa lub zapisz ich wymowę w docelowym systemie pisma</string>
     <string name="settings_translation_provider_summary">Wybierz usługę tłumaczącą teksty</string>
@@ -5579,19 +5581,19 @@
     <string name="settings_quick_add_summary">Playlista dla przycisku Dodaj do playlisty w Android Auto</string>
     <string name="settings_room_server_summary">Wybierz serwer łączący uczestników pokoju</string>
     <string name="settings_room_blocks_summary">Osoby, którym blokujesz dostęp do swoich pokoi</string>
-    <string name="settings_room_help_summary">Kody pokoi, sterowanie gospodarza i propozycje utworów</string>
+    <string name="settings_room_help_summary">Kody pokoi, opcje sterowania dla hosta i propozycje utworów</string>
     <string name="settings_room_address_summary">Dodawaj własne serwery pokoi i zarządzaj nimi</string>
     <string name="settings_download_folder_summary">Wybierz miejsce zapisu pobranych utworów</string>
     <string name="settings_reset_download_folder_summary">Użyj domyślnego folderu dla pobranych utworów</string>
     <string name="settings_diagnostic_logs_summary">Czytaj i kopiuj dziennik diagnostyczny aplikacji</string>
     <string name="settings_log_directory_summary">Przeglądaj zapisane dzienniki w menedżerze plików</string>
-    <string name="settings_check_releases_summary">Sprawdź na GitHub, czy jest nowsza wersja Metrolist</string>
+    <string name="settings_check_releases_summary">Sprawdź na GitHubie, czy jest nowsza wersja Metrolist</string>
     <string name="settings_share_apk_summary">Udostępnij pakiet zainstalowanej aplikacji jako plik</string>
     <string name="settings_system_font_summary">Użyj czcionki dostarczonej przez system operacyjny</string>
     <string name="settings_thumbnail_shape_summary">Wybierz kształt okładek w rozwiniętym odtwarzaczu</string>
     <string name="settings_audio_quality_summary">Wyższa jakość zużywa więcej danych i miejsca</string>
     <!-- Translators: %1$s describes the page; %2$s is its current status or account. -->
-    <string name="settings_resume_prompt_summary">Pytaj przed wznowieniem zapisanej kolejki po uruchomieniu aplikacji</string>
+    <string name="settings_resume_prompt_summary">Dotyczy tylko sytuacji, gdy podczas zamykania aplikacji trwało odtwarzanie</string>
     <string name="settings_player_layout_summary">Zmień rozmieszczenie okładki i elementów sterowania odtwarzaniem</string>
     <string name="settings_filter_q_summary">Q określa szerokość lub rezonans wybranego filtra</string>
     <string name="youtube_sync_failed">Nie udało się zsynchronizować z YouTube Music. Sprawdź połączenie lub zaloguj się ponownie.</string>
