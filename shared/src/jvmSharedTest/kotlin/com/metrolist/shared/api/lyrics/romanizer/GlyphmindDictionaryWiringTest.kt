@@ -53,7 +53,17 @@ class GlyphmindDictionaryWiringTest {
             withFixture(
                 MockEngine { request ->
                     requests++
-                    respond(responseBytes(request.url.toString()))
+                    val bytes = responseBytes(request.url.toString())
+                    val (first, last) =
+                        assertNotNull(request.headers[HttpHeaders.Range])
+                            .removePrefix("bytes=")
+                            .split('-')
+                            .map(String::toInt)
+                    respond(
+                        bytes.copyOfRange(first, last + 1),
+                        HttpStatusCode.PartialContent,
+                        headersOf(HttpHeaders.ContentRange, "bytes $first-$last/${bytes.size}"),
+                    )
                 },
             ) { fixture ->
                 assertTrue(fixture.prepare())
