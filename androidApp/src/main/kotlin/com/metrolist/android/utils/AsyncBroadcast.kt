@@ -2,6 +2,7 @@ package com.metrolist.android.utils
 
 import android.content.BroadcastReceiver
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -10,9 +11,12 @@ import kotlinx.coroutines.withTimeout
 import timber.log.Timber
 import java.util.concurrent.atomic.AtomicBoolean
 
-internal fun BroadcastReceiver.launchAsync(block: suspend CoroutineScope.() -> Unit): Job {
+internal fun BroadcastReceiver.launchAsync(
+    dispatcher: CoroutineDispatcher = Dispatchers.Main,
+    block: suspend CoroutineScope.() -> Unit,
+): Job {
     val pendingResult = goAsync()
-    return CoroutineScope(Dispatchers.Main).launchAsyncBroadcast(finish = { pendingResult?.finish() }, block = block)
+    return CoroutineScope(dispatcher).launchAsyncBroadcast(finish = { pendingResult?.finish() }, block = block)
 }
 
 internal fun CoroutineScope.launchAsyncBroadcast(

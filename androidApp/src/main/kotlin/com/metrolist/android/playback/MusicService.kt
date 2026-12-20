@@ -1,7 +1,6 @@
 package com.metrolist.android.playback
 
 import android.annotation.SuppressLint
-import android.app.KeyguardManager
 import android.app.PendingIntent
 import android.content.ComponentName
 import android.content.Intent
@@ -3228,9 +3227,7 @@ class MusicService :
     }
 
     private suspend fun updateWidgetProgress() {
-        val power = requireNotNull(getSystemService(PowerManager::class.java))
-        val keyguard = requireNotNull(getSystemService(KeyguardManager::class.java))
-        if (!power.isInteractive || keyguard.isKeyguardLocked || !widgetManager.hasProgressWidgets.value) return
+        if (!widgetManager.hasProgressWidgets.value) return
         val song = player.currentSong.value ?: return
         val duration = widgetDuration()
         if (duration <= 0) return
@@ -3799,7 +3796,6 @@ class MusicService :
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         if (::player.isInitialized) {
-            widgetManager.refreshProgressDemand()
             updateWidgetsNow()
         }
     }
