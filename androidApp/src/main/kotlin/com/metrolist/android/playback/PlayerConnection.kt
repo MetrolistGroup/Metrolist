@@ -1492,8 +1492,11 @@ class PlayerConnection(
         player.skipToQueueItem(if (toIndex >= 0) toIndex else index, resumePlayback = localSongChangeStartsPlayback())
     }
 
-    override fun skipToQueueEntry(entryKey: Long) {
-        if (deferUntilConnected { skipToQueueEntry(entryKey) }) return
+    override fun skipToQueueEntry(
+        entryKey: Long,
+        backward: Boolean,
+    ) {
+        if (deferUntilConnected { skipToQueueEntry(entryKey, backward) }) return
         if (AndroidListenTogetherManager.isGuestPlaybackLocked) return
         val player = musicService?.player ?: return
         val state = player.queueState.value
@@ -1515,7 +1518,7 @@ class PlayerConnection(
             return
         }
         if (updatedSong != null) player.moveQueueItem(index, targetIndex, updatedSong)
-        player.skipToQueueItem(targetIndex, resumePlayback = localSongChangeStartsPlayback())
+        player.skipToQueueItem(targetIndex, resumePlayback = localSongChangeStartsPlayback(), backward = backward)
     }
 
     fun setPlaybackPitch(pitch: Float) {

@@ -206,7 +206,10 @@ class PlaybackControllerPlayerSession(
 
     override fun skipToPreviousTrack() = controller.skipToPreviousTrack()
 
-    override fun skipToQueueEntry(entryKey: Long) {
+    override fun skipToQueueEntry(
+        entryKey: Long,
+        backward: Boolean,
+    ) {
         val song = queueSong(entryKey) ?: return
         if (entryKey < 0) {
             controller.playSuggestedTrack(song)

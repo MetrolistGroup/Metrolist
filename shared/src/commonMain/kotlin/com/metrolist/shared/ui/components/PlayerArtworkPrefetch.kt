@@ -43,7 +43,7 @@ internal fun PlayerUiState.hasPreviousTrack(): Boolean = currentQueueIndex in 0 
 internal fun PlayerViewModel.previousTrackFromSwipe() {
     val state = uiState.value
     val entryKey = state.previousQueueIndex()?.let { state.queueEntryKeys.getOrNull(it) }
-    if (entryKey != null) playQueueEntry(entryKey) else previousTrack()
+    if (entryKey != null) playQueueEntry(entryKey, backward = true) else previousTrack()
 }
 
 // Preview URLs are best-effort; URL deduplication for prefetching lives in artworkPrefetchRequests.

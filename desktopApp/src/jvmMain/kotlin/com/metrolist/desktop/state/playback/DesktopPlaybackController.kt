@@ -215,6 +215,14 @@ class DesktopPlaybackController(
 
     override fun skipToPrevious() = PlayerState.skipPrevious()
 
+    override fun playQueueIndex(index: Int) {
+        val entry =
+            PlayerState.queue.state.value.entries
+                .getOrNull(index) ?: return
+        if (entry.song != state.value.queue.getOrNull(index)) return
+        PlayerState.playQueueOccurrence(entry.key)
+    }
+
     override fun setPlaybackSpeed(speed: Float) = PlayerState.setPlaybackSpeed(speed)
 
     override fun setPlaybackPitch(pitch: Float) = PlayerState.setPlaybackPitch(pitch)
