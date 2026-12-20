@@ -30,7 +30,7 @@
     <!-- Home -->
     <!-- Translators: Home-screen destination that opens listening history. -->
     <string name="history">Lịch sử</string>
-    <string name="recently_played">Recently played</string>
+    <string name="recently_played">Nghe gần đây</string>
     <!-- Translators: Label for mood and genres in the Home and browse screens. -->
     <string name="mood_and_genres">Tâm trạng và thể loại</string>
     <!-- Translators: Label for footer greeting in the Home. -->
@@ -67,7 +67,7 @@
     <!-- Translators: Song menu action in the listening history that edits the title, artists or album saved for one play. -->
     <string name="edit_history_entry">Edit history entry</string>
     <!-- Translators: Song menu action in the listening history that deletes one play from the history. -->
-    <string name="remove_from_history">Remove from history</string>
+    <string name="remove_from_history">Xoá khỏi lịch sử</string>
     <!-- Translators: Label for most viewed videos in the Home and browse screens. -->
     <string name="most_viewed_videos">Video nhạc được xem nhiều nhất</string>
     <!-- Search -->
@@ -106,7 +106,7 @@
     <!-- Translators: Content description of the icon button that restores a setting's default value. -->
     <string name="settings_reset_to_default">Khôi phục mặc định</string>
     <!-- Translators: Label for mix in the Home and browse screens. -->
-    <string name="mix">Mix</string>
+    <string name="mix">Bản trộn</string>
     <!-- Menu -->
     <!-- Translators: Menu action that opens details for the selected media item. -->
     <string name="details">Chi tiết</string>
@@ -161,7 +161,7 @@
     <!-- Translators: Imperative action label for cancel all in the downloads. -->
     <string name="download_cancel_all">Hủy tất cả</string>
     <!-- Translators: Confirmation before canceling every download in the queue. Completed downloads are kept. -->
-    <string name="download_cancel_all_confirmation">Cancel all queued downloads? Completed downloads will be kept.</string>
+    <string name="download_cancel_all_confirmation">Đồng ý huỷ danh sách tải? Các bài hát đã tải không bị ảnh hưởng.</string>
     <!-- Translators: Empty-state message shown on the downloads screen when nothing is downloading. -->
     <string name="downloads_empty">Không có tệp nào đang tải xuống</string>
     <!-- Translators: Empty-state guidance shown on the downloads screen when nothing is downloading. -->
@@ -177,7 +177,7 @@
     <!-- Translators: Imperative action label for view artist in the multiple app screens. -->
     <string name="view_artist">Xem nghệ sĩ</string>
     <!-- Translators: Imperative action label that opens the artist list for a song with several artists. -->
-    <string name="view_artists">View artists</string>
+    <string name="view_artists">Xem thêm về tác giả</string>
     <!-- Translators: Imperative action label for view song info in the player menu. -->
     <string name="view_song_info">Xem thông tin bài hát</string>
     <!-- Translators: Imperative action label for view album in the multiple app screens. -->
@@ -225,7 +225,7 @@
     <!-- Translators: Confirmation message about copied in the multiple app screens. -->
     <string name="copied">Đã sao chép vào clipboard</string>
     <!-- Translators: Error shown when the clipboard rejects a copy action. -->
-    <string name="clipboard_copy_failed">Could not copy to clipboard</string>
+    <string name="clipboard_copy_failed">Không thể sao chép vào bộ nhớ tạm</string>
     <!-- Translators: Imperative action label for edit lyrics in the player menu and lyrics view. -->
     <string name="edit_lyrics">Sửa lời bài hát</string>
     <string name="lyrics_song_artist">Nghệ sĩ của bài hát</string>
@@ -253,9 +253,9 @@
     <string name="edit_playlist">Chỉnh sửa danh sách phát</string>
     <!-- Translators: Action label for editing the playlist cover image. -->
     <string name="edit_playlist_cover">Sửa ảnh bìa danh sách phát</string>
-    <string name="playlist_cover_local">Only in Metrolist</string>
-    <string name="playlist_cover_local_description">Change the cover on this device without changing YouTube Music.</string>
-    <string name="playlist_cover_youtube">Sync with YouTube Music</string>
+    <string name="playlist_cover_local">Chỉ có trên Metrolist</string>
+    <string name="playlist_cover_local_description">Thay đổi ảnh bìa trên thiết bị này nhưng không làm thay đổi trên Youtube Music.</string>
+    <string name="playlist_cover_youtube">Đồng bộ với Youtube Music</string>
     <!-- Translators: Notice explaining that a YouTube Music account must be verified to change a synced playlist cover. -->
     <string name="edit_playlist_cover_note">Tài khoản của bạn phải được liên kết với số điện thoại và xác minh trên YouTube Music để đổi ảnh bìa danh sách phát</string>
     <!-- Translators: Notice that the new playlist cover takes a moment to appear after selecting an image. -->
@@ -447,7 +447,7 @@
     <string name="auto_load_more">Tự động tải thêm bài hát</string>
     <!-- Translators: Supporting text beneath the auto load more option in the settings. -->
     <string name="auto_load_more_desc">Tự động thêm các bài hát tương tự vào hàng đợi đài phát và mix khi gần hết</string>
-    <string name="classic_recommendations">Classic recommendations</string>
+    <string name="classic_recommendations">Gợi ý kinh điển</string>
     <string name="classic_recommendations_desc">Build Quick picks from your own listening history and play your personal YouTube up next in order, like Metrolist 13</string>
     <string name="classic_recommendations_desc_desktop">Play your personal YouTube up next in order, like Metrolist 13</string>
     <!-- Translators: Imperative action label for skip silence in the settings. -->
@@ -595,7 +595,7 @@
     <!-- Translators: Imperative action label for clear search history in the Home and browse screens and settings. -->
     <string name="clear_search_history">Xóa lịch sử tìm kiếm</string>
     <!-- Translators: Progress label shown while saved search queries are being cleared. -->
-    <string name="clearing_search_history">Clearing search history…</string>
+    <string name="clearing_search_history">Đang xoá lịch sử tìm kiếm...</string>
     <string name="clearing_search_history_progress">Clearing search history… %1$d submitted to YouTube Music for removal</string>
     <!-- Translators: Supporting text beneath the clear search history option in the settings. -->
     <string name="settings_clear_search_history_description">Xóa các tìm kiếm đã lưu khỏi thiết bị này và YouTube</string>
@@ -688,9 +688,9 @@
     <string name="open_github_profile">Mở trang GitHub</string>
     <!-- Translators: Label for sponsor developer in the About screen. -->
     <string name="sponsor_developer">Tài trợ cho lập trình viên</string>
-    <string name="support_prompt_title">Enjoying the app?</string>
-    <string name="support_prompt_message">Support Metrolist's development by supporting the developers behind it. Tap someone to open their support page.</string>
-    <string name="support_prompt_never_show">Never show this again</string>
+    <string name="support_prompt_title">Bạn có thích ứng dụng này không?</string>
+    <string name="support_prompt_message">Ủng hộ sự phát triển của Metrolist bằng cách ủng hộ những người tạo ra nó. Nhấp vào một người để mở trang ủng hộ của họ.</string>
+    <string name="support_prompt_never_show">Không hiển thị lại</string>
     <!-- Translators: Label for credits collaborator; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for discord in the multiple app screens. -->
     <!-- Translators: Label for telegram in the About screen. -->
@@ -715,13 +715,13 @@
     <!-- Translators: Label for about tab info in the About screen. -->
     <!-- Discord Settings -->
     <!-- Translators: Imperative action label for enable rich presence in the Discord integration. -->
-    <string name="discord_enable_rich_presence">Discord Rich Presence</string>
+    <string name="discord_enable_rich_presence">Trạng thái hoạt động Discord</string>
     <!-- Translators: Label for listen to metrolist in the Discord integration. -->
     <string name="discord_listen_to_metrolist">Nghe Metrolist</string>
     <!-- Translators: Supporting text beneath the login option in the Discord integration. -->
     <string name="discord_login_description">Kết nối tài khoản Discord của bạn</string>
     <!-- Translators: Label for rich presence in the Discord integration. -->
-    <string name="discord_rich_presence">Rich presence</string>
+    <string name="discord_rich_presence">Trạng thái hoạt động</string>
     <!-- Translators: Label for state in the Discord integration. -->
     <string name="discord_state">Trạng thái</string>
     <!-- Translators: Label for button1 text default; retained for translation compatibility but not currently referenced by app code. -->
@@ -734,7 +734,7 @@
     <string name="discord_status_not_initialized">Chưa khởi tạo</string>
     <!-- Translators: Label for authorized in the Discord integration. -->
     <string name="discord_status_authorized">Đã ủy quyền</string>
-    <string name="discord_activity_sharing_hint">If others can't see your music, check "Share my activity" in this account's Discord settings.</string>
+    <string name="discord_activity_sharing_hint">Nếu nhạc bạn đang phát không hiển thị, hãy bật \"Chia sẻ hoạt động của tôi\" trong cài đặt quyền riêng tư của Discord.</string>
     <!-- Translators: Error message about denied in the Discord integration. -->
     <string name="discord_error_denied">Discord đã từ chối ủy quyền.</string>
     <!-- Translators: Error message about connection in the Discord integration. -->
@@ -824,8 +824,8 @@
     <!-- Translators: Heading for devtools in the settings and app-wide dialogs. -->
     <!-- Translators: Label for devtools enabled in the About screen. -->
     <string name="metro_easter_egg_enabled">🚇 Welcome to the Metro! Mind the gap.</string>
-    <string name="metro_easter_egg_disabled">Metro mode disabled</string>
-    <string name="metro_easter_egg_title">Metro mode</string>
+    <string name="metro_easter_egg_disabled">Chế độ Metro đã tắt</string>
+    <string name="metro_easter_egg_title">Chế độ Metro</string>
     <string name="metro_easter_egg_description">Ride the MP14 train along the playback progress bar. Train artwork by @ipsumhh (x.com/ipsumhh).</string>
     <string name="devtools_render_backend">Nền tảng kết xuất</string>
     <string name="devtools_render_backend_description">Thay đổi có hiệu lực sau khi khởi động lại. Ghi đè API kết xuất của môi trường và JVM được ưu tiên. Skiko có thể chuyển sang phương án khác nếu nền tảng đã chọn không khởi tạo được.</string>
@@ -850,27 +850,27 @@
     <!-- Translators: Label for client legend content in the playback developer tools. -->
     <!-- Translators: Label for client legend access in the playback developer tools. -->
     <!-- Translators: Heading for the application failure log in the developer tools. -->
-    <string name="devtools_playback_log_title">Application event log</string>
+    <string name="devtools_playback_log_title">Nhật ký hoạt động ứng dụng</string>
     <!-- Translators: Supporting text beneath the application failure log. -->
     <!-- Translators: Empty-state message for the application failure log. -->
     <!-- Translators: Label for the application failure log count. %1$d is the captured event count. -->
-    <string name="devtools_playback_log_count">%1$d events captured</string>
+    <string name="devtools_playback_log_count">Đã ghi lại %1$d sự kiện</string>
     <!-- Translators: Label for log filter all in the playback developer tools. -->
     <!-- Translators: Label for log filter warnings in the playback developer tools. -->
     <!-- Translators: Error message about log filter errors in the playback developer tools. -->
     <!-- Translators: Label for log cleared in the playback developer tools. -->
-    <string name="devtools_playback_log_cleared">Application log cleared</string>
+    <string name="devtools_playback_log_cleared">Đã xóa nhật ký ứng dụng</string>
     <!-- Translators: Error message about log export in the playback developer tools. -->
-    <string name="devtools_playback_log_export_failed">Could not export the application log</string>
+    <string name="devtools_playback_log_export_failed">Không thể xuất nhật ký ứng dụng</string>
     <!-- Translators: Share-sheet title for the application failure log. -->
-    <string name="devtools_playback_log_share_title">Export application log</string>
+    <string name="devtools_playback_log_share_title">Xuất nhật ký ứng dụng</string>
     <!-- Translators: Input hint for search in the settings. -->
     <string name="settings_search_placeholder">Tìm kiếm cài đặt</string>
     <!-- Translators: Imperative action label for results; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Empty-state message for no results in the Home and browse screens and settings. -->
     <string name="settings_search_no_results">Không tìm thấy cài đặt nào</string>
     <!-- Translators: Supporting text beneath the no results option in the settings. %1$s is the search query. -->
-    <string name="settings_search_no_results_desc">Không có kết quả cho "%1$s"</string>
+    <string name="settings_search_no_results_desc">Không có kết quả cho \"%1$s\"</string>
     <!-- Translators: Empty-state message for no results in the search. -->
     <string name="search_no_results">Không tìm thấy kết quả</string>
     <!-- Translators: Label for back in the multiple app screens. -->
@@ -885,7 +885,7 @@
     <!-- Translators: Option or section label for app icon in the Appearance settings. -->
     <string name="appearance_app_icon">Biểu tượng ứng dụng</string>
     <!-- Translators: Credit line shown in the app icon selector for alternate icon designers. -->
-    <string name="appearance_app_icon_credit">Alternate icons by Kayé (@thy_k) and Tenzor (@tenzor_kaelith)</string>
+    <string name="appearance_app_icon_credit">Biểu tượng tương tự bởi Kayé (@thy_k) và Tenzor (@tenzor_kaelith)</string>
     <!-- Translators: Option or section label for material you in the settings. -->
     <!-- Translators: Supporting text beneath the material you option in the settings. -->
     <string name="material_you_description">Dùng bảng màu Material được tạo tự động</string>
@@ -894,12 +894,12 @@
     <!-- Translators: Supporting text beneath the song artwork colors option in the settings. -->
     <string name="song_artwork_colors_description">Ghi đè màu ứng dụng bằng ảnh bìa bài hát hiện tại khi có sẵn</string>
     <!-- Translators: Switch label in the desktop Appearance settings. Matugen is the name of a program and should not be translated. -->
-    <string name="matugen_colors">Matugen colors</string>
+    <string name="matugen_colors">Màu Matugen</string>
     <!-- Translators: Supporting text beneath the Matugen colors switch. Keep the file path unchanged. -->
-    <string name="matugen_colors_description">Use the wallpaper palette Matugen writes to ~/.config/metrolist/matugen.properties</string>
+    <string name="matugen_colors_description">Dùng bảng màu hình nền Matugen được ghi trong ~/.config/metrolist/matugen.properties</string>
     <!-- Translators: Option or section label for palette style in the Appearance settings. -->
     <string name="theme_palette_content">Nội dung</string>
-    <string name="theme_palette_dynamic">Dynamic</string>
+    <string name="theme_palette_dynamic">Năng động</string>
     <string name="theme_palette_style">Kiểu bảng màu</string>
     <!-- Translators: Supporting text beneath the palette style system option in the Appearance settings. -->
     <!-- Translators: Option or section label for palette tonal spot in the Appearance settings. -->
@@ -1257,7 +1257,7 @@
     <!-- Translators: Title of the Android Auto setting for voice queries that match both a song title and an artist name. -->
     <string name="android_auto_voice_search_name_conflict">Voice search name conflicts</string>
     <!-- Translators: Description text beneath the voice search name conflict option in the Android Auto settings. -->
-    <string name="android_auto_voice_search_name_conflict_desc">Choose whether a name that matches both a song and an artist starts the song or the artist's songs.</string>
+    <string name="android_auto_voice_search_name_conflict_desc">Choose whether a name that matches both a song and an artist starts the song or the artist\'s songs.</string>
     <!-- Translators: Option label for preferring the song title when a voice query matches both a song and an artist. -->
     <string name="android_auto_voice_search_prefer_song">Prefer song</string>
     <!-- Translators: Option label for preferring the artist when a voice query matches both a song and an artist. -->
@@ -1278,7 +1278,7 @@
     <!-- Translators: Confirmation prompt for continue playback in the app-wide dialogs. -->
     <string name="continue_playback_title">Tiếp tục phát?</string>
     <!-- Translators: Confirmation prompt for continue playback in the app-wide dialogs. %1$s is the song title. -->
-    <string name="continue_playback_message">Tiếp tục phát "%1$s"?</string>
+    <string name="continue_playback_message">Tiếp tục phát \"%1$s\"?</string>
     <!-- Translators: Label for yes in the multiple app screens. -->
     <string name="yes">Có</string>
     <!-- Translators: Label for no in the multiple app screens. -->
@@ -2175,7 +2175,7 @@
     <!-- Translators: Supporting text beneath the export format m3u option in the collection export dialog. -->
     <string name="export_format_m3u_description">Tệp danh sách phát chứa liên kết YouTube Music</string>
     <!-- Translators: Option in the collection export dialog. %1$s is the file extension, e.g. csv or m3u. -->
-    <string name="export_as_format">Xuất dưới dạng "%1$s"</string>
+    <string name="export_as_format">Xuất dưới dạng \"%1$s\"</string>
     <!-- Translators: Progress message while a collection is being exported. %1$s is the collection name. -->
     <string name="exporting_collection">Đang xuất %1$s</string>
     <!-- Translators: Confirmation message about export saved in the collection export dialog. -->
@@ -2923,7 +2923,7 @@
     <!-- Translators: Warning beneath the sensitive-data message in advanced YouTube sign-in. -->
     <string name="token_login_sensitive_warning_generic">KHÔNG chia sẻ mã thông báo.</string>
     <!-- Translators: The labels are the signed-in token menu item, Show token, Save changes and Sign in. -->
-    <string name="token_login_guide">1. On a device where you are signed in, open the Metrolist account menu and select "%1$s". Turn on "%2$s" and copy the entire token.\n2. On this device, turn on "%2$s", replace all the text with your token and select "%3$s".\n\nIf verification fails, check your connection and make sure you copied the whole token. If you are still signed out, choose "%4$s" in the account menu.\n\nAnyone with your token can access your account.</string>
+    <string name="token_login_guide">1. On a device where you are signed in, open the Metrolist account menu and select \"%1$s\". Turn on \"%2$s\" and copy the entire token.\n2. On this device, turn on \"%2$s\", replace all the text with your token and select \"%3$s\".\n\nIf verification fails, check your connection and make sure you copied the whole token. If you are still signed out, choose \"%4$s\" in the account menu.\n\nAnyone with your token can access your account.</string>
     <!-- Translators: Error message about missing auth cookie in the advanced YouTube sign-in. -->
     <string name="token_login_error_missing_auth_cookie">Cần có cookie SAPISID, __Secure-1PAPISID hoặc __Secure-3PAPISID không rỗng.</string>
     <!-- Translators: Heading for picker in the account menu. -->
@@ -3058,7 +3058,7 @@
     <string name="cast_background_expired">Background casting ended. Reconnect and keep Metrolist open.</string>
     <string name="cast_listen_together_active">Leave Listen Together before casting.</string>
     <string name="cast_device_description_url">Device description URL</string>
-    <string name="cast_device_description_url_hint">Use the renderer's HTTP device description URL with its private IPv4 address. Hostnames are not supported.</string>
+    <string name="cast_device_description_url_hint">Use the renderer\'s HTTP device description URL with its private IPv4 address. Hostnames are not supported.</string>
     <!-- Translators: Message explaining permission required in the casting. -->
     <string name="cast_permission_required">Cần quyền truy cập mạng cục bộ để tìm thiết bị truyền.</string>
     <!-- Translators: Imperative action label for no media in the casting. -->
@@ -4741,14 +4741,14 @@
     <!-- Translators: Supporting text beneath the notification channel option in the playlist import. -->
     <string name="import_notification_channel_desc">Hiển thị tiến trình và kết quả nhập danh sách phát</string>
     <!-- Translators: Progress or status message for notification in progress in the playlist import. %1$s is the playlist name. -->
-    <string name="import_notification_in_progress">Đang nhập "%1$s"</string>
+    <string name="import_notification_in_progress">Đang nhập \"%1$s\"</string>
     <!-- Translators: Label for notification matching; retained for translation compatibility but not currently referenced by app code. %1$d is the matched song count; %2$d is the total song count. -->
     <!-- Translators: Confirmation message about notification in the playlist import. %1$d is the imported song count; %2$s is the playlist name. -->
-    <string name="import_notification_success">Đã nhập %1$d bài hát vào "%2$s"</string>
+    <string name="import_notification_success">Đã nhập %1$d bài hát vào \"%2$s\"</string>
     <!-- Translators: Label for notification partial in the playlist import. %1$d is the imported song count; %2$s is the playlist name; %3$d is the unmatched song count. -->
-    <string name="import_notification_partial">Đã nhập %1$d bài hát vào "%2$s" (không tìm thấy %3$d bài)</string>
+    <string name="import_notification_partial">Đã nhập %1$d bài hát vào \"%2$s\" (không tìm thấy %3$d bài)</string>
     <!-- Translators: Error message about notification in the playlist import. %1$s is the playlist name; %2$s is the failure reason. -->
-    <string name="import_notification_failed">Không thể nhập "%1$s": %2$s</string>
+    <string name="import_notification_failed">Không thể nhập \"%1$s\": %2$s</string>
     <!-- Translators: Error message about unsupported link in the playlist import. -->
     <string name="import_error_unsupported_link">Liên kết này không được nhận diện hoặc không được hỗ trợ.</string>
     <!-- Translators: Error message about empty playlist in the playlist import. -->
@@ -4762,7 +4762,7 @@
     <!-- Translators: Heading for duplicate playlist in the playlist import. -->
     <string name="import_duplicate_playlist_title">Danh sách phát đã tồn tại</string>
     <!-- Translators: Confirmation prompt for duplicate playlist in the playlist import. %1$s is the playlist name; %2$d is the existing song count. -->
-    <string name="import_duplicate_playlist_message">Đã có danh sách phát tên "%1$s" với %2$d bài hát. Vẫn nhập?</string>
+    <string name="import_duplicate_playlist_message">Đã có danh sách phát tên \"%1$s\" với %2$d bài hát. Vẫn nhập?</string>
     <!-- Translators: Imperative action label for duplicate playlist import anyway in the playlist import. -->
     <string name="import_duplicate_playlist_import_anyway">Vẫn nhập</string>
     <!-- Translators: Imperative action label for duplicate playlist skip in the playlist import. -->
@@ -5349,7 +5349,7 @@
     <string name="keep_paused_on_song_change">Giữ tạm dừng khi đổi bài</string>
     <string name="keep_paused_on_song_change_description">Giữ trạng thái tạm dừng khi bỏ qua hoặc chọn bài khác trên thiết bị này</string>
     <string name="play_alongside_other_apps">Play alongside other apps</string>
-    <string name="play_alongside_other_apps_description">Keep music playing when other apps play audio or use the microphone. Metrolist won't request audio focus except in cars, which need it to play sound.</string>
+    <string name="play_alongside_other_apps_description">Keep music playing when other apps play audio or use the microphone. Metrolist won\'t request audio focus except in cars, which need it to play sound.</string>
     <string name="error_audio_output_unavailable">Đầu ra âm thanh không khả dụng. Hãy kiểm tra cài đặt âm thanh hệ thống rồi thử phát lại.</string>
     <string name="playlist_removed_from_youtube">Danh sách phát này không còn trên YouTube Music và đã bị xóa khỏi thư viện của bạn. Các bài hát đã tải xuống vẫn dùng được.</string>
     <string name="mini_player_cookie_artwork">Ảnh bìa hình bánh quy</string>
@@ -5522,7 +5522,7 @@
     <!-- Translators: Sticker label for the Listening Age chapter in Wrapped. -->
     <string name="wrapped_listening_age_eyebrow">Your listening age</string>
     <!-- Translators: Headline showing the user's calculated listening age in Wrapped. -->
-    <string name="wrapped_listening_age_headline">You listen like you're %1$d</string>
+    <string name="wrapped_listening_age_headline">You listen like you\'re %1$d</string>
     <!-- Translators: Subtitle explaining the average release year and dominant decade in Wrapped. -->
     <string name="wrapped_listening_age_detail">Your streams average %1$d, with %2$ds energy leading the way.</string>
     <string name="wrapped_artist_mix">Your artist mix</string>
