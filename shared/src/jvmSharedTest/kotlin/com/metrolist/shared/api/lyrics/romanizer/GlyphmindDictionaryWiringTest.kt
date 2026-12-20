@@ -16,10 +16,13 @@ import io.ktor.http.headersOf
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import meow.nyx.glyphmind.Dictionaries
+import meow.nyx.glyphmind.DictionaryPack
 import meow.nyx.glyphmind.LanguageDetector
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
+import java.security.MessageDigest
+import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -230,6 +233,46 @@ class GlyphmindDictionaryWiringTest {
                 )
                 fixture.assertUninstalled()
                 assertPreparationFailure("IOException")
+            }
+        }
+
+    @Test
+    fun interruptedMultiRangeDownloadResumesFromTheSavedOffset() =
+        runBlocking {
+            val bytes = Random(6521).nextBytes(2 * 1024 * 1024 + 4096)
+            val digest = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+            val large = DictionaryPack("resume-test-v1", "https://example.invalid/resume.bin", bytes.size.toLong(), digest)
+            val requested = mutableListOf<String>()
+            var failSecondRange = true
+            val engine =
+                MockEngine { request ->
+                    val range = assertNotNull(request.headers[HttpHeaders.Range])
+                    requested += range
+                    val (first, last) = range.removePrefix("bytes=").split('-').map(String::toInt)
+                    if (first > 0 && failSecondRange) {
+                        failSecondRange = false
+                        throw IOException("connection dropped")
+                    }
+                    respond(
+                        bytes.copyOfRange(first, last + 1),
+                        HttpStatusCode.PartialContent,
+                        headersOf(HttpHeaders.ContentRange, "bytes $first-$last/${bytes.size}"),
+                    )
+                }
+            val root = Files.createTempDirectory("glyphmind-resume-").toFile()
+            try {
+                HttpClient(engine) { install(HttpTimeout) }.use { client ->
+                    val dictionaries = createGlyphmindDictionaries(root.absolutePath, client)
+                    assertFailsWith<IOException> { dictionaries.install(large) }
+                    assertContentEquals(bytes, dictionaries.install(large))
+                    assertContentEquals(bytes, dictionaries.readInstalled(large))
+                }
+                assertEquals(
+                    listOf("bytes=0-1048575", "bytes=1048576-2097151", "bytes=1048576-2097151", "bytes=2097152-${bytes.size - 1}"),
+                    requested,
+                )
+            } finally {
+                root.deleteRecursively()
             }
         }
 
