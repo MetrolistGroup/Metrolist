@@ -2147,8 +2147,6 @@
     <string name="device_connect_peer_details">%1$s\n%2$s</string>
     <string name="listen_together_server_label">%1$s · %2$s</string>
     <string name="settings_sound">Звук</string>
-    <string name="ui_enhancements">Улучшения UI</string>
-    <string name="ui_enhancements_description">Более скруглённые обложки, выразительные формы для аватаров исполнителей и индикаторы проигрывания вместо кнопок воспроизведения</string>
     <string name="appearance_floating_bottom_nav">Плавающая панель навигации</string>
     <string name="appearance_floating_bottom_nav_description">Отобразить плавающую панель над областью системной навигации. На ней - кнопки «Главная», «Библиотека» и отдельная кнопка «Поиск».</string>
     <string name="lyrics_provider_lrcred_description">База текстов песен с построчными и пословными таймкодами или автоматической синхронизацией</string>

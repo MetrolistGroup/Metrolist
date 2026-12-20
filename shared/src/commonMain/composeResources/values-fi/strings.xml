@@ -1905,8 +1905,6 @@
     <string name="playlist_cover_update_failed">Soittolistan kuvan muokkaaminen epäonnistui</string>
     <string name="now_playing">Nyt kuunnellaan</string>
     <string name="bottom_sheet_pane_title">Alapaneeli</string>
-    <string name="ui_enhancements">Käyttöliittymän parannukset</string>
-    <string name="ui_enhancements_description">Pyöreämmät kuvat, ilmeikkäät muodot artisteille ja toiston ilmaisimet nappien sijaan</string>
     <string name="lyrics_provider_lrcred_description">Riveihin ja sanoihin synkronoitujen sanoitusten tietokanta, tukee sekä aikaleimallisia että automaattisesti synkronoituja sanoituksia</string>
     <string name="foreign_import_title">Tuo toisesta sovelluksesta</string>
     <string name="foreign_import_desc">Tuo tykkäyksesi, soittolistasi ja kuunteluhistoriasi InnerTune-, OuterTune-, ViMusic-, RiMusic-, Kreate- tai SimpMusic-varmuuskopiosta. Sovellus säilyttää nykyisen kirjastosi.</string>
