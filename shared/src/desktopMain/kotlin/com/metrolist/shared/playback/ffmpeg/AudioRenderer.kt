@@ -198,7 +198,7 @@ class AudioRenderer internal constructor(
                             tempoProcessor?.close()
                             tempoProcessor = null
                         }
-                        if ((playbackSpeed != 1f || playbackPitch != 1f) && tempoProcessor == null) {
+                        if ((playbackSpeed != 1f || playbackPitch != 1f) && tempoProcessor == null && AudioTempoProcessor.available) {
                             tempoProcessor = AudioTempoProcessor(sampleRate, channelCount, playbackSpeed, playbackPitch)
                             processorSpeed = playbackSpeed
                             processorPitch = playbackPitch
