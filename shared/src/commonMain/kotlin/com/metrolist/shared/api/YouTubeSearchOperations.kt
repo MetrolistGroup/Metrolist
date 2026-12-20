@@ -42,7 +42,6 @@ import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
@@ -133,27 +132,27 @@ internal class YouTubeSearchOperations(
         }
 
         if (!useAccount || continuation != null) return catalog()
-        return coroutineScope {
-            // YouTube records history on the signed-in search itself. Only decode it if the catalog fails.
-            val history =
-                async(start = CoroutineStart.UNDISPATCHED) {
-                    try {
-                        withTimeoutOrNull(SEARCH_HISTORY_TIMEOUT_MS) { innerTube.request(true) }
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        Logger.w("YouTubeSearch", "Search history request failed type=${e::class.simpleName}")
-                        null
-                    }
+        currentCoroutineContext().ensureActive()
+        // Start on this account before suspending. InnerTube cancels the request on session changes.
+        val history =
+            innerTube.httpClient.async(start = CoroutineStart.UNDISPATCHED) {
+                try {
+                    withTimeoutOrNull(SEARCH_HISTORY_TIMEOUT_MS) { innerTube.request(true) }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Logger.w("YouTubeSearch", "Search history request failed type=${e::class.simpleName}")
+                    null
                 }
-            try {
-                catalog()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                val fallback = history.await() ?: throw e
-                SearchResponse(fallback.bodyLimited(FEED_RESPONSE_LIMIT), authenticated = true)
             }
+        return try {
+            catalog()
+        } catch (e: CancellationException) {
+            history.cancel()
+            throw e
+        } catch (e: Exception) {
+            val fallback = history.await() ?: throw e
+            SearchResponse(fallback.bodyLimited(FEED_RESPONSE_LIMIT), authenticated = true)
         }
     }
 

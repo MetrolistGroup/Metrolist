@@ -13,6 +13,7 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.job
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
@@ -93,12 +94,13 @@ class YouTubeAccountParserTest {
                     repository.searchFiltered("fixture", SearchFilter.SONG, assertNotNull(tracks.continuation), recordSearchHistory = true)
                 assertEquals("fixture-song", next.items.single().id)
                 assertEquals("fixture-song", repository.search("fixture", recordSearchHistory = false).single().id)
-                assertEquals(2, engine.requestHistory.count { it.headers[HttpHeaders.Authorization] != null })
                 assertEquals("account-visitor", tube.visitorData)
             } finally {
-                tube.close()
                 client.close()
+                client.coroutineContext.job.join()
+                tube.close()
             }
+            assertEquals(2, engine.requestHistory.count { it.headers[HttpHeaders.Authorization] != null })
         }
 
     @Test
