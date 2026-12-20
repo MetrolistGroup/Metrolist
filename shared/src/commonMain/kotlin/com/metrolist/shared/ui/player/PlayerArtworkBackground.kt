@@ -442,8 +442,9 @@ internal fun FullscreenThumbnailBackground(
                         drawContent()
                         drawRect(brush = videoMask, blendMode = BlendMode.DstIn)
                     }
+            // Android samples frames only while a callback is set, and that sampling also crops baked-in letterboxing.
             if (canvasContent != null) {
-                canvasContent(videoModifier, null)
+                canvasContent(videoModifier) {}
             } else if (animatedCoverUrl != null) {
                 AnimatedCoverVideo(
                     url = animatedCoverUrl,
@@ -457,6 +458,7 @@ internal fun FullscreenThumbnailBackground(
                         onAnimatedCoverError(animatedCoverUrl)
                     },
                     onReadyChanged = { coverReady = it },
+                    onFrame = {},
                     modifier = videoModifier,
                 )
             }
