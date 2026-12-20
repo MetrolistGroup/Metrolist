@@ -227,7 +227,7 @@ fun HomeContent(
 ) {
     val activeSongId =
         remember(currentSongId) {
-            derivedStateOf { currentSongId.value.takeUnless { Settings.shared.uiEnhancements } }
+            derivedStateOf<String?> { null }
         }
     val localShelfCache = remember { HomeShelfCache() }
     val scrollConnection = rememberHomePagination(uiState, listState, onLoadMore)

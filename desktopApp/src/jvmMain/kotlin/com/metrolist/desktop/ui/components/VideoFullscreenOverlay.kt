@@ -124,7 +124,6 @@ import com.metrolist.shared.ui.menu.CursorDropdownMenu
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.widthBreakpoint
-import com.metrolist.shared.ui.theme.uiEnhanced
 import com.metrolist.shared.utils.OsUtil
 import com.metrolist.shared.utils.ShareUrls
 import com.metrolist.shared.utils.formatDuration
@@ -729,7 +728,7 @@ private fun FullscreenVideoControls(
                             AsyncImage(
                                 url = track.previewThumbnailUrl,
                                 contentDescription = stringResource(Res.string.thumbnail),
-                                modifier = Modifier.size(48.dp).clip(RoundedCornerShape(uiEnhanced(4.dp, 8.dp))),
+                                modifier = Modifier.size(48.dp).clip(RoundedCornerShape(8.dp)),
                             )
                             Spacer(Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f, fill = false).padding(end = 12.dp)) {
