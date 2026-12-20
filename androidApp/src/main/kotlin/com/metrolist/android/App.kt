@@ -14,6 +14,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.database.sqlite.SQLiteFullException
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -28,6 +29,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.edit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
+import androidx.room3.useReaderConnection
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import com.metrolist.android.backup.BackupRestoreManager
@@ -159,7 +161,12 @@ class App :
             recovery =
                 StartupRecovery(CrashHandler.store(base).pendingReportId()) {
                     infrastructureReady = false
-                    CrashHandler.record(base, it)
+                    // Saving a crash report also needs disk space.
+                    if (it is SQLiteFullException) {
+                        StartupRecovery.Failure.StorageFull
+                    } else {
+                        StartupRecovery.Failure.Report(CrashHandler.record(base, it))
+                    }
                 }
             var context = base
             recovery.run { context = AppLocale.wrap(base) }
@@ -210,6 +217,8 @@ class App :
                         infrastructureReady = true
                         withContext(Dispatchers.IO) {
                             playbackNetworkMonitor.start()
+                            // Open Room under startup recovery before background observers race to configure the journal.
+                            if (onboardingManager.isComplete) get<MusicDatabase>().useReaderConnection { }
                             Snapshot.withMutableSnapshot { SongLikeState.initialize() }
                             AuthManager().restorePersistedSession()
                         }

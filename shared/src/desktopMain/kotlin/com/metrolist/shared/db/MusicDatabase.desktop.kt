@@ -23,3 +23,5 @@ internal fun getDesktopDatabaseBuilder(dbFile: File): RoomDatabase.Builder<Music
         .addCallback(SongPlayTimeRecovery)
         .addMigrations(*DATABASE_MIGRATIONS)
 }
+
+internal actual fun Throwable.isDatabaseReadFailure(): Boolean = false

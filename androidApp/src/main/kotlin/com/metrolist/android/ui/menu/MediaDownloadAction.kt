@@ -34,6 +34,7 @@ import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
+import com.metrolist.shared.state.observeDownloadedSongIds
 import com.metrolist.shared.storage.loadPlaylistForDownload
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.PopupContent
@@ -83,7 +84,7 @@ internal fun rememberMediaDownloadAction(
                 if (item.id.startsWith("auto:") && item.id != "auto:uploaded") {
                     combine(
                         flow { emit(loadSongs().mapTo(mutableSetOf()) { it.id }) },
-                        database.dao().cachedAudioIdsByKind(KIND_DOWNLOAD),
+                        database.observeDownloadedSongIds(),
                     ) { ids, downloaded ->
                         areAllSongsDownloaded(ids, downloaded.toSet())
                     }
