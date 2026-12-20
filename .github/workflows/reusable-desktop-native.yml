@@ -35,6 +35,11 @@ on:
         required: false
         default: false
         type: boolean
+      appimage-update-information:
+        description: Update information embedded in a Linux AppImage; empty embeds none
+        required: false
+        default: ''
+        type: string
     secrets:
       SENTRY_AUTH_TOKEN:
         required: false
@@ -187,6 +192,8 @@ jobs:
       - name: Package native tester
         id: package
         shell: bash
+        env:
+          METROLIST_APPIMAGE_UPDATE_INFORMATION: ${{ inputs.appimage-update-information }}
         run: |
           python scripts/desktop-native-image/package.py --platform "$NATIVE_PLATFORM" \
             --image "$NATIVE_WORK/image" --output "$NATIVE_WORK/packages"

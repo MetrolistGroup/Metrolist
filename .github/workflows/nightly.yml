@@ -93,6 +93,7 @@ jobs:
       flex-scheduling: ${{ github.event_name == 'schedule' }}
       platform: linux-x64
       app-version: ${{ needs.version.outputs.value }}
+      appimage-update-information: gh-releases-zsync|${{ github.repository_owner }}|${{ github.event.repository.name }}|nightly|Metrolist-Desktop-linux-x64.AppImage.zsync
     secrets:
       LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
       LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
@@ -313,6 +314,11 @@ jobs:
           name: nightly-ios
           path: artifacts/ios
 
+      - name: Install zsync
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y zsync
+
       - name: Prepare nightly assets
         shell: bash
         env:
@@ -339,6 +345,8 @@ jobs:
           mkdir nightly-assets
           cp "${apks[0]}" nightly-assets/Metrolist.apk
           cp "${appimages[0]}" nightly-assets/Metrolist-Desktop-linux-x64.AppImage
+          # AppImageUpdate fetches this through the update information embedded at build time.
+          (cd nightly-assets && zsyncmake -u Metrolist-Desktop-linux-x64.AppImage -o Metrolist-Desktop-linux-x64.AppImage.zsync Metrolist-Desktop-linux-x64.AppImage)
           cp "${zips[0]}" nightly-assets/Metrolist-Desktop-windows.zip
           [[ "$INSTALLER" != true ]] || cp "${installers[0]}" nightly-assets/Metrolist-Installer-windows-x64.exe
           cp "${dmgs[0]}" nightly-assets/Metrolist-Desktop-macos-arm64.dmg
