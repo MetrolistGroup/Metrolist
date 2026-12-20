@@ -126,6 +126,7 @@ import com.metrolist.shared.ui.crash.CrashLogsScreen
 import com.metrolist.shared.ui.crash.CrashScreenshotHint
 import com.metrolist.shared.ui.crash.CrashScreenshotHintText
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.morphSafe
 import com.metrolist.shared.ui.tv.tvHorizontalScrollFocus
 import com.metrolist.shared.ui.tv.tvVerticalScrollFocus
 import com.metrolist.shared.ui.utils.setText
@@ -466,7 +467,7 @@ private fun CrashScreen(
                                     0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
                                     labels.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
                                     else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                                }
+                                }.morphSafe()
                             Button(
                                 onClick = actions[index],
                                 modifier = Modifier.weight(1f).animateWidth(interactionSource, 12.dp),
