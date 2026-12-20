@@ -66,7 +66,7 @@ internal class YouTubeSearchOperations(
     private companion object {
         const val MAX_SEARCH_HISTORY_CLEAR_PAGES = 100
         const val MAX_STALE_SEARCH_HISTORY_READS = 5
-        const val SEARCH_HISTORY_TIMEOUT_MS = 3_000L
+        const val ACCOUNT_FALLBACK_TIMEOUT_MS = 3_000L
         const val TOP_RESULT_ALBUM_TIMEOUT_MS = 3_000L
     }
 
@@ -147,7 +147,7 @@ internal class YouTubeSearchOperations(
             innerTube.httpClient.async(start = CoroutineStart.UNDISPATCHED) {
                 pendingHistoryWrites.update { it + 1 }
                 try {
-                    withTimeoutOrNull(SEARCH_HISTORY_TIMEOUT_MS) { innerTube.request(true) }
+                    innerTube.request(true)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -162,7 +162,8 @@ internal class YouTubeSearchOperations(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            val fallback = history.await() ?: throw e
+            // A slow fallback can stop blocking results while history deletion still waits for the write.
+            val fallback = withTimeoutOrNull(ACCOUNT_FALLBACK_TIMEOUT_MS) { history.await() } ?: throw e
             SearchResponse(fallback.bodyLimited(FEED_RESPONSE_LIMIT), authenticated = true)
         }
     }

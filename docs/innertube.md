@@ -49,7 +49,7 @@ Greyed browse rows with a title and duration remain eligible for playback, inclu
 
 ## Search
 
-All and Tracks use the public YouTube Music catalog with the selected content locale. Signed-in results can omit original recordings even with a fresh visitor ID. When a signed-in user records search history, Metrolist also submits the query to their account in parallel. It uses that response only if the catalog request fails. Pausing history skips the account request. History refresh and deletion wait for pending writes so a late response cannot restore a deleted query.
+All and Tracks use the public YouTube Music catalog with the selected content locale. Signed-in results can omit original recordings even with a fresh visitor ID. When a signed-in user records search history, Metrolist also submits the query to their account in parallel. It uses that response only if the catalog request fails. Pausing history skips the account request. History refresh and deletion wait for pending account requests even after search stops waiting for fallback results. If the HTTP request times out, only YouTube Music knows whether it recorded the query.
 
 Tracks pages reuse the catalog visitor and continuation token without changing the account session. Loading another page does not submit the query again. Other filters still use the account when history is on. After a content-region change clears the visitor ID, those filters fetch a replacement before searching.
 
