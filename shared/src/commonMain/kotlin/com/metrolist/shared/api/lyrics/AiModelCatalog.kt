@@ -15,8 +15,10 @@ import io.ktor.client.request.prepareGet
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -233,7 +235,9 @@ class AiModelCatalog(
                 if (!response.status.isSuccess()) return null
                 val text = response.body ?: return null
                 // Decode only model metadata, without retaining the full catalog's JSON tree.
-                modelsDevJson.decodeFromString<Map<String, ModelsDevProvider>>(text).also { modelsDev = it }
+                withContext(Dispatchers.Default) {
+                    modelsDevJson.decodeFromString<Map<String, ModelsDevProvider>>(text)
+                }.also { modelsDev = it }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
