@@ -91,6 +91,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.playback.retainPlaybackKeyFocus
+import com.metrolist.shared.ui.theme.morphSafe
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.utils.formatDuration
 import kotlinx.coroutines.flow.drop
@@ -186,7 +187,7 @@ fun SleepTimerDialog(
                                     icon = MetrolistIcons.Outlined.MusicNote,
                                     text = stringResource(Res.string.sleep_timer_end_of_song),
                                     checked = quickStop == SleepTimerQuickStop.EndOfSong,
-                                    shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
+                                    shapes = ButtonGroupDefaults.connectedLeadingButtonShapes().morphSafe(),
                                     onClick = { quickStopIndex = quickStop.toggled(SleepTimerQuickStop.EndOfSong) },
                                     modifier = Modifier.weight(1f),
                                 )
@@ -194,7 +195,7 @@ fun SleepTimerDialog(
                                     icon = MetrolistIcons.AutoMirrored.Outlined.QueueMusic,
                                     text = stringResource(Res.string.sleep_timer_end_of_playlist),
                                     checked = quickStop == SleepTimerQuickStop.EndOfPlaylist,
-                                    shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
+                                    shapes = ButtonGroupDefaults.connectedTrailingButtonShapes().morphSafe(),
                                     onClick = { quickStopIndex = quickStop.toggled(SleepTimerQuickStop.EndOfPlaylist) },
                                     modifier = Modifier.weight(1f),
                                 )

@@ -186,6 +186,7 @@ import com.metrolist.shared.ui.navigation.ContentMaxWidth
 import com.metrolist.shared.ui.navigation.navigationPageSource
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.navigation.widthBreakpoint
+import com.metrolist.shared.ui.theme.morphSafe
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.carouselScroll
 import com.metrolist.shared.ui.utils.desktopArrowScroll
@@ -1109,9 +1110,9 @@ private fun ArtistHeader(
                     )
                 } else {
                     val pillPadding = if (useCompactControls) PaddingValues(horizontal = 12.dp) else ButtonDefaults.ContentPadding
-                    val leadingToggleShapes = ButtonGroupDefaults.connectedLeadingButtonShapes()
-                    val middleToggleShapes = ButtonGroupDefaults.connectedMiddleButtonShapes()
-                    val trailingToggleShapes = ButtonGroupDefaults.connectedTrailingButtonShapes()
+                    val leadingToggleShapes = ButtonGroupDefaults.connectedLeadingButtonShapes().morphSafe()
+                    val middleToggleShapes = ButtonGroupDefaults.connectedMiddleButtonShapes().morphSafe()
+                    val trailingToggleShapes = ButtonGroupDefaults.connectedTrailingButtonShapes().morphSafe()
                     val leadingShapes =
                         ButtonDefaults.shapes(
                             shape = leadingToggleShapes.shape,

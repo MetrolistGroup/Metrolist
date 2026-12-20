@@ -201,6 +201,7 @@ import com.metrolist.shared.ui.navigation.LocalNavigator
 import com.metrolist.shared.ui.navigation.LocalRootContentActive
 import com.metrolist.shared.ui.navigation.Screen
 import com.metrolist.shared.ui.theme.ComponentShapes
+import com.metrolist.shared.ui.theme.morphSafe
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -1267,7 +1268,7 @@ private fun connectedShapes(
         index == 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
         index == count - 1 -> ButtonGroupDefaults.connectedTrailingButtonShapes()
         else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-    }
+    }.morphSafe()
 
 /** ToggleButton supplies connected shapes; unchecked actions expose Button semantics. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
