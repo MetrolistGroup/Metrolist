@@ -1513,6 +1513,7 @@ class PlayerConnection(
                     promoteSuggestion = updatedSong != null,
                 ),
                 expectedQueue = expectedQueue,
+                requireActiveSession = backward,
             )
         ) {
             return

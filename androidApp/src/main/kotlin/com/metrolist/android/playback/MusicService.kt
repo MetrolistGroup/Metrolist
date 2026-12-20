@@ -797,7 +797,7 @@ class MusicService :
                 mediaItemResolver = automotiveLibrary::resolveCachedSong,
                 queueTitle = queueCoordinator.queueTitle,
                 automotivePlaybackRequestGate = automotivePlaybackRequestGate,
-                deviceConnectInterceptor = AndroidDeviceConnect::intercept,
+                deviceConnectInterceptor = { command, queue -> AndroidDeviceConnect.intercept(command, queue) },
                 isDeviceConnectFollowing = { AndroidDeviceConnect.manager.remote.isFollowing },
                 scope = serviceScope,
                 awaitLikes = { (application as App).startup.await() },

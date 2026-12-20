@@ -163,8 +163,10 @@ class DeviceConnectRemote(
         expectedQueueRevision: Long? = null,
         expectedSessionId: String? = null,
         expectedQueue: MusicQueueSnapshot? = null,
+        requireActiveSession: Boolean = false,
     ): Boolean {
         val expectedSession = state.value.sessionId
+        if (requireActiveSession && expectedSession == null) return false
         if (expectedSessionId != null && expectedSessionId != expectedSession) return true
         if (expectedSession == null && !startingDefaultPlayback &&
             (

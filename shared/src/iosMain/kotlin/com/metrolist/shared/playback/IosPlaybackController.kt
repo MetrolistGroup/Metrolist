@@ -259,6 +259,7 @@ internal class IosPlaybackController(
     private fun interceptDeviceCommand(
         command: DcPlaybackCommand,
         expectedQueue: MusicQueueSnapshot = connectedQueue(),
+        requireActiveSession: Boolean = false,
     ): Boolean {
         // Count selections before Device Connect can intercept them. Automatic advances go straight to requestPlayback.
         when (command.action) {
@@ -270,7 +271,11 @@ internal class IosPlaybackController(
 
             else -> Unit
         }
-        return !castOwnsPlayback && deviceConnectRemote?.intercept(command, expectedQueue = expectedQueue) == true
+        return !castOwnsPlayback && deviceConnectRemote?.intercept(
+            command,
+            expectedQueue = expectedQueue,
+            requireActiveSession = requireActiveSession,
+        ) == true
     }
 
     internal fun bindListenTogether(manager: ListenTogetherManager) {
@@ -2555,6 +2560,7 @@ internal class IosPlaybackController(
         if (guestLocked) return
         if (interceptDeviceCommand(
                 DcPlaybackCommand(DcPlaybackAction.SELECT, index = index, startPlaying = localSongChangeStartsPlayback()),
+                requireActiveSession = backward,
             )
         ) {
             return

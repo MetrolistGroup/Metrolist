@@ -223,7 +223,7 @@ class DesktopPlaybackController(
             PlayerState.queue.state.value.entries
                 .getOrNull(index) ?: return
         if (entry.song != state.value.queue.getOrNull(index)) return
-        PlayerState.playQueueOccurrence(entry.key)
+        PlayerState.playQueueOccurrence(entry.key, requireActiveSession = backward)
     }
 
     override fun setPlaybackSpeed(speed: Float) = PlayerState.setPlaybackSpeed(speed)
