@@ -176,6 +176,7 @@ import com.metrolist.shared.constants.PendingContinuePlaybackKey
 import com.metrolist.shared.constants.PendingRemoteLibraryRemovalKeysJsonKey
 import com.metrolist.shared.constants.PendingSongVotesJsonKey
 import com.metrolist.shared.constants.PersistentPlaybackPositionKey
+import com.metrolist.shared.constants.PersistentPlaybackStateKey
 import com.metrolist.shared.constants.PinMiniplayerOnHyprlandKey
 import com.metrolist.shared.constants.PlayAlongsideOtherAppsKey
 import com.metrolist.shared.constants.PlayVideosInMiniPlayerKey
@@ -292,7 +293,7 @@ import kotlin.uuid.Uuid
 import com.russhwolf.settings.Settings as MultiplatformSettings
 
 class Settings(
-    private val settings: MultiplatformSettings,
+    internal val settings: MultiplatformSettings,
 ) {
     private val settingTypes = mutableMapOf<String, SettingType>()
     private val preferenceRefreshers = mutableMapOf<String, () -> Unit>()
@@ -520,7 +521,7 @@ class Settings(
     var previousVolume by preference(0.7f)
     var persistentQueue by preference(true)
     var persistentPlaybackPosition by blobPreference(PersistentPlaybackPositionKey)
-    var persistentPlaybackState by blobPreference("persistentPlaybackState")
+    var persistentPlaybackState by blobPreference(PersistentPlaybackStateKey)
     var resumeOnOpenMode by preference(ResumeOnOpenMode.NOTHING)
     var pendingContinuePlayback by preference(PendingContinuePlaybackKey, false)
     var persistentShuffleAcrossQueues by preference(false)
