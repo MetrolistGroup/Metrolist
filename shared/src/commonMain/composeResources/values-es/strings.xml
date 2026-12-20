@@ -31,7 +31,7 @@
     <!-- Home -->
     <!-- Translators: Home-screen destination that opens listening history. -->
     <string name="history">Historial de escucha</string>
-    <string name="recently_played">Recently played</string>
+    <string name="recently_played">Reproducido recientemente</string>
     <!-- Translators: Label for mood and genres in the Home and browse screens. -->
     <string name="mood_and_genres">Estados de ánimo y géneros</string>
     <!-- Translators: Label for footer greeting in the Home. -->
@@ -125,7 +125,7 @@
     <string name="add_to_queue">Añadir a la cola</string>
     <!-- Translators: Imperative action label for remove from library in the multiple app screens. -->
     <!-- Translators: Song menu action that saves the song to the library. -->
-    <string name="add_to_library">Add to library</string>
+    <string name="add_to_library">Añadir a la biblioteca</string>
     <string name="remove_from_library">Quitar de la biblioteca</string>
     <!-- Translators: Imperative action that downloads media for offline playback. -->
     <string name="action_download">Descargar</string>
@@ -165,7 +165,7 @@
     <!-- Translators: Imperative action label for cancel all in the downloads. -->
     <string name="download_cancel_all">Cancelar todo</string>
     <!-- Translators: Confirmation before canceling every download in the queue. Completed downloads are kept. -->
-    <string name="download_cancel_all_confirmation">Cancel all queued downloads? Completed downloads will be kept.</string>
+    <string name="download_cancel_all_confirmation">¿Cancelar todas las descargas en cola? Las descargas completadas se conservarán.</string>
     <!-- Translators: Empty-state message shown on the downloads screen when nothing is downloading. -->
     <string name="downloads_empty">No hay descargas en progreso</string>
     <!-- Translators: Empty-state guidance shown on the downloads screen when nothing is downloading. -->
@@ -197,7 +197,7 @@
     <!-- Translators: Button in the manual lyrics search dialog that opens a web search for the song's lyrics. -->
     <string name="search_online">Buscar en línea</string>
     <!-- Translators: Short form of Search online, used when the full label does not fit beside Cancel and Search in the manual lyrics search dialog. Keep it to one short word if possible. -->
-    <string name="search_online_short">Online</string>
+    <string name="search_online_short">En línea</string>
     <!-- Sort menu -->
     <!-- Translators: Label for sort by create date in the Home and browse screens and Library. -->
     <string name="sort_by_create_date">Fecha de incorporación</string>
@@ -229,7 +229,7 @@
     <!-- Translators: Confirmation message about copied in the multiple app screens. -->
     <string name="copied">Copiado al portapapeles</string>
     <!-- Translators: Error shown when the clipboard rejects a copy action. -->
-    <string name="clipboard_copy_failed">Could not copy to clipboard</string>
+    <string name="clipboard_copy_failed">No se pudo copiar al portapapeles</string>
     <!-- Translators: Imperative action label for edit lyrics in the player menu and lyrics view. -->
     <string name="edit_lyrics">Editar letra</string>
     <string name="lyrics_song_artist">Artista de la canción</string>
@@ -242,7 +242,7 @@
     <!-- Translators: Title of the manual lyrics search dialog. -->
     <string name="search_lyrics">Buscar letra</string>
     <!-- Translators: Web search query sent by Search online in the manual lyrics search dialog. %1$s is the artist; %2$s is the song title. Translate "lyrics" and reorder the parts as a search in your language would read. -->
-    <string name="lyrics_search_online_query">%1$s %2$s lyrics</string>
+    <string name="lyrics_search_online_query">Letras de %1$s %2$s</string>
     <!-- Translators: Imperative action label for select songs in the media item menus. -->
     <string name="select_songs">Seleccionar canciones</string>
     <!-- Translators: Imperative action label for edit song in the edit-song dialog. -->
@@ -257,9 +257,9 @@
     <string name="edit_playlist">Editar lista de reproducción</string>
     <!-- Translators: Action label for editing the playlist cover image. -->
     <string name="edit_playlist_cover">Editar portada de la lista</string>
-    <string name="playlist_cover_local">Only in Metrolist</string>
-    <string name="playlist_cover_local_description">Change the cover on this device without changing YouTube Music.</string>
-    <string name="playlist_cover_youtube">Sync with YouTube Music</string>
+    <string name="playlist_cover_local">Solo en Metrolist</string>
+    <string name="playlist_cover_local_description">Cambia la portada de este dispositivo sin cambiar YouTube Music.</string>
+    <string name="playlist_cover_youtube">Sincronízate con YouTube Music</string>
     <!-- Translators: Notice explaining that a YouTube Music account must be verified to change a synced playlist cover. -->
     <string name="edit_playlist_cover_note">Tu cuenta debe estar vinculada a un número de teléfono y verificada en YouTube Music para cambiar la portada de la lista</string>
     <!-- Translators: Notice that the new playlist cover takes a moment to appear after selecting an image. -->
@@ -326,22 +326,22 @@
     <string name="sleep_timer_hour">Hora</string>
     <string name="sleep_timer_minute">Minuto</string>
     <!-- Translators: Sleep timer chip that pauses playback after the last song of the playlist or queue the user started. -->
-    <string name="sleep_timer_end_of_playlist">End of playlist</string>
+    <string name="sleep_timer_end_of_playlist">Fin de la lista de reproducción</string>
     <!-- Translators: Sleep timer option that lets the playing song end after the time runs out. -->
-    <string name="sleep_timer_finish_song">Finish current song</string>
+    <string name="sleep_timer_finish_song">Finalizar la canción actual</string>
     <!-- Translators: Description of the sleep timer option "Finish current song". -->
-    <string name="sleep_timer_finish_song_description">Keep playing until the final song ends</string>
+    <string name="sleep_timer_finish_song_description">Sigue tocando hasta que termine la última canción</string>
     <!-- Translators: Sleep timer option that lowers the volume before playback stops. -->
-    <string name="sleep_timer_fade">Fade out</string>
+    <string name="sleep_timer_fade">Desvanecer</string>
     <!-- Translators: Description of the sleep timer option "Fade out". -->
-    <string name="sleep_timer_fade_description">Lower the volume over the last minute</string>
+    <string name="sleep_timer_fade_description">Baja el volumen en el último minuto</string>
     <!-- Translators: Content description of the sleep timer button while the timer stops at the end of the playlist. -->
-    <string name="sleep_timer_end_of_playlist_description">Sleep timer: end of playlist</string>
+    <string name="sleep_timer_end_of_playlist_description">Temporizador de apagado: al finalizar la lista de reproducción</string>
     <!-- Translators: Label in the player menu while the sleep timer stops at the end of the playlist. -->
-    <string name="stopping_at_end_of_playlist">Stopping at end of playlist</string>
+    <string name="stopping_at_end_of_playlist">Deteniéndose al final de la lista de reproducción</string>
     <!-- Translators: Error message about unknown in the multiple app screens. -->
     <string name="error_unknown">Error desconocido</string>
-    <string name="external_activity_unavailable">No available app can open this action, or access was denied.</string>
+    <string name="external_activity_unavailable">Ninguna aplicación disponible puede abrir esta acción, o se denegó el acceso.</string>
     <!-- Translators: Heading for benchmark in the playback benchmark settings. -->
     <!-- Translators: Supporting text beneath the benchmark option in the playback benchmark settings. -->
     <!-- Translators: Imperative action label for open in the playback benchmark settings. -->
@@ -457,9 +457,9 @@
     <string name="auto_load_more">Añadir canciones similares automáticamente</string>
     <!-- Translators: Supporting text beneath the auto load more option in the settings. -->
     <string name="auto_load_more_desc">Añade automáticamente canciones similares a las colas de radio y mezclas cuando se acercan al final.</string>
-    <string name="classic_recommendations">Classic recommendations</string>
-    <string name="classic_recommendations_desc">Build Quick picks from your own listening history and play your personal YouTube up next in order, like Metrolist 13</string>
-    <string name="classic_recommendations_desc_desktop">Play your personal YouTube up next in order, like Metrolist 13</string>
+    <string name="classic_recommendations">Recomendaciones clásicas</string>
+    <string name="classic_recommendations_desc">Crea selecciones rápidas a partir de tu propio historial de escucha y pon tu YouTube personal en orden, como en Metrolist 13</string>
+    <string name="classic_recommendations_desc_desktop">Pon tu YouTube personal a continuación, en orden, como en Metrolist 13</string>
     <!-- Translators: Imperative action label for skip silence in the settings. -->
     <string name="skip_silence">Omitir silencios</string>
     <!-- Translators: Option or section label for audio normalization in the settings. -->
@@ -605,8 +605,8 @@
     <!-- Translators: Imperative action label for clear search history in the Home and browse screens and settings. -->
     <string name="clear_search_history">Borrar historial de búsquedas</string>
     <!-- Translators: Progress label shown while saved search queries are being cleared. -->
-    <string name="clearing_search_history">Clearing search history…</string>
-    <string name="clearing_search_history_progress">Clearing search history… %1$d submitted to YouTube Music for removal</string>
+    <string name="clearing_search_history">Borrando historial de búsqueda...</string>
+    <string name="clearing_search_history_progress">Borrando historial de búsquedas... %1$d enviado a YouTube Music para su eliminación</string>
     <!-- Translators: Supporting text beneath the clear search history option in the settings. -->
     <string name="settings_clear_search_history_description">Eliminar las búsquedas guardadas de este dispositivo y de YouTube</string>
     <!-- Translators: Dialog or notice body text for clear search history confirm in the settings. -->
@@ -698,9 +698,9 @@
     <string name="open_github_profile">Abrir perfil de GitHub</string>
     <!-- Translators: Label for sponsor developer in the About screen. -->
     <string name="sponsor_developer">Patrocinar al desarrollador</string>
-    <string name="support_prompt_title">Enjoying the app?</string>
-    <string name="support_prompt_message">Support Metrolist's development by supporting the developers behind it. Tap someone to open their support page.</string>
-    <string name="support_prompt_never_show">Never show this again</string>
+    <string name="support_prompt_title">¿Disfrutando de la app?</string>
+    <string name="support_prompt_message">Apoya el desarrollo de Metrolist apoyando a los desarrolladores que lo respaldan. Toca a alguien para abrir su página de soporte.</string>
+    <string name="support_prompt_never_show">No vuelvas a mostrar esto nunca más</string>
     <!-- Translators: Label for credits collaborator; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for discord in the multiple app screens. -->
     <!-- Translators: Label for telegram in the About screen. -->
@@ -725,7 +725,7 @@
     <!-- Translators: Label for about tab info in the About screen. -->
     <!-- Discord Settings -->
     <!-- Translators: Imperative action label for enable rich presence in the Discord integration. -->
-    <string name="discord_enable_rich_presence">Discord Rich Presence</string>
+    <string name="discord_enable_rich_presence">Presencia avanzada en Discord</string>
     <!-- Translators: Label for listen to metrolist in the Discord integration. -->
     <string name="discord_listen_to_metrolist">Escuchar en Metrolist</string>
     <!-- Translators: Supporting text beneath the login option in the Discord integration. -->
@@ -744,14 +744,14 @@
     <string name="discord_status_not_initialized">No inicializado</string>
     <!-- Translators: Label for authorized in the Discord integration. -->
     <string name="discord_status_authorized">Autorizado</string>
-    <string name="discord_activity_sharing_hint">If others can't see your music, check "Share my activity" in this account's Discord settings.</string>
+    <string name="discord_activity_sharing_hint">Si otros no pueden ver tu música, marca \"Compartir mi actividad\" en la configuración de Discord de esta cuenta.</string>
     <!-- Translators: Error message about denied in the Discord integration. -->
     <string name="discord_error_denied">Autorización denegada por Discord.</string>
     <!-- Translators: Error message about connection in the Discord integration. -->
     <string name="discord_error_connection_failed">No se ha podido conectar con Discord. Metrolist lo reintentará automáticamente.</string>
     <!-- Translators: Error message about no browser in the Discord integration. -->
     <string name="discord_error_no_browser">No hay ninguna aplicación disponible para abrir la autorización de Discord.</string>
-    <string name="discord_browsing">Browsing</string>
+    <string name="discord_browsing">Navegación</string>
     <!-- Translators: Error message about token exchange in the Discord integration. -->
     <string name="discord_error_token_exchange_failed">El cambio de token falló. Inténtalo de nuevo.</string>
     <!-- Translators: Error message about token refresh in the Discord integration. -->
@@ -833,10 +833,10 @@
     <string name="settings_about_title">Sobre Metrolist</string>
     <!-- Translators: Heading for devtools in the settings and app-wide dialogs. -->
     <!-- Translators: Label for devtools enabled in the About screen. -->
-    <string name="metro_easter_egg_enabled">🚇 Welcome to the Metro! Mind the gap.</string>
-    <string name="metro_easter_egg_disabled">Metro mode disabled</string>
-    <string name="metro_easter_egg_title">Metro mode</string>
-    <string name="metro_easter_egg_description">Ride the MP14 train along the playback progress bar. Train artwork by @ipsumhh (x.com/ipsumhh).</string>
+    <string name="metro_easter_egg_enabled">🚇 ¡Bienvenidos al Metro! Cuidado con el espacio entre el andén y el tren.</string>
+    <string name="metro_easter_egg_disabled">Modo Metro deshabilitado</string>
+    <string name="metro_easter_egg_title">Modo Metro</string>
+    <string name="metro_easter_egg_description">Viaja en el tren MP14 a lo largo de la barra de progreso de reproducción. Dibujo del tren por @ipsumhh (x.com/ipsumhh).</string>
     <string name="devtools_render_backend">Motor de renderizado</string>
     <string name="devtools_render_backend_description">Los cambios se aplican al reiniciar. Los ajustes de la API de renderizado del entorno y de la JVM tienen prioridad. Skiko puede recurrir a una alternativa si el motor seleccionado no se puede inicializar.</string>
     <string name="devtools_render_backend_auto">Automático</string>
@@ -860,20 +860,20 @@
     <!-- Translators: Label for client legend content in the playback developer tools. -->
     <!-- Translators: Label for client legend access in the playback developer tools. -->
     <!-- Translators: Heading for the application failure log in the developer tools. -->
-    <string name="devtools_playback_log_title">Application event log</string>
+    <string name="devtools_playback_log_title">Registro de eventos de la aplicación</string>
     <!-- Translators: Supporting text beneath the application failure log. -->
     <!-- Translators: Empty-state message for the application failure log. -->
     <!-- Translators: Label for the application failure log count. %1$d is the captured event count. -->
-    <string name="devtools_playback_log_count">%1$d events captured</string>
+    <string name="devtools_playback_log_count">%1$d eventos capturados</string>
     <!-- Translators: Label for log filter all in the playback developer tools. -->
     <!-- Translators: Label for log filter warnings in the playback developer tools. -->
     <!-- Translators: Error message about log filter errors in the playback developer tools. -->
     <!-- Translators: Label for log cleared in the playback developer tools. -->
-    <string name="devtools_playback_log_cleared">Application log cleared</string>
+    <string name="devtools_playback_log_cleared">Registro de aplicaciones borrado</string>
     <!-- Translators: Error message about log export in the playback developer tools. -->
-    <string name="devtools_playback_log_export_failed">Could not export the application log</string>
+    <string name="devtools_playback_log_export_failed">No se pudo exportar el registro de la aplicación</string>
     <!-- Translators: Share-sheet title for the application failure log. -->
-    <string name="devtools_playback_log_share_title">Export application log</string>
+    <string name="devtools_playback_log_share_title">Exportar registro de aplicaciones</string>
     <!-- Translators: Input hint for search in the settings. -->
     <string name="settings_search_placeholder">Buscar ajustes</string>
     <!-- Translators: Imperative action label for results; retained for translation compatibility but not currently referenced by app code. -->
@@ -895,7 +895,7 @@
     <!-- Translators: Option or section label for app icon in the Appearance settings. -->
     <string name="appearance_app_icon">Icono de la aplicación</string>
     <!-- Translators: Credit line shown in the app icon selector for alternate icon designers. -->
-    <string name="appearance_app_icon_credit">Alternate icons by Kayé (@thy_k) and Tenzor (@tenzor_kaelith)</string>
+    <string name="appearance_app_icon_credit">Iconos alternativos de Kayé (@thy_k) y Tenzor (@tenzor_kaelith)</string>
     <!-- Translators: Option or section label for material you in the settings. -->
     <!-- Translators: Supporting text beneath the material you option in the settings. -->
     <string name="material_you_description">Usar una paleta de colores generada con Material You</string>
@@ -904,12 +904,12 @@
     <!-- Translators: Supporting text beneath the song artwork colors option in the settings. -->
     <string name="song_artwork_colors_description">Usar los colores de la portada de la canción actual si están disponibles</string>
     <!-- Translators: Switch label in the desktop Appearance settings. Matugen is the name of a program and should not be translated. -->
-    <string name="matugen_colors">Matugen colors</string>
+    <string name="matugen_colors">Colores de Matugen</string>
     <!-- Translators: Supporting text beneath the Matugen colors switch. Keep the file path unchanged. -->
-    <string name="matugen_colors_description">Use the wallpaper palette Matugen writes to ~/.config/metrolist/matugen.properties</string>
+    <string name="matugen_colors_description">Usa la paleta de fondos de pantalla que Matugen escribe en ~/.config/metrolist/matugen.properties</string>
     <!-- Translators: Option or section label for palette style in the Appearance settings. -->
     <string name="theme_palette_content">Contenido</string>
-    <string name="theme_palette_dynamic">Dynamic</string>
+    <string name="theme_palette_dynamic">Dinámico</string>
     <string name="theme_palette_style">Estilo de la paleta</string>
     <!-- Translators: Supporting text beneath the palette style system option in the Appearance settings. -->
     <!-- Translators: Option or section label for palette tonal spot in the Appearance settings. -->
@@ -927,17 +927,17 @@
     <!-- Translators: Name of the app’s original icon in the icon picker. -->
     <string name="app_icon_original">Original</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
-    <string name="app_icon_aurum_dark">Aurum Dark</string>
+    <string name="app_icon_aurum_dark">Aurum oscuro</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
-    <string name="app_icon_aurum_light">Aurum Light</string>
+    <string name="app_icon_aurum_light">Aurum claro</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
-    <string name="app_icon_haze_dark">Haze Dark</string>
+    <string name="app_icon_haze_dark">Haze oscuro</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
-    <string name="app_icon_haze_light">Haze Light</string>
+    <string name="app_icon_haze_light">Haze claro</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
-    <string name="app_icon_leap_dark">Leap Dark</string>
+    <string name="app_icon_leap_dark">Leap oscuro</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
-    <string name="app_icon_leap_light">Leap Light</string>
+    <string name="app_icon_leap_light">Leap claro</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
     <string name="app_icon_metromallow">Metromallow</string>
     <string name="app_icon_neural_aero">Neural Aero</string>
@@ -949,21 +949,21 @@
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
     <string name="app_icon_static">Estático</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
-    <string name="app_icon_zenith_dark">Zenith Dark</string>
+    <string name="app_icon_zenith_dark">Zenith oscuro</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
-    <string name="app_icon_zenith_light">Zenith Light</string>
+    <string name="app_icon_zenith_light">Zenith claro</string>
     <string name="app_icon_gradient_dark">Gradiente de negro</string>
     <string name="app_icon_gradient_light">Gradiente de luz</string>
     <string name="app_icon_train_black">Tren Negro</string>
     <string name="app_icon_train_white">Tren blanco</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
     <string name="app_icon_palestine">Palestina</string>
-    <string name="app_icon_palestine_keffiyeh_soft">Keffiyeh Soft</string>
-    <string name="app_icon_palestine_keffiyeh_gray">Keffiyeh Gray</string>
-    <string name="app_icon_palestine_keffiyeh_classic">Keffiyeh Classic</string>
-    <string name="app_icon_palestine_plain">Palestine Plain</string>
-    <string name="app_icon_palestine_white">Palestine White</string>
-    <string name="app_icon_palestine_flag">Palestine Flag</string>
+    <string name="app_icon_palestine_keffiyeh_soft">Keffiyeh suave</string>
+    <string name="app_icon_palestine_keffiyeh_gray">Keffiyeh gris</string>
+    <string name="app_icon_palestine_keffiyeh_classic">Keffiyeh clásico</string>
+    <string name="app_icon_palestine_plain">Palestina plana</string>
+    <string name="app_icon_palestine_white">Palestina blanca</string>
+    <string name="app_icon_palestine_flag">Bandera de Palestina</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
     <string name="app_icon_plus">Plus</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
@@ -1114,14 +1114,14 @@
     <!-- Translators: Title of the Lyrics settings screen. -->
     <string name="lyrics_settings_title">Letras</string>
     <!-- Translators: Action to open lyrics settings from the lyrics menu. -->
-    <string name="open_lyrics_settings">Lyrics settings</string>
+    <string name="open_lyrics_settings">Configuración de letras</string>
     <!-- Translators: Label for upstream providers; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for sources in the player menu and lyrics view. -->
     <string name="sources">Proveedores</string>
     <!-- Translators: Supporting text beneath the upstream providers option in the lyrics. -->
     <!-- Translators: Supporting text beneath the provider better lyrics option in the lyrics. -->
     <string name="lyrics_provider_better_lyrics_description">TTML sincronizado por palabra, con roles de cantante, voces de acompañamiento y transliteraciones cuando estén disponibles</string>
-    <string name="lyrics_provider_limusic_description">Community lyrics synced to the exact YouTube video</string>
+    <string name="lyrics_provider_limusic_description">Letras de la comunidad sincronizadas con el vídeo exacto de YouTube</string>
     <!-- Translators: Supporting text beneath the provider unison option in the lyrics. -->
     <string name="lyrics_provider_unison_description">Esta fuente de colaboración colectiva realiza búsquedas por ID de YouTube o por metadatos. Puede ofrecer letras sincronizadas por palabra, por línea o sin sincronizar.</string>
     <!-- Translators: Supporting text beneath the provider LrcLib option in the lyrics. -->
@@ -1170,7 +1170,7 @@
     <!-- Translators: Supporting text beneath the show on player option in the lyrics. -->
     <string name="lyrics_show_on_player_desc">Mostrar la línea actual de la letra en el reproductor</string>
     <!-- Translators: Switch label in the lyrics settings that places the active lyric line above the album art in the player. -->
-    <string name="lyrics_active_line_above_artwork">Lyrics above artwork</string>
+    <string name="lyrics_active_line_above_artwork">Letras sobre ilustración de portada</string>
     <!-- Translators: Supporting text beneath the lyrics above artwork option in the lyrics settings. -->
     <string name="lyrics_active_line_above_artwork_desc">Show the active lyric line above the album art instead of below it</string>
     <!-- Translators: Heading for general lyric-display options. -->
@@ -1242,7 +1242,7 @@
     <!-- Translators: Imperative action label for play in order in the Android Auto settings. -->
     <string name="android_auto_play_in_order">Reproducir en orden</string>
     <!-- Translators: Option for pinned playlist mode in the Android Auto settings. Tapping a pinned playlist opens its track list instead of starting playback. -->
-    <string name="android_auto_show_tracks">Show tracks</string>
+    <string name="android_auto_show_tracks">Mostrar canciones</string>
     <!-- Translators: Option or section label for no playlists in the Android Auto settings. -->
     <string name="android_auto_no_playlists">No hay listas de reproducción disponibles.</string>
     <!-- Translators: Option or section label for local playlist in the Android Auto settings. -->
@@ -1268,7 +1268,7 @@
     <!-- Translators: Title of the Android Auto setting for voice queries that match both a song title and an artist name. -->
     <string name="android_auto_voice_search_name_conflict">Voice search name conflicts</string>
     <!-- Translators: Description text beneath the voice search name conflict option in the Android Auto settings. -->
-    <string name="android_auto_voice_search_name_conflict_desc">Choose whether a name that matches both a song and an artist starts the song or the artist's songs.</string>
+    <string name="android_auto_voice_search_name_conflict_desc">Choose whether a name that matches both a song and an artist starts the song or the artist\'s songs.</string>
     <!-- Translators: Option label for preferring the song title when a voice query matches both a song and an artist. -->
     <string name="android_auto_voice_search_prefer_song">Prefer song</string>
     <!-- Translators: Option label for preferring the artist when a voice query matches both a song and an artist. -->
@@ -1381,9 +1381,9 @@
     <string name="automatic_backup">Automatic backup</string>
     <string name="automatic_backup_description">Save a local backup automatically and keep the 10 most recent copies.</string>
     <string name="automatic_backup_frequency">Backup frequency</string>
-    <string name="automatic_backup_daily">Daily</string>
-    <string name="automatic_backup_weekly">Weekly</string>
-    <string name="automatic_backup_monthly">Monthly</string>
+    <string name="automatic_backup_daily">Diaria</string>
+    <string name="automatic_backup_weekly">Semanal</string>
+    <string name="automatic_backup_monthly">Mensual</string>
     <string name="automatic_backup_location">Backups stay on this device. Mobile operating systems may defer them. Desktop backups run while Metrolist is open.</string>
     <string name="automatic_backup_restore">Restore an automatic backup</string>
     <string name="automatic_backup_restore_empty">No automatic backups are available.</string>
@@ -1395,7 +1395,7 @@
     <string name="legacy_recovery_export_title">Export old library</string>
     <string name="legacy_recovery_export_desc">Save the library that could not be migrated from version 13 as a backup file. Restore that file to try the migration again.</string>
     <string name="legacy_recovery_export_success">Old library exported</string>
-    <string name="legacy_recovery_export_failed">Could not export the old library</string>
+    <string name="legacy_recovery_export_failed">No se pudo exportar la biblioteca antigua</string>
     <!-- Translators: Result message after importing another app's backup. %1$d songs, %2$d newly liked songs, %3$d playlists, %4$d history plays. -->
     <string name="foreign_import_success">Se han importado %1$d canciones, %2$d me gusta, %3$d listas de reproducción y %4$d reproducciones</string>
     <!-- Translators: Error shown when the selected file is not a backup from a supported music app. -->
@@ -1464,9 +1464,9 @@
     <!-- Translators: Option or section label for user token in the ListenBrainz settings. -->
     <string name="listenbrainz_user_token">Token de usuario</string>
     <!-- Translators: Section heading for lyrics already saved from lyrics providers, in the lyrics source settings. -->
-    <string name="fetched_lyrics">Fetched lyrics</string>
+    <string name="fetched_lyrics">Letras buscadas</string>
     <!-- Translators: Action that deletes lyrics saved from lyrics providers. -->
-    <string name="clear_fetched_lyrics">Clear fetched lyrics</string>
+    <string name="clear_fetched_lyrics">Borrar letras buscadas</string>
     <!-- Translators: Supporting text for the clear fetched lyrics action. -->
     <string name="clear_fetched_lyrics_description">Fetch lyrics again from your current providers. Your own lyrics, lyrics you picked for a song and lyric offsets stay.</string>
     <!-- Translators: Confirmation message before clearing fetched lyrics. -->
@@ -1492,11 +1492,11 @@
     <!-- Translators: Supporting text for the automatic update install switch. -->
     <string name="updates_auto_install_desc">Download and install updates while nothing is playing. Needs root, Shizuku, or Android 12 and newer with permission to install apps.</string>
     <!-- Translators: Label for the optional ListenBrainz-compatible server address field in the connect dialog. -->
-    <string name="listenbrainz_server_url">Server URL</string>
+    <string name="listenbrainz_server_url">URL de servidor</string>
     <!-- Translators: Help text under the ListenBrainz server address field. -->
     <string name="listenbrainz_server_url_description">Leave empty for ListenBrainz. For a compatible server such as Koito, enter its API address.</string>
     <!-- Translators: Error shown when the ListenBrainz server address is not a web address. -->
-    <string name="listenbrainz_invalid_server_url">Enter an http or https address</string>
+    <string name="listenbrainz_invalid_server_url">Introduce una dirección http(s)</string>
     <string name="scrobble_create_account">Crear cuenta</string>
     <!-- Translators: Title of the settings page that sends played tracks to scrobbling services such as Last.fm. -->
     <string name="scrobbling">Scrobbling</string>
@@ -2960,7 +2960,7 @@
     <!-- Translators: Warning beneath the sensitive-data message in advanced YouTube sign-in. -->
     <string name="token_login_sensitive_warning_generic">NO compartas el token.</string>
     <!-- Translators: The labels are the signed-in token menu item, Show token, Save changes and Sign in. -->
-    <string name="token_login_guide">1. On a device where you are signed in, open the Metrolist account menu and select "%1$s". Turn on "%2$s" and copy the entire token.\n2. On this device, turn on "%2$s", replace all the text with your token and select "%3$s".\n\nIf verification fails, check your connection and make sure you copied the whole token. If you are still signed out, choose "%4$s" in the account menu.\n\nAnyone with your token can access your account.</string>
+    <string name="token_login_guide">1. On a device where you are signed in, open the Metrolist account menu and select \"%1$s\". Turn on \"%2$s\" and copy the entire token.\n2. On this device, turn on \"%2$s\", replace all the text with your token and select \"%3$s\".\n\nIf verification fails, check your connection and make sure you copied the whole token. If you are still signed out, choose \"%4$s\" in the account menu.\n\nAnyone with your token can access your account.</string>
     <!-- Translators: Error message about missing auth cookie in the advanced YouTube sign-in. -->
     <string name="token_login_error_missing_auth_cookie">Incluye una cookie SAPISID, __Secure-1PAPISID o __Secure-3PAPISID que no esté vacía.</string>
     <!-- Translators: Heading for picker in the account menu. -->
@@ -3096,7 +3096,7 @@
     <string name="cast_background_expired">Background casting ended. Reconnect and keep Metrolist open.</string>
     <string name="cast_listen_together_active">Leave Listen Together before casting.</string>
     <string name="cast_device_description_url">Device description URL</string>
-    <string name="cast_device_description_url_hint">Use the renderer's HTTP device description URL with its private IPv4 address. Hostnames are not supported.</string>
+    <string name="cast_device_description_url_hint">Use the renderer\'s HTTP device description URL with its private IPv4 address. Hostnames are not supported.</string>
     <!-- Translators: Message explaining permission required in the casting. -->
     <string name="cast_permission_required">Se requiere acceso a la red local para encontrar dispositivos de transmisión.</string>
     <!-- Translators: Imperative action label for no media in the casting. -->
@@ -5398,7 +5398,7 @@
     <string name="keep_paused_on_song_change">Mantener en pausa al cambiar de canción</string>
     <string name="keep_paused_on_song_change_description">Mantener en pausa al saltar o seleccionar otra canción en este dispositivo</string>
     <string name="play_alongside_other_apps">Reproduce junto con otras apps</string>
-    <string name="play_alongside_other_apps_description">Keep music playing when other apps play audio or use the microphone. Metrolist won't request audio focus except in cars, which need it to play sound.</string>
+    <string name="play_alongside_other_apps_description">Keep music playing when other apps play audio or use the microphone. Metrolist won\'t request audio focus except in cars, which need it to play sound.</string>
     <string name="error_audio_output_unavailable">La salida de audio no está disponible. Comprueba la configuración de audio del sistema y vuelve a intentar reproducir.</string>
     <string name="playlist_removed_from_youtube">Esta lista de reproducción ya no está disponible en YouTube Music y se eliminó de tu biblioteca. Las canciones descargadas siguen disponibles.</string>
     <string name="mini_player_cookie_artwork">Ilustración con forma de galleta</string>
@@ -5571,7 +5571,7 @@
     <!-- Translators: Sticker label for the Listening Age chapter in Wrapped. -->
     <string name="wrapped_listening_age_eyebrow">Your listening age</string>
     <!-- Translators: Headline showing the user's calculated listening age in Wrapped. -->
-    <string name="wrapped_listening_age_headline">You listen like you're %1$d</string>
+    <string name="wrapped_listening_age_headline">You listen like you\'re %1$d</string>
     <!-- Translators: Subtitle explaining the average release year and dominant decade in Wrapped. -->
     <string name="wrapped_listening_age_detail">Your streams average %1$d, with %2$ds energy leading the way.</string>
     <string name="wrapped_artist_mix">Your artist mix</string>
