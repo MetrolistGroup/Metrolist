@@ -2842,6 +2842,12 @@ internal fun LandscapeBigAnimatedCoverContent(
         modifier =
             modifier
                 .fillMaxSize()
+                .onPreviewKeyEvent {
+                    // Keyboard and D-pad use counts as interaction, so focused controls stay visible.
+                    if (!showExtendedControls) currentOnShowExtendedControlsChange(true)
+                    interactionNonce++
+                    false
+                }
                 // Taps reach the parent's artwork gestures, which toggle the controls and handle double-tap seeking.
                 .pointerInput(Unit) {
                     try {
@@ -3326,7 +3332,12 @@ fun LandscapeLyricsFullscreenShell(
         modifier =
             modifier
                 .fillMaxSize()
-                .pointerInput(Unit) {
+                .onPreviewKeyEvent {
+                    // Keyboard and D-pad use counts as interaction, so focused controls stay visible.
+                    showSecondaryButtons = true
+                    interactionNonce++
+                    false
+                }.pointerInput(Unit) {
                     try {
                         awaitPointerEventScope {
                             while (true) {
