@@ -84,10 +84,11 @@ fun HomeSectionScreen(
                 .toDp()
         }
     // Match Home's own build: it numbers shelves after dropping hidden ones, and hidden shelves cannot be opened.
+    // The title check rejects a different shelf that took this key after an earlier shelf was hidden.
     val initialSection =
         section ?: HomeShelfBuilder
             .build(homeState, text, width)
-            .firstOrNull { it.pageKey == sectionKey }
+            .firstOrNull { it.pageKey == sectionKey && it.title == title }
             ?.toHomeSection()
     if (initialSection == null) {
         BrowseContent(
