@@ -62,7 +62,6 @@ internal class SilenceSkippingSupport(
     private val audioPositionDiagnostics = AudioPositionDiagnostics()
     val playoutTracker = AudioPlayoutTracker()
     val positionDiagnostics: Map<String, String> get() = audioPositionDiagnostics.details
-    val playbackHeadPosition: Long? get() = audioPositionDiagnostics.playbackHeadPosition()
     val lastOutputOffloaded: Boolean get() = audioPositionDiagnostics.lastOutputOffloaded
 
     @Volatile private var equalizer: EqualizerAudioProcessor? = null
@@ -70,6 +69,8 @@ internal class SilenceSkippingSupport(
     @Volatile
     var audioOutputDetails: Map<String, String> = emptyMap()
         private set
+
+    fun pollPlaybackHead(): PlaybackHeadSample? = audioPositionDiagnostics.pollPlaybackHead()
 
     fun audioDiagnosticDetails(): Map<String, String> = positionDiagnostics + audioOutputDetails + equalizer?.diagnosticDetails().orEmpty()
 
