@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -47,11 +48,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
@@ -63,6 +67,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
@@ -268,7 +273,10 @@ fun PlayerFullscreenArtworkBackground(
     textBounds: Rect?,
     canvasKey: Pair<String, String>?,
     canvasReady: Boolean,
-    canvasContent: (@Composable (Modifier) -> Unit)?,
+    canvasContent: (@Composable (Modifier, ((ImageBitmap?) -> Unit)?) -> Unit)?,
+    controlsBesideArtwork: Boolean = isLandscape,
+    artworkOnEnd: Boolean = false,
+    lyricsVisible: Boolean = false,
 ) {
     CompositionLocalProvider(LocalPlayerBackgroundAnimating provides active) {
         FullscreenThumbnailBackground(
@@ -279,11 +287,13 @@ fun PlayerFullscreenArtworkBackground(
             alpha = 1f,
             transitionBounds = null,
             isLandscape = isLandscape,
-            controlsBesideArtwork = isLandscape,
+            controlsBesideArtwork = controlsBesideArtwork,
+            artworkOnEnd = artworkOnEnd,
+            lyricsVisible = lyricsVisible,
             textBounds = textBounds,
             canvasKey = canvasKey,
             canvasReady = canvasReady,
-            canvasContent = canvasContent?.let { render -> @Composable { modifier, _ -> render(modifier) } },
+            canvasContent = canvasContent,
         )
     }
 }
@@ -298,6 +308,8 @@ internal fun FullscreenThumbnailBackground(
     transitionBounds: FullscreenTransitionBounds?,
     isLandscape: Boolean,
     controlsBesideArtwork: Boolean = false,
+    artworkOnEnd: Boolean = false,
+    lyricsVisible: Boolean = false,
     animatedCoverUrl: String? = null,
     animatedCoverHeaders: Map<String, String> = emptyMap(),
     animatedCoverPlaybackResource: PlaybackResource? = null,
@@ -322,6 +334,8 @@ internal fun FullscreenThumbnailBackground(
             gradientColorStops = gradientColorStops,
             alpha = alpha,
             controlsBesideArtwork = controlsBesideArtwork,
+            artworkOnEnd = artworkOnEnd,
+            lyricsVisible = lyricsVisible,
             animatedCoverUrl = animatedCoverUrl,
             animatedCoverHeaders = animatedCoverHeaders,
             animatedCoverPlaybackResource = animatedCoverPlaybackResource,
@@ -484,6 +498,7 @@ internal fun FullscreenThumbnailBackground(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun LandscapeFullscreenThumbnailBackground(
     thumbnailUrl: String,
@@ -492,6 +507,8 @@ private fun LandscapeFullscreenThumbnailBackground(
     gradientColorStops: Array<Pair<Float, Color>>,
     alpha: Float,
     controlsBesideArtwork: Boolean,
+    artworkOnEnd: Boolean = false,
+    lyricsVisible: Boolean = false,
     animatedCoverUrl: String? = null,
     animatedCoverHeaders: Map<String, String> = emptyMap(),
     animatedCoverPlaybackResource: PlaybackResource? = null,
@@ -513,6 +530,13 @@ private fun LandscapeFullscreenThumbnailBackground(
     val hasVideo = animatedCoverUrl != null || canvasContent != null
     // Stacked tablet and queue layouts put the controls over the artwork; phone landscape keeps them in the right pane.
     val artworkScrimAlpha by animateFloatAsState(if (controlsBesideArtwork) 0f else LANDSCAPE_CONTROLS_SCRIM_ALPHA)
+    val controlsScrimAlpha by animateFloatAsState(
+        when {
+            !controlsBesideArtwork -> LANDSCAPE_CONTROLS_SCRIM_ALPHA
+            lyricsVisible -> LANDSCAPE_LYRICS_BESIDE_SCRIM_ALPHA
+            else -> LANDSCAPE_CONTROLS_BESIDE_SCRIM_ALPHA
+        },
+    )
 
     BoxWithConstraints(
         modifier =
@@ -523,9 +547,7 @@ private fun LandscapeFullscreenThumbnailBackground(
                 .background(backgroundColor),
     ) {
         val density = LocalDensity.current
-        val fullWidthPx = with(density) { maxWidth.roundToPx().coerceAtLeast(1) }
-        val fullHeightPx = with(density) { maxHeight.roundToPx().coerceAtLeast(1) }
-        val artworkSize = IntSize(fullWidthPx, fullHeightPx)
+        val landscapeBackdropBlurPx = with(density) { maxOf(LandscapeBackdropBlurRadius.toPx(), maxHeight.toPx() * 0.08f) }
 
         if (playerBackground == PlayerBackgroundStyle.GRADIENT || playerBackground == PlayerBackgroundStyle.ANIMATED_GRADIENT) {
             val stops = rememberAnimatedGradientStops(gradientColorStops, playerBackground == PlayerBackgroundStyle.ANIMATED_GRADIENT)
@@ -547,55 +569,48 @@ private fun LandscapeFullscreenThumbnailBackground(
         val foregroundIsDark = playerBackground == PlayerBackgroundStyle.LIQUID && MaterialTheme.colorScheme.surface.luminance() >= 0.5f
         val backdropScrim = if (foregroundIsDark) Color.White else Color.Black
         val layoutDirection = LocalLayoutDirection.current
-        val cutoutStart = WindowInsets.displayCutout.asPaddingValues().calculateStartPadding(layoutDirection)
+        val cutoutPadding = WindowInsets.displayCutout.asPaddingValues()
+        val cutoutOuter =
+            if (artworkOnEnd) {
+                cutoutPadding.calculateEndPadding(layoutDirection)
+            } else {
+                cutoutPadding.calculateStartPadding(layoutDirection)
+            }
 
-        val artWidth = maxOf(maxHeight * 1.25f, maxWidth * 0.62f).coerceAtMost(maxWidth * 0.70f)
+        val artWidth = maxOf(maxHeight * 1.12f, maxWidth * 0.56f).coerceAtMost(maxWidth * 0.60f)
+        val artWidthFraction = if (maxWidth > 0.dp) (artWidth / maxWidth).coerceIn(0.4f, 0.9f) else 0.56f
+        val artworkEndBias by animateFloatAsState(
+            targetValue = if (artworkOnEnd) 1f else 0f,
+            animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+            label = "landscapeArtworkAlignment",
+        )
+        val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+        val physicalArtworkOnEnd = artworkOnEnd != isRtl
+        val physicalArtworkEndBias = if (isRtl) 1f - artworkEndBias else artworkEndBias
+        val seamOverlap = 0.08f
+        val horizontalMirrorSeam =
+            physicalArtworkEndBias * (1f - artWidthFraction + seamOverlap) +
+                (1f - physicalArtworkEndBias) * (artWidthFraction - seamOverlap)
+        val cutoutBlurFraction =
+            if (cutoutOuter > 0.dp) {
+                ((cutoutOuter + 24.dp) / artWidth).coerceIn(0.10f, 0.20f)
+            } else {
+                0f
+            }
 
         PlayerBackgroundArtwork(thumbnailUrl, artworkCrossfade, snapTransition = snapTransition) { currentUrl ->
-            val artworkBitmap = rememberFullscreenArtworkBitmap(currentUrl, artworkSize)
-            val backdropBitmap = canvasFrame ?: artworkBitmap
-            if (backdropBitmap != null) {
-                val bw = backdropBitmap.width.toFloat()
-                val bh = backdropBitmap.height.toFloat()
-                val cropOverride =
-                    if (bw > 0f && bh > 0f) {
-                        val scale = maxOf(fullWidthPx.toFloat() / bw, fullHeightPx.toFloat() / bh)
-                        val imgW = bw * scale
-                        val imgH = bh * scale
-                        floatArrayOf(
-                            (fullWidthPx.toFloat() - imgW) / 2f,
-                            (fullHeightPx.toFloat() - imgH) / 2f,
-                            imgW,
-                            imgH,
-                        )
-                    } else {
-                        null
-                    }
-                FullscreenBlurredBackdropCanvas(
-                    artwork = backdropBitmap,
-                    blurRadius = FullscreenBackdropBlurRadius,
-                    scrimAlpha = 0.10f,
-                    cropOverride = cropOverride,
-                )
-            }
+            BlurredArtworkBackground(
+                url = currentUrl,
+                modifier = Modifier.fillMaxSize(),
+                blurRadiusPx = landscapeBackdropBlurPx,
+                scrimAlpha = LANDSCAPE_BACKDROP_SCRIM_ALPHA,
+                horizontalCropWidth = artWidthFraction,
+                horizontalArtworkBias = physicalArtworkEndBias,
+                horizontalMirrorSeam = horizontalMirrorSeam,
+                horizontalMirrorFromEnd = physicalArtworkOnEnd,
+                liveArtwork = { canvasFrame }.takeIf { canvasContent != null || animatedCoverUrl != null },
+            )
         }
-
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.horizontalGradient(
-                            colorStops =
-                                arrayOf(
-                                    0.0f to Color.Transparent,
-                                    0.50f to Color.Transparent,
-                                    0.78f to backdropScrim.copy(alpha = 0.12f),
-                                    1.0f to backdropScrim.copy(alpha = 0.22f),
-                                ),
-                        ),
-                    ),
-        )
 
         val statusBarFadeHeight = WindowInsets.systemBars.asPaddingValues().calculateTopPadding() + 24.dp
         Box(
@@ -616,63 +631,34 @@ private fun LandscapeFullscreenThumbnailBackground(
                     ),
         )
 
-        val leftTransitionWidth = if (cutoutStart > 0.dp) maxOf(cutoutStart + 48.dp, artWidth * 0.18f) else 0.dp
-        val leftProgressiveFraction =
-            if (leftTransitionWidth > 0.dp) {
-                (leftTransitionWidth / artWidth).coerceIn(0.15f, 0.25f)
-            } else {
-                0f
-            }
-        val leftFadeFraction = leftProgressiveFraction * 0.90f
-        val fadeStartFraction = 0.85f
-        val fadeEndFraction = 1.0f
-        val artworkFadeMask =
-            remember(leftFadeFraction, fadeStartFraction, fadeEndFraction) {
-                if (leftFadeFraction > 0f) {
-                    Brush.horizontalGradient(
-                        colorStops =
-                            arrayOf(
-                                0.00f to Color.Transparent,
-                                leftFadeFraction * 0.20f to Color.Black.copy(alpha = 0.25f),
-                                leftFadeFraction * 0.40f to Color.Black.copy(alpha = 0.60f),
-                                leftFadeFraction * 0.73f to Color.Black.copy(alpha = 0.90f),
-                                leftFadeFraction to Color.Black,
-                                fadeStartFraction to Color.Black,
-                                0.89f to Color.Black.copy(alpha = 0.90f),
-                                0.94f to Color.Black.copy(alpha = 0.60f),
-                                0.97f to Color.Black.copy(alpha = 0.25f),
-                                fadeEndFraction to Color.Transparent,
-                            ),
-                    )
-                } else {
-                    Brush.horizontalGradient(
-                        colorStops =
-                            arrayOf(
-                                0.00f to Color.Black,
-                                fadeStartFraction to Color.Black,
-                                0.89f to Color.Black.copy(alpha = 0.90f),
-                                0.94f to Color.Black.copy(alpha = 0.60f),
-                                0.97f to Color.Black.copy(alpha = 0.25f),
-                                fadeEndFraction to Color.Transparent,
-                            ),
-                    )
-                }
-            }
-
         Box(
             modifier =
                 Modifier
                     .fillMaxHeight()
                     .width(artWidth)
-                    .align(Alignment.CenterStart)
-                    .artworkHorizontalProgressiveBlur(
-                        leftStartFraction = if (leftProgressiveFraction > 0f) 0.02f else 0f,
-                        leftEndFraction = leftProgressiveFraction,
-                        rightStartFraction = 0.82f,
-                        rightEndFraction = 0.98f,
-                        maxRadius = 56.dp,
-                    ),
+                    .align(BiasAlignment(horizontalBias = lerp(-1f, 1f, artworkEndBias), verticalBias = 0f)),
         ) {
+            val edgeBlurLeftEnd =
+                when {
+                    physicalArtworkOnEnd -> maxOf(0.28f, cutoutBlurFraction)
+                    cutoutBlurFraction > 0f -> cutoutBlurFraction
+                    else -> 0f
+                }
+            val edgeBlurRightStart =
+                when {
+                    !physicalArtworkOnEnd -> minOf(0.72f, if (cutoutBlurFraction > 0f) 1f - cutoutBlurFraction else 1f)
+                    cutoutBlurFraction > 0f -> 1f - cutoutBlurFraction
+                    else -> 1f
+                }
+            val edgeBlurModifier =
+                Modifier.artworkHorizontalProgressiveBlur(
+                    leftStartFraction = 0f,
+                    leftEndFraction = edgeBlurLeftEnd,
+                    rightStartFraction = edgeBlurRightStart,
+                    rightEndFraction = 1f,
+                    maxRadius = 28.dp,
+                    enabled = true,
+                )
             PlayerBackgroundArtwork(thumbnailUrl, artworkCrossfade, snapTransition = snapTransition) { currentUrl ->
                 if (hasVideo) {
                     val videoReady = (canvasContent != null && canvasReady) || (animatedCoverUrl != null && coverReady)
@@ -680,14 +666,7 @@ private fun LandscapeFullscreenThumbnailBackground(
                         AsyncImage(
                             url = currentUrl,
                             contentDescription = null,
-                            modifier =
-                                Modifier
-                                    .fillMaxSize()
-                                    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                                    .drawWithContent {
-                                        drawContent()
-                                        drawRect(brush = artworkFadeMask, blendMode = BlendMode.DstIn)
-                                    },
+                            modifier = Modifier.fillMaxSize().then(edgeBlurModifier).landscapeArtworkMask({ physicalArtworkEndBias }),
                             contentScale = ContentScale.Crop,
                         )
                     }
@@ -695,14 +674,7 @@ private fun LandscapeFullscreenThumbnailBackground(
                     AsyncImage(
                         url = currentUrl,
                         contentDescription = null,
-                        modifier =
-                            Modifier
-                                .fillMaxSize()
-                                .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                                .drawWithContent {
-                                    drawContent()
-                                    drawRect(brush = artworkFadeMask, blendMode = BlendMode.DstIn)
-                                },
+                        modifier = Modifier.fillMaxSize().then(edgeBlurModifier).landscapeArtworkMask({ physicalArtworkEndBias }),
                         contentScale = ContentScale.Crop,
                     )
                 }
@@ -712,13 +684,7 @@ private fun LandscapeFullscreenThumbnailBackground(
                 val videoModifier =
                     Modifier
                         .fillMaxSize()
-                        .graphicsLayer {
-                            this.alpha = if (canvasContent != null) 1f else videoVisible
-                            compositingStrategy = CompositingStrategy.Offscreen
-                        }.drawWithContent {
-                            drawContent()
-                            drawRect(brush = artworkFadeMask, blendMode = BlendMode.DstIn)
-                        }
+                        .landscapeArtworkMask({ physicalArtworkEndBias }) { if (canvasContent != null) 1f else videoVisible }
                 if (canvasContent != null) {
                     canvasContent(videoModifier) { canvasFrame = it }
                 } else if (animatedCoverUrl != null) {
@@ -740,8 +706,60 @@ private fun LandscapeFullscreenThumbnailBackground(
                 }
             }
         }
-        Box(Modifier.fillMaxSize().landscapeControlsScrim(backdropScrim, { artworkScrimAlpha }, LANDSCAPE_CONTROLS_SCRIM_ALPHA))
+        Box(
+            Modifier
+                .fillMaxSize()
+                .landscapeControlsScrim(
+                    backdropScrim,
+                    { artworkScrimAlpha },
+                    controlsScrimAlpha,
+                    artworkEndBias = { artworkEndBias },
+                ),
+        )
     }
+}
+
+internal fun Modifier.landscapeArtworkMask(
+    artworkEndBias: () -> Float,
+    alpha: () -> Float = { 1f },
+): Modifier =
+    graphicsLayer {
+        this.alpha = alpha()
+        compositingStrategy = CompositingStrategy.Offscreen
+    }.drawWithContent {
+        val bias = artworkEndBias().coerceIn(0f, 1f)
+        val mask = landscapeArtworkFadeMask(size = size, artworkEndBias = bias)
+        val cx = lerp(size.width * 0.18f, size.width * 0.82f, bias)
+        val scaleY = maxOf(1f, size.height / (size.width * 1.15f).coerceAtLeast(1f))
+        drawContent()
+        if (scaleY > 1.001f) {
+            withTransform({ scale(scaleX = 1f, scaleY = scaleY, pivot = Offset(cx, size.height / 2f)) }) {
+                drawRect(brush = mask, blendMode = BlendMode.DstIn)
+            }
+        } else {
+            drawRect(brush = mask, blendMode = BlendMode.DstIn)
+        }
+    }
+
+internal fun landscapeArtworkFadeMask(
+    size: Size,
+    artworkOnEnd: Boolean = false,
+    artworkEndBias: Float = if (artworkOnEnd) 1f else 0f,
+): Brush {
+    // Anchor a large circle inside the artwork's sharp half so its outer arc bows smoothly across the feathered edge only.
+    val cx = lerp(size.width * 0.18f, size.width * 0.82f, artworkEndBias.coerceIn(0f, 1f))
+    val radius = maxOf(size.width * 0.82f, 1f)
+    return Brush.radialGradient(
+        0.00f to Color.Black,
+        0.42f to Color.Black,
+        0.55f to Color.Black.copy(alpha = 0.88f),
+        0.68f to Color.Black.copy(alpha = 0.64f),
+        0.80f to Color.Black.copy(alpha = 0.36f),
+        0.91f to Color.Black.copy(alpha = 0.12f),
+        1.00f to Color.Transparent,
+        center = Offset(cx, size.height / 2f),
+        radius = radius,
+    )
 }
 
 /** Darkens the half of a landscape player that holds the controls, leaving [artworkAlpha] over the artwork half. */
@@ -749,19 +767,26 @@ internal fun Modifier.landscapeControlsScrim(
     color: Color,
     artworkAlpha: () -> Float,
     controlsAlpha: Float,
+    artworkOnEnd: Boolean = false,
+    artworkEndBias: () -> Float = { if (artworkOnEnd) 1f else 0f },
 ): Modifier =
     drawBehind {
-        val artwork = color.copy(alpha = artworkAlpha())
-        val controls = color.copy(alpha = controlsAlpha)
+        val art = artworkAlpha()
+        val rawBias = artworkEndBias().coerceIn(0f, 1f)
         val rtl = layoutDirection == LayoutDirection.Rtl
+        val bias = if (rtl) 1f - rawBias else rawBias
+        val startColor = color.copy(alpha = lerp(art, controlsAlpha, bias))
+        val midColor = color.copy(alpha = (art + controlsAlpha) * 0.5f)
+        val endColor = color.copy(alpha = lerp(controlsAlpha, art, bias))
         drawRect(
             Brush.horizontalGradient(
-                0f to artwork,
-                0.4f to artwork,
-                0.5f to controls,
-                1f to controls,
-                startX = if (rtl) size.width else 0f,
-                endX = if (rtl) 0f else size.width,
+                0f to startColor,
+                0.35f to startColor,
+                0.60f to midColor,
+                0.85f to endColor,
+                1f to endColor,
+                startX = 0f,
+                endX = size.width,
             ),
         )
     }
@@ -804,14 +829,12 @@ private fun FullscreenBlurredBackdropCanvas(
     artwork: ImageBitmap,
     blurRadius: Dp = FullscreenBackdropBlurRadius,
     scrimAlpha: Float = 0f,
-    cropOverride: FloatArray? = null,
 ) {
     BlurredArtworkBackground(
         artwork = artwork,
         modifier = Modifier.fillMaxSize(),
         blurRadiusPx = with(LocalDensity.current) { blurRadius.toPx() },
         scrimAlpha = if (supportsNativeBlur()) scrimAlpha else max(scrimAlpha, 0.34f),
-        cropOverride = cropOverride,
     )
 }
 
@@ -820,7 +843,10 @@ internal const val FULLSCREEN_MIN_FADE_SPAN_FRACTION = 0.18f
 internal val LandscapePlayerHorizontalPadding = 28.dp
 internal val LandscapePlayerVerticalPadding = 20.dp
 internal val LandscapePlayerArtworkSize = 392.dp
-private const val LANDSCAPE_CONTROLS_SCRIM_ALPHA = 0.6f
+private const val LANDSCAPE_CONTROLS_SCRIM_ALPHA = 0.48f
+private const val LANDSCAPE_LYRICS_BESIDE_SCRIM_ALPHA = 0.22f
+private const val LANDSCAPE_CONTROLS_BESIDE_SCRIM_ALPHA = 0.20f
+private const val LANDSCAPE_BACKDROP_SCRIM_ALPHA = 0.04f
 internal val PlayerArtworkCornerRadius = 12.dp
 val PlayerArtworkShape = RoundedCornerShape(PlayerArtworkCornerRadius)
 
@@ -829,6 +855,7 @@ private const val WIDE_ARTWORK_MIN_ASPECT = 1.1f
 // Even a white poster must leave enough contrast behind the controls after platform blur.
 private val WideArtworkScrimAlpha = lyricsContrastScrimAlpha(Color.White, listOf(Color.White))
 private val FullscreenBackdropBlurRadius = 48.dp
+private val LandscapeBackdropBlurRadius = 28.dp
 
 // Animated covers fade in over the bleed's top band and out into its continuation, as shares of the player height.
 private const val VIDEO_TOP_FADE_FRACTION = 0.03f

@@ -63,11 +63,15 @@ actual fun Modifier.artworkHorizontalProgressiveBlur(
                 } else {
                     stops.add(BlurStop(fraction = 0f, radius = 0.dp))
                 }
-                val midFraction = (rightStartFraction + rightEndFraction) / 2f
-                stops.add(BlurStop(fraction = rightStartFraction, radius = 0.dp))
-                stops.add(BlurStop(fraction = (rightStartFraction + midFraction) / 2f, radius = maxRadius * 0.35f))
-                stops.add(BlurStop(fraction = midFraction, radius = maxRadius * 0.65f))
-                stops.add(BlurStop(fraction = rightEndFraction, radius = maxRadius))
+                if (rightEndFraction > rightStartFraction) {
+                    val midFraction = (rightStartFraction + rightEndFraction) / 2f
+                    stops.add(BlurStop(fraction = rightStartFraction, radius = 0.dp))
+                    stops.add(BlurStop(fraction = (rightStartFraction + midFraction) / 2f, radius = maxRadius * 0.35f))
+                    stops.add(BlurStop(fraction = midFraction, radius = maxRadius * 0.65f))
+                    stops.add(BlurStop(fraction = rightEndFraction, radius = maxRadius))
+                } else {
+                    stops.add(BlurStop(fraction = 1f, radius = 0.dp))
+                }
 
                 blurRadiusSpec = BlurRadiusSpec.horizontalGradient(stops = stops)
                 edgeTreatment = BlurredEdgeTreatment.Unbounded

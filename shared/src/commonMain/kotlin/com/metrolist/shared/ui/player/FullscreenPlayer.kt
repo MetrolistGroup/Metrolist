@@ -145,6 +145,7 @@ fun FullscreenPlayerContent(
     uiState: PlayerViewModel.PlayerUiState,
     textBackgroundColor: Color,
     showVideoSurface: Boolean,
+    animatedArtworkContent: (@Composable (Modifier) -> Unit)? = null,
     onNavigateToArtist: (String) -> Unit,
     onToggleLike: () -> Unit,
     onShareSong: () -> Unit,
@@ -236,18 +237,26 @@ fun FullscreenPlayerContent(
                         showControls = false,
                         onFullscreenClick = null,
                     )
-                } else if (currentSong?.displayThumbnail != null) {
-                    AsyncImage(
-                        url = currentSong.displayThumbnail,
-                        contentDescription = stringResource(Res.string.album_art),
+                } else if (currentSong?.displayThumbnail != null || animatedArtworkContent != null) {
+                    val artworkShape = RoundedCornerShape(28.dp)
+                    Box(
                         modifier =
                             Modifier
                                 .fillMaxWidth(if (isSplitScreen) 1f else 0.8f)
                                 .aspectRatio(1f)
-                                .clip(RoundedCornerShape(28.dp))
-                                .shadow(24.dp, RoundedCornerShape(28.dp)),
-                        contentScale = ContentScale.Crop,
-                    )
+                                .clip(artworkShape)
+                                .shadow(24.dp, artworkShape),
+                    ) {
+                        currentSong?.displayThumbnail?.let { thumbnail ->
+                            AsyncImage(
+                                url = thumbnail,
+                                contentDescription = stringResource(Res.string.album_art),
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Crop,
+                            )
+                        }
+                        animatedArtworkContent?.invoke(Modifier.fillMaxSize())
+                    }
                 }
                 FullscreenControlsOverlay(
                     currentSong = currentSong,

@@ -66,12 +66,22 @@ internal fun applyVideoDecoderConfiguration(
     options: MutableMap<String, String>,
     videoOptions: MutableMap<String, String>,
 ): Int {
+    val osName = System.getProperty("os.name").orEmpty()
+    val isMacOs = osName.contains("mac", ignoreCase = true)
     if (looping) {
-        options.remove("hwaccel")
+        if (isMacOs) {
+            // macOS VideoToolbox offloads H.264/HEVC decoding from CPU cores on looping covers.
+            options["hwaccel"] = "auto"
+        } else {
+            options.remove("hwaccel")
+        }
+        // Cap software decode threads on looping animated covers to avoid saturating all cores.
+        val cappedThreads = optimalThreads.toIntOrNull()?.coerceAtMost(2)?.toString() ?: "2"
+        videoOptions["threads"] = cappedThreads
     } else {
         options["hwaccel"] = "auto"
+        videoOptions["threads"] = optimalThreads
     }
-    videoOptions["threads"] = optimalThreads
     videoOptions["flags"] = "low_delay"
     return 1
 }
@@ -766,7 +776,7 @@ actual class VideoPlayer actual constructor(
                                 frame.image != null || frame.type == Frame.Type.VIDEO -> {
                                     val rawPtsMs = frame.timestamp / 1000
                                     val framePtsMs = normalizeTimelinePts(rawPtsMs)
-                                    if (!initialVideoFrameRendered) {
+                                    if (!initialVideoFrameRendered && !looping) {
                                         val clock = audioClock()
                                         if (clock > 300L && framePtsMs < (clock - 80L)) {
                                             continue
@@ -949,17 +959,28 @@ actual class VideoPlayer actual constructor(
         val frameMs = normalizeTimelinePts(rawFrameMs)
         val clock = audioClock()
         if (!forceRender) {
+            if (looping && !isInitialFrame) {
+                val sinceLastRender = frameMs - lastVideoPtsMs
+                if (sinceLastRender in 0L until 28L) {
+                    return false
+                }
+            }
             val diff = clock - frameMs
             if (diff > DROP_THRESHOLD_MS && !isInitialFrame) {
-                droppedFramesCount++
-                if (droppedFramesCount <= 10L || droppedFramesCount % 60L == 0L) {
-                    Logger.d(
-                        "VideoPlayer",
-                        "[DROP] Frame #$decodedFramesCount PTS=${frameMs}ms" +
-                            " AudioClock=${clock}ms Diff=${diff}ms > ${DROP_THRESHOLD_MS}ms",
-                    )
+                if (looping) {
+                    // Silent cover loops shouldn't freeze until EOF after a transient decode or GPU stall.
+                    resetLoopClock(frameMs)
+                } else {
+                    droppedFramesCount++
+                    if (droppedFramesCount <= 10L || droppedFramesCount % 60L == 0L) {
+                        Logger.d(
+                            "VideoPlayer",
+                            "[DROP] Frame #$decodedFramesCount PTS=${frameMs}ms" +
+                                " AudioClock=${clock}ms Diff=${diff}ms > ${DROP_THRESHOLD_MS}ms",
+                        )
+                    }
+                    return false
                 }
-                return false
             }
         }
 
@@ -1074,6 +1095,8 @@ actual class VideoPlayer actual constructor(
                     return false
                 }
             }
+        } else if (looping && isInitialFrame) {
+            resetLoopClock(frameMs)
         }
 
         val emitStartNanos = System.nanoTime()
@@ -1229,8 +1252,8 @@ actual class VideoPlayer actual constructor(
         }
     }
 
-    // Keep room for a draw, the published frame and the decoder's next write.
-    private val frameHolders = Array(3) { FrameBitmapHolder() }
+    // Keep room for a draw, the published frame, async blur sampling and the decoder's next write.
+    private val frameHolders = Array(4) { FrameBitmapHolder() }
     private var nextFrameHolderIndex = 0
     private var cachedW = 0
     private var cachedH = 0

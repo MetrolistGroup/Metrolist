@@ -378,8 +378,26 @@ private class ArtworkShaderRenderer : RememberObserver {
     private var snapshotSource: Image? = null
     private var snapshotPrevious: Image? = null
     private var snapshotKey: List<Any?>? = null
+    private var liveBitmapSource: ImageBitmap? = null
+    private var liveSkiaImage: Image? = null
+    private var liveTextureEntry: Pair<TextureKey, BlurredTexture>? = null
+    private var liveBlurSurface: Surface? = null
+    private var liveBlurSurfaceSide: Int = 0
     var available by mutableStateOf(builder != null)
         private set
+
+    fun resolveLiveImage(artwork: ImageBitmap): Image {
+        if (artwork === liveBitmapSource) {
+            liveSkiaImage?.let { return it }
+        }
+        liveTextureEntry?.second?.close()
+        liveTextureEntry = null
+        liveSkiaImage?.close()
+        val created = Image.makeFromBitmap(artwork.asSkiaBitmap())
+        liveBitmapSource = artwork
+        liveSkiaImage = created
+        return created
+    }
 
     private fun texture(
         image: Image,
@@ -387,21 +405,40 @@ private class ArtworkShaderRenderer : RememberObserver {
         liquid: Boolean,
     ): BlurredTexture {
         val key = TextureKey(image, radius, liquid)
-        // Native Image hashes change on close; compare source identity without hash keys.
-        val index =
-            textures.indexOfFirst { (cached, _) ->
-                cached.image === image && cached.radius == radius && cached.liquid == liquid
+        if (image === liveSkiaImage) {
+            liveTextureEntry?.let { (cachedKey, cachedTex) ->
+                if (cachedKey.image === image && cachedKey.radius == radius && cachedKey.liquid == liquid) {
+                    return cachedTex
+                }
             }
-        if (index >= 0) {
-            val cached = textures.removeAt(index)
-            textures.add(cached)
-            return cached.second
+        } else {
+            // Native Image hashes change on close; compare source identity without hash keys.
+            val index =
+                textures.indexOfFirst { (cached, _) ->
+                    cached.image === image && cached.radius == radius && cached.liquid == liquid
+                }
+            if (index >= 0) {
+                val cached = textures.removeAt(index)
+                textures.add(cached)
+                return cached.second
+            }
         }
         val pad = ARTWORK_TEXTURE_PADDING.toFloat()
         val size = ARTWORK_TEXTURE_SIZE.toFloat()
         val side = ARTWORK_TEXTURE_SIZE + ARTWORK_TEXTURE_PADDING * 2
+        val surface =
+            if (image === liveSkiaImage) {
+                if (liveBlurSurface == null || liveBlurSurfaceSide != side) {
+                    liveBlurSurface?.close()
+                    liveBlurSurface = Surface.makeRasterN32Premul(side, side)
+                    liveBlurSurfaceSide = side
+                }
+                liveBlurSurface!!
+            } else {
+                Surface.makeRasterN32Premul(side, side)
+            }
         val result =
-            Surface.makeRasterN32Premul(side, side).use { surface ->
+            try {
                 surface.canvas.clear(0)
                 Paint().use { layer ->
                     if (liquid) {
@@ -446,9 +483,18 @@ private class ArtworkShaderRenderer : RememberObserver {
                         }
                     BlurredTexture(surface.makeImageSnapshot())
                 }
+            } finally {
+                if (image !== liveSkiaImage) {
+                    surface.close()
+                }
             }
-        if (textures.size >= 4) textures.removeAt(0).second.close()
-        textures.add(key to result)
+        if (image === liveSkiaImage) {
+            liveTextureEntry?.second?.close()
+            liveTextureEntry = key to result
+        } else {
+            if (textures.size >= 4) textures.removeAt(0).second.close()
+            textures.add(key to result)
+        }
         return result
     }
 
@@ -469,12 +515,29 @@ private class ArtworkShaderRenderer : RememberObserver {
             }
         }
         // Window repaints such as seek bar ticks replay the last snapshot; the shader reruns only when this key changes.
-        val key = listOf(w, h, style, alpha, time, softwareRendering)
+        val isLiveFrame = liveSkiaImage != null && (active === liveSkiaImage || previous === liveSkiaImage)
+        if (isLiveFrame && !softwareRendering) {
+            releaseSnapshot()
+            return drawShader(w, h, active, previous, alpha, time, style) { shaderPaint ->
+                scope.drawIntoCanvas { it.skiaCanvas.drawRect(Rect.makeWH(w, h), shaderPaint) }
+            }
+        }
+        val key = listOf(w, h, style, alpha, time, softwareRendering, isLiveFrame)
         if (snapshotSource !== active || snapshotPrevious !== previous || snapshotKey != key) {
             releaseSnapshot()
-            if (softwareRendering) {
-                Surface.makeRasterN32Premul(ceil(w).toInt(), ceil(h).toInt()).use { surface ->
-                    val drawn = drawShader(w, h, active, previous, alpha, time, style) { surface.canvas.drawRect(Rect.makeWH(w, h), it) }
+            if (softwareRendering || isLiveFrame) {
+                // Software rendering redraws every live frame, so it renders them into a 320px surface and scales up.
+                val targetW = if (isLiveFrame) minOf(320, ceil(w).toInt()).coerceAtLeast(1) else ceil(w).toInt()
+                val targetH = if (isLiveFrame) ((targetW * h) / w).roundToInt().coerceAtLeast(1) else ceil(h).toInt()
+                Surface.makeRasterN32Premul(targetW, targetH).use { surface ->
+                    val tw = targetW.toFloat()
+                    val th = targetH.toFloat()
+                    // The blur radius is in display pixels; scale it with the surface so blur strength stays the same.
+                    val surfaceStyle = if (tw < w) style?.copy(blurRadiusPx = style.blurRadiusPx * tw / w) else style
+                    val drawn =
+                        drawShader(tw, th, active, previous, alpha, time, surfaceStyle) {
+                            surface.canvas.drawRect(Rect.makeWH(tw, th), it)
+                        }
                     if (!drawn) return false
                     snapshot = surface.makeImageSnapshot()
                 }
@@ -493,7 +556,16 @@ private class ArtworkShaderRenderer : RememberObserver {
             snapshotKey = key
         }
         scope.drawIntoCanvas { canvas ->
-            snapshot?.let { canvas.skiaCanvas.drawImage(it, 0f, 0f) }
+            snapshot?.let {
+                canvas.skiaCanvas.drawImageRect(
+                    it,
+                    Rect.makeWH(it.width.toFloat(), it.height.toFloat()),
+                    Rect.makeWH(w, h),
+                    SamplingMode.LINEAR,
+                    null,
+                    false,
+                )
+            }
             picture?.makeShader(FilterTileMode.CLAMP, FilterTileMode.CLAMP, FilterMode.LINEAR)?.use { shader ->
                 paint.shader = shader
                 canvas.skiaCanvas.drawRect(Rect.makeWH(w, h), paint)
@@ -541,7 +613,20 @@ private class ArtworkShaderRenderer : RememberObserver {
             builder.uniform("crossfade", if (previous == null) 1f else alpha)
             builder.uniform("liquid", if (style == null) 1f else 0f)
             builder.uniform("crop", crop)
-            builder.uniform("treatment", style?.scrimAlpha ?: 0f, if (style?.lyricsGradient == true) 1f else 0f, 0f, 0f)
+            val horizontalSeamPx = (style?.horizontalMirrorSeam ?: 0f) * w
+            val horizontalDir =
+                when {
+                    style == null || style.horizontalMirrorSeam <= 0f -> 0f
+                    style.horizontalMirrorFromEnd -> -1f
+                    else -> 1f
+                }
+            builder.uniform(
+                "treatment",
+                style?.scrimAlpha ?: 0f,
+                if (style?.lyricsGradient == true) 1f else 0f,
+                horizontalSeamPx,
+                horizontalDir,
+            )
             builder.uniform("mirror", (style?.mirrorSeam ?: 0f) * h, (style?.mirrorFadeStart ?: 0f) * h)
             builder.makeShader().use { shader ->
                 paint.shader = shader
@@ -563,6 +648,14 @@ private class ArtworkShaderRenderer : RememberObserver {
 
     private fun close() {
         releaseSnapshot()
+        liveBlurSurface?.close()
+        liveBlurSurface = null
+        liveBlurSurfaceSide = 0
+        liveTextureEntry?.second?.close()
+        liveTextureEntry = null
+        liveSkiaImage?.close()
+        liveSkiaImage = null
+        liveBitmapSource = null
         textures.forEach { it.second.close() }
         textures.clear()
         paint.close()
@@ -576,13 +669,18 @@ internal actual fun PlatformArtworkBackgroundCanvas(
     artwork: ImageBitmap,
     modifier: Modifier,
     style: ArtworkBackdropStyle,
+    liveArtwork: (() -> ImageBitmap?)?,
 ) {
     val renderer = remember { ArtworkShaderRenderer() }
     val image = remember(artwork) { artwork.asSkiaBitmap().let { Image.makeFromBitmap(it) } }
     DisposableEffect(image) { onDispose { image.close() } }
     if (renderer.available) {
-        Canvas(modifier.fillMaxSize()) { renderer.draw(this, image, null, 1f, 0L, style) }
+        Canvas(modifier.fillMaxSize()) {
+            val liveBitmap = liveArtwork?.invoke()
+            val activeImage = liveBitmap?.let { renderer.resolveLiveImage(it) } ?: image
+            renderer.draw(this, activeImage, null, 1f, 0L, style)
+        }
     } else {
-        LegacyArtworkBackground(artwork, modifier, style)
+        LegacyArtworkBackground(artwork, modifier, style, liveArtwork)
     }
 }

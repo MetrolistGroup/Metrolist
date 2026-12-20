@@ -19,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Size
@@ -38,6 +39,9 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import coil3.BitmapImage
 import com.metrolist.shared.ui.utils.toImageBitmap
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -622,7 +626,20 @@ private class ArtworkShaderRenderer {
             shader.setFloatUniform("crossfade", if (previous == null) 1f else alpha)
             shader.setFloatUniform("liquid", if (style == null) 1f else 0f)
             shader.setFloatUniform("crop", crop)
-            shader.setFloatUniform("treatment", style?.scrimAlpha ?: 0f, if (style?.lyricsGradient == true) 1f else 0f, 0f, 0f)
+            val horizontalSeamPx = (style?.horizontalMirrorSeam ?: 0f) * w
+            val horizontalDir =
+                when {
+                    style == null || style.horizontalMirrorSeam <= 0f -> 0f
+                    style.horizontalMirrorFromEnd -> -1f
+                    else -> 1f
+                }
+            shader.setFloatUniform(
+                "treatment",
+                style?.scrimAlpha ?: 0f,
+                if (style?.lyricsGradient == true) 1f else 0f,
+                horizontalSeamPx,
+                horizontalDir,
+            )
             shader.setFloatUniform("mirror", (style?.mirrorSeam ?: 0f) * h, (style?.mirrorFadeStart ?: 0f) * h)
             paint.shader = shader
             scope.drawIntoCanvas { it.nativeCanvas.drawRect(0f, 0f, w, h, paint) }
@@ -639,6 +656,7 @@ internal actual fun PlatformArtworkBackgroundCanvas(
     artwork: ImageBitmap,
     modifier: Modifier,
     style: ArtworkBackdropStyle,
+    liveArtwork: (() -> ImageBitmap?)?,
 ) {
     val renderer = remember { if (Build.VERSION.SDK_INT >= 33) ArtworkShaderRenderer() else null }
     val bitmap =
@@ -654,23 +672,43 @@ internal actual fun PlatformArtworkBackgroundCanvas(
             }
         }
     if (Build.VERSION.SDK_INT >= 33 && renderer?.available == true) {
-        Canvas(modifier.fillMaxSize()) { renderer.draw(this, bitmap, null, 1f, 0L, style) }
+        Canvas(modifier.fillMaxSize()) {
+            val activeBitmap =
+                liveArtwork
+                    ?.invoke()
+                    ?.asAndroidBitmap()
+                    ?.takeIf { it.config != Bitmap.Config.HARDWARE }
+                    ?: bitmap
+            renderer.draw(this, activeBitmap, null, 1f, 0L, style)
+        }
     } else if (Build.VERSION.SDK_INT < 31 && style.blurRadiusPx > 0f) {
         BoxWithConstraints(modifier) {
             val density = LocalDensity.current
-            val cropHeight =
-                artworkCrop(
-                    with(density) { maxWidth.toPx() },
-                    with(density) { maxHeight.toPx() },
-                    bitmap.width.toFloat() / bitmap.height,
-                    style,
-                )[3]
-            val imageSide = max(bitmap.width, bitmap.height)
-            val scaledHeight = (ARTWORK_TEXTURE_SIZE.toFloat() * bitmap.height / imageSide).roundToInt().coerceAtLeast(1)
-            val radius = artworkLegacyBlurRadius(style.blurRadiusPx, cropHeight, scaledHeight)
+            val widthPx = with(density) { maxWidth.toPx() }
+            val heightPx = with(density) { maxHeight.toPx() }
+
+            // LegacyArtworkBackground draws full-width, so size the blur for that crop.
+            fun radiusFor(source: Bitmap): Int {
+                val cropHeight =
+                    artworkCrop(widthPx, heightPx, source.width.toFloat() / source.height, style.copy(horizontalCropWidth = 0f))[3]
+                val imageSide = max(source.width, source.height)
+                val scaledHeight = (ARTWORK_TEXTURE_SIZE.toFloat() * source.height / imageSide).roundToInt().coerceAtLeast(1)
+                return artworkLegacyBlurRadius(style.blurRadiusPx, cropHeight, scaledHeight)
+            }
+            val radius = radiusFor(bitmap)
             var blurred by remember(artwork) { mutableStateOf<ImageBitmap?>(null) }
-            LaunchedEffect(artwork, radius) {
+            LaunchedEffect(artwork, radius, liveArtwork) {
                 blurred = legacyArtworkBlur(bitmap, radius)
+                if (liveArtwork == null) return@LaunchedEffect
+                // Blur the newest sampled frame after each pass and keep the last finished blur on screen meanwhile.
+                snapshotFlow { liveArtwork() }
+                    .filterNotNull()
+                    .distinctUntilChanged { old, new -> old === new }
+                    .conflate()
+                    .collect { frame ->
+                        val source = frame.asAndroidBitmap()
+                        blurred = legacyArtworkBlur(source, radiusFor(source))
+                    }
             }
             LegacyArtworkBackground(
                 blurred ?: artwork,
@@ -679,6 +717,6 @@ internal actual fun PlatformArtworkBackgroundCanvas(
             )
         }
     } else {
-        LegacyArtworkBackground(artwork, modifier, style)
+        LegacyArtworkBackground(artwork, modifier, style, liveArtwork)
     }
 }
