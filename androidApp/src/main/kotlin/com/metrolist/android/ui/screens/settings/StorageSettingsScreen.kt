@@ -189,7 +189,7 @@ fun StorageSettingsScreen(
     var cacheSliderRevision by remember { mutableIntStateOf(0) }
 
     val coilDir = remember { context.cacheDir.resolve("coil") }
-    val imageDiskCache = context.imageLoader.diskCache
+    val imageLoader = context.imageLoader
     var audioCacheLocation by remember { mutableStateOf(Settings.shared.audioCacheLocation) }
     var downloadLocation by remember { mutableStateOf(Settings.shared.downloadLocation) }
     var musicVideoQuality by remember { mutableStateOf(Settings.shared.musicVideoQuality) }
@@ -312,7 +312,7 @@ fun StorageSettingsScreen(
 
     suspend fun readImageCacheSize(): Long =
         withContext(Dispatchers.IO) {
-            imageDiskCache?.size ?: coilDir.calculateDirectorySize()
+            imageLoader.diskCache?.size ?: coilDir.calculateDirectorySize()
         }
 
     suspend fun readAnimatedCoverCacheSize(): Long = withContext(Dispatchers.IO) { CanvasCache.get(context).sizeBytes() }
@@ -424,8 +424,8 @@ fun StorageSettingsScreen(
                 clearImageCacheDialog = false
                 launchStorageOperation {
                     withContext(Dispatchers.IO) {
-                        imageDiskCache?.clear()
-                        context.imageLoader.memoryCache?.clear()
+                        imageLoader.diskCache?.clear()
+                        imageLoader.memoryCache?.clear()
                     }
                     refreshStorageSizes()
                 }
@@ -950,7 +950,7 @@ fun StorageSettingsScreen(
                                     updateSize = { it -> imageCacheSize = it },
                                     applyLimit = {
                                         withContext(Dispatchers.IO) {
-                                            (imageDiskCache as ResizableImageDiskCache).resize(newValue * 1024L * 1024L)
+                                            (imageLoader.diskCache as ResizableImageDiskCache).resize(newValue * 1024L * 1024L)
                                             Settings.shared.maxImageCacheSize = newValue
                                         }
                                         maxImageCacheSize = newValue
