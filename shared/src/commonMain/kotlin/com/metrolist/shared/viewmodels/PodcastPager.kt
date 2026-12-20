@@ -29,6 +29,7 @@ class PodcastPager(
     private var cancelled = false
     private val consumedTokens = mutableSetOf<String>()
     private var savedEpisodes: Map<String, EpisodeItem>? = null
+    private var savedPodcast: Boolean? = null
 
     fun loadMore() {
         if (cancelled || state.value.isLoading || state.value.error != null) return
@@ -79,7 +80,14 @@ class PodcastPager(
         updatePage(::applySaved)
     }
 
-    private fun applySaved(page: PodcastPage): PodcastPage {
+    /** Overrides the podcast's saved state while [saved] is not null. */
+    fun updateSavedPodcast(saved: Boolean?) {
+        savedPodcast = saved
+        updatePage(::applySaved)
+    }
+
+    private fun applySaved(loaded: PodcastPage): PodcastPage {
+        val page = savedPodcast?.let { loaded.copy(saved = it) } ?: loaded
         val saved = savedEpisodes ?: return page
         return page.copy(
             episodes =
