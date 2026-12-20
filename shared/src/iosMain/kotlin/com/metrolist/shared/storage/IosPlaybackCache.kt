@@ -127,7 +127,10 @@ internal class IosPlaybackCache(
         val fileLimit =
             when {
                 remuxOpus -> IOS_OPUS_MAX_INPUT_BYTES
-                publish -> cacheBudget
+
+                // An unknown length is checked against the cache limit at publication, so playback is not capped by it.
+                publish && knownLength != null -> cacheBudget
+
                 else -> MAX_CAPTURE_BYTES
             }
         val captureDirectory = runCatching { initializedDirectory }.getOrNull() ?: return null
@@ -155,7 +158,7 @@ internal class IosPlaybackCache(
                     files.removeItemAtPath(path, error = null)
                     return null
                 }
-            IosPlaybackCapture(resource, reservation, path, file, client, scope, onFilesChanged, remuxOpus).also {
+            IosPlaybackCapture(resource, reservation, path, file, client, scope, onFilesChanged, remuxOpus, cacheBudget).also {
                 it.mayPublish = publish
                 it.retainOwner()
                 captures.add(it)
@@ -214,6 +217,7 @@ internal class IosPlaybackCapture(
     private val scope: CoroutineScope,
     private val onFilesChanged: () -> Unit,
     private val remuxOpus: Boolean = false,
+    private val publishLimit: Long = Long.MAX_VALUE,
 ) : NSObject(),
     AVAssetResourceLoaderDelegateProtocol {
     @Volatile var users = 0
@@ -526,6 +530,7 @@ internal class IosPlaybackCapture(
         }
         var result: Pair<String?, Long>? = null
         source.copyComplete(mayContinue) { mimeType, size ->
+            check(size <= publishLimit) { "Captured audio exceeds the song cache limit" }
             val actual = (files.attributesOfItemAtPath(path, null)?.get(NSFileSize) as? NSNumber)?.longLongValue
             check(actual == size) { "Captured audio length does not match" }
             check(files.copyItemAtPath(path, toPath = destination, error = null)) { "Could not copy captured audio" }
