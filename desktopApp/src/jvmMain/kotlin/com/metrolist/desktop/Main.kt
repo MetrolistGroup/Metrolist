@@ -689,16 +689,19 @@ private fun DesktopWindowScope.AppContent(
                                     when (Settings.shared.appLayout) {
                                         AppLayout.COMFORTABLE,
                                         AppLayout.EXPRESS,
-                                        ->
+                                        -> {
                                             ExpressLayout(
                                                 onMaximized = onMaximized,
                                                 toggleWindowFullscreen = toggleWindowFullscreen,
                                                 onBottomPlayerHeightChanged = { bottomPlayerHeight = it },
                                             ) { rootFocusRequester.requestFocus() }
+                                        }
 
                                         AppLayout.DYNAMIC,
                                         AppLayout.FOCUSED,
-                                        -> FocusedLayout(onMaximized, toggleWindowFullscreen) { rootFocusRequester.requestFocus() }
+                                        -> {
+                                            FocusedLayout(onMaximized, toggleWindowFullscreen) { rootFocusRequester.requestFocus() }
+                                        }
                                     }
                                 }
                                 SnowfallOverlay(
