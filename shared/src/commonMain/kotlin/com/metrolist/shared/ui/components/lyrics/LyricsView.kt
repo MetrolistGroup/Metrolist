@@ -170,6 +170,44 @@ private fun visibleLyricsLinePosition(
         ?: visiblePositions.entries.minByOrNull { (index, _) -> abs(index - sourceIndex) }?.value
         ?: sourceIndex
 
+// Height spanned by the active lines' list items. Runs on every layoutInfo change, so it avoids allocating.
+private fun activeLineGroupHeight(
+    items: List<LazyListItemInfo>,
+    activeLineIndices: List<Int>,
+    lineListIndices: IntArray,
+    playbackListIndex: Int,
+): Int {
+    var hasMappedLine = false
+    for (i in activeLineIndices.indices) {
+        if (activeLineIndices[i] in lineListIndices.indices) {
+            hasMappedLine = true
+            break
+        }
+    }
+    var top = Int.MAX_VALUE
+    var bottom = Int.MIN_VALUE
+    for (i in items.indices) {
+        val item = items[i]
+        var isActive = false
+        if (hasMappedLine) {
+            for (j in activeLineIndices.indices) {
+                if (lineListIndices.getOrElse(activeLineIndices[j]) { -1 } == item.index) {
+                    isActive = true
+                    break
+                }
+            }
+        } else {
+            isActive = playbackListIndex >= 0 && item.index == playbackListIndex
+        }
+        if (isActive) {
+            if (item.offset < top) top = item.offset
+            val itemBottom = item.offset + item.size
+            if (itemBottom > bottom) bottom = itemBottom
+        }
+    }
+    return if (top == Int.MAX_VALUE) 0 else bottom - top
+}
+
 private fun LyricsListItem.listKey(): String =
     when (this) {
         is LyricsListItem.Line -> "line_$index"
@@ -660,17 +698,12 @@ fun LyricsView(
         val activeLineGroupHeightPx by remember(lazyListState, scrollTargetState, lyricsItemIndex) {
             derivedStateOf(structuralEqualityPolicy()) {
                 val target = scrollTargetState.value
-                val activeListIndices =
-                    target.activeIndices
-                        .mapNotNull { lyricsItemIndex.lineListIndices.getOrNull(it) }
-                        .ifEmpty { listOfNotNull(target.playbackListIndex.takeIf { it >= 0 }) }
-                val activeItems =
-                    lazyListState.layoutInfo.visibleItemsInfo.filter { it.index in activeListIndices }
-                if (activeItems.isEmpty()) {
-                    0
-                } else {
-                    activeItems.maxOf { it.offset + it.size } - activeItems.minOf { it.offset }
-                }
+                activeLineGroupHeight(
+                    items = lazyListState.layoutInfo.visibleItemsInfo,
+                    activeLineIndices = target.activeIndices,
+                    lineListIndices = lyricsItemIndex.lineListIndices,
+                    playbackListIndex = target.playbackListIndex,
+                )
             }
         }
         val anchorY = viewportHeightPx * LYRICS_ANCHOR_RATIO
