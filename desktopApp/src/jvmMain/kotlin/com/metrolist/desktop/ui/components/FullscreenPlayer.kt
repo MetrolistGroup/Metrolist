@@ -245,25 +245,29 @@ fun FullscreenPlayerView(
                     seedColor = seedColor,
                 )
             }
-            if (!isSolid) {
-                val hasArtworkLayer =
-                    playerBackgroundStyle == PlayerBackgroundStyle.BLURRED_ARTWORK ||
-                        playerBackgroundStyle == PlayerBackgroundStyle.LIQUID
-                LyricsContrastScrim(
-                    backgroundColors =
-                        when (playerBackgroundStyle) {
-                            PlayerBackgroundStyle.BLURRED_ARTWORK -> listOf(colorScheme.surfaceContainerHigh)
-                            PlayerBackgroundStyle.LIQUID -> listOf(baseBackgroundColor)
-                            else -> getGradientColors(seedColor)
-                        },
-                    artworkUrl = PlayerState.currentArtworkUrl.takeIf { hasArtworkLayer },
-                    artworkScrimAlpha = 0.5f,
-                    artworkSaturation = 1.25f,
-                    isLiquid = playerBackgroundStyle == PlayerBackgroundStyle.LIQUID,
-                    visible = UiState.showLyricsDrawer && !fullscreenArtwork,
-                    foregroundColor = iconTint.copy(alpha = 1f),
-                )
+            // Keeps lyrics readable over bright artwork or gradients; fullscreen lyrics draw a second one over the artwork backdrop.
+            val lyricsContrastScrim: @Composable (Boolean) -> Unit = { visible ->
+                if (!isSolid) {
+                    val hasArtworkLayer =
+                        playerBackgroundStyle == PlayerBackgroundStyle.BLURRED_ARTWORK ||
+                            playerBackgroundStyle == PlayerBackgroundStyle.LIQUID
+                    LyricsContrastScrim(
+                        backgroundColors =
+                            when (playerBackgroundStyle) {
+                                PlayerBackgroundStyle.BLURRED_ARTWORK -> listOf(colorScheme.surfaceContainerHigh)
+                                PlayerBackgroundStyle.LIQUID -> listOf(baseBackgroundColor)
+                                else -> getGradientColors(seedColor)
+                            },
+                        artworkUrl = PlayerState.currentArtworkUrl.takeIf { hasArtworkLayer },
+                        artworkScrimAlpha = 0.5f,
+                        artworkSaturation = 1.25f,
+                        isLiquid = playerBackgroundStyle == PlayerBackgroundStyle.LIQUID,
+                        visible = visible,
+                        foregroundColor = iconTint.copy(alpha = 1f),
+                    )
+                }
             }
+            lyricsContrastScrim(UiState.showLyricsDrawer && !fullscreenArtwork)
             SideEffect {
                 if (PlayerState.isExpanded) {
                     UiState.playerPanels.canShowBoth = availableWidth - preferredWidth > 900.dp
@@ -283,13 +287,17 @@ fun FullscreenPlayerView(
                 animationSpec = spring(dampingRatio = 0.84f, stiffness = 340f),
                 label = "desktopQueueOverlayProgress",
             )
+            // A docked queue narrows the player, so the artwork backdrop and the controls share these bounds and orientation.
+            val playerEndPadding = if (dockQueue && !useDesktopQueueOverlay) animatedQueueWidth.coerceAtLeast(0.dp) else 0.dp
+            val isWidePlayer =
+                modernLandscapeMode || (availableWidth - playerEndPadding >= 760.dp && windowSize.width > windowSize.height)
             val animatedCoverUrl = PlayerState.animatedCoverUrl
             var artworkCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
             var metadataBounds by remember { mutableStateOf<Rect?>(null) }
-            var metadataColor by remember(artworkUrl, animatedCoverUrl, fullscreenArtwork, isWideWindow) {
+            var metadataColor by remember(artworkUrl, animatedCoverUrl, fullscreenArtwork, isWidePlayer) {
                 mutableStateOf<Color?>(null)
             }
-            var hasAnimatedFrame by remember(animatedCoverUrl, isWideWindow) { mutableStateOf(false) }
+            var hasAnimatedFrame by remember(animatedCoverUrl, isWidePlayer) { mutableStateOf(false) }
             val artworkAnimating =
                 PlayerState.isPlaying && !UiState.videoFullscreenObscuresPlayer && rememberNavigationMotion().enabled
             val sharedAnimatedCover =
@@ -298,7 +306,7 @@ fun FullscreenPlayerView(
                     active = artworkAnimating,
                     sampleBlur = isWideWindow || fullscreenArtwork,
                 )
-            val artworkIconTint = if (fullscreenArtwork && !isWideWindow) Color.White.copy(alpha = 0.8f) else iconTint
+            val artworkIconTint = if (fullscreenArtwork && !isWidePlayer) Color.White.copy(alpha = 0.8f) else iconTint
             val controlsBackdrop = if (artworkIconTint.luminance() > 0.5f) Color.Black else Color.White
 
             val keepAnimatedBackdropWarm =
@@ -307,6 +315,7 @@ fun FullscreenPlayerView(
                 Box(
                     Modifier
                         .matchParentSize()
+                        .padding(end = playerEndPadding)
                         .onGloballyPositioned { artworkCoordinates = it }
                         .then(
                             if (fullscreenRevealProgress <= 0.001f) {
@@ -350,18 +359,19 @@ fun FullscreenPlayerView(
                         playerBackgroundStyle = playerBackgroundStyle,
                         baseBackgroundColor = baseBackgroundColor,
                         seedColor = seedColor,
-                        isWide = isWideWindow,
+                        isWide = isWidePlayer,
                         metadataBounds = metadataBounds,
                         hasAnimatedFrame = hasAnimatedFrame,
                         onHasAnimatedFrameChanged = { hasAnimatedFrame = it },
                         onTextColorChanged = { url, color -> if (url == artworkUrl) metadataColor = color },
-                        controlsBesideArtwork = isWideWindow,
-                        artworkOnEnd = isWideWindow && !queueDrawerOpen && UiState.showLyricsDrawer && desktopLyricsOnLeft,
-                        lyricsVisible = isWideWindow && UiState.showLyricsDrawer,
+                        controlsBesideArtwork = isWidePlayer,
+                        artworkOnEnd = isWidePlayer && !queueDrawerOpen && UiState.showLyricsDrawer && desktopLyricsOnLeft,
+                        lyricsVisible = isWidePlayer && UiState.showLyricsDrawer,
                         sharedAnimatedCover = sharedAnimatedCover,
                         updateTargetSize = fullscreenRevealProgress > 0.001f,
                     )
-                    if (!isWideWindow && animatedCoverUrl != null) {
+                    lyricsContrastScrim(modernLandscapeMode)
+                    if (!isWidePlayer && animatedCoverUrl != null) {
                         val fadeHeight = with(LocalDensity.current) { 48.dp.toPx() }
                         Box(
                             Modifier.matchParentSize().drawBehind {
@@ -383,9 +393,9 @@ fun FullscreenPlayerView(
                 modifier =
                     Modifier
                         .fillMaxSize()
-                        .padding(end = if (dockQueue && !useDesktopQueueOverlay) animatedQueueWidth.coerceAtLeast(0.dp) else 0.dp),
+                        .padding(end = playerEndPadding),
             ) {
-                val isWide = modernLandscapeMode || (maxWidth >= 760.dp && windowSize.width > windowSize.height)
+                val isWide = isWidePlayer
 
                 BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(captionInsets)) {
                     var chromeControlsVisible by remember { mutableStateOf(true) }
