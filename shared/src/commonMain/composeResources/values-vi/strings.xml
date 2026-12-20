@@ -323,16 +323,16 @@
     <!-- Translators: Description of the sleep timer option "Finish current song". -->
     <string name="sleep_timer_finish_song_description">Keep playing until the final song ends</string>
     <!-- Translators: Sleep timer option that lowers the volume before playback stops. -->
-    <string name="sleep_timer_fade">Fade out</string>
+    <string name="sleep_timer_fade">Giảm dần âm lượng</string>
     <!-- Translators: Description of the sleep timer option "Fade out". -->
-    <string name="sleep_timer_fade_description">Lower the volume over the last minute</string>
+    <string name="sleep_timer_fade_description">Giảm âm lượng ở phút cuối</string>
     <!-- Translators: Content description of the sleep timer button while the timer stops at the end of the playlist. -->
-    <string name="sleep_timer_end_of_playlist_description">Sleep timer: end of playlist</string>
+    <string name="sleep_timer_end_of_playlist_description">Hẹn giờ ngủ: khi kết thúc danh sách phát</string>
     <!-- Translators: Label in the player menu while the sleep timer stops at the end of the playlist. -->
-    <string name="stopping_at_end_of_playlist">Stopping at end of playlist</string>
+    <string name="stopping_at_end_of_playlist">Dừng phát khi kết thúc danh sách phát</string>
     <!-- Translators: Error message about unknown in the multiple app screens. -->
     <string name="error_unknown">Lỗi không xác định</string>
-    <string name="external_activity_unavailable">No available app can open this action, or access was denied.</string>
+    <string name="external_activity_unavailable">Không có ứng dụng nào có thể thực hiện thao tác, hoặc quyền truy cập bị từ chối.</string>
     <!-- Translators: Heading for benchmark in the playback benchmark settings. -->
     <!-- Translators: Supporting text beneath the benchmark option in the playback benchmark settings. -->
     <!-- Translators: Imperative action label for open in the playback benchmark settings. -->
@@ -448,8 +448,8 @@
     <!-- Translators: Supporting text beneath the auto load more option in the settings. -->
     <string name="auto_load_more_desc">Tự động thêm các bài hát tương tự vào hàng đợi đài phát và mix khi gần hết</string>
     <string name="classic_recommendations">Gợi ý kinh điển</string>
-    <string name="classic_recommendations_desc">Build Quick picks from your own listening history and play your personal YouTube up next in order, like Metrolist 13</string>
-    <string name="classic_recommendations_desc_desktop">Play your personal YouTube up next in order, like Metrolist 13</string>
+    <string name="classic_recommendations_desc">Tạo Lựa chọn nhanh từ những bài bạn đã nghe và phát các bài trên Youtube cá nhân của bạn sau đó, giống Metrolist 13</string>
+    <string name="classic_recommendations_desc_desktop">Phát các bài trên Youtube cá nhân của bạn sau đó, giống Metrolist 13</string>
     <!-- Translators: Imperative action label for skip silence in the settings. -->
     <string name="skip_silence">Bỏ qua khoảng lặng</string>
     <!-- Translators: Option or section label for audio normalization in the settings. -->
@@ -596,7 +596,7 @@
     <string name="clear_search_history">Xóa lịch sử tìm kiếm</string>
     <!-- Translators: Progress label shown while saved search queries are being cleared. -->
     <string name="clearing_search_history">Đang xoá lịch sử tìm kiếm...</string>
-    <string name="clearing_search_history_progress">Clearing search history… %1$d submitted to YouTube Music for removal</string>
+    <string name="clearing_search_history_progress">Đang xóa lịch sử tìm kiếm... Đã gửi yêu cầu gỡ bỏ %1$d tới YouTube Music</string>
     <!-- Translators: Supporting text beneath the clear search history option in the settings. -->
     <string name="settings_clear_search_history_description">Xóa các tìm kiếm đã lưu khỏi thiết bị này và YouTube</string>
     <!-- Translators: Dialog or notice body text for clear search history confirm in the settings. -->
@@ -734,7 +734,7 @@
     <string name="discord_status_not_initialized">Chưa khởi tạo</string>
     <!-- Translators: Label for authorized in the Discord integration. -->
     <string name="discord_status_authorized">Đã ủy quyền</string>
-    <string name="discord_activity_sharing_hint">Nếu nhạc bạn đang phát không hiển thị, hãy bật "Chia sẻ hoạt động của tôi" trong cài đặt quyền riêng tư của Discord.</string>
+    <string name="discord_activity_sharing_hint">Nếu nhạc bạn đang phát không hiển thị, hãy bật \"Chia sẻ hoạt động của tôi\" trong cài đặt quyền riêng tư của Discord.</string>
     <!-- Translators: Error message about denied in the Discord integration. -->
     <string name="discord_error_denied">Discord đã từ chối ủy quyền.</string>
     <!-- Translators: Error message about connection in the Discord integration. -->
@@ -870,7 +870,7 @@
     <!-- Translators: Empty-state message for no results in the Home and browse screens and settings. -->
     <string name="settings_search_no_results">Không tìm thấy cài đặt nào</string>
     <!-- Translators: Supporting text beneath the no results option in the settings. %1$s is the search query. -->
-    <string name="settings_search_no_results_desc">Không có kết quả cho "%1$s"</string>
+    <string name="settings_search_no_results_desc">Không có kết quả cho \"%1$s\"</string>
     <!-- Translators: Empty-state message for no results in the search. -->
     <string name="search_no_results">Không tìm thấy kết quả</string>
     <!-- Translators: Label for back in the multiple app screens. -->
@@ -1231,7 +1231,7 @@
     <!-- Translators: Imperative action label for play in order in the Android Auto settings. -->
     <string name="android_auto_play_in_order">Phát theo thứ tự</string>
     <!-- Translators: Option for pinned playlist mode in the Android Auto settings. Tapping a pinned playlist opens its track list instead of starting playback. -->
-    <string name="android_auto_show_tracks">Show tracks</string>
+    <string name="android_auto_show_tracks">Hiện bài hát</string>
     <!-- Translators: Option or section label for no playlists in the Android Auto settings. -->
     <string name="android_auto_no_playlists">Không có danh sách phát nào.</string>
     <!-- Translators: Option or section label for local playlist in the Android Auto settings. -->
@@ -1241,9 +1241,9 @@
     <!-- Translators: Option or section label for driving playlists in the Android Auto settings. -->
     <string name="android_auto_driving_playlists">Danh sách phát lái xe</string>
     <!-- Translators: Title of the setting that controls what happens when a song is selected in Android Auto search results. -->
-    <string name="android_auto_song_playback_mode">Search song playback</string>
+    <string name="android_auto_song_playback_mode">Tìm bài nhạc phát lại</string>
     <!-- Translators: Description text beneath the song playback mode option in the Android Auto settings. -->
-    <string name="android_auto_song_playback_mode_desc">Select what plays when clicking a song from the search results</string>
+    <string name="android_auto_song_playback_mode_desc">Chọn cái gì sẽ phát khi ấn vào bài hát từ kết quả tìm kiếm</string>
     <!-- Translators: Option label for playing a queue of search results in the Android Auto settings. -->
     <string name="android_auto_play_queue">Search results queue</string>
     <!-- Translators: Option label for playing only the selected song in the Android Auto settings. -->
@@ -1255,13 +1255,13 @@
     <!-- Translators: Description of the Android Auto templates switch. -->
     <string name="android_auto_templates_desc">Show home sections and a full playback screen in Android Auto. Turn off to use the standard media browser. Reconnect your phone to apply.</string>
     <!-- Translators: Title of the Android Auto setting for voice queries that match both a song title and an artist name. -->
-    <string name="android_auto_voice_search_name_conflict">Voice search name conflicts</string>
+    <string name="android_auto_voice_search_name_conflict">Trùng tên kết quả tìm kiếm</string>
     <!-- Translators: Description text beneath the voice search name conflict option in the Android Auto settings. -->
-    <string name="android_auto_voice_search_name_conflict_desc">Choose whether a name that matches both a song and an artist starts the song or the artist's songs.</string>
+    <string name="android_auto_voice_search_name_conflict_desc">Choose whether a name that matches both a song and an artist starts the song or the artist\'s songs.</string>
     <!-- Translators: Option label for preferring the song title when a voice query matches both a song and an artist. -->
-    <string name="android_auto_voice_search_prefer_song">Prefer song</string>
+    <string name="android_auto_voice_search_prefer_song">Ưu tiên bài hát</string>
     <!-- Translators: Option label for preferring the artist when a voice query matches both a song and an artist. -->
-    <string name="android_auto_voice_search_prefer_artist">Prefer artist</string>
+    <string name="android_auto_voice_search_prefer_artist">Ưu tiên ca sĩ</string>
     <!-- Translators: Label for my top 100 in the multiple app screens. -->
     <string name="my_top_100">Top 100 của tôi</string>
     <!-- Translators: Confirmation message about uploaded playlist name in the multiple app screens. -->
@@ -1269,16 +1269,16 @@
     <!-- Translators: Option or section label for prompt continue playback in the settings. -->
     <string name="prompt_continue_playback">Hỏi trước khi tiếp tục phát</string>
     <!-- Translators: Setting title for what the app does on launch if music was playing when it was closed. -->
-    <string name="resume_on_open_title">If music was playing when closed</string>
+    <string name="resume_on_open_title">Nếu nhạc đang phát trong lúc tắt</string>
     <!-- Translators: Setting option: do nothing on launch. -->
-    <string name="resume_on_open_nothing">Do nothing</string>
+    <string name="resume_on_open_nothing">Không làm gì</string>
     <!-- Translators: Setting option: resume playback automatically when the app opens. -->
-    <string name="resume_on_open_continue">Continue on app open</string>
+    <string name="resume_on_open_continue">Tiếp tục khi ứng dụng được mở</string>
     <!-- Translators: Supporting text beneath the prompt continue playback option in the settings. -->
     <!-- Translators: Confirmation prompt for continue playback in the app-wide dialogs. -->
     <string name="continue_playback_title">Tiếp tục phát?</string>
     <!-- Translators: Confirmation prompt for continue playback in the app-wide dialogs. %1$s is the song title. -->
-    <string name="continue_playback_message">Tiếp tục phát "%1$s"?</string>
+    <string name="continue_playback_message">Tiếp tục phát \"%1$s\"?</string>
     <!-- Translators: Label for yes in the multiple app screens. -->
     <string name="yes">Có</string>
     <!-- Translators: Label for no in the multiple app screens. -->
@@ -1356,31 +1356,31 @@
     <!-- Translators: Supporting text beneath the restore export option in the Backup & Restore. -->
     <string name="backup_restore_export_desc">Xuất cài đặt, cơ sở dữ liệu thư viện, danh sách phát, lượt thích và lịch sử ra tệp zip</string>
     <!-- Translators: Backup & Restore option that creates a backup and opens the system share sheet instead of saving it to a chosen folder. -->
-    <string name="backup_share_title">Share backup</string>
+    <string name="backup_share_title">Chia sẻ bản sao lưu</string>
     <!-- Translators: Supporting text beneath the share backup option in the Backup & Restore. -->
-    <string name="backup_share_desc">Create a backup and send it straight to another app</string>
+    <string name="backup_share_desc">Tạo bản sao lưu và gửi đến ứng dụng khác</string>
     <!-- Translators: Supporting text beneath the restore import option in the Backup & Restore. -->
     <string name="backup_restore_import_desc">Khôi phục bản sao lưu Metrolist. Ứng dụng sẽ khởi động lại sau khi khôi phục thành công.</string>
     <!-- Translators: Progress or status message for restore busy in the Backup & Restore. -->
     <string name="backup_restore_busy">Đang xử lý…</string>
-    <string name="automatic_backup">Automatic backup</string>
-    <string name="automatic_backup_description">Save a local backup automatically and keep the 10 most recent copies.</string>
-    <string name="automatic_backup_frequency">Backup frequency</string>
-    <string name="automatic_backup_daily">Daily</string>
-    <string name="automatic_backup_weekly">Weekly</string>
-    <string name="automatic_backup_monthly">Monthly</string>
-    <string name="automatic_backup_location">Backups stay on this device. Mobile operating systems may defer them. Desktop backups run while Metrolist is open.</string>
-    <string name="automatic_backup_restore">Restore an automatic backup</string>
-    <string name="automatic_backup_restore_empty">No automatic backups are available.</string>
-    <string name="automatic_backup_restore_desc">Choose a saved automatic backup to restore.</string>
+    <string name="automatic_backup">Tự động sao lưu</string>
+    <string name="automatic_backup_description">Tự động sao lưu trên máy và giữ 10 bản sao gần nhất.</string>
+    <string name="automatic_backup_frequency">Tần suất sao lưu</string>
+    <string name="automatic_backup_daily">Mỗi ngày</string>
+    <string name="automatic_backup_weekly">Mỗi tuần</string>
+    <string name="automatic_backup_monthly">Mỗi tháng</string>
+    <string name="automatic_backup_location">Bản sao lưu nằm trên thiết bị này. Các hệ điều hành trên điện thoại có thể tạm hoãn chúng. Máy tính sao lưu khi Metrolist đang mở.</string>
+    <string name="automatic_backup_restore">Khôi phục từ bản sao lưu tự động</string>
+    <string name="automatic_backup_restore_empty">Không có bản sao lưu tự động nào tồn tại.</string>
+    <string name="automatic_backup_restore_desc">Chọn một bản sao lưu tự động đã có để khôi phục.</string>
     <!-- Translators: Title of the Backup & Restore option that imports a backup made by a different YouTube Music app. -->
     <string name="foreign_import_title">Nhập từ ứng dụng khác</string>
     <!-- Translators: Supporting text beneath the import-from-another-app option in the Backup & Restore. App names are product names. -->
     <string name="foreign_import_desc">Nhập lượt thích, danh sách phát và lịch sử nghe từ bản sao lưu InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic hoặc Prism. Ứng dụng giữ nguyên thư viện hiện tại của bạn.</string>
-    <string name="legacy_recovery_export_title">Export old library</string>
-    <string name="legacy_recovery_export_desc">Save the library that could not be migrated from version 13 as a backup file. Restore that file to try the migration again.</string>
-    <string name="legacy_recovery_export_success">Old library exported</string>
-    <string name="legacy_recovery_export_failed">Could not export the old library</string>
+    <string name="legacy_recovery_export_title">Xuất thư viện cũ</string>
+    <string name="legacy_recovery_export_desc">Lưu lại thư viện không thể chuyển đổi từ phiên bản 13 thành tệp sao lưu. Sau đó khôi phục tệp đó để thử lại quá trình chuyển đổi.</string>
+    <string name="legacy_recovery_export_success">Đã xuất thư viện cũ</string>
+    <string name="legacy_recovery_export_failed">Không thể xuất thư viện cũ</string>
     <!-- Translators: Result message after importing another app's backup. %1$d songs, %2$d newly liked songs, %3$d playlists, %4$d history plays. -->
     <string name="foreign_import_success">Đã nhập %1$d bài hát, %2$d lượt thích, %3$d danh sách phát và %4$d lượt phát</string>
     <!-- Translators: Error shown when the selected file is not a backup from a supported music app. -->
@@ -1388,7 +1388,7 @@
     <!-- Translators: Error shown when importing another app's backup fails. %1$s is the technical error message. -->
     <string name="foreign_import_failed">Nhập thất bại: %1$s</string>
     <!-- Translators: Generic error shown when importing another app's backup fails. -->
-    <string name="foreign_import_error_generic">The backup could not be imported</string>
+    <string name="foreign_import_error_generic">Không thể nhập bản sao lưu</string>
     <!-- Translators: Heading for sensitive in the Backup & Restore. -->
     <string name="backup_sensitive_title">Bản sao lưu nhạy cảm</string>
     <!-- Translators: Dialog or notice body text for sensitive in the Backup & Restore. -->
@@ -1449,15 +1449,15 @@
     <!-- Translators: Option or section label for user token in the ListenBrainz settings. -->
     <string name="listenbrainz_user_token">Mã thông báo người dùng</string>
     <!-- Translators: Section heading for lyrics already saved from lyrics providers, in the lyrics source settings. -->
-    <string name="fetched_lyrics">Fetched lyrics</string>
+    <string name="fetched_lyrics">Lời bài hát tải được</string>
     <!-- Translators: Action that deletes lyrics saved from lyrics providers. -->
-    <string name="clear_fetched_lyrics">Clear fetched lyrics</string>
+    <string name="clear_fetched_lyrics">Xóa lời bài hát đã tải</string>
     <!-- Translators: Supporting text for the clear fetched lyrics action. -->
-    <string name="clear_fetched_lyrics_description">Fetch lyrics again from your current providers. Your own lyrics, lyrics you picked for a song and lyric offsets stay.</string>
+    <string name="clear_fetched_lyrics_description">Tải lại lời bài hát từ nền tảng cung cấp của bạn. Lời bài hát của bạn, lời bài hát bạn chọn cho bài hát và độ trễ lời bài hát vẫn được giữ.</string>
     <!-- Translators: Confirmation message before clearing fetched lyrics. -->
-    <string name="clear_fetched_lyrics_confirm">Delete all lyrics fetched from providers? They are fetched again the next time each song plays.</string>
+    <string name="clear_fetched_lyrics_confirm">Xóa mọi lời bài hát tải từ các nền tảng cung cấp? Chúng sẽ được tải lại khi bài hát được phát lại lần sau.</string>
     <!-- Translators: Setting title on the Android updates screen for how downloaded updates are installed. -->
-    <string name="updates_install_method">Install updates with</string>
+    <string name="updates_install_method">Tải bản cập nhật với</string>
     <!-- Translators: Supporting text for the update install method setting. -->
     <string name="updates_install_method_desc">Root and Shizuku install updates without a prompt.</string>
     <!-- Translators: Update install method that uses the standard Android package installer. -->
@@ -1467,60 +1467,60 @@
     <!-- Translators: Update install method that uses the Shizuku app; Shizuku is a product name. -->
     <string name="updates_install_method_shizuku">Shizuku</string>
     <!-- Translators: Message shown when root access was not granted for installing updates. -->
-    <string name="updates_root_unavailable">Root access was denied or is not available</string>
+    <string name="updates_root_unavailable">Quyền Root bị từ chối hoặc không khả dụng</string>
     <!-- Translators: Message shown when the Shizuku app is not running or not installed. -->
-    <string name="updates_shizuku_unavailable">Shizuku is not running</string>
+    <string name="updates_shizuku_unavailable">Shizuku đang không chạy</string>
     <!-- Translators: Message shown when Shizuku permission was not granted to Metrolist. -->
-    <string name="updates_shizuku_denied">Shizuku permission was denied</string>
+    <string name="updates_shizuku_denied">Quyền của Shizuku bị từ chối</string>
     <!-- Translators: Switch on the Android updates screen that installs updates in the background. -->
-    <string name="updates_auto_install">Install updates automatically</string>
+    <string name="updates_auto_install">Tải bản cập nhật tự động</string>
     <!-- Translators: Supporting text for the automatic update install switch. -->
-    <string name="updates_auto_install_desc">Download and install updates while nothing is playing. Needs root, Shizuku, or Android 12 and newer with permission to install apps.</string>
+    <string name="updates_auto_install_desc">Tải và cài đặt các bản cập nhật khi không có bài đang phát. Cần quyền root, Shizuku hoặc Android 12 trở lên với quyền tải ứng dụng lạ.</string>
     <!-- Translators: Label for the optional ListenBrainz-compatible server address field in the connect dialog. -->
-    <string name="listenbrainz_server_url">Server URL</string>
+    <string name="listenbrainz_server_url">Địa chỉ máy chủ</string>
     <!-- Translators: Help text under the ListenBrainz server address field. -->
-    <string name="listenbrainz_server_url_description">Leave empty for ListenBrainz. For a compatible server such as Koito, enter its API address.</string>
+    <string name="listenbrainz_server_url_description">Để trống cho ListenBrainz. Với máy chủ tương thích như Koito, hãy nhập địa chỉ API.</string>
     <!-- Translators: Error shown when the ListenBrainz server address is not a web address. -->
-    <string name="listenbrainz_invalid_server_url">Enter an http or https address</string>
+    <string name="listenbrainz_invalid_server_url">Nhập địa chỉ http hoặc https</string>
     <string name="scrobble_create_account">Tạo tài khoản</string>
     <!-- Translators: Title of the settings page that sends played tracks to scrobbling services such as Last.fm. -->
     <string name="scrobbling">Scrobbling</string>
     <!-- Translators: Label for the selector that picks which scrobbling service the page shows settings for. -->
-    <string name="scrobble_service">Service</string>
+    <string name="scrobble_service">Dịch vụ</string>
     <!-- Translators: Account row in the scrobbling settings. %1$s is the account name or handle. -->
-    <string name="scrobble_connected_as">Connected as %1$s</string>
+    <string name="scrobble_connected_as">Đã kết nối với tài khoản %1$s</string>
     <!-- Translators: Option or section label for Sonosphere in the scrobbling settings. -->
     <!-- Translators: Option or section label for teal.fm in the scrobbling settings. -->
     <!-- Translators: Supporting text beneath the Sonosphere enable option in the scrobbling settings. -->
-    <string name="sonosphere_enable_description">Submit played tracks to Sonosphere</string>
+    <string name="sonosphere_enable_description">Gửi bản nhạc đã phát tới Sonosphere</string>
     <!-- Translators: Supporting text beneath the now playing option for Sonosphere. -->
-    <string name="sonosphere_now_playing_description">Show the currently playing track on Sonosphere</string>
+    <string name="sonosphere_now_playing_description">Hiển thị bản nhạc đang phát trên Sonosphere</string>
     <!-- Translators: Action that opens the Sonosphere connect dialog. -->
-    <string name="sonosphere_connect_token">Connect with a Sonosphere token</string>
+    <string name="sonosphere_connect_token">Kết nối với mã xác thực Sonosphere</string>
     <!-- Translators: Supporting text for the Sonosphere connect action. "Settings" and "Applications" are pages on the Sonosphere website. -->
-    <string name="sonosphere_connect_description">Create a token on Sonosphere under Settings, Applications</string>
+    <string name="sonosphere_connect_description">Tạo mã xác thực trên Sonosphere bên dưới Cài đặt, Ứng dụng</string>
     <!-- Translators: Heading of the Sonosphere connect dialog. -->
-    <string name="sonosphere_connect_title">Connect Sonosphere</string>
+    <string name="sonosphere_connect_title">Kết nối Sonosphere</string>
     <!-- Translators: Label for the Sonosphere token field and the link to the page that creates it. -->
-    <string name="sonosphere_token">Token</string>
+    <string name="sonosphere_token">Mã xác thực</string>
     <!-- Translators: Supporting text beneath the teal.fm enable option. An Atmosphere account is the account used for Bluesky and other AT Protocol apps. -->
-    <string name="teal_enable_description">Save played tracks to your Atmosphere account for teal.fm</string>
+    <string name="teal_enable_description">Lưu bản nhạc đã phát vào tài khoản Atmosphere của bạn cho teal.fm</string>
     <!-- Translators: Supporting text beneath the now playing option for teal.fm. -->
-    <string name="teal_now_playing_description">Show the currently playing track on teal.fm</string>
+    <string name="teal_now_playing_description">Hiển thị bản nhạc đang phát trên teal.fm</string>
     <!-- Translators: Action that opens the teal.fm connect dialog. An Atmosphere account is the account used for Bluesky and other AT Protocol apps. -->
-    <string name="teal_connect_account">Connect your Atmosphere account</string>
+    <string name="teal_connect_account">Kết nối tài khoản Atmosphere</string>
     <!-- Translators: Supporting text for the teal.fm connect action. -->
-    <string name="teal_connect_description">Sign in with your handle and an app password</string>
+    <string name="teal_connect_description">Đăng nhập bằng tên tài khoản và mật khẩu ứng dụng</string>
     <!-- Translators: Heading of the teal.fm connect dialog. -->
-    <string name="teal_connect_title">Connect teal.fm</string>
+    <string name="teal_connect_title">Kết nối teal.fm</string>
     <!-- Translators: Label for the account handle field in the teal.fm connect dialog, such as alice.bsky.social. -->
-    <string name="teal_handle">Handle</string>
+    <string name="teal_handle">Tên tài khoản</string>
     <!-- Translators: Label for the app password field and the link to the page that creates one. -->
-    <string name="teal_app_password">App password</string>
+    <string name="teal_app_password">Mật khẩu ứng dụng</string>
     <!-- Translators: Notice in the teal.fm connect dialog. -->
-    <string name="teal_public_notice">teal.fm saves your plays in your account, where anyone can see them.</string>
+    <string name="teal_public_notice">teal.fm lưu bản nhạc đã phát trong tài khoản của bạn, mọi người đều có quyền xem chúng.</string>
     <!-- Translators: Error in the teal.fm connect dialog. -->
-    <string name="teal_invalid_credentials">Check your handle and app password</string>
+    <string name="teal_invalid_credentials">Kiểm tra lại tên tài khoản và mật khẩu ứng dụng của bạn</string>
     <!-- Translators: Message explaining database incompatible in the Backup & Restore. %1$d is the backup database version; %2$d is the newest supported database version. -->
     <string name="restore_database_incompatible">Bản sao lưu này dùng cơ sở dữ liệu phiên bản %1$d, nhưng ứng dụng này hỗ trợ tối đa phiên bản %2$d. Hãy cập nhật Metrolist rồi thử lại.</string>
     <!-- Translators: Error message about failed detail in the Backup & Restore. %1$s is the restore stage; %2$s is the failure reason. -->
@@ -1568,9 +1568,9 @@
     <!-- Translators: Supporting text beneath the hide podcasts option in the settings. -->
     <string name="hide_podcasts_desc">Ẩn podcast và tập khỏi duyệt, tìm kiếm và phát</string>
     <!-- Translators: Imperative action label for hiding playlist recommendations in the settings. -->
-    <string name="hide_playlist_recommendations">Hide playlist recommendations</string>
+    <string name="hide_playlist_recommendations">Ẩn gợi ý danh sách phát</string>
     <!-- Translators: Supporting text beneath the hide playlist recommendations option in the settings. -->
-    <string name="hide_playlist_recommendations_desc">Hide recommended songs shown below playlists</string>
+    <string name="hide_playlist_recommendations_desc">Ẩn bài hát được gợi ý hiện dưới danh sách phát</string>
     <!-- Translators: Imperative action label for hide short songs in the settings. -->
     <string name="hide_short_songs">Ẩn bài hát ngắn</string>
     <!-- Translators: Supporting text beneath the hide short songs option in the settings. -->
@@ -1579,8 +1579,8 @@
     <string name="minimum_song_duration">Thời lượng bài hát tối thiểu</string>
     <!-- Translators: Supporting text beneath the minimum song duration option in the settings. %1$d is the minimum duration in seconds. -->
     <string name="minimum_song_duration_desc">Ẩn các bài hát ngắn hơn %1$d giây</string>
-    <string name="skip_soundproof_artists">Skip AI music with SoundProof</string>
-    <string name="skip_soundproof_artists_desc">Download the SoundProof list from GitHub daily. Metrolist checks artist names on this device and may skip artists who share a name. Data by NuclearBlox (ODbL 1.0) and Soul0verAI by xoundbyte (CC BY 4.0).</string>
+    <string name="skip_soundproof_artists">Bỏ qua nhạc AI với SoundProof</string>
+    <string name="skip_soundproof_artists_desc">Tải danh sách SoundProof từ Github mỗi ngày. Metrolist sẽ kiểm tra tên nghệ sĩ trên thiết bị này và có thể bỏ qua những nghệ sĩ cùng tên. Dữ liệu từ NuclearBlox (ODbL 1.0) và Soul0verAI của xoundbyte (CC BY 4.0).</string>
     <!-- Translators: Imperative action label for block AI slop artists in the settings. -->
     <string name="block_ai_slop_artists">Chặn các nghệ sĩ AI đã biết</string>
     <!-- Translators: Supporting text beneath the block AI slop artists option in the settings. -->
@@ -1643,7 +1643,7 @@
     <string name="listen_together_host">Chủ phòng</string>
     <!-- Verb for the tab that starts a room. listen_together_host names the host role. -->
     <string name="listen_together_host_action">Làm chủ phòng</string>
-    <string name="listen_together_transfer_host">Transfer host</string>
+    <string name="listen_together_transfer_host">Chuyển quyền chủ trì</string>
     <!-- Settings: Player Style -->
     <!-- Translators: Option or section label for player type in the settings. -->
     <string name="player_type">Loại trình phát</string>
@@ -1724,9 +1724,9 @@
     <!-- Translators: Imperative action label for use rounded rect play button in the settings. -->
     <string name="use_rounded_rect_play_button">Nút phát hình chữ nhật bo tròn</string>
     <string name="monochrome_player_controls">Monochrome player controls</string>
-    <string name="monochrome_player_controls_description">Use white buttons in dark mode and black buttons in light mode instead of theme colors</string>
+    <string name="monochrome_player_controls_description">Dùng nút màu trắng trong chế độ tối và nút màu đen trong chế độ sáng thay vì màu nền</string>
     <!-- Translators: Switch label in the player settings that moves the collapse, cast and video buttons from the top of the player to its bottom controls. -->
-    <string name="player_actions_at_bottom">Player actions at the bottom</string>
+    <string name="player_actions_at_bottom">Các thao tác của trình phát nằm ở dưới</string>
     <!-- Translators: Supporting text beneath the player actions at the bottom option. -->
     <string name="player_actions_at_bottom_description">Move collapse, cast and video into the bottom controls, within reach of your thumb</string>
     <!-- Translators: Option or section label for artwork in the settings. -->
@@ -1751,7 +1751,7 @@
     <!-- Translators: Imperative action label for notifications in the update settings. -->
     <string name="updates_notifications">Thông báo cập nhật</string>
     <!-- Translators: Switch label in the update settings for receiving nightly (daily development) builds instead of stable releases. -->
-    <string name="updates_nightly_builds">Nightly builds</string>
+    <string name="updates_nightly_builds">Phiên bản Nightly</string>
     <!-- Translators: Description under the nightly builds switch in the update settings. -->
     <string name="updates_nightly_builds_desc">Get a new build after every change. Nightly builds may be unstable.</string>
     <!-- Translators: Heading for the app sharing section in the update settings. -->
@@ -1769,16 +1769,16 @@
     <string name="updates_installing_title">Đang cài đặt bản cập nhật</string>
     <string name="updates_installing_description">Đang tải xuống và cài đặt bản cập nhật</string>
     <string name="updates_installing_prompt_description">Confirm the system update prompt if shown. Metrolist will close briefly while Android applies the update.</string>
-    <string name="updates_install_prompt_notification_title">Update ready to install</string>
+    <string name="updates_install_prompt_notification_title">Bản cập nhật đã sẵn sàng để cài đặt</string>
     <string name="updates_install_prompt_notification_text">Tap to confirm the Android update prompt</string>
     <string name="updates_install_failed_title">Couldn\u0027t install the update</string>
     <string name="updates_install_failed_notification_title">Metrolist update failed</string>
     <string name="updates_install_failed_notification_text">Tap to view update details and try again</string>
     <string name="updates_install_status_blocked">Installation was blocked by the system or device security settings.</string>
     <string name="updates_install_status_conflict">The downloaded package conflicts with the currently installed app.</string>
-    <string name="updates_install_status_incompatible">This APK is not compatible with your device.</string>
-    <string name="updates_install_status_invalid">The downloaded APK is invalid or corrupted.</string>
-    <string name="updates_install_status_storage">Not enough storage space to install the update.</string>
+    <string name="updates_install_status_incompatible">Bản APK này không tương thích với thiết bị của bạn.</string>
+    <string name="updates_install_status_invalid">Bản APK đã tải không hợp lệ hoặc bị hỏng.</string>
+    <string name="updates_install_status_storage">Không đủ dung lượng để tải bản cập nhật.</string>
     <!-- Translators: Progress or status message for download progress in the update settings. %1$d is the percentage; %2$s is the percent symbol. -->
     <!-- Translators: Option or section label for version in the update settings. -->
     <string name="updates_version">Phiên bản Metrolist</string>
@@ -1794,7 +1794,7 @@
     <!-- Translators: Imperative action label for retry in the update settings. -->
     <string name="updates_retry">Thử lại</string>
     <!-- Translators: Button that installs a downloaded update without checking its checksum or signature first. -->
-    <string name="updates_force_install">Install anyway</string>
+    <string name="updates_force_install">Tiếp tục tải</string>
     <!-- Translators: Heading for available in the update settings. %1$s is the available app version. -->
     <string name="updates_available_title">Metrolist %1$s đã có sẵn</string>
     <!-- Translators: Dialog or notice body text for available in the update settings. -->
@@ -2022,7 +2022,7 @@
     <string name="album_no_songs">Không có bài hát nào trong album này</string>
     <!-- Translators: Label for album type with year; retained for translation compatibility but not currently referenced by app code. %1$s is the release year. -->
     <!-- Translators: Shown under a playlist in the Add to playlist dialog when the selected songs are already in that playlist. The playlist name is shown just above it. -->
-    <string name="already_in_playlist">Already there</string>
+    <string name="already_in_playlist">Đã tồn tại</string>
     <!-- Translators: Label for already in playlist name; retained for translation compatibility but not currently referenced by app code. %1$s is the playlist name. -->
     <string name="already_in_playlist_name">Đã có trong %1$s</string>
     <!-- Translators: Option or section label for animated gradient in the settings. -->
@@ -2175,7 +2175,7 @@
     <!-- Translators: Supporting text beneath the export format m3u option in the collection export dialog. -->
     <string name="export_format_m3u_description">Tệp danh sách phát chứa liên kết YouTube Music</string>
     <!-- Translators: Option in the collection export dialog. %1$s is the file extension, e.g. csv or m3u. -->
-    <string name="export_as_format">Xuất dưới dạng "%1$s"</string>
+    <string name="export_as_format">Xuất dưới dạng \"%1$s\"</string>
     <!-- Translators: Progress message while a collection is being exported. %1$s is the collection name. -->
     <string name="exporting_collection">Đang xuất %1$s</string>
     <!-- Translators: Confirmation message about export saved in the collection export dialog. -->
@@ -2215,7 +2215,7 @@
     <!-- Translators: Dialog or notice body text for remove item in the listening history. %1$s is the song title. -->
     <string name="history_remove_item_message">Xóa “%1$s” khỏi lịch sử nghe của bạn.</string>
     <!-- Translators: Label for sort listening time in the listening history. -->
-    <string name="history_sort_date_listened">Date listened</string>
+    <string name="history_sort_date_listened">Ngày nghe</string>
     <string name="history_sort_listening_time">Thời gian nghe</string>
     <!-- Translators: Error message about load item in the Home. %1$s is the home-section title. -->
     <string name="home_load_item_failed">Không thể tải %1$s</string>
@@ -2474,7 +2474,7 @@
     <string name="recommended">Đề xuất</string>
     <!-- Translators: Imperative action label for refresh in the Home screen. -->
     <string name="refresh">Làm mới</string>
-    <string name="no_new_playlist_suggestions">No new playlist suggestions</string>
+    <string name="no_new_playlist_suggestions">Không đề xuất danh sách phát mới</string>
     <!-- Translators: Progress or status message for refreshing in the Home screen. -->
     <string name="refreshing">Đang làm mới</string>
     <!-- Translators: Imperative action label for remove in the playlist screen and downloaded and cached songs. -->
@@ -2534,7 +2534,7 @@
     <string name="search_recognized_songs">Tìm bài hát</string>
     <!-- Translators: Imperative action label for songs in the search. -->
     <string name="search_songs">Tìm bài hát</string>
-    <string name="search_episodes">Search episodes</string>
+    <string name="search_episodes">Tìm kiếm tập</string>
     <!-- Translators: Imperative action label for songs artists podcasts in the search. -->
     <string name="search_songs_artists_podcasts">Tìm bài hát, nghệ sĩ, podcast</string>
     <!-- Translators: Label for see all in the artist screen and Home screen. -->
@@ -2558,7 +2558,7 @@
     <!-- Translators: Imperative action label for share song in the multiple app screens. -->
     <string name="share_song">Chia sẻ bài hát</string>
     <!-- Translators: Button label for sharing selected lyrics as a vertical story card. -->
-    <string name="share_song_to_story">Share to story</string>
+    <string name="share_song_to_story">Chia sẻ lên story</string>
     <!-- Translators: Imperative action label for shuffle artist in the search. -->
     <!-- Translators: Imperative action label for shuffle playlist in the search. -->
     <string name="shuffle_playlist">Trộn danh sách phát</string>
@@ -2716,7 +2716,7 @@
     <!-- Translators: Label for YouTube music in the multiple app screens. -->
     <!-- Translators: Name of the song.link (Odesli) link service; not translated. -->
     <!-- Translators: Setting title for which link format is used when sharing or copying a song. -->
-    <string name="song_share_link">Song links</string>
+    <string name="song_share_link">Liên kết của bài hát</string>
     <!-- Translators: Supporting text for the song link format setting. -->
     <string name="song_share_link_description">song.link opens a page with the song on other music services. Links with a timestamp and podcast episodes always use YouTube Music.</string>
     <!-- Translators: Label for you in the Android app. -->
@@ -2753,7 +2753,7 @@
     <!-- Translators: Label for the listening period of the last year in the My top playlist. -->
     <string name="top_period_past_year">Năm qua</string>
     <!-- Translators: Label for playlist reorder in the Home and browse screens. -->
-    <string name="playlist_lock">Lock</string>
+    <string name="playlist_lock">Khóa</string>
     <string name="playlist_reorder">Sắp xếp lại</string>
     <!-- Translators: Label for no data in the listening statistics. -->
     <string name="statistics_no_data">Không có dữ liệu</string>
@@ -2898,8 +2898,8 @@
     <string name="podcast_seek_on_skip">Podcast seek on skip</string>
     <!-- Translators: Supporting text beneath the podcast seek on skip option in the settings. -->
     <string name="podcast_seek_on_skip_desc">Next and previous seek by the seek duration in podcast episodes instead of changing track. Press and hold next or previous on screen, or press three times quickly with car controls, to change episode</string>
-    <string name="podcast_skip_next_episode">Skip to next episode</string>
-    <string name="podcast_skip_previous_episode">Skip to previous episode</string>
+    <string name="podcast_skip_next_episode">Qua tập sau</string>
+    <string name="podcast_skip_previous_episode">Qua tập trước</string>
     <!-- Translators: Screen-reader description for the seek overlay; %1$s is the direction (e.g. "Forward") and %2$s is the amount (e.g. "10 s"). -->
     <string name="seek_feedback_description">%1$s, %2$s</string>
     <!-- Translators: Option or section label for gradient in the settings. -->
@@ -2923,7 +2923,7 @@
     <!-- Translators: Warning beneath the sensitive-data message in advanced YouTube sign-in. -->
     <string name="token_login_sensitive_warning_generic">KHÔNG chia sẻ mã thông báo.</string>
     <!-- Translators: The labels are the signed-in token menu item, Show token, Save changes and Sign in. -->
-    <string name="token_login_guide">1. On a device where you are signed in, open the Metrolist account menu and select "%1$s". Turn on "%2$s" and copy the entire token.\n2. On this device, turn on "%2$s", replace all the text with your token and select "%3$s".\n\nIf verification fails, check your connection and make sure you copied the whole token. If you are still signed out, choose "%4$s" in the account menu.\n\nAnyone with your token can access your account.</string>
+    <string name="token_login_guide">1. On a device where you are signed in, open the Metrolist account menu and select \"%1$s\". Turn on \"%2$s\" and copy the entire token.\n2. On this device, turn on \"%2$s\", replace all the text with your token and select \"%3$s\".\n\nIf verification fails, check your connection and make sure you copied the whole token. If you are still signed out, choose \"%4$s\" in the account menu.\n\nAnyone with your token can access your account.</string>
     <!-- Translators: Error message about missing auth cookie in the advanced YouTube sign-in. -->
     <string name="token_login_error_missing_auth_cookie">Cần có cookie SAPISID, __Secure-1PAPISID hoặc __Secure-3PAPISID không rỗng.</string>
     <!-- Translators: Heading for picker in the account menu. -->
@@ -2950,7 +2950,7 @@
     <string name="remember_shuffle_and_repeat_desc">Ghi nhớ chế độ trộn bài và lặp lại khi khởi động lại ứng dụng</string>
     <!-- Translators: Imperative action label for export playlist in the media item menus and playlist screen. -->
     <string name="export_playlist">Xuất danh sách phát</string>
-    <string name="sync_playlist">Sync playlist</string>
+    <string name="sync_playlist">Đồng bộ danh sách phát</string>
     <!-- Translators: Error message about export in the collection export dialog. -->
     <string name="export_failed">Không thể xuất danh sách phát</string>
     <!-- Translators: Option or section label for auto download on like in the settings. -->
@@ -3058,7 +3058,7 @@
     <string name="cast_background_expired">Background casting ended. Reconnect and keep Metrolist open.</string>
     <string name="cast_listen_together_active">Leave Listen Together before casting.</string>
     <string name="cast_device_description_url">Device description URL</string>
-    <string name="cast_device_description_url_hint">Use the renderer's HTTP device description URL with its private IPv4 address. Hostnames are not supported.</string>
+    <string name="cast_device_description_url_hint">Use the renderer\'s HTTP device description URL with its private IPv4 address. Hostnames are not supported.</string>
     <!-- Translators: Message explaining permission required in the casting. -->
     <string name="cast_permission_required">Cần quyền truy cập mạng cục bộ để tìm thiết bị truyền.</string>
     <!-- Translators: Imperative action label for no media in the casting. -->
@@ -4741,14 +4741,14 @@
     <!-- Translators: Supporting text beneath the notification channel option in the playlist import. -->
     <string name="import_notification_channel_desc">Hiển thị tiến trình và kết quả nhập danh sách phát</string>
     <!-- Translators: Progress or status message for notification in progress in the playlist import. %1$s is the playlist name. -->
-    <string name="import_notification_in_progress">Đang nhập "%1$s"</string>
+    <string name="import_notification_in_progress">Đang nhập \"%1$s\"</string>
     <!-- Translators: Label for notification matching; retained for translation compatibility but not currently referenced by app code. %1$d is the matched song count; %2$d is the total song count. -->
     <!-- Translators: Confirmation message about notification in the playlist import. %1$d is the imported song count; %2$s is the playlist name. -->
-    <string name="import_notification_success">Đã nhập %1$d bài hát vào "%2$s"</string>
+    <string name="import_notification_success">Đã nhập %1$d bài hát vào \"%2$s\"</string>
     <!-- Translators: Label for notification partial in the playlist import. %1$d is the imported song count; %2$s is the playlist name; %3$d is the unmatched song count. -->
-    <string name="import_notification_partial">Đã nhập %1$d bài hát vào "%2$s" (không tìm thấy %3$d bài)</string>
+    <string name="import_notification_partial">Đã nhập %1$d bài hát vào \"%2$s\" (không tìm thấy %3$d bài)</string>
     <!-- Translators: Error message about notification in the playlist import. %1$s is the playlist name; %2$s is the failure reason. -->
-    <string name="import_notification_failed">Không thể nhập "%1$s": %2$s</string>
+    <string name="import_notification_failed">Không thể nhập \"%1$s\": %2$s</string>
     <!-- Translators: Error message about unsupported link in the playlist import. -->
     <string name="import_error_unsupported_link">Liên kết này không được nhận diện hoặc không được hỗ trợ.</string>
     <!-- Translators: Error message about empty playlist in the playlist import. -->
@@ -4762,7 +4762,7 @@
     <!-- Translators: Heading for duplicate playlist in the playlist import. -->
     <string name="import_duplicate_playlist_title">Danh sách phát đã tồn tại</string>
     <!-- Translators: Confirmation prompt for duplicate playlist in the playlist import. %1$s is the playlist name; %2$d is the existing song count. -->
-    <string name="import_duplicate_playlist_message">Đã có danh sách phát tên "%1$s" với %2$d bài hát. Vẫn nhập?</string>
+    <string name="import_duplicate_playlist_message">Đã có danh sách phát tên \"%1$s\" với %2$d bài hát. Vẫn nhập?</string>
     <!-- Translators: Imperative action label for duplicate playlist import anyway in the playlist import. -->
     <string name="import_duplicate_playlist_import_anyway">Vẫn nhập</string>
     <!-- Translators: Imperative action label for duplicate playlist skip in the playlist import. -->
@@ -5349,7 +5349,7 @@
     <string name="keep_paused_on_song_change">Giữ tạm dừng khi đổi bài</string>
     <string name="keep_paused_on_song_change_description">Giữ trạng thái tạm dừng khi bỏ qua hoặc chọn bài khác trên thiết bị này</string>
     <string name="play_alongside_other_apps">Play alongside other apps</string>
-    <string name="play_alongside_other_apps_description">Keep music playing when other apps play audio or use the microphone. Metrolist won't request audio focus except in cars, which need it to play sound.</string>
+    <string name="play_alongside_other_apps_description">Keep music playing when other apps play audio or use the microphone. Metrolist won\'t request audio focus except in cars, which need it to play sound.</string>
     <string name="error_audio_output_unavailable">Đầu ra âm thanh không khả dụng. Hãy kiểm tra cài đặt âm thanh hệ thống rồi thử phát lại.</string>
     <string name="playlist_removed_from_youtube">Danh sách phát này không còn trên YouTube Music và đã bị xóa khỏi thư viện của bạn. Các bài hát đã tải xuống vẫn dùng được.</string>
     <string name="mini_player_cookie_artwork">Ảnh bìa hình bánh quy</string>
@@ -5522,7 +5522,7 @@
     <!-- Translators: Sticker label for the Listening Age chapter in Wrapped. -->
     <string name="wrapped_listening_age_eyebrow">Your listening age</string>
     <!-- Translators: Headline showing the user's calculated listening age in Wrapped. -->
-    <string name="wrapped_listening_age_headline">You listen like you're %1$d</string>
+    <string name="wrapped_listening_age_headline">You listen like you\'re %1$d</string>
     <!-- Translators: Subtitle explaining the average release year and dominant decade in Wrapped. -->
     <string name="wrapped_listening_age_detail">Your streams average %1$d, with %2$ds energy leading the way.</string>
     <string name="wrapped_artist_mix">Your artist mix</string>
