@@ -136,7 +136,7 @@ jobs:
             if [[ '${{ inputs.compile }}' == 'true' ]]; then
               tasks+=(:desktopApp:compileKotlinJvm)
             fi
-            ./gradlew "${tasks[@]}" --no-daemon -Pmetrolist.sourceRevision=
+            ./gradlew "${tasks[@]}" --no-daemon
           else
-            ./gradlew :desktopApp:assemble --no-daemon -Pmetrolist.sourceRevision=
+            ./gradlew :desktopApp:assemble --no-daemon
           fi

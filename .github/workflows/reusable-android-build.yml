@@ -84,7 +84,7 @@ jobs:
   build:
     name: APK
     runs-on: ${{ inputs.flex-scheduling && 'blacksmith-8vcpu-ubuntu-2604;scheduling=flex' || 'blacksmith-8vcpu-ubuntu-2604' }}
-    timeout-minutes: 20
+    timeout-minutes: ${{ inputs.variant == 'foss' && 45 || 20 }}
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -193,11 +193,6 @@ jobs:
         env:
           BUILD_VARIANT: ${{ inputs.variant }}
           ASSEMBLE: ${{ inputs.assemble }}
-          # Gradle signs FOSS directly. The standard APK is recompressed before signing.
-          KEYSTORE_PATH: ${{ inputs.variant == 'foss' && steps.signing.outputs.keystore_path || '' }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           # FOSS compiles committed Last.fm constants and must not see CI overrides.
           LASTFM_API_KEY: ${{ inputs.variant != 'foss' && secrets.LASTFM_API_KEY || '' }}
@@ -218,12 +213,14 @@ jobs:
           esac
           echo "apk_subdir=$apk_subdir" >> "$GITHUB_OUTPUT"
           gradle_variant_task="${gradle_variant^}"
-          # Android APKs never embed the commit: F-Droid rebuilds FOSS without GITHUB_SHA, and both flavors share one version.
-          extra_args=(-Pmetrolist.sourceRevision=)
+          extra_args=()
           if [[ "$BUILD_VARIANT" != "debug" ]]; then
             tasks=(":androidApp:assemble$gradle_variant_task")
             # Matches persist-configuration-cache above: keep credentials out of the entry.
             extra_args+=(--no-configuration-cache)
+            if [[ "$BUILD_VARIANT" == "foss" ]]; then
+              extra_args+=(--no-build-cache)
+            fi
             # Keep lint tasks registered for verification; skip release analysis after debug lint passes.
             extra_args+=(-x ":androidApp:lintVital$gradle_variant_task")
           else
@@ -264,10 +261,35 @@ jobs:
           python3 scripts/collect_android_apks.py \
             "androidApp/build/outputs/apk/$APK_SUBDIR" dist "$APP_VERSION" "$BUILD_VARIANT"
 
-      - name: Compress and sign the universal APK
-        if: inputs.assemble && inputs.variant == 'release'
+      - name: Check out a second copy for the FOSS rebuild
+        if: inputs.variant == 'foss'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: rebuild
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Compare unsigned FOSS APKs
+        if: inputs.variant == 'foss'
+        working-directory: rebuild
         shell: bash
         env:
+          GRADLE_USER_HOME: ${{ runner.temp }}/rebuild-gradle
+          APP_VERSION: ${{ steps.config.outputs.version }}
+        run: |
+          set -euo pipefail
+          unset GITHUB_SHA
+          ./gradlew assembleFossRelease --no-daemon --no-build-cache --no-configuration-cache --max-workers="$(nproc)" \
+            "-Dorg.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8"
+          python3 scripts/collect_android_apks.py androidApp/build/outputs/apk/foss/release dist "$APP_VERSION" foss
+          sha256sum ../dist/Metrolist-foss.apk dist/Metrolist-foss.apk
+          cmp ../dist/Metrolist-foss.apk dist/Metrolist-foss.apk
+
+      - name: Sign the universal APK
+        if: inputs.assemble && inputs.variant != 'debug'
+        shell: bash
+        env:
+          BUILD_VARIANT: ${{ inputs.variant }}
           KEYSTORE_PATH: ${{ steps.signing.outputs.keystore_path }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
@@ -276,9 +298,12 @@ jobs:
           set -euo pipefail
           aligners=("$ANDROID_HOME"/build-tools/*/zipalign)
           tools=$(dirname "${aligners[-1]}")
-          apk=dist/Metrolist.apk
-          "$tools/zipalign" -z 4 "$apk" "$RUNNER_TEMP/aligned.apk"
-          mv "$RUNNER_TEMP/aligned.apk" "$apk"
+          apk=dist/Metrolist-foss.apk
+          if [[ "$BUILD_VARIANT" == release ]]; then
+            apk=dist/Metrolist.apk
+            "$tools/zipalign" -z 4 "$apk" "$RUNNER_TEMP/aligned.apk"
+            mv "$RUNNER_TEMP/aligned.apk" "$apk"
+          fi
           if [[ -n "$KEYSTORE_PATH" ]]; then
             "$tools/apksigner" sign --ks "$KEYSTORE_PATH" --ks-key-alias "$KEY_ALIAS" \
               --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD --v4-signing-enabled false "$apk"

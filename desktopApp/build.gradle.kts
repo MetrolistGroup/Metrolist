@@ -646,15 +646,7 @@ tasks.withType<Test>().configureEach {
 }
 
 val sentryDebugMetaProperties = layout.buildDirectory.file("generated/sentry/sentry-debug-meta.properties")
-val sentrySourceRevision =
-    providers
-        .gradleProperty("metrolist.sourceRevision")
-        .orElse(providers.environmentVariable("GITHUB_SHA"))
-        .map(String::trim)
-        .filter { it.matches(Regex("[0-9a-fA-F]{40}")) }
-        .orElse("local")
-        .get()
-val sentryBundleId = UUID.nameUUIDFromBytes("com.metrolist.desktop:$platform:$appVersion:$sentrySourceRevision".encodeToByteArray())
+val sentryBundleId = UUID.nameUUIDFromBytes("com.metrolist.desktop:$platform:$appVersion".encodeToByteArray())
 val generateSentryDebugMetaProperties =
     tasks.register<WriteProperties>("generateSentryDebugMetaProperties") {
         destinationFile.set(sentryDebugMetaProperties)

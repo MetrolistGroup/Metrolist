@@ -226,13 +226,6 @@ private func startSentryReporting() {
         options.attachScreenshot = false
         options.attachViewHierarchy = false
         options.releaseName = IosSentryKt.iosSentryRelease()
-        options.initialScope = { scope in
-            let revision = IosSentryKt.iosSentrySourceRevision()
-            if !revision.isEmpty {
-                scope.setTag(value: revision, key: "source_revision")
-            }
-            return scope
-        }
         options.beforeBreadcrumb = { breadcrumb in
             redactBreadcrumb(breadcrumb)
             return breadcrumb

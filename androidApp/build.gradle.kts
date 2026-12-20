@@ -283,7 +283,6 @@ android {
 
         buildConfigField("Long", "DISCORD_APP_ID", "1447278780795064401L")
         buildConfigField("Boolean", "UPDATER_ENABLED", "true")
-        buildConfigField("Boolean", "FOSS", "false")
         buildConfigField("String", "BUNDLED_LANGUAGE_TAGS", "\"${bundledLanguageTags.joinToString(",")}\"")
     }
 
@@ -298,7 +297,6 @@ android {
         create("foss") {
             dimension = "store"
             buildConfigField("Boolean", "UPDATER_ENABLED", "false")
-            buildConfigField("Boolean", "FOSS", "true")
         }
     }
 
