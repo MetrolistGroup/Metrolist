@@ -3948,6 +3948,18 @@
       ]
     },
     {
+      "type": "sun.awt.image.ImageRepresentation",
+      "jniAccessible": true,
+      "fields": [
+        {
+          "name": "numSrcLUT"
+        },
+        {
+          "name": "srcLUTtransIndex"
+        }
+      ]
+    },
+    {
       "type": "sun.awt.image.IntegerComponentRaster",
       "jniAccessible": true,
       "fields": [
