@@ -22,8 +22,9 @@ class NightlyWorkflowTest(unittest.TestCase):
             capture_output=True, text=True,
         )
 
-    def git(self, directory, *args):
-        return subprocess.check_output(['git', *args], cwd=directory, text=True).strip()
+    def git(self, directory, *args, date='2026-06-02T00:00:00Z'):
+        env = {**os.environ, 'GIT_AUTHOR_DATE': date, 'GIT_COMMITTER_DATE': date}
+        return subprocess.check_output(['git', *args], cwd=directory, env=env, text=True).strip()
 
     def fake_gh(self, root, previous, release):
         bin_dir = root / 'bin'
@@ -48,8 +49,7 @@ class NightlyWorkflowTest(unittest.TestCase):
             self.git(root, 'init', '-q', '-b', 'main')
             self.git(root, 'config', 'user.email', 'nightly@example.invalid')
             self.git(root, 'config', 'user.name', 'Nightly test')
-            env = {'GIT_COMMITTER_DATE': '2026-01-01T00:00:00Z'}
-            subprocess.check_call(['git', 'commit', '-q', '--allow-empty', '-m', 'before release'], cwd=root, env={**os.environ, **env})
+            self.git(root, 'commit', '-q', '--allow-empty', '-m', 'before release', date='2026-01-01T00:00:00Z')
             self.git(root, 'commit', '-q', '--allow-empty', '-m', 'after release')
             previous = self.git(root, 'rev-parse', 'HEAD')
             for index in range(52):
