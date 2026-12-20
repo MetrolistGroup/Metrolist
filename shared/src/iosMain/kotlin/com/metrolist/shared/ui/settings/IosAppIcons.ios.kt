@@ -24,6 +24,12 @@ import com.metrolist.shared.generated.resources.app_icon_neural_aero
 import com.metrolist.shared.generated.resources.app_icon_neural_synth
 import com.metrolist.shared.generated.resources.app_icon_original
 import com.metrolist.shared.generated.resources.app_icon_palestine
+import com.metrolist.shared.generated.resources.app_icon_palestine_flag
+import com.metrolist.shared.generated.resources.app_icon_palestine_keffiyeh_classic
+import com.metrolist.shared.generated.resources.app_icon_palestine_keffiyeh_gray
+import com.metrolist.shared.generated.resources.app_icon_palestine_keffiyeh_soft
+import com.metrolist.shared.generated.resources.app_icon_palestine_plain
+import com.metrolist.shared.generated.resources.app_icon_palestine_white
 import com.metrolist.shared.generated.resources.app_icon_pink_sass
 import com.metrolist.shared.generated.resources.app_icon_plus
 import com.metrolist.shared.generated.resources.app_icon_rainbow_aurora
@@ -51,6 +57,12 @@ private enum class IosAppIcon(
 ) {
     ORIGINAL(Res.string.app_icon_original),
     PALESTINE(Res.string.app_icon_palestine),
+    PALESTINE_KEFFIYEH_SOFT(Res.string.app_icon_palestine_keffiyeh_soft),
+    PALESTINE_KEFFIYEH_GRAY(Res.string.app_icon_palestine_keffiyeh_gray),
+    PALESTINE_KEFFIYEH_CLASSIC(Res.string.app_icon_palestine_keffiyeh_classic),
+    PALESTINE_PLAIN(Res.string.app_icon_palestine_plain),
+    PALESTINE_WHITE(Res.string.app_icon_palestine_white),
+    PALESTINE_FLAG(Res.string.app_icon_palestine_flag),
     PLUS(Res.string.app_icon_plus),
     ZENITH_WHITE(Res.string.app_icon_zenith_dark),
     ZENITH_BLACK(Res.string.app_icon_zenith_light),

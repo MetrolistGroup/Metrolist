@@ -1082,6 +1082,12 @@
     <string name="app_icon_train_white">Train White</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
     <string name="app_icon_palestine">Palestine</string>
+    <string name="app_icon_palestine_keffiyeh_soft">Keffiyeh Soft</string>
+    <string name="app_icon_palestine_keffiyeh_gray">Keffiyeh Gray</string>
+    <string name="app_icon_palestine_keffiyeh_classic">Keffiyeh Classic</string>
+    <string name="app_icon_palestine_plain">Palestine Plain</string>
+    <string name="app_icon_palestine_white">Palestine White</string>
+    <string name="app_icon_palestine_flag">Palestine Flag</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
     <string name="app_icon_plus">Plus</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->

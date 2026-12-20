@@ -1848,10 +1848,8 @@ fun PlayerScreen(
                                     if (swipesFullscreenBackground && artworkSwipeEnabled) {
                                         FullscreenSwipeAdjacentOverlay(fullscreenSwipeState) { url ->
                                             if (showFullscreenThumbnailBackground) {
-                                                val previewCanvasTall =
-                                                    url == currentSong?.displayThumbnail && currentCanvasLayer?.tall == true
                                                 Box(Modifier.fillMaxSize().background(backgroundColor)) {
-                                                    if (!previewCanvasTall && !useLandscapeLayout) {
+                                                    if (!useLandscapeLayout) {
                                                         FullscreenSwipePreviewArtwork(url = url)
                                                     }
                                                     FullscreenBackgroundBounds(fullscreenTransitionBounds) { transitionBounds ->
@@ -1864,7 +1862,6 @@ fun PlayerScreen(
                                                             transitionBounds = transitionBounds,
                                                             isLandscape = useLandscapeLayout,
                                                             controlsBesideArtwork = controlsBesideArtwork,
-                                                            canvasTall = previewCanvasTall,
                                                             snapTransition = true,
                                                             textBounds = fullscreenTextBounds,
                                                             favoriteBounds =
