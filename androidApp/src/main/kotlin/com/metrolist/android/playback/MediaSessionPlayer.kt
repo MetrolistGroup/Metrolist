@@ -357,6 +357,7 @@ class MediaSessionPlayer(
     private val mediaItemResolver: (MediaItem) -> SongItem? = { null },
     private val queueTitle: StateFlow<String?> = MutableStateFlow(null),
     currentArtworkUri: (String?) -> Uri? = artworkUri,
+    private val prefetchArtwork: (Uri) -> Unit = {},
     currentArtworkAuthority: String? = null,
     private val automotivePlaybackRequestGate: AutomotivePlaybackRequestGate? = null,
     private val isAutomotiveSongBlocked: (SongItem) -> Boolean = { it.isUnavailable || BlockedContent.isBlocked(it) },
@@ -563,8 +564,15 @@ class MediaSessionPlayer(
                 .collect { listeners.forEach { it.onMediaMetadataChanged(getMediaMetadata()) } }
         }
         scope.launch {
-            musicPlayer.queueState.collectLatest {
+            musicPlayer.queueState.collectLatest { queue ->
                 publishTimeline(Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED)
+                // The session must already hold the next cover when it publishes the next track.
+                queue.entries
+                    .getOrNull(getNextMediaItemIndex())
+                    ?.song
+                    ?.thumbnail
+                    ?.let(artworkUri)
+                    ?.let(prefetchArtwork)
             }
         }
         scope.launch {

@@ -42,7 +42,6 @@ import androidx.media3.common.Player
 import androidx.media3.common.Rating
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSourceBitmapLoader
-import androidx.media3.session.CacheBitmapLoader
 import androidx.media3.session.CommandButton
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.LibraryResult
@@ -386,6 +385,7 @@ class MusicService :
     var media3Player: Player? = null
         private set
     private var mediaSession: MediaLibrarySession? = null
+    private var artworkPrefetcher: PrefetchingBitmapLoader? = null
     private val playbackCommandEvents = MutableStateFlow(0L)
     internal val playbackCommands = playbackCommandEvents.asStateFlow()
     internal val playbackCommandGeneration: Long get() = playbackCommandEvents.value
@@ -746,6 +746,7 @@ class MusicService :
             MediaSessionPlayer(
                 artworkUri = { mediaArtworkUri(this, it) },
                 currentArtworkUri = { mediaArtworkUri(this, it, isCurrent = true) },
+                prefetchArtwork = { artworkPrefetcher?.prefetch(it) },
                 currentArtworkAuthority = "$packageName.media-artwork",
                 musicPlayer = player,
                 repeatMode = _repeatMode,
@@ -1552,8 +1553,7 @@ class MusicService :
                 // Media3 reserves IDs process-wide until the previous session releases them.
                 .setId("$TAG-${sessionIds.incrementAndGet()}")
                 .setBitmapLoader(
-                    // Media3 only caches its default loader; without this every play/pause notification update decodes the artwork again.
-                    CacheBitmapLoader(
+                    PrefetchingBitmapLoader(
                         SizeLimitedBitmapLoader(
                             DataSourceBitmapLoader
                                 .Builder(this)
@@ -1562,7 +1562,7 @@ class MusicService :
                             bitmapLimit,
                             false,
                         ),
-                    ),
+                    ).also { artworkPrefetcher = it },
                 ).setCommandButtonsForMediaItems(
                     listOf(
                         CommandButton
