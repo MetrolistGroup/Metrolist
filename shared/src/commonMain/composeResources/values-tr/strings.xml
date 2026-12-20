@@ -261,7 +261,7 @@
     <string name="playlist_cover_local_description">Change the cover on this device without changing YouTube Music.</string>
     <string name="playlist_cover_youtube">Sync with YouTube Music</string>
     <!-- Translators: Notice explaining that a YouTube Music account must be verified to change a synced playlist cover. -->
-    <string name="edit_playlist_cover_note">Çalma listesi kapağını değiştirmek için hesabınızın bir telefon numarasına bağlı ve YouTube Music\'te doğrulanmış olması gerekir</string>
+    <string name="edit_playlist_cover_note">Çalma listesi kapağını değiştirmek için hesabınızın bir telefon numarasına bağlı ve YouTube Music'te doğrulanmış olması gerekir</string>
     <!-- Translators: Notice that the new playlist cover takes a moment to appear after selecting an image. -->
     <string name="edit_playlist_cover_note_wait">Bir görsel seçtikten sonra, yeni kapağın çalma listenizde görünmesi için bir süre bekleyin</string>
     <!-- Translators: Action label for choosing a replacement image from the device library. -->
@@ -458,7 +458,7 @@
     <!-- Translators: Supporting text beneath the auto load more option in the settings. -->
     <string name="auto_load_more_desc">Radyo ve karma sıralarının sonuna yaklaşıldığında otomatik olarak benzer şarkılar ekle</string>
     <string name="classic_recommendations">Classic recommendations</string>
-    <string name="classic_recommendations_desc">Kendi dinleme geçmişinden Hızlı Seçimler oluşturun ve Metrolist 13\'teki gibi kişisel YouTube sıradaki oynatma listenizi sırayla oynatın</string>
+    <string name="classic_recommendations_desc">Kendi dinleme geçmişinden Hızlı Seçimler oluşturun ve Metrolist 13'teki gibi kişisel YouTube sıradaki oynatma listenizi sırayla oynatın</string>
     <string name="classic_recommendations_desc_desktop">Play your personal YouTube up next in order, like Metrolist 13</string>
     <!-- Translators: Imperative action label for skip silence in the settings. -->
     <string name="skip_silence">Sessizliği atla</string>
@@ -699,7 +699,7 @@
     <!-- Translators: Label for sponsor developer in the About screen. -->
     <string name="sponsor_developer">Geliştiriciye destek ol</string>
     <string name="support_prompt_title">Enjoying the app?</string>
-    <string name="support_prompt_message">Support Metrolist\'s development by supporting the developers behind it. Tap someone to open their support page.</string>
+    <string name="support_prompt_message">Support Metrolist's development by supporting the developers behind it. Tap someone to open their support page.</string>
     <string name="support_prompt_never_show">Never show this again</string>
     <!-- Translators: Label for credits collaborator; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for discord in the multiple app screens. -->
@@ -744,7 +744,7 @@
     <string name="discord_status_not_initialized">Başlatılmadı</string>
     <!-- Translators: Label for authorized in the Discord integration. -->
     <string name="discord_status_authorized">Yetkilendirildi</string>
-    <string name="discord_activity_sharing_hint">If others can\'t see your music, check \"Share my activity\" in this account\'s Discord settings.</string>
+    <string name="discord_activity_sharing_hint">If others can't see your music, check "Share my activity" in this account's Discord settings.</string>
     <!-- Translators: Error message about denied in the Discord integration. -->
     <string name="discord_error_denied">Yetkilendirme Discord tarafından reddedildi.</string>
     <!-- Translators: Error message about connection in the Discord integration. -->
@@ -880,7 +880,7 @@
     <!-- Translators: Empty-state message for no results in the Home and browse screens and settings. -->
     <string name="settings_search_no_results">Ayar bulunamadı</string>
     <!-- Translators: Supporting text beneath the no results option in the settings. %1$s is the search query. -->
-    <string name="settings_search_no_results_desc">\"%1$s\" için eşleşme yok</string>
+    <string name="settings_search_no_results_desc">"%1$s" için eşleşme yok</string>
     <!-- Translators: Empty-state message for no results in the search. -->
     <string name="search_no_results">Sonuç bulunamadı</string>
     <!-- Translators: Label for back in the multiple app screens. -->
@@ -1197,7 +1197,7 @@
     <!-- Translators: Switch label for sending crash and performance reports to Sentry in the Privacy settings. -->
     <string name="sentry_reporting">Çökme ve performans raporları</string>
     <!-- Translators: Supporting text beneath the crash and performance reports switch in the Privacy settings. -->
-    <string name="sentry_reporting_desc">Çökmeleri, hataları, performans verilerini ve parça bilgisi gibi oynatma ayrıntılarını Sentry\'ye gönderir. Kimlik bilgilerini kaldırır.</string>
+    <string name="sentry_reporting_desc">Çökmeleri, hataları, performans verilerini ve parça bilgisi gibi oynatma ayrıntılarını Sentry'ye gönderir. Kimlik bilgilerini kaldırır.</string>
     <!-- Translators: Supporting text beneath the duration option in the listening history. -->
     <string name="history_duration_desc">Geçmişe kaydedilmeden önce gereken minimum çalma süresi</string>
     <!-- Translators: Option or section label for blocklists in the Privacy settings. -->
@@ -1264,11 +1264,11 @@
     <!-- Translators: Switch title in the Android Auto settings for the car screens built from Android Auto templates. -->
     <string name="android_auto_templates">Sürücü odaklı araç ekranları</string>
     <!-- Translators: Description of the Android Auto templates switch. -->
-    <string name="android_auto_templates_desc">Android Auto\'da ana ekran bölümlerini ve tam ekran oynatma arayüzünü gösterin. Standart medya tarayıcısını kullanmak için bu özelliği kapatın. Değişikliklerin uygulanması için telefonunuzu yeniden bağlayın.</string>
+    <string name="android_auto_templates_desc">Android Auto'da ana ekran bölümlerini ve tam ekran oynatma arayüzünü gösterin. Standart medya tarayıcısını kullanmak için bu özelliği kapatın. Değişikliklerin uygulanması için telefonunuzu yeniden bağlayın.</string>
     <!-- Translators: Title of the Android Auto setting for voice queries that match both a song title and an artist name. -->
     <string name="android_auto_voice_search_name_conflict">Voice search name conflicts</string>
     <!-- Translators: Description text beneath the voice search name conflict option in the Android Auto settings. -->
-    <string name="android_auto_voice_search_name_conflict_desc">Choose whether a name that matches both a song and an artist starts the song or the artist\'s songs.</string>
+    <string name="android_auto_voice_search_name_conflict_desc">Choose whether a name that matches both a song and an artist starts the song or the artist's songs.</string>
     <!-- Translators: Option label for preferring the song title when a voice query matches both a song and an artist. -->
     <string name="android_auto_voice_search_prefer_song">Prefer song</string>
     <!-- Translators: Option label for preferring the artist when a voice query matches both a song and an artist. -->
@@ -1710,7 +1710,7 @@
     <string name="no_profiles">Ekolayzer profili yok</string>
     <!-- Translators: Button in the equalizer dialog that opens the profile import options. -->
     <string name="import_profile">Profili aktar</string>
-    <string name="edit_in_metroeq">MetroEQ\'da Düzenle</string>
+    <string name="edit_in_metroeq">MetroEQ'da Düzenle</string>
     <!-- Translators: Button in the equalizer dialog that opens Android's built-in equalizer. -->
     <string name="system_equalizer">Sistem ekolayzeri</string>
     <!-- Translators: Import option that searches the AutoEQ headphone database. AutoEQ is a project name. -->
@@ -1773,9 +1773,9 @@
     <!-- Translators: Heading for the app sharing section in the update settings. -->
     <string name="updates_share_app">Uygulamayı paylaş</string>
     <!-- Translators: Action label to share the installed Android app APK from the update settings. -->
-    <string name="updates_share_apk">Uygulama APK\'sını paylaş</string>
+    <string name="updates_share_apk">Uygulama APK'sını paylaş</string>
     <!-- Translators: Error shown when the app APK cannot be prepared for sharing. -->
-    <string name="updates_share_apk_error">Uygulama APK\'sı paylaşım için hazırlanamadı.</string>
+    <string name="updates_share_apk_error">Uygulama APK'sı paylaşım için hazırlanamadı.</string>
     <!-- Translators: Option or section label for changelogs in the update settings. -->
     <string name="updates_changelogs">Değişiklik günlükleri</string>
     <!-- Translators: Option or section label for last check in the update settings. -->
@@ -2191,7 +2191,7 @@
     <!-- Translators: Supporting text beneath the export format m3u option in the collection export dialog. -->
     <string name="export_format_m3u_description">YouTube Music bağlantılı çalma listesi dosyası</string>
     <!-- Translators: Option in the collection export dialog. %1$s is the file extension, e.g. csv or m3u. -->
-    <string name="export_as_format">\"%1$s\" olarak dışa aktar</string>
+    <string name="export_as_format">"%1$s" olarak dışa aktar</string>
     <!-- Translators: Progress message while a collection is being exported. %1$s is the collection name. -->
     <string name="exporting_collection">%1$s dışa aktarılıyor</string>
     <!-- Translators: Confirmation message about export saved in the collection export dialog. -->
@@ -2516,7 +2516,7 @@
     <!-- Translators: Imperative action label for remove from speed dial in the search. -->
     <string name="remove_from_speed_dial">Hızlı Aramadan kaldır</string>
     <!-- Translators: Supporting text beneath the remove recent search option in the Home and browse screens. %1$s is the search query. -->
-    <string name="remove_recent_search_description">\"%1$s\" son aramalardan kaldırılsın mı?</string>
+    <string name="remove_recent_search_description">"%1$s" son aramalardan kaldırılsın mı?</string>
     <!-- Translators: Supporting text beneath the remove recent search item option in the Home and browse screens. %1$s is the search query. -->
     <string name="remove_recent_search_item_description">%1$s son aramalardan kaldırılsın mı?</string>
     <!-- Translators: Confirmation prompt for remove recent search in the Home and browse screens. -->
@@ -2629,7 +2629,7 @@
     <!-- Translators: Label for source in the song details. -->
     <string name="source">Kaynak</string>
     <!-- Translators: Empty-state prompt for searching the YouTube Music catalog, not the local library. -->
-    <string name="start_typing_to_search_music">YouTube Music\'te aramak için yazmaya başlayın</string>
+    <string name="start_typing_to_search_music">YouTube Music'te aramak için yazmaya başlayın</string>
     <!-- Translators: Label for activity in the listening statistics. -->
     <string name="statistics_activity">Etkinlik</string>
     <!-- Translators: Label for duration hours minutes in the listening statistics. %1$d is the hour count; %2$d is the minute count. -->
@@ -2960,7 +2960,7 @@
     <!-- Translators: Warning beneath the sensitive-data message in advanced YouTube sign-in. -->
     <string name="token_login_sensitive_warning_generic">Jetonu PAYLAŞMAYIN.</string>
     <!-- Translators: The labels are the signed-in token menu item, Show token, Save changes and Sign in. -->
-    <string name="token_login_guide">1. On a device where you are signed in, open the Metrolist account menu and select \"%1$s\". Turn on \"%2$s\" and copy the entire token.\n2. On this device, turn on \"%2$s\", replace all the text with your token and select \"%3$s\".\n\nIf verification fails, check your connection and make sure you copied the whole token. If you are still signed out, choose \"%4$s\" in the account menu.\n\nAnyone with your token can access your account.</string>
+    <string name="token_login_guide">1. On a device where you are signed in, open the Metrolist account menu and select "%1$s". Turn on "%2$s" and copy the entire token.\n2. On this device, turn on "%2$s", replace all the text with your token and select "%3$s".\n\nIf verification fails, check your connection and make sure you copied the whole token. If you are still signed out, choose "%4$s" in the account menu.\n\nAnyone with your token can access your account.</string>
     <!-- Translators: Error message about missing auth cookie in the advanced YouTube sign-in. -->
     <string name="token_login_error_missing_auth_cookie">Boş olmayan bir SAPISID, __Secure-1PAPISID veya __Secure-3PAPISID çerezi ekleyin.</string>
     <!-- Translators: Heading for picker in the account menu. -->
@@ -3096,7 +3096,7 @@
     <string name="cast_background_expired">Background casting ended. Reconnect and keep Metrolist open.</string>
     <string name="cast_listen_together_active">Leave Listen Together before casting.</string>
     <string name="cast_device_description_url">Device description URL</string>
-    <string name="cast_device_description_url_hint">Use the renderer\'s HTTP device description URL with its private IPv4 address. Hostnames are not supported.</string>
+    <string name="cast_device_description_url_hint">Use the renderer's HTTP device description URL with its private IPv4 address. Hostnames are not supported.</string>
     <!-- Translators: Message explaining permission required in the casting. -->
     <string name="cast_permission_required">Yayın cihazlarını bulmak için yerel ağ erişimi gereklidir.</string>
     <!-- Translators: Imperative action label for no media in the casting. -->
@@ -3505,8 +3505,8 @@
     <string name="account_logout_message">You will be signed out of your YouTube Music account on this device. Downloaded and local content will remain available.</string>
     <!-- Translators: Imperative action label for sign in in the account menu. -->
     <string name="account_sign_in">Oturum aç</string>
-    <string name="account_keyring_required">Metrolist\'in hesabınızı geri yükleyebilmesi için sistem anahtarlığınıza erişmesi gerekiyor. Anahtarlığın kilidini açın. Metrolist otomatik olarak yeniden deneyecek.</string>
-    <string name="account_linux_keyring_required">Metrolist\'in hesabınızı geri yükleyebilmesi için sistem anahtarlığına ihtiyacı var. “libsecret-tools” paketini veya dağıtımınızda “secret-tool” komutunu sağlayan ilgili paketi yükleyin. Anahtarlık hizmetinin çalıştığından ve kilidinin açık olduğundan emin olun. Metrolist otomatik olarak yeniden deneyecek.</string>
+    <string name="account_keyring_required">Metrolist'in hesabınızı geri yükleyebilmesi için sistem anahtarlığınıza erişmesi gerekiyor. Anahtarlığın kilidini açın. Metrolist otomatik olarak yeniden deneyecek.</string>
+    <string name="account_linux_keyring_required">Metrolist'in hesabınızı geri yükleyebilmesi için sistem anahtarlığına ihtiyacı var. “libsecret-tools” paketini veya dağıtımınızda “secret-tool” komutunu sağlayan ilgili paketi yükleyin. Anahtarlık hizmetinin çalıştığından ve kilidinin açık olduğundan emin olun. Metrolist otomatik olarak yeniden deneyecek.</string>
     <!-- Translators: Error message about logout WebView in the account menu. -->
     <string name="account_logout_webview_failed">Oturum kapatıldı, ancak WebView giriş profili kaldırılamadı.</string>
     <!-- Translators: Error message about WebView remove in the account menu. -->
@@ -4118,7 +4118,7 @@
     <!-- Translators: Progress or status message for shortcuts in the search. -->
     <string name="search_shortcuts">Kısayollarda ara…</string>
     <!-- Translators: Empty-state message for no shortcuts matching in the desktop app. %1$s is the search query. -->
-    <string name="no_shortcuts_matching">\"%1$s\" ile eşleşen kısayol bulunamadı</string>
+    <string name="no_shortcuts_matching">"%1$s" ile eşleşen kısayol bulunamadı</string>
     <!-- Translators: Label for or in the Backup & Restore. -->
     <string name="or">veya</string>
     <!-- Translators: Empty-state message for no lyrics for this track in the lyrics view. -->
@@ -4535,7 +4535,7 @@
     <!-- Desktop: Discord login -->
     <!-- Translators: Imperative action label for sign in discord in the sign-in flow. -->
     <string name="sign_in_discord">Discord ile giriş yap</string>
-    <string name="discord_continue_in_browser">Tarayıcınızda Discord oturum açma işlemine devam edin. İşlem tamamlandığında Metrolist\'e geri dönün.</string>
+    <string name="discord_continue_in_browser">Tarayıcınızda Discord oturum açma işlemine devam edin. İşlem tamamlandığında Metrolist'e geri dönün.</string>
     <string name="discord_open_browser_again">Tekrar aç</string>
     <string name="discord_browser_open_failed">Tarayıcı açılamadı. Tekrar açmayı deneyin.</string>
     <!-- Translators: Error message about sign in unavailable in the Discord integration. -->
@@ -4718,7 +4718,7 @@
     <!-- Translators: Label for sign in in the Apple Music playlist import. -->
     <string name="apple_music_sign_in">Apple Music\u0027e giriş yap</string>
     <!-- Translators: Error message about login in the Apple Music playlist import. -->
-    <string name="apple_music_login_failed">Apple Music\'te oturum açma işlemi başarısız oldu</string>
+    <string name="apple_music_login_failed">Apple Music'te oturum açma işlemi başarısız oldu</string>
     <!-- Translators: Message explaining login ready; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Progress or status message for login waiting; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Imperative action label for login button; retained for translation compatibility but not currently referenced by app code. -->
@@ -4738,7 +4738,7 @@
     <!-- Translators: Label for deezer selected count in the playlist import. %1$d is the selected-item count. -->
     <string name="import_deezer_selected_count">%1$d seçildi</string>
     <!-- Translators: Error message about login in the Deezer playlist import. -->
-    <string name="deezer_login_failed">Deezer\'da oturum açma işlemi başarısız oldu</string>
+    <string name="deezer_login_failed">Deezer'da oturum açma işlemi başarısız oldu</string>
     <!-- Translators: Imperative action label for connect tidal account in the playlist import. -->
     <string name="import_connect_tidal_account">Tidal hesabınızla giriş yapın</string>
     <!-- Translators: Imperative action label for tidal account playlists; retained for translation compatibility but not currently referenced by app code. -->
@@ -4764,7 +4764,7 @@
     <!-- Translators: Label for amazon selected count in the playlist import. %1$d is the selected-item count. -->
     <string name="import_amazon_selected_count">%1$d seçildi</string>
     <!-- Translators: Error message about login in the Amazon Music playlist import. -->
-    <string name="amazon_music_login_failed">Amazon Music\'te oturum açma işlemi başarısız oldu</string>
+    <string name="amazon_music_login_failed">Amazon Music'te oturum açma işlemi başarısız oldu</string>
     <!-- Translators: Heading for notifier; retained for translation compatibility but not currently referenced by app code. -->
     <string name="import_notifier_title">Çalma listesi içe aktarılıyor</string>
     <!-- Translators: Progress or status message for fetching metadata in the playlist import. -->
@@ -4914,7 +4914,7 @@
     <string name="device_connect_sync_stale_queue">Kuyruk değişti. Tekrar deneyin.</string>
     <string name="device_connect_sync_too_large">Bu kuyruk senkronize edilemeyecek kadar büyük.</string>
     <string name="device_connect_this_device_label">Bu cihaz</string>
-    <string name="device_connect_pair_hint">Yeni bir cihaz eşleştirmek için Ayarlar\'dan Entegrasyonlar\'ı açın.</string>
+    <string name="device_connect_pair_hint">Yeni bir cihaz eşleştirmek için Ayarlar'dan Entegrasyonlar'ı açın.</string>
     <string name="device_connect_unshareable_queue">Bu kuyruk yerel dosyalar içeriyor ve paylaşılamaz.</string>
     <!-- Translators: Heading for the Canvas animated artwork source order setting. -->
     <string name="canvas_content_order">Kanvas içerik sırası</string>
@@ -4933,7 +4933,7 @@
     <!-- Translators: Option label for using Android AudioTrack hardware processing in the settings. -->
     <string name="audio_track_playback_params">Donanım ses işleme</string>
     <!-- Translators: Supporting text beneath the hardware audio processing option in the settings. -->
-    <string name="audio_track_playback_params_description">Oynatma hızı için Android\'in AudioTrack özelliğini kullanır. Perde değişiklikleri için uygulama otomatik olarak yazılım işlemesine geçer. Bu ayar uygulamanın yeniden başlatılmasını gerektirir.</string>
+    <string name="audio_track_playback_params_description">Oynatma hızı için Android'in AudioTrack özelliğini kullanır. Perde değişiklikleri için uygulama otomatik olarak yazılım işlemesine geçer. Bu ayar uygulamanın yeniden başlatılmasını gerektirir.</string>
     <string name="share_lyrics">Şarkı sözlerini paylaş</string>
     <string name="share_as_text">Metin olarak paylaş</string>
     <string name="customize_colors">Renkleri özelleştir</string>
@@ -4945,7 +4945,7 @@
     <string name="lyrics_share_story_style">Customize image</string>
     <string name="lyrics_share_color">%1$s: #%2$s</string>
     <string name="lyrics_share_save_image">PNG olarak kaydet</string>
-    <string name="lyrics_share_text">\"%1$s\"\n\n%2$s - %3$s\n%4$s</string>
+    <string name="lyrics_share_text">"%1$s"\n\n%2$s - %3$s\n%4$s</string>
     <string name="edit_artist">Sanatçıyı düzenle</string>
     <string name="artist_name">Sanatçı adı</string>
     <string name="clear_artist_alias">Sanatçı takma adını temizle</string>
@@ -4953,7 +4953,7 @@
     <string name="csv_first_row_header">İlk satır başlık içeriyor</string>
     <string name="csv_column_label">Sütun %1$d</string>
     <string name="csv_named_column">Sütun %1$d: %2$s</string>
-    <string name="csv_url_column">YouTube URL\'si veya Kimliği</string>
+    <string name="csv_url_column">YouTube URL'si veya Kimliği</string>
     <string name="csv_mapping_hint">Bir başlık veya YouTube URL sütunu seçin. Sanatçı ve albüm isteğe bağlıdır. Her alan için farklı bir sütun kullanın.</string>
     <string name="display_settings">Display</string>
     <string name="display_density">Ekran yoğunluğu</string>
@@ -5036,14 +5036,14 @@
     <!-- Translators: Imperative action label for try again in the music recognition. -->
     <string name="try_again">Tekrar deneyin</string>
     <!-- Translators: Imperative action label for play on app in the music recognition. -->
-    <string name="play_on_app">Metrolist\'te çal</string>
+    <string name="play_on_app">Metrolist'te çal</string>
     <!-- Translators: Imperative action label for re-listen in the music recognition. -->
     <string name="re_listen">Tekrar dinle</string>
     <!-- About screen -->
     <!-- Translators: Imperative action label for buy me a coffee in the About screen. -->
     <!-- Translators: Message explaining want to play their favorite song in the About screen. -->
     <!-- Translators: Message explaining project stands with Palestine in the About screen. -->
-    <string name="stands_with_palestine">Bu proje Filistin\'i desteklemektedir</string>
+    <string name="stands_with_palestine">Bu proje Filistin'i desteklemektedir</string>
     <!-- Translators: Snackbar shown after long-pressing a contributor in the About screen. -->
     <string name="about_play_favorite_song">En sevdikleri şarkıyı çalmak ister misiniz?</string>
     <!-- Translators: Label for about mini player follow artist in the mini player. -->
@@ -5084,18 +5084,18 @@
     <string name="copy_error">Copy error</string>
     <string name="playlist_save_stopped">Stopped adding to %1$s. Retry to finish.</string>
     <string name="playlist_cache_failed">Saved to %1$s on YouTube. Retry to refresh this device.</string>
-    <string name="playlist_save_failed">Couldn\'t add to %1$s</string>
+    <string name="playlist_save_failed">Couldn't add to %1$s</string>
     <string name="playlist_save_pending">Saved to %1$s. Will sync when online.</string>
     <string name="playlist_save_skipped">Skipped duplicates in %1$s</string>
     <string name="playlist_add_progress">%2$d parçadan %1$d tanesi işlendi</string>
-    <string name="upload_sign_in_required">Şarkı yüklemeden önce YouTube Music\'te oturum açın.</string>
+    <string name="upload_sign_in_required">Şarkı yüklemeden önce YouTube Music'te oturum açın.</string>
     <string name="upload_unsupported_type">YouTube Music bu dosya biçimini desteklemiyor. Yüklemeden önce MP3, M4A, WMA, FLAC veya OGG biçimine dönüştürün. Ogg Opus dosyaları (.opus) da desteklenmektedir.</string>
     <string name="upload_empty_file">Seçilen dosya boş veya boyutu alınamıyor.</string>
-    <string name="upload_too_large">YouTube Music\'e yüklenen dosyalar 300 MB\'tan küçük olmalıdır.</string>
+    <string name="upload_too_large">YouTube Music'e yüklenen dosyalar 300 MB'tan küçük olmalıdır.</string>
     <string name="upload_http_error">Yükleme başarısız oldu (%1$d).</string>
     <string name="upload_already_exists">Bu şarkı zaten YouTube Music yüklemelerinizde var.</string>
     <string name="delete_upload">Yüklemeyi sil</string>
-    <string name="delete_upload_question">Bu yükleme YouTube Music\'ten silinsin mi?</string>
+    <string name="delete_upload_question">Bu yükleme YouTube Music'ten silinsin mi?</string>
     <string name="like_all">Tümünü beğen</string>
     <string name="dislike_all">Tümünü beğenme</string>
     <!-- Translators: Review heading. Quantity is the number of selected playlists; %1$s is the provider name. -->
@@ -5214,8 +5214,8 @@
     <string name="onboarding_continue_without_migration">Boş bir kütüphaneyle devam et</string>
     <string name="onboarding_migration_recovery_description">Yeniden deneyebilir veya boş bir kütüphaneyle devam edebilirsiniz. Orijinal veritabanınızın kurtarma kopyası bu cihazda kalacaktır. Kurulumdan sonra bir yedeği geri yükleyebilirsiniz.</string>
     <string name="onboarding_migration_failed">Kütüphaneniz hazırlanamadı. Orijinal verileriniz korundu.</string>
-    <string name="onboarding_library_migrated_description">Çalma listeleriniz, geçmişiniz, beğenileriniz ve kütüphane verileriniz Metrolist\'in bu sürümünde hazır.</string>
-    <string name="onboarding_notifications_denied">Bildirimler devre dışı. Daha sonra Android uygulama ayarlarından etkinleştirebilir veya devam etmek için Hayır\'ı seçebilirsiniz.</string>
+    <string name="onboarding_library_migrated_description">Çalma listeleriniz, geçmişiniz, beğenileriniz ve kütüphane verileriniz Metrolist'in bu sürümünde hazır.</string>
+    <string name="onboarding_notifications_denied">Bildirimler devre dışı. Daha sonra Android uygulama ayarlarından etkinleştirebilir veya devam etmek için Hayır'ı seçebilirsiniz.</string>
     <string name="mini_player_video_prerequisite">Önce oynatma ayarlarında Müzik videolarını oynat seçeneğini etkinleştirin</string>
     <string name="download_folder_access_failed">Bu klasöre erişim izni kaydedilemedi. Okuma ve yazma erişimi olan bir klasör seçin.</string>
     <string name="download_migration_failed">Bazı indirmeler taşınamadı ve önceki konumlarında kaldı. Depolama erişimini ve boş alanı kontrol edip yeniden deneyin.</string>
@@ -5240,7 +5240,7 @@
     <string name="updates_notification_settings">Android bildirim ayarları</string>
     <string name="widget_recognizer_open_result">Tanınan şarkıyı aç</string>
     <string name="statistics_load_failed">İstatistikler yenilenemedi. Yeniden deneyin.</string>
-    <string name="desktop_platform_unsupported">Bu işletim sistemi Metrolist tarafından desteklenmiyor. Windows 10 veya üzerini, macOS\'i ya da Omarchy dışında bir Linux dağıtımını kullanın.</string>
+    <string name="desktop_platform_unsupported">Bu işletim sistemi Metrolist tarafından desteklenmiyor. Windows 10 veya üzerini, macOS'i ya da Omarchy dışında bir Linux dağıtımını kullanın.</string>
     <string name="desktop_omarchy_unsupported">Metrolist, Omarchy üzerinde çalışmaz. Başka bir Linux dağıtımı, Windows 10 veya üzeri ya da macOS kullanın.</string>
     <string name="learn_more">Daha fazla bilgi edin</string>
     <string name="shortcut_toggle_expanded">Genişletilmiş oynatıcıyı aç/kapat</string>
@@ -5257,7 +5257,7 @@
     <string name="video_stats_latency_value">%1$s ms</string>
     <string name="video_stats_media_stream_value">%1$s / %2$s MB (%3$s%)</string>
     <string name="video_stats_position_volume_value">%1$s | Ses düzeyi: %2$s</string>
-    <string name="download_folder_unavailable">Bu klasör kullanılamadı. Sisteminizin veya korumalı alanın Metrolist\'in erişmesine izin verdiği, yazılabilir bir klasör seçin.</string>
+    <string name="download_folder_unavailable">Bu klasör kullanılamadı. Sisteminizin veya korumalı alanın Metrolist'in erişmesine izin verdiği, yazılabilir bir klasör seçin.</string>
     <string name="window_maximize">Ekranı kapla</string>
     <string name="window_restore">Pencereyi eski boyutuna getir</string>
     <string name="equalizer_stream_unavailable">Bu akış için ekolayzır ve ön yükseltici kullanılamıyor. Değişiklikler, desteklenen bir parça çalındığında uygulanır.</string>
@@ -5273,9 +5273,9 @@
     <string name="youtube_request_failed">Could not load content from YouTube Music. Try again.</string>
     <string name="youtube_request_failed_http">YouTube Music could not complete the request (HTTP %1$d). Try again later.</string>
     <string name="search_load_more_failed">Daha fazla sonuç yüklenemedi.</string>
-    <string name="discord_error_gateway_configuration">Discord bağlantı yapılandırmasını reddetti. Yeniden denemeden önce Metrolist\'i güncelleyin.</string>
+    <string name="discord_error_gateway_configuration">Discord bağlantı yapılandırmasını reddetti. Yeniden denemeden önce Metrolist'i güncelleyin.</string>
     <string name="discord_preview_buttons_adjusted">Discord uzun düğme etiketlerini kısaltır ve bağlantıları çok uzun olan düğmeleri çıkarır. Bu önizleme, gönderilecek düğmeleri gösterir.</string>
-    <string name="discord_presence_status_warning">Zengin durum bilgisi Discord\'a Çevrimiçi durumunu gönderir. Oynatma durduğunda da Görünmez veya Rahatsız Etmeyin durumlarını geçersiz kılabilir.</string>
+    <string name="discord_presence_status_warning">Zengin durum bilgisi Discord'a Çevrimiçi durumunu gönderir. Oynatma durduğunda da Görünmez veya Rahatsız Etmeyin durumlarını geçersiz kılabilir.</string>
     <string name="discord_refresh_queued">Durum yenileme sıraya alındı.</string>
     <string name="metroeq_delete_profile_confirm">Kaydedilen “%1$s” profili silinsin mi?</string>
     <string name="metroeq_switch_profile_confirm">Profil değiştirmeden önce değişiklikleriniz kaydedilsin mi?</string>
@@ -5308,8 +5308,8 @@
     <string name="theme_color_rose">Gül pembesi</string>
     <string name="theme_color_red">Kırmızı</string>
     <string name="theme_color_gold">Altın</string>
-    <string name="backup_unsupported_format">Bu yedek biçimi Metrolist\'in bu sürümü tarafından desteklenmiyor.</string>
-    <string name="backup_unsupported_database">Bu yedekteki veritabanı sürümü Metrolist\'in bu sürümü tarafından desteklenmiyor.</string>
+    <string name="backup_unsupported_format">Bu yedek biçimi Metrolist'in bu sürümü tarafından desteklenmiyor.</string>
+    <string name="backup_unsupported_database">Bu yedekteki veritabanı sürümü Metrolist'in bu sürümü tarafından desteklenmiyor.</string>
     <string name="backup_too_large">Yedek, desteklenen boyut veya kayıt sayısı sınırını aşıyor.</string>
     <string name="backup_invalid_data">Yedek okunamadı veya doğrulanamadı. Hasarlı olabilir ya da desteklenmeyen veriler içeriyor olabilir.</string>
     <string name="search_history_removal_failed">Hesabın arama geçmişi temizlenemedi. Bağlantı kurulduğunda lütfen yeniden deneyin.</string>
@@ -5348,7 +5348,7 @@
     <string name="device_connect_default_device">Varsayılan oynatma cihazı</string>
     <string name="device_connect_default_device_description">Bağlandığında oynatmayı bu eşleştirilmiş cihazda başlatın. Varsayılanı temizlemek için Yok seçeneğini belirleyin.</string>
     <string name="listen_together_suggestion_auto_approved">Şarkı önerisi otomatik olarak onaylandı</string>
-    <string name="album_save_to_account">YouTube Music\'e kaydet</string>
+    <string name="album_save_to_account">YouTube Music'e kaydet</string>
     <string name="album_saved_to_account">Albüm seçilen YouTube Music hesabına kaydedildi.</string>
     <string name="statistics_choose_dates">Tarihleri seçin</string>
     <string name="statistics_custom_dates">Özel aralık</string>
@@ -5378,7 +5378,7 @@
     <string name="no_bio_title">Biyografi mevcut değil</string>
     <string name="no_bio_hint">Bu sanatçının henüz bir biyografisi yok, ancak Last.fm profilini düzenleyerek yardımcı olabilirsiniz.</string>
     <string name="artist_photo_position">%1$d / %2$d</string>
-    <string name="artist_photo_view_on_lastfm">Last.fm\'de görüntüle</string>
+    <string name="artist_photo_view_on_lastfm">Last.fm'de görüntüle</string>
     <string name="artist_photo_open_original">Orijinalini aç</string>
     <string name="artist_photo_content_description">%1$s fotoğrafı</string>
     <string name="artist_photo_uploaded">%1$s yüklendi</string>
@@ -5387,10 +5387,10 @@
     <string name="android_auto_quick_add_playlist">Hızlı ekleme çalma listesi</string>
     <string name="android_auto_quick_add_playlist_not_set">Android Auto ayarlarından bir hızlı ekleme çalma listesi seçin.</string>
     <string name="artist_lastfm_listeners">Last.fm dinleyicileri</string>
-    <string name="artist_lastfm_scrobbles">Last.fm scrobble\'ları</string>
+    <string name="artist_lastfm_scrobbles">Last.fm scrobble'ları</string>
     <string name="artist_lastfm_biography">Last.fm biyografisi</string>
-    <string name="artist_lastfm_read_more">Last.fm\'de daha fazlasını okuyun</string>
-    <string name="artist_similar_artists">Last.fm\'deki benzer sanatçılar</string>
+    <string name="artist_lastfm_read_more">Last.fm'de daha fazlasını okuyun</string>
+    <string name="artist_similar_artists">Last.fm'deki benzer sanatçılar</string>
     <string name="token_login_saving">Jeton doğrulanıyor…</string>
     <string name="token_login_saved">Jeton doğrulandı ve kaydedildi.</string>
     <string name="token_login_save_failed">Jeton doğrulanamadı ve kaydedilemedi. Bağlantınızı ve jetonunuzu kontrol edip tekrar deneyin.</string>
@@ -5398,9 +5398,9 @@
     <string name="keep_paused_on_song_change">Şarkı değiştirirken duraklatılmış olarak tut</string>
     <string name="keep_paused_on_song_change_description">Bu cihazda atlama yaparken veya başka bir şarkı seçerken duraklatılmış durumda kal</string>
     <string name="play_alongside_other_apps">Play alongside other apps</string>
-    <string name="play_alongside_other_apps_description">Keep music playing when other apps play audio or use the microphone. Metrolist won\'t request audio focus except in cars, which need it to play sound.</string>
+    <string name="play_alongside_other_apps_description">Keep music playing when other apps play audio or use the microphone. Metrolist won't request audio focus except in cars, which need it to play sound.</string>
     <string name="error_audio_output_unavailable">Ses çıkışı kullanılamıyor. Sistem ses ayarlarınızı kontrol edip tekrar oynatmayı deneyin.</string>
-    <string name="playlist_removed_from_youtube">Bu çalma listesi artık YouTube Music\'te mevcut değil ve kitaplığınızdan kaldırıldı. İndirilen şarkılar hâlâ kullanılabilir.</string>
+    <string name="playlist_removed_from_youtube">Bu çalma listesi artık YouTube Music'te mevcut değil ve kitaplığınızdan kaldırıldı. İndirilen şarkılar hâlâ kullanılabilir.</string>
     <string name="mini_player_cookie_artwork">Kurabiye şeklinde kapak görseli</string>
     <string name="mini_player_shape_motion">Oynatılırken kurabiye şeklini döndür</string>
     <string name="mini_player_progress_overlay">Kapak görseli ilerleme halkası</string>
@@ -5432,7 +5432,7 @@
     <string name="settings_appearance_overview">Tema, yazı tipleri ve müzik çaların görünümü</string>
     <string name="settings_android_auto_overview">Araç çalma listeleri ve hızlı ekleme hedefi</string>
     <string name="settings_about_overview">Katkıda bulunanlar, topluluk bağlantıları ve lisanslar</string>
-    <string name="settings_supported_links_overview">Hangi YouTube bağlantılarının Metrolist\'te açılacağını seçin</string>
+    <string name="settings_supported_links_overview">Hangi YouTube bağlantılarının Metrolist'te açılacağını seçin</string>
     <string name="settings_equalizer_overview">Ses ön ayarları, frekans bantları ve profiller</string>
     <string name="settings_fonts_overview">Yazı tipi seçimi ve içe aktarma</string>
     <string name="settings_artwork_overview">Animasyonlu kapaklar, görsel kaynakları ve video kalitesi</string>
@@ -5448,7 +5448,7 @@
     <string name="settings_listen_together_overview">Sunucu, katılma istekleri ve şarkı önerileri</string>
     <string name="settings_device_connect_overview">Yakındaki cihazlar, eşleştirme ve uzaktan oynatma</string>
     <string name="settings_release_overview">Sürüm notları ve kurulum seçenekleri</string>
-    <string name="settings_notification_access_summary">Android\'in Metrolist için hangi bildirimlere izin vereceğini seçin</string>
+    <string name="settings_notification_access_summary">Android'in Metrolist için hangi bildirimlere izin vereceğini seçin</string>
     <string name="settings_crash_reports_summary">Kaydedilmiş çökme raporlarını okuyun ve paylaşın</string>
     <string name="settings_content_language_summary">YouTube Music arama ve önerilerinin dili</string>
     <string name="settings_content_country_summary">YouTube Music listeleri ve önerileri için bölge</string>
@@ -5475,10 +5475,10 @@
     <string name="settings_translation_model_summary">Şarkı sözlerini çevirmek veya telaffuzlarını yazıya aktarmak için model</string>
     <string name="settings_translation_formality_summary">DeepL çevirileri için resmî veya günlük dil seçin</string>
     <string name="settings_discord_advanced_summary">Etkinlik şablonlarını ve özel bağlantı düğmelerini gösterin</string>
-    <string name="settings_discord_activity_type_summary">Discord\'un müzik etkinliğinizi nasıl adlandıracağını seçin</string>
-    <string name="settings_discord_activity_name_summary">Discord\'da etkinlik türünün yanında gösterilen ad</string>
+    <string name="settings_discord_activity_type_summary">Discord'un müzik etkinliğinizi nasıl adlandıracağını seçin</string>
+    <string name="settings_discord_activity_name_summary">Discord'da etkinlik türünün yanında gösterilen ad</string>
     <string name="settings_discord_link_button_summary">Discord profilinizde bir bağlantı düğmesi gösterin</string>
-    <string name="settings_quick_add_summary">Android Auto\'daki Çalma listesine ekle düğmesinin hedef listesi</string>
+    <string name="settings_quick_add_summary">Android Auto'daki Çalma listesine ekle düğmesinin hedef listesi</string>
     <string name="settings_room_server_summary">Oda üyelerini birbirine bağlayan sunucuyu seçin</string>
     <string name="settings_room_blocks_summary">Odalarınıza katılmasını engellediğiniz kişiler</string>
     <string name="settings_room_help_summary">Oda kodları, oda sahibi denetimleri ve şarkı önerileri</string>
@@ -5487,7 +5487,7 @@
     <string name="settings_reset_download_folder_summary">İndirilen şarkılar için varsayılan klasörü kullanın</string>
     <string name="settings_diagnostic_logs_summary">Uygulamanın tanılama günlüğünü okuyun ve kopyalayın</string>
     <string name="settings_log_directory_summary">Kaydedilmiş günlük dosyalarını dosya yöneticinizde inceleyin</string>
-    <string name="settings_check_releases_summary">GitHub\'da daha yeni bir Metrolist sürümü arayın</string>
+    <string name="settings_check_releases_summary">GitHub'da daha yeni bir Metrolist sürümü arayın</string>
     <string name="settings_share_apk_summary">Yüklü uygulamanın paketini dosya olarak paylaşın</string>
     <string name="settings_system_font_summary">İşletim sisteminizin sağladığı yazı tipini kullanın</string>
     <string name="settings_thumbnail_shape_summary">Genişletilmiş müzik çalarda kapakların şeklini seçin</string>
@@ -5515,22 +5515,22 @@
     <string name="ai_setup_description">OpenRouter hesabı oluşturun, oturum açın ve ücretsiz bir model seçin.</string>
     <string name="ai_setup_step">%2$d adımın %1$d. adımı</string>
     <string name="ai_setup_account">OpenRouter hesabı oluştur</string>
-    <string name="ai_setup_account_description">OpenRouter, Metrolist\'i şarkı sözlerini çeviren yapay zekâ modellerine bağlar.</string>
+    <string name="ai_setup_account_description">OpenRouter, Metrolist'i şarkı sözlerini çeviren yapay zekâ modellerine bağlar.</string>
     <string name="ai_setup_limits">Ücretsiz modeller dakikada en fazla %1$d, günde %2$d istek hakkı sunar. En az %3$d kredi satın aldığınızda günlük istek limiti %4$d olur.</string>
     <string name="ai_setup_create_account">Hesap oluştur</string>
     <string name="ai_setup_view_limits">Güncel limitleri kontrol et</string>
     <string name="ai_setup_browser_failed">Tarayıcı açılamadı. Tekrar deneyin.</string>
-    <string name="ai_setup_sign_in">OpenRouter\'da oturum aç</string>
+    <string name="ai_setup_sign_in">OpenRouter'da oturum aç</string>
     <string name="ai_setup_configure">Modelinizi ve dili seçin</string>
-    <string name="ai_setup_model_description">Bu model, OpenRouter\'ın limitleri dahilinde şarkı sözlerinizi ücretsiz çevirir. Bir şarkı için birden fazla istek gerekebilir. Gelişmiş ayarlardan ücretli modelleri ve diğer sağlayıcıları seçebilirsiniz.</string>
+    <string name="ai_setup_model_description">Bu model, OpenRouter'ın limitleri dahilinde şarkı sözlerinizi ücretsiz çevirir. Bir şarkı için birden fazla istek gerekebilir. Gelişmiş ayarlardan ücretli modelleri ve diğer sağlayıcıları seçebilirsiniz.</string>
     <string name="ai_setup_verify_description">Tamamla seçeneği, seçtiğiniz ücretsiz modele kısa bir örnek gönderir. Çeviri özelliği yalnızca test başarılı olduğunda etkinleştirilir.</string>
     <string name="ai_setup_verifying">Çeviri test ediliyor…</string>
     <string name="ai_setup_privacy_hint">OpenRouter veri politikanız bu modelin uç noktalarını kapsamıyor. OpenRouter gizlilik ayarlarından ücretsiz model ve sağlayıcı seçeneklerini gözden geçirip tekrar deneyin.</string>
-    <string name="ai_setup_key_hint">Geçersiz veya süresi dolmuş anahtarı yenilemek için OpenRouter\'da tekrar oturum açın, ardından yeniden deneyin.</string>
+    <string name="ai_setup_key_hint">Geçersiz veya süresi dolmuş anahtarı yenilemek için OpenRouter'da tekrar oturum açın, ardından yeniden deneyin.</string>
     <string name="ai_setup_credit_hint">OpenRouter hesap bakiyenizi ve API anahtarınızın kredi limitini kontrol edin. OAuth anahtarının kendine ait bir limiti olabilir. Limiti çözdükten sonra tekrar deneyin.</string>
     <string name="ai_setup_rate_hint">Bir süre bekleyip tekrar deneyin veya başka bir ücretsiz model seçin. OpenRouter, ücretsiz istekleri dakika ve gün bazında sınırlar. Model değiştirmek, hesap limitini aşmanızı sağlamayabilir.</string>
-    <string name="ai_setup_daily_hint">Yarın tekrar deneyin veya ücretsiz günlük limitinizi artırmak için OpenRouter\'a kredi ekleyin. Model değiştirmek bu limiti aşmanızı sağlamaz.</string>
-    <string name="ai_setup_minute_hint">OpenRouter\'ın dakika başına istek limitinin sıfırlanmasını bekleyip tekrar deneyin. Model değiştirmek bu limiti aşmanızı sağlamaz.</string>
+    <string name="ai_setup_daily_hint">Yarın tekrar deneyin veya ücretsiz günlük limitinizi artırmak için OpenRouter'a kredi ekleyin. Model değiştirmek bu limiti aşmanızı sağlamaz.</string>
+    <string name="ai_setup_minute_hint">OpenRouter'ın dakika başına istek limitinin sıfırlanmasını bekleyip tekrar deneyin. Model değiştirmek bu limiti aşmanızı sağlamaz.</string>
     <string name="ai_setup_busy_hint">Mevcut ücretsiz modeller geçici olarak meşgul. Daha sonra tekrar deneyin.</string>
     <string name="ai_setup_model_hint">Başka bir ücretsiz model seçin veya bu model yeniden kullanılabilir olduğunda tekrar deneyin.</string>
     <string name="ai_setup_network_hint">İnternet bağlantınızı kontrol edip tekrar deneyin.</string>
@@ -5571,7 +5571,7 @@
     <!-- Translators: Sticker label for the Listening Age chapter in Wrapped. -->
     <string name="wrapped_listening_age_eyebrow">Your listening age</string>
     <!-- Translators: Headline showing the user's calculated listening age in Wrapped. -->
-    <string name="wrapped_listening_age_headline">You listen like you\'re %1$d</string>
+    <string name="wrapped_listening_age_headline">You listen like you're %1$d</string>
     <!-- Translators: Subtitle explaining the average release year and dominant decade in Wrapped. -->
     <string name="wrapped_listening_age_detail">Your streams average %1$d, with %2$ds energy leading the way.</string>
     <string name="wrapped_artist_mix">Your artist mix</string>
