@@ -3729,6 +3729,8 @@
     <string name="settings_home_sections">Secțiunile paginii de pornire</string>
     <!-- Translators: Supporting text beneath the sections option in the settings. -->
     <string name="settings_home_sections_description">Alege ce secțiuni apar pe pagina de pornire</string>
+    <string name="settings_home_sections_selected_only">Show only selected sections</string>
+    <string name="settings_home_sections_selected_only_description">New sections stay hidden until you turn them on here.</string>
     <!-- Translators: Option or section label for section items in the settings. %1$d is the item count. -->
     <string name="settings_home_section_items">%1$d (de) elemente</string>
     <!-- Translators: Option or section label for section dynamic in the settings. -->
