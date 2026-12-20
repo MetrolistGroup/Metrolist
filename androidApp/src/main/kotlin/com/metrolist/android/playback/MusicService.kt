@@ -1191,9 +1191,11 @@ class MusicService :
                     return@launch
                 }
                 val previousCastState = castManager.state.value.takeIf { it.isConnected }
-                val position = previousCastState?.positionMs ?: player.getRealtimePositionMs()
+                val queue = player.queueState.value
+                val currentCast = previousCastState?.forQueueEntry(queue)?.takeUnless { player.queueRequestPending.value }
+                val position = currentCast?.positionMs ?: player.getRealtimePositionMs()
                 val playing = previousCastState?.isPlaying ?: player.isPlaying.value
-                val duration = previousCastState?.durationMs?.takeIf { it > 0L } ?: player.duration.value
+                val duration = currentCast?.durationMs?.takeIf { it > 0L } ?: player.duration.value
                 val volume = previousCastState?.volume ?: player.volume.value
                 if (previousCastState == null && playing) player.pause()
                 previousCastState?.let { castDisconnectSuppression.beginReplacement() }
@@ -1208,9 +1210,7 @@ class MusicService :
                                     song.previewThumbnailUrl,
                                     resource,
                                     duration,
-                                    player.queueState.value.let {
-                                        it.entries.getOrNull(it.currentIndex)
-                                    },
+                                    queue.entries.getOrNull(queue.currentIndex),
                                 ),
                             positionMs = position,
                             autoplay = playing,
