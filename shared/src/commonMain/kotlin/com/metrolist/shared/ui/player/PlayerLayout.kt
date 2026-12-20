@@ -3083,6 +3083,7 @@ fun LandscapeLyricsFullscreenShell(
     isLiked: Boolean = false,
     onLongSkipPrevious: (() -> Unit)? = null,
     onLongSkipNext: (() -> Unit)? = null,
+    showTransportControls: Boolean = true,
     lyricsMenuOverlay: @Composable () -> Unit = {},
     progressBar: (@Composable (Modifier) -> Unit)? = null,
     externalInteractionNonce: Int = 0,
@@ -3171,24 +3172,26 @@ fun LandscapeLyricsFullscreenShell(
                 )
             }
             val transportControls: @Composable () -> Unit = {
-                LandscapeCompactTransportControls(
-                    isPlaying = isPlaying,
-                    isLoading = isLoading,
-                    canControlPlayback = canControlPlayback,
-                    textColor = Color.White,
-                    onTogglePlay = onTogglePlay,
-                    onSkipPrevious = onSkipPrevious,
-                    onSkipNext = onSkipNext,
-                    onLongSkipPrevious = onLongSkipPrevious,
-                    onLongSkipNext = onLongSkipNext,
-                    onInteraction = { if (showSecondaryButtons) interactionNonce++ },
-                    pillWidth = if (isLargePane) 88.dp else 62.dp,
-                    pillHeight = if (isLargePane) 58.dp else 44.dp,
-                    skipWidth = if (isLargePane) 52.dp else 38.dp,
-                    skipHeight = if (isLargePane) 58.dp else 44.dp,
-                    iconSize = if (isLargePane) 30.dp else 24.dp,
-                    spacing = if (isLargePane) 8.dp else 4.dp,
-                )
+                if (showTransportControls) {
+                    LandscapeCompactTransportControls(
+                        isPlaying = isPlaying,
+                        isLoading = isLoading,
+                        canControlPlayback = canControlPlayback,
+                        textColor = Color.White,
+                        onTogglePlay = onTogglePlay,
+                        onSkipPrevious = onSkipPrevious,
+                        onSkipNext = onSkipNext,
+                        onLongSkipPrevious = onLongSkipPrevious,
+                        onLongSkipNext = onLongSkipNext,
+                        onInteraction = { if (showSecondaryButtons) interactionNonce++ },
+                        pillWidth = if (isLargePane) 88.dp else 62.dp,
+                        pillHeight = if (isLargePane) 58.dp else 44.dp,
+                        skipWidth = if (isLargePane) 52.dp else 38.dp,
+                        skipHeight = if (isLargePane) 58.dp else 44.dp,
+                        iconSize = if (isLargePane) 30.dp else 24.dp,
+                        spacing = if (isLargePane) 8.dp else 4.dp,
+                    )
+                }
             }
             val actionButtons: @Composable () -> Unit = {
                 Box(
@@ -3443,6 +3446,7 @@ internal fun LandscapeLyricsFullscreenContent(
         onSkipNext = viewModel::next,
         onLongSkipPrevious = viewModel::previousTrack,
         onLongSkipNext = viewModel::nextTrack,
+        showTransportControls = !Settings.shared.lyricsHideStatusBarInFullscreen,
         onCollapseLyrics = { viewModel.setLyricsExpanded(false) },
         onShowLyricsMenu = onShowLyricsMenu,
         disableAutoHide = LocalPlayerPlatform.current.isTouchExplorationEnabled(),
