@@ -216,6 +216,8 @@ class App :
                         initializeApp(appStart)
                         withContext(Dispatchers.IO) {
                             playbackNetworkMonitor.start()
+                            AppUpdateManager.ensureNotificationChannel(this@App)
+                            AndroidPlaylistImportNotifier.ensureChannel(this@App)
                             // Open Room under startup recovery before background observers race to configure the journal.
                             if (onboardingManager.isComplete) get<MusicDatabase>().useReaderConnection { }
                             Snapshot.withMutableSnapshot {
@@ -318,7 +320,6 @@ class App :
         LastFM.initialize(SharedBuildConfig.LASTFM_API_KEY, SharedBuildConfig.LASTFM_SECRET)
         LastFM.renderedPageLoader = LastFmGalleryBrowser::load
         AppLocale.sync(this)
-        migrateTelemetryConsent()
         migrateCleartextIntegrations()
 
         if (BuildConfig.DEBUG) {
@@ -342,6 +343,8 @@ class App :
             ScrobbleSessions.restorePersistedAccounts()
         }
         setPlaybackServicesEnabled(onboardingManager.isComplete)
+        // Consent must be migrated before Sentry reads it.
+        withContext(Dispatchers.IO) { migrateTelemetryConsent() }
         if (onboardingManager.isComplete) SentryManager.initialize(this)
 
         CarLights.start(
@@ -381,7 +384,6 @@ class App :
             SoundProof.observe(cacheDir)
         }
 
-        AppUpdateManager.ensureNotificationChannel(this)
         val nm = NotificationManagerCompat.from(this)
         nm.createNotificationChannel(
             NotificationChannelCompat
@@ -395,7 +397,6 @@ class App :
                 .setName(getString(R.string.completed_downloads))
                 .build(),
         )
-        AndroidPlaylistImportNotifier.ensureChannel(this)
         LastFmSessionNotification.register(this)
 
         Timber.tag(TAG).d("App onCreate complete elapsed=%dms", SystemClock.elapsedRealtime() - appStart)
@@ -432,7 +433,7 @@ class App :
         val applied = preferences.getBoolean("tv_continue_playback_default_v1", false)
         if (
             shouldApplyTvContinuePlaybackDefault(
-                isTv = isAndroidTv(),
+                isTv = { isAndroidTv() },
                 hasLegacyInstallation = hadLegacyInstallationAtStartup,
                 onboardingComplete = onboardingManager.isComplete,
                 migrationApplied = applied,
