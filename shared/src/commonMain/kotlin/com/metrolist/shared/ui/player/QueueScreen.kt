@@ -154,7 +154,6 @@ import com.metrolist.shared.model.moveSelection
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.playback.QueueRemoval
 import com.metrolist.shared.playback.SleepTimerState
-import com.metrolist.shared.settings.AiSongLabels
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.AiBadge
@@ -163,6 +162,7 @@ import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.LocalPlayerAppColorScheme
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.ReorderMenu
+import com.metrolist.shared.ui.components.aiLabeledIds
 import com.metrolist.shared.ui.components.animateCurrentSongColors
 import com.metrolist.shared.ui.components.animatedCurrentSongArtworkShape
 import com.metrolist.shared.ui.components.currentSongSemantics
@@ -290,9 +290,7 @@ data class QueueTrack(
     val uniqueKey: String = id,
     val thumbnailAspectRatio: Float = 1f,
     val checkAiLabel: Boolean = false,
-) {
-    val aiLabeled: Boolean get() = checkAiLabel && id in AiSongLabels.labeledIds
-}
+)
 
 internal fun prepareQueueTracks(
     items: List<PlayerViewModel.QueueItemUiModel>,
@@ -403,10 +401,16 @@ fun QueueScreen(
     headerActions: @Composable RowScope.() -> Unit = {},
 ) {
     // Suggested tracks are a feed, so labeled songs leave them. Queued songs stay and show a badge.
-    val labeled = AiSongLabels.labeledIds
+    val labeled = aiLabeledIds()
     val suggestions =
         remember(queueState.suggestedTracks, labeled) {
-            if (labeled.isEmpty()) queueState.suggestedTracks else queueState.suggestedTracks.filterNot { it.aiLabeled }
+            if (labeled.isEmpty()) {
+                queueState.suggestedTracks
+            } else {
+                queueState.suggestedTracks.filterNot {
+                    it.checkAiLabel && it.id in labeled
+                }
+            }
         }
     val state = if (suggestions === queueState.suggestedTracks) queueState else queueState.copy(suggestedTracks = suggestions)
     val lazyListState = session?.listState ?: rememberLazyListState()
