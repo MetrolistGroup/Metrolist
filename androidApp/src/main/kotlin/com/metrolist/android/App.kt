@@ -56,6 +56,7 @@ import com.metrolist.android.utils.CrashHandler
 import com.metrolist.android.utils.IconUtils
 import com.metrolist.android.utils.SentryManager
 import com.metrolist.android.utils.createAppImageLoader
+import com.metrolist.android.utils.isAndroidCrashReportingAvailable
 import com.metrolist.android.utils.isAndroidTv
 import com.metrolist.android.widget.ExpressiveWidgetReceiver
 import com.metrolist.android.widget.MetrolistWidgetManager
@@ -84,7 +85,6 @@ import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.state.coreModule
-import com.metrolist.shared.utils.isCrashReportingAvailable
 import com.metrolist.shared.youtube.di.sharedModule
 import com.metrolist.shared.youtube.playback.AndroidContextProvider
 import com.metrolist.shared.youtube.playback.PlaybackEventLevel
@@ -461,7 +461,7 @@ class App :
     }
 
     private fun migrateTelemetryConsent() {
-        if (!isCrashReportingAvailable()) return
+        if (!isAndroidCrashReportingAvailable()) return
         val preferences = getSharedPreferences("metrolist_security_migrations", MODE_PRIVATE)
         if (!preferences.getBoolean("telemetry_consent_v1", false)) {
             Settings.shared.sentryEnabled = false
@@ -486,7 +486,7 @@ class App :
     }
 
     fun completeOnboarding(sendCrashReports: Boolean) {
-        if (isCrashReportingAvailable()) Settings.shared.sentryEnabled = sendCrashReports
+        if (isAndroidCrashReportingAvailable()) Settings.shared.sentryEnabled = sendCrashReports
         onboardingManager.complete()
         setPlaybackServicesEnabled(true)
         SentryManager.initialize(this)

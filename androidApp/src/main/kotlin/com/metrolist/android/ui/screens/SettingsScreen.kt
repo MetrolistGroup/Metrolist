@@ -68,6 +68,7 @@ import com.metrolist.android.utils.AppIcon
 import com.metrolist.android.utils.IconUtils
 import com.metrolist.android.utils.QuickFontManager
 import com.metrolist.android.utils.SentryManager
+import com.metrolist.android.utils.isAndroidCrashReportingAvailable
 import com.metrolist.android.utils.launchSafely
 import com.metrolist.android.utils.startActivitySafely
 import com.metrolist.android.viewmodels.HomeViewModel
@@ -439,6 +440,7 @@ fun SettingsScreen(
                     availablePages = availablePages,
                     initialPage = initialPage,
                     externalPages = setOf(SettingsPageId.SUPPORTED_LINKS),
+                    crashReportingAvailable = isAndroidCrashReportingAvailable(),
                     onPageChanged = { page ->
                         if (page != currentPage) {
                             currentPage?.let(pageViewModels::clearKey)

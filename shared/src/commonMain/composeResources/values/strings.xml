@@ -5607,6 +5607,20 @@
     <string name="playback_position_time">%1$s of %2$s</string>
     <string name="listen_together_invitation_leave_message">You are in room %1$s. Leave it to open the join form for room %2$s?</string>
     <string name="onboarding_privacy_open_failed">Could not open the privacy policy. You can copy the address below and open it in your browser.</string>
+    <string name="foss_notice_title">This version is missing 3 things</string>
+    <string name="foss_notice_updates_title">It won't update itself</string>
+    <string name="foss_notice_updates_body">Install F-Droid, then tap IzzyOnDroid to get updates.</string>
+    <string name="foss_notice_reports_title">We won't see crashes</string>
+    <string name="foss_notice_reports_body">If something breaks, we may not be able to fix it.</string>
+    <string name="foss_notice_lyprio_title">Slower lyrics</string>
+    <string name="foss_notice_lyprio_body">Our fast lyrics server isn't included.</string>
+    <string name="foss_notice_fdroid">F-Droid</string>
+    <string name="foss_notice_izzyondroid">IzzyOnDroid</string>
+    <string name="foss_notice_link_failed">Couldn't open it. Copy this address:</string>
+    <string name="foss_notice_repo_failed">Install F-Droid first, or add this address in it:</string>
+    <string name="foss_notice_understood">I understand</string>
+    <!-- Translators: %1$d is the number of seconds left before the button can be pressed. -->
+    <string name="foss_notice_understood_wait">I understand (%1$d)</string>
     <string name="deselect_track_by_artist">Deselect %1$s by %2$s</string>
     <string name="pause_track_by_artist">Pause %1$s by %2$s</string>
     <string name="settings_requires_enabled">Enable %1$s to change this setting</string>
