@@ -205,9 +205,11 @@ class App :
                         }
                     },
                     start = {
+                        // Runs before the first suspension so a cold MusicService bind finds the infrastructure ready.
                         initializeApp(appStart)
                         infrastructureReady = true
                         withContext(Dispatchers.IO) {
+                            playbackNetworkMonitor.start()
                             Snapshot.withMutableSnapshot { SongLikeState.initialize() }
                             AuthManager().restorePersistedSession()
                         }
@@ -296,7 +298,6 @@ class App :
         checkAndroidDatabaseVersion(this)
         LastFM.initialize(SharedBuildConfig.LASTFM_API_KEY, SharedBuildConfig.LASTFM_SECRET)
         LastFM.renderedPageLoader = LastFmGalleryBrowser::load
-        playbackNetworkMonitor.start()
         AppLocale.sync(this)
         legacyInstallMigration = LegacyInstallMigration(this)
         hadLegacyInstallationAtStartup = legacyInstallMigration.hasLegacyInstallation()
@@ -353,6 +354,8 @@ class App :
             BlockedContent.refreshAiSlopBlocklist()
         }
         get<CoroutineScope>().launch(Dispatchers.IO) {
+            // SoundProof waits for connectivity, so it needs the first network snapshot.
+            playbackNetworkMonitor.start()
             SoundProof.observe(cacheDir)
         }
 

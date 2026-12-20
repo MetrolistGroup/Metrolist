@@ -5,10 +5,10 @@ import android.net.ConnectivityManager
 import android.net.LinkProperties
 import android.net.Network
 import android.net.NetworkCapabilities
-import android.os.Build
 import android.os.DeadSystemException
-import android.os.Handler
-import android.os.Looper
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asExecutor
+import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.security.MessageDigest
 
@@ -17,21 +17,25 @@ class GlobalPlaybackNetworkMonitor(
 ) {
     private val connectivityManager =
         context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-    private val mainHandler = Handler(Looper.getMainLooper())
+
+    // Keep callbacks queued until registration and the initial snapshot have finished.
+    private val dispatcher = Dispatchers.IO.limitedParallelism(1)
+    private val executor = dispatcher.asExecutor()
     private val state = DefaultPlaybackNetworkState<Network>()
     private var started = false
     private var httpProxy: String? = null
     private val callback =
         object : ConnectivityManager.NetworkCallback() {
-            override fun onAvailable(network: Network) {
-                if (state.network != network) httpProxy = null
-                state.available(network)
-            }
+            override fun onAvailable(network: Network) =
+                enqueue {
+                    if (state.network != network) httpProxy = null
+                    state.available(network)
+                }
 
             override fun onCapabilitiesChanged(
                 network: Network,
                 capabilities: NetworkCapabilities,
-            ) {
+            ) = enqueue {
                 if (state.capabilities(
                         network,
                         capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET),
@@ -45,7 +49,7 @@ class GlobalPlaybackNetworkMonitor(
             override fun onLinkPropertiesChanged(
                 network: Network,
                 linkProperties: LinkProperties,
-            ) {
+            ) = enqueue {
                 if (state.network == network) {
                     httpProxy = linkProperties.httpProxy?.toString()
                     publish()
@@ -55,69 +59,43 @@ class GlobalPlaybackNetworkMonitor(
             override fun onBlockedStatusChanged(
                 network: Network,
                 blocked: Boolean,
-            ) {
+            ) = enqueue {
                 if (state.blocked(network, blocked)) publish()
             }
 
-            override fun onLost(network: Network) {
-                if (state.lost(network)) {
-                    httpProxy = null
-                    publish()
+            override fun onLost(network: Network) =
+                enqueue {
+                    if (state.lost(network)) {
+                        httpProxy = null
+                        publish()
+                    }
                 }
-            }
         }
 
-    // Before Android 8 there is no handler overload, so forward callbacks to the main thread ourselves.
-    private val registeredCallback =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            callback
-        } else {
-            object : ConnectivityManager.NetworkCallback() {
-                override fun onAvailable(network: Network) {
-                    mainHandler.post { callback.onAvailable(network) }
-                }
-
-                override fun onCapabilitiesChanged(
-                    network: Network,
-                    capabilities: NetworkCapabilities,
-                ) {
-                    mainHandler.post { callback.onCapabilitiesChanged(network, capabilities) }
-                }
-
-                override fun onLinkPropertiesChanged(
-                    network: Network,
-                    linkProperties: LinkProperties,
-                ) {
-                    mainHandler.post { callback.onLinkPropertiesChanged(network, linkProperties) }
-                }
-
-                override fun onLost(network: Network) {
-                    mainHandler.post { callback.onLost(network) }
-                }
-            }
-        }
-
-    fun start() {
-        if (started) return
-        withLiveSystem {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                connectivityManager.registerDefaultNetworkCallback(callback, mainHandler)
-            } else {
-                connectivityManager.registerDefaultNetworkCallback(registeredCallback)
-            }
-            started = true
-            refresh()
-        }
+    private fun enqueue(action: () -> Unit) {
+        executor.execute { if (started) action() }
     }
 
-    fun stop() {
-        if (!started) return
-        started = false
-        mainHandler.removeCallbacksAndMessages(null)
-        withLiveSystem { connectivityManager.unregisterNetworkCallback(registeredCallback) }
-    }
+    suspend fun start() =
+        withContext(dispatcher) {
+            if (started) return@withContext
+            withLiveSystem {
+                connectivityManager.registerDefaultNetworkCallback(callback)
+                started = true
+                refreshNow()
+            }
+        }
 
-    fun refresh() =
+    suspend fun stop() =
+        withContext(dispatcher) {
+            if (!started) return@withContext
+            started = false
+            withLiveSystem { connectivityManager.unregisterNetworkCallback(callback) }
+        }
+
+    fun refresh() = enqueue { refreshNow() }
+
+    private fun refreshNow() =
         withLiveSystem {
             // activeNetwork may be null while background access is blocked. Only onLost retires a known network.
             connectivityManager.activeNetwork?.let { network ->
