@@ -41,7 +41,7 @@ jobs:
           if [[ "$version" == *+* ]]; then
             display_version="$version"
           else
-            display_version="$version+fork.$short_sha"
+            display_version="$version+$short_sha"
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "display_version=$display_version" >> "$GITHUB_OUTPUT"
@@ -141,8 +141,6 @@ jobs:
           python3 scripts/collect_android_apks.py \
             androidApp/build/outputs/apk/standard/release dist "$DISPLAY_VERSION" release
           mv dist/Metrolist.apk dist/Metrofork.apk
-          # Existing installs only recognize the old asset name.
-          cp dist/Metrofork.apk dist/Metrolist.apk
           apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort | tail -n 1)"
           "$apksigner" verify --verbose dist/Metrofork.apk
           ls -la dist
@@ -157,15 +155,18 @@ jobs:
         run: |
           set -euo pipefail
           if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "v$VERSION" dist/Metrofork.apk dist/Metrolist.apk \
+            gh release upload "v$VERSION" dist/Metrofork.apk \
               --repo "$GITHUB_REPOSITORY" \
               --clobber
+            gh release delete-asset "v$VERSION" Metrolist.apk \
+              --repo "$GITHUB_REPOSITORY" \
+              --yes >/dev/null 2>&1 || true
             gh release edit "v$VERSION" \
               --repo "$GITHUB_REPOSITORY" \
               --title "Metrofork $DISPLAY_VERSION" \
               --notes "Metrofork Android $DISPLAY_VERSION built from $GITHUB_SHA."
           else
-            gh release create "v$VERSION" dist/Metrofork.apk dist/Metrolist.apk \
+            gh release create "v$VERSION" dist/Metrofork.apk \
               --repo "$GITHUB_REPOSITORY" \
               --title "Metrofork $DISPLAY_VERSION" \
               --notes "Metrofork Android $DISPLAY_VERSION built from $GITHUB_SHA."

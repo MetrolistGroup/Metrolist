@@ -70,7 +70,7 @@ jobs:
           if [[ "$version" == *+* ]]; then
             display_version="$version"
           else
-            display_version="$version+fork.$short_sha"
+            display_version="$version+$short_sha"
           fi
           python3 scripts/collect_android_apks.py \
             androidApp/build/outputs/apk/standard/debug dist "$display_version" debug

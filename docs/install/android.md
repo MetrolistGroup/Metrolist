@@ -2,7 +2,7 @@
 
 ## Requirements and download
 
-Use Android 7 or later, API 24. Download the APK from [Metrofork releases](https://github.com/a-chhiong/Metrofork/releases/latest). The release app ID is `com.achhiong.metrofork`; debug builds use `com.achhiong.metrofork.debug`. The shown version keeps the upstream version and appends `+fork.<short-sha>`, for example `14.2.0+fork.a0d7aaf`. The [fork release workflow](../../.github/workflows/fork-release.yml) publishes `Metrofork.apk` and keeps a `Metrolist.apk` copy for installations that recognize the old asset name.
+Use Android 7 or later, API 24. Download the APK from [Metrofork releases](https://github.com/a-chhiong/Metrofork/releases/latest). The release app ID is `com.achhiong.metrofork`; debug builds use `com.achhiong.metrofork.debug`. The shown version keeps the upstream version and appends `+<short-sha>`, for example `14.2.0+a0d7aaf`. The [fork release workflow](../../.github/workflows/fork-release.yml) publishes `Metrofork.apk`.
 
 Metrofork is an Android-focused fork of [Metrolist](https://github.com/MetrolistGroup/Metrolist). Use [upstream Metrolist releases](https://github.com/MetrolistGroup/Metrolist/releases) for original builds, or for desktop and iOS.
 
