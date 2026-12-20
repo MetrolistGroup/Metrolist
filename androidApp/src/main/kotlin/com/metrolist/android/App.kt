@@ -76,6 +76,7 @@ import com.metrolist.shared.discord.observeDiscordInitialization
 import com.metrolist.shared.equalizer.EqualizerProfiles
 import com.metrolist.shared.listentogether.network.isAllowedListenTogetherServerUrl
 import com.metrolist.shared.playlist.PendingPlaylistAdds
+import com.metrolist.shared.scrobble.ScrobbleSessions
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.ResumeOnOpenMode
 import com.metrolist.shared.settings.Settings
@@ -335,7 +336,11 @@ class App :
         hadLegacyInstallationAtStartup = withContext(Dispatchers.IO) { legacyInstallation }
         onboardingManager = OnboardingManager(this, hadLegacyInstallationAtStartup)
         applyTvContinuePlaybackDefault()
-        if (hadLegacyInstallationAtStartup) Settings.shared.migrateLegacyV13AccountSettings()
+        if (hadLegacyInstallationAtStartup) {
+            Settings.shared.migrateLegacyV13AccountSettings()
+            // A cold MusicService bind may already have loaded the accounts before the migration ran.
+            ScrobbleSessions.restorePersistedAccounts()
+        }
         setPlaybackServicesEnabled(onboardingManager.isComplete)
         if (onboardingManager.isComplete) SentryManager.initialize(this)
 
