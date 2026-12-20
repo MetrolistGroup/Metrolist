@@ -1019,10 +1019,6 @@
     <string name="material_you" translatable="false">Material You</string>
     <!-- Translators: Supporting text beneath the material you option in the settings. -->
     <string name="material_you_description">Use a generated Material color scheme</string>
-    <!-- Translators: Title of the appearance switch that toggles the refreshed artwork and thumbnail design. -->
-    <string name="ui_enhancements">UI enhancements</string>
-    <!-- Translators: Supporting text for the UI enhancements switch in appearance settings. -->
-    <string name="ui_enhancements_description">Rounder artwork, expressive artist shapes and playing indicators instead of play buttons</string>
     <!-- Translators: Option or section label for song artwork colors in the settings. -->
     <string name="song_artwork_colors">Colors from song artwork</string>
     <!-- Translators: Supporting text beneath the song artwork colors option in the settings. -->

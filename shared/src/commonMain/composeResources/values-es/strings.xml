@@ -1966,8 +1966,6 @@
     <string name="remove_custom_image">Eliminar imagen personalizada</string>
     <string name="playlist_cover_update_failed">No se pudo actualizar la portada de la lista</string>
     <string name="bottom_sheet_pane_title">Hoja inferior</string>
-    <string name="ui_enhancements">Mejoras de la interfaz</string>
-    <string name="ui_enhancements_description">Portadas más redondeadas, formas expresivas para artistas e indicadores de reproducción en lugar de botones de reproducción</string>
     <string name="lyrics_provider_lrcred_description">Base de datos de letras por línea o palabra, con marcas de tiempo o sincronización automática</string>
     <string name="foreign_import_title">Importar desde otra aplicación</string>
     <string name="foreign_import_desc">Importa me gusta, listas de reproducción e historial de escucha desde una copia de seguridad de InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic o Prism. La aplicación conserva tu biblioteca actual.</string>

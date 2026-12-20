@@ -75,7 +75,6 @@ import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.player.LocalPlayerArtworkHandoff
 import com.metrolist.shared.ui.player.PlayerArtworkHandoff
-import com.metrolist.shared.ui.theme.uiEnhanced
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -335,7 +334,7 @@ fun BottomSheet(
                                         0f
                                     } else {
                                         16.dp.toPx() *
-                                            uiEnhanced(1f, 1f - state.progress.coerceIn(0f, 1f))
+                                            (1f - state.progress.coerceIn(0f, 1f))
                                     },
                                 collapsedHeaderHeightPx = collapsedHeaderHeight.toPx(),
                             )
@@ -353,7 +352,7 @@ fun BottomSheet(
                         } else {
                             BottomSheetClipShape(
                                 progress,
-                                if (state.isSettledExpanded) 0f else 16.dp.toPx() * uiEnhanced(1f, 1f - progress),
+                                if (state.isSettledExpanded) 0f else 16.dp.toPx() * (1f - progress),
                                 collapsedHeaderHeight.toPx(),
                             ).createOutline(size, layoutDirection, this)
                         }

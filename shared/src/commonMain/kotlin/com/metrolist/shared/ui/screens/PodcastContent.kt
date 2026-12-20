@@ -105,7 +105,6 @@ import com.metrolist.shared.generated.resources.show_more
 import com.metrolist.shared.generated.resources.unable_to_load_podcast
 import com.metrolist.shared.model.EpisodeItem
 import com.metrolist.shared.model.PodcastPage
-import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
@@ -114,7 +113,6 @@ import com.metrolist.shared.ui.components.EpisodePlayedIndicator
 import com.metrolist.shared.ui.components.ExpandableSearchBar
 import com.metrolist.shared.ui.components.ExpandableText
 import com.metrolist.shared.ui.components.ModalBottomSheet
-import com.metrolist.shared.ui.components.SongThumbnailPlayingIndicator
 import com.metrolist.shared.ui.components.episodeProgressFraction
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.loadingShimmer
@@ -129,7 +127,6 @@ import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.theme.gridCellShape
-import com.metrolist.shared.ui.theme.uiEnhanced
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.desktopArrowScroll
 import com.metrolist.shared.ui.utils.segmentedGroupShape
@@ -512,7 +509,7 @@ private fun PodcastArtwork(
         url = page.podcast.thumbnail,
         contentDescription = null,
         contentScale = ContentScale.Crop,
-        modifier = modifier.clip(RoundedCornerShape(uiEnhanced(8.dp, 16.dp))),
+        modifier = modifier.clip(RoundedCornerShape(16.dp)),
     )
 }
 
@@ -587,11 +584,6 @@ private fun EpisodeRow(
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.size(64.dp).clip(gridCellShape()),
-                    )
-                    SongThumbnailPlayingIndicator(
-                        isActive = isActive && !Settings.shared.uiEnhancements,
-                        isPlaying = isPlaying,
-                        shape = gridCellShape(),
                     )
                 }
                 Text(

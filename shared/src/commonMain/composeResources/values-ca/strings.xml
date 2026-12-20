@@ -1938,8 +1938,6 @@
     <string name="remove_custom_image">Elimina la imatge personalitzada</string>
     <string name="playlist_cover_update_failed">No s’ha pogut actualitzar la portada de la llista</string>
     <string name="bottom_sheet_pane_title">Fulla inferior</string>
-    <string name="ui_enhancements">Millores de la interfície</string>
-    <string name="ui_enhancements_description">Portades més arrodonides, formes expressives per als artistes i indicadors de reproducció en lloc de botons de reproducció</string>
     <string name="lyrics_provider_lrcred_description">Base de dades de lletra per línia o paraula, amb marques de temps o sincronització automàtica</string>
     <string name="foreign_import_title">Importa des d’una altra aplicació</string>
     <string name="foreign_import_desc">Importa els m’agrada, les llistes de reproducció i l’historial d’escolta d’una còpia de seguretat d’InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic o Prism. Es conserva la teva biblioteca actual.</string>

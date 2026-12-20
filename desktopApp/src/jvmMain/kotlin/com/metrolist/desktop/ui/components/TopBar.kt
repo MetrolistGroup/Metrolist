@@ -195,7 +195,6 @@ import com.metrolist.shared.ui.components.playbackMarquee
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.navigationPopupSource
-import com.metrolist.shared.ui.theme.uiEnhanced
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.OsUtil
@@ -553,7 +552,7 @@ fun DesktopWindowScope.TopBarWithPlayer(
                                                         .songThumbSize(
                                                             currentTrack,
                                                             32.dp,
-                                                        ).clip(RoundedCornerShape(uiEnhanced(4.dp, 8.dp)))
+                                                        ).clip(RoundedCornerShape(8.dp))
                                                         .clickable(role = Role.Button, onClick = PlayerState::enterExpanded)
                                                         .semantics { contentDescription = expandLabel },
                                             ) {

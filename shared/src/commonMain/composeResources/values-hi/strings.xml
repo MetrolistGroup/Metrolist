@@ -1108,8 +1108,6 @@
     <string name="history_playlist_weekly">साप्ताहिक शीर्ष गाने</string>
     <string name="history_playlist_monthly">मासिक शीर्ष गाने</string>
     <string name="bottom_sheet_pane_title">नीचे की शीट</string>
-    <string name="ui_enhancements">UI में सुधार</string>
-    <string name="ui_enhancements_description">अधिक गोलाकार आर्टवर्क, भावपूर्ण आर्टिस्ट आकार और प्ले बटन की जगह प्ले इंडिकेटर</string>
     <string name="mysterious_fourth_tab">रहस्यमय चौथा टैब</string>
     <string name="lyrics_provider_lrcred_description">पंक्ति-स्तरीय और शब्द-दर-शब्द लिरिक्स का डेटाबेस, जो समय-लेबल और ऑटो-सिंक दोनों लिरिक्स प्रदान करता है</string>
     <string name="foreign_import_title">अन्य ऐप से आयात करें</string>
