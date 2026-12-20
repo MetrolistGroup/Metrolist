@@ -301,6 +301,7 @@ internal class CastProxyServer(
         var output: BufferedSink? = null
         var position = range.start
         var failures = 0
+        var refreshes = 0
         val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
         while (position <= range.endInclusive) {
             if (closed || !stream.active) return
@@ -319,7 +320,6 @@ internal class CastProxyServer(
             calls.add(call)
             stream.calls.add(call)
             var copied = 0L
-            var status: Int? = null
             try {
                 if (closed || !stream.active) {
                     call.cancel()
@@ -328,12 +328,14 @@ internal class CastProxyServer(
                 val response =
                     try {
                         call.execute()
-                    } catch (_: IOException) {
+                    } catch (error: IOException) {
                         if (closed || !stream.active) return
+                        // Exception messages can contain signed upstream URLs or the proxy token.
+                        val host = upstream.url.toHttpUrlOrNull()?.host ?: "unknown"
+                        Logger.w("CastProxy", "Upstream connection failed for $host (${error.javaClass.simpleName})")
                         null
                     }
                 response?.use { upstreamResponse ->
-                    status = upstreamResponse.code
                     val bodyLength = upstreamResponse.body.contentLength()
                     val available =
                         upstreamRangeLength(
@@ -394,44 +396,63 @@ internal class CastProxyServer(
                 failures = 0
                 continue
             }
+            // Googlevideo binds a signed URL to one edge server, and some edges hand out a hostname that does not
+            // resolve. A URL that delivered no byte cannot recover, so resolve a fresh one instead of retrying it.
+            // The budget is per receiver request, so a later reconnect can recover a fresh dead edge too.
+            if (refreshes < MAX_UPSTREAM_REFRESHES && refreshUpstream(stream, upstream.url)) {
+                refreshes++
+                failures = 0
+                continue
+            }
             failures++
             if (failures > MAX_UPSTREAM_RETRIES) break
-            if (status == 401 || status == 403 || status == 410) refreshUpstream(stream, upstream.url)
             if (retryDelayMillis > 0L) Thread.sleep(retryDelayMillis * failures)
         }
         val sink = output
-        when {
-            sink != null -> sink.flush()
-            position > range.endInclusive -> Unit
-            else -> writeError(socket, 502, "Bad Gateway")
+        if (sink != null) {
+            sink.flush()
+        } else if (position <= range.endInclusive) {
+            Logger.w("CastProxy", "No upstream byte after $refreshes refreshes; answering 502")
+            writeError(socket, 502, "Bad Gateway")
         }
     }
 
+    /** Points [stream] at a freshly resolved URL for the same rendition after [failedUrl] delivered no byte. */
     private fun refreshUpstream(
         stream: Stream,
         failedUrl: String,
-    ) {
+    ): Boolean =
         synchronized(stream) {
-            // Another worker already replaced the URL that failed.
-            if (stream.upstream?.url != failedUrl || stream.refreshCount >= MAX_UPSTREAM_REFRESHES) return
-            stream.refreshCount++
-            val refreshed =
-                try {
-                    refreshResource(stream.media)
-                } catch (error: Exception) {
-                    if (error is InterruptedException) throw error
-                    Logger.w("CastProxy", "Stream refresh failed (${error.javaClass.simpleName})")
-                    null
-                } ?: return
-            if (refreshed.contentLengthBytes != stream.contentLength || refreshed.isSabr) {
-                Logger.w("CastProxy", "Stream refresh returned a different rendition")
-                return
+            if (stream.upstream?.url != failedUrl) {
+                // Another worker already replaced the URL that failed.
+                true
+            } else {
+                stream.refreshCount++
+                val refreshed =
+                    try {
+                        refreshResource(stream.media)
+                    } catch (error: Exception) {
+                        if (error is InterruptedException) throw error
+                        Logger.w("CastProxy", "Stream refresh failed (${error.javaClass.simpleName})")
+                        null
+                    }
+                if (refreshed == null) {
+                    false
+                } else if (refreshed.contentLengthBytes != stream.contentLength || refreshed.isSabr) {
+                    Logger.w("CastProxy", "Stream refresh returned a different rendition")
+                    false
+                } else {
+                    val url = runCatching { validatedGoogleVideoUrl(refreshed.url) }.getOrNull()
+                    if (url == null) {
+                        false
+                    } else {
+                        stream.upstream = UpstreamEndpoint(url, refreshed.headers)
+                        Logger.d("CastProxy", "Stream URL refreshed after an unusable upstream (${stream.refreshCount})")
+                        true
+                    }
+                }
             }
-            val url = runCatching { validatedGoogleVideoUrl(refreshed.url) }.getOrNull() ?: return
-            stream.upstream = UpstreamEndpoint(url, refreshed.headers)
-            Logger.d("CastProxy", "Stream URL refreshed after an upstream rejection")
         }
-    }
 
     private fun logRejectedRange(
         status: Int,
@@ -536,7 +557,7 @@ private const val PROXY_WORKERS = 8
 private const val PROXY_BACKLOG = 16
 private const val ACCEPT_THREAD_JOIN_TIMEOUT_MS = 2_000L
 private const val MAX_UPSTREAM_RETRIES = 3
-private const val MAX_UPSTREAM_REFRESHES = 2
+private const val MAX_UPSTREAM_REFRESHES = 6
 
 private val castMediaHttpClient by lazy {
     sharedOkHttpClient

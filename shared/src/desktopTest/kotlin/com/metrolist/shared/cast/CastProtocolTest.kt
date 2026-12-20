@@ -1224,6 +1224,223 @@ class CastProtocolTest {
     }
 
     @Test
+    fun proxyRefreshesUpstreamUrlWhenConnectionFails() {
+        val bytes = "0123456789".toByteArray()
+        val address = InetAddress.getLoopbackAddress()
+        val deadUrl = "https://rr-dead---sn.example.googlevideo.com/videoplayback?sig=dead"
+        val liveUrl = "https://rr-live---sn.example.googlevideo.com/videoplayback?sig=live"
+        val resource =
+            PlaybackResource("id", deadUrl, emptyMap(), null, null, contentLengthBytes = bytes.size.toLong(), mimeType = "audio/mp4")
+        val media = CastMedia(SongItem("id", "Title", null, emptyList(), null), null, resource, 0L)
+        val requestedSignatures = mutableListOf<String?>()
+        val upstream =
+            OkHttpClient
+                .Builder()
+                .addInterceptor { chain ->
+                    val request = chain.request()
+                    val signature = request.url.queryParameter("sig")
+                    requestedSignatures += signature
+                    if (signature == "dead") {
+                        throw UnknownHostException("rr-dead---sn.example.googlevideo.com")
+                    }
+                    val (start, end) =
+                        request
+                            .header("Range")!!
+                            .removePrefix("bytes=")
+                            .split('-')
+                            .map(String::toInt)
+                    Response
+                        .Builder()
+                        .request(request)
+                        .protocol(Protocol.HTTP_1_1)
+                        .message("Upstream")
+                        .code(206)
+                        .header("Content-Range", "bytes $start-$end/${bytes.size}")
+                        .body(bytes.copyOfRange(start, end + 1).toResponseBody())
+                        .build()
+                }.build()
+        val proxy =
+            CastProxyServer(
+                address,
+                address,
+                media,
+                refreshResource = { resource.copy(url = liveUrl) },
+                retryDelayMillis = 0L,
+            )
+        CastProxyServer::class.java
+            .getDeclaredField("client")
+            .apply { isAccessible = true }
+            .set(proxy, upstream)
+        try {
+            val path = URI(proxy.mediaUrl()).rawPath
+            Socket(address, proxy.port).use { receiver ->
+                receiver.soTimeout = 5_000
+                receiver.getOutputStream().write(
+                    buildString {
+                        append("GET $path HTTP/1.1\r\nHost: localhost\r\n")
+                        append("Range: bytes=3-7\r\n\r\n")
+                    }.toByteArray(),
+                )
+                val response = receiver.getInputStream().bufferedReader().readText()
+                assertTrue(response.startsWith("HTTP/1.1 206"), response)
+                assertEquals("34567", response.substringAfter("\r\n\r\n"))
+            }
+            assertEquals(listOf<String?>("dead", "live"), requestedSignatures)
+        } finally {
+            proxy.close()
+        }
+    }
+
+    @Test
+    fun proxyResolvesAFreshUrlWhenUpstreamRejectsTheRange() {
+        val bytes = "0123456789".toByteArray()
+        val address = InetAddress.getLoopbackAddress()
+        val rejectedUrl = "https://rr-dead---sn.example.googlevideo.com/videoplayback?sig=dead"
+        val liveUrl = "https://rr-live---sn.example.googlevideo.com/videoplayback?sig=live"
+        val resource =
+            PlaybackResource("id", rejectedUrl, emptyMap(), null, null, contentLengthBytes = bytes.size.toLong(), mimeType = "audio/mp4")
+        val media = CastMedia(SongItem("id", "Title", null, emptyList(), null), null, resource, 0L)
+        val requestedSignatures = mutableListOf<String?>()
+        val upstream =
+            OkHttpClient
+                .Builder()
+                .addInterceptor { chain ->
+                    val request = chain.request()
+                    val signature = request.url.queryParameter("sig")
+                    requestedSignatures += signature
+                    if (signature == "dead") {
+                        // 416 with no usable range: previously only 401, 403 and 410 replaced the URL.
+                        Response
+                            .Builder()
+                            .request(request)
+                            .protocol(Protocol.HTTP_1_1)
+                            .message("Range Not Satisfiable")
+                            .code(416)
+                            .header("Content-Range", "bytes */${bytes.size}")
+                            .body(ByteArray(0).toResponseBody())
+                            .build()
+                    } else {
+                        val (start, end) =
+                            request
+                                .header("Range")!!
+                                .removePrefix("bytes=")
+                                .split('-')
+                                .map(String::toInt)
+                        Response
+                            .Builder()
+                            .request(request)
+                            .protocol(Protocol.HTTP_1_1)
+                            .message("Upstream")
+                            .code(206)
+                            .header("Content-Range", "bytes $start-$end/${bytes.size}")
+                            .body(bytes.copyOfRange(start, end + 1).toResponseBody())
+                            .build()
+                    }
+                }.build()
+        val proxy =
+            CastProxyServer(
+                address,
+                address,
+                media,
+                refreshResource = { resource.copy(url = liveUrl) },
+                retryDelayMillis = 0L,
+            )
+        CastProxyServer::class.java
+            .getDeclaredField("client")
+            .apply { isAccessible = true }
+            .set(proxy, upstream)
+        try {
+            val path = URI(proxy.mediaUrl()).rawPath
+            Socket(address, proxy.port).use { receiver ->
+                receiver.soTimeout = 5_000
+                receiver.getOutputStream().write(
+                    buildString {
+                        append("GET $path HTTP/1.1\r\nHost: localhost\r\n")
+                        append("Range: bytes=2-6\r\n\r\n")
+                    }.toByteArray(),
+                )
+                val response = receiver.getInputStream().bufferedReader().readText()
+                assertTrue(response.startsWith("HTTP/1.1 206"), response)
+                assertEquals("23456", response.substringAfter("\r\n\r\n"))
+            }
+            assertEquals(listOf<String?>("dead", "live"), requestedSignatures)
+        } finally {
+            proxy.close()
+        }
+    }
+
+    @Test
+    fun proxyKeepsResolvingFreshUrlsWhileEachRedrawIsDead() {
+        val bytes = "0123456789".toByteArray()
+        val address = InetAddress.getLoopbackAddress()
+        val deadUrl = "https://rr-dead---sn.example.googlevideo.com/videoplayback?sig=dead"
+        val secondDeadUrl = "https://rr-dead2---sn.example.googlevideo.com/videoplayback?sig=dead2"
+        val liveUrl = "https://rr-live---sn.example.googlevideo.com/videoplayback?sig=live"
+        val resource =
+            PlaybackResource("id", deadUrl, emptyMap(), null, null, contentLengthBytes = bytes.size.toLong(), mimeType = "audio/mp4")
+        val media = CastMedia(SongItem("id", "Title", null, emptyList(), null), null, resource, 0L)
+        val redrawn = ArrayDeque(listOf(secondDeadUrl, liveUrl))
+        val requestedSignatures = mutableListOf<String?>()
+        val upstream =
+            OkHttpClient
+                .Builder()
+                .addInterceptor { chain ->
+                    val request = chain.request()
+                    val signature = request.url.queryParameter("sig")
+                    requestedSignatures += signature
+                    if (signature == "live") {
+                        val (start, end) =
+                            request
+                                .header("Range")!!
+                                .removePrefix("bytes=")
+                                .split('-')
+                                .map(String::toInt)
+                        Response
+                            .Builder()
+                            .request(request)
+                            .protocol(Protocol.HTTP_1_1)
+                            .message("Upstream")
+                            .code(206)
+                            .header("Content-Range", "bytes $start-$end/${bytes.size}")
+                            .body(bytes.copyOfRange(start, end + 1).toResponseBody())
+                            .build()
+                    } else {
+                        throw UnknownHostException(request.url.host)
+                    }
+                }.build()
+        val proxy =
+            CastProxyServer(
+                address,
+                address,
+                media,
+                refreshResource = { resource.copy(url = redrawn.removeFirst()) },
+                retryDelayMillis = 0L,
+            )
+        CastProxyServer::class.java
+            .getDeclaredField("client")
+            .apply { isAccessible = true }
+            .set(proxy, upstream)
+        try {
+            val path = URI(proxy.mediaUrl()).rawPath
+            Socket(address, proxy.port).use { receiver ->
+                receiver.soTimeout = 5_000
+                receiver.getOutputStream().write(
+                    buildString {
+                        append("GET $path HTTP/1.1\r\nHost: localhost\r\n")
+                        append("Range: bytes=0-9\r\n\r\n")
+                    }.toByteArray(),
+                )
+                val response = receiver.getInputStream().bufferedReader().readText()
+                assertTrue(response.startsWith("HTTP/1.1 206"), response)
+                assertEquals("0123456789", response.substringAfter("\r\n\r\n"))
+            }
+            assertEquals(listOf<String?>("dead", "dead2", "live"), requestedSignatures)
+        } finally {
+            proxy.close()
+        }
+    }
+
+    @Test
     fun proxyServesStoredFilesByRangeAndDeletesTemporaryFilesOnReplacement() {
         val directory = Files.createTempDirectory("cast-proxy-test").toFile()
         val address = InetAddress.getLoopbackAddress()
