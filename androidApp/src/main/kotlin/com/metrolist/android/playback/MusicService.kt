@@ -205,6 +205,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.guava.future
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -546,11 +547,12 @@ class MusicService :
 
     private var pendingRadioJob: Job? = null
 
-    private lateinit var audioManager: AudioManager
     private val connectedAudioOutputs = mutableSetOf<Int>()
-    private val audioDeviceCallback =
+
+    private fun audioDeviceCallback(observer: Job) =
         object : AudioDeviceCallback() {
             override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>) {
+                if (!observer.isActive) return
                 val newOutputs =
                     addedDevices.filter { it.isSink && connectedAudioOutputs.add(it.id) }.filter { device ->
                         device.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP ||
@@ -574,6 +576,7 @@ class MusicService :
             }
 
             override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>) {
+                if (!observer.isActive) return
                 removedDevices.forEach { connectedAudioOutputs.remove(it.id) }
                 if (pendingBluetoothResume?.outputs?.none { it in connectedAudioOutputs } == true) pendingBluetoothResume = null
             }
@@ -631,15 +634,6 @@ class MusicService :
     }
 
     private val pauseOnMute = PauseOnMuteController()
-    private val volumeMuteObserver =
-        object : ContentObserver(Handler(Looper.getMainLooper())) {
-            override fun onChange(
-                selfChange: Boolean,
-                uri: Uri?,
-            ) {
-                handleDeviceVolumeChanged()
-            }
-        }
 
     inner class MusicBinder : Binder() {
         fun getService(): MusicService = this@MusicService
@@ -849,7 +843,6 @@ class MusicService :
         ScrobbleSessions
             .restorePersistedAccounts()
 
-        registerVolumeMuteObserver()
         observeAndroidAutoConnection()
         setupMediaSession()
         observePlaybackEvents()
@@ -872,9 +865,6 @@ class MusicService :
         running.value = true
         observeServiceLifetime()
         observeListenTogetherForegroundDemand()
-        // Registration reports existing devices too; only a later connection should resume playback.
-        audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS).mapTo(connectedAudioOutputs) { it.id }
-        audioManager.registerAudioDeviceCallback(audioDeviceCallback, mainHandler)
         Timber.tag(TAG).d("MusicService created backend=Media3")
     }
 
@@ -1045,25 +1035,53 @@ class MusicService :
         pauseOnMute.cancelResume()
     }
 
-    private fun registerVolumeMuteObserver() {
-        audioManager = getSystemService(AudioManager::class.java)
-        contentResolver.registerContentObserver(
-            AndroidSettings.System.CONTENT_URI,
-            true,
-            volumeMuteObserver,
-        )
-        handleDeviceVolumeChanged()
-    }
+    private suspend fun observeBluetoothOutputs(): Unit =
+        withContext(Dispatchers.IO) {
+            val audioManager = getSystemService(AudioManager::class.java)
+            // Registration reports existing devices too. Only a later connection should resume playback.
+            val outputs = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+            withContext(Dispatchers.Main) {
+                outputs.mapTo(connectedAudioOutputs) { it.id }
+            }
+            val callback = audioDeviceCallback(coroutineContext.job)
+            audioManager.registerAudioDeviceCallback(callback, mainHandler)
+            try {
+                awaitCancellation()
+            } finally {
+                audioManager.unregisterAudioDeviceCallback(callback)
+            }
+        }
 
-    private fun handleDeviceVolumeChanged() {
+    private suspend fun observeDeviceMute() =
+        withContext(Dispatchers.IO) {
+            val audioManager = getSystemService(AudioManager::class.java)
+            val changes = Channel<Unit>(Channel.CONFLATED)
+            val observer =
+                object : ContentObserver(null) {
+                    override fun onChange(selfChange: Boolean) {
+                        changes.trySend(Unit)
+                    }
+                }
+            contentResolver.registerContentObserver(AndroidSettings.System.CONTENT_URI, true, observer)
+            try {
+                changes.trySend(Unit)
+                for (change in changes) {
+                    val muted =
+                        audioManager.getStreamVolume(AudioManager.STREAM_MUSIC) == 0 ||
+                            audioManager.isStreamMute(AudioManager.STREAM_MUSIC)
+                    withContext(Dispatchers.Main) { handleDeviceVolumeChanged(muted) }
+                }
+            } finally {
+                contentResolver.unregisterContentObserver(observer)
+            }
+        }
+
+    private fun handleDeviceVolumeChanged(muted: Boolean) {
         fun ownsLocalPlayback() =
             !castManager.state.value.isConnected &&
                 !AndroidDeviceConnect.manager.remote.isFollowing &&
                 !AndroidListenTogetherManager.isGuestPlaybackLocked
 
-        val muted =
-            audioManager.getStreamVolume(AudioManager.STREAM_MUSIC) == 0 ||
-                audioManager.isStreamMute(AudioManager.STREAM_MUSIC)
         pauseOnMute.onVolumeChanged(
             muted = muted,
             enabled = Settings.shared.pauseOnMute,
@@ -1496,9 +1514,16 @@ class MusicService :
 
     private fun observeSettingsChanges() {
         serviceScope.launch {
-            snapshotFlow { Settings.shared.pauseOnMute }.collect {
+            snapshotFlow { Settings.shared.resumeOnBluetoothConnect }.collectLatest { enabled ->
+                connectedAudioOutputs.clear()
+                pendingBluetoothResume = null
+                if (enabled) observeBluetoothOutputs()
+            }
+        }
+        serviceScope.launch {
+            snapshotFlow { Settings.shared.pauseOnMute }.collectLatest { enabled ->
                 pauseOnMute.reset()
-                handleDeviceVolumeChanged()
+                if (enabled) observeDeviceMute()
             }
         }
         serviceScope.launch {
@@ -3832,7 +3857,6 @@ class MusicService :
             return
         }
         try {
-            if (::audioManager.isInitialized) audioManager.unregisterAudioDeviceCallback(audioDeviceCallback)
             playbackBenchmark.cancel()
             releasePlaybackState()
         } finally {
@@ -3864,7 +3888,6 @@ class MusicService :
         AndroidDeviceConnect.manager.remote.detach(syncPlayback.port)
         castManager.closeImmediately()
         serviceScope.cancel()
-        contentResolver.unregisterContentObserver(volumeMuteObserver)
     }
 
     private data class PlaybackFetchResult(
