@@ -96,7 +96,10 @@ internal class IosDlnaSession(
             lastPlayingTrackUri = null
             stopRequested = false
             // The receiver may switch tracks even if the SetAVTransportURI reply never arrives.
-            synchronized(seekLock) { mediaDurationMs = 0L }
+            synchronized(seekLock) {
+                mediaDurationMs = 0L
+                _state.value = _state.value.copy(durationMs = 0L)
+            }
             var setUriFailure: Exception? = null
             for (didl in dlnaMetadataCandidates(mediaUrl, media)) {
                 try {
@@ -466,9 +469,8 @@ internal class IosDlnaSession(
                             reportedPositionMs ?: current.positionMs
                         }
                     }
-                val previousDurationMs = if (current.mediaGeneration == pollGeneration) current.durationMs else 0L
                 val durationMs =
-                    dlnaTrackDurationMs(mediaDurationMs, previousDurationMs, position.text("TrackDuration"), descriptor.isSamsung)
+                    dlnaTrackDurationMs(mediaDurationMs, current.durationMs, position.text("TrackDuration"), descriptor.isSamsung)
                 val trackUri = position.text("TrackURI")
                 val transportOk = transportStatus.equals("OK", ignoreCase = true)
                 val isPlaying = transportState == "PLAYING" || transportState == "TRANSITIONING"

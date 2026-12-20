@@ -1192,10 +1192,15 @@ class MusicService :
                 }
                 val previousCastState = castManager.state.value.takeIf { it.isConnected }
                 val queue = player.queueState.value
-                val currentCast = previousCastState?.forQueueEntry(queue)?.takeUnless { player.queueRequestPending.value }
+                val entry = queue.entries.getOrNull(queue.currentIndex)
+                // Removing a duplicate can change the queue key without starting a new playback request.
+                val currentCast =
+                    previousCastState?.takeIf {
+                        entry != null && !player.queueRequestPending.value &&
+                            (it.forQueueEntry(queue) != null || it.queueEntry?.song === entry.song)
+                    }
                 val position = currentCast?.positionMs ?: player.getRealtimePositionMs()
                 val playing = previousCastState?.isPlaying ?: player.isPlaying.value
-                val duration = currentCast?.durationMs?.takeIf { it > 0L } ?: player.duration.value
                 val volume = previousCastState?.volume ?: player.volume.value
                 if (previousCastState == null && playing) player.pause()
                 previousCastState?.let { castDisconnectSuppression.beginReplacement() }
@@ -1209,8 +1214,8 @@ class MusicService :
                                     song,
                                     song.previewThumbnailUrl,
                                     resource,
-                                    duration,
-                                    queue.entries.getOrNull(queue.currentIndex),
+                                    player.duration.value,
+                                    entry,
                                 ),
                             positionMs = position,
                             autoplay = playing,
