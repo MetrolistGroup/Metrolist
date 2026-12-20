@@ -191,9 +191,9 @@ java {
 }
 
 val sentryAuthToken = providers.environmentVariable("SENTRY_AUTH_TOKEN").filter(String::isNotBlank)
-val appVersion = providers.gradleProperty("appVersion").get()
+val appVersion = rootProject.extra["metroforkVersionName"] as String
 // Match isCrashReportingAvailable. Nightlies never initialize Sentry.
-val includeCrashReporting = '+' !in appVersion
+val includeCrashReporting = !Regex("""^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?\+[0-9a-fA-F]{7,}$""").matches(appVersion)
 val bundledLanguageParser =
     DocumentBuilderFactory
         .newInstance()

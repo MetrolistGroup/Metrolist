@@ -1,18 +1,18 @@
 name: Report a bug
-description: Report a problem with Metrolist
+description: Report a problem with Metrofork
 labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
-        Writing this with an LLM? Check [rejected features](https://github.com/MetrolistGroup/Metrolist/blob/main/AGENTS.md#rejected-features) and existing issues first, apply [unslop](https://github.com/MetrolistGroup/Metrolist/blob/main/skills/unslop/SKILL.md) to the text and keep it short.
+        Writing this with an LLM? Check [rejected features](https://github.com/a-chhiong/Metrofork/blob/main/AGENTS.md#rejected-features) and existing issues first, apply [unslop](https://github.com/a-chhiong/Metrofork/blob/main/skills/unslop/SKILL.md) to the text and keep it short.
   - type: checkboxes
     id: checklist
     attributes:
       label: Checklist
       description: Issues that skip these checks or duplicate an existing issue are closed without a response.
       options:
-        - label: I can reproduce this on the [latest release](https://github.com/MetrolistGroup/Metrolist/releases).
+        - label: I can reproduce this on the [latest release](https://github.com/a-chhiong/Metrofork/releases).
           required: true
         - label: I searched open and closed issues and found no duplicate.
           required: true
@@ -40,8 +40,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: Metrolist app version
-      description: Enter the full version shown in Metrolist under Settings > About.
+      label: Metrofork app version
+      description: Enter the full version shown in Metrofork under Settings > About.
       placeholder: "14.1.0"
     validations:
       required: true

@@ -76,7 +76,7 @@ class AutomaticBackupWorker(
     companion object {
         private val backupMutex = Mutex()
         private const val BACKUP_DIRECTORY = "automatic-backups"
-        private const val BACKUP_FILENAME_PREFIX = "metrolist-backup"
+        private const val BACKUP_FILENAME_PREFIX = "metrofork-backup"
         private const val MAX_RETAINED_BACKUPS = 10
         private const val WORK_NAME = "automatic-backup"
         private const val PRUNE_WORK_NAME = "automatic-backup-prune"

@@ -112,7 +112,7 @@ object DesktopAutomaticBackupScheduler {
                 .forEach { check(it.delete()) { "Could not remove expired automatic backup" } }
         }
 
-    private const val BACKUP_FILENAME_PREFIX = "metrolist-backup"
+    private const val BACKUP_FILENAME_PREFIX = "metrofork-backup"
     private const val FAILURE_RETRY_MILLIS = 5 * 60 * 1_000L
     private const val MAX_RETAINED_BACKUPS = 10
 }

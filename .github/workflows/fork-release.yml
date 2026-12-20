@@ -37,8 +37,15 @@ jobs:
         run: |
           set -euo pipefail
           version="$(sed -n 's/^appVersion=//p' gradle.properties)"
+          short_sha="$(git rev-parse --short=7 HEAD)"
+          if [[ "$version" == *+* ]]; then
+            display_version="$version"
+          else
+            display_version="$version+fork.$short_sha"
+          fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "Using version $version"
+          echo "display_version=$display_version" >> "$GITHUB_OUTPUT"
+          echo "Using version $display_version"
 
       - name: Check existing release
         id: check
@@ -146,15 +153,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
+          DISPLAY_VERSION: ${{ steps.version.outputs.display_version }}
         run: |
           set -euo pipefail
           if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "v$VERSION" dist/Metrofork.apk dist/Metrolist.apk \
               --repo "$GITHUB_REPOSITORY" \
               --clobber
+            gh release edit "v$VERSION" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "Metrofork $DISPLAY_VERSION" \
+              --notes "Metrofork Android $DISPLAY_VERSION built from $GITHUB_SHA."
           else
             gh release create "v$VERSION" dist/Metrofork.apk dist/Metrolist.apk \
               --repo "$GITHUB_REPOSITORY" \
-              --title "Metrofork $VERSION" \
-              --notes "Metrofork Android $VERSION built from $GITHUB_SHA."
+              --title "Metrofork $DISPLAY_VERSION" \
+              --notes "Metrofork Android $DISPLAY_VERSION built from $GITHUB_SHA."
           fi

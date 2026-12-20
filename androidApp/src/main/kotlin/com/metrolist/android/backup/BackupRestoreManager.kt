@@ -200,7 +200,7 @@ class BackupRestoreManager(
                 Settings.shared.flush()
                 database.useReaderConnection { }
                 val databasePath = context.getDatabasePath(BACKUP_DATABASE_ENTRY).path
-                val staging = File(context.cacheDir, "metrolist-backup-${UUID.randomUUID()}")
+                val staging = File(context.cacheDir, "metrofork-backup-${UUID.randomUUID()}")
                 check(staging.mkdir()) { "Could not create backup directory" }
                 try {
                     val snapshot = File(staging, BACKUP_DATABASE_ENTRY)
@@ -340,7 +340,7 @@ class BackupRestoreManager(
                     } ?: error("Could not open backup")
 
                     if (!foundDb && !foundSettings && !foundLegacySettings && aliasJson == null) {
-                        error("Backup does not contain Metrolist data")
+                        error("Backup does not contain Metrofork data")
                     }
                     check(!stagedWal.exists() || foundDb) { "Backup WAL has no database" }
                     manifest?.requireSupportedFormat()

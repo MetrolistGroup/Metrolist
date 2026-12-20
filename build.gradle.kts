@@ -23,6 +23,31 @@ require(Runtime.version().feature() == 25 && Runtime.version() >= minimumJavaVer
     "Java $minimumJavaVersion or a newer Java 25 update is required to fix CVE-2026-114938. Update the Gradle JVM."
 }
 
+fun forkVersionName(): String {
+    val appVersion = providers.gradleProperty("appVersion").get()
+    if ('+' in appVersion) return appVersion
+    val gitHash =
+        runCatching {
+            providers
+                .exec {
+                    commandLine("git", "rev-parse", "--short=7", "HEAD")
+                    isIgnoreExitValue = true
+                }.standardOutput.asText.get().trim().lowercase()
+        }.getOrNull()
+    val sourceHash =
+        providers
+            .gradleProperty("metrolist.sourceRevision")
+            .orElse(providers.environmentVariable("GITHUB_SHA"))
+            .orNull
+            ?.trim()
+            ?.take(7)
+            ?.lowercase()
+    val commitHash = listOf(gitHash, sourceHash).firstOrNull { it?.matches(Regex("[0-9a-f]{7,40}")) == true }
+    return if (commitHash == null) appVersion else "$appVersion+fork.$commitHash"
+}
+
+extra["metroforkVersionName"] = forkVersionName()
+
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
