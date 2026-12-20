@@ -7,7 +7,7 @@
 - Strömning till Google Cast, F-Cast, SONOS-högtalare och via DLNA
 - Importera säkerhetskopior/spellistor från 30+ andra klienter och 6 olika tjänster
 - Musikigenkänning via Shazam
-- Snabb leverantör av skräddarsydda sångtexter, översättningar och romanisering
+- Snabb leverantör av skräddarsydda låttexter, översättningar och romanisering
 - Översättningar på över 15 språk
 - Stöd för videouppspelning
 - Omfattande alternativ för innehållsfiltrering
