@@ -66,8 +66,14 @@ jobs:
         run: |
           set -euo pipefail
           version="$(sed -n 's/^appVersion=//p' gradle.properties)"
+          short_sha="$(git rev-parse --short=7 HEAD)"
+          if [[ "$version" == *+* ]]; then
+            display_version="$version"
+          else
+            display_version="$version+fork.$short_sha"
+          fi
           python3 scripts/collect_android_apks.py \
-            androidApp/build/outputs/apk/standard/debug dist "$version" debug
+            androidApp/build/outputs/apk/standard/debug dist "$display_version" debug
 
       - name: Upload APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
