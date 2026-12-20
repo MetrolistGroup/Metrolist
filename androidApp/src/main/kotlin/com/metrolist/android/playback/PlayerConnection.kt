@@ -1511,6 +1511,7 @@ class PlayerConnection(
                     index = index,
                     toIndex = targetIndex,
                     promoteSuggestion = updatedSong != null,
+                    startPlaying = if (backward) localSongChangeStartsPlayback() else null,
                 ),
                 expectedQueue = expectedQueue,
                 requireActiveSession = backward,

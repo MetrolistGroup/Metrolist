@@ -166,11 +166,11 @@ class DeviceConnectRemote(
         requireActiveSession: Boolean = false,
     ): Boolean {
         val expectedSession = state.value.sessionId
-        if (requireActiveSession && expectedSession == null) return false
         if (expectedSessionId != null && expectedSessionId != expectedSession) return true
         if (expectedSession == null && !startingDefaultPlayback &&
             (
-                command.action !in setOf(DcPlaybackAction.PLAY, DcPlaybackAction.SELECT, DcPlaybackAction.REPLACE_QUEUE) ||
+                requireActiveSession ||
+                    command.action !in setOf(DcPlaybackAction.PLAY, DcPlaybackAction.SELECT, DcPlaybackAction.REPLACE_QUEUE) ||
                     availableDefaultDevice() == null ||
                     command.songs.any { it.isLocal || it.id.startsWith("local_") } ||
                     (
@@ -196,12 +196,14 @@ class DeviceConnectRemote(
                 command
             }
         val defaultPlaybackGeneration = defaultPlaybackGeneration
-        if (expectedSession == null) startingDefaultPlayback = true
+        if (expectedSession == null && !requireActiveSession) startingDefaultPlayback = true
         val accepted =
             enqueue {
                 if (defaultPlaybackGeneration != this@DeviceConnectRemote.defaultPlaybackGeneration) return@enqueue
                 if (expectedSession != null && expectedSession != state.value.sessionId) return@enqueue
                 if (!isActive) {
+                    // A swipe can follow a queued handoff but must never start or retry one.
+                    if (requireActiveSession) return@enqueue
                     try {
                         startDefaultPlayback(command, expectedQueue)
                     } finally {
@@ -241,7 +243,7 @@ class DeviceConnectRemote(
                     handleCommand(localDeviceId(), checkedCommand, commandRevision)
                 }
             }
-        if (!accepted) startingDefaultPlayback = false
+        if (!accepted && !requireActiveSession) startingDefaultPlayback = false
         return true
     }
 
