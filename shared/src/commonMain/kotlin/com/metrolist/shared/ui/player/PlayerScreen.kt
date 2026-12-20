@@ -1761,7 +1761,14 @@ fun PlayerScreen(
 
                     if (isPlayerContentVisible && !isFullscreen) {
                         Box(Modifier.fillMaxSize().graphicsLayer { alpha = if (queueCoversPlayer && isTv) 0f else 1f }) {
-                            if (playerBackground == PlayerBackgroundStyle.BLURRED_ARTWORK && currentSong?.displayThumbnail != null) {
+                            if (
+                                landscapeLyricsExpanded && !isTv && landscapeWaterRevealProgress >= 0.999f &&
+                                currentSong?.displayThumbnail != null
+                            ) {
+                                // The fully revealed lyrics overlay draws its own artwork backdrop, so the covered one stops animating.
+                            } else if (
+                                playerBackground == PlayerBackgroundStyle.BLURRED_ARTWORK && currentSong?.displayThumbnail != null
+                            ) {
                                 PlayerBackgroundArtwork(currentSong.displayThumbnail!!, artworkCrossfade) { backgroundUrl ->
                                     PlayerBlurredArtworkBackground(
                                         thumbnailUrl = backgroundUrl,

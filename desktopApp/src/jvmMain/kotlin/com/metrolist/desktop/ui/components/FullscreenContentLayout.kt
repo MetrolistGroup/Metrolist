@@ -425,6 +425,7 @@ private fun WidePlayerLayout(
 
                         1 -> {
                             LandscapeLyricsFullscreenShell(
+                                contentColor = textColor,
                                 songKey = currentTrack?.id,
                                 title = currentTrack?.title,
                                 trackId = currentTrack?.id,
