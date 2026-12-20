@@ -23,7 +23,7 @@ import platform.Foundation.NSUserDomainMask
 import platform.Foundation.timeIntervalSince1970
 
 private const val AUTOMATIC_BACKUP_SETTINGS_CHANGED = "com.metrolist.automaticBackupSettingsChanged"
-private const val BACKUP_FILENAME_PREFIX = "metrolist-backup"
+private const val BACKUP_FILENAME_PREFIX = "metrofork-backup"
 private const val MAX_RETAINED_BACKUPS = 10
 private var activeAutomaticBackup: Job? = null
 

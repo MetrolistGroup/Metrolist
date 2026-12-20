@@ -109,7 +109,7 @@ configurations.matching { it.name.startsWith("jvm") }.configureEach {
 }
 
 group = "com.metrolist"
-val appVersion = providers.gradleProperty("appVersion").get()
+val appVersion = rootProject.extra["metroforkVersionName"] as String
 version = appVersion
 
 val desktopMemoryJvmArgs =
