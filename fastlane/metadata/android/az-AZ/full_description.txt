@@ -10,7 +10,7 @@
 - Fast custom lyrics provider, lyrics translations and romanization
 - Translations in over 15 languages
 - Video playback support
-- Extensive content filtering options
+- Geniş məzmun filtrləmə seçənəkləri
 - Canvas from Apple Music, Spotify, and YouTube Music
 - Multiple player, thumbnail, miniplayer, and background types to choose from
 - ... and much more!
