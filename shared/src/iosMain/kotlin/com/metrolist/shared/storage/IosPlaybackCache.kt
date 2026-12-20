@@ -124,21 +124,23 @@ internal class IosPlaybackCache(
             it.retainOwner()
             return it
         }
-        val budget =
+        val fileLimit =
             when {
                 remuxOpus -> IOS_OPUS_MAX_INPUT_BYTES
                 publish -> cacheBudget
                 else -> MAX_CAPTURE_BYTES
             }
         val captureDirectory = runCatching { initializedDirectory }.getOrNull() ?: return null
-        if (knownLength != null && knownLength !in MINIMUM_AUDIO_BYTES..budget) return null
+        if (knownLength != null && knownLength !in MINIMUM_AUDIO_BYTES..fileLimit) return null
         var reservation: Long
         while (true) {
             val pending = captures.sumOf { it.pendingBytes }
             val available = availableSpace(captureDirectory) - DISK_RESERVE_BYTES - pending
-            reservation = knownLength ?: minOf(budget - captures.sumOf { it.reservation }, available)
-            if (captures.size < 4 && reservation in MINIMUM_AUDIO_BYTES..budget &&
-                captures.sumOf { it.reservation } <= budget - reservation && available >= reservation
+            // The per-file limit must not cap other captures, or one long track would lock out the next song.
+            val reserved = captures.sumOf { it.reservation }
+            reservation = knownLength ?: minOf(fileLimit, MAX_CAPTURE_BYTES - reserved, available)
+            if (captures.size < 4 && reservation in MINIMUM_AUDIO_BYTES..fileLimit &&
+                reserved <= MAX_CAPTURE_BYTES - reservation && available >= reservation
             ) {
                 break
             }
