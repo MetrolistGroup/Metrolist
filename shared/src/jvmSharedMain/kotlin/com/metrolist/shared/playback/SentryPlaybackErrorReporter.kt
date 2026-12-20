@@ -20,13 +20,34 @@ import io.sentry.logger.SentryLogParameters
 import io.sentry.protocol.SentryId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import java.util.ArrayDeque
 import java.util.Collections
 import java.util.IdentityHashMap
 
 object SentryPlaybackErrorReporter {
-    private val reportScope = CoroutineScope(Dispatchers.Default.limitedParallelism(1))
+    private class PendingReport(
+        val error: Throwable,
+        val context: PlaybackErrorContext,
+        val tags: Map<String, String>,
+        val extras: Map<String, String>,
+        val snapshot: List<Lazy<PlaybackEvent>>,
+    )
+
+    // Bounded so a burst of failures cannot keep old event snapshots alive behind a slow report.
+    private val pendingReports = Channel<PendingReport>(PENDING_REPORTS, BufferOverflow.DROP_OLDEST)
+
+    init {
+        CoroutineScope(Dispatchers.Default).launch {
+            for (report in pendingReports) {
+                with(report) { captureFailure(error, context, tags, extras, snapshot.map { it.value }) }
+            }
+        }
+    }
+
+    private const val PENDING_REPORTS = 8
     private const val PLAYBACK_LOG_EVENTS = 200
     private const val PLAYBACK_LOG_CHARS = 64 * 1024
     private val resourceExtraKeys =
@@ -91,10 +112,7 @@ object SentryPlaybackErrorReporter {
         extras: Map<String, String> = emptyMap(),
     ) {
         if (!error.shouldReportPlaybackFailure(context)) return
-        val snapshot = PlaybackEventLog.events.snapshot()
-        reportScope.launch {
-            captureFailure(error, context, tags, extras, snapshot.map { it.value })
-        }
+        pendingReports.trySend(PendingReport(error, context, tags, extras, PlaybackEventLog.events.snapshot()))
     }
 
     private fun captureFailure(
