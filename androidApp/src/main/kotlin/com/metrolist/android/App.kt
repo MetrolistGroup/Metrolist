@@ -212,9 +212,7 @@ class App :
                         }
                     },
                     start = {
-                        // Runs before the first suspension so a cold MusicService bind finds the infrastructure ready.
                         initializeApp(appStart)
-                        infrastructureReady = true
                         withContext(Dispatchers.IO) {
                             playbackNetworkMonitor.start()
                             // Open Room under startup recovery before background observers race to configure the journal.
@@ -309,21 +307,18 @@ class App :
         get<CoroutineScope>().launch { refreshInstalledWidgetsTheme() }
     }
 
-    private fun initializeApp(appStart: Long) {
-        checkAndroidDatabaseVersion(this)
+    private suspend fun initializeApp(appStart: Long) {
+        // Startup and Room's first connection must see the same recovered database.
+        val legacyInstallation by lazy {
+            legacyInstallMigration = LegacyInstallMigration(this)
+            checkAndroidDatabaseVersion(this)
+            legacyInstallMigration.hasLegacyInstallation()
+        }
         LastFM.initialize(SharedBuildConfig.LASTFM_API_KEY, SharedBuildConfig.LASTFM_SECRET)
         LastFM.renderedPageLoader = LastFmGalleryBrowser::load
         AppLocale.sync(this)
-        legacyInstallMigration = LegacyInstallMigration(this)
-        hadLegacyInstallationAtStartup = legacyInstallMigration.hasLegacyInstallation()
-        onboardingManager = OnboardingManager(this, hadLegacyInstallationAtStartup)
-        applyTvContinuePlaybackDefault()
-        if (hadLegacyInstallationAtStartup) Settings.shared.migrateLegacyV13AccountSettings()
-        setPlaybackServicesEnabled(onboardingManager.isComplete)
         migrateTelemetryConsent()
         migrateCleartextIntegrations()
-
-        if (onboardingManager.isComplete) SentryManager.initialize(this)
 
         if (BuildConfig.DEBUG) {
             Timber.plant(Timber.DebugTree())
@@ -332,9 +327,18 @@ class App :
         val koinStart = SystemClock.elapsedRealtime()
         startKoin {
             androidContext(this@App)
-            modules(coreModule, sharedModule, appModule)
+            modules(coreModule, sharedModule, appModule { legacyInstallation })
         }
         Timber.tag(TAG).d("Koin init complete elapsed=%dms", SystemClock.elapsedRealtime() - koinStart)
+        // A cold service bind needs Koin before Application.onCreate returns.
+        infrastructureReady = true
+        hadLegacyInstallationAtStartup = withContext(Dispatchers.IO) { legacyInstallation }
+        onboardingManager = OnboardingManager(this, hadLegacyInstallationAtStartup)
+        applyTvContinuePlaybackDefault()
+        if (hadLegacyInstallationAtStartup) Settings.shared.migrateLegacyV13AccountSettings()
+        setPlaybackServicesEnabled(onboardingManager.isComplete)
+        if (onboardingManager.isComplete) SentryManager.initialize(this)
+
         CarLights.start(
             context = this,
             applicationScope = get<CoroutineScope>(),
