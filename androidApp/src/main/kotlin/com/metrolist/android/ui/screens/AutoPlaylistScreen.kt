@@ -164,6 +164,7 @@ import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
+import com.metrolist.shared.state.observeDownloadedSongIds
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.CollectionFilterBar
 import com.metrolist.shared.ui.components.CollectionFilterBarText
@@ -348,8 +349,7 @@ fun AutoPlaylistScreen(
         database,
     ) {
         database
-            .dao()
-            .cachedAudioIdsByKind(KIND_DOWNLOAD)
+            .observeDownloadedSongIds()
             .map { it.toSet() }
             .distinctUntilChanged()
     }.collectAsState(initial = emptySet())

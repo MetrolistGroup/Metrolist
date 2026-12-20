@@ -7,6 +7,8 @@ package com.metrolist.shared.db
 
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteDatabaseCorruptException
+import android.database.sqlite.SQLiteFullException
 import androidx.room3.Room
 import androidx.room3.RoomDatabase
 import androidx.sqlite.driver.AndroidSQLiteDriver
@@ -38,3 +40,8 @@ fun checkAndroidDatabaseVersion(context: Context) {
         version?.let(::checkDatabaseVersion)
     }
 }
+
+internal actual fun Throwable.isDatabaseReadFailure(): Boolean =
+    this is SQLiteDatabaseCorruptException ||
+        this is SQLiteFullException ||
+        (this is IllegalStateException && message?.startsWith("attempt to re-open an already-closed object: SQLiteDatabase:") == true)

@@ -10,11 +10,11 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.episode_played
 import com.metrolist.shared.state.EpisodeListeningState
@@ -27,7 +27,7 @@ fun episodeProgressFraction(
     durationSeconds: Long? = null,
     serverProgressPercent: Int? = null,
 ): Float? {
-    val progress by EpisodeListeningState.progress.collectAsState()
+    val progress by EpisodeListeningState.progress.collectAsStateWithLifecycle()
     val status = progress[episodeId]
     if (status?.isComplete(durationSeconds) == true) return 1f
     val serverFraction = serverProgressPercent?.takeIf { it > 0 }?.coerceAtMost(100)?.div(100f)

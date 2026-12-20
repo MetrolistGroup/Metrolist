@@ -177,7 +177,7 @@ class MainActivity : ComponentActivity() {
         }
         super.onCreate(savedInstanceState)
         lifecycleScope.launch {
-            recovery.report.collect { id -> if (id != null) showStartupRecovery() }
+            recovery.failure.collect { failure -> if (failure != null) showStartupRecovery() }
         }
         recovery.run { initializeActivity(savedInstanceState) }
     }
@@ -188,8 +188,11 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun showStartupRecovery() {
-        val id = (application as App).recovery.claimReport(window.decorView.hasWindowFocus()) ?: return
-        CrashHandler.launch(this, id, terminateAfterHandoff = true)
+        when (val failure = (application as App).recovery.claimFailure(window.decorView.hasWindowFocus())) {
+            null -> return
+            is StartupRecovery.Failure.Report -> CrashHandler.launch(this, failure.id, terminateAfterHandoff = true)
+            StartupRecovery.Failure.StorageFull -> CrashHandler.launchStorageFull(this)
+        }
         finish()
     }
 

@@ -50,3 +50,5 @@ internal fun getIosDatabaseBuilder(path: String): RoomDatabase.Builder<MusicData
         .addCallback(SongPlayTimeRecovery)
         .addMigrations(*DATABASE_MIGRATIONS)
 }
+
+internal actual fun Throwable.isDatabaseReadFailure(): Boolean = false
