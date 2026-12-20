@@ -6,6 +6,7 @@
 package com.metrolist.shared.settings
 
 import com.metrolist.shared.constants.DownloadQueueJsonKey
+import com.metrolist.shared.constants.PersistentPlaybackStateKey
 import com.russhwolf.settings.Settings as MultiplatformSettings
 
 internal expect fun defaultMultiplatformSettings(): MultiplatformSettings
@@ -18,7 +19,7 @@ internal val largeSettingKeys =
     setOf(
         "aiSlopBlocklistCache",
         "lastHomePageJson",
-        "persistentPlaybackState",
+        PersistentPlaybackStateKey,
         "persistentPlaybackPosition",
         "playbackClientHealthJson",
         "likedSongsJson",

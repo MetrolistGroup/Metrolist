@@ -69,7 +69,9 @@ import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.android.models.PersistPlayerState
 import com.metrolist.android.models.PlaybackPersistenceWriter
-import com.metrolist.android.models.decodePersistPlayerState
+import com.metrolist.android.models.readPersistPlayerState
+import com.metrolist.android.models.restorePlayerState
+import com.metrolist.android.models.writePersistPlayerState
 import com.metrolist.android.utils.isAndroidTv
 import com.metrolist.android.widget.EXTRA_WIDGET_COMMAND_TOKEN
 import com.metrolist.android.widget.MetrolistWidgetManager
@@ -317,7 +319,7 @@ class MusicService :
         private val playbackPersistenceWriter =
             PlaybackPersistenceWriter(
                 writePosition = { Settings.shared.persistentPlaybackPosition = it },
-                writeStoredValue = { Settings.shared.persistentPlaybackState = it },
+                writeStoredValue = ::writePersistPlayerState,
             )
         private var finalPlaybackPersistence: Job? = null
         private var finalPodcastWrite: Job? = null
@@ -367,7 +369,7 @@ class MusicService :
             playbackPersistenceWriter.consumePlayWhenReady(
                 expectedWriterRevision = expectedWriterRevision,
                 expectedStateRevision = expectedStateRevision,
-                readState = { Settings.shared.persistentPlaybackState },
+                readState = ::readPersistPlayerState,
                 readPosition = { Settings.shared.persistentPlaybackPosition },
                 shouldCommit = { !isRunning && !running.value && shouldCommit() },
             )
@@ -3416,17 +3418,16 @@ class MusicService :
         val expectedQueueSessionId = queueCoordinator.queueSessionId
         try {
             awaitFinalPlaybackState()
-            val raw = withContext(Dispatchers.IO) { Settings.shared.persistentPlaybackState }
-            if (raw.isBlank()) {
+            val saved = withContext(Dispatchers.IO) { restorePlayerState() }
+            if (saved == null) {
                 Settings.shared.pendingContinuePlayback = false
                 return
             }
             val restoreModes = Settings.shared.rememberShuffleAndRepeat
             val blocked = queueBlockFilter()
-            val position = withContext(Dispatchers.IO) { Settings.shared.persistentPlaybackPosition }
             val (state, restoredQueue) =
                 withContext(Dispatchers.Default) {
-                    decodePersistPlayerState(raw, position).restoredPlaybackState(restoreModes, blocked)
+                    saved.restoredPlaybackState(restoreModes, blocked)
                 }
             val restoredSongs = restoredQueue.displayedItems
             if (restoredSongs.isEmpty()) {

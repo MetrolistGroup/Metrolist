@@ -294,6 +294,7 @@ val LibrarySortDirectionKey = "library_sort_direction"
 val GridItemSizeKey = "grid_item_size"
 
 val PersistentPlaybackPositionKey = "persistentPlaybackPosition"
+val PersistentPlaybackStateKey = "persistentPlaybackState"
 
 val AndroidLastStorageAuditKey = "androidLastStorageAudit"
 val AndroidStorageAuditLocationKey = "androidStorageAuditLocation"
