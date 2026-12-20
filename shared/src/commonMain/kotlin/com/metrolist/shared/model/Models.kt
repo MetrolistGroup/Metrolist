@@ -453,9 +453,16 @@ fun List<YTItem>.filterEpisodeSearchResults(filter: SearchFilter): List<YTItem> 
     }
 
 @Serializable
+data class SearchContinuation(
+    val token: String,
+    val authenticated: Boolean,
+    @Transient internal val visitorData: String? = null,
+)
+
+@Serializable
 data class SearchResultPage(
     val items: List<YTItem>,
-    val continuation: String? = null,
+    val continuation: SearchContinuation? = null,
     val onlineSearchFailed: Boolean = false,
     @Transient val onlineSearchError: YouTubeRequestError? = null,
 )

@@ -49,7 +49,9 @@ Greyed browse rows with a title and duration remain eligible for playback, inclu
 
 ## Search
 
-Content-region changes clear the previous visitor ID. Metrolist does not leave InnerTube's region-override flag set afterward, so authenticated search can send the replacement visitor with account cookies. Without that visitor, signed-in search often ranks covers and remixes above catalog originals. When search history recording signs the request in and the session still has no visitor, search fetches one before the query.
+All and Tracks use the public YouTube Music catalog with the selected content locale. Signed-in results can omit original recordings even with a fresh visitor ID. When a signed-in user records search history, Metrolist also submits the query to their account in parallel. It uses that response only if the catalog request fails. Pausing history skips the account request. History refresh and deletion wait for pending account requests even after search stops waiting for fallback results. If the HTTP request times out, only YouTube Music knows whether it recorded the query.
+
+Tracks pages reuse the catalog visitor and continuation token without changing the account session. Loading another page does not submit the query again. Other filters still use the account when history is on. After a content-region change clears the visitor ID, those filters fetch a replacement before searching.
 
 Home and submitted searches distinguish HTTP failures from transport failures. InnerTube HTTP errors show the response status without connection advice; I/O failures and request timeouts keep connection advice. Other failures use a generic retry message. Home and Search retain an error category and format its text when displayed, so changing app language does not require another request. Search keeps local fallback results alongside the online error. HTTP 400 alone does not establish that the selected content country is unsupported, so these messages do not diagnose a region or change content settings.
 
