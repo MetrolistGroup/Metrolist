@@ -175,6 +175,7 @@ internal data class IosDlnaDescriptor(
     val renderingControlType: String?,
     val renderingControlUrl: String?,
     val isSonos: Boolean,
+    val isSamsung: Boolean,
 )
 
 internal suspend fun fetchDlnaDescriptor(location: String): IosDlnaDescriptor {
@@ -185,7 +186,8 @@ internal suspend fun fetchDlnaDescriptor(location: String): IosDlnaDescriptor {
             parseIosCastXml(response.body)
         }
     val device = document.elements("device").firstOrNull() ?: error("Missing DLNA device")
-    val sonos = device.text("manufacturer")?.contains("Sonos", true) == true
+    val manufacturer = device.text("manufacturer")
+    val sonos = manufacturer?.contains("Sonos", true) == true
     val name =
         device.text("roomName")?.trim()?.takeIf { sonos && it.isNotEmpty() }
             ?: device.text("friendlyName")?.trim()?.takeIf(String::isNotEmpty)
@@ -217,6 +219,7 @@ internal suspend fun fetchDlnaDescriptor(location: String): IosDlnaDescriptor {
         rendering?.text("serviceType"),
         rendering?.text("controlURL")?.let(::control),
         sonos,
+        isSamsung = manufacturer?.contains("Samsung", true) == true,
     )
 }
 

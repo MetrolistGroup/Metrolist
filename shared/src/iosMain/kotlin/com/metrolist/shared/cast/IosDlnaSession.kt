@@ -38,6 +38,7 @@ internal class IosDlnaSession(
     private var pollingJob: Job? = null
     private var handoffSeekJob: Job? = null
     private var loadJob: Job? = null
+    private var mediaDurationMs = 0L
     private var lastPoll: TimeMark? = null
     private var lastVolumePoll: TimeMark? = null
     private var volumeRevision = 0L
@@ -94,10 +95,8 @@ internal class IosDlnaSession(
             lastPlayingPositionMs = null
             lastPlayingTrackUri = null
             stopRequested = false
-            // Some renderers reject full DIDL-Lite; retry with the fields every renderer accepts, then without metadata.
-            val metadataCandidates = listOf(dlnaTrackMetadata(mediaUrl, media), dlnaTrackMetadata(mediaUrl, media, minimal = true), "")
             var setUriFailure: Exception? = null
-            for (didl in metadataCandidates) {
+            for (didl in dlnaMetadataCandidates(mediaUrl, media)) {
                 try {
                     soap(
                         descriptor.avTransportUrl,
@@ -145,6 +144,7 @@ internal class IosDlnaSession(
             loading.ensureActive()
             synchronized(seekLock) {
                 if (closed) return@withContext
+                mediaDurationMs = media.durationMs
                 _state.value =
                     CastSessionState(
                         connected = true,
@@ -460,7 +460,8 @@ internal class IosDlnaSession(
                             reportedPositionMs ?: current.positionMs
                         }
                     }
-                val durationMs = position.text("TrackDuration")?.let(::parseDlnaTime)?.takeIf { it > 0L } ?: current.durationMs
+                val durationMs =
+                    dlnaTrackDurationMs(mediaDurationMs, current.durationMs, position.text("TrackDuration"), descriptor.isSamsung)
                 val trackUri = position.text("TrackURI")
                 val transportOk = transportStatus.equals("OK", ignoreCase = true)
                 val isPlaying = transportState == "PLAYING" || transportState == "TRANSITIONING"
