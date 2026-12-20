@@ -131,7 +131,6 @@ import com.metrolist.shared.constants.IosOnboardingCompleteKey
 import com.metrolist.shared.constants.KeepDownloadedPlaylistsJsonKey
 import com.metrolist.shared.constants.KeepPausedOnSongChangeKey
 import com.metrolist.shared.constants.KnownUploadIdsJsonKey
-import com.metrolist.shared.constants.LandscapeLyricsOnLeftKey
 import com.metrolist.shared.constants.LastFmArtistCacheJsonKey
 import com.metrolist.shared.constants.LastFmPhotoCacheJsonKey
 import com.metrolist.shared.constants.LastLibraryRefreshAccountKey
@@ -584,7 +583,6 @@ class Settings(
     var lyricsClickToSeek by preference(true)
     var showLyricsOnPlayer by preference(ShowLyricsOnPlayerKey, false)
     var activeLyricsAboveArtwork by preference(ActiveLyricsAboveArtworkKey, false)
-    var landscapeLyricsOnLeft by preference(LandscapeLyricsOnLeftKey, true)
     var lyricsActiveByRealTiming by preference(LyricsActiveByRealTimingKey, false)
     var lyricsProgressiveBlur by preference(LyricsProgressiveBlurKey, false)
 

@@ -21,9 +21,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.metrolist.desktop.state.app.AppState
@@ -65,10 +62,6 @@ private var queueRemovalUndoJob: Job? = null
 internal fun DesktopQueueContent(
     onDismiss: () -> Unit,
     colorScheme: ColorScheme = MaterialTheme.colorScheme,
-    shape: Shape = RoundedCornerShape(16.dp),
-    containerColor: Color = colorScheme.surface,
-    tonalElevation: Dp = 1.dp,
-    expressiveRows: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val queueState by PlayerState.queue.state.collectAsState()
@@ -186,9 +179,9 @@ internal fun DesktopQueueContent(
 
     Surface(
         modifier = modifier.fillMaxHeight(),
-        shape = shape,
-        color = containerColor,
-        tonalElevation = tonalElevation,
+        shape = RoundedCornerShape(16.dp),
+        color = colorScheme.surface,
+        tonalElevation = 1.dp,
     ) {
         Box(Modifier.fillMaxSize()) {
             QueueScreen(
@@ -216,7 +209,6 @@ internal fun DesktopQueueContent(
                     ),
                 isListenTogetherGuest = isListenTogetherGuest,
                 isDesktopPanel = true,
-                expressiveRows = expressiveRows,
                 onDismiss = onDismiss,
                 backHandlerEnabled = false,
                 reorderEnabled = !isQueueLocked,
