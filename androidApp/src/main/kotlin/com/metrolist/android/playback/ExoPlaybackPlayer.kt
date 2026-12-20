@@ -143,6 +143,7 @@ import java.util.WeakHashMap
 import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.abs
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 
 private const val PREPARATION_TIMEOUT_MS = 15_000L
@@ -397,7 +398,9 @@ class ExoPlaybackPlayer(
     private val isAutomotive = this.context.packageManager.hasSystemFeature(PackageManager.FEATURE_AUTOMOTIVE)
     private val powerManager = this.context.getSystemService(PowerManager::class.java)
     private val scope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
-    private val diagnosticDispatcher = Dispatchers.IO.limitedParallelism(1)
+
+    // Not tied to scope, so events queued during release() still reach the log.
+    private val diagnosticScope = CoroutineScope(Dispatchers.IO.limitedParallelism(1) + SupervisorJob())
     private val playbackReporters = linkedSetOf<YouTubePlaybackReporter>()
     private var playbackReporter =
         YouTubePlaybackReporter.create(scope, GlobalYouTubeRepository.instance).also(playbackReporters::add)
@@ -4009,8 +4012,10 @@ class ExoPlaybackPlayer(
                     put("media3ErrorCodeName", it.errorCodeName)
                 }
             }
-        scope.launch(diagnosticDispatcher) {
-            PlaybackEventLog.error(
+        val timestampMs = Clock.System.now().toEpochMilliseconds()
+        diagnosticScope.launch {
+            PlaybackEventLog.record(
+                level = PlaybackEventLevel.ERROR,
                 kind = PlaybackEventKind.PLAYER,
                 message = message,
                 videoId = failure.videoId,
@@ -4023,6 +4028,7 @@ class ExoPlaybackPlayer(
                             "powerSaveMode" to powerManager.isPowerSaveMode.toString(),
                         ),
                 error = failure.cause,
+                timestampMs = timestampMs,
             )
         }
     }
@@ -4116,7 +4122,8 @@ class ExoPlaybackPlayer(
         val resource = currentResource
         val state = playbackStateDetails()
         val output = outputPlayer?.let { outputDiagnosticDetails(it) }
-        scope.launch(diagnosticDispatcher) {
+        val timestampMs = Clock.System.now().toEpochMilliseconds()
+        diagnosticScope.launch {
             PlaybackEventLog.record(
                 level,
                 PlaybackEventKind.PLAYER,
@@ -4134,6 +4141,7 @@ class ExoPlaybackPlayer(
                         }
                         putAll(details)
                     },
+                timestampMs = timestampMs,
             )
         }
     }
