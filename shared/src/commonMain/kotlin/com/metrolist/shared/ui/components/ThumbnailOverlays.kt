@@ -11,11 +11,9 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -41,9 +39,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.CornerRounding
@@ -54,10 +50,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import com.metrolist.shared.generated.resources.Res
-import com.metrolist.shared.generated.resources.play
 import com.metrolist.shared.generated.resources.queue_current_paused
 import com.metrolist.shared.generated.resources.queue_current_playing
-import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.theme.rememberReducedMotion
 import com.metrolist.shared.ui.utils.settled
@@ -202,44 +196,11 @@ fun rememberCurrentSongArtworkRotation(
 }
 
 @Composable
-fun BoxScope.OverlayPlayButton(visible: Boolean) {
-    AnimatedVisibility(
-        visible = visible,
-        enter = fadeIn(),
-        exit = fadeOut(),
-        modifier = Modifier.align(Alignment.Center),
-    ) {
-        OverlayPlayBadge(iconSize = 20.dp)
-    }
-}
-
-@Composable
 fun BoxScope.SongThumbnailPlayOverlay(
     isActive: Boolean,
     isPlaying: Boolean,
-    shape: Shape,
 ) {
-    if (Settings.shared.uiEnhancements) {
-        NowPlayingBarsOverlay(isActive, isPlaying)
-    } else if (isActive) {
-        Box(
-            modifier = Modifier.matchParentSize().clip(shape).background(Color.Black.copy(alpha = ACTIVE_THUMBNAIL_SCRIM_ALPHA)),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (isPlaying) {
-                NowPlayingBars(isPlaying = true, color = Color.White)
-            } else {
-                Icon(
-                    MetrolistIcons.Rounded.PlayArrow,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
-        }
-    } else {
-        OverlayPlayButton(visible = true)
-    }
+    NowPlayingBarsOverlay(isActive, isPlaying)
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -287,47 +248,5 @@ private fun BoxScope.NowPlayingBarsOverlay(
     if (!isActive) return
     Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.4f)), contentAlignment = Alignment.Center) {
         NowPlayingBars(isPlaying, Color.White)
-    }
-}
-
-@Composable
-fun BoxScope.AlbumPlayButton(
-    visible: Boolean,
-    onClick: () -> Unit,
-) {
-    if (Settings.shared.uiEnhancements) return
-    AnimatedVisibility(
-        visible = visible,
-        enter = fadeIn(),
-        exit = fadeOut(),
-        modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp),
-    ) {
-        OverlayPlayBadge(onClick = onClick, iconSize = 24.dp)
-    }
-}
-
-fun albumPlayOverlay(onClick: (() -> Unit)?): (@Composable BoxScope.() -> Unit)? =
-    onClick?.let { click -> { AlbumPlayButton(visible = true, onClick = click) } }
-
-@Composable
-private fun OverlayPlayBadge(
-    onClick: (() -> Unit)? = null,
-    iconSize: Dp = 20.dp,
-) {
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier =
-            Modifier
-                .size(36.dp)
-                .clip(CircleShape)
-                .background(Color.Black.copy(alpha = OVERLAY_SCRIM_ALPHA))
-                .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier),
-    ) {
-        Icon(
-            MetrolistIcons.Rounded.PlayArrow,
-            contentDescription = if (onClick != null) stringResource(Res.string.play) else null,
-            tint = Color.White,
-            modifier = Modifier.size(iconSize),
-        )
     }
 }

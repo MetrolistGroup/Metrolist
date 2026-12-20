@@ -101,13 +101,11 @@ import com.metrolist.shared.generated.resources.sort_by_name
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.BuiltinPlaylist
 import com.metrolist.shared.model.matchesNormalizedSongQuery
-import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.EpisodePlayedIndicator
 import com.metrolist.shared.ui.components.ExpandableSearchBar
 import com.metrolist.shared.ui.components.ExpressiveFilterChip
-import com.metrolist.shared.ui.components.SongThumbnailPlayingIndicator
 import com.metrolist.shared.ui.components.libraryCover
 import com.metrolist.shared.ui.components.menuAnchorSemantics
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -728,11 +726,6 @@ private fun PodcastLibraryEpisodeRow(
                     contentDescription = song.song.title,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize(),
-                )
-                SongThumbnailPlayingIndicator(
-                    isActive = isActive && !Settings.shared.uiEnhancements,
-                    isPlaying = isPlaying,
-                    shape = gridCellShape(),
                 )
             }
             Column(Modifier.weight(1f)) {

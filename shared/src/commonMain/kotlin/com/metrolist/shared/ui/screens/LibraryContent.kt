@@ -143,7 +143,6 @@ import com.metrolist.shared.ui.components.ExpressiveFilterChip
 import com.metrolist.shared.ui.components.GridCard
 import com.metrolist.shared.ui.components.ListCard
 import com.metrolist.shared.ui.components.ReorderMenu
-import com.metrolist.shared.ui.components.albumPlayOverlay
 import com.metrolist.shared.ui.components.isAiLabeled
 import com.metrolist.shared.ui.components.libraryArtwork
 import com.metrolist.shared.ui.components.libraryCover
@@ -1163,12 +1162,7 @@ private fun LibraryItem(
     isCurrent: Boolean,
     isPlaying: Boolean,
 ) {
-    val artworkOverlay: (@Composable BoxScope.() -> Unit)? =
-        if (item is SongItem) {
-            null
-        } else {
-            albumPlayOverlay(onAlbumPlay)
-        }
+    val artworkOverlay: (@Composable BoxScope.() -> Unit)? = null
     val subtitle =
         when (item) {
             is SongItem -> {

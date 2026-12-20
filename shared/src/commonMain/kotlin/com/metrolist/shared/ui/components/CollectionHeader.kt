@@ -30,7 +30,6 @@ import com.metrolist.shared.generated.resources.go_back
 import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
-import com.metrolist.shared.ui.theme.uiEnhanced
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import org.jetbrains.compose.resources.stringResource
 
@@ -47,9 +46,9 @@ internal fun mediumCollectionArtworkSize(
         contentHeight.coerceAtLeast(0.dp) * 0.4f,
     )
 
-fun collectionCoverShape(): RoundedCornerShape = RoundedCornerShape(uiEnhanced(8.dp, 28.dp))
+fun collectionCoverShape(): RoundedCornerShape = RoundedCornerShape(28.dp)
 
-fun collectionInfoCardShape(): RoundedCornerShape = RoundedCornerShape(uiEnhanced(8.dp, 20.dp))
+fun collectionInfoCardShape(): RoundedCornerShape = RoundedCornerShape(20.dp)
 
 @Composable
 internal fun CollectionHeader(
@@ -74,11 +73,11 @@ internal fun CollectionHeader(
                 horizontalArrangement = Arrangement.spacedBy(24.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                artwork(Modifier.size(mediumArtworkSize), uiEnhanced(8.dp, 16.dp))
+                artwork(Modifier.size(mediumArtworkSize), 16.dp)
                 CollectionInfoCard(Modifier.weight(1f), content)
             }
         } else {
-            artwork(Modifier.fillMaxWidth().aspectRatio(1f), uiEnhanced(8.dp, if (isWide) 20.dp else 28.dp))
+            artwork(Modifier.fillMaxWidth().aspectRatio(1f), if (isWide) 20.dp else 28.dp)
             Spacer(Modifier.height(16.dp))
             CollectionInfoCard(content = content)
         }
