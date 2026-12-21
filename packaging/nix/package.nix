@@ -18,7 +18,7 @@ appimageTools.wrapType2 {
   '';
   extraInstallCommands = ''
     wrapProgram "$out/bin/metrolist" --set METROLIST_LAUNCHER "$out/bin/metrolist"
-    install -Dm644 ${contents}/Metrolist.desktop $out/share/applications/Metrolist.desktop
+    install -Dm644 ${contents}/*.desktop $out/share/applications/Metrolist.desktop
     sed -i "s|^Exec=.*|Exec=$out/bin/metrolist %u|" $out/share/applications/Metrolist.desktop
     install -Dm644 ${contents}/Metrolist.png $out/share/icons/hicolor/512x512/apps/Metrolist.png
   '';
