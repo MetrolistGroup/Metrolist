@@ -11,6 +11,7 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.net.toUri
 import coil3.Image
 import coil3.disk.DiskCache
@@ -128,7 +129,8 @@ class MediaArtworkProvider : ContentProvider() {
             caller != context?.packageName &&
             caller !in controllerPackages &&
             caller !in carHostPackages &&
-            !isSystemMediaUi()
+            !isSystemMediaUi() &&
+            !isNotificationListener(caller)
         ) {
             throw SecurityException()
         }
@@ -245,6 +247,10 @@ class MediaArtworkProvider : ContentProvider() {
     // System UI reads session metadata artwork without connecting as a Media3 controller.
     private fun isSystemMediaUi(): Boolean =
         context?.checkCallingPermission(Manifest.permission.MEDIA_CONTENT_CONTROL) == PackageManager.PERMISSION_GRANTED
+
+    // Watch companions read the session as notification listeners, not as Media3 controllers or System UI.
+    private fun isNotificationListener(caller: String): Boolean =
+        context?.let { caller in NotificationManagerCompat.getEnabledListenerPackages(it) } == true
 
     override fun getType(uri: Uri): String = "image/*"
 
