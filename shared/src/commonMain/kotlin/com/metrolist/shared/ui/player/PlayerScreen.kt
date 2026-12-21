@@ -3417,10 +3417,14 @@ fun PlayerScreen(
                     }
 
                     if (isReconnecting) {
+                        // The open queue and fullscreen without artwork use app surfaces instead of the player backdrop.
+                        val isOnAppSurface =
+                            queueCoversPlayer ||
+                                (isFullscreen && !shouldPresentMusicVideo && currentSong?.displayThumbnail == null)
                         Text(
                             text = stringResource(Res.string.playback_reconnecting),
                             style = MaterialTheme.typography.labelLarge,
-                            color = textBackgroundColor,
+                            color = if (isOnAppSurface) playerAppColorScheme.onSurface else textBackgroundColor,
                             modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(8.dp),
                         )
                     }
