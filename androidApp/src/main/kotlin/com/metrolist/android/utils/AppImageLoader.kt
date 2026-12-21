@@ -8,7 +8,13 @@
 package com.metrolist.android.utils
 
 import android.content.Context
+import android.net.Uri
 import coil3.ImageLoader
+import coil3.Uri as CoilUri
+import coil3.asImage
+import coil3.toBitmap
+import com.metrolist.android.cover.CoverPolicy
+import com.metrolist.android.cover.CoverRenderer
 import coil3.annotation.ExperimentalCoilApi
 import coil3.intercept.Interceptor
 import coil3.memory.MemoryCache
@@ -48,6 +54,7 @@ fun createAppImageLoader(context: Context): ImageLoader {
         ImageLoader
             .Builder(appContext)
             .components {
+                add(CoverPrivacyInterceptor(appContext))
                 add(DownloadedArtworkFallbackInterceptor(appContext))
                 add(ArtworkSizingInterceptor { imageLoader })
                 add(
@@ -99,5 +106,30 @@ private class DownloadedArtworkFallbackInterceptor(
                         .build(),
                 ).proceed()
         return if (fallback is SuccessResult) fallback.copy(request = request) else result
+    }
+}
+
+/** Outermost interceptor: every web cover that is not on the allowed list is replaced with a blurred tile. */
+private class CoverPrivacyInterceptor(
+    private val context: Context,
+) : Interceptor {
+    override suspend fun intercept(chain: Interceptor.Chain): ImageResult {
+        val result = chain.proceed()
+        if (result !is SuccessResult) return result
+        val url =
+            when (val data = chain.request.data) {
+                is String -> data
+                is Uri -> data.toString()
+                is CoilUri -> data.toString()
+                else -> return result
+            }
+        if (!CoverPolicy.appliesTo(url)) return result
+        CoverPolicy.ensure(context)
+        if (CoverPolicy.isAllowed(url)) return result
+        val tile =
+            withContext(Dispatchers.Default) {
+                CoverRenderer.render(url, result.image.toBitmap(), CoverPolicy.label(url))
+            }
+        return result.copy(image = tile.asImage())
     }
 }

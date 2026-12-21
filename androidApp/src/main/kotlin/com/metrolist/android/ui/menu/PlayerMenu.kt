@@ -114,6 +114,8 @@ import com.metrolist.shared.ui.components.isDislikedAsState
 import com.metrolist.shared.ui.components.rememberModalSheetState
 import com.metrolist.shared.ui.equalizer.EqualizerDialog
 import com.metrolist.shared.ui.equalizer.MetroEqSheet
+import com.metrolist.android.cover.CoverExceptionsDialog
+import com.metrolist.android.cover.CoverPolicy
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.ExpressiveMediaMenuHeader
 import com.metrolist.shared.ui.menu.albumNavigationMenuAction
@@ -159,6 +161,8 @@ fun PlayerMenu(
     extraActions: List<PlayerMenuAction> = emptyList(),
 ) {
     val appColorScheme = LocalPlayerAppColorScheme.current ?: MaterialTheme.colorScheme
+    var showCoverExceptions by remember { mutableStateOf(false) }
+    if (showCoverExceptions) CoverExceptionsDialog { showCoverExceptions = false }
     val suggestedToHostText = stringResource(Res.string.suggested_to_host)
 
     val uiState by playerViewModel.uiState.collectAsState()
@@ -453,6 +457,42 @@ fun PlayerMenu(
                                                     icon = MetrolistIcons.Outlined.Info,
                                                     title = stringResource(Res.string.song_details),
                                                     onClick = onShowSongDetails,
+                                                ),
+                                            )
+                                        },
+                                )
+                            }
+
+                            item {
+                                val coverSong = currentSong?.toSongItem()
+                                val coverUrls = listOfNotNull(coverSong?.thumbnail, coverSong?.previewThumbnailUrl).distinct()
+                                val coverShown = coverUrls.any { CoverPolicy.isExplicitlyAllowed(it) }
+                                PlayerMenuActionGroup(
+                                    actions =
+                                        buildList {
+                                            if (coverUrls.isNotEmpty()) {
+                                                add(
+                                                    PlayerMenuAction(
+                                                        icon = MetrolistIcons.Outlined.Image,
+                                                        title = if (coverShown) "Blur this cover" else "Show real cover",
+                                                        onClick = {
+                                                            CoverPolicy.setAllowed(
+                                                                context,
+                                                                coverUrls,
+                                                                !coverShown,
+                                                                coverSong?.title.orEmpty(),
+                                                                coverSong?.artists.orEmpty().displayNames(),
+                                                            )
+                                                            onDismiss()
+                                                        },
+                                                    ),
+                                                )
+                                            }
+                                            add(
+                                                PlayerMenuAction(
+                                                    icon = MetrolistIcons.Outlined.Info,
+                                                    title = "Cover exceptions",
+                                                    onClick = { showCoverExceptions = true },
                                                 ),
                                             )
                                         },

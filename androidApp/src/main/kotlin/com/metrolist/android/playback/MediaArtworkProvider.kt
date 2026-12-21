@@ -19,6 +19,8 @@ import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import coil3.toBitmap
+import com.metrolist.android.cover.CoverPolicy
+import com.metrolist.android.cover.CoverRenderer
 import com.metrolist.shared.ui.components.libraryCover
 import com.metrolist.shared.utils.artworkCacheCandidates
 import com.metrolist.shared.utils.canonicalArtworkUrl
@@ -202,7 +204,10 @@ class MediaArtworkProvider : ContentProvider() {
                     }
                 }
             }.let { artwork ->
-                if (uri.getBooleanQueryParameter(SQUARE_ARTWORK_PARAMETER, false)) artwork.squareArtwork(appContext) else artwork
+                val shaped =
+                    if (uri.getBooleanQueryParameter(SQUARE_ARTWORK_PARAMETER, false)) artwork.squareArtwork(appContext) else artwork
+                CoverPolicy.ensure(appContext)
+                if (CoverPolicy.appliesTo(url) && !CoverPolicy.isAllowed(url)) shaped.blurCover(appContext, url) else shaped
             }
         } catch (error: Exception) {
             throw FileNotFoundException().apply { initCause(error) }
@@ -450,5 +455,24 @@ private suspend fun preferCurrentArtwork(
     } catch (_: Exception) {
         // A failed quality upgrade must not hide an already readable cover.
         return fallback
+    }
+}
+
+/** Replaces the cover behind this descriptor with a blurred tile, with the song's title and artist when known. */
+private fun ParcelFileDescriptor.blurCover(
+    context: Context,
+    url: String,
+): ParcelFileDescriptor {
+    val source = BitmapFactory.decodeFileDescriptor(fileDescriptor) ?: return this
+    close()
+    val tile = CoverRenderer.render(url, source, CoverPolicy.label(url))
+    val file = File.createTempFile("media-artwork-", ".png", context.cacheDir)
+    try {
+        file.outputStream().use { output ->
+            if (!tile.compress(Bitmap.CompressFormat.PNG, 100, output)) throw FileNotFoundException()
+        }
+        return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+    } finally {
+        file.delete()
     }
 }

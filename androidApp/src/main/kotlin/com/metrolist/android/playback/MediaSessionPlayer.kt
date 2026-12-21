@@ -50,6 +50,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
+import com.metrolist.android.cover.CoverPolicy
 import com.metrolist.shared.utils.canonicalArtworkUrl
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.CoroutineScope
@@ -74,8 +75,9 @@ private data class QueuePeriodUid(
 private fun SongItem.toMediaItem(
     queueEntryKey: Long? = null,
     artworkUri: (String?) -> Uri? = { it?.let(::canonicalArtworkUrl)?.toUri() },
-): MediaItem =
-    MediaItem
+): MediaItem {
+    thumbnail?.let { CoverPolicy.remember(it, title, artists.displayNames()) }
+    return MediaItem
         .Builder()
         .setMediaId(queueEntryKey?.takeIf { it >= 0 }?.let { AutomotiveMediaIds.queueSong(it, id) } ?: id)
         .setMediaMetadata(
@@ -87,6 +89,7 @@ private fun SongItem.toMediaItem(
                 .setArtworkUri(artworkUri(thumbnail))
                 .build(),
         ).build()
+}
 
 internal fun setMediaSessionRating(
     song: SongItem?,
