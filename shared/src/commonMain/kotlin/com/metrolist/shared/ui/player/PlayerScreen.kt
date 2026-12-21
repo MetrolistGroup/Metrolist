@@ -1149,6 +1149,7 @@ fun PlayerScreen(
 
     val playerType = Settings.shared.playerType
     val onCollapse = onClose.takeIf { showCollapseButton }
+    val onTopCollapse = onClose.takeIf { showTopCollapseButton }
     // Opt-in layout that moves the top bar actions into the bottom controls.
     val playerActionsAtBottom = Settings.shared.playerActionsAtBottom && playerType != PlayerType.CLASSIC
     val usesFullscreenThumbnail = playerThumbnailStyle == PlayerThumbnailStyle.FULLSCREEN
@@ -2003,7 +2004,7 @@ fun PlayerScreen(
                                     showVideoSurface = showVideoSurface,
                                     prepareVideoSurface = prepareVideoSurface,
                                     onOpenCast = openCastDialog,
-                                    onClose = onCollapse,
+                                    onClose = onTopCollapse,
                                     showTopCollapseButton = showTopCollapseButton,
                                     castState = castState,
                                     showVideoButton = showVideoButton,
@@ -2061,7 +2062,7 @@ fun PlayerScreen(
                                     usesFullscreenThumbnail = showFullscreenThumbnailBackground,
                                     usesCanvasThumbnail = usesCanvasThumbnail,
                                     fullscreenSwipeState = activeFullscreenSwipeState,
-                                    onClose = onCollapse?.takeIf { useTwoPanesOnLargePortrait && screenWidth <= maxHeight },
+                                    onClose = onTopCollapse?.takeIf { useTwoPanesOnLargePortrait && screenWidth <= maxHeight },
                                     showTopCollapseButton = showTopCollapseButton,
                                     overlayControls = landscapeOverlayControls,
                                 )
@@ -2412,13 +2413,13 @@ fun PlayerScreen(
                                                         }
                                                     }
 
-                                                    if (showTopCollapseButton && onCollapse != null && !isTv && !isListenTogetherGuest &&
+                                                    if (showTopCollapseButton && onTopCollapse != null && !isTv && !isListenTogetherGuest &&
                                                         platform.supportsCasting && Settings.shared.isPlayerCastButtonVisible
                                                     ) {
                                                         FilledIconButton(
                                                             onClick = {
                                                                 hapticManager.perform(HapticEvent.PRESS)
-                                                                onCollapse()
+                                                                onTopCollapse()
                                                             },
                                                             shapes = IconButtonDefaults.shapes(shape = CircleShape),
                                                             colors =
