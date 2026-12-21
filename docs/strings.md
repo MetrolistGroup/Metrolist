@@ -24,9 +24,11 @@ The Android generator converts apostrophes to `\u0027`, including plural items a
 
 In [Crowdin export settings](https://crowdin.com/project/metrolist/settings#export), enable **Skip untranslated strings**. Leave **Skip untranslated files** off so partially translated catalogs still ship. Crowdin omits untranslated Android XML entries and the app falls back to the base catalog. This setting does not apply to plain-text store listings. Check those for English replacements before merging.
 
-The [Custom Post-Export Processor](https://crowdin.com/project/metrolist/settings#file-processors) runs in Crowdin before the GitHub sync. It converts Android escapes for Compose, preserves the import credit notice and supplies the translated `other` form when Android XML omits a required `many` form. CI validates the exported files without pushing a second commit.
+The [Custom Post-Export Processor](https://crowdin.com/project/metrolist/settings#file-processors) runs in Crowdin before the GitHub sync. It converts Android escapes for Compose and preserves the import credit notice. CI validates the exported files without pushing a second commit.
 
-The [processor source](../scripts/crowdin-post-export.js) is a copy of the live configuration. To update it, save the same code in Crowdin under **Settings > File Processors**. Re-save the source file settings to refresh cached exports, then use **Translations > Build & Download** and validate the XML with the locale mappings in [crowdin.yml](../crowdin.yml).
+Android XML can omit the CLDR `many` form used for multiples of a million. Crowdin's processor cannot read the repository, so the [generator](../scripts/generate_crowdin_processor.py) compiles distinct `many` forms from the catalogs into the [processor](../scripts/crowdin-post-export.js). An exported `many` always wins. If it is missing, the processor keeps the catalog's wording when the locale, key and `other` match. Otherwise it copies the new `other` form.
+
+To update the processor, run `python3 scripts/generate_crowdin_processor.py` from the current checkout and paste its output into **Settings > File Processors**. Re-save the source file settings to refresh cached exports, then use **Translations > Build & Download** and validate the XML with the locale mappings in [crowdin.yml](../crowdin.yml).
 
 ## Translation mechanics
 

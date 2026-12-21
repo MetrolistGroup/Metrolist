@@ -1,3 +1,9 @@
+// Deploy the output of scripts/generate_crowdin_processor.py.
+function millionForm(name, other) {
+    // Generated plural rules
+    return other.replace('quantity="other"', 'quantity="many"');
+}
+
 // Metrolist Compose resources. Leave other Crowdin files unchanged.
 if (/(^|\/)strings\.xml$/.test(fileName)) {
     // Drop source-only translator hints, including those for skipped strings.
@@ -15,10 +21,10 @@ if (/(^|\/)strings\.xml$/.test(fileName)) {
         });
     // Android omits the CLDR million form in these languages.
     if (/^(ca|es|fr|it|pt|lld|scn|vec)(-|$)/.test(languageId)) {
-        content = content.replace(/<plurals\b[^>]*>[\s\S]*?<\/plurals>/g, function (block) {
+        content = content.replace(/<plurals\b[^>]*\bname="([^"]+)"[^>]*>[\s\S]*?<\/plurals>/g, function (block, name) {
             if (block.indexOf('quantity="many"') >= 0) return block;
-            return block.replace(/([ \t]*<item quantity="other">[\s\S]*?<\/item>)/,
-                function (other) { return other.replace('quantity="other"', 'quantity="many"') + "\n" + other; });
+            return block.replace(/([ \t]*)(<item quantity="other">[\s\S]*?<\/item>)/,
+                function (line, indent, other) { return indent + millionForm(name, other) + "\n" + line; });
         });
     }
 }
