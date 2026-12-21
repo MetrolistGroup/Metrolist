@@ -104,6 +104,10 @@ compose {
     }
 }
 
+composeCompiler {
+    includeTraceMarkers.set(false)
+}
+
 configurations.matching { it.name.startsWith("jvm") }.configureEach {
     exclude(group = "org.jetbrains.kotlin", module = "kotlin-reflect")
 }
@@ -775,71 +779,74 @@ compose.desktop {
             configurationFiles.from(project.file("proguard-rules.pro"))
 
             // Temurin can link from lib/modules; the Compose packaging plugin only discovers JMOD libraries.
-            val jdkHome =
-                desktopJavaLauncher
-                    .get()
-                    .metadata.installationPath.asFile
-            if (!jdkHome.resolve("jmods").isDirectory) {
-                val moduleClasses =
-                    layout.buildDirectory
-                        .dir("proguard/jdk-classes")
+            if (!isAndroidOnlyBuild) {
+                val jdkHome =
+                    desktopJavaLauncher
                         .get()
-                        .asFile
-                val libraryConfiguration =
-                    layout.buildDirectory
-                        .file("proguard/jdk-libraries.pro")
-                        .get()
-                        .asFile
-                val extractJdkClasses =
-                    tasks.register<Exec>("extractProguardJdkClasses") {
-                        inputs.file(jdkHome.resolve("lib/modules"))
-                        outputs.dir(moduleClasses)
-                        outputs.file(libraryConfiguration)
-                        commandLine(
-                            jdkHome.resolve("bin/jimage${if (platform == "win") ".exe" else ""}"),
-                            "extract",
-                            "--include=glob:**.class",
-                            "--dir=$moduleClasses",
-                            jdkHome.resolve("lib/modules"),
-                        )
-                        doFirst { moduleClasses.deleteRecursively() }
-                        doLast {
-                            check(moduleClasses.resolve("java.base/java/lang/Object.class").isFile) {
-                                "JDK runtime image extraction did not produce java.base classes"
-                            }
-                            libraryConfiguration.writeText(
-                                moduleClasses.listFiles().orEmpty().filter { it.isDirectory }.sortedBy { it.name }.joinToString("\n") {
-                                    "-libraryjars 'jdk-classes/${it.name}'(!module-info.class)"
-                                },
+                        .metadata.installationPath.asFile
+                if (!jdkHome.resolve("jmods").isDirectory) {
+                    val moduleClasses =
+                        layout.buildDirectory
+                            .dir("proguard/jdk-classes")
+                            .get()
+                            .asFile
+                    val libraryConfiguration =
+                        layout.buildDirectory
+                            .file("proguard/jdk-libraries.pro")
+                            .get()
+                            .asFile
+                    val extractJdkClasses =
+                        tasks.register<Exec>("extractProguardJdkClasses") {
+                            inputs.file(jdkHome.resolve("lib/modules"))
+                            outputs.dir(moduleClasses)
+                            outputs.file(libraryConfiguration)
+                            commandLine(
+                                jdkHome.resolve("bin/jimage${if (platform == "win") ".exe" else ""}"),
+                                "extract",
+                                "--include=glob:**.class",
+                                "--dir=$moduleClasses",
+                                jdkHome.resolve("lib/modules"),
                             )
+                            doFirst { moduleClasses.deleteRecursively() }
+                            doLast {
+                                check(moduleClasses.resolve("java.base/java/lang/Object.class").isFile) {
+                                    "JDK runtime image extraction did not produce java.base classes"
+                                }
+                                libraryConfiguration.writeText(
+                                    moduleClasses.listFiles().orEmpty().filter { it.isDirectory }.sortedBy { it.name }.joinToString("\n") {
+                                        "-libraryjars 'jdk-classes/${it.name}'(!module-info.class)"
+                                    },
+                                )
+                            }
                         }
-                    }
-                configurationFiles.from(files(libraryConfiguration).builtBy(extractJdkClasses))
+                    configurationFiles.from(files(libraryConfiguration).builtBy(extractJdkClasses))
+                }
             }
         }
 
         mainClass = "com.metrolist.desktop.MainKt"
-        javaHome =
-            (
-                providers.gradleProperty("metrolist.desktop.javaHome").orNull?.let { home ->
+        if (!isAndroidOnlyBuild) {
+            javaHome =
+                (
+                    providers.gradleProperty("metrolist.desktop.javaHome").orNull?.let { home ->
+                        val release = Properties().apply { file("$home/release").inputStream().use(::load) }
+                        val architecture = release.getProperty("OS_ARCH").trim('"')
+                        val expectedArchitectures = if (isArm64) setOf("aarch64", "arm64") else setOf("x86_64", "amd64")
+                        require(architecture in expectedArchitectures) {
+                            "Packaging JDK architecture $architecture does not match $targetArchitecture"
+                        }
+                        home
+                    } ?: desktopJavaLauncher
+                        .get()
+                        .metadata.installationPath.asFile.absolutePath
+                ).also { home ->
                     val release = Properties().apply { file("$home/release").inputStream().use(::load) }
-                    val architecture = release.getProperty("OS_ARCH").trim('"')
-                    val expectedArchitectures = if (isArm64) setOf("aarch64", "arm64") else setOf("x86_64", "amd64")
-                    require(architecture in expectedArchitectures) {
-                        "Packaging JDK architecture $architecture does not match $targetArchitecture"
+                    val javaVersion = Runtime.Version.parse(release.getProperty("JAVA_VERSION").trim('"'))
+                    require(javaVersion.feature() == 25 && javaVersion >= Runtime.Version.parse("25.0.5.1")) {
+                        "Packaging requires Java 25.0.5.1 or a newer Java 25 update to fix CVE-2026-114938; found $javaVersion."
                     }
-                    home
-                } ?: desktopJavaLauncher
-                    .get()
-                    .metadata.installationPath.asFile.absolutePath
-            ).also { home ->
-                if (isAndroidOnlyBuild) return@also
-                val release = Properties().apply { file("$home/release").inputStream().use(::load) }
-                val javaVersion = Runtime.Version.parse(release.getProperty("JAVA_VERSION").trim('"'))
-                require(javaVersion.feature() == 25 && javaVersion >= Runtime.Version.parse("25.0.5.1")) {
-                    "Packaging requires Java 25.0.5.1 or a newer Java 25 update to fix CVE-2026-114938; found $javaVersion."
                 }
-            }
+        }
         jvmArgs +=
             listOf(
                 "-Dorg.slf4j.simpleLogger.log.org.freedesktop.dbus=warn",
@@ -956,9 +963,9 @@ val cdsCache =
 afterEvaluate {
     tasks.withType<AbstractProguardTask>().configureEach {
         javaHome.set(
-            desktopJavaLauncher
-                .get()
-                .metadata.installationPath.asFile.absolutePath,
+            desktopJavaLauncher.map {
+                it.metadata.installationPath.asFile.absolutePath
+            },
         )
     }
     tasks.withType<AbstractJPackageTask>().configureEach {

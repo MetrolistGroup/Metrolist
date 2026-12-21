@@ -27,6 +27,8 @@ import org.w3c.dom.Node
 import java.util.Locale
 import java.util.zip.ZipFile
 import javax.xml.parsers.DocumentBuilderFactory
+import javax.xml.stream.XMLInputFactory
+import javax.xml.stream.XMLStreamConstants
 import javax.xml.transform.TransformerFactory
 import javax.xml.transform.dom.DOMSource
 import javax.xml.transform.stream.StreamResult
@@ -190,15 +192,36 @@ java {
     }
 }
 
+composeCompiler {
+    includeTraceMarkers.set(false)
+}
+
 val sentryAuthToken = providers.environmentVariable("SENTRY_AUTH_TOKEN").filter(String::isNotBlank)
 val appVersion = providers.gradleProperty("appVersion").get()
 // Match isCrashReportingAvailable. Nightlies never initialize Sentry.
 val includeCrashReporting = '+' !in appVersion
-val bundledLanguageParser =
-    DocumentBuilderFactory
-        .newInstance()
-        .apply { setFeature("http://apache.org/xml/features/disallow-doctype-decl", true) }
-        .newDocumentBuilder()
+val bundledLanguageXmlFactory =
+    XMLInputFactory.newInstance().apply {
+        setProperty(XMLInputFactory.SUPPORT_DTD, false)
+        setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, false)
+    }
+
+fun catalogHasEntries(catalog: File): Boolean =
+    catalog.inputStream().buffered().use { stream ->
+        val reader = bundledLanguageXmlFactory.createXMLStreamReader(stream)
+        try {
+            while (reader.hasNext()) {
+                if (reader.next() == XMLStreamConstants.START_ELEMENT) {
+                    val name = reader.localName
+                    if (name == "string" || name == "plurals") return true
+                }
+            }
+            false
+        } finally {
+            reader.close()
+        }
+    }
+
 val bundledLanguageTags =
     rootProject
         .file("shared/src/commonMain/composeResources")
@@ -208,8 +231,7 @@ val bundledLanguageTags =
         .filter { it.isDirectory && it.name.startsWith("values-") && it.name != "values-xml" }
         .filter { directory ->
             val catalog = File(directory, "strings.xml").takeIf(File::isFile) ?: return@filter false
-            val root = bundledLanguageParser.parse(catalog).documentElement
-            root.getElementsByTagName("string").length > 0 || root.getElementsByTagName("plurals").length > 0
+            catalogHasEntries(catalog)
         }.map { directory ->
             val qualifier = directory.name.removePrefix("values-")
             val languageTag =
