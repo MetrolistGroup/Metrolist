@@ -8,7 +8,7 @@
     <!-- Translators: Label for app name in the multiple app screens. -->
     <!-- Translators: Apple mobile platform name displayed in application information. -->
     <!-- Translators: Navigation label for home in the multiple app screens. -->
-    <string name="home">Kot</string>
+    <string name="home">Koti</string>
     <!-- Translators: Label for offline mode in the app-wide dialogs. -->
     <string name="offline_mode">Offline-tila</string>
     <!-- Translators: Label for songs in the multiple app screens. -->
@@ -388,7 +388,7 @@
     <!-- Translators: Label for repeat mode off in the playback queue and full player. -->
     <string name="repeat_mode_off">Toistotila pois päältä</string>
     <!-- Translators: Label for repeat mode one in the playback queue and full player. -->
-    <string name="repeat_mode_one">Toista nykyinen laulu</string>
+    <string name="repeat_mode_one">Toista nykyinen kappale</string>
     <!-- Translators: Label for repeat mode all in the playback queue and full player. -->
     <string name="repeat_mode_all">Toista jono</string>
     <!-- Queue Title -->
@@ -509,7 +509,7 @@
     <!-- Translators: Option or section label for max song cache size in the settings. -->
     <string name="max_song_cache_size">Laulujen välimuistin enimmäiskoko</string>
     <!-- Translators: Imperative action label for clear song cache in the settings. -->
-    <string name="clear_song_cache">Tyhjennä laulujen välimuisti</string>
+    <string name="clear_song_cache">Tyhjennä kappaleiden välimuisti</string>
     <!-- Translators: Option or section label for location in the storage settings. -->
     <string name="song_cache_location">Lauluvälimuistin sijainti</string>
     <!-- Translators: Option or section label for location internal in the storage settings. -->
@@ -593,13 +593,13 @@
     <!-- Translators: Name of the auto-generated playlist with the most played songs of the last 30 days. -->
     <string name="history_playlist_monthly">Kuukauden suosikkikappaleet</string>
     <!-- Translators: Label for YouTube history when offline in the playback queue. -->
-    <string name="queue_youtube_history_when_offline">Tallenna YouTube-kuunteluhistoria offline-tilassa</string>
+    <string name="queue_youtube_history_when_offline">Tallenna Youtube-kuunteluhistoria offline-tilassa</string>
     <!-- Translators: Supporting text beneath the YouTube history when offline option in the playback queue. -->
     <string name="queue_youtube_history_when_offline_desc">Sovellus tallentaa kuuntelutiedot tälle laitteelle ja lähettä ne uudelleen verkkoyhteyden palattua sovelluksen ollessa käynnissä. Keskeytettyä historiaa ei tallenneta.</string>
     <!-- Translators: Imperative action label for history in the search. -->
     <string name="search_history">Hakuhistoria</string>
     <!-- Translators: Privacy switch that hides songs played from search without deleting them. -->
-    <string name="hide_recent_searches">Piilota "viimeisimmistä hauista"</string>
+    <string name="hide_recent_searches">Piilota \"viimeisimmistä hauista\"</string>
     <!-- Translators: Imperative action label for pause search history in the settings. -->
     <string name="pause_search_history">Keskeytä hakuhistoria</string>
     <!-- Translators: Imperative action label for clear search history in the Home and browse screens and settings. -->
@@ -636,9 +636,9 @@
     <string name="show_on_home">Näytä Kodissa</string>
     <string name="show_again">Näytä uudelleen</string>
     <string name="restore_hidden_item_title">Näytä uudelleen?</string>
-    <string name="restore_hidden_item_message">Näytä "%1$s" uudelleen?</string>
+    <string name="restore_hidden_item_message">Näytä \"%1$s\" uudelleen?</string>
     <string name="unblock_artist_title">Poista artistin esto?</string>
-    <string name="unblock_artist_message">Sallitaanko "%1$s" uudestaan jonoissa, suosituksissa ja tilastoissa?</string>
+    <string name="unblock_artist_message">Sallitaanko \"%1$s\" uudestaan jonoissa, suosituksissa ja tilastoissa?</string>
     <!-- Translators: Imperative action label for hide from library in the multiple app screens. -->
     <string name="hide_from_library">Piilota kirjastosta</string>
     <string name="hide_from_library_local">Piilota paikallisesti</string>
@@ -744,7 +744,7 @@
     <string name="discord_status_not_initialized">Ei aloitettu</string>
     <!-- Translators: Label for authorized in the Discord integration. -->
     <string name="discord_status_authorized">Valtuutettu</string>
-    <string name="discord_activity_sharing_hint">Jos muut eivät nää musiikkiasi, valitse "Jaa oma toiminta" Discordin asetuksissa.</string>
+    <string name="discord_activity_sharing_hint">Jos muut eivät nää musiikkiasi, valitse \"Jaa oma toiminta\" Discordin asetuksissa.</string>
     <!-- Translators: Error message about denied in the Discord integration. -->
     <string name="discord_error_denied">Discord eväsi valtuutuksen.</string>
     <!-- Translators: Error message about connection in the Discord integration. -->
@@ -1078,19 +1078,19 @@
     <!-- Translators: Option label for the floating top app bar in the Appearance settings. -->
     <string name="appearance_floating_top_bar">Leijuva yläpalkki</string>
     <!-- Translators: Supporting text beneath the floating top bar option in the Appearance settings. -->
-    <string name="appearance_floating_top_bar_description">Show the top bar as separate floating rounded buttons instead of a bar attached to the top of the screen.</string>
+    <string name="appearance_floating_top_bar_description">Näytä yläpalkki erillisinä leijuvina nappeina näytön yläosaan kiinnitetyn palkin sijaan.</string>
     <!-- Translators: Option or section label for swipe song gesture in the Appearance settings. -->
     <string name="appearance_swipe_song_gesture">Kappaleiden pyyhkäisyeleet</string>
     <!-- Translators: Supporting text beneath the swipe song gesture option in the Appearance settings. -->
-    <string name="appearance_swipe_song_gesture_description">Vedä laulu vasemmalle siirtääksesi sen jonoon tai oikealle toistaaksesi sen seuraavaksi</string>
+    <string name="appearance_swipe_song_gesture_description">Vedä kappale vasemmalle siirtääksesi sen jonoon tai oikealle toistaaksesi sen seuraavaksi</string>
     <!-- Translators: Option or section label for swipe song gesture playlists in the Appearance settings. -->
     <string name="appearance_swipe_song_gesture_playlists">Kappaleiden pyyhkäisyeleet soittolistoissa</string>
     <!-- Translators: Supporting text beneath the swipe song gesture playlists option in the Appearance settings. -->
-    <string name="appearance_swipe_song_gesture_playlists_description">Vedä laulua poistaaksesi sen soittolistasta</string>
+    <string name="appearance_swipe_song_gesture_playlists_description">Pyyhkäise kappaletta poistaaksesi sen soittolistasta</string>
     <!-- Translators: Option or section label for swipe song gesture in queue in the Appearance settings. -->
-    <string name="appearance_swipe_song_gesture_queue">Swipe song gesture in queue</string>
+    <string name="appearance_swipe_song_gesture_queue">Kappaleiden pyyhkäisyeleet jonossa</string>
     <!-- Translators: Supporting text beneath the swipe song gesture in queue option in the Appearance settings. The swipe moves toward the start edge (left in LTR layouts, right in RTL layouts). -->
-    <string name="appearance_swipe_song_gesture_queue_description">Swipe a song toward the start edge to remove it from the queue even when locked</string>
+    <string name="appearance_swipe_song_gesture_queue_description">Pyyhkäise kappale aloitusreunaan poistaaksesi sen jonosta, jopa kun se on lukittu</string>
     <!-- Translators: Option or section label for enable haptic feedback in the Appearance settings. -->
     <string name="appearance_enable_haptic_feedback">Värinäeleet</string>
     <!-- Translators: Supporting text beneath the enable haptic feedback option in the Appearance settings. -->
@@ -1114,14 +1114,14 @@
     <!-- Translators: Title of the Lyrics settings screen. -->
     <string name="lyrics_settings_title">Sanoitukset</string>
     <!-- Translators: Action to open lyrics settings from the lyrics menu. -->
-    <string name="open_lyrics_settings">Lyrics settings</string>
+    <string name="open_lyrics_settings">Sanoitusasetukset</string>
     <!-- Translators: Label for upstream providers; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for sources in the player menu and lyrics view. -->
     <string name="sources">Lähteet</string>
     <!-- Translators: Supporting text beneath the upstream providers option in the lyrics. -->
     <!-- Translators: Supporting text beneath the provider better lyrics option in the lyrics. -->
     <string name="lyrics_provider_better_lyrics_description">Sanoihin synkronoituja TTML-tietoja laulajien rooleilla, taustalaulajilla ja translitteroinneilla, kun saatavilla</string>
-    <string name="lyrics_provider_limusic_description">Community lyrics synced to the exact YouTube video</string>
+    <string name="lyrics_provider_limusic_description">Yhteisön sanoituksia tiettyihin Youtube-videoihin synkronoituna</string>
     <!-- Translators: Supporting text beneath the provider unison option in the lyrics. -->
     <string name="lyrics_provider_unison_description">Yhteisön sanoituksia Youtube ID:n tai metadatan perusteella. Sanoitukset voivat olla sanoihin tai riveihin synkronoituja tai synkronoimattomia.</string>
     <!-- Translators: Supporting text beneath the provider LrcLib option in the lyrics. -->
@@ -1147,7 +1147,7 @@
     <!-- Translators: Supporting text beneath the respect agent positioning option in the lyrics. -->
     <string name="lyrics_respect_agent_positioning_desc">Asettelee sanoitukset laulajan roolin mukaan (esim. taustalaulu)</string>
     <!-- Translators: Label for alignment in the lyrics. -->
-    <string name="active_lyrics_alignment">Active lyric line alignment</string>
+    <string name="active_lyrics_alignment">Aktiivisen sanoitusrivin sijainti</string>
     <string name="lyrics_alignment">Sanoitusten sijainti</string>
     <!-- Translators: Label for behavior in the lyrics. -->
     <string name="lyrics_behavior">Sanoitusten käyttäytyminen</string>
@@ -1170,21 +1170,21 @@
     <!-- Translators: Supporting text beneath the show on player option in the lyrics. -->
     <string name="lyrics_show_on_player_desc">Näyttää nykyisen sanoitusrivin soittimessa</string>
     <!-- Translators: Switch label in the lyrics settings that places the active lyric line above the album art in the player. -->
-    <string name="lyrics_active_line_above_artwork">Lyrics above artwork</string>
+    <string name="lyrics_active_line_above_artwork">Sanoitukset kansikuvan päällä</string>
     <!-- Translators: Supporting text beneath the lyrics above artwork option in the lyrics settings. -->
-    <string name="lyrics_active_line_above_artwork_desc">Show the active lyric line above the album art instead of below it</string>
+    <string name="lyrics_active_line_above_artwork_desc">Näytä aktiivinen sanoitusrivi kansikuvan päällä eikä alla</string>
     <!-- Translators: Heading for general lyric-display options. -->
     <string name="lyrics_display">Näkymä</string>
     <!-- Translators: Heading for lyric accessibility options. -->
-    <string name="lyrics_accessibility">Accessibility</string>
+    <string name="lyrics_accessibility">Saavutettavuus</string>
     <!-- Translators: Toggle for highlighting lyrics only during their own timestamps. -->
-    <string name="lyrics_active_by_real_timing">Highlight lyrics by their timestamps</string>
+    <string name="lyrics_active_by_real_timing">Korosta sanoitukset niiden aikaleimojen mukaan</string>
     <!-- Translators: Supporting text beneath the real-timing lyrics accessibility option. -->
-    <string name="lyrics_active_by_real_timing_description">Highlight each line only during its own timing, even when lines overlap</string>
+    <string name="lyrics_active_by_real_timing_description">Korosta jokaista riviä vain niiden oman ajoituksensa ajan myös kun ne ovat limittäin</string>
     <!-- Translators: Toggle for progressively blurring lyrics farther from the active line. -->
-    <string name="lyrics_progressive_blur">Progressive lyrics blur</string>
+    <string name="lyrics_progressive_blur">Kasvava sanoitusten sumennus</string>
     <!-- Translators: Supporting text beneath the progressive lyrics blur accessibility option. -->
-    <string name="lyrics_progressive_blur_description">Gradually blur lines toward the edges while keeping the active line clear</string>
+    <string name="lyrics_progressive_blur_description">Kasvata sanoitusten sumennusta reunoja kohden pitäen aktiivisen rivin kuitenkin selvänä</string>
     <!-- Translators: Label for plus lighter blend mode toggle in lyrics settings. -->
     <string name="lyrics_plus_lighter">Plus lighter</string>
     <!-- Translators: Supporting text beneath the plus lighter option in lyrics settings. -->
@@ -1252,7 +1252,7 @@
     <!-- Translators: Option or section label for driving playlists in the Android Auto settings. -->
     <string name="android_auto_driving_playlists">Autosoittolista</string>
     <!-- Translators: Title of the setting that controls what happens when a song is selected in Android Auto search results. -->
-    <string name="android_auto_song_playback_mode">Search song playback</string>
+    <string name="android_auto_song_playback_mode">Haun kappaleiden toisto</string>
     <!-- Translators: Description text beneath the song playback mode option in the Android Auto settings. -->
     <string name="android_auto_song_playback_mode_desc">Select what plays when clicking a song from the search results</string>
     <!-- Translators: Option label for playing a queue of search results in the Android Auto settings. -->
@@ -1268,7 +1268,7 @@
     <!-- Translators: Title of the Android Auto setting for voice queries that match both a song title and an artist name. -->
     <string name="android_auto_voice_search_name_conflict">Voice search name conflicts</string>
     <!-- Translators: Description text beneath the voice search name conflict option in the Android Auto settings. -->
-    <string name="android_auto_voice_search_name_conflict_desc">Choose whether a name that matches both a song and an artist starts the song or the artist's songs.</string>
+    <string name="android_auto_voice_search_name_conflict_desc">Choose whether a name that matches both a song and an artist starts the song or the artist\'s songs.</string>
     <!-- Translators: Option label for preferring the song title when a voice query matches both a song and an artist. -->
     <string name="android_auto_voice_search_prefer_song">Prefer song</string>
     <!-- Translators: Option label for preferring the artist when a voice query matches both a song and an artist. -->
@@ -1289,7 +1289,7 @@
     <!-- Translators: Confirmation prompt for continue playback in the app-wide dialogs. -->
     <string name="continue_playback_title">Jatketaanko toistoa?</string>
     <!-- Translators: Confirmation prompt for continue playback in the app-wide dialogs. %1$s is the song title. -->
-    <string name="continue_playback_message">Toistetaanko "%1$s"?</string>
+    <string name="continue_playback_message">Toistetaanko \"%1$s\"?</string>
     <!-- Translators: Label for yes in the multiple app screens. -->
     <string name="yes">Kyllä</string>
     <!-- Translators: Label for no in the multiple app screens. -->
@@ -1814,7 +1814,7 @@
     <!-- Translators: Heading for available in the update settings. %1$s is the available app version. -->
     <string name="updates_available_title">Metrolist %1$s on saatavilla</string>
     <!-- Translators: Dialog or notice body text for available in the update settings. -->
-    <string name="updates_available_message">Klikkaa "Päivitä" ladataksesi päivityksen ja jatkaaksesi Androidin asentajapalveluun.</string>
+    <string name="updates_available_message">Klikkaa \"Päivitä\" ladataksesi päivityksen ja jatkaaksesi Androidin asentajapalveluun.</string>
     <!-- Translators: Option or section label for changelog preview in the update settings. -->
     <string name="updates_changelog_preview">Uutuudet</string>
     <!-- Translators: Lowercase inline status shown in parentheses after the app title. Keep the parentheses. -->
@@ -2629,7 +2629,7 @@
     <!-- Translators: Label for source in the song details. -->
     <string name="source">Lähde</string>
     <!-- Translators: Empty-state prompt for searching the YouTube Music catalog, not the local library. -->
-    <string name="start_typing_to_search_music">Aloita kirjoittaminen hakeaksesi YouTube Musicista</string>
+    <string name="start_typing_to_search_music">Aloita kirjoittaminen hakeaksesi Youtube Musicista</string>
     <!-- Translators: Label for activity in the listening statistics. -->
     <string name="statistics_activity">Toiminta</string>
     <!-- Translators: Label for duration hours minutes in the listening statistics. %1$d is the hour count; %2$d is the minute count. -->
@@ -2960,7 +2960,7 @@
     <!-- Translators: Warning beneath the sensitive-data message in advanced YouTube sign-in. -->
     <string name="token_login_sensitive_warning_generic">DO NOT share the token.</string>
     <!-- Translators: The labels are the signed-in token menu item, Show token, Save changes and Sign in. -->
-    <string name="token_login_guide">1. On a device where you are signed in, open the Metrolist account menu and select "%1$s". Turn on "%2$s" and copy the entire token.\n2. On this device, turn on "%2$s", replace all the text with your token and select "%3$s".\n\nIf verification fails, check your connection and make sure you copied the whole token. If you are still signed out, choose "%4$s" in the account menu.\n\nAnyone with your token can access your account.</string>
+    <string name="token_login_guide">1. On a device where you are signed in, open the Metrolist account menu and select \"%1$s\". Turn on \"%2$s\" and copy the entire token.\n2. On this device, turn on \"%2$s\", replace all the text with your token and select \"%3$s\".\n\nIf verification fails, check your connection and make sure you copied the whole token. If you are still signed out, choose \"%4$s\" in the account menu.\n\nAnyone with your token can access your account.</string>
     <!-- Translators: Error message about missing auth cookie in the advanced YouTube sign-in. -->
     <string name="token_login_error_missing_auth_cookie">Sisällytä SAPISID-, __Secure-1PAPISID- tai __Secure-3PAPISID-eväste.</string>
     <!-- Translators: Heading for picker in the account menu. -->
@@ -3096,7 +3096,7 @@
     <string name="cast_background_expired">Background casting ended. Reconnect and keep Metrolist open.</string>
     <string name="cast_listen_together_active">Leave Listen Together before casting.</string>
     <string name="cast_device_description_url">Device description URL</string>
-    <string name="cast_device_description_url_hint">Use the renderer's HTTP device description URL with its private IPv4 address. Hostnames are not supported.</string>
+    <string name="cast_device_description_url_hint">Use the renderer\'s HTTP device description URL with its private IPv4 address. Hostnames are not supported.</string>
     <!-- Translators: Message explaining permission required in the casting. -->
     <string name="cast_permission_required">Paikallisverkon käyttöoikeus vaaditaan striimaamiseen sopivien laitteiden löytämiseksi.</string>
     <!-- Translators: Imperative action label for no media in the casting. -->
@@ -3506,7 +3506,7 @@
     <!-- Translators: Imperative action label for sign in in the account menu. -->
     <string name="account_sign_in">Kirjaudu sisään</string>
     <string name="account_keyring_required">Metrolist needs access to your system keyring to restore your account. Unlock the keyring. Metrolist will retry automatically.</string>
-    <string name="account_linux_keyring_required">Metrolist needs a system keyring to restore your account. Install libsecret-tools or your distribution's package that provides secret-tool, and make sure your keyring is running and unlocked. Metrolist will retry automatically.</string>
+    <string name="account_linux_keyring_required">Metrolist needs a system keyring to restore your account. Install libsecret-tools or your distribution\'s package that provides secret-tool, and make sure your keyring is running and unlocked. Metrolist will retry automatically.</string>
     <!-- Translators: Error message about logout WebView in the account menu. -->
     <string name="account_logout_webview_failed">Kirjauduttu ulos, mutta WebView:n kirjautumisprofiilia ei voitu poistaa.</string>
     <!-- Translators: Error message about WebView remove in the account menu. -->
@@ -4251,7 +4251,7 @@
     <string name="detail_remove_token">Poista tokeni</string>
     <!-- Translators: Label for thumbnail URL in the desktop player. -->
     <!-- Translators: Label for dislike this song on YouTube music in the player menu. -->
-    <string name="dislike_this_song_on_youtube_music">Lisää Ei-tykkäys YouTube Musiciin</string>
+    <string name="dislike_this_song_on_youtube_music">Lisää Ei-tykkäys Youtube Musiciin</string>
     <!-- Translators: Label for technical information in the desktop player. -->
     <string name="technical_information">Tekniset tiedot</string>
     <!-- Desktop queue / context menu descriptions -->
@@ -4677,7 +4677,7 @@
     <string name="import_provider_apple_music_desc">Yhdistä tilisi tai liitä Apple Music -linkki</string>
     <!-- Translators: Label for provider YouTube in the playlist import. -->
     <!-- Translators: Supporting text beneath the provider YouTube option in the playlist import. -->
-    <string name="import_provider_youtube_desc">Tuo julkisia soittolistoja YouTubesta tai liitä Youtube Music -linkki</string>
+    <string name="import_provider_youtube_desc">Tuo julkisia soittolistoja Youtubesta tai liitä Youtube Music -linkki</string>
     <!-- Translators: Label for provider deezer in the playlist import. -->
     <!-- Translators: Supporting text beneath the provider deezer option in the playlist import. -->
     <string name="import_provider_deezer_desc">Yhdistä tilisi tai liitä Deezer-linkki</string>
@@ -4795,9 +4795,9 @@
     <!-- Translators: Confirmation message about notification in the playlist import. %1$d is the imported song count; %2$s is the playlist name. -->
     <string name="import_notification_success">Tuotu %1$d kappaletta soittolistaan \u0022%2$s\u0022</string>
     <!-- Translators: Label for notification partial in the playlist import. %1$d is the imported song count; %2$s is the playlist name; %3$d is the unmatched song count. -->
-    <string name="import_notification_partial">Tuotiin %1$d kappaletta kohteeseen "%2$s" (%3$d kappaletta ei löytynyt)</string>
+    <string name="import_notification_partial">Tuotiin %1$d kappaletta kohteeseen \"%2$s\" (%3$d kappaletta ei löytynyt)</string>
     <!-- Translators: Error message about notification in the playlist import. %1$s is the playlist name; %2$s is the failure reason. -->
-    <string name="import_notification_failed">Tuonti epäonnistui: "%1$s": %2$s</string>
+    <string name="import_notification_failed">Tuonti epäonnistui: \"%1$s\": %2$s</string>
     <!-- Translators: Error message about unsupported link in the playlist import. -->
     <string name="import_error_unsupported_link">Tätä linkkiä ei tunnistettu tai sitä ei tueta.</string>
     <!-- Translators: Error message about empty playlist in the playlist import. -->
@@ -4811,7 +4811,7 @@
     <!-- Translators: Heading for duplicate playlist in the playlist import. -->
     <string name="import_duplicate_playlist_title">Soittolista on jo olemassa</string>
     <!-- Translators: Confirmation prompt for duplicate playlist in the playlist import. %1$s is the playlist name; %2$d is the existing song count. -->
-    <string name="import_duplicate_playlist_message">Soittolista nimeltä "%1$s" on jo olemassa. Siinä on %2$d kappaletta. Haluatko silti jatkaa tuontia?</string>
+    <string name="import_duplicate_playlist_message">Soittolista nimeltä \"%1$s\" on jo olemassa. Siinä on %2$d kappaletta. Haluatko silti jatkaa tuontia?</string>
     <!-- Translators: Imperative action label for duplicate playlist import anyway in the playlist import. -->
     <string name="import_duplicate_playlist_import_anyway">Tuo silti</string>
     <!-- Translators: Imperative action label for duplicate playlist skip in the playlist import. -->
@@ -4833,7 +4833,7 @@
     <!-- Translators: Error message about YouTube dedicated flow in the playlist import. -->
     <string name="import_error_youtube_dedicated_flow">Youtube-soittolistat on tuotava erillisen Youtube-tuonnin kautta</string>
     <!-- Translators: Error message about invalid YouTube URL; retained for translation compatibility but not currently referenced by app code. -->
-    <string name="import_error_invalid_youtube_url">Virheellinen YouTube-soittolistan URL-osoite</string>
+    <string name="import_error_invalid_youtube_url">Virheellinen Youtube-soittolistan URL-osoite</string>
     <!-- Translators: Error message about no tracks recognized in the playlist import. -->
     <string name="import_error_no_tracks_recognized">Annetusta tekstistä tai linkistä ei löytynyt kappaleita</string>
     <!-- Translators: Heading for default imported playlist in the playlist import. -->
@@ -4911,14 +4911,14 @@
     <!-- Translators: Label for ms unit in the Android app. -->
     <string name="bitrate_value">%1$d kbit/s</string>
     <string name="sample_rate_value">%1$d Hz</string>
-    <string name="import_error_unsupported_playlist_entries">Tämä soittolista sisältää paikallisia tiedostoja tai suoria linkkejä, joita Android ei voi käyttää. Tuo YouTube-linkkejä sisältävä soittolista tai valitse paikalliset tiedostot tietokoneella.</string>
+    <string name="import_error_unsupported_playlist_entries">Tämä soittolista sisältää paikallisia tiedostoja tai suoria linkkejä, joita Android ei voi käyttää. Tuo Youtube-linkkejä sisältävä soittolista tai valitse paikalliset tiedostot tietokoneella.</string>
     <string name="import_error_local_files_require_local_playlist">Paikallisia äänitiedostoja voi tuoda vain paikalliseen soittolistaan.</string>
     <string name="import_error_file_read_failed">Soittolistatiedostoa ei voitu lukea. Valitse se uudelleen ja myönnä tiedoston käyttöoikeus.</string>
     <string name="device_connect_sync_conflict">Pysäytä etätoisto ennen muihin laitteisiin striimaamista.</string>
     <string name="device_connect_sync_stale_queue">Jono muuttui. Yritä uudelleen.</string>
     <string name="device_connect_sync_too_large">Jono on liian pitkä synkronoitavaksi.</string>
     <string name="device_connect_this_device_label">Tämä laite</string>
-    <string name="device_connect_pair_hint">Lisätäksesi uuden laitteen, avaa "Integraatiot" asetuksista.</string>
+    <string name="device_connect_pair_hint">Lisätäksesi uuden laitteen, avaa \"Integraatiot\" asetuksista.</string>
     <string name="device_connect_unshareable_queue">Tämä jono sisältää paikallisia tiedostoja, eikä sitä voi jakaa.</string>
     <!-- Translators: Heading for the Canvas animated artwork source order setting. -->
     <string name="canvas_content_order">Taustavideoiden lähteiden järjestys</string>
@@ -4949,7 +4949,7 @@
     <string name="lyrics_share_story_style">Customize image</string>
     <string name="lyrics_share_color">%1$s: #%2$s</string>
     <string name="lyrics_share_save_image">Tallenna PNG</string>
-    <string name="lyrics_share_text">"%1$s"\n\n%2$s - %3$s\n%4$s</string>
+    <string name="lyrics_share_text">\"%1$s\"\n\n%2$s - %3$s\n%4$s</string>
     <string name="edit_artist">Muokkaa artistia</string>
     <string name="artist_name">Artistin nimi</string>
     <string name="clear_artist_alias">Poista artistin alias</string>
@@ -5088,18 +5088,18 @@
     <string name="copy_error">Copy error</string>
     <string name="playlist_save_stopped">Stopped adding to %1$s. Retry to finish.</string>
     <string name="playlist_cache_failed">Saved to %1$s on YouTube. Retry to refresh this device.</string>
-    <string name="playlist_save_failed">Couldn't add to %1$s</string>
+    <string name="playlist_save_failed">Couldn\'t add to %1$s</string>
     <string name="playlist_save_pending">Saved to %1$s. Will sync when online.</string>
     <string name="playlist_save_skipped">Skipped duplicates in %1$s</string>
     <string name="playlist_add_progress">Käsiteltiin %1$d/%2$d kappaletta</string>
-    <string name="upload_sign_in_required">Kirjaudu sisään YouTube Musiciin ennen kappaleiden lähettämistä.</string>
+    <string name="upload_sign_in_required">Kirjaudu sisään Youtube Musiciin ennen kappaleiden lähettämistä.</string>
     <string name="upload_unsupported_type">Youtube Music ei tue tätä tiedostotyyppiä. Muunna se MP3-, M4A-, WMA-, FLAC- tai OGG-muotoon ennen kuin yrität uudelleen. OGG Opus -tiedostot ovat myös tuettuja.</string>
     <string name="upload_empty_file">Valittu tiedosto on tyhjä tai sen kokoa ei tiedetä.</string>
-    <string name="upload_too_large">YouTube Musiciin ladattavien tiedostojen on oltava alle 300 Mt.</string>
+    <string name="upload_too_large">Youtube Musiciin ladattavien tiedostojen on oltava alle 300 Mt.</string>
     <string name="upload_http_error">Lähettäminen epäonnistui (%1$d).</string>
-    <string name="upload_already_exists">Tämä kappale on jo YouTube Music -latauksissasi.</string>
+    <string name="upload_already_exists">Tämä kappale on jo Youtube Music -latauksissasi.</string>
     <string name="delete_upload">Poista lataus</string>
-    <string name="delete_upload_question">Poistetaanko tämä lataus YouTube Musicista?</string>
+    <string name="delete_upload_question">Poistetaanko tämä lataus Youtube Musicista?</string>
     <string name="like_all">Like all</string>
     <string name="dislike_all">Dislike all</string>
     <!-- Translators: Review heading. Quantity is the number of selected playlists; %1$s is the provider name. -->
@@ -5238,7 +5238,7 @@
     <string name="library_load_failed">Kirjastoasi ei voitu ladata. Tarkista yhteys ja yritä uudelleen.</string>
     <string name="recognition_microphone_permission_description">Salli mikrofonin käyttö musiikin tunnistamiseksi. Jos lupapyyntöä ei enää näytetä, myönnä lupa sovellusasetuksissa.</string>
     <string name="app_font_reset_confirm">Poistetaanko tuotu fontti ja käytetäänkö järjestelmän fonttia?</string>
-    <string name="android_auto_playlists_load_failed">Kaikkia YouTube-soittolistoja ei voitu ladata.</string>
+    <string name="android_auto_playlists_load_failed">Kaikkia Youtube-soittolistoja ei voitu ladata.</string>
     <string name="import_choose_single_playlist">Valitse soittolista tai tykätyt kappaleet tuotavaksi omaan kohteeseensa.</string>
     <string name="import_error_track_limit">Valitse vähemmän soittolistoja. Yksi tuonti voi sisältää enintään %1$d kappaletta.</string>
     <string name="updates_notification_settings">Androidin ilmoitusasetukset</string>
@@ -5328,7 +5328,7 @@
     <string name="lastfm_service_error">Last.fm-kirjautuminen ei ole käytettävissä. Yritä myöhemmin uudelleen.</string>
     <string name="chip_content_description">%1$s, chip</string>
     <string name="global_lyrics_offset">Global lyrics offset</string>
-    <string name="global_lyrics_offset_description">This offset applies to all songs in addition to each song's adjustment. Positive values show lyrics earlier. Negative values show them later.</string>
+    <string name="global_lyrics_offset_description">This offset applies to all songs in addition to each song\'s adjustment. Positive values show lyrics earlier. Negative values show them later.</string>
     <string name="tempo_pitch_presets">Saved presets</string>
     <string name="tempo_pitch_save_preset">Save preset</string>
     <string name="tempo_pitch_preset_name">Preset name</string>
@@ -5386,7 +5386,7 @@
     <string name="artist_photo_open_original">Open original</string>
     <string name="artist_photo_content_description">Photo of %1$s</string>
     <string name="artist_photo_uploaded">Uploaded %1$s</string>
-    <string name="artist_photo_view_author">View uploader's Last.fm profile</string>
+    <string name="artist_photo_view_author">View uploader\'s Last.fm profile</string>
     <string name="artist_photo_details_unavailable">Image details unavailable</string>
     <string name="android_auto_quick_add_playlist">Quick-add playlist</string>
     <string name="android_auto_quick_add_playlist_not_set">Choose a quick-add playlist in Android Auto settings.</string>
@@ -5402,7 +5402,7 @@
     <string name="keep_paused_on_song_change">Keep paused when changing songs</string>
     <string name="keep_paused_on_song_change_description">Stay paused when skipping or selecting another song on this device</string>
     <string name="play_alongside_other_apps">Play alongside other apps</string>
-    <string name="play_alongside_other_apps_description">Keep music playing when other apps play audio or use the microphone. Metrolist won't request audio focus except in cars, which need it to play sound.</string>
+    <string name="play_alongside_other_apps_description">Keep music playing when other apps play audio or use the microphone. Metrolist won\'t request audio focus except in cars, which need it to play sound.</string>
     <string name="error_audio_output_unavailable">The audio output is unavailable. Check your system audio settings, then try playing again.</string>
     <string name="playlist_removed_from_youtube">This playlist is no longer available on YouTube Music and was removed from your library. Downloaded songs are still available.</string>
     <string name="mini_player_cookie_artwork">Cookie-shaped artwork</string>
@@ -5436,7 +5436,7 @@
     <string name="settings_appearance_overview">Teema, fontit ja soittimen ulkoasu</string>
     <string name="settings_android_auto_overview">Auton soittolistat ja pikalisäyksen kohde</string>
     <string name="settings_about_overview">Tekijät, yhteisön linkit ja lisenssit</string>
-    <string name="settings_supported_links_overview">Valitse, mitkä YouTube-linkit avataan Metrolistissä</string>
+    <string name="settings_supported_links_overview">Valitse, mitkä Youtube-linkit avataan Metrolistissä</string>
     <string name="settings_equalizer_overview">Äänen esiasetukset, taajuuskaistat ja profiilit</string>
     <string name="settings_fonts_overview">Fonttien valinta ja tuonti</string>
     <string name="settings_artwork_overview">Animoidut kansikuvat, kuvalähteet ja videon laatu</string>
@@ -5454,10 +5454,10 @@
     <string name="settings_release_overview">Julkaisutiedot ja asennusvaihtoehdot</string>
     <string name="settings_notification_access_summary">Valitse, mitkä ilmoitukset Android sallii Metrolistille</string>
     <string name="settings_crash_reports_summary">Read and share saved crash reports</string>
-    <string name="settings_content_language_summary">YouTube Musicin haun ja suositusten kieli</string>
-    <string name="settings_content_country_summary">YouTube Musicin listojen ja suositusten alue</string>
-    <string name="settings_artist_icon_summary">Valitse profiilikuvat YouTubesta, Apple Musicista, Last.fm:stä tai omista kuvista</string>
-    <string name="settings_artist_banner_summary">Valitse bannerikuvat YouTubesta, Apple Musicista, Last.fm:stä tai omista kuvista</string>
+    <string name="settings_content_language_summary">Youtube Musicin haun ja suositusten kieli</string>
+    <string name="settings_content_country_summary">Youtube Musicin listojen ja suositusten alue</string>
+    <string name="settings_artist_icon_summary">Valitse profiilikuvat Youtubesta, Apple Musicista, Last.fm:stä tai omista kuvista</string>
+    <string name="settings_artist_banner_summary">Valitse bannerikuvat Youtubesta, Apple Musicista, Last.fm:stä tai omista kuvista</string>
     <string name="settings_auto_playlist_summary">Näytä tämä automaattinen soittolista kirjastossa</string>
     <string name="settings_palette_style_summary">Muuta tapaa, jolla sovellus yhdistää luotuja teemavärejä</string>
     <string name="settings_library_density_summary">Sarakkeiden määrä kirjaston ruudukossa</string>
@@ -5526,15 +5526,15 @@
     <string name="ai_setup_browser_failed">Could not open the browser. Try again.</string>
     <string name="ai_setup_sign_in">Sign in to OpenRouter</string>
     <string name="ai_setup_configure">Choose your model and language</string>
-    <string name="ai_setup_model_description">This model translates your lyrics for free within OpenRouter's limits. A song can use more than one request. You can choose paid models and other providers in the advanced settings.</string>
+    <string name="ai_setup_model_description">This model translates your lyrics for free within OpenRouter\'s limits. A song can use more than one request. You can choose paid models and other providers in the advanced settings.</string>
     <string name="ai_setup_verify_description">Done sends a short sample to your chosen free model. Translation turns on only after the test succeeds.</string>
     <string name="ai_setup_verifying">Testing translation…</string>
-    <string name="ai_setup_privacy_hint">Your OpenRouter data policy excludes this model's endpoints. Review the free-model and provider options in OpenRouter's privacy settings, then retry.</string>
+    <string name="ai_setup_privacy_hint">Your OpenRouter data policy excludes this model\'s endpoints. Review the free-model and provider options in OpenRouter\'s privacy settings, then retry.</string>
     <string name="ai_setup_key_hint">Sign in to OpenRouter again to replace the invalid or expired key, then retry.</string>
     <string name="ai_setup_credit_hint">Check your account balance and the credit limit on your OpenRouter key. An OAuth key can have its own limit. Retry after resolving the limit.</string>
     <string name="ai_setup_rate_hint">Wait and retry, or choose another free model. OpenRouter limits free requests per minute and per day. Switching models may not bypass an account limit.</string>
     <string name="ai_setup_daily_hint">Try tomorrow or add credits in OpenRouter to raise your free daily limit. Changing models will not bypass this limit.</string>
-    <string name="ai_setup_minute_hint">Wait for OpenRouter's per-minute limit to reset, then retry. Changing models will not bypass this limit.</string>
+    <string name="ai_setup_minute_hint">Wait for OpenRouter\'s per-minute limit to reset, then retry. Changing models will not bypass this limit.</string>
     <string name="ai_setup_busy_hint">The available free models are temporarily busy. Try again later.</string>
     <string name="ai_setup_model_hint">Choose another free model, or retry when this model is available.</string>
     <string name="ai_setup_network_hint">Check your internet connection, then retry.</string>
@@ -5575,7 +5575,7 @@
     <!-- Translators: Sticker label for the Listening Age chapter in Wrapped. -->
     <string name="wrapped_listening_age_eyebrow">Your listening age</string>
     <!-- Translators: Headline showing the user's calculated listening age in Wrapped. -->
-    <string name="wrapped_listening_age_headline">You listen like you're %1$d</string>
+    <string name="wrapped_listening_age_headline">You listen like you\'re %1$d</string>
     <!-- Translators: Subtitle explaining the average release year and dominant decade in Wrapped. -->
     <string name="wrapped_listening_age_detail">Your streams average %1$d, with %2$ds energy leading the way.</string>
     <string name="wrapped_artist_mix">Your artist mix</string>
