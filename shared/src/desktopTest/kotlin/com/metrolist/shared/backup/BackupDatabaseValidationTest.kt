@@ -54,6 +54,69 @@ class BackupDatabaseValidationTest {
         }
 
     @Test
+    fun backupsFromEveryExportedSchemaKeepTheirLibrary() =
+        runBlocking<Unit> {
+            val directory = Files.createTempDirectory("backup-every-schema").toFile()
+            val driver = JdbcSQLiteDriver()
+            try {
+                val current = directory.resolve("current.db")
+                getDatabaseBuilder(current).build().let { database ->
+                    try {
+                        database.dao().eventCount().first()
+                    } finally {
+                        database.close()
+                    }
+                }
+                val currentIdentityHash = driver.open(current.path).use(::readRoomIdentityHash)
+                for (version in DATABASE_VERSION downTo 36) {
+                    val backup = directory.resolve("backup-$version.db")
+                    createHistoricalLibrary(backup.path, version, driver)
+                    prepareRestoredDatabase(
+                        path = backup.path,
+                        referencePath = directory.resolve("reference-$version.db").path,
+                        driver = driver,
+                        backup = driver.open(backup.path).use(::readBackupDatabaseInfo),
+                        manifest = BackupManifest(platform = BackupPlatform.IOS, databaseVersion = version),
+                        currentIdentityHash = currentIdentityHash,
+                        convertLegacy = { legacyVersion ->
+                            assertTrue(version < DATABASE_VERSION, "A backup of the current schema must not need conversion")
+                            val converted = directory.resolve("converted-$version.db")
+                            current.copyTo(converted)
+                            driver.open(converted.path).use { copyLegacyBackupTables(it, backup.path, legacyVersion) }
+                            converted.copyTo(backup, overwrite = true)
+                        },
+                    ) { Room.databaseBuilder<MusicDatabase>(name = it) }
+                    val restored = getDatabaseBuilder(backup).build()
+                    try {
+                        assertEquals(
+                            "Keep my music",
+                            restored
+                                .dao()
+                                .getSongById("song")
+                                ?.song
+                                ?.title,
+                            "version $version",
+                        )
+                        assertEquals(
+                            listOf("song"),
+                            restored
+                                .dao()
+                                .playlistSongs("playlist")
+                                .first()
+                                .map { it.song.id },
+                        )
+                        assertEquals(1, restored.dao().eventCount().first())
+                        assertEquals(false, restored.dao().historyImportEnabled())
+                    } finally {
+                        restored.close()
+                    }
+                }
+            } finally {
+                directory.deleteRecursively()
+            }
+        }
+
+    @Test
     fun rejectsAlteredColumnsViewsAndTriggersDespiteAMatchingRoomIdentityHash() =
         runBlocking<Unit> {
             val directory = Files.createTempDirectory("backup-invalid-schema").toFile()

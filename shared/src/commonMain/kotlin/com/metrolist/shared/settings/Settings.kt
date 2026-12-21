@@ -1275,35 +1275,23 @@ class Settings(
         excludedKeys: Set<String>,
         removedKeys: Set<String>,
     ) {
-        val entries =
-            backup.entries
-                .filterNot {
-                    it.key in excludedKeys || it.key in retiredPortableSettingTypes
-                }.associateBy { it.key }
-                .toMutableMap()
+        val supported = backup.entries.filter(::isSupported).associateBy { it.key }
+        val entries = supported.filterKeys { it !in excludedKeys && it !in convertedPortableSettingTypes }.toMutableMap()
         if ("keepScreenOnMode" !in entries) {
-            backup.entries.firstOrNull { it.key == "keepScreenOn" }?.let { legacy ->
+            supported["keepScreenOn"]?.let { legacy ->
                 val mode = if (legacy.value.toBooleanStrict()) KeepScreenOnMode.PLAYER_AND_LYRICS else KeepScreenOnMode.NEVER
                 entries["keepScreenOnMode"] = PortableSetting("keepScreenOnMode", SettingType.INT, mode.ordinal.toString())
             }
         }
         if (ResumeOnOpenModeKey !in entries) {
-            backup.entries.firstOrNull { it.key == PromptContinuePlaybackKey }?.let { legacy ->
+            supported[PromptContinuePlaybackKey]?.let { legacy ->
                 val mode = if (legacy.value.toBooleanStrict()) ResumeOnOpenMode.ASK else ResumeOnOpenMode.NOTHING
                 entries[ResumeOnOpenModeKey] = PortableSetting(ResumeOnOpenModeKey, SettingType.INT, mode.ordinal.toString())
             }
         }
-        val legacyCanvasLimit =
-            backup.entries
-                .firstOrNull { it.key == CanvasCacheSizeKey }
-                ?.value
-                ?.toInt()
-        val legacyCoverLimit =
-            backup.entries
-                .firstOrNull { it.key == AnimatedCoverCacheSizeKey }
-                ?.value
-                ?.toInt()
-        if (backup.entries.none { it.key == AnimatedArtworkCacheSizeKey } && (legacyCanvasLimit != null || legacyCoverLimit != null)) {
+        val legacyCanvasLimit = supported[CanvasCacheSizeKey]?.value?.toInt()
+        val legacyCoverLimit = supported[AnimatedCoverCacheSizeKey]?.value?.toInt()
+        if (AnimatedArtworkCacheSizeKey !in supported && (legacyCanvasLimit != null || legacyCoverLimit != null)) {
             entries[AnimatedArtworkCacheSizeKey] =
                 PortableSetting(
                     AnimatedArtworkCacheSizeKey,
@@ -1311,7 +1299,7 @@ class Settings(
                     combinedAnimatedArtworkCacheLimit(legacyCanvasLimit, legacyCoverLimit).toString(),
                 )
         }
-        if (backup.entries.any { it.key == "pureBlack" && it.value == "true" }) {
+        if (supported["pureBlack"]?.value == "true") {
             entries["themeMode"] = PortableSetting("themeMode", SettingType.INT, ThemeMode.PURE_BLACK.ordinal.toString())
         }
         settings.applyBatch(entries.values.toList(), removedKeys)
@@ -1336,14 +1324,15 @@ class Settings(
         migrateInitialSettings()
     }
 
+    // Backups from other versions can hold settings that were since removed or retyped. Skip those instead of failing the restore.
+    private fun isSupported(entry: PortableSetting): Boolean =
+        (settingTypes[entry.key] ?: convertedPortableSettingTypes[entry.key]) == entry.type
+
     fun validatePortableSettings(backup: PortableSettings) {
         require(backup.formatVersion in 1..PORTABLE_SETTINGS_VERSION) { "Unsupported backup settings version" }
         val entries = backup.entries
         require(entries.map(PortableSetting::key).distinct().size == entries.size) { "Backup contains duplicate settings" }
-        entries.forEach { entry ->
-            require((settingTypes[entry.key] ?: retiredPortableSettingTypes[entry.key]) == entry.type) {
-                "Invalid backup setting type for ${entry.key}"
-            }
+        entries.filter(::isSupported).forEach { entry ->
             if (entry.key == ArtistNameAliasesJsonKey) ArtistNameAliases.deserialize(entry.value)
             require(entry.isValidValue()) { "Invalid backup setting value for ${entry.key}" }
             if (entry.key == "maxImageCacheSize") {
@@ -1619,56 +1608,14 @@ data class PortableSetting(
 @Serializable
 enum class SettingType { STRING, BOOLEAN, INT, LONG, FLOAT }
 
-internal val retiredPortableSettingTypes =
+// Removed settings that importSettings still converts to their replacements.
+private val convertedPortableSettingTypes =
     mapOf(
         CanvasCacheSizeKey to SettingType.INT,
         AnimatedCoverCacheSizeKey to SettingType.INT,
         "keepScreenOn" to SettingType.BOOLEAN,
-        "sleepTimerDefaultAtTimeOfDay" to SettingType.BOOLEAN,
-        "sleepTimerDefaultTimeOfDayMinutes" to SettingType.INT,
         PromptContinuePlaybackKey to SettingType.BOOLEAN,
-        "useLoginForBrowse" to SettingType.BOOLEAN,
-        "enableAppleMusicArtwork" to SettingType.BOOLEAN,
-        "appleMusicArtworkCacheJson" to SettingType.STRING,
-        "showArtistPhotos" to SettingType.BOOLEAN,
-        "lastFmPhotoAutoCycle" to SettingType.BOOLEAN,
-        "lastFmPhotoCycleInterval" to SettingType.FLOAT,
-        "artistLastFmPhotosJson" to SettingType.STRING,
-        "showArtistSubscriberCount" to SettingType.BOOLEAN,
-        "showMonthlyListeners" to SettingType.BOOLEAN,
-        "lastFmShowOnHome" to SettingType.BOOLEAN,
-        "lastFmArtistAvatarsJson" to SettingType.STRING,
-        "enableMusicVideos" to SettingType.BOOLEAN,
-        "autoPlayMusicVideos" to SettingType.BOOLEAN,
-        "cacheWholeSongWhilePlaying" to SettingType.BOOLEAN,
         "pureBlack" to SettingType.BOOLEAN,
-        "desktopSidebarExpanded" to SettingType.BOOLEAN,
-        "discordRpcActivityType" to SettingType.STRING,
-        "discordRpcAppId" to SettingType.STRING,
-        "discordRpcButton1Text" to SettingType.STRING,
-        "discordRpcButton1Url" to SettingType.STRING,
-        "discordRpcButton2Text" to SettingType.STRING,
-        "discordRpcButton2Url" to SettingType.STRING,
-        "highQualityJapaneseRomanization" to SettingType.BOOLEAN,
-        "japaneseDictionaryStatus" to SettingType.STRING,
-        "lastLibraryItemsJson" to SettingType.STRING,
-        "handleAudioFocus" to SettingType.BOOLEAN,
-        "discordRpcShowIdle" to SettingType.BOOLEAN,
-        "discordRpcUseDetails" to SettingType.BOOLEAN,
-        "discordRpcShowButtons" to SettingType.BOOLEAN,
-        "pinnedAppItemIds" to SettingType.STRING,
-        "historyActionPlacement" to SettingType.INT,
-        "listenTogetherActionPlacement" to SettingType.INT,
-        "statisticsActionPlacement" to SettingType.INT,
-        "discordRpcButton1Visible" to SettingType.BOOLEAN,
-        "discordRpcButton2Visible" to SettingType.BOOLEAN,
-        "topListLength" to SettingType.FLOAT,
-        "shufflePlaylistFirst" to SettingType.BOOLEAN,
-        "librarySortMode" to SettingType.INT,
-        "editPlaylistViewType" to SettingType.INT,
-        "sideMenuWelcomeSeen" to SettingType.BOOLEAN,
-        "androidMiniPlayerVisible" to SettingType.BOOLEAN,
-        "enableGoogleCast" to SettingType.BOOLEAN,
     )
 
 private fun PortableSetting.isValidValue(): Boolean =

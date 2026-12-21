@@ -19,14 +19,14 @@ internal fun validateBackupDatabaseIntegrity(connection: SQLiteConnection) {
 
 // A restored snapshot must recheck totals even if its source already completed the repair.
 // Call only after validating the staged database, since this writes to it.
-fun invalidateRestoredDataRepairs(connection: SQLiteConnection) {
+internal fun invalidateRestoredDataRepairs(connection: SQLiteConnection) {
     validateBackupDatabaseTriggers(connection)
     connection.invalidateSongPlayTimeRepair()
 }
 
 // Reject triggers before migrations or restore callbacks can write to the staged database.
 // Only the app's own history-stat triggers, with their exact SQL, may remain.
-fun validateBackupDatabaseTriggers(connection: SQLiteConnection) {
+internal fun validateBackupDatabaseTriggers(connection: SQLiteConnection) {
     connection.prepare("SELECT name, sql FROM sqlite_master WHERE type = 'trigger'").use {
         while (it.step()) {
             check(isAppTrigger(it.getText(0), if (it.isNull(1)) null else it.getText(1))) {
