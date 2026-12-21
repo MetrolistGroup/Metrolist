@@ -22,13 +22,11 @@ The Android generator converts apostrophes to `\u0027`, including plural items a
 
 ## Crowdin exports
 
-The [normalization workflow](../.github/workflows/crowdin-normalize.yml) runs on pushes to `l10n_main` that change locale catalogs or store descriptions. It commits corrections and dispatches CI on the corrected commit. If a Crowdin pull request fails the escape check, fix the [normalizer](../scripts/normalize_crowdin_escapes.py) and keep the check strict.
+In [Crowdin export settings](https://crowdin.com/project/metrolist/settings#export), enable **Skip untranslated strings**. Leave **Skip untranslated files** off so partially translated catalogs still ship. Crowdin omits untranslated Android XML entries and the app falls back to the base catalog. This setting does not apply to plain-text store listings. Check those for English replacements before merging.
 
-Crowdin can export English even with untranslated strings disabled. The normalizer compares each value with the base catalog and the English export. For English copies it keeps the translation from the branch's merge base or leaves the key out if none exists. It respects removals from the export and preserves attribution headers.
+The [Custom Post-Export Processor](https://crowdin.com/project/metrolist/settings#file-processors) runs in Crowdin before the GitHub sync. It converts Android escapes for Compose, preserves the import credit notice and supplies the translated `other` form when Android XML omits a required `many` form. CI validates the exported files without pushing a second commit.
 
-Store descriptions can share product names with English. When new English lines appear and most of the description matches the source, the normalizer restores the previous listing. It also restores individual translated lines between unchanged features.
-
-The normalizer converts Android quote and percent escapes to Compose text and keeps indexed arguments intact. When Crowdin supplies only `one` and `other` for a locale that also requires `many`, it preserves a distinct existing `many` translation or uses the translated `other` form.
+The [processor source](../scripts/crowdin-post-export.js) is a copy of the live configuration. To update it, save the same code in Crowdin under **Settings > File Processors**. Re-save the source file settings to refresh cached exports, then use **Translations > Build & Download** and validate the XML with the locale mappings in [crowdin.yml](../crowdin.yml).
 
 ## Translation mechanics
 

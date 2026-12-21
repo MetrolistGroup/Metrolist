@@ -88,8 +88,8 @@ def audit(root: Path) -> dict:
     }
 
 
-def resource_spans(data: bytes, names: set[str]):
-    """Locate complete resource elements without reserializing the catalog."""
+def prune_xml(data: bytes, names: set[str]) -> bytes:
+    """Use XML byte offsets to remove only elements, preserving all other bytes."""
     parser = expat.ParserCreate()
     depth = 0
     start = None
@@ -98,7 +98,7 @@ def resource_spans(data: bytes, names: set[str]):
     def opened(tag, attrs):
         nonlocal depth, start
         if depth == 1 and tag in KINDS and attrs.get("name") in names:
-            start = (attrs["name"], parser.CurrentByteIndex)
+            start = parser.CurrentByteIndex
         depth += 1
 
     def closed(tag):
@@ -107,20 +107,9 @@ def resource_spans(data: bytes, names: set[str]):
         if depth != 1 or start is None:
             return
         end = parser.CurrentByteIndex
-        closing = re.compile(rb"</" + tag.encode() + rb"\s*>").match(data, end)
+        closing = re.match(rb"</" + tag.encode() + rb"\s*>", data[end:])
         if closing:
-            end = closing.end()
-        spans.append((*start, end))
-        start = None
-
-    parser.StartElementHandler = opened
-    parser.EndElementHandler = closed
-    parser.Parse(data, True)
-    return spans
-
-
-def prune_xml(data: bytes, names: set[str]) -> bytes:
-    for _, start, end in reversed(resource_spans(data, names)):
+            end += closing.end()
         line_start = data.rfind(b"\n", 0, start) + 1
         line_end = data.find(b"\n", end)
         if line_end < 0:
@@ -128,6 +117,13 @@ def prune_xml(data: bytes, names: set[str]) -> bytes:
         if not data[line_start:start].strip() and not data[end:line_end].strip():
             start = line_start
             end = min(line_end + 1, len(data))
+        spans.append((start, end))
+        start = None
+
+    parser.StartElementHandler = opened
+    parser.EndElementHandler = closed
+    parser.Parse(data, True)
+    for start, end in reversed(spans):
         data = data[:start] + data[end:]
     ElementTree.fromstring(data)
     return data
