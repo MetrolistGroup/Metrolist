@@ -1,0 +1,51 @@
+name: Build cover-blur APK
+
+on:
+  push:
+    branches: [cover-blur]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Prepare Gradle
+        uses: ./.github/actions/prepare-ci-gradle
+        with:
+          cache-scope: cover-apk
+          persist-configuration-cache: 'false'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          accept-android-sdk-licenses: false
+          packages: ''
+
+      - name: Install Android SDK packages
+        shell: bash
+        run: android --sdk="$ANDROID_HOME" --no-metrics sdk install platform-tools < <(yes)
+
+      - name: Build APK
+        shell: bash
+        run: |
+          ./gradlew :androidApp:assembleStandardDebug --no-daemon --stacktrace \
+            "-Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: metrolist-cover-blur-apk
+          path: androidApp/build/outputs/apk/standard/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
