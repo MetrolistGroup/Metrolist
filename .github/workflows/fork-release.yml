@@ -3,8 +3,6 @@ name: Fork Android Release
 on:
   push:
     branches: [main]
-    paths:
-      - gradle.properties
   workflow_dispatch:
     inputs:
       rebuild_existing:
@@ -55,7 +53,7 @@ jobs:
         run: |
           set -euo pipefail
           if gh release view "v${{ steps.version.outputs.version }}" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            if [ "${{ inputs.rebuild_existing }}" = "true" ]; then
+            if [ "${{ github.event_name }}" = "push" ] || [ "${{ inputs.rebuild_existing }}" = "true" ]; then
               echo "exists=false" >> "$GITHUB_OUTPUT"
             else
               echo "exists=true" >> "$GITHUB_OUTPUT"
