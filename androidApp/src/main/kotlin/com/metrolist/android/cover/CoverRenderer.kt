@@ -42,7 +42,8 @@ object CoverRenderer {
     ): Bitmap {
         var current =
             if (source.config == Bitmap.Config.HARDWARE) {
-                source.copy(Bitmap.Config.ARGB_8888, false)
+                // copy() can return null when memory is short. Never fall back to the real cover.
+                source.copy(Bitmap.Config.ARGB_8888, false) ?: return neutralTile(source)
             } else {
                 source
             }
@@ -68,6 +69,11 @@ object CoverRenderer {
         val out = current.copy(Bitmap.Config.ARGB_8888, true)
         if (label != null && maxOf(outW, outH) >= TEXT_MIN) drawLabel(out, label)
         return out
+    }
+
+    private fun neutralTile(source: Bitmap): Bitmap {
+        val side = minOf(OUT_MAX, maxOf(1, maxOf(source.width, source.height)))
+        return Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888).also { it.eraseColor(Color.rgb(48, 48, 56)) }
     }
 
     private fun drawLabel(
