@@ -44,7 +44,7 @@ jobs:
             "-Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" 2>&1 | tee build.log
           code=${PIPESTATUS[0]}
           if [ "$code" != "0" ]; then
-            msg=$(grep -E -A3 '^e: |What went wrong|error:|Execution failed' build.log | head -80 | sed -e 's/%/%25/g' -e ':a;N;$!ba;s/\n/%0A/g')
+            msg=$(grep -E -i '\.kt[: ]|unresolved|cannot find|type mismatch|none of the following|overload' build.log | grep -v -E '^\s+at |^w: ' | sort -u | head -60 | sed -e 's/%/%25/g' -e ':a;N;$!ba;s/\n/%0A/g')
             echo "::error title=Gradle errors::$msg"
           fi
           exit $code
