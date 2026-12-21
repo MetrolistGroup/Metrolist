@@ -132,6 +132,15 @@ internal fun SettingsUiRegistryBuilder.registerLyricsSettings(host: SharedSettin
                 description = stringResource(Res.string.lyrics_show_on_player_desc),
                 checked = settings.showLyricsOnPlayer,
             ) { settings.showLyricsOnPlayer = it }
+            if (host.platform == SettingsPlatform.DESKTOP) {
+                switch(
+                    id = "overlayLyricsOnVideo",
+                    title = stringResource(Res.string.lyrics_overlay_on_video),
+                    description = stringResource(Res.string.lyrics_overlay_on_video_desc),
+                    checked = settings.overlayLyricsOnVideo,
+                    enabled = settings.musicVideoPlaybackEnabled,
+                ) { settings.overlayLyricsOnVideo = it }
+            }
             // The desktop player has its own layout and does not place the line by this setting.
             if (host.platform != SettingsPlatform.DESKTOP) {
                 switch(
