@@ -1264,6 +1264,12 @@
     <string name="lyrics_provider_paxsenix_description">Paxsenix searches Apple Music and retrieves word-synced lyrics, background vocals and transliterations</string>
     <!-- Translators: Supporting text beneath the provider Lyprio option in the lyrics. -->
     <string name="lyrics_provider_lyrics_plus_description">Multi-backend source with word or line timing, singer roles, background vocals, and transliterations</string>
+    <!-- Translators: Supporting text beneath the YouTube Captions option in the lyrics sources. -->
+    <string name="lyrics_provider_youtube_captions_description">Captions of the exact YouTube video, with word timing when available</string>
+    <!-- Translators: Supporting text beneath the YouTube Music option in the lyrics sources. -->
+    <string name="lyrics_provider_youtube_music_description">Line-synced or plain lyrics from YouTube Music</string>
+    <!-- Translators: Supporting text beneath the SimpMusic option in the lyrics sources. -->
+    <string name="lyrics_provider_simpmusic_description">Community lyrics matched by YouTube ID. Automatic lookup uses this source only for music videos.</string>
     <!-- Translators: Supporting text beneath the provider unknown option in the lyrics. -->
     <string name="lyrics_provider_unknown_description">Additional lyric source</string>
     <!-- Translators: Label for text position left in the lyrics. -->
@@ -2157,6 +2163,7 @@
     <string name="brand_google_translate" translatable="false">Google Translate</string>
     <!-- Translators: Option or section label for Lyprio in the settings. -->
     <string name="brand_lyprio" translatable="false">Lyprio</string>
+    <string name="brand_simpmusic" translatable="false">SimpMusic</string>
     <!-- Translators: Option or section label for better lyrics in the settings. -->
     <string name="brand_better_lyrics" translatable="false">BetterLyrics</string>
     <string name="brand_limusic" translatable="false">Limusic</string>

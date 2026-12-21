@@ -16,7 +16,6 @@ import com.metrolist.shared.api.artwork.CanvasContentSource
 import com.metrolist.shared.api.artwork.YouTubeCanvasClip
 import com.metrolist.shared.api.artwork.isEnabled
 import com.metrolist.shared.api.artwork.youtubeCanvasPlaybackClips
-import com.metrolist.shared.api.isLiveLyricsVideo
 import com.metrolist.shared.api.lyrics.LyricsTranslationFailure
 import com.metrolist.shared.api.lyrics.LyricsUtils
 import com.metrolist.shared.api.lyrics.MusicVideoLyricsRetimer
@@ -1402,7 +1401,6 @@ class PlayerViewModel(
                     title = song.title,
                     artist = song.artists,
                     duration = song.duration,
-                    preferVideoProviders = isLiveLyricsVideo(song.musicVideoType, song.title),
                 )
             }
         } catch (error: CancellationException) {
@@ -1426,7 +1424,6 @@ class PlayerViewModel(
             skipCache = skipCache,
             forceAiTranslation = forceAiTranslation,
             cacheOnly = cacheOnly,
-            preferVideoProviders = isLiveLyricsVideo(song.musicVideoType, song.title),
         )
     }
 
@@ -1438,14 +1435,12 @@ class PlayerViewModel(
         album: String? = null,
         skipCache: Boolean = false,
         forceAiTranslation: Boolean = false,
-        preferVideoProviders: Boolean = false,
         isCustomQuery: Boolean = false,
         cacheOnly: Boolean = false,
     ) {
         val requestKey =
             "$songId\u0000$title\u0000$artist\u0000$isCustomQuery\u0000$forceAiTranslation\u0000" +
-                "${Settings.shared.lyricsProviderOrder}\u0000${Settings.shared.lyricsEnabledProviders}\u0000" +
-                "${Settings.shared.lyricsYoutubeCaptionsEnabled}\u0000${Settings.shared.preferWordSyncedLyrics}"
+                "${Settings.shared.lyricsFetchProviders}\u0000${Settings.shared.preferWordSyncedLyrics}"
         if (!skipCache && lyricsRequestKey == requestKey && (cacheOnly || !lyricsRequestCacheOnly)) return
         lyricsRequestKey = requestKey
         lyricsRequestCacheOnly = cacheOnly
@@ -1564,8 +1559,6 @@ class PlayerViewModel(
                                     skipCache = skipCache,
                                     onLyricsAvailable = onLyricsAvailable,
                                     isVideoContext = isVideo,
-                                    preferVideoProviders =
-                                        !isCustomQuery && (preferVideoProviders || isLiveLyricsVideo(currentSong?.musicVideoType, title)),
                                     ignoreVideoIdentity = isCustomQuery,
                                 )
                             }
@@ -1856,7 +1849,6 @@ class PlayerViewModel(
         artist: String = "",
         duration: Long? = null,
         album: String? = null,
-        providerOrder: String = Settings.shared.lyricsProviderOrder,
         isCustomQuery: Boolean = false,
     ) {
         _uiState.value.lyricsProviderSearch?.cancel()
@@ -1871,7 +1863,7 @@ class PlayerViewModel(
                         ?.takeIf { it > 0L }
             }
         val search =
-            LyricsProviderSearch(viewModelScope, providerOrder) { provider ->
+            LyricsProviderSearch(viewModelScope, Settings.shared.orderedLyricsProviders) { provider ->
                 lyricsRepository.getProviderResults(
                     videoId = songId.takeUnless { isCustomQuery && provider != LyricsProvider.USER },
                     title = title,

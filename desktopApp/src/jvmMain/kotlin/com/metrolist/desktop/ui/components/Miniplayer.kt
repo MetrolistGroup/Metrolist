@@ -193,9 +193,7 @@ fun MiniplayerWindow() {
             track?.id,
             LyricsState.providerSearch,
             PlayerState.isSubtitleActive,
-            Settings.shared.lyricsProviderOrder,
-            Settings.shared.lyricsEnabledProviders,
-            Settings.shared.lyricsYoutubeCaptionsEnabled,
+            Settings.shared.lyricsFetchProviders,
             Settings.shared.preferWordSyncedLyrics,
             network.connected,
         ) {

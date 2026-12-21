@@ -2,9 +2,6 @@ package com.metrolist.shared.api
 
 import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_LIVE
 import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_OMV
-import com.metrolist.shared.model.MusicVideoType
-import com.metrolist.shared.model.isVideoType
-import com.metrolist.shared.model.parseMusicVideoType
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -28,13 +25,6 @@ internal fun String.inferredMusicVideoType(hasVideoEvidence: Boolean = false): S
         hasVideoEvidence && liveVideoTitleRegex.containsMatchIn(this) -> MUSIC_VIDEO_TYPE_LIVE
         else -> null
     }
-
-fun isLiveLyricsVideo(
-    musicVideoType: String?,
-    title: String,
-): Boolean =
-    parseMusicVideoType(musicVideoType) == MusicVideoType.LIVE ||
-        title.inferredMusicVideoType(isVideoType(musicVideoType)) == MUSIC_VIDEO_TYPE_LIVE
 
 internal fun JsonObject.hasExplicitBadge(): Boolean =
     hasExplicitBadgeArray(this["badges"]?.jsonArray) ||

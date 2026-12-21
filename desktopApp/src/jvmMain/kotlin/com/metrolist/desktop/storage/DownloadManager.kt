@@ -401,13 +401,7 @@ object DownloadManager {
     private suspend fun cacheDownloadLyrics(song: SongItem) {
         try {
             val lyricsRepo = KoinPlatform.getKoinOrNull()?.getOrNull<LyricsRepository>() ?: return
-            val preferred =
-                LyricsProvider.preferredProvidersForFetch(
-                    LyricsProvider.parseUserOrderFromStoredCsv(Settings.shared.lyricsProviderOrder),
-                    LyricsProvider.parseEnabledFromStoredCsv(Settings.shared.lyricsEnabledProviders),
-                    Settings.shared.lyricsYoutubeCaptionsEnabled,
-                )
-            lyricsRepo.prefetchDownloadLyrics(song, preferred)
+            lyricsRepo.prefetchDownloadLyrics(song, Settings.shared.lyricsFetchProviders)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
