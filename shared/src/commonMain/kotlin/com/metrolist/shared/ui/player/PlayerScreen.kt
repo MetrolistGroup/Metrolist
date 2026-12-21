@@ -2409,17 +2409,31 @@ fun PlayerScreen(
                                                         }
                                                     }
 
-                                                    if (onCollapse != null) {
+                                                    if (!isTv && !isListenTogetherGuest && platform.supportsCasting &&
+                                                        Settings.shared.isPlayerCastButtonVisible
+                                                    ) {
                                                         FilledIconButton(
                                                             onClick = {
                                                                 hapticManager.perform(HapticEvent.PRESS)
-                                                                onCollapse()
+                                                                onClose()
                                                             },
                                                             shapes = IconButtonDefaults.shapes(shape = CircleShape),
                                                             colors =
                                                                 IconButtonDefaults.filledIconButtonColors(
-                                                                    containerColor = topActionContainerColor,
-                                                                    contentColor = topActionContentColor,
+                                                                    containerColor =
+                                                                        if (playerType != PlayerType.CLASSIC && castState.isConnected) {
+                                                                            playerAccentContainerColor().copy(
+                                                                                alpha = topActionContainerColor.alpha,
+                                                                            )
+                                                                        } else {
+                                                                            topActionContainerColor
+                                                                        },
+                                                                    contentColor =
+                                                                        if (playerType != PlayerType.CLASSIC && castState.isConnected) {
+                                                                            playerOnAccentContentColor()
+                                                                        } else {
+                                                                            topActionContentColor
+                                                                        },
                                                                 ),
                                                             modifier =
                                                                 Modifier

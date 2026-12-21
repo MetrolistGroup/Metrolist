@@ -12,10 +12,13 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -72,6 +75,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -87,6 +91,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -99,6 +104,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -361,6 +367,8 @@ internal fun reconcileReorderedTracks(
     return current.mapIndexed { index, track -> incomingByKey.getValue(track.uniqueKey).copy(queueIndex = index) }
 }
 
+private const val SCROLL_BARS_THRESHOLD = 2f
+
 data class PlaylistInfo(
     val name: String,
     val trackCount: Int,
@@ -532,6 +540,31 @@ fun QueueScreen(
         }
     }
 
+    // Hide the header and the bottom toolbar while the user scrolls down the list, and bring them back on scroll up.
+    var scrolledDown by remember { mutableStateOf(false) }
+    val isAtListTop by remember(lazyListState) {
+        derivedStateOf { !lazyListState.canScrollBackward }
+    }
+    val barsVisible = !scrolledDown || isAtListTop || hasSelection || state.toolbarExpanded || isTv
+    val barsScrollConnection =
+        remember {
+            object : NestedScrollConnection {
+                override fun onPreScroll(
+                    available: Offset,
+                    source: NestedScrollSource,
+                ): Offset {
+                    if (source == NestedScrollSource.UserInput) {
+                        if (available.y < -SCROLL_BARS_THRESHOLD) {
+                            scrolledDown = true
+                        } else if (available.y > SCROLL_BARS_THRESHOLD) {
+                            scrolledDown = false
+                        }
+                    }
+                    return Offset.Zero
+                }
+            }
+        }
+
     Box(modifier = modifier.fillMaxSize()) {
         Scaffold(
             containerColor = Color.Transparent,
@@ -552,68 +585,76 @@ fun QueueScreen(
                         .padding(padding)
                         .fillMaxSize(),
             ) {
-                Spacer(modifier = Modifier.height(4.dp))
+                AnimatedVisibility(
+                    visible = barsVisible,
+                    enter = expandVertically(tween(220)) + fadeIn(tween(220)),
+                    exit = shrinkVertically(tween(220)) + fadeOut(tween(160)),
+                ) {
+                    Column {
+                        Spacer(modifier = Modifier.height(4.dp))
 
-                PlaylistHeader(
-                    playlist = state.playlist,
-                    shape =
-                        if (isDesktopPanel) {
-                            RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomStart = 12.dp, bottomEnd = 12.dp)
-                        } else {
-                            queueItemShape
-                        },
-                    isQueueLoading = state.isQueueLoading,
-                    selectedCount = state.selectedEntryKeys.size,
-                    allSelected =
-                        state.tracks.map { it.entryKey }.filter { it >= 0 }.let { keys ->
-                            keys.isNotEmpty() && state.selectedEntryKeys.containsAll(keys)
-                        },
-                    onClearSelection = {
-                        tvSelecting = false
-                        onEvent(QueueEvent.ClearSelection)
-                    },
-                    onSelectAll = { onEvent(QueueEvent.SelectAll) },
-                    isUnlocked = isUnlocked,
-                    onUnlockedChange = { unlocked ->
-                        if (!unlocked) onEvent(QueueEvent.ClearSelection)
-                        Settings.shared.isQueueLocked = !unlocked
-                    },
-                    actions = {
-                        headerActions()
-                        if (isTv) {
-                            IconButton(
-                                onClick = {
-                                    tvMenuEntryKey = null
-                                    tvMenuOpen = true
+                        PlaylistHeader(
+                            playlist = state.playlist,
+                            shape =
+                                if (isDesktopPanel) {
+                                    RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomStart = 12.dp, bottomEnd = 12.dp)
+                                } else {
+                                    queueItemShape
                                 },
-                                modifier = Modifier.tvFocusHighlight(CircleShape).navigationPopupSource(),
-                                shapes = IconButtonDefaults.shapes(),
-                            ) {
-                                Icon(MetrolistIcons.Rounded.MoreVert, stringResource(Res.string.more_options))
-                            }
+                            isQueueLoading = state.isQueueLoading,
+                            selectedCount = state.selectedEntryKeys.size,
+                            allSelected =
+                                state.tracks.map { it.entryKey }.filter { it >= 0 }.let { keys ->
+                                    keys.isNotEmpty() && state.selectedEntryKeys.containsAll(keys)
+                                },
+                            onClearSelection = {
+                                tvSelecting = false
+                                onEvent(QueueEvent.ClearSelection)
+                            },
+                            onSelectAll = { onEvent(QueueEvent.SelectAll) },
+                            isUnlocked = isUnlocked,
+                            onUnlockedChange = { unlocked ->
+                                if (!unlocked) onEvent(QueueEvent.ClearSelection)
+                                Settings.shared.isQueueLocked = !unlocked
+                            },
+                            actions = {
+                                headerActions()
+                                if (isTv) {
+                                    IconButton(
+                                        onClick = {
+                                            tvMenuEntryKey = null
+                                            tvMenuOpen = true
+                                        },
+                                        modifier = Modifier.tvFocusHighlight(CircleShape).navigationPopupSource(),
+                                        shapes = IconButtonDefaults.shapes(),
+                                    ) {
+                                        Icon(MetrolistIcons.Rounded.MoreVert, stringResource(Res.string.more_options))
+                                    }
+                                }
+                            },
+                        )
+
+                        if (isTv && (tvMovement.enabled || tvSelecting)) {
+                            Text(
+                                stringResource(if (tvMovement.enabled) Res.string.queue_move_hint else Res.string.queue_select_hint),
+                                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
                         }
-                    },
-                )
 
-                if (isTv && (tvMovement.enabled || tvSelecting)) {
-                    Text(
-                        stringResource(if (tvMovement.enabled) Res.string.queue_move_hint else Res.string.queue_select_hint),
-                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
+                        if (state.chips.isNotEmpty()) {
+                            ChipShelf(
+                                options = state.chips,
+                                selectedOption = state.chips.firstOrNull(RadioQueueChip::isSelected),
+                                onSelectionChange = { chip -> chip?.let { onEvent(QueueEvent.SelectChip(it.id)) } },
+                                label = { chip -> chip.title },
+                                selectionRequired = true,
+                            )
+                        }
+                    }
                 }
 
-                if (state.chips.isNotEmpty()) {
-                    ChipShelf(
-                        options = state.chips,
-                        selectedOption = state.chips.firstOrNull(RadioQueueChip::isSelected),
-                        onSelectionChange = { chip -> chip?.let { onEvent(QueueEvent.SelectChip(it.id)) } },
-                        label = { chip -> chip.title },
-                        selectionRequired = true,
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(queueItemGap))
+                Spacer(modifier = Modifier.height(if (barsVisible) queueItemGap else 4.dp))
 
                 val reorderableState =
                     rememberReorderableLazyListState(lazyListState) { from, to ->
@@ -659,14 +700,14 @@ fun QueueScreen(
                 ) {
                     val baseListModifier =
                         if (nestedScrollConnection != null) {
-                            Modifier.fillMaxSize().nestedScroll(nestedScrollConnection)
+                            Modifier.fillMaxSize().nestedScroll(barsScrollConnection).nestedScroll(nestedScrollConnection)
                         } else {
-                            Modifier.fillMaxSize()
+                            Modifier.fillMaxSize().nestedScroll(barsScrollConnection)
                         }
                     val listModifier =
                         baseListModifier.queueVerticalBlur(
                             blurHeight = 95.dp + navigationBarBottomPadding,
-                            enabled = !isTv && !hasSelection,
+                            enabled = !isTv && !hasSelection && barsVisible,
                         )
 
                     DragScrollableColumn(
@@ -934,19 +975,25 @@ fun QueueScreen(
         }
 
         if (!isTv && (hasSelection || canControlPlayback)) {
-            QueueBottomToolbar(
-                isShuffleOn = state.isShuffleOn,
-                repeatMode = state.repeatMode,
-                collapseIcon =
-                    if (isDesktopPanel) MetrolistIcons.AutoMirrored.Filled.KeyboardArrowRight else MetrolistIcons.Rounded.KeyboardArrowDown,
-                selectionActions = queueSelectionActions.takeIf { hasSelection },
-                onEvent = onEvent,
-                modifier =
-                    Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(bottom = navigationBarBottomPadding + 6.dp)
-                        .focusGroup(),
-            )
+            AnimatedVisibility(
+                visible = barsVisible,
+                enter = slideInVertically(tween(220)) { it } + fadeIn(tween(220)),
+                exit = slideOutVertically(tween(220)) { it } + fadeOut(tween(160)),
+                modifier = Modifier.align(Alignment.BottomCenter),
+            ) {
+                QueueBottomToolbar(
+                    isShuffleOn = state.isShuffleOn,
+                    repeatMode = state.repeatMode,
+                    collapseIcon =
+                        if (isDesktopPanel) MetrolistIcons.AutoMirrored.Filled.KeyboardArrowRight else MetrolistIcons.Rounded.KeyboardArrowDown,
+                    selectionActions = queueSelectionActions.takeIf { hasSelection },
+                    onEvent = onEvent,
+                    modifier =
+                        Modifier
+                            .padding(bottom = navigationBarBottomPadding + 6.dp)
+                            .focusGroup(),
+                )
+            }
         }
     }
 }
