@@ -2473,4 +2473,12 @@
     <string name="desktop_minimize_to_tray_desc">Menutup jendela akan memperkecil Metrolist ke tray</string>
     <string name="desktop_tray_toggle_on_click">Sembunyikan atau tampilkan saat klik di tray</string>
     <string name="desktop_tray_toggle_on_click_desc">Klik kiri ikon tray akan membuka atau menutup jendela Metrolist</string>
+    <string name="recently_played">Baru-baru ini diputar</string>
+    <string name="edit_history_entry">Edit entri histori</string>
+    <string name="remove_from_history">Hapus dari riwayat</string>
+    <string name="clipboard_copy_failed">Tidak dapat menyalin ke papan klip</string>
+    <string name="playlist_cover_local">Hanya di Metrolist</string>
+    <string name="playlist_cover_local_description">Ganti sampulnya di perangkat ini tanpa mengubah di YouTube Music.</string>
+    <string name="playlist_cover_youtube">Sinkronkan dengan YouTube Music</string>
+    <string name="sleep_timer_end_of_playlist">Di akhir playlist</string>
 </resources>

@@ -768,4 +768,42 @@
     <string name="appearance_play_videos_in_mini_player_desc" tools:ignore="MissingTranslation">迷你播放器關閉時，仍然顯示音樂影片</string>
     <string name="appearance_mini_player_swipe_sensitivity">滑動敏感度</string>
     <string name="edit_history_entry">更改歷史紀錄</string>
+    <string name="recently_played">最近播放</string>
+    <string name="remove_from_history">從媒體庫中移除</string>
+    <string name="add_to_library">加入媒體庫</string>
+    <string name="download_cancel_all_confirmation">要取消所有在下載佇列中的歌曲嗎？
+已經下載的歌曲仍存在。</string>
+    <string name="artist_list_separator">，</string>
+    <string name="view_artists">瀏覽藝人</string>
+    <string name="search_online_short">線上搜尋</string>
+    <string name="clipboard_copy_failed">無法複製至剪貼板</string>
+    <string name="lyrics_search_online_query">%1$s %2$s 歌詞</string>
+    <string name="playlist_cover_local">Metrolist 獨家</string>
+    <string name="playlist_cover_local_description">在此裝置上變更封面但不更改 YouTube Music</string>
+    <string name="playlist_cover_youtube">與 YouTube Music 同步</string>
+    <string name="sleep_timer_end_of_playlist">播放清單結尾</string>
+    <string name="sleep_timer_finish_song">播完這首歌</string>
+    <string name="sleep_timer_finish_song_description">播到最後一首歌結束</string>
+    <string name="sleep_timer_fade">聲音淡出</string>
+    <string name="sleep_timer_fade_description">在最後一分鐘減低音量</string>
+    <string name="sleep_timer_end_of_playlist_description">睡眠定時器：播放清單結尾</string>
+    <string name="stopping_at_end_of_playlist">到播放清單結尾時暫停</string>
+    <string name="external_activity_unavailable">沒有可用的應用程式能進行這個動作，或者存取被拒。</string>
+    <string name="classic_recommendations">經典推薦</string>
+    <string name="classic_recommendations_desc">從聆聽紀錄中建議歌曲快選並且像 Metrolist 13 一樣依照順序播放私人 YouTube 上的下一首</string>
+    <string name="classic_recommendations_desc_desktop">像 Metrolist 13 一樣依照順序接下來播放私人 YouTube 上的歌曲</string>
+    <string name="clearing_search_history">清除搜尋記錄…</string>
+    <string name="clearing_search_history_progress">清除搜尋記錄… 已傳送 %1$d 到 YouTube Music 等待刪除</string>
+    <string name="support_prompt_title">喜歡這個 App 嗎？</string>
+    <string name="support_prompt_message">贊助開發人員來支緩 Metrolist 的開發。</string>
+    <string name="support_prompt_never_show">永遠不再顯示</string>
+    <string name="discord_activity_sharing_hint">若別人看不見你的音樂，請在 Discord 帳戶設定中檢查 「分享我的活動」的項目。</string>
+    <string name="discord_browsing">瀏覽中</string>
+    <string name="appearance_swipe_song_gesture_description">往左滑動歌曲以加入播放佇列，或往右滑以接下播放</string>
+    <string name="sleep_timer_end_of_song">歌曲結尾</string>
+    <string name="download_error_incomplete">YouTube 未提供完整的音訊檔案。請稍後再試或改用其他網路。</string>
+    <string name="desktop_omarchy_unsupported">Metrolist 無法在 Omarchy 上執行。請改用其他 Linux 發行版、Windows 10 以上版本或 macOS。</string>
+    <string name="learn_more">瞭解更多</string>
+    <string name="youtube_request_failed">無法載入 YouTube Music 的內容，請再試一次。</string>
+    <string name="youtube_request_failed_http">YouTube Music 無法完成要求（HTTP %1$d）。請稍後再試。</string>
 </resources>

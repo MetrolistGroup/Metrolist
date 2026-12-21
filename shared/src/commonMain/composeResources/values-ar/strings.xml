@@ -646,4 +646,6 @@
     <string name="settings_resume_prompt_summary">اسأل قبل استئناف قائمة الانتظار المحفوظة عند بدء التطبيق</string>
     <string name="settings_player_layout_summary">غيّر ترتيب الأغلفة وعناصر التحكم في التشغيل</string>
     <string name="settings_filter_q_summary">تتحكم Q في عرض المرشح المحدد أو رنينه</string>
+    <string name="recently_played">تم تشغيلها مؤخرًا</string>
+    <string name="add_to_library">إضافة إلى المكتبة</string>
 </resources>

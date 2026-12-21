@@ -900,7 +900,7 @@
     <string name="statistics_listening_habits">Привычки прослушивания</string>
     <string name="statistics_overview">Обзор</string>
     <string name="statistics_period_summary">%1$s: %2$s, %3$s прослушивания.</string>
-    <string name="statistics_play_count_duration">%1$s · %2$s</string>
+    <string name="statistics_play_count_duration">%1$s · %2$s</string>
     <string name="statistics_time">Время</string>
     <string name="statistics_top_albums">Топ альбомов</string>
     <string name="statistics_top_artists">Топ исполнителей</string>
@@ -1822,7 +1822,7 @@
     <string name="device_connect_device_type_android_auto">Android Auto</string>
     <string name="device_connect_device_type_wear_os">Wear OS</string>
     <string name="device_connect_device_type_ios">iOS</string>
-    <string name="device_connect_device_type_and_model">%1$s · %2$s</string>
+    <string name="device_connect_device_type_and_model">%1$s · %2$s</string>
     <string name="device_connect_available">Доступно</string>
     <string name="settings_disable_wayland_fix_description">Отключает автоматическое определение масштаба для сессий Wayland. Требуется перезапуск.</string>
     <string name="device_connect_signed_out_pairing">Вы вышли из аккаунта. Сравните код сопряжения на обоих устройствах перед подтверждением.</string>
@@ -3033,4 +3033,18 @@
     <string name="recognition_resolving_youtube">Поиск в YouTube Music…</string>
     <string name="recognition_not_on_youtube">Совпадений в YouTube Music не найдено</string>
     <string name="search_in_app">Искать в Metrolist</string>
+    <string name="app_icon_palestine_keffiyeh_soft">Куфия (мягкая)</string>
+    <string name="app_icon_palestine_keffiyeh_gray">Куфия (серая)</string>
+    <string name="app_icon_palestine_keffiyeh_classic">Куфия (классическая)</string>
+    <string name="app_icon_palestine_plain">Палестина (однотонная)</string>
+    <string name="app_icon_palestine_white">Палестина (белая)</string>
+    <string name="app_icon_palestine_flag">Флаг Палестины</string>
+    <string name="listen_together_transfer_host">Передать права хоста</string>
+    <string name="speed_dial_move_earlier">Переместить ближе к началу в Быстром выборе</string>
+    <string name="speed_dial_move_later">Переместить ближе к концу в Быстром выборе</string>
+    <string name="spotify_import_create_new_local_playlist">Создать новый локальный плейлист</string>
+    <string name="switch_to_video">Переключиться на видео</string>
+    <string name="login_webview2_unavailable">На этом компьютере отсутствует или заблокирован компонент Microsoft Edge WebView2, поэтому не удаётся открыть окно входа. Используйте вместо этого «Токен авторизации».</string>
+    <string name="ai_badge">ИИ</string>
+    <string name="ai_badge_description">Помечено YouTube Music как созданное с помощью ИИ</string>
 </resources>

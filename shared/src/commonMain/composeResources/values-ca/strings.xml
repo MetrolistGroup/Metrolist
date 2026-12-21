@@ -860,7 +860,7 @@
     <string name="music_video_not_found">No hi ha cap vídeo musical disponible per a aquesta pista.</string>
     <string name="music_video_unavailable">No s’ha pogut reproduir el vídeo musical.</string>
     <string name="song_liked">T’ha agradat aquesta cançó</string>
-    <string name="song_mix_title">'Mescla de %1$s'</string>
+    <string name="song_mix_title">Mescla de %1$s</string>
     <string name="recognition">Reconeixement</string>
     <string name="song_saved_to_library_description">Guardat a la teva biblioteca</string>
     <string name="song_updated">Cançó actualitzada</string>
@@ -2567,4 +2567,8 @@
     <string name="ai_setup_sign_in_again">Torna a iniciar la sessió</string>
     <string name="ai_setup_key_limits">Revisa els límits de la clau</string>
     <string name="blocked_songs">Cançons bloquejats</string>
+    <string name="recently_played">Reproduït recentment</string>
+    <string name="edit_history_entry">Edita entrada d'historial</string>
+    <string name="remove_from_history">Eliminar de l'historial</string>
+    <string name="add_to_library">Afegir a la biblioteca</string>
 </resources>
