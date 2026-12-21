@@ -962,6 +962,7 @@ fun PlayerScreen(
     supportsLandscapeLyricsExpansion: Boolean = false,
     supportsLandscapeOverlayControls: Boolean = false,
     useTwoPanesOnLargePortrait: Boolean = false,
+    showCollapseButton: Boolean = true,
 ) {
     val isPlayerContentVisible by remember(bottomSheetState) {
         derivedStateOf { bottomSheetState.value > bottomSheetState.collapsedBound && !bottomSheetState.isCollapsed }
@@ -1146,6 +1147,7 @@ fun PlayerScreen(
             (bottomSheetState.isExpanded && (isImmersive || uiState.isLyricsExpanded))
 
     val playerType = Settings.shared.playerType
+    val onCollapse = onClose.takeIf { showCollapseButton }
     // Opt-in layout that moves the top bar actions into the bottom controls.
     val playerActionsAtBottom = Settings.shared.playerActionsAtBottom && playerType != PlayerType.CLASSIC
     val usesFullscreenThumbnail = playerThumbnailStyle == PlayerThumbnailStyle.FULLSCREEN
@@ -2000,7 +2002,7 @@ fun PlayerScreen(
                                     showVideoSurface = showVideoSurface,
                                     prepareVideoSurface = prepareVideoSurface,
                                     onOpenCast = openCastDialog,
-                                    onClose = onClose,
+                                    onClose = onCollapse,
                                     castState = castState,
                                     showVideoButton = showVideoButton,
                                     isVideoModeActive = isVideoModeActive,
@@ -2057,7 +2059,7 @@ fun PlayerScreen(
                                     usesFullscreenThumbnail = showFullscreenThumbnailBackground,
                                     usesCanvasThumbnail = usesCanvasThumbnail,
                                     fullscreenSwipeState = activeFullscreenSwipeState,
-                                    onClose = onClose.takeIf { useTwoPanesOnLargePortrait && screenWidth <= maxHeight },
+                                    onClose = onCollapse?.takeIf { useTwoPanesOnLargePortrait && screenWidth <= maxHeight },
                                     overlayControls = landscapeOverlayControls,
                                 )
                             }
@@ -2407,34 +2409,36 @@ fun PlayerScreen(
                                                         }
                                                     }
 
-                                                    FilledIconButton(
-                                                        onClick = {
-                                                            hapticManager.perform(HapticEvent.PRESS)
-                                                            onClose()
-                                                        },
-                                                        shapes = IconButtonDefaults.shapes(shape = CircleShape),
-                                                        colors =
-                                                            IconButtonDefaults.filledIconButtonColors(
-                                                                containerColor = topActionContainerColor,
-                                                                contentColor = topActionContentColor,
-                                                            ),
-                                                        modifier =
-                                                            Modifier
-                                                                .align(Alignment.CenterStart)
-                                                                .size(36.dp)
-                                                                .then(
-                                                                    if (useLightClassicActionColors) {
-                                                                        Modifier
-                                                                    } else {
-                                                                        Modifier.playerControlBlend()
-                                                                    },
+                                                    if (onCollapse != null) {
+                                                        FilledIconButton(
+                                                            onClick = {
+                                                                hapticManager.perform(HapticEvent.PRESS)
+                                                                onCollapse()
+                                                            },
+                                                            shapes = IconButtonDefaults.shapes(shape = CircleShape),
+                                                            colors =
+                                                                IconButtonDefaults.filledIconButtonColors(
+                                                                    containerColor = topActionContainerColor,
+                                                                    contentColor = topActionContentColor,
                                                                 ),
-                                                    ) {
-                                                        Icon(
-                                                            imageVector = MetrolistIcons.Outlined.KeyboardArrowDown,
-                                                            contentDescription = stringResource(Res.string.collapse),
-                                                            modifier = Modifier.size(24.dp),
-                                                        )
+                                                            modifier =
+                                                                Modifier
+                                                                    .align(Alignment.CenterStart)
+                                                                    .size(36.dp)
+                                                                    .then(
+                                                                        if (useLightClassicActionColors) {
+                                                                            Modifier
+                                                                        } else {
+                                                                            Modifier.playerControlBlend()
+                                                                        },
+                                                                    ),
+                                                        ) {
+                                                            Icon(
+                                                                imageVector = MetrolistIcons.Outlined.KeyboardArrowDown,
+                                                                contentDescription = stringResource(Res.string.collapse),
+                                                                modifier = Modifier.size(24.dp),
+                                                            )
+                                                        }
                                                     }
 
                                                     Row(
@@ -3331,7 +3335,7 @@ fun PlayerScreen(
                                                     },
                                                 isVideoActive = isVideoModeActive,
                                                 isVideoEnabled = !isVideoModeResolving,
-                                                onCollapse = onClose.takeIf { playerActionsAtBottom },
+                                                onCollapse = onCollapse?.takeIf { playerActionsAtBottom },
                                                 showSleepTimerButton = !playerActionsAtBottom,
                                                 compactHandleSpace = usesCompactQueuePeek,
                                             )

@@ -1956,6 +1956,7 @@ fun MetrolistApp(
                             val playerLifecycleState by lifecycleOwner.lifecycle.currentStateAsState()
                             PlayerScreen(
                                 isScreenVisible = playerLifecycleState.isAtLeast(Lifecycle.State.STARTED),
+                                showCollapseButton = usesDirectionalNavigation,
                                 supportsLandscapeLyricsExpansion = !usesDirectionalNavigation,
                                 supportsLandscapeOverlayControls = !usesDirectionalNavigation,
                                 viewModel = playerViewModel,
