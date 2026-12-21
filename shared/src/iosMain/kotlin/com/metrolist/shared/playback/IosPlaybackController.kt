@@ -31,6 +31,7 @@ import com.metrolist.shared.deviceconnect.DcScrobbleSession
 import com.metrolist.shared.deviceconnect.DcSyncError
 import com.metrolist.shared.deviceconnect.DeviceConnectPlaybackPort
 import com.metrolist.shared.deviceconnect.DeviceConnectRemote
+import com.metrolist.shared.deviceconnect.isDeviceConnectShareable
 import com.metrolist.shared.deviceconnect.sameDcQueue
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.sponsorblock_skipped
@@ -326,7 +327,7 @@ internal class IosPlaybackController(
             deviceAudioOutputEnabled && !guestLocked && !inListenTogether && !castOwnsPlayback &&
                 !deviceRecommendationsLocked && (!isFiniteQueue || canAutoLoadMore)
 
-    private fun SongItem.isUsableDeviceRecommendation(): Boolean = !isUnavailable && !isLocal && !id.startsWith("local_")
+    private fun SongItem.isUsableDeviceRecommendation(): Boolean = !isUnavailable && isDeviceConnectShareable
 
     private val deviceConnectPlayback =
         object : DeviceConnectPlaybackPort {
@@ -912,7 +913,7 @@ internal class IosPlaybackController(
                     repeatMode = RepeatMode.valueOf(remote.repeatMode.name),
                     playbackSpeed = remote.speed,
                     playbackPitch = remote.pitch ?: local.playbackPitch,
-                    isPitchProcessingAvailable = deviceConnectRemote?.targetSupportsPlaybackPitch == true,
+                    isPitchProcessingAvailable = true,
                     playbackResource = null,
                     isAudioProcessingAvailable = false,
                     queueChips = emptyList(),
@@ -2312,11 +2313,7 @@ internal class IosPlaybackController(
     override fun setPlaybackSpeed(speed: Float) {
         if (inListenTogether || castOwnsPlayback) return
         val normalized = normalizePlaybackTempo(speed) ?: return
-        val remote = deviceConnectRemote
-        val linkedPitch =
-            normalized.takeIf {
-                Settings.shared.varispeed && (remote?.isFollowing != true || remote?.targetSupportsPlaybackPitch == true)
-            }
+        val linkedPitch = normalized.takeIf { Settings.shared.varispeed }
         if (interceptDeviceCommand(DcPlaybackCommand(DcPlaybackAction.SPEED, speed = normalized))) {
             if (linkedPitch != null) interceptDeviceCommand(DcPlaybackCommand(DcPlaybackAction.PITCH, pitch = linkedPitch))
             return
@@ -2625,24 +2622,7 @@ internal class IosPlaybackController(
         removeQueueItems(setOf(index))
     }
 
-    private data class DeviceQueueUndo(
-        val removals: List<QueueRemoval>,
-        val sessionId: String,
-        val before: MusicQueueSnapshot,
-        val after: MusicQueueSnapshot,
-        val queueRevision: Long,
-    ) {
-        fun originalRemovalIndices(): Set<Int> {
-            val remaining = before.displayedItems.indices.toMutableList()
-            return buildSet {
-                removals.forEach { removal ->
-                    removal.items.sortedByDescending { it.index }.forEach { add(remaining.removeAt(it.index)) }
-                }
-            }
-        }
-    }
-
-    private var deviceQueueUndo: DeviceQueueUndo? = null
+    private var deviceQueueUndo: QueueUndo? = null
 
     override fun removeQueueItems(indices: Set<Int>): QueueRemoval? {
         if (guestLocked) return null
@@ -2663,15 +2643,9 @@ internal class IosPlaybackController(
                 val batch =
                     deviceQueueUndo?.takeIf {
                         it.sessionId == sessionId && it.queueRevision == revision && sameDcQueue(it.after, before)
-                    }
+                    } ?: QueueUndo(emptyList(), before, before, sessionId, revision)
                 deviceQueueUndo =
-                    DeviceQueueUndo(
-                        batch?.removals.orEmpty() + removal,
-                        sessionId,
-                        batch?.before ?: before,
-                        queue.snapshot(),
-                        revision + 1L,
-                    )
+                    batch.copy(removals = batch.removals + removal, after = queue.snapshot(), queueRevision = revision + 1L)
                 return removal
             }
         }

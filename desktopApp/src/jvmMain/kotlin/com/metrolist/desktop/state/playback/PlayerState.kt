@@ -44,6 +44,7 @@ import com.metrolist.shared.deviceconnect.DcPlaybackSnapshot
 import com.metrolist.shared.deviceconnect.DcRepeatMode
 import com.metrolist.shared.deviceconnect.DcScrobbleSession
 import com.metrolist.shared.deviceconnect.DeviceConnectPlaybackPort
+import com.metrolist.shared.deviceconnect.isDeviceConnectShareable
 import com.metrolist.shared.discord.DiscordRpcManager
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.error_audio_output_unavailable
@@ -417,8 +418,6 @@ internal fun deviceConnectCanReusePlayback(
         )
     return localQueue.withoutAccountTokens() == incomingQueue.withoutAccountTokens()
 }
-
-internal fun canResolveDeviceConnectTrack(song: SongItem): Boolean = !song.isLocal && !song.id.startsWith("local_")
 
 internal fun MusicPlayer.setPlaying(playing: Boolean) {
     if (playing) resume() else pause()
@@ -2851,7 +2850,7 @@ object PlayerState {
         val needsTrackLoad =
             trackChanged || player.currentSong.value?.id != track.id ||
                 (loadedResourceId != null && loadedResourceId != track.id) || !syncSession.ready
-        if (isSongBlocked(track) || (needsTrackLoad && !canResolveDeviceConnectTrack(track))) {
+        if (isSongBlocked(track) || (needsTrackLoad && !track.isDeviceConnectShareable)) {
             beginPlaybackTransition(allowAutomaticCache = false)
             player.stop()
             updateCurrentTrack(track)

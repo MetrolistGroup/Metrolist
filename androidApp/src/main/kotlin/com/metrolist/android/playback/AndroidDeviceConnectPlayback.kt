@@ -95,7 +95,14 @@ internal class AndroidDeviceConnectPlayback(
                         queue = player.queueSnapshots.value,
                         title = queue.queueTitle.value,
                         repeatMode = repeatMode.value.toDeviceConnectRepeatMode(),
-                        playing = player.wantsPlayback,
+                        // ExoPlayer keeps playWhenReady after the last song, which would stop this device from following others.
+                        // In a session the target decides what follows the ended song.
+                        playing =
+                            player.wantsPlayback &&
+                                (
+                                    AndroidDeviceConnect.manager.remote.isActive ||
+                                        player.playbackStateFlow.value != Player.STATE_ENDED
+                                ),
                         positionMs = player.getRealtimePositionMs(),
                         durationMs = player.duration.value,
                         speed = player.playbackSpeed(),
