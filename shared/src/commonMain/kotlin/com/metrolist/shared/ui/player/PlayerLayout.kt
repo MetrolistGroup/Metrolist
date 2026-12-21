@@ -424,7 +424,16 @@ internal fun TabletPlayerContent(
                                     textColor = textBackgroundColor,
                                     isCasting = castState.isConnected,
                                     isBuffering = castState.isBuffering,
-                                    modifier = Modifier.fillMaxWidth().height(artworkSize).expressiveEntrance(),
+                                    modifier =
+                                        Modifier.fillMaxWidth().height(artworkSize).let {
+                                            if (uiState.lyrics.isNotEmpty() ||
+                                                !uiState.isLyricsLoading
+                                            ) {
+                                                it.expressiveEntrance()
+                                            } else {
+                                                it
+                                            }
+                                        },
                                 )
                                 if (showLyricsOffsetEditor) {
                                     LyricsOffsetEditor(
