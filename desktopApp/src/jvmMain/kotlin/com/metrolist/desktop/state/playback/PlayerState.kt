@@ -1830,7 +1830,9 @@ object PlayerState {
 
                                     else -> {}
                                 }
-                                val retryHints = desktopStreamRecoveryHints(hints, resource, category, action)
+                                // Music video streams fail in ways their audio does not, so the last request asks for the audio alone.
+                                val requestHints = if (budget.requestsRemaining <= 0) hints.copy(wantVideo = false) else hints
+                                val retryHints = desktopStreamRecoveryHints(requestHints, resource, category, action)
                                 try {
                                     withContext(Dispatchers.IO) {
                                         val excluded =

@@ -26,7 +26,7 @@ Active and preloaded players keep attached video metadata, request headers and v
 
 If Android finds no playable replacement after that configuration refresh, it excludes the rejected profile and tries other compatible clients within the remaining recovery budget. A DevTools client override does not prevent this fallback.
 
-Android video-mode switches use bounded recovery when replacement preparation fails. Stream recovery derives audio/video mode from the failed resource, so a failure before the video toggle finishes committing still requests video. The last request of the budget asks for audio only, because a song can lose its video streams while its audio still plays.
+Android video-mode switches use bounded recovery when replacement preparation fails. Stream recovery derives audio/video mode from the failed resource, so a failure before the video toggle finishes committing still requests video. On Android and desktop, the last request of the budget asks for audio only, because a song can lose its video streams while its audio still plays.
 
 Client-health persistence is optional on every platform. Writes run in a process-owned IO scope and are serialized. Trackers using the same settings share the latest bounded snapshot until the setter completes off the main thread, where Android waits for blob storage. A failed write logs the storage error and retains the snapshot; later health updates retry it. A completed older write cannot clear a newer update, reset or forgiveness. Cancellation propagates within the writer without cancelling future writes. Health is excluded from backup export and restore.
 
