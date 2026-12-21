@@ -1,13 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Upstream InnerTune strings -->
+<!-- Do not add new features here -->
+<!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
+<!-- "InnerTune" is replaced with "Metrolist" -->
 <!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Bottom navigation -->
     <string name="home">หน้าแรก</string>
+    <string name="offline_mode">โหมดออฟไลน์</string>
     <string name="songs">เพลง</string>
     <string name="artists">ศิลปิน</string>
+    <string name="verified_artists">ศิลปินที่ได้รับการยืนยัน</string>
     <string name="albums">อัลบั้ม</string>
     <string name="playlists">เพลย์ลิสต์</string>
+    <!-- Top bar -->
     <plurals name="n_selected">
         <item quantity="other">เลือกแล้ว %1$d รายการ</item>
     </plurals>
+    <!-- Home -->
     <string name="history">ประวัติ</string>
     <string name="mood_and_genres">อารมณ์และแนวเพลง</string>
     <string name="account">บัญชี</string>
@@ -15,10 +24,15 @@
     <string name="forgotten_favorites">เพลงโปรดที่คุณอาจลืมไปแล้ว</string>
     <string name="keep_listening">ฟังต่อ</string>
     <string name="similar_to">คล้ายกับ</string>
+    <string name="new_releases">เวอร์ชั่นใหม่</string>
+    <string name="podcasts_for_you">พอดแคสต์สำหรับคุณ</string>
+    <string name="recap">สรุป</string>
+    <!-- History -->
     <string name="today">วันนี้</string>
     <string name="yesterday">เมื่อวาน</string>
     <string name="this_week">สัปดาห์นี้</string>
     <string name="last_week">สัปดาห์ที่แล้ว</string>
+    <!-- Search -->
     <string name="search">ค้นหา</string>
     <string name="filter_library">คลังเพลง</string>
     <string name="filter_downloaded">ดาวน์โหลดแล้ว</string>
@@ -26,12 +40,16 @@
     <string name="filter_videos">วิดีโอ</string>
     <string name="filter_community_playlists">เพลย์ลิสต์จากชุมชน</string>
     <string name="filter_featured_playlists">เพลย์ลิสต์แนะนำ</string>
+    <!-- Album screen -->
     <string name="other_versions">เวอร์ชันอื่น</string>
+    <!-- Playlist -->
     <string name="liked_songs">เพลงที่ถูกใจ</string>
     <string name="downloaded_songs">เพลงที่ดาวน์โหลดแล้ว</string>
+    <!-- Button -->
     <string name="retry">ลองอีกครั้ง</string>
     <string name="shuffle">สุ่มเพลง</string>
     <string name="reset">รีเซ็ต</string>
+    <!-- Menu -->
     <string name="details">รายละเอียด</string>
     <string name="edit">แก้ไข</string>
     <string name="start_radio">เริ่มวิทยุ</string>
@@ -49,9 +67,11 @@
     <string name="delete">ลบ</string>
     <string name="remove_from_queue">ลบออกจากคิว</string>
     <string name="search_online">ค้นหาออนไลน์</string>
+    <!-- Sort menu -->
     <string name="sort_by_create_date">วันที่เพิ่ม</string>
     <string name="sort_by_name">ชื่อ</string>
     <string name="sort_by_year">ปี</string>
+    <!-- Dialog -->
     <string name="media_id">รหัสสื่อ</string>
     <string name="mime_type">ประเภท MIME</string>
     <string name="codecs">ตัวแปลงสัญญาณ</string>
@@ -73,6 +93,7 @@
     <string name="error_playlist_name_empty">ชื่อเพลย์ลิสต์ต้องไม่ว่างเปล่า</string>
     <string name="duplicates">รายการซ้ำ</string>
     <string name="add_anyway">เพิ่มต่อไป</string>
+    <!-- Noun -->
     <plurals name="n_artist">
         <item quantity="other">%1$d ศิลปิน</item>
     </plurals>
@@ -88,14 +109,20 @@
     <plurals name="n_year">
         <item quantity="other">%1$d ปี</item>
     </plurals>
+    <!-- Snackbar -->
     <string name="undo">เลิกทำ</string>
+    <!-- Player -->
     <string name="lyrics_not_found">ไม่พบเนื้อเพลง</string>
     <string name="sleep_timer">ตั้งเวลาปิดเพลง</string>
     <string name="error_unknown">เกิดข้อผิดพลาดที่ไม่ทราบสาเหตุ</string>
+    <!-- Player action -->
     <string name="action_like">ถูกใจ</string>
     <string name="repeat_mode_off">ปิดการเล่นซ้ำ</string>
     <string name="repeat_mode_one">เล่นเพลงปัจจุบันซ้ำ</string>
     <string name="repeat_mode_all">เล่นเพลงซ้ำทั้งคิว</string>
+    <!-- Queue Title -->
+    <!-- Notification name -->
+    <!-- Settings -->
     <string name="settings">การตั้งค่า</string>
     <string name="pure_black">ดำสนิท</string>
     <string name="squiggly">แบบหยัก</string>
@@ -106,6 +133,7 @@
     <string name="audio_quality_high">สูง</string>
     <string name="audio_quality_low">ต่ำ</string>
     <string name="queue">คิวเพลง</string>
+    <string name="now_playing">กำลังเล่น</string>
     <string name="persistent_queue">บันทึกคิวเพลงล่าสุด</string>
     <string name="persistent_queue_desc">กู้คืนคิวเพลงล่าสุดเมื่อเปิดแอป</string>
     <string name="auto_load_more">โหลดเพลงเพิ่มอัตโนมัติ</string>
@@ -123,63 +151,9 @@
     <string name="clear_image_cache">ล้างแคชรูปภาพ</string>
     <string name="max_song_cache_size">ขนาดแคชเพลงสูงสุด</string>
     <string name="clear_song_cache">ล้างแคชเพลง</string>
+    <string name="song_cache_location_custom">โฟลเดอร์ที่กำหนดเอง</string>
+    <string name="song_cache_location_custom_desc">โฟลเดอร์ที่กำหนดเองซึ่งเลือกผ่าน Storage Access Framework</string>
     <string name="size_used">ใช้ไปแล้ว %1$s</string>
-    <string name="pause_listen_history">หยุดบันทึกประวัติการฟัง</string>
-    <string name="search_history">ประวัติการค้นหา</string>
-    <string name="pause_search_history">หยุดบันทึกประวัติการค้นหา</string>
-    <string name="clear_search_history">ล้างประวัติการค้นหา</string>
-    <string name="hide_explicit">ซ่อนเนื้อหาที่ไม่เหมาะสม</string>
-    <string name="action_backup">สำรองข้อมูล</string>
-    <string name="action_restore">กู้คืนข้อมูล</string>
-    <string name="backup_create_success">สร้างไฟล์สำรองข้อมูลสำเร็จ</string>
-    <string name="backup_create_failed">ไม่สามารถสร้างไฟล์สำรองข้อมูลได้</string>
-    <string name="restore_failed">ไม่สามารถกู้คืนข้อมูลสำรองได้</string>
-    <string name="dismiss">ปิด</string>
-    <string name="preview">ตัวอย่าง</string>
-    <string name="about">เกี่ยวกับ</string>
-    <string name="settings_content_title">เนื้อหา</string>
-    <string name="appearance_title">การแสดงผล</string>
-    <string name="appearance_theme">ธีม</string>
-    <string name="app_font_system">ค่าเริ่มต้นของระบบ</string>
-    <string name="appearance_player">เครื่องเล่น</string>
-    <string name="appearance_misc">อื่น ๆ</string>
-    <string name="appearance_default_open_tab">แท็บเริ่มต้น</string>
-    <string name="player_settings_title">เครื่องเล่นและเสียง</string>
-    <string name="lyrics_text_position_left">ซ้าย</string>
-    <string name="lyrics_text_position_center">กึ่งกลาง</string>
-    <string name="lyrics_text_position_right">ขวา</string>
-    <string name="privacy_settings_title">ความเป็นส่วนตัว</string>
-    <string name="sentry_reporting">รายงานข้อขัดข้องและประสิทธิภาพ</string>
-    <string name="sentry_reporting_desc">ส่งข้อขัดข้อง ข้อผิดพลาด ข้อมูลประสิทธิภาพ และรายละเอียดการเล่น เช่น ข้อมูลเพลง ไปยัง Sentry โดยนำข้อมูลเข้าสู่ระบบออก</string>
-    <string name="backup_restore_title">สำรองข้อมูลและกู้คืน</string>
-    <string name="import_playlist">นำเข้าเพลย์ลิสต์</string>
-    <string name="playlist_name">ชื่อเพลย์ลิสต์</string>
-    <string name="equalizer">อีควอไลเซอร์</string>
-    <string name="lyrics_timing_unsynced">เนื้อเพลงไม่มีการจับเวลา</string>
-    <string name="lyrics_timing_line_synced">เนื้อเพลงที่จับเวลารายบรรทัด</string>
-    <string name="lyrics_timing_word_synced">เนื้อเพลงที่จับเวลารายคำ</string>
-    <string name="artist">ศิลปิน</string>
-    <string name="liked">ถูกใจ</string>
-    <string name="widget_music_player">เครื่องเล่นเพลง</string>
-    <string name="ai_deepl_formality_default">ค่าเริ่มต้น</string>
-    <string name="downloading">กำลังดาวน์โหลด</string>
-    <string name="remove_from_playlist">ลบออกจากเพลย์ลิสต์</string>
-    <string name="radio">วิทยุ</string>
-    <string name="imported_playlist">เพลย์ลิสต์ที่นำเข้า</string>
-    <string name="bitrate_value">%1$d กิโลบิต/วินาที</string>
-    <string name="sample_rate_value">%1$d เฮิรตซ์</string>
-    <string name="import_error_unsupported_playlist_entries">เพลย์ลิสต์นี้มีไฟล์ในเครื่องหรือลิงก์โดยตรงที่ Android เข้าถึงไม่ได้ โปรดนำเข้าเพลย์ลิสต์ที่มีลิงก์ YouTube หรือเลือกไฟล์ในเครื่องบนเดสก์ท็อป</string>
-    <string name="import_error_local_files_require_local_playlist">ไฟล์เสียงในเครื่องสามารถนำเข้าได้เฉพาะในเพลย์ลิสต์ในเครื่องเท่านั้น</string>
-    <string name="import_error_file_read_failed">ไม่สามารถอ่านไฟล์เพลย์ลิสต์ได้ โปรดเลือกอีกครั้งและอนุญาตการเข้าถึงไฟล์</string>
-    <string name="startup_error_title">ข้อผิดพลาดในการเริ่มต้น Metrolist</string>
-    <string name="lyrics_show_translations">แสดงคำแปล</string>
-    <string name="artist_latest_release">ผลงานล่าสุด</string>
-    <string name="top_tracks">เพลงยอดนิยม</string>
-    <string name="subscribers">ผู้ติดตาม</string>
-    <plurals name="song_count">
-        <item quantity="other">%1$d เพลง</item>
-    </plurals>
-    <string name="enable_animated_covers_desc">แสดงปกแบบเคลื่อนไหวจาก Spotify และ Apple Music เมื่อมีให้ใช้งาน โดยใช้พื้นที่จัดเก็บและอินเทอร์เน็ตมือถือมากขึ้น</string>
     <string name="animated_cover_resolution">คุณภาพปกภาพเคลื่อนไหว</string>
     <string name="animated_cover_resolution_desc">คลิปที่มีความละเอียดเดียวจะใช้ความละเอียดดั้งเดิม</string>
     <string name="animated_cover_resolution_low">ต่ำ (360p)</string>
@@ -196,15 +170,103 @@
     <string name="youtube_canvas_quality_desc">ความละเอียดของมิวสิควิดีโอ YouTube ที่ใช้เป็นพื้นหลังแคนวาส</string>
     <string name="youtube_video_canvas">แคนวาสวิดีโอ YouTube</string>
     <string name="play_music_videos">เล่นมิวสิกวิดีโอ</string>
-    <string name="video">วิดีโอ</string>
     <string name="enable_animated_covers">เปิดใช้งานหน้าปกแบบเคลื่อนไหว</string>
-    <string name="canvas_content_order">ลำดับเนื้อหาแคนวาส</string>
-    <string name="canvas_content_order_desc">เลือกว่าจะลองแหล่งอาร์ตเวิร์กเคลื่อนไหวใดก่อน</string>
-    <string name="canvas_source_youtube_music_video">ยูทูปมิวสิกวิดีโอ</string>
+    <string name="enable_animated_covers_desc">แสดงปกแบบเคลื่อนไหวจาก Spotify และ Apple Music เมื่อมีให้ใช้งาน โดยใช้พื้นที่จัดเก็บและอินเทอร์เน็ตมือถือมากขึ้น</string>
+    <string name="pause_listen_history">หยุดบันทึกประวัติการฟัง</string>
+    <string name="search_history">ประวัติการค้นหา</string>
+    <string name="pause_search_history">หยุดบันทึกประวัติการค้นหา</string>
+    <string name="clear_search_history">ล้างประวัติการค้นหา</string>
+    <string name="hide_from_library_local">ซ่อนในอุปกรณ์นี้</string>
+    <string name="hide_explicit">ซ่อนเนื้อหาที่ไม่เหมาะสม</string>
+    <string name="action_backup">สำรองข้อมูล</string>
+    <string name="action_restore">กู้คืนข้อมูล</string>
+    <string name="backup_create_success">สร้างไฟล์สำรองข้อมูลสำเร็จ</string>
+    <string name="backup_create_failed">ไม่สามารถสร้างไฟล์สำรองข้อมูลได้</string>
+    <string name="restore_failed">ไม่สามารถกู้คืนข้อมูลสำรองได้</string>
+    <string name="dismiss">ปิด</string>
+    <string name="preview">ตัวอย่าง</string>
+    <string name="about">เกี่ยวกับ</string>
+    <!-- Discord Settings -->
+    <!-- Integrations Screen -->
+    <!-- Settings Screen -->
+    <string name="settings_content_title">เนื้อหา</string>
+    <!-- Appearance Settings -->
+    <string name="appearance_title">การแสดงผล</string>
+    <string name="appearance_theme">ธีม</string>
+    <string name="app_font_system">ค่าเริ่มต้นของระบบ</string>
+    <string name="appearance_player">เครื่องเล่น</string>
+    <string name="appearance_misc">อื่น ๆ</string>
+    <string name="appearance_default_open_tab">แท็บเริ่มต้น</string>
+    <!-- Player Settings -->
+    <string name="player_settings_title">เครื่องเล่นและเสียง</string>
+    <!-- Lyrics Settings -->
+    <string name="lyrics_text_position_left">ซ้าย</string>
+    <string name="lyrics_text_position_center">กึ่งกลาง</string>
+    <string name="lyrics_text_position_right">ขวา</string>
+    <!-- Privacy Settings -->
+    <string name="privacy_settings_title">ความเป็นส่วนตัว</string>
+    <string name="sentry_reporting">รายงานข้อขัดข้องและประสิทธิภาพ</string>
+    <string name="sentry_reporting_desc">ส่งข้อขัดข้อง ข้อผิดพลาด ข้อมูลประสิทธิภาพ และรายละเอียดการเล่น เช่น ข้อมูลเพลง ไปยัง Sentry โดยนำข้อมูลเข้าสู่ระบบออก</string>
+    <!-- Settings: Android Auto -->
+    <!-- Settings: Backup & Restore -->
+    <string name="backup_restore_title">สำรองข้อมูลและกู้คืน</string>
+    <string name="import_playlist">นำเข้าเพลย์ลิสต์</string>
+    <string name="playlist_name">ชื่อเพลย์ลิสต์</string>
+    <!-- Settings: Content Filters -->
+    <!-- Settings: Listen Together -->
+    <!-- Verb for the tab that starts a room. listen_together_host names the host role. -->
+    <!-- Settings: Player Style -->
+    <string name="equalizer">อีควอไลเซอร์</string>
+    <string name="lyrics_timing_unsynced">เนื้อเพลงไม่มีการจับเวลา</string>
+    <string name="lyrics_timing_line_synced">เนื้อเพลงที่จับเวลารายบรรทัด</string>
+    <string name="lyrics_timing_word_synced">เนื้อเพลงที่จับเวลารายคำ</string>
+    <!-- Settings: Updates -->
+    <!-- Release date and platform-localized relative age; no translatable text. -->
+    <!-- Device Connect (LAN P2P, Spotify Connect-like) -->
+    <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
+    <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
+    <!-- Crash report -->
+    <!-- Side Menu -->
+    <!-- Android UI strings -->
+    <string name="add_to_favorites">เพิ่มในรายการโปรด</string>
     <string name="openrouter_auth_instruction">วางรหัสอนุญาตที่ OpenRouter แสดงในเบราว์เซอร์ของคุณ</string>
     <string name="openrouter_auth_code">รหัสอนุญาต</string>
-    <string name="tempo_and_pitch">ความเร็วและคีย์เสียง</string>
-    <string name="playback_pitch">ระดับเสียง (ครึ่งเสียง)</string>
+    <string name="ai_translation_enable">แปลเนื้อเพลง</string>
+    <string name="ai_translation_enable_description">แสดงเนื้อเพลงในภาษาของคุณใต้เนื้อเพลงต้นฉบับ</string>
+    <string name="artist">ศิลปิน</string>
+    <string name="artist_latest_release">ผลงานล่าสุด</string>
+    <string name="error_occurred">เกิดข้อผิดพลาด</string>
+    <string name="lyrics_romanization_enable">แสดงเนื้อเพลงด้วยอักษรละติน</string>
+    <string name="lyrics_romanization_enable_description">แสดงคำอ่านเนื้อเพลงด้วยอักษรละติน สำหรับภาษาต่าง ๆ เช่น ญี่ปุ่น เกาหลี หรือรัสเซีย</string>
+    <string name="remove_from_favorites">นำออกจากรายการโปรด</string>
+    <string name="start_typing_to_search_music">เริ่มพิมพ์เพื่อค้นหาใน YouTube Music</string>
+    <string name="subscribers">ผู้ติดตาม</string>
+    <string name="video">วิดีโอ</string>
+    <!-- Shared Compose UI -->
+    <string name="top_period_all_time">ตลอดเวลา</string>
+    <string name="top_period_past_24_hours">24 ชั่วโมงที่ผ่านมา</string>
+    <string name="top_period_past_week">สัปดาห์ที่ผ่านมา</string>
+    <string name="top_period_past_month">เดือนที่ผ่านมา</string>
+    <string name="top_period_past_year">ปีที่ผ่านมา</string>
+    <plurals name="song_count">
+        <item quantity="other">%1$d เพลง</item>
+    </plurals>
+    <string name="liked">ถูกใจ</string>
+    <!-- Artist about section -->
+    <!-- Menu descriptions -->
+    <string name="subscribe">ติดตาม</string>
+    <!-- Sleep timer -->
+    <!-- Player Settings -->
+    <!-- Romanization Settings -->
+    <string name="lyrics_show_translations">แสดงคำแปล</string>
+    <!-- Lyrics Offset Settings -->
+    <!-- Settings home items -->
+    <!-- Updater -->
+    <!-- Casting -->
+    <string name="cast">เล่นบนทีวีและลำโพง</string>
+    <!-- Lyrics Animation Styles -->
+    <!-- Widget strings -->
+    <string name="widget_music_player">เครื่องเล่นเพลง</string>
     <string name="widget_recognizer_name">ระบบค้นหาเพลง</string>
     <string name="widget_recognizer_description">ระบุชื่อเพลงที่กำลังเล่นรอบตัวคุณได้จากหน้าจอหลักโดยตรง</string>
     <string name="widget_recognizer_tap_to_search">แตะเพื่อค้นหาเพลง</string>
@@ -214,6 +276,107 @@
     <string name="widget_recognizer_channel_name">การค้นหาเพลง</string>
     <string name="widget_recognizer_channel_desc">แสดงการแจ้งเตือนขณะกำลังค้นหาเพลงจากวิดเจ็ต</string>
     <string name="widget_recognizer_notification_text">กำลังบันทึกเสียงเพื่อระบุเพลง…</string>
+    <!-- Listen Together -->
+    <!-- AI Lyrics Translation -->
+    <string name="ai_deepl_formality_default">ค่าเริ่มต้น</string>
+    <!-- Crash Handler -->
+    <!-- Music Recognition -->
+    <!-- Discord Integration Redesign -->
+    <!-- Restore confirmation dialog -->
+    <!-- Upload songs -->
+    <!-- Temporary onboarding design lab -->
+    <string name="onboarding_welcome_description">ตั้งค่าความเป็นส่วนตัวและสิทธิ์ของระบบก่อนฟังครั้งแรก</string>
+    <string name="onboarding_welcome_privacy_description">ตั้งค่าความเป็นส่วนตัวก่อนเริ่มฟังครั้งแรก</string>
+    <string name="onboarding_migration_title">คลังจาก v13 ของคุณอยู่ที่นี่</string>
+    <string name="onboarding_migration_description">เราพบฐานข้อมูล Metrolist แบบแยก ย้ายเพลย์ลิสต์ ประวัติ เพลงที่ถูกใจ และข้อมูลคลังในตำแหน่งเดิมได้ คุณสามารถกู้คืนฐานข้อมูลต้นฉบับได้หากการย้ายล้มเหลว</string>
+    <string name="onboarding_migration_complete_title">ย้ายบัญชีของคุณแล้ว</string>
+    <string name="onboarding_migration_complete_description">บัญชี เพลย์ลิสต์ ประวัติ เพลงที่ถูกใจ และข้อมูลคลังของคุณพร้อมใช้งานใน Metrolist เวอร์ชันนี้แล้ว</string>
+    <string name="onboarding_crash_reports_title">ช่วยปรับปรุง Metrolist</string>
+    <string name="onboarding_crash_reports_description">เลือกแชร์ข้อมูลวินิจฉัยผ่าน Sentry เพื่อช่วยเราค้นหาและแก้ไขปัญหา คุณเปลี่ยนตัวเลือกนี้ได้ทุกเมื่อในการตั้งค่า</string>
+    <string name="onboarding_notifications_title">อนุญาตการแจ้งเตือน</string>
+    <string name="onboarding_notifications_description">เปิดการแจ้งเตือนสำหรับการเล่นและการดาวน์โหลด</string>
+    <string name="onboarding_begin_setup">เริ่มตั้งค่า</string>
+    <string name="onboarding_migrate_library">ย้ายคลังของฉัน</string>
+    <string name="onboarding_sentry_opt_in">การรายงานผ่าน Sentry เป็นทางเลือกและจะเปิดเมื่อคุณเลือกใช่เท่านั้น</string>
+    <string name="onboarding_sentry_diagnostics">รายงานช่วยเราวินิจฉัยการขัดข้อง ข้อผิดพลาดของแอป และการเล่นที่ล้มเหลว</string>
+    <string name="onboarding_sentry_private">ข้อมูลรับรอง โทเค็น คุกกี้ และ URL ที่ลงลายมือชื่อจะไม่รวมอยู่ในรายงาน</string>
+    <string name="onboarding_privacy_policy">อ่านนโยบายความเป็นส่วนตัวของเรา</string>
+    <string name="onboarding_notification_downloads">ความคืบหน้าการดาวน์โหลด</string>
+    <string name="onboarding_notification_playback">การเล่นเบื้องหลังที่เชื่อถือได้</string>
+    <string name="onboarding_step_of">ขั้นตอนที่ %1$d จาก %2$d</string>
+    <string name="onboarding_finish_title">พร้อมแล้ว</string>
+    <string name="onboarding_finish_description">ตั้งค่าเสร็จแล้ว เริ่มฟังได้เลย หรือย้ายบัญชีและข้อมูลของคุณมาก่อน</string>
+    <string name="onboarding_restore_backup">กู้คืนจากข้อมูลสำรอง</string>
+    <string name="onboarding_settings_hint">เปิดการตั้งค่าจากเมนูมุมขวาบนเพื่อปรับแต่ง Metrolist</string>
+    <string name="onboarding_no_saved_accounts">ไม่พบบัญชีที่เชื่อมโยง</string>
+    <string name="onboarding_account_picture">รูปโปรไฟล์ของ %1$s</string>
+    <!-- Discord Rich Presence (Gateway) -->
+    <!-- Last.fm Activity -->
+    <string name="filter_episodes">ตอน</string>
+    <!-- Shared desktop strings -->
+    <string name="app_language">ภาษาของแอป</string>
+    <!-- Shared settings UI -->
+    <!-- macOS Application Menu Bar strings -->
+    <string name="menu_controls">การควบคุม</string>
+    <!-- Desktop: player / sleep timer -->
+    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: Listen Together settings -->
+    <!-- Desktop: storage settings -->
+    <!-- Desktop: application logs -->
+    <!-- Desktop: backup & restore -->
+    <!-- Desktop: history -->
+    <!-- Desktop: library -->
+    <!-- Desktop: Listen Together -->
+    <!-- Desktop: onboarding -->
+    <string name="onboarding_backup_picker_title">กู้คืนข้อมูลสำรอง Metrolist</string>
+    <string name="onboarding_backup_picker_error">เปิดหน้าต่างเลือกข้อมูลสำรองไม่ได้: %1$s</string>
+    <string name="onboarding_backup_restore_failed">กู้คืนไม่สำเร็จ: %1$s</string>
+    <!-- Desktop: misc -->
+    <!-- Desktop: ui/components internationalization -->
+    <!-- Product name used for the compact desktop navigation destination. -->
+    <string name="downloading">กำลังดาวน์โหลด</string>
+    <!-- Desktop: keyboard shortcuts sheet -->
+    <!-- Desktop player & lyrics menu -->
+    <string name="remove_from_playlist">ลบออกจากเพลย์ลิสต์</string>
+    <string name="unsubscribe">เลิกติดตาม</string>
+    <!-- Desktop media details dialog -->
+    <!-- Desktop queue / context menu descriptions -->
+    <!-- Desktop: misc additions for i18n -->
+    <!-- Desktop: Listen Together settings -->
+    <!-- Desktop: integrations overlay -->
+    <!-- Desktop: history screen -->
+    <!-- Desktop: artist screen -->
+    <string name="top_tracks">เพลงยอดนิยม</string>
+    <string name="radio">วิทยุ</string>
+    <!-- Desktop: library screen -->
+    <!-- Desktop: local playlist screens -->
+    <!-- Desktop: podcast screen -->
+    <!-- Desktop: overlay scaffold -->
+    <!-- Desktop: tray menu / system (limited: requires @Composable) -->
+    <!-- Desktop: Discord login -->
+    <!-- Desktop: YouTube login -->
+    <!-- Desktop: Listen Together -->
+    <!-- Desktop: Storage settings -->
+    <!-- Shared UI components -->
+    <!-- Playback errors -->
+    <!-- Desktop state / cache / update / sidebar / logs -->
+    <string name="imported_playlist">เพลย์ลิสต์ที่นำเข้า</string>
+    <!-- Playlist Imports -->
+    <string name="import_notification_progress_channel_name">ความคืบหน้าการนำเข้าเพลย์ลิสต์</string>
+    <string name="startup_error_title">ข้อผิดพลาดในการเริ่มต้น Metrolist</string>
+    <!-- Player control button labels -->
+    <!-- Video stats for nerds labels -->
+    <!-- Album / item type fallbacks -->
+    <string name="bitrate_value">%1$d กิโลบิต/วินาที</string>
+    <string name="sample_rate_value">%1$d เฮิรตซ์</string>
+    <string name="import_error_unsupported_playlist_entries">เพลย์ลิสต์นี้มีไฟล์ในเครื่องหรือลิงก์โดยตรงที่ Android เข้าถึงไม่ได้ โปรดนำเข้าเพลย์ลิสต์ที่มีลิงก์ YouTube หรือเลือกไฟล์ในเครื่องบนเดสก์ท็อป</string>
+    <string name="import_error_local_files_require_local_playlist">ไฟล์เสียงในเครื่องสามารถนำเข้าได้เฉพาะในเพลย์ลิสต์ในเครื่องเท่านั้น</string>
+    <string name="import_error_file_read_failed">ไม่สามารถอ่านไฟล์เพลย์ลิสต์ได้ โปรดเลือกอีกครั้งและอนุญาตการเข้าถึงไฟล์</string>
+    <string name="canvas_content_order">ลำดับเนื้อหาแคนวาส</string>
+    <string name="canvas_content_order_desc">เลือกว่าจะลองแหล่งอาร์ตเวิร์กเคลื่อนไหวใดก่อน</string>
+    <string name="canvas_source_youtube_music_video">ยูทูปมิวสิกวิดีโอ</string>
+    <string name="tempo_and_pitch">ความเร็วและคีย์เสียง</string>
+    <string name="playback_pitch">ระดับเสียง (ครึ่งเสียง)</string>
     <string name="connected_devices">อุปกรณ์ที่เชื่อมต่อ</string>
     <string name="available_devices">อุปกรณ์ที่พร้อมใช้งาน</string>
     <string name="no_device_connected">ไม่มีอุปกรณ์ที่เชื่อมต่อ</string>
@@ -223,45 +386,27 @@
     <string name="show_player_video_button">แสดงตัวเลือกเสียง/วิดีโอ</string>
     <string name="onboarding_language_lyrics_description">เลือกภาษาของแอปและรูปแบบการแสดงเนื้อเพลง</string>
     <string name="onboarding_playback_description">เลือกว่าจะเล่นเพลงบนทีวีและลำโพงหรือไม่</string>
-    <string name="ai_translation_enable">แปลเนื้อเพลง</string>
-    <string name="ai_translation_enable_description">แสดงเนื้อเพลงในภาษาของคุณใต้เนื้อเพลงต้นฉบับ</string>
-    <string name="lyrics_romanization_enable">แสดงเนื้อเพลงด้วยอักษรละติน</string>
-    <string name="lyrics_romanization_enable_description">แสดงคำอ่านเนื้อเพลงด้วยอักษรละติน สำหรับภาษาต่าง ๆ เช่น ญี่ปุ่น เกาหลี หรือรัสเซีย</string>
-    <string name="cast">เล่นบนทีวีและลำโพง</string>
     <string name="play_music_videos_description">แสดงวิดีโอของเพลงที่มีวิดีโอ (ใช้อินเทอร์เน็ตมากขึ้น)</string>
     <string name="cast_description">เล่นเพลงบนทีวี Chromecast หรือลำโพง Sonos ที่เชื่อมต่อ Wi-Fi เดียวกัน</string>
-    <string name="app_language">ภาษาของแอป</string>
     <!-- Statistics chart units and legend. -->
     <string name="statistics_chart_listens">จำนวนครั้งที่ฟัง</string>
     <string name="statistics_chart_less">น้อย</string>
     <string name="statistics_chart_more">มาก</string>
     <string name="statistics_chart_hour">ชั่วโมง</string>
-    <string name="hide_from_library_local">ซ่อนในอุปกรณ์นี้</string>
     <string name="collection_sort_most_played">เล่นบ่อยที่สุด</string>
-    <string name="artist_play_all">เล่นทั้งหมด</string>
-    <string name="subscribed_to_artist">ติดตาม %1$s แล้ว</string>
-    <string name="subscribe">ติดตาม</string>
-    <string name="unsubscribe">เลิกติดตาม</string>
-    <string name="menu_controls">การควบคุม</string>
-    <string name="add_to_favorites">เพิ่มในรายการโปรด</string>
-    <string name="remove_from_favorites">นำออกจากรายการโปรด</string>
-    <string name="error_occurred">เกิดข้อผิดพลาด</string>
-    <string name="mini_player_subscribe_artist">ติดตามศิลปิน</string>
-    <string name="mini_player_unsubscribe_artist">เลิกติดตามศิลปิน</string>
     <string name="small">เล็ก</string>
     <string name="big">ใหญ่</string>
+    <string name="artist_play_all">เล่นทั้งหมด</string>
+    <!-- Music Recognition screen -->
+    <!-- About screen -->
+    <string name="mini_player_subscribe_artist">ติดตามศิลปิน</string>
+    <string name="mini_player_unsubscribe_artist">เลิกติดตามศิลปิน</string>
+    <string name="subscribed_to_artist">ติดตาม %1$s แล้ว</string>
     <string name="animated_artwork_cache">แคชภาพเคลื่อนไหว</string>
     <string name="max_animated_artwork_cache_size">ขนาดสูงสุดของแคชภาพเคลื่อนไหว</string>
     <string name="clear_animated_artwork_cache">ล้างแคชภาพเคลื่อนไหว</string>
     <string name="clear_animated_artwork_cache_dialog">ลบภาพปกเคลื่อนไหวและวิดีโอ Canvas ทั้งหมดที่แคชไว้หรือไม่? จะต้องโหลดใหม่เมื่อเชื่อมต่ออินเทอร์เน็ต</string>
-    <string name="now_playing">กำลังเล่น</string>
     <string name="file_size_unit_byte">ไบต์</string>
-    <string name="file_size_unit_kilobyte">kB</string>
-    <string name="file_size_unit_megabyte">MB</string>
-    <string name="file_size_unit_gigabyte">GB</string>
-    <string name="file_size_unit_terabyte">TB</string>
-    <string name="partial_song_count">≥ %1$s</string>
-    <string name="http_status_code">HTTP %1$d</string>
     <string name="lyrics_offset_decrease">−%1$d มิลลิวินาที</string>
     <string name="lyrics_offset_increase">+%1$d มิลลิวินาที</string>
     <string name="milliseconds_unit">มิลลิวินาที</string>
@@ -276,11 +421,10 @@
     <string name="delete_upload_question">ลบการอัปโหลดนี้ออกจาก YouTube Music ไหม</string>
     <string name="like_all">ถูกใจทั้งหมด</string>
     <string name="dislike_all">ไม่ถูกใจทั้งหมด</string>
+    <string name="new_badge">ใหม่</string>
     <string name="import_error_playlist_tracks_unavailable">โหลดเพลงในเพลย์ลิสต์จาก %1$s ไม่ได้ ส่งออกเพลย์ลิสต์แล้ววางรายชื่อเพลง</string>
     <string name="import_error_album_tracks_unavailable">โหลดเพลงในอัลบั้มจาก %1$s ไม่ได้ ส่งออกอัลบั้มแล้ววางรายชื่อเพลง</string>
-    <string name="verified_artists">ศิลปินที่ได้รับการยืนยัน</string>
-    <string name="onboarding_welcome_privacy_description">ตั้งค่าความเป็นส่วนตัวก่อนเริ่มฟังครั้งแรก</string>
-    <string name="import_notification_progress_channel_name">ความคืบหน้าการนำเข้าเพลย์ลิสต์</string>
+    <string name="metroeq_frequency_value">%1$s เฮิรตซ์</string>
     <string name="cast_discovery_failed">ค้นหาอุปกรณ์ Cast ไม่ได้ ปิดแล้วเปิดหน้าต่างเลือกอุปกรณ์อีกครั้งเพื่อลองใหม่</string>
     <string name="listen_together_pending_approvals">รอการอนุมัติ</string>
     <string name="onboarding_library_migrated_title">ย้ายคลังของคุณแล้ว</string>
@@ -380,50 +524,12 @@
     <string name="backup_too_large">ข้อมูลสำรองมีขนาดหรือจำนวนรายการเกินขีดจำกัดที่รองรับ</string>
     <string name="backup_invalid_data">อ่านหรือตรวจสอบข้อมูลสำรองไม่ได้ ไฟล์อาจเสียหายหรือมีข้อมูลที่ไม่รองรับ</string>
     <string name="search_history_removal_failed">ล้างประวัติการค้นหาของบัญชีไม่ได้ โปรดลองอีกครั้งเมื่อเชื่อมต่อแล้ว</string>
-    <string name="top_period_all_time">ตลอดเวลา</string>
-    <string name="top_period_past_24_hours">24 ชั่วโมงที่ผ่านมา</string>
-    <string name="top_period_past_week">สัปดาห์ที่ผ่านมา</string>
-    <string name="top_period_past_month">เดือนที่ผ่านมา</string>
-    <string name="top_period_past_year">ปีที่ผ่านมา</string>
-    <string name="onboarding_welcome_description">ตั้งค่าความเป็นส่วนตัวและสิทธิ์ของระบบก่อนฟังครั้งแรก</string>
-    <string name="onboarding_migration_title">คลังจาก v13 ของคุณอยู่ที่นี่</string>
-    <string name="onboarding_migration_description">เราพบฐานข้อมูล Metrolist แบบแยก ย้ายเพลย์ลิสต์ ประวัติ เพลงที่ถูกใจ และข้อมูลคลังในตำแหน่งเดิมได้ คุณสามารถกู้คืนฐานข้อมูลต้นฉบับได้หากการย้ายล้มเหลว</string>
-    <string name="onboarding_migration_complete_title">ย้ายบัญชีของคุณแล้ว</string>
-    <string name="onboarding_migration_complete_description">บัญชี เพลย์ลิสต์ ประวัติ เพลงที่ถูกใจ และข้อมูลคลังของคุณพร้อมใช้งานใน Metrolist เวอร์ชันนี้แล้ว</string>
-    <string name="onboarding_crash_reports_title">ช่วยปรับปรุง Metrolist</string>
-    <string name="onboarding_crash_reports_description">เลือกแชร์ข้อมูลวินิจฉัยผ่าน Sentry เพื่อช่วยเราค้นหาและแก้ไขปัญหา คุณเปลี่ยนตัวเลือกนี้ได้ทุกเมื่อในการตั้งค่า</string>
-    <string name="onboarding_notifications_title">อนุญาตการแจ้งเตือน</string>
-    <string name="onboarding_notifications_description">เปิดการแจ้งเตือนสำหรับการเล่นและการดาวน์โหลด</string>
-    <string name="onboarding_begin_setup">เริ่มตั้งค่า</string>
-    <string name="onboarding_migrate_library">ย้ายคลังของฉัน</string>
-    <string name="onboarding_sentry_opt_in">การรายงานผ่าน Sentry เป็นทางเลือกและจะเปิดเมื่อคุณเลือกใช่เท่านั้น</string>
-    <string name="onboarding_sentry_diagnostics">รายงานช่วยเราวินิจฉัยการขัดข้อง ข้อผิดพลาดของแอป และการเล่นที่ล้มเหลว</string>
-    <string name="onboarding_sentry_private">ข้อมูลรับรอง โทเค็น คุกกี้ และ URL ที่ลงลายมือชื่อจะไม่รวมอยู่ในรายงาน</string>
-    <string name="onboarding_privacy_policy">อ่านนโยบายความเป็นส่วนตัวของเรา</string>
-    <string name="onboarding_notification_downloads">ความคืบหน้าการดาวน์โหลด</string>
-    <string name="onboarding_notification_playback">การเล่นเบื้องหลังที่เชื่อถือได้</string>
-    <string name="onboarding_step_of">ขั้นตอนที่ %1$d จาก %2$d</string>
-    <string name="onboarding_finish_title">พร้อมแล้ว</string>
-    <string name="onboarding_finish_description">ตั้งค่าเสร็จแล้ว เริ่มฟังได้เลย หรือย้ายบัญชีและข้อมูลของคุณมาก่อน</string>
-    <string name="onboarding_restore_backup">กู้คืนจากข้อมูลสำรอง</string>
-    <string name="onboarding_settings_hint">เปิดการตั้งค่าจากเมนูมุมขวาบนเพื่อปรับแต่ง Metrolist</string>
-    <string name="onboarding_no_saved_accounts">ไม่พบบัญชีที่เชื่อมโยง</string>
-    <string name="onboarding_account_picture">รูปโปรไฟล์ของ %1$s</string>
-    <string name="onboarding_backup_picker_title">กู้คืนข้อมูลสำรอง Metrolist</string>
-    <string name="onboarding_backup_picker_error">เปิดหน้าต่างเลือกข้อมูลสำรองไม่ได้: %1$s</string>
-    <string name="onboarding_backup_restore_failed">กู้คืนไม่สำเร็จ: %1$s</string>
-    <string name="new_badge">ใหม่</string>
-    <string name="start_typing_to_search_music">เริ่มพิมพ์เพื่อค้นหาใน YouTube Music</string>
-    <string name="filter_episodes">ตอน</string>
-    <string name="metroeq_q_value">Q: %1$s</string>
-    <string name="metroeq_frequency_value">%1$s เฮิรตซ์</string>
     <string name="sponsorblock_podcasts">SponsorBlock (พอดแคสต์)</string>
     <string name="sponsorblock_podcasts_description">ข้ามผู้สนับสนุน การโปรโมตตนเอง และคำขอให้มีส่วนร่วมเฉพาะในตอนของพอดแคสต์เท่านั้น (https://sponsor.ajay.app)</string>
     <string name="sponsorblock_skipped">ข้ามช่วงโปรโมตแล้ว</string>
     <string name="episode_played">เล่นแล้ว</string>
     <string name="lastfm_service_error">ไม่สามารถลงชื่อเข้าใช้ Last.fm ได้ โปรดลองอีกครั้งในภายหลัง</string>
-    <string name="song_cache_location_custom">โฟลเดอร์ที่กำหนดเอง</string>
-    <string name="song_cache_location_custom_desc">โฟลเดอร์ที่กำหนดเองซึ่งเลือกผ่าน Storage Access Framework</string>
+    <!-- Settings page contents and explanations for controls. -->
     <string name="settings_appearance_overview">ธีม แบบอักษร และรูปลักษณ์เครื่องเล่น</string>
     <string name="settings_android_auto_overview">เพลย์ลิสต์ในรถและปลายทางสำหรับเพิ่มเพลงด่วน</string>
     <string name="settings_about_overview">ผู้ร่วมพัฒนา ลิงก์ชุมชน และใบอนุญาต</string>
@@ -489,8 +595,7 @@
     <string name="settings_resume_prompt_summary">ถามก่อนเล่นคิวที่บันทึกไว้ต่อเมื่อเริ่มแอป</string>
     <string name="settings_player_layout_summary">เปลี่ยนการจัดวางปกและส่วนควบคุมการเล่น</string>
     <string name="settings_filter_q_summary">Q ควบคุมความกว้างหรือการสั่นพ้องของตัวกรองที่เลือก</string>
-    <string name="offline_mode">โหมดออฟไลน์</string>
-    <string name="new_releases">เวอร์ชั่นใหม่</string>
-    <string name="podcasts_for_you">พอดแคสต์สำหรับคุณ</string>
-    <string name="recap">สรุป</string>
+    <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
+    <!-- Support diagnostics stay in English so reports are readable across locales. -->
+    <!-- Remote API (HTTP endpoints for scripts, with an optional MCP adapter for AI assistants) -->
 </resources>
