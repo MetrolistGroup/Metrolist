@@ -166,6 +166,7 @@ import com.metrolist.desktop.utils.prepareDesktopRelaunch
 import com.metrolist.desktop.window.DesktopContentVisibility
 import com.metrolist.desktop.window.DesktopWindow
 import com.metrolist.desktop.window.DesktopWindowScope
+import com.metrolist.desktop.window.DisplayWakeLockEffect
 import com.metrolist.desktop.window.IconResources
 import com.metrolist.desktop.window.LinuxWindowFrame
 import com.metrolist.desktop.window.WindowFrame
@@ -353,6 +354,7 @@ private fun DesktopWindowScope.AppContent(
         val playerObscuresContent = isExpandedPlayerVisible && playerVisibility.currentState && playerVisibility.isIdle
         var settingsFullyVisible by remember { mutableStateOf(false) }
         val settingsObscuresContent = UiState.showSettings && settingsFullyVisible
+        DisplayWakeLockEffect(contentObscured = { UiState.showSettings && settingsFullyVisible })
         checkDarkMode(
             if (isExpandedPlayerVisible && !UiState.showSettings && !UiState.isRefreshingApp) {
                 Settings.shared.playerBackgroundStyle != PlayerBackgroundStyle.SOLID || !colorScheme.surfaceContainer.isLight()
