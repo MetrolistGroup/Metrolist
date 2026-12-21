@@ -67,7 +67,7 @@
     <!-- Translators: Song menu action in the listening history that edits the title, artists or album saved for one play. -->
     <string name="edit_history_entry">기록 항목 편집</string>
     <!-- Translators: Song menu action in the listening history that deletes one play from the history. -->
-    <string name="remove_from_history">Remove from history</string>
+    <string name="remove_from_history">기록에서 삭제</string>
     <!-- Translators: Label for most viewed videos in the Home and browse screens. -->
     <string name="most_viewed_videos">조회수 높은 뮤직비디오</string>
     <!-- Search -->
@@ -161,7 +161,7 @@
     <!-- Translators: Imperative action label for cancel all in the downloads. -->
     <string name="download_cancel_all">모두 취소</string>
     <!-- Translators: Confirmation before canceling every download in the queue. Completed downloads are kept. -->
-    <string name="download_cancel_all_confirmation">Cancel all queued downloads? Completed downloads will be kept.</string>
+    <string name="download_cancel_all_confirmation">대기 중인 다운로드를 모두 취소할까요? 완료된 다운로드는 유지됩니다.</string>
     <!-- Translators: Empty-state message shown on the downloads screen when nothing is downloading. -->
     <string name="downloads_empty">진행 중인 다운로드 없음</string>
     <!-- Translators: Empty-state guidance shown on the downloads screen when nothing is downloading. -->
@@ -317,19 +317,19 @@
     <string name="sleep_timer_hour">시간</string>
     <string name="sleep_timer_minute">분</string>
     <!-- Translators: Sleep timer chip that pauses playback after the last song of the playlist or queue the user started. -->
-    <string name="sleep_timer_end_of_playlist">End of playlist</string>
+    <string name="sleep_timer_end_of_playlist">재생목록이 끝날 때</string>
     <!-- Translators: Sleep timer option that lets the playing song end after the time runs out. -->
-    <string name="sleep_timer_finish_song">Finish current song</string>
+    <string name="sleep_timer_finish_song">현재 노래 끝까지 재생</string>
     <!-- Translators: Description of the sleep timer option "Finish current song". -->
-    <string name="sleep_timer_finish_song_description">Keep playing until the final song ends</string>
+    <string name="sleep_timer_finish_song_description">타이머가 끝나도 재생 중인 노래가 끝날 때까지 계속 재생</string>
     <!-- Translators: Sleep timer option that lowers the volume before playback stops. -->
-    <string name="sleep_timer_fade">Fade out</string>
+    <string name="sleep_timer_fade">페이드 아웃</string>
     <!-- Translators: Description of the sleep timer option "Fade out". -->
-    <string name="sleep_timer_fade_description">Lower the volume over the last minute</string>
+    <string name="sleep_timer_fade_description">마지막 1분 동안 음량을 서서히 줄이기</string>
     <!-- Translators: Content description of the sleep timer button while the timer stops at the end of the playlist. -->
-    <string name="sleep_timer_end_of_playlist_description">Sleep timer: end of playlist</string>
+    <string name="sleep_timer_end_of_playlist_description">수면 타이머: 재생목록이 끝날 때</string>
     <!-- Translators: Label in the player menu while the sleep timer stops at the end of the playlist. -->
-    <string name="stopping_at_end_of_playlist">Stopping at end of playlist</string>
+    <string name="stopping_at_end_of_playlist">재생목록이 끝나면 정지</string>
     <!-- Translators: Error message about unknown in the multiple app screens. -->
     <string name="error_unknown">알 수 없는 오류</string>
     <string name="external_activity_unavailable">이 작업을 열 수 있는 앱이 없거나 접근이 거부되었습니다.</string>
@@ -596,7 +596,7 @@
     <string name="clear_search_history">검색 기록 지우기</string>
     <!-- Translators: Progress label shown while saved search queries are being cleared. -->
     <string name="clearing_search_history">검색 기록 지우는 중…</string>
-    <string name="clearing_search_history_progress">Clearing search history… %1$d submitted to YouTube Music for removal</string>
+    <string name="clearing_search_history_progress">검색 기록 지우는 중… YouTube Music에 %1$d개 삭제 요청함</string>
     <!-- Translators: Supporting text beneath the clear search history option in the settings. -->
     <string name="settings_clear_search_history_description">이 기기와 YouTube에서 저장된 검색어 삭제</string>
     <!-- Translators: Dialog or notice body text for clear search history confirm in the settings. -->
@@ -734,7 +734,7 @@
     <string name="discord_status_not_initialized">초기화되지 않음</string>
     <!-- Translators: Label for authorized in the Discord integration. -->
     <string name="discord_status_authorized">인증됨</string>
-    <string name="discord_activity_sharing_hint">If others can't see your music, check "Share my activity" in this account's Discord settings.</string>
+    <string name="discord_activity_sharing_hint">다른 사람에게 내 음악이 보이지 않으면 이 계정의 Discord 설정에서 활동 공유 옵션(“Share my activity”)을 확인하세요.</string>
     <!-- Translators: Error message about denied in the Discord integration. -->
     <string name="discord_error_denied">Discord에서 인증을 거부했습니다.</string>
     <!-- Translators: Error message about connection in the Discord integration. -->
@@ -823,10 +823,10 @@
     <string name="settings_about_title">Metrolist 정보</string>
     <!-- Translators: Heading for devtools in the settings and app-wide dialogs. -->
     <!-- Translators: Label for devtools enabled in the About screen. -->
-    <string name="metro_easter_egg_enabled">🚇 Welcome to the Metro! Mind the gap.</string>
-    <string name="metro_easter_egg_disabled">Metro mode disabled</string>
-    <string name="metro_easter_egg_title">Metro mode</string>
-    <string name="metro_easter_egg_description">Ride the MP14 train along the playback progress bar. Train artwork by @ipsumhh (x.com/ipsumhh).</string>
+    <string name="metro_easter_egg_enabled">🚇 메트로에 오신 것을 환영합니다! 발 빠짐에 주의하세요.</string>
+    <string name="metro_easter_egg_disabled">메트로 모드 꺼짐</string>
+    <string name="metro_easter_egg_title">메트로 모드</string>
+    <string name="metro_easter_egg_description">재생 진행 표시줄을 따라 MP14 열차를 타 보세요. 열차 그림: @ipsumhh (x.com/ipsumhh).</string>
     <string name="devtools_render_backend">렌더링 백엔드</string>
     <string name="devtools_render_backend_description">다시 시작한 후에 적용됩니다. 환경 변수와 JVM 렌더링 API 재정의가 우선합니다. 선택한 백엔드를 초기화할 수 없으면 Skiko가 다른 백엔드로 대체할 수 있습니다.</string>
     <string name="devtools_render_backend_auto">자동</string>
@@ -885,7 +885,7 @@
     <!-- Translators: Option or section label for app icon in the Appearance settings. -->
     <string name="appearance_app_icon">앱 아이콘</string>
     <!-- Translators: Credit line shown in the app icon selector for alternate icon designers. -->
-    <string name="appearance_app_icon_credit">Alternate icons by Kayé (@thy_k) and Tenzor (@tenzor_kaelith)</string>
+    <string name="appearance_app_icon_credit">대체 아이콘 제작: Kayé (@thy_k), Tenzor (@tenzor_kaelith)</string>
     <!-- Translators: Option or section label for material you in the settings. -->
     <!-- Translators: Supporting text beneath the material you option in the settings. -->
     <string name="material_you_description">생성된 Material 색 구성표 사용</string>
@@ -1104,14 +1104,14 @@
     <!-- Translators: Title of the Lyrics settings screen. -->
     <string name="lyrics_settings_title">가사</string>
     <!-- Translators: Action to open lyrics settings from the lyrics menu. -->
-    <string name="open_lyrics_settings">Lyrics settings</string>
+    <string name="open_lyrics_settings">가사 설정</string>
     <!-- Translators: Label for upstream providers; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for sources in the player menu and lyrics view. -->
     <string name="sources">소스</string>
     <!-- Translators: Supporting text beneath the upstream providers option in the lyrics. -->
     <!-- Translators: Supporting text beneath the provider better lyrics option in the lyrics. -->
     <string name="lyrics_provider_better_lyrics_description">가능한 경우 가수 역할, 배경 보컬, 음역을 포함한 단어 단위 동기화 TTML</string>
-    <string name="lyrics_provider_limusic_description">Community lyrics synced to the exact YouTube video</string>
+    <string name="lyrics_provider_limusic_description">재생 중인 YouTube 동영상에 맞춰 동기화한 커뮤니티 가사</string>
     <!-- Translators: Supporting text beneath the provider unison option in the lyrics. -->
     <string name="lyrics_provider_unison_description">크라우드소싱 소스로, YouTube ID 또는 메타데이터로 가사를 찾습니다. 단어 단위 동기화, 줄 단위 동기화 또는 일반 가사를 반환할 수 있습니다.</string>
     <!-- Translators: Supporting text beneath the provider LrcLib option in the lyrics. -->
@@ -1219,7 +1219,7 @@
     <!-- Translators: Option or section label for pinned playlists in the Android Auto settings. -->
     <string name="android_auto_pinned_playlists">고정된 차량용 재생목록</string>
     <!-- Translators: Supporting text beneath the pinned playlists option in the Android Auto settings. -->
-    <string name="android_auto_pinned_playlists_order">Playlists appear on the car home screen in the order you pin them.</string>
+    <string name="android_auto_pinned_playlists_order">고정한 순서대로 차량 홈 화면에 재생목록이 표시됩니다.</string>
     <!-- Translators: Option or section label for pinned playlists count in the Android Auto settings. %1$d is the pinned playlist count; %2$d is the total playlist count. -->
     <string name="android_auto_pinned_playlists_count">고정됨: %2$d개 중 %1$d개</string>
     <!-- Translators: Imperative action label for choose pinned playlists in the Android Auto settings. -->
@@ -1231,7 +1231,7 @@
     <!-- Translators: Imperative action label for play in order in the Android Auto settings. -->
     <string name="android_auto_play_in_order">순서대로 재생</string>
     <!-- Translators: Option for pinned playlist mode in the Android Auto settings. Tapping a pinned playlist opens its track list instead of starting playback. -->
-    <string name="android_auto_show_tracks">Show tracks</string>
+    <string name="android_auto_show_tracks">곡 목록 표시</string>
     <!-- Translators: Option or section label for no playlists in the Android Auto settings. -->
     <string name="android_auto_no_playlists">사용할 수 있는 재생목록이 없습니다.</string>
     <!-- Translators: Option or section label for local playlist in the Android Auto settings. -->
@@ -1255,13 +1255,13 @@
     <!-- Translators: Description of the Android Auto templates switch. -->
     <string name="android_auto_templates_desc">Android Auto에 홈 섹션과 전체 재생 화면을 표시합니다. 끄면 기본 미디어 브라우저를 사용합니다. 적용하려면 휴대전화를 다시 연결하세요.</string>
     <!-- Translators: Title of the Android Auto setting for voice queries that match both a song title and an artist name. -->
-    <string name="android_auto_voice_search_name_conflict">Voice search name conflicts</string>
+    <string name="android_auto_voice_search_name_conflict">음성 검색에서 이름이 겹칠 때</string>
     <!-- Translators: Description text beneath the voice search name conflict option in the Android Auto settings. -->
-    <string name="android_auto_voice_search_name_conflict_desc">Choose whether a name that matches both a song and an artist starts the song or the artist's songs.</string>
+    <string name="android_auto_voice_search_name_conflict_desc">말한 이름이 노래와 아티스트에 모두 일치할 때 그 노래를 재생할지 아티스트의 노래를 재생할지 선택합니다.</string>
     <!-- Translators: Option label for preferring the song title when a voice query matches both a song and an artist. -->
-    <string name="android_auto_voice_search_prefer_song">Prefer song</string>
+    <string name="android_auto_voice_search_prefer_song">노래 우선</string>
     <!-- Translators: Option label for preferring the artist when a voice query matches both a song and an artist. -->
-    <string name="android_auto_voice_search_prefer_artist">Prefer artist</string>
+    <string name="android_auto_voice_search_prefer_artist">아티스트 우선</string>
     <!-- Translators: Label for my top 100 in the multiple app screens. -->
     <string name="my_top_100">내 Top 100</string>
     <!-- Translators: Confirmation message about uploaded playlist name in the multiple app screens. -->
@@ -1356,9 +1356,9 @@
     <!-- Translators: Supporting text beneath the restore export option in the Backup & Restore. -->
     <string name="backup_restore_export_desc">설정, 보관함 데이터베이스, 재생목록, 좋아요, 기록을 zip 파일로 내보냅니다</string>
     <!-- Translators: Backup & Restore option that creates a backup and opens the system share sheet instead of saving it to a chosen folder. -->
-    <string name="backup_share_title">Share backup</string>
+    <string name="backup_share_title">백업 공유</string>
     <!-- Translators: Supporting text beneath the share backup option in the Backup & Restore. -->
-    <string name="backup_share_desc">Create a backup and send it straight to another app</string>
+    <string name="backup_share_desc">백업을 만들어 바로 다른 앱으로 보내기</string>
     <!-- Translators: Supporting text beneath the restore import option in the Backup & Restore. -->
     <string name="backup_restore_import_desc">Metrolist 백업을 복원합니다. 복원이 완료되면 앱이 다시 시작됩니다.</string>
     <!-- Translators: Progress or status message for restore busy in the Backup & Restore. -->
@@ -1484,43 +1484,43 @@
     <string name="listenbrainz_invalid_server_url">http 또는 https 주소를 입력하세요</string>
     <string name="scrobble_create_account">계정 만들기</string>
     <!-- Translators: Title of the settings page that sends played tracks to scrobbling services such as Last.fm. -->
-    <string name="scrobbling">Scrobbling</string>
+    <string name="scrobbling">스크로블</string>
     <!-- Translators: Label for the selector that picks which scrobbling service the page shows settings for. -->
-    <string name="scrobble_service">Service</string>
+    <string name="scrobble_service">서비스</string>
     <!-- Translators: Account row in the scrobbling settings. %1$s is the account name or handle. -->
-    <string name="scrobble_connected_as">Connected as %1$s</string>
+    <string name="scrobble_connected_as">연결된 계정: %1$s</string>
     <!-- Translators: Option or section label for Sonosphere in the scrobbling settings. -->
     <!-- Translators: Option or section label for teal.fm in the scrobbling settings. -->
     <!-- Translators: Supporting text beneath the Sonosphere enable option in the scrobbling settings. -->
-    <string name="sonosphere_enable_description">Submit played tracks to Sonosphere</string>
+    <string name="sonosphere_enable_description">재생한 곡을 Sonosphere에 전송</string>
     <!-- Translators: Supporting text beneath the now playing option for Sonosphere. -->
-    <string name="sonosphere_now_playing_description">Show the currently playing track on Sonosphere</string>
+    <string name="sonosphere_now_playing_description">현재 재생 중인 곡을 Sonosphere에 표시</string>
     <!-- Translators: Action that opens the Sonosphere connect dialog. -->
-    <string name="sonosphere_connect_token">Connect with a Sonosphere token</string>
+    <string name="sonosphere_connect_token">Sonosphere 토큰으로 연결</string>
     <!-- Translators: Supporting text for the Sonosphere connect action. "Settings" and "Applications" are pages on the Sonosphere website. -->
-    <string name="sonosphere_connect_description">Create a token on Sonosphere under Settings, Applications</string>
+    <string name="sonosphere_connect_description">Sonosphere의 Settings > Applications에서 토큰을 만드세요</string>
     <!-- Translators: Heading of the Sonosphere connect dialog. -->
-    <string name="sonosphere_connect_title">Connect Sonosphere</string>
+    <string name="sonosphere_connect_title">Sonosphere 연결</string>
     <!-- Translators: Label for the Sonosphere token field and the link to the page that creates it. -->
-    <string name="sonosphere_token">Token</string>
+    <string name="sonosphere_token">토큰</string>
     <!-- Translators: Supporting text beneath the teal.fm enable option. An Atmosphere account is the account used for Bluesky and other AT Protocol apps. -->
-    <string name="teal_enable_description">Save played tracks to your Atmosphere account for teal.fm</string>
+    <string name="teal_enable_description">teal.fm에서 쓸 수 있도록 재생한 곡을 Atmosphere 계정에 저장</string>
     <!-- Translators: Supporting text beneath the now playing option for teal.fm. -->
-    <string name="teal_now_playing_description">Show the currently playing track on teal.fm</string>
+    <string name="teal_now_playing_description">현재 재생 중인 곡을 teal.fm에 표시</string>
     <!-- Translators: Action that opens the teal.fm connect dialog. An Atmosphere account is the account used for Bluesky and other AT Protocol apps. -->
-    <string name="teal_connect_account">Connect your Atmosphere account</string>
+    <string name="teal_connect_account">Atmosphere 계정 연결</string>
     <!-- Translators: Supporting text for the teal.fm connect action. -->
-    <string name="teal_connect_description">Sign in with your handle and an app password</string>
+    <string name="teal_connect_description">핸들과 앱 비밀번호로 로그인하세요</string>
     <!-- Translators: Heading of the teal.fm connect dialog. -->
-    <string name="teal_connect_title">Connect teal.fm</string>
+    <string name="teal_connect_title">teal.fm 연결</string>
     <!-- Translators: Label for the account handle field in the teal.fm connect dialog, such as alice.bsky.social. -->
-    <string name="teal_handle">Handle</string>
+    <string name="teal_handle">핸들</string>
     <!-- Translators: Label for the app password field and the link to the page that creates one. -->
-    <string name="teal_app_password">App password</string>
+    <string name="teal_app_password">앱 비밀번호</string>
     <!-- Translators: Notice in the teal.fm connect dialog. -->
-    <string name="teal_public_notice">teal.fm saves your plays in your account, where anyone can see them.</string>
+    <string name="teal_public_notice">teal.fm은 재생 기록을 내 계정에 저장하며, 누구나 이 기록을 볼 수 있습니다.</string>
     <!-- Translators: Error in the teal.fm connect dialog. -->
-    <string name="teal_invalid_credentials">Check your handle and app password</string>
+    <string name="teal_invalid_credentials">핸들과 앱 비밀번호를 확인하세요</string>
     <!-- Translators: Message explaining database incompatible in the Backup & Restore. %1$d is the backup database version; %2$d is the newest supported database version. -->
     <string name="restore_database_incompatible">이 백업은 데이터베이스 버전 %1$d 기준이지만, 이 앱은 버전 %2$d까지만 지원합니다. Metrolist를 업데이트한 후 다시 시도하세요.</string>
     <!-- Translators: Error message about failed detail in the Backup & Restore. %1$s is the restore stage; %2$s is the failure reason. -->
@@ -1579,8 +1579,8 @@
     <string name="minimum_song_duration">최소 노래 길이</string>
     <!-- Translators: Supporting text beneath the minimum song duration option in the settings. %1$d is the minimum duration in seconds. -->
     <string name="minimum_song_duration_desc">%1$d초보다 짧은 노래 숨기기</string>
-    <string name="skip_soundproof_artists">Skip AI music with SoundProof</string>
-    <string name="skip_soundproof_artists_desc">Download the SoundProof list from GitHub daily. Metrolist checks artist names on this device and may skip artists who share a name. Data by NuclearBlox (ODbL 1.0) and Soul0verAI by xoundbyte (CC BY 4.0).</string>
+    <string name="skip_soundproof_artists">SoundProof로 AI 음악 건너뛰기</string>
+    <string name="skip_soundproof_artists_desc">매일 GitHub에서 SoundProof 목록을 받습니다. Metrolist는 이 기기에서 아티스트 이름을 대조하므로 이름이 같은 다른 아티스트도 건너뛸 수 있습니다. 데이터: NuclearBlox(ODbL 1.0), xoundbyte의 Soul0verAI(CC BY 4.0).</string>
     <!-- Translators: Imperative action label for block AI slop artists in the settings. -->
     <string name="block_ai_slop_artists">알려진 AI 생성 아티스트 차단</string>
     <!-- Translators: Supporting text beneath the block AI slop artists option in the settings. -->
@@ -1643,7 +1643,7 @@
     <string name="listen_together_host">호스트</string>
     <!-- Verb for the tab that starts a room. listen_together_host names the host role. -->
     <string name="listen_together_host_action">방 열기</string>
-    <string name="listen_together_transfer_host">Transfer host</string>
+    <string name="listen_together_transfer_host">호스트 넘기기</string>
     <!-- Settings: Player Style -->
     <!-- Translators: Option or section label for player type in the settings. -->
     <string name="player_type">플레이어 유형</string>
@@ -1884,10 +1884,10 @@
     <string name="device_connect_device_type_and_model">%1$s · %2$s</string>
     <string name="device_connect_picker_title">기기에 연결</string>
     <string name="device_connect_available">연결 가능</string>
-    <string name="device_connect_server_port_label">Fixed server port</string>
-    <string name="device_connect_server_port_hint">Enter 1024 to 65535 or 0 for auto.</string>
-    <string name="device_connect_server_port_auto">Auto (random)</string>
-    <string name="device_connect_server_port_auto_active">Auto (%1$d)</string>
+    <string name="device_connect_server_port_label">고정 서버 포트</string>
+    <string name="device_connect_server_port_hint">1024에서 65535 사이 값을 입력하세요. 자동으로 정하려면 0을 입력하세요.</string>
+    <string name="device_connect_server_port_auto">자동(무작위)</string>
+    <string name="device_connect_server_port_auto_active">자동(%1$d)</string>
     <!-- Crash report -->
     <!-- Translators: Message explaining upload disclosure in the crash reporting. -->
     <!-- Translators: Progress or status message for uploading in the crash reporting. -->
@@ -2895,11 +2895,11 @@
     <!-- Translators: Supporting text beneath the progressive seek option in the settings. -->
     <string name="seek_seconds_addup_desc">연속으로 빠르게 탐색할수록 건너뛰는 시간이 늘어납니다</string>
     <!-- Translators: Settings option that makes next and previous seek within a podcast episode instead of changing track. -->
-    <string name="podcast_seek_on_skip">Podcast seek on skip</string>
+    <string name="podcast_seek_on_skip">팟캐스트에서 다음·이전 버튼으로 탐색</string>
     <!-- Translators: Supporting text beneath the podcast seek on skip option in the settings. -->
-    <string name="podcast_seek_on_skip_desc">Next and previous seek by the seek duration in podcast episodes instead of changing track. Press and hold next or previous on screen, or press three times quickly with car controls, to change episode</string>
-    <string name="podcast_skip_next_episode">Skip to next episode</string>
-    <string name="podcast_skip_previous_episode">Skip to previous episode</string>
+    <string name="podcast_seek_on_skip_desc">팟캐스트 에피소드에서는 다음·이전 버튼이 곡을 바꾸지 않고 탐색 간격만큼 이동합니다. 에피소드를 바꾸려면 화면의 다음·이전 버튼을 길게 누르거나 차량 컨트롤에서 세 번 빠르게 누르세요</string>
+    <string name="podcast_skip_next_episode">다음 에피소드로 건너뛰기</string>
+    <string name="podcast_skip_previous_episode">이전 에피소드로 건너뛰기</string>
     <!-- Translators: Screen-reader description for the seek overlay; %1$s is the direction (e.g. "Forward") and %2$s is the amount (e.g. "10 s"). -->
     <string name="seek_feedback_description">%1$s, %2$s</string>
     <!-- Translators: Option or section label for gradient in the settings. -->
@@ -2923,7 +2923,7 @@
     <!-- Translators: Warning beneath the sensitive-data message in advanced YouTube sign-in. -->
     <string name="token_login_sensitive_warning_generic">토큰을 절대 공유하지 마세요.</string>
     <!-- Translators: The labels are the signed-in token menu item, Show token, Save changes and Sign in. -->
-    <string name="token_login_guide">1. On a device where you are signed in, open the Metrolist account menu and select "%1$s". Turn on "%2$s" and copy the entire token.\n2. On this device, turn on "%2$s", replace all the text with your token and select "%3$s".\n\nIf verification fails, check your connection and make sure you copied the whole token. If you are still signed out, choose "%4$s" in the account menu.\n\nAnyone with your token can access your account.</string>
+    <string name="token_login_guide">1. 로그인된 기기에서 Metrolist 계정 메뉴를 열고 “%1$s” 항목을 선택하세요. “%2$s” 옵션을 켜고 토큰 전체를 복사하세요.\n2. 이 기기에서 “%2$s” 옵션을 켜고 모든 텍스트를 복사한 토큰으로 바꾼 다음 “%3$s” 버튼을 선택하세요.\n\n확인에 실패하면 연결 상태를 확인하고 토큰을 빠짐없이 복사했는지 확인하세요. 그래도 로그아웃 상태라면 계정 메뉴에서 “%4$s” 항목을 선택하세요.\n\n토큰을 가진 사람은 누구나 내 계정에 접근할 수 있습니다.</string>
     <!-- Translators: Error message about missing auth cookie in the advanced YouTube sign-in. -->
     <string name="token_login_error_missing_auth_cookie">비어 있지 않은 SAPISID, __Secure-1PAPISID 또는 __Secure-3PAPISID 쿠키를 포함하세요.</string>
     <!-- Translators: Heading for picker in the account menu. -->
@@ -2958,8 +2958,8 @@
     <!-- Translators: Settings switch that downloads every song of an album or playlist when it is saved to the library. -->
     <string name="auto_download_saved_collections">저장한 앨범과 재생목록 자동 다운로드</string>
     <!-- Translators: This switch applies to playlists the user has already downloaded. -->
-    <string name="auto_download_playlist_additions">Keep playlists downloaded</string>
-    <string name="auto_download_playlist_additions_desc">Automatically download new and missing songs from playlists you have downloaded.</string>
+    <string name="auto_download_playlist_additions">다운로드한 재생목록 최신 상태로 유지</string>
+    <string name="auto_download_playlist_additions_desc">다운로드한 재생목록의 새 노래와 아직 받지 않은 노래를 자동으로 다운로드합니다.</string>
     <!-- Translators: Supporting text beneath the auto download on like option; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Confirmation prompt for clear song cache dialog in the settings. -->
     <string name="clear_song_cache_dialog">캐시된 노래를 모두 지울까요?</string>
@@ -3008,8 +3008,8 @@
     <string name="pause_music_when_media_is_muted_desc">기기의 미디어 음량이 음소거되면 재생을 일시중지합니다. 음량이 돌아오면 재생을 다시 시작합니다.</string>
     <string name="resume_on_bluetooth_connect">블루투스 연결 시 재생 재개</string>
     <string name="resume_on_bluetooth_connect_desc">재생 서비스가 실행 중일 때 블루투스 오디오 기기가 연결되면 일시중지된 재생을 다시 시작합니다.</string>
-    <string name="replace_system_previous_with_like">Replace Previous with Like</string>
-    <string name="replace_system_previous_with_like_desc">Put Like in the main Android media controls. Previous moves to extra actions and may be hidden on some devices.</string>
+    <string name="replace_system_previous_with_like">이전 버튼을 좋아요로 바꾸기</string>
+    <string name="replace_system_previous_with_like_desc">Android 미디어 컨트롤의 기본 버튼 자리에 좋아요를 넣습니다. 이전 버튼은 추가 작업으로 옮겨지며 일부 기기에서는 보이지 않을 수 있습니다.</string>
     <!-- Translators: Option or section label for keep screen on when player is expanded in the settings. -->
     <string name="keep_screen_on">화면 켜짐 유지</string>
     <string name="keep_screen_on_both">%1$s + %2$s</string>
@@ -3053,12 +3053,12 @@
     <!-- Translators: Label for connected to cast device in the Cast device dialog. %1$s is the device name. -->
     <!-- Translators: Label for disconnect cast in the Cast device dialog. -->
     <string name="disconnect_cast">연결 해제</string>
-    <string name="cast_add_device_url">Add device by URL</string>
-    <string name="cast_keep_app_open">Keep Metrolist open for uninterrupted casting.</string>
-    <string name="cast_background_expired">Background casting ended. Reconnect and keep Metrolist open.</string>
-    <string name="cast_listen_together_active">Leave Listen Together before casting.</string>
-    <string name="cast_device_description_url">Device description URL</string>
-    <string name="cast_device_description_url_hint">Use the renderer's HTTP device description URL with its private IPv4 address. Hostnames are not supported.</string>
+    <string name="cast_add_device_url">URL로 기기 추가</string>
+    <string name="cast_keep_app_open">끊김 없이 전송하려면 Metrolist를 열어 두세요.</string>
+    <string name="cast_background_expired">백그라운드 전송이 끝났습니다. 다시 연결한 뒤 Metrolist를 열어 두세요.</string>
+    <string name="cast_listen_together_active">전송하기 전에 같이 듣기에서 나가세요.</string>
+    <string name="cast_device_description_url">기기 설명 URL</string>
+    <string name="cast_device_description_url_hint">렌더러의 사설 IPv4 주소가 들어간 HTTP 기기 설명 URL을 사용하세요. 호스트 이름은 지원하지 않습니다.</string>
     <!-- Translators: Message explaining permission required in the casting. -->
     <string name="cast_permission_required">전송할 기기를 찾으려면 로컬 네트워크 접근 권한이 필요합니다.</string>
     <!-- Translators: Imperative action label for no media in the casting. -->
@@ -3319,9 +3319,9 @@
     <!-- Translators: Imperative action label for unpin from speed dial in the multiple app screens. -->
     <string name="unpin_from_speed_dial">스피드 다이얼에서 고정 해제</string>
     <!-- Translators: Menu action that moves a pinned item one place toward the start of Speed dial. -->
-    <string name="speed_dial_move_earlier">Move earlier in Speed dial</string>
+    <string name="speed_dial_move_earlier">스피드 다이얼에서 앞으로 이동</string>
     <!-- Translators: Menu action that moves a pinned item one place toward the end of Speed dial. -->
-    <string name="speed_dial_move_later">Move later in Speed dial</string>
+    <string name="speed_dial_move_later">스피드 다이얼에서 뒤로 이동</string>
     <!-- Translators: Dialog or notice body text for logout dialog; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Imperative action label for view podcast in the media item menus and media item menu. -->
     <string name="view_podcast">팟캐스트 보기</string>
@@ -3649,8 +3649,8 @@
     <string name="settings_home_sections">홈 섹션</string>
     <!-- Translators: Supporting text beneath the sections option in the settings. -->
     <string name="settings_home_sections_description">홈 화면에 표시할 섹션 선택</string>
-    <string name="settings_home_sections_selected_only">Show only selected sections</string>
-    <string name="settings_home_sections_selected_only_description">New sections stay hidden until you turn them on here.</string>
+    <string name="settings_home_sections_selected_only">선택한 섹션만 표시</string>
+    <string name="settings_home_sections_selected_only_description">새 섹션은 여기에서 켜기 전까지 숨겨집니다.</string>
     <!-- Translators: Option or section label for section items in the settings. %1$d is the item count. -->
     <string name="settings_home_section_items">항목 %1$d개</string>
     <!-- Translators: Option or section label for section dynamic in the settings. -->
@@ -3833,7 +3833,7 @@
     <!-- Translators: Label for complete sign in in the sign-in flow. -->
     <string name="complete_sign_in">로그인 완료</string>
     <!-- Translators: Error shown when the sign-in screen cannot start the system WebView. -->
-    <string name="login_webview_unavailable">The sign-in page could not open. Enable or update Android System WebView or Chrome, then try again.</string>
+    <string name="login_webview_unavailable">로그인 페이지를 열 수 없습니다. Android System WebView 또는 Chrome을 사용 설정하거나 업데이트한 뒤 다시 시도하세요.</string>
     <!-- Translators: Message explaining YouTube login WebView unwritable in the sign-in flow. -->
     <string name="youtube_login_webview_unwritable">WebView 데이터 디렉터리에 쓸 수 없어 YouTube 로그인을 시작할 수 없습니다.</string>
     <!-- Translators: Message explaining login WebView unwritable in the Discord integration. -->
@@ -4060,8 +4060,8 @@
     <string name="thumbnail">썸네일</string>
     <!-- Translators: Label for miniplayer in the mini player. -->
     <string name="miniplayer">미니 플레이어</string>
-    <string name="pin_miniplayer_on_hyprland">Keep miniplayer visible across workspaces</string>
-    <string name="pin_miniplayer_on_hyprland_description">Pin the floating window on Hyprland the next time you open the miniplayer</string>
+    <string name="pin_miniplayer_on_hyprland">모든 작업 공간에서 미니 플레이어 표시</string>
+    <string name="pin_miniplayer_on_hyprland_description">다음에 미니 플레이어를 열 때부터 Hyprland에서 플로팅 창 고정</string>
     <!-- Translators: Empty-state message for no track playing in the mini player and player menu. -->
     <string name="no_track_playing">재생 중인 노래 없음</string>
     <!-- Translators: Imperative action label for enter focus mode in the mini player. -->
@@ -4530,7 +4530,7 @@
     <string name="login_window_closed_unfinished">로그인을 마치지 않은 채 로그인 창이 닫혔습니다.</string>
     <!-- Translators: Error message about login window closed or in the sign-in flow. -->
     <string name="login_window_closed_or_failed">로그인 창이 닫혔거나 로그인에 실패했습니다.</string>
-    <string name="login_webview2_unavailable">Microsoft Edge WebView2 is missing or blocked on this computer, so the login window cannot open. Use Token login to sign in instead.</string>
+    <string name="login_webview2_unavailable">이 컴퓨터에 Microsoft Edge WebView2가 없거나 차단되어 로그인 창을 열 수 없습니다. 대신 토큰 로그인으로 로그인하세요.</string>
     <!-- Translators: Error message about login helper in the sign-in flow. %1$s is the helper error details. -->
     <string name="login_helper_failed">도우미 오류: %1$s</string>
     <!-- Desktop: Listen Together -->
@@ -4914,13 +4914,13 @@
     <string name="csv_named_column">%1$d열: %2$s</string>
     <string name="csv_url_column">YouTube URL 또는 ID</string>
     <string name="csv_mapping_hint">제목 열이나 YouTube URL 열을 선택하세요. 아티스트와 앨범은 선택 사항입니다. 항목마다 다른 열을 사용하세요.</string>
-    <string name="display_settings">Display</string>
+    <string name="display_settings">화면</string>
     <string name="display_density">화면 밀도</string>
     <!-- Translators: Settings option for requesting an Android app-window display refresh rate. The operating system may apply a different rate. -->
-    <string name="refresh_rate_title">Preferred refresh rate</string>
-    <string name="refresh_rate_description">Requests this rate for the app window. Android may use a different rate based on display support, battery saver, thermal limits, or system settings.</string>
-    <string name="refresh_rate_system">System default</string>
-    <string name="refresh_rate_maximum">Highest available</string>
+    <string name="refresh_rate_title">선호 화면 주사율</string>
+    <string name="refresh_rate_description">앱 창에 이 주사율을 요청합니다. 디스플레이 지원 여부, 절전 모드, 발열 제한, 시스템 설정에 따라 Android가 다른 주사율을 쓸 수 있습니다.</string>
+    <string name="refresh_rate_system">시스템 기본값</string>
+    <string name="refresh_rate_maximum">지원되는 최고 주사율</string>
     <string name="refresh_rate_90">90 Hz</string>
     <string name="refresh_rate_120">120 Hz</string>
     <string name="refresh_rate_144">144 Hz</string>
@@ -5022,11 +5022,11 @@
     <string name="partial_song_count">≥ %1$s</string>
     <string name="http_status_code">HTTP %1$d</string>
     <string name="recognition_match_found">일치하는 곡 찾음</string>
-    <string name="recognition_resolving_youtube">Finding on YouTube Music…</string>
-    <string name="recognition_not_on_youtube">No match found on YouTube Music</string>
-    <string name="search_in_app">Search in Metrolist</string>
+    <string name="recognition_resolving_youtube">YouTube Music에서 찾는 중…</string>
+    <string name="recognition_not_on_youtube">YouTube Music에 일치하는 곡 없음</string>
+    <string name="search_in_app">Metrolist에서 검색</string>
     <string name="recognition_listening_hint">휴대전화를 음악 가까이에 대세요</string>
-    <string name="recognition_listening_internal_hint">Listening to device audio</string>
+    <string name="recognition_listening_internal_hint">기기 오디오를 듣는 중</string>
     <string name="no_recognized_songs_hint">인식한 노래가 여기에 표시됩니다.</string>
     <string name="recognition_history_earlier">이전</string>
     <string name="recognition_no_match_message">이 노래를 인식하지 못했습니다.</string>
@@ -5039,13 +5039,13 @@
     <!-- Translators: Status under the lyrics offset value when no offset is applied. -->
     <string name="lyrics_offset_in_sync">싱크 맞음</string>
     <string name="milliseconds_unit">밀리초</string>
-    <string name="skip_all">Skip all</string>
-    <string name="copy_error">Copy error</string>
-    <string name="playlist_save_stopped">Stopped adding to %1$s. Retry to finish.</string>
-    <string name="playlist_cache_failed">Saved to %1$s on YouTube. Retry to refresh this device.</string>
-    <string name="playlist_save_failed">Couldn't add to %1$s</string>
-    <string name="playlist_save_pending">Saved to %1$s. Will sync when online.</string>
-    <string name="playlist_save_skipped">Skipped duplicates in %1$s</string>
+    <string name="skip_all">모두 건너뛰기</string>
+    <string name="copy_error">오류 복사</string>
+    <string name="playlist_save_stopped">%1$s에 추가하다가 중단했습니다. 마저 추가하려면 다시 시도하세요.</string>
+    <string name="playlist_cache_failed">YouTube의 %1$s에 저장했습니다. 이 기기에 반영하려면 다시 시도하세요.</string>
+    <string name="playlist_save_failed">%1$s에 추가하지 못함</string>
+    <string name="playlist_save_pending">%1$s에 저장했습니다. 온라인 상태가 되면 동기화됩니다.</string>
+    <string name="playlist_save_skipped">%1$s에 이미 있는 곡은 건너뜀</string>
     <string name="playlist_add_progress">%2$d곡 중 %1$d곡 처리됨</string>
     <string name="upload_sign_in_required">노래를 업로드하기 전에 YouTube Music에 로그인하세요.</string>
     <string name="upload_unsupported_type">YouTube Music에서 지원하지 않는 파일 형식입니다. 업로드하기 전에 MP3, M4A, WMA, FLAC 또는 OGG로 변환하세요. Ogg Opus 파일(.opus)도 지원됩니다.</string>
@@ -5074,7 +5074,7 @@
     <!-- Translators: Short badge on songs YouTube Music labels as AI-generated. Keep it to two or three characters. -->
     <string name="ai_badge">AI</string>
     <!-- Translators: Screen reader description of the AI badge on a song row. -->
-    <string name="ai_badge_description">Labeled as AI-generated by YouTube Music</string>
+    <string name="ai_badge_description">YouTube Music에서 AI 생성으로 표시한 곡</string>
     <string name="live">실시간</string>
     <string name="playback_event_log_raw_description">항상 켜져 있는 재생 진단 기록입니다. 재생에 문제가 생기면 이 원본 로그를 복사하거나 내보내세요.</string>
     <string name="playback_event_log_raw_empty">아직 기록된 재생 이벤트가 없습니다. 곡을 재생하면 진단 정보가 기록됩니다.</string>
@@ -5273,9 +5273,9 @@
     <string name="sponsorblock_skipped">홍보 구간을 건너뛰었습니다</string>
     <string name="episode_played">재생됨</string>
     <!-- Translators: Imperative action label for marking a podcast episode as played. -->
-    <string name="mark_as_played">Mark as played</string>
+    <string name="mark_as_played">재생됨으로 표시</string>
     <!-- Translators: Imperative action label for marking a podcast episode as unplayed. -->
-    <string name="mark_as_unplayed">Mark as unplayed</string>
+    <string name="mark_as_unplayed">재생 안 됨으로 표시</string>
     <string name="lastfm_service_error">Last.fm에 로그인할 수 없습니다. 나중에 다시 시도해 주세요.</string>
     <string name="chip_content_description">%1$s, 칩</string>
     <string name="global_lyrics_offset">전체 가사 타이밍 조정</string>
@@ -5327,7 +5327,7 @@
     <string name="lastfm_profile_hint">Last.fm 프로필에 정보를 추가해 도움을 줄 수 있습니다.</string>
     <string name="lastfm_link_text">Last.fm 프로필</string>
     <!-- Translators: Heading above the artist biography card on the Artist screen. Not the Settings About destination. -->
-    <string name="artist_about_title">About</string>
+    <string name="artist_about_title">소개</string>
     <string name="artist_monthly_audience">월간 청취자</string>
     <string name="total_views">총 조회수</string>
     <string name="no_bio_title">소개 없음</string>
@@ -5352,8 +5352,8 @@
     <string name="playback_reconnecting">다시 연결하는 중...</string>
     <string name="keep_paused_on_song_change">노래를 바꿀 때 일시중지 유지</string>
     <string name="keep_paused_on_song_change_description">이 기기에서 건너뛰거나 다른 노래를 선택해도 일시중지 상태 유지</string>
-    <string name="play_alongside_other_apps">Play alongside other apps</string>
-    <string name="play_alongside_other_apps_description">Keep music playing when other apps play audio or use the microphone. Metrolist won't request audio focus except in cars, which need it to play sound.</string>
+    <string name="play_alongside_other_apps">다른 앱과 함께 재생</string>
+    <string name="play_alongside_other_apps_description">다른 앱이 오디오를 재생하거나 마이크를 써도 음악을 계속 재생합니다. 소리를 내려면 오디오 포커스가 필요한 차량에서만 Metrolist가 오디오 포커스를 요청합니다.</string>
     <string name="error_audio_output_unavailable">오디오 출력을 사용할 수 없습니다. 시스템 오디오 설정을 확인한 뒤 다시 재생하세요.</string>
     <string name="playlist_removed_from_youtube">이 재생목록은 YouTube Music에서 더 이상 사용할 수 없어 보관함에서 삭제되었습니다. 다운로드한 노래는 계속 들을 수 있습니다.</string>
     <string name="mini_player_cookie_artwork">쿠키 모양 아트워크</string>
@@ -5582,37 +5582,37 @@
     <!-- Support diagnostics stay in English so reports are readable across locales. -->
     <string name="linux_audio_legacy_fallback">Metrolist는 Linux에서 오디오에 PipeWire를 사용합니다. PipeWire를 사용할 수 없어 기존 오디오 출력으로 재생 중입니다. PulseAudio 사용자는 그대로 들어도 되고 PipeWire로 전환해도 됩니다.</string>
     <!-- Remote API (HTTP endpoints for scripts, with an optional MCP adapter for AI assistants) -->
-    <string name="remote_api_title">Remote API</string>
-    <string name="settings_remote_api_overview">Let scripts and AI assistants manage playlists and playback</string>
-    <string name="remote_api_enable">Enable remote API</string>
-    <string name="remote_api_summary">Lets scripts and AI assistants search songs, create and edit playlists and control playback over HTTP. Every client needs its own access token.</string>
-    <string name="remote_api_footer">The API runs while Metrolist is open. By default, only apps on this device can connect.</string>
-    <string name="remote_api_failed">The remote API could not start</string>
+    <string name="remote_api_title">원격 API</string>
+    <string name="settings_remote_api_overview">스크립트와 AI 어시스턴트로 재생목록과 재생 관리</string>
+    <string name="remote_api_enable">원격 API 사용</string>
+    <string name="remote_api_summary">스크립트와 AI 어시스턴트가 HTTP로 노래를 검색하고, 재생목록을 만들고 편집하고, 재생을 제어할 수 있습니다. 클라이언트마다 별도의 액세스 토큰이 필요합니다.</string>
+    <string name="remote_api_footer">API는 Metrolist가 열려 있는 동안 실행됩니다. 기본적으로 이 기기의 앱만 연결할 수 있습니다.</string>
+    <string name="remote_api_failed">원격 API를 시작하지 못했습니다</string>
     <!-- Translators: MCP is the Model Context Protocol; keep the abbreviation untranslated. -->
-    <string name="remote_api_mcp">MCP adapter</string>
-    <string name="remote_api_mcp_summary">Also serve the Model Context Protocol for AI assistants. It uses the same clients and permissions as the API.</string>
-    <string name="remote_api_allow_network">Allow other devices</string>
-    <string name="remote_api_allow_network_summary">Clients send access tokens in cleartext over HTTP. Anyone who can read the traffic can use the token. Only enable this on a trusted network or VPN.</string>
-    <string name="remote_api_port">Port</string>
+    <string name="remote_api_mcp">MCP 어댑터</string>
+    <string name="remote_api_mcp_summary">AI 어시스턴트용 Model Context Protocol도 제공합니다. API와 같은 클라이언트와 권한을 사용합니다.</string>
+    <string name="remote_api_allow_network">다른 기기 허용</string>
+    <string name="remote_api_allow_network_summary">클라이언트는 HTTP로 액세스 토큰을 암호화하지 않고 보냅니다. 트래픽을 볼 수 있는 사람은 누구나 그 토큰을 쓸 수 있습니다. 신뢰할 수 있는 네트워크나 VPN에서만 켜세요.</string>
+    <string name="remote_api_port">포트</string>
     <!-- Translators: %1$d and %2$d are the lowest and highest allowed port numbers. -->
-    <string name="remote_api_port_hint">%1$d to %2$d</string>
-    <string name="remote_api_address">API address</string>
-    <string name="remote_api_mcp_address">MCP address</string>
-    <string name="remote_api_token">Access token</string>
-    <string name="remote_api_clients">Clients</string>
-    <string name="remote_api_add_client">Add client</string>
-    <string name="remote_api_add_client_summary">Create an access token for a script or assistant</string>
-    <string name="remote_api_client_name_hint">Client name</string>
+    <string name="remote_api_port_hint">%1$d~%2$d</string>
+    <string name="remote_api_address">API 주소</string>
+    <string name="remote_api_mcp_address">MCP 주소</string>
+    <string name="remote_api_token">액세스 토큰</string>
+    <string name="remote_api_clients">클라이언트</string>
+    <string name="remote_api_add_client">클라이언트 추가</string>
+    <string name="remote_api_add_client_summary">스크립트나 어시스턴트용 액세스 토큰 만들기</string>
+    <string name="remote_api_client_name_hint">클라이언트 이름</string>
     <!-- Translators: %1$s is the name of the client that was just added. -->
-    <string name="remote_api_new_token">Token for %1$s</string>
+    <string name="remote_api_new_token">%1$s용 토큰</string>
     <!-- Translators: %1$s is the access token, shown once so it can be copied or typed on another device. -->
-    <string name="remote_api_new_token_summary">%1$s\nCopy it now. It is not shown again.</string>
-    <string name="remote_api_new_token_done">Done</string>
+    <string name="remote_api_new_token_summary">%1$s\n지금 복사하세요. 다시 표시되지 않습니다.</string>
+    <string name="remote_api_new_token_done">완료</string>
     <!-- Translators: %1$s is the date and time a client last used the API. -->
-    <string name="remote_api_client_last_used">Last used %1$s</string>
-    <string name="remote_api_client_never_used">Never used</string>
-    <string name="remote_api_local_network_denied">Other devices cannot reach Metrolist without the local network permission. Allow it in the system settings to turn this on.</string>
-    <string name="remote_api_revoke">Revoke</string>
+    <string name="remote_api_client_last_used">마지막 사용: %1$s</string>
+    <string name="remote_api_client_never_used">사용한 적 없음</string>
+    <string name="remote_api_local_network_denied">로컬 네트워크 권한이 없으면 다른 기기가 Metrolist에 연결할 수 없습니다. 이 기능을 켜려면 시스템 설정에서 권한을 허용하세요.</string>
+    <string name="remote_api_revoke">권한 취소</string>
     <!-- Translators: %1$s is the name of a client. -->
-    <string name="remote_api_revoke_message">%1$s is disconnected and can no longer connect. This cannot be undone.</string>
+    <string name="remote_api_revoke_message">%1$s의 연결이 끊기며 다시 연결할 수 없습니다. 이 작업은 되돌릴 수 없습니다.</string>
 </resources>
