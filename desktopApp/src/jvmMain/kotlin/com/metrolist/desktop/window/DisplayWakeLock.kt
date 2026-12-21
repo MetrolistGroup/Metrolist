@@ -88,9 +88,10 @@ private fun onWakeThread(action: DisplayWakeLock.() -> Unit) {
 /** Whether playback content the Keep screen on setting covers is on screen, ignoring flags left over from hidden panels. */
 private fun contentKeepsDisplayAwake(): Boolean {
     if (!PlayerState.isPlaying) return false
-    val videoFullscreen = UiState.showVideoFullscreen && PlayerState.isVideoActive
-    val videoViewer = UiState.showVideoViewer && PlayerState.isVideoActive && !PlayerState.isExpanded
-    if (videoFullscreen || videoViewer) return true
+    // Leaving the expanded player hides the fullscreen video but keeps its flag, which also hides the mini viewer.
+    val videoPresented =
+        if (PlayerState.isExpanded) UiState.showVideoFullscreen else UiState.showVideoViewer && !UiState.showVideoFullscreen
+    if (videoPresented && PlayerState.isVideoActive) return true
     val lyricsVisible = UiState.showLyricsDrawer
     return (PlayerState.isExpanded || lyricsVisible) && Settings.shared.keepScreenOnMode.keepsAwake(true, lyricsVisible)
 }
