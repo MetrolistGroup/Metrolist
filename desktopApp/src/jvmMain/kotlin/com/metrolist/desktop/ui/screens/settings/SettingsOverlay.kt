@@ -448,6 +448,7 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
                         editSidebarEnabled = !adaptiveLayout.navigationSuiteType.isNavigationBar,
                         onEditSidebar = {
                             UiState.showSettings = false
+                            PlayerState.closeFullscreenPlayer()
                             LibraryState.isEditingSidebar = true
                         },
                         onOpenArtist = { artistId ->
