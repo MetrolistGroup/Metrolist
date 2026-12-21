@@ -426,9 +426,7 @@ internal fun TabletPlayerContent(
                                     isBuffering = castState.isBuffering,
                                     modifier =
                                         Modifier.fillMaxWidth().height(artworkSize).let {
-                                            if (uiState.lyrics.isNotEmpty() ||
-                                                !uiState.isLyricsLoading
-                                            ) {
+                                            if (uiState.lyrics.isNotEmpty()) {
                                                 it.expressiveEntrance()
                                             } else {
                                                 it
