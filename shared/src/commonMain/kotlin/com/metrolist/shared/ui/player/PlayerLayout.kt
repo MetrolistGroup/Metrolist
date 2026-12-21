@@ -252,7 +252,7 @@ internal fun TabletPlayerContent(
     showVideoSurface: Boolean = false,
     prepareVideoSurface: Boolean = false,
     onOpenCast: () -> Unit,
-    onClose: () -> Unit,
+    onClose: (() -> Unit)?,
     castState: CastState,
     showVideoButton: Boolean,
     isVideoModeActive: Boolean,
@@ -347,16 +347,17 @@ internal fun TabletPlayerContent(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                LandscapePlayerCollapseButton(
-                                    isClassic = playerType == PlayerType.CLASSIC,
-                                    buttonSize = topButtonSize,
-                                    onClick = {
-                                        hapticManager.perform(HapticEvent.PRESS)
-                                        onClose()
-                                    },
-                                )
-                                // Beside the queue the row spans the player, so close stays at the start and cast
-                                // at the end like the portrait player instead of pairing up in the middle.
+                                if (onClose != null) {
+                                    LandscapePlayerCollapseButton(
+                                        isClassic = playerType == PlayerType.CLASSIC,
+                                        buttonSize = topButtonSize,
+                                        onClick = {
+                                            hapticManager.perform(HapticEvent.PRESS)
+                                            onClose()
+                                        },
+                                    )
+                                }
+                                // Keep the video switch centered when the queue is beside the player.
                                 if (compactWidth) Spacer(Modifier.weight(1f))
                                 if (showVideoButton) {
                                     if (playerType == PlayerType.CLASSIC) {
