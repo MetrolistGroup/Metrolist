@@ -568,7 +568,6 @@
     <string name="delete_playlist">재생목록 삭제</string>
     <string name="import_error_empty_playlist">재생목록에 가져올 수 있는 노래가 없습니다.</string>
     <string name="lyrics_editor_limit_error">가사가 지원 크기를 초과합니다. 임시 저장본은 유지됩니다. 내보내거나 동기화하기 전에 줄이세요.</string>
-    <string name="ui_enhancements_description">더 둥근 아트워크, 다양한 모양의 아티스트 이미지, 재생 버튼 대신 재생 중 표시</string>
     <string name="shortcut_toggle_video">동영상 모드 / 뷰어 전환</string>
     <string name="updates_check">업데이트 확인</string>
     <string name="keep_paused_on_song_change_description">이 기기에서 건너뛰거나 다른 노래를 선택해도 일시중지 상태 유지</string>
@@ -1420,7 +1419,6 @@
     <string name="playlist_order_original">재생목록 순서</string>
     <string name="uploaded_songs_title">업로드한 노래</string>
     <string name="ai_model_same_as_translation">번역 모델과 동일</string>
-    <string name="ui_enhancements">UI 개선</string>
     <string name="metroeq_preset_flat">플랫</string>
     <string name="sleep_timer_remaining">남은 시간: %1$s</string>
     <string name="listen_together_log_joined_room">방에 참여함</string>

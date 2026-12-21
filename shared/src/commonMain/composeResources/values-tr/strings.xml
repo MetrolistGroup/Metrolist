@@ -2042,8 +2042,6 @@
     <string name="device_connect_peer_details">%1$s\n%2$s</string>
     <string name="listen_together_server_label">%1$s · %2$s</string>
     <string name="settings_sound">Ses</string>
-    <string name="ui_enhancements">Arayüz geliştirmeleri</string>
-    <string name="ui_enhancements_description">Daha yuvarlak kapak görselleri, ifade gücü yüksek sanatçı şekilleri ve oynatma düğmeleri yerine oynatma göstergeleri</string>
     <string name="appearance_floating_bottom_nav">Yüzen gezinti çubuğu</string>
     <string name="appearance_floating_bottom_nav_description">Sistem gezinti alanının üzerinde yüzen bir çubuk gösterin. Ana Sayfa, Kitaplık ve ayrı bir Arama düğmesi içerir.</string>
     <string name="lyrics_provider_lrcred_description">Zaman damgalı veya otomatik senkronizasyonlu satır ve kelime düzeyinde şarkı sözü veritabanı</string>

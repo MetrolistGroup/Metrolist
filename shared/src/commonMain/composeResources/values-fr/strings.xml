@@ -324,7 +324,6 @@
     <string name="theme_palette_monochrome">Monochrome</string>
     <string name="theme_palette_neutral">Neutre</string>
     <string name="app_icon_original">Par défaut</string>
-    <string name="app_icon_static"></string>
     <string name="app_font_choose">Choisir un fichier de police</string>
     <string name="app_font_picker_desc">Sélectionnez un fichier TTF ou OTF. Metrolist le copiera dans l'espace de stockage privé de l'application.</string>
     <string name="app_font_system">Police par défaut</string>
@@ -1707,8 +1706,6 @@
         <item quantity="other">%1$d titres en cours de téléchargement</item>
     </plurals>
     <string name="download_paused">En pause</string>
-    <string name="ui_enhancements">Améliorations de l'interface</string>
-    <string name="ui_enhancements_description">Angles des pochettes plus arrondis, formes d\u0027images d\u0027artistes expressives et indicateurs de lecture améliorés</string>
     <string name="updates_installing_title">Installation de la mise à jour</string>
     <string name="updates_installing_description">Téléchargement et installation de la mise à jour</string>
     <string name="ai_provider_group_gateways">Passerelles</string>
@@ -2701,25 +2698,11 @@
     <string name="lyrics_romanization_larger_text_description">Choisissez quel texte apparait en grand entre les paroles originales et la transcription quand les deux sont affichées</string>
     <string name="view_artists">Voir les artistes</string>
     <string name="clipboard_copy_failed">Impossible de copier dans le presse-papiers</string>
-    <string name="app_icon_aurum_dark"></string>
-    <string name="app_icon_aurum_light"></string>
-    <string name="app_icon_haze_light"></string>
-    <string name="app_icon_leap_dark"></string>
-    <string name="app_icon_leap_light"></string>
     <string name="app_icon_metromallow">Metromallow</string>
     <string name="app_icon_neural_aero">Neural Aero</string>
     <string name="app_icon_neural_synth">Neural Synth</string>
-    <string name="app_icon_rainbow_aurora"></string>
-    <string name="app_icon_rainbow_spectrum"></string>
-    <string name="app_icon_zenith_dark"></string>
-    <string name="app_icon_zenith_light"></string>
-    <string name="app_icon_gradient_dark"></string>
-    <string name="app_icon_gradient_light"></string>
-    <string name="app_icon_train_black"></string>
-    <string name="app_icon_train_white"></string>
     <string name="resume_on_open_nothing">Ne rien faire</string>
     <string name="theme_palette_dynamic">Dynamique</string>
-    <string name="app_icon_haze_dark"></string>
     <string name="widget_expressive_player">Lecteur expressif</string>
     <string name="wrapped_soundtrack">Bande-son</string>
     <string name="wrapped_artist_mix">Votre mix d'artistes</string>

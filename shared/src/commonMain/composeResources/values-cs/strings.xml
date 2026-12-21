@@ -1955,8 +1955,6 @@
         <item quantity="other">%1$d skladeb je ve frontě ke stažení</item>
     </plurals>
     <string name="download_paused">Pozastaveno</string>
-    <string name="ui_enhancements">Vylepšení uživatelského rozhraní</string>
-    <string name="ui_enhancements_description">Kulatý obal skladby, expresivní tvary u umělců a indikátory při poslechu namísto tlačítek pro poslech</string>
     <string name="updates_installing_title">Aktualizace se instaluje</string>
     <string name="updates_installing_description">Aktualizace se stahuje a instaluje</string>
     <string name="ai_provider_group_gateways">Brány</string>

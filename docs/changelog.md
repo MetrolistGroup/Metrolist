@@ -1,3 +1,13 @@
+---v14.2.1
+# Android packaging fix
+The FOSS APK now omits the dependency metadata that caused F-Droid to reject it. Thanks to @mostafaalagamy for the fix.
+
+## Highlights
+- Nine more app icons on Android and iOS (@mostafaalagamy)
+- Android 12 and later show the original Metrolist icon at startup (@mostafaalagamy)
+
+Full changelog: https://github.com/MetrolistGroup/Metrolist/compare/v14.2.0...v14.2.1
+
 ---v14.2.0
 # Android Auto, rebuilt
 Search, a queue and openable pinned playlists in the car. Playback also starts faster and uses less battery.
