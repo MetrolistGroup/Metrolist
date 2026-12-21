@@ -2003,7 +2003,7 @@ fun PlayerScreen(
                                     showVideoSurface = showVideoSurface,
                                     prepareVideoSurface = prepareVideoSurface,
                                     onOpenCast = openCastDialog,
-                                    onClose = onCollapse,
+                                    onClose = onCollapse?.takeIf { showTopCollapseButton },
                                     castState = castState,
                                     showVideoButton = showVideoButton,
                                     isVideoModeActive = isVideoModeActive,
@@ -2061,6 +2061,7 @@ fun PlayerScreen(
                                     usesCanvasThumbnail = usesCanvasThumbnail,
                                     fullscreenSwipeState = activeFullscreenSwipeState,
                                     onClose = onCollapse?.takeIf { useTwoPanesOnLargePortrait && screenWidth <= maxHeight },
+                                    showTopCollapseButton = showTopCollapseButton,
                                     overlayControls = landscapeOverlayControls,
                                 )
                             }

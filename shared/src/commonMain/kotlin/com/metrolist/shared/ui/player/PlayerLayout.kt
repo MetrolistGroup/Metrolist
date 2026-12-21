@@ -981,6 +981,7 @@ internal fun LandscapePlayerContent(
     usesCanvasThumbnail: Boolean = false,
     fullscreenSwipeState: FullscreenArtworkSwipeState? = null,
     onClose: (() -> Unit)? = null,
+    showTopCollapseButton: Boolean = true,
     // Overlays compact controls on a fullscreen canvas and on the cover beside fullscreen lyrics.
     overlayControls: Boolean = false,
 ) {
@@ -1359,20 +1360,22 @@ internal fun LandscapePlayerContent(
             }
         }
 
-        onClose?.let { close ->
-            LandscapePlayerCollapseButton(
-                isClassic = isClassic,
-                buttonSize = topButtonSize,
-                onClick = {
-                    hapticManager.perform(HapticEvent.PRESS)
-                    close()
-                },
-                modifier =
-                    Modifier
-                        .align(Alignment.TopStart)
-                        .padding(start = horizontalPadding, top = verticalPadding)
-                        .zIndex(1f),
-            )
+        if (showTopCollapseButton) {
+            onClose?.let { close ->
+                LandscapePlayerCollapseButton(
+                    isClassic = isClassic,
+                    buttonSize = topButtonSize,
+                    onClick = {
+                        hapticManager.perform(HapticEvent.PRESS)
+                        close()
+                    },
+                    modifier =
+                        Modifier
+                            .align(Alignment.TopStart)
+                            .padding(start = horizontalPadding, top = verticalPadding)
+                            .zIndex(1f),
+                )
+            }
         }
 
         Row(
