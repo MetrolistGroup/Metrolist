@@ -326,6 +326,11 @@ private fun DesktopWindowScope.AdaptiveDesktopLayout(
     val adaptiveLayout = currentAdaptiveLayout(AdaptiveFormFactor.DESKTOP, Settings.shared.forceBottomNavBar)
     val isNavigationRail = !adaptiveLayout.navigationSuiteType.isNavigationBar
 
+    // Only the rail can show the editor and its Done button.
+    LaunchedEffect(isNavigationRail) {
+        if (!isNavigationRail) LibraryState.isEditingSidebar = false
+    }
+
     LaunchedEffect(route) {
         routeNavigationId?.let { selectedNavId = it }
         if ((routeNavigationId != null) && (route != Screen.Search)) searchText = ""
