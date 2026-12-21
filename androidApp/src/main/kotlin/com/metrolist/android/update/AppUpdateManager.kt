@@ -65,8 +65,21 @@ data class GitHubRelease(
     val version: String get() = tagName.removePrefix("v")
     val isNightly: Boolean get() = tagName == NIGHTLY_TAG && !draft
 
-    /** Nightlies share one tag, so their package digest tells them apart. */
-    val updateKey: String get() = if (isNightly) "$NIGHTLY_TAG:${apk?.digest}" else version
+    /** Commit recorded in the fork release notes or display title. */
+    val buildCommit: String?
+        get() =
+            RELEASE_BUILD_COMMIT_PATTERN.find(body.orEmpty())?.groupValues?.getOrNull(1)
+                ?: name
+                    ?.substringAfterLast('+', missingDelimiterValue = "")
+                    ?.takeIf { COMMIT_HASH_PATTERN.matches(it) }
+
+    /** Nightlies and rebuilt fork releases change without a new tag, so include their identity in the key. */
+    val updateKey: String
+        get() =
+            when {
+                isNightly -> "$NIGHTLY_TAG:${apk?.digest}"
+                else -> buildCommit?.let { "$version+${it.lowercase().take(7)}" } ?: version
+            }
     val isPublishedStable: Boolean
         get() = !draft && !prerelease && ReleaseVersion.parse(tagName)?.prerelease?.isEmpty() == true
     val apk: GitHubReleaseAsset?
@@ -320,7 +333,7 @@ object AppUpdateManager {
                     val update =
                         publicReleases.firstOrNull { release ->
                             (crashRecovery || release.isPublishedStable) &&
-                                compareVersions(release.version, currentVersion) > 0
+                                isNewerRelease(release, currentVersion)
                         } ?: allReleases.firstOrNull(GitHubRelease::isNightly)?.takeIf { nightly ->
                             // A crash offers the nightly even on the stable channel, since it may already carry the fix.
                             (crashRecovery || followsNightlyUpdates(Settings.shared.updateChannel, currentVersion)) &&
@@ -903,7 +916,7 @@ object AppUpdateManager {
     fun pendingReleaseForInstalledVersion(): GitHubRelease? =
         runCatching { json.decodeFromString<GitHubRelease>(Settings.shared.pendingUpdateReleaseJson) }
             .getOrNull()
-            ?.takeIf { compareVersions(it.version, BuildConfig.VERSION_NAME) == 0 }
+            ?.takeIf { matchesInstalledVersion(it, BuildConfig.VERSION_NAME) }
 
     fun clearPendingRelease() {
         Settings.shared.pendingUpdateReleaseJson = ""
@@ -916,7 +929,7 @@ object AppUpdateManager {
                 if (it.isNightly) {
                     followsNightlyUpdates(Settings.shared.updateChannel, currentVersion) && isNewNightly(it, confirm = true)
                 } else {
-                    it.isPublishedStable && compareVersions(it.version, currentVersion) > 0
+                    it.isPublishedStable && isNewerRelease(it, currentVersion)
                 }
             }
 
@@ -934,7 +947,7 @@ object AppUpdateManager {
             .getOrDefault(emptyList())
 
     fun releaseForInstalledVersion(): GitHubRelease? =
-        mutableReleases.value.firstOrNull { compareVersions(it.version, BuildConfig.VERSION_NAME) == 0 }
+        mutableReleases.value.firstOrNull { matchesInstalledVersion(it, BuildConfig.VERSION_NAME) }
 
     private suspend fun notifyAvailable(
         context: Context,
@@ -1053,6 +1066,27 @@ object AppUpdateManager {
         val parsedRight = ReleaseVersion.parse(right) ?: return 0
         return parsedLeft.compareTo(parsedRight)
     }
+
+    internal fun isNewerRelease(
+        release: GitHubRelease,
+        currentVersion: String,
+    ): Boolean {
+        val comparison = compareVersions(release.version, currentVersion)
+        if (comparison != 0) return comparison > 0
+        val releaseCommit = release.buildCommit ?: return false
+        val currentCommit = versionBuildCommit(currentVersion) ?: return true
+        return !sameBuildCommit(releaseCommit, currentCommit)
+    }
+
+    private fun matchesInstalledVersion(
+        release: GitHubRelease,
+        currentVersion: String,
+    ): Boolean {
+        if (compareVersions(release.version, currentVersion) != 0) return false
+        val releaseCommit = release.buildCommit
+        val currentCommit = versionBuildCommit(currentVersion)
+        return releaseCommit == null || currentCommit == null || sameBuildCommit(releaseCommit, currentCommit)
+    }
 }
 
 private const val CHECK_INTERVAL_MILLIS = 60 * 60 * 1_000L
@@ -1066,3 +1100,19 @@ private val PREFERRED_APK_NAMES =
         "nightly-Metrolist-Android-release.apk",
     )
 private val BLOCKED_APK_MARKERS = listOf("debug", "unsigned", "unaligned", "test", "benchmark")
+private val RELEASE_BUILD_COMMIT_PATTERN = Regex("""\bbuilt from ([0-9a-fA-F]{7,40})\b""", RegexOption.IGNORE_CASE)
+private val COMMIT_HASH_PATTERN = Regex("""^[0-9a-fA-F]{7,40}$""")
+private val VERSION_BUILD_COMMIT_PATTERN = Regex("""\+([0-9a-fA-F]{7,40})(?:$|[.-])""")
+
+private fun versionBuildCommit(version: String): String? = VERSION_BUILD_COMMIT_PATTERN.find(version)?.groupValues?.getOrNull(1)
+
+private fun sameBuildCommit(
+    left: String,
+    right: String,
+): Boolean =
+    left.equals(right, ignoreCase = true) ||
+        (
+            left.length >= 7 &&
+                right.length >= 7 &&
+                (left.startsWith(right, ignoreCase = true) || right.startsWith(left, ignoreCase = true))
+        )
