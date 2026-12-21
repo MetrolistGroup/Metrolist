@@ -186,8 +186,8 @@ private val TRANSPORT_HEIGHT = 104.dp
 private val COMPACT_TRANSPORT_HEIGHT = 64.dp
 
 /**
- * Artwork on the left with controls or lyrics on the right. With lyrics open, the controls move under
- * the artwork so the lyrics get the whole right pane.
+ * Artwork stays above the controls. With lyrics open, that column moves to the left pane and lyrics
+ * fill the right pane.
  */
 @Composable
 private fun WidePlayerLayout(
@@ -245,36 +245,30 @@ private fun WidePlayerLayout(
             val paneW = ((constraints.maxWidth - gapPx) / 2).coerceAtLeast(0)
             val maxArtW = (720.dp * ratio).roundToPx()
             val controlsGap = 24.dp.roundToPx()
-            val liftT = (progress / 0.55f).coerceIn(0f, 1f)
-            val horizontalT = ((progress - 0.55f) / 0.45f).coerceIn(0f, 1f)
 
             val controls = measurables[1].measure(Constraints(maxWidth = minOf(paneW, 640.dp.roundToPx()), maxHeight = h))
-            val closedW = minOf(paneW, (h * ratio).toInt(), maxArtW).coerceAtLeast(0)
-            val openW = minOf(paneW, ((h - controls.height - controlsGap).coerceAtLeast(0) * ratio).toInt(), maxArtW).coerceAtLeast(0)
-            val artW = lerp(closedW.toFloat(), openW.toFloat(), liftT).toInt().coerceAtLeast(0)
+            val artW = minOf(paneW, ((h - controls.height - controlsGap).coerceAtLeast(0) * ratio).toInt(), maxArtW).coerceAtLeast(0)
             val artH = (artW / ratio).toInt().coerceAtLeast(0)
-            val openH = (openW / ratio).toInt().coerceAtLeast(0)
             val artwork = measurables[0].measure(Constraints.fixed(artW, artH))
             val lyrics = measurables.getOrNull(2)?.measure(Constraints.fixed(paneW, h))
 
             layout(constraints.maxWidth, h) {
                 val dirSign = if (layoutDirection == LayoutDirection.Rtl) 1f else -1f
                 val leftCenter = paneW / 2f
-                val rightCenter = paneW + gapPx + paneW / 2f
-                val openTop = ((h - (openH + controlsGap + controls.height)) / 2f).coerceAtLeast(0f)
-                val closedControlsY = ((h - controls.height) / 2f).coerceAtLeast(0f)
+                val groupCenter = lerp(constraints.maxWidth / 2f, leftCenter, progress)
+                val groupTop = ((h - (artH + controlsGap + controls.height)) / 2f).coerceAtLeast(0f)
 
-                lyrics?.placeRelativeWithLayer(0, 0) {
+                lyrics?.placeRelativeWithLayer(paneW + gapPx, 0) {
                     alpha = progress
-                    translationX = dirSign * paneW * 0.14f * (1f - progress)
+                    translationX = -dirSign * paneW * 0.14f * (1f - progress)
                 }
                 artwork.placeRelative(
-                    x = (lerp(leftCenter, rightCenter, horizontalT) - artW / 2f).toInt(),
-                    y = lerp((h - artH) / 2f, openTop, liftT).toInt(),
+                    x = (groupCenter - artW / 2f).toInt(),
+                    y = groupTop.toInt(),
                 )
                 controls.placeRelative(
-                    x = (rightCenter - controls.width / 2f).toInt(),
-                    y = lerp(closedControlsY, openTop + openH + controlsGap, liftT).toInt(),
+                    x = (groupCenter - controls.width / 2f).toInt(),
+                    y = (groupTop + artH + controlsGap).toInt(),
                 )
             }
         }
