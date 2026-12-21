@@ -4299,6 +4299,8 @@
     <!-- Translators: Label for done editing; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Imperative action label for edit sidebar in the desktop app. -->
     <string name="edit_sidebar">Edit sidebar</string>
+    <!-- Translators: Supporting text beneath the edit sidebar action in the desktop Appearance settings. -->
+    <string name="edit_sidebar_summary">Show, hide or reorder sidebar items</string>
     <!-- Translators: Label for exit fullscreen in the connected-player controls and player menu. -->
     <string name="exit_fullscreen">Exit fullscreen</string>
     <!-- Translators: Label for fullscreen in the connected-player controls and player menu. -->
@@ -4936,8 +4938,6 @@
     <!-- Translators: Error message about failed to export logs in the desktop app. -->
     <string name="failed_to_export_logs">Failed to export logs</string>
     <!-- Translators: Imperative action label for collapse sidebar in the desktop app. -->
-    <!-- Translators: Imperative action label for expand sidebar in the app navigation. -->
-    <string name="expand_sidebar">Expand sidebar</string>
     <!-- Translators: Label for imported playlist in the playlist import and Backup & Restore. -->
     <string name="imported_playlist">Imported playlist</string>
     <!-- Translators: Label for song type in the media cards and search. -->

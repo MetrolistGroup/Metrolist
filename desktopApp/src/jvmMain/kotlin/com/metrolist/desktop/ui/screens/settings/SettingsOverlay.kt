@@ -441,6 +441,10 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
                             UiState.openDevtoolsSettingsRequested = false
                             UiState.openPlaylistImportRequested = false
                         },
+                        onEditSidebar = {
+                            UiState.showSettings = false
+                            LibraryState.isEditingSidebar = true
+                        },
                         onOpenArtist = { artistId ->
                             UiState.showSettings = false
                             DesktopNavigation.navigate(Screen.Artist(artistId))
