@@ -96,15 +96,17 @@ private fun contentKeepsDisplayAwake(): Boolean {
 }
 
 @Composable
-internal fun DisplayWakeLockEffect() {
+internal fun DisplayWakeLockEffect(contentObscured: () -> Boolean) {
     val windowVisible = LocalVisualWorkActive.current
+    val currentContentObscured by rememberUpdatedState(contentObscured)
     val reason by rememberUpdatedState(stringResource(Res.string.now_playing))
     // Collected outside recomposition, which stops while the window is hidden to the tray.
     LaunchedEffect(windowVisible) {
         var held = false
         try {
-            combine(windowVisible, snapshotFlow { contentKeepsDisplayAwake() }) { shown, content -> shown && content }
-                .distinctUntilChanged()
+            combine(windowVisible, snapshotFlow { !currentContentObscured() && contentKeepsDisplayAwake() }) { shown, content ->
+                shown && content
+            }.distinctUntilChanged()
                 .collect { keepAwake ->
                     if (keepAwake == held) return@collect
                     held = keepAwake

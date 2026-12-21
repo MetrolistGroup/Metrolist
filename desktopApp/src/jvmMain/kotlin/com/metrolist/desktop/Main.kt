@@ -348,13 +348,13 @@ private fun DesktopWindowScope.AppContent(
     MetrolistTheme {
         val colorScheme = MaterialTheme.colorScheme
         ThemeWindowBackground(colorScheme.background)
-        DisplayWakeLockEffect()
         val isExpandedPlayerVisible = PlayerState.currentTrack != null && PlayerState.isExpanded
         val playerVisibility = remember { MutableTransitionState(isExpandedPlayerVisible) }
         playerVisibility.targetState = isExpandedPlayerVisible
         val playerObscuresContent = isExpandedPlayerVisible && playerVisibility.currentState && playerVisibility.isIdle
         var settingsFullyVisible by remember { mutableStateOf(false) }
         val settingsObscuresContent = UiState.showSettings && settingsFullyVisible
+        DisplayWakeLockEffect(contentObscured = { UiState.showSettings && settingsFullyVisible })
         checkDarkMode(
             if (isExpandedPlayerVisible && !UiState.showSettings && !UiState.isRefreshingApp) {
                 Settings.shared.playerBackgroundStyle != PlayerBackgroundStyle.SOLID || !colorScheme.surfaceContainer.isLight()
