@@ -366,7 +366,7 @@ internal class AndroidQueueTransitions(
             scope.launch {
                 if (!isCurrentPreloadTarget(sessionId, trigger, currentVideoId, nextSong, wantNextVideo)) return@launch
                 val cachedAudio =
-                    if (!wantNextVideo && nextSong.canSwitchToAudioTrack) {
+                    if (!wantNextVideo && sourceSong.canSwitchToAudioTrack) {
                         audioCacheManager.getCachedPlaybackResource(sourceSong)
                     } else {
                         null
