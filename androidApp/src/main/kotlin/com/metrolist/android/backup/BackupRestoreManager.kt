@@ -23,17 +23,16 @@ import com.metrolist.shared.backup.BACKUP_DATABASE_ENTRY
 import com.metrolist.shared.backup.BACKUP_MANIFEST_ENTRY
 import com.metrolist.shared.backup.BACKUP_SETTINGS_ENTRY
 import com.metrolist.shared.backup.BackupArchiveLimits
+import com.metrolist.shared.backup.BackupDatabaseInfo
 import com.metrolist.shared.backup.BackupManifest
 import com.metrolist.shared.backup.BackupPlatform
 import com.metrolist.shared.backup.LEGACY_SETTINGS_ENTRY
 import com.metrolist.shared.backup.checkpointBackupDatabase
 import com.metrolist.shared.backup.copyLegacyBackupTables
-import com.metrolist.shared.backup.invalidateRestoredDataRepairs
 import com.metrolist.shared.backup.isAppTrigger
+import com.metrolist.shared.backup.prepareRestoredDatabase
 import com.metrolist.shared.backup.requireBackupSize
 import com.metrolist.shared.backup.requireSupportedFormat
-import com.metrolist.shared.backup.shouldConvertRestoredDatabase
-import com.metrolist.shared.backup.validateAndMigrateBackupDatabase
 import com.metrolist.shared.backup.withLegacyArtistNameAliases
 import com.metrolist.shared.db.DATABASE_VERSION
 import com.metrolist.shared.db.MusicDatabase
@@ -376,25 +375,14 @@ class BackupRestoreManager(
                             requireBackupSize(stagedDb.length(), BackupArchiveLimits.DATABASE_BYTES)
                         }
                         val backupMetadata = readDatabaseMetadata(stagedDb)
-                        check(backupMetadata.version > 0) { "Backup database version is missing or invalid" }
                         if (backupMetadata.version > currentDbVersion) {
                             throw IncompatibleBackupException(backupMetadata.version, currentDbVersion)
                         }
-                        val currentIdentityHash = readRoomIdentityHash(File(currentDbPath))
-                        val requiresConversion =
-                            shouldConvertRestoredDatabase(
-                                backupVersion = backupMetadata.version,
-                                backupIdentityHash = backupMetadata.identityHash,
-                                currentVersion = currentDbVersion,
-                                currentIdentityHash = currentIdentityHash,
-                            )
-                        if (requiresConversion) {
+                        prepareStagedDatabase(stagedDb, backupMetadata, manifest, readRoomIdentityHash(File(currentDbPath))) {
                             restoreStage = RestoreStage.CONVERTING_DATABASE
                             convertLegacyDatabase(stagedDb, File(currentDbPath))
+                            restoreStage = RestoreStage.VALIDATING_DATABASE
                         }
-                        restoreStage = RestoreStage.VALIDATING_DATABASE
-                        validateRestoredDatabase(stagedDb)
-                        AndroidSQLiteDriver().open(stagedDb.path).use(::invalidateRestoredDataRepairs)
                     }
 
                     restoreStage = RestoreStage.INSTALLING_DATABASE
@@ -506,12 +494,24 @@ class BackupRestoreManager(
             )
         }
 
-    private suspend fun validateRestoredDatabase(file: File) {
+    private suspend fun prepareStagedDatabase(
+        file: File,
+        backup: BackupDatabaseInfo,
+        manifest: BackupManifest?,
+        currentIdentityHash: String?,
+        convertLegacy: suspend (Int) -> Unit,
+    ) {
         val reference = File.createTempFile("restore-schema-", ".db", context.cacheDir)
         try {
-            validateAndMigrateBackupDatabase(file.path, reference.path, AndroidSQLiteDriver()) { path ->
-                Room.databaseBuilder<MusicDatabase>(context = context, name = path)
-            }
+            prepareRestoredDatabase(
+                path = file.path,
+                referencePath = reference.path,
+                driver = AndroidSQLiteDriver(),
+                backup = backup,
+                manifest = manifest,
+                currentIdentityHash = currentIdentityHash,
+                convertLegacy = convertLegacy,
+            ) { Room.databaseBuilder<MusicDatabase>(context = context, name = it) }
         } finally {
             reference.delete()
             File("${reference.path}-wal").delete()
@@ -521,7 +521,7 @@ class BackupRestoreManager(
 
     private fun readDatabaseVersion(file: File): Int = readDatabaseMetadata(file).version
 
-    private fun readDatabaseMetadata(file: File): DatabaseMetadata =
+    private fun readDatabaseMetadata(file: File): BackupDatabaseInfo =
         SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY).use { database ->
             checkBackupTriggers(database)
             val integrityCheck =
@@ -529,7 +529,7 @@ class BackupRestoreManager(
                     cursor.moveToFirst() && cursor.getString(0) == "ok"
                 }
             check(integrityCheck) { "Backup database failed integrity check" }
-            DatabaseMetadata(database.version, database.readRoomIdentityHash())
+            BackupDatabaseInfo(database.version, database.readRoomIdentityHash())
         }
 
     private fun checkBackupTriggers(database: SQLiteDatabase) {
@@ -551,11 +551,6 @@ class BackupRestoreManager(
                 if (cursor.moveToFirst()) cursor.getString(0) else null
             }
         }.getOrNull()
-
-    private data class DatabaseMetadata(
-        val version: Int,
-        val identityHash: String?,
-    )
 
     open class RestoreException(
         message: String,

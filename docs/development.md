@@ -96,11 +96,13 @@ Bundled alternate launcher icons keep their preference IDs, Android `MainActivit
 
 ## Persistence
 
-The database uses [Room 3](https://developer.android.com/jetpack/androidx/releases/room3) with the Android system SQLite driver, the desktop JDBC driver and the iOS bundled driver. All platforms share one migration chain, exported under `shared/schemas/`. Migration tests build fixtures from schema 62 and the historical Room 2 exports on every platform, so never replace or regenerate old exports. Keep migrations compatible with existing installs; Android SQLite before 3.23 needs numeric boolean defaults.
+The database uses [Room 3](https://developer.android.com/jetpack/androidx/releases/room3) with the Android system SQLite driver, the desktop JDBC driver and the iOS bundled driver. All platforms share one migration chain, exported under `shared/schemas/`. Shared callbacks and migrations belong in `configureMusicDatabase`, which every platform builder calls. Migration tests build fixtures from schema 62 and the historical Room 2 exports on every platform, so never replace or regenerate old exports. `scripts/check_released_schemas.py` rejects a change to any schema that a stable release shipped; add a new version and a migration instead. Keep migrations compatible with existing installs; Android SQLite before 3.23 needs numeric boolean defaults.
 
 Preserve duplicate queue occurrences and revision-bound checkpoints. Commit the full queue before its position checkpoint so an interrupted write cannot combine two queues.
 
-Backup restore must roll back to the exact prior settings, and exports must reject destinations that point at the live database or its SQLite sidecars. Restore validates the staged database against a fresh Room schema before writing anything; `BackupDatabaseValidationTest` covers this. Legacy database conversion is shared by Android onboarding, manual restore and the desktop and iOS restores.
+Backup restore must roll back to the exact prior settings, and exports must reject destinations that point at the live database or its SQLite sidecars. Restore validates the staged database against a fresh Room schema before writing anything; `BackupDatabaseValidationTest` covers this. `prepareRestoredDatabase` runs the version checks, conversion and migration for all three platforms. Legacy database conversion is also shared with Android onboarding.
+
+Restore skips settings that this version does not have, so removing a setting cannot break older backups. Add a removed key to `convertedPortableSettingTypes` only when `importSettings` converts it to a replacement.
 
 ### Import from another app
 

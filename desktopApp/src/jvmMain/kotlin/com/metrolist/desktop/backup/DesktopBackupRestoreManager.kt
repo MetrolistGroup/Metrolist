@@ -15,13 +15,11 @@ import com.metrolist.shared.backup.BackupPlatform
 import com.metrolist.shared.backup.LEGACY_SETTINGS_ENTRY
 import com.metrolist.shared.backup.checkpointBackupDatabase
 import com.metrolist.shared.backup.copyLegacyBackupTables
-import com.metrolist.shared.backup.invalidateRestoredDataRepairs
+import com.metrolist.shared.backup.prepareRestoredDatabase
+import com.metrolist.shared.backup.readBackupDatabaseInfo
 import com.metrolist.shared.backup.requireBackupSize
 import com.metrolist.shared.backup.requireSupportedBackupDatabaseVersion
 import com.metrolist.shared.backup.requireSupportedFormat
-import com.metrolist.shared.backup.shouldConvertRestoredDatabase
-import com.metrolist.shared.backup.validateAndMigrateBackupDatabase
-import com.metrolist.shared.backup.validateBackupDatabaseTriggers
 import com.metrolist.shared.backup.withLegacyArtistNameAliases
 import com.metrolist.shared.db.DATABASE_VERSION
 import com.metrolist.shared.db.JdbcSQLiteDriver
@@ -208,27 +206,9 @@ object DesktopBackupRestoreManager {
                     JdbcSQLiteDriver().open(staged.absolutePath).use(::checkpointBackupDatabase)
                     requireBackupSize(staged.length(), BackupArchiveLimits.DATABASE_BYTES)
                 }
-                val version = validateDatabase(staged)
-                JdbcSQLiteDriver().open(staged.absolutePath).use(::validateBackupDatabaseTriggers)
-                manifest?.databaseVersion?.let { declared ->
-                    check(declared == version) { "Backup database version does not match its manifest" }
-                }
+                validateDatabase(staged)
                 ensureCurrentDatabaseExists()
-                val requiresConversion =
-                    shouldConvertRestoredDatabase(
-                        backupVersion = version,
-                        backupIdentityHash = databaseIdentityHash(staged),
-                        currentVersion = DATABASE_VERSION,
-                        currentIdentityHash = databaseIdentityHash(databaseFile),
-                    )
-                if (requiresConversion) convertLegacyDatabase(staged)
-                validateRestoredDatabase(staged)
-                DriverManager.getConnection("jdbc:sqlite:${staged.absolutePath}").use { connection ->
-                    connection.createStatement().use {
-                        it.execute("INSERT OR REPLACE INTO history_import_policy (id, enabled) VALUES (1, 0)")
-                    }
-                }
-                JdbcSQLiteDriver().open(staged.absolutePath).use(::invalidateRestoredDataRepairs)
+                prepareStagedDatabase(staged, manifest)
             }
             if (arm) markRestoreReady()
         }.onFailure { restoreDir.deleteRecursively() }
@@ -451,13 +431,23 @@ object DesktopBackupRestoreManager {
         validateDatabase(destinationPath)
     }
 
-    private fun validateRestoredDatabase(file: File) {
+    private fun prepareStagedDatabase(
+        file: File,
+        manifest: BackupManifest?,
+    ) {
         val reference = File.createTempFile("restore-schema-", ".db", restoreDir)
         try {
             runBlocking {
-                validateAndMigrateBackupDatabase(file.absolutePath, reference.absolutePath, JdbcSQLiteDriver()) { path ->
-                    Room.databaseBuilder<MusicDatabase>(name = path)
-                }
+                val driver = JdbcSQLiteDriver()
+                prepareRestoredDatabase(
+                    path = file.absolutePath,
+                    referencePath = reference.absolutePath,
+                    driver = driver,
+                    backup = driver.open(file.absolutePath).use(::readBackupDatabaseInfo),
+                    manifest = manifest,
+                    currentIdentityHash = databaseIdentityHash(databaseFile),
+                    convertLegacy = { version -> convertLegacyDatabase(file, version) },
+                ) { Room.databaseBuilder<MusicDatabase>(name = it) }
             }
         } finally {
             reference.delete()
@@ -518,8 +508,10 @@ object DesktopBackupRestoreManager {
         }
     }
 
-    private fun convertLegacyDatabase(legacy: File) {
-        val legacyVersion = validateDatabase(legacy)
+    private fun convertLegacyDatabase(
+        legacy: File,
+        legacyVersion: Int,
+    ) {
         ensureCurrentDatabaseExists()
         val converted = File(restoreDir, "converted-$BACKUP_DATABASE_ENTRY")
         snapshotDatabase(databaseFile, converted)

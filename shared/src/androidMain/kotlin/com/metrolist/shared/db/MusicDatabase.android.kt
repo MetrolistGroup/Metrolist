@@ -14,7 +14,6 @@ import androidx.room3.RoomDatabase
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.SQLiteDriver
 import androidx.sqlite.driver.AndroidSQLiteDriver
-import kotlinx.coroutines.Dispatchers
 
 actual fun getDatabaseBuilder(context: Any?): RoomDatabase.Builder<MusicDatabase> {
     val appContext = context as? Context ?: throw IllegalArgumentException("Context is required for Android")
@@ -46,12 +45,8 @@ private fun databaseBuilder(
         .databaseBuilder<MusicDatabase>(
             context = appContext,
             name = dbFile.absolutePath,
-        ).setDriver(driver)
-        .setQueryCoroutineContext(Dispatchers.IO)
-        .addCallback(LegacyUserLyricsRecovery)
-        .addCallback(SongPlayTimeRecovery)
+        ).configureMusicDatabase(driver)
         .addCallback(LegacyPlaylistCoverRecovery(appContext))
-        .addMigrations(*DATABASE_MIGRATIONS)
 }
 
 fun checkAndroidDatabaseVersion(context: Context) {
