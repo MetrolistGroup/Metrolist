@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Keep translated Crowdin changes and convert Android XML escapes for Compose."""
 from copy import deepcopy
+from difflib import SequenceMatcher
 from io import BytesIO
 from pathlib import Path
 import re
@@ -8,7 +9,7 @@ import subprocess
 from xml.etree import ElementTree as ET
 
 from check_translation_mechanics import CATEGORIES, locale_for_directory, read_catalog
-from find_unused_strings import CATALOG, ROOT, resource_spans
+from find_unused_strings import CATALOG, ROOT, prune_xml, resource_spans
 
 LISTINGS = Path("fastlane/metadata/android")
 ET.register_namespace("tools", "http://schemas.android.com/tools")
@@ -70,6 +71,10 @@ def normalize_catalog(data, previous, source, directory):
         ET.indent(entry, space="    ", level=1)
         changes[key] = ET.tostring(entry, encoding="utf-8", short_empty_elements=False)
 
+    # An omitted key was withdrawn. Only an explicit English fallback keeps its old translation.
+    omitted = old.keys() - exported.keys()
+    if omitted:
+        previous = prune_xml(previous, omitted)
     # Keep the original credits, ordering, comments and unchanged translations byte for byte.
     if not changes:
         return previous
@@ -96,8 +101,20 @@ def update_catalog(previous, changes):
 
 def normalize_listing(data, previous, source):
     english = set(source.splitlines()) - {b""}
-    # Line numbers can shift between releases. Never splice unrelated feature lists.
-    return previous if english.intersection(data.splitlines()) else data
+    lines = data.splitlines()
+    old = previous.splitlines()
+    # Existing shared lines, such as product names, are not new fallbacks.
+    if not english.difference(old).intersection(lines):
+        return data
+    content = [line for line in lines if line.strip()]
+    if content and sum(line in english for line in content) * 2 > len(content):
+        return previous
+
+    # Restore a translated line only when unchanged neighbors identify its position.
+    for tag, i, j, start, end in SequenceMatcher(None, old, lines).get_opcodes():
+        if tag == "replace" and j - i == end - start == 1 and lines[start] in english:
+            lines[start] = old[i]
+    return b"\n".join(lines) + (b"\n" if data.endswith(b"\n") else b"")
 
 
 def git(*args):

@@ -58,6 +58,7 @@ previous = b'''<resources>
     <!-- credits -->
     <string name="library">Biblioth&#232;que</string>
     <string name="quoted">Ancien</string>
+    <string name="withdrawn">Obsol&#232;te %2$s</string>
 </resources>'''
 export = rb"""<resources>
     <string name="library">Library</string>
@@ -74,6 +75,7 @@ result = normalize_catalog(export, previous, english, "values-fr")
 assert b'<!-- credits -->' in result and b'Biblioth&#232;que' in result
 root = ElementTree.fromstring(result)
 assert root.find("string[@name='failure']") is None
+assert root.find("string[@name='withdrawn']") is None
 assert root.find("string[@name='quoted']").text == """L'album "%1$s" (50%)"""
 assert root.find("string[@name='percent']").text == "%%1$d"
 assert root.find("plurals/item[@quantity='many']").text == "%1$d titres"
