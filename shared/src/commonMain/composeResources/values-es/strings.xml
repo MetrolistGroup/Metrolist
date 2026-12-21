@@ -652,6 +652,8 @@
     <string name="android_auto_play_single_song">Solo la canción seleccionada</string>
     <string name="android_auto_play_radio">Mix de radio basada en la canción seleccionada</string>
     <string name="android_auto_templates">Pantallas adaptadas a conducir</string>
+    <string name="android_auto_templates_desc">Muestra las secciones de inicio y una pantalla de reproducción completa en Android Auto. Desactívalo para usar el navegador multimedia estándar. Vuelve a conectar tu teléfono para aplicar los cambios.</string>
+    <string name="android_auto_voice_search_name_conflict">Conflictos de nombres en la búsqueda por voz</string>
     <string name="android_auto_voice_search_prefer_song">Preferir canción</string>
     <string name="android_auto_voice_search_prefer_artist">Preferir artista</string>
     <string name="my_top_100">Mi top 100</string>
