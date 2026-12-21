@@ -3417,10 +3417,18 @@ fun PlayerScreen(
                     }
 
                     if (isReconnecting) {
-                        // The open queue and fullscreen without artwork use app surfaces instead of the player backdrop.
-                        val isOnAppSurface =
-                            queueCoversPlayer ||
-                                (isFullscreen && !shouldPresentMusicVideo && currentSong?.displayThumbnail == null)
+                        // The open queue and players without artwork show app theme colors, not the backdrop the player text expects.
+                        // Gradient lyrics are the exception, because their scrim is built for the player text color.
+                        val hasGradientLyrics =
+                            uiState.isLyricsVisible &&
+                                (
+                                    playerBackground == PlayerBackgroundStyle.GRADIENT ||
+                                        playerBackground == PlayerBackgroundStyle.ANIMATED_GRADIENT
+                                )
+                        val hasPlayerBackdrop =
+                            currentSong?.displayThumbnail != null ||
+                                if (isFullscreen) shouldPresentMusicVideo else isCanvasBackdropVisible || hasGradientLyrics
+                        val isOnAppSurface = queueCoversPlayer || !hasPlayerBackdrop
                         Text(
                             text = stringResource(Res.string.playback_reconnecting),
                             style = MaterialTheme.typography.labelLarge,

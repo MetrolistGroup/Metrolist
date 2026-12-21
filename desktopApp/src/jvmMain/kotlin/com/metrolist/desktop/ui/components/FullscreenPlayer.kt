@@ -233,13 +233,12 @@ fun FullscreenPlayerView(
                 animationSpec = spring(dampingRatio = 0.82f, stiffness = 380f),
                 label = "queueWidth",
             )
-            val dockedQueueWidth = if (dockQueue) animatedQueueWidth.coerceAtLeast(0.dp) else 0.dp
-            // The window's minimum width is above the breakpoint, so the window's shape decides the layout too.
-            val isWide = availableWidth - dockedQueueWidth >= 760.dp && windowSize.width > windowSize.height
-            val artworkIconTint = if (fullscreenArtwork && !isWide) Color.White.copy(alpha = 0.8f) else iconTint
             BoxWithConstraints(
-                modifier = Modifier.fillMaxSize().padding(end = dockedQueueWidth),
+                modifier = Modifier.fillMaxSize().padding(end = if (dockQueue) animatedQueueWidth.coerceAtLeast(0.dp) else 0.dp),
             ) {
+                // The window's minimum width is above the breakpoint, so the window's shape decides the layout too.
+                val isWide = maxWidth >= 760.dp && windowSize.width > windowSize.height
+                val artworkIconTint = if (fullscreenArtwork && !isWide) Color.White.copy(alpha = 0.8f) else iconTint
                 val controlsBackdrop = if (artworkIconTint.luminance() > 0.5f) Color.Black else Color.White
                 val artworkUrl = PlayerState.currentArtworkUrl
                 val animatedCoverUrl = PlayerState.animatedCoverUrl
@@ -386,6 +385,14 @@ fun FullscreenPlayerView(
                         }
                     }
                 }
+                if (PlayerState.isReconnecting) {
+                    Text(
+                        stringResource(Res.string.playback_reconnecting),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = artworkIconTint.copy(alpha = 1f),
+                        modifier = Modifier.align(Alignment.TopCenter).padding(8.dp),
+                    )
+                }
             }
             if (queueDrawerOpen && !dockQueue) {
                 Box(
@@ -427,14 +434,6 @@ fun FullscreenPlayerView(
                         modifier = Modifier.width(animatedQueueWidth.coerceAtLeast(0.dp)).padding(top = 8.dp, end = 8.dp, bottom = 8.dp),
                     )
                 }
-            }
-            if (PlayerState.isReconnecting) {
-                Text(
-                    stringResource(Res.string.playback_reconnecting),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = artworkIconTint.copy(alpha = 1f),
-                    modifier = Modifier.align(Alignment.TopCenter).padding(8.dp),
-                )
             }
         }
     }
