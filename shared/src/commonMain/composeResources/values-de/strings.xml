@@ -2172,11 +2172,17 @@
     <string name="desktop_tray_toggle_on_click">Per Klick auf die Taskleiste ausblenden oder anzeigen</string>
     <string name="desktop_tray_toggle_on_click_desc">Durch einen Linksklick auf das Symbol in der Taskleiste wird das Metrolist-Fenster geöffnet oder geschlossen.</string>
     <string name="desktop_tray_toggle_on_click_desc_mac">Ein Rechtsklick auf das Symbol in der Taskleiste öffnet oder schließt das Metrolist-Fenster</string>
+    <string name="desktop_show_taskbar_progress">Wiedergabefortschritt in der Taskleiste anzeigen</string>
+    <string name="desktop_show_taskbar_progress_desc">Den aktuellen Fortschritt des Songs auf dem Symbol in der Taskleiste anzeigen</string>
     <string name="tray_show_miniplayer">Mini-Player anzeigen</string>
+    <string name="tray_hide_miniplayer">Miniplayer ausblenden</string>
     <string name="tray_settings">Einstellungen</string>
     <string name="tray_quit_metrolist">Metrolist beenden</string>
     <!-- Desktop: Discord login -->
     <string name="sign_in_discord">Bei Discord anmelden</string>
+    <string name="discord_continue_in_browser">Melden Sie sich weiterhin in Ihrem Browser bei Discord an. Kehren Sie zu Metrolist zurück, wenn Sie fertig sind.</string>
+    <string name="discord_open_browser_again">Wieder öffnen</string>
+    <string name="discord_browser_open_failed">Der Browser konnte nicht geöffnet werden. Versuchen Sie es bitte erneut.</string>
     <string name="discord_sign_in_unavailable">Discord-Anmeldung nicht verfügbar</string>
     <!-- Desktop: YouTube login -->
     <string name="sign_in_youtube_music">Bei Youtube Music anmelden</string>
@@ -2184,6 +2190,9 @@
     <string name="clearing_signin_session">Leeren der unvollständigen Anmeldesitzung…</string>
     <string name="signin_cleanup_failed">Bereinigung der Anmeldesitzung fehlgeschlagen.</string>
     <string name="channel_switch_unavailable">Wechseln des Kanals nicht verfügbar</string>
+    <string name="channel_switch_recovery_hint">Deine YouTube-Kanäle konnten nicht geladen werden. Melde dich erneut an, um deine Sitzung zu aktualisieren, und wähle dann einen Kanal aus.</string>
+    <string name="channel_switch_sign_in_again">Erneut anmelden</string>
+    <string name="channel_switch_browse_hint">Öffne das Profilbild-Menü auf der YouTube Music-Seite, wähle deinen Kanal aus und wähle anschließend %1$s aus.</string>
     <string name="youtube_signin_unavailable">YouTube-Anmeldung nicht verfügbar</string>
     <string name="ready_to_start_login">Bereit, die Anmeldung zu starten.</string>
     <string name="launching_external_login">Externes Anmeldefenster wird geöffnet…</string>
@@ -2191,6 +2200,7 @@
     <string name="login_successful_syncing">Angemeldet. Synchronisieren…</string>
     <string name="login_window_closed_unfinished">Anmeldefenster wurde ohne Abschluss geschlossen.</string>
     <string name="login_window_closed_or_failed">Anmeldefenster geschlossen oder fehlgeschlagen.</string>
+    <string name="login_webview2_unavailable">Microsoft Edge WebView2 fehlt auf diesem Computer oder ist blockiert, sodass sich das Anmeldefenster nicht öffnen lässt. Melden Sie sich stattdessen über die Token-Anmeldung an.</string>
     <string name="login_helper_failed">Helfer fehlgeschlagen: %1$s</string>
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
@@ -2224,6 +2234,7 @@
     <string name="failed_to_export_logs">Exportieren der Protokolle fehlgeschlagen</string>
     <string name="expand_sidebar">Seitenleiste ausklappen</string>
     <string name="imported_playlist">Importierte Playlist</string>
+    <string name="song_type">Song</string>
     <!-- Playlist Imports -->
     <string name="playlist_imports_title">Playlist-Importe</string>
     <string name="import_provider_spotify_desc">Verbinde deinen Account oder füge einen Spotify-Link ein</string>
@@ -2378,6 +2389,7 @@
     <string name="display_settings">Bildschirm</string>
     <string name="display_density">Anzeigedichte</string>
     <string name="refresh_rate_title">Bevorzugte Bildwiederholfrequenz</string>
+    <string name="refresh_rate_description">Fordert diese Bildwiederholrate für das App-Fenster an. Android verwendet möglicherweise eine andere Bildwiederholrate, abhängig von der Displayunterstützung, dem Batteriesparmodus, thermischen Grenzwerten oder den Systemeinstellungen.</string>
     <string name="enable_landscape_scaling">Querformat-Skalierung</string>
     <string name="enable_landscape_scaling_desc">Die Oberfläche im Querformat für größere Bildschirme skalieren</string>
     <string name="force_bottom_navbar">Untere Navigationsleiste erzwingen</string>
