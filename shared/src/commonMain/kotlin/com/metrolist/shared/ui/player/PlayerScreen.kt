@@ -963,6 +963,7 @@ fun PlayerScreen(
     supportsLandscapeOverlayControls: Boolean = false,
     useTwoPanesOnLargePortrait: Boolean = false,
     showCollapseButton: Boolean = true,
+    showTopCollapseButton: Boolean = true,
 ) {
     val isPlayerContentVisible by remember(bottomSheetState) {
         derivedStateOf { bottomSheetState.value > bottomSheetState.collapsedBound && !bottomSheetState.isCollapsed }
@@ -2409,7 +2410,9 @@ fun PlayerScreen(
                                                         }
                                                     }
 
-                                                    if (onCollapse != null && !isTv && !isListenTogetherGuest && platform.supportsCasting &&
+                                                    if (showTopCollapseButton &&
+                                                        onCollapse != null &&
+                                                        !isTv && !isListenTogetherGuest && platform.supportsCasting &&
                                                         Settings.shared.isPlayerCastButtonVisible
                                                     ) {
                                                         FilledIconButton(
