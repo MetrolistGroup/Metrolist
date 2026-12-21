@@ -32,10 +32,17 @@ private fun Modifier.verticalMouseDragScroll(
     enabled: Boolean,
     flingBehavior: FlingBehavior,
     reverseDirection: Boolean = false,
+    onScroll: ((Float) -> Unit)? = null,
 ): Modifier =
     if (isDesktop && enabled) {
         (if (reverseDirection) this else smoothWheelScroll(state, Orientation.Vertical))
-            .mouseDragScroll(state, horizontal = false, flingBehavior = flingBehavior, reverseDirection = reverseDirection)
+            .mouseDragScroll(
+                state,
+                horizontal = false,
+                flingBehavior = flingBehavior,
+                reverseDirection = reverseDirection,
+                onScroll = onScroll,
+            )
     } else {
         this
     }
@@ -61,11 +68,12 @@ fun DragScrollableColumn(
     horizontalAlignment: Alignment.Horizontal = Alignment.Start,
     userScrollEnabled: Boolean = true,
     cacheWindow: LazyLayoutCacheWindow = LazyListDefaults.cacheWindow(state),
+    onUserScroll: ((Float) -> Unit)? = null,
     content: LazyListScope.() -> Unit,
 ) {
     val flingBehavior = ScrollableDefaults.flingBehavior()
     LazyColumn(
-        modifier = modifier.verticalMouseDragScroll(state, userScrollEnabled, flingBehavior),
+        modifier = modifier.verticalMouseDragScroll(state, userScrollEnabled, flingBehavior, onScroll = onUserScroll),
         state = state,
         flingBehavior = flingBehavior,
         contentPadding = contentPadding,

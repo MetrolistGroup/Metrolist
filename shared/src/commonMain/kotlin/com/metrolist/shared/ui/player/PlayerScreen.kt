@@ -963,6 +963,7 @@ fun PlayerScreen(
     supportsLandscapeOverlayControls: Boolean = false,
     useTwoPanesOnLargePortrait: Boolean = false,
     showCollapseButton: Boolean = true,
+    showTopCollapseButton: Boolean = true,
 ) {
     val isPlayerContentVisible by remember(bottomSheetState) {
         derivedStateOf { bottomSheetState.value > bottomSheetState.collapsedBound && !bottomSheetState.isCollapsed }
@@ -2409,7 +2410,11 @@ fun PlayerScreen(
                                                         }
                                                     }
 
-                                                    if (onCollapse != null) {
+                                                    if (showTopCollapseButton &&
+                                                        onCollapse != null &&
+                                                        !isTv && !isListenTogetherGuest && platform.supportsCasting &&
+                                                        Settings.shared.isPlayerCastButtonVisible
+                                                    ) {
                                                         FilledIconButton(
                                                             onClick = {
                                                                 hapticManager.perform(HapticEvent.PRESS)
@@ -2418,8 +2423,20 @@ fun PlayerScreen(
                                                             shapes = IconButtonDefaults.shapes(shape = CircleShape),
                                                             colors =
                                                                 IconButtonDefaults.filledIconButtonColors(
-                                                                    containerColor = topActionContainerColor,
-                                                                    contentColor = topActionContentColor,
+                                                                    containerColor =
+                                                                        if (playerType != PlayerType.CLASSIC && castState.isConnected) {
+                                                                            playerAccentContainerColor().copy(
+                                                                                alpha = topActionContainerColor.alpha,
+                                                                            )
+                                                                        } else {
+                                                                            topActionContainerColor
+                                                                        },
+                                                                    contentColor =
+                                                                        if (playerType != PlayerType.CLASSIC && castState.isConnected) {
+                                                                            playerOnAccentContentColor()
+                                                                        } else {
+                                                                            topActionContentColor
+                                                                        },
                                                                 ),
                                                             modifier =
                                                                 Modifier
