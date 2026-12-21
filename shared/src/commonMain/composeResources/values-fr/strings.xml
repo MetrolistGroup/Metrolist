@@ -132,7 +132,7 @@
     <string name="edit_lyrics">Modifier les paroles</string>
     <string name="lyrics_song_artist">Artiste</string>
     <string name="lyrics_capability_line_syllable">Ligne et syllabe</string>
-    <string name="lyrics_capability_line_syllable_unsynced">Ligne, syllabe et non synchronisées</string>
+    <string name="lyrics_capability_line_syllable_unsynced">Ligne, syllabe et non synchroniséed</string>
     <string name="lyrics_capability_line_unsynced">Ligne et non synchronisées</string>
     <string name="lyrics_capability_line">Ligne</string>
     <string name="lyrics_capability_unsynced">Non synchronisées</string>
@@ -149,7 +149,7 @@
     <string name="playlist_cover_local">Uniquement sur Metrolist</string>
     <string name="playlist_cover_local_description">Changez la pochette sur cet appareil sans modifier YouTube Music.</string>
     <string name="playlist_cover_youtube">Synchroniser avec YouTube Music</string>
-    <string name="edit_playlist_cover_note">Un numéro de téléphone valide doit être associé à votre compte YouTube Music pour modifier la pochette de la playlist</string>
+    <string name="edit_playlist_cover_note">Pour synchroniser la pochette d'une playlist avec YouTube Music, il faut disposer d'un compte Google validé à l'aide d'un numéro de téléphone.</string>
     <string name="edit_playlist_cover_note_wait">L'image sélectionnée peut prendre quelques instants avant de s'afficher</string>
     <string name="choose_from_library">Sélectionner une image</string>
     <string name="remove_custom_image">Rétablir l'image par défaut</string>
@@ -190,7 +190,7 @@
     <string name="lyrics_not_found">Paroles introuvables</string>
     <string name="sleep_timer">Minuteur de veille</string>
     <string name="sleep_timer_end_current_song">Fin du titre</string>
-    <string name="sleep_timer_fade_out_enabled">Le volume va diminuer progressivement pendant la dernière minute.</string>
+    <string name="sleep_timer_fade_out_enabled">Le volume va diminuer progressivement au cours de la dernière minute</string>
     <string name="sleep_timer_remaining">Temps restant : %1$s</string>
     <string name="sleep_timer_cancel">Arrêter</string>
     <string name="sleep_timer_hour">Heure</string>
@@ -225,7 +225,7 @@
     <string name="settings">Paramètres</string>
     <string name="theme_mode">Thème</string>
     <string name="pure_black">Noir</string>
-    <string name="lyrics_provided_by">Source : %1$s</string>
+    <string name="lyrics_provided_by">Paroles fournies par %1$s</string>
     <string name="lyrics_curated_by">(proposées par %1$s)</string>
     <string name="lyrics_written_by">Écrit par %1$s</string>
     <string name="lyrics_auto_scroll_btn">Défilement automatique</string>
@@ -241,7 +241,7 @@
     <string name="audio_quality_low">Faible</string>
     <string name="queue">File d'attente</string>
     <string name="now_playing">En cours de lecture</string>
-    <string name="persistent_queue">File d'attente persistante</string>
+    <string name="persistent_queue">Restaurer la file d'attente au démarrage</string>
     <string name="persistent_queue_desc">Restaure la file d'attente au démarrage de l'application</string>
     <string name="auto_load_more">Ajout automatique</string>
     <string name="auto_load_more_desc">Ajoute automatiquement des titres similaires lorsque les files d'attente des radios et mix arrivent à leur fin</string>
@@ -2468,6 +2468,7 @@
     <string name="no_compatible_devices">Aucun appareil compatible avec Metrolist, Google Cast, FCast ou DLNA n’a été trouvé.</string>
     <string name="playlist_order_original">Personnalisé</string>
     <string name="album_order_original">Par défaut</string>
+    <string name="show_player_collapse_button">Afficher le bouton de réduction du lecteur</string>
     <string name="show_player_cast_button">Afficher le bouton de diffusion</string>
     <string name="show_player_video_button">Sélecteur audio/vidéo</string>
     <string name="onboarding_language_lyrics_description">Choisissez la langue de l’application et la façon d’afficher les paroles.</string>
