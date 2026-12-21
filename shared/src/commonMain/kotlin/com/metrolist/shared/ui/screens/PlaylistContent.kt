@@ -40,6 +40,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -96,6 +97,7 @@ import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.desktopArrowScroll
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.isDesktop
+import kotlinx.coroutines.flow.first
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -135,6 +137,11 @@ private fun RestoreScrollPosition(
             (listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset)
                 .takeIf { !hasSongs && it != 0 to 0 },
         )
+    }
+    LaunchedEffect(listState) {
+        // Only scrolling that moves the list sets these, so clamping keeps the restoration pending.
+        snapshotFlow { listState.lastScrolledForward || listState.lastScrolledBackward }.first { it }
+        pendingPosition = null
     }
     SideEffect {
         val (index, offset) = pendingPosition ?: return@SideEffect
