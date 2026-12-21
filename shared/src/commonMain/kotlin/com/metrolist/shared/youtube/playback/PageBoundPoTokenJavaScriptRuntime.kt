@@ -3,6 +3,10 @@ package com.metrolist.shared.youtube.playback
 interface PageBoundPoTokenJavaScriptRuntime {
     val available: Boolean
 
+    // Capability checks must not eagerly dlopen native WebView libraries before a webpage token is needed.
+    val potentiallyAvailable: Boolean
+        get() = available
+
     suspend fun evaluate(script: String): String
 
     suspend fun reset()

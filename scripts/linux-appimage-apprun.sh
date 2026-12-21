@@ -3,7 +3,7 @@
 APPDIR="${APPDIR:-$(dirname "$(readlink -f "$0")")}"
 export APPDIR
 # Fewer glibc arenas keep the JVM's native heap from growing with thread count.
-export MALLOC_ARENA_MAX="${MALLOC_ARENA_MAX:-4}"
+export MALLOC_ARENA_MAX="${MALLOC_ARENA_MAX:-2}"
 export MALLOC_MMAP_THRESHOLD_="${MALLOC_MMAP_THRESHOLD_:-131072}"
 
 install_desktop_entry() {

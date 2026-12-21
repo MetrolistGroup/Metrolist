@@ -31,8 +31,17 @@ class JdbcSQLiteDriver : SQLiteDriver {
         sqliteCall {
             Class.forName("org.sqlite.JDBC")
             val connection = java.sql.DriverManager.getConnection("jdbc:sqlite:$fileName")
-            // A competing writer (another instance, history import) can hold the lock for several seconds.
-            connection.createStatement().use { it.execute("PRAGMA busy_timeout = 15000") }
+            try {
+                // A competing writer (another instance, history import) can hold the lock for several seconds.
+                connection.createStatement().use { statement ->
+                    statement.execute("PRAGMA busy_timeout = 15000")
+                    statement.execute("PRAGMA cache_size = -512")
+                    statement.execute("PRAGMA mmap_size = 0")
+                }
+            } catch (error: Throwable) {
+                val _ = runCatching { connection.close() }
+                throw error
+            }
             JdbcSQLiteConnection(connection)
         }
 }
