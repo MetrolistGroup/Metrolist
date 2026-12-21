@@ -8,7 +8,7 @@
 - Impor cadangan/playlist dari 30+ klien lain dan 6 layanan berbeda
 - Pengenalan musik melalui Shazam
 - Penyedia lirik kustom yang cepat, serta terjemahan dan romanisasi lirik
-- Tersedia dalam lebih dari 15 bahasa
+- Terjemahan lebih dari 15 bahasa
 - Dukungan pemutaran Video
 - Opsi penyaringan konten yang ekstensif
 - Canvas dari Apple Music, Spotify, dan Youtube Music
