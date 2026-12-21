@@ -127,7 +127,6 @@ import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.zoomedLyricsTextSize
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
-import com.metrolist.shared.ui.components.expressiveEntrance
 import com.metrolist.shared.ui.components.lyrics.words.LocalLyricsAnimationVisible
 import com.metrolist.shared.ui.components.lyrics.words.LyricsAnimationStyle
 import com.metrolist.shared.ui.components.lyrics.words.withLyricsMotion
@@ -1203,7 +1202,6 @@ fun LyricsView(
                         modifier =
                             Modifier
                                 .fillMaxSize()
-                                .expressiveEntrance()
                                 .fadingEdge(
                                     top = fadeTop,
                                     bottom = fadeBottom,
