@@ -65,10 +65,7 @@ private fun List<SongItem>.bestRecognitionMatch(result: RecognitionResult): Song
         if (score > 0) item to score else null
     }.maxByOrNull { it.second }?.first
 
-internal fun SongItem.matchesRecognition(result: RecognitionResult): Boolean =
-    recognitionMatchScore(result) > 0
-
-internal fun SongItem.recognitionMatchScore(result: RecognitionResult): Int {
+private fun SongItem.recognitionMatchScore(result: RecognitionResult): Int {
     val targetTitle = result.title.normalizedAlnum()
     val targetTitleClean = result.title.stripTitleAnnotations().normalizedAlnum()
     val targetMainArtists = result.artist.splitArtists()
@@ -85,7 +82,7 @@ internal fun SongItem.recognitionMatchScore(result: RecognitionResult): Int {
 
     val targetVersion = result.title.extractVersionMarker()
     val candidateVersion =
-        (if (hasConfirmedVideoArtistPrefix) splitVideoTitle?.second else null ?: candidateTitleRaw)
+        (splitVideoTitle?.second?.takeIf { hasConfirmedVideoArtistPrefix } ?: candidateTitleRaw)
             .extractVersionMarker()
     if (targetVersion != null && candidateVersion != null && targetVersion != candidateVersion) {
         return 0
@@ -96,7 +93,12 @@ internal fun SongItem.recognitionMatchScore(result: RecognitionResult): Int {
 
     // Also support "Artist - Title" format common in YouTube video results
     val videoTitlePart = splitVideoTitle?.second?.normalizedAlnum().orEmpty()
-    val videoTitlePartClean = splitVideoTitle?.second?.stripTitleAnnotations()?.normalizedAlnum().orEmpty()
+    val videoTitlePartClean =
+        splitVideoTitle
+            ?.second
+            ?.stripTitleAnnotations()
+            ?.normalizedAlnum()
+            .orEmpty()
 
     val titleScore =
         when {
@@ -120,11 +122,15 @@ internal fun SongItem.recognitionMatchScore(result: RecognitionResult): Int {
     val artistScore =
         when {
             candidateArtistsJoined.isNotEmpty() && candidateArtistsJoined == targetArtistsJoined -> 100
+
             targetMainArtistNormalized in candidatePerArtistNormalized &&
                 targetFeaturedArtists.all { it in candidateArtists } -> 100
+
             targetArtists.all { it in candidateArtists } -> 85
+
             hasConfirmedVideoArtistPrefix &&
                 targetArtists.all { it in videoArtistPart || it in candidateTitleFeaturedArtists } -> 70
+
             else -> 0
         }
     if (artistScore == 0) return 0
@@ -132,25 +138,32 @@ internal fun SongItem.recognitionMatchScore(result: RecognitionResult): Int {
     return titleScore + artistScore
 }
 
-private val ARTIST_SEPARATOR_REGEX = Regex(
-    """\s*(?:,|&|/|\+|;|\bfeat\.?\b|\bft\.?\b|\bfeaturing\b|\bwith\b|\bx\b|\band\b)\s*""",
-    RegexOption.IGNORE_CASE,
-)
+private val ARTIST_SEPARATOR_REGEX =
+    Regex(
+        """\s*(?:,|&|/|\+|;|\bfeat\.?\b|\bft\.?\b|\bfeaturing\b|\bwith\b|\bx\b|\band\b)\s*""",
+        RegexOption.IGNORE_CASE,
+    )
 
-private val TITLE_ANNOTATION_REGEX = Regex(
-    """\s*[\(\[]\s*(?:(?![^)\]]*\b(?:live|remix|acoustic|instrumental|karaoke|cover|demo|sped\s+up|slowed)\b)(?:(?:official|lyrics?|lyric\s+video|audio|video|music\s+video|remaster(?:ed)?)\b|prod\b\.?)|(?:featuring\b|(?:feat|ft)\b\.?))(?:[^)\]]*?)[\)\]]""",
-    RegexOption.IGNORE_CASE,
-)
+private val TITLE_ANNOTATION_REGEX =
+    Regex(
+        """\s*[\(\[]\s*(?:(?![^)\]]*\b(?:live|remix|acoustic|instrumental|karaoke|cover|demo|sped\s+up|slowed)\b)(?:(?:official|lyrics?|lyric\s+video|audio|video|music\s+video|remaster(?:ed)?)\b|prod\b\.?)|(?:featuring\b|(?:feat|ft)\b\.?))(?:[^)\]]*?)[\)\]]""",
+        RegexOption.IGNORE_CASE,
+    )
 
 private val VERSION_MARKER_REGEX = Regex("""\b(clean|explicit)\b""", RegexOption.IGNORE_CASE)
 
 private fun String.extractVersionMarker(): String? =
-    VERSION_MARKER_REGEX.find(this)?.groupValues?.get(1)?.lowercase()
+    VERSION_MARKER_REGEX
+        .find(this)
+        ?.groupValues
+        ?.get(1)
+        ?.lowercase()
 
-private val FEATURED_ARTIST_REGEX = Regex(
-    """[\(\[]\s*(?:feat\.?|ft\.?|featuring)\s+([^)\]]+)[\)\]]""",
-    RegexOption.IGNORE_CASE,
-)
+private val FEATURED_ARTIST_REGEX =
+    Regex(
+        """[\(\[]\s*(?:feat\.?|ft\.?|featuring)\s+([^)\]]+)[\)\]]""",
+        RegexOption.IGNORE_CASE,
+    )
 
 private fun String.extractFeaturedArtists(): List<String> =
     FEATURED_ARTIST_REGEX
@@ -172,8 +185,7 @@ private fun String.splitArtists(): List<String> {
     }
 }
 
-private fun String.stripTitleAnnotations(): String =
-    replace(TITLE_ANNOTATION_REGEX, "").trim()
+private fun String.stripTitleAnnotations(): String = replace(TITLE_ANNOTATION_REGEX, "").trim()
 
 private fun String.splitVideoTitle(): Pair<String, String>? {
     val parts = split(VIDEO_TITLE_SEPARATOR_REGEX, limit = 2)
