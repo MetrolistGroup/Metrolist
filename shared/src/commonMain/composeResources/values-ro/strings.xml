@@ -2997,7 +2997,7 @@
     <!-- Translators: Warning beneath the sensitive-data message in advanced YouTube sign-in. -->
     <string name="token_login_sensitive_warning_generic">NU partaja tokenul.</string>
     <!-- Translators: The labels are the signed-in token menu item, Show token, Save changes and Sign in. -->
-    <string name="token_login_guide">1. Pe un dispozitiv pe care ești conectat, deschide meniul contului Metrolist și selectează \"%1$s\". Activează \"%2$s\" și copiază întregul token.\n2. Pe acest dispozitiv, activează \"%2$s\", înlocuiește tot textul cu tokenul tău și selectează \"%3$s\".\n\nDacă verificarea eșuează, verifică-ți conexiunea și asigură-te că ai copiat întregul token. Dacă ești încă deconectat(ă), alege \"%4$s\" din meniul contului.\n\nOrice persoană care deține tokenul tău îți poate accesa contul.</string>
+    <string name="token_login_guide">1. Pe un dispozitiv pe care ești conectat, deschide meniul contului Metrolist și selectează "%1$s". Activează "%2$s" și copiază întregul token.\n2. Pe acest dispozitiv, activează "%2$s", înlocuiește tot textul cu tokenul tău și selectează "%3$s".\n\nDacă verificarea eșuează, verifică-ți conexiunea și asigură-te că ai copiat întregul token. Dacă ești încă deconectat(ă), alege "%4$s" din meniul contului.\n\nOrice persoană care deține tokenul tău îți poate accesa contul.</string>
     <!-- Translators: Error message about missing auth cookie in the advanced YouTube sign-in. -->
     <string name="token_login_error_missing_auth_cookie">Include un cookie SAPISID, __Secure-1PAPISID sau __Secure-3PAPISID negol.</string>
     <!-- Translators: Heading for picker in the account menu. -->

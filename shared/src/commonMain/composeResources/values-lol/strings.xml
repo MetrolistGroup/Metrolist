@@ -744,7 +744,7 @@
     <string name="discord_status_not_initialized">Not set up yet</string>
     <!-- Translators: Label for authorized in the Discord integration. -->
     <string name="discord_status_authorized">Authorized</string>
-    <string name="discord_activity_sharing_hint">If othrz cant see ur moosic, check \"Share my activity\" in dis akkount\'s Discord settingz.</string>
+    <string name="discord_activity_sharing_hint">If othrz cant see ur moosic, check "Share my activity" in dis akkount's Discord settingz.</string>
     <!-- Translators: Error message about denied in the Discord integration. -->
     <string name="discord_error_denied">Discord denied authorization.</string>
     <!-- Translators: Error message about connection in the Discord integration. -->
@@ -880,7 +880,7 @@
     <!-- Translators: Empty-state message for no results in the Home and browse screens and settings. -->
     <string name="settings_search_no_results">No settingz found</string>
     <!-- Translators: Supporting text beneath the no results option in the settings. %1$s is the search query. -->
-    <string name="settings_search_no_results_desc">No matchez fer \"%1$s\"</string>
+    <string name="settings_search_no_results_desc">No matchez fer "%1$s"</string>
     <!-- Translators: Empty-state message for no results in the search. -->
     <string name="search_no_results">No resultz found</string>
     <!-- Translators: Label for back in the multiple app screens. -->
@@ -902,7 +902,7 @@
     <!-- Translators: Option or section label for song artwork colors in the settings. -->
     <string name="song_artwork_colors">Colurz frum song art</string>
     <!-- Translators: Supporting text beneath the song artwork colors option in the settings. -->
-    <string name="song_artwork_colors_description">Use dis song\'s art colurz instead of app colurz when available</string>
+    <string name="song_artwork_colors_description">Use dis song's art colurz instead of app colurz when available</string>
     <!-- Translators: Switch label in the desktop Appearance settings. Matugen is the name of a program and should not be translated. -->
     <string name="matugen_colors">Matugen colurz</string>
     <!-- Translators: Supporting text beneath the Matugen colors switch. Keep the file path unchanged. -->
@@ -1098,15 +1098,15 @@
     <!-- Translators: Option or section label for auto playlists in the Appearance settings. -->
     <string name="appearance_auto_playlists">Auto playlistz</string>
     <!-- Translators: Imperative action label for show liked playlist in the Appearance settings. -->
-    <string name="appearance_show_liked_playlist">\"Liekd\" playlist</string>
+    <string name="appearance_show_liked_playlist">"Liekd" playlist</string>
     <!-- Translators: Imperative action label for show downloaded playlist in the Appearance settings. -->
-    <string name="appearance_show_downloaded_playlist">\"Downloded\" playlist</string>
+    <string name="appearance_show_downloaded_playlist">"Downloded" playlist</string>
     <!-- Translators: Imperative action label for show top playlist in the Appearance settings. -->
-    <string name="appearance_show_top_playlist">\"Top\" playlist</string>
+    <string name="appearance_show_top_playlist">"Top" playlist</string>
     <!-- Translators: Confirmation message about show uploaded playlist in the Appearance settings. -->
-    <string name="appearance_show_uploaded_playlist">\"Uploded\" playlist</string>
+    <string name="appearance_show_uploaded_playlist">"Uploded" playlist</string>
     <!-- Translators: Imperative action label for show cached playlist in the Appearance settings. -->
-    <string name="appearance_show_cached_playlist">\"Cached\" playlist</string>
+    <string name="appearance_show_cached_playlist">"Cached" playlist</string>
     <!-- Player Settings -->
     <!-- Translators: Heading for player settings in the settings. -->
     <string name="player_settings_title">Playr an audio</string>
@@ -1268,7 +1268,7 @@
     <!-- Translators: Title of the Android Auto setting for voice queries that match both a song title and an artist name. -->
     <string name="android_auto_voice_search_name_conflict">Voice serch naem conflictz</string>
     <!-- Translators: Description text beneath the voice search name conflict option in the Android Auto settings. -->
-    <string name="android_auto_voice_search_name_conflict_desc">If a song an artist share a naem, pick whether to play dat song or teh artist\'s songz.</string>
+    <string name="android_auto_voice_search_name_conflict_desc">If a song an artist share a naem, pick whether to play dat song or teh artist's songz.</string>
     <!-- Translators: Option label for preferring the song title when a voice query matches both a song and an artist. -->
     <string name="android_auto_voice_search_prefer_song">Song furst</string>
     <!-- Translators: Option label for preferring the artist when a voice query matches both a song and an artist. -->
@@ -2960,7 +2960,7 @@
     <!-- Translators: Warning beneath the sensitive-data message in advanced YouTube sign-in. -->
     <string name="token_login_sensitive_warning_generic">DO NOT shair teh token.</string>
     <!-- Translators: The labels are the signed-in token menu item, Show token, Save changes and Sign in. -->
-    <string name="token_login_guide">1. On a device where u iz signed in, opun teh Metrolist akkount menu an pick \"%1$s\". Turn on \"%2$s\" an copy teh whole token.\n2. On dis device, turn on \"%2$s\", replace all teh text wif ur token an pick \"%3$s\".\n\nIf verification failz, check ur connection an maek sure u copied teh whole token. If u iz still signed out, pick \"%4$s\" in teh akkount menu.\n\nAnyone wif ur token can access ur akkount.</string>
+    <string name="token_login_guide">1. On a device where u iz signed in, opun teh Metrolist akkount menu an pick "%1$s". Turn on "%2$s" an copy teh whole token.\n2. On dis device, turn on "%2$s", replace all teh text wif ur token an pick "%3$s".\n\nIf verification failz, check ur connection an maek sure u copied teh whole token. If u iz still signed out, pick "%4$s" in teh akkount menu.\n\nAnyone wif ur token can access ur akkount.</string>
     <!-- Translators: Error message about missing auth cookie in the advanced YouTube sign-in. -->
     <string name="token_login_error_missing_auth_cookie">Include a SAPISID, __Secure-1PAPISID or __Secure-3PAPISID cookie dat aint empty.</string>
     <!-- Translators: Heading for picker in the account menu. -->
@@ -3096,7 +3096,7 @@
     <string name="cast_background_expired">Background castin ended. Reconnekt an keep Metrolist opun.</string>
     <string name="cast_listen_together_active">Leev Lissen Togethr before castin.</string>
     <string name="cast_device_description_url">Device descripshun URL</string>
-    <string name="cast_device_description_url_hint">Use teh renderer\'s HTTP device descripshun URL wif its private IPv4 address. Hostnaemz aint supported.</string>
+    <string name="cast_device_description_url_hint">Use teh renderer's HTTP device descripshun URL wif its private IPv4 address. Hostnaemz aint supported.</string>
     <!-- Translators: Message explaining permission required in the casting. -->
     <string name="cast_permission_required">U need local network access to find castin devicez.</string>
     <!-- Translators: Imperative action label for no media in the casting. -->
@@ -4122,7 +4122,7 @@
     <!-- Translators: Progress or status message for shortcuts in the search. -->
     <string name="search_shortcuts">Serch shortcutz…</string>
     <!-- Translators: Empty-state message for no shortcuts matching in the desktop app. %1$s is the search query. -->
-    <string name="no_shortcuts_matching">No shortcutz match \"%1$s\"</string>
+    <string name="no_shortcuts_matching">No shortcutz match "%1$s"</string>
     <!-- Translators: Label for or in the Backup & Restore. -->
     <string name="or">or</string>
     <!-- Translators: Empty-state message for no lyrics for this track in the lyrics view. -->
@@ -4527,7 +4527,7 @@
     <string name="desktop_tray_toggle_on_click_desc">Left-clickin teh tray icon will opun or cloze teh Metrolist window</string>
     <string name="desktop_tray_toggle_on_click_desc_mac">Rite-clickin teh tray icon will opun or cloze teh Metrolist window</string>
     <string name="desktop_show_taskbar_progress">Show playback progress on taskbar</string>
-    <string name="desktop_show_taskbar_progress_desc">Show dis track\'s progress on teh taskbar icon</string>
+    <string name="desktop_show_taskbar_progress_desc">Show dis track's progress on teh taskbar icon</string>
     <!-- Translators: Imperative action label for show miniplayer in the desktop system tray. -->
     <string name="tray_show_miniplayer">Show mini playr</string>
     <!-- Translators: Imperative action label for hide miniplayer in the desktop system tray. -->
@@ -4949,7 +4949,7 @@
     <string name="lyrics_share_story_style">Customize pic</string>
     <string name="lyrics_share_color">%1$s: #%2$s</string>
     <string name="lyrics_share_save_image">Saev PNG</string>
-    <string name="lyrics_share_text">\"%1$s\"\n\n%2$s - %3$s\n%4$s</string>
+    <string name="lyrics_share_text">"%1$s"\n\n%2$s - %3$s\n%4$s</string>
     <string name="edit_artist">Edit artist</string>
     <string name="artist_name">Artist naem</string>
     <string name="clear_artist_alias">Cleer artist alias</string>
@@ -5248,7 +5248,7 @@
     <string name="desktop_omarchy_unsupported">Metrolist doesnt run on Omarchy. Use anothr Linux distro, Windows 10 or later, or macOS.</string>
     <string name="learn_more">Learn moar</string>
     <string name="shortcut_toggle_expanded">Toggle expanded playr</string>
-    <string name="desktop_display_unavailable">Metrolist couldnt connekt to dis session\'s X display. Launch it frum ur desktop session wif DISPLAY set.</string>
+    <string name="desktop_display_unavailable">Metrolist couldnt connekt to dis session's X display. Launch it frum ur desktop session wif DISPLAY set.</string>
     <string name="webkit_install_hint">Embedded sign-in needz WebKitGTK 4.1 (%1$s). Instawl it wif ur system package manager.</string>
     <string name="webkit_install_command">Instawl it wif:\n%1$s</string>
     <string name="webkit_appimage_hint">AppImage buildz also use teh system WebKitGTK librariez fer sign-in.</string>
@@ -5328,7 +5328,7 @@
     <string name="lastfm_service_error">Last.fm sign-in aint available. Plz try agin later.</string>
     <string name="chip_content_description">%1$s, chip</string>
     <string name="global_lyrics_offset">Global lyricz offset</string>
-    <string name="global_lyrics_offset_description">Dis offset appliez to all songz on top of each song\'s adjustment. Positive valuez show lyricz earlier. Negative valuez show dem later.</string>
+    <string name="global_lyrics_offset_description">Dis offset appliez to all songz on top of each song's adjustment. Positive valuez show lyricz earlier. Negative valuez show dem later.</string>
     <string name="tempo_pitch_presets">Saevd presetz</string>
     <string name="tempo_pitch_save_preset">Saev preset</string>
     <string name="tempo_pitch_preset_name">Preset naem</string>
@@ -5347,7 +5347,7 @@
     <string name="queue_select_hint">Multi-pick: press OK to pick trackz. Press Right or hold OK to opun actionz.</string>
     <string name="device_connect_direct_title">Connekt by IP address</string>
     <string name="device_connect_direct_address">IP address an port</string>
-    <string name="device_connect_direct_hint">Dis device lissenz on port %1$d. Enter teh othr device\'s LAN or VPN IP an its lissenin port as IPv4:port or [IPv6]:port. Compare teh pairin code on both devicez.</string>
+    <string name="device_connect_direct_hint">Dis device lissenz on port %1$d. Enter teh othr device's LAN or VPN IP an its lissenin port as IPv4:port or [IPv6]:port. Compare teh pairin code on both devicez.</string>
     <string name="device_connect_direct_failed">Cant connekt or finish pairin. Check teh address, lissenin port, VPN access an pairin approval, den try agin.</string>
     <string name="device_connect_default_device">Default playback device</string>
     <string name="device_connect_default_device_description">Start playback on dis paired device when connekted. Pick None to cleer teh default.</string>
@@ -5386,7 +5386,7 @@
     <string name="artist_photo_open_original">Opun original</string>
     <string name="artist_photo_content_description">Pic of %1$s</string>
     <string name="artist_photo_uploaded">Uploded %1$s</string>
-    <string name="artist_photo_view_author">See teh uploader\'s Last.fm profile</string>
+    <string name="artist_photo_view_author">See teh uploader's Last.fm profile</string>
     <string name="artist_photo_details_unavailable">Pic detailz unavailable</string>
     <string name="android_auto_quick_add_playlist">Kwik-add playlist</string>
     <string name="android_auto_quick_add_playlist_not_set">Pick a kwik-add playlist in Android Auto settingz.</string>
@@ -5469,7 +5469,7 @@
     <string name="settings_swipe_sensitivity_summary">Adjust how easily a swiep changez trackz</string>
     <string name="settings_player_control_summary">Show dis control in teh expanded playr</string>
     <string name="settings_mini_player_control_summary">Show dis control in teh mini playr</string>
-    <string name="settings_mini_player_progress_summary">Show playback progress around teh mini playr\'s art</string>
+    <string name="settings_mini_player_progress_summary">Show playback progress around teh mini playr's art</string>
     <string name="settings_normalization_summary">Balance volume between songz to avoid big changez</string>
     <string name="settings_loudness_target_summary">Set teh target loudness when audio normalization iz on</string>
     <string name="settings_stop_on_close_summary">Stahp playback when u swiep Metrolist outta recent appz. On Android TV, playback also pawses when u leev teh app.</string>
@@ -5489,7 +5489,7 @@
     <string name="settings_room_address_summary">Add an manage custom room servrz</string>
     <string name="settings_download_folder_summary">Pick where downloded songz get saevd</string>
     <string name="settings_reset_download_folder_summary">Use teh default folder fer downloded songz</string>
-    <string name="settings_diagnostic_logs_summary">Read an copy teh app\'s diagnostic log</string>
+    <string name="settings_diagnostic_logs_summary">Read an copy teh app's diagnostic log</string>
     <string name="settings_log_directory_summary">Browse saevd log filez in ur file manager</string>
     <string name="settings_check_releases_summary">Check GitHub fer a newer Metrolist release</string>
     <string name="settings_share_apk_summary">Shair teh instawled app package as a file</string>
@@ -5526,10 +5526,10 @@
     <string name="ai_setup_browser_failed">Cant opun teh browser. Try agin.</string>
     <string name="ai_setup_sign_in">Sign in to OpenRouter</string>
     <string name="ai_setup_configure">Pick ur model an langwidge</string>
-    <string name="ai_setup_model_description">Dis model translatez ur lyricz fer free within OpenRouter\'s limitz. A song can use moar than one request. U can pick paid modelz an othr providerz in advanced settingz.</string>
+    <string name="ai_setup_model_description">Dis model translatez ur lyricz fer free within OpenRouter's limitz. A song can use moar than one request. U can pick paid modelz an othr providerz in advanced settingz.</string>
     <string name="ai_setup_verify_description">Dun sendz a short sample to teh free model u picked. Translation only turnz on after teh test workz.</string>
     <string name="ai_setup_verifying">Testin translation…</string>
-    <string name="ai_setup_privacy_hint">Ur OpenRouter data policy excludez dis model\'s endpointz. Check teh free-model an provider optionz in OpenRouter\'s privacy settingz, den try agin.</string>
+    <string name="ai_setup_privacy_hint">Ur OpenRouter data policy excludez dis model's endpointz. Check teh free-model an provider optionz in OpenRouter's privacy settingz, den try agin.</string>
     <string name="ai_setup_key_hint">Sign in to OpenRouter agin to replace teh invalid or expired key, den retry.</string>
     <string name="ai_setup_credit_hint">Check ur akkount balance an teh credit limit on ur OpenRouter key. An OAuth key can haz its own limit. Try agin after fixin teh limit.</string>
     <string name="ai_setup_rate_hint">Wait an retry or pick anothr free model. OpenRouter limitz free requestz per minit an per dai. Switchin modelz may not bypass an akkount limit.</string>
