@@ -124,6 +124,27 @@ internal fun LazyListState.preparePlaylistSearch(
     }
 }
 
+/** Reapplies a restored scroll position once songs load, because laying out the empty list first clamps it. */
+@Composable
+private fun RestoreScrollPosition(
+    listState: LazyListState,
+    hasSongs: Boolean,
+) {
+    var pendingPosition by remember(listState) {
+        mutableStateOf(
+            (listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset)
+                .takeIf { !hasSongs && it != 0 to 0 },
+        )
+    }
+    SideEffect {
+        val (index, offset) = pendingPosition ?: return@SideEffect
+        if (hasSongs) {
+            listState.requestScrollToItem(index, offset)
+            pendingPosition = null
+        }
+    }
+}
+
 @Composable
 fun PlaylistContent(
     playlist: PlaylistItem?,
@@ -225,6 +246,7 @@ fun PlaylistContent(
     val setSearchOpen: (Boolean) -> Unit = { if (searchOpen != null) onSearchOpenChange(it) else internalSearchOpen = it }
     var internalSearchQuery by remember(playlist?.id) { mutableStateOf("") }
     val effectiveQuery = onSearchQueryChange?.let { searchQuery } ?: internalSearchQuery
+    RestoreScrollPosition(listState, hasSongs = songs.isNotEmpty())
     val searchListState = rememberLazyListState()
     val activeListState = if (effectiveQuery.isBlank()) listState else searchListState
     val updateQuery: (String) -> Unit = { newQuery ->
