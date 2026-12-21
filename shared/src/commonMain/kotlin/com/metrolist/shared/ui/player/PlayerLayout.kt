@@ -170,6 +170,7 @@ import com.metrolist.shared.ui.components.VintagePlayerControls
 import com.metrolist.shared.ui.components.VintagePlayerControlsText
 import com.metrolist.shared.ui.components.classicPlayerControlContainerColor
 import com.metrolist.shared.ui.components.classicPlayerControlContentColor
+import com.metrolist.shared.ui.components.expressiveEntrance
 import com.metrolist.shared.ui.components.formatSleepTimerRemaining
 import com.metrolist.shared.ui.components.hasPreviousTrack
 import com.metrolist.shared.ui.components.images.AsyncImage
@@ -424,7 +425,14 @@ internal fun TabletPlayerContent(
                                     textColor = textBackgroundColor,
                                     isCasting = castState.isConnected,
                                     isBuffering = castState.isBuffering,
-                                    modifier = Modifier.fillMaxWidth().height(artworkSize),
+                                    modifier =
+                                        Modifier.fillMaxWidth().height(artworkSize).let {
+                                            if (uiState.lyrics.isNotEmpty()) {
+                                                it.expressiveEntrance()
+                                            } else {
+                                                it
+                                            }
+                                        },
                                 )
                                 if (showLyricsOffsetEditor) {
                                     LyricsOffsetEditor(
