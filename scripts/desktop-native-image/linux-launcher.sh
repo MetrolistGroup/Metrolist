@@ -20,7 +20,11 @@ fi
 export _JAVA_AWT_WM_NONREPARENTING="${_JAVA_AWT_WM_NONREPARENTING:-1}"
 
 # Under X11, GTK serves tray/theme helpers and software WebViews; skip GTK GLX/LLVM initialization.
-if [ "${GDK_BACKEND:-}" = "x11" ]; then
+if [ "${GDK_BACKEND:-}" = "x11" ] && {
+    [ "$has_wayland" = "0" ] ||
+        [ "${METROLIST_USE_WAYLAND:-}" = "0" ] ||
+        [ "${METROLIST_USE_WAKEFIELD:-}" = "0" ]
+}; then
     export GDK_GL="${GDK_GL:-disable}"
 fi
 
@@ -119,6 +123,7 @@ if [ "$has_wayland" = "1" ] && [ "${METROLIST_USE_WAYLAND:-}" != "0" ] &&
         printf '%s\n' 'Metrolist Wayland failed, retrying with XWayland' >&2
         export METROLIST_WAYLAND_FALLBACK="${METROLIST_USE_WAYLAND-}"
         export METROLIST_USE_WAYLAND=0 GDK_BACKEND=x11
+        export GDK_GL="${GDK_GL:-disable}"
         unset METROLIST_WAYLAND_SUPERVISOR_PID METROLIST_WAYLAND_ATTEMPT_FILE
         rm -f -- "$attempt_file"
         trap - EXIT TERM INT HUP

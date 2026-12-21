@@ -117,6 +117,9 @@ class DesktopTokenProvider internal constructor(
     private var pageBoundFallbackActivated = false
 
     @Volatile
+    private var pageBoundRuntimeUsed = false
+
+    @Volatile
     private var pageBoundDisabledNetwork: PlaybackNetworkState? = null
     private val pageBoundDisabled: Boolean
         get() = pageBoundDisabledNetwork === PlaybackNetworkStateStore.current
@@ -124,6 +127,8 @@ class DesktopTokenProvider internal constructor(
     private var pageBoundConsecutiveFailures = 0
     private val fallbackPageBoundRuntime: DesktopPoTokenJavaScriptRuntime?
         get() = pageBoundRuntime?.takeIf { endpoint.managed && !pageBoundDisabled && it.available }
+    private val advertisedPageBoundAvailable: Boolean
+        get() = pageBoundRuntime?.let { endpoint.managed && !pageBoundDisabled && it.potentiallyAvailable } == true
     private val selectedPageBoundRuntime: DesktopPoTokenJavaScriptRuntime?
         get() =
             pageBoundRuntime?.takeIf {
@@ -158,7 +163,7 @@ class DesktopTokenProvider internal constructor(
             TokenProviderCapabilities(
                 providers =
                     endpoint.providerKinds(externalProviderKinds) +
-                        if (activePageBoundRuntime != null) {
+                        if (activePageBoundRuntime != null || advertisedPageBoundAvailable) {
                             setOf(PoTokenProviderKind.WEBPAGE_ATTESTATION)
                         } else {
                             emptySet()
@@ -190,7 +195,7 @@ class DesktopTokenProvider internal constructor(
     ): PoTokenResult? =
         synchronized(tokenCacheLock) {
             val now = nowMs()
-            if (acceptsPageBound && activePageBoundRuntime != null) {
+            if (acceptsPageBound && (activePageBoundRuntime != null || (!acceptsSidecar && pageBoundRuntimeUsed))) {
                 if (cacheVisitorData != visitorData || cacheCookie != cookie) return@synchronized null
                 pageBoundTokens.entries.removeAll { now >= it.value.expiresAtMs }
                 pageBoundTokens[videoId]?.result
@@ -231,19 +236,27 @@ class DesktopTokenProvider internal constructor(
                     activePageBoundRuntime?.takeIf { acceptsPageBound }?.let { runtime ->
                         return@withLock pageBoundToken(runtime, videoId, visitorData, cookie)
                     }
-                    if (!acceptsSidecar) return@withLock null
-                    sidecarIdleJob?.cancel()
-                    sidecarIdleJob = null
+                    if (!acceptsSidecar) {
+                        val onDemandPageBound = fallbackPageBoundRuntime?.takeIf { acceptsPageBound }
+                        return@withLock onDemandPageBound?.let { pageBoundToken(it, videoId, visitorData, cookie) }
+                    }
                     cachedSidecarToken(videoId, visitorData, cookie)?.let {
-                        if (endpoint.managed && process?.isAlive == true) scheduleSidecarRelease(visitorData, cookie)
+                        if (endpoint.managed && process?.isAlive == true && sidecarIdleJob == null) {
+                            scheduleSidecarRelease(visitorData, cookie)
+                        }
                         return@withLock it
                     }
                     if (sidecarFailureCooldown.isCoolingDown(visitorData, cookie)) {
-                        return@withLock fallbackPageBoundRuntime?.takeIf { acceptsPageBound }?.let {
-                            pageBoundFallbackActivated = true
-                            pageBoundToken(it, videoId, visitorData, cookie)
-                        }
+                        return@withLock activatePageBoundFallback(
+                            acceptsPageBound = acceptsPageBound,
+                            videoId = videoId,
+                            visitorData = visitorData,
+                            cookie = cookie,
+                            reason = null,
+                        )
                     }
+                    sidecarIdleJob?.cancel()
+                    sidecarIdleJob = null
                     if (!ensureServerRunning()) {
                         sidecarFailureCooldown.recordFailure(visitorData, cookie)
                         if (pageBoundDisabled) {
@@ -251,12 +264,15 @@ class DesktopTokenProvider internal constructor(
                             YtLogger.w(TAG, "PO token sidecar unavailable, using the page-bound WebView again")
                             return@withLock null
                         }
-                        val fallback = fallbackPageBoundRuntime?.takeIf { acceptsPageBound && preferSidecar && !pageBoundFallbackActivated }
-                        if (fallback == null) return@withLock null
-                        pageBoundFallbackActivated = true
-                        YtLogger.w(TAG, "PO token sidecar unavailable, falling back to the page-bound WebView")
-                        return@withLock pageBoundToken(fallback, videoId, visitorData, cookie)
+                        return@withLock activatePageBoundFallback(
+                            acceptsPageBound = acceptsPageBound,
+                            videoId = videoId,
+                            visitorData = visitorData,
+                            cookie = cookie,
+                            reason = "PO token sidecar unavailable",
+                        )
                     }
+                    var releaseSidecarOnExit = true
                     try {
                         val cachedPlayerToken =
                             sidecarPlayerRequestToken
@@ -273,6 +289,16 @@ class DesktopTokenProvider internal constructor(
                             }
                         if (playerToken.contentBinding != visitorData || streamingToken.contentBinding != videoId) {
                             sidecarFailureCooldown.recordFailure(visitorData, cookie)
+                            activatePageBoundFallback(
+                                acceptsPageBound = acceptsPageBound,
+                                videoId = videoId,
+                                visitorData = visitorData,
+                                cookie = cookie,
+                                reason = "PO token sidecar returned mismatched binding",
+                            )?.let {
+                                releaseSidecarOnExit = false
+                                return@withLock it
+                            }
                             return@withLock null
                         }
                         sidecarFailureCooldown.reset()
@@ -309,7 +335,7 @@ class DesktopTokenProvider internal constructor(
                             }
                         }
                     } finally {
-                        if (endpoint.managed && process?.isAlive == true) {
+                        if (releaseSidecarOnExit && endpoint.managed && process?.isAlive == true) {
                             scheduleSidecarRelease(visitorData, cookie)
                         }
                     }
@@ -318,7 +344,13 @@ class DesktopTokenProvider internal constructor(
                 } catch (e: Exception) {
                     sidecarFailureCooldown.recordFailure(visitorData, cookie)
                     YtLogger.w(TAG, "getPoToken failed target=visitor+video type=${e::class.simpleName}: ${e.message}")
-                    null
+                    activatePageBoundFallback(
+                        acceptsPageBound = acceptsPageBound,
+                        videoId = videoId,
+                        visitorData = visitorData,
+                        cookie = cookie,
+                        reason = "PO token sidecar request failed",
+                    )
                 }
             }
         }
@@ -379,7 +411,7 @@ class DesktopTokenProvider internal constructor(
                 sidecarIdleJob?.cancel()
                 sidecarIdleJob = null
                 synchronized(tokenCacheLock) { pageBoundTokens.clear() }
-                if (pageBoundFallbackActivated || !preferSidecar) {
+                if (pageBoundRuntimeUsed || pageBoundFallbackActivated || !preferSidecar) {
                     pageBoundRuntime?.reset()
                 }
                 shutdown()
@@ -389,7 +421,7 @@ class DesktopTokenProvider internal constructor(
 
     override suspend fun invalidateAttestation() {
         mutex.withLock {
-            val hadPageBound = pageBoundFallbackActivated || !preferSidecar
+            val hadPageBound = pageBoundRuntimeUsed || pageBoundFallbackActivated || !preferSidecar
             pageBoundIdleJob?.cancel()
             pageBoundIdleJob = null
             sidecarIdleJob?.cancel()
@@ -400,6 +432,23 @@ class DesktopTokenProvider internal constructor(
             if (hadPageBound) pageBoundRuntime?.reset()
             stopManagedSidecar()
         }
+    }
+
+    private suspend fun activatePageBoundFallback(
+        acceptsPageBound: Boolean,
+        videoId: String,
+        visitorData: String,
+        cookie: String?,
+        reason: String?,
+    ): PoTokenResult? {
+        if (!acceptsPageBound || !preferSidecar || pageBoundFallbackActivated) return null
+        val fallback = fallbackPageBoundRuntime ?: return null
+        sidecarIdleJob?.cancel()
+        sidecarIdleJob = null
+        stopManagedSidecar()
+        pageBoundFallbackActivated = true
+        if (reason != null) YtLogger.w(TAG, "$reason, falling back to the page-bound WebView")
+        return pageBoundToken(fallback, videoId, visitorData, cookie)
     }
 
     /** Caller must hold mutex; minting failure resets the WebView and returns null. */
@@ -425,6 +474,7 @@ class DesktopTokenProvider internal constructor(
             pageBoundFailureCooldown.reset()
         }
         if (!runtime.available || pageBoundFailureCooldown.isCoolingDown(visitorData, cookie)) return null
+        pageBoundRuntimeUsed = true
         pageBoundIdleJob?.cancel()
         return try {
             try {
@@ -538,52 +588,54 @@ class DesktopTokenProvider internal constructor(
     }
 
     private fun scheduleSidecarRelease(
-        visitorData: String,
+        visitorData: String?,
         cookie: String?,
     ) {
         if (!endpoint.managed) return
         sidecarIdleJob?.cancel()
         sidecarIdleJob =
             maintenanceScope.launch {
-                delay(1_000)
-                val shouldKeepWaiting =
-                    mutex.withLock {
-                        if (sidecarIdleJob !== coroutineContext[Job] || process?.isAlive != true) return@withLock false
-                        val playerToken =
-                            sidecarPlayerRequestToken
-                                ?.takeIf {
-                                    sidecarPlayerVisitorData == visitorData &&
-                                        sidecarPlayerCookie == cookie &&
-                                        nowMs() < sidecarPlayerExpiresAtMs
+                if (visitorData != null) {
+                    delay(1_000)
+                    val shouldKeepWaiting =
+                        mutex.withLock {
+                            if (sidecarIdleJob !== coroutineContext[Job] || process?.isAlive != true) return@withLock false
+                            val playerToken =
+                                sidecarPlayerRequestToken
+                                    ?.takeIf {
+                                        sidecarPlayerVisitorData == visitorData &&
+                                            sidecarPlayerCookie == cookie &&
+                                            nowMs() < sidecarPlayerExpiresAtMs
+                                    }
+                                    ?: return@withLock true
+                            val playerExpiresAtMs = sidecarPlayerExpiresAtMs
+                            for (videoId in upcomingVideoIds().distinct().take(2)) {
+                                if (cachedSidecarToken(videoId, visitorData, cookie) != null) continue
+                                try {
+                                    val streamingToken = withTimeoutOrNull(1_000) { requestToken(videoId) } ?: break
+                                    if (streamingToken.contentBinding != videoId) break
+                                    val entryExpiresAtMs = minOf(nowMs() + TOKEN_CACHE_TTL_MS, playerExpiresAtMs)
+                                    val result =
+                                        PoTokenResult(
+                                            playerRequestToken = playerToken,
+                                            streamingDataToken = streamingToken.poToken,
+                                            visitorData = visitorData,
+                                        )
+                                    synchronized(tokenCacheLock) {
+                                        if (sidecarCacheVisitorData != visitorData || sidecarCacheCookie != cookie) break
+                                        sidecarTokens[videoId] = CachedPageBoundToken(result, entryExpiresAtMs)
+                                        while (sidecarTokens.size > 32) sidecarTokens.remove(sidecarTokens.keys.first())
+                                    }
+                                } catch (error: CancellationException) {
+                                    throw error
+                                } catch (_: Exception) {
+                                    break
                                 }
-                                ?: return@withLock true
-                        val playerExpiresAtMs = sidecarPlayerExpiresAtMs
-                        for (videoId in upcomingVideoIds().distinct().take(2)) {
-                            if (cachedSidecarToken(videoId, visitorData, cookie) != null) continue
-                            try {
-                                val streamingToken = withTimeoutOrNull(1_000) { requestToken(videoId) } ?: break
-                                if (streamingToken.contentBinding != videoId) break
-                                val entryExpiresAtMs = minOf(nowMs() + TOKEN_CACHE_TTL_MS, playerExpiresAtMs)
-                                val result =
-                                    PoTokenResult(
-                                        playerRequestToken = playerToken,
-                                        streamingDataToken = streamingToken.poToken,
-                                        visitorData = visitorData,
-                                    )
-                                synchronized(tokenCacheLock) {
-                                    if (sidecarCacheVisitorData != visitorData || sidecarCacheCookie != cookie) break
-                                    sidecarTokens[videoId] = CachedPageBoundToken(result, entryExpiresAtMs)
-                                    while (sidecarTokens.size > 32) sidecarTokens.remove(sidecarTokens.keys.first())
-                                }
-                            } catch (error: CancellationException) {
-                                throw error
-                            } catch (_: Exception) {
-                                break
                             }
+                            true
                         }
-                        true
-                    }
-                if (!shouldKeepWaiting) return@launch
+                    if (!shouldKeepWaiting) return@launch
+                }
                 delay(SIDECAR_IDLE_STOP_DELAY_MS)
                 mutex.withLock {
                     if (sidecarIdleJob !== coroutineContext[Job]) return@withLock
@@ -647,7 +699,18 @@ class DesktopTokenProvider internal constructor(
             bootstrap ?: bootstrapScope
                 .async {
                     YtLogger.d(TAG, "PO token sidecar not running, attempting start")
-                    (startManagedServer ?: ::startServer)()
+                    val started = (startManagedServer ?: ::startServer)()
+                    if (started && endpoint.managed) {
+                        // Ensure an orphaned sidecar still stops if the requesting coroutine cancels before awaiting.
+                        maintenanceScope.launch {
+                            mutex.withLock {
+                                if (sidecarIdleJob == null && process?.isAlive == true) {
+                                    scheduleSidecarRelease(visitorData = null, cookie = null)
+                                }
+                            }
+                        }
+                    }
+                    started
                 }.also { bootstrap = it }
         return try {
             task.await()
