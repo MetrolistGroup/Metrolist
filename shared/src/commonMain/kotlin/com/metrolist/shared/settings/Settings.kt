@@ -223,6 +223,7 @@ import com.metrolist.shared.constants.ShowMiniPlayerPlaylistButtonKey
 import com.metrolist.shared.constants.ShowMiniPlayerSubscribeButtonKey
 import com.metrolist.shared.constants.ShowOnlySelectedHomeSectionsKey
 import com.metrolist.shared.constants.ShowPlayerCastButtonKey
+import com.metrolist.shared.constants.ShowPlayerCollapseButtonKey
 import com.metrolist.shared.constants.ShowPlayerVideoButtonKey
 import com.metrolist.shared.constants.ShowTaskbarProgressKey
 import com.metrolist.shared.constants.SkipSoundProofArtistsKey
@@ -446,6 +447,7 @@ class Settings(
     var castEnabled by preference(CastEnabledKey, true)
     var castVolumeStep by preference(CastVolumeStepKey, 5)
     var showPlayerCastButton by preference(ShowPlayerCastButtonKey, true)
+    var showPlayerCollapseButton by preference(ShowPlayerCollapseButtonKey, defaultShowPlayerCollapseButton)
     var showPlayerVideoButton by preference(ShowPlayerVideoButtonKey, true)
 
     val isPlayerCastButtonVisible: Boolean

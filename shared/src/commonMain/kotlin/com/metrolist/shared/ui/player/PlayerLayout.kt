@@ -253,6 +253,7 @@ internal fun TabletPlayerContent(
     prepareVideoSurface: Boolean = false,
     onOpenCast: () -> Unit,
     onClose: (() -> Unit)?,
+    showTopCollapseButton: Boolean = Settings.shared.showPlayerCollapseButton,
     castState: CastState,
     showVideoButton: Boolean,
     isVideoModeActive: Boolean,
@@ -349,7 +350,7 @@ internal fun TabletPlayerContent(
                             ) {
                                 val showCastButton =
                                     !isTv && !isListenTogetherGuest && platform.supportsCasting && Settings.shared.isPlayerCastButtonVisible
-                                if (onClose != null) {
+                                if (showTopCollapseButton && (isTv || showCastButton) && onClose != null) {
                                     LandscapePlayerCollapseButton(
                                         isClassic = playerType == PlayerType.CLASSIC,
                                         buttonSize = topButtonSize,
@@ -981,6 +982,7 @@ internal fun LandscapePlayerContent(
     usesCanvasThumbnail: Boolean = false,
     fullscreenSwipeState: FullscreenArtworkSwipeState? = null,
     onClose: (() -> Unit)? = null,
+    showTopCollapseButton: Boolean = true,
     // Overlays compact controls on a fullscreen canvas and on the cover beside fullscreen lyrics.
     overlayControls: Boolean = false,
 ) {
@@ -1359,20 +1361,24 @@ internal fun LandscapePlayerContent(
             }
         }
 
-        onClose?.let { close ->
-            LandscapePlayerCollapseButton(
-                isClassic = isClassic,
-                buttonSize = topButtonSize,
-                onClick = {
-                    hapticManager.perform(HapticEvent.PRESS)
-                    close()
-                },
-                modifier =
-                    Modifier
-                        .align(Alignment.TopStart)
-                        .padding(start = horizontalPadding, top = verticalPadding)
-                        .zIndex(1f),
-            )
+        if (showTopCollapseButton && onClose != null &&
+            (isTv || (!isListenTogetherGuest && platform.supportsCasting && Settings.shared.isPlayerCastButtonVisible))
+        ) {
+            onClose?.let { close ->
+                LandscapePlayerCollapseButton(
+                    isClassic = isClassic,
+                    buttonSize = topButtonSize,
+                    onClick = {
+                        hapticManager.perform(HapticEvent.PRESS)
+                        close()
+                    },
+                    modifier =
+                        Modifier
+                            .align(Alignment.TopStart)
+                            .padding(start = horizontalPadding, top = verticalPadding)
+                            .zIndex(1f),
+                )
+            }
         }
 
         Row(
