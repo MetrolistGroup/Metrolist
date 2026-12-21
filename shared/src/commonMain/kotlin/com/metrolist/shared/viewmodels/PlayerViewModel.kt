@@ -1137,8 +1137,11 @@ class PlayerViewModel(
         playerConnection.skipToPreviousTrack()
     }
 
-    fun playQueueEntry(entryKey: Long) {
-        playerConnection.skipToQueueEntry(entryKey)
+    fun playQueueEntry(
+        entryKey: Long,
+        backward: Boolean = false,
+    ) {
+        playerConnection.skipToQueueEntry(entryKey, backward)
     }
 
     fun seekTo(

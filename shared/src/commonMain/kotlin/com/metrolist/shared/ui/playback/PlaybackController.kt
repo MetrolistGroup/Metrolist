@@ -219,7 +219,10 @@ interface PlaybackController {
         if (playbackReplacementGeneration == expectedGeneration) addToQueue(songs)
     }
 
-    fun playQueueIndex(index: Int) {
+    fun playQueueIndex(
+        index: Int,
+        backward: Boolean,
+    ) {
         val snapshot = state.value
         snapshot.queue.getOrNull(index)?.let { play(it, snapshot.queue) }
     }

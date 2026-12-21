@@ -889,12 +889,12 @@ class PlayerConnection(
         playWhenConnected(generation) { playSongInternal(song, url, startPositionMs, startVideo) }
     }
 
-    private fun localSongChangeStartsPlayback(): Boolean =
+    private fun localSongChangeStartsPlayback(sessionPlaying: Boolean? = null): Boolean =
         _castState.value.isConnected ||
             shouldPlayAfterSongChange(
                 keepPaused = Settings.shared.keepPausedOnSongChange,
-                hasCurrentSong = _currentSong.value != null,
-                playbackRequested = musicService?.player?.wantsPlayback == true,
+                hasCurrentSong = sessionPlaying != null || _currentSong.value != null,
+                playbackRequested = sessionPlaying ?: (musicService?.player?.wantsPlayback == true),
             )
 
     private fun playSongInternal(
@@ -1492,8 +1492,11 @@ class PlayerConnection(
         player.skipToQueueItem(if (toIndex >= 0) toIndex else index, resumePlayback = localSongChangeStartsPlayback())
     }
 
-    override fun skipToQueueEntry(entryKey: Long) {
-        if (deferUntilConnected { skipToQueueEntry(entryKey) }) return
+    override fun skipToQueueEntry(
+        entryKey: Long,
+        backward: Boolean,
+    ) {
+        if (deferUntilConnected { skipToQueueEntry(entryKey, backward) }) return
         if (AndroidListenTogetherManager.isGuestPlaybackLocked) return
         val player = musicService?.player ?: return
         val state = player.queueState.value
@@ -1508,14 +1511,18 @@ class PlayerConnection(
                     index = index,
                     toIndex = targetIndex,
                     promoteSuggestion = updatedSong != null,
+                    preservePlaying = backward && Settings.shared.keepPausedOnSongChange,
+                    startPlaying =
+                        if (backward) localSongChangeStartsPlayback(AndroidDeviceConnect.manager.remote.sessionPlaying) else null,
                 ),
                 expectedQueue = expectedQueue,
+                requireActiveSession = backward,
             )
         ) {
             return
         }
         if (updatedSong != null) player.moveQueueItem(index, targetIndex, updatedSong)
-        player.skipToQueueItem(targetIndex, resumePlayback = localSongChangeStartsPlayback())
+        player.skipToQueueItem(targetIndex, resumePlayback = localSongChangeStartsPlayback(), backward = backward)
     }
 
     fun setPlaybackPitch(pitch: Float) {

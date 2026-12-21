@@ -213,6 +213,16 @@ class DeviceConnectPitchCodecTest {
                 queue = MusicQueueSnapshot(displayedItems = songs, originalItems = songs, currentIndex = 0),
                 ready = true,
             )
+        for (playing in listOf(false, true)) {
+            val swipe = DcPlaybackCommand(DcPlaybackAction.SELECT, index = 0, startPlaying = !playing, preservePlaying = true)
+            val received = DcJson.decodeFromString<DcPlaybackCommand>(DcJson.encodeToString(swipe))
+            val action = if (playing) DcPlaybackAction.PLAY else DcPlaybackAction.PAUSE
+            val before = state.copy(queue = state.queue.copy(currentIndex = 1), playing = !playing)
+            val updated = reduceDcPlayback(before, DcPlaybackCommand(action))!!.playback
+            val previous = reduceDcPlayback(updated, received)!!.playback
+            assertEquals(0, previous.queue.currentIndex)
+            assertEquals(playing, previous.playing)
+        }
         for (action in listOf(DcPlaybackAction.SELECT, DcPlaybackAction.REPLACE_QUEUE)) {
             for (startPlaying in listOf(false, true, null)) {
                 val command = DcPlaybackCommand(action, songs = songs, index = 1, startPlaying = startPlaying)
