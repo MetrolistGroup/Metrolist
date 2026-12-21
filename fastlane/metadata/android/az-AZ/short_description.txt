@@ -1,1 +1,1 @@
-A multi-platform Material Design YouTube Music client
+Android üçün Material 3 YouTube Music müştəri tətbiqi

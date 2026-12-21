@@ -1,1 +1,1 @@
-A multi-platform Material Design YouTube Music client
+Materiál 3 YouTube Music klient pre Android

@@ -1,1 +1,1 @@
-A multi-platform Material Design YouTube Music client
+Multiplatformní Material Design klient YouTube Music
