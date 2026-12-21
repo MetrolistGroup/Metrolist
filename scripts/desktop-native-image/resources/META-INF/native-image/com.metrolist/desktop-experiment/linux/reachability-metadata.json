@@ -159,6 +159,16 @@
       "allDeclaredConstructors": true
     },
     {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.metrolist.shared.settings.LinuxSecretServiceWriter",
+          "interfaces": [
+            "com.metrolist.shared.settings.LinuxSecretServiceWriter$BackendCallback"
+          ]
+        }
+      }
+    },
+    {
       "type": "com.metrolist.desktop.web.GtkTask",
       "jniAccessible": true,
       "allDeclaredFields": true,
