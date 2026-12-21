@@ -1,23 +1,16 @@
-Material 3 põhine YouTube Musicu klient Androidile
-
-Funktsionaalsused:
-
-- Kuula või vaata kõiki lugusid YT Musicust
-- Taasesitus taustal
-- Isiklikud kiirvalikud
-- Muusikakogu haldus
-- Laadi lugusid alla hilisemaks esitamiseks ilma võrguühendust kasutamata
-- Otsi lugusid, albumeid, esitajaid, videoid ja esitusloendeid
-- Laulusõnad kuulamise ajal
-- YouTube Musicu kasutajakonto pruukimise võimalus
-- Lugude, esitajate, albumite ja esitusloendite sünkroonimine sinu kasutajakontoga
-- Vaikuse vahelejätmine
-- Esitusloendite import
-- Heli normaliseerimine
-- Kohenda tempot ja helikõrgust
-- Esitusloendite kohaliku haldamise võimalus
-- Võimalus muuta lugude järjestust esitusloendis või esitusjärjekorras
-- Hele, tume, must ja dünaamiline kujundus
-- Unetaimer
-- Material 3 kujunduskeel
-- ja palju muud.
+- Imekiire ja katkestuseta Youtube Music'u esitus
+- YouTube Music login support, logged-out users can also enjoy the app
+- Material 3 Expressive design
+- Discord Rich Presence, Scrobbling thru Last.fm and Listenbrainz
+- No ads
+- Listen Together with other people online in real-time
+- Casting to Google Cast, F-Cast, SONOS speakers, and over DLNA
+- Importing backups/playlists from 30+ other clients and 6 different services
+- Music recognition thru Shazam
+- Fast custom lyrics provider, lyrics translations and romanization
+- Translations in over 15 languages
+- Video playback support
+- Extensive content filtering options
+- Canvas from Apple Music, Spotify, and YouTube Music
+- Multiple player, thumbnail, miniplayer, and background types to choose from
+- ... and much more!
