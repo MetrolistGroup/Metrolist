@@ -1,22 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Upstream InnerTune strings -->
+<!-- Do not add new features here -->
+<!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
+<!-- "InnerTune" is replaced with "Metrolist" -->
 <!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="bitrate_value">%1$d kbit/s</string>
-    <string name="sample_rate_value">%1$d Hz</string>
-    <string name="import_error_unsupported_playlist_entries">Šajā atskaņošanas sarakstā ir lokāli faili vai tiešas saites, kam Android nevar piekļūt. Importējiet sarakstu ar YouTube saitēm vai izvēlieties lokālos failus datorā.</string>
-    <string name="import_error_local_files_require_local_playlist">Lokālus audiofailus var importēt tikai lokālā atskaņošanas sarakstā.</string>
-    <string name="import_error_file_read_failed">Neizdevās nolasīt atskaņošanas saraksta failu. Izvēlieties to vēlreiz un piešķiriet piekļuvi failam.</string>
-    <string name="startup_error_title">Metrolist palaišanas kļūda</string>
-    <string name="lyrics_show_translations">Rādīt tulkojumus</string>
-    <string name="artist_latest_release">Jaunākais izdevums</string>
-    <string name="top_tracks">Populārākie ieraksti</string>
-    <string name="subscribers">Abonenti</string>
+    <!-- Bottom navigation -->
     <string name="songs">Dziesmas</string>
-    <plurals name="song_count">
-        <item quantity="zero">%1$d dziesmu</item>
-        <item quantity="one">%1$d dziesma</item>
-        <item quantity="other">%1$d dziesmas</item>
-    </plurals>
-    <string name="enable_animated_covers_desc">Rādīt animētus vākus no Spotify un Apple Music, ja tie ir pieejami. Izmanto vairāk krātuves un mobilo datu.</string>
+    <string name="verified_artists">Apstiprināti izpildītāji</string>
+    <!-- Top bar -->
+    <!-- Home -->
+    <!-- History -->
+    <!-- Search -->
+    <!-- Album screen -->
+    <!-- Playlist -->
+    <!-- Button -->
+    <!-- Menu -->
+    <string name="play_next">Atskaņot nākamo</string>
+    <string name="add_to_queue">Pievienot rindai</string>
+    <string name="add_to_playlist">Pievienot atskaņošanas sarakstam</string>
+    <!-- Sort menu -->
+    <!-- Dialog -->
+    <!-- Noun -->
+    <!-- Snackbar -->
+    <!-- Player -->
+    <!-- Player action -->
+    <string name="action_like">Patīk</string>
+    <!-- Queue Title -->
+    <!-- Notification name -->
+    <!-- Settings -->
+    <string name="song_cache_location_custom">Pielāgota mape</string>
+    <string name="song_cache_location_custom_desc">Pielāgota mape, kas atlasīta, izmantojot Storage Access Framework</string>
     <string name="animated_cover_resolution">Animētā vāka kvalitāte</string>
     <string name="animated_cover_resolution_desc">Vienas izšķirtspējas klipi izmanto to sākotnējo izšķirtspēju</string>
     <string name="animated_cover_resolution_low">Zems (360p)</string>
@@ -33,13 +46,166 @@
     <string name="youtube_canvas_quality_desc">Kanvas fonā rādīto YouTube mūzikas videoklipu izšķirtspēja</string>
     <string name="youtube_video_canvas">YouTube video kanva</string>
     <string name="play_music_videos">Atskaņot mūzikas videoklipus</string>
-    <string name="video">Video</string>
     <string name="enable_animated_covers">Iespējot animētus vākus</string>
+    <string name="enable_animated_covers_desc">Rādīt animētus vākus no Spotify un Apple Music, ja tie ir pieejami. Izmanto vairāk krātuves un mobilo datu.</string>
+    <string name="hide_from_library_local">Paslēpt lokāli</string>
+    <!-- Discord Settings -->
+    <!-- Integrations Screen -->
+    <!-- Settings Screen -->
+    <!-- Appearance Settings -->
+    <!-- Player Settings -->
+    <!-- Lyrics Settings -->
+    <!-- Privacy Settings -->
+    <string name="sentry_reporting">Avāriju un veiktspējas pārskati</string>
+    <string name="sentry_reporting_desc">Sūta uz Sentry avārijas, kļūdas, veiktspējas datus un atskaņošanas informāciju, piemēram, dziesmas datus. Pieteikšanās dati tiek noņemti.</string>
+    <!-- Settings: Android Auto -->
+    <!-- Settings: Backup & Restore -->
+    <!-- Settings: Content Filters -->
+    <!-- Settings: Listen Together -->
+    <!-- Verb for the tab that starts a room. listen_together_host names the host role. -->
+    <!-- Settings: Player Style -->
+    <string name="lyrics_timing_unsynced">Nesinhronizēti dziesmu vārdi</string>
+    <string name="lyrics_timing_line_synced">Pa rindām sinhronizēti dziesmu vārdi</string>
+    <string name="lyrics_timing_word_synced">Pa vārdiem sinhronizēti dziesmu vārdi</string>
+    <!-- Settings: Updates -->
+    <!-- Release date and platform-localized relative age; no translatable text. -->
+    <!-- Device Connect (LAN P2P, Spotify Connect-like) -->
+    <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
+    <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
+    <!-- Crash report -->
+    <!-- Side Menu -->
+    <!-- Android UI strings -->
+    <string name="add_to_favorites">Pievienot izlasei</string>
+    <string name="openrouter_auth_instruction">Ielīmējiet autorizācijas kodu, ko OpenRouter parāda pārlūkprogrammā.</string>
+    <string name="openrouter_auth_code">Autorizācijas kods</string>
+    <string name="ai_translation_enable">Tulkot dziesmu vārdus</string>
+    <string name="ai_translation_enable_description">Rādīt dziesmas vārdus jūsu valodā zem oriģinālajiem vārdiem</string>
+    <string name="artist_latest_release">Jaunākais izdevums</string>
+    <string name="error_occurred">Radās kļūda</string>
+    <string name="lyrics_romanization_enable">Dziesmu vārdi ar latīņu burtiem</string>
+    <string name="lyrics_romanization_enable_description">Rādīt ar latīņu burtiem, kā izrunā dziesmu vārdus tādās valodās kā japāņu, korejiešu vai krievu</string>
+    <string name="remove_from_favorites">Noņemt no izlases</string>
+    <string name="start_typing_to_search_music">Sāciet rakstīt, lai meklētu pakalpojumā YouTube Music</string>
+    <string name="subscribers">Abonenti</string>
+    <!-- Shared Compose UI -->
+    <string name="top_period_all_time">Visā laikā</string>
+    <string name="top_period_past_24_hours">Pēdējās 24 stundas</string>
+    <string name="top_period_past_week">Pēdējā nedēļa</string>
+    <string name="top_period_past_month">Pēdējais mēnesis</string>
+    <string name="top_period_past_year">Pēdējais gads</string>
+    <plurals name="song_count">
+        <item quantity="zero">%1$d dziesmu</item>
+        <item quantity="one">%1$d dziesma</item>
+        <item quantity="other">%1$d dziesmas</item>
+    </plurals>
+    <!-- Artist about section -->
+    <!-- Menu descriptions -->
+    <string name="subscribe">Abonēt</string>
+    <!-- Sleep timer -->
+    <!-- Player Settings -->
+    <!-- Romanization Settings -->
+    <string name="lyrics_show_translations">Rādīt tulkojumus</string>
+    <!-- Lyrics Offset Settings -->
+    <!-- Settings home items -->
+    <!-- Updater -->
+    <!-- Casting -->
+    <string name="cast">Atskaņot televizorā un skaļruņos</string>
+    <!-- Lyrics Animation Styles -->
+    <!-- Widget strings -->
+    <!-- Listen Together -->
+    <!-- AI Lyrics Translation -->
+    <!-- Crash Handler -->
+    <!-- Music Recognition -->
+    <!-- Discord Integration Redesign -->
+    <!-- Restore confirmation dialog -->
+    <!-- Upload songs -->
+    <!-- Temporary onboarding design lab -->
+    <string name="onboarding_welcome_description">Pirms pirmās klausīšanās iestatiet privātumu un sistēmas atļaujas.</string>
+    <string name="onboarding_welcome_privacy_description">Pirms pirmās klausīšanās iestatiet privātuma preferences.</string>
+    <string name="onboarding_migration_title">Jūsu v13 bibliotēka ir šeit</string>
+    <string name="onboarding_migration_description">Mēs atradām atsevišķu Metrolist datubāzi. Pārvietojiet atskaņošanas sarakstus, vēsturi, atzīmes Patīk un bibliotēkas datus uz vietas. Ja pārvietošana neizdodas, varat atjaunot sākotnējo datubāzi.</string>
+    <string name="onboarding_migration_complete_title">Jūsu konts ir pārvietots</string>
+    <string name="onboarding_migration_complete_description">Jūsu konts, atskaņošanas saraksti, vēsture, atzīmes Patīk un bibliotēkas dati ir gatavi lietošanai šajā Metrolist versijā.</string>
+    <string name="onboarding_crash_reports_title">Palīdziet uzlabot Metrolist</string>
+    <string name="onboarding_crash_reports_description">Pēc izvēles kopīgojiet diagnostikas datus, izmantojot Sentry, lai palīdzētu mums atrast un novērst problēmas. To jebkurā laikā var mainīt iestatījumos.</string>
+    <string name="onboarding_notifications_title">Atļaut paziņojumus</string>
+    <string name="onboarding_notifications_description">Iespējojiet paziņojumus par atskaņošanu un lejupielādēm.</string>
+    <string name="onboarding_begin_setup">Sākt iestatīšanu</string>
+    <string name="onboarding_migrate_library">Pārvietot manu bibliotēku</string>
+    <string name="onboarding_sentry_opt_in">Sentry pārskatu sūtīšana nav obligāta un tiek ieslēgta tikai tad, ja izvēlaties Jā.</string>
+    <string name="onboarding_sentry_diagnostics">Pārskati palīdz mums diagnosticēt avārijas, lietotnes kļūdas un atskaņošanas kļūmes.</string>
+    <string name="onboarding_sentry_private">Pieteikšanās dati, pilnvaras, sīkdatnes un parakstītie URL netiek iekļauti pārskatos.</string>
+    <string name="onboarding_privacy_policy">Lasīt mūsu privātuma politiku</string>
+    <string name="onboarding_notification_downloads">Lejupielādes norise</string>
+    <string name="onboarding_notification_playback">Uzticama atskaņošana fonā</string>
+    <string name="onboarding_step_of">%1$d. darbība no %2$d</string>
+    <string name="onboarding_finish_title">Viss ir gatavs</string>
+    <string name="onboarding_finish_description">Iestatīšana ir pabeigta. Sāciet klausīties vai vispirms pārvietojiet savu kontu un datus.</string>
+    <string name="onboarding_restore_backup">Atjaunot no dublējuma</string>
+    <string name="onboarding_settings_hint">Lai pielāgotu Metrolist, atveriet iestatījumus izvēlnē augšējā labajā stūrī.</string>
+    <string name="onboarding_no_saved_accounts">Netika atrasts neviens saistīts konts.</string>
+    <string name="onboarding_account_picture">Lietotāja %1$s profila attēls</string>
+    <!-- Discord Rich Presence (Gateway) -->
+    <!-- Last.fm Activity -->
+    <string name="filter_episodes">Sērijas</string>
+    <!-- Shared desktop strings -->
+    <string name="app_language">Lietotnes valoda</string>
+    <!-- Shared settings UI -->
+    <!-- macOS Application Menu Bar strings -->
+    <string name="menu_controls">Vadīklas</string>
+    <!-- Desktop: player / sleep timer -->
+    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: Listen Together settings -->
+    <!-- Desktop: storage settings -->
+    <!-- Desktop: application logs -->
+    <!-- Desktop: backup & restore -->
+    <!-- Desktop: history -->
+    <!-- Desktop: library -->
+    <!-- Desktop: Listen Together -->
+    <!-- Desktop: onboarding -->
+    <string name="onboarding_backup_picker_title">Atjaunot Metrolist dublējumu</string>
+    <string name="onboarding_backup_picker_error">Neizdevās atvērt dublējuma atlasītāju: %1$s</string>
+    <string name="onboarding_backup_restore_failed">Atjaunošana neizdevās: %1$s</string>
+    <!-- Desktop: misc -->
+    <!-- Desktop: ui/components internationalization -->
+    <!-- Product name used for the compact desktop navigation destination. -->
+    <!-- Desktop: keyboard shortcuts sheet -->
+    <!-- Desktop player & lyrics menu -->
+    <string name="remove_from_playlist">Noņemt no atskaņošanas saraksta</string>
+    <string name="unsubscribe">Atcelt abonementu</string>
+    <!-- Desktop media details dialog -->
+    <!-- Desktop queue / context menu descriptions -->
+    <!-- Desktop: misc additions for i18n -->
+    <!-- Desktop: Listen Together settings -->
+    <!-- Desktop: integrations overlay -->
+    <!-- Desktop: history screen -->
+    <!-- Desktop: artist screen -->
+    <string name="top_tracks">Populārākie ieraksti</string>
+    <!-- Desktop: library screen -->
+    <!-- Desktop: local playlist screens -->
+    <!-- Desktop: podcast screen -->
+    <!-- Desktop: overlay scaffold -->
+    <!-- Desktop: tray menu / system (limited: requires @Composable) -->
+    <!-- Desktop: Discord login -->
+    <!-- Desktop: YouTube login -->
+    <!-- Desktop: Listen Together -->
+    <!-- Desktop: Storage settings -->
+    <!-- Shared UI components -->
+    <!-- Playback errors -->
+    <!-- Desktop state / cache / update / sidebar / logs -->
+    <!-- Playlist Imports -->
+    <string name="import_notification_progress_channel_name">Atskaņošanas sarakstu importēšanas norise</string>
+    <string name="startup_error_title">Metrolist palaišanas kļūda</string>
+    <!-- Player control button labels -->
+    <!-- Video stats for nerds labels -->
+    <!-- Album / item type fallbacks -->
+    <string name="bitrate_value">%1$d kbit/s</string>
+    <string name="import_error_unsupported_playlist_entries">Šajā atskaņošanas sarakstā ir lokāli faili vai tiešas saites, kam Android nevar piekļūt. Importējiet sarakstu ar YouTube saitēm vai izvēlieties lokālos failus datorā.</string>
+    <string name="import_error_local_files_require_local_playlist">Lokālus audiofailus var importēt tikai lokālā atskaņošanas sarakstā.</string>
+    <string name="import_error_file_read_failed">Neizdevās nolasīt atskaņošanas saraksta failu. Izvēlieties to vēlreiz un piešķiriet piekļuvi failam.</string>
     <string name="canvas_content_order">Kanvas satura secība</string>
     <string name="canvas_content_order_desc">Izvēlieties, kuru animēto attēlu avotu izmēģināt vispirms</string>
     <string name="canvas_source_youtube_music_video">YouTube mūzikas video</string>
-    <string name="openrouter_auth_instruction">Ielīmējiet autorizācijas kodu, ko OpenRouter parāda pārlūkprogrammā.</string>
-    <string name="openrouter_auth_code">Autorizācijas kods</string>
     <string name="tempo_and_pitch">Temps un skaņas augstums</string>
     <string name="playback_pitch">Skaņas augstums (pustoņi)</string>
     <string name="connected_devices">Pievienotās ierīces</string>
@@ -51,52 +217,24 @@
     <string name="show_player_video_button">Rādīt audio/video pārslēgu</string>
     <string name="onboarding_language_lyrics_description">Izvēlieties lietotnes valodu un dziesmu vārdu rādīšanas veidu.</string>
     <string name="onboarding_playback_description">Izvēlieties, vai atskaņot mūziku televizoros un skaļruņos.</string>
-    <string name="ai_translation_enable">Tulkot dziesmu vārdus</string>
-    <string name="ai_translation_enable_description">Rādīt dziesmas vārdus jūsu valodā zem oriģinālajiem vārdiem</string>
-    <string name="lyrics_romanization_enable">Dziesmu vārdi ar latīņu burtiem</string>
-    <string name="lyrics_romanization_enable_description">Rādīt ar latīņu burtiem, kā izrunā dziesmu vārdus tādās valodās kā japāņu, korejiešu vai krievu</string>
-    <string name="cast">Atskaņot televizorā un skaļruņos</string>
     <string name="play_music_videos_description">Rādīt video dziesmām, kurām tas ir pieejams (patērē vairāk datu)</string>
     <string name="cast_description">Atskaņot mūziku televizorā, Chromecast vai Sonos skaļruņos, kas pievienoti tam pašam Wi-Fi tīklam</string>
-    <string name="app_language">Lietotnes valoda</string>
     <!-- Statistics chart units and legend. -->
     <string name="statistics_chart_listens">Atskaņošanas reizes</string>
     <string name="statistics_chart_less">Mazāk</string>
     <string name="statistics_chart_more">Vairāk</string>
     <string name="statistics_chart_hour">Stunda</string>
-    <string name="hide_from_library_local">Paslēpt lokāli</string>
-    <string name="sentry_reporting">Avāriju un veiktspējas pārskati</string>
-    <string name="sentry_reporting_desc">Sūta uz Sentry avārijas, kļūdas, veiktspējas datus un atskaņošanas informāciju, piemēram, dziesmas datus. Pieteikšanās dati tiek noņemti.</string>
     <string name="collection_sort_most_played">Visvairāk atskaņotās</string>
     <string name="artist_play_all">Atskaņot visu</string>
-    <string name="play_next">Atskaņot nākamo</string>
-    <string name="add_to_queue">Pievienot rindai</string>
-    <string name="remove_from_playlist">Noņemt no atskaņošanas saraksta</string>
-    <string name="subscribed_to_artist">Abonējat %1$s</string>
-    <string name="add_to_playlist">Pievienot atskaņošanas sarakstam</string>
-    <string name="action_like">Patīk</string>
-    <string name="subscribe">Abonēt</string>
-    <string name="unsubscribe">Atcelt abonementu</string>
-    <string name="menu_controls">Vadīklas</string>
-    <string name="add_to_favorites">Pievienot izlasei</string>
-    <string name="remove_from_favorites">Noņemt no izlases</string>
-    <string name="error_occurred">Radās kļūda</string>
+    <!-- Music Recognition screen -->
+    <!-- About screen -->
     <string name="mini_player_subscribe_artist">Abonēt izpildītāju</string>
     <string name="mini_player_unsubscribe_artist">Atcelt izpildītāja abonementu</string>
+    <string name="subscribed_to_artist">Abonējat %1$s</string>
     <string name="animated_artwork_cache">Animēto attēlu kešatmiņa</string>
     <string name="max_animated_artwork_cache_size">Maksimālais animēto attēlu kešatmiņas lielums</string>
     <string name="clear_animated_artwork_cache">Notīrīt animēto attēlu kešatmiņu</string>
     <string name="clear_animated_artwork_cache_dialog">Dzēst visus kešatmiņā saglabātos animētos vākus un Canvas videoklipus? Tie būs jāielādē atkārtoti, kad būs savienojums ar internetu.</string>
-    <string name="file_size_unit_byte">B</string>
-    <string name="file_size_unit_kilobyte">kB</string>
-    <string name="file_size_unit_megabyte">MB</string>
-    <string name="file_size_unit_gigabyte">GB</string>
-    <string name="file_size_unit_terabyte">TB</string>
-    <string name="partial_song_count">≥ %1$s</string>
-    <string name="http_status_code">HTTP %1$d</string>
-    <string name="lyrics_offset_decrease">−%1$d ms</string>
-    <string name="lyrics_offset_increase">+%1$d ms</string>
-    <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">Apstrādātas %1$d no %2$d dziesmām</string>
     <string name="upload_sign_in_required">Pirms dziesmu augšupielādes pierakstieties pakalpojumā YouTube Music.</string>
     <string name="upload_unsupported_type">Neatbalstīts faila tips. Izmantojiet mp3, m4a, wma, flac vai ogg.</string>
@@ -106,11 +244,9 @@
     <string name="upload_already_exists">Šī dziesma jau ir jūsu YouTube Music augšupielādēs.</string>
     <string name="delete_upload">Dzēst augšupielādi</string>
     <string name="delete_upload_question">Vai dzēst šo augšupielādi no YouTube Music?</string>
+    <string name="new_badge">Jauns</string>
     <string name="import_error_playlist_tracks_unavailable">Neizdevās ielādēt atskaņošanas saraksta dziesmas no %1$s. Eksportējiet atskaņošanas sarakstu un ielīmējiet dziesmu sarakstu.</string>
     <string name="import_error_album_tracks_unavailable">Neizdevās ielādēt albuma dziesmas no %1$s. Eksportējiet albumu un ielīmējiet dziesmu sarakstu.</string>
-    <string name="verified_artists">Apstiprināti izpildītāji</string>
-    <string name="onboarding_welcome_privacy_description">Pirms pirmās klausīšanās iestatiet privātuma preferences.</string>
-    <string name="import_notification_progress_channel_name">Atskaņošanas sarakstu importēšanas norise</string>
     <string name="cast_discovery_failed">Neizdevās meklēt Cast ierīces. Aizveriet un vēlreiz atveriet ierīču atlasītāju, lai mēģinātu vēlreiz.</string>
     <string name="listen_together_pending_approvals">Gaida apstiprinājumu</string>
     <string name="onboarding_library_migrated_title">Jūsu bibliotēka ir pārnesta.</string>
@@ -153,9 +289,6 @@
     <string name="video_stats_resolution_optimal_value">%1$s (optimālā: %2$s)</string>
     <string name="video_stats_fps_value">%1$s / %2$s nomināli</string>
     <string name="video_stats_dropped_frames_value">Izlaisti %1$d / %2$d (%3$s%)</string>
-    <string name="video_stats_av_sync_value">%1$s ms (PTS: %2$s | Audio: %3$s)</string>
-    <string name="video_stats_latency_value">%1$s ms</string>
-    <string name="video_stats_media_stream_value">%1$s / %2$s MB (%3$s%)</string>
     <string name="video_stats_position_volume_value">%1$s | Skaļums: %2$s</string>
     <string name="download_folder_unavailable">Neizdevās izmantot šo mapi. Izvēlieties mapi ar rakstīšanas piekļuvi, kurai sistēma vai izolētā vide ļauj piekļūt lietotnei Metrolist.</string>
     <string name="window_maximize">Maksimizēt</string>
@@ -212,51 +345,13 @@
     <string name="backup_too_large">Dublējums pārsniedz atbalstīto lielumu vai ierakstu skaita ierobežojumu.</string>
     <string name="backup_invalid_data">Neizdevās nolasīt vai pārbaudīt dublējumu. Tas var būt bojāts vai saturēt neatbalstītus datus.</string>
     <string name="search_history_removal_failed">Neizdevās notīrīt konta meklēšanas vēsturi. Mēģiniet vēlreiz, kad ir savienojums ar internetu.</string>
-    <string name="top_period_all_time">Visā laikā</string>
-    <string name="top_period_past_24_hours">Pēdējās 24 stundas</string>
-    <string name="top_period_past_week">Pēdējā nedēļa</string>
-    <string name="top_period_past_month">Pēdējais mēnesis</string>
-    <string name="top_period_past_year">Pēdējais gads</string>
-    <string name="onboarding_welcome_description">Pirms pirmās klausīšanās iestatiet privātumu un sistēmas atļaujas.</string>
-    <string name="onboarding_migration_title">Jūsu v13 bibliotēka ir šeit</string>
-    <string name="onboarding_migration_description">Mēs atradām atsevišķu Metrolist datubāzi. Pārvietojiet atskaņošanas sarakstus, vēsturi, atzīmes Patīk un bibliotēkas datus uz vietas. Ja pārvietošana neizdodas, varat atjaunot sākotnējo datubāzi.</string>
-    <string name="onboarding_migration_complete_title">Jūsu konts ir pārvietots</string>
-    <string name="onboarding_migration_complete_description">Jūsu konts, atskaņošanas saraksti, vēsture, atzīmes Patīk un bibliotēkas dati ir gatavi lietošanai šajā Metrolist versijā.</string>
-    <string name="onboarding_crash_reports_title">Palīdziet uzlabot Metrolist</string>
-    <string name="onboarding_crash_reports_description">Pēc izvēles kopīgojiet diagnostikas datus, izmantojot Sentry, lai palīdzētu mums atrast un novērst problēmas. To jebkurā laikā var mainīt iestatījumos.</string>
-    <string name="onboarding_notifications_title">Atļaut paziņojumus</string>
-    <string name="onboarding_notifications_description">Iespējojiet paziņojumus par atskaņošanu un lejupielādēm.</string>
-    <string name="onboarding_begin_setup">Sākt iestatīšanu</string>
-    <string name="onboarding_migrate_library">Pārvietot manu bibliotēku</string>
-    <string name="onboarding_sentry_opt_in">Sentry pārskatu sūtīšana nav obligāta un tiek ieslēgta tikai tad, ja izvēlaties Jā.</string>
-    <string name="onboarding_sentry_diagnostics">Pārskati palīdz mums diagnosticēt avārijas, lietotnes kļūdas un atskaņošanas kļūmes.</string>
-    <string name="onboarding_sentry_private">Pieteikšanās dati, pilnvaras, sīkdatnes un parakstītie URL netiek iekļauti pārskatos.</string>
-    <string name="onboarding_privacy_policy">Lasīt mūsu privātuma politiku</string>
-    <string name="onboarding_notification_downloads">Lejupielādes norise</string>
-    <string name="onboarding_notification_playback">Uzticama atskaņošana fonā</string>
-    <string name="onboarding_step_of">%1$d. darbība no %2$d</string>
-    <string name="onboarding_finish_title">Viss ir gatavs</string>
-    <string name="onboarding_finish_description">Iestatīšana ir pabeigta. Sāciet klausīties vai vispirms pārvietojiet savu kontu un datus.</string>
-    <string name="onboarding_restore_backup">Atjaunot no dublējuma</string>
-    <string name="onboarding_settings_hint">Lai pielāgotu Metrolist, atveriet iestatījumus izvēlnē augšējā labajā stūrī.</string>
-    <string name="onboarding_no_saved_accounts">Netika atrasts neviens saistīts konts.</string>
-    <string name="onboarding_account_picture">Lietotāja %1$s profila attēls</string>
-    <string name="onboarding_backup_picker_title">Atjaunot Metrolist dublējumu</string>
-    <string name="onboarding_backup_picker_error">Neizdevās atvērt dublējuma atlasītāju: %1$s</string>
-    <string name="onboarding_backup_restore_failed">Atjaunošana neizdevās: %1$s</string>
-    <string name="new_badge">Jauns</string>
-    <string name="start_typing_to_search_music">Sāciet rakstīt, lai meklētu pakalpojumā YouTube Music</string>
-    <string name="filter_episodes">Sērijas</string>
-    <string name="metroeq_q_value">Q: %1$s</string>
-    <string name="metroeq_frequency_value">%1$s Hz</string>
     <string name="sponsorblock_podcasts">SponsorBlock (raidieraksti)</string>
     <string name="sponsorblock_podcasts_description">Izlaist sponsorus, pašreklāmu un aicinājumus iesaistīties tikai raidierakstu epizodēs. (https://sponsor.ajay.app)</string>
     <string name="sponsorblock_skipped">Reklāmas segments izlaists</string>
     <string name="episode_played">Atskaņots</string>
     <string name="lastfm_service_error">Pieteikšanās Last.fm nav pieejama. Lūdzu, mēģiniet vēlāk vēlreiz.</string>
-    <string name="lyrics_timing_unsynced">Nesinhronizēti dziesmu vārdi</string>
-    <string name="lyrics_timing_line_synced">Pa rindām sinhronizēti dziesmu vārdi</string>
-    <string name="lyrics_timing_word_synced">Pa vārdiem sinhronizēti dziesmu vārdi</string>
-    <string name="song_cache_location_custom">Pielāgota mape</string>
-    <string name="song_cache_location_custom_desc">Pielāgota mape, kas atlasīta, izmantojot Storage Access Framework</string>
+    <!-- Settings page contents and explanations for controls. -->
+    <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
+    <!-- Support diagnostics stay in English so reports are readable across locales. -->
+    <!-- Remote API (HTTP endpoints for scripts, with an optional MCP adapter for AI assistants) -->
 </resources>
