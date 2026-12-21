@@ -744,7 +744,7 @@
     <string name="discord_status_not_initialized">No inicializado</string>
     <!-- Translators: Label for authorized in the Discord integration. -->
     <string name="discord_status_authorized">Autorizado</string>
-    <string name="discord_activity_sharing_hint">Si otros no pueden ver tu música, marca "Compartir mi actividad" en la configuración de Discord de esta cuenta.</string>
+    <string name="discord_activity_sharing_hint">Si otros no pueden ver tu música, marca \"Compartir mi actividad\" en la configuración de Discord de esta cuenta.</string>
     <!-- Translators: Error message about denied in the Discord integration. -->
     <string name="discord_error_denied">Autorización denegada por Discord.</string>
     <!-- Translators: Error message about connection in the Discord integration. -->
@@ -1252,23 +1252,23 @@
     <!-- Translators: Option or section label for driving playlists in the Android Auto settings. -->
     <string name="android_auto_driving_playlists">Listas de reproducción para conducir</string>
     <!-- Translators: Title of the setting that controls what happens when a song is selected in Android Auto search results. -->
-    <string name="android_auto_song_playback_mode">Search song playback</string>
+    <string name="android_auto_song_playback_mode">Reproducción de canciones desde la búsqueda</string>
     <!-- Translators: Description text beneath the song playback mode option in the Android Auto settings. -->
     <string name="android_auto_song_playback_mode_desc">Select what plays when clicking a song from the search results</string>
     <!-- Translators: Option label for playing a queue of search results in the Android Auto settings. -->
-    <string name="android_auto_play_queue">Search results queue</string>
+    <string name="android_auto_play_queue">Cola de resultados de búsqueda</string>
     <!-- Translators: Option label for playing only the selected song in the Android Auto settings. -->
-    <string name="android_auto_play_single_song">Selected song only</string>
+    <string name="android_auto_play_single_song">Solo la canción seleccionada</string>
     <!-- Translators: Option label for playing a radio mix starting from the selected song in the Android Auto settings. -->
-    <string name="android_auto_play_radio">Selected song radio mix</string>
+    <string name="android_auto_play_radio">Mix de radio basada en la canción seleccionada</string>
     <!-- Translators: Switch title in the Android Auto settings for the car screens built from Android Auto templates. -->
-    <string name="android_auto_templates">Driver-focused car screens</string>
+    <string name="android_auto_templates">Pantallas adaptadas a conducir</string>
     <!-- Translators: Description of the Android Auto templates switch. -->
     <string name="android_auto_templates_desc">Show home sections and a full playback screen in Android Auto. Turn off to use the standard media browser. Reconnect your phone to apply.</string>
     <!-- Translators: Title of the Android Auto setting for voice queries that match both a song title and an artist name. -->
     <string name="android_auto_voice_search_name_conflict">Voice search name conflicts</string>
     <!-- Translators: Description text beneath the voice search name conflict option in the Android Auto settings. -->
-    <string name="android_auto_voice_search_name_conflict_desc">Choose whether a name that matches both a song and an artist starts the song or the artist's songs.</string>
+    <string name="android_auto_voice_search_name_conflict_desc">Choose whether a name that matches both a song and an artist starts the song or the artist\'s songs.</string>
     <!-- Translators: Option label for preferring the song title when a voice query matches both a song and an artist. -->
     <string name="android_auto_voice_search_prefer_song">Preferir canción</string>
     <!-- Translators: Option label for preferring the artist when a voice query matches both a song and an artist. -->
@@ -1280,7 +1280,7 @@
     <!-- Translators: Option or section label for prompt continue playback in the settings. -->
     <string name="prompt_continue_playback">Preguntar antes de reanudar</string>
     <!-- Translators: Setting title for what the app does on launch if music was playing when it was closed. -->
-    <string name="resume_on_open_title">If music was playing when closed</string>
+    <string name="resume_on_open_title">Si se estaba reproduciendo música al cerrar la aplicación</string>
     <!-- Translators: Setting option: do nothing on launch. -->
     <string name="resume_on_open_nothing">Hacer nada</string>
     <!-- Translators: Setting option: resume playback automatically when the app opens. -->
@@ -1379,7 +1379,7 @@
     <!-- Translators: Progress or status message for restore busy in the Backup & Restore. -->
     <string name="backup_restore_busy">Trabajando…</string>
     <string name="automatic_backup">Copia de seguridad automática</string>
-    <string name="automatic_backup_description">Save a local backup automatically and keep the 10 most recent copies.</string>
+    <string name="automatic_backup_description">Guardar una copia de seguridad local automáticamente y conservar las 10 más recientes.</string>
     <string name="automatic_backup_frequency">Frecuencia de copia de seguridad</string>
     <string name="automatic_backup_daily">Diaria</string>
     <string name="automatic_backup_weekly">Semanal</string>
@@ -1387,12 +1387,12 @@
     <string name="automatic_backup_location">Las copias de seguridad quedan en este dispositivo. Los sistemas operativos móviles pueden retrasarlas. En el ordenador, las copias de seguridad se realizan mientras Metrolist está abierto.</string>
     <string name="automatic_backup_restore">Restaurar una copia de seguridad</string>
     <string name="automatic_backup_restore_empty">No hay copias de seguridad automáticas disponible.</string>
-    <string name="automatic_backup_restore_desc">Choose a saved automatic backup to restore.</string>
+    <string name="automatic_backup_restore_desc">Elige una copia de seguridad automática guardada para restaurar.</string>
     <!-- Translators: Title of the Backup & Restore option that imports a backup made by a different YouTube Music app. -->
     <string name="foreign_import_title">Importar desde otra aplicación</string>
     <!-- Translators: Supporting text beneath the import-from-another-app option in the Backup & Restore. App names are product names. -->
     <string name="foreign_import_desc">Importa me gusta, listas de reproducción e historial de escucha desde una copia de seguridad de InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic o Prism. La aplicación conserva tu biblioteca actual.</string>
-    <string name="legacy_recovery_export_title">Export old library</string>
+    <string name="legacy_recovery_export_title">Exportar biblioteca antigua</string>
     <string name="legacy_recovery_export_desc">Save the library that could not be migrated from version 13 as a backup file. Restore that file to try the migration again.</string>
     <string name="legacy_recovery_export_success">Old library exported</string>
     <string name="legacy_recovery_export_failed">No se pudo exportar la biblioteca antigua</string>
@@ -1529,7 +1529,7 @@
     <!-- Translators: Heading of the teal.fm connect dialog. -->
     <string name="teal_connect_title">Connect teal.fm</string>
     <!-- Translators: Label for the account handle field in the teal.fm connect dialog, such as alice.bsky.social. -->
-    <string name="teal_handle">Handle</string>
+    <string name="teal_handle">Usuario</string>
     <!-- Translators: Label for the app password field and the link to the page that creates one. -->
     <string name="teal_app_password">App password</string>
     <!-- Translators: Notice in the teal.fm connect dialog. -->
@@ -2960,7 +2960,7 @@
     <!-- Translators: Warning beneath the sensitive-data message in advanced YouTube sign-in. -->
     <string name="token_login_sensitive_warning_generic">NO compartas el token.</string>
     <!-- Translators: The labels are the signed-in token menu item, Show token, Save changes and Sign in. -->
-    <string name="token_login_guide">1. On a device where you are signed in, open the Metrolist account menu and select "%1$s". Turn on "%2$s" and copy the entire token.\n2. On this device, turn on "%2$s", replace all the text with your token and select "%3$s".\n\nIf verification fails, check your connection and make sure you copied the whole token. If you are still signed out, choose "%4$s" in the account menu.\n\nAnyone with your token can access your account.</string>
+    <string name="token_login_guide">1. On a device where you are signed in, open the Metrolist account menu and select \"%1$s\". Turn on \"%2$s\" and copy the entire token.\n2. On this device, turn on \"%2$s\", replace all the text with your token and select \"%3$s\".\n\nIf verification fails, check your connection and make sure you copied the whole token. If you are still signed out, choose \"%4$s\" in the account menu.\n\nAnyone with your token can access your account.</string>
     <!-- Translators: Error message about missing auth cookie in the advanced YouTube sign-in. -->
     <string name="token_login_error_missing_auth_cookie">Incluye una cookie SAPISID, __Secure-1PAPISID o __Secure-3PAPISID que no esté vacía.</string>
     <!-- Translators: Heading for picker in the account menu. -->
@@ -3096,7 +3096,7 @@
     <string name="cast_background_expired">Background casting ended. Reconnect and keep Metrolist open.</string>
     <string name="cast_listen_together_active">Leave Listen Together before casting.</string>
     <string name="cast_device_description_url">Device description URL</string>
-    <string name="cast_device_description_url_hint">Use the renderer's HTTP device description URL with its private IPv4 address. Hostnames are not supported.</string>
+    <string name="cast_device_description_url_hint">Use the renderer\'s HTTP device description URL with its private IPv4 address. Hostnames are not supported.</string>
     <!-- Translators: Message explaining permission required in the casting. -->
     <string name="cast_permission_required">Se requiere acceso a la red local para encontrar dispositivos de transmisión.</string>
     <!-- Translators: Imperative action label for no media in the casting. -->
@@ -5402,7 +5402,7 @@
     <string name="keep_paused_on_song_change">Mantener en pausa al cambiar de canción</string>
     <string name="keep_paused_on_song_change_description">Mantener en pausa al saltar o seleccionar otra canción en este dispositivo</string>
     <string name="play_alongside_other_apps">Reproduce junto con otras apps</string>
-    <string name="play_alongside_other_apps_description">Keep music playing when other apps play audio or use the microphone. Metrolist won't request audio focus except in cars, which need it to play sound.</string>
+    <string name="play_alongside_other_apps_description">Keep music playing when other apps play audio or use the microphone. Metrolist won\'t request audio focus except in cars, which need it to play sound.</string>
     <string name="error_audio_output_unavailable">La salida de audio no está disponible. Comprueba la configuración de audio del sistema y vuelve a intentar reproducir.</string>
     <string name="playlist_removed_from_youtube">Esta lista de reproducción ya no está disponible en YouTube Music y se eliminó de tu biblioteca. Las canciones descargadas siguen disponibles.</string>
     <string name="mini_player_cookie_artwork">Ilustración con forma de galleta</string>
@@ -5575,7 +5575,7 @@
     <!-- Translators: Sticker label for the Listening Age chapter in Wrapped. -->
     <string name="wrapped_listening_age_eyebrow">Your listening age</string>
     <!-- Translators: Headline showing the user's calculated listening age in Wrapped. -->
-    <string name="wrapped_listening_age_headline">You listen like you're %1$d</string>
+    <string name="wrapped_listening_age_headline">You listen like you\'re %1$d</string>
     <!-- Translators: Subtitle explaining the average release year and dominant decade in Wrapped. -->
     <string name="wrapped_listening_age_detail">Your streams average %1$d, with %2$ds energy leading the way.</string>
     <string name="wrapped_artist_mix">Your artist mix</string>
