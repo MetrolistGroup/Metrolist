@@ -1,32 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Upstream InnerTune strings -->
+<!-- Do not add new features here -->
+<!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
+<!-- "InnerTune" is replaced with "Metrolist" -->
 <!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Bottom navigation -->
     <string name="home">Hjem</string>
     <string name="offline_mode">Offline-tilstand</string>
     <string name="songs">Sange</string>
     <string name="artists">Kunstnere</string>
+    <string name="verified_artists">Verificerede kunstnere</string>
     <string name="albums">Album</string>
     <string name="playlists">Afspilningslister</string>
-    <string name="bitrate_value">%1$d kbit/s</string>
-    <string name="sample_rate_value">%1$d Hz</string>
-    <string name="import_error_unsupported_playlist_entries">Denne playliste indeholder lokale filer eller direkte links, som Android ikke kan få adgang til. Importér en playliste med YouTube-links, eller vælg de lokale filer på computeren.</string>
-    <string name="import_error_local_files_require_local_playlist">Lokale lydfiler kan kun importeres til en lokal playliste.</string>
-    <string name="import_error_file_read_failed">Playlistens fil kunne ikke læses. Vælg den igen, og giv adgang til filen.</string>
-    <string name="startup_error_title">Fejl ved start af Metrolist</string>
-    <string name="lyrics_show_translations">Vis oversættelser</string>
-    <string name="artist_latest_release">Seneste udgivelse</string>
-    <string name="top_tracks">Mest populære numre</string>
-    <string name="subscribers">Abonnenter</string>
-    <plurals name="song_count">
-        <item quantity="one">%1$d sang</item>
-        <item quantity="other">%1$d sange</item>
-    </plurals>
-    <string name="enable_animated_covers_desc">Vis animerede covers fra Spotify og Apple Music, når de er tilgængelige. Bruger mere lagerplads og mobildata.</string>
+    <!-- Top bar -->
+    <!-- Home -->
+    <!-- History -->
+    <!-- Search -->
+    <!-- Album screen -->
+    <!-- Playlist -->
+    <!-- Button -->
+    <!-- Menu -->
+    <string name="play_next">Afspil som næste</string>
+    <string name="add_to_queue">Føj til kø</string>
+    <string name="add_to_playlist">Føj til afspilningsliste</string>
+    <!-- Sort menu -->
+    <!-- Dialog -->
+    <!-- Noun -->
+    <!-- Snackbar -->
+    <!-- Player -->
+    <!-- Player action -->
+    <string name="action_like">Synes godt om</string>
+    <!-- Queue Title -->
+    <!-- Notification name -->
+    <!-- Settings -->
+    <string name="song_cache_location_custom">Brugerdefineret mappe</string>
+    <string name="song_cache_location_custom_desc">Brugerdefineret mappe valgt via Storage Access Framework</string>
     <string name="animated_cover_resolution">Animeret coverkvalitet</string>
     <string name="animated_cover_resolution_desc">Klip med enkelt opløsning bruger deres originale opløsning</string>
     <string name="animated_cover_resolution_low">Lav (360p)</string>
-    <string name="animated_cover_resolution_medium">Medium (720p)</string>
     <string name="animated_cover_resolution_high">Høj (1080p)</string>
-    <string name="animated_cover_resolution_original">Original</string>
     <string name="apple_music_artist_images_title">Kunstnerbilleder fra Apple Music</string>
     <string name="apple_music_artist_images_description">Brug højopløselige Apple Music-profilbilleder på kunstnersider</string>
     <string name="apple_music_artist_videos_title">Kunstnerprofilvideoer fra Apple Music</string>
@@ -37,13 +49,165 @@
     <string name="youtube_canvas_quality_desc">Opløsning for YouTube-musikvideoer vist som lærredsbaggrunde</string>
     <string name="youtube_video_canvas">YouTube-videolærred</string>
     <string name="play_music_videos">Afspil musikvideoer</string>
-    <string name="video">Video</string>
     <string name="enable_animated_covers">Aktiver animerede covers</string>
+    <string name="enable_animated_covers_desc">Vis animerede covers fra Spotify og Apple Music, når de er tilgængelige. Bruger mere lagerplads og mobildata.</string>
+    <string name="hide_from_library_local">Skjul lokalt</string>
+    <!-- Discord Settings -->
+    <!-- Integrations Screen -->
+    <!-- Settings Screen -->
+    <!-- Appearance Settings -->
+    <!-- Player Settings -->
+    <!-- Lyrics Settings -->
+    <!-- Privacy Settings -->
+    <string name="sentry_reporting">Nedbruds- og ydelsesrapporter</string>
+    <string name="sentry_reporting_desc">Sender nedbrud, fejl, ydelsesdata og afspilningsdetaljer som nummeroplysninger til Sentry. Fjerner loginoplysninger.</string>
+    <!-- Settings: Android Auto -->
+    <!-- Settings: Backup & Restore -->
+    <!-- Settings: Content Filters -->
+    <!-- Settings: Listen Together -->
+    <!-- Verb for the tab that starts a room. listen_together_host names the host role. -->
+    <!-- Settings: Player Style -->
+    <string name="lyrics_timing_unsynced">Usynkroniserede sangtekster</string>
+    <string name="lyrics_timing_line_synced">Linjesynkroniserede sangtekster</string>
+    <string name="lyrics_timing_word_synced">Ordsynkroniserede sangtekster</string>
+    <!-- Settings: Updates -->
+    <!-- Release date and platform-localized relative age; no translatable text. -->
+    <!-- Device Connect (LAN P2P, Spotify Connect-like) -->
+    <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
+    <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
+    <!-- Crash report -->
+    <!-- Side Menu -->
+    <!-- Android UI strings -->
+    <string name="add_to_favorites">Føj til favoritter</string>
+    <string name="openrouter_auth_instruction">Indsæt godkendelseskoden, som OpenRouter viser i din browser.</string>
+    <string name="openrouter_auth_code">Godkendelseskode</string>
+    <string name="ai_translation_enable">Oversæt sangtekster</string>
+    <string name="ai_translation_enable_description">Vis sangtekster på dit sprog under de oprindelige ord</string>
+    <string name="artist_latest_release">Seneste udgivelse</string>
+    <string name="error_occurred">Der opstod en fejl</string>
+    <string name="lyrics_romanization_enable">Sangtekster med latinske bogstaver</string>
+    <string name="lyrics_romanization_enable_description">Vis med latinske bogstaver, hvordan sangtekster på sprog som japansk, koreansk eller russisk udtales</string>
+    <string name="remove_from_favorites">Fjern fra favoritter</string>
+    <string name="start_typing_to_search_music">Begynd at skrive for at søge på YouTube Music</string>
+    <string name="subscribers">Abonnenter</string>
+    <!-- Shared Compose UI -->
+    <string name="top_period_all_time">Hele perioden</string>
+    <string name="top_period_past_24_hours">Seneste 24 timer</string>
+    <string name="top_period_past_week">Seneste uge</string>
+    <string name="top_period_past_month">Seneste måned</string>
+    <string name="top_period_past_year">Seneste år</string>
+    <plurals name="song_count">
+        <item quantity="one">%1$d sang</item>
+        <item quantity="other">%1$d sange</item>
+    </plurals>
+    <!-- Artist about section -->
+    <!-- Menu descriptions -->
+    <string name="subscribe">Abonner</string>
+    <!-- Sleep timer -->
+    <!-- Player Settings -->
+    <!-- Romanization Settings -->
+    <string name="lyrics_show_translations">Vis oversættelser</string>
+    <!-- Lyrics Offset Settings -->
+    <!-- Settings home items -->
+    <!-- Updater -->
+    <!-- Casting -->
+    <string name="cast">Afspil på tv og højttalere</string>
+    <!-- Lyrics Animation Styles -->
+    <!-- Widget strings -->
+    <!-- Listen Together -->
+    <!-- AI Lyrics Translation -->
+    <!-- Crash Handler -->
+    <!-- Music Recognition -->
+    <!-- Discord Integration Redesign -->
+    <!-- Restore confirmation dialog -->
+    <!-- Upload songs -->
+    <!-- Temporary onboarding design lab -->
+    <string name="onboarding_welcome_description">Indstil privatliv og systemtilladelser, før du lytter første gang.</string>
+    <string name="onboarding_welcome_privacy_description">Indstil dine privatlivspræferencer, før du lytter første gang.</string>
+    <string name="onboarding_migration_title">Dit v13-bibliotek er her</string>
+    <string name="onboarding_migration_description">Vi fandt en selvstændig Metrolist-database. Overfør afspilningslister, historik, sange, du synes om, og biblioteksdata på stedet. Du kan gendanne den oprindelige database, hvis overførslen mislykkes.</string>
+    <string name="onboarding_migration_complete_title">Din konto er overført</string>
+    <string name="onboarding_migration_complete_description">Din konto, dine afspilningslister, din historik, dine sange, du synes om, og dine biblioteksdata er klar i denne version af Metrolist.</string>
+    <string name="onboarding_crash_reports_title">Hjælp med at forbedre Metrolist</string>
+    <string name="onboarding_crash_reports_description">Del valgfrie diagnosticeringsdata via Sentry for at hjælpe os med at finde og løse problemer. Du kan til enhver tid ændre dette i Indstillinger.</string>
+    <string name="onboarding_notifications_title">Tillad notifikationer</string>
+    <string name="onboarding_notifications_description">Aktivér notifikationer om afspilning og downloads.</string>
+    <string name="onboarding_begin_setup">Start opsætningen</string>
+    <string name="onboarding_migrate_library">Overfør mit bibliotek</string>
+    <string name="onboarding_sentry_opt_in">Rapportering via Sentry er valgfri og aktiveres kun, når du vælger Ja.</string>
+    <string name="onboarding_sentry_diagnostics">Rapporterne hjælper os med at diagnosticere nedbrud, appfejl og afspilningsfejl.</string>
+    <string name="onboarding_sentry_private">Loginoplysninger, tokens, cookies og signerede URL-adresser udelades fra rapporterne.</string>
+    <string name="onboarding_privacy_policy">Læs vores privatlivspolitik</string>
+    <string name="onboarding_notification_downloads">Downloadstatus</string>
+    <string name="onboarding_notification_playback">Pålidelig afspilning i baggrunden</string>
+    <string name="onboarding_step_of">Trin %1$d af %2$d</string>
+    <string name="onboarding_finish_title">Alt er klar</string>
+    <string name="onboarding_finish_description">Opsætningen er færdig. Begynd at lytte, eller overfør først din konto og dine data.</string>
+    <string name="onboarding_restore_backup">Gendan fra sikkerhedskopi</string>
+    <string name="onboarding_settings_hint">Åbn Indstillinger fra menuen øverst til højre for at tilpasse Metrolist.</string>
+    <string name="onboarding_no_saved_accounts">Der blev ikke fundet nogen tilknyttede konti.</string>
+    <string name="onboarding_account_picture">Profilbillede for %1$s</string>
+    <!-- Discord Rich Presence (Gateway) -->
+    <!-- Last.fm Activity -->
+    <string name="filter_episodes">Episoder</string>
+    <!-- Shared desktop strings -->
+    <string name="app_language">Appens sprog</string>
+    <!-- Shared settings UI -->
+    <!-- macOS Application Menu Bar strings -->
+    <string name="menu_controls">Betjening</string>
+    <!-- Desktop: player / sleep timer -->
+    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: Listen Together settings -->
+    <!-- Desktop: storage settings -->
+    <!-- Desktop: application logs -->
+    <!-- Desktop: backup & restore -->
+    <!-- Desktop: history -->
+    <!-- Desktop: library -->
+    <!-- Desktop: Listen Together -->
+    <!-- Desktop: onboarding -->
+    <string name="onboarding_backup_picker_title">Gendan Metrolist-sikkerhedskopi</string>
+    <string name="onboarding_backup_picker_error">Kunne ikke åbne vælgeren til sikkerhedskopier: %1$s</string>
+    <string name="onboarding_backup_restore_failed">Gendannelse mislykkedes: %1$s</string>
+    <!-- Desktop: misc -->
+    <!-- Desktop: ui/components internationalization -->
+    <!-- Product name used for the compact desktop navigation destination. -->
+    <!-- Desktop: keyboard shortcuts sheet -->
+    <!-- Desktop player & lyrics menu -->
+    <string name="remove_from_playlist">Fjern fra afspilningsliste</string>
+    <string name="unsubscribe">Afmeld abonnement</string>
+    <!-- Desktop media details dialog -->
+    <!-- Desktop queue / context menu descriptions -->
+    <!-- Desktop: misc additions for i18n -->
+    <!-- Desktop: Listen Together settings -->
+    <!-- Desktop: integrations overlay -->
+    <!-- Desktop: history screen -->
+    <!-- Desktop: artist screen -->
+    <string name="top_tracks">Mest populære numre</string>
+    <!-- Desktop: library screen -->
+    <!-- Desktop: local playlist screens -->
+    <!-- Desktop: podcast screen -->
+    <!-- Desktop: overlay scaffold -->
+    <!-- Desktop: tray menu / system (limited: requires @Composable) -->
+    <!-- Desktop: Discord login -->
+    <!-- Desktop: YouTube login -->
+    <!-- Desktop: Listen Together -->
+    <!-- Desktop: Storage settings -->
+    <!-- Shared UI components -->
+    <!-- Playback errors -->
+    <!-- Desktop state / cache / update / sidebar / logs -->
+    <!-- Playlist Imports -->
+    <string name="import_notification_progress_channel_name">Status for import af afspilningslister</string>
+    <string name="startup_error_title">Fejl ved start af Metrolist</string>
+    <!-- Player control button labels -->
+    <!-- Video stats for nerds labels -->
+    <!-- Album / item type fallbacks -->
+    <string name="bitrate_value">%1$d kbit/s</string>
+    <string name="import_error_unsupported_playlist_entries">Denne playliste indeholder lokale filer eller direkte links, som Android ikke kan få adgang til. Importér en playliste med YouTube-links, eller vælg de lokale filer på computeren.</string>
+    <string name="import_error_local_files_require_local_playlist">Lokale lydfiler kan kun importeres til en lokal playliste.</string>
+    <string name="import_error_file_read_failed">Playlistens fil kunne ikke læses. Vælg den igen, og giv adgang til filen.</string>
     <string name="canvas_content_order">Rækkefølge af lærredsindhold</string>
     <string name="canvas_content_order_desc">Vælg, hvilken kilde til animerede billeder der prøves først.</string>
     <string name="canvas_source_youtube_music_video">YouTube-musikvideo</string>
-    <string name="openrouter_auth_instruction">Indsæt godkendelseskoden, som OpenRouter viser i din browser.</string>
-    <string name="openrouter_auth_code">Godkendelseskode</string>
     <string name="tempo_and_pitch">Tempo og tonehøjde</string>
     <string name="playback_pitch">Tonehøjde (halvtoner)</string>
     <string name="connected_devices">Tilsluttede enheder</string>
@@ -55,52 +219,24 @@
     <string name="show_player_video_button">Vis lyd-/videovælger</string>
     <string name="onboarding_language_lyrics_description">Vælg appens sprog, og hvordan sangtekster vises.</string>
     <string name="onboarding_playback_description">Vælg, om du vil afspille musik på tv og højttalere.</string>
-    <string name="ai_translation_enable">Oversæt sangtekster</string>
-    <string name="ai_translation_enable_description">Vis sangtekster på dit sprog under de oprindelige ord</string>
-    <string name="lyrics_romanization_enable">Sangtekster med latinske bogstaver</string>
-    <string name="lyrics_romanization_enable_description">Vis med latinske bogstaver, hvordan sangtekster på sprog som japansk, koreansk eller russisk udtales</string>
-    <string name="cast">Afspil på tv og højttalere</string>
     <string name="play_music_videos_description">Vis videoen til sange, der har en (bruger mere data)</string>
     <string name="cast_description">Afspil musik på dit tv, Chromecast eller Sonos-højttalere på samme Wi-Fi</string>
-    <string name="app_language">Appens sprog</string>
     <!-- Statistics chart units and legend. -->
     <string name="statistics_chart_listens">Afspilninger</string>
     <string name="statistics_chart_less">Færre</string>
     <string name="statistics_chart_more">Flere</string>
     <string name="statistics_chart_hour">Time</string>
-    <string name="hide_from_library_local">Skjul lokalt</string>
-    <string name="sentry_reporting">Nedbruds- og ydelsesrapporter</string>
-    <string name="sentry_reporting_desc">Sender nedbrud, fejl, ydelsesdata og afspilningsdetaljer som nummeroplysninger til Sentry. Fjerner loginoplysninger.</string>
     <string name="collection_sort_most_played">Mest afspillede</string>
     <string name="artist_play_all">Afspil alle</string>
-    <string name="play_next">Afspil som næste</string>
-    <string name="add_to_queue">Føj til kø</string>
-    <string name="remove_from_playlist">Fjern fra afspilningsliste</string>
-    <string name="subscribed_to_artist">Abonnerer på %1$s</string>
-    <string name="add_to_playlist">Føj til afspilningsliste</string>
-    <string name="action_like">Synes godt om</string>
-    <string name="subscribe">Abonner</string>
-    <string name="unsubscribe">Afmeld abonnement</string>
-    <string name="menu_controls">Betjening</string>
-    <string name="add_to_favorites">Føj til favoritter</string>
-    <string name="remove_from_favorites">Fjern fra favoritter</string>
-    <string name="error_occurred">Der opstod en fejl</string>
+    <!-- Music Recognition screen -->
+    <!-- About screen -->
     <string name="mini_player_subscribe_artist">Abonner på kunstneren</string>
     <string name="mini_player_unsubscribe_artist">Afmeld abonnement på kunstneren</string>
+    <string name="subscribed_to_artist">Abonnerer på %1$s</string>
     <string name="animated_artwork_cache">Cache til animerede billeder</string>
     <string name="max_animated_artwork_cache_size">Maksimal cachestørrelse til animerede billeder</string>
     <string name="clear_animated_artwork_cache">Ryd cache til animerede billeder</string>
     <string name="clear_animated_artwork_cache_dialog">Slet alle cachelagrede animerede omslag og Canvas-videoer? De skal indlæses igen, når du er online.</string>
-    <string name="file_size_unit_byte">B</string>
-    <string name="file_size_unit_kilobyte">kB</string>
-    <string name="file_size_unit_megabyte">MB</string>
-    <string name="file_size_unit_gigabyte">GB</string>
-    <string name="file_size_unit_terabyte">TB</string>
-    <string name="partial_song_count">≥ %1$s</string>
-    <string name="http_status_code">HTTP %1$d</string>
-    <string name="lyrics_offset_decrease">−%1$d ms</string>
-    <string name="lyrics_offset_increase">+%1$d ms</string>
-    <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">Behandlet %1$d af %2$d sange</string>
     <string name="upload_sign_in_required">Log ind på YouTube Music, før du uploader sange.</string>
     <string name="upload_unsupported_type">Filtypen understøttes ikke. Brug mp3, m4a, wma, flac eller ogg.</string>
@@ -110,11 +246,9 @@
     <string name="upload_already_exists">Denne sang er allerede blandt dine uploads i YouTube Music.</string>
     <string name="delete_upload">Slet upload</string>
     <string name="delete_upload_question">Vil du slette denne upload fra YouTube Music?</string>
+    <string name="new_badge">Ny</string>
     <string name="import_error_playlist_tracks_unavailable">Kunne ikke indlæse playlistens numre fra %1$s. Eksportér playlisten, og indsæt listen over numre.</string>
     <string name="import_error_album_tracks_unavailable">Kunne ikke indlæse albummets numre fra %1$s. Eksportér albummet, og indsæt listen over numre.</string>
-    <string name="verified_artists">Verificerede kunstnere</string>
-    <string name="onboarding_welcome_privacy_description">Indstil dine privatlivspræferencer, før du lytter første gang.</string>
-    <string name="import_notification_progress_channel_name">Status for import af afspilningslister</string>
     <string name="cast_discovery_failed">Kunne ikke søge efter Cast-enheder. Luk og åbn enhedsvælgeren igen for at prøve igen.</string>
     <string name="listen_together_pending_approvals">Afventer godkendelse</string>
     <string name="onboarding_library_migrated_title">Dit bibliotek er overført.</string>
@@ -153,13 +287,9 @@
     <string name="webkit_install_command">Installér det med:\n%1$s</string>
     <string name="webkit_appimage_hint">AppImage-versioner bruger også systemets WebKitGTK-biblioteker til login.</string>
     <string name="search_history_keyboard_hint">Brug ↑/↓ til at vælge, Enter til at søge eller Delete til at fjerne.</string>
-    <string name="video_stats_codec_bitrate_value">%1$s (%2$d kbps)</string>
-    <string name="video_stats_resolution_optimal_value">%1$s (Optimal: %2$s)</string>
     <string name="video_stats_fps_value">%1$s / %2$s nominelt</string>
     <string name="video_stats_dropped_frames_value">%1$d / %2$d sprunget over (%3$s%)</string>
     <string name="video_stats_av_sync_value">%1$s ms (PTS: %2$s | Lyd: %3$s)</string>
-    <string name="video_stats_latency_value">%1$s ms</string>
-    <string name="video_stats_media_stream_value">%1$s / %2$s MB (%3$s%)</string>
     <string name="video_stats_position_volume_value">%1$s | Lydstyrke: %2$s</string>
     <string name="download_folder_unavailable">Kunne ikke bruge denne mappe. Vælg en skrivbar mappe, som dit system eller din sandkasse giver Metrolist adgang til.</string>
     <string name="window_maximize">Maksimér</string>
@@ -215,54 +345,11 @@
     <string name="backup_too_large">Sikkerhedskopien overskrider en understøttet grænse for størrelse eller antal poster.</string>
     <string name="backup_invalid_data">Sikkerhedskopien kunne ikke læses eller valideres. Den kan være beskadiget eller indeholde data, der ikke understøttes.</string>
     <string name="search_history_removal_failed">Kunne ikke rydde kontoens søgehistorik. Prøv igen, når du har forbindelse.</string>
-    <string name="top_period_all_time">Hele perioden</string>
-    <string name="top_period_past_24_hours">Seneste 24 timer</string>
-    <string name="top_period_past_week">Seneste uge</string>
-    <string name="top_period_past_month">Seneste måned</string>
-    <string name="top_period_past_year">Seneste år</string>
-    <string name="onboarding_welcome_description">Indstil privatliv og systemtilladelser, før du lytter første gang.</string>
-    <string name="onboarding_migration_title">Dit v13-bibliotek er her</string>
-    <string name="onboarding_migration_description">Vi fandt en selvstændig Metrolist-database. Overfør afspilningslister, historik, sange, du synes om, og biblioteksdata på stedet. Du kan gendanne den oprindelige database, hvis overførslen mislykkes.</string>
-    <string name="onboarding_migration_complete_title">Din konto er overført</string>
-    <string name="onboarding_migration_complete_description">Din konto, dine afspilningslister, din historik, dine sange, du synes om, og dine biblioteksdata er klar i denne version af Metrolist.</string>
-    <string name="onboarding_crash_reports_title">Hjælp med at forbedre Metrolist</string>
-    <string name="onboarding_crash_reports_description">Del valgfrie diagnosticeringsdata via Sentry for at hjælpe os med at finde og løse problemer. Du kan til enhver tid ændre dette i Indstillinger.</string>
-    <string name="onboarding_notifications_title">Tillad notifikationer</string>
-    <string name="onboarding_notifications_description">Aktivér notifikationer om afspilning og downloads.</string>
-    <string name="onboarding_begin_setup">Start opsætningen</string>
-    <string name="onboarding_migrate_library">Overfør mit bibliotek</string>
-    <string name="onboarding_sentry_opt_in">Rapportering via Sentry er valgfri og aktiveres kun, når du vælger Ja.</string>
-    <string name="onboarding_sentry_diagnostics">Rapporterne hjælper os med at diagnosticere nedbrud, appfejl og afspilningsfejl.</string>
-    <string name="onboarding_sentry_private">Loginoplysninger, tokens, cookies og signerede URL-adresser udelades fra rapporterne.</string>
-    <string name="onboarding_privacy_policy">Læs vores privatlivspolitik</string>
-    <string name="onboarding_notification_downloads">Downloadstatus</string>
-    <string name="onboarding_notification_playback">Pålidelig afspilning i baggrunden</string>
-    <string name="onboarding_step_of">Trin %1$d af %2$d</string>
-    <string name="onboarding_finish_title">Alt er klar</string>
-    <string name="onboarding_finish_description">Opsætningen er færdig. Begynd at lytte, eller overfør først din konto og dine data.</string>
-    <string name="onboarding_restore_backup">Gendan fra sikkerhedskopi</string>
-    <string name="onboarding_settings_hint">Åbn Indstillinger fra menuen øverst til højre for at tilpasse Metrolist.</string>
-    <string name="onboarding_no_saved_accounts">Der blev ikke fundet nogen tilknyttede konti.</string>
-    <string name="onboarding_account_picture">Profilbillede for %1$s</string>
-    <string name="onboarding_backup_picker_title">Gendan Metrolist-sikkerhedskopi</string>
-    <string name="onboarding_backup_picker_error">Kunne ikke åbne vælgeren til sikkerhedskopier: %1$s</string>
-    <string name="onboarding_backup_restore_failed">Gendannelse mislykkedes: %1$s</string>
-    <string name="new_badge">Ny</string>
-    <string name="start_typing_to_search_music">Begynd at skrive for at søge på YouTube Music</string>
-    <string name="filter_episodes">Episoder</string>
-    <string name="metroeq_q_value">Q: %1$s</string>
-    <string name="metroeq_frequency_value">%1$s Hz</string>
-    <string name="sponsorblock_podcasts">SponsorBlock (podcasts)</string>
     <string name="sponsorblock_podcasts_description">Spring sponsorer, selvpromovering og opfordringer til interaktion over kun i podcastafsnit. (https://sponsor.ajay.app)</string>
     <string name="sponsorblock_skipped">Promoverende segment sprunget over</string>
     <string name="episode_played">Afspillet</string>
     <string name="lastfm_service_error">Login på Last.fm er ikke tilgængeligt. Prøv igen senere.</string>
-    <string name="lyrics_timing_unsynced">Usynkroniserede sangtekster</string>
-    <string name="lyrics_timing_line_synced">Linjesynkroniserede sangtekster</string>
-    <string name="lyrics_timing_word_synced">Ordsynkroniserede sangtekster</string>
-    <string name="song_cache_location_custom">Brugerdefineret mappe</string>
-    <string name="song_cache_location_custom_desc">Brugerdefineret mappe valgt via Storage Access Framework</string>
-
+    <!-- Settings page contents and explanations for controls. -->
     <string name="settings_appearance_overview">Tema, skrifttyper og afspillerens udseende</string>
     <string name="settings_android_auto_overview">Playlister i bilen og mål for hurtig tilføjelse</string>
     <string name="settings_about_overview">Bidragydere, fællesskabslinks og licenser</string>
@@ -328,4 +415,7 @@
     <string name="settings_resume_prompt_summary">Spørg, før den gemte kø genoptages, når appen starter</string>
     <string name="settings_player_layout_summary">Skift placeringen af omslag og afspilningsknapper</string>
     <string name="settings_filter_q_summary">Q styrer bredden eller resonansen for det valgte filter</string>
+    <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
+    <!-- Support diagnostics stay in English so reports are readable across locales. -->
+    <!-- Remote API (HTTP endpoints for scripts, with an optional MCP adapter for AI assistants) -->
 </resources>
