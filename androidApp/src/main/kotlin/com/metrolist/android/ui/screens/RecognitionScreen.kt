@@ -355,7 +355,11 @@ fun RecognitionScreen(
         )
     }
 
+    // Saved with the navigation entry, so restoring the screen after process death does not open the microphone again.
+    var autoStartConsumed by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) {
+        if (autoStartConsumed) return@LaunchedEffect
+        autoStartConsumed = true
         if (!isTv && canCapture && status is RecognitionStatus.Ready) startRecognition()
     }
 
