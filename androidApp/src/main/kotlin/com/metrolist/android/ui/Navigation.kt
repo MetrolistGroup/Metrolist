@@ -214,8 +214,6 @@ fun MetrolistNavigationScaffold(
                 navigationRailContainerColor = Color.Transparent,
             ),
         containerColor = Color.Transparent,
-        isSidebarExpanded = false,
-        isSidebarExpandable = false,
         navigationItemVerticalArrangement = Arrangement.Center,
         itemModifier = { screen ->
             val index = screens.indexOf(screen)
