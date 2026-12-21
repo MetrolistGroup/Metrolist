@@ -1361,7 +1361,9 @@ internal fun LandscapePlayerContent(
             }
         }
 
-        if (showTopCollapseButton && !isTv && !isListenTogetherGuest && platform.supportsCasting && Settings.shared.isPlayerCastButtonVisible) {
+        if (showTopCollapseButton && !isTv && !isListenTogetherGuest &&
+            platform.supportsCasting && Settings.shared.isPlayerCastButtonVisible
+        ) {
             onClose?.let { close ->
                 LandscapePlayerCollapseButton(
                     isClassic = isClassic,
