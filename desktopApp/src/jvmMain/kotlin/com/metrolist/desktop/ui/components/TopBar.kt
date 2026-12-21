@@ -76,6 +76,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -748,62 +749,65 @@ private fun TitleBarLayout(
     val captionInsets = LocalCaptionBarInsets.current
     val trafficLightInset =
         if (OsUtil.isMac && !Settings.shared.enableSystemWindowFrame && !UiState.isNativeFullscreen) 78.dp else 0.dp
-    Layout(
-        contents =
-            listOf(
-                {
-                    Row(
-                        modifier = Modifier.fillMaxHeight(),
-                        horizontalArrangement = Arrangement.spacedBy(startSpacing),
-                        verticalAlignment = Alignment.CenterVertically,
-                        content = start,
-                    )
-                },
-                { Box(Modifier.fillMaxHeight(), contentAlignment = Alignment.Center) { center() } },
-                {
-                    Row(
-                        modifier = Modifier.fillMaxHeight(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        content = end,
-                    )
-                },
-            ),
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .height(DesktopTitleBarHeight)
-                .background(background),
-    ) { (startMeasurables, centerMeasurables, endMeasurables), constraints ->
-        val width = constraints.maxWidth
-        val height = constraints.maxHeight
-        val edgePadding = 8.dp.roundToPx()
-        val leftInset = trafficLightInset.roundToPx() + edgePadding
-        val rightInset = captionInsets.getRight(this, layoutDirection) + edgePadding
-        val usableWidth = (width - leftInset - rightInset).coerceAtLeast(0)
-        // Same budget as the old 1:2:1 weights: half the usable width for the center, a quarter per side.
-        val centerPlaceable =
-            centerMeasurables.first().measure(
-                Constraints(maxWidth = usableWidth / 2, minHeight = height, maxHeight = height),
-            )
-        val sideConstraints =
-            Constraints(maxWidth = (usableWidth - centerPlaceable.width) / 2, minHeight = height, maxHeight = height)
-        val startPlaceable = startMeasurables.first().measure(sideConstraints)
-        val endPlaceable = endMeasurables.first().measure(sideConstraints)
-        // Window insets are physical, so place in physical coordinates and swap the groups for RTL.
-        val isRtl = layoutDirection == LayoutDirection.Rtl
-        val leftPlaceable = if (isRtl) endPlaceable else startPlaceable
-        val rightPlaceable = if (isRtl) startPlaceable else endPlaceable
-        val leftEdge = leftInset + leftPlaceable.width
-        val rightEdge = width - rightInset - rightPlaceable.width
-        val centerX =
-            ((width - centerPlaceable.width) / 2)
-                .coerceAtMost(rightEdge - centerPlaceable.width)
-                .coerceAtLeast(leftEdge)
+    // The title bar draws its own background, so provide the content color a Material surface would.
+    CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+        Layout(
+            contents =
+                listOf(
+                    {
+                        Row(
+                            modifier = Modifier.fillMaxHeight(),
+                            horizontalArrangement = Arrangement.spacedBy(startSpacing),
+                            verticalAlignment = Alignment.CenterVertically,
+                            content = start,
+                        )
+                    },
+                    { Box(Modifier.fillMaxHeight(), contentAlignment = Alignment.Center) { center() } },
+                    {
+                        Row(
+                            modifier = Modifier.fillMaxHeight(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            content = end,
+                        )
+                    },
+                ),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(DesktopTitleBarHeight)
+                    .background(background),
+        ) { (startMeasurables, centerMeasurables, endMeasurables), constraints ->
+            val width = constraints.maxWidth
+            val height = constraints.maxHeight
+            val edgePadding = 8.dp.roundToPx()
+            val leftInset = trafficLightInset.roundToPx() + edgePadding
+            val rightInset = captionInsets.getRight(this, layoutDirection) + edgePadding
+            val usableWidth = (width - leftInset - rightInset).coerceAtLeast(0)
+            // Same budget as the old 1:2:1 weights: half the usable width for the center, a quarter per side.
+            val centerPlaceable =
+                centerMeasurables.first().measure(
+                    Constraints(maxWidth = usableWidth / 2, minHeight = height, maxHeight = height),
+                )
+            val sideConstraints =
+                Constraints(maxWidth = (usableWidth - centerPlaceable.width) / 2, minHeight = height, maxHeight = height)
+            val startPlaceable = startMeasurables.first().measure(sideConstraints)
+            val endPlaceable = endMeasurables.first().measure(sideConstraints)
+            // Window insets are physical, so place in physical coordinates and swap the groups for RTL.
+            val isRtl = layoutDirection == LayoutDirection.Rtl
+            val leftPlaceable = if (isRtl) endPlaceable else startPlaceable
+            val rightPlaceable = if (isRtl) startPlaceable else endPlaceable
+            val leftEdge = leftInset + leftPlaceable.width
+            val rightEdge = width - rightInset - rightPlaceable.width
+            val centerX =
+                ((width - centerPlaceable.width) / 2)
+                    .coerceAtMost(rightEdge - centerPlaceable.width)
+                    .coerceAtLeast(leftEdge)
 
-        layout(width, height) {
-            leftPlaceable.place(leftInset, 0)
-            rightPlaceable.place(rightEdge, 0)
-            centerPlaceable.place(centerX, 0)
+            layout(width, height) {
+                leftPlaceable.place(leftInset, 0)
+                rightPlaceable.place(rightEdge, 0)
+                centerPlaceable.place(centerX, 0)
+            }
         }
     }
 }

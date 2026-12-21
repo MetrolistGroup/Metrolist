@@ -3420,6 +3420,7 @@ fun PlayerScreen(
                         Text(
                             text = stringResource(Res.string.playback_reconnecting),
                             style = MaterialTheme.typography.labelLarge,
+                            color = textBackgroundColor,
                             modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(8.dp),
                         )
                     }

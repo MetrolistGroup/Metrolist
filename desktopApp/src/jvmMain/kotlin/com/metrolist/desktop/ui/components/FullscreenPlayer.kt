@@ -432,6 +432,7 @@ fun FullscreenPlayerView(
             Text(
                 stringResource(Res.string.playback_reconnecting),
                 style = MaterialTheme.typography.labelLarge,
+                color = iconTint.copy(alpha = 1f),
                 modifier = Modifier.align(Alignment.TopCenter).padding(8.dp),
             )
         }
