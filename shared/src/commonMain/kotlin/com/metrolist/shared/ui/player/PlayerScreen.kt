@@ -1285,9 +1285,7 @@ fun PlayerScreen(
         currentSong?.id,
         shouldLoadLyrics,
         shouldFetchLyrics,
-        Settings.shared.lyricsProviderOrder,
-        Settings.shared.lyricsEnabledProviders,
-        Settings.shared.lyricsYoutubeCaptionsEnabled,
+        Settings.shared.lyricsFetchProviders,
         Settings.shared.preferWordSyncedLyrics,
     ) {
         if (shouldLoadLyrics && currentSong != null) {

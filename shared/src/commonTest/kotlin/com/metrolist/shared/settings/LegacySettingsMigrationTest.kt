@@ -197,12 +197,26 @@ class LegacySettingsMigrationTest {
                 LyricsProvider.PAXSENIX,
                 LyricsProvider.LRCRED,
                 LyricsProvider.LIMUSIC,
+                LyricsProvider.YOUTUBESUBTITLE,
+                LyricsProvider.YOUTUBE,
+                LyricsProvider.SIMPMUSIC,
             )
         val order = LyricsProvider.parseUserOrderFromStoredCsv(settings.lyricsProviderOrder)
         assertEquals(expected, order)
         assertEquals(
             setOf(LyricsProvider.LRCLIB, LyricsProvider.KUGOU),
             LyricsProvider.parseEnabledFromStoredCsv(settings.lyricsEnabledProviders),
+        )
+        // Stored lists predate the YouTube and SimpMusic switches and must not turn those sources off.
+        assertEquals(
+            listOf(
+                LyricsProvider.KUGOU,
+                LyricsProvider.LRCLIB,
+                LyricsProvider.YOUTUBESUBTITLE,
+                LyricsProvider.YOUTUBE,
+                LyricsProvider.SIMPMUSIC,
+            ),
+            settings.lyricsFetchProviders,
         )
         assertFalse(backing.hasKey("enableLyricsPlus"))
         settings.lyricsProviderOrder = order.joinToString(",") { it.name }

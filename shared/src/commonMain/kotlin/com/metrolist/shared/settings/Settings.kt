@@ -161,7 +161,9 @@ import com.metrolist.shared.constants.LyricsPlusLighterKey
 import com.metrolist.shared.constants.LyricsProgressiveBlurKey
 import com.metrolist.shared.constants.LyricsShareImageStyleKey
 import com.metrolist.shared.constants.LyricsShowOriginalLyricsKey
+import com.metrolist.shared.constants.LyricsSimpMusicEnabledKey
 import com.metrolist.shared.constants.LyricsYoutubeCaptionsEnabledKey
+import com.metrolist.shared.constants.LyricsYoutubeMusicEnabledKey
 import com.metrolist.shared.constants.MatugenThemeKey
 import com.metrolist.shared.constants.MetroEasterEggUnlockedKey
 import com.metrolist.shared.constants.MinimumSongDurationSecondsKey
@@ -595,6 +597,51 @@ class Settings(
     var lyricsProviderOrder by preference(LyricsProvider.userConfigurable.joinToString(",") { it.name })
     var lyricsEnabledProviders by preference("")
     var lyricsYoutubeCaptionsEnabled by preference(LyricsYoutubeCaptionsEnabledKey, true)
+    var lyricsYoutubeMusicEnabled by preference(LyricsYoutubeMusicEnabledKey, true)
+    var lyricsSimpMusicEnabled by preference(LyricsSimpMusicEnabledKey, true)
+    val orderedLyricsProviders: List<LyricsProvider> by derivedStateOf {
+        LyricsProvider.parseUserOrderFromStoredCsv(lyricsProviderOrder)
+    }
+    val enabledLyricsProviders: Set<LyricsProvider> by derivedStateOf {
+        buildSet {
+            addAll(LyricsProvider.parseEnabledFromStoredCsv(lyricsEnabledProviders))
+            if (lyricsYoutubeCaptionsEnabled) add(LyricsProvider.YOUTUBESUBTITLE)
+            if (lyricsYoutubeMusicEnabled) add(LyricsProvider.YOUTUBE)
+            if (lyricsSimpMusicEnabled) add(LyricsProvider.SIMPMUSIC)
+        }
+    }
+
+    // The enabled sources in the user's order, as every automatic lookup must search them.
+    val lyricsFetchProviders: List<LyricsProvider> by derivedStateOf {
+        orderedLyricsProviders.filter { it in enabledLyricsProviders }
+    }
+
+    fun setLyricsProviderEnabled(
+        provider: LyricsProvider,
+        enabled: Boolean,
+    ) {
+        when (provider) {
+            LyricsProvider.YOUTUBESUBTITLE -> {
+                lyricsYoutubeCaptionsEnabled = enabled
+            }
+
+            LyricsProvider.YOUTUBE -> {
+                lyricsYoutubeMusicEnabled = enabled
+            }
+
+            LyricsProvider.SIMPMUSIC -> {
+                lyricsSimpMusicEnabled = enabled
+            }
+
+            else -> {
+                val stored = LyricsProvider.parseEnabledFromStoredCsv(lyricsEnabledProviders)
+                val updated = if (enabled) stored + provider else stored - provider
+                lyricsEnabledProviders =
+                    if (updated.isEmpty()) "NONE" else orderedLyricsProviders.filter { it in updated }.joinToString(",") { it.name }
+            }
+        }
+    }
+
     var preferWordSyncedLyrics by preference(PreferWordSyncedLyricsKey, true)
     var canvasContentOrder by preference(CanvasContentOrderKey, "YOUTUBE_MUSIC_VIDEO,SPOTIFY_CANVAS,APPLE_MUSIC")
     var canvasEnabledSources by preference(CanvasEnabledSourcesKey, "")

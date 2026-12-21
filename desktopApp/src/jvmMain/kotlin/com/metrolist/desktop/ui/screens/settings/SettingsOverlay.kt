@@ -406,9 +406,7 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
                             LaunchedEffect(
                                 song?.id,
                                 PlayerState.isPlaying,
-                                Settings.shared.lyricsProviderOrder,
-                                Settings.shared.lyricsEnabledProviders,
-                                Settings.shared.lyricsYoutubeCaptionsEnabled,
+                                Settings.shared.lyricsFetchProviders,
                                 Settings.shared.preferWordSyncedLyrics,
                             ) {
                                 if (PlayerState.isPlaying) song?.let { LyricsState.fetchLyrics(it) }
