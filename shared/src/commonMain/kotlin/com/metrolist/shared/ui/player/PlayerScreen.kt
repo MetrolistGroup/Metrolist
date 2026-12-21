@@ -2062,7 +2062,7 @@ fun PlayerScreen(
                                     usesFullscreenThumbnail = showFullscreenThumbnailBackground,
                                     usesCanvasThumbnail = usesCanvasThumbnail,
                                     fullscreenSwipeState = activeFullscreenSwipeState,
-                                    onClose = onTopCollapse?.takeIf { useTwoPanesOnLargePortrait && screenWidth <= maxHeight },
+                                    onClose = onTopCollapse,
                                     showTopCollapseButton = showTopCollapseButton,
                                     overlayControls = landscapeOverlayControls,
                                 )
