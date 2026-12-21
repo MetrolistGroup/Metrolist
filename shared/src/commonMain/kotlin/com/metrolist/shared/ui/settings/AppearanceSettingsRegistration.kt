@@ -308,7 +308,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                         id = "editSidebar",
                         title = stringResource(Res.string.edit_sidebar),
                         description = stringResource(Res.string.edit_sidebar_summary),
-                        enabled = !settings.forceBottomNavBar,
+                        enabled = host.editSidebarEnabled,
                         onClick = onEditSidebar,
                     )
                 }
