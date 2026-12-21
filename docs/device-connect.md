@@ -58,6 +58,8 @@ REMOVE may carry `advanceCurrentToSuccessor`, `successorIndex` and `expectedTrac
 
 SELECT, REPLACE_QUEUE and manual NEXT/PREVIOUS accept `startPlaying` to honor Keep Paused. Without it, selecting a new track still starts playback; natural advancement omits the field and starts playback. Retaining the ready current track also retains its playing state. Older targets may ignore manual skip intent. ADD and PLAY_NEXT carry `preventDuplicates`, which the target applies to its current queue. An omitted or false value allows duplicates. Older targets ignore the new optional field and may still insert duplicates; no playback version change is required.
 
+With Keep Paused enabled, a backward artwork swipe sends SELECT with `preservePlaying`. The target keeps the playing state after processing earlier commands, even if the controller has yet to receive their updates. Older targets use the controller's `startPlaying` estimate.
+
 When an Android user taps a suggestion, SELECT carries `promoteSuggestion` and the destination index. The target marks only that occurrence as manually added, even if playback has advanced since the tap. Ordinary selections leave the source unchanged. Older targets ignore the flag.
 
 PREVIOUS wraps from the first to the last occurrence in Repeat All below the restart threshold. Restarting the current occurrence preserves its playback intent.

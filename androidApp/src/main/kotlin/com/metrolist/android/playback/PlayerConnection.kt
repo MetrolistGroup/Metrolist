@@ -1511,6 +1511,7 @@ class PlayerConnection(
                     index = index,
                     toIndex = targetIndex,
                     promoteSuggestion = updatedSong != null,
+                    preservePlaying = backward && Settings.shared.keepPausedOnSongChange,
                     startPlaying =
                         if (backward) localSongChangeStartsPlayback(AndroidDeviceConnect.manager.remote.sessionPlaying) else null,
                 ),

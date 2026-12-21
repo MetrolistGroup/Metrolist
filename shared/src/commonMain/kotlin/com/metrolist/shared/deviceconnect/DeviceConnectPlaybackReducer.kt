@@ -199,7 +199,11 @@ internal fun reduceDcPlayback(
             } else if (command.toIndex >= 0) {
                 queue.move(command.index, command.toIndex)
             }
-            select(command.toIndex.takeIf { it >= 0 } ?: command.index, command.positionMs, command.startPlaying ?: true)
+            select(
+                command.toIndex.takeIf { it >= 0 } ?: command.index,
+                command.positionMs,
+                playing = if (command.preservePlaying) state.playing else command.startPlaying ?: true,
+            )
         }
 
         DcPlaybackAction.REPLACE_QUEUE -> {

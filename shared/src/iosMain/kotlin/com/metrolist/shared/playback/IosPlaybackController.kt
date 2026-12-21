@@ -2559,7 +2559,12 @@ internal class IosPlaybackController(
     ) {
         if (guestLocked) return
         if (interceptDeviceCommand(
-                DcPlaybackCommand(DcPlaybackAction.SELECT, index = index, startPlaying = localSongChangeStartsPlayback()),
+                DcPlaybackCommand(
+                    DcPlaybackAction.SELECT,
+                    index = index,
+                    startPlaying = localSongChangeStartsPlayback(),
+                    preservePlaying = backward && Settings.shared.keepPausedOnSongChange,
+                ),
                 requireActiveSession = backward,
             )
         ) {
