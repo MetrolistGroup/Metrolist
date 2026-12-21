@@ -1,22 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Upstream InnerTune strings -->
+<!-- Do not add new features here -->
+<!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
+<!-- "InnerTune" is replaced with "Metrolist" -->
 <!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Bottom navigation -->
     <string name="home">මුල් පිටුව</string>
     <string name="songs">සිංදු</string>
-    <string name="bitrate_value">%1$d කිලෝබිට්/තත්පර</string>
-    <string name="sample_rate_value">%1$d හර්ට්ස්</string>
-    <string name="import_error_unsupported_playlist_entries">මෙම ධාවන ලැයිස්තුවේ Android හට ප්‍රවේශ විය නොහැකි දේශීය ගොනු හෝ සෘජු සබැඳි ඇත. YouTube සබැඳි සහිත ධාවන ලැයිස්තුවක් ආයාත කරන්න, නැතහොත් පරිගණකයේ දේශීය ගොනු තෝරන්න.</string>
-    <string name="import_error_local_files_require_local_playlist">දේශීය ශ්‍රව්‍ය ගොනු ආයාත කළ හැක්කේ දේශීය ධාවන ලැයිස්තුවකට පමණි.</string>
-    <string name="import_error_file_read_failed">ධාවන ලැයිස්තු ගොනුව කියවිය නොහැකි විය. එය නැවත තෝරා ගොනු ප්‍රවේශය ලබා දෙන්න.</string>
-    <string name="startup_error_title">Metrolist ආරම්භ කිරීමේ දෝෂය</string>
-    <string name="lyrics_show_translations">පරිවර්තන පෙන්වන්න</string>
-    <string name="artist_latest_release">නවතම නිකුතුව</string>
-    <string name="top_tracks">ජනප්‍රිය ගීත</string>
-    <string name="subscribers">ග්‍රාහකයන්</string>
-    <plurals name="song_count">
-        <item quantity="one">ගීතය %1$d</item>
-        <item quantity="other">ගීත %1$d</item>
-    </plurals>
-    <string name="enable_animated_covers_desc">ලබා ගත හැකි විට Spotify සහ Apple Music හි සජීවී කවර පෙන්වන්න. වැඩි ගබඩා ඉඩක් සහ ජංගම දත්ත භාවිත කරයි.</string>
+    <string name="verified_artists">තහවුරු කළ කලාකරුවන්</string>
+    <!-- Top bar -->
+    <!-- Home -->
+    <!-- History -->
+    <!-- Search -->
+    <!-- Album screen -->
+    <!-- Playlist -->
+    <!-- Button -->
+    <!-- Menu -->
+    <string name="play_next">ඊළඟට වාදනය කරන්න</string>
+    <string name="add_to_queue">පෝලිමට එක් කරන්න</string>
+    <string name="add_to_playlist">ධාවන ලැයිස්තුවට එක් කරන්න</string>
+    <!-- Sort menu -->
+    <!-- Dialog -->
+    <!-- Noun -->
+    <!-- Snackbar -->
+    <!-- Player -->
+    <!-- Player action -->
+    <string name="action_like">කැමතියි</string>
+    <!-- Queue Title -->
+    <!-- Notification name -->
+    <!-- Settings -->
+    <string name="song_cache_location_custom">අභිරුචි ෆෝල්ඩරය</string>
+    <string name="song_cache_location_custom_desc">Storage Access Framework හරහා තෝරාගත් අභිරුචි ෆෝල්ඩරය</string>
     <string name="animated_cover_resolution">සජීවිකරණ ආවරණ ගුණාත්මකභාවය</string>
     <string name="animated_cover_resolution_desc">තනි-විභේදන ක්ලිප් ඒවායේ මුල් විභේදනය භාවිතා කරයි</string>
     <string name="animated_cover_resolution_low">අඩු (360p)</string>
@@ -33,13 +47,167 @@
     <string name="youtube_canvas_quality_desc">කැන්වස් පසුබිම් ලෙස පෙන්වන YouTube සංගීත වීඩියෝවල විභේදනය</string>
     <string name="youtube_video_canvas">YouTube වීඩියෝ කැන්වස්</string>
     <string name="play_music_videos">සංගීත වීඩියෝ වාදනය කරන්න</string>
-    <string name="video">වීඩියෝ</string>
     <string name="enable_animated_covers">සජීවිකරණ ආවරණ සබල කරන්න</string>
+    <string name="enable_animated_covers_desc">ලබා ගත හැකි විට Spotify සහ Apple Music හි සජීවී කවර පෙන්වන්න. වැඩි ගබඩා ඉඩක් සහ ජංගම දත්ත භාවිත කරයි.</string>
+    <string name="hide_from_library_local">මෙම උපාංගයේ සඟවන්න</string>
+    <!-- Discord Settings -->
+    <!-- Integrations Screen -->
+    <!-- Settings Screen -->
+    <!-- Appearance Settings -->
+    <!-- Player Settings -->
+    <!-- Lyrics Settings -->
+    <!-- Privacy Settings -->
+    <string name="sentry_reporting">බිඳවැටීම් සහ කාර්ය සාධන වාර්තා</string>
+    <string name="sentry_reporting_desc">බිඳවැටීම්, දෝෂ, කාර්ය සාධන දත්ත සහ ගීත තොරතුරු වැනි වාදන විස්තර Sentry වෙත යවයි. අක්තපත්‍ර ඉවත් කෙරේ.</string>
+    <!-- Settings: Android Auto -->
+    <!-- Settings: Backup & Restore -->
+    <!-- Settings: Content Filters -->
+    <!-- Settings: Listen Together -->
+    <!-- Verb for the tab that starts a room. listen_together_host names the host role. -->
+    <!-- Settings: Player Style -->
+    <string name="lyrics_timing_unsynced">සමමුහුර්ත නොකළ ගී පද</string>
+    <string name="lyrics_timing_line_synced">පේළිය අනුව සමමුහුර්ත කළ ගී පද</string>
+    <string name="lyrics_timing_word_synced">වචනය අනුව සමමුහුර්ත කළ ගී පද</string>
+    <!-- Settings: Updates -->
+    <!-- Release date and platform-localized relative age; no translatable text. -->
+    <!-- Device Connect (LAN P2P, Spotify Connect-like) -->
+    <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
+    <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
+    <!-- Crash report -->
+    <!-- Side Menu -->
+    <!-- Android UI strings -->
+    <string name="add_to_favorites">ප්‍රියතමයන්ට එක් කරන්න</string>
+    <string name="openrouter_auth_instruction">ඔබේ බ්‍රවුසරයේ OpenRouter පෙන්වන අවසර කේතය අලවන්න.</string>
+    <string name="openrouter_auth_code">අවසර කේතය</string>
+    <string name="ai_translation_enable">ගී පද පරිවර්තනය කරන්න</string>
+    <string name="ai_translation_enable_description">මුල් ගී පදවලට පහළින් ඔබේ භාෂාවෙන් ගී පද පෙන්වන්න</string>
+    <string name="artist_latest_release">නවතම නිකුතුව</string>
+    <string name="error_occurred">දෝෂයක් ඇති විය</string>
+    <string name="lyrics_romanization_enable">ගී පද ලතින් අකුරින් පෙන්වන්න</string>
+    <string name="lyrics_romanization_enable_description">ජපන්, කොරියානු හෝ රුසියානු වැනි භාෂාවල ගී පද උච්චාරණය කරන ආකාරය ලතින් අකුරින් පෙන්වන්න</string>
+    <string name="remove_from_favorites">ප්‍රියතමයන්ගෙන් ඉවත් කරන්න</string>
+    <string name="start_typing_to_search_music">YouTube Music තුළ සෙවීමට ටයිප් කිරීම අරඹන්න</string>
+    <string name="subscribers">ග්‍රාහකයන්</string>
+    <string name="video">වීඩියෝ</string>
+    <!-- Shared Compose UI -->
+    <string name="top_period_all_time">මුළු කාලයම</string>
+    <string name="top_period_past_24_hours">පසුගිය පැය 24</string>
+    <string name="top_period_past_week">පසුගිය සතිය</string>
+    <string name="top_period_past_month">පසුගිය මාසය</string>
+    <string name="top_period_past_year">පසුගිය වසර</string>
+    <plurals name="song_count">
+        <item quantity="one">ගීතය %1$d</item>
+        <item quantity="other">ගීත %1$d</item>
+    </plurals>
+    <!-- Artist about section -->
+    <!-- Menu descriptions -->
+    <string name="subscribe">දායක වන්න</string>
+    <!-- Sleep timer -->
+    <!-- Player Settings -->
+    <!-- Romanization Settings -->
+    <string name="lyrics_show_translations">පරිවර්තන පෙන්වන්න</string>
+    <!-- Lyrics Offset Settings -->
+    <!-- Settings home items -->
+    <!-- Updater -->
+    <!-- Casting -->
+    <string name="cast">රූපවාහිනියේ සහ ස්පීකරවල වාදනය කරන්න</string>
+    <!-- Lyrics Animation Styles -->
+    <!-- Widget strings -->
+    <!-- Listen Together -->
+    <!-- AI Lyrics Translation -->
+    <!-- Crash Handler -->
+    <!-- Music Recognition -->
+    <!-- Discord Integration Redesign -->
+    <!-- Restore confirmation dialog -->
+    <!-- Upload songs -->
+    <!-- Temporary onboarding design lab -->
+    <string name="onboarding_welcome_description">පළමු වරට සවන් දීමට පෙර පෞද්ගලිකත්වය සහ පද්ධති අවසර සකසන්න.</string>
+    <string name="onboarding_welcome_privacy_description">මුලින්ම සවන් දීමට පෙර ඔබගේ රහස්‍යතා මනාප සකසන්න.</string>
+    <string name="onboarding_migration_title">ඔබගේ v13 පුස්තකාලය මෙහි ඇත</string>
+    <string name="onboarding_migration_description">අපට ස්වාධීන Metrolist දත්ත සමුදායක් හමු විය. ධාවන ලැයිස්තු, ඉතිහාසය, කැමැත්ත පළ කළ සිංදු සහ පුස්තකාල දත්ත එම ස්ථානයේම සංක්‍රමණය කරන්න. සංක්‍රමණය අසාර්ථක වුවහොත් මුල් දත්ත සමුදාය නැවත ලබාගත හැක.</string>
+    <string name="onboarding_migration_complete_title">ඔබගේ ගිණුම සංක්‍රමණය කරන ලදි</string>
+    <string name="onboarding_migration_complete_description">ඔබගේ ගිණුම, ධාවන ලැයිස්තු, ඉතිහාසය, කැමැත්ත පළ කළ සිංදු සහ පුස්තකාල දත්ත මෙම Metrolist අනුවාදයේ සූදානම්ව ඇත.</string>
+    <string name="onboarding_crash_reports_title">Metrolist වැඩිදියුණු කිරීමට උදවු කරන්න</string>
+    <string name="onboarding_crash_reports_description">ගැටලු සොයා විසඳීමට අපට උදවු කිරීම සඳහා කැමති නම් Sentry හරහා දෝෂ හඳුනාගැනීමේ දත්ත බෙදාගන්න. සැකසුම් තුළ මෙය ඕනෑම වේලාවක වෙනස් කළ හැක.</string>
+    <string name="onboarding_notifications_title">දැනුම්දීම්වලට අවසර දෙන්න</string>
+    <string name="onboarding_notifications_description">ධාවනය සහ බාගැනීම් සඳහා දැනුම්දීම් සක්‍රිය කරන්න.</string>
+    <string name="onboarding_begin_setup">සැකසීම අරඹන්න</string>
+    <string name="onboarding_migrate_library">මගේ පුස්තකාලය සංක්‍රමණය කරන්න</string>
+    <string name="onboarding_sentry_opt_in">Sentry වාර්තාකරණය අනිවාර්ය නොවන අතර ඔබ ඔව් තෝරාගත් විට පමණක් සක්‍රිය වේ.</string>
+    <string name="onboarding_sentry_diagnostics">බිඳවැටීම්, යෙදුම් දෝෂ සහ ධාවන අසාර්ථකවීම්වල හේතු හඳුනාගැනීමට වාර්තා අපට උපකාරී වේ.</string>
+    <string name="onboarding_sentry_private">පිවිසුම් තොරතුරු, ටෝකන, කුකීස් සහ අත්සන් කළ URL වාර්තාවල ඇතුළත් නොවේ.</string>
+    <string name="onboarding_privacy_policy">අපගේ පෞද්ගලිකත්ව ප්‍රතිපත්තිය කියවන්න</string>
+    <string name="onboarding_notification_downloads">බාගැනීමේ ප්‍රගතිය</string>
+    <string name="onboarding_notification_playback">විශ්වාසදායක පසුබිම් ධාවනය</string>
+    <string name="onboarding_step_of">පියවර %1$d, මුළු පියවර %2$d</string>
+    <string name="onboarding_finish_title">සියල්ල සූදානම්</string>
+    <string name="onboarding_finish_description">සැකසීම සම්පූර්ණයි. සවන් දීම අරඹන්න, නැතහොත් මුලින් ඔබගේ ගිණුම සහ දත්ත රැගෙන එන්න.</string>
+    <string name="onboarding_restore_backup">උපස්ථයකින් ප්‍රතිසාධනය කරන්න</string>
+    <string name="onboarding_settings_hint">Metrolist අභිරුචිකරණය කිරීමට ඉහළ දකුණු මෙනුවෙන් සැකසුම් විවෘත කරන්න.</string>
+    <string name="onboarding_no_saved_accounts">සම්බන්ධ කළ ගිණුම් හමු නොවීය.</string>
+    <string name="onboarding_account_picture">%1$s ගේ පැතිකඩ රූපය</string>
+    <!-- Discord Rich Presence (Gateway) -->
+    <!-- Last.fm Activity -->
+    <string name="filter_episodes">කථාංග</string>
+    <!-- Shared desktop strings -->
+    <string name="app_language">යෙදුමේ භාෂාව</string>
+    <!-- Shared settings UI -->
+    <!-- macOS Application Menu Bar strings -->
+    <string name="menu_controls">පාලන</string>
+    <!-- Desktop: player / sleep timer -->
+    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: Listen Together settings -->
+    <!-- Desktop: storage settings -->
+    <!-- Desktop: application logs -->
+    <!-- Desktop: backup & restore -->
+    <!-- Desktop: history -->
+    <!-- Desktop: library -->
+    <!-- Desktop: Listen Together -->
+    <!-- Desktop: onboarding -->
+    <string name="onboarding_backup_picker_title">Metrolist උපස්ථය ප්‍රතිසාධනය කරන්න</string>
+    <string name="onboarding_backup_picker_error">උපස්ථ තෝරනය විවෘත කළ නොහැකි විය: %1$s</string>
+    <string name="onboarding_backup_restore_failed">ප්‍රතිසාධනය අසාර්ථක විය: %1$s</string>
+    <!-- Desktop: misc -->
+    <!-- Desktop: ui/components internationalization -->
+    <!-- Product name used for the compact desktop navigation destination. -->
+    <!-- Desktop: keyboard shortcuts sheet -->
+    <!-- Desktop player & lyrics menu -->
+    <string name="remove_from_playlist">ධාවන ලැයිස්තුවෙන් ඉවත් කරන්න</string>
+    <string name="unsubscribe">දායකත්වය අවලංගු කරන්න</string>
+    <!-- Desktop media details dialog -->
+    <!-- Desktop queue / context menu descriptions -->
+    <!-- Desktop: misc additions for i18n -->
+    <!-- Desktop: Listen Together settings -->
+    <!-- Desktop: integrations overlay -->
+    <!-- Desktop: history screen -->
+    <!-- Desktop: artist screen -->
+    <string name="top_tracks">ජනප්‍රිය ගීත</string>
+    <!-- Desktop: library screen -->
+    <!-- Desktop: local playlist screens -->
+    <!-- Desktop: podcast screen -->
+    <!-- Desktop: overlay scaffold -->
+    <!-- Desktop: tray menu / system (limited: requires @Composable) -->
+    <!-- Desktop: Discord login -->
+    <!-- Desktop: YouTube login -->
+    <!-- Desktop: Listen Together -->
+    <!-- Desktop: Storage settings -->
+    <!-- Shared UI components -->
+    <!-- Playback errors -->
+    <!-- Desktop state / cache / update / sidebar / logs -->
+    <!-- Playlist Imports -->
+    <string name="import_notification_progress_channel_name">ධාවන ලැයිස්තු ආයාතයේ ප්‍රගතිය</string>
+    <string name="startup_error_title">Metrolist ආරම්භ කිරීමේ දෝෂය</string>
+    <!-- Player control button labels -->
+    <!-- Video stats for nerds labels -->
+    <!-- Album / item type fallbacks -->
+    <string name="bitrate_value">%1$d කිලෝබිට්/තත්පර</string>
+    <string name="sample_rate_value">%1$d හර්ට්ස්</string>
+    <string name="import_error_unsupported_playlist_entries">මෙම ධාවන ලැයිස්තුවේ Android හට ප්‍රවේශ විය නොහැකි දේශීය ගොනු හෝ සෘජු සබැඳි ඇත. YouTube සබැඳි සහිත ධාවන ලැයිස්තුවක් ආයාත කරන්න, නැතහොත් පරිගණකයේ දේශීය ගොනු තෝරන්න.</string>
+    <string name="import_error_local_files_require_local_playlist">දේශීය ශ්‍රව්‍ය ගොනු ආයාත කළ හැක්කේ දේශීය ධාවන ලැයිස්තුවකට පමණි.</string>
+    <string name="import_error_file_read_failed">ධාවන ලැයිස්තු ගොනුව කියවිය නොහැකි විය. එය නැවත තෝරා ගොනු ප්‍රවේශය ලබා දෙන්න.</string>
     <string name="canvas_content_order">කැන්වස් අන්තර්ගත අනුපිළිවෙල</string>
     <string name="canvas_content_order_desc">පළමුව උත්සාහ කරන්නේ කුමන සජීවිකරණ කලා කෘති මූලාශ්‍රයද යන්න තෝරන්න</string>
     <string name="canvas_source_youtube_music_video">YouTube සංගීත වීඩියෝව</string>
-    <string name="openrouter_auth_instruction">ඔබේ බ්‍රවුසරයේ OpenRouter පෙන්වන අවසර කේතය අලවන්න.</string>
-    <string name="openrouter_auth_code">අවසර කේතය</string>
     <string name="tempo_and_pitch">වේගය සහ ස්වර උස</string>
     <string name="playback_pitch">ස්වර උස (අර්ධ ස්වර)</string>
     <string name="connected_devices">සම්බන්ධිත උපාංග</string>
@@ -51,38 +219,20 @@
     <string name="show_player_video_button">ශ්‍රව්‍ය/දෘශ්‍ය තේරීම පෙන්වන්න</string>
     <string name="onboarding_language_lyrics_description">යෙදුමේ භාෂාව සහ ගී පද පෙන්වන ආකාරය තෝරන්න.</string>
     <string name="onboarding_playback_description">රූපවාහිනී සහ ස්පීකර්වල සංගීතය වාදනය කරන්නේද යන්න තෝරන්න.</string>
-    <string name="ai_translation_enable">ගී පද පරිවර්තනය කරන්න</string>
-    <string name="ai_translation_enable_description">මුල් ගී පදවලට පහළින් ඔබේ භාෂාවෙන් ගී පද පෙන්වන්න</string>
-    <string name="lyrics_romanization_enable">ගී පද ලතින් අකුරින් පෙන්වන්න</string>
-    <string name="lyrics_romanization_enable_description">ජපන්, කොරියානු හෝ රුසියානු වැනි භාෂාවල ගී පද උච්චාරණය කරන ආකාරය ලතින් අකුරින් පෙන්වන්න</string>
-    <string name="cast">රූපවාහිනියේ සහ ස්පීකරවල වාදනය කරන්න</string>
     <string name="play_music_videos_description">වීඩියෝ ඇති ගීතවල වීඩියෝ පෙන්වන්න (වැඩි දත්ත ප්‍රමාණයක් වැය වේ)</string>
     <string name="cast_description">එකම Wi-Fi ජාලයට සම්බන්ධ ඔබේ රූපවාහිනිය, Chromecast හෝ Sonos ස්පීකරවල සංගීතය වාදනය කරන්න</string>
-    <string name="app_language">යෙදුමේ භාෂාව</string>
     <!-- Statistics chart units and legend. -->
     <string name="statistics_chart_listens">සවන් දුන් වාර</string>
     <string name="statistics_chart_less">අඩු</string>
     <string name="statistics_chart_more">වැඩි</string>
     <string name="statistics_chart_hour">පැය</string>
-    <string name="hide_from_library_local">මෙම උපාංගයේ සඟවන්න</string>
-    <string name="sentry_reporting">බිඳවැටීම් සහ කාර්ය සාධන වාර්තා</string>
-    <string name="sentry_reporting_desc">බිඳවැටීම්, දෝෂ, කාර්ය සාධන දත්ත සහ ගීත තොරතුරු වැනි වාදන විස්තර Sentry වෙත යවයි. අක්තපත්‍ර ඉවත් කෙරේ.</string>
     <string name="collection_sort_most_played">වැඩිපුරම වාදනය කළ</string>
     <string name="artist_play_all">සියල්ල වාදනය කරන්න</string>
-    <string name="play_next">ඊළඟට වාදනය කරන්න</string>
-    <string name="add_to_queue">පෝලිමට එක් කරන්න</string>
-    <string name="remove_from_playlist">ධාවන ලැයිස්තුවෙන් ඉවත් කරන්න</string>
-    <string name="subscribed_to_artist">%1$s වෙත දායක විය</string>
-    <string name="add_to_playlist">ධාවන ලැයිස්තුවට එක් කරන්න</string>
-    <string name="action_like">කැමතියි</string>
-    <string name="subscribe">දායක වන්න</string>
-    <string name="unsubscribe">දායකත්වය අවලංගු කරන්න</string>
-    <string name="menu_controls">පාලන</string>
-    <string name="add_to_favorites">ප්‍රියතමයන්ට එක් කරන්න</string>
-    <string name="remove_from_favorites">ප්‍රියතමයන්ගෙන් ඉවත් කරන්න</string>
-    <string name="error_occurred">දෝෂයක් ඇති විය</string>
+    <!-- Music Recognition screen -->
+    <!-- About screen -->
     <string name="mini_player_subscribe_artist">කලාකරුවා වෙත දායක වන්න</string>
     <string name="mini_player_unsubscribe_artist">කලාකරුවාගේ දායකත්වය අවලංගු කරන්න</string>
+    <string name="subscribed_to_artist">%1$s වෙත දායක විය</string>
     <string name="animated_artwork_cache">සජීවිකරණ රූප හැඹිලිය</string>
     <string name="max_animated_artwork_cache_size">සජීවිකරණ රූප හැඹිලියේ උපරිම ප්‍රමාණය</string>
     <string name="clear_animated_artwork_cache">සජීවිකරණ රූප හැඹිලිය හිස් කරන්න</string>
@@ -92,8 +242,6 @@
     <string name="file_size_unit_megabyte">මෙබ</string>
     <string name="file_size_unit_gigabyte">ගිබ</string>
     <string name="file_size_unit_terabyte">ටෙබ</string>
-    <string name="partial_song_count">≥ %1$s</string>
-    <string name="http_status_code">HTTP %1$d</string>
     <string name="lyrics_offset_decrease">−%1$d මිලි තත්පර</string>
     <string name="lyrics_offset_increase">+%1$d මිලි තත්පර</string>
     <string name="milliseconds_unit">මිලි තත්පර</string>
@@ -106,11 +254,10 @@
     <string name="upload_already_exists">මෙම ගීතය දැනටමත් ඔබගේ YouTube Music උඩුගත කිරීම්වල ඇත.</string>
     <string name="delete_upload">උඩුගත කිරීම මකන්න</string>
     <string name="delete_upload_question">මෙම උඩුගත කිරීම YouTube Music වෙතින් මකන්නද?</string>
+    <string name="new_badge">නව</string>
     <string name="import_error_playlist_tracks_unavailable">%1$s වෙතින් ධාවන ලැයිස්තුවේ ගීත පූරණය කළ නොහැකි විය. ධාවන ලැයිස්තුව නිර්යාත කර ගීත ලැයිස්තුව අලවන්න.</string>
     <string name="import_error_album_tracks_unavailable">%1$s වෙතින් ඇල්බමයේ ගීත පූරණය කළ නොහැකි විය. ඇල්බමය නිර්යාත කර ගීත ලැයිස්තුව අලවන්න.</string>
-    <string name="verified_artists">තහවුරු කළ කලාකරුවන්</string>
-    <string name="onboarding_welcome_privacy_description">මුලින්ම සවන් දීමට පෙර ඔබගේ රහස්‍යතා මනාප සකසන්න.</string>
-    <string name="import_notification_progress_channel_name">ධාවන ලැයිස්තු ආයාතයේ ප්‍රගතිය</string>
+    <string name="metroeq_frequency_value">%1$s හර්ට්ස්</string>
     <string name="cast_discovery_failed">Cast උපාංග සෙවිය නොහැකි විය. නැවත උත්සාහ කිරීමට උපාංග තේරීමේ කවුළුව වසා නැවත විවෘත කරන්න.</string>
     <string name="listen_together_pending_approvals">අනුමැතිය බලාපොරොත්තුවෙන්</string>
     <string name="onboarding_library_migrated_title">ඔබගේ පුස්තකාලය මාරු කර ඇත.</string>
@@ -211,51 +358,13 @@
     <string name="backup_too_large">උපස්ථය සහාය දක්වන ප්‍රමාණ සීමාව හෝ ඇතුළත් කිරීම් ගණනේ සීමාව ඉක්මවයි.</string>
     <string name="backup_invalid_data">උපස්ථය කියවීමට හෝ වලංගු බව තහවුරු කිරීමට නොහැකි විය. එය හානි වී තිබිය හැක හෝ සහාය නොදක්වන දත්ත අඩංගු විය හැක.</string>
     <string name="search_history_removal_failed">ගිණුමේ සෙවුම් ඉතිහාසය මැකිය නොහැකි විය. සම්බන්ධ වූ විට නැවත උත්සාහ කරන්න.</string>
-    <string name="top_period_all_time">මුළු කාලයම</string>
-    <string name="top_period_past_24_hours">පසුගිය පැය 24</string>
-    <string name="top_period_past_week">පසුගිය සතිය</string>
-    <string name="top_period_past_month">පසුගිය මාසය</string>
-    <string name="top_period_past_year">පසුගිය වසර</string>
-    <string name="onboarding_welcome_description">පළමු වරට සවන් දීමට පෙර පෞද්ගලිකත්වය සහ පද්ධති අවසර සකසන්න.</string>
-    <string name="onboarding_migration_title">ඔබගේ v13 පුස්තකාලය මෙහි ඇත</string>
-    <string name="onboarding_migration_description">අපට ස්වාධීන Metrolist දත්ත සමුදායක් හමු විය. ධාවන ලැයිස්තු, ඉතිහාසය, කැමැත්ත පළ කළ සිංදු සහ පුස්තකාල දත්ත එම ස්ථානයේම සංක්‍රමණය කරන්න. සංක්‍රමණය අසාර්ථක වුවහොත් මුල් දත්ත සමුදාය නැවත ලබාගත හැක.</string>
-    <string name="onboarding_migration_complete_title">ඔබගේ ගිණුම සංක්‍රමණය කරන ලදි</string>
-    <string name="onboarding_migration_complete_description">ඔබගේ ගිණුම, ධාවන ලැයිස්තු, ඉතිහාසය, කැමැත්ත පළ කළ සිංදු සහ පුස්තකාල දත්ත මෙම Metrolist අනුවාදයේ සූදානම්ව ඇත.</string>
-    <string name="onboarding_crash_reports_title">Metrolist වැඩිදියුණු කිරීමට උදවු කරන්න</string>
-    <string name="onboarding_crash_reports_description">ගැටලු සොයා විසඳීමට අපට උදවු කිරීම සඳහා කැමති නම් Sentry හරහා දෝෂ හඳුනාගැනීමේ දත්ත බෙදාගන්න. සැකසුම් තුළ මෙය ඕනෑම වේලාවක වෙනස් කළ හැක.</string>
-    <string name="onboarding_notifications_title">දැනුම්දීම්වලට අවසර දෙන්න</string>
-    <string name="onboarding_notifications_description">ධාවනය සහ බාගැනීම් සඳහා දැනුම්දීම් සක්‍රිය කරන්න.</string>
-    <string name="onboarding_begin_setup">සැකසීම අරඹන්න</string>
-    <string name="onboarding_migrate_library">මගේ පුස්තකාලය සංක්‍රමණය කරන්න</string>
-    <string name="onboarding_sentry_opt_in">Sentry වාර්තාකරණය අනිවාර්ය නොවන අතර ඔබ ඔව් තෝරාගත් විට පමණක් සක්‍රිය වේ.</string>
-    <string name="onboarding_sentry_diagnostics">බිඳවැටීම්, යෙදුම් දෝෂ සහ ධාවන අසාර්ථකවීම්වල හේතු හඳුනාගැනීමට වාර්තා අපට උපකාරී වේ.</string>
-    <string name="onboarding_sentry_private">පිවිසුම් තොරතුරු, ටෝකන, කුකීස් සහ අත්සන් කළ URL වාර්තාවල ඇතුළත් නොවේ.</string>
-    <string name="onboarding_privacy_policy">අපගේ පෞද්ගලිකත්ව ප්‍රතිපත්තිය කියවන්න</string>
-    <string name="onboarding_notification_downloads">බාගැනීමේ ප්‍රගතිය</string>
-    <string name="onboarding_notification_playback">විශ්වාසදායක පසුබිම් ධාවනය</string>
-    <string name="onboarding_step_of">පියවර %1$d, මුළු පියවර %2$d</string>
-    <string name="onboarding_finish_title">සියල්ල සූදානම්</string>
-    <string name="onboarding_finish_description">සැකසීම සම්පූර්ණයි. සවන් දීම අරඹන්න, නැතහොත් මුලින් ඔබගේ ගිණුම සහ දත්ත රැගෙන එන්න.</string>
-    <string name="onboarding_restore_backup">උපස්ථයකින් ප්‍රතිසාධනය කරන්න</string>
-    <string name="onboarding_settings_hint">Metrolist අභිරුචිකරණය කිරීමට ඉහළ දකුණු මෙනුවෙන් සැකසුම් විවෘත කරන්න.</string>
-    <string name="onboarding_no_saved_accounts">සම්බන්ධ කළ ගිණුම් හමු නොවීය.</string>
-    <string name="onboarding_account_picture">%1$s ගේ පැතිකඩ රූපය</string>
-    <string name="onboarding_backup_picker_title">Metrolist උපස්ථය ප්‍රතිසාධනය කරන්න</string>
-    <string name="onboarding_backup_picker_error">උපස්ථ තෝරනය විවෘත කළ නොහැකි විය: %1$s</string>
-    <string name="onboarding_backup_restore_failed">ප්‍රතිසාධනය අසාර්ථක විය: %1$s</string>
-    <string name="new_badge">නව</string>
-    <string name="start_typing_to_search_music">YouTube Music තුළ සෙවීමට ටයිප් කිරීම අරඹන්න</string>
-    <string name="filter_episodes">කථාංග</string>
-    <string name="metroeq_q_value">Q: %1$s</string>
-    <string name="metroeq_frequency_value">%1$s හර්ට්ස්</string>
     <string name="sponsorblock_podcasts">SponsorBlock (පොඩ්කාස්ට්)</string>
     <string name="sponsorblock_podcasts_description">පොඩ්කාස්ට් කථාංගවල පමණක් අනුග්‍රාහකයන්, ස්වයං ප්‍රචාරණය සහ ප්‍රතිචාර ඉල්ලීම් මඟ හරින්න. (https://sponsor.ajay.app)</string>
     <string name="sponsorblock_skipped">ප්‍රචාරක කොටස මඟ හැරිණි</string>
     <string name="episode_played">වාදනය කර ඇත</string>
     <string name="lastfm_service_error">Last.fm වෙත පිවිසීම ලබා ගත නොහැක. කරුණාකර පසුව නැවත උත්සාහ කරන්න.</string>
-    <string name="lyrics_timing_unsynced">සමමුහුර්ත නොකළ ගී පද</string>
-    <string name="lyrics_timing_line_synced">පේළිය අනුව සමමුහුර්ත කළ ගී පද</string>
-    <string name="lyrics_timing_word_synced">වචනය අනුව සමමුහුර්ත කළ ගී පද</string>
-    <string name="song_cache_location_custom">අභිරුචි ෆෝල්ඩරය</string>
-    <string name="song_cache_location_custom_desc">Storage Access Framework හරහා තෝරාගත් අභිරුචි ෆෝල්ඩරය</string>
+    <!-- Settings page contents and explanations for controls. -->
+    <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
+    <!-- Support diagnostics stay in English so reports are readable across locales. -->
+    <!-- Remote API (HTTP endpoints for scripts, with an optional MCP adapter for AI assistants) -->
 </resources>
