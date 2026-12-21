@@ -347,6 +347,8 @@ internal fun TabletPlayerContent(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
+                                val showCastButton =
+                                    !isTv && !isListenTogetherGuest && platform.supportsCasting && Settings.shared.isPlayerCastButtonVisible
                                 if (onClose != null) {
                                     LandscapePlayerCollapseButton(
                                         isClassic = playerType == PlayerType.CLASSIC,
@@ -356,6 +358,8 @@ internal fun TabletPlayerContent(
                                             onClose()
                                         },
                                     )
+                                } else if (showVideoButton && showCastButton) {
+                                    Spacer(Modifier.width(topButtonSize))
                                 }
                                 // Keep the video switch centered when the queue is beside the player.
                                 if (compactWidth) Spacer(Modifier.weight(1f))
@@ -393,9 +397,7 @@ internal fun TabletPlayerContent(
                                     }
                                 }
                                 if (compactWidth) Spacer(Modifier.weight(1f))
-                                if (!isTv && !isListenTogetherGuest && platform.supportsCasting &&
-                                    Settings.shared.isPlayerCastButtonVisible
-                                ) {
+                                if (showCastButton) {
                                     LandscapePlayerCastButton(
                                         isCasting = castState.isConnected,
                                         isClassic = playerType == PlayerType.CLASSIC,
