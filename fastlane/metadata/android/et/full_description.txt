@@ -1,4 +1,4 @@
-- Blazingly fast interruption-free YouTube Music playback
+- Imekiire ja katkestuseta Youtube Music'u esitus
 - YouTube Music login support, logged-out users can also enjoy the app
 - Material 3 Expressive design
 - Discord Rich Presence, Scrobbling thru Last.fm and Listenbrainz
