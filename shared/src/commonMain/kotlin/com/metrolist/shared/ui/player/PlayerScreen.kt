@@ -2004,7 +2004,7 @@ fun PlayerScreen(
                                     showVideoSurface = showVideoSurface,
                                     prepareVideoSurface = prepareVideoSurface,
                                     onOpenCast = openCastDialog,
-                                    onClose = onTopCollapse,
+                                    onClose = onCollapse,
                                     showTopCollapseButton = showTopCollapseButton,
                                     castState = castState,
                                     showVideoButton = showVideoButton,
@@ -2062,7 +2062,7 @@ fun PlayerScreen(
                                     usesFullscreenThumbnail = showFullscreenThumbnailBackground,
                                     usesCanvasThumbnail = usesCanvasThumbnail,
                                     fullscreenSwipeState = activeFullscreenSwipeState,
-                                    onClose = onTopCollapse,
+                                    onClose = onCollapse,
                                     showTopCollapseButton = showTopCollapseButton,
                                     overlayControls = landscapeOverlayControls,
                                 )
