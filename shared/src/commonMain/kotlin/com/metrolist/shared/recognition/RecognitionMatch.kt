@@ -69,8 +69,6 @@ private fun SongItem.recognitionMatchScore(result: RecognitionResult): Int {
     val targetTitle = result.title.normalizedAlnum()
     val targetTitleClean = result.title.stripTitleAnnotations().normalizedAlnum()
     val targetMainArtists = result.artist.splitArtists()
-    val targetFeaturedArtists = result.title.extractFeaturedArtists()
-    val targetArtists = (targetMainArtists + targetFeaturedArtists).distinct()
     val targetMainArtistNormalized = result.artist.normalizedAlnum()
     if (targetTitle.isEmpty() || targetMainArtists.isEmpty()) return 0
 
@@ -110,6 +108,11 @@ private fun SongItem.recognitionMatchScore(result: RecognitionResult): Int {
         }
     if (titleScore == 0) return 0
 
+    // An identical title already names the featured artists, with or without brackets
+    val hasIdenticalTitle =
+        candidateTitle == targetTitle || (hasConfirmedVideoArtistPrefix && videoTitlePart == targetTitle)
+    val targetFeaturedArtists = if (hasIdenticalTitle) emptyList() else result.title.extractFeaturedArtists()
+    val targetArtists = (targetMainArtists + targetFeaturedArtists).distinct()
     val candidateTitleFeaturedArtists = candidateTitleRaw.extractFeaturedArtists()
     val candidatePerArtistNormalized =
         artists.map { it.name.removeSuffixIgnoreCase(" - Topic").normalizedAlnum() }.filter { it.isNotEmpty() }
