@@ -1095,7 +1095,8 @@ class AudioCacheManager(
                         error("Downloaded audio is too small")
                     }
                     if (!hasIntactAudioContainer(tempFile)) {
-                        DirectPlaybackCache.discard(resource.videoId)
+                        // Drop the bytes that were rejected, or the next download attempt would copy them again.
+                        if (reuseCache) deleteEntry(existing) else DirectPlaybackCache.discard(resource.videoId)
                         tempFile.delete()
                         error("Stored audio is corrupt")
                     }
