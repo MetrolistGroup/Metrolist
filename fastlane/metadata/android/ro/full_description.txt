@@ -7,7 +7,7 @@
 - Difuzează pe Google Cast, F-Cast, difuzoare SONOS și prin DLNA
 - Importă backupuri/playlisturi din peste alte 30+ aplicații și 6 servicii diferite
 - Recunoaștere muzicală prin Shazam
-- Furnizor de versuri personalizat rapid, traduceri de versuri și romanizare
+- Furnizor rapid de versuri personalizate, traduceri ale versurilor și romanizare
 - Traduceri în peste 15 limbi
 - Suport pentru redarea video
 - Opțiuni extinse de filtrare a conținutului
