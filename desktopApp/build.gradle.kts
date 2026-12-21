@@ -114,22 +114,27 @@ version = appVersion
 
 val desktopMemoryJvmArgs =
     listOf(
-        "-XX:MaxDirectMemorySize=128m",
-        "-Xms32m",
+        "-XX:MaxDirectMemorySize=64m",
+        "-Xms16m",
         "-Xmx384m",
-        "-XX:+UseG1GC",
-        "-XX:MinHeapFreeRatio=10",
-        "-XX:MaxHeapFreeRatio=20",
-        "-XX:+ExplicitGCInvokesConcurrent",
-        "-XX:ParallelGCThreads=2",
-        "-XX:ConcGCThreads=1",
+        "-Xss512k",
+        "-XX:+UseSerialGC",
+        "-XX:NewRatio=5",
+        "-XX:MaxNewSize=8m",
+        "-XX:MinHeapFreeRatio=5",
+        "-XX:MaxHeapFreeRatio=12",
+        "-XX:MinMetaspaceFreeRatio=5",
+        "-XX:MaxMetaspaceFreeRatio=15",
         "-XX:TieredStopAtLevel=1",
         "-XX:CICompilerCount=1",
-        "-XX:ReservedCodeCacheSize=32m",
+        "-XX:InitialCodeCacheSize=2m",
+        "-XX:ReservedCodeCacheSize=12m",
         "-XX:TrimNativeHeapInterval=5000",
         "-XX:+UseCompactObjectHeaders",
-        "-Djdk.nio.maxCachedBufferSize=262144",
-        "-Dskiko.gpu.resourceCacheLimit=64m",
+        "-Djdk.nio.maxCachedBufferSize=65536",
+        "-Dkotlinx.coroutines.scheduler.core.pool.size=4",
+        "-Dkotlinx.coroutines.io.parallelism=8",
+        "-Dskiko.gpu.resourceCacheLimit=32m",
         "-Dorg.bytedeco.javacpp.maxPhysicalBytes=0",
         "-Dorg.bytedeco.javacpp.maxBytes=0",
     )
@@ -451,7 +456,7 @@ tasks.withType<JavaExec>().configureEach {
     javaLauncher.set(desktopJavaLauncher)
     val rootProjectDir = layout.projectDirectory.asFile.parentFile ?: rootDir
     workingDir = rootProjectDir
-    environment("MALLOC_ARENA_MAX", "4")
+    environment("MALLOC_ARENA_MAX", "2")
     if (platform == "linux") {
         environment("WEBKIT_DMABUF_RENDERER_FORCE_SHM", providers.environmentVariable("WEBKIT_DMABUF_RENDERER_FORCE_SHM").orElse("1").get())
         environment("MALLOC_MMAP_THRESHOLD_", providers.environmentVariable("MALLOC_MMAP_THRESHOLD_").orElse("131072").get())

@@ -68,7 +68,7 @@ class ExperimentTest(unittest.TestCase):
             self.assertEqual(command[0], str(work / "image/metrolist"))
             self.assertIn(f"-Djava.home={work / 'image'}", command)
             self.assertIn("-XX:MissingRegistrationReportingMode=Exit", command)
-            self.assertIn("-Xms32m", command)
+            self.assertIn("-Xms16m", command)
             self.assertIn("-Xmx384m", command)
 
     def test_release_options_use_private_cache_and_packaged_jars(self):

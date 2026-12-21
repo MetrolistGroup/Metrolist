@@ -31,6 +31,7 @@ import com.metrolist.shared.generated.resources.listen_together_suggestion_rejec
 import com.metrolist.shared.generated.resources.listen_together_suggestion_submitted
 import com.metrolist.shared.generated.resources.listen_together_track_load_failed
 import com.metrolist.shared.generated.resources.scrobble_connection_failed
+import com.metrolist.shared.listentogether.ListenTogetherConnectionState
 import com.metrolist.shared.listentogether.ListenTogetherLogLevel
 import com.metrolist.shared.listentogether.ListenTogetherLogger
 import com.metrolist.shared.listentogether.ListenTogetherManager
@@ -52,6 +53,7 @@ import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.HttpTimeoutConfig
 import io.ktor.client.plugins.websocket.WebSockets
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import java.io.File
@@ -68,7 +70,6 @@ object ListenTogetherState {
 
     init {
         migrateLegacySettings()
-        AppState.scope.launch(Dispatchers.IO) { preloadPresentationText() }
     }
 
     private suspend fun preloadPresentationText() {
@@ -145,7 +146,12 @@ object ListenTogetherState {
                         }
                     }
                 },
-        )
+        ).also { manager ->
+            AppState.scope.launch(Dispatchers.IO) {
+                manager.connectionState.first { it != ListenTogetherConnectionState.DISCONNECTED }
+                preloadPresentationText()
+            }
+        }
 
     fun suggestTrack(song: SongItem) {
         listenTogetherManager.suggestTrack(song)

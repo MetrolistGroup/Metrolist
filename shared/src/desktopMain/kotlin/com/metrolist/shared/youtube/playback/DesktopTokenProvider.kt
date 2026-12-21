@@ -73,7 +73,7 @@ class DesktopTokenProvider internal constructor(
     private val upcomingVideoIds: () -> List<String> = { emptyList() },
     maintenanceScope: CoroutineScope? = null,
     private val nowMs: () -> Long = System::currentTimeMillis,
-    private val preferSidecar: Boolean = false,
+    private val preferSidecar: Boolean = true,
     elapsedMs: () -> Long = ::playbackElapsedMs,
 ) : RouteAwareTokenProvider {
     constructor() : this(createTokenHttpClient())
@@ -97,6 +97,8 @@ class DesktopTokenProvider internal constructor(
         private const val MAX_SIDECAR_LOG_LINE = 500
         private const val PROCESS_STOP_TIMEOUT_SECONDS = 1L
         private const val TOKEN_CACHE_TTL_MS = 10L * 60L * 1000L
+        private const val SIDECAR_IDLE_STOP_DELAY_MS = 3_000L
+        private const val PAGE_BOUND_IDLE_UNLOAD_DELAY_MS = 15_000L
         private const val PAGE_BOUND_FAILURES_BEFORE_SIDECAR = 3
         private const val MAX_FAILURE_MESSAGE_LENGTH = 200
         private val POT_RESPONSE_JSON = Json { ignoreUnknownKeys = true }
@@ -109,6 +111,7 @@ class DesktopTokenProvider internal constructor(
     private var bootstrap: Deferred<Boolean>? = null
     private val maintenanceScope = maintenanceScope ?: bootstrapScope
     private var pageBoundIdleJob: Job? = null
+    private var sidecarIdleJob: Job? = null
 
     @Volatile
     private var pageBoundFallbackActivated = false
@@ -229,7 +232,12 @@ class DesktopTokenProvider internal constructor(
                         return@withLock pageBoundToken(runtime, videoId, visitorData, cookie)
                     }
                     if (!acceptsSidecar) return@withLock null
-                    cachedSidecarToken(videoId, visitorData, cookie)?.let { return@withLock it }
+                    sidecarIdleJob?.cancel()
+                    sidecarIdleJob = null
+                    cachedSidecarToken(videoId, visitorData, cookie)?.let {
+                        if (endpoint.managed && process?.isAlive == true) scheduleSidecarRelease(visitorData, cookie)
+                        return@withLock it
+                    }
                     if (sidecarFailureCooldown.isCoolingDown(visitorData, cookie)) {
                         return@withLock fallbackPageBoundRuntime?.takeIf { acceptsPageBound }?.let {
                             pageBoundFallbackActivated = true
@@ -249,54 +257,60 @@ class DesktopTokenProvider internal constructor(
                         YtLogger.w(TAG, "PO token sidecar unavailable, falling back to the page-bound WebView")
                         return@withLock pageBoundToken(fallback, videoId, visitorData, cookie)
                     }
-                    val cachedPlayerToken =
-                        sidecarPlayerRequestToken
-                            ?.takeIf {
-                                sidecarPlayerVisitorData == visitorData &&
-                                    sidecarPlayerCookie == cookie &&
-                                    nowMs() < sidecarPlayerExpiresAtMs
-                            }?.let { PotResponse(it, visitorData) }
-                    val (playerToken, streamingToken) =
-                        coroutineScope {
-                            val playerRequest = if (cachedPlayerToken == null) async { requestToken(visitorData) } else null
-                            val streamingRequest = async { requestToken(videoId) }
-                            (cachedPlayerToken ?: checkNotNull(playerRequest).await()) to streamingRequest.await()
-                        }
-                    if (playerToken.contentBinding != visitorData || streamingToken.contentBinding != videoId) {
-                        sidecarFailureCooldown.recordFailure(visitorData, cookie)
-                        return@withLock null
-                    }
-                    sidecarFailureCooldown.reset()
-                    val tokenExpiresAtMs = nowMs() + TOKEN_CACHE_TTL_MS
-                    val entryExpiresAtMs =
-                        if (cachedPlayerToken == null) {
-                            sidecarPlayerRequestToken = playerToken.poToken
-                            sidecarPlayerVisitorData = visitorData
-                            sidecarPlayerCookie = cookie
-                            sidecarPlayerExpiresAtMs = tokenExpiresAtMs
-                            tokenExpiresAtMs
-                        } else {
-                            minOf(tokenExpiresAtMs, sidecarPlayerExpiresAtMs)
-                        }
-                    YtLogger.d(
-                        TAG,
-                        "getPoToken provider=sidecar target=visitor+video elapsed=${Clock.System
-                            .now()
-                            .toEpochMilliseconds() - startTime}ms",
-                    )
-                    PoTokenResult(
-                        playerRequestToken = playerToken.poToken,
-                        streamingDataToken = streamingToken.poToken,
-                        visitorData = visitorData,
-                    ).also { result ->
-                        synchronized(tokenCacheLock) {
-                            if (sidecarCacheVisitorData != visitorData || sidecarCacheCookie != cookie) {
-                                sidecarTokens.clear()
-                                sidecarCacheVisitorData = visitorData
-                                sidecarCacheCookie = cookie
+                    try {
+                        val cachedPlayerToken =
+                            sidecarPlayerRequestToken
+                                ?.takeIf {
+                                    sidecarPlayerVisitorData == visitorData &&
+                                        sidecarPlayerCookie == cookie &&
+                                        nowMs() < sidecarPlayerExpiresAtMs
+                                }?.let { PotResponse(it, visitorData) }
+                        val (playerToken, streamingToken) =
+                            coroutineScope {
+                                val playerRequest = if (cachedPlayerToken == null) async { requestToken(visitorData) } else null
+                                val streamingRequest = async { requestToken(videoId) }
+                                (cachedPlayerToken ?: checkNotNull(playerRequest).await()) to streamingRequest.await()
                             }
-                            sidecarTokens[videoId] = CachedPageBoundToken(result, entryExpiresAtMs)
-                            while (sidecarTokens.size > 32) sidecarTokens.remove(sidecarTokens.keys.first())
+                        if (playerToken.contentBinding != visitorData || streamingToken.contentBinding != videoId) {
+                            sidecarFailureCooldown.recordFailure(visitorData, cookie)
+                            return@withLock null
+                        }
+                        sidecarFailureCooldown.reset()
+                        val tokenExpiresAtMs = nowMs() + TOKEN_CACHE_TTL_MS
+                        val entryExpiresAtMs =
+                            if (cachedPlayerToken == null) {
+                                sidecarPlayerRequestToken = playerToken.poToken
+                                sidecarPlayerVisitorData = visitorData
+                                sidecarPlayerCookie = cookie
+                                sidecarPlayerExpiresAtMs = tokenExpiresAtMs
+                                tokenExpiresAtMs
+                            } else {
+                                minOf(tokenExpiresAtMs, sidecarPlayerExpiresAtMs)
+                            }
+                        YtLogger.d(
+                            TAG,
+                            "getPoToken provider=sidecar target=visitor+video elapsed=${Clock.System
+                                .now()
+                                .toEpochMilliseconds() - startTime}ms",
+                        )
+                        PoTokenResult(
+                            playerRequestToken = playerToken.poToken,
+                            streamingDataToken = streamingToken.poToken,
+                            visitorData = visitorData,
+                        ).also { result ->
+                            synchronized(tokenCacheLock) {
+                                if (sidecarCacheVisitorData != visitorData || sidecarCacheCookie != cookie) {
+                                    sidecarTokens.clear()
+                                    sidecarCacheVisitorData = visitorData
+                                    sidecarCacheCookie = cookie
+                                }
+                                sidecarTokens[videoId] = CachedPageBoundToken(result, entryExpiresAtMs)
+                                while (sidecarTokens.size > 32) sidecarTokens.remove(sidecarTokens.keys.first())
+                            }
+                        }
+                    } finally {
+                        if (endpoint.managed && process?.isAlive == true) {
+                            scheduleSidecarRelease(visitorData, cookie)
                         }
                     }
                 } catch (e: CancellationException) {
@@ -327,7 +341,8 @@ class DesktopTokenProvider internal constructor(
         withContext(Dispatchers.IO) {
             mutex.withLock {
                 val startTime = System.currentTimeMillis()
-                if (activePageBoundRuntime != null) return@withLock
+                // Start the managed sidecar on demand so idle or tokenless playback never holds a 60+ MB helper process.
+                if (activePageBoundRuntime != null || endpoint.managed) return@withLock
                 if (sidecarFailureCooldown.isCoolingDown(null, cookie)) return@withLock
                 if (!ensureServerRunning()) {
                     sidecarFailureCooldown.recordFailure(null, cookie)
@@ -360,8 +375,13 @@ class DesktopTokenProvider internal constructor(
                 pageBoundFailureCooldown.reset()
                 sidecarFailureCooldown.reset()
                 pageBoundIdleJob?.cancel()
+                pageBoundIdleJob = null
+                sidecarIdleJob?.cancel()
+                sidecarIdleJob = null
                 synchronized(tokenCacheLock) { pageBoundTokens.clear() }
-                pageBoundRuntime?.reset()
+                if (pageBoundFallbackActivated || !preferSidecar) {
+                    pageBoundRuntime?.reset()
+                }
                 shutdown()
             }
         }
@@ -369,12 +389,16 @@ class DesktopTokenProvider internal constructor(
 
     override suspend fun invalidateAttestation() {
         mutex.withLock {
-            if (pageBoundRuntime?.available == true) pageBoundFallbackActivated = true
+            val hadPageBound = pageBoundFallbackActivated || !preferSidecar
             pageBoundIdleJob?.cancel()
+            pageBoundIdleJob = null
+            sidecarIdleJob?.cancel()
+            sidecarIdleJob = null
             synchronized(tokenCacheLock) { pageBoundTokens.clear() }
             resetPageBoundMinter()
             resetSidecarTokenCache()
-            pageBoundRuntime?.reset()
+            if (hadPageBound) pageBoundRuntime?.reset()
+            stopManagedSidecar()
         }
     }
 
@@ -503,12 +527,75 @@ class DesktopTokenProvider internal constructor(
                         }
                     }
                 }
-                delay(120_000)
+                delay(PAGE_BOUND_IDLE_UNLOAD_DELAY_MS)
                 mutex.withLock {
+                    if (pageBoundIdleJob !== coroutineContext[Job]) return@withLock
                     resetPageBoundMinter()
                     runtime.reset()
+                    pageBoundIdleJob = null
                 }
             }
+    }
+
+    private fun scheduleSidecarRelease(
+        visitorData: String,
+        cookie: String?,
+    ) {
+        if (!endpoint.managed) return
+        sidecarIdleJob?.cancel()
+        sidecarIdleJob =
+            maintenanceScope.launch {
+                delay(1_000)
+                val shouldKeepWaiting =
+                    mutex.withLock {
+                        if (sidecarIdleJob !== coroutineContext[Job] || process?.isAlive != true) return@withLock false
+                        val playerToken =
+                            sidecarPlayerRequestToken
+                                ?.takeIf {
+                                    sidecarPlayerVisitorData == visitorData &&
+                                        sidecarPlayerCookie == cookie &&
+                                        nowMs() < sidecarPlayerExpiresAtMs
+                                }
+                                ?: return@withLock true
+                        val playerExpiresAtMs = sidecarPlayerExpiresAtMs
+                        for (videoId in upcomingVideoIds().distinct().take(2)) {
+                            if (cachedSidecarToken(videoId, visitorData, cookie) != null) continue
+                            try {
+                                val streamingToken = withTimeoutOrNull(1_000) { requestToken(videoId) } ?: break
+                                if (streamingToken.contentBinding != videoId) break
+                                val entryExpiresAtMs = minOf(nowMs() + TOKEN_CACHE_TTL_MS, playerExpiresAtMs)
+                                val result =
+                                    PoTokenResult(
+                                        playerRequestToken = playerToken,
+                                        streamingDataToken = streamingToken.poToken,
+                                        visitorData = visitorData,
+                                    )
+                                synchronized(tokenCacheLock) {
+                                    if (sidecarCacheVisitorData != visitorData || sidecarCacheCookie != cookie) break
+                                    sidecarTokens[videoId] = CachedPageBoundToken(result, entryExpiresAtMs)
+                                    while (sidecarTokens.size > 32) sidecarTokens.remove(sidecarTokens.keys.first())
+                                }
+                            } catch (error: CancellationException) {
+                                throw error
+                            } catch (_: Exception) {
+                                break
+                            }
+                        }
+                        true
+                    }
+                if (!shouldKeepWaiting) return@launch
+                delay(SIDECAR_IDLE_STOP_DELAY_MS)
+                mutex.withLock {
+                    if (sidecarIdleJob !== coroutineContext[Job]) return@withLock
+                    stopManagedSidecar()
+                    sidecarIdleJob = null
+                }
+            }
+    }
+
+    private fun stopManagedSidecar() {
+        process?.let(::stopProcess)
+        process = null
     }
 
     private suspend fun getOrCreatePageBoundMinter(
@@ -883,8 +970,7 @@ class DesktopTokenProvider internal constructor(
 
     fun shutdown() {
         bootstrapScope.cancel()
-        process?.let(::stopProcess)
-        process = null
+        stopManagedSidecar()
         val _ = runCatching { sidecarClient.close() }
         val _ = runCatching { client.close() }
     }
