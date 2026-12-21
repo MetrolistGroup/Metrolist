@@ -19,7 +19,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import com.metrolist.android.BuildConfig
 import com.metrolist.android.extensions.findActivity
 import com.metrolist.android.locale.AppLocale
 import com.metrolist.android.locale.rememberAppLanguageChoices
@@ -98,7 +97,6 @@ internal fun OnboardingScreen(
         }
     var currentPageName by rememberSaveable { mutableStateOf(OnboardingPage.WELCOME.name) }
     var sendCrashReports by rememberSaveable { mutableStateOf(false) }
-    var fossNoticeDismissed by rememberSaveable { mutableStateOf(false) }
     var startingFresh by rememberSaveable { mutableStateOf(false) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
@@ -380,9 +378,6 @@ internal fun OnboardingScreen(
             onLogin = { onComplete(sendCrashReports, OnboardingDestination.LOGIN) },
             onRestore = { onComplete(sendCrashReports, OnboardingDestination.BACKUP_RESTORE) },
         )
-    }
-    if (BuildConfig.FOSS && page == OnboardingPage.WELCOME && !fossNoticeDismissed) {
-        FossNoticeDialog(onDismiss = { fossNoticeDismissed = true })
     }
 }
 

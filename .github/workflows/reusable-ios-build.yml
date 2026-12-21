@@ -151,7 +151,7 @@ jobs:
           devices = json.load(sys.stdin)["devices"]
           print(next(device["udid"] for runtime, items in devices.items() if ".iOS-" in runtime for device in items if device["name"].startswith("iPhone")))')
           xcrun simctl bootstatus "$device" -b
-          ./gradlew :shared:iosSimulatorArm64Test --device "$device" -Pmetrolist.sourceRevision=
+          ./gradlew :shared:iosSimulatorArm64Test --device "$device"
 
       - name: Shut down iOS simulator
         if: always()
@@ -281,7 +281,7 @@ jobs:
           [[ "${actual_sha256%% *}" == "$sha256" ]]
           chmod +x "$cli"
           dsyms="iosApp/build/Metrolist.xcarchive/dSYMs"
-          find "$dsyms" -maxdepth 1 -name '*.dSYM' | grep -q . || { echo "No dSYMs in $dsyms" >&2; exit 1; }
+          find "$dsyms" -maxdepth 1 -name '*.dSYM' | grep . >/dev/null || { echo "No dSYMs in $dsyms" >&2; exit 1; }
           "$cli" debug-files upload \
             --org metrolistgroup \
             --project metrolist-kmp \

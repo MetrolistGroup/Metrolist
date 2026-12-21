@@ -646,15 +646,35 @@ tasks.withType<Test>().configureEach {
 }
 
 val sentryDebugMetaProperties = layout.buildDirectory.file("generated/sentry/sentry-debug-meta.properties")
-val sentrySourceRevision =
-    providers
-        .gradleProperty("metrolist.sourceRevision")
-        .orElse(providers.environmentVariable("GITHUB_SHA"))
-        .map(String::trim)
-        .filter { it.matches(Regex("[0-9a-fA-F]{40}")) }
-        .orElse("local")
-        .get()
-val sentryBundleId = UUID.nameUUIDFromBytes("com.metrolist.desktop:$platform:$appVersion:$sentrySourceRevision".encodeToByteArray())
+// Match the source roots uploaded by upload-desktop-sentry, independent of checkout path and Git history.
+val sentryBundleId =
+    run {
+        val root = rootDir
+        val identity = "com.metrolist.desktop:$platform:$appVersion"
+        val sources =
+            fileTree(root) {
+                include("desktopApp/src/jvmMain/kotlin/**")
+                include("shared/src/commonMain/kotlin/**", "shared/src/jvmSharedMain/kotlin/**", "shared/src/desktopMain/kotlin/**")
+            }
+        sources.elements.map { files ->
+            val digest = MessageDigest.getInstance("SHA-256")
+            digest.update(identity.encodeToByteArray())
+            val paths = files.map { it.asFile.relativeTo(root).invariantSeparatorsPath }
+            for (path in paths.sorted()) {
+                digest.update(path.encodeToByteArray())
+                digest.update(0)
+                digest.update(
+                    root
+                        .resolve(path)
+                        .readText()
+                        .replace("\r\n", "\n")
+                        .encodeToByteArray(),
+                )
+                digest.update(0)
+            }
+            UUID.nameUUIDFromBytes(digest.digest()).toString()
+        }
+    }
 val generateSentryDebugMetaProperties =
     tasks.register<WriteProperties>("generateSentryDebugMetaProperties") {
         destinationFile.set(sentryDebugMetaProperties)
@@ -946,8 +966,9 @@ afterEvaluate {
                 "-Xshare:auto",
                 "-XX:+VerifySharedSpaces",
                 "-XX:+AutoCreateSharedArchive",
-                "-XX:SharedArchiveFile=$cdsCache/appcds-$sentryBundleId.jsa",
             )
+            val cache = cdsCache
+            launcherJvmArgs.add(sentryBundleId.map { "-XX:SharedArchiveFile=$cache/appcds-$it.jsa" })
         }
     }
 }
