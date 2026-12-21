@@ -2480,6 +2480,7 @@
     <string name="no_compatible_devices">Nessun dispositivo compatibile con Google Cast, FCast, DLNA o Metrolist trovato.</string>
     <string name="playlist_order_original">Ordine playlist</string>
     <string name="album_order_original">Ordine album</string>
+    <string name="show_player_collapse_button">Mostra il pulsante per ridurre il lettore</string>
     <string name="show_player_cast_button">Pulsante di trasmissione</string>
     <string name="show_player_video_button">Selettore audio/video</string>
     <string name="onboarding_language_lyrics_description">Scegli la lingua dell’app e come mostrare i testi.</string>
