@@ -101,7 +101,7 @@ internal fun prefersLyrics(
     candidate: LyricsWithProviderModel,
     current: LyricsWithProviderModel,
     providers: List<LyricsProvider> = Settings.shared.lyricsFetchProviders,
-    preferWordSynced: Boolean = false,
+    preferWordSynced: Boolean = Settings.shared.preferWordSyncedLyrics,
 ): Boolean {
     if (candidate.provider == USER_LYRICS_PROVIDER && current.provider != USER_LYRICS_PROVIDER) return true
     if (current.provider == USER_LYRICS_PROVIDER && candidate.provider != USER_LYRICS_PROVIDER) return false
@@ -789,20 +789,22 @@ class LyricsRepository(
                 !skipCache && (isRetiredLyricsProvider(it.provider) || providerPriority(it.provider, providers) != Int.MAX_VALUE)
             }
         bestResult?.let { onLyricsAvailable(it) }
+        val preferWordSynced = Settings.shared.preferWordSyncedLyrics
+        val preferredTiming = if (preferWordSynced) LyricsTimingKind.WORD_SYNCED else LyricsTimingKind.LINE_SYNCED
         for ((index, provider) in providers.withIndex()) {
             currentCoroutineContext().ensureActive()
             val results = fetchProviderLyrics(videoId, title, artist, duration, album, provider, isVideoContext = true)
             for (result in results.lyrics) {
                 if (!usableProviderLyrics(LyricsUtils.parseLyrics(result.lyrics))) continue
                 val current = bestResult
-                if (current == null || prefersLyrics(result, current, providers, Settings.shared.preferWordSyncedLyrics)) {
+                if (current == null || prefersLyrics(result, current, providers, preferWordSynced)) {
                     bestResult = result
                     currentCoroutineContext().ensureActive()
                     onLyricsAvailable(result)
                 }
             }
             val best = bestResult
-            if (best != null && LyricsUtils.hasPlaybackTiming(LyricsUtils.parseLyrics(best.lyrics)) &&
+            if (best != null && lyricsTimingKind(LyricsUtils.parseLyrics(best.lyrics)) >= preferredTiming &&
                 providerPriority(best.provider, providers) <= index
             ) {
                 break
