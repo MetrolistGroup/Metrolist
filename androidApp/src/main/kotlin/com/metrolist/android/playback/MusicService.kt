@@ -1959,6 +1959,20 @@ class MusicService :
         advanceQueueAfterCurrent()
     }
 
+    /** Rebuilding the decoder would read the same bad samples from a saved file again, so its song is streamed instead. */
+    private fun savedAudioRecoveryCategory(
+        category: PlaybackFailureCategory,
+        song: SongItem,
+        resource: PlaybackResource?,
+    ): PlaybackFailureCategory =
+        if (category == PlaybackFailureCategory.DECODER && PlaybackNetworkStateStore.current.connected &&
+            !song.isLocal && resource?.profileId == CACHED_AUDIO_PROFILE_ID
+        ) {
+            PlaybackFailureCategory.UNKNOWN
+        } else {
+            category
+        }
+
     /** Drops saved audio the player could not parse, and returns whether [resource] was such a file. */
     private suspend fun dropCorruptAudio(
         videoId: String,
@@ -2081,12 +2095,7 @@ class MusicService :
             failure.category.takeUnless { it == PlaybackFailureCategory.UNKNOWN }
                 ?: lastHttpStatusCode?.let(PlaybackFailureClassifier::fromHttpStatus)
                 ?: lastFailure.media3PlaybackFailureCategory()
-        // Rebuilding the decoder would read the same bad samples from the saved file again, so stream the song instead.
-        if (connected && failureCategory == PlaybackFailureCategory.DECODER && !song.isLocal &&
-            failedResource?.profileId == CACHED_AUDIO_PROFILE_ID
-        ) {
-            failureCategory = PlaybackFailureCategory.UNKNOWN
-        }
+        failureCategory = savedAudioRecoveryCategory(failureCategory, song, failedResource)
         val excludedProfiles = mutableSetOf<String>()
         var budget =
             (streamRecoveryBudget ?: PlaybackRecoveryBudget.starting(SystemClock.elapsedRealtime()))
@@ -2730,8 +2739,12 @@ class MusicService :
                 val httpStatusCode =
                     currentFailure.findMedia3HttpStatusCode() ?: currentFailure.findPlaybackHttpStatusCode()
                 val category =
-                    httpStatusCode?.let(PlaybackFailureClassifier::fromHttpStatus)
-                        ?: currentFailure.media3PlaybackFailureCategory()
+                    savedAudioRecoveryCategory(
+                        httpStatusCode?.let(PlaybackFailureClassifier::fromHttpStatus)
+                            ?: currentFailure.media3PlaybackFailureCategory(),
+                        playbackSong,
+                        resource,
+                    )
                 if (PlaybackRecoveryPolicy.requiresFreshUrl(category)) {
                     budget = budget.forPlaybackFailure(playbackPosition, SystemClock.elapsedRealtime(), category)
                 }

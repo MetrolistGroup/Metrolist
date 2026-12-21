@@ -2867,6 +2867,8 @@ object PlayerState {
                     emptyList(),
                     startPaused = true,
                     resumeCurrent = !trackChanged,
+                    // Outside a session this runs on the Device Connect event loop, which must not wait for the network.
+                    wantsPlayback = { state.playing && deviceConnect.isActive },
                     shouldCommit = shouldCommit,
                 )
             if (!shouldCommit()) return@withContext
@@ -3715,6 +3717,8 @@ object PlayerState {
         startIndex: Int? = null,
         startPaused: Boolean = false,
         resumeCurrent: Boolean = false,
+        // Synchronized songs load paused and start later, so startPaused does not say whether playback is wanted.
+        wantsPlayback: () -> Boolean = { true },
         onSelection: (Long) -> Unit = {},
         shouldCommit: () -> Boolean = { true },
     ): Boolean {
@@ -3818,7 +3822,7 @@ object PlayerState {
                 Logger.i("PlayerState", "Started cached playback (suspend)")
             } else {
                 val resource =
-                    fetchPlaybackResourceWhenReachable(playableTrack, ::isCurrent, wantsPlayback = { !startPaused })
+                    fetchPlaybackResourceWhenReachable(playableTrack, ::isCurrent, wantsPlayback)
                 if (resource != null && isCurrent()) {
                     val liveTrack = playableTrack.matchingLiveState(resource)
                     if (liveTrack !== playableTrack) (stagedQueue ?: queue).replaceCurrent(liveTrack)
