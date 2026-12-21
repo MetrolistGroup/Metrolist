@@ -734,7 +734,7 @@
     <string name="discord_status_not_initialized">초기화되지 않음</string>
     <!-- Translators: Label for authorized in the Discord integration. -->
     <string name="discord_status_authorized">인증됨</string>
-    <string name="discord_activity_sharing_hint">If others can\'t see your music, check \"Share my activity\" in this account\'s Discord settings.</string>
+    <string name="discord_activity_sharing_hint">If others can't see your music, check "Share my activity" in this account's Discord settings.</string>
     <!-- Translators: Error message about denied in the Discord integration. -->
     <string name="discord_error_denied">Discord에서 인증을 거부했습니다.</string>
     <!-- Translators: Error message about connection in the Discord integration. -->
@@ -1257,7 +1257,7 @@
     <!-- Translators: Title of the Android Auto setting for voice queries that match both a song title and an artist name. -->
     <string name="android_auto_voice_search_name_conflict">Voice search name conflicts</string>
     <!-- Translators: Description text beneath the voice search name conflict option in the Android Auto settings. -->
-    <string name="android_auto_voice_search_name_conflict_desc">Choose whether a name that matches both a song and an artist starts the song or the artist\'s songs.</string>
+    <string name="android_auto_voice_search_name_conflict_desc">Choose whether a name that matches both a song and an artist starts the song or the artist's songs.</string>
     <!-- Translators: Option label for preferring the song title when a voice query matches both a song and an artist. -->
     <string name="android_auto_voice_search_prefer_song">Prefer song</string>
     <!-- Translators: Option label for preferring the artist when a voice query matches both a song and an artist. -->
@@ -2923,7 +2923,7 @@
     <!-- Translators: Warning beneath the sensitive-data message in advanced YouTube sign-in. -->
     <string name="token_login_sensitive_warning_generic">토큰을 절대 공유하지 마세요.</string>
     <!-- Translators: The labels are the signed-in token menu item, Show token, Save changes and Sign in. -->
-    <string name="token_login_guide">1. On a device where you are signed in, open the Metrolist account menu and select \"%1$s\". Turn on \"%2$s\" and copy the entire token.\n2. On this device, turn on \"%2$s\", replace all the text with your token and select \"%3$s\".\n\nIf verification fails, check your connection and make sure you copied the whole token. If you are still signed out, choose \"%4$s\" in the account menu.\n\nAnyone with your token can access your account.</string>
+    <string name="token_login_guide">1. On a device where you are signed in, open the Metrolist account menu and select "%1$s". Turn on "%2$s" and copy the entire token.\n2. On this device, turn on "%2$s", replace all the text with your token and select "%3$s".\n\nIf verification fails, check your connection and make sure you copied the whole token. If you are still signed out, choose "%4$s" in the account menu.\n\nAnyone with your token can access your account.</string>
     <!-- Translators: Error message about missing auth cookie in the advanced YouTube sign-in. -->
     <string name="token_login_error_missing_auth_cookie">비어 있지 않은 SAPISID, __Secure-1PAPISID 또는 __Secure-3PAPISID 쿠키를 포함하세요.</string>
     <!-- Translators: Heading for picker in the account menu. -->
@@ -3058,7 +3058,7 @@
     <string name="cast_background_expired">Background casting ended. Reconnect and keep Metrolist open.</string>
     <string name="cast_listen_together_active">Leave Listen Together before casting.</string>
     <string name="cast_device_description_url">Device description URL</string>
-    <string name="cast_device_description_url_hint">Use the renderer\'s HTTP device description URL with its private IPv4 address. Hostnames are not supported.</string>
+    <string name="cast_device_description_url_hint">Use the renderer's HTTP device description URL with its private IPv4 address. Hostnames are not supported.</string>
     <!-- Translators: Message explaining permission required in the casting. -->
     <string name="cast_permission_required">전송할 기기를 찾으려면 로컬 네트워크 접근 권한이 필요합니다.</string>
     <!-- Translators: Imperative action label for no media in the casting. -->
@@ -5043,7 +5043,7 @@
     <string name="copy_error">Copy error</string>
     <string name="playlist_save_stopped">Stopped adding to %1$s. Retry to finish.</string>
     <string name="playlist_cache_failed">Saved to %1$s on YouTube. Retry to refresh this device.</string>
-    <string name="playlist_save_failed">Couldn\'t add to %1$s</string>
+    <string name="playlist_save_failed">Couldn't add to %1$s</string>
     <string name="playlist_save_pending">Saved to %1$s. Will sync when online.</string>
     <string name="playlist_save_skipped">Skipped duplicates in %1$s</string>
     <string name="playlist_add_progress">%2$d곡 중 %1$d곡 처리됨</string>
@@ -5353,7 +5353,7 @@
     <string name="keep_paused_on_song_change">노래를 바꿀 때 일시중지 유지</string>
     <string name="keep_paused_on_song_change_description">이 기기에서 건너뛰거나 다른 노래를 선택해도 일시중지 상태 유지</string>
     <string name="play_alongside_other_apps">Play alongside other apps</string>
-    <string name="play_alongside_other_apps_description">Keep music playing when other apps play audio or use the microphone. Metrolist won\'t request audio focus except in cars, which need it to play sound.</string>
+    <string name="play_alongside_other_apps_description">Keep music playing when other apps play audio or use the microphone. Metrolist won't request audio focus except in cars, which need it to play sound.</string>
     <string name="error_audio_output_unavailable">오디오 출력을 사용할 수 없습니다. 시스템 오디오 설정을 확인한 뒤 다시 재생하세요.</string>
     <string name="playlist_removed_from_youtube">이 재생목록은 YouTube Music에서 더 이상 사용할 수 없어 보관함에서 삭제되었습니다. 다운로드한 노래는 계속 들을 수 있습니다.</string>
     <string name="mini_player_cookie_artwork">쿠키 모양 아트워크</string>
