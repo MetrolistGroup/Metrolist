@@ -1,15 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Upstream InnerTune strings -->
+<!-- Do not add new features here -->
+<!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
+<!-- "InnerTune" is replaced with "Metrolist" -->
 <!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Bottom navigation -->
     <string name="home">होम</string>
     <string name="offline_mode">अफलाइन मोड</string>
     <string name="songs">गीतहरू</string>
     <string name="artists">कलाकारहरू</string>
+    <string name="verified_artists">प्रमाणित कलाकारहरू</string>
     <string name="albums">एल्बमहरू</string>
     <string name="playlists">प्लेलिस्टहरू</string>
+    <!-- Top bar -->
     <plurals name="n_selected">
         <item quantity="one">%1$dवटा छानियो</item>
         <item quantity="other">%1$dवटा छानिए</item>
     </plurals>
+    <!-- Home -->
     <string name="history">सुनाइ इतिहास</string>
     <string name="mood_and_genres">मुड र विधाहरू</string>
     <string name="account">खाता</string>
@@ -21,11 +29,13 @@
     <string name="podcasts_for_you">तपाईँका लागि पोडकास्टहरू</string>
     <string name="recap">सारांश</string>
     <string name="home_unavailable">होम उपलब्ध छैन</string>
+    <!-- History -->
     <string name="today">आज</string>
     <string name="yesterday">हिजो</string>
     <string name="this_week">यो हप्ता</string>
     <string name="last_week">गएको हप्ता</string>
     <string name="most_viewed_videos">सबैभन्दा धेरै हेरिएका साङ्गीतिक भिडियोहरू</string>
+    <!-- Search -->
     <string name="search">खोज्नुहोस्</string>
     <string name="search_library">तपाईँको लाइब्रेरीमा खोज्नुहोस्</string>
     <string name="filter_library">लाइब्रेरी</string>
@@ -34,13 +44,18 @@
     <string name="filter_videos">भिडियोहरू</string>
     <string name="filter_community_playlists">कम्युनिटी प्लेलिस्टहरू</string>
     <string name="filter_featured_playlists">विशेष प्लेलिस्टहरू</string>
+    <!-- Album screen -->
     <string name="other_versions">अन्य संस्करणहरू</string>
+    <!-- Playlist -->
     <string name="liked_songs">मन परेका गीतहरू</string>
     <string name="downloaded_songs">डाउनलोड गरिएका गीतहरू</string>
+    <!-- Button -->
     <string name="retry">पुन: प्रयास गर्नुहोस्</string>
     <string name="shuffle">शफल</string>
     <string name="reset">रिसेट गर्नुहोस्</string>
+    <string name="settings_reset_to_default">पूर्वनिर्धारितमा रिसेट गर्नुहोस्</string>
     <string name="mix">मिक्स</string>
+    <!-- Menu -->
     <string name="details">विवरणहरू</string>
     <string name="edit">सम्पादन गर्नुहोस्</string>
     <string name="start_radio">रेडियो सुरु गर्नुहोस्</string>
@@ -60,10 +75,22 @@
         <item quantity="one">%2$d मध्ये %1$dवटा गीत डाउनलोड भयो, %3$dवटामा समस्या आयो</item>
         <item quantity="other">%2$d मध्ये %1$dवटा गीतहरु डाउनलोड भयो, %3$dवटामा समस्या आयो</item>
     </plurals>
+    <plurals name="downloads_failed_banner">
+        <item quantity="one">%1$d डाउनलोड असफल भयो</item>
+        <item quantity="other">%1$d डाउनलोडहरू असफल भए</item>
+    </plurals>
+    <plurals name="download_queue_pending">
+        <item quantity="one">%1$d गीत डाउनलोड सूचीमा छ</item>
+        <item quantity="other">%1$d गीतहरू डाउनलोड सूचीमा छन्</item>
+    </plurals>
+    <string name="download_paused">रोकिएको</string>
     <string name="download_pause_all">सबै रोक्नुहोस्</string>
     <string name="download_resume_all">सबै फेरि सुरु गर्नुहोस्</string>
     <string name="download_cancel_all">सबै रद्द गर्नुहोस्</string>
+    <string name="downloads_empty">कुनै डाउनलोड भइरहेको छैन</string>
+    <string name="downloads_empty_hint">तपाईंले अफलाइन सुन्नका लागि बचत गर्नुभएका गीतहरू डाउनलोड हुँदै गर्दा यहाँ देखिनेछन्।</string>
     <string name="remove_download">डाउनलोड हटाउनुहोस्</string>
+    <string name="remove_all_downloads">सबै डाउनलोडहरू हटाउनुहोस्</string>
     <string name="add_to_playlist">प्लेलिस्टमा हाल्नुहोस</string>
     <string name="view_artist">कलाकार पृष्ठ</string>
     <string name="view_song_info">गीतको जानकारी हेर्नुहोस्</string>
@@ -73,9 +100,11 @@
     <string name="delete">फाल्नुहोस्</string>
     <string name="remove_from_queue">लाइनबाट हटाउनुहोस्</string>
     <string name="search_online">अनलाइन खोज्नुहोस्</string>
+    <!-- Sort menu -->
     <string name="sort_by_create_date">हालिएको मिति</string>
     <string name="sort_by_name">नाम</string>
     <string name="sort_by_year">वर्ष</string>
+    <!-- Dialog -->
     <string name="media_id">मिडिया आईडि</string>
     <string name="mime_type">माइमको प्रकार</string>
     <string name="codecs">कोडेकहरु</string>
@@ -88,6 +117,13 @@
     <string name="unknown">अज्ञात</string>
     <string name="copied">क्लिपबोर्डमा राखियो</string>
     <string name="edit_lyrics">लिरिक्स परिमार्जन गर्नुहोस्</string>
+    <string name="lyrics_song_artist">गीतको कलाकार</string>
+    <string name="lyrics_capability_line_syllable">हरफ र शब्दोच्चार</string>
+    <string name="lyrics_capability_line_syllable_unsynced">हरफ, शब्दोच्चार र असंक्रोनिक</string>
+    <string name="lyrics_capability_line_unsynced">हरफ र असंक्रोनिक</string>
+    <string name="lyrics_capability_line">हरफ</string>
+    <string name="lyrics_capability_unsynced">असंक्रोनिक</string>
+    <string name="lyrics_youtube_captions">युट्युब क्याप्सन</string>
     <string name="search_lyrics">लिरिक्स खोज्नुहोस्</string>
     <string name="select_songs">गीतहरु छान्नुहोस्</string>
     <string name="edit_song">गीत परिमार्जन गर्नुहोस्</string>
@@ -95,10 +131,17 @@
     <string name="song_artists">गीतका कलाकारहरू</string>
     <string name="save">सेभ</string>
     <string name="edit_playlist">प्लेलिस्ट परिमार्जन गर्नुहोस्</string>
+    <string name="edit_playlist_cover">प्लेलिस्ट कभर सम्पादन गर्नुहोस्</string>
+    <string name="edit_playlist_cover_note">प्लेलिस्ट कभर परिवर्तन गर्न तपाईंको खाता फोन नम्बरसँग लिङ्क गरिएको र YouTube Music मा प्रमाणित भएको हुनुपर्छ</string>
+    <string name="edit_playlist_cover_note_wait">तस्बिर छनोट गरेपछि, तपाईंको प्लेलिस्टमा नयाँ कभर देखिन केही समय पर्खनुहोस्</string>
+    <string name="choose_from_library">लाइब्रेरीबाट छान्नुहोस्</string>
+    <string name="remove_custom_image">कस्टम तस्बिर हटाउनुहोस्</string>
+    <string name="playlist_cover_update_failed">प्लेलिस्ट कभर अद्यावधिक गर्न सकिएन</string>
     <string name="create_playlist">प्लेलिस्ट बनाउनुहोस्</string>
     <string name="error_playlist_name_empty">प्लेलिस्टको नाम खाली राख्न मिल्दैन।</string>
     <string name="duplicates">प्रतिलिपिहरु</string>
     <string name="add_anyway">जसरीपनि राख्नुहोस्</string>
+    <!-- Noun -->
     <plurals name="n_artist">
         <item quantity="one">%1$d कलाकार</item>
         <item quantity="other">%1$d कलाकारहरू</item>
@@ -119,18 +162,24 @@
         <item quantity="one">%1$d वर्ष</item>
         <item quantity="other">%1$d वर्ष</item>
     </plurals>
+    <!-- Snackbar -->
     <string name="undo">अन्डु गर्नुहोस्</string>
+    <!-- Player -->
     <string name="lyrics_not_found">लिरिक्स भेटिएन</string>
     <string name="sleep_timer">स्लिप टाइमर</string>
     <string name="sleep_timer_end_current_song">वर्तमान गीतको अन्त्यसम्म</string>
     <string name="sleep_timer_fade_out_enabled">अन्त्य मिनेटमा गीत बिलाउँदै जानेछ।</string>
     <string name="sleep_timer_remaining">बाँकी: %1$s</string>
     <string name="sleep_timer_cancel">टाइमर बन्द गर्नुहोस्</string>
+    <string name="sleep_timer_hour">घण्टा</string>
+    <string name="sleep_timer_minute">मिनेट</string>
     <string name="error_unknown">अज्ञात त्रुटि</string>
+    <!-- Player action -->
     <string name="action_like">लाइक</string>
     <string name="repeat_mode_off">पुनरावृत्ति मोड अफ</string>
     <string name="repeat_mode_one">पुनरावृत्ति मोड अन</string>
     <string name="repeat_mode_all">लाइनका गीतहरू दोहोर्याउनुहोस्</string>
+    <!-- Queue Title -->
     <string name="up_next">यसपछि</string>
     <string name="queue_loading">लाइनका गीतहरू लोड गर्दै…</string>
     <string name="calculating">गणना गर्दै…</string>
@@ -139,7 +188,9 @@
         <item quantity="other">%1$d गीतहरूको अवधी · %2$s</item>
     </plurals>
     <string name="suggested_tracks">प्रस्तावित</string>
+    <!-- Notification name -->
     <string name="playback_notification_channel_name">पार्श्वमञ्च</string>
+    <!-- Settings -->
     <string name="settings">सेटिङ्स</string>
     <string name="theme_mode">थिम मोड</string>
     <string name="pure_black">पूर्ण कालो</string>
@@ -157,6 +208,7 @@
     <string name="audio_quality_high">उच्च</string>
     <string name="audio_quality_low">कम</string>
     <string name="queue">क्यु</string>
+    <string name="now_playing">अहिले बजिरहेको</string>
     <string name="persistent_queue">स्टार्टअपमा क्यु पुनर्स्थापना गर्नुहोस्</string>
     <string name="persistent_queue_desc">एप सुरु हुँदा आफ्नो पछिल्लो क्यु पुनर्स्थापना गर्नुहोस्</string>
     <string name="auto_load_more">समान गीतहरू स्वचालित रूपमा थप्नुहोस्</string>
@@ -170,7 +222,6 @@
     <string name="music_video_quality" tools:ignore="MissingTranslation">म्युजिक भिडियो गुणस्तर</string>
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">डिफल्ट म्युजिक भिडियो रिजोल्युसन</string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">स्वचालित</string>
-    <string name="music_video_quality_resolution" tools:ignore="MissingTranslation" translatable="false">%1$sp</string>
     <string name="music_video_resolution" tools:ignore="MissingTranslation">भिडियो रिजोल्युसन</string>
     <string name="music_video_resolution_desc" tools:ignore="MissingTranslation">यस म्युजिक भिडियोको रिजोल्युसन परिवर्तन गर्नुहोस्</string>
     <string name="music_video_resolution_current" tools:ignore="MissingTranslation">हाल चलिरहेको</string>
@@ -201,16 +252,35 @@
     <string name="podcasts">पोडकास्टहरू</string>
     <string name="download_location">डाउनलोड स्थान</string>
     <string name="animated_cover_resolution">एनिमेटेड कभर गुणसतर</string>
+    <string name="animated_cover_resolution_desc">एकल-रिजोल्युसन क्लिपहरूले तिनीहरूको मूल रिजोल्युसन प्रयोग गर्दछ</string>
     <string name="animated_cover_resolution_low">कम (360p)</string>
     <string name="animated_cover_resolution_medium">मध्यम (720p)</string>
     <string name="animated_cover_resolution_high">उच्च (1080p)</string>
     <string name="animated_cover_resolution_original">मूल</string>
+    <string name="apple_music_artist_images_title">एप्पल संगीत कलाकार छविहरू</string>
+    <string name="apple_music_artist_images_description">कलाकार पृष्ठहरूमा उच्च-रिजोल्युसन एप्पल संगीत प्रोफाइल छविहरू प्रयोग गर्नुहोस्</string>
+    <string name="apple_music_artist_videos_title">एप्पल संगीत कलाकार प्रोफाइल भिडियो</string>
+    <string name="apple_music_artist_videos_description">उपलब्ध हुँदा कलाकार पृष्ठहरूमा एनिमेटेड Apple Music प्रोफाइल भिडियोहरू प्ले गर्नुहोस्</string>
+    <string name="apple_music_artist_video_quality_title">कलाकार प्रोफाइल भिडियो गुणस्तर</string>
+    <string name="apple_music_artist_video_quality_description">एनिमेटेड कलाकार प्रोफाइल भिडियोहरूको लागि अधिकतम रिजोलुसन छनौट गर्नुहोस्</string>
+    <string name="youtube_canvas_quality">YouTube क्यानभास गुणस्तर</string>
+    <string name="youtube_canvas_quality_desc">क्यानभास पृष्ठभूमिमा देखाइने YouTube संगीत भिडियोहरूको रिजोल्युसन</string>
+    <string name="youtube_video_canvas">YouTube भिडियो क्यानभास</string>
+    <string name="play_music_videos">सङ्गीत भिडियोहरू प्ले गर्नुहोस्</string>
+    <string name="player_canvas_desc">उपलब्ध हुँदा विस्तारित प्लेयरको पछाडि Spotify र YouTube Canvas भिडियोहरू बजाउनुहोस्, यसले बढी भण्डारण र मोबाइल डेटा प्रयोग गर्छ</string>
     <string name="enable_animated_covers">एनिमेटेड कभरहरू</string>
+    <string name="disable_animated_artwork_on_mobile_data">मोबाइल डेटामा एनिमेटेड कलाकृति असक्षम पार्नुहोस्</string>
+    <string name="disable_animated_artwork_on_mobile_data_desc">एनिमेसनहरू क्यास हुँदा पनि मोबाइल डेटामा स्थिर कलाकृति देखाउनुहोस्</string>
     <string name="enable_animated_covers_desc">उपलब्ध हुँदा Apple Music बाट अनिमेटेड एल्बम आर्टवर्क देखाउनुहोस्। यसले बढी स्टोरेज र मोबाइल डेटा प्रयोग गर्छ।</string>
     <string name="pause_listen_history">सुन्ने इतिहास रोक्नुहोस्</string>
+    <string name="settings_history_playlists">सुन्ने इतिहास प्लेलिस्ट</string>
+    <string name="settings_history_playlists_desc">तपाईंको सुनाई इतिहासबाट साप्ताहिक र मासिक प्लेलिस्टहरू सिर्जना गर्नुहोस्। तिनीहरू स्वचालित रूपमा ताजा हुन्छन् र तपाईंको पुस्तकालयमा देखा पर्दछन्।</string>
+    <string name="history_playlist_weekly">साप्ताहिक शीर्ष गीतहरू</string>
+    <string name="history_playlist_monthly">मासिक शीर्ष गीतहरू</string>
     <string name="queue_youtube_history_when_offline">अफलाइन हुँदा YouTube इतिहास क्युमा राख्नुहोस्</string>
     <string name="queue_youtube_history_when_offline_desc">यो डिभाइसमा सुनेका रिपोर्टहरू बचत गर्छ। एप चलिरहँदा फेरि जोडिएपछि पुनः प्रयास गर्छ। इतिहास बन्द हुँदा रेकर्ड गर्दैन।</string>
     <string name="search_history">खोज इतिहास</string>
+    <string name="hide_recent_searches">"हालका खोजहरूबाट" लुकाउनुहोस्</string>
     <string name="pause_search_history">खोज इतिहास रोकनुहोस</string>
     <string name="clear_search_history">खोज इतिहास हटाउनुहोस्</string>
     <string name="settings_clear_search_history_description">यस उपकरण र YouTube बाट संचित खोज प्रश्नहरू हटाउनुहोस्</string>
@@ -235,6 +305,7 @@
     <string name="backup_create_failed">ब्याकअप बनाउन सकिएन</string>
     <string name="restore_failed">ब्याकप पुनर्स्थापन गर्न सकिएन</string>
     <string name="dismiss">हटाउनुहोस्</string>
+    <string name="bottom_sheet_pane_title">बटम शिट</string>
     <string name="preview">पूर्वावलोकन</string>
     <string name="about">बारेमा</string>
     <string name="credits_android_lead">मुख्य Android विकासकर्ता</string>
@@ -242,6 +313,7 @@
     <string name="credits_creator">Metrolist को सिर्जनाकर्ता</string>
     <string name="credits_android_developer">Android विकासकर्ता</string>
     <string name="credits_desktop_developer">Desktop विकसकर्ता</string>
+    <string name="credits_multiplatform_developer">बहु प्लेटफार्म विकासकर्ता</string>
     <string name="credits_macos_developer">macOS विकासकर्ता</string>
     <string name="credits_windows_developer">Windows विकासकर्ता</string>
     <string name="credits_lyrics_ui_services">लिरिक्स इन्टरफेस र सेवाहरू</string>
@@ -252,7 +324,11 @@
     <string name="sponsor_developer">विकासकर्तालाई प्रायोजन गर्नुहोस्</string>
     <string name="credits_license_name">लाइसेन्स</string>
     <string name="credits_license_desc">मेट्रोलिस्ट GPL-3.0 लाइसेन्स अन्तर्गत लाइसेन्स गरिएको छ</string>
+    <string name="credits_collaborators_section">सहयोगीहरू</string>
+    <string name="credits_leads_section">प्रमुखहरू</string>
+    <string name="credits_creator_section">निर्माता</string>
     <string name="devmode_already_active" translatable="true">डेभलपर मोड पहिले नै सक्रिय छ</string>
+    <!-- Discord Settings -->
     <string name="discord_enable_rich_presence">डिस्कर्ड रिच प्रेजेन्स</string>
     <string name="discord_listen_to_metrolist">Metrolist सुन्नुहोस</string>
     <string name="discord_login_description">आफ्नो Discord खाता जोड्नुहोस्</string>
@@ -279,10 +355,19 @@
     <string name="discord_refresh_rpc_description">Discord मा आफ्नो हालको उपस्थिति पुनः पठाउनुहोस्</string>
     <string name="discord_refresh_rate_limited">फेरि रिफ्रेस गर्नु अघि केही समय प्रतीक्षा गर्नुहोस्</string>
     <string name="discord_refresh_error">उपस्थिति तज्जन गर्न असफल भयो</string>
+    <!-- Integrations Screen -->
+    <string name="advanced">उन्नत</string>
+    <string name="integration_on">चालु</string>
+    <string name="integration_off">बन्द</string>
+    <string name="integration_on_account">चालु · %1$s</string>
+    <string name="integration_on_signed_out">चालु · लगइन गरिएको छैन</string>
+    <string name="discord_integration_description">तपाईंको Discord प्रोफाइलमा तपाईंले बजाउने संगीत देखाउनुहोस्</string>
     <string name="integrations">इन्टिग्रेसन</string>
+    <!-- Settings Screen -->
     <string name="settings_interface">इन्टरफेस</string>
     <string name="settings_playback">प्लेब्याक</string>
     <string name="settings_player_audio_description">अडियो, ट्रान्जिसनहरू, क्यु</string>
+    <string name="settings_sound">ध्वनि</string>
     <string name="track_transition_fade_desc">हालको र अर्को गीतबीच सहज रूपमा फेड हुन्छ</string>
     <string name="settings_content_title">सामाग्री</string>
     <string name="settings_content_description">भाषा, फिड, खोज</string>
@@ -301,11 +386,11 @@
     <string name="settings_search_no_results_desc">%1$sको लागि कुनै मिलान भेटिएन</string>
     <string name="search_no_results">कुनै नतिजा भेटिएन</string>
     <string name="back">फर्कनुहोस्</string>
+    <!-- Appearance Settings -->
     <string name="appearance_title">रुप</string>
     <string name="appearance_theme">थीम</string>
     <string name="appearance_style">स्टाइल</string>
     <string name="appearance_app_icon">एप आइकन</string>
-    <string name="material_you" translatable="false">Material You</string>
     <string name="material_you_description">उत्पन्न गरिएको Material रंग योजना प्रयोग गर्नुहोस्</string>
     <string name="song_artwork_colors">गीतको आर्टवर्कबाट रङ्गहरू</string>
     <string name="song_artwork_colors_description">उपलब्ध हुँदा वर्तमान गीतको आर्टवर्कबाट आवेक रङहरू प्रयोग गरेर एपको रङहरूलाई प्रतिस्थापन गर्नुहोस्</string>
@@ -371,12 +456,15 @@
     <string name="appearance_show_top_playlist">शीर्ष प्लेलिस्ट</string>
     <string name="appearance_show_uploaded_playlist">अपलोड गरिएको प्लेलिष्ट</string>
     <string name="appearance_show_cached_playlist">क्याच गरिएको प्लेलिस्ट</string>
+    <!-- Player Settings -->
     <string name="player_settings_title">प्लेअर र अडियो</string>
+    <!-- Lyrics Settings -->
     <string name="lyrics_settings_title">लिरिक्स</string>
     <string name="sources">स्रोतहरू</string>
     <string name="lyrics_provider_better_lyrics_description">उपलब्ध हुँदा गायकको भूमिका, पार्श्व गायन, र लिप्यन्तरण सहित शब्द-सिन्क TTML</string>
     <string name="lyrics_provider_unison_description">YouTube ID वा मेटाडेटाबाट मिलान गर्ने सामुदायिक स्रोत। शब्द वा पङ्क्तिसँग मिलाइएका वा साधारण लाइरिक्स दिन सक्छ।</string>
     <string name="lyrics_provider_lrclib_description">समुदायिक डाटाबेसमा लाइन-सिंक गरिएका वा साधारण लिरिक्सहरू</string>
+    <string name="lyrics_provider_lrcred_description">टाइमस्ट्याम्प वा अटोम्याटिक सिंकसहित पङ्क्तिस्तर र शब्द शब्द लिरिक्सको डेटाबेस</string>
     <string name="lyrics_provider_kugou_description">अवधि मिलानसहितको लाइन-सिंक गरिएको LRC, विशेषगरी चिनियाँ र एसियाली संगीतका लागि उपयोगी</string>
     <string name="lyrics_provider_paxsenix_description">Apple Music मा खोजी गरेर शब्द-सिंक गरिएका लिरिक्स, ब्याकग्राउन्ड भोकलहरू र ट्रान्सलिटरेसनहरू प्राप्त गर्छ</string>
     <string name="lyrics_provider_lyrics_plus_description">शब्द वा लाइन टाइमिङ, गायकका भूमिका, ब्याकग्राउन्ड भोकलहरू र ट्रान्सलिटरेसनसहितको बहु-ब्याकइन्ड स्रोत</string>
@@ -398,7 +486,12 @@
     <string name="lyrics_show_on_player">प्लेयरमा गीतका लिरिक्स</string>
     <string name="lyrics_show_on_player_desc">एल्बम कलाको तल सक्रिय गीतको लिरिक देखाउनुहोस्</string>
     <string name="lyrics_display">प्रदर्शन</string>
+    <string name="lyrics_accessibility">पहुँच</string>
+    <string name="lyrics_plus_lighter">प्लस लाइटर</string>
+    <string name="lyrics_plus_lighter_desc">तरल पृष्ठभूमिहरूमा प्लस-लाइटर मिश्रण प्रयोग गरेर गीतको लिपिलाई उज्यालो बनाउनु</string>
+    <!-- Privacy Settings -->
     <string name="privacy_settings_title">गोपनीयता</string>
+    <string name="privacy_diagnostics">निदान</string>
     <string name="sentry_reporting">क्र्यास र कार्यसम्पादन रिपोर्टहरू</string>
     <string name="sentry_reporting_desc">क्र्यास, त्रुटि, कार्यसम्पादन डेटा र ट्र्याक जानकारी जस्ता प्लेब्याक विवरणहरू Sentry मा पठाउँछ। प्रमाणपत्रहरू हटाउँछ।</string>
     <string name="history_duration_desc">इतिहासमा सेभ गर्नु अघि न्यूनतम प्लेब्याक समय</string>
@@ -411,6 +504,7 @@
         <item quantity="one">%1$d कलाकार अवरोध गरिएको छ</item>
         <item quantity="other">%1$d कलाकारहरू अवरोध गरिएका छन्</item>
     </plurals>
+    <!-- Settings: Android Auto -->
     <string name="android_auto_pinned_playlists">पिन गरिएका ड्राइभिङ प्लेलिस्टहरू</string>
     <string name="android_auto_pinned_playlists_count">पिन्न गरिएको: %2$d मध्ये %1$d</string>
     <string name="android_auto_choose_pinned_playlists">ड्राइभिङ प्लेलिस्टहरू छान्नुहोस्</string>
@@ -425,13 +519,14 @@
     <string name="uploaded_playlist_name">अपलोड गरिएको</string>
     <string name="prompt_continue_playback">बजाउँदा जारी राख्नु अघि सोध्नुहोस्</string>
     <string name="continue_playback_title">प्लेब्याक जारी राख्नुहुन्छ?</string>
-    <string name="continue_playback_message">\u0022%1$s\u0022 प्लेब्याक जारी राख्नुहुन्छ?</string>
+    <string name="continue_playback_message">"%1$s" प्लेब्याक जारी राख्नुहुन्छ?</string>
     <string name="yes">हो</string>
     <string name="no">होइन</string>
     <string name="voice_search">आवाज खोजी</string>
     <string name="voice_search_prompt">तपाईं के सुन्न चाहनुहुन्छ?</string>
     <string name="voice_search_unavailable">यस उपकरणमा आवाज खोजी उपलब्ध छैन।</string>
     <string name="voice_search_setting_desc">आवाज खोजी गर्न माइक्रोफोन बटन प्रयोग गर्नुहोस्। नजिकै बजाइरहेको संगीत पहिचान गर्न खोजी नेभिगेसन आइटम थाम्नुहोस्।</string>
+    <!-- Settings: Backup & Restore -->
     <string name="backup_restore_title">ब्याकअप र आयात</string>
     <string name="spotify_sign_in">Spotify मा लग इन गर्नुहोस्</string>
     <string name="spotify_sign_in_again">फेरि लग इन गर्नुहोस्</string>
@@ -440,7 +535,6 @@
         <item quantity="one">%1$d प्लेलिस्ट चयन गरिएको</item>
         <item quantity="other">%1$d प्लेलिस्टहरू चयन गरिएका</item>
     </plurals>
-    <string name="spotify_preview_summary" translatable="false">%1$s / %2$s</string>
     <plurals name="spotify_playlist_count">
         <item quantity="one">%1$d प्लेलिस्ट</item>
         <item quantity="other">%1$d प्लेलिस्टहरू</item>
@@ -464,6 +558,11 @@
     <string name="backup_restore_export_desc">सेटिङ्गहरू, लाइब्रेरी डेटाबेस, प्लेलिस्टहरू, लाइकहरू, र इतिहासलाई जिप फाइलमा निर्यात गर्नुहोस्</string>
     <string name="backup_restore_import_desc">Metrolist को ब्याकअप पुनर्स्थापना गर्नुहोस्। सफल पुनर्स्थापना पछि एप पुनः सुरु हुनेछ।</string>
     <string name="backup_restore_busy">काम भइरहेको छ…</string>
+    <string name="foreign_import_title">अर्को एपबाट आयात गर्नुहोस्</string>
+    <string name="foreign_import_desc">InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic वा Prism को ब्याकअपबाट लाइक, प्लेलिस्ट र सुनेको इतिहास थप्नुहोस्। तपाईंको हालको लाइब्रेरी कायमै रहन्छ।</string>
+    <string name="foreign_import_success">%1$d गीतहरू, %2$d लाइकहरू, %3$d प्लेलिस्टहरू र %4$d प्लेहरू आयात गरियो</string>
+    <string name="foreign_import_unsupported">यो फाइल समर्थित म्युजिक एपको ब्याकअप होइन</string>
+    <string name="foreign_import_failed">आयात असफल भयो: %1$s</string>
     <string name="backup_sensitive_title">संवेदनशील ब्याकअप</string>
     <string name="backup_sensitive_message">ब्याकअपमा तपाईंका API कुञ्जीहरू, खाता प्रमाणहरू, प्रमाणीकरण कुकीहरू, सेसन टोकनहरू र अन्य संवेदनशील जानकारीहरू समावेश हुन्छन्। यो फाइल भएको जोसुकैले पनि तपाईंका खाताहरूमा पहुँच गर्न सक्नेछ। यसलाई सुरक्षित रूपमा भण्डारण गर्नुहोस् र कहिल्यै शेयर नगर्नुहोस्।</string>
     <string name="restore_in_progress">तपाईंको ब्याकअप पुनर्स्थापन भइरहेको छ...\nमेट्रोलिस्ट स्वतः पुनः सुरु हुनेछ।</string>
@@ -487,6 +586,7 @@
     <string name="listenbrainz_now_playing_description">ListenBrainz मा हाल बज्दै रहेको ट्र्याक देखाउनुहोस्</string>
     <string name="listenbrainz_connect_title">ListenBrainz जोड्नुहोस्</string>
     <string name="listenbrainz_user_token">प्रयोगकर्ता टोकन</string>
+    <string name="scrobble_create_account">खाता बनाउनुहोस्</string>
     <string name="restore_database_incompatible">यो ब्याकअपले %1$d संस्करणको डाटाबेस प्रयोग गर्छ, तर यो एपले %2$d संस्करणसम्म मात्र समर्थन गर्छ। Metrolist अपडेट गरेर फेरि प्रयास गर्नुहोस्।</string>
     <string name="restore_failed_detail">%1$s हुँदा बैकअप पुनर्स्थापन गर्न सकिएन।\n\nकारण: %2$s</string>
     <string name="restore_error_unknown">थप विवरण उपलब्ध छैन।</string>
@@ -501,6 +601,7 @@
     <string name="restore_stage_restarting_app">एप पुनः सुरु हुँदैछ</string>
     <string name="widget_playlists_description">मिनी-प्लेयर नियन्त्रणसहितका प्लेलिस्ट सर्टकटहरू</string>
     <string name="choose_something_below">तल केही छान्नुहोस्</string>
+    <!-- Settings: Content Filters -->
     <string name="content_filters_filtering">फिल्टरिंग</string>
     <string name="hide_video_songs">भिडियो गीतहरू लुकाउनुहोस्</string>
     <string name="hide_video_songs_desc">खोज र प्ल्यालिस्टहरूमा गीतका भिडियो संस्करणहरू लुकाउनुहोस्</string>
@@ -514,7 +615,16 @@
     <string name="minimum_song_duration_desc">%1$d सेकेन्डभन्दा छोटा गीतहरू लुकाउनुहोस्</string>
     <string name="block_ai_slop_artists">परिचित AI-सृजित कलाकारहरूलाई अवरुद्ध गर्नुहोस्</string>
     <string name="block_ai_slop_artists_desc">Override92/AiSList मा सूचीबद्ध च्यानलहरू लुकाउनुहोस्। CC BY-NC 4.0 सूची दैनिक रूपमा अपडेट हुन्छ र अफलाइनमा पनि उपलब्ध रहन्छ।</string>
+    <!-- Settings: Listen Together -->
     <string name="listen_together_entry_subtitle">साथीहरूसँग रियल-टाइममा संगीत सुन्नुहोस्।</string>
+    <string name="listen_together_description">साथीहरूसँग रियल-टाइममा संगीत सुन्नुहोस्। होस्ट गर्न कोठा बनाउनुहोस् वा कोड प्रयोग गरेर अवस्थित कोठामा सामेल हुनुहोस्</string>
+    <string name="listen_together_host_card_title">कोठा होस्ट गर्नुहोस्</string>
+    <string name="listen_together_host_card_desc">सत्र सुरु गर्नुहोस् र कोड साझा गर्नुहोस्। साथीहरूले तपाईंले बजाउने संगीत लाइभ सुन्छन्।</string>
+    <string name="listen_together_join_tab">सामेल हुनुहोस्</string>
+    <string name="listen_together_enter_code_title">कोठा कोड प्रविष्ट गर्नुहोस्</string>
+    <string name="listen_together_enter_code_hint">आफ्नो साथीलाई ८-वर्णको कोड सोध्नुहोस्।</string>
+    <string name="listen_together_room">कोठा</string>
+    <string name="listen_together_now_playing">अहिले सबैका लागि बजिरहेको</string>
     <string name="listen_together_create_room_title">रुम सिर्जना गर्नुहोस्</string>
     <string name="listen_together_username_required">प्रयोगकर्ताको नाम आवश्यक छ</string>
     <string name="listen_together_lobby_code">लॉबी कोड</string>
@@ -531,19 +641,37 @@
     <string name="listen_together_guest_solo">बाहिरिएर एक्लै सुन्नुहोस्</string>
     <string name="listen_together_waiting_for_approval">होस्टले तपाईंको अनुरोध स्वीकृत गर्न पर्खिँदै…</string>
     <string name="listen_together_host">होस्ट</string>
+    <!-- Verb for the tab that starts a room. listen_together_host names the host role. -->
+    <!-- Settings: Player Style -->
     <string name="player_type">प्लेयर प्रकार</string>
     <string name="player_type_modern">आधुनिक</string>
     <string name="player_type_vintage">भिन्टेज</string>
+    <string name="player_type_classic">क्लासिक</string>
     <string name="player_thumbnail_style">थम्बनेल</string>
     <string name="player_background_style">पृष्ठभूमि</string>
     <string name="themed">थिमयुक्त</string>
     <string name="slider_style">स्लाइडर शैली</string>
+    <string name="slider_standard">मानक</string>
     <string name="wavy">तरंगी</string>
     <string name="slim">पातलो</string>
     <string name="slider_track_thickness">स्लाइडर मोटाई</string>
     <string name="playback_speed">प्लेब्याक गति</string>
     <string name="equalizer">इक्वलाइजर</string>
     <string name="adjust_audio_equalizer">अडियो इक्वेलाइजर समायोजन गर्नुहोस्</string>
+    <plurals name="equalizer_profile_count">
+        <item quantity="one">%1$d प्रोफाइल</item>
+        <item quantity="other">%1$d प्रोफाइलहरू</item>
+    </plurals>
+    <string name="eq_disabled">अक्षम</string>
+    <string name="no_profiles">कुनै इक्वलाइजर प्रोफाइलहरू छैनन्</string>
+    <string name="import_profile">प्रोफाइल आयात</string>
+    <string name="system_equalizer">सिस्टम इक्वलाइजर</string>
+    <string name="eq_wizard">AutoEQ विजार्ड</string>
+    <string name="import_from_file">फाइलबाट आयात</string>
+    <string name="wizard_no_models">कुनै मोडेल भेटिएन</string>
+    <string name="wizard_multiple_variants">धेरै विकल्पहरू उपलब्ध छन्</string>
+    <string name="equalizer_invalid_profile">यो फाइल पैरामेट्रिक EQ प्रोफाइल होइन</string>
+    <string name="equalizer_autoeq_unavailable">AutoEQ प्रोफाइलहरू लोड गर्न सकिएन</string>
     <string name="queue_current_playing">हालको ट्रेक, बजिरहेको</string>
     <string name="queue_current_paused">हालको ट्र्याक, रोकिएको</string>
     <string name="lyrics_timing_unsynced">सिंक नगरिएका लिरिक्स</string>
@@ -552,6 +680,7 @@
     <string name="lyrics_providers_loading">लिरिक्स प्रदायकहरू खोज्दै…</string>
     <string name="use_rounded_rect_play_button">गोलाकार कुनासहितको प्ले बटन</string>
     <string name="artwork">कलाकृति</string>
+    <!-- Settings: Updates -->
     <string name="updates_title">एप अपडेट</string>
     <string name="updates_check">अपडेटहरू खोज्नुहोस्</string>
     <string name="updates_checking">अपडेटहरू खोज्दै…</string>
@@ -566,6 +695,7 @@
     <string name="updates_version">Metrolist संस्करण</string>
     <string name="updates_size">अपडेट आकार</string>
     <string name="updates_date">मिति</string>
+    <!-- Release date and platform-localized relative age; no translatable text. -->
     <string name="updates_changelog">परिवर्तनहरू</string>
     <string name="updates_install">स्थापना</string>
     <string name="updates_retry">फेरि प्रयास गर्नुहोस्</string>
@@ -584,17 +714,43 @@
     <string name="updates_installer_failed">Android को प्याकेज इन्स्टलर उपलब्ध छैन वा यो डिभाइसमा एप इन्स्टलेशन प्रतिबन्धित छ।</string>
     <string name="updates_release_unavailable">यस रिलिजमा उपयुक्त APK समावेश छैन।</string>
     <string name="updates_release_notes_title">MetroList %1$s मा के नयाँ छ</string>
+    <!-- Device Connect (LAN P2P, Spotify Connect-like) -->
     <string name="device_connect_title">डिभाइस कनेक्ट</string>
+    <string name="device_connect_summary">स्थानीय नेटवर्कमा विश्वसनीय उपकरणहरू जोड्नुहोस्। कनेक्सनहरू एन्क्रिप्टेड हुन्छन्।</string>
     <string name="device_connect_beta">बिटा</string>
     <string name="device_connect_enable">सक्रिय गर्नुहोस्</string>
+    <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
+    <string name="device_connect_signed_out_pairing">साइन आउट: अनुमोदन गर्नु अघि दुवै उपकरणहरूमा पेयरिंग कोड तुलना गर्नुहोस्</string>
     <string name="copy_logs">लगहरू कपी गर्नुहोस्</string>
     <string name="device_connect_name_label">उपकरणको नाम</string>
     <string name="device_connect_name_hint">तपाईंको नेटवर्कमा अन्यहरूलाई यो उपकरण कसरी देखिन्छ</string>
     <string name="device_connect_no_devices">अहिले नेटवर्कमा कुनै उपकरणहरू फेला परेनन्।</string>
+    <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
     <string name="device_connect_rescan">फेरि स्कैन गर्नुहोस्</string>
     <string name="device_connect_account_mismatch">भिन्न खाता</string>
+    <string name="device_connect_permission_needed">उपकरणहरू खोज्न र कनेक्ट गर्न स्थानीय नेटवर्क अनुमति आवश्यक छ।</string>
     <string name="device_connect_grant_permission">अनुमति दिनुहोस्</string>
+    <string name="device_connect_pair">जोड्नुहोस्</string>
+    <string name="device_connect_paired">जोडिएको</string>
+    <string name="device_connect_pairing">जोडिँदै…</string>
+    <string name="device_connect_waiting_approval">स्वीकृति प्रतीक्षा गर्दै…</string>
+    <string name="device_connect_pair_title">%1$sसँग जोड्नुहोस्?</string>
+    <string name="device_connect_pair_same_account_message">%1$s ले उही खाता प्रयोग गर्छ। यो उपकरण अनुमोदन गर्नुहोस्?</string>
+    <string name="device_connect_pair_code_message">यो कोड %1$sमा मिल्छ कि नाई पुष्टि गर्नुहोस् र दुवै उपकरणहरूमा अनुमोदन गर्नुहोस्।</string>
+    <string name="device_connect_pair_code_accessibility">जडान कोड: %1$s</string>
+    <string name="device_connect_waiting_peer">अर्को उपकरणको प्रतीक्षा गर्दै…</string>
+    <string name="device_connect_forget">बिर्सनुहोस्</string>
+    <string name="device_connect_forget_message">यो उपकरणलाई पुनः कनेक्ट गर्नु अघि फेरि जोड्नुपर्छ।</string>
+    <string name="device_connect_offline">अफलाइन</string>
+    <string name="device_connect_device_type_android_phone">Android फोन</string>
+    <string name="device_connect_device_type_desktop">डेस्कटप</string>
+    <string name="device_connect_device_type_unknown">अज्ञात उपकरण</string>
+    <string name="device_connect_picker_title">उपकरणसँग जोडिनुहोस्</string>
+    <string name="device_connect_available">उपलब्ध</string>
+    <!-- Crash report -->
+    <!-- Side Menu -->
     <string name="side_menu_welcome">Metrolist मा स्वागत छ</string>
+    <!-- Android UI strings -->
     <string name="action_cannot_be_undone">यो कार्य पूर्ववत गर्न सकिँदैन।</string>
     <string name="add">थप्नुहोस्</string>
     <string name="add_a_song">गीत थप्नुहोस्</string>
@@ -606,6 +762,8 @@
     <string name="ai_provider_default">प्रोभाइडर डिफाल्ट</string>
     <string name="ai_provider_compatible">%1$s सुसंगत</string>
     <string name="ai_provider_keyless">%1$s (कुञजी बिना)</string>
+    <string name="openrouter_auth_instruction">तपाईंको ब्राउजरमा OpenRouter ले देखाएको अनुमति कोड टाँस्नुहोस्।</string>
+    <string name="openrouter_auth_code">अनुमति कोड</string>
     <string name="ai_runtime">रनटाइम</string>
     <string name="ai_api_key_label">AI API कुञ्ज</string>
     <string name="ai_system_prompt_label">प्रणाली प्रम्प्ट</string>
@@ -704,7 +862,6 @@
     <string name="history_remove_item_message">तपाईंको सुन्ने इतिहासबाट %1$s हटाउनुहोस्।</string>
     <string name="history_sort_listening_time">सुन्ने समय</string>
     <string name="home_load_item_failed">%1$s लोड गर्न सकिएन</string>
-    <string name="itag">Itag</string>
     <string name="language_arabic">अरबी</string>
     <string name="language_belarusian">बेलारुसी</string>
     <string name="language_bulgarian">बुल्गारियाली</string>
@@ -735,9 +892,19 @@
     <string name="listen_together_android_user">Android प्रयोगकर्ता</string>
     <string name="listen_together_blocked_by_host">होस्ट द्वारा अवरोध गरिएको</string>
     <string name="listen_together_log_host_changed">होस्ट परिवर्तन भयो</string>
+    <string name="listen_together_log_join_rejected">जडानअस्वीकृत गरियो</string>
+    <string name="listen_together_log_joined_room">रूममा प्रवेश गरियो</string>
+    <string name="listen_together_log_kicked_from_room">रुमबाट निकालियो</string>
+    <string name="listen_together_log_reconnected_to_room">रूममा पुन:प्रवेश गरियो</string>
+    <string name="listen_together_log_room_created">रूम बनाइयो</string>
+    <string name="listen_together_log_server_error">सर्भर त्रुटि</string>
+    <string name="listen_together_log_suggestion_received">गीतको सुझाव प्राप्त भयो</string>
+    <string name="lyrics_romanization_enable">गीतका शब्द ल्याटिन अक्षरमा</string>
+    <string name="lyrics_romanization_enable_description">जापानी, कोरियाली वा रुसी जस्ता भाषाका गीतका शब्द कसरी उच्चारण गरिन्छ भनेर ल्याटिन अक्षरमा देखाउनुहोस्</string>
     <string name="remove_all">सबै हटाउनुहोस्</string>
     <string name="removed_dislike">डिसलाइक हटाइयो</string>
     <string name="remove_dislike">डिस्लाइक हटाउनुहोस्</string>
+    <string name="remove_from_favorites">मनपर्नेबाट हटाउनुहोस्</string>
     <string name="remove_selected_count">हटाउनुहोस् (%1$d)</string>
     <string name="rename_playlist">प्लेलिस्टको नाम परिवर्तन गर्नुहोस्</string>
     <string name="save_episode">एपिसोड सेभ गर्नुहोस्</string>
@@ -750,16 +917,25 @@
     <string name="song_details">गीत विवरण</string>
     <string name="song_mix_title">%1$s मिक्स</string>
     <string name="song_updated">गीत अद्यावध गरियो</string>
+    <string name="start_typing_to_search_music">YouTube Music मा खोज्न टाइप गर्न सुरु गर्नुहोस्</string>
     <string name="statistics_duration_hours_minutes">%1$dघण्टा %2$dमिनेट</string>
     <string name="statistics_listening_habits">सुन्ने बानीहरू</string>
     <string name="statistics_top_albums">उत्कृष्ट एल्बमहरू</string>
     <string name="statistics_top_tracks">शीर्ष गीतहरू</string>
     <string name="stored_clear_collection">संग्रह खाली गर्नुहोस्</string>
+    <string name="subscribers">सदस्यहरू</string>
     <string name="unlock_queue">क्यू अनलक गर्नुहोस्</string>
+    <string name="video">भिडियो</string>
+    <!-- Shared Compose UI -->
     <string name="new_playlist">नयाँ प्लेलिस्ट</string>
     <string name="sort_options">क्रमबद्ध विकल्प</string>
     <string name="playlist_direction_ascending">क्रम: बढ्दो</string>
     <string name="playlist_direction_descending">क्रम: घट्दो</string>
+    <string name="top_period_all_time">सबै समय</string>
+    <string name="top_period_past_24_hours">पछिल्लो २४ घण्टा</string>
+    <string name="top_period_past_week">पछिल्लो हप्ता</string>
+    <string name="top_period_past_month">पछिल्लो महिना</string>
+    <string name="top_period_past_year">पछिल्लो वर्ष</string>
     <string name="statistics_no_data">कुनै डाटा छैन</string>
     <plurals name="listen_together_add_tracks_to_queue">
         <item quantity="one">रुमको क्युमा %1$dवटा गीत थप्नुहोस् वा हालको क्यु प्रतिस्थापन गर्नुहोस्।</item>
@@ -769,33 +945,102 @@
         <item quantity="one">होस्टलाई %1$dवटा गीत सिफारिस गर्नुहोस्। रुमको क्यु परिवर्तन गर्न सक्ने अधिकार होस्टसँग मात्र हुन्छ।</item>
         <item quantity="other">होस्टलाई %1$dवटा गीतहरु सिफारिस गर्नुहोस्। रुमको क्यु परिवर्तन गर्न सक्ने अधिकार होस्टसँग मात्र हुन्छ।</item>
     </plurals>
+    <plurals name="song_count">
+        <item quantity="one">%1$d गीत</item>
+        <item quantity="other">%1$d गीतहरू</item>
+    </plurals>
     <string name="my_top">मेरो शीर्ष</string>
+    <!-- Artist about section -->
     <string name="show_more">थप देखाउनुहोस्</string>
+    <!-- Menu descriptions -->
     <string name="token_login_title">उन्नत लग इन</string>
     <string name="token_login_show_token">टोकन देखाउनुहोस्</string>
     <string name="save_changes">परिवर्तनहरू संरक्षण गर्नुहोस्</string>
+    <string name="subscribe">सदस्यता लिनुहोस्</string>
+    <!-- Sleep timer -->
+    <!-- Player Settings -->
     <string name="crossfade_duration">क्रॉसफेड अवधि</string>
+    <!-- Romanization Settings -->
+    <string name="lyrics_show_translations">अनुवादहरू देखाउनुहोस्</string>
+    <!-- Lyrics Offset Settings -->
+    <!-- Settings home items -->
+    <!-- Updater -->
     <string name="update_available_title">अपडेट उपलब्ध छ</string>
+    <!-- Casting -->
+    <string name="cast">टिभी र स्पिकरमा बजाउनुहोस्</string>
     <string name="cache_size_warning_title">थोरै कुर्नुहोस्!</string>
     <string name="cache_size_warning_message">तपाईंले हाल प्रयोग भइरहेको क्यास (%1$s) भन्दा कम क्यास आकार सीमा रोज्नुभएको छ। जारी राख्नुभयो भने, नयाँ सीमाअनुसार केही क्यास गरिएका %2$s हटाइनेछन्। त्यहीँ पनि जारी राख्ने?</string>
+    <!-- Lyrics Animation Styles -->
+    <!-- Widget strings -->
+    <!-- Listen Together -->
+    <!-- AI Lyrics Translation -->
+    <!-- Crash Handler -->
+    <!-- Music Recognition -->
+    <!-- Discord Integration Redesign -->
     <string name="discord_activity_name">गतिविधिको नाम</string>
     <string name="discord_advanced_mode">उन्नत मोड</string>
     <string name="speed_dial">स्पिड डायल</string>
     <string name="view_podcast">पडकस्ट हेर्नुहोस्</string>
     <string name="auto_playlist">स्वचालित प्लेलिस्ट</string>
+    <!-- Restore confirmation dialog -->
     <string name="restore_confirm_title">ब्याकअप पुनःस्थापना गर्ने?</string>
+    <!-- Upload songs -->
     <string name="upload_failed">अपलोड असफल भयो</string>
+    <!-- Temporary onboarding design lab -->
+    <string name="onboarding_welcome_description">पहिलो पटक सुन्नुअघि गोपनीयता र प्रणालीका अनुमतिहरू सेट गर्नुहोस्।</string>
+    <string name="onboarding_welcome_privacy_description">पहिलो पटक सुन्नुअघि आफ्ना गोपनीयता प्राथमिकताहरू मिलाउनुहोस्।</string>
+    <string name="onboarding_migration_title">तपाईंको v13 लाइब्रेरी यहाँ छ</string>
     <string name="onboarding_migration_description">हामीले एउटा छुट्टै Metrolist डाटाबेस फेला पार्‍यौँ। प्लेलिस्टहरू, इतिहास, लाइकहरू र लाइब्रेरीसम्बन्धी डेटा यहीँ माइग्रेट गर्नुहोस्। माइग्रेसन असफल भएमा तपाईंको मूल डाटाबेस पुनः प्राप्त गर्न सकिनेछ।</string>
+    <string name="onboarding_migration_complete_title">तपाईंको खाता स्थानान्तरण भयो</string>
+    <string name="onboarding_migration_complete_description">तपाईंको खाता, प्लेलिस्टहरू, सुनाइ इतिहास, लाइकहरू र लाइब्रेरीको डेटा Metrolist को यस संस्करणमा तयार छन्।</string>
+    <string name="onboarding_crash_reports_title">Metrolist सुधार्न मद्दत गर्नुहोस्</string>
     <string name="onboarding_crash_reports_description">Sentry मार्फत वैकल्पिक डायग्नोस्टिक्स साझा गर्नुहोस्, ताकि हामी समस्याहरू छिटो पहिचान गरेर समाधान गर्न सकौँ। तपाईं यसलाई सेटिङ्समा जुनसुकै बेला परिवर्तन गर्न सक्नुहुन्छ।</string>
     <string name="onboarding_notifications_title">सूचनाहरू अनुमति दिनुहोस्</string>
+    <string name="onboarding_notifications_description">प्लेब्याक र डाउनलोडका लागि सूचनाहरू सक्रिय गर्नुहोस्।</string>
     <string name="onboarding_begin_setup">सेटअप सुरु गर्नुहोस्</string>
+    <string name="onboarding_migrate_library">मेरो लाइब्रेरी स्थानान्तरण गर्नुहोस्</string>
+    <string name="onboarding_sentry_opt_in">Sentry रिपोर्टिङ वैकल्पिक हो र तपाईंले हो छान्दा मात्र सक्रिय हुन्छ।</string>
+    <string name="onboarding_sentry_diagnostics">रिपोर्टहरूले हामीलाई क्र्यास, एपका त्रुटि र प्लेब्याक विफलताहरूको निदान गर्न मद्दत गर्छन्।</string>
+    <string name="onboarding_sentry_private">लगइन विवरण, टोकन, कुकी र हस्ताक्षर गरिएका URL रिपोर्टमा समावेश गरिँदैनन्।</string>
+    <string name="onboarding_privacy_policy">हाम्रो गोपनीयता नीति पढ्नुहोस्</string>
     <string name="onboarding_notification_downloads">डाउनलोड प्रगति</string>
+    <string name="onboarding_notification_playback">भरपर्दो पृष्ठभूमि प्लेब्याक</string>
+    <string name="onboarding_step_of">चरण %1$d, जम्मा %2$d</string>
+    <string name="onboarding_finish_title">सबै तयार छ</string>
+    <string name="onboarding_finish_description">सेटअप पूरा भयो। सुन्न सुरु गर्नुहोस् वा पहिले आफ्नो खाता र डेटा ल्याउनुहोस्।</string>
+    <string name="onboarding_restore_backup">ब्याकअपबाट पुनर्स्थापना गर्नुहोस्</string>
+    <string name="onboarding_settings_hint">Metrolist लाई आफूअनुकूल बनाउन माथिल्लो दायाँपट्टिको मेनुबाट सेटिङ्स खोल्नुहोस्।</string>
+    <string name="onboarding_no_saved_accounts">कुनै जोडिएका खाताहरू भेटिएनन्।</string>
+    <string name="onboarding_account_picture">%1$s को प्रोफाइल तस्बिर</string>
+    <!-- Discord Rich Presence (Gateway) -->
+    <!-- Last.fm Activity -->
+    <string name="filter_episodes">एपिसोडहरू</string>
+    <!-- Shared desktop strings -->
     <string name="app_language">एप भाषा</string>
     <string name="app_language_system">सिस्टम डिफ़ॉल्ट</string>
     <string name="search_placeholder">संगीत खोज्नुहोस्…</string>
     <string name="cd_playback_position">प्लेब्याक स्थिति</string>
+    <!-- Shared settings UI -->
     <string name="settings_theme_color">थिम रङ</string>
+    <!-- macOS Application Menu Bar strings -->
+    <string name="menu_controls">नियन्त्रणहरू</string>
+    <!-- Desktop: player / sleep timer -->
+    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: Listen Together settings -->
     <string name="server_logs">सर्भर लगहरू</string>
+    <!-- Desktop: storage settings -->
+    <!-- Desktop: application logs -->
+    <!-- Desktop: backup & restore -->
+    <!-- Desktop: history -->
+    <!-- Desktop: library -->
+    <!-- Desktop: Listen Together -->
+    <!-- Desktop: onboarding -->
+    <string name="onboarding_backup_picker_title">Metrolist ब्याकअप पुनर्स्थापना गर्नुहोस्</string>
+    <string name="onboarding_backup_picker_error">ब्याकअप छनोट गर्ने विन्डो खोल्न सकिएन: %1$s</string>
+    <string name="onboarding_backup_restore_failed">पुनर्स्थापना असफल भयो: %1$s</string>
+    <!-- Desktop: misc -->
+    <!-- Desktop: ui/components internationalization -->
+    <!-- Product name used for the compact desktop navigation destination. -->
     <string name="edit_sidebar">साइडबार सम्पादन गर्नुहोस्</string>
     <string name="exit_fullscreen">पूर्ण स्क्रीनबाट निस्कनुहोस्</string>
     <string name="downloading_count">डाउनलोड गरिँदै (%1$d)</string>
@@ -804,73 +1049,79 @@
     <string name="no_track_playing">बजाइएको छैन</string>
     <string name="close_miniplayer">Miniplayer बन्द गर्नुहोस्</string>
     <string name="keyboard_shortcuts">कीबोर्ड शॉर्टकट्स</string>
+    <!-- Desktop: keyboard shortcuts sheet -->
+    <!-- Desktop player & lyrics menu -->
     <string name="automatic_mode">स्वचालित मोड</string>
+    <string name="downloading_percent">डाउनलोड गरिँदै…%1$d%2$s</string>
     <string name="hide_queue">क्यु लुकाउनुहोस्</string>
     <string name="lyrics_menu">लिरिक्स मेनु</string>
     <string name="media_details">मिडिया विवरण</string>
+    <string name="remove_from_playlist">प्लेलिस्टबाट हटाउनुहोस्</string>
     <string name="romanize_track">ट्र्याक रोमनीकरण गर्नुहोस्</string>
     <string name="save_podcast">पोडकास्ट सेभ गर्नुहोस्</string>
     <string name="show_lyrics">लिरिक्स देखाउनुहोस्</string>
     <string name="show_queue">क्यु देखाउनुहोस्</string>
+    <string name="unsubscribe">सदस्यता रद्द गर्नुहोस्</string>
+    <!-- Desktop media details dialog -->
+    <!-- Desktop queue / context menu descriptions -->
+    <!-- Desktop: misc additions for i18n -->
+    <!-- Desktop: Listen Together settings -->
     <string name="listen_together_how_it_works_body">Listen Together ले साथीहरूसँग संगीत सँगै सुन्न दिन्छ। होस्टले प्लेब्याक नियन्त्रण गर्छन र अतिथिहरूले स्वचालित रूपमा त्यसैअनुसार सुन्छन्।</string>
     <string name="listen_together_how_it_works_bullets">• रुम सिर्जना गरेर होस्ट बन्नुहोस्\n• आफ्नो रुम कोड साथीहरूसँग साझा गर्नुहोस्\n• अतिथिहरू रुम कोड प्रयोग गरेर सामेल हुन सक्नुहुन्छ\n• प्लेब्याक नियन्त्रण गर्ने अधिकार होस्टसँग मात्र हुन्छ</string>
+    <!-- Desktop: integrations overlay -->
+    <string name="lastfm_scrobble_percentage">प्रतिशत: %1$d%2$s</string>
     <string name="update_failed">अपडेट असफल भयो</string>
     <string name="update_available">अपडेट उपलब्ध छ</string>
+    <!-- Desktop: history screen -->
+    <!-- Desktop: artist screen -->
+    <string name="top_tracks">शीर्ष गीतहरू</string>
+    <!-- Desktop: library screen -->
+    <!-- Desktop: local playlist screens -->
     <string name="liked_songs_empty_hint">तपाईंलाई मन परेका गीतहरू यहाँ देखिनेछन्।\nकुनै पनि गीतमा रहेको मुटुको आइकनमा ट्याप गरेर त्यसलाई मन परेका गीतहरूमा हाल्नुहोस।</string>
     <string name="downloaded_songs_title">डाउनलोड गरिएका गीतहरू</string>
     <string name="downloaded_songs_subtitle">अफलाइन उपलब्ध</string>
     <string name="uploaded_songs_title">अपलोड गरिएका गीतहरू</string>
+    <!-- Desktop: podcast screen -->
     <string name="podcast_actions">पोडकास्टका कार्यहरू</string>
+    <!-- Desktop: overlay scaffold -->
+    <!-- Desktop: tray menu / system (limited: requires @Composable) -->
     <string name="tray_next_track">अर्को गीत</string>
     <string name="tray_previous_track">अघिल्लो गीत</string>
     <string name="tray_hide_window">विन्डो लुकाउनुहोस्</string>
+    <!-- Desktop: Discord login -->
+    <!-- Desktop: YouTube login -->
+    <!-- Desktop: Listen Together -->
+    <!-- Desktop: Storage settings -->
+    <!-- Shared UI components -->
+    <!-- Playback errors -->
+    <!-- Desktop state / cache / update / sidebar / logs -->
+    <!-- Playlist Imports -->
     <string name="import_tidal_selected_count">%1$dवटा छानियो</string>
     <string name="import_amazon_selected_count">%1$dवटा छानियो</string>
     <string name="import_notifier_title">प्लेलिस्ट आयात गरिँदै</string>
+    <string name="import_notification_progress_channel_name">प्लेलिस्ट आयातको प्रगति</string>
     <string name="import_notification_channel_name">प्लेलिस्ट आयातहरू</string>
     <string name="import_notification_in_progress">"%1$s" इम्पोर्ट गरिँदै</string>
     <string name="import_duplicate_playlist_import_anyway">तैपनि आयात गर्नुहोस्</string>
     <string name="startup_error_title">Metrolist सुरु गर्दा त्रुटि</string>
+    <!-- Player control button labels -->
     <string name="video_viewer">भिडियो दर्शक</string>
     <string name="open_miniplayer">मिनी प्लेयर खोल्नुहोस्</string>
+    <!-- Video stats for nerds labels -->
     <string name="video_stats_render_latency">रेन्डर लैटेन्सी</string>
     <string name="video_stats_color_space">रङ स्थान</string>
     <string name="video_stats_stream_source">स्ट्रिम स्रोत</string>
     <string name="video_stats_media_stream">मीडिया स्ट्रिम</string>
+    <!-- Album / item type fallbacks -->
     <string name="music_video_type">म्युजिक भिडियो</string>
     <string name="bitrate_value">%1$d किलोबिट/सेकेन्ड</string>
     <string name="sample_rate_value">%1$d हर्ट्ज</string>
     <string name="import_error_unsupported_playlist_entries">यो प्लेलिस्टमा Android ले पहुँच गर्न नसक्ने स्थानीय फाइल वा प्रत्यक्ष लिङ्कहरू छन्। YouTube लिङ्क भएको प्लेलिस्ट आयात गर्नुहोस् वा डेस्कटपमा स्थानीय फाइलहरू छान्नुहोस्।</string>
     <string name="import_error_local_files_require_local_playlist">स्थानीय अडियो फाइलहरू स्थानीय प्लेलिस्टमा मात्र आयात गर्न सकिन्छ।</string>
     <string name="import_error_file_read_failed">प्लेलिस्ट फाइल पढ्न सकिएन। यसलाई फेरि छानेर फाइल पहुँच अनुमति दिनुहोस्।</string>
-    <string name="device_connect_summary">स्थानीय नेटवर्कमा विश्वसनीय उपकरणहरू जोड्नुहोस्। कनेक्सनहरू एन्क्रिप्टेड हुन्छन्।</string>
-    <string name="device_connect_permission_needed">उपकरणहरू खोज्न र कनेक्ट गर्न स्थानीय नेटवर्क अनुमति आवश्यक छ।</string>
-    <string name="downloading_percent">डाउनलोड गरिँदै…%1$d%2$s</string>
-    <string name="lastfm_scrobble_percentage">प्रतिशत: %1$d%2$s</string>
-    <string name="lyrics_show_translations">अनुवादहरू देखाउनुहोस्</string>
-    <string name="top_tracks">शीर्ष गीतहरू</string>
-    <string name="subscribers">सदस्यहरू</string>
-    <plurals name="song_count">
-        <item quantity="one">%1$d गीत</item>
-        <item quantity="other">%1$d गीतहरू</item>
-    </plurals>
-    <string name="animated_cover_resolution_desc">एकल-रिजोल्युसन क्लिपहरूले तिनीहरूको मूल रिजोल्युसन प्रयोग गर्दछ</string>
-    <string name="apple_music_artist_images_title">एप्पल संगीत कलाकार छविहरू</string>
-    <string name="apple_music_artist_images_description">कलाकार पृष्ठहरूमा उच्च-रिजोल्युसन एप्पल संगीत प्रोफाइल छविहरू प्रयोग गर्नुहोस्</string>
-    <string name="apple_music_artist_videos_title">एप्पल संगीत कलाकार प्रोफाइल भिडियो</string>
-    <string name="apple_music_artist_videos_description">उपलब्ध हुँदा कलाकार पृष्ठहरूमा एनिमेटेड Apple Music प्रोफाइल भिडियोहरू प्ले गर्नुहोस्</string>
-    <string name="apple_music_artist_video_quality_title">कलाकार प्रोफाइल भिडियो गुणस्तर</string>
-    <string name="apple_music_artist_video_quality_description">एनिमेटेड कलाकार प्रोफाइल भिडियोहरूको लागि अधिकतम रिजोलुसन छनौट गर्नुहोस्</string>
-    <string name="youtube_canvas_quality">YouTube क्यानभास गुणस्तर</string>
-    <string name="youtube_canvas_quality_desc">क्यानभास पृष्ठभूमिमा देखाइने YouTube संगीत भिडियोहरूको रिजोल्युसन</string>
-    <string name="youtube_video_canvas">YouTube भिडियो क्यानभास</string>
-    <string name="play_music_videos">सङ्गीत भिडियोहरू प्ले गर्नुहोस्</string>
-    <string name="video">भिडियो</string>
     <string name="canvas_content_order">क्यानभास सामग्री क्रम</string>
     <string name="canvas_content_order_desc">कुन एनिमेटेड कलाकृति स्रोत पहिले प्रयोग गर्ने हो छान्नुहोस्</string>
     <string name="canvas_source_youtube_music_video">YouTube संगीत भिडियो</string>
-    <string name="openrouter_auth_instruction">तपाईंको ब्राउजरमा OpenRouter ले देखाएको अनुमति कोड टाँस्नुहोस्।</string>
-    <string name="openrouter_auth_code">अनुमति कोड</string>
     <string name="tempo_and_pitch">गति र स्वरको उचाइ</string>
     <string name="playback_pitch">स्वरको उचाइ (अर्धस्वर)</string>
     <string name="connected_devices">जडान भएका उपकरणहरू</string>
@@ -882,9 +1133,6 @@
     <string name="show_player_video_button">अडियो/भिडियो चयनकर्ता देखाउनुहोस्</string>
     <string name="onboarding_language_lyrics_description">एपको भाषा र गीतका शब्द देखाउने तरिका छान्नुहोस्।</string>
     <string name="onboarding_playback_description">टिभी र स्पिकरमा सङ्गीत बजाउने कि नबजाउने छान्नुहोस्।</string>
-    <string name="lyrics_romanization_enable">गीतका शब्द ल्याटिन अक्षरमा</string>
-    <string name="lyrics_romanization_enable_description">जापानी, कोरियाली वा रुसी जस्ता भाषाका गीतका शब्द कसरी उच्चारण गरिन्छ भनेर ल्याटिन अक्षरमा देखाउनुहोस्</string>
-    <string name="cast">टिभी र स्पिकरमा बजाउनुहोस्</string>
     <string name="play_music_videos_description">भिडियो भएका गीतको भिडियो देखाउनुहोस् (बढी डेटा खर्च हुन्छ)</string>
     <string name="cast_description">उही वाइफाइमा जोडिएका आफ्नो टिभी, Chromecast वा Sonos स्पिकरमा सङ्गीत बजाउनुहोस्</string>
     <!-- Statistics chart units and legend. -->
@@ -894,76 +1142,15 @@
     <string name="statistics_chart_hour">घण्टा</string>
     <string name="collection_sort_most_played">सबैभन्दा धेरै बजाइएका</string>
     <string name="artist_play_all">सबै बजाउनुहोस्</string>
-    <string name="remove_from_playlist">प्लेलिस्टबाट हटाउनुहोस्</string>
-    <plurals name="downloads_failed_banner">
-        <item quantity="one">%1$d डाउनलोड असफल भयो</item>
-        <item quantity="other">%1$d डाउनलोडहरू असफल भए</item>
-    </plurals>
-    <string name="settings_history_playlists">सुन्ने इतिहास प्लेलिस्ट</string>
-    <string name="settings_history_playlists_desc">तपाईंको सुनाई इतिहासबाट साप्ताहिक र मासिक प्लेलिस्टहरू सिर्जना गर्नुहोस्। तिनीहरू स्वचालित रूपमा ताजा हुन्छन् र तपाईंको पुस्तकालयमा देखा पर्दछन्।</string>
-    <string name="history_playlist_weekly">साप्ताहिक शीर्ष गीतहरू</string>
-    <string name="history_playlist_monthly">मासिक शीर्ष गीतहरू</string>
-    <plurals name="equalizer_profile_count">
-        <item quantity="one">%1$d प्रोफाइल</item>
-        <item quantity="other">%1$d प्रोफाइलहरू</item>
-    </plurals>
-    <string name="eq_disabled">अक्षम</string>
-    <string name="no_profiles">कुनै इक्वलाइजर प्रोफाइलहरू छैनन्</string>
-    <string name="import_profile">प्रोफाइल आयात</string>
-    <string name="system_equalizer">सिस्टम इक्वलाइजर</string>
-    <string name="eq_wizard">AutoEQ विजार्ड</string>
-    <string name="import_from_file">फाइलबाट आयात</string>
-    <string name="wizard_no_models">कुनै मोडेल भेटिएन</string>
-    <string name="wizard_multiple_variants">धेरै विकल्पहरू उपलब्ध छन्</string>
-    <string name="equalizer_invalid_profile">यो फाइल पैरामेट्रिक EQ प्रोफाइल होइन</string>
-    <string name="equalizer_autoeq_unavailable">AutoEQ प्रोफाइलहरू लोड गर्न सकिएन</string>
-    <string name="device_connect_signed_out_pairing">साइन आउट: अनुमोदन गर्नु अघि दुवै उपकरणहरूमा पेयरिंग कोड तुलना गर्नुहोस्</string>
-    <string name="device_connect_pair">जोड्नुहोस्</string>
-    <string name="device_connect_paired">जोडिएको</string>
-    <string name="device_connect_pairing">जोडिँदै…</string>
-    <string name="device_connect_waiting_approval">स्वीकृति प्रतीक्षा गर्दै…</string>
-    <string name="device_connect_pair_title">%1$sसँग जोड्नुहोस्?</string>
-    <string name="device_connect_pair_same_account_message">%1$s ले उही खाता प्रयोग गर्छ। यो उपकरण अनुमोदन गर्नुहोस्?</string>
-    <string name="device_connect_pair_code_message">यो कोड %1$sमा मिल्छ कि नाई पुष्टि गर्नुहोस् र दुवै उपकरणहरूमा अनुमोदन गर्नुहोस्।</string>
-    <string name="device_connect_pair_code_accessibility">जडान कोड: %1$s</string>
-    <string name="device_connect_waiting_peer">अर्को उपकरणको प्रतीक्षा गर्दै…</string>
-    <string name="device_connect_forget">बिर्सनुहोस्</string>
-    <string name="device_connect_forget_message">यो उपकरणलाई पुनः कनेक्ट गर्नु अघि फेरि जोड्नुपर्छ।</string>
-    <string name="device_connect_offline">अफलाइन</string>
-    <string name="device_connect_device_type_android_phone">Android फोन</string>
-    <string name="device_connect_device_type_desktop">डेस्कटप</string>
-    <string name="device_connect_device_type_android_auto">Android Auto</string>
-    <string name="device_connect_device_type_wear_os">Wear OS</string>
-    <string name="device_connect_device_type_ios">iOS</string>
-    <string name="device_connect_device_type_unknown">अज्ञात उपकरण</string>
-    <string name="device_connect_device_type_and_model">%1$s · %2$s</string>
-    <string name="device_connect_picker_title">उपकरणसँग जोडिनुहोस्</string>
-    <string name="device_connect_available">उपलब्ध</string>
-    <string name="listen_together_log_join_rejected">जडानअस्वीकृत गरियो</string>
-    <string name="listen_together_log_joined_room">रूममा प्रवेश गरियो</string>
-    <string name="listen_together_log_kicked_from_room">रुमबाट निकालियो</string>
-    <string name="listen_together_log_reconnected_to_room">रूममा पुन:प्रवेश गरियो</string>
-    <string name="listen_together_log_room_created">रूम बनाइयो</string>
-    <string name="listen_together_log_server_error">सर्भर त्रुटि</string>
-    <string name="listen_together_log_suggestion_received">गीतको सुझाव प्राप्त भयो</string>
-    <string name="subscribed_to_artist">%1$s को सदस्यता लिइयो</string>
-    <string name="subscribe">सदस्यता लिनुहोस्</string>
-    <string name="unsubscribe">सदस्यता रद्द गर्नुहोस्</string>
-    <string name="menu_controls">नियन्त्रणहरू</string>
-    <string name="remove_from_favorites">मनपर्नेबाट हटाउनुहोस्</string>
+    <!-- Music Recognition screen -->
+    <!-- About screen -->
     <string name="mini_player_subscribe_artist">कलाकारको सदस्यता लिनुहोस्</string>
     <string name="mini_player_unsubscribe_artist">कलाकारको सदस्यता रद्द गर्नुहोस्</string>
+    <string name="subscribed_to_artist">%1$s को सदस्यता लिइयो</string>
     <string name="animated_artwork_cache">एनिमेटेड चित्रहरूको क्यास</string>
     <string name="max_animated_artwork_cache_size">एनिमेटेड चित्रहरूको क्यासको अधिकतम आकार</string>
     <string name="clear_animated_artwork_cache">एनिमेटेड चित्रहरूको क्यास खाली गर्नुहोस्</string>
     <string name="clear_animated_artwork_cache_dialog">क्यासमा राखिएका सबै एनिमेटेड आवरण र Canvas भिडियोहरू मेटाउने हो? इन्टरनेटमा जोडिएपछि तिनीहरू फेरि लोड गर्नुपर्नेछ।</string>
-    <string name="file_size_unit_byte">B</string>
-    <string name="file_size_unit_kilobyte">kB</string>
-    <string name="file_size_unit_megabyte">MB</string>
-    <string name="file_size_unit_gigabyte">GB</string>
-    <string name="file_size_unit_terabyte">TB</string>
-    <string name="partial_song_count">≥ %1$s</string>
-    <string name="http_status_code">HTTP %1$d</string>
     <string name="lyrics_offset_decrease">−%1$d मिलिसेकेन्ड</string>
     <string name="lyrics_offset_increase">+%1$d मिलिसेकेन्ड</string>
     <string name="milliseconds_unit">मिलिसेकेन्ड</string>
@@ -976,11 +1163,12 @@
     <string name="upload_already_exists">यो गीत पहिले नै तपाईंको YouTube Music अपलोडमा छ।</string>
     <string name="delete_upload">अपलोड मेटाउनुहोस्</string>
     <string name="delete_upload_question">यो अपलोड YouTube Music बाट मेटाउने हो?</string>
+    <string name="new_badge">नयाँ</string>
     <string name="import_error_playlist_tracks_unavailable">%1$s बाट प्लेलिस्टका गीतहरू लोड गर्न सकिएन। प्लेलिस्ट निर्यात गरेर गीतहरूको सूची टाँस्नुहोस्।</string>
     <string name="import_error_album_tracks_unavailable">%1$s बाट एल्बमका गीतहरू लोड गर्न सकिएन। एल्बम निर्यात गरेर गीतहरूको सूची टाँस्नुहोस्।</string>
-    <string name="verified_artists">प्रमाणित कलाकारहरू</string>
-    <string name="onboarding_welcome_privacy_description">पहिलो पटक सुन्नुअघि आफ्ना गोपनीयता प्राथमिकताहरू मिलाउनुहोस्।</string>
-    <string name="import_notification_progress_channel_name">प्लेलिस्ट आयातको प्रगति</string>
+    <string name="playlist_cover_updated">प्लेलिस्ट कभर अद्यावधिक भयो</string>
+    <string name="playlist_cover_removed">कस्टम कभर हटाइयो</string>
+    <string name="metroeq_frequency_value">%1$s हर्ट्ज</string>
     <string name="cast_discovery_failed">Cast उपकरणहरू खोज्न सकिएन। फेरि प्रयास गर्न उपकरण चयन गर्ने प्यानल बन्द गरेर पुनः खोल्नुहोस्।</string>
     <string name="listen_together_pending_approvals">स्वीकृतिको पर्खाइमा</string>
     <string name="onboarding_library_migrated_title">तपाईंको लाइब्रेरी सारियो।</string>
@@ -1081,109 +1269,13 @@
     <string name="backup_too_large">ब्याकअपको आकार वा प्रविष्टिहरूको सङ्ख्या समर्थित सीमाभन्दा बढी छ।</string>
     <string name="backup_invalid_data">ब्याकअप पढ्न वा प्रमाणित गर्न सकिएन। यो बिग्रिएको हुन सक्छ वा यसमा असमर्थित डेटा हुन सक्छ।</string>
     <string name="search_history_removal_failed">खाताको खोज इतिहास हटाउन सकिएन। जडान भएपछि फेरि प्रयास गर्नुहोस्।</string>
-    <string name="top_period_all_time">सबै समय</string>
-    <string name="top_period_past_24_hours">पछिल्लो २४ घण्टा</string>
-    <string name="top_period_past_week">पछिल्लो हप्ता</string>
-    <string name="top_period_past_month">पछिल्लो महिना</string>
-    <string name="top_period_past_year">पछिल्लो वर्ष</string>
-    <string name="onboarding_welcome_description">पहिलो पटक सुन्नुअघि गोपनीयता र प्रणालीका अनुमतिहरू सेट गर्नुहोस्।</string>
-    <string name="onboarding_migration_title">तपाईंको v13 लाइब्रेरी यहाँ छ</string>
-    <string name="onboarding_migration_complete_title">तपाईंको खाता स्थानान्तरण भयो</string>
-    <string name="onboarding_migration_complete_description">तपाईंको खाता, प्लेलिस्टहरू, सुनाइ इतिहास, लाइकहरू र लाइब्रेरीको डेटा Metrolist को यस संस्करणमा तयार छन्।</string>
-    <string name="onboarding_crash_reports_title">Metrolist सुधार्न मद्दत गर्नुहोस्</string>
-    <string name="onboarding_notifications_description">प्लेब्याक र डाउनलोडका लागि सूचनाहरू सक्रिय गर्नुहोस्।</string>
-    <string name="onboarding_migrate_library">मेरो लाइब्रेरी स्थानान्तरण गर्नुहोस्</string>
-    <string name="onboarding_sentry_opt_in">Sentry रिपोर्टिङ वैकल्पिक हो र तपाईंले हो छान्दा मात्र सक्रिय हुन्छ।</string>
-    <string name="onboarding_sentry_diagnostics">रिपोर्टहरूले हामीलाई क्र्यास, एपका त्रुटि र प्लेब्याक विफलताहरूको निदान गर्न मद्दत गर्छन्।</string>
-    <string name="onboarding_sentry_private">लगइन विवरण, टोकन, कुकी र हस्ताक्षर गरिएका URL रिपोर्टमा समावेश गरिँदैनन्।</string>
-    <string name="onboarding_privacy_policy">हाम्रो गोपनीयता नीति पढ्नुहोस्</string>
-    <string name="onboarding_notification_playback">भरपर्दो पृष्ठभूमि प्लेब्याक</string>
-    <string name="onboarding_step_of">चरण %1$d, जम्मा %2$d</string>
-    <string name="onboarding_finish_title">सबै तयार छ</string>
-    <string name="onboarding_finish_description">सेटअप पूरा भयो। सुन्न सुरु गर्नुहोस् वा पहिले आफ्नो खाता र डेटा ल्याउनुहोस्।</string>
-    <string name="onboarding_restore_backup">ब्याकअपबाट पुनर्स्थापना गर्नुहोस्</string>
-    <string name="onboarding_settings_hint">Metrolist लाई आफूअनुकूल बनाउन माथिल्लो दायाँपट्टिको मेनुबाट सेटिङ्स खोल्नुहोस्।</string>
-    <string name="onboarding_no_saved_accounts">कुनै जोडिएका खाताहरू भेटिएनन्।</string>
-    <string name="onboarding_account_picture">%1$s को प्रोफाइल तस्बिर</string>
-    <string name="onboarding_backup_picker_title">Metrolist ब्याकअप पुनर्स्थापना गर्नुहोस्</string>
-    <string name="onboarding_backup_picker_error">ब्याकअप छनोट गर्ने विन्डो खोल्न सकिएन: %1$s</string>
-    <string name="onboarding_backup_restore_failed">पुनर्स्थापना असफल भयो: %1$s</string>
-    <string name="new_badge">नयाँ</string>
-    <string name="start_typing_to_search_music">YouTube Music मा खोज्न टाइप गर्न सुरु गर्नुहोस्</string>
-    <string name="filter_episodes">एपिसोडहरू</string>
-    <string name="metroeq_q_value">Q: %1$s</string>
-    <string name="metroeq_frequency_value">%1$s हर्ट्ज</string>
     <string name="sponsorblock_podcasts">SponsorBlock (पोडकास्ट)</string>
     <string name="sponsorblock_podcasts_description">पोडकास्ट एपिसोडहरूमा मात्र प्रायोजक, आत्मप्रचार र अन्तरक्रियाका अनुरोधहरू छोड्नुहोस्। (https://sponsor.ajay.app)</string>
     <string name="sponsorblock_skipped">प्रचारात्मक खण्ड छोडियो</string>
     <string name="episode_played">सुनिएको</string>
     <string name="lastfm_service_error">Last.fm मा साइन इन उपलब्ध छैन। कृपया पछि फेरि प्रयास गर्नुहोस्।</string>
-    <plurals name="download_queue_pending">
-        <item quantity="one">%1$d गीत डाउनलोड सूचीमा छ</item>
-        <item quantity="other">%1$d गीतहरू डाउनलोड सूचीमा छन्</item>
-    </plurals>
-    <string name="download_paused">रोकिएको</string>
-    <string name="downloads_empty">कुनै डाउनलोड भइरहेको छैन</string>
-    <string name="downloads_empty_hint">तपाईंले अफलाइन सुन्नका लागि बचत गर्नुभएका गीतहरू डाउनलोड हुँदै गर्दा यहाँ देखिनेछन्।</string>
-    <string name="edit_playlist_cover">प्लेलिस्ट कभर सम्पादन गर्नुहोस्</string>
-    <string name="edit_playlist_cover_note">प्लेलिस्ट कभर परिवर्तन गर्न तपाईंको खाता फोन नम्बरसँग लिङ्क गरिएको र YouTube Music मा प्रमाणित भएको हुनुपर्छ</string>
-    <string name="edit_playlist_cover_note_wait">तस्बिर छनोट गरेपछि, तपाईंको प्लेलिस्टमा नयाँ कभर देखिन केही समय पर्खनुहोस्</string>
-    <string name="choose_from_library">लाइब्रेरीबाट छान्नुहोस्</string>
-    <string name="remove_custom_image">कस्टम तस्बिर हटाउनुहोस्</string>
-    <string name="playlist_cover_updated">प्लेलिस्ट कभर अद्यावधिक भयो</string>
-    <string name="playlist_cover_removed">कस्टम कभर हटाइयो</string>
-    <string name="playlist_cover_update_failed">प्लेलिस्ट कभर अद्यावधिक गर्न सकिएन</string>
-    <string name="now_playing">अहिले बजिरहेको</string>
-    <string name="bottom_sheet_pane_title">बटम शिट</string>
-    <string name="ui_enhancements">युआईमा सुधारहरू</string>
-    <string name="ui_enhancements_description">गोलाकार आर्टवर्क, कलात्मक कलाकारका आकृतिहरू र प्ले बटनहरूको सट्टा चल्दै गरेका सूचकहरू</string>
-    <string name="settings_reset_to_default">पूर्वनिर्धारितमा रिसेट गर्नुहोस्</string>
-    <string name="remove_all_downloads">सबै डाउनलोडहरू हटाउनुहोस्</string>
-    <string name="disable_animated_artwork_on_mobile_data">मोबाइल डेटामा एनिमेटेड कलाकृति असक्षम पार्नुहोस्</string>
-    <string name="disable_animated_artwork_on_mobile_data_desc">एनिमेसनहरू क्यास हुँदा पनि मोबाइल डेटामा स्थिर कलाकृति देखाउनुहोस्</string>
-    <string name="hide_recent_searches">"हालका खोजहरूबाट" लुकाउनुहोस्</string>
-    <string name="credits_multiplatform_developer">बहु प्लेटफार्म विकासकर्ता</string>
-    <string name="credits_collaborators_section">सहयोगीहरू</string>
-    <string name="credits_leads_section">प्रमुखहरू</string>
-    <string name="credits_creator_section">निर्माता</string>
-    <string name="advanced">उन्नत</string>
-    <string name="integration_on">चालु</string>
-    <string name="integration_off">बन्द</string>
-    <string name="integration_on_account">चालु · %1$s</string>
-    <string name="integration_on_signed_out">चालु · लगइन गरिएको छैन</string>
-    <string name="discord_integration_description">तपाईंको Discord प्रोफाइलमा तपाईंले बजाउने संगीत देखाउनुहोस्</string>
-    <string name="device_connect_peer_details">%1$s\n%2$s</string>
-    <string name="listen_together_server_label">%1$s · %2$s</string>
-    <string name="settings_sound">ध्वनि</string>
-    <string name="lyrics_provider_lrcred_description">टाइमस्ट्याम्प वा अटोम्याटिक सिंकसहित पङ्क्तिस्तर र शब्द शब्द लिरिक्सको डेटाबेस</string>
-    <string name="lyrics_accessibility">पहुँच</string>
-    <string name="lyrics_plus_lighter">प्लस लाइटर</string>
-    <string name="lyrics_plus_lighter_desc">तरल पृष्ठभूमिहरूमा प्लस-लाइटर मिश्रण प्रयोग गरेर गीतको लिपिलाई उज्यालो बनाउनु</string>
-    <string name="privacy_diagnostics">निदान</string>
-    <string name="foreign_import_title">अर्को एपबाट आयात गर्नुहोस्</string>
-    <string name="foreign_import_desc">InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic वा Prism को ब्याकअपबाट लाइक, प्लेलिस्ट र सुनेको इतिहास थप्नुहोस्। तपाईंको हालको लाइब्रेरी कायमै रहन्छ।</string>
-    <string name="foreign_import_success">%1$d गीतहरू, %2$d लाइकहरू, %3$d प्लेलिस्टहरू र %4$d प्लेहरू आयात गरियो</string>
-    <string name="foreign_import_unsupported">यो फाइल समर्थित म्युजिक एपको ब्याकअप होइन</string>
-    <string name="foreign_import_failed">आयात असफल भयो: %1$s</string>
-    <string name="scrobble_create_account">खाता बनाउनुहोस्</string>
-    <string name="listen_together_description">साथीहरूसँग रियल-टाइममा संगीत सुन्नुहोस्। होस्ट गर्न कोठा बनाउनुहोस् वा कोड प्रयोग गरेर अवस्थित कोठामा सामेल हुनुहोस्</string>
-    <string name="listen_together_host_card_title">कोठा होस्ट गर्नुहोस्</string>
-    <string name="listen_together_host_card_desc">सत्र सुरु गर्नुहोस् र कोड साझा गर्नुहोस्। साथीहरूले तपाईंले बजाउने संगीत लाइभ सुन्छन्।</string>
-    <string name="listen_together_join_tab">सामेल हुनुहोस्</string>
-    <string name="listen_together_enter_code_title">कोठा कोड प्रविष्ट गर्नुहोस्</string>
-    <string name="listen_together_enter_code_hint">आफ्नो साथीलाई ८-वर्णको कोड सोध्नुहोस्।</string>
-    <string name="listen_together_room">कोठा</string>
-    <string name="listen_together_now_playing">अहिले सबैका लागि बजिरहेको</string>
-    <string name="player_type_classic">क्लासिक</string>
-    <string name="slider_standard">मानक</string>
-    <string name="lyrics_song_artist">गीतको कलाकार</string>
-    <string name="lyrics_capability_line_syllable">हरफ र शब्दोच्चार</string>
-    <string name="lyrics_capability_line_syllable_unsynced">हरफ, शब्दोच्चार र असंक्रोनिक</string>
-    <string name="lyrics_capability_line_unsynced">हरफ र असंक्रोनिक</string>
-    <string name="lyrics_capability_line">हरफ</string>
-    <string name="lyrics_capability_unsynced">असंक्रोनिक</string>
-    <string name="lyrics_youtube_captions">युट्युब क्याप्सन</string>
-    <string name="sleep_timer_hour">घण्टा</string>
-    <string name="sleep_timer_minute">मिनेट</string>
-    <string name="player_canvas_desc">उपलब्ध हुँदा विस्तारित प्लेयरको पछाडि Spotify र YouTube Canvas भिडियोहरू बजाउनुहोस्, यसले बढी भण्डारण र मोबाइल डेटा प्रयोग गर्छ</string>
+    <!-- Settings page contents and explanations for controls. -->
+    <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
+    <!-- Support diagnostics stay in English so reports are readable across locales. -->
+    <!-- Remote API (HTTP endpoints for scripts, with an optional MCP adapter for AI assistants) -->
 </resources>
