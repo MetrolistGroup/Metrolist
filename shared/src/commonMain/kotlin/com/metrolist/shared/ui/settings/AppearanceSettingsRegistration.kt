@@ -679,6 +679,11 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
         ) {
             group("layout", stringResource(Res.string.layout)) {
                 switch(
+                    id = "showPlayerCollapseButton",
+                    title = stringResource(Res.string.show_player_collapse_button),
+                    checked = settings.showPlayerCollapseButton,
+                ) { settings.showPlayerCollapseButton = it }
+                switch(
                     id = "showPlayerCastButton",
                     title = stringResource(Res.string.show_player_cast_button),
                     checked = settings.showPlayerCastButton,

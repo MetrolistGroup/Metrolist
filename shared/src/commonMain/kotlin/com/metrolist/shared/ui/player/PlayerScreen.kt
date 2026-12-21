@@ -963,7 +963,7 @@ fun PlayerScreen(
     supportsLandscapeOverlayControls: Boolean = false,
     useTwoPanesOnLargePortrait: Boolean = false,
     showCollapseButton: Boolean = true,
-    showTopCollapseButton: Boolean = true,
+    showTopCollapseButton: Boolean = Settings.shared.showPlayerCollapseButton,
 ) {
     val isPlayerContentVisible by remember(bottomSheetState) {
         derivedStateOf { bottomSheetState.value > bottomSheetState.collapsedBound && !bottomSheetState.isCollapsed }
@@ -2003,7 +2003,8 @@ fun PlayerScreen(
                                     showVideoSurface = showVideoSurface,
                                     prepareVideoSurface = prepareVideoSurface,
                                     onOpenCast = openCastDialog,
-                                    onClose = onCollapse?.takeIf { showTopCollapseButton },
+                                    onClose = onCollapse,
+                                    showTopCollapseButton = showTopCollapseButton,
                                     castState = castState,
                                     showVideoButton = showVideoButton,
                                     isVideoModeActive = isVideoModeActive,
@@ -2411,10 +2412,8 @@ fun PlayerScreen(
                                                         }
                                                     }
 
-                                                    if (showTopCollapseButton &&
-                                                        onCollapse != null &&
-                                                        !isTv && !isListenTogetherGuest && platform.supportsCasting &&
-                                                        Settings.shared.isPlayerCastButtonVisible
+                                                    if (showTopCollapseButton && onCollapse != null && !isTv && !isListenTogetherGuest &&
+                                                        platform.supportsCasting && Settings.shared.isPlayerCastButtonVisible
                                                     ) {
                                                         FilledIconButton(
                                                             onClick = {

@@ -253,6 +253,7 @@ internal fun TabletPlayerContent(
     prepareVideoSurface: Boolean = false,
     onOpenCast: () -> Unit,
     onClose: (() -> Unit)?,
+    showTopCollapseButton: Boolean = Settings.shared.showPlayerCollapseButton,
     castState: CastState,
     showVideoButton: Boolean,
     isVideoModeActive: Boolean,
@@ -349,7 +350,7 @@ internal fun TabletPlayerContent(
                             ) {
                                 val showCastButton =
                                     !isTv && !isListenTogetherGuest && platform.supportsCasting && Settings.shared.isPlayerCastButtonVisible
-                                if (onClose != null) {
+                                if (showTopCollapseButton && showCastButton && onClose != null) {
                                     LandscapePlayerCollapseButton(
                                         isClassic = playerType == PlayerType.CLASSIC,
                                         buttonSize = topButtonSize,
@@ -1360,7 +1361,7 @@ internal fun LandscapePlayerContent(
             }
         }
 
-        if (showTopCollapseButton) {
+        if (showTopCollapseButton && !isTv && !isListenTogetherGuest && platform.supportsCasting && Settings.shared.isPlayerCastButtonVisible) {
             onClose?.let { close ->
                 LandscapePlayerCollapseButton(
                     isClassic = isClassic,
