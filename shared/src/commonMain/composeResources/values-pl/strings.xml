@@ -686,7 +686,7 @@
     <!-- Translators: Label for preview; retained for translation compatibility but not currently referenced by app code. -->
     <string name="preview">Podgląd</string>
     <!-- Translators: Settings destination containing app information and credits. -->
-    <string name="about">O aplikacji</string>
+    <string name="about">Informacje</string>
     <!-- Translators: Label for app version; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for credits lead developer; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for credits android lead in the About screen. -->
@@ -3953,7 +3953,7 @@
     <!-- Translators: Label for complete sign in in the sign-in flow. -->
     <string name="complete_sign_in">Zakończ logowanie</string>
     <!-- Translators: Error shown when the sign-in screen cannot start the system WebView. -->
-    <string name="login_webview_unavailable">The sign-in page could not open. Enable or update Android System WebView or Chrome, then try again.</string>
+    <string name="login_webview_unavailable">Nie udało się otworzyć strony logowania. Włącz lub zaktualizuj Android System WebView albo Chrome, a następnie spróbuj ponownie.</string>
     <!-- Translators: Message explaining YouTube login WebView unwritable in the sign-in flow. -->
     <string name="youtube_login_webview_unwritable">Nie można rozpocząć logowania do YouTube, ponieważ brak uprawnień do zapisu w folderze danych WebView.</string>
     <!-- Translators: Message explaining login WebView unwritable in the Discord integration. -->
