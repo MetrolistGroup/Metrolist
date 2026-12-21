@@ -1,21 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Upstream InnerTune strings -->
+<!-- Do not add new features here -->
+<!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
+<!-- "InnerTune" is replaced with "Metrolist" -->
 <!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="bitrate_value">%1$d کلو بٹ/سیکنڈ</string>
-    <string name="sample_rate_value">%1$d ہرٹز</string>
-    <string name="import_error_unsupported_playlist_entries">اس پلے لسٹ میں مقامی فائلیں یا براہ راست روابط ہیں جن تک Android رسائی حاصل نہیں کر سکتا۔ YouTube روابط والی پلے لسٹ درآمد کریں، یا ڈیسک ٹاپ پر مقامی فائلیں منتخب کریں۔</string>
-    <string name="import_error_local_files_require_local_playlist">مقامی آڈیو فائلیں صرف مقامی پلے لسٹ میں درآمد کی جا سکتی ہیں۔</string>
-    <string name="import_error_file_read_failed">پلے لسٹ فائل پڑھی نہیں جا سکی۔ اسے دوبارہ منتخب کریں اور فائل تک رسائی کی اجازت دیں۔</string>
-    <string name="startup_error_title">Metrolist شروع کرنے میں خرابی</string>
-    <string name="lyrics_show_translations">ترجمے دکھائیں</string>
-    <string name="artist_latest_release">تازہ ترین ریلیز</string>
-    <string name="top_tracks">مقبول ترین ٹریکس</string>
-    <string name="subscribers">سبسکرائبرز</string>
+    <!-- Bottom navigation -->
     <string name="songs">گانے</string>
-    <plurals name="song_count">
-        <item quantity="one">%1$d گانا</item>
-        <item quantity="other">%1$d گانے</item>
-    </plurals>
-    <string name="enable_animated_covers_desc">دستیاب ہونے پر Spotify اور Apple Music کے متحرک کور دکھائیں۔ یہ زیادہ اسٹوریج اور موبائل ڈیٹا استعمال کرتا ہے۔</string>
+    <string name="verified_artists">تصدیق شدہ فنکار</string>
+    <!-- Top bar -->
+    <!-- Home -->
+    <!-- History -->
+    <!-- Search -->
+    <!-- Album screen -->
+    <!-- Playlist -->
+    <!-- Button -->
+    <!-- Menu -->
+    <string name="play_next">اگلا چلائیں</string>
+    <string name="add_to_queue">قطار میں شامل کریں</string>
+    <string name="add_to_playlist">پلے لسٹ میں شامل کریں</string>
+    <!-- Sort menu -->
+    <!-- Dialog -->
+    <!-- Noun -->
+    <!-- Snackbar -->
+    <!-- Player -->
+    <!-- Player action -->
+    <string name="action_like">پسند کریں</string>
+    <!-- Queue Title -->
+    <!-- Notification name -->
+    <!-- Settings -->
+    <string name="song_cache_location_custom">حسب ضرورت فولڈر</string>
+    <string name="song_cache_location_custom_desc">Storage Access Framework کے ذریعے منتخب کردہ حسب ضرورت فولڈر</string>
     <string name="animated_cover_resolution">متحرک کور کا معیار</string>
     <string name="animated_cover_resolution_desc">سنگل ریزولوشن کلپس اپنی اصل ریزولوشن استعمال کرتی ہیں۔</string>
     <string name="animated_cover_resolution_low">کم (360p)</string>
@@ -32,13 +46,167 @@
     <string name="youtube_canvas_quality_desc">کینوس کے پس منظر میں دکھائی جانے والی YouTube میوزک ویڈیوز کی ریزولوشن</string>
     <string name="youtube_video_canvas">YouTube ویڈیو کینوس</string>
     <string name="play_music_videos">موسیقی ویڈیوز چلائیں</string>
-    <string name="video">ویڈیو</string>
     <string name="enable_animated_covers">متحرک کور کو فعال کریں۔</string>
+    <string name="enable_animated_covers_desc">دستیاب ہونے پر Spotify اور Apple Music کے متحرک کور دکھائیں۔ یہ زیادہ اسٹوریج اور موبائل ڈیٹا استعمال کرتا ہے۔</string>
+    <string name="hide_from_library_local">اس آلے پر چھپائیں</string>
+    <!-- Discord Settings -->
+    <!-- Integrations Screen -->
+    <!-- Settings Screen -->
+    <!-- Appearance Settings -->
+    <!-- Player Settings -->
+    <!-- Lyrics Settings -->
+    <!-- Privacy Settings -->
+    <string name="sentry_reporting">کریش اور کارکردگی کی رپورٹس</string>
+    <string name="sentry_reporting_desc">کریشز، خرابیاں، کارکردگی کا ڈیٹا اور ٹریک کی معلومات جیسی پلے بیک تفصیلات Sentry کو بھیجتا ہے۔ اسناد ہٹاتا ہے۔</string>
+    <!-- Settings: Android Auto -->
+    <!-- Settings: Backup & Restore -->
+    <!-- Settings: Content Filters -->
+    <!-- Settings: Listen Together -->
+    <!-- Verb for the tab that starts a room. listen_together_host names the host role. -->
+    <!-- Settings: Player Style -->
+    <string name="lyrics_timing_unsynced">غیر ہم وقت گانے کے بول</string>
+    <string name="lyrics_timing_line_synced">سطر کے لحاظ سے ہم وقت گانے کے بول</string>
+    <string name="lyrics_timing_word_synced">لفظ کے لحاظ سے ہم وقت گانے کے بول</string>
+    <!-- Settings: Updates -->
+    <!-- Release date and platform-localized relative age; no translatable text. -->
+    <!-- Device Connect (LAN P2P, Spotify Connect-like) -->
+    <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
+    <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
+    <!-- Crash report -->
+    <!-- Side Menu -->
+    <!-- Android UI strings -->
+    <string name="add_to_favorites">پسندیدہ میں شامل کریں</string>
+    <string name="openrouter_auth_instruction">اپنے براؤزر میں OpenRouter کا دکھایا ہوا اجازت نامے کا کوڈ چسپاں کریں۔</string>
+    <string name="openrouter_auth_code">اجازت نامے کا کوڈ</string>
+    <string name="ai_translation_enable">گیت کے بول ترجمہ کریں</string>
+    <string name="ai_translation_enable_description">اصل بول کے نیچے اپنی زبان میں گیت کے بول دکھائیں۔</string>
+    <string name="artist_latest_release">تازہ ترین ریلیز</string>
+    <string name="error_occurred">ایک خرابی پیش آئی</string>
+    <string name="lyrics_romanization_enable">بول لاطینی حروف میں دکھائیں</string>
+    <string name="lyrics_romanization_enable_description">جاپانی، کوریائی یا روسی جیسی زبانوں کے بول کیسے پڑھے جاتے ہیں، یہ لاطینی حروف میں دکھائیں۔</string>
+    <string name="remove_from_favorites">پسندیدہ سے ہٹائیں</string>
+    <string name="start_typing_to_search_music">YouTube Music پر تلاش کرنے کے لیے ٹائپ کرنا شروع کریں</string>
+    <string name="subscribers">سبسکرائبرز</string>
+    <string name="video">ویڈیو</string>
+    <!-- Shared Compose UI -->
+    <string name="top_period_all_time">اب تک</string>
+    <string name="top_period_past_24_hours">گزشتہ 24 گھنٹے</string>
+    <string name="top_period_past_week">گزشتہ ہفتہ</string>
+    <string name="top_period_past_month">گزشتہ مہینہ</string>
+    <string name="top_period_past_year">گزشتہ سال</string>
+    <plurals name="song_count">
+        <item quantity="one">%1$d گانا</item>
+        <item quantity="other">%1$d گانے</item>
+    </plurals>
+    <!-- Artist about section -->
+    <!-- Menu descriptions -->
+    <string name="subscribe">سبسکرائب کریں</string>
+    <!-- Sleep timer -->
+    <!-- Player Settings -->
+    <!-- Romanization Settings -->
+    <string name="lyrics_show_translations">ترجمے دکھائیں</string>
+    <!-- Lyrics Offset Settings -->
+    <!-- Settings home items -->
+    <!-- Updater -->
+    <!-- Casting -->
+    <string name="cast">ٹی وی اور اسپیکروں پر چلائیں</string>
+    <!-- Lyrics Animation Styles -->
+    <!-- Widget strings -->
+    <!-- Listen Together -->
+    <!-- AI Lyrics Translation -->
+    <!-- Crash Handler -->
+    <!-- Music Recognition -->
+    <!-- Discord Integration Redesign -->
+    <!-- Restore confirmation dialog -->
+    <!-- Upload songs -->
+    <!-- Temporary onboarding design lab -->
+    <string name="onboarding_welcome_description">پہلی بار سننے سے پہلے رازداری اور سسٹم کی اجازتیں ترتیب دیں۔</string>
+    <string name="onboarding_welcome_privacy_description">پہلی بار سننے سے پہلے اپنی رازداری کی ترجیحات طے کریں۔</string>
+    <string name="onboarding_migration_title">آپ کی v13 لائبریری یہاں ہے</string>
+    <string name="onboarding_migration_description">ہمیں Metrolist کا ایک الگ ڈیٹابیس ملا ہے۔ پلے لسٹس، سرگزشت، پسند کردہ گانے اور لائبریری کا ڈیٹا اسی جگہ منتقل کریں۔ منتقلی ناکام ہونے پر آپ اصل ڈیٹابیس بحال کر سکتے ہیں۔</string>
+    <string name="onboarding_migration_complete_title">آپ کا اکاؤنٹ منتقل ہو گیا</string>
+    <string name="onboarding_migration_complete_description">آپ کا اکاؤنٹ، پلے لسٹس، سرگزشت، پسند کردہ گانے اور لائبریری کا ڈیٹا Metrolist کے اس ورژن میں تیار ہیں۔</string>
+    <string name="onboarding_crash_reports_title">Metrolist کو بہتر بنانے میں مدد کریں</string>
+    <string name="onboarding_crash_reports_description">مسائل تلاش کرنے اور حل کرنے میں ہماری مدد کے لیے Sentry کے ذریعے اختیاری تشخیصی معلومات شیئر کریں۔ آپ اسے کسی بھی وقت ترتیبات میں تبدیل کر سکتے ہیں۔</string>
+    <string name="onboarding_notifications_title">اطلاعات کی اجازت دیں</string>
+    <string name="onboarding_notifications_description">پلے بیک اور ڈاؤن لوڈز کے لیے اطلاعات فعال کریں۔</string>
+    <string name="onboarding_begin_setup">سیٹ اپ شروع کریں</string>
+    <string name="onboarding_migrate_library">میری لائبریری منتقل کریں</string>
+    <string name="onboarding_sentry_opt_in">Sentry رپورٹنگ اختیاری ہے اور صرف ہاں منتخب کرنے پر فعال ہوتی ہے۔</string>
+    <string name="onboarding_sentry_diagnostics">رپورٹس کریشز، ایپ کی خرابیوں اور پلے بیک کی ناکامیوں کی تشخیص میں ہماری مدد کرتی ہیں۔</string>
+    <string name="onboarding_sentry_private">لاگ ان کی معلومات، ٹوکنز، کوکیز اور دستخط شدہ URLs رپورٹس میں شامل نہیں کیے جاتے۔</string>
+    <string name="onboarding_privacy_policy">ہماری رازداری کی پالیسی پڑھیں</string>
+    <string name="onboarding_notification_downloads">ڈاؤن لوڈ کی پیش رفت</string>
+    <string name="onboarding_notification_playback">قابل اعتماد پس منظر پلے بیک</string>
+    <string name="onboarding_step_of">مرحلہ %1$d، کل %2$d</string>
+    <string name="onboarding_finish_title">سب تیار ہے</string>
+    <string name="onboarding_finish_description">سیٹ اپ مکمل ہو گیا۔ سننا شروع کریں یا پہلے اپنا اکاؤنٹ اور ڈیٹا لے آئیں۔</string>
+    <string name="onboarding_restore_backup">بیک اپ سے بحال کریں</string>
+    <string name="onboarding_settings_hint">Metrolist کو اپنی مرضی کے مطابق بنانے کے لیے اوپر دائیں جانب مینو سے ترتیبات کھولیں۔</string>
+    <string name="onboarding_no_saved_accounts">کوئی منسلک اکاؤنٹ نہیں ملا۔</string>
+    <string name="onboarding_account_picture">%1$s کی پروفائل تصویر</string>
+    <!-- Discord Rich Presence (Gateway) -->
+    <!-- Last.fm Activity -->
+    <string name="filter_episodes">اقساط</string>
+    <!-- Shared desktop strings -->
+    <string name="app_language">ایپ کی زبان</string>
+    <!-- Shared settings UI -->
+    <!-- macOS Application Menu Bar strings -->
+    <string name="menu_controls">کنٹرولز</string>
+    <!-- Desktop: player / sleep timer -->
+    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: Listen Together settings -->
+    <!-- Desktop: storage settings -->
+    <!-- Desktop: application logs -->
+    <!-- Desktop: backup & restore -->
+    <!-- Desktop: history -->
+    <!-- Desktop: library -->
+    <!-- Desktop: Listen Together -->
+    <!-- Desktop: onboarding -->
+    <string name="onboarding_backup_picker_title">Metrolist کا بیک اپ بحال کریں</string>
+    <string name="onboarding_backup_picker_error">بیک اپ منتخب کرنے کی ونڈو نہیں کھل سکی: %1$s</string>
+    <string name="onboarding_backup_restore_failed">بحالی ناکام ہو گئی: %1$s</string>
+    <!-- Desktop: misc -->
+    <!-- Desktop: ui/components internationalization -->
+    <!-- Product name used for the compact desktop navigation destination. -->
+    <!-- Desktop: keyboard shortcuts sheet -->
+    <!-- Desktop player & lyrics menu -->
+    <string name="remove_from_playlist">پلے لسٹ سے ہٹائیں</string>
+    <string name="unsubscribe">سبسکرپشن منسوخ کریں</string>
+    <!-- Desktop media details dialog -->
+    <!-- Desktop queue / context menu descriptions -->
+    <!-- Desktop: misc additions for i18n -->
+    <!-- Desktop: Listen Together settings -->
+    <!-- Desktop: integrations overlay -->
+    <!-- Desktop: history screen -->
+    <!-- Desktop: artist screen -->
+    <string name="top_tracks">مقبول ترین ٹریکس</string>
+    <!-- Desktop: library screen -->
+    <!-- Desktop: local playlist screens -->
+    <!-- Desktop: podcast screen -->
+    <!-- Desktop: overlay scaffold -->
+    <!-- Desktop: tray menu / system (limited: requires @Composable) -->
+    <!-- Desktop: Discord login -->
+    <!-- Desktop: YouTube login -->
+    <!-- Desktop: Listen Together -->
+    <!-- Desktop: Storage settings -->
+    <!-- Shared UI components -->
+    <!-- Playback errors -->
+    <!-- Desktop state / cache / update / sidebar / logs -->
+    <!-- Playlist Imports -->
+    <string name="import_notification_progress_channel_name">پلے لسٹ کی درآمد کی پیش رفت</string>
+    <string name="startup_error_title">Metrolist شروع کرنے میں خرابی</string>
+    <!-- Player control button labels -->
+    <!-- Video stats for nerds labels -->
+    <!-- Album / item type fallbacks -->
+    <string name="bitrate_value">%1$d کلو بٹ/سیکنڈ</string>
+    <string name="sample_rate_value">%1$d ہرٹز</string>
+    <string name="import_error_unsupported_playlist_entries">اس پلے لسٹ میں مقامی فائلیں یا براہ راست روابط ہیں جن تک Android رسائی حاصل نہیں کر سکتا۔ YouTube روابط والی پلے لسٹ درآمد کریں، یا ڈیسک ٹاپ پر مقامی فائلیں منتخب کریں۔</string>
+    <string name="import_error_local_files_require_local_playlist">مقامی آڈیو فائلیں صرف مقامی پلے لسٹ میں درآمد کی جا سکتی ہیں۔</string>
+    <string name="import_error_file_read_failed">پلے لسٹ فائل پڑھی نہیں جا سکی۔ اسے دوبارہ منتخب کریں اور فائل تک رسائی کی اجازت دیں۔</string>
     <string name="canvas_content_order">کینوس کے مواد کا آرڈر</string>
     <string name="canvas_content_order_desc">منتخب کریں کہ کون سا اینیمیٹڈ آرٹ ورک ماخذ پہلے آزمایا جاتا ہے۔</string>
     <string name="canvas_source_youtube_music_video">یوٹیوب میوزک ویڈیو</string>
-    <string name="openrouter_auth_instruction">اپنے براؤزر میں OpenRouter کا دکھایا ہوا اجازت نامے کا کوڈ چسپاں کریں۔</string>
-    <string name="openrouter_auth_code">اجازت نامے کا کوڈ</string>
     <string name="tempo_and_pitch">رفتار اور آواز کی اونچائی</string>
     <string name="playback_pitch">آواز کی اونچائی (نیم سر)</string>
     <string name="connected_devices">منسلک آلات</string>
@@ -50,49 +218,24 @@
     <string name="show_player_video_button">آڈیو/ویڈیو انتخاب دکھائیں</string>
     <string name="onboarding_language_lyrics_description">ایپ کی زبان اور بول دکھانے کا طریقہ منتخب کریں۔</string>
     <string name="onboarding_playback_description">منتخب کریں کہ ٹی وی اور اسپیکروں پر موسیقی چلانی ہے یا نہیں۔</string>
-    <string name="ai_translation_enable">گیت کے بول ترجمہ کریں</string>
-    <string name="ai_translation_enable_description">اصل بول کے نیچے اپنی زبان میں گیت کے بول دکھائیں۔</string>
-    <string name="lyrics_romanization_enable">بول لاطینی حروف میں دکھائیں</string>
-    <string name="lyrics_romanization_enable_description">جاپانی، کوریائی یا روسی جیسی زبانوں کے بول کیسے پڑھے جاتے ہیں، یہ لاطینی حروف میں دکھائیں۔</string>
-    <string name="cast">ٹی وی اور اسپیکروں پر چلائیں</string>
     <string name="play_music_videos_description">جن گانوں کی ویڈیو ہے ان کی ویڈیو دکھائیں (زیادہ ڈیٹا خرچ ہوتا ہے)۔</string>
     <string name="cast_description">اسی وائی فائی سے جڑے اپنے ٹی وی، Chromecast یا Sonos اسپیکروں پر موسیقی چلائیں۔</string>
-    <string name="app_language">ایپ کی زبان</string>
     <!-- Statistics chart units and legend. -->
     <string name="statistics_chart_listens">سننے کی تعداد</string>
     <string name="statistics_chart_less">کم</string>
     <string name="statistics_chart_more">زیادہ</string>
     <string name="statistics_chart_hour">گھنٹہ</string>
-    <string name="hide_from_library_local">اس آلے پر چھپائیں</string>
-    <string name="sentry_reporting">کریش اور کارکردگی کی رپورٹس</string>
-    <string name="sentry_reporting_desc">کریشز، خرابیاں، کارکردگی کا ڈیٹا اور ٹریک کی معلومات جیسی پلے بیک تفصیلات Sentry کو بھیجتا ہے۔ اسناد ہٹاتا ہے۔</string>
     <string name="collection_sort_most_played">سب سے زیادہ چلائے گئے</string>
     <string name="artist_play_all">سب چلائیں</string>
-    <string name="play_next">اگلا چلائیں</string>
-    <string name="add_to_queue">قطار میں شامل کریں</string>
-    <string name="remove_from_playlist">پلے لسٹ سے ہٹائیں</string>
-    <string name="subscribed_to_artist">%1$s کو سبسکرائب کر لیا گیا</string>
-    <string name="add_to_playlist">پلے لسٹ میں شامل کریں</string>
-    <string name="action_like">پسند کریں</string>
-    <string name="subscribe">سبسکرائب کریں</string>
-    <string name="unsubscribe">سبسکرپشن منسوخ کریں</string>
-    <string name="menu_controls">کنٹرولز</string>
-    <string name="add_to_favorites">پسندیدہ میں شامل کریں</string>
-    <string name="remove_from_favorites">پسندیدہ سے ہٹائیں</string>
-    <string name="error_occurred">ایک خرابی پیش آئی</string>
+    <!-- Music Recognition screen -->
+    <!-- About screen -->
     <string name="mini_player_subscribe_artist">فنکار کو سبسکرائب کریں</string>
     <string name="mini_player_unsubscribe_artist">فنکار کی سبسکرپشن منسوخ کریں</string>
+    <string name="subscribed_to_artist">%1$s کو سبسکرائب کر لیا گیا</string>
     <string name="animated_artwork_cache">متحرک تصاویر کا کیش</string>
     <string name="max_animated_artwork_cache_size">متحرک تصاویر کے کیش کا زیادہ سے زیادہ حجم</string>
     <string name="clear_animated_artwork_cache">متحرک تصاویر کا کیش صاف کریں</string>
     <string name="clear_animated_artwork_cache_dialog">کیش میں محفوظ تمام متحرک سرورق اور Canvas ویڈیوز حذف کریں؟ انٹرنیٹ سے جڑنے پر انہیں دوبارہ لوڈ کرنا ہوگا۔</string>
-    <string name="file_size_unit_byte">B</string>
-    <string name="file_size_unit_kilobyte">kB</string>
-    <string name="file_size_unit_megabyte">MB</string>
-    <string name="file_size_unit_gigabyte">GB</string>
-    <string name="file_size_unit_terabyte">TB</string>
-    <string name="partial_song_count">≥ %1$s</string>
-    <string name="http_status_code">HTTP %1$d</string>
     <string name="lyrics_offset_decrease">−%1$d ملی سیکنڈ</string>
     <string name="lyrics_offset_increase">+%1$d ملی سیکنڈ</string>
     <string name="milliseconds_unit">ملی سیکنڈ</string>
@@ -105,11 +248,10 @@
     <string name="upload_already_exists">یہ گانا پہلے ہی آپ کے YouTube Music اپ لوڈز میں موجود ہے۔</string>
     <string name="delete_upload">اپ لوڈ حذف کریں</string>
     <string name="delete_upload_question">کیا یہ اپ لوڈ YouTube Music سے حذف کرنا ہے؟</string>
+    <string name="new_badge">نیا</string>
     <string name="import_error_playlist_tracks_unavailable">%1$s سے پلے لسٹ کے گانے لوڈ نہیں ہو سکے۔ پلے لسٹ ایکسپورٹ کریں اور گانوں کی فہرست پیسٹ کریں۔</string>
     <string name="import_error_album_tracks_unavailable">%1$s سے البم کے گانے لوڈ نہیں ہو سکے۔ البم ایکسپورٹ کریں اور گانوں کی فہرست پیسٹ کریں۔</string>
-    <string name="verified_artists">تصدیق شدہ فنکار</string>
-    <string name="onboarding_welcome_privacy_description">پہلی بار سننے سے پہلے اپنی رازداری کی ترجیحات طے کریں۔</string>
-    <string name="import_notification_progress_channel_name">پلے لسٹ کی درآمد کی پیش رفت</string>
+    <string name="metroeq_frequency_value">%1$s ہرٹز</string>
     <string name="cast_discovery_failed">Cast آلات تلاش نہیں کیے جا سکے۔ دوبارہ کوشش کرنے کے لیے آلات منتخب کرنے کی فہرست بند کر کے پھر کھولیں۔</string>
     <string name="listen_together_pending_approvals">منظوری کے منتظر</string>
     <string name="onboarding_library_migrated_title">آپ کی لائبریری منتقل ہو گئی ہے۔</string>
@@ -210,54 +352,12 @@
     <string name="backup_too_large">بیک اپ کا سائز یا اس میں اندراجات کی تعداد مقررہ حد سے زیادہ ہے۔</string>
     <string name="backup_invalid_data">بیک اپ پڑھا یا تصدیق نہیں کیا جا سکا۔ یہ خراب ہو سکتا ہے یا اس میں ایسا ڈیٹا ہو سکتا ہے جسے ایپ سپورٹ نہیں کرتی۔</string>
     <string name="search_history_removal_failed">اکاؤنٹ کی تلاش کی سرگزشت صاف نہیں ہو سکی۔ انٹرنیٹ سے جڑ کر دوبارہ کوشش کریں۔</string>
-    <string name="top_period_all_time">اب تک</string>
-    <string name="top_period_past_24_hours">گزشتہ 24 گھنٹے</string>
-    <string name="top_period_past_week">گزشتہ ہفتہ</string>
-    <string name="top_period_past_month">گزشتہ مہینہ</string>
-    <string name="top_period_past_year">گزشتہ سال</string>
-    <string name="onboarding_welcome_description">پہلی بار سننے سے پہلے رازداری اور سسٹم کی اجازتیں ترتیب دیں۔</string>
-    <string name="onboarding_migration_title">آپ کی v13 لائبریری یہاں ہے</string>
-    <string name="onboarding_migration_description">ہمیں Metrolist کا ایک الگ ڈیٹابیس ملا ہے۔ پلے لسٹس، سرگزشت، پسند کردہ گانے اور لائبریری کا ڈیٹا اسی جگہ منتقل کریں۔ منتقلی ناکام ہونے پر آپ اصل ڈیٹابیس بحال کر سکتے ہیں۔</string>
-    <string name="onboarding_migration_complete_title">آپ کا اکاؤنٹ منتقل ہو گیا</string>
-    <string name="onboarding_migration_complete_description">آپ کا اکاؤنٹ، پلے لسٹس، سرگزشت، پسند کردہ گانے اور لائبریری کا ڈیٹا Metrolist کے اس ورژن میں تیار ہیں۔</string>
-    <string name="onboarding_crash_reports_title">Metrolist کو بہتر بنانے میں مدد کریں</string>
-    <string name="onboarding_crash_reports_description">مسائل تلاش کرنے اور حل کرنے میں ہماری مدد کے لیے Sentry کے ذریعے اختیاری تشخیصی معلومات شیئر کریں۔ آپ اسے کسی بھی وقت ترتیبات میں تبدیل کر سکتے ہیں۔</string>
-    <string name="onboarding_notifications_title">اطلاعات کی اجازت دیں</string>
-    <string name="onboarding_notifications_description">پلے بیک اور ڈاؤن لوڈز کے لیے اطلاعات فعال کریں۔</string>
-    <string name="onboarding_begin_setup">سیٹ اپ شروع کریں</string>
-    <string name="onboarding_migrate_library">میری لائبریری منتقل کریں</string>
-    <string name="onboarding_sentry_opt_in">Sentry رپورٹنگ اختیاری ہے اور صرف ہاں منتخب کرنے پر فعال ہوتی ہے۔</string>
-    <string name="onboarding_sentry_diagnostics">رپورٹس کریشز، ایپ کی خرابیوں اور پلے بیک کی ناکامیوں کی تشخیص میں ہماری مدد کرتی ہیں۔</string>
-    <string name="onboarding_sentry_private">لاگ ان کی معلومات، ٹوکنز، کوکیز اور دستخط شدہ URLs رپورٹس میں شامل نہیں کیے جاتے۔</string>
-    <string name="onboarding_privacy_policy">ہماری رازداری کی پالیسی پڑھیں</string>
-    <string name="onboarding_notification_downloads">ڈاؤن لوڈ کی پیش رفت</string>
-    <string name="onboarding_notification_playback">قابل اعتماد پس منظر پلے بیک</string>
-    <string name="onboarding_step_of">مرحلہ %1$d، کل %2$d</string>
-    <string name="onboarding_finish_title">سب تیار ہے</string>
-    <string name="onboarding_finish_description">سیٹ اپ مکمل ہو گیا۔ سننا شروع کریں یا پہلے اپنا اکاؤنٹ اور ڈیٹا لے آئیں۔</string>
-    <string name="onboarding_restore_backup">بیک اپ سے بحال کریں</string>
-    <string name="onboarding_settings_hint">Metrolist کو اپنی مرضی کے مطابق بنانے کے لیے اوپر دائیں جانب مینو سے ترتیبات کھولیں۔</string>
-    <string name="onboarding_no_saved_accounts">کوئی منسلک اکاؤنٹ نہیں ملا۔</string>
-    <string name="onboarding_account_picture">%1$s کی پروفائل تصویر</string>
-    <string name="onboarding_backup_picker_title">Metrolist کا بیک اپ بحال کریں</string>
-    <string name="onboarding_backup_picker_error">بیک اپ منتخب کرنے کی ونڈو نہیں کھل سکی: %1$s</string>
-    <string name="onboarding_backup_restore_failed">بحالی ناکام ہو گئی: %1$s</string>
-    <string name="new_badge">نیا</string>
-    <string name="start_typing_to_search_music">YouTube Music پر تلاش کرنے کے لیے ٹائپ کرنا شروع کریں</string>
-    <string name="filter_episodes">اقساط</string>
-    <string name="metroeq_q_value">Q: %1$s</string>
-    <string name="metroeq_frequency_value">%1$s ہرٹز</string>
     <string name="sponsorblock_podcasts">SponsorBlock (پوڈکاسٹ)</string>
     <string name="sponsorblock_podcasts_description">صرف پوڈکاسٹ اقساط میں اسپانسرز، ذاتی تشہیر اور ردعمل کی درخواستیں چھوڑیں۔ (https://sponsor.ajay.app)</string>
     <string name="sponsorblock_skipped">تشہیری حصہ چھوڑ دیا گیا</string>
     <string name="episode_played">چلایا گیا</string>
     <string name="lastfm_service_error">Last.fm میں سائن ان دستیاب نہیں ہے۔ براہ کرم بعد میں دوبارہ کوشش کریں۔</string>
-    <string name="lyrics_timing_unsynced">غیر ہم وقت گانے کے بول</string>
-    <string name="lyrics_timing_line_synced">سطر کے لحاظ سے ہم وقت گانے کے بول</string>
-    <string name="lyrics_timing_word_synced">لفظ کے لحاظ سے ہم وقت گانے کے بول</string>
-    <string name="song_cache_location_custom">حسب ضرورت فولڈر</string>
-    <string name="song_cache_location_custom_desc">Storage Access Framework کے ذریعے منتخب کردہ حسب ضرورت فولڈر</string>
-
+    <!-- Settings page contents and explanations for controls. -->
     <string name="settings_appearance_overview">تھیم، فونٹس اور پلیئر کی شکل</string>
     <string name="settings_android_auto_overview">گاڑی کی پلے لسٹس اور فوری اضافے کی منزل</string>
     <string name="settings_about_overview">تعاون کرنے والے، کمیونٹی کے لنکس اور لائسنس</string>
@@ -323,4 +423,7 @@
     <string name="settings_resume_prompt_summary">ایپ شروع ہونے پر محفوظ قطار دوبارہ چلانے سے پہلے پوچھیں</string>
     <string name="settings_player_layout_summary">کور اور پلے بیک کنٹرولز کی ترتیب بدلیں</string>
     <string name="settings_filter_q_summary">Q منتخب فلٹر کی چوڑائی یا ریزونینس کو کنٹرول کرتا ہے</string>
+    <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
+    <!-- Support diagnostics stay in English so reports are readable across locales. -->
+    <!-- Remote API (HTTP endpoints for scripts, with an optional MCP adapter for AI assistants) -->
 </resources>
