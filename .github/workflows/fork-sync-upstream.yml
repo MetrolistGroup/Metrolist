@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: fork-sync-upstream
@@ -28,14 +29,21 @@ jobs:
           fetch-depth: 0
 
       - name: Merge upstream main
+        id: merge
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git remote add upstream https://github.com/MetrolistGroup/Metrolist.git
           git fetch upstream main
+          before="$(git rev-parse HEAD)"
           # Keep fork changes on conflicting lines while taking other upstream updates.
           if git merge --no-edit -X ours upstream/main; then
+            if [ "$(git rev-parse HEAD)" = "$before" ]; then
+              echo "updated=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
             git push origin main
+            echo "updated=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           mapfile -t conflicts < <(git diff --name-only --diff-filter=U)
@@ -56,3 +64,10 @@ jobs:
           fi
           git commit --no-edit
           git push origin main
+          echo "updated=true" >> "$GITHUB_OUTPUT"
+
+      - name: Trigger Android release
+        if: steps.merge.outputs.updated == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run fork-release.yml --repo "$GITHUB_REPOSITORY" --ref main -f rebuild_existing=true
