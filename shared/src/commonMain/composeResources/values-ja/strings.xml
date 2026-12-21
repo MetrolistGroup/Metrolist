@@ -1,13 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Upstream InnerTune strings -->
+<!-- Do not add new features here -->
+<!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
+<!-- "InnerTune" is replaced with "Metrolist" -->
 <!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Bottom navigation -->
     <string name="home">ホーム</string>
+    <string name="offline_mode">オフラインモード</string>
     <string name="songs">曲</string>
     <string name="artists">アーティスト</string>
+    <string name="verified_artists">認証済みアーティスト</string>
     <string name="albums">アルバム</string>
     <string name="playlists">プレイリスト</string>
+    <!-- Top bar -->
     <plurals name="n_selected">
         <item quantity="other">%1$d個を選択中</item>
     </plurals>
+    <!-- Home -->
     <string name="history">履歴</string>
     <string name="mood_and_genres">ムードとジャンル</string>
     <string name="account">アカウント</string>
@@ -15,64 +24,120 @@
     <string name="forgotten_favorites">忘れられているお気に入り</string>
     <string name="keep_listening">最近聴いたもの</string>
     <string name="similar_to">関連</string>
+    <string name="new_releases">新着</string>
+    <string name="podcasts_for_you">あなたへのポッドキャスト</string>
+    <string name="recap">要約</string>
+    <string name="home_unavailable">ホームを利用できません</string>
+    <!-- History -->
     <string name="today">今日</string>
     <string name="yesterday">昨日</string>
     <string name="this_week">今週</string>
     <string name="last_week">先週</string>
+    <string name="most_viewed_videos">最も再生されたミュージックビデオ</string>
+    <!-- Search -->
     <string name="search">検索</string>
+    <string name="search_library">ライブラリを検索</string>
     <string name="filter_library">ライブラリ</string>
     <string name="filter_downloaded">ダウンロード済み</string>
     <string name="filter_all">すべて</string>
     <string name="filter_videos">動画</string>
     <string name="filter_community_playlists">コミュニティのプレイリスト</string>
     <string name="filter_featured_playlists">おすすめのプレイリスト</string>
+    <!-- Album screen -->
     <string name="other_versions">別のバージョン</string>
+    <!-- Playlist -->
     <string name="liked_songs">高評価した曲</string>
     <string name="downloaded_songs">ダウンロードした曲</string>
+    <!-- Button -->
     <string name="retry">再試行</string>
     <string name="shuffle">シャッフル再生</string>
     <string name="reset">リセット</string>
+    <string name="settings_reset_to_default">デフォルトにリセット</string>
+    <string name="mix">ミックス</string>
+    <!-- Menu -->
     <string name="details">詳細</string>
     <string name="edit">編集</string>
     <string name="start_radio">ラジオを再生</string>
     <string name="play">再生</string>
+    <string name="pause">停止</string>
     <string name="play_next">次に再生</string>
     <string name="add_to_queue">キューに追加</string>
     <string name="remove_from_library">ライブラリから削除</string>
     <string name="action_download">ダウンロード</string>
+    <string name="download_notification_title">ダウンロード中の曲</string>
+    <string name="download_notification_paused">ダウンロードを一時停止しました</string>
+    <string name="downloads_completed">ダウンロードが完了しました</string>
+    <string name="downloads_finished">ダウンロード完了</string>
+    <string name="completed_downloads">ダウンロードが完了しました</string>
+    <string name="download_completion_summary">%1$d件ダウンロード完了、%2$d件失敗</string>
+    <plurals name="download_notification_progress">
+        <item quantity="other">%2$d曲中%1$d曲ダウンロード完了、%3$d曲失敗</item>
+    </plurals>
+    <plurals name="downloads_failed_banner">
+        <item quantity="other">%1$d曲のダウンロードに失敗しました</item>
+    </plurals>
+    <plurals name="download_queue_pending">
+        <item quantity="other">ダウンロードキュー（%1$d曲）</item>
+    </plurals>
+    <string name="download_paused">一時停止</string>
+    <string name="download_pause_all">すべて一時停止</string>
+    <string name="download_resume_all">すべて再開</string>
+    <string name="download_cancel_all">すべてキャンセル</string>
+    <string name="downloads_empty">進行中のダウンロードはありません</string>
+    <string name="downloads_empty_hint">オフライン再生用に保存した曲は、ダウンロード中にここに表示されます。</string>
     <string name="remove_download">ダウンロードを削除</string>
+    <string name="remove_all_downloads">ダウンロードをすべて削除</string>
     <string name="add_to_playlist">プレイリストに追加</string>
     <string name="view_artist">アーティストを表示</string>
+    <string name="view_song_info">曲の情報を表示</string>
     <string name="view_album">アルバムを表示</string>
     <string name="refetch">再取得</string>
     <string name="share">共有</string>
     <string name="delete">削除</string>
     <string name="remove_from_queue">キューから削除</string>
     <string name="search_online">オンラインで検索</string>
+    <!-- Sort menu -->
     <string name="sort_by_create_date">追加日時</string>
     <string name="sort_by_name">曲名</string>
     <string name="sort_by_year">リリース年</string>
+    <!-- Dialog -->
     <string name="media_id">メディアID</string>
     <string name="mime_type">MIMEタイプ</string>
     <string name="codecs">コーデック</string>
     <string name="bitrate">ビットレート</string>
     <string name="sample_rate">サンプリングレート</string>
     <string name="loudness">ラウドネス</string>
+    <string name="loudness_value">%1$s dB</string>
     <string name="volume">音量</string>
     <string name="file_size">ファイルサイズ</string>
     <string name="unknown">不明</string>
     <string name="copied">クリップボードにコピー</string>
     <string name="edit_lyrics">歌詞を編集</string>
+    <string name="lyrics_song_artist">アーティスト</string>
+    <string name="lyrics_capability_line_syllable">行と音節</string>
+    <string name="lyrics_capability_line_syllable_unsynced">行、音節、同期なし</string>
+    <string name="lyrics_capability_line_unsynced">行、同期なし</string>
+    <string name="lyrics_capability_line">行</string>
+    <string name="lyrics_capability_unsynced">同期なし</string>
+    <string name="lyrics_youtube_captions">YouTube 字幕</string>
     <string name="search_lyrics">歌詞を検索</string>
+    <string name="select_songs">曲を選択</string>
     <string name="edit_song">曲を編集</string>
     <string name="song_title">曲名</string>
     <string name="song_artists">曲のアーティスト</string>
     <string name="save">保存</string>
     <string name="edit_playlist">このプレイリストを編集します</string>
+    <string name="edit_playlist_cover">プレイリストカバーを編集</string>
+    <string name="edit_playlist_cover_note">プレイリストのカバーを変更するには、アカウントが電話番号にリンクされ、YouTube Musicで認証されている必要があります</string>
+    <string name="edit_playlist_cover_note_wait">画像を選択したら、新しいカバーがプレイリストに表示されるまでしばらくお待ちください</string>
+    <string name="choose_from_library">ライブラリから選択</string>
+    <string name="remove_custom_image">カスタム画像を削除</string>
+    <string name="playlist_cover_update_failed">プレイリストカバーを更新できませんでした</string>
     <string name="create_playlist">プレイリストを作成</string>
     <string name="error_playlist_name_empty">プレイリストの名前は空白にできません。</string>
     <string name="duplicates">重複</string>
     <string name="add_anyway">そのまま追加</string>
+    <!-- Noun -->
     <plurals name="n_artist">
         <item quantity="other">%1$d人のアーティスト</item>
     </plurals>
@@ -88,97 +153,95 @@
     <plurals name="n_year">
         <item quantity="other">%1$d年</item>
     </plurals>
+    <!-- Snackbar -->
     <string name="undo">元に戻す</string>
+    <!-- Player -->
     <string name="lyrics_not_found">歌詞が見つかりません</string>
     <string name="sleep_timer">スリープタイマー</string>
+    <string name="sleep_timer_end_current_song">この曲の最後</string>
+    <string name="sleep_timer_fade_out_enabled">最後の1分間は音声が徐々に小さくなります。</string>
+    <string name="sleep_timer_remaining">残り %1$s</string>
+    <string name="sleep_timer_cancel">タイマーをキャンセル</string>
+    <string name="sleep_timer_hour">時間</string>
+    <string name="sleep_timer_minute">分</string>
     <string name="error_unknown">不明なエラー</string>
+    <!-- Player action -->
     <string name="action_like">高評価</string>
     <string name="repeat_mode_off">リピート オフ</string>
     <string name="repeat_mode_one">現在の曲をリピート</string>
     <string name="repeat_mode_all">キューをリピート</string>
+    <!-- Queue Title -->
+    <string name="up_next">次に再生</string>
+    <string name="queue_loading">キューを読み込み中…</string>
+    <string name="calculating">計算中…</string>
+    <plurals name="queue_track_count_duration">
+        <item quantity="other">%1$d トラック · %2$s</item>
+    </plurals>
+    <string name="suggested_tracks">おすすめ</string>
+    <!-- Notification name -->
+    <string name="playback_notification_channel_name">再生</string>
+    <!-- Settings -->
     <string name="settings">設定</string>
+    <string name="theme_mode">テーマモード</string>
     <string name="pure_black">ピュアブラック</string>
+    <string name="lyrics_provided_by">歌詞提供: %1$s</string>
+    <string name="lyrics_curated_by">(提出者: %1$s)</string>
+    <string name="lyrics_written_by">作詞: %1$s</string>
+    <string name="lyrics_auto_scroll_btn">自動スクロール</string>
     <string name="squiggly">くねくね</string>
     <string name="action_logout">ログアウト</string>
     <string name="action_login">ログイン</string>
+    <string name="action_not_now">今はしない</string>
+    <string name="youtube_session_expired_title">ログアウトされた可能性があります</string>
+    <string name="youtube_session_expired_message">YouTubeアカウントの機能を復元するには、再度ログインしてください。ダウンロード済みコンテンツやキャッシュされたコンテンツはオフラインでも引き続きご利用いただけます。</string>
     <string name="audio_quality">音質</string>
     <string name="audio_quality_auto">自動</string>
     <string name="audio_quality_high">高</string>
     <string name="audio_quality_low">低</string>
     <string name="queue">再生キュー</string>
+    <string name="now_playing">再生中</string>
     <string name="persistent_queue">再生キューを保持</string>
     <string name="persistent_queue_desc">アプリ起動時に前回のキューを復元</string>
     <string name="auto_load_more">曲を自動で追加</string>
+    <string name="auto_load_more_desc">曲が終盤に近づくと、ラジオやミックスキューに自動的に追加されます</string>
     <string name="skip_silence">無音部分をスキップ</string>
     <string name="audio_normalization">音量を均一化</string>
     <string name="auto_skip_next_on_error">エラー発生時に自動で次の曲を再生</string>
     <string name="auto_skip_next_on_error_desc">エラーが発生しても再生を続けます</string>
     <string name="stop_music_on_task_clear">タスクを削除したら再生を停止</string>
     <string name="storage">ストレージ</string>
+    <string name="music_video_quality" tools:ignore="MissingTranslation">ミュージックビデオの品質</string>
+    <string name="music_video_quality_desc" tools:ignore="MissingTranslation">ミュージックビデオのデフォルトの解像度</string>
+    <string name="music_video_quality_auto" tools:ignore="MissingTranslation">自動</string>
+    <string name="music_video_resolution" tools:ignore="MissingTranslation">ビデオの解像度</string>
+    <string name="music_video_resolution_desc" tools:ignore="MissingTranslation">このミュージックビデオの解像度を変更する</string>
+    <string name="music_video_resolution_current" tools:ignore="MissingTranslation">再生中</string>
+    <string name="music_video_cache" tools:ignore="MissingTranslation">ミュージックビデオのキャッシュ</string>
+    <string name="clear_music_video_cache" tools:ignore="MissingTranslation">ミュージックビデオのキャッシュを削除</string>
+    <string name="clear_music_video_cache_desc" tools:ignore="MissingTranslation">キャッシュされた曲とビデオの解像度の一致を削除します</string>
     <string name="image_cache">画像のキャッシュ</string>
     <string name="song_cache">曲のキャッシュ</string>
     <string name="unlimited">無制限</string>
     <string name="clear_all_downloads">ダウンロードした曲をすべて削除</string>
+    <string name="clear_all_downloads_dialog">ダウンロードされたすべての音声ファイルを削除しますか?</string>
     <string name="max_image_cache_size">画像の最大キャッシュサイズ</string>
     <string name="clear_image_cache">画像のキャッシュを削除</string>
     <string name="max_song_cache_size">曲の最大キャッシュサイズ</string>
     <string name="clear_song_cache">曲のキャッシュを削除</string>
+    <string name="song_cache_location">曲のキャッシュの保存場所</string>
+    <string name="song_cache_location_internal">内部ストレージ</string>
+    <string name="song_cache_location_internal_desc">アプリストレージに隠されています</string>
+    <string name="song_cache_location_shared_media">共有メディアフォルダー</string>
+    <string name="song_cache_location_shared_media_desc">ファイルマネージャーやメディアスキャナーでは、Android/media の下に表示されます</string>
+    <string name="song_cache_location_custom">カスタムフォルダ</string>
+    <string name="song_cache_location_custom_desc">Storage Access Framework で選択したカスタムフォルダ</string>
+    <string name="song_cache_directory">曲のキャッシュディレクトリ</string>
     <string name="size_used">%1$s使用中</string>
-    <string name="pause_listen_history">再生履歴の記録を停止</string>
-    <string name="search_history">検索履歴</string>
-    <string name="pause_search_history">検索履歴の記録を停止</string>
-    <string name="clear_search_history">検索履歴をすべて削除</string>
-    <string name="hide_explicit">露骨な内容のコンテンツを非表示</string>
-    <string name="action_backup">バックアップ</string>
-    <string name="action_restore">復元</string>
-    <string name="backup_create_success">バックアップの作成に成功しました</string>
-    <string name="backup_create_failed">バックアップを作成できませんでした</string>
-    <string name="restore_failed">バックアップの復元に失敗しました</string>
-    <string name="dismiss">非表示</string>
-    <string name="preview">プレビュー</string>
-    <string name="about">アプリについて</string>
-    <string name="settings_content_title">コンテンツ</string>
-    <string name="appearance_title">外観</string>
-    <string name="appearance_theme">テーマ</string>
-    <string name="app_font_system">システムに従う</string>
-    <string name="appearance_player">プレーヤー</string>
-    <string name="appearance_misc">その他</string>
-    <string name="appearance_default_open_tab">起動時に開くタブ</string>
-    <string name="player_settings_title">プレーヤーとオーディオ</string>
-    <string name="lyrics_text_position_left">左</string>
-    <string name="lyrics_text_position_center">中央</string>
-    <string name="lyrics_text_position_right">右</string>
-    <string name="privacy_settings_title">プライバシー</string>
-    <string name="sentry_reporting">クラッシュとパフォーマンスのレポート</string>
-    <string name="sentry_reporting_desc">クラッシュ、エラー、パフォーマンスデータ、曲情報などの再生の詳細を Sentry に送信します。認証情報を削除します。</string>
-    <string name="backup_restore_title">バックアップと復元</string>
-    <string name="import_playlist">プレイリストをインポート</string>
-    <string name="playlist_name">プレイリストの名前</string>
-    <string name="equalizer">イコライザー</string>
-    <string name="lyrics_timing_unsynced">同期なしの歌詞</string>
-    <string name="lyrics_timing_line_synced">行単位で同期した歌詞</string>
-    <string name="lyrics_timing_word_synced">単語単位で同期した歌詞</string>
-    <string name="artist">アーティスト</string>
-    <string name="liked">高評価済み</string>
-    <string name="widget_music_player">音楽プレーヤー</string>
-    <string name="ai_deepl_formality_default">標準</string>
-    <string name="downloading">ダウンロード中</string>
-    <string name="remove_from_playlist">プレイリストから削除</string>
-    <string name="radio">ラジオ</string>
-    <string name="imported_playlist">インポートしたプレイリスト</string>
-    <string name="bitrate_value">%1$d kbps</string>
-    <string name="sample_rate_value">%1$d Hz</string>
-    <string name="import_error_unsupported_playlist_entries">このプレイリストには、Android からアクセスできないローカルファイルまたは直接リンクが含まれています。YouTube リンクを含むプレイリストを読み込むか、デスクトップ版でローカルファイルを選択してください。</string>
-    <string name="import_error_local_files_require_local_playlist">ローカル音声ファイルはローカルプレイリストにのみ読み込めます。</string>
-    <string name="import_error_file_read_failed">プレイリストファイルを読み取れませんでした。もう一度選択し、ファイルへのアクセスを許可してください。</string>
-    <string name="startup_error_title">Metrolist の起動エラー</string>
-    <string name="lyrics_show_translations">翻訳を表示</string>
-    <string name="artist_latest_release">最新リリース</string>
-    <string name="top_tracks">人気の曲</string>
-    <string name="subscribers">チャンネル登録者数</string>
-    <plurals name="song_count">
-        <item quantity="other">%1$d 曲</item>
-    </plurals>
+    <string name="storage_in_total">合計: %1$s</string>
+    <string name="downloads">ダウンロード</string>
+    <string name="youtube_playlists">YouTube プレイリスト</string>
+    <string name="podcasts">ポッドキャスト</string>
+    <string name="download_location">ダウンロード場所</string>
     <string name="animated_cover_resolution">アニメーションカバーの画質</string>
     <string name="animated_cover_resolution_desc">解像度が1種類のみのクリップは、元の解像度で再生されます</string>
     <string name="animated_cover_resolution_low">低 (360p)</string>
@@ -195,16 +258,111 @@
     <string name="youtube_canvas_quality_desc">Canvasの背景に表示するYouTubeミュージックビデオの解像度</string>
     <string name="youtube_video_canvas">YouTube 動画キャンバス</string>
     <string name="play_music_videos">ミュージックビデオを再生</string>
-    <string name="video">動画</string>
+    <string name="player_canvas_desc">SpotifyとYouTube Canvasの動画は、利用可能な場合、拡張プレーヤーの背後で再生されます。ストレージ容量とモバイルデータ通信量を多く消費します。</string>
     <string name="enable_animated_covers">アニメーションカバーを有効にする</string>
+    <string name="disable_animated_artwork_on_mobile_data">モバイルデータで動くアートワークを無効化</string>
+    <string name="disable_animated_artwork_on_mobile_data_desc">モバイルデータ通信では、アニメーションがキャッシュされている場合でも、静止画を表示します</string>
     <string name="enable_animated_covers_desc">利用可能な場合、SpotifyとApple Musicのアニメーションカバーを表示します。ストレージとモバイルデータの使用量が増えます。</string>
-    <string name="canvas_content_order">Canvasコンテンツの順序</string>
-    <string name="canvas_content_order_desc">アニメーションアートワークで最初に試すソースを選びます</string>
-    <string name="canvas_source_youtube_music_video">YouTubeミュージックビデオ</string>
+    <string name="pause_listen_history">再生履歴の記録を停止</string>
+    <string name="settings_history_playlists">再生履歴プレイリスト</string>
+    <string name="settings_history_playlists_desc">視聴履歴から週単位および月単位のプレイリストを作成できます。これらのプレイリストは自動的に更新され、ライブラリに表示されます。</string>
+    <string name="history_playlist_weekly">週間トップ曲</string>
+    <string name="history_playlist_monthly">月間トップ曲</string>
+    <string name="queue_youtube_history_when_offline">オフライン時にYouTubeの履歴をキューに追加</string>
+    <string name="search_history">検索履歴</string>
+    <string name="pause_search_history">検索履歴の記録を停止</string>
+    <string name="clear_search_history">検索履歴をすべて削除</string>
+    <string name="hide_from_library_local">この端末で非表示</string>
+    <string name="hide_explicit">露骨な内容のコンテンツを非表示</string>
+    <string name="action_backup">バックアップ</string>
+    <string name="action_restore">復元</string>
+    <string name="backup_create_success">バックアップの作成に成功しました</string>
+    <string name="backup_create_failed">バックアップを作成できませんでした</string>
+    <string name="restore_failed">バックアップの復元に失敗しました</string>
+    <string name="dismiss">非表示</string>
+    <string name="preview">プレビュー</string>
+    <string name="about">アプリについて</string>
+    <!-- Discord Settings -->
+    <!-- Integrations Screen -->
+    <!-- Settings Screen -->
+    <string name="settings_content_title">コンテンツ</string>
+    <!-- Appearance Settings -->
+    <string name="appearance_title">外観</string>
+    <string name="appearance_theme">テーマ</string>
+    <string name="app_font_system">システムに従う</string>
+    <string name="appearance_player">プレーヤー</string>
+    <string name="appearance_misc">その他</string>
+    <string name="appearance_default_open_tab">起動時に開くタブ</string>
+    <!-- Player Settings -->
+    <string name="player_settings_title">プレーヤーとオーディオ</string>
+    <!-- Lyrics Settings -->
+    <string name="lyrics_text_position_left">左</string>
+    <string name="lyrics_text_position_center">中央</string>
+    <string name="lyrics_text_position_right">右</string>
+    <!-- Privacy Settings -->
+    <string name="privacy_settings_title">プライバシー</string>
+    <string name="sentry_reporting">クラッシュとパフォーマンスのレポート</string>
+    <string name="sentry_reporting_desc">クラッシュ、エラー、パフォーマンスデータ、曲情報などの再生の詳細を Sentry に送信します。認証情報を削除します。</string>
+    <!-- Settings: Android Auto -->
+    <!-- Settings: Backup & Restore -->
+    <string name="backup_restore_title">バックアップと復元</string>
+    <string name="import_playlist">プレイリストをインポート</string>
+    <string name="playlist_name">プレイリストの名前</string>
+    <!-- Settings: Content Filters -->
+    <!-- Settings: Listen Together -->
+    <!-- Verb for the tab that starts a room. listen_together_host names the host role. -->
+    <!-- Settings: Player Style -->
+    <string name="equalizer">イコライザー</string>
+    <string name="lyrics_timing_unsynced">同期なしの歌詞</string>
+    <string name="lyrics_timing_line_synced">行単位で同期した歌詞</string>
+    <string name="lyrics_timing_word_synced">単語単位で同期した歌詞</string>
+    <!-- Settings: Updates -->
+    <!-- Release date and platform-localized relative age; no translatable text. -->
+    <!-- Device Connect (LAN P2P, Spotify Connect-like) -->
+    <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
+    <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
+    <!-- Crash report -->
+    <!-- Side Menu -->
+    <!-- Android UI strings -->
+    <string name="add_to_favorites">お気に入りに追加</string>
     <string name="openrouter_auth_instruction">ブラウザーでOpenRouterに表示された認証コードを貼り付けてください。</string>
     <string name="openrouter_auth_code">認証コード</string>
-    <string name="tempo_and_pitch">再生速度と音程</string>
-    <string name="playback_pitch">音程（半音）</string>
+    <string name="ai_translation_enable">歌詞を翻訳</string>
+    <string name="ai_translation_enable_description">元の歌詞の下に、あなたの言語に訳した歌詞を表示します</string>
+    <string name="artist">アーティスト</string>
+    <string name="artist_latest_release">最新リリース</string>
+    <string name="error_occurred">エラーが発生しました</string>
+    <string name="lyrics_romanization_enable">歌詞をローマ字で表示</string>
+    <string name="lyrics_romanization_enable_description">日本語、韓国語、ロシア語などの歌詞の読み方をローマ字で表示します</string>
+    <string name="remove_from_favorites">お気に入りから削除</string>
+    <string name="start_typing_to_search_music">入力してYouTube Musicを検索</string>
+    <string name="subscribers">チャンネル登録者数</string>
+    <string name="video">動画</string>
+    <!-- Shared Compose UI -->
+    <string name="top_period_all_time">全期間</string>
+    <string name="top_period_past_24_hours">過去24時間</string>
+    <string name="top_period_past_week">過去1週間</string>
+    <string name="top_period_past_month">過去1か月</string>
+    <string name="top_period_past_year">過去1年</string>
+    <plurals name="song_count">
+        <item quantity="other">%1$d 曲</item>
+    </plurals>
+    <string name="liked">高評価済み</string>
+    <!-- Artist about section -->
+    <!-- Menu descriptions -->
+    <string name="subscribe">登録</string>
+    <!-- Sleep timer -->
+    <!-- Player Settings -->
+    <!-- Romanization Settings -->
+    <string name="lyrics_show_translations">翻訳を表示</string>
+    <!-- Lyrics Offset Settings -->
+    <!-- Settings home items -->
+    <!-- Updater -->
+    <!-- Casting -->
+    <string name="cast">テレビやスピーカーで再生</string>
+    <!-- Lyrics Animation Styles -->
+    <!-- Widget strings -->
+    <string name="widget_music_player">音楽プレーヤー</string>
     <string name="widget_recognizer_name">楽曲認識</string>
     <string name="widget_recognizer_description">周囲で流れている曲を認識できるウィジェット</string>
     <string name="widget_recognizer_tap_to_search">タップして曲を特定</string>
@@ -214,6 +372,105 @@
     <string name="widget_recognizer_channel_name">楽曲認識</string>
     <string name="widget_recognizer_channel_desc">ウィジェットから曲を認識している間、通知を表示します</string>
     <string name="widget_recognizer_notification_text">曲を特定するために録音中…</string>
+    <!-- Listen Together -->
+    <!-- AI Lyrics Translation -->
+    <string name="ai_deepl_formality_default">標準</string>
+    <!-- Crash Handler -->
+    <!-- Music Recognition -->
+    <!-- Discord Integration Redesign -->
+    <!-- Restore confirmation dialog -->
+    <!-- Upload songs -->
+    <!-- Temporary onboarding design lab -->
+    <string name="onboarding_welcome_description">初めて聴く前に、プライバシーとシステムの権限を設定しましょう。</string>
+    <string name="onboarding_welcome_privacy_description">聴き始める前に、プライバシー設定を行いましょう。</string>
+    <string name="onboarding_migration_title">v13 のライブラリが見つかりました</string>
+    <string name="onboarding_migration_description">単体版 Metrolist のデータベースが見つかりました。プレイリスト、履歴、高評価、ライブラリのデータをその場で移行できます。移行に失敗した場合は、元のデータベースを復元できます。</string>
+    <string name="onboarding_migration_complete_title">アカウントを移行しました</string>
+    <string name="onboarding_migration_complete_description">アカウント、プレイリスト、履歴、高評価、ライブラリのデータをこのバージョンの Metrolist で利用できるようになりました。</string>
+    <string name="onboarding_crash_reports_title">Metrolist の改善にご協力ください</string>
+    <string name="onboarding_crash_reports_description">問題の発見と修正に役立てるため、Sentry 経由で診断情報を任意で共有できます。この設定はいつでも「設定」で変更できます。</string>
+    <string name="onboarding_notifications_title">通知を許可</string>
+    <string name="onboarding_notifications_description">再生とダウンロードに関する通知を有効にします。</string>
+    <string name="onboarding_begin_setup">設定を開始</string>
+    <string name="onboarding_migrate_library">ライブラリを移行</string>
+    <string name="onboarding_sentry_opt_in">Sentry への報告は任意で、「はい」を選択した場合にのみ有効になります。</string>
+    <string name="onboarding_sentry_diagnostics">レポートはクラッシュ、アプリのエラー、再生の失敗の原因を調べるのに役立ちます。</string>
+    <string name="onboarding_sentry_private">認証情報、トークン、Cookie、署名付き URL はレポートに含まれません。</string>
+    <string name="onboarding_privacy_policy">プライバシーポリシーを読む</string>
+    <string name="onboarding_notification_downloads">ダウンロードの進行状況</string>
+    <string name="onboarding_notification_playback">安定したバックグラウンド再生</string>
+    <string name="onboarding_step_of">ステップ %1$d / %2$d</string>
+    <string name="onboarding_finish_title">準備が整いました</string>
+    <string name="onboarding_finish_description">設定が完了しました。音楽を聴き始めるか、先にアカウントとデータを引き継いでください。</string>
+    <string name="onboarding_restore_backup">バックアップから復元</string>
+    <string name="onboarding_settings_hint">右上のメニューから「設定」を開いて、Metrolist をカスタマイズできます。</string>
+    <string name="onboarding_no_saved_accounts">連携済みのアカウントが見つかりませんでした。</string>
+    <string name="onboarding_account_picture">%1$s のプロフィール画像</string>
+    <!-- Discord Rich Presence (Gateway) -->
+    <!-- Last.fm Activity -->
+    <string name="filter_episodes">エピソード</string>
+    <!-- Shared desktop strings -->
+    <string name="app_language">アプリの言語</string>
+    <!-- Shared settings UI -->
+    <!-- macOS Application Menu Bar strings -->
+    <string name="menu_controls">操作</string>
+    <!-- Desktop: player / sleep timer -->
+    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: Listen Together settings -->
+    <!-- Desktop: storage settings -->
+    <!-- Desktop: application logs -->
+    <!-- Desktop: backup & restore -->
+    <!-- Desktop: history -->
+    <!-- Desktop: library -->
+    <!-- Desktop: Listen Together -->
+    <!-- Desktop: onboarding -->
+    <string name="onboarding_backup_picker_title">Metrolist のバックアップを復元</string>
+    <string name="onboarding_backup_picker_error">バックアップ選択画面を開けませんでした: %1$s</string>
+    <string name="onboarding_backup_restore_failed">復元に失敗しました: %1$s</string>
+    <!-- Desktop: misc -->
+    <!-- Desktop: ui/components internationalization -->
+    <!-- Product name used for the compact desktop navigation destination. -->
+    <string name="downloading">ダウンロード中</string>
+    <!-- Desktop: keyboard shortcuts sheet -->
+    <!-- Desktop player & lyrics menu -->
+    <string name="remove_from_playlist">プレイリストから削除</string>
+    <string name="unsubscribe">登録解除</string>
+    <!-- Desktop media details dialog -->
+    <!-- Desktop queue / context menu descriptions -->
+    <!-- Desktop: misc additions for i18n -->
+    <!-- Desktop: Listen Together settings -->
+    <!-- Desktop: integrations overlay -->
+    <!-- Desktop: history screen -->
+    <!-- Desktop: artist screen -->
+    <string name="top_tracks">人気の曲</string>
+    <string name="radio">ラジオ</string>
+    <!-- Desktop: library screen -->
+    <!-- Desktop: local playlist screens -->
+    <!-- Desktop: podcast screen -->
+    <!-- Desktop: overlay scaffold -->
+    <!-- Desktop: tray menu / system (limited: requires @Composable) -->
+    <!-- Desktop: Discord login -->
+    <!-- Desktop: YouTube login -->
+    <!-- Desktop: Listen Together -->
+    <!-- Desktop: Storage settings -->
+    <!-- Shared UI components -->
+    <!-- Playback errors -->
+    <!-- Desktop state / cache / update / sidebar / logs -->
+    <string name="imported_playlist">インポートしたプレイリスト</string>
+    <!-- Playlist Imports -->
+    <string name="import_notification_progress_channel_name">プレイリストのインポート状況</string>
+    <string name="startup_error_title">Metrolist の起動エラー</string>
+    <!-- Player control button labels -->
+    <!-- Video stats for nerds labels -->
+    <!-- Album / item type fallbacks -->
+    <string name="import_error_unsupported_playlist_entries">このプレイリストには、Android からアクセスできないローカルファイルまたは直接リンクが含まれています。YouTube リンクを含むプレイリストを読み込むか、デスクトップ版でローカルファイルを選択してください。</string>
+    <string name="import_error_local_files_require_local_playlist">ローカル音声ファイルはローカルプレイリストにのみ読み込めます。</string>
+    <string name="import_error_file_read_failed">プレイリストファイルを読み取れませんでした。もう一度選択し、ファイルへのアクセスを許可してください。</string>
+    <string name="canvas_content_order">Canvasコンテンツの順序</string>
+    <string name="canvas_content_order_desc">アニメーションアートワークで最初に試すソースを選びます</string>
+    <string name="canvas_source_youtube_music_video">YouTubeミュージックビデオ</string>
+    <string name="tempo_and_pitch">再生速度と音程</string>
+    <string name="playback_pitch">音程（半音）</string>
     <string name="connected_devices">接続済みのデバイス</string>
     <string name="available_devices">利用可能なデバイス</string>
     <string name="no_device_connected">デバイスが接続されていません</string>
@@ -223,45 +480,27 @@
     <string name="show_player_video_button">音声・動画の切り替えを表示</string>
     <string name="onboarding_language_lyrics_description">アプリの言語と歌詞の表示方法を選びましょう。</string>
     <string name="onboarding_playback_description">テレビやスピーカーで音楽を再生するかを選びましょう。</string>
-    <string name="ai_translation_enable">歌詞を翻訳</string>
-    <string name="ai_translation_enable_description">元の歌詞の下に、あなたの言語に訳した歌詞を表示します</string>
-    <string name="lyrics_romanization_enable">歌詞をローマ字で表示</string>
-    <string name="lyrics_romanization_enable_description">日本語、韓国語、ロシア語などの歌詞の読み方をローマ字で表示します</string>
-    <string name="cast">テレビやスピーカーで再生</string>
     <string name="play_music_videos_description">動画のある曲では動画を表示します（データ通信量が増えます）</string>
     <string name="cast_description">同じ Wi-Fi に接続したテレビ、Chromecast、Sonos スピーカーで音楽を再生します</string>
-    <string name="app_language">アプリの言語</string>
     <!-- Statistics chart units and legend. -->
     <string name="statistics_chart_listens">再生回数</string>
     <string name="statistics_chart_less">少ない</string>
     <string name="statistics_chart_more">多い</string>
     <string name="statistics_chart_hour">時刻</string>
-    <string name="hide_from_library_local">この端末で非表示</string>
     <string name="collection_sort_most_played">再生回数順</string>
-    <string name="artist_play_all">すべて再生</string>
-    <string name="subscribed_to_artist">%1$s を登録しました</string>
-    <string name="subscribe">登録</string>
-    <string name="unsubscribe">登録解除</string>
-    <string name="menu_controls">操作</string>
-    <string name="add_to_favorites">お気に入りに追加</string>
-    <string name="remove_from_favorites">お気に入りから削除</string>
-    <string name="error_occurred">エラーが発生しました</string>
-    <string name="mini_player_subscribe_artist">アーティストを登録</string>
-    <string name="mini_player_unsubscribe_artist">アーティストの登録を解除</string>
     <string name="small">小</string>
     <string name="big">大</string>
+    <string name="artist_play_all">すべて再生</string>
+    <!-- Music Recognition screen -->
+    <!-- About screen -->
+    <string name="mini_player_subscribe_artist">アーティストを登録</string>
+    <string name="mini_player_unsubscribe_artist">アーティストの登録を解除</string>
+    <string name="subscribed_to_artist">%1$s を登録しました</string>
     <string name="animated_artwork_cache">動くアートワークのキャッシュ</string>
     <string name="max_animated_artwork_cache_size">動くアートワークのキャッシュ上限</string>
     <string name="clear_animated_artwork_cache">動くアートワークのキャッシュを削除</string>
     <string name="clear_animated_artwork_cache_dialog">キャッシュされた動くジャケット画像と Canvas 動画をすべて削除しますか？インターネット接続時に再読み込みが必要になります。</string>
-    <string name="now_playing">再生中</string>
-    <string name="file_size_unit_byte">B</string>
     <string name="file_size_unit_kilobyte">KB</string>
-    <string name="file_size_unit_megabyte">MB</string>
-    <string name="file_size_unit_gigabyte">GB</string>
-    <string name="file_size_unit_terabyte">TB</string>
-    <string name="partial_song_count">≥ %1$s</string>
-    <string name="http_status_code">HTTP %1$d</string>
     <string name="lyrics_offset_decrease">−%1$d ミリ秒</string>
     <string name="lyrics_offset_increase">+%1$d ミリ秒</string>
     <string name="milliseconds_unit">ミリ秒</string>
@@ -282,11 +521,9 @@
     <string name="delete_upload_question">このアップロードを YouTube Music から削除しますか？</string>
     <string name="like_all">すべて高評価</string>
     <string name="dislike_all">すべて低評価</string>
+    <string name="new_badge">新着</string>
     <string name="import_error_playlist_tracks_unavailable">%1$s からプレイリストの曲を読み込めませんでした。プレイリストをエクスポートし、曲の一覧を貼り付けてください。</string>
     <string name="import_error_album_tracks_unavailable">%1$s からアルバムの曲を読み込めませんでした。アルバムをエクスポートし、曲の一覧を貼り付けてください。</string>
-    <string name="verified_artists">認証済みアーティスト</string>
-    <string name="onboarding_welcome_privacy_description">聴き始める前に、プライバシー設定を行いましょう。</string>
-    <string name="import_notification_progress_channel_name">プレイリストのインポート状況</string>
     <string name="cast_discovery_failed">Cast デバイスを検索できませんでした。デバイス選択画面を閉じてから開き直し、再試行してください。</string>
     <string name="listen_together_pending_approvals">承認待ち</string>
     <string name="onboarding_library_migrated_title">ライブラリを移行しました。</string>
@@ -330,7 +567,6 @@
     <string name="video_stats_fps_value">%1$s / 公称 %2$s</string>
     <string name="video_stats_dropped_frames_value">%2$d フレーム中 %1$d フレーム欠落（%3$s%）</string>
     <string name="video_stats_av_sync_value">%1$s ms（PTS: %2$s | 音声: %3$s）</string>
-    <string name="video_stats_latency_value">%1$s ms</string>
     <string name="video_stats_media_stream_value">%1$s / %2$s MB（%3$s%）</string>
     <string name="video_stats_position_volume_value">%1$s | 音量: %2$s</string>
     <string name="download_folder_unavailable">このフォルダは使用できません。システムまたはサンドボックスで Metrolist にアクセスが許可された、書き込み可能なフォルダを選択してください。</string>
@@ -386,50 +622,12 @@
     <string name="backup_too_large">バックアップのサイズまたは項目数が対応する上限を超えています。</string>
     <string name="backup_invalid_data">バックアップを読み込めないか、検証できませんでした。破損しているか、未対応のデータが含まれている可能性があります。</string>
     <string name="search_history_removal_failed">アカウントの検索履歴を消去できませんでした。接続後に再試行してください。</string>
-    <string name="top_period_all_time">全期間</string>
-    <string name="top_period_past_24_hours">過去24時間</string>
-    <string name="top_period_past_week">過去1週間</string>
-    <string name="top_period_past_month">過去1か月</string>
-    <string name="top_period_past_year">過去1年</string>
-    <string name="onboarding_welcome_description">初めて聴く前に、プライバシーとシステムの権限を設定しましょう。</string>
-    <string name="onboarding_migration_title">v13 のライブラリが見つかりました</string>
-    <string name="onboarding_migration_description">単体版 Metrolist のデータベースが見つかりました。プレイリスト、履歴、高評価、ライブラリのデータをその場で移行できます。移行に失敗した場合は、元のデータベースを復元できます。</string>
-    <string name="onboarding_migration_complete_title">アカウントを移行しました</string>
-    <string name="onboarding_migration_complete_description">アカウント、プレイリスト、履歴、高評価、ライブラリのデータをこのバージョンの Metrolist で利用できるようになりました。</string>
-    <string name="onboarding_crash_reports_title">Metrolist の改善にご協力ください</string>
-    <string name="onboarding_crash_reports_description">問題の発見と修正に役立てるため、Sentry 経由で診断情報を任意で共有できます。この設定はいつでも「設定」で変更できます。</string>
-    <string name="onboarding_notifications_title">通知を許可</string>
-    <string name="onboarding_notifications_description">再生とダウンロードに関する通知を有効にします。</string>
-    <string name="onboarding_begin_setup">設定を開始</string>
-    <string name="onboarding_migrate_library">ライブラリを移行</string>
-    <string name="onboarding_sentry_opt_in">Sentry への報告は任意で、「はい」を選択した場合にのみ有効になります。</string>
-    <string name="onboarding_sentry_diagnostics">レポートはクラッシュ、アプリのエラー、再生の失敗の原因を調べるのに役立ちます。</string>
-    <string name="onboarding_sentry_private">認証情報、トークン、Cookie、署名付き URL はレポートに含まれません。</string>
-    <string name="onboarding_privacy_policy">プライバシーポリシーを読む</string>
-    <string name="onboarding_notification_downloads">ダウンロードの進行状況</string>
-    <string name="onboarding_notification_playback">安定したバックグラウンド再生</string>
-    <string name="onboarding_step_of">ステップ %1$d / %2$d</string>
-    <string name="onboarding_finish_title">準備が整いました</string>
-    <string name="onboarding_finish_description">設定が完了しました。音楽を聴き始めるか、先にアカウントとデータを引き継いでください。</string>
-    <string name="onboarding_restore_backup">バックアップから復元</string>
-    <string name="onboarding_settings_hint">右上のメニューから「設定」を開いて、Metrolist をカスタマイズできます。</string>
-    <string name="onboarding_no_saved_accounts">連携済みのアカウントが見つかりませんでした。</string>
-    <string name="onboarding_account_picture">%1$s のプロフィール画像</string>
-    <string name="onboarding_backup_picker_title">Metrolist のバックアップを復元</string>
-    <string name="onboarding_backup_picker_error">バックアップ選択画面を開けませんでした: %1$s</string>
-    <string name="onboarding_backup_restore_failed">復元に失敗しました: %1$s</string>
-    <string name="new_badge">新着</string>
-    <string name="start_typing_to_search_music">入力してYouTube Musicを検索</string>
-    <string name="filter_episodes">エピソード</string>
-    <string name="metroeq_q_value">Q: %1$s</string>
-    <string name="metroeq_frequency_value">%1$s Hz</string>
     <string name="sponsorblock_podcasts">SponsorBlock（ポッドキャスト）</string>
     <string name="sponsorblock_podcasts_description">ポッドキャストのエピソードでのみ、スポンサー、自己宣伝、反応を促す案内をスキップします。 (https://sponsor.ajay.app)</string>
     <string name="sponsorblock_skipped">宣伝区間をスキップしました</string>
     <string name="episode_played">再生済み</string>
     <string name="lastfm_service_error">Last.fm にログインできません。しばらくしてからもう一度お試しください。</string>
-    <string name="song_cache_location_custom">カスタムフォルダ</string>
-    <string name="song_cache_location_custom_desc">Storage Access Framework で選択したカスタムフォルダ</string>
+    <!-- Settings page contents and explanations for controls. -->
     <string name="settings_appearance_overview">テーマ、フォント、プレーヤーの外観</string>
     <string name="settings_android_auto_overview">車載用プレイリストとクイック追加先</string>
     <string name="settings_about_overview">貢献者、コミュニティのリンク、ライセンス</string>
@@ -495,104 +693,7 @@
     <string name="settings_resume_prompt_summary">アプリ起動時、保存されたキューの再生を再開する前に確認</string>
     <string name="settings_player_layout_summary">カバーと再生操作部品の配置を変更</string>
     <string name="settings_filter_q_summary">Q は選択したフィルターの帯域幅や共振の強さを調整します</string>
-    <string name="offline_mode">オフラインモード</string>
-    <string name="new_releases">新着</string>
-    <string name="podcasts_for_you">あなたへのポッドキャスト</string>
-    <string name="recap">要約</string>
-    <string name="home_unavailable">ホームを利用できません</string>
-    <string name="most_viewed_videos">最も再生されたミュージックビデオ</string>
-    <string name="search_library">ライブラリを検索</string>
-    <string name="settings_reset_to_default">デフォルトにリセット</string>
-    <string name="mix">ミックス</string>
-    <string name="pause">停止</string>
-    <string name="download_notification_title">ダウンロード中の曲</string>
-    <string name="download_notification_paused">ダウンロードを一時停止しました</string>
-    <string name="downloads_completed">ダウンロードが完了しました</string>
-    <string name="downloads_finished">ダウンロード完了</string>
-    <string name="completed_downloads">ダウンロードが完了しました</string>
-    <string name="download_completion_summary">%1$d件ダウンロード完了、%2$d件失敗</string>
-    <plurals name="download_notification_progress">
-        <item quantity="other">%2$d曲中%1$d曲ダウンロード完了、%3$d曲失敗</item>
-    </plurals>
-    <plurals name="downloads_failed_banner">
-        <item quantity="other">%1$d曲のダウンロードに失敗しました</item>
-    </plurals>
-    <plurals name="download_queue_pending">
-        <item quantity="other">ダウンロードキュー（%1$d曲）</item>
-    </plurals>
-    <string name="download_paused">一時停止</string>
-    <string name="download_pause_all">すべて一時停止</string>
-    <string name="download_resume_all">すべて再開</string>
-    <string name="download_cancel_all">すべてキャンセル</string>
-    <string name="downloads_empty">進行中のダウンロードはありません</string>
-    <string name="downloads_empty_hint">オフライン再生用に保存した曲は、ダウンロード中にここに表示されます。</string>
-    <string name="remove_all_downloads">ダウンロードをすべて削除</string>
-    <string name="view_song_info">曲の情報を表示</string>
-    <string name="loudness_value">%1$s dB</string>
-    <string name="lyrics_song_artist">アーティスト</string>
-    <string name="lyrics_capability_line_syllable">行と音節</string>
-    <string name="lyrics_capability_line_syllable_unsynced">行、音節、同期なし</string>
-    <string name="lyrics_capability_line_unsynced">行、同期なし</string>
-    <string name="lyrics_capability_line">行</string>
-    <string name="lyrics_capability_unsynced">同期なし</string>
-    <string name="lyrics_youtube_captions">YouTube 字幕</string>
-    <string name="select_songs">曲を選択</string>
-    <string name="edit_playlist_cover">プレイリストカバーを編集</string>
-    <string name="edit_playlist_cover_note">プレイリストのカバーを変更するには、アカウントが電話番号にリンクされ、YouTube Musicで認証されている必要があります</string>
-    <string name="edit_playlist_cover_note_wait">画像を選択したら、新しいカバーがプレイリストに表示されるまでしばらくお待ちください</string>
-    <string name="choose_from_library">ライブラリから選択</string>
-    <string name="remove_custom_image">カスタム画像を削除</string>
-    <string name="playlist_cover_update_failed">プレイリストカバーを更新できませんでした</string>
-    <string name="sleep_timer_end_current_song">この曲の最後</string>
-    <string name="sleep_timer_fade_out_enabled">最後の1分間は音声が徐々に小さくなります。</string>
-    <string name="sleep_timer_remaining">残り %1$s</string>
-    <string name="sleep_timer_cancel">タイマーをキャンセル</string>
-    <string name="sleep_timer_hour">時間</string>
-    <string name="sleep_timer_minute">分</string>
-    <string name="up_next">次に再生</string>
-    <string name="queue_loading">キューを読み込み中…</string>
-    <string name="calculating">計算中…</string>
-    <plurals name="queue_track_count_duration">
-        <item quantity="other">%1$d トラック · %2$s</item>
-    </plurals>
-    <string name="suggested_tracks">おすすめ</string>
-    <string name="playback_notification_channel_name">再生</string>
-    <string name="theme_mode">テーマモード</string>
-    <string name="lyrics_provided_by">歌詞提供: %1$s</string>
-    <string name="lyrics_curated_by">(提出者: %1$s)</string>
-    <string name="lyrics_written_by">作詞: %1$s</string>
-    <string name="lyrics_auto_scroll_btn">自動スクロール</string>
-    <string name="action_not_now">今はしない</string>
-    <string name="youtube_session_expired_title">ログアウトされた可能性があります</string>
-    <string name="youtube_session_expired_message">YouTubeアカウントの機能を復元するには、再度ログインしてください。ダウンロード済みコンテンツやキャッシュされたコンテンツはオフラインでも引き続きご利用いただけます。</string>
-    <string name="auto_load_more_desc">曲が終盤に近づくと、ラジオやミックスキューに自動的に追加されます</string>
-    <string name="music_video_quality" tools:ignore="MissingTranslation">ミュージックビデオの品質</string>
-    <string name="music_video_quality_desc" tools:ignore="MissingTranslation">ミュージックビデオのデフォルトの解像度</string>
-    <string name="music_video_quality_auto" tools:ignore="MissingTranslation">自動</string>
-    <string name="music_video_resolution" tools:ignore="MissingTranslation">ビデオの解像度</string>
-    <string name="music_video_resolution_desc" tools:ignore="MissingTranslation">このミュージックビデオの解像度を変更する</string>
-    <string name="music_video_resolution_current" tools:ignore="MissingTranslation">再生中</string>
-    <string name="music_video_cache" tools:ignore="MissingTranslation">ミュージックビデオのキャッシュ</string>
-    <string name="clear_music_video_cache" tools:ignore="MissingTranslation">ミュージックビデオのキャッシュを削除</string>
-    <string name="clear_music_video_cache_desc" tools:ignore="MissingTranslation">キャッシュされた曲とビデオの解像度の一致を削除します</string>
-    <string name="clear_all_downloads_dialog">ダウンロードされたすべての音声ファイルを削除しますか?</string>
-    <string name="song_cache_location">曲のキャッシュの保存場所</string>
-    <string name="song_cache_location_internal">内部ストレージ</string>
-    <string name="song_cache_location_internal_desc">アプリストレージに隠されています</string>
-    <string name="song_cache_location_shared_media">共有メディアフォルダー</string>
-    <string name="song_cache_location_shared_media_desc">ファイルマネージャーやメディアスキャナーでは、Android/media の下に表示されます</string>
-    <string name="song_cache_directory">曲のキャッシュディレクトリ</string>
-    <string name="storage_in_total">合計: %1$s</string>
-    <string name="downloads">ダウンロード</string>
-    <string name="youtube_playlists">YouTube プレイリスト</string>
-    <string name="podcasts">ポッドキャスト</string>
-    <string name="download_location">ダウンロード場所</string>
-    <string name="player_canvas_desc">SpotifyとYouTube Canvasの動画は、利用可能な場合、拡張プレーヤーの背後で再生されます。ストレージ容量とモバイルデータ通信量を多く消費します。</string>
-    <string name="disable_animated_artwork_on_mobile_data">モバイルデータで動くアートワークを無効化</string>
-    <string name="disable_animated_artwork_on_mobile_data_desc">モバイルデータ通信では、アニメーションがキャッシュされている場合でも、静止画を表示します</string>
-    <string name="settings_history_playlists">再生履歴プレイリスト</string>
-    <string name="settings_history_playlists_desc">視聴履歴から週単位および月単位のプレイリストを作成できます。これらのプレイリストは自動的に更新され、ライブラリに表示されます。</string>
-    <string name="history_playlist_weekly">週間トップ曲</string>
-    <string name="history_playlist_monthly">月間トップ曲</string>
-    <string name="queue_youtube_history_when_offline">オフライン時にYouTubeの履歴をキューに追加</string>
+    <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
+    <!-- Support diagnostics stay in English so reports are readable across locales. -->
+    <!-- Remote API (HTTP endpoints for scripts, with an optional MCP adapter for AI assistants) -->
 </resources>

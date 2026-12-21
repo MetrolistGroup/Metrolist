@@ -1,14 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Upstream InnerTune strings -->
+<!-- Do not add new features here -->
+<!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
+<!-- "InnerTune" is replaced with "Metrolist" -->
 <!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Bottom navigation -->
     <string name="home">হোম</string>
     <string name="songs">গান</string>
     <string name="artists">শিল্পী</string>
+    <string name="verified_artists">যাচাইকৃত শিল্পী</string>
     <string name="albums">অ্যালবাম</string>
     <string name="playlists">প্লেলিস্ট</string>
+    <!-- Top bar -->
     <plurals name="n_selected">
         <item quantity="one">%1$d নির্বাচিত</item>
         <item quantity="other">%1$d নির্বাচিত</item>
     </plurals>
+    <!-- Home -->
     <string name="history">ইতিহাস</string>
     <string name="mood_and_genres">মেজাজ এবং শৈলী</string>
     <string name="account">অ্যাকাউন্ট</string>
@@ -16,10 +24,12 @@
     <string name="forgotten_favorites">ভুলে যাওয়া প্রিয় গান</string>
     <string name="keep_listening">শুনতে থাকুন</string>
     <string name="similar_to">এর মতো</string>
+    <!-- History -->
     <string name="today">আজ</string>
     <string name="yesterday">গতকাল</string>
     <string name="this_week">এই সপ্তাহ</string>
     <string name="last_week">গত সপ্তাহ</string>
+    <!-- Search -->
     <string name="search">খুঁজুন</string>
     <string name="filter_library">লাইব্রেরি</string>
     <string name="filter_downloaded">ডাউনলোড করা</string>
@@ -27,12 +37,16 @@
     <string name="filter_videos">ভিডিও</string>
     <string name="filter_community_playlists">কমিউনিটি প্লেলিস্ট</string>
     <string name="filter_featured_playlists">বিশিষ্ট প্লেলিস্ট</string>
+    <!-- Album screen -->
     <string name="other_versions">অন্যান্য সংস্করণসমূহ</string>
+    <!-- Playlist -->
     <string name="liked_songs">আপনার পছন্দের গান</string>
     <string name="downloaded_songs">ডাউনলোড করা গান</string>
+    <!-- Button -->
     <string name="retry">পুনরায় চেষ্টা করুন</string>
     <string name="shuffle">এলোমেলো</string>
     <string name="reset">রিসেট করুন</string>
+    <!-- Menu -->
     <string name="details">বিস্তারিত</string>
     <string name="edit">সম্পাদনা</string>
     <string name="start_radio">বেতার খুলুন</string>
@@ -49,9 +63,11 @@
     <string name="share">শেয়ার</string>
     <string name="delete">মুছুন</string>
     <string name="search_online">অনলাইন এ খুঁজুন</string>
+    <!-- Sort menu -->
     <string name="sort_by_create_date">যোগ করার তারিখ</string>
     <string name="sort_by_name">নাম</string>
     <string name="sort_by_year">বছর</string>
+    <!-- Dialog -->
     <string name="loudness">শব্দের মাত্রা</string>
     <string name="volume">ধ্বনির মাত্রা</string>
     <string name="file_size">ফাইলের আকার</string>
@@ -66,6 +82,7 @@
     <string name="edit_playlist">প্লেলিস্ট সম্পাদনা করুন</string>
     <string name="create_playlist">প্লেলিস্ট তৈরি করুন</string>
     <string name="error_playlist_name_empty">প্লেলিস্টের নাম খালি রাখা যাবে না।</string>
+    <!-- Noun -->
     <plurals name="n_artist">
         <item quantity="one">%1$d শিল্পী</item>
         <item quantity="other">%1$d শিল্পী</item>
@@ -86,11 +103,17 @@
         <item quantity="one">%1$d বছর</item>
         <item quantity="other">%1$d বছর</item>
     </plurals>
+    <!-- Snackbar -->
     <string name="undo">বাতিল করুন</string>
+    <!-- Player -->
     <string name="lyrics_not_found">গানের কথা পাওয়া যায়নি</string>
     <string name="sleep_timer">ঘুমের টাইমার</string>
     <string name="error_unknown">অজানা ত্রুটি</string>
+    <!-- Player action -->
     <string name="action_like">পছন্দ</string>
+    <!-- Queue Title -->
+    <!-- Notification name -->
+    <!-- Settings -->
     <string name="settings">সেটিংস</string>
     <string name="pure_black">কালো</string>
     <string name="audio_quality">অডিওর মান</string>
@@ -109,55 +132,9 @@
     <string name="clear_image_cache">ইমেজ ক্যাশে সাফ করুন</string>
     <string name="max_song_cache_size">অডিও ক্যাশে সর্বোচ্চ আকার</string>
     <string name="clear_song_cache">অডিও ক্যাশে সাফ করুন</string>
+    <string name="song_cache_location_custom">কাস্টম ফোল্ডার</string>
+    <string name="song_cache_location_custom_desc">Storage Access Framework-এর মাধ্যমে নির্বাচিত কাস্টম ফোল্ডার</string>
     <string name="size_used">%1$s ব্যবহৃত</string>
-    <string name="pause_listen_history">আপনার শোনার ইতিহাস থামান</string>
-    <string name="pause_search_history">আপনার অনুসন্ধান ইতিহাস স্থগিত</string>
-    <string name="clear_search_history">আপনার অনুসন্ধান ইতিহাস সাফ করুন</string>
-    <string name="action_backup">ব্যাকআপ</string>
-    <string name="action_restore">পুনঃস্থাপন</string>
-    <string name="backup_create_success">ব্যাকআপ সফলভাবে তৈরি করা হয়েছে</string>
-    <string name="backup_create_failed">ব্যাকআপ করতে অক্ষম</string>
-    <string name="restore_failed">ব্যাকআপ থেকে পুনরুদ্ধার করতে অক্ষম</string>
-    <string name="about">সম্পর্কিত</string>
-    <string name="settings_content_title">কনটেন্ট</string>
-    <string name="appearance_title">দৃষ্টিগোচরতা</string>
-    <string name="app_font_system">সিস্টেমের ডিফল্ট</string>
-    <string name="appearance_default_open_tab">ডিফল্ট প্রধান ট্যাব</string>
-    <string name="player_settings_title">প্লেয়ার এবং অডিও</string>
-    <string name="lyrics_text_position_left">বাম</string>
-    <string name="lyrics_text_position_center">কেন্দ্র</string>
-    <string name="lyrics_text_position_right">ডান</string>
-    <string name="privacy_settings_title">গোপনীয়তা</string>
-    <string name="sentry_reporting">ক্র্যাশ ও পারফরম্যান্স রিপোর্ট</string>
-    <string name="sentry_reporting_desc">ক্র্যাশ, ত্রুটি, পারফরম্যান্স ডেটা এবং ট্র্যাকের তথ্যের মতো প্লেব্যাক বিবরণ Sentry-তে পাঠায়। ক্রেডেনশিয়াল সরিয়ে ফেলে।</string>
-    <string name="backup_restore_title">ব্যাকআপ এবং পুনঃস্থাপন</string>
-    <string name="import_playlist">প্লেলিস্ট আমদানি করুন</string>
-    <string name="playlist_name">প্লেলিস্টের নাম</string>
-    <string name="equalizer">অডিও টিউনার</string>
-    <string name="lyrics_timing_unsynced">সময়চিহ্ন ছাড়া গানের কথা</string>
-    <string name="lyrics_timing_line_synced">লাইন অনুযায়ী সমলয় গানের কথা</string>
-    <string name="lyrics_timing_word_synced">শব্দ অনুযায়ী সমলয় গানের কথা</string>
-    <string name="artist">শিল্পী</string>
-    <string name="liked">লাইক করা</string>
-    <string name="widget_music_player">প্লেয়ার</string>
-    <string name="downloading">ডাউনলোড হচ্ছে</string>
-    <string name="radio">বেতার</string>
-    <string name="imported_playlist">আমদানি করা প্লেলিস্ট</string>
-    <string name="bitrate_value">%1$d কিলোবিট/সেকেন্ড</string>
-    <string name="sample_rate_value">%1$d হার্টজ</string>
-    <string name="import_error_unsupported_playlist_entries">এই প্লেলিস্টে এমন স্থানীয় ফাইল বা সরাসরি লিংক আছে যা Android ব্যবহার করতে পারে না। YouTube লিংকসহ একটি প্লেলিস্ট আমদানি করুন, অথবা ডেস্কটপে স্থানীয় ফাইলগুলো বেছে নিন।</string>
-    <string name="import_error_local_files_require_local_playlist">স্থানীয় অডিও ফাইল শুধু স্থানীয় প্লেলিস্টে আমদানি করা যায়।</string>
-    <string name="import_error_file_read_failed">প্লেলিস্ট ফাইলটি পড়া যায়নি। আবার ফাইলটি বেছে নিয়ে প্রবেশাধিকার দিন।</string>
-    <string name="startup_error_title">Metrolist চালু করতে ত্রুটি</string>
-    <string name="lyrics_show_translations">অনুবাদ দেখান</string>
-    <string name="artist_latest_release">সর্বশেষ প্রকাশনা</string>
-    <string name="top_tracks">সেরা ট্র্যাক</string>
-    <string name="subscribers">সাবস্ক্রাইবার</string>
-    <plurals name="song_count">
-        <item quantity="other">%1$dটি গান</item>
-        <item quantity="one">%1$dটি গান</item>
-    </plurals>
-    <string name="enable_animated_covers_desc">উপলভ্য থাকলে Spotify এবং Apple Music-এর অ্যানিমেটেড কভার দেখান। এতে বেশি স্টোরেজ ও মোবাইল ডেটা ব্যবহৃত হয়।</string>
     <string name="animated_cover_resolution">অ্যানিমেটেড কভার গুণমান</string>
     <string name="animated_cover_resolution_desc">একক-রেজোলিউশন ক্লিপগুলি তাদের আসল রেজোলিউশন ব্যবহার করে</string>
     <string name="animated_cover_resolution_low">কম (360p)</string>
@@ -174,13 +151,195 @@
     <string name="youtube_canvas_quality_desc">ক্যানভাস ব্যাকগ্রাউন্ডে দেখানো YouTube মিউজিক ভিডিওর রেজোলিউশন</string>
     <string name="youtube_video_canvas">YouTube ভিডিও ক্যানভাস</string>
     <string name="play_music_videos">মিউজিক ভিডিও চালান</string>
-    <string name="video">ভিডিও</string>
     <string name="enable_animated_covers">অ্যানিমেটেড কভার সক্ষম করুন</string>
+    <string name="enable_animated_covers_desc">উপলভ্য থাকলে Spotify এবং Apple Music-এর অ্যানিমেটেড কভার দেখান। এতে বেশি স্টোরেজ ও মোবাইল ডেটা ব্যবহৃত হয়।</string>
+    <string name="pause_listen_history">আপনার শোনার ইতিহাস থামান</string>
+    <string name="pause_search_history">আপনার অনুসন্ধান ইতিহাস স্থগিত</string>
+    <string name="clear_search_history">আপনার অনুসন্ধান ইতিহাস সাফ করুন</string>
+    <string name="hide_from_library_local">স্থানীয়ভাবে লুকান</string>
+    <string name="action_backup">ব্যাকআপ</string>
+    <string name="action_restore">পুনঃস্থাপন</string>
+    <string name="backup_create_success">ব্যাকআপ সফলভাবে তৈরি করা হয়েছে</string>
+    <string name="backup_create_failed">ব্যাকআপ করতে অক্ষম</string>
+    <string name="restore_failed">ব্যাকআপ থেকে পুনরুদ্ধার করতে অক্ষম</string>
+    <string name="about">সম্পর্কিত</string>
+    <!-- Discord Settings -->
+    <!-- Integrations Screen -->
+    <!-- Settings Screen -->
+    <string name="settings_content_title">কনটেন্ট</string>
+    <!-- Appearance Settings -->
+    <string name="appearance_title">দৃষ্টিগোচরতা</string>
+    <string name="app_font_system">সিস্টেমের ডিফল্ট</string>
+    <string name="appearance_default_open_tab">ডিফল্ট প্রধান ট্যাব</string>
+    <!-- Player Settings -->
+    <string name="player_settings_title">প্লেয়ার এবং অডিও</string>
+    <!-- Lyrics Settings -->
+    <string name="lyrics_text_position_left">বাম</string>
+    <string name="lyrics_text_position_center">কেন্দ্র</string>
+    <string name="lyrics_text_position_right">ডান</string>
+    <!-- Privacy Settings -->
+    <string name="privacy_settings_title">গোপনীয়তা</string>
+    <string name="sentry_reporting">ক্র্যাশ ও পারফরম্যান্স রিপোর্ট</string>
+    <string name="sentry_reporting_desc">ক্র্যাশ, ত্রুটি, পারফরম্যান্স ডেটা এবং ট্র্যাকের তথ্যের মতো প্লেব্যাক বিবরণ Sentry-তে পাঠায়। ক্রেডেনশিয়াল সরিয়ে ফেলে।</string>
+    <!-- Settings: Android Auto -->
+    <!-- Settings: Backup & Restore -->
+    <string name="backup_restore_title">ব্যাকআপ এবং পুনঃস্থাপন</string>
+    <string name="import_playlist">প্লেলিস্ট আমদানি করুন</string>
+    <string name="playlist_name">প্লেলিস্টের নাম</string>
+    <!-- Settings: Content Filters -->
+    <!-- Settings: Listen Together -->
+    <!-- Verb for the tab that starts a room. listen_together_host names the host role. -->
+    <!-- Settings: Player Style -->
+    <string name="equalizer">অডিও টিউনার</string>
+    <string name="lyrics_timing_unsynced">সময়চিহ্ন ছাড়া গানের কথা</string>
+    <string name="lyrics_timing_line_synced">লাইন অনুযায়ী সমলয় গানের কথা</string>
+    <string name="lyrics_timing_word_synced">শব্দ অনুযায়ী সমলয় গানের কথা</string>
+    <!-- Settings: Updates -->
+    <!-- Release date and platform-localized relative age; no translatable text. -->
+    <!-- Device Connect (LAN P2P, Spotify Connect-like) -->
+    <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
+    <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
+    <!-- Crash report -->
+    <!-- Side Menu -->
+    <!-- Android UI strings -->
+    <string name="add_to_favorites">প্রিয় তালিকায় যোগ করুন</string>
+    <string name="openrouter_auth_instruction">আপনার ব্রাউজারে OpenRouter দেখানো অনুমোদন কোডটি পেস্ট করুন।</string>
+    <string name="openrouter_auth_code">অনুমোদন কোড</string>
+    <string name="ai_translation_enable">গানের কথা অনুবাদ করুন</string>
+    <string name="ai_translation_enable_description">মূল কথার নিচে আপনার ভাষায় গানের কথা দেখান</string>
+    <string name="artist">শিল্পী</string>
+    <string name="artist_latest_release">সর্বশেষ প্রকাশনা</string>
+    <string name="error_occurred">একটি ত্রুটি ঘটেছে</string>
+    <string name="lyrics_romanization_enable">লাতিন অক্ষরে গানের কথা</string>
+    <string name="lyrics_romanization_enable_description">জাপানি, কোরীয় বা রুশের মতো ভাষায় গানের কথা কীভাবে উচ্চারণ করতে হয় তা লাতিন অক্ষরে দেখান</string>
+    <string name="remove_from_favorites">প্রিয় তালিকা থেকে সরান</string>
+    <string name="start_typing_to_search_music">YouTube Music-এ খুঁজতে টাইপ করা শুরু করুন</string>
+    <string name="subscribers">সাবস্ক্রাইবার</string>
+    <string name="video">ভিডিও</string>
+    <!-- Shared Compose UI -->
+    <string name="top_period_all_time">শুরু থেকে</string>
+    <string name="top_period_past_24_hours">গত ২৪ ঘণ্টা</string>
+    <string name="top_period_past_week">গত সপ্তাহ</string>
+    <string name="top_period_past_month">গত মাস</string>
+    <string name="top_period_past_year">গত বছর</string>
+    <plurals name="song_count">
+        <item quantity="one">%1$dটি গান</item>
+        <item quantity="other">%1$dটি গান</item>
+    </plurals>
+    <string name="liked">লাইক করা</string>
+    <!-- Artist about section -->
+    <!-- Menu descriptions -->
+    <string name="subscribe">সদস্যতা নিন</string>
+    <!-- Sleep timer -->
+    <!-- Player Settings -->
+    <!-- Romanization Settings -->
+    <string name="lyrics_show_translations">অনুবাদ দেখান</string>
+    <!-- Lyrics Offset Settings -->
+    <!-- Settings home items -->
+    <!-- Updater -->
+    <!-- Casting -->
+    <string name="cast">টিভি ও স্পিকারে গান চালান</string>
+    <!-- Lyrics Animation Styles -->
+    <!-- Widget strings -->
+    <string name="widget_music_player">প্লেয়ার</string>
+    <!-- Listen Together -->
+    <!-- AI Lyrics Translation -->
+    <!-- Crash Handler -->
+    <!-- Music Recognition -->
+    <!-- Discord Integration Redesign -->
+    <!-- Restore confirmation dialog -->
+    <!-- Upload songs -->
+    <!-- Temporary onboarding design lab -->
+    <string name="onboarding_welcome_description">প্রথমবার শোনার আগে গোপনীয়তা ও সিস্টেমের অনুমতি সেট আপ করুন।</string>
+    <string name="onboarding_welcome_privacy_description">প্রথমবার গান শোনার আগে আপনার গোপনীয়তার পছন্দগুলি ঠিক করুন।</string>
+    <string name="onboarding_migration_title">আপনার v13 লাইব্রেরি এখানে আছে</string>
+    <string name="onboarding_migration_description">আমরা একটি স্বতন্ত্র Metrolist ডেটাবেস পেয়েছি। প্লেলিস্ট, ইতিহাস, পছন্দের গান ও লাইব্রেরির তথ্য এখানেই স্থানান্তর করুন। স্থানান্তর ব্যর্থ হলে আপনি মূল ডেটাবেস পুনরুদ্ধার করতে পারবেন।</string>
+    <string name="onboarding_migration_complete_title">আপনার অ্যাকাউন্ট স্থানান্তর করা হয়েছে</string>
+    <string name="onboarding_migration_complete_description">আপনার অ্যাকাউন্ট, প্লেলিস্ট, ইতিহাস, পছন্দের গান ও লাইব্রেরির তথ্য Metrolist-এর এই সংস্করণে প্রস্তুত আছে।</string>
+    <string name="onboarding_crash_reports_title">Metrolist উন্নত করতে সাহায্য করুন</string>
+    <string name="onboarding_crash_reports_description">সমস্যা খুঁজে বের করতে ও সমাধান করতে আমাদের সাহায্য করার জন্য Sentry-এর মাধ্যমে ঐচ্ছিক ডায়াগনস্টিক তথ্য শেয়ার করুন। সেটিংস থেকে যেকোনো সময় এটি পরিবর্তন করতে পারবেন।</string>
+    <string name="onboarding_notifications_title">বিজ্ঞপ্তির অনুমতি দিন</string>
+    <string name="onboarding_notifications_description">প্লেব্যাক ও ডাউনলোডের জন্য বিজ্ঞপ্তি চালু করুন।</string>
+    <string name="onboarding_begin_setup">সেটআপ শুরু করুন</string>
+    <string name="onboarding_migrate_library">আমার লাইব্রেরি স্থানান্তর করুন</string>
+    <string name="onboarding_sentry_opt_in">Sentry-তে রিপোর্ট পাঠানো ঐচ্ছিক এবং আপনি হ্যাঁ বেছে নিলেই শুধু চালু হয়।</string>
+    <string name="onboarding_sentry_diagnostics">রিপোর্ট আমাদের ক্র্যাশ, অ্যাপের ত্রুটি ও প্লেব্যাকের সমস্যা নির্ণয় করতে সাহায্য করে।</string>
+    <string name="onboarding_sentry_private">লগইনের তথ্য, টোকেন, কুকি ও স্বাক্ষরিত URL রিপোর্টে অন্তর্ভুক্ত করা হয় না।</string>
+    <string name="onboarding_privacy_policy">আমাদের গোপনীয়তা নীতি পড়ুন</string>
+    <string name="onboarding_notification_downloads">ডাউনলোডের অগ্রগতি</string>
+    <string name="onboarding_notification_playback">নির্ভরযোগ্য ব্যাকগ্রাউন্ড প্লেব্যাক</string>
+    <string name="onboarding_step_of">ধাপ %1$d, মোট %2$d</string>
+    <string name="onboarding_finish_title">সব প্রস্তুত</string>
+    <string name="onboarding_finish_description">সেটআপ সম্পূর্ণ। শুনতে শুরু করুন অথবা আগে আপনার অ্যাকাউন্ট ও তথ্য নিয়ে আসুন।</string>
+    <string name="onboarding_restore_backup">ব্যাকআপ থেকে পুনরুদ্ধার করুন</string>
+    <string name="onboarding_settings_hint">Metrolist নিজের মতো সাজাতে উপরের ডানদিকের মেনু থেকে সেটিংস খুলুন।</string>
+    <string name="onboarding_no_saved_accounts">কোনো সংযুক্ত অ্যাকাউন্ট পাওয়া যায়নি।</string>
+    <string name="onboarding_account_picture">%1$s-এর প্রোফাইলের ছবি</string>
+    <!-- Discord Rich Presence (Gateway) -->
+    <!-- Last.fm Activity -->
+    <string name="filter_episodes">পর্বগুলি</string>
+    <!-- Shared desktop strings -->
+    <string name="app_language">অ্যাপের ভাষা</string>
+    <!-- Shared settings UI -->
+    <!-- macOS Application Menu Bar strings -->
+    <string name="menu_controls">নিয়ন্ত্রণ</string>
+    <!-- Desktop: player / sleep timer -->
+    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: Listen Together settings -->
+    <!-- Desktop: storage settings -->
+    <!-- Desktop: application logs -->
+    <!-- Desktop: backup & restore -->
+    <!-- Desktop: history -->
+    <!-- Desktop: library -->
+    <!-- Desktop: Listen Together -->
+    <!-- Desktop: onboarding -->
+    <string name="onboarding_backup_picker_title">Metrolist ব্যাকআপ পুনরুদ্ধার করুন</string>
+    <string name="onboarding_backup_picker_error">ব্যাকআপ বেছে নেওয়ার উইন্ডো খোলা যায়নি: %1$s</string>
+    <string name="onboarding_backup_restore_failed">পুনরুদ্ধার ব্যর্থ হয়েছে: %1$s</string>
+    <!-- Desktop: misc -->
+    <!-- Desktop: ui/components internationalization -->
+    <!-- Product name used for the compact desktop navigation destination. -->
+    <string name="downloading">ডাউনলোড হচ্ছে</string>
+    <!-- Desktop: keyboard shortcuts sheet -->
+    <!-- Desktop player & lyrics menu -->
+    <string name="remove_from_playlist">প্লেলিস্ট থেকে সরান</string>
+    <string name="unsubscribe">সদস্যতা বাতিল করুন</string>
+    <!-- Desktop media details dialog -->
+    <!-- Desktop queue / context menu descriptions -->
+    <!-- Desktop: misc additions for i18n -->
+    <!-- Desktop: Listen Together settings -->
+    <!-- Desktop: integrations overlay -->
+    <!-- Desktop: history screen -->
+    <!-- Desktop: artist screen -->
+    <string name="top_tracks">সেরা ট্র্যাক</string>
+    <string name="radio">বেতার</string>
+    <!-- Desktop: library screen -->
+    <!-- Desktop: local playlist screens -->
+    <!-- Desktop: podcast screen -->
+    <!-- Desktop: overlay scaffold -->
+    <!-- Desktop: tray menu / system (limited: requires @Composable) -->
+    <!-- Desktop: Discord login -->
+    <!-- Desktop: YouTube login -->
+    <!-- Desktop: Listen Together -->
+    <!-- Desktop: Storage settings -->
+    <!-- Shared UI components -->
+    <!-- Playback errors -->
+    <!-- Desktop state / cache / update / sidebar / logs -->
+    <string name="imported_playlist">আমদানি করা প্লেলিস্ট</string>
+    <!-- Playlist Imports -->
+    <string name="import_notification_progress_channel_name">প্লেলিস্ট আমদানির অগ্রগতি</string>
+    <string name="startup_error_title">Metrolist চালু করতে ত্রুটি</string>
+    <!-- Player control button labels -->
+    <!-- Video stats for nerds labels -->
+    <!-- Album / item type fallbacks -->
+    <string name="bitrate_value">%1$d কিলোবিট/সেকেন্ড</string>
+    <string name="sample_rate_value">%1$d হার্টজ</string>
+    <string name="import_error_unsupported_playlist_entries">এই প্লেলিস্টে এমন স্থানীয় ফাইল বা সরাসরি লিংক আছে যা Android ব্যবহার করতে পারে না। YouTube লিংকসহ একটি প্লেলিস্ট আমদানি করুন, অথবা ডেস্কটপে স্থানীয় ফাইলগুলো বেছে নিন।</string>
+    <string name="import_error_local_files_require_local_playlist">স্থানীয় অডিও ফাইল শুধু স্থানীয় প্লেলিস্টে আমদানি করা যায়।</string>
+    <string name="import_error_file_read_failed">প্লেলিস্ট ফাইলটি পড়া যায়নি। আবার ফাইলটি বেছে নিয়ে প্রবেশাধিকার দিন।</string>
     <string name="canvas_content_order">ক্যানভাস কন্টেন্ট অর্ডার</string>
     <string name="canvas_content_order_desc">কোন অ্যানিমেটেড আর্টওয়ার্ক উৎসটি আগে ব্যবহার করা হবে তা বেছে নিন</string>
     <string name="canvas_source_youtube_music_video">ইউটিউব মিউজিক ভিডিও</string>
-    <string name="openrouter_auth_instruction">আপনার ব্রাউজারে OpenRouter দেখানো অনুমোদন কোডটি পেস্ট করুন।</string>
-    <string name="openrouter_auth_code">অনুমোদন কোড</string>
     <string name="tempo_and_pitch">টেম্পো এবং পিচ</string>
     <string name="playback_pitch">স্বরের উচ্চতা (সেমিটোন)</string>
     <string name="connected_devices">সংযুক্ত ডিভাইস</string>
@@ -192,43 +351,25 @@
     <string name="show_player_video_button">অডিও/ভিডিও নির্বাচক দেখান</string>
     <string name="onboarding_language_lyrics_description">অ্যাপের ভাষা ও গানের কথা কীভাবে দেখানো হবে তা বেছে নিন।</string>
     <string name="onboarding_playback_description">টিভি ও স্পিকারে গান চালাবেন কি না বেছে নিন।</string>
-    <string name="ai_translation_enable">গানের কথা অনুবাদ করুন</string>
-    <string name="ai_translation_enable_description">মূল কথার নিচে আপনার ভাষায় গানের কথা দেখান</string>
-    <string name="lyrics_romanization_enable">লাতিন অক্ষরে গানের কথা</string>
-    <string name="lyrics_romanization_enable_description">জাপানি, কোরীয় বা রুশের মতো ভাষায় গানের কথা কীভাবে উচ্চারণ করতে হয় তা লাতিন অক্ষরে দেখান</string>
-    <string name="cast">টিভি ও স্পিকারে গান চালান</string>
     <string name="play_music_videos_description">যেসব গানের ভিডিও আছে সেগুলোর ভিডিও দেখান (বেশি ডেটা ব্যবহার হয়)</string>
     <string name="cast_description">একই ওয়াই-ফাই ব্যবহার করে আপনার টিভি, Chromecast বা Sonos স্পিকারে গান চালান</string>
-    <string name="app_language">অ্যাপের ভাষা</string>
     <!-- Statistics chart units and legend. -->
     <string name="statistics_chart_listens">শোনার সংখ্যা</string>
     <string name="statistics_chart_less">কম</string>
     <string name="statistics_chart_more">বেশি</string>
     <string name="statistics_chart_hour">ঘণ্টা</string>
-    <string name="hide_from_library_local">স্থানীয়ভাবে লুকান</string>
     <string name="collection_sort_most_played">সবচেয়ে বেশি চালানো</string>
     <string name="artist_play_all">সব চালান</string>
-    <string name="remove_from_playlist">প্লেলিস্ট থেকে সরান</string>
-    <string name="subscribed_to_artist">%1$s-এর সদস্যতা নেওয়া হয়েছে</string>
-    <string name="subscribe">সদস্যতা নিন</string>
-    <string name="unsubscribe">সদস্যতা বাতিল করুন</string>
-    <string name="menu_controls">নিয়ন্ত্রণ</string>
-    <string name="add_to_favorites">প্রিয় তালিকায় যোগ করুন</string>
-    <string name="remove_from_favorites">প্রিয় তালিকা থেকে সরান</string>
-    <string name="error_occurred">একটি ত্রুটি ঘটেছে</string>
+    <!-- Music Recognition screen -->
+    <!-- About screen -->
     <string name="mini_player_subscribe_artist">শিল্পীর সদস্যতা নিন</string>
     <string name="mini_player_unsubscribe_artist">শিল্পীর সদস্যতা বাতিল করুন</string>
+    <string name="subscribed_to_artist">%1$s-এর সদস্যতা নেওয়া হয়েছে</string>
     <string name="animated_artwork_cache">অ্যানিমেটেড ছবির ক্যাশ</string>
     <string name="max_animated_artwork_cache_size">অ্যানিমেটেড ছবির ক্যাশের সর্বোচ্চ আকার</string>
     <string name="clear_animated_artwork_cache">অ্যানিমেটেড ছবির ক্যাশ মুছুন</string>
     <string name="clear_animated_artwork_cache_dialog">ক্যাশে রাখা সব অ্যানিমেটেড প্রচ্ছদ ও Canvas ভিডিও মুছে ফেলবেন? ইন্টারনেটে সংযুক্ত হলে এগুলো আবার লোড করতে হবে।</string>
     <string name="file_size_unit_byte">বাইট</string>
-    <string name="file_size_unit_kilobyte">kB</string>
-    <string name="file_size_unit_megabyte">MB</string>
-    <string name="file_size_unit_gigabyte">GB</string>
-    <string name="file_size_unit_terabyte">TB</string>
-    <string name="partial_song_count">≥ %1$s</string>
-    <string name="http_status_code">HTTP %1$d</string>
     <string name="lyrics_offset_decrease">−%1$d মিলিসেকেন্ড</string>
     <string name="lyrics_offset_increase">+%1$d মিলিসেকেন্ড</string>
     <string name="milliseconds_unit">মিলিসেকেন্ড</string>
@@ -241,11 +382,10 @@
     <string name="upload_already_exists">এই গানটি ইতিমধ্যেই আপনার YouTube Music আপলোডে আছে।</string>
     <string name="delete_upload">আপলোড মুছুন</string>
     <string name="delete_upload_question">YouTube Music থেকে এই আপলোডটি মুছবেন?</string>
+    <string name="new_badge">নতুন</string>
     <string name="import_error_playlist_tracks_unavailable">%1$s থেকে প্লেলিস্টের গানগুলো লোড করা যায়নি। প্লেলিস্টটি এক্সপোর্ট করে গানের তালিকা পেস্ট করুন।</string>
     <string name="import_error_album_tracks_unavailable">%1$s থেকে অ্যালবামের গানগুলো লোড করা যায়নি। অ্যালবামটি এক্সপোর্ট করে গানের তালিকা পেস্ট করুন।</string>
-    <string name="verified_artists">যাচাইকৃত শিল্পী</string>
-    <string name="onboarding_welcome_privacy_description">প্রথমবার গান শোনার আগে আপনার গোপনীয়তার পছন্দগুলি ঠিক করুন।</string>
-    <string name="import_notification_progress_channel_name">প্লেলিস্ট আমদানির অগ্রগতি</string>
+    <string name="metroeq_frequency_value">%1$s হার্টজ</string>
     <string name="cast_discovery_failed">Cast ডিভাইস খোঁজা যায়নি। আবার চেষ্টা করতে ডিভাইস বাছাইয়ের তালিকা বন্ধ করে ফের খুলুন।</string>
     <string name="listen_together_pending_approvals">অনুমোদনের অপেক্ষায়</string>
     <string name="onboarding_library_migrated_title">আপনার লাইব্রেরি স্থানান্তরিত হয়েছে।</string>
@@ -346,48 +486,13 @@
     <string name="backup_too_large">ব্যাকআপের আকার বা এন্ট্রির সংখ্যা সমর্থিত সীমা ছাড়িয়েছে।</string>
     <string name="backup_invalid_data">ব্যাকআপ পড়া বা যাচাই করা যায়নি। এটি ক্ষতিগ্রস্ত হতে পারে বা এতে অসমর্থিত তথ্য থাকতে পারে।</string>
     <string name="search_history_removal_failed">অ্যাকাউন্টের খোঁজার ইতিহাস মোছা যায়নি। সংযোগ হলে আবার চেষ্টা করুন।</string>
-    <string name="top_period_all_time">শুরু থেকে</string>
-    <string name="top_period_past_24_hours">গত ২৪ ঘণ্টা</string>
-    <string name="top_period_past_week">গত সপ্তাহ</string>
-    <string name="top_period_past_month">গত মাস</string>
-    <string name="top_period_past_year">গত বছর</string>
-    <string name="onboarding_welcome_description">প্রথমবার শোনার আগে গোপনীয়তা ও সিস্টেমের অনুমতি সেট আপ করুন।</string>
-    <string name="onboarding_migration_title">আপনার v13 লাইব্রেরি এখানে আছে</string>
-    <string name="onboarding_migration_description">আমরা একটি স্বতন্ত্র Metrolist ডেটাবেস পেয়েছি। প্লেলিস্ট, ইতিহাস, পছন্দের গান ও লাইব্রেরির তথ্য এখানেই স্থানান্তর করুন। স্থানান্তর ব্যর্থ হলে আপনি মূল ডেটাবেস পুনরুদ্ধার করতে পারবেন।</string>
-    <string name="onboarding_migration_complete_title">আপনার অ্যাকাউন্ট স্থানান্তর করা হয়েছে</string>
-    <string name="onboarding_migration_complete_description">আপনার অ্যাকাউন্ট, প্লেলিস্ট, ইতিহাস, পছন্দের গান ও লাইব্রেরির তথ্য Metrolist-এর এই সংস্করণে প্রস্তুত আছে।</string>
-    <string name="onboarding_crash_reports_title">Metrolist উন্নত করতে সাহায্য করুন</string>
-    <string name="onboarding_crash_reports_description">সমস্যা খুঁজে বের করতে ও সমাধান করতে আমাদের সাহায্য করার জন্য Sentry-এর মাধ্যমে ঐচ্ছিক ডায়াগনস্টিক তথ্য শেয়ার করুন। সেটিংস থেকে যেকোনো সময় এটি পরিবর্তন করতে পারবেন।</string>
-    <string name="onboarding_notifications_title">বিজ্ঞপ্তির অনুমতি দিন</string>
-    <string name="onboarding_notifications_description">প্লেব্যাক ও ডাউনলোডের জন্য বিজ্ঞপ্তি চালু করুন।</string>
-    <string name="onboarding_begin_setup">সেটআপ শুরু করুন</string>
-    <string name="onboarding_migrate_library">আমার লাইব্রেরি স্থানান্তর করুন</string>
-    <string name="onboarding_sentry_opt_in">Sentry-তে রিপোর্ট পাঠানো ঐচ্ছিক এবং আপনি হ্যাঁ বেছে নিলেই শুধু চালু হয়।</string>
-    <string name="onboarding_sentry_diagnostics">রিপোর্ট আমাদের ক্র্যাশ, অ্যাপের ত্রুটি ও প্লেব্যাকের সমস্যা নির্ণয় করতে সাহায্য করে।</string>
-    <string name="onboarding_sentry_private">লগইনের তথ্য, টোকেন, কুকি ও স্বাক্ষরিত URL রিপোর্টে অন্তর্ভুক্ত করা হয় না।</string>
-    <string name="onboarding_privacy_policy">আমাদের গোপনীয়তা নীতি পড়ুন</string>
-    <string name="onboarding_notification_downloads">ডাউনলোডের অগ্রগতি</string>
-    <string name="onboarding_notification_playback">নির্ভরযোগ্য ব্যাকগ্রাউন্ড প্লেব্যাক</string>
-    <string name="onboarding_step_of">ধাপ %1$d, মোট %2$d</string>
-    <string name="onboarding_finish_title">সব প্রস্তুত</string>
-    <string name="onboarding_finish_description">সেটআপ সম্পূর্ণ। শুনতে শুরু করুন অথবা আগে আপনার অ্যাকাউন্ট ও তথ্য নিয়ে আসুন।</string>
-    <string name="onboarding_restore_backup">ব্যাকআপ থেকে পুনরুদ্ধার করুন</string>
-    <string name="onboarding_settings_hint">Metrolist নিজের মতো সাজাতে উপরের ডানদিকের মেনু থেকে সেটিংস খুলুন।</string>
-    <string name="onboarding_no_saved_accounts">কোনো সংযুক্ত অ্যাকাউন্ট পাওয়া যায়নি।</string>
-    <string name="onboarding_account_picture">%1$s-এর প্রোফাইলের ছবি</string>
-    <string name="onboarding_backup_picker_title">Metrolist ব্যাকআপ পুনরুদ্ধার করুন</string>
-    <string name="onboarding_backup_picker_error">ব্যাকআপ বেছে নেওয়ার উইন্ডো খোলা যায়নি: %1$s</string>
-    <string name="onboarding_backup_restore_failed">পুনরুদ্ধার ব্যর্থ হয়েছে: %1$s</string>
-    <string name="new_badge">নতুন</string>
-    <string name="start_typing_to_search_music">YouTube Music-এ খুঁজতে টাইপ করা শুরু করুন</string>
-    <string name="filter_episodes">পর্বগুলি</string>
-    <string name="metroeq_q_value">Q: %1$s</string>
-    <string name="metroeq_frequency_value">%1$s হার্টজ</string>
     <string name="sponsorblock_podcasts">SponsorBlock (পডকাস্ট)</string>
     <string name="sponsorblock_podcasts_description">শুধু পডকাস্ট পর্বে স্পনসর, আত্মপ্রচার এবং প্রতিক্রিয়ার অনুরোধ এড়িয়ে যান। (https://sponsor.ajay.app)</string>
     <string name="sponsorblock_skipped">প্রচারমূলক অংশ এড়িয়ে যাওয়া হয়েছে</string>
     <string name="episode_played">শোনা হয়েছে</string>
     <string name="lastfm_service_error">Last.fm-এ সাইন ইন করা যাচ্ছে না। অনুগ্রহ করে পরে আবার চেষ্টা করুন।</string>
-    <string name="song_cache_location_custom">কাস্টম ফোল্ডার</string>
-    <string name="song_cache_location_custom_desc">Storage Access Framework-এর মাধ্যমে নির্বাচিত কাস্টম ফোল্ডার</string>
+    <!-- Settings page contents and explanations for controls. -->
+    <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
+    <!-- Support diagnostics stay in English so reports are readable across locales. -->
+    <!-- Remote API (HTTP endpoints for scripts, with an optional MCP adapter for AI assistants) -->
 </resources>

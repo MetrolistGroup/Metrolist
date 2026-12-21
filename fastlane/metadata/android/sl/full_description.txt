@@ -1,23 +1,16 @@
-Material 3 odjemalec YouTube Music za Android
-
-Lastnosti:
-
-- Predvajajte katerokoli skladbo ali videoposnetek iz YT Music.
-- Predvajanje v ozadju
-- Osebne prilagojene hitre izbire
-- Upravljanje knjižnice
-- Prenos in predpomnjenje skladb za predvajanje brez povezave
-- Iskanje skladb, albumov, izvajalcev, videoposnetkov in seznamov predvajanja
-- Besedila v živo
-- Podpora za prijavo v račun YouTube Music
-- Sinhronizacija skladb, izvajalcev, albumov in seznamov predvajanja iz računa in v račun
-- Preskakanje tišine
-- Uvoz seznamov predvajanja
-- Normalizacija zvoka
-- Nastavitev tempa/višine tona
-- Upravljanje lokalnih seznamov predvajanja
-- Spreminjanje vrstnega reda skladb na seznamu ali v vrsti predvajanja
-- Svetla, temna, črna in dinamična tema
-- Časovnik za spanje
-- Material 3
-- itd.
+- Blazingly fast interruption-free YouTube Music playback
+- YouTube Music login support, logged-out users can also enjoy the app
+- Material 3 Expressive design
+- Discord Rich Presence, Scrobbling thru Last.fm and Listenbrainz
+- No ads
+- Listen Together with other people online in real-time
+- Casting to Google Cast, F-Cast, SONOS speakers, and over DLNA
+- Importing backups/playlists from 30+ other clients and 6 different services
+- Music recognition thru Shazam
+- Fast custom lyrics provider, lyrics translations and romanization
+- Translations in over 15 languages
+- Video playback support
+- Extensive content filtering options
+- Canvas from Apple Music, Spotify, and YouTube Music
+- Multiple player, thumbnail, miniplayer, and background types to choose from
+- ... and much more!

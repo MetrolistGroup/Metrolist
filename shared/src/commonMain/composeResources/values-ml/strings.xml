@@ -1,14 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Upstream InnerTune strings -->
+<!-- Do not add new features here -->
+<!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
+<!-- "InnerTune" is replaced with "Metrolist" -->
 <!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Bottom navigation -->
     <string name="home">ഹോം</string>
     <string name="songs">പാട്ടുകൾ</string>
     <string name="artists">കലാകാരന്മാർ</string>
+    <string name="verified_artists">സ്ഥിരീകരിച്ച കലാകാരന്മാർ</string>
     <string name="albums">ആൽബങ്ങൾ</string>
     <string name="playlists">പ്ലേലിസ്റ്റുകൾ</string>
+    <!-- Top bar -->
     <plurals name="n_selected">
         <item quantity="one">%1$d തിരഞ്ഞെടുത്തു</item>
         <item quantity="other">%1$d തിരഞ്ഞെടുത്തു</item>
     </plurals>
+    <!-- Home -->
     <string name="history">ചരിത്രം</string>
     <string name="mood_and_genres">സംഗീത വിഭാഗങ്ങൾ</string>
     <string name="account">അക്കൗണ്ട്</string>
@@ -16,10 +24,12 @@
     <string name="forgotten_favorites">മറന്നുപോയ പ്രിയപ്പെട്ടവ</string>
     <string name="keep_listening">കേള്‍ക്കുന്നത് തുടരൂ</string>
     <string name="similar_to">സമാനമായത്</string>
+    <!-- History -->
     <string name="today">ഇന്ന്</string>
     <string name="yesterday">ഇന്നലെ</string>
     <string name="this_week">ഈ ആഴ്ച</string>
     <string name="last_week">കഴിഞ്ഞ ആഴ്ച</string>
+    <!-- Search -->
     <string name="search">തിരയുക</string>
     <string name="filter_library">ലൈബ്രറി</string>
     <string name="filter_downloaded">ഡൌൺലോഡ് ചെയ്തത്</string>
@@ -27,12 +37,16 @@
     <string name="filter_videos">വീഡിയോകൾ</string>
     <string name="filter_community_playlists">കമ്മ്യൂണിറ്റി പ്ലേലിസ്റ്റുകൾ</string>
     <string name="filter_featured_playlists">തിരഞ്ഞെടുത്ത പ്ലേലിസ്റ്റുകൾ</string>
+    <!-- Album screen -->
     <string name="other_versions">മറ്റ് പതിപ്പുകൾ</string>
+    <!-- Playlist -->
     <string name="liked_songs">ഇഷ്ടപ്പെട്ട പാട്ടുകൾ</string>
     <string name="downloaded_songs">ഡൗൺലോഡ് ചെയ്‌ത പാട്ടുകൾ</string>
+    <!-- Button -->
     <string name="retry">വീണ്ടും ശ്രമിക്കുക</string>
     <string name="shuffle">ഷഫിൾ</string>
     <string name="reset">റീസെറ്റ്</string>
+    <!-- Menu -->
     <string name="details">വിശദാംശങ്ങൾ</string>
     <string name="edit">എഡിറ്റ് ചെയ്യുക</string>
     <string name="start_radio">റേഡിയോ ആരംഭിക്കുക</string>
@@ -50,9 +64,11 @@
     <string name="delete">ഡിലീറ്റ്</string>
     <string name="remove_from_queue">ക്യൂവിൽ നിന്ന് നീക്കം ചെയ്യുക</string>
     <string name="search_online">ഓൺലൈനിൽ തിരയുക</string>
+    <!-- Sort menu -->
     <string name="sort_by_create_date">ചേർത്ത തീയതി</string>
     <string name="sort_by_name">പേര്</string>
     <string name="sort_by_year">വർഷം</string>
+    <!-- Dialog -->
     <string name="media_id">മീഡിയ ഐഡി</string>
     <string name="mime_type">MIME തരം</string>
     <string name="codecs">കോഡക്സ്</string>
@@ -74,6 +90,7 @@
     <string name="error_playlist_name_empty">പ്ലേലിസ്റ്റിന്റെ പേര് ശൂന്യമാക്കാൻ കഴിയില്ല.</string>
     <string name="duplicates">പകര്‍പ്പുകള്‍</string>
     <string name="add_anyway">എന്തായാലും ചേര്‍ക്കുക</string>
+    <!-- Noun -->
     <plurals name="n_artist">
         <item quantity="one">%1$d ആർട്ടിസ്റ്റ്</item>
         <item quantity="other">%1$d ആർട്ടിസ്റ്റുകൾ</item>
@@ -94,21 +111,26 @@
         <item quantity="one">%1$d വർഷം</item>
         <item quantity="other">%1$d വർഷങ്ങൾ</item>
     </plurals>
+    <!-- Snackbar -->
     <string name="undo">പഴയപടിയാക്കുക</string>
+    <!-- Player -->
     <string name="lyrics_not_found">വരികൾ കണ്ടുപിടിക്കാനായില്ല</string>
     <string name="sleep_timer">ഉറക്കസമയം</string>
     <string name="error_unknown">അറിയാത്ത പിശക്</string>
+    <!-- Player action -->
     <string name="action_like">ലൈക്ക്</string>
     <string name="repeat_mode_off">റിപീറ്റ് മോഡ് ഓഫ്</string>
     <string name="repeat_mode_one">ഈ പാട്ട് റിപീറ്റ് ചെയ്യുക</string>
     <string name="repeat_mode_all">ക്യൂ റിപീറ്റ് ചെയ്യുക</string>
+    <!-- Queue Title -->
+    <!-- Notification name -->
+    <!-- Settings -->
     <string name="settings">ക്രമീകരണങ്ങൾ</string>
     <string name="pure_black">ശുദ്ധ കറുപ്പ്</string>
     <string name="squiggly">വളഞ്ഞുപുളഞ്ഞ</string>
     <string name="action_logout">Logout</string>
     <string name="action_login">ലോഗ് ഇൻ</string>
     <string name="audio_quality">ഓഡിയോ നിലവാരം</string>
-    <string name="audio_quality_auto">Auto</string>
     <string name="audio_quality_high">കൂടി</string>
     <string name="audio_quality_low">കുറഞ്ഞ്</string>
     <string name="queue">ക്യൂ</string>
@@ -129,64 +151,9 @@
     <string name="clear_image_cache">ചിത്രത്തിന്റെ കാച്ഛ് കളയുക</string>
     <string name="max_song_cache_size">പരമാവധി പാട്ടിന്റെ കാച്ഛ് വലുപ്പം</string>
     <string name="clear_song_cache">പാട്ടിന്റെ കാച്ഛ് കളയുക</string>
+    <string name="song_cache_location_custom">ഇഷ്ടാനുസൃത ഫോൾഡർ</string>
+    <string name="song_cache_location_custom_desc">Storage Access Framework വഴി തിരഞ്ഞെടുത്ത ഇഷ്ടാനുസൃത ഫോൾഡർ</string>
     <string name="size_used">%1$s ഉപയോഗിച്ചു</string>
-    <string name="pause_listen_history">കേട്ടതിന്റെ ചരിത്രം നിർത്തുക</string>
-    <string name="search_history">തിരയൽ ചരിത്രം</string>
-    <string name="pause_search_history">തിരയൽ ചരിത്രം താൽക്കാലികമായി നിർത്തുക</string>
-    <string name="clear_search_history">തിരയൽ ചരിത്രം മായ്‌ക്കുക</string>
-    <string name="hide_explicit">അശ്ലീല ഉള്ളടക്കം മറയ്ക്കുക</string>
-    <string name="action_backup">ബാക്കപ്പ്</string>
-    <string name="action_restore">വീണ്ടെടുക്കൽ</string>
-    <string name="backup_create_success">ബാക്കപ്പ് സൃഷ്‌ടിച്ചു</string>
-    <string name="backup_create_failed">ബാക്കപ്പ് സൃഷ്ടിക്കാൻ കഴിഞ്ഞില്ല</string>
-    <string name="restore_failed">ബാക്കപ്പ് പുനഃസ്ഥാപിക്കാൻ കഴിഞ്ഞില്ല</string>
-    <string name="dismiss">അടയ്ക്കുക</string>
-    <string name="preview">പ്രിവ്യൂ</string>
-    <string name="about">കുറിച്ച്</string>
-    <string name="settings_content_title">കന്റെന്റ്</string>
-    <string name="appearance_title">രൂപഭംഗി</string>
-    <string name="appearance_theme">തീം</string>
-    <string name="app_font_system">സിസ്റ്റം സ്ഥിരസ്ഥിതി</string>
-    <string name="appearance_player">മ്യൂസിക് പ്ലെയർ</string>
-    <string name="appearance_misc">പലവക</string>
-    <string name="appearance_default_open_tab">സ്ഥിര ഓപ്പൺ ടാബ്</string>
-    <string name="player_settings_title">പ്ലെയറും ഓഡിയോയും</string>
-    <string name="lyrics_text_position_left">ഇടത്</string>
-    <string name="lyrics_text_position_center">നടുക്ക്</string>
-    <string name="lyrics_text_position_right">വലത്</string>
-    <string name="privacy_settings_title">സ്വകാര്യത</string>
-    <string name="sentry_reporting">ക്രാഷ്, പ്രകടന റിപ്പോർട്ടുകൾ</string>
-    <string name="sentry_reporting_desc">ക്രാഷുകൾ, പിശകുകൾ, പ്രകടന ഡാറ്റ, ട്രാക്ക് വിവരങ്ങൾ പോലുള്ള പ്ലേബാക്ക് വിശദാംശങ്ങൾ എന്നിവ Sentry-ലേക്ക് അയയ്ക്കുന്നു. ക്രെഡൻഷ്യലുകൾ നീക്കം ചെയ്യുന്നു.</string>
-    <string name="backup_restore_title">ബാക്കപ്പും വീണ്ടെടുക്കലും</string>
-    <string name="import_playlist">പ്ലേലിസ്റ്റ് ഇറക്കുമതി ചെയ്യുക</string>
-    <string name="playlist_name">പ്ലേലിസ്റ്റ് പേര്</string>
-    <string name="equalizer">ഇക്വലൈസർ</string>
-    <string name="lyrics_timing_unsynced">സമന്വയിപ്പിക്കാത്ത വരികൾ</string>
-    <string name="lyrics_timing_line_synced">വരി അടിസ്ഥാനത്തിൽ സമന്വയിപ്പിച്ച വരികൾ</string>
-    <string name="lyrics_timing_word_synced">വാക്ക് അടിസ്ഥാനത്തിൽ സമന്വയിപ്പിച്ച വരികൾ</string>
-    <string name="artist">ആർട്ടിസ്റ്റ്</string>
-    <string name="liked">ഇഷ്ടപ്പെട്ടത്</string>
-    <string name="widget_music_player">മ്യൂസിക് പ്ലെയർ</string>
-    <string name="ai_deepl_formality_default">സ്ഥിരസ്ഥിതി</string>
-    <string name="downloading">ഡൌൺലോഡ് ആകുന്നു</string>
-    <string name="remove_from_playlist">പ്ലേലിസ്റ്റിൽ നിന്ന് നീക്കം ചെയ്യുക</string>
-    <string name="radio">റേഡിയോ</string>
-    <string name="imported_playlist">കൊണ്ടുവന്ന പ്ലേലിസ്റ്റ്</string>
-    <string name="bitrate_value">%1$d കിലോബിറ്റ്/സെക്കൻഡ്</string>
-    <string name="sample_rate_value">%1$d ഹെർട്സ്</string>
-    <string name="import_error_unsupported_playlist_entries">Android-ന് ആക്‌സസ് ചെയ്യാനാകാത്ത ലോക്കൽ ഫയലുകളോ നേരിട്ടുള്ള ലിങ്കുകളോ ഈ പ്ലേലിസ്റ്റിലുണ്ട്. YouTube ലിങ്കുകളുള്ള പ്ലേലിസ്റ്റ് ഇറക്കുമതി ചെയ്യുക, അല്ലെങ്കിൽ ഡെസ്‌ക്‌ടോപ്പിൽ ലോക്കൽ ഫയലുകൾ തിരഞ്ഞെടുക്കുക.</string>
-    <string name="import_error_local_files_require_local_playlist">ലോക്കൽ ഓഡിയോ ഫയലുകൾ ഒരു ലോക്കൽ പ്ലേലിസ്റ്റിലേക്ക് മാത്രമേ ഇറക്കുമതി ചെയ്യാനാകൂ.</string>
-    <string name="import_error_file_read_failed">പ്ലേലിസ്റ്റ് ഫയൽ വായിക്കാനായില്ല. അത് വീണ്ടും തിരഞ്ഞെടുത്ത് ഫയൽ ആക്‌സസ് അനുവദിക്കുക.</string>
-    <string name="startup_error_title">Metrolist ആരംഭിക്കുന്നതിൽ പിശക്</string>
-    <string name="lyrics_show_translations">വിവർത്തനങ്ങൾ കാണിക്കുക</string>
-    <string name="artist_latest_release">ഏറ്റവും പുതിയ റിലീസ്</string>
-    <string name="top_tracks">മികച്ച ഗാനങ്ങൾ</string>
-    <string name="subscribers">വരിക്കാർ</string>
-    <plurals name="song_count">
-        <item quantity="one">%1$d ഗാനം</item>
-        <item quantity="other">%1$d ഗാനങ്ങൾ</item>
-    </plurals>
-    <string name="enable_animated_covers_desc">ലഭ്യമാകുമ്പോൾ Spotify, Apple Music എന്നിവയിലെ ആനിമേറ്റഡ് കവറുകൾ കാണിക്കുക. കൂടുതൽ സ്റ്റോറേജും മൊബൈൽ ഡാറ്റയും ഉപയോഗിക്കുന്നു.</string>
     <string name="animated_cover_resolution">ആനിമേറ്റഡ് കവർ നിലവാരം</string>
     <string name="animated_cover_resolution_desc">സിംഗിൾ റെസല്യൂഷൻ ക്ലിപ്പുകൾ അവയുടെ യഥാർത്ഥ മിഴിവ് ഉപയോഗിക്കുന്നു</string>
     <string name="animated_cover_resolution_low">കുറവ് (360p)</string>
@@ -203,13 +170,203 @@
     <string name="youtube_canvas_quality_desc">ക്യാൻവാസ് പശ്ചാത്തലമായി കാണിക്കുന്ന YouTube സംഗീത വീഡിയോകളുടെ മിഴിവ്</string>
     <string name="youtube_video_canvas">YouTube വീഡിയോ ക്യാൻവാസ്</string>
     <string name="play_music_videos">സംഗീത വീഡിയോകൾ പ്ലേ ചെയ്യുക</string>
-    <string name="video">വീഡിയോ</string>
     <string name="enable_animated_covers">ആനിമേറ്റഡ് കവറുകൾ പ്രവർത്തനക്ഷമമാക്കുക</string>
+    <string name="enable_animated_covers_desc">ലഭ്യമാകുമ്പോൾ Spotify, Apple Music എന്നിവയിലെ ആനിമേറ്റഡ് കവറുകൾ കാണിക്കുക. കൂടുതൽ സ്റ്റോറേജും മൊബൈൽ ഡാറ്റയും ഉപയോഗിക്കുന്നു.</string>
+    <string name="pause_listen_history">കേട്ടതിന്റെ ചരിത്രം നിർത്തുക</string>
+    <string name="search_history">തിരയൽ ചരിത്രം</string>
+    <string name="pause_search_history">തിരയൽ ചരിത്രം താൽക്കാലികമായി നിർത്തുക</string>
+    <string name="clear_search_history">തിരയൽ ചരിത്രം മായ്‌ക്കുക</string>
+    <string name="hide_from_library_local">ഈ ഉപകരണത്തിൽ മറയ്ക്കുക</string>
+    <string name="hide_explicit">അശ്ലീല ഉള്ളടക്കം മറയ്ക്കുക</string>
+    <string name="action_backup">ബാക്കപ്പ്</string>
+    <string name="action_restore">വീണ്ടെടുക്കൽ</string>
+    <string name="backup_create_success">ബാക്കപ്പ് സൃഷ്‌ടിച്ചു</string>
+    <string name="backup_create_failed">ബാക്കപ്പ് സൃഷ്ടിക്കാൻ കഴിഞ്ഞില്ല</string>
+    <string name="restore_failed">ബാക്കപ്പ് പുനഃസ്ഥാപിക്കാൻ കഴിഞ്ഞില്ല</string>
+    <string name="dismiss">അടയ്ക്കുക</string>
+    <string name="preview">പ്രിവ്യൂ</string>
+    <string name="about">കുറിച്ച്</string>
+    <!-- Discord Settings -->
+    <!-- Integrations Screen -->
+    <!-- Settings Screen -->
+    <string name="settings_content_title">കന്റെന്റ്</string>
+    <!-- Appearance Settings -->
+    <string name="appearance_title">രൂപഭംഗി</string>
+    <string name="appearance_theme">തീം</string>
+    <string name="app_font_system">സിസ്റ്റം സ്ഥിരസ്ഥിതി</string>
+    <string name="appearance_player">മ്യൂസിക് പ്ലെയർ</string>
+    <string name="appearance_misc">പലവക</string>
+    <string name="appearance_default_open_tab">സ്ഥിര ഓപ്പൺ ടാബ്</string>
+    <!-- Player Settings -->
+    <string name="player_settings_title">പ്ലെയറും ഓഡിയോയും</string>
+    <!-- Lyrics Settings -->
+    <string name="lyrics_text_position_left">ഇടത്</string>
+    <string name="lyrics_text_position_center">നടുക്ക്</string>
+    <string name="lyrics_text_position_right">വലത്</string>
+    <!-- Privacy Settings -->
+    <string name="privacy_settings_title">സ്വകാര്യത</string>
+    <string name="sentry_reporting">ക്രാഷ്, പ്രകടന റിപ്പോർട്ടുകൾ</string>
+    <string name="sentry_reporting_desc">ക്രാഷുകൾ, പിശകുകൾ, പ്രകടന ഡാറ്റ, ട്രാക്ക് വിവരങ്ങൾ പോലുള്ള പ്ലേബാക്ക് വിശദാംശങ്ങൾ എന്നിവ Sentry-ലേക്ക് അയയ്ക്കുന്നു. ക്രെഡൻഷ്യലുകൾ നീക്കം ചെയ്യുന്നു.</string>
+    <!-- Settings: Android Auto -->
+    <!-- Settings: Backup & Restore -->
+    <string name="backup_restore_title">ബാക്കപ്പും വീണ്ടെടുക്കലും</string>
+    <string name="import_playlist">പ്ലേലിസ്റ്റ് ഇറക്കുമതി ചെയ്യുക</string>
+    <string name="playlist_name">പ്ലേലിസ്റ്റ് പേര്</string>
+    <!-- Settings: Content Filters -->
+    <!-- Settings: Listen Together -->
+    <!-- Verb for the tab that starts a room. listen_together_host names the host role. -->
+    <!-- Settings: Player Style -->
+    <string name="equalizer">ഇക്വലൈസർ</string>
+    <string name="lyrics_timing_unsynced">സമന്വയിപ്പിക്കാത്ത വരികൾ</string>
+    <string name="lyrics_timing_line_synced">വരി അടിസ്ഥാനത്തിൽ സമന്വയിപ്പിച്ച വരികൾ</string>
+    <string name="lyrics_timing_word_synced">വാക്ക് അടിസ്ഥാനത്തിൽ സമന്വയിപ്പിച്ച വരികൾ</string>
+    <!-- Settings: Updates -->
+    <!-- Release date and platform-localized relative age; no translatable text. -->
+    <!-- Device Connect (LAN P2P, Spotify Connect-like) -->
+    <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
+    <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
+    <!-- Crash report -->
+    <!-- Side Menu -->
+    <!-- Android UI strings -->
+    <string name="add_to_favorites">പ്രിയപ്പെട്ടവയിലേക്ക് ചേർക്കുക</string>
+    <string name="openrouter_auth_instruction">നിങ്ങളുടെ ബ്രൗസറിൽ OpenRouter കാണിക്കുന്ന അംഗീകാര കോഡ് ഒട്ടിക്കുക.</string>
+    <string name="openrouter_auth_code">അംഗീകാര കോഡ്</string>
+    <string name="ai_translation_enable">വരികൾ വിവർത്തനം ചെയ്യുക</string>
+    <string name="ai_translation_enable_description">യഥാർഥ വരികൾക്ക് താഴെ നിങ്ങളുടെ ഭാഷയിൽ വരികൾ കാണിക്കുക</string>
+    <string name="artist">ആർട്ടിസ്റ്റ്</string>
+    <string name="artist_latest_release">ഏറ്റവും പുതിയ റിലീസ്</string>
+    <string name="error_occurred">ഒരു പിശക് സംഭവിച്ചു</string>
+    <string name="lyrics_romanization_enable">വരികൾ ലാറ്റിൻ അക്ഷരങ്ങളിൽ</string>
+    <string name="lyrics_romanization_enable_description">ജാപ്പനീസ്, കൊറിയൻ, റഷ്യൻ തുടങ്ങിയ ഭാഷകളിലെ വരികൾ എങ്ങനെ ഉച്ചരിക്കണമെന്ന് ലാറ്റിൻ അക്ഷരങ്ങളിൽ കാണിക്കുക</string>
+    <string name="remove_from_favorites">പ്രിയപ്പെട്ടവയിൽ നിന്ന് നീക്കം ചെയ്യുക</string>
+    <string name="start_typing_to_search_music">YouTube Music-ൽ തിരയാൻ ടൈപ്പ് ചെയ്യാൻ തുടങ്ങുക</string>
+    <string name="subscribers">വരിക്കാർ</string>
+    <string name="video">വീഡിയോ</string>
+    <!-- Shared Compose UI -->
+    <string name="top_period_all_time">എല്ലാ കാലത്തെയും</string>
+    <string name="top_period_past_24_hours">കഴിഞ്ഞ 24 മണിക്കൂർ</string>
+    <string name="top_period_past_week">കഴിഞ്ഞ ആഴ്‌ച</string>
+    <string name="top_period_past_month">കഴിഞ്ഞ മാസം</string>
+    <string name="top_period_past_year">കഴിഞ്ഞ വർഷം</string>
+    <plurals name="song_count">
+        <item quantity="one">%1$d ഗാനം</item>
+        <item quantity="other">%1$d ഗാനങ്ങൾ</item>
+    </plurals>
+    <string name="liked">ഇഷ്ടപ്പെട്ടത്</string>
+    <!-- Artist about section -->
+    <!-- Menu descriptions -->
+    <string name="subscribe">സബ്‌സ്‌ക്രൈബ് ചെയ്യുക</string>
+    <!-- Sleep timer -->
+    <!-- Player Settings -->
+    <!-- Romanization Settings -->
+    <string name="lyrics_show_translations">വിവർത്തനങ്ങൾ കാണിക്കുക</string>
+    <!-- Lyrics Offset Settings -->
+    <!-- Settings home items -->
+    <!-- Updater -->
+    <!-- Casting -->
+    <string name="cast">ടിവിയിലും സ്പീക്കറുകളിലും കേൾക്കുക</string>
+    <!-- Lyrics Animation Styles -->
+    <!-- Widget strings -->
+    <string name="widget_music_player">മ്യൂസിക് പ്ലെയർ</string>
+    <!-- Listen Together -->
+    <!-- AI Lyrics Translation -->
+    <string name="ai_deepl_formality_default">സ്ഥിരസ്ഥിതി</string>
+    <!-- Crash Handler -->
+    <!-- Music Recognition -->
+    <!-- Discord Integration Redesign -->
+    <!-- Restore confirmation dialog -->
+    <!-- Upload songs -->
+    <!-- Temporary onboarding design lab -->
+    <string name="onboarding_welcome_description">ആദ്യമായി കേൾക്കുന്നതിന് മുമ്പ് സ്വകാര്യതയും സിസ്റ്റം അനുമതികളും സജ്ജമാക്കുക.</string>
+    <string name="onboarding_welcome_privacy_description">ആദ്യമായി കേൾക്കുന്നതിനുമുമ്പ് സ്വകാര്യതാ മുൻഗണനകൾ ക്രമീകരിക്കുക.</string>
+    <string name="onboarding_migration_title">നിങ്ങളുടെ v13 ലൈബ്രറി ഇവിടെയുണ്ട്</string>
+    <string name="onboarding_migration_description">ഒരു സ്വതന്ത്ര Metrolist ഡാറ്റാബേസ് കണ്ടെത്തി. പ്ലേലിസ്റ്റുകൾ, ചരിത്രം, ഇഷ്ടപ്പെട്ടവ, ലൈബ്രറി ഡാറ്റ എന്നിവ അതേ സ്ഥാനത്ത് മാറ്റുക. മാറ്റം പരാജയപ്പെട്ടാൽ യഥാർത്ഥ ഡാറ്റാബേസ് വീണ്ടെടുക്കാം.</string>
+    <string name="onboarding_migration_complete_title">നിങ്ങളുടെ അക്കൗണ്ട് മാറ്റിയിരിക്കുന്നു</string>
+    <string name="onboarding_migration_complete_description">നിങ്ങളുടെ അക്കൗണ്ട്, പ്ലേലിസ്റ്റുകൾ, ചരിത്രം, ഇഷ്ടപ്പെട്ടവ, ലൈബ്രറി ഡാറ്റ എന്നിവ Metrolist-ന്റെ ഈ പതിപ്പിൽ തയ്യാറാണ്.</string>
+    <string name="onboarding_crash_reports_title">Metrolist മെച്ചപ്പെടുത്താൻ സഹായിക്കുക</string>
+    <string name="onboarding_crash_reports_description">പ്രശ്നങ്ങൾ കണ്ടെത്താനും പരിഹരിക്കാനും ഞങ്ങളെ സഹായിക്കാൻ Sentry വഴി പരിശോധനാ വിവരങ്ങൾ ഇഷ്ടാനുസരണം പങ്കിടുക. ക്രമീകരണങ്ങളിൽ ഇത് എപ്പോൾ വേണമെങ്കിലും മാറ്റാം.</string>
+    <string name="onboarding_notifications_title">അറിയിപ്പുകൾ അനുവദിക്കുക</string>
+    <string name="onboarding_notifications_description">പ്ലേബാക്കിനും ഡൗൺലോഡുകൾക്കുമുള്ള അറിയിപ്പുകൾ പ്രവർത്തനക്ഷമമാക്കുക.</string>
+    <string name="onboarding_begin_setup">സജ്ജീകരണം ആരംഭിക്കുക</string>
+    <string name="onboarding_migrate_library">എന്റെ ലൈബ്രറി മാറ്റുക</string>
+    <string name="onboarding_sentry_opt_in">Sentry റിപ്പോർട്ടിംഗ് നിർബന്ധമല്ല; അതെ തിരഞ്ഞെടുക്കുമ്പോൾ മാത്രമേ പ്രവർത്തനക്ഷമമാകൂ.</string>
+    <string name="onboarding_sentry_diagnostics">ക്രാഷുകൾ, ആപ്പിലെ പിശകുകൾ, പ്ലേബാക്ക് തകരാറുകൾ എന്നിവയുടെ കാരണം കണ്ടെത്താൻ റിപ്പോർട്ടുകൾ സഹായിക്കുന്നു.</string>
+    <string name="onboarding_sentry_private">ലോഗിൻ വിവരങ്ങൾ, ടോക്കണുകൾ, കുക്കികൾ, ഒപ്പിട്ട URL-കൾ എന്നിവ റിപ്പോർട്ടുകളിൽ ഉൾപ്പെടില്ല.</string>
+    <string name="onboarding_privacy_policy">ഞങ്ങളുടെ സ്വകാര്യതാ നയം വായിക്കുക</string>
+    <string name="onboarding_notification_downloads">ഡൗൺലോഡ് പുരോഗതി</string>
+    <string name="onboarding_notification_playback">വിശ്വസനീയമായ പശ്ചാത്തല പ്ലേബാക്ക്</string>
+    <string name="onboarding_step_of">ഘട്ടം %1$d, ആകെ %2$d</string>
+    <string name="onboarding_finish_title">എല്ലാം തയ്യാറായി</string>
+    <string name="onboarding_finish_description">സജ്ജീകരണം പൂർത്തിയായി. കേൾക്കാൻ തുടങ്ങുക, അല്ലെങ്കിൽ ആദ്യം നിങ്ങളുടെ അക്കൗണ്ടും ഡാറ്റയും കൊണ്ടുവരിക.</string>
+    <string name="onboarding_restore_backup">ബാക്കപ്പിൽ നിന്ന് പുനഃസ്ഥാപിക്കുക</string>
+    <string name="onboarding_settings_hint">Metrolist ഇഷ്ടാനുസൃതമാക്കാൻ മുകളിൽ വലതുവശത്തെ മെനുവിൽ നിന്ന് ക്രമീകരണങ്ങൾ തുറക്കുക.</string>
+    <string name="onboarding_no_saved_accounts">ലിങ്ക് ചെയ്ത അക്കൗണ്ടുകളൊന്നും കണ്ടെത്തിയില്ല.</string>
+    <string name="onboarding_account_picture">%1$s-ന്റെ പ്രൊഫൈൽ ചിത്രം</string>
+    <!-- Discord Rich Presence (Gateway) -->
+    <!-- Last.fm Activity -->
+    <string name="filter_episodes">എപ്പിസോഡുകൾ</string>
+    <!-- Shared desktop strings -->
+    <string name="app_language">ആപ്പിന്റെ ഭാഷ</string>
+    <!-- Shared settings UI -->
+    <!-- macOS Application Menu Bar strings -->
+    <string name="menu_controls">നിയന്ത്രണങ്ങൾ</string>
+    <!-- Desktop: player / sleep timer -->
+    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: Listen Together settings -->
+    <!-- Desktop: storage settings -->
+    <!-- Desktop: application logs -->
+    <!-- Desktop: backup & restore -->
+    <!-- Desktop: history -->
+    <!-- Desktop: library -->
+    <!-- Desktop: Listen Together -->
+    <!-- Desktop: onboarding -->
+    <string name="onboarding_backup_picker_title">Metrolist ബാക്കപ്പ് പുനഃസ്ഥാപിക്കുക</string>
+    <string name="onboarding_backup_picker_error">ബാക്കപ്പ് തിരഞ്ഞെടുക്കാനുള്ള വിൻഡോ തുറക്കാനായില്ല: %1$s</string>
+    <string name="onboarding_backup_restore_failed">പുനഃസ്ഥാപിക്കൽ പരാജയപ്പെട്ടു: %1$s</string>
+    <!-- Desktop: misc -->
+    <!-- Desktop: ui/components internationalization -->
+    <!-- Product name used for the compact desktop navigation destination. -->
+    <string name="downloading">ഡൌൺലോഡ് ആകുന്നു</string>
+    <!-- Desktop: keyboard shortcuts sheet -->
+    <!-- Desktop player & lyrics menu -->
+    <string name="remove_from_playlist">പ്ലേലിസ്റ്റിൽ നിന്ന് നീക്കം ചെയ്യുക</string>
+    <string name="unsubscribe">സബ്‌സ്‌ക്രിപ്‌ഷൻ റദ്ദാക്കുക</string>
+    <!-- Desktop media details dialog -->
+    <!-- Desktop queue / context menu descriptions -->
+    <!-- Desktop: misc additions for i18n -->
+    <!-- Desktop: Listen Together settings -->
+    <!-- Desktop: integrations overlay -->
+    <!-- Desktop: history screen -->
+    <!-- Desktop: artist screen -->
+    <string name="top_tracks">മികച്ച ഗാനങ്ങൾ</string>
+    <string name="radio">റേഡിയോ</string>
+    <!-- Desktop: library screen -->
+    <!-- Desktop: local playlist screens -->
+    <!-- Desktop: podcast screen -->
+    <!-- Desktop: overlay scaffold -->
+    <!-- Desktop: tray menu / system (limited: requires @Composable) -->
+    <!-- Desktop: Discord login -->
+    <!-- Desktop: YouTube login -->
+    <!-- Desktop: Listen Together -->
+    <!-- Desktop: Storage settings -->
+    <!-- Shared UI components -->
+    <!-- Playback errors -->
+    <!-- Desktop state / cache / update / sidebar / logs -->
+    <string name="imported_playlist">കൊണ്ടുവന്ന പ്ലേലിസ്റ്റ്</string>
+    <!-- Playlist Imports -->
+    <string name="import_notification_progress_channel_name">പ്ലേലിസ്റ്റ് ഇറക്കുമതിയുടെ പുരോഗതി</string>
+    <string name="startup_error_title">Metrolist ആരംഭിക്കുന്നതിൽ പിശക്</string>
+    <!-- Player control button labels -->
+    <!-- Video stats for nerds labels -->
+    <!-- Album / item type fallbacks -->
+    <string name="bitrate_value">%1$d കിലോബിറ്റ്/സെക്കൻഡ്</string>
+    <string name="sample_rate_value">%1$d ഹെർട്സ്</string>
+    <string name="import_error_unsupported_playlist_entries">Android-ന് ആക്‌സസ് ചെയ്യാനാകാത്ത ലോക്കൽ ഫയലുകളോ നേരിട്ടുള്ള ലിങ്കുകളോ ഈ പ്ലേലിസ്റ്റിലുണ്ട്. YouTube ലിങ്കുകളുള്ള പ്ലേലിസ്റ്റ് ഇറക്കുമതി ചെയ്യുക, അല്ലെങ്കിൽ ഡെസ്‌ക്‌ടോപ്പിൽ ലോക്കൽ ഫയലുകൾ തിരഞ്ഞെടുക്കുക.</string>
+    <string name="import_error_local_files_require_local_playlist">ലോക്കൽ ഓഡിയോ ഫയലുകൾ ഒരു ലോക്കൽ പ്ലേലിസ്റ്റിലേക്ക് മാത്രമേ ഇറക്കുമതി ചെയ്യാനാകൂ.</string>
+    <string name="import_error_file_read_failed">പ്ലേലിസ്റ്റ് ഫയൽ വായിക്കാനായില്ല. അത് വീണ്ടും തിരഞ്ഞെടുത്ത് ഫയൽ ആക്‌സസ് അനുവദിക്കുക.</string>
     <string name="canvas_content_order">ക്യാൻവാസ് ഉള്ളടക്ക ക്രമം</string>
     <string name="canvas_content_order_desc">ഏത് ആനിമേറ്റഡ് ആർട്ട് വർക്ക് ഉറവിടം ആദ്യം ഉപയോഗിക്കണമെന്ന് തിരഞ്ഞെടുക്കുക</string>
     <string name="canvas_source_youtube_music_video">YouTube സംഗീത വീഡിയോ</string>
-    <string name="openrouter_auth_instruction">നിങ്ങളുടെ ബ്രൗസറിൽ OpenRouter കാണിക്കുന്ന അംഗീകാര കോഡ് ഒട്ടിക്കുക.</string>
-    <string name="openrouter_auth_code">അംഗീകാര കോഡ്</string>
     <string name="tempo_and_pitch">ടെമ്പോയും പിച്ചും</string>
     <string name="playback_pitch">ശ്രുതി (അർദ്ധസ്വരങ്ങൾ)</string>
     <string name="connected_devices">കണക്റ്റ് ചെയ്ത ഉപകരണങ്ങൾ</string>
@@ -221,44 +378,27 @@
     <string name="show_player_video_button">ഓഡിയോ/വീഡിയോ തിരഞ്ഞെടുപ്പ് കാണിക്കുക</string>
     <string name="onboarding_language_lyrics_description">ആപ്പിന്റെ ഭാഷയും വരികൾ കാണിക്കേണ്ട രീതിയും തിരഞ്ഞെടുക്കുക.</string>
     <string name="onboarding_playback_description">ടിവികളിലും സ്പീക്കറുകളിലും സംഗീതം പ്ലേ ചെയ്യണോ എന്ന് തിരഞ്ഞെടുക്കുക.</string>
-    <string name="ai_translation_enable">വരികൾ വിവർത്തനം ചെയ്യുക</string>
-    <string name="ai_translation_enable_description">യഥാർഥ വരികൾക്ക് താഴെ നിങ്ങളുടെ ഭാഷയിൽ വരികൾ കാണിക്കുക</string>
-    <string name="lyrics_romanization_enable">വരികൾ ലാറ്റിൻ അക്ഷരങ്ങളിൽ</string>
-    <string name="lyrics_romanization_enable_description">ജാപ്പനീസ്, കൊറിയൻ, റഷ്യൻ തുടങ്ങിയ ഭാഷകളിലെ വരികൾ എങ്ങനെ ഉച്ചരിക്കണമെന്ന് ലാറ്റിൻ അക്ഷരങ്ങളിൽ കാണിക്കുക</string>
-    <string name="cast">ടിവിയിലും സ്പീക്കറുകളിലും കേൾക്കുക</string>
     <string name="play_music_videos_description">വീഡിയോ ഉള്ള പാട്ടുകളുടെ വീഡിയോ കാണിക്കുക (കൂടുതൽ ഡാറ്റ ഉപയോഗിക്കും)</string>
     <string name="cast_description">ഒരേ വൈഫൈയിൽ ബന്ധിപ്പിച്ച ടിവി, Chromecast അല്ലെങ്കിൽ Sonos സ്പീക്കറുകളിൽ പാട്ടുകൾ കേൾക്കുക</string>
-    <string name="app_language">ആപ്പിന്റെ ഭാഷ</string>
     <!-- Statistics chart units and legend. -->
     <string name="statistics_chart_listens">കേട്ട തവണകൾ</string>
     <string name="statistics_chart_less">കുറവ്</string>
     <string name="statistics_chart_more">കൂടുതൽ</string>
     <string name="statistics_chart_hour">മണിക്കൂർ</string>
-    <string name="hide_from_library_local">ഈ ഉപകരണത്തിൽ മറയ്ക്കുക</string>
     <string name="collection_sort_most_played">ഏറ്റവും കൂടുതൽ പ്ലേ ചെയ്തത്</string>
-    <string name="artist_play_all">എല്ലാം പ്ലേ ചെയ്യുക</string>
-    <string name="subscribed_to_artist">%1$s സബ്‌സ്‌ക്രൈബ് ചെയ്തു</string>
-    <string name="subscribe">സബ്‌സ്‌ക്രൈബ് ചെയ്യുക</string>
-    <string name="unsubscribe">സബ്‌സ്‌ക്രിപ്‌ഷൻ റദ്ദാക്കുക</string>
-    <string name="menu_controls">നിയന്ത്രണങ്ങൾ</string>
-    <string name="add_to_favorites">പ്രിയപ്പെട്ടവയിലേക്ക് ചേർക്കുക</string>
-    <string name="remove_from_favorites">പ്രിയപ്പെട്ടവയിൽ നിന്ന് നീക്കം ചെയ്യുക</string>
-    <string name="error_occurred">ഒരു പിശക് സംഭവിച്ചു</string>
-    <string name="mini_player_subscribe_artist">കലാകാരനെ സബ്‌സ്‌ക്രൈബ് ചെയ്യുക</string>
-    <string name="mini_player_unsubscribe_artist">കലാകാരന്റെ സബ്‌സ്‌ക്രിപ്‌ഷൻ റദ്ദാക്കുക</string>
     <string name="small">ചെറുത്</string>
     <string name="big">വലുത്</string>
+    <string name="artist_play_all">എല്ലാം പ്ലേ ചെയ്യുക</string>
+    <!-- Music Recognition screen -->
+    <!-- About screen -->
+    <string name="mini_player_subscribe_artist">കലാകാരനെ സബ്‌സ്‌ക്രൈബ് ചെയ്യുക</string>
+    <string name="mini_player_unsubscribe_artist">കലാകാരന്റെ സബ്‌സ്‌ക്രിപ്‌ഷൻ റദ്ദാക്കുക</string>
+    <string name="subscribed_to_artist">%1$s സബ്‌സ്‌ക്രൈബ് ചെയ്തു</string>
     <string name="animated_artwork_cache">ആനിമേറ്റഡ് ചിത്രങ്ങളുടെ കാഷെ</string>
     <string name="max_animated_artwork_cache_size">ആനിമേറ്റഡ് ചിത്രങ്ങളുടെ കാഷെയുടെ പരമാവധി വലുപ്പം</string>
     <string name="clear_animated_artwork_cache">ആനിമേറ്റഡ് ചിത്രങ്ങളുടെ കാഷെ മായ്ക്കുക</string>
     <string name="clear_animated_artwork_cache_dialog">കാഷെയിലെ എല്ലാ ആനിമേറ്റഡ് കവറുകളും Canvas വീഡിയോകളും നീക്കം ചെയ്യണോ? ഇന്റർനെറ്റിൽ ബന്ധിപ്പിക്കുമ്പോൾ അവ വീണ്ടും ലോഡ് ചെയ്യേണ്ടിവരും.</string>
     <string name="file_size_unit_byte">ബൈറ്റ്</string>
-    <string name="file_size_unit_kilobyte">kB</string>
-    <string name="file_size_unit_megabyte">MB</string>
-    <string name="file_size_unit_gigabyte">GB</string>
-    <string name="file_size_unit_terabyte">TB</string>
-    <string name="partial_song_count">≥ %1$s</string>
-    <string name="http_status_code">HTTP %1$d</string>
     <string name="lyrics_offset_decrease">−%1$d മില്ലിസെക്കൻഡ്</string>
     <string name="lyrics_offset_increase">+%1$d മില്ലിസെക്കൻഡ്</string>
     <string name="milliseconds_unit">മില്ലിസെക്കൻഡ്</string>
@@ -271,11 +411,10 @@
     <string name="upload_already_exists">ഈ ഗാനം ഇതിനകം നിങ്ങളുടെ YouTube Music അപ്‌ലോഡുകളിൽ ഉണ്ട്.</string>
     <string name="delete_upload">അപ്‌ലോഡ് ഇല്ലാതാക്കുക</string>
     <string name="delete_upload_question">ഈ അപ്‌ലോഡ് YouTube Music-ൽ നിന്ന് ഇല്ലാതാക്കണോ?</string>
+    <string name="new_badge">പുതിയത്</string>
     <string name="import_error_playlist_tracks_unavailable">%1$s-ൽ നിന്ന് പ്ലേലിസ്റ്റിലെ പാട്ടുകൾ ലോഡ് ചെയ്യാനായില്ല. പ്ലേലിസ്റ്റ് എക്‌സ്‌പോർട്ട് ചെയ്ത് പാട്ടുകളുടെ പട്ടിക ഒട്ടിക്കുക.</string>
     <string name="import_error_album_tracks_unavailable">%1$s-ൽ നിന്ന് ആൽബത്തിലെ പാട്ടുകൾ ലോഡ് ചെയ്യാനായില്ല. ആൽബം എക്‌സ്‌പോർട്ട് ചെയ്ത് പാട്ടുകളുടെ പട്ടിക ഒട്ടിക്കുക.</string>
-    <string name="verified_artists">സ്ഥിരീകരിച്ച കലാകാരന്മാർ</string>
-    <string name="onboarding_welcome_privacy_description">ആദ്യമായി കേൾക്കുന്നതിനുമുമ്പ് സ്വകാര്യതാ മുൻഗണനകൾ ക്രമീകരിക്കുക.</string>
-    <string name="import_notification_progress_channel_name">പ്ലേലിസ്റ്റ് ഇറക്കുമതിയുടെ പുരോഗതി</string>
+    <string name="metroeq_frequency_value">%1$s ഹെർട്സ്</string>
     <string name="cast_discovery_failed">Cast ഉപകരണങ്ങൾ തിരയാനായില്ല. വീണ്ടും ശ്രമിക്കാൻ ഉപകരണങ്ങൾ തിരഞ്ഞെടുക്കുന്ന വിൻഡോ അടച്ച് വീണ്ടും തുറക്കുക.</string>
     <string name="listen_together_pending_approvals">അംഗീകാരത്തിനായി കാത്തിരിക്കുന്നവ</string>
     <string name="onboarding_library_migrated_title">നിങ്ങളുടെ ലൈബ്രറി പുതിയ പതിപ്പിലേക്ക് മാറ്റി.</string>
@@ -314,13 +453,10 @@
     <string name="webkit_install_command">ഇത് ഉപയോഗിച്ച് ഇൻസ്റ്റാൾ ചെയ്യുക:\n%1$s</string>
     <string name="webkit_appimage_hint">AppImage പതിപ്പുകളും പ്രവേശനത്തിനായി സിസ്റ്റത്തിലെ WebKitGTK ലൈബ്രറികൾ ഉപയോഗിക്കുന്നു.</string>
     <string name="search_history_keyboard_hint">തിരഞ്ഞെടുക്കാൻ ↑/↓, തിരയാൻ Enter, നീക്കാൻ Delete എന്നിവ ഉപയോഗിക്കുക.</string>
-    <string name="video_stats_codec_bitrate_value">%1$s (%2$d kbps)</string>
     <string name="video_stats_resolution_optimal_value">%1$s (ഏറ്റവും അനുയോജ്യം: %2$s)</string>
     <string name="video_stats_fps_value">%1$s / %2$s നാമമാത്രം</string>
     <string name="video_stats_dropped_frames_value">%1$d / %2$d നഷ്ടപ്പെട്ടു (%3$s%)</string>
     <string name="video_stats_av_sync_value">%1$s ms (PTS: %2$s | ഓഡിയോ: %3$s)</string>
-    <string name="video_stats_latency_value">%1$s ms</string>
-    <string name="video_stats_media_stream_value">%1$s / %2$s MB (%3$s%)</string>
     <string name="video_stats_position_volume_value">%1$s | ശബ്ദനില: %2$s</string>
     <string name="download_folder_unavailable">ഈ ഫോൾഡർ ഉപയോഗിക്കാനായില്ല. Metrolist-ന് പ്രവേശിക്കാൻ സിസ്റ്റമോ ഒറ്റപ്പെട്ട പ്രവർത്തനപരിസരമോ അനുവദിക്കുന്ന, എഴുതാൻ കഴിയുന്ന ഫോൾഡർ തിരഞ്ഞെടുക്കുക.</string>
     <string name="window_maximize">വലുതാക്കുക</string>
@@ -376,48 +512,13 @@
     <string name="backup_too_large">ബാക്കപ്പിന്റെ വലുപ്പമോ അതിലെ ഇനങ്ങളുടെ എണ്ണമോ അനുവദനീയമായ പരിധി കവിയുന്നു.</string>
     <string name="backup_invalid_data">ബാക്കപ്പ് വായിക്കാനോ സാധുത പരിശോധിക്കാനോ കഴിഞ്ഞില്ല. അത് കേടായിരിക്കാം അല്ലെങ്കിൽ പിന്തുണയ്ക്കാത്ത ഡാറ്റ അടങ്ങിയിരിക്കാം.</string>
     <string name="search_history_removal_failed">അക്കൗണ്ടിന്റെ തിരയൽ ചരിത്രം മായ്ക്കാനായില്ല. ഇന്റർനെറ്റിൽ കണക്റ്റ് ചെയ്തശേഷം വീണ്ടും ശ്രമിക്കുക.</string>
-    <string name="top_period_all_time">എല്ലാ കാലത്തെയും</string>
-    <string name="top_period_past_24_hours">കഴിഞ്ഞ 24 മണിക്കൂർ</string>
-    <string name="top_period_past_week">കഴിഞ്ഞ ആഴ്‌ച</string>
-    <string name="top_period_past_month">കഴിഞ്ഞ മാസം</string>
-    <string name="top_period_past_year">കഴിഞ്ഞ വർഷം</string>
-    <string name="onboarding_welcome_description">ആദ്യമായി കേൾക്കുന്നതിന് മുമ്പ് സ്വകാര്യതയും സിസ്റ്റം അനുമതികളും സജ്ജമാക്കുക.</string>
-    <string name="onboarding_migration_title">നിങ്ങളുടെ v13 ലൈബ്രറി ഇവിടെയുണ്ട്</string>
-    <string name="onboarding_migration_description">ഒരു സ്വതന്ത്ര Metrolist ഡാറ്റാബേസ് കണ്ടെത്തി. പ്ലേലിസ്റ്റുകൾ, ചരിത്രം, ഇഷ്ടപ്പെട്ടവ, ലൈബ്രറി ഡാറ്റ എന്നിവ അതേ സ്ഥാനത്ത് മാറ്റുക. മാറ്റം പരാജയപ്പെട്ടാൽ യഥാർത്ഥ ഡാറ്റാബേസ് വീണ്ടെടുക്കാം.</string>
-    <string name="onboarding_migration_complete_title">നിങ്ങളുടെ അക്കൗണ്ട് മാറ്റിയിരിക്കുന്നു</string>
-    <string name="onboarding_migration_complete_description">നിങ്ങളുടെ അക്കൗണ്ട്, പ്ലേലിസ്റ്റുകൾ, ചരിത്രം, ഇഷ്ടപ്പെട്ടവ, ലൈബ്രറി ഡാറ്റ എന്നിവ Metrolist-ന്റെ ഈ പതിപ്പിൽ തയ്യാറാണ്.</string>
-    <string name="onboarding_crash_reports_title">Metrolist മെച്ചപ്പെടുത്താൻ സഹായിക്കുക</string>
-    <string name="onboarding_crash_reports_description">പ്രശ്നങ്ങൾ കണ്ടെത്താനും പരിഹരിക്കാനും ഞങ്ങളെ സഹായിക്കാൻ Sentry വഴി പരിശോധനാ വിവരങ്ങൾ ഇഷ്ടാനുസരണം പങ്കിടുക. ക്രമീകരണങ്ങളിൽ ഇത് എപ്പോൾ വേണമെങ്കിലും മാറ്റാം.</string>
-    <string name="onboarding_notifications_title">അറിയിപ്പുകൾ അനുവദിക്കുക</string>
-    <string name="onboarding_notifications_description">പ്ലേബാക്കിനും ഡൗൺലോഡുകൾക്കുമുള്ള അറിയിപ്പുകൾ പ്രവർത്തനക്ഷമമാക്കുക.</string>
-    <string name="onboarding_begin_setup">സജ്ജീകരണം ആരംഭിക്കുക</string>
-    <string name="onboarding_migrate_library">എന്റെ ലൈബ്രറി മാറ്റുക</string>
-    <string name="onboarding_sentry_opt_in">Sentry റിപ്പോർട്ടിംഗ് നിർബന്ധമല്ല; അതെ തിരഞ്ഞെടുക്കുമ്പോൾ മാത്രമേ പ്രവർത്തനക്ഷമമാകൂ.</string>
-    <string name="onboarding_sentry_diagnostics">ക്രാഷുകൾ, ആപ്പിലെ പിശകുകൾ, പ്ലേബാക്ക് തകരാറുകൾ എന്നിവയുടെ കാരണം കണ്ടെത്താൻ റിപ്പോർട്ടുകൾ സഹായിക്കുന്നു.</string>
-    <string name="onboarding_sentry_private">ലോഗിൻ വിവരങ്ങൾ, ടോക്കണുകൾ, കുക്കികൾ, ഒപ്പിട്ട URL-കൾ എന്നിവ റിപ്പോർട്ടുകളിൽ ഉൾപ്പെടില്ല.</string>
-    <string name="onboarding_privacy_policy">ഞങ്ങളുടെ സ്വകാര്യതാ നയം വായിക്കുക</string>
-    <string name="onboarding_notification_downloads">ഡൗൺലോഡ് പുരോഗതി</string>
-    <string name="onboarding_notification_playback">വിശ്വസനീയമായ പശ്ചാത്തല പ്ലേബാക്ക്</string>
-    <string name="onboarding_step_of">ഘട്ടം %1$d, ആകെ %2$d</string>
-    <string name="onboarding_finish_title">എല്ലാം തയ്യാറായി</string>
-    <string name="onboarding_finish_description">സജ്ജീകരണം പൂർത്തിയായി. കേൾക്കാൻ തുടങ്ങുക, അല്ലെങ്കിൽ ആദ്യം നിങ്ങളുടെ അക്കൗണ്ടും ഡാറ്റയും കൊണ്ടുവരിക.</string>
-    <string name="onboarding_restore_backup">ബാക്കപ്പിൽ നിന്ന് പുനഃസ്ഥാപിക്കുക</string>
-    <string name="onboarding_settings_hint">Metrolist ഇഷ്ടാനുസൃതമാക്കാൻ മുകളിൽ വലതുവശത്തെ മെനുവിൽ നിന്ന് ക്രമീകരണങ്ങൾ തുറക്കുക.</string>
-    <string name="onboarding_no_saved_accounts">ലിങ്ക് ചെയ്ത അക്കൗണ്ടുകളൊന്നും കണ്ടെത്തിയില്ല.</string>
-    <string name="onboarding_account_picture">%1$s-ന്റെ പ്രൊഫൈൽ ചിത്രം</string>
-    <string name="onboarding_backup_picker_title">Metrolist ബാക്കപ്പ് പുനഃസ്ഥാപിക്കുക</string>
-    <string name="onboarding_backup_picker_error">ബാക്കപ്പ് തിരഞ്ഞെടുക്കാനുള്ള വിൻഡോ തുറക്കാനായില്ല: %1$s</string>
-    <string name="onboarding_backup_restore_failed">പുനഃസ്ഥാപിക്കൽ പരാജയപ്പെട്ടു: %1$s</string>
-    <string name="new_badge">പുതിയത്</string>
-    <string name="start_typing_to_search_music">YouTube Music-ൽ തിരയാൻ ടൈപ്പ് ചെയ്യാൻ തുടങ്ങുക</string>
-    <string name="filter_episodes">എപ്പിസോഡുകൾ</string>
-    <string name="metroeq_q_value">Q: %1$s</string>
-    <string name="metroeq_frequency_value">%1$s ഹെർട്സ്</string>
     <string name="sponsorblock_podcasts">SponsorBlock (പോഡ്‌കാസ്റ്റുകൾ)</string>
     <string name="sponsorblock_podcasts_description">പോഡ്‌കാസ്റ്റ് എപ്പിസോഡുകളിൽ മാത്രം സ്പോൺസർമാർ, സ്വയംപ്രചാരണം, പ്രതികരണ അഭ്യർത്ഥനകൾ എന്നിവ ഒഴിവാക്കുക. (https://sponsor.ajay.app)</string>
     <string name="sponsorblock_skipped">പ്രചാരണ ഭാഗം ഒഴിവാക്കി</string>
     <string name="episode_played">പ്ലേ ചെയ്തത്</string>
     <string name="lastfm_service_error">Last.fm-ൽ സൈൻ ഇൻ ചെയ്യാൻ കഴിയുന്നില്ല. ദയവായി പിന്നീട് വീണ്ടും ശ്രമിക്കുക.</string>
-    <string name="song_cache_location_custom">ഇഷ്ടാനുസൃത ഫോൾഡർ</string>
-    <string name="song_cache_location_custom_desc">Storage Access Framework വഴി തിരഞ്ഞെടുത്ത ഇഷ്ടാനുസൃത ഫോൾഡർ</string>
+    <!-- Settings page contents and explanations for controls. -->
+    <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
+    <!-- Support diagnostics stay in English so reports are readable across locales. -->
+    <!-- Remote API (HTTP endpoints for scripts, with an optional MCP adapter for AI assistants) -->
 </resources>
