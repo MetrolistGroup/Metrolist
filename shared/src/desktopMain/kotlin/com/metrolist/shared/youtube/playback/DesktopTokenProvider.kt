@@ -47,6 +47,8 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.File
 import java.io.FileOutputStream
+import java.net.InetAddress
+import java.net.ServerSocket
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
@@ -170,7 +172,17 @@ class DesktopTokenProvider internal constructor(
                         },
                 usesWebView = activePageBoundRuntime != null,
             )
+
+    @Volatile
     private var process: Process? = null
+
+    @Volatile
+    private var managedBaseUrl: String? = null
+    private val usesManagedProcess: Boolean
+        get() = endpoint.managed && startManagedServer == null
+
+    private fun activeBaseUrl(): String? = if (usesManagedProcess) managedBaseUrl else endpoint.baseUrl
+
     private var pageBoundMinter: DesktopPageBoundPoTokenMinter? = null
     private var minterVisitorData: String? = null
     private var minterCookie: String? = null
@@ -257,23 +269,24 @@ class DesktopTokenProvider internal constructor(
                     }
                     sidecarIdleJob?.cancel()
                     sidecarIdleJob = null
-                    if (!ensureServerRunning()) {
-                        sidecarFailureCooldown.recordFailure(visitorData, cookie)
-                        if (pageBoundDisabled) {
-                            pageBoundDisabledNetwork = null
-                            YtLogger.w(TAG, "PO token sidecar unavailable, using the page-bound WebView again")
-                            return@withLock null
-                        }
-                        return@withLock activatePageBoundFallback(
-                            acceptsPageBound = acceptsPageBound,
-                            videoId = videoId,
-                            visitorData = visitorData,
-                            cookie = cookie,
-                            reason = "PO token sidecar unavailable",
-                        )
-                    }
                     var releaseSidecarOnExit = true
                     try {
+                        if (!ensureServerRunning()) {
+                            sidecarFailureCooldown.recordFailure(visitorData, cookie)
+                            if (pageBoundDisabled) {
+                                pageBoundDisabledNetwork = null
+                                YtLogger.w(TAG, "PO token sidecar unavailable, using the page-bound WebView again")
+                                return@withLock null
+                            }
+                            releaseSidecarOnExit = false
+                            return@withLock activatePageBoundFallback(
+                                acceptsPageBound = acceptsPageBound,
+                                videoId = videoId,
+                                visitorData = visitorData,
+                                cookie = cookie,
+                                reason = "PO token sidecar unavailable",
+                            )
+                        }
                         val cachedPlayerToken =
                             sidecarPlayerRequestToken
                                 ?.takeIf {
@@ -357,8 +370,12 @@ class DesktopTokenProvider internal constructor(
     }
 
     private suspend fun requestToken(contentBinding: String): PotResponse {
+        if (usesManagedProcess && process?.isAlive != true) {
+            error("Managed PO token sidecar is not running")
+        }
+        val baseUrl = activeBaseUrl() ?: error("PO token sidecar endpoint unavailable")
         val response =
-            sidecarClient.post("${endpoint.baseUrl}/get_pot") {
+            sidecarClient.post("$baseUrl/get_pot") {
                 contentType(ContentType.Application.Json)
                 setBody(PotRequestBody(contentBinding))
             }
@@ -648,6 +665,8 @@ class DesktopTokenProvider internal constructor(
     private fun stopManagedSidecar() {
         process?.let(::stopProcess)
         process = null
+        managedBaseUrl = null
+        if (bootstrap?.isCompleted == true) bootstrap = null
     }
 
     private suspend fun getOrCreatePageBoundMinter(
@@ -695,8 +714,9 @@ class DesktopTokenProvider internal constructor(
             return false
         }
         // A token timeout must not restart the roughly 51 MB initial sidecar download.
+        // Only reuse an in-flight bootstrap; a completed result is stale once isServerRunning() returned false.
         val task =
-            bootstrap ?: bootstrapScope
+            bootstrap?.takeIf { it.isActive } ?: bootstrapScope
                 .async {
                     YtLogger.d(TAG, "PO token sidecar not running, attempting start")
                     val started = (startManagedServer ?: ::startServer)()
@@ -704,6 +724,7 @@ class DesktopTokenProvider internal constructor(
                         // Ensure an orphaned sidecar still stops if the requesting coroutine cancels before awaiting.
                         maintenanceScope.launch {
                             mutex.withLock {
+                                if (bootstrap?.isCompleted == true) bootstrap = null
                                 if (sidecarIdleJob == null && process?.isAlive == true) {
                                     scheduleSidecarRelease(visitorData = null, cookie = null)
                                 }
@@ -715,21 +736,24 @@ class DesktopTokenProvider internal constructor(
         return try {
             task.await()
         } finally {
-            if (task.isCompleted) bootstrap = null
+            if (task.isCompleted && bootstrap === task) bootstrap = null
         }
     }
 
-    private suspend fun isServerRunning(): Boolean =
-        try {
-            sidecarClient.prepareGet("${endpoint.baseUrl}/ping").execute { response ->
+    private suspend fun isServerRunning(): Boolean {
+        if (usesManagedProcess && process?.isAlive != true) return false
+        val baseUrl = activeBaseUrl() ?: return false
+        return try {
+            sidecarClient.prepareGet("$baseUrl/ping").execute { response ->
                 response.bodyAsChannel().cancel(null)
-                response.status.isSuccess()
+                response.status.isSuccess() && (!usesManagedProcess || process?.isAlive == true)
             }
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {
             false
         }
+    }
 
     private suspend fun startServer(): Boolean {
         val architecture = System.getProperty("os.arch").lowercase()
@@ -801,6 +825,7 @@ class DesktopTokenProvider internal constructor(
 
         var launchedProcess: Process? = null
         try {
+            val port = ServerSocket(0, 1, InetAddress.getByName("127.0.0.1")).use { it.localPort }
             val pb =
                 ProcessBuilder(
                     path,
@@ -808,11 +833,12 @@ class DesktopTokenProvider internal constructor(
                     "--host",
                     "127.0.0.1",
                     "--port",
-                    endpoint.port.toString(),
+                    port.toString(),
                 ).redirectErrorStream(true)
             val p = pb.start()
             launchedProcess = p
             process = p
+            managedBaseUrl = "http://127.0.0.1:$port"
             forwardSidecarOutput(p)
             val deadlineMs = 5_000L
             val pollIntervalMs = 100L
@@ -821,7 +847,7 @@ class DesktopTokenProvider internal constructor(
             while (System.currentTimeMillis() - startMs < deadlineMs) {
                 Thread.sleep(pollIntervalMs)
                 if (!p.isAlive) break
-                if (isServerRunning()) {
+                if (isServerRunning() && p.isAlive) {
                     started = true
                     break
                 }
@@ -832,14 +858,17 @@ class DesktopTokenProvider internal constructor(
             } else {
                 stopProcess(p)
                 process = null
+                managedBaseUrl = null
             }
         } catch (e: CancellationException) {
             launchedProcess?.let(::stopProcess)
             process = null
+            managedBaseUrl = null
             throw e
         } catch (e: Exception) {
             launchedProcess?.let(::stopProcess)
             process = null
+            managedBaseUrl = null
             if (e is InterruptedException) Thread.currentThread().interrupt()
             YtLogger.w(TAG, "Failed to start bundled PO token sidecar type=${e::class.simpleName}")
             return false
