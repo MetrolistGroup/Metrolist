@@ -1,0 +1,5 @@
+inheritance: true
+reviews:
+  auto_review:
+    ignore_title_keywords:
+      - "chore(i18n): update translations from Crowdin"
