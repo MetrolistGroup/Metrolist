@@ -20,7 +20,13 @@ Use plain apostrophes and single percent signs in shared text. Compose displays 
 
 The Android generator converts apostrophes to `\u0027`, including plural items and nested markup. Do not apply Android escaping to the shared source catalog.
 
-Crowdin exports these catalogs as Android XML, which escapes quotes with backslashes that Compose displays literally. The `Normalize Crowdin export` workflow runs `scripts/normalize_crowdin_escapes.py` on every push to Crowdin's `l10n_main` branch, commits the result and dispatches CI for it. If a Crowdin pull request still fails the escape check, fix the normalizer rather than the check.
+## Crowdin exports
+
+The [normalization workflow](../.github/workflows/crowdin-normalize.yml) runs on pushes to `l10n_main` that change locale catalogs or store descriptions. It commits corrections and dispatches CI on the corrected commit. If a Crowdin pull request fails the escape check, fix the [normalizer](../scripts/normalize_crowdin_escapes.py) and keep the check strict.
+
+Crowdin can export English even with untranslated strings disabled. The normalizer compares each value with the base catalog and the English export. It keeps existing translations and credits from the branch's merge base and omits new copies of English. It also keeps localized store descriptions when the export substitutes English.
+
+The normalizer converts Android quote and percent escapes to Compose text and keeps indexed arguments intact. When Crowdin supplies only `one` and `other` for a locale that also requires `many`, it preserves a distinct existing `many` translation or uses the translated `other` form.
 
 ## Translation mechanics
 

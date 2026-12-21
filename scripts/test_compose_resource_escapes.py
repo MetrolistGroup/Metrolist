@@ -2,7 +2,10 @@
 """Exercise the XML and escape rules shared by CI and the pre-commit hook."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from xml.etree import ElementTree
+
 from check_compose_resource_escapes import invalid_escapes
+from normalize_crowdin_escapes import normalize_catalog
 
 
 with TemporaryDirectory() as directory:
@@ -49,5 +52,31 @@ with TemporaryDirectory() as directory:
     base.mkdir()
     (base / "strings.xml").write_text('<resources><string name="label">50%%</string></resources>', encoding="utf-8")
     assert len(list(invalid_escapes(resources))) == 1
+
+# Reduced Crowdin export: English fallback, Android escapes and an omitted CLDR form.
+previous = b'''<resources>
+    <!-- credits -->
+    <string name="library">Biblioth&#232;que</string>
+    <string name="quoted">Ancien</string>
+</resources>'''
+export = rb"""<resources>
+    <string name="library">Library</string>
+    <string name="failure">Couldn\u0027t load</string>
+    <string name="quoted">L\'album \"%1$s\" (50%%)</string>
+    <string name="percent">%%1$d</string>
+    <plurals name="songs">
+        <item quantity="one">\%1$d titre</item>
+        <item quantity="other">\%1$d titres</item>
+    </plurals>
+</resources>"""
+english = {"library": {"Library"}, "failure": {"Couldn't load"}}
+result = normalize_catalog(export, previous, english, "values-fr")
+assert b'<!-- credits -->' in result and b'Biblioth&#232;que' in result
+root = ElementTree.fromstring(result)
+assert root.find("string[@name='failure']") is None
+assert root.find("string[@name='quoted']").text == """L'album "%1$s" (50%)"""
+assert root.find("string[@name='percent']").text == "%%1$d"
+assert root.find("plurals/item[@quantity='many']").text == "%1$d titres"
+assert normalize_catalog(result, previous, english, "values-fr") == result
 
 print("Compose resource XML and escape checks passed")

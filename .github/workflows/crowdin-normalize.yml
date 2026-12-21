@@ -1,11 +1,11 @@
 name: Normalize Crowdin export
 
-# Crowdin's Android XML export escapes quotes, which Compose displays literally.
 on:
   push:
     branches: [l10n_main]
     paths:
       - 'shared/src/commonMain/composeResources/values-*/strings.xml'
+      - 'fastlane/metadata/android/*/*_description.txt'
 
 permissions:
   actions: write
@@ -24,7 +24,7 @@ jobs:
         with:
           ref: l10n_main
           fetch-depth: 0
-      - name: Normalize escapes
+      - name: Normalize translations and store descriptions
         run: python3 scripts/normalize_crowdin_escapes.py
       - name: Commit and re-run CI
         env:
@@ -33,7 +33,7 @@ jobs:
           git diff --quiet && exit 0
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -qam 'chore(i18n): normalize Crowdin escapes for Compose'
+          git commit -qam 'chore(i18n): normalize Crowdin translations for Compose'
           git push origin HEAD:l10n_main
           # Pushes made with GITHUB_TOKEN start no pull_request runs, so CI is dispatched for the new head.
           # Passing the merge base keeps check selection, including the iOS limit, the same as on the pull request.
