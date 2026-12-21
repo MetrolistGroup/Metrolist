@@ -42,7 +42,15 @@ jobs:
             # Files removed on the fork stay removed even when upstream edits them.
             if ! git cat-file -e "HEAD:$path" 2>/dev/null; then
               git rm -q -- "$path"
+              continue
             fi
+            # Fork-owned files keep the fork version when upstream edits them.
+            case "$path" in
+              README.md|docs/install/android.md|.github/ISSUE_TEMPLATE/*.yml)
+                git checkout --ours -- "$path"
+                git add -- "$path"
+                ;;
+            esac
           done
           if [ -n "$(git diff --name-only --diff-filter=U)" ]; then
             echo "Unresolved merge conflicts:" >&2
