@@ -889,12 +889,12 @@ class PlayerConnection(
         playWhenConnected(generation) { playSongInternal(song, url, startPositionMs, startVideo) }
     }
 
-    private fun localSongChangeStartsPlayback(): Boolean =
+    private fun localSongChangeStartsPlayback(sessionPlaying: Boolean? = null): Boolean =
         _castState.value.isConnected ||
             shouldPlayAfterSongChange(
                 keepPaused = Settings.shared.keepPausedOnSongChange,
-                hasCurrentSong = _currentSong.value != null,
-                playbackRequested = musicService?.player?.wantsPlayback == true,
+                hasCurrentSong = sessionPlaying != null || _currentSong.value != null,
+                playbackRequested = sessionPlaying ?: (musicService?.player?.wantsPlayback == true),
             )
 
     private fun playSongInternal(
@@ -1511,7 +1511,8 @@ class PlayerConnection(
                     index = index,
                     toIndex = targetIndex,
                     promoteSuggestion = updatedSong != null,
-                    startPlaying = if (backward) localSongChangeStartsPlayback() else null,
+                    startPlaying =
+                        if (backward) localSongChangeStartsPlayback(AndroidDeviceConnect.manager.remote.sessionPlaying) else null,
                 ),
                 expectedQueue = expectedQueue,
                 requireActiveSession = backward,
