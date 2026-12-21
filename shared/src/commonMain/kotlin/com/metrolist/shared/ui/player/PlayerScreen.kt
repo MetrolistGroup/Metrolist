@@ -79,6 +79,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -133,6 +134,7 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -169,6 +171,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import coil3.compose.LocalPlatformContext
 import com.metrolist.shared.api.artwork.CanvasContentSource
 import com.metrolist.shared.api.lyrics.LyricsUtils
 import com.metrolist.shared.cast.CastState
@@ -270,6 +273,8 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.theme.ComponentShapes
 import com.metrolist.shared.ui.theme.LocalPlayerDarkThemeColorScheme
+import com.metrolist.shared.ui.theme.extractArtworkSeedColor
+import com.metrolist.shared.ui.theme.themeColorScheme
 import com.metrolist.shared.ui.utils.supportsNativeBlur
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.viewmodels.PlayerViewModel
@@ -1239,12 +1244,20 @@ fun PlayerScreen(
     val usesAdaptiveControls = Settings.shared.monochromePlayerControls && usesArtworkBackdrop
     val backdropIsDark = remember { mutableStateOf(true) }
     val usesDarkBackdropPalette = !Settings.shared.getCurrentThemeIsDark() && usesArtworkBackdrop
-    val playerColorScheme =
+    val fullscreenSwipeState = remember { FullscreenArtworkSwipeState() }
+    val themeScheme =
         if (usesDarkBackdropPalette) {
             LocalPlayerDarkThemeColorScheme.current ?: playerAppColorScheme
         } else {
             playerAppColorScheme
         }
+    val playerColorScheme =
+        rememberSwipeBlendedColorScheme(
+            themeScheme = themeScheme,
+            swipeState = fullscreenSwipeState,
+            previousUrl = uiState.previousArtworkUrl(),
+            nextUrl = uiState.nextArtworkUrl(),
+        )
     val useRoundedRectPlayButton = Settings.shared.useRoundedRectPlayButton
     val playPauseFocusRequester = remember { FocusRequester() }
     val showControlsInFullscreen = !Settings.shared.lyricsHideStatusBarInFullscreen
@@ -1490,7 +1503,6 @@ fun PlayerScreen(
 
             val landscapeQueueVisible = useLandscapeLayout && !queueSheetState.isCollapsed && !queueSheetState.isDismissed
             val controlsBesideArtwork = useLandscapeLayout && !useTabletLayout && !landscapeQueueVisible
-            val fullscreenSwipeState = remember { FullscreenArtworkSwipeState() }
             val swipesFullscreenBackground =
                 (showFullscreenThumbnailBackground || usesCanvasThumbnail) &&
                     !showVideoSurface &&
@@ -3552,3 +3564,87 @@ private fun FullscreenBackgroundBounds(
 
 private val MinPortraitPlayerHeight = 420.dp
 private val ArtworkBesideTitleMaxHeight = 600.dp
+
+private val SwipeThemeBlendSettleTimeout = 2500.milliseconds
+
+/**
+ * Blends the accent colors of [themeScheme] toward the neighbor's artwork colors while the cover is swiped, and keeps the
+ * neighbor's colors until the app theme has caught up, so the controls already wear the new colors when the cover lands.
+ */
+@Composable
+private fun rememberSwipeBlendedColorScheme(
+    themeScheme: ColorScheme,
+    swipeState: FullscreenArtworkSwipeState,
+    previousUrl: String?,
+    nextUrl: String?,
+): ColorScheme {
+    val enabled = Settings.shared.materialYouEnabled && Settings.shared.dynamicTheme
+    val context = LocalPlatformContext.current
+    val seeds = remember { mutableStateMapOf<String, Color>() }
+    LaunchedEffect(enabled, previousUrl, nextUrl) {
+        if (!enabled) return@LaunchedEffect
+        listOfNotNull(previousUrl, nextUrl).filter { it.isNotBlank() && it !in seeds }.forEach { url ->
+            launch { extractArtworkSeedColor(context, url)?.let { seeds[url] = it } }
+        }
+    }
+
+    val holdSide = swipeState.holdSide
+    val offset = swipeState.offsetFraction
+    val targetUrl =
+        when {
+            holdSide < 0 -> swipeState.leftUrl
+            holdSide > 0 -> swipeState.rightUrl
+            offset > 0f -> swipeState.leftUrl
+            offset < 0f -> swipeState.rightUrl
+            else -> null
+        }
+    val blend = if (holdSide != 0) 1f else abs(offset).coerceIn(0f, 1f)
+    val isDark = themeScheme.surface.luminance() < 0.5f
+    val paletteStyle = Settings.shared.themePaletteStyle
+    val seed = if (enabled) targetUrl?.let { seeds[it] } else null
+    val targetScheme =
+        remember(seed, isDark, paletteStyle) {
+            seed?.let { themeColorScheme(it, isDark, paletteStyle, seedFromArtwork = true) }
+        }
+
+    // Neighbor colors kept after the swipe until the app theme reaches them.
+    var pending by remember { mutableStateOf<ColorScheme?>(null) }
+    val latestTheme by rememberUpdatedState(themeScheme)
+    LaunchedEffect(holdSide != 0, targetScheme) {
+        if (holdSide != 0 && targetScheme != null) pending = targetScheme
+    }
+    LaunchedEffect(pending) {
+        val held = pending ?: return@LaunchedEffect
+        withTimeoutOrNull(SwipeThemeBlendSettleTimeout) {
+            snapshotFlow { latestTheme.primary.isCloseTo(held.primary) }.first { it }
+        }
+        pending = null
+    }
+    if (!enabled) return themeScheme
+
+    val start = pending ?: themeScheme
+    return if (targetScheme != null && blend > 0f) blendAccentColors(start, targetScheme, blend) else start
+}
+
+private fun Color.isCloseTo(other: Color): Boolean =
+    abs(red - other.red) < 0.02f && abs(green - other.green) < 0.02f && abs(blue - other.blue) < 0.02f
+
+private fun blendAccentColors(
+    from: ColorScheme,
+    to: ColorScheme,
+    fraction: Float,
+): ColorScheme =
+    from.copy(
+        primary = lerp(from.primary, to.primary, fraction),
+        onPrimary = lerp(from.onPrimary, to.onPrimary, fraction),
+        primaryContainer = lerp(from.primaryContainer, to.primaryContainer, fraction),
+        onPrimaryContainer = lerp(from.onPrimaryContainer, to.onPrimaryContainer, fraction),
+        secondary = lerp(from.secondary, to.secondary, fraction),
+        onSecondary = lerp(from.onSecondary, to.onSecondary, fraction),
+        secondaryContainer = lerp(from.secondaryContainer, to.secondaryContainer, fraction),
+        onSecondaryContainer = lerp(from.onSecondaryContainer, to.onSecondaryContainer, fraction),
+        tertiary = lerp(from.tertiary, to.tertiary, fraction),
+        onTertiary = lerp(from.onTertiary, to.onTertiary, fraction),
+        tertiaryContainer = lerp(from.tertiaryContainer, to.tertiaryContainer, fraction),
+        onTertiaryContainer = lerp(from.onTertiaryContainer, to.onTertiaryContainer, fraction),
+    )
