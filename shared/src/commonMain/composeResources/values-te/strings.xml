@@ -595,11 +595,11 @@
     <!-- Translators: Label for YouTube history when offline in the playback queue. -->
     <string name="queue_youtube_history_when_offline">YouTube చరిత్ర ఆఫ్లైన ఉన్నప్పుడు క్యు‌ చెయండి</string>
     <!-- Translators: Supporting text beneath the YouTube history when offline option in the playback queue. -->
-    <string name="queue_youtube_history_when_offline_desc">ఇది ఉపయోగిస్తే, చరిత్ర సమకాలీకరణ చేసే పాటలు మీరు ఆన్‌లైన్ వచ్చాక మళ్ళీ పెటడ్డానికి ప్రయత్నిస్తాము. "విన్న చరిత్ర ఆగిపోతుంది" గాని చరిత్ర కాలపరిమానం ఇంకా ఉంటుంది</string>
+    <string name="queue_youtube_history_when_offline_desc">ఇది ఉపయోగిస్తే, చరిత్ర సమకాలీకరణ చేసే పాటలు మీరు ఆన్‌లైన్ వచ్చాక మళ్ళీ పెటడ్డానికి ప్రయత్నిస్తాము. \"విన్న చరిత్ర ఆగిపోతుంది\" గాని చరిత్ర కాలపరిమానం ఇంకా ఉంటుంది</string>
     <!-- Translators: Imperative action label for history in the search. -->
     <string name="search_history">శోధన చరిత్ర</string>
     <!-- Translators: Privacy switch that hides songs played from search without deleting them. -->
-    <string name="hide_recent_searches">"ముందు వెతికిన దానినుండి" దాచండి</string>
+    <string name="hide_recent_searches">\"ముందు వెతికిన దానినుండి\" దాచండి</string>
     <!-- Translators: Imperative action label for pause search history in the settings. -->
     <string name="pause_search_history">శోధన చరిత్రను పాజ్ చేయండి</string>
     <!-- Translators: Imperative action label for clear search history in the Home and browse screens and settings. -->
@@ -744,7 +744,7 @@
     <string name="discord_status_not_initialized">మొదలు అవ్వలేదు</string>
     <!-- Translators: Label for authorized in the Discord integration. -->
     <string name="discord_status_authorized">అనుమతించింది</string>
-    <string name="discord_activity_sharing_hint">మీ పాటలు ఎవరికీ కనిపించకపోతే, మీ Discord సెట్టింగ్‌లలో "నా కార్యకలాపాన్ని చూపించండి" ని తనిఖీ చేయండి.</string>
+    <string name="discord_activity_sharing_hint">మీ పాటలు ఎవరికీ కనిపించకపోతే, మీ Discord సెట్టింగ్‌లలో \"నా కార్యకలాపాన్ని చూపించండి\" ని తనిఖీ చేయండి.</string>
     <!-- Translators: Error message about denied in the Discord integration. -->
     <string name="discord_error_denied">Discord అనుమతించలేదు.</string>
     <!-- Translators: Error message about connection in the Discord integration. -->
@@ -1188,7 +1188,7 @@
     <!-- Translators: Label for plus lighter blend mode toggle in lyrics settings. -->
     <string name="lyrics_plus_lighter">ప్లస్ లైటర్</string>
     <!-- Translators: Supporting text beneath the plus lighter option in lyrics settings. -->
-    <string name="lyrics_plus_lighter_desc">ద్రవ నేపథ్యాలో ఉన్న పాట సాహిత్యాన్ని 'ప్లస్-లైటర్' (plus-lighter) బ్లెండింగ్‌తో ప్రకాశింపజేయండి</string>
+    <string name="lyrics_plus_lighter_desc">ద్రవ నేపథ్యాలో ఉన్న పాట సాహిత్యాన్ని \'ప్లస్-లైటర్\' (plus-lighter) బ్లెండింగ్‌తో ప్రకాశింపజేయండి</string>
     <!-- Privacy Settings -->
     <!-- Translators: Heading for privacy settings in the Privacy settings. -->
     <string name="privacy_settings_title">గోప్యత</string>
@@ -1301,7 +1301,7 @@
     <!-- Translators: Error message about voice search unavailable in the search. -->
     <string name="voice_search_unavailable">మాటతో ఈ డివైస్ మీద వెతక లేరు.</string>
     <!-- Translators: Supporting text beneath the voice search setting option in the settings. -->
-    <string name="voice_search_setting_desc">మాటతో వెతకడానికి మైక్రోఫోన్ బటన్ ని వాడండి. చుట్టుపక్కల వినిపిస్తున్న పాటను వెతకడానికి 'వెతికే నావిగేషన్' అంశాన్ని ఎక్కువ సేపు నొక్కండి.</string>
+    <string name="voice_search_setting_desc">మాటతో వెతకడానికి మైక్రోఫోన్ బటన్ ని వాడండి. చుట్టుపక్కల వినిపిస్తున్న పాటను వెతకడానికి \'వెతికే నావిగేషన్\' అంశాన్ని ఎక్కువ సేపు నొక్కండి.</string>
     <!-- Settings: Backup & Restore -->
     <!-- Translators: Heading for restore in the Backup & Restore. -->
     <string name="backup_restore_title">బ్యాకప్ మరియు పునరుద్ధరణ</string>
@@ -1814,7 +1814,7 @@
     <!-- Translators: Heading for available in the update settings. %1$s is the available app version. -->
     <string name="updates_available_title">Metrolist %1$s వచ్చింది</string>
     <!-- Translators: Dialog or notice body text for available in the update settings. -->
-    <string name="updates_available_message">నవీకరణ డౌన్‌లోడ్ చేసి Android స్థాపనకు వెళ్ళడానికి 'నవీకరణ' నొక్కండి.</string>
+    <string name="updates_available_message">నవీకరణ డౌన్‌లోడ్ చేసి Android స్థాపనకు వెళ్ళడానికి \'నవీకరణ\' నొక్కండి.</string>
     <!-- Translators: Option or section label for changelog preview in the update settings. -->
     <string name="updates_changelog_preview">కొత్తవి ఏమున్నాయి</string>
     <!-- Translators: Lowercase inline status shown in parentheses after the app title. Keep the parentheses. -->
@@ -1874,7 +1874,7 @@
     <!-- Translators: Message explaining permission needed in the Device Connect. -->
     <string name="device_connect_permission_needed">Local network permission is required to find and connect to devices.</string>
     <!-- Translators: Label for grant permission in the Device Connect. -->
-    <string name="device_connect_grant_permission">Grant permission</string>
+    <string name="device_connect_grant_permission">అనుమతి ఇవ్వండి</string>
     <!-- Translators: Label for log in the Device Connect. -->
     <!-- Translators: Label for log events in the Device Connect. -->
     <!-- Translators: Label for log frames in the Device Connect. -->
@@ -1884,15 +1884,15 @@
     <string name="device_connect_pairing">జోడి అవుతోంది…</string>
     <string name="device_connect_waiting_approval">అనుమతి కోసం ఆగుతున్నాము…</string>
     <string name="device_connect_pair_title">%1$s తో జోడించండి?</string>
-    <string name="device_connect_pair_same_account_message">%1$s uses the same account. Approve this device?</string>
+    <string name="device_connect_pair_same_account_message">%1$s కూడా ఈ ఖాతానే వాడుతోంది. ఈ పరికరానికి అనుమతి ఇవ్వాలా?</string>
     <string name="device_connect_pair_code_message">Confirm this code matches on %1$s, then approve on both devices.</string>
-    <string name="device_connect_pair_code_accessibility">Pairing code: %1$s</string>
-    <string name="device_connect_waiting_peer">Waiting for the other device…</string>
+    <string name="device_connect_pair_code_accessibility">జోడించే కోడ్: %1$s</string>
+    <string name="device_connect_waiting_peer">ఇతర పరికరం కోసం ఆగుతున్నాము…</string>
     <string name="device_connect_forget">మర్చిపోండి</string>
     <string name="device_connect_forget_message">This device must be paired again before it can reconnect.</string>
     <string name="device_connect_offline">ఆఫ్లైన</string>
     <string name="device_connect_device_type_android_phone">Android ఫోన</string>
-    <string name="device_connect_device_type_desktop">Desktop</string>
+    <string name="device_connect_device_type_desktop">డెస్కుటాప్</string>
     <string name="device_connect_device_type_android_auto">Android ఆటో</string>
     <string name="device_connect_device_type_wear_os">Wear OS</string>
     <string name="device_connect_device_type_ios">iOS</string>
@@ -1927,13 +1927,13 @@
     <!-- Translators: Imperative action label for unpin from app bar; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Android UI strings -->
     <!-- Translators: Imperative action label for cannot be undone in the multiple app screens. -->
-    <string name="action_cannot_be_undone">This action cannot be undone.</string>
+    <string name="action_cannot_be_undone">ఈ కార్యన్ని వెనక్కి తీసుకోలేరు.</string>
     <!-- Translators: Imperative action label for add in the Listen Together and playlist screen. -->
-    <string name="add">Add</string>
+    <string name="add">చేర్చండి</string>
     <!-- Translators: Imperative action label for add a song in the playlist screen. -->
-    <string name="add_a_song">Add a song</string>
+    <string name="add_a_song">పాటను చేర్చండి</string>
     <!-- Translators: Confirmation message about added song in the Android app. %1$s is the song title. -->
-    <string name="added_song">Added %1$s</string>
+    <string name="added_song">%1$s చేర్చాము</string>
     <!-- Translators: Confirmation message about added to named playlist in the multiple app screens. %1$s is the playlist name. -->
     <!-- Translators: Imperative action label for add to favorites in the multiple app screens. -->
     <string name="add_to_favorites">ఇష్టమైనవాటికి జోడించండి</string>
@@ -1956,7 +1956,7 @@
     <string name="ai_model_search">Search models</string>
     <string name="ai_model_custom_id">Use custom model ID</string>
     <string name="ai_model_price">%1$s in / %2$s out per 1M tokens</string>
-    <string name="ai_model_free">Free</string>
+    <string name="ai_model_free">ఉచితమైన</string>
     <string name="ai_model_speed">~%1$s tokens/s</string>
     <string name="ai_model_load_failed">Could not load models</string>
     <string name="ai_model_api_key_needed">Add an API key to load the model list</string>
@@ -1973,9 +1973,9 @@
     <string name="openrouter_sign_in_title">Browser sign-in</string>
     <string name="openrouter_sign_in_description">Sign in in your browser, or enter an API key below</string>
     <string name="ai_test_connection">Test connection</string>
-    <string name="ai_test_connection_running">Testing…</string>
+    <string name="ai_test_connection_running">పరీక్షించడం…</string>
     <string name="ai_test_connection_description">Send a sample lyrics request using your current settings</string>
-    <string name="ai_test_connection_success">Connection succeeded.</string>
+    <string name="ai_test_connection_success">జోడి విజయవంతమైంది.</string>
     <string name="ai_test_connection_failed">Connection failed. Check your credentials and models.</string>
     <string name="ai_test_missing_credentials">Add credentials before testing.</string>
     <string name="ai_test_detection_result">Detection: needs translation = %1$s</string>
@@ -2020,7 +2020,7 @@
     <!-- Translators: Option or section label for translation mode transcribed in the AI lyrics translation settings. -->
     <string name="ai_translation_mode_transcribed">Transcription</string>
     <!-- Translators: Option or section label for device language in the settings. -->
-    <string name="device_language">Device language</string>
+    <string name="device_language">పరికరం భాష</string>
     <!-- Translators: Option or section label for translation trigger in the AI lyrics translation settings. -->
     <string name="ai_translation_trigger">Trigger</string>
     <!-- Translators: Supporting text beneath the translation trigger automatic option in the AI lyrics translation settings. -->
@@ -2028,19 +2028,19 @@
     <!-- Translators: Supporting text beneath the translation trigger manual option in the AI lyrics translation settings. -->
     <string name="ai_translation_trigger_manual_description">Use the lyrics menu switch per track</string>
     <!-- Translators: Generic singular album label used in media metadata and menus. -->
-    <string name="album">Album</string>
+    <string name="album">ఆల్బమ్</string>
     <!-- Translators: Label for album default genre; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for album link in the search. -->
     <string name="album_link">Album link</string>
     <!-- Translators: Error message about album load in the album screen. -->
     <string name="album_load_error">Error loading album</string>
     <!-- Translators: Label for album no songs in the album screen. -->
-    <string name="album_no_songs">No songs in this album</string>
+    <string name="album_no_songs">ఈ ఆల్బమ్‌లో పాటలు లేవు</string>
     <!-- Translators: Label for album type with year; retained for translation compatibility but not currently referenced by app code. %1$s is the release year. -->
     <!-- Translators: Shown under a playlist in the Add to playlist dialog when the selected songs are already in that playlist. The playlist name is shown just above it. -->
-    <string name="already_in_playlist">Already there</string>
+    <string name="already_in_playlist">ఇప్పటికే అక్కడ ఉన్నాము</string>
     <!-- Translators: Label for already in playlist name; retained for translation compatibility but not currently referenced by app code. %1$s is the playlist name. -->
-    <string name="already_in_playlist_name">Already in %1$s</string>
+    <string name="already_in_playlist_name">ఇప్పటికే %1$s లో ఉంది</string>
     <!-- Translators: Option or section label for animated gradient in the settings. -->
     <string name="animated_gradient">Animated gradient</string>
     <!-- Translators: Generic singular artist label used in media metadata and menus. -->
@@ -2049,28 +2049,28 @@
     <!-- Translators: Label for artist latest release; retained for translation compatibility but not currently referenced by app code. -->
     <string name="artist_latest_release">తాజా విడుదల</string>
     <!-- Translators: Label for artist link in the search. -->
-    <string name="artist_link">Artist link</string>
+    <string name="artist_link">కళాకారుడి లింక్</string>
     <!-- Translators: Label for artist menu; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for artist monthly audience; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Imperative action label for artist refresh in the artist screen. -->
-    <string name="artist_refresh">Refresh artist</string>
+    <string name="artist_refresh">కళాకారుడును పునరుద్ధరించండి</string>
     <!-- Translators: Error message about authentication data extraction in the sign-in flow. -->
-    <string name="authentication_data_extraction_failed">Failed to extract authentication data. Try again.</string>
+    <string name="authentication_data_extraction_failed">అనుమతి డేటాను పొందలేకపోయాము. మళ్లీ ప్రయత్నించండి.</string>
     <!-- Translators: Option or section label for automatic in the settings. -->
-    <string name="automatic">Automatic</string>
+    <string name="automatic">స్వయంచాలకం</string>
     <!-- Translators: Imperative action label for block in the Listen Together. -->
-    <string name="block">Block</string>
+    <string name="block">నిరోధించండి</string>
     <!-- Translators: Imperative action label for block artist in the media item menus and player menu. -->
-    <string name="block_artist">Block artist</string>
+    <string name="block_artist">కళాకారుడిని నిరోధించండి</string>
     <!-- Translators: Option or section label for blurred artwork in the settings. -->
-    <string name="blurred_artwork">Blurred artwork</string>
+    <string name="blurred_artwork">మసక చేసిన చిత్రం</string>
     <!-- Translators: Option or section label for liquid in the settings. -->
-    <string name="liquid">Liquid</string>
+    <string name="liquid">ద్రవపదం</string>
     <!-- Translators: Generic label for a browsable YouTube Music result. -->
-    <string name="browse">Browse</string>
+    <string name="browse">వెతకండి</string>
     <!-- Translators: Label for build type debug in the About screen. -->
     <!-- Translators: Label for cached audio in the song details. -->
-    <string name="cached_audio">Cached audio</string>
+    <string name="cached_audio">క్యాష్ చేసిన ధ్వని</string>
     <!-- Translators: Title of the manual lyrics provider picker. -->
     <string name="choose_lyrics">Choose the lyrics provider</string>
     <!-- Translators: Confirmation prompt for clearing songs shown from recent searches in the Home and browse screens. -->
@@ -2117,50 +2117,50 @@
     <!-- Translators: Option or section label for DeepL API key in the settings. -->
     <string name="deepl_api_key">DeepL API key</string>
     <!-- Translators: Confirmation prompt for deleting all songs shown from recent searches in the Home and browse screens. -->
-    <string name="delete_all_recent_from_searches_question">Delete all songs from recent searches?</string>
+    <string name="delete_all_recent_from_searches_question">ఇటీవలి శోధనలను నుండి అన్ని పాటలు తొలగించాలా?</string>
     <!-- Translators: Confirmation prompt for delete all recent searches in the Home and browse screens. -->
-    <string name="delete_all_recent_searches_question">Delete all recent searches?</string>
+    <string name="delete_all_recent_searches_question">అన్ని ఇటీవలి శోధనలను తొలగించాలా?</string>
     <!-- Translators: Imperative action label for delete downloaded audio in the media item menus and media item menu. -->
-    <string name="delete_downloaded_audio">Delete downloaded audio</string>
+    <string name="delete_downloaded_audio">డౌన్‌లోడ్ చేసిన పాటలను తొలగించండి</string>
     <!-- Translators: Imperative action label for delete downloaded episodes in the media item menus. -->
-    <string name="delete_downloaded_episodes">Delete downloaded episodes</string>
+    <string name="delete_downloaded_episodes">డౌన్‌లోడ్ చేసిన సంచికలు తొలగించండి</string>
     <!-- Translators: Error message about delete in the playlist screen. -->
-    <string name="delete_failed">Delete failed</string>
+    <string name="delete_failed">తొలగించలేకపోయాము</string>
     <!-- Translators: Imperative action label for delete playlist in the media item menus and media item menu. -->
-    <string name="delete_playlist">Delete playlist</string>
+    <string name="delete_playlist">ప్లేలిస్త ని తొలగించండి</string>
     <!-- Translators: Supporting text beneath the delete playlist option; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Confirmation prompt for delete playlist in the playlist screen and Library. -->
-    <string name="delete_playlist_question">Delete playlist?</string>
+    <string name="delete_playlist_question">ప్లేలిస్త ని తొలగించాలా?</string>
     <!-- Translators: Dialog or notice body text for delete playlist YouTube; retained for translation compatibility but not currently referenced by app code. %1$s is the playlist name. -->
     <!-- Translators: Imperative action label for delete selected count in the listening history. %1$d is the selected-item count. -->
-    <string name="delete_selected_count">Delete (%1$d)</string>
+    <string name="delete_selected_count">తొలగించండి (%1$d)</string>
     <!-- Translators: Label for deselect all in the listening history and Home and browse screens. -->
-    <string name="deselect_all">Deselect all</string>
+    <string name="deselect_all">ఎంచుకున్నవన్నీ తీసివేయండి</string>
     <!-- Translators: Label for devices in the Device Connect. -->
     <!-- Translators: Label for discovered in the Device Connect. -->
-    <string name="device_connect_discovered">Discovered</string>
+    <string name="device_connect_discovered">దొరికినవి</string>
     <!-- Translators: Progress or status message for handshaking in the Device Connect. -->
     <!-- Translators: Field or option label for logs clip in the Device Connect. -->
     <!-- Translators: Label for peer in the Device Connect. %1$s is the peer host; %2$d is the peer port; %3$s is the connection status. -->
     <!-- Translators: Message explaining device has no microphone in the music recognition. -->
-    <string name="device_has_no_microphone">This device has no microphone.</string>
+    <string name="device_has_no_microphone">ఈ పరికరానికి మైక్ లేదు.</string>
     <!-- Translators: Label for unknown album in the Discord integration. -->
-    <string name="discord_unknown_album">Unknown album</string>
+    <string name="discord_unknown_album">తెలియని ఆల్బమ్</string>
     <!-- Translators: Label for disliked song in the player menu and song menu. -->
-    <string name="disliked_song">Disliked song</string>
+    <string name="disliked_song">నచ్చని పాట</string>
     <!-- Translators: Label for dislike song in the player menu and media item menus. -->
     <string name="dislike_song">Dislike song</string>
     <!-- Translators: Label for done in the multiple app screens. -->
-    <string name="done">Done</string>
+    <string name="done">అయింది</string>
     <!-- Translators: Empty-state message for not found in the downloads. -->
-    <string name="download_not_found">Download not found</string>
+    <string name="download_not_found">డౌన్‌లోడ్ దొరకలేదు</string>
     <!-- Translators: Label for notifications required in the downloads. -->
     <!-- Translators: Label for drag to reorder in the playback queue. -->
-    <string name="drag_to_reorder">Drag to reorder</string>
+    <string name="drag_to_reorder">వరుస మార్చడానికి లాగండి</string>
     <!-- Translators: Label for duplicate song in the playlist screen. -->
-    <string name="duplicate_song">Duplicate song</string>
+    <string name="duplicate_song">నకిలీ పాట</string>
     <!-- Translators: Label for duration in the Home and browse screens and song details. -->
-    <string name="duration">Duration</string>
+    <string name="duration">సమయం</string>
     <!-- Translators: Supporting text beneath the edit song option in the media item menus. -->
     <string name="edit_song_description">Edit the song title and artist</string>
     <!-- Translators: Label for endpoint URL; retained for translation compatibility but not currently referenced by app code. -->
@@ -2474,7 +2474,7 @@
     <string name="recognition_failed">Recognition failed</string>
     <!-- Translators: Error message about failed with code in the music recognition. %1$d is the numeric code. -->
     <!-- Translators: Error message shown in the music recognition when the recognition service cannot be reached, for example because the device is offline. -->
-    <string name="recognition_network_error">Couldn't reach the recognition service. Check your internet connection and try again.</string>
+    <string name="recognition_network_error">Couldn\'t reach the recognition service. Check your internet connection and try again.</string>
     <!-- Translators: Label for microphone permission not granted in the music recognition. -->
     <string name="recognition_microphone_permission_not_granted">Microphone permission not granted</string>
     <!-- Translators: Message explaining no match try clearer section in the music recognition. -->
@@ -2960,7 +2960,7 @@
     <!-- Translators: Warning beneath the sensitive-data message in advanced YouTube sign-in. -->
     <string name="token_login_sensitive_warning_generic">DO NOT share the token.</string>
     <!-- Translators: The labels are the signed-in token menu item, Show token, Save changes and Sign in. -->
-    <string name="token_login_guide">1. On a device where you are signed in, open the Metrolist account menu and select "%1$s". Turn on "%2$s" and copy the entire token.\n2. On this device, turn on "%2$s", replace all the text with your token and select "%3$s".\n\nIf verification fails, check your connection and make sure you copied the whole token. If you are still signed out, choose "%4$s" in the account menu.\n\nAnyone with your token can access your account.</string>
+    <string name="token_login_guide">1. On a device where you are signed in, open the Metrolist account menu and select \"%1$s\". Turn on \"%2$s\" and copy the entire token.\n2. On this device, turn on \"%2$s\", replace all the text with your token and select \"%3$s\".\n\nIf verification fails, check your connection and make sure you copied the whole token. If you are still signed out, choose \"%4$s\" in the account menu.\n\nAnyone with your token can access your account.</string>
     <!-- Translators: Error message about missing auth cookie in the advanced YouTube sign-in. -->
     <string name="token_login_error_missing_auth_cookie">Include a nonempty SAPISID, __Secure-1PAPISID or __Secure-3PAPISID cookie.</string>
     <!-- Translators: Heading for picker in the account menu. -->
@@ -3096,7 +3096,7 @@
     <string name="cast_background_expired">Background casting ended. Reconnect and keep Metrolist open.</string>
     <string name="cast_listen_together_active">Leave Listen Together before casting.</string>
     <string name="cast_device_description_url">Device description URL</string>
-    <string name="cast_device_description_url_hint">Use the renderer's HTTP device description URL with its private IPv4 address. Hostnames are not supported.</string>
+    <string name="cast_device_description_url_hint">Use the renderer\'s HTTP device description URL with its private IPv4 address. Hostnames are not supported.</string>
     <!-- Translators: Message explaining permission required in the casting. -->
     <string name="cast_permission_required">Local network access is required to find casting devices.</string>
     <!-- Translators: Imperative action label for no media in the casting. -->
@@ -3506,7 +3506,7 @@
     <!-- Translators: Imperative action label for sign in in the account menu. -->
     <string name="account_sign_in">Sign in</string>
     <string name="account_keyring_required">Metrolist needs access to your system keyring to restore your account. Unlock the keyring. Metrolist will retry automatically.</string>
-    <string name="account_linux_keyring_required">Metrolist needs a system keyring to restore your account. Install libsecret-tools or your distribution's package that provides secret-tool, and make sure your keyring is running and unlocked. Metrolist will retry automatically.</string>
+    <string name="account_linux_keyring_required">Metrolist needs a system keyring to restore your account. Install libsecret-tools or your distribution\'s package that provides secret-tool, and make sure your keyring is running and unlocked. Metrolist will retry automatically.</string>
     <!-- Translators: Error message about logout WebView in the account menu. -->
     <string name="account_logout_webview_failed">Signed out, but the WebView login profile could not be removed.</string>
     <!-- Translators: Error message about WebView remove in the account menu. -->
@@ -4122,7 +4122,7 @@
     <!-- Translators: Progress or status message for shortcuts in the search. -->
     <string name="search_shortcuts">Search shortcuts…</string>
     <!-- Translators: Empty-state message for no shortcuts matching in the desktop app. %1$s is the search query. -->
-    <string name="no_shortcuts_matching">No shortcuts matching "%1$s"</string>
+    <string name="no_shortcuts_matching">No shortcuts matching \"%1$s\"</string>
     <!-- Translators: Label for or in the Backup & Restore. -->
     <string name="or">or</string>
     <!-- Translators: Empty-state message for no lyrics for this track in the lyrics view. -->
@@ -4949,7 +4949,7 @@
     <string name="lyrics_share_story_style">Customize image</string>
     <string name="lyrics_share_color">%1$s: #%2$s</string>
     <string name="lyrics_share_save_image">Save PNG</string>
-    <string name="lyrics_share_text">"%1$s"\n\n%2$s - %3$s\n%4$s</string>
+    <string name="lyrics_share_text">\"%1$s\"\n\n%2$s - %3$s\n%4$s</string>
     <string name="edit_artist">Edit artist</string>
     <string name="artist_name">Artist name</string>
     <string name="clear_artist_alias">Clear artist alias</string>
@@ -5088,7 +5088,7 @@
     <string name="copy_error">Copy error</string>
     <string name="playlist_save_stopped">Stopped adding to %1$s. Retry to finish.</string>
     <string name="playlist_cache_failed">Saved to %1$s on YouTube. Retry to refresh this device.</string>
-    <string name="playlist_save_failed">Couldn't add to %1$s</string>
+    <string name="playlist_save_failed">Couldn\'t add to %1$s</string>
     <string name="playlist_save_pending">Saved to %1$s. Will sync when online.</string>
     <string name="playlist_save_skipped">Skipped duplicates in %1$s</string>
     <string name="playlist_add_progress">%2$d పాటల్లో %1$d పాటలు ప్రాసెస్ చేయబడ్డాయి</string>
@@ -5328,7 +5328,7 @@
     <string name="lastfm_service_error">Last.fm సైన్ ఇన్ అందుబాటులో లేదు. దయచేసి తర్వాత మళ్లీ ప్రయత్నించండి.</string>
     <string name="chip_content_description">%1$s, chip</string>
     <string name="global_lyrics_offset">Global lyrics offset</string>
-    <string name="global_lyrics_offset_description">This offset applies to all songs in addition to each song's adjustment. Positive values show lyrics earlier. Negative values show them later.</string>
+    <string name="global_lyrics_offset_description">This offset applies to all songs in addition to each song\'s adjustment. Positive values show lyrics earlier. Negative values show them later.</string>
     <string name="tempo_pitch_presets">Saved presets</string>
     <string name="tempo_pitch_save_preset">Save preset</string>
     <string name="tempo_pitch_preset_name">Preset name</string>
@@ -5386,7 +5386,7 @@
     <string name="artist_photo_open_original">Open original</string>
     <string name="artist_photo_content_description">Photo of %1$s</string>
     <string name="artist_photo_uploaded">Uploaded %1$s</string>
-    <string name="artist_photo_view_author">View uploader's Last.fm profile</string>
+    <string name="artist_photo_view_author">View uploader\'s Last.fm profile</string>
     <string name="artist_photo_details_unavailable">Image details unavailable</string>
     <string name="android_auto_quick_add_playlist">Quick-add playlist</string>
     <string name="android_auto_quick_add_playlist_not_set">Choose a quick-add playlist in Android Auto settings.</string>
@@ -5402,7 +5402,7 @@
     <string name="keep_paused_on_song_change">Keep paused when changing songs</string>
     <string name="keep_paused_on_song_change_description">Stay paused when skipping or selecting another song on this device</string>
     <string name="play_alongside_other_apps">Play alongside other apps</string>
-    <string name="play_alongside_other_apps_description">Keep music playing when other apps play audio or use the microphone. Metrolist won't request audio focus except in cars, which need it to play sound.</string>
+    <string name="play_alongside_other_apps_description">Keep music playing when other apps play audio or use the microphone. Metrolist won\'t request audio focus except in cars, which need it to play sound.</string>
     <string name="error_audio_output_unavailable">The audio output is unavailable. Check your system audio settings, then try playing again.</string>
     <string name="playlist_removed_from_youtube">This playlist is no longer available on YouTube Music and was removed from your library. Downloaded songs are still available.</string>
     <string name="mini_player_cookie_artwork">Cookie-shaped artwork</string>
@@ -5469,7 +5469,7 @@
     <string name="settings_swipe_sensitivity_summary">Adjust how easily a swipe changes tracks</string>
     <string name="settings_player_control_summary">Show this control in the expanded player</string>
     <string name="settings_mini_player_control_summary">Show this control in the mini player</string>
-    <string name="settings_mini_player_progress_summary">Show playback progress around the mini player's artwork</string>
+    <string name="settings_mini_player_progress_summary">Show playback progress around the mini player\'s artwork</string>
     <string name="settings_normalization_summary">Balance volume between songs to avoid large changes</string>
     <string name="settings_loudness_target_summary">Set the target loudness when audio normalization is on</string>
     <string name="settings_stop_on_close_summary">Stop playback when Metrolist is swiped out of recent apps. On Android TV, playback also pauses when you leave the app.</string>
@@ -5489,7 +5489,7 @@
     <string name="settings_room_address_summary">Add and manage custom room servers</string>
     <string name="settings_download_folder_summary">Choose where downloaded songs are saved</string>
     <string name="settings_reset_download_folder_summary">Use the default folder for downloaded songs</string>
-    <string name="settings_diagnostic_logs_summary">Read and copy the app's diagnostic log</string>
+    <string name="settings_diagnostic_logs_summary">Read and copy the app\'s diagnostic log</string>
     <string name="settings_log_directory_summary">Browse saved log files in your file manager</string>
     <string name="settings_check_releases_summary">Check GitHub for a newer Metrolist release</string>
     <string name="settings_share_apk_summary">Share the installed app package as a file</string>
@@ -5526,15 +5526,15 @@
     <string name="ai_setup_browser_failed">Could not open the browser. Try again.</string>
     <string name="ai_setup_sign_in">Sign in to OpenRouter</string>
     <string name="ai_setup_configure">Choose your model and language</string>
-    <string name="ai_setup_model_description">This model translates your lyrics for free within OpenRouter's limits. A song can use more than one request. You can choose paid models and other providers in the advanced settings.</string>
+    <string name="ai_setup_model_description">This model translates your lyrics for free within OpenRouter\'s limits. A song can use more than one request. You can choose paid models and other providers in the advanced settings.</string>
     <string name="ai_setup_verify_description">Done sends a short sample to your chosen free model. Translation turns on only after the test succeeds.</string>
     <string name="ai_setup_verifying">Testing translation…</string>
-    <string name="ai_setup_privacy_hint">Your OpenRouter data policy excludes this model's endpoints. Review the free-model and provider options in OpenRouter's privacy settings, then retry.</string>
+    <string name="ai_setup_privacy_hint">Your OpenRouter data policy excludes this model\'s endpoints. Review the free-model and provider options in OpenRouter\'s privacy settings, then retry.</string>
     <string name="ai_setup_key_hint">Sign in to OpenRouter again to replace the invalid or expired key, then retry.</string>
     <string name="ai_setup_credit_hint">Check your account balance and the credit limit on your OpenRouter key. An OAuth key can have its own limit. Retry after resolving the limit.</string>
     <string name="ai_setup_rate_hint">Wait and retry, or choose another free model. OpenRouter limits free requests per minute and per day. Switching models may not bypass an account limit.</string>
     <string name="ai_setup_daily_hint">Try tomorrow or add credits in OpenRouter to raise your free daily limit. Changing models will not bypass this limit.</string>
-    <string name="ai_setup_minute_hint">Wait for OpenRouter's per-minute limit to reset, then retry. Changing models will not bypass this limit.</string>
+    <string name="ai_setup_minute_hint">Wait for OpenRouter\'s per-minute limit to reset, then retry. Changing models will not bypass this limit.</string>
     <string name="ai_setup_busy_hint">The available free models are temporarily busy. Try again later.</string>
     <string name="ai_setup_model_hint">Choose another free model, or retry when this model is available.</string>
     <string name="ai_setup_network_hint">Check your internet connection, then retry.</string>
@@ -5575,7 +5575,7 @@
     <!-- Translators: Sticker label for the Listening Age chapter in Wrapped. -->
     <string name="wrapped_listening_age_eyebrow">Your listening age</string>
     <!-- Translators: Headline showing the user's calculated listening age in Wrapped. -->
-    <string name="wrapped_listening_age_headline">You listen like you're %1$d</string>
+    <string name="wrapped_listening_age_headline">You listen like you\'re %1$d</string>
     <!-- Translators: Subtitle explaining the average release year and dominant decade in Wrapped. -->
     <string name="wrapped_listening_age_detail">Your streams average %1$d, with %2$ds energy leading the way.</string>
     <string name="wrapped_artist_mix">Your artist mix</string>
