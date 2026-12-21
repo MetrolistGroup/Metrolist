@@ -1,4 +1,4 @@
-- Blazingly fast interruption-free YouTube Music playback
+- Lecture YouTube Music ultra-rapide et sans interruption
 - Prise en charge de la connexion à YouTube Music (il est aussi possible de profiter pleinement de l'application sans se connecter)
 - Design Material 3 Expressive
 - Discord Rich Presence, Scrobbling via Last.fm et Listenbrainz
@@ -7,10 +7,10 @@
 - Diffusion vers Google Cast, F-Cast, des appareils SONOS et via DLNA
 - Importation de sauvegardes et playlists depuis plus de 30 autres clients et 6 services différents
 - Reconnaissance musicale via Shazam
-- Fast custom lyrics provider, lyrics translations and romanization
+- Fournisseur de paroles rapide et personnalisé, avec traduction et romanisation des paroles
 - Traduction dans plus de 15 langues
 - Prise en charge de la lecture vidéo
 - Paramètres de filtrage du contenu
 - Canvas (visuels animés) provenant d'Apple Music, Spotify et YouTube Music
-- Multiple player, thumbnail, miniplayer, and background types to choose from
-- ... and much more!
+- Plusieurs styles de lecteur, de miniature, de mini-lecteur et d'arrière-plan au choix
+- ... et bien plus encore !
