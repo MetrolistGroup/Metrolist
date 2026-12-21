@@ -47,6 +47,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -541,7 +542,29 @@ fun QueueScreen(
     }
 
     // Hide the header and the bottom toolbar while the user scrolls down the list, and bring them back on scroll up.
+    val chipShelfScrollState = rememberScrollState()
     var scrolledDown by remember { mutableStateOf(false) }
+    var accumulatedScrollDelta by remember { mutableStateOf(0f) }
+    val onListScrollDelta: (Float) -> Unit =
+        remember {
+            { scrollDelta ->
+                if (scrollDelta != 0f) {
+                    if ((accumulatedScrollDelta > 0f && scrollDelta < 0f) ||
+                        (accumulatedScrollDelta < 0f && scrollDelta > 0f)
+                    ) {
+                        accumulatedScrollDelta = 0f
+                    }
+                    accumulatedScrollDelta += scrollDelta
+                    if (accumulatedScrollDelta > SCROLL_BARS_THRESHOLD) {
+                        scrolledDown = true
+                        accumulatedScrollDelta = 0f
+                    } else if (accumulatedScrollDelta < -SCROLL_BARS_THRESHOLD) {
+                        scrolledDown = false
+                        accumulatedScrollDelta = 0f
+                    }
+                }
+            }
+        }
     val isAtListTop by remember(lazyListState) {
         derivedStateOf { !lazyListState.canScrollBackward }
     }
@@ -554,11 +577,7 @@ fun QueueScreen(
                     source: NestedScrollSource,
                 ): Offset {
                     if (source == NestedScrollSource.UserInput) {
-                        if (available.y < -SCROLL_BARS_THRESHOLD) {
-                            scrolledDown = true
-                        } else if (available.y > SCROLL_BARS_THRESHOLD) {
-                            scrolledDown = false
-                        }
+                        onListScrollDelta(-available.y)
                     }
                     return Offset.Zero
                 }
@@ -649,6 +668,7 @@ fun QueueScreen(
                                 onSelectionChange = { chip -> chip?.let { onEvent(QueueEvent.SelectChip(it.id)) } },
                                 label = { chip -> chip.title },
                                 selectionRequired = true,
+                                scrollState = chipShelfScrollState,
                             )
                         }
                     }
@@ -712,6 +732,7 @@ fun QueueScreen(
 
                     DragScrollableColumn(
                         state = lazyListState,
+                        onUserScroll = onListScrollDelta,
                         modifier =
                             listModifier
                                 .focusRequester(queueFocusRequester)
@@ -985,7 +1006,11 @@ fun QueueScreen(
                     isShuffleOn = state.isShuffleOn,
                     repeatMode = state.repeatMode,
                     collapseIcon =
-                        if (isDesktopPanel) MetrolistIcons.AutoMirrored.Filled.KeyboardArrowRight else MetrolistIcons.Rounded.KeyboardArrowDown,
+                        if (isDesktopPanel) {
+                            MetrolistIcons.AutoMirrored.Filled.KeyboardArrowRight
+                        } else {
+                            MetrolistIcons.Rounded.KeyboardArrowDown
+                        },
                     selectionActions = queueSelectionActions.takeIf { hasSelection },
                     onEvent = onEvent,
                     modifier =

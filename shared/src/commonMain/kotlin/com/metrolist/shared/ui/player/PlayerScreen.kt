@@ -2409,13 +2409,13 @@ fun PlayerScreen(
                                                         }
                                                     }
 
-                                                    if (!isTv && !isListenTogetherGuest && platform.supportsCasting &&
+                                                    if (onCollapse != null && !isTv && !isListenTogetherGuest && platform.supportsCasting &&
                                                         Settings.shared.isPlayerCastButtonVisible
                                                     ) {
                                                         FilledIconButton(
                                                             onClick = {
                                                                 hapticManager.perform(HapticEvent.PRESS)
-                                                                onClose()
+                                                                onCollapse()
                                                             },
                                                             shapes = IconButtonDefaults.shapes(shape = CircleShape),
                                                             colors =
