@@ -33,24 +33,20 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git remote add upstream https://github.com/MetrolistGroup/Metrolist.git
           git fetch upstream main
-          if git merge --no-edit upstream/main; then
+          # Keep fork changes on conflicting lines while taking other upstream updates.
+          if git merge --no-edit -X ours upstream/main; then
             git push origin main
             exit 0
           fi
           mapfile -t conflicts < <(git diff --name-only --diff-filter=U)
           for path in "${conflicts[@]}"; do
-            # Files removed on the fork stay removed even when upstream edits them.
             if ! git cat-file -e "HEAD:$path" 2>/dev/null; then
+              # Files removed on the fork stay removed even when upstream edits them.
               git rm -q -- "$path"
-              continue
+            else
+              git checkout --ours -- "$path"
+              git add -- "$path"
             fi
-            # Fork-owned files keep the fork version when upstream edits them.
-            case "$path" in
-              README.md|docs/install/android.md|.github/ISSUE_TEMPLATE/*.yml)
-                git checkout --ours -- "$path"
-                git add -- "$path"
-                ;;
-            esac
           done
           if [ -n "$(git diff --name-only --diff-filter=U)" ]; then
             echo "Unresolved merge conflicts:" >&2
