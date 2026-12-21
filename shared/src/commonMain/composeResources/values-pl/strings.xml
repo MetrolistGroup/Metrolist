@@ -3952,6 +3952,8 @@
     <string name="start_login_process">Rozpocznij proces logowania</string>
     <!-- Translators: Label for complete sign in in the sign-in flow. -->
     <string name="complete_sign_in">Zakończ logowanie</string>
+    <!-- Translators: Error shown when the sign-in screen cannot start the system WebView. -->
+    <string name="login_webview_unavailable">The sign-in page could not open. Enable or update Android System WebView or Chrome, then try again.</string>
     <!-- Translators: Message explaining YouTube login WebView unwritable in the sign-in flow. -->
     <string name="youtube_login_webview_unwritable">Nie można rozpocząć logowania do YouTube, ponieważ brak uprawnień do zapisu w folderze danych WebView.</string>
     <!-- Translators: Message explaining login WebView unwritable in the Discord integration. -->
