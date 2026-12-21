@@ -240,7 +240,7 @@ jobs:
           fi
           # gradle.properties caps local builds at 4 workers and 4 GiB; the CI runner has 8 vCPUs.
           ./gradlew "${tasks[@]}" --no-daemon --max-workers="$(nproc)" \
-            "-Dorg.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8" \
+            "-Dorg.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=1g -XX:ReservedCodeCacheSize=512m -XX:+UseParallelGC -Dfile.encoding=UTF-8" \
             "${extra_args[@]}"
 
       - name: Upload lint report
@@ -284,7 +284,7 @@ jobs:
           set -euo pipefail
           unset GITHUB_SHA
           ./gradlew assembleFossRelease --no-daemon --no-build-cache --no-configuration-cache --max-workers="$(nproc)" \
-            "-Dorg.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8"
+            "-Dorg.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=1g -XX:ReservedCodeCacheSize=512m -XX:+UseParallelGC -Dfile.encoding=UTF-8"
           python3 scripts/collect_android_apks.py androidApp/build/outputs/apk/foss/release dist "$APP_VERSION" foss
           sha256sum ../dist/Metrolist-foss.apk dist/Metrolist-foss.apk
           cmp ../dist/Metrolist-foss.apk dist/Metrolist-foss.apk

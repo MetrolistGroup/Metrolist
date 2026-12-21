@@ -27,7 +27,8 @@ import java.util.Base64
 import java.util.Locale
 import java.util.Properties
 import java.util.zip.ZipFile
-import javax.xml.parsers.DocumentBuilderFactory
+import javax.xml.stream.XMLInputFactory
+import javax.xml.stream.XMLStreamConstants
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
@@ -42,6 +43,10 @@ compose {
     dependencyCompatibility {
         exclude("io.coil-kt.coil3")
     }
+}
+
+composeCompiler {
+    includeTraceMarkers.set(false)
 }
 
 configurations.matching { it.name.startsWith("desktop") }.configureEach {
@@ -280,11 +285,28 @@ tasks.matching { it.name == "lintAnalyzeAndroidHostTest" || it.name == "generate
 
 val appVersion = providers.gradleProperty("appVersion").get()
 val innerTubeXVersion = providers.gradleProperty("innerTubeXVersion").get()
-val bundledLanguageParser =
-    DocumentBuilderFactory
-        .newInstance()
-        .apply { setFeature("http://apache.org/xml/features/disallow-doctype-decl", true) }
-        .newDocumentBuilder()
+val bundledLanguageXmlFactory =
+    XMLInputFactory.newInstance().apply {
+        setProperty(XMLInputFactory.SUPPORT_DTD, false)
+        setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, false)
+    }
+
+fun catalogHasEntries(catalog: File): Boolean =
+    catalog.inputStream().buffered().use { stream ->
+        val reader = bundledLanguageXmlFactory.createXMLStreamReader(stream)
+        try {
+            while (reader.hasNext()) {
+                if (reader.next() == XMLStreamConstants.START_ELEMENT) {
+                    val name = reader.localName
+                    if (name == "string" || name == "plurals") return true
+                }
+            }
+            false
+        } finally {
+            reader.close()
+        }
+    }
+
 val bundledLanguageTags =
     file("src/commonMain/composeResources")
         .listFiles()
@@ -293,8 +315,7 @@ val bundledLanguageTags =
         .filter { it.isDirectory && it.name.startsWith("values-") && it.name != "values-xml" }
         .filter { directory ->
             val catalog = File(directory, "strings.xml").takeIf(File::isFile) ?: return@filter false
-            val root = bundledLanguageParser.parse(catalog).documentElement
-            root.getElementsByTagName("string").length > 0 || root.getElementsByTagName("plurals").length > 0
+            catalogHasEntries(catalog)
         }.map { directory ->
             val qualifier = directory.name.removePrefix("values-")
             val languageTag =
@@ -558,13 +579,34 @@ compose.resources {
 
 tasks.matching { it.name == "generateResourceAccessorsForCommonMain" }.configureEach {
     outputs.cacheIf { true }
-    // Compose repeats the same qualifier sets and paths for every translated string.
-    // Share those constants and keep the original byte ranges for each translation.
+    // Compose repeats the same qualifier sets and paths for every translated string and emits a
+    // distinct `by lazy { ... }` lambda per resource. Pack each (catalogIndex, offset, size) triple
+    // into an ASCII VLQ string literal and delegate through shared helpers so Kotlin, D8 and R8 do
+    // not compile or desugar thousands of per-string lambdas and integer vararg lists.
     doLast {
         val catalogs = linkedMapOf<String, Int>()
         val aliases = mapOf("in" to "id", "iw" to "he")
-        val block = Regex("""setOf\(\n((?: +ResourceItem\(.+\),\n)+) +\)""")
+        val lazyResource =
+            Regex(
+                """by\s+lazy\s*\{\s*(StringResource|PluralStringResource)\(\s*"([^"]+)",\s*"([^"]+)",\s*setOf\(\n((?: +ResourceItem\(.+\),\n)+) +\)\s*\)\s*\}""",
+            )
         val item = Regex("""ResourceItem\((setOf\(.*\)), ("[^"]+\.cvr"), (\d+), (\d+)\),""")
+
+        fun appendVlq(
+            value: Long,
+            out: StringBuilder,
+        ) {
+            require(value >= 0L) { "Negative Compose resource value: $value" }
+            var remaining = value
+            while (true) {
+                var chunk = (remaining and 31L).toInt()
+                remaining = remaining ushr 5
+                if (remaining != 0L) chunk = chunk or 32
+                out.append((if (chunk <= 42) chunk + 48 else chunk + 54).toChar())
+                if (remaining == 0L) break
+            }
+        }
+
         val sources =
             outputs.files.asFileTree
                 .matching { include("**/String*.commonMain.kt", "**/Plurals*.commonMain.kt") }
@@ -572,40 +614,63 @@ tasks.matching { it.name == "generateResourceAccessorsForCommonMain" }.configure
         sources.forEach { source ->
             val code = source.readText()
             val compact =
-                block.replace(code) { match ->
-                    val entries =
-                        match.groupValues[1].trim().lines().map { line ->
-                            val (qualifiers, path, offset, size) =
-                                requireNotNull(item.matchEntire(line.trim())) { "Unexpected Compose resource in ${source.name}" }
-                                    .destructured
-                            val typed = qualifiers.replaceFirst("setOf(", "setOf<Qualifier>(")
+                lazyResource.replace(code) { match ->
+                    val type = match.groupValues[1]
+                    val id = match.groupValues[2]
+                    val key = match.groupValues[3]
+                    val prefix = if (type == "StringResource") "string:" else "plurals:"
+                    check(id == "$prefix$key") { "Unexpected Compose resource id '$id' for key '$key' in ${source.name}" }
+                    val encoded = StringBuilder()
+                    match.groupValues[4].trim().lines().forEach { line ->
+                        val (qualifiers, path, offsetStr, sizeStr) =
+                            requireNotNull(item.matchEntire(line.trim())) { "Unexpected Compose resource in ${source.name}" }
+                                .destructured
+                        val offset = offsetStr.toLong()
+                        val size = sizeStr.toLong()
+                        val typed = qualifiers.replaceFirst("setOf(", "setOf<Qualifier>(")
 
-                            fun entry(locale: String): String {
-                                val index = catalogs.getOrPut("$locale to $path") { catalogs.size }
-                                return "$index, $offset, $size"
-                            }
-                            // The JVM and Apple platforms can use different names for the same locale.
-                            val legacy = path.substringAfter("values-").substringBefore('/')
-                            val modern = aliases[legacy]
-                            if (modern == null) {
-                                entry(typed)
-                            } else {
-                                val alternate = typed.replace("\"$legacy\"", "\"$modern\"")
-                                check(alternate != typed) { "Missing language qualifier for $path" }
-                                entry(alternate) + ", " + entry(typed)
-                            }
+                        fun appendEntry(locale: String) {
+                            val index = catalogs.getOrPut("$locale to $path") { catalogs.size }
+                            appendVlq(index.toLong(), encoded)
+                            appendVlq(offset, encoded)
+                            appendVlq(size, encoded)
                         }
-                    entries.joinToString(prefix = "stringItems(", postfix = ")")
+                        // The JVM and Apple platforms can use different names for the same locale.
+                        val legacy = path.substringAfter("values-").substringBefore('/')
+                        val modern = aliases[legacy]
+                        if (modern == null) {
+                            appendEntry(typed)
+                        } else {
+                            val alternate = typed.replace("\"$legacy\"", "\"$modern\"")
+                            check(alternate != typed) { "Missing language qualifier for $path" }
+                            appendEntry(alternate)
+                            appendEntry(typed)
+                        }
+                    }
+                    val helper = if (type == "StringResource") "lazyString" else "lazyPlurals"
+                    "by $helper(\"$key\", \"$encoded\")"
                 }
             check("ResourceItem(" !in compact) { "Unrecognized Compose string accessor in ${source.name}" }
             source.writeText(compact)
         }
         check(catalogs.isNotEmpty()) { "No Compose string catalogs found" }
         val first = sources.first()
+        val firstText = first.readText()
+        val extraImports =
+            buildString {
+                appendLine("import org.jetbrains.compose.resources.Qualifier")
+                appendLine("import org.jetbrains.compose.resources.ResourceItem")
+                if ("import org.jetbrains.compose.resources.StringResource" !in firstText) {
+                    appendLine("import org.jetbrains.compose.resources.StringResource")
+                }
+                if ("import org.jetbrains.compose.resources.PluralStringResource" !in firstText) {
+                    appendLine("import org.jetbrains.compose.resources.PluralStringResource")
+                }
+            }.trimEnd()
         val code =
-            first.readText().replace(
+            firstText.replace(
                 "import org.jetbrains.compose.resources.ResourceItem",
-                "import org.jetbrains.compose.resources.Qualifier\nimport org.jetbrains.compose.resources.ResourceItem",
+                extraImports,
             )
         first.writeText(
             code +
@@ -615,13 +680,50 @@ tasks.matching { it.name == "generateResourceAccessorsForCommonMain" }.configure
                     ${catalogs.keys.joinToString(",\n                    ")}
                 )
 
-                internal fun stringItems(vararg entries: Int): Set<ResourceItem> = buildSet(entries.size / 3) {
-                    for (i in entries.indices step 3) {
-                        val (qualifiers, path) = stringCatalogs[entries[i]]
-                        add(ResourceItem(qualifiers, path, entries[i + 1].toLong(), entries[i + 2].toLong()))
+                internal fun lazyString(key: String, encoded: String): Lazy<StringResource> =
+                    lazy { StringResource("string:${'$'}key", key, stringItems(encoded)) }
+
+                internal fun lazyPlurals(key: String, encoded: String): Lazy<PluralStringResource> =
+                    lazy { PluralStringResource("plurals:${'$'}key", key, stringItems(encoded)) }
+
+                internal fun stringItems(encoded: String): Set<ResourceItem> {
+                    val items = LinkedHashSet<ResourceItem>()
+                    var i = 0
+                    val length = encoded.length
+                    while (i < length) {
+                        var index = 0
+                        var shift = 0
+                        while (true) {
+                            val c = encoded[i++].code
+                            val digit = if (c >= 97) c - 54 else c - 48
+                            index = index or ((digit and 31) shl shift)
+                            if ((digit and 32) == 0) break
+                            shift += 5
+                        }
+                        var offset = 0L
+                        shift = 0
+                        while (true) {
+                            val c = encoded[i++].code
+                            val digit = if (c >= 97) c - 54 else c - 48
+                            offset = offset or ((digit and 31).toLong() shl shift)
+                            if ((digit and 32) == 0) break
+                            shift += 5
+                        }
+                        var size = 0L
+                        shift = 0
+                        while (true) {
+                            val c = encoded[i++].code
+                            val digit = if (c >= 97) c - 54 else c - 48
+                            size = size or ((digit and 31).toLong() shl shift)
+                            if ((digit and 32) == 0) break
+                            shift += 5
+                        }
+                        val (qualifiers, path) = stringCatalogs[index]
+                        items.add(ResourceItem(qualifiers, path, offset, size))
                     }
+                    return items
                 }
-                """.trimIndent(),
+                """.trimIndent() + "\n",
         )
     }
 }

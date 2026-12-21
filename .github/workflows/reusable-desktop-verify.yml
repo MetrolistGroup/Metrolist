@@ -124,7 +124,7 @@ jobs:
           JAVA_TOOL_OPTIONS: -Djava.awt.headless=true
           # The local 4 GB heap is too small for in-process Kotlin compiling desktop and iOS sources together.
           GRADLE_OPTS: >-
-            -Dorg.gradle.jvmargs="-XX:MaxRAMPercentage=60.0 -XX:+UseParallelGC -Dfile.encoding=UTF-8"
+            -Dorg.gradle.jvmargs="-XX:MaxRAMPercentage=60.0 -XX:ReservedCodeCacheSize=512m -XX:+UseParallelGC -Dfile.encoding=UTF-8"
         run: |
           set -euo pipefail
           if [[ "${{ matrix.arch }}" == "x64" ]]; then
