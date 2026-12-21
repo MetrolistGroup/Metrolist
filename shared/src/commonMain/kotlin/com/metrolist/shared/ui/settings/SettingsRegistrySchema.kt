@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.metrolist.shared.utils.isCrashReportingAvailable
 
 enum class SettingsPlatform {
     ANDROID,
@@ -133,6 +134,7 @@ data class SharedSettingsHost(
     val fontPrimaryActions: List<SettingsHostAction> = emptyList(),
     val fontDownloadActions: List<SettingsHostAction> = emptyList(),
     val privacyDiagnosticActions: List<SettingsHostAction> = emptyList(),
+    val crashReportingAvailable: Boolean = isCrashReportingAvailable(),
     val onClearSearchHistory: (() -> Unit)? = null,
     val onSwitchYouTubeChannel: (() -> Unit)? = null,
     val customPageIcons: Map<SettingsPageId, @Composable (Color) -> Unit> = emptyMap(),

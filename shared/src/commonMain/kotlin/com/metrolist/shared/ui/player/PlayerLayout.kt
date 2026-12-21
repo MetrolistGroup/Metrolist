@@ -190,6 +190,7 @@ import com.metrolist.shared.ui.components.playerControlContentColor
 import com.metrolist.shared.ui.components.playerInactiveControlContainerColor
 import com.metrolist.shared.ui.components.playerOnAccentContentColor
 import com.metrolist.shared.ui.components.previousArtworkUrl
+import com.metrolist.shared.ui.components.previousTrackFromSwipe
 import com.metrolist.shared.ui.components.rememberTrackMarquee
 import com.metrolist.shared.ui.components.usesAdaptiveMonochromePlayerControls
 import com.metrolist.shared.ui.haptics.HapticEvent
@@ -251,7 +252,7 @@ internal fun TabletPlayerContent(
     showVideoSurface: Boolean = false,
     prepareVideoSurface: Boolean = false,
     onOpenCast: () -> Unit,
-    onClose: () -> Unit,
+    onClose: (() -> Unit)?,
     castState: CastState,
     showVideoButton: Boolean,
     isVideoModeActive: Boolean,
@@ -346,16 +347,21 @@ internal fun TabletPlayerContent(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                LandscapePlayerCollapseButton(
-                                    isClassic = playerType == PlayerType.CLASSIC,
-                                    buttonSize = topButtonSize,
-                                    onClick = {
-                                        hapticManager.perform(HapticEvent.PRESS)
-                                        onClose()
-                                    },
-                                )
-                                // Beside the queue the row spans the player, so close stays at the start and cast
-                                // at the end like the portrait player instead of pairing up in the middle.
+                                val showCastButton =
+                                    !isTv && !isListenTogetherGuest && platform.supportsCasting && Settings.shared.isPlayerCastButtonVisible
+                                if (onClose != null) {
+                                    LandscapePlayerCollapseButton(
+                                        isClassic = playerType == PlayerType.CLASSIC,
+                                        buttonSize = topButtonSize,
+                                        onClick = {
+                                            hapticManager.perform(HapticEvent.PRESS)
+                                            onClose()
+                                        },
+                                    )
+                                } else if (showVideoButton && showCastButton) {
+                                    Spacer(Modifier.width(topButtonSize))
+                                }
+                                // Keep the video switch centered when the queue is beside the player.
                                 if (compactWidth) Spacer(Modifier.weight(1f))
                                 if (showVideoButton) {
                                     if (playerType == PlayerType.CLASSIC) {
@@ -391,9 +397,7 @@ internal fun TabletPlayerContent(
                                     }
                                 }
                                 if (compactWidth) Spacer(Modifier.weight(1f))
-                                if (!isTv && !isListenTogetherGuest && platform.supportsCasting &&
-                                    Settings.shared.isPlayerCastButtonVisible
-                                ) {
+                                if (showCastButton) {
                                     LandscapePlayerCastButton(
                                         isCasting = castState.isConnected,
                                         isClassic = playerType == PlayerType.CLASSIC,
@@ -445,7 +449,7 @@ internal fun TabletPlayerContent(
                                     replacementArtworkReady = replacementArtworkReady,
                                     currentPositionFlow = viewModel.currentPosition,
                                     playbackTrackKey = viewModel::currentTrackKey,
-                                    onPrevious = viewModel::previousTrack,
+                                    onPrevious = viewModel::previousTrackFromSwipe,
                                     onNext = viewModel::nextTrack,
                                     modifier =
                                         Modifier
@@ -1458,7 +1462,7 @@ internal fun LandscapePlayerContent(
                                     replacementArtworkReady = replacementArtworkReady,
                                     currentPositionFlow = viewModel.currentPosition,
                                     playbackTrackKey = viewModel::currentTrackKey,
-                                    onPrevious = viewModel::previousTrack,
+                                    onPrevious = viewModel::previousTrackFromSwipe,
                                     onNext = viewModel::nextTrack,
                                     swipeEdgePadding = artworkSwipeEdgePadding,
                                     fullscreenSwipeState = fullscreenSwipeState,

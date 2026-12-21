@@ -4,6 +4,7 @@ import com.metrolist.innertubex.utils.YouTubeUrlParser
 import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.auth.isDelegationInstallationOf
 import com.metrolist.shared.auth.isVisitorPublicationOf
+import com.metrolist.shared.model.SearchContinuation
 import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SearchResultPage
 import com.metrolist.shared.model.SearchSuggestions
@@ -50,7 +51,7 @@ class SearchViewModel(
     private val searchHistoryRevisions = mutableMapOf<String, Long>()
     private val removedRemoteSearchQueries = mutableSetOf<String>()
     private var nextSearchHistoryRevision = 0L
-    private var loadingContinuation: String? = null
+    private var loadingContinuation: SearchContinuation? = null
     private var loadMoreGeneration = 0
     private val consumedContinuations = mutableSetOf<String>()
     private var unfilteredRecentSearchItems = emptyList<YTItem>()
@@ -289,7 +290,7 @@ class SearchViewModel(
                     ) {
                         return@launch
                     }
-                    consumedContinuations += continuation
+                    consumedContinuations += continuation.token
                     _uiState.update { current ->
                         if (!isCurrentSearchRequest(current, query, filter, submitted) ||
                             current.filteredResults?.continuation != continuation
@@ -360,7 +361,10 @@ class SearchViewModel(
             if (currentHistory.size > 10) {
                 currentHistory.removeAt(currentHistory.size - 1)
             }
-            state.copy(searchHistory = currentHistory)
+            state.copy(
+                searchHistory = currentHistory,
+                remoteSearchHistoryFeedbackTokens = state.remoteSearchHistoryFeedbackTokens - query,
+            )
         }
     }
 
@@ -759,19 +763,19 @@ internal fun SearchViewModel.SearchUiState.clearUnavailableSearchFilter(
 internal fun appendSearchResultPage(
     current: SearchResultPage?,
     next: SearchResultPage,
-    requestedContinuation: String,
+    requestedContinuation: SearchContinuation,
     consumedContinuations: Set<String> = emptySet(),
 ): SearchResultPage {
     val items = (current?.items.orEmpty() + next.items).distinctBy(YTItem::id)
     return SearchResultPage(
         items = items,
-        continuation = next.continuation?.takeUnless { it == requestedContinuation || it in consumedContinuations },
+        continuation = next.continuation?.takeUnless { it.token == requestedContinuation.token || it.token in consumedContinuations },
     )
 }
 
 internal fun canLoadMoreFilteredResults(
     state: SearchViewModel.SearchUiState,
-    loadingContinuation: String?,
+    loadingContinuation: SearchContinuation?,
 ): Boolean =
     state.selectedFilter != null &&
         state.filteredResults?.continuation != null &&

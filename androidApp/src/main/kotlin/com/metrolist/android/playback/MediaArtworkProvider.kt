@@ -29,6 +29,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
+import okio.ByteString.Companion.encodeUtf8
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.getDrawableResourceBytes
 import org.jetbrains.compose.resources.getSystemResourceEnvironment
@@ -54,11 +55,16 @@ internal fun mediaArtworkUri(
     url: String?,
     isCurrent: Boolean = false,
 ): Uri? {
-    if (isCurrent) MediaArtworkProvider.currentArtwork = url?.let { canonicalArtworkUrl(it) to it }
-    if (url == null) return null
+    if (url == null) {
+        if (isCurrent) MediaArtworkProvider.currentArtwork = null
+        return null
+    }
+    // Media3 publishes the whole queue on the main thread. Resolve Coil keys only when a client opens a cover.
+    val key = url.encodeUtf8().sha256().hex()
+    if (isCurrent) MediaArtworkProvider.currentArtwork = key to url
     val uri = url.toUri()
     if (uri.scheme == "content" || uri.scheme == "android.resource") return uri
-    return artworkContentUri(packageName, canonicalArtworkUrl(url), url)
+    return artworkContentUri(packageName, key, url)
 }
 
 /** Asks the provider for a center square crop of [uri]. URIs of other providers are returned unchanged. */
@@ -153,7 +159,7 @@ class MediaArtworkProvider : ContentProvider() {
                     }
                     val retained = DownloadedArtwork(appContext).file(url)
                     if (currentUrl != null) {
-                        openCurrentMediaArtwork(appContext, url, key, retained)?.let { return@withTimeout it }
+                        openCurrentMediaArtwork(appContext, url, canonicalArtworkUrl(url), retained)?.let { return@withTimeout it }
                     }
                     if (retained.length() > 0) {
                         try {
@@ -173,7 +179,7 @@ class MediaArtworkProvider : ContentProvider() {
                                     .Builder(appContext)
                                     .data(url)
                                     .size(512)
-                                    .diskCacheKey(key)
+                                    .diskCacheKey(canonicalArtworkUrl(url))
                                     .memoryCachePolicy(CachePolicy.DISABLED)
                                     .build(),
                             )

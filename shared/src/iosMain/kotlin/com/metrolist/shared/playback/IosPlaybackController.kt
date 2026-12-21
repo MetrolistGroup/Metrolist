@@ -259,6 +259,7 @@ internal class IosPlaybackController(
     private fun interceptDeviceCommand(
         command: DcPlaybackCommand,
         expectedQueue: MusicQueueSnapshot = connectedQueue(),
+        requireActiveSession: Boolean = false,
     ): Boolean {
         // Count selections before Device Connect can intercept them. Automatic advances go straight to requestPlayback.
         when (command.action) {
@@ -270,7 +271,11 @@ internal class IosPlaybackController(
 
             else -> Unit
         }
-        return !castOwnsPlayback && deviceConnectRemote?.intercept(command, expectedQueue = expectedQueue) == true
+        return !castOwnsPlayback && deviceConnectRemote?.intercept(
+            command,
+            expectedQueue = expectedQueue,
+            requireActiveSession = requireActiveSession,
+        ) == true
     }
 
     internal fun bindListenTogether(manager: ListenTogetherManager) {
@@ -2548,16 +2553,27 @@ internal class IosPlaybackController(
         }
     }
 
-    override fun playQueueIndex(index: Int) {
+    override fun playQueueIndex(
+        index: Int,
+        backward: Boolean,
+    ) {
         if (guestLocked) return
         if (interceptDeviceCommand(
-                DcPlaybackCommand(DcPlaybackAction.SELECT, index = index, startPlaying = localSongChangeStartsPlayback()),
+                DcPlaybackCommand(
+                    DcPlaybackAction.SELECT,
+                    index = index,
+                    startPlaying = localSongChangeStartsPlayback(),
+                    preservePlaying = backward && Settings.shared.keepPausedOnSongChange,
+                ),
+                requireActiveSession = backward,
             )
         ) {
             return
         }
         val queue = activeQueue
-        queue.getOrNull(index)?.let { requestPlayback(it, queue, index, startPlaying = localSongChangeStartsPlayback()) }
+        queue.getOrNull(index)?.let {
+            requestPlayback(it, queue, index, startPlaying = localSongChangeStartsPlayback(), backward = backward)
+        }
     }
 
     override fun playSuggestedTrack(song: SongItem) {

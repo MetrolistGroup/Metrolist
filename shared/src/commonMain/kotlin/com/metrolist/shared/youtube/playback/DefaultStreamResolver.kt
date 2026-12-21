@@ -909,15 +909,23 @@ class DefaultStreamResolver(
                 extractPreferred()
             } else {
                 withTimeoutOrNull(PREFERRED_CLIENT_TIMEOUT_MS) {
-                    (
-                        if (!extractHints.wantVideo && !isLive && !extractHints.sabrFirst && extractHints.allowSabr &&
-                            extractHints.playbackClientOverrideId == null
-                        ) {
-                            extractAutomaticAudio()
-                        } else {
-                            extractPreferred()
+                    val result =
+                        try {
+                            if (!extractHints.wantVideo && !isLive && !extractHints.sabrFirst && extractHints.allowSabr &&
+                                extractHints.playbackClientOverrideId == null
+                            ) {
+                                extractAutomaticAudio()
+                            } else {
+                                extractPreferred()
+                            }
+                        } catch (error: StreamResolveException) {
+                            // InnerTubeX reports a missing watch config as NETWORK even when no player request ran.
+                            if (!error.isWatchConfigFailure()) throw error
+                            lastSelectionFailure = error
+                            null
                         }
-                    ).also { preferredTimedOut = false }
+                    preferredTimedOut = false
+                    result
                 }
             }
         val preferredFailure = lastSelectionFailure
@@ -1280,6 +1288,13 @@ private val ExtractedStream.finiteDurationSeconds: Long?
         mediaMetadata?.durationSeconds?.takeIf { it > 0L }
             ?: sabrBootstrap?.durationMs?.div(1000L)?.takeIf { it > 0L }
 
+private fun StreamResolveException.isWatchConfigFailure(): Boolean {
+    if (reason != StreamResolveException.Reason.NETWORK || cause !is IllegalStateException) return false
+    val failures = diagnostics?.attempts?.filterNot { it.outcome.startsWith("selection:") } ?: return false
+    return failures.isNotEmpty() &&
+        failures.all { (it.clientName == "WATCH_PAGE" || it.clientName == "WATCH_PAGE_AUTH") && it.outcome.startsWith("config:") }
+}
+
 /**
  * The last-resort stage only asks tokenless visionOS, so its verdict must not hide what the full client set
  * reported: a track visionOS calls unplayable can still play through WEB_REMIX.
@@ -1303,6 +1318,7 @@ private fun StreamResolveException.afterPreferredClients(
     return StreamResolveException(
         reason = if (unprovenUnavailable) StreamResolveException.Reason.NO_PLAYABLE_STREAM else (preferred ?: this).reason,
         message = (preferred ?: this).message.takeUnless { unprovenUnavailable } ?: "No playable stream found for this track.",
+        cause = preferred?.cause,
         diagnostics =
             StreamDiagnostics(
                 attempts = preferredAttempts + diagnostics?.attempts.orEmpty(),

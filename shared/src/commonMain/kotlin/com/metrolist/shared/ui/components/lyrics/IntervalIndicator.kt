@@ -19,9 +19,12 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
@@ -39,6 +42,7 @@ private const val GAP_FADE_MS = 200
 private const val GAP_HIDE_FADE_DELAY_MS = 500L
 private const val GAP_ENDED_MS = 800
 private const val GAP_CLOSE_MS = 850L
+private const val PROGRESS_SEMANTICS_STEPS = 100
 
 internal val IntervalIndicatorHeight = 72.dp
 
@@ -105,6 +109,19 @@ internal fun IntervalIndicator(
     val expanded = visible || holdOpen || (delayedClose && open)
 
     val hasVisibleRing by remember { derivedStateOf { animAlpha.value > 0f } }
+    val latestPositionMs by rememberUpdatedState(currentPositionMs)
+    val exactProgress =
+        remember(gapStartMs, gapEndMs) {
+            {
+                if (gapEndMs > gapStartMs) {
+                    ((latestPositionMs() - gapStartMs).toFloat() / (gapEndMs - gapStartMs).toFloat()).coerceIn(0f, 1f)
+                } else {
+                    0f
+                }
+            }
+        }
+    val progressStep = remember(exactProgress) { derivedStateOf { (exactProgress() * PROGRESS_SEMANTICS_STEPS).toInt() } }
+    val drawingRing = remember { booleanArrayOf(false) }
     val lastLayoutH = remember { intArrayOf(-1) }
     Box(
         modifier =
@@ -127,11 +144,15 @@ internal fun IntervalIndicator(
     ) {
         if (surfaceVisible && hasVisibleRing) {
             WavyCircularProgressIndicator(
+                // Material3 reads this lambda for semantics and for the arc, in its draw (Android) or its draw cache (desktop, iOS).
+                // Semantics observe only the step, so accessibility updates PROGRESS_SEMANTICS_STEPS times per gap. Reads made while
+                // the ring draws observe the exact value, so the arc stays smooth where the cache captures the progress.
                 progress = {
-                    if (gapEndMs > gapStartMs) {
-                        ((currentPositionMs() - gapStartMs).toFloat() / (gapEndMs - gapStartMs).toFloat()).coerceIn(0f, 1f)
+                    if (drawingRing[0]) {
+                        exactProgress()
                     } else {
-                        0f
+                        progressStep.value
+                        Snapshot.withoutReadObservation(exactProgress)
                     }
                 },
                 animate = isPlaying && visible,
@@ -142,6 +163,14 @@ internal fun IntervalIndicator(
                             this.alpha = animAlpha.value
                             scaleX = animScale.value
                             scaleY = animScale.value
+                        }.drawWithContent {
+                            exactProgress()
+                            drawingRing[0] = true
+                            try {
+                                drawContent()
+                            } finally {
+                                drawingRing[0] = false
+                            }
                         },
                 color = color,
                 trackColor = color.copy(alpha = 0.4f),

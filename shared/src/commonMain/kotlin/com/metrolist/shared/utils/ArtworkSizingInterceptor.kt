@@ -98,7 +98,7 @@ class ArtworkSizingInterceptor(
                     keepLargerFallback(cached)
                 }
             }
-            if (request.diskCachePolicy.readEnabled && loader.diskCache != null) {
+            if (request.diskCachePolicy.readEnabled) {
                 for (candidate in candidates) {
                     if (candidate in memoryCandidates) continue
                     val onDisk =
@@ -224,9 +224,9 @@ class ArtworkSizingInterceptor(
             result.diskCacheKey
                 ?: (result.request.data as? String)?.takeIf { result.dataSource == DataSource.MEMORY_CACHE }
                 ?: return false
-        val cache = loader.diskCache ?: return false
         val verified =
             withContext(Dispatchers.IO) {
+                val cache = loader.diskCache ?: return@withContext false
                 try {
                     cache.openSnapshot(key)?.use { snapshot ->
                         cache.fileSystem.read(snapshot.metadata) {
@@ -264,8 +264,8 @@ class ArtworkSizingInterceptor(
         rememberVerifiedSourceInMemory(result, source)
         if (!writeDisk) return
         val key = result.diskCacheKey ?: return
-        val cache = imageLoader().diskCache ?: return
         withContext(Dispatchers.IO) {
+            val cache = imageLoader().diskCache ?: return@withContext
             try {
                 cache.openSnapshot(key)?.use { snapshot ->
                     val response = cache.fileSystem.read(snapshot.metadata) { CacheNetworkResponse.readFrom(this) }
@@ -332,7 +332,7 @@ class ArtworkSizingInterceptor(
                 .diskCachePolicy(CachePolicy.DISABLED)
                 .build()
         val cache =
-            imageLoader().diskCache?.takeIf { request.diskCachePolicy.writeEnabled }
+            withContext(Dispatchers.IO) { imageLoader().diskCache }?.takeIf { request.diskCachePolicy.writeEnabled }
                 ?: return withRequest(refresh).proceed()
         val key = request.diskCacheKey ?: request.data.toString()
         val temporaryKey = "$key#refresh=${Uuid.random()}"

@@ -807,6 +807,7 @@ private fun SearchSuggestionsList(
                             text = text,
                             shape = searchListItemShape(index, recommendedItems.size),
                             onClick = { onItemClick(item) },
+                            onLongClick = { onItemLongClick(item) },
                             onMenuClick = if (isDesktop && item is SongItem) ({ onItemLongClick(item) }) else null,
                         )
                     }
@@ -893,6 +894,7 @@ private fun SearchSuggestionRow(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun SearchRecommendationRow(
     item: YTItem,
@@ -900,6 +902,7 @@ private fun SearchRecommendationRow(
     text: SearchContentText,
     shape: RoundedCornerShape,
     onClick: () -> Unit,
+    onLongClick: () -> Unit,
     onMenuClick: (() -> Unit)?,
 ) {
     if (item.isAiLabeled()) return
@@ -921,7 +924,7 @@ private fun SearchRecommendationRow(
                     .fillMaxWidth()
                     .heightIn(min = 72.dp)
                     .onSecondaryClick(onMenuClick)
-                    .clickable(onClick = onClick)
+                    .combinedClickable(onClick = onClick, onLongClick = onLongClick)
                     .padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),

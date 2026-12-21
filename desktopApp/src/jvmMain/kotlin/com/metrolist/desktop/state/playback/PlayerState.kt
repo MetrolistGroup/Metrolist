@@ -3174,11 +3174,19 @@ object PlayerState {
     fun playQueueOccurrence(
         key: Long,
         startPlayingOverride: Boolean? = null,
+        requireActiveSession: Boolean = false,
     ) {
         val state = queue.state.value
         val index = state.entries.indexOfFirst { it.key == key }
         val entry = state.entries.getOrNull(index) ?: return
-        playTrack(entry.song, queue.items.value, startIndex = index, queueEntryKey = key, startPlayingOverride = startPlayingOverride)
+        playTrack(
+            entry.song,
+            queue.items.value,
+            startIndex = index,
+            queueEntryKey = key,
+            startPlayingOverride = startPlayingOverride,
+            requireActiveSession = requireActiveSession,
+        )
     }
 
     private fun localSongChangeStartsPlayback(): Boolean =
@@ -3218,6 +3226,7 @@ object PlayerState {
         startPlayingOverride: Boolean? = null,
         advanceGeneration: Boolean = true,
         expectedReplacementGeneration: Long? = null,
+        requireActiveSession: Boolean = false,
     ) {
         if (expectedReplacementGeneration != null &&
             playbackReplacementGeneration != expectedReplacementGeneration
@@ -3236,6 +3245,7 @@ object PlayerState {
                 startIndex = playableStartIndex,
                 queueEntryKey = queueEntryKey,
                 startPlayingOverride = startPlayingOverride,
+                requireActiveSession = requireActiveSession,
                 advanceGeneration = advanceGeneration,
                 expectedReplacementGeneration = expectedReplacementGeneration,
             )
@@ -3258,6 +3268,7 @@ object PlayerState {
                     preserveHistory = false,
                 ),
                 expectedQueue = queue.snapshots.value,
+                requireActiveSession = requireActiveSession,
             )
         ) {
             return

@@ -737,32 +737,60 @@ private fun upsampledRows(
     val left = IntArray(width)
     val right = IntArray(width)
     val rightWeight = FloatArray(width)
-    for (x in 0 until width) {
-        val at = ((x + 0.5f) / factor - 0.5f).coerceIn(0f, smallWidth - 1f)
-        left[x] = at.toInt()
-        right[x] = min(left[x] + 1, smallWidth - 1)
-        rightWeight[x] = at - left[x]
-    }
-    val out = IntArray((last - first + 1) * width)
-    for (row in first..last) {
-        val at = ((row + 0.5f) / factor - 0.5f).coerceIn(0f, smallHeight - 1f)
-        val top = at.toInt() * smallWidth
-        val bottom = min(at.toInt() + 1, smallHeight - 1) * smallWidth
-        val bottomWeight = at - at.toInt()
+    samplePositions(0, factor, smallWidth, left, right, rightWeight)
+    val rows = last - first + 1
+    val top = IntArray(rows)
+    val bottom = IntArray(rows)
+    val bottomWeight = FloatArray(rows)
+    samplePositions(first, factor, smallHeight, top, bottom, bottomWeight)
+    val out = IntArray(rows * width)
+    for (row in 0 until rows) {
+        val topStart = top[row] * smallWidth
+        val bottomStart = bottom[row] * smallWidth
+        val wy = bottomWeight[row]
         for (x in 0 until width) {
-            val a = small[top + left[x]]
-            val b = small[top + right[x]]
-            val c = small[bottom + left[x]]
-            val d = small[bottom + right[x]]
+            val a = small[topStart + left[x]]
+            val b = small[topStart + right[x]]
+            val c = small[bottomStart + left[x]]
+            val d = small[bottomStart + right[x]]
             val wx = rightWeight[x]
-            out[(row - first) * width + x] =
+            out[row * width + x] =
                 (0xFF shl 24) or
-                (bilinear(a shr 16, b shr 16, c shr 16, d shr 16, wx, bottomWeight) shl 16) or
-                (bilinear(a shr 8, b shr 8, c shr 8, d shr 8, wx, bottomWeight) shl 8) or
-                bilinear(a, b, c, d, wx, bottomWeight)
+                (bilinear(a shr 16, b shr 16, c shr 16, d shr 16, wx, wy) shl 16) or
+                (bilinear(a shr 8, b shr 8, c shr 8, d shr 8, wx, wy) shl 8) or
+                bilinear(a, b, c, d, wx, wy)
         }
     }
     return out
+}
+
+// For each full-size coordinate from [start], the two reduced pixels around its centre and the weight of the second,
+// clamped to [0, size - 1]. Plain integer branches on purpose: the earlier float coerceIn plus min() read one past the
+// end of the reduced image on Android 8 and 9, although the source could not.
+private fun samplePositions(
+    start: Int,
+    factor: Int,
+    size: Int,
+    lower: IntArray,
+    upper: IntArray,
+    upperWeight: FloatArray,
+) {
+    val span = 2 * factor
+    for (i in lower.indices) {
+        // The centre of full-size pixel start + i sits at offset / span in reduced pixels.
+        val offset = 2 * (start + i) + 1 - factor
+        val below = if (offset > 0) offset / span else 0
+        if (offset <= 0 || below >= size - 1) {
+            val edge = if (offset <= 0) 0 else size - 1
+            lower[i] = edge
+            upper[i] = edge
+            upperWeight[i] = 0f
+        } else {
+            lower[i] = below
+            upper[i] = below + 1
+            upperWeight[i] = (offset - below * span) / span.toFloat()
+        }
+    }
 }
 
 private fun bilinear(

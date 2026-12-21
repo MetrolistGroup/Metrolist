@@ -114,22 +114,27 @@ version = appVersion
 
 val desktopMemoryJvmArgs =
     listOf(
-        "-XX:MaxDirectMemorySize=128m",
-        "-Xms32m",
+        "-XX:MaxDirectMemorySize=64m",
+        "-Xms16m",
         "-Xmx384m",
-        "-XX:+UseG1GC",
-        "-XX:MinHeapFreeRatio=10",
-        "-XX:MaxHeapFreeRatio=20",
-        "-XX:+ExplicitGCInvokesConcurrent",
-        "-XX:ParallelGCThreads=2",
-        "-XX:ConcGCThreads=1",
+        "-Xss512k",
+        "-XX:+UseSerialGC",
+        "-XX:NewRatio=5",
+        "-XX:MaxNewSize=8m",
+        "-XX:MinHeapFreeRatio=5",
+        "-XX:MaxHeapFreeRatio=12",
+        "-XX:MinMetaspaceFreeRatio=5",
+        "-XX:MaxMetaspaceFreeRatio=15",
         "-XX:TieredStopAtLevel=1",
         "-XX:CICompilerCount=1",
-        "-XX:ReservedCodeCacheSize=32m",
+        "-XX:InitialCodeCacheSize=2m",
+        "-XX:ReservedCodeCacheSize=12m",
         "-XX:TrimNativeHeapInterval=5000",
         "-XX:+UseCompactObjectHeaders",
-        "-Djdk.nio.maxCachedBufferSize=262144",
-        "-Dskiko.gpu.resourceCacheLimit=64m",
+        "-Djdk.nio.maxCachedBufferSize=65536",
+        "-Dkotlinx.coroutines.scheduler.core.pool.size=4",
+        "-Dkotlinx.coroutines.io.parallelism=8",
+        "-Dskiko.gpu.resourceCacheLimit=32m",
         "-Dorg.bytedeco.javacpp.maxPhysicalBytes=0",
         "-Dorg.bytedeco.javacpp.maxBytes=0",
     )
@@ -451,7 +456,7 @@ tasks.withType<JavaExec>().configureEach {
     javaLauncher.set(desktopJavaLauncher)
     val rootProjectDir = layout.projectDirectory.asFile.parentFile ?: rootDir
     workingDir = rootProjectDir
-    environment("MALLOC_ARENA_MAX", "4")
+    environment("MALLOC_ARENA_MAX", "2")
     if (platform == "linux") {
         environment("WEBKIT_DMABUF_RENDERER_FORCE_SHM", providers.environmentVariable("WEBKIT_DMABUF_RENDERER_FORCE_SHM").orElse("1").get())
         environment("MALLOC_MMAP_THRESHOLD_", providers.environmentVariable("MALLOC_MMAP_THRESHOLD_").orElse("131072").get())
@@ -646,15 +651,35 @@ tasks.withType<Test>().configureEach {
 }
 
 val sentryDebugMetaProperties = layout.buildDirectory.file("generated/sentry/sentry-debug-meta.properties")
-val sentrySourceRevision =
-    providers
-        .gradleProperty("metrolist.sourceRevision")
-        .orElse(providers.environmentVariable("GITHUB_SHA"))
-        .map(String::trim)
-        .filter { it.matches(Regex("[0-9a-fA-F]{40}")) }
-        .orElse("local")
-        .get()
-val sentryBundleId = UUID.nameUUIDFromBytes("com.metrolist.desktop:$platform:$appVersion:$sentrySourceRevision".encodeToByteArray())
+// Match the source roots uploaded by upload-desktop-sentry, independent of checkout path and Git history.
+val sentryBundleId =
+    run {
+        val root = rootDir
+        val identity = "com.metrolist.desktop:$platform:$appVersion"
+        val sources =
+            fileTree(root) {
+                include("desktopApp/src/jvmMain/kotlin/**")
+                include("shared/src/commonMain/kotlin/**", "shared/src/jvmSharedMain/kotlin/**", "shared/src/desktopMain/kotlin/**")
+            }
+        sources.elements.map { files ->
+            val digest = MessageDigest.getInstance("SHA-256")
+            digest.update(identity.encodeToByteArray())
+            val paths = files.map { it.asFile.relativeTo(root).invariantSeparatorsPath }
+            for (path in paths.sorted()) {
+                digest.update(path.encodeToByteArray())
+                digest.update(0)
+                digest.update(
+                    root
+                        .resolve(path)
+                        .readText()
+                        .replace("\r\n", "\n")
+                        .encodeToByteArray(),
+                )
+                digest.update(0)
+            }
+            UUID.nameUUIDFromBytes(digest.digest()).toString()
+        }
+    }
 val generateSentryDebugMetaProperties =
     tasks.register<WriteProperties>("generateSentryDebugMetaProperties") {
         destinationFile.set(sentryDebugMetaProperties)
@@ -946,8 +971,9 @@ afterEvaluate {
                 "-Xshare:auto",
                 "-XX:+VerifySharedSpaces",
                 "-XX:+AutoCreateSharedArchive",
-                "-XX:SharedArchiveFile=$cdsCache/appcds-$sentryBundleId.jsa",
             )
+            val cache = cdsCache
+            launcherJvmArgs.add(sentryBundleId.map { "-XX:SharedArchiveFile=$cache/appcds-$it.jsa" })
         }
     }
 }

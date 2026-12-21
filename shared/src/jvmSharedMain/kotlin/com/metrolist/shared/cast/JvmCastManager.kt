@@ -562,6 +562,9 @@ class JvmCastManager(
                         isBuffering = false,
                         hasEnded = false,
                         mediaGeneration = observedGeneration,
+                        // The abandoned load may have changed what the receiver is playing.
+                        queueEntry = null,
+                        mediaVideoId = null,
                     )
             }
             observeSessionState(activeSession, device, observedGeneration)

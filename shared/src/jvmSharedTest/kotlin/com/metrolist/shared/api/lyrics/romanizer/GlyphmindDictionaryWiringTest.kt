@@ -16,10 +16,13 @@ import io.ktor.http.headersOf
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import meow.nyx.glyphmind.Dictionaries
+import meow.nyx.glyphmind.DictionaryPack
 import meow.nyx.glyphmind.LanguageDetector
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
+import java.security.MessageDigest
+import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -53,7 +56,17 @@ class GlyphmindDictionaryWiringTest {
             withFixture(
                 MockEngine { request ->
                     requests++
-                    respond(responseBytes(request.url.toString()))
+                    val bytes = responseBytes(request.url.toString())
+                    val (first, last) =
+                        assertNotNull(request.headers[HttpHeaders.Range])
+                            .removePrefix("bytes=")
+                            .split('-')
+                            .map(String::toInt)
+                    respond(
+                        bytes.copyOfRange(first, last + 1),
+                        HttpStatusCode.PartialContent,
+                        headersOf(HttpHeaders.ContentRange, "bytes $first-$last/${bytes.size}"),
+                    )
                 },
             ) { fixture ->
                 assertTrue(fixture.prepare())
@@ -220,6 +233,46 @@ class GlyphmindDictionaryWiringTest {
                 )
                 fixture.assertUninstalled()
                 assertPreparationFailure("IOException")
+            }
+        }
+
+    @Test
+    fun interruptedMultiRangeDownloadResumesFromTheSavedOffset() =
+        runBlocking {
+            val bytes = Random(6521).nextBytes(2 * 1024 * 1024 + 4096)
+            val digest = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+            val large = DictionaryPack("resume-test-v1", "https://example.invalid/resume.bin", bytes.size.toLong(), digest)
+            val requested = mutableListOf<String>()
+            var failedRange: String? = null
+            val engine =
+                MockEngine { request ->
+                    val range = assertNotNull(request.headers[HttpHeaders.Range])
+                    requested += range
+                    val (first, last) = range.removePrefix("bytes=").split('-').map(String::toInt)
+                    if (first > 0 && failedRange == null) {
+                        failedRange = range
+                        throw IOException("connection dropped")
+                    }
+                    respond(
+                        bytes.copyOfRange(first, last + 1),
+                        HttpStatusCode.PartialContent,
+                        headersOf(HttpHeaders.ContentRange, "bytes $first-$last/${bytes.size}"),
+                    )
+                }
+            val root = Files.createTempDirectory("glyphmind-resume-").toFile()
+            try {
+                HttpClient(engine) { install(HttpTimeout) }.use { client ->
+                    val dictionaries = createGlyphmindDictionaries(root.absolutePath, client)
+                    assertFailsWith<IOException> { dictionaries.install(large) }
+                    assertContentEquals(bytes, dictionaries.install(large))
+                    assertContentEquals(bytes, dictionaries.readInstalled(large))
+                }
+                // The retry continues at the failed range instead of downloading the saved prefix again.
+                val failedAt = requested.indexOf(assertNotNull(failedRange))
+                assertEquals(failedRange, requested.getOrNull(failedAt + 1))
+                assertEquals(1, requested.count { it.startsWith("bytes=0-") })
+            } finally {
+                root.deleteRecursively()
             }
         }
 

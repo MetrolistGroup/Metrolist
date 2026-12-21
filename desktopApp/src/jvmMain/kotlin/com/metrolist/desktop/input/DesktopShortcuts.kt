@@ -279,7 +279,9 @@ private fun installGlobalShortcutDispatcher(
                 if (event is MouseEvent && event.id == MouseEvent.MOUSE_PRESSED && event.button == MouseEvent.BUTTON1) {
                     keyFocus.keyboardNavigation = false
                 }
-                if (event is MouseEvent) {
+                // AWT's LightweightDispatcher assumes every drag has a component, but tray icons don't.
+                if (event is MouseEvent && event.id == MouseEvent.MOUSE_DRAGGED && event.component?.isShowing != true) return
+                if (event is MouseEvent && event.component != null) {
                     val scrollEvent = desktopScrollEvent(event, toolkit.javaClass.name) ?: return
                     if (scrollEvent !== event) {
                         super.dispatchEvent(scrollEvent)

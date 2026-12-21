@@ -1,6 +1,6 @@
 # Romanization and language detection
 
-Metrolist uses [glyphmind 0.2.0](https://github.com/nyxiereal/glyphmind) for common Kotlin romanization and local language detection. Android consumes its JVM variant through Gradle module metadata. Desktop and iOS use the same rules, dictionary formats and model. There is no JavaScript engine or platform transliteration API in this path.
+Metrolist uses [glyphmind 0.3.0](https://github.com/nyxiereal/glyphmind) for common Kotlin romanization and local language detection. Android consumes its JVM variant through Gradle module metadata. Desktop and iOS use the same rules, dictionary formats and model. There is no JavaScript engine or platform transliteration API in this path.
 
 ## Display and timing
 
@@ -16,7 +16,7 @@ Han-only lines use the local detector when confident. Short or uncertain lines r
 
 The core pack contains all lookup tables, Unicode data and the detector model. The first conversion for an enabled script or the first automatic translation decision downloads it. Automatic detection needs core even for Latin-script lyrics. Japanese preparation also downloads its tokenizer dictionary, including for kana-only lines. Mandarin preparation also downloads its reading dictionary. Missing data preserves the original text. Plain lyrics remain available during preparation and failures retry on a later request.
 
-The host shares one lazy `DictionaryPacks` store between the romanizer and detector. It supplies Ktor downloads with a byte limit and timeout. Glyphmind pins release URLs under `nyxiereal/glyphmind`, byte sizes and SHA-256. Core uses tag `dict-v2`; the compatible Japanese and Mandarin packs retain `dict-v1`. It verifies downloads and staged files, serializes installs, and renames a complete staging directory atomically.
+The host shares one lazy `DictionaryPacks` store between the romanizer and detector. Glyphmind asks for each pack in byte ranges of at most 1 MiB, and the host fetches each range with an HTTP `Range` request, a byte limit and a 60-second timeout. It accepts `206 Partial Content` with the matching `Content-Range`, or `200 OK` only when the range covers the whole pack. Glyphmind keeps completed ranges in `.<id>.part`, so a slow or interrupted download of the 14.5 MB Japanese pack resumes on the next request instead of restarting. Glyphmind pins release URLs under `nyxiereal/glyphmind`, byte sizes and SHA-256. Core uses tag `dict-v2`; the compatible Japanese and Mandarin packs retain `dict-v1`. It verifies the complete file, serializes installs, and renames a complete staging directory atomically.
 
 Storage paths are:
 
@@ -46,8 +46,8 @@ Completed cached translations survive detector-policy changes when source, targe
 
 Run shared iOS compilation and simulator tests on macOS because Metrolist's other native interop dependencies require Apple SDKs. Glyphmind itself publishes all Apple klibs on Linux. Its repository owns the tokenizer oracle, romanizer regression tests, pack installation failure tests and held-out model check.
 
-Metrolist's `GlyphmindDictionaryWiringTest` runs on desktop and Android host tests with temporary storage and Ktor MockEngine. It covers core and Mandarin installs, offline reuse and detection, core-only Korean conversion, HTTP status and size checks, corrupted data, storage failures, cancellation and cleanup of the legacy directory.
+Metrolist's `GlyphmindDictionaryWiringTest` runs on desktop and Android host tests with temporary storage and Ktor MockEngine. It covers core and Mandarin installs through range responses, resuming an interrupted multi-range download, offline reuse and detection, core-only Korean conversion, HTTP status and size checks, corrupted data, storage failures, cancellation and cleanup of the legacy directory.
 
 The bundled upstream `NOTICE.md` and `LICENSE` stay at `files/licenses/glyphmind/`; the retained third-party texts sit in its `licenses/` subdirectory, matching the notice. Shared JAR verification checks those references and packaged files; release verification checks the retained files in the final package.
 
-The dependency is `com.github.nyxiereal.glyphmind:glyphmind:0.2.0` on JitPack. The JitPack repository in `settings.gradle.kts` is scoped to that group.
+The dependency is `com.github.nyxiereal.glyphmind:glyphmind:0.3.0` on JitPack. The JitPack repository in `settings.gradle.kts` is scoped to that group.

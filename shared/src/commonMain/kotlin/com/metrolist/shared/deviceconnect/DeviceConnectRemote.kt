@@ -43,7 +43,7 @@ class DeviceConnectRemote(
     private val _state = MutableStateFlow(DcSyncState())
     val state: StateFlow<DcSyncState> = _state.asStateFlow()
     val isActive: Boolean get() = state.value.sessionId != null
-    val hasActiveOrPendingSession: Boolean get() = startingDefaultPlayback || isActive
+    val hasActiveOrPendingSession: Boolean get() = pendingDefaultPlayback != null || isActive
 
     val willStartRemotePlayback: Boolean get() = isActive || availableDefaultDevice() != null
 
@@ -54,6 +54,7 @@ class DeviceConnectRemote(
 
     val isFollowing: Boolean get() = isActive && state.value.targetId != localDeviceId()
     val targetSupportsPlaybackPitch: Boolean get() = state.value.targetId in pitchPeers
+    val sessionPlaying: Boolean? get() = canonical?.takeIf { it.sessionId == state.value.sessionId }?.playback?.playing
     val queueRevision: Long? get() = canonical?.queueRevision
     val trackRevision: Long? get() = canonical?.trackRevision
 
@@ -91,7 +92,11 @@ class DeviceConnectRemote(
 
     @Volatile private var applying = false
 
-    @Volatile private var startingDefaultPlayback = false
+    private class PendingDefaultPlayback {
+        var appliedLocally = false
+    }
+
+    @Volatile private var pendingDefaultPlayback: PendingDefaultPlayback? = null
 
     @Volatile private var defaultPlaybackGeneration = 0L
 
@@ -133,7 +138,7 @@ class DeviceConnectRemote(
 
     fun cancelPendingDefaultPlayback() {
         defaultPlaybackGeneration++
-        startingDefaultPlayback = false
+        pendingDefaultPlayback = null
     }
 
     fun attach(playback: DeviceConnectPlaybackPort) {
@@ -163,12 +168,15 @@ class DeviceConnectRemote(
         expectedQueueRevision: Long? = null,
         expectedSessionId: String? = null,
         expectedQueue: MusicQueueSnapshot? = null,
+        requireActiveSession: Boolean = false,
     ): Boolean {
+        val pending = pendingDefaultPlayback
         val expectedSession = state.value.sessionId
         if (expectedSessionId != null && expectedSessionId != expectedSession) return true
-        if (expectedSession == null && !startingDefaultPlayback &&
+        if (expectedSession == null && pending == null &&
             (
-                command.action !in setOf(DcPlaybackAction.PLAY, DcPlaybackAction.SELECT, DcPlaybackAction.REPLACE_QUEUE) ||
+                requireActiveSession ||
+                    command.action !in setOf(DcPlaybackAction.PLAY, DcPlaybackAction.SELECT, DcPlaybackAction.REPLACE_QUEUE) ||
                     availableDefaultDevice() == null ||
                     command.songs.any { it.isLocal || it.id.startsWith("local_") } ||
                     (
@@ -194,20 +202,23 @@ class DeviceConnectRemote(
                 command
             }
         val defaultPlaybackGeneration = defaultPlaybackGeneration
-        if (expectedSession == null) startingDefaultPlayback = true
+        val start = if (expectedSession == null && !requireActiveSession) PendingDefaultPlayback() else null
+        if (start != null) pendingDefaultPlayback = start
         val accepted =
             enqueue {
                 if (defaultPlaybackGeneration != this@DeviceConnectRemote.defaultPlaybackGeneration) return@enqueue
                 if (expectedSession != null && expectedSession != state.value.sessionId) return@enqueue
                 if (!isActive) {
+                    // Follow a successful local fallback without retrying a failed transfer.
+                    if (requireActiveSession && pending?.appliedLocally != true) return@enqueue
                     try {
-                        startDefaultPlayback(command, expectedQueue)
+                        startDefaultPlayback(command, expectedQueue, start)
                     } finally {
-                        startingDefaultPlayback = false
+                        if (start != null && pendingDefaultPlayback === start) pendingDefaultPlayback = null
                     }
                     return@enqueue
                 }
-                startingDefaultPlayback = false
+                pendingDefaultPlayback = null
                 if (command.isQueueIndexed()) {
                     val displayed = (expectedQueue ?: port?.snapshot()?.queue)?.forDeviceConnect()
                     val current = canonical?.playback?.queue
@@ -239,7 +250,7 @@ class DeviceConnectRemote(
                     handleCommand(localDeviceId(), checkedCommand, commandRevision)
                 }
             }
-        if (!accepted) startingDefaultPlayback = false
+        if (!accepted && start != null && pendingDefaultPlayback === start) pendingDefaultPlayback = null
         return true
     }
 
@@ -437,6 +448,7 @@ class DeviceConnectRemote(
     private suspend fun startDefaultPlayback(
         command: DcPlaybackCommand,
         expectedQueue: MusicQueueSnapshot?,
+        start: PendingDefaultPlayback?,
     ) {
         val playback = port ?: return fail(DcSyncError.UNAVAILABLE)
         val local = playback.snapshot()
@@ -445,7 +457,7 @@ class DeviceConnectRemote(
         }
         val next = reduceDcPlayback(local, command, useLegacyShuffle())?.playback ?: return fail(DcSyncError.INVALID_MESSAGE)
         if (!validDcPlayback(next)) return fail(DcSyncError.INVALID_MESSAGE)
-        val target = availableDefaultDevice()
+        val target = if (start != null) availableDefaultDevice() else null
         val snapshot = DcPlaybackSnapshot(newId(), 1L, 1L, 1L, next, monotonicClockMs(), newId())
         if (target != null && next.isShareableDeviceConnectState() &&
             fitsTransport(DcSyncMessageType.TRANSFER, snapshot.copy(playback = next.forWire()))
@@ -453,6 +465,7 @@ class DeviceConnectRemote(
             startTransfer(target, next)
         } else {
             playback.apply(snapshot, next.positionMs) { port === playback && !isActive }
+            start?.appliedLocally = port === playback && !isActive
         }
     }
 
@@ -532,7 +545,7 @@ class DeviceConnectRemote(
         controllerAnchorMs = monotonicClockMs()
         _state.value =
             DcSyncState(sessionId = sessionId, targetId = deviceId, playbackAvailable = port != null)
-        startingDefaultPlayback = false
+        pendingDefaultPlayback = null
         port?.setExternalReportingEnabled(enabled = false, session = null)
         port?.setAudioOutputEnabled(false)
         port?.setControllerPlayback(

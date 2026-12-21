@@ -78,6 +78,7 @@ import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.PodcastPage
 import com.metrolist.shared.model.RadioQueuePage
+import com.metrolist.shared.model.SearchContinuation
 import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SearchResultPage
 import com.metrolist.shared.model.SearchSuggestions
@@ -1911,6 +1912,7 @@ class YouTubeRepository(
         session: InnerTube.SessionSnapshot,
         block: suspend (YouTubeSearchOperations) -> T,
     ): T {
+        searchOperations.awaitPendingHistoryWrites()
         requireCurrentSession(session)
         val requestTube = innerTube.createIsolatedSession(true)
         requestTube.replaceSession(
@@ -1936,7 +1938,7 @@ class YouTubeRepository(
     suspend fun searchFiltered(
         query: String,
         filter: SearchFilter,
-        continuation: String? = null,
+        continuation: SearchContinuation? = null,
         recordSearchHistory: Boolean = false,
         allowOfflineFallback: Boolean = true,
         applyContentFilters: Boolean = true,

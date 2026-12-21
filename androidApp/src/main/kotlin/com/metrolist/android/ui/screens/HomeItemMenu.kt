@@ -57,8 +57,10 @@ import com.metrolist.shared.ui.menu.loadMediaItemSongs
 import com.metrolist.shared.utils.ShareUrls
 import com.metrolist.shared.utils.evictArtworkCache
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -178,8 +180,10 @@ internal fun HomeItemMenu(
                         scope.launch {
                             val refreshed = refetchSongMetadata(database, musicVideoResolver, song)
                             if (refreshed != null) {
-                                imageLoader.evictArtworkCache(song.thumbnail)
-                                imageLoader.evictArtworkCache(refreshed.thumbnail)
+                                withContext(Dispatchers.IO) {
+                                    imageLoader.evictArtworkCache(song.thumbnail)
+                                    imageLoader.evictArtworkCache(refreshed.thumbnail)
+                                }
                                 onSongMetadataUpdated(refreshed)
                             }
                             Toast

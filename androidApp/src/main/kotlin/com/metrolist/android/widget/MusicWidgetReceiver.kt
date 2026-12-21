@@ -15,6 +15,7 @@ import com.metrolist.android.App
 import com.metrolist.android.playback.MusicService
 import com.metrolist.android.utils.launchAsync
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import timber.log.Timber
@@ -72,7 +73,7 @@ internal fun BroadcastReceiver.refreshPlayerWidgets(
     beforeRefresh: () -> Unit = {},
     updateIdle: suspend () -> Unit,
 ) {
-    launchAsync {
+    launchAsync(Dispatchers.IO) {
         try {
             (context.applicationContext as App).startup.await()
             beforeRefresh()

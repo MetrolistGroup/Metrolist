@@ -361,7 +361,7 @@ kotlin {
         }
         getByName("commonMain") {
             dependencies {
-                implementation("com.github.nyxiereal.glyphmind:glyphmind:0.2.0")
+                implementation("com.github.nyxiereal.glyphmind:glyphmind:0.3.0")
                 api("com.github.MetrolistGroup.innertubex:innertubex:$innerTubeXVersion")
                 api(libs.runtime)
                 api(libs.foundation)
@@ -741,16 +741,7 @@ val generateBuildConfig =
         inputs.property("lastFmSecret", buildsFoss.map { if (it) committedLastFmSecret else lastFmSecret })
         inputs.property("lyprioBaseUrl", buildsFoss.map { if (it) "" else lyprioBaseUrl })
         inputs.property("lyprioHmacKey", buildsFoss.map { if (it) "" else lyprioHmacKey })
-        val sourceRevision =
-            providers
-                .gradleProperty("metrolist.sourceRevision")
-                .orElse(providers.environmentVariable("GITHUB_SHA"))
-                .map(String::trim)
-                .filter { it.matches(Regex("[0-9a-fA-F]{40}")) }
-                .orElse("")
-                .get()
         inputs.property("appVersion", appVersion)
-        inputs.property("sourceRevision", sourceRevision)
         inputs.property("bundledLanguageTags", bundledLanguageTags.joinToString(","))
 
         inputs.property("debug", buildsFoss.map { metrolistDebugProp ?: xcodeDebug ?: (!it && !isReleaseTask) })
@@ -776,7 +767,6 @@ val generateBuildConfig =
                     const val LYPRIO_BASE_URL = "${inputs.properties["lyprioBaseUrl"]}"
                     const val LYPRIO_HMAC_KEY = "${inputs.properties["lyprioHmacKey"]}"
                     const val APP_VERSION = "${inputs.properties["appVersion"]}"
-                    const val SOURCE_REVISION = "${inputs.properties["sourceRevision"]}"
                     const val BUNDLED_LANGUAGE_TAGS = "${inputs.properties["bundledLanguageTags"]}"
                     const val DEBUG = ${inputs.properties["debug"]}
                 }

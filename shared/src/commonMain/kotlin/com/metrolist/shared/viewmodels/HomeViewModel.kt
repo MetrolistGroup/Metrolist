@@ -2053,11 +2053,8 @@ class HomeViewModel(
         val userPlaylistIds = state.userPlaylists.mapTo(mutableSetOf()) { it.id.removePrefix("VL") }
         val eligible =
             pool.eligible(
-                isGateVisible = { Settings.shared.shouldShowHomeSection(it.key, it.title, it.legacyKey) },
-                hiddenItemIds =
-                    speedDialHiddenItemIds(state, titles) { key, title, legacyKey ->
-                        Settings.shared.shouldShowHomeSection(key, title, legacyKey)
-                    },
+                isGateVisible = { Settings.shared.canRecommendFromHomeSection(it.key, it.title, it.legacyKey) },
+                hiddenItemIds = speedDialHiddenItemIds(state, titles, Settings.shared::canRecommendFromHomeSection),
                 isExcluded = {
                     filter.hides(it) || BlockedContent.isBlocked(it, blocks) ||
                         (it is PlaylistItem && canonicalHomeItemId(it) in userPlaylistIds)

@@ -14,9 +14,12 @@ import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.toSongItem
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
@@ -133,18 +136,23 @@ object PodcastLibrary {
         saved: Boolean,
         repository: YouTubeRepository = GlobalYouTubeRepository.instance,
     ): Result<EpisodeItem> {
-        val result =
-            repository.setEpisodeSavedWithToken(
-                episodeId = episode.id,
-                saved = saved,
-                playlistSetVideoId = episode.playlistSetVideoId,
-            )
-        if (result.isFailure) return Result.failure(result.exceptionOrNull()!!)
+        // Signed out, the episode is saved only in the local library.
+        val playlistSetVideoId =
+            if (repository.canManagePlaylists()) {
+                repository
+                    .setEpisodeSavedWithToken(
+                        episodeId = episode.id,
+                        saved = saved,
+                        playlistSetVideoId = episode.playlistSetVideoId,
+                    ).getOrElse { return Result.failure(it) }
+            } else {
+                null
+            }
 
         val updated =
             episode.copy(
                 saved = saved,
-                playlistSetVideoId = if (saved) result.getOrNull() ?: episode.playlistSetVideoId else null,
+                playlistSetVideoId = if (saved) playlistSetVideoId ?: episode.playlistSetVideoId else null,
             )
         val now = Clock.System.now().toLocalDateTime(TimeZone.UTC)
         database.withDatabaseTransaction {
@@ -160,7 +168,8 @@ object PodcastLibrary {
         saved: Boolean,
         repository: YouTubeRepository = GlobalYouTubeRepository.instance,
     ): Result<PodcastItem> {
-        if (!repository.setPodcastSaved(podcast.id, saved)) {
+        // Signed out, the podcast is saved only in the local library.
+        if (repository.canManagePlaylists() && !repository.setPodcastSaved(podcast.id, saved)) {
             return Result.failure(IllegalStateException("Unable to update saved podcast"))
         }
 
@@ -192,6 +201,28 @@ object PodcastLibrary {
         _libraryChanges.tryEmit(Unit)
         return Result.success(podcast)
     }
+
+    /**
+     * YouTube reports nothing as saved to a signed-out session, so the local library holds the saved state.
+     * Emits null while signed in, when the YouTube state applies.
+     */
+    fun signedOutPodcastSaved(
+        database: MusicDatabase,
+        podcastId: String,
+        repository: YouTubeRepository = GlobalYouTubeRepository.instance,
+    ): Flow<Boolean?> =
+        combine(database.dao().podcast(podcastId), repository.sessionFlow) { podcast, _ ->
+            if (repository.canManagePlaylists()) null else podcast?.bookmarkedAt != null
+        }.distinctUntilChanged()
+
+    /** Like [signedOutPodcastSaved], for the IDs of saved episodes. */
+    fun signedOutSavedEpisodeIds(
+        database: MusicDatabase,
+        repository: YouTubeRepository = GlobalYouTubeRepository.instance,
+    ): Flow<Set<String>?> =
+        combine(database.dao().savedPodcastEpisodesByCreateDateAsc(), repository.sessionFlow) { episodes, _ ->
+            if (repository.canManagePlaylists()) null else episodes.mapTo(hashSetOf()) { it.id }
+        }.distinctUntilChanged()
 
     suspend fun updatePlaybackPosition(
         database: MusicDatabase,

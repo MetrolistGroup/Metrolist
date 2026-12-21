@@ -6,10 +6,13 @@
 package com.metrolist.shared.ui.theme
 
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Shapes
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
+// Morph-safe so the expressive components that morph between theme shapes cannot reach negative corners.
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 val MetrolistShapes =
     Shapes(
         extraSmall = RoundedCornerShape(16.dp),
@@ -17,7 +20,18 @@ val MetrolistShapes =
         medium = RoundedCornerShape(24.dp),
         large = RoundedCornerShape(28.dp),
         extraLarge = RoundedCornerShape(32.dp),
-    )
+    ).run {
+        copy(
+            extraSmall = extraSmall.morphSafe(),
+            small = small.morphSafe(),
+            medium = medium.morphSafe(),
+            large = large.morphSafe(),
+            extraLarge = extraLarge.morphSafe(),
+            largeIncreased = largeIncreased.morphSafe(),
+            extraLargeIncreased = extraLargeIncreased.morphSafe(),
+            extraExtraLarge = extraExtraLarge.morphSafe(),
+        )
+    }
 
 private val EnhancedSmallThumbnailShape = RoundedCornerShape(8.dp)
 private val EnhancedThumbnailShape = RoundedCornerShape(12.dp)

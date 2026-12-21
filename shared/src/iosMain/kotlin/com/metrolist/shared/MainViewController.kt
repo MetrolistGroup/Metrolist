@@ -101,6 +101,7 @@ import com.metrolist.shared.ui.mobile.rememberVoiceOverEnabled
 import com.metrolist.shared.ui.onboarding.IosOnboarding
 import com.metrolist.shared.ui.settings.BackupRestorePage
 import com.metrolist.shared.ui.settings.BackupRestoreStatus
+import com.metrolist.shared.ui.settings.IosAppearanceProvider
 import com.metrolist.shared.ui.settings.IosNativeFiles
 import com.metrolist.shared.ui.settings.IosPlaylistImportSettings
 import com.metrolist.shared.ui.settings.IosStorageSettingsPage
@@ -182,7 +183,10 @@ fun handleOpenUrl(url: String) {
 @Composable
 fun MetrolistIOSApp() {
     IosDisplayRegionsHost {
-        IosDensityProvider { MetrolistIOSContent() }
+        IosDensityProvider {
+            // The app resolves strings before MobileApp installs its theme.
+            IosAppearanceProvider { MetrolistIOSContent() }
+        }
     }
 }
 

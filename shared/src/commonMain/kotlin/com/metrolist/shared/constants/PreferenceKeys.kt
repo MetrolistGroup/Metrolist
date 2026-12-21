@@ -32,6 +32,7 @@ val CastVolumeStepKey = "castVolumeStep"
 val ShowPlayerCastButtonKey = "showPlayerCastButton"
 val ShowPlayerVideoButtonKey = "showPlayerVideoButton"
 
+val ShowOnlySelectedHomeSectionsKey = "showOnlySelectedHomeSections"
 val HiddenHomeItemsJsonKey = "hiddenHomeItemsJson"
 val HiddenLibraryUndoHintShownKey = "hiddenLibraryUndoHintShown"
 val HiddenHomeUndoHintShownKey = "hiddenHomeUndoHintShown"
@@ -293,6 +294,7 @@ val LibrarySortDirectionKey = "library_sort_direction"
 val GridItemSizeKey = "grid_item_size"
 
 val PersistentPlaybackPositionKey = "persistentPlaybackPosition"
+val PersistentPlaybackStateKey = "persistentPlaybackState"
 
 val AndroidLastStorageAuditKey = "androidLastStorageAudit"
 val AndroidStorageAuditLocationKey = "androidStorageAuditLocation"

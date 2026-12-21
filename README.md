@@ -62,7 +62,7 @@ Metrofork is an Android-focused fork of [Metrolist](https://github.com/Metrolist
 <h1><a id="download-now"></a>Download now</h1>
 
 <h3>Android</h3>
-<p><sub>Android 7+ · updates itself from inside the app</sub></p>
+<p><sub>Android 7+ · standard builds update in the app · <a href="docs/install/android.md#update-and-uninstall">FOSS updates</a></sub></p>
 <p>
   <a href="https://github.com/a-chhiong/Metrofork/releases/latest/download/Metrofork.apk"><img alt="Download the Metrofork Android APK" src="assets/badges/platform/android-stable.svg"></a>
 </p>

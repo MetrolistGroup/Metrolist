@@ -55,8 +55,15 @@ internal class FixedStepWheelScrollConfig(
     ): Offset {
         // A smoothWheelScroll container animates this event itself; Foundation must not scroll as well.
         if (isSmoothWheelClaimed(event)) return Offset.Zero
-        val wheel = event.lineWheelEvent ?: return with(platformConfig) { calculateMouseWheelScroll(event, bounds) }
+        val wheel = event.lineWheelEvent ?: return platformConfig.platformWheelScroll(this, event, bounds)
         val delta = event.changes.fold(Offset.Zero) { sum, change -> sum + change.scrollDelta }
         return delta * -(wheel.scrollAmount * WHEEL_LINE_HEIGHT.toPx())
     }
 }
+
+// Keep the wrapper out of scope so Kotlin cannot resolve the call back to its override.
+private fun ScrollConfig.platformWheelScroll(
+    density: Density,
+    event: PointerEvent,
+    bounds: IntSize,
+): Offset = density.calculateMouseWheelScroll(event, bounds)

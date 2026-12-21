@@ -190,11 +190,13 @@ object ComposeTrayManager {
             if (tao != null) {
                 isWindowVisible.value = false
                 tao.hide()
+                SkiaCacheCleaner.purgeForHiddenWindow()
                 return@runOnDesktopUiThread
             }
             val window = mainWindow?.takeIf { it.isDisplayable } ?: return@runOnDesktopUiThread
             isWindowVisible.value = false
             window.isVisible = false
+            SkiaCacheCleaner.purgeForHiddenWindow()
         }
     }
 

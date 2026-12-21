@@ -46,7 +46,7 @@ import com.metrolist.shared.generated.resources.preview
 import com.metrolist.shared.generated.resources.retry
 import com.metrolist.shared.model.AgentInfo
 import com.metrolist.shared.model.LyricsEntry
-import com.metrolist.shared.model.LyricsProviderResult
+import com.metrolist.shared.model.MlxDocument
 import com.metrolist.shared.playback.PlaybackSeekSource
 import com.metrolist.shared.repository.LYRICS_PREVIEW_DURATION_MS
 import com.metrolist.shared.repository.LYRICS_PREVIEW_VIDEO_ID
@@ -57,8 +57,9 @@ import com.metrolist.shared.ui.components.lyrics.LyricsView
 import com.metrolist.shared.ui.components.withPlaybackAnimationFrame
 import com.metrolist.shared.viewmodels.PlayerViewModel
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 import org.koin.mp.KoinPlatform
 import kotlin.time.Duration.Companion.milliseconds
@@ -107,6 +108,12 @@ fun PlayerLyricsSettingsPreview(
     )
 }
 
+private class PreviewLyrics(
+    val providerName: String,
+    val document: MlxDocument?,
+    val lines: List<LyricsEntry>,
+)
+
 @Composable
 fun LyricsSettingsPreview(
     modifier: Modifier = Modifier,
@@ -127,16 +134,19 @@ fun LyricsSettingsPreview(
 ) {
     val useCurrentLyrics = useCurrentLyricsForPreview(songId, isPlaying, currentLyrics)
     val repository = remember { KoinPlatform.getKoin().get<LyricsRepository>() }
-    var result by remember { mutableStateOf<LyricsProviderResult?>(null) }
+    var result by remember { mutableStateOf<PreviewLyrics?>(null) }
     var loading by remember { mutableStateOf(true) }
     var attempt by remember { mutableIntStateOf(0) }
     LaunchedEffect(repository, attempt, useCurrentLyrics, Settings.shared.lyricsYoutubeCaptionsEnabled) {
         if (useCurrentLyrics) return@LaunchedEffect
         loading = true
         try {
-            val preview = repository.getPreviewLyrics()
-            ensureActive()
-            result = preview
+            result =
+                withContext(Dispatchers.Default) {
+                    val preview = repository.getPreviewLyrics() ?: return@withContext null
+                    val document = LyricsUtils.parseMlxDocument(preview.lyrics)
+                    PreviewLyrics(preview.providerName, document, document?.lines ?: LyricsUtils.parseLyrics(preview.lyrics))
+                }
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {
@@ -145,8 +155,8 @@ fun LyricsSettingsPreview(
             loading = false
         }
     }
-    val document = remember(result) { result?.let { LyricsUtils.parseMlxDocument(it.lyrics) } }
-    val lyrics = remember(result, document) { document?.lines ?: result?.let { LyricsUtils.parseLyrics(it.lyrics) }.orEmpty() }
+    val document = result?.document
+    val lyrics = result?.lines.orEmpty()
     val duration = maxOf(LYRICS_PREVIEW_DURATION_MS, document?.song?.durationMs ?: 0L, lyrics.maxOfOrNull { it.endTime ?: it.time } ?: 0L)
     var seekPosition by remember(result) { mutableLongStateOf(lyrics.firstOrNull { it.text.isNotBlank() }?.time ?: 0L) }
     var position by remember(result) { mutableLongStateOf(seekPosition) }

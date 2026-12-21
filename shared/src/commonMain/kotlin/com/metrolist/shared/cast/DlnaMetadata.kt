@@ -1,5 +1,17 @@
 package com.metrolist.shared.cast
 
+internal fun dlnaMetadataCandidates(
+    mediaUrl: String,
+    media: CastMedia,
+): List<String> =
+    buildList {
+        add(dlnaTrackMetadata(mediaUrl, media))
+        if (media.durationMs > 0L) add(dlnaTrackMetadata(mediaUrl, media, minimal = true))
+        // Some renderers only accept a bare resource or no metadata at all.
+        add(dlnaTrackMetadata(mediaUrl, media.copy(durationMs = 0L), minimal = true))
+        add("")
+    }
+
 internal fun dlnaTrackMetadata(
     mediaUrl: String,
     media: CastMedia,
@@ -7,7 +19,7 @@ internal fun dlnaTrackMetadata(
 ): String {
     val mimeType = requireNotNull(media.resource.mimeType).substringBefore(';').trim()
     // Sonos never ends a track with an explicit zero duration, so omit unknown durations.
-    val durationAttribute = if (media.durationMs > 0L && !minimal) " duration=\"${formatDlnaTime(media.durationMs)}\"" else ""
+    val durationAttribute = if (media.durationMs > 0L) " duration=\"${formatDlnaTime(media.durationMs)}\"" else ""
     val sizeAttribute =
         media.resource.contentLengthBytes
             ?.takeIf { it > 0L && !minimal }
@@ -36,6 +48,37 @@ private fun StringBuilder.appendOptionalTrackMetadata(media: CastMedia) {
     media.artworkUrl?.takeIf(String::isNotBlank)?.let {
         append("<upnp:albumArtURI>${xmlEscape(it)}</upnp:albumArtURI>")
     }
+}
+
+// A cancelled handoff can resume observation after SetAVTransportURI but before Play or Seek finishes.
+internal fun CastSessionState.withAcceptedDlnaTrack(
+    durationMs: Long,
+    mediaGeneration: Long,
+): CastSessionState =
+    if (connected) {
+        CastSessionState(connected = true, durationMs = durationMs, volume = volume, mediaGeneration = mediaGeneration)
+    } else {
+        this
+    }
+
+internal fun dlnaTrackDurationMs(
+    mediaDurationMs: Long,
+    currentMs: Long,
+    trackDuration: String?,
+    isSamsung: Boolean,
+): Long {
+    // Samsung TVs can report 0:10 throughout a longer song, even after RelTime passes it.
+    if (isSamsung && mediaDurationMs > 0L) return mediaDurationMs
+    return trackDuration?.let(::parseDlnaTime)?.takeIf { it > 0L } ?: currentMs
+}
+
+internal fun StringBuilder.appendDlnaHeaders(
+    durationMs: Long,
+    mediaInfoRequested: Boolean,
+) {
+    append("transferMode.dlna.org: Streaming\r\n")
+    append("contentFeatures.dlna.org: $DLNA_CONTENT_FEATURES\r\n")
+    if (mediaInfoRequested && durationMs > 0L) append("MediaInfo.sec: SEC_Duration=$durationMs;\r\n")
 }
 
 internal fun formatDlnaTime(positionMs: Long): String {
@@ -94,4 +137,4 @@ internal fun xmlEscape(value: String): String =
         }
     }
 
-internal const val DLNA_CONTENT_FEATURES = "DLNA.ORG_OP=01;DLNA.ORG_CI=0;DLNA.ORG_FLAGS=01700000000000000000000000000000"
+private const val DLNA_CONTENT_FEATURES = "DLNA.ORG_OP=01;DLNA.ORG_CI=0;DLNA.ORG_FLAGS=01700000000000000000000000000000"

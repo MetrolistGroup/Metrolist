@@ -26,7 +26,9 @@ Linux launchers default `WEBKIT_DISABLE_DMABUF_RENDERER` and `WEBKIT_DISABLE_COM
 
 ## PO tokens
 
-The hidden PO-token WebView is created on first use and reused until shutdown. Idle release navigates it to `about:blank`; the next request loads a fresh attestation document. This bounds native views and contexts because Wry 0.54.2 can retain them after disposal. One idle WebKit process can remain resident. Login and Last.fm views keep their own lifecycles. The runtime loads pages and runs scripts through the native view, not through Compose state, because a window hidden to the tray renders no frames and never recomposes. A request that times out fails on its own and does not disable the WebView.
+Desktop prefers the bundled `bgutil` PO-token sidecar over the hidden browser WebView so normal playback avoids loading WebKitGTK, WebView2 or WKWebView into memory. The managed sidecar starts on demand, pre-mints tokens for the next two queued tracks while warm, keeps minted tokens cached for ten minutes, and stops itself after three seconds of inactivity.
+
+When the sidecar is unavailable or fails, such as on Windows ARM64 where no sidecar binary exists, or when a playback profile requires webpage attestation, the provider uses the hidden page-bound WebView on demand. That hidden WebView is created on first use and reused until shutdown. Idle release navigates it to `about:blank` after fifteen seconds; the next request loads a fresh attestation document. This bounds native views and contexts because Wry 0.54.2 can retain them after disposal. One idle WebKit process can remain resident after fallback. Login and Last.fm views keep their own lifecycles. The runtime loads pages and runs scripts through the native view, not through Compose state, because a window hidden to the tray renders no frames and never recomposes. A request that times out fails on its own and does not disable the WebView.
 
 On Windows, the event dispatch thread creates both the hidden WebView2 parent window and its browser. The parent has no owner. Attaching the browser to the main AWT frame can deadlock the toolkit and event dispatch threads when an input method such as Weasel positions its candidate window.
 
@@ -131,7 +133,7 @@ Local builds and source recipes outside CI use Bytedeco's Maven natives automati
 ./gradlew :desktopApp:packageReleaseDmg
 ```
 
-The AppImage script writes `dist/Metrolist.AppImage` and accepts `GRADLE` to select the Gradle command. The DMG task requires macOS and writes under `desktopApp/build/compose/binaries/main-release/dmg/`. The bundle declares macOS 15.0 as its minimum because Bytedeco's FFmpeg dylibs target macOS 15; older systems could open the app but failed to load FFmpeg at playback. Packages include their own runtime.
+The AppImage script writes `dist/Metrolist.AppImage` and accepts `GRADLE` to select the Gradle command. When `METROLIST_APPIMAGE_UPDATE_INFORMATION` is set, both the JVM and `--native-appdir` builds embed it as the AppImage [update information](https://github.com/AppImage/AppImageSpec/blob/master/draft.md#update-information). Local builds leave it unset, so they embed none. The DMG task requires macOS and writes under `desktopApp/build/compose/binaries/main-release/dmg/`. The bundle declares macOS 15.0 as its minimum because Bytedeco's FFmpeg dylibs target macOS 15; older systems could open the app but failed to load FFmpeg at playback. Packages include their own runtime.
 
 The AppImage script and Windows and macOS release workflows pass `-Pmetrolist.debug=false` so release packages use the release title and settings.
 
@@ -247,9 +249,9 @@ The hidden desktop Devtools page has a Render backend setting and a Restart app 
 
 The preference takes effect on restart, before AWT and Skiko initialize. An explicit `SKIKO_RENDER_API` or `-Dskiko.renderApi` takes priority. Skiko uses its own fallback when a selected renderer cannot initialize. With logging enabled, the first painted window logs the requested and actual APIs as `Skiko render API: requested=... actual=...`. Include that line when reporting backend comparisons.
 
-Skiko's GPU resource-cache budget defaults to 64 MiB per context (`skiko.gpu.resourceCacheLimit=64m`). JVM launchers set it through `desktopMemoryJvmArgs`; both Native Image entry points set the default before calling application or probe code, before `SkikoProperties` reads system properties. Native executables preserve an explicit runtime `-Dskiko.gpu.resourceCacheLimit=...` override. This is a cache budget, not a limit on total GPU memory or resources still in use.
+Skiko's GPU resource-cache budget defaults to 32 MiB per context (`skiko.gpu.resourceCacheLimit=32m`). JVM launchers set it through `desktopMemoryJvmArgs`; both Native Image entry points set the default before calling application or probe code, before `SkikoProperties` reads system properties. Native executables preserve an explicit runtime `-Dskiko.gpu.resourceCacheLimit=...` override. This is a cache budget, not a limit on total GPU memory or resources still in use.
 
-On native Wayland, Nucleus reads `skiko.gpu.resourceCacheLimit` for context creation and restores the same budget after purges, so Metrolist's existing 64 MiB setting also applies there. Without a valid setting, Nucleus uses its 256 MiB default. Registering a borrowed-context consumer disables idle purging while that consumer owns GPU resources.
+On native Wayland, Nucleus reads `skiko.gpu.resourceCacheLimit` for context creation and restores the same budget after purges, so Metrolist's existing 32 MiB setting also applies there. Without a valid setting, Nucleus uses its 256 MiB default. Registering a borrowed-context consumer disables idle purging while that consumer owns GPU resources.
 
 ## Logs and profiling
 

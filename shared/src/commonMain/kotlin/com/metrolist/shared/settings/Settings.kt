@@ -175,6 +175,7 @@ import com.metrolist.shared.constants.PendingContinuePlaybackKey
 import com.metrolist.shared.constants.PendingRemoteLibraryRemovalKeysJsonKey
 import com.metrolist.shared.constants.PendingSongVotesJsonKey
 import com.metrolist.shared.constants.PersistentPlaybackPositionKey
+import com.metrolist.shared.constants.PersistentPlaybackStateKey
 import com.metrolist.shared.constants.PinMiniplayerOnHyprlandKey
 import com.metrolist.shared.constants.PlayAlongsideOtherAppsKey
 import com.metrolist.shared.constants.PlayVideosInMiniPlayerKey
@@ -220,6 +221,7 @@ import com.metrolist.shared.constants.ShowLyricsOnPlayerKey
 import com.metrolist.shared.constants.ShowMiniPlayerLikeButtonKey
 import com.metrolist.shared.constants.ShowMiniPlayerPlaylistButtonKey
 import com.metrolist.shared.constants.ShowMiniPlayerSubscribeButtonKey
+import com.metrolist.shared.constants.ShowOnlySelectedHomeSectionsKey
 import com.metrolist.shared.constants.ShowPlayerCastButtonKey
 import com.metrolist.shared.constants.ShowPlayerVideoButtonKey
 import com.metrolist.shared.constants.ShowTaskbarProgressKey
@@ -292,7 +294,7 @@ import kotlin.uuid.Uuid
 import com.russhwolf.settings.Settings as MultiplatformSettings
 
 class Settings(
-    private val settings: MultiplatformSettings,
+    internal val settings: MultiplatformSettings,
 ) {
     private val settingTypes = mutableMapOf<String, SettingType>()
     private val preferenceRefreshers = mutableMapOf<String, () -> Unit>()
@@ -523,7 +525,7 @@ class Settings(
     var previousVolume by preference(0.7f)
     var persistentQueue by preference(true)
     var persistentPlaybackPosition by blobPreference(PersistentPlaybackPositionKey)
-    var persistentPlaybackState by blobPreference("persistentPlaybackState")
+    var persistentPlaybackState by blobPreference(PersistentPlaybackStateKey)
     var resumeOnOpenMode by preference(ResumeOnOpenMode.NOTHING)
     var pendingContinuePlayback by preference(PendingContinuePlaybackKey, false)
     var persistentShuffleAcrossQueues by preference(false)
@@ -1067,6 +1069,7 @@ class Settings(
     var hiddenLibraryPlaylistsJson by preference("[]")
     var hiddenHomeItemsJson by preference(HiddenHomeItemsJsonKey, "[]")
 
+    var showOnlySelectedHomeSections by preference(ShowOnlySelectedHomeSectionsKey, false)
     var homeSectionVisibility by preference("")
     var lastHomePageJson by blobPreference("lastHomePageJson")
 
@@ -1458,10 +1461,23 @@ class Settings(
         sectionKey: String,
         legacyTitle: String = sectionKey,
         legacyKey: String? = null,
-    ): Boolean {
+    ): Boolean = savedHomeSectionVisibility(sectionKey, legacyTitle, legacyKey) ?: !showOnlySelectedHomeSections
+
+    // Speed Dial draws from other sections. Only an explicit hide should exclude their items.
+    internal fun canRecommendFromHomeSection(
+        sectionKey: String,
+        title: String,
+        legacyKey: String?,
+    ): Boolean = savedHomeSectionVisibility(sectionKey, title, legacyKey) != false
+
+    private fun savedHomeSectionVisibility(
+        sectionKey: String,
+        legacyTitle: String,
+        legacyKey: String?,
+    ): Boolean? {
         val current = sectionVisibility
         current[sectionKey]?.let { return it }
-        val legacy = legacyKey?.let(current::get) ?: current[legacyTitle] ?: return true
+        val legacy = legacyKey?.let(current::get) ?: current[legacyTitle] ?: return null
         homeSectionVisibility = Json.encodeToString(current + (sectionKey to legacy))
         return legacy
     }
