@@ -137,6 +137,8 @@ The AppImage script writes `dist/Metrolist.AppImage` and accepts `GRADLE` to sel
 
 The AppImage script and Windows and macOS release workflows pass `-Pmetrolist.debug=false` so release packages use the release title and settings.
 
+JVM and native AppImages ship their desktop entry as `usr/share/applications/com.metrolist.desktop.desktop`, linked from the AppDir root, and AppStream metadata as `usr/share/metainfo/com.metrolist.desktop.metainfo.xml`. The metadata is the Flatpak's `flatpak/com.metrolist.desktop.metainfo.xml` with the app version and the UTC build date filled in. AppStream validation requires the desktop file to be named after the component ID. appimagetool 1.9.1 derives the metainfo name by replacing `.desktop` inside the desktop file name and looks for `com.metrolist.appdata.xml.appdata.xml`, so both builds pass `--no-appstream`. Check the AppDir with `appstreamcli validate-tree` after changing either file.
+
 On launch, JVM and native AppImages install a per-user `Metrolist.desktop` with the persistent AppImage path and a copied icon. Pinned launchers can reopen it after the temporary mount disappears. An installed system `Metrolist.desktop` takes precedence. Moving the AppImage requires launching it once from its new location to update the entry.
 
 The Arch recipe is in [`aur/`](../aur/). `make aur-install` builds from the local tree. Standalone recipes fetch remote source. `bash aur/test-recipe.sh` checks recipe behavior without building the app.

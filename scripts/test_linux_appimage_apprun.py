@@ -23,7 +23,7 @@ class AppRunTest(unittest.TestCase):
         self.image.chmod(0o755)
         shutil.copyfile(self.image, self.app / 'bin/Metrolist')
         (self.app / 'bin/Metrolist').chmod(0o755)
-        (self.app / 'Metrolist.desktop').write_text(
+        (self.app / 'com.metrolist.desktop.desktop').write_text(
             '[Desktop Entry]\nType=Application\nName=Metrolist\nExec=Metrolist %u\n'
             'Icon=Metrolist\nStartupWMClass=Metrolist\nTerminal=false\n'
             'MimeType=x-scheme-handler/metrolist;x-scheme-handler/metrolist-auth;\n'

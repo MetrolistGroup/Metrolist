@@ -1,6 +1,7 @@
 """Package a native application image without changing JVM distributions."""
 
 import argparse
+from datetime import datetime, timezone
 import hashlib
 import json
 import os
@@ -143,7 +144,15 @@ def package(image, target, destination, version, graal=None):
         (app / 'bin/Metrolist').chmod(0o755)
         shutil.copy2(ROOT / 'scripts/linux-appimage-apprun.sh', app / 'AppRun')
         (app / 'AppRun').chmod(0o755)
-        (app / 'Metrolist.desktop').write_text('[Desktop Entry]\nType=Application\nName=Metrolist\nExec=Metrolist %u\nIcon=Metrolist\nStartupWMClass=Metrolist\nComment=Metrolist music client\nCategories=AudioVideo;Player;\nTerminal=false\nMimeType=x-scheme-handler/metrolist;x-scheme-handler/metrolist-auth;\n')
+        # AppStream validation requires the desktop file and metainfo to be named after the component ID.
+        applications = app / 'usr/share/applications'
+        applications.mkdir(parents=True)
+        (applications / 'com.metrolist.desktop.desktop').write_text('[Desktop Entry]\nType=Application\nName=Metrolist\nExec=Metrolist %u\nIcon=Metrolist\nStartupWMClass=Metrolist\nComment=Metrolist music client\nCategories=AudioVideo;Player;\nTerminal=false\nMimeType=x-scheme-handler/metrolist;x-scheme-handler/metrolist-auth;\n')
+        (app / 'com.metrolist.desktop.desktop').symlink_to('usr/share/applications/com.metrolist.desktop.desktop')
+        metainfo = (ROOT / 'flatpak/com.metrolist.desktop.metainfo.xml').read_text()
+        metainfo = metainfo.replace('@VERSION@', version).replace('@DATE@', datetime.now(timezone.utc).date().isoformat())
+        (app / 'usr/share/metainfo').mkdir(parents=True)
+        (app / 'usr/share/metainfo/com.metrolist.desktop.metainfo.xml').write_text(metainfo)
         shutil.copy2(ROOT / 'desktopApp/src/desktopMain/resources/logo.png', app / 'Metrolist.png')
         (app / 'resources').symlink_to('lib/native/resources', target_is_directory=True)
         output = destination / (name + '.AppImage')
