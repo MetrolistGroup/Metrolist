@@ -28,7 +28,9 @@ The [Custom Post-Export Processor](https://crowdin.com/project/metrolist/setting
 
 Android XML can omit the CLDR `many` form used for multiples of a million. Crowdin's processor cannot read the repository, so the [generator](../scripts/generate_crowdin_processor.py) compiles distinct `many` forms from the catalogs into the [processor](../scripts/crowdin-post-export.js). An exported `many` always wins. If it is missing, the processor keeps the catalog's wording when the locale, key and `other` match. Otherwise it copies the new `other` form.
 
-To update the processor, run `python3 scripts/generate_crowdin_processor.py` from the current checkout and paste its output into **Settings > File Processors**. Re-save the source file settings to refresh cached exports, then use **Translations > Build & Download** and validate the XML with the locale mappings in [crowdin.yml](../crowdin.yml).
+The exception to the translation table rule covers only these generated plural forms. Regenerate the processor when a distinct `many` form or its matching `other` changes, before the next export. Otherwise Crowdin can restore older wording.
+
+Run `python3 scripts/generate_crowdin_processor.py` from the updated checkout and paste its output into **Settings > File Processors**. Re-save the source file settings to refresh cached exports, then use **Translations > Build & Download** and validate the XML with the locale mappings in [crowdin.yml](../crowdin.yml).
 
 ## Translation mechanics
 
