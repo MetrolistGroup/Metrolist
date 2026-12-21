@@ -884,24 +884,30 @@ class DefaultStreamResolver(
             }
         var preferredTimedOut = deferredProfiles.isNotEmpty()
         // Prefer tokenless audio after rejected web tokens without bypassing video-capable clients.
-        val tokenlessStream =
+        val tokenlessClients =
             if (WebPoTokenHealth.tokensRejected() && !extractHints.wantVideo && !isLive && !extractHints.sabrFirst &&
-                extractHints.playbackClientOverrideId == null &&
-                extractHints.isUploaded != true && WebPoTokenHealth.TOKENLESS_AUDIO_PROFILE !in excludedClients
+                extractHints.playbackClientOverrideId == null && extractHints.isUploaded != true
             ) {
+                buildList {
+                    add(WebPoTokenHealth.TOKENLESS_AUDIO_CLIENT)
+                    // The other web clients carry the same rejected token, so this song needs a stream without one.
+                    if (extractHints.allowProgressive && excludedClients.any { it.endsWith("__po") }) {
+                        add(WebPoTokenHealth.TOKENLESS_PROGRESSIVE_CLIENT)
+                    }
+                }.filterNot { it in excludedClients || "${it}__nopo" in excludedClients }
+            } else {
+                emptyList()
+            }
+        val tokenlessStream =
+            tokenlessClients.firstNotNullOfOrNull { client ->
                 try {
                     withTimeoutOrNull(TOKENLESS_AUDIO_TIMEOUT_MS) {
-                        extract(
-                            excludedClients,
-                            extractHints.copy(playbackClientOverrideId = WebPoTokenHealth.TOKENLESS_AUDIO_CLIENT, wantVideo = false),
-                        )
+                        extract(excludedClients, extractHints.copy(playbackClientOverrideId = client))
                     }
                 } catch (error: StreamResolveException) {
-                    YtLogger.w(TAG, "tokenless audio preference failed; trying the remaining clients")
+                    YtLogger.w(TAG, "tokenless audio client $client failed; trying the remaining clients")
                     null
                 }.also { if (it == null) lastSelectionFailure = null }
-            } else {
-                null
             }
         if (tokenlessStream != null) preferredTimedOut = false
         val preferredStream =
@@ -919,8 +925,7 @@ class DefaultStreamResolver(
                                 extractPreferred()
                             }
                         } catch (error: StreamResolveException) {
-                            // InnerTubeX reports a missing watch config as NETWORK even when no player request ran.
-                            if (!error.isWatchConfigFailure()) throw error
+                            // A redirected watch page or one unreachable client must not keep the deferred clients from trying.
                             lastSelectionFailure = error
                             null
                         }
@@ -1287,13 +1292,6 @@ private val ExtractedStream.finiteDurationSeconds: Long?
     get() =
         mediaMetadata?.durationSeconds?.takeIf { it > 0L }
             ?: sabrBootstrap?.durationMs?.div(1000L)?.takeIf { it > 0L }
-
-private fun StreamResolveException.isWatchConfigFailure(): Boolean {
-    if (reason != StreamResolveException.Reason.NETWORK || cause !is IllegalStateException) return false
-    val failures = diagnostics?.attempts?.filterNot { it.outcome.startsWith("selection:") } ?: return false
-    return failures.isNotEmpty() &&
-        failures.all { (it.clientName == "WATCH_PAGE" || it.clientName == "WATCH_PAGE_AUTH") && it.outcome.startsWith("config:") }
-}
 
 /**
  * The last-resort stage only asks tokenless visionOS, so its verdict must not hide what the full client set

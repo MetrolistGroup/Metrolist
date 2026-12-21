@@ -1,10 +1,12 @@
 package com.metrolist.shared.playback.ffmpeg
 
+import com.metrolist.shared.playback.hasIntactAudioContainer
 import com.metrolist.shared.playback.opus.OpusMp4Remuxer
 import com.metrolist.shared.storage.FRAGMENTED_MP4_HEADER_BYTES
 import com.metrolist.shared.storage.hasOpusMp4SampleEntry
 import com.sun.net.httpserver.HttpServer
 import org.junit.Test
+import java.io.File
 import java.net.InetSocketAddress
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -20,6 +22,28 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class AudioDecoderTest {
+    @Test
+    fun containerCheckAcceptsWholeFilesAndRejectsDamagedOnes() {
+        val file = File.createTempFile("container", ".tmp")
+        try {
+            fun isIntact(bytes: ByteArray): Boolean {
+                file.writeBytes(bytes)
+                return hasIntactAudioContainer(file)
+            }
+            for (name in listOf("aac-140.m4a", "opus-251.webm")) {
+                val whole = javaClass.getResourceAsStream("/ffmpeg/$name")!!.use { it.readBytes() }
+                // The check reads boundaries, not audio, so the damage starts before the fixture's single mdat box.
+                val damagedTail = whole.copyOf(1000) + ByteArray(whole.size - 1000) { (it * 37 + 5).toByte() }
+
+                assertTrue(isIntact(whole), name)
+                assertFalse(isIntact(whole.copyOf(whole.size - 5)), "$name truncated")
+                assertFalse(isIntact(damagedTail), "$name mixed with other bytes")
+            }
+        } finally {
+            file.delete()
+        }
+    }
+
     @Test
     fun detectsRemuxedOpusInCacheHeadersWithoutRejectingAac() {
         val opus = javaClass.getResourceAsStream("/ffmpeg/opus-251.webm")!!.use { OpusMp4Remuxer.remux(it.readBytes()) }
