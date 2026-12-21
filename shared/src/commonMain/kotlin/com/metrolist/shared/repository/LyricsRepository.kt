@@ -480,8 +480,8 @@ class LyricsRepository(
             }
         }
 
-        // Offline, provider requests only time out; keep what is saved and cache no miss.
-        if (!isOnline()) return finalResult
+        // Without a source to search or a connection, nothing was looked up; keep what is saved and cache no miss.
+        if (providers.isEmpty() || !isOnline()) return finalResult
 
         for ((index, provider) in providers.withIndex()) {
             currentCoroutineContext().ensureActive()
