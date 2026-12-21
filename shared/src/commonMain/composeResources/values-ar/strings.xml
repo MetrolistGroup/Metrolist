@@ -333,7 +333,6 @@
     <string name="no_device_connected">لا يوجد جهاز متصل</string>
     <string name="no_device_found">لم يتم العثور على جهاز</string>
     <string name="no_compatible_devices">لم يتم العثور على جهاز متوافق مع Google Cast أو FCast أو DLNA أو Metrolist.</string>
-    <string name="show_player_collapse_button">إظهار زر تصغير المشغل</string>
     <string name="show_player_cast_button">إظهار زر البث</string>
     <string name="show_player_video_button">إظهار محدد الصوت والفيديو</string>
     <string name="onboarding_language_lyrics_description">اختر لغة التطبيق وطريقة عرض كلمات الأغاني.</string>
