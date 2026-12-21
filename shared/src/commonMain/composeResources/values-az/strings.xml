@@ -1,14 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<!-- Upstream InnerTune strings -->
+<!-- Do not add new features here -->
+<!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
+<!-- "InnerTune" is replaced with "Metrolist" -->
+<!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Bottom navigation -->
+    <!-- Top bar -->
+    <!-- Home -->
+    <!-- History -->
+    <!-- Search -->
+    <!-- Album screen -->
+    <!-- Playlist -->
+    <!-- Button -->
+    <!-- Menu -->
     <string name="details">Ayrıntılar</string>
+    <!-- Sort menu -->
+    <!-- Dialog -->
     <string name="sample_rate">Örnək sürət</string>
+    <!-- Noun -->
+    <!-- Snackbar -->
+    <!-- Player -->
+    <!-- Player action -->
+    <!-- Queue Title -->
+    <!-- Notification name -->
+    <!-- Settings -->
     <string name="storage">Depo</string>
     <string name="song_cache_location_internal">Daxili tətbiq deposu</string>
     <string name="song_cache_location_internal_desc">Tətbiq deposunda gizlət</string>
+    <!-- Discord Settings -->
+    <!-- Integrations Screen -->
+    <!-- Settings Screen -->
     <string name="settings_storage_data">Depo və veri</string>
     <string name="settings_updates_title">Güncəlləmələr</string>
     <string name="settings_updates_available_description">Yeni bir Metrolist güncəlləməsi mövcuddur</string>
     <string name="devtools_render_backend_software">Yazılım</string>
+    <!-- Appearance Settings -->
+    <!-- Player Settings -->
+    <!-- Lyrics Settings -->
+    <!-- Privacy Settings -->
+    <!-- Settings: Android Auto -->
+    <!-- Settings: Backup & Restore -->
     <string name="scrobble_now_playing">İndi oxudulur güncəlləmələri</string>
     <string name="updates_install_method">Güncəlləmələri quraşdır</string>
     <string name="updates_shizuku_denied">Shizuku izni rədd edildi</string>
@@ -19,7 +50,12 @@
     <string name="restore_stage_converting_database">Köhnə veri bazası çevrilir</string>
     <string name="restore_stage_installing_database">Bərpa olunan veri bazası quraşdırılır</string>
     <string name="restore_stage_verifying_database">Bərpa olunan veri bazası açılır</string>
+    <!-- Settings: Content Filters -->
+    <!-- Settings: Listen Together -->
     <string name="listen_together_end_session">Oturumu sonlandır</string>
+    <!-- Verb for the tab that starts a room. listen_together_host names the host role. -->
+    <!-- Settings: Player Style -->
+    <!-- Settings: Updates -->
     <string name="updates_title">Tətbiq güncəlləməsi</string>
     <string name="updates_check">Güncəlləmələri yoxla</string>
     <string name="updates_checking">Güncəlləmələri yoxlanılır…</string>
@@ -37,8 +73,15 @@
     <string name="updates_install_failed_notification_text">Güncəlləmə ayrıntılarına baxmaq və yenidən sınamaq üçün toxunun</string>
     <string name="updates_install_status_storage">Gnücəlləməni quraşdırmaq üçün yetərli depo sahəsi yoxdur</string>
     <string name="updates_size">Güncəlləmə ölçüsü</string>
+    <!-- Release date and platform-localized relative age; no translatable text. -->
+    <!-- Device Connect (LAN P2P, Spotify Connect-like) -->
+    <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
+    <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
     <string name="device_connect_permission_needed">Cihazları tapmaq və onlara bağlanmaq üçün lokal şəbəkə izni tələb olunur.</string>
     <string name="device_connect_grant_permission">İzin ver</string>
+    <!-- Crash report -->
+    <!-- Side Menu -->
+    <!-- Android UI strings -->
     <string name="ai_test_translation_result">Örnək tərcümə: %1$s</string>
     <string name="client">İstəkçi</string>
     <string name="metadata_refreshed">Meta verilər yeniləndi</string>
@@ -48,32 +91,102 @@
     <string name="playlist_metadata_unavailable">Pleylist meta veriləri əlçatmazdır</string>
     <string name="recognition_microphone_permission_not_granted">Mikrofon izni verilmədi</string>
     <string name="song_details">Mahnı ayrıntıları</string>
+    <!-- Shared Compose UI -->
     <string name="sort_options">Sıralama seçənəkləri</string>
     <string name="statistics_no_data">Veri yoxdur</string>
+    <!-- Artist about section -->
+    <!-- Menu descriptions -->
     <string name="token_login_sensitive_warning_title">Bu tokendə həssas verilər var.</string>
     <string name="persistent_shuffle_title">Qalıcı qarışdır</string>
+    <!-- Sleep timer -->
+    <!-- Player Settings -->
+    <!-- Romanization Settings -->
+    <!-- Lyrics Offset Settings -->
+    <!-- Settings home items -->
+    <!-- Updater -->
+    <!-- Casting -->
+    <!-- Lyrics Animation Styles -->
+    <!-- Widget strings -->
+    <!-- Listen Together -->
     <string name="listen_together_edit_server">Server ayrıntılarına düzəliş</string>
+    <!-- AI Lyrics Translation -->
+    <!-- Crash Handler -->
+    <!-- Music Recognition -->
+    <!-- Discord Integration Redesign -->
+    <!-- Restore confirmation dialog -->
+    <!-- Upload songs -->
+    <!-- Temporary onboarding design lab -->
     <string name="onboarding_welcome_description">İlk dinləmədən əvvəl məxfilik və sistem izinlərini qurun.</string>
     <string name="onboarding_begin_setup">Qurulumu başlat</string>
     <string name="onboarding_finish_description">Qurulum tamamlandı. Dinləməyə başlayın və ya əvvəlcə hesabınızı və verilərinizi gətirin.</string>
+    <!-- Discord Rich Presence (Gateway) -->
+    <!-- Last.fm Activity -->
+    <!-- Shared desktop strings -->
     <string name="spotify_session_read_failed">Spotify oturumu oxuna bilmədi.</string>
+    <!-- Shared settings UI -->
+    <!-- macOS Application Menu Bar strings -->
+    <!-- Desktop: player / sleep timer -->
+    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: Listen Together settings -->
+    <!-- Desktop: storage settings -->
+    <!-- Desktop: application logs -->
+    <!-- Desktop: backup & restore -->
+    <!-- Desktop: history -->
+    <!-- Desktop: library -->
+    <!-- Desktop: Listen Together -->
+    <!-- Desktop: onboarding -->
+    <!-- Desktop: misc -->
+    <!-- Desktop: ui/components internationalization -->
+    <!-- Product name used for the compact desktop navigation destination. -->
     <string name="more_options_for">%1$s üçün daha çox seçənək</string>
+    <!-- Desktop: keyboard shortcuts sheet -->
+    <!-- Desktop player & lyrics menu -->
     <string name="media_details">Media ayrıntıları</string>
+    <!-- Desktop media details dialog -->
+    <!-- Desktop queue / context menu descriptions -->
+    <!-- Desktop: misc additions for i18n -->
     <string name="app_data">Tətbiq veriləri</string>
+    <!-- Desktop: Listen Together settings -->
+    <!-- Desktop: integrations overlay -->
     <string name="lastfm_login_session_invalid">Keçərsiz oturum cavabı</string>
+    <!-- Desktop: history screen -->
+    <!-- Desktop: artist screen -->
+    <!-- Desktop: library screen -->
+    <!-- Desktop: local playlist screens -->
+    <!-- Desktop: podcast screen -->
+    <!-- Desktop: overlay scaffold -->
+    <!-- Desktop: tray menu / system (limited: requires @Composable) -->
+    <!-- Desktop: Discord login -->
+    <!-- Desktop: YouTube login -->
     <string name="clearing_signin_session">Tamamlanmayan giriş oturumu təmizlənir…</string>
     <string name="signin_cleanup_failed">Giriş oturumunu təmizləmə uğursuz oldu.</string>
+    <!-- Desktop: Listen Together -->
+    <!-- Desktop: Storage settings -->
     <string name="default_app_storage">İlkin tətbiq deposu</string>
+    <!-- Shared UI components -->
+    <!-- Playback errors -->
+    <!-- Desktop state / cache / update / sidebar / logs -->
+    <!-- Playlist Imports -->
     <string name="import_error_details_title">Daxilə köçürmə ayrıntıları və xətalar</string>
+    <!-- Player control button labels -->
+    <!-- Video stats for nerds labels -->
+    <!-- Album / item type fallbacks -->
     <string name="audio_track_playback_params">Donanım səs emalı</string>
     <string name="clear_artist_alias">Sənətkar təxəllüsünü təmizlə</string>
+    <!-- Statistics chart units and legend. -->
+    <!-- Music Recognition screen -->
+    <!-- About screen -->
     <string name="onboarding_migration_recovery_description">Yenidən sınaya və ya boş bir kitabxana ilə davam edə bilərsiniz. Orijinal veri bazanızın geri qaytarma nüsxəsi bu cihazda qalacaq. Qurulumdan sonra bir nüsxəni bərpa edə bilərsiniz.</string>
     <string name="recognition_microphone_permission_description">Musiqini tanımaq üçün mikrofon erişiminə icazə verin. İzin istəyi artıq görünmürsə, onu tətbiq ayarlarında fəallaşdırın.</string>
     <string name="artist_photo_details_unavailable">Təsvir ayrıntıları əlçatmazdır</string>
     <string name="statistics_continuous_mode">Sürəkli</string>
+    <!-- Settings page contents and explanations for controls. -->
     <string name="settings_devtools_overview">Oxutma istəkçiləri və diaqnostika log-ları</string>
     <string name="settings_release_overview">Buraxılış notları və quraşdırma seçənəkləri</string>
+    <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
     <string name="wrapped_longest_session">Ən uzun oturumunuz</string>
+    <!-- Support diagnostics stay in English so reports are readable across locales. -->
+    <!-- Remote API (HTTP endpoints for scripts, with an optional MCP adapter for AI assistants) -->
     <string name="remote_api_clients">İstəkçilər</string>
     <string name="remote_api_add_client">İstəkçi əlavə et</string>
     <string name="remote_api_client_name_hint">İstəkçi adı</string>
