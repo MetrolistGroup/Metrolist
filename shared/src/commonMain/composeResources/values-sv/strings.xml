@@ -1487,7 +1487,6 @@
     <string name="playback_error">Uppspelningsfel</string>
     <string name="spotify_login_title">Logga in - Spotify</string>
     <string name="spotify_login_unavailable">Spotify-inloggning ej tillgänglig</string>
-    <string name="spotify_webview_not_writable">Spotify-inloggning kan inte startas eftersom dess WebView-profil inte är skrivbar.</string>
     <string name="spotify_session_read_failed">Kunde inte läsa Spotify-sessionen.</string>
     <string name="spotify_session_sign_in">Logga in på Spotify för att fortsätta</string>
     <string name="spotify_login_sign_in">Spotify-inloggning</string>
