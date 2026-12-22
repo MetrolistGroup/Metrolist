@@ -1755,8 +1755,6 @@
     <string name="account_logout_confirm">¿Seguro que deseas cerrar sesión?</string>
     <string name="account_logout_message">Se cerrará tu sesión en tu cuenta de YouTube Music en este dispositivo. El contenido descargado y local seguirá estando disponible.</string>
     <string name="account_sign_in">Iniciar sesión</string>
-    <string name="account_keyring_required">Metrolist necesita acceso a tu llavero del sistema para restaurar tu cuenta. Desbloquea el llavero. Metrolist lo intentará automáticamente.</string>
-    <string name="account_linux_keyring_required">Metrolist necesita un llavero del sistema para restaurar tu cuenta. Instala libsecret-tools o el paquete de tu distribución que proporciona secret-tool, y asegúrate de que tu llavero está funcionando y desbloqueado. Metrolist lo intentará automáticamente.</string>
     <string name="account_logout_webview_failed">Se cerró sesión, pero no se pudo eliminar el perfil de inicio de sesión de WebView.</string>
     <string name="account_webview_remove_failed">No se pudo eliminar el perfil de inicio de sesión de WebView.</string>
     <string name="account_retry_cleanup">Reintentar limpieza</string>
