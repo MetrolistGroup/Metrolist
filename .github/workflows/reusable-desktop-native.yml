@@ -92,6 +92,13 @@ jobs:
           submodules: recursive
           persist-credentials: false
 
+      # Comes first: compiling the desktop code builds this WebView, and its apt-get cannot overlap the one below.
+      - name: Prepare ARM64 WebView
+        if: inputs.platform == 'linux-arm64'
+        uses: ./.github/actions/prepare-linux-webview
+        with:
+          cache-read-only: 'true'
+
       # Setup that nothing else needs yet overlaps the cache restores and the Kotlin compilation.
       - name: Prepare Linux native dependencies and user scope
         id: packages
@@ -169,12 +176,6 @@ jobs:
             --cache "$RUNNER_TOOL_CACHE/metrolist-graalvm/archives" \
             --destination "$RUNNER_TOOL_CACHE/metrolist-graalvm/current"
           mkdir -p "$NATIVE_WORK/evidence"
-
-      - name: Prepare ARM64 WebView
-        if: inputs.platform == 'linux-arm64'
-        uses: ./.github/actions/prepare-linux-webview
-        with:
-          cache-read-only: 'true'
 
       - name: Build Windows login helper
         if: runner.os == 'Windows'
