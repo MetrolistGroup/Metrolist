@@ -228,7 +228,7 @@ object DiscordRpcManager {
             }
     }
 
-    private fun connectionAllowed(): Boolean = gatewayRejection.value == null && connectionRequested()
+    private fun connectionAllowed(): Boolean = gatewayRejection.value?.recovering != false && connectionRequested()
 
     private fun connectionRequested(): Boolean =
         gatewayRequested && Settings.shared.enableDiscordIntegration && !shuttingDown &&
@@ -582,6 +582,12 @@ object DiscordRpcManager {
         if (shuttingDown || pendingActivity == null) return false
         val sender = presenceSender ?: return false
         val payload = activityPayload(pending.activity, largeImage, smallImage)
+        // Playback can change between a manual correction and READY on the replacement socket.
+        val rejected = gatewayRejection.value?.activity
+        if (rejected != null && DiscordPresence.samePublishedActivity(rejected, payload)) {
+            setError("discord_error_activity_rejected")
+            return false
+        }
         val pendingClear = pendingPresence?.activity == null && pendingPresence != null
         if (!pendingClear &&
             !shouldSendDiscordPresence(lastActivity, pendingPresence?.activity, payload, needsPresenceResend || force)
@@ -606,6 +612,9 @@ object DiscordRpcManager {
             onSuccess = success@{
                 if (pendingPresence != attempt || generation != presenceGeneration || pendingActivity == null) return@success
                 lastActivity = payload
+                if (rejected != null && gatewayRejection.value == null) {
+                    _lastError.update { it?.takeUnless { error -> error.type == "discord_error_activity_rejected" } }
+                }
                 currentSongId = pendingActivity?.songId
                 currentIsPlaying = pendingActivity?.isPlaying == true
                 needsPresenceResend = false
@@ -782,6 +791,10 @@ object DiscordRpcManager {
                         }
                     }
                 }
+                // Invalidate queued 4004 events before they can reject the successor credential.
+                gateway?.close()
+                ready = false
+                presenceSender?.setReady(false)
                 accessToken = res.accessToken
                 _accessTokenFlow.value = res.accessToken
                 gatewayAuth = GatewayAuth.REFRESHED
@@ -841,19 +854,22 @@ object DiscordRpcManager {
                 return RefreshResult.Error
             }
         }
-        if (!ready || rejection != null) {
+        val blocked = rejection?.takeUnless { it.recovering }
+        if (!ready || blocked != null) {
             if (!connectionRequested()) return RefreshResult.NotReady
             if (activity != null) {
                 setActivity(activity, songId, isPlaying, isLoading = isLoading)
             } else if (rejection != null) {
                 clear()
             }
-            if (rejection != null) {
-                if (!gatewayRejection.compareAndSet(rejection, null)) return RefreshResult.NotReady
+            if (blocked != null) {
+                val recovery = GatewayEvent.Fatal(blocked.generation, blocked.code, blocked.activity, recovering = true)
+                if (!gatewayRejection.compareAndSet(blocked, recovery)) return RefreshResult.NotReady
+                presenceSender?.reset()
                 ready = false
             }
             // Repeated taps share one attempt, held until READY or failure, instead of tearing down the socket still identifying.
-            if (rejection != null || refreshReconnectJob?.isActive != true) {
+            if (blocked != null || refreshReconnectJob?.isActive != true) {
                 refreshReconnectJob =
                     reconnect()?.let { handshake ->
                         scope.launch {

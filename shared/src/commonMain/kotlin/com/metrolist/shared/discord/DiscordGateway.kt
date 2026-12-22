@@ -78,6 +78,7 @@ sealed interface GatewayEvent {
         override val generation: Long,
         val code: Int,
         val activity: ActivityPayload?,
+        val recovering: Boolean = false,
     ) : GatewayEvent
 }
 
@@ -344,7 +345,13 @@ class DiscordGateway(
     ): Boolean =
         sendAndAwait(frameJson, expectedGeneration) { generation ->
             synchronized(connectionLock) {
-                if (connectionGeneration.isCurrent(generation)) submittedActivity = source
+                if (connectionGeneration.isCurrent(generation)) {
+                    submittedActivity = source
+                    if (source != null) {
+                        val failure = rejection.value
+                        if (failure?.recovering == true) rejection.compareAndSet(failure, null)
+                    }
+                }
             }
         }
 
