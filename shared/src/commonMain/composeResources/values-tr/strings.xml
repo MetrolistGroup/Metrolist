@@ -1503,8 +1503,6 @@
     <string name="account_user_icon">Kullanıcı</string>
     <string name="account_logout_confirm">Oturum kapatılsın mı?</string>
     <string name="account_sign_in">Oturum aç</string>
-    <string name="account_keyring_required">Metrolist'in hesabınızı geri yükleyebilmesi için sistem anahtarlığınıza erişmesi gerekiyor. Anahtarlığın kilidini açın. Metrolist otomatik olarak yeniden deneyecek.</string>
-    <string name="account_linux_keyring_required">Metrolist'in hesabınızı geri yükleyebilmesi için sistem anahtarlığına ihtiyacı var. “libsecret-tools” paketini veya dağıtımınızda “secret-tool” komutunu sağlayan ilgili paketi yükleyin. Anahtarlık hizmetinin çalıştığından ve kilidinin açık olduğundan emin olun. Metrolist otomatik olarak yeniden deneyecek.</string>
     <string name="account_logout_webview_failed">Oturum kapatıldı, ancak WebView giriş profili kaldırılamadı.</string>
     <string name="account_webview_remove_failed">WebView giriş profili kaldırılamadı.</string>
     <string name="account_retry_cleanup">Temizlemeyi tekrar dene</string>
