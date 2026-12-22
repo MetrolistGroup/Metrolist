@@ -116,6 +116,7 @@ import com.metrolist.desktop.storage.SongCacheManager
 import com.metrolist.desktop.ui.DesktopDensityProvider
 import com.metrolist.desktop.ui.components.DesktopMenuBar
 import com.metrolist.desktop.ui.components.DesktopPlayerVisibility
+import com.metrolist.desktop.ui.components.DesktopTitleBarHeight
 import com.metrolist.desktop.ui.components.FloatingSearchOverlay
 import com.metrolist.desktop.ui.components.FullscreenPlayerView
 import com.metrolist.desktop.ui.components.LocalCaptionBarInsets
@@ -1638,7 +1639,7 @@ private fun runDesktopApp(args: Array<String>) {
             title = windowTitle,
             state = windowState,
             visible = !ComposeTrayManager.isHiddenAtStart,
-            frameStyle = if (isLinux && !useSystemWindowFrame) WindowFrameStyle.Custom else WindowFrameStyle.System,
+            frameStyle = if (!OsUtil.isWindows && !useSystemWindowFrame) WindowFrameStyle.Custom else WindowFrameStyle.System,
             transparent = false,
             icon = dynamicIcon,
             minimumSize = DpSize(800.dp, 500.dp),
@@ -1697,7 +1698,9 @@ private fun runDesktopApp(args: Array<String>) {
                                         startup.frameDrawn(backendReady = false)
                                     },
                             ) {
-                                Column(Modifier.padding(24.dp)) {
+                                // The custom macOS frame draws its window buttons over the content.
+                                val titleBarInset = if (OsUtil.isMac && !useSystemWindowFrame) DesktopTitleBarHeight else 0.dp
+                                Column(Modifier.padding(top = titleBarInset).padding(24.dp)) {
                                     Text(stringResource(Res.string.app_name), style = MaterialTheme.typography.titleLarge)
                                     HomeLoadingPlaceholder(Modifier.fillMaxSize().padding(top = 24.dp))
                                 }
@@ -1751,21 +1754,6 @@ private fun runDesktopApp(args: Array<String>) {
                     frame.minimumSize = java.awt.Dimension(800, 500)
                 } catch (_: Exception) {
                 }
-            }
-
-            DisposableEffect(useSystemWindowFrame, awtFrame) {
-                val frame = awtFrame
-                if (OsUtil.isMac && !useSystemWindowFrame && frame != null) {
-                    try {
-                        val rootPane = frame.rootPane
-                        rootPane.putClientProperty("apple.awt.fullWindowContent", true)
-                        rootPane.putClientProperty("apple.awt.transparentTitleBar", true)
-                        rootPane.putClientProperty("apple.awt.windowTitleVisible", false)
-                        rootPane.putClientProperty("apple.awt.draggableWindowBackground", false)
-                    } catch (_: Exception) {
-                    }
-                }
-                onDispose { }
             }
 
             val placementBeforeMinimize = remember { mutableStateOf<WindowPlacement?>(null) }
