@@ -225,6 +225,9 @@ fun FullscreenArtwork(
     }
 }
 
+// The title keeps scrolling while any part of it shows, so it only stops once scrolled fully out of view.
+private const val TITLE_MIN_FRACTION_VISIBLE = 0.01f
+
 @Composable
 fun PlayerTrackHeader(
     currentTrack: SongItem?,
@@ -258,7 +261,10 @@ fun PlayerTrackHeader(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .onVisibilityChanged(viewportBounds = titleViewport) { titleVisible = it }
+                        .onVisibilityChanged(
+                            minFractionVisible = TITLE_MIN_FRACTION_VISIBLE,
+                            viewportBounds = titleViewport,
+                        ) { titleVisible = it }
                         .openAlbumOnClick(currentTrack)
                         .playbackMarquee(
                             iterations = if (titleVisible && !UiState.videoFullscreenObscuresPlayer) Int.MAX_VALUE else 0,
@@ -319,7 +325,10 @@ private fun PlayerDisplayHeader(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .onVisibilityChanged(viewportBounds = titleViewport) { titleVisible = it }
+                    .onVisibilityChanged(
+                        minFractionVisible = TITLE_MIN_FRACTION_VISIBLE,
+                        viewportBounds = titleViewport,
+                    ) { titleVisible = it }
                     .openAlbumOnClick(currentTrack)
                     .playbackMarquee(
                         iterations = if (titleVisible && !UiState.videoFullscreenObscuresPlayer) Int.MAX_VALUE else 0,
