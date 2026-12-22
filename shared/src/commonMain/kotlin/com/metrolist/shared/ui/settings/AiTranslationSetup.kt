@@ -130,11 +130,9 @@ internal fun AiTranslationSetup(
     var failure by remember(useOpenRouter, language, signedIn) { mutableStateOf<LyricsTranslationFailure?>(null) }
 
     fun signInAgain() {
-        if (openRouterKey == settings.lyricsOpenRouterOAuthKey) {
-            settings.lyricsOpenRouterOAuthKey = ""
-        } else {
-            rejectedKey = openRouterKey
-        }
+        // A rejected sign-in is of no use. The typed key behind it is set aside too, so the sign-in steps show.
+        if (openRouterKey == settings.lyricsOpenRouterOAuthKey) settings.lyricsOpenRouterOAuthKey = ""
+        rejectedKey = settings.lyricsAiCredentials("OpenRouter").first
     }
 
     fun turnOn() {
