@@ -1817,8 +1817,6 @@
     <string name="account_logout_confirm">Вы уверены?</string>
     <string name="account_logout_message">Вы выйдете из аккаунта YouTube Music на этом устройстве. Скачанный и локальный контент останется доступным.</string>
     <string name="account_sign_in">Войти</string>
-    <string name="account_keyring_required">Для восстановления аккаунта Metrolist нужен доступ к системной связке ключей. Разблокируйте её. Metrolist автоматически повторит попытку.</string>
-    <string name="account_linux_keyring_required">Для восстановления аккаунта Metrolist нужна системная связка ключей. Установите libsecret-tools или соответствующий пакет вашего дистрибутива, содержащий команду secret-tool, и убедитесь, что связка ключей запущена и разблокирована. Metrolist автоматически повторит попытку.</string>
     <string name="account_logout_webview_failed">Выход выполнен, но профиль входа WebView не удалось удалить.</string>
     <string name="account_webview_remove_failed">Не удалось удалить профиль входа WebView.</string>
     <string name="account_retry_cleanup">Повторить очистку</string>
