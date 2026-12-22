@@ -755,14 +755,17 @@ private fun TitleBarLayout(
         val leftInset = trafficLightInset.roundToPx() + edgePadding
         val rightInset = captionInsets.getRight(this, layoutDirection) + edgePadding
         val usableWidth = (width - leftInset - rightInset).coerceAtLeast(0)
-        // The start buttons cannot shrink, so in a narrow window the center gives up space to them.
+        // The start buttons cannot shrink, so in a narrow window the center gives up space to them. The end
+        // group keeps up to a quarter of the width and also gets whatever the center leaves unused.
         val startPlaceable =
             startMeasurables.first().measure(Constraints(maxWidth = usableWidth / 2, minHeight = height, maxHeight = height))
-        val endPlaceable =
-            endMeasurables.first().measure(Constraints(maxWidth = usableWidth / 4, minHeight = height, maxHeight = height))
-        val centerMaxWidth = (usableWidth - startPlaceable.width - endPlaceable.width).coerceAtMost(usableWidth / 2)
+        val endReserve = endMeasurables.first().maxIntrinsicWidth(height).coerceAtMost(usableWidth / 4)
+        val centerMaxWidth = (usableWidth - startPlaceable.width - endReserve).coerceAtMost(usableWidth / 2)
         val centerPlaceable =
             centerMeasurables.first().measure(Constraints(maxWidth = centerMaxWidth, minHeight = height, maxHeight = height))
+        val endMaxWidth = usableWidth - startPlaceable.width - centerPlaceable.width
+        val endPlaceable =
+            endMeasurables.first().measure(Constraints(maxWidth = endMaxWidth, minHeight = height, maxHeight = height))
         // Window insets are physical, so place in physical coordinates and swap the groups for RTL.
         val isRtl = layoutDirection == LayoutDirection.Rtl
         val leftPlaceable = if (isRtl) endPlaceable else startPlaceable
