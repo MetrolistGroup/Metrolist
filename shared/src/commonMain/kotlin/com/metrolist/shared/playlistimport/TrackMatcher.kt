@@ -16,14 +16,15 @@ private val spaces = Regex("""\s+""")
 private val decoration = Regex("""(?i)[(\[]\s*official\s+(?:audio|lyric video|music video|video)\s*[)\]]""")
 private val credit =
     Regex("""(?i)[(\[]\s*(?:feat\.?|ft\.?|featuring|with)\s+([^\])]+)[)\]]|\s+(?:feat\.?|ft\.?|featuring)\s+(.+)$""")
-private val separator = Regex("""(?i)\s*[,;·]\s*|\s+(?:&|feat\.?|ft\.?|featuring|with|x|vs\.?)\s+""")
+private val separator = Regex("""(?i)\s*[,;·/+]\s*|\s+(?:&|and|feat\.?|ft\.?|featuring|with|x|vs\.?)\s+""")
+private const val NAMED_VERSION = """(?:radio|single|extended|club|mono|stereo|album|original) (?:edit|version|mix)"""
 private val edition =
     Regex(
-        """\b(?:live|unplugged|acoustic|cover|remix|mix|karaoke|instrumental|remaster(?:ed)?|demo|slowed|sped up|""" +
+        """\b(?:$NAMED_VERSION|live|unplugged|acoustic|cover|remix|mix|karaoke|instrumental|remaster(?:ed)?|demo|slowed|sped up|""" +
             """edit|version|reverb|re recorded|extended|clean|explicit)\b""",
     )
 private val performanceAlbum = Regex("""^live$|\blive (?:at|from|in|on)\b""")
-private val albumEdition = Regex("""\b(?:acoustic|unplugged|instrumental|karaoke|remix(?:es)?|remaster(?:ed)?|demo)\b""")
+private val albumEdition = Regex("""\b(?:$NAMED_VERSION|acoustic|unplugged|instrumental|karaoke|remix(?:es)?|remaster(?:ed)?|demo)\b""")
 
 // Keep diacritics and combining marks, including vowels.
 private fun key(text: String): String = composeCanonical(text.lowercase()).replace(punctuation, " ").trim()
@@ -75,8 +76,8 @@ private fun Recording.candidate(song: SongItem): Candidate? {
             song.album?.name.orEmpty(),
             song.duration,
         )
-    if (name.isBlank() || other.name.isBlank()) return null
-    if (name != other.name || artist != other.artist || guests != other.guests || editions != other.editions) return null
+    if (name != other.name || guests != other.guests || editions != other.editions) return null
+    if (artist.isNotEmpty() && artist != other.artist) return null
     if (isLiveType(song.musicVideoType) && "live" !in editions) return null
     val gap =
         if (duration != null && duration > 0 && other.duration != null && other.duration > 0) {
@@ -157,16 +158,19 @@ internal suspend fun matchPlaylistTrack(
         if (id.isBlank()) return null
         return lookup(id)?.takeIf { it.id == id && !it.isUnavailable }
     }
-    if (source.directReference?.let { PlaylistImportManager.isLocalReference(it) } == true) return null
+    val titleOnly = source.artist.isBlank()
+    // A URL or path can supply a file name in place of a real title.
+    if (source.directReference != null && (titleOnly || PlaylistImportManager.isLocalReference(source.directReference))) return null
     val recording = Recording(source.title, listOf(source.artist), source.album, source.durationSeconds)
-    if (recording.name.isBlank() || recording.artist.isBlank()) return null
+    if (recording.name.isBlank() || (!titleOnly && recording.artist.isBlank())) return null
 
     // The persistent cache key can omit duration. A cached result may expose ambiguity,
     // but a fresh search must independently return the selected recording.
     val candidates = mutableMapOf<String, Candidate>()
     if (cached != null) recording.candidate(cached)?.let { candidates[cached.id] = it }
     var cachedOnly = cached?.id
-    for (query in recording.searchQueries(source)) {
+    val queries = recording.searchQueries(source)
+    for (query in queries) {
         for (song in search(query)) {
             if (song.id == cachedOnly) {
                 candidates.remove(song.id)
@@ -175,6 +179,8 @@ internal suspend fun matchPlaylistTrack(
             recording.candidate(song)?.let { candidates[song.id] = it }
         }
         if (candidates.isEmpty()) continue
+        // Without a source artist, require one distinct recording across all searches.
+        if (titleOnly && (query != queries.last() || candidates.size != 1)) continue
         val ranked = candidates.values.sortedWith(evidence.thenBy { it.song.id == cachedOnly }.thenBy { it.song.id })
         val selected = recording.preferredCopy(ranked, cachedOnly)?.song ?: continue
         if (selected.id != cachedOnly) return selected

@@ -480,7 +480,7 @@ class PlaylistImportManager(
         return matchPlaylistTrack(
             source = track,
             cached = cached,
-            lookup = { id -> retryResolution { repository.getSongMetadata(id) } },
+            lookup = { id -> retryResolution { repository.getSongMetadataForImport(id) } },
             search = { query ->
                 retryResolution {
                     val page = repository.searchFiltered(query, SearchFilter.SONG, allowOfflineFallback = false)

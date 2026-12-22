@@ -16,17 +16,21 @@ import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.TextContent
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Test
 import java.nio.file.Files
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -34,7 +38,7 @@ import kotlin.test.assertTrue
 class PlaylistCopyImportTest {
     @Test
     fun importKeepsExplicitRecordingsAndLocalFilesWithoutSubstitutingLookalikes() =
-        runBlocking {
+        runTest {
             val path = Files.createTempFile("playlist-ids", ".db")
             Files.deleteIfExists(path)
             val database = getDatabaseBuilder(path.toFile()).build()
@@ -42,9 +46,15 @@ class PlaylistCopyImportTest {
                 """{"queueDatas":[{"content":{"playlistPanelVideoRenderer":{
                     "videoId":"abcdefghijk","title":{"runs":[{"text":"Recording"}]}
                 }}}]}"""
+            val truncated = AtomicBoolean(true)
             val client =
                 HttpClient(
-                    MockEngine { respond(queue, headers = headersOf(HttpHeaders.ContentType, "application/json")) },
+                    MockEngine { request ->
+                        val body = (request.body as TextContent).text
+                        if ("cdefghijklm" in body) return@MockEngine respond("", HttpStatusCode.BadGateway)
+                        val payload = if ("abcdefghijk" in body && truncated.getAndSet(false)) "{" else queue
+                        respond(payload, headers = headersOf(HttpHeaders.ContentType, "application/json"))
+                    },
                 ) { install(ContentNegotiation) { json() } }
             val tube = InnerTube(client, retryDelay = {})
             Settings.replaceSharedForTest(Settings(MapSettings()))
@@ -65,6 +75,17 @@ class PlaylistCopyImportTest {
                 assertEquals("Local name", matches.first().second.title)
                 assertEquals("Recording", matches.first().second.canonicalTitle)
                 assertTrue(matches[1].second.isLocal)
+
+                val unreachable = direct.copy(videoId = "cdefghijklm")
+                val failure =
+                    assertFailsWith<ImportException> {
+                        manager.resolveImportTracks(
+                            listOf(direct, unreachable),
+                            PlaylistImportManager.Destination.NewLocal,
+                            provider = null,
+                        )
+                    }
+                assertEquals(ImportErrorKey.ResolutionFailed, failure.errorKey)
             } finally {
                 Settings.replaceSharedForTest(null)
                 tube.close()

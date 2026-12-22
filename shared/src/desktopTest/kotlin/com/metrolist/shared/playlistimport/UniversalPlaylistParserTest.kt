@@ -30,7 +30,10 @@ class UniversalPlaylistParserTest {
             val other = song("other", artist = "Other").copy(artists = listOf(ArtistTiny(null, "Other"), ArtistTiny(null, "Rio")))
             assertEquals(guest, match(duet, listOf(other, studio, guest)))
             assertNull(match(duet, listOf(other, studio, song("wrong", "Signal (feat. Tom)"))))
-            assertNull(match(source.copy(artist = ""), listOf(studio)))
+            val collaboration = studio.copy(artists = listOf(ArtistTiny(null, "Mira"), ArtistTiny(null, "Rio")))
+            for (artists in listOf("Mira / Rio", "Mira+Rio", "Mira and Rio")) {
+                assertEquals(collaboration, match(source.copy(artist = artists), listOf(studio, other, collaboration)))
+            }
             assertNull(match(source, listOf(studio.copy(isUnavailable = true))))
             assertNull(match(source, listOf(studio.copy(album = AlbumTiny(null, "Live at the Garden")))))
             val live = song("live", "Signal (Live)")
@@ -41,6 +44,51 @@ class UniversalPlaylistParserTest {
             assertEquals(cafe, match(source.copy(title = "Café"), listOf(cafe)))
             val day = song("day", "दिन")
             assertEquals(day, match(source.copy(title = "दिन"), listOf(song("night", "दीन"), day)))
+        }
+
+    @Test
+    fun titleOnlyFilesRequireOneDistinctExactRecording() =
+        runTest {
+            val inputs =
+                listOf(
+                    PlaylistImportManager.parseCsv("Title\nSignal").single(),
+                    UniversalPlaylistParser.parse("""[{"title":"Signal"}]""").single(),
+                    UniversalPlaylistParser.parse("Signal").single(),
+                )
+            val exact = song("studio").copy(album = AlbumTiny(null, "Collection"), duration = 180)
+            val otherArtist = exact.copy(id = "other", artists = listOf(ArtistTiny(null, "Other")))
+            val remix = song("remix", "Signal (Remix)")
+            for (track in inputs) {
+                assertEquals(exact, match(track, listOf(remix, exact, exact)))
+                assertNull(match(track, listOf(remix)))
+                assertNull(match(track, listOf(exact, otherArtist)))
+                assertNull(match(track, emptyList(), cached = exact))
+            }
+            val withAlbum = inputs.first().copy(album = "Collection")
+            val ambiguous =
+                matchPlaylistTrack(withAlbum, null, { null }) { query ->
+                    if ("Collection" in query) listOf(exact) else listOf(otherArtist)
+                }
+            assertNull(ambiguous)
+            val inferred = UniversalPlaylistParser.parse("https://example.invalid/Signal.mp3").single()
+            assertNull(match(inferred, listOf(exact)))
+        }
+
+    @Test
+    fun albumOnlyEditsAndMixesCannotReplaceTheOriginal() =
+        runTest {
+            val source = CsvTrack("Signal", "Mira", null)
+            val original = song("original").copy(album = AlbumTiny(null, "Collection"))
+            for (version in listOf("Radio Edit", "Extended Version", "Mono Mix")) {
+                val album = "Signal ($version)"
+                val edited = song("edit").copy(album = AlbumTiny(null, album))
+                val request = source.copy(album = album)
+                assertNull(match(request, listOf(original)))
+                assertNull(match(source, listOf(edited)))
+                assertEquals(edited, match(request, listOf(original, edited)))
+            }
+            val stereo = original.copy(album = AlbumTiny(null, "Signal (Stereo Mix)"), duration = 181)
+            assertNull(match(source.copy(album = "Signal (Mono Mix)", durationSeconds = 180), listOf(stereo)))
         }
 
     @Test
@@ -176,6 +224,11 @@ class UniversalPlaylistParserTest {
                 "Title,Artist,Duration\nFriday,Goldspot,4:48\nOther,Goldspot,3:67\nMore,Goldspot,288000",
             )
         assertEquals(listOf(288L, null, null), clocks.map { it.durationSeconds })
+        val uneven =
+            PlaylistImportManager.parseCsv(
+                "Title,Artist,Duration,Duration (ms)\nShort,Mira\nTwo,Mira,2:30,165000\nFallback,Mira,,91000",
+            )
+        assertEquals(listOf(null, 150L, 91L), uneven.map { it.durationSeconds })
         val tracks =
             UniversalPlaylistParser.parse(
                 """[{"title":"Friday","album":{"name":"Tally Of The Yes Men"},"duration_ms":288500},

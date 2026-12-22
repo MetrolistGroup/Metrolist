@@ -2973,8 +2973,20 @@ class YouTubeRepository(
 
     suspend fun getSongMetadata(videoId: String): SongItem? = getSongsMetadata(listOf(videoId)).firstOrNull()
 
-    suspend fun getSongsMetadata(videoIds: List<String>): List<SongItem> {
-        if (!PlaybackNetworkStateStore.current.connected) return offlineSongMetadata(videoIds)
+    internal suspend fun getSongMetadataForImport(videoId: String): SongItem? =
+        getSongsMetadata(listOf(videoId), throwOnFailure = true).firstOrNull()
+
+    suspend fun getSongsMetadata(videoIds: List<String>): List<SongItem> = getSongsMetadata(videoIds, throwOnFailure = false)
+
+    private suspend fun getSongsMetadata(
+        videoIds: List<String>,
+        throwOnFailure: Boolean,
+    ): List<SongItem> {
+        if (!PlaybackNetworkStateStore.current.connected) {
+            val offline = offlineSongMetadata(videoIds)
+            check(!throwOnFailure || offline.size == videoIds.size) { "Network unavailable for track resolution" }
+            return offline
+        }
         val session = innerTube.sessionSnapshot()
         return try {
             videoIds.distinct().chunked(50).flatMap { ids ->
@@ -2996,12 +3008,13 @@ class YouTubeRepository(
                     throw e
                 } catch (error: Exception) {
                     YtLogger.e(TAG, "Song queue metadata failed type=${error::class.simpleName}")
+                    if (throwOnFailure) throw error
                     offlineSongMetadata(ids)
                 }
             }
         } catch (error: CancellationException) {
             if (!canRetrySessionRead(session)) throw error
-            getSongsMetadata(videoIds)
+            getSongsMetadata(videoIds, throwOnFailure)
         }
     }
 

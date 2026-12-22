@@ -5260,7 +5260,7 @@
     <string name="csv_column_label">Column %1$d</string>
     <string name="csv_named_column">Column %1$d: %2$s</string>
     <string name="csv_url_column">YouTube URL or ID</string>
-    <string name="csv_mapping_hint">Choose title and artist columns to search for songs, or choose a YouTube URL column. Use a different column for each field.</string>
+    <string name="csv_mapping_hint">Choose a title or YouTube URL column. Without an artist, only unique title matches are imported. Use a different column for each field.</string>
     <string name="display_settings">Display</string>
     <string name="display_density">Display density</string>
     <!-- Translators: Settings option for requesting an Android app-window display refresh rate. The operating system may apply a different rate. -->

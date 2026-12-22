@@ -57,7 +57,9 @@ Home and submitted searches distinguish HTTP failures from transport failures. I
 
 A failed Home load keeps the content already shown. The inline error appears only when the feed is empty, and a manual refresh that fails over existing content reports it in a toast or snackbar on mobile. `HomeViewModel` retries a failed load up to five times over about two minutes, and again when the mobile app returns to the foreground or the network reconnects.
 
-Playlist imports look up YouTube IDs directly. If the requested recording is unavailable, the importer leaves it unmatched. For tracks without an ID, search requires a title and artist. The importer includes the album when available, then retries without it and with simplified credits if needed. Each search checks the original title, artists and recording version. When both durations are known, they must agree within five seconds.
+Playlist imports look up YouTube IDs directly. If the requested recording is unavailable, the importer leaves it unmatched. For tracks without an ID, the importer searches by title and any artist and album information available. It can retry without the album and with simplified credits. Each search checks the original title, artist credits and recording version. When both durations are known, they must agree within five seconds.
+
+Without an artist, the importer accepts only one distinct exact title match across all searches. It skips titles inferred from a URL or file path.
 
 An album match takes priority, followed by the closest duration. If several results still tie, the importer checks whether their credits, track numbers, explicit labels and durations are consistent with copies of the same recording. It leaves ambiguous versions unmatched.
 

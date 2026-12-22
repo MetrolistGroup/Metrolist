@@ -113,7 +113,11 @@ class CsvPlaylist(
                     directReference = resolvedLocal ?: reference,
                     isResolvedLocalReference = resolvedLocal != null,
                     album = cell(mapping.album),
-                    durationSeconds = durationColumns.firstNotNullOfOrNull { (index, format) -> format.parse(cell(index)) },
+                    durationSeconds =
+                        durationColumns
+                            .asSequence()
+                            .takeWhile { (index, _) -> index < row.size }
+                            .firstNotNullOfOrNull { (index, format) -> format.parse(cell(index)) },
                     customTitle = title.takeIf(String::isNotBlank),
                 )
             }.take(trackLimit + 1)
