@@ -31,7 +31,7 @@ class UniversalPlaylistParserTest {
             assertEquals(guest, match(duet, listOf(other, studio, guest)))
             assertNull(match(duet, listOf(other, studio, song("wrong", "Signal (feat. Tom)"))))
             val collaboration = studio.copy(artists = listOf(ArtistTiny(null, "Mira"), ArtistTiny(null, "Rio")))
-            for (artists in listOf("Mira / Rio", "Mira+Rio", "Mira and Rio")) {
+            for (artists in listOf("Mira / Rio", "Mira+Rio", "Mira and Rio", "Mira&Rio", "Mira & Rio")) {
                 assertEquals(collaboration, match(source.copy(artist = artists), listOf(studio, other, collaboration)))
             }
             assertNull(match(source, listOf(studio.copy(isUnavailable = true))))
@@ -57,13 +57,19 @@ class UniversalPlaylistParserTest {
                 )
             val exact = song("studio").copy(album = AlbumTiny(null, "Collection"), duration = 180)
             val otherArtist = exact.copy(id = "other", artists = listOf(ArtistTiny(null, "Other")))
+            val duet = exact.copy(id = "duet", artists = listOf(ArtistTiny(null, "Other"), ArtistTiny(null, "Rio")))
             val remix = song("remix", "Signal (Remix)")
             for (track in inputs) {
                 assertEquals(exact, match(track, listOf(remix, exact, exact)))
+                assertEquals(duet, match(track, listOf(duet)))
+                assertNull(match(track, listOf(duet, exact)))
                 assertNull(match(track, listOf(remix)))
                 assertNull(match(track, listOf(exact, otherArtist)))
                 assertNull(match(track, emptyList(), cached = exact))
             }
+            val withGuest = inputs.first().copy(title = "Signal (feat. Rio)")
+            assertEquals(duet, match(withGuest, listOf(exact, duet)))
+            assertNull(match(withGuest, listOf(exact)))
             val withAlbum = inputs.first().copy(album = "Collection")
             val ambiguous =
                 matchPlaylistTrack(withAlbum, null, { null }) { query ->
@@ -89,6 +95,12 @@ class UniversalPlaylistParserTest {
             }
             val stereo = original.copy(album = AlbumTiny(null, "Signal (Stereo Mix)"), duration = 181)
             assertNull(match(source.copy(album = "Signal (Mono Mix)", durationSeconds = 180), listOf(stereo)))
+            val concert = source.copy(album = "Signal (Live)", durationSeconds = 180)
+            val studio = original.copy(duration = 180)
+            val live = song("live").copy(album = AlbumTiny(null, concert.album), duration = 181)
+            assertNull(match(concert, listOf(studio)))
+            assertNull(match(source, listOf(live)))
+            assertEquals(live, match(concert, listOf(studio, live)))
         }
 
     @Test

@@ -16,14 +16,14 @@ private val spaces = Regex("""\s+""")
 private val decoration = Regex("""(?i)[(\[]\s*official\s+(?:audio|lyric video|music video|video)\s*[)\]]""")
 private val credit =
     Regex("""(?i)[(\[]\s*(?:feat\.?|ft\.?|featuring|with)\s+([^\])]+)[)\]]|\s+(?:feat\.?|ft\.?|featuring)\s+(.+)$""")
-private val separator = Regex("""(?i)\s*[,;·/+]\s*|\s+(?:&|and|feat\.?|ft\.?|featuring|with|x|vs\.?)\s+""")
+private val separator = Regex("""(?i)\s*[,;·/+&]\s*|\s+(?:and|feat\.?|ft\.?|featuring|with|x|vs\.?)\s+""")
 private const val NAMED_VERSION = """(?:radio|single|extended|club|mono|stereo|album|original) (?:edit|version|mix)"""
 private val edition =
     Regex(
         """\b(?:$NAMED_VERSION|live|unplugged|acoustic|cover|remix|mix|karaoke|instrumental|remaster(?:ed)?|demo|slowed|sped up|""" +
             """edit|version|reverb|re recorded|extended|clean|explicit)\b""",
     )
-private val performanceAlbum = Regex("""^live$|\blive (?:at|from|in|on)\b""")
+private val performanceAlbum = Regex("""\blive(?:$| (?:at|from|in|on)\b)""")
 private val albumEdition = Regex("""\b(?:$NAMED_VERSION|acoustic|unplugged|instrumental|karaoke|remix(?:es)?|remaster(?:ed)?|demo)\b""")
 
 // Keep diacritics and combining marks, including vowels.
@@ -76,8 +76,10 @@ private fun Recording.candidate(song: SongItem): Candidate? {
             song.album?.name.orEmpty(),
             song.duration,
         )
-    if (name != other.name || guests != other.guests || editions != other.editions) return null
+    if (name != other.name || editions != other.editions) return null
     if (artist.isNotEmpty() && artist != other.artist) return null
+    // A missing artist column tells us nothing about other performers on the recording.
+    if ((artist.isNotEmpty() || guests.isNotEmpty()) && guests != other.guests) return null
     if (isLiveType(song.musicVideoType) && "live" !in editions) return null
     val gap =
         if (duration != null && duration > 0 && other.duration != null && other.duration > 0) {
