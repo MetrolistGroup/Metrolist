@@ -1796,7 +1796,6 @@
     <string name="playback_error">Eroare de redare</string>
     <string name="spotify_login_title">Autentifică-te la Spotify</string>
     <string name="spotify_login_unavailable">Autentificarea la Spotify nu este disponibilă</string>
-    <string name="spotify_webview_not_writable">Autentificarea la Spotify nu poate porni, deoarece profilul WebView nu permite scrierea.</string>
     <string name="webview_runtime_unavailable">Browserul integrat nu a putut porni. Instalează sau repară Microsoft Edge WebView2 Runtime, apoi repornește Metrolist.</string>
     <string name="spotify_session_read_failed">Nu s-a putut citi sesiunea Spotify.</string>
     <string name="spotify_session_sign_in">Autentifică-te la Spotify pentru a continua</string>
