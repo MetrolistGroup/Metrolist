@@ -118,6 +118,7 @@ fun FullscreenContentLayout(
                             currentTrack = currentTrack,
                             availableHeight = availableHeight,
                             scale = scale,
+                            sideBySideFraction = 1f - lyricsFraction,
                             toggleWindowFullscreen = toggleWindowFullscreen,
                         )
                     }

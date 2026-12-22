@@ -263,7 +263,6 @@ fun PlayerFullscreenArtworkBackground(
     playerBackground: PlayerBackgroundStyle,
     backgroundColor: Color,
     gradientColors: List<Color>,
-    isLandscape: Boolean,
     active: Boolean,
     textBounds: Rect?,
     canvasKey: Pair<String, String>?,
@@ -278,8 +277,7 @@ fun PlayerFullscreenArtworkBackground(
             gradientColorStops = playerGradientStops(gradientColors),
             alpha = 1f,
             transitionBounds = null,
-            isLandscape = isLandscape,
-            controlsBesideArtwork = isLandscape,
+            isLandscape = false,
             textBounds = textBounds,
             canvasKey = canvasKey,
             canvasReady = canvasReady,
@@ -821,7 +819,7 @@ internal val LandscapePlayerHorizontalPadding = 28.dp
 internal val LandscapePlayerVerticalPadding = 20.dp
 internal val LandscapePlayerArtworkSize = 392.dp
 private const val LANDSCAPE_CONTROLS_SCRIM_ALPHA = 0.6f
-internal val PlayerArtworkCornerRadius = 12.dp
+val PlayerArtworkCornerRadius = 12.dp
 val PlayerArtworkShape = RoundedCornerShape(PlayerArtworkCornerRadius)
 
 private const val WIDE_ARTWORK_MIN_ASPECT = 1.1f
