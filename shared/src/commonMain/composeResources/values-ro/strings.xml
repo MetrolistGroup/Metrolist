@@ -1776,8 +1776,6 @@
     <string name="account_logout_confirm">Te deconectezi?</string>
     <string name="account_logout_message">Vei fi deconectat de la contul tău de YouTube Music de pe acest dispozitiv. Conținutul descărcat și local va rămâne disponibil.</string>
     <string name="account_sign_in">Autentifică-te</string>
-    <string name="account_keyring_required">Metrolist are nevoie de acces la keyring-ul sistemului pentru a-ți restaura contul. Deblochează keyring-ul. Metrolist va reîncerca automat.</string>
-    <string name="account_linux_keyring_required">Metrolist are nevoie de un keyring de sistem pentru a-ți restaura contul. Instalează libsecret-tools sau pachetul distribuției tale care furnizează secret-tool și asigură-te că keyring-ul tău rulează și este deblocat. Metrolist va reîncerca automat.</string>
     <string name="account_logout_webview_failed">Deconectat, dar profilul de autentificare WebView nu a putut fi eliminat.</string>
     <string name="account_webview_remove_failed">Profilul de autentificare WebView nu a putut fi eliminat.</string>
     <string name="account_retry_cleanup">Reîncearcă curățarea</string>
