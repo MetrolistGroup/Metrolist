@@ -5,12 +5,20 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 
 internal const val M3U_LITERAL_TITLE_COMMENT = "#METROLIST:TITLE-ONLY"
 internal const val M3U_ARTIST_LENGTH_COMMENT_PREFIX = "#METROLIST:ARTIST-LENGTH:"
 internal const val M3U_ARTIST_TITLE_SEPARATOR = " - "
+
+internal fun JsonObject.trackText(key: String): String? =
+    (this[key] as? JsonPrimitive)
+        ?.takeIf { it.isString }
+        ?.content
+        ?.trim()
+        ?.takeIf(String::isNotEmpty)
 
 object UniversalPlaylistParser {
     private val json =
@@ -169,14 +177,36 @@ object UniversalPlaylistParser {
                 resolveDirectReference(it, resolveLocalReference)
             }
         if (title.isNullOrBlank() && videoId == null && directReference == null) return null
+        val album = obj["album"]
+        val albumName =
+            if (album is JsonObject) {
+                album.trackText("name") ?: album.trackText("title")
+            } else {
+                obj.trackText("album")
+            }
         return PlaylistImportManager.CsvTrack(
             title.orEmpty(),
             artist,
             videoId,
             directReference?.first,
             directReference?.second == true,
+            album = albumName ?: obj.trackText("albumName") ?: obj.trackText("album_name").orEmpty(),
+            durationSeconds = obj.durationSeconds(),
             customTitle = title,
         )
+    }
+
+    private fun JsonObject.durationSeconds(): Long? {
+        fun read(
+            key: String,
+            format: PlaylistDurationFormat,
+        ): Long? = (this[key] as? JsonPrimitive)?.contentOrNull?.trim()?.let(format::parse)
+
+        return read("durationMs", PlaylistDurationFormat.MILLISECONDS)
+            ?: read("duration_ms", PlaylistDurationFormat.MILLISECONDS)
+            ?: read("durationSeconds", PlaylistDurationFormat.SECONDS)
+            ?: read("duration_seconds", PlaylistDurationFormat.SECONDS)
+            ?: read("duration", PlaylistDurationFormat.CLOCK)
     }
 
     private fun firstString(
@@ -195,6 +225,7 @@ object UniversalPlaylistParser {
     ): List<PlaylistImportManager.CsvTrack> {
         val results = mutableListOf<PlaylistImportManager.CsvTrack>()
         var pendingInfo: Pair<String, String>? = null
+        var pendingDuration: Long? = null
         var literalNextLabel = false
         var nextArtistLength: Int? = null
         for (line in text.lineSequence()) {
@@ -204,6 +235,8 @@ object UniversalPlaylistParser {
             val trimmed = line.trim()
             if (trimmed.isBlank()) continue
             if (trimmed.startsWith("#EXTINF:", ignoreCase = true)) {
+                val seconds = trimmed.substringBefore(',', "").substringAfter(':').trim()
+                pendingDuration = PlaylistDurationFormat.SECONDS.parse(seconds)
                 pendingInfo =
                     trimmed
                         .substringAfter(',')
@@ -240,9 +273,11 @@ object UniversalPlaylistParser {
                         videoId,
                         directReference?.first,
                         directReference?.second == true,
+                        durationSeconds = pendingDuration,
                         customTitle = suppliedInfo?.second?.takeIf(String::isNotBlank),
                     )
             }
+            pendingDuration = null
             if (results.size > PlaylistImportManager.MAX_PLAYLIST_TRACKS) throw ImportException(ImportErrorKey.TooManyTracks)
         }
         return results

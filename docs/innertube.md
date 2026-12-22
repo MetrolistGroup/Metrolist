@@ -57,7 +57,9 @@ Home and submitted searches distinguish HTTP failures from transport failures. I
 
 A failed Home load keeps the content already shown. The inline error appears only when the feed is empty, and a manual refresh that fails over existing content reports it in a toast or snackbar on mobile. `HomeViewModel` retries a failed load up to five times over about two minutes, and again when the mobile app returns to the foreground or the network reconnects.
 
-Spotify account imports first search with the source album in the query, then retry without it if no exact title, artist and duration match is found. This handles YouTube Music catalog entries whose album metadata differs while keeping the match checks unchanged.
+Playlist imports look up YouTube IDs directly. If the requested recording is unavailable, the importer leaves it unmatched. For tracks without an ID, search requires a title and artist. The importer includes the album when available, then retries without it and with simplified credits if needed. Each search checks the original title, artists and recording version. When both durations are known, they must agree within five seconds.
+
+An album match takes priority, followed by the closest duration. If several results still tie, the importer checks whether their credits, track numbers, explicit labels and durations are consistent with copies of the same recording. It leaves ambiguous versions unmatched.
 
 Android, desktop and iOS request suggestions after a 300 ms typing debounce and load results on submit. Only an empty field shows the search start page. Nonempty input keeps the suggestions page, with the typed query available as a search action while suggestions are unavailable. Existing suggestions stay visible while their replacement loads or fails. Clearing, submission and edits shorter than two characters discard remote suggestions; cancelled requests cannot publish old suggestions.
 

@@ -39,18 +39,8 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.getString
-import kotlin.math.abs
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
-
-internal suspend fun resolveSongByVideoIdOrFallback(
-    videoId: String?,
-    metadataLookup: suspend (String) -> SongItem?,
-    fallback: suspend () -> SongItem?,
-): SongItem? {
-    if (videoId != null) metadataLookup(videoId)?.let { return it }
-    return fallback()
-}
 
 class PlaylistImportManager(
     private val database: MusicDatabase,
@@ -93,11 +83,7 @@ class PlaylistImportManager(
                         val index = progressMutex.withLock { nextIndex++ }
                         if (index >= importTracks.size) break
                         val track = importTracks[index]
-                        val cachedSong =
-                            cached[track.matchKey()]?.takeIf {
-                                track.isResolvedLocalReference || track.videoId == it.id || bestTrackMatch(track, listOf(it)) != null
-                            }
-                        val song = cachedSong ?: resolveTrack(track, provider)
+                        val song = resolveTrack(track, cached[track.matchKey()])
                         results[index] =
                             song?.let {
                                 val customTitle = track.customTitle?.takeIf(String::isNotBlank)
@@ -473,7 +459,7 @@ class PlaylistImportManager(
 
     private suspend fun resolveTrack(
         track: CsvTrack,
-        provider: ImportSourceType?,
+        cached: SongItem?,
     ): SongItem? {
         if (track.isResolvedLocalReference) {
             val uri = track.directReference ?: return null
@@ -491,38 +477,33 @@ class PlaylistImportManager(
                 isLocal = true,
             )
         }
-        val searchQueries = resolutionSearchQueries(track, provider)
-        if (searchQueries.isEmpty()) return null
-        repeat(RESOLVE_RETRIES) { attempt ->
-            try {
-                return resolveSongByVideoIdOrFallback(
-                    track.videoId,
-                    metadataLookup = { videoId -> repository.getSongMetadata(videoId) },
-                ) {
-                    for (searchQuery in searchQueries) {
-                        val match =
-                            bestTrackMatch(
-                                track,
-                                repository
-                                    .searchFiltered(
-                                        searchQuery,
-                                        SearchFilter.SONG,
-                                        allowOfflineFallback = false,
-                                    ).items
-                                    .filterIsInstance<SongItem>(),
-                            )
-                        if (match != null) return@resolveSongByVideoIdOrFallback match
-                    }
-                    null
+        return matchPlaylistTrack(
+            source = track,
+            cached = cached,
+            lookup = { id -> retryResolution { repository.getSongMetadata(id) } },
+            search = { query ->
+                retryResolution {
+                    val page = repository.searchFiltered(query, SearchFilter.SONG, allowOfflineFallback = false)
+                    if (page.onlineSearchFailed) throw ImportException(ImportErrorKey.ResolutionFailed)
+                    page.items.filterIsInstance<SongItem>()
                 }
+            },
+        )
+    }
+
+    private suspend fun <T> retryResolution(request: suspend () -> T): T {
+        var attempt = 0
+        while (true) {
+            try {
+                return request()
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
-                if (!shouldRetryTrackResolution(attempt)) throw ImportException(ImportErrorKey.ResolutionFailed, error)
-                delay((RESOLVE_RETRY_DELAY_MILLIS * (attempt + 1)).milliseconds)
+                attempt++
+                if (attempt >= RESOLVE_RETRIES) throw ImportException(ImportErrorKey.ResolutionFailed, error)
+                delay((RESOLVE_RETRY_DELAY_MILLIS * attempt).milliseconds)
             }
         }
-        return null
     }
 
     private suspend fun remoteSongCounts(playlistId: String): Map<String, Int> {
@@ -688,8 +669,6 @@ class PlaylistImportManager(
         private const val REMOTE_ADD_RETRIES = 2
         private const val REMOTE_ADD_RETRY_DELAY_MILLIS = 500L
 
-        internal fun shouldRetryTrackResolution(attempt: Int): Boolean = attempt < RESOLVE_RETRIES - 1
-
         internal fun shouldRetryRemoteAdd(
             attempt: Int,
             verificationSucceeded: Boolean,
@@ -714,72 +693,6 @@ class PlaylistImportManager(
             if (value.length >= 3 && value[0].isLetter() && value[1] == ':' && value[2] in setOf('\\', '/')) return true
             val scheme = uriScheme(value)
             return scheme == null || scheme.equals("file", ignoreCase = true)
-        }
-
-        private val FEATURE_CREDIT =
-            Regex("""\s*[(\[](?:feat\.?|ft\.?|featuring|with)\s[^)\]]*[)\]]|\s+(?:feat\.?|ft\.?|featuring)\s.*$""", RegexOption.IGNORE_CASE)
-
-        private val ARTIST_CREDIT_SEPARATOR =
-            Regex("""\s*(?:,|&|\+|/|;|\b(?:featuring|feat|ft|with|vs|and|x)\b\.?)\s*""", RegexOption.IGNORE_CASE)
-
-        internal fun bestTrackMatch(
-            track: CsvTrack,
-            candidates: List<SongItem>,
-        ): SongItem? {
-            fun normalized(value: String): String = value.lowercase().filter(Char::isLetterOrDigit)
-
-            // YouTube Music titles credit guests ("Starboy (feat. Daft Punk)") that Spotify lists as co-artists.
-            fun normalizedTitle(value: String): String = normalized(value.replace(FEATURE_CREDIT, ""))
-            val title = normalizedTitle(track.title)
-            if (title.isEmpty()) return null
-
-            fun normalizedArtist(value: String): String = value.split(ARTIST_CREDIT_SEPARATOR).joinToString(",") { normalized(it) }
-            val artist = normalized(track.artist)
-            val sourceArtists = ",${normalizedArtist(track.artist)},"
-            val album = normalized(track.album)
-            return candidates
-                .filter { song ->
-                    normalizedTitle(song.title) == title &&
-                        (
-                            artist.isEmpty() || normalized(song.artists.joinToString { it.name }) == artist ||
-                                track.artist.split(',').any { sourceArtist ->
-                                    song.artists.any { normalized(it.name) == normalized(sourceArtist) }
-                                } ||
-                                // Preserve commas within names without matching substrings of other artists.
-                                song.artists.any {
-                                    normalized(it.name).length >= 3 && ",${normalizedArtist(it.name)}," in sourceArtists
-                                }
-                        ) &&
-                        (
-                            track.durationSeconds == null || song.duration == null ||
-                                abs(track.durationSeconds - song.duration) <= 5
-                        )
-                }.sortedWith(
-                    compareByDescending<SongItem> { album.isNotEmpty() && normalized(it.album?.name.orEmpty()) == album }
-                        .thenBy { song ->
-                            track.durationSeconds?.let { duration -> song.duration?.let { abs(duration - it) } } ?: Long.MAX_VALUE
-                        },
-                ).firstOrNull()
-        }
-
-        internal fun resolutionSearchQuery(track: CsvTrack): String? {
-            if (
-                track.directReference != null &&
-                (isLocalReference(track.directReference) || track.title.isBlank() || track.artist.isBlank())
-            ) {
-                return null
-            }
-            return listOf(track.title, track.artist, track.album).filter(String::isNotBlank).joinToString(" ")
-        }
-
-        internal fun resolutionSearchQueries(
-            track: CsvTrack,
-            provider: ImportSourceType?,
-        ): List<String> {
-            val primary = resolutionSearchQuery(track) ?: return emptyList()
-            if (provider != ImportSourceType.SPOTIFY || track.album.isBlank()) return listOf(primary)
-            val withoutAlbum = listOf(track.title, track.artist).filter(String::isNotBlank).joinToString(" ")
-            return listOf(primary, withoutAlbum).distinct()
         }
 
         fun parseCsv(

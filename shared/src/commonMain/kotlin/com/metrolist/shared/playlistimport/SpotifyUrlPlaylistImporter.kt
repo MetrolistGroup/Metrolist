@@ -32,6 +32,7 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import meow.nyx.spotlib.spotifyDurationMs
 import org.jetbrains.compose.resources.getString
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
@@ -175,6 +176,21 @@ object SpotifyUrlPlaylistImporter {
         }
     }
 
+    private fun JsonObject.toImportTrack(
+        title: String,
+        artist: String,
+        albumTitle: String? = null,
+    ): PlaylistImportManager.CsvTrack {
+        val album =
+            (this["albumOfTrack"] as? JsonObject)?.trackText("name")
+                ?: (this["album"] as? JsonObject)?.trackText("name")
+                ?: trackText("album")
+                ?: trackText("albumName")
+                ?: albumTitle
+        val seconds = spotifyDurationMs()?.div(1000)?.takeIf { it > 0 }
+        return PlaylistImportManager.CsvTrack(title, artist, null, album = album.orEmpty(), durationSeconds = seconds)
+    }
+
     private suspend fun loadFromEmbed(
         type: String,
         id: String,
@@ -214,9 +230,10 @@ object SpotifyUrlPlaylistImporter {
                 ?.jsonObject
                 ?: return Result.failure(IllegalStateException("Spotify metadata not found in embed"))
 
+        val entityTitle = entity.trackText("name") ?: entity.trackText("title")
+        val albumTitle = entityTitle.takeIf { type == "album" && (entity.trackText("type") ?: type).equals("album", ignoreCase = true) }
         val title =
-            entity["name"]?.jsonPrimitive?.contentOrNull
-                ?: entity["title"]?.jsonPrimitive?.contentOrNull
+            entityTitle
                 ?: (if (type == "playlist") fallbackTitles?.playlist else fallbackTitles?.album)
                 ?: getString(if (type == "playlist") Res.string.playlist else Res.string.album)
         val coverUrl =
@@ -234,21 +251,11 @@ object SpotifyUrlPlaylistImporter {
         val tracks = mutableListOf<PlaylistImportManager.CsvTrack>()
 
         for (item in trackList) {
-            val trackObj = item.jsonObject
-            val trackTitle =
-                trackObj["title"]
-                    ?.jsonPrimitive
-                    ?.contentOrNull
-                    ?.trim()
-                    ?.takeIf(String::isNotBlank) ?: continue
-            val rawArtist =
-                trackObj["subtitle"]
-                    ?.jsonPrimitive
-                    ?.contentOrNull
-                    ?.trim()
-                    .orEmpty()
+            val trackObj = item as? JsonObject ?: continue
+            val trackTitle = trackObj.trackText("title") ?: continue
+            val rawArtist = trackObj.trackText("subtitle").orEmpty()
             val artistName = rawArtist.replace('\u00A0', ' ')
-            tracks += PlaylistImportManager.CsvTrack(trackTitle, artistName, null)
+            tracks += trackObj.toImportTrack(trackTitle, artistName, albumTitle)
         }
 
         if (type == "playlist" && trackList.size >= 100) {
@@ -411,7 +418,7 @@ object SpotifyUrlPlaylistImporter {
                             (profile?.get("name") as? JsonPrimitive)?.contentOrNull
                         }.joinToString(", ")
                         .replace('\u00A0', ' ')
-                tracks += PlaylistImportManager.CsvTrack(trackTitle, artistName, null)
+                tracks += track.toImportTrack(trackTitle, artistName)
                 if (tracks.size >= PlaylistImportManager.MAX_PLAYLIST_TRACKS) break
             }
 

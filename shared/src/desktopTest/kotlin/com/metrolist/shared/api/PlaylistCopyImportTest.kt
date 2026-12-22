@@ -8,6 +8,7 @@ import com.metrolist.shared.playlistimport.ImportErrorKey
 import com.metrolist.shared.playlistimport.ImportException
 import com.metrolist.shared.playlistimport.PlaylistImportFallbackTitles
 import com.metrolist.shared.playlistimport.PlaylistImportManager
+import com.metrolist.shared.playlistimport.PlaylistImportManager.CsvTrack
 import com.metrolist.shared.settings.Settings
 import com.russhwolf.settings.MapSettings
 import io.ktor.client.HttpClient
@@ -31,6 +32,48 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class PlaylistCopyImportTest {
+    @Test
+    fun importKeepsExplicitRecordingsAndLocalFilesWithoutSubstitutingLookalikes() =
+        runBlocking {
+            val path = Files.createTempFile("playlist-ids", ".db")
+            Files.deleteIfExists(path)
+            val database = getDatabaseBuilder(path.toFile()).build()
+            val queue =
+                """{"queueDatas":[{"content":{"playlistPanelVideoRenderer":{
+                    "videoId":"abcdefghijk","title":{"runs":[{"text":"Recording"}]}
+                }}}]}"""
+            val client =
+                HttpClient(
+                    MockEngine { respond(queue, headers = headersOf(HttpHeaders.ContentType, "application/json")) },
+                ) { install(ContentNegotiation) { json() } }
+            val tube = InnerTube(client, retryDelay = {})
+            Settings.replaceSharedForTest(Settings(MapSettings()))
+            try {
+                val manager = PlaylistImportManager(database, YouTubeRepository(tube))
+                val direct = CsvTrack("Recording", "Artist", "abcdefghijk", customTitle = "Local name")
+                val missing = direct.copy(videoId = "bcdefghijkl")
+                val file = CsvTrack("Recording", "Artist", null, directReference = "file:///song.flac")
+                val local = file.copy(isResolvedLocalReference = true)
+                val matches =
+                    manager.resolveImportTracks(
+                        listOf(direct, missing, local, file, direct),
+                        PlaylistImportManager.Destination.NewLocal,
+                        provider = null,
+                    )
+                assertEquals(listOf(direct, local, direct), matches.map { it.first })
+                assertEquals(listOf("abcdefghijk", "file:///song.flac", "abcdefghijk"), matches.map { it.second.id })
+                assertEquals("Local name", matches.first().second.title)
+                assertEquals("Recording", matches.first().second.canonicalTitle)
+                assertTrue(matches[1].second.isLocal)
+            } finally {
+                Settings.replaceSharedForTest(null)
+                tube.close()
+                client.close()
+                database.close()
+                Files.deleteIfExists(path)
+            }
+        }
+
     @Test
     fun pastedYouTubePlaylistsPreserveOccurrencesAndRejectInvalidOrEmptySources() =
         runBlocking {

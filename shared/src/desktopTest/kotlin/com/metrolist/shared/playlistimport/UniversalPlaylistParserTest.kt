@@ -1,5 +1,11 @@
 package com.metrolist.shared.playlistimport
 
+import com.metrolist.shared.model.AlbumTiny
+import com.metrolist.shared.model.ArtistTiny
+import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.playlistimport.PlaylistImportManager.CsvTrack
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -8,6 +14,178 @@ import org.junit.Test
 import java.io.ByteArrayInputStream
 
 class UniversalPlaylistParserTest {
+    private suspend fun match(
+        source: CsvTrack,
+        results: List<SongItem>,
+        cached: SongItem? = null,
+    ) = matchPlaylistTrack(source, cached, { null }) { results }
+
+    @Test
+    fun importsOnlyTheRequestedRecordingAndCredits() =
+        runTest {
+            val source = CsvTrack("Signal", "Mira", null)
+            val studio = song("studio")
+            val guest = song("guest", "Signal (feat. Rio)")
+            val duet = source.copy(artist = "Mira, Rio")
+            val other = song("other", artist = "Other").copy(artists = listOf(ArtistTiny(null, "Other"), ArtistTiny(null, "Rio")))
+            assertEquals(guest, match(duet, listOf(other, studio, guest)))
+            assertNull(match(duet, listOf(other, studio, song("wrong", "Signal (feat. Tom)"))))
+            assertNull(match(source.copy(artist = ""), listOf(studio)))
+            assertNull(match(source, listOf(studio.copy(isUnavailable = true))))
+            assertNull(match(source, listOf(studio.copy(album = AlbumTiny(null, "Live at the Garden")))))
+            val live = song("live", "Signal (Live)")
+            assertEquals(live, match(source.copy(title = "Signal - Live"), listOf(studio, live)))
+            assertEquals(studio, match(source.copy(title = "Signal!"), listOf(studio, studio)))
+            assertNull(match(source.copy(title = "Café"), listOf(song("other", "Cafe"))))
+            val cafe = song("cafe", "Cafe\u0301")
+            assertEquals(cafe, match(source.copy(title = "Café"), listOf(cafe)))
+            val day = song("day", "दिन")
+            assertEquals(day, match(source.copy(title = "दिन"), listOf(song("night", "दीन"), day)))
+        }
+
+    @Test
+    fun broaderSearchPreservesCreditsAndEarlierAmbiguities() =
+        runTest {
+            val track = CsvTrack("Signal (feat. Rio)", "Mira, Rio", null, album = "Collection")
+            val exact = song("track", "Signal (feat. Rio)")
+            val remix = song("remix", "Signal (Remix)")
+            val live = song("live", "Signal (Live)")
+            val results =
+                mapOf(
+                    "Signal (feat. Rio) Mira, Rio Collection" to listOf(remix),
+                    "Signal (feat. Rio) Mira, Rio" to listOf(live),
+                    "Signal Mira" to listOf(exact),
+                )
+            assertEquals(exact, matchPlaylistTrack(track, null, { null }) { results[it].orEmpty() })
+            val ambiguous =
+                matchPlaylistTrack(track, null, { null }) { query ->
+                    if (query.endsWith("Collection")) listOf(exact, exact.copy(id = "other")) else listOf(exact)
+                }
+            assertNull(ambiguous)
+            val cancelled = runCatching { matchPlaylistTrack(track, null, { null }) { throw CancellationException() } }
+            assertTrue(cancelled.exceptionOrNull() is CancellationException)
+        }
+
+    @Test
+    fun equivalentAlbumReleasesAgreeButCompetingVersionsStayUnmatched() =
+        runTest {
+            val source = CsvTrack("Blackest Eyes", "Porcupine Tree", null)
+            val original =
+                song("album-a", source.title, source.artist).copy(
+                    artists = listOf(ArtistTiny("porcupine-tree", source.artist)),
+                    album = AlbumTiny("release-a", "In Absentia"),
+                    duration = 265,
+                )
+            val reissue = original.copy(id = "album-b", album = AlbumTiny("release-b", "In Absentia"), duration = 264)
+            val otherArtist = song("other", source.title, "Apache").copy(duration = 263)
+            val acoustic = song("acoustic", "Blackest Eyes (acoustic fragmented version)", "Laura Rue")
+            val results = listOf(original, reissue, otherArtist, acoustic)
+
+            val selected = match(source, results)
+            assertEquals(original, selected)
+            assertEquals(selected, match(source, results.reversed()))
+            assertEquals(reissue, match(source.copy(durationSeconds = 264), results))
+            assertEquals(reissue, match(source, listOf(reissue), cached = original))
+            assertNull(match(source, emptyList(), cached = original))
+
+            val copies = List(5) { original.copy(id = "copy-$it") }
+            val conflicts =
+                listOf(
+                    reissue.copy(album = AlbumTiny(null, "In Absentia (Remastered)")),
+                    reissue.copy(album = null),
+                    reissue.copy(duration = null),
+                    reissue.copy(duration = 270),
+                    reissue.copy(isExplicit = true),
+                    reissue.copy(artists = listOf(ArtistTiny("different-artist", source.artist))),
+                    reissue.copy(isUploaded = true),
+                )
+            for (conflict in conflicts) {
+                assertNull(match(source, copies + conflict.copy(id = "last")))
+            }
+            val differentTracks = listOf(original.copy(trackNumber = 1), reissue.copy(trackNumber = 2))
+            assertNull(match(source, differentTracks))
+            val spread = listOf(original, reissue.copy(duration = 263), reissue.copy(id = "album-c", duration = 266))
+            assertNull(match(source, spread))
+        }
+
+    @Test
+    fun distinguishesRecordingsBySourceLengthAndRecognizesCopiesAcrossAlbums() =
+        runTest {
+            val friday = CsvTrack("Friday", "Goldspot", null)
+            val original =
+                song("original", friday.title, friday.artist).copy(
+                    album = AlbumTiny(null, "Tally Of The Yes Men"),
+                    duration = 288,
+                    trackNumber = 3,
+                )
+            val duplicate = original.copy(id = "reissue", album = AlbumTiny(null, "Tally of the Yes Men"))
+            val collection = original.copy(id = "compilation", album = AlbumTiny(null, "Act to Change"), duration = 289, trackNumber = 7)
+            val releases = listOf(collection, original, duplicate, song("unrelated", "Friday", "Outtake of Evil"))
+            for (results in listOf(releases, releases.reversed())) {
+                val selected = match(friday, results)
+                assertEquals(original.id, selected?.id)
+                assertEquals(collection.id, match(friday.copy(album = "Act to Change"), results)?.id)
+            }
+            assertNull(match(friday, listOf(collection, original), cached = duplicate))
+            assertNull(match(friday, releases + collection.copy(id = "longer", duration = 320)))
+
+            val juliet = CsvTrack("Check Yes Juliet", "We The Kings", null)
+            val full = song("full", "Check Yes, Juliet", juliet.artist).copy(album = AlbumTiny(null, "We The Kings"), duration = 221)
+            val short = song("short", juliet.title, juliet.artist).copy(album = AlbumTiny(null, "Check Yes Juliet"), duration = 193)
+            val versions = listOf(short, full)
+            assertEquals(full, match(juliet.copy(durationSeconds = 220), versions))
+            assertEquals(short, match(juliet.copy(durationSeconds = 193), versions.reversed()))
+            assertEquals(full, match(juliet.copy(album = "We The Kings"), versions))
+            assertNull(match(juliet, versions))
+
+            val land = CsvTrack("This Land Is Your Land", "Woody Guthrie", null, durationSeconds = 139)
+            val first = song("first", land.title, land.artist).copy(album = AlbumTiny(null, "American Country Celebration"), duration = 139)
+            val second = first.copy(id = "second", album = AlbumTiny(null, "Hard Travelin'"))
+            val longer = first.copy(id = "long", album = AlbumTiny(null, "The Asch Recordings"), duration = 166)
+            val other = first.copy(id = "other", album = AlbumTiny(null, "Anthology"), duration = 168)
+            val songs = listOf(other, second, longer, first)
+            assertEquals(first, match(land, songs))
+            assertEquals(first, match(land, songs.reversed()))
+            assertEquals(second, match(land.copy(album = "Hard Travelin'"), songs))
+            assertEquals(longer, match(land.copy(durationSeconds = 166), songs))
+            assertNull(match(land.copy(durationSeconds = null), songs))
+            val acoustic = second.copy(album = AlbumTiny(null, "Acoustic Sessions"))
+            assertNull(match(land, listOf(first, acoustic)))
+            val closeVersions = listOf(first.copy(duration = 140), acoustic)
+            assertNull(match(land, closeVersions))
+            assertEquals(acoustic, match(land.copy(album = "Acoustic Sessions"), closeVersions))
+            assertNull(match(land.copy(album = "Acoustic Sessions"), listOf(first)))
+            assertNull(match(land, listOf(first, second.copy(isExplicit = true))))
+        }
+
+    private fun song(
+        id: String,
+        title: String = "Signal",
+        artist: String = "Mira",
+    ) = SongItem(id, title, null, listOf(ArtistTiny(null, artist)), null)
+
+    @Test
+    fun fileImportsKeepDurationUnitsForMatching() {
+        val csv =
+            PlaylistImportManager.parseCsv(
+                "Track Name,Artist,Duration (ms)\nCheck Yes Juliet,We The Kings,221700\nFriday,Goldspot,-1",
+            )
+        assertEquals(listOf(221L, null), csv.map { it.durationSeconds })
+        val clocks =
+            PlaylistImportManager.parseCsv(
+                "Title,Artist,Duration\nFriday,Goldspot,4:48\nOther,Goldspot,3:67\nMore,Goldspot,288000",
+            )
+        assertEquals(listOf(288L, null, null), clocks.map { it.durationSeconds })
+        val tracks =
+            UniversalPlaylistParser.parse(
+                """[{"title":"Friday","album":{"name":"Tally Of The Yes Men"},"duration_ms":288500},
+                   {"title":"This Land Is Your Land","album":"Hard Travelin'","durationSeconds":139},
+                   {"title":"Other","album":null,"durationMs":{}}]""",
+            )
+        assertEquals(listOf("Tally Of The Yes Men", "Hard Travelin'", ""), tracks.map { it.album })
+        assertEquals(listOf(288L, 139L, null), tracks.map { it.durationSeconds })
+    }
+
     @Test
     fun onlyExplicitFileTitlesBecomeCustomMetadata() {
         val inputs =
@@ -60,6 +238,7 @@ class UniversalPlaylistParserTest {
 
         val tracks = UniversalPlaylistParser.parse(m3uInput)
         assertEquals(2, tracks.size)
+        assertEquals(listOf(354L, 390L), tracks.map { it.durationSeconds })
         assertEquals("Bohemian Rhapsody", tracks[0].title)
         assertEquals("Queen", tracks[0].artist)
         assertEquals("fJ9rUzIMcZQ", tracks[0].videoId)

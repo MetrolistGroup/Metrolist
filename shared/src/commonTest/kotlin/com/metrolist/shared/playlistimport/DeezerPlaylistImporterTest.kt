@@ -40,18 +40,14 @@ class DeezerPlaylistImporterTest {
                     if (request.url.encodedPath == "/playlist/123") {
                         respond(initialPage)
                     } else {
-                        respond("""{"data":[{"title":"Second"}]}""")
+                        respond("""{"data":[{"title":"Second","album":null,"duration":0}]}""")
                     }
                 },
             ) {
-                assertEquals(
-                    listOf("First", "Second"),
-                    DeezerPlaylistImporter
-                        .loadPlaylist("123")
-                        .getOrThrow()
-                        .tracks
-                        .map { it.title },
-                )
+                val tracks = DeezerPlaylistImporter.loadPlaylist("123").getOrThrow().tracks
+                assertEquals(listOf("First", "Second"), tracks.map { it.title })
+                assertEquals(listOf("Record", ""), tracks.map { it.album })
+                assertEquals(listOf(212L, null), tracks.map { it.durationSeconds })
             }
         }
 
@@ -93,6 +89,7 @@ class DeezerPlaylistImporterTest {
                         }.getOrThrow()
                 assertEquals(listOf("First", "Second"), result.tracks.map { it.title })
                 assertEquals(listOf("Track artist", "Album artist"), result.tracks.map { it.artist })
+                assertEquals(listOf("Album", "Album"), result.tracks.map { it.album })
                 assertEquals(listOf("/album/123?", "/album/123/tracks?", "/album/123/tracks?index=1"), requests)
                 assertEquals(2 to 2, progress.last())
             }
@@ -271,7 +268,8 @@ class DeezerPlaylistImporterTest {
     private val initialPage =
         """
         {"title":"Playlist","nb_tracks":2,"tracks":{
-            "data":[{"title":"First"}],"next":"https://api.deezer.com/playlist/123/tracks?index=1"
+            "data":[{"title":"First","album":{"title":"Record"},"duration":212}],
+            "next":"https://api.deezer.com/playlist/123/tracks?index=1"
         }}
         """.trimIndent()
 }
