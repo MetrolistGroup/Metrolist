@@ -1,5 +1,6 @@
 package com.metrolist.shared.discord
 
+import com.metrolist.shared.deviceconnect.DeviceCrypto
 import com.metrolist.shared.utils.Logger
 import io.ktor.client.HttpClient
 import io.ktor.client.request.header
@@ -60,6 +61,7 @@ internal class DiscordExternalAssetResolver(
     private val requests = Mutex()
     private val cacheMaxSize = 128
     private var retryRouteAtMs = 0L
+    private var rejectedTokenDigest: ByteArray? = null
 
     fun peekCache(imageUrl: String): String? {
         if (imageUrl.isBlank() || imageUrl.startsWith("mp:")) return imageUrl
@@ -99,7 +101,13 @@ internal class DiscordExternalAssetResolver(
                 }
             }
 
-        if (missing.isEmpty() || nowMs() < retryRouteAtMs) return resolved
+        if (missing.isEmpty()) return resolved
+        if (nowMs() < retryRouteAtMs) {
+            val rejected = rejectedTokenDigest ?: return resolved
+            if (rejected.contentEquals(DeviceCrypto.sha256(token.encodeToByteArray()))) return resolved
+        }
+        rejectedTokenDigest = null
+        retryRouteAtMs = 0L
 
         Logger.d(tag, "resolve: ${missing.size} cache misses, calling API")
 
@@ -135,9 +143,13 @@ internal class DiscordExternalAssetResolver(
                         in 400..499 -> 30 * 60_000L
                         else -> 0L
                     }
-                // A new track must not bypass a limit or an authorization failure on this route.
-                if (statusCode == 429 || statusCode == 401 || statusCode == 403) retryRouteAtMs = nowMs() + retryAfterMs
                 Logger.w(tag, "external-assets: HTTP $statusCode for ${missing.size} urls")
+                if (statusCode == 429 || statusCode == 401 || statusCode == 403) {
+                    // Only rate limits apply across logins. Keep rejected credentials out of the artwork cache.
+                    if (statusCode != 429) rejectedTokenDigest = DeviceCrypto.sha256(token.encodeToByteArray())
+                    retryRouteAtMs = nowMs() + retryAfterMs
+                    return resolved
+                }
             }
         } catch (e: CancellationException) {
             throw e

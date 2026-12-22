@@ -6,6 +6,7 @@ import com.metrolist.shared.discord.DiscordAuth
 import com.metrolist.shared.discord.DiscordAuthException
 import com.metrolist.shared.discord.DiscordAuthSession
 import com.metrolist.shared.discord.DiscordAuthSessionStore
+import com.metrolist.shared.discord.DiscordExternalAssetResolver
 import com.metrolist.shared.discord.DiscordGateway
 import com.metrolist.shared.discord.parseDiscordTokenResponse
 import com.metrolist.shared.remoteapi.ApiClientStore
@@ -65,6 +66,34 @@ class DiscordPendingAuthSecretRegressionTest {
             HttpClient(engine).use { client ->
                 val failure = assertFailsWith<DiscordAuthException.NetworkFailure> { DiscordAuth(client).refresh("refresh-sentinel") }
                 assertEquals(72_250L, failure.retryAfterMs)
+            }
+        }
+
+    @Test
+    fun refreshedCredentialsCanResolvePreviouslyDeniedArtworkButCannotBypassRateLimits() =
+        runBlocking {
+            val cover = "https://i.ytimg.com/vi/dQw4w9WgXcQ/mqdefault.jpg"
+            val other = "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg"
+            val engine =
+                MockEngine { request ->
+                    when (request.headers["Authorization"]) {
+                        "Bearer expired" -> respond("{}", HttpStatusCode.Unauthorized)
+                        "Bearer limited" -> respond("""{"retry_after":60}""", HttpStatusCode.TooManyRequests)
+                        else -> respond("""[{"external_asset_path":"external/cover"}]""")
+                    }
+                }
+            HttpClient(engine).use { client ->
+                val resolver = DiscordExternalAssetResolver { 0L }
+
+                suspend fun resolve(
+                    url: String,
+                    credential: String,
+                ) = resolver.resolveAll(listOf(url), "123", "Bearer $credential", client)[url]
+
+                assertNull(resolve(cover, "expired"))
+                assertEquals("mp:external/cover", resolve(cover, "refreshed"))
+                assertNull(resolve(other, "limited"))
+                assertNull(resolve("https://i.ytimg.com/vi/dQw4w9WgXcQ/maxresdefault.jpg", "refreshed"))
             }
         }
 
