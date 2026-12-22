@@ -58,7 +58,6 @@ data class AiProviderPreset(
 
 object AiProviderPresets {
     private const val LEGACY_CUSTOM = "Custom"
-    const val LEGACY_GEMINI_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
     val all: List<AiProviderPreset> =
         listOf(
