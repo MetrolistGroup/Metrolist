@@ -1726,7 +1726,6 @@
     <string name="playback_error">Erro de reprodução</string>
     <string name="spotify_login_title">Entrar no Spotify</string>
     <string name="spotify_login_unavailable">Login do Spotify indisponível</string>
-    <string name="spotify_webview_not_writable">Login do Spotify não pode começar porque o perfil WebView não é gravável.</string>
     <string name="spotify_session_read_failed">Não foi possível ler a sessão do Spotify.</string>
     <string name="spotify_session_sign_in">Entre no Spotify para continuar</string>
     <string name="spotify_login_sign_in">Login do Spotify</string>
