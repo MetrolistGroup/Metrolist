@@ -54,7 +54,11 @@ class LyricsTranslationControl(
 
     /** Nothing can be switched on yet, so the row opens the setup instead. */
     val needsSetup = !aiReady && !hasTranslation && !isTranslating
-    val offersRetranslation = aiReady && shown && hasTranslation
+
+    // Settings from the old app can still ask AI for romanization, which leaves no translated lines.
+    private val hasAiRomanization =
+        settings.lyricsAiTranslationMode == "Romanized" && lyrics.any { !it.romanizedText.isNullOrBlank() }
+    val offersRetranslation = aiReady && ((shown && hasTranslation) || hasAiRomanization)
     val failed = failure != null && !hasTranslation
 
     /** A failed second attempt leaves the first translation in place, so its message belongs to the retranslate row. */

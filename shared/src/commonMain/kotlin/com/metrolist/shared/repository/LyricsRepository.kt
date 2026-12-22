@@ -1489,6 +1489,11 @@ class LyricsRepository(
             onTranslationNotNeeded()
             return null
         }
+        // Detection takes a moment and shows no progress to cancel, so an automatic request checks the switches again before it sends.
+        val stillWanted =
+            Settings.shared.lyricsAiTranslationEnabled &&
+                (skipLanguageDetection || !detectPerLine || Settings.shared.lyricsShowTranslations)
+        if (!stillWanted) return null
 
         onTranslationProgress(selected)
         val aiResult =
