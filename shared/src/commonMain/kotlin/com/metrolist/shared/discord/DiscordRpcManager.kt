@@ -135,6 +135,8 @@ object DiscordRpcManager {
         val songId: String?,
         val isPlaying: Boolean,
         val status: PresenceStatus,
+        // Refresh rebuilds the activity without the localized pause label.
+        val source: DiscordActivity = activity,
     )
 
     private data class PresenceAttempt(
@@ -434,14 +436,8 @@ object DiscordRpcManager {
                             }
                         val force = revision != publishedRevision
                         publishedRevision = revision
-                        publishActivity(
-                            activity,
-                            playback?.songId,
-                            playback?.isPlaying == true,
-                            playback?.status ?: PresenceStatus.Online,
-                            force,
-                            expiresAt,
-                        )
+                        val pending = playback?.copy(activity = activity) ?: PendingActivity(activity, null, false, PresenceStatus.Online)
+                        publishActivity(pending, force, expiresAt)
                         if (expiresAt != null) {
                             delay(-expiresAt.elapsedNow())
                             clearPublishedActivity()
@@ -451,17 +447,16 @@ object DiscordRpcManager {
     }
 
     private fun publishActivity(
-        activity: DiscordActivity,
-        songId: String?,
-        isPlaying: Boolean,
-        status: PresenceStatus,
-        force: Boolean = false,
-        expiresAt: TimeMark? = null,
+        pending: PendingActivity,
+        force: Boolean,
+        expiresAt: TimeMark?,
     ): Boolean {
         if (shuttingDown || !Settings.shared.enableDiscordIntegration) return false
+        val activity = pending.activity
+        val songId = pending.songId
+        val status = pending.status
         val samePending =
             pendingActivity?.let { it.songId == songId && it.status == status && sameDiscordActivity(it.activity, activity) } == true
-        val pending = PendingActivity(activity, songId, isPlaying, status)
         pendingActivity = pending
         presenceActive.value = true
         if (!ready) {
@@ -555,7 +550,7 @@ object DiscordRpcManager {
             return false
         }
         val generation = ++presenceGeneration
-        val attempt = PresenceAttempt(generation, payload, activity)
+        val attempt = PresenceAttempt(generation, payload, pending.source)
         pendingPresence = attempt
         val json = DiscordPresence.buildPresenceUpdate(pending.status, activities = listOf(payload))
         Logger.i(TAG, "presence attempt generation=$generation images=${largeImage != null || smallImage != null}")
