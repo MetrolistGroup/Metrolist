@@ -164,14 +164,18 @@ internal class IosSecureSettings(
         if (!loaded) return
         for ((key, value) in unsaved.toMap()) {
             try {
-                if (value == null) keychain.remove(key) else keychain.write(key, value)
+                if (value == null || key in erasedKeys) {
+                    // Retires the erasure before a newer value is stored, so a restart cannot delete that value.
+                    keychain.remove(key)
+                    erasedKeys -= key
+                }
+                if (value != null) keychain.write(key, value)
             } catch (error: IllegalStateException) {
                 Logger.w(TAG, "Could not save $key", error)
                 // A later change can depend on this one, such as an account id on its brand page.
                 return
             }
             unsaved.remove(key)
-            erasedKeys.let { erased -> if (key in erased) erasedKeys = erased - key }
             // The plaintext copy is the only durable one until the Keychain accepts the value.
             delegate.remove(key)
         }

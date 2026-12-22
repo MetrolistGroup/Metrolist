@@ -441,7 +441,13 @@ class ListenTogetherManager(
             if (closed || hasActiveOrPendingRoom || hasPersistedSession) return
             _serverUrl.value =
                 Settings.shared.listenTogetherServerUrl.takeIf(::isAllowedListenTogetherServerUrl) ?: DEFAULT_SERVER_URL
-            if (sessionPersistenceEnabled) restoreSession()
+            if (!sessionPersistenceEnabled) return
+            if (!Settings.shared.listenTogetherEnabled) {
+                // Disabling clears the session, but could not reach it while the credentials were locked.
+                Settings.shared.listenTogetherDesktopSession = ""
+                return
+            }
+            restoreSession()
         }
         if (hasPersistedSession) connect()
     }
