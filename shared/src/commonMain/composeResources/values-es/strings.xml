@@ -1715,7 +1715,6 @@
     <string name="playback_error">Error de reproducción</string>
     <string name="spotify_login_title">Iniciar sesión en Spotify</string>
     <string name="spotify_login_unavailable">El inicio de sesión de Spotify no está disponible</string>
-    <string name="spotify_webview_not_writable">No se puede iniciar sesión en Spotify porque el perfil de WebView no permite escritura.</string>
     <string name="spotify_session_read_failed">No se pudo leer la sesión de Spotify.</string>
     <string name="spotify_session_sign_in">Inicia sesión en Spotify para continuar</string>
     <string name="spotify_login_sign_in">Inicio de sesión de Spotify</string>
