@@ -23,7 +23,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.api.lyrics.AiLyricsProbeResult
-import com.metrolist.shared.api.lyrics.AiProviderPresets
 import com.metrolist.shared.api.lyrics.LyricsTranslationClient
 import com.metrolist.shared.api.lyrics.lyricsTranslationTargetLanguage
 import com.metrolist.shared.generated.resources.*
@@ -127,18 +126,12 @@ internal fun rememberAiLyricsConnectionTestState(provider: String): AiLyricsConn
 @Composable
 internal fun AiLyricsConnectionTestSetting(
     provider: String,
-    oauthConnected: Boolean,
     state: AiLyricsConnectionTestState,
 ) {
     val settings = Settings.shared
     val missingCredentials = stringResource(Res.string.ai_test_missing_credentials)
     val (apiKey, baseUrl) = settings.lyricsAiCredentials(provider)
-    val canRun =
-        when (provider) {
-            "DeepL" -> settings.lyricsDeepLApiKey.isNotBlank()
-            "DeepL (keyless)", "Google Translate" -> true
-            else -> oauthConnected || apiKey.isNotBlank() || AiProviderPresets.find(provider)?.keyless == true
-        }
+    val canRun = settings.hasLyricsAiCredentials
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp)) {
         Text(
             stringResource(Res.string.ai_test_connection_description),

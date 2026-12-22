@@ -138,6 +138,7 @@ fun SharedSettingsScreen(
     host: SharedSettingsHost,
     modifier: Modifier = Modifier,
 ) {
+    val openedForAiSetup = rememberSaveable { host.initialPage == SettingsPageId.LYRICS_AI_SETUP }
     val settingsHost =
         host.copy(
             availablePages = host.availablePages + SettingsPageId.EQUALIZER,
@@ -148,7 +149,10 @@ fun SharedSettingsScreen(
                         isAudioProcessingAvailable = host.isAudioProcessingAvailable,
                     )
                 } else if (page == SettingsPageId.LYRICS_AI_SETUP) {
-                    AiTranslationSetup(host.hostChoices[SettingsHostChoice.LYRICS_TARGET_LANGUAGE].orEmpty(), onBack)
+                    AiTranslationSetup(
+                        languageChoices = host.hostChoices[SettingsHostChoice.LYRICS_TARGET_LANGUAGE].orEmpty(),
+                        onDone = if (openedForAiSetup) host.onClose else onBack,
+                    )
                 } else {
                     host.pageContent(page, onBack, onNavigate)
                 }

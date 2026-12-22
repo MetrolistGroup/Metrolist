@@ -911,6 +911,40 @@ class LyricsRepository(
             }
         }
 
+    private suspend fun userEntriesFor(
+        videoId: String,
+        entries: List<LyricsEntry>,
+    ): List<LyricsEntry>? {
+        if (entries.none(LyricsEntry::hasTranslation)) return null
+        val userLyrics = getUserLyrics(videoId) ?: return null
+        return withContext(Dispatchers.Default) { LyricsUtils.parseLyrics(userLyrics) }
+    }
+
+    private fun List<LyricsEntry>.withoutOtherTranslations(
+        targetLanguage: String,
+        translationStyle: String,
+    ): List<LyricsEntry> =
+        map { entry ->
+            if (entry.translationMode == translationStyle &&
+                lyricsTranslationLanguageMatches(entry.translationLanguage.orEmpty(), targetLanguage)
+            ) {
+                entry
+            } else {
+                entry.copy(translatedText = null, backgroundTranslatedText = null)
+            }
+        }
+
+    /** Drops translations a lyrics source bundled in a language other than the user's, such as Chinese from QQ and KuGou. */
+    suspend fun withUsableTranslations(
+        videoId: String,
+        entries: List<LyricsEntry>,
+    ): List<LyricsEntry> =
+        if (userEntriesFor(videoId, entries)?.any(LyricsEntry::hasTranslation) == true) {
+            entries
+        } else {
+            entries.withoutOtherTranslations(lyricsTranslationTargetLanguage(), Settings.shared.lyricsAiTranslationMode)
+        }
+
     suspend fun enrichLyricsEntries(
         videoId: String,
         entries: List<LyricsEntry>,
@@ -926,17 +960,16 @@ class LyricsRepository(
         val translationStyle = Settings.shared.lyricsAiTranslationMode
         val remoteTranslationAllowed = allowRemoteTranslation && (isOnline() || isLoopbackAiEndpoint())
         val aiTranslationEnabled = Settings.shared.lyricsAiTranslationEnabled
-        val aiTranslationAvailable = aiTranslationEnabled && (hasAiTranslationCredentials() || forceAiTranslation)
+        val aiTranslationAvailable = aiTranslationEnabled && (Settings.shared.hasLyricsAiCredentials || forceAiTranslation)
         val refreshAiTranslation = skipTranslationCache && aiTranslationAvailable && remoteTranslationAllowed && targetLanguage.isNotBlank()
-        val userLyrics = getUserLyrics(videoId)
-        val userEntries =
-            if (userLyrics != null && entries.any { !it.translatedText.isNullOrBlank() || !it.backgroundTranslatedText.isNullOrBlank() }) {
-                withContext(Dispatchers.Default) { LyricsUtils.parseLyrics(userLyrics) }
-            } else {
-                null
-            }
-        val preserveUserTranslations =
-            userEntries?.any { !it.translatedText.isNullOrBlank() || !it.backgroundTranslatedText.isNullOrBlank() } == true
+        val translationRequested =
+            forceAiTranslation ||
+                (
+                    Settings.shared.lyricsAiActivationMode != "Manual" &&
+                        (Settings.shared.lyricsShowTranslations || translationStyle == "Romanized")
+                )
+        val userEntries = userEntriesFor(videoId, entries)
+        val preserveUserTranslations = userEntries?.any(LyricsEntry::hasTranslation) == true
         val userEntriesAligned = userEntries != null && userEntries.size == entries.size
 
         fun hasUserTranslation(entryIndex: Int): Boolean =
@@ -952,19 +985,7 @@ class LyricsRepository(
             } else {
                 preserveUserTranslations && !entries[entryIndex].backgroundTranslatedText.isNullOrBlank()
             }
-        var enriched =
-            entries.map { entry ->
-                if (preserveUserTranslations ||
-                    (
-                        entry.translationMode == translationStyle &&
-                            lyricsTranslationLanguageMatches(entry.translationLanguage.orEmpty(), targetLanguage)
-                    )
-                ) {
-                    entry
-                } else {
-                    entry.copy(translatedText = null, backgroundTranslatedText = null)
-                }
-            }
+        var enriched = if (preserveUserTranslations) entries else entries.withoutOtherTranslations(targetLanguage, translationStyle)
         val nonEmpty =
             enriched.mapIndexedNotNull { index, entry ->
                 if (entry.text.isNotBlank() ||
@@ -1009,15 +1030,12 @@ class LyricsRepository(
         val sourceWordsPerLine = nonEmpty.map { (_, entry) -> translationSourceWords(entry) } + backgroundSources.map { null }
         val sourceHash = translationLines.joinToString("\n").hashCode().toString()
         val skipLanguageDetection = forceAiTranslation || Settings.shared.lyricsAiActivationMode != "Automatic"
-        if (aiTranslationAvailable && remoteTranslationAllowed && targetLanguage.isNotBlank() &&
-            (forceAiTranslation || Settings.shared.lyricsAiActivationMode != "Manual")
-        ) {
+        if (aiTranslationAvailable && remoteTranslationAllowed && targetLanguage.isNotBlank() && translationRequested) {
             validateSavedAiModels()
         }
         val configKey = buildTranslationConfigKey() + if (translationStyle != "Romanized") "|glyphmind-v2|$skipLanguageDetection" else ""
 
         if (aiTranslationEnabled && targetLanguage.isNotBlank()) {
-            val activationMode = Settings.shared.lyricsAiActivationMode
             val cachedTranslation =
                 if (refreshAiTranslation) {
                     null
@@ -1033,10 +1051,16 @@ class LyricsRepository(
                         allowNotNeeded = !forceAiTranslation,
                     )
                 }
+            // The user asked for this translation, so say why it cannot happen instead of skipping it like an automatic one.
+            if (forceAiTranslation && allowRemoteTranslation && !remoteTranslationAllowed &&
+                (cachedTranslation == null || skipTranslationCache)
+            ) {
+                onTranslationFailure(LyricsTranslationFailure.NETWORK)
+            }
             val aiResult =
                 if (cachedTranslation != null) {
                     cachedTranslation.result
-                } else if (!remoteTranslationAllowed || !aiTranslationAvailable || (activationMode == "Manual" && !forceAiTranslation)) {
+                } else if (!remoteTranslationAllowed || !aiTranslationAvailable || !translationRequested) {
                     null
                 } else {
                     val lockKey = "$videoId|$targetLanguage|$translationStyle|$sourceHash|$configKey"
@@ -1165,6 +1189,7 @@ class LyricsRepository(
                                         translatedText = updatedTranslatedText,
                                         translationLanguage = if (translated != null) targetLanguage else entry.translationLanguage,
                                         translationMode = if (translated != null) translationStyle else entry.translationMode,
+                                        isAiTranslation = translated != null || entry.isAiTranslation,
                                         romanizedText =
                                             if (!baseEntry.romanizedText.isNullOrBlank()) {
                                                 baseEntry.romanizedText
@@ -1204,6 +1229,7 @@ class LyricsRepository(
                                         backgroundTranslatedText = updatedBackgroundTranslatedText,
                                         translationLanguage = if (translated != null) targetLanguage else entry.translationLanguage,
                                         translationMode = if (translated != null) translationStyle else entry.translationMode,
+                                        isAiTranslation = translated != null || entry.isAiTranslation,
                                     )
                             }
                         }
@@ -1374,15 +1400,6 @@ class LyricsRepository(
     // The toggle can stay on after the key is cleared, or arrive enabled from migrated settings. Attempting anyway
     // sends a request for every song and reports the same failure each time, so require a usable provider first. A
     // manual request bypasses this check so the setup error stays visible.
-    private fun hasAiTranslationCredentials(): Boolean {
-        val settings = Settings.shared
-        val provider = settings.lyricsAiProvider
-        if (provider == "DeepL") return settings.lyricsDeepLApiKey.isNotBlank()
-        if (provider == "DeepL (keyless)" || provider == "Google Translate") return true
-        val (apiKey, _) = settings.lyricsAiCredentials(provider)
-        return apiKey.isNotBlank() || AiProviderPresets.find(provider)?.keyless == true
-    }
-
     // A model served on this machine stays reachable without a network.
     private fun isLoopbackAiEndpoint(): Boolean {
         val baseUrl = Settings.shared.lyricsAiCredentials(Settings.shared.lyricsAiProvider).second

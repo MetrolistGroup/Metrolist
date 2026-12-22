@@ -60,6 +60,7 @@ import com.metrolist.shared.ui.menu.tempoPitchMenuAction
 import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.player.PlayerArtworkCrossfade
 import com.metrolist.shared.ui.player.PlayerPlatform
+import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.viewmodels.LyricsUiState
 import com.metrolist.shared.viewmodels.PlayerViewModel
 import com.metrolist.shared.youtube.playback.PlaybackResource
@@ -339,7 +340,7 @@ internal class MobilePlayerPlatform(
         viewModel: PlayerViewModel,
         onDismiss: () -> Unit,
         onShowLyricsOffset: () -> Unit,
-        onOpenLyricsSettings: () -> Unit,
+        onOpenLyricsSettings: (SettingsPageId) -> Unit,
     ) {
         val uiState by viewModel.uiState.collectAsState()
         val current = uiState.currentSong ?: return onDismiss()
@@ -360,7 +361,7 @@ internal class MobilePlayerPlatform(
                     timingOffsetMs = uiState.lyricsOffsetMs,
                     isLoading = uiState.isLyricsLoading,
                     providerSearch = uiState.lyricsProviderSearch,
-                    manualAiTranslationEnabled = uiState.manualAiTranslationEnabled,
+                    translationProgress = uiState.lyricsTranslationProgress,
                 ),
             onDismiss = onDismiss,
             onOpenLyricsSettings = onOpenLyricsSettings,
@@ -399,7 +400,7 @@ internal class MobilePlayerPlatform(
             onSelectProvider = { result -> viewModel.selectLyricsProviderResult(current.id, result) },
             onShowLyricsOffset = onShowLyricsOffset,
             onLyricsChanged = { viewModel.refreshEditedLyrics(current.id) },
-            onManualAiTranslationChange = viewModel::setManualLyricsTranslation,
+            onTranslate = viewModel::setManualLyricsTranslation,
         )
     }
 

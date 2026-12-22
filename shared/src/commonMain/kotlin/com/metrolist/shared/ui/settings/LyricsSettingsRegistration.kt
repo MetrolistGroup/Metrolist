@@ -312,8 +312,8 @@ internal fun SettingsUiRegistryBuilder.registerLyricsSettings(host: SharedSettin
             )
         customPage(
             id = SettingsPageId.LYRICS_AI_SETUP,
-            title = stringResource(Res.string.ai_setup_title),
-            subtitle = stringResource(Res.string.ai_setup_description),
+            title = stringResource(Res.string.ai_translation_enable),
+            subtitle = stringResource(Res.string.ai_setup_summary),
             icon = MetrolistIcons.Outlined.Translate,
             tone = SettingsTone.ROSE,
         )
@@ -329,7 +329,7 @@ internal fun SettingsUiRegistryBuilder.registerLyricsSettings(host: SharedSettin
                     "aiSetup",
                     stringResource(Res.string.ai_setup_title),
                     SettingsPageId.LYRICS_AI_SETUP,
-                    description = stringResource(Res.string.ai_setup_description),
+                    description = stringResource(Res.string.ai_setup_summary),
                 )
             }
             group("runtime", stringResource(Res.string.ai_runtime)) {
@@ -338,7 +338,7 @@ internal fun SettingsUiRegistryBuilder.registerLyricsSettings(host: SharedSettin
                     title = stringResource(Res.string.ai_translation_enable),
                     description = stringResource(Res.string.ai_translation_enable_description),
                     checked = settings.lyricsAiTranslationEnabled,
-                ) { settings.lyricsAiTranslationEnabled = it }
+                ) { if (it) settings.turnOnLyricsTranslation() else settings.lyricsAiTranslationEnabled = false }
                 choice(
                     id = "activationMode",
                     title = stringResource(Res.string.ai_translation_trigger),
@@ -380,11 +380,7 @@ internal fun SettingsUiRegistryBuilder.registerLyricsSettings(host: SharedSettin
                     description = stringResource(Res.string.settings_translation_provider_summary),
                 ) { onSettingValueChanged ->
                     AiProviderPicker(preset) { selected ->
-                        settings.setLyricsAiApiKey(provider, settings.lyricsAiApiKeyFor(provider))
-                        settings.lyricsAiProvider = selected.id
-                        if (selected.id != "OpenRouter") settings.lyricsOpenRouterOAuthSession = ""
-                        if (selected.endpoint.isNotBlank()) settings.lyricsAiBaseUrl = selected.endpoint
-                        settings.lyricsAiModel = selected.defaultModel
+                        settings.selectLyricsAiProvider(selected)
                         if (isDirectLyricsTranslationProvider(selected.id)) settings.lyricsAiTranslationMode = "Literal"
                         onSettingValueChanged()
                     }
@@ -497,7 +493,7 @@ internal fun SettingsUiRegistryBuilder.registerLyricsSettings(host: SharedSettin
             if (!directProvider) {
                 group("connectionTest", stringResource(Res.string.ai_test_connection)) {
                     custom(id = "aiConnectionTest", title = stringResource(Res.string.ai_test_connection)) {
-                        AiLyricsConnectionTestSetting(provider, oauthConnected, connectionTestState)
+                        AiLyricsConnectionTestSetting(provider, connectionTestState)
                     }
                 }
             }

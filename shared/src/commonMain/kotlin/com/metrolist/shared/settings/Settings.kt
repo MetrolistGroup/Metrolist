@@ -11,6 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.metrolist.shared.BuildConfig
+import com.metrolist.shared.api.lyrics.AiProviderPreset
 import com.metrolist.shared.api.lyrics.AiProviderPresets
 import com.metrolist.shared.auth.hasSupportedYouTubeAuthCookie
 import com.metrolist.shared.backup.AutoBackupFrequency
@@ -691,6 +692,42 @@ class Settings(
                 ?.takeIf(String::isNotBlank) ?: lyricsAiBaseUrl
         val oauthKey = lyricsOpenRouterOAuthKey.takeIf { provider == "OpenRouter" && it.isNotBlank() }
         return (oauthKey ?: lyricsAiApiKeyFor(provider)) to baseUrl
+    }
+
+    /** The selected translation service has everything it needs to answer a request. */
+    val hasLyricsAiCredentials: Boolean
+        get() =
+            when (lyricsAiProvider) {
+                "DeepL" -> {
+                    lyricsDeepLApiKey.isNotBlank()
+                }
+
+                "DeepL (keyless)", "Google Translate" -> {
+                    true
+                }
+
+                else -> {
+                    lyricsAiCredentials(lyricsAiProvider).first.isNotBlank() ||
+                        AiProviderPresets.find(lyricsAiProvider)?.keyless == true
+                }
+            }
+
+    /** Translates and shows lyrics, through the free service without an account when nothing else is set up. */
+    fun turnOnLyricsTranslation() {
+        if (!hasLyricsAiCredentials) selectLyricsAiProvider(AiProviderPresets.keylessDefault)
+        lyricsShowTranslations = true
+        lyricsAiTranslationEnabled = true
+    }
+
+    fun selectLyricsAiProvider(
+        preset: AiProviderPreset,
+        model: String = preset.defaultModel,
+    ) {
+        setLyricsAiApiKey(lyricsAiProvider, lyricsAiApiKeyFor(lyricsAiProvider))
+        lyricsAiProvider = preset.id
+        if (!preset.supportsOAuth) lyricsOpenRouterOAuthSession = ""
+        if (preset.endpoint.isNotBlank()) lyricsAiBaseUrl = preset.endpoint
+        lyricsAiModel = model
     }
 
     var lyricsAiBaseUrl by preference("https://openrouter.ai/api/v1/chat/completions")

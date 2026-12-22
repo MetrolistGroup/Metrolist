@@ -67,14 +67,16 @@ class LyricsTranslationClient(
     private val httpClient: HttpClient = createHttpClient(),
     private val modelCatalog: AiModelCatalog = AiModelCatalog(httpClient),
 ) {
-    suspend fun verifyOpenRouterTranslation(
+    /** Translates a word with a free model and returns the model that answered. */
+    suspend fun verifyFreeTranslation(
+        preset: AiProviderPreset,
         apiKey: String,
         model: String,
         targetLanguage: String,
     ): Result<String> {
-        require(model.endsWith(":free") && targetLanguage.isNotBlank())
-        val preset = checkNotNull(AiProviderPresets.find("OpenRouter"))
-        recheckFreeQuota(apiKey).exceptionOrNull()?.let { return Result.failure(it) }
+        require(targetLanguage.isNotBlank())
+        require(preset.curatedModel(model)?.info?.let(preset::allowsFreeModel) == true)
+        if (preset.id == "OpenRouter") recheckOpenRouterFreeQuota(preset, apiKey).exceptionOrNull()?.let { return Result.failure(it) }
         var verifiedModel = model
         return translateWithAiProvider(
             lines = listOf("Hello"),
@@ -424,15 +426,20 @@ class LyricsTranslationClient(
         var dailyResetMillis = 0L
     }
 
-    private val freeModelSessions = mutableMapOf<String, FreeModelSession>()
+    private val freeModelSessions = mutableMapOf<Pair<String, String>, FreeModelSession>()
     private val freeModelSessionsLock = Mutex()
 
-    private suspend fun freeModelSession(apiKey: String): FreeModelSession =
-        freeModelSessionsLock.withLock { freeModelSessions.getOrPut(apiKey) { FreeModelSession() } }
+    private suspend fun freeModelSession(
+        preset: AiProviderPreset,
+        apiKey: String,
+    ): FreeModelSession = freeModelSessionsLock.withLock { freeModelSessions.getOrPut(preset.id to apiKey) { FreeModelSession() } }
 
-    private suspend fun recheckFreeQuota(apiKey: String): Result<Unit> =
+    private suspend fun recheckOpenRouterFreeQuota(
+        preset: AiProviderPreset,
+        apiKey: String,
+    ): Result<Unit> =
         runCatchingCancellable {
-            val session = freeModelSession(apiKey)
+            val session = freeModelSession(preset, apiKey)
             session.lock.withLock {
                 if (session.dailyFailure != null && Clock.System.now().toEpochMilliseconds() < session.dailyResetMillis) {
                     val response =
@@ -458,13 +465,9 @@ class LyricsTranslationClient(
         model: String,
         request: suspend (String) -> Result<String>,
     ): Result<String> {
-        val preset = checkNotNull(AiProviderPresets.find("OpenRouter"))
-        if (!provider.equals(preset.id, ignoreCase = true) || baseUrl.ifBlank { preset.endpoint } != preset.endpoint ||
-            !model.endsWith(":free")
-        ) {
-            return request(model)
-        }
-        val session = freeModelSession(apiKey)
+        val preset = AiProviderPresets.find(provider)
+        if (preset?.hasFreeAlternatives(model) != true || baseUrl.ifBlank { preset.endpoint } != preset.endpoint) return request(model)
+        val session = freeModelSession(preset, apiKey)
         session.lock.lock()
         try {
             val now = Clock.System.now().toEpochMilliseconds()
@@ -508,13 +511,13 @@ class LyricsTranslationClient(
                         return result
                     }
 
-                    LyricsTranslationFailure.MODEL_BUSY -> {
+                    LyricsTranslationFailure.MODEL_BUSY, LyricsTranslationFailure.MODEL_UNAVAILABLE -> {
                         session.throttled[candidate] = (error as? LyricsTranslationHttpException)?.retryAtMillis(now) ?: (now + 60_000)
                         session.lastBusyFailure = error
                         PlaybackEventLog.info(
                             PlaybackEventKind.OTHER,
                             "AI lyrics free model is busy.",
-                            details = mapOf("model" to candidate, "failure" to LyricsTranslationFailure.MODEL_BUSY.name),
+                            details = mapOf("model" to candidate, "failure" to error.lyricsTranslationFailure().name),
                         )
                         selected = null
                     }
