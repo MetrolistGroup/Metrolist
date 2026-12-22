@@ -1,9 +1,11 @@
 package com.metrolist.shared.settings
 
 import com.metrolist.shared.constants.AutoDownloadPlaylistAdditionsKey
+import com.metrolist.shared.constants.AutoInstallUpdatesKey
 import com.metrolist.shared.constants.DownloadedCollectionSortDirectionKey
 import com.metrolist.shared.constants.DownloadedCollectionSortKey
 import com.metrolist.shared.constants.KeepDownloadedPlaylistsJsonKey
+import com.metrolist.shared.constants.UpdateInstallMethodKey
 import com.metrolist.shared.model.CollectionSort
 import com.metrolist.shared.model.LyricsProvider
 import com.metrolist.shared.model.SortDirection
@@ -176,6 +178,26 @@ class LegacySettingsMigrationTest {
         settings.restoreBackupSettingsSnapshot(snapshot)
         assertEquals("SYSTEM_DEFAULT", settings.contentLanguage)
         assertEquals("null", settings.visitorData)
+    }
+
+    @Test
+    fun restoringBackupsKeepsTheUpdateInstallerOfThisDevice() {
+        val settings = Settings(MapSettings())
+        val original = settings.exportBackupSettings()
+        settings.updateInstallMethod = "SHIZUKU"
+        assertEquals(original, settings.exportBackupSettings())
+
+        settings.importBackupSettings(
+            PortableSettings(
+                entries =
+                    listOf(
+                        PortableSetting(UpdateInstallMethodKey, SettingType.STRING, "ROOT"),
+                        PortableSetting(AutoInstallUpdatesKey, SettingType.BOOLEAN, "true"),
+                    ),
+            ),
+        )
+        assertEquals("SHIZUKU", settings.updateInstallMethod)
+        assertFalse(settings.autoInstallUpdates)
     }
 
     @Test

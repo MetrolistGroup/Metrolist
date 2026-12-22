@@ -102,6 +102,8 @@ Preserve duplicate queue occurrences and revision-bound checkpoints. Commit the 
 
 Backup restore must roll back to the exact prior settings, and exports must reject destinations that point at the live database or its SQLite sidecars. Restore validates the staged database against a fresh Room schema before writing anything; `BackupDatabaseValidationTest` covers this. `prepareRestoredDatabase` runs the version checks, conversion and migration for all three platforms. Legacy database conversion is also shared with Android onboarding.
 
+Settings that describe one device, such as the update install method and automatic installs, belong in `nonPortableKeys`. They stay out of exports, and a restore ignores them.
+
 Restore skips settings that this version does not have, so removing a setting cannot break older backups. Add a removed key to `convertedPortableSettingTypes` only when `importSettings` converts it to a replacement.
 
 ### Import from another app
