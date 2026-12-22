@@ -44,6 +44,8 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.LayoutBoundsHolder
+import androidx.compose.ui.layout.layoutBounds
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.desktop.state.app.AppState
@@ -149,10 +151,12 @@ fun FullscreenContentLayout(
                     }
                 }
             } else {
+                val viewport = remember { LayoutBoundsHolder() }
                 Column(
                     modifier =
                         Modifier
                             .fillMaxSize()
+                            .layoutBounds(viewport)
                             .verticalScrollWithDrag(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
@@ -183,6 +187,7 @@ fun FullscreenContentLayout(
                         availableHeight = (availableHeight - 144.dp).coerceAtLeast(0.dp),
                         scale = scale,
                         toggleWindowFullscreen = toggleWindowFullscreen,
+                        titleViewport = viewport,
                     )
 
                     Spacer(Modifier.height(24.dp))
