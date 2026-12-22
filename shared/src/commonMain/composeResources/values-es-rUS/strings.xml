@@ -1775,7 +1775,6 @@
     <string name="playback_error">Error de reproducción</string>
     <string name="spotify_login_title">Iniciar sesión - Spotify</string>
     <string name="spotify_login_unavailable">Inicio de sesión de Spotify no disponible</string>
-    <string name="spotify_webview_not_writable">El inicio de sesión de Spotify no puede comenzar porque su perfil de WebView no tiene permisos de escritura.</string>
     <string name="webview_runtime_unavailable">No se pudo iniciar el navegador integrado. Instala o repara Microsoft Edge WebView2 Runtime y luego reinicia Metrolist.</string>
     <string name="spotify_session_read_failed">No se pudo leer la sesión de Spotify.</string>
     <string name="spotify_session_sign_in">Inicia sesión en Spotify para continuar</string>
