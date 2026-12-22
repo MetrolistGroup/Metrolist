@@ -1962,7 +1962,6 @@
     <string name="failed_to_load_logs">No s’ha pogut carregar els registres: %1$s</string>
     <string name="logs_exported_to">Registres exportats a: %1$s</string>
     <string name="failed_to_export_logs">No s’ha pogut exportar els registres</string>
-    <string name="expand_sidebar">Desplega la barra lateral</string>
     <string name="imported_playlist">Llista importada</string>
     <string name="song_type">Cançó</string>
     <!-- Playlist Imports -->
