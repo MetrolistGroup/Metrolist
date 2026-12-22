@@ -1697,7 +1697,6 @@
     <string name="playback_error">재생 오류</string>
     <string name="spotify_login_title">Spotify에 로그인</string>
     <string name="spotify_login_unavailable">Spotify 로그인을 사용할 수 없음</string>
-    <string name="spotify_webview_not_writable">WebView 프로필에 쓸 수 없어 Spotify 로그인을 시작할 수 없습니다.</string>
     <string name="webview_runtime_unavailable">내장 브라우저를 시작하지 못했습니다. Microsoft Edge WebView2 Runtime을 설치하거나 복구한 후 Metrolist를 다시 시작하세요.</string>
     <string name="spotify_session_read_failed">Spotify 세션을 읽지 못했습니다.</string>
     <string name="spotify_session_sign_in">계속하려면 Spotify에 로그인하세요</string>
