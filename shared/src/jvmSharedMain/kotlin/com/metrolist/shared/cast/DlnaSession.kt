@@ -28,6 +28,7 @@ import java.net.Inet4Address
 import java.net.Inet6Address
 import java.net.InetAddress
 import java.net.InetSocketAddress
+import java.net.NetworkInterface
 import java.net.Socket
 import java.net.URI
 import java.util.concurrent.TimeUnit
@@ -66,12 +67,11 @@ internal suspend fun fetchDlnaDescriptor(location: String): DlnaDescriptor =
         val id = device.text("UDN")?.trim()?.takeIf(String::isNotEmpty) ?: locationUri.toString()
         val services = document.elements("service")
         val avTransport =
-            services.firstOrNull { it.text("serviceType")?.contains(":AVTransport:") == true }
-                ?: error("Missing AVTransport service")
-        val renderingControl = services.firstOrNull { it.text("serviceType")?.contains(":RenderingControl:") == true }
-        val avTransportType = requireNotNull(avTransport.text("serviceType"))
+            services.firstOrNull { it.serviceType("AVTransport") != null } ?: error("Missing AVTransport service")
+        val renderingControl = services.firstOrNull { it.serviceType("RenderingControl") != null }
+        val avTransportType = requireNotNull(avTransport.serviceType("AVTransport"))
         val avTransportUrl = resolveLocalControlUrl(locationUri, requireNotNull(avTransport.text("controlURL")))
-        val renderingType = renderingControl?.text("serviceType")
+        val renderingType = renderingControl?.serviceType("RenderingControl")
         val renderingUrl = renderingControl?.text("controlURL")?.let { resolveLocalControlUrl(locationUri, it) }
         DlnaDescriptor(id, name, avTransportType, avTransportUrl, renderingType, renderingUrl, isSonos, isSamsung)
     }
@@ -651,7 +651,33 @@ private fun validatedLocalHttpUri(value: String): URI {
 private fun resolveLocalControlUrl(
     base: URI,
     controlUrl: String,
-): String = validatedLocalHttpUri(base.resolve(controlUrl.trim()).toString()).toString()
+): String {
+    val control = validatedLocalHttpUri(base.resolve(controlUrl.trim()).toString())
+    require(control.host.equals(base.host, ignoreCase = true)) { "DLNA control URL points to another host" }
+    return control.toString()
+}
+
+/** The type goes into the raw SOAPACTION header, so anything other than a plain URN is treated as a missing service. */
+private fun Element.serviceType(name: String): String? =
+    text("serviceType")?.trim()?.takeIf { it.contains(":$name:") && UPNP_SERVICE_TYPE.matches(it) }
+
+/**
+ * Whether a description URL received from the network has a literal LAN address other than loopback. Host names are
+ * refused because they can resolve to a different address on each request.
+ */
+internal fun isLanRendererLocation(location: String): Boolean {
+    val uri = runCatching { URI(location) }.getOrNull() ?: return false
+    val host = uri.host ?: return false
+    if (!uri.scheme.equals("http", true) || !(host.startsWith('[') || IPV4_LITERAL.matches(host))) return false
+    val address = runCatching { InetAddress.getByName(host) }.getOrNull() ?: return false
+    return isLocalNetworkAddress(address) && !address.isLoopbackAddress && !address.isAnyLocalAddress
+}
+
+/** Whether [location], which must have a literal address, points back at this device. */
+internal fun isOwnLocation(location: String): Boolean = isOwnAddress(InetAddress.getByName(URI(location).host))
+
+internal fun isOwnAddress(address: InetAddress): Boolean =
+    runCatching { NetworkInterface.getByInetAddress(address) != null }.getOrDefault(false)
 
 internal fun isLocalNetworkAddress(address: InetAddress): Boolean {
     if (address.isAnyLocalAddress || address.isLoopbackAddress || address.isLinkLocalAddress || address.isSiteLocalAddress) return true
@@ -848,6 +874,8 @@ private fun Element.text(localName: String): String? = elements(localName).first
 
 private fun Document.text(localName: String): String? = elements(localName).firstOrNull()?.textContent
 
+private val UPNP_SERVICE_TYPE = Regex("""urn:[A-Za-z0-9._:-]+""")
+private val IPV4_LITERAL = Regex("""\d{1,3}(\.\d{1,3}){3}""")
 private const val MAX_XML_BYTES = 1_048_576
 private const val MAX_HTTP_HEADER_BYTES = 32_768
 private const val MAX_HTTP_LINE_BYTES = 8_192
@@ -910,6 +938,7 @@ internal suspend fun sonosGroupDevices(speakers: List<CastDevice>): List<CastDev
                     // A known coordinator can still be reached when its topology entry omits Location.
                     speakers.firstOrNull { it.id == id }?.let { return@mapNotNull it.copy(name = zone.name) }
                     runCatching {
+                        require(isLanRendererLocation(zone.location) && !isOwnLocation(zone.location))
                         val uri = validatedLocalHttpUri(zone.location)
                         CastDevice(
                             id = id,

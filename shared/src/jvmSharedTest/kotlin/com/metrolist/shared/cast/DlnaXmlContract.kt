@@ -115,6 +115,20 @@ abstract class DlnaXmlContract {
             }
         }
 
+    @Test
+    fun descriptorCannotInjectHeadersOrSendControlRequestsToAnotherHost() =
+        runBlocking {
+            Receiver().use { receiver ->
+                for ((original, hostile) in listOf(
+                    AV_TRANSPORT to "$AV_TRANSPORT&#13;&#10;X-Injected: 1",
+                    "<controlURL>/transport<" to "<controlURL>http://localhost:${receiver.port}/transport<",
+                )) {
+                    receiver.descriptorBytes = descriptorBody().replace(original, hostile).toByteArray()
+                    assertFails { fetchDlnaDescriptor(receiver.location) }
+                }
+            }
+        }
+
     private fun verifyDescriptor(
         charset: Charset,
         namespaced: Boolean = true,
