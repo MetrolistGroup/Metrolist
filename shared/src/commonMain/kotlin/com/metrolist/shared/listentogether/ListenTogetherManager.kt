@@ -434,6 +434,18 @@ class ListenTogetherManager(
         }
     }
 
+    /** Reloads the saved servers and room after credentials that were locked at construction became readable. */
+    fun restoreAfterCredentialRecovery() {
+        synchronized(participationLock) {
+            _servers.value = buildServers()
+            if (closed || hasActiveOrPendingRoom || hasPersistedSession) return
+            _serverUrl.value =
+                Settings.shared.listenTogetherServerUrl.takeIf(::isAllowedListenTogetherServerUrl) ?: DEFAULT_SERVER_URL
+            if (sessionPersistenceEnabled) restoreSession()
+        }
+        if (hasPersistedSession) connect()
+    }
+
     fun setEnabled(enabled: Boolean) {
         Settings.shared.listenTogetherEnabled = enabled
         if (!enabled) disconnectIntegration()

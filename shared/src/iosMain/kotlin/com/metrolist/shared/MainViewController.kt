@@ -301,8 +301,10 @@ private fun MetrolistIOSContent() {
             }
         }
     val credentialsPending = Settings.shared.credentialsPending
-    LaunchedEffect(deviceConnectManager, credentialsPending) {
+    val credentialsPendingAtCreation = remember(listenTogetherManager) { credentialsPending }
+    LaunchedEffect(deviceConnectManager, listenTogetherManager, credentialsPending) {
         if (credentialsPending) return@LaunchedEffect
+        if (credentialsPendingAtCreation) listenTogetherManager.restoreAfterCredentialRecovery()
         deviceConnectManager.restoreIfEnabled(Unit)
         deviceConnectManager.refreshPairingState()
     }
