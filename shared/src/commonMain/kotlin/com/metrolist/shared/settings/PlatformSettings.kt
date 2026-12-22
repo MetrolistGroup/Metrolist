@@ -34,6 +34,12 @@ internal interface DeferredSecretMigrationSettings {
     val secretRecoveryPending: Boolean
 }
 
+/** Settings that accept a secret in memory when secure storage rejects it. */
+internal interface DeferredSecretWriteSettings {
+    /** Throws while a secret change is not saved, for callers that must not report success before it is durable. */
+    fun checkSecretsSaved()
+}
+
 internal fun migrateLargeSetting(
     settings: MultiplatformSettings,
     key: String,

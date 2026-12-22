@@ -300,7 +300,14 @@ private fun MetrolistIOSContent() {
                 playbackController.bindDeviceConnect(manager.remote)
             }
         }
-    LaunchedEffect(deviceConnectManager) { deviceConnectManager.restoreIfEnabled(Unit) }
+    val credentialsPending = Settings.shared.credentialsPending
+    val credentialsPendingAtCreation = remember(listenTogetherManager) { credentialsPending }
+    LaunchedEffect(deviceConnectManager, listenTogetherManager, credentialsPending) {
+        if (credentialsPending) return@LaunchedEffect
+        if (credentialsPendingAtCreation) listenTogetherManager.restoreAfterCredentialRecovery()
+        deviceConnectManager.restoreIfEnabled(Unit)
+        deviceConnectManager.refreshPairingState()
+    }
     LaunchedEffect(deviceConnectManager, listenTogetherManager) {
         combine(
             listenTogetherManager.isInRoom,

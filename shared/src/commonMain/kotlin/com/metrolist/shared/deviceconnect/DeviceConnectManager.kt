@@ -141,6 +141,7 @@ class DeviceConnectManager
             val serverFailed: Boolean = false,
             val discoveryFailed: Boolean = false,
             val directConnectionFailed: Boolean = false,
+            val forgetFailed: Boolean = false,
             val serverPort: Int = 0,
             val localAddress: String = "",
             val requiresPermission: Boolean = false,
@@ -382,6 +383,7 @@ class DeviceConnectManager
                             serverFailed = false,
                             discoveryFailed = false,
                             directConnectionFailed = false,
+                            forgetFailed = false,
                             serverPort = 0,
                             localAddress = "",
                             requiresPermission = false,
@@ -513,8 +515,10 @@ class DeviceConnectManager
             }
         }
 
+        /** Reports a storage failure through [State.forgetFailed]. */
         suspend fun forget(deviceId: String) =
             withContext(NonCancellable) {
+                stateMutex.withLock { _state.value = _state.value.copy(forgetFailed = false) }
                 if (settings.deviceConnectDefaultDeviceId == deviceId) {
                     remote.cancelPendingDefaultPlayback()
                 }
@@ -549,7 +553,8 @@ class DeviceConnectManager
                         "Could not revoke local Device Connect grant for $deviceId: ${finalDeleteFailure.message}",
                         finalDeleteFailure,
                     )
-                    throw finalDeleteFailure
+                    stateMutex.withLock { _state.value = _state.value.copy(forgetFailed = true) }
+                    return@withContext
                 }
                 if (firstDeleteFailure != null) {
                     logWarn("Initial local grant deletion failed but the post-close retry succeeded.")
