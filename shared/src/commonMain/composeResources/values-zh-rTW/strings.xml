@@ -94,7 +94,7 @@
     <string name="remove_download">移除下載</string>
     <string name="remove_all_downloads">移除全部下載</string>
     <string name="add_to_playlist">加入播放清單</string>
-    <string name="artist_list_separator">，</string>
+    <string name="artist_list_separator">， </string>
     <string name="view_artist">瀏覽藝人</string>
     <string name="view_artists">瀏覽藝人</string>
     <string name="view_song_info">歌曲詳細</string>
@@ -140,7 +140,7 @@
     <string name="edit_playlist">編輯播放清單</string>
     <string name="edit_playlist_cover">編輯播放清單封面</string>
     <string name="playlist_cover_local">Metrolist 獨家</string>
-    <string name="playlist_cover_local_description">在此裝置上變更封面但不更改 YouTube Music</string>
+    <string name="playlist_cover_local_description">在此裝置上變更封面但不更改 YouTube Music。</string>
     <string name="playlist_cover_youtube">與 YouTube Music 同步</string>
     <string name="edit_playlist_cover_note">若要變更播放清單封面，請先將帳戶連結電話號碼，並且在YouTube Music上完成驗證</string>
     <string name="edit_playlist_cover_note_wait">封面圖片選完後，請稍等片刻，新封面就會顯示在播放清單中</string>
@@ -299,7 +299,7 @@
     <string name="hide_recent_searches">隱藏「來自最近搜尋」項目</string>
     <string name="pause_search_history">暫停搜尋記錄</string>
     <string name="clear_search_history">清除搜尋記錄</string>
-    <string name="clearing_search_history">清除搜尋記錄…</string>
+    <string name="clearing_search_history">清除搜尋記錄……</string>
     <string name="clearing_search_history_progress">清除搜尋記錄… 已傳送 %1$d 到 YouTube Music 等待刪除</string>
     <string name="settings_clear_search_history_description">從本裝置和 YouTube 中移除儲存的搜尋查詢</string>
     <string name="settings_clear_search_history_confirm_message">即將移除所有已儲存的搜尋查詢。這個動作無法復原。</string>
@@ -352,7 +352,7 @@
     <string name="open_github_profile">開啟GitHub個人資料</string>
     <string name="sponsor_developer">贊助開發者</string>
     <string name="support_prompt_title">喜歡這個 App 嗎？</string>
-    <string name="support_prompt_message">贊助開發人員來支緩 Metrolist 的開發。</string>
+    <string name="support_prompt_message">贊助開發人員來支持 Metrolist 的開發。</string>
     <string name="support_prompt_never_show">永遠不再顯示</string>
     <string name="credits_license_name">授權</string>
     <string name="credits_license_desc">Metrolist 依據 GPL-3.0 授權</string>
@@ -443,6 +443,7 @@
     <string name="song_artwork_colors_description">以目前的歌曲封面覆寫應用程式色彩配置</string>
     <string name="matugen_colors">Matugen 色彩</string>
     <string name="theme_palette_content">內容</string>
+    <string name="theme_palette_dynamic">動態</string>
     <string name="theme_palette_style">調色板樣式</string>
     <string name="theme_palette_tonal_spot">色調點</string>
     <string name="theme_palette_vibrant">鮮豔</string>
@@ -485,14 +486,28 @@
     <string name="appearance_mini_player_swipe_sensitivity">滑動敏感度</string>
     <string name="appearance_misc">雜項</string>
     <string name="appearance_default_open_tab">預設啟動分頁</string>
+    <string name="appearance_navigation_tabs">導覽列標籤</string>
+    <string name="appearance_show_home_tab">主畫面分頁</string>
+    <string name="appearance_show_search_tab">搜尋分頁</string>
     <string name="appearance_show_library_tab">媒體庫分頁</string>
+    <string name="mysterious_fourth_tab">神秘的第四個分頁</string>
+    <string name="mysterious_fourth_tab_description">首頁，搜尋以及導覽分頁已被隱藏。若要再顯示分頁，開啟帳戶</string>
+    <string name="appearance_slim_bottom_nav">小按鈕導覽列</string>
+    <string name="appearance_floating_bottom_nav">浮動導覽列</string>
+    <string name="appearance_floating_top_bar">浮動頂欄</string>
+    <string name="appearance_swipe_song_gesture">歌曲滑動手勢</string>
     <string name="appearance_swipe_song_gesture_description">往左滑動歌曲以加入播放佇列，或往右滑以接下播放</string>
     <!-- Player Settings -->
     <string name="player_settings_title">播放與音訊</string>
     <!-- Lyrics Settings -->
+    <string name="lyrics_settings_title">歌詞</string>
+    <string name="open_lyrics_settings">歌詞設定</string>
+    <string name="sources">來源</string>
     <string name="lyrics_text_position_left">靠左</string>
     <string name="lyrics_text_position_center">置中</string>
     <string name="lyrics_text_position_right">靠右</string>
+    <string name="lyrics_show_on_player_desc">在播放器上顯示歌詞</string>
+    <string name="lyrics_active_line_above_artwork_desc">將歌詞顯示於專輯封面上方，而非下方</string>
     <!-- Privacy Settings -->
     <string name="privacy_settings_title">隱私</string>
     <string name="sentry_reporting">當機與效能報告</string>
@@ -506,6 +521,11 @@
     <!-- Settings: Listen Together -->
     <!-- Verb for the tab that starts a room. listen_together_host names the host role. -->
     <!-- Settings: Player Style -->
+    <string name="player_type">播放器類型</string>
+    <string name="player_type_modern">現代</string>
+    <string name="player_type_vintage">復古</string>
+    <string name="player_type_expressive">活潑</string>
+    <string name="player_type_classic">經典</string>
     <string name="equalizer">等化器</string>
     <string name="lyrics_timing_unsynced">未同步歌詞</string>
     <string name="lyrics_timing_line_synced">逐行同步歌詞</string>
@@ -560,6 +580,7 @@
     <plurals name="song_count">
         <item quantity="other">%1$d 首歌曲</item>
     </plurals>
+    <string name="fonts">字型</string>
     <string name="liked">已按讚</string>
     <!-- Artist about section -->
     <!-- Menu descriptions -->
