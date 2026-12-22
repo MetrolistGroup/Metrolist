@@ -1677,8 +1677,6 @@
     <string name="account_logout_confirm">로그아웃할까요?</string>
     <string name="account_logout_message">이 기기에서 YouTube Music 계정이 로그아웃됩니다. 다운로드한 콘텐츠와 로컬 콘텐츠는 계속 사용할 수 있습니다.</string>
     <string name="account_sign_in">로그인</string>
-    <string name="account_keyring_required">계정을 복원하려면 Metrolist가 시스템 키링에 접근해야 합니다. 키링 잠금을 해제하세요. Metrolist가 자동으로 다시 시도합니다.</string>
-    <string name="account_linux_keyring_required">계정을 복원하려면 Metrolist에 시스템 키링이 필요합니다. libsecret-tools 또는 배포판에서 secret-tool을 제공하는 패키지를 설치하고, 키링이 실행 중이며 잠금 해제되어 있는지 확인하세요. Metrolist가 자동으로 다시 시도합니다.</string>
     <string name="account_logout_webview_failed">로그아웃했지만 WebView 로그인 프로필을 제거하지 못했습니다.</string>
     <string name="account_webview_remove_failed">WebView 로그인 프로필을 제거하지 못했습니다.</string>
     <string name="account_retry_cleanup">정리 다시 시도</string>
