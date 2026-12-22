@@ -1523,6 +1523,7 @@
     <!-- Player Settings -->
     <string name="pause_music_when_media_is_muted">Pausieren, wenn Medien stummgeschaltet sind</string>
     <string name="pause_music_when_media_is_muted_desc">Wiedergabe pausieren, wenn die Medienlautstärke des Geräts stummgeschaltet ist. Die App setzt die Wiedergabe fort, wenn die Stummschaltung aufgehoben wird.</string>
+    <string name="resume_on_bluetooth_connect">Bei Bluetooth-Verbindung die Wiedergabe fortsetzen</string>
     <string name="resume_on_bluetooth_connect_desc">Die Wiedergabe wird fortgesetzt, wenn während des Betriebs des Players ein Bluetooth-Audiogerät verbunden wird.</string>
     <string name="replace_system_previous_with_like">Tausche „Zurück-Taste“ mit „Gefällt mir“</string>
     <string name="replace_system_previous_with_like_desc">Füge „Gefällt mir“ zu den Hauptsteuerelementen für Medien unter Android hinzu. Bisher war diese Funktion unter „Zusätzliche Aktionen“ zu finden und ist auf einigen Geräten möglicherweise ausgeblendet.</string>
@@ -1538,6 +1539,11 @@
     <string name="lyrics_translation_ai_running">Übersetzen mit KI…</string>
     <string name="lyrics_translation_ai_shown">Übersetzt von einer KI</string>
     <string name="lyrics_translation_ai_available">Aktivieren, um mit KI zu übersetzen</string>
+    <string name="lyrics_translation_ai_set_up">Richte die KI so ein, dass sie Liedtexte in deiner Sprache vorliest</string>
+    <string name="lyrics_translation_hidden">Übersetzung fertig. Aktivieren Sie die Anzeige, um sie anzuzeigen.</string>
+    <string name="lyrics_translation_none">Dieser Song bedarf keiner Übersetzung</string>
+    <string name="lyrics_translation_again">Erneut übersetzen</string>
+    <string name="lyrics_translation_again_description">Bitte die KI um eine neue Übersetzung</string>
     <string name="lyrics_romanize_title">Romanisierung</string>
     <!-- Lyrics Offset Settings -->
     <string name="lyrics_offset">Lyrics-Offset</string>
@@ -1972,6 +1978,7 @@
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
     <string name="edit_sidebar">Seitenleiste bearbeiten</string>
+    <string name="edit_sidebar_summary">Seitenleistenelemente anzeigen, ausblenden oder neu anordnen</string>
     <string name="exit_fullscreen">Vollbild beenden</string>
     <string name="fullscreen">Vollbild</string>
     <string name="go_back">Zurück</string>
@@ -2391,9 +2398,21 @@
     <string name="display_density">Anzeigedichte</string>
     <string name="refresh_rate_title">Bevorzugte Bildwiederholfrequenz</string>
     <string name="refresh_rate_description">Fordert diese Bildwiederholrate für das App-Fenster an. Android verwendet möglicherweise eine andere Bildwiederholrate, abhängig von der Displayunterstützung, dem Batteriesparmodus, thermischen Grenzwerten oder den Systemeinstellungen.</string>
+    <string name="refresh_rate_system">Systemstandard</string>
+    <string name="refresh_rate_maximum">Höchster verfügbarer Wert</string>
+    <string name="refresh_rate_90">90 Hz</string>
+    <string name="refresh_rate_120">120 Hz</string>
+    <string name="refresh_rate_144">144 Hz</string>
+    <string name="refresh_rate_165">165 Hz</string>
+    <string name="refresh_rate_185">185 Hz</string>
     <string name="enable_landscape_scaling">Querformat-Skalierung</string>
     <string name="enable_landscape_scaling_desc">Die Oberfläche im Querformat für größere Bildschirme skalieren</string>
+    <string name="multiline_song_titles">Mehrzeilige Songtitel</string>
+    <string name="multiline_song_titles_description">Lange Songtitel in Listen sollen auf bis zu 3 Zeilen umgebrochen werden, anstatt abgeschnitten zu werden</string>
     <string name="force_bottom_navbar">Untere Navigationsleiste erzwingen</string>
+    <string name="density_massive">Massiv (200%)</string>
+    <string name="density_huge">Riesig (175%)</string>
+    <string name="density_extra_large">Extra groß (150 %)</string>
     <string name="density_large">Groß (125%)</string>
     <string name="density_slightly_large">Etwas größer (115%)</string>
     <string name="density_native">Nativ (100%)</string>
@@ -2420,12 +2439,15 @@
     <string name="no_compatible_devices">Kein mit Google Cast, FCast, DLNA oder Metrolist kompatibles Gerät gefunden.</string>
     <string name="playlist_order_original">Playlist-Reihenfolge</string>
     <string name="album_order_original">Albenreihenfolge</string>
+    <string name="show_player_collapse_button">Schaltfläche zum Ausblenden des Players anzeigen</string>
     <string name="show_player_cast_button">Cast-Schaltfläche</string>
     <string name="show_player_video_button">Audio-/Videoauswahl</string>
     <string name="onboarding_language_lyrics_description">Wähle die Sprache der App und wie Liedtexte angezeigt werden.</string>
     <string name="onboarding_playback_description">Wähle, ob du Musik auf Fernsehern und Lautsprechern abspielen möchtest.</string>
     <string name="play_music_videos_description">Zeigt das Video bei Songs, die eins haben (verbraucht mehr Daten)</string>
     <string name="cast_description">Spiele Musik auf deinem Fernseher, Chromecast oder Sonos-Lautsprechern im selben WLAN ab</string>
+    <string name="settings_cast_title">Cast</string>
+    <string name="cast_volume_step_description">Um wie viel sich die Lautstärke des Lautsprechers oder Fernsehers bei jedem Drücken der Lautstärketasten des Telefons während der Übertragung ändert</string>
     <!-- Statistics chart units and legend. -->
     <string name="statistics_chart_listens">Wiedergaben</string>
     <string name="statistics_chart_less">Weniger</string>
@@ -2455,6 +2477,9 @@
     <string name="clear_animated_artwork_cache_dialog">Alle zwischengespeicherten animierten Cover und Canvas-Videos löschen? Sie müssen bei bestehender Internetverbindung erneut geladen werden.</string>
     <string name="file_size_unit_byte">Byte</string>
     <string name="file_size_unit_kilobyte">KB</string>
+    <string name="file_size_unit_megabyte">MB</string>
+    <string name="file_size_unit_gigabyte">GB</string>
+    <string name="file_size_unit_terabyte">TB</string>
     <string name="partial_song_count">≥ %1$s</string>
     <string name="http_status_code">HTTP %1$d</string>
     <string name="recognition_match_found">Übereinstimmung gefunden</string>
@@ -2880,6 +2905,12 @@
     <string name="settings_player_layout_summary">Ändere die Anordnung von Covern und Wiedergabesteuerung</string>
     <string name="settings_filter_q_summary">Q bestimmt die Breite oder Resonanz des gewählten Filters</string>
     <string name="youtube_sync_failed">Die Synchronisierung mit YouTube Music war nicht möglich. Überprüfe deine Verbindung oder melde dich erneut an.</string>
+    <string name="ai_translation_failed">KI-Übersetzung fehlgeschlagen</string>
+    <string name="ai_translation_failed_privacy">KI-Übersetzung durch Datenschutzeinstellungen blockiert</string>
+    <string name="ai_translation_failed_key">AI-Übersetzung fehlgeschlagen: ungültiger oder abgelaufener Schlüssel</string>
+    <string name="ai_translation_failed_credit">KI-Übersetzung fehlgeschlagen: Kontolimit oder Schlüsselguthabenlimit</string>
+    <string name="ai_translation_failed_rate">KI-Übersetzung fehlgeschlagen: Anforderungslimit erreicht</string>
+    <string name="ai_translation_failed_daily">Das tägliche Limit für kostenlose Übersetzungen ist erreicht. Versuchen Sie es morgen erneut oder laden Sie OpenRouter-Guthaben auf.</string>
     <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
     <string name="wrapped">Metrolist Wrapped</string>
     <string name="wrapped_short">Wrapped</string>
