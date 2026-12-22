@@ -100,11 +100,12 @@ internal fun AiTranslationSetup(
 ) {
     val settings = Settings.shared
     val preset = remember { checkNotNull(AiProviderPresets.find("OpenRouter")) }
+    val curated = remember(preset) { preset.curatedModels.map { it.info } }
     val catalog = remember { KoinPlatform.getKoin().get<AiModelCatalog>() }
     val client = remember { KoinPlatform.getKoin().get<LyricsTranslationClient>() }
     val scope = rememberCoroutineScope()
     var step by rememberSaveable { mutableIntStateOf(0) }
-    var model by rememberSaveable { mutableStateOf(AiProviderPresets.FREE_LYRICS_AI_MODEL) }
+    var model by rememberSaveable { mutableStateOf(checkNotNull(AiModelCatalog.defaultModel(preset, curated, freeOnly = true))) }
     var language by rememberSaveable {
         mutableStateOf(lyricsSetupLanguage(settings.lyricsAiTargetLanguage, settings.appLanguage, getSystemLanguage()))
     }
@@ -112,7 +113,7 @@ internal fun AiTranslationSetup(
     var verifying by remember { mutableStateOf(false) }
     var failure by remember(model, language, settings.lyricsOpenRouterOAuthKey) { mutableStateOf<LyricsTranslationFailure?>(null) }
     val models by produceState<List<AiModelInfo>?>(null, reload) {
-        value = catalog.models(preset, "", preset.endpoint).getOrDefault(AiProviderPresets.openRouterOfflineModels)
+        value = catalog.models(preset, "", preset.endpoint).getOrDefault(curated)
     }
     LaunchedEffect(models) {
         models?.let { available ->

@@ -2117,6 +2117,9 @@
     <string name="ai_openrouter_oauth_active">Signed in with OpenRouter. The app ignores the API key below while you are signed in.</string>
     <string name="ai_model_same_as_translation">Same as translation model</string>
     <string name="ai_model_search">Search models</string>
+    <string name="ai_model_recommended">Recommended for lyrics</string>
+    <string name="ai_model_others">Other models, not tested for lyrics</string>
+    <string name="ai_model_show_all">Show all models</string>
     <string name="ai_model_custom_id">Use custom model ID</string>
     <string name="ai_model_price">%1$s in / %2$s out per 1M tokens</string>
     <string name="ai_model_free">Free</string>

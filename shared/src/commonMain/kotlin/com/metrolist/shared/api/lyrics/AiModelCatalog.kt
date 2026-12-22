@@ -76,12 +76,13 @@ class AiModelCatalog(
                 if (result.isNullOrEmpty() && (preset.id != "OpenRouter" || fromApi?.isSuccess != true)) {
                     result = dev?.let(::parseModelsDevModels)?.let { priceFromModelsDev(it, dev, preset) }
                 }
-                if (result.isNullOrEmpty() && preset.id == "OpenRouter" && fromApi?.isSuccess != true) {
-                    result = filterAndSort(AiProviderPresets.openRouterOfflineModels)
-                }
-                if (result == null) {
+                if (result.isNullOrEmpty() && fromApi?.isSuccess != true) {
+                    // Not cached, so the next load asks the provider again.
+                    val curated = preset.curatedModels.map { it.info }
+                    if (curated.isNotEmpty()) return@withLock Result.success(curated)
                     return@withLock Result.failure(fromApi?.exceptionOrNull() ?: IllegalStateException("No model list available"))
                 }
+                if (result == null) return@withLock Result.failure(IllegalStateException("No model list available"))
                 lock.withLock { cache[cacheKey] = result }
                 Result.success(result)
             } catch (e: CancellationException) {
@@ -254,14 +255,15 @@ class AiModelCatalog(
         val entries = dev?.models
         val sorted =
             models.filter { keep(it, entries, preset) }.map { model ->
-                if (model.inputUsdPerMTok != null || entries == null) return@map model
-                val cost = entries[model.id]?.cost ?: return@map model
+                if (model.inputUsdPerMTok != null) return@map model
+                val cost = entries?.get(model.id)?.cost
+                val curated = preset.curatedModel(model.id)?.info
                 model.copy(
-                    inputUsdPerMTok = cost.input,
-                    outputUsdPerMTok = cost.output,
+                    inputUsdPerMTok = cost?.input ?: curated?.inputUsdPerMTok,
+                    outputUsdPerMTok = cost?.output ?: curated?.outputUsdPerMTok,
                 )
             }
-        return filterAndSort(sorted)
+        return filterAndSort(preset, sorted)
     }
 
     private fun keep(
@@ -269,7 +271,7 @@ class AiModelCatalog(
         known: Map<String, ModelsDevModel>?,
         preset: AiProviderPreset,
     ): Boolean {
-        if (known == null) return true
+        if (known == null || preset.curatedModel(model.id) != null) return true
         val entry = known[model.id]
         if (entry != null && !modelsDevTextModel(entry)) return false
         return when {
@@ -381,33 +383,31 @@ class AiModelCatalog(
             models: List<AiModelInfo>,
             freeOnly: Boolean = false,
         ): String? {
-            val candidates =
-                filterAndSort(models).filter { model ->
-                    !freeOnly || preset.allowsFreeModel(model)
-                }
-            val preferred =
-                if (freeOnly && preset.id == "OpenRouter") {
-                    AiProviderPresets.FREE_LYRICS_AI_MODEL
-                } else {
-                    preset.defaultModel
-                }
-            return candidates.firstOrNull { it.id == preferred }?.id ?: candidates.firstOrNull()?.id
+            // The hand-picked models come first, in the order they were picked.
+            return filterAndSort(preset, models).firstOrNull { !freeOnly || preset.allowsFreeModel(it) }?.id
         }
 
-        fun filterAndSort(models: List<AiModelInfo>): List<AiModelInfo> =
-            models
+        private fun filterAndSort(
+            preset: AiProviderPreset,
+            models: List<AiModelInfo>,
+        ): List<AiModelInfo> {
+            val rank = preset.curatedModels.withIndex().associate { (index, model) -> model.info.id to index }
+            return models
                 .filter { model ->
                     val input = model.inputUsdPerMTok
                     val output = model.outputUsdPerMTok
+                    if (model.id in rank) return@filter true
                     !excludedId.containsMatchIn(model.id) &&
                         (input == null || (input.isFinite() && input in 0.0..1.0)) &&
                         (output == null || (output.isFinite() && output in 0.0..5.0))
                 }.distinctBy { it.id }
                 .sortedWith(
-                    compareByDescending<AiModelInfo> { it.free }
+                    compareBy<AiModelInfo> { rank[it.id] ?: Int.MAX_VALUE }
+                        .thenByDescending { it.free }
                         .thenBy { (it.inputUsdPerMTok ?: Double.MAX_VALUE) + (it.outputUsdPerMTok ?: Double.MAX_VALUE) }
                         .thenBy { it.id },
                 )
+        }
 
         private val excludedId =
             Regex(
