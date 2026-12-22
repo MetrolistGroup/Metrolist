@@ -93,11 +93,6 @@ jobs:
           persist-credentials: false
 
       # Setup that nothing else needs yet overlaps the cache restores and the Kotlin compilation.
-      - name: Generate installer icons
-        id: icons
-        background: true
-        uses: ./.github/actions/generate-icons
-
       - name: Prepare Linux native dependencies and user scope
         id: packages
         background: true
@@ -136,8 +131,8 @@ jobs:
           cache-read-only: ${{ inputs.platform != 'windows-x64' || inputs.test-signing }}
           persist-configuration-cache: 'false'
 
-      - name: Compile shared desktop code
-        id: shared
+      - name: Compile desktop code
+        id: compile
         background: true
         shell: bash
         env:
@@ -148,7 +143,11 @@ jobs:
         run: |
           ./gradlew -I scripts/desktop-native-image/prepare.init.gradle \
             -PnativeExperimentDir="$NATIVE_WORK" -Pmetrolist.debug=false \
-            :shared:desktopJar --no-build-cache --no-configuration-cache
+            :desktopApp:compileKotlinJvm --no-build-cache --no-configuration-cache
+
+      # Stays in the foreground: composite actions that share a nested action fail when they download it at once.
+      - name: Generate installer icons
+        uses: ./.github/actions/generate-icons
 
       - name: Cache verified GraalVM archives
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
@@ -157,7 +156,7 @@ jobs:
           key: graalvm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/graalvm-pins.json', 'scripts/desktop-native-image/toolchain.py') }}
 
       - name: Wait for tools and system packages
-        wait: [icons, packages, dotnet]
+        wait: [packages, dotnet]
 
       - name: Install pinned GraalVM
         shell: bash
@@ -186,8 +185,8 @@ jobs:
           dotnet publish metro-wv2-helper/metro-wv2-helper.csproj --configuration Release --runtime win-x64 --self-contained true --output desktopApp/src/desktopMain/resources/windows -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false -p:PublishReadyToRun=true @versionArgs
           if ($LASTEXITCODE -ne 0) { throw 'Windows login helper build failed' }
 
-      - name: Wait for shared desktop code
-        wait: shared
+      - name: Wait for desktop code
+        wait: compile
 
       - name: Prepare native application inputs
         shell: bash
