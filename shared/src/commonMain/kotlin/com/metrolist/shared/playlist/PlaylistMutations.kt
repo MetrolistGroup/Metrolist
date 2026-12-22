@@ -137,46 +137,27 @@ suspend fun removeSongsFromStoredPlaylist(
 
                 val matchedEntities = matchedPairs.mapNotNull { it.second }
                 if (entity != null || matchedEntities.isNotEmpty()) {
-                    val targetLocalId = entity?.id ?: localId
-                    database.withDatabaseTransaction {
-                        val dao = database.dao()
-                        val currentEntity = dao.findPlaylistEntity(targetLocalId) ?: return@withDatabaseTransaction
-                        val allMappings = dao.playlistSongMaps(targetLocalId, Int.MIN_VALUE)
-                        val occurrenceIds =
+                    val songIds = songs.mapTo(mutableSetOf()) { it.id }
+                    val matchedIds = matchedEntities.mapTo(mutableSetOf()) { it.map.id }
+                    deletePlaylistOccurrences(
+                        database,
+                        entity?.id ?: localId,
+                        select = { allMappings ->
                             if (removeAllLocal) {
                                 // Imports can commit new occurrences without taking playlistAddMutex.
-                                val songIds = songs.mapTo(mutableSetOf()) { it.id }
                                 allMappings.mapNotNullTo(mutableSetOf()) { if (it.songId in songIds) it.id else null }
                             } else {
-                                matchedEntities.mapTo(mutableSetOf()) { it.map.id }
+                                matchedIds
                             }
-                        val currentMappings = allMappings.filter { it.id in occurrenceIds }
-                        dao.deletePlaylistMappings(targetLocalId, currentMappings.map { it.id })
-                        var removedBefore = 0
-                        var minimumPosition = Int.MIN_VALUE
-                        allMappings.groupBy { it.position }.values.forEach { atPosition ->
-                            atPosition.filterNot { it.id in occurrenceIds }.forEach { mapping ->
-                                val position = maxOf(mapping.position - removedBefore, minimumPosition)
-                                if (position != mapping.position) dao.updatePlaylistMappingPosition(mapping.id, position)
+                        },
+                        remoteSongCount = { current, removed ->
+                            if (remoteId != null && removed != targets.size) {
+                                null
+                            } else {
+                                current?.let { (it - removed).coerceAtLeast(0) }
                             }
-                            val removedAtPosition = atPosition.count { it.id in occurrenceIds }
-                            if (removedAtPosition > 0) {
-                                minimumPosition = maxOf(minimumPosition, atPosition.first().position - removedBefore)
-                                removedBefore += removedAtPosition
-                            }
-                        }
-                        dao.update(
-                            currentEntity.copy(
-                                remoteSongCount =
-                                    if (remoteId != null && currentMappings.size != targets.size) {
-                                        null
-                                    } else {
-                                        currentEntity.remoteSongCount?.let { (it - currentMappings.size).coerceAtLeast(0) }
-                                    },
-                                lastUpdateTime = Clock.System.now().toLocalDateTime(TimeZone.UTC),
-                            ),
-                        )
-                    }
+                        },
+                    )
                 }
                 remoteId ?: localId
             }
@@ -191,11 +172,177 @@ suspend fun removeSongFromStoredPlaylist(
     song: SongItem,
 ): Result<Unit> =
     playlistMutation {
-        val entity = checkNotNull(database.dao().findPlaylistEntity(playlistId))
-        // The song may come from another playlist's screen, whose item identifiers would match nothing here.
-        val plain = song.copy(playlistLocalMappingId = null, playlistSetVideoId = null)
-        removeSongsFromStoredPlaylist(database, repository, entity.id, listOf(plain), allOccurrences = true).getOrThrow()
+        val entity = database.dao().findPlaylistEntity(playlistId)
+        val remoteId = remotePlaylistId(entity, playlistId)
+        if (remoteId == null) {
+            // The song may come from another playlist's screen, whose item identifiers would match nothing here.
+            val plain = song.copy(playlistLocalMappingId = null, playlistSetVideoId = null)
+            removeSongsFromStoredPlaylist(database, repository, checkNotNull(entity).id, listOf(plain), allOccurrences = true).getOrThrow()
+            return@playlistMutation
+        }
+        if (entity != null) check(entity.isEditable)
+        check(repository.canManagePlaylists()) { "YouTube Music sign-in is required" }
+        try {
+            val cached = cachedRemoteOccurrences(database, repository, remoteId, entity, song.id)
+            val result =
+                removeRemoteOccurrences(
+                    database,
+                    repository,
+                    remoteId,
+                    entity,
+                    song.id,
+                    cached ?: loadRemoteOccurrences(repository, remoteId, song.id),
+                )
+            // Earlier IDs can be stale, so a removal YouTube rejects is retried once with IDs read now.
+            if (result.isFailure && cached != null) {
+                removeRemoteOccurrences(
+                    database,
+                    repository,
+                    remoteId,
+                    entity,
+                    song.id,
+                    loadRemoteOccurrences(repository, remoteId, song.id),
+                ).getOrThrow()
+            } else {
+                result.getOrThrow()
+            }
+        } finally {
+            repository.invalidatePlaylistMembership(remoteId)
+        }
+        PlaylistChanges.notifyChanged(remoteId)
     }
+
+private class RemoteOccurrences(
+    val itemIds: List<String>,
+    // Whether the IDs cover every occurrence on YouTube, so stored rows without a match are stale.
+    val complete: Boolean,
+)
+
+// No request: the sheet's membership check already read these pages.
+private suspend fun cachedRemoteOccurrences(
+    database: MusicDatabase,
+    repository: YouTubeRepository,
+    remoteId: String,
+    entity: PlaylistEntity?,
+    songId: String,
+): RemoteOccurrences? {
+    val membership = repository.cachedPlaylistMembership(remoteId) ?: return null
+    membership.itemIds[songId]?.let { return RemoteOccurrences(it, membership.complete) }
+    // The stored copy can lag YouTube or another device, so it is used only when it matches a complete read.
+    if (!membership.complete || entity == null) return null
+    val stored = database.dao().playlistSongMaps(entity.id, Int.MIN_VALUE).filter { it.songId == songId && it.pendingAccountKey == null }
+    val itemIds = stored.mapNotNull { it.setVideoId }
+    return RemoteOccurrences(itemIds, complete = true).takeIf {
+        itemIds.size == stored.size && itemIds.size == (membership.counts[songId] ?: 0)
+    }
+}
+
+private suspend fun loadRemoteOccurrences(
+    repository: YouTubeRepository,
+    remoteId: String,
+    songId: String,
+): RemoteOccurrences {
+    // A fresh entry may lack the IDs, and the lookup would return it unchanged.
+    repository.invalidatePlaylistMembership(remoteId)
+    val membership = repository.onlinePlaylistMembership(remoteId, songId)
+    if (songId !in membership.ids) return RemoteOccurrences(emptyList(), membership.complete)
+    membership.itemIds[songId]?.let { return RemoteOccurrences(it, membership.complete) }
+    return RemoteOccurrences(remotePlaylistItemIds(repository, remoteId, songId), complete = false)
+}
+
+private suspend fun removeRemoteOccurrences(
+    database: MusicDatabase,
+    repository: YouTubeRepository,
+    remoteId: String,
+    entity: PlaylistEntity?,
+    songId: String,
+    occurrences: RemoteOccurrences,
+): Result<Unit> =
+    playlistAddMutex.withLock {
+        // Re-read, since an add or resend may have committed rows while YouTube was read.
+        val stored = entity?.let { database.dao().playlistSongMaps(it.id, Int.MIN_VALUE).filter { map -> map.songId == songId } }.orEmpty()
+        val itemIds = occurrences.itemIds.toSet()
+        // Adds still waiting to be resent exist only here, so they are removed without a request.
+        val gone =
+            if (occurrences.complete) {
+                stored.mapTo(mutableSetOf()) { it.id }
+            } else {
+                // An add can store no item ID, so such rows stand in for removed IDs that match no stored row.
+                val unmatched = itemIds.count { id -> stored.none { it.setVideoId == id } }
+                val withoutId = stored.filter { it.pendingAccountKey == null && it.setVideoId == null }.take(unmatched)
+                stored
+                    .filter { it.pendingAccountKey != null || it.setVideoId in itemIds }
+                    .plus(withoutId)
+                    .mapTo(mutableSetOf()) { it.id }
+            }
+        // Rows left over may or may not still exist on YouTube, so the count is unknown.
+        val countKnown = stored.all { it.id in gone }
+        if (itemIds.isEmpty() && gone.isEmpty()) throw NoSuchElementException("Song is not in the playlist")
+        if (itemIds.isNotEmpty()) {
+            val result = repository.removePlaylistSongs(remoteId, itemIds.map { it to songId })
+            if (result.isFailure) return@withLock result
+        }
+        if (entity != null) {
+            deletePlaylistOccurrences(
+                database,
+                entity.id,
+                select = { gone },
+                // The count describes YouTube, which never received the pending adds.
+                remoteSongCount = { current, _ -> if (countKnown) current?.let { (it - itemIds.size).coerceAtLeast(0) } else null },
+            )
+        }
+        Result.success(Unit)
+    }
+
+// Reads every page, so a song past the first page or added more than once is still found.
+private suspend fun remotePlaylistItemIds(
+    repository: YouTubeRepository,
+    remoteId: String,
+    songId: String,
+): List<String> {
+    val initial = repository.getPlaylistPageData(remoteId, applyContentFilters = false)
+    check(!initial.isOffline) { "Playlist is only available offline" }
+    val ids = mutableListOf<String>()
+    repository.playlistPages(initial, applyContentFilters = false).collect { page ->
+        page.songs.mapNotNullTo(ids) { song -> song.playlistSetVideoId?.takeIf { song.id == songId } }
+    }
+    return ids.distinct()
+}
+
+private suspend fun deletePlaylistOccurrences(
+    database: MusicDatabase,
+    playlistId: String,
+    select: (List<PlaylistSongMap>) -> Set<Int>,
+    remoteSongCount: (current: Int?, removed: Int) -> Int?,
+) {
+    database.withDatabaseTransaction {
+        val dao = database.dao()
+        val currentEntity = dao.findPlaylistEntity(playlistId) ?: return@withDatabaseTransaction
+        val allMappings = dao.playlistSongMaps(playlistId, Int.MIN_VALUE)
+        val occurrenceIds = select(allMappings)
+        val currentMappings = allMappings.filter { it.id in occurrenceIds }
+        dao.deletePlaylistMappings(playlistId, currentMappings.map { it.id })
+        var removedBefore = 0
+        var minimumPosition = Int.MIN_VALUE
+        allMappings.groupBy { it.position }.values.forEach { atPosition ->
+            atPosition.filterNot { it.id in occurrenceIds }.forEach { mapping ->
+                val position = maxOf(mapping.position - removedBefore, minimumPosition)
+                if (position != mapping.position) dao.updatePlaylistMappingPosition(mapping.id, position)
+            }
+            val removedAtPosition = atPosition.count { it.id in occurrenceIds }
+            if (removedAtPosition > 0) {
+                minimumPosition = maxOf(minimumPosition, atPosition.first().position - removedBefore)
+                removedBefore += removedAtPosition
+            }
+        }
+        dao.update(
+            currentEntity.copy(
+                remoteSongCount = remoteSongCount(currentEntity.remoteSongCount, currentMappings.size),
+                lastUpdateTime = Clock.System.now().toLocalDateTime(TimeZone.UTC),
+            ),
+        )
+    }
+}
 
 suspend fun moveSongInLocalPlaylist(
     database: MusicDatabase,
