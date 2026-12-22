@@ -79,3 +79,9 @@ Android runs ktlint, lint and unit tests, and PRs also assemble the debug APK. D
 ARM64 desktop, Windows JVM packaging, Arch builds, Flatpak validation and packaged launch checks run only through manual workflows or releases. Dispatch `build-desktop.yml`, `verify-aur-package.yml` or `verify-repository-checks.yml` when you change their inputs. Run `python3 -m unittest discover -s .github/tests` and `actionlint` after workflow edits.
 
 Runner sizes, Blacksmith scheduling, cache rules and the release gate are in [build-performance.md](build-performance.md).
+
+## PR AI disclosure
+
+The [disclosure workflow](../.github/workflows/pr-ai-disclosure.yml) uses `pull_request_target` so it can comment on PRs from forks. It reads PR text through the GitHub API. Never check out or run contributor code in this workflow.
+
+GitHub [blocks this event by default](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target#default-policy-for-pull_request_target) in public repositories. If a run reports `startup_failure` before any job starts, check the run annotations. The repository's `PR AI disclosure` Actions policy allows only `pull_request_target` for `.github/workflows/pr-ai-disclosure.yml`. Update the policy path if you rename the file.
