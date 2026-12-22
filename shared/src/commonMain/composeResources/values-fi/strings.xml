@@ -869,10 +869,6 @@
     <string name="ai_api_key_label">Palvelun API-avain</string>
     <string name="ai_system_prompt_label">Järjestelmän kehote</string>
     <string name="ai_translation_enable">Käännä sanoitukset</string>
-    <string name="ai_translation_enable_description">Näytä sanoitukset omalla kielelläsi alkuperäisten sanojen alla</string>
-    <string name="ai_translation_for_track">Käännä tämä kappale</string>
-    <string name="ai_translation_new_title">Luo uusi tekoälykäännös</string>
-    <string name="ai_translation_new_desc">Luo uuden sanoituskäännöksen</string>
     <string name="ai_translation_mode_literal">Käännös</string>
     <string name="ai_translation_mode_transcribed">Transkriptio</string>
     <string name="device_language">Laitteen kieli</string>
@@ -1772,16 +1768,13 @@
     <string name="shortcut_reload_app">Lataa sovellus uudelleen</string>
     <!-- Desktop player & lyrics menu -->
     <string name="add_romanization_below_lyrics">Lisää sanoitusten alle latinalaistettu versio</string>
-    <string name="ai_translation">Tekoälykäännökset</string>
     <string name="allow_song_to_be_liked_again">Salli tämän kappaleen uudelleen tykkääminen</string>
-    <string name="automatic_mode">Automaattinen</string>
     <string name="display_gaps_between_sections">Näytä välejä sanoitusosioiden väleissä</string>
     <string name="downloading_percent">Ladataan... %1$d%2$s</string>
     <string name="follow_agent_positioning_hints">Noudata eri roolien mukaista asettelua</string>
     <string name="hide_lyrics">Piilota sanoitukset</string>
     <string name="hide_queue">Piilota jono</string>
     <string name="lyrics_menu">Sanoitusvalikko</string>
-    <string name="manual_translate_this_track">Manuaalinen: Käännä tämä kappale</string>
     <string name="make_available_offline">Lataa offline-tilaa varten</string>
     <string name="media_details">Median tiedot</string>
     <string name="no_provider_results_found">Sanoituspalveluista ei löytynyt tuloksia</string>
