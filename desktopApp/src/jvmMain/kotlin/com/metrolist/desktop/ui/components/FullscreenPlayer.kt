@@ -528,7 +528,7 @@ private fun BleedingArtwork() {
             }
             AnimatedCover(
                 url = animatedCoverUrl,
-                active = PlayerState.isPlaying && !UiState.videoFullscreenObscuresPlayer,
+                active = PlayerState.isPlaying && !UiState.videoFullscreenObscuresPlayer && rememberNavigationMotion().enabled,
                 modifier = Modifier.fillMaxSize(),
                 onFrameAvailabilityChanged = { hasAnimatedFrame = it },
             )
