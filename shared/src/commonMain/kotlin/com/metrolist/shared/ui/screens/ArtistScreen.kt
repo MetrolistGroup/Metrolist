@@ -359,7 +359,7 @@ private fun ArtistScreenLayout(
             }
         }
 
-        if (isPullToRefreshSupported) {
+        if (isPullToRefreshSupported && !LocalIsTv.current) {
             var userRefreshing by remember { mutableStateOf(false) }
             val isLoadingNow by rememberUpdatedState(isLoading && hasContent)
             LaunchedEffect(userRefreshing) {

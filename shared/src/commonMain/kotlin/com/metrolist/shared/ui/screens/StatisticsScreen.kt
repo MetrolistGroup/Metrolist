@@ -143,6 +143,7 @@ import com.metrolist.shared.generated.resources.statistics_plays_label
 import com.metrolist.shared.generated.resources.statistics_time
 import com.metrolist.shared.generated.resources.wrapped
 import com.metrolist.shared.generated.resources.wrapped_short
+import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.AiBadge
 import com.metrolist.shared.ui.components.CollapsingTopAppBar
 import com.metrolist.shared.ui.components.DropdownMenu
@@ -267,6 +268,7 @@ fun StatisticsScreen(
     var detail by remember { mutableStateOf<StatisticsDetail?>(null) }
     val openDetail: (StatisticsDetail) -> Unit = onOpenDetail ?: { detail = it }
     val motion = rememberNavigationMotion()
+    val isTv = LocalIsTv.current
     NavigationBackHandler(enabled = detail != null, onBack = { detail = null })
     var shareSnapshot by remember { mutableStateOf<StatisticsUiState?>(null) }
     shareSnapshot?.let { snapshot ->
@@ -396,7 +398,7 @@ fun StatisticsScreen(
                                 modifier =
                                     Modifier.weight(1f).fillMaxWidth().pullToRefresh(
                                         isRefreshing = userRefreshing,
-                                        enabled = isPullToRefreshSupported && onRefresh != null && !listState.canScrollBackward,
+                                        enabled = isPullToRefreshSupported && onRefresh != null && !isTv && !listState.canScrollBackward,
                                         onRefresh = {
                                             userRefreshing = true
                                             if (!isLoading) onRefresh?.invoke()
@@ -479,7 +481,7 @@ fun StatisticsScreen(
                                         }
                                     }
                                 }
-                                if (isPullToRefreshSupported && onRefresh != null) {
+                                if (isPullToRefreshSupported && onRefresh != null && !isTv) {
                                     RefreshIndicator(
                                         state = pullState,
                                         isRefreshing = userRefreshing,
