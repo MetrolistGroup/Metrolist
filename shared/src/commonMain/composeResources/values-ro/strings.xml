@@ -582,6 +582,9 @@
     <string name="lyrics_provider_kugou_description">LRC sincronizat după rânduri cu potrivirea duratelor, util în special pentru muzica chinezească și asiatică</string>
     <string name="lyrics_provider_paxsenix_description">Paxsenix caută pe Apple Music și preia versuri sincronizate la nivel de cuvânt, voci de fundal și transliterări</string>
     <string name="lyrics_provider_lyrics_plus_description">Sursă multi-backend cu sincronizare după cuvinte sau rânduri, rolurile cântăreților, voci de fundal și transliterări</string>
+    <string name="lyrics_provider_youtube_captions_description">Subtitrări ale videoclipului respectiv de pe YouTube, cu sincronizarea cuvintelor, atunci când este disponibilă</string>
+    <string name="lyrics_provider_youtube_music_description">Versuri sincronizate cu melodia sau simple, de pe YouTube Music</string>
+    <string name="lyrics_provider_simpmusic_description">Versuri din comunitate asociate cu un ID YouTube. Căutarea automată utilizează această sursă numai pentru videoclipuri muzicale.</string>
     <string name="lyrics_provider_unknown_description">Sursă adițională pentru versuri</string>
     <string name="lyrics_text_position_left">Stânga</string>
     <string name="lyrics_text_position_center">Centru</string>
@@ -2009,6 +2012,7 @@
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
     <string name="edit_sidebar">Editează bară laterală</string>
+    <string name="edit_sidebar_summary">Afișează, ascunde sau reordonează elementele din bara laterală</string>
     <string name="exit_fullscreen">Ieși din modul ecran complet</string>
     <string name="fullscreen">Ecran complet</string>
     <string name="go_back">Mergi înapoi</string>
@@ -2477,6 +2481,7 @@
     <string name="no_compatible_devices">Nu a fost găsit niciun dispozitiv compatibil cu Google Cast, FCast, DLNA sau Metrolist.</string>
     <string name="playlist_order_original">Ordine playlist</string>
     <string name="album_order_original">Ordinea originală a albumului</string>
+    <string name="show_player_collapse_button">Afișează butonul de ascundere a playerului</string>
     <string name="show_player_cast_button">Buton de difuzare</string>
     <string name="show_player_video_button">Selector audio/video</string>
     <string name="onboarding_language_lyrics_description">Alege limba aplicației și cum sunt afișate versurile.</string>
