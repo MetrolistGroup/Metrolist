@@ -398,7 +398,6 @@
     <string name="openrouter_auth_instruction">Kleebi brauseris OpenRouteri kuvatud autoriseerimiskood siia.</string>
     <string name="openrouter_auth_code">Autoriseerimiskood</string>
     <string name="ai_translation_enable">Tõlgi laulusõnu</string>
-    <string name="ai_translation_enable_description">Näita laulusõnu sinu keeles algsete sõnade all</string>
     <string name="artist">Esitaja järgi</string>
     <string name="artist_latest_release">Uusim väljalase</string>
     <string name="error_occurred">Ilmnes viga</string>

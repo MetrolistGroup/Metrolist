@@ -786,7 +786,6 @@
     <string name="openrouter_sign_in_description">在浏览器中登录，或在下方输入 API 密钥</string>
     <string name="openrouter_signed_in_description">已登录。在您保持登录状态时，应用会忽略您的 API 密钥。</string>
     <string name="ai_translation_enable">翻译歌词</string>
-    <string name="ai_translation_enable_description">在原文下方显示翻译成你所用语言的歌词</string>
     <string name="device_language">设备语言</string>
     <string name="album">专辑</string>
     <string name="album_link">专辑链接</string>
@@ -1267,8 +1266,6 @@
     <string name="account_logout_confirm">要退出登录吗？</string>
     <string name="account_logout_message">您将在此设备上退出登录您的 YouTube Music 账号。下载的内容和本地内容将仍然可用。</string>
     <string name="account_sign_in">登录</string>
-    <string name="account_keyring_required">Metrolist 需要访问您的系统密钥环才能恢复您的账号。请解锁密钥环。Metrolist 将自动重试。</string>
-    <string name="account_linux_keyring_required">Metrolist 需要系统密钥环才能恢复您的账号。请安装 libsecret-tools 或提供 secret-tool 的发行版软件包，并确保您的密钥环正在运行且已解锁。Metrolist 将自动重试。</string>
     <string name="account_logout_webview_failed">已退出登录，但无法移除 WebView 登录配置文件。</string>
     <string name="account_webview_remove_failed">无法移除 WebView 登录配置文件。</string>
     <string name="account_retry_cleanup">重试清理</string>
@@ -1490,8 +1487,6 @@
     <string name="shortcut_dismiss_dialogs">关闭对话框或全屏</string>
     <string name="shortcut_reload_app">重新加载应用程序</string>
     <!-- Desktop player & lyrics menu -->
-    <string name="ai_translation">AI 翻译</string>
-    <string name="automatic_mode">自动模式</string>
     <string name="downloading_percent">正在下载… %1$d%2$s</string>
     <string name="follow_agent_positioning_hints">按演唱者的位置提示排列歌词</string>
     <string name="hide_lyrics">隐藏歌词</string>
@@ -1668,7 +1663,6 @@
     <string name="failed_to_load_logs">无法加载日志：%1$s</string>
     <string name="logs_exported_to">日志已导出到：%1$s</string>
     <string name="failed_to_export_logs">无法导出日志</string>
-    <string name="expand_sidebar">展开侧边栏</string>
     <string name="imported_playlist">已导入播放列表</string>
     <string name="song_type">歌曲</string>
     <!-- Playlist Imports -->
@@ -2060,7 +2054,6 @@
     <string name="settings_resume_prompt_summary">应用启动时，在继续播放已保存的队列前询问</string>
     <string name="settings_player_layout_summary">更改封面和播放控件的布局</string>
     <string name="settings_filter_q_summary">Q 控制所选滤波器的带宽或共振</string>
-    <string name="ai_setup_create_account">创建账号</string>
     <string name="ai_setup_sign_in_again">重新登录</string>
     <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
     <!-- Support diagnostics stay in English so reports are readable across locales. -->
