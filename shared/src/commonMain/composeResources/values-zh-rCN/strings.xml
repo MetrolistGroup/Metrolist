@@ -1668,7 +1668,6 @@
     <string name="failed_to_load_logs">无法加载日志：%1$s</string>
     <string name="logs_exported_to">日志已导出到：%1$s</string>
     <string name="failed_to_export_logs">无法导出日志</string>
-    <string name="expand_sidebar">展开侧边栏</string>
     <string name="imported_playlist">已导入播放列表</string>
     <string name="song_type">歌曲</string>
     <!-- Playlist Imports -->
