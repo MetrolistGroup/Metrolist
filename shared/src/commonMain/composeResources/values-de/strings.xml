@@ -998,6 +998,9 @@
     <string name="ai_openrouter_oauth_active">Mit OpenRouter angemeldet. Die App ignoriert den API-Schlüssel unten, solange du angemeldet bist.</string>
     <string name="ai_model_same_as_translation">Wie das Übersetzungsmodell</string>
     <string name="ai_model_search">Modelle suchen</string>
+    <string name="ai_model_recommended">Empfohlen für Songtexte</string>
+    <string name="ai_model_others">Andere Modelle, die nicht auf Liedtexte getestet wurden</string>
+    <string name="ai_model_show_all">Alle Modelle anzeigen</string>
     <string name="ai_model_custom_id">Benutzerdefinierte Modell-ID verwenden</string>
     <string name="ai_model_price">%1$s Eingabe / %2$s Ausgabe pro 1M Token</string>
     <string name="ai_model_free">Kostenlos</string>
@@ -1026,6 +1029,7 @@
     <string name="ai_api_key_optional">Optional, kostenlose Modelle funktionieren ohne Schlüssel</string>
     <string name="ai_system_prompt_label">System-Prompt</string>
     <string name="ai_translation_enable">Lyrics übersetzen</string>
+    <string name="ai_translation_enable_online_description">Zeige den Liedtext in deiner Sprache unterhalb des Originaltextes an. Metrolist übermittelt den Liedtext an einen Online-KI-Dienst.</string>
     <string name="ai_translation_mode_literal">Übersetzung</string>
     <string name="ai_translation_mode_transcribed">Transkription</string>
     <string name="device_language">Gerätesprache</string>
@@ -1531,6 +1535,9 @@
     <string name="crossfade_gapless_desc">Crossfade nicht verwenden, wenn das Album lückenlose Wiedergabe unterstützt</string>
     <!-- Romanization Settings -->
     <string name="lyrics_show_translations">Übersetzungen</string>
+    <string name="lyrics_translation_ai_running">Übersetzen mit KI…</string>
+    <string name="lyrics_translation_ai_shown">Übersetzt von einer KI</string>
+    <string name="lyrics_translation_ai_available">Aktivieren, um mit KI zu übersetzen</string>
     <string name="lyrics_romanize_title">Romanisierung</string>
     <!-- Lyrics Offset Settings -->
     <string name="lyrics_offset">Lyrics-Offset</string>
