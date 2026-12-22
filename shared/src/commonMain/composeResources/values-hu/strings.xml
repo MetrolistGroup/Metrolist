@@ -230,7 +230,6 @@
     <string name="openrouter_auth_instruction">Illeszd be az OpenRouter által a böngésződben megjelenített engedélyezési kódot.</string>
     <string name="openrouter_auth_code">Engedélyezési kód</string>
     <string name="ai_translation_enable">Dalszövegek fordítása</string>
-    <string name="ai_translation_enable_description">Megjeleníti a dalszöveget a saját nyelveden az eredeti sorok alatt</string>
     <string name="artist">Előadó</string>
     <string name="artist_latest_release">Legújabb kiadvány</string>
     <string name="error_occurred">Hiba történt</string>
