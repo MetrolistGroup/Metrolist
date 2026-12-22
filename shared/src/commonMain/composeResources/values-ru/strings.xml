@@ -999,7 +999,7 @@
     <string name="device_connect_device_type_wear_os">Wear OS</string>
     <string name="device_connect_device_type_ios">iOS</string>
     <string name="device_connect_device_type_unknown">Неизвестное устройство</string>
-    <string name="device_connect_device_type_and_model">%1$s · %2$s</string>
+    <string name="device_connect_device_type_and_model">%1$s · %2$s</string>
     <string name="device_connect_picker_title">Подключиться к устройству</string>
     <string name="device_connect_available">Доступно</string>
     <string name="device_connect_server_port_label">Фиксированный порт сервера</string>
@@ -1332,7 +1332,7 @@
     <string name="statistics_overview">Обзор</string>
     <string name="statistics_period_summary">%1$s: %2$s, %3$s прослушивания.</string>
     <string name="statistics_period_summary_no_time">%1$s: %2$s.</string>
-    <string name="statistics_play_count_duration">%1$s · %2$s</string>
+    <string name="statistics_play_count_duration">%1$s · %2$s</string>
     <string name="statistics_time">Время</string>
     <string name="statistics_top_albums">Топ альбомов</string>
     <string name="statistics_top_artists">Топ исполнителей</string>
