@@ -411,7 +411,7 @@
     <string name="settings_storage_data">儲存空間與數據</string>
     <string name="settings_backup_restore_description">備份媒體庫或從其他應用程式匯入</string>
     <string name="settings_application_about">應用程式與關於</string>
-    <string name="settings_open_supported_links_title">開啟支緩的連結</string>
+    <string name="settings_open_supported_links_title">開啟支援的連結</string>
     <string name="settings_updates_title">更新</string>
     <string name="settings_updates_available_description">新的 Metrolist 更新可供下載</string>
     <string name="settings_about_title">關於 Metrolist</string>
