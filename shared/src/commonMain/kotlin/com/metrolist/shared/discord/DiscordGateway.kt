@@ -60,7 +60,9 @@ sealed interface GatewayEvent {
         val code: Int,
     ) : GatewayEvent
 
-    data object RefreshToken : GatewayEvent
+    data class RefreshToken(
+        val generation: Long,
+    ) : GatewayEvent
 
     data class Fatal(
         val code: Int,
@@ -104,6 +106,12 @@ class DiscordGateway(
 
     private val connectionGeneration = DiscordConnectionGeneration()
     private val sendMutex = Mutex()
+
+    // Network recovery and manual refresh cannot fix an invalid payload or gateway configuration.
+    @Volatile internal var configurationRejected = false
+        private set
+
+    internal fun isCurrent(generation: Long): Boolean = connectionGeneration.isCurrent(generation)
 
     suspend fun connect(): Boolean {
         if (!connectionAllowed()) throw CancellationException("Discord gateway is disabled")
@@ -200,6 +208,10 @@ class DiscordGateway(
         if (activeSession == null) {
             isOpen = false
             return
+        }
+        if (code == 1000) {
+            session = null
+            isOpen = false
         }
         externalScope.launch(start = CoroutineStart.UNDISPATCHED) { closeSession(activeSession, code, reason, generation) }
     }
@@ -418,9 +430,9 @@ class DiscordGateway(
         // Discord can reject the first presence after READY. Keep backing off across short sessions.
         if (stableAt?.hasPassedNow() == true) reconnectBackoff.reset()
         stableAt = null
-        _events.emit(GatewayEvent.Disconnected(code))
-
         val action = DiscordReconnectStrategy.decide(code, _sessionId != null, currentSeq, _sessionId)
+        if (action is ReconnectAction.SurfaceFatal) configurationRejected = true
+        _events.emit(GatewayEvent.Disconnected(code))
 
         when (action) {
             is ReconnectAction.SurfaceFatal -> {
@@ -429,7 +441,7 @@ class DiscordGateway(
             }
 
             is ReconnectAction.RefreshAndReIdentify -> {
-                _events.emit(GatewayEvent.RefreshToken)
+                _events.emit(GatewayEvent.RefreshToken(generation))
             }
 
             is ReconnectAction.Resume, is ReconnectAction.ReIdentify -> {

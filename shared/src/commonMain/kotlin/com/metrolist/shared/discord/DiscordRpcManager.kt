@@ -212,7 +212,9 @@ object DiscordRpcManager {
             }
     }
 
-    private fun connectionAllowed(): Boolean =
+    private fun connectionAllowed(): Boolean = gateway?.configurationRejected != true && connectionRequested()
+
+    private fun connectionRequested(): Boolean =
         gatewayRequested && Settings.shared.enableDiscordIntegration && !shuttingDown &&
             accessToken != null && PlaybackNetworkStateStore.current.connected
 
@@ -260,6 +262,7 @@ object DiscordRpcManager {
         expiresInSec: Long,
     ) {
         val generation = accountGeneration.next()
+        gateway?.close()
         profileJob?.cancel()
         _currentUser.value = null
         DiscordTokenStore.storeFull(accessToken, refreshToken, expiresInSec)
@@ -291,7 +294,8 @@ object DiscordRpcManager {
         ready = false
         authorized = false
         try {
-            gateway?.close(4000, "re-authorizing")
+            gateway?.close()
+            gateway?.forgetSession()
             if (gateway?.connect() != true) return
             if (!current()) return
             gateway?.identify("Bearer $token")
@@ -626,8 +630,9 @@ object DiscordRpcManager {
     fun reconnectWithToken(token: String) {
         if (!initialized || shuttingDown) return
         if (accessToken != token) {
-            gatewayAuth = GatewayAuth.NORMAL
             accountGeneration.next()
+            gateway?.close()
+            gatewayAuth = GatewayAuth.NORMAL
             profileJob?.cancel()
             _currentUser.value = null
         }
@@ -636,19 +641,19 @@ object DiscordRpcManager {
         reconnect()
     }
 
-    private fun reconnect(rejectedToken: String? = null): Job? {
+    private fun reconnect(rejectedConnection: Long? = null): Job? {
         if (!connectionAllowed()) return null
         val generation = accountGeneration.current()
         return scope.launch {
             reconnectMutex.withLock {
                 if (!connectionAllowed() || !accountGeneration.isCurrent(generation)) return@withLock
                 val token = accessToken ?: return@withLock
-                if (rejectedToken != null && rejectedToken != token) return@withLock
+                if (rejectedConnection != null && gateway?.isCurrent(rejectedConnection) != true) return@withLock
                 refreshRetryJob?.cancel()
                 refreshRetryJob = null
                 val expiresAt = DiscordTokenStore.getExpiresAt()
                 val nowSec = MetrolistClock.nowMs() / 1000
-                if (rejectedToken != null && gatewayAuth != GatewayAuth.REJECTED) {
+                if (rejectedConnection != null && gatewayAuth != GatewayAuth.REJECTED) {
                     // One refresh may recover an expired token. A second rejection needs a new login.
                     gatewayAuth = if (gatewayAuth == GatewayAuth.REFRESHED) GatewayAuth.REJECTED else GatewayAuth.NEEDS_REFRESH
                 }
@@ -695,7 +700,6 @@ object DiscordRpcManager {
                 }
 
                 refreshBackoff.reset()
-                gateway?.forgetSession()
                 performConnection(accessToken ?: return@withLock, generation)
             }
         }
@@ -722,8 +726,11 @@ object DiscordRpcManager {
     ): RefreshResult {
         if (shuttingDown || !Settings.shared.enableDiscordIntegration) return RefreshResult.NotReady
         if (presenceSender == null) return RefreshResult.Error
+        if (gateway?.configurationRejected == true) {
+            setError("discord_error_gateway_configuration")
+            return RefreshResult.Error
+        }
         if (!ready) {
-            // A dropped or rejected gateway may wait in backoff or stay closed; refresh starts a fresh session now.
             if (!connectionAllowed()) return RefreshResult.NotReady
             if (activity != null) setActivity(activity, songId, isPlaying, isLoading = isLoading)
             // Repeated taps share one attempt, held until READY or failure, instead of tearing down the socket still identifying.
@@ -757,7 +764,7 @@ object DiscordRpcManager {
     }
 
     private suspend fun handleGatewayEvent(event: GatewayEvent) {
-        if (!connectionAllowed()) return
+        if (!connectionRequested()) return
         when (event) {
             is GatewayEvent.Ready, is GatewayEvent.Resumed -> {
                 gatewayAuth = GatewayAuth.NORMAL
@@ -803,7 +810,7 @@ object DiscordRpcManager {
             }
 
             is GatewayEvent.RefreshToken -> {
-                accessToken?.let { reconnect(rejectedToken = it) }
+                reconnect(rejectedConnection = event.generation)
             }
         }
     }

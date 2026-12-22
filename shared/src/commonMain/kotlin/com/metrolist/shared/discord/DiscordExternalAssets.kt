@@ -101,13 +101,11 @@ internal class DiscordExternalAssetResolver(
                 }
             }
 
-        if (missing.isEmpty()) return resolved
-        if (nowMs() < retryRouteAtMs) {
-            val rejected = rejectedTokenDigest ?: return resolved
+        if (missing.isEmpty() || nowMs() < retryRouteAtMs) return resolved
+        rejectedTokenDigest?.let { rejected ->
             if (rejected.contentEquals(DeviceCrypto.sha256(token.encodeToByteArray()))) return resolved
+            rejectedTokenDigest = null
         }
-        rejectedTokenDigest = null
-        retryRouteAtMs = 0L
 
         Logger.d(tag, "resolve: ${missing.size} cache misses, calling API")
 
@@ -137,18 +135,21 @@ internal class DiscordExternalAssetResolver(
                     }
                 }
             } else {
-                retryAfterMs =
-                    when (statusCode) {
-                        429 -> discordRetryAfterMs(response.headers["Retry-After"], responseBody)
-                        in 400..499 -> 30 * 60_000L
-                        else -> 0L
-                    }
                 Logger.w(tag, "external-assets: HTTP $statusCode for ${missing.size} urls")
-                if (statusCode == 429 || statusCode == 401 || statusCode == 403) {
-                    // Only rate limits apply across logins. Keep rejected credentials out of the artwork cache.
-                    if (statusCode != 429) rejectedTokenDigest = DeviceCrypto.sha256(token.encodeToByteArray())
-                    retryRouteAtMs = nowMs() + retryAfterMs
-                    return resolved
+                when (statusCode) {
+                    401, 403 -> {
+                        rejectedTokenDigest = DeviceCrypto.sha256(token.encodeToByteArray())
+                        return resolved
+                    }
+
+                    429 -> {
+                        retryAfterMs = discordRetryAfterMs(response.headers["Retry-After"], responseBody)
+                        retryRouteAtMs = nowMs() + retryAfterMs
+                    }
+
+                    in 400..499 -> {
+                        retryAfterMs = 30 * 60_000L
+                    }
                 }
             }
         } catch (e: CancellationException) {

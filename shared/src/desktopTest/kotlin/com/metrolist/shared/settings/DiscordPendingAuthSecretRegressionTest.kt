@@ -74,22 +74,26 @@ class DiscordPendingAuthSecretRegressionTest {
         runBlocking {
             val cover = "https://i.ytimg.com/vi/dQw4w9WgXcQ/mqdefault.jpg"
             val other = "https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg"
+            var nowMs = 0L
             val engine =
                 MockEngine { request ->
-                    when (request.headers["Authorization"]) {
-                        "Bearer expired" -> respond("{}", HttpStatusCode.Unauthorized)
-                        "Bearer limited" -> respond("""{"retry_after":60}""", HttpStatusCode.TooManyRequests)
+                    val authorization = request.headers["Authorization"]
+                    when {
+                        authorization == "Bearer expired" && nowMs == 0L -> respond("{}", HttpStatusCode.Unauthorized)
+                        authorization == "Bearer limited" -> respond("""{"retry_after":60}""", HttpStatusCode.TooManyRequests)
                         else -> respond("""[{"external_asset_path":"external/cover"}]""")
                     }
                 }
             HttpClient(engine).use { client ->
-                val resolver = DiscordExternalAssetResolver { 0L }
+                val resolver = DiscordExternalAssetResolver { nowMs }
 
                 suspend fun resolve(
                     url: String,
                     credential: String,
                 ) = resolver.resolveAll(listOf(url), "123", "Bearer $credential", client)[url]
 
+                assertNull(resolve(cover, "expired"))
+                nowMs += 3_600_000L
                 assertNull(resolve(cover, "expired"))
                 assertEquals("mp:external/cover", resolve(cover, "refreshed"))
                 assertNull(resolve(other, "limited"))
