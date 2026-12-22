@@ -1942,7 +1942,6 @@
     <string name="failed_to_load_logs">Lokien lataaminen epäonnistui: %1$s</string>
     <string name="logs_exported_to">Lokit viety kohteeseen %1$s</string>
     <string name="failed_to_export_logs">Lokien vienti epäonnistui</string>
-    <string name="expand_sidebar">Laajenna sivupalkki</string>
     <string name="imported_playlist">Tuotu soittolista</string>
     <string name="song_type">Kappale</string>
     <!-- Playlist Imports -->
