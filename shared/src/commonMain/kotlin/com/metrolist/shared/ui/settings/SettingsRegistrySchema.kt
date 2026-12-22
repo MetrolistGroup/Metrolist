@@ -80,6 +80,7 @@ enum class SettingsChangeEffect {
     PLAYBACK_PITCH,
     LOGGING,
     VIDEO_PLAYBACK,
+    OPEN_ON_BOOT,
 }
 
 enum class SettingsHostChoice {

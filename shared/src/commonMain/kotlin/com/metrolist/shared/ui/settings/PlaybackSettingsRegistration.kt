@@ -412,6 +412,12 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                     settings.stopMusicOnTaskClear = it
                 }
                 switch(
+                    id = "openOnBoot",
+                    title = stringResource(Res.string.open_on_boot),
+                    description = stringResource(Res.string.open_on_boot_desc),
+                    checked = settings.openOnBoot,
+                ) { host.onSettingChanged(SettingsChangeEffect.OPEN_ON_BOOT, it) }
+                switch(
                     id = "podcastSeekOnSkip",
                     title = stringResource(Res.string.podcast_seek_on_skip),
                     description = stringResource(Res.string.podcast_seek_on_skip_desc),

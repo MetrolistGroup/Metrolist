@@ -37,6 +37,7 @@ import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreProvider
 import coil3.imageLoader
+import com.metrolist.android.BootReceiver
 import com.metrolist.android.BuildConfig
 import com.metrolist.android.LocalMiniPlayerBottomInset
 import com.metrolist.android.R
@@ -304,6 +305,10 @@ fun SettingsScreen(
                     }
                 },
             )
+        }
+    val overlayPermissionLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            SharedPreferences.shared.openOnBoot = BootReceiver.canOpenOnBoot(context)
         }
     var totalCacheSize by remember { mutableLongStateOf(0L) }
     var freeStorageSize by remember { mutableLongStateOf(0L) }
@@ -597,6 +602,20 @@ fun SettingsScreen(
                                     requireDownloadNotifications { SharedPreferences.shared.autoDownloadPlaylistAdditions = true }
                                 } else {
                                     SharedPreferences.shared.autoDownloadPlaylistAdditions = false
+                                }
+                            }
+
+                            SettingsChangeEffect.OPEN_ON_BOOT -> {
+                                if (value == true && !BootReceiver.canOpenOnBoot(context)) {
+                                    overlayPermissionLauncher.launchSafely(
+                                        context,
+                                        Intent(
+                                            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                                            Uri.fromParts("package", context.packageName, null),
+                                        ),
+                                    )
+                                } else {
+                                    SharedPreferences.shared.openOnBoot = value == true
                                 }
                             }
 

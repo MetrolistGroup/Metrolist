@@ -16,6 +16,8 @@ Saved account restoration runs on I/O. Apply its result only while the originati
 
 Samsung's quick-panel "Play music" chooser sends `android.intent.action.MUSIC_PLAYER` in [decompiled SystemUI](https://github.com/488315/android_samsung_frameworks_base/blob/d7c13fe69a1ad46f8dff0254f1abd32596fef5cd/packages/SystemUI/src/com/android/systemui/media/PlayLastSongHelper.java#L109-L119). `MainActivity` accepts this action with `CATEGORY_DEFAULT` and opens the app without requesting playback.
 
+`BootReceiver` opens `MainActivity` after the device starts when `openOnBoot` is on. The setting is off by default, stays on this device and is excluded from backups. Android 10 and later block activity starts from the background, so turning it on asks for the display over other apps permission, and the receiver does nothing without it. Playback follows `resumeOnOpenMode` as in any other launch.
+
 ## Service binding
 
 Browsing creates `PlayerConnection` without `MusicService`. It restores paused metadata and a queue summary. The preview has no live occurrence keys; connect before exposing queue edits. Dismissal clears saved playback without starting the service.
@@ -30,7 +32,7 @@ Read Listen Together guest-lock state without constructing its network manager. 
 
 Media3's [manifest media-button receiver](https://github.com/androidx/media/blob/1.12.0-rc01/libraries/session/src/main/java/androidx/media3/session/MediaButtonReceiver.java) and [paused-play notification actions](https://github.com/androidx/media/blob/1.12.0-rc01/libraries/session/src/main/java/androidx/media3/session/DefaultActionFactory.java) start `MusicService` as a foreground service. Initialize playback on the first bind or start. On a cold foreground start, post the notification before constructing the player and media session. Acknowledge repeated starts and rejected startup before dispatching commands or waiting for queue restoration. Media3 promotes the service before Android delivers its actionless self-start. Repeat promotion only if the service is cold or Media3 no longer reports foreground playback. Media-button starts still need their own acknowledgement. Reuse the current media notification when available, otherwise show a temporary app notification with the same ID. After ten seconds, let Media3 reconcile empty, idle or paused media-button requests and late idle self-starts. A prepared self-start keeps Media3's existing foreground lifetime.
 
-Widget refreshes and Android Auto library refreshes use ordinary service starts. Widget playback binds through `PlayerConnection`; Android Auto and other controllers bind through Media3. There is no boot playback receiver. Keep these paths free of foreground-service starts until playback requires one. Preserve widget resume promotion before its playback command and the idle-notification suppression for browsing and restored queues.
+Widget refreshes and Android Auto library refreshes use ordinary service starts. Widget playback binds through `PlayerConnection`; Android Auto and other controllers bind through Media3. `BootReceiver` opens the activity and never starts `MusicService`. Keep these paths free of foreground-service starts until playback requires one. Preserve widget resume promotion before its playback command and the idle-notification suppression for browsing and restored queues.
 
 Keep playback ownership in the service. Screen, activity and rendering visibility must not stop audio. Use the common player factory so primary, preloaded and replacement players retain noisy-audio handling.
 

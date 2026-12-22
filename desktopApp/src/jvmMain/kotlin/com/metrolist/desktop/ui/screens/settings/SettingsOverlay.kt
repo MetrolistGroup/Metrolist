@@ -486,6 +486,7 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
                                 SettingsChangeEffect.AUTO_DOWNLOAD_PLAYLIST_ADDITIONS,
                                 SettingsChangeEffect.PLAYBACK_SPEED,
                                 SettingsChangeEffect.PLAYBACK_PITCH,
+                                SettingsChangeEffect.OPEN_ON_BOOT,
                                 -> {
                                 }
                             }
