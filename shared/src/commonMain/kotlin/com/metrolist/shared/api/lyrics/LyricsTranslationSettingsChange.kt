@@ -6,8 +6,7 @@ import com.metrolist.shared.model.LyricsTranslationProgress
 import com.metrolist.shared.settings.Settings
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.runningFold
 
 data class LyricsTranslationSettingsChange(
@@ -24,6 +23,12 @@ private data class LyricsTranslationSettings(
     val targetLanguage: String,
 )
 
+/** [appliedLanguage] is the language the open song was last translated to, so a change made while inactive is not lost. */
+private data class LyricsTranslationSettingsState(
+    val appliedLanguage: String,
+    val change: LyricsTranslationSettingsChange? = null,
+)
+
 /** Emits when AI translation gets turned on or changes language, never for the settings at start. */
 fun lyricsTranslationSettingsChanges(): Flow<LyricsTranslationSettingsChange> =
     snapshotFlow {
@@ -32,9 +37,21 @@ fun lyricsTranslationSettingsChanges(): Flow<LyricsTranslationSettingsChange> =
             targetLanguage = lyricsTranslationTargetLanguage(),
         )
     }.distinctUntilChanged()
-        .runningFold<_, Pair<LyricsTranslationSettings?, LyricsTranslationSettings?>>(null to null) { (_, previous), current ->
-            previous to current
-        }.filter { (previous, current) -> previous != null && current?.active == true }
-        .map { (previous, current) ->
-            LyricsTranslationSettingsChange(languageChanged = previous?.targetLanguage != current?.targetLanguage)
-        }
+        .runningFold<_, LyricsTranslationSettingsState?>(null) { state, settings ->
+            when {
+                state == null -> {
+                    LyricsTranslationSettingsState(settings.targetLanguage)
+                }
+
+                !settings.active -> {
+                    LyricsTranslationSettingsState(state.appliedLanguage)
+                }
+
+                else -> {
+                    LyricsTranslationSettingsState(
+                        appliedLanguage = settings.targetLanguage,
+                        change = LyricsTranslationSettingsChange(languageChanged = state.appliedLanguage != settings.targetLanguage),
+                    )
+                }
+            }
+        }.mapNotNull { it?.change }
