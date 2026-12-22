@@ -1697,8 +1697,6 @@
     <string name="account_user_icon">Usuario</string>
     <string name="account_logout_confirm">¿Cerrar sesión?</string>
     <string name="account_sign_in">Iniciar sesión</string>
-    <string name="account_keyring_required">Metrolist necesita acceso a tu llavero del sistema para restaurar tu cuenta. Desbloquea el llavero. Metrolist lo intentará automáticamente.</string>
-    <string name="account_linux_keyring_required">Metrolist necesita un llavero del sistema para restaurar tu cuenta. Instala libsecret-tools o el paquete de tu distribución que proporciona secret-tool, y asegúrate de que tu llavero está funcionando y desbloqueado. Metrolist lo intentará automáticamente.</string>
     <string name="account_logout_webview_failed">Sesión cerrada, pero no se pudo eliminar el perfil de inicio de sesión del WebView.</string>
     <string name="account_webview_remove_failed">No se pudo eliminar el perfil de inicio de sesión de WebView.</string>
     <string name="account_retry_cleanup">Reintentar limpieza</string>
