@@ -47,6 +47,9 @@ import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import kotlin.concurrent.Volatile
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
 sealed interface GatewayEvent {
     data object Ready : GatewayEvent
@@ -65,7 +68,6 @@ sealed interface GatewayEvent {
 }
 
 class DiscordGateway(
-    private val appId: String,
     private val tokenProvider: suspend () -> String,
     private val externalScope: CoroutineScope,
     private val httpClient: HttpClient,
@@ -92,6 +94,8 @@ class DiscordGateway(
 
     private val reconnectBackoff = DiscordReconnectBackoff()
 
+    @Volatile private var stableAt: TimeMark? = null
+
     @Volatile private var heartbeatJob: Job? = null
 
     @Volatile private var connectionJob: Job? = null
@@ -105,6 +109,7 @@ class DiscordGateway(
         if (!connectionAllowed()) throw CancellationException("Discord gateway is disabled")
         val generation = connectionGeneration.next()
         val url = gatewayUrl
+        stableAt = null
         heartbeatJob?.cancel()
         heartbeatJob = null
 
@@ -144,7 +149,7 @@ class DiscordGateway(
                             Logger.e(TAG, "WebSocket incoming loop error", e)
                         } finally {
                             val reason = closeReason.await()
-                            handleClose(reason?.code?.toInt() ?: 1000, generation = generation)
+                            handleClose(reason?.code?.toInt() ?: 4000, generation = generation)
                         }
                     }
                 } catch (e: CancellationException) {
@@ -304,7 +309,7 @@ class DiscordGateway(
                     buildJsonObject {
                         put("os", platformOs)
                         put("browser", "Metrolist")
-                        put("device", if (platformOs == "Android") appId else "Metrolist")
+                        put("device", "Metrolist")
                     },
                 )
                 put("compress", false)
@@ -364,6 +369,7 @@ class DiscordGateway(
             }
 
             OP_DISPATCH -> {
+                if (t == "READY" || t == "RESUMED") stableAt = TimeSource.Monotonic.markNow() + 2.minutes
                 when (t) {
                     "READY" -> {
                         val data = d as? JsonObject ?: buildJsonObject {}
@@ -409,13 +415,16 @@ class DiscordGateway(
         heartbeatJob = null
         session = null
 
+        // Discord can reject the first presence after READY. Keep backing off across short sessions.
+        if (stableAt?.hasPassedNow() == true) reconnectBackoff.reset()
+        stableAt = null
         _events.emit(GatewayEvent.Disconnected(code))
 
         val action = DiscordReconnectStrategy.decide(code, _sessionId != null, currentSeq, _sessionId)
 
         when (action) {
             is ReconnectAction.SurfaceFatal -> {
-                resetForFreshIdentify()
+                forgetSession()
                 _events.emit(GatewayEvent.Fatal(code))
             }
 
@@ -480,16 +489,7 @@ class DiscordGateway(
             put("d", d)
         }.toString()
 
-    fun markReady() {
-        reconnectBackoff.reset()
-    }
-
-    fun resetForFreshIdentify() {
-        forgetSession()
-        reconnectBackoff.reset()
-    }
-
-    private fun forgetSession() {
+    internal fun forgetSession() {
         _sessionId = null
         currentSeq = 0
         gatewayUrl = DEFAULT_GATEWAY_URL

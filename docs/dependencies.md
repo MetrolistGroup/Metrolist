@@ -46,4 +46,6 @@ The current Cast sender accepts self-signed TLS certificates on the selected LAN
 
 Metrolist implements OAuth2 with PKCE and Gateway v10 in shared Kotlin. The [Social SDK 1.11.25943 release notes](https://discord.com/developers/docs/social-sdk/release_notes.html) and [activity definitions](https://discord.com/developers/docs/social-sdk/classdiscordpp_1_1Activity.html) describe the reference client. Metrolist ships no native Discord library. Check the [Gateway activity fields](https://docs.discord.com/developers/events/gateway-events#activity-object) when updating the Kotlin payload.
 
-The app requests only `openid` and `sdk.social_layer_presence`. It links song details to YouTube Music and uses the stream URL field only for streaming. Buttons accept HTTP and HTTPS links without credentials. Artwork registration accepts HTTPS links on the same image hosts as Listen Together.
+Discord documents `openid` and `sdk.social_layer_presence` as [Social SDK scopes](https://docs.discord.com/developers/discord-social-sdk/core-concepts/oauth2-scopes). Its public documentation does not confirm that a custom client can use the resulting bearer token directly on the Gateway or the `external-assets` endpoint. Account enforcement risk remains unresolved.
+
+Metrolist links song details to YouTube Music and uses the stream URL field only for streaming. Buttons accept HTTP and HTTPS links without credentials. Artwork registration accepts HTTPS links on the same image hosts as Listen Together.

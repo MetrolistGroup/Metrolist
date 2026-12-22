@@ -166,7 +166,6 @@ object DiscordRpcManager {
         this.httpClient = httpClient
         this.gateway =
             DiscordGateway(
-                DISCORD_APP_ID,
                 { "Bearer ${accessToken ?: ""}" },
                 scope,
                 httpClient,
@@ -696,7 +695,7 @@ object DiscordRpcManager {
                 }
 
                 refreshBackoff.reset()
-                gateway?.resetForFreshIdentify()
+                gateway?.forgetSession()
                 performConnection(accessToken ?: return@withLock, generation)
             }
         }
@@ -762,7 +761,6 @@ object DiscordRpcManager {
         when (event) {
             is GatewayEvent.Ready, is GatewayEvent.Resumed -> {
                 gatewayAuth = GatewayAuth.NORMAL
-                gateway?.markReady()
                 if (event is GatewayEvent.Ready) {
                     PlaybackEventLog.info(PlaybackEventKind.SYNC, "Discord gateway ready.")
                     val sent = gateway?.sendAndAwait(DiscordPresence.buildPresenceUpdate(PresenceStatus.Online, activities = emptyList()))
