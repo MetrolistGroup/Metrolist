@@ -592,9 +592,6 @@ open class DesktopLyricsState internal constructor(
                     )
                 } else if (change.stopsTranslation(translationProgress)) {
                     setManualLyricsTranslation(false)
-                } else if (!change.active) {
-                    // Otherwise switching to the video would translate its lyrics while translation is off.
-                    manualAiTranslationEnabled = false
                 }
             }.launchIn(scope)
     }

@@ -963,12 +963,10 @@ class LyricsRepository(
         val aiTranslationEnabled = Settings.shared.lyricsAiTranslationEnabled
         val aiTranslationAvailable = aiTranslationEnabled && (Settings.shared.hasLyricsAiCredentials || forceAiTranslation)
         val refreshAiTranslation = skipTranslationCache && aiTranslationAvailable && remoteTranslationAllowed && targetLanguage.isNotBlank()
+        // Switching a translated song to its video repeats the user's request, also when translations were hidden since.
         val translationRequested =
-            forceAiTranslation ||
-                (
-                    Settings.shared.lyricsAiActivationMode != "Manual" &&
-                        (Settings.shared.lyricsShowTranslations || translationStyle == "Romanized")
-                )
+            (forceAiTranslation || Settings.shared.lyricsAiActivationMode != "Manual") &&
+                (Settings.shared.lyricsShowTranslations || translationStyle == "Romanized")
         val userEntries = userEntriesFor(videoId, entries)
         val preserveUserTranslations = userEntries?.any(LyricsEntry::hasTranslation) == true
         val userEntriesAligned = userEntries != null && userEntries.size == entries.size
@@ -1053,7 +1051,7 @@ class LyricsRepository(
                     )
                 }
             // The user asked for this translation, so say why it cannot happen instead of skipping it like an automatic one.
-            if (forceAiTranslation && allowRemoteTranslation && !remoteTranslationAllowed &&
+            if (forceAiTranslation && translationRequested && allowRemoteTranslation && !remoteTranslationAllowed &&
                 (cachedTranslation == null || skipTranslationCache)
             ) {
                 onTranslationFailure(LyricsTranslationFailure.NETWORK)
