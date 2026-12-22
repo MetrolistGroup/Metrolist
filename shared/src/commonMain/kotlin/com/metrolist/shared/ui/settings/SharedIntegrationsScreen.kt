@@ -1026,6 +1026,7 @@ private fun discordErrorMessage(type: String): String =
         when (type) {
             "discord_error_denied" -> Res.string.discord_error_denied
             "discord_error_connection_failed" -> Res.string.discord_error_connection_failed
+            "discord_error_activity_rejected" -> Res.string.discord_error_activity_rejected
             "discord_error_gateway_configuration" -> Res.string.discord_error_gateway_configuration
             "discord_error_no_browser" -> Res.string.discord_error_no_browser
             "discord_error_token_exchange_failed" -> Res.string.discord_error_token_exchange_failed

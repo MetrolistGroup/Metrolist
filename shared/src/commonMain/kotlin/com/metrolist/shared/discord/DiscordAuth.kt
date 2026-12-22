@@ -50,15 +50,21 @@ data class DiscordAuthSession(
 
 sealed class DiscordAuthException(
     message: String,
+    val retryable: Boolean = false,
+    val retryAfterMs: Long = 0L,
 ) : Exception(message) {
     class NetworkFailure(
         status: Int? = null,
-        val retryAfterMs: Long = 0L,
-    ) : DiscordAuthException(if (status == null) "Token exchange failed" else "Token exchange failed: HTTP $status") {
-        val retryable = status == null || status == 408 || status == 429 || status >= 500
-    }
+        retryAfterMs: Long = 0L,
+    ) : DiscordAuthException(
+            if (status == null) "Token exchange failed" else "Token exchange failed: HTTP $status",
+            retryable = status == null || status == 408 || status == 429 || status >= 500,
+            retryAfterMs = retryAfterMs,
+        )
 
-    class InvalidResponse : DiscordAuthException("Invalid OAuth token response")
+    class InvalidResponse(
+        retryable: Boolean = true,
+    ) : DiscordAuthException("Invalid OAuth token response", retryable)
 
     class InvalidGrant(
         message: String = "Invalid or expired grant",
@@ -208,10 +214,11 @@ internal fun parseDiscordTokenResponse(
             ?: throw DiscordAuthException.InvalidResponse()
 
     val scope = if ("scope" in json) field("scope") else DISCORD_SCOPES
-    if (!field("token_type").equals("Bearer", ignoreCase = true) ||
-        scope == null || !scope.split(' ').containsAll(DISCORD_SCOPES.split(' '))
-    ) {
+    if (!field("token_type").equals("Bearer", ignoreCase = true) || scope == null) {
         throw DiscordAuthException.InvalidResponse()
+    }
+    if (!scope.split(' ').containsAll(DISCORD_SCOPES.split(' '))) {
+        throw DiscordAuthException.InvalidResponse(retryable = false)
     }
     val expiresIn =
         (json["expires_in"] as? JsonPrimitive)?.longOrNull?.takeIf { it in 1..Int.MAX_VALUE.toLong() }

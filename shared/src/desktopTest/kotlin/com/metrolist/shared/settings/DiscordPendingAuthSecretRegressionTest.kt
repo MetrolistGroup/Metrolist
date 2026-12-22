@@ -39,9 +39,14 @@ class DiscordPendingAuthSecretRegressionTest {
                 val settings = Settings(backing)
                 backing.flush()
                 assertEquals("saved-access", settings.discordAccessToken)
-                val engine = MockEngine { respond("""{"access_token":"new-access","expires_in":604800,"token_type":"Bearer"}""") }
+                var response = """{"access_token":"partial"}"""
+                val engine = MockEngine { respond(response) }
                 HttpClient(engine).use { client ->
-                    val result = DiscordAuth(client).refresh(settings.discordRefreshToken)
+                    val auth = DiscordAuth(client)
+                    val invalid = assertFailsWith<DiscordAuthException.InvalidResponse> { auth.refresh(settings.discordRefreshToken) }
+                    assertTrue(invalid.retryable)
+                    response = """{"access_token":"new-access","expires_in":604800,"token_type":"Bearer"}"""
+                    val result = auth.refresh(settings.discordRefreshToken)
                     assertEquals("new-access", result.accessToken)
                     assertEquals("saved-refresh", result.refreshToken)
                 }

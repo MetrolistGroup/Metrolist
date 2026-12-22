@@ -16,6 +16,8 @@ import io.ktor.websocket.close
 import io.ktor.websocket.readText
 import io.ktor.websocket.send
 import kotlinx.atomicfu.atomic
+import kotlinx.atomicfu.locks.SynchronizedObject
+import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -104,18 +106,29 @@ class DiscordGateway(
 
     @Volatile private var lastAckAtMs: Long = 0L
 
+    private val connectionLock = SynchronizedObject()
     private val connectionGeneration = DiscordConnectionGeneration()
     private val sendMutex = Mutex()
 
-    // Network recovery and manual refresh cannot fix an invalid payload or gateway configuration.
-    @Volatile internal var configurationRejected = false
-        private set
+    @Volatile private var rejectedCode: Int? = null
+    internal val configurationRejected: Boolean get() = rejectedCode != null
+
+    internal fun allowCorrectedActivity() {
+        synchronized(connectionLock) {
+            if (rejectedCode == 4002) rejectedCode = null
+        }
+    }
+
+    private fun nextGeneration(connecting: Boolean = false): Long =
+        synchronized(connectionLock) {
+            if (connecting && !connectionAllowed()) throw CancellationException("Discord gateway is disabled")
+            connectionGeneration.next()
+        }
 
     internal fun isCurrent(generation: Long): Boolean = connectionGeneration.isCurrent(generation)
 
     suspend fun connect(): Boolean {
-        if (!connectionAllowed()) throw CancellationException("Discord gateway is disabled")
-        val generation = connectionGeneration.next()
+        val generation = nextGeneration(connecting = true)
         val url = gatewayUrl
         stableAt = null
         heartbeatJob?.cancel()
@@ -203,7 +216,7 @@ class DiscordGateway(
         heartbeatJob?.cancel()
         heartbeatJob = null
         val generation = connectionGeneration.current()
-        if (code == 1000) connectionGeneration.next()
+        if (code == 1000) nextGeneration()
         val activeSession = session
         if (activeSession == null) {
             isOpen = false
@@ -224,7 +237,7 @@ class DiscordGateway(
         heartbeatJob?.cancel()
         heartbeatJob = null
         val generation = connectionGeneration.current()
-        if (code == 1000) connectionGeneration.next()
+        if (code == 1000) nextGeneration()
         val activeSession = session
         if (activeSession == null) {
             isOpen = false
@@ -235,7 +248,7 @@ class DiscordGateway(
 
     internal suspend fun suspendConnection(finalFrameJson: String? = null) {
         val generation = connectionGeneration.current()
-        connectionGeneration.next()
+        nextGeneration()
         heartbeatJob?.cancel()
         heartbeatJob = null
         val activeSession = session
@@ -420,18 +433,22 @@ class DiscordGateway(
         generation: Long,
         force: Boolean = false,
     ) {
-        if (!connectionGeneration.isCurrent(generation)) return
-        if (!force && !isOpen && session == null) return
-        isOpen = false
-        heartbeatJob?.cancel()
-        heartbeatJob = null
-        session = null
+        val action =
+            synchronized(connectionLock) {
+                if (!connectionGeneration.isCurrent(generation)) return
+                if (!force && !isOpen && session == null) return
+                isOpen = false
+                heartbeatJob?.cancel()
+                heartbeatJob = null
+                session = null
 
-        // Discord can reject the first presence after READY. Keep backing off across short sessions.
-        if (stableAt?.hasPassedNow() == true) reconnectBackoff.reset()
-        stableAt = null
-        val action = DiscordReconnectStrategy.decide(code, _sessionId != null, currentSeq, _sessionId)
-        if (action is ReconnectAction.SurfaceFatal) configurationRejected = true
+                // Discord can reject the first presence after READY. Keep backing off across short sessions.
+                if (stableAt?.hasPassedNow() == true) reconnectBackoff.reset()
+                stableAt = null
+                val decision = DiscordReconnectStrategy.decide(code, _sessionId != null, currentSeq, _sessionId)
+                if (decision is ReconnectAction.SurfaceFatal) rejectedCode = code
+                decision
+            }
         _events.emit(GatewayEvent.Disconnected(code))
 
         when (action) {
