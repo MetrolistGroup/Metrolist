@@ -18,13 +18,15 @@ internal class IosSecureSettings(
     private val delegate: Settings,
     private val keychain: IosKeychain = IosKeychain("com.metrolist.MetrolistApp.settings"),
 ) : Settings by delegate,
-    DeferredSecretMigrationSettings {
+    DeferredSecretMigrationSettings,
+    DeferredSecretWriteSettings {
     private val lock = SynchronizedObject()
     private val secrets = mutableMapOf<String, String>()
 
     // Changes the Keychain has not accepted yet. Null marks a removal.
     private val unsaved = linkedMapOf<String, String?>()
     private var loaded = false
+    private var accessibilityMigrated = false
 
     // Survives a restart, so a sign-out the Keychain rejected cannot restore the old session on the next launch.
     private var erasedKeys: Set<String>
@@ -58,8 +60,15 @@ internal class IosSecureSettings(
     fun recover(): Boolean =
         synchronized(lock) {
             val recovered = !loaded && load()
+            if (loaded && !accessibilityMigrated) migrateAccessibility()
             save()
             recovered
+        }
+
+    override fun checkSecretsSaved() =
+        synchronized(lock) {
+            save()
+            check(unsaved.isEmpty()) { "The Keychain has not saved every secret" }
         }
 
     override fun clear() {
@@ -76,6 +85,7 @@ internal class IosSecureSettings(
         if (key in secureSettingsKeys) {
             synchronized(lock) {
                 secrets.remove(key)
+                unsaved.remove(key)
                 unsaved[key] = null
                 erasedKeys += key
                 save()
@@ -98,6 +108,8 @@ internal class IosSecureSettings(
         synchronized(lock) {
             if (secrets[key] == value && key !in unsaved) return
             secrets[key] = value
+            // A replaced change moves to the end, so changes reach the Keychain in the order of their last write.
+            unsaved.remove(key)
             unsaved[key] = value
             // Signing out stores blank values.
             if (value.isBlank()) erasedKeys += key
@@ -125,11 +137,6 @@ internal class IosSecureSettings(
         // Changes made while the Keychain was locked are newer than its contents.
         stored.forEach { (key, value) -> if (key !in unsaved) secrets[key] = value }
         loaded = true
-        try {
-            keychain.migrateAccessibility()
-        } catch (error: IllegalStateException) {
-            Logger.w(TAG, "Could not migrate secrets", error)
-        }
         secureSettingsKeys.forEach { key ->
             val plaintext = delegate.getStringOrNull(key) ?: return@forEach
             when (key) {
@@ -146,14 +153,24 @@ internal class IosSecureSettings(
         return true
     }
 
+    private fun migrateAccessibility() {
+        try {
+            keychain.migrateAccessibility()
+            accessibilityMigrated = true
+        } catch (error: IllegalStateException) {
+            Logger.w(TAG, "Could not migrate secrets", error)
+        }
+    }
+
     private fun save() {
         if (!loaded) return
-        unsaved.toMap().forEach { (key, value) ->
+        for ((key, value) in unsaved.toMap()) {
             try {
                 if (value == null) keychain.remove(key) else keychain.write(key, value)
             } catch (error: IllegalStateException) {
                 Logger.w(TAG, "Could not save $key", error)
-                return@forEach
+                // A later change can depend on this one, such as an account id on its brand page.
+                return
             }
             unsaved.remove(key)
             erasedKeys.let { erased -> if (key in erased) erasedKeys = erased - key }

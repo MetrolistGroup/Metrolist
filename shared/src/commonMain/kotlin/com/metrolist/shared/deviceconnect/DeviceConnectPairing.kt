@@ -241,6 +241,7 @@ internal class DevicePairStore(
                     it.anonymous == identity.anonymous
             },
         )
+        settings.checkSecretsSaved()
     }
 
     fun forgetIfSecret(
@@ -260,7 +261,10 @@ internal class DevicePairStore(
                 removed = removed || matches
                 matches
             }
-        if (removed) write(kept)
+        if (removed) {
+            write(kept)
+            settings.checkSecretsSaved()
+        }
         return removed
     }
 

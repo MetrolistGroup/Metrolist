@@ -120,6 +120,7 @@ class IosBackupRestoreManager(
     }
 
     private fun finishRestoreRecovery() {
+        settings.checkSecretsSaved()
         check(NSUserDefaults.standardUserDefaults.synchronize()) { "Could not persist restored settings" }
         FileSystem.SYSTEM.delete(recoveryPath, mustExist = true)
         NSFileManager.defaultManager.removeItemAtPath(previousDatabase, error = null)
@@ -308,6 +309,7 @@ class IosBackupRestoreManager(
         val archivePath = "$destinationPath.${NSUUID().UUIDString}.tmp"
         val previousPath = "$destinationPath.${NSUUID().UUIDString}.previous"
         return try {
+            check(!settings.credentialsPending) { "Credentials are still locked" }
             check(!FileSystem.SYSTEM.exists(recoveryPath)) { "An interrupted restore still needs recovery" }
             val destination = resolveFilePath(destinationPath)
             val protectedPaths =
@@ -382,6 +384,7 @@ class IosBackupRestoreManager(
     ): Result<Unit> {
         var databaseClosed = false
         return try {
+            check(!settings.credentialsPending) { "Credentials are still locked" }
             check(!FileSystem.SYSTEM.exists(recoveryPath)) { "An interrupted restore still needs recovery" }
             val stagedDatabase = temporaryPath("restore-staged")
             val fileManager = NSFileManager.defaultManager
