@@ -1830,6 +1830,8 @@
     <string name="account_logout_confirm">Wylogować?</string>
     <string name="account_logout_message">Nastąpi wylogowanie z Twojego konta YouTube Music na tym urządzeniu. Pobrane i lokalne treści pozostaną dostępne.</string>
     <string name="account_sign_in">Zaloguj się</string>
+    <string name="account_keyring_required">Odblokuj systemowy pęk kluczy, aby przywrócić Twoje konto.</string>
+    <string name="account_linux_keyring_required">Aby przywrócić Twoje konto, zainstaluj narzędzie secret-tool (libsecret) i odblokuj pęk kluczy.</string>
     <string name="account_logout_webview_failed">Wylogowano, ale nie udało się usunąć profilu logowania WebView.</string>
     <string name="account_webview_remove_failed">Nie udało się usunąć profilu logowania WebView.</string>
     <string name="account_retry_cleanup">Ponów czyszczenie</string>
