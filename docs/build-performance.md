@@ -108,7 +108,7 @@ The build uses Kotlin and the Compose compiler 2.5.0. Kotlin 2.5 [disables](http
 
 Room 3 requires KSP with Kotlin code generation ([Room 3 release notes](https://developer.android.com/jetpack/androidx/releases/room3#3.0.3)). [KSP2](https://github.com/google/ksp/blob/2.3.15/docs/ksp2.md) runs separately from the Kotlin compiler. Room KSP runs only in shared production source sets; `androidApp` does not apply KSP.
 
-Kotlin's [release-cache options](https://kotlinlang.org/docs/native-improving-compilation-time.html#enable-caches-for-release-binaries) trade some compiler optimizations for build speed.
+Kotlin's [release-cache options](https://kotlinlang.org/docs/native-improving-compilation-time.html#enable-caches-for-release-binaries) compile each dependency once into `~/.konan` and give up optimization across module boundaries. Kotlin 2.5.0 needs both `kotlin.native.binary.enableReleaseBinaryCache=true` and `kotlin.internal.native.enableReleaseBinaryCache=true`. Without the second one, every iOS release link optimizes the whole program again. The second one is an internal property, so Gradle prints a warning about it; check that it still exists when updating Kotlin. CI keeps these caches in its Kotlin/Native cache. A new Kotlin or Xcode version starts without them, so the first iOS build after one takes about twice as long.
 
 ## JVM compilation and daemon tuning
 
