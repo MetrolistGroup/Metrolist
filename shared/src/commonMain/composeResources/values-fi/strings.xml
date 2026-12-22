@@ -1504,7 +1504,6 @@
     <string name="playback_error">Toistovirhe</string>
     <string name="spotify_login_title">Kirjaudu sisään Spotifyhin</string>
     <string name="spotify_login_unavailable">Spotifyhin kirjautuminen ei ole saatavilla</string>
-    <string name="spotify_webview_not_writable">Spotifyhin ei voida kirjautua, sillä sen WebView-profiili ei ole kirjoitettavissa.</string>
     <string name="spotify_session_read_failed">Spotify-istunnon lukeminen epäonnistui.</string>
     <string name="spotify_session_sign_in">Kirjaudu sisään Spotifyhin jatkaaksesi</string>
     <string name="spotify_login_sign_in">Spotify-kirjautuminen</string>
