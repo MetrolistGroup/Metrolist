@@ -20,10 +20,12 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 import kotlin.io.encoding.Base64
+import kotlin.math.ceil
 
 @Serializable
 data class DiscordAuthResult(
@@ -51,7 +53,12 @@ sealed class DiscordAuthException(
 ) : Exception(message) {
     class NetworkFailure(
         status: Int? = null,
-    ) : DiscordAuthException(if (status == null) "Token exchange failed" else "Token exchange failed: HTTP $status")
+        val retryAfterMs: Long = 0L,
+    ) : DiscordAuthException(if (status == null) "Token exchange failed" else "Token exchange failed: HTTP $status") {
+        val retryable = status == null || status == 408 || status == 429 || status >= 500
+    }
+
+    class InvalidResponse : DiscordAuthException("Invalid OAuth token response")
 
     class InvalidGrant(
         message: String = "Invalid or expired grant",
@@ -143,6 +150,10 @@ class DiscordAuth(
                 return parseDiscordTokenResponse(body, extraParams["refresh_token"])
             }
 
+            if (response.status == HttpStatusCode.TooManyRequests) {
+                throw DiscordAuthException.NetworkFailure(response.status.value, discordRetryAfterMs(response.headers["Retry-After"], body))
+            }
+
             val errorCode =
                 runCatching {
                     Json
@@ -188,27 +199,47 @@ internal fun parseDiscordTokenResponse(
 ): DiscordAuthResult {
     val json =
         runCatching { Json.parseToJsonElement(body).jsonObject }.getOrNull()
-            ?: throw DiscordAuthException.NetworkFailure()
+            ?: throw DiscordAuthException.InvalidResponse()
 
     fun field(key: String) = (json[key] as? JsonPrimitive)?.takeIf { it.isString }?.content
 
     fun token(value: String?) =
         value?.takeIf { it.isNotEmpty() && it.all { c -> c in '!'..'~' } }
-            ?: throw DiscordAuthException.NetworkFailure()
+            ?: throw DiscordAuthException.InvalidResponse()
 
     val scope = if ("scope" in json) field("scope") else DISCORD_SCOPES
     if (!field("token_type").equals("Bearer", ignoreCase = true) ||
         scope == null || !scope.split(' ').containsAll(DISCORD_SCOPES.split(' '))
     ) {
-        throw DiscordAuthException.NetworkFailure()
+        throw DiscordAuthException.InvalidResponse()
     }
     val expiresIn =
         (json["expires_in"] as? JsonPrimitive)?.longOrNull?.takeIf { it in 1..Int.MAX_VALUE.toLong() }
-            ?: throw DiscordAuthException.NetworkFailure()
+            ?: throw DiscordAuthException.InvalidResponse()
     return DiscordAuthResult(
         accessToken = token(field("access_token")),
         refreshToken = token(if ("refresh_token" in json) field("refresh_token") else previousRefreshToken),
         expiresInSec = expiresIn,
         scope = scope,
     )
+}
+
+internal fun discordRetryAfterMs(
+    header: String?,
+    body: String,
+): Long {
+    fun seconds(value: Double?) = value?.takeIf { it.isFinite() && it > 0 }
+    val delaySeconds =
+        seconds(header?.toDoubleOrNull())
+            ?: seconds(
+                runCatching {
+                    Json
+                        .parseToJsonElement(body)
+                        .jsonObject["retry_after"]
+                        ?.jsonPrimitive
+                        ?.doubleOrNull
+                }.getOrNull(),
+            )
+            ?: return 60_000L
+    return ceil(delaySeconds * 1_000).toLong().coerceAtMost(Long.MAX_VALUE / 2)
 }

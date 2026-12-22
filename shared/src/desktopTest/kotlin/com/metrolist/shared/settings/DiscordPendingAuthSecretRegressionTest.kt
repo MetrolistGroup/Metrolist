@@ -42,7 +42,7 @@ class DiscordPendingAuthSecretRegressionTest {
                 rotated.replace("sdk.social_layer_presence", "identify"),
             )
         for (invalid in invalidResponses) {
-            val failure = assertFailsWith<DiscordAuthException.NetworkFailure> { parseDiscordTokenResponse(invalid) }
+            val failure = assertFailsWith<DiscordAuthException.InvalidResponse> { parseDiscordTokenResponse(invalid) }
             assertFalse(failure.stackTraceToString().contains("access-sentinel"))
         }
     }
@@ -54,6 +54,17 @@ class DiscordPendingAuthSecretRegressionTest {
             HttpClient(engine).use { client ->
                 val failure = assertFailsWith<DiscordAuthException.NetworkFailure> { DiscordAuth(client).refresh("refresh-sentinel") }
                 assertFalse(failure.stackTraceToString().contains("refresh-sentinel"))
+                assertFalse(failure.retryable)
+            }
+        }
+
+    @Test
+    fun rateLimitedRefreshUsesDiscordRetryAfter() =
+        runBlocking {
+            val engine = MockEngine { respond("""{"retry_after":72.25}""", HttpStatusCode.TooManyRequests) }
+            HttpClient(engine).use { client ->
+                val failure = assertFailsWith<DiscordAuthException.NetworkFailure> { DiscordAuth(client).refresh("refresh-sentinel") }
+                assertEquals(72_250L, failure.retryAfterMs)
             }
         }
 

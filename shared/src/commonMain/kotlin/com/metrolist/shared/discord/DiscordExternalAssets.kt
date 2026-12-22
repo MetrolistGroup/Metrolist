@@ -12,9 +12,6 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.doubleOrNull
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import kotlin.concurrent.Volatile
 import kotlin.time.TimeSource
 
@@ -62,6 +59,7 @@ internal class DiscordExternalAssetResolver(
     @Volatile private var cache: Map<String, Entry> = emptyMap()
     private val requests = Mutex()
     private val cacheMaxSize = 128
+    private var retryRouteAtMs = 0L
 
     fun peekCache(imageUrl: String): String? {
         if (imageUrl.isBlank() || imageUrl.startsWith("mp:")) return imageUrl
@@ -101,7 +99,7 @@ internal class DiscordExternalAssetResolver(
                 }
             }
 
-        if (missing.isEmpty()) return resolved
+        if (missing.isEmpty() || nowMs() < retryRouteAtMs) return resolved
 
         Logger.d(tag, "resolve: ${missing.size} cache misses, calling API")
 
@@ -133,28 +131,12 @@ internal class DiscordExternalAssetResolver(
             } else {
                 retryAfterMs =
                     when (statusCode) {
-                        429 -> {
-                            val seconds =
-                                response.headers["Retry-After"]?.toDoubleOrNull()
-                                    ?: runCatching {
-                                        json
-                                            .parseToJsonElement(
-                                                responseBody,
-                                            ).jsonObject["retry_after"]
-                                            ?.jsonPrimitive
-                                            ?.doubleOrNull
-                                    }.getOrNull()
-                            seconds?.takeIf { it.isFinite() && it > 0 }?.let { (it * 1_000).toLong() } ?: 0L
-                        }
-
-                        in 400..499 -> {
-                            30 * 60_000L
-                        }
-
-                        else -> {
-                            0L
-                        }
+                        429 -> discordRetryAfterMs(response.headers["Retry-After"], responseBody)
+                        in 400..499 -> 30 * 60_000L
+                        else -> 0L
                     }
+                // A new track must not bypass a limit or an authorization failure on this route.
+                if (statusCode == 429 || statusCode == 401 || statusCode == 403) retryRouteAtMs = nowMs() + retryAfterMs
                 Logger.w(tag, "external-assets: HTTP $statusCode for ${missing.size} urls")
             }
         } catch (e: CancellationException) {

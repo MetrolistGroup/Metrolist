@@ -382,7 +382,7 @@ class DiscordGateway(
             OP_INVALID_SESSION -> {
                 val resumable = d?.jsonPrimitive?.booleanOrNull ?: false
                 Logger.w(TAG, "INVALID_SESSION resumable=$resumable")
-                if (!resumable) resetForFreshIdentify()
+                if (!resumable) forgetSession()
                 close(4000, "invalid session")
             }
 

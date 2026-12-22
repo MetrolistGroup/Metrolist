@@ -3,6 +3,20 @@ package com.metrolist.shared.discord
 import com.metrolist.shared.backup.isYouTubeVideoId
 import com.metrolist.shared.model.SongItem
 
+internal class DiscordTemplateIds(
+    song: SongItem?,
+) {
+    private val remote = song?.takeUnless { it.isLocal || it.id.startsWith("local_") }
+    val songId = remote?.id?.takeIf(::isYouTubeVideoId).orEmpty()
+    val artistId =
+        remote
+            ?.artists
+            ?.firstOrNull()
+            ?.id
+            .orEmpty()
+    val albumId = remote?.album?.id.orEmpty()
+}
+
 object DiscordActivityBuilder {
     fun build(
         song: SongItem,
@@ -35,19 +49,11 @@ object DiscordActivityBuilder {
         val renderedBtn2Label: String?
         val renderedBtn2Url: String?
 
-        val songId = song.id.takeIf { !song.isLocal && !it.startsWith("local_") && isYouTubeVideoId(it) }.orEmpty()
+        val ids = DiscordTemplateIds(song)
+        val songId = ids.songId
         val songUrl = songId.takeIf { it.isNotEmpty() }?.let { "${DiscordDefaults.YOUTUBE_WATCH_URL}$it" }
-        val artistId =
-            song.artists
-                .firstOrNull()
-                ?.id
-                ?.takeUnless { song.isLocal }
-                .orEmpty()
-        val albumId =
-            song.album
-                ?.id
-                ?.takeUnless { song.isLocal }
-                .orEmpty()
+        val artistId = ids.artistId
+        val albumId = ids.albumId
 
         if (advancedMode) {
             state =

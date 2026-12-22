@@ -100,6 +100,11 @@ object DiscordRpcManager {
     @Volatile private var refreshReconnectJob: Job? = null
     private val refreshBackoff = DiscordReconnectBackoff()
 
+    private enum class GatewayAuth { NORMAL, NEEDS_REFRESH, REFRESHED, REJECTED }
+
+    @Volatile private var gatewayAuth = GatewayAuth.NORMAL
+    private var refreshNotBefore: TimeMark? = null
+
     private val _accessTokenFlow = MutableStateFlow<String?>(null)
     val accessTokenFlow: StateFlow<String?> = _accessTokenFlow
 
@@ -259,6 +264,7 @@ object DiscordRpcManager {
         profileJob?.cancel()
         _currentUser.value = null
         DiscordTokenStore.storeFull(accessToken, refreshToken, expiresInSec)
+        gatewayAuth = GatewayAuth.NORMAL
         this.accessToken = accessToken
         _accessTokenFlow.value = accessToken
         refreshRetryJob?.cancel()
@@ -621,6 +627,7 @@ object DiscordRpcManager {
     fun reconnectWithToken(token: String) {
         if (!initialized || shuttingDown) return
         if (accessToken != token) {
+            gatewayAuth = GatewayAuth.NORMAL
             accountGeneration.next()
             profileJob?.cancel()
             _currentUser.value = null
@@ -642,7 +649,20 @@ object DiscordRpcManager {
                 refreshRetryJob = null
                 val expiresAt = DiscordTokenStore.getExpiresAt()
                 val nowSec = MetrolistClock.nowMs() / 1000
-                if (rejectedToken != null || (expiresAt > 0 && (expiresAt - nowSec) < 3600)) {
+                if (rejectedToken != null && gatewayAuth != GatewayAuth.REJECTED) {
+                    // One refresh may recover an expired token. A second rejection needs a new login.
+                    gatewayAuth = if (gatewayAuth == GatewayAuth.REFRESHED) GatewayAuth.REJECTED else GatewayAuth.NEEDS_REFRESH
+                }
+                if (gatewayAuth == GatewayAuth.REJECTED) {
+                    setError("discord_error_token_refresh_failed")
+                    return@withLock
+                }
+                if (gatewayAuth == GatewayAuth.NEEDS_REFRESH || (expiresAt > 0 && (expiresAt - nowSec) < 3600)) {
+                    val remaining = refreshNotBefore?.let { -it.elapsedNow() }
+                    if (remaining != null && remaining.isPositive()) {
+                        scheduleRefreshRetry(token, remaining.inWholeMilliseconds.coerceAtLeast(1L))
+                        return@withLock
+                    }
                     try {
                         val refreshToken = DiscordTokenStore.getRefreshToken()
                         if (refreshToken != null) {
@@ -652,17 +672,25 @@ object DiscordRpcManager {
                             DiscordTokenStore.storeFull(res.accessToken, res.refreshToken, res.expiresInSec)
                             accessToken = res.accessToken
                             _accessTokenFlow.value = res.accessToken
-                        } else if (rejectedToken != null) {
+                            gatewayAuth = GatewayAuth.REFRESHED
+                        } else if (gatewayAuth == GatewayAuth.NEEDS_REFRESH) {
                             setError("discord_error_token_refresh_failed")
                             return@withLock
                         }
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: DiscordAuthException) {
+                        if (accessToken != token || !accountGeneration.isCurrent(generation)) return@withLock
                         Logger.w(TAG, "Token refresh failed", e)
                         _connectionStatus.value = Status.Disconnected
                         setError("discord_error_token_refresh_failed", e.message)
-                        if (e is DiscordAuthException.NetworkFailure) scheduleRefreshRetry(token, rejectedToken)
+                        if (e is DiscordAuthException.NetworkFailure && e.retryable) {
+                            val delayMs = maxOf(e.retryAfterMs, refreshBackoff.nextDelayMs(rateLimited = false))
+                            refreshNotBefore = TimeSource.Monotonic.markNow() + delayMs.milliseconds
+                            scheduleRefreshRetry(token, delayMs)
+                        } else {
+                            gatewayAuth = GatewayAuth.REJECTED
+                        }
                         return@withLock
                     }
                 }
@@ -676,15 +704,14 @@ object DiscordRpcManager {
 
     private fun scheduleRefreshRetry(
         token: String,
-        rejectedToken: String?,
+        retryDelayMs: Long,
     ) {
         if (!connectionAllowed() || accessToken != token) return
         refreshRetryJob?.cancel()
-        val retryDelayMs = refreshBackoff.nextDelayMs(rateLimited = false)
         refreshRetryJob =
             scope.launch {
                 delay(retryDelayMs.milliseconds)
-                if (accessToken == token) reconnect(rejectedToken)
+                if (accessToken == token) reconnect()
             }
     }
 
@@ -734,6 +761,7 @@ object DiscordRpcManager {
         if (!connectionAllowed()) return
         when (event) {
             is GatewayEvent.Ready, is GatewayEvent.Resumed -> {
+                gatewayAuth = GatewayAuth.NORMAL
                 gateway?.markReady()
                 if (event is GatewayEvent.Ready) {
                     PlaybackEventLog.info(PlaybackEventKind.SYNC, "Discord gateway ready.")
