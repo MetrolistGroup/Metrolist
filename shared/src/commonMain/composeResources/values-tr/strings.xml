@@ -1521,7 +1521,6 @@
     <string name="playback_error">Oynatma hatası</string>
     <string name="spotify_login_title">Spotify ile oturum aç</string>
     <string name="spotify_login_unavailable">Spotify girişi kullanılamıyor</string>
-    <string name="spotify_webview_not_writable">WebView profili yazılabilir olmadığı için Spotify girişi başlatılamıyor.</string>
     <string name="spotify_session_read_failed">Spotify oturumu okunamadı.</string>
     <string name="spotify_session_sign_in">Devam etmek için Spotify’da oturum açın</string>
     <string name="spotify_login_sign_in">Spotify girişi</string>
