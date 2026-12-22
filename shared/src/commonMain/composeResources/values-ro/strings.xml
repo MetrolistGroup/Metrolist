@@ -2279,7 +2279,6 @@
     <string name="failed_to_load_logs">Nu s-au putut încărca jurnalele: %1$s</string>
     <string name="logs_exported_to">Jurnalele au fost exportate în: %1$s</string>
     <string name="failed_to_export_logs">Nu s-a putut exporta jurnalele</string>
-    <string name="expand_sidebar">Extinde bara laterală</string>
     <string name="imported_playlist">Playlist importat</string>
     <string name="song_type">Melodie</string>
     <!-- Playlist Imports -->
