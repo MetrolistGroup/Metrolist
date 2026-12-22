@@ -78,7 +78,11 @@ Use [right-sizing](https://docs.blacksmith.sh/blacksmith-runners/rightsizing) me
 
 ## Native Image runners
 
-Native jobs run for nightlies, stable releases and manual dispatch, never for PRs. Linux x64, Linux ARM64 and Windows x64 use 8 vCPUs for the builder's peak of about 10 GiB; macOS ARM64 uses the 6-vCPU Apple Silicon tier. Native Image gets a 12 GiB heap and two compiler threads, and Gradle always finishes before Native Image starts. The workflow caches only checksum-verified GraalVM archives. Its Gradle restore is read-only, and images, traces and profiles are never cached. See [Native Image](desktop-native-image.md).
+Native jobs run for nightlies, stable releases and manual dispatch, never for PRs. Linux x64, Linux ARM64 and Windows x64 use 8 vCPUs; macOS ARM64 uses the 6-vCPU Apple Silicon tier. CI passes `--dedicated-host` to the builder, so Native Image uses every processor and [up to 85% of system memory](https://www.graalvm.org/jdk25/reference-manual/native-image/overview/BuildOutput/#glossary-build-resources). Its peak RSS on these runners is 11 to 17 GiB.
+
+The job compiles the desktop code in a [background step](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idstepsbackground) while later steps install GraalVM, system packages and the Windows login helper. `prepareNativeImage` then reuses those outputs in the same Gradle daemon, and `./gradlew --stop` frees its memory before Native Image starts. Do not run two composite actions that share a nested action, such as `generate-icons` and `desktop-ffmpeg`, in the background at once: both download the nested action to the same path, and the runner fails with a missing `action.yml`.
+
+The workflow caches checksum-verified GraalVM archives. No other job on main saves Windows x64 Gradle dependencies, so that native job saves its own Gradle home; the other platforms restore theirs read-only. The build passes `--no-build-cache`, which keeps compiled outputs with generated credentials out of the saved Gradle home. Keep that flag. Images, traces and profiles are never cached. See [Native Image](desktop-native-image.md).
 
 ## macOS x64 packaging on Apple Silicon
 
