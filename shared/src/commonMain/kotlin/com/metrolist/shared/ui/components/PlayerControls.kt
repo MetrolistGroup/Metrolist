@@ -92,6 +92,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextOverflow
@@ -351,6 +352,8 @@ fun PlayerPrimaryControls(
     showLoadingIndicator: Boolean = true,
     onLongSkipPrevious: (() -> Unit)? = null,
     onLongSkipNext: (() -> Unit)? = null,
+    iconSize: Dp = if (buttonHeight < 52.dp) 20.dp else 24.dp,
+    labelStyle: TextStyle = if (buttonHeight < 52.dp) MaterialTheme.typography.labelLarge else MaterialTheme.typography.titleLarge,
 ) {
     val haptics = rememberMetrolistHaptics()
     val prevInteractionSource = remember { MutableInteractionSource() }
@@ -434,7 +437,6 @@ fun PlayerPrimaryControls(
             label = "playPauseCorner",
         )
     val playShape = remember(playCorner) { AnimatedCornerShape(playCorner) }
-    val iconSize = if (isCompact) 20.dp else 24.dp
     val loadingText = stringResource(Res.string.loading)
 
     val gap = if (isCompact) 6.dp else 8.dp
@@ -508,7 +510,7 @@ fun PlayerPrimaryControls(
                 if (isLoading && showLoadingIndicator) {
                     LoadingIndicator(
                         modifier =
-                            Modifier.size(if (isCompact) 20.dp else 28.dp).semantics {
+                            Modifier.size(if (isCompact) iconSize else iconSize + 4.dp).semantics {
                                 contentDescription = loadingText
                             },
                         color = LocalContentColor.current,
@@ -519,6 +521,8 @@ fun PlayerPrimaryControls(
                         playText = playText,
                         pauseText = pauseText,
                         isCompact = isCompact,
+                        iconSize = iconSize,
+                        labelStyle = labelStyle,
                         restingWidth = restingPlayWidth,
                     )
                 } else {
@@ -612,6 +616,8 @@ private fun PlayPauseLabel(
     playText: String,
     pauseText: String,
     isCompact: Boolean,
+    iconSize: Dp,
+    labelStyle: TextStyle,
     restingWidth: Int,
 ) {
     val target = if (isPlaying && playText != pauseText) 1f else 0f
@@ -623,11 +629,11 @@ private fun PlayPauseLabel(
         } else {
             TextAutoSize.StepBased(
                 minFontSize = MaterialTheme.typography.labelSmall.fontSize,
-                maxFontSize = MaterialTheme.typography.titleLarge.fontSize,
+                maxFontSize = labelStyle.fontSize,
             )
         }
     val style =
-        (if (isCompact) MaterialTheme.typography.labelLarge else MaterialTheme.typography.titleLarge).copy(
+        labelStyle.copy(
             lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both),
             fontWeight = FontWeight.SemiBold,
         )
@@ -655,7 +661,7 @@ private fun PlayPauseLabel(
             Icon(
                 if (isPlaying) MetrolistIcons.Rounded.Pause else MetrolistIcons.Rounded.PlayArrow,
                 contentDescription = null,
-                modifier = Modifier.size(if (isCompact) 20.dp else 28.dp),
+                modifier = Modifier.size(if (isCompact) iconSize else iconSize + 4.dp),
             )
             for (label in listOf(playText, pauseText)) {
                 Text(

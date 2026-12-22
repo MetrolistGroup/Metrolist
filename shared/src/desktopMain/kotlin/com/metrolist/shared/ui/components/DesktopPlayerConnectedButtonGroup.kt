@@ -128,7 +128,7 @@ fun DesktopPlayerConnectedButtonGroup(
     sectioned: Boolean = false,
 ) {
     val height = if (compact) 36.dp else touchTarget
-    val iconSize = if (compact) 20.dp else 24.dp
+    val iconSize = if (compact) 20.dp else touchTarget * 0.6f
     val leftActions =
         listOfNotNull(
             onQueueClick?.let {
@@ -282,8 +282,9 @@ fun DesktopPlayerConnectedButtonGroup(
             var measuredWidth by remember(groupIndex, sectioned) { mutableIntStateOf(0) }
             var overflowWidth by remember(groupIndex, sectioned) { mutableIntStateOf(0) }
             val density = LocalDensity.current
-            val spacingPx = with(density) { ButtonGroupDefaults.ConnectedSpaceBetween.toPx() }
-            val itemWidthPx = with(density) { playerGroupButtonWidth(height).coerceAtLeast(minimumTouchTarget).toPx() }
+            // Rounded like the layout does, or a fractional button size counts the last button as overflowing.
+            val spacingPx = with(density) { ButtonGroupDefaults.ConnectedSpaceBetween.roundToPx().toFloat() }
+            val itemWidthPx = with(density) { playerGroupButtonWidth(height).coerceAtLeast(minimumTouchTarget).roundToPx().toFloat() }
             val overflowWidthPx =
                 if (overflowWidth > 0) {
                     overflowWidth.toFloat()

@@ -3,6 +3,7 @@
 package com.metrolist.desktop.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandHorizontally
@@ -56,7 +57,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.BlurredEdgeTreatment
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -142,7 +145,7 @@ fun FullscreenPlayerView(
         PlayerState.exitExpanded()
     }
     val fullscreenArtwork = usesFullscreenPlayerArtwork()
-    val isSolid = playerBackgroundStyle == PlayerBackgroundStyle.SOLID && !fullscreenArtwork
+    val isSolid = playerBackgroundStyle == PlayerBackgroundStyle.SOLID
     val baseBackgroundColor = if (isSolid) colorScheme.surfaceContainer else Color.Black
     val iconTint =
         when {
@@ -179,31 +182,6 @@ fun FullscreenPlayerView(
                     onClick = {},
                 ),
     ) {
-        if (!fullscreenArtwork) {
-            FullscreenBackdropLayer(
-                playerBackgroundStyle = playerBackgroundStyle,
-                seedColor = seedColor,
-            )
-        }
-        if (!isSolid && !fullscreenArtwork) {
-            val hasArtwork =
-                playerBackgroundStyle == PlayerBackgroundStyle.BLURRED_ARTWORK ||
-                    playerBackgroundStyle == PlayerBackgroundStyle.LIQUID
-            LyricsContrastScrim(
-                backgroundColors =
-                    when (playerBackgroundStyle) {
-                        PlayerBackgroundStyle.BLURRED_ARTWORK -> listOf(colorScheme.surfaceContainerHigh)
-                        PlayerBackgroundStyle.LIQUID -> listOf(baseBackgroundColor)
-                        else -> getGradientColors(seedColor)
-                    },
-                artworkUrl = PlayerState.currentArtworkUrl.takeIf { hasArtwork },
-                artworkScrimAlpha = 0.5f,
-                artworkSaturation = 1.25f,
-                isLiquid = playerBackgroundStyle == PlayerBackgroundStyle.LIQUID,
-                visible = UiState.showLyricsDrawer,
-                foregroundColor = iconTint.copy(alpha = 1f),
-            )
-        }
         BoxWithConstraints(
             modifier = Modifier.fillMaxSize(),
         ) {
@@ -233,74 +211,93 @@ fun FullscreenPlayerView(
                 animationSpec = spring(dampingRatio = 0.82f, stiffness = 380f),
                 label = "queueWidth",
             )
-            BoxWithConstraints(
-                modifier = Modifier.fillMaxSize().padding(end = if (dockQueue) animatedQueueWidth.coerceAtLeast(0.dp) else 0.dp),
-            ) {
-                // The window's minimum width is above the breakpoint, so the window's shape decides the layout too.
-                val isWide = maxWidth >= 760.dp && windowSize.width > windowSize.height
-                val artworkIconTint = if (fullscreenArtwork && !isWide) Color.White.copy(alpha = 0.8f) else iconTint
+            val dockedQueueWidth = if (dockQueue) animatedQueueWidth.coerceAtLeast(0.dp) else 0.dp
+            // The window's minimum width is above the breakpoint, so the window's shape decides the layout too.
+            val isWide = availableWidth - dockedQueueWidth >= 760.dp && windowSize.width > windowSize.height
+            // A wide player shows the artwork beside the controls, over the chosen background.
+            val stackedArtwork = fullscreenArtwork && !isWide
+            if (!stackedArtwork) {
+                FullscreenBackdropLayer(
+                    playerBackgroundStyle = playerBackgroundStyle,
+                    seedColor = seedColor,
+                )
+            }
+            if (!isSolid && !stackedArtwork) {
+                val hasArtwork =
+                    playerBackgroundStyle == PlayerBackgroundStyle.BLURRED_ARTWORK ||
+                        playerBackgroundStyle == PlayerBackgroundStyle.LIQUID
+                LyricsContrastScrim(
+                    backgroundColors =
+                        when (playerBackgroundStyle) {
+                            PlayerBackgroundStyle.BLURRED_ARTWORK -> listOf(colorScheme.surfaceContainerHigh)
+                            PlayerBackgroundStyle.LIQUID -> listOf(baseBackgroundColor)
+                            else -> getGradientColors(seedColor)
+                        },
+                    artworkUrl = PlayerState.currentArtworkUrl.takeIf { hasArtwork },
+                    artworkScrimAlpha = 0.5f,
+                    artworkSaturation = 1.25f,
+                    isLiquid = playerBackgroundStyle == PlayerBackgroundStyle.LIQUID,
+                    visible = UiState.showLyricsDrawer,
+                    foregroundColor = iconTint.copy(alpha = 1f),
+                )
+            }
+            Box(modifier = Modifier.fillMaxSize().padding(end = dockedQueueWidth)) {
+                val artworkIconTint = if (stackedArtwork) Color.White.copy(alpha = 0.8f) else iconTint
                 val controlsBackdrop = if (artworkIconTint.luminance() > 0.5f) Color.Black else Color.White
                 val artworkUrl = PlayerState.currentArtworkUrl
                 val animatedCoverUrl = PlayerState.animatedCoverUrl
                 var artworkCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
                 var metadataBounds by remember { mutableStateOf<Rect?>(null) }
                 // The static artwork backdrop darkens behind its metadata, which stays white.
-                val metadataColor = Color.White.takeIf { fullscreenArtwork && artworkUrl != null && !isWide && animatedCoverUrl == null }
-                var hasAnimatedFrame by remember(animatedCoverUrl, fullscreenArtwork, isWide) { mutableStateOf(false) }
+                val metadataColor = Color.White.takeIf { stackedArtwork && animatedCoverUrl == null }
+                var hasAnimatedFrame by remember(animatedCoverUrl, stackedArtwork) { mutableStateOf(false) }
 
-                if (fullscreenArtwork && artworkUrl != null) {
-                    Box(Modifier.matchParentSize().onGloballyPositioned { artworkCoordinates = it }) {
+                if (stackedArtwork && artworkUrl != null) {
+                    Box(Modifier.matchParentSize().background(Color.Black).onGloballyPositioned { artworkCoordinates = it }) {
                         FullscreenArtworkBackdrop(
                             artworkUrl = artworkUrl,
                             animatedCoverUrl = animatedCoverUrl,
                             playerBackgroundStyle = playerBackgroundStyle,
-                            baseBackgroundColor = baseBackgroundColor,
                             seedColor = seedColor,
-                            isWide = isWide,
                             metadataBounds = metadataBounds,
                             hasAnimatedFrame = hasAnimatedFrame,
                             onHasAnimatedFrameChanged = { hasAnimatedFrame = it },
                         )
-                        if (isWide || animatedCoverUrl != null) {
-                            val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+                        if (animatedCoverUrl != null) {
                             val fadeHeight = with(LocalDensity.current) { 48.dp.toPx() }
                             Box(
                                 Modifier.matchParentSize().drawBehind {
                                     val controlsTop = (metadataBounds?.top ?: size.height * 0.5f).coerceIn(0f, size.height)
                                     drawRect(
-                                        if (isWide) {
-                                            Brush.horizontalGradient(
-                                                0f to Color.Transparent,
-                                                0.35f to Color.Transparent,
-                                                0.5f to controlsBackdrop.copy(alpha = 0.8f),
-                                                1f to controlsBackdrop.copy(alpha = 0.8f),
-                                                startX = if (rtl) size.width else 0f,
-                                                endX = if (rtl) 0f else size.width,
-                                            )
-                                        } else {
-                                            Brush.verticalGradient(
-                                                colors = listOf(Color.Transparent, controlsBackdrop.copy(alpha = 0.8f)),
-                                                startY = controlsTop - fadeHeight,
-                                                endY = controlsTop,
-                                            )
-                                        },
+                                        Brush.verticalGradient(
+                                            colors = listOf(Color.Transparent, controlsBackdrop.copy(alpha = 0.8f)),
+                                            startY = controlsTop - fadeHeight,
+                                            endY = controlsTop,
+                                        ),
                                     )
                                 },
                             )
                         }
                     }
                 }
+                AnimatedVisibility(
+                    visible = fullscreenArtwork && isWide,
+                    enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
+                    exit = fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec()),
+                ) {
+                    BleedingArtwork()
+                }
 
                 BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(captionInsets)) {
                     val content = @Composable {
                         // Non-solid backdrops are dark even in light theme; iconTint already tracks that.
                         PlayerControlColors(
-                            LocalPlayerControlBlendMode provides BlendMode.SrcOver.takeIf { fullscreenArtwork },
+                            LocalPlayerControlBlendMode provides BlendMode.SrcOver.takeIf { stackedArtwork },
                             LocalFullscreenArtworkTextColor provides metadataColor,
-                            LocalFullscreenArtworkIsStacked provides (fullscreenArtwork && !isWide),
+                            LocalFullscreenArtworkIsStacked provides stackedArtwork,
                             LocalPlayerMetadataPlaced provides { coordinates ->
                                 val root = artworkCoordinates
-                                if (fullscreenArtwork && root?.isAttached == true && coordinates.isAttached) {
+                                if (stackedArtwork && root?.isAttached == true && coordinates.isAttached) {
                                     metadataBounds = root.localBoundingBoxOf(coordinates, clipBounds = false)
                                 }
                             },
@@ -492,14 +489,59 @@ private fun FullscreenBackdropLayer(
     }
 }
 
+/** A full-height cover on the start edge that fades into the player background beside it. */
+@Composable
+private fun BleedingArtwork() {
+    val animatedCoverUrl = PlayerState.animatedCoverUrl
+    var hasAnimatedFrame by remember(animatedCoverUrl) { mutableStateOf(false) }
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        Box(
+            Modifier
+                .fillMaxHeight()
+                .width(bleedingArtworkWidth(maxWidth, maxHeight))
+                .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                .drawWithCache {
+                    val fade =
+                        Brush.horizontalGradient(
+                            0.6f to Color.Black,
+                            0.7f to Color.Black.copy(alpha = 0.9f),
+                            0.82f to Color.Black.copy(alpha = 0.5f),
+                            0.92f to Color.Black.copy(alpha = 0.15f),
+                            1f to Color.Transparent,
+                            startX = if (rtl) size.width else 0f,
+                            endX = if (rtl) 0f else size.width,
+                        )
+                    onDrawWithContent {
+                        drawContent()
+                        drawRect(fade, blendMode = BlendMode.DstIn)
+                    }
+                },
+        ) {
+            Crossfade(PlayerState.currentArtworkUrl, animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()) { url ->
+                AsyncImage(
+                    url = url ?: "",
+                    artworkPreview = PlayerState.artworkPreview.takeIf { url == PlayerState.currentArtworkUrl },
+                    modifier = Modifier.fillMaxSize().alpha(if (hasAnimatedFrame) 0f else 1f),
+                    contentScale = ContentScale.Crop,
+                )
+            }
+            AnimatedCover(
+                url = animatedCoverUrl,
+                active = PlayerState.isPlaying && !UiState.videoFullscreenObscuresPlayer && rememberNavigationMotion().enabled,
+                modifier = Modifier.fillMaxSize(),
+                onFrameAvailabilityChanged = { hasAnimatedFrame = it },
+            )
+        }
+    }
+}
+
 @Composable
 private fun FullscreenArtworkBackdrop(
     artworkUrl: String,
     animatedCoverUrl: String?,
     playerBackgroundStyle: PlayerBackgroundStyle,
-    baseBackgroundColor: Color,
     seedColor: Color,
-    isWide: Boolean,
     metadataBounds: Rect?,
     hasAnimatedFrame: Boolean,
     onHasAnimatedFrameChanged: (Boolean) -> Unit,
@@ -508,9 +550,8 @@ private fun FullscreenArtworkBackdrop(
     PlayerFullscreenArtworkBackground(
         thumbnailUrl = artworkUrl,
         playerBackground = playerBackgroundStyle,
-        backgroundColor = baseBackgroundColor,
+        backgroundColor = Color.Black,
         gradientColors = getGradientColors(seedColor),
-        isLandscape = isWide,
         active = artworkAnimating,
         textBounds = metadataBounds,
         canvasKey = animatedCoverUrl?.let { artworkUrl to it },
