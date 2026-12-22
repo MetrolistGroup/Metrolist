@@ -265,29 +265,22 @@ jobs:
           python3 scripts/collect_android_apks.py \
             "androidApp/build/outputs/apk/$APK_SUBDIR" dist "$APP_VERSION" "$BUILD_VARIANT"
 
-      - name: Check out a second copy for the FOSS rebuild
+      # F-Droid publishes our signed APK only if its own unsigned build has the same bytes.
+      - name: Rebuild with F-Droid's buildserver and compare
         if: inputs.assemble && inputs.variant == 'foss'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          path: rebuild
-          submodules: recursive
-          persist-credentials: false
-
-      - name: Compare unsigned FOSS APKs
-        if: inputs.assemble && inputs.variant == 'foss'
-        working-directory: rebuild
         shell: bash
         env:
-          GRADLE_USER_HOME: ${{ runner.temp }}/rebuild-gradle
           APP_VERSION: ${{ steps.config.outputs.version }}
         run: |
           set -euo pipefail
-          unset GITHUB_SHA
-          ./gradlew assembleFossRelease --no-daemon --no-build-cache --no-configuration-cache --max-workers="$(nproc)" \
-            "-Dorg.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=1g -XX:ReservedCodeCacheSize=512m -XX:+UseParallelGC -Dfile.encoding=UTF-8"
-          python3 scripts/collect_android_apks.py androidApp/build/outputs/apk/foss/release dist "$APP_VERSION" foss
-          sha256sum ../dist/Metrolist-foss.apk dist/Metrolist-foss.apk
-          cmp ../dist/Metrolist-foss.apk dist/Metrolist-foss.apk
+          version_code=$(sed -nE 's/^ *versionCode = ([0-9]+)$/\1/p' androidApp/build.gradle.kts)
+          mkdir -p "$RUNNER_TEMP/fdroid"
+          # Use the floating tag because F-Droid always builds with the current image.
+          docker run --rm -v "$PWD/scripts:/scripts:ro" -v "$RUNNER_TEMP/fdroid:/out" \
+            registry.gitlab.com/fdroid/fdroidserver:buildserver-trixie \
+            bash /scripts/fdroid_rebuild.sh "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$(git rev-parse HEAD)" "$APP_VERSION" "$version_code"
+          sha256sum dist/Metrolist-foss.apk "$RUNNER_TEMP/fdroid/Metrolist-foss-unsigned.apk"
+          cmp dist/Metrolist-foss.apk "$RUNNER_TEMP/fdroid/Metrolist-foss-unsigned.apk"
 
       - name: Sign the universal APK
         if: inputs.assemble && inputs.variant != 'debug'
