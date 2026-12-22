@@ -1266,8 +1266,6 @@
     <string name="account_logout_confirm">要退出登录吗？</string>
     <string name="account_logout_message">您将在此设备上退出登录您的 YouTube Music 账号。下载的内容和本地内容将仍然可用。</string>
     <string name="account_sign_in">登录</string>
-    <string name="account_keyring_required">Metrolist 需要访问您的系统密钥环才能恢复您的账号。请解锁密钥环。Metrolist 将自动重试。</string>
-    <string name="account_linux_keyring_required">Metrolist 需要系统密钥环才能恢复您的账号。请安装 libsecret-tools 或提供 secret-tool 的发行版软件包，并确保您的密钥环正在运行且已解锁。Metrolist 将自动重试。</string>
     <string name="account_logout_webview_failed">已退出登录，但无法移除 WebView 登录配置文件。</string>
     <string name="account_webview_remove_failed">无法移除 WebView 登录配置文件。</string>
     <string name="account_retry_cleanup">重试清理</string>
