@@ -610,7 +610,7 @@ open class DesktopLyricsState internal constructor(
         previousRetimeJob?.cancel()
         lyricsRequestCacheOnly = false
         manualAiTranslationEnabled = enabled
-        translationProgress = LyricsTranslationProgress(isStarting = enabled)
+        translationProgress = LyricsTranslationProgress(isTranslating = enabled)
         lyricsFetchJob =
             scope.launch {
                 previousFetchJob?.join()

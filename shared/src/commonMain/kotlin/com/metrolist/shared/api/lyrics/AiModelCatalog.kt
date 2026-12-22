@@ -116,8 +116,10 @@ class AiModelCatalog(
         val candidates = models.filter { it.id in ids }
         val savedAllowedForFreeOnly =
             candidates.firstOrNull { it.id == savedModel }?.let { preset.allowsFreeModel(it) } == true
-        if (savedModel in ids && (!freeOnly || savedAllowedForFreeOnly)) return savedModel
-        return defaultModel(preset, candidates, freeOnly = freeOnly || savedModel.endsWith(":free")) ?: savedModel
+        // A model picked because it is free must not turn into a paid one when its offer ends.
+        val staysFree = freeOnly || preset.curatedModel(savedModel)?.let { preset.allowsFreeModel(it.info) } == true
+        if (savedModel in ids && (!staysFree || savedAllowedForFreeOnly)) return savedModel
+        return defaultModel(preset, candidates, freeOnly = staysFree || savedModel.endsWith(":free")) ?: savedModel
     }
 
     /** Median output speed over the last 30 minutes for the fastest OpenRouter endpoint; null when unknown. */

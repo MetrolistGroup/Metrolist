@@ -1115,6 +1115,7 @@ class LyricsRepository(
                                                             (refreshAiTranslation && !hasUserBackgroundTranslation(it)) ||
                                                                 enriched[it].backgroundTranslatedText.isNullOrBlank()
                                                         }.toSet(),
+                                                isTranslating = true,
                                             ),
                                         )
                                     },

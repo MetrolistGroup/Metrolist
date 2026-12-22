@@ -5,12 +5,10 @@ import com.metrolist.shared.api.lyrics.LyricsTranslationFailure
 data class LyricsTranslationProgress(
     val lines: Set<Int> = emptySet(),
     val backgroundLines: Set<Int> = emptySet(),
-    /** The user asked for a translation and the request has not picked its lines yet. */
-    val isStarting: Boolean = false,
+    /** A request is running. It has no [lines] until it picked them, or when each one already shows a translation. */
+    val isTranslating: Boolean = false,
     val outcome: LyricsTranslationOutcome? = null,
 ) {
-    val isTranslating: Boolean get() = isStarting || lines.isNotEmpty() || backgroundLines.isNotEmpty()
-
     fun finished() = LyricsTranslationProgress(outcome = outcome)
 }
 

@@ -1632,7 +1632,7 @@ class PlayerViewModel(
         _uiState.value =
             state.copy(
                 manualAiTranslationEnabled = enabled,
-                lyricsTranslationProgress = LyricsTranslationProgress(isStarting = enabled),
+                lyricsTranslationProgress = LyricsTranslationProgress(isTranslating = enabled),
             )
         lyricsFetchJob =
             viewModelScope.launch {
