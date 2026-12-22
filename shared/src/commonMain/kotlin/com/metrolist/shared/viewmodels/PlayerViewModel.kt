@@ -1613,6 +1613,9 @@ class PlayerViewModel(
             setManualLyricsTranslation(state.manualAiTranslationEnabled)
         } else if (change.stopsTranslation(state.lyricsTranslationProgress)) {
             setManualLyricsTranslation(false)
+        } else if (!change.active) {
+            // Otherwise switching to the video would translate its lyrics while translation is off.
+            _uiState.value = state.copy(manualAiTranslationEnabled = false)
         }
     }
 
