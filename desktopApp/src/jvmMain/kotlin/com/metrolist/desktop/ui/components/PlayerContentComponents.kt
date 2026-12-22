@@ -255,7 +255,7 @@ fun PlayerTrackHeader(
                         .fillMaxWidth()
                         .openAlbumOnClick(currentTrack)
                         .playbackMarquee(
-                            iterations = if (UiState.videoFullscreenObscuresPlayer) 0 else 1,
+                            iterations = if (UiState.videoFullscreenObscuresPlayer) 0 else Int.MAX_VALUE,
                             initialDelayMillis = 2000,
                             velocity = 30.dp,
                         ),
@@ -313,7 +313,7 @@ private fun PlayerDisplayHeader(
                     .fillMaxWidth()
                     .openAlbumOnClick(currentTrack)
                     .playbackMarquee(
-                        iterations = if (UiState.videoFullscreenObscuresPlayer) 0 else 1,
+                        iterations = if (UiState.videoFullscreenObscuresPlayer) 0 else Int.MAX_VALUE,
                         initialDelayMillis = 2000,
                         // Larger text needs more speed to scroll by in a similar time.
                         velocity = (60.dp * scale).coerceAtLeast(30.dp),
