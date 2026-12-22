@@ -27,6 +27,13 @@ internal fun Throwable.toYouTubeRequestError(): YouTubeRequestError =
         else -> YouTubeRequestError.Unknown
     }
 
+suspend fun YouTubeRequestError.requestErrorMessage(networkError: StringResource): String =
+    when (this) {
+        is YouTubeRequestError.Http -> getString(Res.string.youtube_request_failed_http, status)
+        YouTubeRequestError.Network -> getString(networkError)
+        YouTubeRequestError.Unknown -> getString(Res.string.youtube_request_failed)
+    }
+
 @Composable
 fun YouTubeRequestError.localizedYouTubeRequestError(networkError: StringResource): String =
     when (this) {

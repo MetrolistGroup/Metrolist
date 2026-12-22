@@ -61,19 +61,18 @@ import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.metrolist.android.LocalMiniPlayerBottomInset
 import com.metrolist.android.LocalStartupPresentation
 import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.ui.component.tabContentTopPadding
-import com.metrolist.android.ui.components.ErrorBox
 import com.metrolist.android.ui.components.handleItemClick
 import com.metrolist.android.ui.menu.MediaMenuBottomSheet
 import com.metrolist.android.ui.utils.playSong
 import com.metrolist.android.viewmodels.HomeViewModel
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
-import com.metrolist.shared.generated.resources.error_occurred
 import com.metrolist.shared.generated.resources.home_load_failed
 import com.metrolist.shared.generated.resources.home_offline_empty
 import com.metrolist.shared.generated.resources.no_playable_items
@@ -102,6 +101,7 @@ import com.metrolist.shared.ui.localizedYouTubeRequestError
 import com.metrolist.shared.ui.menu.MediaMenuModel
 import com.metrolist.shared.ui.menu.MediaMenuSheetContent
 import com.metrolist.shared.ui.navigation.LocalRootContentActive
+import com.metrolist.shared.ui.requestErrorMessage
 import com.metrolist.shared.ui.screens.HomeContent
 import com.metrolist.shared.ui.screens.HomeShelf
 import com.metrolist.shared.ui.screens.homeContentText
@@ -113,6 +113,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
@@ -191,6 +192,24 @@ fun HomeScreen(
     var selectedMenuItem by remember { mutableStateOf<YTItem?>(null) }
     var showSpeedDialSurpriseMenu by remember { mutableStateOf(false) }
     var isRefreshing by remember { mutableStateOf(false) }
+
+    LifecycleStartEffect(viewModel) {
+        viewModel.shared.retryFailedLoad()
+        onStopOrDispose { }
+    }
+
+    fun refreshHome() {
+        isRefreshing = true
+        viewModel.shared.refresh {
+            isRefreshing = false
+            viewModel.shared.errorOverContent?.let { error ->
+                scope.launch {
+                    Toast.makeText(context, error.requestErrorMessage(Res.string.home_load_failed), Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
     val showTopRefreshIndicator = isRefreshing || uiState.isRefreshing
     val isTv = LocalIsTv.current
     val showFloatingActions = remember { mutableStateOf(true) }
@@ -341,10 +360,7 @@ fun HomeScreen(
                 if (isTv) {
                     item(key = "tv_refresh") {
                         Button(
-                            onClick = {
-                                isRefreshing = true
-                                viewModel.shared.refresh { isRefreshing = false }
-                            },
+                            onClick = ::refreshHome,
                             enabled = rootActive && !showTopRefreshIndicator,
                             modifier =
                                 Modifier
@@ -370,13 +386,12 @@ fun HomeScreen(
                         }
                     }
 
-                    !isOffline && uiState.error != null -> {
+                    !isOffline && uiState.showLoadError -> {
                         item {
                             Column(
                                 modifier = Modifier.padding(16.dp),
                             ) {
-                                Text(stringResource(Res.string.error_occurred))
-                                ErrorBox(
+                                Text(
                                     uiState.error?.localizedYouTubeRequestError(Res.string.home_load_failed)
                                         ?: stringResource(Res.string.home_load_failed),
                                 )
@@ -416,10 +431,7 @@ fun HomeScreen(
             val pullToRefreshState = rememberPullToRefreshState()
             PullToRefreshBox(
                 isRefreshing = isRefreshing,
-                onRefresh = {
-                    isRefreshing = true
-                    viewModel.shared.refresh { isRefreshing = false }
-                },
+                onRefresh = ::refreshHome,
                 state = pullToRefreshState,
                 indicator = {
                     RefreshIndicator(
