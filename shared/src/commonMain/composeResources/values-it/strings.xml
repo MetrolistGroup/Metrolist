@@ -1779,8 +1779,6 @@
     <string name="account_logout_confirm">Vuoi disconnetterti?</string>
     <string name="account_logout_message">Verrai disconnesso dal tuo account YouTube Music su questo dispositivo. I contenuti locali e scaricati rimarranno disponibili.</string>
     <string name="account_sign_in">Accedi</string>
-    <string name="account_keyring_required">Metrolist necessita dell'accesso al portachiavi di sistema per ripristinare l'account. Sblocca il portachiavi. Metrolist tenterà automaticamente di ripristinare l'account.</string>
-    <string name="account_linux_keyring_required">Metrolist necessita di un portachiavi di sistema per ripristinare il tuo account. Installa libsecret-tools o il pacchetto della tua distribuzione che fornisce secret-tool e assicurati che il tuo portachiavi sia attivo e sbloccato. Metrolist tenterà di nuovo automaticamente.</string>
     <string name="account_logout_webview_failed">Disconnessione effettuata, ma impossibile rimuovere il profilo di accesso WebView.</string>
     <string name="account_webview_remove_failed">Impossibile rimuovere il profilo d'accesso WebView.</string>
     <string name="account_retry_cleanup">Riprova pulizia</string>
