@@ -1136,7 +1136,6 @@
     <string name="playback_error">Afspeel fout</string>
     <string name="spotify_login_title">Aanmelden - Spotify</string>
     <string name="spotify_login_unavailable">Aanmelden met Spotify is niet beschikbaar</string>
-    <string name="spotify_webview_not_writable">Aanmelden met Spotify kan niet starten omdat het WebView-profiel niet beschrijfbaar is.</string>
     <string name="spotify_session_read_failed">Kon de Spotify sessie niet lezen.</string>
     <string name="spotify_session_sign_in">Meld je aan bij Spotify om verder te gaan</string>
     <string name="spotify_login_sign_in">Aanmelden bij Spotify</string>
