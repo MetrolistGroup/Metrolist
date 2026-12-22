@@ -7,6 +7,9 @@ import kotlinx.atomicfu.locks.synchronized
 
 private const val TAG = "IosSecureSettings"
 
+// Holds only the names of erased secrets, never their values.
+private const val ERASED_SECRETS_KEY = "iosErasedSecrets"
+
 /**
  * Serves secrets from memory, because the Keychain rejects every operation while its items are locked.
  * Until the first successful load [secretRecoveryPending] is true and secrets read as absent.
@@ -22,6 +25,21 @@ internal class IosSecureSettings(
     // Changes the Keychain has not accepted yet. Null marks a removal.
     private val unsaved = linkedMapOf<String, String?>()
     private var loaded = false
+
+    // Survives a restart, so a sign-out the Keychain rejected cannot restore the old session on the next launch.
+    private var erasedKeys: Set<String>
+        get() =
+            delegate
+                .getString(ERASED_SECRETS_KEY, "")
+                .split(',')
+                .filterTo(mutableSetOf()) { it.isNotEmpty() }
+        set(value) {
+            if (value.isEmpty()) {
+                delegate.remove(ERASED_SECRETS_KEY)
+            } else {
+                delegate.putString(ERASED_SECRETS_KEY, value.joinToString(","))
+            }
+        }
 
     init {
         recover()
@@ -46,11 +64,12 @@ internal class IosSecureSettings(
 
     override fun clear() {
         synchronized(lock) {
+            delegate.clear()
             secrets.clear()
             secureSettingsKeys.forEach { unsaved[it] = null }
+            erasedKeys = secureSettingsKeys
             save()
         }
-        delegate.clear()
     }
 
     override fun remove(key: String) {
@@ -58,6 +77,7 @@ internal class IosSecureSettings(
             synchronized(lock) {
                 secrets.remove(key)
                 unsaved[key] = null
+                erasedKeys += key
                 save()
             }
         }
@@ -79,6 +99,8 @@ internal class IosSecureSettings(
             if (secrets[key] == value && key !in unsaved) return
             secrets[key] = value
             unsaved[key] = value
+            // Signing out stores blank values.
+            if (value.isBlank()) erasedKeys += key
             save()
         }
     }
@@ -99,6 +121,7 @@ internal class IosSecureSettings(
                 Logger.w(TAG, "Could not load secrets", error)
                 return false
             }
+        erasedKeys.forEach { key -> if (key !in unsaved) unsaved[key] = null }
         // Changes made while the Keychain was locked are newer than its contents.
         stored.forEach { (key, value) -> if (key !in unsaved) secrets[key] = value }
         loaded = true
@@ -133,6 +156,7 @@ internal class IosSecureSettings(
                 return@forEach
             }
             unsaved.remove(key)
+            erasedKeys.let { erased -> if (key in erased) erasedKeys = erased - key }
             // The plaintext copy is the only durable one until the Keychain accepts the value.
             delegate.remove(key)
         }
