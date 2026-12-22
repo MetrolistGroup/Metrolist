@@ -1606,6 +1606,8 @@ class Settings(
                     "pendingUpdateReleaseJson",
                     "installedNightlyDigest",
                     "lastUpdateCheckTime",
+                    UpdateInstallMethodKey,
+                    AutoInstallUpdatesKey,
                     DevtoolsUnlockedKey,
                     MetroEasterEggUnlockedKey,
                     DevtoolsPlaybackClientKey,
