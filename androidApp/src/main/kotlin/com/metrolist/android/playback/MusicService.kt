@@ -6,6 +6,8 @@ import android.content.ComponentName
 import android.content.Intent
 import android.content.res.Configuration
 import android.database.ContentObserver
+import android.graphics.BitmapFactory
+import android.graphics.ColorSpace
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
@@ -1600,6 +1602,12 @@ class MusicService :
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
 
+        val artworkOptions =
+            BitmapFactory.Options().apply {
+                // System UI crashes on bitmaps whose embedded ICC profile has no Android ColorSpace.
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) inPreferredColorSpace = ColorSpace.get(ColorSpace.Named.SRGB)
+            }
+
         mediaSession =
             MediaLibrarySession
                 .Builder(this, media3Player!!, AutomotiveSessionCallback())
@@ -1611,6 +1619,7 @@ class MusicService :
                         SizeLimitedBitmapLoader(
                             DataSourceBitmapLoader
                                 .Builder(this)
+                                .setBitmapFactoryOptions(artworkOptions)
                                 .setMaximumOutputDimension(bitmapLimit * 2 - 1)
                                 .build(),
                             bitmapLimit,

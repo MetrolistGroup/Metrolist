@@ -28,6 +28,8 @@ Notification requests decode at 512 px but fetch the canonical source when they 
 
 Android session artwork also respects a ROM's positive `android:integer/config_maxBitmapSizePx`, capped by Media3's normal bitmap limit. Media3 scales decoded artwork before caching or publishing metadata, avoiding ROM scalers that recycle a bitmap shared by multiple metadata fields. ROMs without that integer retain Media3's normal limit.
 
+Android has no `ColorSpace` for some embedded ICC profiles, and System UI crashes when it scales a bitmap decoded from such a cover. System UI reads the artwork URI before the session bitmap, so both paths are covered: `MediaArtworkProvider` re-encodes those covers as sRGB PNG files, and the session bitmap loader decodes every cover to sRGB. Android 7 has no `ColorSpace` and is unaffected.
+
 Dimension-based recovery requires positive image dimensions. Prefetch requests keep cached bytes without attempting that recovery. Cache lookups preserve explicit precision and bitmap limits, including iOS now-playing artwork at 600 px.
 
 Android, desktop and iOS use the same artwork sizing and cache recovery interceptor. Only one refresh runs per destination key. Waiting requests check the repaired cache before fetching again.
