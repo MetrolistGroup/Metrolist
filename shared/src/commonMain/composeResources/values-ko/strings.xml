@@ -663,7 +663,7 @@
     <string name="automatic_backup_restore_empty">사용할 수 있는 자동 백업이 없습니다.</string>
     <string name="automatic_backup_restore_desc">복원할 자동 백업을 선택하세요.</string>
     <string name="foreign_import_title">다른 앱에서 가져오기</string>
-    <string name="foreign_import_desc">InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic 또는 Prism 백업에서 좋아요, 재생목록, 재생 기록을 가져옵니다. 현재 보관함은 그대로 유지됩니다.</string>
+    <string name="foreign_import_desc">ArchiveTune, VIVI Music, InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic, Prism 및 호환 앱의 좋아요, 재생목록, 재생 기록을 현재 보관함에 합칩니다. BitChord 및 호환 Replay JSON 백업에서는 재생 기록을 가져옵니다.</string>
     <string name="legacy_recovery_export_title">예전 보관함 내보내기</string>
     <string name="legacy_recovery_export_desc">버전 13에서 이전하지 못한 보관함을 백업 파일로 저장합니다. 이 파일을 복원하면 이전을 다시 시도할 수 있습니다.</string>
     <string name="legacy_recovery_export_success">예전 보관함을 내보냈습니다</string>
@@ -760,8 +760,8 @@
     <string name="minimum_song_duration_desc">%1$d초보다 짧은 노래 숨기기</string>
     <string name="skip_soundproof_artists">SoundProof로 AI 음악 건너뛰기</string>
     <string name="skip_soundproof_artists_desc">매일 GitHub에서 SoundProof 목록을 받습니다. Metrolist는 이 기기에서 아티스트 이름을 대조하므로 이름이 같은 다른 아티스트도 건너뛸 수 있습니다. 데이터: NuclearBlox(ODbL 1.0), xoundbyte의 Soul0verAI(CC BY 4.0).</string>
-    <string name="block_ai_slop_artists">알려진 AI 생성 아티스트 차단</string>
-    <string name="block_ai_slop_artists_desc">Override92/AiSList에 있는 채널을 숨깁니다. CC BY-NC 4.0 목록은 매일 업데이트되며 오프라인에서도 사용할 수 있습니다.</string>
+    <string name="block_ai_slop_artists">AI 생성 음악 숨기기</string>
+    <string name="block_ai_slop_artists_desc">화면에 보이는 노래를 YouTube Music으로 확인합니다. AI 생성으로 표시된 노래는 홈, 라디오, 추천에서 숨겨지고 재생목록, 보관함, 검색에서는 AI 배지가 붙습니다. Override92/AiSList에 있는 아티스트도 숨깁니다. CC BY-NC 4.0 목록은 매일 업데이트되며 오프라인에서도 작동합니다.</string>
     <!-- Settings: Listen Together -->
     <string name="listen_together_entry_subtitle">친구와 실시간으로 음악을 들어 보세요.</string>
     <string name="listen_together_description">친구와 실시간으로 음악을 들어 보세요. 방을 만들어 호스트가 되거나 코드로 기존 방에 참가하세요</string>
@@ -797,7 +797,7 @@
     <string name="player_type_vintage">빈티지</string>
     <string name="player_type_expressive">익스프레시브</string>
     <string name="player_type_classic">클래식</string>
-    <string name="player_thumbnail_style">썸네일</string>
+    <string name="player_thumbnail_style">섬네일</string>
     <string name="player_background_style">배경</string>
     <string name="themed">테마 색상</string>
     <string name="slider_style">슬라이더 스타일</string>
@@ -1131,9 +1131,9 @@
     <string name="lyrics_romanization_larger_text">더 크게 표시: 로마자 표기 또는 가사</string>
     <string name="lyrics_romanization_larger_text_description">둘 다 표시할 때 가사와 로마자 표기 중 무엇을 더 크게 표시할지 선택합니다.</string>
     <string name="lyrics_romanization_show_original">원문 표시</string>
-    <string name="lyrics_romanization_show_original_description">원문을 아래에 표시</string>
+    <string name="lyrics_romanization_show_original_description">로마자 발음 표기 아래에 원문 가사 표시</string>
     <string name="lyrics_romanization_show_romanization">로마자 표기 표시</string>
-    <string name="lyrics_romanization_show_romanization_description">가사 아래에 로마자 표기 표시</string>
+    <string name="lyrics_romanization_show_romanization_description">원문 가사 아래에 로마자 발음 표기 표시</string>
     <string name="manual">수동</string>
     <string name="metadata_refreshed">메타데이터 새로고침됨</string>
     <string name="microphone_unavailable">마이크를 사용할 수 없음</string>
@@ -1449,7 +1449,7 @@
     <string name="pause_music_when_media_is_muted">미디어 음소거 시 일시중지</string>
     <string name="pause_music_when_media_is_muted_desc">기기의 미디어 음량이 음소거되면 재생을 일시중지합니다. 음량이 돌아오면 재생을 다시 시작합니다.</string>
     <string name="resume_on_bluetooth_connect">블루투스 연결 시 재생 재개</string>
-    <string name="resume_on_bluetooth_connect_desc">재생 서비스가 실행 중일 때 블루투스 오디오 기기가 연결되면 일시중지된 재생을 다시 시작합니다.</string>
+    <string name="resume_on_bluetooth_connect_desc">플레이어가 실행 중일 때 블루투스 오디오 기기가 연결되면 일시중지된 재생을 다시 시작합니다.</string>
     <string name="replace_system_previous_with_like">이전 버튼을 좋아요로 바꾸기</string>
     <string name="replace_system_previous_with_like_desc">Android 미디어 컨트롤의 기본 버튼 자리에 좋아요를 넣습니다. 이전 버튼은 추가 작업으로 옮겨지며 일부 기기에서는 보이지 않을 수 있습니다.</string>
     <string name="keep_screen_on">화면 켜짐 유지</string>
@@ -1481,8 +1481,8 @@
     <string name="cast_unsupported_stream">이 노래에는 전송과 호환되는 스트림이 없습니다.</string>
     <string name="cast_connection_failed">전송 기기에 연결하지 못했습니다.</string>
     <string name="cast_playback_failed">전송 기기에서 해당 재생 동작을 완료하지 못했습니다.</string>
-    <string name="cast_stream_port_unavailable">전송에 필요한 TCP 포트 57643을 열지 못했습니다. 이 네트워크를 사용할 수 있는지, 다른 앱이 이 포트를 쓰고 있지 않은지 확인하세요.</string>
-    <string name="cast_stream_unreachable">스피커가 오디오 스트림을 요청하지 않았습니다. 방화벽이 스피커에서 들어오는 TCP 포트 57643 연결을 허용하는지, 두 기기가 같은 네트워크에 있는지 확인하세요.</string>
+    <string name="cast_stream_port_unavailable">전송에 필요한 로컬 스트리밍 포트를 열지 못했습니다. 이 네트워크를 사용할 수 있는지 확인하세요.</string>
+    <string name="cast_stream_unreachable">스피커가 오디오 스트림을 요청하지 않았습니다. 방화벽이 스피커에서 들어오는 스트리밍 연결을 허용하는지, 두 기기가 같은 네트워크에 있는지 확인하세요.</string>
     <string name="lyrics_romanize_as_main">로마자 가사를 기본 가사로 표시</string>
     <string name="lyrics_romanization_syllable_title">단어 아래에 음절별 로마자 표기</string>
     <string name="lyrics_romanization_syllable_description">단어 단위로 동기화된 가사에서 각 단어 아래에 로마자 표기 표시(Apple Music 스타일)</string>
@@ -1911,7 +1911,7 @@
     <string name="switch_to_video">동영상으로 전환</string>
     <string name="prefer_word_synced_lyrics">단어 단위 동기화 가사 우선</string>
     <string name="prefer_word_synced_lyrics_description">줄 단위 동기화 가사나 일반 가사를 쓰기 전에 사용 설정된 소스에서 단어별 타이밍을 먼저 찾습니다</string>
-    <string name="thumbnail">썸네일</string>
+    <string name="thumbnail">섬네일</string>
     <string name="miniplayer">미니 플레이어</string>
     <string name="pin_miniplayer_on_hyprland">모든 작업 공간에서 미니 플레이어 표시</string>
     <string name="pin_miniplayer_on_hyprland_description">다음에 미니 플레이어를 열 때부터 Hyprland에서 플로팅 창 고정</string>
