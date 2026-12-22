@@ -386,7 +386,7 @@ private fun Modifier.openAlbumOnClick(currentTrack: SongItem?): Modifier =
         }
     }
 
-/** Icon size of the player's buttons as a share of their height, the same as in [DesktopPlayerConnectedButtonGroup]. */
+/** Icon size of the like, share and menu buttons as a share of their height, the same as in [DesktopPlayerConnectedButtonGroup]. */
 private const val BUTTON_ICON_RATIO = 0.6f
 
 /** Grows with the player, but only until the nine buttons of the bottom row still fit [controlsWidth]. */
@@ -667,7 +667,15 @@ fun PlayerCoreContent(
 
                 Spacer(Modifier.height(if (sideBySide) 28.dp * sideScale else 8.dp * scale))
 
-                PlayerProgressSection()
+                val timeStyle = MaterialTheme.typography.bodyMedium
+                PlayerProgressSection(
+                    if (sideBySide) {
+                        val fontSize = (18f * sideScale).coerceIn(timeStyle.fontSize.value, 24f)
+                        timeStyle.copy(fontSize = fontSize.sp, lineHeight = 1.4.em)
+                    } else {
+                        timeStyle
+                    },
+                )
 
                 if (!isListenTogetherGuest) {
                     Spacer(Modifier.height(if (sideBySide) 24.dp * sideScale else 14.dp * scale))
@@ -678,10 +686,10 @@ fun PlayerCoreContent(
                     val labelStyle = MaterialTheme.typography.titleLarge
                     PlayerTransportControls(
                         buttonHeight = transportHeight,
-                        iconSize = transportHeight * BUTTON_ICON_RATIO,
+                        iconSize = transportHeight * 0.5f,
                         labelStyle =
                             labelStyle.copy(
-                                fontSize = maxOf(transportHeight.value * 0.4f, labelStyle.fontSize.value).sp,
+                                fontSize = maxOf(transportHeight.value * 0.34f, labelStyle.fontSize.value).sp,
                                 lineHeight = 1.2.em,
                             ),
                         modifier = if (fillWidth) Modifier.fillMaxWidth() else Modifier.width(298.dp * scale.coerceAtLeast(0.8f)),
@@ -749,7 +757,7 @@ fun PlayerCoreContent(
 }
 
 @Composable
-fun PlayerProgressSection() {
+fun PlayerProgressSection(timeStyle: TextStyle = MaterialTheme.typography.bodyMedium) {
     val bufferedPosition = PlayerState.playbackBufferedPosition.collectAsSecondsState()
     val duration by PlayerState.playbackDuration.collectAsState()
     val isPlaying = PlayerState.isPlaying
@@ -827,7 +835,7 @@ fun PlayerProgressSection() {
                 LiveBadge()
                 PlayerProgressTime(
                     positionProvider = { position.value },
-                    style = MaterialTheme.typography.bodySmall,
+                    style = timeStyle,
                     color = textSecondaryColor,
                 )
             }
@@ -893,10 +901,10 @@ fun PlayerProgressSection() {
             ) {
                 PlayerProgressTime(
                     positionProvider = displayPosition,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = timeStyle,
                     color = textSecondaryColor,
                 )
-                Text(formatDuration(duration), style = MaterialTheme.typography.bodySmall, color = textSecondaryColor)
+                Text(formatDuration(duration), style = timeStyle, color = textSecondaryColor)
             }
         }
     }
