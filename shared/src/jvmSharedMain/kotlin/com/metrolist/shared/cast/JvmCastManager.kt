@@ -989,4 +989,5 @@ internal fun parseSsdpLocation(response: String): String? {
             if (separator <= 0 || !line.substring(0, separator).trim().equals("location", true)) return@mapNotNull null
             line.substring(separator + 1).trim().takeIf(String::isNotEmpty)
         }.firstOrNull()
+        ?.takeIf(::isRemoteRendererLocation)
 }
