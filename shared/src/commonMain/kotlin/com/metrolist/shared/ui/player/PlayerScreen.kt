@@ -1470,7 +1470,7 @@ fun PlayerScreen(
                     initialAnchor = COLLAPSED_ANCHOR,
                 )
             val lightStatusBars =
-                if (!useLandscapeLayout && queueSheetState.progress >= 0.5f) {
+                if (!useLandscapeLayout && queueSheetState.progress >= 0.5f && !canvasMinimalUi) {
                     playerAppColorScheme.surfaceContainerLow.luminance() >= 0.5f
                 } else {
                     textBackgroundColor.luminance() < 0.5f
