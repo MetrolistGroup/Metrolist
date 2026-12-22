@@ -2326,7 +2326,6 @@
     <string name="failed_to_load_logs">Nie udało się załadować dzienników: %1$s</string>
     <string name="logs_exported_to">Wyeksportowano dzienniki do: %1$s</string>
     <string name="failed_to_export_logs">Nie udało się wyeksportować dzienników</string>
-    <string name="expand_sidebar">Rozwiń pasek boczny</string>
     <string name="imported_playlist">Zaimportowana playlista</string>
     <string name="song_type">Utwór</string>
     <!-- Playlist Imports -->
