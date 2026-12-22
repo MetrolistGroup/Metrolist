@@ -10,7 +10,9 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import com.metrolist.shared.BuildConfig
+import com.metrolist.shared.api.lyrics.AiProviderPreset
 import com.metrolist.shared.api.lyrics.AiProviderPresets
 import com.metrolist.shared.auth.hasSupportedYouTubeAuthCookie
 import com.metrolist.shared.backup.AutoBackupFrequency
@@ -691,6 +693,63 @@ class Settings(
                 ?.takeIf(String::isNotBlank) ?: lyricsAiBaseUrl
         val oauthKey = lyricsOpenRouterOAuthKey.takeIf { provider == "OpenRouter" && it.isNotBlank() }
         return (oauthKey ?: lyricsAiApiKeyFor(provider)) to baseUrl
+    }
+
+    data class LyricsAiConnection(
+        val provider: String,
+        val apiKey: String,
+        val baseUrl: String,
+    )
+
+    /** Reads the selected service in one step, so a switch on another thread cannot pair its key with another service's address. */
+    fun lyricsAiConnection(): LyricsAiConnection {
+        val snapshot = Snapshot.takeSnapshot()
+        return try {
+            snapshot.enter {
+                val provider = lyricsAiProvider
+                val (apiKey, baseUrl) = lyricsAiCredentials(provider)
+                LyricsAiConnection(provider, apiKey, baseUrl)
+            }
+        } finally {
+            snapshot.dispose()
+        }
+    }
+
+    /** The selected translation service has everything it needs to answer a request. */
+    val hasLyricsAiCredentials: Boolean
+        get() =
+            when (lyricsAiProvider) {
+                "DeepL" -> {
+                    lyricsDeepLApiKey.isNotBlank()
+                }
+
+                "DeepL (keyless)", "Google Translate" -> {
+                    true
+                }
+
+                else -> {
+                    lyricsAiCredentials(lyricsAiProvider).first.isNotBlank() ||
+                        AiProviderPresets.find(lyricsAiProvider)?.keyless == true
+                }
+            }
+
+    /** Hidden translations look like a broken switch, so turning translation on also shows them. */
+    fun turnOnLyricsTranslation() {
+        lyricsShowTranslations = true
+        lyricsAiTranslationEnabled = true
+    }
+
+    fun selectLyricsAiProvider(
+        preset: AiProviderPreset,
+        model: String = preset.defaultModel,
+    ) {
+        setLyricsAiApiKey(lyricsAiProvider, lyricsAiApiKeyFor(lyricsAiProvider))
+        Snapshot.withMutableSnapshot {
+            lyricsAiProvider = preset.id
+            if (preset.endpoint.isNotBlank()) lyricsAiBaseUrl = preset.endpoint
+        }
+        if (!preset.supportsOAuth) lyricsOpenRouterOAuthSession = ""
+        lyricsAiModel = model
     }
 
     var lyricsAiBaseUrl by preference("https://openrouter.ai/api/v1/chat/completions")

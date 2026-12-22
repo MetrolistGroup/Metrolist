@@ -13,11 +13,13 @@ import com.metrolist.desktop.state.app.UiState
 import com.metrolist.shared.api.lyrics.LyricsTranslationFailure
 import com.metrolist.shared.api.lyrics.LyricsUtils
 import com.metrolist.shared.api.lyrics.MusicVideoLyricsRetimer
+import com.metrolist.shared.api.lyrics.lyricsTranslationSettingsChanges
 import com.metrolist.shared.api.musicvideo.CounterpartPositionMap
 import com.metrolist.shared.model.AgentInfo
 import com.metrolist.shared.model.LyricsEntry
 import com.metrolist.shared.model.LyricsProvider
 import com.metrolist.shared.model.LyricsProviderResult
+import com.metrolist.shared.model.LyricsTranslationOutcome
 import com.metrolist.shared.model.LyricsTranslationProgress
 import com.metrolist.shared.model.LyricsWithProvider
 import com.metrolist.shared.model.MlxDocument
@@ -35,13 +37,19 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.core.context.GlobalContext
 import kotlin.time.Clock
 
-object LyricsState : DesktopLyricsState()
+object LyricsState : DesktopLyricsState() {
+    init {
+        followTranslationSettings()
+    }
+}
 
 open class DesktopLyricsState internal constructor(
     private val scope: CoroutineScope = AppState.scope,
@@ -487,12 +495,13 @@ open class DesktopLyricsState internal constructor(
                     if (currentTrack()?.id != song.id || requestId != lyricsRequestId) return@launch
                     val document = withContext(Dispatchers.Default) { LyricsUtils.parseMlxDocument(effectiveResult.lyrics) }
                     val parsed = document?.lines ?: withContext(Dispatchers.Default) { LyricsUtils.parseLyrics(effectiveResult.lyrics) }
+                    val usable = withContext(Dispatchers.IO) { lyricsRepository.withUsableTranslations(song.id, parsed) }
                     if (currentTrack()?.id != song.id || requestId != lyricsRequestId) return@launch
                     currentLyrics = effectiveResult.lyrics
                     currentLyricsAgents = document?.agents ?: emptyMap()
                     val mlxSongwriters = document?.song?.songwriters.orEmpty()
                     currentLyricsSongwriters = mlxSongwriters
-                    currentLyricsEntries = parsed
+                    currentLyricsEntries = usable
                     currentLyricsProvider = effectiveResult.providerName
                     mvLyricsRetimed = false
 
@@ -506,7 +515,7 @@ open class DesktopLyricsState internal constructor(
                     }
                     val enriched = enrichLyrics(song.id, parsed, requestId)
                     if (currentTrack()?.id != song.id || requestId != lyricsRequestId) return@launch
-                    if (enriched != parsed) currentLyricsEntries = enriched
+                    if (enriched != usable) currentLyricsEntries = enriched
                     retimeCurrentLyricsIfPossible()
                 } catch (error: CancellationException) {
                     throw error
@@ -573,7 +582,24 @@ open class DesktopLyricsState internal constructor(
             }
     }
 
-    fun setManualLyricsTranslation(enabled: Boolean) {
+    /** Setup and settings can turn translation on or change its language while a song is open. */
+    protected fun followTranslationSettings() {
+        lyricsTranslationSettingsChanges()
+            .onEach { change ->
+                if (change.needsTranslation(currentLyricsEntries, translationProgress)) {
+                    setManualLyricsTranslation(
+                        manualAiTranslationEnabled,
+                    )
+                } else if (change.stopsTranslation(translationProgress)) {
+                    setManualLyricsTranslation(false)
+                }
+            }.launchIn(scope)
+    }
+
+    fun setManualLyricsTranslation(
+        enabled: Boolean,
+        skipTranslationCache: Boolean = false,
+    ) {
         val songId = currentTrack()?.id ?: return
         if (currentLyricsSongId != songId || currentLyricsEntries.isEmpty()) return
         val entries = currentLyricsEntries
@@ -584,14 +610,17 @@ open class DesktopLyricsState internal constructor(
         previousRetimeJob?.cancel()
         lyricsRequestCacheOnly = false
         manualAiTranslationEnabled = enabled
-        translationProgress = LyricsTranslationProgress()
+        translationProgress = LyricsTranslationProgress(isTranslating = enabled)
         lyricsFetchJob =
             scope.launch {
                 previousFetchJob?.join()
                 previousRetimeJob?.join()
                 if (currentTrack()?.id != songId || requestId != lyricsRequestId) return@launch
                 try {
-                    val enriched = enrichLyrics(songId, entries, requestId)
+                    val usable = withContext(Dispatchers.IO) { lyricsRepository.withUsableTranslations(songId, entries) }
+                    if (currentTrack()?.id != songId || requestId != lyricsRequestId) return@launch
+                    currentLyricsEntries = usable
+                    val enriched = enrichLyrics(songId, usable, requestId, skipTranslationCache = skipTranslationCache)
                     if (currentTrack()?.id == songId && requestId == lyricsRequestId) currentLyricsEntries = enriched
                 } finally {
                     if (currentTrack()?.id == songId && requestId == lyricsRequestId) isLyricsLoading = false
@@ -604,6 +633,7 @@ open class DesktopLyricsState internal constructor(
         entries: List<LyricsEntry>,
         requestId: Long,
         allowRemoteTranslation: Boolean = true,
+        skipTranslationCache: Boolean = false,
         onDictionaryPreparation: suspend () -> Unit = {},
     ): List<LyricsEntry> {
         try {
@@ -613,10 +643,14 @@ open class DesktopLyricsState internal constructor(
                     entries,
                     forceAiTranslation = manualAiTranslationEnabled,
                     allowRemoteTranslation = allowRemoteTranslation && failedTranslationRequestId != requestId,
+                    skipTranslationCache = skipTranslationCache,
                     onDictionaryPreparation = onDictionaryPreparation,
                     onTranslationProgress = { progress ->
-                        withContext(Dispatchers.Main) {
-                            if (currentTrack()?.id == songId && requestId == lyricsRequestId) translationProgress = progress
+                        // The empty update comes before the translated lines are ready; the finally block below ends the progress instead.
+                        if (progress.isTranslating) {
+                            withContext(Dispatchers.Main) {
+                                if (currentTrack()?.id == songId && requestId == lyricsRequestId) translationProgress = progress
+                            }
                         }
                     },
                     onTranslationFailure = { failure ->
@@ -624,8 +658,15 @@ open class DesktopLyricsState internal constructor(
                             if (currentTrack()?.id == songId && requestId == lyricsRequestId) {
                                 failedTranslationRequestId = requestId
                                 manualAiTranslationEnabled = false
-                                translationProgress = LyricsTranslationProgress()
+                                translationProgress = LyricsTranslationProgress(outcome = LyricsTranslationOutcome.Failed(failure))
                                 translationFailures.trySend(failure)
+                            }
+                        }
+                    },
+                    onTranslationNotNeeded = {
+                        withContext(Dispatchers.Main) {
+                            if (currentTrack()?.id == songId && requestId == lyricsRequestId) {
+                                translationProgress = translationProgress.copy(outcome = LyricsTranslationOutcome.NothingToTranslate)
                             }
                         }
                     },
@@ -633,7 +674,7 @@ open class DesktopLyricsState internal constructor(
             }
         } finally {
             withContext(NonCancellable + Dispatchers.Main) {
-                if (currentTrack()?.id == songId && requestId == lyricsRequestId) translationProgress = LyricsTranslationProgress()
+                if (currentTrack()?.id == songId && requestId == lyricsRequestId) translationProgress = translationProgress.finished()
             }
         }
     }

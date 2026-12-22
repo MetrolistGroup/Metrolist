@@ -339,6 +339,9 @@ private data class MobileMenuSelection(
     val queuePlaylistId: String? = null,
 )
 
+/** Pages the lyrics menu opens; a new one replaces the last instead of stacking on it. */
+private val playerLyricsSettingsPages = setOf(SettingsPageId.LYRICS, SettingsPageId.LYRICS_AI_SETUP)
+
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalComposeUiApi::class)
 @Composable
 fun MobileApp(
@@ -656,11 +659,11 @@ fun MobileApp(
         containers.pendingPopup = null
         val currentLyricsSettingsEntry =
             routeStack.lastOrNull()?.takeIf { entry ->
-                (entry.route as? MobileRoute.Settings)?.initialPage == SettingsPageId.LYRICS
+                (entry.route as? MobileRoute.Settings)?.initialPage in playerLyricsSettingsPages
             }
         if (
             route is MobileRoute.Settings &&
-            route.initialPage == SettingsPageId.LYRICS &&
+            route.initialPage in playerLyricsSettingsPages &&
             currentLyricsSettingsEntry != null
         ) {
             currentLyricsSettingsEntry.route = route
@@ -2315,11 +2318,11 @@ fun MobileApp(
                                 bottomSheetState = sheetState,
                                 useTwoPanesOnLargePortrait = true,
                                 onClose = { setPlayerVisible(false) },
-                                onOpenLyricsSettings = {
+                                onOpenLyricsSettings = { page ->
                                     lyricsSettingsOpenId += 1
                                     open(
                                         MobileRoute.Settings(
-                                            initialPage = SettingsPageId.LYRICS,
+                                            initialPage = page,
                                             launchId = lyricsSettingsOpenId,
                                         ),
                                     )

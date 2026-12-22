@@ -1,6 +1,6 @@
 # AI translation models
 
-People choose the models that the app recommends for lyrics translation. The list is [scripts/ai_models.json](../scripts/ai_models.json), ordered from best to worst for each provider. The first usable model is the provider's default. The first usable OpenRouter model whose ID ends in `:free` is the default for the free setup.
+People choose the models that the app recommends for lyrics translation. The list is [scripts/ai_models.json](../scripts/ai_models.json), ordered from best to worst for each provider. The first usable model is the provider's default. The first-time setup uses Kilo's first free model, which needs no account, or OpenRouter's first `:free` model for people who sign in there.
 
 `scripts/update_ai_models.py` checks each model against the public OpenRouter, Kilo and [models.dev](https://models.dev) lists, then writes `AiCuratedModels.kt`. Do not edit that file by hand. A model is left out when any of these is true:
 
@@ -26,4 +26,4 @@ python3 scripts/test_update_ai_models.py
 
 [update-ai-models.yml](../.github/workflows/update-ai-models.yml) runs the script on the first day of each month and commits a changed `AiCuratedModels.kt` to main. It never adds a model. The job summary lists the models it left out and new OpenRouter models that pass every check, so that a person can test them.
 
-The run fails without a commit when a provider has no usable model left, or OpenRouter has no free one. Choose a replacement in the JSON file.
+The run fails without a commit when a provider has no usable model left, or OpenRouter or Kilo has no free one. Choose a replacement in the JSON file.

@@ -1965,12 +1965,12 @@ fun MetrolistApp(
                                 requestPlayPauseFocus = focusPlayPauseOnPlayerExpand,
                                 onPlayPauseFocusRequested = { focusPlayPauseOnPlayerExpand = false },
                                 onLyricsVisibleChange = { lyricsVisible = it },
-                                onOpenLyricsSettings = {
+                                onOpenLyricsSettings = { page ->
                                     playerBottomSheetState.collapseSoft()
                                     lyricsSettingsOpenId += 1
                                     navigator.navigate(
                                         Screen.SettingsPage(
-                                            page = SettingsPageId.LYRICS,
+                                            page = page,
                                             launchId = lyricsSettingsOpenId,
                                         ),
                                     )
