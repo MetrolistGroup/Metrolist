@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import com.metrolist.shared.discord.DiscordActivity
 import com.metrolist.shared.discord.DiscordDefaults
 import com.metrolist.shared.discord.DiscordPresence
+import com.metrolist.shared.discord.DiscordTemplateIds
 import com.metrolist.shared.discord.DiscordTemplateRenderer
 import com.metrolist.shared.discord.resolveDiscordButtonLabel
 import com.metrolist.shared.generated.resources.Res
@@ -160,6 +161,7 @@ internal fun DiscordTemplateContext(
     unknownAlbum: String,
 ): DiscordTemplateContext {
     val song = playback?.song
+    val ids = DiscordTemplateIds(song)
     return DiscordTemplateContext(
         title = song?.title.orEmpty(),
         artist =
@@ -169,14 +171,9 @@ internal fun DiscordTemplateContext(
                 ?.takeIf { it.isNotBlank() }
                 ?: unknownArtist,
         album = song?.album?.name,
-        songId = song?.id.orEmpty(),
-        artistId =
-            song
-                ?.artists
-                ?.firstOrNull()
-                ?.id
-                .orEmpty(),
-        albumId = song?.album?.id.orEmpty(),
+        songId = ids.songId,
+        artistId = ids.artistId,
+        albumId = ids.albumId,
         unknownArtist = unknownArtist,
         unknownAlbum = unknownAlbum,
     )
