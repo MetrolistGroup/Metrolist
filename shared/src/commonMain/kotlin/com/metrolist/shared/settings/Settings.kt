@@ -10,6 +10,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import com.metrolist.shared.BuildConfig
 import com.metrolist.shared.api.lyrics.AiProviderPreset
 import com.metrolist.shared.api.lyrics.AiProviderPresets
@@ -694,6 +695,26 @@ class Settings(
         return (oauthKey ?: lyricsAiApiKeyFor(provider)) to baseUrl
     }
 
+    data class LyricsAiConnection(
+        val provider: String,
+        val apiKey: String,
+        val baseUrl: String,
+    )
+
+    /** Reads the selected service in one step, so a switch on another thread cannot pair its key with another service's address. */
+    fun lyricsAiConnection(): LyricsAiConnection {
+        val snapshot = Snapshot.takeSnapshot()
+        return try {
+            snapshot.enter {
+                val provider = lyricsAiProvider
+                val (apiKey, baseUrl) = lyricsAiCredentials(provider)
+                LyricsAiConnection(provider, apiKey, baseUrl)
+            }
+        } finally {
+            snapshot.dispose()
+        }
+    }
+
     /** The selected translation service has everything it needs to answer a request. */
     val hasLyricsAiCredentials: Boolean
         get() =
@@ -723,9 +744,11 @@ class Settings(
         model: String = preset.defaultModel,
     ) {
         setLyricsAiApiKey(lyricsAiProvider, lyricsAiApiKeyFor(lyricsAiProvider))
-        lyricsAiProvider = preset.id
+        Snapshot.withMutableSnapshot {
+            lyricsAiProvider = preset.id
+            if (preset.endpoint.isNotBlank()) lyricsAiBaseUrl = preset.endpoint
+        }
         if (!preset.supportsOAuth) lyricsOpenRouterOAuthSession = ""
-        if (preset.endpoint.isNotBlank()) lyricsAiBaseUrl = preset.endpoint
         lyricsAiModel = model
     }
 

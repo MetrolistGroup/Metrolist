@@ -1330,14 +1330,12 @@ class LyricsRepository(
     private suspend fun validateSavedAiModels() {
         val catalog = aiModelCatalog ?: return
         val settings = Settings.shared
-        val provider = settings.lyricsAiProvider
+        val connection = settings.lyricsAiConnection()
+        val (provider, apiKey, baseUrl) = connection
         val preset = AiProviderPresets.find(provider) ?: return
-        val (apiKey, baseUrl) = settings.lyricsAiCredentials(provider)
         val model = settings.lyricsAiModel
         val validated = catalog.validatedModel(preset, apiKey, baseUrl, model, freeOnly = preset.keyless && apiKey.isBlank())
-        if (settings.lyricsAiProvider == provider && settings.lyricsAiCredentials(provider) == (apiKey to baseUrl)) {
-            if (settings.lyricsAiModel == model) settings.lyricsAiModel = validated
-        }
+        if (settings.lyricsAiConnection() == connection && settings.lyricsAiModel == model) settings.lyricsAiModel = validated
     }
 
     private suspend fun loadCachedTranslation(
@@ -1422,8 +1420,7 @@ class LyricsRepository(
         onTranslationFailure: suspend (LyricsTranslationFailure) -> Unit,
         onTranslationNotNeeded: suspend () -> Unit,
     ): LyricsAiResult? {
-        val provider = Settings.shared.lyricsAiProvider
-        val (apiKey, baseUrl) = Settings.shared.lyricsAiCredentials(provider)
+        val (provider, apiKey, baseUrl) = Settings.shared.lyricsAiConnection()
 
         suspend fun failed(
             stage: String,
