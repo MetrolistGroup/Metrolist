@@ -2323,7 +2323,6 @@
     <string name="failed_to_load_logs">Не удалось загрузить логи: %1$s</string>
     <string name="logs_exported_to">Логи экспортированы в: %1$s</string>
     <string name="failed_to_export_logs">Не удалось экспортировать логи</string>
-    <string name="expand_sidebar">Развернуть боковую панель</string>
     <string name="imported_playlist">Импортированный плейлист</string>
     <string name="song_type">Песня</string>
     <!-- Playlist Imports -->
