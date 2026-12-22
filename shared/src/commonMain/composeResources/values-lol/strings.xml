@@ -1748,7 +1748,6 @@
     <string name="playback_error">Playback error</string>
     <string name="spotify_login_title">Sign in to Spotify</string>
     <string name="spotify_login_unavailable">Spotify sign-in aint available</string>
-    <string name="spotify_webview_not_writable">Spotify sign-in cant start cuz its WebView profile aint writable.</string>
     <string name="webview_runtime_unavailable">Teh embedded browser couldnt start. Instawl or repair Microsoft Edge WebView2 Runtime, den restart Metrolist.</string>
     <string name="spotify_session_read_failed">Cant read teh Spotify session.</string>
     <string name="spotify_session_sign_in">Sign in to Spotify to keep goin</string>
