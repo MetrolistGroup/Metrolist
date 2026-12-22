@@ -2,6 +2,7 @@ package com.metrolist.desktop.storage
 
 import com.metrolist.desktop.utils.AppLogger
 import com.metrolist.shared.utils.PortableMode
+import com.metrolist.shared.utils.replaceText
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.DecodeSequenceMode
@@ -11,11 +12,9 @@ import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.decodeToSequence
 import java.io.File
 import java.io.IOException
-import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.Path
-import java.nio.file.StandardCopyOption
 
 internal class DownloadMetadataStore(
     private val file: File,
@@ -91,17 +90,5 @@ internal class DownloadMetadataStore(
         return next
     }
 
-    private fun save(next: List<DownloadedFile>) {
-        val temp = Files.createTempFile(file.parentFile.toPath(), "downloads-", ".tmp")
-        try {
-            Files.writeString(temp, json.encodeToString(next))
-            try {
-                Files.move(temp, file.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
-            } catch (_: AtomicMoveNotSupportedException) {
-                Files.move(temp, file.toPath(), StandardCopyOption.REPLACE_EXISTING)
-            }
-        } finally {
-            Files.deleteIfExists(temp)
-        }
-    }
+    private fun save(next: List<DownloadedFile>) = file.replaceText(json.encodeToString(next))
 }

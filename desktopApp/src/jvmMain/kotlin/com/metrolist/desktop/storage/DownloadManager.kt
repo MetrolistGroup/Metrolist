@@ -6,7 +6,6 @@
 package com.metrolist.desktop.storage
 
 import com.metrolist.desktop.utils.AppLogger
-import com.metrolist.innertubex.extraction.AudioQuality
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.upsertHistorySong
 import com.metrolist.shared.db.withDatabaseTransaction
@@ -21,6 +20,7 @@ import com.metrolist.shared.network.HttpFailureLog
 import com.metrolist.shared.network.sharedHttpEngine
 import com.metrolist.shared.network.sharedHttpTransportHandlesFailures
 import com.metrolist.shared.playback.downloadSabrAudio
+import com.metrolist.shared.playback.playbackAudioQuality
 import com.metrolist.shared.repository.LyricsRepository
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
@@ -29,7 +29,9 @@ import com.metrolist.shared.storage.DownloadedPlaylists
 import com.metrolist.shared.storage.PlaylistDownloadBatch
 import com.metrolist.shared.storage.PlaylistSubscription
 import com.metrolist.shared.utils.PortableMode
+import com.metrolist.shared.utils.WHITESPACE_REGEX
 import com.metrolist.shared.utils.XdgUtils
+import com.metrolist.shared.utils.moveReplacing
 import com.metrolist.shared.youtube.extraction.models.toContentHints
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import io.ktor.client.HttpClient
@@ -68,13 +70,14 @@ import org.koin.mp.KoinPlatform
 import java.io.File
 import java.io.IOException
 import java.io.RandomAccessFile
-import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.FileAlreadyExistsException
 import java.nio.file.Files
-import java.nio.file.StandardCopyOption
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.time.Duration.Companion.milliseconds
+
+private val CONTENT_RANGE = Regex("^(?i:bytes) (\\d+)-(\\d+)/(\\d+)$")
+private val UNSAFE_FILE_NAME_CHARACTER = Regex("""[\u0000-\u001F\u007F<>:"/\\|?*]""")
 
 enum class DownloadState { NOT_DOWNLOADED, QUEUED, DOWNLOADING, DOWNLOADED, FAILED }
 
@@ -114,6 +117,27 @@ internal fun playlistDownloadProgress(
     ).toInt()
 }
 
+internal fun localPlaybackResource(
+    songId: String,
+    path: String,
+    song: SongItem?,
+    profileId: String,
+    loudnessDb: Double?,
+    perceptualLoudnessDb: Double?,
+): PlaybackResource =
+    PlaybackResource(
+        videoId = songId,
+        url = path,
+        headers = emptyMap(),
+        loudnessDb = loudnessDb,
+        perceptualLoudnessDb = perceptualLoudnessDb,
+        expiresAt = null,
+        clientName = "local",
+        allowPlaybackTrackingFallback =
+            song != null && song.id == songId && !song.isLocal && !song.isUploaded && !song.isPodcast && !songId.startsWith("local_"),
+        profileId = profileId,
+    )
+
 @Serializable
 data class DownloadedFile(
     val songId: String,
@@ -133,17 +157,13 @@ data class DownloadedFile(
     val perceptualLoudnessDb: Double? = null,
 ) {
     fun toPlaybackResource(song: SongItem?): PlaybackResource =
-        PlaybackResource(
-            videoId = songId,
-            url = audioFilePath,
-            headers = emptyMap(),
+        localPlaybackResource(
+            songId = songId,
+            path = audioFilePath,
+            song = song,
+            profileId = "downloaded-audio",
             loudnessDb = loudnessDb,
             perceptualLoudnessDb = perceptualLoudnessDb,
-            expiresAt = null,
-            clientName = "local",
-            allowPlaybackTrackingFallback =
-                song != null && song.id == songId && !song.isLocal && !song.isUploaded && !song.isPodcast && !songId.startsWith("local_"),
-            profileId = "downloaded-audio",
         )
 
     fun toSongItem(): SongItem {
@@ -174,7 +194,7 @@ internal data class HttpByteRange(
 )
 
 internal fun parseHttpByteRange(value: String?): HttpByteRange? {
-    val match = Regex("^(?i:bytes) (\\d+)-(\\d+)/(\\d+)$").matchEntire(value ?: return null) ?: return null
+    val match = CONTENT_RANGE.matchEntire(value ?: return null) ?: return null
     val start = match.groupValues[1].toLongOrNull() ?: return null
     val end = match.groupValues[2].toLongOrNull() ?: return null
     val total = match.groupValues[3].toLongOrNull() ?: return null
@@ -346,8 +366,8 @@ object DownloadManager {
         val rawName = artist.takeIf(String::isNotBlank)?.let { "$rawTitle by $it" } ?: rawTitle
         val sanitized =
             rawName
-                .replace(Regex("""[\u0000-\u001F\u007F<>:"/\\|?*]"""), "_")
-                .replace(Regex("""\s+"""), " ")
+                .replace(UNSAFE_FILE_NAME_CHARACTER, "_")
+                .replace(WHITESPACE_REGEX, " ")
                 .trim()
                 .trimEnd('.', ' ')
                 .ifBlank { songId }
@@ -434,16 +454,7 @@ object DownloadManager {
     ): Boolean {
         if (!temp.isFile || temp.length() < minimumBytes) return false
         return try {
-            try {
-                Files.move(
-                    temp.toPath(),
-                    destination.toPath(),
-                    StandardCopyOption.ATOMIC_MOVE,
-                    StandardCopyOption.REPLACE_EXISTING,
-                )
-            } catch (_: AtomicMoveNotSupportedException) {
-                Files.move(temp.toPath(), destination.toPath(), StandardCopyOption.REPLACE_EXISTING)
-            }
+            moveReplacing(temp.toPath(), destination.toPath())
             destination.isFile && destination.length() >= minimumBytes && !temp.exists()
         } catch (_: IOException) {
             false
@@ -730,13 +741,6 @@ object DownloadManager {
         return getDownloadMetadata(songId)?.toPlaybackResource(storedAudioReportingSong(song, database))?.copy(url = path)
     }
 
-    private fun resolveAudioQuality(): AudioQuality =
-        try {
-            AudioQuality.valueOf(Settings.shared.audioQuality)
-        } catch (_: Exception) {
-            AudioQuality.AUTO
-        }
-
     private suspend fun resolvePlaybackResource(
         song: SongItem,
         refresh: Boolean,
@@ -747,7 +751,7 @@ object DownloadManager {
                 .toContentHints()
                 .copy(wantVideo = false, playbackClientOverrideId = null, sabrFirst = false)
                 .withStreamCapabilities(allowHls = false, allowSabr = true, allowBoundedRange = true)
-        return resolver.resolveRemote(song.id, hints, resolveAudioQuality(), sourceSong = song, refresh = refresh)
+        return resolver.resolveRemote(song.id, hints, playbackAudioQuality(), sourceSong = song, refresh = refresh)
     }
 
     private var playlistDownloadOwnershipRevision = 0L

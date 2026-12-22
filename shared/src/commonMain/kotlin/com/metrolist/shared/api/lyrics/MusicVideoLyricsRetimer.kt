@@ -6,10 +6,12 @@
 package com.metrolist.shared.api.lyrics
 
 import com.metrolist.shared.api.musicvideo.CounterpartPositionMap
+import com.metrolist.shared.api.musicvideo.MusicVideoMatcher.levenshteinSimilarity
 import com.metrolist.shared.model.LyricsEntry
 import com.metrolist.shared.model.LyricsTimingKind
 import com.metrolist.shared.model.MlxDocument
 import com.metrolist.shared.model.WordTimestamp
+import com.metrolist.shared.utils.WHITESPACE_REGEX
 import kotlin.math.abs
 import kotlin.math.roundToLong
 
@@ -575,7 +577,6 @@ object MusicVideoLyricsRetimer {
             RegexOption.IGNORE_CASE,
         )
     private val PUNCT_REGEX = Regex("""[.,!?♪♫"'()\[\]{}:;…\-–—]""")
-    private val WHITESPACE_REGEX = Regex("""\s+""")
     private val CONTRACTION_REGEX = Regex("""['’‘´`](t|s|m|re|ve|ll|d)\b""", RegexOption.IGNORE_CASE)
     private val CURLY_QUOTES_REGEX = Regex("""['’‘´`"]""")
 
@@ -668,37 +669,6 @@ object MusicVideoLyricsRetimer {
                 c in '\uac00'..'\ud7af' ||
                 c in '\u1100'..'\u11ff'
         }
-
-    internal fun levenshteinDistance(
-        s1: String,
-        s2: String,
-    ): Int {
-        if (s1 == s2) return 0
-        if (s1.isEmpty()) return s2.length
-        if (s2.isEmpty()) return s1.length
-        val dp = IntArray(s2.length + 1) { it }
-        for (i in 1..s1.length) {
-            var prev = dp[0]
-            dp[0] = i
-            for (j in 1..s2.length) {
-                val temp = dp[j]
-                val cost = if (s1[i - 1] == s2[j - 1]) 0 else 1
-                dp[j] = minOf(dp[j] + 1, dp[j - 1] + 1, prev + cost)
-                prev = temp
-            }
-        }
-        return dp[s2.length]
-    }
-
-    internal fun levenshteinSimilarity(
-        s1: String,
-        s2: String,
-    ): Double {
-        if (s1 == s2) return 1.0
-        val maxLen = maxOf(s1.length, s2.length)
-        if (maxLen == 0) return 1.0
-        return 1.0 - levenshteinDistance(s1, s2).toDouble() / maxLen
-    }
 
     private fun median(values: List<Long>): Long {
         if (values.isEmpty()) return 0L

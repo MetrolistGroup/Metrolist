@@ -5,7 +5,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.media3.common.Player
 import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.listentogether.AndroidListenTogetherManager
-import com.metrolist.innertubex.extraction.AudioQuality
 import com.metrolist.innertubex.extraction.strategy.PlaybackClientCatalog
 import com.metrolist.shared.api.musicvideo.MusicVideoResolver
 import com.metrolist.shared.model.SongItem
@@ -17,6 +16,7 @@ import com.metrolist.shared.playback.PLAYBACK_PRE_CACHE_DELAY_MS
 import com.metrolist.shared.playback.PlaybackCrossfadeController
 import com.metrolist.shared.playback.PlaybackCrossfadeSkip
 import com.metrolist.shared.playback.SleepTimerController
+import com.metrolist.shared.playback.audioQualityOf
 import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.playbackCrossfadeDurationMs
 import com.metrolist.shared.playback.playbackCrossfadeGains
@@ -472,12 +472,7 @@ internal class AndroidQueueTransitions(
                 maxCount = PLAYBACK_FORWARD_PRE_CACHE_COUNT,
             )
         if (upcoming.isEmpty()) return
-        val quality =
-            try {
-                AudioQuality.valueOf(audioQualitySetting)
-            } catch (_: IllegalArgumentException) {
-                AudioQuality.AUTO
-            }
+        val quality = audioQualityOf(audioQualitySetting)
         val preloadedQueueSongId = nextTrackPreloadToken?.queueSongId
         val preloadedAudioQuality = nextTrackPreloadAudioQuality
         preCacheJob =

@@ -55,6 +55,7 @@ import com.metrolist.android.R
 import com.metrolist.android.playback.AudioCacheManager
 import com.metrolist.android.playback.SongDownloadManager
 import com.metrolist.android.ui.player.CanvasCache
+import com.metrolist.android.utils.calculateDirectorySize
 import com.metrolist.android.utils.launchSafely
 import com.metrolist.shared.api.artwork.AnimatedArtworkService
 import com.metrolist.shared.api.musicvideo.MusicVideoResolver
@@ -96,7 +97,6 @@ import com.metrolist.shared.generated.resources.music_video_quality_desc
 import com.metrolist.shared.generated.resources.music_video_quality_resolution
 import com.metrolist.shared.generated.resources.ok
 import com.metrolist.shared.generated.resources.retry
-import com.metrolist.shared.generated.resources.select_download_directory
 import com.metrolist.shared.generated.resources.settings_download_folder_summary
 import com.metrolist.shared.generated.resources.song_cache
 import com.metrolist.shared.generated.resources.song_cache_directory
@@ -132,7 +132,6 @@ import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import timber.log.Timber
-import java.io.File
 import kotlin.math.roundToInt
 import androidx.compose.ui.res.stringResource as androidStringResource
 
@@ -983,11 +982,15 @@ fun StorageSettingsScreen(
                         title = stringResource(Res.string.max_animated_artwork_cache_size),
                         subtitle =
                             when (maxAnimatedCoverCacheSize) {
-                                0 -> "$animatedCoverCacheSizeText/${stringResource(Res.string.disable)}"
+                                0 -> {
+                                    "$animatedCoverCacheSizeText/${stringResource(Res.string.disable)}"
+                                }
 
-                                else -> "$animatedCoverCacheSizeText/${formatFileSize(
-                                    maxAnimatedCoverCacheSize * 1024 * 1024L,
-                                )}"
+                                else -> {
+                                    "$animatedCoverCacheSizeText/${formatFileSize(
+                                        maxAnimatedCoverCacheSize * 1024 * 1024L,
+                                    )}"
+                                }
                             },
                         value =
                             animatedCoverCacheValues
@@ -1051,18 +1054,4 @@ private fun CacheSliderCard(
     Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
         StorageSliderRow(title, subtitle, value, onValueChangeFinished, steps, revision, enabled, isFirst, isLast)
     }
-}
-
-private fun File.calculateDirectorySize(): Long {
-    if (!exists()) return 0L
-    var size = 0L
-    listFiles()?.forEach { file ->
-        size +=
-            if (file.isDirectory) {
-                file.calculateDirectorySize()
-            } else {
-                file.length()
-            }
-    }
-    return size
 }

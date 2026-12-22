@@ -246,6 +246,16 @@ fun EpisodeItem.toSongItem(podcastTitle: String? = null): SongItem =
         isUnavailable = isUnavailable,
     )
 
+/** Songs and episodes in order, as the songs the player queues. */
+internal fun List<YTItem>.playableSongs(): List<SongItem> =
+    mapNotNull { item ->
+        when (item) {
+            is SongItem -> item
+            is EpisodeItem -> item.toSongItem()
+            else -> null
+        }
+    }
+
 /** Apply only played-state fields so a concurrent save/update is not overwritten. */
 fun EpisodeItem.withPlayedUpdate(update: EpisodeItem): EpisodeItem =
     copy(

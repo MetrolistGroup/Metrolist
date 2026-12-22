@@ -155,7 +155,7 @@ class DefaultStreamResolver(
     private var extractionCooldown = ExtractionCooldown(elapsedMs)
     private var networkGeneration = 0L
     private var closed = false
-    private var currentNetworkScope = networkState().cacheScope()
+    private var currentNetworkScope = networkState().connectivityScope
 
     init {
         require(resolveTimeoutMs > 0L) { "Stream resolve timeout must be positive" }
@@ -197,7 +197,7 @@ class DefaultStreamResolver(
 
     override suspend fun invalidateNetworkScope(state: PlaybackNetworkState) {
         stateMutex.withLock {
-            val scope = state.cacheScope()
+            val scope = state.connectivityScope
             if (currentNetworkScope == scope) return
             currentNetworkScope = scope
             networkGeneration++
@@ -309,7 +309,7 @@ class DefaultStreamResolver(
             if (failureKeys.isNotEmpty()) {
                 val expiresAt = Clock.System.now().toEpochMilliseconds() + FAILED_PROFILE_TTL_MS
                 val failures =
-                    failedProfiles.getOrPut(FailureKey(videoId, sessionFingerprint, networkState().cacheScope())) {
+                    failedProfiles.getOrPut(FailureKey(videoId, sessionFingerprint, networkState().connectivityScope)) {
                         mutableMapOf()
                     }
                 failureKeys.forEach { failures[it] = expiresAt }
@@ -435,7 +435,7 @@ class DefaultStreamResolver(
                 hints,
                 audioQuality,
                 sessionFingerprint,
-                scope.cacheScope(),
+                scope.connectivityScope,
                 excludedProfiles,
                 sourceSong?.duration?.takeIf { it > 0L },
                 sourceSong?.isLive == true,
@@ -669,7 +669,7 @@ class DefaultStreamResolver(
         excludedProfiles: Set<String>,
     ): PlaybackResource {
         val startTime = Clock.System.now().toEpochMilliseconds()
-        val failureKey = FailureKey(videoId, sessionFingerprint, networkState().cacheScope())
+        val failureKey = FailureKey(videoId, sessionFingerprint, networkState().connectivityScope)
         val excludedClients =
             stateMutex.withLock {
                 val active = failedProfiles[failureKey].orEmpty().filterValues { it > startTime }
@@ -1390,8 +1390,6 @@ private fun readProtoVarint(
     }
     return null
 }
-
-private fun PlaybackNetworkState.cacheScope(): String = "$scope:${if (connected) "validated" else "offline"}"
 
 fun InnerTube.SessionSnapshot.playbackSessionIdentityFingerprint(): String {
     val values =

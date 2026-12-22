@@ -8,7 +8,6 @@ package com.metrolist.android.utils
 import android.content.Context
 import android.graphics.Typeface
 import android.net.Uri
-import android.provider.OpenableColumns
 import androidx.compose.ui.text.font.FontFamily
 import com.metrolist.shared.settings.Settings
 import timber.log.Timber
@@ -113,11 +112,4 @@ object AppFontManager {
     ): Boolean = storedFileName.matches(fileName) && File(fontDirectory(context), fileName).isFile
 
     private fun fontDirectory(context: Context) = File(context.filesDir, "fonts")
-
-    private fun Context.displayName(uri: Uri): String? =
-        contentResolver
-            .query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
-            ?.use { cursor ->
-                if (cursor.moveToFirst()) cursor.getString(0) else null
-            }
 }

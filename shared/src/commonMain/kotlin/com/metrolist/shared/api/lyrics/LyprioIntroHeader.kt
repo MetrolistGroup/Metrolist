@@ -5,6 +5,7 @@
 
 package com.metrolist.shared.api.lyrics
 
+import com.metrolist.shared.utils.WHITESPACE_REGEX
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -16,12 +17,10 @@ internal fun removeLyprioIntroHeader(
     title: String,
     artist: String,
 ): String {
-    val whitespace = Regex("\\s+")
-
     fun normalize(text: String) =
         text
             .trim()
-            .split(whitespace)
+            .split(WHITESPACE_REGEX)
             .joinToString(" ")
             .lowercase()
 

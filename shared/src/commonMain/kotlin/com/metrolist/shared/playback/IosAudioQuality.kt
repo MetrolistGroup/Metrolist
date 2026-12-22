@@ -12,9 +12,6 @@ internal fun PlaybackResource.isWebmOpus(): Boolean =
     (isDirectFile || isSabr) && mimeType?.substringBefore(';')?.equals("audio/webm", ignoreCase = true) == true &&
         codecs?.trim()?.equals("opus", ignoreCase = true) == true
 
-internal fun iosPlaybackAudioQuality(setting: String): AudioQuality =
-    runCatching { AudioQuality.valueOf(setting) }.getOrDefault(AudioQuality.AUTO)
-
 internal fun ContentHints.withIosAudioCapabilities(
     allowHls: Boolean = false,
     allowSabr: Boolean = true,

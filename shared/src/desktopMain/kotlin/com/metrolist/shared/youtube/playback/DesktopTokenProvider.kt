@@ -10,6 +10,7 @@ import com.metrolist.shared.network.sharedHttpEngine
 import com.metrolist.shared.network.sharedHttpTransportHandlesFailures
 import com.metrolist.shared.utils.OsUtil
 import com.metrolist.shared.utils.XdgUtils
+import com.metrolist.shared.utils.moveReplacing
 import com.metrolist.shared.youtube.logging.YtLogger
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpTimeout
@@ -49,8 +50,6 @@ import java.io.File
 import java.io.FileOutputStream
 import java.net.InetAddress
 import java.net.ServerSocket
-import java.nio.file.Files
-import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 import kotlin.time.Clock
@@ -972,17 +971,7 @@ class DesktopTokenProvider internal constructor(
             downloadAsset(spec.assetName, download)
             check(sha256(download) == spec.assetSha256) { "Downloaded PO token sidecar failed its SHA-256 check" }
             check(isLikelyNativeBinary(download)) { "Downloaded PO token sidecar is not a native executable" }
-            val _ =
-                runCatching {
-                    Files.move(
-                        download.toPath(),
-                        target.toPath(),
-                        StandardCopyOption.ATOMIC_MOVE,
-                        StandardCopyOption.REPLACE_EXISTING,
-                    )
-                }.getOrElse {
-                    Files.move(download.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
-                }
+            moveReplacing(download.toPath(), target.toPath())
             if (!target.setExecutable(true) || !target.canExecute()) {
                 YtLogger.w(TAG, "Downloaded PO token sidecar is not executable")
                 null

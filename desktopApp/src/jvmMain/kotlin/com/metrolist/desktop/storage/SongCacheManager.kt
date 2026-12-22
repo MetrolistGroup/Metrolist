@@ -16,7 +16,6 @@ import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.CollectionMeta
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.artworkExplicitness
-import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.network.HttpFailureLog
 import com.metrolist.shared.network.sharedHttpEngine
 import com.metrolist.shared.network.sharedHttpTransportHandlesFailures
@@ -26,6 +25,7 @@ import com.metrolist.shared.playback.canReuseCachedAudio
 import com.metrolist.shared.playback.downloadSabrAudio
 import com.metrolist.shared.playback.ffmpeg.CapturedPlaybackStream
 import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
+import com.metrolist.shared.playback.playbackAudioQuality
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.storage.audioCacheBudget
@@ -84,17 +84,14 @@ data class CachedSongEntry(
     val lastAccessedAt: Long = cachedAt,
 ) {
     fun toPlaybackResource(song: SongItem?): PlaybackResource =
-        PlaybackResource(
-            videoId = songId,
-            url = filePath,
-            headers = emptyMap(),
+        localPlaybackResource(
+            songId = songId,
+            path = filePath,
+            song = song,
+            profileId = CACHED_AUDIO_PROFILE_ID,
             loudnessDb = loudnessDb,
             perceptualLoudnessDb = perceptualLoudnessDb,
-            expiresAt = null,
-            clientName = "local",
-            allowPlaybackTrackingFallback =
-                song != null && song.id == songId && !song.isLocal && !song.isUploaded && !song.isPodcast && !songId.startsWith("local_"),
-            profileId = CACHED_AUDIO_PROFILE_ID,
+        ).copy(
             contentLengthBytes = fileSize,
             itag = itag,
             mimeType = mimeType,
@@ -501,7 +498,7 @@ object SongCacheManager {
         val size = resource.contentLengthBytes ?: return null
         if (size > budget) return null
         if (automaticCachingEnabled() && reserveCacheBytes(size, size) < size) return null
-        return DirectPlaybackCache.begin(resource, playbackCaptureDirectory(), budget, audioQuality = currentAudioQuality())
+        return DirectPlaybackCache.begin(resource, playbackCaptureDirectory(), budget, audioQuality = playbackAudioQuality())
     }
 
     fun openCapturedPlayback(resource: PlaybackResource): CapturedPlaybackStream? {
@@ -511,7 +508,7 @@ object SongCacheManager {
 
     fun getSessionPreCachedResource(
         songId: String,
-        audioQuality: AudioQuality? = currentAudioQuality(),
+        audioQuality: AudioQuality? = playbackAudioQuality(),
         sessionFingerprint: String? = null,
     ): PlaybackResource? {
         if (!sessionCachingAllowed()) return null
@@ -520,7 +517,7 @@ object SongCacheManager {
 
     suspend fun prefetchPlayback(
         resource: PlaybackResource,
-        audioQuality: AudioQuality? = currentAudioQuality(),
+        audioQuality: AudioQuality? = playbackAudioQuality(),
     ): Boolean {
         return try {
             if (!sessionCachingAllowed() || !resource.isDirectFile) return false
@@ -550,13 +547,6 @@ object SongCacheManager {
         }
     }
 
-    private fun currentAudioQuality(): AudioQuality =
-        try {
-            AudioQuality.valueOf(Settings.shared.audioQuality)
-        } catch (_: Exception) {
-            AudioQuality.AUTO
-        }
-
     private fun sessionCachingAllowed(): Boolean =
         getMaxCacheSizeMB() != 0L &&
             (
@@ -570,7 +560,7 @@ object SongCacheManager {
         return if (automaticCachingEnabled()) configured else minOf(configured, SESSION_CAPTURE_BUDGET_BYTES)
     }
 
-    private fun automaticCachingEnabled(): Boolean =
+    internal fun automaticCachingEnabled(): Boolean =
         Settings.shared.songCacheEnabled && Settings.shared.devtoolsPlaybackClient == PlaybackClientCatalog.AUTOMATIC_ID
 
     private fun playbackCacheBudget(): Long {
@@ -660,17 +650,11 @@ object SongCacheManager {
                                         candidate.expiresAt?.let { it > Clock.System.now() + 60.seconds } != false
                                 }
                                     ?: runCatching {
-                                        val quality =
-                                            try {
-                                                AudioQuality.valueOf(Settings.shared.audioQuality)
-                                            } catch (_: Exception) {
-                                                AudioQuality.AUTO
-                                            }
                                         val hints = targetSong.toContentHints().copy(playbackClientOverrideId = null, sabrFirst = false)
                                         GlobalYouTubeRepository.streamResolver?.resolveRemote(
                                             targetSong.id,
                                             hints,
-                                            quality,
+                                            playbackAudioQuality(),
                                             sourceSong = targetSong,
                                             refresh = true,
                                         )

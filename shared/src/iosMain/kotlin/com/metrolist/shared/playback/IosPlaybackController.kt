@@ -18,8 +18,8 @@ import com.metrolist.shared.cast.resolveIosCastResource
 import com.metrolist.shared.cast.shouldHandleCastPlaybackEnd
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.Event
-import com.metrolist.shared.db.entities.RelatedSongMap
 import com.metrolist.shared.db.localUtcOffsetMinutes
+import com.metrolist.shared.db.recordRelatedSongs
 import com.metrolist.shared.db.upsertHistorySong
 import com.metrolist.shared.db.withDatabaseTransaction
 import com.metrolist.shared.deviceconnect.DcLocalPlaybackState
@@ -45,7 +45,6 @@ import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.buildRadioQueueRecommendations
 import com.metrolist.shared.model.canSwitchToMusicVideo
-import com.metrolist.shared.model.isNonMusicalVideo
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.model.selectRadioQueueChip
@@ -84,7 +83,6 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
@@ -112,7 +110,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -135,11 +132,9 @@ import platform.UIKit.UIDevice
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.time.Clock
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
-private const val RELATED_SONGS_LIMIT = 20
 private const val SUGGESTION_PREPARE_LEAD_MS = 10_000L
 
 private class PromotedSuggestion(
@@ -1297,7 +1292,7 @@ internal class IosPlaybackController(
                     isCurrent = isCurrent,
                     resolve = { excluded ->
                         resolveIosAudioResource(
-                            iosPlaybackAudioQuality(Settings.shared.audioQuality),
+                            playbackAudioQuality(),
                             refresh = true,
                             forceAac = audioRecovery.forceAac(song.id),
                             allowOpusRemux = iosOpusRemuxSupported,
@@ -2163,9 +2158,9 @@ internal class IosPlaybackController(
                     val resource =
                         withContext(videoPlaybackDispatcher) {
                             if (refreshFailedResource) {
-                                resolver.refresh(videoSong.id, hints, iosPlaybackAudioQuality(Settings.shared.audioQuality), videoSong)
+                                resolver.refresh(videoSong.id, hints, playbackAudioQuality(), videoSong)
                             } else {
-                                resolver.resolve(videoSong.id, hints, iosPlaybackAudioQuality(Settings.shared.audioQuality), videoSong)
+                                resolver.resolve(videoSong.id, hints, playbackAudioQuality(), videoSong)
                             }
                         }
                     if (requestId != videoModeRequestId || player.currentSong.value?.id != song.id) return@launch
@@ -3062,29 +3057,9 @@ internal class IosPlaybackController(
         if (Settings.shared.useLocalHomeRecommendations) recordRelatedSongs(song.id)
     }
 
-    /** Stores the songs YouTube relates to [songId] for history-based Quick picks. */
     private suspend fun recordRelatedSongs(songId: String) {
-        // Local files have no YouTube watch id, so their relations cannot be fetched.
-        if (songId.startsWith("local_")) return
         try {
-            val dao = database.dao()
-            if (dao.hasRelatedSongs(songId)) return
-            val related =
-                repository()
-                    .startRadio(songId)
-                    .filter { it.id.isNotBlank() && it.id != songId && !it.isNonMusicalVideo && !it.isPodcast }
-                    .distinctBy { it.id }
-                    .take(RELATED_SONGS_LIMIT)
-            if (related.isEmpty()) return
-            database.withDatabaseTransaction {
-                // Recheck inside the transaction: overlapping qualified plays of the
-                // same seed could both pass the check above before either write.
-                if (dao.hasRelatedSongs(songId)) return@withDatabaseTransaction
-                related.forEach { relatedSong ->
-                    dao.upsertHistorySong(relatedSong)
-                    dao.insert(RelatedSongMap(songId = songId, relatedSongId = relatedSong.id))
-                }
-            }
+            database.recordRelatedSongs(songId) { repository().startRadio(it) }
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
@@ -3509,7 +3484,7 @@ internal class IosPlaybackController(
                 Logger.w("IosPlaybackController", "Cached audio lookup failed id=${song.id} type=${error::class.simpleName}")
             }
         }
-        val quality = iosPlaybackAudioQuality(Settings.shared.audioQuality)
+        val quality = playbackAudioQuality()
         return resolveIosAudioResource(
             quality,
             refresh = refresh,

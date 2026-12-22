@@ -5,7 +5,6 @@
 
 package com.metrolist.android.ui.screens
 
-import android.content.Intent
 import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,7 +23,7 @@ import com.metrolist.android.ui.menu.PodcastMenu
 import com.metrolist.android.ui.menu.SongDetailsSheet
 import com.metrolist.android.ui.menu.SongMenu
 import com.metrolist.android.ui.utils.playSong
-import com.metrolist.android.utils.startActivitySafely
+import com.metrolist.android.utils.shareText
 import com.metrolist.shared.api.musicvideo.MusicVideoResolver
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.refreshHistoryPlaylist
@@ -90,22 +89,6 @@ internal fun HomeItemMenu(
     var detailsSong by remember { mutableStateOf<SongItem?>(null) }
     var exportItem by remember { mutableStateOf<YTItem?>(null) }
 
-    fun share(
-        url: String,
-        chooserTitle: String,
-    ) {
-        val intent =
-            Intent(Intent.ACTION_SEND).apply {
-                type = "text/plain"
-                putExtra(Intent.EXTRA_TEXT, url)
-            }
-        context.startActivitySafely(
-            Intent.createChooser(intent, chooserTitle).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            },
-        )
-    }
-
     fun withCollectionSongs(
         item: YTItem,
         action: (List<SongItem>) -> Unit,
@@ -163,7 +146,7 @@ internal fun HomeItemMenu(
                     onAddToQueue = { playerConnection?.addToQueue(song) },
                     onLike = { SongLikeState.toggleLike(song) },
                     onShare = {
-                        share(
+                        context.shareText(
                             ShareUrls.song(song.id),
                             shareSongText,
                         )
@@ -209,7 +192,7 @@ internal fun HomeItemMenu(
                             playerConnection?.playPlaylist(item.id, item.title, shuffle = true)
                         },
                         onShare = {
-                            share(
+                            context.shareText(
                                 ShareUrls.playlist(item.id),
                                 sharePlaylistText,
                             )
@@ -230,7 +213,7 @@ internal fun HomeItemMenu(
                         playerConnection?.playAlbum(item.id, item.title, shuffle = true)
                     },
                     onShare = {
-                        share(
+                        context.shareText(
                             ShareUrls.album(item.id),
                             shareAlbumText,
                         )
@@ -252,7 +235,7 @@ internal fun HomeItemMenu(
                         }
                     },
                     onShare = {
-                        share(
+                        context.shareText(
                             ShareUrls.artist(item.id),
                             shareArtistText,
                         )
@@ -271,7 +254,7 @@ internal fun HomeItemMenu(
                         }
                     },
                     onShare = {
-                        share(
+                        context.shareText(
                             ShareUrls.podcast(item.id),
                             sharePodcastText,
                         )

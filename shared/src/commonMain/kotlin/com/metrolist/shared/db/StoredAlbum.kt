@@ -2,7 +2,6 @@ package com.metrolist.shared.db
 
 import com.metrolist.shared.db.entities.AlbumArtistMap
 import com.metrolist.shared.db.entities.AlbumEntity
-import com.metrolist.shared.db.entities.ArtistEntity
 import com.metrolist.shared.db.entities.SongAlbumMap
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.AlbumPage
@@ -68,16 +67,7 @@ internal suspend fun MusicDatabase.storeAlbumArtists(album: AlbumItem) {
         dao.clearAlbumArtists(album.id)
         album.artists.forEachIndexed { index, artist ->
             val artistId = artist.id?.takeIf(String::isNotBlank) ?: "LA:${album.id}:$index"
-            val storedArtist = dao.getArtistById(artistId)
-            dao.upsert(
-                storedArtist?.copy(name = artist.name, thumbnailUrl = artist.thumbnail ?: storedArtist.thumbnailUrl)
-                    ?: ArtistEntity(
-                        id = artistId,
-                        name = artist.name,
-                        thumbnailUrl = artist.thumbnail,
-                        isLocal = artist.id.isNullOrBlank(),
-                    ),
-            )
+            dao.storeArtist(artistId, artist)
             dao.upsert(AlbumArtistMap(album.id, artistId, index))
         }
     }

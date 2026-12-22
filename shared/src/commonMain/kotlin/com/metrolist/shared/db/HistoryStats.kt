@@ -14,6 +14,7 @@ import com.metrolist.shared.model.filterAndSortHistory
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
+import com.metrolist.shared.utils.WHITESPACE_REGEX
 import com.metrolist.shared.utils.md5Hex
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
@@ -696,7 +697,7 @@ private fun mergeLastFmHistory(
 ): LastFmMerge {
     if (listens.isEmpty()) return LastFmMerge(stored, 0, 0)
 
-    fun normalize(value: String) = value.trim().lowercase().replace(Regex("\\s+"), " ")
+    fun normalize(value: String) = value.trim().lowercase().replace(WHITESPACE_REGEX, " ")
 
     fun key(
         title: String,

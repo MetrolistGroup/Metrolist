@@ -2,8 +2,7 @@
 
 package com.metrolist.shared.cast
 
-import com.metrolist.innertubex.extraction.AudioQuality
-import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.playback.playbackAudioQuality
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.youtube.extraction.models.toContentHints
 import com.metrolist.shared.youtube.playback.PlaybackResource
@@ -274,7 +273,7 @@ internal class IosCastProxy(
             val resolver = checkNotNull(GlobalYouTubeRepository.streamResolver)
             val quality =
                 castAudioQuality(protocol)
-                    ?: runCatching { AudioQuality.valueOf(Settings.shared.audioQuality) }.getOrDefault(AudioQuality.AUTO)
+                    ?: playbackAudioQuality()
             val fresh =
                 resolver.resolveRemote(
                     song.id,

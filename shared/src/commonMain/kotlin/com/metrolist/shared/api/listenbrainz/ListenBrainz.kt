@@ -6,6 +6,7 @@ import com.metrolist.shared.api.parseRetryAfter
 import com.metrolist.shared.api.scrobbleStatusDisposition
 import com.metrolist.shared.network.readTextLimited
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.utils.runCatchingCancellable
 import io.ktor.client.HttpClient
 import io.ktor.client.request.header
 import io.ktor.client.request.prepareGet
@@ -15,7 +16,6 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.URLProtocol
 import io.ktor.http.Url
-import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonArray
@@ -52,7 +52,7 @@ object ListenBrainz {
         token: String,
         apiRoot: String = apiRoot(),
     ): Result<ListenBrainzUser> =
-        catchingApi {
+        runCatchingCancellable {
             check(token.isNotBlank()) { "ListenBrainz token is empty" }
             val response =
                 httpClient
@@ -98,7 +98,7 @@ object ListenBrainz {
         duration: Long?,
         apiRoot: String,
     ): Result<Unit> =
-        catchingApi {
+        runCatchingCancellable {
             check(token.isNotBlank()) { "ListenBrainz token is empty" }
             val metadata =
                 buildJsonObject {
@@ -160,14 +160,5 @@ object ListenBrainz {
                     retryAfterMs = parseRetryAfter(retryAfter),
                 )
             }
-        }
-
-    private suspend inline fun <T> catchingApi(crossinline block: suspend () -> T): Result<T> =
-        try {
-            Result.success(block())
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: Throwable) {
-            Result.failure(error)
         }
 }
