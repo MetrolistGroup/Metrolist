@@ -17,8 +17,8 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.atStartOfDayIn
-import kotlinx.datetime.offsetAt
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
@@ -73,8 +73,8 @@ private fun Long.historyTimestamp() = Instant.fromEpochMilliseconds(this).toLoca
 
 /** The device's current UTC offset at [epochMs], stored with a local play so statistics keep its local hour and day. */
 fun localUtcOffsetMinutes(epochMs: Long): Int =
-    TimeZone
-        .currentSystemDefault()
+    TimeZoneContext.System
+        .currentTimeZone()
         .offsetAt(Instant.fromEpochMilliseconds(epochMs))
         .totalSeconds / 60
 
@@ -83,7 +83,8 @@ private var lastHistorySyncMs = 0L
 private var lastHistorySyncSession: YouTubeRepository.PlaybackTrackingSession? = null
 private var lastHistorySyncDatabase: MusicDatabase? = null
 
-private fun Long.historyDay(): LocalDate = Instant.fromEpochMilliseconds(this).toLocalDateTime(TimeZone.currentSystemDefault()).date
+private fun Long.historyDay(): LocalDate =
+    Instant.fromEpochMilliseconds(this).toLocalDateTime(TimeZoneContext.System.currentTimeZone()).date
 
 const val HISTORY_SNAPSHOT_ARTIST_MATCH_SQL =
     "((blocked_snapshot.artistNamesJson IS NOT NULL AND instr(lower(blocked_snapshot.artistNamesJson), lower(?)) > 0) " +
@@ -222,8 +223,8 @@ internal suspend fun MusicDatabase.historySyncIndex(
                 read(
                     "e.source = 'YOUTUBE' AND e.timestamp >= ? AND e.timestamp < ? AND e.songId IN (${ids.joinToString { "?" }})",
                     listOf(
-                        day.atStartOfDayIn(TimeZone.currentSystemDefault()).toEpochMilliseconds(),
-                        day.plus(DatePeriod(days = 1)).atStartOfDayIn(TimeZone.currentSystemDefault()).toEpochMilliseconds(),
+                        day.atStartOfDayIn(TimeZoneContext.System.currentTimeZone()).toEpochMilliseconds(),
+                        day.plus(DatePeriod(days = 1)).atStartOfDayIn(TimeZoneContext.System.currentTimeZone()).toEpochMilliseconds(),
                     ) + ids,
                 )
             }

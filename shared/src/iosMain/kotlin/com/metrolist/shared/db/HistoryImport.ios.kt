@@ -2,7 +2,7 @@ package com.metrolist.shared.db
 
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
@@ -40,7 +40,7 @@ internal actual fun parseYouTubeHistoryDate(
 ): RemoteHistoryDate? {
     val locale = NSLocale(language)
     val calendar = NSCalendar(NSCalendarIdentifierGregorian).apply { this.locale = locale }
-    val zone = TimeZone.currentSystemDefault()
+    val zone = TimeZoneContext.System.currentTimeZone()
 
     fun normalize(value: String) =
         value
