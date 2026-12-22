@@ -1470,7 +1470,7 @@ fun PlayerScreen(
                     initialAnchor = COLLAPSED_ANCHOR,
                 )
             val lightStatusBars =
-                if (!useLandscapeLayout && queueSheetState.progress >= 0.85f) {
+                if (!useLandscapeLayout && queueSheetState.progress >= 0.5f) {
                     playerAppColorScheme.surfaceContainerLow.luminance() >= 0.5f
                 } else {
                     textBackgroundColor.luminance() < 0.5f
@@ -3374,7 +3374,12 @@ fun PlayerScreen(
                                 },
                             ) {
                                 MaterialTheme(colorScheme = playerAppColorScheme) {
-                                    CompositionLocalProvider(LocalPlayerAppColorScheme provides playerAppColorScheme) {
+                                    val queueBackdropIsDark =
+                                        rememberUpdatedState(playerAppColorScheme.surfaceContainerLow.luminance() < 0.5f)
+                                    CompositionLocalProvider(
+                                        LocalPlayerAppColorScheme provides playerAppColorScheme,
+                                        LocalPlayerBackdropIsDark provides queueBackdropIsDark,
+                                    ) {
                                         Surface(
                                             modifier =
                                                 Modifier.fillMaxSize().blockInput(!queueSheetState.acceptsInput),
