@@ -994,6 +994,7 @@
     <string name="device_connect_pair_code_accessibility">Kod parowania: %1$s</string>
     <string name="device_connect_waiting_peer">Oczekiwanie na drugie urządzenie…</string>
     <string name="device_connect_forget">Zapomnij</string>
+    <string name="device_connect_forget_failed">Nie udało się zapisać usunięcia urządzenia. Otwórz ponownie aplikację Metrolist i sprawdź, czy nie jest już sparowane.</string>
     <string name="device_connect_forget_message">Aby połączyć się ponownie, to urządzenie trzeba będzie jeszcze raz sparować.</string>
     <string name="device_connect_offline">Offline</string>
     <string name="device_connect_device_type_android_phone">Telefon z Androidem</string>
@@ -2788,6 +2789,7 @@
     <string name="youtube_request_failed">Nie udało się wczytać treści z YouTube Music. Spróbuj ponownie.</string>
     <string name="youtube_request_failed_http">YouTube Music nie może zrealizować żądania (HTTP %1$d). Spróbuj ponownie później.</string>
     <string name="search_load_more_failed">Nie udało się wczytać kolejnych wyników.</string>
+    <string name="discord_error_activity_rejected">Discord nie mógł odczytać tej aktywności. Zmień ustawienia Rich Presence i odśwież.</string>
     <string name="discord_error_gateway_configuration">Discord odrzucił konfigurację połączenia. Zaktualizuj Metrolist przed kolejną próbą.</string>
     <string name="discord_preview_buttons_adjusted">Discord skraca długie etykiety przycisków i pomija przyciski ze zbyt długimi linkami. Ten podgląd pokazuje przyciski, które zostaną wysłane.</string>
     <string name="discord_presence_status_warning">Gdy funkcja Rich Presence jest włączona, wysyła do Discorda status „Dostępny”. Może on zastąpić status „Niewidoczny” lub „Nie przeszkadzać”, nawet po zatrzymaniu odtwarzania.</string>
