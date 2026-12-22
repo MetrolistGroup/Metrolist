@@ -1011,6 +1011,7 @@
     <string name="ai_openrouter_oauth_active">Accesso effettuato con OpenRouter. L'app ignora la chiave API sottostante finché la sessione è attiva.</string>
     <string name="ai_model_same_as_translation">Uguale al modello di traduzione</string>
     <string name="ai_model_search">Cerca modelli</string>
+    <string name="ai_model_show_all">Mostra tutti i modelli</string>
     <string name="ai_model_custom_id">Usa ID modello personalizzato</string>
     <string name="ai_model_price">%1$s input / %2$s output per 1M di token</string>
     <string name="ai_model_free">Gratuito</string>
@@ -1569,6 +1570,9 @@
     <string name="crossfade_gapless_desc">Non applicare la dissolvenza incrociata se l'album è senza pause</string>
     <!-- Romanization Settings -->
     <string name="lyrics_show_translations">Traduzioni</string>
+    <string name="lyrics_translation_ai_running">Traduzione con IA in corso…</string>
+    <string name="lyrics_translation_ai_shown">Tradotto dall'IA</string>
+    <string name="lyrics_translation_ai_available">Attiva per tradurre con l'IA</string>
     <string name="lyrics_romanize_title">Romanizzazione</string>
     <!-- Lyrics Offset Settings -->
     <string name="lyrics_offset">Offset del testo</string>
