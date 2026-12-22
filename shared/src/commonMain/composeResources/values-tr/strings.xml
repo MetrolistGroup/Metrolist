@@ -1982,7 +1982,6 @@
     <string name="failed_to_load_logs">Günlükler yüklenemedi: %1$s</string>
     <string name="logs_exported_to">Günlükler şuraya aktarıldı: %1$s</string>
     <string name="failed_to_export_logs">Günlükler dışa aktarılamadı</string>
-    <string name="expand_sidebar">Kenar çubuğunu genişlet</string>
     <string name="imported_playlist">Çalma listesi içe aktarıldı</string>
     <string name="song_type">Şarkı</string>
     <!-- Playlist Imports -->
