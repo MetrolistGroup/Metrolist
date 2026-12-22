@@ -415,6 +415,10 @@
     <string name="settings_updates_title">更新</string>
     <string name="settings_updates_available_description">新的 Metrolist 更新可供下載</string>
     <string name="settings_about_title">關於 Metrolist</string>
+    <string name="metro_easter_egg_enabled">歡迎搭乘捷運！請注意月台間的空隙。</string>
+    <string name="metro_easter_egg_disabled">捷運模式以停用</string>
+    <string name="metro_easter_egg_title">捷運模式</string>
+    <string name="metro_easter_egg_description">讓 MP14 列車在你的進度條上行駛。列車由 @ipsumhh (x.com/ipsumhh) 設計。</string>
     <string name="devtools_render_backend">渲染後端</string>
     <string name="devtools_render_backend_description">重啟應用程式以套用變更。</string>
     <string name="devtools_render_backend_auto">自動</string>
@@ -491,12 +495,22 @@
     <string name="appearance_show_search_tab">搜尋分頁</string>
     <string name="appearance_show_library_tab">媒體庫分頁</string>
     <string name="mysterious_fourth_tab">神秘的第四個分頁</string>
-    <string name="mysterious_fourth_tab_description">首頁，搜尋以及導覽分頁已被隱藏。若要再顯示分頁，開啟帳戶</string>
+    <string name="mysterious_fourth_tab_description">首頁，搜尋以及導覽分頁已被隱藏。若要再顯示分頁，開啟帳戶頭像，進到設定重新顯示。</string>
     <string name="appearance_slim_bottom_nav">小按鈕導覽列</string>
+    <string name="appearance_slim_bottom_nav_description">從導覽列上移除標籤</string>
     <string name="appearance_floating_bottom_nav">浮動導覽列</string>
+    <string name="appearance_floating_bottom_nav_description">將應用程式導覽列設為浮動式。上面有首頁、媒體庫跟獨立的搜尋按鈕。</string>
     <string name="appearance_floating_top_bar">浮動頂欄</string>
+    <string name="appearance_floating_top_bar_description">將頂欄單獨以浮動方式顯示，而非固定於螢幕上方。</string>
     <string name="appearance_swipe_song_gesture">歌曲滑動手勢</string>
     <string name="appearance_swipe_song_gesture_description">往左滑動歌曲以加入播放佇列，或往右滑以接下播放</string>
+    <string name="appearance_swipe_song_gesture_playlists_description">滑動歌曲以在播放清單中移除</string>
+    <string name="appearance_enable_haptic_feedback">觸覺回饋</string>
+    <string name="appearance_show_liked_playlist">「喜歡」播放清單</string>
+    <string name="appearance_show_downloaded_playlist">「已下載」播放清單</string>
+    <string name="appearance_show_top_playlist">「熱門」播放清單</string>
+    <string name="appearance_show_uploaded_playlist">「已上傳」播放清單</string>
+    <string name="appearance_show_cached_playlist">「快取」播放清單</string>
     <!-- Player Settings -->
     <string name="player_settings_title">播放與音訊</string>
     <!-- Lyrics Settings -->
@@ -506,12 +520,22 @@
     <string name="lyrics_text_position_left">靠左</string>
     <string name="lyrics_text_position_center">置中</string>
     <string name="lyrics_text_position_right">靠右</string>
+    <string name="lyrics_auto_scroll">自動捲動歌詞</string>
     <string name="lyrics_show_on_player_desc">在播放器上顯示歌詞</string>
     <string name="lyrics_active_line_above_artwork_desc">將歌詞顯示於專輯封面上方，而非下方</string>
+    <string name="lyrics_display">顯示</string>
+    <string name="lyrics_accessibility">無障礙</string>
+    <string name="lyrics_active_by_real_timing">依時間戳高亮顯示歌詞</string>
+    <string name="lyrics_progressive_blur">漸進式歌詞模糊</string>
     <!-- Privacy Settings -->
     <string name="privacy_settings_title">隱私</string>
     <string name="sentry_reporting">當機與效能報告</string>
     <string name="sentry_reporting_desc">將當機、錯誤、效能資料與曲目資訊等播放詳細資料傳送至 Sentry。憑證會被移除。</string>
+    <string name="privacy_blocklists">黑名單</string>
+    <string name="blocked_songs">封鎖的歌曲</string>
+    <string name="blocked_songs_desc">還原你不喜歡或封鎖的歌曲</string>
+    <string name="blocked_songs_empty">沒有封鎖的歌曲</string>
+    <string name="blocked_artists">封鎖的藝人</string>
     <!-- Settings: Android Auto -->
     <!-- Settings: Backup & Restore -->
     <string name="backup_restore_title">備份與還原</string>
