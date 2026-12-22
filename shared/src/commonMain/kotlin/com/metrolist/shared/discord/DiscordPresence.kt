@@ -153,6 +153,14 @@ object DiscordPresence {
                 if (text.isBlank()) null else text to link
             }
 
+    internal fun samePublishedActivity(
+        first: ActivityPayload,
+        second: ActivityPayload,
+    ): Boolean {
+        fun fields(activity: ActivityPayload) = activityToJson(activity) - "created_at" - "timestamps"
+        return fields(first) == fields(second)
+    }
+
     private fun activityToJson(activity: ActivityPayload): JsonObject {
         val buttons = validatedButtons(activity.buttons)
         val activityUrl = activity.url.discordLink(MAX_ACTIVITY_URL_CODE_UNITS)

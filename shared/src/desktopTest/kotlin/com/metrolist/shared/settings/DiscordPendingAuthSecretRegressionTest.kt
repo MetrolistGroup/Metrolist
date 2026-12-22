@@ -9,6 +9,7 @@ import com.metrolist.shared.discord.DiscordAuthSessionStore
 import com.metrolist.shared.discord.DiscordExternalAssetResolver
 import com.metrolist.shared.discord.DiscordGateway
 import com.metrolist.shared.discord.parseDiscordTokenResponse
+import com.metrolist.shared.discord.storeDiscordTokens
 import com.metrolist.shared.remoteapi.ApiClientStore
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
@@ -49,6 +50,17 @@ class DiscordPendingAuthSecretRegressionTest {
                     val result = auth.refresh(settings.discordRefreshToken)
                     assertEquals("new-access", result.accessToken)
                     assertEquals("saved-refresh", result.refreshToken)
+                    response =
+                        """{"access_token":"rotated-access","refresh_token":"rotated-refresh","expires_in":604800,"token_type":"Bearer"}"""
+                    val rotated = auth.refresh(result.refreshToken)
+                    settings.storeDiscordTokens(rotated.accessToken, rotated.refreshToken)
+                    backing.flush()
+                    val reopened = UnavailableSecretStore(file, RuntimeException("Test store"))
+                    val restored = Settings(DesktopFileSettings(File(root, "settings.properties"), Properties(), reopened))
+                    assertEquals("rotated-access", restored.discordAccessToken)
+                    assertEquals("rotated-refresh", restored.discordRefreshToken)
+                    val publicSettings = File(root, "settings.properties").takeIf(File::exists)?.readText().orEmpty()
+                    assertFalse(publicSettings.contains("rotated-"))
                 }
             } finally {
                 root.deleteRecursively()

@@ -20,12 +20,12 @@ internal enum class DiscordPresenceKind { BROWSING, LOADING, PLAYING, PAUSED, CL
 
 internal class DiscordPresenceSender(
     scope: CoroutineScope,
-    private val send: suspend (String, DiscordActivity?) -> Boolean,
+    private val send: suspend (String, ActivityPayload?) -> Boolean,
     private val nowMs: () -> Long = monotonicClock(),
 ) {
     private class Request(
         val frame: String,
-        val source: DiscordActivity?,
+        val source: ActivityPayload?,
         val kind: DiscordPresenceKind,
         val onSuccess: () -> Unit,
         val onFailure: () -> Unit,
@@ -74,7 +74,7 @@ internal class DiscordPresenceSender(
 
     fun submit(
         frame: String,
-        source: DiscordActivity?,
+        source: ActivityPayload?,
         kind: DiscordPresenceKind,
         onSuccess: () -> Unit,
         onFailure: () -> Unit,
