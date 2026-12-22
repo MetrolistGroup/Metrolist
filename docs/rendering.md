@@ -145,6 +145,8 @@ Seeds use Material's Score over exact color counts from samples of up to 128 pix
 
 Car lights take the primary, secondary and tertiary roles of the scheme the app is showing, but resolve it in `CarLights` without the UI so the lights keep following the music while the screen is off. The tracker repeats the scheme selection of `MetrolistApp` and `MetrolistTheme` from the artwork seed, the theme settings, Android's contrast setting and system configuration changes. Change both places together when theme selection changes. A configuration change also writes the system dark mode to shared settings, as `MetrolistApp` does. Vivid colors keep the hue of a role and raise its saturation, because pale Material tones show as near white on RGB LEDs.
 
+On desktop, the Full screen thumbnail style keeps its cover while lyrics are open. In wide windows the cover shrinks towards the top start corner and fades out above the controls, which move over its faded end, and the lyrics take the controls' place. In narrow and portrait windows the cover blurs and darkens behind the lyrics, which sit above the controls. The Compact style shows a small cover over the controls, beside the lyrics in wide windows and above them otherwise.
+
 On iOS, wide windows can show artwork beside the controls. Portrait windows keep the single-column layout for canvas playback, the active lyric line and full lyrics. In landscape the lyrics get the wider pane, with the playback and queue controls grouped alongside them.
 
 The landscape TV player uses Liquid's own shading behind the controls. Fullscreen covers and other artwork backgrounds keep the TV scrim. Solid backgrounds keep their surface and content color pair. Both color changes animate with the theme motion scheme.
