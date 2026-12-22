@@ -79,7 +79,6 @@
     <string name="openrouter_auth_instruction">Ielīmējiet autorizācijas kodu, ko OpenRouter parāda pārlūkprogrammā.</string>
     <string name="openrouter_auth_code">Autorizācijas kods</string>
     <string name="ai_translation_enable">Tulkot dziesmu vārdus</string>
-    <string name="ai_translation_enable_description">Rādīt dziesmas vārdus jūsu valodā zem oriģinālajiem vārdiem</string>
     <string name="artist_latest_release">Jaunākais izdevums</string>
     <string name="error_occurred">Radās kļūda</string>
     <string name="lyrics_romanization_enable">Dziesmu vārdi ar latīņu burtiem</string>
