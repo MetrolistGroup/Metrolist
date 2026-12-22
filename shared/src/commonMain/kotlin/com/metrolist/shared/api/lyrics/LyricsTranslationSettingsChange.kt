@@ -24,9 +24,12 @@ data class LyricsTranslationSettingsChange(
 }
 
 private data class LyricsTranslationSettings(
-    val active: Boolean,
+    val enabled: Boolean,
+    val shown: Boolean,
     val targetLanguage: String,
-)
+) {
+    val active: Boolean get() = enabled && shown
+}
 
 /** [appliedLanguage] is the language the open song was last translated to, so a change made while inactive is not lost. */
 private data class LyricsTranslationSettingsState(
@@ -38,7 +41,8 @@ private data class LyricsTranslationSettingsState(
 fun lyricsTranslationSettingsChanges(): Flow<LyricsTranslationSettingsChange> =
     snapshotFlow {
         LyricsTranslationSettings(
-            active = Settings.shared.lyricsAiTranslationEnabled && Settings.shared.lyricsShowTranslations,
+            enabled = Settings.shared.lyricsAiTranslationEnabled,
+            shown = Settings.shared.lyricsShowTranslations,
             targetLanguage = lyricsTranslationTargetLanguage(),
         )
     }.distinctUntilChanged()

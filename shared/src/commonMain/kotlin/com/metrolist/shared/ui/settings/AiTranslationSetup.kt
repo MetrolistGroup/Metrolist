@@ -122,7 +122,10 @@ internal fun AiTranslationSetup(
     }
     var finished by rememberSaveable { mutableStateOf(false) }
     var verifying by remember { mutableStateOf(false) }
-    val signedIn = settings.lyricsAiCredentials("OpenRouter").first.isNotBlank()
+    // Signing in again replaces a rejected key only once it worked, so nothing the user saved is lost on the way.
+    var rejectedKey by remember { mutableStateOf("") }
+    val openRouterKey = settings.lyricsAiCredentials("OpenRouter").first
+    val signedIn = openRouterKey.isNotBlank() && openRouterKey != rejectedKey
     var failure by remember(useOpenRouter, language, signedIn) { mutableStateOf<LyricsTranslationFailure?>(null) }
 
     fun turnOn() {
@@ -172,7 +175,7 @@ internal fun AiTranslationSetup(
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        failure?.let { SetupFailure(it, useOpenRouter) }
+                        failure?.let { SetupFailure(it, useOpenRouter, onSignInAgain = { rejectedKey = openRouterKey }) }
                         SetupButton(
                             text =
                                 when {
@@ -290,6 +293,7 @@ private fun SetupError(text: StringResource) {
 private fun SetupFailure(
     failure: LyricsTranslationFailure,
     openRouter: Boolean,
+    onSignInAgain: () -> Unit,
 ) {
     var browserFailed by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -303,11 +307,7 @@ private fun SetupFailure(
                     }
 
                     LyricsTranslationFailure.AUTHENTICATION -> {
-                        Res.string.ai_setup_sign_in_again to
-                            {
-                                Settings.shared.lyricsOpenRouterOAuthKey = ""
-                                Settings.shared.setLyricsAiApiKey("OpenRouter", "")
-                            }
+                        Res.string.ai_setup_sign_in_again to onSignInAgain
                     }
 
                     LyricsTranslationFailure.CREDIT_LIMIT -> {
