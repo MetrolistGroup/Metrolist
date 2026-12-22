@@ -18,6 +18,7 @@
     </plurals>
     <!-- Home -->
     <string name="history">履歴</string>
+    <string name="recently_played">最近再生した曲</string>
     <string name="mood_and_genres">ムードとジャンル</string>
     <string name="account">アカウント</string>
     <string name="quick_picks">おすすめ</string>
