@@ -182,10 +182,6 @@ suspend fun removeSongFromStoredPlaylist(
         }
         if (entity != null) check(entity.isEditable)
         check(repository.canManagePlaylists()) { "YouTube Music sign-in is required" }
-        if (entity != null && removePendingOccurrences(database, entity, song.id)) {
-            PlaylistChanges.notifyChanged(remoteId)
-            return@playlistMutation
-        }
         try {
             val result =
                 removeRemoteOccurrences(database, repository, remoteId, entity, song.id) {
@@ -221,23 +217,6 @@ private suspend fun storedOccurrences(
 ): List<PlaylistSongMap> {
     if (entity == null) return emptyList()
     return database.dao().playlistSongMaps(entity.id, Int.MIN_VALUE).filter { it.songId == songId }
-}
-
-// Adds made offline never reached YouTube, so when the song has only those, cancelling them needs no request.
-private suspend fun removePendingOccurrences(
-    database: MusicDatabase,
-    entity: PlaylistEntity,
-    songId: String,
-): Boolean {
-    if (storedOccurrences(database, entity, songId).let { it.isEmpty() || it.any { map -> map.pendingAccountKey == null } }) return false
-    return playlistAddMutex.withLock {
-        // A resend may have sent one while the lock was awaited, and that one now has to be removed on YouTube.
-        val pending = storedOccurrences(database, entity, songId)
-        if (pending.isEmpty() || pending.any { it.pendingAccountKey == null }) return@withLock false
-        val gone = pending.mapTo(mutableSetOf()) { it.id }
-        deletePlaylistOccurrences(database, entity.id, select = { gone }, remoteSongCount = { current, _ -> current })
-        true
-    }
 }
 
 // No request: the sheet's membership check already read these pages.
@@ -283,6 +262,7 @@ private suspend fun removeRemoteOccurrences(
     // Taken before YouTube is read: a row a save commits later may be missing from the read, yet it exists on YouTube.
     val known = storedOccurrences(database, entity, songId)
     val knownIds = known.mapTo(mutableSetOf()) { it.id }
+    val pendingIds = known.filter { it.pendingAccountKey != null }.mapTo(mutableSetOf()) { it.id }
     val occurrences =
         read().let { partial ->
             // Duplicates are rare and adds already prompt for them, so every page is read only when the stored copy has more
@@ -294,6 +274,8 @@ private suspend fun removeRemoteOccurrences(
         // Re-read, since an add or resend may have committed rows while YouTube was read.
         val stored = storedOccurrences(database, entity, songId)
         val earlier = stored.filter { it.id in knownIds }
+        // A resend may have sent one of these after YouTube was read, possibly without an item ID, so the read can't vouch for it.
+        val resent = earlier.filter { it.id in pendingIds && it.pendingAccountKey == null }.mapTo(mutableSetOf()) { it.id }
         val itemIds = occurrences.itemIds.toSet()
         // An add can store no item ID, so such rows stand in for removed IDs that match no stored row.
         val withoutId =
@@ -301,13 +283,17 @@ private suspend fun removeRemoteOccurrences(
                 emptyList()
             } else {
                 val unmatched = itemIds.count { id -> stored.none { it.setVideoId == id } }
-                earlier.filter { it.pendingAccountKey == null && it.setVideoId == null }.take(unmatched)
+                earlier.filter { it.pendingAccountKey == null && it.setVideoId == null && it.id !in resent }.take(unmatched)
             }
-        // Adds still waiting to be resent exist only here, so they are removed without a request.
+        // Adds still waiting to be resent are removed here as well as on YouTube, since a resend that timed out may have arrived.
+        // Pending rows saved after the snapshot belong to a later add and stay.
         val gone =
             stored
-                .filter { it.pendingAccountKey != null || it.setVideoId in itemIds || (occurrences.complete && it.id in knownIds) }
-                .plus(withoutId)
+                .filter {
+                    (it.pendingAccountKey != null && it.id in knownIds) ||
+                        it.setVideoId in itemIds ||
+                        (occurrences.complete && it.id in knownIds && it.id !in resent)
+                }.plus(withoutId)
                 .mapTo(mutableSetOf()) { it.id }
         // Earlier rows left over may or may not still exist on YouTube, so the count is unknown.
         val countKnown = earlier.all { it.id in gone }
