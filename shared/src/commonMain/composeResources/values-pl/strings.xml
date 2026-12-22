@@ -1030,6 +1030,9 @@
     <string name="ai_openrouter_oauth_active">Zalogowano przez OpenRouter. Po zalogowaniu aplikacja ignoruje klucz API podany poniżej.</string>
     <string name="ai_model_same_as_translation">Tak jak model tłumaczenia</string>
     <string name="ai_model_search">Szukaj modeli</string>
+    <string name="ai_model_recommended">Polecane do tekstów utworów</string>
+    <string name="ai_model_others">Inne modele, nietestowane z tekstami utworów</string>
+    <string name="ai_model_show_all">Pokaż wszystkie modele</string>
     <string name="ai_model_custom_id">Użyj niestandardowego ID modelu</string>
     <string name="ai_model_price">%1$s wej. / %2$s wyj. za 1 mln tokenów</string>
     <string name="ai_model_free">Darmowy</string>
@@ -1837,7 +1840,6 @@
     <string name="playback_error">Błąd odtwarzania</string>
     <string name="spotify_login_title">Zaloguj się do Spotify</string>
     <string name="spotify_login_unavailable">Logowanie do Spotify niedostępne</string>
-    <string name="spotify_webview_not_writable">Logowanie do Spotify nie powiodło się, ponieważ profil WebView jest tylko do odczytu.</string>
     <string name="webview_runtime_unavailable">Nie udało się uruchomić wbudowanej przeglądarki. Zainstaluj lub napraw środowisko Microsoft Edge WebView2 Runtime, a następnie uruchom ponownie aplikację Metrolist.</string>
     <string name="spotify_session_read_failed">Nie udało się odczytać sesji Spotify.</string>
     <string name="spotify_session_sign_in">Zaloguj się do Spotify, aby kontynuować</string>
