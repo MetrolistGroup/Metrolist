@@ -594,6 +594,9 @@
     <string name="lyrics_provider_kugou_description">LRC с синхронизацией по строкам и сопоставлением длительности, особенно полезен для китайской и азиатской музыки</string>
     <string name="lyrics_provider_paxsenix_description">Ищет в Apple Music и получает тексты песен с синхронизацией по словам, бэк-вокалом и транслитерацией</string>
     <string name="lyrics_provider_lyrics_plus_description">Мультибэкендный источник с синхронизацией по словам или строкам, ролями исполнителей, бэк-вокалом и транслитерацией</string>
+    <string name="lyrics_provider_youtube_captions_description">Субтитры конкретного видео на YouTube с пословной синхронизацией, если она доступна</string>
+    <string name="lyrics_provider_youtube_music_description">Построчно синхронизированный или обычный текст из YouTube Music</string>
+    <string name="lyrics_provider_simpmusic_description">Тексты от сообщества, подбираемые по YouTube ID. Автоматический поиск использует этот источник только для клипов.</string>
     <string name="lyrics_provider_unknown_description">Дополнительный источник текста песен</string>
     <string name="lyrics_text_position_left">Слева</string>
     <string name="lyrics_text_position_center">По центру</string>
@@ -1834,7 +1837,6 @@
     <string name="playback_error">Ошибка воспроизведения</string>
     <string name="spotify_login_title">Вход в Spotify</string>
     <string name="spotify_login_unavailable">Авторизация Spotify недоступна</string>
-    <string name="spotify_webview_not_writable">Авторизация Spotify не может начаться, так как профиль WebView недоступен для записи.</string>
     <string name="webview_runtime_unavailable">Не удалось запустить встроенный браузер. Установите или восстановите Microsoft Edge WebView2 Runtime, а затем перезапустите Metrolist.</string>
     <string name="spotify_session_read_failed">Не удалось прочесть сессию Spotify.</string>
     <string name="spotify_session_sign_in">Войдите в Spotify, чтобы продолжить</string>
@@ -1907,6 +1909,8 @@
     <string name="settings_color_hex">HEX-цвет</string>
     <string name="settings_home_sections">Разделы Главной</string>
     <string name="settings_home_sections_description">Выберите, какие секции будут отображаться на главной странице</string>
+    <string name="settings_home_sections_selected_only">Показывать только выбранные разделы</string>
+    <string name="settings_home_sections_selected_only_description">Новые разделы будут скрыты, пока вы не включите их здесь.</string>
     <string name="settings_home_section_items">%1$d элементов</string>
     <string name="settings_home_section_dynamic">Динамические секции для главной страницы</string>
     <!-- macOS Application Menu Bar strings -->
@@ -1994,6 +1998,7 @@
     <string name="windows_login_helper">Помощник авторизации Windows</string>
     <string name="start_login_process">Начать процесс авторизации</string>
     <string name="complete_sign_in">Завершить вход</string>
+    <string name="login_webview_unavailable">Не удалось открыть страницу входа. Включите или обновите Android System WebView либо Chrome и повторите попытку.</string>
     <string name="youtube_login_webview_unwritable">Вход в YouTube не может начаться, так как его папка данных WebView недоступна для записи.</string>
     <string name="discord_login_webview_unwritable">Вход в Discord не может начаться, так как его папка данных WebView недоступна для записи.</string>
     <string name="confirm_delete_stored_audio">Выбранные сохраненные аудиофайлы будут удалены.</string>
@@ -2049,6 +2054,7 @@
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
     <string name="edit_sidebar">Редактировать боковую панель</string>
+    <string name="edit_sidebar_summary">Показать, скрыть или изменить порядок пунктов боковой панели</string>
     <string name="exit_fullscreen">Выйти из полноэкранного режима</string>
     <string name="fullscreen">Полноэкранный режим</string>
     <string name="go_back">Назад</string>
@@ -2521,6 +2527,7 @@
     <string name="no_compatible_devices">Совместимые устройства Google Cast, FCast, DLNA или Metrolist не найдены.</string>
     <string name="playlist_order_original">Порядок плейлиста</string>
     <string name="album_order_original">Порядок альбома</string>
+    <string name="show_player_collapse_button">Показывать кнопку сворачивания плеера</string>
     <string name="show_player_cast_button">Кнопка трансляции</string>
     <string name="show_player_video_button">Переключатель аудио и видео</string>
     <string name="onboarding_language_lyrics_description">Выберите язык приложения и способ показа текстов песен.</string>
