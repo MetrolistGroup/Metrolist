@@ -56,7 +56,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -293,14 +292,32 @@ private fun PlayerDisplayHeader(
     buttonHeight: Dp,
     actions: (@Composable () -> Unit)?,
 ) {
+    val titleStyle = MaterialTheme.typography.displayLargeEmphasized
     val artistStyle = MaterialTheme.typography.headlineSmall
     val artistScale = scale.coerceIn(0.75f, 1.5f)
     Column(Modifier.fillMaxWidth()) {
-        PlayerDisplayTitle(
-            title = currentTrack?.title ?: stringResource(Res.string.not_playing),
+        Text(
+            currentTrack?.title ?: stringResource(Res.string.not_playing),
+            style =
+                titleStyle.copy(
+                    fontSize = maxOf(titleStyle.fontSize.value * scale, MaterialTheme.typography.titleLarge.fontSize.value).sp,
+                    lineHeight = 1.2.em,
+                ),
+            fontWeight = FontWeight.Bold,
             color = textColor,
-            scale = scale,
-            modifier = Modifier.fillMaxWidth().openAlbumOnClick(currentTrack),
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .openAlbumOnClick(currentTrack)
+                    .playbackMarquee(
+                        iterations = if (UiState.videoFullscreenObscuresPlayer) 0 else 1,
+                        initialDelayMillis = 2000,
+                        // Larger text needs more speed to scroll by in a similar time.
+                        velocity = (60.dp * scale).coerceAtLeast(30.dp),
+                    ),
         )
         Spacer(Modifier.height(12.dp * scale))
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -324,36 +341,6 @@ private fun PlayerDisplayHeader(
         }
     }
 }
-
-/** Shrinks the title until it fits two lines without splitting a word. Text auto-size keeps the smaller size after the pane grows back. */
-@Composable
-private fun PlayerDisplayTitle(
-    title: String,
-    color: Color,
-    scale: Float,
-    modifier: Modifier = Modifier,
-) {
-    val measurer = rememberTextMeasurer()
-    val minSize = MaterialTheme.typography.titleLarge.fontSize.value
-    val baseStyle = MaterialTheme.typography.displayLargeEmphasized.copy(fontWeight = FontWeight.Bold, lineHeight = 1.1.em)
-    BoxWithConstraints(modifier) {
-        val width = constraints.maxWidth
-        val style =
-            remember(measurer, title, width, scale, baseStyle, minSize) {
-                val maxSize = (baseStyle.fontSize.value * scale).coerceAtLeast(minSize)
-                (0..TITLE_SIZE_STEPS)
-                    .asSequence()
-                    .map { step -> baseStyle.copy(fontSize = lerp(maxSize, minSize, step / TITLE_SIZE_STEPS.toFloat()).sp) }
-                    .firstOrNull { candidate ->
-                        val layout = measurer.measure(title, candidate, maxLines = 2, constraints = Constraints(maxWidth = width))
-                        !layout.hasVisualOverflow && layout.multiParagraph.minIntrinsicWidth <= width
-                    } ?: baseStyle.copy(fontSize = minSize.sp)
-            }
-        Text(title, style = style, color = color, maxLines = 2, overflow = TextOverflow.Ellipsis)
-    }
-}
-
-private const val TITLE_SIZE_STEPS = 12
 
 @Composable
 private fun TrackLikeShareButtons(
