@@ -2225,7 +2225,6 @@
     <string name="failed_to_load_logs">Cant load logz: %1$s</string>
     <string name="logs_exported_to">Logz exported to: %1$s</string>
     <string name="failed_to_export_logs">Cant export logz</string>
-    <string name="expand_sidebar">Expand sidebar</string>
     <string name="imported_playlist">Imported playlist</string>
     <string name="song_type">Song</string>
     <!-- Playlist Imports -->
