@@ -92,6 +92,36 @@ jobs:
           submodules: recursive
           persist-credentials: false
 
+      # Setup that nothing else needs yet overlaps the cache restores and the Kotlin compilation.
+      - name: Generate installer icons
+        id: icons
+        background: true
+        uses: ./.github/actions/generate-icons
+
+      - name: Prepare Linux native dependencies and user scope
+        id: packages
+        background: true
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential zlib1g-dev libfreetype-dev libasound2-dev \
+            libx11-dev libxext-dev libxrender-dev libxtst-dev libxi-dev xvfb xauth scrot \
+            imagemagick libgl1-mesa-dri dbus-user-session libdrm2 libegl1 libfontconfig1 \
+            libgl1 libpulse0 libva-drm2 libva2 libxcb-shm0
+          sudo loginctl enable-linger "$(id -un)"
+          sudo systemctl start "user@$(id -u).service"
+          echo "XDG_RUNTIME_DIR=/run/user/$(id -u)" >> "$GITHUB_ENV"
+          echo "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus" >> "$GITHUB_ENV"
+
+      - name: Set up Windows login helper SDK
+        id: dotnet
+        background: true
+        if: runner.os == 'Windows'
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          global-json-file: metro-wv2-helper/global.json
+
       - name: Prepare desktop FFmpeg
         uses: ./.github/actions/desktop-ffmpeg
         with:
@@ -106,14 +136,28 @@ jobs:
           cache-read-only: ${{ inputs.platform != 'windows-x64' || inputs.test-signing }}
           persist-configuration-cache: 'false'
 
-      - name: Generate installer icons
-        uses: ./.github/actions/generate-icons
+      - name: Compile shared desktop code
+        id: shared
+        background: true
+        shell: bash
+        env:
+          LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
+          LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
+          LYPRIO_BASE_URL: ${{ secrets.LYPRIO_BASE_URL }}
+          LYPRIO_HMAC_KEY: ${{ secrets.LYPRIO_HMAC_KEY }}
+        run: |
+          ./gradlew -I scripts/desktop-native-image/prepare.init.gradle \
+            -PnativeExperimentDir="$NATIVE_WORK" -Pmetrolist.debug=false \
+            :shared:desktopJar --no-build-cache --no-configuration-cache
 
       - name: Cache verified GraalVM archives
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ${{ runner.tool_cache }}/metrolist-graalvm/archives
           key: graalvm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/graalvm-pins.json', 'scripts/desktop-native-image/toolchain.py') }}
+
+      - name: Wait for tools and system packages
+        wait: [icons, packages, dotnet]
 
       - name: Install pinned GraalVM
         shell: bash
@@ -123,31 +167,11 @@ jobs:
             --destination "$RUNNER_TOOL_CACHE/metrolist-graalvm/current"
           mkdir -p "$NATIVE_WORK/evidence"
 
-      - name: Prepare Linux native dependencies and user scope
-        if: runner.os == 'Linux'
-        shell: bash
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y build-essential zlib1g-dev libfreetype-dev libasound2-dev \
-            libx11-dev libxext-dev libxrender-dev libxtst-dev libxi-dev xvfb xauth scrot \
-            imagemagick libgl1-mesa-dri dbus-user-session libdrm2 libegl1 libfontconfig1 \
-            libgl1 libpulse0 libva-drm2 libva2 libxcb-shm0
-          sudo loginctl enable-linger "$(id -un)"
-          sudo systemctl start "user@$(id -u).service"
-          echo "XDG_RUNTIME_DIR=/run/user/$(id -u)" >> "$GITHUB_ENV"
-          echo "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus" >> "$GITHUB_ENV"
-
       - name: Prepare ARM64 WebView
         if: inputs.platform == 'linux-arm64'
         uses: ./.github/actions/prepare-linux-webview
         with:
           cache-read-only: 'true'
-
-      - name: Set up Windows login helper SDK
-        if: runner.os == 'Windows'
-        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
-        with:
-          global-json-file: metro-wv2-helper/global.json
 
       - name: Build Windows login helper
         if: runner.os == 'Windows'
@@ -162,6 +186,9 @@ jobs:
           dotnet publish metro-wv2-helper/metro-wv2-helper.csproj --configuration Release --runtime win-x64 --self-contained true --output desktopApp/src/desktopMain/resources/windows -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false -p:PublishReadyToRun=true @versionArgs
           if ($LASTEXITCODE -ne 0) { throw 'Windows login helper build failed' }
 
+      - name: Wait for shared desktop code
+        wait: shared
+
       - name: Prepare native application inputs
         shell: bash
         env:
@@ -172,7 +199,9 @@ jobs:
         run: |
           ./gradlew -I scripts/desktop-native-image/prepare.init.gradle \
             -PnativeExperimentDir="$NATIVE_WORK" -Pmetrolist.debug=false \
-            :desktopApp:prepareNativeImage --no-daemon --no-build-cache --no-configuration-cache
+            :desktopApp:prepareNativeImage --no-build-cache --no-configuration-cache
+          # Native Image needs the memory that the idle daemon holds.
+          ./gradlew --stop
 
       - name: Trace Windows startup when a desktop is available
         # Signing must use the same checked-in reachability metadata as release tags.
