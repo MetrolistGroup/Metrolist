@@ -2269,7 +2269,6 @@
     <string name="failed_to_load_logs">Échec du chargement des journaux : %1$s</string>
     <string name="logs_exported_to">Journaux exportés vers : %1$s</string>
     <string name="failed_to_export_logs">Échec de l'exportation des journaux</string>
-    <string name="expand_sidebar">Afficher la barre latérale</string>
     <string name="imported_playlist">Playlist importée</string>
     <string name="song_type">Titre</string>
     <!-- Playlist Imports -->
