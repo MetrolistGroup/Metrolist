@@ -1431,12 +1431,6 @@ fun PlayerScreen(
                 animationSpec = if (!playerContentState.isActive) snap() else spring(),
                 label = "TextBackgroundColor",
             )
-            platform.PlayerWindowEffects(
-                hideSystemBars = shouldHideSystemBars,
-                lockLandscape =
-                    !isTv && isFullscreen && !bottomSheetState.isCollapsed && !bottomSheetState.isDismissed,
-                lightStatusBars = (textBackgroundColor.luminance() < 0.5f).takeIf { playerContentState.isVisible },
-            )
 
             val useTabletLayout = isTv && useLandscapeLayout && minOf(screenWidth, maxHeight) >= 600.dp
             val compactPortraitHeight = !useLandscapeLayout && maxHeight < 560.dp
@@ -1475,6 +1469,18 @@ fun PlayerScreen(
                     expandedBound = if (useLandscapeLayout) maxHeight else maxHeight - queueSheetTopPadding,
                     initialAnchor = COLLAPSED_ANCHOR,
                 )
+            val lightStatusBars =
+                if (!useLandscapeLayout && queueSheetState.progress > 0.5f) {
+                    playerAppColorScheme.surface.luminance() >= 0.5f
+                } else {
+                    textBackgroundColor.luminance() < 0.5f
+                }
+            platform.PlayerWindowEffects(
+                hideSystemBars = shouldHideSystemBars,
+                lockLandscape =
+                    !isTv && isFullscreen && !bottomSheetState.isCollapsed && !bottomSheetState.isDismissed,
+                lightStatusBars = lightStatusBars.takeIf { playerContentState.isVisible },
+            )
 
             fun openQueueSheet() {
                 if (!useLandscapeLayout && uiState.isLyricsExpanded) {
