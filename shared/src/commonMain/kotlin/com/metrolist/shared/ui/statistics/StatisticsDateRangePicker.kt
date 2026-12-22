@@ -45,6 +45,7 @@ import com.metrolist.shared.ui.components.ChipShelf
 import com.metrolist.shared.ui.theme.LocalPlatformDensity
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.datetime.todayIn
@@ -66,7 +67,7 @@ internal fun StatisticsDateRangePicker(
     onDismiss: () -> Unit,
 ) {
     var calendarPeriod by remember { mutableStateOf<StatisticsCalendarPeriod?>(null) }
-    val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
+    val today = Clock.System.todayIn(TimeZoneContext.System.currentTimeZone())
     val start = selected?.start ?: today
     val end = selected?.end ?: today
     val years = minOf(DatePickerDefaults.YearRange.first, start.year)..maxOf(DatePickerDefaults.YearRange.last, end.year)
