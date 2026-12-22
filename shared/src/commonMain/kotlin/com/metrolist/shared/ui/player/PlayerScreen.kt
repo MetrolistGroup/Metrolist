@@ -1470,8 +1470,8 @@ fun PlayerScreen(
                     initialAnchor = COLLAPSED_ANCHOR,
                 )
             val lightStatusBars =
-                if (!useLandscapeLayout && queueSheetState.progress > 0.5f) {
-                    playerAppColorScheme.surface.luminance() >= 0.5f
+                if (!useLandscapeLayout && queueSheetState.progress >= 0.85f) {
+                    playerAppColorScheme.surfaceContainerLow.luminance() >= 0.5f
                 } else {
                     textBackgroundColor.luminance() < 0.5f
                 }
@@ -3254,14 +3254,21 @@ fun PlayerScreen(
                             exit = lyricsSheetExit,
                         ) {
                             if (queueOpen) {
+                                val queueProgress = queueSheetState.progress.coerceIn(0f, 1f)
                                 Box(
                                     modifier =
                                         Modifier
                                             .fillMaxSize()
                                             .drawBehind {
                                                 drawRect(
-                                                    Color.Black.copy(alpha = 0.5f * queueSheetState.progress.coerceIn(0f, 1f)),
+                                                    Color.Black.copy(alpha = 0.5f * queueProgress),
                                                 )
+                                                if (queueSheetTopPadding > 0.dp) {
+                                                    drawRect(
+                                                        color = playerAppColorScheme.surfaceContainerLow.copy(alpha = queueProgress),
+                                                        size = size.copy(height = queueSheetTopPadding.toPx()),
+                                                    )
+                                                }
                                             }.focusProperties { canFocus = false }
                                             .clickable(
                                                 interactionSource = remember { MutableInteractionSource() },
