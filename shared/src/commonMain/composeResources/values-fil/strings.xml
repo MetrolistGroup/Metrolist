@@ -1125,7 +1125,6 @@
     <string name="cd_account_menu">Menu ng account</string>
     <string name="playback_error">Error sa playback</string>
     <string name="spotify_login_unavailable">Hindi available ang Spotify sign-in</string>
-    <string name="spotify_webview_not_writable">Hindi masimulan ang Spotify sign-in dahil hindi maaaring sulatan ang WebView profile nito.</string>
     <string name="spotify_session_read_failed">Hindi mabasa ang Spotify session.</string>
     <string name="spotify_session_sign_in">Sign in sa Spotify para magpatuloy</string>
     <string name="spotify_login_ready">Handa nang buksan ang pag-sign in sa Spotify.</string>
