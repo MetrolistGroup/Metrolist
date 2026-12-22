@@ -1749,8 +1749,6 @@
     <string name="account_logout_confirm">Abmelden?</string>
     <string name="account_logout_message">Sie werden auf diesem Gerät aus Ihrem YouTube Music-Konto abgemeldet. Heruntergeladene und lokal gespeicherte Inhalte bleiben weiterhin verfügbar.</string>
     <string name="account_sign_in">Anmelden</string>
-    <string name="account_keyring_required">Metrolist benötigt Zugriff auf Ihren System-Schlüsselbund, um Ihr Konto wiederherzustellen. Entsperren Sie den Schlüsselbund. Metrolist wird den Vorgang automatisch erneut versuchen.</string>
-    <string name="account_linux_keyring_required">Metrolist benötigt einen System-Schlüsselbund, um Ihr Konto wiederherzustellen. Installieren Sie „libsecret-tools“ oder das Paket Ihrer Distribution, das „secret-tool“ bereitstellt, und stellen Sie sicher, dass Ihr Schlüsselbund aktiv und entsperrt ist. Metrolist wird den Vorgang automatisch erneut versuchen.</string>
     <string name="account_logout_webview_failed">Abgemeldet, aber das WebView-Anmeldeprofil konnte nicht entfernt werden.</string>
     <string name="account_webview_remove_failed">Das WebView-Anmeldeprofil konnte nicht entfernt werden.</string>
     <string name="account_retry_cleanup">Aufräumen erneut versuchen</string>
