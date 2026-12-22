@@ -1728,8 +1728,6 @@
     <string name="account_logout_confirm">Log out?</string>
     <string name="account_logout_message">U will be signed outta ur YouTube Music akkount on dis device. Downloded an local stuff will stay available.</string>
     <string name="account_sign_in">Sign in</string>
-    <string name="account_keyring_required">Metrolist needz access to ur system keyring to restore ur akkount. Unlock teh keyring. Metrolist will try agin on its own.</string>
-    <string name="account_linux_keyring_required">Metrolist needz a system keyring to restore ur akkount. Instawl libsecret-tools or teh package in ur distro dat providez secret-tool. Maek sure ur keyring iz runnin an unlocked. Metrolist will try agin on its own.</string>
     <string name="account_logout_webview_failed">Signed out, but couldnt remoov teh WebView login profile.</string>
     <string name="account_webview_remove_failed">Cant remoov teh WebView login profile.</string>
     <string name="account_retry_cleanup">Try cleanup agin</string>
