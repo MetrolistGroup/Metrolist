@@ -1,14 +1,12 @@
 package com.metrolist.shared.settings
 
+import com.metrolist.shared.constants.IosErasedSecretsKey
 import com.metrolist.shared.utils.Logger
 import com.russhwolf.settings.Settings
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 
 private const val TAG = "IosSecureSettings"
-
-// Holds only the names of erased secrets, never their values.
-private const val ERASED_SECRETS_KEY = "iosErasedSecrets"
 
 /**
  * Serves secrets from memory, because the Keychain rejects every operation while its items are locked.
@@ -32,14 +30,14 @@ internal class IosSecureSettings(
     private var erasedKeys: Set<String>
         get() =
             delegate
-                .getString(ERASED_SECRETS_KEY, "")
+                .getString(IosErasedSecretsKey, "")
                 .split(',')
                 .filterTo(mutableSetOf()) { it.isNotEmpty() }
         set(value) {
             if (value.isEmpty()) {
-                delegate.remove(ERASED_SECRETS_KEY)
+                delegate.remove(IosErasedSecretsKey)
             } else {
-                delegate.putString(ERASED_SECRETS_KEY, value.joinToString(","))
+                delegate.putString(IosErasedSecretsKey, value.joinToString(","))
             }
         }
 
