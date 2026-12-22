@@ -552,7 +552,7 @@ fun SearchScreen(
                             if (voiceSearchEnabled) {
                                 launchVoiceSearch
                             } else {
-                                { navigator.navigate(Screen.Recognition) }
+                                { navigator.openRecognition() }
                             },
                         focusRequester = focusRequester,
                         searchBarEndPadding = searchBarEndPadding,
@@ -571,7 +571,7 @@ fun SearchScreen(
                         .padding(end = 16.dp, bottom = maxOf(imeBottomInset, floatingActionsBottomInset.value) + 16.dp),
             ) {
                 FloatingActionButton(
-                    onClick = { navigator.navigate(Screen.Recognition) },
+                    onClick = { navigator.openRecognition() },
                     shape = RoundedCornerShape(12.dp),
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,

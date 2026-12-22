@@ -199,6 +199,7 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.LocalContentObscured
 import com.metrolist.shared.ui.navigation.LocalNavigator
 import com.metrolist.shared.ui.navigation.LocalRootContentActive
+import com.metrolist.shared.ui.navigation.Navigator
 import com.metrolist.shared.ui.navigation.Screen
 import com.metrolist.shared.ui.theme.ComponentShapes
 import com.metrolist.shared.ui.theme.morphSafe
@@ -240,6 +241,7 @@ fun RecognitionScreen(
     val status by MusicRecognitionService.status.collectAsState()
     val isInternalAudio by MusicRecognitionService.isInternalAudio.collectAsState()
     val pendingLaunchStart by MusicRecognitionService.pendingLaunchStart.collectAsState()
+    val pendingScreenStart by MusicRecognitionService.pendingScreenStart.collectAsState()
     val internalAudioEligible by
         remember(context) {
             MusicRecognitionService.observeInternalAudioEligibility(context)
@@ -355,12 +357,12 @@ fun RecognitionScreen(
         )
     }
 
-    // Saved with the navigation entry, so restoring the screen after process death does not open the microphone again.
-    var autoStartConsumed by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        if (autoStartConsumed) return@LaunchedEffect
-        autoStartConsumed = true
-        if (!isTv && canCapture && status is RecognitionStatus.Ready) startRecognition()
+    // Only an explicit request starts listening; a restored or revisited screen stays in its current state.
+    LaunchedEffect(pendingScreenStart) {
+        if (pendingScreenStart) {
+            MusicRecognitionService.consumeScreenStart()
+            if (!isTv && canCapture && status is RecognitionStatus.Ready) startRecognition()
+        }
     }
 
     BackHandler(enabled = status !is RecognitionStatus.Ready) {
@@ -1605,4 +1607,9 @@ private fun RecognitionNoMatchContent(
         message = message.ifBlank { stringResource(Res.string.recognition_no_match_message) },
         onRetry = onTryAgain,
     )
+}
+
+fun Navigator.openRecognition() {
+    MusicRecognitionService.requestScreenStart()
+    navigate(Screen.Recognition)
 }
