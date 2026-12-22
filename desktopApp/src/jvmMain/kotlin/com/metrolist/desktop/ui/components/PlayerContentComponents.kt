@@ -81,15 +81,25 @@ import com.metrolist.shared.generated.resources.cast
 import com.metrolist.shared.generated.resources.cd_playback_position
 import com.metrolist.shared.generated.resources.exit_fullscreen
 import com.metrolist.shared.generated.resources.fullscreen
+import com.metrolist.shared.generated.resources.integration_off
+import com.metrolist.shared.generated.resources.integration_on
+import com.metrolist.shared.generated.resources.menu_repeat_all
+import com.metrolist.shared.generated.resources.menu_repeat_off
+import com.metrolist.shared.generated.resources.menu_repeat_one
+import com.metrolist.shared.generated.resources.menu_shuffle_off
+import com.metrolist.shared.generated.resources.menu_shuffle_on
 import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.generated.resources.next
 import com.metrolist.shared.generated.resources.not_playing
 import com.metrolist.shared.generated.resources.pause
 import com.metrolist.shared.generated.resources.play
 import com.metrolist.shared.generated.resources.previous
+import com.metrolist.shared.generated.resources.repeat
+import com.metrolist.shared.generated.resources.shuffle
 import com.metrolist.shared.generated.resources.subtitles
 import com.metrolist.shared.generated.resources.video_viewer
 import com.metrolist.shared.generated.resources.view_album
+import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.previewAspectRatio
 import com.metrolist.shared.settings.PlayerBackgroundStyle
@@ -514,9 +524,9 @@ fun PlayerTransportControls(
 }
 
 /** Buttons of the secondary row that move to the player menu when the row is too narrow, the last ones first. */
-private enum class SecondaryAction { CAST, VIDEO, SUBTITLES, FULLSCREEN }
+private enum class SecondaryAction { SHUFFLE, REPEAT, CAST, VIDEO, SUBTITLES, FULLSCREEN }
 
-/** The [SecondaryAction]s that do not fit [width] next to the other buttons and a gap between the two sections. */
+/** The [SecondaryAction]s that do not fit [width] next to the queue, lyrics and volume buttons and a gap between the two sections. */
 @Composable
 private fun secondaryOverflow(
     width: Dp,
@@ -524,15 +534,11 @@ private fun secondaryOverflow(
 ): List<SecondaryAction> {
     val isGuest = ListenTogetherState.isListenTogetherGuest()
     val isClassic = Settings.shared.playerType == PlayerType.CLASSIC
-    val fixedButtons =
-        when {
-            isClassic && isGuest -> 1
-            isClassic -> 2
-            isGuest -> 3
-            else -> 5
-        }
+    val fixedButtons = if (isClassic) 1 else 3
     val actions =
         listOfNotNull(
+            SecondaryAction.SHUFFLE.takeIf { !isGuest },
+            SecondaryAction.REPEAT.takeIf { !isGuest && !isClassic },
             SecondaryAction.CAST.takeIf { !isGuest && Settings.shared.isPlayerCastButtonVisible },
             SecondaryAction.VIDEO.takeIf { shouldShowVideoButton() && Settings.shared.showPlayerVideoButton },
             SecondaryAction.SUBTITLES.takeIf { PlayerState.isVideoActive },
@@ -552,8 +558,29 @@ private fun SecondaryAction.menuAction(
 ): PlayerMenuAction {
     val icon: ImageVector
     val label: StringResource
+    var state: StringResource? = null
     val action: () -> Unit
     when (this) {
+        SecondaryAction.SHUFFLE -> {
+            icon = MetrolistIcons.Rounded.Shuffle
+            label = Res.string.shuffle
+            state = if (PlayerState.shuffleEnabled) Res.string.menu_shuffle_on else Res.string.menu_shuffle_off
+            action = PlayerState::toggleShuffle
+        }
+
+        SecondaryAction.REPEAT -> {
+            val repeatMode = PlayerState.repeatMode
+            icon = if (repeatMode == RepeatMode.ONE) MetrolistIcons.Rounded.RepeatOne else MetrolistIcons.Rounded.Repeat
+            label = Res.string.repeat
+            state =
+                when (repeatMode) {
+                    RepeatMode.OFF -> Res.string.menu_repeat_off
+                    RepeatMode.ONE -> Res.string.menu_repeat_one
+                    RepeatMode.ALL -> Res.string.menu_repeat_all
+                }
+            action = PlayerState::cycleRepeatMode
+        }
+
         SecondaryAction.CAST -> {
             icon = MetrolistIcons.Outlined.Cast
             label = Res.string.cast
@@ -569,6 +596,7 @@ private fun SecondaryAction.menuAction(
         SecondaryAction.SUBTITLES -> {
             icon = MetrolistIcons.Default.ClosedCaption
             label = Res.string.subtitles
+            state = if (PlayerState.isSubtitleActive) Res.string.integration_on else Res.string.integration_off
             action = { PlayerState.isSubtitleActive = !PlayerState.isSubtitleActive }
         }
 
@@ -579,7 +607,7 @@ private fun SecondaryAction.menuAction(
             action = toggleWindowFullscreen
         }
     }
-    return PlayerMenuAction(icon, stringResource(label)) {
+    return PlayerMenuAction(icon, stringResource(label), description = state?.let { stringResource(it) }) {
         onDismiss()
         action()
     }
@@ -606,9 +634,15 @@ private fun PlayerSecondaryButtons(
         modifier = modifier,
         sectioned = !isClassic,
         touchTarget = buttonHeight,
-        onShuffleClick = if (!isListenTogetherGuest) ({ PlayerState.toggleShuffle() }) else null,
+        onShuffleClick =
+            if (!isListenTogetherGuest && SecondaryAction.SHUFFLE !in overflow) ({ PlayerState.toggleShuffle() }) else null,
         isShuffled = PlayerState.shuffleEnabled,
-        onRepeatClick = if (!isListenTogetherGuest && !isClassic) ({ PlayerState.cycleRepeatMode() }) else null,
+        onRepeatClick =
+            if (!isListenTogetherGuest && !isClassic && SecondaryAction.REPEAT !in overflow) {
+                { PlayerState.cycleRepeatMode() }
+            } else {
+                null
+            },
         repeatMode = PlayerState.repeatMode,
         volume = PlayerState.volume,
         onVolumeChange = { PlayerState.setVolumeLevel(it) },
@@ -712,6 +746,8 @@ fun PlayerCoreContent(
                 buttonHeight = buttonHeight,
             )
         val overflowActions = overflow.map { it.menuAction(dialogs, toggleWindowFullscreen, playerMenu::dismiss) }
+        // A short window has no room for artwork, but the lyrics in its place still need some.
+        val minLyricsHeight by animateDpAsState(if (lyrics != null) 200.dp else 0.dp)
         val content = @Composable {
             FullscreenArtwork(
                 currentTrack,
@@ -818,9 +854,11 @@ fun PlayerCoreContent(
                     lerp(stackedArtwork.height, bounds.artwork.height, sideBySideFraction),
                 )
             val artwork = measurables[0].measure(Constraints.fixed(artworkSize.width, artworkSize.height))
-            val lyricsPane = measurables.getOrNull(2)?.measure(Constraints.fixed(controls.width, targetArtworkSize.height))
+            val lyricsHeight = maxOf(targetArtworkSize.height, minLyricsHeight.roundToPx())
+            val lyricsPane = measurables.getOrNull(2)?.measure(Constraints.fixed(controls.width, lyricsHeight))
 
-            val stackedHeight = stackedArtwork.height + controls.height
+            val controlsOffset = maxOf(stackedArtwork.height, minLyricsHeight.roundToPx())
+            val stackedHeight = controlsOffset + controls.height
             val layoutHeight = if (sideBySideFraction > 0f || overlay != null) height else stackedHeight
             val stackedTop = (layoutHeight - stackedHeight) / 2
             layout(width, layoutHeight) {
@@ -842,7 +880,7 @@ fun PlayerCoreContent(
                     }
 
                     else -> {
-                        controls.placeRelative((width - controls.width) / 2, stackedTop + stackedArtwork.height)
+                        controls.placeRelative((width - controls.width) / 2, stackedTop + controlsOffset)
                     }
                 }
             }
