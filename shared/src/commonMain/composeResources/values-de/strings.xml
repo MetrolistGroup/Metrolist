@@ -1026,10 +1026,6 @@
     <string name="ai_api_key_optional">Optional, kostenlose Modelle funktionieren ohne Schlüssel</string>
     <string name="ai_system_prompt_label">System-Prompt</string>
     <string name="ai_translation_enable">Lyrics übersetzen</string>
-    <string name="ai_translation_enable_description">Zeigt Lyrics in deiner Sprache unter den ursprünglichen Zeilen an</string>
-    <string name="ai_translation_for_track">KI-Übersetzung für diesen Titel</string>
-    <string name="ai_translation_new_title">Neue KI-Lyrics-Übersetzung</string>
-    <string name="ai_translation_new_desc">Erstelle eine neue Übersetzung</string>
     <string name="ai_translation_mode_literal">Übersetzung</string>
     <string name="ai_translation_mode_transcribed">Transkription</string>
     <string name="device_language">Gerätesprache</string>
@@ -2036,16 +2032,13 @@
     <string name="shortcut_reload_app">Anwendung neu laden</string>
     <!-- Desktop player & lyrics menu -->
     <string name="add_romanization_below_lyrics">Romanisierung unter Lyrics hinzufügen</string>
-    <string name="ai_translation">KI-Übersetzung</string>
     <string name="allow_song_to_be_liked_again">Zulassen, dass dieser Song erneut gelikt wird</string>
-    <string name="automatic_mode">Automatischer Modus</string>
     <string name="display_gaps_between_sections">Abstände zwischen Lyrics-Abschnitten</string>
     <string name="downloading_percent">Herunterladen… %1$d%2$s</string>
     <string name="follow_agent_positioning_hints">Hinweisen zur Agentenpositionierung folgen</string>
     <string name="hide_lyrics">Lyrics ausblenden</string>
     <string name="hide_queue">Warteschlange ausblenden</string>
     <string name="lyrics_menu">Lyrics-Menü</string>
-    <string name="manual_translate_this_track">Manuell: Diesen Titel übersetzen</string>
     <string name="make_available_offline">Für die Offline-Wiedergabe verfügbar machen</string>
     <string name="media_details">Mediendetails</string>
     <string name="no_provider_results_found">Keine Anbieterergebnisse gefunden</string>
