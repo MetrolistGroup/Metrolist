@@ -27,6 +27,8 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+          # Needs a fine-grained token with Contents and Workflows write access.
+          token: ${{ secrets.UPSTREAM_SYNC_TOKEN }}
 
       - name: Merge upstream main
         id: merge
