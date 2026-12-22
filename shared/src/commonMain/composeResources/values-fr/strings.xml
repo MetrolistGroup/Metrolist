@@ -1783,7 +1783,6 @@
     <string name="playback_error">Erreur de lecture</string>
     <string name="spotify_login_title">Connexion à Spotify</string>
     <string name="spotify_login_unavailable">Connexion à Spotify indisponible</string>
-    <string name="spotify_webview_not_writable">La connexion à Spotify n'est pas disponible parce que le profil d'authentification WebView ne peut être édité.</string>
     <string name="webview_runtime_unavailable">Le navigateur intégré n'a pas pu démarrer. Installez ou réparez Microsoft Edge WebView2 Runtime, puis redémarrez Metrolist.</string>
     <string name="spotify_session_read_failed">Impossible d'accéder à la session Spotify.</string>
     <string name="spotify_session_sign_in">Connectez-vous à Spotify pour continuer</string>
