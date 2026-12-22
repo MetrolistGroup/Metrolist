@@ -78,7 +78,9 @@ Use [right-sizing](https://docs.blacksmith.sh/blacksmith-runners/rightsizing) me
 
 ## Native Image runners
 
-Native jobs run for nightlies, stable releases and manual dispatch, never for PRs. Linux x64, Linux ARM64 and Windows x64 use 8 vCPUs; macOS ARM64 uses the 6-vCPU Apple Silicon tier. CI passes `--dedicated-host` to the builder, so Native Image uses every processor and [up to 85% of system memory](https://www.graalvm.org/jdk25/reference-manual/native-image/overview/BuildOutput/#glossary-build-resources). Its peak RSS on these runners is 11 to 17 GiB.
+Native jobs run for nightlies, stable releases and manual dispatch, never for PRs. Linux x64, Linux ARM64 and Windows x64 use 8 vCPUs; macOS ARM64 uses the 6-vCPU Apple Silicon tier. CI passes `--dedicated-host` to the builder, so Native Image uses every processor and [up to 85% of system memory](https://www.graalvm.org/jdk25/reference-manual/native-image/overview/BuildOutput/#glossary-build-resources). Its peak RSS on these runners is 11 to 17 GiB. On Linux, the Gradle daemon and Native Image also request transparent huge pages, which Ubuntu grants only on request.
+
+Blacksmith assigns AMD EPYC or Intel Xeon hosts to the same Linux label, and the same commit can take 30% longer on EPYC. Compare `user_cpu_seconds` in the evidence artifact and the host's `lscpu` model before crediting a change with a speedup.
 
 The job compiles the desktop code in a [background step](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idstepsbackground) while later steps install GraalVM, system packages and the Windows login helper. `prepareNativeImage` then reuses those outputs in the same Gradle daemon, and `./gradlew --stop` frees its memory before Native Image starts. Do not run two composite actions that share a nested action, such as `generate-icons` and `desktop-ffmpeg`, in the background at once: both download the nested action to the same path, and the runner fails with a missing `action.yml`.
 

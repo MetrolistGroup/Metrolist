@@ -175,6 +175,8 @@ def arguments(graal, work, output, target, experiment=False, agent=None, macos_v
     compiler = graal / 'bin' / ('native-image.cmd' if windows else 'native-image')
     # Native Image sizes itself to the whole host by default, which only a dedicated build machine can afford.
     limits = [] if dedicated_host else ['-J-Xmx12g', '-J-XX:ActiveProcessorCount=4', '--parallelism=2']
+    if dedicated_host and target.startswith('linux-'):
+        limits.append('-J-XX:+UseTransparentHugePages')
     options = [str(compiler), *limits,
                f'-J-Djava.io.tmpdir={work / "native-tmp"}', '--no-fallback',
                os.environ.get('NATIVE_IMAGE_OPTIMIZATION', '-Os') if experiment else '-Os',
