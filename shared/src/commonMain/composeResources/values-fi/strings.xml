@@ -540,6 +540,9 @@
     <string name="lyrics_provider_kugou_description">Riveihin synkronoituja LRC-tiedostoja kestotiedoilla, erityisen hyödyllinen kiinalaiselle/aasialaiselle musiikille</string>
     <string name="lyrics_provider_paxsenix_description">Paxsenix hakee Apple Musicista sanoihin synkronoituja sanoituksia, taustalaulua ja translitterointeja</string>
     <string name="lyrics_provider_lyrics_plus_description">Useamman palvelun lähde sanoihin tai riveihin synkronoituna, laulajien rooleilla, taustalaululla ja translitteroinneilla</string>
+    <string name="lyrics_provider_youtube_captions_description">Tietyn Youtube-videon tekstitykset, sanoihin synkronoituna kun mahdollista</string>
+    <string name="lyrics_provider_youtube_music_description">Riveihin synkronoituja tai synkronoimattomia sanoituksia Youtube Musicista</string>
+    <string name="lyrics_provider_simpmusic_description">Yhteidön tekemiä sanoituksia Youtuben tunnuksen mukaan. Automaattinen haku käyttää tätä lähdettä vain musiikkivideoille.</string>
     <string name="lyrics_provider_unknown_description">Muut sanoituslähteet</string>
     <string name="lyrics_text_position_left">Vasen</string>
     <string name="lyrics_text_position_center">Keskellä</string>
@@ -566,12 +569,18 @@
     <string name="lyrics_active_by_real_timing_description">Korosta jokaista riviä vain niiden oman ajoituksensa ajan myös kun ne ovat limittäin</string>
     <string name="lyrics_progressive_blur">Kasvava sanoitusten sumennus</string>
     <string name="lyrics_progressive_blur_description">Kasvata sanoitusten sumennusta reunoja kohden pitäen aktiivisen rivin kuitenkin selvänä</string>
+    <string name="lyrics_plus_lighter">Plus lighter</string>
+    <string name="lyrics_plus_lighter_desc">Kirkastaa sanoituksia plus-lighter-sekoituksella nestemäisillä taustoilla</string>
     <!-- Privacy Settings -->
     <string name="privacy_settings_title">Tietosuoja</string>
+    <string name="privacy_diagnostics">Vianmääritys</string>
     <string name="sentry_reporting">Kaatumis- ja suorituskykyraportit</string>
     <string name="sentry_reporting_desc">Lähettää kaatumiset, virheet, suorituskykytiedot ja toiston tiedot, kuten kappaleen tiedot, Sentrylle. Poistaa kirjautumistiedot.</string>
     <string name="history_duration_desc">Kuunteluaika, jonka jälkeen kappale lisätään historiaan</string>
     <string name="privacy_blocklists">Estolistat</string>
+    <string name="blocked_songs">Estetyt kappaleet</string>
+    <string name="blocked_songs_desc">Palauta kappaleita, joista et tykännyt tai jotka estit</string>
+    <string name="blocked_songs_empty">Ei estettyjä kappaleita</string>
     <string name="blocked_artists">Estetyt artistit</string>
     <string name="blocked_artists_desc">Nämä artistit piilotetaan jonoista, suosituksista ja tilastoista</string>
     <string name="blocked_artists_empty">Ei estettyjä artisteja</string>
