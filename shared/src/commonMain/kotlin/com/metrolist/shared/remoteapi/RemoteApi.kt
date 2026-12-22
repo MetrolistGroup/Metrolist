@@ -31,6 +31,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.JsonPrimitive
@@ -156,7 +157,7 @@ class RemoteApi(
                 ApiOperation(
                     name = "create_playlist",
                     description =
-                        "Create a library playlist. Songs without a video ID are matched on YouTube Music by title and artist. " +
+                        "Create a library playlist. Songs without a video ID are matched on YouTube Music using the supplied metadata. " +
                             "Pass tracks, text in any format the playlist importer reads " +
                             "(one \"Artist - Title\" per line, CSV, M3U or JSON), or both. " +
                             "Returns the new playlist ID and the songs that could not be matched.",
@@ -310,15 +311,7 @@ class RemoteApi(
             put("playlist", result.playlist.toJson(songCount = null))
             put("added_songs", result.importedSongCount)
             putJsonArray("unmatched_tracks") {
-                unresolved.forEach { track ->
-                    add(
-                        buildJsonObject {
-                            put("title", track.title)
-                            put("artist", track.artist)
-                            track.videoId?.let { put("video_id", it) }
-                        },
-                    )
-                }
+                unresolved.forEach { add(it.toUnmatchedTrack()) }
             }
         }
     }
@@ -451,10 +444,7 @@ class RemoteApi(
                 ?.let { it as? JsonArray ?: throw ApiException("Expected a tracks array.") }
                 ?.map { element ->
                     val track = element as? JsonObject ?: throw ApiException("Expected a track object.")
-                    val videoId = track.string("video_id")?.let(UniversalPlaylistParser::extractVideoId)
-                    val title = track.string("title").orEmpty()
-                    if (title.isBlank() && videoId == null) throw ApiException("Each track needs a title or a valid video ID.")
-                    PlaylistImportManager.CsvTrack(title, track.string("artist").orEmpty(), videoId)
+                    track.toPlaylistTrack()
                 }.orEmpty()
         val parsed =
             try {
@@ -481,6 +471,33 @@ class RemoteApi(
         const val STATE_REFRESH_MS = 300L
     }
 }
+
+internal fun JsonObject.toPlaylistTrack(): PlaylistImportManager.CsvTrack {
+    val videoId = string("video_id")?.let(UniversalPlaylistParser::extractVideoId)
+    val title = string("title").orEmpty()
+    if (title.isBlank() && videoId == null) throw ApiException("Each track needs a title or a valid video ID.")
+    val duration =
+        when (this["duration_seconds"]) {
+            null, JsonNull -> null
+            else -> int("duration_seconds")?.takeIf { it > 0 } ?: throw ApiException("Expected a positive duration_seconds integer.")
+        }
+    return PlaylistImportManager.CsvTrack(
+        title = title,
+        artist = string("artist").orEmpty(),
+        videoId = videoId,
+        album = string("album").orEmpty(),
+        durationSeconds = duration?.toLong(),
+    )
+}
+
+internal fun PlaylistImportManager.CsvTrack.toUnmatchedTrack(): JsonObject =
+    buildJsonObject {
+        put("title", title)
+        put("artist", artist)
+        videoId?.let { put("video_id", it) }
+        if (album.isNotBlank()) put("album", album)
+        durationSeconds?.let { put("duration_seconds", it) }
+    }
 
 private fun SongItem.toJson(): JsonObject =
     buildJsonObject {
@@ -536,12 +553,18 @@ private class SchemaBuilder {
     fun tracksProperty() {
         objectProperty("tracks") {
             put("type", "array")
-            put("description", "Songs to add. Give a video ID, or a title and artist to match.")
+            put("description", "Songs to add. Give a video ID or a title. Artist, album and duration help identify the recording.")
             putJsonObject("items") {
                 put("type", "object")
                 putJsonObject("properties") {
                     putJsonObject("title") { put("type", "string") }
                     putJsonObject("artist") { put("type", "string") }
+                    putJsonObject("album") { put("type", "string") }
+                    putJsonObject("duration_seconds") {
+                        put("type", "integer")
+                        put("minimum", 1)
+                        put("maximum", Int.MAX_VALUE)
+                    }
                     putJsonObject("video_id") { put("type", "string") }
                 }
             }

@@ -49,7 +49,9 @@ curl -H "Authorization: Bearer <token>" -d '{"query":"Daft Punk One More Time"}'
 
 Creating or editing a synced playlist requires YouTube Music sign-in. Local playlists work while signed out.
 
-`create_playlist` and `add_to_playlist` accept `tracks` (objects with `video_id`, or `title` and `artist`) and `text`, which goes through the playlist file parser (`Artist - Title` lines, CSV, M3U, JSON). A track without a valid video ID or title rejects the request before import. The response lists unmatched tracks. If an import stops part way, the error includes the `playlist` and `added_songs` so the client can finish it with `add_to_playlist`.
+`create_playlist` and `add_to_playlist` accept a `tracks` array, playlist `text` (`Artist - Title` lines, CSV, M3U, JSON), or both. Each track object needs a valid `video_id` or a `title`. For title searches, include `artist`, `album` and `duration_seconds` (a positive integer) when available to distinguish recordings.
+
+To retry unmatched songs, pass the response’s `unmatched_tracks` array as `tracks` to `add_to_playlist` with the destination `playlist_id`. The array retains the album and duration when supplied, including those parsed from playlist text. If an import stops part way, the error includes the `playlist` and `added_songs` so the client can finish it with `add_to_playlist`.
 
 ## MCP adapter
 

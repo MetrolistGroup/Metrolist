@@ -47,6 +47,25 @@ class UniversalPlaylistParserTest {
         }
 
     @Test
+    fun tiedBandAndDuetCreditsAreDifferentRecordings() =
+        runTest {
+            val source = CsvTrack("Signal", "Mira&Rio", null, album = "Signal", durationSeconds = 180)
+            val band =
+                song("band").copy(
+                    artists = listOf(ArtistTiny("band-id", "Mira&Rio")),
+                    album = AlbumTiny(null, source.album),
+                    duration = 180,
+                )
+            val duet = band.copy(id = "duet", artists = listOf(ArtistTiny("mira", "Mira"), ArtistTiny("rio", "Rio")))
+            assertEquals(duet, match(source, listOf(duet)))
+            assertEquals(band, match(source, listOf(band, band.copy(id = "reissue"))))
+            assertNull(match(source, listOf(band, duet)))
+            assertNull(match(source, listOf(duet, band)))
+            val unlinked = duet.copy(artists = listOf(ArtistTiny(null, "Mira"), ArtistTiny(null, "Rio")))
+            assertNull(match(source, listOf(unlinked, band)))
+        }
+
+    @Test
     fun titleOnlyFilesRequireOneDistinctExactRecording() =
         runTest {
             val inputs =
@@ -101,6 +120,14 @@ class UniversalPlaylistParserTest {
             assertNull(match(concert, listOf(studio)))
             assertNull(match(source, listOf(live)))
             assertEquals(live, match(concert, listOf(studio, live)))
+            val longLive = studio.copy(album = AlbumTiny(null, "Long Live"))
+            assertEquals(longLive, match(source, listOf(longLive)))
+            assertEquals(studio, match(source.copy(album = "Long Live"), listOf(studio)))
+            val compilation = studio.copy(id = "reissue", album = AlbumTiny(null, "Anthology"))
+            assertNotNull(match(source.copy(durationSeconds = 180), listOf(compilation, longLive)))
+            for (album in listOf("Live", "Signal [Live]", "Signal - LIVE", "Live at the Garden")) {
+                assertNull(match(source, listOf(studio.copy(album = AlbumTiny(null, album)))))
+            }
         }
 
     @Test

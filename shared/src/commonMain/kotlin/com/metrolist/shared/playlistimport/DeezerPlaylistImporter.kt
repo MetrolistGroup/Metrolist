@@ -251,11 +251,28 @@ internal fun JsonObject.deezerTrack(
 ): PlaylistImportManager.CsvTrack? {
     return PlaylistImportManager.CsvTrack(
         title = trackText("title") ?: return null,
-        artist = (this["artist"] as? JsonObject)?.trackText("name") ?: albumArtist.orEmpty(),
+        artist = deezerArtistCredits(albumArtist),
         videoId = null,
         album = (this["album"] as? JsonObject)?.trackText("title") ?: albumName.orEmpty(),
         durationSeconds = (this["duration"] as? JsonPrimitive)?.longOrNull?.takeIf { it > 0 },
     )
+}
+
+private fun JsonObject.deezerArtistCredits(albumArtist: String?): String {
+    val artist = (this["artist"] as? JsonObject)?.trackText("name")
+    val contributors = this["contributors"] as? JsonArray ?: return artist ?: albumArtist.orEmpty()
+    val main = mutableListOf<String>()
+    val guests = mutableListOf<String>()
+    for (item in contributors) {
+        val contributor = item as? JsonObject ?: continue
+        val name = contributor.trackText("name") ?: continue
+        when (contributor.trackText("role")?.lowercase()) {
+            "main" -> main += name
+            "featured", "featuring", "artist", "performer", null -> guests += name
+        }
+    }
+    val primary = artist ?: main.firstOrNull() ?: albumArtist
+    return (listOfNotNull(primary) + main + guests).distinctBy { it.lowercase() }.joinToString()
 }
 
 internal fun deezerApiUrl(value: String): String {

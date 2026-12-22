@@ -23,7 +23,7 @@ private val edition =
         """\b(?:$NAMED_VERSION|live|unplugged|acoustic|cover|remix|mix|karaoke|instrumental|remaster(?:ed)?|demo|slowed|sped up|""" +
             """edit|version|reverb|re recorded|extended|clean|explicit)\b""",
     )
-private val performanceAlbum = Regex("""\blive(?:$| (?:at|from|in|on)\b)""")
+private val performanceAlbum = Regex("""(?i)\blive\s+(?:at|from|in|on)\b|(?:^|[(\[:–—]|\s-)\s*live\s*(?:[)\]]|$)""")
 private val albumEdition = Regex("""\b(?:$NAMED_VERSION|acoustic|unplugged|instrumental|karaoke|remix(?:es)?|remaster(?:ed)?|demo)\b""")
 
 // Keep diacritics and combining marks, including vowels.
@@ -55,8 +55,8 @@ private class Recording(
     val editions =
         buildSet {
             edition.findAll(name).forEach { add(it.value) }
-            // Some live recordings are identified only by the album, even in the songs search.
-            if (performanceAlbum.containsMatchIn(albumName)) add("live")
+            // Keep the punctuation that distinguishes "(Live)" from a title like "Long Live".
+            if (performanceAlbum.containsMatchIn(album)) add("live")
         }
 }
 
@@ -108,6 +108,9 @@ private fun Recording.preferredCopy(
     if (ranked.size == 1 || evidence.compare(best, ranked[1]) != 0) return best
     val tied = ranked.takeWhile { evidence.compare(best, it) == 0 }
 
+    // The search accepts "Mira&Rio" as a duet, but one band credit and two solo credits are distinct.
+    fun SongItem.creditNames() = (canonicalArtists ?: artists).map { key(it.name) }.sorted()
+    val creditedNames = best.song.creditNames()
     val artistIds = mutableMapOf<String, String>()
     val trackNumbers = mutableMapOf<String, Int>()
     var shortest = Long.MAX_VALUE
@@ -115,6 +118,7 @@ private fun Recording.preferredCopy(
     for (candidate in tied) {
         val song = candidate.song
         if (song.isUploaded || candidate.albumName.isBlank()) return null
+        if (song.creditNames() != creditedNames) return null
         if ((song.artworkExplicitness == true) != (best.song.artworkExplicitness == true)) return null
         val length = song.duration?.takeIf { it > 0 } ?: return null
         shortest = minOf(shortest, length)
@@ -131,7 +135,9 @@ private fun Recording.preferredCopy(
         }
     }
     if (tied.all { it.albumName == best.albumName } && (albumName.isEmpty() || best.sameAlbum)) return best
-    if (edition.containsMatchIn(albumName) || tied.any { edition.containsMatchIn(it.albumName) }) return null
+
+    fun hasVersionLabel(album: String) = edition.findAll(album).any { it.value != "live" || "live" in editions }
+    if (hasVersionLabel(albumName) || tied.any { hasVersionLabel(it.albumName) }) return null
 
     // With a source duration, the closest copies can agree across releases. Without it, require
     // a majority on one album as well as the tight duration spread. A cache entry gets no vote.

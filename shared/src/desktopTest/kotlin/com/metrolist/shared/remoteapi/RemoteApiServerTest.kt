@@ -1,5 +1,6 @@
 package com.metrolist.shared.remoteapi
 
+import com.metrolist.shared.playlistimport.UniversalPlaylistParser
 import com.metrolist.shared.settings.Settings
 import com.russhwolf.settings.MapSettings
 import io.ktor.client.HttpClient
@@ -14,8 +15,10 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.utils.io.ByteReadChannel
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonObject
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -78,6 +81,25 @@ class RemoteApiServerTest {
                 setBody(body)
             }
         }
+
+    @Test
+    fun unmatchedTracksKeepRecordingConstraintsAcrossPlaylistRetries() {
+        val input = "Title,Artist,Album,Duration (ms)\nSignal,Mira,Radio Edit,185000"
+        val unmatched = UniversalPlaylistParser.parseImportable(input).single().toUnmatchedTrack()
+        assertEquals(
+            Json.parseToJsonElement("""{"title":"Signal","artist":"Mira","album":"Radio Edit","duration_seconds":185}"""),
+            unmatched,
+        )
+        val retry = unmatched.toPlaylistTrack()
+        assertEquals("Radio Edit", retry.album)
+        assertEquals(185L, retry.durationSeconds)
+
+        val direct = Json.parseToJsonElement("""{"title":"","artist":"","video_id":"abcdefghijk"}""").jsonObject
+        assertEquals(direct, direct.toPlaylistTrack().toUnmatchedTrack())
+        assertFailsWith<ApiException> {
+            Json.parseToJsonElement("""{"title":"Signal","duration_seconds":-1}""").jsonObject.toPlaylistTrack()
+        }
+    }
 
     @Test
     fun requestsNeedAnAuthorisedClientAndRevokedClientsAreRejected() =

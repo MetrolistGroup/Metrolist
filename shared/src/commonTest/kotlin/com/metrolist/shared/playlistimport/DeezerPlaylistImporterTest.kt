@@ -46,6 +46,7 @@ class DeezerPlaylistImporterTest {
             ) {
                 val tracks = DeezerPlaylistImporter.loadPlaylist("123").getOrThrow().tracks
                 assertEquals(listOf("First", "Second"), tracks.map { it.title })
+                assertEquals(listOf("Mira, Rio, Sol", ""), tracks.map { it.artist })
                 assertEquals(listOf("Record", ""), tracks.map { it.album })
                 assertEquals(listOf(212L, null), tracks.map { it.durationSeconds })
             }
@@ -88,7 +89,7 @@ class DeezerPlaylistImporterTest {
                             progress += loaded to total
                         }.getOrThrow()
                 assertEquals(listOf("First", "Second"), result.tracks.map { it.title })
-                assertEquals(listOf("Track artist", "Album artist"), result.tracks.map { it.artist })
+                assertEquals(listOf("Track artist, Guest", "Album artist"), result.tracks.map { it.artist })
                 assertEquals(listOf("Album", "Album"), result.tracks.map { it.album })
                 assertEquals(listOf("/album/123?", "/album/123/tracks?", "/album/123/tracks?index=1"), requests)
                 assertEquals(2 to 2, progress.last())
@@ -248,7 +249,11 @@ class DeezerPlaylistImporterTest {
         """{"title":"Album","artist":{"name":"Album artist"},"nb_tracks":2,"tracks":{"data":[{"title":"First"}]}}"""
 
     private val albumFirstPage =
-        """{"data":[{"title":"First","artist":{"name":"Track artist"}}],"total":2,"next":"https://api.deezer.com/album/123/tracks?index=1"}"""
+        """
+        {"data":[{"title":"First","artist":null,"contributors":[
+            {"name":"Guest","role":"Featured"},{"name":"Track artist","role":"Main"}
+        ]}],"total":2,"next":"https://api.deezer.com/album/123/tracks?index=1"}
+        """.trimIndent()
 
     private suspend fun withClient(
         engine: MockEngine,
@@ -268,7 +273,9 @@ class DeezerPlaylistImporterTest {
     private val initialPage =
         """
         {"title":"Playlist","nb_tracks":2,"tracks":{
-            "data":[{"title":"First","album":{"title":"Record"},"duration":212}],
+            "data":[{"title":"First","album":{"title":"Record"},"duration":212,"artist":{"name":"Mira"},
+                "contributors":[{"name":"Rio","role":"Featured"},{"name":"Mira","role":"Main"},
+                    {"name":"Writer","role":"Composer"},{"name":" rio "},null,{"name":" "},{"name":"Sol"}]}],
             "next":"https://api.deezer.com/playlist/123/tracks?index=1"
         }}
         """.trimIndent()
