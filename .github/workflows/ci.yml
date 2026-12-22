@@ -61,6 +61,7 @@ jobs:
           python3 scripts/test_linux_appimage_apprun.py
           python3 scripts/test_distribution.py
           python3 scripts/test_generate_altstore_source.py
+          python3 scripts/test_update_ai_models.py
           python3 .github/actions/upload-desktop-sentry/test_verify_metadata.py
 
   android:

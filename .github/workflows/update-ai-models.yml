@@ -1,0 +1,46 @@
+name: Update AI models
+
+on:
+  schedule:
+    - cron: '0 4 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-ai-models
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Check the translation models
+    if: github.ref == 'refs/heads/main'
+    runs-on: ${{ github.event_name == 'schedule' && 'blacksmith-2vcpu-ubuntu-2604;scheduling=flex' || 'blacksmith-2vcpu-ubuntu-2604' }}
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Check out main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+
+      - name: Regenerate the model catalog
+        run: python3 scripts/update_ai_models.py --summary "$GITHUB_STEP_SUMMARY"
+
+      # Repository settings do not let GITHUB_TOKEN open pull requests, so this commits like the Nix release pin.
+      - name: Commit the catalog
+        env:
+          CATALOG: shared/src/commonMain/kotlin/com/metrolist/shared/api/lyrics/AiCuratedModels.kt
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- "$CATALOG"; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(lyrics): update the AI translation model catalog" -- "$CATALOG"
+          for _ in 1 2 3; do
+            git pull --rebase --quiet origin main && git push origin HEAD:main && exit 0
+            sleep 10
+          done
+          exit 1
