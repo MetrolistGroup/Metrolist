@@ -2148,7 +2148,6 @@
     <string name="failed_to_load_logs">로그를 불러오지 못했습니다: %1$s</string>
     <string name="logs_exported_to">로그를 내보낸 위치: %1$s</string>
     <string name="failed_to_export_logs">로그를 내보내지 못했습니다</string>
-    <string name="expand_sidebar">사이드바 펼치기</string>
     <string name="imported_playlist">가져온 재생목록</string>
     <string name="song_type">노래</string>
     <!-- Playlist Imports -->
