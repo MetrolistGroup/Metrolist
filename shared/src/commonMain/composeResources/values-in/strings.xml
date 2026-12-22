@@ -1859,7 +1859,6 @@
     <string name="failed_to_load_logs">Gagal memuat log: %1$s</string>
     <string name="logs_exported_to">Logs diekspor ke: %1$s</string>
     <string name="failed_to_export_logs">Gagal mengekspor log</string>
-    <string name="expand_sidebar">Perluas sidebar</string>
     <string name="imported_playlist">Playlist diimpor</string>
     <string name="song_type">Lagu</string>
     <!-- Playlist Imports -->
