@@ -261,6 +261,7 @@ import com.metrolist.shared.ui.playback.PlaybackUiState
 import com.metrolist.shared.ui.player.LocalPlayerPlatform
 import com.metrolist.shared.ui.player.PlayerScreen
 import com.metrolist.shared.ui.player.collectWhilePlayerActive
+import com.metrolist.shared.ui.requestErrorMessage
 import com.metrolist.shared.ui.screens.AboutScreen
 import com.metrolist.shared.ui.screens.HomeContent
 import com.metrolist.shared.ui.screens.SearchScreen
@@ -325,6 +326,7 @@ import org.jetbrains.compose.resources.PluralStringResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.rememberResourceEnvironment
 import org.jetbrains.compose.resources.stringResource
 import org.koin.mp.KoinPlatform
 import kotlin.time.Duration.Companion.milliseconds
@@ -1122,6 +1124,11 @@ fun MobileApp(
                             MobileRoute.Home -> {
                                 val text = homeContentText()
                                 var isRefreshing by remember { mutableStateOf(false) }
+                                val resourceEnvironment by rememberUpdatedState(rememberResourceEnvironment())
+                                LifecycleStartEffect(homeViewModel) {
+                                    homeViewModel.retryFailedLoad()
+                                    onStopOrDispose { }
+                                }
                                 val showFloatingActions = remember { mutableStateOf(true) }
                                 val fabNestedScrollConnection =
                                     remember {
@@ -1164,7 +1171,16 @@ fun MobileApp(
                                             isRefreshing = isRefreshing,
                                             onRefresh = {
                                                 isRefreshing = true
-                                                homeViewModel.refresh { isRefreshing = false }
+                                                homeViewModel.refresh {
+                                                    isRefreshing = false
+                                                    homeViewModel.errorOverContent?.let { error ->
+                                                        scope.launch {
+                                                            snackbarHostState.showSnackbar(
+                                                                error.requestErrorMessage(Res.string.home_load_failed, resourceEnvironment),
+                                                            )
+                                                        }
+                                                    }
+                                                }
                                             },
                                             state = pullToRefreshState,
                                             indicator = {
@@ -1209,7 +1225,7 @@ fun MobileApp(
                                                 onLoadMore = homeViewModel::loadMoreSections,
                                                 modifier = Modifier.fillMaxSize(),
                                                 header = { _ ->
-                                                    if (homeState.error != null) {
+                                                    if (homeState.showLoadError) {
                                                         item(key = "home_error") {
                                                             Column(
                                                                 Modifier.fillMaxWidth().padding(24.dp),
