@@ -136,6 +136,11 @@ def problems(model, limits, today, waived=frozenset()):
     return found
 
 
+def offered_in_setup(provider, model):
+    """The first-time setup offers models priced at exactly zero, on OpenRouter only the `:free` ones."""
+    return model["input"] == model["output"] == 0 and (provider != "OpenRouter" or model["id"].endswith(":free"))
+
+
 def select(picks, sources, today):
     """Return the usable picks per provider and a line for each pick that was left out."""
     selected, removed = {}, []
@@ -234,9 +239,9 @@ def main():
     today = datetime.now(timezone.utc)
     selected, removed = select(picks, sources, today)
     empty = [provider for provider, models in selected.items() if not models]
-    # The free OpenRouter setup has no other model to offer, so losing every free pick also needs a person.
-    if not any(model["id"].endswith(":free") for model in selected["OpenRouter"]):
-        empty.append("OpenRouter free models")
+    for provider in ("OpenRouter", "Kilo"):
+        if not any(offered_in_setup(provider, model) for model in selected[provider]):
+            empty.append(f"{provider} free models")
     if empty:
         print("\n".join(removed), file=sys.stderr)
         sys.exit(f"No usable pick left for {', '.join(empty)}. Choose replacements in {PICKS.name}.")

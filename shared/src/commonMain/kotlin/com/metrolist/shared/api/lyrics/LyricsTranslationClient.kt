@@ -619,7 +619,7 @@ class LyricsTranslationClient(
                 listOfNotNull(
                     body(schemaFormat).takeIf { curated?.structuredOutput != false },
                     body(buildJsonObject { put("type", JsonPrimitive("json_object")) }),
-                    body(schemaFormat, tuned = false),
+                    body(schemaFormat, tuned = false).takeIf { curated?.structuredOutput != false },
                     body(null),
                     body(null, tuned = false),
                 ).distinct(),
