@@ -225,8 +225,9 @@ fun FullscreenArtwork(
     }
 }
 
-// The title keeps scrolling while any part of it shows, so it only stops once scrolled fully out of view.
-private const val TITLE_MIN_FRACTION_VISIBLE = 0.01f
+// The title keeps scrolling while any part of it shows (the check needs more than this fraction), so it only stops once
+// scrolled fully out of view.
+private const val TITLE_MIN_FRACTION_VISIBLE = 0f
 
 @Composable
 fun PlayerTrackHeader(
