@@ -594,6 +594,9 @@
     <string name="lyrics_provider_kugou_description">Format LRC synchronizowany wierszami z dopasowywaniem czasu trwania, szczególnie przydatny w przypadku muzyki chińskiej i azjatyckiej</string>
     <string name="lyrics_provider_paxsenix_description">Paxsenix przeszukuje Apple Music i pobiera teksty synchronizowane co do słowa, chórki oraz transliteracje</string>
     <string name="lyrics_provider_lyrics_plus_description">Źródło korzystające z kilku usług, z synchronizacją co do słowa lub wersu, podziałem na wykonawców, chórkami i transliteracją</string>
+    <string name="lyrics_provider_youtube_captions_description">Napisy z konkretnego filmu na YouTube, z synchronizacją co do słowa, gdy jest dostępna</string>
+    <string name="lyrics_provider_youtube_music_description">Teksty synchronizowane wierszami lub zwykły tekst z YouTube Music</string>
+    <string name="lyrics_provider_simpmusic_description">Teksty społeczności dopasowywane według identyfikatora YouTube. Automatyczne wyszukiwanie korzysta z tego źródła tylko w przypadku teledysków.</string>
     <string name="lyrics_provider_unknown_description">Dodatkowe źródło tekstów</string>
     <string name="lyrics_text_position_left">Do lewej</string>
     <string name="lyrics_text_position_center">Na środku</string>
@@ -2052,6 +2055,7 @@
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
     <string name="edit_sidebar">Edytuj pasek boczny</string>
+    <string name="edit_sidebar_summary">Pozwala pokazywać, ukrywać i zmieniać kolejność elementów paska bocznego</string>
     <string name="exit_fullscreen">Wyjdź z trybu pełnoekranowego</string>
     <string name="fullscreen">Tryb pełnoekranowy</string>
     <string name="go_back">Wróć</string>
