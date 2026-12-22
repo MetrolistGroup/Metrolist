@@ -28,6 +28,7 @@ import java.net.Inet4Address
 import java.net.Inet6Address
 import java.net.InetAddress
 import java.net.InetSocketAddress
+import java.net.NetworkInterface
 import java.net.Socket
 import java.net.URI
 import java.util.concurrent.TimeUnit
@@ -661,16 +662,22 @@ private fun Element.serviceType(name: String): String? =
     text("serviceType")?.trim()?.takeIf { it.contains(":$name:") && UPNP_SERVICE_TYPE.matches(it) }
 
 /**
- * Whether a description URL received from the network names another device. Host names are refused because they can
- * resolve to a different address on each request, including this device's own.
+ * Whether a description URL received from the network has a literal LAN address other than loopback. Host names are
+ * refused because they can resolve to a different address on each request.
  */
-internal fun isRemoteRendererLocation(location: String): Boolean {
+internal fun isLanRendererLocation(location: String): Boolean {
     val uri = runCatching { URI(location) }.getOrNull() ?: return false
     val host = uri.host ?: return false
     if (!uri.scheme.equals("http", true) || !(host.startsWith('[') || IPV4_LITERAL.matches(host))) return false
     val address = runCatching { InetAddress.getByName(host) }.getOrNull() ?: return false
     return isLocalNetworkAddress(address) && !address.isLoopbackAddress && !address.isAnyLocalAddress
 }
+
+/** Whether [location], which must have a literal address, points back at this device. */
+internal fun isOwnLocation(location: String): Boolean = isOwnAddress(InetAddress.getByName(URI(location).host))
+
+internal fun isOwnAddress(address: InetAddress): Boolean =
+    runCatching { NetworkInterface.getByInetAddress(address) != null }.getOrDefault(false)
 
 internal fun isLocalNetworkAddress(address: InetAddress): Boolean {
     if (address.isAnyLocalAddress || address.isLoopbackAddress || address.isLinkLocalAddress || address.isSiteLocalAddress) return true
@@ -931,7 +938,7 @@ internal suspend fun sonosGroupDevices(speakers: List<CastDevice>): List<CastDev
                     // A known coordinator can still be reached when its topology entry omits Location.
                     speakers.firstOrNull { it.id == id }?.let { return@mapNotNull it.copy(name = zone.name) }
                     runCatching {
-                        require(isRemoteRendererLocation(zone.location))
+                        require(isLanRendererLocation(zone.location) && !isOwnLocation(zone.location))
                         val uri = validatedLocalHttpUri(zone.location)
                         CastDevice(
                             id = id,
