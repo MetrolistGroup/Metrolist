@@ -290,6 +290,7 @@ private fun PlayerDisplayHeader(
     currentTrack: SongItem?,
     textColor: Color,
     scale: Float,
+    buttonHeight: Dp,
     actions: (@Composable () -> Unit)?,
 ) {
     val artistStyle = MaterialTheme.typography.headlineSmall
@@ -318,7 +319,7 @@ private fun PlayerDisplayHeader(
             if (actions != null) {
                 actions()
             } else {
-                TrackLikeShareButtons(currentTrack, height = sideBySideButtonHeight(scale))
+                TrackLikeShareButtons(currentTrack, height = buttonHeight)
             }
         }
     }
@@ -369,7 +370,7 @@ private fun TrackLikeShareButtons(
         },
         groupHeight = height,
         buttonWidth = height + 8.dp,
-        iconSize = height / 2,
+        iconSize = height * BUTTON_ICON_RATIO,
     )
 }
 
@@ -385,7 +386,14 @@ private fun Modifier.openAlbumOnClick(currentTrack: SongItem?): Modifier =
         }
     }
 
-private fun sideBySideButtonHeight(scale: Float): Dp = (48.dp * scale).coerceIn(40.dp, 64.dp)
+/** Icon size of the player's buttons as a share of their height, the same as in [DesktopPlayerConnectedButtonGroup]. */
+private const val BUTTON_ICON_RATIO = 0.6f
+
+/** Grows with the player, but only until the nine buttons of the bottom row still fit [controlsWidth]. */
+private fun sideBySideButtonHeight(
+    scale: Float,
+    controlsWidth: Dp,
+): Dp = minOf(56.dp * scale, (controlsWidth - 24.dp) / 9 - 8.dp).coerceIn(40.dp, 72.dp)
 
 @Composable
 fun PlayerMoreMenu(
@@ -414,7 +422,7 @@ fun PlayerMoreMenu(
                 Icon(
                     MetrolistIcons.Default.MoreVert,
                     contentDescription = null,
-                    modifier = Modifier.size(20.dp),
+                    modifier = Modifier.size(height * BUTTON_ICON_RATIO),
                 )
             }
         }
@@ -638,6 +646,12 @@ fun PlayerCoreContent(
                     ),
                 )
 
+                val buttonHeight =
+                    if (sideBySide) {
+                        sideBySideButtonHeight(sideScale, with(LocalDensity.current) { bounds.controlsWidth.toDp() })
+                    } else {
+                        40.dp
+                    }
                 val textColor = playerContentColor()
                 val headerActions: (@Composable () -> Unit)? =
                     if (isClassic && !isListenTogetherGuest) {
@@ -646,7 +660,7 @@ fun PlayerCoreContent(
                         null
                     }
                 if (sideBySide) {
-                    PlayerDisplayHeader(currentTrack, textColor, sideScale, headerActions)
+                    PlayerDisplayHeader(currentTrack, textColor, sideScale, buttonHeight, headerActions)
                 } else {
                     PlayerTrackHeader(currentTrack, textColor, actions = headerActions)
                 }
@@ -659,20 +673,17 @@ fun PlayerCoreContent(
                     Spacer(Modifier.height(if (sideBySide) 24.dp * sideScale else 14.dp * scale))
 
                     val fillWidth = isClassic || sideBySide
+                    val transportHeight =
+                        if (sideBySide) (112.dp * sideScale).coerceIn(56.dp, 136.dp) else (65.dp * scale).coerceAtLeast(52.dp)
+                    val labelStyle = MaterialTheme.typography.titleLarge
                     PlayerTransportControls(
-                        buttonHeight =
-                            if (sideBySide) {
-                                (112.dp * sideScale).coerceIn(56.dp, 136.dp)
-                            } else {
-                                (65.dp * scale).coerceAtLeast(52.dp)
-                            },
-                        iconSize = if (sideBySide) (36.dp * sideScale).coerceIn(24.dp, 44.dp) else 24.dp,
+                        buttonHeight = transportHeight,
+                        iconSize = transportHeight * BUTTON_ICON_RATIO,
                         labelStyle =
-                            if (sideBySide && sideScale >= 0.9f) {
-                                MaterialTheme.typography.headlineMedium
-                            } else {
-                                MaterialTheme.typography.titleLarge
-                            },
+                            labelStyle.copy(
+                                fontSize = maxOf(transportHeight.value * 0.4f, labelStyle.fontSize.value).sp,
+                                lineHeight = 1.2.em,
+                            ),
                         modifier = if (fillWidth) Modifier.fillMaxWidth() else Modifier.width(298.dp * scale.coerceAtLeast(0.8f)),
                     )
                 }
@@ -687,7 +698,6 @@ fun PlayerCoreContent(
                     ),
                 )
 
-                val buttonHeight = if (sideBySide) sideBySideButtonHeight(sideScale) else 40.dp
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
