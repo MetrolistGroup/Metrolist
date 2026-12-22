@@ -1,5 +1,6 @@
 package com.metrolist.shared.discord
 
+import com.metrolist.shared.backup.isYouTubeVideoId
 import com.metrolist.shared.model.SongItem
 
 object DiscordActivityBuilder {
@@ -34,8 +35,19 @@ object DiscordActivityBuilder {
         val renderedBtn2Label: String?
         val renderedBtn2Url: String?
 
-        val artistId = song.artists.firstOrNull()?.id ?: ""
-        val albumId = song.album?.id ?: ""
+        val songId = song.id.takeIf { !song.isLocal && !it.startsWith("local_") && isYouTubeVideoId(it) }.orEmpty()
+        val songUrl = songId.takeIf { it.isNotEmpty() }?.let { "${DiscordDefaults.YOUTUBE_WATCH_URL}$it" }
+        val artistId =
+            song.artists
+                .firstOrNull()
+                ?.id
+                ?.takeUnless { song.isLocal }
+                .orEmpty()
+        val albumId =
+            song.album
+                ?.id
+                ?.takeUnless { song.isLocal }
+                .orEmpty()
 
         if (advancedMode) {
             state =
@@ -44,7 +56,7 @@ object DiscordActivityBuilder {
                     songTitle,
                     artistName,
                     albumName,
-                    song.id,
+                    songId,
                     artistId,
                     albumId,
                     unknownAlbum,
@@ -55,7 +67,7 @@ object DiscordActivityBuilder {
                     songTitle,
                     artistName,
                     albumName,
-                    song.id,
+                    songId,
                     artistId,
                     albumId,
                     unknownAlbum,
@@ -67,7 +79,7 @@ object DiscordActivityBuilder {
                         songTitle,
                         artistName,
                         albumName,
-                        song.id,
+                        songId,
                         artistId,
                         albumId,
                         unknownAlbum,
@@ -82,7 +94,7 @@ object DiscordActivityBuilder {
                         songTitle,
                         artistName,
                         albumName,
-                        song.id,
+                        songId,
                         artistId,
                         albumId,
                         unknownAlbum,
@@ -97,7 +109,7 @@ object DiscordActivityBuilder {
                         songTitle,
                         artistName,
                         albumName,
-                        song.id,
+                        songId,
                         artistId,
                         albumId,
                         unknownAlbum,
@@ -112,7 +124,7 @@ object DiscordActivityBuilder {
                         songTitle,
                         artistName,
                         albumName,
-                        song.id,
+                        songId,
                         artistId,
                         albumId,
                         unknownAlbum,
@@ -124,7 +136,7 @@ object DiscordActivityBuilder {
             state = artistName
             details = songTitle
             renderedBtn1Label = basicBtn1Label
-            renderedBtn1Url = "${DiscordDefaults.YOUTUBE_WATCH_URL}${song.id}"
+            renderedBtn1Url = songUrl
             renderedBtn2Label = basicBtn2Label
             renderedBtn2Url = DiscordDefaults.BUTTON2_URL
         }
@@ -136,7 +148,7 @@ object DiscordActivityBuilder {
                     songTitle,
                     artistName,
                     albumName,
-                    song.id,
+                    songId,
                     artistId,
                     albumId,
                     unknownAlbum,
@@ -160,7 +172,7 @@ object DiscordActivityBuilder {
                         songTitle,
                         artistName,
                         albumName,
-                        song.id,
+                        songId,
                         artistId,
                         albumId,
                         unknownAlbum,
@@ -174,6 +186,7 @@ object DiscordActivityBuilder {
             button1Url = renderedBtn1Url,
             button2Label = renderedBtn2Label,
             button2Url = renderedBtn2Url,
+            songUrl = songUrl,
         )
     }
 }

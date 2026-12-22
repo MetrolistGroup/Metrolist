@@ -9,6 +9,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.plugins.websocket.DefaultClientWebSocketSession
 import io.ktor.client.plugins.websocket.webSocket
 import io.ktor.client.request.header
+import io.ktor.http.Url
 import io.ktor.websocket.CloseReason
 import io.ktor.websocket.Frame
 import io.ktor.websocket.close
@@ -113,12 +114,16 @@ class DiscordGateway(
             externalScope.launch {
                 try {
                     httpClient.webSocket(url, request = {
-                        header("User-Agent", DiscordSuperProperties.USER_AGENT)
+                        header("User-Agent", DiscordDefaults.userAgent)
                     }) {
                         if (!connectionGeneration.isCurrent(generation) || !connectionAllowed()) {
                             connectedDeferred.completeExceptionally(CancellationException("Superseded Discord connection"))
                             close(CloseReason(4000, "superseded"))
                             return@webSocket
+                        }
+                        val destination = call.request.url
+                        check(destination.protocol.name == "wss" && destination.host == Url(url).host && destination.port == 443) {
+                            "Unexpected Discord gateway destination"
                         }
                         session = this
                         isOpen = true
@@ -298,8 +303,8 @@ class DiscordGateway(
                     "properties",
                     buildJsonObject {
                         put("os", platformOs)
-                        put("browser", platformBrowser)
-                        put("device", if (platformOs == "Android") appId else platformDevice)
+                        put("browser", "Metrolist")
+                        put("device", if (platformOs == "Android") appId else "Metrolist")
                     },
                 )
                 put("compress", false)
@@ -364,7 +369,7 @@ class DiscordGateway(
                         val data = d as? JsonObject ?: buildJsonObject {}
                         _sessionId = (data["session_id"] as? JsonPrimitive)?.content
                         val resumeUrl = (data["resume_gateway_url"] as? JsonPrimitive)?.contentOrNull
-                        if (resumeUrl != null) gatewayUrl = discordResumeGatewayUrl(resumeUrl)
+                        gatewayUrl = discordResumeGatewayUrl(resumeUrl)
                         _events.emit(GatewayEvent.Ready)
                     }
 
@@ -499,15 +504,19 @@ class DiscordGateway(
         private const val OP_DISPATCH = 0
         private const val OP_HEARTBEAT = 1
         private const val OP_IDENTIFY = 2
-        private const val OP_PRESENCE_UPDATE = 3
         private const val OP_RESUME = 6
         private const val OP_RECONNECT = 7
         private const val OP_INVALID_SESSION = 9
         private const val OP_HELLO = 10
         private const val OP_HEARTBEAT_ACK = 11
 
-        // Discord sends resume_gateway_url without a query, but a resume must keep the version and encoding.
-        private fun discordResumeGatewayUrl(resumeUrl: String): String = "${resumeUrl.substringBefore('?').trimEnd('/')}/?$GATEWAY_QUERY"
+        // A resume sends the bearer token. Only reuse Discord gateway hosts and rebuild the query locally.
+        private val gatewayAddress = Regex("""wss://(gateway(?:-[a-z0-9-]+)?\.discord\.gg)(?::443)?/?(?:\?.*)?""")
+
+        internal fun discordResumeGatewayUrl(resumeUrl: String?): String {
+            val host = gatewayAddress.matchEntire(resumeUrl.orEmpty())?.groupValues?.get(1) ?: return DEFAULT_GATEWAY_URL
+            return "wss://$host/?$GATEWAY_QUERY"
+        }
     }
 }
 

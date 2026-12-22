@@ -3,6 +3,7 @@
 package com.metrolist.shared.discord
 
 import androidx.compose.runtime.snapshotFlow
+import com.metrolist.shared.discord.DiscordDefaults.DISCORD_APP_ID
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.app_name
 import com.metrolist.shared.generated.resources.discord_browsing
@@ -53,7 +54,6 @@ data class DiscordErrorInfo(
 
 object DiscordRpcManager {
     private const val TAG = "DiscordSvc"
-    private const val DISCORD_APP_ID = "1447278780795064401"
 
     @Volatile private var initialized: Boolean = false
 
@@ -74,8 +74,6 @@ object DiscordRpcManager {
     @Volatile private var currentIsPlaying: Boolean = false
 
     @Volatile private var imageResolutionJob: Job? = null
-
-    @Volatile private var currentActivityHadImages: Boolean = false
 
     @Volatile private var needsPresenceResend: Boolean = false
 
@@ -308,7 +306,8 @@ object DiscordRpcManager {
         val client = httpClient ?: return null
         return try {
             val response =
-                client.get("https://discord.com/api/v10/users/@me") {
+                client.get("${DiscordDefaults.API}/users/@me") {
+                    header("User-Agent", DiscordDefaults.userAgent)
                     header("Authorization", "Bearer $token")
                 }
             if (response.status.value in 200..299) {
@@ -450,8 +449,6 @@ object DiscordRpcManager {
             return false
         }
 
-        currentActivityHadImages = !activity.largeImage.isNullOrEmpty() || !activity.smallImage.isNullOrEmpty()
-
         val buttons =
             buildList {
                 if (!activity.button1Label.isNullOrEmpty() && !activity.button1Url.isNullOrEmpty()) {
@@ -463,25 +460,20 @@ object DiscordRpcManager {
             }
 
         if (!samePending) imageResolutionJob?.cancel()
-        val activityUrl = songId?.let { "${DiscordDefaults.YOUTUBE_WATCH_URL}$it" }
 
-        val largeImageUrl = activity.largeImage
-        val smallImageUrl = activity.smallImage
+        val largeImageUrl = activity.largeImage.discordArtworkUrl()
+        val smallImageUrl = activity.smallImage.discordArtworkUrl()
         val largeCached = largeImageUrl?.let { DiscordExternalAssets.peekCache(it) }
         val smallCached = smallImageUrl?.let { DiscordExternalAssets.peekCache(it) }
         val allCached = (largeImageUrl == null || largeCached != null) && (smallImageUrl == null || smallCached != null)
 
-        if (allCached && (largeImageUrl != null || smallImageUrl != null)) {
-            return sendPresence(pending, activityUrl, largeCached, smallCached, buttons, force, expiresAt)
-        }
+        val queued = sendPresence(pending, largeCached, smallCached, buttons, force, expiresAt)
 
-        val queued = sendPresence(pending, activityUrl, largeCached, smallCached, buttons, force, expiresAt)
-
-        if (!currentActivityHadImages || accessToken == null || (samePending && imageResolutionJob?.isActive == true)) return queued
+        if (allCached || accessToken == null || (samePending && imageResolutionJob?.isActive == true)) return queued
 
         imageResolutionJob =
             scope.launch {
-                val imageUrls = listOfNotNull(largeImageUrl, smallImageUrl).filter { it.isNotBlank() }
+                val imageUrls = listOfNotNull(largeImageUrl, smallImageUrl)
                 var sentLarge = largeCached
                 var sentSmall = smallCached
                 while (true) {
@@ -494,7 +486,7 @@ object DiscordRpcManager {
                     val latest = pendingActivity ?: return@launch
                     if (latest.songId != songId || latest.status != status || !sameDiscordActivity(latest.activity, activity)) return@launch
                     if (newLarge != sentLarge || newSmall != sentSmall) {
-                        sendPresence(latest, activityUrl, newLarge, newSmall, buttons, expiresAt = expiresAt)
+                        sendPresence(latest, newLarge, newSmall, buttons, expiresAt = expiresAt)
                         sentLarge = newLarge
                         sentSmall = newSmall
                     }
@@ -508,7 +500,6 @@ object DiscordRpcManager {
 
     private fun sendPresence(
         pending: PendingActivity,
-        url: String?,
         largeImage: String?,
         smallImage: String?,
         buttons: List<Pair<String, String>>,
@@ -523,7 +514,8 @@ object DiscordRpcManager {
                 name = activity.name ?: "",
                 type = activityTypeFromInt(activity.activityType),
                 applicationId = DISCORD_APP_ID,
-                url = url,
+                url = activity.songUrl.takeIf { activity.activityType == ActivityType.Streaming.code },
+                detailsUrl = activity.songUrl.takeIf { !activity.details.isNullOrBlank() },
                 details = activity.details,
                 state = activity.state,
                 largeImage = largeImage,

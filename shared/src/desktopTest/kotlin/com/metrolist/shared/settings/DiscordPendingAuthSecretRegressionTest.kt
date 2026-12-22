@@ -2,19 +2,71 @@ package com.metrolist.shared.settings
 
 import com.metrolist.shared.constants.DiscordPendingAuthSessionKey
 import com.metrolist.shared.constants.RemoteApiClientsKey
+import com.metrolist.shared.discord.DiscordAuth
+import com.metrolist.shared.discord.DiscordAuthException
 import com.metrolist.shared.discord.DiscordAuthSession
 import com.metrolist.shared.discord.DiscordAuthSessionStore
+import com.metrolist.shared.discord.DiscordGateway
+import com.metrolist.shared.discord.parseDiscordTokenResponse
 import com.metrolist.shared.remoteapi.ApiClientStore
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.http.HttpStatusCode
+import kotlinx.coroutines.runBlocking
 import java.io.File
 import java.util.Properties
 import kotlin.io.path.createTempDirectory
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
 class DiscordPendingAuthSecretRegressionTest {
+    @Test
+    fun incompleteTokenResponsesCannotReplaceCredentialsOrExposeTheBody() {
+        val response =
+            """{"access_token":"access-sentinel","expires_in":604800,"token_type":"Bearer","scope":"openid sdk.social_layer_presence"}"""
+        assertEquals("refresh-sentinel", parseDiscordTokenResponse(response, "refresh-sentinel").refreshToken)
+        val rotated = response.dropLast(1) + ""","refresh_token":"rotated"}"""
+        assertEquals("rotated", parseDiscordTokenResponse(rotated, "refresh-sentinel").refreshToken)
+
+        val invalidResponses =
+            listOf(
+                response,
+                rotated.dropLast(1),
+                rotated.replace("access-sentinel", ""),
+                rotated.replace("604800", "0"),
+                rotated.replace("sdk.social_layer_presence", "identify"),
+            )
+        for (invalid in invalidResponses) {
+            val failure = assertFailsWith<DiscordAuthException.NetworkFailure> { parseDiscordTokenResponse(invalid) }
+            assertFalse(failure.stackTraceToString().contains("access-sentinel"))
+        }
+    }
+
+    @Test
+    fun failedRefreshKeepsResponseBodyOutOfDiagnostics() =
+        runBlocking {
+            val engine = MockEngine { respond("""{"error_description":"refresh-sentinel"}""", HttpStatusCode.BadRequest) }
+            HttpClient(engine).use { client ->
+                val failure = assertFailsWith<DiscordAuthException.NetworkFailure> { DiscordAuth(client).refresh("refresh-sentinel") }
+                assertFalse(failure.stackTraceToString().contains("refresh-sentinel"))
+            }
+        }
+
+    @Test
+    fun resumeOnlySendsCredentialsToDiscordGateways() {
+        val regional = "wss://gateway-us-east1-b.discord.gg"
+        val initial = DiscordGateway.discordResumeGatewayUrl(null)
+        assertEquals("$regional/?v=10&encoding=json", DiscordGateway.discordResumeGatewayUrl("$regional/?v=9"))
+        for (url in listOf("ws://gateway.discord.gg", "$regional.example.org", "$regional@other.example", "$regional:8080")) {
+            assertEquals(initial, DiscordGateway.discordResumeGatewayUrl(url))
+        }
+    }
+
     @Test
     fun pendingPkceSessionIsStoredOutsidePublicSettings() {
         val root = createTempDirectory("discord-pkce-secret").toFile()

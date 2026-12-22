@@ -41,3 +41,9 @@ The current ktlint engine embeds a Kotlin compiler that uses `sun.misc.Unsafe`. 
 ## Cast TLS
 
 The current Cast sender accepts self-signed TLS certificates on the selected LAN connection without authenticating the receiver. Android lint reports two `TrustAllX509TrustManager` warnings for this shared code. These warnings remain visible. Receiver authentication needs a separate Cast protocol change and receiver testing.
+
+## Discord Rich Presence
+
+Metrolist implements OAuth2 with PKCE and Gateway v10 in shared Kotlin. The [Social SDK 1.11.25943 release notes](https://discord.com/developers/docs/social-sdk/release_notes.html) and [activity definitions](https://discord.com/developers/docs/social-sdk/classdiscordpp_1_1Activity.html) describe the reference client. Metrolist ships no native Discord library. Check the [Gateway activity fields](https://docs.discord.com/developers/events/gateway-events#activity-object) when updating the Kotlin payload.
+
+The app requests only `openid` and `sdk.social_layer_presence`. It links song details to YouTube Music and uses the stream URL field only for streaming. Buttons accept HTTP and HTTPS links without credentials. Artwork registration accepts HTTPS links on the same image hosts as Listen Together.
