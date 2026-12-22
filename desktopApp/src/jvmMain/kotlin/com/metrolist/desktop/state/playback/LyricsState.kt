@@ -590,6 +590,8 @@ open class DesktopLyricsState internal constructor(
                     setManualLyricsTranslation(
                         manualAiTranslationEnabled,
                     )
+                } else if (change.stopsTranslation(translationProgress)) {
+                    setManualLyricsTranslation(false)
                 }
             }.launchIn(scope)
     }
@@ -615,7 +617,10 @@ open class DesktopLyricsState internal constructor(
                 previousRetimeJob?.join()
                 if (currentTrack()?.id != songId || requestId != lyricsRequestId) return@launch
                 try {
-                    val enriched = enrichLyrics(songId, entries, requestId, skipTranslationCache = skipTranslationCache)
+                    val usable = withContext(Dispatchers.IO) { lyricsRepository.withUsableTranslations(songId, entries) }
+                    if (currentTrack()?.id != songId || requestId != lyricsRequestId) return@launch
+                    currentLyricsEntries = usable
+                    val enriched = enrichLyrics(songId, usable, requestId, skipTranslationCache = skipTranslationCache)
                     if (currentTrack()?.id == songId && requestId == lyricsRequestId) {
                         currentLyricsEntries = enriched
                         if (enabled && translationProgress.outcome == null && enriched.none(LyricsEntry::hasTranslation)) {
@@ -660,6 +665,13 @@ open class DesktopLyricsState internal constructor(
                                 manualAiTranslationEnabled = false
                                 translationProgress = LyricsTranslationProgress(outcome = LyricsTranslationOutcome.Failed(failure))
                                 translationFailures.trySend(failure)
+                            }
+                        }
+                    },
+                    onTranslationNotNeeded = {
+                        withContext(Dispatchers.Main) {
+                            if (currentTrack()?.id == songId && requestId == lyricsRequestId) {
+                                translationProgress = translationProgress.copy(outcome = LyricsTranslationOutcome.NothingToTranslate)
                             }
                         }
                     },

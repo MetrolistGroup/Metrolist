@@ -333,12 +333,15 @@ internal fun SettingsUiRegistryBuilder.registerLyricsSettings(host: SharedSettin
                 )
             }
             group("runtime", stringResource(Res.string.ai_runtime)) {
-                switch(
-                    id = "translationEnabled",
-                    title = stringResource(Res.string.ai_translation_enable),
-                    description = stringResource(Res.string.ai_translation_enable_description),
-                    checked = settings.lyricsAiTranslationEnabled,
-                ) { if (it) settings.turnOnLyricsTranslation() else settings.lyricsAiTranslationEnabled = false }
+                // Without a working service the setup above is the way in; it names the service the lyrics go to.
+                if (settings.lyricsAiTranslationEnabled || settings.hasLyricsAiCredentials) {
+                    switch(
+                        id = "translationEnabled",
+                        title = stringResource(Res.string.ai_translation_enable),
+                        description = stringResource(Res.string.ai_translation_enable_description),
+                        checked = settings.lyricsAiTranslationEnabled,
+                    ) { if (it) settings.turnOnLyricsTranslation() else settings.lyricsAiTranslationEnabled = false }
+                }
                 choice(
                     id = "activationMode",
                     title = stringResource(Res.string.ai_translation_trigger),

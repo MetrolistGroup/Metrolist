@@ -10,12 +10,17 @@ import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.runningFold
 
 data class LyricsTranslationSettingsChange(
-    val languageChanged: Boolean,
+    val active: Boolean,
+    val languageChanged: Boolean = false,
 ) {
+    fun stopsTranslation(progress: LyricsTranslationProgress): Boolean = !active && progress.isTranslating
+
     fun needsTranslation(
         lyrics: List<LyricsEntry>,
         progress: LyricsTranslationProgress,
-    ): Boolean = lyrics.isNotEmpty() && (languageChanged || (!progress.isTranslating && lyrics.none(LyricsEntry::hasTranslation)))
+    ): Boolean =
+        active && lyrics.isNotEmpty() &&
+            (languageChanged || (!progress.isTranslating && lyrics.none(LyricsEntry::hasTranslation)))
 }
 
 private data class LyricsTranslationSettings(
@@ -29,7 +34,7 @@ private data class LyricsTranslationSettingsState(
     val change: LyricsTranslationSettingsChange? = null,
 )
 
-/** Emits when AI translation gets turned on or changes language, never for the settings at start. */
+/** Emits when AI translation gets turned on or off or changes language, never for the settings at start. */
 fun lyricsTranslationSettingsChanges(): Flow<LyricsTranslationSettingsChange> =
     snapshotFlow {
         LyricsTranslationSettings(
@@ -44,13 +49,17 @@ fun lyricsTranslationSettingsChanges(): Flow<LyricsTranslationSettingsChange> =
                 }
 
                 !settings.active -> {
-                    LyricsTranslationSettingsState(state.appliedLanguage)
+                    LyricsTranslationSettingsState(state.appliedLanguage, LyricsTranslationSettingsChange(active = false))
                 }
 
                 else -> {
                     LyricsTranslationSettingsState(
                         appliedLanguage = settings.targetLanguage,
-                        change = LyricsTranslationSettingsChange(languageChanged = state.appliedLanguage != settings.targetLanguage),
+                        change =
+                            LyricsTranslationSettingsChange(
+                                active = true,
+                                languageChanged = state.appliedLanguage != settings.targetLanguage,
+                            ),
                     )
                 }
             }

@@ -1606,11 +1606,13 @@ class PlayerViewModel(
             }
     }
 
-    /** Setup and settings can turn translation on or change its language while a song is open. */
+    /** Setup and settings can turn translation on or off or change its language while a song is open. */
     private fun translateLyricsAfterSettingsChange(change: LyricsTranslationSettingsChange) {
         val state = _uiState.value
         if (change.needsTranslation(state.lyrics, state.lyricsTranslationProgress)) {
             setManualLyricsTranslation(state.manualAiTranslationEnabled)
+        } else if (change.stopsTranslation(state.lyricsTranslationProgress)) {
+            setManualLyricsTranslation(false)
         }
     }
 
@@ -1638,10 +1640,13 @@ class PlayerViewModel(
                 previousRetimeJob?.join()
                 if (!isCurrentLyricsRequest(songId, requestId)) return@launch
                 try {
+                    val usable = lyricsRepository.withUsableTranslations(songId, state.lyrics)
+                    if (!isCurrentLyricsRequest(songId, requestId)) return@launch
+                    _uiState.value = _uiState.value.copy(lyrics = usable)
                     val enriched =
                         enrichLyrics(
                             songId,
-                            state.lyrics,
+                            usable,
                             requestId,
                             forceAiTranslation = enabled,
                             skipTranslationCache = skipTranslationCache,
@@ -2005,6 +2010,15 @@ class PlayerViewModel(
                                 lyricsTranslationProgress = LyricsTranslationProgress(outcome = LyricsTranslationOutcome.Failed(failure)),
                             )
                         translationFailures.trySend(failure)
+                    }
+                },
+                onTranslationNotNeeded = {
+                    if (isCurrentLyricsRequest(songId, requestId)) {
+                        _uiState.value =
+                            _uiState.value.copy(
+                                lyricsTranslationProgress =
+                                    _uiState.value.lyricsTranslationProgress.copy(outcome = LyricsTranslationOutcome.NothingToTranslate),
+                            )
                     }
                 },
             )

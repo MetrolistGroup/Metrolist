@@ -712,9 +712,8 @@ class Settings(
                 }
             }
 
-    /** Translates and shows lyrics, through the free service without an account when nothing else is set up. */
+    /** Hidden translations look like a broken switch, so turning translation on also shows them. */
     fun turnOnLyricsTranslation() {
-        if (!hasLyricsAiCredentials) selectLyricsAiProvider(AiProviderPresets.keylessDefault)
         lyricsShowTranslations = true
         lyricsAiTranslationEnabled = true
     }

@@ -954,6 +954,7 @@ class LyricsRepository(
         onDictionaryPreparation: suspend () -> Unit = {},
         onTranslationProgress: suspend (LyricsTranslationProgress) -> Unit = {},
         onTranslationFailure: suspend (LyricsTranslationFailure) -> Unit = {},
+        onTranslationNotNeeded: suspend () -> Unit = {},
     ): List<LyricsEntry> {
         if (entries.isEmpty()) return entries
         val targetLanguage = lyricsTranslationTargetLanguage()
@@ -1059,7 +1060,7 @@ class LyricsRepository(
             }
             val aiResult =
                 if (cachedTranslation != null) {
-                    cachedTranslation.result
+                    cachedTranslation.result.also { if (it == null) onTranslationNotNeeded() }
                 } else if (!remoteTranslationAllowed || !aiTranslationAvailable || !translationRequested) {
                     null
                 } else {
@@ -1081,7 +1082,7 @@ class LyricsRepository(
                                 )
                             }
                         if (lockedCache != null) {
-                            lockedCache.result
+                            lockedCache.result.also { if (it == null) onTranslationNotNeeded() }
                         } else {
                             try {
                                 translateAndCache(
@@ -1118,6 +1119,7 @@ class LyricsRepository(
                                         )
                                     },
                                     onTranslationFailure = onTranslationFailure,
+                                    onTranslationNotNeeded = onTranslationNotNeeded,
                                 )
                             } finally {
                                 withContext(NonCancellable) { onTranslationProgress(LyricsTranslationProgress()) }
@@ -1418,6 +1420,7 @@ class LyricsRepository(
         skipLanguageDetection: Boolean,
         onTranslationProgress: suspend (List<Int>) -> Unit,
         onTranslationFailure: suspend (LyricsTranslationFailure) -> Unit,
+        onTranslationNotNeeded: suspend () -> Unit,
     ): LyricsAiResult? {
         val provider = Settings.shared.lyricsAiProvider
         val (apiKey, baseUrl) = Settings.shared.lyricsAiCredentials(provider)
@@ -1483,6 +1486,7 @@ class LyricsRepository(
         val selected = if (detectPerLine) sourceLines.indices.filter { needed[it] } else sourceLines.indices.toList()
         if (needed.none { it }) {
             updateTranslationCache(videoId, LyricsAiResult(), targetLanguage, translationStyle, sourceHash, configKey, notNeeded = true)
+            onTranslationNotNeeded()
             return null
         }
 

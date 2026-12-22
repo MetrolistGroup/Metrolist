@@ -102,7 +102,6 @@ internal suspend fun completeLyricsSetup(
         settings.selectLyricsAiProvider(preset, verifiedModel)
         settings.lyricsAiTargetLanguage = language
         settings.lyricsAiTranslationMode = "Literal"
-        settings.lyricsAiActivationMode = "Automatic"
         settings.turnOnLyricsTranslation()
     }
 }
