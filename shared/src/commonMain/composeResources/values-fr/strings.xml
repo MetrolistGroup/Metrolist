@@ -572,6 +572,9 @@
     <string name="lyrics_provider_kugou_description">Paroles LRC synchronisées ligne par ligne avec correspondance de durée, particulièrement utile pour la musique chinoise et plus généralement asiatique</string>
     <string name="lyrics_provider_paxsenix_description">Recherche dans Apple Music et récupère les paroles synchronisées mot par mot, les voix de fond, et les transcriptions</string>
     <string name="lyrics_provider_lyrics_plus_description">Source multi-backend avec des paroles synchronisées mot par mot ou ligne par ligne, les rôles des chanteurs, les voix de fond, et les transcriptions</string>
+    <string name="lyrics_provider_youtube_captions_description">Sous-titres de la vidéo YouTube en question, avec l'indication de la durée des mots lorsque celle-ci est disponible</string>
+    <string name="lyrics_provider_youtube_music_description">Paroles synchronisées ou simples issues de YouTube Music</string>
+    <string name="lyrics_provider_simpmusic_description">Paroles fournies par la communauté et associées à un identifiant YouTube. La recherche automatique utilise cette source uniquement pour les clips musicaux.</string>
     <string name="lyrics_provider_unknown_description">Source de paroles additionnelle</string>
     <string name="lyrics_text_position_left">Gauche</string>
     <string name="lyrics_text_position_center">Centre</string>
@@ -999,6 +1002,9 @@
     <string name="ai_openrouter_oauth_active">Connecté avec OpenRouter. L'application ignore la clé API ci-dessous tant que vous êtes connecté.</string>
     <string name="ai_model_same_as_translation">Identique au modèle de traduction</string>
     <string name="ai_model_search">Rechercher des modèles</string>
+    <string name="ai_model_recommended">Recommandé pour les paroles</string>
+    <string name="ai_model_others">Autres modèles, non testés pour les paroles</string>
+    <string name="ai_model_show_all">Afficher tous les modèles</string>
     <string name="ai_model_custom_id">Utiliser un identifiant de modèle personnalisé</string>
     <string name="ai_model_price">%1$s input / %2$s output par 1M de tokens</string>
     <string name="ai_model_free">Gratuit</string>
@@ -1027,10 +1033,6 @@
     <string name="ai_api_key_optional">Optionnel, les modèles gratuits fonctionnent sans clé</string>
     <string name="ai_system_prompt_label">Prompt système</string>
     <string name="ai_translation_enable">Traduire les paroles</string>
-    <string name="ai_translation_enable_description">Affiche la traduction dans la langue choisie, sous les paroles originales</string>
-    <string name="ai_translation_for_track">Traduction par IA</string>
-    <string name="ai_translation_new_title">Nouvelle traduction de paroles par IA</string>
-    <string name="ai_translation_new_desc">Crée une nouvelle traduction</string>
     <string name="ai_translation_mode_literal">Traduction</string>
     <string name="ai_translation_mode_transcribed">Transcription</string>
     <string name="device_language">Langue de l'appareil</string>
@@ -1998,6 +2000,7 @@
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
     <string name="edit_sidebar">Modifier la barre latéral</string>
+    <string name="edit_sidebar_summary">Afficher, masquer ou réorganiser les éléments de la barre latérale</string>
     <string name="exit_fullscreen">Quitter le mode plein écran</string>
     <string name="fullscreen">Plein écran</string>
     <string name="go_back">Retour</string>
@@ -2066,16 +2069,13 @@
     <string name="shortcut_reload_app">Recharger l'application</string>
     <!-- Desktop player & lyrics menu -->
     <string name="add_romanization_below_lyrics">Affiche la transcription sous les paroles</string>
-    <string name="ai_translation">Traduction par IA</string>
     <string name="allow_song_to_be_liked_again">Permettre à ce titre d'être de nouveau ajouté aux favoris</string>
-    <string name="automatic_mode">Automatique</string>
     <string name="display_gaps_between_sections">Affiche un indicateur pendant les passages sans paroles</string>
     <string name="downloading_percent">Téléchargement · %1$d %2$s</string>
     <string name="follow_agent_positioning_hints">Suivre les indications de position des agents</string>
     <string name="hide_lyrics">Masquer les paroles</string>
     <string name="hide_queue">Masquer la file d'attente</string>
     <string name="lyrics_menu">Menu des paroles</string>
-    <string name="manual_translate_this_track">Manuel : traduire ce titre</string>
     <string name="make_available_offline">Rendre disponible hors ligne</string>
     <string name="media_details">Détails du fichier multimédia</string>
     <string name="no_provider_results_found">Aucun fournisseur trouvé</string>
@@ -2952,29 +2952,7 @@
     <string name="ai_translation_failed_invalid">Échec de la traduction par IA : réponse non valide</string>
     <string name="ai_translation_failed_incomplete">Échec de la traduction par IA : réponse incomplète</string>
     <string name="ai_setup_title">Configurez la traduction des paroles par IA</string>
-    <string name="ai_setup_description">Créez un compte OpenRouter, connectez-vous et choisissez un modèle gratuit.</string>
-    <string name="ai_setup_step">Étape %1$d sur %2$d</string>
-    <string name="ai_setup_account">Créez un compte OpenRouter</string>
-    <string name="ai_setup_account_description">OpenRouter permet à Metrolist d'accéder à des modèles d'IA pour traduire les paroles.</string>
-    <string name="ai_setup_limits">Les modèles gratuits permettent jusqu'à %1$d requêtes par minute et %2$d par jour ; ou %4$d par jour après avoir acheté plus de %3$d crédits.</string>
-    <string name="ai_setup_create_account">Créer un compte</string>
-    <string name="ai_setup_view_limits">Vérifiez les limites actuelles</string>
     <string name="ai_setup_browser_failed">Impossible d'ouvrir le navigateur, veuillez réessayer.</string>
-    <string name="ai_setup_sign_in">Se connecter à OpenRouter</string>
-    <string name="ai_setup_configure">Sélectionnez un modèle d'IA et une langue</string>
-    <string name="ai_setup_model_description">Ce modèle traduit les paroles gratuitement dans les limites définies par OpenRouter. La traduction d'un titre peut nécessiter plusieurs requêtes. Vous pouvez sélectionner des modèles payants ou d'autres fournisseurs dans les paramètres avancés.</string>
-    <string name="ai_setup_verify_description">Envoie un court échantillon à traduire au modèle sélectionné. La traduction n'est activée que si le test est réussi.</string>
-    <string name="ai_setup_verifying">Test de traduction…</string>
-    <string name="ai_setup_privacy_hint">Votre politique de données OpenRouter exclut les points de terminaison de ce modèle. Vérifiez les options du modèle gratuit et du fournisseur dans les paramètres de confidentialité d'OpenRouter, puis réessayez.</string>
-    <string name="ai_setup_key_hint">Reconnectez-vous à OpenRouter pour remplacer la clé non valide ou expirée, puis réessayez.</string>
-    <string name="ai_setup_credit_hint">Vérifiez le solde de votre compte et la limite de crédits associée à votre clé OpenRouter. Une clé OAuth peut avoir sa propre limite. Réessayez après avoir ajusté cette limite.</string>
-    <string name="ai_setup_rate_hint">Réessayez dans quelques instants ou choisissez un autre modèle gratuit. OpenRouter limite le nombre de requêtes gratuites par minute et par jour. Changer de modèle ne permet pas toujours de contourner la limite de votre compte.</string>
-    <string name="ai_setup_daily_hint">Réessayez demain ou ajoutez des crédits dans OpenRouter pour augmenter votre limite quotidienne. Changer de modèle ne permet pas de contourner cette limite.</string>
-    <string name="ai_setup_minute_hint">Réessayez une fois la limite de requêtes par minute d'OpenRouter réinitialisée. Changer de modèle ne permet pas de contourner cette limite.</string>
-    <string name="ai_setup_busy_hint">Les modèles gratuits disponibles sont temporairement surchargés. Veuillez réessayez plus tard.</string>
-    <string name="ai_setup_model_hint">Sélectionnez un autre modèle gratuit, ou réessayez quand celui-ci sera disponible.</string>
-    <string name="ai_setup_network_hint">Vérifiez votre connexion internet puis réessayez.</string>
-    <string name="ai_setup_response_hint">Le modèle n’a pas retourné de traduction exploitable. Réessayez ou choisissez un autre modèle gratuit.</string>
     <string name="ai_setup_privacy_settings">Ouvrir les paramètres de confidentialité</string>
     <string name="ai_setup_sign_in_again">Se reconnecter</string>
     <string name="ai_setup_key_limits">Vérifier les limites de la clés</string>
