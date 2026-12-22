@@ -1469,8 +1469,11 @@ fun PlayerScreen(
                     expandedBound = if (useLandscapeLayout) maxHeight else maxHeight - queueSheetTopPadding,
                     initialAnchor = COLLAPSED_ANCHOR,
                 )
+            val queueCoversStatusBar by remember(queueSheetState, useLandscapeLayout) {
+                derivedStateOf { !useLandscapeLayout && queueSheetState.progress >= 0.5f }
+            }
             val lightStatusBars =
-                if (!useLandscapeLayout && queueSheetState.progress >= 0.5f && !canvasMinimalUi) {
+                if (queueCoversStatusBar && !canvasMinimalUi) {
                     playerAppColorScheme.surfaceContainerLow.luminance() >= 0.5f
                 } else {
                     textBackgroundColor.luminance() < 0.5f
@@ -3254,19 +3257,23 @@ fun PlayerScreen(
                             exit = lyricsSheetExit,
                         ) {
                             if (queueOpen) {
-                                val queueProgress = queueSheetState.progress.coerceIn(0f, 1f)
                                 Box(
                                     modifier =
                                         Modifier
                                             .fillMaxSize()
                                             .drawBehind {
+                                                val queueProgress = queueSheetState.progress.coerceIn(0f, 1f)
                                                 drawRect(
                                                     Color.Black.copy(alpha = 0.5f * queueProgress),
                                                 )
                                                 if (queueSheetTopPadding > 0.dp) {
+                                                    // Fills the gaps beside the sheet's rounded corners as it reaches the inset.
+                                                    val cornerFill =
+                                                        (QueueSheetCornerRadius - (queueSheetState.expandedBound - queueSheetState.value))
+                                                            .coerceIn(0.dp, QueueSheetCornerRadius)
                                                     drawRect(
                                                         color = playerAppColorScheme.surfaceContainerLow.copy(alpha = queueProgress),
-                                                        size = size.copy(height = queueSheetTopPadding.toPx()),
+                                                        size = size.copy(height = (queueSheetTopPadding + cornerFill).toPx()),
                                                     )
                                                 }
                                             }.focusProperties { canFocus = false }
@@ -3383,7 +3390,7 @@ fun PlayerScreen(
                                         Surface(
                                             modifier =
                                                 Modifier.fillMaxSize().blockInput(!queueSheetState.acceptsInput),
-                                            shape = TopRoundedSurfaceShape(28.dp),
+                                            shape = TopRoundedSurfaceShape(QueueSheetCornerRadius),
                                             color = MaterialTheme.colorScheme.surfaceContainerLow,
                                         ) {
                                             Column(modifier = Modifier.fillMaxSize().sheetBackContent()) {
@@ -3587,3 +3594,4 @@ private fun FullscreenBackgroundBounds(
 
 private val MinPortraitPlayerHeight = 420.dp
 private val ArtworkBesideTitleMaxHeight = 600.dp
+private val QueueSheetCornerRadius = 28.dp
