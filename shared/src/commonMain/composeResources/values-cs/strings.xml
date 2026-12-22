@@ -1828,7 +1828,6 @@
     <string name="playback_error">Chyba přehrávání</string>
     <string name="spotify_login_title">Přihlášení do Spotify</string>
     <string name="spotify_login_unavailable">Přihlášení do Spotify je nedostupné</string>
-    <string name="spotify_webview_not_writable">Přihlášení do Spotify nelze spustit, protože do přihlašovacích dat prohlížeče WebView nelze zapisovat.</string>
     <string name="webview_runtime_unavailable">Vestavěný prohlížeč se nepodařilo spustit. Nainstalujte nebo opravte Microsoft Edge WebView2 Runtime a poté Metrolist restartujte.</string>
     <string name="spotify_session_read_failed">Nepodařilo se načíst Spotify relaci.</string>
     <string name="spotify_session_sign_in">Přihlašte se přes Spotify pro pokračování</string>
