@@ -1509,7 +1509,6 @@
     <string name="failed_to_load_logs">Hindi ma-load ang mga log: %1$s</string>
     <string name="logs_exported_to">Na-export ang mga log sa: %1$s</string>
     <string name="failed_to_export_logs">Hindi ma-export ang mga log</string>
-    <string name="expand_sidebar">I-expand ang sidebar</string>
     <string name="imported_playlist">Na-import na playlist</string>
     <string name="song_type">Kanta</string>
     <!-- Playlist Imports -->
