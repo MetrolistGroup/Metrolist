@@ -259,13 +259,23 @@ object DiscordRpcManager {
         _lastError.value = null
     }
 
+    private fun clearActivityRejection() {
+        rejectedActivity = null
+        gateway?.clearPayloadRejection()
+    }
+
+    private fun closeAccountGateway() {
+        gateway?.close()
+        clearActivityRejection()
+    }
+
     fun storeAndConnect(
         accessToken: String,
         refreshToken: String,
         expiresInSec: Long,
     ) {
         val generation = accountGeneration.next()
-        gateway?.close()
+        closeAccountGateway()
         profileJob?.cancel()
         _currentUser.value = null
         DiscordTokenStore.storeFull(accessToken, refreshToken, expiresInSec)
@@ -634,7 +644,7 @@ object DiscordRpcManager {
         if (!initialized || shuttingDown) return
         if (accessToken != token) {
             accountGeneration.next()
-            gateway?.close()
+            closeAccountGateway()
             gatewayAuth = GatewayAuth.NORMAL
             profileJob?.cancel()
             _currentUser.value = null
@@ -744,10 +754,7 @@ object DiscordRpcManager {
         if (!ready) {
             if (!connectionRequested()) return RefreshResult.NotReady
             if (activity != null) setActivity(activity, songId, isPlaying, isLoading = isLoading)
-            if (rejected != null) {
-                rejectedActivity = null
-                gateway?.allowCorrectedActivity()
-            }
+            if (rejected != null) clearActivityRejection()
             // Repeated taps share one attempt, held until READY or failure, instead of tearing down the socket still identifying.
             if (refreshReconnectJob?.isActive != true) {
                 refreshReconnectJob =
@@ -822,6 +829,7 @@ object DiscordRpcManager {
             }
 
             is GatewayEvent.Fatal -> {
+                if (gateway?.configurationRejected != true) return
                 // A decode failure after a presence was sent can be retried with a corrected activity.
                 val rejected = if (event.code == 4002) lastPresence?.source else null
                 presenceSender?.reset()
@@ -911,7 +919,6 @@ object DiscordRpcManager {
 
     fun logout() {
         accountGeneration.next()
-        rejectedActivity = null
         requestedActivity.value = null
         presenceActive.value = false
         accessToken = null
@@ -923,7 +930,7 @@ object DiscordRpcManager {
         imageResolutionJob?.cancel()
         imageResolutionJob = null
         presenceGeneration++
-        gateway?.close()
+        closeAccountGateway()
         _accessTokenFlow.value = null
         _currentUser.value = null
         DiscordTokenStore.clear()

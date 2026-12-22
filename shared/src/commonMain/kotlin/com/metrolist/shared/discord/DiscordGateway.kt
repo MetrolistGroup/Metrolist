@@ -113,7 +113,7 @@ class DiscordGateway(
     @Volatile private var rejectedCode: Int? = null
     internal val configurationRejected: Boolean get() = rejectedCode != null
 
-    internal fun allowCorrectedActivity() {
+    internal fun clearPayloadRejection() {
         synchronized(connectionLock) {
             if (rejectedCode == 4002) rejectedCode = null
         }
