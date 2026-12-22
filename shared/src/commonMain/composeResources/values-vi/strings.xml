@@ -1598,8 +1598,6 @@
     <string name="account_user_icon">Người dùng</string>
     <string name="account_logout_confirm">Đăng xuất?</string>
     <string name="account_sign_in">Đăng nhập</string>
-    <string name="account_keyring_required">Metrolist cần quyền truy cập vào chuỗi khóa của hệ thống để khôi phục tài khoản của bạn. Hãy mở khóa chuỗi khóa. Metrolist sẽ tự động thử lại.</string>
-    <string name="account_linux_keyring_required">Metrolist cần chuỗi khóa của hệ thống để khôi phục tài khoản của bạn. Hãy cài libsecret-tools hoặc gói của bản phân phối cung cấp secret-tool, và đảm bảo chuỗi khóa đang chạy và đã được mở khóa. Metrolist sẽ tự động thử lại.</string>
     <string name="account_logout_webview_failed">Đã đăng xuất, nhưng không thể xóa hồ sơ đăng nhập WebView.</string>
     <string name="account_webview_remove_failed">Không thể xóa hồ sơ đăng nhập WebView.</string>
     <string name="account_retry_cleanup">Thử dọn dẹp lại</string>
