@@ -89,6 +89,7 @@ import com.metrolist.shared.playback.QueueRemoval
 import com.metrolist.shared.playback.TokenlessStreamRenewal
 import com.metrolist.shared.playback.VideoFrame
 import com.metrolist.shared.playback.VideoPlayerStats
+import com.metrolist.shared.playback.audioQualityOf
 import com.metrolist.shared.playback.enqueueOrStartQueue
 import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.ffmpeg.isAudioOutputUnavailable
@@ -97,6 +98,7 @@ import com.metrolist.shared.playback.hasSameStructure
 import com.metrolist.shared.playback.isAtPlaylistEnd
 import com.metrolist.shared.playback.isRecommendationGeneratedQueueSource
 import com.metrolist.shared.playback.observePlaybackCheckpoints
+import com.metrolist.shared.playback.playbackAudioQuality
 import com.metrolist.shared.playback.playbackCrossfadeDurationMs
 import com.metrolist.shared.playback.shouldPlayAfterSongChange
 import com.metrolist.shared.playback.shouldSkipAfterPlaybackFailure
@@ -2386,12 +2388,7 @@ object PlayerState {
                 if (!selection.reached || !selection.connected || !selection.enabled || selection.upcomingSongIds.isEmpty()) {
                     return@collectLatest
                 }
-                val quality =
-                    try {
-                        AudioQuality.valueOf(selection.audioQuality)
-                    } catch (_: Exception) {
-                        AudioQuality.AUTO
-                    }
+                val quality = audioQualityOf(selection.audioQuality)
                 preCacheJob =
                     scope.launch {
                         dependenciesReady.await()
@@ -3481,14 +3478,6 @@ object PlayerState {
             throw e
         } catch (e: Exception) {
             PlaybackFetchResult(failure = e)
-        }
-
-    private fun playbackAudioQuality(): AudioQuality =
-        try {
-            AudioQuality
-                .valueOf(Settings.shared.audioQuality)
-        } catch (_: Exception) {
-            AudioQuality.AUTO
         }
 
     private suspend fun showPlaybackFetchError(error: Throwable) {
@@ -5291,7 +5280,7 @@ object PlayerState {
         if (
             (!resource.isDirectFile && !resource.isSabr) || resource.isMuxedProgressive || resource.clientName == "local" ||
             !automaticCacheAllowedForCurrentTrack ||
-            !automaticCachingEnabled()
+            !SongCacheManager.automaticCachingEnabled()
         ) {
             return
         }
@@ -5321,9 +5310,6 @@ object PlayerState {
                 }
             }
     }
-
-    private fun automaticCachingEnabled(): Boolean =
-        Settings.shared.songCacheEnabled && Settings.shared.devtoolsPlaybackClient == PlaybackClientCatalog.AUTOMATIC_ID
 
     private suspend fun finalizeHistory(
         nextSong: SongItem? = null,

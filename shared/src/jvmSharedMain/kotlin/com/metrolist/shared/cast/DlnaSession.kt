@@ -18,6 +18,7 @@ import kotlinx.coroutines.withContext
 import okio.AsyncTimeout
 import org.w3c.dom.Document
 import org.w3c.dom.Element
+import org.w3c.dom.NodeList
 import org.xml.sax.SAXException
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
@@ -830,17 +831,20 @@ private fun parseXml(bytes: ByteArray): Document {
         }.parse(ByteArrayInputStream(bytes))
 }
 
-private fun Document.elements(localName: String): List<Element> {
-    val namespaced = getElementsByTagNameNS("*", localName)
-    val nodes = if (namespaced.length > 0) namespaced else getElementsByTagName(localName)
+private inline fun elementsNamed(
+    localName: String,
+    namespaced: (String, String) -> NodeList,
+    plain: (String) -> NodeList,
+): List<Element> {
+    val nodes = namespaced("*", localName).takeIf { it.length > 0 } ?: plain(localName)
     return (0 until nodes.length).mapNotNull { nodes.item(it) as? Element }
 }
 
-private fun Element.text(localName: String): String? {
-    val namespaced = getElementsByTagNameNS("*", localName)
-    val nodes = if (namespaced.length > 0) namespaced else getElementsByTagName(localName)
-    return nodes.item(0)?.textContent
-}
+private fun Document.elements(localName: String): List<Element> = elementsNamed(localName, ::getElementsByTagNameNS, ::getElementsByTagName)
+
+private fun Element.elements(localName: String): List<Element> = elementsNamed(localName, ::getElementsByTagNameNS, ::getElementsByTagName)
+
+private fun Element.text(localName: String): String? = elements(localName).firstOrNull()?.textContent
 
 private fun Document.text(localName: String): String? = elements(localName).firstOrNull()?.textContent
 
@@ -869,7 +873,7 @@ internal data class SonosZone(
 internal fun parseSonosZoneGroups(zoneGroupState: String): List<SonosZone> =
     parseXml(zoneGroupState.toByteArray(Charsets.UTF_8)).elements("ZoneGroup").mapNotNull { group ->
         val coordinator = group.getAttribute("Coordinator").takeIf(String::isNotEmpty) ?: return@mapNotNull null
-        val members = group.childElements("ZoneGroupMember")
+        val members = group.elements("ZoneGroupMember")
         val leader = members.firstOrNull { it.getAttribute("UUID") == coordinator } ?: return@mapNotNull null
         if (leader.getAttribute("Invisible") == "1") return@mapNotNull null
         val names =
@@ -920,12 +924,6 @@ internal suspend fun sonosGroupDevices(speakers: List<CastDevice>): List<CastDev
             }.getOrNull()
         }
     }
-
-private fun Element.childElements(localName: String): List<Element> {
-    val namespaced = getElementsByTagNameNS("*", localName)
-    val nodes = if (namespaced.length > 0) namespaced else getElementsByTagName(localName)
-    return (0 until nodes.length).mapNotNull { nodes.item(it) as? Element }
-}
 
 private const val SONOS_TOPOLOGY_CONTROL_PATH = "/ZoneGroupTopology/Control"
 private const val SONOS_TOPOLOGY_SERVICE = "urn:schemas-upnp-org:service:ZoneGroupTopology:1"

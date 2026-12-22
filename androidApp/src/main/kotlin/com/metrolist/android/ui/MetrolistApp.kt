@@ -369,6 +369,7 @@ import com.metrolist.shared.ui.theme.resolveThemeSeedColor
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.LocalMouseScrollFactors
 import com.metrolist.shared.utils.BlockScreenshots
+import com.metrolist.shared.utils.WHITESPACE_REGEX
 import com.metrolist.shared.utils.extractListenTogetherRoomCode
 import com.metrolist.shared.utils.parseYouTubePodcastId
 import com.metrolist.shared.utils.parseYouTubeStartPositionMs
@@ -2369,7 +2370,7 @@ fun Intent.toIncomingDestination(): IncomingDestination? {
                     getCharSequenceExtra(Intent.EXTRA_TEXT)
                         ?.toString()
                         ?.trim()
-                        ?.split(Regex("\\s+"))
+                        ?.split(WHITESPACE_REGEX)
                         .orEmpty()
                 } else {
                     emptyList()

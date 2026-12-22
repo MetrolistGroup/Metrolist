@@ -13,7 +13,6 @@ import android.os.Build
 import android.os.Process
 import android.system.Os
 import androidx.core.database.sqlite.transaction
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.room3.Room
 import androidx.room3.exclusiveTransaction
 import androidx.room3.useReaderConnection
@@ -29,14 +28,18 @@ import com.metrolist.shared.backup.BackupPlatform
 import com.metrolist.shared.backup.LEGACY_SETTINGS_ENTRY
 import com.metrolist.shared.backup.checkpointBackupDatabase
 import com.metrolist.shared.backup.copyLegacyBackupTables
+import com.metrolist.shared.backup.copyLimited
+import com.metrolist.shared.backup.discard
 import com.metrolist.shared.backup.isAppTrigger
 import com.metrolist.shared.backup.prepareRestoredDatabase
+import com.metrolist.shared.backup.readLegacySettings
+import com.metrolist.shared.backup.readLimited
 import com.metrolist.shared.backup.requireBackupSize
 import com.metrolist.shared.backup.requireSupportedFormat
+import com.metrolist.shared.backup.verifyRestoredDatabaseOpens
 import com.metrolist.shared.backup.withLegacyArtistNameAliases
 import com.metrolist.shared.db.DATABASE_VERSION
 import com.metrolist.shared.db.MusicDatabase
-import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.db.getDatabaseBuilder
 import com.metrolist.shared.discord.DiscordTokenStore
 import com.metrolist.shared.model.SongItem
@@ -45,12 +48,7 @@ import com.metrolist.shared.settings.PortableSettings
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.restoreDatabaseLikes
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
@@ -227,7 +225,7 @@ class BackupRestoreManager(
                         )
                         zip.closeEntry()
                         zip.putNextEntry(ZipEntry(BACKUP_DATABASE_ENTRY))
-                        snapshot.inputStream().buffered().use { it.copyTo(zip, BackupArchiveLimits.DATABASE_BYTES) }
+                        snapshot.inputStream().buffered().use { it.copyLimited(zip, BackupArchiveLimits.DATABASE_BYTES) }
                         zip.closeEntry()
                     }
                     writeArchive(archive)
@@ -279,7 +277,7 @@ class BackupRestoreManager(
                                         foundDb = true
                                         extractedBytes +=
                                             stagedDb.outputStream().buffered().use {
-                                                zip.copyTo(it, BackupArchiveLimits.DATABASE_BYTES)
+                                                zip.copyLimited(it, BackupArchiveLimits.DATABASE_BYTES)
                                             }
                                     }
 
@@ -288,7 +286,7 @@ class BackupRestoreManager(
                                         foundSettings = true
                                         extractedBytes +=
                                             stagedSettings.outputStream().buffered().use {
-                                                zip.copyTo(it, BackupArchiveLimits.SETTINGS_BYTES)
+                                                zip.copyLimited(it, BackupArchiveLimits.SETTINGS_BYTES)
                                             }
                                     }
 
@@ -297,7 +295,7 @@ class BackupRestoreManager(
                                         foundLegacySettings = true
                                         extractedBytes +=
                                             stagedLegacySettings.outputStream().buffered().use {
-                                                zip.copyTo(it, BackupArchiveLimits.SETTINGS_BYTES)
+                                                zip.copyLimited(it, BackupArchiveLimits.SETTINGS_BYTES)
                                             }
                                     }
 
@@ -319,7 +317,7 @@ class BackupRestoreManager(
                                         check(!stagedWal.exists()) { "Backup contains duplicate WAL entries" }
                                         extractedBytes +=
                                             stagedWal.outputStream().buffered().use {
-                                                zip.copyTo(it, BackupArchiveLimits.DATABASE_BYTES)
+                                                zip.copyLimited(it, BackupArchiveLimits.DATABASE_BYTES)
                                             }
                                     }
 
@@ -420,51 +418,6 @@ class BackupRestoreManager(
         readDatabaseVersion(destination)
     }
 
-    private fun java.io.InputStream.copyTo(
-        output: java.io.OutputStream,
-        maxBytes: Long,
-    ): Long {
-        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-        var total = 0L
-        while (true) {
-            val read = read(buffer)
-            if (read < 0) break
-            total += read
-            check(total <= maxBytes) { "Backup entry is too large" }
-            output.write(buffer, 0, read)
-        }
-        return total
-    }
-
-    private fun java.io.InputStream.readLimited(maxBytes: Long): ByteArray =
-        java.io.ByteArrayOutputStream().use { output ->
-            copyTo(output, maxBytes)
-            output.toByteArray()
-        }
-
-    private fun java.io.InputStream.discard(maxBytes: Long): Long =
-        copyTo(
-            object : java.io.OutputStream() {
-                override fun write(value: Int) = Unit
-            },
-            maxBytes,
-        )
-
-    private suspend fun readLegacySettings(file: File): PortableSettings {
-        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-        return try {
-            val store = PreferenceDataStoreFactory.create(scope = scope) { file }
-            val values =
-                store.data
-                    .first()
-                    .asMap()
-                    .mapKeys { it.key.name }
-            Settings.shared.portableSettingsFromLegacy(values).also(Settings.shared::validatePortableSettings)
-        } finally {
-            scope.cancel()
-        }
-    }
-
     internal suspend fun convertLegacyDatabase(
         legacy: File,
         current: File,
@@ -483,7 +436,7 @@ class BackupRestoreManager(
         }
     }
 
-    internal fun verifyRestoredDatabaseOpens(): List<SongItem> = verifyRestoredDatabaseOpens(context)
+    internal fun verifyRestoredDatabaseOpens(): List<SongItem> = verifyRestoredDatabaseOpens(getDatabaseBuilder(context))
 
     private suspend fun scheduleRestart() =
         withContext(Dispatchers.Main) {
@@ -586,22 +539,6 @@ class BackupRestoreManager(
     )
 
     companion object {
-        private fun verifyRestoredDatabaseOpens(context: Context): List<SongItem> {
-            val restored = getDatabaseBuilder(context).build()
-            return try {
-                runBlocking {
-                    restored.dao().eventCount().first()
-                    restored
-                        .dao()
-                        .likedSongsByCreateDateAsc()
-                        .first()
-                        .map { it.toSongItem() }
-                }
-            } finally {
-                restored.close()
-            }
-        }
-
         private val json by lazy { Json { ignoreUnknownKeys = true } }
 
         private fun pendingRestore(context: Context) = PendingRestore(File(context.noBackupFilesDir, "pending-restore"))
@@ -620,7 +557,7 @@ class BackupRestoreManager(
             ) {
                 val likedSongs =
                     if (request.hasDatabase) {
-                        verifyRestoredDatabaseOpens(context)
+                        verifyRestoredDatabaseOpens(getDatabaseBuilder(context))
                     } else {
                         emptyList()
                     }

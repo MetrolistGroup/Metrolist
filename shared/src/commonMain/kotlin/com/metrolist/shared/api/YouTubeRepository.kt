@@ -91,6 +91,7 @@ import com.metrolist.shared.model.isLiveType
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.model.parseDisplayCount
+import com.metrolist.shared.model.playableSongs
 import com.metrolist.shared.model.playlistLibraryKey
 import com.metrolist.shared.model.toSongItem
 import com.metrolist.shared.playlist.LibraryBookmarkMutations
@@ -254,30 +255,13 @@ fun Map<String, List<YTItem>>.playlistSongs(): List<SongItem> {
 }
 
 internal fun Map<String, List<YTItem>>.playlistSongOccurrences(): List<SongItem> {
-    fun List<YTItem>.asSongs(): List<SongItem> =
-        mapNotNull { item ->
-            when (item) {
-                is SongItem -> item
-                is EpisodeItem -> item.toSongItem()
-                else -> null
-            }
-        }
-
-    val namedTracks = (get("Tracks").orEmpty() + get("Continuation").orEmpty()).asSongs()
+    val namedTracks = (get("Tracks").orEmpty() + get("Continuation").orEmpty()).playableSongs()
     if (namedTracks.isNotEmpty()) return namedTracks
 
     return entries
-        .asSequence()
         .filterNot { (section) ->
             section.equals("header", ignoreCase = true) || section.contains("suggest", ignoreCase = true)
-        }.flatMap { (_, items) -> items.asSequence() }
-        .mapNotNull { item ->
-            when (item) {
-                is SongItem -> item
-                is EpisodeItem -> item.toSongItem()
-                else -> null
-            }
-        }.toList()
+        }.flatMap { (_, items) -> items.playableSongs() }
 }
 
 fun Map<String, List<YTItem>>.playlistSuggestions(): List<SongItem> {

@@ -51,7 +51,9 @@ import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.android.ui.menu.SongMenu
 import com.metrolist.android.ui.screens.PlayerDeviceConnectSheet
 import com.metrolist.android.ui.theme.SystemBarAppearance
+import com.metrolist.android.ui.utils.downloadAllWithToast
 import com.metrolist.android.utils.shareImage
+import com.metrolist.android.utils.shareText
 import com.metrolist.shared.api.artwork.CanvasContentSource
 import com.metrolist.shared.api.artwork.YouTubeCanvasClip
 import com.metrolist.shared.api.lyrics.LyricsUtils
@@ -60,7 +62,6 @@ import com.metrolist.shared.db.entities.KIND_DOWNLOAD
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.cast_permission_required
 import com.metrolist.shared.generated.resources.copied
-import com.metrolist.shared.generated.resources.queued_songs
 import com.metrolist.shared.generated.resources.remove_from_queue
 import com.metrolist.shared.generated.resources.share_lyrics
 import com.metrolist.shared.generated.resources.share_song_to_story
@@ -80,7 +81,6 @@ import com.metrolist.shared.viewmodels.LyricsUiState
 import com.metrolist.shared.viewmodels.PlayerViewModel
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import com.metrolist.android.ui.components.AnimatedCoverVideo as AndroidAnimatedCoverVideo
@@ -343,15 +343,7 @@ class AndroidPlayerPlatform(
                 isLocal = song.isLocal,
                 onExport = { shareImage(context, it, storyTitle) },
                 onShareText = { content ->
-                    context.startActivity(
-                        Intent.createChooser(
-                            Intent(Intent.ACTION_SEND).apply {
-                                type = "text/plain"
-                                putExtra(Intent.EXTRA_TEXT, content)
-                            },
-                            shareTitle,
-                        ),
-                    )
+                    context.shareText(content, shareTitle)
                 },
                 onDismiss = { selectedText = null },
             )
@@ -482,16 +474,7 @@ class AndroidPlayerPlatform(
         val coroutineScope = rememberCoroutineScope()
         return { songs ->
             requireDownloadNotifications {
-                coroutineScope.launch {
-                    val requested = songs.distinctBy { it.id }.size
-                    val completed = downloadManager.downloadAll(songs)
-                    Toast
-                        .makeText(
-                            context,
-                            getPluralString(Res.plurals.queued_songs, requested, completed, requested),
-                            Toast.LENGTH_SHORT,
-                        ).show()
-                }
+                coroutineScope.launch { downloadManager.downloadAllWithToast(context, songs) }
             }
         }
     }

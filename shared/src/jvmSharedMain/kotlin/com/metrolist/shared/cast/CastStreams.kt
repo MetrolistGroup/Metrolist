@@ -4,7 +4,7 @@ import com.metrolist.innertubex.extraction.AudioQuality
 import com.metrolist.innertubex.extraction.ContentHints
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playback.downloadSabrAudio
-import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.playback.playbackAudioQuality
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.youtube.extraction.models.toContentHints
 import com.metrolist.shared.youtube.playback.PlaybackResource
@@ -252,7 +252,7 @@ internal suspend fun refreshCastResource(
     if (resolver == null || media.resource.castLocalFile() != null) return null
     val quality =
         castAudioQuality(protocol)
-            ?: runCatching { AudioQuality.valueOf(Settings.shared.audioQuality) }.getOrDefault(AudioQuality.AUTO)
+            ?: playbackAudioQuality()
     val resource =
         resolver.resolveRemote(song.id, song.toContentHints(wantVideo = false).forCastStream(protocol), quality, song, refresh = true)
     return withContext(Dispatchers.IO) { resource.preparedForCast(protocol) }

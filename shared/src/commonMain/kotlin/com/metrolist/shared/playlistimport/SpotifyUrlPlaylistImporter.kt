@@ -39,7 +39,6 @@ import kotlin.uuid.Uuid
 
 @OptIn(kotlin.uuid.ExperimentalUuidApi::class)
 object SpotifyUrlPlaylistImporter {
-    private const val UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
     private const val MAX_EMBED_HTML_BYTES = 4 * 1024 * 1024
     private const val MAX_JSON_RESPONSE_BYTES = 4 * 1024 * 1024
     private const val CLIENT_TOKEN_URL = "https://clienttoken.spotify.com/v1/clienttoken"
@@ -52,12 +51,6 @@ object SpotifyUrlPlaylistImporter {
     private val defaultHttpClient: HttpClient by lazy { createHttpClient() }
     internal var clientProvider: () -> HttpClient = { defaultHttpClient }
     private val httpClient: HttpClient get() = clientProvider()
-
-    private val json =
-        Json {
-            ignoreUnknownKeys = true
-            isLenient = true
-        }
 
     private val tokenMutex = Mutex()
     private var cachedClientToken: String? = null
@@ -155,18 +148,18 @@ object SpotifyUrlPlaylistImporter {
                 val response =
                     withTimeoutOrNull(10_000.milliseconds) {
                         httpClient.post(CLIENT_TOKEN_URL) {
-                            header(HttpHeaders.UserAgent, UA)
+                            header(HttpHeaders.UserAgent, IMPORT_USER_AGENT)
                             header(HttpHeaders.Accept, ContentType.Application.Json.toString())
                             header(HttpHeaders.Origin, "https://open.spotify.com")
                             header(HttpHeaders.Referrer, "https://open.spotify.com/")
                             contentType(ContentType.Application.Json)
-                            setBody(json.encodeToString(JsonObject.serializer(), payload))
+                            setBody(importJson.encodeToString(JsonObject.serializer(), payload))
                         }
                     } ?: return null
 
                 if (!response.status.isSuccess()) return null
                 val body = response.bodyAsTextLimited(MAX_JSON_RESPONSE_BYTES) ?: return null
-                val root = json.parseToJsonElement(body).jsonObject
+                val root = importJson.parseToJsonElement(body).jsonObject
                 val grantedToken = root["granted_token"]?.jsonObject ?: return null
                 val token = grantedToken["token"]?.jsonPrimitive?.contentOrNull ?: return null
                 val expiresAfterSec =
@@ -192,7 +185,7 @@ object SpotifyUrlPlaylistImporter {
         val response =
             withTimeoutOrNull(15_000.milliseconds) {
                 httpClient.get(embedUrl) {
-                    header(HttpHeaders.UserAgent, UA)
+                    header(HttpHeaders.UserAgent, IMPORT_USER_AGENT)
                     header(HttpHeaders.Accept, "text/html")
                 }
             } ?: throw ImportException(ImportErrorKey.IncompleteSource)
@@ -206,7 +199,7 @@ object SpotifyUrlPlaylistImporter {
                 ?: return Result.failure(IllegalStateException("Could not parse Spotify embed payload"))
 
         val nextData = scriptMatch.groupValues[1]
-        val root = json.parseToJsonElement(nextData).jsonObject
+        val root = importJson.parseToJsonElement(nextData).jsonObject
 
         val entity =
             root["props"]
@@ -344,9 +337,9 @@ object SpotifyUrlPlaylistImporter {
                             header(HttpHeaders.Referrer, "https://open.spotify.com/")
                             header("app-platform", "WebPlayer")
                             header("spotify-app-version", APP_VERSION)
-                            header(HttpHeaders.UserAgent, UA)
+                            header(HttpHeaders.UserAgent, IMPORT_USER_AGENT)
                             contentType(ContentType.Application.Json)
-                            setBody(json.encodeToString(JsonObject.serializer(), requestBody))
+                            setBody(importJson.encodeToString(JsonObject.serializer(), requestBody))
                         }
                     } ?: throw ImportException(ImportErrorKey.IncompleteSource)
                 } catch (e: CancellationException) {
@@ -377,7 +370,7 @@ object SpotifyUrlPlaylistImporter {
             val body = response.bodyAsTextLimited(MAX_JSON_RESPONSE_BYTES) ?: throw ImportException(ImportErrorKey.IncompleteSource)
             val root =
                 try {
-                    json.parseToJsonElement(body).jsonObject
+                    importJson.parseToJsonElement(body).jsonObject
                 } catch (error: Exception) {
                     throw ImportException(ImportErrorKey.IncompleteSource, error)
                 }

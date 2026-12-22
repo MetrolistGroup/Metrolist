@@ -9,8 +9,8 @@ import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.AlbumArtistMap
 import com.metrolist.shared.db.entities.AlbumEntity
-import com.metrolist.shared.db.entities.ArtistEntity
 import com.metrolist.shared.db.storeAlbumArtists
+import com.metrolist.shared.db.storeArtist
 import com.metrolist.shared.db.withDatabaseTransaction
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.SongItem
@@ -164,16 +164,7 @@ internal suspend fun MusicDatabase.toggleAlbumLiked(
                     dao.clearAlbumArtists(album.id)
                     album.artists.distinctBy { it.id?.takeIf(String::isNotBlank) ?: it.name }.forEachIndexed { index, artist ->
                         val artistId = artist.id?.takeIf { it.isNotBlank() } ?: "LA:${album.id}:$index"
-                        val stored = dao.getArtistById(artistId)
-                        dao.upsert(
-                            stored?.copy(name = artist.name, thumbnailUrl = artist.thumbnail ?: stored.thumbnailUrl)
-                                ?: ArtistEntity(
-                                    id = artistId,
-                                    name = artist.name,
-                                    thumbnailUrl = artist.thumbnail,
-                                    isLocal = artist.id.isNullOrBlank(),
-                                ),
-                        )
+                        dao.storeArtist(artistId, artist)
                         dao.upsert(AlbumArtistMap(album.id, artistId, index))
                     }
                 }

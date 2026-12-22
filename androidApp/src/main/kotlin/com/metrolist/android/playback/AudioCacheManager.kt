@@ -45,6 +45,7 @@ import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.ffmpeg.SabrInputStream
 import com.metrolist.shared.playback.findPlaybackHttpStatusCode
 import com.metrolist.shared.playback.hasIntactAudioContainer
+import com.metrolist.shared.playback.playbackAudioQuality
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.storage.audioCacheBudget
 import com.metrolist.shared.youtube.playback.PlaybackResource
@@ -88,6 +89,9 @@ import javax.net.ssl.SSLPeerUnverifiedException
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
+
+private val UNSAFE_FILE_NAME_CHARACTER = Regex("""[\\/:*?\"<>|\p{Cc}]""")
+private val UNSAFE_FILE_ID_CHARACTER = Regex("[^A-Za-z0-9._-]")
 
 internal fun shouldSkipManuallyRemovedCache(
     wasManuallyRemoved: Boolean,
@@ -147,7 +151,7 @@ internal fun downloadFileBaseName(
     listOf(artist, title)
         .filter(String::isNotBlank)
         .joinToString(" - ")
-        .replace(Regex("""[\\/:*?\"<>|\p{Cc}]"""), "_")
+        .replace(UNSAFE_FILE_NAME_CHARACTER, "_")
         .trim(' ', '.')
         .boundedDownloadBaseName()
         .ifBlank { fallbackId }
@@ -880,7 +884,7 @@ class AudioCacheManager(
                         }
                     if (alreadyMigrated) return@forEach
 
-                    val safeId = entry.songId.replace(Regex("[^A-Za-z0-9._-]"), "_")
+                    val safeId = entry.songId.replace(UNSAFE_FILE_ID_CHARACTER, "_")
                     val tempDir = File(context.cacheDir, "download-export").also(File::mkdirs)
                     val copiedFile = File(tempDir, "$safeId.migrate.tmp")
                     try {
@@ -1023,7 +1027,7 @@ class AudioCacheManager(
         if (kind == KIND_CACHE && existing?.kind == KIND_DOWNLOAD && audioAvailable(existing.filePath, readSpanProbe = true)) return
 
         val cacheDir = audioDirectory(kind)
-        val safeId = song.id.replace(Regex("[^A-Za-z0-9._-]"), "_")
+        val safeId = song.id.replace(UNSAFE_FILE_ID_CHARACTER, "_")
         val tempDir =
             if (isShared(kind) || isCustom(kind)) {
                 File(context.cacheDir, if (kind == KIND_DOWNLOAD) "download-export" else "cache-export")

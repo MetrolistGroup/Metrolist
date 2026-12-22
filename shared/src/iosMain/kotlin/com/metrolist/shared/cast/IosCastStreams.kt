@@ -2,10 +2,9 @@
 
 package com.metrolist.shared.cast
 
-import com.metrolist.innertubex.extraction.AudioQuality
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playback.fetchSabrAudio
-import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.playback.playbackAudioQuality
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.storage.IosAudioDownloadManager
 import com.metrolist.shared.youtube.extraction.models.toContentHints
@@ -83,7 +82,7 @@ internal suspend fun resolveIosCastResource(
     }
     if (song.isLocal || song.id.startsWith("local_")) return null
     val quality =
-        castAudioQuality(protocol) ?: runCatching { AudioQuality.valueOf(Settings.shared.audioQuality) }.getOrDefault(AudioQuality.AUTO)
+        castAudioQuality(protocol) ?: playbackAudioQuality()
     val hints = song.toContentHints(wantVideo = false)
     try {
         prepare(resolver.resolveRemote(song.id, hints.forCastStream(protocol), quality, sourceSong = song))?.let { return it }

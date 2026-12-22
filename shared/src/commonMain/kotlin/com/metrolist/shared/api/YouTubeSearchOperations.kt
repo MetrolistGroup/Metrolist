@@ -8,11 +8,11 @@ import com.metrolist.shared.api.YouTubeResponseParser.findFirstObject
 import com.metrolist.shared.api.YouTubeResponseParser.parseItem
 import com.metrolist.shared.api.YouTubeResponseParser.primitiveText
 import com.metrolist.shared.api.YouTubeResponseParser.runText
+import com.metrolist.shared.api.YouTubeResponseParser.searchSections
 import com.metrolist.shared.api.YouTubeSearchParser.parseCardShelfItem
 import com.metrolist.shared.api.YouTubeSearchParser.parseSearchResponse
 import com.metrolist.shared.auth.isDelegationInstallationOf
 import com.metrolist.shared.auth.isVisitorPublicationOf
-import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.AlbumTiny
 import com.metrolist.shared.model.ArtistItem
@@ -212,29 +212,7 @@ internal class YouTubeSearchOperations(
                 val blockSnapshot = lazy { BlockedContent.snapshot() }
                 val summaries = LinkedHashMap<String, MutableList<YTItem>>()
 
-                val sectionList =
-                    response["contents"]
-                        ?.jsonObject
-                        ?.get("tabbedSearchResultsRenderer")
-                        ?.jsonObject
-                        ?.get("tabs")
-                        ?.jsonArray
-                        ?.getOrNull(0)
-                        ?.jsonObject
-                        ?.get("tabRenderer")
-                        ?.jsonObject
-                        ?.get("content")
-                        ?.jsonObject
-                        ?.get("sectionListRenderer")
-                        ?.jsonObject
-                        ?.get("contents")
-                        ?.jsonArray
-                        ?: response["contents"]
-                            ?.jsonObject
-                            ?.get("sectionListRenderer")
-                            ?.jsonObject
-                            ?.get("contents")
-                            ?.jsonArray
+                val sectionList = response.searchSections()
 
                 val allItems = mutableListOf<Pair<YTItem, String?>>()
                 val shelfSummaries = mutableListOf<Pair<String, List<YTItem>>>()
@@ -667,29 +645,7 @@ internal class YouTubeSearchOperations(
                 parseItem(item)?.let(items::add)
             }
 
-            val contents =
-                response["contents"]
-                    ?.jsonObject
-                    ?.get("tabbedSearchResultsRenderer")
-                    ?.jsonObject
-                    ?.get("tabs")
-                    ?.jsonArray
-                    ?.getOrNull(0)
-                    ?.jsonObject
-                    ?.get("tabRenderer")
-                    ?.jsonObject
-                    ?.get("content")
-                    ?.jsonObject
-                    ?.get("sectionListRenderer")
-                    ?.jsonObject
-                    ?.get("contents")
-                    ?.jsonArray
-                    ?: response["contents"]
-                        ?.jsonObject
-                        ?.get("sectionListRenderer")
-                        ?.jsonObject
-                        ?.get("contents")
-                        ?.jsonArray
+            val contents = response.searchSections()
 
             val shelves =
                 contents

@@ -2,18 +2,22 @@ package com.metrolist.shared.deezerimport
 
 import com.metrolist.shared.network.bodyAsTextLimited
 import com.metrolist.shared.network.createHttpClient
+import com.metrolist.shared.playlistimport.IMPORT_USER_AGENT
 import com.metrolist.shared.playlistimport.ImportErrorKey
 import com.metrolist.shared.playlistimport.ImportException
 import com.metrolist.shared.playlistimport.ImportedPlaylistData
 import com.metrolist.shared.playlistimport.PlaylistImportManager
+import com.metrolist.shared.playlistimport.cookieValue
 import com.metrolist.shared.playlistimport.deezerApiUrl
+import com.metrolist.shared.playlistimport.deezerTrack
+import com.metrolist.shared.playlistimport.importJson
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.withTimeout
-import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -27,11 +31,6 @@ class DeezerImportManager internal constructor(
 
     private val clientDelegate = lazy(createClient)
     private val httpClient: HttpClient by clientDelegate
-    private val json =
-        Json {
-            ignoreUnknownKeys = true
-            isLenient = true
-        }
 
     private var accessToken: String? = null
     private var closed = false
@@ -50,19 +49,7 @@ class DeezerImportManager internal constructor(
 
         var nextUrl: String? = "https://api.deezer.com/user/me/playlists"
         while (nextUrl != null && playlists.size < 500) {
-            val requestUrl = deezerApiUrl(nextUrl)
-            val response =
-                withTimeout(15_000.milliseconds) {
-                    httpClient.get(requestUrl) {
-                        header("User-Agent", UA)
-                        parameter("access_token", token)
-                    }
-                }
-            val body = response.bodyAsTextLimited(MAX_JSON_RESPONSE_BYTES) ?: throw ImportException(ImportErrorKey.Generic)
-            if (!response.status.isSuccess()) throw ImportException(ImportErrorKey.Generic)
-
-            val root = json.parseToJsonElement(body).jsonObject
-            if (root.containsKey("error")) throw ImportException(ImportErrorKey.Generic)
+            val root = fetchPage(nextUrl, token)
             val dataArray = root["data"]?.jsonArray ?: throw ImportException(ImportErrorKey.Generic)
             for (item in dataArray) {
                 val obj = item.jsonObject
@@ -103,47 +90,25 @@ class DeezerImportManager internal constructor(
     ): ImportedPlaylistData {
         val token = accessToken ?: error("Sign in to Deezer first")
         return if (playlist.id == LIKED_SONGS_ID) {
-            loadLikedSongs(token, onProgress, likedSongsName)
+            loadTracks("https://api.deezer.com/user/me/tracks", likedSongsName, token, onProgress)
         } else {
-            loadPlaylistTracks(playlist.id, playlist.name, token, onProgress)
+            loadTracks("https://api.deezer.com/playlist/${playlist.id}/tracks", playlist.name, token, onProgress)
         }
     }
 
-    private suspend fun loadLikedSongs(
+    private suspend fun loadTracks(
+        firstPageUrl: String,
+        title: String,
         token: String,
         onProgress: (loaded: Int, total: Int?) -> Unit,
-        likedSongsName: String,
     ): ImportedPlaylistData {
         val tracks = mutableListOf<PlaylistImportManager.CsvTrack>()
-        var nextUrl: String? = "https://api.deezer.com/user/me/tracks"
+        var nextUrl: String? = firstPageUrl
 
         while (nextUrl != null && tracks.size < PlaylistImportManager.MAX_PLAYLIST_TRACKS) {
-            val requestUrl = deezerApiUrl(nextUrl)
-            val response =
-                withTimeout(15_000.milliseconds) {
-                    httpClient.get(requestUrl) {
-                        header("User-Agent", UA)
-                        parameter("access_token", token)
-                    }
-                }
-            val body = response.bodyAsTextLimited(MAX_JSON_RESPONSE_BYTES) ?: throw ImportException(ImportErrorKey.Generic)
-            if (!response.status.isSuccess()) throw ImportException(ImportErrorKey.Generic)
-
-            val root = json.parseToJsonElement(body).jsonObject
-            if (root.containsKey("error")) throw ImportException(ImportErrorKey.Generic)
+            val root = fetchPage(nextUrl, token)
             val dataArray = root["data"]?.jsonArray ?: throw ImportException(ImportErrorKey.Generic)
-            for (item in dataArray) {
-                val obj = item.jsonObject
-                val title = obj["title"]?.jsonPrimitive?.content?.trim() ?: continue
-                val artistName =
-                    obj["artist"]
-                        ?.jsonObject
-                        ?.get("name")
-                        ?.jsonPrimitive
-                        ?.content
-                        ?.trim() ?: ""
-                tracks += PlaylistImportManager.CsvTrack(title, artistName, null)
-            }
+            dataArray.mapNotNullTo(tracks) { it.jsonObject.deezerTrack() }
             onProgress(tracks.size, null)
             nextUrl = root["next"]?.jsonPrimitive?.contentOrNull
         }
@@ -152,54 +117,27 @@ class DeezerImportManager internal constructor(
             throw ImportException(ImportErrorKey.TooManyTracks)
         }
         if (tracks.isEmpty()) throw ImportException(ImportErrorKey.NoTracksToImport)
-        return ImportedPlaylistData(title = likedSongsName, tracks = tracks, source = "Deezer")
+        return ImportedPlaylistData(title = title, tracks = tracks, source = "Deezer")
     }
 
-    private suspend fun loadPlaylistTracks(
-        playlistId: String,
-        playlistName: String,
+    private suspend fun fetchPage(
+        url: String,
         token: String,
-        onProgress: (loaded: Int, total: Int?) -> Unit,
-    ): ImportedPlaylistData {
-        val tracks = mutableListOf<PlaylistImportManager.CsvTrack>()
-        var nextUrl: String? = "https://api.deezer.com/playlist/$playlistId/tracks"
-
-        while (nextUrl != null && tracks.size < PlaylistImportManager.MAX_PLAYLIST_TRACKS) {
-            val requestUrl = deezerApiUrl(nextUrl)
-            val response =
-                withTimeout(15_000.milliseconds) {
-                    httpClient.get(requestUrl) {
-                        header("User-Agent", UA)
-                        parameter("access_token", token)
-                    }
+    ): JsonObject {
+        val requestUrl = deezerApiUrl(url)
+        val response =
+            withTimeout(15_000.milliseconds) {
+                httpClient.get(requestUrl) {
+                    header("User-Agent", IMPORT_USER_AGENT)
+                    parameter("access_token", token)
                 }
-            val body = response.bodyAsTextLimited(MAX_JSON_RESPONSE_BYTES) ?: throw ImportException(ImportErrorKey.Generic)
-            if (!response.status.isSuccess()) throw ImportException(ImportErrorKey.Generic)
-
-            val root = json.parseToJsonElement(body).jsonObject
-            if (root.containsKey("error")) throw ImportException(ImportErrorKey.Generic)
-            val dataArray = root["data"]?.jsonArray ?: throw ImportException(ImportErrorKey.Generic)
-            for (item in dataArray) {
-                val obj = item.jsonObject
-                val title = obj["title"]?.jsonPrimitive?.content?.trim() ?: continue
-                val artistName =
-                    obj["artist"]
-                        ?.jsonObject
-                        ?.get("name")
-                        ?.jsonPrimitive
-                        ?.content
-                        ?.trim() ?: ""
-                tracks += PlaylistImportManager.CsvTrack(title, artistName, null)
             }
-            onProgress(tracks.size, null)
-            nextUrl = root["next"]?.jsonPrimitive?.contentOrNull
-        }
+        val body = response.bodyAsTextLimited(MAX_JSON_RESPONSE_BYTES) ?: throw ImportException(ImportErrorKey.Generic)
+        if (!response.status.isSuccess()) throw ImportException(ImportErrorKey.Generic)
 
-        if (nextUrl != null || tracks.size > PlaylistImportManager.MAX_PLAYLIST_TRACKS) {
-            throw ImportException(ImportErrorKey.TooManyTracks)
-        }
-        if (tracks.isEmpty()) throw ImportException(ImportErrorKey.NoTracksToImport)
-        return ImportedPlaylistData(title = playlistName, tracks = tracks, source = "Deezer")
+        val root = importJson.parseToJsonElement(body).jsonObject
+        if (root.containsKey("error")) throw ImportException(ImportErrorKey.Generic)
+        return root
     }
 
     override fun close() {
@@ -216,18 +154,9 @@ class DeezerImportManager internal constructor(
     )
 
     companion object {
-        private const val UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
         private const val MAX_JSON_RESPONSE_BYTES = 8 * 1024 * 1024
         private const val LIKED_SONGS_ID = "liked"
 
-        fun extractArl(cookieHeader: String?): String? {
-            if (cookieHeader.isNullOrBlank()) return null
-            val match = Regex("""(?:^|;\s*)arl=([^;]+)""").find(cookieHeader)
-            return match
-                ?.groupValues
-                ?.get(1)
-                ?.trim()
-                ?.takeIf { it.isNotEmpty() }
-        }
+        fun extractArl(cookieHeader: String?): String? = cookieValue(cookieHeader, "arl")
     }
 }

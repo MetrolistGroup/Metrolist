@@ -72,7 +72,7 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.canonicalHomeItemId
 import com.metrolist.shared.model.homeSectionLayout
-import com.metrolist.shared.model.toSongItem
+import com.metrolist.shared.model.playableSongs
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.GenreCard
@@ -297,7 +297,7 @@ fun BrowseContent(
                         }
                         page.sections.forEachIndexed { sectionIndex, section ->
                             if (section.items.isEmpty()) return@forEachIndexed
-                            val songs = section.items.toPlayableSongs()
+                            val songs = section.items.playableSongs()
                             if (section.items.all { it is BrowseItem }) {
                                 item(key = "section_${sectionIndex}_title", span = { GridItemSpan(maxLineSpan) }) {
                                     Text(
@@ -455,12 +455,3 @@ private fun LoadMore(
         }
     }
 }
-
-internal fun List<YTItem>.toPlayableSongs() =
-    mapNotNull { item ->
-        when (item) {
-            is SongItem -> item
-            is EpisodeItem -> item.toSongItem()
-            else -> null
-        }
-    }
