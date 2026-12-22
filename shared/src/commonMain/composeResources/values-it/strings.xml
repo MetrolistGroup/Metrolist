@@ -1795,7 +1795,6 @@
     <string name="playback_error">Errore di riproduzione</string>
     <string name="spotify_login_title">Accedi a Spotify</string>
     <string name="spotify_login_unavailable">Accesso a Spotify non disponibile</string>
-    <string name="spotify_webview_not_writable">Impossibile accedere a Spotify perché il suo profilo WebView non è modificabile.</string>
     <string name="webview_runtime_unavailable">Impossibile avviare il browser integrato. Installa o ripara Microsoft Edge WebView2 Runtime, poi riavvia Metrolist.</string>
     <string name="spotify_session_read_failed">Impossibile leggere la sessione di Spotify.</string>
     <string name="spotify_session_sign_in">Accedi a Spotify per continuare</string>
