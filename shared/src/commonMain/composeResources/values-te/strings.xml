@@ -1,16 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Upstream InnerTune strings -->
+<!-- Do not add new features here -->
+<!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
+<!-- "InnerTune" is replaced with "Metrolist" -->
 <!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Bottom navigation -->
     <string name="home">ఇల్లు</string>
     <string name="offline_mode">ఆఫ్‌లైన్ పాషకం</string>
     <string name="songs">పాటలు</string>
     <string name="artists">కళాకారులు</string>
+    <string name="verified_artists">ధృవీకరించిన కళాకారులు</string>
     <string name="albums">ఆల్బమ్‌లు</string>
     <string name="playlists">ప్లేలిస్ట్‌లు</string>
+    <!-- Top bar -->
     <plurals name="n_selected">
         <item quantity="one">%1$d ఎంచుకోబడింది</item>
         <item quantity="other">%1$d ఎంచుకోబడినవి</item>
     </plurals>
+    <!-- Home -->
     <string name="history">వింటున్న చరిత్ర</string>
+    <string name="recently_played">ఇటీవల విన్న</string>
     <string name="mood_and_genres">భావాలు మరియు సంగీత శైలులు</string>
     <string name="account">ఖాతా</string>
     <string name="quick_picks">తొందర ఎంపికలు</string>
@@ -21,11 +30,15 @@
     <string name="podcasts_for_you">ని కోసం పాడ్‌కాస్టలు</string>
     <string name="recap">సారాంశం</string>
     <string name="home_unavailable">ఇల్లు అందుబాటులో లేదు</string>
+    <!-- History -->
     <string name="today">ఈరోజు</string>
     <string name="yesterday">నిన్న</string>
     <string name="this_week">ఈ వారం</string>
     <string name="last_week">ముందు వారం</string>
+    <string name="edit_history_entry">చరిత్రలోని ప్రవేశం ను మార్చండి</string>
+    <string name="remove_from_history">చరిత్ర నుండి తోలగించండి</string>
     <string name="most_viewed_videos">ఎక్కువగా చూసిన పాట వీడియోలు</string>
+    <!-- Search -->
     <string name="search">వెతుకు</string>
     <string name="search_library">మీ గ్రంథాలయం ను వెతకండి</string>
     <string name="filter_library">గ్రంథాలయం</string>
@@ -34,13 +47,18 @@
     <string name="filter_videos">వీడియోలు</string>
     <string name="filter_community_playlists">సమాజం చేసిన ప్లేలిస్ట్‌లు</string>
     <string name="filter_featured_playlists">ప్రత్యేక ప్లేలిస్ట్‌లు</string>
+    <!-- Album screen -->
     <string name="other_versions">ఇతర వెర్షన్లు</string>
+    <!-- Playlist -->
     <string name="liked_songs">నచ్చిన పాటలు</string>
     <string name="downloaded_songs">డౌన్‌లోడ్ చేసిన పాటలు</string>
+    <!-- Button -->
     <string name="retry">మళ్ళీ ప్రయత్నించండి</string>
     <string name="shuffle">కలపండి</string>
     <string name="reset">పునరుద్ధరించండి</string>
+    <string name="settings_reset_to_default">అసలు స్థితికి మార్చండి</string>
     <string name="mix">కల్పిన</string>
+    <!-- Menu -->
     <string name="details">వివరాలు</string>
     <string name="edit">మార్చండి</string>
     <string name="start_radio">రేడియో ప్రారంభించండి</string>
@@ -48,6 +66,7 @@
     <string name="pause">ఆపండి</string>
     <string name="play_next">తర్వాత వినండి</string>
     <string name="add_to_queue">క్యూలో జోడించండి</string>
+    <string name="add_to_library">గ్రంథాలయంలో జోడించండి</string>
     <string name="remove_from_library">గ్రంథాలయం నుండి తోలగించండి</string>
     <string name="action_download">డౌన్లోడ్</string>
     <string name="download_notification_title">పాటలు డౌన్‌లోడ్ అవుతునాయి</string>
@@ -60,12 +79,27 @@
         <item quantity="one">%2$d పాటలు నుండి %1$d డౌన్‌లోడ్ అయ్యాయి, %3$d అవ్వలేదు</item>
         <item quantity="other">%2$d పాటలు నుండి %1$d డౌన్‌లోడ్ అయ్యాయి, %3$d అవ్వలేదు</item>
     </plurals>
+    <plurals name="downloads_failed_banner">
+        <item quantity="one">%1$d డౌన్‌లోడ్ అవలేదు</item>
+        <item quantity="other">%1$d డౌన్‌లోడ్‌లు అవలేదు</item>
+    </plurals>
+    <plurals name="download_queue_pending">
+        <item quantity="one">%1$d పాటలు దోన్లోడ్ క్యు లో ఉన్నాయి</item>
+        <item quantity="other">%1$d పాటలు దోన్లోడ్ క్యు లో ఉన్నాయి</item>
+    </plurals>
+    <string name="download_paused">ఆగింది</string>
     <string name="download_pause_all">అన్ని ఆపేయండి</string>
     <string name="download_resume_all">అన్నీ మొదలుపెట్టండి</string>
     <string name="download_cancel_all">అన్ని రద్దు చెయ్యి</string>
+    <string name="download_cancel_all_confirmation">క్యూ చేసిన డౌన్‌లోడ్‌లను రద్దు చేయాలా? అయిన డౌన్‌లోడ్‌లు ఉంటాయి.</string>
+    <string name="downloads_empty">ప్రస్తుతం డౌన్‌లోడ్‌లు ఏవీ అవ్వడం లేదు</string>
+    <string name="downloads_empty_hint">ఆఫ్‌లైన్‌లో వినడానికి మీరు సేవ్ చేసిన పాటలు డౌన్‌లోడ్ అవుతున్నప్పుడు ఇక్కడ కనిపిస్తాయి.</string>
     <string name="remove_download">డౌన్‌లోడ్ తొలగించండి</string>
+    <string name="remove_all_downloads">అన్ని డౌన్‌లోడ్‌లను తోలగించండ</string>
     <string name="add_to_playlist">ప్లేలిస్ట్‌లో జోడించండి</string>
+    <string name="artist_list_separator">,</string>
     <string name="view_artist">సంగీతకారుడు వివరాలు చూడు</string>
+    <string name="view_artists">కళాకారులును చూడండి</string>
     <string name="view_song_info">పాట వివరాలను చూడండి</string>
     <string name="view_album">ఆల్బమ్ వివరాలు చూడండి</string>
     <string name="refetch">మళ్లీ తేయండి</string>
@@ -73,9 +107,12 @@
     <string name="delete">తోలగించు</string>
     <string name="remove_from_queue">క్యూ నుండి తీసేయి</string>
     <string name="search_online">ఆన్‌లైన్‌లో వెతకండి</string>
+    <string name="search_online_short">ఆన్‌లైన్</string>
+    <!-- Sort menu -->
     <string name="sort_by_create_date">జోడించిన రోజు</string>
     <string name="sort_by_name">పేరు</string>
     <string name="sort_by_year">సంవత్సరం</string>
+    <!-- Dialog -->
     <string name="media_id">మీడియా ఐ.డి</string>
     <string name="mime_type">మైమ్ రకం</string>
     <string name="codecs">కోడెకులు</string>
@@ -87,18 +124,37 @@
     <string name="file_size">ఫైల్ పరిమాణం</string>
     <string name="unknown">తెలియనిది</string>
     <string name="copied">క్లిప్‌బోర్డ్‌లో పెట్టేము</string>
+    <string name="clipboard_copy_failed">క్లిప్‌బోర్డ్‌లో పెట్టలేకపోయాము</string>
     <string name="edit_lyrics">సాహిత్యాన్ని మార్చండి</string>
+    <string name="lyrics_song_artist">పాట కళాకారులు</string>
+    <string name="lyrics_capability_line_syllable">పంక్తుల వారీగా మరియు అక్షరాల వారీగా</string>
+    <string name="lyrics_capability_line_syllable_unsynced">పంక్తుల వారీగా, అక్షరాల వారీగా మరియు సమకాలీకరణ లేకుండా</string>
+    <string name="lyrics_capability_line_unsynced">పంక్తుల వారీగా మరియు సమకాలీకరణ లేన</string>
+    <string name="lyrics_capability_line">పాట గీత</string>
+    <string name="lyrics_capability_unsynced">సమకాలీకరణ లేనివి</string>
+    <string name="lyrics_youtube_captions">యుట్యుబ శీర్షికలు</string>
     <string name="search_lyrics">పాట సాహిత్యం ని వెతకండి</string>
+    <string name="lyrics_search_online_query">%1$s %2$s కోసం పాట సాహిత్యాం</string>
     <string name="select_songs">పాటలు ని ఎంచుకోండి</string>
     <string name="edit_song">పాటని సవరించండి</string>
     <string name="song_title">పాట పేరు</string>
     <string name="song_artists">పాట పాడినవారు</string>
     <string name="save">భద్రపరుచుకోండి</string>
     <string name="edit_playlist">ప్లేలిస్ట్‌ను మార్చండి</string>
+    <string name="edit_playlist_cover">ప్లేలిస్ట్ ముఖచిత్రాన్ని మార్చండి</string>
+    <string name="playlist_cover_local">Metrolist లో మాత్రమే</string>
+    <string name="playlist_cover_local_description">YouTube Musicలో మార్చకుండా ఈ డివైస్‌లో ముఖచిత్రాన్ని మార్చండి.</string>
+    <string name="playlist_cover_youtube">యూట్యూబ్ మ్యూజిక్ తో సమకాలీకరించండి</string>
+    <string name="edit_playlist_cover_note">ప్లేలిస్ట్ చిత్రాన్ని మార్చడానిుకి మీ ఖాతా మోబైల్ నంబర్‌తో లింక్ చేయబడి ఉండాలి, మరియు యుట్యుబ్ మ్యుజిక్ మిద ధృవీకరించబడి ఉండాలి</string>
+    <string name="edit_playlist_cover_note_wait">చిత్రాన్ని ఎంచుకున్న తర్వాత, మీ ప్లేలిస్ట్‌లో కొత్త ముఖచిత్రంగా కనిపించడానికి కొంచెం సేపు ఆగండి</string>
+    <string name="choose_from_library">గ్రంథాలయం నుండి ఎంచుకోండి</string>
+    <string name="remove_custom_image">అనుకూలీకరించిన చిత్రం తొలగించండి</string>
+    <string name="playlist_cover_update_failed">ప్లేలిస్ట్ ముఖచిత్రాన్ని మార్చలేక బడింది</string>
     <string name="create_playlist">ప్లేలిస్త ని తయ్యారించండి</string>
     <string name="error_playlist_name_empty">ప్లేలిస్ట్ పేరు ఖాళీగా ఉండలేదు</string>
     <string name="duplicates">నకిలీలు</string>
     <string name="add_anyway">ఏదేమైనా జోడించు</string>
+    <!-- Noun -->
     <plurals name="n_artist">
         <item quantity="one">%1$d కళాకారుడు</item>
         <item quantity="other">%1$d కళాకారులు</item>
@@ -119,18 +175,32 @@
         <item quantity="one">%1$d సంవత్సరం</item>
         <item quantity="other">%1$d ఏళ్లు</item>
     </plurals>
+    <!-- Snackbar -->
     <string name="undo">అన్డు</string>
+    <!-- Player -->
     <string name="lyrics_not_found">పాట సాహిత్యం దొరకలేదు</string>
     <string name="sleep_timer">నిద్ర టైమర్</string>
     <string name="sleep_timer_end_current_song">ప్రస్తుత పాట చివరిలో</string>
     <string name="sleep_timer_fade_out_enabled">చివరి నిమిషంలో ఆడియో క్రమంగా తగ్గుతుంది.</string>
     <string name="sleep_timer_remaining">మిగిలింది: %1$s</string>
     <string name="sleep_timer_cancel">టైమర్ రద్దు చెయ్యండి</string>
+    <string name="sleep_timer_hour">గంట</string>
+    <string name="sleep_timer_minute">నిమిషం</string>
+    <string name="sleep_timer_end_of_playlist">ప్లేలిస్ట్ చివరలో</string>
+    <string name="sleep_timer_finish_song">వింటున్న పాటను పూర్తి చేయండి</string>
+    <string name="sleep_timer_finish_song_description">చివరి పాట పూర్తి అయ్యే వరకు వింటూ ఉండండి</string>
+    <string name="sleep_timer_fade">క్రమంగా తగ్గించడి</string>
+    <string name="sleep_timer_fade_description">చివరి నిమిషంలో ధ్వని క్రమంగా తగ్గించండి</string>
+    <string name="sleep_timer_end_of_playlist_description">నిద్ర టైమర్: ప్లేలిస్ట్ పూర్తి వరకు</string>
+    <string name="stopping_at_end_of_playlist">ప్లేలిస్ట్ పూర్తి అయ్యేకా ఆగుతుంది</string>
     <string name="error_unknown">తేలియని లోపం</string>
+    <string name="external_activity_unavailable">ఈ చర్యను తెరవగల యాప్ ఏమీ లేదు, లేదా ప్రవేశం ఇవ్వలేదు</string>
+    <!-- Player action -->
     <string name="action_like">ఇష్టం</string>
     <string name="repeat_mode_off">పునరావృత విధానం ఆఫ్ చేయబడిండి</string>
     <string name="repeat_mode_one">ప్రస్తుత పాటను మళ్లీ విునండి</string>
     <string name="repeat_mode_all">క్యూను మళ్లీ వినండి</string>
+    <!-- Queue Title -->
     <string name="up_next">తర్వాత వినేవి</string>
     <string name="queue_loading">క్యు లోడ్ అవుతోంది…</string>
     <string name="calculating">లెక్కించడం…</string>
@@ -139,11 +209,14 @@
         <item quantity="other">%1$d పాటలు· %2$s</item>
     </plurals>
     <string name="suggested_tracks">సూచించింది</string>
+    <!-- Notification name -->
     <string name="playback_notification_channel_name">నేపథ్య</string>
+    <!-- Settings -->
     <string name="settings">సెట్టింగ్‌లు</string>
     <string name="theme_mode">విషయము స్థితి</string>
     <string name="pure_black">స్వచ్ఛమైన నలుపు</string>
     <string name="lyrics_provided_by">పాట సాహిత్యం %1$s అందించేరు</string>
+    <string name="lyrics_curated_by">(%1$s సమర్పించారు)</string>
     <string name="lyrics_written_by">%1$s రాసేరు</string>
     <string name="lyrics_auto_scroll_btn">స్వయం స్క్రోల్</string>
     <string name="squiggly">స్క్విగ్లీ</string>
@@ -157,17 +230,20 @@
     <string name="audio_quality_high">ఎక్కువ</string>
     <string name="audio_quality_low">తక్కువ</string>
     <string name="queue">వరుస</string>
+    <string name="now_playing">ఇప్పుడు వింటున్నది</string>
     <string name="persistent_queue">ప్రారంభం మీద క్యూ ని రీస్టోర్ చేయండి</string>
     <string name="persistent_queue_desc">యాప్ తెరిచినప్పుడు మీ ముందున్న క్యూను పునరుద్ధరించండి</string>
     <string name="auto_load_more">స్వయంగా మరిన్ని పాటలను జోడిస్తుంది</string>
     <string name="auto_load_more_desc">రేడియో, మిక్స్ క్యూలు ముగింపుకు చేరుకున్నప్పుడు స్వయంగా ఇలాంటి పాటలను జోడించండి</string>
+    <string name="classic_recommendations_desc">Metrolist 13 లాగా, మీరు వింటున్న పాటల నుండి మీ త్వరిత ఎంపికను చేర్చండి, మరియు మీ YouTube నుండి తర్వాత వచ్చే పాటలను వినండి</string>
+    <string name="classic_recommendations_desc_desktop">Metrolist 13 లాగా, మీ YouTube నుండి తర్వాత వచ్చే పాటలను వినండి</string>
     <string name="skip_silence">నిశ్శబ్దాన్ని దాటవేయి</string>
     <string name="audio_normalization">ఆడియో సాధారణీకరణ</string>
     <string name="auto_skip_next_on_error">లోపం వచ్చినప్పుడు తరవాత పాటకు దాటేస్తుంది</string>
     <string name="auto_skip_next_on_error_desc">లోపం వస్తే తదుపరి పాటను ప్లే చేయండి</string>
     <string name="stop_music_on_task_clear">టాస్క్ క్లియర్‌లో మ్యూజిక్ ఆపండి</string>
     <string name="storage">నిల్వ</string>
-    <string xmlns:tools="http://schemas.android.com/tools" name="music_video_quality" tools:ignore="MissingTranslation">సంగీత వీడియో నాణ్యత</string>
+    <string name="music_video_quality" tools:ignore="MissingTranslation">సంగీత వీడియో నాణ్యత</string>
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">పాట వీడియోల సాధారణ రిజల్యూషన్</string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">ఆటో</string>
     <string name="music_video_resolution" tools:ignore="MissingTranslation">వీడియో రిజల్యూషన్</string>
@@ -200,18 +276,39 @@
     <string name="podcasts">పాడ్‌కాస్ట్‌లు</string>
     <string name="download_location">డౌన్‌లోడ్ స్థానం</string>
     <string name="animated_cover_resolution">యానిమేటెడ్ కవర్ నాణ్యత</string>
+    <string name="animated_cover_resolution_desc">ఒక్క-రిజల్యూషన్ క్లిప్‌లు వాటి అసలు రిజల్యూషన్‌ను ఉపయోగిస్తాయి</string>
     <string name="animated_cover_resolution_low">తక్కువ (360p)</string>
     <string name="animated_cover_resolution_medium">మధ్య (720p)</string>
     <string name="animated_cover_resolution_high">ఎక్కువ (1080p)</string>
     <string name="animated_cover_resolution_original">మొదలైన</string>
+    <string name="apple_music_artist_images_title">ఆపిల్ మ్యూజిక్ ఆర్టిస్ట్ చిత్రాలు</string>
+    <string name="apple_music_artist_images_description">కళాకార పుటలో ఎక్కువ-రిజల్యూషన్ ఉన్న Apple Music ప్రొఫైల్ చిత్రాలను ఉపయోగించండి</string>
+    <string name="apple_music_artist_videos_title">ఆపిల్ మ్యూజిక్ ఆర్టిస్ట్ ప్రొఫైల్ వీడియోలు</string>
+    <string name="apple_music_artist_videos_description">కళాకారుని పుటలో యానిమేటెడ్ Apple Music ప్రొఫైల్ వీడియోలను అందుబాటులో ఉంటే చూపించండి</string>
+    <string name="apple_music_artist_video_quality_title">కళాకారుని ప్రొఫైల్ వీడియో నాణ్యత</string>
+    <string name="apple_music_artist_video_quality_description">యానిమేటెడ్ కళాకారుని ప్రొఫైల్ వీడియోల కోసం గరిష్ట రిజల్యూషన్‌ని ఎంచుకోండి</string>
+    <string name="youtube_canvas_quality">YouTube కాన్వాస్ నాణ్యత</string>
+    <string name="youtube_canvas_quality_desc">కాన్వాస్ బ్యాక్‌గ్రౌండ్‌లుగా చూపబడే యుట్యుబ్ మ్యూజిక్ వీడియోల కోసం రిజల్యూషన్ ఉపయోగించబడుతుంది</string>
+    <string name="youtube_video_canvas">YouTube వీడియో కాన్వాస్</string>
+    <string name="play_music_videos">సంగీత వీడియోలను మొదలు పెట్టండి</string>
+    <string name="player_canvas_desc">స్పాటిఫై మరియు యూట్యూబ్ కాన్వాస్ విడియోలును విస్తరించిన ప్లేయర్ వెనుక చూపించగలిగితే చూపించండి. ఇది ఎక్కువ నిల్వ మరియు మోబైల్ డాటా వాడుతుంది.</string>
     <string name="enable_animated_covers">యానిమేటెడ్ కవర్లను.</string>
+    <string name="disable_animated_artwork_on_mobile_data">మోబైల్ డాటా మీద ఉన్నప్పుడు యానిమేటెడ్ చిత్రాలు చూపించొద్దు</string>
+    <string name="disable_animated_artwork_on_mobile_data_desc">మొబైల్ డేటా మీద ఉన్నప్పుడు స్థిర చిత్రాలే చూపించండి, యానిమేషన్స్ క్యాష్‌లో ఉన్నా</string>
     <string name="enable_animated_covers_desc">ఆపిల్ మరియు స్పాటిఫై నుంచి యానిమేటెడ్ ఆల్బమ్ చిత్రాలు దొరికితే చూపించండి. ఎక్కువ నిల్వ మరియు మొబైల్ డేటాను వాడుతుంది.</string>
     <string name="pause_listen_history">వినడం చరిత్రను ఆపండి</string>
+    <string name="settings_history_playlists">మీ విన్న పాటలు మీద ప్లేలిస్ట్‌లు</string>
+    <string name="settings_history_playlists_desc">మీరు విన్న పాటల మీద వారానికి మరియు నెలకు ప్లేలిస్ట్‌లు చేయండి. ఇవి స్వయంగా రీఫ్రెష్ అవుతాయి మరియు మీ గ్రంథాలయంలో కనిపిస్తాయి.</string>
+    <string name="history_playlist_weekly">వారానికి టాప్ పాటలు</string>
+    <string name="history_playlist_monthly">నెలకు టాప్ పాటలు</string>
     <string name="queue_youtube_history_when_offline">YouTube చరిత్ర ఆఫ్లైన ఉన్నప్పుడు క్యు‌ చెయండి</string>
     <string name="queue_youtube_history_when_offline_desc">ఇది ఉపయోగిస్తే, చరిత్ర సమకాలీకరణ చేసే పాటలు మీరు ఆన్‌లైన్ వచ్చాక మళ్ళీ పెటడ్డానికి ప్రయత్నిస్తాము. "విన్న చరిత్ర ఆగిపోతుంది" గాని చరిత్ర కాలపరిమానం ఇంకా ఉంటుంది</string>
     <string name="search_history">శోధన చరిత్ర</string>
+    <string name="hide_recent_searches">"ముందు వెతికిన దానినుండి" దాచండి</string>
     <string name="pause_search_history">శోధన చరిత్రను పాజ్ చేయండి</string>
     <string name="clear_search_history">శోధన చరిత్రను క్లియర్ చేయండి</string>
+    <string name="clearing_search_history">వేతికే చరిత్ర తోలిగిస్తున్నాము…</string>
+    <string name="clearing_search_history_progress">వేతికే చరిత్ర తోలిగిస్తున్నాము… %1$d యూట్యూబ్ కి తొలగించడానికి పంపించాము</string>
     <string name="settings_clear_search_history_description">ఈ డివైస్ మరియు Youtube నుండి ఉన్న వెతికినవి చరిత్ర తొలగించండి</string>
     <string name="settings_clear_search_history_confirm_message">ఇది అన్ని వెతికినవి చరిత్రలు తొలగిసతుంది. వెన్నకి తిసుకోలేరు.</string>
     <string name="settings_show_secret">రహస్యం చూపించండి</string>
@@ -222,6 +319,17 @@
     <string name="hidden_playlists_desc">గ్రంథాలయం నుండి దాచిన విషయాలని మళ్ళీ వెనక్కి పెట్టేయండి</string>
     <string name="hidden_playlists_empty">గ్రంథాలయంలో ఏవి దాచిన విషయాలు లేవు</string>
     <string name="hidden_playlists_empty_desc">విషయాలు గ్రంథాలయం నుండి దాచితె ఇక్కడ కనిపిస్తాయి</string>
+    <string name="hide_from_home">ఇంటి నుండి దాచండి</string>
+    <string name="hidden_from_home">ఇంటఇ నుండి %1$s దాచాము</string>
+    <string name="hidden_home_items">ఇంటి నుండి దాచాము</string>
+    <string name="hidden_home_items_desc">ఇంటి నుండి దాచిన కలాకారలు మరియు పాడ్‌కాస్ట్‌లును చుపించండి. స్పష్టమైన స్పీడ్ డయల్ పిన్‌లు కనిపిస్తున్నాయి.</string>
+    <string name="hidden_home_items_empty">ఇల్లు నుండి ఏవీ దాచబడలేదు</string>
+    <string name="show_on_home">ఇల్లు మీద చుపించండి</string>
+    <string name="show_again">మళ్ళీ చూపించండి</string>
+    <string name="restore_hidden_item_title">మళ్ళీ చూపించండి?</string>
+    <string name="restore_hidden_item_message">%1$sను మళ్ళీ చూపించండి?</string>
+    <string name="unblock_artist_title">కళాకార మిద నిరోధం తొలగించండి?</string>
+    <string name="unblock_artist_message">క్యు, సిఫారసులు, మరియు గణాంకశాస్త్రములో %1$s ని మళ్ళీ అనుమతించాలా?</string>
     <string name="hide_from_library">గ్రంథాలయం నుండి దాచండి</string>
     <string name="hide_from_library_local">ఈ పరికరంలో దాచండి</string>
     <string name="hide_explicit">అభ్యంతరకరమైన కంటెంట్‌ను దాచు</string>
@@ -234,6 +342,7 @@
     <string name="backup_create_failed">బ్యాకప్ సృష్టించలేకపోయాము</string>
     <string name="restore_failed">బ్యాకప్‌ను పునరుద్ధరించలేకపోయాము</string>
     <string name="dismiss">తొలగించు</string>
+    <string name="bottom_sheet_pane_title">కిందున్న షీట్</string>
     <string name="preview">పరిదృశ్యం</string>
     <string name="about">గురించి</string>
     <string name="credits_android_lead">Android కోసం ముఖ్య డెవలపర్</string>
@@ -241,6 +350,7 @@
     <string name="credits_creator">Metrolist సృష్టికర్త</string>
     <string name="credits_android_developer">Android డెవలపర్</string>
     <string name="credits_desktop_developer">డెస్కటాప్ డెవలపర్</string>
+    <string name="credits_multiplatform_developer">మల్టీప్లాట్‌ఫారమ్ అభివృద్ధిదారు</string>
     <string name="credits_macos_developer">macOS డెవలపర్</string>
     <string name="credits_windows_developer">Windows డెవలపర్</string>
     <string name="credits_lyrics_ui_services">పాట సాహిత్యం కి UI మరియు సేవలు</string>
@@ -249,9 +359,16 @@
     <string name="open_website">వెబ్‌సైట్ ని తీయండి</string>
     <string name="open_github_profile">GitHub ప్రొఫైల్‌ను తీయండి</string>
     <string name="sponsor_developer">డెవలపర్‌కి మద్దతు ఇవ్వండి</string>
+    <string name="support_prompt_title">యాప్ నచ్చుతోందా?</string>
+    <string name="support_prompt_message">Metrolist సృష్టించడానికి మద్దతుగా డెవలపర్‌లకు మద్దతు ఇవ్వండి. ఎవరికైనా మద్దతు ఇవ్వడానికి వారిపై నొక్కండి.</string>
+    <string name="support_prompt_never_show">మళ్ళీ ఇది ఎప్పుడు చూపించొద్దు</string>
     <string name="credits_license_name">అనుమతి</string>
     <string name="credits_license_desc">GPL-3.0 Metrolist ని అనుమతించింది.</string>
+    <string name="credits_collaborators_section">సహకారులు</string>
+    <string name="credits_leads_section">నాయకులు</string>
+    <string name="credits_creator_section">సృష్టికర్త</string>
     <string name="devmode_already_active" translatable="true">డెవలపర్ మోడ్ ఇప్పటికే పని చేస్తోంది</string>
+    <!-- Discord Settings -->
     <string name="discord_enable_rich_presence">Discord Rich Presence</string>
     <string name="discord_listen_to_metrolist">Metrolist ని వినండీ</string>
     <string name="discord_login_description">మీ Discord Account ను చేర్చండి</string>
@@ -262,11 +379,14 @@
     <string name="discord_status_authorizing">అనుమతి ఇస్తున్నాము…</string>
     <string name="discord_status_not_initialized">మొదలు అవ్వలేదు</string>
     <string name="discord_status_authorized">అనుమతించింది</string>
+    <string name="discord_activity_sharing_hint">మీ పాటలు ఎవరికీ కనిపించకపోతే, మీ Discord సెట్టింగ్‌లలో "నా కార్యకలాపాన్ని చూపించండి" ని తనిఖీ చేయండి.</string>
     <string name="discord_error_denied">Discord అనుమతించలేదు.</string>
     <string name="discord_error_connection_failed">Discord తో పాటు చేర్చడం అవ్వలేదు. కొంచెం సేపటిలో Metrolist మళ్ళీ ప్రయత్నిస్తుంది</string>
     <string name="discord_error_no_browser">Discord ను అధికారాన్న తెరవడానికి ఏమీ యాపులు లేవు.</string>
+    <string name="discord_browsing">వేతుకుతున్నాను</string>
     <string name="discord_error_token_exchange_failed">టోకెన్ మారలేకపోయింది. మళ్ళి ప్రయత్నించండి.</string>
     <string name="discord_error_token_refresh_failed">టోకెన్ రిఫ్రెష్ అవ్వలేకపోయింది. మళ్ళీ లాగిన్ చేయండి.</string>
+    <string name="discord_error_invalid_scope">తప్పు పరిధి. మళ్లీ లాగిన్ చేయండి≥</string>
     <string name="discord_error_timeout">అనుమతి సమయం అయిపోయింది. మళ్ళీ ప్రయత్నించండి.</string>
     <string name="discord_error_missing_code">Discord ఇచ్చిన జవాబు నుండి అనుమతి కోడ్ లేదు</string>
     <string name="discord_button1_label">బటన్ ౧ పేరు</string>
@@ -277,10 +397,21 @@
     <string name="discord_refresh_rpc_description">Discordకు ఇప్పుడున్న స్థితిని మళ్ళి పంపించు</string>
     <string name="discord_refresh_rate_limited">మళ్ళీ రిఫ్రెష్ చేయడాని ముందు కొంచెం సేపు ఆగండి</string>
     <string name="discord_refresh_error">స్థితి రీఫ్రెష్ చేయలేకపోయింది</string>
+    <!-- Integrations Screen -->
+    <string name="advanced">అధునాతన</string>
+    <string name="integration_on">ఆన్</string>
+    <string name="integration_off">ఆఫ్</string>
+    <string name="integration_on_account">ఆన్ · %1$s</string>
+    <string name="integration_on_signed_out">ఆన్ · ప్రవేశించలేదు</string>
+    <string name="discord_integration_description">మీ వింటున్న పాట మీ డిస్కార్డ్ మీద చూపించండి</string>
+    <string name="device_connect_peer_details">%1$s\n%2$s</string>
+    <string name="listen_together_server_label">%1$s · %2$s</string>
     <string name="integrations">జోడించేవీ</string>
+    <!-- Settings Screen -->
     <string name="settings_interface">ఇంటర్ఫేస్</string>
     <string name="settings_playback">ప్లేబ్యాక్</string>
     <string name="settings_player_audio_description">ధ్వని, మార్పిడిలు, క్యూ</string>
+    <string name="settings_sound">ధ్వని</string>
     <string name="track_transition_fade_desc">రెండు పాటలు మజ్జిలో మృదువుగా మార్చండి</string>
     <string name="settings_content_title">విషయం</string>
     <string name="settings_content_description">భాష, ఫీడ్, కనుగొనుట</string>
@@ -294,17 +425,39 @@
     <string name="settings_updates_title">తాజాపరచులు</string>
     <string name="settings_updates_available_description">కొత్త Metrolist తాజాపరుచు వచ్చింది</string>
     <string name="settings_about_title">Metrolist గురించి</string>
+    <string name="metro_easter_egg_enabled">మెట్రోకు స్వాగతం! ఖాళీ ని చూసుకోవడం.</string>
+    <string name="metro_easter_egg_disabled">మెట్రో మోడ్ పని చేయడం లేదు</string>
+    <string name="metro_easter_egg_title">మెట్రో మోడ్</string>
+    <string name="metro_easter_egg_description">MP14 రేల్ బండిలో ప్రగతి చూపించే బార్ తో వేల్లండి. రేల్ బండిలో చిత్రం @ipsumhh (x.com/ipsumhh) చేసారు.</string>
+    <string name="devtools_render_backend">బ్యాకెండ్ సృష్టించండి</string>
+    <string name="devtools_render_backend_description">మార్చినవి రీస్టార్ట్ అయ్యాక పనిచేస్తాయి. ఎన్విరాన్‌మెంట్ మరియు జే.వి.ఎం(JVM) రెండర్ ఎ.పి.ఐ (API) అధిగమించడం ముందుగా అవుతాయి. బ్యాకెండ్ ప్రారంభించకపోతే స్కికో (Skiko) మీద పడుతుంది.</string>
+    <string name="devtools_render_backend_auto">ఆటో</string>
+    <string name="devtools_render_backend_direct3d">Direct3D</string>
+    <string name="devtools_render_backend_opengl">OpenGL</string>
+    <string name="devtools_render_backend_software">సాఫ్ట్‌వేర్</string>
+    <string name="devtools_render_backend_metal">లోహం (Metal)</string>
+    <string name="devtools_playback_log_title">యాప్‌ కార్యక్రమం కోసం నమోదు</string>
+    <string name="devtools_playback_log_count">%1$d కార్యక్రమాలు రాసుకున్నాము</string>
+    <string name="devtools_playback_log_cleared">యాప్‌ కార్యక్రమం కోసం నమోదును తొలగించాము</string>
+    <string name="devtools_playback_log_export_failed">యాప్‌ కార్యక్రమం కోసం నమోదును ఎగుమతి చేయలేకపోయాము</string>
+    <string name="devtools_playback_log_share_title">యాప్‌ కార్యక్రమం కోసం నమోదును ఎగుమతి చేయండి</string>
     <string name="settings_search_placeholder">సెట్టింగ్‌లను వెతకండి</string>
     <string name="settings_search_no_results">సెట్టింగ్‌లు ఏవీ దొరకలేదు</string>
     <string name="settings_search_no_results_desc">%1$s కోసం ఏవీ దోరకలేదు</string>
     <string name="search_no_results">ఫలితాలు ఏవీ దొరకలేదు</string>
     <string name="back">వెనక</string>
+    <!-- Appearance Settings -->
     <string name="appearance_title">ప్రదర్శన</string>
     <string name="appearance_theme">థీమ్</string>
     <string name="appearance_style">శైలి</string>
     <string name="appearance_app_icon">యాప్ కోసం చిహ్నం</string>
+    <string name="appearance_app_icon_credit">ఇతర యాప్ చిత్రాలు Kayé (@thy_k) మరియు Tenzor (@tenzor_kaelith) చేసారు</string>
+    <string name="material_you_description">రూపొందించిన మెటీరియల్ రంగు శైలి వాడండి</string>
     <string name="song_artwork_colors">పాట చిత్రాలు నుంచి రంగులు తీసి వాడండి</string>
     <string name="song_artwork_colors_description">కుదిరితే, యాప్ రంగులను ఇప్పుడు వినే పాటను చిత్రాల రంగులు తో అంటే మార్చండి</string>
+    <string name="matugen_colors">Matugen రంగులు</string>
+    <string name="theme_palette_content">విషయాలు</string>
+    <string name="theme_palette_dynamic">గతిశీల</string>
     <string name="theme_palette_style">పాలెట్ శైలి</string>
     <string name="theme_palette_tonal_spot">రంగులు కలిసే చోటు</string>
     <string name="theme_palette_vibrant">ప్రాణవంతమైన (Vibrant)</string>
@@ -313,13 +466,39 @@
     <string name="theme_palette_monochrome">ఏకవర్ణ</string>
     <string name="theme_palette_neutral">తటస్థం</string>
     <string name="app_icon_original">మొదలైన</string>
-    <string name="app_icon_neural_aero">న్యూరల్ ఏరో</string>
-    <string name="app_icon_neural_synth">న్యూరల్ సింత్</string>
-    <string name="app_icon_rainbow_aurora">ఇంద్రధనస్సు అరోరా</string>
-    <string name="app_icon_rainbow_spectrum">ఇంద్రధనస్సు రంగులు</string>
+    <string name="app_icon_aurum_dark">Aurum Dark</string>
+    <string name="app_icon_aurum_light">Aurum Light</string>
+    <string name="app_icon_haze_dark">Haze Dark</string>
+    <string name="app_icon_haze_light">Haze Light</string>
+    <string name="app_icon_leap_dark">Leap Dark</string>
+    <string name="app_icon_leap_light">Leap Light</string>
+    <string name="app_icon_metromallow">Metromallow</string>
+    <string name="app_icon_neural_aero">Neural Aero</string>
+    <string name="app_icon_neural_synth">Neural Synth</string>
+    <string name="app_icon_rainbow_aurora">Rainbow Aurora</string>
+    <string name="app_icon_rainbow_spectrum">Rainbow Spectrum</string>
     <string name="app_icon_static">స్థిర (Static)</string>
-    <string name="app_icon_palestine">పాలస్తీనా</string>
-    <string name="app_icon_plus">ప్లస్</string>
+    <string name="app_icon_zenith_dark">Zenith Dark</string>
+    <string name="app_icon_zenith_light">Zenith Light</string>
+    <string name="app_icon_gradient_dark">Gradient Dark</string>
+    <string name="app_icon_gradient_light">Gradient Light</string>
+    <string name="app_icon_train_black">Train Black</string>
+    <string name="app_icon_train_white">Train White</string>
+    <string name="app_icon_palestine">Palestine</string>
+    <string name="app_icon_palestine_keffiyeh_soft">Keffiyeh Soft</string>
+    <string name="app_icon_palestine_keffiyeh_gray">Keffiyeh Gray</string>
+    <string name="app_icon_palestine_keffiyeh_classic">Keffiyeh Classic</string>
+    <string name="app_icon_palestine_plain">Palestine Plain</string>
+    <string name="app_icon_palestine_white">Palestine White</string>
+    <string name="app_icon_palestine_flag">Palestine Flag</string>
+    <string name="app_icon_plus">Plus</string>
+    <string name="app_icon_pink_sass">Pink Sass</string>
+    <string name="app_icon_midnight_blue">Midnight Blue</string>
+    <string name="app_icon_electric_lime">Electric Lime</string>
+    <string name="app_icon_ember">Ember</string>
+    <string name="app_icon_deep_teal">Deep Teal</string>
+    <string name="app_icon_lavender">Lavender</string>
+    <string name="app_icon_grape">Grape</string>
     <string name="app_font_choose">ఫాంట్ ఫైలను ఎంచుకోండి</string>
     <string name="app_font_picker_desc">TTF లేకపోతే OTF ఫైల్‌ను ఎంచుకోండి. Metrolist దినిని సొంత యాప్ నిల్వలోకు కాపీ చేస్తుంది.</string>
     <string name="app_font_system">సిస్టమ్ డిఫాల్ట్</string>
@@ -356,80 +535,712 @@
     <string name="appearance_navigation_tabs">నావిగేషన్ ట్యాబ్‌లు</string>
     <string name="appearance_show_home_tab">ఇల్లు‌ ట్యాబ్‌</string>
     <string name="appearance_show_search_tab">వెతికే ట్యాబ్‌</string>
+    <string name="appearance_show_library_tab">గ్రంథాలయం ట్యాబ్</string>
+    <string name="mysterious_fourth_tab">రహస్యమైన నాల్గవ ట్యాబ్</string>
+    <string name="mysterious_fourth_tab_description">ఇల్లు, వెతకడం, మరియు గ్రంథాలయం అన్ని దాచి ఉన్నాయి. మళ్ళి చూపించడానికి ఖాతా మెను తీసి, సెట్టింగ్స లోకి వెళ్ళండి.</string>
+    <string name="appearance_slim_bottom_nav">కింద ఉన్న సన్నని న్యావిగేషన్ బార్</string>
+    <string name="appearance_slim_bottom_nav_description">నావిగేషన్ బార్ నుండి లేబలలు తొలగించండి</string>
+    <string name="appearance_floating_bottom_nav">తేలుచున్న నావిగేషన్ బార్</string>
+    <string name="appearance_floating_bottom_nav_description">తేలుతున్న బార్‌ను సిస్టమ్ నావిగేషన్ స్థానం పైన చూపించండి. ఇల్లు గుండీ, గ్రంథాలయం గుండీ మరియు వెతకడానికి ఇంకొక గుండీ ఉంటుంది.</string>
+    <string name="appearance_floating_top_bar">తేలుతున్న పైనున్న బార్</string>
+    <string name="appearance_floating_top_bar_description">పైన ఉన్న బార్ ను</string>
+    <string name="appearance_swipe_song_gesture">పాట స్వైప్ జెస్చర్</string>
+    <string name="appearance_swipe_song_gesture_description">పాటను ఎడమ వైపుకు స్వైప్ చేసి క్యూలో జోడించండి, లేదా వింటున్న పాట తర్వాత వినడానికి కుడి వైపుకు స్వైప్ చేయండి</string>
+    <string name="appearance_swipe_song_gesture_playlists">ప్లేలిస్ట్‌లలో పాట స్వైప్ జెస్చర్</string>
+    <string name="appearance_swipe_song_gesture_playlists_description">ప్లేలిస్ట్ నుండి పాటను తొలగించడానికి దానిని స్వైప్ చేయండి</string>
+    <string name="appearance_swipe_song_gesture_queue">క్యూలో పాట స్వైప్ జెస్చర్</string>
+    <string name="appearance_swipe_song_gesture_queue_description">లాక్ చేసినా, పాటను ప్లేలిస్ట్ నుండి తొలగించడానికి చివరి వరకు స్వైప్ చేయండి</string>
+    <string name="appearance_enable_haptic_feedback">స్పర్శాత్మక స్పందన</string>
+    <string name="appearance_enable_haptic_feedback_description">బొట్టు నొక్కితె మరియు వాడితే కంపనం అవ్వుతుంది</string>
+    <string name="appearance_auto_playlists">స్వయంగా చేసిన్న ప్లేలిస్టలు</string>
+    <string name="appearance_show_liked_playlist">నచ్చిన ప్లేలిస్టను చూపించు</string>
+    <string name="appearance_show_downloaded_playlist">డౌన్‌లోడ్ చేసిన ప్లేలిస్ట్‌ను చూపించండి</string>
+    <string name="appearance_show_top_playlist">పైన ఉన్న ప్లేలిస్ట చూపించండి</string>
+    <string name="appearance_show_uploaded_playlist">అప్‌లోడ్ చేసిన ప్లేలిస్ట చూపించండి</string>
+    <string name="appearance_show_cached_playlist">క్యాష్ చేసిన ప్లేలిస్ట్ చూపించండి</string>
+    <!-- Player Settings -->
     <string name="player_settings_title">ప్లేయర్ మరియు ఆడియో</string>
+    <!-- Lyrics Settings -->
+    <string name="lyrics_settings_title">పాట సాహిత్యాం</string>
+    <string name="open_lyrics_settings">పాట సాహిత్యం కోసం సెట్టింగ్లు</string>
+    <string name="sources">వనరులు</string>
+    <string name="lyrics_provider_better_lyrics_description">గాయక పాత్రలు, వెనక ఉన్న గీతలు, మరియు ట్రాన్స్‌లిటరేషన్లు తో ఉన్న శ్బద-సింక్ అయ్యిన టీ.టీ.ఎం.ఎల (TTML) ఉన్నపుడు</string>
+    <string name="lyrics_provider_limusic_description">సమాజం చేసిన పాట సాహిత్యాన్ని అసలు YouTube వీడియోతో సమకాలీకరించాము</string>
+    <string name="lyrics_provider_unison_description">ఈ</string>
+    <string name="lyrics_provider_lrclib_description">సమaజం నుండి వచ్చిన గీత-సమకాలీకరించిన లేదా సాధారణ పాటల సాహిత్యాల డేటాబేస్</string>
+    <string name="lyrics_provider_lrcred_description">పంక్తి-స్థాయి మరియు శబ్ద-శబ్ద ఉన్న గీతలు ఆటో సమకాలీకరించడం లేదా సమయ ముద్రలు తో ఉన్న డేటాబేస్</string>
+    <string name="lyrics_provider_kugou_description">సమయానుగుణంగా పంక్తి-సమకాలీకరించే ఎల్.ఆర్.సీ (LRC), ముఖ్యంగా చైనీస్ మరియు ఆసియా పాటలు కోసం బాగుంటుండి</string>
+    <string name="lyrics_provider_paxsenix_description">పక్సేనిక్స్ (Paxsenix), యాపిల్ మ్యూజిక్ (Apple Music) నుండి శబ్ద-సమకాలీకరించిన సాహిత్యాలు, వెనుక ఉన్న గాత్రాలు మరియు ట్రాన్స్‌లిటరేషన్లను తెస్తుంది</string>
+    <string name="lyrics_provider_lyrics_plus_description">శబ్ద లేదా సాహిత్య సమయ సూచికలు, గాయక పాత్రలు, వెనుక ఉన్న గాత్రాలు, మరియు ట్రాన్స్‌లిటరేషన్లను ఉన్న బహుళ-బ్యాకేండ ఉన్న మూలము</string>
+    <string name="lyrics_provider_unknown_description">పాట సాహిత్యానికి ఇంకొక మూలము</string>
     <string name="lyrics_text_position_left">ఎడమ</string>
     <string name="lyrics_text_position_center">మద్యలో</string>
     <string name="lyrics_text_position_right">కుడి వైపు</string>
+    <string name="lyrics_respect_agent_positioning">గాయకుడి ద్వారా పాట సాహిత్యాన్ని సమన్వయం చేయు</string>
+    <string name="lyrics_respect_agent_positioning_desc">పాట సాహిత్యాన్ని మరియు వెనుక ఉన్న గాత్రాలను సమకాలీకరించడానికి, గాయకుడి పాత్రలను వాడండి.</string>
+    <string name="active_lyrics_alignment">క్రియాశీల పాట సాహిత్య సమన్వయం</string>
+    <string name="lyrics_alignment">పాట సాహిత్య సమన్వయం</string>
+    <string name="lyrics_behavior">పాట సాహిత్యం ప్రవర్తనా</string>
+    <string name="lyrics_source_preference">పాట సాహిత్యానికి చేతితో చేసిన మూలములు</string>
+    <string name="lyrics_hide_status_bar_fullscreen">స్క్రీన్ పూర్తి చేసినప్పుడు మీడియా నియంత్రణలు దాచండి</string>
+    <string name="lyrics_hide_status_bar_fullscreen_desc">పాట సాహిత్యాలు స్క్రీన్ పూర్తి ఉన్నపుడు మీడియా నియంత్రణలు దాచండి</string>
+    <string name="lyrics_change_on_tap">నొక్కితే, పాట సాహిత్యాలను మారుసుంది</string>
+    <string name="lyrics_change_on_tap_desc">ఆన్ ఉన్నప్పుడు,‌ ఒక గీతను నొక్కితె ఆ గీత మొదటికే వెళ్తుంది. ఆఫ్ ఉంటె, నొక్కితె ఏమి అవ్వదు.</string>
+    <string name="lyrics_auto_scroll">స్వయంగా పాట సాహిత్యాలను స్క్రోల్ చెయ్యండి.</string>
+    <string name="lyrics_auto_scroll_desc">పాట వింటున్నప్పుడు సాహిత్యాలతో దానంతట అవే స్క్రోల్ అవుతాయి</string>
+    <string name="lyrics_show_on_player">పాటకు ప్రస్తుత సాహిత్యం</string>
+    <string name="lyrics_show_on_player_desc">పాటకు ప్రస్తుత సాహిత్యం ప్లేయర్ లో చుపించంశడి</string>
+    <string name="lyrics_active_line_above_artwork">చిత్రం పైనున్న పాట సాహిత్యం</string>
+    <string name="lyrics_active_line_above_artwork_desc">ఇప్పుడు వింటున్న పాట సాహిత్యాన్ని ఆల్బమ్ చిత్రం కింద చూపించకుండా పైన చూపించండి</string>
+    <string name="lyrics_display">చూపించడం</string>
+    <string name="lyrics_accessibility">సులభత</string>
+    <string name="lyrics_active_by_real_timing">పాట సాహిత్యానికి సమయం వచ్చినప్పుడు ప్రధానంగా చూపించండి</string>
+    <string name="lyrics_active_by_real_timing_description">సాహిత్య పంక్తులు కలిసిపోయినా, పాట సాహిత్యానికి సమయం వచ్చినప్పుడే ప్రధానంగా చూపించండి</string>
+    <string name="lyrics_progressive_blur">దూరం ఉన్న పదాలను మసకబార్చడం</string>
+    <string name="lyrics_progressive_blur_description">క్రమంగా చివర ఉన్న పదాలను మసక చేస్తూ ప్రస్తుత పదం సరిగ్గా చూపించండి</string>
+    <string name="lyrics_plus_lighter">ప్లస్ లైటర్</string>
+    <string name="lyrics_plus_lighter_desc">ద్రవ నేపథ్యాలో ఉన్న పాట సాహిత్యాన్ని 'ప్లస్-లైటర్' (plus-lighter) బ్లెండింగ్‌తో ప్రకాశింపజేయండి</string>
+    <!-- Privacy Settings -->
     <string name="privacy_settings_title">గోప్యత</string>
+    <string name="privacy_diagnostics">సమస్యల నిర్ధారణ</string>
     <string name="sentry_reporting">క్రాష్ మరియు పనితీరు నివేదికలు</string>
     <string name="sentry_reporting_desc">క్రాష్‌లు, లోపాలు, పనితీరు డేటా మరియు ట్రాక్ సమాచారం వంటి ప్లేబ్యాక్ వివరాలను Sentryకి పంపుతుంది. ఆధారాలను తీసివేస్తుంది.</string>
+    <string name="history_duration_desc">చరిత్రలో చేర్చే ముందు ఆగే సమయం</string>
+    <string name="privacy_blocklists">నిరోధించిన జాబితాలు</string>
+    <string name="blocked_songs">నిరోధించిన పాటలు</string>
+    <string name="blocked_songs_desc">నిరోధించిన లేదా నచ్చని పాటలను పునరుద్ధరించండి</string>
+    <string name="blocked_songs_empty">నిరోధించిన పాటలు లేవు</string>
+    <string name="content_undo_hint">%1$s సేపట్లో రద్దు చేయ్యవచ్చు.</string>
+    <string name="content_undo_path">%1$s &gt; %2$s &gt; %3$s</string>
+    <string name="blocked_artists">నిరోధించిన కళాకారులు</string>
+    <string name="blocked_artists_desc">క్యూ, సిఫార్సులు, మరియు గణాంకాల నుండి నిరోధించిన కళాకారులు</string>
+    <string name="blocked_artists_empty">నిరోధించిన కళాకారులు ఏమి లేరు</string>
+    <string name="blocked_artists_empty_desc">కళాకారుడిని వినడం మరియు సిఫార్సుల నుండి బయట ఉంచడానికి, ప్లేయర్ మెనూ వాడి ఆ కళాకారుడిని నిరోధించండి</string>
+    <plurals name="blocked_artists_count">
+        <item quantity="one">%1$d కళాకారుడిని నిరోధించాము</item>
+        <item quantity="other">%1$d కళాకారులను నిరోధించాము</item>
+    </plurals>
+    <!-- Settings: Android Auto -->
+    <string name="android_auto_pinned_playlists">పిన్‌ చేసిన్న డ్రైవింగ్ ప్లేలిస్టలు</string>
+    <string name="android_auto_pinned_playlists_order">కార్‌లో ఇల్లు స్క్రీన్ మీద, ప్లేలిస్ట్‌లు మీ ఎంచుకున్న వరుసలో కనిపిస్తాయి.</string>
+    <string name="android_auto_pinned_playlists_count">పిన్ అయ్యాయి : %2$d నుండి %1$d</string>
+    <string name="android_auto_choose_pinned_playlists">డ్రైవింగ్ ప్లేలిస్టులు ఎంచుకోండి</string>
+    <string name="android_auto_pinned_playlist_mode">ప్లేలిస్ట్ వినడం</string>
+    <string name="android_auto_pinned_playlist_mode_desc">పిన్ చేసిన డ్రైవింగ్ ప్లేలిస్టులు ఎలా మొదలవుతాయో ఎంచుకోండి</string>
+    <string name="android_auto_play_in_order">క్రమం లో వినండి</string>
+    <string name="android_auto_show_tracks">పాటలు చూపించండి</string>
+    <string name="android_auto_no_playlists">ప్లేలిస్ట్‌లు ఏవీ లేవు</string>
+    <string name="android_auto_local_playlist">సేవ్ చేసిన ప్లేలిస్ట్</string>
+    <string name="android_auto_youtube_playlist">యూట్యూబ్ ప్లేలిస్ట్‌</string>
+    <string name="android_auto_driving_playlists">డ్రైవింగ్ ప్లేలిస్ట్‌లు</string>
+    <string name="android_auto_song_playback_mode">పాట ప్లేబ్యాక్‌ను వెతకండి</string>
+    <string name="android_auto_song_playback_mode_desc">శోధన ఫలితాల నుండి పాటను ఎంచుకున్నప్పుడు ఏమి వింటారో ఎంచుకోండి</string>
+    <string name="android_auto_play_queue">ఫలితాల క్యూను వెతకండి</string>
+    <string name="android_auto_play_single_song">ఎంచుకున్న పాట మాత్రమే</string>
+    <string name="android_auto_play_radio">ఎంచుకున్న పాట నుండి కల్పిన రేడియో</string>
+    <string name="android_auto_templates">డ్రైవర్‌పై దృష్టి పెట్టిన కారు స్క్రీన్‌లు</string>
+    <string name="android_auto_templates_desc">ఇల్లు మరియు పుర్తిగా ఉన్న వినడం స్క్రీన్‌ను Android Auto లో చూపించండి. సాధారణ మీడియా వెతికేది ఆపేయండి. వాడడానికి మీ మోబైల్ ను మళ్ళి అనుమతించండి.</string>
+    <string name="android_auto_voice_search_name_conflict_desc">ఒక్క పేరు కళాకారుడు మరియు పాట పేరులా ఉంటే, పాట లేదా కళాకారుడు పాటలు వింటారో ఎంచుకోండి.</string>
+    <string name="android_auto_voice_search_prefer_song">పాటను ప్రాధాన్యత ఇవ్వండి</string>
+    <string name="android_auto_voice_search_prefer_artist">కళాకారకు ప్రాధాన్యత ఇవ్వండి</string>
+    <string name="my_top_100">నా ముఖ్యం నచ్చిన ౧౦౦</string>
+    <string name="uploaded_playlist_name">అప్లోడ్ అయింది</string>
+    <string name="prompt_continue_playback">ఇప్పుటి వరకు వినటున్న పాటలను వినే ముందు అడగండి</string>
+    <string name="resume_on_open_title">యాప్ ముసేసినప్పుడు పాట వినటునుంటే</string>
+    <string name="resume_on_open_nothing">ఏమీ చేయవద్దు</string>
+    <string name="resume_on_open_continue">యాప్ తెరిచినప్పుడు మళ్లీ వినడం మొదలు పెట్టండి</string>
+    <string name="continue_playback_title">వింటూ ఉండండి?</string>
+    <string name="continue_playback_message">%1$s ని వింటూ ఉండండి?</string>
+    <string name="yes">అవును</string>
+    <string name="no">వద్దు</string>
+    <string name="voice_search">మాటతో వెతకడం</string>
+    <string name="voice_search_prompt">మీకు ఏమి వినాలి అని ఉంది?</string>
+    <string name="voice_search_unavailable">మాటతో ఈ డివైస్ మీద వెతక లేరు.</string>
+    <string name="voice_search_setting_desc">మాటతో వెతకడానికి మైక్రోఫోన్ బటన్ ని వాడండి. చుట్టుపక్కల వినిపిస్తున్న పాటను వెతకడానికి 'వెతికే నావిగేషన్' అంశాన్ని ఎక్కువ సేపు నొక్కండి.</string>
+    <!-- Settings: Backup & Restore -->
     <string name="backup_restore_title">బ్యాకప్ మరియు పునరుద్ధరణ</string>
+    <string name="spotify_sign_in">స్పాటిఫై లోకి ప్రవేశించండి</string>
+    <string name="spotify_sign_in_again">మళ్ళి ప్రవేశించండి</string>
+    <string name="spotify_choose_playlists_supporting">Metrolist లోపలకి తేవడానికి ప్లేలిస్ట్‌లు ఎంచుకోండి.</string>
+    <plurals name="spotify_selected_playlist_count">
+        <item quantity="one">%1$d ప్లేలిస్ట్ ఎంచుకున్నారు</item>
+        <item quantity="other">%1$d ప్లేలిస్ట్‌లు ఎంచుకున్నారు</item>
+    </plurals>
+    <plurals name="spotify_playlist_count">
+        <item quantity="one">%1$d ప్లేలిస్ట్‌</item>
+        <item quantity="other">%1$d ప్లేలిస్ట్‌లు</item>
+    </plurals>
+    <string name="spotify_track_limit_warning">స్పాటిఫై నుండి వచ్చిన దిగుమతులు ప్రతి ప్లేలిస్ట్ లో 5,000 పాటల కన్నా ఎక్కువ ఉండలేవు.</string>
+    <plurals name="spotify_playlist_track_count">
+        <item quantity="one">%1$d పాట</item>
+        <item quantity="other">%1$d పాటలు</item>
+    </plurals>
+    <string name="spotify_login_page_failed">స్పాటిఫై సైన్-ఇన్ లోడ్ చేయలేకపోయాము : %1$s</string>
     <string name="import_playlist">ప్లేజాబితా దిగుమతి చేయండి</string>
+    <string name="playlist_url">ప్లేలిస్ట్ కోసం యు.ఆర్.ఎల్ (URL) లేదా ఐ.డి(ID)</string>
     <string name="playlist_name">ప్లేలిస్ట్ను పేరు</string>
+    <string name="load_playlist">ప్లేలిస్ట్ ను లోడ్ చేయండి</string>
+    <string name="local_playlist">స్థానిక</string>
+    <string name="or_choose_existing_playlist">లేదా ఉన్న ప్లేలిస్ట్‌ను ఎంచుకోండి</string>
+    <plurals name="playlist_import_success">
+        <item quantity="one">%1$d పాటను దిగుమతి అయింది</item>
+        <item quantity="other">%1$d పాటలు దిగుమతి అయింది</item>
+    </plurals>
+    <string name="backup_restore_export_desc">సెట్టింగ్‌లు, గ్రంథాలయం కోసం డేటాబేస్, నచ్చినవి, మరియు చరిత్రను జిప్ (zip) ఫైల్‌లోకి ఎగుమతి చేయండి</string>
+    <string name="backup_share_title">బ్యాకప్‌ను పంపించండి</string>
+    <string name="backup_share_desc">బ్యాకప్ చేసి చక్కగా మరొక యాప్ కు పంపించండి</string>
+    <string name="backup_restore_import_desc">Metrolist బ్యాకప్‌ను పునరుద్ధరించండి. సరిగా పునరుద్ధరిస్తే యాప్ పునఃప్రారంభమవుతుంది.</string>
+    <string name="backup_restore_busy">పునరుద్ధరిస్తోంది…</string>
+    <string name="automatic_backup">స్వయం బ్యాకప్</string>
+    <string name="automatic_backup_frequency">బ్యాకప్‌ల మధ్య సమయం</string>
+    <string name="automatic_backup_daily">రోజు</string>
+    <string name="automatic_backup_weekly">వారానికి</string>
+    <string name="automatic_backup_monthly">నెలకి</string>
+    <string name="automatic_backup_location">బ్యాకప్‌లు ఈ పరికరంలోనే ఉంటాయి. మొబైల్ ఆపరేటింగ్ సిస్టమ్ వాటిని తొలగించవచ్చు. Metrolist తెరిచి ఉన్నప్పుడు డెస్క్‌టాప్ బ్యాకప్‌లు పనిచేస్తాయి.</string>
+    <string name="automatic_backup_restore">స్వయంచాలక బ్యాకప్‌ను పునరుద్దరించండి</string>
+    <string name="automatic_backup_restore_empty">స్వయంచాలక బ్యాకప్‌లు ఏమీ లేవు.</string>
+    <string name="automatic_backup_restore_desc">పునరుద్దరించడానికి స్వయంచాలక బ్యాకప్‌ను ఎంచుకోండి.</string>
+    <string name="foreign_import_title">ఇంకొక యాప్ నుండి దిగుమతి చేయండి</string>
+    <string name="foreign_import_desc">నచ్చిన పాటలు, ప్లేలిస్ట్‌లు మరియు వినే చరిత్రను InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic లేదా Prism బ్యాకప్ నుండి దిగుమతి చేయండి. యాప్ మీ ప్రస్తుత గ్రంథాలయం అలాగే ఉంచుతుంది.</string>
+    <string name="legacy_recovery_export_title">పాత గ్రంథాలయాన్ని ఎగుమతి చేయండి</string>
+    <string name="legacy_recovery_export_desc">సంస్కరణ 13 నుండి దిగుమతి చేయలేకపోయిన గ్రంథాలయాన్ని బ్యాకప్ ఫైల్‌గా ఉంచండి. మళ్ళీ దిగుమతి చేయడానికి ఆ ఫైల్‌ను పునరుద్ధరించండి.</string>
+    <string name="legacy_recovery_export_success">పాత గ్రంథాలయం ఎగుమతి అయ్యింది</string>
+    <string name="legacy_recovery_export_failed">పాత గ్రంథాలయం ఎగుమతి చేయలేకపోయాము</string>
+    <string name="foreign_import_success">%1$d పాటలు, %2$d నచ్చినవి, %3$d ప్లేలిస్ట్‌లు మరియు %4$d విన్న పాటలు దిగుమతి అయ్యాయి</string>
+    <string name="foreign_import_unsupported">ఈ ఫైల్ మద్దతు ఉన్న పాట యాప్ నుండి బ్యాకప్ కాదు</string>
+    <string name="foreign_import_failed">దిగుమతి అవ్వలేకపోయింది : %1$s</string>
+    <string name="foreign_import_error_generic">బ్యాకప్ దిగుమతి అవ్వలేకపోయింది</string>
+    <string name="backup_sensitive_title">రహస్యమైన బ్యాకప్</string>
+    <string name="backup_sensitive_message">బ్యాకప్‌లలో మీ ఎ.పి.ఐ (API) తాళాలు, ఖాతా వివరాలు, అనుమతించే కుకీలు, సెషన్ టోకేన్ లు, మరియు ఇంకా రహస్యమైన వివరాలు ఉంటాయి. ఈ ఫైల్ ఉంటే ఎవ్వరైనా మీ ఖాతాలు వాడగలరు. సురక్షితంగా దాచుకోండి. ఎవరికీ ఇవ్వవద్దు.</string>
+    <string name="restore_in_progress">మీ బ్యాకప్ పునరుద్ధరిస్తున్నాము…\nMetrolist స్వయంచాలకంగా పునఃప్రారంభిస్తుంది.</string>
+    <string name="scrobble_tap_to_disconnect">జోడి తొలగించడానికి నొక్కండి</string>
+    <string name="scrobble_enable">స్క్రోబ్లింగ్ (Scrobbling) మోదల పేట్టండి</string>
+    <string name="scrobble_now_playing">ఇప్పుడు వింటున్న</string>
+    <string name="scrobble_connecting">అనుసంధానిస్తోంది…</string>
+    <string name="scrobble_connection_failed">జోడి అవ్వలేకపోయింది</string>
+    <string name="scrobble_delay">స్క్రోబుల్ ఆలస్యం</string>
+    <string name="scrobble_delay_description">స్క్రాబుల్ చేసే ముందు పాట సమయ శాతం</string>
+    <string name="scrobble_min_duration_description">స్క్రోబుల్ చేయడానికి పాటకి కనిష్ట సమయం</string>
+    <string name="scrobble_max_delay">గరిష్ట ఆలస్యం</string>
+    <string name="scrobble_max_delay_description">స్క్రోబుల్ చేసేముందు గరిష్ట సమయం</string>
+    <string name="lastfm_connect_account">మీ Last.fm ఖాతాని జోడించండి</string>
+    <string name="lastfm_enable_description">విన్న పాటలు మీ Last.fm ఖాతాకు స్క్రోబుల్ చేయండి</string>
+    <string name="lastfm_now_playing_description">ప్రస్తుతం వినటున్న పాట Last.fm మీద చూపించండి</string>
+    <string name="lastfm_connect_title">Last.fm ని జోడించండి</string>
+    <string name="lastfm_connect_description">మీ Last.fm ఆనవాలు స్క్రోబుల్ చేయడానికి ప్రవేశించండి</string>
+    <string name="listenbrainz_connect_token">ListenBrainz వినియోగదారు టోకెన్ తో జోడించండి</string>
+    <string name="listenbrainz_enable_description">విన్న పాటలు ListenBrainz కి పంపించండి</string>
+    <string name="listenbrainz_now_playing_description">వింటున్న పాట ListenBrainz మీద చూపించండి</string>
+    <string name="listenbrainz_connect_title">ListenBrainz ని జోడించండి</string>
+    <string name="listenbrainz_user_token">వినియోగదారుల టోకెన్</string>
+    <string name="fetched_lyrics">తెచ్చిన సాహిత్యం</string>
+    <string name="clear_fetched_lyrics">తెచ్చిన సాహిత్యన్ని తోలగించండి</string>
+    <string name="clear_fetched_lyrics_description">ప్రస్తుత సాహిత్యాన్ని ఇచ్చేవారి నుండి మళ్ళీ తేవండి. మీరు చేసిన సాహిత్యం, పాట కోసం ఎంచుకున్న సాహిత్యం మరియు సాహిత్యం సమయ వ్యత్యాసాలు మారవు.</string>
+    <string name="clear_fetched_lyrics_confirm">తెచ్చిన సాహిత్యాన్ని తొలగించాలా? మళ్ళీ పాట విన్నప్పుడు మళ్ళీ తెస్తారు.</string>
+    <string name="updates_install_method">దినితో నవికరణలు స్థాపించండి</string>
+    <string name="updates_install_method_desc">Root మరియు Shizuku చేప్పకుండా నవికరణలు స్థాపించేస్తయ్యి.</string>
+    <string name="updates_install_method_system">Android ప్యాకేజ్ స్థాపించేది</string>
+    <string name="updates_install_method_root">రుట</string>
+    <string name="updates_install_method_shizuku">షిజుకు</string>
+    <string name="updates_root_unavailable">రూట్ కోసం అనుమతి ఇవ్వలేము లేదా రాలేదు</string>
+    <string name="updates_shizuku_unavailable">షిజుకు పని చేయడం లేదు</string>
+    <string name="updates_shizuku_denied">షిజుకు కోసం అనుమతి రాలేదు</string>
+    <string name="updates_auto_install">స్వయంచాలకంగా నవికరణలు స్థాపించండి</string>
+    <string name="updates_auto_install_desc">ఏమీ వినడం లేదంటే, నవీకరణలను డౌన్‌లోడ్ చేసి స్థాపించండి. రూట్, షిజుకు లేదా Android 12 కంటే కొత్త వెర్షన్ (యాప్ స్థాపించే అనుమతితో) కావాలి.</string>
+    <string name="listenbrainz_server_url">సరవర్ URL</string>
+    <string name="listenbrainz_server_url_description">ListenBrainz కోసం ఖాలిగా వదిలేయండి. Koito లాంటి అనుకూలమైన సర్వర్ వాడడానికి API అడ్రస్ రాయండి.</string>
+    <string name="listenbrainz_invalid_server_url">Http లేదా https అడ్రస్ రాయండి</string>
+    <string name="scrobble_create_account">ఖాతాని సృష్టించండి</string>
+    <string name="scrobbling">స్క్రోబ్లింగ్ (Scrobbling)</string>
+    <string name="scrobble_service">కార్యం</string>
+    <string name="scrobble_connected_as">%1$s లాగా జోడఇంచాము</string>
+    <string name="sonosphere_enable_description">విన్న పాటలు Sonosphereకు పంపించండి</string>
+    <string name="sonosphere_now_playing_description">ప్రస్తుతం వినటున్న పాట Sonosphere మీద చూపించండి</string>
+    <string name="sonosphere_connect_token">కొత్త Sonosphere టోకెన్‌తో అనుమతించండి</string>
+    <string name="sonosphere_connect_description">సెట్టింగ్‌లలో, యాప్‌లలో Sonosphere కోసం కొత్త టోకెన్‌ను సృష్టించండి</string>
+    <string name="sonosphere_connect_title">Sonosphere జోడించండి</string>
+    <string name="sonosphere_token">టోకెన్‌</string>
+    <string name="teal_enable_description">మీ విన్న పాటలను మీ Atmosphere ఖాతా లో teal.fm కోసం పెట్టండి</string>
+    <string name="teal_now_playing_description">ప్రస్తుతం వినటున్న పాట teal.fm మీద చూపించండి</string>
+    <string name="teal_connect_account">మీ Atmosphere ఖాతాని జోడించండి</string>
+    <string name="teal_connect_description">మీ హ్యాండల్ మరియు యాప్ గుప్తపదం తో అనుమతించండి</string>
+    <string name="teal_connect_title">teal.fm ని జోడించండి</string>
+    <string name="teal_handle">హ్యాండల</string>
+    <string name="teal_app_password">యాప్ గుప్తపదం</string>
+    <string name="teal_public_notice">teal.fm మీ ఖాతా లో విన్న పాటలను అందరికి కనిపించేలా పేట్టుతుంది.</string>
+    <string name="teal_invalid_credentials">మీ హ్యాండిల్ మరియు యాప్ పాస్వర్డ్ చూసుకోండి</string>
+    <string name="restore_database_incompatible">ఈ బ్యాకప్ డేటాబేస్ వెర్షన్ %1$d వాడుతుండి, గాని యాప్ వెర్షన్ %2$d వరకే పనిచేస్తుంది. Metrolist ని నవీకరించి మళ్ళి ప్రయతనించండి.</string>
+    <string name="restore_failed_detail">%1$s అవ్వుతునప్పుడు బ్యాకప్ ని పునరుద్ధరించలేకపోయాము\n\nఎందుకంటే : %2$s</string>
+    <string name="restore_error_unknown">ఇంకా ఏమీ వివరాలు లేవు.</string>
+    <string name="restore_stage_reading_backup">బ్యాకప్ ఫైల్ ను చదువుతున్నాము</string>
+    <string name="restore_stage_reading_settings">ముందు ఉన్న సెట్టింగ్‌లను చదువుతునాము</string>
+    <string name="restore_stage_validating_database">బ్యాకప్ డేటాబేస్‌ను పరిశీలిస్తున్నాము</string>
+    <string name="restore_stage_converting_database">ముందున్న డేటాబేస్‌ను కొత్త దానికి మారుస్తున్నాము</string>
+    <string name="restore_stage_stopping_app">యాప్ ను పునరుద్ధరించడానికి సిద్ధం చేస్తున్నాము</string>
+    <string name="restore_stage_installing_database">పునరుద్ధరించిన డేటాబేస్‌ను స్థాపిస్తోంది</string>
+    <string name="restore_stage_verifying_database">పునరుద్ధరించిన డేటాబేస్‌ను తెరుస్తున్నాము</string>
+    <string name="restore_stage_applying_settings">పునరుద్ధరించిన సెట్టింగ్‌లను వర్తింపజేస్తోంది</string>
+    <string name="restore_stage_restarting_app">యాప్ ని పునఃప్రారంభిస్తున్నాము</string>
+    <string name="widget_playlists_description">చిన్న-ప్లేయర్ నియంత్రణలతో ప్లేలిస్ట్ షార్ట్‌కట్‌లు</string>
+    <string name="choose_something_below">కింద ఉన్నది ఏదో ఎంచుకోండి</string>
+    <!-- Settings: Content Filters -->
+    <string name="content_filters_filtering">వడపోత</string>
+    <string name="hide_video_songs">వీడియో పాటలు దాచండి</string>
+    <string name="hide_video_songs_desc">వెతుకులాటలో మరియు ప్లేలిస్ట్‌లో పాటకు వీడియో రూపాంతరం దాచండి</string>
+    <string name="hide_non_musical_videos">పాట-లేన వీడియోలు దాచండి</string>
+    <string name="hide_non_musical_videos_desc">అధికారిక పాటల వీడియోలను ఉంచి ఇతర వీడియోలు, వ్లాగ్‌లు మరియు ట్రేలర్‌లు లాంటి వీడియోలు దాచండి.</string>
+    <string name="hide_podcasts">పాడ్‌కాస్ట్‌లు దాచండి</string>
+    <string name="hide_podcasts_desc">పాడ్‌కాస్ట్‌లు మరియు</string>
+    <string name="hide_playlist_recommendations">సిఫార్సు చేసిన ప్లేలిస్ట్‌లను దాచండి</string>
+    <string name="hide_playlist_recommendations_desc">ప్లేలిస్ట్‌ల కింద చూపించిన సిఫార్సు పాటలను దాచండి</string>
+    <string name="hide_short_songs">చిన్న పాటలు దాచండి</string>
+    <string name="hide_short_songs_desc">పూర్వప్రదర్శనలు, శార్టలు నుండి పాటలు మరియు ఎంచుకున్న సమయం కంటే తక్కువ సమయం పాటలు పాటలను దాచండి</string>
+    <string name="minimum_song_duration">తక్కువ పాట సమయం</string>
+    <string name="minimum_song_duration_desc">%1$d కన్న తక్కువ సమయం కోసం ఉన్న పాటలు దాచండి</string>
+    <string name="skip_soundproof_artists">SoundProof తో AI పాటలన్ని దాటేయండి</string>
+    <string name="block_ai_slop_artists">తేలిసిన్న AI-వాడే కళాకారులను నిరోధించండి</string>
+    <!-- Settings: Listen Together -->
+    <string name="listen_together_entry_subtitle">నిజ సమయంలో మీ స్నేహితులతో కలిసి పాటల వినండి.</string>
+    <string name="listen_together_description">నిజ సమయంలో మీ స్నేహితులతో కలిసి పాటల వినండి. హోస్ట్ చేయడానికి గది చేసుకోండి, లేదా ఉన్న గదిలోకి కోడ్ తో జోడించండి</string>
+    <string name="listen_together_host_card_title">గది ని హోస్ట్ చేయండి</string>
+    <string name="listen_together_host_card_desc">సెషన్‌ను మొదలుపెట్టి కోడ్ పంపించండి. మీ స్నేహితులకు మీరు వింటున్న పాటలు వినిపిస్తాయి.</string>
+    <string name="listen_together_join_tab">చేరండి</string>
+    <string name="listen_together_enter_code_title">గది కోసం కోడ్ రాయండి</string>
+    <string name="listen_together_enter_code_hint">మీ స్నేహితుడు 8-అక్షరాల కోడ్ కోసం అడగండి.</string>
+    <string name="listen_together_room">గది</string>
+    <string name="listen_together_now_playing">ఇప్పుడు అందరు వింటున్నారు</string>
+    <string name="listen_together_create_room_title">గదిని సృష్టించండి</string>
+    <string name="listen_together_username_required">వినియోగదారు పేరు కావాలి</string>
+    <string name="listen_together_lobby_code">లాబీ కోడ</string>
+    <string name="listen_together_settings_description">మీ వినియోగదారు పేరు మరియు సర్వర్‌ను సృష్టించండి</string>
+    <string name="listen_together_copy_link">లింక్‌ను కాపీ చేయండి</string>
+    <string name="listen_together_copy_code">కోడ్‌ను కాపీ చేయండి</string>
+    <string name="listen_together_pending_users">మిగిలిన వినియోగదారులు</string>
+    <string name="listen_together_pending_suggestions">మిగిలిన సూచనలు</string>
+    <string name="listen_together_end_session">సభ ఆపేయండఇ</string>
+    <string name="listen_together_leave">వెళ్లిపోండి</string>
+    <string name="listen_together_guest_choice_title">కలిసి వినండి</string>
+    <string name="listen_together_guest_choice_message">ఈ పాటను గది క్యూలో జోడిస్తారా లేదా గదిని వదిలేసి స్వయంగా వింటారా?</string>
+    <string name="listen_together_guest_queue">గది క్యూలో చేర్చండి</string>
+    <string name="listen_together_guest_solo">వెళ్లిపోయి స్వయంగా వినండి</string>
+    <string name="listen_together_waiting_for_approval">అతిథేయి మీ సూచనను ఒప్పుకోవడానికి ఆగేము…</string>
+    <string name="listen_together_host">అతిథేయి</string>
+    <!-- Verb for the tab that starts a room. listen_together_host names the host role. -->
+    <string name="listen_together_host_action">అతిథేయిగా అవ్వండి</string>
+    <string name="listen_together_transfer_host">అతిథేయిగా మార్చండి</string>
+    <!-- Settings: Player Style -->
+    <string name="player_type">ప్లేయర్ రకం</string>
+    <string name="player_type_modern">ఆధునిక</string>
+    <string name="player_type_vintage">పాతగా</string>
+    <string name="player_type_expressive">స్పష్టమైన (Expressive)</string>
+    <string name="player_type_classic">క్లాసిక్</string>
+    <string name="player_background_style">నేపథ్యం</string>
+    <string name="themed">థీమ్</string>
+    <string name="slider_style">స్లైడర్ శైలి</string>
+    <string name="slider_standard">సాధారణ</string>
+    <string name="wavy">అల్లాడే</string>
+    <string name="slim">సన్న</string>
+    <string name="slider_track_thickness">స్లైడర్ మందం</string>
+    <string name="playback_speed">విన్నే వేగం</string>
     <string name="equalizer">సమానంగా</string>
+    <string name="eq_disabled">నిష్క్రియం చేసిన</string>
+    <string name="import_from_file">ఫైల్ నుండి దిగుమతి చేయండి</string>
+    <string name="wizard_multiple_variants">చాలా రకాలు ఉన్నాయి</string>
+    <string name="equalizer_autoeq_unavailable">AutoEQ అమరికలు లోడ్ చేయలేకపోయాము</string>
+    <string name="queue_current_playing">ఈ పాట, వింటున్నారు</string>
+    <string name="queue_current_paused">ఈ పాట, ఆగి ఉంది</string>
     <string name="lyrics_timing_unsynced">సమకాలీకరించని పాట సాహిత్యం</string>
     <string name="lyrics_timing_line_synced">పంక్తుల వారీగా సమకాలీకరించిన పాట సాహిత్యం</string>
     <string name="lyrics_timing_word_synced">పదాల వారీగా సమకాలీకరించిన పాట సాహిత్యం</string>
+    <string name="lyrics_providers_loading">పాట సాహిత్యాన్ని ఇచ్చేవారు వేతుకుతున్నాము…</string>
+    <string name="monochrome_player_controls_description">శైలి రంగులు వాడకుండా, చీకటి శైలి వాడుతున్నప్పుడు తెలుపు బటన్లు వాడండి, మరియు వెలుతురు శైలి వాడుతున్నప్పుడు నలుపు బటన్లు వాడండి</string>
+    <string name="player_actions_at_bottom">ప్లేయర్ కార్యాలు కింద పెట్టండి</string>
+    <string name="artwork">చిత్రం</string>
+    <!-- Settings: Updates -->
+    <string name="updates_title">యాప్ నవీకరణ</string>
+    <string name="updates_check">నవీకరణల కోసం వెతుకుతున్నాము</string>
+    <string name="updates_checking">నవీకరణల కోసం వెతుకుతున్నాము…</string>
+    <string name="updates_no_updates">Metrolist కొత్త సంస్కరణలోనే ఉంది</string>
+    <string name="updates_error">యాప్ నవీకరణల కోసం వెతకలేకపోయాము</string>
+    <string name="updates_status_current">Metrolist %1$sకు నవీకరణ చేయండి</string>
+    <string name="updates_auto_check">స్వయంచాలకంగా నవీకరణలు కోసం వెతకండి</string>
+    <string name="updates_notifications">నవీకరణల నోటిఫికేషన్‌లు</string>
+    <string name="updates_nightly_builds">నైట్లీ సంస్కరణ</string>
+    <string name="updates_nightly_builds_desc">ప్రతి మార్పుకు కొత్త సంస్కరణ తెచ్చుకోండి. నైట్లీ సంస్కరణ సరిగా ఉండకపోవచ్చు.</string>
+    <string name="updates_share_app">యాప్‌ను పంపించండి</string>
+    <string name="updates_share_apk">యాప్‌ APK పంపించండి</string>
+    <string name="updates_share_apk_error">యాప్ APKను పంపించడానికి తయారు చేయలేకపోయాము.</string>
+    <string name="updates_changelogs">మార్చినవి</string>
+    <string name="updates_last_check">మునుపటి అయిన పూర్తి నవీకరణ శోధన</string>
+    <string name="updates_pending_title">నవీకరణ చేయాలి</string>
+    <string name="updates_installing_title">నవీకరణను స్థాపిస్తున్నాము</string>
+    <string name="updates_installing_description">నవీకరణను డౌన్‌లోడ్ చేసి స్థాపిస్తున్నాము</string>
+    <string name="updates_install_prompt_notification_title">నవీకరణను స్థాపించడానికి తయారు ఉన్నాము</string>
+    <string name="updates_install_failed_notification_title">Metrolist నవీకరణ అవ్వలేకపోయింది</string>
+    <string name="updates_install_failed_notification_text">నవీకరణ వివరాలు చూడడానికి మరియు మళ్లీ ప్రయత్నించడానికి నొక్కండి</string>
+    <string name="updates_size">నవీకరణ పరిమాణం</string>
+    <string name="updates_date">తేదీ</string>
+    <!-- Release date and platform-localized relative age; no translatable text. -->
+    <string name="updates_changelog">మార్చినవి</string>
+    <string name="updates_install">స్థాపించండి</string>
+    <string name="updates_retry">మళ్లీ ప్రయినించండి</string>
+    <string name="updates_force_install">ఎలాగైనా స్థాపించండి</string>
+    <string name="updates_available_title">Metrolist %1$s వచ్చింది</string>
+    <string name="updates_available_message">నవీకరణ డౌన్‌లోడ్ చేసి Android స్థాపనకు వెళ్ళడానికి 'నవీకరణ' నొక్కండి.</string>
+    <string name="updates_changelog_preview">కొత్తవి ఏమున్నాయి</string>
+    <string name="updates_pending_parenthetical">(నవీకరణ మిగిలింది)</string>
+    <string name="update_pending">నవీకరణ మిగిలింది</string>
+    <string name="updates_action">నవీకరణ చేయ్యండి</string>
+    <string name="updates_notification_title">Metrolist %1$s తయారు గా ఉంది</string>
+    <string name="updates_notification_text">తదుపరి నవీకరణను డౌన్‌లోడ్ చేసి స్థాపించడానికి నొక్కండి</string>
+    <string name="updates_channel_name">యాప్ నవీకరణలు</string>
+    <string name="updates_channel_description">కొత్త Metrolist సంస్కరణల గురించి నోటిఫికేషన్‌లు</string>
+    <string name="updates_download_failed">నవీకరణ డౌన్‌లోడ్ అవ్వలేకపోయింది.</string>
+    <string name="updates_digest_failed">డౌన్‌లోడ్ చేసిన నవీకరణ GitHub చేక్సమ్ తో కలవలేదు.</string>
+    <string name="updates_installer_failed">Android ప్యాకేజ్ ఇన్‌స్టాలర్ అందుబాటులో లేదు, లేదా ఈ పరికరంలో యాప్‌లను ఇన్‌స్టాల్ చేయడం నిలిపివేయబడింది.</string>
+    <string name="updates_release_notes_title">Metrolist %1$s లో కొత్తవి</string>
+    <!-- Device Connect (LAN P2P, Spotify Connect-like) -->
+    <string name="device_connect_title">పరికరం జోడించడం</string>
+    <string name="device_connect_beta">బీటా</string>
+    <string name="device_connect_enable">ప్రారంభించండి</string>
+    <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
+    <string name="copy_logs">నమోదును కాపీ చేయండి</string>
+    <string name="device_connect_name_label">పరికరం పేరు</string>
+    <string name="device_connect_name_hint">ఈ పరికరం ఇతర పరికరాలకు ఎలా కనిపిస్తుంది</string>
+    <string name="device_connect_no_devices">ఈ నెట్‌వర్క్‌లో ఇప్పటివరకు పరికరాలు ఏమీ దొరకలేదు.</string>
+    <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
+    <string name="device_connect_rescan">మళ్లీ స్కాన్ చేయండి</string>
+    <string name="device_connect_account_mismatch">ఇంకోక్క ఖాతా</string>
+    <string name="device_connect_account_unresolved">ఖాతా వివరాలు అందుబాటులో లేదు. రెండు పరికరాల్లో మళ్లీ అనుమతించి ఒకే YouTube ఛానెల్‌ని ఎంచుకోండి.</string>
+    <string name="device_connect_grant_permission">అనుమతి ఇవ్వండి</string>
+    <string name="device_connect_pair">జోడించండి</string>
+    <string name="device_connect_pairing">జోడి అవుతోంది…</string>
+    <string name="device_connect_waiting_approval">అనుమతి కోసం ఆగుతున్నాము…</string>
+    <string name="device_connect_pair_title">%1$s తో జోడించండి?</string>
+    <string name="device_connect_pair_same_account_message">%1$s కూడా ఈ ఖాతానే వాడుతోంది. ఈ పరికరానికి అనుమతి ఇవ్వాలా?</string>
+    <string name="device_connect_pair_code_accessibility">జోడించే కోడ్: %1$s</string>
+    <string name="device_connect_waiting_peer">ఇతర పరికరం కోసం ఆగుతున్నాము…</string>
+    <string name="device_connect_forget">మర్చిపోండి</string>
+    <string name="device_connect_offline">ఆఫ్లైన</string>
+    <string name="device_connect_device_type_android_phone">Android ఫోన</string>
+    <string name="device_connect_device_type_desktop">డెస్కుటాప్</string>
+    <string name="device_connect_device_type_android_auto">Android ఆటో</string>
+    <string name="device_connect_device_type_wear_os">Wear OS</string>
+    <string name="device_connect_device_type_ios">iOS</string>
+    <string name="device_connect_device_type_unknown">తేలీయిన పరికరం</string>
+    <string name="device_connect_device_type_and_model">%1$s · %2$s</string>
+    <string name="device_connect_picker_title">పరికరం తో జోడించండి</string>
+    <string name="device_connect_available">అందుబాటులో ఉంది</string>
+    <string name="device_connect_server_port_hint">ఆటో కోసం 1024 నుండి 65535 వరకు, లేదా 0 రాయండి.</string>
+    <string name="device_connect_server_port_auto">ఆటో (యాదృచ్ఛిక)</string>
+    <string name="device_connect_server_port_auto_active">ఆటో (%1$d)</string>
+    <!-- Crash report -->
+    <!-- Side Menu -->
+    <string name="side_menu_welcome">Metrolist కు స్వాగతం</string>
+    <!-- Android UI strings -->
+    <string name="action_cannot_be_undone">ఈ కార్యన్ని వెనక్కి తీసుకోలేరు.</string>
+    <string name="add">చేర్చండి</string>
+    <string name="add_a_song">పాటను చేర్చండి</string>
+    <string name="added_song">%1$s చేర్చాము</string>
+    <string name="add_to_favorites">ఇష్టమైనవాటికి జోడించండి</string>
+    <string name="ai_model_free">ఉచితమైన</string>
+    <string name="openrouter_auth_instruction">మీ బ్రౌజర్‌లో OpenRouter చూపిన అనుమతి కోడ్‌ను అతికించండి.</string>
+    <string name="openrouter_auth_code">అనుమతి కోడ్</string>
+    <string name="ai_test_connection_running">పరీక్షించడం…</string>
+    <string name="ai_test_connection_success">జోడి విజయవంతమైంది.</string>
+    <string name="ai_translation_enable">పాటల సాహిత్యాన్ని అనువదించండి</string>
+    <string name="ai_translation_enable_description">అసలు సాహిత్యం కింద మీ భాషలో పాట సాహిత్యాన్ని చూపించండి</string>
+    <string name="device_language">పరికరం భాష</string>
+    <string name="album">ఆల్బమ్</string>
+    <string name="album_no_songs">ఈ ఆల్బమ్‌లో పాటలు లేవు</string>
+    <string name="already_in_playlist">ఇప్పటికే అక్కడ ఉన్నాము</string>
+    <string name="already_in_playlist_name">ఇప్పటికే %1$s లో ఉంది</string>
     <string name="artist">కళాకారుడు</string>
+    <string name="artist_latest_release">తాజా విడుదల</string>
+    <string name="artist_link">కళాకారుడి లింక్</string>
+    <string name="artist_refresh">కళాకారుడును పునరుద్ధరించండి</string>
+    <string name="authentication_data_extraction_failed">అనుమతి డేటాను పొందలేకపోయాము. మళ్లీ ప్రయత్నించండి.</string>
+    <string name="automatic">స్వయంచాలకం</string>
+    <string name="block">నిరోధించండి</string>
+    <string name="block_artist">కళాకారుడిని నిరోధించండి</string>
+    <string name="blurred_artwork">మసక చేసిన చిత్రం</string>
+    <string name="liquid">ద్రవపదం</string>
+    <string name="browse">వెతకండి</string>
+    <string name="cached_audio">క్యాష్ చేసిన ధ్వని</string>
+    <string name="delete_all_recent_from_searches_question">ఇటీవలి శోధనలను నుండి అన్ని పాటలు తొలగించాలా?</string>
+    <string name="delete_all_recent_searches_question">అన్ని ఇటీవలి శోధనలను తొలగించాలా?</string>
+    <string name="delete_downloaded_audio">డౌన్‌లోడ్ చేసిన పాటలను తొలగించండి</string>
+    <string name="delete_downloaded_episodes">డౌన్‌లోడ్ చేసిన సంచికలు తొలగించండి</string>
+    <string name="delete_failed">తొలగించలేకపోయాము</string>
+    <string name="delete_playlist">ప్లేలిస్త ని తొలగించండి</string>
+    <string name="delete_playlist_question">ప్లేలిస్త ని తొలగించాలా?</string>
+    <string name="delete_selected_count">తొలగించండి (%1$d)</string>
+    <string name="deselect_all">ఎంచుకున్నవన్నీ తీసివేయండి</string>
+    <string name="device_connect_discovered">దొరికినవి</string>
+    <string name="device_has_no_microphone">ఈ పరికరానికి మైక్ లేదు.</string>
+    <string name="discord_unknown_album">తెలియని ఆల్బమ్</string>
+    <string name="disliked_song">నచ్చని పాట</string>
+    <string name="dislike_song">పాట</string>
+    <string name="done">అయింది</string>
+    <string name="download_not_found">డౌన్‌లోడ్ దొరకలేదు</string>
+    <string name="drag_to_reorder">వరుస మార్చడానికి లాగండి</string>
+    <string name="duplicate_song">నకిలీ పాట</string>
+    <string name="duration">సమయం</string>
+    <string name="edit_song_description">పాట పేరు మరియు కళాకారుడిని మార్చండి</string>
+    <string name="episode">ఎపిసోడ్‌</string>
+    <string name="episode_actions">ఎపిసోడ్‌ కార్యలు</string>
+    <string name="error_occurred">లోపం సంభవించింది</string>
+    <string name="expand">విస్తరించండి</string>
+    <string name="collapse">కుదించండి</string>
+    <string name="expanded">విస్తరించాము</string>
+    <string name="collapsed">కుదించాము</string>
+    <string name="explicit">స్పష్టమైన</string>
+    <string name="export_album">ఆల్బమ్‌ను ఎగుమతి చేయండి</string>
+    <string name="export_collection">%1$sను ఎగుమతి చేయండి</string>
+    <string name="export_format_csv_description">స్పరేడషీట్ కోసం పాట జాబితా</string>
+    <string name="export_format_m3u_description">YouTube Music లింక్‌లతో ఉన్న ప్లేలిస్ట్ ఫైల్</string>
+    <string name="export_as_format">"%1$s" లాగ ఎగుమతి చేయండి</string>
+    <string name="exporting_collection">%1$s లాగా ఎగుమతి చేస్తున్నాము</string>
+    <string name="export_saved">ఎగుమతి అయింది</string>
+    <string name="full_screen">పూర్తి స్క్రీన్</string>
+    <string name="enter_fullscreen" tools:ignore="MissingTranslation">స్క్రీన్ పూర్తి చేయండి</string>
+    <string name="hidden_item_type_auto">స్వయంచాలిత ప్లేలిస్ట్</string>
+    <string name="hidden_item_type_other">ఇతర</string>
+    <string name="history_also_delete_from_youtube">YouTube నుండి కూడా తొలగించండి</string>
+    <string name="history_delete_item_title">చరిత్ర పద్దును తొలగించాలా?</string>
+    <string name="history_deleting_message">చరిత్ర పద్దును తొలగిస్తున్నాము…</string>
+    <string name="history_deleting_title">చరిత్ర పద్దును తొలగిస్తున్నాము</string>
+    <string name="history_empty">ఇప్పటకి విన్న చరిత్ర లేదు</string>
+    <string name="history_just_now">ఇప్పుడే</string>
+    <string name="history_refresh">చరిత్రన్ని పునరుద్దరించండి</string>
+    <string name="history_remove_item_message">&quot;%1$s&quot; మీ చరిత్ర నుండి తొలగించండి.</string>
+    <string name="history_sort_date_listened">విన్న తేది</string>
+    <string name="history_sort_listening_time">విన్న సమయం</string>
+    <string name="home_load_item_failed">%1$s తేలేకపోయాము</string>
+    <string name="language_arabic">అరబ్బి భాష</string>
+    <string name="language_belarusian">బెలారూసీ భాష</string>
+    <string name="language_bulgarian">బల్గేరియన్ భాష</string>
+    <string name="language_chinese">చైనీస్ భాష</string>
+    <string name="language_hindi">హిందీ భాష</string>
+    <string name="language_japanese">జపనీస్ భాష</string>
+    <string name="language_korean">కొరియన్ భాష</string>
+    <string name="language_kyrgyz">కిర్గిజ్ భాష</string>
+    <string name="language_macedonian">మాసిడోనియన్ భాష</string>
+    <string name="language_punjabi">పంజాబీ భాష</string>
+    <string name="language_russian">రష్యన్ భాష</string>
+    <string name="languages">భాషలు</string>
+    <string name="language_serbian">సెర్బియన్ భాష</string>
+    <string name="language_thai">థాయ్ భాష</string>
+    <string name="language_ukrainian">ఉక్రేనియన్ భాష</string>
+    <string name="less_than_one_minute">ఒక్క నిమిషం కంటే తక్కువ</string>
+    <string name="library_cached_songs">క్యాష్ చేసిన పాటలు</string>
+    <string name="library_favorite_songs">ఎక్కువగా నచ్చిన పాటలు</string>
+    <string name="library_offline_songs">ఆఫ్లైన్ పాటలు</string>
+    <string name="library_top_songs">మీ ఎక్కువ నచ్చిన పాటలు</string>
+    <string name="library_uploaded_songs">మీ దిగుమతి చేసిన పాటలు</string>
+    <string name="listen_together_add_queue_title">%1$s చేర్చండి?</string>
+    <string name="listen_together_server">సర్వర్</string>
+    <string name="listen_together_servers">సర్వర్‌లు</string>
+    <string name="listen_together_users">ఉపయోగదారులు</string>
+    <string name="listen_together_android_user">Android ఉపయోగదారు</string>
+    <string name="listen_together_blocked_by_host">అతిథేయి నిన్ను నిరోధించారు</string>
+    <string name="listen_together_log_host_changed">అతిథేయి మారారు</string>
+    <string name="listen_together_log_joined_room">గదిలో చేరారు</string>
+    <string name="listen_together_log_kicked_from_room">గది నుండి తొలగించారు</string>
+    <string name="listen_together_log_reconnected_to_room">గది లోకి మళ్లి చేరారు</string>
+    <string name="listen_together_log_room_created">గది సృుష్టించారు</string>
+    <string name="listen_together_log_user_joined">వినియోగదారు చేరారు</string>
+    <string name="listen_together_log_user_left">వినియోగదారు వెళ్లిపోయారు</string>
+    <string name="local">స్థానిక</string>
+    <string name="local_file">స్థానిక ఫైల</string>
+    <string name="lock_queue">క్యుకు బీగమువేయండి</string>
+    <string name="login_failed_with_error">అనుమతి అవ్వలేకపోయింది: %1$s</string>
+    <string name="lyrics_romanization_enable">సాహిత్యాన్ని లాటిన్ అక్షరాల్లో చూపించండి</string>
+    <string name="lyrics_romanization_enable_description">జపనీస్, కొరియన్ లేదా రష్యన్ వంటి భాషల్లోని సాహిత్యాన్ని ఎలా పలకాలో లాటిన్ అక్షరాల్లో చూపించండి</string>
+    <string name="playlist_unavailable">ప్లేలిస్ట్ అందుబాటులో లేదు</string>
+    <string name="playlist_update_failed">ప్లేలిస్థ నవీకరణ అవ్వలేకపోయింది</string>
+    <string name="play_playlist">ప్లేలిస్ట్ వినండి</string>
+    <string name="play_track_by_artist">%2$s పాడిన %1$sను వినండి</string>
+    <string name="podcast">పాడ్‌కాస్ట్‌</string>
+    <string name="queued_song">%1$s క్యూలో పెట్టారు</string>
+    <string name="recent_from_searches">ముందు వెతికిన దానినుండి</string>
+    <string name="recent_searches">ముందు వెతికినవి</string>
+    <string name="recommended">సిఫార్సులు</string>
+    <string name="no_new_playlist_suggestions">కొత్త ప్లేలిస్ట్ సిఫార్సులు లేవు</string>
+    <string name="remove">తొలగించండి</string>
+    <string name="remove_all">అన్న తోలగించండి</string>
+    <string name="removed_dislike">అయిష్టతను తొలగించారు</string>
+    <string name="removed_download">డౌన్‌లోడ్ తొలగించాము</string>
+    <string name="removed_from_library">గ్రంథాలయం నుండి తొలగించాము</string>
+    <string name="remove_dislike">అయిష్టతను తొలగించండి</string>
+    <string name="remove_from_device">పరికరం నుండి తొలగించండి</string>
+    <string name="remove_from_favorites">ఇష్టమైనవాటి నుండి తొలగించండి</string>
+    <string name="remove_selected_count">(%1$d) తొలగించండి</string>
+    <string name="rename">పేరు మార్చండి</string>
+    <string name="rename_playlist">ప్లేలిస్ట పేరు మార్చండి</string>
+    <string name="rename_playlist_description">ప్లేలిస్ట పేరు మార్చండి</string>
+    <string name="search_songs">పాటలు వెతకండి</string>
+    <string name="see_all">అన్ని చుడండి</string>
+    <string name="song_liked">మీకు ఈ పాట నచ్చింది</string>
+    <string name="song_mix_title">%1$s కలిపినవి</string>
+    <string name="song_saved_to_library_description">మీ గ్రంథాలయంలో చేర్చాము</string>
+    <string name="song_updated">పాట నవీకరణ అయింది</string>
+    <string name="source">వనరు</string>
+    <string name="start_typing_to_search_music">YouTube Musicలో వెతకడానికి టైప్ చేయడం ప్రారంభించండి</string>
+    <string name="statistics_duration_hours_minutes">%1$d గంటలు %2$dనిమిషాలు</string>
+    <string name="statistics_duration_minutes">%1$d నిమిషాలు</string>
+    <string name="statistics_period_summary">%1$s: %2$s, %3$s కోసం విన్నారు.</string>
+    <string name="statistics_period_summary_no_time">%1$s: %2$s.</string>
+    <string name="statistics_play_count_duration">%1$s · %2$s</string>
+    <string name="statistics_time">సమయం</string>
+    <string name="statistics_top_albums">అగ్ర ఆల్బమ్‌లు</string>
+    <string name="statistics_top_artists">అగ్ర కళాకారులు</string>
+    <string name="statistics_top_tracks">అగ్ర పాటలు</string>
+    <string name="stored_clear_cache_title">క్యాష్ చేసిన పాటలను తొలగించాలా?</string>
+    <string name="stored_remove_all_downloads_title">అన్ని డౌన్‌లోడ్లను తొలగించాలా?</string>
+    <string name="subscribers">సబ్‌స్క్రైబర్‌లు</string>
+    <string name="unable_to_update_podcast">పాడ్‌కాస్ట్ నవీకరణ చేయలేకపోయాము</string>
+    <string name="video">వీడియో</string>
+    <!-- Shared Compose UI -->
+    <string name="library_sort_updated">నవీకరణ అయింది</string>
+    <string name="top_period_all_time">మొత్తం కాలం</string>
+    <string name="top_period_past_24_hours">గత 24 గంటలు</string>
+    <string name="top_period_past_week">గత వారం</string>
+    <string name="top_period_past_month">గత నెల</string>
+    <string name="top_period_past_year">గత సంవత్సరం</string>
+    <string name="duration_two_units">%1$s, %2$s</string>
+    <string name="duration_three_units">%1$s, %2$s, %3$s</string>
+    <plurals name="song_count">
+        <item quantity="one">%1$d పాట</item>
+        <item quantity="other">%1$d పాటలు</item>
+    </plurals>
     <string name="liked">నచ్చినవి</string>
+    <!-- Artist about section -->
+    <!-- Menu descriptions -->
+    <string name="subscribe">సభ్యత్వం పొందండి</string>
+    <!-- Sleep timer -->
+    <!-- Player Settings -->
+    <!-- Romanization Settings -->
+    <string name="lyrics_show_translations">అనువాదాలను చూపించు</string>
+    <!-- Lyrics Offset Settings -->
+    <!-- Settings home items -->
+    <!-- Updater -->
+    <string name="update_available_title">నవీకరణ చేయవచ్చు</string>
+    <!-- Casting -->
+    <string name="cast">టీవీ, స్పీకర్లలో వినండి</string>
+    <string name="cast_permission_required">క్యాస్టింగ్ పరిమానములు దొరకడానికి స్థానిక నేట్వర్క్ అనుమతి కావాలి.</string>
+    <!-- Lyrics Animation Styles -->
+    <!-- Widget strings -->
     <string name="widget_music_player">సంగీత ప్లేయర్</string>
+    <!-- Listen Together -->
+    <string name="listen_together_invalid_server_url">స్థానిక నెట్వర్క్ మీద wss:// లేదా ws:// అడ్రస్ రాయండి</string>
+    <!-- AI Lyrics Translation -->
     <string name="ai_deepl_formality_default">మముల్గా</string>
+    <!-- Crash Handler -->
+    <!-- Music Recognition -->
+    <!-- Discord Integration Redesign -->
+    <!-- Restore confirmation dialog -->
+    <!-- Upload songs -->
+    <!-- Temporary onboarding design lab -->
+    <string name="onboarding_welcome_description">మొదటిసారి వినడానికి ముందు గోప్యత, సిస్టమ్ అనుమతులను సెటప్ చేయండి.</string>
+    <string name="onboarding_welcome_privacy_description">మొదటిసారి వినడానికి ముందు మీ గోప్యతా ప్రాధాన్యతలను సెట్ చేసుకోండి.</string>
+    <string name="onboarding_migration_title">మీ v13 గ్రంథాలయం ఇక్కడ ఉంది</string>
+    <string name="onboarding_migration_description">మాకు ఒక స్వతంత్ర Metrolist డేటాబేస్ కనిపించింది. ప్లేలిస్ట్‌లు, చరిత్ర, నచ్చిన పాటలు, గ్రంథాలయ డేటాను ఉన్న చోటే బదిలీ చేయండి. బదిలీ విఫలమైతే అసలు డేటాబేస్‌ను తిరిగి పొందవచ్చు.</string>
+    <string name="onboarding_migration_complete_title">మీ ఖాతా బదిలీ చేయబడింది</string>
+    <string name="onboarding_migration_complete_description">మీ ఖాతా, ప్లేలిస్ట్‌లు, చరిత్ర, నచ్చిన పాటలు, గ్రంథాలయ డేటా ఈ Metrolist సంస్కరణలో సిద్ధంగా ఉన్నాయి.</string>
+    <string name="onboarding_crash_reports_title">Metrolist మెరుగుదలకు సహాయపడండి</string>
+    <string name="onboarding_crash_reports_description">సమస్యలను కనుగొని పరిష్కరించడంలో మాకు సహాయపడేందుకు Sentry ద్వారా నిర్ధారణ సమాచారాన్ని ఐచ్ఛికంగా పంచుకోండి. దీన్ని సెట్టింగ్‌లలో ఎప్పుడైనా మార్చవచ్చు.</string>
+    <string name="onboarding_notifications_title">నోటిఫికేషన్‌లను అనుమతించండి</string>
+    <string name="onboarding_notifications_description">ప్లేబ్యాక్ మరియు డౌన్‌లోడ్‌ల కోసం నోటిఫికేషన్‌లను ప్రారంభించండి.</string>
+    <string name="onboarding_begin_setup">సెటప్ ప్రారంభించండి</string>
+    <string name="onboarding_migrate_library">నా గ్రంథాలయాన్ని బదిలీ చేయండి</string>
+    <string name="onboarding_sentry_opt_in">Sentry నివేదికలు పంపడం ఐచ్ఛికం; మీరు అవును ఎంచుకున్నప్పుడే ప్రారంభమవుతుంది.</string>
+    <string name="onboarding_sentry_diagnostics">క్రాష్‌లు, యాప్ లోపాలు, ప్లేబ్యాక్ వైఫల్యాలను నిర్ధారించడంలో నివేదికలు మాకు సహాయపడతాయి.</string>
+    <string name="onboarding_sentry_private">లాగిన్ వివరాలు, టోకెన్‌లు, కుకీలు, సంతకం చేసిన URLలు నివేదికలలో చేర్చబడవు.</string>
+    <string name="onboarding_privacy_policy">మా గోప్యతా విధానాన్ని చదవండి</string>
+    <string name="onboarding_notification_downloads">డౌన్‌లోడ్ పురోగతి</string>
+    <string name="onboarding_notification_playback">నమ్మదగిన నేపథ్య ప్లేబ్యాక్</string>
+    <string name="onboarding_step_of">దశ %1$d, మొత్తం %2$d</string>
+    <string name="onboarding_finish_title">అన్నీ సిద్ధం</string>
+    <string name="onboarding_finish_description">సెటప్ పూర్తయింది. వినడం ప్రారంభించండి లేదా ముందుగా మీ ఖాతా, డేటాను తీసుకురండి.</string>
+    <string name="onboarding_restore_backup">బ్యాకప్ నుండి పునరుద్ధరించండి</string>
+    <string name="onboarding_settings_hint">Metrolist‌ను మీకు నచ్చినట్లుగా మార్చుకోవడానికి ఎగువ కుడి మూలలోని మెను నుండి సెట్టింగ్‌లను తెరవండి.</string>
+    <string name="onboarding_no_saved_accounts">లింక్ చేసిన ఖాతాలు ఏవీ కనుగొనబడలేదు.</string>
+    <string name="onboarding_account_picture">%1$s ప్రొఫైల్ చిత్రం</string>
+    <!-- Discord Rich Presence (Gateway) -->
+    <!-- Last.fm Activity -->
+    <string name="filter_episodes">ఎపిసోడ్‌లు</string>
+    <!-- Shared desktop strings -->
+    <string name="app_language">యాప్ భాష</string>
+    <string name="account_logout_message">ఈ పరికరంలో మీ YouTube Music ఖాతా నుండి అనుమతి అయిపోతుంది. డౌన్‌లోడ్ చేసిన మరియు స్థానిక అంశాలు అందుబాటులో ఉంటాయి.</string>
+    <string name="account_downloading_update">v%1$s డౌన్‌లోడ్ అవ్వుతోంది</string>
+    <string name="account_downloading_nightly_update">నైట్లీ నవీకరణ డౌన్‌లోడ్ అవ్వుతోంది</string>
+    <string name="account_update_available">v%1$s ఉంది</string>
+    <string name="account_nightly_update_available">కోత్త నైట్లీ ఉంది</string>
+    <string name="spotify_import_create_new_local_playlist">కొత్త స్థానిక ప్లేలిస్ట్ చేయండి</string>
+    <!-- Shared settings UI -->
+    <string name="settings_localization">భాషా మరియు ప్రాంతం</string>
+    <!-- macOS Application Menu Bar strings -->
+    <string name="menu_controls">నియంత్రణలు</string>
+    <!-- Desktop: player / sleep timer -->
+    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: Listen Together settings -->
+    <!-- Desktop: storage settings -->
+    <!-- Desktop: application logs -->
+    <!-- Desktop: backup & restore -->
+    <!-- Desktop: history -->
+    <!-- Desktop: library -->
+    <!-- Desktop: Listen Together -->
+    <!-- Desktop: onboarding -->
+    <string name="onboarding_backup_picker_title">Metrolist బ్యాకప్‌ను పునరుద్ధరించండి</string>
+    <string name="onboarding_backup_picker_error">బ్యాకప్ ఎంపిక విండోను తెరవలేకపోయాము: %1$s</string>
+    <string name="onboarding_backup_restore_failed">పునరుద్ధరణ విఫలమైంది: %1$s</string>
+    <!-- Desktop: misc -->
+    <!-- Desktop: ui/components internationalization -->
+    <!-- Product name used for the compact desktop navigation destination. -->
     <string name="downloading">డౌన్‌లోడ్ అవుతోంది</string>
+    <!-- Desktop: keyboard shortcuts sheet -->
+    <!-- Desktop player & lyrics menu -->
     <string name="remove_from_playlist">ప్లేలిస్ట్ నుండి తీసివేయండి</string>
+    <string name="unsubscribe">సభ్యత్వాన్ని రద్దు చేయండి</string>
+    <!-- Desktop media details dialog -->
+    <!-- Desktop queue / context menu descriptions -->
+    <!-- Desktop: misc additions for i18n -->
+    <!-- Desktop: Listen Together settings -->
+    <!-- Desktop: integrations overlay -->
+    <!-- Desktop: history screen -->
+    <!-- Desktop: artist screen -->
+    <string name="top_tracks">ప్రముఖ ట్రాక్‌లు</string>
     <string name="radio">ఆకాశవాణి</string>
+    <!-- Desktop: library screen -->
+    <!-- Desktop: local playlist screens -->
+    <string name="liked_songs_title">నచ్చిన పాటలు</string>
+    <!-- Desktop: podcast screen -->
+    <!-- Desktop: overlay scaffold -->
+    <!-- Desktop: tray menu / system (limited: requires @Composable) -->
+    <!-- Desktop: Discord login -->
+    <!-- Desktop: YouTube login -->
+    <!-- Desktop: Listen Together -->
+    <!-- Desktop: Storage settings -->
+    <!-- Shared UI components -->
+    <!-- Playback errors -->
+    <!-- Desktop state / cache / update / sidebar / logs -->
     <string name="imported_playlist">ప్లేజాబితా దిగుమతి చేయబడింది</string>
+    <!-- Playlist Imports -->
+    <string name="import_notification_progress_channel_name">ప్లేలిస్ట్ దిగుమతి పురోగతి</string>
+    <string name="startup_error_title">Metrolist ప్రారంభ లోపం</string>
+    <!-- Player control button labels -->
+    <!-- Video stats for nerds labels -->
+    <!-- Album / item type fallbacks -->
     <string name="bitrate_value">%1$d కిలోబిట్/సెకను</string>
     <string name="sample_rate_value">%1$d హెర్ట్జ్</string>
     <string name="import_error_unsupported_playlist_entries">ఈ ప్లేలిస్ట్‌లో Android యాక్సెస్ చేయలేని స్థానిక ఫైళ్లు లేదా ప్రత్యక్ష లింకులు ఉన్నాయి. YouTube లింకులు ఉన్న ప్లేలిస్ట్‌ను దిగుమతి చేయండి లేదా డెస్క్‌టాప్‌లో స్థానిక ఫైళ్లను ఎంచుకోండి.</string>
     <string name="import_error_local_files_require_local_playlist">స్థానిక ఆడియో ఫైళ్లను స్థానిక ప్లేలిస్ట్‌లోకి మాత్రమే దిగుమతి చేయవచ్చు.</string>
     <string name="import_error_file_read_failed">ప్లేలిస్ట్ ఫైల్‌ను చదవలేకపోయాము. దాన్ని మళ్లీ ఎంచుకుని ఫైల్ యాక్సెస్‌ను అనుమతించండి.</string>
-    <string name="mysterious_fourth_tab">రహస్యమైన నాల్గవ ట్యాబ్</string>
-    <string name="appearance_show_library_tab">గ్రంథాలయం ట్యాబ్</string>
-    <string name="startup_error_title">Metrolist ప్రారంభ లోపం</string>
-    <string name="lyrics_show_translations">అనువాదాలను చూపించు</string>
-    <string name="artist_latest_release">తాజా విడుదల</string>
-    <string name="top_tracks">ప్రముఖ ట్రాక్‌లు</string>
-    <string name="subscribers">సబ్‌స్క్రైబర్‌లు</string>
-    <plurals name="song_count">
-        <item quantity="one">%1$d పాట</item>
-        <item quantity="other">%1$d పాటలు</item>
-    </plurals>
-    <string name="appearance_slim_bottom_nav">కింద ఉన్న సన్నని న్యావిగేషన్ బార్</string>
-    <string name="appearance_slim_bottom_nav_description">నావిగేషన్ బార్ నుండి లేబలలు తొలగించండి</string>
-    <string name="appearance_swipe_song_gesture_description">పాటను ఎడమ వైపుకు స్వైప్ చేసి క్యూలో జోడించండి, లేదా వింటున్న పాట తర్వాత వినడానికి కుడి వైపుకు స్వైప్ చేయండి</string>
-    <string name="appearance_swipe_song_gesture_playlists">ప్లేలిస్ట్‌లలో పాట స్వైప్ జెస్చర్</string>
-    <string name="appearance_swipe_song_gesture_playlists_description">ప్లేలిస్ట్ నుండి పాటను తొలగించడానికి దానిని స్వైప్ చేయండి</string>
-    <string name="appearance_enable_haptic_feedback">స్పర్శాత్మక స్పందన</string>
-    <string name="appearance_enable_haptic_feedback_description">బొట్టు నొక్కితె మరియు వాడితే కంపనం అవ్వుతుంది</string>
-    <string name="appearance_auto_playlists">స్వయంగా చేసిన్న ప్లేలిస్టలు</string>
-    <string name="appearance_show_liked_playlist">నచ్చిన ప్లేలిస్టను చూపించు</string>
-    <string name="appearance_swipe_song_gesture">పాట స్వైప్ జెస్చర్</string>
-    <string name="appearance_show_downloaded_playlist">డౌన్‌లోడ్ చేసిన ప్లేలిస్ట్‌ను చూపించండి</string>
-    <string name="appearance_show_top_playlist">పైన ఉన్న ప్లేలిస్ట చూపించండి</string>
-    <string name="appearance_show_uploaded_playlist">అప్‌లోడ్ చేసిన ప్లేలిస్ట చూపించండి</string>
-    <string name="appearance_show_cached_playlist">క్యాష్ చేసిన ప్లేలిస్ట్ చూపించండి</string>
-    <string name="lyrics_settings_title">పాట సాహిత్యాం</string>
-    <string name="sources">వనరులు</string>
-    <string name="animated_cover_resolution_desc">ఒక్క-రిజల్యూషన్ క్లిప్‌లు వాటి అసలు రిజల్యూషన్‌ను ఉపయోగిస్తాయి</string>
-    <string name="apple_music_artist_images_title">ఆపిల్ మ్యూజిక్ ఆర్టిస్ట్ చిత్రాలు</string>
-    <string name="apple_music_artist_images_description">కళాకార పుటలో ఎక్కువ-రిజల్యూషన్ ఉన్న Apple Music ప్రొఫైల్ చిత్రాలను ఉపయోగించండి</string>
-    <string name="apple_music_artist_videos_title">ఆపిల్ మ్యూజిక్ ఆర్టిస్ట్ ప్రొఫైల్ వీడియోలు</string>
-    <string name="apple_music_artist_videos_description">కళాకారుని పుటలో యానిమేటెడ్ Apple Music ప్రొఫైల్ వీడియోలను అందుబాటులో ఉంటే చూపించండి</string>
-    <string name="apple_music_artist_video_quality_title">కళాకారుని ప్రొఫైల్ వీడియో నాణ్యత</string>
-    <string name="apple_music_artist_video_quality_description">యానిమేటెడ్ కళాకారుని ప్రొఫైల్ వీడియోల కోసం గరిష్ట రిజల్యూషన్‌ని ఎంచుకోండి</string>
-    <string name="youtube_canvas_quality">YouTube కాన్వాస్ నాణ్యత</string>
-    <string name="youtube_canvas_quality_desc">కాన్వాస్ బ్యాక్‌గ్రౌండ్‌లుగా చూపబడే యుట్యుబ్ మ్యూజిక్ వీడియోల కోసం రిజల్యూషన్ ఉపయోగించబడుతుంది</string>
-    <string name="youtube_video_canvas">YouTube వీడియో కాన్వాస్</string>
-    <string name="play_music_videos">సంగీత వీడియోలను మొదలు పెట్టండి</string>
-    <string name="video">వీడియో</string>
+    <string name="device_connect_unshareable_queue">ఈ క్యూను పంపలేము; ఇందులో స్థానిక ఫైళ్లు ఉన్నాయి.</string>
     <string name="canvas_content_order">కాన్వాస్ కంటెంట్ ఆర్డర్</string>
     <string name="canvas_content_order_desc">ముందుగా ఏ యానిమేటెడ్ ఆర్ట్‌వర్క్ సోర్స్‌ని ప్రయత్నించాలో ఎంచుకోండి</string>
     <string name="canvas_source_youtube_music_video">యూట్యూబ్ మ్యూజిక్ వీడియో</string>
-    <string name="lyrics_change_on_tap">నొక్కితే, పాట సాహిత్యాలను మారుసుంది</string>
-    <string name="lyrics_change_on_tap_desc">ఆన్ ఉన్నప్పుడు,‌ ఒక గీతను నొక్కితె ఆ గీత మొదటికే వెళ్తుంది. ఆఫ్ ఉంటె, నొక్కితె ఏమి అవ్వదు.</string>
-    <string name="lyrics_auto_scroll">స్వయంగా పాట సాహిత్యాలను స్క్రోల్ చెయ్యండి.</string>
-    <string name="openrouter_auth_instruction">మీ బ్రౌజర్‌లో OpenRouter చూపిన అనుమతి కోడ్‌ను అతికించండి.</string>
-    <string name="openrouter_auth_code">అనుమతి కోడ్</string>
     <string name="tempo_and_pitch">టెంపో మరియు పిచ్</string>
     <string name="playback_pitch">శ్రుతి (అర్ధ స్వరాలు)</string>
     <string name="connected_devices">కనెక్ట్ చేసిన పరికరాలు</string>
@@ -441,44 +1252,31 @@
     <string name="show_player_video_button">ఆడియో/వీడియో ఎంపికను చూపించు</string>
     <string name="onboarding_language_lyrics_description">యాప్ భాషను, పాటల సాహిత్యం కనిపించే విధానాన్ని ఎంచుకోండి.</string>
     <string name="onboarding_playback_description">టీవీలు మరియు స్పీకర్లలో సంగీతం వినాలా అనేది ఎంచుకోండి.</string>
-    <string name="ai_translation_enable">పాటల సాహిత్యాన్ని అనువదించండి</string>
-    <string name="ai_translation_enable_description">అసలు సాహిత్యం కింద మీ భాషలో పాట సాహిత్యాన్ని చూపించండి</string>
-    <string name="lyrics_romanization_enable">సాహిత్యాన్ని లాటిన్ అక్షరాల్లో చూపించండి</string>
-    <string name="lyrics_romanization_enable_description">జపనీస్, కొరియన్ లేదా రష్యన్ వంటి భాషల్లోని సాహిత్యాన్ని ఎలా పలకాలో లాటిన్ అక్షరాల్లో చూపించండి</string>
-    <string name="cast">టీవీ, స్పీకర్లలో వినండి</string>
     <string name="play_music_videos_description">వీడియో ఉన్న పాటలకు వీడియో చూపించండి (ఎక్కువ డేటా ఖర్చవుతుంది)</string>
     <string name="cast_description">అదే వైఫైకి కనెక్ట్ అయిన మీ టీవీ, Chromecast లేదా Sonos స్పీకర్లలో సంగీతం వినండి</string>
-    <string name="app_language">యాప్ భాష</string>
     <!-- Statistics chart units and legend. -->
     <string name="statistics_chart_listens">విన్న సార్లు</string>
     <string name="statistics_chart_less">తక్కువ</string>
     <string name="statistics_chart_more">ఎక్కువ</string>
     <string name="statistics_chart_hour">గంట</string>
     <string name="collection_sort_most_played">ఎక్కువగా ప్లే చేసినవి</string>
-    <string name="artist_play_all">అన్నీ ప్లే చేయి</string>
-    <string name="subscribed_to_artist">%1$sకు సభ్యత్వం పొందారు</string>
-    <string name="subscribe">సభ్యత్వం పొందండి</string>
-    <string name="unsubscribe">సభ్యత్వాన్ని రద్దు చేయండి</string>
-    <string name="menu_controls">నియంత్రణలు</string>
-    <string name="add_to_favorites">ఇష్టమైనవాటికి జోడించండి</string>
-    <string name="remove_from_favorites">ఇష్టమైనవాటి నుండి తొలగించండి</string>
-    <string name="error_occurred">లోపం సంభవించింది</string>
-    <string name="mini_player_subscribe_artist">కళాకారుడికి సభ్యత్వం పొందండి</string>
-    <string name="mini_player_unsubscribe_artist">కళాకారుడి సభ్యత్వాన్ని రద్దు చేయండి</string>
     <string name="small">చిన్నది</string>
     <string name="big">పెద్దది</string>
+    <string name="artist_play_all">అన్నీ ప్లే చేయి</string>
+    <!-- Music Recognition screen -->
+    <!-- About screen -->
+    <string name="mini_player_subscribe_artist">కళాకారుడికి సభ్యత్వం పొందండి</string>
+    <string name="mini_player_unsubscribe_artist">కళాకారుడి సభ్యత్వాన్ని రద్దు చేయండి</string>
+    <string name="subscribed_to_artist">%1$sకు సభ్యత్వం పొందారు</string>
     <string name="animated_artwork_cache">యానిమేటెడ్ చిత్రాల కాష్</string>
     <string name="max_animated_artwork_cache_size">యానిమేటెడ్ చిత్రాల కాష్ గరిష్ఠ పరిమాణం</string>
     <string name="clear_animated_artwork_cache">యానిమేటెడ్ చిత్రాల కాష్‌ను క్లియర్ చేయి</string>
     <string name="clear_animated_artwork_cache_dialog">కాష్‌లో ఉన్న అన్ని యానిమేటెడ్ కవర్లు, Canvas వీడియోలను తొలగించాలా? ఇంటర్నెట్‌కు కనెక్ట్ అయినప్పుడు వాటిని మళ్లీ లోడ్ చేయాలి.</string>
-    <string name="now_playing">ఇప్పుడు వింటున్నది</string>
     <string name="file_size_unit_byte">బై</string>
     <string name="file_size_unit_kilobyte">కేబీ</string>
     <string name="file_size_unit_megabyte">ఎమ్‌బి</string>
     <string name="file_size_unit_gigabyte">జీబీ</string>
     <string name="file_size_unit_terabyte">టీబీ</string>
-    <string name="partial_song_count">≥ %1$s</string>
-    <string name="http_status_code">HTTP %1$d</string>
     <string name="lyrics_offset_decrease">−%1$d మిల్లీసెకన్లు</string>
     <string name="lyrics_offset_increase">+%1$d మిల్లీసెకన్లు</string>
     <string name="milliseconds_unit">మిల్లీసెకన్లు</string>
@@ -493,11 +1291,14 @@
     <string name="delete_upload_question">ఈ అప్‌లోడ్‌ను YouTube Music నుండి తొలగించాలా?</string>
     <string name="like_all">అన్నింటినీ నచ్చినవిగా గుర్తించు</string>
     <string name="dislike_all">అన్నింటినీ నచ్చనివిగా గుర్తించు</string>
+    <plurals name="import_playlists_notice">
+        <item quantity="one">%2$d ప్లేలిస్ట్‌ల నుండి %1$s దిగుమతి చేస్తున్నాము. ఇది నేపథ్యంలో జరుగుతుంది; పూర్తయ్యాక మీకు చేప్పుతాము.</item>
+        <item quantity="other">%2$d ప్లేలిస్ట్‌ల నుండి %1$s దిగుమతి చేస్తున్నాము. ఇది నేపథ్యంలో జరుగుతుంది; పూర్తయ్యాక మీకు చేప్పుతాము.</item>
+    </plurals>
+    <string name="new_badge">కొత్తది</string>
     <string name="import_error_playlist_tracks_unavailable">%1$s నుండి ప్లేలిస్ట్‌లోని పాటలను లోడ్ చేయలేకపోయాము. ప్లేలిస్ట్‌ను ఎగుమతి చేసి పాటల జాబితాను అతికించండి.</string>
     <string name="import_error_album_tracks_unavailable">%1$s నుండి ఆల్బమ్‌లోని పాటలను లోడ్ చేయలేకపోయాము. ఆల్బమ్‌ను ఎగుమతి చేసి పాటల జాబితాను అతికించండి.</string>
-    <string name="verified_artists">ధృవీకరించిన కళాకారులు</string>
-    <string name="onboarding_welcome_privacy_description">మొదటిసారి వినడానికి ముందు మీ గోప్యతా ప్రాధాన్యతలను సెట్ చేసుకోండి.</string>
-    <string name="import_notification_progress_channel_name">ప్లేలిస్ట్ దిగుమతి పురోగతి</string>
+    <string name="metroeq_frequency_value">%1$s హెర్ట్జ్</string>
     <string name="cast_discovery_failed">Cast పరికరాలను వెతకలేకపోయాము. మళ్లీ ప్రయత్నించడానికి పరికరాల ఎంపిక విండోను మూసి తిరిగి తెరవండి.</string>
     <string name="listen_together_pending_approvals">ఆమోదం కోసం వేచి ఉన్నవి</string>
     <string name="onboarding_library_migrated_title">మీ గ్రంథాలయం బదిలీ అయింది.</string>
@@ -536,13 +1337,10 @@
     <string name="webkit_install_command">ఈ ఆదేశంతో ఇన్‌స్టాల్ చేయండి:\n%1$s</string>
     <string name="webkit_appimage_hint">AppImage సంస్కరణలు కూడా సైన్ ఇన్ కోసం సిస్టమ్ WebKitGTK లైబ్రరీలను ఉపయోగిస్తాయి.</string>
     <string name="search_history_keyboard_hint">ఎంచుకోవడానికి ↑/↓, వెతకడానికి Enter, తీసివేయడానికి Delete ఉపయోగించండి.</string>
-    <string name="video_stats_codec_bitrate_value">%1$s (%2$d kbps)</string>
     <string name="video_stats_resolution_optimal_value">%1$s (ఉత్తమం: %2$s)</string>
     <string name="video_stats_fps_value">%1$s / %2$s నిర్దేశితం</string>
     <string name="video_stats_dropped_frames_value">%1$d / %2$d తప్పిపోయాయి (%3$s%)</string>
     <string name="video_stats_av_sync_value">%1$s ms (PTS: %2$s | ఆడియో: %3$s)</string>
-    <string name="video_stats_latency_value">%1$s ms</string>
-    <string name="video_stats_media_stream_value">%1$s / %2$s MB (%3$s%)</string>
     <string name="video_stats_position_volume_value">%1$s | ధ్వని స్థాయి: %2$s</string>
     <string name="download_folder_unavailable">ఈ ఫోల్డర్‌ను ఉపయోగించలేకపోయాము. మీ సిస్టమ్ లేదా శాండ్‌బాక్స్ Metrolist‌కు యాక్సెస్ ఇచ్చే, రాయగలిగే ఫోల్డర్‌ను ఎంచుకోండి.</string>
     <string name="window_maximize">గరిష్ఠ పరిమాణానికి పెంచండి</string>
@@ -598,283 +1396,14 @@
     <string name="backup_too_large">బ్యాకప్ పరిమాణం లేదా నమోదుల సంఖ్య అనుమతించిన పరిమితిని మించింది.</string>
     <string name="backup_invalid_data">బ్యాకప్‌ను చదవలేకపోయాము లేదా ధృవీకరించలేకపోయాము. అది దెబ్బతిని ఉండవచ్చు లేదా మద్దతు లేని డేటాను కలిగి ఉండవచ్చు.</string>
     <string name="search_history_removal_failed">ఖాతా శోధన చరిత్రను తొలగించలేకపోయాము. కనెక్షన్ ఉన్నప్పుడు మళ్లీ ప్రయత్నించండి.</string>
-    <string name="top_period_all_time">మొత్తం కాలం</string>
-    <string name="top_period_past_24_hours">గత 24 గంటలు</string>
-    <string name="top_period_past_week">గత వారం</string>
-    <string name="top_period_past_month">గత నెల</string>
-    <string name="top_period_past_year">గత సంవత్సరం</string>
-    <string name="onboarding_welcome_description">మొదటిసారి వినడానికి ముందు గోప్యత, సిస్టమ్ అనుమతులను సెటప్ చేయండి.</string>
-    <string name="onboarding_migration_title">మీ v13 గ్రంథాలయం ఇక్కడ ఉంది</string>
-    <string name="onboarding_migration_description">మాకు ఒక స్వతంత్ర Metrolist డేటాబేస్ కనిపించింది. ప్లేలిస్ట్‌లు, చరిత్ర, నచ్చిన పాటలు, గ్రంథాలయ డేటాను ఉన్న చోటే బదిలీ చేయండి. బదిలీ విఫలమైతే అసలు డేటాబేస్‌ను తిరిగి పొందవచ్చు.</string>
-    <string name="onboarding_migration_complete_title">మీ ఖాతా బదిలీ చేయబడింది</string>
-    <string name="onboarding_migration_complete_description">మీ ఖాతా, ప్లేలిస్ట్‌లు, చరిత్ర, నచ్చిన పాటలు, గ్రంథాలయ డేటా ఈ Metrolist సంస్కరణలో సిద్ధంగా ఉన్నాయి.</string>
-    <string name="onboarding_crash_reports_title">Metrolist మెరుగుదలకు సహాయపడండి</string>
-    <string name="onboarding_crash_reports_description">సమస్యలను కనుగొని పరిష్కరించడంలో మాకు సహాయపడేందుకు Sentry ద్వారా నిర్ధారణ సమాచారాన్ని ఐచ్ఛికంగా పంచుకోండి. దీన్ని సెట్టింగ్‌లలో ఎప్పుడైనా మార్చవచ్చు.</string>
-    <string name="onboarding_notifications_title">నోటిఫికేషన్‌లను అనుమతించండి</string>
-    <string name="onboarding_notifications_description">ప్లేబ్యాక్ మరియు డౌన్‌లోడ్‌ల కోసం నోటిఫికేషన్‌లను ప్రారంభించండి.</string>
-    <string name="onboarding_begin_setup">సెటప్ ప్రారంభించండి</string>
-    <string name="onboarding_migrate_library">నా గ్రంథాలయాన్ని బదిలీ చేయండి</string>
-    <string name="onboarding_sentry_opt_in">Sentry నివేదికలు పంపడం ఐచ్ఛికం; మీరు అవును ఎంచుకున్నప్పుడే ప్రారంభమవుతుంది.</string>
-    <string name="onboarding_sentry_diagnostics">క్రాష్‌లు, యాప్ లోపాలు, ప్లేబ్యాక్ వైఫల్యాలను నిర్ధారించడంలో నివేదికలు మాకు సహాయపడతాయి.</string>
-    <string name="onboarding_sentry_private">లాగిన్ వివరాలు, టోకెన్‌లు, కుకీలు, సంతకం చేసిన URLలు నివేదికలలో చేర్చబడవు.</string>
-    <string name="onboarding_privacy_policy">మా గోప్యతా విధానాన్ని చదవండి</string>
-    <string name="onboarding_notification_downloads">డౌన్‌లోడ్ పురోగతి</string>
-    <string name="onboarding_notification_playback">నమ్మదగిన నేపథ్య ప్లేబ్యాక్</string>
-    <string name="onboarding_step_of">దశ %1$d, మొత్తం %2$d</string>
-    <string name="onboarding_finish_title">అన్నీ సిద్ధం</string>
-    <string name="onboarding_finish_description">సెటప్ పూర్తయింది. వినడం ప్రారంభించండి లేదా ముందుగా మీ ఖాతా, డేటాను తీసుకురండి.</string>
-    <string name="onboarding_restore_backup">బ్యాకప్ నుండి పునరుద్ధరించండి</string>
-    <string name="onboarding_settings_hint">Metrolist‌ను మీకు నచ్చినట్లుగా మార్చుకోవడానికి ఎగువ కుడి మూలలోని మెను నుండి సెట్టింగ్‌లను తెరవండి.</string>
-    <string name="onboarding_no_saved_accounts">లింక్ చేసిన ఖాతాలు ఏవీ కనుగొనబడలేదు.</string>
-    <string name="onboarding_account_picture">%1$s ప్రొఫైల్ చిత్రం</string>
-    <string name="onboarding_backup_picker_title">Metrolist బ్యాకప్‌ను పునరుద్ధరించండి</string>
-    <string name="onboarding_backup_picker_error">బ్యాకప్ ఎంపిక విండోను తెరవలేకపోయాము: %1$s</string>
-    <string name="onboarding_backup_restore_failed">పునరుద్ధరణ విఫలమైంది: %1$s</string>
-    <string name="new_badge">కొత్తది</string>
-    <string name="start_typing_to_search_music">YouTube Musicలో వెతకడానికి టైప్ చేయడం ప్రారంభించండి</string>
-    <string name="filter_episodes">ఎపిసోడ్‌లు</string>
-    <string name="metroeq_q_value">Q: %1$s</string>
-    <string name="metroeq_frequency_value">%1$s హెర్ట్జ్</string>
     <string name="sponsorblock_podcasts">SponsorBlock (పాడ్‌కాస్ట్‌లు)</string>
     <string name="sponsorblock_podcasts_description">పాడ్‌కాస్ట్ ఎపిసోడ్‌లలో మాత్రమే స్పాన్సర్లు, స్వీయ ప్రచారం మరియు ప్రతిస్పందన అభ్యర్థనలను దాటవేయండి. (https://sponsor.ajay.app)</string>
     <string name="sponsorblock_skipped">ప్రచార భాగం దాటవేయబడింది</string>
     <string name="episode_played">ప్లే చేయబడింది</string>
     <string name="lastfm_service_error">Last.fm సైన్ ఇన్ అందుబాటులో లేదు. దయచేసి తర్వాత మళ్లీ ప్రయత్నించండి.</string>
-    <string name="settings_reset_to_default">అసలు స్థితికి మార్చండి</string>
-    <plurals name="downloads_failed_banner">
-        <item quantity="one">%1$d డౌన్‌లోడ్ అవలేదు</item>
-        <item quantity="other">%1$d డౌన్‌లోడ్‌లు అవలేదు</item>
-    </plurals>
-    <plurals name="download_queue_pending">
-        <item quantity="one">%1$d పాటలు దోన్లోడ్ క్యు లో ఉన్నాయి</item>
-        <item quantity="other">%1$d పాటలు దోన్లోడ్ క్యు లో ఉన్నాయి</item>
-    </plurals>
-    <string name="download_paused">ఆగింది</string>
-    <string name="downloads_empty">ప్రస్తుతం డౌన్‌లోడ్‌లు ఏవీ అవ్వడం లేదు</string>
-    <string name="downloads_empty_hint">ఆఫ్‌లైన్‌లో వినడానికి మీరు సేవ్ చేసిన పాటలు డౌన్‌లోడ్ అవుతున్నప్పుడు ఇక్కడ కనిపిస్తాయి.</string>
-    <string name="remove_all_downloads">అన్ని డౌన్‌లోడ్‌లను తోలగించండ</string>
-    <string name="lyrics_song_artist">పాట కళాకారులు</string>
-    <string name="lyrics_capability_unsynced">సమకాలీకరణ లేనివి</string>
-    <string name="lyrics_youtube_captions">యుట్యుబ శీర్షికలు</string>
-    <string name="edit_playlist_cover">ప్లేలిస్ట్ ముఖచిత్రాన్ని మార్చండి</string>
-    <string name="edit_playlist_cover_note">ప్లేలిస్ట్ చిత్రాన్ని మార్చడానిుకి మీ ఖాతా మోబైల్ నంబర్‌తో లింక్ చేయబడి ఉండాలి, మరియు యుట్యుబ్ మ్యుజిక్ మిద ధృవీకరించబడి ఉండాలి</string>
-    <string name="edit_playlist_cover_note_wait">చిత్రాన్ని ఎంచుకున్న తర్వాత, మీ ప్లేలిస్ట్‌లో కొత్త ముఖచిత్రంగా కనిపించడానికి కొంచెం సేపు ఆగండి</string>
-    <string name="choose_from_library">గ్రంథాలయం నుండి ఎంచుకోండి</string>
-    <string name="remove_custom_image">అనుకూలీకరించిన చిత్రం తొలగించండి</string>
-    <string name="playlist_cover_update_failed">ప్లేలిస్ట్ ముఖచిత్రాన్ని మార్చలేక బడింది</string>
-    <string name="sleep_timer_hour">గంట</string>
-    <string name="sleep_timer_minute">నిమిషం</string>
-    <string name="lyrics_capability_line">పాట గీత</string>
-    <string name="player_canvas_desc">స్పాటిఫై మరియు యూట్యూబ్ కాన్వాస్ విడియోలును విస్తరించిన ప్లేయర్ వెనుక చూపించగలిగితే చూపించండి. ఇది ఎక్కువ నిల్వ మరియు మోబైల్ డాటా వాడుతుంది.</string>
-    <string name="disable_animated_artwork_on_mobile_data">మోబైల్ డాటా మీద ఉన్నప్పుడు యానిమేటెడ్ చిత్రాలు చూపించొద్దు</string>
-    <string name="disable_animated_artwork_on_mobile_data_desc">మొబైల్ డేటా మీద ఉన్నప్పుడు స్థిర చిత్రాలే చూపించండి, యానిమేషన్స్ క్యాష్‌లో ఉన్నా</string>
-    <string name="settings_history_playlists">మీ విన్న పాటలు మీద ప్లేలిస్ట్‌లు</string>
-    <string name="settings_history_playlists_desc">మీరు విన్న పాటల మీద వారానికి మరియు నెలకు ప్లేలిస్ట్‌లు చేయండి. ఇవి స్వయంగా రీఫ్రెష్ అవుతాయి మరియు మీ గ్రంథాలయంలో కనిపిస్తాయి.</string>
-    <string name="history_playlist_weekly">వారానికి టాప్ పాటలు</string>
-    <string name="history_playlist_monthly">నెలకు టాప్ పాటలు</string>
-    <string name="lyrics_capability_line_syllable">పంక్తుల వారీగా మరియు అక్షరాల వారీగా</string>
-    <string name="lyrics_capability_line_syllable_unsynced">పంక్తుల వారీగా, అక్షరాల వారీగా మరియు సమకాలీకరణ లేకుండా</string>
-    <string name="lyrics_capability_line_unsynced">పంక్తుల వారీగా మరియు సమకాలీకరణ లేన</string>
-    <string name="lyrics_curated_by">(%1$s సమర్పించారు)</string>
-    <string name="hide_recent_searches">"ముందు వెతికిన దానినుండి" దాచండి</string>
-    <string name="hide_from_home">ఇంటి నుండి దాచండి</string>
-    <string name="hidden_from_home">ఇంటఇ నుండి %1$s దాచాము</string>
-    <string name="hidden_home_items">ఇంటి నుండి దాచాము</string>
-    <string name="hidden_home_items_desc">ఇంటి నుండి దాచిన కలాకారలు మరియు పాడ్‌కాస్ట్‌లును చుపించండి. స్పష్టమైన స్పీడ్ డయల్ పిన్‌లు కనిపిస్తున్నాయి.</string>
-    <string name="hidden_home_items_empty">ఇల్లు నుండి ఏవీ దాచబడలేదు</string>
-    <string name="show_on_home">ఇల్లు మీద చుపించండి</string>
-    <string name="show_again">మళ్ళీ చూపించండి</string>
-    <string name="restore_hidden_item_title">మళ్ళీ చూపించండి?</string>
-    <string name="restore_hidden_item_message">%1$sను మళ్ళీ చూపించండి?</string>
-    <string name="unblock_artist_title">కళాకార మిద నిరోధం తొలగించండి?</string>
-    <string name="unblock_artist_message">క్యు, సిఫారసులు, మరియు గణాంకశాస్త్రములో %1$s ని మళ్ళీ అనుమతించాలా?</string>
-    <string name="bottom_sheet_pane_title">కిందున్న షీట్</string>
-    <string name="credits_multiplatform_developer">మల్టీప్లాట్‌ఫారమ్ అభివృద్ధిదారు</string>
-    <string name="credits_collaborators_section">సహకారులు</string>
-    <string name="credits_creator_section">సృష్టికర్త</string>
-    <string name="discord_error_invalid_scope">తప్పు పరిధి. మళ్లీ లాగిన్ చేయండి≥</string>
-    <string name="advanced">అధునాతన</string>
-    <string name="integration_on">ఆన్</string>
-    <string name="integration_off">ఆఫ్</string>
-    <string name="integration_on_account">ఆన్ · %1$s</string>
-    <string name="integration_on_signed_out">ఆన్ · ప్రవేశించలేదు</string>
-    <string name="discord_integration_description">మీ వింటున్న పాట మీ డిస్కార్డ్ మీద చూపించండి</string>
-    <string name="device_connect_peer_details">%1$s\n%2$s</string>
-    <string name="listen_together_server_label">%1$s · %2$s</string>
-    <string name="settings_sound">ధ్వని</string>
-    <string name="material_you_description">రూపొందించిన మెటీరియల్ రంగు శైలి వాడండి</string>
-    <string name="ui_enhancements">యు.ఐ అభివృద్ధిలు</string>
-    <string name="ui_enhancements_description">గుండ్రని చిత్రాలు, భావప్రకాశకమైన కలాకార ఆకారాలు మరియు ప్లే గుండీలు లేకుండా సూచికలు</string>
-    <string name="mysterious_fourth_tab_description">ఇల్లు, వెతకడం, మరియు గ్రంథాలయం అన్ని దాచి ఉన్నాయి. మళ్ళి చూపించడానికి ఖాతా మెను తీసి, సెట్టింగ్స లోకి వెళ్ళండి.</string>
-    <string name="theme_palette_content">విషయాలు</string>
-    <string name="appearance_floating_bottom_nav">తేలుచున్న నావిగేషన్ బార్</string>
-    <string name="appearance_floating_bottom_nav_description">తేలుతున్న బార్‌ను సిస్టమ్ నావిగేషన్ స్థానం పైన చూపించండి. ఇల్లు గుండీ, గ్రంథాలయం గుండీ మరియు వెతకడానికి ఇంకొక గుండీ ఉంటుంది.</string>
-    <string name="appearance_floating_top_bar">తేలుతున్న పైనున్న బార్</string>
-    <string name="appearance_floating_top_bar_description">పైన ఉన్న బార్ ను</string>
-    <string name="lyrics_provider_unison_description">ఈ</string>
-    <string name="lyrics_provider_lrclib_description">సమaజం నుండి వచ్చిన గీత-సమకాలీకరించిన లేదా సాధారణ పాటల సాహిత్యాల డేటాబేస్</string>
-    <string name="credits_leads_section">నాయకులు</string>
-    <string name="devtools_render_backend">బ్యాకెండ్ సృష్టించండి</string>
-    <string name="devtools_render_backend_description">మార్చినవి రీస్టార్ట్ అయ్యాక పనిచేస్తాయి. ఎన్విరాన్‌మెంట్ మరియు జే.వి.ఎం(JVM) రెండర్ ఎ.పి.ఐ (API) అధిగమించడం ముందుగా అవుతాయి. బ్యాకెండ్ ప్రారంభించకపోతే స్కికో (Skiko) మీద పడుతుంది.</string>
-    <string name="devtools_render_backend_auto">ఆటో</string>
-    <string name="devtools_render_backend_direct3d">Direct3D</string>
-    <string name="devtools_render_backend_opengl">OpenGL</string>
-    <string name="devtools_render_backend_software">సాఫ్ట్‌వేర్</string>
-    <string name="devtools_render_backend_metal">లోహం (Metal)</string>
-    <string name="lyrics_provider_better_lyrics_description">గాయక పాత్రలు, వెనక ఉన్న గీతలు, మరియు ట్రాన్స్‌లిటరేషన్లు తో ఉన్న శ్బద-సింక్ అయ్యిన టీ.టీ.ఎం.ఎల (TTML) ఉన్నపుడు</string>
-    <string name="lyrics_provider_lrcred_description">పంక్తి-స్థాయి మరియు శబ్ద-శబ్ద ఉన్న గీతలు ఆటో సమకాలీకరించడం లేదా సమయ ముద్రలు తో ఉన్న డేటాబేస్</string>
-    <string name="lyrics_provider_paxsenix_description">పక్సేనిక్స్ (Paxsenix), యాపిల్ మ్యూజిక్ (Apple Music) నుండి శబ్ద-సమకాలీకరించిన సాహిత్యాలు, వెనుక ఉన్న గాత్రాలు మరియు ట్రాన్స్‌లిటరేషన్లను తెస్తుంది</string>
-    <string name="lyrics_provider_lyrics_plus_description">శబ్ద లేదా సాహిత్య సమయ సూచికలు, గాయక పాత్రలు, వెనుక ఉన్న గాత్రాలు, మరియు ట్రాన్స్‌లిటరేషన్లను ఉన్న బహుళ-బ్యాకేండ ఉన్న మూలము</string>
-    <string name="lyrics_provider_unknown_description">పాట సాహిత్యానికి ఇంకొక మూలము</string>
-    <string name="lyrics_respect_agent_positioning">గాయకుడి ద్వారా పాట సాహిత్యాన్ని సమన్వయం చేయు</string>
-    <string name="active_lyrics_alignment">క్రియాశీల పాట సాహిత్య సమన్వయం</string>
-    <string name="lyrics_alignment">పాట సాహిత్య సమన్వయం</string>
-    <string name="lyrics_behavior">పాట సాహిత్యం ప్రవర్తనా</string>
-    <string name="lyrics_source_preference">పాట సాహిత్యానికి చేతితో చేసిన మూలములు</string>
-    <string name="lyrics_hide_status_bar_fullscreen">స్క్రీన్ పూర్తి చేసినప్పుడు మీడియా నియంత్రణలు దాచండి</string>
-    <string name="lyrics_auto_scroll_desc">పాట వింటున్నప్పుడు సాహిత్యాలతో దానంతట అవే స్క్రోల్ అవుతాయి</string>
-    <string name="lyrics_hide_status_bar_fullscreen_desc">పాట సాహిత్యాలు స్క్రీన్ పూర్తి ఉన్నపుడు మీడియా నియంత్రణలు దాచండి</string>
-    <string name="lyrics_show_on_player">పాటకు ప్రస్తుత సాహిత్యం</string>
-    <string name="lyrics_show_on_player_desc">పాటకు ప్రస్తుత సాహిత్యం ప్లేయర్ లో చుపించంశడి</string>
-    <string name="lyrics_display">చూపించడం</string>
-    <string name="lyrics_accessibility">సులభత</string>
-    <string name="lyrics_provider_kugou_description">సమయానుగుణంగా పంక్తి-సమకాలీకరించే ఎల్.ఆర్.సీ (LRC), ముఖ్యంగా చైనీస్ మరియు ఆసియా పాటలు కోసం బాగుంటుండి</string>
-    <string name="lyrics_respect_agent_positioning_desc">పాట సాహిత్యాన్ని మరియు వెనుక ఉన్న గాత్రాలను సమకాలీకరించడానికి, గాయకుడి పాత్రలను వాడండి.</string>
-    <string name="lyrics_active_by_real_timing">పాట సాహిత్యానికి సమయం వచ్చినప్పుడు ప్రధానంగా చూపించండి</string>
-    <string name="lyrics_active_by_real_timing_description">సాహిత్య పంక్తులు కలిసిపోయినా, పాట సాహిత్యానికి సమయం వచ్చినప్పుడే ప్రధానంగా చూపించండి</string>
-    <string name="lyrics_progressive_blur">దూరం ఉన్న పదాలను మసకబార్చడం</string>
-    <string name="lyrics_plus_lighter">ప్లస్ లైటర్</string>
-    <string name="lyrics_plus_lighter_desc">ద్రవ నేపథ్యాలో ఉన్న పాట సాహిత్యాన్ని 'ప్లస్-లైటర్' (plus-lighter) బ్లెండింగ్‌తో ప్రకాశింపజేయండి</string>
-    <string name="privacy_diagnostics">సమస్యల నిర్ధారణ</string>
-    <string name="history_duration_desc">చరిత్రలో చేర్చే ముందు ఆగే సమయం</string>
-    <string name="privacy_blocklists">నిరోధించిన జాబితాలు</string>
-    <string name="blocked_songs">నిరోధించిన పాటలు</string>
-    <string name="blocked_songs_desc">నిరోధించిన లేదా నచ్చని పాటలను పునరుద్ధరించండి</string>
-    <string name="blocked_songs_empty">నిరోధించిన పాటలు లేవు</string>
-    <string name="content_undo_hint">%1$s సేపట్లో రద్దు చేయ్యవచ్చు.</string>
-    <string name="content_undo_path">%1$s &gt; %2$s &gt; %3$s</string>
-    <string name="blocked_artists">నిరోధించిన కళాకారులు</string>
-    <string name="voice_search">మాటతో వెతకడం</string>
-    <string name="voice_search_prompt">మీకు ఏమి వినాలి అని ఉంది?</string>
-    <string name="blocked_artists_desc">క్యూ, సిఫార్సులు, మరియు గణాంకాల నుండి నిరోధించిన కళాకారులు</string>
-    <string name="blocked_artists_empty">నిరోధించిన కళాకారులు ఏమి లేరు</string>
-    <string name="blocked_artists_empty_desc">కళాకారుడిని వినడం మరియు సిఫార్సుల నుండి బయట ఉంచడానికి, ప్లేయర్ మెనూ వాడి ఆ కళాకారుడిని నిరోధించండి</string>
-    <plurals name="blocked_artists_count">
-        <item quantity="one">%1$d కళాకారుడిని నిరోధించాము</item>
-        <item quantity="other">%1$d కళాకారులను నిరోధించాము</item>
-    </plurals>
-    <string name="android_auto_pinned_playlists">పిన్‌ చేసిన్న డ్రైవింగ్ ప్లేలిస్టలు</string>
-    <string name="android_auto_pinned_playlists_count">పిన్ అయ్యాయి : %2$d నుండి %1$d</string>
-    <string name="android_auto_choose_pinned_playlists">డ్రైవింగ్ ప్లేలిస్టులు ఎంచుకోండి</string>
-    <string name="android_auto_pinned_playlist_mode">ప్లేలిస్ట్ వినడం</string>
-    <string name="android_auto_pinned_playlist_mode_desc">పిన్ చేసిన డ్రైవింగ్ ప్లేలిస్టులు ఎలా మొదలవుతాయో ఎంచుకోండి</string>
-    <string name="android_auto_play_in_order">క్రమం లో వినండి</string>
-    <string name="android_auto_no_playlists">ప్లేలిస్ట్‌లు ఏవీ లేవు</string>
-    <string name="android_auto_youtube_playlist">యూట్యూబ్ ప్లేలిస్ట్‌</string>
-    <string name="android_auto_driving_playlists">డ్రైవింగ్ ప్లేలిస్ట్‌లు</string>
-    <string name="my_top_100">నా ముఖ్యం నచ్చిన ౧౦౦</string>
-    <string name="uploaded_playlist_name">అప్లోడ్ అయింది</string>
-    <string name="prompt_continue_playback">ఇప్పుటి వరకు వినటున్న పాటలను వినే ముందు అడగండి</string>
-    <string name="continue_playback_title">వింటూ ఉండండి?</string>
-    <string name="continue_playback_message">%1$s ని వింటూ ఉండండి?</string>
-    <string name="yes">అవును</string>
-    <string name="no">వద్దు</string>
-    <string name="voice_search_unavailable">మాటతో ఈ డివైస్ మీద వెతక లేరు.</string>
-    <string name="android_auto_local_playlist">సేవ్ చేసిన ప్లేలిస్ట్</string>
-    <string name="voice_search_setting_desc">మాటతో వెతకడానికి మైక్రోఫోన్ బటన్ ని వాడండి. చుట్టుపక్కల వినిపిస్తున్న పాటను వెతకడానికి 'వెతికే నావిగేషన్' అంశాన్ని ఎక్కువ సేపు నొక్కండి.</string>
-    <string name="spotify_sign_in">స్పాటిఫై లోకి ప్రవేశించండి</string>
-    <string name="spotify_sign_in_again">మళ్ళి ప్రవేశించండి</string>
-    <string name="spotify_choose_playlists_supporting">Metrolist లోపలకి తేవడానికి ప్లేలిస్ట్‌లు ఎంచుకోండి.</string>
-    <plurals name="spotify_selected_playlist_count">
-        <item quantity="one">%1$d ప్లేలిస్ట్ ఎంచుకున్నారు</item>
-        <item quantity="other">%1$d ప్లేలిస్ట్‌లు ఎంచుకున్నారు</item>
-    </plurals>
-    <plurals name="spotify_playlist_count">
-        <item quantity="one">%1$d ప్లేలిస్ట్‌</item>
-        <item quantity="other">%1$d ప్లేలిస్ట్‌లు</item>
-    </plurals>
-    <string name="spotify_track_limit_warning">స్పాటిఫై నుండి వచ్చిన దిగుమతులు ప్రతి ప్లేలిస్ట్ లో 5,000 పాటల కన్నా ఎక్కువ ఉండలేవు.</string>
-    <plurals name="spotify_playlist_track_count">
-        <item quantity="one">%1$d పాట</item>
-        <item quantity="other">%1$d పాటలు</item>
-    </plurals>
-    <string name="spotify_login_page_failed">స్పాటిఫై సైన్-ఇన్ లోడ్ చేయలేకపోయాము : %1$s</string>
-    <string name="playlist_url">ప్లేలిస్ట్ కోసం యు.ఆర్.ఎల్ (URL) లేదా ఐ.డి(ID)</string>
-    <string name="load_playlist">ప్లేలిస్ట్ ను లోడ్ చేయండి</string>
-    <string name="local_playlist">స్థానిక</string>
-    <string name="or_choose_existing_playlist">లేదా ఉన్న ప్లేలిస్ట్‌ను ఎంచుకోండి</string>
-    <plurals name="playlist_import_success">
-        <item quantity="one">%1$d పాటను దిగుమతి అయింది</item>
-        <item quantity="other">%1$d పాటలు దిగుమతి అయింది</item>
-    </plurals>
-    <string name="backup_restore_export_desc">సెట్టింగ్‌లు, గ్రంథాలయం కోసం డేటాబేస్, నచ్చినవి, మరియు చరిత్రను జిప్ (zip) ఫైల్‌లోకి ఎగుమతి చేయండి</string>
-    <string name="backup_restore_import_desc">Metrolist బ్యాకప్‌ను పునరుద్ధరించండి. సరిగా పునరుద్ధరిస్తే యాప్ పునఃప్రారంభమవుతుంది.</string>
-    <string name="backup_restore_busy">పునరుద్ధరిస్తోంది…</string>
-    <string name="foreign_import_title">ఇంకొక యాప్ నుండి దిగుమతి చేయండి</string>
-    <string name="foreign_import_desc">నచ్చిన పాటలు, ప్లేలిస్ట్‌లు మరియు వినే చరిత్రను InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic లేదా Prism బ్యాకప్ నుండి దిగుమతి చేయండి. యాప్ మీ ప్రస్తుత గ్రంథాలయం అలాగే ఉంచుతుంది.</string>
-    <string name="foreign_import_success">%1$d పాటలు, %2$d నచ్చినవి, %3$d ప్లేలిస్ట్‌లు మరియు %4$d విన్న పాటలు దిగుమతి అయ్యాయి</string>
-    <string name="foreign_import_unsupported">ఈ ఫైల్ మద్దతు ఉన్న పాట యాప్ నుండి బ్యాకప్ కాదు</string>
-    <string name="foreign_import_failed">దిగుమతి అవ్వలేకపోయింది : %1$s</string>
-    <string name="backup_sensitive_title">రహస్యమైన బ్యాకప్</string>
-    <string name="restore_in_progress">మీ బ్యాకప్ పునరుద్ధరిస్తున్నాము…\nMetrolist స్వయంచాలకంగా పునఃప్రారంభిస్తుంది.</string>
-    <string name="scrobble_tap_to_disconnect">జోడి తొలగించడానికి నొక్కండి</string>
-    <string name="scrobble_enable">స్క్రోబ్లింగ్ (Scrobbling) మోదల పేట్టండి</string>
-    <string name="scrobble_connecting">అనుసంధానిస్తోంది…</string>
-    <string name="scrobble_connection_failed">జోడి అవ్వలేకపోయింది</string>
-    <string name="scrobble_delay">స్క్రోబుల్ ఆలస్యం</string>
-    <string name="scrobble_min_duration_description">స్క్రోబుల్ చేయడానికి పాటకి కనిష్ట సమయం</string>
-    <string name="scrobble_max_delay">గరిష్ట ఆలస్యం</string>
-    <string name="scrobble_max_delay_description">స్క్రోబుల్ చేసేముందు గరిష్ట సమయం</string>
-    <string name="lastfm_connect_account">మీ Last.fm ఖాతాని జోడించండి</string>
-    <string name="lastfm_enable_description">విన్న పాటలు మీ Last.fm ఖాతాకు స్క్రోబుల్ చేయండి</string>
-    <string name="lastfm_now_playing_description">ప్రస్తుతం వినటున్న పాట Last.fm మీద చూపించండి</string>
-    <string name="lastfm_connect_title">Last.fm ని జోడించండి</string>
-    <string name="lastfm_connect_description">మీ Last.fm ఆనవాలు స్క్రోబుల్ చేయడానికి ప్రవేశించండి</string>
-    <string name="listenbrainz_connect_token">ListenBrainz వినియోగదారు టోకెన్ తో జోడించండి</string>
-    <string name="listenbrainz_enable_description">విన్న పాటలు ListenBrainz కి పంపించండి</string>
-    <string name="listenbrainz_now_playing_description">వింటున్న పాట ListenBrainz మీద చూపించండి</string>
-    <string name="listenbrainz_connect_title">ListenBrainz ని జోడించండి</string>
-    <string name="listenbrainz_user_token">వినియోగదారుల టోకెన్</string>
-    <string name="scrobble_create_account">ఖాతాని సృష్టించండి</string>
-    <string name="restore_database_incompatible">ఈ బ్యాకప్ డేటాబేస్ వెర్షన్ %1$d వాడుతుండి, గాని యాప్ వెర్షన్ %2$d వరకే పనిచేస్తుంది. Metrolist ని నవీకరించి మళ్ళి ప్రయతనించండి.</string>
-    <string name="restore_failed_detail">%1$s అవ్వుతునప్పుడు బ్యాకప్ ని పునరుద్ధరించలేకపోయాము\n\nఎందుకంటే : %2$s</string>
-    <string name="restore_error_unknown">ఇంకా ఏమీ వివరాలు లేవు.</string>
-    <string name="restore_stage_reading_backup">బ్యాకప్ ఫైల్ ను చదువుతున్నాము</string>
-    <string name="restore_stage_reading_settings">ముందు ఉన్న సెట్టింగ్‌లను చదువుతునాము</string>
-    <string name="restore_stage_validating_database">బ్యాకప్ డేటాబేస్‌ను పరిశీలిస్తున్నాము</string>
-    <string name="restore_stage_converting_database">ముందున్న డేటాబేస్‌ను కొత్త దానికి మారుస్తున్నాము</string>
-    <string name="restore_stage_stopping_app">యాప్ ను పునరుద్ధరించడానికి సిద్ధం చేస్తున్నాము</string>
-    <string name="restore_stage_installing_database">పునరుద్ధరించిన డేటాబేస్‌ను స్థాపిస్తోంది</string>
-    <string name="restore_stage_verifying_database">పునరుద్ధరించిన డేటాబేస్‌ను తెరుస్తున్నాము</string>
-    <string name="restore_stage_applying_settings">పునరుద్ధరించిన సెట్టింగ్‌లను వర్తింపజేస్తోంది</string>
-    <string name="restore_stage_restarting_app">యాప్ ని పునఃప్రారంభిస్తున్నాము</string>
-    <string name="backup_sensitive_message">బ్యాకప్‌లలో మీ ఎ.పి.ఐ (API) తాళాలు, ఖాతా వివరాలు, అనుమతించే కుకీలు, సెషన్ టోకేన్ లు, మరియు ఇంకా రహస్యమైన వివరాలు ఉంటాయి. ఈ ఫైల్ ఉంటే ఎవ్వరైనా మీ ఖాతాలు వాడగలరు. సురక్షితంగా దాచుకోండి. ఎవరికీ ఇవ్వవద్దు.</string>
-    <string name="scrobble_now_playing">ఇప్పుడు వింటున్న</string>
-    <string name="widget_playlists_description">చిన్న-ప్లేయర్ నియంత్రణలతో ప్లేలిస్ట్ షార్ట్‌కట్‌లు</string>
-    <string name="choose_something_below">కింద ఉన్నది ఏదో ఎంచుకోండి</string>
-    <string name="content_filters_filtering">వడపోత</string>
-    <string name="hide_video_songs">వీడియో పాటలు దాచండి</string>
-    <string name="hide_video_songs_desc">వెతుకులాటలో మరియు ప్లేలిస్ట్‌లో పాటకు వీడియో రూపాంతరం దాచండి</string>
-    <string name="hide_non_musical_videos">పాట-లేన వీడియోలు దాచండి</string>
-    <string name="hide_non_musical_videos_desc">అధికారిక పాటల వీడియోలను ఉంచి ఇతర వీడియోలు, వ్లాగ్‌లు మరియు ట్రేలర్‌లు లాంటి వీడియోలు దాచండి.</string>
-    <string name="hide_podcasts">పాడ్‌కాస్ట్‌లు దాచండి</string>
-    <string name="hide_podcasts_desc">పాడ్‌కాస్ట్‌లు మరియు</string>
-    <string name="hide_short_songs">చిన్న పాటలు దాచండి</string>
-    <string name="minimum_song_duration_desc">%1$d కన్న తక్కువ సమయం కోసం ఉన్న పాటలు దాచండి</string>
-    <string name="block_ai_slop_artists">తేలిసిన్న AI-వాడే కళాకారులను నిరోధించండి</string>
-    <string name="listen_together_entry_subtitle">నిజ సమయంలో మీ స్నేహితులతో కలిసి పాటల వినండి.</string>
-    <string name="listen_together_description">నిజ సమయంలో మీ స్నేహితులతో కలిసి పాటల వినండి. హోస్ట్ చేయడానికి గది చేసుకోండి, లేదా ఉన్న గదిలోకి కోడ్ తో జోడించండి</string>
-    <string name="listen_together_host_card_title">గది ని హోస్ట్ చేయండి</string>
-    <string name="add_to_library">గ్రంథాలయంలో జోడించండి</string>
-    <string name="recently_played">ఇటీవల విన్న</string>
-    <string name="clipboard_copy_failed">క్లిప్‌బోర్డ్‌లో పెట్టలేకపోయాము</string>
-    <string name="playlist_cover_local_description">YouTube Musicలో మార్చకుండా ఈ డివైస్‌లో ముఖచిత్రాన్ని మార్చండి.</string>
-    <string name="sleep_timer_finish_song_description">చివరి పాట పూర్తి అయ్యే వరకు వింటూ ఉండండి</string>
-    <string name="sleep_timer_fade_description">చివరి నిమిషంలో ధ్వని క్రమంగా తగ్గించండి</string>
-    <string name="sleep_timer_end_of_playlist_description">నిద్ర టైమర్: ప్లేలిస్ట్ పూర్తి వరకు</string>
-    <string name="stopping_at_end_of_playlist">ప్లేలిస్ట్ పూర్తి అయ్యేకా ఆగుతుంది</string>
-    <string name="external_activity_unavailable">ఈ చర్యను తెరవగల యాప్ ఏమీ లేదు, లేదా ప్రవేశం ఇవ్వలేదు</string>
-    <string name="edit_history_entry">చరిత్రలోని ప్రవేశం ను మార్చండి</string>
-    <string name="remove_from_history">చరిత్ర నుండి తోలగించండి</string>
-    <string name="artist_list_separator">,</string>
+    <!-- Settings page contents and explanations for controls. -->
+    <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
+    <!-- Support diagnostics stay in English so reports are readable across locales. -->
+    <!-- Remote API (HTTP endpoints for scripts, with an optional MCP adapter for AI assistants) -->
+    <string name="remote_api_local_network_denied">స్థానిక నెట్‌వర్క్ అనుమతి లేకుండా ఇతర పరికరాలు Metrolist‌ను చేరుకోలేవు. దీన్ని ఉపయోగించడానికి సిస్టమ్ సెట్టింగ్‌లలో అనుమతించండి.</string>
 </resources>

@@ -1,15 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Upstream InnerTune strings -->
+<!-- Do not add new features here -->
+<!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
+<!-- "InnerTune" is replaced with "Metrolist" -->
 <!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Bottom navigation -->
     <string name="home">Avaleht</string>
     <string name="offline_mode">Võrguta režiim</string>
     <string name="songs">Lood</string>
     <string name="artists">Esitajaid</string>
+    <string name="verified_artists">Kinnitatud esitajad</string>
     <string name="albums">Albumid</string>
     <string name="playlists">Esitusloendid</string>
+    <!-- Top bar -->
     <plurals name="n_selected">
         <item quantity="one">%1$d valitud</item>
         <item quantity="other">%1$d valitud</item>
     </plurals>
+    <!-- Home -->
     <string name="history">Kuulamisajalugu</string>
     <string name="mood_and_genres">Meeleolu ja žanrid</string>
     <string name="account">Kasutajakonto</string>
@@ -18,14 +26,15 @@
     <string name="keep_listening">Jätka kuulamist</string>
     <string name="similar_to">Sarnane nagu</string>
     <string name="new_releases">Uued väljaanded</string>
-    <string name="podcasts_for_you">Podcast\u0027id sinule</string>
-    <string name="recap">Recap</string>
+    <string name="podcasts_for_you">Podcast'id sinule</string>
     <string name="home_unavailable">Avaleht pole saadaval</string>
+    <!-- History -->
     <string name="today">Täna</string>
     <string name="yesterday">Eile</string>
     <string name="this_week">Sel nädalal</string>
     <string name="last_week">Eelmisel nädalal</string>
     <string name="most_viewed_videos">Enim vaadatud muusikavideod</string>
+    <!-- Search -->
     <string name="search">Otsi</string>
     <string name="search_library">Otsi oma kogust</string>
     <string name="filter_library">Muusikakogu</string>
@@ -34,13 +43,18 @@
     <string name="filter_videos">Videod</string>
     <string name="filter_community_playlists">Kogukonna esitusloendid</string>
     <string name="filter_featured_playlists">Esiletõstetud esitusloendid</string>
+    <!-- Album screen -->
     <string name="other_versions">Muud versioonid</string>
+    <!-- Playlist -->
     <string name="liked_songs">Meeldivaks märgitud lood</string>
     <string name="downloaded_songs">Allalaaditud lood</string>
+    <!-- Button -->
     <string name="retry">Proovi uuesti</string>
     <string name="shuffle">Sega lood</string>
     <string name="reset">Lähtesta</string>
+    <string name="settings_reset_to_default">Taasta vaikeseadeks</string>
     <string name="mix">Miks</string>
+    <!-- Menu -->
     <string name="details">Üksikasjad</string>
     <string name="edit">Muuda</string>
     <string name="start_radio">Pane raadio tööle</string>
@@ -60,10 +74,22 @@
         <item quantity="one">Allalaetud %1$d %2$d'st laulust, %3$d ebaõnnestus</item>
         <item quantity="other">Allalaetud %1$d %2$d'st laulust, %3$d ebaõnnestusid</item>
     </plurals>
+    <plurals name="downloads_failed_banner">
+        <item quantity="one">%1$d allalaadimine nurjus</item>
+        <item quantity="other">%1$d allalaadimist nurjus</item>
+    </plurals>
+    <plurals name="download_queue_pending">
+        <item quantity="one">%1$d laul allalaadimisjärjekorras</item>
+        <item quantity="other">%1$d laulu allalaadimisjärjekorras</item>
+    </plurals>
+    <string name="download_paused">Pausil</string>
     <string name="download_pause_all">Peata kõik</string>
     <string name="download_resume_all">Jätka kõik</string>
     <string name="download_cancel_all">Katkesta kõik</string>
+    <string name="downloads_empty">Allalaadimisi pole pooleli</string>
+    <string name="downloads_empty_hint">Laulud mis sa salvestad internetita kuulamiseks ilmuvad siia allalaadimisel.</string>
     <string name="remove_download">Eemalda allalaaditu</string>
+    <string name="remove_all_downloads">Eemalda kõik allalaadimised</string>
     <string name="add_to_playlist">Lisa esitusloendisse</string>
     <string name="view_artist">Vaata esitajat</string>
     <string name="view_song_info">Vaata loo teavet</string>
@@ -73,21 +99,29 @@
     <string name="delete">Kustuta</string>
     <string name="remove_from_queue">Eemalda esitusjärjekorrast</string>
     <string name="search_online">Otsi veebist</string>
+    <!-- Sort menu -->
     <string name="sort_by_create_date">Lisamise kuupäev</string>
     <string name="sort_by_name">Nime alusel</string>
     <string name="sort_by_year">Aasta järgi</string>
+    <!-- Dialog -->
     <string name="media_id">Meedia ID</string>
     <string name="mime_type">Meedia tüüp</string>
     <string name="codecs">Koodekid</string>
     <string name="bitrate">Bitikiirus</string>
     <string name="sample_rate">Diskreetimissagedus</string>
     <string name="loudness">Valjus</string>
-    <string name="loudness_value">%1$s dB</string>
     <string name="volume">Helitugevus</string>
     <string name="file_size">Faili suurus</string>
     <string name="unknown">Teadmata</string>
     <string name="copied">Kopeeritud lõikelauale</string>
     <string name="edit_lyrics">Muuda laulusõnu</string>
+    <string name="lyrics_song_artist">Laulu artist</string>
+    <string name="lyrics_capability_line_syllable">Rida ja silp</string>
+    <string name="lyrics_capability_line_syllable_unsynced">Rida, silp ebasünkreeritud</string>
+    <string name="lyrics_capability_line_unsynced">Rida ja ebasünkreeritud</string>
+    <string name="lyrics_capability_line">Rida</string>
+    <string name="lyrics_capability_unsynced">Ebasünkreeritud</string>
+    <string name="lyrics_youtube_captions">Youtube'i subtiitrid</string>
     <string name="search_lyrics">Otsi laulusõnu</string>
     <string name="select_songs">Vali laulud</string>
     <string name="edit_song">Muuda lugu</string>
@@ -95,17 +129,20 @@
     <string name="song_artists">Loo esitaja</string>
     <string name="save">Salvesta</string>
     <string name="edit_playlist">Muuda esitusloendit</string>
+    <string name="edit_playlist_cover">Muuda esitusloendi kaant</string>
+    <string name="edit_playlist_cover_note">Teie konta peab olema sõlmitud telefoni numbriga ja kinnitatud Youtube Music'is et vahetada esitusloendi kaant</string>
+    <string name="edit_playlist_cover_note_wait">Pärast pildi valimist, oodake moment et uus kaan ilmuks teie esitusloendis</string>
+    <string name="choose_from_library">Vali kogust</string>
+    <string name="remove_custom_image">Eemalda kohandatud kaas</string>
+    <string name="playlist_cover_update_failed">Ei saanud kaanepilti uuendada</string>
     <string name="create_playlist">Loo esitusloend</string>
     <string name="error_playlist_name_empty">Esitusloendi nimi ei saa olla tühi.</string>
     <string name="duplicates">Topeltlood</string>
     <string name="add_anyway">Lisa ikkagi</string>
+    <!-- Noun -->
     <plurals name="n_artist">
         <item quantity="one">%1$d esitaja</item>
         <item quantity="other">%1$d esitajat</item>
-    </plurals>
-    <plurals name="n_album">
-        <item quantity="one">%1$d album</item>
-        <item quantity="other">%1$d albumit</item>
     </plurals>
     <plurals name="n_week">
         <item quantity="one">%1$d nädal</item>
@@ -119,18 +156,24 @@
         <item quantity="one">%1$d aasta</item>
         <item quantity="other">%1$d aastat</item>
     </plurals>
+    <!-- Snackbar -->
     <string name="undo">Pööra tegevus tagasi</string>
+    <!-- Player -->
     <string name="lyrics_not_found">Laulusõnu ei leidu</string>
     <string name="sleep_timer">Unetaimer</string>
     <string name="sleep_timer_end_current_song">Praeguse laulu lõpp</string>
     <string name="sleep_timer_fade_out_enabled">Audio hajub välja viimase minuti jooksul.</string>
     <string name="sleep_timer_remaining">Jäänud: %1$s</string>
     <string name="sleep_timer_cancel">Katkesta taimer</string>
+    <string name="sleep_timer_hour">Tund</string>
+    <string name="sleep_timer_minute">Minut</string>
     <string name="error_unknown">Tundmatu viga</string>
+    <!-- Player action -->
     <string name="action_like">Meeldib</string>
     <string name="repeat_mode_off">Kordus pole kasutusel</string>
     <string name="repeat_mode_one">Korda seda lugu</string>
     <string name="repeat_mode_all">Korda esitusjärjekorda</string>
+    <!-- Queue Title -->
     <string name="up_next">Järgmisena</string>
     <string name="queue_loading">Loendi laadimine…</string>
     <string name="calculating">Arvutamine…</string>
@@ -139,7 +182,9 @@
         <item quantity="other">%1$d lugu, %2$s</item>
     </plurals>
     <string name="suggested_tracks">Soovitatud</string>
+    <!-- Notification name -->
     <string name="playback_notification_channel_name">Esitus</string>
+    <!-- Settings -->
     <string name="settings">Seadistused</string>
     <string name="theme_mode">Kujundusrežiim</string>
     <string name="pure_black">Õige must kujundus</string>
@@ -151,12 +196,13 @@
     <string name="action_login">Logi sisse</string>
     <string name="action_not_now">Mitte praegu</string>
     <string name="youtube_session_expired_title">Sa oled võib olla välja logitud</string>
-    <string name="youtube_session_expired_message">Logi uuesti sisse, et taastada YouTube\u0027i konto funktsioonid. Allalaaditud ja vahemällu salvestatud sisu saad endiselt võrguühenduseta kasutada.</string>
+    <string name="youtube_session_expired_message">Logi uuesti sisse, et taastada YouTube'i konto funktsioonid. Allalaaditud ja vahemällu salvestatud sisu saad endiselt võrguühenduseta kasutada.</string>
     <string name="audio_quality">Helikvaliteet</string>
     <string name="audio_quality_auto">Automaatne</string>
     <string name="audio_quality_high">Kõrge</string>
     <string name="audio_quality_low">Madal</string>
     <string name="queue">Esitusjärjekord</string>
+    <string name="now_playing">Praegu esitusel</string>
     <string name="persistent_queue">Püsiv esitusjärjekord</string>
     <string name="persistent_queue_desc">Rakenduse uuesti käivitamisel taasta viimatikasutatud esitusjärjekord</string>
     <string name="auto_load_more">Lisa automaatselt sarnaseid lugusi</string>
@@ -168,15 +214,14 @@
     <string name="stop_music_on_task_clear">Tegumist eemaldamisel peata muusika esitamine</string>
     <string name="storage">Failid ja meedia</string>
     <string name="music_video_quality" tools:ignore="MissingTranslation">Muusikavideo kvaliteet</string>
-    <string xmlns:tools="http://schemas.android.com/tools" name="music_video_quality_desc" tools:ignore="MissingTranslation">Muusikavideote vaikimisi eraldusvõime</string>
+    <string name="music_video_quality_desc" tools:ignore="MissingTranslation">Muusikavideote vaikimisi eraldusvõime</string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">Automaatne</string>
-    <string name="music_video_quality_resolution" tools:ignore="MissingTranslation" translatable="false">%1$sp</string>
     <string name="music_video_resolution" tools:ignore="MissingTranslation">Video resolutsioon</string>
     <string name="music_video_resolution_desc" tools:ignore="MissingTranslation">Vaheta resolutsiooni selle muusikavideo jaoks</string>
     <string name="music_video_resolution_current" tools:ignore="MissingTranslation">Praegu mängimas</string>
     <string name="music_video_cache" tools:ignore="MissingTranslation">Muusikavideod vahemälus</string>
     <string name="clear_music_video_cache" tools:ignore="MissingTranslation">Puhasta muusikavideote vahemälu</string>
-    <string xmlns:tools="http://schemas.android.com/tools" name="clear_music_video_cache_desc" tools:ignore="MissingTranslation">Eemalda vahemällu salvestatud vasted lugude ja videote vahel</string>
+    <string name="clear_music_video_cache_desc" tools:ignore="MissingTranslation">Eemalda vahemällu salvestatud vasted lugude ja videote vahel</string>
     <string name="image_cache">Piltide vahemälu</string>
     <string name="song_cache">Lugude vahemälu</string>
     <string name="unlimited">Piiramatu</string>
@@ -197,23 +242,42 @@
     <string name="size_used">%1$s kasutusel</string>
     <string name="storage_in_total">Kokku %1$s</string>
     <string name="downloads">Allalaadimised</string>
-    <string name="youtube_playlists">Youtube\u0027i esitusloendid</string>
+    <string name="youtube_playlists">Youtube'i esitusloendid</string>
     <string name="podcasts">Taskuhäälingud</string>
     <string name="download_location">Allalaadimiste asukoht</string>
     <string name="animated_cover_resolution">Animeeritud albumipildi kvaliteet</string>
+    <string name="animated_cover_resolution_desc">Ühe eraldusvõimega klipid kasutavad oma algset eraldusvõimet</string>
     <string name="animated_cover_resolution_low">Madal (360p)</string>
     <string name="animated_cover_resolution_medium">Keskmine (720p)</string>
     <string name="animated_cover_resolution_high">Kõrge (1080p)</string>
     <string name="animated_cover_resolution_original">Originaal</string>
+    <string name="apple_music_artist_images_title">Apple Music artisti pildid</string>
+    <string name="apple_music_artist_images_description">Kasutage artistide lehtedel kõrge eraldusvõimega Apple Musicu profiilipilte</string>
+    <string name="apple_music_artist_videos_title">Apple Musicu artistiprofiili videod</string>
+    <string name="apple_music_artist_videos_description">Esitage animeeritud Apple Musicu profiilivideoid artistilehtedel, kui need on saadaval</string>
+    <string name="apple_music_artist_video_quality_title">Esitaja profiili video kvaliteet</string>
+    <string name="apple_music_artist_video_quality_description">Valige animeeritud artistiprofiili videote jaoks maksimaalne eraldusvõime</string>
+    <string name="youtube_canvas_quality">YouTube'i lõuendi kvaliteet</string>
+    <string name="youtube_canvas_quality_desc">Lõuendi taustana kuvatavate YouTube'i muusikavideote eraldusvõime</string>
+    <string name="youtube_video_canvas">YouTube'i videolõuend</string>
+    <string name="play_music_videos">Esita muusikavideoid</string>
+    <string name="player_canvas_desc">Mängi Spotify ja Youtube'i kanvase videosi laiendatud pleieri taga kui saadaval. Kasutab rohkem mäluruumi ja mobiilset andmesidet.</string>
     <string name="enable_animated_covers">Animeeritud kaaned</string>
+    <string name="disable_animated_artwork_on_mobile_data">Keela animeeritud kaaned mobiilsel andmesidemel</string>
+    <string name="disable_animated_artwork_on_mobile_data_desc">Näita seisvat kaant mobiilse andmesideme peal, isegi kui animatsioonid on vahemälus</string>
     <string name="enable_animated_covers_desc">Kuva animeeritud albumi pilt Apple Music'st kui saadaval. Kasutab rohkem mälu ning mobiilset andmesidet.</string>
     <string name="pause_listen_history">Peata kuulamis ajaloo salvestamine</string>
-    <string name="queue_youtube_history_when_offline">Rivista Youtube\u0027i ajalugu võrguühenduseta</string>
+    <string name="settings_history_playlists">Kuulamis ajaloo esitusloendid</string>
+    <string name="settings_history_playlists_desc">Loo nädalasi ja kuuseid esitusloendeid oma kuulamis ajaloost. Need värskenduvad sinu kogus ning kuvavad sinu kogus automaatselt.</string>
+    <string name="history_playlist_weekly">Nädalased top laulud</string>
+    <string name="history_playlist_monthly">Kuuised top laulud</string>
+    <string name="queue_youtube_history_when_offline">Rivista Youtube'i ajalugu võrguühenduseta</string>
     <string name="queue_youtube_history_when_offline_desc">Äpp salvestab kuulamis reporte seadmesse ja proovib uuesti pärast taasühendust. See ei salvesta kui kuulamis ajalugu on pausil.</string>
     <string name="search_history">Otsingute ajalugu</string>
+    <string name="hide_recent_searches">Peida "Hiljutistest otsingutest"</string>
     <string name="pause_search_history">Peata otsingute ajaloo salvestamine</string>
     <string name="clear_search_history">Kustuta otsingute ajalugu</string>
-    <string name="settings_clear_search_history_description">Eemalda salvestatud otsingud sellest seadmest ja Youtube\u0027ist</string>
+    <string name="settings_clear_search_history_description">Eemalda salvestatud otsingud sellest seadmest ja Youtube'ist</string>
     <string name="settings_clear_search_history_confirm_message">See eemaldab kõik salvestatud otsingud. Seda ei saa tagasi pöörata.</string>
     <string name="settings_show_secret">Näita saladust</string>
     <string name="settings_hide_secret">Peida saladus</string>
@@ -235,6 +299,7 @@
     <string name="backup_create_failed">Varukoopia loomine nurjus</string>
     <string name="restore_failed">Varukoopiast taastamine ei õnnestunud</string>
     <string name="dismiss">Loobu</string>
+    <string name="bottom_sheet_pane_title">Alumine leht</string>
     <string name="preview">Eelvaade</string>
     <string name="about">Rakenduse teave</string>
     <string name="credits_android_lead">Pea androidi arendaja</string>
@@ -242,30 +307,32 @@
     <string name="credits_creator">Metrolisti autor</string>
     <string name="credits_android_developer">Androidi arendaja</string>
     <string name="credits_desktop_developer">Arvuti arendaja</string>
+    <string name="credits_multiplatform_developer">Multiplatformi looja</string>
     <string name="credits_macos_developer">MacOS arendaja</string>
-    <string name="credits_windows_developer">Windows\u0027i arendaja</string>
+    <string name="credits_windows_developer">Windows'i arendaja</string>
     <string name="credits_lyrics_ui_services">Lüürika UI ja teenused</string>
     <string name="credits_android_designer">UI disainer</string>
-    <string name="credits_wearos_designer">WearOS\u0027i disainer</string>
+    <string name="credits_wearos_designer">WearOS'i disainer</string>
     <string name="open_website">Ava veebisait</string>
-    <string name="open_github_profile">Ava GitHub\u0027i profiil</string>
+    <string name="open_github_profile">Ava GitHub'i profiil</string>
     <string name="sponsor_developer">Sponsoreeri arendajat</string>
     <string name="credits_license_name">Litsents</string>
     <string name="credits_license_desc">Metrolist on litsentsitud GPL-3.0 all</string>
+    <string name="credits_collaborators_section">Kaastöölised</string>
     <string name="devmode_already_active" translatable="true">Arendajarežiim on juba aktiivne</string>
+    <!-- Discord Settings -->
     <string name="discord_enable_rich_presence">Luba Discord'i Rich Presence</string>
-    <string name="discord_listen_to_metrolist">Kuula Metrolist\u0027i</string>
-    <string name="discord_login_description">Ühenda oma Discord\u0027i konto</string>
-    <string name="discord_rich_presence">Rich presence</string>
+    <string name="discord_listen_to_metrolist">Kuula Metrolist'i</string>
+    <string name="discord_login_description">Ühenda oma Discord'i konto</string>
     <string name="discord_state">Staatus</string>
-    <string name="discord_button1_text_default">Kuula Youtube Music\u0027us</string>
-    <string name="discord_button2_text_default">Külasta Metrolist\u0027i</string>
+    <string name="discord_button1_text_default">Kuula Youtube Music'us</string>
+    <string name="discord_button2_text_default">Külasta Metrolist'i</string>
     <string name="discord_status_authorizing">Autoriseerimine…</string>
     <string name="discord_status_not_initialized">Pole lähtestatud</string>
     <string name="discord_status_authorized">Autoriseeritud</string>
     <string name="discord_error_denied">Discord keeldus autoriseerimisest.</string>
-    <string name="discord_error_connection_failed">Ei saanud luua ühendust Discord\u0027ile. Metrolist proovib uuesti automaatselt.</string>
-    <string name="discord_error_no_browser">Ühtegi äppi pole saadaval et avada Discord\u0027i autorisatsioon.</string>
+    <string name="discord_error_connection_failed">Ei saanud luua ühendust Discord'ile. Metrolist proovib uuesti automaatselt.</string>
+    <string name="discord_error_no_browser">Ühtegi äppi pole saadaval et avada Discord'i autorisatsioon.</string>
     <string name="discord_error_token_exchange_failed">Tookeni vahetus nurjus. Palun proovige uuesti.</string>
     <string name="discord_error_token_refresh_failed">Tookeni taastus nurjus. Palun logi sisse uuesti.</string>
     <string name="discord_error_invalid_scope">Kehtetu voli. Palun logi sisse jälle.</string>
@@ -279,7 +346,9 @@
     <string name="discord_refresh_rpc_description">Saada taas oma praegune presence Discord'ile</string>
     <string name="discord_refresh_rate_limited">Oota enne uuesti värskendamist veidi</string>
     <string name="discord_refresh_error">Oleku värskendamine nurjus</string>
+    <!-- Integrations Screen -->
     <string name="integrations">Integratsioon</string>
+    <!-- Settings Screen -->
     <string name="settings_interface">Kasutajaliides</string>
     <string name="settings_playback">Esitus</string>
     <string name="settings_player_audio_description">Heli, üleminekud, esitusjärjekord</string>
@@ -287,65 +356,181 @@
     <string name="settings_content_title">Sisu</string>
     <string name="settings_content_description">Keel, etteanne, avastus</string>
     <string name="settings_lyrics_description">Laulusõnade hankimine ja tõlkimine</string>
+    <!-- Appearance Settings -->
     <string name="appearance_title">Välimus</string>
     <string name="appearance_theme">Kujundus</string>
     <string name="app_font_system">Süsteemi vaikeseadistused</string>
     <string name="appearance_player">Muusikamängija</string>
     <string name="appearance_misc">Varia</string>
     <string name="appearance_default_open_tab">Vaikimisi avatav vahekaart</string>
+    <!-- Player Settings -->
     <string name="player_settings_title">Meediamängija ja heli</string>
+    <!-- Lyrics Settings -->
     <string name="lyrics_text_position_left">Vasakul</string>
     <string name="lyrics_text_position_center">Keskel</string>
     <string name="lyrics_text_position_right">Paremal</string>
+    <!-- Privacy Settings -->
     <string name="privacy_settings_title">Privaatsus</string>
     <string name="sentry_reporting">Krahhi- ja jõudlusaruanded</string>
     <string name="sentry_reporting_desc">Saadab Sentryle krahhid, vead, jõudlusandmed ja esituse üksikasjad, näiteks loo teabe. Eemaldab sisselogimisandmed.</string>
+    <!-- Settings: Android Auto -->
+    <!-- Settings: Backup & Restore -->
     <string name="backup_restore_title">Varukoopia ja taastamine</string>
     <string name="import_playlist">Impordi esitusloend</string>
     <string name="playlist_name">Esitusloendi nimi</string>
+    <!-- Settings: Content Filters -->
+    <!-- Settings: Listen Together -->
+    <!-- Verb for the tab that starts a room. listen_together_host names the host role. -->
+    <!-- Settings: Player Style -->
     <string name="equalizer">Ekvalaiser</string>
     <string name="lyrics_timing_unsynced">Sünkroonimata laulusõnad</string>
     <string name="lyrics_timing_line_synced">Reapõhiselt sünkroonitud laulusõnad</string>
     <string name="lyrics_timing_word_synced">Sõnapõhiselt sünkroonitud laulusõnad</string>
+    <!-- Settings: Updates -->
+    <!-- Release date and platform-localized relative age; no translatable text. -->
+    <!-- Device Connect (LAN P2P, Spotify Connect-like) -->
+    <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
+    <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
+    <!-- Crash report -->
+    <!-- Side Menu -->
+    <!-- Android UI strings -->
+    <string name="add_to_favorites">Lisa lemmikutesse</string>
+    <string name="openrouter_auth_instruction">Kleebi brauseris OpenRouteri kuvatud autoriseerimiskood siia.</string>
+    <string name="openrouter_auth_code">Autoriseerimiskood</string>
+    <string name="ai_translation_enable">Tõlgi laulusõnu</string>
+    <string name="ai_translation_enable_description">Näita laulusõnu sinu keeles algsete sõnade all</string>
     <string name="artist">Esitaja järgi</string>
+    <string name="artist_latest_release">Uusim väljalase</string>
+    <string name="error_occurred">Ilmnes viga</string>
+    <string name="lyrics_romanization_enable">Laulusõnad ladina tähtedega</string>
+    <string name="lyrics_romanization_enable_description">Näita ladina tähtedega, kuidas kõlavad laulusõnad näiteks jaapani, korea või vene keeles</string>
+    <string name="remove_from_favorites">Eemalda lemmikutest</string>
+    <string name="start_typing_to_search_music">Alusta kirjutamist, et otsida YouTube Musicust</string>
+    <string name="subscribers">Tellijad</string>
+    <!-- Shared Compose UI -->
+    <string name="top_period_all_time">Kogu aeg</string>
+    <string name="top_period_past_24_hours">Viimased 24 tundi</string>
+    <string name="top_period_past_week">Viimane nädal</string>
+    <string name="top_period_past_month">Viimane kuu</string>
+    <string name="top_period_past_year">Viimane aasta</string>
+    <plurals name="song_count">
+        <item quantity="one">%1$d lugu</item>
+        <item quantity="other">%1$d lugu</item>
+    </plurals>
     <string name="liked">Meeldivaks märgitud</string>
+    <!-- Artist about section -->
+    <!-- Menu descriptions -->
+    <string name="subscribe">Telli</string>
+    <!-- Sleep timer -->
+    <!-- Player Settings -->
+    <!-- Romanization Settings -->
+    <string name="lyrics_show_translations">Kuva tõlked</string>
+    <!-- Lyrics Offset Settings -->
+    <!-- Settings home items -->
+    <!-- Updater -->
+    <!-- Casting -->
+    <string name="cast">Esita teleris ja kõlarites</string>
+    <!-- Lyrics Animation Styles -->
+    <!-- Widget strings -->
     <string name="widget_music_player">Muusikamängija</string>
+    <!-- Listen Together -->
+    <!-- AI Lyrics Translation -->
     <string name="ai_deepl_formality_default">Vaikimisi</string>
+    <!-- Crash Handler -->
+    <!-- Music Recognition -->
+    <!-- Discord Integration Redesign -->
+    <!-- Restore confirmation dialog -->
+    <!-- Upload songs -->
+    <!-- Temporary onboarding design lab -->
+    <string name="onboarding_welcome_description">Seadista privaatsus ja süsteemiõigused enne esimest kuulamist.</string>
+    <string name="onboarding_welcome_privacy_description">Määra oma privaatsuseelistused enne esimest kuulamist.</string>
+    <string name="onboarding_migration_title">Sinu v13 muusikakogu on siin</string>
+    <string name="onboarding_migration_description">Leidsime eraldiseisva Metrolisti andmebaasi. Kanna esitusloendid, kuulamisajalugu, meeldivaks märgitud lood ja muusikakogu andmed üle kohapeal. Kui ülekandmine ebaõnnestub, saad algse andmebaasi taastada.</string>
+    <string name="onboarding_migration_complete_title">Sinu konto on üle kantud</string>
+    <string name="onboarding_migration_complete_description">Sinu konto, esitusloendid, kuulamisajalugu, meeldivaks märgitud lood ja muusikakogu andmed on selles Metrolisti versioonis valmis.</string>
+    <string name="onboarding_crash_reports_title">Aita Metrolisti paremaks muuta</string>
+    <string name="onboarding_crash_reports_description">Jaga soovi korral Sentry kaudu diagnostikaandmeid, et aidata meil probleeme leida ja parandada. Saad seda igal ajal seadistustes muuta.</string>
+    <string name="onboarding_notifications_title">Luba teavitused</string>
+    <string name="onboarding_notifications_description">Lülita sisse taasesituse ja allalaadimiste teavitused.</string>
+    <string name="onboarding_begin_setup">Alusta seadistamist</string>
+    <string name="onboarding_migrate_library">Kanna mu muusikakogu üle</string>
+    <string name="onboarding_sentry_opt_in">Sentry aruandlus on vabatahtlik ja lülitub sisse ainult siis, kui valid Jah.</string>
+    <string name="onboarding_sentry_diagnostics">Aruanded aitavad meil diagnoosida kokkujooksmisi, rakenduse vigu ja taasesituse tõrkeid.</string>
+    <string name="onboarding_sentry_private">Sisselogimisandmeid, pääsuloamärke, küpsiseid ega allkirjastatud URL-e aruannetesse ei lisata.</string>
+    <string name="onboarding_privacy_policy">Loe meie privaatsuspoliitikat</string>
+    <string name="onboarding_notification_downloads">Allalaadimise edenemine</string>
+    <string name="onboarding_notification_playback">Töökindel taustal taasesitus</string>
+    <string name="onboarding_step_of">Samm %1$d/%2$d</string>
+    <string name="onboarding_finish_title">Kõik on valmis</string>
+    <string name="onboarding_finish_description">Seadistamine on lõpetatud. Alusta kuulamist või too esmalt oma konto ja andmed üle.</string>
+    <string name="onboarding_restore_backup">Taasta varukoopiast</string>
+    <string name="onboarding_settings_hint">Metrolisti kohandamiseks ava paremal ülal asuvast menüüst Seadistused.</string>
+    <string name="onboarding_no_saved_accounts">Seotud kontosid ei leitud.</string>
+    <string name="onboarding_account_picture">Kasutaja %1$s profiilipilt</string>
+    <!-- Discord Rich Presence (Gateway) -->
+    <!-- Last.fm Activity -->
+    <string name="filter_episodes">Jaod</string>
+    <!-- Shared desktop strings -->
+    <string name="app_language">Rakenduse keel</string>
+    <!-- Shared settings UI -->
+    <!-- macOS Application Menu Bar strings -->
+    <string name="menu_controls">Juhtnupud</string>
+    <!-- Desktop: player / sleep timer -->
+    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: Listen Together settings -->
+    <!-- Desktop: storage settings -->
+    <!-- Desktop: application logs -->
+    <!-- Desktop: backup & restore -->
+    <!-- Desktop: history -->
+    <!-- Desktop: library -->
+    <!-- Desktop: Listen Together -->
+    <!-- Desktop: onboarding -->
+    <string name="onboarding_backup_picker_title">Taasta Metrolisti varukoopia</string>
+    <string name="onboarding_backup_picker_error">Varukoopia valijat ei saanud avada: %1$s</string>
+    <string name="onboarding_backup_restore_failed">Taastamine ebaõnnestus: %1$s</string>
+    <!-- Desktop: misc -->
+    <!-- Desktop: ui/components internationalization -->
+    <!-- Product name used for the compact desktop navigation destination. -->
     <string name="downloading">Laadime alla</string>
+    <!-- Desktop: keyboard shortcuts sheet -->
+    <!-- Desktop player & lyrics menu -->
     <string name="remove_from_playlist">Eemalda esitusloendist</string>
+    <string name="unsubscribe">Loobu tellimusest</string>
+    <!-- Desktop media details dialog -->
+    <!-- Desktop queue / context menu descriptions -->
+    <!-- Desktop: misc additions for i18n -->
+    <!-- Desktop: Listen Together settings -->
+    <!-- Desktop: integrations overlay -->
+    <!-- Desktop: history screen -->
+    <!-- Desktop: artist screen -->
+    <string name="top_tracks">Populaarseimad lood</string>
     <string name="radio">Raadio</string>
+    <!-- Desktop: library screen -->
+    <!-- Desktop: local playlist screens -->
+    <!-- Desktop: podcast screen -->
+    <!-- Desktop: overlay scaffold -->
+    <!-- Desktop: tray menu / system (limited: requires @Composable) -->
+    <!-- Desktop: Discord login -->
+    <!-- Desktop: YouTube login -->
+    <!-- Desktop: Listen Together -->
+    <!-- Desktop: Storage settings -->
+    <!-- Shared UI components -->
+    <!-- Playback errors -->
+    <!-- Desktop state / cache / update / sidebar / logs -->
     <string name="imported_playlist">Imporditud esitusloend</string>
+    <!-- Playlist Imports -->
+    <string name="import_notification_progress_channel_name">Esitusloendi importimise edenemine</string>
+    <string name="startup_error_title">Metrolisti käivitamise viga</string>
+    <!-- Player control button labels -->
+    <!-- Video stats for nerds labels -->
+    <!-- Album / item type fallbacks -->
     <string name="bitrate_value">%1$d kbit/s</string>
-    <string name="sample_rate_value">%1$d Hz</string>
     <string name="import_error_unsupported_playlist_entries">See esitusloend sisaldab kohalikke faile või otselinke, millele Android ei pääse juurde. Impordi YouTube’i linkidega esitusloend või vali kohalikud failid arvutis.</string>
     <string name="import_error_local_files_require_local_playlist">Kohalikke helifaile saab importida ainult kohalikku esitusloendisse.</string>
     <string name="import_error_file_read_failed">Esitusloendi faili ei õnnestunud lugeda. Vali see uuesti ja anna failile juurdepääs.</string>
-    <string name="startup_error_title">Metrolisti käivitamise viga</string>
-    <string name="lyrics_show_translations">Kuva tõlked</string>
-    <string name="artist_latest_release">Uusim väljalase</string>
-    <string name="top_tracks">Populaarseimad lood</string>
-    <string name="subscribers">Tellijad</string>
-    <plurals name="song_count">
-        <item quantity="other">%1$d lugu</item>
-        <item quantity="one">%1$d lugu</item>
-    </plurals>
-    <string name="animated_cover_resolution_desc">Ühe eraldusvõimega klipid kasutavad oma algset eraldusvõimet</string>
-    <string name="apple_music_artist_images_title">Apple Music artisti pildid</string>
-    <string name="apple_music_artist_images_description">Kasutage artistide lehtedel kõrge eraldusvõimega Apple Musicu profiilipilte</string>
-    <string name="apple_music_artist_videos_title">Apple Musicu artistiprofiili videod</string>
-    <string name="apple_music_artist_videos_description">Esitage animeeritud Apple Musicu profiilivideoid artistilehtedel, kui need on saadaval</string>
-    <string name="apple_music_artist_video_quality_title">Esitaja profiili video kvaliteet</string>
-    <string name="apple_music_artist_video_quality_description">Valige animeeritud artistiprofiili videote jaoks maksimaalne eraldusvõime</string>
-    <string name="youtube_canvas_quality">YouTube\u0027i lõuendi kvaliteet</string>
-    <string name="youtube_canvas_quality_desc">Lõuendi taustana kuvatavate YouTube\u0027i muusikavideote eraldusvõime</string>
-    <string name="youtube_video_canvas">YouTube\u0027i videolõuend</string>
-    <string name="play_music_videos">Esita muusikavideoid</string>
-    <string name="video">Video</string>
     <string name="canvas_content_order">Lõuendi sisu järjekord</string>
     <string name="canvas_content_order_desc">Valige, millist animeeritud piltide allikat kõigepealt proovida</string>
-    <string name="canvas_source_youtube_music_video">YouTube\u0027i muusikavideo</string>
-    <string name="openrouter_auth_instruction">Kleebi brauseris OpenRouteri kuvatud autoriseerimiskood siia.</string>
-    <string name="openrouter_auth_code">Autoriseerimiskood</string>
+    <string name="canvas_source_youtube_music_video">YouTube'i muusikavideo</string>
     <string name="tempo_and_pitch">Tempo ja helikõrgus</string>
     <string name="playback_pitch">Helikõrgus (pooltoonid)</string>
     <string name="connected_devices">Ühendatud seadmed</string>
@@ -357,46 +542,26 @@
     <string name="show_player_video_button">Kuva heli ja video valik</string>
     <string name="onboarding_language_lyrics_description">Vali rakenduse keel ja laulusõnade kuvamise viis.</string>
     <string name="onboarding_playback_description">Vali, kas esitada muusikat telerites ja kõlarites.</string>
-    <string name="ai_translation_enable">Tõlgi laulusõnu</string>
-    <string name="ai_translation_enable_description">Näita laulusõnu sinu keeles algsete sõnade all</string>
-    <string name="lyrics_romanization_enable">Laulusõnad ladina tähtedega</string>
-    <string name="lyrics_romanization_enable_description">Näita ladina tähtedega, kuidas kõlavad laulusõnad näiteks jaapani, korea või vene keeles</string>
-    <string name="cast">Esita teleris ja kõlarites</string>
     <string name="play_music_videos_description">Näita videot lugudel, millel see on olemas (kasutab rohkem andmemahtu)</string>
     <string name="cast_description">Esita muusikat teleris, Chromecastis või Sonose kõlarites sama Wi-Fi võrgu kaudu</string>
-    <string name="app_language">Rakenduse keel</string>
+    <!-- Statistics chart units and legend. -->
     <string name="statistics_chart_listens">Kuulamised</string>
     <string name="statistics_chart_less">Vähem</string>
     <string name="statistics_chart_more">Rohkem</string>
     <string name="statistics_chart_hour">Tund</string>
     <string name="collection_sort_most_played">Enim esitatud</string>
-    <string name="artist_play_all">Esita kõik</string>
-    <string name="subscribed_to_artist">Tellitud: %1$s</string>
-    <string name="subscribe">Telli</string>
-    <string name="unsubscribe">Loobu tellimusest</string>
-    <string name="menu_controls">Juhtnupud</string>
-    <string name="add_to_favorites">Lisa lemmikutesse</string>
-    <string name="remove_from_favorites">Eemalda lemmikutest</string>
-    <string name="error_occurred">Ilmnes viga</string>
-    <string name="mini_player_subscribe_artist">Telli esitaja</string>
-    <string name="mini_player_unsubscribe_artist">Loobu esitaja tellimusest</string>
     <string name="small">Väike</string>
     <string name="big">Suur</string>
+    <string name="artist_play_all">Esita kõik</string>
+    <!-- Music Recognition screen -->
+    <!-- About screen -->
+    <string name="mini_player_subscribe_artist">Telli esitaja</string>
+    <string name="mini_player_unsubscribe_artist">Loobu esitaja tellimusest</string>
+    <string name="subscribed_to_artist">Tellitud: %1$s</string>
     <string name="animated_artwork_cache">Animeeritud piltide vahemälu</string>
     <string name="max_animated_artwork_cache_size">Animeeritud piltide vahemälu suurim maht</string>
     <string name="clear_animated_artwork_cache">Tühjenda animeeritud piltide vahemälu</string>
     <string name="clear_animated_artwork_cache_dialog">Kas kustutada kõik vahemällu salvestatud animeeritud kaanepildid ja Canvas-videod? Võrguühenduse korral tuleb need uuesti laadida.</string>
-    <string name="now_playing">Praegu esitusel</string>
-    <string name="file_size_unit_byte">B</string>
-    <string name="file_size_unit_kilobyte">kB</string>
-    <string name="file_size_unit_megabyte">MB</string>
-    <string name="file_size_unit_gigabyte">GB</string>
-    <string name="file_size_unit_terabyte">TB</string>
-    <string name="partial_song_count">≥ %1$s</string>
-    <string name="http_status_code">HTTP %1$d</string>
-    <string name="lyrics_offset_decrease">−%1$d ms</string>
-    <string name="lyrics_offset_increase">+%1$d ms</string>
-    <string name="milliseconds_unit">ms</string>
     <string name="skip_all">Jäta kõik vahele</string>
     <string name="copy_error">Kopeeri viga</string>
     <string name="playlist_save_stopped">Peatasin lisamise „%1$s“ esitusloendisse. Lõpetamiseks proovi uuesti.</string>
@@ -415,11 +580,9 @@
     <string name="delete_upload_question">Kas kustutada see üleslaadimine YouTube Musicust?</string>
     <string name="like_all">Märgi kõik meeldivaks</string>
     <string name="dislike_all">Märgi kõik mittemeeldivaks</string>
+    <string name="new_badge">Uus</string>
     <string name="import_error_playlist_tracks_unavailable">Esitusloendi lugusid ei õnnestunud teenusest %1$s laadida. Ekspordi esitusloend ja kleebi lugude loend.</string>
     <string name="import_error_album_tracks_unavailable">Albumi lugusid ei õnnestunud teenusest %1$s laadida. Ekspordi album ja kleebi lugude loend.</string>
-    <string name="verified_artists">Kinnitatud esitajad</string>
-    <string name="onboarding_welcome_privacy_description">Määra oma privaatsuseelistused enne esimest kuulamist.</string>
-    <string name="import_notification_progress_channel_name">Esitusloendi importimise edenemine</string>
     <string name="cast_discovery_failed">Cast-seadmeid ei õnnestunud otsida. Uuesti proovimiseks sulge ja ava seadmevalik.</string>
     <string name="listen_together_pending_approvals">Kinnituse ootel</string>
     <string name="onboarding_library_migrated_title">Sinu muusikakogu on üle toodud.</string>
@@ -463,8 +626,6 @@
     <string name="video_stats_fps_value">%1$s / %2$s nimiväärtus</string>
     <string name="video_stats_dropped_frames_value">%1$d / %2$d kaadrit vahele jäetud (%3$s%)</string>
     <string name="video_stats_av_sync_value">%1$s ms (PTS: %2$s | heli: %3$s)</string>
-    <string name="video_stats_latency_value">%1$s ms</string>
-    <string name="video_stats_media_stream_value">%1$s / %2$s MB (%3$s%)</string>
     <string name="video_stats_position_volume_value">%1$s | Helitugevus: %2$s</string>
     <string name="download_folder_unavailable">Seda kausta ei saa kasutada. Vali kirjutatav kaust, millele süsteem või liivakast lubab rakendusel Metrolist juurde pääseda.</string>
     <string name="window_maximize">Maksimeeri</string>
@@ -520,85 +681,13 @@
     <string name="backup_too_large">Varukoopia ületab toetatud mahu või kirjete arvu piiri.</string>
     <string name="backup_invalid_data">Varukoopiat ei õnnestunud lugeda või kontrollida. See võib olla kahjustatud või sisaldada toetamata andmeid.</string>
     <string name="search_history_removal_failed">Konto otsinguajalugu ei õnnestunud kustutada. Proovi uuesti, kui võrguühendus on olemas.</string>
-    <string name="top_period_all_time">Kogu aeg</string>
-    <string name="top_period_past_24_hours">Viimased 24 tundi</string>
-    <string name="top_period_past_week">Viimane nädal</string>
-    <string name="top_period_past_month">Viimane kuu</string>
-    <string name="top_period_past_year">Viimane aasta</string>
-    <string name="onboarding_welcome_description">Seadista privaatsus ja süsteemiõigused enne esimest kuulamist.</string>
-    <string name="onboarding_migration_title">Sinu v13 muusikakogu on siin</string>
-    <string name="onboarding_migration_description">Leidsime eraldiseisva Metrolisti andmebaasi. Kanna esitusloendid, kuulamisajalugu, meeldivaks märgitud lood ja muusikakogu andmed üle kohapeal. Kui ülekandmine ebaõnnestub, saad algse andmebaasi taastada.</string>
-    <string name="onboarding_migration_complete_title">Sinu konto on üle kantud</string>
-    <string name="onboarding_migration_complete_description">Sinu konto, esitusloendid, kuulamisajalugu, meeldivaks märgitud lood ja muusikakogu andmed on selles Metrolisti versioonis valmis.</string>
-    <string name="onboarding_crash_reports_title">Aita Metrolisti paremaks muuta</string>
-    <string name="onboarding_crash_reports_description">Jaga soovi korral Sentry kaudu diagnostikaandmeid, et aidata meil probleeme leida ja parandada. Saad seda igal ajal seadistustes muuta.</string>
-    <string name="onboarding_notifications_title">Luba teavitused</string>
-    <string name="onboarding_notifications_description">Lülita sisse taasesituse ja allalaadimiste teavitused.</string>
-    <string name="onboarding_begin_setup">Alusta seadistamist</string>
-    <string name="onboarding_migrate_library">Kanna mu muusikakogu üle</string>
-    <string name="onboarding_sentry_opt_in">Sentry aruandlus on vabatahtlik ja lülitub sisse ainult siis, kui valid Jah.</string>
-    <string name="onboarding_sentry_diagnostics">Aruanded aitavad meil diagnoosida kokkujooksmisi, rakenduse vigu ja taasesituse tõrkeid.</string>
-    <string name="onboarding_sentry_private">Sisselogimisandmeid, pääsuloamärke, küpsiseid ega allkirjastatud URL-e aruannetesse ei lisata.</string>
-    <string name="onboarding_privacy_policy">Loe meie privaatsuspoliitikat</string>
-    <string name="onboarding_notification_downloads">Allalaadimise edenemine</string>
-    <string name="onboarding_notification_playback">Töökindel taustal taasesitus</string>
-    <string name="onboarding_step_of">Samm %1$d/%2$d</string>
-    <string name="onboarding_finish_title">Kõik on valmis</string>
-    <string name="onboarding_finish_description">Seadistamine on lõpetatud. Alusta kuulamist või too esmalt oma konto ja andmed üle.</string>
-    <string name="onboarding_restore_backup">Taasta varukoopiast</string>
-    <string name="onboarding_settings_hint">Metrolisti kohandamiseks ava paremal ülal asuvast menüüst Seadistused.</string>
-    <string name="onboarding_no_saved_accounts">Seotud kontosid ei leitud.</string>
-    <string name="onboarding_account_picture">Kasutaja %1$s profiilipilt</string>
-    <string name="onboarding_backup_picker_title">Taasta Metrolisti varukoopia</string>
-    <string name="onboarding_backup_picker_error">Varukoopia valijat ei saanud avada: %1$s</string>
-    <string name="onboarding_backup_restore_failed">Taastamine ebaõnnestus: %1$s</string>
-    <string name="new_badge">Uus</string>
-    <string name="start_typing_to_search_music">Alusta kirjutamist, et otsida YouTube Musicust</string>
-    <string name="filter_episodes">Jaod</string>
-    <string name="metroeq_q_value">Q: %1$s</string>
-    <string name="metroeq_frequency_value">%1$s Hz</string>
     <string name="sponsorblock_podcasts">SponsorBlock (taskuhäälingud)</string>
     <string name="sponsorblock_podcasts_description">Jäta sponsorid, enesereklaam ja suhtluskutsed vahele ainult taskuhäälingu osades. (https://sponsor.ajay.app)</string>
     <string name="sponsorblock_skipped">Reklaamilõik jäeti vahele</string>
     <string name="episode_played">Esitatud</string>
     <string name="lastfm_service_error">Last.fm-i sisselogimine pole saadaval. Proovi hiljem uuesti.</string>
-    <plurals name="downloads_failed_banner">
-        <item quantity="one">%1$d allalaadimine nurjus</item>
-        <item quantity="other">%1$d allalaadimist nurjus</item>
-    </plurals>
-    <plurals name="download_queue_pending">
-        <item quantity="one">%1$d laul allalaadimisjärjekorras</item>
-        <item quantity="other">%1$d laulu allalaadimisjärjekorras</item>
-    </plurals>
-    <string name="download_paused">Pausil</string>
-    <string name="downloads_empty">Allalaadimisi pole pooleli</string>
-    <string name="downloads_empty_hint">Laulud mis sa salvestad internetita kuulamiseks ilmuvad siia allalaadimisel.</string>
-    <string name="edit_playlist_cover">Muuda esitusloendi kaant</string>
-    <string name="settings_reset_to_default">Taasta vaikeseadeks</string>
-    <string name="remove_all_downloads">Eemalda kõik allalaadimised</string>
-    <string name="lyrics_song_artist">Laulu artist</string>
-    <string name="lyrics_capability_line_syllable">Rida ja silp</string>
-    <string name="lyrics_capability_line_syllable_unsynced">Rida, silp ebasünkreeritud</string>
-    <string name="lyrics_capability_line_unsynced">Rida ja ebasünkreeritud</string>
-    <string name="lyrics_capability_line">Rida</string>
-    <string name="lyrics_capability_unsynced">Ebasünkreeritud</string>
-    <string name="lyrics_youtube_captions">Youtube'i subtiitrid</string>
-    <string name="edit_playlist_cover_note">Teie konta peab olema sõlmitud telefoni numbriga ja kinnitatud Youtube Music'is et vahetada esitusloendi kaant</string>
-    <string name="edit_playlist_cover_note_wait">Pärast pildi valimist, oodake moment et uus kaan ilmuks teie esitusloendis</string>
-    <string name="choose_from_library">Vali kogust</string>
-    <string name="remove_custom_image">Eemalda kohandatud kaas</string>
-    <string name="playlist_cover_update_failed">Ei saanud kaanepilti uuendada</string>
-    <string name="sleep_timer_hour">Tund</string>
-    <string name="sleep_timer_minute">Minut</string>
-    <string name="player_canvas_desc">Mängi Spotify ja Youtube'i kanvase videosi laiendatud pleieri taga kui saadaval. Kasutab rohkem mäluruumi ja mobiilset andmesidet.</string>
-    <string name="disable_animated_artwork_on_mobile_data">Keela animeeritud kaaned mobiilsel andmesidemel</string>
-    <string name="disable_animated_artwork_on_mobile_data_desc">Näita seisvat kaant mobiilse andmesideme peal, isegi kui animatsioonid on vahemälus</string>
-    <string name="settings_history_playlists">Kuulamis ajaloo esitusloendid</string>
-    <string name="settings_history_playlists_desc">Loo nädalasi ja kuuseid esitusloendeid oma kuulamis ajaloost. Need värskenduvad sinu kogus ning kuvavad sinu kogus automaatselt.</string>
-    <string name="history_playlist_weekly">Nädalased top laulud</string>
-    <string name="history_playlist_monthly">Kuuised top laulud</string>
-    <string name="hide_recent_searches">Peida "Hiljutistest otsingutest"</string>
-    <string name="bottom_sheet_pane_title">Alumine leht</string>
-    <string name="credits_multiplatform_developer">Multiplatformi looja</string>
-    <string name="credits_collaborators_section">Kaastöölised</string>
+    <!-- Settings page contents and explanations for controls. -->
+    <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
+    <!-- Support diagnostics stay in English so reports are readable across locales. -->
+    <!-- Remote API (HTTP endpoints for scripts, with an optional MCP adapter for AI assistants) -->
 </resources>

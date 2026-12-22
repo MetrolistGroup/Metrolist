@@ -7,7 +7,6 @@
 package com.metrolist.android.ui.screens
 
 import android.content.Context
-import android.content.Intent
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
@@ -94,7 +93,7 @@ import com.metrolist.android.ui.menu.PlaylistMenu
 import com.metrolist.android.ui.menu.PodcastMenu
 import com.metrolist.android.ui.menu.SongMenu
 import com.metrolist.android.ui.utils.playSong
-import com.metrolist.android.utils.startActivitySafely
+import com.metrolist.android.utils.shareText
 import com.metrolist.android.viewmodels.LibraryViewModel
 import com.metrolist.android.viewmodels.loadOrderedCachedSongs
 import com.metrolist.shared.api.playlistSongs
@@ -304,22 +303,6 @@ fun LibraryScreen(
     val hasNewUploads by UploadNotificationState.hasNewUploads.collectAsStateWithLifecycle()
     val moreOptionsLabel = stringResource(Res.string.more_options)
     val autoPlaylists = libraryAutoPlaylists(hasNewUploads)
-
-    fun share(
-        url: String,
-        chooserTitle: String,
-    ) {
-        val intent =
-            Intent(Intent.ACTION_SEND).apply {
-                type = "text/plain"
-                putExtra(Intent.EXTRA_TEXT, url)
-            }
-        context.startActivitySafely(
-            Intent.createChooser(intent, chooserTitle).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            },
-        )
-    }
 
     suspend fun loadSongs(item: YTItem): List<SongItem> {
         if (item is PlaylistItem && item.isLocal) {
@@ -670,7 +653,7 @@ fun LibraryScreen(
                     onPlayNext = { playerConnection?.addToQueue(item, playNext = true) },
                     onAddToQueue = { playerConnection?.addToQueue(item) },
                     onLike = { SongLikeState.toggleLike(item) },
-                    onShare = { share(ShareUrls.song(item.id), shareSongText) },
+                    onShare = { context.shareText(ShareUrls.song(item.id), shareSongText) },
                     onGoToAlbum = item.album?.id?.let { albumId -> { onNavigateToAlbum(albumId) } },
                     onGoToArtist = onNavigateToArtist,
                     onHideFromLibrary = hideFromLibrary,
@@ -694,7 +677,7 @@ fun LibraryScreen(
                     onShuffle = {
                         playerConnection?.playAlbum(item.id, item.title, shuffle = true)
                     },
-                    onShare = { share(ShareUrls.album(item.id), shareAlbumText) },
+                    onShare = { context.shareText(ShareUrls.album(item.id), shareAlbumText) },
                     onPlayNext = { queue(item, playNext = true) },
                     onAddToQueue = { queue(item, playNext = false) },
                     onGoToArtist = onNavigateToArtist,
@@ -712,7 +695,7 @@ fun LibraryScreen(
                             playerConnection?.shuffleQueue(it, queueTitle = item.title)
                         }
                     },
-                    onShare = { share(ShareUrls.artist(item.id), shareArtistText) },
+                    onShare = { context.shareText(ShareUrls.artist(item.id), shareArtistText) },
                     onHideFromLibrary = hideFromLibrary,
                 )
             }
@@ -739,7 +722,7 @@ fun LibraryScreen(
                     onShare =
                         item.takeUnless { it.isLocal }?.let {
                             {
-                                share(
+                                context.shareText(
                                     ShareUrls.playlist(item.id),
                                     sharePlaylistText,
                                 )
@@ -771,7 +754,7 @@ fun LibraryScreen(
                             playerConnection?.shuffleQueue(it, queueTitle = item.title, finite = true)
                         }
                     },
-                    onShare = { share(ShareUrls.podcast(item.id), sharePodcastText) },
+                    onShare = { context.shareText(ShareUrls.podcast(item.id), sharePodcastText) },
                     onPlayNext = { queue(item, playNext = true) },
                     onAddToQueue = { queue(item, playNext = false) },
                     onRemoveFromLibrary = hideFromLibrary,

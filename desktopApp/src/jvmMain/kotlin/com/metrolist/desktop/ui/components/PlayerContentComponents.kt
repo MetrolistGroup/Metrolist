@@ -5,11 +5,13 @@ package com.metrolist.desktop.ui.components
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -19,7 +21,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -41,12 +43,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -54,8 +59,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.coerceAtLeast
+import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.util.lerp
 import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.content.ArtistState
@@ -97,6 +108,7 @@ import com.metrolist.shared.ui.menu.cursorContextMenu
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.player.PlayerArtistLine
+import com.metrolist.shared.ui.player.PlayerArtworkCornerRadius
 import com.metrolist.shared.ui.player.PlayerArtworkShape
 import com.metrolist.shared.utils.ShareUrls
 import com.metrolist.shared.utils.formatDuration
@@ -142,7 +154,7 @@ internal fun playerContentColor(): Color {
     val color by animateColorAsState(
         targetValue =
             when {
-                Settings.shared.playerBackgroundStyle == PlayerBackgroundStyle.SOLID && !usesFullscreenPlayerArtwork() -> {
+                Settings.shared.playerBackgroundStyle == PlayerBackgroundStyle.SOLID && !LocalFullscreenArtworkIsStacked.current -> {
                     MaterialTheme.colorScheme.onSurface
                 }
 
@@ -176,13 +188,14 @@ internal fun playerArtworkRatio(currentTrack: SongItem?): Float =
 fun FullscreenArtwork(
     currentTrack: SongItem?,
     modifier: Modifier = Modifier,
+    shape: Shape = PlayerArtworkShape,
+    visible: Boolean = !usesFullscreenPlayerArtwork(),
     overlay: @Composable BoxScope.() -> Unit = {},
 ) {
-    if (usesFullscreenPlayerArtwork()) {
+    if (!visible) {
         Box(modifier, content = overlay)
         return
     }
-    val shape = PlayerArtworkShape
     Box(
         modifier = modifier.desktopPlayerArtwork(currentTrack?.id),
         contentAlignment = Alignment.Center,
@@ -240,15 +253,8 @@ fun PlayerTrackHeader(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .clickable(
-                            enabled = currentTrack != null,
-                            onClickLabel = stringResource(Res.string.view_album),
-                        ) {
-                            currentTrack?.let { song ->
-                                PlayerState.exitExpanded()
-                                PlaylistAlbumState.openSongAlbum(song)
-                            }
-                        }.playbackMarquee(
+                        .openAlbumOnClick(currentTrack)
+                        .playbackMarquee(
                             iterations = if (UiState.videoFullscreenObscuresPlayer) 0 else 1,
                             initialDelayMillis = 2000,
                             velocity = 30.dp,
@@ -272,26 +278,115 @@ fun PlayerTrackHeader(
         if (actions != null) {
             actions()
         } else {
-            PlayerLikeShareButtons(
-                isLiked = currentTrack?.let { SongLikeState.isLikedAsState(it.id) } == true,
-                onLikeClick = { currentTrack?.let { PlayerState.toggleLike(it) } },
-                onShareClick = {
-                    currentTrack?.let { track ->
-                        AppState.copyToClipboard(ShareUrls.song(track.id))
-                    }
-                },
-                groupHeight = 40.dp,
-                buttonWidth = 48.dp,
-                iconSize = 20.dp,
+            TrackLikeShareButtons(currentTrack)
+        }
+    }
+}
+
+/** Large title block for the side-by-side player. */
+@Composable
+private fun PlayerDisplayHeader(
+    currentTrack: SongItem?,
+    textColor: Color,
+    scale: Float,
+    buttonHeight: Dp,
+    actions: (@Composable () -> Unit)?,
+) {
+    val titleStyle = MaterialTheme.typography.displayLargeEmphasized
+    val artistStyle = MaterialTheme.typography.headlineSmall
+    val artistScale = scale.coerceIn(0.75f, 1.5f)
+    Column(Modifier.fillMaxWidth()) {
+        Text(
+            currentTrack?.title ?: stringResource(Res.string.not_playing),
+            style =
+                titleStyle.copy(
+                    fontSize = maxOf(titleStyle.fontSize.value * scale, MaterialTheme.typography.titleLarge.fontSize.value).sp,
+                    lineHeight = 1.2.em,
+                ),
+            fontWeight = FontWeight.Bold,
+            color = textColor,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .openAlbumOnClick(currentTrack)
+                    .playbackMarquee(
+                        iterations = if (UiState.videoFullscreenObscuresPlayer) 0 else 1,
+                        initialDelayMillis = 2000,
+                        // Larger text needs more speed to scroll by in a similar time.
+                        velocity = (60.dp * scale).coerceAtLeast(30.dp),
+                    ),
+        )
+        Spacer(Modifier.height(12.dp * scale))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            PlayerArtistLine(
+                artists = currentTrack?.artists,
+                isExplicit = currentTrack?.isExplicit == true,
+                onNavigateToArtist = { id -> ArtistState.fetchArtistData(id) },
+                fallbackText = "",
+                iterations = 1,
+                initialDelayMillis = 2000,
+                style = artistStyle.copy(fontSize = artistStyle.fontSize * artistScale, lineHeight = artistStyle.lineHeight * artistScale),
+                color = textColor.copy(alpha = 0.8f),
+                modifier = Modifier.weight(1f),
             )
+            Spacer(Modifier.width(16.dp))
+            if (actions != null) {
+                actions()
+            } else {
+                TrackLikeShareButtons(currentTrack, height = buttonHeight)
+            }
         }
     }
 }
 
 @Composable
+private fun TrackLikeShareButtons(
+    currentTrack: SongItem?,
+    height: Dp = 40.dp,
+) {
+    PlayerLikeShareButtons(
+        isLiked = currentTrack?.let { SongLikeState.isLikedAsState(it.id) } == true,
+        onLikeClick = { currentTrack?.let { PlayerState.toggleLike(it) } },
+        onShareClick = {
+            currentTrack?.let { track ->
+                AppState.copyToClipboard(ShareUrls.song(track.id))
+            }
+        },
+        groupHeight = height,
+        buttonWidth = height + 8.dp,
+        iconSize = height * BUTTON_ICON_RATIO,
+    )
+}
+
+@Composable
+private fun Modifier.openAlbumOnClick(currentTrack: SongItem?): Modifier =
+    clickable(
+        enabled = currentTrack != null,
+        onClickLabel = stringResource(Res.string.view_album),
+    ) {
+        currentTrack?.let { song ->
+            PlayerState.exitExpanded()
+            PlaylistAlbumState.openSongAlbum(song)
+        }
+    }
+
+/** Icon size of the like, share and menu buttons as a share of their height, the same as in [DesktopPlayerConnectedButtonGroup]. */
+private const val BUTTON_ICON_RATIO = 0.6f
+
+/** Grows with the player, but only until the nine buttons of the bottom row still fit [controlsWidth]. */
+private fun sideBySideButtonHeight(
+    scale: Float,
+    controlsWidth: Dp,
+): Dp = minOf(56.dp * scale, (controlsWidth - 24.dp) / 9 - 8.dp).coerceIn(40.dp, 72.dp)
+
+@Composable
 fun PlayerMoreMenu(
     playerMenu: CursorContextMenuState,
     dialogs: PlayerDialogState,
+    height: Dp = 40.dp,
     content: (@Composable () -> Unit)? = null,
 ) {
     Box {
@@ -304,17 +399,17 @@ fun PlayerMoreMenu(
                 onCheckedChange = { playerMenu.openAnchored() },
                 leading = true,
                 trailing = true,
-                height = 40.dp,
+                height = height,
                 modifier =
                     Modifier
-                        .width(48.dp)
+                        .width(height + 8.dp)
                         .semantics { contentDescription = moreDescription }
                         .navigationPopupSource(),
             ) {
                 Icon(
                     MetrolistIcons.Default.MoreVert,
                     contentDescription = null,
-                    modifier = Modifier.size(20.dp),
+                    modifier = Modifier.size(height * BUTTON_ICON_RATIO),
                 )
             }
         }
@@ -347,6 +442,8 @@ fun PlayerTransportControls(
     modifier: Modifier = Modifier,
     isPlaying: Boolean = PlayerState.isPlaying,
     showLabels: Boolean = true,
+    iconSize: Dp = 24.dp,
+    labelStyle: TextStyle = MaterialTheme.typography.titleLarge,
 ) {
     if (Settings.shared.playerType == PlayerType.CLASSIC) {
         ClassicPlayerTransportControls(isPlaying, buttonHeight, modifier)
@@ -398,6 +495,8 @@ fun PlayerTransportControls(
             centerButtonContainerColor = MaterialTheme.colorScheme.primary,
             centerButtonContentColor = MaterialTheme.colorScheme.onPrimary,
             useRoundedRect = Settings.shared.useRoundedRectPlayButton,
+            iconSize = iconSize,
+            labelStyle = labelStyle,
             modifier = modifier,
         )
     }
@@ -409,6 +508,7 @@ fun PlayerSecondaryButtons(
     toggleWindowFullscreen: () -> Unit,
     modifier: Modifier = Modifier,
     sectioned: Boolean = true,
+    buttonHeight: Dp = 40.dp,
 ) {
     val castConnection =
         remember {
@@ -422,7 +522,7 @@ fun PlayerSecondaryButtons(
     DesktopPlayerConnectedButtonGroup(
         modifier = modifier,
         sectioned = sectioned && !isClassic,
-        touchTarget = 40.dp,
+        touchTarget = buttonHeight,
         onShuffleClick = if (!isListenTogetherGuest) ({ PlayerState.toggleShuffle() }) else null,
         isShuffled = PlayerState.shuffleEnabled,
         onRepeatClick = if (!isListenTogetherGuest && !isClassic) ({ PlayerState.cycleRepeatMode() }) else null,
@@ -459,12 +559,17 @@ fun PlayerSecondaryButtons(
     )
 }
 
-/** Stacked artwork-over-controls layout for narrow windows. */
+/**
+ * The artwork and its controls. [sideBySideFraction] moves them from artwork over controls at 0 to artwork beside
+ * controls at 1, where the layout fills [availableHeight]. The artwork glides between the two, and the controls fade out
+ * and back in at their new place.
+ */
 @Composable
 fun PlayerCoreContent(
     currentTrack: SongItem?,
     availableHeight: Dp,
     scale: Float,
+    sideBySideFraction: Float = 0f,
     toggleWindowFullscreen: () -> Unit,
 ) {
     val playerMenu = rememberCursorContextMenuState()
@@ -478,110 +583,168 @@ fun PlayerCoreContent(
         targetArtworkHeight?.let { height ->
             animateDpAsState(
                 targetValue = height,
-                animationSpec = tween(400, easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)),
+                // The layout transition already moves the artwork, so a second animation would lag behind it.
+                animationSpec = if (sideBySideFraction > 0f) snap() else tween(400, easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)),
                 label = "animatedArtworkSize",
             )
         }
 
-    val content = @Composable {
-        FullscreenArtwork(currentTrack)
+    BoxWithConstraints(Modifier.fillMaxWidth().cursorContextMenu(playerMenu)) {
+        val availableWidth = maxWidth
+        val sideScale = sideBySidePlayerScale(availableWidth, availableHeight)
+        val bleedsArtwork =
+            Settings.shared.playerThumbnailStyle == PlayerThumbnailStyle.FULLSCREEN && !PlayerState.currentArtworkUrl.isNullOrBlank()
+        val bounds =
+            with(LocalDensity.current) {
+                sideBySidePlayerBounds(
+                    availableWidth = availableWidth,
+                    availableHeight = availableHeight,
+                    aspectRatio = artworkRatio,
+                    scale = sideScale,
+                    bleedingWidth =
+                        bleedingArtworkWidth(availableWidth, availableHeight)
+                            .takeIf { bleedsArtwork },
+                )
+            }
 
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier =
-                Modifier
-                    .widthIn(max = (650.dp * scale).coerceAtLeast(if (isClassic) 320.dp else 0.dp))
-                    .fillMaxWidth(),
-        ) {
-            ActiveLyricsLine(modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
-
-            Spacer(Modifier.height((if (isClassic) 24.dp else 54.dp) * scale))
-
-            val textColor = playerContentColor()
-            PlayerTrackHeader(
+        val sideBySide = sideBySideFraction >= 0.5f
+        val content = @Composable {
+            FullscreenArtwork(
                 currentTrack,
-                textColor,
-                actions =
+                shape = RoundedCornerShape(lerp(PlayerArtworkCornerRadius, 28.dp, sideBySideFraction)),
+                // The full-height cover replaces this card beside the controls, so the two crossfade.
+                visible = !LocalFullscreenArtworkIsStacked.current && (!bleedsArtwork || sideBySideFraction < 1f),
+                modifier = Modifier.graphicsLayer { alpha = if (bleedsArtwork) 1f - sideBySideFraction else 1f },
+            )
+
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.graphicsLayer { alpha = abs(2f * sideBySideFraction - 1f).coerceIn(0f, 1f) },
+            ) {
+                ActiveLyricsLine(modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+
+                Spacer(
+                    Modifier.height(
+                        when {
+                            sideBySide -> 16.dp * sideScale
+                            isClassic -> 24.dp * scale
+                            else -> 54.dp * scale
+                        },
+                    ),
+                )
+
+                val buttonHeight =
+                    if (sideBySide) {
+                        sideBySideButtonHeight(sideScale, with(LocalDensity.current) { bounds.controlsWidth.toDp() })
+                    } else {
+                        40.dp
+                    }
+                val textColor = playerContentColor()
+                val headerActions: (@Composable () -> Unit)? =
                     if (isClassic && !isListenTogetherGuest) {
                         { ClassicPlayerHeaderActions(playerMenu, dialogs) }
                     } else {
                         null
+                    }
+                if (sideBySide) {
+                    PlayerDisplayHeader(currentTrack, textColor, sideScale, buttonHeight, headerActions)
+                } else {
+                    PlayerTrackHeader(currentTrack, textColor, actions = headerActions)
+                }
+
+                Spacer(Modifier.height(if (sideBySide) 28.dp * sideScale else 8.dp * scale))
+
+                val timeStyle = MaterialTheme.typography.bodyMedium
+                PlayerProgressSection(
+                    if (sideBySide) {
+                        val fontSize = (18f * sideScale).coerceIn(timeStyle.fontSize.value, 24f)
+                        timeStyle.copy(fontSize = fontSize.sp, lineHeight = 1.4.em)
+                    } else {
+                        timeStyle
                     },
-            )
+                )
 
-            Spacer(Modifier.height(8.dp * scale))
+                if (!isListenTogetherGuest) {
+                    Spacer(Modifier.height(if (sideBySide) 24.dp * sideScale else 14.dp * scale))
 
-            PlayerProgressSection()
-
-            if (!isListenTogetherGuest) {
-                Spacer(Modifier.height(14.dp * scale))
-
-                Box(
-                    modifier = Modifier.fillMaxWidth(),
-                    contentAlignment = Alignment.Center,
-                ) {
+                    val fillWidth = isClassic || sideBySide
+                    val transportHeight =
+                        if (sideBySide) (112.dp * sideScale).coerceIn(56.dp, 136.dp) else (65.dp * scale).coerceAtLeast(52.dp)
+                    val labelStyle = MaterialTheme.typography.titleLarge
                     PlayerTransportControls(
-                        buttonHeight = (65.dp * scale).coerceAtLeast(52.dp),
-                        modifier =
-                            if (isClassic) {
-                                Modifier.fillMaxWidth()
-                            } else {
-                                Modifier.width(298.dp * scale.coerceAtLeast(0.8f))
-                            },
+                        buttonHeight = transportHeight,
+                        iconSize = transportHeight * 0.5f,
+                        labelStyle =
+                            labelStyle.copy(
+                                fontSize = maxOf(transportHeight.value * 0.34f, labelStyle.fontSize.value).sp,
+                                lineHeight = 1.2.em,
+                            ),
+                        modifier = if (fillWidth) Modifier.fillMaxWidth() else Modifier.width(298.dp * scale.coerceAtLeast(0.8f)),
                     )
                 }
-            }
 
-            Spacer(Modifier.height((if (isClassic) 20.dp else 42.dp) * scale))
+                Spacer(
+                    Modifier.height(
+                        when {
+                            sideBySide -> 28.dp * sideScale
+                            isClassic -> 20.dp * scale
+                            else -> 42.dp * scale
+                        },
+                    ),
+                )
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                PlayerSecondaryButtons(dialogs, toggleWindowFullscreen, Modifier.weight(1f))
-                if (!isClassic || isListenTogetherGuest) PlayerMoreMenu(playerMenu, dialogs)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    PlayerSecondaryButtons(dialogs, toggleWindowFullscreen, Modifier.weight(1f), buttonHeight = buttonHeight)
+                    if (!isClassic || isListenTogetherGuest) PlayerMoreMenu(playerMenu, dialogs, height = buttonHeight)
+                }
+                if (isClassic) ClassicPlayerBottomBar(dialogs)
             }
-            if (isClassic) ClassicPlayerBottomBar(dialogs)
         }
-    }
-    Layout(
-        content = content,
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp)
-                .cursorContextMenu(playerMenu),
-    ) { measurables, constraints ->
-        val controls = measurables[1].measure(constraints.copy(minWidth = 0, minHeight = 0, maxHeight = Constraints.Infinity))
-        val targetArtworkSize =
-            fullscreenArtworkSize(
-                constraints.maxWidth,
-                availableHeight.roundToPx(),
-                controls.height,
-                artworkRatio,
-                (556.dp * scale).roundToPx(),
-            )
-        targetArtworkHeight = targetArtworkSize.height.takeIf { it > 0 }?.toDp()
-        val artworkSize =
-            fullscreenArtworkSize(
-                constraints.maxWidth,
-                availableHeight.roundToPx(),
-                controls.height,
-                artworkRatio,
-                animatedArtworkHeight?.value?.roundToPx() ?: targetArtworkSize.height,
-            )
-        val artwork = measurables[0].measure(Constraints.fixed(artworkSize.width, artworkSize.height))
-        layout(constraints.maxWidth, artwork.height + controls.height) {
-            artwork.placeRelative((constraints.maxWidth - artwork.width) / 2, 0)
-            controls.placeRelative((constraints.maxWidth - controls.width) / 2, artwork.height)
+        Layout(content = content) { measurables, constraints ->
+            val width = constraints.maxWidth
+            val height = availableHeight.roundToPx()
+            val stackedMaxWidth = (width - 48.dp.roundToPx()).coerceAtLeast(0)
+            val stackedControlsWidth =
+                minOf(stackedMaxWidth, (650.dp * scale).coerceAtLeast(if (isClassic) 320.dp else 0.dp).roundToPx())
+            val controls =
+                measurables[1].measure(Constraints.fixedWidth(if (sideBySide) bounds.controlsWidth else stackedControlsWidth))
+
+            fun stackedArtworkSize(preferredHeight: Int) =
+                fullscreenArtworkSize(stackedMaxWidth, height, controls.height, artworkRatio, preferredHeight)
+            val targetArtworkSize = stackedArtworkSize((556.dp * scale).roundToPx())
+            targetArtworkHeight = targetArtworkSize.height.takeIf { it > 0 }?.toDp()
+            val stackedArtwork = stackedArtworkSize(animatedArtworkHeight?.value?.roundToPx() ?: targetArtworkSize.height)
+            val artworkSize =
+                IntSize(
+                    lerp(stackedArtwork.width, bounds.artwork.width, sideBySideFraction),
+                    lerp(stackedArtwork.height, bounds.artwork.height, sideBySideFraction),
+                )
+            val artwork = measurables[0].measure(Constraints.fixed(artworkSize.width, artworkSize.height))
+
+            val stackedHeight = stackedArtwork.height + controls.height
+            val layoutHeight = if (sideBySideFraction > 0f) height else stackedHeight
+            val stackedTop = (layoutHeight - stackedHeight) / 2
+            layout(width, layoutHeight) {
+                artwork.placeRelative(
+                    lerp((width - stackedArtwork.width) / 2, bounds.artworkX, sideBySideFraction),
+                    lerp(stackedTop, (layoutHeight - artwork.height) / 2, sideBySideFraction),
+                )
+                controls.placeRelative(
+                    if (sideBySide) bounds.controlsX else (width - controls.width) / 2,
+                    if (sideBySide) (layoutHeight - controls.height) / 2 else stackedTop + stackedArtwork.height,
+                )
+            }
         }
     }
     PlayerDialogs(dialogs)
 }
 
 @Composable
-fun PlayerProgressSection() {
+fun PlayerProgressSection(timeStyle: TextStyle = MaterialTheme.typography.bodyMedium) {
     val bufferedPosition = PlayerState.playbackBufferedPosition.collectAsSecondsState()
     val duration by PlayerState.playbackDuration.collectAsState()
     val isPlaying = PlayerState.isPlaying
@@ -618,7 +781,7 @@ fun PlayerProgressSection() {
         }
     }
 
-    val isSolid = Settings.shared.playerBackgroundStyle == PlayerBackgroundStyle.SOLID && !usesFullscreenPlayerArtwork()
+    val isSolid = Settings.shared.playerBackgroundStyle == PlayerBackgroundStyle.SOLID && !LocalFullscreenArtworkIsStacked.current
     val fullscreenTextColor = LocalFullscreenArtworkTextColor.current
     val textSecondaryColor by animateColorAsState(
         targetValue =
@@ -659,7 +822,7 @@ fun PlayerProgressSection() {
                 LiveBadge()
                 PlayerProgressTime(
                     positionProvider = { position.value },
-                    style = MaterialTheme.typography.bodySmall,
+                    style = timeStyle,
                     color = textSecondaryColor,
                 )
             }
@@ -725,10 +888,10 @@ fun PlayerProgressSection() {
             ) {
                 PlayerProgressTime(
                     positionProvider = displayPosition,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = timeStyle,
                     color = textSecondaryColor,
                 )
-                Text(formatDuration(duration), style = MaterialTheme.typography.bodySmall, color = textSecondaryColor)
+                Text(formatDuration(duration), style = timeStyle, color = textSecondaryColor)
             }
         }
     }

@@ -1,7 +1,6 @@
 package com.metrolist.android.ui.screens
 
 import android.Manifest
-import android.content.Intent
 import android.content.pm.PackageManager
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -18,7 +17,7 @@ import androidx.core.content.ContextCompat
 import com.metrolist.android.LocalMiniPlayerBottomInset
 import com.metrolist.android.ui.LocalImmersiveContent
 import com.metrolist.android.utils.ArtistPhotoSaver
-import com.metrolist.android.utils.startActivitySafely
+import com.metrolist.android.utils.shareText
 import com.metrolist.android.viewmodels.AboutArtistViewModel
 import com.metrolist.android.viewmodels.ArtistViewModel
 import com.metrolist.shared.model.ArtistItem
@@ -76,15 +75,7 @@ private fun rememberArtistPhotoActions(artistName: String): ArtistPhotoActions {
     return remember(context, immersiveContent, artistName, permissionLauncher) {
         ArtistPhotoActions(
             share = { link ->
-                context.startActivitySafely(
-                    Intent.createChooser(
-                        Intent(Intent.ACTION_SEND).apply {
-                            type = "text/plain"
-                            putExtra(Intent.EXTRA_TEXT, link)
-                        },
-                        null,
-                    ),
-                )
+                context.shareText(link)
             },
             save = { photo ->
                 val granted =

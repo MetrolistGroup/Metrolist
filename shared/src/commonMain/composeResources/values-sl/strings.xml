@@ -1,17 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Upstream InnerTune strings -->
+<!-- Do not add new features here -->
+<!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
+<!-- "InnerTune" is replaced with "Metrolist" -->
 <!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Bottom navigation -->
     <string name="home">Dom</string>
     <string name="offline_mode">Način brez povezave</string>
     <string name="songs">Skladbe</string>
     <string name="artists">Izvajalci</string>
+    <string name="verified_artists">Preverjeni izvajalci</string>
     <string name="albums">Albumi</string>
     <string name="playlists">Seznami predvajanja</string>
+    <!-- Top bar -->
     <plurals name="n_selected">
         <item quantity="one">%1$d izbran</item>
         <item quantity="two">%1$d izbrana</item>
         <item quantity="few">%1$d izbrani</item>
         <item quantity="other">%1$d izbranih</item>
     </plurals>
+    <!-- Home -->
     <string name="history">Zgodovina poslušanja</string>
     <string name="mood_and_genres">Razpoloženja in žanri</string>
     <string name="account">Račun</string>
@@ -21,13 +29,14 @@
     <string name="similar_to">Podobno kot</string>
     <string name="new_releases">Nove izdaje</string>
     <string name="podcasts_for_you">Podkasti za vas</string>
-    <string name="recap">Recap</string>
     <string name="home_unavailable">Domača stran je nedosegljiva</string>
+    <!-- History -->
     <string name="today">Danes</string>
     <string name="yesterday">Včeraj</string>
     <string name="this_week">Ta teden</string>
     <string name="last_week">Prejšnji teden</string>
     <string name="most_viewed_videos">Najbolj ogledani glasbeni videoposnetki</string>
+    <!-- Search -->
     <string name="search">Išči</string>
     <string name="search_library">Iskanje v knjižnici</string>
     <string name="filter_library">Knjižnica</string>
@@ -36,13 +45,18 @@
     <string name="filter_videos">Videi</string>
     <string name="filter_community_playlists">Skupnostni seznami predvajanja</string>
     <string name="filter_featured_playlists">Izpostavljeni seznami predvajanja</string>
+    <!-- Album screen -->
     <string name="other_versions">Druge različice</string>
+    <!-- Playlist -->
     <string name="liked_songs">Všečkane skladbe</string>
     <string name="downloaded_songs">Prenesene skladbe</string>
+    <!-- Button -->
     <string name="retry">Poskusi znova</string>
     <string name="shuffle">Naključno predvajanje</string>
     <string name="reset">Ponastavi</string>
+    <string name="settings_reset_to_default">Ponastavi na privzeto</string>
     <string name="mix">Miks</string>
+    <!-- Menu -->
     <string name="details">Podrobnosti</string>
     <string name="edit">Uredi</string>
     <string name="start_radio">Zaženi radio</string>
@@ -64,10 +78,14 @@
         <item quantity="few">Prenesene %1$d od %2$d skladb, %3$d so imele napako</item>
         <item quantity="other">Preneseno %1$d od %2$d skladb, %3$d jih je imelo napako</item>
     </plurals>
+    <string name="download_paused">Pavzirano</string>
     <string name="download_pause_all">Zaustavi vse</string>
     <string name="download_resume_all">Nadaljuj vse</string>
     <string name="download_cancel_all">Prekliči vse</string>
+    <string name="downloads_empty">Nobenih prenosov v teku</string>
+    <string name="downloads_empty_hint">Pesmi, ki jih shranite za poslušanje brez povezave, se bodo med prenašanjem prikazale tukaj.</string>
     <string name="remove_download">Odstrani prenos</string>
+    <string name="remove_all_downloads">Odstrani vse prenose</string>
     <string name="add_to_playlist">Dodaj na seznam predvajanja</string>
     <string name="view_artist">Prikaži izvajalca</string>
     <string name="view_song_info">Ogled informacij o skladbi</string>
@@ -77,21 +95,29 @@
     <string name="delete">Izbriši</string>
     <string name="remove_from_queue">Odstrani iz čakalne vrste</string>
     <string name="search_online">Išči na spletu</string>
+    <!-- Sort menu -->
     <string name="sort_by_create_date">Datum dodajanja</string>
     <string name="sort_by_name">Ime</string>
     <string name="sort_by_year">Leto</string>
+    <!-- Dialog -->
     <string name="media_id">ID medija</string>
     <string name="mime_type">Vrsta MIME</string>
     <string name="codecs">Kodeki</string>
     <string name="bitrate">Bitna hitrost</string>
     <string name="sample_rate">Vzorčna frekvenca</string>
     <string name="loudness">Glasnost</string>
-    <string name="loudness_value">%1$s dB</string>
     <string name="volume">Glasnost</string>
     <string name="file_size">Velikost datoteke</string>
     <string name="unknown">Neznano</string>
     <string name="copied">Kopirano v odložišče</string>
     <string name="edit_lyrics">Uredi besedilo</string>
+    <string name="lyrics_song_artist">Avtor pesmi</string>
+    <string name="lyrics_capability_line_syllable">Vrstica in zlog</string>
+    <string name="lyrics_capability_line_syllable_unsynced">Vrstica, zlog in nesinhronizirano</string>
+    <string name="lyrics_capability_line_unsynced">Linijski in nesinhroniziran</string>
+    <string name="lyrics_capability_line">Linija</string>
+    <string name="lyrics_capability_unsynced">Nesinhroniziran</string>
+    <string name="lyrics_youtube_captions">YouTube napisi</string>
     <string name="search_lyrics">Išči besedilo</string>
     <string name="select_songs">Izberi skladbe</string>
     <string name="edit_song">Uredi skladbo</string>
@@ -99,21 +125,17 @@
     <string name="song_artists">Izvajalci skladbe</string>
     <string name="save">Shrani</string>
     <string name="edit_playlist">Uredi seznam predvajanja</string>
+    <string name="edit_playlist_cover">Uredi sliko seznama predvajanja</string>
     <string name="create_playlist">Ustvari seznam predvajanja</string>
     <string name="error_playlist_name_empty">Ime seznama predvajanja ne sme biti prazno.</string>
     <string name="duplicates">Dvojniki</string>
     <string name="add_anyway">Vseeno dodaj</string>
+    <!-- Noun -->
     <plurals name="n_artist">
         <item quantity="one">%1$d izvajalec</item>
         <item quantity="two">%1$d izvajalca</item>
         <item quantity="few">%1$d izvajalci</item>
         <item quantity="other">%1$d izvajalcev</item>
-    </plurals>
-    <plurals name="n_album">
-        <item quantity="one">%1$d album</item>
-        <item quantity="two">%1$d albuma</item>
-        <item quantity="few">%1$d albumi</item>
-        <item quantity="other">%1$d albumov</item>
     </plurals>
     <plurals name="n_week">
         <item quantity="one">%1$d teden</item>
@@ -133,7 +155,9 @@
         <item quantity="few">%1$d leta</item>
         <item quantity="other">%1$d let</item>
     </plurals>
+    <!-- Snackbar -->
     <string name="undo">Razveljavi</string>
+    <!-- Player -->
     <string name="lyrics_not_found">Besedilo ni bilo najdeno</string>
     <string name="sleep_timer">Časovnik za spanje</string>
     <string name="sleep_timer_end_current_song">Konec trenutne skladbe</string>
@@ -141,10 +165,12 @@
     <string name="sleep_timer_remaining">Preostanek: %1$s</string>
     <string name="sleep_timer_cancel">Prekliči časovnik</string>
     <string name="error_unknown">Neznana napaka</string>
+    <!-- Player action -->
     <string name="action_like">Všečkaj</string>
     <string name="repeat_mode_off">Način ponavljanja izklopljen</string>
     <string name="repeat_mode_one">Ponavljaj trenutno skladbo</string>
     <string name="repeat_mode_all">Ponavljaj čakalno vrsto</string>
+    <!-- Queue Title -->
     <string name="up_next">Sledi</string>
     <string name="queue_loading">Nalaganje čakalne vrste…</string>
     <string name="calculating">Računanje…</string>
@@ -155,7 +181,9 @@
         <item quantity="other">%1$d skladb · %2$s</item>
     </plurals>
     <string name="suggested_tracks">Priporočeno</string>
+    <!-- Notification name -->
     <string name="playback_notification_channel_name">Predvajanje</string>
+    <!-- Settings -->
     <string name="settings">Nastavitve</string>
     <string name="theme_mode">Način teme</string>
     <string name="pure_black">Čista črna</string>
@@ -173,6 +201,7 @@
     <string name="audio_quality_high">Visoka</string>
     <string name="audio_quality_low">Nizka</string>
     <string name="queue">Čakalna vrsta</string>
+    <string name="now_playing">Igra zdaj</string>
     <string name="persistent_queue">Trajna vrsta</string>
     <string name="persistent_queue_desc">Ob zagonu aplikacije obnovi zadnjo čakalno vrsto</string>
     <string name="auto_load_more">Samodejno naloži več skladb</string>
@@ -186,7 +215,6 @@
     <string name="music_video_quality" tools:ignore="MissingTranslation">Kakovost glasbenega videospota</string>
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">Privzeta ločljivost glasbenih videoposnetkov</string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">Samodejno (priporočljivo)</string>
-    <string name="music_video_quality_resolution" tools:ignore="MissingTranslation" translatable="false">%1$sp</string>
     <string name="music_video_resolution" tools:ignore="MissingTranslation">Ločljivost videa</string>
     <string name="music_video_resolution_desc" tools:ignore="MissingTranslation">Spremeni ločljivost za ta glasbeni videospot</string>
     <string name="music_video_resolution_current" tools:ignore="MissingTranslation">Trenutno predvajanje</string>
@@ -217,10 +245,20 @@
     <string name="podcasts">Podkasti</string>
     <string name="download_location">Lokacija prenosov</string>
     <string name="animated_cover_resolution">Kvaliteta animiranih naslovnic</string>
+    <string name="animated_cover_resolution_desc">Posnetki z enojno ločljivostjo uporabljajo prvotno ločljivost</string>
     <string name="animated_cover_resolution_low">Nizka (360p)</string>
     <string name="animated_cover_resolution_medium">Srednja (720p)</string>
     <string name="animated_cover_resolution_high">Visoka (1080p)</string>
-    <string name="animated_cover_resolution_original">Original</string>
+    <string name="apple_music_artist_images_title">Slike izvajalcev Apple Music</string>
+    <string name="apple_music_artist_images_description">Uporabite slike profila Apple Music visoke ločljivosti na straneh izvajalcev</string>
+    <string name="apple_music_artist_videos_title">Videoposnetki profila izvajalcev Apple Music</string>
+    <string name="apple_music_artist_videos_description">Predvajajte animirane videoposnetke profila Apple Music na straneh izvajalcev, ko so na voljo</string>
+    <string name="apple_music_artist_video_quality_title">Kakovost videa profila izvajalca</string>
+    <string name="apple_music_artist_video_quality_description">Izberite največjo ločljivost za animirane videoposnetke profila izvajalca</string>
+    <string name="youtube_canvas_quality">YouTube kakovost platna</string>
+    <string name="youtube_canvas_quality_desc">Ločljivost glasbenih videoposnetkov YouTube, prikazanih kot ozadja platna</string>
+    <string name="youtube_video_canvas">Video platno YouTube</string>
+    <string name="play_music_videos">Predvajaj glasbene videe</string>
     <string name="enable_animated_covers">Omogoči animirane naslovnice</string>
     <string name="enable_animated_covers_desc">Prikaži animirane slike albumov iz storitve Apple Music, ko so na voljo. Porabi več prostora za shranjevanje in mobilnih podatkov.</string>
     <string name="pause_listen_history">Začasno ustavi zgodovino poslušanja</string>
@@ -268,10 +306,10 @@
     <string name="credits_license_name">Licenca</string>
     <string name="credits_license_desc">Metrolist je licenciran pod licenco GPL-3.0.</string>
     <string name="devmode_already_active" translatable="true">Način za razvijalce je že aktiven</string>
+    <!-- Discord Settings -->
     <string name="discord_enable_rich_presence">Omogoči Discord Rich Presence</string>
     <string name="discord_listen_to_metrolist">Poslušajte Metrolist</string>
     <string name="discord_login_description">Povežite svoj Discord račun</string>
-    <string name="discord_rich_presence">Rich presence</string>
     <string name="discord_state">Stanje</string>
     <string name="discord_button1_text_default">Poslušajte na YouTube Music</string>
     <string name="discord_button2_text_default">Obiščite Metrolist</string>
@@ -286,51 +324,168 @@
     <string name="discord_error_invalid_scope">Neveljaven obseg. Prijavite se znova.</string>
     <string name="discord_error_timeout">Čas za avtorizacijo je potekel. Poskusite znova.</string>
     <string name="discord_error_missing_code">V odgovoru storitve Discord manjka koda za povezavo.</string>
+    <!-- Integrations Screen -->
+    <!-- Settings Screen -->
+    <!-- Appearance Settings -->
+    <!-- Player Settings -->
+    <!-- Lyrics Settings -->
+    <!-- Privacy Settings -->
     <string name="sentry_reporting">Poročila o zrušitvah in delovanju</string>
     <string name="sentry_reporting_desc">Pošilja zrušitve, napake, podatke o delovanju in podrobnosti predvajanja, kot so podatki o skladbi, v Sentry. Poverilnice so odstranjene.</string>
+    <!-- Settings: Android Auto -->
+    <!-- Settings: Backup & Restore -->
     <string name="import_playlist">Uvozi seznam predvajanja</string>
     <string name="playlist_name">Ime seznama predvajanja</string>
+    <!-- Settings: Content Filters -->
+    <!-- Settings: Listen Together -->
+    <!-- Verb for the tab that starts a room. listen_together_host names the host role. -->
+    <!-- Settings: Player Style -->
     <string name="lyrics_timing_unsynced">Nesinhronizirano besedilo</string>
     <string name="lyrics_timing_line_synced">Besedilo sinhronizirano po vrsticah</string>
     <string name="lyrics_timing_word_synced">Besedilo sinhronizirano po besedah</string>
+    <!-- Settings: Updates -->
+    <!-- Release date and platform-localized relative age; no translatable text. -->
+    <!-- Device Connect (LAN P2P, Spotify Connect-like) -->
+    <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
+    <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
+    <!-- Crash report -->
+    <!-- Side Menu -->
+    <!-- Android UI strings -->
+    <string name="add_to_favorites">Dodaj med priljubljene</string>
+    <string name="openrouter_auth_instruction">Prilepite avtorizacijsko kodo, ki jo OpenRouter prikaže v brskalniku.</string>
+    <string name="openrouter_auth_code">Avtorizacijska koda</string>
+    <string name="ai_translation_enable">Prevedi besedila pesmi</string>
+    <string name="ai_translation_enable_description">Prikaži besedilo pesmi v svojem jeziku pod izvirnimi besedami</string>
     <string name="artist">Izvajalec</string>
+    <string name="artist_latest_release">Najnovejša izdaja</string>
+    <string name="error_occurred">Prišlo je do napake</string>
+    <string name="lyrics_romanization_enable">Besedila pesmi v latinici</string>
+    <string name="lyrics_romanization_enable_description">Prikaži z latinskimi črkami, kako se izgovarjajo besedila v jezikih, kot so japonščina, korejščina ali ruščina</string>
+    <string name="remove_from_favorites">Odstrani iz priljubljenih</string>
+    <string name="start_typing_to_search_music">Začni pisati za iskanje v YouTube Music</string>
+    <string name="subscribers">Naročniki</string>
+    <!-- Shared Compose UI -->
+    <string name="top_period_all_time">Ves čas</string>
+    <string name="top_period_past_24_hours">Zadnjih 24 ur</string>
+    <string name="top_period_past_week">Zadnji teden</string>
+    <string name="top_period_past_month">Zadnji mesec</string>
+    <string name="top_period_past_year">Zadnje leto</string>
+    <plurals name="song_count">
+        <item quantity="one">%1$d pesem</item>
+        <item quantity="two">%1$d pesmi</item>
+        <item quantity="few">%1$d pesmi</item>
+        <item quantity="other">%1$d pesmi</item>
+    </plurals>
     <string name="liked">Všečkano</string>
+    <!-- Artist about section -->
+    <!-- Menu descriptions -->
+    <string name="subscribe">Naroči se</string>
+    <!-- Sleep timer -->
+    <!-- Player Settings -->
+    <!-- Romanization Settings -->
+    <string name="lyrics_show_translations">Prikaži prevode</string>
+    <!-- Lyrics Offset Settings -->
+    <!-- Settings home items -->
+    <!-- Updater -->
+    <!-- Casting -->
+    <string name="cast">Predvajaj na TV-ju in zvočnikih</string>
+    <!-- Lyrics Animation Styles -->
+    <!-- Widget strings -->
+    <!-- Listen Together -->
+    <!-- AI Lyrics Translation -->
+    <!-- Crash Handler -->
+    <!-- Music Recognition -->
+    <!-- Discord Integration Redesign -->
+    <!-- Restore confirmation dialog -->
+    <!-- Upload songs -->
+    <!-- Temporary onboarding design lab -->
+    <string name="onboarding_welcome_description">Pred prvim poslušanjem nastavite zasebnost in sistemska dovoljenja.</string>
+    <string name="onboarding_welcome_privacy_description">Pred prvim poslušanjem nastavite možnosti zasebnosti.</string>
+    <string name="onboarding_migration_title">Vaša knjižnica iz različice v13 je tukaj</string>
+    <string name="onboarding_migration_description">Našli smo samostojno podatkovno zbirko Metrolist. Na mestu preselite sezname predvajanja, zgodovino poslušanja, všečke in podatke knjižnice. Če selitev ne uspe, lahko obnovite izvirno podatkovno zbirko.</string>
+    <string name="onboarding_migration_complete_title">Vaš račun je bil preseljen</string>
+    <string name="onboarding_migration_complete_description">Vaš račun, seznami predvajanja, zgodovina poslušanja, všečki in podatki knjižnice so pripravljeni v tej različici aplikacije Metrolist.</string>
+    <string name="onboarding_crash_reports_title">Pomagajte izboljšati Metrolist</string>
+    <string name="onboarding_crash_reports_description">Po želji delite diagnostične podatke prek storitve Sentry, da nam pomagate najti in odpraviti težave. To lahko kadar koli spremenite v Nastavitvah.</string>
+    <string name="onboarding_notifications_title">Dovoli obvestila</string>
+    <string name="onboarding_notifications_description">Omogočite obvestila za predvajanje in prenose.</string>
+    <string name="onboarding_begin_setup">Začni nastavitev</string>
+    <string name="onboarding_migrate_library">Preseli mojo knjižnico</string>
+    <string name="onboarding_sentry_opt_in">Pošiljanje poročil prek storitve Sentry je izbirno in se vklopi le, ko izberete Da.</string>
+    <string name="onboarding_sentry_diagnostics">Poročila nam pomagajo diagnosticirati sesutja, napake aplikacije in težave s predvajanjem.</string>
+    <string name="onboarding_sentry_private">Prijavni podatki, žetoni, piškotki in podpisani naslovi URL niso vključeni v poročila.</string>
+    <string name="onboarding_privacy_policy">Preberite naš pravilnik o zasebnosti</string>
+    <string name="onboarding_notification_downloads">Napredek prenosa</string>
+    <string name="onboarding_notification_playback">Zanesljivo predvajanje v ozadju</string>
+    <string name="onboarding_step_of">Korak %1$d od %2$d</string>
+    <string name="onboarding_finish_title">Vse je pripravljeno</string>
+    <string name="onboarding_finish_description">Nastavitev je končana. Začnite poslušati ali najprej prenesite svoj račun in podatke.</string>
+    <string name="onboarding_restore_backup">Obnovi iz varnostne kopije</string>
+    <string name="onboarding_settings_hint">Za prilagoditev aplikacije Metrolist odprite Nastavitve v meniju zgoraj desno.</string>
+    <string name="onboarding_no_saved_accounts">Najden ni bil noben povezan račun.</string>
+    <string name="onboarding_account_picture">Profilna slika uporabnika %1$s</string>
+    <!-- Discord Rich Presence (Gateway) -->
+    <!-- Last.fm Activity -->
+    <string name="filter_episodes">Epizode</string>
+    <!-- Shared desktop strings -->
+    <string name="app_language">Jezik aplikacije</string>
+    <!-- Shared settings UI -->
+    <!-- macOS Application Menu Bar strings -->
+    <string name="menu_controls">Kontrolniki</string>
+    <!-- Desktop: player / sleep timer -->
+    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: Listen Together settings -->
+    <!-- Desktop: storage settings -->
+    <!-- Desktop: application logs -->
+    <!-- Desktop: backup & restore -->
+    <!-- Desktop: history -->
+    <!-- Desktop: library -->
+    <!-- Desktop: Listen Together -->
+    <!-- Desktop: onboarding -->
+    <string name="onboarding_backup_picker_title">Obnovi varnostno kopijo Metrolist</string>
+    <string name="onboarding_backup_picker_error">Izbirnika varnostne kopije ni bilo mogoče odpreti: %1$s</string>
+    <string name="onboarding_backup_restore_failed">Obnovitev ni uspela: %1$s</string>
+    <!-- Desktop: misc -->
+    <!-- Desktop: ui/components internationalization -->
+    <!-- Product name used for the compact desktop navigation destination. -->
     <string name="downloading">Prenašanje</string>
+    <!-- Desktop: keyboard shortcuts sheet -->
+    <!-- Desktop player & lyrics menu -->
     <string name="remove_from_playlist">Odstrani iz seznama predvajanja</string>
-    <string name="radio">Radio</string>
+    <string name="unsubscribe">Prekliči naročnino</string>
+    <!-- Desktop media details dialog -->
+    <!-- Desktop queue / context menu descriptions -->
+    <!-- Desktop: misc additions for i18n -->
+    <!-- Desktop: Listen Together settings -->
+    <!-- Desktop: integrations overlay -->
+    <!-- Desktop: history screen -->
+    <!-- Desktop: artist screen -->
+    <string name="top_tracks">Najbolj priljubljene skladbe</string>
+    <!-- Desktop: library screen -->
+    <!-- Desktop: local playlist screens -->
+    <!-- Desktop: podcast screen -->
+    <!-- Desktop: overlay scaffold -->
+    <!-- Desktop: tray menu / system (limited: requires @Composable) -->
+    <!-- Desktop: Discord login -->
+    <!-- Desktop: YouTube login -->
+    <!-- Desktop: Listen Together -->
+    <!-- Desktop: Storage settings -->
+    <!-- Shared UI components -->
+    <!-- Playback errors -->
+    <!-- Desktop state / cache / update / sidebar / logs -->
+    <!-- Playlist Imports -->
+    <string name="import_notification_progress_channel_name">Napredek uvoza seznama predvajanja</string>
+    <string name="startup_error_title">Napaka pri zagonu aplikacije Metrolist</string>
+    <!-- Player control button labels -->
+    <!-- Video stats for nerds labels -->
+    <!-- Album / item type fallbacks -->
     <string name="bitrate_value">%1$d kbit/s</string>
-    <string name="sample_rate_value">%1$d Hz</string>
     <string name="import_error_unsupported_playlist_entries">Ta seznam predvajanja vsebuje lokalne datoteke ali neposredne povezave, do katerih Android ne more dostopati. Uvozite seznam s povezavami YouTube ali izberite lokalne datoteke v računalniku.</string>
     <string name="import_error_local_files_require_local_playlist">Lokalne zvočne datoteke je mogoče uvoziti samo v lokalni seznam predvajanja.</string>
     <string name="import_error_file_read_failed">Datoteke seznama predvajanja ni bilo mogoče prebrati. Izberite jo znova in dovolite dostop do datoteke.</string>
-    <string name="startup_error_title">Napaka pri zagonu aplikacije Metrolist</string>
-    <string name="lyrics_show_translations">Prikaži prevode</string>
-    <string name="artist_latest_release">Najnovejša izdaja</string>
-    <string name="top_tracks">Najbolj priljubljene skladbe</string>
-    <string name="subscribers">Naročniki</string>
-    <plurals name="song_count">
-        <item quantity="one">%1$d pesem</item>
-        <item quantity="other">%1$d pesmi</item>
-        <item quantity="two">%1$d pesmi</item>
-        <item quantity="few">%1$d pesmi</item>
-    </plurals>
-    <string name="animated_cover_resolution_desc">Posnetki z enojno ločljivostjo uporabljajo prvotno ločljivost</string>
-    <string name="apple_music_artist_images_title">Slike izvajalcev Apple Music</string>
-    <string name="apple_music_artist_images_description">Uporabite slike profila Apple Music visoke ločljivosti na straneh izvajalcev</string>
-    <string name="apple_music_artist_videos_title">Videoposnetki profila izvajalcev Apple Music</string>
-    <string name="apple_music_artist_videos_description">Predvajajte animirane videoposnetke profila Apple Music na straneh izvajalcev, ko so na voljo</string>
-    <string name="apple_music_artist_video_quality_title">Kakovost videa profila izvajalca</string>
-    <string name="apple_music_artist_video_quality_description">Izberite največjo ločljivost za animirane videoposnetke profila izvajalca</string>
-    <string name="youtube_canvas_quality">YouTube kakovost platna</string>
-    <string name="youtube_canvas_quality_desc">Ločljivost glasbenih videoposnetkov YouTube, prikazanih kot ozadja platna</string>
-    <string name="youtube_video_canvas">Video platno YouTube</string>
-    <string name="play_music_videos">Predvajaj glasbene videe</string>
-    <string name="video">Video</string>
     <string name="canvas_content_order">Vrstni red vsebine platna</string>
     <string name="canvas_content_order_desc">Izberite, kateri vir animiranih slik bo najprej preverjen</string>
     <string name="canvas_source_youtube_music_video">YouTube glasbeni video</string>
-    <string name="openrouter_auth_instruction">Prilepite avtorizacijsko kodo, ki jo OpenRouter prikaže v brskalniku.</string>
-    <string name="openrouter_auth_code">Avtorizacijska koda</string>
     <string name="tempo_and_pitch">Tempo in višina tona</string>
     <string name="playback_pitch">Višina tona (poltoni)</string>
     <string name="connected_devices">Povezane naprave</string>
@@ -342,14 +497,8 @@
     <string name="show_player_video_button">Prikaži izbirnik zvoka in videa</string>
     <string name="onboarding_language_lyrics_description">Izberi jezik aplikacije in način prikaza besedil pesmi.</string>
     <string name="onboarding_playback_description">Izberi, ali želiš predvajati glasbo na televizorjih in zvočnikih.</string>
-    <string name="ai_translation_enable">Prevedi besedila pesmi</string>
-    <string name="ai_translation_enable_description">Prikaži besedilo pesmi v svojem jeziku pod izvirnimi besedami</string>
-    <string name="lyrics_romanization_enable">Besedila pesmi v latinici</string>
-    <string name="lyrics_romanization_enable_description">Prikaži z latinskimi črkami, kako se izgovarjajo besedila v jezikih, kot so japonščina, korejščina ali ruščina</string>
-    <string name="cast">Predvajaj na TV-ju in zvočnikih</string>
     <string name="play_music_videos_description">Prikaži video pri pesmih, ki ga imajo (porabi več podatkov)</string>
     <string name="cast_description">Predvajaj glasbo na televizorju, Chromecastu ali zvočnikih Sonos v istem omrežju Wi-Fi</string>
-    <string name="app_language">Jezik aplikacije</string>
     <!-- Statistics chart units and legend. -->
     <string name="statistics_chart_listens">Poslušanja</string>
     <string name="statistics_chart_less">Manj</string>
@@ -357,30 +506,15 @@
     <string name="statistics_chart_hour">Ura</string>
     <string name="collection_sort_most_played">Največkrat predvajano</string>
     <string name="artist_play_all">Predvajaj vse</string>
-    <string name="subscribed_to_artist">Naročili ste se na %1$s</string>
-    <string name="subscribe">Naroči se</string>
-    <string name="unsubscribe">Prekliči naročnino</string>
-    <string name="menu_controls">Kontrolniki</string>
-    <string name="add_to_favorites">Dodaj med priljubljene</string>
-    <string name="remove_from_favorites">Odstrani iz priljubljenih</string>
-    <string name="error_occurred">Prišlo je do napake</string>
+    <!-- Music Recognition screen -->
+    <!-- About screen -->
     <string name="mini_player_subscribe_artist">Naroči se na izvajalca</string>
     <string name="mini_player_unsubscribe_artist">Prekliči naročnino na izvajalca</string>
+    <string name="subscribed_to_artist">Naročili ste se na %1$s</string>
     <string name="animated_artwork_cache">Predpomnilnik animiranih slik</string>
     <string name="max_animated_artwork_cache_size">Največja velikost predpomnilnika animiranih slik</string>
     <string name="clear_animated_artwork_cache">Počisti predpomnilnik animiranih slik</string>
     <string name="clear_animated_artwork_cache_dialog">Izbrisati vse animirane naslovnice in videoposnetke Canvas iz predpomnilnika? Ob povezavi z internetom jih bo treba znova naložiti.</string>
-    <string name="now_playing">Igra zdaj</string>
-    <string name="file_size_unit_byte">B</string>
-    <string name="file_size_unit_kilobyte">kB</string>
-    <string name="file_size_unit_megabyte">MB</string>
-    <string name="file_size_unit_gigabyte">GB</string>
-    <string name="file_size_unit_terabyte">TB</string>
-    <string name="partial_song_count">≥ %1$s</string>
-    <string name="http_status_code">HTTP %1$d</string>
-    <string name="lyrics_offset_decrease">−%1$d ms</string>
-    <string name="lyrics_offset_increase">+%1$d ms</string>
-    <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">Obdelanih %1$d od %2$d skladb</string>
     <string name="upload_sign_in_required">Pred nalaganjem skladb se prijavite v YouTube Music.</string>
     <string name="upload_unsupported_type">Nepodprta vrsta datoteke. Uporabite mp3, m4a, wma, flac ali ogg.</string>
@@ -392,11 +526,9 @@
     <string name="delete_upload_question">Želite izbrisati to naloženo datoteko iz YouTube Music?</string>
     <string name="like_all">Všečkaj vse</string>
     <string name="dislike_all">Odstrani vse všečke</string>
+    <string name="new_badge">Novo</string>
     <string name="import_error_playlist_tracks_unavailable">Skladb seznama predvajanja iz %1$s ni bilo mogoče naložiti. Izvozite seznam predvajanja in prilepite seznam skladb.</string>
     <string name="import_error_album_tracks_unavailable">Skladb albuma iz %1$s ni bilo mogoče naložiti. Izvozite album in prilepite seznam skladb.</string>
-    <string name="verified_artists">Preverjeni izvajalci</string>
-    <string name="onboarding_welcome_privacy_description">Pred prvim poslušanjem nastavite možnosti zasebnosti.</string>
-    <string name="import_notification_progress_channel_name">Napredek uvoza seznama predvajanja</string>
     <string name="cast_discovery_failed">Iskanje naprav Cast ni uspelo. Zaprite in znova odprite izbirnik naprav ter poskusite znova.</string>
     <string name="listen_together_pending_approvals">Čakajoče odobritve</string>
     <string name="onboarding_library_migrated_title">Vaša knjižnica je bila preseljena.</string>
@@ -440,8 +572,6 @@
     <string name="video_stats_fps_value">%1$s / %2$s nazivno</string>
     <string name="video_stats_dropped_frames_value">Izpuščenih %1$d / %2$d (%3$s%)</string>
     <string name="video_stats_av_sync_value">%1$s ms (PTS: %2$s | Zvok: %3$s)</string>
-    <string name="video_stats_latency_value">%1$s ms</string>
-    <string name="video_stats_media_stream_value">%1$s / %2$s MB (%3$s%)</string>
     <string name="video_stats_position_volume_value">%1$s | Glasnost: %2$s</string>
     <string name="download_folder_unavailable">Te mape ni bilo mogoče uporabiti. Izberite zapisljivo mapo, do katere sistem ali peskovnik dovoljuje dostop aplikaciji Metrolist.</string>
     <string name="window_maximize">Povečaj</string>
@@ -499,59 +629,13 @@
     <string name="backup_too_large">Varnostna kopija presega dovoljeno velikost ali število vnosov.</string>
     <string name="backup_invalid_data">Varnostne kopije ni bilo mogoče prebrati ali preveriti. Morda je poškodovana ali vsebuje nepodprte podatke.</string>
     <string name="search_history_removal_failed">Zgodovine iskanja računa ni bilo mogoče počistiti. Poskusite znova, ko boste povezani.</string>
-    <string name="top_period_all_time">Ves čas</string>
-    <string name="top_period_past_24_hours">Zadnjih 24 ur</string>
-    <string name="top_period_past_week">Zadnji teden</string>
-    <string name="top_period_past_month">Zadnji mesec</string>
-    <string name="top_period_past_year">Zadnje leto</string>
-    <string name="onboarding_welcome_description">Pred prvim poslušanjem nastavite zasebnost in sistemska dovoljenja.</string>
-    <string name="onboarding_migration_title">Vaša knjižnica iz različice v13 je tukaj</string>
-    <string name="onboarding_migration_description">Našli smo samostojno podatkovno zbirko Metrolist. Na mestu preselite sezname predvajanja, zgodovino poslušanja, všečke in podatke knjižnice. Če selitev ne uspe, lahko obnovite izvirno podatkovno zbirko.</string>
-    <string name="onboarding_migration_complete_title">Vaš račun je bil preseljen</string>
-    <string name="onboarding_migration_complete_description">Vaš račun, seznami predvajanja, zgodovina poslušanja, všečki in podatki knjižnice so pripravljeni v tej različici aplikacije Metrolist.</string>
-    <string name="onboarding_crash_reports_title">Pomagajte izboljšati Metrolist</string>
-    <string name="onboarding_crash_reports_description">Po želji delite diagnostične podatke prek storitve Sentry, da nam pomagate najti in odpraviti težave. To lahko kadar koli spremenite v Nastavitvah.</string>
-    <string name="onboarding_notifications_title">Dovoli obvestila</string>
-    <string name="onboarding_notifications_description">Omogočite obvestila za predvajanje in prenose.</string>
-    <string name="onboarding_begin_setup">Začni nastavitev</string>
-    <string name="onboarding_migrate_library">Preseli mojo knjižnico</string>
-    <string name="onboarding_sentry_opt_in">Pošiljanje poročil prek storitve Sentry je izbirno in se vklopi le, ko izberete Da.</string>
-    <string name="onboarding_sentry_diagnostics">Poročila nam pomagajo diagnosticirati sesutja, napake aplikacije in težave s predvajanjem.</string>
-    <string name="onboarding_sentry_private">Prijavni podatki, žetoni, piškotki in podpisani naslovi URL niso vključeni v poročila.</string>
-    <string name="onboarding_privacy_policy">Preberite naš pravilnik o zasebnosti</string>
-    <string name="onboarding_notification_downloads">Napredek prenosa</string>
-    <string name="onboarding_notification_playback">Zanesljivo predvajanje v ozadju</string>
-    <string name="onboarding_step_of">Korak %1$d od %2$d</string>
-    <string name="onboarding_finish_title">Vse je pripravljeno</string>
-    <string name="onboarding_finish_description">Nastavitev je končana. Začnite poslušati ali najprej prenesite svoj račun in podatke.</string>
-    <string name="onboarding_restore_backup">Obnovi iz varnostne kopije</string>
-    <string name="onboarding_settings_hint">Za prilagoditev aplikacije Metrolist odprite Nastavitve v meniju zgoraj desno.</string>
-    <string name="onboarding_no_saved_accounts">Najden ni bil noben povezan račun.</string>
-    <string name="onboarding_account_picture">Profilna slika uporabnika %1$s</string>
-    <string name="onboarding_backup_picker_title">Obnovi varnostno kopijo Metrolist</string>
-    <string name="onboarding_backup_picker_error">Izbirnika varnostne kopije ni bilo mogoče odpreti: %1$s</string>
-    <string name="onboarding_backup_restore_failed">Obnovitev ni uspela: %1$s</string>
-    <string name="new_badge">Novo</string>
-    <string name="start_typing_to_search_music">Začni pisati za iskanje v YouTube Music</string>
-    <string name="filter_episodes">Epizode</string>
-    <string name="metroeq_q_value">Q: %1$s</string>
-    <string name="metroeq_frequency_value">%1$s Hz</string>
     <string name="sponsorblock_podcasts">SponsorBlock (podkasti)</string>
     <string name="sponsorblock_podcasts_description">Preskoči sponzorje, samopromocijo in pozive k sodelovanju samo v epizodah podkastov. (https://sponsor.ajay.app)</string>
     <string name="sponsorblock_skipped">Promocijski odsek preskočen</string>
     <string name="episode_played">Predvajano</string>
     <string name="lastfm_service_error">Prijava v Last.fm ni na voljo. Poskusite znova pozneje.</string>
-    <string name="settings_reset_to_default">Ponastavi na privzeto</string>
-    <string name="download_paused">Pavzirano</string>
-    <string name="downloads_empty">Nobenih prenosov v teku</string>
-    <string name="downloads_empty_hint">Pesmi, ki jih shranite za poslušanje brez povezave, se bodo med prenašanjem prikazale tukaj.</string>
-    <string name="remove_all_downloads">Odstrani vse prenose</string>
-    <string name="lyrics_song_artist">Avtor pesmi</string>
-    <string name="lyrics_capability_line_syllable">Vrstica in zlog</string>
-    <string name="lyrics_capability_line_syllable_unsynced">Vrstica, zlog in nesinhronizirano</string>
-    <string name="lyrics_capability_line_unsynced">Linijski in nesinhroniziran</string>
-    <string name="lyrics_capability_line">Linija</string>
-    <string name="lyrics_capability_unsynced">Nesinhroniziran</string>
-    <string name="lyrics_youtube_captions">YouTube napisi</string>
-    <string name="edit_playlist_cover">Uredi sliko seznama predvajanja</string>
+    <!-- Settings page contents and explanations for controls. -->
+    <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
+    <!-- Support diagnostics stay in English so reports are readable across locales. -->
+    <!-- Remote API (HTTP endpoints for scripts, with an optional MCP adapter for AI assistants) -->
 </resources>

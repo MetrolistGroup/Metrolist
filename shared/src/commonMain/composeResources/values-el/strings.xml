@@ -1,15 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Upstream InnerTune strings -->
+<!-- Do not add new features here -->
+<!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
+<!-- "InnerTune" is replaced with "Metrolist" -->
 <!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Bottom navigation -->
     <string name="home">Αρχική</string>
     <string name="offline_mode">Λειτουργία εκτός σύνδεσης</string>
     <string name="songs">Τραγούδια</string>
     <string name="artists">Καλλιτέχνες</string>
+    <string name="verified_artists">Επαληθευμένοι καλλιτέχνες</string>
     <string name="albums">Άλμπουμ</string>
     <string name="playlists">Λίστες</string>
+    <!-- Top bar -->
     <plurals name="n_selected">
         <item quantity="one">%1$d επιλεγμένο</item>
         <item quantity="other">%1$d επιλεγμένα</item>
     </plurals>
+    <!-- Home -->
     <string name="history">Ιστορικό</string>
     <string name="mood_and_genres">Διάθεση και είδη</string>
     <string name="account">Λογαριασμός</string>
@@ -21,10 +29,12 @@
     <string name="podcasts_for_you">Podcast για εσάς</string>
     <string name="recap">Ανακεφαλαίωση</string>
     <string name="home_unavailable">Η αρχική σελίδα δεν είναι διαθέσιμη</string>
+    <!-- History -->
     <string name="today">Σήμερα</string>
     <string name="yesterday">Εχθές</string>
     <string name="this_week">Αυτήν την εβδομάδα</string>
     <string name="last_week">Τελευταία εβδομάδα</string>
+    <!-- Search -->
     <string name="search">Αναζήτηση</string>
     <string name="filter_library">Βιβλιοθήκη</string>
     <string name="filter_downloaded">Κατεβασμένα</string>
@@ -32,12 +42,16 @@
     <string name="filter_videos">Βίντεο</string>
     <string name="filter_community_playlists">Λίστες αναπαραγωγής κοινότητας</string>
     <string name="filter_featured_playlists">Προτεινόμενες λίστες αναπαραγωγής</string>
+    <!-- Album screen -->
     <string name="other_versions">Άλλες εκδόσεις</string>
+    <!-- Playlist -->
     <string name="liked_songs">Αγαπημένα τραγούδια</string>
     <string name="downloaded_songs">Κατεβασμένα τραγούδια</string>
+    <!-- Button -->
     <string name="retry">Επανάληψη</string>
     <string name="shuffle">Ανακάτεμα</string>
     <string name="reset">Επαναφορά</string>
+    <!-- Menu -->
     <string name="details">Λεπτομέρειες</string>
     <string name="edit">Επεξεργασία</string>
     <string name="start_radio">Έναρξη ραδιοφώνου</string>
@@ -55,9 +69,11 @@
     <string name="delete">Διαγραφή</string>
     <string name="remove_from_queue">Αφαίρεση από την ουρά</string>
     <string name="search_online">Αναζήτηση στο διαδίκτυο</string>
+    <!-- Sort menu -->
     <string name="sort_by_create_date">Ημερομηνία προσθήκης</string>
     <string name="sort_by_name">Όνομα</string>
     <string name="sort_by_year">Έτος</string>
+    <!-- Dialog -->
     <string name="media_id">Id πολυμέσων</string>
     <string name="mime_type">Τύπος MIME</string>
     <string name="codecs">Κωδικοποιητές</string>
@@ -79,6 +95,7 @@
     <string name="error_playlist_name_empty">Το όνομα της λίστας αναπαραγωγής δεν μπορεί να είναι κενό.</string>
     <string name="duplicates">Διπλότυπα</string>
     <string name="add_anyway">Προσθήκη ούτως ή άλλως</string>
+    <!-- Noun -->
     <plurals name="n_artist">
         <item quantity="one">%1$d καλλιτέχνης</item>
         <item quantity="other">%1$d καλλιτέχνες</item>
@@ -99,14 +116,20 @@
         <item quantity="one">%1$d έτος</item>
         <item quantity="other">%1$d χρόνια</item>
     </plurals>
+    <!-- Snackbar -->
     <string name="undo">Αναίρεση</string>
+    <!-- Player -->
     <string name="lyrics_not_found">Δεν βρέθηκαν στίχοι</string>
     <string name="sleep_timer">Χρονοδιακόπτης ύπνου</string>
     <string name="error_unknown">Άγνωστο σφάλμα</string>
+    <!-- Player action -->
     <string name="action_like">Αγαπημένο</string>
     <string name="repeat_mode_off">Λειτουργία επανάληψης ανενεργό</string>
     <string name="repeat_mode_one">Επανάληψη τρέχοντος τραγουδιού</string>
     <string name="repeat_mode_all">Επανάληψη ουράς</string>
+    <!-- Queue Title -->
+    <!-- Notification name -->
+    <!-- Settings -->
     <string name="settings">Ρυθμίσεις</string>
     <string name="pure_black">Καθαρό μαύρο</string>
     <string name="squiggly">Στριφογυριστό</string>
@@ -117,6 +140,7 @@
     <string name="audio_quality_high">Υψηλή</string>
     <string name="audio_quality_low">Χαμηλή</string>
     <string name="queue">Ουρά</string>
+    <string name="now_playing">Παίζει τώρα</string>
     <string name="persistent_queue">Διατήρηση ουράς</string>
     <string name="persistent_queue_desc">Επαναφορά της τελευταίας ουράς κατά την εκκίνηση της εφαρμογής</string>
     <string name="auto_load_more">Αυτόματη φόρτωση περισσότερων τραγουδιών</string>
@@ -134,64 +158,9 @@
     <string name="clear_image_cache">Εκκαθάριση προσωρινής μνήμης εικόνας</string>
     <string name="max_song_cache_size">Μέγιστο μέγεθος κρυφής μνήμης τραγουδιού</string>
     <string name="clear_song_cache">Εκκαθάριση προσωρινής μνήμης τραγουδιών</string>
+    <string name="song_cache_location_custom">Προσαρμοσμένος φάκελος</string>
+    <string name="song_cache_location_custom_desc">Προσαρμοσμένος φάκελος που επιλέχθηκε μέσω του Storage Access Framework</string>
     <string name="size_used">%1$s χρησιμοποιείται</string>
-    <string name="pause_listen_history">Παύση ιστορικού ακρόασης</string>
-    <string name="search_history">Ιστορικό αναζήτησης</string>
-    <string name="pause_search_history">Παύση ιστορικού αναζήτησης</string>
-    <string name="clear_search_history">Εκκαθάριση ιστορικού αναζήτησης</string>
-    <string name="hide_explicit">Απόκρυψη ρητού περιεχομένου</string>
-    <string name="action_backup">Αντίγραφο ασφαλείας</string>
-    <string name="action_restore">Επαναφορά</string>
-    <string name="backup_create_success">Το αντίγραφο ασφαλείας δημιουργήθηκε</string>
-    <string name="backup_create_failed">Αδυναμία δημιουργίας αντιγράφων ασφαλείας</string>
-    <string name="restore_failed">Αποτυχία επαναφοράς αντιγράφου ασφαλείας</string>
-    <string name="dismiss">Απόρριψη</string>
-    <string name="preview">Προεπισκόπηση</string>
-    <string name="about">Σχετικά</string>
-    <string name="settings_content_title">Περιεχόμενο</string>
-    <string name="appearance_title">Εμφάνιση</string>
-    <string name="appearance_theme">Θέμα</string>
-    <string name="app_font_system">Προεπιλογή συστήματος</string>
-    <string name="appearance_player">Aναπαραγωγέας</string>
-    <string name="appearance_misc">Διάφορα</string>
-    <string name="appearance_default_open_tab">Προεπιλεγμένη ανοικτή καρτέλα</string>
-    <string name="player_settings_title">Αναπαραγωγέας και ήχος</string>
-    <string name="lyrics_text_position_left">Αριστερά</string>
-    <string name="lyrics_text_position_center">Κέντρο</string>
-    <string name="lyrics_text_position_right">Δεξιά</string>
-    <string name="privacy_settings_title">Απόρρητο</string>
-    <string name="sentry_reporting">Αναφορές σφαλμάτων και απόδοσης</string>
-    <string name="sentry_reporting_desc">Στέλνει στο Sentry σφάλματα, κολλήματα, δεδομένα απόδοσης και λεπτομέρειες αναπαραγωγής, όπως πληροφορίες κομματιού. Αφαιρεί τα διαπιστευτήρια.</string>
-    <string name="backup_restore_title">Αντίγραφα ασφαλείας και επαναφορά</string>
-    <string name="import_playlist">Εισαγωγή λίστας</string>
-    <string name="playlist_name">Όνομα λίστας</string>
-    <string name="equalizer">Ισοσταθμιστής</string>
-    <string name="lyrics_timing_unsynced">Μη συγχρονισμένοι στίχοι</string>
-    <string name="lyrics_timing_line_synced">Στίχοι συγχρονισμένοι ανά γραμμή</string>
-    <string name="lyrics_timing_word_synced">Στίχοι συγχρονισμένοι ανά λέξη</string>
-    <string name="artist">Καλλιτέχνης</string>
-    <string name="liked">Αγαπημένα</string>
-    <string name="widget_music_player">Αναπαραγωγέας μουσικής</string>
-    <string name="ai_deepl_formality_default">Προεπιλογή</string>
-    <string name="downloading">Γίνεται λήψη</string>
-    <string name="remove_from_playlist">Αφαίρεση από λίστα</string>
-    <string name="radio">Ραδιόφωνο</string>
-    <string name="imported_playlist">Έγινε εισαγωγή της λίστας</string>
-    <string name="bitrate_value">%1$d kbit/s</string>
-    <string name="sample_rate_value">%1$d Hz</string>
-    <string name="import_error_unsupported_playlist_entries">Αυτή η λίστα αναπαραγωγής περιέχει τοπικά αρχεία ή άμεσους συνδέσμους στους οποίους δεν έχει πρόσβαση το Android. Εισαγάγετε μια λίστα με συνδέσμους YouTube ή επιλέξτε τα τοπικά αρχεία σε υπολογιστή.</string>
-    <string name="import_error_local_files_require_local_playlist">Τα τοπικά αρχεία ήχου μπορούν να εισαχθούν μόνο σε τοπική λίστα αναπαραγωγής.</string>
-    <string name="import_error_file_read_failed">Δεν ήταν δυνατή η ανάγνωση του αρχείου λίστας αναπαραγωγής. Επιλέξτε το ξανά και παραχωρήστε πρόσβαση στο αρχείο.</string>
-    <string name="startup_error_title">Σφάλμα εκκίνησης του Metrolist</string>
-    <string name="lyrics_show_translations">Εμφάνιση μεταφράσεων</string>
-    <string name="artist_latest_release">Τελευταία κυκλοφορία</string>
-    <string name="top_tracks">Κορυφαία κομμάτια</string>
-    <string name="subscribers">Συνδρομητές</string>
-    <plurals name="song_count">
-        <item quantity="one">%1$d τραγούδι</item>
-        <item quantity="other">%1$d τραγούδια</item>
-    </plurals>
-    <string name="enable_animated_covers_desc">Εμφάνιση κινούμενων εξωφύλλων από το Spotify και το Apple Music όταν είναι διαθέσιμα. Χρησιμοποιεί περισσότερο χώρο αποθήκευσης και δεδομένα κινητής.</string>
     <string name="animated_cover_resolution">Ποιότητα κινούμενου εξωφύλλου</string>
     <string name="animated_cover_resolution_desc">Τα κλιπ μιας ανάλυσης χρησιμοποιούν την αρχική τους ανάλυση</string>
     <string name="animated_cover_resolution_low">Χαμηλή (360p)</string>
@@ -208,13 +177,202 @@
     <string name="youtube_canvas_quality_desc">Ανάλυση των μουσικών βίντεο YouTube που εμφανίζονται ως φόντο καμβά</string>
     <string name="youtube_video_canvas">Καμβάς βίντεο YouTube</string>
     <string name="play_music_videos">Αναπαραγωγή μουσικών βίντεο</string>
-    <string name="video">Βίντεο</string>
     <string name="enable_animated_covers">Ενεργοποίηση κινούμενων εξώφυλλων</string>
+    <string name="enable_animated_covers_desc">Εμφάνιση κινούμενων εξωφύλλων από το Spotify και το Apple Music όταν είναι διαθέσιμα. Χρησιμοποιεί περισσότερο χώρο αποθήκευσης και δεδομένα κινητής.</string>
+    <string name="pause_listen_history">Παύση ιστορικού ακρόασης</string>
+    <string name="search_history">Ιστορικό αναζήτησης</string>
+    <string name="pause_search_history">Παύση ιστορικού αναζήτησης</string>
+    <string name="clear_search_history">Εκκαθάριση ιστορικού αναζήτησης</string>
+    <string name="hide_from_library_local">Απόκρυψη τοπικά</string>
+    <string name="hide_explicit">Απόκρυψη ρητού περιεχομένου</string>
+    <string name="action_backup">Αντίγραφο ασφαλείας</string>
+    <string name="action_restore">Επαναφορά</string>
+    <string name="backup_create_success">Το αντίγραφο ασφαλείας δημιουργήθηκε</string>
+    <string name="backup_create_failed">Αδυναμία δημιουργίας αντιγράφων ασφαλείας</string>
+    <string name="restore_failed">Αποτυχία επαναφοράς αντιγράφου ασφαλείας</string>
+    <string name="dismiss">Απόρριψη</string>
+    <string name="preview">Προεπισκόπηση</string>
+    <string name="about">Σχετικά</string>
+    <!-- Discord Settings -->
+    <!-- Integrations Screen -->
+    <!-- Settings Screen -->
+    <string name="settings_content_title">Περιεχόμενο</string>
+    <!-- Appearance Settings -->
+    <string name="appearance_title">Εμφάνιση</string>
+    <string name="appearance_theme">Θέμα</string>
+    <string name="app_font_system">Προεπιλογή συστήματος</string>
+    <string name="appearance_player">Aναπαραγωγέας</string>
+    <string name="appearance_misc">Διάφορα</string>
+    <string name="appearance_default_open_tab">Προεπιλεγμένη ανοικτή καρτέλα</string>
+    <!-- Player Settings -->
+    <string name="player_settings_title">Αναπαραγωγέας και ήχος</string>
+    <!-- Lyrics Settings -->
+    <string name="lyrics_text_position_left">Αριστερά</string>
+    <string name="lyrics_text_position_center">Κέντρο</string>
+    <string name="lyrics_text_position_right">Δεξιά</string>
+    <!-- Privacy Settings -->
+    <string name="privacy_settings_title">Απόρρητο</string>
+    <string name="sentry_reporting">Αναφορές σφαλμάτων και απόδοσης</string>
+    <string name="sentry_reporting_desc">Στέλνει στο Sentry σφάλματα, κολλήματα, δεδομένα απόδοσης και λεπτομέρειες αναπαραγωγής, όπως πληροφορίες κομματιού. Αφαιρεί τα διαπιστευτήρια.</string>
+    <!-- Settings: Android Auto -->
+    <!-- Settings: Backup & Restore -->
+    <string name="backup_restore_title">Αντίγραφα ασφαλείας και επαναφορά</string>
+    <string name="import_playlist">Εισαγωγή λίστας</string>
+    <string name="playlist_name">Όνομα λίστας</string>
+    <!-- Settings: Content Filters -->
+    <!-- Settings: Listen Together -->
+    <!-- Verb for the tab that starts a room. listen_together_host names the host role. -->
+    <!-- Settings: Player Style -->
+    <string name="equalizer">Ισοσταθμιστής</string>
+    <string name="lyrics_timing_unsynced">Μη συγχρονισμένοι στίχοι</string>
+    <string name="lyrics_timing_line_synced">Στίχοι συγχρονισμένοι ανά γραμμή</string>
+    <string name="lyrics_timing_word_synced">Στίχοι συγχρονισμένοι ανά λέξη</string>
+    <!-- Settings: Updates -->
+    <!-- Release date and platform-localized relative age; no translatable text. -->
+    <!-- Device Connect (LAN P2P, Spotify Connect-like) -->
+    <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
+    <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
+    <!-- Crash report -->
+    <!-- Side Menu -->
+    <!-- Android UI strings -->
+    <string name="add_to_favorites">Προσθήκη στα αγαπημένα</string>
+    <string name="openrouter_auth_instruction">Επικολλήστε τον κωδικό εξουσιοδότησης που εμφανίζει το OpenRouter στο πρόγραμμα περιήγησής σας.</string>
+    <string name="openrouter_auth_code">Κωδικός εξουσιοδότησης</string>
+    <string name="ai_translation_enable">Μετάφραση στίχων</string>
+    <string name="ai_translation_enable_description">Εμφανίζει τους στίχους στη γλώσσα σας κάτω από τις αρχικές λέξεις</string>
+    <string name="artist">Καλλιτέχνης</string>
+    <string name="artist_latest_release">Τελευταία κυκλοφορία</string>
+    <string name="error_occurred">Παρουσιάστηκε σφάλμα</string>
+    <string name="lyrics_romanization_enable">Στίχοι με λατινικά γράμματα</string>
+    <string name="lyrics_romanization_enable_description">Δείχνει με λατινικά γράμματα πώς προφέρονται στίχοι σε γλώσσες όπως τα ιαπωνικά, τα κορεατικά ή τα ρωσικά</string>
+    <string name="remove_from_favorites">Αφαίρεση από τα αγαπημένα</string>
+    <string name="start_typing_to_search_music">Αρχίστε να πληκτρολογείτε για αναζήτηση στο YouTube Music</string>
+    <string name="subscribers">Συνδρομητές</string>
+    <string name="video">Βίντεο</string>
+    <!-- Shared Compose UI -->
+    <string name="top_period_all_time">Όλο το διάστημα</string>
+    <string name="top_period_past_24_hours">Τελευταίες 24 ώρες</string>
+    <string name="top_period_past_week">Τελευταία εβδομάδα</string>
+    <string name="top_period_past_month">Τελευταίος μήνας</string>
+    <string name="top_period_past_year">Τελευταίο έτος</string>
+    <plurals name="song_count">
+        <item quantity="one">%1$d τραγούδι</item>
+        <item quantity="other">%1$d τραγούδια</item>
+    </plurals>
+    <string name="liked">Αγαπημένα</string>
+    <!-- Artist about section -->
+    <!-- Menu descriptions -->
+    <string name="subscribe">Εγγραφή</string>
+    <!-- Sleep timer -->
+    <!-- Player Settings -->
+    <!-- Romanization Settings -->
+    <string name="lyrics_show_translations">Εμφάνιση μεταφράσεων</string>
+    <!-- Lyrics Offset Settings -->
+    <!-- Settings home items -->
+    <!-- Updater -->
+    <!-- Casting -->
+    <string name="cast">Μουσική σε τηλεόραση και ηχεία</string>
+    <!-- Lyrics Animation Styles -->
+    <!-- Widget strings -->
+    <string name="widget_music_player">Αναπαραγωγέας μουσικής</string>
+    <!-- Listen Together -->
+    <!-- AI Lyrics Translation -->
+    <string name="ai_deepl_formality_default">Προεπιλογή</string>
+    <!-- Crash Handler -->
+    <!-- Music Recognition -->
+    <!-- Discord Integration Redesign -->
+    <!-- Restore confirmation dialog -->
+    <!-- Upload songs -->
+    <!-- Temporary onboarding design lab -->
+    <string name="onboarding_welcome_description">Ρυθμίστε το απόρρητο και τις άδειες συστήματος πριν ακούσετε για πρώτη φορά.</string>
+    <string name="onboarding_welcome_privacy_description">Ορίστε τις προτιμήσεις απορρήτου σας πριν από την πρώτη ακρόαση.</string>
+    <string name="onboarding_migration_title">Η βιβλιοθήκη σας από την v13 είναι εδώ</string>
+    <string name="onboarding_migration_description">Βρήκαμε μια ανεξάρτητη βάση δεδομένων του Metrolist. Μεταφέρετε επιτόπου τις λίστες αναπαραγωγής, το ιστορικό, τις επισημάνσεις «Μου αρέσει» και τα δεδομένα της βιβλιοθήκης. Μπορείτε να ανακτήσετε την αρχική βάση δεδομένων αν η μεταφορά αποτύχει.</string>
+    <string name="onboarding_migration_complete_title">Ο λογαριασμός σας μεταφέρθηκε</string>
+    <string name="onboarding_migration_complete_description">Ο λογαριασμός σας, οι λίστες αναπαραγωγής, το ιστορικό, οι επισημάνσεις «Μου αρέσει» και τα δεδομένα της βιβλιοθήκης σας είναι έτοιμα σε αυτή την έκδοση του Metrolist.</string>
+    <string name="onboarding_crash_reports_title">Βοηθήστε στη βελτίωση του Metrolist</string>
+    <string name="onboarding_crash_reports_description">Μοιραστείτε προαιρετικά διαγνωστικά δεδομένα μέσω του Sentry για να μας βοηθήσετε να εντοπίζουμε και να διορθώνουμε προβλήματα. Μπορείτε να το αλλάξετε οποιαδήποτε στιγμή στις Ρυθμίσεις.</string>
+    <string name="onboarding_notifications_title">Να επιτρέπονται οι ειδοποιήσεις</string>
+    <string name="onboarding_notifications_description">Ενεργοποιήστε ειδοποιήσεις για αναπαραγωγή και λήψεις.</string>
+    <string name="onboarding_begin_setup">Έναρξη ρύθμισης</string>
+    <string name="onboarding_migrate_library">Μεταφορά της βιβλιοθήκης μου</string>
+    <string name="onboarding_sentry_opt_in">Η αποστολή αναφορών μέσω Sentry είναι προαιρετική και ενεργοποιείται μόνο όταν επιλέξετε Ναι.</string>
+    <string name="onboarding_sentry_diagnostics">Οι αναφορές μάς βοηθούν να διαγνώσουμε καταρρεύσεις, σφάλματα της εφαρμογής και αποτυχίες αναπαραγωγής.</string>
+    <string name="onboarding_sentry_private">Τα διαπιστευτήρια, τα διακριτικά, τα cookie και οι υπογεγραμμένες διευθύνσεις URL εξαιρούνται από τις αναφορές.</string>
+    <string name="onboarding_privacy_policy">Διαβάστε την πολιτική απορρήτου μας</string>
+    <string name="onboarding_notification_downloads">Πρόοδος λήψης</string>
+    <string name="onboarding_notification_playback">Αξιόπιστη αναπαραγωγή στο παρασκήνιο</string>
+    <string name="onboarding_step_of">Βήμα %1$d από %2$d</string>
+    <string name="onboarding_finish_title">Όλα είναι έτοιμα</string>
+    <string name="onboarding_finish_description">Η ρύθμιση ολοκληρώθηκε. Ξεκινήστε να ακούτε ή μεταφέρετε πρώτα τον λογαριασμό και τα δεδομένα σας.</string>
+    <string name="onboarding_restore_backup">Επαναφορά από αντίγραφο ασφαλείας</string>
+    <string name="onboarding_settings_hint">Ανοίξτε τις Ρυθμίσεις από το μενού επάνω δεξιά για να προσαρμόσετε το Metrolist.</string>
+    <string name="onboarding_no_saved_accounts">Δεν βρέθηκαν συνδεδεμένοι λογαριασμοί.</string>
+    <string name="onboarding_account_picture">Εικόνα προφίλ του χρήστη %1$s</string>
+    <!-- Discord Rich Presence (Gateway) -->
+    <!-- Last.fm Activity -->
+    <string name="filter_episodes">Επεισόδια</string>
+    <!-- Shared desktop strings -->
+    <string name="app_language">Γλώσσα εφαρμογής</string>
+    <!-- Shared settings UI -->
+    <!-- macOS Application Menu Bar strings -->
+    <string name="menu_controls">Χειριστήρια</string>
+    <!-- Desktop: player / sleep timer -->
+    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: Listen Together settings -->
+    <!-- Desktop: storage settings -->
+    <!-- Desktop: application logs -->
+    <!-- Desktop: backup & restore -->
+    <!-- Desktop: history -->
+    <!-- Desktop: library -->
+    <!-- Desktop: Listen Together -->
+    <!-- Desktop: onboarding -->
+    <string name="onboarding_backup_picker_title">Επαναφορά αντιγράφου ασφαλείας του Metrolist</string>
+    <string name="onboarding_backup_picker_error">Δεν ήταν δυνατό το άνοιγμα της επιλογής αντιγράφου ασφαλείας: %1$s</string>
+    <string name="onboarding_backup_restore_failed">Η επαναφορά απέτυχε: %1$s</string>
+    <!-- Desktop: misc -->
+    <!-- Desktop: ui/components internationalization -->
+    <!-- Product name used for the compact desktop navigation destination. -->
+    <string name="downloading">Γίνεται λήψη</string>
+    <!-- Desktop: keyboard shortcuts sheet -->
+    <!-- Desktop player & lyrics menu -->
+    <string name="remove_from_playlist">Αφαίρεση από λίστα</string>
+    <string name="unsubscribe">Κατάργηση εγγραφής</string>
+    <!-- Desktop media details dialog -->
+    <!-- Desktop queue / context menu descriptions -->
+    <!-- Desktop: misc additions for i18n -->
+    <!-- Desktop: Listen Together settings -->
+    <!-- Desktop: integrations overlay -->
+    <!-- Desktop: history screen -->
+    <!-- Desktop: artist screen -->
+    <string name="top_tracks">Κορυφαία κομμάτια</string>
+    <string name="radio">Ραδιόφωνο</string>
+    <!-- Desktop: library screen -->
+    <!-- Desktop: local playlist screens -->
+    <!-- Desktop: podcast screen -->
+    <!-- Desktop: overlay scaffold -->
+    <!-- Desktop: tray menu / system (limited: requires @Composable) -->
+    <!-- Desktop: Discord login -->
+    <!-- Desktop: YouTube login -->
+    <!-- Desktop: Listen Together -->
+    <!-- Desktop: Storage settings -->
+    <!-- Shared UI components -->
+    <!-- Playback errors -->
+    <!-- Desktop state / cache / update / sidebar / logs -->
+    <string name="imported_playlist">Έγινε εισαγωγή της λίστας</string>
+    <!-- Playlist Imports -->
+    <string name="import_notification_progress_channel_name">Πρόοδος εισαγωγής λίστας αναπαραγωγής</string>
+    <string name="startup_error_title">Σφάλμα εκκίνησης του Metrolist</string>
+    <!-- Player control button labels -->
+    <!-- Video stats for nerds labels -->
+    <!-- Album / item type fallbacks -->
+    <string name="bitrate_value">%1$d kbit/s</string>
+    <string name="import_error_unsupported_playlist_entries">Αυτή η λίστα αναπαραγωγής περιέχει τοπικά αρχεία ή άμεσους συνδέσμους στους οποίους δεν έχει πρόσβαση το Android. Εισαγάγετε μια λίστα με συνδέσμους YouTube ή επιλέξτε τα τοπικά αρχεία σε υπολογιστή.</string>
+    <string name="import_error_local_files_require_local_playlist">Τα τοπικά αρχεία ήχου μπορούν να εισαχθούν μόνο σε τοπική λίστα αναπαραγωγής.</string>
+    <string name="import_error_file_read_failed">Δεν ήταν δυνατή η ανάγνωση του αρχείου λίστας αναπαραγωγής. Επιλέξτε το ξανά και παραχωρήστε πρόσβαση στο αρχείο.</string>
     <string name="canvas_content_order">Σειρά περιεχομένου καμβά</string>
     <string name="canvas_content_order_desc">Επιλέξτε ποια πηγή κινούμενων έργων τέχνης θα δοκιμαστεί πρώτα.</string>
     <string name="canvas_source_youtube_music_video">Μουσικό βίντεο YouTube</string>
-    <string name="openrouter_auth_instruction">Επικολλήστε τον κωδικό εξουσιοδότησης που εμφανίζει το OpenRouter στο πρόγραμμα περιήγησής σας.</string>
-    <string name="openrouter_auth_code">Κωδικός εξουσιοδότησης</string>
     <string name="tempo_and_pitch">Τέμπο και ύψος τόνου</string>
     <string name="playback_pitch">Ύψος τόνου (ημιτόνια)</string>
     <string name="connected_devices">Συνδεδεμένες συσκευές</string>
@@ -226,48 +384,26 @@
     <string name="show_player_video_button">Εμφάνιση επιλογέα ήχου και βίντεο</string>
     <string name="onboarding_language_lyrics_description">Επιλέξτε τη γλώσσα της εφαρμογής και πώς εμφανίζονται οι στίχοι.</string>
     <string name="onboarding_playback_description">Επιλέξτε αν θα παίζει μουσική σε τηλεοράσεις και ηχεία.</string>
-    <string name="ai_translation_enable">Μετάφραση στίχων</string>
-    <string name="ai_translation_enable_description">Εμφανίζει τους στίχους στη γλώσσα σας κάτω από τις αρχικές λέξεις</string>
-    <string name="lyrics_romanization_enable">Στίχοι με λατινικά γράμματα</string>
-    <string name="lyrics_romanization_enable_description">Δείχνει με λατινικά γράμματα πώς προφέρονται στίχοι σε γλώσσες όπως τα ιαπωνικά, τα κορεατικά ή τα ρωσικά</string>
-    <string name="cast">Μουσική σε τηλεόραση και ηχεία</string>
     <string name="play_music_videos_description">Εμφανίζει το βίντεο για τραγούδια που έχουν ένα (χρησιμοποιεί περισσότερα δεδομένα)</string>
     <string name="cast_description">Παίξτε μουσική στην τηλεόραση, στο Chromecast ή σε ηχεία Sonos στο ίδιο Wi-Fi</string>
-    <string name="app_language">Γλώσσα εφαρμογής</string>
     <!-- Statistics chart units and legend. -->
     <string name="statistics_chart_listens">Ακροάσεις</string>
     <string name="statistics_chart_less">Λιγότερες</string>
     <string name="statistics_chart_more">Περισσότερες</string>
     <string name="statistics_chart_hour">Ώρα</string>
-    <string name="hide_from_library_local">Απόκρυψη τοπικά</string>
     <string name="collection_sort_most_played">Περισσότερες αναπαραγωγές</string>
-    <string name="artist_play_all">Αναπαραγωγή όλων</string>
-    <string name="subscribed_to_artist">Εγγραφή στον καλλιτέχνη %1$s</string>
-    <string name="subscribe">Εγγραφή</string>
-    <string name="unsubscribe">Κατάργηση εγγραφής</string>
-    <string name="menu_controls">Χειριστήρια</string>
-    <string name="add_to_favorites">Προσθήκη στα αγαπημένα</string>
-    <string name="remove_from_favorites">Αφαίρεση από τα αγαπημένα</string>
-    <string name="error_occurred">Παρουσιάστηκε σφάλμα</string>
-    <string name="mini_player_subscribe_artist">Εγγραφή στον καλλιτέχνη</string>
-    <string name="mini_player_unsubscribe_artist">Κατάργηση εγγραφής στον καλλιτέχνη</string>
     <string name="small">Μικρό</string>
     <string name="big">Μεγάλο</string>
+    <string name="artist_play_all">Αναπαραγωγή όλων</string>
+    <!-- Music Recognition screen -->
+    <!-- About screen -->
+    <string name="mini_player_subscribe_artist">Εγγραφή στον καλλιτέχνη</string>
+    <string name="mini_player_unsubscribe_artist">Κατάργηση εγγραφής στον καλλιτέχνη</string>
+    <string name="subscribed_to_artist">Εγγραφή στον καλλιτέχνη %1$s</string>
     <string name="animated_artwork_cache">Κρυφή μνήμη κινούμενων εικόνων</string>
     <string name="max_animated_artwork_cache_size">Μέγιστο μέγεθος κρυφής μνήμης κινούμενων εικόνων</string>
     <string name="clear_animated_artwork_cache">Εκκαθάριση κρυφής μνήμης κινούμενων εικόνων</string>
     <string name="clear_animated_artwork_cache_dialog">Να διαγραφούν όλα τα αποθηκευμένα κινούμενα εξώφυλλα και βίντεο Canvas; Θα πρέπει να φορτωθούν ξανά όταν συνδεθείτε στο διαδίκτυο.</string>
-    <string name="now_playing">Παίζει τώρα</string>
-    <string name="file_size_unit_byte">B</string>
-    <string name="file_size_unit_kilobyte">kB</string>
-    <string name="file_size_unit_megabyte">MB</string>
-    <string name="file_size_unit_gigabyte">GB</string>
-    <string name="file_size_unit_terabyte">TB</string>
-    <string name="partial_song_count">≥ %1$s</string>
-    <string name="http_status_code">HTTP %1$d</string>
-    <string name="lyrics_offset_decrease">−%1$d ms</string>
-    <string name="lyrics_offset_increase">+%1$d ms</string>
-    <string name="milliseconds_unit">ms</string>
     <string name="playlist_add_progress">Έγινε επεξεργασία %1$d από %2$d τραγούδια</string>
     <string name="upload_sign_in_required">Συνδεθείτε στο YouTube Music πριν ανεβάσετε τραγούδια.</string>
     <string name="upload_unsupported_type">Μη υποστηριζόμενος τύπος αρχείου. Χρησιμοποιήστε mp3, m4a, wma, flac ή ogg.</string>
@@ -279,11 +415,9 @@
     <string name="delete_upload_question">Διαγραφή αυτής της μεταφόρτωσης από το YouTube Music;</string>
     <string name="like_all">Μου αρέσουν όλα</string>
     <string name="dislike_all">Δεν μου αρέσει κανένα</string>
+    <string name="new_badge">Νέο</string>
     <string name="import_error_playlist_tracks_unavailable">Δεν ήταν δυνατή η φόρτωση των κομματιών της λίστας αναπαραγωγής από το %1$s. Εξαγάγετε τη λίστα αναπαραγωγής και επικολλήστε τη λίστα κομματιών.</string>
     <string name="import_error_album_tracks_unavailable">Δεν ήταν δυνατή η φόρτωση των κομματιών του άλμπουμ από το %1$s. Εξαγάγετε το άλμπουμ και επικολλήστε τη λίστα κομματιών.</string>
-    <string name="verified_artists">Επαληθευμένοι καλλιτέχνες</string>
-    <string name="onboarding_welcome_privacy_description">Ορίστε τις προτιμήσεις απορρήτου σας πριν από την πρώτη ακρόαση.</string>
-    <string name="import_notification_progress_channel_name">Πρόοδος εισαγωγής λίστας αναπαραγωγής</string>
     <string name="cast_discovery_failed">Δεν ήταν δυνατή η αναζήτηση συσκευών Cast. Κλείστε και ανοίξτε ξανά την επιλογή συσκευής για να δοκιμάσετε πάλι.</string>
     <string name="listen_together_pending_approvals">Εκκρεμείς εγκρίσεις</string>
     <string name="onboarding_library_migrated_title">Η βιβλιοθήκη σας μεταφέρθηκε.</string>
@@ -322,13 +456,10 @@
     <string name="webkit_install_command">Εγκαταστήστε το με:\n%1$s</string>
     <string name="webkit_appimage_hint">Οι εκδόσεις AppImage χρησιμοποιούν επίσης τις βιβλιοθήκες WebKitGTK του συστήματος για τη σύνδεση.</string>
     <string name="search_history_keyboard_hint">Χρησιμοποιήστε ↑/↓ για επιλογή, Enter για αναζήτηση ή Delete για αφαίρεση.</string>
-    <string name="video_stats_codec_bitrate_value">%1$s (%2$d kbps)</string>
     <string name="video_stats_resolution_optimal_value">%1$s (Βέλτιστη: %2$s)</string>
     <string name="video_stats_fps_value">%1$s / %2$s ονομαστικά</string>
     <string name="video_stats_dropped_frames_value">%1$d / %2$d χαμένα καρέ (%3$s%)</string>
     <string name="video_stats_av_sync_value">%1$s ms (PTS: %2$s | Ήχος: %3$s)</string>
-    <string name="video_stats_latency_value">%1$s ms</string>
-    <string name="video_stats_media_stream_value">%1$s / %2$s MB (%3$s%)</string>
     <string name="video_stats_position_volume_value">%1$s | Ένταση: %2$s</string>
     <string name="download_folder_unavailable">Δεν ήταν δυνατή η χρήση αυτού του φακέλου. Επιλέξτε έναν εγγράψιμο φάκελο στον οποίο το σύστημα ή το απομονωμένο περιβάλλον επιτρέπει την πρόσβαση του Metrolist.</string>
     <string name="window_maximize">Μεγιστοποίηση</string>
@@ -384,51 +515,12 @@
     <string name="backup_too_large">Το αντίγραφο ασφαλείας υπερβαίνει το υποστηριζόμενο όριο μεγέθους ή πλήθους καταχωρίσεων.</string>
     <string name="backup_invalid_data">Δεν ήταν δυνατή η ανάγνωση ή η επικύρωση του αντιγράφου ασφαλείας. Ενδέχεται να είναι κατεστραμμένο ή να περιέχει μη υποστηριζόμενα δεδομένα.</string>
     <string name="search_history_removal_failed">Δεν ήταν δυνατή η εκκαθάριση του ιστορικού αναζήτησης του λογαριασμού. Δοκιμάστε ξανά όταν συνδεθείτε.</string>
-    <string name="top_period_all_time">Όλο το διάστημα</string>
-    <string name="top_period_past_24_hours">Τελευταίες 24 ώρες</string>
-    <string name="top_period_past_week">Τελευταία εβδομάδα</string>
-    <string name="top_period_past_month">Τελευταίος μήνας</string>
-    <string name="top_period_past_year">Τελευταίο έτος</string>
-    <string name="onboarding_welcome_description">Ρυθμίστε το απόρρητο και τις άδειες συστήματος πριν ακούσετε για πρώτη φορά.</string>
-    <string name="onboarding_migration_title">Η βιβλιοθήκη σας από την v13 είναι εδώ</string>
-    <string name="onboarding_migration_description">Βρήκαμε μια ανεξάρτητη βάση δεδομένων του Metrolist. Μεταφέρετε επιτόπου τις λίστες αναπαραγωγής, το ιστορικό, τις επισημάνσεις «Μου αρέσει» και τα δεδομένα της βιβλιοθήκης. Μπορείτε να ανακτήσετε την αρχική βάση δεδομένων αν η μεταφορά αποτύχει.</string>
-    <string name="onboarding_migration_complete_title">Ο λογαριασμός σας μεταφέρθηκε</string>
-    <string name="onboarding_migration_complete_description">Ο λογαριασμός σας, οι λίστες αναπαραγωγής, το ιστορικό, οι επισημάνσεις «Μου αρέσει» και τα δεδομένα της βιβλιοθήκης σας είναι έτοιμα σε αυτή την έκδοση του Metrolist.</string>
-    <string name="onboarding_crash_reports_title">Βοηθήστε στη βελτίωση του Metrolist</string>
-    <string name="onboarding_crash_reports_description">Μοιραστείτε προαιρετικά διαγνωστικά δεδομένα μέσω του Sentry για να μας βοηθήσετε να εντοπίζουμε και να διορθώνουμε προβλήματα. Μπορείτε να το αλλάξετε οποιαδήποτε στιγμή στις Ρυθμίσεις.</string>
-    <string name="onboarding_notifications_title">Να επιτρέπονται οι ειδοποιήσεις</string>
-    <string name="onboarding_notifications_description">Ενεργοποιήστε ειδοποιήσεις για αναπαραγωγή και λήψεις.</string>
-    <string name="onboarding_begin_setup">Έναρξη ρύθμισης</string>
-    <string name="onboarding_migrate_library">Μεταφορά της βιβλιοθήκης μου</string>
-    <string name="onboarding_sentry_opt_in">Η αποστολή αναφορών μέσω Sentry είναι προαιρετική και ενεργοποιείται μόνο όταν επιλέξετε Ναι.</string>
-    <string name="onboarding_sentry_diagnostics">Οι αναφορές μάς βοηθούν να διαγνώσουμε καταρρεύσεις, σφάλματα της εφαρμογής και αποτυχίες αναπαραγωγής.</string>
-    <string name="onboarding_sentry_private">Τα διαπιστευτήρια, τα διακριτικά, τα cookie και οι υπογεγραμμένες διευθύνσεις URL εξαιρούνται από τις αναφορές.</string>
-    <string name="onboarding_privacy_policy">Διαβάστε την πολιτική απορρήτου μας</string>
-    <string name="onboarding_notification_downloads">Πρόοδος λήψης</string>
-    <string name="onboarding_notification_playback">Αξιόπιστη αναπαραγωγή στο παρασκήνιο</string>
-    <string name="onboarding_step_of">Βήμα %1$d από %2$d</string>
-    <string name="onboarding_finish_title">Όλα είναι έτοιμα</string>
-    <string name="onboarding_finish_description">Η ρύθμιση ολοκληρώθηκε. Ξεκινήστε να ακούτε ή μεταφέρετε πρώτα τον λογαριασμό και τα δεδομένα σας.</string>
-    <string name="onboarding_restore_backup">Επαναφορά από αντίγραφο ασφαλείας</string>
-    <string name="onboarding_settings_hint">Ανοίξτε τις Ρυθμίσεις από το μενού επάνω δεξιά για να προσαρμόσετε το Metrolist.</string>
-    <string name="onboarding_no_saved_accounts">Δεν βρέθηκαν συνδεδεμένοι λογαριασμοί.</string>
-    <string name="onboarding_account_picture">Εικόνα προφίλ του χρήστη %1$s</string>
-    <string name="onboarding_backup_picker_title">Επαναφορά αντιγράφου ασφαλείας του Metrolist</string>
-    <string name="onboarding_backup_picker_error">Δεν ήταν δυνατό το άνοιγμα της επιλογής αντιγράφου ασφαλείας: %1$s</string>
-    <string name="onboarding_backup_restore_failed">Η επαναφορά απέτυχε: %1$s</string>
-    <string name="new_badge">Νέο</string>
-    <string name="start_typing_to_search_music">Αρχίστε να πληκτρολογείτε για αναζήτηση στο YouTube Music</string>
-    <string name="filter_episodes">Επεισόδια</string>
-    <string name="metroeq_q_value">Q: %1$s</string>
-    <string name="metroeq_frequency_value">%1$s Hz</string>
     <string name="sponsorblock_podcasts">SponsorBlock (podcast)</string>
     <string name="sponsorblock_podcasts_description">Παράλειψη χορηγών, αυτοπροβολής και προτροπών αλληλεπίδρασης μόνο σε επεισόδια podcast. (https://sponsor.ajay.app)</string>
     <string name="sponsorblock_skipped">Παραλείφθηκε προωθητικό τμήμα</string>
     <string name="episode_played">Έχει αναπαραχθεί</string>
     <string name="lastfm_service_error">Η σύνδεση στο Last.fm δεν είναι διαθέσιμη. Δοκιμάστε ξανά αργότερα.</string>
-    <string name="song_cache_location_custom">Προσαρμοσμένος φάκελος</string>
-    <string name="song_cache_location_custom_desc">Προσαρμοσμένος φάκελος που επιλέχθηκε μέσω του Storage Access Framework</string>
-
+    <!-- Settings page contents and explanations for controls. -->
     <string name="settings_appearance_overview">Θέμα, γραμματοσειρές και εμφάνιση αναπαραγωγέα</string>
     <string name="settings_android_auto_overview">Λίστες αυτοκινήτου και προορισμός γρήγορης προσθήκης</string>
     <string name="settings_about_overview">Συντελεστές, σύνδεσμοι κοινότητας και άδειες</string>
@@ -494,4 +586,7 @@
     <string name="settings_resume_prompt_summary">Ερώτηση πριν συνεχιστεί η αποθηκευμένη ουρά κατά την εκκίνηση της εφαρμογής</string>
     <string name="settings_player_layout_summary">Αλλαγή της διάταξης εξωφύλλων και χειριστηρίων αναπαραγωγής</string>
     <string name="settings_filter_q_summary">Το Q ελέγχει το εύρος ή τον συντονισμό του επιλεγμένου φίλτρου</string>
+    <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
+    <!-- Support diagnostics stay in English so reports are readable across locales. -->
+    <!-- Remote API (HTTP endpoints for scripts, with an optional MCP adapter for AI assistants) -->
 </resources>

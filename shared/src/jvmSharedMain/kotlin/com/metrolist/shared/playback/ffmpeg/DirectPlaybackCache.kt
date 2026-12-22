@@ -299,6 +299,15 @@ object DirectPlaybackCache {
         }
     }
 
+    /** Drops every capture of [videoId], after its bytes turned out not to be playable. */
+    fun discard(videoId: String) {
+        val dropped =
+            synchronized(this) {
+                captures.filterKeys { it.videoId == videoId }.also { captures.keys.removeAll(it.keys) }
+            }
+        dropped.values.forEach(Capture::discard)
+    }
+
     fun clear(directory: File? = null) {
         val snapshot =
             synchronized(this) {
@@ -479,10 +488,11 @@ object DirectPlaybackCache {
                         try {
                             if (output == null) {
                                 reconcileDirectory(directory)
-                                file =
-                                    file?.takeIf { it.isFile } ?: File.createTempFile("playback-", ".part", directory).also {
-                                        file = it
-                                    }
+                                if (file?.isFile != true) {
+                                    // Android can clear the cache directory, and the ranges already read went with the old file.
+                                    ranges.clear()
+                                    file = File.createTempFile("playback-", ".part", directory)
+                                }
                                 output = RandomAccessFile(file, "rw")
                             }
                             if (spaceRemaining < bytes.size) {

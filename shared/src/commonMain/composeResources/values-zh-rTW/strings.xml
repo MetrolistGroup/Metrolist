@@ -1,15 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Upstream InnerTune strings -->
+<!-- Do not add new features here -->
+<!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
+<!-- "InnerTune" is replaced with "Metrolist" -->
 <!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Bottom navigation -->
     <string name="home">首頁</string>
     <string name="offline_mode">離線模式</string>
     <string name="songs">歌曲</string>
     <string name="artists">藝人</string>
+    <string name="verified_artists">已驗證的藝人</string>
     <string name="albums">專輯</string>
     <string name="playlists">播放清單</string>
+    <!-- Top bar -->
     <plurals name="n_selected">
         <item quantity="other">已選取 %1$d 個項目</item>
     </plurals>
+    <!-- Home -->
     <string name="history">歷史記錄</string>
+    <string name="recently_played">最近播放</string>
     <string name="mood_and_genres">情境與類型</string>
     <string name="account">帳戶</string>
     <string name="quick_picks">歌曲快選</string>
@@ -20,11 +29,15 @@
     <string name="podcasts_for_you">為您挑選的播客</string>
     <string name="recap">回顧</string>
     <string name="home_unavailable">無法顯示首頁</string>
+    <!-- History -->
     <string name="today">今天</string>
     <string name="yesterday">昨天</string>
     <string name="this_week">這週</string>
     <string name="last_week">上週</string>
+    <string name="edit_history_entry">更改歷史紀錄</string>
+    <string name="remove_from_history">從媒體庫中移除</string>
     <string name="most_viewed_videos">觀看次數最多的音樂影片</string>
+    <!-- Search -->
     <string name="search">搜尋</string>
     <string name="search_library">在媒體庫內搜尋</string>
     <string name="filter_library">媒體庫</string>
@@ -33,12 +46,18 @@
     <string name="filter_videos">影片</string>
     <string name="filter_community_playlists">社群播放清單</string>
     <string name="filter_featured_playlists">精選播放清單</string>
+    <!-- Album screen -->
     <string name="other_versions">其他版本</string>
+    <!-- Playlist -->
     <string name="liked_songs">喜歡的歌曲</string>
     <string name="downloaded_songs">已下載的歌曲</string>
+    <!-- Button -->
     <string name="retry">重試</string>
     <string name="shuffle">隨機播放</string>
     <string name="reset">重設</string>
+    <string name="settings_reset_to_default">恢復預設值</string>
+    <string name="mix">合輯</string>
+    <!-- Menu -->
     <string name="details">詳細</string>
     <string name="edit">編輯</string>
     <string name="start_radio">開啟電台</string>
@@ -46,6 +65,7 @@
     <string name="pause">暫停</string>
     <string name="play_next">接著播放</string>
     <string name="add_to_queue">加入待播清單</string>
+    <string name="add_to_library">加入媒體庫</string>
     <string name="remove_from_library">從媒體庫中移除</string>
     <string name="action_download">下載</string>
     <string name="download_notification_title">正在下載歌曲</string>
@@ -57,12 +77,26 @@
     <plurals name="download_notification_progress">
         <item quantity="other">%2$d首中%1$d已下載，%3$d首失敗</item>
     </plurals>
+    <plurals name="downloads_failed_banner">
+        <item quantity="other">%1$d首下載失敗</item>
+    </plurals>
+    <plurals name="download_queue_pending">
+        <item quantity="other">%1$d首歌曲在下載佇列中</item>
+    </plurals>
+    <string name="download_paused">已暫停</string>
     <string name="download_pause_all">全部暫停</string>
     <string name="download_resume_all">全部繼續</string>
     <string name="download_cancel_all">全部取消</string>
+    <string name="download_cancel_all_confirmation">要取消所有在下載佇列中的歌曲嗎？
+已經下載的歌曲仍存在。</string>
+    <string name="downloads_empty">沒有正在下載的歌曲</string>
+    <string name="downloads_empty_hint">正在下載以供離線收聽的歌曲將在這裡顯示。</string>
     <string name="remove_download">移除下載</string>
+    <string name="remove_all_downloads">移除全部下載</string>
     <string name="add_to_playlist">加入播放清單</string>
+    <string name="artist_list_separator">，</string>
     <string name="view_artist">瀏覽藝人</string>
+    <string name="view_artists">瀏覽藝人</string>
     <string name="view_song_info">歌曲詳細</string>
     <string name="view_album">瀏覽專輯</string>
     <string name="refetch">更新資料</string>
@@ -70,9 +104,12 @@
     <string name="delete">移除</string>
     <string name="remove_from_queue">從播放佇列中移除</string>
     <string name="search_online">線上搜尋</string>
+    <string name="search_online_short">線上搜尋</string>
+    <!-- Sort menu -->
     <string name="sort_by_create_date">新增時間</string>
     <string name="sort_by_name">名稱</string>
     <string name="sort_by_year">年份</string>
+    <!-- Dialog -->
     <string name="media_id">媒體 ID</string>
     <string name="mime_type">MIME 類型</string>
     <string name="codecs">編碼</string>
@@ -84,18 +121,37 @@
     <string name="file_size">檔案大小</string>
     <string name="unknown">未知</string>
     <string name="copied">已複製至剪貼簿</string>
+    <string name="clipboard_copy_failed">無法複製至剪貼板</string>
     <string name="edit_lyrics">編輯歌詞</string>
+    <string name="lyrics_song_artist">藝人</string>
+    <string name="lyrics_capability_line_syllable">歌詞與音節</string>
+    <string name="lyrics_capability_line_syllable_unsynced">歌詞，音節與未同步</string>
+    <string name="lyrics_capability_line_unsynced">未同步歌詞</string>
+    <string name="lyrics_capability_line">歌詞</string>
+    <string name="lyrics_capability_unsynced">未同步</string>
+    <string name="lyrics_youtube_captions">YouTube字幕</string>
     <string name="search_lyrics">搜尋歌詞</string>
+    <string name="lyrics_search_online_query">%1$s %2$s 歌詞</string>
     <string name="select_songs">選擇歌曲</string>
     <string name="edit_song">編輯歌曲</string>
     <string name="song_title">歌名</string>
     <string name="song_artists">藝人</string>
     <string name="save">儲存</string>
     <string name="edit_playlist">編輯播放清單</string>
+    <string name="edit_playlist_cover">編輯播放清單封面</string>
+    <string name="playlist_cover_local">Metrolist 獨家</string>
+    <string name="playlist_cover_local_description">在此裝置上變更封面但不更改 YouTube Music</string>
+    <string name="playlist_cover_youtube">與 YouTube Music 同步</string>
+    <string name="edit_playlist_cover_note">若要變更播放清單封面，請先將帳戶連結電話號碼，並且在YouTube Music上完成驗證</string>
+    <string name="edit_playlist_cover_note_wait">封面圖片選完後，請稍等片刻，新封面就會顯示在播放清單中</string>
+    <string name="choose_from_library">從媒體庫內選取</string>
+    <string name="remove_custom_image">移除自訂封面圖片</string>
+    <string name="playlist_cover_update_failed">無法更新播放清單封面</string>
     <string name="create_playlist">新增播放清單</string>
     <string name="error_playlist_name_empty">播放清單名稱不能為空。</string>
     <string name="duplicates">重複項目</string>
     <string name="add_anyway">仍要新增</string>
+    <!-- Noun -->
     <plurals name="n_artist">
         <item quantity="other">%1$d 位藝人</item>
     </plurals>
@@ -111,18 +167,32 @@
     <plurals name="n_year">
         <item quantity="other">%1$d 年</item>
     </plurals>
+    <!-- Snackbar -->
     <string name="undo">復原</string>
+    <!-- Player -->
     <string name="lyrics_not_found">沒有歌詞</string>
     <string name="sleep_timer">睡眠定時器</string>
     <string name="sleep_timer_end_current_song">當前歌曲結束</string>
     <string name="sleep_timer_fade_out_enabled">最後一分鐘內聲音將逐漸淡出。</string>
     <string name="sleep_timer_remaining">剩下：%1$s</string>
     <string name="sleep_timer_cancel">取消定時</string>
+    <string name="sleep_timer_hour">小時</string>
+    <string name="sleep_timer_minute">分鐘</string>
+    <string name="sleep_timer_end_of_playlist">播放清單結尾</string>
+    <string name="sleep_timer_finish_song">播完這首歌</string>
+    <string name="sleep_timer_finish_song_description">播到最後一首歌結束</string>
+    <string name="sleep_timer_fade">聲音淡出</string>
+    <string name="sleep_timer_fade_description">在最後一分鐘減低音量</string>
+    <string name="sleep_timer_end_of_playlist_description">睡眠定時器：播放清單結尾</string>
+    <string name="stopping_at_end_of_playlist">到播放清單結尾時暫停</string>
     <string name="error_unknown">未知的錯誤</string>
+    <string name="external_activity_unavailable">沒有可用的應用程式能進行這個動作，或者存取被拒。</string>
+    <!-- Player action -->
     <string name="action_like">按讚</string>
     <string name="repeat_mode_off">重複播放已關閉</string>
     <string name="repeat_mode_one">重複播放這個歌曲</string>
     <string name="repeat_mode_all">重複播放佇列</string>
+    <!-- Queue Title -->
     <string name="up_next">下一首</string>
     <string name="queue_loading">載入佇列…</string>
     <string name="calculating">計算中…</string>
@@ -130,11 +200,14 @@
         <item quantity="other">%1$d 首 · %2$s</item>
     </plurals>
     <string name="suggested_tracks">推薦</string>
+    <!-- Notification name -->
     <string name="playback_notification_channel_name">播放</string>
+    <!-- Settings -->
     <string name="settings">設定</string>
     <string name="theme_mode">主題模式</string>
     <string name="pure_black">純黑</string>
     <string name="lyrics_provided_by">%1$s提供歌詞</string>
+    <string name="lyrics_curated_by">(由 %1$s 提供歌詞)</string>
     <string name="lyrics_written_by">作詞作曲：%1$s</string>
     <string name="lyrics_auto_scroll_btn">自動滑動</string>
     <string name="squiggly">波浪</string>
@@ -148,10 +221,14 @@
     <string name="audio_quality_high">高</string>
     <string name="audio_quality_low">低</string>
     <string name="queue">播放佇列</string>
+    <string name="now_playing">現在播放</string>
     <string name="persistent_queue">應用程式啟動時保留播放佇列</string>
     <string name="persistent_queue_desc">開啟時還原上次的播放佇列</string>
     <string name="auto_load_more">自動載入更多歌曲</string>
     <string name="auto_load_more_desc">電台與合輯即將播完時，自動增加近似歌曲</string>
+    <string name="classic_recommendations">經典推薦</string>
+    <string name="classic_recommendations_desc">從聆聽紀錄中建議歌曲快選並且像 Metrolist 13 一樣依照順序播放私人 YouTube 上的下一首</string>
+    <string name="classic_recommendations_desc_desktop">像 Metrolist 13 一樣依照順序接下來播放私人 YouTube 上的歌曲</string>
     <string name="skip_silence">跳過無聲片段</string>
     <string name="audio_normalization">音量標準化</string>
     <string name="auto_skip_next_on_error">發生錯誤時自動跳到下一首</string>
@@ -165,8 +242,8 @@
     <string name="music_video_resolution_desc" tools:ignore="MissingTranslation">調整這個影片的解析度</string>
     <string name="music_video_resolution_current" tools:ignore="MissingTranslation">正在播放</string>
     <string name="music_video_cache" tools:ignore="MissingTranslation">音樂影片快取</string>
-    <string xmlns:tools="http://schemas.android.com/tools" name="clear_music_video_cache" tools:ignore="MissingTranslation">清除音樂影片快取</string>
-    <string xmlns:tools="http://schemas.android.com/tools" name="clear_music_video_cache_desc" tools:ignore="MissingTranslation">移除快取的歌曲與影片配對記錄</string>
+    <string name="clear_music_video_cache" tools:ignore="MissingTranslation">清除音樂影片快取</string>
+    <string name="clear_music_video_cache_desc" tools:ignore="MissingTranslation">移除快取的歌曲與影片配對記錄</string>
     <string name="image_cache">圖片快取</string>
     <string name="song_cache">歌曲快取</string>
     <string name="unlimited">無限制</string>
@@ -191,18 +268,39 @@
     <string name="podcasts">播客</string>
     <string name="download_location">下載位置</string>
     <string name="animated_cover_resolution">動態封面品質</string>
+    <string name="animated_cover_resolution_desc">只有一種解析度的片段會使用其原始解析度</string>
     <string name="animated_cover_resolution_low">低等（360p）</string>
     <string name="animated_cover_resolution_medium">中等（720p）</string>
     <string name="animated_cover_resolution_high">高等（1080p）</string>
     <string name="animated_cover_resolution_original">原始</string>
+    <string name="apple_music_artist_images_title">Apple Music 藝人圖片</string>
+    <string name="apple_music_artist_images_description">在藝人頁面使用高解析度的 Apple Music 個人資料圖片</string>
+    <string name="apple_music_artist_videos_title">Apple Music 藝人個人資料影片</string>
+    <string name="apple_music_artist_videos_description">有可用內容時，在藝人頁面播放 Apple Music 動態個人資料影片</string>
+    <string name="apple_music_artist_video_quality_title">藝人個人資料影片畫質</string>
+    <string name="apple_music_artist_video_quality_description">選擇動態藝人個人資料影片的最高解析度</string>
+    <string name="youtube_canvas_quality">YouTube Canvas 畫質</string>
+    <string name="youtube_canvas_quality_desc">作為 Canvas 背景顯示的 YouTube 音樂影片解析度</string>
+    <string name="youtube_video_canvas">YouTube 影片畫布（Canvas）</string>
+    <string name="play_music_videos">播放音樂影片</string>
+    <string name="player_canvas_desc">可用時，在擴大播放器背後播放 Spotify 與 YouTube Canvas 影片。會使用更多儲存空間及行動數據。</string>
     <string name="enable_animated_covers">啟用動畫封面</string>
+    <string name="disable_animated_artwork_on_mobile_data">使用行動數據時，停用動態封面</string>
+    <string name="disable_animated_artwork_on_mobile_data_desc">使用行動數據時，不使用已快取動態，顯示靜態封面</string>
     <string name="enable_animated_covers_desc">可用時，顯示 Spotify 與 Apple Music 的動態專輯封面。會使用更多儲存空間及行動數據。</string>
     <string name="pause_listen_history">暫停聆聽記錄</string>
+    <string name="settings_history_playlists">聆聽記錄清單</string>
+    <string name="settings_history_playlists_desc">根據聆聽記錄中建立每週與每月的播放清單。播放清單會自動更新並且在媒體庫內顯示。</string>
+    <string name="history_playlist_weekly">每週熱門歌曲</string>
+    <string name="history_playlist_monthly">每月熱門歌曲</string>
     <string name="queue_youtube_history_when_offline">離線時暫存 YouTube 聆聽記錄</string>
     <string name="queue_youtube_history_when_offline_desc">啟用後，符合聆聽記錄同步條件的歌曲將在重新上線時重試。暫停聆聽記錄與記錄時長的設定仍然有效。</string>
     <string name="search_history">搜尋記錄</string>
+    <string name="hide_recent_searches">隱藏「來自最近搜尋」項目</string>
     <string name="pause_search_history">暫停搜尋記錄</string>
     <string name="clear_search_history">清除搜尋記錄</string>
+    <string name="clearing_search_history">清除搜尋記錄…</string>
+    <string name="clearing_search_history_progress">清除搜尋記錄… 已傳送 %1$d 到 YouTube Music 等待刪除</string>
     <string name="settings_clear_search_history_description">從本裝置和 YouTube 中移除儲存的搜尋查詢</string>
     <string name="settings_clear_search_history_confirm_message">即將移除所有已儲存的搜尋查詢。這個動作無法復原。</string>
     <string name="settings_show_secret">顯示機密</string>
@@ -213,15 +311,30 @@
     <string name="hidden_playlists_desc">恢復您在媒體庫中隱藏的項目</string>
     <string name="hidden_playlists_empty">媒體庫中沒有隱藏的項目</string>
     <string name="hidden_playlists_empty_desc">從媒體庫隱藏的項目會在這裡顯示</string>
+    <string name="hide_from_home">從首頁隱藏</string>
+    <string name="hidden_from_home">%1$s 以從首頁隱藏</string>
+    <string name="hidden_home_items">從首頁隱藏</string>
+    <string name="hidden_home_items_desc">顯示先前從首頁隱藏的藝人與播客。已儲存至「快速存取」的兒童不宜歌曲仍會顯示。</string>
+    <string name="hidden_home_items_empty">沒有從首頁隱藏的歌曲</string>
+    <string name="show_on_home">在首頁上顯示</string>
+    <string name="show_again">再次顯示</string>
+    <string name="restore_hidden_item_title">再次顯示？</string>
+    <string name="restore_hidden_item_message">再次顯示「%1$s」？</string>
+    <string name="unblock_artist_title">確定要解除封鎖這位藝人嗎？</string>
+    <string name="unblock_artist_message">允許「%1$s」再次在佇列，推薦的歌曲與統計中出現嗎？</string>
     <string name="hide_from_library">從媒體庫中隱藏</string>
     <string name="hide_from_library_local">在這個裝置上隱藏</string>
     <string name="hide_explicit">隱藏兒童不宜內容</string>
+    <string name="hide_explicit_desc">瀏覽，查詢與播放時隱藏兒童不宜歌曲</string>
+    <string name="explicit_only">只顯示兒童不宜歌曲</string>
+    <string name="explicit_only_desc">隱藏沒有兒童不宜標記的歌曲</string>
     <string name="action_backup">備份</string>
     <string name="action_restore">還原</string>
     <string name="backup_create_success">已建立備份</string>
     <string name="backup_create_failed">無法建立備份</string>
     <string name="restore_failed">無法還原備份</string>
     <string name="dismiss">關閉</string>
+    <string name="bottom_sheet_pane_title">底下張</string>
     <string name="preview">預覽</string>
     <string name="about">關於</string>
     <string name="credits_android_lead">Android 開發主管</string>
@@ -229,6 +342,7 @@
     <string name="credits_creator">Metrolist 創作者</string>
     <string name="credits_android_developer">Android 開發人員</string>
     <string name="credits_desktop_developer">桌面開發人員</string>
+    <string name="credits_multiplatform_developer">跨平台開發人員</string>
     <string name="credits_macos_developer">macOS 開發人員</string>
     <string name="credits_windows_developer">Windows 開發人員</string>
     <string name="credits_lyrics_ui_services">歌詞介面與服務</string>
@@ -237,9 +351,16 @@
     <string name="open_website">開啟網站</string>
     <string name="open_github_profile">開啟GitHub個人資料</string>
     <string name="sponsor_developer">贊助開發者</string>
+    <string name="support_prompt_title">喜歡這個 App 嗎？</string>
+    <string name="support_prompt_message">贊助開發人員來支緩 Metrolist 的開發。</string>
+    <string name="support_prompt_never_show">永遠不再顯示</string>
     <string name="credits_license_name">授權</string>
     <string name="credits_license_desc">Metrolist 依據 GPL-3.0 授權</string>
+    <string name="credits_collaborators_section">合作者</string>
+    <string name="credits_leads_section">領頭開發人員</string>
+    <string name="credits_creator_section">創作者</string>
     <string name="devmode_already_active" translatable="true">開發模式已啟用</string>
+    <!-- Discord Settings -->
     <string name="discord_enable_rich_presence">啟用 Discord Rich Presence</string>
     <string name="discord_listen_to_metrolist">用 Metrolist 收聽</string>
     <string name="discord_login_description">連結您的 Discord 帳戶</string>
@@ -250,9 +371,11 @@
     <string name="discord_status_authorizing">授權中…</string>
     <string name="discord_status_not_initialized">未啟動</string>
     <string name="discord_status_authorized">已授權</string>
+    <string name="discord_activity_sharing_hint">若別人看不見你的音樂，請在 Discord 帳戶設定中檢查 「分享我的活動」的項目。</string>
     <string name="discord_error_denied">Discord拒絕授權。</string>
     <string name="discord_error_connection_failed">無法連結Discord。Metrolist即將自動重試。</string>
     <string name="discord_error_no_browser">沒有可用應用程式來開啟 Discord 授權。</string>
+    <string name="discord_browsing">Navigazione</string>
     <string name="discord_error_token_exchange_failed">Token 交換失敗。請再試一次。</string>
     <string name="discord_error_token_refresh_failed">Token 更新失敗。請重新登入。</string>
     <string name="discord_error_invalid_scope">無效的範圍。請重新登入。</string>
@@ -266,9 +389,19 @@
     <string name="discord_refresh_rpc_description">往 Discord 重新發送您目前的聆聽狀態</string>
     <string name="discord_refresh_rate_limited">請稍等後再更新</string>
     <string name="discord_refresh_error">狀態更新失敗</string>
+    <!-- Integrations Screen -->
+    <string name="advanced">進階</string>
+    <string name="integration_on">啟用</string>
+    <string name="integration_off">停用</string>
+    <string name="integration_on_account">啟用 · %1$s</string>
+    <string name="integration_on_signed_out">啟用 · 未登入</string>
+    <string name="discord_integration_description">在 Discord 個人資料上顯示您播放的音樂</string>
     <string name="integrations">整合</string>
+    <!-- Settings Screen -->
+    <string name="settings_interface">介面</string>
     <string name="settings_playback">播放</string>
     <string name="settings_player_audio_description">音訊、過渡、佇列</string>
+    <string name="settings_sound">音響</string>
     <string name="track_transition_fade_desc">兩曲之間流暢淡入淡出</string>
     <string name="settings_content_title">內容</string>
     <string name="settings_content_description">語言、動態、探索</string>
@@ -278,8 +411,42 @@
     <string name="settings_storage_data">儲存空間與數據</string>
     <string name="settings_backup_restore_description">備份媒體庫或從其他應用程式匯入</string>
     <string name="settings_application_about">應用程式與關於</string>
+    <string name="settings_open_supported_links_title">開啟支緩的連結</string>
+    <string name="settings_updates_title">更新</string>
+    <string name="settings_updates_available_description">新的 Metrolist 更新可供下載</string>
+    <string name="settings_about_title">關於 Metrolist</string>
+    <string name="devtools_render_backend">渲染後端</string>
+    <string name="devtools_render_backend_description">重啟應用程式以套用變更。</string>
+    <string name="devtools_render_backend_auto">自動</string>
+    <string name="devtools_render_backend_direct3d">Direct3D</string>
+    <string name="devtools_render_backend_opengl">OpenGL</string>
+    <string name="devtools_render_backend_software">軟體</string>
+    <string name="devtools_render_backend_metal">Metal</string>
+    <string name="settings_search_placeholder">搜尋設定</string>
+    <string name="settings_search_no_results">找不到該設定</string>
+    <string name="settings_search_no_results_desc">找不到相對%1$s的項目</string>
+    <string name="search_no_results">搜尋無結果</string>
+    <string name="back">返回</string>
+    <!-- Appearance Settings -->
     <string name="appearance_title">外觀</string>
     <string name="appearance_theme">主題</string>
+    <string name="appearance_style">樣式</string>
+    <string name="appearance_app_icon">應用程式圖示</string>
+    <string name="material_you_description">使用自動產生的色彩配置</string>
+    <string name="song_artwork_colors">歌曲封面中顏色</string>
+    <string name="song_artwork_colors_description">以目前的歌曲封面覆寫應用程式色彩配置</string>
+    <string name="theme_palette_content">內容</string>
+    <string name="theme_palette_style">調色板樣式</string>
+    <string name="theme_palette_tonal_spot">色調點</string>
+    <string name="theme_palette_vibrant">鮮豔</string>
+    <string name="theme_palette_rainbow">彩虹</string>
+    <string name="theme_palette_fruit_salad">水果沙拉</string>
+    <string name="theme_palette_monochrome">單色</string>
+    <string name="theme_palette_neutral">中性</string>
+    <string name="app_icon_original">原本</string>
+    <string name="app_icon_static">靜態</string>
+    <string name="app_font_choose">選取字體檔案</string>
+    <string name="app_font_picker_desc">選取 TTF 或 OTF 字型檔案。Metrolist 即將複製該檔案至應用程式私有儲存空間。</string>
     <string name="app_font_system">系統預設</string>
     <string name="app_font_applied">正在使用%1$s</string>
     <string name="app_font_invalid">無法使用該字型。請選取小於 20 MB 的有效 TTF 或 OTF 字型檔案。</string>
@@ -293,24 +460,65 @@
     <string name="app_font_download_and_use">點選以下載並使用</string>
     <string name="app_font_download_error">無法下載%1$s。請確保網路連線再重試。</string>
     <string name="app_font_import_custom">匯入TTF或OTF字體檔案</string>
+    <string name="appearance_mini_player">迷你播放器</string>
+    <string name="appearance_mini_player_type">迷你播放器類型</string>
     <string name="appearance_player">播放器</string>
+    <string name="appearance_player_style">播放器樣式</string>
+    <string name="appearance_player_style_description">播放器，封面，背景，滑桿及按鈕顏色</string>
+    <string name="layout">版面配置</string>
+    <string name="background">背景</string>
+    <string name="progress_bar">進度列</string>
+    <string name="artwork_sources">封面來源</string>
+    <string name="immersive_player">沈浸式播放器</string>
+    <string name="immersive_player_description">播放器擴大時隱藏系統資訊列</string>
+    <string name="song_gestures">歌曲手勢</string>
+    <string name="appearance_enable_swipe_to_change_track">滑動封面以切換歌曲</string>
+    <string name="appearance_play_videos_in_mini_player" tools:ignore="MissingTranslation">用迷你播放器播放影片</string>
+    <string name="appearance_play_videos_in_mini_player_desc" tools:ignore="MissingTranslation">迷你播放器關閉時，仍然顯示音樂影片</string>
+    <string name="appearance_mini_player_swipe_sensitivity">滑動敏感度</string>
     <string name="appearance_misc">雜項</string>
     <string name="appearance_default_open_tab">預設啟動分頁</string>
+    <string name="appearance_show_library_tab">媒體庫分頁</string>
+    <string name="appearance_swipe_song_gesture_description">往左滑動歌曲以加入播放佇列，或往右滑以接下播放</string>
+    <!-- Player Settings -->
     <string name="player_settings_title">播放與音訊</string>
+    <!-- Lyrics Settings -->
     <string name="lyrics_text_position_left">靠左</string>
     <string name="lyrics_text_position_center">置中</string>
     <string name="lyrics_text_position_right">靠右</string>
+    <!-- Privacy Settings -->
     <string name="privacy_settings_title">隱私</string>
     <string name="sentry_reporting">當機與效能報告</string>
     <string name="sentry_reporting_desc">將當機、錯誤、效能資料與曲目資訊等播放詳細資料傳送至 Sentry。憑證會被移除。</string>
+    <!-- Settings: Android Auto -->
+    <!-- Settings: Backup & Restore -->
     <string name="backup_restore_title">備份與還原</string>
     <string name="import_playlist">匯入播放清單</string>
     <string name="playlist_name">名稱</string>
+    <!-- Settings: Content Filters -->
+    <!-- Settings: Listen Together -->
+    <!-- Verb for the tab that starts a room. listen_together_host names the host role. -->
+    <!-- Settings: Player Style -->
     <string name="equalizer">等化器</string>
     <string name="lyrics_timing_unsynced">未同步歌詞</string>
     <string name="lyrics_timing_line_synced">逐行同步歌詞</string>
     <string name="lyrics_timing_word_synced">逐字同步歌詞</string>
+    <!-- Settings: Updates -->
+    <!-- Release date and platform-localized relative age; no translatable text. -->
+    <!-- Device Connect (LAN P2P, Spotify Connect-like) -->
+    <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
+    <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
+    <!-- Crash report -->
+    <!-- Side Menu -->
+    <!-- Android UI strings -->
+    <string name="add_to_favorites">加入收藏</string>
+    <string name="openrouter_auth_instruction">貼上 OpenRouter 在瀏覽器中顯示的授權碼。</string>
+    <string name="openrouter_auth_code">授權碼</string>
+    <string name="ai_translation_enable">翻譯歌詞</string>
+    <string name="ai_translation_enable_description">在原文下方顯示翻譯成你所用語言的歌詞</string>
     <string name="artist">藝人</string>
+    <string name="artist_latest_release">最新發行</string>
+    <string name="error_occurred">發生錯誤</string>
     <string name="language_arabic">阿拉伯文</string>
     <string name="language_belarusian">白俄羅斯文</string>
     <string name="language_bulgarian">保加利亞文</string>
@@ -328,47 +536,40 @@
     <string name="language_ukrainian">烏克蘭語</string>
     <string name="less_than_one_minute">不到一分鐘</string>
     <string name="library_cached_songs">快取歌曲</string>
+    <string name="lyrics_romanization_enable">用拉丁字母顯示歌詞</string>
+    <string name="lyrics_romanization_enable_description">用拉丁字母標出日語、韓語、俄語等歌詞的讀音</string>
+    <string name="remove_from_favorites">從收藏中移除</string>
     <string name="remove_from_recent_question">從最近觀看移除？</string>
-    <string name="liked">已按讚</string>
-    <string name="information">詳細</string>
-    <string name="widget_music_player">音樂播放器</string>
-    <string name="ai_deepl_formality_default">預設</string>
-    <string name="downloading">下載中</string>
-    <string name="remove_from_playlist">從播放清單中移除</string>
-    <string name="radio">電台</string>
-    <string name="imported_playlist">已匯入的播放清單</string>
-    <string name="bitrate_value">%1$d 千位元/秒</string>
-    <string name="sample_rate_value">%1$d 赫茲</string>
-    <string name="import_error_unsupported_playlist_entries">這個播放清單包含 Android 無法存取的本機檔案或直接連結。請匯入包含 YouTube 連結的播放清單，或在桌面版選擇本機檔案。</string>
-    <string name="import_error_local_files_require_local_playlist">本機音訊檔案只能匯入本機播放清單。</string>
-    <string name="import_error_file_read_failed">無法讀取播放清單檔案。請重新選擇並授予檔案存取權限。</string>
-    <string name="startup_error_title">Metrolist 啟動錯誤</string>
-    <string name="lyrics_show_translations">顯示翻譯</string>
-    <string name="artist_latest_release">最新發行</string>
-    <string name="top_tracks">熱門曲目</string>
+    <string name="song_details">歌曲詳細資訊</string>
+    <string name="start_typing_to_search_music">開始輸入以搜尋 YouTube Music</string>
     <string name="subscribers">訂閱者</string>
+    <string name="video">影片</string>
+    <!-- Shared Compose UI -->
+    <string name="top_period_all_time">所有時間</string>
+    <string name="top_period_past_24_hours">過去24小時</string>
+    <string name="top_period_past_week">過去一週</string>
+    <string name="top_period_past_month">過去一個月</string>
+    <string name="top_period_past_year">過去一年</string>
     <plurals name="song_count">
         <item quantity="other">%1$d 首歌曲</item>
     </plurals>
-    <string name="animated_cover_resolution_desc">只有一種解析度的片段會使用其原始解析度</string>
-    <string name="apple_music_artist_images_title">Apple Music 藝人圖片</string>
-    <string name="apple_music_artist_images_description">在藝人頁面使用高解析度的 Apple Music 個人資料圖片</string>
-    <string name="apple_music_artist_videos_title">Apple Music 藝人個人資料影片</string>
-    <string name="apple_music_artist_videos_description">有可用內容時，在藝人頁面播放 Apple Music 動態個人資料影片</string>
-    <string name="apple_music_artist_video_quality_title">藝人個人資料影片畫質</string>
-    <string name="apple_music_artist_video_quality_description">選擇動態藝人個人資料影片的最高解析度</string>
-    <string name="youtube_canvas_quality">YouTube Canvas 畫質</string>
-    <string name="youtube_canvas_quality_desc">作為 Canvas 背景顯示的 YouTube 音樂影片解析度</string>
-    <string name="youtube_video_canvas">YouTube 影片畫布（Canvas）</string>
-    <string name="play_music_videos">播放音樂影片</string>
-    <string name="video">影片</string>
-    <string name="canvas_content_order">Canvas 內容順序</string>
-    <string name="canvas_content_order_desc">選擇優先嘗試的動態封面來源</string>
-    <string name="canvas_source_youtube_music_video">YouTube 音樂影片</string>
-    <string name="openrouter_auth_instruction">貼上 OpenRouter 在瀏覽器中顯示的授權碼。</string>
-    <string name="openrouter_auth_code">授權碼</string>
-    <string name="tempo_and_pitch">速度和音調</string>
-    <string name="playback_pitch">音高（半音）</string>
+    <string name="liked">已按讚</string>
+    <!-- Artist about section -->
+    <!-- Menu descriptions -->
+    <string name="information">詳細</string>
+    <string name="subscribe">訂閱</string>
+    <!-- Sleep timer -->
+    <!-- Player Settings -->
+    <!-- Romanization Settings -->
+    <string name="lyrics_show_translations">顯示翻譯</string>
+    <!-- Lyrics Offset Settings -->
+    <!-- Settings home items -->
+    <!-- Updater -->
+    <!-- Casting -->
+    <string name="cast">在電視和喇叭上播放</string>
+    <!-- Lyrics Animation Styles -->
+    <!-- Widget strings -->
+    <string name="widget_music_player">音樂播放器</string>
     <string name="widget_recognizer_name">音樂辨識器</string>
     <string name="widget_recognizer_description">直接從主畫面辨識周圍正在播放的歌曲</string>
     <string name="widget_recognizer_tap_to_search">點擊識別歌曲</string>
@@ -378,6 +579,109 @@
     <string name="widget_recognizer_channel_name">音樂識別</string>
     <string name="widget_recognizer_channel_desc">在小工具辨識歌曲時顯示通知</string>
     <string name="widget_recognizer_notification_text">錄製音訊以識別歌曲…</string>
+    <!-- Listen Together -->
+    <!-- AI Lyrics Translation -->
+    <string name="ai_deepl_formality_default">預設</string>
+    <!-- Crash Handler -->
+    <!-- Music Recognition -->
+    <!-- Discord Integration Redesign -->
+    <string name="speed_dial">快速存取</string>
+    <!-- Restore confirmation dialog -->
+    <!-- Upload songs -->
+    <!-- Temporary onboarding design lab -->
+    <string name="onboarding_welcome_description">首次聆聽前，請設定隱私和系統權限。</string>
+    <string name="onboarding_welcome_privacy_description">開始聆聽前，先設定您的隱私偏好。</string>
+    <string name="onboarding_migration_title">已找到您的 v13 音樂庫</string>
+    <string name="onboarding_migration_description">我們找到了獨立版 Metrolist 的資料庫。您可以就地移轉播放清單、歷史記錄、喜歡的歌曲和音樂庫資料。如果移轉失敗，您可以復原原始資料庫。</string>
+    <string name="onboarding_migration_complete_title">您的帳戶已移轉</string>
+    <string name="onboarding_migration_complete_description">您的帳戶、播放清單、歷史記錄、喜歡的歌曲和音樂庫資料已可在這個 Metrolist 版本中使用。</string>
+    <string name="onboarding_crash_reports_title">協助改善 Metrolist</string>
+    <string name="onboarding_crash_reports_description">您可以選擇透過 Sentry 分享診斷資訊，協助我們找出並修正問題。您隨時都可以在設定中變更這個選項。</string>
+    <string name="onboarding_notifications_title">允許通知</string>
+    <string name="onboarding_notifications_description">啟用播放和下載通知。</string>
+    <string name="onboarding_begin_setup">開始設定</string>
+    <string name="onboarding_migrate_library">移轉我的音樂庫</string>
+    <string name="onboarding_sentry_opt_in">Sentry 回報功能為選用項目，只有在您選擇「是」時才會開啟。</string>
+    <string name="onboarding_sentry_diagnostics">回報資料可協助我們診斷當機、應用程式錯誤和播放失敗的問題。</string>
+    <string name="onboarding_sentry_private">回報資料不包含憑證、權杖、Cookie 和已簽署的 URL。</string>
+    <string name="onboarding_privacy_policy">閱讀我們的隱私權政策</string>
+    <string name="onboarding_notification_downloads">下載進度</string>
+    <string name="onboarding_notification_playback">可靠的背景播放</string>
+    <string name="onboarding_step_of">第 %1$d 步，共 %2$d 步</string>
+    <string name="onboarding_finish_title">一切就緒</string>
+    <string name="onboarding_finish_description">設定已完成。開始聆聽，或先匯入您的帳戶和資料。</string>
+    <string name="onboarding_restore_backup">從備份還原</string>
+    <string name="onboarding_settings_hint">從右上角選單開啟設定，即可自訂 Metrolist。</string>
+    <string name="onboarding_no_saved_accounts">找不到已連結的帳戶。</string>
+    <string name="onboarding_account_picture">%1$s 的個人資料圖片</string>
+    <!-- Discord Rich Presence (Gateway) -->
+    <!-- Last.fm Activity -->
+    <string name="filter_episodes">單集</string>
+    <!-- Shared desktop strings -->
+    <string name="app_language">應用程式語言</string>
+    <!-- Shared settings UI -->
+    <!-- macOS Application Menu Bar strings -->
+    <string name="menu_controls">控制項</string>
+    <!-- Desktop: player / sleep timer -->
+    <string name="sleep_timer_end_of_song">歌曲結尾</string>
+    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: Listen Together settings -->
+    <!-- Desktop: storage settings -->
+    <!-- Desktop: application logs -->
+    <!-- Desktop: backup & restore -->
+    <!-- Desktop: history -->
+    <!-- Desktop: library -->
+    <!-- Desktop: Listen Together -->
+    <!-- Desktop: onboarding -->
+    <string name="onboarding_backup_picker_title">還原 Metrolist 備份</string>
+    <string name="onboarding_backup_picker_error">無法開啟備份選擇器：%1$s</string>
+    <string name="onboarding_backup_restore_failed">還原失敗：%1$s</string>
+    <!-- Desktop: misc -->
+    <!-- Desktop: ui/components internationalization -->
+    <!-- Product name used for the compact desktop navigation destination. -->
+    <string name="downloading">下載中</string>
+    <!-- Desktop: keyboard shortcuts sheet -->
+    <!-- Desktop player & lyrics menu -->
+    <string name="remove_from_playlist">從播放清單中移除</string>
+    <string name="unsubscribe">取消訂閱</string>
+    <!-- Desktop media details dialog -->
+    <!-- Desktop queue / context menu descriptions -->
+    <!-- Desktop: misc additions for i18n -->
+    <!-- Desktop: Listen Together settings -->
+    <!-- Desktop: integrations overlay -->
+    <!-- Desktop: history screen -->
+    <!-- Desktop: artist screen -->
+    <string name="top_tracks">熱門曲目</string>
+    <string name="radio">電台</string>
+    <!-- Desktop: library screen -->
+    <!-- Desktop: local playlist screens -->
+    <!-- Desktop: podcast screen -->
+    <!-- Desktop: overlay scaffold -->
+    <!-- Desktop: tray menu / system (limited: requires @Composable) -->
+    <!-- Desktop: Discord login -->
+    <!-- Desktop: YouTube login -->
+    <!-- Desktop: Listen Together -->
+    <!-- Desktop: Storage settings -->
+    <!-- Shared UI components -->
+    <!-- Playback errors -->
+    <!-- Desktop state / cache / update / sidebar / logs -->
+    <string name="imported_playlist">已匯入的播放清單</string>
+    <!-- Playlist Imports -->
+    <string name="import_notification_progress_channel_name">播放清單匯入進度</string>
+    <string name="startup_error_title">Metrolist 啟動錯誤</string>
+    <!-- Player control button labels -->
+    <!-- Video stats for nerds labels -->
+    <!-- Album / item type fallbacks -->
+    <string name="bitrate_value">%1$d 千位元/秒</string>
+    <string name="sample_rate_value">%1$d 赫茲</string>
+    <string name="import_error_unsupported_playlist_entries">這個播放清單包含 Android 無法存取的本機檔案或直接連結。請匯入包含 YouTube 連結的播放清單，或在桌面版選擇本機檔案。</string>
+    <string name="import_error_local_files_require_local_playlist">本機音訊檔案只能匯入本機播放清單。</string>
+    <string name="import_error_file_read_failed">無法讀取播放清單檔案。請重新選擇並授予檔案存取權限。</string>
+    <string name="canvas_content_order">Canvas 內容順序</string>
+    <string name="canvas_content_order_desc">選擇優先嘗試的動態封面來源</string>
+    <string name="canvas_source_youtube_music_video">YouTube 音樂影片</string>
+    <string name="tempo_and_pitch">速度和音調</string>
+    <string name="playback_pitch">音高（半音）</string>
     <string name="connected_devices">已連線的裝置</string>
     <string name="available_devices">可用裝置</string>
     <string name="no_device_connected">尚未連線任何裝置</string>
@@ -387,43 +691,26 @@
     <string name="show_player_video_button">顯示音訊/影片切換器</string>
     <string name="onboarding_language_lyrics_description">選擇應用程式語言和歌詞的顯示方式。</string>
     <string name="onboarding_playback_description">選擇是否在電視和喇叭上播放音樂。</string>
-    <string name="ai_translation_enable">翻譯歌詞</string>
-    <string name="ai_translation_enable_description">在原文下方顯示翻譯成你所用語言的歌詞</string>
-    <string name="lyrics_romanization_enable">用拉丁字母顯示歌詞</string>
-    <string name="lyrics_romanization_enable_description">用拉丁字母標出日語、韓語、俄語等歌詞的讀音</string>
-    <string name="cast">在電視和喇叭上播放</string>
     <string name="play_music_videos_description">歌曲有影片時顯示影片（會消耗更多流量）</string>
     <string name="cast_description">在連接同一 Wi-Fi 的電視、Chromecast 或 Sonos 喇叭上播放音樂</string>
-    <string name="app_language">應用程式語言</string>
+    <!-- Statistics chart units and legend. -->
     <string name="statistics_chart_listens">聆聽次數</string>
     <string name="statistics_chart_less">較少</string>
     <string name="statistics_chart_more">較多</string>
     <string name="statistics_chart_hour">小時</string>
     <string name="collection_sort_most_played">播放次數最多</string>
-    <string name="artist_play_all">全部播放</string>
-    <string name="subscribed_to_artist">已訂閱 %1$s</string>
-    <string name="subscribe">訂閱</string>
-    <string name="unsubscribe">取消訂閱</string>
-    <string name="menu_controls">控制項</string>
-    <string name="add_to_favorites">加入收藏</string>
-    <string name="remove_from_favorites">從收藏中移除</string>
-    <string name="error_occurred">發生錯誤</string>
-    <string name="mini_player_subscribe_artist">訂閱藝人</string>
-    <string name="mini_player_unsubscribe_artist">取消訂閱藝人</string>
     <string name="small">小</string>
     <string name="big">大</string>
+    <string name="artist_play_all">全部播放</string>
+    <!-- Music Recognition screen -->
+    <!-- About screen -->
+    <string name="mini_player_subscribe_artist">訂閱藝人</string>
+    <string name="mini_player_unsubscribe_artist">取消訂閱藝人</string>
+    <string name="subscribed_to_artist">已訂閱 %1$s</string>
     <string name="animated_artwork_cache">動態圖片快取</string>
     <string name="max_animated_artwork_cache_size">動態圖片快取上限</string>
     <string name="clear_animated_artwork_cache">清除動態圖片快取</string>
     <string name="clear_animated_artwork_cache_dialog">清除所有快取的動態封面和 Canvas 影片？連線後需要重新載入。</string>
-    <string name="now_playing">現在播放</string>
-    <string name="file_size_unit_byte">B</string>
-    <string name="file_size_unit_kilobyte">kB</string>
-    <string name="file_size_unit_megabyte">MB</string>
-    <string name="file_size_unit_gigabyte">GB</string>
-    <string name="file_size_unit_terabyte">TB</string>
-    <string name="partial_song_count">≥ %1$s</string>
-    <string name="http_status_code">HTTP %1$d</string>
     <string name="lyrics_offset_decrease">−%1$d 毫秒</string>
     <string name="lyrics_offset_increase">+%1$d 毫秒</string>
     <string name="milliseconds_unit">毫秒</string>
@@ -438,11 +725,10 @@
     <string name="delete_upload_question">要從 YouTube Music 刪除這項上傳內容嗎？</string>
     <string name="like_all">全部喜歡</string>
     <string name="dislike_all">全部不喜歡</string>
+    <string name="new_badge">新</string>
     <string name="import_error_playlist_tracks_unavailable">無法從 %1$s 載入播放清單中的歌曲。請匯出播放清單並貼上歌曲清單。</string>
     <string name="import_error_album_tracks_unavailable">無法從 %1$s 載入專輯中的歌曲。請匯出專輯並貼上歌曲清單。</string>
-    <string name="verified_artists">已驗證的藝人</string>
-    <string name="onboarding_welcome_privacy_description">開始聆聽前，先設定您的隱私偏好。</string>
-    <string name="import_notification_progress_channel_name">播放清單匯入進度</string>
+    <string name="metroeq_frequency_value">%1$s 赫茲</string>
     <string name="cast_discovery_failed">無法搜尋 Cast 裝置。請關閉並重新開啟裝置選擇器後再試。</string>
     <string name="listen_together_pending_approvals">待核准</string>
     <string name="onboarding_library_migrated_title">您的音樂庫已完成遷移。</string>
@@ -542,48 +828,12 @@
     <string name="backup_too_large">備份超出支援的大小或項目數量上限。</string>
     <string name="backup_invalid_data">無法讀取或驗證備份。備份可能已損毀或含有不支援的資料。</string>
     <string name="search_history_removal_failed">無法清除帳戶的搜尋記錄。請連線後重試。</string>
-    <string name="top_period_all_time">所有時間</string>
-    <string name="top_period_past_24_hours">過去24小時</string>
-    <string name="top_period_past_week">過去一週</string>
-    <string name="top_period_past_month">過去一個月</string>
-    <string name="top_period_past_year">過去一年</string>
-    <string name="onboarding_welcome_description">首次聆聽前，請設定隱私和系統權限。</string>
-    <string name="onboarding_migration_title">已找到您的 v13 音樂庫</string>
-    <string name="onboarding_migration_description">我們找到了獨立版 Metrolist 的資料庫。您可以就地移轉播放清單、歷史記錄、喜歡的歌曲和音樂庫資料。如果移轉失敗，您可以復原原始資料庫。</string>
-    <string name="onboarding_migration_complete_title">您的帳戶已移轉</string>
-    <string name="onboarding_migration_complete_description">您的帳戶、播放清單、歷史記錄、喜歡的歌曲和音樂庫資料已可在這個 Metrolist 版本中使用。</string>
-    <string name="onboarding_crash_reports_title">協助改善 Metrolist</string>
-    <string name="onboarding_crash_reports_description">您可以選擇透過 Sentry 分享診斷資訊，協助我們找出並修正問題。您隨時都可以在設定中變更這個選項。</string>
-    <string name="onboarding_notifications_title">允許通知</string>
-    <string name="onboarding_notifications_description">啟用播放和下載通知。</string>
-    <string name="onboarding_begin_setup">開始設定</string>
-    <string name="onboarding_migrate_library">移轉我的音樂庫</string>
-    <string name="onboarding_sentry_opt_in">Sentry 回報功能為選用項目，只有在您選擇「是」時才會開啟。</string>
-    <string name="onboarding_sentry_diagnostics">回報資料可協助我們診斷當機、應用程式錯誤和播放失敗的問題。</string>
-    <string name="onboarding_sentry_private">回報資料不包含憑證、權杖、Cookie 和已簽署的 URL。</string>
-    <string name="onboarding_privacy_policy">閱讀我們的隱私權政策</string>
-    <string name="onboarding_notification_downloads">下載進度</string>
-    <string name="onboarding_notification_playback">可靠的背景播放</string>
-    <string name="onboarding_step_of">第 %1$d 步，共 %2$d 步</string>
-    <string name="onboarding_finish_title">一切就緒</string>
-    <string name="onboarding_finish_description">設定已完成。開始聆聽，或先匯入您的帳戶和資料。</string>
-    <string name="onboarding_restore_backup">從備份還原</string>
-    <string name="onboarding_settings_hint">從右上角選單開啟設定，即可自訂 Metrolist。</string>
-    <string name="onboarding_no_saved_accounts">找不到已連結的帳戶。</string>
-    <string name="onboarding_account_picture">%1$s 的個人資料圖片</string>
-    <string name="onboarding_backup_picker_title">還原 Metrolist 備份</string>
-    <string name="onboarding_backup_picker_error">無法開啟備份選擇器：%1$s</string>
-    <string name="onboarding_backup_restore_failed">還原失敗：%1$s</string>
-    <string name="new_badge">新</string>
-    <string name="start_typing_to_search_music">開始輸入以搜尋 YouTube Music</string>
-    <string name="filter_episodes">單集</string>
-    <string name="metroeq_q_value">Q: %1$s</string>
-    <string name="metroeq_frequency_value">%1$s 赫茲</string>
     <string name="sponsorblock_podcasts">SponsorBlock（播客）</string>
     <string name="sponsorblock_podcasts_description">僅在播客單集中略過贊助、自我推廣及互動請求片段。 (https://sponsor.ajay.app)</string>
     <string name="sponsorblock_skipped">已略過推廣片段</string>
     <string name="episode_played">已播放</string>
     <string name="lastfm_service_error">暫時無法登入 Last.fm。請稍後再試。</string>
+    <!-- Settings page contents and explanations for controls. -->
     <string name="settings_appearance_overview">主題、字型與播放器外觀</string>
     <string name="settings_android_auto_overview">車用播放清單與快速加入的目標清單</string>
     <string name="settings_about_overview">貢獻者、社群連結與授權條款</string>
@@ -649,123 +899,7 @@
     <string name="settings_resume_prompt_summary">應用程式啟動時，在繼續播放已儲存的佇列前詢問</string>
     <string name="settings_player_layout_summary">變更封面與播放控制項的配置</string>
     <string name="settings_filter_q_summary">Q 控制所選濾波器的頻寬或共振</string>
-    <string name="settings_reset_to_default">恢復預設值</string>
-    <string name="mix">合輯</string>
-    <plurals name="download_queue_pending">
-        <item quantity="other">%1$d首歌曲在下載佇列中</item>
-    </plurals>
-    <string name="download_paused">已暫停</string>
-    <string name="downloads_empty">沒有正在下載的歌曲</string>
-    <string name="downloads_empty_hint">正在下載以供離線收聽的歌曲將在這裡顯示。</string>
-    <string name="remove_all_downloads">移除全部下載</string>
-    <string name="lyrics_song_artist">藝人</string>
-    <string name="lyrics_capability_unsynced">未同步</string>
-    <string name="lyrics_youtube_captions">YouTube字幕</string>
-    <string name="edit_playlist_cover">編輯播放清單封面</string>
-    <string name="edit_playlist_cover_note">若要變更播放清單封面，請先將帳戶連結電話號碼，並且在YouTube Music上完成驗證</string>
-    <string name="edit_playlist_cover_note_wait">封面圖片選完後，請稍等片刻，新封面就會顯示在播放清單中</string>
-    <string name="choose_from_library">從媒體庫內選取</string>
-    <string name="remove_custom_image">移除自訂封面圖片</string>
-    <string name="playlist_cover_update_failed">無法更新播放清單封面</string>
-    <string name="sleep_timer_hour">小時</string>
-    <string name="sleep_timer_minute">分鐘</string>
-    <string name="player_canvas_desc">可用時，在擴大播放器背後播放 Spotify 與 YouTube Canvas 影片。會使用更多儲存空間及行動數據。</string>
-    <string name="disable_animated_artwork_on_mobile_data">使用行動數據時，停用動態封面</string>
-    <string name="disable_animated_artwork_on_mobile_data_desc">使用行動數據時，不使用已快取動態，顯示靜態封面</string>
-    <string name="settings_history_playlists">聆聽記錄清單</string>
-    <string name="settings_history_playlists_desc">根據聆聽記錄中建立每週與每月的播放清單。播放清單會自動更新並且在媒體庫內顯示。</string>
-    <string name="appearance_show_library_tab">媒體庫分頁</string>
-    <string name="history_playlist_weekly">每週熱門歌曲</string>
-    <string name="history_playlist_monthly">每月熱門歌曲</string>
-    <string name="hide_recent_searches">隱藏「來自最近搜尋」項目</string>
-    <plurals name="downloads_failed_banner">
-        <item quantity="other">%1$d首下載失敗</item>
-    </plurals>
-    <string name="lyrics_capability_line_syllable">歌詞與音節</string>
-    <string name="lyrics_capability_line_syllable_unsynced">歌詞，音節與未同步</string>
-    <string name="lyrics_capability_line_unsynced">未同步歌詞</string>
-    <string name="lyrics_capability_line">歌詞</string>
-    <string name="hide_explicit_desc">瀏覽，查詢與播放時隱藏兒童不宜歌曲</string>
-    <string name="explicit_only">只顯示兒童不宜歌曲</string>
-    <string name="explicit_only_desc">隱藏沒有兒童不宜標記的歌曲</string>
-    <string name="bottom_sheet_pane_title">底下張</string>
-    <string name="credits_multiplatform_developer">跨平台開發人員</string>
-    <string name="credits_collaborators_section">合作者</string>
-    <string name="credits_creator_section">創作者</string>
-    <string name="advanced">進階</string>
-    <string name="integration_on">啟用</string>
-    <string name="integration_off">停用</string>
-    <string name="integration_on_account">啟用 · %1$s</string>
-    <string name="integration_on_signed_out">啟用 · 未登入</string>
-    <string name="discord_integration_description">在 Discord 個人資料上顯示您播放的音樂</string>
-    <string name="listen_together_server_label">%1$s · %2$s</string>
-    <string name="settings_interface">介面</string>
-    <string name="settings_sound">音響</string>
-    <string name="settings_open_supported_links_title">開啟支緩的連結</string>
-    <string name="settings_updates_title">更新</string>
-    <string name="settings_updates_available_description">新的 Metrolist 更新可供下載</string>
-    <string name="settings_about_title">關於 Metrolist</string>
-    <string name="settings_search_placeholder">搜尋設定</string>
-    <string name="settings_search_no_results">找不到該設定</string>
-    <string name="settings_search_no_results_desc">找不到相對%1$s的項目</string>
-    <string name="search_no_results">搜尋無結果</string>
-    <string name="back">返回</string>
-    <string name="appearance_style">樣式</string>
-    <string name="appearance_app_icon">應用程式圖示</string>
-    <string name="material_you_description">使用自動產生的色彩配置</string>
-    <string name="ui_enhancements">介面優化</string>
-    <string name="ui_enhancements_description">圖片圓角更圓潤，多元的藝人頭像形狀及以播放指示圖示取代播放按鈕</string>
-    <string name="song_artwork_colors">歌曲封面中顏色</string>
-    <string name="song_artwork_colors_description">以目前的歌曲封面覆寫應用程式色彩配置</string>
-    <string name="theme_palette_vibrant">鮮豔</string>
-    <string name="theme_palette_rainbow">彩虹</string>
-    <string name="theme_palette_fruit_salad">水果沙拉</string>
-    <string name="theme_palette_monochrome">單色</string>
-    <string name="theme_palette_neutral">中性</string>
-    <string name="app_icon_original">原本</string>
-    <string name="app_icon_static">靜態</string>
-    <string name="app_font_choose">選取字體檔案</string>
-    <string name="app_font_picker_desc">選取 TTF 或 OTF 字型檔案。Metrolist 即將複製該檔案至應用程式私有儲存空間。</string>
-    <string name="appearance_mini_player">迷你播放器</string>
-    <string name="appearance_mini_player_type">迷你播放器類型</string>
-    <string name="appearance_player_style">播放器樣式</string>
-    <string name="appearance_player_style_description">播放器，封面，背景，滑桿及按鈕顏色</string>
-    <string name="layout">版面配置</string>
-    <string name="background">背景</string>
-    <string name="progress_bar">進度列</string>
-    <string name="artwork_sources">封面來源</string>
-    <string name="immersive_player">沈浸式播放器</string>
-    <string name="immersive_player_description">播放器擴大時隱藏系統資訊列</string>
-    <string name="lyrics_curated_by">(由 %1$s 提供歌詞)</string>
-    <string name="hide_from_home">從首頁隱藏</string>
-    <string name="hidden_from_home">%1$s 以從首頁隱藏</string>
-    <string name="hidden_home_items">從首頁隱藏</string>
-    <string name="speed_dial">快速存取</string>
-    <string name="hidden_home_items_desc">顯示先前從首頁隱藏的藝人與播客。已儲存至「快速存取」的兒童不宜歌曲仍會顯示。</string>
-    <string name="hidden_home_items_empty">沒有從首頁隱藏的歌曲</string>
-    <string name="show_on_home">在首頁上顯示</string>
-    <string name="show_again">再次顯示</string>
-    <string name="restore_hidden_item_title">再次顯示？</string>
-    <string name="restore_hidden_item_message">再次顯示「%1$s」？</string>
-    <string name="unblock_artist_title">確定要解除封鎖這位藝人嗎？</string>
-    <string name="song_details">歌曲詳細資訊</string>
-    <string name="unblock_artist_message">允許「%1$s」再次在佇列，推薦的歌曲與統計中出現嗎？</string>
-    <string name="credits_leads_section">領頭開發人員</string>
-    <string name="device_connect_peer_details">%1$s\n%2$s</string>
-    <string name="devtools_render_backend">渲染後端</string>
-    <string name="devtools_render_backend_description">重啟應用程式以套用變更。</string>
-    <string name="devtools_render_backend_auto">自動</string>
-    <string name="devtools_render_backend_direct3d">Direct3D</string>
-    <string name="devtools_render_backend_opengl">OpenGL</string>
-    <string name="devtools_render_backend_software">軟體</string>
-    <string name="devtools_render_backend_metal">Metal</string>
-    <string name="theme_palette_content">內容</string>
-    <string name="theme_palette_style">調色板樣式</string>
-    <string name="theme_palette_tonal_spot">色調點</string>
-    <string name="song_gestures">歌曲手勢</string>
-    <string name="appearance_enable_swipe_to_change_track">滑動封面以切換歌曲</string>
-    <string name="appearance_play_videos_in_mini_player" tools:ignore="MissingTranslation">用迷你播放器播放影片</string>
-    <string name="appearance_play_videos_in_mini_player_desc" tools:ignore="MissingTranslation">迷你播放器關閉時，仍然顯示音樂影片</string>
-    <string name="appearance_mini_player_swipe_sensitivity">滑動敏感度</string>
-    <string name="edit_history_entry">更改歷史紀錄</string>
+    <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
+    <!-- Support diagnostics stay in English so reports are readable across locales. -->
+    <!-- Remote API (HTTP endpoints for scripts, with an optional MCP adapter for AI assistants) -->
 </resources>

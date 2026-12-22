@@ -51,10 +51,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDragHandle
 import androidx.compose.material3.WideNavigationRailDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaults
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -70,16 +70,16 @@ import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.metrolist.desktop.state.app.DesktopNavigation
 import com.metrolist.desktop.state.app.UiState
-import com.metrolist.desktop.state.content.HomeState
-import com.metrolist.desktop.state.content.LibraryContentState
 import com.metrolist.desktop.state.content.LibraryState
 import com.metrolist.desktop.state.content.SearchState
 import com.metrolist.desktop.state.playback.PlayerState
+import com.metrolist.desktop.ui.components.AccountMenuButton
 import com.metrolist.desktop.ui.components.AddToPlaylistDialog
 import com.metrolist.desktop.ui.components.CustomTitleBar
 import com.metrolist.desktop.ui.components.DesktopLyricsContent
@@ -94,8 +94,8 @@ import com.metrolist.desktop.ui.components.TopBarWithPlayer
 import com.metrolist.desktop.ui.components.VideoMiniViewer
 import com.metrolist.desktop.ui.components.deviceConnectSideSheetWidth
 import com.metrolist.desktop.window.DesktopWindowScope
+import com.metrolist.shared.constants.WideNavigationRailCollapsedWidth
 import com.metrolist.shared.generated.resources.Res
-import com.metrolist.shared.generated.resources.close
 import com.metrolist.shared.generated.resources.desktop_navigation_together
 import com.metrolist.shared.generated.resources.done
 import com.metrolist.shared.generated.resources.edit_sidebar
@@ -140,33 +140,11 @@ private var selectedNavId by
     mutableStateOf(
         if (defaultOpenTabRoot(Settings.shared.desktopDefaultOpenTab()) == "LIBRARY") NavigationId.LIBRARY else NavigationId.HOME,
     )
-private var isSidebarExpanded by mutableStateOf(false)
 
 private fun currentSelectedNavIndex(
     visibleItems: List<NavItem>,
     navigationId: String?,
 ): Int = visibleItems.indexOfFirst { it.id == navigationId }.coerceAtLeast(0)
-
-private fun refreshActionFor(route: Screen): (() -> Unit)? =
-    when (route) {
-        Screen.Home -> {
-            HomeState::refresh
-        }
-
-        Screen.Library -> {
-            { LibraryContentState.fetchLibraryData(force = true) }
-        }
-
-        Screen.History,
-        Screen.Statistics,
-        -> {
-            { LayoutUtils.refreshCurrentPage(route) }
-        }
-
-        else -> {
-            null
-        }
-    }
 
 private fun navIcons(navId: String): Pair<ImageVector, ImageVector> =
     when (navId) {
@@ -196,7 +174,7 @@ private fun DesktopNavigationScaffold(
     colorScheme: ColorScheme,
     onLibraryReselect: () -> Unit,
     modifier: Modifier = Modifier,
-    content: @Composable (isNavigationRail: Boolean) -> Unit,
+    content: @Composable () -> Unit,
 ) {
     val isNavigationRail = !adaptiveLayout.navigationSuiteType.isNavigationBar
     val allItems =
@@ -250,80 +228,38 @@ private fun DesktopNavigationScaffold(
                 Modifier
             }
         },
-        isSidebarExpanded = isSidebarExpanded || LibraryState.isEditingSidebar,
-        isSidebarExpandable = true,
-        onToggleSidebar = {
-            if (LibraryState.isEditingSidebar) {
-                LibraryState.isEditingSidebar = false
-            }
-            isSidebarExpanded = !isSidebarExpanded
+        railFooter = {
+            AccountMenuButton(
+                modifier = Modifier.padding(top = 8.dp, bottom = (WideNavigationRailCollapsedWidth - RailAccountButtonSize) / 2),
+                size = RailAccountButtonSize,
+                avatarSize = 32.dp,
+            )
         },
-        navigationHeader = { type ->
-            if (type == NavigationSuiteType.WideNavigationRailExpanded) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
+        railEditingHeader = {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    stringResource(Res.string.edit_sidebar),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                IconButton(
+                    onClick = { LibraryState.isEditingSidebar = false },
+                    modifier = Modifier.size(40.dp),
+                    shapes = IconButtonDefaults.shapes(),
                 ) {
-                    IconButton(
-                        onClick = {
-                            if (LibraryState.isEditingSidebar) {
-                                LibraryState.isEditingSidebar = false
-                            }
-                            isSidebarExpanded = false
-                        },
-                        modifier = Modifier.size(48.dp),
-                        shapes = IconButtonDefaults.shapes(),
-                    ) {
-                        Icon(
-                            imageVector = MetrolistIcons.AutoMirrored.Filled.MenuOpen,
-                            contentDescription = stringResource(Res.string.close),
-                            tint = colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(24.dp),
-                        )
-                    }
-
-                    IconButton(
-                        onClick = { LibraryState.isEditingSidebar = !LibraryState.isEditingSidebar },
-                        modifier = Modifier.size(36.dp),
-                        shapes = IconButtonDefaults.shapes(),
-                    ) {
-                        Icon(
-                            imageVector = if (LibraryState.isEditingSidebar) MetrolistIcons.Default.Check else MetrolistIcons.Default.Edit,
-                            contentDescription =
-                                stringResource(
-                                    if (LibraryState.isEditingSidebar) Res.string.done else Res.string.edit_sidebar,
-                                ),
-                            tint = if (LibraryState.isEditingSidebar) colorScheme.primary else colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    }
-                }
-            } else {
-                Box(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    IconButton(
-                        onClick = {
-                            LibraryState.isEditingSidebar = !LibraryState.isEditingSidebar
-                            if (LibraryState.isEditingSidebar) {
-                                isSidebarExpanded = true
-                            }
-                        },
-                        modifier = Modifier.size(36.dp),
-                        shapes = IconButtonDefaults.shapes(),
-                    ) {
-                        Icon(
-                            imageVector = if (LibraryState.isEditingSidebar) MetrolistIcons.Default.Check else MetrolistIcons.Default.Edit,
-                            contentDescription =
-                                stringResource(
-                                    if (LibraryState.isEditingSidebar) Res.string.done else Res.string.edit_sidebar,
-                                ),
-                            tint = if (LibraryState.isEditingSidebar) colorScheme.primary else colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    }
+                    Icon(
+                        imageVector = MetrolistIcons.Default.Check,
+                        contentDescription = stringResource(Res.string.done),
+                        tint = colorScheme.primary,
+                        modifier = Modifier.size(20.dp),
+                    )
                 }
             }
         },
@@ -339,7 +275,7 @@ private fun DesktopNavigationScaffold(
             LibraryState.saveSidebarNavItems(newList)
         },
     ) {
-        content(isNavigationRail)
+        content()
     }
 }
 
@@ -388,6 +324,12 @@ private fun DesktopWindowScope.AdaptiveDesktopLayout(
     val currentNavIndex = currentSelectedNavIndex(visibleItems, routeNavigationId ?: selectedNavId)
     val currentTitle by LayoutUtils.rememberCurrentTitle(route, visibleItems, currentNavIndex)
     val adaptiveLayout = currentAdaptiveLayout(AdaptiveFormFactor.DESKTOP, Settings.shared.forceBottomNavBar)
+    val isNavigationRail = !adaptiveLayout.navigationSuiteType.isNavigationBar
+
+    // Only the rail can show the editor and its Done button.
+    LaunchedEffect(isNavigationRail) {
+        if (!isNavigationRail) LibraryState.isEditingSidebar = false
+    }
 
     LaunchedEffect(route) {
         routeNavigationId?.let { selectedNavId = it }
@@ -423,7 +365,7 @@ private fun DesktopWindowScope.AdaptiveDesktopLayout(
                 onMaximized = onMaximized,
                 toggleWindowFullscreen = toggleWindowFullscreen,
                 showSearchInTopBar = true,
-                onRefresh = refreshActionFor(route),
+                showAccountButton = !isNavigationRail,
                 canGoBack = navigator.canGoBack,
                 canGoForward = navigator.canGoForward,
                 onBack = { navigator.goBack() },
@@ -440,7 +382,7 @@ private fun DesktopWindowScope.AdaptiveDesktopLayout(
                 onMaximize = onMaximized,
                 selectedNavIndex = layoutState.selectedNavIndex,
                 hideSearch = adaptiveLayout.widthBreakpoint < AdaptiveWidthBreakpoint.MEDIUM,
-                onRefresh = refreshActionFor(route),
+                showAccountButton = !isNavigationRail,
                 canGoBack = navigator.canGoBack,
                 canGoForward = navigator.canGoForward,
                 onBack = { navigator.goBack() },
@@ -454,9 +396,11 @@ private fun DesktopWindowScope.AdaptiveDesktopLayout(
             colorScheme = colorScheme,
             onLibraryReselect = { activeLibraryGridState.requestScrollToItem(0) },
             modifier = Modifier.weight(1f).fillMaxWidth(),
-        ) { _ ->
+        ) {
             Column(Modifier.fillMaxSize()) {
                 MainLayoutContent(
+                    // The rail already spaces its items from the content.
+                    startPadding = if (isNavigationRail) 0.dp else MainContentPadding,
                     layoutState = layoutState,
                     colorScheme = colorScheme,
                     route = route,
@@ -479,6 +423,7 @@ private fun DesktopWindowScope.AdaptiveDesktopLayout(
 }
 
 private val MainContentPadding = 8.dp
+private val RailAccountButtonSize = 48.dp
 private val ResizeHandleWidth = 12.dp
 private val MinimumPlayerPaneWidth = 280.dp
 
@@ -534,6 +479,7 @@ private fun PaneResizeHandle(
 
 @Composable
 private fun ColumnScope.MainLayoutContent(
+    startPadding: Dp,
     layoutState: LayoutState,
     colorScheme: ColorScheme,
     route: Screen,
@@ -542,7 +488,7 @@ private fun ColumnScope.MainLayoutContent(
 ) {
     BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxSize()) {
         val overlayWidth = maxWidth
-        val availableSupportingWidth = overlayWidth - LayoutConstants.MinimumPrimaryPaneWidth - MainContentPadding * 2
+        val availableSupportingWidth = overlayWidth - LayoutConstants.MinimumPrimaryPaneWidth - startPadding - MainContentPadding
         val playerDrawersOverlayContent = availableSupportingWidth < MinimumPlayerPaneWidth + ResizeHandleWidth
         val canShowBoth = availableSupportingWidth >= (MinimumPlayerPaneWidth + ResizeHandleWidth) * 2
         val deviceConnectWidth = deviceConnectSideSheetWidth(maxWidth)
@@ -585,7 +531,7 @@ private fun ColumnScope.MainLayoutContent(
                     Modifier
                         .fillMaxSize()
                         .background(colorScheme.surfaceContainer)
-                        .padding(start = MainContentPadding, end = MainContentPadding, bottom = MainContentPadding),
+                        .padding(start = startPadding, end = MainContentPadding, bottom = MainContentPadding),
             ) {
                 StandardContentSurface(
                     route = route,

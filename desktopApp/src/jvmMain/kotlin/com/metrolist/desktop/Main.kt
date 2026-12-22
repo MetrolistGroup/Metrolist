@@ -116,6 +116,7 @@ import com.metrolist.desktop.storage.SongCacheManager
 import com.metrolist.desktop.ui.DesktopDensityProvider
 import com.metrolist.desktop.ui.components.DesktopMenuBar
 import com.metrolist.desktop.ui.components.DesktopPlayerVisibility
+import com.metrolist.desktop.ui.components.DesktopTitleBarHeight
 import com.metrolist.desktop.ui.components.FloatingSearchOverlay
 import com.metrolist.desktop.ui.components.FullscreenPlayerView
 import com.metrolist.desktop.ui.components.LocalCaptionBarInsets
@@ -166,6 +167,7 @@ import com.metrolist.desktop.utils.prepareDesktopRelaunch
 import com.metrolist.desktop.window.DesktopContentVisibility
 import com.metrolist.desktop.window.DesktopWindow
 import com.metrolist.desktop.window.DesktopWindowScope
+import com.metrolist.desktop.window.DisplayWakeLockEffect
 import com.metrolist.desktop.window.IconResources
 import com.metrolist.desktop.window.LinuxWindowFrame
 import com.metrolist.desktop.window.WindowFrame
@@ -353,6 +355,7 @@ private fun DesktopWindowScope.AppContent(
         val playerObscuresContent = isExpandedPlayerVisible && playerVisibility.currentState && playerVisibility.isIdle
         var settingsFullyVisible by remember { mutableStateOf(false) }
         val settingsObscuresContent = UiState.showSettings && settingsFullyVisible
+        DisplayWakeLockEffect(contentObscured = { UiState.showSettings && settingsFullyVisible })
         checkDarkMode(
             if (isExpandedPlayerVisible && !UiState.showSettings && !UiState.isRefreshingApp) {
                 Settings.shared.playerBackgroundStyle != PlayerBackgroundStyle.SOLID || !colorScheme.surfaceContainer.isLight()
@@ -1636,7 +1639,7 @@ private fun runDesktopApp(args: Array<String>) {
             title = windowTitle,
             state = windowState,
             visible = !ComposeTrayManager.isHiddenAtStart,
-            frameStyle = if (isLinux && !useSystemWindowFrame) WindowFrameStyle.Custom else WindowFrameStyle.System,
+            frameStyle = if (!OsUtil.isWindows && !useSystemWindowFrame) WindowFrameStyle.Custom else WindowFrameStyle.System,
             transparent = false,
             icon = dynamicIcon,
             minimumSize = DpSize(800.dp, 500.dp),
@@ -1695,7 +1698,9 @@ private fun runDesktopApp(args: Array<String>) {
                                         startup.frameDrawn(backendReady = false)
                                     },
                             ) {
-                                Column(Modifier.padding(24.dp)) {
+                                // The custom macOS frame draws its window buttons over the content.
+                                val titleBarInset = if (OsUtil.isMac && !useSystemWindowFrame) DesktopTitleBarHeight else 0.dp
+                                Column(Modifier.padding(top = titleBarInset).padding(24.dp)) {
                                     Text(stringResource(Res.string.app_name), style = MaterialTheme.typography.titleLarge)
                                     HomeLoadingPlaceholder(Modifier.fillMaxSize().padding(top = 24.dp))
                                 }
@@ -1749,21 +1754,6 @@ private fun runDesktopApp(args: Array<String>) {
                     frame.minimumSize = java.awt.Dimension(800, 500)
                 } catch (_: Exception) {
                 }
-            }
-
-            DisposableEffect(useSystemWindowFrame, awtFrame) {
-                val frame = awtFrame
-                if (OsUtil.isMac && !useSystemWindowFrame && frame != null) {
-                    try {
-                        val rootPane = frame.rootPane
-                        rootPane.putClientProperty("apple.awt.fullWindowContent", true)
-                        rootPane.putClientProperty("apple.awt.transparentTitleBar", true)
-                        rootPane.putClientProperty("apple.awt.windowTitleVisible", false)
-                        rootPane.putClientProperty("apple.awt.draggableWindowBackground", false)
-                    } catch (_: Exception) {
-                    }
-                }
-                onDispose { }
             }
 
             val placementBeforeMinimize = remember { mutableStateOf<WindowPlacement?>(null) }

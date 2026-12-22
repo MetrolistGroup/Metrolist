@@ -8,7 +8,7 @@ Gradle and desktop packaging reject Java 25 builds older than 25.0.5.1 because o
 
 JVM tests and desktop launchers enable native access for Skiko, JNA, SQLite and Conscrypt. They allow the Unsafe memory access that protobuf and DataStore use on Java 25.
 
-`gradle.properties` caps the Gradle daemon at 4 GB of heap and 1 GB of metaspace, runs Kotlin in that daemon, limits builds to 4 parallel workers and stops idle daemons after 30 minutes. Android lint and Kotlin/Native compilation also run inside the daemon, so a full Android, desktop and iOS check with more workers or less heap can fail with `GC overhead limit exceeded` even when the machine has free memory. Override these values in `~/.gradle/gradle.properties` instead of editing the shared file. If combined checks exhaust the heap, increase `org.gradle.jvmargs` for that invocation and use `--no-parallel`.
+`gradle.properties` caps the Gradle daemon at 4 GB of heap, 1 GB of metaspace and 512 MB of reserved JIT code cache, runs Kotlin in that daemon, limits builds to 4 parallel workers and stops idle daemons after 30 minutes. Android lint and Kotlin/Native compilation also run inside the daemon, so a full Android, desktop and iOS check with more workers or less heap can fail with `GC overhead limit exceeded` even when the machine has free memory. Override these values in `~/.gradle/gradle.properties` instead of editing the shared file. If combined checks exhaust the heap, increase `org.gradle.jvmargs` for that invocation and use `--no-parallel`.
 
 Kotlin and the Compose compiler share the catalog's `kotlin` version. Common-source edits may compile non-incrementally, and fresh CI checkouts always do. KLIB cross compilation is disabled because the iOS cinterop requires Apple SDKs; build iOS targets on macOS. If a local build misbehaves after changing an expect/actual pair, clean `:shared`. Read [build-performance.md](build-performance.md) before changing compiler or heap settings. A no-op build does not measure performance after a source edit.
 
@@ -96,11 +96,15 @@ Bundled alternate launcher icons keep their preference IDs, Android `MainActivit
 
 ## Persistence
 
-The database uses [Room 3](https://developer.android.com/jetpack/androidx/releases/room3) with the Android system SQLite driver, the desktop JDBC driver and the iOS bundled driver. All platforms share one migration chain, exported under `shared/schemas/`. Migration tests build fixtures from schema 62 and the historical Room 2 exports on every platform, so never replace or regenerate old exports. Keep migrations compatible with existing installs; Android SQLite before 3.23 needs numeric boolean defaults.
+The database uses [Room 3](https://developer.android.com/jetpack/androidx/releases/room3) with the Android system SQLite driver, the desktop JDBC driver and the iOS bundled driver. All platforms share one migration chain, exported under `shared/schemas/`. Shared callbacks and migrations belong in `configureMusicDatabase`, which every platform builder calls. Migration tests build fixtures from schema 62 and the historical Room 2 exports on every platform, so never replace or regenerate old exports. `scripts/check_released_schemas.py` rejects a change to any schema that a stable release shipped; add a new version and a migration instead. Keep migrations compatible with existing installs; Android SQLite before 3.23 needs numeric boolean defaults.
 
 Preserve duplicate queue occurrences and revision-bound checkpoints. Commit the full queue before its position checkpoint so an interrupted write cannot combine two queues.
 
-Backup restore must roll back to the exact prior settings, and exports must reject destinations that point at the live database or its SQLite sidecars. Restore validates the staged database against a fresh Room schema before writing anything; `BackupDatabaseValidationTest` covers this. Legacy database conversion is shared by Android onboarding, manual restore and the desktop and iOS restores.
+Backup restore must roll back to the exact prior settings, and exports must reject destinations that point at the live database or its SQLite sidecars. Restore validates the staged database against a fresh Room schema before writing anything; `BackupDatabaseValidationTest` covers this. `prepareRestoredDatabase` runs the version checks, conversion and migration for all three platforms. Legacy database conversion is also shared with Android onboarding.
+
+Settings that describe one device, such as the update install method and automatic installs, belong in `nonPortableKeys`. They stay out of exports, and a restore ignores them.
+
+Restore skips settings that this version does not have, so removing a setting cannot break older backups. Add a removed key to `convertedPortableSettingTypes` only when `importSettings` converts it to a replacement.
 
 ### Import from another app
 

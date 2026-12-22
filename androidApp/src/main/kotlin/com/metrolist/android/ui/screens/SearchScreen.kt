@@ -55,7 +55,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -72,6 +71,7 @@ import com.metrolist.android.LocalPlayerExpanded
 import com.metrolist.android.LocalPlaylistAdder
 import com.metrolist.android.extensions.findActivity
 import com.metrolist.android.playback.LocalPlayerConnection
+import com.metrolist.android.playback.resolveIncomingPlaybackSong
 import com.metrolist.android.ui.component.SwipeGestureHandler
 import com.metrolist.android.ui.menu.AlbumMenu
 import com.metrolist.android.ui.menu.ArtistMenu
@@ -79,8 +79,9 @@ import com.metrolist.android.ui.menu.PlaylistMenu
 import com.metrolist.android.ui.menu.PodcastMenu
 import com.metrolist.android.ui.menu.SongMenu
 import com.metrolist.android.ui.utils.playSong
+import com.metrolist.android.ui.utils.withAlbumSongs
 import com.metrolist.android.utils.copyToClipboard
-import com.metrolist.android.utils.startActivitySafely
+import com.metrolist.android.utils.shareText
 import com.metrolist.android.viewmodels.SearchViewModel
 import com.metrolist.innertubex.utils.YouTubeUrlParser
 import com.metrolist.shared.generated.resources.Res
@@ -97,7 +98,6 @@ import com.metrolist.shared.generated.resources.voice_search_unavailable
 import com.metrolist.shared.generated.resources.youtube_music
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
-import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.EpisodeItem
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.PodcastItem
@@ -145,6 +145,7 @@ fun SearchScreen(
     val albumLinkText = stringResource(Res.string.album_link)
     val artistLinkText = stringResource(Res.string.artist_link)
     val playlistLinkText = stringResource(Res.string.playlist_link)
+    val youtubeMusicLabel = stringResource(Res.string.youtube_music)
 
     val searchUiState by searchViewModel.shared.uiState.collectAsState()
     val query = searchUiState.query
@@ -283,18 +284,12 @@ fun SearchScreen(
 
             is YouTubeUrlParser.ParsedUrl.Video -> {
                 scope.launch {
-                    val info =
-                        runCatching {
-                            GlobalYouTubeRepository.instance.getSongPlayerInformation(parsed.id)
-                        }.getOrNull()
                     val song =
-                        SongItem(
-                            id = parsed.id,
-                            title = info?.title ?: parsed.id,
-                            thumbnail = info?.thumbnail,
-                            artists = listOf(ArtistTiny(id = null, name = info?.artist ?: getString(Res.string.youtube_music))),
-                            album = null,
-                            duration = info?.durationSeconds,
+                        resolveIncomingPlaybackSong(
+                            videoId = parsed.id,
+                            fallbackArtist = youtubeMusicLabel,
+                            loadMetadata = GlobalYouTubeRepository.instance::getSongMetadata,
+                            loadPlayerInformation = GlobalYouTubeRepository.instance::getSongPlayerInformation,
                         )
                     playerConnection?.playSong(song, "", startPositionMs = parseYouTubeStartPositionMs(text))
                 }
@@ -599,14 +594,7 @@ fun SearchScreen(
             onAddToQueue = { playerConnection?.addToQueue(song) },
             onLike = { SongLikeState.toggleLike(song) },
             onShare = {
-                val shareIntent =
-                    Intent(Intent.ACTION_SEND).apply {
-                        type = "text/plain"
-                        putExtra(Intent.EXTRA_TEXT, ShareUrls.song(song.id))
-                    }
-                val chooser = Intent.createChooser(shareIntent, shareSongText)
-                chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                context.startActivitySafely(chooser)
+                context.shareText(ShareUrls.song(song.id), shareSongText)
             },
             onGoToAlbum = song.album?.id?.let { albumId -> { navigator.navigate(Screen.Album(albumId)) } },
             onGoToArtist = { navigator.navigate(Screen.Artist(it)) },
@@ -623,14 +611,7 @@ fun SearchScreen(
             },
             onAddToQueue = {
                 showAlbumMenu = null
-                scope.launch {
-                    playerConnection?.addToQueue(
-                        GlobalYouTubeRepository.instance
-                            .getAlbum(album.id)
-                            ?.songs
-                            .orEmpty(),
-                    )
-                }
+                scope.withAlbumSongs(album) { songs -> playerConnection?.addToQueue(songs) }
             },
             onShare = {
                 showAlbumMenu = null
@@ -668,15 +649,7 @@ fun SearchScreen(
             onPlayNext = { withPodcastSongs(podcast) { playerConnection?.addToQueue(it, playNext = true) } },
             onAddToQueue = { withPodcastSongs(podcast) { playerConnection?.addToQueue(it) } },
             onShare = {
-                context.startActivitySafely(
-                    Intent.createChooser(
-                        Intent(Intent.ACTION_SEND).apply {
-                            type = "text/plain"
-                            putExtra(Intent.EXTRA_TEXT, ShareUrls.podcast(podcast.id))
-                        },
-                        sharePodcastText,
-                    ),
-                )
+                context.shareText(ShareUrls.podcast(podcast.id), sharePodcastText)
             },
         )
     }

@@ -27,6 +27,8 @@ import org.w3c.dom.Node
 import java.util.Locale
 import java.util.zip.ZipFile
 import javax.xml.parsers.DocumentBuilderFactory
+import javax.xml.stream.XMLInputFactory
+import javax.xml.stream.XMLStreamConstants
 import javax.xml.transform.TransformerFactory
 import javax.xml.transform.dom.DOMSource
 import javax.xml.transform.stream.StreamResult
@@ -190,6 +192,10 @@ java {
     }
 }
 
+composeCompiler {
+    includeTraceMarkers.set(false)
+}
+
 val sentryAuthToken = providers.environmentVariable("SENTRY_AUTH_TOKEN").filter(String::isNotBlank)
 val appVersion = rootProject.extra["metroforkVersionName"] as String
 // Fork releases are stable even though their version carries commit hash build metadata.
@@ -208,8 +214,7 @@ val bundledLanguageTags =
         .filter { it.isDirectory && it.name.startsWith("values-") && it.name != "values-xml" }
         .filter { directory ->
             val catalog = File(directory, "strings.xml").takeIf(File::isFile) ?: return@filter false
-            val root = bundledLanguageParser.parse(catalog).documentElement
-            root.getElementsByTagName("string").length > 0 || root.getElementsByTagName("plurals").length > 0
+            catalogHasEntries(catalog)
         }.map { directory ->
             val qualifier = directory.name.removePrefix("values-")
             val languageTag =

@@ -1,11 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Upstream InnerTune strings -->
+<!-- Do not add new features here -->
+<!-- Try to re-use strings here, but be careful on its usage e.g. verb vs noun -->
+<!-- "InnerTune" is replaced with "Metrolist" -->
 <!-- Imported from the official Metrolist Android translations. --><!-- Source revision: 6ee482cbe3a076092436a3cb1b53571ffead3097 --><!-- See docs/translation-attribution.md for credits and licensing. --><resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Bottom navigation -->
     <string name="home">الرئيسية</string>
     <string name="offline_mode">وضع عدم الاتصال</string>
     <string name="songs">أغاني</string>
     <string name="artists">فنانون</string>
+    <string name="verified_artists">فنانون موثّقون</string>
     <string name="albums">ألبومات</string>
     <string name="playlists">قوائم الأغاني</string>
+    <!-- Top bar -->
     <plurals name="n_selected">
         <item quantity="zero">%1$d تم اختياره</item>
         <item quantity="one">%1$d تم اختياره</item>
@@ -14,6 +21,7 @@
         <item quantity="many">%1$d تم اختيارها</item>
         <item quantity="other">%1$d تم اختيارهم</item>
     </plurals>
+    <!-- Home -->
     <string name="history">سجل الاستماع</string>
     <string name="mood_and_genres">الأوضاع والتصنيف</string>
     <string name="account">حساب</string>
@@ -25,11 +33,13 @@
     <string name="podcasts_for_you">بودكاست لك</string>
     <string name="recap">ملخص</string>
     <string name="home_unavailable">الصفحة الرئيسية غير متوفرة</string>
+    <!-- History -->
     <string name="today">اليوم</string>
     <string name="yesterday">أمس</string>
     <string name="this_week">الأسبوع الحالي</string>
     <string name="last_week">الأسبوع الماضي</string>
     <string name="most_viewed_videos">المقاطع الموسيقية الأكثر إستماعا</string>
+    <!-- Search -->
     <string name="search">ابحث</string>
     <string name="search_library">ابحث في مكتبتك</string>
     <string name="filter_library">مكتبة</string>
@@ -38,13 +48,18 @@
     <string name="filter_videos">فيديوهات</string>
     <string name="filter_community_playlists">قوائم تشغيل من المجتمع</string>
     <string name="filter_featured_playlists">قوائم أغاني مقترحة</string>
+    <!-- Album screen -->
     <string name="other_versions">إصدارات اخرى</string>
+    <!-- Playlist -->
     <string name="liked_songs">أغاني مفضلة</string>
     <string name="downloaded_songs">أغاني تم تنزيلها</string>
+    <!-- Button -->
     <string name="retry">أعد المحاولة</string>
     <string name="shuffle">خلط</string>
     <string name="reset">إعادة إلى الوضع الأصلي</string>
+    <string name="settings_reset_to_default">إعادة تعيين الإعدادات</string>
     <string name="mix">خليط</string>
+    <!-- Menu -->
     <string name="details">تفاصيل</string>
     <string name="edit">عدل</string>
     <string name="start_radio">بدء الراديو</string>
@@ -68,10 +83,30 @@
         <item quantity="many">تم تحميل %1$d من %2$d اغنية، %3$d فشلت</item>
         <item quantity="other">تم تحميل %1$d من %2$d اغنية، %3$d فشلت</item>
     </plurals>
+    <plurals name="downloads_failed_banner">
+        <item quantity="zero">%1$d فشل تحميله</item>
+        <item quantity="one">%1$d فشل تحميله</item>
+        <item quantity="two">%1$d فشل تحميلهم</item>
+        <item quantity="few">%1$d فشل تحميلهم</item>
+        <item quantity="many">%1$d فشل تحميلهم</item>
+        <item quantity="other">%1$d فشل تحميلهم</item>
+    </plurals>
+    <plurals name="download_queue_pending">
+        <item quantity="zero">%1$d في انتظار التحميل</item>
+        <item quantity="one">%1$d في انتظار التحميل</item>
+        <item quantity="two">%1$d في انتظار التحميل</item>
+        <item quantity="few">%1$d في انتظار التحميل</item>
+        <item quantity="many">%1$d في انتظار التحميل</item>
+        <item quantity="other">%1$d في انتظار التحميل</item>
+    </plurals>
+    <string name="download_paused">متوقف مؤقتا</string>
     <string name="download_pause_all">إيقاف الكل مؤقتا</string>
     <string name="download_resume_all">أكمل الكل</string>
     <string name="download_cancel_all">إلغاء الكل</string>
+    <string name="downloads_empty">لا يوجد تنزيل جارٍ حالياً</string>
+    <string name="downloads_empty_hint">الأغاني المحفوظة للاستماع دون اتصال ستظهر هنا أثناء عملية التنزيل.</string>
     <string name="remove_download">حذف التنزيل</string>
+    <string name="remove_all_downloads">حذف كل التحميلات</string>
     <string name="add_to_playlist">أضف إلى قائمة الأغاني</string>
     <string name="view_artist">عرض الفنان</string>
     <string name="view_song_info">عرض معلومات الأغنية</string>
@@ -81,16 +116,17 @@
     <string name="delete">امسح</string>
     <string name="remove_from_queue">امسح من قائمة الانتظار</string>
     <string name="search_online">ابحث على الإنترنت</string>
+    <!-- Sort menu -->
     <string name="sort_by_create_date">تاريخ الإضافة</string>
     <string name="sort_by_name">الاسم</string>
     <string name="sort_by_year">السنة</string>
+    <!-- Dialog -->
     <string name="media_id">الرقم التعريفي للوسيط</string>
     <string name="mime_type">نوع MIME</string>
     <string name="codecs">حزم الترميز وفك الترميز</string>
     <string name="bitrate">معدل البتات</string>
     <string name="sample_rate">معدل أخذ العينات</string>
     <string name="loudness">شدة الصوت</string>
-    <string name="loudness_value">%1$s dB</string>
     <string name="volume">مستوى الصوت</string>
     <string name="file_size">حجم الملف</string>
     <string name="unknown">غير معروف</string>
@@ -103,10 +139,17 @@
     <string name="song_artists">فنانون الأغنية</string>
     <string name="save">احتفظ</string>
     <string name="edit_playlist">عدل قائمة التشغيل</string>
+    <string name="edit_playlist_cover">تعديل غلاف قائمه التشغيل</string>
+    <string name="edit_playlist_cover_note">لتغيير غلاف قائمة التشغيل، يلزم ربط حسابك برقم هاتف وتأكيده على YouTube Music</string>
+    <string name="edit_playlist_cover_note_wait">بعد اختيار الصورة، يرجى الانتظار لحظات قليلة حتى يظهر الغلاف الجديد في قائمة التشغيل الخاصة بك</string>
+    <string name="choose_from_library">اختر من المكتبة</string>
+    <string name="remove_custom_image">حذف الصورة المخصصة</string>
+    <string name="playlist_cover_update_failed">تعذر تحديث غلاف قائمة التشغيل</string>
     <string name="create_playlist">أنشئ قائمة تشغيل</string>
     <string name="error_playlist_name_empty">اسم قائمة الأغاني لا يمكن أن يكون فارغًا.</string>
     <string name="duplicates">نسخ مكررة</string>
     <string name="add_anyway">أضف على أي حال</string>
+    <!-- Noun -->
     <plurals name="n_artist">
         <item quantity="zero">%1$d من الفنانون</item>
         <item quantity="one">الفنان</item>
@@ -147,7 +190,9 @@
         <item quantity="many">%1$d عام</item>
         <item quantity="other">%1$d عام</item>
     </plurals>
+    <!-- Snackbar -->
     <string name="undo">تراجع</string>
+    <!-- Player -->
     <string name="lyrics_not_found">لم يتم العثور على كلمات</string>
     <string name="sleep_timer">مؤقت النوم</string>
     <string name="sleep_timer_end_current_song">نهايه الأغنية الحالية</string>
@@ -155,15 +200,19 @@
     <string name="sleep_timer_remaining">تبقى: %1$s</string>
     <string name="sleep_timer_cancel">إلغاء مؤقِت النوم</string>
     <string name="error_unknown">خطأ غير معروف</string>
+    <!-- Player action -->
     <string name="action_like">أعجبتني</string>
     <string name="repeat_mode_off">وضع التكرار موقف</string>
     <string name="repeat_mode_one">كرر الأغنية الحالية</string>
     <string name="repeat_mode_all">كرر قائمة الانتظار</string>
+    <!-- Queue Title -->
     <string name="up_next">القادم</string>
     <string name="queue_loading">جارٍ تحميل قائمة الانتظار…</string>
     <string name="calculating">جاري الحساب…</string>
     <string name="suggested_tracks">ترشيحات</string>
+    <!-- Notification name -->
     <string name="playback_notification_channel_name">التشغيل</string>
+    <!-- Settings -->
     <string name="settings">إعدادات</string>
     <string name="theme_mode">نوع المظهر</string>
     <string name="pure_black">أسود نقي</string>
@@ -181,6 +230,7 @@
     <string name="audio_quality_high">عالي</string>
     <string name="audio_quality_low">منخفض</string>
     <string name="queue">قائمة الانتظار</string>
+    <string name="now_playing">قيد التشغيل</string>
     <string name="persistent_queue">قائمة انتظار ثابتة</string>
     <string name="persistent_queue_desc">استعد قائمة انتظارك الأخيرة عند بدء تشغيل التطبيق</string>
     <string name="auto_load_more">تحميل تلقائي لمزيد من الأغاني</string>
@@ -194,13 +244,12 @@
     <string name="music_video_quality" tools:ignore="MissingTranslation">جودة الفيديوهات الموسيقية</string>
     <string name="music_video_quality_desc" tools:ignore="MissingTranslation">الجودة الافتراضية للفيديوهات الموسيقية</string>
     <string name="music_video_quality_auto" tools:ignore="MissingTranslation">تلقائي</string>
-    <string name="music_video_quality_resolution" tools:ignore="MissingTranslation" translatable="false">%1$sp</string>
     <string name="music_video_resolution" tools:ignore="MissingTranslation">جودة الفيديو</string>
     <string name="music_video_resolution_desc" tools:ignore="MissingTranslation">تغير الجودة للفيديو الموسيقي الحالي</string>
     <string name="music_video_resolution_current" tools:ignore="MissingTranslation">يعرض الآن</string>
     <string name="music_video_cache" tools:ignore="MissingTranslation">التخزين المؤقت للفيديوهات الموسيقية</string>
     <string name="clear_music_video_cache" tools:ignore="MissingTranslation">مسح التخزين المؤقت للفيديوهات الموسيقية</string>
-    <string xmlns:tools="http://schemas.android.com/tools" name="clear_music_video_cache_desc" tools:ignore="MissingTranslation">حذف نتائج المطابقة المخزنة مؤقتًا بين الأغاني والفيديوهات</string>
+    <string name="clear_music_video_cache_desc" tools:ignore="MissingTranslation">حذف نتائج المطابقة المخزنة مؤقتًا بين الأغاني والفيديوهات</string>
     <string name="image_cache">ذاكرة تخزين الصور المؤقتة</string>
     <string name="song_cache">ذاكرة تخزين الأغاني المؤقتة</string>
     <string name="unlimited">غير محدود</string>
@@ -216,6 +265,7 @@
     <string name="song_cache_location_shared_media">مجلد ملفات مشترك</string>
     <string name="song_cache_location_shared_media_desc">يظهر داخل ملف Android/media لتطبيقات إدارة الملفات وفحص الوسائط</string>
     <string name="song_cache_location_custom">مجلد مخصص</string>
+    <string name="song_cache_location_custom_desc">مجلد مخصص تم اختياره من خلال منتقي ملفات النظام</string>
     <string name="song_cache_directory">مسار التخزين المؤقت للأغاني</string>
     <string name="size_used">%1$s تم تخزينه</string>
     <string name="storage_in_total">الإجمالي %1$s</string>
@@ -224,75 +274,11 @@
     <string name="podcasts">بودكاست</string>
     <string name="download_location">مسار التنزيل</string>
     <string name="animated_cover_resolution">جودة الاغلفة المتحركة</string>
+    <string name="animated_cover_resolution_desc">تستخدم المقاطع ذات الدقة الواحدة دقتها الأصلية</string>
     <string name="animated_cover_resolution_low">منخفضة (360p)</string>
     <string name="animated_cover_resolution_medium">متوسطة (720p)</string>
     <string name="animated_cover_resolution_high">عالية (1080p)</string>
     <string name="animated_cover_resolution_original">اصلية</string>
-    <string name="enable_animated_covers">تفعيل الأغلفة المتحركة</string>
-    <string name="enable_animated_covers_desc">عرض أغلفة الألبومات المتحركة من Apple Music عند توفرها. يستهلك ذلك سعة تخزين إضافية وبيانات هاتف أكثر.</string>
-    <string name="pause_listen_history">إيقاف سجل الاستماع مؤقتًا</string>
-    <string name="queue_youtube_history_when_offline">حفظ سجل YouTube أثناء عدم الاتصال</string>
-    <string name="queue_youtube_history_when_offline_desc">عند التفعيل، يعيد التطبيق محاولة مزامنة الأغاني المؤهلة لسجل الاستماع بعد عودة الاتصال. تظل إعدادات إيقاف السجل مؤقتاً ومدته سارية.</string>
-    <string name="search_history">سجل البحث</string>
-    <string name="pause_search_history">إيقاف سجل البحث مؤقتًا</string>
-    <string name="clear_search_history">مسح سجل البحث</string>
-    <string name="hide_explicit">اخفي المحتوى الصريح</string>
-    <string name="action_backup">نسخة احتياطيه</string>
-    <string name="action_restore">استعادة</string>
-    <string name="backup_create_success">تم إنشاء النسخة الاحتياطية بنجاح</string>
-    <string name="backup_create_failed">تعذر إنشاء نسخة احتياطية</string>
-    <string name="restore_failed">فشل في استعادة النسخة الاحتياطية</string>
-    <string name="dismiss">صرف</string>
-    <string name="preview">معاينة</string>
-    <string name="about">حول</string>
-    <string name="settings_content_title">محتوى</string>
-    <string name="appearance_title">مظهر</string>
-    <string name="appearance_theme">سمة</string>
-    <string name="app_font_system">الإعدادات الافتراضية للنظام</string>
-    <string name="appearance_player">مشغل</string>
-    <string name="appearance_misc">متنوعات</string>
-    <string name="appearance_default_open_tab">النافذة الافتراضية عند الفتح</string>
-    <string name="player_settings_title">المشغل والصوت</string>
-    <string name="lyrics_text_position_left">يسار</string>
-    <string name="lyrics_text_position_center">المنتصف</string>
-    <string name="lyrics_text_position_right">يمين</string>
-    <string name="privacy_settings_title">خصوصية</string>
-    <string name="sentry_reporting">تقارير الأعطال والأداء</string>
-    <string name="sentry_reporting_desc">يرسل الأعطال والأخطاء وبيانات الأداء وتفاصيل التشغيل مثل معلومات المقطع إلى Sentry. يزيل بيانات الاعتماد.</string>
-    <string name="backup_restore_title">النسخ الاحتياطي والاستعادة</string>
-    <string name="import_playlist">استورد قائمة الأغاني</string>
-    <string name="playlist_name">اسم قائمة الأغاني</string>
-    <string name="equalizer">موازن الصوت</string>
-    <string name="lyrics_timing_unsynced">كلمات غير متزامنة</string>
-    <string name="lyrics_timing_line_synced">كلمات متزامنة حسب السطر</string>
-    <string name="lyrics_timing_word_synced">كلمات متزامنة حسب الكلمة</string>
-    <string name="artist">الفنان</string>
-    <string name="liked">أعجبك</string>
-    <string name="widget_music_player">مشغل الموسيقى</string>
-    <string name="ai_deepl_formality_default">الافتراضي</string>
-    <string name="downloading">يتم التنزيل</string>
-    <string name="remove_from_playlist">امسح من قائمة الأغاني</string>
-    <string name="radio">راديو</string>
-    <string name="imported_playlist">قائمة أغاني مستوردة</string>
-    <string name="bitrate_value">%1$d كيلوبت/ث</string>
-    <string name="sample_rate_value">%1$d هرتز</string>
-    <string name="import_error_unsupported_playlist_entries">تحتوي قائمة التشغيل هذه على ملفات محلية أو روابط مباشرة لا يستطيع Android الوصول إليها. استورد قائمة تشغيل تحتوي على روابط YouTube، أو اختر الملفات المحلية على سطح المكتب.</string>
-    <string name="import_error_local_files_require_local_playlist">لا يمكن استيراد ملفات الصوت المحلية إلا إلى قائمة تشغيل محلية.</string>
-    <string name="import_error_file_read_failed">تعذرت قراءة ملف قائمة التشغيل. اختره مرة أخرى وامنح إذن الوصول إلى الملف.</string>
-    <string name="startup_error_title">خطأ في بدء تشغيل Metrolist</string>
-    <string name="lyrics_show_translations">إظهار الترجمات</string>
-    <string name="artist_latest_release">أحدث إصدار</string>
-    <string name="top_tracks">أشهر المقاطع</string>
-    <string name="subscribers">المشتركون</string>
-    <plurals name="song_count">
-        <item quantity="one">%1$d أغنية</item>
-        <item quantity="two">أغنيتان</item>
-        <item quantity="few">%1$d أغانٍ</item>
-        <item quantity="many">%1$d أغنية</item>
-        <item quantity="other">%1$d أغنية</item>
-        <item quantity="zero">%1$d أغنية</item>
-    </plurals>
-    <string name="animated_cover_resolution_desc">تستخدم المقاطع ذات الدقة الواحدة دقتها الأصلية</string>
     <string name="apple_music_artist_images_title">صور فناني Apple Music</string>
     <string name="apple_music_artist_images_description">عرض صور الفنانين بدقة عالية من Apple Music في صفحاتهم الشخصية</string>
     <string name="apple_music_artist_videos_title">فيديوهات ملفات تعريف فناني Apple Music</string>
@@ -303,11 +289,18 @@
     <string name="youtube_canvas_quality_desc">دقة فيديوهات YouTube music المعروضة كخلفية (Canvas)</string>
     <string name="youtube_video_canvas">لوحة فيديو YouTube</string>
     <string name="play_music_videos">تشغيل مقاطع الفيديو الموسيقية</string>
-    <string name="video">فيديو</string>
-    <string name="canvas_content_order">ترتيب محتوى Canvas</string>
-    <string name="canvas_content_order_desc">اختر مصدر الأعمال الفنية المتحركة الذي تريد تجربته أولاً</string>
-    <string name="canvas_source_youtube_music_video">فيديو موسيقي من YouTube</string>
-    <string name="song_cache_location_custom_desc">مجلد مخصص تم اختياره من خلال منتقي ملفات النظام</string>
+    <string name="enable_animated_covers">تفعيل الأغلفة المتحركة</string>
+    <string name="enable_animated_covers_desc">عرض أغلفة الألبومات المتحركة من Apple Music عند توفرها. يستهلك ذلك سعة تخزين إضافية وبيانات هاتف أكثر.</string>
+    <string name="pause_listen_history">إيقاف سجل الاستماع مؤقتًا</string>
+    <string name="settings_history_playlists">قوائم التشغيل المبنية على سجل الاستماع</string>
+    <string name="settings_history_playlists_desc">توليد قوائم تشغيل أسبوعية و شهرية بناء على سجل استماعك، وتحديثها تلقائياً داخل مكتبتك.</string>
+    <string name="history_playlist_weekly">الأغاني الأكثر استماعاً هذا الأسبوع</string>
+    <string name="history_playlist_monthly">الأغاني الأكثر استماعاً هذا الشهر</string>
+    <string name="queue_youtube_history_when_offline">حفظ سجل YouTube أثناء عدم الاتصال</string>
+    <string name="queue_youtube_history_when_offline_desc">عند التفعيل، يعيد التطبيق محاولة مزامنة الأغاني المؤهلة لسجل الاستماع بعد عودة الاتصال. تظل إعدادات إيقاف السجل مؤقتاً ومدته سارية.</string>
+    <string name="search_history">سجل البحث</string>
+    <string name="pause_search_history">إيقاف سجل البحث مؤقتًا</string>
+    <string name="clear_search_history">مسح سجل البحث</string>
     <string name="settings_clear_search_history_description">حذف سجل البحث المحفوظ على هذا الجهاز وفي يوتيوب</string>
     <string name="settings_clear_search_history_confirm_message">سيؤدي هذا إلى إزالة جميع سجلات البحث المحفوظة. لا يمكن التراجع عن هذا الإجراء.</string>
     <string name="settings_show_secret">إظهار السّر</string>
@@ -315,10 +308,103 @@
     <string name="block_screenshots">منع التقاط الشاشة</string>
     <string name="block_screenshots_desc">يحظر لقطات الشاشة وتسجيلها. يخفي أيضاً محتوى التطبيق من شاشة التطبيقات الأخيرة والشاشات الأخرى غير الآمنة.</string>
     <string name="hidden_playlists">العناصر المخفية في المكتبة</string>
+    <string name="hidden_playlists_desc">استرجاع المحتوى المخفي من مكتبتك</string>
+    <string name="hide_from_library_local">إخفاء محليًا</string>
+    <string name="hide_explicit">اخفي المحتوى الصريح</string>
+    <string name="action_backup">نسخة احتياطيه</string>
+    <string name="action_restore">استعادة</string>
+    <string name="backup_create_success">تم إنشاء النسخة الاحتياطية بنجاح</string>
+    <string name="backup_create_failed">تعذر إنشاء نسخة احتياطية</string>
+    <string name="restore_failed">فشل في استعادة النسخة الاحتياطية</string>
+    <string name="dismiss">صرف</string>
+    <string name="preview">معاينة</string>
+    <string name="about">حول</string>
+    <!-- Discord Settings -->
+    <!-- Integrations Screen -->
+    <!-- Settings Screen -->
+    <string name="settings_content_title">محتوى</string>
+    <!-- Appearance Settings -->
+    <string name="appearance_title">مظهر</string>
+    <string name="appearance_theme">سمة</string>
+    <string name="app_font_system">الإعدادات الافتراضية للنظام</string>
+    <string name="appearance_player">مشغل</string>
+    <string name="appearance_misc">متنوعات</string>
+    <string name="appearance_default_open_tab">النافذة الافتراضية عند الفتح</string>
+    <!-- Player Settings -->
+    <string name="player_settings_title">المشغل والصوت</string>
+    <!-- Lyrics Settings -->
+    <string name="lyrics_text_position_left">يسار</string>
+    <string name="lyrics_text_position_center">المنتصف</string>
+    <string name="lyrics_text_position_right">يمين</string>
+    <!-- Privacy Settings -->
+    <string name="privacy_settings_title">خصوصية</string>
+    <string name="sentry_reporting">تقارير الأعطال والأداء</string>
+    <string name="sentry_reporting_desc">يرسل الأعطال والأخطاء وبيانات الأداء وتفاصيل التشغيل مثل معلومات المقطع إلى Sentry. يزيل بيانات الاعتماد.</string>
+    <!-- Settings: Android Auto -->
+    <!-- Settings: Backup & Restore -->
+    <string name="backup_restore_title">النسخ الاحتياطي والاستعادة</string>
+    <string name="import_playlist">استورد قائمة الأغاني</string>
+    <string name="playlist_name">اسم قائمة الأغاني</string>
+    <!-- Settings: Content Filters -->
+    <!-- Settings: Listen Together -->
+    <!-- Verb for the tab that starts a room. listen_together_host names the host role. -->
+    <!-- Settings: Player Style -->
+    <string name="equalizer">موازن الصوت</string>
+    <string name="lyrics_timing_unsynced">كلمات غير متزامنة</string>
+    <string name="lyrics_timing_line_synced">كلمات متزامنة حسب السطر</string>
+    <string name="lyrics_timing_word_synced">كلمات متزامنة حسب الكلمة</string>
+    <!-- Settings: Updates -->
+    <!-- Release date and platform-localized relative age; no translatable text. -->
+    <!-- Device Connect (LAN P2P, Spotify Connect-like) -->
+    <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
+    <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
+    <!-- Crash report -->
+    <!-- Side Menu -->
+    <!-- Android UI strings -->
+    <string name="add_to_favorites">إضافة إلى المفضلة</string>
     <string name="openrouter_auth_instruction">ألصق رمز التفويض الذي يعرضه OpenRouter في متصفحك.</string>
     <string name="openrouter_auth_code">رمز التفويض</string>
-    <string name="tempo_and_pitch">سرعة الإيقاع والحدة</string>
-    <string name="playback_pitch">حدة الصوت (أنصاف النغمات)</string>
+    <string name="ai_translation_enable">ترجمة كلمات الأغاني</string>
+    <string name="ai_translation_enable_description">اعرض كلمات الأغاني بلغتك أسفل الكلمات الأصلية</string>
+    <string name="artist">الفنان</string>
+    <string name="artist_latest_release">أحدث إصدار</string>
+    <string name="error_occurred">حدث خطأ</string>
+    <string name="lyrics_romanization_enable">عرض الكلمات بحروف لاتينية</string>
+    <string name="lyrics_romanization_enable_description">اعرض طريقة نطق الكلمات بحروف لاتينية للغات مثل اليابانية والكورية والروسية</string>
+    <string name="remove_from_favorites">إزالة من المفضلة</string>
+    <string name="start_typing_to_search_music">ابدأ الكتابة للبحث في YouTube Music</string>
+    <string name="subscribers">المشتركون</string>
+    <string name="video">فيديو</string>
+    <!-- Shared Compose UI -->
+    <string name="top_period_all_time">كل الوقت</string>
+    <string name="top_period_past_24_hours">آخر 24 ساعة</string>
+    <string name="top_period_past_week">الأسبوع الماضي</string>
+    <string name="top_period_past_month">الشهر الماضي</string>
+    <string name="top_period_past_year">السنة الماضية</string>
+    <plurals name="song_count">
+        <item quantity="zero">%1$d أغنية</item>
+        <item quantity="one">%1$d أغنية</item>
+        <item quantity="two">أغنيتان</item>
+        <item quantity="few">%1$d أغانٍ</item>
+        <item quantity="many">%1$d أغنية</item>
+        <item quantity="other">%1$d أغنية</item>
+    </plurals>
+    <string name="liked">أعجبك</string>
+    <!-- Artist about section -->
+    <!-- Menu descriptions -->
+    <string name="subscribe">اشتراك</string>
+    <!-- Sleep timer -->
+    <!-- Player Settings -->
+    <!-- Romanization Settings -->
+    <string name="lyrics_show_translations">إظهار الترجمات</string>
+    <!-- Lyrics Offset Settings -->
+    <!-- Settings home items -->
+    <!-- Updater -->
+    <!-- Casting -->
+    <string name="cast">التشغيل على التلفزيون ومكبرات الصوت</string>
+    <!-- Lyrics Animation Styles -->
+    <!-- Widget strings -->
+    <string name="widget_music_player">مشغل الموسيقى</string>
     <string name="widget_recognizer_name">التعرف على الموسيقى</string>
     <string name="widget_recognizer_description">حدد الأغاني التي يتم تشغيلها من حولك مباشرة من شاشتك الرئيسية</string>
     <string name="widget_recognizer_tap_to_search">انقر لتحديد الأغنية</string>
@@ -328,6 +414,107 @@
     <string name="widget_recognizer_channel_name">التعرف على الموسيقى</string>
     <string name="widget_recognizer_channel_desc">يعرض إشعارًا أثناء تحديد أغنية من الأداة</string>
     <string name="widget_recognizer_notification_text">تسجيل الصوت لتحديد الأغنية…</string>
+    <!-- Listen Together -->
+    <!-- AI Lyrics Translation -->
+    <string name="ai_deepl_formality_default">الافتراضي</string>
+    <!-- Crash Handler -->
+    <!-- Music Recognition -->
+    <!-- Discord Integration Redesign -->
+    <!-- Restore confirmation dialog -->
+    <!-- Upload songs -->
+    <!-- Temporary onboarding design lab -->
+    <string name="onboarding_welcome_description">اضبط الخصوصية وأذونات النظام قبل الاستماع للمرة الأولى.</string>
+    <string name="onboarding_welcome_privacy_description">اضبط تفضيلات الخصوصية قبل الاستماع لأول مرة.</string>
+    <string name="onboarding_migration_title">مكتبتك من الإصدار 13 موجودة هنا</string>
+    <string name="onboarding_migration_description">عثرنا على قاعدة بيانات مستقلة لـ Metrolist. انقل قوائم الأغاني وسجل الاستماع والأغاني المفضلة وبيانات المكتبة في مكانها. يمكنك استعادة قاعدة البيانات الأصلية إذا فشل النقل.</string>
+    <string name="onboarding_migration_complete_title">تم نقل حسابك</string>
+    <string name="onboarding_migration_complete_description">حسابك وقوائم الأغاني وسجل الاستماع والأغاني المفضلة وبيانات مكتبتك جاهزة في هذا الإصدار من Metrolist.</string>
+    <string name="onboarding_crash_reports_title">ساعد في تحسين Metrolist</string>
+    <string name="onboarding_crash_reports_description">شارك بيانات تشخيصية اختيارية عبر Sentry لمساعدتنا في العثور على المشكلات وإصلاحها. يمكنك تغيير ذلك في أي وقت من الإعدادات.</string>
+    <string name="onboarding_notifications_title">السماح بالإشعارات</string>
+    <string name="onboarding_notifications_description">فعّل التنبيهات للتشغيل والتنزيلات.</string>
+    <string name="onboarding_begin_setup">بدء الإعداد</string>
+    <string name="onboarding_migrate_library">نقل مكتبتي</string>
+    <string name="onboarding_sentry_opt_in">إرسال التقارير عبر Sentry اختياري ولا يُفعّل إلا عند اختيار نعم.</string>
+    <string name="onboarding_sentry_diagnostics">تساعدنا التقارير في تشخيص الأعطال وأخطاء التطبيق ومشكلات التشغيل.</string>
+    <string name="onboarding_sentry_private">تُستبعد بيانات تسجيل الدخول والرموز وملفات تعريف الارتباط وعناوين URL الموقّعة من التقارير.</string>
+    <string name="onboarding_privacy_policy">اقرأ سياسة الخصوصية</string>
+    <string name="onboarding_notification_downloads">تقدم التنزيل</string>
+    <string name="onboarding_notification_playback">تشغيل موثوق في الخلفية</string>
+    <string name="onboarding_step_of">الخطوة %1$d من %2$d</string>
+    <string name="onboarding_finish_title">كل شيء جاهز</string>
+    <string name="onboarding_finish_description">اكتمل الإعداد. ابدأ الاستماع، أو انقل حسابك وبياناتك أولًا.</string>
+    <string name="onboarding_restore_backup">استعادة من نسخة احتياطية</string>
+    <string name="onboarding_settings_hint">افتح الإعدادات من القائمة في أعلى اليمين لتخصيص Metrolist.</string>
+    <string name="onboarding_no_saved_accounts">لم يُعثر على حسابات مرتبطة.</string>
+    <string name="onboarding_account_picture">صورة الملف الشخصي لـ %1$s</string>
+    <!-- Discord Rich Presence (Gateway) -->
+    <!-- Last.fm Activity -->
+    <string name="filter_episodes">الحلقات</string>
+    <!-- Shared desktop strings -->
+    <string name="app_language">لغة التطبيق</string>
+    <!-- Shared settings UI -->
+    <!-- macOS Application Menu Bar strings -->
+    <string name="menu_controls">عناصر التحكم</string>
+    <!-- Desktop: player / sleep timer -->
+    <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
+    <!-- Desktop: Listen Together settings -->
+    <!-- Desktop: storage settings -->
+    <!-- Desktop: application logs -->
+    <!-- Desktop: backup & restore -->
+    <!-- Desktop: history -->
+    <!-- Desktop: library -->
+    <!-- Desktop: Listen Together -->
+    <!-- Desktop: onboarding -->
+    <string name="onboarding_backup_picker_title">استعادة نسخة Metrolist الاحتياطية</string>
+    <string name="onboarding_backup_picker_error">تعذر فتح أداة اختيار النسخة الاحتياطية: %1$s</string>
+    <string name="onboarding_backup_restore_failed">فشلت الاستعادة: %1$s</string>
+    <!-- Desktop: misc -->
+    <!-- Desktop: ui/components internationalization -->
+    <!-- Product name used for the compact desktop navigation destination. -->
+    <string name="downloading">يتم التنزيل</string>
+    <!-- Desktop: keyboard shortcuts sheet -->
+    <!-- Desktop player & lyrics menu -->
+    <string name="remove_from_playlist">امسح من قائمة الأغاني</string>
+    <string name="unsubscribe">إلغاء الاشتراك</string>
+    <!-- Desktop media details dialog -->
+    <!-- Desktop queue / context menu descriptions -->
+    <!-- Desktop: misc additions for i18n -->
+    <!-- Desktop: Listen Together settings -->
+    <!-- Desktop: integrations overlay -->
+    <!-- Desktop: history screen -->
+    <!-- Desktop: artist screen -->
+    <string name="top_tracks">أشهر المقاطع</string>
+    <string name="radio">راديو</string>
+    <!-- Desktop: library screen -->
+    <!-- Desktop: local playlist screens -->
+    <!-- Desktop: podcast screen -->
+    <!-- Desktop: overlay scaffold -->
+    <!-- Desktop: tray menu / system (limited: requires @Composable) -->
+    <!-- Desktop: Discord login -->
+    <!-- Desktop: YouTube login -->
+    <!-- Desktop: Listen Together -->
+    <!-- Desktop: Storage settings -->
+    <!-- Shared UI components -->
+    <!-- Playback errors -->
+    <!-- Desktop state / cache / update / sidebar / logs -->
+    <string name="imported_playlist">قائمة أغاني مستوردة</string>
+    <!-- Playlist Imports -->
+    <string name="import_notification_progress_channel_name">تقدّم استيراد قوائم التشغيل</string>
+    <string name="startup_error_title">خطأ في بدء تشغيل Metrolist</string>
+    <!-- Player control button labels -->
+    <!-- Video stats for nerds labels -->
+    <!-- Album / item type fallbacks -->
+    <string name="bitrate_value">%1$d كيلوبت/ث</string>
+    <string name="sample_rate_value">%1$d هرتز</string>
+    <string name="import_error_unsupported_playlist_entries">تحتوي قائمة التشغيل هذه على ملفات محلية أو روابط مباشرة لا يستطيع Android الوصول إليها. استورد قائمة تشغيل تحتوي على روابط YouTube، أو اختر الملفات المحلية على سطح المكتب.</string>
+    <string name="import_error_local_files_require_local_playlist">لا يمكن استيراد ملفات الصوت المحلية إلا إلى قائمة تشغيل محلية.</string>
+    <string name="import_error_file_read_failed">تعذرت قراءة ملف قائمة التشغيل. اختره مرة أخرى وامنح إذن الوصول إلى الملف.</string>
+    <string name="canvas_content_order">ترتيب محتوى Canvas</string>
+    <string name="canvas_content_order_desc">اختر مصدر الأعمال الفنية المتحركة الذي تريد تجربته أولاً</string>
+    <string name="canvas_source_youtube_music_video">فيديو موسيقي من YouTube</string>
+    <string name="tempo_and_pitch">سرعة الإيقاع والحدة</string>
+    <string name="playback_pitch">حدة الصوت (أنصاف النغمات)</string>
     <string name="connected_devices">الأجهزة المتصلة</string>
     <string name="available_devices">الأجهزة المتاحة</string>
     <string name="no_device_connected">لا يوجد جهاز متصل</string>
@@ -337,44 +524,31 @@
     <string name="show_player_video_button">إظهار محدد الصوت والفيديو</string>
     <string name="onboarding_language_lyrics_description">اختر لغة التطبيق وطريقة عرض كلمات الأغاني.</string>
     <string name="onboarding_playback_description">اختر ما إذا كنت تريد تشغيل الموسيقى على أجهزة التلفاز ومكبرات الصوت.</string>
-    <string name="ai_translation_enable">ترجمة كلمات الأغاني</string>
-    <string name="ai_translation_enable_description">اعرض كلمات الأغاني بلغتك أسفل الكلمات الأصلية</string>
-    <string name="lyrics_romanization_enable">عرض الكلمات بحروف لاتينية</string>
-    <string name="lyrics_romanization_enable_description">اعرض طريقة نطق الكلمات بحروف لاتينية للغات مثل اليابانية والكورية والروسية</string>
-    <string name="cast">التشغيل على التلفزيون ومكبرات الصوت</string>
     <string name="play_music_videos_description">اعرض فيديو الأغنية إن وُجد (يستهلك بيانات أكثر)</string>
     <string name="cast_description">شغّل الموسيقى على التلفزيون أو Chromecast أو مكبرات صوت Sonos عبر شبكة Wi-Fi نفسها</string>
-    <string name="app_language">لغة التطبيق</string>
+    <!-- Statistics chart units and legend. -->
     <string name="statistics_chart_listens">مرات الاستماع</string>
     <string name="statistics_chart_less">أقل</string>
     <string name="statistics_chart_more">أكثر</string>
     <string name="statistics_chart_hour">الساعة</string>
-    <string name="hide_from_library_local">إخفاء محليًا</string>
     <string name="collection_sort_most_played">الأكثر تشغيلًا</string>
-    <string name="artist_play_all">تشغيل الكل</string>
-    <string name="subscribed_to_artist">تم الاشتراك في %1$s</string>
-    <string name="subscribe">اشتراك</string>
-    <string name="unsubscribe">إلغاء الاشتراك</string>
-    <string name="menu_controls">عناصر التحكم</string>
-    <string name="add_to_favorites">إضافة إلى المفضلة</string>
-    <string name="remove_from_favorites">إزالة من المفضلة</string>
-    <string name="error_occurred">حدث خطأ</string>
-    <string name="mini_player_subscribe_artist">الاشتراك في الفنان</string>
-    <string name="mini_player_unsubscribe_artist">إلغاء الاشتراك في الفنان</string>
     <string name="small">صغير</string>
     <string name="big">كبير</string>
+    <string name="artist_play_all">تشغيل الكل</string>
+    <!-- Music Recognition screen -->
+    <!-- About screen -->
+    <string name="mini_player_subscribe_artist">الاشتراك في الفنان</string>
+    <string name="mini_player_unsubscribe_artist">إلغاء الاشتراك في الفنان</string>
+    <string name="subscribed_to_artist">تم الاشتراك في %1$s</string>
     <string name="animated_artwork_cache">ذاكرة التخزين المؤقت للصور المتحركة</string>
     <string name="max_animated_artwork_cache_size">الحد الأقصى لحجم ذاكرة التخزين المؤقت للصور المتحركة</string>
     <string name="clear_animated_artwork_cache">مسح ذاكرة التخزين المؤقت للصور المتحركة</string>
     <string name="clear_animated_artwork_cache_dialog">هل تريد حذف جميع الأغلفة المتحركة وفيديوهات Canvas المخزنة مؤقتًا؟ ستحتاج إلى تحميلها مجددًا عند الاتصال بالإنترنت.</string>
-    <string name="now_playing">قيد التشغيل</string>
     <string name="file_size_unit_byte">بايت</string>
     <string name="file_size_unit_kilobyte">كيلوبايت</string>
     <string name="file_size_unit_megabyte">م.ب</string>
     <string name="file_size_unit_gigabyte">غ.ب</string>
     <string name="file_size_unit_terabyte">تيرابايت</string>
-    <string name="partial_song_count">≥ %1$s</string>
-    <string name="http_status_code">HTTP %1$d</string>
     <string name="lyrics_offset_decrease">−%1$d مللي ثانية</string>
     <string name="lyrics_offset_increase">+%1$d مللي ثانية</string>
     <string name="milliseconds_unit">مللي ثانية</string>
@@ -396,11 +570,12 @@
     <string name="delete_upload_question">هل تريد حذف هذا الملف المرفوع من YouTube Music؟</string>
     <string name="like_all">الإعجاب بالكل</string>
     <string name="dislike_all">إلغاء الإعجاب بالكل</string>
+    <string name="new_badge">جديد</string>
     <string name="import_error_playlist_tracks_unavailable">تعذر تحميل مقاطع قائمة التشغيل من %1$s. صدّر قائمة التشغيل والصق قائمة المقاطع.</string>
     <string name="import_error_album_tracks_unavailable">تعذر تحميل مقاطع الألبوم من %1$s. صدّر الألبوم والصق قائمة المقاطع.</string>
-    <string name="verified_artists">فنانون موثّقون</string>
-    <string name="onboarding_welcome_privacy_description">اضبط تفضيلات الخصوصية قبل الاستماع لأول مرة.</string>
-    <string name="import_notification_progress_channel_name">تقدّم استيراد قوائم التشغيل</string>
+    <string name="playlist_cover_updated">تم تغيير غلاف قائمة التشغيل بنجاح</string>
+    <string name="playlist_cover_removed">تم حذف الغلاف المخصص بنجاح</string>
+    <string name="metroeq_frequency_value">%1$s هرتز</string>
     <string name="cast_discovery_failed">تعذر البحث عن أجهزة Cast. أغلق نافذة اختيار الجهاز وافتحها مجددًا للمحاولة.</string>
     <string name="listen_together_pending_approvals">طلبات تنتظر الموافقة</string>
     <string name="onboarding_library_migrated_title">تم نقل مكتبتك.</string>
@@ -505,82 +680,12 @@
     <string name="backup_too_large">تتجاوز النسخة الاحتياطية الحد المسموح للحجم أو عدد الإدخالات.</string>
     <string name="backup_invalid_data">تعذرت قراءة النسخة الاحتياطية أو التحقّق من صحتها. قد تكون تالفة أو تحتوي على بيانات غير مدعومة.</string>
     <string name="search_history_removal_failed">تعذر مسح سجل البحث في الحساب. حاول مجددًا عند الاتصال.</string>
-    <string name="top_period_all_time">كل الوقت</string>
-    <string name="top_period_past_24_hours">آخر 24 ساعة</string>
-    <string name="top_period_past_week">الأسبوع الماضي</string>
-    <string name="top_period_past_month">الشهر الماضي</string>
-    <string name="top_period_past_year">السنة الماضية</string>
-    <string name="onboarding_welcome_description">اضبط الخصوصية وأذونات النظام قبل الاستماع للمرة الأولى.</string>
-    <string name="onboarding_migration_title">مكتبتك من الإصدار 13 موجودة هنا</string>
-    <string name="onboarding_migration_description">عثرنا على قاعدة بيانات مستقلة لـ Metrolist. انقل قوائم الأغاني وسجل الاستماع والأغاني المفضلة وبيانات المكتبة في مكانها. يمكنك استعادة قاعدة البيانات الأصلية إذا فشل النقل.</string>
-    <string name="onboarding_migration_complete_title">تم نقل حسابك</string>
-    <string name="onboarding_migration_complete_description">حسابك وقوائم الأغاني وسجل الاستماع والأغاني المفضلة وبيانات مكتبتك جاهزة في هذا الإصدار من Metrolist.</string>
-    <string name="onboarding_crash_reports_title">ساعد في تحسين Metrolist</string>
-    <string name="onboarding_crash_reports_description">شارك بيانات تشخيصية اختيارية عبر Sentry لمساعدتنا في العثور على المشكلات وإصلاحها. يمكنك تغيير ذلك في أي وقت من الإعدادات.</string>
-    <string name="onboarding_notifications_title">السماح بالإشعارات</string>
-    <string name="onboarding_notifications_description">فعّل التنبيهات للتشغيل والتنزيلات.</string>
-    <string name="onboarding_begin_setup">بدء الإعداد</string>
-    <string name="onboarding_migrate_library">نقل مكتبتي</string>
-    <string name="onboarding_sentry_opt_in">إرسال التقارير عبر Sentry اختياري ولا يُفعّل إلا عند اختيار نعم.</string>
-    <string name="onboarding_sentry_diagnostics">تساعدنا التقارير في تشخيص الأعطال وأخطاء التطبيق ومشكلات التشغيل.</string>
-    <string name="onboarding_sentry_private">تُستبعد بيانات تسجيل الدخول والرموز وملفات تعريف الارتباط وعناوين URL الموقّعة من التقارير.</string>
-    <string name="onboarding_privacy_policy">اقرأ سياسة الخصوصية</string>
-    <string name="onboarding_notification_downloads">تقدم التنزيل</string>
-    <string name="onboarding_notification_playback">تشغيل موثوق في الخلفية</string>
-    <string name="onboarding_step_of">الخطوة %1$d من %2$d</string>
-    <string name="onboarding_finish_title">كل شيء جاهز</string>
-    <string name="onboarding_finish_description">اكتمل الإعداد. ابدأ الاستماع، أو انقل حسابك وبياناتك أولًا.</string>
-    <string name="onboarding_restore_backup">استعادة من نسخة احتياطية</string>
-    <string name="onboarding_settings_hint">افتح الإعدادات من القائمة في أعلى اليمين لتخصيص Metrolist.</string>
-    <string name="onboarding_no_saved_accounts">لم يُعثر على حسابات مرتبطة.</string>
-    <string name="onboarding_account_picture">صورة الملف الشخصي لـ %1$s</string>
-    <string name="onboarding_backup_picker_title">استعادة نسخة Metrolist الاحتياطية</string>
-    <string name="onboarding_backup_picker_error">تعذر فتح أداة اختيار النسخة الاحتياطية: %1$s</string>
-    <string name="onboarding_backup_restore_failed">فشلت الاستعادة: %1$s</string>
-    <string name="new_badge">جديد</string>
-    <string name="start_typing_to_search_music">ابدأ الكتابة للبحث في YouTube Music</string>
-    <string name="filter_episodes">الحلقات</string>
-    <string name="metroeq_q_value">Q: %1$s</string>
-    <string name="metroeq_frequency_value">%1$s هرتز</string>
     <string name="sponsorblock_podcasts">SponsorBlock (البودكاست)</string>
     <string name="sponsorblock_podcasts_description">تخطي الرعاية والترويج الذاتي وطلبات التفاعل في حلقات البودكاست فقط. (https://sponsor.ajay.app)</string>
     <string name="sponsorblock_skipped">تم تخطي مقطع ترويجي</string>
     <string name="episode_played">تم التشغيل</string>
     <string name="lastfm_service_error">تسجيل الدخول إلى Last.fm غير متاح. يُرجى المحاولة لاحقًا.</string>
-    <plurals name="downloads_failed_banner">
-        <item quantity="zero">%1$d فشل تحميله</item>
-        <item quantity="one">%1$d فشل تحميله</item>
-        <item quantity="two">%1$d فشل تحميلهم</item>
-        <item quantity="few">%1$d فشل تحميلهم</item>
-        <item quantity="many">%1$d فشل تحميلهم</item>
-        <item quantity="other">%1$d فشل تحميلهم</item>
-    </plurals>
-    <plurals name="download_queue_pending">
-        <item quantity="zero">%1$d في انتظار التحميل</item>
-        <item quantity="one">%1$d في انتظار التحميل</item>
-        <item quantity="two">%1$d في انتظار التحميل</item>
-        <item quantity="few">%1$d في انتظار التحميل</item>
-        <item quantity="many">%1$d في انتظار التحميل</item>
-        <item quantity="other">%1$d في انتظار التحميل</item>
-    </plurals>
-    <string name="download_paused">متوقف مؤقتا</string>
-    <string name="downloads_empty">لا يوجد تنزيل جارٍ حالياً</string>
-    <string name="downloads_empty_hint">الأغاني المحفوظة للاستماع دون اتصال ستظهر هنا أثناء عملية التنزيل.</string>
-    <string name="edit_playlist_cover">تعديل غلاف قائمه التشغيل</string>
-    <string name="edit_playlist_cover_note">لتغيير غلاف قائمة التشغيل، يلزم ربط حسابك برقم هاتف وتأكيده على YouTube Music</string>
-    <string name="edit_playlist_cover_note_wait">بعد اختيار الصورة، يرجى الانتظار لحظات قليلة حتى يظهر الغلاف الجديد في قائمة التشغيل الخاصة بك</string>
-    <string name="choose_from_library">اختر من المكتبة</string>
-    <string name="remove_custom_image">حذف الصورة المخصصة</string>
-    <string name="playlist_cover_updated">تم تغيير غلاف قائمة التشغيل بنجاح</string>
-    <string name="playlist_cover_removed">تم حذف الغلاف المخصص بنجاح</string>
-    <string name="playlist_cover_update_failed">تعذر تحديث غلاف قائمة التشغيل</string>
-    <string name="settings_history_playlists">قوائم التشغيل المبنية على سجل الاستماع</string>
-    <string name="settings_history_playlists_desc">توليد قوائم تشغيل أسبوعية و شهرية بناء على سجل استماعك، وتحديثها تلقائياً داخل مكتبتك.</string>
-    <string name="history_playlist_weekly">الأغاني الأكثر استماعاً هذا الأسبوع</string>
-    <string name="history_playlist_monthly">الأغاني الأكثر استماعاً هذا الشهر</string>
-    <string name="hidden_playlists_desc">استرجاع المحتوى المخفي من مكتبتك</string>
-    <string name="settings_reset_to_default">إعادة تعيين الإعدادات</string>
-    <string name="remove_all_downloads">حذف كل التحميلات</string>
+    <!-- Settings page contents and explanations for controls. -->
     <string name="settings_appearance_overview">المظهر والخطوط وشكل المشغل</string>
     <string name="settings_android_auto_overview">قوائم التشغيل في السيارة ووجهة الإضافة السريعة</string>
     <string name="settings_about_overview">المساهمون وروابط المجتمع والتراخيص</string>
@@ -646,4 +751,7 @@
     <string name="settings_resume_prompt_summary">اسأل قبل استئناف قائمة الانتظار المحفوظة عند بدء التطبيق</string>
     <string name="settings_player_layout_summary">غيّر ترتيب الأغلفة وعناصر التحكم في التشغيل</string>
     <string name="settings_filter_q_summary">تتحكم Q في عرض المرشح المحدد أو رنينه</string>
+    <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
+    <!-- Support diagnostics stay in English so reports are readable across locales. -->
+    <!-- Remote API (HTTP endpoints for scripts, with an optional MCP adapter for AI assistants) -->
 </resources>

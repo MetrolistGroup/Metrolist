@@ -470,4 +470,6 @@ private fun codeUnit(
 
 private fun ByteArray.startsWith(prefix: ByteArray): Boolean = size >= prefix.size && prefix.indices.all { this[it] == prefix[it] }
 
-private fun uriScheme(value: String): String? = Regex("^([A-Za-z][A-Za-z0-9+.-]*):").find(value)?.groupValues?.get(1)
+private val uriSchemePattern = Regex("^([A-Za-z][A-Za-z0-9+.-]*):")
+
+internal fun uriScheme(value: String): String? = uriSchemePattern.find(value)?.groupValues?.get(1)

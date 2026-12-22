@@ -14,6 +14,7 @@ package com.metrolist.shared.deviceconnect
 import androidx.compose.runtime.snapshotFlow
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.utils.Logger
+import com.metrolist.shared.utils.WHITESPACE_REGEX
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
@@ -78,8 +79,6 @@ class DeviceConnectManager
         private val localInfoProvider: () -> DeviceInfoPayload,
         private val advertisedPlaybackVersion: Int = DEVICE_CONNECT_PLAYBACK_VERSION,
         private val supportsCodePairing: Boolean = true,
-        private val supportsPlaybackClock: Boolean = true,
-        private val supportsPlaybackPitch: Boolean = true,
         private val requestedServerPort: Int = 0,
         private val localAddressProvider: () -> Set<String> = { getLocalIpV4Addresses().toSet() },
         private val pairingTimeSource: TimeSource = TimeSource.Monotonic,
@@ -1769,31 +1768,13 @@ class DeviceConnectManager
 
             private suspend fun sendPairProof(pair: DevicePair) {
                 if (ourPairProofSent) return
-                val info = localInfo ?: return
-                val peer = peerHello ?: return
-                val transcript = transcriptHash ?: return
+                val (senderId, proof) = createPairProof(pair.secret, PROOF_RECONNECT) ?: return
                 ourPairProofSent = true
-                sendEncrypted(
-                    DcMessageTypes.PAIR_PROOF,
-                    PairProofPayload(
-                        deviceId = info.deviceId,
-                        proof =
-                            deviceConnectProof(
-                                secret = pair.secret,
-                                phase = PROOF_RECONNECT,
-                                senderRole = localRole,
-                                senderDeviceId = info.deviceId,
-                                receiverDeviceId = peer.deviceId,
-                                transcriptHash = transcript,
-                            ),
-                    ),
-                )
+                sendEncrypted(DcMessageTypes.PAIR_PROOF, PairProofPayload(senderId, proof))
             }
 
             private suspend fun onPairProof(payload: PairProofPayload) {
-                val info = localInfo ?: return
                 val peer = peerHello ?: return
-                val transcript = transcriptHash ?: return
                 if (payload.deviceId != peer.deviceId ||
                     pairRequestSent ||
                     pairRequestReceived ||
@@ -1811,17 +1792,7 @@ class DeviceConnectManager
                                 ?.takeIf { it.secret.contentEquals(cached.secret) }
                         }
                     }
-                if (pair == null ||
-                    !deviceConnectProofMatches(
-                        secret = pair.secret,
-                        proof = payload.proof,
-                        phase = PROOF_RECONNECT,
-                        senderRole = peerRole,
-                        senderDeviceId = peer.deviceId,
-                        receiverDeviceId = info.deviceId,
-                        transcriptHash = transcript,
-                    )
-                ) {
+                if (pair == null || verifyPairProof(pair.secret, payload.deviceId, payload.proof, PROOF_RECONNECT) != true) {
                     rejectAndClose(REJECT_NOT_PAIRED)
                     return
                 }
@@ -1853,23 +1824,11 @@ class DeviceConnectManager
 
             private suspend fun onPairRequest(payload: PairRequestPayload) {
                 if (!ensurePairingDeadline()) return
-                val info = localInfo ?: return
-                val peer = peerHello ?: return
-                val secret = pairSecret ?: return
-                val transcript = transcriptHash ?: return
+                val proofValid = verifyPairProof(pairSecret, payload.deviceId, payload.proof, PROOF_PAIR_REQUEST) ?: return
                 if (!isIncoming ||
                     pairRequestReceived ||
                     deviceConnectPairingPath(localHasPair, peerHasPair) != DeviceConnectPairingPath.NEW_PAIR ||
-                    payload.deviceId != peer.deviceId ||
-                    !deviceConnectProofMatches(
-                        secret = secret,
-                        proof = payload.proof,
-                        phase = PROOF_PAIR_REQUEST,
-                        senderRole = peerRole,
-                        senderDeviceId = peer.deviceId,
-                        receiverDeviceId = info.deviceId,
-                        transcriptHash = transcript,
-                    )
+                    !proofValid
                 ) {
                     protocolViolation("invalid pair request")
                     return
@@ -1879,32 +1838,8 @@ class DeviceConnectManager
                 publishPairingRequest(requiresApproval = true)
             }
 
-            private suspend fun sendPairRequest(): Boolean {
-                val info = localInfo ?: return failPairingSend("request")
-                val peer = peerHello ?: return failPairingSend("request")
-                val secret = pairSecret ?: return failPairingSend("request")
-                val transcript = transcriptHash ?: return failPairingSend("request")
-                return try {
-                    sendEncrypted(
-                        DcMessageTypes.PAIR_REQUEST,
-                        PairRequestPayload(
-                            deviceId = info.deviceId,
-                            proof =
-                                deviceConnectProof(
-                                    secret = secret,
-                                    phase = PROOF_PAIR_REQUEST,
-                                    senderRole = localRole,
-                                    senderDeviceId = info.deviceId,
-                                    receiverDeviceId = peer.deviceId,
-                                    transcriptHash = transcript,
-                                ),
-                        ),
-                    )
-                    true
-                } catch (error: Exception) {
-                    failPairingSend("request", error)
-                }
-            }
+            private suspend fun sendPairRequest(): Boolean =
+                sendPairing("request", DcMessageTypes.PAIR_REQUEST, PROOF_PAIR_REQUEST, ::PairRequestPayload)
 
             suspend fun approvePairing() {
                 pairingMutex.withLock {
@@ -1927,49 +1862,13 @@ class DeviceConnectManager
 
             private suspend fun sendPairApproval(): Boolean {
                 if (!localPairApproved || !(pairRequestSent || pairRequestReceived)) return false
-                val info = localInfo ?: return failPairingSend("approval")
-                val peer = peerHello ?: return failPairingSend("approval")
-                val secret = pairSecret ?: return failPairingSend("approval")
-                val transcript = transcriptHash ?: return failPairingSend("approval")
-                return try {
-                    sendEncrypted(
-                        DcMessageTypes.PAIR_APPROVE,
-                        PairApprovalPayload(
-                            deviceId = info.deviceId,
-                            proof =
-                                deviceConnectProof(
-                                    secret = secret,
-                                    phase = PROOF_PAIR_APPROVE,
-                                    senderRole = localRole,
-                                    senderDeviceId = info.deviceId,
-                                    receiverDeviceId = peer.deviceId,
-                                    transcriptHash = transcript,
-                                ),
-                        ),
-                    )
-                    true
-                } catch (error: Exception) {
-                    failPairingSend("approval", error)
-                }
+                return sendPairing("approval", DcMessageTypes.PAIR_APPROVE, PROOF_PAIR_APPROVE, ::PairApprovalPayload)
             }
 
             private suspend fun onPairApproval(payload: PairApprovalPayload) {
                 if (!ensurePairingDeadline()) return
-                val info = localInfo ?: return
-                val peer = peerHello ?: return
-                val secret = pairSecret ?: return
-                val transcript = transcriptHash ?: return
-                if (!hasPendingPairing() || peerPairApproved || payload.deviceId != peer.deviceId ||
-                    !deviceConnectProofMatches(
-                        secret = secret,
-                        proof = payload.proof,
-                        phase = PROOF_PAIR_APPROVE,
-                        senderRole = peerRole,
-                        senderDeviceId = peer.deviceId,
-                        receiverDeviceId = info.deviceId,
-                        transcriptHash = transcript,
-                    )
-                ) {
+                val proofValid = verifyPairProof(pairSecret, payload.deviceId, payload.proof, PROOF_PAIR_APPROVE) ?: return
+                if (!hasPendingPairing() || peerPairApproved || !proofValid) {
                     protocolViolation("invalid pair approval")
                     return
                 }
@@ -2009,32 +1908,62 @@ class DeviceConnectManager
                 completeNewPairingIfReady()
             }
 
-            private suspend fun sendPairCommit(): Boolean {
-                val info = localInfo ?: return failPairingSend("commit")
-                val peer = peerHello ?: return failPairingSend("commit")
-                val secret = pairSecret ?: return failPairingSend("commit")
-                val transcript = transcriptHash ?: return failPairingSend("commit")
-                return try {
-                    sendEncrypted(
-                        DcMessageTypes.PAIR_COMMIT,
-                        PairCommitPayload(
-                            deviceId = info.deviceId,
-                            proof =
-                                deviceConnectProof(
-                                    secret = secret,
-                                    phase = PROOF_PAIR_COMMIT,
-                                    senderRole = localRole,
-                                    senderDeviceId = info.deviceId,
-                                    receiverDeviceId = peer.deviceId,
-                                    transcriptHash = transcript,
-                                ),
-                        ),
+            private suspend fun sendPairCommit(): Boolean =
+                sendPairing("commit", DcMessageTypes.PAIR_COMMIT, PROOF_PAIR_COMMIT, ::PairCommitPayload)
+
+            private fun createPairProof(
+                secret: ByteArray?,
+                phase: String,
+            ): Pair<String, String>? {
+                val senderId = localInfo?.deviceId ?: return null
+                val proof =
+                    deviceConnectProof(
+                        secret = secret ?: return null,
+                        phase = phase,
+                        senderRole = localRole,
+                        senderDeviceId = senderId,
+                        receiverDeviceId = peerHello?.deviceId ?: return null,
+                        transcriptHash = transcriptHash ?: return null,
                     )
+                return senderId to proof
+            }
+
+            /** Returns null before the handshake has derived the keys, and false for a wrong sender or proof. */
+            private fun verifyPairProof(
+                secret: ByteArray?,
+                senderId: String,
+                proof: String,
+                phase: String,
+            ): Boolean? {
+                val info = localInfo ?: return null
+                val peer = peerHello ?: return null
+                val transcript = transcriptHash ?: return null
+                val key = secret ?: return null
+                return senderId == peer.deviceId &&
+                    deviceConnectProofMatches(
+                        secret = key,
+                        proof = proof,
+                        phase = phase,
+                        senderRole = peerRole,
+                        senderDeviceId = peer.deviceId,
+                        receiverDeviceId = info.deviceId,
+                        transcriptHash = transcript,
+                    )
+            }
+
+            private suspend inline fun <reified T> sendPairing(
+                stage: String,
+                type: String,
+                phase: String,
+                payload: (String, String) -> T,
+            ): Boolean =
+                try {
+                    val (senderId, proof) = createPairProof(pairSecret, phase) ?: return failPairingSend(stage)
+                    sendEncrypted(type, payload(senderId, proof))
                     true
                 } catch (error: Exception) {
-                    failPairingSend("commit", error)
+                    failPairingSend(stage, error)
                 }
-            }
 
             private fun failPairingSend(
                 stage: String,
@@ -2048,21 +1977,8 @@ class DeviceConnectManager
 
             private suspend fun onPairCommit(payload: PairCommitPayload) {
                 if (!ensurePairingDeadline()) return
-                val info = localInfo ?: return
-                val peer = peerHello ?: return
-                val secret = pairSecret ?: return
-                val transcript = transcriptHash ?: return
-                if (!hasPendingPairing() || !peerPairApproved || peerPairCommitted || payload.deviceId != peer.deviceId ||
-                    !deviceConnectProofMatches(
-                        secret = secret,
-                        proof = payload.proof,
-                        phase = PROOF_PAIR_COMMIT,
-                        senderRole = peerRole,
-                        senderDeviceId = peer.deviceId,
-                        receiverDeviceId = info.deviceId,
-                        transcriptHash = transcript,
-                    )
-                ) {
+                val proofValid = verifyPairProof(pairSecret, payload.deviceId, payload.proof, PROOF_PAIR_COMMIT) ?: return
+                if (!hasPendingPairing() || !peerPairApproved || peerPairCommitted || !proofValid) {
                     protocolViolation("invalid pair commit")
                     return
                 }
@@ -2212,14 +2128,12 @@ class DeviceConnectManager
                     return
                 }
                 stateMutex.withLock {
-                    playbackVersion = payload.playbackVersion
+                    // Released version 5 peers all advertise both capabilities, so playback has one protocol path.
+                    playbackVersion =
+                        payload.playbackVersion.takeIf { payload.supportsPlaybackClock && payload.supportsPlaybackPitch } ?: 0
                     if (supportsPlayback()) {
                         playbackPeers.add(device.id)
-                        remote.onPeerConnected(
-                            device.id,
-                            supportsPlaybackClock = supportsPlaybackClock && payload.supportsPlaybackClock,
-                            supportsPlaybackPitch = supportsPlaybackPitch && payload.supportsPlaybackPitch,
-                        )
+                        remote.onPeerConnected(device.id)
                     } else if (connections.values.none { it.device.id == device.id && it.supportsPlayback() }) {
                         playbackPeers.remove(device.id)
                         remote.onPeerDisconnected(device.id, intentional = true)
@@ -2307,8 +2221,8 @@ class DeviceConnectManager
                     DcMessageTypes.DEVICE_INFO,
                     info.copy(
                         playbackVersion = advertisedPlaybackVersion,
-                        supportsPlaybackClock = supportsPlaybackClock,
-                        supportsPlaybackPitch = supportsPlaybackPitch,
+                        supportsPlaybackClock = true,
+                        supportsPlaybackPitch = true,
                     ),
                 )
             }
@@ -2838,7 +2752,7 @@ internal fun sanitizeDeviceName(value: String): String =
     value
         .filterNot(Char::isISOControl)
         .trim()
-        .replace(Regex("\\s+"), " ")
+        .replace(WHITESPACE_REGEX, " ")
         .take(64)
 
 internal fun deviceConnectAad(

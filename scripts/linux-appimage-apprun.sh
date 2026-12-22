@@ -49,7 +49,7 @@ install_desktop_entry() {
                 Icon=*) printf 'Icon=%s\n' "$icon" ;;
                 *) printf '%s\n' "$line" ;;
             esac
-        done < "$APPDIR/Metrolist.desktop" > "$entry" &&
+        done < "$APPDIR/com.metrolist.desktop.desktop" > "$entry" &&
             printf '%s\n' 'X-Metrolist-AppImage=true' >> "$entry"
     } || ! chmod 644 "$entry" || ! mv -f "$entry" "$target"; then
         rm -f "$entry"

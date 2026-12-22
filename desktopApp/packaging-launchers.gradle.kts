@@ -2,6 +2,8 @@ import groovy.json.JsonOutput
 import org.gradle.api.tasks.bundling.Zip
 import java.io.File
 import java.nio.file.Files
+import java.time.LocalDate
+import java.time.ZoneOffset
 
 val appVersion = providers.gradleProperty("appVersion").get()
 
@@ -46,7 +48,8 @@ tasks.register("createAppImageLocal") {
             .forEach { source -> File(appDir, source.relativeTo(packageAppDir).path).setExecutable(true, false) }
 
         // Compose desktop files can omit the AudioVideo category.
-        val desktopFile = file("${appDir.absolutePath}/Metrolist.desktop")
+        // AppStream validation requires the desktop file and metainfo to be named after the component ID.
+        val desktopFile = file("${appDir.absolutePath}/usr/share/applications/com.metrolist.desktop.desktop")
         desktopFile.parentFile.mkdirs()
         desktopFile.writeText(
             """
@@ -61,6 +64,19 @@ Categories=AudioVideo;Player;
 Terminal=false
 MimeType=x-scheme-handler/metrolist;x-scheme-handler/metrolist-auth;
             """.trimIndent(),
+        )
+        Files.createSymbolicLink(
+            file("${appDir.absolutePath}/com.metrolist.desktop.desktop").toPath(),
+            File("usr/share/applications/com.metrolist.desktop.desktop").toPath(),
+        )
+        val metainfoFile = file("${appDir.absolutePath}/usr/share/metainfo/com.metrolist.desktop.metainfo.xml")
+        metainfoFile.parentFile.mkdirs()
+        metainfoFile.writeText(
+            rootProject
+                .file("flatpak/com.metrolist.desktop.metainfo.xml")
+                .readText()
+                .replace("@VERSION@", appVersion)
+                .replace("@DATE@", LocalDate.now(ZoneOffset.UTC).toString()),
         )
 
         val appRunFile = file("${appDir.absolutePath}/AppRun")
@@ -93,6 +109,8 @@ MimeType=x-scheme-handler/metrolist;x-scheme-handler/metrolist-auth;
                 listOf(
                     appImageTool.absolutePath,
                     "--appimage-extract-and-run",
+                    // appimagetool derives the metainfo name by rewriting ".desktop" inside the ID, so its lookup never matches.
+                    "--no-appstream",
                     "--comp",
                     "zstd",
                     "--mksquashfs-opt",
