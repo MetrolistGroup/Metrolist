@@ -1830,8 +1830,6 @@
     <string name="account_logout_confirm">Wylogować?</string>
     <string name="account_logout_message">Nastąpi wylogowanie z Twojego konta YouTube Music na tym urządzeniu. Pobrane i lokalne treści pozostaną dostępne.</string>
     <string name="account_sign_in">Zaloguj się</string>
-    <string name="account_keyring_required">Aplikacja Metrolist potrzebuje dostępu do systemowego pęku kluczy, aby przywrócić Twoje konto. Odblokuj pęk kluczy – Metrolist ponowi próbę automatycznie.</string>
-    <string name="account_linux_keyring_required">Aplikacja Metrolist wymaga systemowego pęku kluczy, aby przywrócić Twoje konto. Zainstaluj pakiet libsecret-tools lub odpowiedni pakiet swojej dystrybucji zapewniający narzędzie secret-tool i upewnij się, że pęk kluczy jest uruchomiony oraz odblokowany. Metrolist ponowi próbę automatycznie.</string>
     <string name="account_logout_webview_failed">Wylogowano, ale nie udało się usunąć profilu logowania WebView.</string>
     <string name="account_webview_remove_failed">Nie udało się usunąć profilu logowania WebView.</string>
     <string name="account_retry_cleanup">Ponów czyszczenie</string>
