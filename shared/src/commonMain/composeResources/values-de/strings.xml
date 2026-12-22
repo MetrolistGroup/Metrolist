@@ -2232,7 +2232,6 @@
     <string name="failed_to_load_logs">Fehler beim Laden der Protokolle: %1$s</string>
     <string name="logs_exported_to">Protokolle exportiert nach: %1$s</string>
     <string name="failed_to_export_logs">Exportieren der Protokolle fehlgeschlagen</string>
-    <string name="expand_sidebar">Seitenleiste ausklappen</string>
     <string name="imported_playlist">Importierte Playlist</string>
     <string name="song_type">Song</string>
     <!-- Playlist Imports -->
