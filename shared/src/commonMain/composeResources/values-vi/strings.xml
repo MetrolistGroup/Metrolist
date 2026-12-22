@@ -2069,7 +2069,6 @@
     <string name="failed_to_load_logs">Không thể tải nhật ký: %1$s</string>
     <string name="logs_exported_to">Đã xuất nhật ký tới: %1$s</string>
     <string name="failed_to_export_logs">Không thể xuất nhật ký</string>
-    <string name="expand_sidebar">Mở rộng thanh bên</string>
     <string name="imported_playlist">Đã nhập danh sách phát</string>
     <string name="song_type">Bài hát</string>
     <!-- Playlist Imports -->
