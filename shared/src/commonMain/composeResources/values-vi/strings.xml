@@ -1616,7 +1616,6 @@
     <string name="playback_error">Lỗi phát nhạc</string>
     <string name="spotify_login_title">Đăng nhập Spotify</string>
     <string name="spotify_login_unavailable">Đăng nhập Spotify không khả dụng</string>
-    <string name="spotify_webview_not_writable">Không thể bắt đầu đăng nhập Spotify vì hồ sơ WebView không thể ghi.</string>
     <string name="spotify_session_read_failed">Không thể đọc phiên Spotify.</string>
     <string name="spotify_session_sign_in">Đăng nhập Spotify để tiếp tục</string>
     <string name="spotify_login_sign_in">Đăng nhập Spotify</string>
