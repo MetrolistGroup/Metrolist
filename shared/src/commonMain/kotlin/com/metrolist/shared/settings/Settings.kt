@@ -681,19 +681,17 @@ class Settings(
             JsonObject((current + (provider to key)).filterValues(String::isNotBlank).mapValues { JsonPrimitive(it.value) }).toString()
     }
 
-    fun lyricsAiCredentials(provider: String): Pair<String, String> =
-        if (provider == "OpenRouter") {
-            lyricsOpenRouterOAuthKey.takeIf(String::isNotBlank)?.let { it to "https://openrouter.ai/api/v1/chat/completions" }
-                ?: (lyricsAiApiKeyFor(provider) to lyricsAiBaseUrl)
-        } else {
-            val baseUrl =
-                if (provider == "Gemini" && lyricsAiBaseUrl == AiProviderPresets.LEGACY_GEMINI_ENDPOINT) {
-                    AiProviderPresets.find("Gemini")?.endpoint ?: lyricsAiBaseUrl
-                } else {
-                    lyricsAiBaseUrl
-                }
-            lyricsAiApiKeyFor(provider) to baseUrl
-        }
+    fun lyricsAiCredentials(provider: String): Pair<String, String> {
+        // Settings show the stored URL only for providers with an editable one, so a restored backup must not redirect the others.
+        val baseUrl =
+            AiProviderPresets
+                .find(provider)
+                ?.takeUnless { it.editableEndpoint }
+                ?.endpoint
+                ?.takeIf(String::isNotBlank) ?: lyricsAiBaseUrl
+        val oauthKey = lyricsOpenRouterOAuthKey.takeIf { provider == "OpenRouter" && it.isNotBlank() }
+        return (oauthKey ?: lyricsAiApiKeyFor(provider)) to baseUrl
+    }
 
     var lyricsAiBaseUrl by preference("https://openrouter.ai/api/v1/chat/completions")
     var lyricsAiModel by preference(AiProviderPresets.defaultLyricsModel)

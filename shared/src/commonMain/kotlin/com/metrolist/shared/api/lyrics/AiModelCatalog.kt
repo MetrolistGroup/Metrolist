@@ -108,16 +108,10 @@ class AiModelCatalog(
         savedModel: String,
         freeOnly: Boolean = false,
     ): String {
-        val effectiveBaseUrl =
-            if (preset.id == "Gemini" && baseUrl == AiProviderPresets.LEGACY_GEMINI_ENDPOINT) {
-                preset.endpoint
-            } else {
-                baseUrl
-            }
-        if (!preset.isAi || preset.editableEndpoint || effectiveBaseUrl != preset.endpoint) return savedModel
-        val models = models(preset, apiKey, effectiveBaseUrl).getOrNull() ?: return savedModel
+        if (!preset.isAi || preset.editableEndpoint || baseUrl != preset.endpoint) return savedModel
+        val models = models(preset, apiKey, baseUrl).getOrNull() ?: return savedModel
         // Only a successful provider response can prove a saved model has disappeared.
-        val ids = lock.withLock { availableIds[cacheKey(preset, apiKey, effectiveBaseUrl)] } ?: return savedModel
+        val ids = lock.withLock { availableIds[cacheKey(preset, apiKey, baseUrl)] } ?: return savedModel
         if (ids.isEmpty()) return savedModel
         val candidates = models.filter { it.id in ids }
         val savedAllowedForFreeOnly =

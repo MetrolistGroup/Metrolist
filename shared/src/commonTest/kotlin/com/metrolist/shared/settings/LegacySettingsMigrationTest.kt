@@ -168,6 +168,20 @@ class LegacySettingsMigrationTest {
     }
 
     @Test
+    fun restoredEndpointReachesOnlyProvidersWithAnEditableOne() {
+        val settings = Settings(MapSettings())
+        val endpoint = "http://192.168.1.10:11434/v1/chat/completions"
+        settings.importBackupSettings(
+            PortableSettings(entries = listOf(PortableSetting("lyricsAiBaseUrl", SettingType.STRING, endpoint))),
+        )
+        for (provider in listOf("OpenAI", "Anthropic", "OpenAI-compatible")) settings.setLyricsAiApiKey(provider, "key")
+
+        assertEquals("key" to "https://api.openai.com/v1/chat/completions", settings.lyricsAiCredentials("OpenAI"))
+        assertEquals("key" to "https://api.anthropic.com/v1/messages", settings.lyricsAiCredentials("Anthropic"))
+        assertEquals("key" to endpoint, settings.lyricsAiCredentials("OpenAI-compatible"))
+    }
+
+    @Test
     fun rollbackKeepsTheExactLocaleAndSessionSnapshot() {
         val backing = MapSettings()
         val settings = Settings(backing)
