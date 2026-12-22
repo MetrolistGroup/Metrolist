@@ -422,6 +422,11 @@
     <string name="devtools_render_backend_opengl">OpenGL</string>
     <string name="devtools_render_backend_software">軟體</string>
     <string name="devtools_render_backend_metal">Metal</string>
+    <string name="devtools_playback_log_title">應用程式事件紀錄</string>
+    <string name="devtools_playback_log_count">%1$d 事件已被紀錄</string>
+    <string name="devtools_playback_log_cleared">應用程式事件紀錄已被清除</string>
+    <string name="devtools_playback_log_export_failed">無法匯出應用程式事件紀錄</string>
+    <string name="devtools_playback_log_share_title">匯出應用程式事件紀錄</string>
     <string name="settings_search_placeholder">搜尋設定</string>
     <string name="settings_search_no_results">找不到該設定</string>
     <string name="settings_search_no_results_desc">找不到相對%1$s的項目</string>
@@ -432,9 +437,11 @@
     <string name="appearance_theme">主題</string>
     <string name="appearance_style">樣式</string>
     <string name="appearance_app_icon">應用程式圖示</string>
+    <string name="appearance_app_icon_credit">代替圖示由 Kayé (@thy_k) 與 Tenzor (@tenzor_kaelith) 提供</string>
     <string name="material_you_description">使用自動產生的色彩配置</string>
     <string name="song_artwork_colors">歌曲封面中顏色</string>
     <string name="song_artwork_colors_description">以目前的歌曲封面覆寫應用程式色彩配置</string>
+    <string name="matugen_colors">Matugen 色彩</string>
     <string name="theme_palette_content">內容</string>
     <string name="theme_palette_style">調色板樣式</string>
     <string name="theme_palette_tonal_spot">色調點</string>
