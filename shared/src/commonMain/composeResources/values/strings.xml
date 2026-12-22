@@ -3753,7 +3753,7 @@
     <!-- Translators: Imperative action label for sign in in the account menu. -->
     <string name="account_sign_in">Sign in</string>
     <string name="account_keyring_required">Unlock your system keyring to restore your account.</string>
-    <string name="account_linux_keyring_required">Install secret-tool and unlock your keyring to restore your account.</string>
+    <string name="account_linux_keyring_required">To restore your account, install secret-tool (libsecret) and unlock your keyring.</string>
     <!-- Translators: Error message about logout WebView in the account menu. -->
     <string name="account_logout_webview_failed">Signed out, but the WebView login profile could not be removed.</string>
     <!-- Translators: Error message about WebView remove in the account menu. -->
