@@ -4,8 +4,11 @@ package com.metrolist.desktop.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -64,12 +67,15 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.key.Key
@@ -86,6 +92,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.lerp
 import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.shared.generated.resources.Res
@@ -144,7 +151,12 @@ fun FullscreenPlayerView(
     fun closeExpandedPlayer() {
         PlayerState.exitExpanded()
     }
-    val fullscreenArtwork = usesFullscreenPlayerArtwork()
+    val hasFullscreenArtwork = hasFullscreenPlayerArtwork()
+    val lyricsFraction by animateFloatAsState(
+        targetValue = if (UiState.showLyricsDrawer) 1f else 0f,
+        animationSpec = tween(450, easing = CubicBezierEasing(0.2f, 0.0f, 0.0f, 1.0f)),
+        label = "lyricsFraction",
+    )
     val isSolid = playerBackgroundStyle == PlayerBackgroundStyle.SOLID
     val baseBackgroundColor = if (isSolid) colorScheme.surfaceContainer else Color.Black
     val iconTint =
@@ -215,7 +227,8 @@ fun FullscreenPlayerView(
             // The window's minimum width is above the breakpoint, so the window's shape decides the layout too.
             val isWide = availableWidth - dockedQueueWidth >= 760.dp && windowSize.width > windowSize.height
             // A wide player shows the artwork beside the controls, over the chosen background.
-            val stackedArtwork = fullscreenArtwork && !isWide
+            val stackedArtwork = hasFullscreenArtwork && !isWide
+            val bleedsArtwork = hasFullscreenArtwork && isWide
             if (!stackedArtwork) {
                 FullscreenBackdropLayer(
                     playerBackgroundStyle = playerBackgroundStyle,
@@ -241,19 +254,24 @@ fun FullscreenPlayerView(
                     foregroundColor = iconTint.copy(alpha = 1f),
                 )
             }
-            Box(modifier = Modifier.fillMaxSize().padding(end = dockedQueueWidth)) {
+            var artworkCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .padding(end = dockedQueueWidth)
+                    .onGloballyPositioned { artworkCoordinates = it },
+            ) {
                 val artworkIconTint = if (stackedArtwork) Color.White.copy(alpha = 0.8f) else iconTint
                 val controlsBackdrop = if (artworkIconTint.luminance() > 0.5f) Color.Black else Color.White
                 val artworkUrl = PlayerState.currentArtworkUrl
                 val animatedCoverUrl = PlayerState.animatedCoverUrl
-                var artworkCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
                 var metadataBounds by remember { mutableStateOf<Rect?>(null) }
                 // The static artwork backdrop darkens behind its metadata, which stays white.
                 val metadataColor = Color.White.takeIf { stackedArtwork && animatedCoverUrl == null }
                 var hasAnimatedFrame by remember(animatedCoverUrl, stackedArtwork) { mutableStateOf(false) }
 
                 if (stackedArtwork && artworkUrl != null) {
-                    Box(Modifier.matchParentSize().background(Color.Black).onGloballyPositioned { artworkCoordinates = it }) {
+                    Box(Modifier.matchParentSize().background(Color.Black)) {
                         FullscreenArtworkBackdrop(
                             artworkUrl = artworkUrl,
                             animatedCoverUrl = animatedCoverUrl,
@@ -280,12 +298,19 @@ fun FullscreenPlayerView(
                         }
                     }
                 }
+                if (stackedArtwork && lyricsFraction > 0f) {
+                    // The lyrics cover the artwork, so it softens and darkens to keep them readable.
+                    BlurredArtworkBackdrop(Modifier.graphicsLayer { alpha = 0.88f * lyricsFraction })
+                }
                 AnimatedVisibility(
-                    visible = fullscreenArtwork && isWide,
+                    visible = bleedsArtwork,
                     enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
                     exit = fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec()),
                 ) {
-                    BleedingArtwork()
+                    BleedingArtwork(
+                        lyricsFraction = { lyricsFraction },
+                        controlsTop = { metadataBounds?.top },
+                    )
                 }
 
                 BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(captionInsets)) {
@@ -297,7 +322,7 @@ fun FullscreenPlayerView(
                             LocalFullscreenArtworkIsStacked provides stackedArtwork,
                             LocalPlayerMetadataPlaced provides { coordinates ->
                                 val root = artworkCoordinates
-                                if (stackedArtwork && root?.isAttached == true && coordinates.isAttached) {
+                                if ((stackedArtwork || bleedsArtwork) && root?.isAttached == true && coordinates.isAttached) {
                                     metadataBounds = root.localBoundingBoxOf(coordinates, clipBounds = false)
                                 }
                             },
@@ -307,11 +332,13 @@ fun FullscreenPlayerView(
                                 currentTrack = currentTrack,
                                 availableHeight = maxHeight,
                                 isWide = isWide,
+                                bleedsArtwork = bleedsArtwork,
+                                lyricsFraction = lyricsFraction,
                                 toggleWindowFullscreen = toggleFullscreen,
                                 closeExpandedPlayer = ::closeExpandedPlayer,
                                 iconTint = artworkIconTint,
                                 closeButtonContainerColor =
-                                    if (fullscreenArtwork && artworkUrl != null) {
+                                    if (stackedArtwork) {
                                         controlsBackdrop.copy(alpha = 0.8f)
                                     } else {
                                         Color.Transparent
@@ -355,7 +382,7 @@ fun FullscreenPlayerView(
                                 colors =
                                     IconButtonDefaults.iconButtonColors(
                                         containerColor =
-                                            if (fullscreenArtwork && artworkUrl != null) {
+                                            if (bleedsArtwork) {
                                                 controlsBackdrop.copy(alpha = 0.8f)
                                             } else {
                                                 Color.Transparent
@@ -458,23 +485,7 @@ private fun FullscreenBackdropLayer(
         }
 
         PlayerBackgroundStyle.BLURRED_ARTWORK -> {
-            Box(modifier = Modifier.fillMaxSize()) {
-                AsyncImage(
-                    url = PlayerState.currentArtworkUrl ?: "",
-                    artworkPreview = PlayerState.artworkPreview,
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop,
-                    saturation = 1.25f,
-                    blur =
-                        ArtworkBlurStyle(
-                            radius = 64.dp,
-                            backgroundColor = Color.Black,
-                            scale = 1.6f,
-                            edgeTreatment = BlurredEdgeTreatment.Unbounded,
-                            scrimColor = Color.Black.copy(alpha = 0.5f),
-                        ),
-                )
-            }
+            BlurredArtworkBackdrop()
         }
 
         PlayerBackgroundStyle.LIQUID -> {
@@ -489,9 +500,34 @@ private fun FullscreenBackdropLayer(
     }
 }
 
-/** A full-height cover on the start edge that fades into the player background beside it. */
 @Composable
-private fun BleedingArtwork() {
+private fun BlurredArtworkBackdrop(modifier: Modifier = Modifier) {
+    AsyncImage(
+        url = PlayerState.currentArtworkUrl ?: "",
+        artworkPreview = PlayerState.artworkPreview,
+        modifier = modifier.fillMaxSize(),
+        contentScale = ContentScale.Crop,
+        saturation = 1.25f,
+        blur =
+            ArtworkBlurStyle(
+                radius = 64.dp,
+                backgroundColor = Color.Black,
+                scale = 1.6f,
+                edgeTreatment = BlurredEdgeTreatment.Unbounded,
+                scrimColor = Color.Black.copy(alpha = 0.5f),
+            ),
+    )
+}
+
+/**
+ * A full-height cover on the start edge that fades into the player background beside it. As [lyricsFraction] goes to 1 it
+ * shrinks towards the top corner and also fades out above [controlsTop], where the controls move to.
+ */
+@Composable
+private fun BleedingArtwork(
+    lyricsFraction: () -> Float,
+    controlsTop: () -> Float?,
+) {
     val animatedCoverUrl = PlayerState.animatedCoverUrl
     var hasAnimatedFrame by remember(animatedCoverUrl) { mutableStateOf(false) }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -500,8 +536,12 @@ private fun BleedingArtwork() {
             Modifier
                 .fillMaxHeight()
                 .width(bleedingArtworkWidth(maxWidth, maxHeight))
-                .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                .drawWithCache {
+                .graphicsLayer {
+                    compositingStrategy = CompositingStrategy.Offscreen
+                    transformOrigin = TransformOrigin(if (rtl) 1f else 0f, 0f)
+                    scaleX = lerp(1f, LYRICS_ARTWORK_SCALE, lyricsFraction())
+                    scaleY = scaleX
+                }.drawWithCache {
                     val fade =
                         Brush.horizontalGradient(
                             0.6f to Color.Black,
@@ -512,9 +552,26 @@ private fun BleedingArtwork() {
                             startX = if (rtl) size.width else 0f,
                             endX = if (rtl) 0f else size.width,
                         )
+                    // The controls reach the cover halfway through the transition.
+                    val bottomFade = (2f * lyricsFraction() - 1f).coerceIn(0f, 1f)
+                    val fadeEnd = (controlsTop() ?: (size.height * 0.6f)) / LYRICS_ARTWORK_SCALE
+                    val controlsFade =
+                        Brush.verticalGradient(
+                            0f to Color.Black,
+                            0.25f to Color.Black.copy(alpha = 1f - 0.12f * bottomFade),
+                            0.5f to Color.Black.copy(alpha = 1f - 0.45f * bottomFade),
+                            0.75f to Color.Black.copy(alpha = 1f - 0.82f * bottomFade),
+                            1f to Color.Black.copy(alpha = 1f - bottomFade),
+                            startY = fadeEnd * 0.55f,
+                            endY = fadeEnd,
+                        )
+                    // Reaches past the cover, whose scaled edge would otherwise keep a line of unmasked pixels.
+                    val maskOffset = Offset(-1f, -1f)
+                    val maskSize = Size(size.width + 2f, size.height + 2f)
                     onDrawWithContent {
                         drawContent()
-                        drawRect(fade, blendMode = BlendMode.DstIn)
+                        drawRect(fade, maskOffset, maskSize, blendMode = BlendMode.DstIn)
+                        if (bottomFade > 0f) drawRect(controlsFade, maskOffset, maskSize, blendMode = BlendMode.DstIn)
                     }
                 },
         ) {
