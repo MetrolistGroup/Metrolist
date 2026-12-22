@@ -358,10 +358,13 @@ fun RecognitionScreen(
     }
 
     // Only an explicit request starts listening; a restored or revisited screen stays in its current state.
+    // A finished attempt is retried like "Try again", so reopening the screen after a result still listens.
     LaunchedEffect(pendingScreenStart) {
         if (pendingScreenStart) {
             MusicRecognitionService.consumeScreenStart()
-            if (!isTv && canCapture && status is RecognitionStatus.Ready) startRecognition()
+            if (!isTv && canCapture && status !is RecognitionStatus.Listening && status !is RecognitionStatus.Processing) {
+                startRecognition()
+            }
         }
     }
 

@@ -1268,7 +1268,7 @@ fun MetrolistApp(
                             }
 
                             IncomingDestination.Recognition -> {
-                                navigator.openRecognition()
+                                navigator.navigate(Screen.Recognition)
                             }
 
                             IncomingDestination.LastFm -> {
