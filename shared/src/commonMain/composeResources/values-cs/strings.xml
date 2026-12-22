@@ -2320,7 +2320,6 @@
     <string name="failed_to_load_logs">Nepodařilo se načíst záznamy: %1$s</string>
     <string name="logs_exported_to">Záznamy exportovány do: %1$s</string>
     <string name="failed_to_export_logs">Nepodařilo se exportovat záznamy</string>
-    <string name="expand_sidebar">Rozbalit postranní panel</string>
     <string name="imported_playlist">Playlist importován</string>
     <string name="song_type">Skladba</string>
     <!-- Playlist Imports -->
