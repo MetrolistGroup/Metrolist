@@ -1651,16 +1651,7 @@ class PlayerViewModel(
                             forceAiTranslation = enabled,
                             skipTranslationCache = skipTranslationCache,
                         )
-                    if (isCurrentLyricsRequest(songId, requestId)) {
-                        val progress = _uiState.value.lyricsTranslationProgress
-                        val nothingToTranslate = enabled && progress.outcome == null && enriched.none(LyricsEntry::hasTranslation)
-                        _uiState.value =
-                            _uiState.value.copy(
-                                lyrics = enriched,
-                                lyricsTranslationProgress =
-                                    if (nothingToTranslate) progress.finished(LyricsTranslationOutcome.NothingToTranslate) else progress,
-                            )
-                    }
+                    if (isCurrentLyricsRequest(songId, requestId)) _uiState.value = _uiState.value.copy(lyrics = enriched)
                 } finally {
                     if (isCurrentLyricsRequest(songId, requestId)) _uiState.value = _uiState.value.copy(isLyricsLoading = false)
                 }

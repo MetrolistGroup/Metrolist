@@ -1236,6 +1236,8 @@ class LyricsRepository(
                             }
                         }
                     }
+                // Detection can pick a stray line that the service then returns unchanged.
+                if (aiResult.translatedLines != null && enriched.none(LyricsEntry::hasTranslation)) onTranslationNotNeeded()
             }
         }
 

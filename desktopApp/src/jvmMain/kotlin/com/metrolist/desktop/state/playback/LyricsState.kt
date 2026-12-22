@@ -621,12 +621,7 @@ open class DesktopLyricsState internal constructor(
                     if (currentTrack()?.id != songId || requestId != lyricsRequestId) return@launch
                     currentLyricsEntries = usable
                     val enriched = enrichLyrics(songId, usable, requestId, skipTranslationCache = skipTranslationCache)
-                    if (currentTrack()?.id == songId && requestId == lyricsRequestId) {
-                        currentLyricsEntries = enriched
-                        if (enabled && translationProgress.outcome == null && enriched.none(LyricsEntry::hasTranslation)) {
-                            translationProgress = translationProgress.finished(LyricsTranslationOutcome.NothingToTranslate)
-                        }
-                    }
+                    if (currentTrack()?.id == songId && requestId == lyricsRequestId) currentLyricsEntries = enriched
                 } finally {
                     if (currentTrack()?.id == songId && requestId == lyricsRequestId) isLyricsLoading = false
                 }

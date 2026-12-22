@@ -338,7 +338,7 @@ internal fun SettingsUiRegistryBuilder.registerLyricsSettings(host: SharedSettin
                     switch(
                         id = "translationEnabled",
                         title = stringResource(Res.string.ai_translation_enable),
-                        description = stringResource(Res.string.ai_translation_enable_description),
+                        description = stringResource(Res.string.ai_translation_enable_online_description),
                         checked = settings.lyricsAiTranslationEnabled,
                     ) { if (it) settings.turnOnLyricsTranslation() else settings.lyricsAiTranslationEnabled = false }
                 }

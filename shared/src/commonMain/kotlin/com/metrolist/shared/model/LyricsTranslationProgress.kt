@@ -11,7 +11,7 @@ data class LyricsTranslationProgress(
 ) {
     val isTranslating: Boolean get() = isStarting || lines.isNotEmpty() || backgroundLines.isNotEmpty()
 
-    fun finished(outcome: LyricsTranslationOutcome? = this.outcome) = LyricsTranslationProgress(outcome = outcome)
+    fun finished() = LyricsTranslationProgress(outcome = outcome)
 }
 
 /** Why the last translation request left the lyrics untranslated. */

@@ -122,11 +122,20 @@ internal fun AiTranslationSetup(
     }
     var finished by rememberSaveable { mutableStateOf(false) }
     var verifying by remember { mutableStateOf(false) }
-    // Signing in again replaces a rejected key only once it worked, so nothing the user saved is lost on the way.
-    var rejectedKey by remember { mutableStateOf("") }
+    // Signing in again keeps a key the user typed in until the new sign-in worked.
+    // A sign-in still waiting for its code means the saved key is being replaced, also after the screen was recreated.
     val openRouterKey = settings.lyricsAiCredentials("OpenRouter").first
+    var rejectedKey by remember { mutableStateOf(openRouterKey.takeIf { settings.lyricsOpenRouterOAuthSession.isNotBlank() }.orEmpty()) }
     val signedIn = openRouterKey.isNotBlank() && openRouterKey != rejectedKey
     var failure by remember(useOpenRouter, language, signedIn) { mutableStateOf<LyricsTranslationFailure?>(null) }
+
+    fun signInAgain() {
+        if (openRouterKey == settings.lyricsOpenRouterOAuthKey) {
+            settings.lyricsOpenRouterOAuthKey = ""
+        } else {
+            rejectedKey = openRouterKey
+        }
+    }
 
     fun turnOn() {
         if (verifying) return
@@ -175,7 +184,7 @@ internal fun AiTranslationSetup(
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        failure?.let { SetupFailure(it, useOpenRouter, onSignInAgain = { rejectedKey = openRouterKey }) }
+                        failure?.let { SetupFailure(it, useOpenRouter, onSignInAgain = ::signInAgain) }
                         SetupButton(
                             text =
                                 when {
