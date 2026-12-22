@@ -277,16 +277,15 @@ private suspend fun removeRemoteOccurrences(
         // A resend may have sent one of these after YouTube was read, possibly without an item ID, so the read can't vouch for it.
         val resent = earlier.filter { it.id in pendingIds && it.pendingAccountKey == null }.mapTo(mutableSetOf()) { it.id }
         val itemIds = occurrences.itemIds.toSet()
-        // An add can store no item ID, so such rows stand in for removed IDs that match no stored row.
+        // An add or resend can store no item ID, so such rows stand in for removed IDs that match no stored row: resent rows
+        // first, since they may be what YouTube just listed, then the other earlier rows.
+        val unmatched = itemIds.count { id -> stored.none { it.setVideoId == id } }
         val withoutId =
-            if (occurrences.complete) {
-                emptyList()
-            } else {
-                val unmatched = itemIds.count { id -> stored.none { it.setVideoId == id } }
-                earlier.filter { it.pendingAccountKey == null && it.setVideoId == null && it.id !in resent }.take(unmatched)
-            }
+            (earlier.filter { it.id in resent } + earlier.filter { it.id !in resent && it.pendingAccountKey == null })
+                .filter { it.setVideoId == null }
+                .take(unmatched)
         // Adds still waiting to be resent are removed here as well as on YouTube, since a resend that timed out may have arrived.
-        // Pending rows saved after the snapshot belong to a later add and stay.
+        // Pending rows saved after the snapshot belong to a later add and stay. Resent rows go only by their item ID or as stand-ins.
         val gone =
             stored
                 .filter {
@@ -295,7 +294,7 @@ private suspend fun removeRemoteOccurrences(
                         (occurrences.complete && it.id in knownIds && it.id !in resent)
                 }.plus(withoutId)
                 .mapTo(mutableSetOf()) { it.id }
-        // Earlier rows left over may or may not still exist on YouTube, so the count is unknown.
+        // Earlier rows left over, resent ones included, may or may not still exist on YouTube, so the count is unknown.
         val countKnown = earlier.all { it.id in gone }
         if (itemIds.isEmpty() && gone.isEmpty()) throw NoSuchElementException("Song is not in the playlist")
         if (itemIds.isNotEmpty()) {
