@@ -1756,7 +1756,6 @@
     <string name="playback_error">Wiedergabefehler</string>
     <string name="spotify_login_title">Mit Spotify anmelden</string>
     <string name="spotify_login_unavailable">Spotify-Anmeldung nicht verfügbar</string>
-    <string name="spotify_webview_not_writable">Die Spotify-Anmeldung kann nicht gestartet werden, da das WebView-Profil nicht beschreibbar ist.</string>
     <string name="webview_runtime_unavailable">Der integrierte Browser konnte nicht gestartet werden. Installieren oder reparieren Sie „Microsoft Edge WebView2 Runtime“ und starten Sie Metrolist anschließend neu.</string>
     <string name="spotify_session_read_failed">Die Spotify-Sitzung konnte nicht gelesen werden.</string>
     <string name="spotify_session_sign_in">Bei Spotify anmelden, um fortzufahren</string>
