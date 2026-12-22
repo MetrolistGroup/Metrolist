@@ -2164,7 +2164,6 @@
     <string name="failed_to_load_logs">Falhou em carregar os registros: %1$s</string>
     <string name="logs_exported_to">Registros exportados para: %1$s</string>
     <string name="failed_to_export_logs">Falhou em exportar os registros</string>
-    <string name="expand_sidebar">Expandir a sidebar</string>
     <string name="imported_playlist">Playlist importada</string>
     <string name="song_type">Música</string>
     <!-- Playlist Imports -->
