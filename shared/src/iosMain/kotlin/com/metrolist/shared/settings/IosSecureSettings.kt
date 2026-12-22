@@ -16,10 +16,14 @@ internal class IosSecureSettings(
     private val delegate: Settings,
     private val keychain: IosKeychain = IosKeychain("com.metrolist.MetrolistApp.settings"),
 ) : Settings by delegate,
+    BatchSettings,
     DeferredSecretMigrationSettings,
     DeferredSecretWriteSettings {
     private val lock = SynchronizedObject()
     private val secrets = mutableMapOf<String, String>()
+
+    // What the Keychain holds, once loaded.
+    private val saved = mutableMapOf<String, String>()
 
     // Changes the Keychain has not accepted yet. Null marks a removal.
     private val unsaved = linkedMapOf<String, String?>()
@@ -73,8 +77,7 @@ internal class IosSecureSettings(
         synchronized(lock) {
             delegate.clear()
             secrets.clear()
-            secureSettingsKeys.forEach { unsaved[it] = null }
-            erasedKeys = secureSettingsKeys
+            secureSettingsKeys.forEach { queue(it, null) }
             save()
         }
     }
@@ -82,10 +85,7 @@ internal class IosSecureSettings(
     override fun remove(key: String) {
         if (key in secureSettingsKeys) {
             synchronized(lock) {
-                secrets.remove(key)
-                unsaved.remove(key)
-                unsaved[key] = null
-                erasedKeys += key
+                queue(key, null)
                 save()
             }
         }
@@ -104,15 +104,25 @@ internal class IosSecureSettings(
             return
         }
         synchronized(lock) {
-            if (secrets[key] == value && key !in unsaved) return
-            secrets[key] = value
-            // A replaced change moves to the end, so changes reach the Keychain in the order of their last write.
-            unsaved.remove(key)
-            unsaved[key] = value
-            // Signing out stores blank values.
-            if (value.isBlank()) erasedKeys += key
+            queue(key, value)
             save()
         }
+    }
+
+    override fun applyBatch(
+        entries: List<PortableSetting>,
+        removedKeys: Set<String>,
+    ) {
+        val (secretEntries, ordinary) = entries.partition { it.key in secureSettingsKeys }
+        val replacedKeys = secretEntries.mapTo(mutableSetOf()) { it.key }
+        val removed = removedKeys - replacedKeys
+        synchronized(lock) {
+            // A replaced secret is not erased first, so the Keychain keeps the old value until it accepts the new one.
+            removed.forEach { if (it in secureSettingsKeys) queue(it, null) }
+            secretEntries.forEach { queue(it.key, it.value) }
+            save()
+        }
+        delegate.applyBatch(ordinary, removed)
     }
 
     override fun getString(
@@ -123,6 +133,23 @@ internal class IosSecureSettings(
     override fun getStringOrNull(key: String): String? =
         if (key in secureSettingsKeys) synchronized(lock) { secrets[key] } else delegate.getStringOrNull(key)
 
+    private fun queue(
+        key: String,
+        value: String?,
+    ) {
+        if (value == null) secrets.remove(key) else secrets[key] = value
+        // A replaced change moves to the end, so changes reach the Keychain in the order of their last write.
+        unsaved.remove(key)
+        if (loaded && saved[key] == value) {
+            // Undoing a rejected change, such as a failed restore, must not leave the stored value marked as erased.
+            if (key in erasedKeys) erasedKeys -= key
+            return
+        }
+        unsaved[key] = value
+        // Signing out stores blank values.
+        if (value.isNullOrBlank()) erasedKeys += key
+    }
+
     private fun load(): Boolean {
         val stored =
             try {
@@ -131,6 +158,7 @@ internal class IosSecureSettings(
                 Logger.w(TAG, "Could not load secrets", error)
                 return false
             }
+        saved.putAll(stored)
         erasedKeys.forEach { key -> if (key !in unsaved) unsaved[key] = null }
         // Changes made while the Keychain was locked are newer than its contents.
         stored.forEach { (key, value) -> if (key !in unsaved) secrets[key] = value }
@@ -167,9 +195,13 @@ internal class IosSecureSettings(
                 if (value == null || key in erasedKeys) {
                     // Retires the erasure before a newer value is stored, so a restart cannot delete that value.
                     keychain.remove(key)
+                    saved.remove(key)
                     erasedKeys -= key
                 }
-                if (value != null) keychain.write(key, value)
+                if (value != null) {
+                    keychain.write(key, value)
+                    saved[key] = value
+                }
             } catch (error: IllegalStateException) {
                 Logger.w(TAG, "Could not save $key", error)
                 // A later change can depend on this one, such as an account id on its brand page.
