@@ -687,13 +687,14 @@ object DiscordRpcManager {
                         if (accessToken != token || !accountGeneration.isCurrent(generation)) return@withLock
                         Logger.w(TAG, "Token refresh failed", e)
                         _connectionStatus.value = Status.Disconnected
-                        setError("discord_error_token_refresh_failed", e.message)
                         if (e is DiscordAuthException.NetworkFailure && e.retryable) {
+                            setError("discord_error_connection_failed", e.message)
                             val delayMs = maxOf(e.retryAfterMs, refreshBackoff.nextDelayMs(rateLimited = false))
                             refreshNotBefore = TimeSource.Monotonic.markNow() + delayMs.milliseconds
                             scheduleRefreshRetry(token, delayMs)
                         } else {
                             gatewayAuth = GatewayAuth.REJECTED
+                            setError("discord_error_token_refresh_failed", e.message)
                         }
                         return@withLock
                     }

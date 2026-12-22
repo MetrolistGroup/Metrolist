@@ -24,13 +24,36 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class DiscordPendingAuthSecretRegressionTest {
+    @Test
+    fun existingDiscordLoginSurvivesRefreshWithoutTokenRotation() =
+        runBlocking {
+            val root = createTempDirectory("discord-upgrade").toFile()
+            try {
+                val file = File(root, "secrets.properties")
+                file.writeText("discordAccessToken=saved-access\ndiscordRefreshToken=saved-refresh\n")
+                val secrets = UnavailableSecretStore(file, RuntimeException("Test store"))
+                val backing = DesktopFileSettings(File(root, "settings.properties"), Properties(), secrets)
+                val settings = Settings(backing)
+                backing.flush()
+                assertEquals("saved-access", settings.discordAccessToken)
+                val engine = MockEngine { respond("""{"access_token":"new-access","expires_in":604800,"token_type":"Bearer"}""") }
+                HttpClient(engine).use { client ->
+                    val result = DiscordAuth(client).refresh(settings.discordRefreshToken)
+                    assertEquals("new-access", result.accessToken)
+                    assertEquals("saved-refresh", result.refreshToken)
+                }
+            } finally {
+                root.deleteRecursively()
+            }
+        }
+
     @Test
     fun incompleteTokenResponsesCannotReplaceCredentialsOrExposeTheBody() {
         val response =
             """{"access_token":"access-sentinel","expires_in":604800,"token_type":"Bearer","scope":"openid sdk.social_layer_presence"}"""
-        assertEquals("refresh-sentinel", parseDiscordTokenResponse(response, "refresh-sentinel").refreshToken)
         val rotated = response.dropLast(1) + ""","refresh_token":"rotated"}"""
         assertEquals("rotated", parseDiscordTokenResponse(rotated, "refresh-sentinel").refreshToken)
 
@@ -65,6 +88,7 @@ class DiscordPendingAuthSecretRegressionTest {
             val engine = MockEngine { respond("""{"retry_after":72.25}""", HttpStatusCode.TooManyRequests) }
             HttpClient(engine).use { client ->
                 val failure = assertFailsWith<DiscordAuthException.NetworkFailure> { DiscordAuth(client).refresh("refresh-sentinel") }
+                assertTrue(failure.retryable)
                 assertEquals(72_250L, failure.retryAfterMs)
             }
         }
