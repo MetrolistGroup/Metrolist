@@ -1808,8 +1808,6 @@
     <string name="account_logout_confirm">Opravdu se chcete odhlásit?</string>
     <string name="account_logout_message">Budete odhlášeni ze svého účtu YouTube Music v tomto zařízení. Stažený a místní obsah zůstane dostupný.</string>
     <string name="account_sign_in">Přihlásit se</string>
-    <string name="account_keyring_required">Metrolist potřebuje přístup k vaší systémové klíčence, aby mohla obnovit váš účet. Odemkněte klíčenku. Metrolist to zkusí znovu automaticky.</string>
-    <string name="account_linux_keyring_required">Metrolist potřebuje pro obnovení vašeho účtu systémovou klíčenku. Nainstalujte balíček libsecret-tools nebo balíček vaší distribuce, který poskytuje nástroj secret-tool, a ujistěte se, že je klíčenka spuštěná a odemčená. Metrolist to zkusí znovu automaticky.</string>
     <string name="account_logout_webview_failed">Odhlášení bylo úspěšné, ale přihlašovací data prohlížeče WebView se nepodařilo odstranit.</string>
     <string name="account_webview_remove_failed">Přihlašovací data prohlížeče WebView se nepodařilo odstranit.</string>
     <string name="account_retry_cleanup">Zkusit znovu odebrat</string>
