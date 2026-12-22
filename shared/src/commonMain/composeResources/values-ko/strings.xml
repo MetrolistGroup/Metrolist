@@ -1119,7 +1119,7 @@
     <string name="listen_together_log_host_changed">호스트 변경됨</string>
     <string name="listen_together_log_join_rejected">참가 거절됨</string>
     <string name="listen_together_log_joined_room">방에 참가함</string>
-    <string name="listen_together_log_kicked_from_room">방에서 내보내짐</string>
+    <string name="listen_together_log_kicked_from_room">방에서 강제 퇴장됨</string>
     <string name="listen_together_log_reconnected_to_room">방에 다시 연결됨</string>
     <string name="listen_together_log_room_created">방 생성됨</string>
     <string name="listen_together_log_server_error">서버 오류</string>
@@ -1586,7 +1586,7 @@
     <string name="copy">복사</string>
     <string name="not_set">설정 안 됨</string>
     <string name="suggest_to_host">호스트에게 제안</string>
-    <string name="kick_user">내보내기</string>
+    <string name="kick_user">강제 퇴장</string>
     <string name="listen_together_blocked_users">차단한 사용자</string>
     <plurals name="listen_together_blocked_users_count">
         <item quantity="other">%1$d명 차단됨</item>
@@ -2777,14 +2777,14 @@
     <string name="settings_lyrics_sources_overview">가사 제공업체를 켜고 우선순위 설정</string>
     <string name="settings_lyrics_translation_overview">번역 언어, 제공업체 및 모델</string>
     <string name="settings_lyrics_romanization_overview">로마자 가사, 배치 및 언어 감지</string>
-    <string name="settings_updates_overview">업데이트 확인, 알림 및 출시 정보</string>
+    <string name="settings_updates_overview">업데이트 확인, 알림 및 변경 내역</string>
     <string name="settings_devtools_overview">재생 클라이언트 및 진단 로그</string>
     <string name="settings_discord_overview">프로필 활동, 템플릿 및 링크 버튼</string>
     <string name="settings_lastfm_overview">재생 기록 전송, 재생 중 상태 및 전송 시점</string>
     <string name="settings_listenbrainz_overview">재생 기록 전송 및 재생 중 상태</string>
     <string name="settings_listen_together_overview">서버, 참가 요청 및 노래 제안</string>
     <string name="settings_device_connect_overview">주변 기기, 페어링 및 원격 재생</string>
-    <string name="settings_release_overview">출시 정보 및 설치 옵션</string>
+    <string name="settings_release_overview">변경 내역 및 설치 옵션</string>
     <string name="settings_notification_access_summary">Android에서 Metrolist에 허용할 알림 선택</string>
     <string name="settings_crash_reports_summary">저장된 비정상 종료 보고서 읽기 및 공유</string>
     <string name="settings_content_language_summary">YouTube Music 검색과 추천에 사용할 언어</string>
