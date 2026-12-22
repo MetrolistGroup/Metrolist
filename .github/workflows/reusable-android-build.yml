@@ -302,7 +302,8 @@ jobs:
             mv "$RUNNER_TEMP/aligned.apk" "$apk"
           fi
           if [[ -n "$KEYSTORE_PATH" ]]; then
-            "$tools/apksigner" sign --ks "$KEYSTORE_PATH" --ks-key-alias "$KEY_ALIAS" \
+            # Newer apksigner versions otherwise realign entries, and F-Droid cannot copy the signature.
+            "$tools/apksigner" sign --alignment-preserved true --ks "$KEYSTORE_PATH" --ks-key-alias "$KEY_ALIAS" \
               --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD --v4-signing-enabled false "$apk"
           fi
           "$tools/zipalign" -c 4 "$apk"
@@ -317,6 +318,14 @@ jobs:
           for apk in dist/*.apk; do
             "${apksigners[-1]}" verify --verbose --print-certs "$apk"
           done
+
+      - name: Check that F-Droid can publish the signature
+        if: inputs.assemble && inputs.variant == 'foss' && steps.signing.outputs.signing_available == 'true'
+        shell: bash
+        run: |
+          docker run --rm -v "$PWD/scripts:/scripts:ro" -v "$PWD/dist:/dist:ro" -v "$RUNNER_TEMP/fdroid:/rebuild:ro" \
+            registry.gitlab.com/fdroid/fdroidserver:buildserver-trixie \
+            bash /scripts/verify_fdroid_signature.sh /dist/Metrolist-foss.apk /rebuild/Metrolist-foss-unsigned.apk
 
       - name: Upload Android artifact
         if: inputs.assemble && inputs.upload-artifact
