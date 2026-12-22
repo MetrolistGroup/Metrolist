@@ -101,7 +101,9 @@ jobs:
         uses: ./.github/actions/prepare-ci-gradle
         with:
           cache-scope: desktop-native-${{ inputs.platform }}
-          cache-read-only: 'true'
+          # No other job saves Windows x64 dependencies on main. The build below runs without the build cache,
+          # so outputs holding generated credentials stay out of the saved Gradle home.
+          cache-read-only: ${{ inputs.platform != 'windows-x64' || inputs.test-signing }}
           persist-configuration-cache: 'false'
 
       - name: Generate installer icons
@@ -187,7 +189,7 @@ jobs:
         shell: bash
         run: |
           python scripts/desktop-native-image/native_image.py --platform "$NATIVE_PLATFORM" \
-            --work "$NATIVE_WORK" --graalvm "$GRAALVM_HOME" --agent "$NATIVE_WORK/agent"
+            --work "$NATIVE_WORK" --graalvm "$GRAALVM_HOME" --agent "$NATIVE_WORK/agent" --dedicated-host
 
       - name: Package native tester
         id: package
