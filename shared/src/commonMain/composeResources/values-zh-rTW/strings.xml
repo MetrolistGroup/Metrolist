@@ -575,7 +575,6 @@
     <string name="openrouter_auth_instruction">貼上 OpenRouter 在瀏覽器中顯示的授權碼。</string>
     <string name="openrouter_auth_code">授權碼</string>
     <string name="ai_translation_enable">翻譯歌詞</string>
-    <string name="ai_translation_enable_description">在原文下方顯示翻譯成你所用語言的歌詞</string>
     <string name="artist">藝人</string>
     <string name="artist_latest_release">最新發行</string>
     <string name="blurred_artwork">模糊專輯封面</string>
