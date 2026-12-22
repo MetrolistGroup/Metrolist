@@ -745,8 +745,12 @@ class HomeViewModel(
         val generation = ++contentLoadGeneration
         val sessionKey = GlobalYouTube.innerTube.sessionSnapshot().homeCacheSessionKey()
         cancelPagination()
-        cachedAllContent = cachedAllContent?.withoutChipFeeds()
-        _uiState.update { it.withoutChipFeeds().copy(isRefreshing = isRefresh, loadMoreError = false) }
+        val isRetry = retryAttempt > 0
+
+        // A retry runs unprompted, so appended feeds stay until its content replaces them.
+        fun HomeUiState.beforeLoad() = if (isRetry) withPaginationRearmed() else withoutChipFeeds()
+        cachedAllContent = cachedAllContent?.beforeLoad()
+        _uiState.update { it.beforeLoad().copy(isRefreshing = isRefresh, loadMoreError = false) }
         loadJob?.cancel()
         loadJob =
             scope.launch(Dispatchers.Default) {
@@ -756,7 +760,7 @@ class HomeViewModel(
                     return@launch
                 }
                 _uiState.update { state ->
-                    if (retryAttempt > 0) {
+                    if (isRetry) {
                         // Keep a visible error on screen instead of flashing the loading placeholder on every retry.
                         state.copy(isRevalidating = state.hasHomeFeedContent(), isLoadingMore = false)
                     } else {
@@ -853,7 +857,7 @@ class HomeViewModel(
                             }
                             _uiState.update { state ->
                                 val primaryState =
-                                    state
+                                    (if (isRetry) state.withoutChipFeeds() else state)
                                         .primaryHomeContentLoaded(
                                             sections = hydratedPrimarySections,
                                             chips = homeChipsForSelection(homePageData.chips, state.selectedChip),

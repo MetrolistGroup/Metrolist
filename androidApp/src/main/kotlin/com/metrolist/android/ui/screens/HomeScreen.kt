@@ -114,6 +114,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.rememberResourceEnvironment
 import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
@@ -192,6 +193,7 @@ fun HomeScreen(
     var selectedMenuItem by remember { mutableStateOf<YTItem?>(null) }
     var showSpeedDialSurpriseMenu by remember { mutableStateOf(false) }
     var isRefreshing by remember { mutableStateOf(false) }
+    val resourceEnvironment by rememberUpdatedState(rememberResourceEnvironment())
 
     LifecycleStartEffect(viewModel) {
         viewModel.shared.retryFailedLoad()
@@ -204,7 +206,8 @@ fun HomeScreen(
             isRefreshing = false
             viewModel.shared.errorOverContent?.let { error ->
                 scope.launch {
-                    Toast.makeText(context, error.requestErrorMessage(Res.string.home_load_failed), Toast.LENGTH_LONG).show()
+                    val message = error.requestErrorMessage(Res.string.home_load_failed, resourceEnvironment)
+                    Toast.makeText(context, message, Toast.LENGTH_LONG).show()
                 }
             }
         }

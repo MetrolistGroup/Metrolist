@@ -10,6 +10,7 @@ import com.metrolist.shared.generated.resources.youtube_request_failed_http
 import com.metrolist.shared.model.YouTubeRequestError
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import kotlinx.io.IOException
+import org.jetbrains.compose.resources.ResourceEnvironment
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
@@ -27,11 +28,15 @@ internal fun Throwable.toYouTubeRequestError(): YouTubeRequestError =
         else -> YouTubeRequestError.Unknown
     }
 
-suspend fun YouTubeRequestError.requestErrorMessage(networkError: StringResource): String =
+/** Pass the composition's [environment], because the system one ignores the app language chosen on iOS. */
+suspend fun YouTubeRequestError.requestErrorMessage(
+    networkError: StringResource,
+    environment: ResourceEnvironment,
+): String =
     when (this) {
-        is YouTubeRequestError.Http -> getString(Res.string.youtube_request_failed_http, status)
-        YouTubeRequestError.Network -> getString(networkError)
-        YouTubeRequestError.Unknown -> getString(Res.string.youtube_request_failed)
+        is YouTubeRequestError.Http -> getString(environment, Res.string.youtube_request_failed_http, status)
+        YouTubeRequestError.Network -> getString(environment, networkError)
+        YouTubeRequestError.Unknown -> getString(environment, Res.string.youtube_request_failed)
     }
 
 @Composable
