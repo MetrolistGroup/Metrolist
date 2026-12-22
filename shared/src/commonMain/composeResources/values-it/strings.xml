@@ -2281,7 +2281,6 @@
     <string name="failed_to_load_logs">Impossibile caricare i log: %1$s</string>
     <string name="logs_exported_to">Log esportati in: %1$s</string>
     <string name="failed_to_export_logs">Impossibile esportare i log</string>
-    <string name="expand_sidebar">Espandi barra laterale</string>
     <string name="imported_playlist">Playlist importata</string>
     <string name="song_type">Brano</string>
     <!-- Playlist Imports -->
