@@ -1414,7 +1414,6 @@
     <string name="playback_error">Pemutaran error</string>
     <string name="spotify_login_title">Masuk ke Spotify</string>
     <string name="spotify_login_unavailable">Login Spotify tidak tersedia</string>
-    <string name="spotify_webview_not_writable">Login Spotify tidak dapat dimulai karena profil WebView tidak dapat ditulis.</string>
     <string name="spotify_session_read_failed">Tidak dapat membaca sesi Spotify.</string>
     <string name="spotify_session_sign_in">Masuk ke Spotify untuk melanjutkan</string>
     <string name="spotify_login_sign_in">Masuk ke Spotify</string>
