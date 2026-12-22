@@ -68,6 +68,7 @@ sealed interface GatewayEvent {
 
     data class Fatal(
         val code: Int,
+        val generation: Long,
     ) : GatewayEvent
 }
 
@@ -110,6 +111,8 @@ class DiscordGateway(
     private val connectionGeneration = DiscordConnectionGeneration()
     private val sendMutex = Mutex()
 
+    private var submittedActivity: DiscordActivity? = null
+
     @Volatile private var rejectedCode: Int? = null
     internal val configurationRejected: Boolean get() = rejectedCode != null
 
@@ -122,6 +125,7 @@ class DiscordGateway(
     private fun nextGeneration(connecting: Boolean = false): Long =
         synchronized(connectionLock) {
             if (connecting && !connectionAllowed()) throw CancellationException("Discord gateway is disabled")
+            submittedActivity = null
             connectionGeneration.next()
         }
 
@@ -308,12 +312,35 @@ class DiscordGateway(
         }
     }
 
-    internal suspend fun sendAndAwait(frameJson: String): Boolean =
+    internal suspend fun sendPresenceAndAwait(
+        frameJson: String,
+        source: DiscordActivity?,
+    ): Boolean =
+        sendAndAwait(frameJson) { generation ->
+            synchronized(connectionLock) {
+                if (connectionGeneration.isCurrent(generation)) submittedActivity = source
+            }
+        }
+
+    // A close can arrive while send is completing, before the sender runs its success callback.
+    internal suspend fun submittedActivityFor(generation: Long): DiscordActivity? =
         sendMutex.withLock {
+            synchronized(connectionLock) {
+                if (connectionGeneration.isCurrent(generation)) submittedActivity else null
+            }
+        }
+
+    private suspend fun sendAndAwait(
+        frameJson: String,
+        onSent: ((Long) -> Unit)? = null,
+    ): Boolean =
+        sendMutex.withLock {
+            val generation = connectionGeneration.current()
             val activeSession = session
             if (activeSession == null || !isOpen || !connectionAllowed()) return@withLock false
             try {
                 activeSession.send(frameJson)
+                onSent?.invoke(generation)
                 true
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -454,7 +481,7 @@ class DiscordGateway(
         when (action) {
             is ReconnectAction.SurfaceFatal -> {
                 forgetSession()
-                _events.emit(GatewayEvent.Fatal(code))
+                _events.emit(GatewayEvent.Fatal(code, generation))
             }
 
             is ReconnectAction.RefreshAndReIdentify -> {
