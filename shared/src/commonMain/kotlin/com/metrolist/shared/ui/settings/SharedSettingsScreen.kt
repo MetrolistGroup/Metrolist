@@ -82,6 +82,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -433,7 +434,7 @@ private fun CompactSettingsHome(
             )
         },
     ) { padding ->
-        Box(if (isTv) Modifier.focusRequester(contentFocusRequester).focusGroup() else Modifier) {
+        Box(if (isTv) Modifier.focusRequester(contentFocusRequester).focusRestorer().focusGroup() else Modifier) {
             SettingsHomeList(
                 registry = registry,
                 listState = listState,
@@ -517,7 +518,7 @@ private fun CompactSettingsDetail(
             )
         },
     ) { padding ->
-        Box(if (isTv) Modifier.focusRequester(contentFocusRequester).focusGroup() else Modifier) {
+        Box(if (isTv) Modifier.focusRequester(contentFocusRequester).focusRestorer().focusGroup() else Modifier) {
             if (page.custom) {
                 Box(
                     modifier =
@@ -1039,7 +1040,7 @@ internal fun SettingsNavigationRow(
                 .clip(shape)
                 .background(containerColor)
                 .focusOutline(shape)
-                .clickable(interactionSource = interactionSource, indication = ripple(), onClick = onClick)
+                .clickable(interactionSource = interactionSource, indication = ripple(enableFocusIndication = false), onClick = onClick)
                 .padding(horizontal = 16.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -1214,7 +1215,7 @@ private fun SettingsItemRow(
                                 enabled = interactive,
                                 role = Role.Switch,
                                 interactionSource = interactionSource,
-                                indication = ripple(),
+                                indication = ripple(enableFocusIndication = false),
                                 onValueChange = {
                                     haptics.toggle(it)
                                     item.onCheckedChange?.invoke(it)
@@ -1225,7 +1226,7 @@ private fun SettingsItemRow(
                             Modifier.clickable(
                                 enabled = interactive,
                                 interactionSource = interactionSource,
-                                indication = ripple(),
+                                indication = ripple(enableFocusIndication = false),
                                 onClick =
                                     if (item.control == SettingsControl.CHOICE) {
                                         { choiceMenuExpanded = true }

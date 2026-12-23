@@ -83,6 +83,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -411,7 +412,9 @@ fun MetrolistApp(
 ) {
     val hasDynamicColorSdk = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val context = LocalContext.current
-    val directionToNavigationRail = if (LocalLayoutDirection.current == LayoutDirection.Ltr) FocusDirection.Left else FocusDirection.Right
+    val isLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
+    val directionToNavigationRail = if (isLtr) FocusDirection.Left else FocusDirection.Right
+    val directionFromNavigationRail = if (isLtr) FocusDirection.Right else FocusDirection.Left
     val stopPlaybackLabel = stringResource(Res.string.menu_stop)
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val authManager = remember { AuthManager() }
@@ -824,9 +827,13 @@ fun MetrolistApp(
         val captionHeight = WindowInsets.captionBar.getTop(LocalDensity.current)
         val statusBarHeight = WindowInsets.statusBars.getTop(LocalDensity.current)
         val hasDesktopCaption = shouldUseDesktopCaption(Build.VERSION.SDK_INT, captionHeight, useDesktopLayout, statusBarHeight)
+        // A remote reaches the rail and the mini player only through the page's edge, so TV pages always keep the rail.
         val shouldShowNavigationBar =
-            (useDesktopUi || currentRoute in topLevelRoutes) &&
-                !(currentRoute == Screen.Search && searchResultsVisible)
+            isAndroidTv ||
+                (
+                    (useDesktopUi || currentRoute in topLevelRoutes) &&
+                        !(currentRoute == Screen.Search && searchResultsVisible)
+                )
         val usesDirectionalNavigation = isAndroidTv || isAutomotive
         val navigationSuiteType = adaptiveLayout.navigationSuiteType
         val useNavigationRail = !navigationSuiteType.isNavigationBar
@@ -848,6 +855,7 @@ fun MetrolistApp(
         val topAppBarScrollBehavior = appBarScrollBehavior()
         val selectedRailFocusRequester = remember { FocusRequester() }
         val contentFocusRequester = remember { FocusRequester() }
+        val railFocusGate = remember { TvRailFocusGate() }
 
         LaunchedEffect(usesDirectionalNavigation, useNavigationRail, shouldShowNavigationBar) {
             if (usesDirectionalNavigation && useNavigationRail && shouldShowNavigationBar) {
@@ -967,9 +975,11 @@ fun MetrolistApp(
         val overscrollFactory = LocalOverscrollFactory.current
 
         var tvAppHasFocus by remember { mutableStateOf(false) }
+        var tvFocusDrops by remember { mutableIntStateOf(0) }
         NavigationContentProvider(
             miniPlayerContentInset,
             LocalTvAppHasFocus provides { tvAppHasFocus },
+            LocalTvFocusDrops provides { tvFocusDrops },
             LocalTvNavigationFocusFallback provides {
                 shouldShowNavigationBar && useNavigationRail &&
                     runCatching { selectedRailFocusRequester.requestFocus() }.getOrDefault(false)
@@ -1433,13 +1443,21 @@ fun MetrolistApp(
                                         FocusRequester.Cancel
                                     },
                                 contentFocusRequester = contentFocusRequester,
+                                acceptsFocus = { !railFocusGate.closed },
                                 onScrollToTop = ::requestScrollToTop,
                                 modifier =
                                     Modifier
                                         .fillMaxSize()
                                         .windowInsetsPadding(horizontalSystemBars.only(WindowInsetsSides.Horizontal))
                                         .focusProperties {
-                                            onEnter = { if (isPlayerExpandedOrExpanding) cancelFocusChange() }
+                                            onEnter = {
+                                                if (isPlayerExpandedOrExpanding) {
+                                                    cancelFocusChange()
+                                                } else if (isAndroidTv && requestedFocusDirection == FocusDirection.Down) {
+                                                    // The focused item disappeared, so Android restarts from the first one, which is in the rail.
+                                                    tvFocusDrops++
+                                                }
+                                            }
                                         }.focusGroup()
                                         .graphicsLayer {
                                             // Cache the static content as a texture during sheet motion to avoid redrawing it each frame.
@@ -1497,6 +1515,26 @@ fun MetrolistApp(
                                         topBar = {
                                             AnimatedVisibility(
                                                 visible = shouldShowTopBar,
+                                                modifier =
+                                                    if (usesDirectionalNavigation) {
+                                                        Modifier
+                                                            .onFocusChanged {
+                                                                if (it.hasFocus) {
+                                                                    coroutineScope.launch {
+                                                                        topAppBarScrollBehavior.state.resetHeightOffset()
+                                                                    }
+                                                                }
+                                                            }.focusProperties {
+                                                                // The rail's first item is closer to the bar than the page's restored item.
+                                                                onExit = {
+                                                                    if (requestedFocusDirection == FocusDirection.Down) {
+                                                                        contentFocusRequester.requestFocus()
+                                                                    }
+                                                                }
+                                                            }.focusGroup()
+                                                    } else {
+                                                        Modifier
+                                                    },
                                                 enter = if (navigationMotion.enabled) fadeIn(topBarEffectsSpec) else EnterTransition.None,
                                                 exit = if (navigationMotion.enabled) fadeOut(topBarEffectsSpec) else ExitTransition.None,
                                             ) {
@@ -1684,23 +1722,33 @@ fun MetrolistApp(
                                                                         .focusProperties { canFocus = !isPlayerExpanded }
                                                                         .focusGroup()
                                                                 } else {
-                                                                    Modifier
+                                                                    Modifier.tvSkipRailVertically(railFocusGate)
                                                                 },
-                                                            ).focusRequester(contentFocusRequester)
-                                                            .focusRestorer()
-                                                            .then(
+                                                            ).then(
                                                                 if (useNavigationRail && shouldShowNavigationBar) {
                                                                     Modifier.focusProperties {
                                                                         onExit = {
-                                                                            if (requestedFocusDirection == directionToNavigationRail) {
-                                                                                selectedRailFocusRequester.requestFocus()
+                                                                            when (requestedFocusDirection) {
+                                                                                directionToNavigationRail -> {
+                                                                                    selectedRailFocusRequester.requestFocus()
+                                                                                }
+
+                                                                                // Nothing sits past this edge, so the search would pick the top bar.
+                                                                                directionFromNavigationRail -> {
+                                                                                    if (isAndroidTv) cancelFocusChange()
+                                                                                }
                                                                             }
                                                                         }
                                                                     }
                                                                 } else {
                                                                     Modifier
                                                                 },
-                                                            ).focusGroup(),
+                                                            )
+                                                            // A separate group, because the restorer replaces an exit rule set on its own group.
+                                                            .focusGroup()
+                                                            .focusRequester(contentFocusRequester)
+                                                            .focusRestorer()
+                                                            .focusGroup(),
                                                 ) {
                                                     val navEntryProvider =
                                                         remember(

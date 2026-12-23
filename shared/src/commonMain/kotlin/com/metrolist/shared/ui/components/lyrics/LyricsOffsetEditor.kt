@@ -214,7 +214,7 @@ fun LyricsOffsetEditor(
                             Modifier
                                 .weight(1f, fill = false)
                                 .semantics { contentDescription = title }
-                                .tvFocusHighlight()
+                                .tvFocusHighlight(outlined = true)
                                 .onFocusChanged { if (!it.isFocused) tvKeyboardRequested = false }
                                 .onInterceptKeyBeforeSoftKeyboard { event ->
                                     if (isTv && tvKeyboardRequested && event.key == Key.Back) {

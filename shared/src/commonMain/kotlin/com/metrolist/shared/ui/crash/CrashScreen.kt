@@ -73,7 +73,7 @@ import com.metrolist.shared.generated.resources.crash_uploaded
 import com.metrolist.shared.generated.resources.crash_uploading
 import com.metrolist.shared.ui.components.CollapsingTopAppBar
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
-import com.metrolist.shared.ui.components.focusOutline
+import com.metrolist.shared.ui.components.materialFocusOutline
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.tv.RequestTvFocus
 import com.metrolist.shared.ui.utils.setText
@@ -321,7 +321,7 @@ private fun crashUpdateRow(update: CrashUpdateActions): CrashRowItem {
                         Button(
                             onClick = update.onUpdate,
                             shapes = ButtonDefaults.shapes(),
-                            modifier = Modifier.focusOutline(ButtonDefaults.shape),
+                            modifier = Modifier.materialFocusOutline(ButtonDefaults.shape),
                         ) { Text(update.label) }
                     }
                 },
@@ -409,7 +409,7 @@ internal fun CrashIconButton(
     label: String,
     onClick: () -> Unit,
 ) {
-    IconButton(onClick, shapes = IconButtonDefaults.shapes(), modifier = Modifier.focusOutline(IconButtonDefaults.standardShape)) {
+    IconButton(onClick, shapes = IconButtonDefaults.shapes(), modifier = Modifier.materialFocusOutline(IconButtonDefaults.standardShape)) {
         Icon(icon, contentDescription = label)
     }
 }

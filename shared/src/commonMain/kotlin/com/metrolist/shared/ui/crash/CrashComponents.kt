@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -64,8 +63,10 @@ import com.metrolist.shared.crash.summary
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.crash_app_version
 import com.metrolist.shared.ui.components.focusOutline
+import com.metrolist.shared.ui.components.materialFocusOutline
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.settings.settingsRowContainerColor
+import com.metrolist.shared.ui.tv.PointerSelectionContainer
 import com.metrolist.shared.ui.tv.tvScrollFocus
 import com.metrolist.shared.ui.utils.segmentedGroupShape
 import com.metrolist.shared.utils.logTextChunks
@@ -144,7 +145,7 @@ internal fun CrashRow(
                     } else {
                         Modifier.focusOutline(shape).clickable(
                             interactionSource = interactionSource,
-                            indication = ripple(),
+                            indication = ripple(enableFocusIndication = false),
                             onClickLabel = item.onClickLabel,
                             role = Role.Button,
                             onClick = click,
@@ -242,7 +243,7 @@ internal fun CrashLogCard(
                     .horizontalScroll(horizontalScroll)
                     .padding(16.dp),
             ) {
-                SelectionContainer { CrashLogText(text) }
+                PointerSelectionContainer { CrashLogText(text) }
             }
         }
     }
@@ -315,7 +316,7 @@ internal fun CrashButton(
         }
         Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
-    val sized = modifier.heightIn(min = ButtonDefaults.MediumContainerHeight).focusOutline(ButtonDefaults.shape)
+    val sized = modifier.heightIn(min = ButtonDefaults.MediumContainerHeight).materialFocusOutline(ButtonDefaults.shape)
     if (tonal) {
         FilledTonalButton(onClick, shapes = ButtonDefaults.shapes(), modifier = sized, contentPadding = contentPadding) { content() }
     } else {
