@@ -26,6 +26,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
@@ -53,15 +54,25 @@ fun TrackReview.suggestions(selected: SongItem?): List<SongItem> =
 class ReviewRow(
     review: TrackReview,
     resumed: Boolean,
+    private val selectedId: String? = null,
 ) {
     var review by mutableStateOf(review)
         private set
-    var choice by mutableStateOf(ReviewChoice(song = review.match.takeUnless { resumed }))
+    private val deferred = resumed && selectedId == null
+    private var edited = false
+    var choice by mutableStateOf(restoredChoice(review))
         private set
     var retrying by mutableStateOf(false)
         private set
 
     val undecided get() = choice.song == null && !choice.skipped
+
+    private fun restoredChoice(result: TrackReview): ReviewChoice =
+        when {
+            deferred -> ReviewChoice()
+            selectedId != null && result.match?.id != selectedId -> ReviewChoice(unavailableId = selectedId)
+            else -> ReviewChoice(result.match)
+        }
 
     val statusLabel: StringResource
         get() =
@@ -95,6 +106,7 @@ class ReviewRow(
     val choiceIfIncluded get() = if (choice.skipped) beforeSkip else choice
 
     fun toggleSkip() {
+        edited = true
         if (choice.skipped) {
             choice = beforeSkip
         } else {
@@ -104,6 +116,7 @@ class ReviewRow(
     }
 
     fun choose(value: ReviewChoice) {
+        edited = true
         choice = value
     }
 
@@ -116,11 +129,11 @@ class ReviewRow(
         try {
             val result =
                 withContext(Dispatchers.Default) {
-                    manager.resolveForReview(listOf(review.source), playlist.destination, playlist.provider).single()
+                    manager.resolveForReview(listOf(review.source), playlist.destination, playlist.provider, listOf(selectedId)).single()
                 }
             review = result
             // Search may finish after the user picked a recording or explicitly skipped the row.
-            if (undecided && playlist.pendingId == null) choice = ReviewChoice(result.match)
+            if (!edited) choice = restoredChoice(result)
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {
@@ -148,6 +161,7 @@ class ReviewSession(
     private val playlists: List<ReviewPlaylist>,
     val manager: PlaylistImportManager,
 ) {
+    private val preparing = Mutex()
     var step by mutableStateOf(ReviewStep.MATCHING)
         private set
     var progress by mutableIntStateOf(0)
@@ -176,7 +190,7 @@ class ReviewSession(
             }
 
     suspend fun prepare() {
-        if (step != ReviewStep.MATCHING) return
+        if (step != ReviewStep.MATCHING || !preparing.tryLock()) return
         error = null
         progress = 0
         try {
@@ -190,9 +204,16 @@ class ReviewSession(
                                 emptyList()
                             } else {
                                 manager
-                                    .resolveForReview(playlist.tracks, playlist.destination, playlist.provider) { count, _, _ ->
+                                    .resolveForReview(
+                                        playlist.tracks,
+                                        playlist.destination,
+                                        playlist.provider,
+                                        playlist.selectedIds,
+                                    ) { count, _, _ ->
                                         progress = completed + count
-                                    }.map { ReviewRow(it, playlist.pendingId != null) }
+                                    }.mapIndexed { index, review ->
+                                        ReviewRow(review, playlist.pendingId != null, playlist.selectedIds.getOrNull(index))
+                                    }
                             }
                         completed += rows.size
                         ReviewGroup(playlist, rows)
@@ -203,6 +224,8 @@ class ReviewSession(
             // A session change can cancel a lookup while the review screen is still open.
             currentCoroutineContext().ensureActive()
             error = importErrorMessage(failure)
+        } finally {
+            preparing.unlock()
         }
     }
 

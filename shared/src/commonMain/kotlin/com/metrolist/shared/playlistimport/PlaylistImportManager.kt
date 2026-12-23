@@ -90,15 +90,29 @@ class PlaylistImportManager(
         tracks: List<CsvTrack>,
         destination: Destination,
         provider: ImportSourceType?,
+        selectedIds: List<String?> = emptyList(),
         onProgress: (resolved: Int, total: Int, currentTrack: CsvTrack?) -> Unit = { _, _, _ -> },
-    ): List<TrackReview> =
-        resolveRows(tracks, destination, provider, repository.playbackTrackingSession(), onProgress) { track, cached ->
+    ): List<TrackReview> {
+        require(selectedIds.isEmpty() || selectedIds.size == tracks.size)
+        val requests =
+            tracks.mapIndexed { index, track ->
+                val id = selectedIds.getOrNull(index) ?: return@mapIndexed track
+                if (track.isResolvedLocalReference &&
+                    (id == track.directReference || id.startsWith("file:") || id.startsWith("content:"))
+                ) {
+                    track.copy(directReference = id)
+                } else {
+                    track.copy(videoId = id, directReference = null, isResolvedLocalReference = false)
+                }
+            }
+        return resolveRows(requests, destination, provider, repository.playbackTrackingSession(), onProgress) { track, cached ->
             if (track.isResolvedLocalReference) {
                 TrackReview.direct(track, resolveTrack(track, cached))
             } else {
                 reviewTrack(track, cached, ::lookupRecording, ::searchRecordings)
             }
-        }
+        }.mapIndexed { index, review -> review.copy(source = tracks[index]) }
+    }
 
     private suspend fun <T : Any> resolveRows(
         tracks: List<CsvTrack>,
@@ -363,6 +377,7 @@ class PlaylistImportManager(
 
                     Destination.NewSynced -> {
                         repository.checkPlaylistSession(session)
+                        recovery?.onRemoteCreateStarted?.invoke()
                         val remoteId = repository.createPlaylist(name).getOrThrow().removePrefix("VL")
                         createdRemotePlaylistId = remoteId
                         PlaylistEntity(
@@ -437,6 +452,7 @@ class PlaylistImportManager(
                     playlist = currentDestination()
                 } else {
                     database.dao().upsert(playlist)
+                    recovery?.onRemotePlaylistStored?.invoke()
                 }
                 val originalRemoteCounts = remoteCounts.toMap()
                 val selectedIds = importSongs.map { it.id }
@@ -727,6 +743,8 @@ class PlaylistImportManager(
 
     class ImportRecovery(
         val completedOccurrences: Map<String, Int>,
+        val onRemoteCreateStarted: () -> Unit,
+        val onRemotePlaylistStored: () -> Unit,
         val onPlaylistCreated: suspend (PlaylistEntity) -> Unit,
     )
 
