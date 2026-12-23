@@ -16,12 +16,16 @@ data class ReviewPlaylist(
     val blocked: Boolean = false,
     val revision: String? = null,
     val account: String = reviewAccount(),
+    val selectedIds: List<String?> = emptyList(),
 )
 
 data class ReviewChoice(
     val song: SongItem? = null,
     val skipped: Boolean = false,
-)
+    val unavailableId: String? = null,
+) {
+    val selectedId get() = song?.id ?: unavailableId
+}
 
 data class ReviewOutcome(
     val imported: Int,
@@ -33,7 +37,25 @@ data class ReviewOutcome(
 // Capture identity at the start of review. Do not persist account email, cookies or session tokens.
 fun reviewAccount(): String {
     val settings = Settings.shared
-    val identity = settings.dataSyncId.ifBlank { settings.accountEmail.ifBlank { settings.innerTubeCookie } }
-    val key = listOf(identity, settings.delegatedSessionId, settings.innerTubeAuthUser).joinToString("\u0000")
+    val identity = settings.dataSyncId.ifBlank { settings.innerTubeCookie.ifBlank { settings.accountEmail } }
+    return reviewKey(identity, settings.delegatedSessionId)
+}
+
+private fun reviewKey(
+    identity: String,
+    delegation: String,
+): String {
+    val key = listOf(identity, delegation, Settings.shared.innerTubeAuthUser).joinToString("\u0000")
     return key.encodeUtf8().sha256().hex()
+}
+
+// Only the verified discovery of a channel under the same credentials may claim its provisional reviews.
+internal fun provisionalReviewKeys(): Set<String> {
+    val settings = Settings.shared
+    val id = settings.dataSyncId
+    val cookie = settings.innerTubeCookie
+    if (cookie.isBlank() || id.isBlank() || settings.credentialsPending || settings.delegatedSessionDataSyncId != id) {
+        return emptySet()
+    }
+    return setOf(reviewKey(cookie, ""), reviewKey(id, ""))
 }

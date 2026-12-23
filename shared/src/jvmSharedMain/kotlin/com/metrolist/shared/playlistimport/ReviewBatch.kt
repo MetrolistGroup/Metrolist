@@ -114,7 +114,9 @@ class ReviewBatch(
                                     }
                                     throw failure
                                 }
-                                ReviewOutcome(0, choices[index].count { !it.skipped }, failure)
+                                val committed = (failure as? PlaylistImportManager.CancelledImportException)?.importedSongCount ?: 0
+                                val remaining = (choices[index].count { !it.skipped } - committed).coerceAtLeast(0)
+                                ReviewOutcome(committed, remaining, failure)
                             }
                         completed += sizes[index]
                         added += outcome.imported

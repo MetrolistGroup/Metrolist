@@ -353,9 +353,11 @@ object UniversalPlaylistParser {
 
     internal fun isReferenceTitle(value: String): Boolean {
         val text = value.trim()
-        if (text.startsWith('/') || '\\' in text || text.startsWith("./") || text.startsWith("../")) return true
+        val path = text.replace('\\', '/')
+        if (path.startsWith('/') || path.startsWith("./") || path.startsWith("../")) return true
+        if (path.length >= 3 && path[0].isLetter() && path.startsWith(":/", 1)) return true
         if (uriScheme(text) != null && ("://" in text || text.startsWith("file:", true) || text.startsWith("spotify:", true))) return true
-        return '/' in text && pathFileExtensionRegex.containsMatchIn(text.substringAfterLast('/'))
+        return '/' in path && pathFileExtensionRegex.containsMatchIn(path.substringAfterLast('/'))
     }
 
     internal fun looksLikeDirectReference(value: String): Boolean {

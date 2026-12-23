@@ -10,6 +10,12 @@ import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.PlaylistEntity
 import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.db.hasCompleteStoredSongs
+import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.import_api_invalid_duration
+import com.metrolist.shared.generated.resources.import_api_invalid_search
+import com.metrolist.shared.generated.resources.import_api_lookup_failed
+import com.metrolist.shared.generated.resources.import_api_missing_track
+import com.metrolist.shared.generated.resources.import_api_no_matches
 import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.playlistLibraryKey
@@ -42,6 +48,7 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
+import org.jetbrains.compose.resources.getString
 
 /** One operation of the remote API. Both the JSON endpoints and the MCP adapter run these handlers. */
 class ApiOperation(
@@ -292,9 +299,9 @@ class RemoteApi(
         if (resolution.matches.isEmpty()) {
             val message =
                 if (resolution.hasFailures) {
-                    "No songs were added. Retry failed_tracks when YouTube Music is available."
+                    getString(Res.string.import_api_lookup_failed)
                 } else {
-                    "None of the tracks matched a song on YouTube Music."
+                    getString(Res.string.import_api_no_matches)
                 }
             throw ApiException(message, buildJsonObject { putUnresolvedTracks(resolution) })
         }
@@ -443,7 +450,7 @@ class RemoteApi(
         return videoIds.mapNotNull { id -> known[id] ?: fetched[id] }
     }
 
-    private fun JsonObject.tracks(): List<PlaylistImportManager.CsvTrack> {
+    private suspend fun JsonObject.tracks(): List<PlaylistImportManager.CsvTrack> {
         val listed =
             this["tracks"]
                 ?.let { it as? JsonArray ?: throw ApiException("Expected a tracks array.") }
@@ -477,25 +484,25 @@ class RemoteApi(
     }
 }
 
-internal fun JsonObject.toPlaylistTrack(): PlaylistImportManager.CsvTrack {
+internal suspend fun JsonObject.toPlaylistTrack(): PlaylistImportManager.CsvTrack {
     val reference = string("video_id")
     val videoId = reference?.let(UniversalPlaylistParser::extractVideoId)
     val directReference = reference?.takeIf { videoId == null && UniversalPlaylistParser.looksLikeDirectReference(it) }
     val malformedId = reference != null && videoId == null && directReference == null
     val searchAllowed =
         if ("search_allowed" in this) {
-            boolean("search_allowed") ?: throw ApiException("Expected a search_allowed boolean.")
+            boolean("search_allowed") ?: throw ApiException(getString(Res.string.import_api_invalid_search))
         } else {
             true
         }
     val title = string("title").orEmpty()
     if (title.isBlank() && videoId == null && directReference == null && searchAllowed) {
-        throw ApiException("Each track needs a title or a valid video ID.")
+        throw ApiException(getString(Res.string.import_api_missing_track))
     }
     val duration =
         when (this["duration_seconds"]) {
             null, JsonNull -> null
-            else -> int("duration_seconds")?.takeIf { it >= 0 } ?: throw ApiException("Expected a non-negative duration_seconds integer.")
+            else -> int("duration_seconds")?.takeIf { it >= 0 } ?: throw ApiException(getString(Res.string.import_api_invalid_duration))
         }
     return PlaylistImportManager.CsvTrack(
         title = title,
@@ -526,7 +533,7 @@ internal fun PlaylistImportManager.CsvTrack.toUnmatchedTrack(): JsonObject =
         if (album.isNotBlank()) put("album", album)
         durationSeconds?.let { put("duration_seconds", it) }
         customTitle?.takeUnless { it == title && titleIsReference }?.let { put("custom_title", it) }
-        if (videoId == null && !canSearchByMetadata) put("search_allowed", false)
+        if (!searchAllowed || (videoId == null && !canSearchByMetadata)) put("search_allowed", false)
     }
 
 private fun SongItem.toJson(): JsonObject =
