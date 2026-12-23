@@ -474,7 +474,7 @@ fun PlayerTransportControls(
     labelStyle: TextStyle = MaterialTheme.typography.titleLarge,
 ) {
     if (Settings.shared.playerType == PlayerType.CLASSIC) {
-        ClassicPlayerTransportControls(isPlaying, buttonHeight, modifier)
+        ClassicPlayerTransportControls(isPlaying, buttonHeight, modifier.playerControlAlpha())
     } else if (Settings.shared.playerType == PlayerType.VINTAGE) {
         VintagePlayerControls(
             text =
