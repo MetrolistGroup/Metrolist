@@ -3,6 +3,7 @@ package com.metrolist.shared.api
 import com.metrolist.innertubex.InnerTube
 import com.metrolist.shared.db.OfflineSongAvailability
 import com.metrolist.shared.db.entities.PlaylistEntity
+import com.metrolist.shared.db.entities.PlaylistSongMap
 import com.metrolist.shared.db.getDatabaseBuilder
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playlistimport.ImportErrorKey
@@ -15,11 +16,11 @@ import com.metrolist.shared.playlistimport.PlaylistImportManager.Destination
 import com.metrolist.shared.playlistimport.ReviewBatch
 import com.metrolist.shared.playlistimport.ReviewChoice
 import com.metrolist.shared.playlistimport.ReviewPlaylist
-import com.metrolist.shared.playlistimport.ReviewSession
 import com.metrolist.shared.playlistimport.ReviewWriter
 import com.metrolist.shared.playlistimport.UnifiedPlaylistImporter
 import com.metrolist.shared.playlistimport.searchReviewRecordings
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.state.SongLikeState
 import com.russhwolf.settings.MapSettings
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
@@ -98,7 +99,10 @@ class PlaylistCopyImportTest {
                 Settings.shared.dataSyncId = "channel"
                 Settings.shared.delegatedSessionDataSyncId = "channel"
                 Settings.shared.delegatedSessionId = "page"
-                val retry = writer.pending().single()
+                val discovered = writer.pending().single()
+                // Both an open provisional review and an already migrated journal belong to this session.
+                val retry = writer.stageBatch(listOf(staged.copy(revision = discovered.revision)), listOf(approval)).single()
+                assertEquals(discovered.account, retry.account)
                 assertFalse(retry.blocked)
                 assertEquals(listOf(song.id), retry.selectedIds)
                 Settings.shared.delegatedSessionId = "different-page"
@@ -111,9 +115,20 @@ class PlaylistCopyImportTest {
                     write(mapOf(entry.id to entry))
                 }
                 // The process stopped before recording any response. A retry could create a duplicate.
-                assertTrue(writer.pending().single().blocked)
+                val uncertain = writer.pending().single()
+                assertTrue(uncertain.blocked && uncertain.creationUncertain)
+                assertTrue(writer.stageBatch(listOf(uncertain), listOf(approval)).single().blocked)
+                val verified = writer.stageBatch(listOf(uncertain.copy(blocked = false)), listOf(approval)).single()
+                assertFalse(verified.creationUncertain)
+                assertEquals(1, creates)
                 store.locked {
-                    val entry = read().values.single().copy(playlistId = "local-cache", browseId = "PLdestination")
+                    val entry =
+                        read().values.single().copy(
+                            writing = true,
+                            creatingRemote = true,
+                            playlistId = "local-cache",
+                            browseId = "PLdestination",
+                        )
                     write(mapOf(entry.id to entry))
                 }
                 val recovered = writer.pending().single()
@@ -172,10 +187,18 @@ class PlaylistCopyImportTest {
                     )
                 val batch = ReviewBatch(listOf(first, second), choices)
 
-                lateinit var staged: ReviewBatch.Staged
-
-                suspend fun stage(review: ReviewSession) =
-                    review.confirm { playlists, choices -> staged = ReviewBatch(playlists, choices).stage(writer) }
+                suspend fun resume(restored: List<ReviewPlaylist>) {
+                    val decisions =
+                        restored.map { playlist ->
+                            manager
+                                .resolveForReview(playlist.tracks, playlist.destination, playlist.provider, playlist.selectedIds)
+                                .mapIndexed { index, row ->
+                                    val selected = playlist.selectedIds[index]
+                                    ReviewChoice(row.match?.takeIf { it.id == selected }, unavailableId = selected)
+                                }
+                        }
+                    ReviewBatch(restored, decisions).stage(writer).save {}
+                }
 
                 Settings.shared.dataSyncId = "other-account"
                 assertFailsWith<IllegalStateException> { batch.stage(writer) }
@@ -187,10 +210,7 @@ class PlaylistCopyImportTest {
                 val reopened = ReviewWriter(database, repository, journal.toFile())
                 val recovered = reopened.pending()
                 assertEquals(listOf("file:///C.flac", null), recovered.first().selectedIds)
-                val restarted = ReviewSession(recovered, manager)
-                restarted.prepare()
-                assertTrue(stage(restarted))
-                staged.save {}
+                resume(recovered)
 
                 suspend fun songs(name: String): List<String> {
                     val playlist = checkNotNull(database.dao().findPlaylistByName(name))
@@ -201,10 +221,7 @@ class PlaylistCopyImportTest {
                 Settings.shared.dataSyncId = "other-account"
                 assertTrue(writer.pending().isEmpty())
                 Settings.shared.dataSyncId = ""
-                val resumed = ReviewSession(writer.pending(), manager)
-                resumed.prepare()
-                assertTrue(stage(resumed))
-                staged.save {}
+                resume(writer.pending())
                 assertEquals(
                     listOf("B"),
                     writer
@@ -306,6 +323,56 @@ class PlaylistCopyImportTest {
                 val playlist = checkNotNull(database.dao().findPlaylistByName("Reviewed"))
                 val entries = database.dao().playlistSongMaps(playlist.id, 0)
                 assertEquals(tracks.map { it.directReference }, entries.map { it.songId })
+
+                // Stop after an insert but before the deferred move. The journal still has the original anchor.
+                val interrupted = group.copy(name = "Interrupted", tracks = tracks.take(2))
+                val partial = listOf(ReviewChoice(), ReviewChoice(rows[1].match))
+                ReviewBatch(listOf(interrupted), listOf(partial)).stage(writer).save {}
+                val resume = writer.pending().single()
+                val id = (resume.destination as Destination.EXISTING).playlist.id
+                val anchor = database.dao().playlistSongMaps(id, 0).single()
+                val next = listOf(ReviewChoice(rows[0].match))
+                writer.stageBatch(listOf(resume), listOf(next))
+                val store = PendingImportReviewStore(journal.toFile())
+                store.locked {
+                    val entry = read().values.single().copy(writing = true, beforeMappings = setOf(anchor.id))
+                    write(mapOf(entry.id to entry))
+                }
+                database.dao().insert(PlaylistSongMap(playlistId = id, songId = entries.first().songId, position = 1))
+                assertTrue(writer.pending().isEmpty())
+                assertEquals(tracks.take(2).map { it.directReference }, database.dao().playlistSongMaps(id, 0).map { it.songId })
+
+                // Restoring an older local playlist must not silently drop missing songs or approve their re-add.
+                ReviewBatch(listOf(interrupted.copy(name = "Rollback")), listOf(partial)).stage(writer).save {}
+                val rollback = checkNotNull(database.dao().findPlaylistByName("Rollback"))
+                database.dao().delete(database.dao().playlistSongMaps(rollback.id, 0).single())
+                val reopened = writer.pending().single()
+                assertEquals(tracks.take(2), reopened.tracks)
+                assertEquals(listOf<String?>(null, null), reopened.selectedIds)
+                writer.stageBatch(listOf(reopened), listOf(List(2) { ReviewChoice(skipped = true) }))
+
+                // An earlier like is not proof that the new title was committed.
+                val liked = checkNotNull(rows[0].match)
+                SongLikeState.replaceLikesLocally(listOf(liked))
+                val favorite = group.copy(tracks = listOf(tracks[0].copy(customTitle = "New title")), destination = Destination.Favorites)
+                writer.stageBatch(listOf(favorite), listOf(next))
+                store.locked {
+                    val entry = read().values.single().copy(writing = true)
+                    write(mapOf(entry.id to entry))
+                }
+                val recovered = writer.pending().single()
+                assertEquals("New title", recovered.tracks.single().customTitle)
+                ReviewBatch(listOf(recovered), listOf(next)).stage(writer).save {}
+                assertEquals(
+                    "New title",
+                    database
+                        .dao()
+                        .getSongById(liked.id)
+                        ?.song
+                        ?.customTitle,
+                )
+                assertTrue(writer.pending().isEmpty())
+                SongLikeState.replaceLikesLocally(emptyList())
 
                 val link = "https://example.invalid/Friday.mp3?token=private"
                 val unsupported = CsvTrack(link, "", null, directReference = link, customTitle = link)
@@ -530,6 +597,81 @@ class PlaylistCopyImportTest {
                 tube.close()
                 client.close()
                 database.close()
+                Files.deleteIfExists(path)
+            }
+        }
+
+    @Test
+    fun failedFirstOccurrenceStaysAheadOfLaterCopiesOnRetry() =
+        runBlocking {
+            val path = Files.createTempFile("review-duplicates", ".db")
+            Files.deleteIfExists(path)
+            val journal = path.resolveSibling("${path.fileName}.json")
+            val database = getDatabaseBuilder(path.toFile()).build()
+            val a = SongItem("aaaaaaaaaaa", "A", null, emptyList(), null)
+            val b = a.copy(id = "bbbbbbbbbbb", title = "B")
+            val remote = mutableListOf<String>()
+            val client =
+                HttpClient(
+                    MockEngine { request ->
+                        val body = Json.parseToJsonElement((request.body as TextContent).text).jsonObject
+                        val action = body["actions"]?.jsonArray?.single()?.jsonObject
+                        val added = action?.get("addedVideoId")?.jsonPrimitive?.content
+                        val response =
+                            when {
+                                action == null -> {
+                                    var index = 0
+                                    playlist(remote).replace(Regex(""""playlistItemData":\{""")) {
+                                        """"playlistItemData":{"playlistSetVideoId":"set-${index++}","""
+                                    }
+                                }
+
+                                added == null -> {
+                                    remote.add(0, remote.removeAt(remote.lastIndex))
+                                    """{"status":"STATUS_SUCCEEDED"}"""
+                                }
+
+                                added == a.id && remote.isEmpty() -> {
+                                    """{"status":"STATUS_FAILED"}"""
+                                }
+
+                                else -> {
+                                    remote.add(added)
+                                    """{"status":"STATUS_SUCCEEDED"}"""
+                                }
+                            }
+                        respond(response, headers = headersOf(HttpHeaders.ContentType, "application/json"))
+                    },
+                ) { install(ContentNegotiation) { json() } }
+            val tube = InnerTube(client, retryDelay = {}).apply { cookie = "SAPISID=test" }
+            Settings.replaceSharedForTest(Settings(MapSettings()))
+            try {
+                val destination = PlaylistEntity(id = "cache", name = "Destination", browseId = "PLdestination", isEditable = true)
+                database.dao().insert(destination)
+                val songs = listOf(a, b, a)
+                val tracks = songs.mapIndexed { index, song -> CsvTrack("Source $index", "", song.id) }
+                val group = ReviewPlaylist("Duplicates", tracks, Destination.EXISTING(destination), null)
+                val writer = ReviewWriter(database, YouTubeRepository(tube), journal.toFile())
+                val choices = songs.map { ReviewChoice(it) }
+                val staged = writer.stageBatch(listOf(group), listOf(choices)).single()
+                assertEquals(1, writer.save(staged, choices).pending)
+                assertEquals(listOf(b.id, a.id), remote)
+                val retry = writer.pending().single()
+                assertEquals(listOf(tracks.first()), retry.tracks)
+                val selected = listOf(ReviewChoice(a))
+                val resumed = writer.stageBatch(listOf(retry), listOf(selected)).single()
+                val result = writer.save(resumed, selected)
+                assertEquals(0, result.pending)
+                assertFalse(result.placementFailed)
+                assertEquals(songs.map { it.id }, remote)
+                assertEquals(remote, database.dao().playlistSongMaps(destination.id, 0).map { it.songId })
+                assertTrue(writer.pending().isEmpty())
+            } finally {
+                Settings.replaceSharedForTest(null)
+                tube.close()
+                client.close()
+                database.close()
+                Files.deleteIfExists(journal)
                 Files.deleteIfExists(path)
             }
         }

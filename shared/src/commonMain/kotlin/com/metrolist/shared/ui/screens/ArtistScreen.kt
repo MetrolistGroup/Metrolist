@@ -82,6 +82,7 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -187,6 +188,9 @@ import com.metrolist.shared.ui.navigation.navigationPageSource
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.theme.morphSafe
+import com.metrolist.shared.ui.tv.tvCarouselItem
+import com.metrolist.shared.ui.tv.tvRevealWhole
+import com.metrolist.shared.ui.tv.tvRowActions
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.carouselScroll
 import com.metrolist.shared.ui.utils.desktopArrowScroll
@@ -446,7 +450,7 @@ private fun ArtistScreenContent(
     val librarySection = remember(page) { page.librarySection }
     val isTv = LocalIsTv.current
     val contentFocusRequester = remember { FocusRequester() }
-    val contentFocus = if (isTv) Modifier.focusRequester(contentFocusRequester).focusGroup() else Modifier
+    val contentFocus = if (isTv) Modifier.focusRequester(contentFocusRequester).focusRestorer().focusGroup() else Modifier
     val containerTop = remember { mutableFloatStateOf(0f) }
     BoxWithConstraints(
         modifier =
@@ -980,8 +984,10 @@ private fun ArtistHeader(
     scrollCollapseProgress: () -> Float = { 0f },
     contentAlpha: () -> Float = { 1f },
 ) {
-    val isHeroVisible by remember(contentAlpha) {
-        derivedStateOf { contentAlpha() > 0f }
+    val isTv = LocalIsTv.current
+    // The D-pad passes over disabled buttons, so on TV the faded hero stays reachable and scrolls back in on focus.
+    val isHeroVisible by remember(contentAlpha, isTv) {
+        derivedStateOf { isTv || contentAlpha() > 0f }
     }
     val actionsEnabled = !isPlaceholder && isHeroVisible
     val isLightSurface = MaterialTheme.colorScheme.surface.luminance() > 0.5f
@@ -1003,7 +1009,7 @@ private fun ArtistHeader(
         )
 
     Box(
-        modifier = Modifier.fillMaxWidth().heightIn(min = heroHeight),
+        modifier = Modifier.fillMaxWidth().tvRevealWhole().heightIn(min = heroHeight),
         contentAlignment = Alignment.BottomCenter,
     ) {
         Column(
@@ -1580,6 +1586,7 @@ private fun ArtistSectionContent(
                         .fillMaxWidth()
                         .navigationPageSource(token)
                         .artworkMenuActions({ onItemLongClick(release) }, menuLabel)
+                        .tvRowActions()
                         .combinedClickable(
                             onClick = {
                                 artworkSource.select()
@@ -1665,6 +1672,7 @@ private fun ArtistSectionContent(
                 }
                 YTGridItem(
                     item = item,
+                    modifier = Modifier.tvCarouselItem(carouselState, index, carouselItemDrawInfo),
                     onClick = { onItemClick(item) },
                     onLongClick = { onItemLongClick(item) },
                     fillWidth = true,
@@ -1764,7 +1772,7 @@ private fun ArtistSectionContent(
                     (item as? AlbumItem)?.let { album ->
                         AlbumArtworkSource(album, token) { onAlbumArtworkClick?.invoke(album, token) ?: onItemClick(album) }
                     }
-                Box(Modifier.fillMaxWidth()) {
+                Box(Modifier.fillMaxWidth().tvCarouselItem(carouselState, index, carouselItemDrawInfo)) {
                     YTGridItem(
                         item = item,
                         onClick = {
@@ -1870,6 +1878,7 @@ private fun ArtistWideSpotlightSection(
                                 .clip(RoundedCornerShape(12.dp))
                                 .navigationPageSource(token)
                                 .artworkMenuActions({ onItemLongClick(latestRelease) }, menuLabel)
+                                .tvRowActions()
                                 .combinedClickable(
                                     onClick = { artworkSource.select() },
                                     onLongClick = { onItemLongClick(latestRelease) },
@@ -2017,6 +2026,7 @@ private fun ArtistCompactSongColumn(
                                 .clip(RoundedCornerShape(8.dp))
                                 .background(colors.container)
                                 .currentSongSemantics(isCurrent, isSongPlaying)
+                                .tvRowActions()
                                 .clickable { onSongClick(song) }
                                 .onSecondaryClick { onSongMenu(song) }
                                 .padding(horizontal = 6.dp, vertical = 5.dp),
@@ -2190,6 +2200,7 @@ private fun ArtistSongListItem(
                 .clip(if (isCurrent) CircleShape else RoundedCornerShape(8.dp))
                 .background(colors.container)
                 .currentSongSemantics(isCurrent, isPlaying)
+                .tvRowActions()
                 .clickable(onClick = onClick)
                 .onSecondaryClick(onMenuClick)
                 .padding(horizontal = 8.dp, vertical = 4.dp),

@@ -12,7 +12,7 @@ Android checks that the MP4 boxes or WebM elements of a song line up to the end 
 
 Room guests and Device Connect followers do not change the host queue after a local failure. Failed preloads and renewals preserve the current song. Android publishes a terminal media-session error only when playback stops so an allowed advance retains its notification.
 
-Android and desktop begin bounded SABR recovery when the producer fails, while buffered audio can still play. Replacements warm up muted and follow the current position before handoff. SABR can continue with pending attestation while media arrives within InnerTubeX's protection retry limits. A terminal attestation failure excludes that profile through the same recovery policy.
+Android and desktop begin bounded SABR recovery when the producer fails, while buffered audio can still play. Replacements warm up muted and follow the current position before handoff; desktop adapts its lead time across up to three alignment attempts and falls back to a brief handoff pause when a ready replacement cannot catch up to the moving source. SABR can continue with pending attestation while media arrives within InnerTubeX's protection retry limits. A terminal attestation failure excludes that profile through the same recovery policy.
 
 When a SABR video bootstrap has no token, it reuses its audio token if present or starts immediately and attaches a late token from the shared supplier while streaming, matching SABR audio. If attestation still fails after a token is supplied, the recovery policy handles the failure.
 
@@ -26,7 +26,7 @@ Active and preloaded players keep attached video metadata, request headers and v
 
 If Android finds no playable replacement after that configuration refresh, it excludes the rejected profile and tries other compatible clients within the remaining recovery budget. A DevTools client override does not prevent this fallback.
 
-Android video-mode switches use bounded recovery when replacement preparation fails. Stream recovery derives audio/video mode from the failed resource, so a failure before the video toggle finishes committing still requests video. On Android and desktop, the last request of the budget asks for audio only, because a song can lose its video streams while its audio still plays.
+Android video-mode switches use bounded recovery when replacement preparation fails. Stream recovery derives audio/video mode from the failed resource on Android, and on desktop requests video only while video presentation is active or the player is on counterpart audio. On Android and desktop, the last request of the budget asks for audio only, because a song can lose its video streams while its audio still plays.
 
 Client-health persistence is optional on every platform. Writes run in a process-owned IO scope and are serialized. Trackers using the same settings share the latest bounded snapshot until the setter completes off the main thread, where Android waits for blob storage. A failed write logs the storage error and retains the snapshot; later health updates retry it. A completed older write cannot clear a newer update, reset or forgiveness. Cancellation propagates within the writer without cancelling future writes. Health is excluded from backup export and restore.
 

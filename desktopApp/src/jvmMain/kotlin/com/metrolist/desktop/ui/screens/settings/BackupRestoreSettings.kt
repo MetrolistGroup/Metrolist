@@ -176,6 +176,7 @@ import com.metrolist.shared.playlistimport.ReviewWriter
 import com.metrolist.shared.playlistimport.UnifiedPlaylistImporter
 import com.metrolist.shared.playlistimport.UniversalPlaylistParser
 import com.metrolist.shared.playlistimport.importErrorMessage
+import com.metrolist.shared.playlistimport.isCurrentReviewAccount
 import com.metrolist.shared.playlistimport.readPlaylistText
 import com.metrolist.shared.playlistimport.reviewAccount
 import com.metrolist.shared.settings.Settings
@@ -183,6 +184,7 @@ import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.Dialog
 import com.metrolist.shared.ui.components.ExpressiveFilterChip
+import com.metrolist.shared.ui.components.PendingReviewDialog
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.menu.CsvColumnMappingDialog
@@ -344,13 +346,20 @@ fun BackupRestoreSettingsScreen(
             ReviewWriter(database, GlobalYouTubeRepository.instance, File(XdgUtils.getXdgStateHome(), "metrolist/import-reviews.json"))
         }
     val account = reviewAccount()
-    var review by remember(account) { mutableStateOf<List<ReviewPlaylist>?>(null) }
-    var pendingReviews by remember(account) { mutableStateOf<List<ReviewPlaylist>>(emptyList()) }
-    var pendingLoadFailed by remember(account) { mutableStateOf(false) }
+    var review by remember { mutableStateOf<List<ReviewPlaylist>?>(null) }
+    LaunchedEffect(account) {
+        if (review?.any { !isCurrentReviewAccount(it.account) } == true) review = null
+    }
     var refreshPending by remember { mutableIntStateOf(0) }
 
     val importStatus by ReviewImports.shared.status.collectAsState()
     val saving = importStatus as? ReviewImportStatus.Saving
+    var pendingReviews by remember(account, review, refreshPending, saving != null) { mutableStateOf<List<ReviewPlaylist>>(emptyList()) }
+    var pendingLoadFailed by remember(account, review, refreshPending, saving != null) { mutableStateOf(false) }
+    var checkCreation by remember(pendingReviews) { mutableStateOf(false) }
+    if (checkCreation) {
+        PendingReviewDialog(pendingReviews, onDismiss = { checkCreation = false }, onReview = { review = it })
+    }
     LaunchedEffect(account, review, refreshPending, saving != null) {
         if (review == null && saving == null) {
             try {
@@ -411,7 +420,7 @@ fun BackupRestoreSettingsScreen(
     var onInputSubmitted by remember { mutableStateOf<((String) -> Unit)?>(null) }
 
     var isBusy by remember { mutableStateOf(false) }
-    val canImport = !isBusy && !isRestoring && saving == null
+    val canImport = !isBusy && !isRestoring && saving == null && !checkCreation && review == null
 
     var pendingImportFile by remember { mutableStateOf<File?>(null) }
     var pendingImportData by remember { mutableStateOf<ImportedPlaylistData?>(null) }
@@ -557,9 +566,16 @@ fun BackupRestoreSettingsScreen(
         canImport && activeImport?.isRunning != true && duplicateWarning == null && review == null &&
             !showDestinationPicker && pendingImportData?.csv == null && inputDialogTitle == null &&
             !showSpotifyAccountFlow && !showAppleMusicAccountFlow && !showDeezerAccountFlow &&
-            !showTidalAccountFlow && !showAmazonAccountFlow
+            !showTidalAccountFlow && !showAmazonAccountFlow &&
+            !showSpotifyProviderDialog && !showAppleMusicProviderDialog && !showDeezerProviderDialog &&
+            !showTidalProviderDialog && !showAmazonProviderDialog && !showBackupWarning && !showAutomaticBackupPicker &&
+            errorDetails == null
     LaunchedEffect(pendingPlaylistLink, canLoadPlaylist) {
-        if (pendingPlaylistLink != null && canLoadPlaylist) PendingPlaylistImport.take()?.let(::handleLinkOrTextSubmitted)
+        if (pendingPlaylistLink != null &&
+            canLoadPlaylist
+        ) {
+            PendingPlaylistImport.take(pendingPlaylistLink)?.let(::handleLinkOrTextSubmitted)
+        }
     }
 
     fun openLinkOrTextInput(
@@ -733,7 +749,11 @@ fun BackupRestoreSettingsScreen(
                                 },
                                 enabled = canImport,
                                 onClick = {
-                                    if (pendingLoadFailed) refreshPending++ else review = pendingReviews
+                                    when {
+                                        pendingLoadFailed -> refreshPending++
+                                        pendingReviews.any { it.creationUncertain } -> checkCreation = true
+                                        else -> review = pendingReviews
+                                    }
                                 },
                             )
                         } else {
@@ -801,16 +821,17 @@ fun BackupRestoreSettingsScreen(
                             enabled = canImport,
                             description = { Text(stringResource(Res.string.import_provider_file_desc)) },
                             onClick = {
+                                if (!canImport) return@Material3SettingsItem
+                                isBusy = true
                                 scope.launch {
-                                    runCatching {
-                                        pickDesktopFile(
-                                            getString(Res.string.import_action_choose_file),
-                                            listOf("csv", "tsv", "m3u", "m3u8", "json", "txt"),
-                                        )
-                                    }.onSuccess { selected ->
-                                        val file = selected ?: return@onSuccess
-                                        scope.launch(Dispatchers.Default) {
-                                            runCatching {
+                                    try {
+                                        val file =
+                                            pickDesktopFile(
+                                                getString(Res.string.import_action_choose_file),
+                                                listOf("csv", "tsv", "m3u", "m3u8", "json", "txt"),
+                                            ) ?: return@launch
+                                        val data =
+                                            withContext(Dispatchers.Default) {
                                                 val content = withContext(Dispatchers.IO) { file.inputStream().use(::readPlaylistText) }
                                                 UniversalPlaylistParser.prepareFile(
                                                     content,
@@ -820,19 +841,21 @@ fun BackupRestoreSettingsScreen(
                                                 ) { reference ->
                                                     validatedLocalMediaUrl(reference, file.parentFile?.toPath())
                                                 }
-                                            }.onSuccess { data ->
-                                                if (data.csv == null && data.tracks.isEmpty()) {
-                                                    errorDetails = getString(Res.string.import_error_empty_playlist)
-                                                } else {
-                                                    customPlaylistTitle = file.nameWithoutExtension
-                                                    pendingImportFile = file
-                                                    pendingImportData = data
-                                                    showDestinationPicker = true
-                                                }
-                                            }.onFailure {
-                                                errorDetails = getString(Res.string.import_error_file_read_failed)
                                             }
+                                        if (data.csv == null && data.tracks.isEmpty()) {
+                                            errorDetails = getString(Res.string.import_error_empty_playlist)
+                                        } else {
+                                            customPlaylistTitle = file.nameWithoutExtension
+                                            pendingImportFile = file
+                                            pendingImportData = data
+                                            showDestinationPicker = true
                                         }
+                                    } catch (error: CancellationException) {
+                                        throw error
+                                    } catch (_: Exception) {
+                                        errorDetails = getString(Res.string.import_error_file_read_failed)
+                                    } finally {
+                                        isBusy = false
                                     }
                                 }
                             },
