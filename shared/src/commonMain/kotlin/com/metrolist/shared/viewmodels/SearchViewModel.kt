@@ -18,7 +18,6 @@ import com.metrolist.shared.state.GlobalYouTubeRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -30,7 +29,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotlin.time.Duration.Companion.milliseconds
 
 class SearchViewModel(
     private val scope: CoroutineScope,
@@ -41,7 +39,7 @@ class SearchViewModel(
     val uiState: StateFlow<SearchUiState> = _uiState.asStateFlow()
 
     private var sessionJob: Job? = null
-    private var suggestionsJob: Job? = null
+    private val suggestionLoader = SearchSuggestionLoader(scope, repository::getSearchSuggestions, ::showSuggestions)
     private var searchJob: Job? = null
     private var filterJob: Job? = null
     private var loadMoreJob: Job? = null
@@ -102,30 +100,16 @@ class SearchViewModel(
     }
 
     fun onQueryChange(newQuery: String) {
-        suggestionsJob?.cancel()
         searchJob?.cancel()
         filterJob?.cancel()
         cancelLoadMore()
         _uiState.update { queryChangeState(it, newQuery) }
-        if (newQuery.length >= 2) {
-            suggestionsJob =
-                scope.launch {
-                    delay(300L.milliseconds)
-                    val result = repository.getSearchSuggestions(newQuery) ?: return@launch
-                    if (isCurrentSearchRequest(_uiState.value, newQuery, submitted = false)) {
-                        _uiState.update { state ->
-                            state.copy(
-                                searchSuggestions =
-                                    result.copy(
-                                        recommendedItems =
-                                            BlockedContent
-                                                .filterItems(result.recommendedItems, BlockedContent.feedSnapshot()),
-                                    ),
-                            )
-                        }
-                    }
-                }
-        }
+        if (hasSuggestions(newQuery)) suggestionLoader.load(newQuery.trim()) else suggestionLoader.stop()
+    }
+
+    private fun showSuggestions(suggestions: SearchSuggestions) {
+        val visibleItems = BlockedContent.filterItems(suggestions.recommendedItems, BlockedContent.feedSnapshot())
+        _uiState.update { it.copy(searchSuggestions = suggestions.copy(recommendedItems = visibleItems)) }
     }
 
     fun searchQuery(newQuery: String) {
@@ -137,7 +121,7 @@ class SearchViewModel(
     }
 
     private fun submitQuery(query: String) {
-        suggestionsJob?.cancel()
+        suggestionLoader.stop()
         _uiState.update {
             it.copy(
                 query = query,
@@ -617,7 +601,7 @@ class SearchViewModel(
     )
 
     fun resetSearch() {
-        suggestionsJob?.cancel()
+        suggestionLoader.stop()
         searchJob?.cancel()
         filterJob?.cancel()
         cancelLoadMore()
@@ -653,7 +637,7 @@ class SearchViewModel(
 
     fun close() {
         sessionJob?.cancel()
-        suggestionsJob?.cancel()
+        suggestionLoader.stop()
         searchJob?.cancel()
         filterJob?.cancel()
         loadMoreJob?.cancel()
@@ -733,6 +717,8 @@ fun isCurrentSearchRequest(
         state.selectedFilter == filter &&
         state.isQuerySubmitted == submitted
 
+private fun hasSuggestions(query: String): Boolean = query.trim().length >= 2
+
 fun queryChangeState(
     state: SearchViewModel.SearchUiState,
     query: String,
@@ -741,7 +727,7 @@ fun queryChangeState(
         query = query,
         isQuerySubmitted = false,
         isSearching = false,
-        searchSuggestions = state.searchSuggestions.takeIf { query.length >= 2 },
+        searchSuggestions = state.searchSuggestions.takeIf { hasSuggestions(query) },
         searchFailed = false,
         loadMoreFailed = false,
     )

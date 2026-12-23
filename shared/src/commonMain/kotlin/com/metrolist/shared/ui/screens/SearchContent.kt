@@ -729,11 +729,9 @@ private fun SearchSuggestionsList(
     modifier: Modifier = Modifier,
 ) {
     val querySuggestions =
-        suggestions
-            ?.queries
-            .orEmpty()
-            .ifEmpty { listOf(query) }
-            .take(5)
+        remember(suggestions, query) {
+            suggestions?.queriesOtherThan(query).orEmpty().take(5)
+        }
     val recommendedItems = suggestions?.visibleRecommendations().orEmpty().take(6)
 
     val listState = rememberLazyListState()
