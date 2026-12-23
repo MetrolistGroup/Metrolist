@@ -199,7 +199,7 @@
     <string name="sleep_timer_finish_song">Finalizar música atual</string>
     <string name="sleep_timer_finish_song_description">Continuar tocando até o fim da última música</string>
     <string name="sleep_timer_fade">Desvanecer</string>
-    <string name="sleep_timer_fade_description">Diminuir o volume no último minuto</string>
+    <string name="sleep_timer_fade_description">Diminui o volume ao longo do último minuto</string>
     <string name="sleep_timer_end_of_playlist_description">Temporizador de sono: fim da playlist</string>
     <string name="stopping_at_end_of_playlist">Parar no fim da playlist</string>
     <string name="error_unknown">Erro desconhecido</string>
@@ -335,7 +335,7 @@
     <string name="hidden_home_items">Ocultado da tela inicial</string>
     <string name="hidden_home_items_desc">Mostrar e reexibir artistas e podcasts ocultos da tela inicial. Os itens fixados explicitamente no Acesso rápido permanecem visíveis.</string>
     <string name="hidden_home_items_empty">Nenhum item oculto da Tela inicial</string>
-    <string name="show_on_home">Mostrar na Tela inicial</string>
+    <string name="show_on_home">Exibir na Tela inicial</string>
     <string name="show_again">Mostrar novamente</string>
     <string name="restore_hidden_item_title">Mostrar novamente?</string>
     <string name="restore_hidden_item_message">Mostrar "%1$s" novamente?</string>
