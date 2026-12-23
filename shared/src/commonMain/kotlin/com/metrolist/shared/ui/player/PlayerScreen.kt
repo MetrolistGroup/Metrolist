@@ -2421,9 +2421,7 @@ fun PlayerScreen(
                                                         }
                                                     }
 
-                                                    if (showTopCollapseButton && onTopCollapse != null && !isTv && !isListenTogetherGuest &&
-                                                        platform.supportsCasting && Settings.shared.isPlayerCastButtonVisible
-                                                    ) {
+                                                    if (onTopCollapse != null && !isTv) {
                                                         FilledIconButton(
                                                             onClick = {
                                                                 hapticManager.perform(HapticEvent.PRESS)
