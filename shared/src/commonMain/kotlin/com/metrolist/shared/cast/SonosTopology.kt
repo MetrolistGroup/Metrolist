@@ -50,7 +50,11 @@ internal fun sonosPlaysMedia(
 internal fun sonosPlaysFromThisDevice(
     trackUri: String,
     mediaUrl: String?,
-): Boolean = mediaUrl != null && mediaUrl.substringAfter("://").substringBefore('/').substringBeforeLast(':') in trackUri
+): Boolean {
+    val host = mediaUrl?.substringAfter("://")?.substringBefore('/')?.substringBeforeLast(':') ?: return false
+    // 192.168.1.2 must not match 192.168.1.20.
+    return Regex("(?<![0-9.])${Regex.escape(host)}(?![0-9.])").containsMatchIn(trackUri)
+}
 
 /** Sonos answers every control request with HTTP 403 while its UPnP setting is off. */
 internal class SonosUpnpDisabledException : IllegalStateException("Sonos refused UPnP control with HTTP 403")
