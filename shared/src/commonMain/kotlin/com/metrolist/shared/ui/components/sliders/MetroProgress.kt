@@ -19,17 +19,25 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
-import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
@@ -56,6 +64,7 @@ internal fun MetroProgress(
     color: Color,
     isDragging: Boolean,
     animate: Boolean,
+    thickness: Dp = 4.dp,
     songId: String? = null,
     transitionState: MetroProgressTransitionState = remember { MetroProgressTransitionState() },
     modifier: Modifier = Modifier,
@@ -67,9 +76,21 @@ internal fun MetroProgress(
         }
 
     val density = LocalDensity.current
+    val containerHeight = 48.dp
     val trainHeight = 22.dp
+    val containerHeightPx = with(density) { containerHeight.toPx() }
+    val trackThicknessPx = with(density) { thickness.toPx() }
+    val railTopPx = (containerHeightPx / 2f) - (trackThicknessPx / 2f)
     val trainHeightPx = with(density) { trainHeight.toPx() }
-    val trainWidthPx = trainHeightPx * 13.0f
+    val trainAspectRatio = trainBitmap.width.toFloat() / trainBitmap.height.coerceAtLeast(1).toFloat()
+    val effectiveTrainHeightPx = minOf(trainHeightPx, railTopPx.coerceAtLeast(0f))
+    val effectiveTrainWidthPx = effectiveTrainHeightPx * trainAspectRatio
+
+    val railPath = remember { Path() }
+    val layerPaint = remember { Paint() }
+    val edgeFadeMaxPx = with(density) { 16.dp.toPx() }
+    val edgeMaskState = remember { arrayOfNulls<Brush>(1) }
+    val edgeMaskWidth = remember { floatArrayOf(-1f) }
 
     LaunchedEffect(isDragging) {
         if (isDragging && transitionState.isTransitioning) {
@@ -90,11 +111,17 @@ internal fun MetroProgress(
             val backward = skip !== transitionState.lastSeenSkip && skip.backwardDestination == songId
             transitionState.lastSeenSkip = skip
             if (animate && !isDragging) {
+                val startPosition =
+                    if (transitionState.isTransitioning) {
+                        transitionState.headFraction.value
+                    } else {
+                        transitionState.lastSongProgress.coerceIn(0f, 1f)
+                    }
                 transitionState.isTransitioning = true
                 try {
                     if (backward) {
                         // Going back to a previous track: fade out cleanly in place without shooting forward or moonwalking.
-                        transitionState.headFraction.snapTo(transitionState.lastSongProgress.coerceIn(0f, 1f))
+                        transitionState.headFraction.snapTo(startPosition)
                         transitionState.alpha.snapTo(1f)
                         transitionState.alpha.animateTo(
                             targetValue = 0f,
@@ -102,27 +129,33 @@ internal fun MetroProgress(
                         )
                         transitionState.headFraction.snapTo(0f)
                         transitionState.alpha.snapTo(1f)
-                    } else {
+                    } else if (transitionState.trackWidthPx > 0f) {
                         // Track completion or skip forward: continue forward from current position, exit right, start at 0.0f.
-                        val trackWidthPx = transitionState.trackWidthPx
-                        val trainWidthFraction = if (trackWidthPx > 0f) trainWidthPx / trackWidthPx else 0.75f
-                        val start = transitionState.lastSongProgress.coerceIn(0f, 1f)
+                        val trainWidthFraction = effectiveTrainWidthPx / transitionState.trackWidthPx
                         val target = 1.0f + trainWidthFraction
-                        val distance = (target - start).coerceAtLeast(0.15f)
-                        val duration = (distance * 450f).toInt().coerceIn(280, 650)
+                        if (startPosition < target) {
+                            val distance = (target - startPosition).coerceAtLeast(0.15f)
+                            val duration = (distance * 450f).toInt().coerceIn(280, 650)
 
-                        transitionState.alpha.snapTo(1f)
-                        transitionState.headFraction.snapTo(start)
-                        transitionState.headFraction.animateTo(
-                            targetValue = target,
-                            animationSpec = tween(durationMillis = duration, easing = FastOutLinearInEasing),
-                        )
+                            transitionState.alpha.snapTo(1f)
+                            transitionState.headFraction.snapTo(startPosition)
+                            transitionState.headFraction.animateTo(
+                                targetValue = target,
+                                animationSpec = tween(durationMillis = duration, easing = FastOutLinearInEasing),
+                            )
+                        }
                         transitionState.headFraction.snapTo(0f)
+                    } else {
+                        transitionState.headFraction.snapTo(0f)
+                        transitionState.alpha.snapTo(1f)
                     }
                 } finally {
-                    transitionState.currentTrackSongId = songId
-                    transitionState.lastSongProgress = 0f
-                    transitionState.isTransitioning = false
+                    // Only clear transition state if not superseded by a newer rapid skip.
+                    if (transitionState.previousSongId == songId) {
+                        transitionState.currentTrackSongId = songId
+                        transitionState.lastSongProgress = 0f
+                        transitionState.isTransitioning = false
+                    }
                 }
             } else {
                 transitionState.currentTrackSongId = songId
@@ -137,7 +170,7 @@ internal fun MetroProgress(
         modifier =
             modifier
                 .fillMaxWidth()
-                .height(48.dp)
+                .height(containerHeight)
                 .onSizeChanged { size ->
                     transitionState.trackWidthPx = size.width.toFloat()
                 },
@@ -156,8 +189,8 @@ internal fun MetroProgress(
         val isRtl = layoutDirection == LayoutDirection.Rtl
 
         scale(scaleX = if (isRtl) -1f else 1f, scaleY = 1f) {
-            val railY = size.height - 9.dp.toPx()
-            val trackThickness = 4.dp.toPx()
+            val railY = size.height / 2f
+            val trackThickness = trackThicknessPx
 
             // Front nose of train aligns with current playback progress
             val headX = size.width * currentProgress
@@ -168,52 +201,88 @@ internal fun MetroProgress(
             val inactiveTrackColor = color.copy(alpha = 0.28f)
             val bufferedTrackColor = color.copy(alpha = 0.45f)
 
-            // 1. Played track (rail) behind the train
+            // Rail clipped to a single pill so outer ends are rounded and internal segment joins stay flush.
             val clampedHeadX = headX.coerceIn(0f, size.width)
-            if (clampedHeadX > 0f) {
-                drawLine(
-                    color = playedTrackColor,
-                    start = Offset(0f, railY),
-                    end = Offset(clampedHeadX, railY),
-                    strokeWidth = trackThickness,
-                    cap = StrokeCap.Round,
-                )
-            }
+            val railTop = railY - trackThickness / 2f
+            railPath.reset()
+            railPath.addRoundRect(
+                RoundRect(
+                    left = 0f,
+                    top = railTop,
+                    right = size.width,
+                    bottom = railTop + trackThickness,
+                    cornerRadius = CornerRadius(trackThickness / 2f),
+                ),
+            )
 
-            // 2. Buffered portion ahead of train
-            if (bufferedX > clampedHeadX) {
-                drawLine(
-                    color = bufferedTrackColor,
-                    start = Offset(clampedHeadX, railY),
-                    end = Offset(bufferedX, railY),
-                    strokeWidth = trackThickness,
-                    cap = StrokeCap.Round,
-                )
-            }
+            clipPath(railPath) {
+                // 1. Played track (rail) behind the train
+                if (clampedHeadX > 0f) {
+                    drawRect(
+                        color = playedTrackColor,
+                        topLeft = Offset(0f, railTop),
+                        size = Size(clampedHeadX, trackThickness),
+                    )
+                }
 
-            // 3. Inactive track ahead of train and buffer
-            val remainingStartX = maxOf(clampedHeadX, bufferedX)
-            if (remainingStartX < size.width) {
-                drawLine(
-                    color = inactiveTrackColor,
-                    start = Offset(remainingStartX, railY),
-                    end = Offset(size.width, railY),
-                    strokeWidth = trackThickness,
-                    cap = StrokeCap.Round,
-                )
+                // 2. Buffered portion ahead of train
+                if (bufferedX > clampedHeadX) {
+                    drawRect(
+                        color = bufferedTrackColor,
+                        topLeft = Offset(clampedHeadX, railTop),
+                        size = Size(bufferedX - clampedHeadX, trackThickness),
+                    )
+                }
+
+                // 3. Inactive track ahead of train and buffer
+                val remainingStartX = maxOf(clampedHeadX, bufferedX)
+                if (remainingStartX < size.width) {
+                    drawRect(
+                        color = inactiveTrackColor,
+                        topLeft = Offset(remainingStartX, railTop),
+                        size = Size(size.width - remainingStartX, trackThickness),
+                    )
+                }
             }
 
             // 4. Train: at 00:00 (headX == 0), body is entirely to the left [-trainWidth, 0] so it is not visible.
-            if (headX > 0f && trainAlpha > 0f) {
-                val trainTopY = railY - trainHeightPx + 1.dp.toPx()
-                val trainLeftX = headX - trainWidthPx
+            if (headX > 0f && trainAlpha > 0f && size.width > 0f) {
+                val trainTopY = railTop - effectiveTrainHeightPx
+                val trainLeftX = headX - effectiveTrainWidthPx
+                if (edgeMaskWidth[0] != size.width || edgeMaskState[0] == null) {
+                    val edgeFadePx = minOf(edgeFadeMaxPx, size.width / 2f)
+                    val fadeFraction = (edgeFadePx / size.width).coerceIn(0f, 0.5f)
+                    edgeMaskState[0] =
+                        Brush.horizontalGradient(
+                            0f to Color.Transparent,
+                            fadeFraction to Color.Black,
+                            1f - fadeFraction to Color.Black,
+                            1f to Color.Transparent,
+                            startX = 0f,
+                            endX = size.width,
+                        )
+                    edgeMaskWidth[0] = size.width
+                }
+                val edgeMask = edgeMaskState[0]!!
 
                 clipRect(left = 0f, top = 0f, right = size.width, bottom = size.height) {
+                    val canvas = drawContext.canvas
+                    canvas.saveLayer(
+                        bounds = Rect(0f, 0f, size.width, size.height),
+                        paint = layerPaint,
+                    )
                     translate(left = trainLeftX, top = trainTopY) {
                         with(trainPainter) {
-                            draw(size = Size(trainWidthPx, trainHeightPx), alpha = trainAlpha)
+                            draw(size = Size(effectiveTrainWidthPx, effectiveTrainHeightPx), alpha = trainAlpha)
                         }
                     }
+                    drawRect(
+                        brush = edgeMask,
+                        topLeft = Offset.Zero,
+                        size = size,
+                        blendMode = BlendMode.DstIn,
+                    )
+                    canvas.restore()
                 }
             }
         }

@@ -209,6 +209,7 @@ fun PlaybackProgressSlider(
                         color = activeColor,
                         isDragging = dragging,
                         animate = motionEnabled,
+                        thickness = trackThickness,
                         songId = songId,
                         transitionState = metroTransitionState,
                     )
