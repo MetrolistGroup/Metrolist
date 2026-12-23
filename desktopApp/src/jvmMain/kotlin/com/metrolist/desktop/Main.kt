@@ -81,7 +81,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.rememberWindowState
@@ -237,7 +236,6 @@ import com.metrolist.shared.state.applyContentRegion
 import com.metrolist.shared.state.coreModule
 import com.metrolist.shared.ui.YouTubeSyncSnackbar
 import com.metrolist.shared.ui.components.AlertDialog
-import com.metrolist.shared.ui.components.Dialog
 import com.metrolist.shared.ui.components.HomeLoadingPlaceholder
 import com.metrolist.shared.ui.components.LoadingScreen
 import com.metrolist.shared.ui.components.LocalDownloadedSongIds
@@ -245,7 +243,6 @@ import com.metrolist.shared.ui.components.LocalVisualWorkActive
 import com.metrolist.shared.ui.components.PlaylistSaveFeedback
 import com.metrolist.shared.ui.components.PlaylistSnackbarHost
 import com.metrolist.shared.ui.components.PopupVisibility
-import com.metrolist.shared.ui.crash.CrashLogsScreen
 import com.metrolist.shared.ui.navigation.LocalNavigationContainerState
 import com.metrolist.shared.ui.navigation.LocalNavigator
 import com.metrolist.shared.ui.navigation.NavigationContentProvider
@@ -461,24 +458,6 @@ private fun DesktopWindowScope.AppContent(
             }
             PopupVisibility(visible = UiState.showLogViewer) {
                 ApplicationLogsDialog(onDismiss = { UiState.showLogViewer = false })
-            }
-            if (UiState.showCrashLogs) {
-                LaunchedEffect(Unit) {
-                    recoveryReportId?.let { id -> val _ = runCatching { DesktopCrashRecovery.store.acknowledge(id) } }
-                    recoveryReportId = null
-                }
-                Dialog(
-                    onDismissRequest = { UiState.showCrashLogs = false },
-                    properties = DialogProperties(usePlatformDefaultWidth = false),
-                ) {
-                    Surface(Modifier.fillMaxSize(), color = colorScheme.surface) {
-                        CrashLogsScreen(
-                            DesktopCrashRecovery.store,
-                            onClose = { UiState.showCrashLogs = false },
-                            onShare = DesktopCrashRecovery::share,
-                        )
-                    }
-                }
             }
             PopupVisibility(visible = UiState.showTokenLogin) {
                 TokenLoginDialog(
@@ -926,8 +905,6 @@ private fun installGracefulShutdownSignals() {
     val _ = runCatching { Signal.handle(Signal("INT"), handler) }
 }
 
-@Volatile private var recoveryReportId: String? = null
-
 fun main() {
     main(emptyArray())
 }
@@ -941,6 +918,11 @@ private fun canRetryWithXWayland(): Boolean =
             !System.getenv("DISPLAY").isNullOrBlank() ||
                 System.getenv("XDG_RUNTIME_DIR")?.let { File(it, "x11-display").isFile } == true
         )
+
+/** Nucleus blocks on its own error dialog before rethrowing, which would hold up the automatic XWayland retry. */
+private fun allowXWaylandRetry() {
+    if (canRetryWithXWayland()) System.getProperties().putIfAbsent("nucleus.tao.fatalErrorDialog", "false")
+}
 
 private fun retryWithXWayland(error: Throwable) {
     synchronized(shutdownRecoveryLock) {
@@ -982,16 +964,9 @@ fun main(args: Array<String>) {
         val _ = runCatching { System.getProperty("metrolist.cds.cache")?.let { File(it).mkdirs() } }
         startup.trace("main")
         if (recoveryIndex >= 0 || pendingReport != null) {
-            val reportId = pendingReport ?: args.getOrElse(recoveryIndex + 1) { "" }
-            if (!OsUtil.isLinux || !WaylandScale.configureNativeWaylandBackend()) {
-                DesktopCrashRecovery.show(reportId)
-                return
-            }
-            // Swing cannot open a window under native Wayland, so the app starts with its crash log screen open.
-            // Without the crash handler a second crash exits instead of relaunching in a loop. The report stays
-            // pending until the screen appears, so a crash during startup shows it again on the next launch.
-            recoveryReportId = reportId
-            UiState.showCrashLogs = true
+            allowXWaylandRetry()
+            DesktopCrashRecovery.show(pendingReport ?: args.getOrElse(recoveryIndex + 1) { "" }, ::retryWithXWayland)
+            return
         }
         configureDesktopJvmErrorFile()
         NativeMemoryTrimmer.limitArenasByReexec()
@@ -1403,10 +1378,7 @@ private fun runDesktopApp(args: Array<String>) {
     applicationScope.launch(Dispatchers.IO) { ThemeUtils.observeSystemTheme() }
     startupJob = applicationScope.launch { initializeBackend() }
 
-    // Nucleus blocks on its own error dialog before rethrowing, which would hold up the automatic XWayland retry.
-    if (canRetryWithXWayland()) {
-        System.getProperties().putIfAbsent("nucleus.tao.fatalErrorDialog", "false")
-    }
+    allowXWaylandRetry()
 
     desktopApplication {
         if (!uiVisible) {

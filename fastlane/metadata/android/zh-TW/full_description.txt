@@ -13,4 +13,4 @@
 - Extensive content filtering options
 - Canvas from Apple Music, Spotify, and YouTube Music
 - Multiple player, thumbnail, miniplayer, and background types to choose from
-- ... and much more!
+- ... 還有更多！

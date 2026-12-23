@@ -228,6 +228,45 @@
                 <data android:pathPrefix="/callback" />
             </intent-filter>
 
+            <!-- Other services own these domains, so Android cannot verify them. The user can allow them in the app's link settings. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="open.spotify.com" />
+                <data android:pathPrefix="/track/" />
+                <data android:pathPrefix="/album/" />
+                <data android:pathPrefix="/artist/" />
+                <data android:pathPrefix="/playlist/" />
+                <data android:pathPattern="/intl-.*/track/.*" />
+                <data android:pathPattern="/intl-.*/album/.*" />
+                <data android:pathPattern="/intl-.*/artist/.*" />
+                <data android:pathPattern="/intl-.*/playlist/.*" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="spotify.link" />
+                <data android:pathPrefix="/" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="music.apple.com" />
+                <data android:pathPattern="/../song/.*" />
+                <data android:pathPattern="/../album/.*" />
+                <data android:pathPattern="/../artist/.*" />
+                <data android:pathPattern="/../playlist/.*" />
+                <data android:pathPattern="/../music-video/.*" />
+            </intent-filter>
+
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -1065,6 +1104,7 @@
             android:name=".ui.screens.CrashActivity"
             android:exported="false"
             android:excludeFromRecents="true"
+            android:theme="@style/Theme.Metrolist"
             android:process=":crash" />
 
         <activity

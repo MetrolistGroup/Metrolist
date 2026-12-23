@@ -594,6 +594,9 @@
     <string name="lyrics_provider_kugou_description">LRC с синхронизацией по строкам и сопоставлением длительности, особенно полезен для китайской и азиатской музыки</string>
     <string name="lyrics_provider_paxsenix_description">Ищет в Apple Music и получает тексты песен с синхронизацией по словам, бэк-вокалом и транслитерацией</string>
     <string name="lyrics_provider_lyrics_plus_description">Мультибэкендный источник с синхронизацией по словам или строкам, ролями исполнителей, бэк-вокалом и транслитерацией</string>
+    <string name="lyrics_provider_youtube_captions_description">Субтитры конкретного видео на YouTube с пословной синхронизацией, если она доступна</string>
+    <string name="lyrics_provider_youtube_music_description">Построчно синхронизированный или обычный текст из YouTube Music</string>
+    <string name="lyrics_provider_simpmusic_description">Тексты от сообщества, подбираемые по YouTube ID. Автоматический поиск использует этот источник только для клипов.</string>
     <string name="lyrics_provider_unknown_description">Дополнительный источник текста песен</string>
     <string name="lyrics_text_position_left">Слева</string>
     <string name="lyrics_text_position_center">По центру</string>
@@ -999,7 +1002,7 @@
     <string name="device_connect_device_type_wear_os">Wear OS</string>
     <string name="device_connect_device_type_ios">iOS</string>
     <string name="device_connect_device_type_unknown">Неизвестное устройство</string>
-    <string name="device_connect_device_type_and_model">%1$s · %2$s</string>
+    <string name="device_connect_device_type_and_model">%1$s · %2$s</string>
     <string name="device_connect_picker_title">Подключиться к устройству</string>
     <string name="device_connect_available">Доступно</string>
     <string name="device_connect_server_port_label">Фиксированный порт сервера</string>
@@ -1055,10 +1058,6 @@
     <string name="ai_api_key_optional">Необязательно. Бесплатные модели работают без ключа</string>
     <string name="ai_system_prompt_label">Системный промпт</string>
     <string name="ai_translation_enable">Переводить тексты песен</string>
-    <string name="ai_translation_enable_description">Показывать текст песни на вашем языке под оригинальными строками</string>
-    <string name="ai_translation_for_track">ИИ-перевод для этого трека</string>
-    <string name="ai_translation_new_title">Новый ИИ-перевод текста песни</string>
-    <string name="ai_translation_new_desc">Создать новый перевод</string>
     <string name="ai_translation_mode_literal">Перевод</string>
     <string name="ai_translation_mode_transcribed">Транскрипция</string>
     <string name="device_language">Язык устройства</string>
@@ -1332,7 +1331,7 @@
     <string name="statistics_overview">Обзор</string>
     <string name="statistics_period_summary">%1$s: %2$s, %3$s прослушивания.</string>
     <string name="statistics_period_summary_no_time">%1$s: %2$s.</string>
-    <string name="statistics_play_count_duration">%1$s · %2$s</string>
+    <string name="statistics_play_count_duration">%1$s · %2$s</string>
     <string name="statistics_time">Время</string>
     <string name="statistics_top_albums">Топ альбомов</string>
     <string name="statistics_top_artists">Топ исполнителей</string>
@@ -1818,8 +1817,6 @@
     <string name="account_logout_confirm">Вы уверены?</string>
     <string name="account_logout_message">Вы выйдете из аккаунта YouTube Music на этом устройстве. Скачанный и локальный контент останется доступным.</string>
     <string name="account_sign_in">Войти</string>
-    <string name="account_keyring_required">Для восстановления аккаунта Metrolist нужен доступ к системной связке ключей. Разблокируйте её. Metrolist автоматически повторит попытку.</string>
-    <string name="account_linux_keyring_required">Для восстановления аккаунта Metrolist нужна системная связка ключей. Установите libsecret-tools или соответствующий пакет вашего дистрибутива, содержащий команду secret-tool, и убедитесь, что связка ключей запущена и разблокирована. Metrolist автоматически повторит попытку.</string>
     <string name="account_logout_webview_failed">Выход выполнен, но профиль входа WebView не удалось удалить.</string>
     <string name="account_webview_remove_failed">Не удалось удалить профиль входа WebView.</string>
     <string name="account_retry_cleanup">Повторить очистку</string>
@@ -1834,7 +1831,6 @@
     <string name="playback_error">Ошибка воспроизведения</string>
     <string name="spotify_login_title">Вход в Spotify</string>
     <string name="spotify_login_unavailable">Авторизация Spotify недоступна</string>
-    <string name="spotify_webview_not_writable">Авторизация Spotify не может начаться, так как профиль WebView недоступен для записи.</string>
     <string name="webview_runtime_unavailable">Не удалось запустить встроенный браузер. Установите или восстановите Microsoft Edge WebView2 Runtime, а затем перезапустите Metrolist.</string>
     <string name="spotify_session_read_failed">Не удалось прочесть сессию Spotify.</string>
     <string name="spotify_session_sign_in">Войдите в Spotify, чтобы продолжить</string>
@@ -1907,6 +1903,8 @@
     <string name="settings_color_hex">HEX-цвет</string>
     <string name="settings_home_sections">Разделы Главной</string>
     <string name="settings_home_sections_description">Выберите, какие секции будут отображаться на главной странице</string>
+    <string name="settings_home_sections_selected_only">Показывать только выбранные разделы</string>
+    <string name="settings_home_sections_selected_only_description">Новые разделы будут скрыты, пока вы не включите их здесь.</string>
     <string name="settings_home_section_items">%1$d элементов</string>
     <string name="settings_home_section_dynamic">Динамические секции для главной страницы</string>
     <!-- macOS Application Menu Bar strings -->
@@ -1994,6 +1992,7 @@
     <string name="windows_login_helper">Помощник авторизации Windows</string>
     <string name="start_login_process">Начать процесс авторизации</string>
     <string name="complete_sign_in">Завершить вход</string>
+    <string name="login_webview_unavailable">Не удалось открыть страницу входа. Включите или обновите Android System WebView либо Chrome и повторите попытку.</string>
     <string name="youtube_login_webview_unwritable">Вход в YouTube не может начаться, так как его папка данных WebView недоступна для записи.</string>
     <string name="discord_login_webview_unwritable">Вход в Discord не может начаться, так как его папка данных WebView недоступна для записи.</string>
     <string name="confirm_delete_stored_audio">Выбранные сохраненные аудиофайлы будут удалены.</string>
@@ -2049,6 +2048,7 @@
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
     <string name="edit_sidebar">Редактировать боковую панель</string>
+    <string name="edit_sidebar_summary">Показать, скрыть или изменить порядок пунктов боковой панели</string>
     <string name="exit_fullscreen">Выйти из полноэкранного режима</string>
     <string name="fullscreen">Полноэкранный режим</string>
     <string name="go_back">Назад</string>
@@ -2117,16 +2117,13 @@
     <string name="shortcut_reload_app">Перезагрузить приложение</string>
     <!-- Desktop player & lyrics menu -->
     <string name="add_romanization_below_lyrics">Добавить романизацию под текстом</string>
-    <string name="ai_translation">AI перевод</string>
     <string name="allow_song_to_be_liked_again">Разрешить снова ставить этому треку отметку «Нравится»</string>
-    <string name="automatic_mode">Авторежим</string>
     <string name="display_gaps_between_sections">Показывать отступы между разделами текста</string>
     <string name="downloading_percent">Скачивание… %1$d%2$s</string>
     <string name="follow_agent_positioning_hints">Учитывать расположение по ролям исполнителей</string>
     <string name="hide_lyrics">Скрыть текст песни</string>
     <string name="hide_queue">Скрыть очередь</string>
     <string name="lyrics_menu">Меню текста</string>
-    <string name="manual_translate_this_track">Вручную: перевести этот трек</string>
     <string name="make_available_offline">Сделать доступным для офлайн воспроизведения</string>
     <string name="media_details">Сведения о медиа</string>
     <string name="no_provider_results_found">Источник не вернул результатов</string>
@@ -2323,7 +2320,6 @@
     <string name="failed_to_load_logs">Не удалось загрузить логи: %1$s</string>
     <string name="logs_exported_to">Логи экспортированы в: %1$s</string>
     <string name="failed_to_export_logs">Не удалось экспортировать логи</string>
-    <string name="expand_sidebar">Развернуть боковую панель</string>
     <string name="imported_playlist">Импортированный плейлист</string>
     <string name="song_type">Песня</string>
     <!-- Playlist Imports -->
@@ -2522,6 +2518,7 @@
     <string name="no_compatible_devices">Совместимые устройства Google Cast, FCast, DLNA или Metrolist не найдены.</string>
     <string name="playlist_order_original">Порядок плейлиста</string>
     <string name="album_order_original">Порядок альбома</string>
+    <string name="show_player_collapse_button">Показывать кнопку сворачивания плеера</string>
     <string name="show_player_cast_button">Кнопка трансляции</string>
     <string name="show_player_video_button">Переключатель аудио и видео</string>
     <string name="onboarding_language_lyrics_description">Выберите язык приложения и способ показа текстов песен.</string>
@@ -3011,29 +3008,7 @@
     <string name="ai_translation_failed_invalid">ИИ-перевод не удался: недопустимый ответ от сервера</string>
     <string name="ai_translation_failed_incomplete">ИИ-перевод не удался: неполный ответ от сервера</string>
     <string name="ai_setup_title">Настройка ИИ-перевода текста песни</string>
-    <string name="ai_setup_description">Создайте аккаунт OpenRouter, войдите в него и выберите бесплатную модель.</string>
-    <string name="ai_setup_step">Шаг %1$d из %2$d</string>
-    <string name="ai_setup_account">Создайте аккаунт OpenRouter</string>
-    <string name="ai_setup_account_description">OpenRouter подключает Metrolist к ИИ-моделям, которые переводят тексты песен.</string>
-    <string name="ai_setup_limits">Бесплатные модели позволяют отправлять до %1$d запросов в минуту и %2$d в день либо до %4$d в день после покупки не менее %3$d кредитов.</string>
-    <string name="ai_setup_create_account">Создать аккаунт</string>
-    <string name="ai_setup_view_limits">Проверить текущие лимиты</string>
     <string name="ai_setup_browser_failed">Не удалось открыть браузер. Повторите попытку.</string>
-    <string name="ai_setup_sign_in">Вход в OpenRouter</string>
-    <string name="ai_setup_configure">Выберите модель и язык</string>
-    <string name="ai_setup_model_description">Эта модель бесплатно переводит тексты песен в рамках ограничений OpenRouter. Для одной песни может потребоваться более одного запроса. В расширенных настройках вы можете выбрать платные модели и других провайдеров.</string>
-    <string name="ai_setup_verify_description">Нажатие «Готово» отправляет короткий запрос выбранной бесплатной модели. Перевод включится только после успешной проверки.</string>
-    <string name="ai_setup_verifying">Проверка перевода…</string>
-    <string name="ai_setup_privacy_hint">Политика обработки данных OpenRouter не разрешает использовать эндпоинты этой модели. Проверьте параметры бесплатных моделей и провайдеров в настройках конфиденциальности OpenRouter, а затем повторите попытку.</string>
-    <string name="ai_setup_key_hint">Войдите в OpenRouter заново, чтобы заменить недействительный ключ или ключ с истёкшим сроком действия, а затем повторите попытку.</string>
-    <string name="ai_setup_credit_hint">Проверьте баланс счёта и лимит расходов для вашего ключа OpenRouter. У ключа OAuth может быть собственный лимит. Повторите попытку после устранения проблемы с лимитом.</string>
-    <string name="ai_setup_rate_hint">Подождите и повторите попытку или выберите другую бесплатную модель. OpenRouter ограничивает количество бесплатных запросов в минуту и в день. Смена модели может не помочь обойти ограничение аккаунта.</string>
-    <string name="ai_setup_daily_hint">Попробуйте завтра или пополните баланс OpenRouter, чтобы увеличить бесплатный дневной лимит. Смена модели не позволит обойти это ограничение.</string>
-    <string name="ai_setup_minute_hint">Дождитесь сброса поминутного лимита OpenRouter, а затем повторите попытку. Смена модели не позволит обойти этот лимит.</string>
-    <string name="ai_setup_busy_hint">Доступные бесплатные модели временно заняты. Повторите попытку позже.</string>
-    <string name="ai_setup_model_hint">Выберите другую бесплатную модель или попробуйте позже, когда эта модель станет доступной.</string>
-    <string name="ai_setup_network_hint">Проверьте подключение к интернету и повторите попытку.</string>
-    <string name="ai_setup_response_hint">Модель не выдала подходящий перевод. Повторите попытку или выберите другую бесплатную модель.</string>
     <string name="ai_setup_privacy_settings">Открыть настройки конфиденциальности</string>
     <string name="ai_setup_sign_in_again">Войти снова</string>
     <string name="ai_setup_key_limits">Проверить лимиты ключа</string>

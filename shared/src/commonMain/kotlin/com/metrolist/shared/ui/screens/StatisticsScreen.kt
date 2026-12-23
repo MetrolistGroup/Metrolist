@@ -190,7 +190,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.Month
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.plus
 import kotlinx.datetime.todayIn
@@ -286,10 +286,10 @@ fun StatisticsScreen(
     val artistsState = rememberCarouselState { state.artists.size.coerceAtMost(500) }
     val isLoading by rememberUpdatedState(state.isLoading)
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val today by produceState(Clock.System.todayIn(TimeZone.currentSystemDefault()), lifecycle) {
+    val today by produceState(Clock.System.todayIn(TimeZoneContext.System.currentTimeZone()), lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (isActive) {
-                val zone = TimeZone.currentSystemDefault()
+                val zone = TimeZoneContext.System.currentTimeZone()
                 value = Clock.System.todayIn(zone)
                 delay(value.plus(1, DateTimeUnit.DAY).atStartOfDayIn(zone) - Clock.System.now())
             }

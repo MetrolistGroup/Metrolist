@@ -104,6 +104,8 @@ import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.toSongItem
+import com.metrolist.shared.musiclink.MusicLinkTarget
+import com.metrolist.shared.musiclink.PendingPlaylistImport
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
@@ -239,6 +241,7 @@ fun SearchScreen(
         onDispose {
             if (context.findActivity()?.isChangingConfigurations != true) {
                 searchViewModel.hasRequestedInitialFocus = false
+                searchViewModel.shared.cancelMusicLink()
             }
             dismissKeyboardAndFocus()
             onSearchResultsVisible(false)
@@ -324,8 +327,63 @@ fun SearchScreen(
             focusManager.clearFocus(force = true)
             if (!routeYouTubeUrl(normalized)) {
                 isResultsPage = true
-                searchViewModel.shared.onQueryChange(normalized)
                 searchViewModel.shared.searchQuery(normalized)
+            }
+        }
+    }
+
+    val openItem: (YTItem) -> Unit = { item ->
+        dismissKeyboardAndFocus()
+        when (item) {
+            is SongItem -> {
+                searchViewModel.shared.addPlayedSearchSong(item)
+                playSong(item, playerConnection, scope)
+            }
+
+            is AlbumItem -> {
+                navigator.navigate(Screen.Album(item.id))
+            }
+
+            is ArtistItem -> {
+                CollectionPreviews.record(item)
+                navigator.navigate(Screen.Artist(item.id))
+            }
+
+            is PlaylistItem -> {
+                navigator.navigate(Screen.Playlist(item.id, thumbnailHint = item.thumbnail))
+            }
+
+            is PodcastItem -> {
+                navigator.navigate(Screen.Podcast(item.id))
+            }
+
+            is EpisodeItem -> {
+                playSong(item.toSongItem(), playerConnection, scope)
+            }
+
+            else -> {}
+        }
+    }
+
+    val musicLinkTarget = searchUiState.musicLinkTarget
+    LaunchedEffect(musicLinkTarget, playerConnection) {
+        // A shared link can start the app, so the player may connect after the link is ready.
+        if (musicLinkTarget == null || playerConnection == null) return@LaunchedEffect
+        returnToMainSearch()
+        // Keep the keyboard closed, because this return is not the user asking for another search.
+        searchViewModel.hasRequestedInitialFocus = true
+        when (musicLinkTarget) {
+            is MusicLinkTarget.Item -> {
+                openItem(musicLinkTarget.item)
+            }
+
+            is MusicLinkTarget.Playlist -> {
+                PendingPlaylistImport.open(musicLinkTarget.url)
+                navigator.navigate(Screen.PlaylistImport)
+            }
+
+            is MusicLinkTarget.Search -> {
+                submitSearch(musicLinkTarget.query)
             }
         }
     }
@@ -445,38 +503,7 @@ fun SearchScreen(
                                 playSong(item, playerConnection, scope, startVideo = true)
                             }
                         },
-                        onItemClick = { item ->
-                            dismissKeyboardAndFocus()
-                            when (item) {
-                                is SongItem -> {
-                                    searchViewModel.shared.addPlayedSearchSong(item)
-                                    playSong(item, playerConnection, scope)
-                                }
-
-                                is AlbumItem -> {
-                                    navigator.navigate(Screen.Album(item.id))
-                                }
-
-                                is ArtistItem -> {
-                                    CollectionPreviews.record(item)
-                                    navigator.navigate(Screen.Artist(item.id))
-                                }
-
-                                is PlaylistItem -> {
-                                    navigator.navigate(Screen.Playlist(item.id, thumbnailHint = item.thumbnail))
-                                }
-
-                                is PodcastItem -> {
-                                    navigator.navigate(Screen.Podcast(item.id))
-                                }
-
-                                is EpisodeItem -> {
-                                    playSong(item.toSongItem(), playerConnection, scope)
-                                }
-
-                                else -> {}
-                            }
-                        },
+                        onItemClick = openItem,
                         onPlaylistPlay = { playlist ->
                             dismissKeyboardAndFocus()
                             playerConnection?.playPlaylist(playlist.id, playlist.title)

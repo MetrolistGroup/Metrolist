@@ -961,7 +961,8 @@ fun M3ExpressiveSearchBar(
     LaunchedEffect(searchText, submittedQuery) {
         selectedIndex = -1
         if (searchText == submittedQuery) return@LaunchedEffect
-        SearchState.onQueryChange(searchText)
+        // A query the search already has, such as the title found for a pasted link, must stay submitted.
+        if (searchText != SearchState.currentSearchQuery) SearchState.onQueryChange(searchText)
         if (searchText.isEmpty()) SearchState.reset()
     }
 

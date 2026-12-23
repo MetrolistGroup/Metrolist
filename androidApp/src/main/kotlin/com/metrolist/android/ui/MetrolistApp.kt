@@ -292,6 +292,7 @@ import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.BuiltinPlaylist
 import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.musiclink.parseExternalMusicLink
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.playback.PlaybackSnackbarEvents
 import com.metrolist.shared.playlistimport.PlaylistImportProgressCard
@@ -2464,6 +2465,7 @@ private fun incomingUrlDestination(rawUri: String): IncomingDestination? {
 
         null -> {}
     }
+    if (parseExternalMusicLink(rawUri) != null) return IncomingDestination.Search(rawUri)
     val uri = rawUri.toUri()
     val host = uri.host?.lowercase()
     if ((uri.scheme == "https" || uri.scheme == "http") &&

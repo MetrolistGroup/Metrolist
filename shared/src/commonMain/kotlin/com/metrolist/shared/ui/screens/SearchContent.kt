@@ -97,6 +97,7 @@ import com.metrolist.shared.generated.resources.clearing_search_history_progress
 import com.metrolist.shared.generated.resources.explicit
 import com.metrolist.shared.generated.resources.loading
 import com.metrolist.shared.generated.resources.more_options
+import com.metrolist.shared.generated.resources.music_link_failed
 import com.metrolist.shared.generated.resources.retry
 import com.metrolist.shared.generated.resources.saved
 import com.metrolist.shared.generated.resources.search_load_more_failed
@@ -729,11 +730,9 @@ private fun SearchSuggestionsList(
     modifier: Modifier = Modifier,
 ) {
     val querySuggestions =
-        suggestions
-            ?.queries
-            .orEmpty()
-            .ifEmpty { listOf(query) }
-            .take(5)
+        remember(suggestions, query) {
+            suggestions?.queriesOtherThan(query).orEmpty().take(5)
+        }
     val recommendedItems = suggestions?.visibleRecommendations().orEmpty().take(6)
 
     val listState = rememberLazyListState()
@@ -1122,8 +1121,13 @@ private fun SearchResultsList(
                     val searchError =
                         if (selectedFilter == null) uiState.searchSummary?.onlineSearchError else uiState.filteredResults?.onlineSearchError
                     Text(
-                        searchError?.localizedYouTubeRequestError(Res.string.search_online_failed)
-                            ?: stringResource(Res.string.youtube_request_failed),
+                        if (uiState.musicLinkFailed) {
+                            stringResource(Res.string.music_link_failed)
+                        } else {
+                            searchError?.localizedYouTubeRequestError(Res.string.search_online_failed)
+                                ?: stringResource(Res.string.youtube_request_failed)
+                        },
+                        textAlign = TextAlign.Center,
                     )
                     TextButton(onClick = { onFilterSelected(selectedFilter) }, shapes = ButtonDefaults.shapes()) {
                         Text(stringResource(Res.string.retry))

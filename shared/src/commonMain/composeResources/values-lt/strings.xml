@@ -80,7 +80,6 @@
     <string name="openrouter_auth_instruction">Įklijuokite „OpenRouter“ naršyklėje rodomą autorizavimo kodą.</string>
     <string name="openrouter_auth_code">Autorizavimo kodas</string>
     <string name="ai_translation_enable">Versti dainų žodžius</string>
-    <string name="ai_translation_enable_description">Rodyti dainos žodžius jūsų kalba po originaliais žodžiais</string>
     <string name="artist_latest_release">Naujausias leidimas</string>
     <string name="error_occurred">Įvyko klaida</string>
     <string name="lyrics_romanization_enable">Žodžiai lotyniškomis raidėmis</string>

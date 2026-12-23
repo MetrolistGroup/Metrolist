@@ -11,12 +11,14 @@ import java.io.ByteArrayInputStream
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.nio.charset.Charset
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicInteger
 import javax.xml.parsers.DocumentBuilderFactory
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFails
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -74,6 +76,104 @@ abstract class DlnaXmlContract {
                 assertEquals(listOf(soundbar.copy(name = "Living Room + Kitchen")), sonosGroupDevices(listOf(soundbar, surround)))
             }
         }
+
+    @Test
+    fun sonosSpeakersOfEveryHouseholdAreListed() =
+        withSonosReceivers { kitchen, office ->
+            kitchen.zoneGroupState = zoneGroups(listOf(kitchen))
+            office.zoneGroupState = zoneGroups(listOf(office))
+            val speakers = listOf(kitchen.device, office.device)
+            val unreachable = office.device.copy(id = "dlna:uuid:RINCON_OFF", name = "Attic", endpoint = "http://127.0.0.1:1/")
+            assertEquals(speakers + unreachable, sonosGroupDevices(speakers + unreachable))
+        }
+
+    @Test
+    fun sonosGroupVolumeIsSetAndReadForTheWholeGroup() =
+        withSonosReceivers { kitchen, office ->
+            kitchen.zoneGroupState = zoneGroups(listOf(office, kitchen))
+            office.zoneGroupState = kitchen.zoneGroupState
+            withSession(kitchen) { session ->
+                session.load(kitchen.mediaUrl, media(), 0L, true, 0.9f, 1L)
+                // Only the coordinator accepts transport and group volume commands.
+                assertFalse("SetAVTransportURI" in kitchen.actions)
+                assertTrue("SetAVTransportURI" in office.actions)
+                assertEquals(office.device.copy(name = "Office + Kitchen"), session.state.value.movedTo)
+                assertEquals(0.4f, session.state.value.volume)
+                session.setVolume(0.5f)
+                assertEquals(50, office.groupVolume)
+                assertEquals(0.5f, session.state.value.volume)
+                // The volume of a single speaker would change the balance between the rooms.
+                assertFalse("SetVolume" in office.actions + kitchen.actions)
+            }
+        }
+
+    @Test
+    fun sonosCommandsFollowTheTrackToTheNewCoordinator() =
+        withSonosReceivers { kitchen, office ->
+            kitchen.zoneGroupState = zoneGroups(listOf(kitchen, office))
+            withSession(kitchen) { session ->
+                session.load(kitchen.mediaUrl, media(), 0L, true, 0.9f, 1L)
+                kitchen.zoneGroupState = zoneGroups(listOf(kitchen), listOf(office))
+                kitchen.failures["Pause"] = 500
+                office.trackUri = kitchen.mediaUrl
+                session.pause()
+                assertTrue("Pause" in office.actions)
+            }
+        }
+
+    @Test
+    fun sonosWithUpnpTurnedOffReportsTheReason() =
+        withSonosReceivers { kitchen, _ ->
+            kitchen.failures["GetZoneGroupState"] = 403
+            withSession(kitchen) { session ->
+                val error = assertFailsWith<SonosUpnpDisabledException> { session.load(kitchen.mediaUrl, media(), 0L, true, 0.9f, 1L) }
+                assertEquals(CastError.SONOS_UPNP_DISABLED, error.castErrorOr(CastError.CONNECTION_FAILED))
+            }
+        }
+
+    private fun withSonosReceivers(block: suspend (Receiver, Receiver) -> Unit) =
+        runBlocking {
+            Receiver(sonos = true, id = "RINCON_KITCHEN", room = "Kitchen").use { kitchen ->
+                Receiver(sonos = true, id = "RINCON_OFFICE", room = "Office").use { office -> block(kitchen, office) }
+            }
+        }
+
+    private suspend fun withSession(
+        receiver: Receiver,
+        block: suspend (DlnaSession) -> Unit,
+    ) {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val session = DlnaSession(scope, receiver.location)
+        try {
+            block(session)
+        } finally {
+            session.close()
+            scope.cancel()
+        }
+    }
+
+    private fun zoneGroups(vararg groups: List<Receiver>): String =
+        groups.joinToString("", "<ZoneGroups>", "</ZoneGroups>") { group ->
+            group.joinToString("", "<ZoneGroup Coordinator=\"${group.first().id}\">", "</ZoneGroup>") {
+                "<ZoneGroupMember UUID=\"${it.id}\" ZoneName=\"${it.room}\" Location=\"${it.location}\"/>"
+            }
+        }
+
+    private fun media(durationMs: Long = 180_000L) =
+        CastMedia(
+            "Canção & música",
+            null,
+            PlaybackResource(
+                "song",
+                "https://r1.googlevideo.com/videoplayback",
+                emptyMap(),
+                null,
+                null,
+                contentLengthBytes = 1024L,
+                mimeType = "audio/mp4",
+            ),
+            durationMs,
+        )
 
     @Test
     fun utf8SoapResponsesAllowSeekAndAutoplay() = verifyLoad(Charsets.UTF_8)
@@ -162,23 +262,8 @@ abstract class DlnaXmlContract {
         Receiver(charset, trackDuration = if (durationMs > 0L) "00:03:00" else "00:00:00").use { receiver ->
             val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
             val session = DlnaSession(scope, receiver.location)
-            val media =
-                CastMedia(
-                    "Canção & música",
-                    null,
-                    PlaybackResource(
-                        "song",
-                        "https://r1.googlevideo.com/videoplayback",
-                        emptyMap(),
-                        null,
-                        null,
-                        contentLengthBytes = 1024L,
-                        mimeType = "audio/mp4",
-                    ),
-                    durationMs,
-                )
             try {
-                session.load("${receiver.baseUrl}/audio?a=1&b=2", media, 42_000L, true, 0.9f, 7L)
+                session.load("${receiver.baseUrl}/audio?a=1&b=2", media(durationMs), 42_000L, true, 0.9f, 7L)
                 assertEquals(listOf("SetAVTransportURI", "Seek", "Play", "GetVolume"), receiver.actions.take(4))
                 assertTrue(
                     receiver.requests
@@ -251,6 +336,8 @@ abstract class DlnaXmlContract {
         namespaced: Boolean = true,
         sonos: Boolean = false,
         private val trackDuration: String = "00:03:00",
+        val id: String = "550e8400-e29b-41d4-a716-446655440000",
+        val room: String = "Quarto São Paulo",
     ) : AutoCloseable {
         private val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
         val port = server.address.port
@@ -259,6 +346,17 @@ abstract class DlnaXmlContract {
         val actions = CopyOnWriteArrayList<String>()
         val requests = CopyOnWriteArrayList<Pair<String, String>>()
         val externalRequests = AtomicInteger()
+        val mediaUrl = "$baseUrl/audio"
+        val device get() = CastDevice("dlna:uuid:$id", room, CastProtocol.SONOS, "127.0.0.1", port, location)
+
+        /** HTTP status to fail an action with. */
+        val failures = ConcurrentHashMap<String, Int>()
+
+        @Volatile
+        var trackUri = ""
+
+        @Volatile
+        var groupVolume = 40
 
         @Volatile
         var zoneGroupState = ""
@@ -267,7 +365,7 @@ abstract class DlnaXmlContract {
         var externalBody = "<!ELEMENT root ANY>"
 
         @Volatile
-        var descriptorBytes = (xmlDeclaration(charset) + descriptorBody(namespaced, sonos)).toByteArray(charset)
+        var descriptorBytes = (xmlDeclaration(charset) + descriptorBody(namespaced, sonos, id, room)).toByteArray(charset)
 
         init {
             server.createContext("/") { exchange ->
@@ -291,13 +389,35 @@ abstract class DlnaXmlContract {
                         else -> {
                             actions += action
                             requests += action to request
+                            if (action == "SetGroupVolume") {
+                                groupVolume = request.substringAfter("<DesiredVolume>").substringBefore("<").toInt()
+                            }
                             val fields =
                                 when (action) {
-                                    "GetZoneGroupState" -> "<ZoneGroupState><![CDATA[$zoneGroupState]]></ZoneGroupState>"
-                                    "GetVolume" -> "<CurrentVolume>25</CurrentVolume>"
-                                    "GetPositionInfo" -> "<RelTime>00:00:42</RelTime><TrackDuration>$trackDuration</TrackDuration>"
-                                    "GetTransportInfo" -> "<CurrentTransportState>PLAYING</CurrentTransportState>"
-                                    else -> ""
+                                    "GetZoneGroupState" -> {
+                                        "<ZoneGroupState><![CDATA[$zoneGroupState]]></ZoneGroupState>"
+                                    }
+
+                                    "GetVolume" -> {
+                                        "<CurrentVolume>25</CurrentVolume>"
+                                    }
+
+                                    "GetGroupVolume" -> {
+                                        "<CurrentVolume>$groupVolume</CurrentVolume>"
+                                    }
+
+                                    "GetPositionInfo" -> {
+                                        "<TrackURI>$trackUri</TrackURI>" +
+                                            "<RelTime>00:00:42</RelTime><TrackDuration>$trackDuration</TrackDuration>"
+                                    }
+
+                                    "GetTransportInfo" -> {
+                                        "<CurrentTransportState>PLAYING</CurrentTransportState>"
+                                    }
+
+                                    else -> {
+                                        ""
+                                    }
                                 }
                             val service =
                                 when (action) {
@@ -315,7 +435,7 @@ abstract class DlnaXmlContract {
                         }
                     }
                 exchange.responseHeaders.add("Content-Type", "text/xml; charset=${charset.name()}")
-                exchange.sendResponseHeaders(200, response.size.toLong())
+                exchange.sendResponseHeaders(action?.let(failures::get) ?: 200, response.size.toLong())
                 exchange.responseBody.use { it.write(response) }
                 exchange.close()
             }
@@ -329,19 +449,25 @@ abstract class DlnaXmlContract {
         const val AV_TRANSPORT = "urn:schemas-upnp-org:service:AVTransport:1"
         const val RENDERING_CONTROL = "urn:schemas-upnp-org:service:RenderingControl:1"
 
+        const val GROUP_VOLUME_SERVICE =
+            "<service><serviceType>urn:schemas-upnp-org:service:GroupRenderingControl:1</serviceType>" +
+                "<controlURL>/groupvolume</controlURL></service>"
+
         fun xmlDeclaration(charset: Charset) = "<?xml version=\"1.0\" encoding=\"${charset.name()}\"?>"
 
         fun descriptorBody(
             namespaced: Boolean = true,
             sonos: Boolean = false,
+            id: String = "550e8400-e29b-41d4-a716-446655440000",
+            room: String = "Quarto São Paulo",
         ): String =
             """<root${if (namespaced) " xmlns=\"urn:schemas-upnp-org:device-1-0\"" else ""}>
                 <specVersion><major>1</major><minor>0</minor></specVersion><device>
                 <deviceType>urn:schemas-upnp-org:device:MediaRenderer:1</deviceType>
                 <friendlyName>Sala &amp; música</friendlyName>
                 <manufacturer>${if (sonos) "Sonos, Inc." else "DLNA Receiver"}</manufacturer>
-                <modelName>XML regression receiver</modelName><UDN>uuid:550e8400-e29b-41d4-a716-446655440000</UDN>
-                <roomName>Quarto São Paulo</roomName>
+                <modelName>XML regression receiver</modelName><UDN>uuid:$id</UDN>
+                <roomName>$room</roomName>
                 <serviceList><service><serviceType>$AV_TRANSPORT</serviceType>
                 <serviceId>urn:upnp-org:serviceId:AVTransport</serviceId><SCPDURL>/avtransport.xml</SCPDURL>
                 <controlURL>/transport</controlURL><eventSubURL>/transport/events</eventSubURL></service>
@@ -350,7 +476,8 @@ abstract class DlnaXmlContract {
                 <controlURL>/volume</controlURL><eventSubURL>/volume/events</eventSubURL></service>
                 <service><serviceType>urn:schemas-upnp-org:service:ConnectionManager:1</serviceType>
                 <serviceId>urn:upnp-org:serviceId:ConnectionManager</serviceId><SCPDURL>/connectionmanager.xml</SCPDURL>
-                <controlURL>/connection</controlURL><eventSubURL>/connection/events</eventSubURL></service></serviceList>
+                <controlURL>/connection</controlURL><eventSubURL>/connection/events</eventSubURL></service>
+                ${if (sonos) GROUP_VOLUME_SERVICE else ""}</serviceList>
                 </device></root>"""
     }
 }

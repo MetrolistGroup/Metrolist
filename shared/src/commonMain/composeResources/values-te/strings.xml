@@ -949,7 +949,6 @@
     <string name="ai_test_connection_running">పరీక్షించడం…</string>
     <string name="ai_test_connection_success">జోడి విజయవంతమైంది.</string>
     <string name="ai_translation_enable">పాటల సాహిత్యాన్ని అనువదించండి</string>
-    <string name="ai_translation_enable_description">అసలు సాహిత్యం కింద మీ భాషలో పాట సాహిత్యాన్ని చూపించండి</string>
     <string name="device_language">పరికరం భాష</string>
     <string name="album">ఆల్బమ్</string>
     <string name="album_no_songs">ఈ ఆల్బమ్‌లో పాటలు లేవు</string>

@@ -258,15 +258,15 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$SENTRY_AUTH_TOKEN" || { echo "SENTRY_AUTH_TOKEN is required when Sentry upload is enabled" >&2; exit 1; }
-          version="3.8.2"
+          version="3.8.4"
           case "$RUNNER_ARCH" in
             ARM64)
               asset="sentry-cli-Darwin-arm64"
-              sha256="c80d92b6d34eb64fe7402f56cc7968fbb15aab1c763254ad428b55cc98ec7dcf"
+              sha256="fb14923cff95ee5192459e56169b1278bcea575817702b549d3f9c34c25e09f4"
               ;;
             X64)
               asset="sentry-cli-Darwin-x86_64"
-              sha256="084591ee1f0a43ba8696ccde30d4a79cd9a70d0fa294c5a10143a340f8f332ff"
+              sha256="11689b71943f38ea669d53b539a6ce863eff21605e52243deca164893c04ed75"
               ;;
             *)
               echo "Unsupported runner architecture: $RUNNER_ARCH" >&2

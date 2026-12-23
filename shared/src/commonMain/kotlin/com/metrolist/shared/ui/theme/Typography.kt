@@ -41,10 +41,11 @@ internal fun resolveAppLocaleList(
 expect fun localeAwareSystemFontFamily(languageTag: String): FontFamily
 
 @Composable
-fun MetrolistTypography(localeList: LocaleList = currentAppLocaleList()): Typography {
-    val font = localeAwareSystemFontFamily(localeList[0].toLanguageTag())
-
-    return Typography(
+fun MetrolistTypography(
+    localeList: LocaleList = currentAppLocaleList(),
+    font: FontFamily = localeAwareSystemFontFamily(localeList[0].toLanguageTag()),
+): Typography =
+    Typography(
         fontFamily = font,
         displayLarge =
             TextStyle(
@@ -182,4 +183,3 @@ fun MetrolistTypography(localeList: LocaleList = currentAppLocaleList()): Typogr
                 letterSpacing = 0.5.sp,
             ),
     )
-}
