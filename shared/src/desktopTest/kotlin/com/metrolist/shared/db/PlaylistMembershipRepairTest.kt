@@ -46,6 +46,7 @@ class PlaylistMembershipRepairTest {
     private lateinit var previousNetwork: PlaybackNetworkState
     private val requests = mutableListOf<String>()
     private var failContinuation = false
+    private var missingHeaders = emptySet<String>()
     private var beforeResponse: suspend (String) -> Unit = {}
 
     @BeforeTest
@@ -66,7 +67,9 @@ class PlaylistMembershipRepairTest {
                     requests += key
                     beforeResponse(key)
                     val body =
-                        if (continuation == null) {
+                        if (key in missingHeaders) {
+                            "{}"
+                        } else if (continuation == null) {
                             """{"header":{"musicDetailHeaderRenderer":{"title":{"simpleText":"Playlist"}}},"contents":{"sectionListRenderer":{"contents":[{"musicPlaylistShelfRenderer":{"contents":[${row(
                                 "first",
                             )}],"continuations":[{"nextContinuationData":{"continuation":"next"}}]}}]}}}"""
@@ -275,6 +278,40 @@ class PlaylistMembershipRepairTest {
             database.repairRemotePlaylistMembership(repository, listOf(failed, next)) { true }
             assertEquals(2, database.dao().localPlaylistSongCount(failed.id))
             assertEquals(listOf("VLPLfailed", "next", "VLPLnext", "next", "VLPLfailed", "next"), requests)
+        }
+
+    @Test
+    fun unrecoverableCachedPlaylistsDoNotStarveOtherMemberships() =
+        runBlocking {
+            val playlists = (1..4).map { PlaylistItem("PLstale$it", "Stale $it", null) }
+            for ((day, playlist) in playlists.withIndex()) {
+                database.cacheRemotePlaylist(playlist.id, playlist, listOf(song()))
+                val entity = database.dao().findPlaylistEntity(playlist.id)!!
+                database.dao().update(entity.copy(lastUpdateTime = LocalDateTime(2000, 1, day + 1, 0, 0)))
+            }
+            val failures = playlists.dropLast(1)
+            val healthy = playlists.last()
+            missingHeaders = failures.mapTo(mutableSetOf()) { "VL${it.id}" }
+            val before = failures.associate { it.id to database.dao().findPlaylistEntity(it.id) }
+            val remoteIds = playlists.mapTo(mutableSetOf()) { it.id }
+
+            repeat(2) {
+                val beforePass = requests.size
+                database.repairRemotePlaylistMembership(repository, playlists, remoteIds) { true }
+                assertTrue(requests.drop(beforePass).count { it.startsWith("VL") } <= 3)
+            }
+
+            val membership =
+                database
+                    .dao()
+                    .playlistSongs(healthy.id)
+                    .first()
+                    .map { it.map.setVideoId }
+            assertEquals(listOf("first", "second"), membership)
+            for (playlist in failures) {
+                assertEquals(before[playlist.id], database.dao().findPlaylistEntity(playlist.id))
+                assertEquals(1, database.dao().localPlaylistSongCount(playlist.id))
+            }
         }
 
     @Test
