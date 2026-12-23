@@ -121,6 +121,28 @@ class RemoteApiServerTest {
     }
 
     @Test
+    fun explicitSongTitlesWithAudioExtensionsRemainSearchableOnRetry() {
+        val input = """{"title":"Signal.mp3","artist":"Mira"}"""
+        val tracks =
+            listOf(
+                Json.parseToJsonElement(input).jsonObject.toPlaylistTrack(),
+                UniversalPlaylistParser.parseImportable("[$input]").single(),
+                UniversalPlaylistParser.parseImportable("Title,Artist\nSignal.mp3,Mira").single(),
+                UniversalPlaylistParser.parseImportable("Mira - Signal.mp3").single(),
+            )
+        for (track in tracks) {
+            assertTrue(track.canSearchByMetadata)
+            val retry = track.toUnmatchedTrack().toPlaylistTrack()
+            assertEquals("Signal.mp3", retry.title)
+            assertEquals(track.customTitle, retry.customTitle)
+            assertTrue(retry.canSearchByMetadata)
+        }
+        val inferred = UniversalPlaylistParser.parseImportable("Signal.mp3").single()
+        assertFalse(inferred.canSearchByMetadata)
+        assertFalse(inferred.toUnmatchedTrack().toPlaylistTrack().canSearchByMetadata)
+    }
+
+    @Test
     fun retriesDoNotSearchByFilenamesOrExposeUnsupportedLinks() {
         val url = "https://example.invalid/Friday.mp3?token=private"
         val unresolved = UniversalPlaylistParser.parseImportable(url).single().toUnmatchedTrack()

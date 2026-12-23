@@ -599,9 +599,12 @@ private class SchemaBuilder {
                     putJsonObject("artist") { put("type", "string") }
                     putJsonObject("album") { put("type", "string") }
                     putJsonObject("duration_seconds") {
-                        put("type", "integer")
+                        putJsonArray("type") {
+                            add(JsonPrimitive("integer"))
+                            add(JsonPrimitive("null"))
+                        }
                         put("minimum", 0)
-                        put("description", "Recording length in seconds. Zero means unknown.")
+                        put("description", "Recording length in seconds. Zero or null means unknown.")
                         put("maximum", Int.MAX_VALUE)
                     }
                     putJsonObject("video_id") { put("type", "string") }

@@ -2,6 +2,8 @@ package com.metrolist.shared.playlistimport
 
 import com.metrolist.shared.model.AlbumTiny
 import com.metrolist.shared.model.ArtistTiny
+import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_LIVE
+import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_OMV
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playlistimport.PlaylistImportManager.CsvTrack
 import kotlinx.coroutines.CancellationException
@@ -161,8 +163,11 @@ class UniversalPlaylistParserTest {
             val video = CsvTrack("Video", "India.Arie", null)
             val acousticSoul = song("video", video.title, video.artist).copy(album = AlbumTiny(null, "Acoustic Soul"))
             assertEquals(acousticSoul, match(video, listOf(acousticSoul)))
-            for (album in listOf("MTV Unplugged", "Acoustic Sessions, Vol. 1")) {
-                assertNull(match(source, listOf(studio.copy(album = AlbumTiny(null, album)))))
+            for (album in listOf("MTV Unplugged", "Acoustic Sessions, Vol. 1", "Unplugged (Deluxe Edition)")) {
+                val alternate = studio.copy(album = AlbumTiny(null, album))
+                assertNull(match(source, listOf(alternate)))
+                assertNull(match(source.copy(album = album), listOf(studio)))
+                assertEquals(alternate, match(source.copy(album = album), listOf(alternate)))
             }
         }
 
@@ -192,6 +197,55 @@ class UniversalPlaylistParserTest {
             val concert = song("live", "Signal - Live at the Garden").copy(duration = 180)
             assertEquals(concert, match(live, listOf(concert)))
             assertNull(match(live, listOf(song("live", "Signal (Live)"), song("other", "Signal (Live at Wembley)"))))
+        }
+
+    @Test
+    fun combinedLabelsPreserveYearsVenuesAndFeaturedArtists() =
+        runTest {
+            val source = CsvTrack("Signal (Live) (2011 Remaster)", "Mira", null)
+            val combined = song("live", "Signal (Live, 2011 Remaster)")
+            assertEquals(combined, match(source, listOf(combined)))
+            assertNull(match(source, listOf(song("wrong", "Signal (Live, 2015 Remaster)"), song("missing", "Signal (Live)"))))
+            val concert = source.copy(title = "Signal (Live in Austin, TX) (2011 Remaster)")
+            val venue = song("concert", "Signal (Live in Austin, TX, 2011 Remaster)")
+            assertEquals(venue, match(concert, listOf(venue)))
+            assertNull(match(concert, listOf(combined, song("other", "Signal (Live in Austin, MN, 2011 Remaster)"))))
+
+            val duet = source.copy(title = "Signal (Live) (feat. Rio)")
+            val guest = song("duet", "Signal (Live, feat. Rio)")
+            assertEquals(guest, match(duet, listOf(guest)))
+            val creditFirst = song("first", "Signal (feat. Rio, Live)")
+            assertEquals(creditFirst, match(duet, listOf(creditFirst)))
+            val creditBetween = song("between", "Signal (Live, feat. Rio, 2011 Remaster)")
+            assertEquals(creditBetween, match(source.copy(artist = "Mira, Rio"), listOf(creditBetween)))
+            assertNull(match(duet, listOf(song("solo", "Signal (Live)"), song("other", "Signal (Live, feat. Tom)"))))
+        }
+
+    @Test
+    fun bareLabelsNeedExplicitEvidenceAndLiveVideosNeedMatchingVersions() =
+        runTest {
+            val source = CsvTrack("Signal", "Mira", null)
+            for (label in listOf("Remix", "Live", "Acoustic")) {
+                val marked = song("a", "Signal ($label)").copy(album = AlbumTiny(null, "Collection"), duration = 180)
+                val bare = marked.copy(id = "b", title = "Signal $label")
+                assertEquals(bare, match(source.copy(title = marked.title), listOf(bare)))
+                assertEquals(marked, match(source.copy(title = bare.title), listOf(marked)))
+                assertEquals(marked, match(source.copy(title = marked.title), listOf(bare, marked)))
+                assertNull(match(source, listOf(bare)))
+            }
+            assertNull(match(source.copy(title = "Signal (Rio Remix)"), listOf(song("generic", "Signal Remix"))))
+            val ordinary = song("studio", "Long Live")
+            assertEquals(ordinary, match(source.copy(title = ordinary.title), listOf(ordinary)))
+            assertNull(match(source.copy(title = ordinary.title), listOf(ordinary.copy(musicVideoType = MUSIC_VIDEO_TYPE_LIVE))))
+            val performance = ordinary.copy(title = "Long (Live)", musicVideoType = MUSIC_VIDEO_TYPE_LIVE)
+            assertNull(match(source.copy(title = ordinary.title), listOf(performance)))
+
+            val live = source.copy(title = "Signal (Live at Wembley)")
+            val concert = song("concert", live.title).copy(musicVideoType = MUSIC_VIDEO_TYPE_LIVE)
+            assertEquals(concert, match(live, listOf(concert)))
+            assertNull(match(source, listOf(concert)))
+            assertNull(match(live, listOf(concert.copy(title = "Signal (Live)"))))
+            assertNull(match(live, listOf(concert.copy(musicVideoType = MUSIC_VIDEO_TYPE_OMV))))
         }
 
     @Test

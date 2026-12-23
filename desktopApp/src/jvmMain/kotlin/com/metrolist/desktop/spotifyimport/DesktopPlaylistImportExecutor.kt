@@ -62,9 +62,11 @@ internal class DesktopPlaylistImportExecutor(
                     try {
                         // Signed-out batches have no YouTube Music account to create playlists in.
                         val batchDestination = if (AuthState.isSignedIn) Destination.NewSynced else Destination.NewLocal
-                        val completed = importPlaylist(statusId, playlist, batchDestination, playlist.name, playlist.image)
+                        val completed =
+                            importPlaylist(statusId, playlist, batchDestination, playlist.name, playlist.image) { count ->
+                                unresolvedSongs += count
+                            }
                         importedSongs += completed.importedTracks
-                        unresolvedSongs += completed.unresolvedTracks.size
                         importedPlaylists++
                     } catch (error: CancellationException) {
                         PlaylistImportStatusManager.finishCancellation(statusId, error)
@@ -174,6 +176,7 @@ internal class DesktopPlaylistImportExecutor(
         destination: Destination,
         destinationName: String,
         coverUrl: String? = null,
+        onUnresolved: (Int) -> Unit = {},
     ): ImportProgressState.Completed {
         val tracks =
             source.tracks.map {
@@ -192,6 +195,7 @@ internal class DesktopPlaylistImportExecutor(
                 )
             }
         val matches = resolution.matches
+        onUnresolved(tracks.size - matches.size)
         if (matches.isEmpty() && resolution.hasFailures) throw ImportException(ImportErrorKey.ResolutionFailed)
         check(matches.isNotEmpty()) { noMatchedSongs }
 

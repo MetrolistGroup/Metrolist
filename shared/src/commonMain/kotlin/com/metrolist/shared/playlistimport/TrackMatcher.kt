@@ -17,7 +17,7 @@ private val decoration = Regex("""(?i)[(\[]\s*official\s+(?:audio|lyric video|mu
 private val credit =
     Regex(
         """(?i)[(\[]\s*(?:feat\.?|ft\.?|featuring|with)\s+([^\])]+)[)\]]|""" +
-            """\s+(?:feat\.?|ft\.?|featuring)\s+(.+?)(?=$|\s+(?:[(\[]|[-–—]\s))""",
+            """\s+(?:feat\.?|ft\.?|featuring)\s+([^\])]+?)(?=$|[)\]]|\s+(?:[(\[]|[-–—]\s))""",
     )
 private val separator = Regex("""(?i)\s*[,;·/+&]\s*|\s+(?:and|feat\.?|ft\.?|featuring|with|x|vs\.?)\s+""")
 private const val NAMED_VERSION = """(?:radio|single|extended|club|mono|stereo|album|original) (?:edit|version|mix)"""
@@ -27,6 +27,8 @@ private val versionMarker =
             """edit|version|reverb|re recorded|extended|clean|explicit)\b""",
     )
 private val annotation = Regex("""[(\[][^()\[\]]+[)\]]|(?:\s+-|[:–—])\s*[^()\[\]]+""")
+private val versionSeparator = Regex("""[,;]|\s+[-–—/]\s+""")
+private val releaseSuffix = Regex(""" (?:super deluxe|deluxe|expanded|special|anniversary)(?: edition)?$""")
 private val versionSuffix =
     Regex(
         """\b(?:$NAMED_VERSION|(?:live|unplugged) (?:at|from|in|on) .+|mtv unplugged|""" +
@@ -53,6 +55,18 @@ private fun version(label: String): Version? {
     return Version(kind, label.removeRange(marker.range).trim().replace(spaces, " "))
 }
 
+private fun annotationVersions(text: String): List<Version> {
+    if (!versionSeparator.containsMatchIn(text)) return listOfNotNull(version(key(text)))
+    // A comma can separate labels or be part of a venue, as in "Live in Austin, TX, 2011 Remaster".
+    val parts = text.split(versionSeparator).map(::key)
+    val markers = parts.indices.filter { versionMarker.containsMatchIn(parts[it]) }
+    return markers.mapIndexedNotNull { index, marker ->
+        val start = if (index == 0) 0 else marker
+        val end = markers.getOrElse(index + 1) { parts.size }
+        version(parts.subList(start, end).joinToString(" "))
+    }
+}
+
 private class RecordingName(
     text: String,
     album: Boolean = false,
@@ -65,22 +79,24 @@ private class RecordingName(
         // are ordinary names, while "(Live!)" and a standalone "Live!" album are labels.
         val base =
             text.replace(annotation) { match ->
-                val label = version(key(match.value)) ?: return@replace match.value
-                versions.add(label)
+                val labels = annotationVersions(match.value)
+                if (labels.isEmpty()) return@replace match.value
+                versions.addAll(labels)
                 " "
             }
         val normalized = key(base)
+        val versionText = if (album) normalized.replace(releaseSuffix, "") else normalized
         val suffix =
-            if (album && (versionMarker.matches(normalized) || normalized.endsWith(" remix"))) {
-                normalized
+            if (album && (versionMarker.matches(versionText) || versionText.endsWith(" remix"))) {
+                versionText
             } else {
-                versionSuffix.find(normalized)?.value?.takeIf { album || it != normalized }
+                versionSuffix.find(versionText)?.value?.takeIf { album || it != normalized }
             }
         val label = suffix?.let(::version)
         if (label != null) versions.add(label)
         name =
             when {
-                suffix == null || label == null -> normalized.ifEmpty { key(text) }
+                suffix == null || label == null || versionText != normalized -> normalized.ifEmpty { key(text) }
                 suffix == normalized -> (label.kind + " " + label.detail).trimEnd()
                 else -> normalized.removeSuffix(suffix).trimEnd()
             }
@@ -93,20 +109,32 @@ private class Recording(
     album: String,
     val duration: Long?,
 ) {
-    private val uncredited = title.replace(decoration, " ").replace(credit, " ")
+    private val featured = mutableSetOf<String>()
+    private val uncredited =
+        title.replace(decoration, " ").replace(credit) { match ->
+            val bracketed = match.groupValues[1].isNotEmpty()
+            val names = match.groupValues[1].ifEmpty { match.groupValues[2] }
+            // A guest list can precede another label inside the same annotation.
+            val parts = names.split(',', ';')
+            val boundary =
+                (1 until parts.size).firstOrNull { index ->
+                    val label = key(parts[index])
+                    versionMarker.matches(label) || versionSuffix.matches(label)
+                } ?: parts.size
+            parts
+                .take(boundary)
+                .flatMap { it.split(separator) }
+                .map(::key)
+                .filterTo(featured, String::isNotBlank)
+            val remaining = parts.drop(boundary).joinToString(", ")
+            if (bracketed && remaining.isNotEmpty()) " ($remaining) " else " $remaining "
+        }
     val cleanTitle = uncredited.replace(punctuation, " ").trim()
     val titleName = RecordingName(uncredited)
     val name = titleName.name
     private val credits = artists.flatMap { it.split(separator) }.filter(String::isNotBlank)
     val primary = credits.firstOrNull().orEmpty()
     val artist = key(primary)
-    private val featured =
-        credit
-            .findAll(title)
-            .flatMap { match -> match.groupValues.drop(1).flatMap { it.split(separator) } }
-            .map(::key)
-            .filter(String::isNotBlank)
-            .toSet()
     private val splitNames = credits.map(::key).toSet()
     val guests = (splitNames + featured) - artist
 
@@ -122,11 +150,26 @@ private class Recording(
             label.detail.isEmpty() && labels.any { it.kind == label.kind && it.detail.isNotEmpty() }
         }
     val live = versions.any { it.kind == "live" }
+
+    // Only interpret a bare final word as a label when the other title marks it explicitly.
+    private fun hasBareLabelOf(other: Recording): Boolean =
+        other.titleName.versions.any { label ->
+            label.detail.isEmpty() && name == other.name + " " + label.kind && versions + label == other.versions
+        }
+
+    fun matchingVersions(other: Recording): Set<Version>? =
+        when {
+            name == other.name -> versions.takeIf { it == other.versions }
+            hasBareLabelOf(other) -> other.versions
+            other.hasBareLabelOf(this) -> versions
+            else -> null
+        }
 }
 
 private class Candidate(
     val song: SongItem,
     val recording: Recording,
+    val matchingVersions: Set<Version>?,
     val sameAlbum: Boolean,
     val durationGap: Long?,
 ) {
@@ -134,7 +177,9 @@ private class Candidate(
 }
 
 private fun Recording.candidate(song: SongItem): Candidate? {
-    if (song.isUnavailable || song.id.isBlank() || song.isLocal || song.isPodcast || song.isVideoSong) return null
+    if (song.isUnavailable || song.id.isBlank() || song.isLocal || song.isPodcast) return null
+    val liveVideo = isLiveType(song.musicVideoType)
+    if (song.isVideoSong && !liveVideo) return null
     val other =
         Recording(
             song.canonicalTitle ?: song.title,
@@ -142,13 +187,15 @@ private fun Recording.candidate(song: SongItem): Candidate? {
             song.album?.name.orEmpty(),
             song.duration,
         )
-    if (name != other.name) return null
-    val sameVersion = versions == other.versions
-    if (!sameVersion && (versions.isNotEmpty() || other.titleName.versions.isNotEmpty() || other.live)) return null
+    val matched = matchingVersions(other)
+    if (matched == null) {
+        // Only an album-only edit can still be relevant as a competing recording.
+        if (name != other.name || versions.isNotEmpty() || other.titleName.versions.isNotEmpty() || other.live) return null
+    }
     if (artist.isNotEmpty() && artist != other.artist) return null
     // A missing artist column tells us nothing about other performers on the recording.
     if ((artist.isNotEmpty() || guests.isNotEmpty()) && guests != other.guests) return null
-    if (isLiveType(song.musicVideoType) && !live) return null
+    if (liveVideo && (!live || !other.live)) return null
     val gap =
         if (duration != null && duration > 0 && other.duration != null && other.duration > 0) {
             abs(duration - other.duration)
@@ -156,7 +203,7 @@ private fun Recording.candidate(song: SongItem): Candidate? {
             null
         }
     if (gap != null && gap > DURATION_TOLERANCE_SECONDS) return null
-    return Candidate(song, other, sameVersion && albumName.isNotEmpty() && albumName == other.albumName, gap)
+    return Candidate(song, other, matched, matched != null && albumName.isNotEmpty() && albumName == other.albumName, gap)
 }
 
 private val evidence =
@@ -171,7 +218,7 @@ private fun Recording.preferredCopy(
     val best = ranked.first()
 
     // When the source has no version, an equally close album-only edit makes a studio guess unsafe.
-    if (best.recording.versions != versions) return null
+    val matched = best.matchingVersions ?: return null
     if (ranked.size == 1 || evidence.compare(best, ranked[1]) != 0) return best
     val tied = ranked.takeWhile { evidence.compare(best, it) == 0 }
 
@@ -183,7 +230,7 @@ private fun Recording.preferredCopy(
     for (candidate in tied) {
         val song = candidate.song
         if (song.isUploaded || candidate.albumName.isBlank()) return null
-        if (candidate.recording.versions != versions || candidate.recording.creditedNames != creditedNames) return null
+        if (candidate.matchingVersions != matched || candidate.recording.creditedNames != creditedNames) return null
         if ((song.artworkExplicitness == true) != (best.song.artworkExplicitness == true)) return null
         val length = song.duration?.takeIf { it > 0 } ?: return null
         shortest = minOf(shortest, length)
@@ -201,7 +248,7 @@ private fun Recording.preferredCopy(
     }
     if (tied.all { it.albumName == best.albumName } && (albumName.isEmpty() || best.sameAlbum)) return best
 
-    if (versions.isNotEmpty()) return null
+    if (matched.isNotEmpty()) return null
 
     // With a source duration, the closest copies can agree across releases. Without it, require
     // a majority on one album as well as the tight duration spread. A cache entry gets no vote.

@@ -2974,7 +2974,14 @@ class YouTubeRepository(
     suspend fun getSongMetadata(videoId: String): SongItem? = getSongsMetadata(listOf(videoId)).firstOrNull()
 
     internal suspend fun getOfflineSongForImport(videoId: String): SongItem? =
-        offlineSongMetadata(listOf(videoId)).singleOrNull()?.takeIf { it.id == videoId && !it.isUnavailable }
+        try {
+            offlineSongMetadata(listOf(videoId)).singleOrNull()?.takeIf { it.id == videoId && !it.isUnavailable }
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            YtLogger.w(TAG, "Offline import metadata failed type=${error::class.simpleName}")
+            null
+        }
 
     internal suspend fun getSongMetadataForImport(videoId: String): SongItem? =
         getSongsMetadata(listOf(videoId), throwOnFailure = true).firstOrNull()

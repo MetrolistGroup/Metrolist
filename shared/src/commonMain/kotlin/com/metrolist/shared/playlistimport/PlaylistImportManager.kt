@@ -158,7 +158,7 @@ class PlaylistImportManager(
         repository.checkPlaylistSession(resolution.session)
         val matches = resolution.matches
         val songs = matches.map { it.second }
-        val result = importVerbose(name, songs, destination, sourceYouTubePlaylistId, coverUrl, onProgress)
+        val result = importVerbose(name, songs, destination, sourceYouTubePlaylistId, coverUrl, resolution.session, onProgress)
         val playlist = result.getOrNull()?.playlist ?: (result.exceptionOrNull() as? IncompleteImportException)?.playlist
         if (provider != null && playlist != null) {
             val importedIds = database.dao().playlistSongMaps(playlist.id, 0).mapTo(mutableSetOf()) { it.songId }
@@ -244,6 +244,7 @@ class PlaylistImportManager(
         destination: Destination,
         sourceYouTubePlaylistId: String? = null,
         coverUrl: String? = null,
+        session: PlaybackTrackingSession = repository.playbackTrackingSession(),
         onProgress: (imported: Int, total: Int, currentSong: SongItem?) -> Unit = { _, _, _ -> },
     ): Result<ImportResult> {
         val importSongs = if (destination == Destination.Favorites) songs.distinctBy { it.id } else songs
@@ -315,7 +316,6 @@ class PlaylistImportManager(
                 }
             }
 
-            val session = repository.playbackTrackingSession()
             val firstThumbnail = importSongs.firstOrNull { !it.thumbnail.isNullOrBlank() }?.thumbnail
             var playlist =
                 when (destination) {
@@ -333,6 +333,7 @@ class PlaylistImportManager(
                     }
 
                     Destination.NewSynced -> {
+                        repository.checkPlaylistSession(session)
                         val remoteId = repository.createPlaylist(name).getOrThrow().removePrefix("VL")
                         createdRemotePlaylistId = remoteId
                         PlaylistEntity(

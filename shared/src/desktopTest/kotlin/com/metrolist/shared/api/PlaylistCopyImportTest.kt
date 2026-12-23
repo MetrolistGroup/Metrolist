@@ -118,6 +118,15 @@ class PlaylistCopyImportTest {
                 assertEquals(1, repeated.importedTracks)
                 assertEquals(2, database.dao().checkInPlaylist(saved.playlist.id, "cdefghijklm"))
                 outage.set(true)
+                val unavailableCache =
+                    YouTubeRepository(
+                        tube,
+                        databaseProvider = { database },
+                        offlineSongAvailabilityProvider = { OfflineSongAvailability { error("Offline index unavailable") } },
+                    )
+                val isolated = PlaylistImportManager(database, unavailableCache).resolveImportTracks(tracks, destination, null)
+                assertEquals(listOf(unreachable), isolated.failed)
+                assertEquals(listOf(direct, direct), isolated.matches.map { it.first })
                 val offline =
                     YouTubeRepository(
                         tube,
@@ -137,6 +146,15 @@ class PlaylistCopyImportTest {
                 }
                 tube.cookie = "SAPISID=other-account"
                 assertFailsWith<CancellationException> { manager.importResolvedTracks("Stale", partial, destination, null) }
+                assertFailsWith<CancellationException> {
+                    manager
+                        .importVerbose(
+                            "Stale",
+                            partial.matches.map { it.second },
+                            PlaylistImportManager.Destination.NewSynced,
+                            session = partial.session,
+                        ).getOrThrow()
+                }
                 assertNull(database.dao().findPlaylistByName("Stale"))
             } finally {
                 Settings.replaceSharedForTest(null)

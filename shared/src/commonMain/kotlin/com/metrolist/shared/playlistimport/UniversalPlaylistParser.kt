@@ -316,13 +316,16 @@ object UniversalPlaylistParser {
                 val (artist, title) =
                     if (directReference == null) labelArtist to labelTitle else "" to referenceTitle(cleaned)
                 if (title.isBlank() && videoId == null && directReference == null) return@mapNotNull null
+                // An unlabelled line may be a filename. Explicit song titles can legitimately end in ".mp3".
+                val bareFileName = directReference == null && artist.isBlank() && audioFileName.containsMatchIn(title)
                 PlaylistImportManager.CsvTrack(
                     title.ifBlank { cleaned },
                     artist,
                     videoId,
                     directReference?.first,
                     directReference?.second == true,
-                    customTitle = title.takeIf { videoId == null && directReference == null && it.isNotBlank() },
+                    customTitle = title.takeIf { videoId == null && directReference == null && !bareFileName && it.isNotBlank() },
+                    searchAllowed = !bareFileName,
                 )
             }.take(PlaylistImportManager.MAX_PLAYLIST_TRACKS + 1)
             .toList()
@@ -352,7 +355,7 @@ object UniversalPlaylistParser {
         val text = value.trim()
         if (text.startsWith('/') || '\\' in text || text.startsWith("./") || text.startsWith("../")) return true
         if (uriScheme(text) != null && ("://" in text || text.startsWith("file:", true) || text.startsWith("spotify:", true))) return true
-        return audioFileName.containsMatchIn(text) || ('/' in text && pathFileExtensionRegex.containsMatchIn(text.substringAfterLast('/')))
+        return '/' in text && pathFileExtensionRegex.containsMatchIn(text.substringAfterLast('/'))
     }
 
     internal fun looksLikeDirectReference(value: String): Boolean {
