@@ -119,30 +119,33 @@ private class Recording(
             val bracketed = match.groupValues[1].isNotEmpty()
             val names = match.groupValues[1].ifEmpty { match.groupValues[2] }
             // A guest list can precede another label inside the same annotation.
-            val parts = names.split(',', ';')
+            val separators = versionSeparator.findAll(names)
             val boundary =
-                (1 until parts.size).firstOrNull { index ->
-                    val label = key(parts[index])
+                separators.firstOrNull { delimiter ->
+                    val start = delimiter.range.last + 1
+                    val end = versionSeparator.find(names, start)?.range?.first ?: names.length
+                    val label = key(names.substring(start, end))
                     versionMarker.matches(label) || versionSuffix.matches(label)
-                } ?: parts.size
-            parts
-                .take(boundary)
-                .flatMap { it.split(separator) }
+                }
+            names
+                .substring(0, boundary?.range?.first ?: names.length)
+                .split(separator)
                 .map(::key)
                 .filterTo(featured, String::isNotBlank)
-            val remaining = parts.drop(boundary).joinToString(", ")
+            val remaining = boundary?.let { names.substring(it.range.last + 1) }.orEmpty()
             if (bracketed && remaining.isNotEmpty()) " ($remaining) " else " $remaining "
         }
     val cleanTitle = uncredited.replace(punctuation, " ").trim()
     val titleName = RecordingName(uncredited)
     val name = titleName.name
-    private val credits = artists.flatMap { it.replace(spaces, " ").split(separator) }.filter(String::isNotBlank)
+    private val normalizedArtists = artists.map { it.replace(spaces, " ") }
+    private val credits = normalizedArtists.flatMap { it.split(separator) }.filter(String::isNotBlank)
     val primary = credits.firstOrNull().orEmpty()
     val artist = key(primary)
     private val splitNames = credits.map(::key).toSet()
     private val performers = splitNames + featured
     val guests = performers - artist
-    private val rolesKnown = featured.isNotEmpty() || artists.any(featuredRole::containsMatchIn)
+    private val rolesKnown = featured.isNotEmpty() || normalizedArtists.any(featuredRole::containsMatchIn)
 
     fun matchesPerformers(other: Recording): Boolean {
         // An artist list without explicit guest roles need not be ordered the same on both services.
@@ -171,12 +174,33 @@ private class Recording(
             label.detail.isEmpty() && name == other.name + " " + label.kind && versions + label == other.versions
         }
 
-    fun matchingVersions(other: Recording): Set<Version>? =
+    fun matchingVersions(
+        other: Recording,
+        allowMissingRemaster: Boolean,
+    ): Set<Version>? =
         when {
-            name == other.name -> versions.takeIf { it == other.versions }
-            hasBareLabelOf(other) -> other.versions
-            other.hasBareLabelOf(this) -> versions
-            else -> null
+            // A standalone link may omit a remaster on one service. Never erase two competing editions.
+            allowMissingRemaster && name == other.name &&
+                versions.any { it.kind == "remaster" } != other.versions.any { it.kind == "remaster" } &&
+                versions.filterNot { it.kind == "remaster" }.toSet() == other.versions.filterNot { it.kind == "remaster" }.toSet() -> {
+                versions + other.versions
+            }
+
+            name == other.name -> {
+                versions.takeIf { it == other.versions }
+            }
+
+            hasBareLabelOf(other) -> {
+                other.versions
+            }
+
+            other.hasBareLabelOf(this) -> {
+                versions
+            }
+
+            else -> {
+                null
+            }
         }
 }
 
@@ -190,7 +214,10 @@ private class Candidate(
     val albumName = recording.albumName
 }
 
-private fun Recording.candidate(song: SongItem): Candidate? {
+private fun Recording.candidate(
+    song: SongItem,
+    allowMissingRemaster: Boolean = false,
+): Candidate? {
     if (song.isUnavailable || song.id.isBlank() || song.isLocal || song.isPodcast) return null
     val liveVideo = isLiveType(song.musicVideoType)
     if (song.isVideoSong && !liveVideo) return null
@@ -201,7 +228,7 @@ private fun Recording.candidate(song: SongItem): Candidate? {
             song.album?.name.orEmpty(),
             song.duration,
         )
-    val matched = matchingVersions(other)
+    val matched = matchingVersions(other, allowMissingRemaster)
     if (matched == null) {
         // Only an album-only edit can still be relevant as a competing recording.
         if (name != other.name || versions.isNotEmpty() || other.titleName.versions.isNotEmpty() || other.live) return null
@@ -226,6 +253,7 @@ private val evidence =
 private fun Recording.preferredCopy(
     ranked: List<Candidate>,
     cachedOnly: String?,
+    previousId: String? = null,
 ): Candidate? {
     val best = ranked.first()
 
@@ -267,7 +295,11 @@ private fun Recording.preferredCopy(
     val fresh = tied.filterNot { it.song.id == cachedOnly }
     val counts = fresh.groupingBy { it.albumName }.eachCount()
     val majority = fresh.firstOrNull { counts.getValue(it.albumName) > fresh.size / 2 }
-    if (best.durationGap != null && best.durationGap <= DUPLICATE_DURATION_SPREAD_SECONDS) return majority ?: best
+    if (best.durationGap != null &&
+        best.durationGap <= DUPLICATE_DURATION_SPREAD_SECONDS
+    ) {
+        return fresh.firstOrNull { it.song.id == previousId } ?: majority ?: best
+    }
     return majority?.takeIf { albumName.isEmpty() && duration == null && fresh.size >= 3 }
 }
 
@@ -275,10 +307,11 @@ private fun Recording.preferredCopy(
 internal fun bestTrackMatch(
     source: CsvTrack,
     songs: List<SongItem>,
+    allowMissingRemaster: Boolean = false,
 ): SongItem? {
     val recording = Recording(source.title, listOf(source.artist), source.album, source.durationSeconds)
     if (recording.name.isBlank() || (source.artist.isNotBlank() && recording.artist.isBlank())) return null
-    val ranked = songs.mapNotNull { recording.candidate(it) }.distinctBy { it.song.id }.sortedWith(evidence)
+    val ranked = songs.mapNotNull { recording.candidate(it, allowMissingRemaster) }.distinctBy { it.song.id }.sortedWith(evidence)
     if (ranked.isEmpty() || (source.artist.isBlank() && ranked.size != 1)) return null
     return recording.preferredCopy(ranked, cachedOnly = null)?.song
 }
@@ -323,8 +356,11 @@ internal suspend fun matchPlaylistTrack(
         if (candidates.isEmpty()) continue
         // Without a source artist, require one distinct recording across all searches.
         if (titleOnly && (query != queries.last() || candidates.size != 1)) continue
-        val ranked = candidates.values.sortedWith(evidence.thenBy { it.song.id == cachedOnly }.thenBy { it.song.id })
-        val selected = recording.preferredCopy(ranked, cachedOnly)?.song ?: continue
+        val ranked =
+            candidates.values.sortedWith(
+                evidence.thenBy { it.song.id == cachedOnly }.thenByDescending { it.song.id == cached?.id }.thenBy { it.song.id },
+            )
+        val selected = recording.preferredCopy(ranked, cachedOnly, cached?.id)?.song ?: continue
         if (selected.id != cachedOnly) return selected
     }
     return null

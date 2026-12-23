@@ -106,7 +106,7 @@ class RemoteApiServerTest {
             assertEquals(direct, direct.toPlaylistTrack().toUnmatchedTrack())
             val noSearch = direct.toPlaylistTrack().copy(searchAllowed = false)
             assertFalse(noSearch.toUnmatchedTrack().toPlaylistTrack().searchAllowed)
-            for (placeholder in listOf("0", "null")) {
+            for (placeholder in listOf("-1", "0", "null")) {
                 val track =
                     Json
                         .parseToJsonElement(
@@ -116,7 +116,7 @@ class RemoteApiServerTest {
                 assertEquals("abcdefghijk", track.videoId)
                 assertNull(track.durationSeconds)
             }
-            for (invalid in listOf("-1", "3.5", "\"unknown\"", "2147483648")) {
+            for (invalid in listOf("-2", "3.5", "\"unknown\"", "2147483648")) {
                 assertFailsWith<ApiException> {
                     Json.parseToJsonElement("""{"title":"Signal","duration_seconds":$invalid}""").jsonObject.toPlaylistTrack()
                 }
@@ -141,6 +141,10 @@ class RemoteApiServerTest {
                 assertEquals(track.customTitle, retry.customTitle)
                 assertTrue(retry.canSearchByMetadata)
             }
+            val explicit = Json.parseToJsonElement("""{"title":"Love/Hate.mp3","artist":"Mira"}""").jsonObject.toPlaylistTrack()
+            assertTrue(explicit.canSearchByMetadata)
+            assertEquals(explicit, explicit.toUnmatchedTrack().toPlaylistTrack())
+            assertFalse(UniversalPlaylistParser.parseImportable("Love/Hate.mp3").single().canSearchByMetadata)
             val inferred = UniversalPlaylistParser.parseImportable("Signal.mp3").single()
             assertFalse(inferred.canSearchByMetadata)
             assertFalse(inferred.toUnmatchedTrack().toPlaylistTrack().canSearchByMetadata)
