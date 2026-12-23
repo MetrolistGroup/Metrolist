@@ -3325,6 +3325,10 @@
     <string name="cast_playback_failed">The casting device could not complete that playback action.</string>
     <string name="cast_stream_port_unavailable">Could not open a local streaming port for casting. Check that this network is available.</string>
     <string name="cast_stream_unreachable">The speaker has not requested the audio stream. Check that your firewall allows incoming streaming connections from the speaker and that both devices are on the same network.</string>
+    <!-- Translators: Error when a Sonos speaker refuses control. The path names menus in the Sonos app. -->
+    <string name="cast_sonos_upnp_disabled">Sonos is blocking Metrolist. In the Sonos app, open Account &gt; Privacy &amp; Security &gt; Connection Security and turn on UPnP.</string>
+    <!-- Translators: Shown when another app or a TV starts playing on the speaker Metrolist was casting to. -->
+    <string name="cast_receiver_taken_over">Casting ended because something else started playing on this speaker.</string>
     <!-- Translators: Label for FCast in the Cast device dialog. -->
     <string name="fcast" translatable="false">FCast</string>
     <!-- Translators: Label for google cast in the Cast device dialog. -->
