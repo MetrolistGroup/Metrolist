@@ -1028,6 +1028,7 @@ class MusicPlayer(
 
         fun resumeInterruptedSource() {
             if (!sourcePausedForHandoff) return
+            sourcePausedForHandoff = false
             val source = interruptedSource ?: return
             synchronized(playerLock) {
                 if (audioPlayer === source && source.wantsPlayback) source.resume()
@@ -1035,6 +1036,7 @@ class MusicPlayer(
         }
 
         suspend fun reportPreparationFailure(error: Throwable?) {
+            resumeInterruptedSource()
             val renewal =
                 synchronized(playerLock) {
                     // Stop new renewals while an in-flight renewal hands off its fallback.
@@ -1082,6 +1084,7 @@ class MusicPlayer(
                 return false
             }
             currentCoroutineContext().ensureActive()
+            var alignedSeekGeneration: Long? = null
             var targetPositionMs =
                 if (handoffPosition == null) {
                     positionMs
@@ -1097,9 +1100,12 @@ class MusicPlayer(
                             } else {
                                 audioPlayer.let { source ->
                                     interruptedSource = source
-                                    if (!warmReplacement && source.wantsPlayback) {
-                                        source.pauseForHandoff()
-                                        sourcePausedForHandoff = true
+                                    if (!warmReplacement) {
+                                        alignedSeekGeneration = seekGeneration
+                                        if (source.wantsPlayback) {
+                                            source.pauseForHandoff()
+                                            sourcePausedForHandoff = true
+                                        }
                                     }
                                     handoffPosition(source.getCurrentPosition())
                                 }
@@ -1111,7 +1117,6 @@ class MusicPlayer(
                     position
                 }.coerceAtLeast(0L)
             val warmingReplacement = warmReplacement && interruptedSource != null
-            var alignedSeekGeneration: Long? = null
 
             suspend fun preparePausedHandoff(source: AudioPlayer): Boolean {
                 if (!shouldCommit()) return false
