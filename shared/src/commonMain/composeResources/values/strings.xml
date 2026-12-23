@@ -5590,6 +5590,8 @@
     </plurals>
     <string name="queue_youtube_history_paused_desc">Resume listen history to queue plays while offline</string>
     <string name="search_online_failed">Could not search online. Check your connection and try again.</string>
+    <!-- Translators: Shown when a Spotify or Apple Music link pasted into search cannot be read. -->
+    <string name="music_link_failed">Could not open this Spotify or Apple Music link. Check the link and your connection, then try again.</string>
     <string name="youtube_request_failed">Could not load content from YouTube Music. Try again.</string>
     <string name="youtube_request_failed_http">YouTube Music could not complete the request (HTTP %1$d). Try again later.</string>
     <string name="search_load_more_failed">Could not load more results.</string>

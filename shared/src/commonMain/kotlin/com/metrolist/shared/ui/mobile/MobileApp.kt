@@ -185,6 +185,9 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.isAvailableOffline
 import com.metrolist.shared.model.toSongItem
+import com.metrolist.shared.musiclink.MusicLinkTarget
+import com.metrolist.shared.musiclink.PendingPlaylistImport
+import com.metrolist.shared.musiclink.parseExternalMusicLink
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.playback.PlaybackSnackbarEvents
 import com.metrolist.shared.playlist.PlaylistPartiallyUpdatedException
@@ -742,6 +745,9 @@ fun MobileApp(
                         setPlayerVisible(true)
                     }
                 }
+            } else if (parseExternalMusicLink(callback) != null) {
+                selectTab(MobileRoute.Search)
+                searchViewModel.searchQuery(callback)
             } else {
                 when (val parsed = parseYouTubeUrl(callback)) {
                     is YouTubeUrlParser.ParsedUrl.Video -> {
@@ -1288,6 +1294,27 @@ fun MobileApp(
                             MobileRoute.Search -> {
                                 val searchFocusRequester = remember { FocusRequester() }
                                 LaunchedEffect(searchViewModel) { searchViewModel.refreshSearchHistory() }
+                                DisposableEffect(searchViewModel) { onDispose { searchViewModel.cancelMusicLink() } }
+                                LaunchedEffect(searchState.musicLinkTarget) {
+                                    val target = searchState.musicLinkTarget ?: return@LaunchedEffect
+                                    dismissKeyboard()
+                                    searchViewModel.resetSearch()
+                                    when (target) {
+                                        is MusicLinkTarget.Item -> {
+                                            (target.item as? SongItem)?.let(searchViewModel::addPlayedSearchSong)
+                                            openItem(target.item)
+                                        }
+
+                                        is MusicLinkTarget.Playlist -> {
+                                            PendingPlaylistImport.open(target.url)
+                                            open(MobileRoute.Settings(initialPage = SettingsPageId.BACKUP_RESTORE))
+                                        }
+
+                                        is MusicLinkTarget.Search -> {
+                                            searchViewModel.searchQuery(target.query)
+                                        }
+                                    }
+                                }
                                 SearchScreen(
                                     focusRequester = searchFocusRequester,
                                     itemContainer = { item, content ->
