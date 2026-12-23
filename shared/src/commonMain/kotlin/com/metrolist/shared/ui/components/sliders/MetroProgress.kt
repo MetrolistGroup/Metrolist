@@ -37,7 +37,6 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
@@ -64,7 +63,6 @@ internal fun MetroProgress(
     color: Color,
     isDragging: Boolean,
     animate: Boolean,
-    thickness: Dp = 4.dp,
     songId: String? = null,
     transitionState: MetroProgressTransitionState = remember { MetroProgressTransitionState() },
     modifier: Modifier = Modifier,
@@ -78,8 +76,9 @@ internal fun MetroProgress(
     val density = LocalDensity.current
     val containerHeight = 48.dp
     val trainHeight = 22.dp
+    val trackThicknessDp = 4.dp
     val containerHeightPx = with(density) { containerHeight.toPx() }
-    val trackThicknessPx = with(density) { thickness.toPx() }
+    val trackThicknessPx = with(density) { trackThicknessDp.toPx() }
     val railTopPx = (containerHeightPx / 2f) - (trackThicknessPx / 2f)
     val trainHeightPx = with(density) { trainHeight.toPx() }
     val trainAspectRatio = trainBitmap.width.toFloat() / trainBitmap.height.coerceAtLeast(1).toFloat()
@@ -89,8 +88,8 @@ internal fun MetroProgress(
     val railPath = remember { Path() }
     val layerPaint = remember { Paint() }
     val edgeFadeMaxPx = with(density) { 16.dp.toPx() }
-    val edgeMaskState = remember { arrayOfNulls<Brush>(1) }
-    val edgeMaskWidth = remember { floatArrayOf(-1f) }
+    val edgeMaskState = remember(edgeFadeMaxPx) { arrayOfNulls<Brush>(1) }
+    val edgeMaskWidth = remember(edgeFadeMaxPx) { floatArrayOf(-1f) }
 
     LaunchedEffect(isDragging) {
         if (isDragging && transitionState.isTransitioning) {
