@@ -220,7 +220,6 @@
     <string name="openrouter_auth_instruction">Устаўце код аўтарызацыі, паказаны OpenRouter у вашым браўзеры.</string>
     <string name="openrouter_auth_code">Код аўтарызацыі</string>
     <string name="ai_translation_enable">Перакладаць тэксты песень</string>
-    <string name="ai_translation_enable_description">Паказваць тэкст песні на вашай мове пад арыгінальнымі словамі</string>
     <string name="artist">Выканаўца</string>
     <string name="artist_latest_release">Апошні рэліз</string>
     <string name="error_occurred">Адбылася памылка</string>

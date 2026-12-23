@@ -800,10 +800,6 @@
     <string name="ai_api_key_label">Kunci API</string>
     <string name="ai_system_prompt_label">Prompt sistem</string>
     <string name="ai_translation_enable">Terjemahkan lirik</string>
-    <string name="ai_translation_enable_description">Tampilkan lirik dalam bahasa Anda di bawah kata-kata aslinya</string>
-    <string name="ai_translation_for_track">Terjemahan AI untuk lagu ini</string>
-    <string name="ai_translation_new_title">Terjemahan Lirik AI Baru</string>
-    <string name="ai_translation_new_desc">Buat terjemahan baru</string>
     <string name="ai_translation_mode_literal">Terjemahan</string>
     <string name="ai_translation_mode_transcribed">Transkripsi</string>
     <string name="device_language">Bahasa perangkat</string>
@@ -1414,7 +1410,6 @@
     <string name="playback_error">Pemutaran error</string>
     <string name="spotify_login_title">Masuk ke Spotify</string>
     <string name="spotify_login_unavailable">Login Spotify tidak tersedia</string>
-    <string name="spotify_webview_not_writable">Login Spotify tidak dapat dimulai karena profil WebView tidak dapat ditulis.</string>
     <string name="spotify_session_read_failed">Tidak dapat membaca sesi Spotify.</string>
     <string name="spotify_session_sign_in">Masuk ke Spotify untuk melanjutkan</string>
     <string name="spotify_login_sign_in">Masuk ke Spotify</string>
@@ -1677,16 +1672,13 @@
     <string name="shortcut_reload_app">Muat ulang aplikasi</string>
     <!-- Desktop player & lyrics menu -->
     <string name="add_romanization_below_lyrics">Tambahkan romanisasi di bawah lirik</string>
-    <string name="ai_translation">Terjemahan AI</string>
     <string name="allow_song_to_be_liked_again">Izinkan lagu ini disukai lagi</string>
-    <string name="automatic_mode">Mode otomatis</string>
     <string name="display_gaps_between_sections">Tampilkan jarak antar bagian lirik</string>
     <string name="downloading_percent">Mengunduh... %1$d%2$s</string>
     <string name="follow_agent_positioning_hints">Ikuti petunjuk penempatan agen</string>
     <string name="hide_lyrics">Sembunyikan lirik</string>
     <string name="hide_queue">Sembunyikan antrean</string>
     <string name="lyrics_menu">Menu lirik</string>
-    <string name="manual_translate_this_track">Manual: terjemahkan lagu ini</string>
     <string name="make_available_offline">Sediakan untuk pemutaran offline</string>
     <string name="media_details">Detail media</string>
     <string name="no_provider_results_found">Tidak ditemukan hasil penyedia</string>
@@ -1859,7 +1851,6 @@
     <string name="failed_to_load_logs">Gagal memuat log: %1$s</string>
     <string name="logs_exported_to">Logs diekspor ke: %1$s</string>
     <string name="failed_to_export_logs">Gagal mengekspor log</string>
-    <string name="expand_sidebar">Perluas sidebar</string>
     <string name="imported_playlist">Playlist diimpor</string>
     <string name="song_type">Lagu</string>
     <!-- Playlist Imports -->
@@ -2448,28 +2439,7 @@
     <string name="ai_translation_failed_invalid">Terjemahan AI gagal: respon tidak valid</string>
     <string name="ai_translation_failed_incomplete">Terjemahan AI gagal: respon tidak lengkap</string>
     <string name="ai_setup_title">Atur terjemahan lirik AI</string>
-    <string name="ai_setup_description">Buat akun OpenRouter, masuk dan pilih model gratis.</string>
-    <string name="ai_setup_step">Langkah %1$d dari %2$d</string>
-    <string name="ai_setup_account">Buat akun OpenRouter</string>
-    <string name="ai_setup_account_description">OpenRouter menghubungkan Metrolist dengan model AI untuk menerjemahkan lirik.</string>
-    <string name="ai_setup_limits">Model gratis mengizinkan permintaan hingga %1$d per menit dan %2$d per hari, atau %4$d per hari setelah membeli setidaknya %3$d kredit.</string>
-    <string name="ai_setup_create_account">Buat akun</string>
-    <string name="ai_setup_view_limits">Cek limit saat ini</string>
     <string name="ai_setup_browser_failed">Tidak dapat membuka browser. Coba lagi.</string>
-    <string name="ai_setup_sign_in">Masuk ke OpenRouter</string>
-    <string name="ai_setup_configure">Pilih model dan bahasa Anda</string>
-    <string name="ai_setup_model_description">Model ini menerjemahkan lirik Anda secara gratis sesuai dengan batasan OpenRouter. Satu lagu dapat menggunakan lebih dari 1 permintaan. Anda dapat memilih model berbayar dan sumber lain di pengaturan lanjutan.</string>
-    <string name="ai_setup_verifying">Testing terjemahan…</string>
-    <string name="ai_setup_privacy_hint">Kebijakan data OpenRouter Anda mengecualikan endpoint untuk model ini. Tinjau opsi model gratis dan penyedia layanan dalam pengaturan privasi OpenRouter, lalu coba lagi.</string>
-    <string name="ai_setup_key_hint">Masuk ke OpenRouter lagi untuk mengganti kunci yang tidak valid atau kadaluarsa, lalu coba lagi.</string>
-    <string name="ai_setup_credit_hint">Periksa saldo akun Anda dan batas kredit pada kunci OpenRouter Anda. Kunci OAuth dapat memiliki batasnya sendiri. Coba lagi setelah menyelesaikan masalah batas tersebut.</string>
-    <string name="ai_setup_rate_hint">Tunggu dan ulangi, atau pilih model gratis lainnya. OpenRouter membatasi permintaan gratis per menit dan per hari. Mengganti model mungkin tidak dapat bypass limit akun.</string>
-    <string name="ai_setup_daily_hint">Coba besok atau tambah kredit di OpenRouter untuk menaikkan batas harian gratis Anda. Mengganti model tidak akan bypass batas ini.</string>
-    <string name="ai_setup_minute_hint">Tunggu hingga batas per menit OpenRouter diatur ulang, lalu coba lagi. Mengganti model tidak akan melewati batas ini.</string>
-    <string name="ai_setup_busy_hint">Model gratis yang tersedia untuk sementara sedang sibuk. Coba lagi nanti.</string>
-    <string name="ai_setup_model_hint">Pilih model gratis yang lain, atau coba lagi saat model ini tersedia.</string>
-    <string name="ai_setup_network_hint">Cek koneksi internet Anda, lalu coba lagi.</string>
-    <string name="ai_setup_response_hint">Modelnya tidak mengembalikan terjemahan yang dapat digunakan. Coba lagi atau pilih model gratis lainnya.</string>
     <string name="ai_setup_privacy_settings">Buka pengaturan privasi</string>
     <string name="ai_setup_sign_in_again">Masuk lagi</string>
     <string name="ai_setup_key_limits">Tinjau batas kunci</string>

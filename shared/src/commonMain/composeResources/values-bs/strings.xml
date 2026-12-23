@@ -233,7 +233,6 @@
     <string name="openrouter_auth_instruction">Zalijepite autorizacijski kod koji OpenRouter prikazuje u pregledniku.</string>
     <string name="openrouter_auth_code">Autorizacijski kod</string>
     <string name="ai_translation_enable">Prevedi tekstove pjesama</string>
-    <string name="ai_translation_enable_description">Prikaži tekst pjesme na svom jeziku ispod izvornih riječi</string>
     <string name="artist">Umjetnik</string>
     <string name="artist_latest_release">Najnovije izdanje</string>
     <string name="error_occurred">Došlo je do greške</string>

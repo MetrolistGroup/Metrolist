@@ -652,6 +652,8 @@
     <string name="android_auto_play_single_song">Solo la canción seleccionada</string>
     <string name="android_auto_play_radio">Mix de radio basada en la canción seleccionada</string>
     <string name="android_auto_templates">Pantallas adaptadas a conducir</string>
+    <string name="android_auto_templates_desc">Muestra las secciones de inicio y una pantalla de reproducción completa en Android Auto. Desactívalo para usar el navegador multimedia estándar. Vuelve a conectar tu teléfono para aplicar los cambios.</string>
+    <string name="android_auto_voice_search_name_conflict">Conflictos de nombres en la búsqueda por voz</string>
     <string name="android_auto_voice_search_prefer_song">Preferir canción</string>
     <string name="android_auto_voice_search_prefer_artist">Preferir artista</string>
     <string name="my_top_100">Mi top 100</string>
@@ -1008,10 +1010,6 @@
     <string name="ai_api_key_optional">Opcional. Los modelos gratuitos funcionan sin clave.</string>
     <string name="ai_system_prompt_label">Instrucciones del sistema</string>
     <string name="ai_translation_enable">Traducir letras</string>
-    <string name="ai_translation_enable_description">Muestra las letras en tu idioma debajo de las palabras originales</string>
-    <string name="ai_translation_for_track">Traducción con IA de esta canción</string>
-    <string name="ai_translation_new_title">Nueva traducción de letra con IA</string>
-    <string name="ai_translation_new_desc">Crear una nueva traducción</string>
     <string name="ai_translation_mode_literal">Traducción</string>
     <string name="ai_translation_mode_transcribed">Transcripción</string>
     <string name="device_language">Idioma del dispositivo</string>
@@ -1699,8 +1697,6 @@
     <string name="account_user_icon">Usuario</string>
     <string name="account_logout_confirm">¿Cerrar sesión?</string>
     <string name="account_sign_in">Iniciar sesión</string>
-    <string name="account_keyring_required">Metrolist necesita acceso a tu llavero del sistema para restaurar tu cuenta. Desbloquea el llavero. Metrolist lo intentará automáticamente.</string>
-    <string name="account_linux_keyring_required">Metrolist necesita un llavero del sistema para restaurar tu cuenta. Instala libsecret-tools o el paquete de tu distribución que proporciona secret-tool, y asegúrate de que tu llavero está funcionando y desbloqueado. Metrolist lo intentará automáticamente.</string>
     <string name="account_logout_webview_failed">Sesión cerrada, pero no se pudo eliminar el perfil de inicio de sesión del WebView.</string>
     <string name="account_webview_remove_failed">No se pudo eliminar el perfil de inicio de sesión de WebView.</string>
     <string name="account_retry_cleanup">Reintentar limpieza</string>
@@ -1713,7 +1709,6 @@
     <string name="playback_error">Error de reproducción</string>
     <string name="spotify_login_title">Iniciar sesión en Spotify</string>
     <string name="spotify_login_unavailable">El inicio de sesión de Spotify no está disponible</string>
-    <string name="spotify_webview_not_writable">No se puede iniciar sesión en Spotify porque el perfil de WebView no permite escritura.</string>
     <string name="spotify_session_read_failed">No se pudo leer la sesión de Spotify.</string>
     <string name="spotify_session_sign_in">Inicia sesión en Spotify para continuar</string>
     <string name="spotify_login_sign_in">Inicio de sesión de Spotify</string>
@@ -1985,16 +1980,13 @@
     <string name="shortcut_reload_app">Recargar aplicación</string>
     <!-- Desktop player & lyrics menu -->
     <string name="add_romanization_below_lyrics">Añadir romanización debajo de la letra</string>
-    <string name="ai_translation">Traducción de IA</string>
     <string name="allow_song_to_be_liked_again">Permitir volver a dar me gusta a esta canción</string>
-    <string name="automatic_mode">Modo automático</string>
     <string name="display_gaps_between_sections">Mostrar espacios entre secciones de letras</string>
     <string name="downloading_percent">Descargando… %1$d%2$s</string>
     <string name="follow_agent_positioning_hints">Siga las indicaciones de posicionamiento del agente</string>
     <string name="hide_lyrics">Ocultar letras</string>
     <string name="hide_queue">Ocultar cola</string>
     <string name="lyrics_menu">Menú de letras</string>
-    <string name="manual_translate_this_track">Manual: traducir esta canción</string>
     <string name="make_available_offline">Permitir la reproducción sin conexión</string>
     <string name="media_details">Detalles multimedia</string>
     <string name="no_provider_results_found">No se encontraron resultados de proveedores</string>
@@ -2178,7 +2170,6 @@
     <string name="failed_to_load_logs">No se pudieron cargar los registros: %1$s</string>
     <string name="logs_exported_to">Registros exportados a: %1$s</string>
     <string name="failed_to_export_logs">No se pudieron exportar los registros</string>
-    <string name="expand_sidebar">Expandir barra lateral</string>
     <string name="imported_playlist">Lista de reproducción importada</string>
     <string name="song_type">Canción</string>
     <!-- Playlist Imports -->
@@ -2811,29 +2802,7 @@
     <string name="ai_translation_failed_invalid">Error al traducir con IA: respuesta no válida</string>
     <string name="ai_translation_failed_incomplete">Error al traducir con IA: respuesta incompleta</string>
     <string name="ai_setup_title">Configurar la traducción de letras con IA</string>
-    <string name="ai_setup_description">Crea una cuenta de OpenRouter, inicia sesión y elige un modelo gratuito.</string>
-    <string name="ai_setup_step">Paso %1$d de %2$d</string>
-    <string name="ai_setup_account">Crear una cuenta de OpenRouter</string>
-    <string name="ai_setup_account_description">OpenRouter conecta Metrolist con modelos de IA que traducen letras de canciones.</string>
-    <string name="ai_setup_limits">Los modelos gratuitos permiten hasta %1$d solicitudes por minuto y %2$d al día, o %4$d al día tras comprar al menos %3$d créditos.</string>
-    <string name="ai_setup_create_account">Crear cuenta</string>
-    <string name="ai_setup_view_limits">Consultar los límites actuales</string>
     <string name="ai_setup_browser_failed">No se ha podido abrir el navegador. Inténtalo de nuevo.</string>
-    <string name="ai_setup_sign_in">Iniciar sesión en OpenRouter</string>
-    <string name="ai_setup_configure">Elegir modelo e idioma</string>
-    <string name="ai_setup_model_description">Este modelo traduce las letras de forma gratuita dentro de los límites de OpenRouter. Una canción puede requerir varias solicitudes. Puedes elegir modelos de pago y otros proveedores en los ajustes avanzados.</string>
-    <string name="ai_setup_verify_description">Al seleccionar «Hecho», se envía una muestra breve al modelo gratuito elegido. La traducción solo se activa si la prueba termina correctamente.</string>
-    <string name="ai_setup_verifying">Probando la traducción…</string>
-    <string name="ai_setup_privacy_hint">Tu política de datos de OpenRouter excluye los puntos de acceso de este modelo. Revisa las opciones de modelos gratuitos y proveedores en los ajustes de privacidad de OpenRouter y vuelve a intentarlo.</string>
-    <string name="ai_setup_key_hint">Vuelve a iniciar sesión en OpenRouter para sustituir la clave no válida o caducada y vuelve a intentarlo.</string>
-    <string name="ai_setup_credit_hint">Comprueba el saldo de tu cuenta y el límite de crédito de tu clave de OpenRouter. Una clave OAuth puede tener su propio límite. Vuelve a intentarlo cuando hayas resuelto el problema.</string>
-    <string name="ai_setup_rate_hint">Espera y vuelve a intentarlo o elige otro modelo gratuito. OpenRouter limita las solicitudes gratuitas por minuto y por día. Cambiar de modelo puede no evitar el límite de la cuenta.</string>
-    <string name="ai_setup_daily_hint">Inténtalo mañana o añade créditos en OpenRouter para aumentar tu límite diario gratuito. Cambiar de modelo no evita este límite.</string>
-    <string name="ai_setup_minute_hint">Espera a que se restablezca el límite por minuto de OpenRouter y vuelve a intentarlo. Cambiar de modelo no evita este límite.</string>
-    <string name="ai_setup_busy_hint">Los modelos gratuitos disponibles están ocupados temporalmente. Inténtalo más tarde.</string>
-    <string name="ai_setup_model_hint">Elige otro modelo gratuito o vuelve a intentarlo cuando este esté disponible.</string>
-    <string name="ai_setup_network_hint">Comprueba tu conexión a Internet y vuelve a intentarlo.</string>
-    <string name="ai_setup_response_hint">El modelo no ha devuelto una traducción utilizable. Vuelve a intentarlo o elige otro modelo gratuito.</string>
     <string name="ai_setup_privacy_settings">Abrir ajustes de privacidad</string>
     <string name="ai_setup_sign_in_again">Volver a iniciar sesión</string>
     <string name="ai_setup_key_limits">Revisar los límites de la clave</string>

@@ -1,6 +1,6 @@
-- 유튜브 뮤직의 모든 곡 재생
-- 유튜브 뮤직 로그인
-- Material 3
+- 매우 빠르고 끊김 없는 YouTube Music 재생
+- YouTube Music 로그인 지원, 로그인하지 않아도 사용 가능
+- Material 3 Expressive 디자인
 - Discord 리치 프레즌스, Last.fm·ListenBrainz 스크로블
 - 광고 없음
 - 같이 듣기: 온라인에서 다른 사람과 실시간으로 함께 감상
@@ -13,4 +13,4 @@
 - 폭넓은 콘텐츠 필터 옵션
 - Apple Music, Spotify, YouTube Music의 Canvas 지원
 - 플레이어, 섬네일, 미니 플레이어, 배경을 여러 유형 중에서 선택
-- 등등. 더 많은 기능이 있습니다!
+- 그 밖에도 더 많은 기능이 있습니다!

@@ -351,12 +351,18 @@ object UniversalPlaylistParser {
         return (local ?: value) to (local != null)
     }
 
-    internal fun isReferenceTitle(value: String): Boolean {
+    internal fun isReferenceTitle(
+        value: String,
+        explicitMetadata: Boolean = false,
+    ): Boolean {
         val text = value.trim()
         val path = text.replace('\\', '/')
         if (path.startsWith('/') || path.startsWith("./") || path.startsWith("../")) return true
         if (path.length >= 3 && path[0].isLetter() && path.startsWith(":/", 1)) return true
         if (uriScheme(text) != null && ("://" in text || text.startsWith("file:", true) || text.startsWith("spotify:", true))) return true
+        // A title with an artist may contain a slash, as in "Love/Hate.mp3".
+        // Inferred filenames and Windows paths remain references.
+        if (explicitMetadata && '\\' !in text && text.count { it == '/' } == 1) return false
         return '/' in path && pathFileExtensionRegex.containsMatchIn(path.substringAfterLast('/'))
     }
 

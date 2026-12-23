@@ -847,10 +847,6 @@
     <string name="ai_api_key_label">API anahtarı</string>
     <string name="ai_system_prompt_label">Sistem istemi</string>
     <string name="ai_translation_enable">Şarkı sözlerini çevir</string>
-    <string name="ai_translation_enable_description">Şarkı sözlerini kendi dilinizde, özgün sözlerin altında gösterir</string>
-    <string name="ai_translation_for_track">Bu parça için yapay zekâ çevirisi</string>
-    <string name="ai_translation_new_title">Yeni yapay zekâ şarkı sözü çevirisi</string>
-    <string name="ai_translation_new_desc">Yeni bir çeviri oluşturun</string>
     <string name="ai_translation_mode_literal">Çeviri</string>
     <string name="ai_translation_mode_transcribed">Transkripsiyon</string>
     <string name="device_language">Cihaz dili</string>
@@ -1507,8 +1503,6 @@
     <string name="account_user_icon">Kullanıcı</string>
     <string name="account_logout_confirm">Oturum kapatılsın mı?</string>
     <string name="account_sign_in">Oturum aç</string>
-    <string name="account_keyring_required">Metrolist'in hesabınızı geri yükleyebilmesi için sistem anahtarlığınıza erişmesi gerekiyor. Anahtarlığın kilidini açın. Metrolist otomatik olarak yeniden deneyecek.</string>
-    <string name="account_linux_keyring_required">Metrolist'in hesabınızı geri yükleyebilmesi için sistem anahtarlığına ihtiyacı var. “libsecret-tools” paketini veya dağıtımınızda “secret-tool” komutunu sağlayan ilgili paketi yükleyin. Anahtarlık hizmetinin çalıştığından ve kilidinin açık olduğundan emin olun. Metrolist otomatik olarak yeniden deneyecek.</string>
     <string name="account_logout_webview_failed">Oturum kapatıldı, ancak WebView giriş profili kaldırılamadı.</string>
     <string name="account_webview_remove_failed">WebView giriş profili kaldırılamadı.</string>
     <string name="account_retry_cleanup">Temizlemeyi tekrar dene</string>
@@ -1521,7 +1515,6 @@
     <string name="playback_error">Oynatma hatası</string>
     <string name="spotify_login_title">Spotify ile oturum aç</string>
     <string name="spotify_login_unavailable">Spotify girişi kullanılamıyor</string>
-    <string name="spotify_webview_not_writable">WebView profili yazılabilir olmadığı için Spotify girişi başlatılamıyor.</string>
     <string name="spotify_session_read_failed">Spotify oturumu okunamadı.</string>
     <string name="spotify_session_sign_in">Devam etmek için Spotify’da oturum açın</string>
     <string name="spotify_login_sign_in">Spotify girişi</string>
@@ -1793,16 +1786,13 @@
     <string name="shortcut_reload_app">Uygulamayı yeniden yükle</string>
     <!-- Desktop player & lyrics menu -->
     <string name="add_romanization_below_lyrics">Sözlerin altına latinizasyon ekle</string>
-    <string name="ai_translation">Yapay zekâ çevirisi</string>
     <string name="allow_song_to_be_liked_again">Bu şarkının yeniden beğenilmesine izin ver</string>
-    <string name="automatic_mode">Otomatik mod</string>
     <string name="display_gaps_between_sections">Söz bölümleri arasında boşluk bırak</string>
     <string name="downloading_percent">İndiriliyor... %2$s%1$d</string>
     <string name="follow_agent_positioning_hints">Rol konumlandırma ipuçlarını takip et</string>
     <string name="hide_lyrics">Şarkı sözlerini gizle</string>
     <string name="hide_queue">Sırayı gizle</string>
     <string name="lyrics_menu">Şarkı sözleri menüsü</string>
-    <string name="manual_translate_this_track">Manuel: bu parçayı çevir</string>
     <string name="make_available_offline">Çevrimdışı kullanım için hazırla</string>
     <string name="media_details">Medya ayrıntıları</string>
     <string name="no_provider_results_found">Sağlayıcı sonucu bulunamadı</string>
@@ -1982,7 +1972,6 @@
     <string name="failed_to_load_logs">Günlükler yüklenemedi: %1$s</string>
     <string name="logs_exported_to">Günlükler şuraya aktarıldı: %1$s</string>
     <string name="failed_to_export_logs">Günlükler dışa aktarılamadı</string>
-    <string name="expand_sidebar">Kenar çubuğunu genişlet</string>
     <string name="imported_playlist">Çalma listesi içe aktarıldı</string>
     <string name="song_type">Şarkı</string>
     <!-- Playlist Imports -->
@@ -2594,29 +2583,7 @@
     <string name="ai_translation_failed_invalid">Yapay zekâ çevirisi başarısız oldu: Geçersiz yanıt alındı</string>
     <string name="ai_translation_failed_incomplete">Yapay zekâ çevirisi başarısız oldu: Yanıt eksik</string>
     <string name="ai_setup_title">Yapay zekâ ile şarkı sözü çevirisini ayarla</string>
-    <string name="ai_setup_description">OpenRouter hesabı oluşturun, oturum açın ve ücretsiz bir model seçin.</string>
-    <string name="ai_setup_step">%2$d adımın %1$d. adımı</string>
-    <string name="ai_setup_account">OpenRouter hesabı oluştur</string>
-    <string name="ai_setup_account_description">OpenRouter, Metrolist'i şarkı sözlerini çeviren yapay zekâ modellerine bağlar.</string>
-    <string name="ai_setup_limits">Ücretsiz modeller dakikada en fazla %1$d, günde %2$d istek hakkı sunar. En az %3$d kredi satın aldığınızda günlük istek limiti %4$d olur.</string>
-    <string name="ai_setup_create_account">Hesap oluştur</string>
-    <string name="ai_setup_view_limits">Güncel limitleri kontrol et</string>
     <string name="ai_setup_browser_failed">Tarayıcı açılamadı. Tekrar deneyin.</string>
-    <string name="ai_setup_sign_in">OpenRouter'da oturum aç</string>
-    <string name="ai_setup_configure">Modelinizi ve dili seçin</string>
-    <string name="ai_setup_model_description">Bu model, OpenRouter'ın limitleri dahilinde şarkı sözlerinizi ücretsiz çevirir. Bir şarkı için birden fazla istek gerekebilir. Gelişmiş ayarlardan ücretli modelleri ve diğer sağlayıcıları seçebilirsiniz.</string>
-    <string name="ai_setup_verify_description">Tamamla seçeneği, seçtiğiniz ücretsiz modele kısa bir örnek gönderir. Çeviri özelliği yalnızca test başarılı olduğunda etkinleştirilir.</string>
-    <string name="ai_setup_verifying">Çeviri test ediliyor…</string>
-    <string name="ai_setup_privacy_hint">OpenRouter veri politikanız bu modelin uç noktalarını kapsamıyor. OpenRouter gizlilik ayarlarından ücretsiz model ve sağlayıcı seçeneklerini gözden geçirip tekrar deneyin.</string>
-    <string name="ai_setup_key_hint">Geçersiz veya süresi dolmuş anahtarı yenilemek için OpenRouter'da tekrar oturum açın, ardından yeniden deneyin.</string>
-    <string name="ai_setup_credit_hint">OpenRouter hesap bakiyenizi ve API anahtarınızın kredi limitini kontrol edin. OAuth anahtarının kendine ait bir limiti olabilir. Limiti çözdükten sonra tekrar deneyin.</string>
-    <string name="ai_setup_rate_hint">Bir süre bekleyip tekrar deneyin veya başka bir ücretsiz model seçin. OpenRouter, ücretsiz istekleri dakika ve gün bazında sınırlar. Model değiştirmek, hesap limitini aşmanızı sağlamayabilir.</string>
-    <string name="ai_setup_daily_hint">Yarın tekrar deneyin veya ücretsiz günlük limitinizi artırmak için OpenRouter'a kredi ekleyin. Model değiştirmek bu limiti aşmanızı sağlamaz.</string>
-    <string name="ai_setup_minute_hint">OpenRouter'ın dakika başına istek limitinin sıfırlanmasını bekleyip tekrar deneyin. Model değiştirmek bu limiti aşmanızı sağlamaz.</string>
-    <string name="ai_setup_busy_hint">Mevcut ücretsiz modeller geçici olarak meşgul. Daha sonra tekrar deneyin.</string>
-    <string name="ai_setup_model_hint">Başka bir ücretsiz model seçin veya bu model yeniden kullanılabilir olduğunda tekrar deneyin.</string>
-    <string name="ai_setup_network_hint">İnternet bağlantınızı kontrol edip tekrar deneyin.</string>
-    <string name="ai_setup_response_hint">Model, kullanılabilir bir çeviri döndürmedi. Tekrar deneyin veya başka bir ücretsiz model seçin.</string>
     <string name="ai_setup_privacy_settings">Gizlilik ayarlarını aç</string>
     <string name="ai_setup_sign_in_again">Tekrar giriş yap</string>
     <string name="ai_setup_key_limits">Anahtar limitlerini gözden geçir</string>

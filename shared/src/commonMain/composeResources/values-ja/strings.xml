@@ -18,6 +18,7 @@
     </plurals>
     <!-- Home -->
     <string name="history">履歴</string>
+    <string name="recently_played">最近再生した曲</string>
     <string name="mood_and_genres">ムードとジャンル</string>
     <string name="account">アカウント</string>
     <string name="quick_picks">おすすめ</string>
@@ -328,7 +329,6 @@
     <string name="openrouter_auth_instruction">ブラウザーでOpenRouterに表示された認証コードを貼り付けてください。</string>
     <string name="openrouter_auth_code">認証コード</string>
     <string name="ai_translation_enable">歌詞を翻訳</string>
-    <string name="ai_translation_enable_description">元の歌詞の下に、あなたの言語に訳した歌詞を表示します</string>
     <string name="artist">アーティスト</string>
     <string name="artist_latest_release">最新リリース</string>
     <string name="error_occurred">エラーが発生しました</string>
