@@ -992,6 +992,7 @@ class YouTubeRepository(
                 requestSession,
                 continuation = PlaylistContinuation(response.responseContext?.get("visitorData").primitiveText()),
                 membershipSnapshot = membershipSnapshot,
+                hasPlaylistHeader = YouTubePlaylistParser.hasPlaylistHeader(response),
             )
         } catch (e: CancellationException) {
             if (canRetrySessionRead(requestSession)) return getPlaylistPageData(playlistId, applyContentFilters)
@@ -1282,7 +1283,7 @@ class YouTubeRepository(
         applyContentFilters: Boolean,
     ) {
         val snapshot = page.membershipSnapshot ?: return
-        if (applyContentFilters || page.isOffline || page.hasMore || page.sections["header"]?.firstOrNull() !is PlaylistItem) return
+        if (applyContentFilters || page.isOffline || page.hasMore || !page.hasPlaylistHeader) return
         playlistMembership.remember(snapshot, page.songs.toPlaylistMembership(complete = true, online = true))
     }
 
@@ -1310,7 +1311,10 @@ class YouTubeRepository(
                         videoId != null && namedSongs.ifEmpty { fallbackSongs }.any { it.id == videoId }
                     }
                     requireCurrentSession(session)
-                    namedSongs.ifEmpty { fallbackSongs }.toPlaylistMembership(complete, online = !initial.isOffline && hasHeader)
+                    namedSongs.ifEmpty { fallbackSongs }.toPlaylistMembership(
+                        complete,
+                        online = !initial.isOffline && initial.hasPlaylistHeader,
+                    )
                 }
             requireCurrentSession(session)
             membership

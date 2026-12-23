@@ -206,8 +206,6 @@ private class RemoteOccurrences(
     val itemIds: List<String>,
     // Whether the IDs cover every occurrence on YouTube, so stored rows without a match are stale.
     val complete: Boolean,
-    // Whether every page was read, so reading them again would find nothing more.
-    val allPages: Boolean = false,
 )
 
 private suspend fun storedOccurrences(
@@ -227,6 +225,8 @@ private suspend fun cachedRemoteOccurrences(
     entity: PlaylistEntity?,
     songId: String,
 ): RemoteOccurrences? {
+    // A pending add may have reached YouTube after the cached read, so only a fresh read can tell.
+    if (storedOccurrences(database, entity, songId).any { it.pendingAccountKey != null }) return null
     // A read without the playlist header proves nothing, so the fresh read decides.
     val membership = repository.cachedPlaylistMembership(remoteId)?.takeIf { it.online } ?: return null
     membership.itemIds[songId]?.let { return RemoteOccurrences(it, membership.complete) }
@@ -271,7 +271,7 @@ private suspend fun removeRemoteOccurrences(
             // Duplicates are rare and adds already prompt for them, so every page is read only when the stored copy has more
             // sent rows than the read found.
             val missing = known.count { it.pendingAccountKey == null } > partial.itemIds.size
-            if (missing && !partial.complete && !partial.allPages) remotePlaylistItemIds(repository, remoteId, songId) else partial
+            if (missing && !partial.complete) remotePlaylistItemIds(repository, remoteId, songId) else partial
         }
     return playlistAddMutex.withLock {
         // Re-read, since an add or resend may have committed rows while YouTube was read.
@@ -325,13 +325,13 @@ private suspend fun remotePlaylistItemIds(
 ): RemoteOccurrences {
     val initial = repository.getPlaylistPageData(remoteId, applyContentFilters = false)
     check(!initial.isOffline) { "Playlist is only available offline" }
-    check(initial.sections["header"]?.firstOrNull() is PlaylistItem) { "Playlist is unavailable" }
+    check(initial.hasPlaylistHeader) { "Playlist is unavailable" }
     val ids = mutableListOf<String?>()
     repository.playlistPages(initial, applyContentFilters = false).collect { page ->
         page.songs.filter { it.id == songId }.mapTo(ids) { it.playlistSetVideoId }
     }
-    // An occurrence listed without an ID cannot be removed, so its stored rows stay.
-    return RemoteOccurrences(ids.filterNotNull().distinct(), complete = null !in ids, allPages = true)
+    check(null !in ids) { "Playlist occurrence has no item identifier" }
+    return RemoteOccurrences(ids.filterNotNull().distinct(), complete = true)
 }
 
 private suspend fun deletePlaylistOccurrences(
