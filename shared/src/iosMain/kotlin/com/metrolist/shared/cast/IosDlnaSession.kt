@@ -201,21 +201,21 @@ internal class IosDlnaSession(
                     var consecutiveErrors = 0
                     while (isActive && !closed) {
                         delay((if (_state.value.isPlaying) POLL_INTERVAL_MS else IDLE_POLL_INTERVAL_MS).milliseconds)
-                        val ok =
+                        val failure =
                             try {
                                 pollState()
-                                true
+                                null
                             } catch (error: CancellationException) {
                                 throw error
-                            } catch (_: Exception) {
-                                false
+                            } catch (error: Exception) {
+                                error
                             }
-                        if (ok) {
+                        if (failure == null) {
                             consecutiveErrors = 0
                         } else {
                             consecutiveErrors++
                             if (consecutiveErrors >= MAX_CONSECUTIVE_POLL_ERRORS) {
-                                close()
+                                close(failure.castErrorOr(CastError.PLAYBACK_FAILED))
                             }
                         }
                     }
@@ -660,9 +660,11 @@ internal class IosDlnaSession(
             foreignTrackPolls = 0
             return false
         }
-        if (trackUri.isNullOrEmpty() || !mediaObserved) return false
+        if (trackUri.isNullOrEmpty() || (!mediaObserved && !isSonosSourceUri(trackUri))) return false
         if (followSonosMedia()) return true
-        if (++foreignTrackPolls >= MAX_FOREIGN_TRACK_POLLS) close(CastError.RECEIVER_TAKEN_OVER)
+        // Right after a load the speaker may still report the source it played before.
+        val allowedPolls = if (mediaObserved) MAX_FOREIGN_TRACK_POLLS else MAX_STARTUP_FOREIGN_TRACK_POLLS
+        if (++foreignTrackPolls >= allowedPolls) close(CastError.RECEIVER_TAKEN_OVER)
         return true
     }
 
@@ -855,6 +857,7 @@ private const val IDLE_POLL_INTERVAL_MS = 5_000L
 private const val VOLUME_POLL_INTERVAL_MS = 15_000L
 private const val MAX_CONSECUTIVE_POLL_ERRORS = 5
 private const val MAX_FOREIGN_TRACK_POLLS = 2
+private const val MAX_STARTUP_FOREIGN_TRACK_POLLS = 5
 private const val HANDOFF_SEEK_POLLS = 20
 private const val HANDOFF_SEEK_POLL_MS = 250L
 private const val HANDOFF_SEEK_TIMEOUT_MS = 5_000L

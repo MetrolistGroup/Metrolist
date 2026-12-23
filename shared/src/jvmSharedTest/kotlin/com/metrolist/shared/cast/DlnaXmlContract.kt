@@ -141,6 +141,30 @@ abstract class DlnaXmlContract {
         }
 
     @Test
+    fun sonosSessionEndsWhenItsTrackWasReplacedBeforeTheFirstPoll() =
+        withSonosReceivers { kitchen, _ ->
+            kitchen.zoneGroupState = zoneGroups(listOf(kitchen))
+            kitchen.trackUri = "x-sonos-htastream:RINCON_KITCHEN:spdif"
+            withSession(kitchen) { session ->
+                session.load(kitchen.mediaUrl, media(), 0L, true, 0.9f, 1L)
+                val ended = withTimeout(15_000L) { session.state.first { !it.connected } }
+                assertEquals(CastError.RECEIVER_TAKEN_OVER, ended.failure)
+            }
+        }
+
+    @Test
+    fun sonosWithUpnpTurnedOffDuringPlaybackReportsTheReason() =
+        withSonosReceivers { kitchen, _ ->
+            kitchen.zoneGroupState = zoneGroups(listOf(kitchen))
+            withSession(kitchen) { session ->
+                session.load(kitchen.mediaUrl, media(), 0L, true, 0.9f, 1L)
+                kitchen.failures["GetPositionInfo"] = 403
+                val ended = withTimeout(15_000L) { session.state.first { !it.connected } }
+                assertEquals(CastError.SONOS_UPNP_DISABLED, ended.failure)
+            }
+        }
+
+    @Test
     fun sonosWithUpnpTurnedOffReportsTheReason() =
         withSonosReceivers { kitchen, _ ->
             kitchen.failures["GetZoneGroupState"] = 403

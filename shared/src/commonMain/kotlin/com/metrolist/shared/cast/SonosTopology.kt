@@ -46,6 +46,12 @@ internal fun sonosPlaysMedia(
     mediaUrl: String?,
 ): Boolean = mediaUrl != null && trackUri?.contains(mediaUrl.substringAfter("://")) == true
 
+/**
+ * TV, line-in, group membership and music service URIs have the form `scheme:id`. Sonos never reports a plain HTTP stream
+ * that way, so these cannot be the loaded track even if the speaker never reported it.
+ */
+internal fun isSonosSourceUri(trackUri: String): Boolean = "://" !in trackUri
+
 /** Sonos answers every control request with HTTP 403 while its UPnP setting is off. */
 internal class SonosUpnpDisabledException : IllegalStateException("Sonos refused UPnP control with HTTP 403")
 
