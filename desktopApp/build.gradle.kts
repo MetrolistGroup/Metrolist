@@ -699,9 +699,7 @@ tasks.named<ProcessResources>("jvmProcessResources") {
     from(layout.projectDirectory.dir("src/desktopMain/resources")) {
         include(
             buildList {
-                add("logo.svg")
                 add("logo.png")
-                add("logo_dark.png")
                 add("nucleus/nucleus-app.properties")
                 if (platform == "mac") add("logo.icns")
                 if (platform == "win") add("logo.ico")
