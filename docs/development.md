@@ -88,6 +88,14 @@ For example, Android's `ui/screens/HomeScreen.kt` uses the Android `HomeViewMode
 - Use Conventional Commits and `<type>/<short-kebab-case-description>` branch names. Do not bump `appVersion` in a feature or fix; it triggers releases.
 - Every PR body needs an `AI usage:` line; see [AGENTS.md](../AGENTS.md#prs-and-commits). The [disclosure workflow](../.github/workflows/pr-ai-disclosure.yml) only comments when the line is missing.
 
+## Automix
+
+Automix renders a beat-matched blend of the playing song's outro and the next song's intro, then splices it into the outgoing song's PCM. The next song starts where the blend leaves it. It runs on Android and Linux x86_64 desktop; iOS reports it as unsupported. Shared rendering lives under `shared/src/jvmSharedMain/kotlin/com/metrolist/shared/playback/automix/`, on top of [BeatWeave](https://github.com/adrielGGmotion/BeatWeave).
+
+The beat model and ONNX Runtime are downloaded and checksum-verified when the setting is first turned on. The builds ship only ONNX Runtime's Java classes and JNI glue. Offloaded audio and video or live songs skip the blend, as do two songs from the same album.
+
+A splice only ever affects the outgoing song. Dropping the prepared next song disarms it, and the desktop output handoff disarms it and restarts the frame count.
+
 ## Icons
 
 Shared UI glyphs in `shared/src/commonMain/kotlin/com/metrolist/shared/ui/icons/` are generated from Google's [Material Symbols](https://github.com/google/material-design-icons) at the revision pinned in `scripts/generate_material_symbols.py`, under the Apache 2.0 license in `assets/material-symbols/LICENSE`. Run `python3 scripts/generate_material_symbols.py regen`, then `verify`. To move to a newer upstream revision, pass `--revision <full-commit-sha>`, update `UPSTREAM_REVISION` and record the SHA in the commit body. Run `python3 scripts/test_generate_material_symbols.py` after changing the generator. Its `taskbar` command refreshes the Windows taskbar ICO glyphs under `desktopApp/src/jvmMain/resources/`.

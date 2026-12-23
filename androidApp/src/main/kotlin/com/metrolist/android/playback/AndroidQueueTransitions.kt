@@ -17,6 +17,10 @@ import com.metrolist.shared.playback.PlaybackCrossfadeController
 import com.metrolist.shared.playback.PlaybackCrossfadeSkip
 import com.metrolist.shared.playback.SleepTimerController
 import com.metrolist.shared.playback.audioQualityOf
+import com.metrolist.shared.playback.automix.Automix
+import com.metrolist.shared.playback.automix.AutomixArtworkState
+import com.metrolist.shared.playback.automix.AutomixArtworkTracker
+import com.metrolist.shared.playback.automix.AutomixTransition
 import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.playbackCrossfadeDurationMs
 import com.metrolist.shared.playback.playbackCrossfadeGains
@@ -99,6 +103,9 @@ internal class AndroidQueueTransitions(
     private var crossfadeFramesActive = false
     private var crossfadeSkip: PlaybackCrossfadeSkip? = null
     val crossfadeState: StateFlow<AndroidCrossfadeState?> = crossfadeController.state
+    private val automixArtwork = AutomixArtworkTracker()
+    val automixArtworkState: StateFlow<AutomixArtworkState?> = automixArtwork.state
+    private var armedAutomix: ArmedAutomix? = null
     private val queuePreCacheScheduler = QueuePreCacheScheduler(scope)
     private val deferredSabrCacheSongs = linkedMapOf<String, SongItem>()
     private val pendingAutomaticCacheSongs = linkedMapOf<String, SongItem>()
@@ -107,7 +114,15 @@ internal class AndroidQueueTransitions(
     private var preCacheJob: Job? = null
 
     fun observe(sleepTimer: SleepTimerController) {
-        player.consumePreloadedNext = { consumePreloadedNext(player.currentPlaybackInstanceId) }
+        player.consumePreloadedNext = {
+            // Before the mix starts, a skip plays the next song from its beginning rather than where the mix leaves it.
+            val automix = armedAutomix
+            if (automix != null && player.getRealtimePositionMs() < automix.transition.fadeStartMs) {
+                false
+            } else {
+                consumePreloadedNext(player.currentPlaybackInstanceId)
+            }
+        }
         player.skipDuringCrossfade = ::finishCrossfadeForSkip
 
         scope.launch {
@@ -143,11 +158,35 @@ internal class AndroidQueueTransitions(
         scope.launch {
             combine(
                 player.currentPosition,
+                player.currentSong,
+                player.isPlaying,
+                player.playbackSpeed,
+                player.queueState,
+            ) { _, _, _, _, _ -> }.collect { updateAutomixArtwork(player.currentPlaybackInstanceId) }
+        }
+
+        scope.launch {
+            combine(
+                player.currentPosition,
                 player.duration,
                 player.isPlaying,
             ) { position, duration, isPlaying ->
                 Triple(position, duration, isPlaying)
             }.collect { (position, duration, isPlaying) ->
+                armedAutomix?.let { automix ->
+                    val transition = automix.transition
+                    if (!player.isPreloadedPlaybackActive(automix.token)) {
+                        endAutomix()
+                    } else if (position >= transition.fadeStartMs) {
+                        if (crossfadeController.state.value == null) {
+                            crossfadeController.start(automix.nextSong, player.currentSong.value)
+                        }
+                        crossfadeController.update(playbackCrossfadeProgress(transition.fadeStartMs, transition.fadeEndMs, position))
+                    } else {
+                        crossfadeController.cancel()
+                    }
+                    return@collect
+                }
                 val songs = player.songQueue.value
                 val next =
                     nextQueuedIndex(
@@ -218,8 +257,14 @@ internal class AndroidQueueTransitions(
         }
 
         scope.launch {
-            snapshotFlow { Triple(Settings.shared.videoViewerVisible, Settings.shared.crossfadeEnabled, Settings.shared.crossfadeGapless) }
-                .distinctUntilChanged()
+            snapshotFlow {
+                listOf(
+                    Settings.shared.videoViewerVisible,
+                    Settings.shared.crossfadeEnabled,
+                    Settings.shared.crossfadeGapless,
+                    Settings.shared.automixEnabled,
+                )
+            }.distinctUntilChanged()
                 .collect { cancelNextTrackPreload() }
         }
 
@@ -401,38 +446,45 @@ internal class AndroidQueueTransitions(
                 if (playbackSong.isPodcast && episodeResumePosition(playbackSong, resource.durationSeconds?.times(1000L) ?: 0L) > 0L) {
                     return@launch
                 }
-                var token =
-                    withContext(Dispatchers.IO) {
-                        player.prepareNextTrack(
-                            resource = resource,
-                            expectedCurrentPlaybackInstanceId = trigger.currentPlaybackInstanceId,
-                            expectedCurrentVideoId = currentVideoId,
-                            startPaused = true,
-                            queueSongId = nextSong.id,
-                            positionMs = playbackPositionMs,
-                            playbackSong = playbackSong,
-                            sourceSong = sourceSong,
-                            onFailure = preloadFailureHandler(resource, playbackSong, wantNextVideo),
-                        )
+                var transition =
+                    if (!wantNextVideo && playbackPositionMs == 0L) {
+                        prepareAutomix(resource, nextSong) {
+                            isCurrentPreloadTarget(sessionId, trigger, currentVideoId, nextSong, wantNextVideo)
+                        }
+                    } else {
+                        null
                     }
+
+                suspend fun prepare(
+                    prepared: PlaybackResource,
+                    positionMs: Long,
+                ) = withContext(Dispatchers.IO) {
+                    player.prepareNextTrack(
+                        resource = prepared,
+                        expectedCurrentPlaybackInstanceId = trigger.currentPlaybackInstanceId,
+                        expectedCurrentVideoId = currentVideoId,
+                        startPaused = true,
+                        queueSongId = nextSong.id,
+                        positionMs = positionMs,
+                        playbackSong = playbackSong,
+                        sourceSong = sourceSong,
+                        onFailure = preloadFailureHandler(prepared, playbackSong, wantNextVideo),
+                    )
+                }
+
+                var token = prepare(resource, transition?.nextStartMs ?: playbackPositionMs)
                 if (token == null && playbackSong.id != nextSong.id) {
+                    transition = null
                     playbackSong = sourceSong
                     playbackPositionMs = 0L
                     resource = cachedAudio ?: fetchPlaybackResource(playbackSong, wantNextVideo, false) ?: return@launch
-                    token =
-                        withContext(Dispatchers.IO) {
-                            player.prepareNextTrack(
-                                resource = resource,
-                                expectedCurrentPlaybackInstanceId = trigger.currentPlaybackInstanceId,
-                                expectedCurrentVideoId = currentVideoId,
-                                startPaused = true,
-                                queueSongId = nextSong.id,
-                                positionMs = playbackPositionMs,
-                                playbackSong = playbackSong,
-                                sourceSong = sourceSong,
-                                onFailure = preloadFailureHandler(resource, playbackSong, wantNextVideo),
-                            )
-                        }
+                    token = prepare(resource, playbackPositionMs)
+                }
+                val automix = transition
+                if (automix != null && token != null && !player.armAutomixSplice(token, automix)) {
+                    Timber.tag(TAG).d("Automix not armed for %s: too late or a different PCM format", nextSong.id)
+                    transition = null
+                    token = prepare(resource, playbackPositionMs)
                 }
                 val preparedToken = token ?: return@launch
                 if (!isCurrentPreloadTarget(sessionId, trigger, currentVideoId, nextSong, wantNextVideo)) {
@@ -445,8 +497,97 @@ internal class AndroidQueueTransitions(
                 nextTrackPreloadSourceSong = sourceSong
                 nextTrackPreloadExpectedInstanceId = trigger.currentPlaybackInstanceId
                 nextTrackPreloadAudioQuality = preloadAudioQuality.takeIf { it == Settings.shared.audioQuality }
+                transition?.let {
+                    armedAutomix = ArmedAutomix(preparedToken, it, playbackSong)
+                    armAutomixArtwork(trigger.currentPlaybackInstanceId, it, playbackSong)
+                }
             }
     }
+
+    /**
+     * Renders an Automix transition into the current track's outro. Null keeps the normal gapless
+     * change: Automix off or not installed, an album played in order (as Apple Music does), no local
+     * audio, a declined pair, or a render that finished too late.
+     */
+    private suspend fun prepareAutomix(
+        nextResource: PlaybackResource,
+        nextSong: SongItem,
+        isCurrent: () -> Boolean,
+    ): AutomixTransition? {
+        if (!Settings.shared.automixEnabled) return null
+
+        fun skip(reason: String): AutomixTransition? {
+            Timber.tag(TAG).d("Automix skipped for %s: %s", nextSong.id, reason)
+            return null
+        }
+        val currentResource = player.currentPlaybackResource.value ?: return skip("nothing playing")
+        if (currentResource.hasVideo || currentResource.isLive || nextResource.isLive) return skip("video or live playback")
+        Automix.unavailableReason()?.let { return skip(it) }
+        if (songsShareAlbum(player.currentSong.value, nextSong)) return skip("same album")
+        val outgoingFile =
+            audioCacheManager.automixSourceFile(currentResource.videoId, currentResource)
+                ?: return skip("no local audio for current song")
+        val incomingFile =
+            audioCacheManager.automixSourceFile(nextResource.videoId, nextResource)
+                ?: return skip("no local audio for next song")
+        if (!isCurrent()) return skip("queue changed")
+        return Automix.renderForQueue(
+            scope = scope,
+            current = currentResource,
+            outgoingFile = outgoingFile,
+            next = nextResource,
+            incomingFile = incomingFile,
+            positionMs = player::getRealtimePositionMs,
+            isCurrent = isCurrent,
+        )
+    }
+
+    /** Forgets the armed splice; the player drops the splice itself with its preload. */
+    private fun endAutomix() {
+        automixArtwork.disarm()
+        if (armedAutomix == null) return
+        armedAutomix = null
+        crossfadeController.cancel()
+    }
+
+    private fun armAutomixArtwork(
+        playbackInstanceId: Long,
+        transition: AutomixTransition,
+        nextSong: SongItem,
+    ) {
+        val currentSong = player.currentSong.value ?: return
+        val queueState = player.queueState.value
+        val outgoing = queueState.entries.getOrNull(queueState.currentIndex) ?: return
+        val incoming = queueState.entries.getOrNull(queueState.currentIndex + 1) ?: return
+        automixArtwork.arm(
+            AutomixArtworkState(
+                transitionId = "$playbackInstanceId:${incoming.key}:${nextSong.id}",
+                outgoingSongId = currentSong.id,
+                incomingSongId = nextSong.id,
+                outgoingArtworkUrl = currentSong.thumbnail,
+                incomingArtworkUrl = nextSong.thumbnail,
+                positionMs = player.currentPosition.value,
+                startMs = transition.fadeStartMs,
+                endMs = transition.fadeEndMs,
+                isPlaying = player.isPlaying.value,
+                playbackSpeed = player.playbackSpeed.value,
+            ),
+            playbackInstanceId,
+            queueState,
+            outgoingQueueSongId = outgoing.song.id,
+            incomingQueueSongId = incoming.song.id,
+        )
+    }
+
+    private fun updateAutomixArtwork(playbackInstanceId: Long) =
+        automixArtwork.update(
+            playbackInstanceId = playbackInstanceId,
+            currentSongId = player.currentSong.value?.id,
+            queue = player.queueState.value,
+            positionMs = player.currentPosition.value,
+            isPlaying = player.isPlaying.value,
+            playbackSpeed = player.playbackSpeed.value,
+        )
 
     private fun scheduleForwardPreCache(
         sessionId: Long,
@@ -531,6 +672,7 @@ internal class AndroidQueueTransitions(
             nextTrackPreloadAttempt = null
             nextTrackPreloadInvalidation.value++
         }
+        endAutomix()
         player.cancelNext()
     }
 
@@ -837,7 +979,19 @@ internal class AndroidQueueTransitions(
             cancelNextTrackPreload()
             return false
         }
+        // Sample the outgoing song's last moment before the swap replaces it.
+        updateAutomixArtwork(completedPlaybackInstanceId)
         val swapped = player.swapToPreloadedQueueNext(token, resource, preloadedQueueSongForPromotion())
+        if (swapped) {
+            automixArtwork.complete(
+                playbackInstanceId = player.currentPlaybackInstanceId,
+                queue = player.queueState.value,
+                positionMs = player.currentPosition.value,
+                isPlaying = player.isPlaying.value,
+                playbackSpeed = player.playbackSpeed.value,
+            )
+        }
+        endAutomix()
         nextTrackPreloadJob = null
         nextTrackPreloadToken = null
         nextTrackPreloadResource = null
@@ -896,6 +1050,12 @@ internal class AndroidQueueTransitions(
                 isPodcast = nextSong.isPodcast,
                 videoPlaybackEnabled = Settings.shared.musicVideoPlaybackEnabled,
             ) == wantVideo
+
+    private class ArmedAutomix(
+        val token: AndroidPlaybackPlayer.PlaybackPreloadToken,
+        val transition: AutomixTransition,
+        val nextSong: SongItem,
+    )
 
     internal data class NextTrackPreloadAttempt(
         val currentPlaybackInstanceId: Long,

@@ -14,7 +14,11 @@ package com.metrolist.shared.ui.settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import com.metrolist.shared.generated.resources.*
+import com.metrolist.shared.playback.automix.Automix
+import com.metrolist.shared.playback.automix.AutomixComponentsState
 import com.metrolist.shared.settings.KeepScreenOnMode
 import com.metrolist.shared.settings.LoudnessLevel
 import com.metrolist.shared.settings.ResumeOnOpenMode
@@ -260,6 +264,28 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                     description = stringResource(Res.string.settings_equalizer_overview),
                 )
             }
+            if (Automix.isSupported) {
+                val automixState by Automix.componentsState.collectAsState()
+                switch(
+                    id = "automixEnabled",
+                    title = stringResource(Res.string.automix),
+                    description =
+                        when {
+                            !settings.automixEnabled -> stringResource(Res.string.automix_desc)
+                            automixState == AutomixComponentsState.DOWNLOADING -> stringResource(Res.string.automix_downloading)
+                            automixState == AutomixComponentsState.FAILED -> stringResource(Res.string.automix_download_failed)
+                            else -> stringResource(Res.string.automix_desc)
+                        },
+                    checked = settings.automixEnabled,
+                ) {
+                    settings.automixEnabled = it
+                    if (it) {
+                        settings.crossfadeEnabled = false
+                        Automix.installComponents()
+                    }
+                    host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
+                }
+            }
             switch(
                 id = "crossfadeEnabled",
                 title = stringResource(Res.string.crossfade),
@@ -267,6 +293,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 checked = settings.crossfadeEnabled,
             ) {
                 settings.crossfadeEnabled = it
+                if (it) settings.automixEnabled = false
                 host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
             }
             inlineSlider(

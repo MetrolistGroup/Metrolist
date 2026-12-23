@@ -54,6 +54,8 @@ internal class SilenceSkippingSupport(
     vararg extraProcessors: AudioProcessor,
     onAudioOutputEvent: ((String, Map<String, String>) -> Unit)? = null,
     onOutputSignal: (AudioOutputSignal) -> Unit = {},
+    /** Runs first, so the equalizer and normalization apply to the mix it splices in. */
+    splice: AutomixSpliceAudioProcessor? = null,
 ) {
     @Volatile var audioOffloadPreferences: AudioOffloadPreferences = AudioOffloadPreferences.DEFAULT
 
@@ -82,26 +84,30 @@ internal class SilenceSkippingSupport(
                 enableAudioOutputPlaybackParams: Boolean,
             ): AudioSink {
                 val equalizer = EqualizerAudioProcessor().also { this@SilenceSkippingSupport.equalizer = it }
-                return pitchSafeAudioSink(
-                    context,
-                    enableAudioOutputPlaybackParams,
-                    playoutTracker.wrap(musicAudioProcessorChain(equalizer, *extraProcessors, detector)),
-                    outputProvider = {
+                val sink =
+                    pitchSafeAudioSink(
+                        context,
+                        enableAudioOutputPlaybackParams,
                         playoutTracker.wrap(
-                            audioPositionDiagnostics.wrap(
-                                AudioTrackAudioOutputProvider.Builder(context).build(),
-                                onOutputSignal = onOutputSignal,
-                                onOutputEvent =
-                                    onAudioOutputEvent?.let { callback ->
-                                        { event, details ->
-                                            audioOutputDetails = details
-                                            if (event != "sample") callback(event, details)
-                                        }
-                                    },
-                            ),
-                        )
-                    },
-                )
+                            musicAudioProcessorChain(*listOfNotNull(splice, equalizer).toTypedArray(), *extraProcessors, detector),
+                        ),
+                        outputProvider = {
+                            playoutTracker.wrap(
+                                audioPositionDiagnostics.wrap(
+                                    AudioTrackAudioOutputProvider.Builder(context).build(),
+                                    onOutputSignal = onOutputSignal,
+                                    onOutputEvent =
+                                        onAudioOutputEvent?.let { callback ->
+                                            { event, details ->
+                                                audioOutputDetails = details
+                                                if (event != "sample") callback(event, details)
+                                            }
+                                        },
+                                ),
+                            )
+                        },
+                    )
+                return if (splice != null) AutomixTimestampAudioSink(sink, splice) else sink
             }
 
             override fun buildAudioRenderers(

@@ -68,6 +68,8 @@ import com.metrolist.shared.generated.resources.share_song_to_story
 import com.metrolist.shared.listentogether.ListenTogetherManager
 import com.metrolist.shared.listentogether.ListenTogetherRoomRole
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.playback.automix.AutomixArtworkState
+import com.metrolist.shared.playback.automix.visibleAutomixArtwork
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.PlayerMenuAction
@@ -81,6 +83,8 @@ import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.viewmodels.LyricsUiState
 import com.metrolist.shared.viewmodels.PlayerViewModel
 import com.metrolist.shared.youtube.playback.PlaybackResource
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -153,6 +157,18 @@ class AndroidPlayerPlatform(
                 },
             )
         }
+    }
+
+    @Composable
+    override fun automixArtwork(): AutomixArtworkState? {
+        val visibleArtwork =
+            remember(playerConnection) {
+                playerConnection.automixArtworkState.map(::visibleAutomixArtwork).distinctUntilChanged()
+            }
+        val initialArtwork = remember(playerConnection) { visibleAutomixArtwork(playerConnection.automixArtworkState.value) }
+        val artwork by visibleArtwork.collectAsState(initial = initialArtwork)
+        val castState by playerConnection.castState.collectAsState()
+        return artwork.takeUnless { castState.isConnected }
     }
 
     @Composable

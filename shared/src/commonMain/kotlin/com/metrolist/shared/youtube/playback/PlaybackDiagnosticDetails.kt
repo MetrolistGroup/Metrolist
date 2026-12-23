@@ -65,6 +65,7 @@ fun Settings.toPlaybackLogDetails(): Map<String, String> =
         put("audioNormalization", audioNormalization.toString())
         put("skipSilence", skipSilence.toString())
         put("crossfadeEnabled", crossfadeEnabled.toString())
+        put("automixEnabled", automixEnabled.toString())
         put("crossfadeDuration", crossfadeDuration.toString())
         put("playerConfigRemoteEnabled", MetrolistPlayerConfigRepository.enabled.toString())
         put("playerConfigRemoteSourceUrl", presenceLabel(playerConfigRemoteSourceUrl))

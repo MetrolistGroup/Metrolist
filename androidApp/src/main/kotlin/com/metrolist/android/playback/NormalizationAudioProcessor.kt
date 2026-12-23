@@ -43,14 +43,7 @@ internal class NormalizationAudioProcessor(
         pendingInput = AudioProcessor.EMPTY_BUFFER
         pendingOutput = AudioProcessor.EMPTY_BUFFER
         // The next item's PCM can reach the sink before the playlist transition reaches the app.
-        val nextStreamResource =
-            streamMetadata.periodUid?.takeUnless { streamMetadata.timeline.isEmpty }?.let { uid ->
-                val windowIndex = streamMetadata.timeline.getPeriodByUid(uid, Timeline.Period()).windowIndex
-                streamMetadata.timeline
-                    .getWindow(windowIndex, Timeline.Window())
-                    .mediaItem.localConfiguration
-                    ?.tag as? PlaybackResource
-            }
+        val nextStreamResource = streamMetadata.playbackResource()
         if (streamResource !== nextStreamResource) {
             streamResource = nextStreamResource
             refreshGain()
@@ -109,4 +102,15 @@ internal class NormalizationAudioProcessor(
         pendingOutput = AudioProcessor.EMPTY_BUFFER
         passthrough.reset()
     }
+}
+
+/** The resource of the item whose PCM this stream carries. */
+@OptIn(UnstableApi::class)
+internal fun AudioProcessor.StreamMetadata.playbackResource(): PlaybackResource? {
+    val uid = periodUid?.takeUnless { timeline.isEmpty } ?: return null
+    val windowIndex = timeline.getPeriodByUid(uid, Timeline.Period()).windowIndex
+    return timeline
+        .getWindow(windowIndex, Timeline.Window())
+        .mediaItem.localConfiguration
+        ?.tag as? PlaybackResource
 }

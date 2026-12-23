@@ -102,6 +102,7 @@ import com.metrolist.shared.generated.resources.view_album
 import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.previewAspectRatio
+import com.metrolist.shared.playback.automix.visibleAutomixArtwork
 import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.PlayerThumbnailStyle
 import com.metrolist.shared.settings.PlayerType
@@ -125,6 +126,7 @@ import com.metrolist.shared.ui.menu.CursorContextMenuState
 import com.metrolist.shared.ui.menu.cursorContextMenu
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
 import com.metrolist.shared.ui.navigation.navigationPopupSource
+import com.metrolist.shared.ui.player.AutomixArtwork
 import com.metrolist.shared.ui.player.PlayerArtistLine
 import com.metrolist.shared.ui.player.PlayerArtworkCornerRadius
 import com.metrolist.shared.ui.player.PlayerArtworkShape
@@ -218,26 +220,38 @@ fun FullscreenArtwork(
         modifier = modifier.desktopPlayerArtwork(currentTrack?.id),
         contentAlignment = Alignment.Center,
     ) {
-        var hasAnimatedFrame by remember(PlayerState.animatedCoverUrl) { mutableStateOf(false) }
-        AsyncImage(
-            url = PlayerState.currentArtworkUrl ?: "",
-            artworkPreview = PlayerState.artworkPreview,
-            shape = shape,
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .alpha(if (hasAnimatedFrame) 0f else 1f)
-                    .clip(shape),
-            contentScale = if (Settings.shared.cropAlbumArt) ContentScale.Crop else ContentScale.Fit,
-        )
-        AnimatedCover(
-            url = PlayerState.animatedCoverUrl,
-            active = PlayerState.isPlaying && !UiState.videoFullscreenObscuresPlayer,
-            modifier = Modifier.fillMaxSize().clip(shape),
-            contentScale = ContentScale.Crop,
-            onFrameAvailabilityChanged = { hasAnimatedFrame = it },
-        )
-        Box(Modifier.matchParentSize().clip(shape), content = overlay)
+        val visibleArtwork = remember { PlayerState.automixArtwork.map(::visibleAutomixArtwork).distinctUntilChanged() }
+        val automixArtwork by visibleArtwork.collectAsState(initial = visibleAutomixArtwork(PlayerState.automixArtwork.value))
+        val castState by PlayerState.castManager.state.collectAsState()
+        AutomixArtwork(
+            currentSongId = currentTrack?.id,
+            currentUrl = PlayerState.currentArtworkUrl,
+            transition = automixArtwork.takeUnless { castState.isConnected },
+            contentDescription = currentTrack?.title,
+            cornerRadius = PlayerArtworkCornerRadius,
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            var hasAnimatedFrame by remember(PlayerState.animatedCoverUrl) { mutableStateOf(false) }
+            AsyncImage(
+                url = PlayerState.currentArtworkUrl ?: "",
+                artworkPreview = PlayerState.artworkPreview,
+                shape = shape,
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .alpha(if (hasAnimatedFrame) 0f else 1f)
+                        .clip(shape),
+                contentScale = if (Settings.shared.cropAlbumArt) ContentScale.Crop else ContentScale.Fit,
+            )
+            AnimatedCover(
+                url = PlayerState.animatedCoverUrl,
+                active = PlayerState.isPlaying && !UiState.videoFullscreenObscuresPlayer,
+                modifier = Modifier.fillMaxSize().clip(shape),
+                contentScale = ContentScale.Crop,
+                onFrameAvailabilityChanged = { hasAnimatedFrame = it },
+            )
+            Box(Modifier.fillMaxSize().clip(shape), content = overlay)
+        }
     }
 }
 

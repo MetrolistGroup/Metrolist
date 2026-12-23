@@ -82,6 +82,7 @@ import java.io.InterruptedIOException
 import java.io.RandomAccessFile
 import java.net.ProtocolException
 import java.net.SocketTimeoutException
+import java.net.URI
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 import javax.net.ssl.SSLHandshakeException
@@ -344,6 +345,70 @@ class AudioCacheManager(
         withContext(Dispatchers.IO) {
             val entry = database.dao().cachedAudio(songId) ?: return@withContext false
             audioAvailable(entry.filePath, readSpanProbe = readSpanProbe)
+        }
+
+    /**
+     * A complete local copy for Automix analysis: the cached or downloaded file when it is a plain
+     * file, otherwise a full download kept in a small private directory (independent of the song
+     * cache settings). Null for content URIs and resources that cannot be downloaded.
+     */
+    suspend fun automixSourceFile(
+        songId: String,
+        resource: PlaybackResource,
+    ): File? =
+        withContext(Dispatchers.IO) {
+            database
+                .dao()
+                .cachedAudio(songId)
+                ?.filePath
+                ?.takeIf { !isContentUri(it) && LegacyAudioFile.fromPath(context, it) == null }
+                ?.let(::File)
+                ?.takeIf { it.isFile && it.length() >= MIN_AUDIO_BYTES }
+                ?.let { return@withContext it }
+            if (resource.url.startsWith("file:")) return@withContext File(URI(resource.url)).takeIf { it.length() >= MIN_AUDIO_BYTES }
+            if (!resource.isSabr && (!resource.isDirectFile || !resource.url.startsWith("https://", ignoreCase = true))) {
+                return@withContext null
+            }
+            val directory = File(context.cacheDir, "automix-sources").apply { mkdirs() }
+            val safeId = songId.replace(Regex("[^A-Za-z0-9._-]"), "_")
+            val target = File(directory, safeId)
+            if (target.length() >= MIN_AUDIO_BYTES) {
+                // Newest, so the trim below another download runs keeps it.
+                target.setLastModified(System.currentTimeMillis())
+                return@withContext target
+            }
+            // A cancelled download of the same song may still be writing, so each gets its own file.
+            val tempFile = File.createTempFile("$safeId.", ".tmp", directory)
+            try {
+                if (resource.isSabr) {
+                    downloadSabrAudio(resource, tempFile)
+                } else {
+                    downloadWithRangeFallback(
+                        control = null,
+                        // Plain streams are throttled to about playback speed; chunked ranges are not.
+                        range = { downloadWithRanges(resource, tempFile, null) { _, _ -> } },
+                        single = { downloadSingleStream(resource, tempFile, null, { _, _ -> }) },
+                    )
+                }
+                if (tempFile.length() < MIN_AUDIO_BYTES || !tempFile.renameTo(target)) return@withContext null
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Timber.tag(TAG).w(e, "automix source download failed songId=%s", songId)
+                return@withContext null
+            } finally {
+                tempFile.delete()
+            }
+            // Only the current and next songs are needed; keep the directory bounded. Temporary files
+            // belong to running downloads; ones a killed process left behind expire.
+            directory
+                .listFiles()
+                .orEmpty()
+                .filter { !it.name.endsWith(".tmp") || System.currentTimeMillis() - it.lastModified() > AUTOMIX_STALE_DOWNLOAD_MS }
+                .sortedByDescending(File::lastModified)
+                .drop(AUTOMIX_SOURCE_FILES)
+                .forEach(File::delete)
+            target
         }
 
     suspend fun getCachedPlaybackResource(
@@ -1880,6 +1945,8 @@ class AudioCacheManager(
         private const val MAX_RANGE_ATTEMPTS = 3
         private const val PROGRESS_STEP_BYTES = 256 * 1024L
         private const val MIN_AUDIO_BYTES = 1024L
+        private const val AUTOMIX_SOURCE_FILES = 3
+        private const val AUTOMIX_STALE_DOWNLOAD_MS = 60 * 60 * 1_000L
         private const val MAX_AUDIO_BYTES = 512L * 1024 * 1024
         private const val MIN_FREE_SPACE_BYTES = 16L * 1024 * 1024
         private const val LEGACY_DOWNLOAD_DIRECTORY = "download"

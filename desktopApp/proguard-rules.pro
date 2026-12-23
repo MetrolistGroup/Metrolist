@@ -105,6 +105,7 @@
 # FileKit opens Linux portal file dialogs through dbus-java, which is reflection-backed.
 -keep class org.freedesktop.dbus.** { *; }
 -keep class org.sqlite.** { *; }
+-keep class ai.onnxruntime.** { *; }
 -keep class org.jetbrains.skiko.** { *; }
 -keep interface org.jetbrains.skiko.** { *; }
 -keep class androidx.compose.ui.awt.** { *; }

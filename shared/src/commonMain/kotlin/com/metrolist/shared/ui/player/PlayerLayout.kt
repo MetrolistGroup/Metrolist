@@ -152,6 +152,7 @@ import com.metrolist.shared.model.lyricsProviderUrl
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.playback.PlaybackSeekSource
 import com.metrolist.shared.playback.SleepTimerState
+import com.metrolist.shared.playback.automix.AutomixArtworkState
 import com.metrolist.shared.repository.isLocalLyricsProvider
 import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.PlayerType
@@ -225,6 +226,7 @@ internal fun TabletPlayerContent(
     replacementArtworkReady: Boolean,
     crossfadeNextArtworkUrl: String?,
     artworkCrossfadeProgress: () -> Float,
+    automixArtwork: AutomixArtworkState?,
     isPlaying: Boolean,
     duration: Long,
     isLiked: Boolean,
@@ -505,21 +507,27 @@ internal fun TabletPlayerContent(
                                     },
                                 ) {
                                     if (!showVideoSurface) {
-                                        CrossfadeArtwork(
-                                            animate = LocalPlayerContentActive.current,
-                                            currentUrl = requireNotNull(currentSong?.displayThumbnail),
-                                            nextUrl = crossfadeNextArtworkUrl,
-                                            progress = artworkCrossfadeProgress,
+                                        AutomixArtwork(
+                                            currentSongId = currentSong?.id,
+                                            currentUrl = currentSong?.displayThumbnail,
+                                            transition = automixArtwork,
                                             contentDescription = stringResource(Res.string.album_art),
-                                            modifier =
-                                                Modifier
-                                                    .requiredSize(artworkSize)
-                                                    .clip(RoundedCornerShape(PlayerArtworkCornerRadius)),
-                                            contentScale = ContentScale.Crop,
-                                        )
-                                        artworkOverlay(
-                                            Modifier.requiredSize(artworkSize).clip(RoundedCornerShape(PlayerArtworkCornerRadius)),
-                                        )
+                                            cornerRadius = PlayerArtworkCornerRadius,
+                                            modifier = Modifier.requiredSize(artworkSize),
+                                        ) {
+                                            Box(Modifier.fillMaxSize().clip(RoundedCornerShape(PlayerArtworkCornerRadius))) {
+                                                CrossfadeArtwork(
+                                                    animate = LocalPlayerContentActive.current,
+                                                    currentUrl = requireNotNull(currentSong?.displayThumbnail),
+                                                    nextUrl = crossfadeNextArtworkUrl,
+                                                    progress = artworkCrossfadeProgress,
+                                                    contentDescription = stringResource(Res.string.album_art),
+                                                    modifier = Modifier.fillMaxSize(),
+                                                    contentScale = ContentScale.Crop,
+                                                )
+                                                artworkOverlay(Modifier.fillMaxSize())
+                                            }
+                                        }
                                     }
                                     if (showVideoSurface || prepareVideoSurface) {
                                         platform.MusicVideoSurface(
@@ -972,6 +980,7 @@ internal fun LandscapePlayerContent(
     replacementArtworkReady: Boolean,
     crossfadeNextArtworkUrl: String?,
     artworkCrossfadeProgress: () -> Float,
+    automixArtwork: AutomixArtworkState?,
     isPlaying: Boolean,
     duration: Long,
     isLiked: Boolean,
@@ -1537,21 +1546,27 @@ internal fun LandscapePlayerContent(
                                     },
                                 ) {
                                     if (!showVideoSurface && !usesFullscreenThumbnail && !usesCanvasThumbnail) {
-                                        CrossfadeArtwork(
-                                            animate = LocalPlayerContentActive.current,
-                                            currentUrl = requireNotNull(currentSong?.displayThumbnail),
-                                            nextUrl = crossfadeNextArtworkUrl,
-                                            progress = artworkCrossfadeProgress,
+                                        AutomixArtwork(
+                                            currentSongId = currentSong?.id,
+                                            currentUrl = currentSong?.displayThumbnail,
+                                            transition = automixArtwork,
                                             contentDescription = stringResource(Res.string.album_art),
-                                            modifier =
-                                                Modifier
-                                                    .requiredSize(artworkSize)
-                                                    .clip(RoundedCornerShape(PlayerArtworkCornerRadius)),
-                                            contentScale = ContentScale.Crop,
-                                        )
-                                        artworkOverlay(
-                                            Modifier.requiredSize(artworkSize).clip(RoundedCornerShape(PlayerArtworkCornerRadius)),
-                                        )
+                                            cornerRadius = PlayerArtworkCornerRadius,
+                                            modifier = Modifier.requiredSize(artworkSize),
+                                        ) {
+                                            Box(Modifier.fillMaxSize().clip(RoundedCornerShape(PlayerArtworkCornerRadius))) {
+                                                CrossfadeArtwork(
+                                                    animate = LocalPlayerContentActive.current,
+                                                    currentUrl = requireNotNull(currentSong?.displayThumbnail),
+                                                    nextUrl = crossfadeNextArtworkUrl,
+                                                    progress = artworkCrossfadeProgress,
+                                                    contentDescription = stringResource(Res.string.album_art),
+                                                    modifier = Modifier.fillMaxSize(),
+                                                    contentScale = ContentScale.Crop,
+                                                )
+                                                artworkOverlay(Modifier.fillMaxSize())
+                                            }
+                                        }
                                     }
                                     if (showVideoSurface || prepareVideoSurface) {
                                         platform.MusicVideoSurface(

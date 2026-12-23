@@ -153,6 +153,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
@@ -888,6 +889,7 @@ object PlayerState {
     var crossfadeEnabled by Settings.shared::crossfadeEnabled
     var crossfadeDuration by Settings.shared::crossfadeDuration
     val isCrossfading: Boolean get() = transitions.isCrossfading
+    val automixArtwork get() = transitions.automixArtwork
     private val transitions by lazy {
         DesktopQueueTransitions(
             scope,
@@ -2502,6 +2504,11 @@ object PlayerState {
             }
         }
 
+        // A preload prepared under the other setting starts the next song in the wrong place or misses its blend.
+        scope.launch {
+            snapshotFlow { Settings.shared.automixEnabled }.drop(1).collect { if (!transitions.isCrossfading) transitions.cancel() }
+        }
+
         scope.launch {
             combine(
                 player.duration,
@@ -2510,7 +2517,7 @@ object PlayerState {
                 player.playbackStateChanges,
                 snapshotFlow {
                     Triple(
-                        crossfadeEnabled to crossfadeDuration,
+                        Triple(crossfadeEnabled, crossfadeDuration, Settings.shared.automixEnabled),
                         Settings.shared.crossfadeGapless to repeatMode,
                         Triple(sleepTimerStopAfterCurrentSong, sleepTimerFadeOut, deviceConnect.isActive),
                     )
@@ -2548,7 +2555,9 @@ object PlayerState {
                             0L
                         }
                     player.setTransitionSampling(player.currentPlaybackInstanceId, threshold, threshold + TRANSITION_PREPARATION_LEAD_MS)
-                    val leadThreshold = threshold + TRANSITION_PREPARATION_LEAD_MS
+                    // Automix renders ahead, so it takes the next song as soon as this one is underway.
+                    val leadThreshold =
+                        if (Settings.shared.automixEnabled) Long.MAX_VALUE else threshold + TRANSITION_PREPARATION_LEAD_MS
                     player.currentPosition.collect { pos ->
                         if (transitions.isCrossfading) return@collect
                         val remaining = desktopRemainingOutputMs(pos, dur, speed)

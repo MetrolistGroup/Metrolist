@@ -408,6 +408,8 @@ android {
 
         jniLibs {
             useLegacyPackaging = true
+            // Automix downloads libonnxruntime at runtime; the APK keeps only ONNX Runtime's JNI glue.
+            excludes += "lib/*/libonnxruntime.so"
             keepDebugSymbols +=
                 setOf(
                     "**/libandroidx.graphics.path.so",

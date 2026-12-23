@@ -80,15 +80,17 @@ import com.metrolist.shared.playback.SeekableMediaSource
 import com.metrolist.shared.playback.TokenlessStreamRenewal
 import com.metrolist.shared.playback.YouTubePlaybackReporter
 import com.metrolist.shared.playback.asManuallyAddedQueueItem
+import com.metrolist.shared.playback.automix.AUTOMIX_ARM_LEAD_MS
+import com.metrolist.shared.playback.automix.AutomixTransition
 import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.ffmpeg.HttpRangeInputStream
 import com.metrolist.shared.playback.ffmpeg.SabrInputStream
 import com.metrolist.shared.playback.findPlaybackHttpStatusCode
+import com.metrolist.shared.playback.normalizationGain
 import com.metrolist.shared.playback.playbackAudioQuality
 import com.metrolist.shared.playback.playbackCrossfadeGains
 import com.metrolist.shared.playback.playbackCrossfadeProgress
 import com.metrolist.shared.playback.playbackFailureCategoryFromSabr
-import com.metrolist.shared.playback.playbackNormalizationGain
 import com.metrolist.shared.playback.playbackOutputGain
 import com.metrolist.shared.playback.songsShareAlbum
 import com.metrolist.shared.settings.Settings
@@ -416,6 +418,10 @@ class ExoPlaybackPlayer(
             .build()
     private val silenceSupport = mutableMapOf<ExoPlayer, SilenceSkippingSupport>()
     private val normalizationProcessors = WeakHashMap<ExoPlayer, NormalizationAudioProcessor>()
+    private val spliceProcessors = WeakHashMap<ExoPlayer, AutomixSpliceAudioProcessor>()
+
+    /** The preload that starts where an armed Automix splice hands over. */
+    private var automixToken: AndroidPlaybackPlayer.PlaybackPreloadToken? = null
     private val audioTrackConfigurations = WeakHashMap<ExoPlayer, AudioTrackConfig>()
     private val playerInstanceIds = WeakHashMap<Player, Long>()
     private val pendingVolumeLogs = mutableMapOf<Player, Job>()
@@ -449,12 +455,14 @@ class ExoPlaybackPlayer(
         audioSessionId: Int = sharedAudioSessionId,
     ): ExoPlayer {
         val normalization = NormalizationAudioProcessor { it.normalizationGain().coerceAtLeast(1f) }
+        val splice = AutomixSpliceAudioProcessor()
         lateinit var createdPlayer: ExoPlayer
         var routeObserved = false
         val silence =
             SilenceSkippingSupport(
                 context,
                 normalization,
+                splice = splice,
                 onAudioOutputEvent = { event, details ->
                     scope.launch {
                         recordPlaybackState(
@@ -501,6 +509,7 @@ class ExoPlaybackPlayer(
                         Player.REPEAT_MODE_OFF
                     }
                 normalizationProcessors[this] = normalization
+                spliceProcessors[this] = splice
                 silenceSupport[this] = silence
                 silence.attach(this)
                 val player = this
@@ -600,6 +609,7 @@ class ExoPlaybackPlayer(
     }
 
     private fun releasePlayer(player: ExoPlayer) {
+        spliceProcessors.remove(player)?.disarm()
         pendingVolumeLogs.remove(player)?.cancel()
         recordPlayerOutput(player, "release requested")
         systemAudioEffects.detach(player)
@@ -1140,7 +1150,7 @@ class ExoPlaybackPlayer(
             snapshotFlow {
                 Triple(
                     EqualizerProfiles.configuration,
-                    Settings.shared.skipSilence to Settings.shared.crossfadeEnabled,
+                    Settings.shared.skipSilence to (Settings.shared.crossfadeEnabled || Settings.shared.automixEnabled),
                     Settings.shared.audioNormalization to Settings.shared.loudnessLevel,
                 )
             }.combine(AudioSpectrumMeter.hasConsumers) { _, _ -> Unit }
@@ -2337,7 +2347,7 @@ class ExoPlaybackPlayer(
                     skipSilence = Settings.shared.skipSilence,
                     speed = parameters.speed,
                     pitch = parameters.pitch,
-                    crossfade = Settings.shared.crossfadeEnabled,
+                    crossfade = Settings.shared.crossfadeEnabled || Settings.shared.automixEnabled,
                     meterActive = AudioSpectrumMeter.hasConsumers.value,
                     audioResourceAvailable = resource != null,
                     outputFailed = offloadFailed,
@@ -2431,13 +2441,28 @@ class ExoPlaybackPlayer(
         if (player === exo || (player === nextPlayer && nextStarted)) tracker.waitingForStart = false
     }
 
-    private fun PlaybackResource?.normalizationGain(): Float =
-        playbackNormalizationGain(
-            loudnessDb = this?.loudnessDb,
-            enabled = Settings.shared.audioNormalization,
-            level = Settings.shared.loudnessLevel,
-            perceptualLoudnessDb = this?.perceptualLoudnessDb,
-        )
+    override fun armAutomixSplice(
+        token: AndroidPlaybackPlayer.PlaybackPreloadToken,
+        transition: AutomixTransition,
+    ): Boolean {
+        if (token != nextToken || nextPlaylistIndex != C.INDEX_UNSET || currentInstance != nextExpectedCurrentInstanceId) return false
+        // Offloaded audio bypasses the processors, and a splice armed late would jump into the middle of the mix.
+        if (audioTrackConfigurations[exo]?.offload == true) return false
+        if (getRealtimePositionMs() >= transition.fadeStartMs - AUTOMIX_ARM_LEAD_MS) return false
+        val videoId = currentResource?.videoId ?: return false
+        if (spliceProcessors[exo]?.arm(transition, videoId) != true) return false
+        automixToken = token
+        return true
+    }
+
+    private fun disarmAutomixSplice() {
+        automixToken = null
+        spliceProcessors.values.forEach(AutomixSpliceAudioProcessor::disarm)
+    }
+
+    /** A replaced or reused player dropped the splice, so the preload would start the next song past a mix nobody heard. */
+    private fun isAutomixSpliceLost(token: AndroidPlaybackPlayer.PlaybackPreloadToken): Boolean =
+        token == automixToken && spliceProcessors[exo]?.isArmed != true
 
     override fun startNextPlayback(): Boolean {
         if (playbackTransitions.recovering) return false
@@ -2481,6 +2506,7 @@ class ExoPlaybackPlayer(
         val candidate = if (nextPlaylistIndex != C.INDEX_UNSET) exo else nextPlayer ?: return false
         return token == nextToken &&
             !nextFailed &&
+            !isAutomixSpliceLost(token) &&
             candidate.playerError == null &&
             candidate.playbackState != Player.STATE_ENDED
     }
@@ -2554,6 +2580,7 @@ class ExoPlaybackPlayer(
                 }
             if (swapToPreloaded(token, resource, song, 1f)) return
         }
+        disarmAutomixSplice()
         val restorePositionMs = nextPlaylistPreviousPositionMs ?: _currentPosition.value
         if (isPlayingPreload) exo.stop()
         nextPlaylistIndex = C.INDEX_UNSET
@@ -2647,6 +2674,7 @@ class ExoPlaybackPlayer(
         fadeOutEndPositionMs: Long? = null,
     ): Boolean {
         finishFadingOut()
+        if (isAutomixSpliceLost(token)) return false
         val playlistIndex = nextPlaylistIndex
         val usesPlaylist = playlistIndex != C.INDEX_UNSET
         val candidate = if (usesPlaylist) exo else nextPlayer ?: return false
@@ -2687,6 +2715,7 @@ class ExoPlaybackPlayer(
             removeVideoSurface(previous, activeVideoSurface)
             detachPlayerListeners(previous)
         }
+        disarmAutomixSplice()
         nextProgressJob?.cancel()
         nextProgressJob = null
         nextPlayerListener?.let(candidate::removeListener)

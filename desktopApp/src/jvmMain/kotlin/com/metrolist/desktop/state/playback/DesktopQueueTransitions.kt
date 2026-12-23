@@ -5,8 +5,15 @@ import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.playback.MusicPlayer
 import com.metrolist.shared.playback.MusicQueue
 import com.metrolist.shared.playback.PlaybackCrossfadeSkip
+import com.metrolist.shared.playback.automix.Automix
+import com.metrolist.shared.playback.automix.AutomixArtworkState
+import com.metrolist.shared.playback.automix.AutomixArtworkTracker
+import com.metrolist.shared.playback.automix.AutomixSources
+import com.metrolist.shared.playback.automix.AutomixTransition
 import com.metrolist.shared.playback.playbackCrossfadeGains
+import com.metrolist.shared.playback.songsShareAlbum
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -14,6 +21,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
@@ -55,6 +63,21 @@ internal class DesktopQueueTransitions(
     private var preloadResource: PlaybackResource? = null
     private var preloadInstanceId = 0L
     private var retiredPlaybackInstanceId: Long? = null
+    private val artwork = AutomixArtworkTracker()
+    val automixArtwork: StateFlow<AutomixArtworkState?> = artwork.state
+    private var armedAutomix: AutomixTransition? = null
+
+    init {
+        scope.launch {
+            combine(
+                player.currentPosition,
+                player.currentSong,
+                player.isPlaying,
+                player.playbackSpeed,
+                queue.state,
+            ) { _, _, _, _, _ -> }.collect { updateAutomixArtwork() }
+        }
+    }
 
     fun retireCurrentPlayback() {
         retiredPlaybackInstanceId = player.currentPlaybackInstanceId
@@ -72,6 +95,8 @@ internal class DesktopQueueTransitions(
         preloadSong = null
         preloadResource = null
         preloadInstanceId = 0L
+        armedAutomix = null
+        artwork.disarm()
         player.cancelNext()
         resetCrossfade()
         pendingEof = false
@@ -120,6 +145,8 @@ internal class DesktopQueueTransitions(
         beforePromotion: () -> Unit,
     ): Boolean {
         if (isCrossfading || !allowed() || !hasCurrentTarget() || queue.peekNext()?.isPodcast == true) return false
+        // Before the mix starts, a skip plays the next song from its beginning rather than where the mix leaves it.
+        if (armedAutomix?.let { player.currentPosition.value < it.fadeStartMs } == true) return false
         return promotePreparedNext(player.currentPlaybackInstanceId, startPlaying, beforePromotion)
     }
 
@@ -140,6 +167,8 @@ internal class DesktopQueueTransitions(
             preloadResource = null
             preloadJob = null
             val previousSongId = player.currentSong.value?.id
+            // Sample the outgoing song's last moment before the swap replaces it.
+            updateAutomixArtwork()
             player.setNextVolume(100f)
             if (
                 player.swapToNext(
@@ -154,6 +183,14 @@ internal class DesktopQueueTransitions(
             ) {
                 targetKey = null
                 targetSongId = null
+                armedAutomix = null
+                artwork.complete(
+                    playbackInstanceId = player.currentPlaybackInstanceId,
+                    queue = queue.state.value,
+                    positionMs = player.currentPosition.value,
+                    isPlaying = player.isPlaying.value,
+                    playbackSpeed = player.playbackSpeed.value,
+                )
                 onSongChanged(song, resource, previousSongId)
                 return true
             }
@@ -201,7 +238,9 @@ internal class DesktopQueueTransitions(
                 if (!allowed() || !hasCurrentTarget() || player.currentPlaybackInstanceId != instanceId) return@launch
                 if (next.isPodcast && episodeResumePosition(next, resource.durationSeconds?.times(1000L) ?: 0L) > 0L) return@launch
                 val context = currentCoroutineContext()
-                val token =
+                var transition = if (crossfades) null else prepareAutomix(resource, next, instanceId)
+
+                suspend fun prepare(): MusicPlayer.PlaybackPreloadToken? =
                     withContext(Dispatchers.IO) {
                         player.prepareNextTrack(
                             resource,
@@ -211,8 +250,17 @@ internal class DesktopQueueTransitions(
                             shouldCommit = { context.isActive },
                             song = next,
                             continuous = !crossfades,
+                            startPositionMs = transition?.nextStartMs ?: 0L,
                         )
-                    } ?: return@launch
+                    }
+
+                var token = prepare()
+                val automix = transition
+                if (automix != null && (token == null || !player.armAutomixSplice(token, automix))) {
+                    transition = null
+                    token = prepare()
+                }
+                if (token == null) return@launch
                 if (!allowed() || !hasCurrentTarget() || player.currentPlaybackInstanceId != instanceId) {
                     player.cancelNext()
                     return@launch
@@ -220,6 +268,10 @@ internal class DesktopQueueTransitions(
                 preloadSong = next
                 preloadResource = resource
                 preloadToken = token
+                transition?.let {
+                    armedAutomix = it
+                    armAutomixArtwork(it, next, instanceId)
+                }
                 if (crossfades) {
                     crossfadeJob = launch { crossfade(next, resource, token, fadeDurationMs) }
                 } else {
@@ -227,6 +279,80 @@ internal class DesktopQueueTransitions(
                 }
             }
     }
+
+    /**
+     * Renders an Automix transition into the current track's outro. Null keeps the normal gapless change: Automix off or
+     * not installed, an album played in order, no local audio, a declined pair, or a render that finished too late.
+     */
+    private suspend fun prepareAutomix(
+        nextResource: PlaybackResource,
+        next: SongItem,
+        instanceId: Long,
+    ): AutomixTransition? {
+        if (!Settings.shared.automixEnabled) return null
+
+        fun skip(reason: String): AutomixTransition? {
+            Logger.d("Automix", "Skipped ${next.id}: $reason")
+            return null
+        }
+
+        fun isCurrent() = allowed() && hasCurrentTarget() && player.currentPlaybackInstanceId == instanceId
+        val current = player.currentPlaybackResource.value ?: return skip("nothing playing")
+        if (current.hasVideo || current.isLive || nextResource.hasVideo || nextResource.isLive) return skip("video or live playback")
+        Automix.unavailableReason()?.let { return skip(it) }
+        if (songsShareAlbum(player.currentSong.value, next)) return skip("same album")
+        val outgoingFile = AutomixSources.file(current) ?: return skip("no local audio for current song")
+        val incomingFile = AutomixSources.file(nextResource) ?: return skip("no local audio for next song")
+        if (!isCurrent()) return skip("queue changed")
+        return Automix.renderForQueue(
+            scope = scope,
+            current = current,
+            outgoingFile = outgoingFile,
+            next = nextResource,
+            incomingFile = incomingFile,
+            positionMs = { player.currentPosition.value },
+            isCurrent = ::isCurrent,
+        )
+    }
+
+    private fun armAutomixArtwork(
+        transition: AutomixTransition,
+        next: SongItem,
+        instanceId: Long,
+    ) {
+        val current = player.currentSong.value ?: return
+        val state = queue.state.value
+        val outgoing = state.entries.getOrNull(state.currentIndex) ?: return
+        val incoming = state.entries.getOrNull(state.currentIndex + 1) ?: return
+        artwork.arm(
+            AutomixArtworkState(
+                transitionId = "$instanceId:${incoming.key}:${next.id}",
+                outgoingSongId = current.id,
+                incomingSongId = next.id,
+                outgoingArtworkUrl = current.thumbnail,
+                incomingArtworkUrl = next.thumbnail,
+                positionMs = player.currentPosition.value,
+                startMs = transition.fadeStartMs,
+                endMs = transition.fadeEndMs,
+                isPlaying = player.isPlaying.value,
+                playbackSpeed = player.playbackSpeed.value,
+            ),
+            instanceId,
+            state,
+            outgoingQueueSongId = outgoing.song.id,
+            incomingQueueSongId = incoming.song.id,
+        )
+    }
+
+    private fun updateAutomixArtwork() =
+        artwork.update(
+            playbackInstanceId = player.currentPlaybackInstanceId,
+            currentSongId = player.currentSong.value?.id,
+            queue = queue.state.value,
+            positionMs = player.currentPosition.value,
+            isPlaying = player.isPlaying.value,
+            playbackSpeed = player.playbackSpeed.value,
+        )
 
     private suspend fun crossfade(
         next: SongItem,

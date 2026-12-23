@@ -11,6 +11,7 @@ import com.metrolist.shared.playback.PlaybackSeekSource
 import com.metrolist.shared.playback.QueuePlaybackRequest
 import com.metrolist.shared.playback.QueueRemoval
 import com.metrolist.shared.playback.SeekableMediaSource
+import com.metrolist.shared.playback.automix.AutomixTransition
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -309,6 +310,15 @@ interface AndroidPlaybackPlayer {
     ): Boolean
 
     fun cancelNext()
+
+    /**
+     * Splices [transition] into the current track, ahead of the preload [token] that starts where it hands over.
+     * False when it can't be, leaving the current track untouched.
+     */
+    fun armAutomixSplice(
+        token: PlaybackPreloadToken,
+        transition: AutomixTransition,
+    ): Boolean
 
     fun invalidateActiveStreamForNetworkChange()
 
