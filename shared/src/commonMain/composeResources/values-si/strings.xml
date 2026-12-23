@@ -80,7 +80,6 @@
     <string name="openrouter_auth_instruction">ඔබේ බ්‍රවුසරයේ OpenRouter පෙන්වන අවසර කේතය අලවන්න.</string>
     <string name="openrouter_auth_code">අවසර කේතය</string>
     <string name="ai_translation_enable">ගී පද පරිවර්තනය කරන්න</string>
-    <string name="ai_translation_enable_description">මුල් ගී පදවලට පහළින් ඔබේ භාෂාවෙන් ගී පද පෙන්වන්න</string>
     <string name="artist_latest_release">නවතම නිකුතුව</string>
     <string name="error_occurred">දෝෂයක් ඇති විය</string>
     <string name="lyrics_romanization_enable">ගී පද ලතින් අකුරින් පෙන්වන්න</string>

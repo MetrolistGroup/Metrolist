@@ -1049,10 +1049,6 @@
     <string name="ai_api_key_optional">Volitelné, bezplatné modely fungují bez klíče</string>
     <string name="ai_system_prompt_label">Systémový prompt</string>
     <string name="ai_translation_enable">Překládat texty skladeb</string>
-    <string name="ai_translation_enable_description">Zobrazí text skladby ve vašem jazyce pod původními slovy</string>
-    <string name="ai_translation_for_track">AI překlad pro tuto skladbu</string>
-    <string name="ai_translation_new_title">Nový AI překlad textu skladby</string>
-    <string name="ai_translation_new_desc">Vytvořit nový překlad</string>
     <string name="ai_translation_mode_literal">Překlad</string>
     <string name="ai_translation_mode_transcribed">Přepis</string>
     <string name="device_language">Jazyk zařízení</string>
@@ -1812,8 +1808,6 @@
     <string name="account_logout_confirm">Opravdu se chcete odhlásit?</string>
     <string name="account_logout_message">Budete odhlášeni ze svého účtu YouTube Music v tomto zařízení. Stažený a místní obsah zůstane dostupný.</string>
     <string name="account_sign_in">Přihlásit se</string>
-    <string name="account_keyring_required">Metrolist potřebuje přístup k vaší systémové klíčence, aby mohla obnovit váš účet. Odemkněte klíčenku. Metrolist to zkusí znovu automaticky.</string>
-    <string name="account_linux_keyring_required">Metrolist potřebuje pro obnovení vašeho účtu systémovou klíčenku. Nainstalujte balíček libsecret-tools nebo balíček vaší distribuce, který poskytuje nástroj secret-tool, a ujistěte se, že je klíčenka spuštěná a odemčená. Metrolist to zkusí znovu automaticky.</string>
     <string name="account_logout_webview_failed">Odhlášení bylo úspěšné, ale přihlašovací data prohlížeče WebView se nepodařilo odstranit.</string>
     <string name="account_webview_remove_failed">Přihlašovací data prohlížeče WebView se nepodařilo odstranit.</string>
     <string name="account_retry_cleanup">Zkusit znovu odebrat</string>
@@ -1828,7 +1822,6 @@
     <string name="playback_error">Chyba přehrávání</string>
     <string name="spotify_login_title">Přihlášení do Spotify</string>
     <string name="spotify_login_unavailable">Přihlášení do Spotify je nedostupné</string>
-    <string name="spotify_webview_not_writable">Přihlášení do Spotify nelze spustit, protože do přihlašovacích dat prohlížeče WebView nelze zapisovat.</string>
     <string name="webview_runtime_unavailable">Vestavěný prohlížeč se nepodařilo spustit. Nainstalujte nebo opravte Microsoft Edge WebView2 Runtime a poté Metrolist restartujte.</string>
     <string name="spotify_session_read_failed">Nepodařilo se načíst Spotify relaci.</string>
     <string name="spotify_session_sign_in">Přihlašte se přes Spotify pro pokračování</string>
@@ -2114,16 +2107,13 @@
     <string name="shortcut_reload_app">Znovu načíst aplikaci</string>
     <!-- Desktop player & lyrics menu -->
     <string name="add_romanization_below_lyrics">Přidat přepis do latinky pod text skladby</string>
-    <string name="ai_translation">AI překlad</string>
     <string name="allow_song_to_be_liked_again">Povolit opětovné označení skladby jako oblíbené</string>
-    <string name="automatic_mode">Automatický režim</string>
     <string name="display_gaps_between_sections">Zobrazit mezery mezi částmi textu skladby</string>
     <string name="downloading_percent">Stahování... %1$d %2$s</string>
     <string name="follow_agent_positioning_hints">Řídit se pokyny pro umístění zpěváků</string>
     <string name="hide_lyrics">Skrýt text skladby</string>
     <string name="hide_queue">Skrýt frontu</string>
     <string name="lyrics_menu">Menu textu písně</string>
-    <string name="manual_translate_this_track">Ručně: přeložit tuto skladbu</string>
     <string name="make_available_offline">Umožnit přehrávání v offline režimu</string>
     <string name="media_details">Podrobnosti o médiu</string>
     <string name="no_provider_results_found">Nebyly nalezeny žádné výsledky poskytovatele</string>
@@ -2320,7 +2310,6 @@
     <string name="failed_to_load_logs">Nepodařilo se načíst záznamy: %1$s</string>
     <string name="logs_exported_to">Záznamy exportovány do: %1$s</string>
     <string name="failed_to_export_logs">Nepodařilo se exportovat záznamy</string>
-    <string name="expand_sidebar">Rozbalit postranní panel</string>
     <string name="imported_playlist">Playlist importován</string>
     <string name="song_type">Skladba</string>
     <!-- Playlist Imports -->
@@ -3008,29 +2997,7 @@
     <string name="ai_translation_failed_invalid">AI překlad selhal: neplatná odpověď</string>
     <string name="ai_translation_failed_incomplete">AI překlad selhal: neúplná odpověď</string>
     <string name="ai_setup_title">Nastavit AI překlad textů skladeb</string>
-    <string name="ai_setup_description">Vytvořte si OpenRouter účet, přihlaste se a vyberte bezplatný model.</string>
-    <string name="ai_setup_step">Krok %1$d z %2$d</string>
-    <string name="ai_setup_account">Vytvořte si OpenRouter účet</string>
-    <string name="ai_setup_account_description">OpenRouter připojí Metrolist k AI modelům, které přeloží texty skladeb.</string>
-    <string name="ai_setup_limits">Bezplatné modely umožňují %1$d požadavků za minutu a %2$d za den, nebo %4$d za den po pořízení alespoň %3$d kreditů.</string>
-    <string name="ai_setup_create_account">Vytvořit účet</string>
-    <string name="ai_setup_view_limits">Zobrazit aktuální limity</string>
     <string name="ai_setup_browser_failed">Nepodařilo se otevřít prohlížeč. Zkuste to znovu.</string>
-    <string name="ai_setup_sign_in">Přihlašte se do OpenRouter</string>
-    <string name="ai_setup_configure">Vyberte si model a jazyk</string>
-    <string name="ai_setup_model_description">Tento model překládá texty skladeb zdarma v rámci OpenRouter limitů. Na jednu skladbu může být potřeba více než jeden požadavek. Další modely a poskytovatele si můžete zvolit v pokročilém nastavení.</string>
-    <string name="ai_setup_verify_description">Klepnutím na „Hotovo“ odešlete krátkou ukázku zvolenému bezplatnému modelu. Překlad se zapne až po úspěšném testu.</string>
-    <string name="ai_setup_verifying">Testuji překlad…</string>
-    <string name="ai_setup_privacy_hint">Vaše zásady zpracování dat ve službě OpenRouter vylučují endpointy tohoto modelu. Zkontrolujte možnosti bezplatných modelů a poskytovatelů v nastavení ochrany soukromí služby OpenRouter a zkuste to znovu.</string>
-    <string name="ai_setup_key_hint">Přihlaste se znovu ke službě OpenRouter a nahraďte neplatný nebo vypršelý klíč. Poté to zkuste znovu.</string>
-    <string name="ai_setup_credit_hint">Zkontrolujte zůstatek na účtu a limit kreditů u svého OpenRouter klíče. Klíč OAuth může mít vlastní limit. Po vyřešení limitu to zkuste znovu.</string>
-    <string name="ai_setup_rate_hint">Počkejte a zkuste to znovu, nebo vyberte jiný bezplatný model. Služba OpenRouter omezuje počet bezplatných požadavků za minutu a za den. Přepnutí modelu nemusí obejít limit účtu.</string>
-    <string name="ai_setup_daily_hint">Zkuste to zítra nebo přidejte kredity ve službě OpenRouter, abyste navýšili svůj denní bezplatný limit. Změna modelu tento limit neobejde.</string>
-    <string name="ai_setup_minute_hint">Počkejte, až se obnoví minutový limit služby OpenRouter, a poté to zkuste znovu. Změna modelu tento limit neobejde.</string>
-    <string name="ai_setup_busy_hint">Dostupné bezplatné modely jsou dočasně zaneprázdněné. Zkuste to znovu později.</string>
-    <string name="ai_setup_model_hint">Vyberte jiný bezplatný model, nebo to zkuste znovu, až bude tento model k dispozici.</string>
-    <string name="ai_setup_network_hint">Zkontrolujte své připojení k internetu a poté to zkuste znovu.</string>
-    <string name="ai_setup_response_hint">Model nevrátil použitelný překlad. Zkuste to znovu nebo vyberte jiný bezplatný model.</string>
     <string name="ai_setup_privacy_settings">Otevřít nastavení soukromí</string>
     <string name="ai_setup_sign_in_again">Přihlásit se znovu</string>
     <string name="ai_setup_key_limits">Zkontrolovat limity klíče</string>

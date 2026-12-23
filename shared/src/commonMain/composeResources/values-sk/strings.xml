@@ -664,7 +664,6 @@
     <string name="openrouter_auth_code">Autorizačný kód</string>
     <string name="ai_runtime">Čas behu</string>
     <string name="ai_translation_enable">Prekladať texty piesní</string>
-    <string name="ai_translation_enable_description">Zobrazí text piesne vo vašom jazyku pod pôvodnými slovami</string>
     <string name="ai_translation_mode_literal">Preklad</string>
     <string name="ai_translation_mode_transcribed">Prepis</string>
     <string name="ai_translation_trigger">Spúšť</string>

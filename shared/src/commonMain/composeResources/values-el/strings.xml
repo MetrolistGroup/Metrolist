@@ -239,7 +239,6 @@
     <string name="openrouter_auth_instruction">Επικολλήστε τον κωδικό εξουσιοδότησης που εμφανίζει το OpenRouter στο πρόγραμμα περιήγησής σας.</string>
     <string name="openrouter_auth_code">Κωδικός εξουσιοδότησης</string>
     <string name="ai_translation_enable">Μετάφραση στίχων</string>
-    <string name="ai_translation_enable_description">Εμφανίζει τους στίχους στη γλώσσα σας κάτω από τις αρχικές λέξεις</string>
     <string name="artist">Καλλιτέχνης</string>
     <string name="artist_latest_release">Τελευταία κυκλοφορία</string>
     <string name="error_occurred">Παρουσιάστηκε σφάλμα</string>

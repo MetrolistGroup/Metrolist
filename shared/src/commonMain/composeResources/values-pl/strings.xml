@@ -324,7 +324,7 @@
     <string name="history_playlist_monthly">Najczęściej odtwarzane w tym miesiącu</string>
     <string name="queue_youtube_history_when_offline">Kolejkuj historię YouTube w trybie offline</string>
     <string name="queue_youtube_history_when_offline_desc">Aplikacja zapisuje raporty ze słuchania na tym urządzeniu i ponawia próbę ich wysłania po odzyskaniu połączenia, gdy jest uruchomiona. Nie rejestruje odtworzeń, gdy historia jest wstrzymana.</string>
-    <string name="search_history">Historia wyszukiwania</string>
+    <string name="search_history">Szukaj w historii…</string>
     <string name="hide_recent_searches">Ukryj sekcję „Z ostatnich wyszukiwań”</string>
     <string name="pause_search_history">Wstrzymaj historię wyszukiwania</string>
     <string name="clear_search_history">Wyczyść historię wyszukiwania</string>
@@ -594,6 +594,9 @@
     <string name="lyrics_provider_kugou_description">Format LRC synchronizowany wierszami z dopasowywaniem czasu trwania, szczególnie przydatny w przypadku muzyki chińskiej i azjatyckiej</string>
     <string name="lyrics_provider_paxsenix_description">Paxsenix przeszukuje Apple Music i pobiera teksty synchronizowane co do słowa, chórki oraz transliteracje</string>
     <string name="lyrics_provider_lyrics_plus_description">Źródło korzystające z kilku usług, z synchronizacją co do słowa lub wersu, podziałem na wykonawców, chórkami i transliteracją</string>
+    <string name="lyrics_provider_youtube_captions_description">Napisy z konkretnego filmu na YouTube, z synchronizacją co do słowa, gdy jest dostępna</string>
+    <string name="lyrics_provider_youtube_music_description">Teksty synchronizowane wierszami lub zwykły tekst z YouTube Music</string>
+    <string name="lyrics_provider_simpmusic_description">Teksty społeczności dopasowywane według identyfikatora YouTube. Automatyczne wyszukiwanie korzysta z tego źródła tylko w przypadku teledysków.</string>
     <string name="lyrics_provider_unknown_description">Dodatkowe źródło tekstów</string>
     <string name="lyrics_text_position_left">Do lewej</string>
     <string name="lyrics_text_position_center">Na środku</string>
@@ -991,6 +994,7 @@
     <string name="device_connect_pair_code_accessibility">Kod parowania: %1$s</string>
     <string name="device_connect_waiting_peer">Oczekiwanie na drugie urządzenie…</string>
     <string name="device_connect_forget">Zapomnij</string>
+    <string name="device_connect_forget_failed">Nie udało się zapisać usunięcia urządzenia. Otwórz ponownie aplikację Metrolist i sprawdź, czy nie jest już sparowane.</string>
     <string name="device_connect_forget_message">Aby połączyć się ponownie, to urządzenie trzeba będzie jeszcze raz sparować.</string>
     <string name="device_connect_offline">Offline</string>
     <string name="device_connect_device_type_android_phone">Telefon z Androidem</string>
@@ -1027,6 +1031,9 @@
     <string name="ai_openrouter_oauth_active">Zalogowano przez OpenRouter. Po zalogowaniu aplikacja ignoruje klucz API podany poniżej.</string>
     <string name="ai_model_same_as_translation">Tak jak model tłumaczenia</string>
     <string name="ai_model_search">Szukaj modeli</string>
+    <string name="ai_model_recommended">Polecane do tekstów utworów</string>
+    <string name="ai_model_others">Inne modele, nietestowane z tekstami utworów</string>
+    <string name="ai_model_show_all">Pokaż wszystkie modele</string>
     <string name="ai_model_custom_id">Użyj niestandardowego ID modelu</string>
     <string name="ai_model_price">%1$s wej. / %2$s wyj. za 1 mln tokenów</string>
     <string name="ai_model_free">Darmowy</string>
@@ -1055,10 +1062,7 @@
     <string name="ai_api_key_optional">Opcjonalny klucz API, darmowe modele działają bez klucza</string>
     <string name="ai_system_prompt_label">Prompt systemowy</string>
     <string name="ai_translation_enable">Tłumacz teksty utworów</string>
-    <string name="ai_translation_enable_description">Wyświetla tekst utworu w Twoim języku pod oryginalnym tekstem</string>
-    <string name="ai_translation_for_track">Tłumaczenie AI dla tego utworu</string>
-    <string name="ai_translation_new_title">Nowe tłumaczenie tekstów przez AI</string>
-    <string name="ai_translation_new_desc">Utwórz nowe tłumaczenie</string>
+    <string name="ai_translation_enable_online_description">Wyświetla tekst utworu w Twoim języku pod oryginalnym tekstem. Aplikacja Metrolist wysyła tekst utworu do internetowej usługi AI.</string>
     <string name="ai_translation_mode_literal">Tłumaczenie</string>
     <string name="ai_translation_mode_transcribed">Transkrypcja</string>
     <string name="device_language">Język urządzenia</string>
@@ -1325,7 +1329,7 @@
     <string name="source">Źródło</string>
     <string name="start_typing_to_search_music">Zacznij pisać, aby wyszukać w YouTube Music</string>
     <string name="statistics_activity">Aktywność</string>
-    <string name="statistics_duration_hours_minutes">%1$d g %2$d min</string>
+    <string name="statistics_duration_hours_minutes">%1$d godz. %2$d min</string>
     <string name="statistics_duration_minutes">%1$d min</string>
     <string name="statistics_lifetime">Łącznie</string>
     <string name="statistics_listening_habits">Zwyczaje słuchania</string>
@@ -1552,9 +1556,9 @@
     <string name="token_login_title">Token logowania</string>
     <string name="token_login_show_token">Pokaż token</string>
     <string name="token_login_sensitive_warning_title">Ten token zawiera poufne dane.</string>
-    <string name="token_login_sensitive_warning_generic">NIE udostępniaj tokena.</string>
-    <string name="token_login_guide">1. Na urządzeniu, na którym korzystasz już z konta, otwórz menu konta w Metrolist i wybierz „%1$s”. Włącz „%2$s” i skopiuj cały token.\n2. Na tym urządzeniu włącz „%2$s”, zastąp cały tekst swoim tokenem i wybierz „%3$s”.\n\nJeśli weryfikacja się nie powiedzie, sprawdź połączenie i upewnij się, że token został skopiowany w całości. Jeśli nadal nie udało się zalogować, wybierz „%4$s” w menu konta.\n\nKażdy, kto ma Twój token, może uzyskać dostęp do Twojego konta.</string>
-    <string name="token_login_error_missing_auth_cookie">Dołącz niepusty plik cookie SAPISID, __Secure-1PAPISID lub __Secure-3PAPISID.</string>
+    <string name="token_login_sensitive_warning_generic">NIGDY nie udostępniaj tego tokena innym osobom, ponieważ daje on dostęp do Twojego konta.</string>
+    <string name="token_login_guide">1. Na urządzeniu z zalogowanym kontem otwórz menu konta w Metrolist i wybierz „%1$s”. Włącz „%2$s” i skopiuj cały token.\n2. Na tym urządzeniu włącz „%2$s”, zastąp całą zawartość pola skopiowanym tokenem i wybierz „%3$s”.\n\nJeśli weryfikacja się nie powiedzie, sprawdź połączenie z internetem i upewnij się, że token został skopiowany w całości. Jeśli logowanie tokenem nadal nie działa, wybierz „%4$s” w menu konta.\n\nKażdy, kto ma Twój token, może uzyskać dostęp do Twojego konta.</string>
+    <string name="token_login_error_missing_auth_cookie">Token musi zawierać niepusty plik cookie SAPISID, __Secure-1PAPISID lub __Secure-3PAPISID.</string>
     <string name="account_picker_title">Wybierz kanał YouTube</string>
     <string name="account_picker_subtitle">To konto Google ma wiele kanałów. Wybierz ten, którego chcesz używać.</string>
     <string name="statistics">Statystyki</string>
@@ -1611,6 +1615,15 @@
     <string name="crossfade_gapless_desc">Nie stosuje płynnego przejścia między utworami, jeśli album jest bez przerw</string>
     <!-- Romanization Settings -->
     <string name="lyrics_show_translations">Tłumaczenia</string>
+    <string name="lyrics_translation_ai_running">Tłumaczenie przez AI…</string>
+    <string name="lyrics_translation_ai_shown">Przetłumaczono przez AI</string>
+    <string name="lyrics_translation_ai_available">Włącz, aby przetłumaczyć przez AI</string>
+    <string name="lyrics_translation_ai_set_up">Skonfiguruj AI, aby czytać teksty w Twoim języku</string>
+    <string name="lyrics_translation_source_shown">Dołączone do tekstu utworu</string>
+    <string name="lyrics_translation_hidden">Tłumaczenie jest gotowe. Włącz, aby je wyświetlić.</string>
+    <string name="lyrics_translation_none">Ten utwór nie wymaga tłumaczenia</string>
+    <string name="lyrics_translation_again">Przetłumacz ponownie</string>
+    <string name="lyrics_translation_again_description">Prosi AI o nowe tłumaczenie</string>
     <string name="lyrics_romanize_title">Romanizacja</string>
     <!-- Lyrics Offset Settings -->
     <string name="lyrics_offset">Przesunięcie tekstu</string>
@@ -1818,8 +1831,8 @@
     <string name="account_logout_confirm">Wylogować?</string>
     <string name="account_logout_message">Nastąpi wylogowanie z Twojego konta YouTube Music na tym urządzeniu. Pobrane i lokalne treści pozostaną dostępne.</string>
     <string name="account_sign_in">Zaloguj się</string>
-    <string name="account_keyring_required">Aplikacja Metrolist potrzebuje dostępu do systemowego pęku kluczy, aby przywrócić Twoje konto. Odblokuj pęk kluczy – Metrolist ponowi próbę automatycznie.</string>
-    <string name="account_linux_keyring_required">Aplikacja Metrolist wymaga systemowego pęku kluczy, aby przywrócić Twoje konto. Zainstaluj pakiet libsecret-tools lub odpowiedni pakiet swojej dystrybucji zapewniający narzędzie secret-tool i upewnij się, że pęk kluczy jest uruchomiony oraz odblokowany. Metrolist ponowi próbę automatycznie.</string>
+    <string name="account_keyring_required">Odblokuj systemowy pęk kluczy, aby przywrócić Twoje konto.</string>
+    <string name="account_linux_keyring_required">Aby przywrócić Twoje konto, zainstaluj narzędzie secret-tool (libsecret) i odblokuj pęk kluczy.</string>
     <string name="account_logout_webview_failed">Wylogowano, ale nie udało się usunąć profilu logowania WebView.</string>
     <string name="account_webview_remove_failed">Nie udało się usunąć profilu logowania WebView.</string>
     <string name="account_retry_cleanup">Ponów czyszczenie</string>
@@ -1834,7 +1847,6 @@
     <string name="playback_error">Błąd odtwarzania</string>
     <string name="spotify_login_title">Zaloguj się do Spotify</string>
     <string name="spotify_login_unavailable">Logowanie do Spotify niedostępne</string>
-    <string name="spotify_webview_not_writable">Logowanie do Spotify nie powiodło się, ponieważ profil WebView jest tylko do odczytu.</string>
     <string name="webview_runtime_unavailable">Nie udało się uruchomić wbudowanej przeglądarki. Zainstaluj lub napraw środowisko Microsoft Edge WebView2 Runtime, a następnie uruchom ponownie aplikację Metrolist.</string>
     <string name="spotify_session_read_failed">Nie udało się odczytać sesji Spotify.</string>
     <string name="spotify_session_sign_in">Zaloguj się do Spotify, aby kontynuować</string>
@@ -2052,6 +2064,7 @@
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
     <string name="edit_sidebar">Edytuj pasek boczny</string>
+    <string name="edit_sidebar_summary">Pozwala pokazywać, ukrywać i zmieniać kolejność elementów paska bocznego</string>
     <string name="exit_fullscreen">Wyjdź z trybu pełnoekranowego</string>
     <string name="fullscreen">Tryb pełnoekranowy</string>
     <string name="go_back">Wróć</string>
@@ -2120,16 +2133,13 @@
     <string name="shortcut_reload_app">Przeładuj aplikację</string>
     <!-- Desktop player & lyrics menu -->
     <string name="add_romanization_below_lyrics">Dodaj romanizację pod tekstem</string>
-    <string name="ai_translation">Tłumaczenie AI</string>
     <string name="allow_song_to_be_liked_again">Zezwól na ponowne polubienie utworu</string>
-    <string name="automatic_mode">Tryb automatyczny</string>
     <string name="display_gaps_between_sections">Wyświetlaj przerwy między sekcjami tekstu</string>
     <string name="downloading_percent">Pobieranie… %1$d%2$s</string>
     <string name="follow_agent_positioning_hints">Uwzględniaj wskazówki dotyczące rozmieszczenia tekstu według wykonawców</string>
     <string name="hide_lyrics">Ukryj tekst</string>
     <string name="hide_queue">Ukryj kolejkę</string>
     <string name="lyrics_menu">Menu tekstu</string>
-    <string name="manual_translate_this_track">Ręcznie: przetłumacz ten utwór</string>
     <string name="make_available_offline">Pobierz do odtwarzania offline</string>
     <string name="media_details">Szczegóły multimediów</string>
     <string name="no_provider_results_found">Nie znaleziono wyników ze źródeł</string>
@@ -2326,7 +2336,6 @@
     <string name="failed_to_load_logs">Nie udało się załadować dzienników: %1$s</string>
     <string name="logs_exported_to">Wyeksportowano dzienniki do: %1$s</string>
     <string name="failed_to_export_logs">Nie udało się wyeksportować dzienników</string>
-    <string name="expand_sidebar">Rozwiń pasek boczny</string>
     <string name="imported_playlist">Zaimportowana playlista</string>
     <string name="song_type">Utwór</string>
     <!-- Playlist Imports -->
@@ -2780,6 +2789,7 @@
     <string name="youtube_request_failed">Nie udało się wczytać treści z YouTube Music. Spróbuj ponownie.</string>
     <string name="youtube_request_failed_http">YouTube Music nie może zrealizować żądania (HTTP %1$d). Spróbuj ponownie później.</string>
     <string name="search_load_more_failed">Nie udało się wczytać kolejnych wyników.</string>
+    <string name="discord_error_activity_rejected">Discord nie mógł odczytać tej aktywności. Zmień ustawienia Rich Presence i odśwież.</string>
     <string name="discord_error_gateway_configuration">Discord odrzucił konfigurację połączenia. Zaktualizuj Metrolist przed kolejną próbą.</string>
     <string name="discord_preview_buttons_adjusted">Discord skraca długie etykiety przycisków i pomija przyciski ze zbyt długimi linkami. Ten podgląd pokazuje przyciski, które zostaną wysłane.</string>
     <string name="discord_presence_status_warning">Gdy funkcja Rich Presence jest włączona, wysyła do Discorda status „Dostępny”. Może on zastąpić status „Niewidoczny” lub „Nie przeszkadzać”, nawet po zatrzymaniu odtwarzania.</string>
@@ -3014,30 +3024,35 @@
     <string name="ai_translation_failed_empty">Tłumaczenie przez AI nie powiodło się: pusta odpowiedź</string>
     <string name="ai_translation_failed_invalid">Tłumaczenie przez AI nie powiodło się: nieprawidłowa odpowiedź</string>
     <string name="ai_translation_failed_incomplete">Tłumaczenie przez AI nie powiodło się: niepełna odpowiedź</string>
+    <string name="ai_setup_summary">Czytaj teksty utworów w Twoim języku. Bezpłatnie i bez konta.</string>
+    <string name="ai_setup_intro">Aplikacja Metrolist może wyświetlać tłumaczenie pod każdym wersem utworu. AI tworzy je w trakcie słuchania.</string>
+    <string name="ai_setup_language">Przetłumacz na</string>
+    <string name="ai_setup_free_facts">Usługa jest bezpłatna i nie wymaga konta. Aplikacja Metrolist wysyła tekst utworu do internetowej usługi AI %1$s, która może go zachować.</string>
+    <string name="ai_setup_openrouter_facts">Zalogowano do OpenRouter. Bezpłatne konto pozwala wykonać około %1$d żądań dziennie, a długi utwór może wykorzystać więcej niż jedno. Aplikacja Metrolist wysyła tekst utworu do OpenRouter, który przekazuje go firmie AI mogącej go zachować.</string>
+    <string name="ai_setup_turn_on">Włącz tłumaczenie</string>
+    <string name="ai_setup_checking">Sprawdzanie, czy wszystko działa…</string>
+    <string name="ai_setup_use_openrouter">Użyj konta OpenRouter</string>
+    <string name="ai_setup_use_free">Użyj bezpłatnej usługi bez konta</string>
+    <string name="ai_setup_openrouter_intro">OpenRouter to serwis udostępniający aplikacjom dostęp do AI. Aby połączyć go z aplikacją Metrolist:</string>
+    <string name="ai_setup_openrouter_step_open">1. Otwórz OpenRouter w przeglądarce i zaloguj się lub utwórz bezpłatne konto.</string>
+    <string name="ai_setup_openrouter_step_copy">2. Zezwól aplikacji Metrolist na dostęp. OpenRouter wyświetli kod — skopiuj go.</string>
+    <string name="ai_setup_openrouter_step_paste">3. Wróć tutaj i wklej kod.</string>
+    <string name="ai_setup_openrouter_open">Otwórz OpenRouter</string>
+    <string name="ai_setup_openrouter_open_again">Otwórz OpenRouter ponownie</string>
+    <string name="ai_setup_openrouter_code">Kod z OpenRouter</string>
+    <string name="ai_setup_openrouter_failed">Nie udało się połączyć z OpenRouter. Otwórz go ponownie, aby uzyskać nowy kod.</string>
+    <string name="ai_setup_finished_headline">Tłumaczenie jest włączone</string>
+    <string name="ai_setup_finished_description">Otwórz tekst utworu w innym języku, aby zobaczyć tłumaczenie. Aby je ukryć, otwórz menu tekstu i wyłącz opcję „%1$s”.</string>
+    <string name="ai_setup_error_busy">Usługa tłumaczenia jest zajęta. Poczekaj kilka minut i spróbuj ponownie.</string>
+    <string name="ai_setup_error_rate">Zbyt wiele tłumaczeń w krótkim czasie. Poczekaj kilka minut i spróbuj ponownie.</string>
+    <string name="ai_setup_error_network">Usługa tłumaczenia nie odpowiada. Sprawdź połączenie z internetem i spróbuj ponownie.</string>
+    <string name="ai_setup_error_daily">Twoje konto OpenRouter wykorzystało dzienny limit bezpłatnych tłumaczeń. Spróbuj ponownie jutro lub użyj bezpłatnej usługi bez konta.</string>
+    <string name="ai_setup_error_privacy">Twoje ustawienia prywatności w OpenRouter blokują bezpłatne modele AI. Zezwól tam na bezpłatne modele i spróbuj ponownie.</string>
+    <string name="ai_setup_error_sign_in">OpenRouter nie akceptuje już Twojego logowania. Zaloguj się ponownie, aby kontynuować.</string>
+    <string name="ai_setup_error_credit">Twoje konto lub klucz OpenRouter osiągnęły limit wydatków. Sprawdź limit i spróbuj ponownie.</string>
+    <string name="ai_setup_error_other">Test tłumaczenia nie powiódł się. Poczekaj kilka minut i spróbuj ponownie.</string>
     <string name="ai_setup_title">Skonfiguruj tłumaczenie tekstów utworów przez AI</string>
-    <string name="ai_setup_description">Utwórz konto OpenRouter, zaloguj się i wybierz bezpłatny model.</string>
-    <string name="ai_setup_step">Krok %1$d z %2$d</string>
-    <string name="ai_setup_account">Utwórz konto OpenRouter</string>
-    <string name="ai_setup_account_description">OpenRouter łączy Metrolist z modelami AI, które tłumaczą teksty utworów.</string>
-    <string name="ai_setup_limits">W przypadku bezpłatnych modeli limit wynosi %1$d żądań na minutę i %2$d dziennie lub %4$d dziennie po zakupie co najmniej %3$d kredytów.</string>
-    <string name="ai_setup_create_account">Utwórz konto</string>
-    <string name="ai_setup_view_limits">Sprawdź aktualne limity</string>
     <string name="ai_setup_browser_failed">Nie udało się otworzyć przeglądarki. Spróbuj ponownie.</string>
-    <string name="ai_setup_sign_in">Zaloguj się do OpenRouter</string>
-    <string name="ai_setup_configure">Wybierz model i język</string>
-    <string name="ai_setup_model_description">Ten model tłumaczy teksty utworów bezpłatnie w ramach limitów OpenRouter. Tłumaczenie jednego utworu może wymagać kilku żądań. W ustawieniach zaawansowanych możesz wybrać płatne modele i innych dostawców.</string>
-    <string name="ai_setup_verify_description">Po wybraniu opcji „Gotowe” aplikacja wyśle krótką próbkę tekstu do wybranego bezpłatnego modelu. Tłumaczenie włączy się dopiero po pomyślnym zakończeniu testu.</string>
-    <string name="ai_setup_verifying">Testowanie tłumaczenia…</string>
-    <string name="ai_setup_privacy_hint">Twoje zasady przetwarzania danych w OpenRouter wykluczają punkty końcowe tego modelu. Sprawdź opcje bezpłatnych modeli i dostawców w ustawieniach prywatności OpenRouter i spróbuj ponownie.</string>
-    <string name="ai_setup_key_hint">Zaloguj się ponownie do OpenRouter, aby zastąpić nieprawidłowy lub wygasły klucz, i spróbuj ponownie.</string>
-    <string name="ai_setup_credit_hint">Sprawdź saldo konta i limit kredytów klucza OpenRouter. Klucz OAuth może mieć własny limit. Po rozwiązaniu problemu z limitem spróbuj ponownie.</string>
-    <string name="ai_setup_rate_hint">Poczekaj i spróbuj ponownie lub wybierz inny bezpłatny model. OpenRouter ogranicza liczbę bezpłatnych żądań na minutę i na dzień. Zmiana modelu może nie wystarczyć do ominięcia limitu konta.</string>
-    <string name="ai_setup_daily_hint">Spróbuj jutro lub doładuj konto OpenRouter, aby zwiększyć dzienny limit bezpłatnych żądań. Zmiana modelu nie pozwoli ominąć tego limitu.</string>
-    <string name="ai_setup_minute_hint">Poczekaj, aż odnowi się minutowy limit żądań w OpenRouter, i spróbuj ponownie. Zmiana modelu nie pozwoli ominąć tego limitu.</string>
-    <string name="ai_setup_busy_hint">Dostępne bezpłatne modele są chwilowo zajęte. Spróbuj ponownie później.</string>
-    <string name="ai_setup_model_hint">Wybierz inny bezpłatny model lub spróbuj ponownie, gdy ten model będzie dostępny.</string>
-    <string name="ai_setup_network_hint">Sprawdź połączenie z internetem i spróbuj ponownie.</string>
-    <string name="ai_setup_response_hint">Model nie zwrócił tłumaczenia, którego można użyć. Spróbuj ponownie lub wybierz inny bezpłatny model.</string>
     <string name="ai_setup_privacy_settings">Otwórz ustawienia prywatności</string>
     <string name="ai_setup_sign_in_again">Zaloguj się ponownie</string>
     <string name="ai_setup_key_limits">Sprawdź limity klucza</string>

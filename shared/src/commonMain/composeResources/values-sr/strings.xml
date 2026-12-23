@@ -509,7 +509,6 @@
     <string name="ai_runtime">Vreme izvršavanja</string>
     <string name="ai_system_prompt_label">Sistemski upit</string>
     <string name="ai_translation_enable">Преведи текстове песама</string>
-    <string name="ai_translation_enable_description">Прикажи текст песме на свом језику испод изворних речи</string>
     <string name="ai_translation_mode_literal">Prevod</string>
     <string name="ai_translation_mode_transcribed">Transkripcija</string>
     <string name="device_language">Jezik uređaja</string>
@@ -955,8 +954,6 @@
     <string name="shortcut_next_track">Sledeća pesma</string>
     <string name="shortcut_reload_app">Ponovo učitaj aplikaciju</string>
     <!-- Desktop player & lyrics menu -->
-    <string name="ai_translation">AI prevod</string>
-    <string name="automatic_mode">Automatski mod</string>
     <string name="lyrics_menu">Meni teksta</string>
     <string name="remove_from_playlist">Ukloni iz plejliste</string>
     <string name="sleep_label">Spavaj</string>
@@ -1273,8 +1270,6 @@
     <string name="settings_resume_prompt_summary">Pitaj pre nastavljanja sačuvanog reda pri pokretanju aplikacije</string>
     <string name="settings_player_layout_summary">Promeni raspored omota i kontrola reprodukcije</string>
     <string name="settings_filter_q_summary">Q određuje širinu ili rezonancu izabranog filtera</string>
-    <string name="ai_setup_model_description">Ovaj model besplatno prevodi tekstove pesama u okviru ograničenja servisa OpenRouter. Jedna pesma može da potroši više zahteva. Plaćene modele i druge provajdere možete izabrati u naprednim podešavanjima.</string>
-    <string name="ai_setup_busy_hint">Dostupni besplatni modeli su trenutno zauzeti. Molimo pokušajte kasnije.</string>
     <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
     <!-- Support diagnostics stay in English so reports are readable across locales. -->
     <!-- Remote API (HTTP endpoints for scripts, with an optional MCP adapter for AI assistants) -->

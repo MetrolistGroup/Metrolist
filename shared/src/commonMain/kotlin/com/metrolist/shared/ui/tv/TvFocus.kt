@@ -76,9 +76,11 @@ fun RequestTvFocus(
     }
 }
 
+/** Makes scrollable text one remote stop: the D-pad scrolls it, then moves focus on once it reaches an edge. */
 @Composable
-fun Modifier.tvVerticalScrollFocus(
-    scrollState: ScrollState,
+fun Modifier.tvScrollFocus(
+    vertical: ScrollState,
+    horizontal: ScrollState,
     shape: Shape = RoundedCornerShape(12.dp),
     scrollStep: Dp = 180.dp,
 ): Modifier {
@@ -86,41 +88,16 @@ fun Modifier.tvVerticalScrollFocus(
     val scope = rememberCoroutineScope()
     var isFocused by remember { mutableStateOf(false) }
     val scrollStepPx = with(LocalDensity.current) { scrollStep.toPx() }
-    return tvFocusHighlight(shape = shape)
+    return tvFocusHighlight(shape = shape, bringIntoView = false)
         .onFocusChanged { isFocused = it.isFocused }
         .onPreviewKeyEvent { event ->
             if (!isFocused || event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-            val delta =
+            val (scrollState, delta) =
                 when (event.key) {
-                    Key.DirectionDown -> scrollStepPx
-                    Key.DirectionUp -> -scrollStepPx
-                    else -> return@onPreviewKeyEvent false
-                }
-            val target = (scrollState.value + delta).toInt().coerceIn(0, scrollState.maxValue)
-            if (target == scrollState.value) return@onPreviewKeyEvent false
-            scope.launch { scrollState.animateScrollTo(target) }
-            true
-        }.focusable()
-}
-
-@Composable
-fun Modifier.tvHorizontalScrollFocus(
-    scrollState: ScrollState,
-    shape: Shape = RoundedCornerShape(12.dp),
-    scrollStep: Dp = 180.dp,
-): Modifier {
-    if (!LocalIsTv.current) return this
-    val scope = rememberCoroutineScope()
-    var isFocused by remember { mutableStateOf(false) }
-    val scrollStepPx = with(LocalDensity.current) { scrollStep.toPx() }
-    return tvFocusHighlight(shape = shape)
-        .onFocusChanged { isFocused = it.isFocused }
-        .onPreviewKeyEvent { event ->
-            if (!isFocused || event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-            val delta =
-                when (event.key) {
-                    Key.DirectionRight -> scrollStepPx
-                    Key.DirectionLeft -> -scrollStepPx
+                    Key.DirectionDown -> vertical to scrollStepPx
+                    Key.DirectionUp -> vertical to -scrollStepPx
+                    Key.DirectionRight -> horizontal to scrollStepPx
+                    Key.DirectionLeft -> horizontal to -scrollStepPx
                     else -> return@onPreviewKeyEvent false
                 }
             val target = (scrollState.value + delta).toInt().coerceIn(0, scrollState.maxValue)

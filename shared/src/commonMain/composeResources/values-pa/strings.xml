@@ -214,7 +214,6 @@
     <string name="openrouter_auth_instruction">ਆਪਣੇ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ OpenRouter ਵੱਲੋਂ ਦਿਖਾਇਆ ਪ੍ਰਮਾਣੀਕਰਨ ਕੋਡ ਪੇਸਟ ਕਰੋ।</string>
     <string name="openrouter_auth_code">ਪ੍ਰਮਾਣੀਕਰਨ ਕੋਡ</string>
     <string name="ai_translation_enable">ਗੀਤ ਦੇ ਬੋਲਾਂ ਦਾ ਅਨੁਵਾਦ ਕਰੋ</string>
-    <string name="ai_translation_enable_description">ਅਸਲ ਬੋਲਾਂ ਦੇ ਹੇਠਾਂ ਆਪਣੀ ਭਾਸ਼ਾ ਵਿੱਚ ਗੀਤ ਦੇ ਬੋਲ ਦਿਖਾਓ</string>
     <string name="artist">ਕਲਾਕਾਰ</string>
     <string name="artist_latest_release">ਨਵੀਨਤਮ ਰਿਲੀਜ਼</string>
     <string name="error_occurred">ਇੱਕ ਗਲਤੀ ਹੋਈ</string>

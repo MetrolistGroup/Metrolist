@@ -233,7 +233,6 @@
     <string name="openrouter_auth_instruction">உங்கள் உலாவியில் OpenRouter காட்டும் அங்கீகாரக் குறியீட்டை ஒட்டவும்.</string>
     <string name="openrouter_auth_code">அங்கீகாரக் குறியீடு</string>
     <string name="ai_translation_enable">பாடல் வரிகளை மொழிபெயர்</string>
-    <string name="ai_translation_enable_description">அசல் வரிகளுக்குக் கீழே உங்கள் மொழியில் பாடல் வரிகளைக் காட்டும்</string>
     <string name="artist">கலைஞர்</string>
     <string name="artist_latest_release">சமீபத்திய வெளியீடு</string>
     <string name="error_occurred">பிழை ஏற்பட்டது</string>
