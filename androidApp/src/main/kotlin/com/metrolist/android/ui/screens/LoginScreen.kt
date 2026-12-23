@@ -171,7 +171,13 @@ internal fun loginNavigationAction(
         return LoginNavigationAction.LOAD_IN_CURRENT_WEBVIEW
     }
     val uri = runCatching { Url(url) }.getOrNull() ?: return LoginNavigationAction.BLOCK
-    if (uri.protocol.name != "https" || uri.host.isEmpty() || uri.port != 443 || uri.user != null || uri.password != null) {
+    if (uri.protocol.name != "https" ||
+        uri.host.isEmpty() ||
+        uri.host.equals("play.google.com", ignoreCase = true) ||
+        uri.port != 443 ||
+        uri.user != null ||
+        uri.password != null
+    ) {
         return LoginNavigationAction.BLOCK
     }
     // Workspace accounts can redirect to an institution's identity provider.
