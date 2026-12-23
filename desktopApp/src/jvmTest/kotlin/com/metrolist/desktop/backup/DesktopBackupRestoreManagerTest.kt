@@ -1,7 +1,10 @@
 package com.metrolist.desktop.backup
 
+import com.metrolist.desktop.playlistimport.ReviewImports
 import com.metrolist.desktop.storage.DownloadMetadataStore
 import com.metrolist.desktop.utils.desktopRestartCommand
+import com.metrolist.innertubex.InnerTube
+import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.backup.BACKUP_DATABASE_ENTRY
 import com.metrolist.shared.backup.BACKUP_MANIFEST_ENTRY
 import com.metrolist.shared.backup.BACKUP_SETTINGS_ENTRY
@@ -19,11 +22,28 @@ import com.metrolist.shared.db.recordHistoryPlay
 import com.metrolist.shared.model.AlbumTiny
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.playlistimport.MatchReason
+import com.metrolist.shared.playlistimport.PlaylistImportManager.CsvTrack
+import com.metrolist.shared.playlistimport.PlaylistImportManager.Destination
+import com.metrolist.shared.playlistimport.ReviewChoice
+import com.metrolist.shared.playlistimport.ReviewFilter
+import com.metrolist.shared.playlistimport.ReviewImportStatus
+import com.metrolist.shared.playlistimport.ReviewPlaylist
+import com.metrolist.shared.playlistimport.ReviewRow
+import com.metrolist.shared.playlistimport.ReviewWriter
+import com.metrolist.shared.playlistimport.TrackReview
 import com.metrolist.shared.settings.PortableSetting
 import com.metrolist.shared.settings.PortableSettings
 import com.metrolist.shared.settings.SettingType
 import com.metrolist.shared.settings.Settings
 import com.russhwolf.settings.PropertiesSettings
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.encodeToString
@@ -70,6 +90,97 @@ class DesktopBackupRestoreManagerTest {
         root.deleteRecursively()
         restore.parentFile?.deleteRecursively()
     }
+
+    @Test
+    fun pendingImportsSurviveRestartAndPreserveRepeatedSongsInOrder() =
+        runBlocking {
+            database.parentFile.mkdirs()
+            val db = getDatabaseBuilder(database).build()
+            val client = HttpClient(MockEngine { error("Local import attempted network access") })
+            val tube = InnerTube(client, retryDelay = {})
+            try {
+                val journal = File(root, "pending-reviews.json")
+
+                fun reopen() = ReviewWriter(db, YouTubeRepository(tube), journal)
+
+                fun pick(track: CsvTrack) =
+                    ReviewChoice(SongItem(checkNotNull(track.directReference), track.title, null, emptyList(), null, isLocal = true))
+
+                val tracks =
+                    listOf("A", "B", "A", "skip", "C").map {
+                        CsvTrack(it, "Artist", null, directReference = "file:///$it.flac", isResolvedLocalReference = true)
+                    }
+                val playlist = ReviewPlaylist("Reviewed", tracks, Destination.NewLocal, null)
+                val deferred = playlist.copy(name = "Deferred", tracks = tracks.take(1))
+                val rows = tracks.map { ReviewRow(TrackReview(it, null, emptyList(), MatchReason.MISSING), resumed = false) }
+                val chosen = pick(tracks.first())
+                rows[0].choose(chosen)
+                rows.last().choose(pick(tracks.last()))
+                val pendingBeforeSkip = rows.filter(ReviewFilter.NEEDS_REVIEW::includes)
+                rows[0].toggleSkip()
+                rows[1].toggleSkip()
+                rows[3].toggleSkip()
+                assertEquals(pendingBeforeSkip, rows.filter(ReviewFilter.NEEDS_REVIEW::includes))
+                assertEquals(listOf(rows[0], rows[1], rows[3]), rows.filter(ReviewFilter.SKIPPED::includes))
+                assertFalse(rows[1].undecided)
+                rows[0].toggleSkip()
+                rows[1].toggleSkip()
+                assertEquals(chosen, rows[0].choice)
+                assertTrue(rows[1].undecided)
+                assertEquals(listOf(rows[3]), rows.filter(ReviewFilter.SKIPPED::includes))
+                val choices = rows.map { it.choice }
+                val writer = reopen()
+                var refreshed = false
+                val imports = ReviewImports(this) { refreshed = true }
+                val submitted = CompletableDeferred<Job>()
+                val review =
+                    launch {
+                        val batch = listOf(playlist, deferred)
+                        val decisions = listOf(choices, listOf(ReviewChoice()))
+                        val job = imports.start(writer, batch, decisions)
+                        assertEquals(2, (imports.status.value as ReviewImportStatus.Saving).total)
+                        assertFailsWith<IllegalStateException> { imports.start(writer, batch, decisions) }
+                        submitted.complete(job)
+                        awaitCancellation()
+                    }
+                val background = submitted.await()
+                review.cancelAndJoin()
+                background.join()
+                val result = imports.status.value as ReviewImportStatus.Finished
+                assertTrue(refreshed)
+                assertEquals(listOf(2, 0), result.results.map { it.added })
+                assertEquals(listOf(2, 1), result.results.map { it.pending })
+                assertTrue(result.needsAttention)
+                imports.dismiss(result)
+                assertEquals(null, imports.status.value)
+                assertEquals(null, db.dao().findPlaylistByName("Deferred"))
+
+                val pending = reopen().pending().single { it.name == "Reviewed" }
+                val id = (pending.destination as Destination.EXISTING).playlist.id
+
+                suspend fun order() = db.dao().playlistSongMaps(id, 0).map { it.songId }
+                assertEquals(listOf("B", "A"), pending.tracks.map { it.title })
+                assertEquals(listOf("file:///A.flac", "file:///C.flac"), order())
+
+                val later = listOf(ReviewChoice(), pick(pending.tracks.last()))
+                val next = reopen().stageBatch(listOf(pending), listOf(later)).single()
+                assertEquals(1, reopen().save(next, later).pending)
+                assertEquals(listOf("file:///A.flac", "file:///A.flac", "file:///C.flac"), order())
+                assertFailsWith<IllegalStateException> { imports.start(reopen(), listOf(pending), listOf(later)) }
+                assertEquals(null, imports.status.value)
+
+                val last = reopen().pending().single { it.name == "Reviewed" }
+                val approved = listOf(pick(last.tracks.single()))
+                val staged = reopen().stageBatch(listOf(last), listOf(approved)).single()
+                assertEquals(0, reopen().save(staged, approved).pending)
+                assertEquals(listOf("file:///A.flac", "file:///B.flac", "file:///A.flac", "file:///C.flac"), order())
+                assertEquals("Deferred", reopen().pending().single().name)
+            } finally {
+                tube.close()
+                client.close()
+                db.close()
+            }
+        }
 
     @Test
     fun damagedDownloadCatalogPreservesOriginalAndCompleteRecordsAcrossSaves() {

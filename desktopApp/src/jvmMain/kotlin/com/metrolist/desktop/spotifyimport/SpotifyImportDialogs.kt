@@ -48,14 +48,12 @@ import com.metrolist.desktop.window.ClearWindowContentOnDispose
 import com.metrolist.desktop.window.DesktopDialogWindow
 import com.metrolist.shared.db.entities.PlaylistEntity
 import com.metrolist.shared.generated.resources.Res
-import com.metrolist.shared.generated.resources.action_import
 import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.clear_selection
 import com.metrolist.shared.generated.resources.favorites
-import com.metrolist.shared.generated.resources.import_playlists
-import com.metrolist.shared.generated.resources.import_provider_spotify
 import com.metrolist.shared.generated.resources.import_review_playlists
+import com.metrolist.shared.generated.resources.import_review_title
 import com.metrolist.shared.generated.resources.playlist_name
 import com.metrolist.shared.generated.resources.select_all
 import com.metrolist.shared.generated.resources.spotify_import_choose_destination
@@ -232,6 +230,7 @@ internal fun SpotifyPlaylistPickerDialog(
 
 @Composable
 internal fun SpotifyPlaylistPreviewDialog(
+    providerName: String,
     playlists: List<SpotifyImportManager.LoadedPlaylist>,
     selectedUri: String,
     onPlaylistSelected: (String) -> Unit,
@@ -246,7 +245,7 @@ internal fun SpotifyPlaylistPreviewDialog(
             pluralStringResource(
                 Res.plurals.import_review_playlists,
                 playlists.size,
-                stringResource(Res.string.import_provider_spotify),
+                providerName,
             ),
         state = rememberDialogState(width = 980.dp, height = 760.dp),
         visible = true,
@@ -263,7 +262,7 @@ internal fun SpotifyPlaylistPreviewDialog(
                             pluralStringResource(
                                 Res.plurals.import_review_playlists,
                                 playlists.size,
-                                stringResource(Res.string.import_provider_spotify),
+                                providerName,
                             ),
                             style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold,
@@ -409,7 +408,7 @@ internal fun SpotifyPlaylistPreviewDialog(
                                 if (playlists.size == 1) {
                                     stringResource(Res.string.spotify_import_choose_destination)
                                 } else {
-                                    pluralStringResource(Res.plurals.import_playlists, playlists.size)
+                                    stringResource(Res.string.import_review_title)
                                 },
                             )
                         }
@@ -428,7 +427,7 @@ internal fun SpotifyDestinationDialog(
     includeFavorites: Boolean = false,
     onNameChange: (String) -> Unit,
     onDestinationSelected: (Destination) -> Unit,
-    onImport: () -> Unit,
+    onReview: () -> Unit,
     onBack: () -> Unit,
     onDismissRequest: () -> Unit,
 ) {
@@ -562,10 +561,10 @@ internal fun SpotifyDestinationDialog(
                             enabled =
                                 (selectedDestination != Destination.NewSynced && selectedDestination != Destination.NewLocal) ||
                                     playlistName.isNotBlank(),
-                            onClick = onImport,
+                            onClick = onReview,
                             shapes = ButtonDefaults.shapes(),
                         ) {
-                            Text(stringResource(Res.string.action_import))
+                            Text(stringResource(Res.string.import_review_title))
                         }
                     }
                 }

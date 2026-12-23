@@ -14,6 +14,7 @@ import com.metrolist.shared.generated.resources.import_error_no_tracks_to_import
 import com.metrolist.shared.playlistimport.ImportErrorKey
 import com.metrolist.shared.playlistimport.ImportException
 import com.metrolist.shared.playlistimport.ImportSourceType
+import com.metrolist.shared.playlistimport.ReviewPlaylist
 import com.metrolist.shared.spotifyimport.SpotifyImportManager
 import org.jetbrains.compose.resources.getString
 import java.util.logging.Logger
@@ -32,7 +33,7 @@ internal fun DesktopAccountImportFlow(
     authenticationFailureLog: String,
     playlistFailureLog: String,
     onDismissRequest: () -> Unit,
-    onStatus: (String) -> Unit,
+    onReviewReady: (List<ReviewPlaylist>) -> Unit,
     onClose: () -> Unit = {},
     loginContent: @Composable (
         onCredentials: (suspend () -> Unit, suspend () -> List<DesktopImportPlaylist>) -> Unit,
@@ -97,9 +98,8 @@ internal fun DesktopAccountImportFlow(
         database = database,
         providerName = providerName,
         provider = provider,
-        logger = logger,
         onDismissRequest = onDismissRequest,
-        onStatus = onStatus,
+        onReviewReady = onReviewReady,
         loginContent = { loginContent(::authenticate) },
         pickerContent = {
             playlistPicker(

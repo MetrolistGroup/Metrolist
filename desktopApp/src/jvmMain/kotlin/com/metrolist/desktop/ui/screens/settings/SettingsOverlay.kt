@@ -438,11 +438,7 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
                         },
                         rememberMetroEqProfilePicker = { onPicked -> rememberMetroEqProfilePicker(onPicked) },
                         storageSummary = storageSummary,
-                        onClose = {
-                            UiState.showSettings = false
-                            UiState.openDevtoolsSettingsRequested = false
-                            UiState.openPlaylistImportRequested = false
-                        },
+                        onClose = dismiss,
                         editSidebarEnabled = !adaptiveLayout.navigationSuiteType.isNavigationBar,
                         onEditSidebar = {
                             UiState.showSettings = false
@@ -573,7 +569,7 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
                                 }
 
                                 SettingsPageId.BACKUP_RESTORE -> {
-                                    BackupRestoreSettingsScreen(colorScheme)
+                                    BackupRestoreSettingsScreen(colorScheme, onClose = dismiss)
                                 }
 
                                 SettingsPageId.UPDATES -> {

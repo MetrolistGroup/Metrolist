@@ -124,6 +124,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.metrolist.desktop.deviceconnect.DesktopDeviceConnect
+import com.metrolist.desktop.playlistimport.ReviewImportIndicator
 import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.auth.AuthState
 import com.metrolist.desktop.state.content.ArtistState
@@ -185,7 +186,6 @@ import com.metrolist.shared.generated.resources.shuffle
 import com.metrolist.shared.generated.resources.stop_downloading
 import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.model.previewThumbnailUrl
-import com.metrolist.shared.playlistimport.PlaylistImportProgressIndicator
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.ui.components.PlayerControlColors
@@ -235,6 +235,7 @@ fun DesktopWindowScope.CustomTitleBar(
                     Spacer(Modifier.width(12.dp))
                 }
                 AccountMenuButton()
+                if (!UiState.showSettings) ReviewImportIndicator(Modifier.weight(1f, fill = false))
                 TopBarNavigationButtons(
                     canGoBack = canGoBack,
                     canGoForward = canGoForward,
@@ -264,9 +265,6 @@ fun DesktopWindowScope.CustomTitleBar(
                 }
             },
             end = {
-                if (!UiState.showSettings) {
-                    PlaylistImportProgressIndicator()
-                }
                 ExpressiveDownloadIndicatorPill(colorScheme)
             },
         )
@@ -331,6 +329,7 @@ fun DesktopWindowScope.TopBarWithPlayer(
             startSpacing = 4.dp,
             start = {
                 AccountMenuButton()
+                if (!UiState.showSettings) ReviewImportIndicator(Modifier.weight(1f, fill = false))
                 TopBarNavigationButtons(
                     canGoBack = canGoBack,
                     canGoForward = canGoForward,
@@ -685,9 +684,6 @@ fun DesktopWindowScope.TopBarWithPlayer(
                 }
             },
             end = {
-                if (!UiState.showSettings) {
-                    PlaylistImportProgressIndicator()
-                }
                 ExpressiveDownloadIndicatorPill(colorScheme)
             },
         )
