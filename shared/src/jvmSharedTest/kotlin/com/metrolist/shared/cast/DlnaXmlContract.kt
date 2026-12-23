@@ -102,16 +102,10 @@ abstract class DlnaXmlContract {
                 assertEquals(office.device.copy(name = "Office + Kitchen"), session.state.value.movedTo)
                 assertEquals(0.4f, session.state.value.volume)
                 session.setVolume(0.5f)
-                assertEquals(
-                    listOf("GetGroupVolume", "SnapshotGroupVolume", "SetGroupVolume", "GetGroupVolume"),
-                    office.actions.filter { it.endsWith("Volume") },
-                )
-                assertTrue(
-                    office.requests
-                        .single { it.first == "SetGroupVolume" }
-                        .second
-                        .contains("<DesiredVolume>50</DesiredVolume>"),
-                )
+                assertEquals(50, office.groupVolume)
+                assertEquals(0.5f, session.state.value.volume)
+                // The volume of a single speaker would change the balance between the rooms.
+                assertFalse("SetVolume" in office.actions + kitchen.actions)
             }
         }
 
@@ -381,6 +375,9 @@ abstract class DlnaXmlContract {
         var trackUri = ""
 
         @Volatile
+        var groupVolume = 40
+
+        @Volatile
         var zoneGroupState = ""
 
         @Volatile
@@ -411,6 +408,9 @@ abstract class DlnaXmlContract {
                         else -> {
                             actions += action
                             requests += action to request
+                            if (action == "SetGroupVolume") {
+                                groupVolume = request.substringAfter("<DesiredVolume>").substringBefore("<").toInt()
+                            }
                             val fields =
                                 when (action) {
                                     "GetZoneGroupState" -> {
@@ -422,7 +422,7 @@ abstract class DlnaXmlContract {
                                     }
 
                                     "GetGroupVolume" -> {
-                                        "<CurrentVolume>40</CurrentVolume>"
+                                        "<CurrentVolume>$groupVolume</CurrentVolume>"
                                     }
 
                                     "GetPositionInfo" -> {
