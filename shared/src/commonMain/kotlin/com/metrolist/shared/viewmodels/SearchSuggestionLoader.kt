@@ -25,6 +25,7 @@ internal class SearchSuggestionLoader(
     private val cache = mutableMapOf<String, SearchSuggestions>()
     private val activeRequests = mutableListOf<Job>()
     private var query = ""
+    private var latestFailed = false
     private var pendingRequest: Job? = null
     private var nextRequestAt = TimeSource.Monotonic.markNow()
     private var failures = 0
@@ -32,8 +33,9 @@ internal class SearchSuggestionLoader(
     private var shownRequestId = 0
 
     fun load(newQuery: String) {
-        if (newQuery == query) return
+        if (newQuery == query && !latestFailed) return
         query = newQuery
+        latestFailed = false
         pendingRequest?.cancel()
         val cached = cache[newQuery]
         if (cached != null) {
@@ -79,8 +81,7 @@ internal class SearchSuggestionLoader(
         if (suggestions == null) {
             failures++
             delayNextRequest()
-            // Lets the same text load again when the user returns to it.
-            if (query == requestedQuery) query = ""
+            if (query == requestedQuery) latestFailed = true
             return
         }
         failures = 0
