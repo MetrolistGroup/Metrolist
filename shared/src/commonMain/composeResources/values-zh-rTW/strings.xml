@@ -524,6 +524,9 @@
     <string name="lyrics_text_position_left">靠左</string>
     <string name="lyrics_text_position_center">置中</string>
     <string name="lyrics_text_position_right">靠右</string>
+    <string name="lyrics_source_preference">手動歌詞來源</string>
+    <string name="lyrics_hide_status_bar_fullscreen">全螢幕下隱藏媒體控制選項</string>
+    <string name="lyrics_hide_status_bar_fullscreen_desc">歌詞全螢幕顯示時隱藏媒體控制選項</string>
     <string name="lyrics_auto_scroll">自動捲動歌詞</string>
     <string name="lyrics_show_on_player_desc">在播放器上顯示歌詞</string>
     <string name="lyrics_active_line_above_artwork_desc">將歌詞顯示於專輯封面上方，而非下方</string>
@@ -545,16 +548,62 @@
     <string name="blocked_artists">封鎖的藝人</string>
     <string name="blocked_artists_empty">沒有封鎖的藝人</string>
     <plurals name="blocked_artists_count">
-        <item quantity="other">%1$d 藝人已封鎖</item>
+        <item quantity="other">%1$d 個藝人已封鎖</item>
     </plurals>
     <!-- Settings: Android Auto -->
+    <string name="my_top_100">我的前 100 熱門清單</string>
+    <string name="uploaded_playlist_name">已上傳</string>
+    <string name="yes">是</string>
+    <string name="no">否</string>
+    <string name="voice_search">聲音搜尋</string>
+    <string name="voice_search_unavailable">聲音搜尋不支援這部裝置。</string>
+    <string name="voice_search_setting_desc">使用麥克風按鈕進行語音搜尋。按住搜尋導航項目可進行音樂搜尋。</string>
     <!-- Settings: Backup & Restore -->
     <string name="backup_restore_title">備份與還原</string>
+    <string name="spotify_sign_in">登入 Spotify</string>
+    <string name="spotify_sign_in_again">重新登入</string>
+    <string name="spotify_choose_playlists_supporting">選擇要匯入 Metrolist 的播放清單。</string>
+    <plurals name="spotify_selected_playlist_count">
+        <item quantity="other">%1$d 個播放清單已選擇</item>
+    </plurals>
+    <plurals name="spotify_playlist_count">
+        <item quantity="other">%1$d 個播放清單</item>
+    </plurals>
     <string name="import_playlist">匯入播放清單</string>
     <string name="playlist_name">名稱</string>
+    <string name="scrobble_connecting">連線中……</string>
+    <string name="scrobble_connection_failed">連線失敗</string>
+    <string name="lastfm_connect_account">連結你的 Last.fm 帳號</string>
+    <string name="lastfm_connect_title">連結 Last.fm</string>
+    <string name="listenbrainz_connect_title">連結 ListenBrainz</string>
+    <string name="fetched_lyrics">已取得的歌詞</string>
+    <string name="clear_fetched_lyrics">清除已取得的歌詞</string>
+    <string name="clear_fetched_lyrics_description">從目前的歌詞提供者重新獲取歌詞。你自己的歌詞、你為歌曲選擇的歌詞以及歌詞偏移量將保留。</string>
+    <string name="updates_install_method">更新安裝方法</string>
+    <string name="updates_install_method_desc">Root 和 Shizuku 會自動安裝更新，無需提示。</string>
+    <string name="updates_install_method_system">Android 套件安裝程式</string>
+    <string name="updates_install_method_root">Root</string>
+    <string name="updates_install_method_shizuku">Shizuku</string>
+    <string name="updates_root_unavailable">Root 存取權限被拒絕或不可用</string>
+    <string name="updates_shizuku_unavailable">Shizuku 未啟動</string>
+    <string name="updates_shizuku_denied">未授權 Shizuku</string>
+    <string name="updates_auto_install">自動安裝更新</string>
+    <string name="scrobble_create_account">創建帳號</string>
     <!-- Settings: Content Filters -->
+    <string name="hide_video_songs">隱藏音樂影片</string>
     <string name="hide_non_musical_videos_desc">保留官方MV，隱藏其他影片，例如vlog和預告片</string>
+    <string name="hide_podcasts">隱藏 Podcasts</string>
+    <string name="hide_short_songs">隱藏過短歌曲</string>
+    <string name="block_ai_slop_artists">隱藏 AI 生成音樂</string>
     <!-- Settings: Listen Together -->
+    <string name="listen_together_join_tab">加入</string>
+    <string name="listen_together_enter_code_title">輸入房間號碼</string>
+    <string name="listen_together_enter_code_hint">向你的朋友索取 8 位數房間號碼。</string>
+    <string name="listen_together_room">房間</string>
+    <string name="listen_together_create_room_title">創建房間</string>
+    <string name="listen_together_username_required">使用者名稱必填</string>
+    <string name="listen_together_copy_link">複製連結</string>
+    <string name="listen_together_copy_code">複製房間號碼</string>
     <!-- Verb for the tab that starts a room. listen_together_host names the host role. -->
     <!-- Settings: Player Style -->
     <string name="player_type">播放器類型</string>
@@ -566,8 +615,34 @@
     <string name="lyrics_timing_unsynced">未同步歌詞</string>
     <string name="lyrics_timing_line_synced">逐行同步歌詞</string>
     <string name="lyrics_timing_word_synced">逐字同步歌詞</string>
+    <string name="artwork">封面</string>
     <!-- Settings: Updates -->
+    <string name="updates_title">應用程式更新</string>
+    <string name="updates_check">檢查更新</string>
+    <string name="updates_checking">檢查更新中……</string>
+    <string name="updates_no_updates">Metrolist 已是最新版本</string>
+    <string name="updates_status_current">已更新至 Metrolist %1$s</string>
+    <string name="updates_auto_check">自動檢查更新</string>
+    <string name="updates_notifications">更新通知</string>
+    <string name="updates_nightly_builds">每晚建置版本</string>
+    <string name="updates_share_app">分享應用程式</string>
+    <string name="updates_share_apk">分享應用程式 APK</string>
+    <string name="updates_share_apk_error">無法準備用於分享的應用程式 APK。</string>
+    <string name="updates_changelogs">更新日誌</string>
+    <string name="updates_last_check">上次成功檢查更新</string>
+    <string name="updates_pending_title">待更新</string>
+    <string name="updates_installing_title">安裝更新</string>
+    <string name="updates_installing_description">下載並安裝更新</string>
+    <string name="updates_installing_prompt_description">如果出現系統更新提示，請確認。
+在應用程式更新期間，Metrolist 將短暫關閉。</string>
+    <string name="updates_install_prompt_notification_title">更新已準備好安裝</string>
+    <string name="updates_install_failed_notification_title">Metrolist 更新失敗</string>
+    <string name="updates_install_status_incompatible">此 APK 與您的裝置不相容。</string>
+    <string name="updates_version">Metrolist 版本</string>
+    <string name="updates_size">更新大小</string>
+    <string name="updates_date">日期</string>
     <!-- Release date and platform-localized relative age; no translatable text. -->
+    <string name="updates_changelog">更新日誌</string>
     <!-- Device Connect (LAN P2P, Spotify Connect-like) -->
     <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
     <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
