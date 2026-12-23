@@ -779,12 +779,12 @@
     <string name="teal_app_password">Mot de passe d'application</string>
     <string name="teal_public_notice">teal.fm enregistre vos écoutes dans votre compte, où tout le monde peut les voir.</string>
     <string name="teal_invalid_credentials">Vérifiez votre identifiant et le mot de passe de l'application</string>
-    <string name="restore_database_incompatible">Cette sauvegarde utilise la version %1$d de la base de données, mais cette application ne supporte que jusqu'à la version %2$d. Mettez Metrolist à jour et réessayez.</string>
-    <string name="restore_failed_detail">Impossible de restaurer la sauvegarde à l'étape : %1$s.\n\nCause : %2$s</string>
-    <string name="restore_error_unknown">Aucun détail disponible.</string>
+    <string name="restore_database_incompatible">Cette sauvegarde utilise la version %1$d de la base de données, mais cette application prend en charge les versions jusqu'à %2$d. Mettez à jour Metrolist et réessayez.</string>
+    <string name="restore_failed_detail">Impossible de restaurer la sauvegarde %1$s.\n\nMotif : %2$s</string>
+    <string name="restore_error_unknown">Aucune autre information n'est disponible.</string>
     <string name="restore_stage_reading_backup">Lecture du fichier de sauvegarde</string>
     <string name="restore_stage_reading_settings">Lecture des paramètres hérités</string>
-    <string name="restore_stage_validating_database">Vérification de la base de données de la sauvegarde</string>
+    <string name="restore_stage_validating_database">Vérification de la base de données de sauvegarde</string>
     <string name="restore_stage_converting_database">Conversion de la base de données héritée</string>
     <string name="restore_stage_stopping_app">Préparation de l'application pour la restauration</string>
     <string name="restore_stage_installing_database">Installation de la base de données restaurée</string>
