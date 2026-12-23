@@ -912,14 +912,12 @@ internal fun rememberAnimatedGradientStops(
 
 internal const val ALBUM_ART_SHARED_KEY = "player_album_art"
 
-internal fun Shape.asStaticShape(): Shape =
-    object : Shape {
-        override fun createOutline(
-            size: Size,
-            layoutDirection: LayoutDirection,
-            density: Density,
-        ): Outline = this@asStaticShape.createOutline(size, layoutDirection, density)
-    }
+internal fun Shape.asStaticShape(): Shape = StaticShape(this)
+
+/** Compares by its [shape], because Material drops a focused control's ring when its shape changes. */
+private data class StaticShape(
+    val shape: Shape,
+) : Shape by shape
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
