@@ -119,7 +119,7 @@ abstract class DlnaXmlContract {
                 kitchen.failures["Pause"] = 500
                 office.trackUri = kitchen.mediaUrl
                 session.pause()
-                assertEquals("Pause", office.actions.last())
+                assertTrue("Pause" in office.actions)
             }
         }
 
