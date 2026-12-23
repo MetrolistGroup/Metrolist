@@ -5,6 +5,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -63,7 +64,7 @@ internal class SearchSuggestionLoader(
             val wait = -nextRequestAt.elapsedNow()
             when {
                 wait.isPositive() -> delay(wait)
-                activeRequests.size >= MAX_ACTIVE_REQUESTS -> activeRequests.first().join()
+                activeRequests.size >= MAX_ACTIVE_REQUESTS -> select { activeRequests.forEach { request -> request.onJoin {} } }
                 else -> break
             }
         }
