@@ -2728,6 +2728,7 @@
     <string name="youtube_request_failed">Impossible de charger le contenu depuis YouTube Music. Veuillez réessayer.</string>
     <string name="youtube_request_failed_http">YouTube Music n'a pas pu traiter la requête (HTTP %1$d). Réessayez plus tard.</string>
     <string name="search_load_more_failed">Impossible de charger plus de résultats.</string>
+    <string name="discord_error_activity_rejected">Discord n'a pas pu lire cette activité. Modifiez vos paramètres « Rich Presence », puis actualisez la page.</string>
     <string name="discord_error_gateway_configuration">Discord a rejeté la connexion. Mettez à jour Metrolist puis réessayez.</string>
     <string name="discord_preview_buttons_adjusted">Discord raccourcit les textes trop longs et n'affiche pas les boutons dont les liens sont trop longs . Cet aperçu montre les boutons tels qu'ils apparaîtront.</string>
     <string name="discord_presence_status_warning">Le partage d'activité affiche vos écoutes sur Discord à la place du statut En ligne. Les statuts Invisible et Ne pas déranger peuvent être remplacés même quand la lecture est arrêtée.</string>
