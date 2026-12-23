@@ -340,7 +340,12 @@ internal fun bestTrackMatch(
 ): SongItem? {
     val recording = Recording(source.title, listOf(source.artist), source.album, source.durationSeconds)
     if (recording.name.isBlank() || (source.artist.isNotBlank() && recording.artist.isBlank())) return null
-    val ranked = songs.mapNotNull { recording.candidate(it, allowMissingRemaster = allowMissingRemaster) }.distinctBy { it.song.id }.sortedWith(evidence)
+    val ranked =
+        songs
+            .mapNotNull {
+                recording.candidate(it, allowMissingRemaster = allowMissingRemaster)
+            }.distinctBy { it.song.id }
+            .sortedWith(evidence)
     if (ranked.isEmpty() || (source.artist.isBlank() && ranked.size != 1)) return null
     return recording.preferredCopy(ranked, cachedOnly = null)?.song
 }

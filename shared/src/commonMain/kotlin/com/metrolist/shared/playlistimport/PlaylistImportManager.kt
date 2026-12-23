@@ -328,6 +328,7 @@ class PlaylistImportManager(
                             }
                             importedSongCount++
                             persistedLikes += song
+                            recovery?.onFavoriteStored?.invoke(song.id)
                             onProgress(importedSongCount, importSongs.size, song)
                         }
 
@@ -336,6 +337,7 @@ class PlaylistImportManager(
                             database.useWriterConnection { connection ->
                                 connection.immediateTransaction { persistSongToFavorites(song, now, isNewLike = false) }
                             }
+                            recovery?.onFavoriteStored?.invoke(song.id)
                         }
                         val remoteSongs = songsToLike.filterNot(SongItem::isLocal)
                         val remoteById = remoteSongs.associateBy(SongItem::id)
@@ -479,16 +481,19 @@ class PlaylistImportManager(
                 }
                 var failedSongCount = 0
                 var firstFailure: Throwable? = null
-                importSongs.forEach { song ->
+                importSongs.forEachIndexed { index, song ->
                     val occurrence = nextOccurrence(song)
                     val addedRemotely = remoteCounts.getOrElse(song.id) { 0 } < occurrence
                     if (addedRemotely) {
                         val addResult = addRemoteSong(remoteId, song.id, occurrence, session)
                         if (addResult.isFailure) {
+                            // A failed occurrence must not consume the next copy of this recording.
+                            requestedCounts[song.id] = occurrence - 1
+                            recovery?.onRemoteAddFailed?.invoke(index)
                             failedSongCount++
                             if (firstFailure == null) firstFailure = addResult.exceptionOrNull()
                             onProgress(importedSongCount, importSongs.size, song)
-                            return@forEach
+                            return@forEachIndexed
                         }
                         remoteCounts[song.id] = occurrence
                     }
@@ -745,6 +750,8 @@ class PlaylistImportManager(
         val completedOccurrences: Map<String, Int>,
         val onRemoteCreateStarted: () -> Unit,
         val onRemotePlaylistStored: () -> Unit,
+        val onRemoteAddFailed: (Int) -> Unit,
+        val onFavoriteStored: (String) -> Unit,
         val onPlaylistCreated: suspend (PlaylistEntity) -> Unit,
     )
 

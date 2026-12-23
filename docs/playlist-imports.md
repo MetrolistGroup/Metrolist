@@ -19,3 +19,7 @@ Cancelling before confirmation leaves your playlists unchanged. After confirming
 Return to **Pending reviews** in the import settings on the same device. For a synced playlist, use the original account and check that you still have permission to edit it. Select the recording and save your changes. Metrolist tries to restore the song to its original position. If that position is unavailable, the song goes at the end.
 
 If an import stops partway through, check **Pending reviews** before starting a new import.
+
+If Metrolist lost the response when creating a synced playlist, check YouTube Music first. Only choose **Playlist missing, review again** if you verified that the playlist was never created. **Later** keeps that group pending while you review the others.
+
+Restoring an older database can remove songs already added to a local playlist. While that import still has pending songs, missing entries return to review without a selection. You can also skip entries you removed intentionally.

@@ -5081,6 +5081,9 @@
     <!-- Translators: Progress or status message for saving tracks in the playlist import. %1$d is the saved track count; %2$d is the total track count. -->
     <string name="import_status_saving_tracks">Saving to library: %1$d / %2$d…</string>
     <string name="import_review_pending">Pending reviews</string>
+    <string name="import_review_check_creation">Check YouTube Music first</string>
+    <string name="import_review_creation_unknown">YouTube Music did not confirm whether it created “%1$s”. Check your playlists before retrying. If it already exists, retrying could create a duplicate.</string>
+    <string name="import_review_retry_creation">Playlist missing, review again</string>
     <string name="import_review_pending_count">Songs saved for later · %1$d    Playlists · %2$d</string>
     <string name="import_review_pending_error">Could not load pending reviews. Try again.</string>
     <string name="import_review_title">Review import</string>
