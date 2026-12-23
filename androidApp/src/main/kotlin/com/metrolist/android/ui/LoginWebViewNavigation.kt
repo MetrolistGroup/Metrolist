@@ -24,7 +24,8 @@ internal fun isTrustedLoginUrl(
     return when (root) {
         // Google sign-in can pass through interstitials such as gds.google.com and regional hosts such as accounts.google.co.uk.
         "youtube.com" -> {
-            host == "google.com" || host.endsWith(".google.com") || REGIONAL_GOOGLE_ACCOUNTS.matches(host)
+            host != "play.google.com" &&
+                (host == "google.com" || host.endsWith(".google.com") || REGIONAL_GOOGLE_ACCOUNTS.matches(host))
         }
 
         "spotify.com", "deezer.com", "tidal.com" -> {
