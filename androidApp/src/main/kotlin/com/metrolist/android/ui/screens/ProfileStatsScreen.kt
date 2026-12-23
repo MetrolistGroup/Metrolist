@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.metrolist.android.LocalMiniPlayerBottomInset
+import com.metrolist.android.data.ALL_PLAYS
 import com.metrolist.android.data.HistoryEntry
 import com.metrolist.android.data.PlayHistoryRepository
 import com.metrolist.shared.generated.resources.Res
@@ -78,7 +79,6 @@ import java.time.format.TextStyle
 import java.time.temporal.TemporalAdjusters
 import java.util.Locale
 
-private const val STATS_HISTORY_LIMIT = 20000
 private const val RANK_LIMIT = 10
 
 private enum class StatsPeriod { DAY, WEEK, MONTH, YEAR }
@@ -185,7 +185,7 @@ fun ProfileStatsScreen(onNavigateBack: () -> Unit) {
     val repository = koinInject<PlayHistoryRepository>()
     var history by remember { mutableStateOf<List<HistoryEntry>>(emptyList()) }
     LaunchedEffect(Unit) {
-        history = runCatching { repository.getRecentHistory(limit = STATS_HISTORY_LIMIT) }.getOrDefault(emptyList())
+        history = runCatching { repository.getRecentPlays(limit = ALL_PLAYS) }.getOrDefault(emptyList())
     }
 
     var period by remember { mutableStateOf(StatsPeriod.DAY) }

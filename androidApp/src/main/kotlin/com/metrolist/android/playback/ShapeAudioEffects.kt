@@ -102,13 +102,15 @@ internal class ShapeAudioEffects(
             current?.let { runCatching { it.enabled = false } }
             return current
         }
+        var effect = current
         return try {
-            val effect = current ?: create()
+            effect = effect ?: create()
             apply(effect)
             effect.enabled = true
             effect
         } catch (error: Exception) {
             Timber.w(error, "Sound shape effect unavailable on this device")
+            runCatching { effect?.release() }
             null
         }
     }

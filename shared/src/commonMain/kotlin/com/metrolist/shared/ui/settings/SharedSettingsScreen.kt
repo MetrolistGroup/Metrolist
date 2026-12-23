@@ -724,7 +724,14 @@ private fun SettingsPageList(
     LaunchedEffect(page.id, highlightedItemId, highlightedGroupIndex) {
         if (highlightedGroupIndex >= 0) listState.scrollToItem(highlightedGroupIndex)
     }
-    val hasPreview = page.id == SettingsPageId.LYRICS
+    val hasGlassPreview = page.id == SettingsPageId.GLASS_CUSTOM
+    val hasPreview = page.id == SettingsPageId.LYRICS || hasGlassPreview
+    val preview: @Composable (Modifier) -> Unit =
+        if (hasGlassPreview) {
+            { GlassSettingsPreview(showWidget = page.groups.any { it.id == "widgetGlassGroup" }, modifier = it) }
+        } else {
+            lyricsPreview
+        }
     val fixedPreview = hasPreview && !LocalIsTv.current
     val effectiveOnRefresh = onRefresh.takeIf { isPullToRefreshSupported && !LocalIsTv.current }
     BoxWithConstraints(Modifier.fillMaxSize().padding(top = if (fixedPreview) contentPadding.calculateTopPadding() else 0.dp)) {
@@ -836,7 +843,7 @@ private fun SettingsPageList(
             }
             if (hasPreview && !fixedPreview) {
                 item("lyrics_preview") {
-                    lyricsPreview(
+                    preview(
                         Modifier
                             .fillMaxWidth()
                             .padding(top = 16.dp)
@@ -848,7 +855,7 @@ private fun SettingsPageList(
         }
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(if (fixedPreview) 16.dp else 0.dp)) {
             if (fixedPreview) {
-                lyricsPreview(Modifier.fillMaxWidth().height(previewHeight).padding(horizontal = 16.dp))
+                preview(Modifier.fillMaxWidth().height(previewHeight).padding(horizontal = 16.dp))
             }
             if (effectiveOnRefresh != null) {
                 SettingsPullToRefreshPageList(

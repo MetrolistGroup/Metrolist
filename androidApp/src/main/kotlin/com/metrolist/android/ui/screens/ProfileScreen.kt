@@ -13,6 +13,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import com.metrolist.android.data.ALL_PLAYS
 import com.metrolist.shared.generated.resources.streak_days_unit
 import com.metrolist.shared.generated.resources.streak_recover_button
 import com.metrolist.shared.generated.resources.streak_recover_desc
@@ -169,7 +170,6 @@ import java.time.temporal.TemporalAdjusters
 import java.time.temporal.WeekFields
 import java.util.Locale
 
-private const val HISTORY_SCAN_LIMIT = 10000
 private const val RECENT_SONG_COUNT = 10
 private const val PICKER_SONG_COUNT = 60
 
@@ -185,7 +185,7 @@ fun ProfileScreen(
 
     var history by remember { mutableStateOf<List<HistoryEntry>>(emptyList()) }
     LaunchedEffect(Unit) {
-        history = runCatching { repository.getRecentPlays(limit = HISTORY_SCAN_LIMIT) }.getOrDefault(emptyList())
+        history = runCatching { repository.getRecentPlays(limit = ALL_PLAYS) }.getOrDefault(emptyList())
     }
 
     val recentSongs = remember(history) { history.distinctBy { it.songId }.take(PICKER_SONG_COUNT) }

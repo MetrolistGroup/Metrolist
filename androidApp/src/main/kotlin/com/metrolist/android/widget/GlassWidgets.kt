@@ -1,5 +1,6 @@
 package com.metrolist.android.widget
 
+import com.metrolist.android.data.ALL_PLAYS
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
@@ -146,7 +147,6 @@ class GlassStreakWidgetReceiver : GlassDataReceiver()
 class GlassTopWidgetReceiver : GlassDataReceiver()
 
 object GlassWidgets {
-    private const val HISTORY_LIMIT = 10_000
     private const val DATA_REFRESH_GAP_MS = 45_000L
     private const val AVATAR_MAX_SIDE = 480
 
@@ -284,7 +284,7 @@ object GlassWidgets {
                 .filterValues { it.isNotEmpty() }
         if (idsByKind.isEmpty()) return
 
-        val history = GlobalContext.get().get<PlayHistoryRepository>().getRecentPlays(limit = HISTORY_LIMIT)
+        val history = GlobalContext.get().get<PlayHistoryRepository>().getRecentPlays(limit = ALL_PLAYS)
         val restored = parseStreakRecoveries(Settings.shared.streakRecoveries).flatMapTo(mutableSetOf()) { it.restored }
         val streak = computeStreaks(history.map { it.playedAt }, restored)
         val tier = FlameTier.forStreak(streak.current)

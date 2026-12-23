@@ -15,6 +15,7 @@ import androidx.work.WorkerParameters
 import com.metrolist.android.App
 import com.metrolist.android.MainActivity
 import com.metrolist.android.R
+import com.metrolist.android.data.ALL_PLAYS
 import com.metrolist.android.data.PlayHistoryRepository
 import com.metrolist.android.ui.screens.computeStreaks
 import com.metrolist.android.ui.screens.localDate
@@ -38,7 +39,7 @@ class StreakReminderWorker(
         (applicationContext as App).startup.await()
 
         val history =
-            runCatching { GlobalContext.get().get<PlayHistoryRepository>().getRecentPlays(limit = HISTORY_LIMIT) }
+            runCatching { GlobalContext.get().get<PlayHistoryRepository>().getRecentPlays(limit = ALL_PLAYS) }
                 .getOrNull() ?: return Result.retry()
         val restored = parseStreakRecoveries(settings.streakRecoveries).flatMapTo(mutableSetOf()) { it.restored }
         val streak = computeStreaks(history.map { it.playedAt }, restored)
@@ -86,7 +87,6 @@ class StreakReminderWorker(
         private const val CHANNEL_ID = "streak_reminder"
         private const val NOTIFICATION_ID = 4302
         private const val WORK_NAME = "streak-reminder"
-        private const val HISTORY_LIMIT = 10000
 
         /** Milliseconds from [now] until the next time the clock reads [hour]:00. */
         internal fun delayUntilNext(
@@ -112,7 +112,7 @@ class StreakReminderWorker(
                 PeriodicWorkRequestBuilder<StreakReminderWorker>(24, TimeUnit.HOURS)
                     .setInitialDelay(delayUntilNext(hour), TimeUnit.MILLISECONDS)
                     .build()
-            workManager.enqueueUniquePeriodicWork(WORK_NAME, ExistingPeriodicWorkPolicy.UPDATE, request)
+            workManager.enqueueUniquePeriodicWork(WORK_NAME, ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE, request)
         }
     }
 }

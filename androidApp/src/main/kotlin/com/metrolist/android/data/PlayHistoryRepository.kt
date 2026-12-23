@@ -80,6 +80,9 @@ data class HistoryArtistStat(
     val thumbnailUrl: String?,
 )
 
+// shortcut: loads every play into memory, move totals and unique days into SQL if profile or widgets get slow.
+const val ALL_PLAYS = Int.MAX_VALUE
+
 class PlayHistoryRepository(
     private val database: MusicDatabase,
     private val dao: DatabaseDao,

@@ -378,6 +378,10 @@ internal fun SettingsUiRegistryBuilder.registerExtraSettings(host: SharedSetting
         tone = SettingsTone.PURPLE,
         searchTerms = listOf("kaca", "glass", "blur", "widget", "transparan", "transparent"),
     ) {
+        val glassNow = Triple(settings.glassBlurRadius, settings.glassTintStrength, settings.glassRimStrength)
+        val glassPresets = mapOf("soft" to Triple(28f, 0.14f, 1f), "clear" to Triple(12f, 0.06f, 1.5f), "dense" to Triple(44f, 0.26f, 0.7f))
+
+        fun activeMark(key: String) = if (glassPresets[key] == glassNow) "✓" else null
         group("glassLook", stringResource(Res.string.ux_glass_look)) {
             switch(
                 id = "glassLookEnabled",
@@ -388,17 +392,17 @@ internal fun SettingsUiRegistryBuilder.registerExtraSettings(host: SharedSetting
                 settings.liquidGlass = it
                 settings.floatingNavBar = it
             }
-            action(id = "glassPresetSoft", title = stringResource(Res.string.ux_preset_soft), description = stringResource(Res.string.ux_preset_soft_desc)) {
+            action(id = "glassPresetSoft", title = stringResource(Res.string.ux_preset_soft), description = stringResource(Res.string.ux_preset_soft_desc), valueLabel = activeMark("soft")) {
                 settings.glassBlurRadius = 28f
                 settings.glassTintStrength = 0.14f
                 settings.glassRimStrength = 1f
             }
-            action(id = "glassPresetClear", title = stringResource(Res.string.ux_preset_clear), description = stringResource(Res.string.ux_preset_clear_desc)) {
+            action(id = "glassPresetClear", title = stringResource(Res.string.ux_preset_clear), description = stringResource(Res.string.ux_preset_clear_desc), valueLabel = activeMark("clear")) {
                 settings.glassBlurRadius = 12f
                 settings.glassTintStrength = 0.06f
                 settings.glassRimStrength = 1.5f
             }
-            action(id = "glassPresetDense", title = stringResource(Res.string.ux_preset_dense), description = stringResource(Res.string.ux_preset_dense_desc)) {
+            action(id = "glassPresetDense", title = stringResource(Res.string.ux_preset_dense), description = stringResource(Res.string.ux_preset_dense_desc), valueLabel = activeMark("dense")) {
                 settings.glassBlurRadius = 44f
                 settings.glassTintStrength = 0.26f
                 settings.glassRimStrength = 0.7f

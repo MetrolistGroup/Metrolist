@@ -1,5 +1,6 @@
 package com.metrolist.android.widget
 
+import com.metrolist.android.data.ALL_PLAYS
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -19,7 +20,6 @@ import kotlinx.coroutines.CancellationException
 import org.koin.core.context.GlobalContext
 import timber.log.Timber
 
-private const val STREAK_HISTORY_LIMIT = 10000
 
 class StreakWidgetReceiver : AppWidgetProvider() {
     override fun onUpdate(
@@ -45,7 +45,7 @@ object StreakWidgets {
         val appWidgetManager = AppWidgetManager.getInstance(context) ?: return
         val widgetIds = appWidgetManager.getAppWidgetIds(ComponentName(context, StreakWidgetReceiver::class.java))
         if (widgetIds.isEmpty()) return
-        val history = GlobalContext.get().get<PlayHistoryRepository>().getRecentPlays(limit = STREAK_HISTORY_LIMIT)
+        val history = GlobalContext.get().get<PlayHistoryRepository>().getRecentPlays(limit = ALL_PLAYS)
         val restored = parseStreakRecoveries(Settings.shared.streakRecoveries).flatMapTo(mutableSetOf()) { it.restored }
         val streak = computeStreaks(history.map { it.playedAt }, restored)
         val openApp =
