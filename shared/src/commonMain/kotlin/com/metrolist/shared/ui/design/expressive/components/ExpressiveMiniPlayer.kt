@@ -95,6 +95,7 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.theme.rememberReducedMotion
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.tv.tvRowActions
+import com.metrolist.shared.ui.utils.turn
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
@@ -233,7 +234,7 @@ fun ExpressiveMiniPlayer(
                         modifier =
                             Modifier
                                 .size(artworkSize)
-                                .graphicsLayer { rotationZ = artworkShapeRotation.value }
+                                .turn { artworkShapeRotation.value }
                                 .clip(artworkShape)
                                 .then(
                                     if (settings.expressiveMiniPlayerArtworkPlayback) {
