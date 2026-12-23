@@ -1647,6 +1647,8 @@
     <string name="cast_playback_failed">Urządzenie do przesyłania muzyki nie mogło wykonać tej czynności odtwarzania.</string>
     <string name="cast_stream_port_unavailable">Nie udało się otworzyć lokalnego portu do przesyłania dźwięku. Sprawdź, czy sieć jest dostępna.</string>
     <string name="cast_stream_unreachable">Głośnik nie zażądał strumienia audio. Sprawdź, czy zapora sieciowa zezwala na połączenia przychodzące z głośnika w celu przesyłania dźwięku i czy oba urządzenia są w tej samej sieci.</string>
+    <string name="cast_sonos_upnp_disabled">Sonos blokuje aplikację Metrolist. W aplikacji Sonos otwórz Konto > Prywatność i bezpieczeństwo > Bezpieczeństwo połączenia i włącz UPnP.</string>
+    <string name="cast_receiver_taken_over">Przesyłanie zostało zakończone, ponieważ na tym głośniku zaczęło odtwarzać się coś innego.</string>
     <string name="lyrics_romanize_as_main">Romanizowane teksty jako główne</string>
     <string name="lyrics_romanization_syllable_title">Romanizacja sylab pod słowami</string>
     <string name="lyrics_romanization_syllable_description">Wyświetla romanizację pod każdym słowem w tekstach synchronizowanych co do słowa (styl Apple Music)</string>
