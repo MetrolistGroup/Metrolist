@@ -221,8 +221,14 @@ class MusicQueue {
         val newSongs = if (preventDuplicates) playableSongs.distinctBy { it.id }.filterNot { it.id == currentId } else playableSongs
         if (newSongs.isEmpty()) return
         val entries = newSongs.map { Entry(nextEntryKey++, it) }
+        val originalInsertAt =
+            when {
+                !isShuffled -> insertAt
+                insertAt == displayedEntries.size -> originalEntries.size
+                else -> originalIndexAheadOfGenerated(displayedEntries.getOrNull(_currentIndex.value))
+            }
         displayedEntries = displayedEntries.toMutableList().apply { addAll(insertAt, entries) }
-        originalEntries = originalEntries.toMutableList().apply { addAll(if (isShuffled) size else insertAt, entries) }
+        originalEntries = originalEntries.toMutableList().apply { addAll(originalInsertAt, entries) }
         publishItems(_currentIndex.value + if (insertAt <= _currentIndex.value) entries.size else 0)
     }
 
@@ -265,8 +271,25 @@ class MusicQueue {
         val moved = displayedEntries[from]
         if (updatedItem != null) moved.song = updatedItem
         displayedEntries = displayedEntries.toMutableList().apply { add(to, removeAt(from)) }
-        if (!isShuffled) originalEntries = displayedEntries
-        publishItems(displayedEntries.indexOf(current))
+        val currentIndex = displayedEntries.indexOf(current)
+        val playsNext = to == currentIndex + 1
+        if (!isShuffled) {
+            originalEntries = displayedEntries
+        } else if (moved !== current && (playsNext || updatedItem != null)) {
+            // Songs played next and promoted suggestions keep that place when shuffle is turned off.
+            originalEntries = originalEntries - moved
+            val originalTo = if (playsNext) originalEntries.indexOf(current) + 1 else originalIndexAheadOfGenerated(current)
+            originalEntries = originalEntries.toMutableList().apply { add(originalTo, moved) }
+        }
+        publishItems(currentIndex)
+    }
+
+    // Manually added songs have to stay ahead of the generated ones when shuffle is turned off.
+    private fun originalIndexAheadOfGenerated(current: Entry?): Int {
+        val originalCurrentIndex = originalEntries.indexOf(current)
+        return originalEntries.indices.firstOrNull {
+            it > originalCurrentIndex && originalEntries[it].song.queueSourceTitle.isRecommendationGeneratedQueueSource()
+        } ?: originalEntries.size
     }
 
     fun reorder(order: List<Int>) {
