@@ -1065,6 +1065,7 @@
             android:name=".ui.screens.CrashActivity"
             android:exported="false"
             android:excludeFromRecents="true"
+            android:theme="@style/Theme.Metrolist"
             android:process=":crash" />
 
         <activity

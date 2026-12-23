@@ -58,6 +58,9 @@ import com.metrolist.shared.discord.IosDiscordPresenceEffect
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.backup_filename_prefix
+import com.metrolist.shared.generated.resources.crash_continue
+import com.metrolist.shared.generated.resources.crash_description_continue
+import com.metrolist.shared.generated.resources.crash_share_logs
 import com.metrolist.shared.generated.resources.import_playlist
 import com.metrolist.shared.generated.resources.playlist_imports_title
 import com.metrolist.shared.listentogether.IosListenTogetherPlayback
@@ -92,6 +95,8 @@ import com.metrolist.shared.storage.IosAudioDownloadManager
 import com.metrolist.shared.storage.ResizableImageDiskCache
 import com.metrolist.shared.ui.IosDisplayRegionsHost
 import com.metrolist.shared.ui.crash.CrashLogsScreen
+import com.metrolist.shared.ui.crash.CrashScreen
+import com.metrolist.shared.ui.crash.CrashTheme
 import com.metrolist.shared.ui.listentogether.listenTogetherPresentationMessages
 import com.metrolist.shared.ui.mobile.IosLoginScreen
 import com.metrolist.shared.ui.mobile.MobileApp
@@ -749,16 +754,31 @@ fun MainViewController(): UIViewController {
     if (IosCrashRecovery.hasPendingReport) {
         return ComposeUIViewController {
             val presenter = LocalUIViewController.current
+            val report = remember { IosCrashRecovery.pendingReport() }
             var showingReport by remember { mutableStateOf(true) }
+            var showingLogs by remember { mutableStateOf(false) }
+            val share = { text: String -> IosNativeFiles.shareText(presenter, text) }
             if (showingReport) {
-                MaterialTheme {
-                    CrashLogsScreen(IosCrashRecovery, onClose = {
-                        IosCrashRecovery.acknowledge()
-                        MetrolistPlatform.initialize()
-                        notifyIosAutomaticBackupSettingsChanged()
-                        configureIosImageLoader()
-                        showingReport = false
-                    }, onShare = { IosNativeFiles.shareText(presenter, it) })
+                CrashTheme {
+                    if (showingLogs) {
+                        CrashLogsScreen(IosCrashRecovery, onClose = { showingLogs = false }, onShare = share)
+                    } else {
+                        CrashScreen(
+                            report = report,
+                            description = stringResource(Res.string.crash_description_continue),
+                            continueLabel = stringResource(Res.string.crash_continue),
+                            shareLabel = stringResource(Res.string.crash_share_logs),
+                            onContinue = {
+                                IosCrashRecovery.acknowledge()
+                                MetrolistPlatform.initialize()
+                                notifyIosAutomaticBackupSettingsChanged()
+                                configureIosImageLoader()
+                                showingReport = false
+                            },
+                            onShare = share,
+                            onLogs = { showingLogs = true },
+                        )
+                    }
                 }
             } else {
                 MetrolistIOSApp()
