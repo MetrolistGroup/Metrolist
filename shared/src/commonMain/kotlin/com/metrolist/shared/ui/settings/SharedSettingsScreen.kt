@@ -239,6 +239,8 @@ internal fun SharedSettingsRegistryScreen(
                 .onSizeChanged { containerWidth = it.width }
                 .then(hingeSplit.modifier),
     ) {
+        // Guessing the layout before the first measure would compose a page and discard it along with any work it started.
+        if (!host.singlePane && containerWidth == 0) return@Box
         val previousPageId = pageStack.dropLast(1).lastOrNull()?.let { runCatching { SettingsPageId.valueOf(it) }.getOrNull() }
         if (expanded) {
             val detailPageId = selectedPageId ?: registry.pages.firstOrNull { !it.custom }?.id

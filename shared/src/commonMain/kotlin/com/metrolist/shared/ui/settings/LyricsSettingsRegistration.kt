@@ -104,6 +104,7 @@ internal fun SettingsUiRegistryBuilder.registerLyricsSettings(host: SharedSettin
                             onSettingValueChanged()
                         },
                         onDone = null,
+                        sliderColors = denseSliderColors(),
                         title = stringResource(Res.string.global_lyrics_offset),
                     )
                     Text(

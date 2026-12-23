@@ -123,8 +123,8 @@
     <string name="clipboard_copy_failed">클립보드에 복사하지 못했습니다</string>
     <string name="edit_lyrics">가사 편집</string>
     <string name="lyrics_song_artist">노래 아티스트</string>
-    <string name="lyrics_capability_line_syllable">줄 단위, 음절 단위</string>
-    <string name="lyrics_capability_line_syllable_unsynced">줄 단위, 음절 단위, 동기화 안 됨</string>
+    <string name="lyrics_capability_line_syllable">줄 단위, 단어 단위</string>
+    <string name="lyrics_capability_line_syllable_unsynced">줄 단위, 단어 단위, 동기화 안 됨</string>
     <string name="lyrics_capability_line_unsynced">줄 단위, 동기화 안 됨</string>
     <string name="lyrics_capability_line">줄 단위</string>
     <string name="lyrics_capability_unsynced">동기화 안 됨</string>
@@ -226,8 +226,8 @@
     <string name="auto_load_more">비슷한 노래 자동 추가</string>
     <string name="auto_load_more_desc">라디오와 믹스 대기열이 끝나갈 때 비슷한 노래를 자동으로 추가합니다</string>
     <string name="classic_recommendations">이전 방식 추천</string>
-    <string name="classic_recommendations_desc">내 청취 기록으로 빠른 선곡을 만들고, 내 YouTube 다음 곡을 Metrolist 13처럼 순서대로 재생합니다</string>
-    <string name="classic_recommendations_desc_desktop">내 YouTube 다음 곡을 Metrolist 13처럼 순서대로 재생합니다</string>
+    <string name="classic_recommendations_desc">내 재생 기록으로 빠른 선곡을 만들고, YouTube의 개인 맞춤 다음 곡 목록을 Metrolist 13처럼 순서대로 재생합니다</string>
+    <string name="classic_recommendations_desc_desktop">YouTube의 개인 맞춤 다음 곡 목록을 Metrolist 13처럼 순서대로 재생합니다</string>
     <string name="skip_silence">무음 건너뛰기</string>
     <string name="audio_normalization">오디오 음량 평준화</string>
     <string name="auto_skip_next_on_error">오류 발생 시 다음 곡으로 자동 건너뛰기</string>
@@ -257,8 +257,8 @@
     <string name="song_cache_location_internal_desc">앱 저장공간 안에 숨겨짐</string>
     <string name="song_cache_location_shared_media">공유 미디어 폴더</string>
     <string name="song_cache_location_shared_media_desc">Android/media 아래에 있어 파일 관리자와 미디어 스캐너에서 보임</string>
-    <string name="song_cache_location_custom">맞춤 폴더</string>
-    <string name="song_cache_location_custom_desc">Storage Access Framework를 통해 선택한 맞춤 폴더</string>
+    <string name="song_cache_location_custom">사용자 지정 폴더</string>
+    <string name="song_cache_location_custom_desc">Storage Access Framework로 선택한 폴더</string>
     <string name="song_cache_directory">노래 캐시 폴더</string>
     <string name="size_used">%1$s 사용됨</string>
     <string name="storage_in_total">총 %1$s</string>
@@ -288,12 +288,12 @@
     <string name="disable_animated_artwork_on_mobile_data_desc">움직이는 아트워크가 캐시되어 있어도 모바일 데이터에서는 정지된 아트워크를 표시합니다</string>
     <string name="enable_animated_covers_desc">사용 가능한 경우 Spotify 및 Apple Music의 움직이는 커버를 표시합니다. 저장공간과 모바일 데이터를 더 사용합니다.</string>
     <string name="pause_listen_history">재생 기록 일시중지</string>
-    <string name="settings_history_playlists">청취 기록 재생목록</string>
-    <string name="settings_history_playlists_desc">청취 기록으로 주간 및 월간 재생목록을 만듭니다. 자동으로 갱신되며 보관함에 표시됩니다.</string>
+    <string name="settings_history_playlists">재생 기록 재생목록</string>
+    <string name="settings_history_playlists_desc">재생 기록으로 주간 및 월간 재생목록을 만듭니다. 자동으로 갱신되며 보관함에 표시됩니다.</string>
     <string name="history_playlist_weekly">주간 많이 들은 노래</string>
     <string name="history_playlist_monthly">월간 많이 들은 노래</string>
     <string name="queue_youtube_history_when_offline">오프라인일 때 YouTube 기록 저장해 두기</string>
-    <string name="queue_youtube_history_when_offline_desc">청취 보고를 이 기기에 저장해 두었다가, 앱이 실행 중일 때 다시 연결되면 재전송합니다. 기록이 일시중지된 동안에는 재생을 기록하지 않습니다.</string>
+    <string name="queue_youtube_history_when_offline_desc">재생 기록을 이 기기에 저장하고, 앱이 실행 중 다시 연결되면 재전송합니다. 재생 기록이 일시중지된 동안에는 재생을 기록하지 않습니다.</string>
     <string name="search_history">기록 검색</string>
     <string name="hide_recent_searches">“최근 검색에서” 숨기기</string>
     <string name="pause_search_history">검색 기록 일시중지</string>
@@ -320,17 +320,17 @@
     <string name="restore_hidden_item_title">다시 표시할까요?</string>
     <string name="restore_hidden_item_message">“%1$s” 항목을 다시 표시할까요?</string>
     <string name="unblock_artist_title">아티스트 차단을 해제할까요?</string>
-    <string name="unblock_artist_message">“%1$s” 아티스트를 대기열, 추천, 통계에 다시 허용할까요?</string>
+    <string name="unblock_artist_message">“%1$s” 아티스트를 대기열, 추천, 통계에서 다시 허용할까요?</string>
     <string name="hide_from_library">보관함에서 숨기기</string>
     <string name="hide_from_library_local">이 기기에서 숨기기</string>
-    <string name="hide_explicit">선정적인 내용 숨기기</string>
+    <string name="hide_explicit">선정적인 콘텐츠 숨기기</string>
     <string name="hide_explicit_desc">탐색, 검색, 재생에서 선정적인 노래 숨기기</string>
     <string name="explicit_only">선정적인 노래만</string>
     <string name="explicit_only_desc">선정적인 노래로 표시되지 않은 노래 숨기기</string>
     <string name="action_backup">백업</string>
     <string name="action_restore">복원</string>
     <string name="backup_create_success">백업을 생성했습니다</string>
-    <string name="backup_create_failed">백업을 생성할 수 없습니다</string>
+    <string name="backup_create_failed">백업을 생성하지 못했습니다</string>
     <string name="restore_failed">백업을 복원하지 못했습니다</string>
     <string name="dismiss">닫기</string>
     <string name="bottom_sheet_pane_title">하단 시트</string>
@@ -421,7 +421,10 @@
     <string name="devtools_render_backend">렌더링 백엔드</string>
     <string name="devtools_render_backend_description">다시 시작한 후에 적용됩니다. 환경 변수와 JVM 렌더링 API 재정의가 우선합니다. 선택한 백엔드를 초기화할 수 없으면 Skiko가 다른 백엔드로 대체할 수 있습니다.</string>
     <string name="devtools_render_backend_auto">자동</string>
+    <string name="devtools_render_backend_direct3d">Direct3D</string>
+    <string name="devtools_render_backend_opengl">OpenGL</string>
     <string name="devtools_render_backend_software">소프트웨어</string>
+    <string name="devtools_render_backend_metal">Metal</string>
     <string name="devtools_playback_log_title">앱 이벤트 로그</string>
     <string name="devtools_playback_log_count">이벤트 %1$d개 기록됨</string>
     <string name="devtools_playback_log_cleared">앱 로그를 지웠습니다</string>
@@ -429,7 +432,7 @@
     <string name="devtools_playback_log_share_title">앱 로그 내보내기</string>
     <string name="settings_search_placeholder">설정 검색</string>
     <string name="settings_search_no_results">설정을 찾을 수 없음</string>
-    <string name="settings_search_no_results_desc">%1$s에 대한 결과 없음</string>
+    <string name="settings_search_no_results_desc">“%1$s”에 대한 결과 없음</string>
     <string name="search_no_results">검색 결과 없음</string>
     <string name="back">뒤로</string>
     <!-- Appearance Settings -->
@@ -512,9 +515,9 @@
     <string name="appearance_floating_top_bar_description">화면 위쪽에 붙은 바 대신 따로 떠 있는 둥근 버튼으로 상단 바를 표시합니다.</string>
     <string name="appearance_swipe_song_gesture">노래 스와이프 제스처</string>
     <string name="appearance_swipe_song_gesture_description">노래를 왼쪽으로 밀면 대기열에 추가하고, 오른쪽으로 밀면 다음에 재생합니다</string>
-    <string name="appearance_swipe_song_gesture_playlists">재생목록에서 노래 스와이프 제스처</string>
+    <string name="appearance_swipe_song_gesture_playlists">재생목록의 노래 스와이프 제스처</string>
     <string name="appearance_swipe_song_gesture_playlists_description">노래를 밀어서 재생목록에서 제거</string>
-    <string name="appearance_swipe_song_gesture_queue">대기열에서 노래 스와이프 제스처</string>
+    <string name="appearance_swipe_song_gesture_queue">대기열의 노래 스와이프 제스처</string>
     <string name="appearance_swipe_song_gesture_queue_description">대기열이 잠겨 있어도 노래를 시작 쪽 가장자리로 밀면 대기열에서 제거합니다</string>
     <string name="appearance_enable_haptic_feedback">햅틱 피드백</string>
     <string name="appearance_enable_haptic_feedback_description">버튼을 누르거나 조작할 때 진동</string>
@@ -538,6 +541,9 @@
     <string name="lyrics_provider_kugou_description">재생 시간 매칭을 지원하는 줄 단위 동기화 LRC로, 특히 중국어 및 아시아 음악에 유용합니다</string>
     <string name="lyrics_provider_paxsenix_description">Paxsenix가 Apple Music을 검색해 단어 단위 동기화 가사, 배경 보컬, 음역을 가져옵니다</string>
     <string name="lyrics_provider_lyrics_plus_description">단어 또는 줄 단위 타이밍, 가수 역할, 배경 보컬, 음역을 지원하는 멀티 백엔드 소스</string>
+    <string name="lyrics_provider_youtube_captions_description">재생 중인 YouTube 동영상의 자막으로, 가능한 경우 단어 단위 타이밍을 포함합니다</string>
+    <string name="lyrics_provider_youtube_music_description">YouTube Music에서 제공하는 줄 단위 동기화 가사나 일반 가사</string>
+    <string name="lyrics_provider_simpmusic_description">YouTube ID로 찾는 커뮤니티 가사입니다. 자동 검색에서는 뮤직비디오에만 이 소스를 사용합니다.</string>
     <string name="lyrics_provider_unknown_description">추가 가사 소스</string>
     <string name="lyrics_text_position_left">왼쪽</string>
     <string name="lyrics_text_position_center">중앙</string>
@@ -577,6 +583,7 @@
     <string name="blocked_songs_desc">싫어요 표시했거나 차단한 노래 복원</string>
     <string name="blocked_songs_empty">차단한 노래 없음</string>
     <string name="content_undo_hint">%1$s에서 되돌릴 수 있습니다.</string>
+    <string name="content_undo_path">%1$s &gt; %2$s &gt; %3$s</string>
     <string name="blocked_artists">차단한 아티스트</string>
     <string name="blocked_artists_desc">대기열, 추천 및 통계에서 차단한 아티스트</string>
     <string name="blocked_artists_empty">차단한 아티스트 없음</string>
@@ -587,7 +594,7 @@
     <!-- Settings: Android Auto -->
     <string name="android_auto_pinned_playlists">고정된 차량용 재생목록</string>
     <string name="android_auto_pinned_playlists_order">고정한 순서대로 차량 홈 화면에 재생목록이 표시됩니다.</string>
-    <string name="android_auto_pinned_playlists_count">고정됨: %2$d개 중 %1$d개</string>
+    <string name="android_auto_pinned_playlists_count">고정됨: 최대 %2$d개 중 %1$d개</string>
     <string name="android_auto_choose_pinned_playlists">차량용 재생목록 선택</string>
     <string name="android_auto_pinned_playlist_mode">재생목록 재생 방식</string>
     <string name="android_auto_pinned_playlist_mode_desc">고정된 차량용 재생목록을 재생하는 방식 선택</string>
@@ -601,7 +608,7 @@
     <string name="android_auto_song_playback_mode_desc">검색 결과에서 노래를 눌렀을 때 재생할 항목 선택</string>
     <string name="android_auto_play_queue">검색 결과 대기열</string>
     <string name="android_auto_play_single_song">선택한 노래만</string>
-    <string name="android_auto_play_radio">선택한 노래로 라디오 믹스</string>
+    <string name="android_auto_play_radio">선택한 노래 기반 라디오 믹스</string>
     <string name="android_auto_templates">운전자 중심 차량 화면</string>
     <string name="android_auto_templates_desc">Android Auto에 홈 섹션과 전체 재생 화면을 표시합니다. 끄면 기본 미디어 브라우저를 사용합니다. 적용하려면 휴대전화를 다시 연결하세요.</string>
     <string name="android_auto_voice_search_name_conflict">음성 검색에서 이름이 겹칠 때</string>
@@ -663,7 +670,7 @@
     <string name="automatic_backup_restore_empty">사용할 수 있는 자동 백업이 없습니다.</string>
     <string name="automatic_backup_restore_desc">복원할 자동 백업을 선택하세요.</string>
     <string name="foreign_import_title">다른 앱에서 가져오기</string>
-    <string name="foreign_import_desc">InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic 또는 Prism 백업에서 좋아요, 재생목록, 재생 기록을 가져옵니다. 현재 보관함은 그대로 유지됩니다.</string>
+    <string name="foreign_import_desc">ArchiveTune, VIVI Music, InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic, Prism 및 호환 앱의 좋아요, 재생목록, 재생 기록을 현재 보관함에 합칩니다. BitChord 및 호환 Replay JSON 백업에서는 재생 기록을 가져옵니다.</string>
     <string name="legacy_recovery_export_title">예전 보관함 내보내기</string>
     <string name="legacy_recovery_export_desc">버전 13에서 이전하지 못한 보관함을 백업 파일로 저장합니다. 이 파일을 복원하면 이전을 다시 시도할 수 있습니다.</string>
     <string name="legacy_recovery_export_success">예전 보관함을 내보냈습니다</string>
@@ -681,7 +688,7 @@
     <string name="scrobble_connecting">연결 중…</string>
     <string name="scrobble_connection_failed">연결 실패</string>
     <string name="scrobble_delay">스크로블 지연</string>
-    <string name="scrobble_delay_description">스크로블하기 전에 기다릴 노래 길이의 비율</string>
+    <string name="scrobble_delay_description">스크로블하기 전에 재생해야 하는 노래 길이의 비율</string>
     <string name="scrobble_min_duration_description">스크로블할 최소 곡 길이(초)</string>
     <string name="scrobble_max_delay">최대 지연</string>
     <string name="scrobble_max_delay_description">강제로 스크로블하기 전까지의 최대 대기 시간(초)</string>
@@ -703,6 +710,7 @@
     <string name="updates_install_method_desc">루트와 Shizuku는 확인 창 없이 업데이트를 설치합니다.</string>
     <string name="updates_install_method_system">Android 패키지 설치 프로그램</string>
     <string name="updates_install_method_root">루트</string>
+    <string name="updates_install_method_shizuku">Shizuku</string>
     <string name="updates_root_unavailable">루트 권한이 거부되었거나 사용할 수 없습니다</string>
     <string name="updates_shizuku_unavailable">Shizuku가 실행 중이 아닙니다</string>
     <string name="updates_shizuku_denied">Shizuku 권한이 거부되었습니다</string>
@@ -760,8 +768,8 @@
     <string name="minimum_song_duration_desc">%1$d초보다 짧은 노래 숨기기</string>
     <string name="skip_soundproof_artists">SoundProof로 AI 음악 건너뛰기</string>
     <string name="skip_soundproof_artists_desc">매일 GitHub에서 SoundProof 목록을 받습니다. Metrolist는 이 기기에서 아티스트 이름을 대조하므로 이름이 같은 다른 아티스트도 건너뛸 수 있습니다. 데이터: NuclearBlox(ODbL 1.0), xoundbyte의 Soul0verAI(CC BY 4.0).</string>
-    <string name="block_ai_slop_artists">알려진 AI 생성 아티스트 차단</string>
-    <string name="block_ai_slop_artists_desc">Override92/AiSList에 있는 채널을 숨깁니다. CC BY-NC 4.0 목록은 매일 업데이트되며 오프라인에서도 사용할 수 있습니다.</string>
+    <string name="block_ai_slop_artists">AI 생성 음악 숨기기</string>
+    <string name="block_ai_slop_artists_desc">화면에 보이는 노래를 YouTube Music으로 확인합니다. AI 생성으로 표시된 노래는 홈, 라디오, 추천에서 숨겨지고 재생목록, 보관함, 검색에서는 AI 배지가 붙습니다. Override92/AiSList에 있는 아티스트도 숨깁니다. CC BY-NC 4.0 목록은 매일 업데이트되며 오프라인에서도 작동합니다.</string>
     <!-- Settings: Listen Together -->
     <string name="listen_together_entry_subtitle">친구와 실시간으로 음악을 들어 보세요.</string>
     <string name="listen_together_description">친구와 실시간으로 음악을 들어 보세요. 방을 만들어 호스트가 되거나 코드로 기존 방에 참가하세요</string>
@@ -797,7 +805,7 @@
     <string name="player_type_vintage">빈티지</string>
     <string name="player_type_expressive">익스프레시브</string>
     <string name="player_type_classic">클래식</string>
-    <string name="player_thumbnail_style">썸네일</string>
+    <string name="player_thumbnail_style">섬네일</string>
     <string name="player_background_style">배경</string>
     <string name="themed">테마 색상</string>
     <string name="slider_style">슬라이더 스타일</string>
@@ -911,7 +919,7 @@
     <string name="device_connect_waiting_approval">승인 대기 중…</string>
     <string name="device_connect_pair_title">%1$s 기기와 페어링할까요?</string>
     <string name="device_connect_pair_same_account_message">%1$s 기기가 같은 계정을 사용합니다. 이 기기를 승인할까요?</string>
-    <string name="device_connect_pair_code_message">%1$s 기기에서 이 코드가 일치하는지 확인한 후 두 기기에서 모두 승인하세요.</string>
+    <string name="device_connect_pair_code_message">이 코드가 %1$s 기기에 표시된 코드와 일치하는지 확인한 후 두 기기에서 모두 승인하세요.</string>
     <string name="device_connect_pair_code_accessibility">페어링 코드: %1$s</string>
     <string name="device_connect_waiting_peer">상대 기기를 기다리는 중…</string>
     <string name="device_connect_forget">등록 해제</string>
@@ -919,6 +927,9 @@
     <string name="device_connect_offline">오프라인</string>
     <string name="device_connect_device_type_android_phone">Android 휴대전화</string>
     <string name="device_connect_device_type_desktop">데스크톱</string>
+    <string name="device_connect_device_type_android_auto">Android Auto</string>
+    <string name="device_connect_device_type_wear_os">Wear OS</string>
+    <string name="device_connect_device_type_ios">iOS</string>
     <string name="device_connect_device_type_unknown">알 수 없는 기기</string>
     <string name="device_connect_device_type_and_model">%1$s · %2$s</string>
     <string name="device_connect_picker_title">기기에 연결</string>
@@ -976,10 +987,6 @@
     <string name="ai_api_key_optional">선택 사항이며, 무료 모델은 키 없이 사용할 수 있습니다</string>
     <string name="ai_system_prompt_label">시스템 프롬프트</string>
     <string name="ai_translation_enable">가사 번역</string>
-    <string name="ai_translation_enable_description">원래 가사 아래에 내 언어로 번역한 가사를 표시합니다</string>
-    <string name="ai_translation_for_track">이 곡의 AI 번역</string>
-    <string name="ai_translation_new_title">새 AI 가사 번역</string>
-    <string name="ai_translation_new_desc">새 번역 만들기</string>
     <string name="ai_translation_mode_literal">번역</string>
     <string name="ai_translation_mode_transcribed">발음 표기</string>
     <string name="device_language">기기 언어</string>
@@ -1014,14 +1021,14 @@
     <string name="clear_selection">선택 해제</string>
     <string name="client">클라이언트</string>
     <string name="collection_sort_newest">최신순</string>
-    <string name="collection_sort_oldest">오래된순</string>
+    <string name="collection_sort_oldest">오래된 순</string>
     <string name="play_oldest_first">오래된 순서로 재생</string>
     <string name="compact_rounded">둥근 컴팩트형</string>
     <string name="configured">설정됨</string>
     <string name="could_not_add_to_playlist">%1$s에 추가하지 못했습니다: %2$s</string>
     <string name="could_not_finish_adding_song">%1$s 추가를 완료하지 못했습니다: %2$s</string>
     <string name="could_not_finish_removing_songs">노래 제거를 완료하지 못했습니다: %1$s</string>
-    <string name="could_not_queue_download">다운로드를 대기열에 추가하지 못했습니다</string>
+    <string name="could_not_queue_download">다운로드 대기열에 추가하지 못했습니다</string>
     <string name="deepl_api_key">DeepL API 키</string>
     <string name="delete_all_recent_from_searches_question">최근 검색의 노래를 모두 삭제할까요?</string>
     <string name="delete_all_recent_searches_question">최근 검색을 모두 삭제할까요?</string>
@@ -1071,10 +1078,11 @@
     <string name="history_no_search_results">검색어와 일치하는 기록이 없습니다</string>
     <string name="history_refresh">기록 새로고침</string>
     <string name="history_remote_delete_unavailable">로그인한 상태에서 이 항목을 YouTube에서 동기화해야 YouTube에서도 삭제할 수 있습니다.</string>
-    <string name="history_remove_item_message">재생 기록에서 %1$s 항목을 삭제합니다.</string>
+    <string name="history_remove_item_message">재생 기록에서 “%1$s” 항목을 삭제합니다.</string>
     <string name="history_sort_date_listened">들은 날짜</string>
     <string name="history_sort_listening_time">청취 시간</string>
     <string name="home_load_item_failed">불러오지 못했습니다: %1$s</string>
+    <string name="itag">Itag</string>
     <string name="language_arabic">아랍어</string>
     <string name="language_belarusian">벨라루스어</string>
     <string name="language_bulgarian">불가리아어</string>
@@ -1097,7 +1105,7 @@
     <string name="library_top_songs">가장 많이 들은 노래</string>
     <string name="library_uploaded_songs">내가 업로드한 노래</string>
     <string name="listen_together_add_custom_server">사용자 지정 서버 추가</string>
-    <string name="listen_together_add_queue_title">%1$s 추가할까요?</string>
+    <string name="listen_together_add_queue_title">%1$s 항목을 추가할까요?</string>
     <string name="listen_together_server">서버</string>
     <string name="listen_together_servers">서버 목록</string>
     <string name="listen_together_share_logs">같이 듣기 로그 공유</string>
@@ -1105,14 +1113,14 @@
     <string name="listen_together_android_user">Android 사용자</string>
     <string name="listen_together_blocked_by_host">호스트가 차단했습니다</string>
     <string name="listen_together_log_host_changed">호스트 변경됨</string>
-    <string name="listen_together_log_join_rejected">참여 거절됨</string>
-    <string name="listen_together_log_joined_room">방에 참여함</string>
-    <string name="listen_together_log_kicked_from_room">방에서 내보내짐</string>
+    <string name="listen_together_log_join_rejected">참가 거절됨</string>
+    <string name="listen_together_log_joined_room">방에 참가함</string>
+    <string name="listen_together_log_kicked_from_room">방에서 강제 퇴장됨</string>
     <string name="listen_together_log_reconnected_to_room">방에 다시 연결됨</string>
     <string name="listen_together_log_room_created">방 생성됨</string>
     <string name="listen_together_log_server_error">서버 오류</string>
     <string name="listen_together_log_suggestion_received">노래 제안 받음</string>
-    <string name="listen_together_log_user_joined">사용자 참여함</string>
+    <string name="listen_together_log_user_joined">사용자 참가함</string>
     <string name="listen_together_log_user_left">사용자 나감</string>
     <string name="listen_together_log_waiting_for_buffers">재생 버퍼 대기 중</string>
     <string name="listen_together_you_are_blocked">차단되었습니다</string>
@@ -1131,9 +1139,9 @@
     <string name="lyrics_romanization_larger_text">더 크게 표시: 로마자 표기 또는 가사</string>
     <string name="lyrics_romanization_larger_text_description">둘 다 표시할 때 가사와 로마자 표기 중 무엇을 더 크게 표시할지 선택합니다.</string>
     <string name="lyrics_romanization_show_original">원문 표시</string>
-    <string name="lyrics_romanization_show_original_description">원문을 아래에 표시</string>
+    <string name="lyrics_romanization_show_original_description">로마자 발음 표기 아래에 원문 가사 표시</string>
     <string name="lyrics_romanization_show_romanization">로마자 표기 표시</string>
-    <string name="lyrics_romanization_show_romanization_description">가사 아래에 로마자 표기 표시</string>
+    <string name="lyrics_romanization_show_romanization_description">원문 가사 아래에 로마자 발음 표기 표시</string>
     <string name="manual">수동</string>
     <string name="metadata_refreshed">메타데이터 새로고침됨</string>
     <string name="microphone_unavailable">마이크를 사용할 수 없음</string>
@@ -1171,12 +1179,12 @@
     <string name="profile">프로필</string>
     <string name="profiles">프로필</string>
     <string name="queued_song">다운로드 대기열에 추가됨: %1$s</string>
-    <string name="recent_from_searches">최근 검색에서</string>
+    <string name="recent_from_searches">최근 검색에서 찾은 항목</string>
     <string name="recent_searches">최근 검색</string>
     <string name="recognition_failed">음악을 인식하지 못했습니다</string>
     <string name="recognition_network_error">인식 서비스에 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 시도하세요.</string>
     <string name="recognition_microphone_permission_not_granted">마이크 권한이 허용되지 않음</string>
-    <string name="recognition_no_match_try_clearer_section">일치하는 결과가 없습니다. 더 크거나 선명한 구간으로 다시 시도하세요.</string>
+    <string name="recognition_no_match_try_clearer_section">일치하는 결과가 없습니다. 소리가 더 크거나 또렷한 구간에서 다시 시도하세요.</string>
     <string name="recognition_service_temporarily_unavailable">음악 인식 서비스를 일시적으로 사용할 수 없습니다</string>
     <string name="recognition_too_many_requests">인식 요청이 너무 많습니다</string>
     <string name="recognize_nearby_music">주변 음악 인식</string>
@@ -1195,8 +1203,8 @@
     <string name="remove_from_recent_question">최근 항목에서 삭제할까요?</string>
     <string name="remove_from_saved_episodes">저장한 에피소드에서 삭제</string>
     <string name="remove_from_speed_dial">스피드 다이얼에서 제거</string>
-    <string name="remove_recent_search_description">%1$s 검색어를 최근 검색에서 삭제할까요?</string>
-    <string name="remove_recent_search_item_description">최근 검색에서 %1$s 항목을 삭제할까요?</string>
+    <string name="remove_recent_search_description">“%1$s” 검색어를 최근 검색에서 삭제할까요?</string>
+    <string name="remove_recent_search_item_description">최근 검색에서 “%1$s” 항목을 삭제할까요?</string>
     <string name="remove_recent_search_question">최근 검색어를 삭제할까요?</string>
     <string name="remove_recent_search_action">최근 검색어 삭제</string>
     <string name="remove_recent_search_item_action">최근 검색에서 삭제</string>
@@ -1251,6 +1259,7 @@
     <string name="statistics_listening_habits">청취 습관</string>
     <string name="statistics_overview">개요</string>
     <string name="statistics_period_summary">%1$s: %2$s, %3$s 동안 들었습니다.</string>
+    <string name="statistics_period_summary_no_time">%1$s: %2$s.</string>
     <string name="statistics_play_count_duration">%1$s · %2$s</string>
     <string name="statistics_time">시간</string>
     <string name="statistics_top_albums">많이 들은 앨범</string>
@@ -1330,6 +1339,8 @@
     <plurals name="days">
         <item quantity="other">%1$d일</item>
     </plurals>
+    <string name="duration_two_units">%1$s %2$s</string>
+    <string name="duration_three_units">%1$s %2$s %3$s</string>
     <plurals name="hours">
         <item quantity="other">%1$d시간</item>
     </plurals>
@@ -1396,6 +1407,7 @@
     <string name="podcast_seek_on_skip_desc">팟캐스트 에피소드에서는 다음·이전 버튼이 곡을 바꾸지 않고 탐색 간격만큼 이동합니다. 에피소드를 바꾸려면 화면의 다음·이전 버튼을 길게 누르거나 차량 컨트롤에서 세 번 빠르게 누르세요</string>
     <string name="podcast_skip_next_episode">다음 에피소드로 건너뛰기</string>
     <string name="podcast_skip_previous_episode">이전 에피소드로 건너뛰기</string>
+    <string name="seek_feedback_description">%1$s, %2$s</string>
     <string name="gradient">그라데이션</string>
     <string name="prevent_duplicate_tracks_in_queue">대기열 중복 곡 방지</string>
     <string name="prevent_duplicate_tracks_in_queue_desc">대기열에 이미 있는 곡을 추가하면 기존 항목을 제거합니다</string>
@@ -1447,12 +1459,13 @@
     <!-- Sleep timer -->
     <!-- Player Settings -->
     <string name="pause_music_when_media_is_muted">미디어 음소거 시 일시중지</string>
-    <string name="pause_music_when_media_is_muted_desc">기기의 미디어 음량이 음소거되면 재생을 일시중지합니다. 음량이 돌아오면 재생을 다시 시작합니다.</string>
+    <string name="pause_music_when_media_is_muted_desc">기기의 미디어 음량을 음소거하면 재생을 일시중지합니다. 음량이 돌아오면 재생을 다시 시작합니다.</string>
     <string name="resume_on_bluetooth_connect">블루투스 연결 시 재생 재개</string>
-    <string name="resume_on_bluetooth_connect_desc">재생 서비스가 실행 중일 때 블루투스 오디오 기기가 연결되면 일시중지된 재생을 다시 시작합니다.</string>
+    <string name="resume_on_bluetooth_connect_desc">플레이어가 실행 중일 때 블루투스 오디오 기기가 연결되면 일시중지된 재생을 다시 시작합니다.</string>
     <string name="replace_system_previous_with_like">이전 버튼을 좋아요로 바꾸기</string>
     <string name="replace_system_previous_with_like_desc">Android 미디어 컨트롤의 기본 버튼 자리에 좋아요를 넣습니다. 이전 버튼은 추가 작업으로 옮겨지며 일부 기기에서는 보이지 않을 수 있습니다.</string>
     <string name="keep_screen_on">화면 켜짐 유지</string>
+    <string name="keep_screen_on_both">%1$s + %2$s</string>
     <string name="beta_tag">[베타]</string>
     <string name="crossfade">크로스페이드</string>
     <string name="crossfade_duration">크로스페이드 길이</string>
@@ -1478,11 +1491,11 @@
     <string name="cast_device_description_url_hint">렌더러의 사설 IPv4 주소가 들어간 HTTP 기기 설명 URL을 사용하세요. 호스트 이름은 지원하지 않습니다.</string>
     <string name="cast_permission_required">전송할 기기를 찾으려면 로컬 네트워크 접근 권한이 필요합니다.</string>
     <string name="cast_no_media">전송하기 전에 노래를 선택하세요.</string>
-    <string name="cast_unsupported_stream">이 노래에는 전송과 호환되는 스트림이 없습니다.</string>
+    <string name="cast_unsupported_stream">이 노래에는 전송할 수 있는 스트림이 없습니다.</string>
     <string name="cast_connection_failed">전송 기기에 연결하지 못했습니다.</string>
     <string name="cast_playback_failed">전송 기기에서 해당 재생 동작을 완료하지 못했습니다.</string>
-    <string name="cast_stream_port_unavailable">전송에 필요한 TCP 포트 57643을 열지 못했습니다. 이 네트워크를 사용할 수 있는지, 다른 앱이 이 포트를 쓰고 있지 않은지 확인하세요.</string>
-    <string name="cast_stream_unreachable">스피커가 오디오 스트림을 요청하지 않았습니다. 방화벽이 스피커에서 들어오는 TCP 포트 57643 연결을 허용하는지, 두 기기가 같은 네트워크에 있는지 확인하세요.</string>
+    <string name="cast_stream_port_unavailable">전송에 필요한 로컬 스트리밍 포트를 열지 못했습니다. 이 네트워크를 사용할 수 있는지 확인하세요.</string>
+    <string name="cast_stream_unreachable">스피커가 오디오 스트림을 요청하지 않았습니다. 방화벽이 스피커에서 들어오는 스트리밍 연결을 허용하는지, 두 기기가 같은 네트워크에 있는지 확인하세요.</string>
     <string name="lyrics_romanize_as_main">로마자 가사를 기본 가사로 표시</string>
     <string name="lyrics_romanization_syllable_title">단어 아래에 음절별 로마자 표기</string>
     <string name="lyrics_romanization_syllable_description">단어 단위로 동기화된 가사에서 각 단어 아래에 로마자 표기 표시(Apple Music 스타일)</string>
@@ -1517,10 +1530,14 @@
     <string name="widget_music_player">음악 플레이어</string>
     <string name="widget_expressive_player">익스프레시브 플레이어</string>
     <string name="widget_expressive_description">알약 모양 아트워크와 물결 테두리 재생 컨트롤</string>
+    <string name="widget_duration_hours">%1$s:%2$s:%3$s</string>
+    <string name="widget_duration_minutes">%1$s:%2$s</string>
+    <string name="widget_time_pair">%1$s / %2$s</string>
+    <string name="widget_track_description">%1$s, %2$s</string>
     <string name="widget_play_item">%1$s 재생</string>
     <string name="widget_turntable">턴테이블</string>
     <string name="widget_recognizer_name">음악 인식</string>
-    <string name="widget_recognizer_description">홈 화면에서 주변에서 들리는 노래 인식</string>
+    <string name="widget_recognizer_description">주변에서 들리는 노래를 홈 화면에서 인식</string>
     <string name="widget_recognizer_tap_to_search">탭하여 노래 인식</string>
     <string name="widget_recognizer_processing">분석 중…</string>
     <string name="widget_recognizer_no_match">일치하는 곡을 찾을 수 없습니다. 다시 시도하세요</string>
@@ -1533,7 +1550,7 @@
     <string name="listen_together_server_url">서버 URL</string>
     <string name="listen_together_invalid_server_url">wss:// 주소 또는 로컬 네트워크의 ws:// 주소를 입력하세요</string>
     <string name="listen_together_insecure_server_title">암호화되지 않은 연결을 사용할까요?</string>
-    <string name="listen_together_insecure_server_message">이 네트워크의 트래픽을 감시하거나 바꿀 수 있는 사람은 나인 척 방에 참가해 재생을 바꿀 수 있습니다. 신뢰할 수 있는 네트워크에서만 이 서버를 사용하세요.</string>
+    <string name="listen_together_insecure_server_message">이 네트워크의 트래픽을 감시하거나 변경할 수 있는 사람은 나를 사칭해 내 방에 참가하고 재생을 바꿀 수 있습니다. 신뢰할 수 있는 네트워크에서만 이 서버를 사용하세요.</string>
     <string name="listen_together_server_name">서버 이름</string>
     <string name="listen_together_server_maintainer">운영자</string>
     <string name="listen_together_location_poland">폴란드</string>
@@ -1565,7 +1582,7 @@
     <string name="copy">복사</string>
     <string name="not_set">설정 안 됨</string>
     <string name="suggest_to_host">호스트에게 제안</string>
-    <string name="kick_user">내보내기</string>
+    <string name="kick_user">강제 퇴장</string>
     <string name="listen_together_blocked_users">차단한 사용자</string>
     <plurals name="listen_together_blocked_users_count">
         <item quantity="other">%1$d명 차단됨</item>
@@ -1612,7 +1629,7 @@
     <string name="uploading">업로드 중…</string>
     <string name="upload_failed">업로드 실패</string>
     <!-- Temporary onboarding design lab -->
-    <string name="onboarding_welcome_description">처음 듣기 전에 개인정보 보호 및 시스템 권한을 설정하세요.</string>
+    <string name="onboarding_welcome_description">첫 재생 전에 프라이버시 및 시스템 권한을 설정하세요.</string>
     <string name="onboarding_welcome_privacy_description">첫 재생 전에 프라이버시 설정을 선택하세요.</string>
     <string name="onboarding_migration_title">v13 보관함을 찾았습니다</string>
     <string name="onboarding_migration_description">독립형 Metrolist 데이터베이스를 찾았습니다. 재생목록, 기록, 좋아요 및 보관함 데이터를 이 버전으로 이전하세요. 이전이 실패해도 원본 데이터베이스를 복구할 수 있습니다.</string>
@@ -1624,7 +1641,7 @@
     <string name="onboarding_notifications_description">재생 및 다운로드 알림을 사용 설정하세요.</string>
     <string name="onboarding_begin_setup">설정 시작</string>
     <string name="onboarding_migrate_library">내 보관함 이전</string>
-    <string name="onboarding_sentry_opt_in">Sentry 보고는 선택 사항이며 예를 선택한 경우에만 활성화됩니다.</string>
+    <string name="onboarding_sentry_opt_in">Sentry 보고는 선택 사항이며 “예”를 선택한 경우에만 활성화됩니다.</string>
     <string name="onboarding_sentry_diagnostics">보고서는 비정상 종료, 앱 오류 및 재생 실패의 원인을 파악하는 데 도움이 됩니다.</string>
     <string name="onboarding_sentry_private">인증 정보, 토큰, 쿠키 및 서명된 URL은 보고서에서 제외됩니다.</string>
     <string name="onboarding_privacy_policy">개인정보 처리방침 읽기</string>
@@ -1637,7 +1654,7 @@
     <string name="onboarding_restore_backup">백업에서 복원</string>
     <string name="onboarding_settings_hint">오른쪽 상단 메뉴에서 설정을 열어 Metrolist를 맞춤 설정하세요.</string>
     <string name="onboarding_no_saved_accounts">연결된 계정을 찾을 수 없습니다.</string>
-    <string name="onboarding_account_picture">%1$s의 프로필 사진</string>
+    <string name="onboarding_account_picture">%1$s 프로필 사진</string>
     <string name="migrated">이전됨</string>
     <string name="ready_to_migrate">이전 준비됨</string>
     <!-- Discord Rich Presence (Gateway) -->
@@ -1660,8 +1677,6 @@
     <string name="account_logout_confirm">로그아웃할까요?</string>
     <string name="account_logout_message">이 기기에서 YouTube Music 계정이 로그아웃됩니다. 다운로드한 콘텐츠와 로컬 콘텐츠는 계속 사용할 수 있습니다.</string>
     <string name="account_sign_in">로그인</string>
-    <string name="account_keyring_required">계정을 복원하려면 Metrolist가 시스템 키링에 접근해야 합니다. 키링 잠금을 해제하세요. Metrolist가 자동으로 다시 시도합니다.</string>
-    <string name="account_linux_keyring_required">계정을 복원하려면 Metrolist에 시스템 키링이 필요합니다. libsecret-tools 또는 배포판에서 secret-tool을 제공하는 패키지를 설치하고, 키링이 실행 중이며 잠금 해제되어 있는지 확인하세요. Metrolist가 자동으로 다시 시도합니다.</string>
     <string name="account_logout_webview_failed">로그아웃했지만 WebView 로그인 프로필을 제거하지 못했습니다.</string>
     <string name="account_webview_remove_failed">WebView 로그인 프로필을 제거하지 못했습니다.</string>
     <string name="account_retry_cleanup">정리 다시 시도</string>
@@ -1676,7 +1691,6 @@
     <string name="playback_error">재생 오류</string>
     <string name="spotify_login_title">Spotify에 로그인</string>
     <string name="spotify_login_unavailable">Spotify 로그인을 사용할 수 없음</string>
-    <string name="spotify_webview_not_writable">WebView 프로필에 쓸 수 없어 Spotify 로그인을 시작할 수 없습니다.</string>
     <string name="webview_runtime_unavailable">내장 브라우저를 시작하지 못했습니다. Microsoft Edge WebView2 Runtime을 설치하거나 복구한 후 Metrolist를 다시 시작하세요.</string>
     <string name="spotify_session_read_failed">Spotify 세션을 읽지 못했습니다.</string>
     <string name="spotify_session_sign_in">계속하려면 Spotify에 로그인하세요</string>
@@ -1731,9 +1745,9 @@
     <string name="settings_solid">단색</string>
     <string name="settings_swap_player_controls">플레이어 버튼과 노래 정보 위치 바꾸기</string>
     <string name="settings_swap_player_controls_description">플레이어 컨트롤은 가운데에, 노래 정보는 왼쪽에 배치</string>
-    <string name="settings_artist_sources">아티스트 아트워크 출처</string>
-    <string name="settings_artist_icon_source">아티스트 아이콘 출처</string>
-    <string name="settings_artist_banner_source">아티스트 배너 출처</string>
+    <string name="settings_artist_sources">아티스트 아트워크 소스</string>
+    <string name="settings_artist_icon_source">아티스트 아이콘 소스</string>
+    <string name="settings_artist_banner_source">아티스트 배너 소스</string>
     <string name="settings_artist_source_custom">사용자 지정</string>
     <string name="settings_seconds_value">%1$d초</string>
     <string name="settings_playback_speed_locked_listen_together">같이 듣기를 사용하는 동안에는 재생 속도가 고정됩니다</string>
@@ -1835,7 +1849,7 @@
     <string name="windows_login_helper">Windows 로그인 도우미</string>
     <string name="start_login_process">로그인 시작</string>
     <string name="complete_sign_in">로그인 완료</string>
-    <string name="login_webview_unavailable">로그인 페이지를 열 수 없습니다. Android System WebView 또는 Chrome을 사용 설정하거나 업데이트한 뒤 다시 시도하세요.</string>
+    <string name="login_webview_unavailable">로그인 페이지를 열지 못했습니다. Android System WebView 또는 Chrome을 사용 설정하거나 업데이트한 뒤 다시 시도하세요.</string>
     <string name="youtube_login_webview_unwritable">WebView 데이터 디렉터리에 쓸 수 없어 YouTube 로그인을 시작할 수 없습니다.</string>
     <string name="discord_login_webview_unwritable">WebView 데이터 디렉터리에 쓸 수 없어 Discord 로그인을 시작할 수 없습니다.</string>
     <string name="confirm_delete_stored_audio">선택한 오디오 파일을 기기에서 삭제합니다.</string>
@@ -1882,12 +1896,13 @@
     <string name="log_in">로그인</string>
     <string name="restore_from_backup">백업에서 복원</string>
     <string name="onboarding_backup_picker_title">Metrolist 백업 복원</string>
-    <string name="onboarding_backup_picker_error">백업 선택기를 열 수 없습니다: %1$s</string>
+    <string name="onboarding_backup_picker_error">백업 선택기를 열지 못했습니다: %1$s</string>
     <string name="onboarding_backup_restore_failed">복원 실패: %1$s</string>
     <!-- Desktop: misc -->
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
     <string name="edit_sidebar">사이드바 편집</string>
+    <string name="edit_sidebar_summary">사이드바 항목 표시, 숨기기, 순서 변경</string>
     <string name="exit_fullscreen">전체 화면 종료</string>
     <string name="fullscreen">전체 화면</string>
     <string name="go_back">뒤로</string>
@@ -1911,7 +1926,7 @@
     <string name="switch_to_video">동영상으로 전환</string>
     <string name="prefer_word_synced_lyrics">단어 단위 동기화 가사 우선</string>
     <string name="prefer_word_synced_lyrics_description">줄 단위 동기화 가사나 일반 가사를 쓰기 전에 사용 설정된 소스에서 단어별 타이밍을 먼저 찾습니다</string>
-    <string name="thumbnail">썸네일</string>
+    <string name="thumbnail">섬네일</string>
     <string name="miniplayer">미니 플레이어</string>
     <string name="pin_miniplayer_on_hyprland">모든 작업 공간에서 미니 플레이어 표시</string>
     <string name="pin_miniplayer_on_hyprland_description">다음에 미니 플레이어를 열 때부터 Hyprland에서 플로팅 창 고정</string>
@@ -1924,7 +1939,7 @@
     <string name="keyboard_shortcuts">키보드 단축키</string>
     <string name="press_x_or_esc_to_dismiss">%1$s ` 또는 Esc 키를 눌러 닫기</string>
     <string name="search_shortcuts">단축키 검색…</string>
-    <string name="no_shortcuts_matching">%1$s에 해당하는 단축키 없음</string>
+    <string name="no_shortcuts_matching">“%1$s”에 해당하는 단축키 없음</string>
     <string name="or">또는</string>
     <string name="no_lyrics_for_this_track">이 곡의 가사 없음</string>
     <!-- Desktop: keyboard shortcuts sheet -->
@@ -1934,7 +1949,7 @@
     <string name="shortcuts_navigation_interface">탐색 및 인터페이스</string>
     <string name="shortcut_play_pause">재생 / 일시중지</string>
     <string name="shortcut_seek_backward_forward">5초 뒤로 / 앞으로 이동</string>
-    <string name="shortcut_jump_percent" formatted="false">0% – 90% 위치로 이동</string>
+    <string name="shortcut_jump_percent" formatted="false">0%~90% 위치로 이동</string>
     <string name="shortcut_next_track">다음 곡</string>
     <string name="shortcut_previous_track">이전 곡</string>
     <string name="shortcut_toggle_shuffle">셔플 켜기/끄기</string>
@@ -1956,22 +1971,19 @@
     <string name="shortcut_reload_app">앱 다시 불러오기</string>
     <!-- Desktop player & lyrics menu -->
     <string name="add_romanization_below_lyrics">가사 아래에 로마자 표기 추가</string>
-    <string name="ai_translation">AI 번역</string>
     <string name="allow_song_to_be_liked_again">이 노래에 다시 좋아요를 표시할 수 있게 합니다</string>
-    <string name="automatic_mode">자동 모드</string>
-    <string name="display_gaps_between_sections">가사 구간 사이에 간격 표시</string>
+    <string name="display_gaps_between_sections">가사 사이의 간주 구간 표시</string>
     <string name="downloading_percent">다운로드 중… %1$d%2$s</string>
     <string name="follow_agent_positioning_hints">가수별 위치 힌트 따르기</string>
     <string name="hide_lyrics">가사 숨기기</string>
     <string name="hide_queue">대기열 숨기기</string>
     <string name="lyrics_menu">가사 메뉴</string>
-    <string name="manual_translate_this_track">수동: 이 곡 번역</string>
     <string name="make_available_offline">오프라인 재생용으로 저장</string>
     <string name="media_details">미디어 세부 정보</string>
     <string name="no_provider_results_found">제공업체 검색 결과 없음</string>
     <string name="remove_from_playlist">재생목록에서 제거</string>
     <string name="remove_from_saved_podcasts">저장한 팟캐스트에서 삭제</string>
-    <string name="romanize_track">곡 로마자 표기</string>
+    <string name="romanize_track">이 곡 가사 로마자 표기</string>
     <string name="save_podcast">팟캐스트 저장</string>
     <string name="select_to_cancel">선택하면 타이머가 취소됩니다</string>
     <string name="show_interval_indicator">간주 표시</string>
@@ -1989,6 +2001,7 @@
     <string name="dislike_this_song_on_youtube_music">YouTube Music에서 이 노래에 싫어요 표시</string>
     <string name="technical_information">기술 정보</string>
     <!-- Desktop queue / context menu descriptions -->
+    <string name="song_count_with_hidden">%1$s, %2$s</string>
     <plurals name="n_hidden_song">
         <item quantity="other">%1$d곡 숨김</item>
     </plurals>
@@ -2001,13 +2014,13 @@
     <string name="create_backup_dialog_title">Metrolist 백업 만들기</string>
     <string name="backup_created">백업을 생성했습니다</string>
     <string name="backup_failed">백업 실패: %1$s</string>
-    <string name="could_not_open_file_picker">파일 선택기를 열 수 없습니다: %1$s</string>
+    <string name="could_not_open_file_picker">파일 선택기를 열지 못했습니다: %1$s</string>
     <string name="restore_replaces_data">현재 설정, 인증 정보, 계정 및 보관함 데이터를 덮어씁니다. Metrolist가 자동으로 다시 시작됩니다.</string>
     <string name="create_backup_countdown">백업 만들기 (%1$d)</string>
     <!-- Desktop: Listen Together settings -->
     <string name="listen_together_how_it_works">사용 방법</string>
     <string name="listen_together_how_it_works_body">친구와 함께 같은 음악을 동시에 들어 보세요. 호스트가 재생을 제어하고 게스트는 자동으로 따라갑니다.</string>
-    <string name="listen_together_how_it_works_bullets">• 방을 만들면 호스트가 됩니다\n• 친구에게 방 코드를 공유하세요\n• 게스트는 방 코드로 참여할 수 있습니다\n• 호스트만 재생을 제어할 수 있습니다</string>
+    <string name="listen_together_how_it_works_bullets">• 방을 만들면 호스트가 됩니다\n• 친구에게 방 코드를 공유하세요\n• 게스트는 방 코드로 참가할 수 있습니다\n• 호스트만 재생을 제어할 수 있습니다</string>
     <string name="remove_server">서버 제거</string>
     <!-- Desktop: integrations overlay -->
     <string name="discord_disconnected">연결 끊김</string>
@@ -2077,6 +2090,7 @@
     <string name="tray_by">%1$s</string>
     <string name="tray_tooltip_playing">재생 중: %1$s • %2$s</string>
     <string name="tray_tooltip_paused">일시중지됨: %1$s • %2$s</string>
+    <string name="window_title_now_playing">%1$s • %2$s</string>
     <string name="tray_pause">일시중지</string>
     <string name="tray_play">재생</string>
     <string name="tray_next_track">다음 곡</string>
@@ -2148,7 +2162,6 @@
     <string name="failed_to_load_logs">로그를 불러오지 못했습니다: %1$s</string>
     <string name="logs_exported_to">로그를 내보낸 위치: %1$s</string>
     <string name="failed_to_export_logs">로그를 내보내지 못했습니다</string>
-    <string name="expand_sidebar">사이드바 펼치기</string>
     <string name="imported_playlist">가져온 재생목록</string>
     <string name="song_type">노래</string>
     <!-- Playlist Imports -->
@@ -2229,6 +2242,7 @@
     <string name="import_error_no_tracks_to_import">가져올 곡이 없습니다</string>
     <string name="import_error_no_library_matches">일치하는 곡을 하나도 찾지 못했습니다</string>
     <string name="import_error_generic">가져오기 실패</string>
+    <string name="import_source_youtube_music">YouTube Music</string>
     <string name="startup_error_title">Metrolist 시작 오류</string>
     <!-- Player control button labels -->
     <string name="video_viewer">동영상 뷰어</string>
@@ -2238,6 +2252,7 @@
     <!-- Video stats for nerds labels -->
     <string name="video_stats_video_id_cpn">동영상 ID / CPN</string>
     <string name="video_stats_na">없음</string>
+    <string name="video_stats_close">[x]</string>
     <string name="video_stats_mv_source">뮤직비디오 소스</string>
     <string name="video_stats_video_codec">동영상 코덱</string>
     <string name="video_stats_container_format">컨테이너 형식</string>
@@ -2288,8 +2303,9 @@
     <string name="lyrics_share_artwork_failed">아트워크를 불러오지 못했습니다. 단색 배경으로는 계속 공유할 수 있습니다.</string>
     <string name="lyrics_share_failed">이미지를 만들거나 내보내지 못했습니다. 다시 시도하세요.</string>
     <string name="lyrics_share_story_style">이미지 맞춤 설정</string>
+    <string name="lyrics_share_color">%1$s: #%2$s</string>
     <string name="lyrics_share_save_image">PNG 저장</string>
-    <string name="lyrics_share_text">%1$s\n\n%2$s - %3$s\n%4$s</string>
+    <string name="lyrics_share_text">“%1$s”\n\n%2$s - %3$s\n%4$s</string>
     <string name="edit_artist">아티스트 편집</string>
     <string name="artist_name">아티스트 이름</string>
     <string name="clear_artist_alias">아티스트 별칭 지우기</string>
@@ -2344,6 +2360,7 @@
     <string name="no_compatible_devices">Google Cast, FCast, DLNA 또는 Metrolist와 호환되는 기기를 찾을 수 없습니다.</string>
     <string name="playlist_order_original">재생목록 순서</string>
     <string name="album_order_original">앨범 순서</string>
+    <string name="show_player_collapse_button">플레이어 접기 버튼 표시</string>
     <string name="show_player_cast_button">전송 버튼 표시</string>
     <string name="show_player_video_button">오디오/동영상 선택기 표시</string>
     <string name="onboarding_language_lyrics_description">앱 언어와 가사 표시 방법을 선택하세요.</string>
@@ -2380,6 +2397,13 @@
     <string name="max_animated_artwork_cache_size">움직이는 아트워크 캐시 최대 크기</string>
     <string name="clear_animated_artwork_cache">움직이는 아트워크 캐시 지우기</string>
     <string name="clear_animated_artwork_cache_dialog">캐시된 움직이는 커버와 Canvas 동영상을 모두 삭제할까요? 인터넷에 연결되면 다시 불러와야 합니다.</string>
+    <string name="file_size_unit_byte">B</string>
+    <string name="file_size_unit_kilobyte">kB</string>
+    <string name="file_size_unit_megabyte">MB</string>
+    <string name="file_size_unit_gigabyte">GB</string>
+    <string name="file_size_unit_terabyte">TB</string>
+    <string name="partial_song_count">%1$s 이상</string>
+    <string name="http_status_code">HTTP %1$d</string>
     <string name="recognition_match_found">일치하는 곡 찾음</string>
     <string name="recognition_resolving_youtube">YouTube Music에서 찾는 중…</string>
     <string name="recognition_not_on_youtube">YouTube Music에 일치하는 곡 없음</string>
@@ -2389,8 +2413,8 @@
     <string name="no_recognized_songs_hint">인식한 노래가 여기에 표시됩니다.</string>
     <string name="recognition_history_earlier">이전</string>
     <string name="recognition_no_match_message">이 노래를 인식하지 못했습니다.</string>
-    <string name="lyrics_offset_decrease">−%1$d 밀리초</string>
-    <string name="lyrics_offset_increase">+%1$d 밀리초</string>
+    <string name="lyrics_offset_decrease">−%1$d밀리초</string>
+    <string name="lyrics_offset_increase">+%1$d밀리초</string>
     <string name="lyrics_offset_earlier">%1$d밀리초 빠르게</string>
     <string name="lyrics_offset_later">%1$d밀리초 느리게</string>
     <string name="lyrics_offset_in_sync">싱크 맞음</string>
@@ -2420,7 +2444,7 @@
         <item quantity="other">재생목록 가져오기</item>
     </plurals>
     <plurals name="import_playlists_notice">
-        <item quantity="other">재생목록 %2$d개에서 %1$s 가져오는 중입니다. 가져오기는 백그라운드에서 진행되며 끝나면 알림을 보내 드립니다.</item>
+        <item quantity="other">재생목록 %2$d개에서 %1$s을 가져옵니다. 가져오기는 백그라운드에서 진행되며 끝나면 알림을 보내 드립니다.</item>
     </plurals>
     <string name="settings_storage_summary">%1$s 사용 • %2$s 남음</string>
     <string name="new_badge">신규</string>
@@ -2446,6 +2470,7 @@
     <string name="together">같이 듣기</string>
     <string name="equalizer_create_custom">사용자 지정 EQ 만들기</string>
     <string name="equalizer_band_gain">%1$s Hz · %2$s dB</string>
+    <string name="metroeq_q_value">Q: %1$s</string>
     <string name="metroeq_frequency_value">%1$s Hz</string>
     <string name="api_key">API 키</string>
     <string name="credits">크레딧</string>
@@ -2492,6 +2517,7 @@
     <string name="auto_playlist_uploaded_title">업로드</string>
     <string name="auto_playlist_uploaded_subtitle">내가 업로드한 노래</string>
     <string name="import_status_matching_tracks">곡 매칭 중 (%1$d/%2$d): %3$s…</string>
+    <string name="canvas">Canvas</string>
     <string name="canvas_cache">Canvas 캐시</string>
     <string name="library_grid_columns">보관함 격자 열 수</string>
     <string name="metroeq_profiles">저장된 프로필</string>
@@ -2503,6 +2529,7 @@
     <string name="metroeq_custom_profile">사용자 지정 프로필</string>
     <string name="metroeq_peak_reduction">피크 보호: %1$s dB</string>
     <string name="metroeq_preset_vocal">보컬</string>
+    <string name="metroeq">MetroEQ</string>
     <string name="metroeq_preset_rock">록</string>
     <string name="metroeq_save_as">다른 이름으로 저장</string>
     <string name="metroeq_preset_bass">저음 강조</string>
@@ -2512,7 +2539,7 @@
     <string name="metroeq_preset_electronic">일렉트로닉</string>
     <string name="metroeq_preset_acoustic">어쿠스틱</string>
     <string name="metroeq_presets">프리셋</string>
-    <string name="cast_discovery_failed">Cast 기기를 검색하지 못했습니다. 기기 선택 창을 닫았다가 다시 열어 시도하세요.</string>
+    <string name="cast_discovery_failed">전송 기기를 검색하지 못했습니다. 기기 선택 창을 닫았다가 다시 열어 시도하세요.</string>
     <string name="listen_together_pending_approvals">승인 대기 중</string>
     <string name="onboarding_library_migrated_title">보관함을 이전했습니다.</string>
     <string name="onboarding_continue_without_migration">빈 보관함으로 계속하기</string>
@@ -2524,13 +2551,13 @@
     <string name="download_folder_access_failed">이 폴더의 접근 권한을 저장하지 못했습니다. 읽기와 쓰기가 가능한 폴더를 선택하세요.</string>
     <string name="download_migration_failed">일부 다운로드 파일을 이동하지 못해 이전 위치에 남아 있습니다. 저장공간 접근 권한과 여유 공간을 확인한 후 다시 시도하세요.</string>
     <string name="download_error_storage_full">저장공간이 부족합니다. 공간을 확보하고 다시 시도하세요.</string>
-    <string name="download_error_storage_access">다운로드 폴더에 접근할 수 없습니다. 저장공간 설정에서 폴더를 다시 선택한 후 시도하세요.</string>
+    <string name="download_error_storage_access">다운로드 폴더에 접근할 수 없습니다. 저장공간 설정에서 폴더를 다시 선택한 후 다시 시도하세요.</string>
     <string name="download_error_network">연결에 실패했습니다. 연결 상태를 확인하고 다시 시도하세요.</string>
     <string name="download_error_incomplete">YouTube에서 전체 오디오 파일을 받지 못했습니다. 나중에 다시 시도하거나 다른 네트워크를 사용하세요.</string>
     <string name="download_error_generic">다운로드에 실패했습니다. 다시 시도하세요.</string>
     <string name="amazon_music_marketplace">Amazon Music 지역 선택</string>
     <string name="import_cancelled_partial">가져오기가 취소되었습니다. 저장 위치: %2$s. 저장된 곡: 최소 %1$d곡. 계속하려면 다시 가져오기를 실행하고 이 저장 위치를 선택하세요.</string>
-    <string name="recognition_history_save_failed">이 노래를 음악 인식 기록에 저장하지 못했습니다.</string>
+    <string name="recognition_history_save_failed">이 노래를 인식 기록에 저장하지 못했습니다.</string>
     <string name="device_connect_server_failed">기기 연결 기능을 시작하지 못했습니다. 네트워크를 확인하고 다시 시도하세요.</string>
     <string name="device_connect_discovery_failed">기기 검색에 실패했습니다. 로컬 네트워크 접근 권한을 확인하고 다시 검색하세요.</string>
     <string name="home_offline_empty">오프라인 상태이며 저장된 홈 콘텐츠가 없습니다. 추천을 불러오려면 인터넷에 연결하고 새로고침하세요.</string>
@@ -2542,7 +2569,7 @@
     <string name="import_choose_single_playlist">별도의 저장 위치로 가져올 재생목록 또는 좋아요 표시한 노래를 선택하세요.</string>
     <string name="import_error_track_limit">재생목록을 더 적게 선택하세요. 한 번에 최대 %1$d곡을 가져올 수 있습니다.</string>
     <string name="updates_notification_settings">Android 알림 설정</string>
-    <string name="widget_recognizer_open_result">인식된 노래 열기</string>
+    <string name="widget_recognizer_open_result">인식한 노래 열기</string>
     <string name="statistics_load_failed">통계를 새로고침하지 못했습니다. 다시 시도하세요.</string>
     <string name="desktop_platform_unsupported">Metrolist에서 지원하지 않는 운영체제입니다. Windows 10 이상, macOS 또는 Omarchy 이외의 Linux 배포판을 사용하세요.</string>
     <string name="desktop_omarchy_unsupported">Metrolist는 Omarchy에서 실행되지 않습니다. 다른 Linux 배포판, Windows 10 이상 또는 macOS를 사용하세요.</string>
@@ -2578,7 +2605,7 @@
     <string name="search_load_more_failed">추가 결과를 불러오지 못했습니다.</string>
     <string name="discord_error_gateway_configuration">Discord가 연결 구성을 거부했습니다. Metrolist를 업데이트한 후 다시 시도하세요.</string>
     <string name="discord_preview_buttons_adjusted">Discord는 긴 버튼 이름을 줄이고 링크가 너무 긴 버튼은 제외합니다. 이 미리보기에는 전송될 버튼이 표시됩니다.</string>
-    <string name="discord_presence_status_warning">리치 프레즌스는 Discord에 온라인 상태를 전송합니다. 재생이 멈춘 경우에도 오프라인 표시나 방해 금지 상태를 덮어쓸 수 있습니다.</string>
+    <string name="discord_presence_status_warning">리치 프레즌스를 켜면 Discord에 온라인 상태를 전송합니다. 재생이 멈춘 경우에도 오프라인 표시나 방해 금지 상태를 덮어쓸 수 있습니다.</string>
     <string name="discord_refresh_queued">활동 상태 새로고침을 요청했습니다.</string>
     <string name="metroeq_delete_profile_confirm">저장된 프로필 “%1$s”을(를) 삭제할까요?</string>
     <string name="metroeq_switch_profile_confirm">프로필을 전환하기 전에 변경 사항을 저장할까요?</string>
@@ -2622,7 +2649,7 @@
     <string name="episode_played">재생됨</string>
     <string name="mark_as_played">재생됨으로 표시</string>
     <string name="mark_as_unplayed">재생 안 됨으로 표시</string>
-    <string name="lastfm_service_error">Last.fm에 로그인할 수 없습니다. 나중에 다시 시도해 주세요.</string>
+    <string name="lastfm_service_error">Last.fm에 로그인할 수 없습니다. 나중에 다시 시도하세요.</string>
     <string name="chip_content_description">%1$s, 칩</string>
     <string name="global_lyrics_offset">전체 가사 타이밍 조정</string>
     <string name="global_lyrics_offset_description">이 조정값은 곡별 조정값에 더해 모든 노래에 적용됩니다. 양수면 가사가 더 일찍, 음수면 더 늦게 표시됩니다.</string>
@@ -2653,11 +2680,12 @@
     <string name="album_saved_to_account">선택한 YouTube Music 계정에 앨범을 저장했습니다.</string>
     <string name="statistics_choose_dates">날짜 선택</string>
     <string name="statistics_custom_dates">사용자 지정 기간</string>
-    <string name="statistics_monday_week">주 (월요일–일요일)</string>
-    <string name="statistics_friday_week">주 (금요일–목요일)</string>
+    <string name="statistics_monday_week">주 (월요일~일요일)</string>
+    <string name="statistics_friday_week">주 (금요일~목요일)</string>
     <string name="statistics_calendar_month">달력 기준 월</string>
     <string name="statistics_calendar_year">달력 기준 연도</string>
     <string name="statistics_calendar_hint">해당 주, 월 또는 연도의 아무 날이나 선택하세요.</string>
+    <string name="statistics_date_range">%1$s ~ %2$s</string>
     <string name="choose_cover_image">이미지 선택</string>
     <string name="tempo_pitch_decrease">%1$s 낮추기</string>
     <string name="tempo_pitch_increase">%1$s 높이기</string>
@@ -2702,7 +2730,7 @@
     <string name="playlist_removed_from_youtube">이 재생목록은 YouTube Music에서 더 이상 사용할 수 없어 보관함에서 삭제되었습니다. 다운로드한 노래는 계속 들을 수 있습니다.</string>
     <string name="mini_player_cookie_artwork">쿠키 모양 아트워크</string>
     <string name="mini_player_shape_motion">재생 중 쿠키 모양 회전</string>
-    <string name="mini_player_progress_overlay">아트워크 진행률 원</string>
+    <string name="mini_player_progress_overlay">아트워크 원형 진행 표시</string>
     <string name="mini_player_artwork_playback">아트워크를 탭하여 재생/일시중지</string>
     <string name="mini_player_play_pause_button">재생/일시중지 버튼</string>
     <string name="statistics_continuous_mode">최근 기간</string>
@@ -2738,15 +2766,15 @@
     <string name="settings_mini_player_overview">레이아웃, 아트워크 및 재생 버튼</string>
     <string name="settings_lyrics_sources_overview">가사 제공업체를 켜고 우선순위 설정</string>
     <string name="settings_lyrics_translation_overview">번역 언어, 제공업체 및 모델</string>
-    <string name="settings_lyrics_romanization_overview">라틴 문자 가사, 배치 및 언어 감지</string>
-    <string name="settings_updates_overview">업데이트 확인, 알림 및 출시 정보</string>
+    <string name="settings_lyrics_romanization_overview">로마자 가사, 배치 및 언어 감지</string>
+    <string name="settings_updates_overview">업데이트 확인, 알림 및 변경 내역</string>
     <string name="settings_devtools_overview">재생 클라이언트 및 진단 로그</string>
     <string name="settings_discord_overview">프로필 활동, 템플릿 및 링크 버튼</string>
-    <string name="settings_lastfm_overview">청취 보고, 재생 중 상태 및 시간 설정</string>
-    <string name="settings_listenbrainz_overview">청취 보고 및 재생 중 상태</string>
+    <string name="settings_lastfm_overview">재생 기록 전송, 재생 중 상태 및 전송 시점</string>
+    <string name="settings_listenbrainz_overview">재생 기록 전송 및 재생 중 상태</string>
     <string name="settings_listen_together_overview">서버, 참가 요청 및 노래 제안</string>
     <string name="settings_device_connect_overview">주변 기기, 페어링 및 원격 재생</string>
-    <string name="settings_release_overview">출시 정보 및 설치 옵션</string>
+    <string name="settings_release_overview">변경 내역 및 설치 옵션</string>
     <string name="settings_notification_access_summary">Android에서 Metrolist에 허용할 알림 선택</string>
     <string name="settings_crash_reports_summary">저장된 비정상 종료 보고서 읽기 및 공유</string>
     <string name="settings_content_language_summary">YouTube Music 검색과 추천에 사용할 언어</string>
@@ -2766,9 +2794,9 @@
     <string name="settings_mini_player_control_summary">미니 플레이어에 이 컨트롤 표시</string>
     <string name="settings_mini_player_progress_summary">미니 플레이어 아트워크 둘레에 재생 진행 상황 표시</string>
     <string name="settings_normalization_summary">곡 사이의 음량을 맞춰 큰 차이 방지</string>
-    <string name="settings_loudness_target_summary">오디오 정규화가 켜져 있을 때 목표 음량 설정</string>
+    <string name="settings_loudness_target_summary">오디오 음량 평준화가 켜져 있을 때 목표 음량 설정</string>
     <string name="settings_stop_on_close_summary">최근 앱 목록에서 Metrolist를 지우면 재생을 중지합니다. Android TV에서는 앱을 나갈 때도 재생이 일시중지됩니다.</string>
-    <string name="settings_screen_awake_summary">플레이어나 가사가 화면을 켜 둔 상태로 유지할지 선택</string>
+    <string name="settings_screen_awake_summary">플레이어나 가사가 표시되는 동안 화면을 계속 켜 둘지 선택</string>
     <string name="settings_translation_mode_summary">단어를 번역하거나 발음을 대상 문자로 표기</string>
     <string name="settings_translation_provider_summary">가사를 번역할 서비스 선택</string>
     <string name="settings_translation_model_summary">가사를 번역하거나 발음을 표기할 모델</string>
@@ -2778,8 +2806,8 @@
     <string name="settings_discord_activity_name_summary">Discord 활동 유형 옆에 표시할 이름</string>
     <string name="settings_discord_link_button_summary">Discord 프로필에 링크 버튼 표시</string>
     <string name="settings_quick_add_summary">Android Auto의 재생목록에 추가 버튼이 사용할 재생목록</string>
-    <string name="settings_room_server_summary">방 참여자를 연결할 서버 선택</string>
-    <string name="settings_room_blocks_summary">내 방에 참여하지 못하도록 차단한 사람</string>
+    <string name="settings_room_server_summary">방 참가자를 연결할 서버 선택</string>
+    <string name="settings_room_blocks_summary">내 방에 참가하지 못하도록 차단한 사람</string>
     <string name="settings_room_help_summary">방 코드, 호스트 제어 및 노래 제안</string>
     <string name="settings_room_address_summary">사용자 지정 방 서버 추가 및 관리</string>
     <string name="settings_download_folder_summary">다운로드한 노래를 저장할 위치 선택</string>
@@ -2810,29 +2838,7 @@
     <string name="ai_translation_failed_invalid">AI 번역 실패: 잘못된 응답</string>
     <string name="ai_translation_failed_incomplete">AI 번역 실패: 불완전한 응답</string>
     <string name="ai_setup_title">AI 가사 번역 설정</string>
-    <string name="ai_setup_description">OpenRouter 계정을 만들고 로그인한 뒤 무료 모델을 선택하세요.</string>
-    <string name="ai_setup_step">%2$d단계 중 %1$d단계</string>
-    <string name="ai_setup_account">OpenRouter 계정 만들기</string>
-    <string name="ai_setup_account_description">OpenRouter가 Metrolist와 가사 번역 AI 모델을 연결합니다.</string>
-    <string name="ai_setup_limits">무료 모델은 분당 최대 %1$d회, 하루 %2$d회까지 요청할 수 있으며, %3$d크레딧 이상 구매하면 하루 %4$d회까지 가능합니다.</string>
-    <string name="ai_setup_create_account">계정 만들기</string>
-    <string name="ai_setup_view_limits">현재 한도 확인</string>
     <string name="ai_setup_browser_failed">브라우저를 열지 못했습니다. 다시 시도하세요.</string>
-    <string name="ai_setup_sign_in">OpenRouter에 로그인</string>
-    <string name="ai_setup_configure">모델 및 언어 선택</string>
-    <string name="ai_setup_model_description">이 모델은 OpenRouter 한도 안에서 가사를 무료로 번역합니다. 노래 한 곡에 요청이 여러 번 쓰일 수 있습니다. 고급 설정에서 유료 모델과 다른 제공업체를 선택할 수 있습니다.</string>
-    <string name="ai_setup_verify_description">완료를 누르면 선택한 무료 모델에 짧은 샘플을 보냅니다. 테스트에 성공해야 번역이 켜집니다.</string>
-    <string name="ai_setup_verifying">번역 테스트 중…</string>
-    <string name="ai_setup_privacy_hint">OpenRouter 데이터 정책이 이 모델의 엔드포인트를 제외하고 있습니다. OpenRouter 개인정보 설정에서 무료 모델 및 제공업체 옵션을 검토한 뒤 다시 시도하세요.</string>
-    <string name="ai_setup_key_hint">잘못되었거나 만료된 키를 교체하려면 OpenRouter에 다시 로그인한 뒤 다시 시도하세요.</string>
-    <string name="ai_setup_credit_hint">계정 잔액과 OpenRouter 키의 크레딧 한도를 확인하세요. OAuth 키에는 별도 한도가 있을 수 있습니다. 한도 문제를 해결한 뒤 다시 시도하세요.</string>
-    <string name="ai_setup_rate_hint">잠시 기다린 뒤 다시 시도하거나 다른 무료 모델을 선택하세요. OpenRouter는 무료 요청을 분당·일일 단위로 제한합니다. 모델을 바꿔도 계정 한도는 피하지 못할 수 있습니다.</string>
-    <string name="ai_setup_daily_hint">내일 다시 시도하거나 OpenRouter에서 크레딧을 추가해 일일 무료 한도를 늘리세요. 모델을 바꿔도 이 한도는 피할 수 없습니다.</string>
-    <string name="ai_setup_minute_hint">OpenRouter의 분당 한도가 초기화될 때까지 기다린 뒤 다시 시도하세요. 모델을 바꿔도 이 한도는 피할 수 없습니다.</string>
-    <string name="ai_setup_busy_hint">사용 가능한 무료 모델이 일시적으로 혼잡합니다. 나중에 다시 시도하세요.</string>
-    <string name="ai_setup_model_hint">다른 무료 모델을 선택하거나 이 모델을 사용할 수 있을 때 다시 시도하세요.</string>
-    <string name="ai_setup_network_hint">인터넷 연결을 확인한 뒤 다시 시도하세요.</string>
-    <string name="ai_setup_response_hint">모델이 쓸 수 있는 번역을 반환하지 않았습니다. 다시 시도하거나 다른 무료 모델을 선택하세요.</string>
     <string name="ai_setup_privacy_settings">개인정보 설정 열기</string>
     <string name="ai_setup_sign_in_again">다시 로그인</string>
     <string name="ai_setup_key_limits">키 한도 확인</string>
@@ -2844,6 +2850,8 @@
     <string name="discord_time_left">%1$s 남음</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
     <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
+    <string name="wrapped">Metrolist Wrapped</string>
+    <string name="wrapped_short">Wrapped</string>
     <string name="wrapped_cover_heading">재생을 누른 한 해.</string>
     <string name="wrapped_time_heading">잘 보낸 시간</string>
     <string name="wrapped_year">나의 %1$s Wrapped</string>
@@ -2859,7 +2867,7 @@
     <string name="wrapped_share_lastfm_loading">Last.fm 기록을 아직 불러오는 중입니다.</string>
     <string name="wrapped_share_lastfm_failed">Last.fm 새로고침 실패. 저장된 결과가 사용될 수 있습니다.</string>
     <string name="wrapped_share_lastfm_included">Last.fm 포함. 불확실한 일치 항목은 제외됩니다.</string>
-    <string name="wrapped_lastfm_failed">Last.fm을 새로고침하지 못했습니다. 이 리캡은 이번에 화면을 연 동안 마지막으로 완료된 결과가 있으면 그것을 사용합니다.</string>
+    <string name="wrapped_lastfm_failed">Last.fm을 새로고침하지 못했습니다. 이번에 화면을 연 뒤 마지막으로 불러온 결과가 있으면 그 결과로 리캡을 표시합니다.</string>
     <string name="wrapped_sync_failed">YouTube 기록을 새로고침하지 못했습니다. 이 리캡은 이 기기에 이미 저장된 기록을 사용합니다.</string>
     <string name="wrapped_top_song">가장 많이 들은 노래</string>
     <string name="wrapped_top_artist">가장 많이 들은 아티스트</string>
@@ -2868,7 +2876,7 @@
     <string name="wrapped_listening_age_headline">음악 취향은 %1$d살</string>
     <string name="wrapped_listening_age_detail">들은 곡의 평균 발매 연도는 %1$d년이며, %2$d년대 감성이 가장 두드러집니다.</string>
     <string name="wrapped_artist_mix">내가 들은 아티스트</string>
-    <string name="wrapped_minutes_listened">분 감상</string>
+    <string name="wrapped_minutes_listened">분 동안 감상</string>
     <string name="wrapped_peak_hour">가장 많이 들은 시간대</string>
     <string name="wrapped_longest_streak">최장 연속 감상</string>
     <string name="wrapped_longest_session">가장 긴 감상 세션</string>
@@ -2890,6 +2898,7 @@
     <string name="car_lights_status_connecting">%1$s에 연결 중</string>
     <string name="car_lights_status_connected">%1$s에 연결됨</string>
     <string name="car_lights_device_section">조명</string>
+    <string name="car_lights_device_details">%1$s, %2$d dBm</string>
     <string name="car_lights_search">차량 조명 검색</string>
     <string name="car_lights_search_description">조명을 켜고 휴대전화를 가까이 두세요</string>
     <string name="car_lights_searching">검색 중…</string>
@@ -2902,7 +2911,7 @@
     <string name="car_lights_bluetooth_off">블루투스가 꺼져 있습니다</string>
     <string name="car_lights_turn_on_bluetooth">블루투스 켜기</string>
     <string name="car_lights_turn_on_location">위치 켜기</string>
-    <string name="car_lights_location_off">Android 11 이하에서는 블루투스 검색에 위치가 필요합니다</string>
+    <string name="car_lights_location_off">Android 11 이하에서는 블루투스 검색을 하려면 위치 기능을 켜야 합니다</string>
     <string name="car_lights_zones_section">구역</string>
     <string name="car_lights_zone_central">센터 콘솔</string>
     <string name="car_lights_zone_doors">도어</string>

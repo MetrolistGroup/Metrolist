@@ -657,7 +657,6 @@
     <string name="openrouter_auth_instruction">Cole o código de autorização apresentado pelo OpenRouter no navegador.</string>
     <string name="openrouter_auth_code">Código de autorização</string>
     <string name="ai_translation_enable">Traduzir letras</string>
-    <string name="ai_translation_enable_description">Mostra as letras no teu idioma por baixo das palavras originais</string>
     <string name="artist">Artista</string>
     <string name="artist_latest_release">Lançamento mais recente</string>
     <string name="error_occurred">Ocorreu um erro</string>

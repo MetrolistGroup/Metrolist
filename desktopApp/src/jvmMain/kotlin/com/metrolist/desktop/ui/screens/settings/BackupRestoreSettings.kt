@@ -162,6 +162,7 @@ import com.metrolist.shared.generated.resources.restore_replaces_data
 import com.metrolist.shared.generated.resources.restoring_backup
 import com.metrolist.shared.generated.resources.sensitive_backup
 import com.metrolist.shared.generated.resources.youtube_music
+import com.metrolist.shared.musiclink.PendingPlaylistImport
 import com.metrolist.shared.playlistimport.ImportErrorKey
 import com.metrolist.shared.playlistimport.ImportException
 import com.metrolist.shared.playlistimport.ImportProgressState
@@ -547,6 +548,18 @@ fun BackupRestoreSettingsScreen(
                 isBusy = false
             }
         }
+    }
+
+    val pendingPlaylistLink by PendingPlaylistImport.url.collectAsState()
+    val activeImport by PlaylistImportStatusManager.activeImport.collectAsState()
+    // A link opened from search must wait for the current destination, review or background save.
+    val canLoadPlaylist =
+        canImport && activeImport?.isRunning != true && duplicateWarning == null && review == null &&
+            !showDestinationPicker && pendingImportData?.csv == null && inputDialogTitle == null &&
+            !showSpotifyAccountFlow && !showAppleMusicAccountFlow && !showDeezerAccountFlow &&
+            !showTidalAccountFlow && !showAmazonAccountFlow
+    LaunchedEffect(pendingPlaylistLink, canLoadPlaylist) {
+        if (pendingPlaylistLink != null && canLoadPlaylist) PendingPlaylistImport.take()?.let(::handleLinkOrTextSubmitted)
     }
 
     fun openLinkOrTextInput(

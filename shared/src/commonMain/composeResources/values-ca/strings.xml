@@ -838,10 +838,6 @@
     <string name="ai_api_key_label">Clau API</string>
     <string name="ai_system_prompt_label">Prompt del sistema</string>
     <string name="ai_translation_enable">Tradueix les lletres</string>
-    <string name="ai_translation_enable_description">Mostra les lletres en el teu idioma sota les paraules originals</string>
-    <string name="ai_translation_for_track">Traducció amb IA per a aquesta pista</string>
-    <string name="ai_translation_new_title">Nova traducció de lletres amb IA</string>
-    <string name="ai_translation_new_desc">Crea una nova traducció</string>
     <string name="ai_translation_mode_literal">Traducció</string>
     <string name="ai_translation_mode_transcribed">Transcripció</string>
     <string name="device_language">Idioma del dispositiu</string>
@@ -1506,7 +1502,6 @@
     <string name="playback_error">Error de reproducció</string>
     <string name="spotify_login_title">Inicia sessió - Spotify</string>
     <string name="spotify_login_unavailable">Inici de sessió de Spotify no disponible</string>
-    <string name="spotify_webview_not_writable">L’inici de sessió de Spotify no es pot iniciar perquè el seu perfil WebView no és escrivible.</string>
     <string name="spotify_session_read_failed">No s’ha pogut llegir la sessió de Spotify.</string>
     <string name="spotify_session_sign_in">Inicia sessió a Spotify per continuar</string>
     <string name="spotify_login_sign_in">Inici de sessió de Spotify</string>
@@ -1776,16 +1771,13 @@
     <string name="shortcut_reload_app">Recarregar l’aplicació</string>
     <!-- Desktop player & lyrics menu -->
     <string name="add_romanization_below_lyrics">Afegeix la romanització sota la lletra</string>
-    <string name="ai_translation">Traducció IA</string>
     <string name="allow_song_to_be_liked_again">Permet tornar a marcar aquesta cançó amb m’agrada.</string>
-    <string name="automatic_mode">Mode automàtic</string>
     <string name="display_gaps_between_sections">Mostra els espais entre seccions de lletra</string>
     <string name="downloading_percent">Descarregant… %1$d%2$s</string>
     <string name="follow_agent_positioning_hints">Segueix les indicacions de posicionament de l’agent</string>
     <string name="hide_lyrics">Amaga la lletra</string>
     <string name="hide_queue">Amaga la cua</string>
     <string name="lyrics_menu">Menú de lletra</string>
-    <string name="manual_translate_this_track">Manual: tradueix aquesta pista</string>
     <string name="make_available_offline">Fes que estigui disponible per a la reproducció sense connexió</string>
     <string name="media_details">Detalls multimèdia</string>
     <string name="no_provider_results_found">No s’han trobat resultats del proveïdor</string>
@@ -1962,7 +1954,6 @@
     <string name="failed_to_load_logs">No s’ha pogut carregar els registres: %1$s</string>
     <string name="logs_exported_to">Registres exportats a: %1$s</string>
     <string name="failed_to_export_logs">No s’ha pogut exportar els registres</string>
-    <string name="expand_sidebar">Desplega la barra lateral</string>
     <string name="imported_playlist">Llista importada</string>
     <string name="song_type">Cançó</string>
     <!-- Playlist Imports -->
@@ -2571,29 +2562,7 @@
     <string name="ai_translation_failed_invalid">Error en traduir amb IA: resposta no vàlida</string>
     <string name="ai_translation_failed_incomplete">Error en traduir amb IA: resposta incompleta</string>
     <string name="ai_setup_title">Configura la traducció de lletres amb IA</string>
-    <string name="ai_setup_description">Crea un compte d’OpenRouter, inicia la sessió i tria un model gratuït.</string>
-    <string name="ai_setup_step">Pas %1$d de %2$d</string>
-    <string name="ai_setup_account">Crea un compte d’OpenRouter</string>
-    <string name="ai_setup_account_description">OpenRouter connecta Metrolist amb models d’IA que tradueixen lletres de cançons.</string>
-    <string name="ai_setup_limits">Els models gratuïts permeten fins a %1$d sol·licituds per minut i %2$d al dia, o %4$d al dia després de comprar com a mínim %3$d crèdits.</string>
-    <string name="ai_setup_create_account">Crea un compte</string>
-    <string name="ai_setup_view_limits">Consulta els límits actuals</string>
     <string name="ai_setup_browser_failed">No s’ha pogut obrir el navegador. Torna-ho a provar.</string>
-    <string name="ai_setup_sign_in">Inicia la sessió a OpenRouter</string>
-    <string name="ai_setup_configure">Tria el model i l’idioma</string>
-    <string name="ai_setup_model_description">Aquest model tradueix les lletres gratuïtament dins dels límits d’OpenRouter. Una cançó pot requerir més d’una sol·licitud. Pots triar models de pagament i altres proveïdors als ajustos avançats.</string>
-    <string name="ai_setup_verify_description">En seleccionar «Fet», s’envia una mostra breu al model gratuït triat. La traducció només s’activa si la prova acaba correctament.</string>
-    <string name="ai_setup_verifying">S’està provant la traducció…</string>
-    <string name="ai_setup_privacy_hint">La teva política de dades d’OpenRouter exclou els punts d’accés d’aquest model. Revisa les opcions de models gratuïts i proveïdors als ajustos de privadesa d’OpenRouter i torna-ho a provar.</string>
-    <string name="ai_setup_key_hint">Torna a iniciar la sessió a OpenRouter per substituir la clau que no és vàlida o ha caducat i torna-ho a provar.</string>
-    <string name="ai_setup_credit_hint">Comprova el saldo del compte i el límit de crèdit de la teva clau d’OpenRouter. Una clau OAuth pot tenir el seu propi límit. Torna-ho a provar quan hagis resolt el problema.</string>
-    <string name="ai_setup_rate_hint">Espera i torna-ho a provar o tria un altre model gratuït. OpenRouter limita les sol·licituds gratuïtes per minut i per dia. Canviar de model pot no evitar el límit del compte.</string>
-    <string name="ai_setup_daily_hint">Torna-ho a provar demà o afegeix crèdits a OpenRouter per augmentar el límit diari gratuït. Canviar de model no evita aquest límit.</string>
-    <string name="ai_setup_minute_hint">Espera que es restableixi el límit per minut d’OpenRouter i torna-ho a provar. Canviar de model no evita aquest límit.</string>
-    <string name="ai_setup_busy_hint">Els models gratuïts disponibles estan ocupats temporalment. Torna-ho a provar més tard.</string>
-    <string name="ai_setup_model_hint">Tria un altre model gratuït o torna-ho a provar quan aquest estigui disponible.</string>
-    <string name="ai_setup_network_hint">Comprova la connexió a Internet i torna-ho a provar.</string>
-    <string name="ai_setup_response_hint">El model no ha retornat cap traducció utilitzable. Torna-ho a provar o tria un altre model gratuït.</string>
     <string name="ai_setup_privacy_settings">Obre els ajustos de privadesa</string>
     <string name="ai_setup_sign_in_again">Torna a iniciar la sessió</string>
     <string name="ai_setup_key_limits">Revisa els límits de la clau</string>

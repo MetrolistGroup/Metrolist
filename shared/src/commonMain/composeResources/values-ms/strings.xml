@@ -676,10 +676,6 @@
     <string name="ai_api_key_label">Kunci API AI</string>
     <string name="ai_system_prompt_label">Gesaan sistem</string>
     <string name="ai_translation_enable">Terjemahkan lirik</string>
-    <string name="ai_translation_enable_description">Paparkan lirik dalam bahasa anda di bawah kata-kata asal</string>
-    <string name="ai_translation_for_track">Terjemahan AI untuk trek ini</string>
-    <string name="ai_translation_new_title">Terjemahan lirik AI baharu</string>
-    <string name="ai_translation_new_desc">Cipta terjemahan baharu</string>
     <string name="ai_translation_mode_literal">Terjemahan</string>
     <string name="ai_translation_mode_transcribed">Transkripsi</string>
     <string name="device_language">Bahasa peranti</string>

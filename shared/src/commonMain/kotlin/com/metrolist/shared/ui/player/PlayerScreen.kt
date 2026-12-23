@@ -2421,9 +2421,7 @@ fun PlayerScreen(
                                                         }
                                                     }
 
-                                                    if (showTopCollapseButton && onTopCollapse != null && !isTv && !isListenTogetherGuest &&
-                                                        platform.supportsCasting && Settings.shared.isPlayerCastButtonVisible
-                                                    ) {
+                                                    if (onTopCollapse != null && !isTv) {
                                                         FilledIconButton(
                                                             onClick = {
                                                                 hapticManager.perform(HapticEvent.PRESS)
@@ -3462,18 +3460,6 @@ fun PlayerScreen(
                         LoadingScreen()
                     }
 
-                    if (showDeviceConnectSheet) {
-                        PlayerControlColors {
-                            platform.DeviceConnectSheet(
-                                onDismiss = { showDeviceConnectSheet = false },
-                                onNavigateToIntegrations = {
-                                    showDeviceConnectSheet = false
-                                    onNavigateToIntegrations()
-                                },
-                            )
-                        }
-                    }
-
                     if (useLandscapeLayout) {
                         Box(
                             Modifier
@@ -3563,6 +3549,18 @@ fun PlayerScreen(
                                     onStopAtEndOfPlaylist = { fadeOut -> playerConnection?.stopAtEndOfPlaylist(fadeOut) },
                                     onCancelTimer = { playerConnection?.cancelSleepTimer() },
                                 )
+                            }
+
+                            if (showDeviceConnectSheet) {
+                                PlayerControlColors {
+                                    platform.DeviceConnectSheet(
+                                        onDismiss = { showDeviceConnectSheet = false },
+                                        onNavigateToIntegrations = {
+                                            showDeviceConnectSheet = false
+                                            onNavigateToIntegrations()
+                                        },
+                                    )
+                                }
                             }
 
                             PopupVisibility(visible = showLyricsMenu) {

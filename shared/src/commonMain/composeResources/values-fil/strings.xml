@@ -612,10 +612,6 @@
     <string name="openrouter_auth_code">Kodigo ng pahintulot</string>
     <string name="ai_api_key_label">AI API key</string>
     <string name="ai_translation_enable">Isalin ang liriko</string>
-    <string name="ai_translation_enable_description">Ipakita ang liriko sa iyong wika sa ilalim ng orihinal na mga salita</string>
-    <string name="ai_translation_for_track">AI translation para sa track na ito</string>
-    <string name="ai_translation_new_title">Bagong AI lyrics translation</string>
-    <string name="ai_translation_new_desc">Gumawa ng bagong translation</string>
     <string name="device_language">Wika ng device</string>
     <string name="ai_translation_trigger_automatic_description">I-tukoy ang wika, at isalin lamang kung kinakailangan</string>
     <string name="ai_translation_trigger_manual_description">Gamitin ang switch ng lyrics menu para sa bawat track</string>
@@ -1125,7 +1121,6 @@
     <string name="cd_account_menu">Menu ng account</string>
     <string name="playback_error">Error sa playback</string>
     <string name="spotify_login_unavailable">Hindi available ang Spotify sign-in</string>
-    <string name="spotify_webview_not_writable">Hindi masimulan ang Spotify sign-in dahil hindi maaaring sulatan ang WebView profile nito.</string>
     <string name="spotify_session_read_failed">Hindi mabasa ang Spotify session.</string>
     <string name="spotify_session_sign_in">Sign in sa Spotify para magpatuloy</string>
     <string name="spotify_login_ready">Handa nang buksan ang pag-sign in sa Spotify.</string>
@@ -1355,16 +1350,13 @@
     <string name="shortcut_reload_app">I-reload ang aplikasyon</string>
     <!-- Desktop player & lyrics menu -->
     <string name="add_romanization_below_lyrics">Magdagdag ng romanisasyon sa ibaba ng mga liriko</string>
-    <string name="ai_translation">Pagsasalin ng AI</string>
     <string name="allow_song_to_be_liked_again">Payagang ma-like muli ang kantang ito</string>
-    <string name="automatic_mode">Awtomatikong mode</string>
     <string name="display_gaps_between_sections">Ipakita ang mga puwang sa pagitan ng mga seksyon ng liriko</string>
     <string name="downloading_percent">Dina-download… %1$d%2$s</string>
     <string name="follow_agent_positioning_hints">Sundin ang mga pahiwatig sa pagpoposisyon ng ahente</string>
     <string name="hide_lyrics">Itago ang liriko</string>
     <string name="hide_queue">Itago ang pila</string>
     <string name="lyrics_menu">Menu ng liriko</string>
-    <string name="manual_translate_this_track">Manual: isalin ang track na ito</string>
     <string name="make_available_offline">Gawing available para sa offline na pag-playback</string>
     <string name="media_details">Detalye ng media</string>
     <string name="no_provider_results_found">Walang nakitang resulta ng provider</string>
@@ -1509,7 +1501,6 @@
     <string name="failed_to_load_logs">Hindi ma-load ang mga log: %1$s</string>
     <string name="logs_exported_to">Na-export ang mga log sa: %1$s</string>
     <string name="failed_to_export_logs">Hindi ma-export ang mga log</string>
-    <string name="expand_sidebar">I-expand ang sidebar</string>
     <string name="imported_playlist">Na-import na playlist</string>
     <string name="song_type">Kanta</string>
     <!-- Playlist Imports -->

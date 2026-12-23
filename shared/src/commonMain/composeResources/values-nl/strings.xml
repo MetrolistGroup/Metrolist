@@ -558,7 +558,6 @@
     <string name="openrouter_auth_instruction">Plak de autorisatiecode die OpenRouter in je browser toont.</string>
     <string name="openrouter_auth_code">Autorisatiecode</string>
     <string name="ai_translation_enable">Songteksten vertalen</string>
-    <string name="ai_translation_enable_description">Toon songteksten in je eigen taal onder de oorspronkelijke woorden</string>
     <string name="already_in_playlist_name">Al in %1$s</string>
     <string name="animated_gradient">Geanimeerde gradiënt</string>
     <string name="artist">Artiest</string>
@@ -1136,7 +1135,6 @@
     <string name="playback_error">Afspeel fout</string>
     <string name="spotify_login_title">Aanmelden - Spotify</string>
     <string name="spotify_login_unavailable">Aanmelden met Spotify is niet beschikbaar</string>
-    <string name="spotify_webview_not_writable">Aanmelden met Spotify kan niet starten omdat het WebView-profiel niet beschrijfbaar is.</string>
     <string name="spotify_session_read_failed">Kon de Spotify sessie niet lezen.</string>
     <string name="spotify_session_sign_in">Meld je aan bij Spotify om verder te gaan</string>
     <string name="spotify_login_sign_in">Aanmelden bij Spotify</string>

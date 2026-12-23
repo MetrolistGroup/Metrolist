@@ -234,7 +234,6 @@
     <string name="openrouter_auth_instruction">Поставете кода за упълномощаване, показан от OpenRouter в браузъра ви.</string>
     <string name="openrouter_auth_code">Код за упълномощаване</string>
     <string name="ai_translation_enable">Превод на текстовете</string>
-    <string name="ai_translation_enable_description">Показва текста на песента на вашия език под оригиналните думи</string>
     <string name="artist">Изпълнител</string>
     <string name="artist_latest_release">Най-ново издание</string>
     <string name="error_occurred">Възникна грешка</string>
