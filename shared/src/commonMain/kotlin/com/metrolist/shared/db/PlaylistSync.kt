@@ -100,10 +100,10 @@ suspend fun MusicDatabase.cacheRemotePlaylist(
 ) = withDatabaseTransaction {
     val dao = dao()
     if (LibraryDeletionTracker.isDeleted(playlist) || LibraryDeletionTracker.isDeleted("playlist:${requestedId.removePrefix("VL")}")) {
-        return@withDatabaseTransaction
+        return@withDatabaseTransaction false
     }
     val existing = dao.findPlaylistEntity(requestedId)
-    if (existing != null && existing.browseId == null) return@withDatabaseTransaction
+    if (existing != null && existing.browseId == null) return@withDatabaseTransaction false
     val entity =
         (existing ?: PlaylistEntity(id = requestedId, name = playlist.title, bookmarkedAt = null)).copy(
             name = playlist.title,
@@ -164,15 +164,21 @@ suspend fun MusicDatabase.cacheRemotePlaylist(
     val pending = existingMappings.filter { it.pendingAccountKey != null && it.songId !in listed }
     pending.forEachIndexed { index, mapping -> dao.insert(mapping.copy(position = songs.size + index)) }
     if (pending.isNotEmpty()) dao.update(entity.copy(remoteSongCount = songs.size + pending.size))
+    true
 }
 
 private val playlistMembershipRefreshAge = 5.minutes
 private const val MAX_CACHED_PLAYLIST_REFRESHES = 3
 
+internal enum class MembershipRepairResult { REPAIRED, SKIPPED, FAILED }
+
 internal class CachedPlaylistMembershipAttempts {
     val mutex = Mutex()
     private var session: InnerTube.SessionSnapshot? = null
     private val attempted = linkedSetOf<String>()
+    private val failed = mutableSetOf<String>()
+
+    val hasUnresolvedFailures: Boolean get() = failed.isNotEmpty()
 
     fun ordered(
         currentSession: InnerTube.SessionSnapshot,
@@ -181,15 +187,30 @@ internal class CachedPlaylistMembershipAttempts {
         if (session != currentSession) {
             session = currentSession
             attempted.clear()
+            failed.clear()
         }
-        attempted.retainAll(candidates.mapTo(mutableSetOf()) { it.id })
+        val candidateIds = candidates.mapTo(mutableSetOf()) { it.id }
+        attempted.retainAll(candidateIds)
+        failed.retainAll(candidateIds)
         val order = attempted.withIndex().associate { it.value to it.index }
         return candidates.sortedWith(compareBy<PlaylistEntity> { order[it.id] ?: -1 }.thenBy { it.lastUpdateTime })
     }
 
-    fun record(id: String) {
+    fun record(
+        id: String,
+        result: MembershipRepairResult,
+    ) {
         attempted.remove(id)
         attempted.add(id)
+        when (result) {
+            MembershipRepairResult.REPAIRED -> failed.remove(id)
+            MembershipRepairResult.FAILED -> failed.add(id)
+            MembershipRepairResult.SKIPPED -> Unit
+        }
+    }
+
+    fun acknowledgeFresh(id: String) {
+        failed.remove(id)
     }
 }
 
@@ -204,29 +225,38 @@ internal suspend fun MusicDatabase.repairRemotePlaylistMembership(
     var complete = true
     val cached = mutableListOf<PlaylistEntity>()
 
-    suspend fun refreshMembership(entity: PlaylistEntity) {
-        val browseId = entity.browseId ?: return
-        try {
-            val firstPage = repository.getPlaylistPageData(browseId, applyContentFilters = false)
+    suspend fun refreshMembership(
+        entity: PlaylistEntity,
+        optionalCachedRefresh: Boolean = false,
+    ): MembershipRepairResult {
+        val browseId = entity.browseId ?: return MembershipRepairResult.SKIPPED
+        return try {
+            val firstPage =
+                repository.getPlaylistPageData(
+                    browseId,
+                    applyContentFilters = false,
+                    removeUnavailablePlaylistOnNotFound = !optionalCachedRefresh,
+                )
             val page = repository.completePlaylistPage(firstPage, applyContentFilters = false)
-            if (!isCurrent() || page.isOffline) return
-            val header = page.sections["header"]?.firstOrNull() as? PlaylistItem ?: return
-            withDatabaseTransaction {
-                val current = dao.findPlaylistEntity(entity.id)
-                if (isCurrent() && current == entity) {
-                    cacheRemotePlaylist(entity.id, header, page.songs)
+            if (!isCurrent()) return MembershipRepairResult.SKIPPED
+            if (page.isOffline) return MembershipRepairResult.FAILED
+            val header = page.sections["header"]?.firstOrNull() as? PlaylistItem ?: return MembershipRepairResult.FAILED
+            val replaced =
+                withDatabaseTransaction {
+                    val current = dao.findPlaylistEntity(entity.id)
+                    isCurrent() && current == entity && cacheRemotePlaylist(entity.id, header, page.songs)
                 }
+            if (replaced) {
+                PlaylistChanges.notifyChanged(browseId)
+                MembershipRepairResult.REPAIRED
+            } else {
+                MembershipRepairResult.SKIPPED
             }
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
-            complete = false
             YtLogger.e("LibrarySync", "Playlist membership repair failed type=${error::class.simpleName}")
-            if (isCurrent()) {
-                YouTubeSyncState.failed("playlist-membership") {
-                    if (isCurrent()) repairRemotePlaylistMembership(repository, playlists, currentRemotePlaylistIds, isCurrent)
-                }
-            }
+            MembershipRepairResult.FAILED
         }
     }
 
@@ -246,33 +276,43 @@ internal suspend fun MusicDatabase.repairRemotePlaylistMembership(
             }
             continue
         }
-        refreshMembership(entity)
+        if (refreshMembership(entity) == MembershipRepairResult.FAILED) complete = false
     }
 
     // Try the least recently attempted cached playlists first, without changing stored freshness on failure.
-    if (cached.isNotEmpty()) {
-        val attempts = cachedPlaylistMembershipAttempts
-        attempts.mutex.withLock {
+    val attempts = cachedPlaylistMembershipAttempts
+    attempts.mutex.withLock {
+        if (!isCurrent() || repository.sessionSnapshot() != session) return
+        val cutoff = Clock.System.now() - playlistMembershipRefreshAge
+        var attemptedCount = 0
+        for (entity in attempts.ordered(session, cached)) {
+            if (!isCurrent()) return
+            if (attemptedCount >= MAX_CACHED_PLAYLIST_REFRESHES) break
+            val needsRefresh =
+                entity.remoteHeader == null ||
+                    entity.lastUpdateTime?.toInstant(TimeZone.UTC)?.let { it <= cutoff } != false ||
+                    (entity.isEditable && dao.hasUnresolvedPlaylistOccurrences(entity.id))
+            if (!needsRefresh) {
+                attempts.acknowledgeFresh(entity.id)
+                continue
+            }
+
+            if (dao.hasPendingPlaylistAdds(entity.id) || dao.findPlaylistEntity(entity.id) != entity) continue
+            attemptedCount++
+            val result = refreshMembership(entity, optionalCachedRefresh = true)
             if (!isCurrent() || repository.sessionSnapshot() != session) return
-            val cutoff = Clock.System.now() - playlistMembershipRefreshAge
-            var attemptedCount = 0
-            for (entity in attempts.ordered(session, cached)) {
-                if (!isCurrent()) return
-                if (attemptedCount >= MAX_CACHED_PLAYLIST_REFRESHES) break
-                val needsRefresh =
-                    entity.remoteHeader == null ||
-                        entity.lastUpdateTime?.toInstant(TimeZone.UTC)?.let { it <= cutoff } != false ||
-                        (entity.isEditable && dao.hasUnresolvedPlaylistOccurrences(entity.id))
-                if (!needsRefresh || dao.hasPendingPlaylistAdds(entity.id)) continue
-                if (dao.findPlaylistEntity(entity.id) != entity) continue
-                attemptedCount++
-                refreshMembership(entity)
-                if (!isCurrent() || repository.sessionSnapshot() != session) return
-                attempts.record(entity.id)
+            attempts.record(entity.id, result)
+        }
+        if (isCurrent()) {
+            if (complete && !attempts.hasUnresolvedFailures) {
+                YouTubeSyncState.succeeded("playlist-membership")
+            } else {
+                YouTubeSyncState.failed("playlist-membership", replaceExisting = true) {
+                    if (isCurrent()) repairRemotePlaylistMembership(repository, playlists, currentRemotePlaylistIds, isCurrent)
+                }
             }
         }
     }
-    if (complete && isCurrent()) YouTubeSyncState.succeeded("playlist-membership")
 }
 
 fun PlaylistEntity.hasCompleteStoredSongs(songs: List<SongItem>): Boolean =

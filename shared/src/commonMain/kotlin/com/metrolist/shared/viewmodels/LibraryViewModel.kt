@@ -518,8 +518,6 @@ class LibraryViewModel(
         force: Boolean,
         retryAttempt: Int,
     ) {
-        syncRetryJob?.cancel()
-        syncRetryJob = null
         val accountKey = currentLibraryAccountKey()
         val pageId = currentLibraryPageId()
         // A retry before the first complete sync is still on the same account.
@@ -544,7 +542,11 @@ class LibraryViewModel(
             }
         }
         if (refreshInProgress) {
-            if (force || accountChanged) pendingRefresh = true
+            if (force || accountChanged) {
+                syncRetryJob?.cancel()
+                syncRetryJob = null
+                pendingRefresh = true
+            }
             return
         }
         if (!force && !accountChanged && Settings.shared.lastLibraryRefreshAccount == accountKey &&
@@ -552,6 +554,8 @@ class LibraryViewModel(
         ) {
             return
         }
+        syncRetryJob?.cancel()
+        syncRetryJob = null
         refreshInProgress = true
         val generation = ++refreshGeneration
 

@@ -925,6 +925,7 @@ class YouTubeRepository(
     suspend fun getPlaylistPageData(
         playlistId: String,
         applyContentFilters: Boolean = true,
+        removeUnavailablePlaylistOnNotFound: Boolean = true,
     ): PlaylistPage {
         val id = playlistId.toPlaylistBrowseId()
         val voteRevision = SongLikeState.voteObservationRevision()
@@ -978,14 +979,21 @@ class YouTubeRepository(
                 membershipSnapshot = membershipSnapshot,
             )
         } catch (e: CancellationException) {
-            if (canRetrySessionRead(requestSession)) return getPlaylistPageData(playlistId, applyContentFilters)
+            if (canRetrySessionRead(requestSession)) {
+                return getPlaylistPageData(playlistId, applyContentFilters, removeUnavailablePlaylistOnNotFound)
+            }
             throw e
         } catch (e: Exception) {
             requireCurrentSession(requestSession)
             if (innerTube.hasSapCookieAuth(requestSession) && playlistId.isEditablePlaylistId() &&
                 (e is PlaylistNotFoundException || (e is InnerTubeHttpException && e.status.value == 404))
             ) {
-                onPlaylistNotFound(playlistId)
+                // A background cache revalidation should not retire a still-listed playlist or its unsent edits.
+                if (removeUnavailablePlaylistOnNotFound) {
+                    onPlaylistNotFound(playlistId)
+                } else {
+                    playlistMembership.invalidate(requestSession, playlistId)
+                }
                 throw PlaylistNotFoundException(playlistId)
             }
             Logger.w(TAG, "Playlist browse failed browseId=$id type=${e::class.simpleName}")

@@ -1,11 +1,14 @@
 package com.metrolist.shared.db
 
 import com.metrolist.innertubex.InnerTube
+import com.metrolist.shared.api.PlaylistNotFoundException
 import com.metrolist.shared.api.YouTubeRepository
+import com.metrolist.shared.auth.YouTubeSyncState
 import com.metrolist.shared.db.entities.PlaylistEntity
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playlist.LibraryDeletionTracker
+import com.metrolist.shared.playlist.PlaylistChanges
 import com.metrolist.shared.playlist.appendPlaylistSongs
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.youtube.playback.PlaybackNetworkState
@@ -21,8 +24,12 @@ import io.ktor.http.content.TextContent
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.yield
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
@@ -47,11 +54,13 @@ class PlaylistMembershipRepairTest {
     private val requests = mutableListOf<String>()
     private var failContinuation = false
     private var missingHeaders = emptySet<String>()
+    private var notFound = emptySet<String>()
     private var beforeResponse: suspend (String) -> Unit = {}
 
     @BeforeTest
     fun setUp() {
         Settings.replaceSharedForTest(Settings(MapSettings()))
+        YouTubeSyncState.clear()
         LibraryDeletionTracker.clear()
         previousNetwork = PlaybackNetworkStateStore.current
         PlaybackNetworkStateStore.publish(previousNetwork.copy(connected = true))
@@ -78,7 +87,11 @@ class PlaylistMembershipRepairTest {
                         }
                     respond(
                         body,
-                        if (continuation != null && failContinuation) HttpStatusCode.BadRequest else HttpStatusCode.OK,
+                        when {
+                            key in notFound -> HttpStatusCode.NotFound
+                            continuation != null && failContinuation -> HttpStatusCode.BadRequest
+                            else -> HttpStatusCode.OK
+                        },
                         headersOf(HttpHeaders.ContentType, "application/json"),
                     )
                 },
@@ -93,6 +106,7 @@ class PlaylistMembershipRepairTest {
         Files.deleteIfExists(path)
         LibraryDeletionTracker.clear()
         PlaybackNetworkStateStore.publish(previousNetwork)
+        YouTubeSyncState.clear()
         Settings.replaceSharedForTest(null)
     }
 
@@ -384,6 +398,115 @@ class PlaylistMembershipRepairTest {
                     .map { it.song.id },
             )
         }
+
+    @Test
+    fun cachedNotFoundDuringFetchDoesNotDiscardAcceptedPendingAdd() =
+        runBlocking {
+            val item = stalePlaylist("PLpendingDuringFetch")
+            val local = song().copy(id = "local-pending")
+            repository.setCookie("SAPISID=test")
+            notFound = setOf("VL${item.id}")
+            var appended = false
+            beforeResponse = { key ->
+                if (key in notFound && !appended) {
+                    appended = true
+                    appendPlaylistSongs(database, item.id, listOf(local), "account")
+                }
+            }
+
+            database.repairRemotePlaylistMembership(repository, listOf(item), setOf(item.id)) { true }
+
+            assertTrue(appended)
+            assertFalse(LibraryDeletionTracker.isDeleted(item))
+            val mappings =
+                database
+                    .dao()
+                    .playlistSongs(item.id)
+                    .first()
+                    .map { it.map }
+            assertEquals(listOf("song", local.id), mappings.map { it.songId })
+            assertEquals("account", mappings.last().pendingAccountKey)
+        }
+
+    @Test
+    fun explicitPlaylistReadStillRetiresNotFoundPlaylist() =
+        runBlocking {
+            val item = stalePlaylist("PLexplicitNotFound")
+            repository.setCookie("SAPISID=test")
+            notFound = setOf("VL${item.id}")
+
+            assertFailsWith<PlaylistNotFoundException> {
+                repository.getPlaylistPageData(item.id, applyContentFilters = false)
+            }
+
+            assertTrue(LibraryDeletionTracker.isDeleted(item))
+            assertNull(database.dao().findPlaylistEntity(item.id))
+        }
+
+    @Test
+    fun rotatingSuccessfulBatchDoesNotAcknowledgeUnresolvedFailures() =
+        runBlocking {
+            val playlists = (1..6).map { stalePlaylist("PLrotate$it", it) }
+            val failIds = playlists.take(3).mapTo(mutableSetOf()) { "VL${it.id}" }
+            val remoteIds = playlists.mapTo(mutableSetOf()) { it.id }
+            beforeResponse = { key -> if (key != "next") failContinuation = key in failIds }
+
+            database.repairRemotePlaylistMembership(repository, playlists, remoteIds) { true }
+            assertTrue("playlist-membership" in YouTubeSyncState.failures.value)
+            YouTubeSyncState.succeeded("playlist-membership") // Simulates consuming the retry notification.
+            database.repairRemotePlaylistMembership(repository, playlists, remoteIds) { true }
+            assertTrue("playlist-membership" in YouTubeSyncState.failures.value)
+
+            beforeResponse = {}
+            failContinuation = false
+            database.repairRemotePlaylistMembership(repository, playlists, remoteIds) { true }
+            assertFalse("playlist-membership" in YouTubeSyncState.failures.value)
+            for (item in playlists) assertEquals(2, database.dao().localPlaylistSongCount(item.id))
+        }
+
+    @Test
+    fun offlineRepairDoesNotAcknowledgeUnresolvedFailure() =
+        runBlocking {
+            val item = stalePlaylist("PLoffline")
+            database.dao().updateDownloadedInfo("song", true, null)
+            failContinuation = true
+            database.repairRemotePlaylistMembership(repository, listOf(item), setOf(item.id)) { true }
+            assertTrue("playlist-membership" in YouTubeSyncState.failures.value)
+            YouTubeSyncState.succeeded("playlist-membership")
+            PlaybackNetworkStateStore.publish(previousNetwork.copy(connected = false))
+
+            database.repairRemotePlaylistMembership(repository, listOf(item), setOf(item.id)) { true }
+
+            assertTrue("playlist-membership" in YouTubeSyncState.failures.value)
+        }
+
+    @Test
+    fun committedMembershipRepairNotifiesObserversButRejectedWriteDoesNot() =
+        runBlocking {
+            val item = stalePlaylist("PLnotify")
+            val removed = stalePlaylist("PLremovedDuringCachedFetch", 2)
+            val changes = mutableListOf<String>()
+            val collector = launch(start = CoroutineStart.UNDISPATCHED) { PlaylistChanges.flow.collect { changes += it } }
+            try {
+                beforeResponse = { key -> if (key == "VL${removed.id}") database.dao().deletePlaylistById(removed.id) }
+                database.repairRemotePlaylistMembership(repository, listOf(item, removed), setOf(item.id, removed.id)) { true }
+                yield()
+                assertEquals(listOf(item.id), changes)
+            } finally {
+                collector.cancelAndJoin()
+            }
+        }
+
+    private suspend fun stalePlaylist(
+        id: String,
+        day: Int = 1,
+    ): PlaylistItem {
+        val item = PlaylistItem(id, id, null, isEditable = true)
+        database.cacheRemotePlaylist(id, item, listOf(song()))
+        val entity = database.dao().findPlaylistEntity(id)!!
+        database.dao().update(entity.copy(lastUpdateTime = LocalDateTime(2000, 1, day, 0, 0)))
+        return item
+    }
 
     private fun song() = SongItem("song", "Song", null, emptyList(), null, playlistSetVideoId = "first")
 
