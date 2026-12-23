@@ -98,7 +98,8 @@ private object IosAppIconSelection {
     private var changing = false
 
     fun sync() {
-        val actualName = UIApplication.sharedApplication.alternateIconName
+        // iOS can report no alternate icon while one is showing, so null does not replace the saved selection.
+        val actualName = UIApplication.sharedApplication.alternateIconName ?: return
         IosAppIcon.entries.firstOrNull { it.assetName == actualName }?.let {
             Settings.shared.appIcon = it.name
         }
@@ -111,17 +112,17 @@ private object IosAppIconSelection {
         val icon = IosAppIcon.entries.firstOrNull { it.name == name } ?: return
         val application = UIApplication.sharedApplication
         if (changing || !application.supportsAlternateIcons) return
-        if (application.alternateIconName == icon.assetName) {
-            sync()
-            return
-        }
         changing = true
         application.setAlternateIconName(icon.assetName) { error ->
             // UIKit may invoke completion away from the main thread.
             NSOperationQueue.mainQueue.addOperationWithBlock {
                 changing = false
-                sync()
-                if (error != null) onError()
+                if (error == null) {
+                    Settings.shared.appIcon = icon.name
+                } else {
+                    sync()
+                    onError()
+                }
             }
         }
     }
