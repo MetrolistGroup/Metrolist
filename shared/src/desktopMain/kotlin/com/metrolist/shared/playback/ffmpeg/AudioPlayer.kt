@@ -80,6 +80,7 @@ class AudioPlayer(
     /** Whether this player took over a previous player's running output instead of opening its own. */
     @Volatile
     internal var adoptedOutput = false
+        private set
 
     /** The last completion came from a mix handing over mid-song, not from the audio running out. */
     @Volatile

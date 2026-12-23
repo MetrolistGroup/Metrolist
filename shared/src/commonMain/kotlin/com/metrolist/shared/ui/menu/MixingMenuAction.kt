@@ -18,6 +18,10 @@ fun mixingMenuAction(playlistId: String): PlayerMenuAction? {
         icon = MetrolistIcons.Outlined.Tune,
         title = stringResource(Res.string.mixing_enable),
         selected = mixed,
-        onClick = { MixedPlaylists.setMixed(playlistId, !mixed) },
+        onClick = {
+            MixedPlaylists.setMixed(playlistId, !mixed)
+            // Turning Mixing on also retries a model download that failed earlier.
+            if (!mixed) Automix.installComponents()
+        },
     )
 }

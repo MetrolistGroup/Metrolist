@@ -12,6 +12,8 @@ import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
 import android.net.Uri
 import android.net.wifi.WifiManager
 import android.os.Binder
@@ -126,6 +128,7 @@ import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.model.playlistOccurrenceIdentity
 import com.metrolist.shared.model.previewThumbnailUrl
+import com.metrolist.shared.playback.AnalysisDeferredException
 import com.metrolist.shared.playback.CACHED_AUDIO_PROFILE_ID
 import com.metrolist.shared.playback.MixingAnalysisQueue
 import com.metrolist.shared.playback.MixingPreview
@@ -196,19 +199,23 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
@@ -3776,16 +3783,39 @@ class MusicService :
             analyze = ::analyzeForMixing,
             store = { database.dao().upsert(it) },
             onError = { song, error -> Timber.tag(TAG).w(error, "Mixing analysis failed for %s", song.id) },
+            retry = merge(Automix.componentsState.filter { it == AutomixComponentsState.READY }, unmeteredNetwork()),
         )
     }
+
+    /** Emits each time the default network becomes unmetered. */
+    private fun unmeteredNetwork(): Flow<Boolean> =
+        callbackFlow {
+            val manager = getSystemService(ConnectivityManager::class.java)
+            val callback =
+                object : ConnectivityManager.NetworkCallback() {
+                    override fun onCapabilitiesChanged(
+                        network: Network,
+                        networkCapabilities: NetworkCapabilities,
+                    ) {
+                        trySend(networkCapabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED))
+                    }
+
+                    override fun onLost(network: Network) {
+                        trySend(false)
+                    }
+                }
+            manager.registerDefaultNetworkCallback(callback)
+            awaitClose { manager.unregisterNetworkCallback(callback) }
+        }.distinctUntilChanged().filter { it }
 
     private suspend fun analyzeForMixing(song: SongItem): SongAnalysisEntity? {
         // Analysis downloads the whole song, so on a metered network it only uses songs already on the device.
         val metered = getSystemService(ConnectivityManager::class.java)?.isActiveNetworkMetered != false
-        // Mixing can be on with Automix off, so nothing else may have asked for the model yet.
-        if (!metered) Automix.installComponents()
-        if (Automix.componentsState.first { it != AutomixComponentsState.DOWNLOADING } != AutomixComponentsState.READY) return null
-        if (metered && !audioCacheManager.isCached(song.id)) return null
+        // Mixing can be on with Automix off, so nothing else may have asked for the model yet. A failed download stays FAILED,
+        // so the songs after it don't start it again.
+        if (!metered && Automix.componentsState.value == AutomixComponentsState.NOT_INSTALLED) Automix.installComponents()
+        if (Automix.componentsState.value != AutomixComponentsState.READY) throw AnalysisDeferredException()
+        if (metered && !audioCacheManager.isCached(song.id)) throw AnalysisDeferredException()
         val resource = fetchPlaybackResource(song, wantVideo = false).resource ?: return null
         val file =
             audioCacheManager.automixSourceFile(song.id, resource, MIXING_ANALYSIS_DIRECTORY, allowDownload = !metered)

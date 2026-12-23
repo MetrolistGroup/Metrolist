@@ -380,23 +380,24 @@ actual object Automix {
         path: String,
         isCancelled: () -> Boolean,
     ): SongAnalysisEntity? {
-        val engine = engine() ?: return null
-        // Its own directory, outside [workLock]: a transition must neither wait for a whole analysis nor trim its file.
-        val directory = File(platform!!.workDirectory, "analysis").apply { mkdirs() }
-        directory
-            .listFiles()
-            .orEmpty()
-            .filter { System.currentTimeMillis() - it.lastModified() > STALE_ANALYSIS_MS }
-            .forEach(File::delete)
-        val stereo = File.createTempFile("analysis-", ".decoding", directory)
+        var stereo: File? = null
         // The decoder and BeatWeave poll this often, so background analysis pauses mid-song while playback prepares a transition.
         val yieldingCancel = {
             while (playbackPreparations.get() > 0 && !isCancelled()) Thread.sleep(PLAYBACK_YIELD_POLL_MS)
             isCancelled()
         }
         return try {
+            val engine = engine() ?: return null
+            // Its own directory, outside [workLock]: a transition must neither wait for a whole analysis nor trim its file.
+            val directory = File(platform!!.workDirectory, "analysis").apply { mkdirs() }
+            directory
+                .listFiles()
+                .orEmpty()
+                .filter { System.currentTimeMillis() - it.lastModified() > STALE_ANALYSIS_MS }
+                .forEach(File::delete)
+            val output = File.createTempFile("analysis-", ".decoding", directory).also { stereo = it }
             // ponytail: the shared decoder also writes the stereo PCM, which analysis doesn't need; add a mono-only path if the disk churn shows up.
-            val decoded = decodeAutomixTrack(File(path), null, stereo, withAnalysisAudio = true, AutomixWindow.WHOLE, yieldingCancel)
+            val decoded = decodeAutomixTrack(File(path), null, output, withAnalysisAudio = true, AutomixWindow.WHOLE, yieldingCancel)
             decoded.pcm.close()
             val mono = decoded.mono22050!!
             val audio = engine.analyzeUncached(mono, yieldingCancel).audio
@@ -416,13 +417,12 @@ actual object Automix {
             throw CancellationException("Song analysis cancelled", error)
         } catch (error: CancellationException) {
             throw error
-        } catch (_: Exception) {
-            null
-        } catch (_: OutOfMemoryError) {
-            // The decoded song is unreachable once this frame unwinds, so the app can carry on.
+        } catch (error: Throwable) {
+            // Includes native link errors from the runtime download, and running out of memory on the decoded song.
+            Logger.w(TAG, "Analysis of $songId failed", error)
             null
         } finally {
-            stereo.delete()
+            stereo?.delete()
         }
     }
 
