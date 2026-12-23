@@ -1,9 +1,12 @@
 package com.metrolist.shared.playlistimport
 
+import com.metrolist.shared.api.PlaylistCreationRejectedException
 import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.api.playlistSongOccurrences
 import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.db.entities.PlaylistEntity
 import com.metrolist.shared.db.entities.PlaylistSongMap
+import com.metrolist.shared.db.withDatabaseTransaction
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playlistimport.PlaylistImportManager.CsvTrack
 import com.metrolist.shared.playlistimport.PlaylistImportManager.Destination
@@ -12,6 +15,8 @@ import com.metrolist.shared.playlistimport.PlaylistImportManager.Resolution
 import com.metrolist.shared.playlistimport.PlaylistImportManager.TrackResolution
 import com.metrolist.shared.state.SongLikeState
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import java.io.File
 import java.util.UUID
 
@@ -29,9 +34,29 @@ class ReviewWriter(
             var changed = false
             val pending = mutableListOf<ReviewPlaylist>()
             val account = reviewAccount()
-            for (item in reviews.values.toList()) {
-                if (item.account != account) continue
-                val current = item.playlistId?.let { database.dao().findPlaylistEntity(it) }
+            val provisional = provisionalReviewKeys()
+            for (stored in reviews.values.toList()) {
+                var item = stored
+                if (item.account != account) {
+                    if (item.account !in provisional) continue
+                    item = item.copy(account = account)
+                    reviews.replaceOrRemove(item)
+                    changed = true
+                }
+                var current = item.playlistId?.let { database.dao().findPlaylistEntity(it) }
+                if (item.creatingRemote && item.browseId != null && current == null) {
+                    try {
+                        current = recoverCreatedPlaylist(item)
+                        item = item.copy(playlistId = current.id, browseId = current.browseId, creatingRemote = false)
+                        reviews.replaceOrRemove(item)
+                        changed = true
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        pending += item.forReview(null).copy(blocked = true)
+                        continue
+                    }
+                }
                 // A cancelled first transaction can leave a journaled ID without a local playlist.
                 // Only retry creation for a new destination, never for a deleted existing playlist.
                 if (item.creatingLocal && current == null) {
@@ -102,7 +127,7 @@ class ReviewWriter(
                                         customTitle = track.reviewTitle(),
                                     )
                                 }
-                            PendingSong(position, source, choice.song?.id)
+                            PendingSong(position, source, choice.selectedId, attempted = choice.song != null)
                         }
                     val existing = (playlist.destination as? Destination.EXISTING)?.playlist
                     val snapshot =
@@ -130,8 +155,11 @@ class ReviewWriter(
         playlist: ReviewPlaylist,
         choices: List<ReviewChoice>,
         onProgress: (Int, Int, SongItem?) -> Unit = { _, _, _ -> },
-    ): ReviewOutcome =
-        try {
+    ): ReviewOutcome {
+        var imported = 0
+        val included = choices.count { !it.skipped }
+        var pending = included
+        return try {
             store.locked {
                 val session = repository.playbackTrackingSession()
                 check(!playlist.blocked && playlist.account == reviewAccount())
@@ -144,7 +172,7 @@ class ReviewWriter(
                 val reviews = read()
                 var snapshot = reviews.getValue(checkNotNull(playlist.pendingId))
                 check(snapshot.revision == playlist.revision && !snapshot.writing)
-                check(snapshot.songs.map { it.selectedId } == choices.filterNot { it.skipped }.map { it.song?.id })
+                check(snapshot.songs.map { it.selectedId } == choices.filterNot { it.skipped }.map { it.selectedId })
                 val current = snapshot.playlistId?.let { database.dao().findPlaylistEntity(it) }
                 val destination = checkNotNull(snapshot.destination(current))
                 if (playlist.name.isBlank()) throw ImportException(ImportErrorKey.EmptyInput)
@@ -163,9 +191,25 @@ class ReviewWriter(
                     write(reviews)
                 }
 
-                checkpoint(snapshot.copy(writing = true, creatingLocal = destination == Destination.NewLocal))
+                // A session check may fail before any create request. Only journal an uncertain create at dispatch.
+                if (destination != Destination.NewSynced) {
+                    checkpoint(snapshot.copy(writing = true, creatingLocal = destination == Destination.NewLocal))
+                }
                 val recovery =
-                    ImportRecovery(snapshot.saved.groupingBy { it.songId }.eachCount()) { created ->
+                    ImportRecovery(
+                        completedOccurrences = snapshot.saved.groupingBy { it.songId }.eachCount(),
+                        onRemoteCreateStarted = {
+                            checkpoint(snapshot.copy(writing = true, creatingRemote = true))
+                            try {
+                                repository.checkPlaylistSession(session)
+                                check(playlist.account == reviewAccount())
+                            } catch (failure: Exception) {
+                                checkpoint(snapshot.copy(writing = false, creatingRemote = false))
+                                throw failure
+                            }
+                        },
+                        onRemotePlaylistStored = { checkpoint(snapshot.copy(creatingRemote = false)) },
+                    ) { created ->
                         checkpoint(snapshot.copy(playlistId = created.id, browseId = created.browseId))
                     }
                 val result =
@@ -177,16 +221,34 @@ class ReviewWriter(
                         // A bulk copy could include tracks added to the source since review.
                         coverUrl = playlist.coverUrl,
                         recovery = recovery,
-                        onProgress = onProgress,
+                        onProgress = { count, total, song ->
+                            imported = count
+                            pending = (included - count).coerceAtLeast(0)
+                            onProgress(count, total, song)
+                        },
                     )
-                val imported =
+                imported =
                     result.getOrNull()?.importedSongCount
-                        ?: (result.exceptionOrNull() as? PlaylistImportManager.IncompleteImportException)?.importedSongCount ?: 0
+                        ?: (result.exceptionOrNull() as? PlaylistImportManager.IncompleteImportException)?.importedSongCount ?: imported
+                pending = (included - imported).coerceAtLeast(0)
                 if (snapshot.remote && snapshot.playlistId == null) {
-                    // Unknown result of creating a remote playlist. Never guess by title or send another create.
+                    if (result.exceptionOrNull() is PlaylistCreationRejectedException) {
+                        checkpoint(snapshot.copy(writing = false, creatingRemote = false))
+                    }
+                    // An ambiguous response stays blocked. Never guess by title or send another create.
+                    return@locked ReviewOutcome(imported, snapshot.songs.size, result.exceptionOrNull())
+                }
+                if (snapshot.creatingRemote && result.isFailure) {
+                    return@locked ReviewOutcome(imported, pending, result.exceptionOrNull())
+                }
+                if (snapshot.creatingLocal && result.isFailure &&
+                    snapshot.playlistId?.let { database.dao().findPlaylistEntity(it) } == null
+                ) {
+                    checkpoint(snapshot.copy(playlistId = null, writing = false, creatingLocal = false))
                     return@locked ReviewOutcome(imported, snapshot.songs.size, result.exceptionOrNull())
                 }
                 if (result.isSuccess && !restoring && selected.size == snapshot.songs.size) {
+                    pending = 0
                     checkpoint(snapshot.copy(songs = emptyList()))
                     return@locked ReviewOutcome(imported, 0)
                 }
@@ -199,7 +261,7 @@ class ReviewWriter(
                             throw e
                         } catch (e: Exception) {
                             // A failed post-write read cannot invalidate acknowledged additions.
-                            if (result.isFailure) return@locked ReviewOutcome(imported, snapshot.songs.size, e)
+                            if (result.isFailure) return@locked ReviewOutcome(imported, pending, e)
                             null
                         }
                     } else {
@@ -208,6 +270,7 @@ class ReviewWriter(
                 repository.checkPlaylistSession(session)
                 check(playlist.account == reviewAccount())
                 val remaining = snapshot.reconcile(after, serverAfter, result.isSuccess)
+                pending = remaining.songs.size
                 val placementFailed =
                     restoring &&
                         !restorePlacement(database, repository, snapshot, remaining.saved, before, after, serverBefore, serverAfter)
@@ -215,10 +278,34 @@ class ReviewWriter(
                 ReviewOutcome(imported, remaining.songs.size, result.exceptionOrNull(), placementFailed)
             }
         } catch (e: CancellationException) {
-            throw e
+            if (e is PlaylistImportManager.CancelledImportException) throw e
+            currentCoroutineContext().ensureActive()
+            ReviewOutcome(imported, pending, e)
         } catch (e: Exception) {
-            ReviewOutcome(0, choices.count { !it.skipped }, e)
+            ReviewOutcome(imported, pending, e)
         }
+    }
+
+    private suspend fun recoverCreatedPlaylist(item: PendingImport): PlaylistEntity {
+        val id = checkNotNull(item.playlistId)
+        val browseId = checkNotNull(item.browseId)
+        val songs = loadRemote(item)
+        return database.withDatabaseTransaction {
+            check(item.account == reviewAccount())
+            val dao = database.dao()
+            val existing = dao.findPlaylistEntity(browseId)
+            if (existing != null) {
+                check(!existing.isLocal && existing.isEditable && existing.browseId?.removePrefix("VL") == browseId.removePrefix("VL"))
+                existing
+            } else {
+                check(dao.findPlaylistEntity(id) == null)
+                val playlist =
+                    PlaylistEntity(id = id, name = item.name, browseId = browseId, isAutoSync = true, remoteSongCount = songs.size)
+                dao.insert(playlist)
+                playlist
+            }
+        }
+    }
 
     private suspend fun localRows(item: PendingImport): List<PlaylistSongMap> =
         item.playlistId?.let { database.dao().playlistSongMaps(it, Int.MIN_VALUE) }.orEmpty()
@@ -245,6 +332,7 @@ private fun PendingImport.reconcile(
     val completed = saved.toMutableList()
     val remaining =
         songs.filter { row ->
+            if (!row.attempted) return@filter true
             val id = row.selectedId ?: return@filter true
             val occurrence = counts[id] ?: 0
             counts[id] = occurrence + 1
@@ -253,8 +341,12 @@ private fun PendingImport.reconcile(
             val present =
                 when {
                     success -> true
+
                     favorites -> SongLikeState.isLiked(id)
-                    remote -> remoteRow != null
+
+                    // A remote-only occurrence still needs its local mapping and any custom title.
+                    remote -> remoteRow != null && localRow != null
+
                     else -> localRow != null
                 }
             if (present && !favorites) {
@@ -264,7 +356,7 @@ private fun PendingImport.reconcile(
         }
     // A partial Favorites import uses the active account's likes to identify completed rows.
     if (favorites && !success) check(account == reviewAccount())
-    return copy(songs = remaining.map { it.copy(selectedId = null) }, saved = completed, writing = false, creatingLocal = false)
+    return copy(songs = remaining, saved = completed, writing = false, creatingLocal = false, creatingRemote = false)
 }
 
 private fun MutableMap<String, PendingImport>.replaceOrRemove(item: PendingImport) {

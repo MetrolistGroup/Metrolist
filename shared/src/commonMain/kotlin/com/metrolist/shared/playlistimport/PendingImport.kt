@@ -10,6 +10,7 @@ internal data class PendingSong(
     val index: Int,
     val source: CsvTrack,
     val selectedId: String?,
+    val attempted: Boolean = selectedId != null,
 )
 
 @Serializable
@@ -35,6 +36,7 @@ internal data class PendingImport(
     val saved: List<SavedOccurrence> = emptyList(),
     val writing: Boolean = false,
     val creatingLocal: Boolean = false,
+    val creatingRemote: Boolean = false,
 ) {
     fun destination(current: PlaylistEntity?): Destination? =
         when {
@@ -73,6 +75,7 @@ internal data class PendingImport(
             blocked = destination == null || account != reviewAccount(),
             revision = revision,
             account = account,
+            selectedIds = songs.map { it.selectedId },
         )
     }
 }
