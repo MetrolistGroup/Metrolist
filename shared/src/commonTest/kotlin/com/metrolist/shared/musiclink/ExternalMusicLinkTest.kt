@@ -110,6 +110,7 @@ class ExternalMusicLinkTest {
             )
         assertEquals("Hurricane Justice", score.searchQueries.last())
         assertEquals("song", score.matchSong(listOf(song("song", "Hurricane (feat. SZA)", "Justice", 200)))?.id)
+        assertNull(score.matchSong(listOf(song("other", "Hurricane (feat. Mira)", "Justice", 200))))
         assertEquals("Iron Man", MusicLinkMetadata(MusicLinkType.SONG, "Iron Man - 2012 - Remaster").searchQuery)
     }
 
