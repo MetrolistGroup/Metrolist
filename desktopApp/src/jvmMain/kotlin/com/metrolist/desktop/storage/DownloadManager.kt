@@ -1147,6 +1147,11 @@ object DownloadManager {
         }
     }
 
+    fun retryAllFailedDownloads() {
+        val failed = synchronized(metadataLock) { pendingSongs.filterKeys { _downloadStates.value[it] == DownloadState.FAILED }.values.toList() }
+        if (failed.isNotEmpty()) downloadAll(failed)
+    }
+
     fun dismissFailedDownload(songId: String) {
         synchronized(metadataLock) {
             if (_downloadStates.value[songId] != DownloadState.FAILED) return
