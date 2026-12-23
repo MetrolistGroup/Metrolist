@@ -171,7 +171,8 @@ private class Recording(
 
     fun matchesPerformers(other: Recording): Boolean {
         // An artist list without explicit guest roles need not be ordered the same on both services.
-        if (artist.isEmpty() && guests.isEmpty()) return true
+        // A title can specify a guest even when the source has no lead artist column.
+        if (artist.isEmpty()) return guests.isEmpty() || guests == other.guests
         if (performers != other.performers) return false
         return !rolesKnown || artist == other.artist
     }
