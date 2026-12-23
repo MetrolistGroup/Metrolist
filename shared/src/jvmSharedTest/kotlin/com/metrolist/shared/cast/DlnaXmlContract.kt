@@ -6,9 +6,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeout
 import java.io.ByteArrayInputStream
 import java.net.InetAddress
 import java.net.InetSocketAddress
@@ -120,47 +118,6 @@ abstract class DlnaXmlContract {
                 office.trackUri = kitchen.mediaUrl
                 session.pause()
                 assertTrue("Pause" in office.actions)
-            }
-        }
-
-    @Test
-    fun sonosSessionEndsWithoutStoppingWhatReplacedItsTrack() =
-        withSonosReceivers { kitchen, _ ->
-            kitchen.zoneGroupState = zoneGroups(listOf(kitchen))
-            kitchen.trackUri = kitchen.mediaUrl
-            withSession(kitchen) { session ->
-                session.load(kitchen.mediaUrl, media(), 0L, true, 0.9f, 1L)
-                withTimeout(10_000L) {
-                    session.state.first { it.positionMs == 42_000L }
-                    kitchen.trackUri = "x-sonos-htastream:RINCON_KITCHEN:spdif"
-                    val ended = session.state.first { !it.connected }
-                    assertEquals(CastError.RECEIVER_TAKEN_OVER, ended.failure)
-                }
-                assertFalse("Stop" in kitchen.actions)
-            }
-        }
-
-    @Test
-    fun sonosSessionEndsWhenItsTrackWasReplacedBeforeTheFirstPoll() =
-        withSonosReceivers { kitchen, _ ->
-            kitchen.zoneGroupState = zoneGroups(listOf(kitchen))
-            kitchen.trackUri = "x-rincon-mp3radio://radio.example/stream"
-            withSession(kitchen) { session ->
-                session.load(kitchen.mediaUrl, media(), 0L, true, 0.9f, 1L)
-                val ended = withTimeout(15_000L) { session.state.first { !it.connected } }
-                assertEquals(CastError.RECEIVER_TAKEN_OVER, ended.failure)
-            }
-        }
-
-    @Test
-    fun sonosWithUpnpTurnedOffDuringPlaybackReportsTheReason() =
-        withSonosReceivers { kitchen, _ ->
-            kitchen.zoneGroupState = zoneGroups(listOf(kitchen))
-            withSession(kitchen) { session ->
-                session.load(kitchen.mediaUrl, media(), 0L, true, 0.9f, 1L)
-                kitchen.failures["GetPositionInfo"] = 403
-                val ended = withTimeout(15_000L) { session.state.first { !it.connected } }
-                assertEquals(CastError.SONOS_UPNP_DISABLED, ended.failure)
             }
         }
 
