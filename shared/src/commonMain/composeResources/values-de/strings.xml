@@ -2909,6 +2909,10 @@
     <string name="ai_translation_failed_credit">KI-Übersetzung fehlgeschlagen: Kontolimit oder Schlüsselguthabenlimit</string>
     <string name="ai_translation_failed_rate">KI-Übersetzung fehlgeschlagen: Anforderungslimit erreicht</string>
     <string name="ai_translation_failed_daily">Das tägliche Limit für kostenlose Übersetzungen ist erreicht. Versuchen Sie es morgen erneut oder laden Sie OpenRouter-Guthaben auf.</string>
+    <string name="ai_setup_summary">Lies Lyrics in deiner Sprache. Kostenlos, kein Konto erforderlich.</string>
+    <string name="ai_setup_intro">Metrolist kann eine Übersetzung unter jeder Zeile eines Songs anzeigen. KI schreibt sie während du hörst.</string>
+    <string name="ai_setup_language">Übersetzen in </string>
+    <string name="ai_setup_turn_on">Übersetzung einschalten</string>
     <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
     <string name="wrapped">Metrolist Wrapped</string>
     <string name="wrapped_short">Wrapped</string>
