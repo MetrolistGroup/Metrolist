@@ -75,6 +75,7 @@ class WidgetActionReceiver : BroadcastReceiver() {
                         manager.updateIdleTurntableWidgets(
                             widgets.getAppWidgetIds(ComponentName(context, TurntableWidgetReceiver::class.java)),
                         )
+                        manager.updateIdleGlassWidgets()
                         if (MusicService.isRunning) {
                             context.startService(Intent(context, MusicService::class.java).setAction(serviceAction))
                         }

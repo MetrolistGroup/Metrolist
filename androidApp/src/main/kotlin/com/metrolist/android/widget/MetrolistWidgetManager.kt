@@ -235,6 +235,24 @@ class MetrolistWidgetManager(
                     }
                 }
             }
+            renderGlassPlayback()
+        }
+
+    private suspend fun renderGlassPlayback() {
+        if (!GlassWidgets.hasAny(context)) return
+        val state = lastWidgetState
+        val art = getCachedAlbumArt(state.artworkUri)
+        GlassWidgets.renderPlayback(context, state, lastControls, art)
+        GlassWidgets.scheduleDataRefresh(context)
+    }
+
+    suspend fun updateIdleGlassWidgets() =
+        updateMutex.withLock {
+            if (MusicService.isRunning || !GlassWidgets.hasAny(context)) return@withLock
+            withContext(Dispatchers.IO) {
+                GlassWidgets.renderPlayback(context, idleWidgetState(), WidgetControls(), null)
+                GlassWidgets.scheduleDataRefresh(context)
+            }
         }
 
     internal suspend fun refreshWidgetsTheme() {

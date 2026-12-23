@@ -772,6 +772,97 @@
                 android:resource="@xml/streak_widget_info" />
         </receiver>
 
+        <receiver
+            android:name="com.metrolist.android.widget.GlassPlayerWidgetReceiver"
+            android:exported="true"
+            android:label="Glass: Now Playing">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_player_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.metrolist.android.widget.GlassMiniWidgetReceiver"
+            android:exported="true"
+            android:label="Glass: Mini Player">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_mini_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.metrolist.android.widget.GlassArtWidgetReceiver"
+            android:exported="true"
+            android:label="Glass: Album Art">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_art_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.metrolist.android.widget.GlassInfoWidgetReceiver"
+            android:exported="true"
+            android:label="Glass: Song Info">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_info_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.metrolist.android.widget.GlassProfileWidgetReceiver"
+            android:exported="true"
+            android:label="Glass: Profile">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_profile_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.metrolist.android.widget.GlassStreakWidgetReceiver"
+            android:exported="true"
+            android:label="Glass: Streak">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_streak_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.metrolist.android.widget.GlassTopWidgetReceiver"
+            android:exported="true"
+            android:label="Glass: Top This Month">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glass_top_widget_info" />
+        </receiver>
+
         <service
             android:name="com.metrolist.android.recognition.RecognitionWidgetService"
             android:exported="false"
