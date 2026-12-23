@@ -6,7 +6,6 @@
 package com.metrolist.android.ui.screens
 
 import android.content.Intent
-import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.os.Process
@@ -51,6 +50,7 @@ import com.metrolist.android.update.AppUpdateState
 import com.metrolist.android.update.GitHubRelease
 import com.metrolist.android.utils.CrashHandler
 import com.metrolist.android.utils.CrashLogUploader
+import com.metrolist.android.utils.isAndroidTv
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.crash_close
 import com.metrolist.shared.generated.resources.crash_description
@@ -63,6 +63,7 @@ import com.metrolist.shared.generated.resources.crash_updates_install
 import com.metrolist.shared.generated.resources.download_error_storage_full
 import com.metrolist.shared.settings.ThemePaletteStyle
 import com.metrolist.shared.ui.LocalIsTv
+import com.metrolist.shared.ui.components.FocusOutlineProvider
 import com.metrolist.shared.ui.crash.CrashLogsScreen
 import com.metrolist.shared.ui.crash.CrashScreen
 import com.metrolist.shared.ui.crash.CrashTheme
@@ -116,6 +117,7 @@ class CrashActivity : ComponentActivity() {
         }
 
         setContent {
+            val isTv = remember { isAndroidTv() }
             val darkTheme = isSystemInDarkTheme()
             val colorScheme = rememberCrashColorScheme(darkTheme)
             SideEffect {
@@ -138,10 +140,7 @@ class CrashActivity : ComponentActivity() {
                 }
             }
             CrashTheme(darkTheme, colorScheme) {
-                CompositionLocalProvider(
-                    LocalIsTv provides
-                        (resources.configuration.uiMode and Configuration.UI_MODE_TYPE_MASK == Configuration.UI_MODE_TYPE_TELEVISION),
-                ) {
+                CrashTvProvider(isTv) {
                     if (intent.action == ACTION_STORAGE_FULL) {
                         AlertDialog(
                             onDismissRequest = { finishAffinity() },
@@ -157,7 +156,7 @@ class CrashActivity : ComponentActivity() {
                                 }
                             },
                         )
-                        return@CompositionLocalProvider
+                        return@CrashTvProvider
                     }
                     var showLogs by rememberSaveable {
                         mutableStateOf(intent.action == CrashHandler.ACTION_LOGS && !incomingUpdateActionState.value)
@@ -299,6 +298,12 @@ class CrashActivity : ComponentActivity() {
         startActivity(Intent.createChooser(shareIntent, getString(R.string.crash_share_title)))
     }
 }
+
+@Composable
+private fun CrashTvProvider(
+    isTv: Boolean,
+    content: @Composable () -> Unit,
+) = CompositionLocalProvider(LocalIsTv provides isTv) { FocusOutlineProvider(enabled = isTv, content = content) }
 
 private fun AppUpdateState.toCrashUpdate(): CrashUpdate =
     when (this) {

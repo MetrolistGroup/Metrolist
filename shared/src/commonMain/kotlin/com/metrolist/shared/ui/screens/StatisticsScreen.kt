@@ -143,6 +143,7 @@ import com.metrolist.shared.generated.resources.statistics_plays_label
 import com.metrolist.shared.generated.resources.statistics_time
 import com.metrolist.shared.generated.resources.wrapped
 import com.metrolist.shared.generated.resources.wrapped_short
+import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.AiBadge
 import com.metrolist.shared.ui.components.CollapsingTopAppBar
 import com.metrolist.shared.ui.components.DropdownMenu
@@ -151,6 +152,7 @@ import com.metrolist.shared.ui.components.HeaderPlaybackButtons
 import com.metrolist.shared.ui.components.LoadingScreen
 import com.metrolist.shared.ui.components.RefreshIndicator
 import com.metrolist.shared.ui.components.ScrollingFabState
+import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.isAiLabeled
 import com.metrolist.shared.ui.components.rememberScrollingFabState
@@ -173,7 +175,11 @@ import com.metrolist.shared.ui.statistics.canExportStatistics
 import com.metrolist.shared.ui.statistics.statisticsAlbumSongs
 import com.metrolist.shared.ui.statistics.statisticsDateRangeLabel
 import com.metrolist.shared.ui.theme.ComponentShapes
+import com.metrolist.shared.ui.tv.tvCaptionInset
+import com.metrolist.shared.ui.tv.tvCarouselItem
+import com.metrolist.shared.ui.tv.tvFloatingButton
 import com.metrolist.shared.ui.tv.tvFocusHighlight
+import com.metrolist.shared.ui.tv.tvRowActions
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.carouselCaption
 import com.metrolist.shared.ui.utils.carouselScroll
@@ -498,6 +504,7 @@ fun StatisticsScreen(
                                 modifier =
                                     Modifier
                                         .blockInput(!state.canExportStatistics())
+                                        .tvFloatingButton()
                                         .tvFocusHighlight(FloatingActionButtonDefaults.extendedFabShape),
                                 onClick = {
                                     shareSnapshot =
@@ -853,13 +860,15 @@ fun StatisticsDetailScreen(
                     Row(
                         Modifier
                             .fillMaxWidth()
+                            .focusOutline(shape)
                             .clip(shape)
                             .background(MaterialTheme.colorScheme.surfaceContainer)
                             .artworkMenuActions(openMenu?.let { { it(item) } })
+                            .tvRowActions()
                             .combinedClickable(
                                 enabled = !isLoading && item.isClickable,
                                 interactionSource = interactions,
-                                indication = ripple(),
+                                indication = ripple(enableFocusIndication = false),
                                 onClick = {
                                     pendingPlay.cancel()
                                     (onItemClick ?: onPlayItem)?.invoke(item)
@@ -1064,6 +1073,7 @@ private fun StatisticsCarousel(
                     Modifier
                         .fillMaxWidth()
                         .clipToBounds()
+                        .tvCarouselItem(carouselState, index, carouselItemDrawInfo)
                         .artworkMenuActions(onItemMenu?.let { { it(item) } })
                         .combinedClickable(enabled = item.isClickable, role = Role.Button, onClick = {
                             onItemClick(item)
@@ -1072,7 +1082,7 @@ private fun StatisticsCarousel(
                     Box(Modifier.fillMaxWidth().aspectRatio(1f).maskClip(shape)) {
                         AsyncImage(item.thumbnailUrl, Modifier.fillMaxSize())
                     }
-                    Column(Modifier.carouselCaption(carouselItemDrawInfo)) {
+                    Column(Modifier.carouselCaption(carouselItemDrawInfo).tvCaptionInset()) {
                         Spacer(Modifier.height(6.dp))
                         Text(
                             item.rankedTitle,
@@ -1082,6 +1092,8 @@ private fun StatisticsCarousel(
                             style = MaterialTheme.typography.titleSmall,
                         )
                         StatisticsSubtitle(item, MaterialTheme.typography.bodySmall, Modifier.height(subtitleHeight))
+                        // Room for the focus ring below the text.
+                        if (LocalIsTv.current) Spacer(Modifier.height(6.dp))
                     }
                 }
             }
