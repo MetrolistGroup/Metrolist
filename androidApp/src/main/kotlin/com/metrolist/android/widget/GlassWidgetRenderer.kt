@@ -2,6 +2,7 @@ package com.metrolist.android.widget
 
 import android.graphics.Bitmap
 import android.graphics.BitmapShader
+import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ColorMatrix
@@ -35,23 +36,42 @@ import kotlin.math.sqrt
 
 private const val PIXEL_BUDGET = 650_000f
 
-internal const val GLASS_CORNER = 28f
 
-internal val GlassMuted: Int = Color.argb(178, 255, 255, 255)
-internal val GlassDim: Int = Color.argb(120, 255, 255, 255)
 internal val GlassInk: Int = 0xFF101014.toInt()
 internal val GlassDefaultAccent: Int = 0xFF8AB4FF.toInt()
+
+/** Facts about the screen and, for the Frosted style, the wallpaper picture. */
+internal class GlassEnv(
+    val density: Float,
+    val screenWidthDp: Float,
+    val screenHeightDp: Float,
+    val wallpaper: Bitmap?,
+)
+
+internal fun glassEnv(
+    context: Context,
+    style: GlassStyle,
+): GlassEnv {
+    val metrics = context.resources.displayMetrics
+    return GlassEnv(
+        metrics.density,
+        metrics.widthPixels / metrics.density,
+        metrics.heightPixels / metrics.density,
+        if (style.background == GlassBackground.FROSTED) GlassPrefs.wallpaper(context) else null,
+    )
+}
 
 internal class GlassCanvas(
     val width: Float,
     val height: Float,
-    density: Float,
+    val env: GlassEnv,
+    val style: GlassStyle,
 ) {
     val bitmap: Bitmap
     val canvas: Canvas
 
     init {
-        val scale = min(density, sqrt(PIXEL_BUDGET / (width * height))).coerceAtLeast(1f)
+        val scale = min(env.density, sqrt(PIXEL_BUDGET / (width * height))).coerceAtLeast(1f)
         bitmap =
             Bitmap.createBitmap(
                 (width * scale).roundToInt().coerceAtLeast(1),
@@ -70,18 +90,34 @@ internal fun glassPaint(
     size: Float,
     weight: GlassWeight = GlassWeight.REGULAR,
     spacing: Float = 0f,
+    font: GlassFont = GlassFont.CLEAN,
+    shadow: Boolean = false,
 ): TextPaint =
     TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         this.color = color
         textSize = size
-        typeface =
-            when (weight) {
-                GlassWeight.REGULAR -> Typeface.DEFAULT
-                GlassWeight.MEDIUM -> Typeface.create("sans-serif-medium", Typeface.NORMAL)
-                GlassWeight.BOLD -> Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-            }
+        typeface = font.typeface(weight)
         letterSpacing = spacing
+        if (shadow) setShadowLayer(2.6f, 0f, 1f, Color.argb(84, 0, 0, 0))
     }
+
+internal enum class GlassInkRole { PRIMARY, SECONDARY, TERTIARY }
+
+/** Text paint in the widget's own font and text colour, so every widget reads as one family. */
+internal fun GlassCanvas.ink(
+    role: GlassInkRole,
+    size: Float,
+    weight: GlassWeight = GlassWeight.REGULAR,
+    spacing: Float = 0f,
+): TextPaint {
+    val color =
+        when (role) {
+            GlassInkRole.PRIMARY -> style.primary
+            GlassInkRole.SECONDARY -> style.secondary
+            GlassInkRole.TERTIARY -> style.tertiary
+        }
+    return glassPaint(color, size, weight, spacing, style.font, style.light && style.seeThrough)
+}
 
 /** The most vivid colour of the artwork, lifted so it stays readable on a dark glass. */
 internal fun dominantColor(bitmap: Bitmap?): Int? {
@@ -157,11 +193,16 @@ private fun boxBlur(
     return Bitmap.createBitmap(input, w, h, Bitmap.Config.ARGB_8888)
 }
 
-/** The liquid-glass surface: dark base, blurred artwork, specular highlight, colour glow and rim. */
+/**
+ * The liquid-glass surface.
+ *
+ * Clear and Tinted leave the card transparent, so the real wallpaper shows through and always lines up.
+ * Frosted cuts the matching piece out of a wallpaper picture and blurs it. Dark is the opaque variant.
+ */
 internal fun GlassCanvas.drawGlassBase(
     art: Bitmap?,
     accent: Int,
-    corner: Float = GLASS_CORNER,
+    corner: Float = style.corner.toFloat(),
     rim: Boolean = true,
 ) {
     val rect = RectF(0f, 0f, width, height)
@@ -169,49 +210,73 @@ internal fun GlassCanvas.drawGlassBase(
     canvas.save()
     canvas.clipPath(clip)
 
-    val base = Paint(Paint.ANTI_ALIAS_FLAG)
-    base.shader =
-        LinearGradient(
-            0f,
-            0f,
-            width,
-            height,
-            ColorUtils.blendARGB(accent, 0xFF0A0A0D.toInt(), 0.80f),
-            0xFF08080A.toInt(),
-            Shader.TileMode.CLAMP,
-        )
-    canvas.drawRect(rect, base)
+    val mode = if (style.background == GlassBackground.FROSTED && env.wallpaper == null) GlassBackground.CLEAR else style.background
+    val strength = style.strength.coerceIn(0, 100)
+    val bodyAlpha = (6 + strength * 0.34f).toInt()
 
-    val soft = art?.let { softCover(it) }
-    if (soft != null) {
-        val blurPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-        blurPaint.colorFilter = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(1.4f) })
-        blurPaint.alpha = 190
-        canvas.drawBitmap(soft, null, rect, blurPaint)
-        val veil = Paint()
-        veil.color = Color.argb(105, 0, 0, 0)
-        canvas.drawRect(rect, veil)
+    when (mode) {
+        GlassBackground.DARK -> {
+            val base = Paint(Paint.ANTI_ALIAS_FLAG)
+            base.shader =
+                LinearGradient(
+                    0f,
+                    0f,
+                    width,
+                    height,
+                    ColorUtils.blendARGB(accent, 0xFF0A0A0D.toInt(), 0.80f),
+                    0xFF08080A.toInt(),
+                    Shader.TileMode.CLAMP,
+                )
+            canvas.drawRect(rect, base)
+            val soft = art?.let { softCover(it) }
+            if (soft != null) {
+                val blurPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+                blurPaint.colorFilter = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(1.4f) })
+                blurPaint.alpha = 190
+                canvas.drawBitmap(soft, null, rect, blurPaint)
+                val veil = Paint()
+                veil.color = Color.argb(105, 0, 0, 0)
+                canvas.drawRect(rect, veil)
+            }
+        }
+
+        GlassBackground.FROSTED -> {
+            val piece = env.wallpaper?.let { frostedPiece(it) }
+            if (piece != null) {
+                val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+                canvas.drawBitmap(piece, null, rect, paint)
+            }
+            val veil = Paint()
+            veil.color = Color.argb(bodyAlpha, 255, 255, 255)
+            canvas.drawRect(rect, veil)
+        }
+
+        GlassBackground.TINT -> {
+            val body = Paint(Paint.ANTI_ALIAS_FLAG)
+            val strong = ColorUtils.setAlphaComponent(accent, (30 + strength * 0.9f).toInt().coerceAtMost(200))
+            val weak = ColorUtils.setAlphaComponent(accent, (10 + strength * 0.3f).toInt())
+            body.shader = LinearGradient(width, height, 0f, 0f, strong, weak, Shader.TileMode.CLAMP)
+            canvas.drawRect(rect, body)
+            val veil = Paint()
+            veil.color = Color.argb(bodyAlpha / 2, 255, 255, 255)
+            canvas.drawRect(rect, veil)
+        }
+
+        GlassBackground.CLEAR -> {
+            val veil = Paint()
+            veil.color = Color.argb(if (style.light) bodyAlpha else (bodyAlpha * 1.5f).toInt(), 255, 255, 255)
+            canvas.drawRect(rect, veil)
+        }
     }
 
-    val glow = Paint(Paint.ANTI_ALIAS_FLAG)
-    glow.shader =
-        RadialGradient(
-            width * 0.92f,
-            height,
-            width * 0.65f,
-            ColorUtils.setAlphaComponent(accent, 70),
-            Color.TRANSPARENT,
-            Shader.TileMode.CLAMP,
-        )
-    canvas.drawRect(rect, glow)
-
+    val seeThrough = mode != GlassBackground.DARK
     val sheen = Paint(Paint.ANTI_ALIAS_FLAG)
     sheen.shader =
         RadialGradient(
             width * 0.15f,
             0f,
             width * 0.75f,
-            Color.argb(46, 255, 255, 255),
+            Color.argb(if (seeThrough) 40 else 46, 255, 255, 255),
             Color.TRANSPARENT,
             Shader.TileMode.CLAMP,
         )
@@ -219,19 +284,72 @@ internal fun GlassCanvas.drawGlassBase(
 
     val spec = Paint(Paint.ANTI_ALIAS_FLAG)
     spec.shader =
-        LinearGradient(0f, 0f, 0f, height * 0.5f, Color.argb(54, 255, 255, 255), Color.TRANSPARENT, Shader.TileMode.CLAMP)
+        LinearGradient(
+            0f,
+            0f,
+            0f,
+            height * 0.5f,
+            Color.argb(if (seeThrough) 50 else 54, 255, 255, 255),
+            Color.TRANSPARENT,
+            Shader.TileMode.CLAMP,
+        )
     canvas.drawRect(RectF(0f, 0f, width, height * 0.5f), spec)
 
     val shade = Paint(Paint.ANTI_ALIAS_FLAG)
     shade.shader =
-        LinearGradient(0f, height * 0.6f, 0f, height, Color.TRANSPARENT, Color.argb(70, 0, 0, 0), Shader.TileMode.CLAMP)
-    canvas.drawRect(RectF(0f, height * 0.6f, width, height), shade)
+        LinearGradient(
+            0f,
+            height * 0.55f,
+            0f,
+            height,
+            Color.TRANSPARENT,
+            Color.argb(if (seeThrough) 38 else 70, 0, 0, 0),
+            Shader.TileMode.CLAMP,
+        )
+    canvas.drawRect(RectF(0f, height * 0.55f, width, height), shade)
+
+    if (mode == GlassBackground.DARK) {
+        val glow = Paint(Paint.ANTI_ALIAS_FLAG)
+        glow.shader =
+            RadialGradient(
+                width * 0.92f,
+                height,
+                width * 0.65f,
+                ColorUtils.setAlphaComponent(accent, 70),
+                Color.TRANSPARENT,
+                Shader.TileMode.CLAMP,
+            )
+        canvas.drawRect(rect, glow)
+    }
 
     canvas.restore()
     if (rim) drawGlassRim(corner)
 }
 
-internal fun GlassCanvas.drawGlassRim(corner: Float = GLASS_CORNER) {
+/** Cuts the part of the wallpaper that sits behind this widget and blurs it. */
+private fun GlassCanvas.frostedPiece(wallpaper: Bitmap): Bitmap? =
+    try {
+        val sw = env.screenWidthDp
+        val sh = env.screenHeightDp
+        val factor = max(sw / wallpaper.width, sh / wallpaper.height)
+        val offX = (sw - wallpaper.width * factor) / 2f
+        val offY = (sh - wallpaper.height * factor) / 2f
+        val left = style.posX.coerceIn(0, 100) / 100f * (sw - width).coerceAtLeast(0f)
+        val top = style.posY.coerceIn(0, 100) / 100f * (sh - height).coerceAtLeast(0f)
+        val srcW = (width / factor).coerceIn(2f, wallpaper.width.toFloat())
+        val srcH = (height / factor).coerceIn(2f, wallpaper.height.toFloat())
+        val srcL = ((left - offX) / factor).coerceIn(0f, wallpaper.width - srcW)
+        val srcT = ((top - offY) / factor).coerceIn(0f, wallpaper.height - srcH)
+        val cut = Bitmap.createBitmap(wallpaper, srcL.toInt(), srcT.toInt(), srcW.toInt().coerceAtLeast(1), srcH.toInt().coerceAtLeast(1))
+        val blur = style.blur.coerceIn(0, 100)
+        val target = (120 - blur).coerceAtLeast(14)
+        val small = Bitmap.createScaledBitmap(cut, target, (target * srcH / srcW).toInt().coerceAtLeast(2), true)
+        if (blur > 0) boxBlur(small, 2, 2) else small
+    } catch (error: Exception) {
+        null
+    }
+
+internal fun GlassCanvas.drawGlassRim(corner: Float = style.corner.toFloat()) {
     val outer = Paint(Paint.ANTI_ALIAS_FLAG)
     outer.style = Paint.Style.STROKE
     outer.strokeWidth = 1.2f
@@ -272,17 +390,27 @@ internal fun GlassCanvas.glassCircle(
     cy: Float,
     r: Float,
     strength: Int = 34,
+    emphasis: Boolean = false,
 ) {
     val fill = Paint(Paint.ANTI_ALIAS_FLAG)
-    fill.color = Color.argb(strength, 255, 255, 255)
+    fill.color = Color.argb(if (emphasis) strength + 22 else strength, 255, 255, 255)
     canvas.drawCircle(cx, cy, r, fill)
     val hi = Paint(Paint.ANTI_ALIAS_FLAG)
-    hi.shader = LinearGradient(cx, cy - r, cx, cy + r, Color.argb(70, 255, 255, 255), Color.TRANSPARENT, Shader.TileMode.CLAMP)
+    hi.shader =
+        LinearGradient(
+            cx,
+            cy - r,
+            cx,
+            cy + r,
+            Color.argb(if (emphasis) 96 else 70, 255, 255, 255),
+            Color.TRANSPARENT,
+            Shader.TileMode.CLAMP,
+        )
     canvas.drawCircle(cx, cy, r, hi)
     val rim = Paint(Paint.ANTI_ALIAS_FLAG)
     rim.style = Paint.Style.STROKE
-    rim.strokeWidth = 1f
-    rim.color = Color.argb(84, 255, 255, 255)
+    rim.strokeWidth = if (emphasis) 1.3f else 1f
+    rim.color = Color.argb(if (emphasis) 130 else 84, 255, 255, 255)
     canvas.drawCircle(cx, cy, r - 0.5f, rim)
 }
 

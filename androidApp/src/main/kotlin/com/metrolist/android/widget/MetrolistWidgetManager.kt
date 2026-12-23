@@ -246,6 +246,17 @@ class MetrolistWidgetManager(
         GlassWidgets.scheduleDataRefresh(context)
     }
 
+    suspend fun refreshGlassNow() =
+        updateMutex.withLock {
+            withContext(Dispatchers.IO) {
+                if (MusicService.isRunning) {
+                    renderGlassPlayback()
+                } else {
+                    GlassWidgets.renderPlayback(context, idleWidgetState(), WidgetControls(), null)
+                }
+            }
+        }
+
     suspend fun updateIdleGlassWidgets() =
         updateMutex.withLock {
             if (MusicService.isRunning || !GlassWidgets.hasAny(context)) return@withLock

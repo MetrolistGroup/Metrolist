@@ -17,6 +17,7 @@ import com.metrolist.android.App
 import com.metrolist.android.R
 import com.metrolist.android.data.PlayHistoryRepository
 import com.metrolist.android.ui.screens.FlameTier
+import com.metrolist.android.ui.screens.RankedItem
 import com.metrolist.android.ui.screens.computeStreaks
 import com.metrolist.android.ui.screens.localDate
 import com.metrolist.android.ui.screens.parseStreakRecoveries
@@ -79,6 +80,13 @@ abstract class GlassPlaybackReceiver :
         requestRefresh(context)
     }
 
+    override fun onDeleted(
+        context: Context,
+        appWidgetIds: IntArray,
+    ) {
+        appWidgetIds.forEach { GlassPrefs.remove(context, it) }
+    }
+
     private fun requestRefresh(context: Context) = refreshPlayerWidgets(context, "glass") { widgetManager.updateIdleGlassWidgets() }
 }
 
@@ -100,6 +108,13 @@ abstract class GlassDataReceiver : AppWidgetProvider() {
     ) {
         super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions)
         requestRefresh(context)
+    }
+
+    override fun onDeleted(
+        context: Context,
+        appWidgetIds: IntArray,
+    ) {
+        appWidgetIds.forEach { GlassPrefs.remove(context, it) }
     }
 
     private fun requestRefresh(context: Context) {
@@ -187,13 +202,13 @@ object GlassWidgets {
         art: Bitmap?,
     ) {
         val manager = AppWidgetManager.getInstance(context) ?: return
-        val density = context.resources.displayMetrics.density
         val accent = dominantColor(art) ?: GlassDefaultAccent
         GlassKind.entries.filter { it.playback }.forEach { kind ->
             manager.getAppWidgetIds(ComponentName(context, kind.receiver)).forEach { id ->
                 try {
                     val (w, h) = widgetSize(context, manager, id, kind)
-                    val g = GlassCanvas(w, h, density)
+                    val style = GlassPrefs.load(context, id)
+                    val g = GlassCanvas(w, h, glassEnv(context, style), style)
                     when (kind) {
                         GlassKind.PLAYER -> drawPlayerScene(g, state, controls, art, accent)
                         GlassKind.MINI -> drawMiniScene(g, state, controls, art, accent)
@@ -274,7 +289,6 @@ object GlassWidgets {
         val streak = computeStreaks(history.map { it.playedAt }, restored)
         val tier = FlameTier.forStreak(streak.current)
         val nextTier = FlameTier.nextAfter(streak.current)
-        val density = context.resources.displayMetrics.density
 
         idsByKind.forEach { (kind, ids) ->
             val content: Any =
@@ -316,7 +330,8 @@ object GlassWidgets {
             ids.forEach { id ->
                 try {
                     val (w, h) = widgetSize(context, manager, id, kind)
-                    val g = GlassCanvas(w, h, density)
+                    val style = GlassPrefs.load(context, id)
+                    val g = GlassCanvas(w, h, glassEnv(context, style), style)
                     when (content) {
                         is GlassProfileData -> drawProfileScene(g, content)
                         is GlassStreakData -> drawStreakScene(g, content)
@@ -332,6 +347,64 @@ object GlassWidgets {
                 }
             }
         }
+    }
+
+    /** Redraws every glass widget right now, for example after its settings changed. */
+    internal suspend fun refreshAll(context: Context) {
+        GlobalContext.get().get<MetrolistWidgetManager>().refreshGlassNow()
+        renderData(context)
+    }
+
+    internal fun refreshAllAsync(context: Context) {
+        val appContext = context.applicationContext
+        scope.launch {
+            try {
+                refreshAll(appContext)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                Timber.w(error, "Failed to refresh glass widgets")
+            }
+        }
+    }
+
+    /** Draws a sample of [kind] in [style] for the settings screen. */
+    internal fun renderPreview(
+        context: Context,
+        kind: GlassKind,
+        style: GlassStyle,
+    ): Bitmap {
+        val g = GlassCanvas(kind.defaultWidth, kind.defaultHeight, glassEnv(context, style), style)
+        val sample = WidgetState("Daylight", "Maroon 5", null, true, true, 225_000L, 0L)
+        val controls = WidgetControls(canPrevious = true, canNext = true, canPlayPause = true, playbackRequested = true)
+        val accent = 0xFFE0568C.toInt()
+        val sampleDays = (0L..3L).map { LocalDate.now().minusDays(it) }.toSet()
+        when (kind) {
+            GlassKind.PLAYER -> drawPlayerScene(g, sample, controls, null, accent)
+            GlassKind.MINI -> drawMiniScene(g, sample, controls, null, accent)
+            GlassKind.ART -> drawArtScene(g, sample, controls, null, accent)
+            GlassKind.INFO -> drawInfoScene(g, sample, null, accent)
+            GlassKind.PROFILE ->
+                drawProfileScene(
+                    g,
+                    GlassProfileData("Donn", "muah", "hamuuttt", null, 749, 1608L, 8, FlameTier.LAMP, FlameTier.TORCH),
+                )
+            GlassKind.STREAK -> drawStreakScene(g, GlassStreakData(8, 12, FlameTier.LAMP, FlameTier.TORCH, sampleDays))
+            GlassKind.TOP ->
+                drawTopScene(
+                    g,
+                    GlassTopData(
+                        RankedItem("a", "Hearts2Hearts", "", null, 33),
+                        null,
+                        listOf(
+                            RankedItem("1", "Iconic Heart", "Hearts2Hearts", null, 8),
+                            RankedItem("2", "RUDE!", "Hearts2Hearts", null, 5),
+                            RankedItem("3", "Next Chapter", "Hearts2Hearts", null, 4),
+                        ),
+                    ),
+                )
+        }
+        return g.bitmap
     }
 
     private fun describe(content: Any): String =

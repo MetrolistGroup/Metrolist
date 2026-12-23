@@ -12,4 +12,6 @@
     android:previewLayout="@layout/widget_glass_pill"
     android:initialLayout="@layout/widget_glass_pill"
     android:widgetCategory="home_screen"
+    android:configure="com.metrolist.android.widget.GlassWidgetConfigActivity"
+    android:widgetFeatures="reconfigurable|configuration_optional"
     android:resizeMode="horizontal|vertical" />

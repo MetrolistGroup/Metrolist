@@ -2,8 +2,10 @@ package com.metrolist.android.widget
 
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.RectF
+import android.graphics.Shader
 import androidx.compose.ui.graphics.toArgb
 import com.metrolist.android.ui.screens.FlameTier
 import com.metrolist.android.ui.screens.RankedItem
@@ -16,7 +18,7 @@ import kotlin.math.min
 
 /*
  * The seven liquid-glass widget layouts. Each one is a pure drawing function: data in, bitmap out.
- * Text is in English like the rest of the app. Everything is drawn in dp on a scaled canvas.
+ * Text uses the widget's own font and text colour, so every widget reads as one family.
  */
 
 private val HeartRed = 0xFFFF5A7A.toInt()
@@ -62,27 +64,34 @@ private fun tierColors(tier: FlameTier?): Pair<Int, Int> {
     return shown.top.toArgb() to shown.bottom.toArgb()
 }
 
+private fun GlassCanvas.hairline(
+    x1: Float,
+    y1: Float,
+    x2: Float,
+    y2: Float,
+) {
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    paint.color = style.hairline
+    paint.strokeWidth = 1f
+    canvas.drawLine(x1, y1, x2, y2, paint)
+}
+
+/** Three glass circles of one material: previous, play or pause (slightly larger), next. */
 private fun GlassCanvas.controlRow(
     centerY: Float,
     centers: List<Float>,
     radius: Float,
     controls: WidgetControls,
+    ink: Int = style.primary,
+    dim: Int = style.tertiary,
 ) {
-    val sideRadius = radius * 0.8f
-    glassCircle(centers[0], centerY, sideRadius)
-    icon(GlassIcon.PREVIOUS, centers[0], centerY, sideRadius * 0.95f, if (controls.canPrevious) Color.WHITE else GlassDim)
-    glassCircle(centers[2], centerY, sideRadius)
-    icon(GlassIcon.NEXT, centers[2], centerY, sideRadius * 0.95f, if (controls.canNext) Color.WHITE else GlassDim)
-    val playFill = Paint(Paint.ANTI_ALIAS_FLAG)
-    playFill.color = Color.argb(238, 255, 255, 255)
-    canvas.drawCircle(centers[1], centerY, radius, playFill)
-    icon(
-        if (controls.playbackRequested) GlassIcon.PAUSE else GlassIcon.PLAY,
-        centers[1],
-        centerY,
-        radius * 0.95f,
-        GlassInk,
-    )
+    val side = radius * 0.86f
+    glassCircle(centers[0], centerY, side)
+    icon(GlassIcon.PREVIOUS, centers[0], centerY, side * 0.92f, if (controls.canPrevious) ink else dim)
+    glassCircle(centers[2], centerY, side)
+    icon(GlassIcon.NEXT, centers[2], centerY, side * 0.92f, if (controls.canNext) ink else dim)
+    glassCircle(centers[1], centerY, radius, 36, emphasis = true)
+    icon(if (controls.playbackRequested) GlassIcon.PAUSE else GlassIcon.PLAY, centers[1], centerY, radius * 0.95f, ink)
 }
 
 /** 4x2 card: artwork, title, artist and a row of controls. */
@@ -105,10 +114,9 @@ internal fun drawPlayerScene(
     val tx = artRect.right + 12f
     val reserve = if (state.isLiked) 22f else 0f
     val tw = w - tx - pad - reserve
-    val label = if (state.isPlaying) "NOW PLAYING" else "DONNIFY"
-    g.text(label, tx, pad + 10f, glassPaint(accent, 10f, GlassWeight.BOLD, 0.12f), tw)
-    g.text(state.title, tx, pad + 33f, glassPaint(Color.WHITE, 17f, GlassWeight.BOLD), tw)
-    g.text(state.artist, tx, pad + 52f, glassPaint(GlassMuted, 13f, GlassWeight.MEDIUM), tw)
+    g.text(if (state.isPlaying) "Now playing" else "Donnify", tx, pad + 10f, g.ink(GlassInkRole.TERTIARY, 11f, GlassWeight.MEDIUM), tw)
+    g.text(state.title, tx, pad + 32f, g.ink(GlassInkRole.PRIMARY, 18f, GlassWeight.BOLD), tw)
+    g.text(state.artist, tx, pad + 51f, g.ink(GlassInkRole.SECONDARY, 13f, GlassWeight.MEDIUM), tw)
     if (state.isLiked) g.icon(GlassIcon.HEART, w - pad - 8f, pad + 9f, 15f, HeartRed)
 
     val rowTop = h * 0.6f
@@ -135,15 +143,15 @@ internal fun drawMiniScene(
     val controlsWidth = 144f
     val tx = pad + d + 12f
     val tw = w - controlsWidth - tx - 4f
-    g.text(state.title, tx, h / 2f - 2f, glassPaint(Color.WHITE, 14f, GlassWeight.BOLD), tw)
-    g.text(state.artist, tx, h / 2f + 14f, glassPaint(GlassMuted, 12f, GlassWeight.MEDIUM), tw)
+    g.text(state.title, tx, h / 2f - 2f, g.ink(GlassInkRole.PRIMARY, 14f, GlassWeight.BOLD), tw)
+    g.text(state.artist, tx, h / 2f + 14f, g.ink(GlassInkRole.SECONDARY, 12f, GlassWeight.MEDIUM), tw)
 
     val start = w - controlsWidth
     val radius = min(h / 2f - 8f, 20f).coerceAtLeast(10f)
     g.controlRow(h / 2f, listOf(start + 24f, start + 72f, start + 120f), radius, controls)
 }
 
-/** 2x2 album card: the cover fills the card with the controls in a glass strip below. */
+/** 2x2 album card: the cover fills the card with the controls on a dark fade below. */
 internal fun drawArtScene(
     g: GlassCanvas,
     state: WidgetState,
@@ -153,31 +161,26 @@ internal fun drawArtScene(
 ) {
     val w = g.width
     val h = g.height
+    val corner = g.style.corner.toFloat()
     g.drawGlassBase(art, accent, rim = false)
     val rect = RectF(0f, 0f, w, h)
-    g.withRoundedClip(rect, GLASS_CORNER) {
+    g.withRoundedClip(rect, corner) {
         if (art != null) g.roundImage(art, rect, 0f, accent)
         val fade = Paint(Paint.ANTI_ALIAS_FLAG)
-        fade.shader =
-            android.graphics.LinearGradient(
-                0f,
-                h * 0.3f,
-                0f,
-                h,
-                Color.TRANSPARENT,
-                Color.argb(225, 0, 0, 0),
-                android.graphics.Shader.TileMode.CLAMP,
-            )
+        fade.shader = LinearGradient(0f, h * 0.3f, 0f, h, Color.TRANSPARENT, Color.argb(225, 0, 0, 0), Shader.TileMode.CLAMP)
         g.canvas.drawRect(RectF(0f, h * 0.3f, w, h), fade)
     }
+    // Text sits on the cover, so it is always light whatever text colour the widget uses elsewhere.
+    val titlePaint = glassPaint(Color.WHITE, 15f, GlassWeight.BOLD, 0f, g.style.font)
+    val artistPaint = glassPaint(Color.argb(205, 255, 255, 255), 12f, GlassWeight.MEDIUM, 0f, g.style.font)
     val pad = 14f
-    g.text(state.title, pad, h * 0.58f, glassPaint(Color.WHITE, 15f, GlassWeight.BOLD), w - 2 * pad)
-    g.text(state.artist, pad, h * 0.58f + 16f, glassPaint(GlassMuted, 12f, GlassWeight.MEDIUM), w - 2 * pad)
+    g.text(state.title, pad, h * 0.58f, titlePaint, w - 2 * pad)
+    g.text(state.artist, pad, h * 0.58f + 16f, artistPaint, w - 2 * pad)
     val rowTop = h * 0.6f
     val centerY = rowTop + (h - rowTop) / 2f + 4f
     val radius = min((h - rowTop) / 2f - 6f, 20f).coerceAtLeast(11f)
-    g.controlRow(centerY, listOf(w / 6f, w / 2f, w * 5f / 6f), radius, controls)
-    g.drawGlassRim()
+    g.controlRow(centerY, listOf(w / 6f, w / 2f, w * 5f / 6f), radius, controls, Color.WHITE, Color.argb(120, 255, 255, 255))
+    g.drawGlassRim(corner)
 }
 
 /** 4x2 song information card with no controls: big title, artist, status, length. */
@@ -195,11 +198,11 @@ internal fun drawInfoScene(
     g.roundImage(art, RectF(w - pad - size, pad, w - pad, pad + size), 20f, accent)
 
     val tw = w - 2 * pad - size - 14f
-    g.text(if (state.isPlaying) "NOW PLAYING" else "SONG INFO", pad, pad + 10f, glassPaint(accent, 10.5f, GlassWeight.BOLD, 0.14f), tw)
-    val used = g.paragraph(state.title, pad, pad + 18f, tw, glassPaint(Color.WHITE, 22f, GlassWeight.BOLD), 2)
-    g.text(state.artist, pad, pad + 18f + used + 18f, glassPaint(GlassMuted, 14f, GlassWeight.MEDIUM), tw)
+    g.text(if (state.isPlaying) "Now playing" else "Song info", pad, pad + 10f, g.ink(GlassInkRole.TERTIARY, 11f, GlassWeight.MEDIUM), tw)
+    val used = g.paragraph(state.title, pad, pad + 18f, tw, g.ink(GlassInkRole.PRIMARY, 22f, GlassWeight.BOLD), 2)
+    g.text(state.artist, pad, pad + 18f + used + 18f, g.ink(GlassInkRole.SECONDARY, 14f, GlassWeight.MEDIUM), tw)
 
-    val chipPaint = glassPaint(Color.WHITE, 11f, GlassWeight.MEDIUM)
+    val chipPaint = g.ink(GlassInkRole.PRIMARY, 11f, GlassWeight.MEDIUM)
     val chipY = h - pad - 10f
     var x = pad
     x = g.pill(if (state.isPlaying) "Playing" else "Paused", x, chipY, chipPaint, maxWidth = tw) + 6f
@@ -212,70 +215,57 @@ internal fun drawInfoScene(
     }
 }
 
-private fun GlassCanvas.streakChip(
-    right: Float,
-    centerY: Float,
-    current: Int,
-    next: FlameTier?,
-    tier: FlameTier?,
-) {
-    val (top, bottom) = tierColors(tier)
-    val label = if (next != null) "$current/${next.days}" else current.toString()
-    val paint = glassPaint(Color.WHITE, 12f, GlassWeight.BOLD)
-    val textWidth = paint.measureText(label)
-    val chipWidth = 12f + 14f + 6f + textWidth + 12f
-    val chip = RectF(right - chipWidth, centerY - 14f, right, centerY + 14f)
-    glassRect(chip, 14f, 36)
-    flame(chip.left + 12f + 6f, centerY - 1f, 12f, 16f, top, bottom, if (current > 0) 255 else 110)
-    text(label, chip.left + 12f + 14f + 6f, centerY - 2f + 5f, paint, textWidth + 2f)
-    if (next != null) {
-        val base = tier?.days ?: 0
-        val fraction = (current - base).toFloat() / (next.days - base).coerceAtLeast(1)
-        progressBar(chip.left + 12f + 14f + 6f, centerY + 8f, textWidth, 2.5f, fraction, top, bottom)
-    }
-}
-
-/** 4x2 profile: avatar, name, mood bubble, streak chip and the two headline numbers. */
+/** 4x2 profile. Header with avatar, name, bio and mood; one hairline; three equal columns of numbers. */
 internal fun drawProfileScene(
     g: GlassCanvas,
     data: GlassProfileData,
 ) {
     val w = g.width
     val h = g.height
-    val (top, _) = tierColors(data.tier)
-    val accent = if (data.avatar != null) dominantColor(data.avatar) ?: top else top
+    val (top, bottom) = tierColors(data.tier)
+    val accent = dominantColor(data.avatar) ?: top
     g.drawGlassBase(data.avatar, accent)
-    val pad = 14f
-    val avatar = min(h - 2 * pad, w * 0.34f)
+    val pad = 16f
+    val compact = h < 125f
+    val avatar = if (compact) 34f else 52f
+    val ay = pad + avatar / 2f
     val letter = data.name.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "\u266A"
-    g.circleImage(data.avatar, pad + avatar / 2f, h / 2f, avatar / 2f, accent, placeholder = letter)
+    g.circleImage(data.avatar, pad + avatar / 2f, ay, avatar / 2f, accent, g.style.secondary, 1.4f, letter)
 
-    val x0 = pad + avatar + 14f
-    val maxW = w - x0 - pad
-    val chipReserve = 78f
-    g.text(data.name, x0, pad + 20f, glassPaint(Color.WHITE, 20f, GlassWeight.BOLD), maxW - chipReserve)
-    g.streakChip(w - pad, pad + 14f, data.streak, data.nextTier, data.tier)
-
-    if (h >= 120f && data.bio.isNotBlank()) {
-        g.text(data.bio, x0, pad + 40f, glassPaint(GlassMuted, 12f, GlassWeight.MEDIUM), maxW)
+    val x0 = pad + avatar + 12f
+    val moodPaint = g.ink(GlassInkRole.PRIMARY, 11.5f, GlassWeight.MEDIUM)
+    val moodWidth = if (data.mood.isNotBlank() && w >= 250f) min(moodPaint.measureText(data.mood) + 18f, w * 0.32f) else 0f
+    val nameMax = w - x0 - pad - (if (moodWidth > 0f) moodWidth + 8f else 0f)
+    g.text(data.name, x0, if (compact) ay + 6f else ay - 3f, g.ink(GlassInkRole.PRIMARY, if (compact) 17f else 19f, GlassWeight.BOLD), nameMax)
+    if (!compact && data.bio.isNotBlank()) {
+        g.text(data.bio, x0, ay + 15f, g.ink(GlassInkRole.SECONDARY, 12f, GlassWeight.MEDIUM), w - x0 - pad)
     }
-    if (h >= 140f && data.mood.isNotBlank()) {
-        g.pill(data.mood, x0, pad + 62f, glassPaint(Color.WHITE, 12f, GlassWeight.MEDIUM), 40, maxW)
+    if (moodWidth > 0f) {
+        g.pill(data.mood, w - pad - moodWidth, ay - 10f, moodPaint, 30, moodWidth)
     }
 
-    val boxHeight = 38f
-    val boxTop = h - pad - boxHeight
-    val boxWidth = (maxW - 8f) / 2f
-    val playsBox = RectF(x0, boxTop, x0 + boxWidth, boxTop + boxHeight)
-    val timeBox = RectF(x0 + boxWidth + 8f, boxTop, x0 + 2 * boxWidth + 8f, boxTop + boxHeight)
-    g.glassRect(playsBox, 14f)
-    g.glassRect(timeBox, 14f)
-    val value = glassPaint(Color.WHITE, 15f, GlassWeight.BOLD)
-    val caption = glassPaint(GlassMuted, 10f, GlassWeight.MEDIUM)
-    g.text(data.plays.toString(), playsBox.left + 10f, playsBox.top + 17f, value, boxWidth - 16f)
-    g.text("Plays", playsBox.left + 10f, playsBox.top + 31f, caption, boxWidth - 16f)
-    g.text(formatListening(data.minutes), timeBox.left + 10f, timeBox.top + 17f, value, boxWidth - 16f)
-    g.text("Listening time", timeBox.left + 10f, timeBox.top + 31f, caption, boxWidth - 16f)
+    val statsTop = h - pad - (if (compact) 34f else 38f)
+    g.hairline(pad, statsTop - 10f, w - pad, statsTop - 10f)
+    val column = (w - 2 * pad) / 3f
+    val value = g.ink(GlassInkRole.PRIMARY, if (compact) 16f else 19f, GlassWeight.BOLD)
+    val caption = g.ink(GlassInkRole.TERTIARY, 11f, GlassWeight.MEDIUM)
+    val labelY = statsTop + (if (compact) 28f else 33f)
+    val valueY = statsTop + (if (compact) 14f else 16f)
+
+    g.text(data.plays.toString(), pad, valueY, value, column - 12f)
+    g.text("Plays", pad, labelY, caption, column - 12f)
+
+    val x1 = pad + column + 10f
+    g.hairline(pad + column, statsTop, pad + column, statsTop + 36f)
+    g.text(formatListening(data.minutes), x1, valueY, value, column - 14f)
+    g.text("Listening", x1, labelY, caption, column - 14f)
+
+    val x2 = pad + column * 2 + 10f
+    g.hairline(pad + column * 2, statsTop, pad + column * 2, statsTop + 36f)
+    val streakLabel = if (data.nextTier != null) "${data.streak}/${data.nextTier.days}" else data.streak.toString()
+    g.flame(x2 + 6f, valueY - 6f, 12f, 16f, top, bottom, if (data.streak > 0) 255 else 110)
+    g.text(streakLabel, x2 + 18f, valueY, value, column - 32f)
+    g.text("Day streak", x2, labelY, caption, column - 14f)
 }
 
 private fun GlassCanvas.weekStrip(
@@ -291,7 +281,7 @@ private fun GlassCanvas.weekStrip(
     val start = today.with(TemporalAdjusters.previousOrSame(firstDay))
     val column = (right - left) / 7f
     val r = min(column * 0.4f, 14f)
-    val letter = glassPaint(GlassMuted, 10f, GlassWeight.MEDIUM)
+    val letter = ink(GlassInkRole.TERTIARY, 10f, GlassWeight.MEDIUM)
     for (i in 0..6) {
         val day = start.plusDays(i.toLong())
         val cx = left + column * i + column / 2f
@@ -303,7 +293,7 @@ private fun GlassCanvas.weekStrip(
             val ring = Paint(Paint.ANTI_ALIAS_FLAG)
             ring.style = Paint.Style.STROKE
             ring.strokeWidth = 1.5f
-            ring.color = Color.argb(210, 255, 255, 255)
+            ring.color = style.secondary
             canvas.drawCircle(cx, circleY, r + 2.5f, ring)
         }
     }
@@ -327,14 +317,14 @@ internal fun drawStreakScene(
     g.flame(pad + flameW / 2f, fy, flameW, flameH, top, bottom, if (active) 255 else 110)
 
     val nx = pad + flameW + 10f
-    val number = glassPaint(Color.WHITE, 34f, GlassWeight.BOLD)
+    val number = g.ink(GlassInkRole.PRIMARY, 34f, GlassWeight.BOLD)
     g.text(data.current.toString(), nx, fy + 9f, number, 90f)
     val numberWidth = number.measureText(data.current.toString())
     if (data.nextTier != null) {
-        g.text("/${data.nextTier.days}", nx + numberWidth + 3f, fy + 9f, glassPaint(GlassMuted, 16f, GlassWeight.MEDIUM), 60f)
+        g.text("/${data.nextTier.days}", nx + numberWidth + 3f, fy + 9f, g.ink(GlassInkRole.SECONDARY, 16f, GlassWeight.MEDIUM), 60f)
     }
     val caption = if (compact) "day streak \u00B7 best ${data.longest}" else "day streak"
-    g.text(caption, nx, fy + 27f, glassPaint(GlassMuted, 12f, GlassWeight.MEDIUM), w - nx - pad)
+    g.text(caption, nx, fy + 27f, g.ink(GlassInkRole.SECONDARY, 12f, GlassWeight.MEDIUM), w - nx - pad)
 
     val barWidth = if (compact) w - 2 * pad else min(w * 0.36f, 140f)
     val barTop = fy + (if (compact) 42f else 40f)
@@ -349,7 +339,7 @@ internal fun drawStreakScene(
     } else {
         val left = pad + barWidth + 18f
         g.weekStrip(left, w - pad, h * 0.55f, data.playedDays, top, bottom)
-        g.text("Best streak: ${data.longest} days", left, h - pad, glassPaint(GlassMuted, 11f, GlassWeight.MEDIUM), w - left - pad)
+        g.text("Best streak: ${data.longest} days", left, h - pad, g.ink(GlassInkRole.TERTIARY, 11f, GlassWeight.MEDIUM), w - left - pad)
     }
 }
 
@@ -365,7 +355,7 @@ internal fun drawTopScene(
     val pad = 14f
     val artist = data.artist
     if (artist == null) {
-        g.text("No plays this month yet", w / 2f, h / 2f, glassPaint(GlassMuted, 14f, GlassWeight.MEDIUM), w - 2 * pad, Paint.Align.CENTER)
+        g.text("No plays this month yet", w / 2f, h / 2f, g.ink(GlassInkRole.SECONDARY, 14f, GlassWeight.MEDIUM), w - 2 * pad, Paint.Align.CENTER)
         return
     }
     val d = (h - 2 * pad - 14f - 34f).coerceIn(44f, 92f)
@@ -373,12 +363,12 @@ internal fun drawTopScene(
     val cy = pad + 14f + d / 2f
     g.text("\uD83D\uDC51", cx, pad + 12f, glassPaint(Color.WHITE, 16f), 30f, Paint.Align.CENTER)
     g.circleImage(data.artistArt, cx, cy, d / 2f, accent, Gold, 2.5f, artist.title.take(1))
-    g.text(artist.title, cx, cy + d / 2f + 16f, glassPaint(Color.WHITE, 12.5f, GlassWeight.BOLD), d + 20f, Paint.Align.CENTER)
-    g.text("${artist.plays} plays", cx, cy + d / 2f + 29f, glassPaint(GlassMuted, 10.5f, GlassWeight.MEDIUM), d + 20f, Paint.Align.CENTER)
+    g.text(artist.title, cx, cy + d / 2f + 16f, g.ink(GlassInkRole.PRIMARY, 12.5f, GlassWeight.BOLD), d + 20f, Paint.Align.CENTER)
+    g.text("${artist.plays} plays", cx, cy + d / 2f + 29f, g.ink(GlassInkRole.TERTIARY, 10.5f, GlassWeight.MEDIUM), d + 20f, Paint.Align.CENTER)
 
     val x0 = pad + d + 26f
     val maxW = w - x0 - pad
-    g.text("TOP THIS MONTH", x0, pad + 10f, glassPaint(accent, 10.5f, GlassWeight.BOLD, 0.12f), maxW)
+    g.text("Top this month", x0, pad + 10f, g.ink(GlassInkRole.TERTIARY, 11f, GlassWeight.MEDIUM), maxW)
     val rows = data.songs.take(3)
     val listTop = pad + 22f
     val rowHeight = ((h - listTop - pad) / 3f).coerceAtLeast(24f)
@@ -389,9 +379,9 @@ internal fun drawTopScene(
         val fill = Paint(Paint.ANTI_ALIAS_FLAG)
         fill.color = medals[index]
         g.canvas.drawCircle(x0 + 9f, my, 9f, fill)
-        g.text((index + 1).toString(), x0 + 9f, my + 4f, glassPaint(GlassInk, 11f, GlassWeight.BOLD), 14f, Paint.Align.CENTER)
+        g.text((index + 1).toString(), x0 + 9f, my + 4f, glassPaint(GlassInk, 11f, GlassWeight.BOLD, 0f, g.style.font), 14f, Paint.Align.CENTER)
         val tx = x0 + 26f
-        g.text(song.title, tx, my - 1f, glassPaint(Color.WHITE, 13f, GlassWeight.BOLD), w - tx - pad)
-        g.text("${song.subtitle} \u00B7 ${song.plays}", tx, my + 13f, glassPaint(GlassMuted, 10.5f, GlassWeight.MEDIUM), w - tx - pad)
+        g.text(song.title, tx, my - 1f, g.ink(GlassInkRole.PRIMARY, 13f, GlassWeight.BOLD), w - tx - pad)
+        g.text("${song.subtitle} \u00B7 ${song.plays}", tx, my + 13f, g.ink(GlassInkRole.SECONDARY, 10.5f, GlassWeight.MEDIUM), w - tx - pad)
     }
 }

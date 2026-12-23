@@ -696,6 +696,7 @@
 
         <receiver
             android:name="com.metrolist.android.widget.MusicWidgetReceiver"
+            android:enabled="false"
             android:exported="true"
             android:label="@string/widget_music_player">
             <intent-filter>
@@ -709,6 +710,7 @@
 
         <receiver
             android:name="com.metrolist.android.widget.ExpressiveWidgetReceiver"
+            android:enabled="false"
             android:exported="true"
             android:label="@string/widget_expressive_player">
             <intent-filter>
@@ -722,6 +724,7 @@
 
         <receiver
             android:name="com.metrolist.android.widget.PlaylistWidgetReceiver"
+            android:enabled="false"
             android:exported="true"
             android:label="@string/playlists">
             <intent-filter>
@@ -735,6 +738,7 @@
 
         <receiver
             android:name="com.metrolist.android.widget.TurntableWidgetReceiver"
+            android:enabled="false"
             android:exported="true"
             android:label="@string/widget_turntable">
             <intent-filter>
@@ -748,6 +752,7 @@
 
         <receiver
             android:name="com.metrolist.android.widget.RecognizerWidgetReceiver"
+            android:enabled="false"
             android:exported="true"
             android:label="@string/widget_recognizer_name">
             <intent-filter>
@@ -761,6 +766,7 @@
 
         <receiver
             android:name="com.metrolist.android.widget.StreakWidgetReceiver"
+            android:enabled="false"
             android:exported="true"
             android:label="@string/widget_streak_name">
             <intent-filter>
@@ -771,6 +777,16 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/streak_widget_info" />
         </receiver>
+
+        <activity
+            android:name="com.metrolist.android.widget.GlassWidgetConfigActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:label="Widget settings">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
 
         <receiver
             android:name="com.metrolist.android.widget.GlassPlayerWidgetReceiver"
