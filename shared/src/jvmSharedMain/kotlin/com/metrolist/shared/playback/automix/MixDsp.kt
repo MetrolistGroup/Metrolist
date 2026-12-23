@@ -1,0 +1,443 @@
+package com.metrolist.shared.playback.automix
+
+import com.metrolist.shared.playback.mix.Curve
+import com.metrolist.shared.playback.mix.MixAutomation
+import org.metrolist.beatweave.MixCancelledException
+import java.io.BufferedOutputStream
+import java.io.File
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.exp
+import kotlin.math.pow
+import kotlin.math.roundToInt
+import kotlin.math.sin
+
+internal const val BLOCK_FRAMES = 4096
+
+/** Controls are re-read every this many frames (under a millisecond); the shortest native ramps span several of these. */
+private const val CONTROL_FRAMES = 32
+private const val LIMITER_CEILING = 0.985f
+private const val BUTTERWORTH_Q = 0.70710677
+private const val LOW_CROSSOVER_HZ = 300.0
+private const val HIGH_CROSSOVER_HZ = 4000.0
+
+internal fun isNeutral(control: Double) = abs(control - 0.5) < 1e-6
+
+/** The EQ control (0..1, 0.5 neutral) as linear gain: 0 kills the band, 0.5 is unity. */
+internal fun eqGain(control: Double): Double {
+    val v = control.coerceIn(0.0, 1.0)
+    if (v == 0.0) return 0.0
+    val db =
+        when {
+            isNeutral(v) -> 0.0
+            v < 0.5 -> -3.0 * 2.0.pow(10.0 * (0.5 - v) - 1.0)
+            else -> 6.0.pow((10.0 * (v - 0.5) - 1.0) / 4.0)
+        }
+    return 10.0.pow(db / 20.0) * minOf(1.0, v / 0.02)
+}
+
+/** The filter control's cutoff: low-pass below 0.5, high-pass above, null (bypass) at 0.5. */
+internal fun filterCutoffHz(control: Double): Pair<Boolean, Int>? {
+    val u = control.coerceIn(0.0, 1.0)
+    return when {
+        abs(u - 0.5) < 1e-4 -> null
+        u < 0.5 -> true to (120.0 * 133.333328.pow(2 * u)).toInt()
+        else -> false to (20.0 * 450.0.pow(2 * (u - 0.5))).toInt()
+    }
+}
+
+/** The filter's quality factor along its sweep: 0.707 at the ends, up to 2 in between. */
+internal fun filterQ(control: Double): Double {
+    val u = control.coerceIn(0.0, 1.0)
+    val p = if (u < 0.5) 2 * u else 2 * (u - 0.5)
+    if (p <= 0.1) return 0.707
+    val z = (p - 0.1) / 0.9
+    return if (z < 0.7) {
+        0.707 + 1.293 * 0.5 * (1 - cos(PI * z / 0.7))
+    } else {
+        0.707 + 1.293 * 0.5 * (1 + cos(PI * (z - 0.7) / 0.3))
+    }
+}
+
+/** Second-order section (RBJ low-/high-pass) with its state for both channels. */
+internal class Biquad(
+    private val sampleRate: Int,
+) {
+    private var b0 = 1.0
+    private var b1 = 0.0
+    private var b2 = 0.0
+    private var a1 = 0.0
+    private var a2 = 0.0
+    private val x1 = DoubleArray(2)
+    private val x2 = DoubleArray(2)
+    private val y1 = DoubleArray(2)
+    private val y2 = DoubleArray(2)
+
+    fun set(
+        lowPass: Boolean,
+        hz: Double,
+        q: Double,
+    ) {
+        val w = 2 * PI * hz.coerceIn(10.0, sampleRate * 0.45) / sampleRate
+        val alpha = sin(w) / (2 * q)
+        val c = cos(w)
+        val a0 = 1 + alpha
+        if (lowPass) {
+            b0 = (1 - c) / 2 / a0
+            b1 = (1 - c) / a0
+        } else {
+            b0 = (1 + c) / 2 / a0
+            b1 = -(1 + c) / a0
+        }
+        b2 = b0
+        a1 = -2 * c / a0
+        a2 = (1 - alpha) / a0
+    }
+
+    fun process(
+        channel: Int,
+        x: Double,
+    ): Double {
+        val y = b0 * x + b1 * x1[channel] + b2 * x2[channel] - a1 * y1[channel] - a2 * y2[channel]
+        x2[channel] = x1[channel]
+        x1[channel] = x
+        y2[channel] = y1[channel]
+        y1[channel] = y
+        return y
+    }
+}
+
+/** Two cascaded sections: a Linkwitz-Riley filter, so complementary bands sum back flat. */
+private class Cascade(
+    sampleRate: Int,
+    lowPass: Boolean,
+    hz: Double,
+) {
+    private val first = Biquad(sampleRate).apply { set(lowPass, hz, BUTTERWORTH_Q) }
+    private val second = Biquad(sampleRate).apply { set(lowPass, hz, BUTTERWORTH_Q) }
+
+    fun process(
+        channel: Int,
+        x: Double,
+    ) = second.process(channel, first.process(channel, x))
+}
+
+/** Splits at 300 Hz and 4 kHz into three bands, each with its own gain. */
+internal class ThreeBandEq(
+    sampleRate: Int,
+) {
+    private val highPass4k = Cascade(sampleRate, false, HIGH_CROSSOVER_HZ)
+    private val lowPass4k = Cascade(sampleRate, true, HIGH_CROSSOVER_HZ)
+    private val highPass300 = Cascade(sampleRate, false, LOW_CROSSOVER_HZ)
+    private val lowPass300 = Cascade(sampleRate, true, LOW_CROSSOVER_HZ)
+
+    /** The filters keep running while neutral, so a band moving off 0.5 starts from settled state. */
+    fun process(
+        channel: Int,
+        x: Double,
+        low: Double,
+        mid: Double,
+        high: Double,
+        neutral: Boolean,
+    ): Double {
+        val highBand = highPass4k.process(channel, x)
+        val rest = lowPass4k.process(channel, x)
+        val midBand = highPass300.process(channel, rest)
+        val lowBand = lowPass300.process(channel, rest)
+        return if (neutral) x else lowBand * low + midBand * mid + highBand * high
+    }
+}
+
+/** One low- or high-pass section steered by the filter control; bypassed at its center. */
+internal class SweepFilter(
+    private val sampleRate: Int,
+) {
+    private val biquad = Biquad(sampleRate)
+    private var active = false
+    private var lastHz = -1
+    private var lastLowPass = false
+
+    fun setControl(control: Double) {
+        val (lowPass, hz) =
+            filterCutoffHz(control) ?: run {
+                active = false
+                return
+            }
+        active = true
+        if (hz == lastHz && lowPass == lastLowPass) return
+        lastHz = hz
+        lastLowPass = lowPass
+        biquad.set(lowPass, hz.toDouble(), filterQ(control))
+    }
+
+    fun process(
+        channel: Int,
+        x: Double,
+    ) = if (active) biquad.process(channel, x) else x
+}
+
+/** A stereo ring buffer: [read] is the sample written [length] frames ago. */
+private class Delay(
+    frames: Int,
+) {
+    private val length = frames.coerceAtLeast(1)
+    private val buffer = FloatArray(length * 2)
+    private var position = 0
+
+    fun read(channel: Int) = buffer[position * 2 + channel]
+
+    fun write(
+        channel: Int,
+        value: Float,
+    ) {
+        buffer[position * 2 + channel] = value
+    }
+
+    fun advance() {
+        position = (position + 1) % length
+    }
+}
+
+/** Feedback echo (or, without feedback, a single repeat) whose tone darkens on each pass. */
+private class EchoDelay(
+    sampleRate: Int,
+    seconds: Double,
+    private val feedback: Float,
+) {
+    private val delay = Delay((seconds * sampleRate).roundToInt().coerceIn(1, 5 * sampleRate))
+    private val damping = (1.0 - exp(-2.0 * PI * 4000.0 / sampleRate)).toFloat()
+    private val tone = FloatArray(2)
+
+    fun process(
+        channel: Int,
+        x: Float,
+    ): Float {
+        val echoed = delay.read(channel)
+        tone[channel] += damping * (echoed - tone[channel])
+        delay.write(channel, x + tone[channel] * feedback)
+        return echoed
+    }
+
+    fun advance() = delay.advance()
+}
+
+/** Four parallel combs into two all-passes per channel; a small, generic room. */
+private class Reverb(
+    sampleRate: Int,
+) {
+    private val scale = sampleRate / 44100.0
+    private val combs = Array(2) { ch -> COMB_TUNING.map { Comb(((it + ch * 23) * scale).roundToInt()) } }
+    private val allPasses = Array(2) { ch -> ALLPASS_TUNING.map { AllPass(((it + ch * 23) * scale).roundToInt()) } }
+
+    fun process(
+        channel: Int,
+        x: Float,
+    ): Float {
+        val input = x * 0.3f
+        var sum = 0f
+        for (comb in combs[channel]) sum += comb.process(input)
+        for (allPass in allPasses[channel]) sum = allPass.process(sum)
+        return sum
+    }
+
+    private class Comb(
+        size: Int,
+    ) {
+        private val buffer = FloatArray(size.coerceAtLeast(1))
+        private var index = 0
+        private var damped = 0f
+
+        fun process(x: Float): Float {
+            val out = buffer[index]
+            damped = out * (1 - DAMPING) + damped * DAMPING
+            buffer[index] = x + damped * FEEDBACK
+            index = (index + 1) % buffer.size
+            return out
+        }
+    }
+
+    private class AllPass(
+        size: Int,
+    ) {
+        private val buffer = FloatArray(size.coerceAtLeast(1))
+        private var index = 0
+
+        fun process(x: Float): Float {
+            val held = buffer[index]
+            buffer[index] = x + held * 0.5f
+            index = (index + 1) % buffer.size
+            return held - x
+        }
+    }
+
+    private companion object {
+        val COMB_TUNING = listOf(1116, 1188, 1277, 1356)
+        val ALLPASS_TUNING = listOf(556, 441)
+        const val FEEDBACK = 0.84f
+        const val DAMPING = 0.2f
+    }
+}
+
+/** Dry and wet gain for a dry/wet control: 0.5 is full dry plus full wet, as the native mix does. */
+private fun dryGain(control: Double) = if (control <= 0.5) 1.0 else 2 * (1 - control)
+
+private fun wetGain(control: Double) = if (control <= 0.5) 2 * control else 1.0
+
+/** Whether the curve rises above [floor] anywhere, so an effect that never does can be left out. */
+private fun Curve.exceeds(floor: Double) = (0..40).any { at(it / 40.0) > floor }
+
+/** Peak limiter shared by the blends: instant attack, 200 ms release. */
+internal class PeakLimiter(
+    sampleRate: Int,
+) {
+    private val release = (1.0 - exp(-1.0 / (0.2 * sampleRate))).toFloat()
+    private val attack = (1.0 - exp(-1.0 / (0.0005 * sampleRate))).toFloat()
+    private var gain = 1f
+
+    fun next(peak: Float): Float {
+        val target = if (peak > LIMITER_CEILING) LIMITER_CEILING / peak else 1f
+        gain += (target - gain) * (if (target < gain) attack else release)
+        return gain
+    }
+}
+
+internal fun smoothstep(x: Float): Float {
+    val t = x.coerceIn(0f, 1f)
+    return t * t * (3f - 2f * t)
+}
+
+/** A float sample as clipped S16. */
+internal fun s16(sample: Float): Short = (sample.coerceIn(-1f, 1f) * Short.MAX_VALUE).toInt().toShort()
+
+/**
+ * Renders a blend from its [automation] as S16LE stereo for the player's PCM path. Each song runs through its own 3-band EQ
+ * and sweep filter and its volume curve; the outgoing song then feeds its reverb, echo and delay after the fader, so their
+ * tails ring on once it has gone. The incoming song starts at level [incomingStartGain] (matching the outgoing song's
+ * loudness) and eases to [incomingGain], its normal level, which is where the real track takes over.
+ */
+internal fun writeAutomatedMix(
+    readOutgoing: (Long, Int) -> FloatArray,
+    readIncoming: (Long, Int) -> FloatArray,
+    sampleRate: Int,
+    startFrame: Long,
+    endFrame: Long,
+    fadeStartSeconds: Double,
+    fadeEndSeconds: Double,
+    incomingGain: Float,
+    incomingStartGain: Float,
+    automation: MixAutomation,
+    outgoingBpm: Double?,
+    output: File,
+    isCancelled: () -> Boolean,
+) {
+    val bytes = ByteBuffer.allocate(BLOCK_FRAMES * 4).order(ByteOrder.LITTLE_ENDIAN)
+    val fadeLength = (fadeEndSeconds - fadeStartSeconds).coerceAtLeast(1e-6)
+    val eqA = ThreeBandEq(sampleRate)
+    val eqB = ThreeBandEq(sampleRate)
+    val filterA = SweepFilter(sampleRate)
+    val filterB = SweepFilter(sampleRate)
+    val limiter = PeakLimiter(sampleRate)
+    val beatSeconds = 60.0 / (outgoingBpm?.takeIf { it.isFinite() && it > 0 } ?: 120.0)
+    val echo = if (automation.echoWet.exceeds(0.0)) EchoDelay(sampleRate, automation.effectBeats * beatSeconds, 0.45f) else null
+    val delay = if (automation.delayWet.exceeds(0.0)) EchoDelay(sampleRate, automation.effectBeats * beatSeconds, 0f) else null
+    val reverb = if (automation.reverbWet.exceeds(0.0)) Reverb(sampleRate) else null
+    val noise = if (automation.noiseColorOut.exceeds(0.5)) NoiseSource(sampleRate) else null
+    val sampleOut = DoubleArray(2)
+    var volumeA = 1.0
+    var volumeB = 0.0
+    var levelB = incomingGain.toDouble()
+    var gainsA = doubleArrayOf(1.0, 1.0, 1.0)
+    var gainsB = doubleArrayOf(1.0, 1.0, 1.0)
+    var neutralA = true
+    var neutralB = true
+    var dry = 1.0
+    var echoWet = 0.0
+    var delayWet = 0.0
+    var reverbWet = 0.0
+    var noiseLevel = 0.0
+    BufferedOutputStream(output.outputStream(), 1 shl 16).use { stream ->
+        var frame = startFrame
+        while (frame < endFrame) {
+            if (isCancelled()) throw MixCancelledException()
+            val count = minOf(BLOCK_FRAMES.toLong(), endFrame - frame).toInt()
+            val a = readOutgoing(frame, count)
+            val b = readIncoming(frame, count)
+            bytes.clear()
+            for (i in 0 until count) {
+                if (i % CONTROL_FRAMES == 0) {
+                    val seconds = (frame + i + CONTROL_FRAMES / 2).toDouble() / sampleRate
+                    val u = ((seconds - fadeStartSeconds) / fadeLength).coerceIn(0.0, 1.0)
+                    volumeA = automation.volumeOut.at(u)
+                    volumeB = automation.volumeIn.at(u)
+                    levelB = incomingStartGain + (incomingGain - incomingStartGain) * smoothstep(u.toFloat()).toDouble()
+                    val lowA = automation.eqLowOut.at(u)
+                    val midA = automation.eqMidOut.at(u)
+                    val highA = automation.eqHighOut.at(u)
+                    val lowB = automation.eqLowIn.at(u)
+                    val midB = automation.eqMidIn.at(u)
+                    val highB = automation.eqHighIn.at(u)
+                    neutralA = isNeutral(lowA) && isNeutral(midA) && isNeutral(highA)
+                    neutralB = isNeutral(lowB) && isNeutral(midB) && isNeutral(highB)
+                    gainsA = doubleArrayOf(eqGain(lowA), eqGain(midA), eqGain(highA))
+                    gainsB = doubleArrayOf(eqGain(lowB), eqGain(midB), eqGain(highB))
+                    filterA.setControl(automation.cutoffOut.at(u))
+                    filterB.setControl(automation.cutoffIn.at(u))
+                    val echoControl = automation.echoWet.at(u)
+                    val delayControl = automation.delayWet.at(u)
+                    val reverbControl = automation.reverbWet.at(u)
+                    dry = dryGain(echoControl) * dryGain(delayControl) * dryGain(reverbControl)
+                    echoWet = wetGain(echoControl)
+                    delayWet = wetGain(delayControl)
+                    reverbWet = wetGain(reverbControl)
+                    val color = automation.noiseColorOut.at(u)
+                    noiseLevel = NOISE_LEVEL * ((color - 0.5) / 0.33).coerceIn(0.0, 1.0)
+                    noise?.setColor(color)
+                }
+                for (channel in 0..1) {
+                    val sa = a[2 * i + channel].toDouble()
+                    val sb = b[2 * i + channel].toDouble()
+                    val outgoing = filterA.process(channel, eqA.process(channel, sa, gainsA[0], gainsA[1], gainsA[2], neutralA)) * volumeA
+                    val incoming =
+                        filterB.process(channel, eqB.process(channel, sb, gainsB[0], gainsB[1], gainsB[2], neutralB)) * volumeB * levelB
+                    var wet = 0.0
+                    echo?.let { wet += it.process(channel, outgoing.toFloat()) * echoWet }
+                    delay?.let { wet += it.process(channel, outgoing.toFloat()) * delayWet }
+                    reverb?.let { wet += it.process(channel, outgoing.toFloat()) * reverbWet }
+                    sampleOut[channel] = outgoing * dry + wet + incoming + (noise?.sample(channel) ?: 0.0) * noiseLevel
+                }
+                echo?.advance()
+                delay?.advance()
+                val gain = limiter.next(maxOf(abs(sampleOut[0]), abs(sampleOut[1])).toFloat())
+                for (channel in 0..1) bytes.putShort(s16(sampleOut[channel].toFloat() * gain))
+            }
+            stream.write(bytes.array(), 0, bytes.position())
+            frame += count
+        }
+    }
+}
+
+private const val NOISE_LEVEL = 0.12
+
+/** White noise through a one-pole low-pass that closes as the color control rises. */
+private class NoiseSource(
+    private val sampleRate: Int,
+) {
+    private var seed = 0x2545F491
+    private var coefficient = 1.0
+    private val state = DoubleArray(2)
+
+    fun setColor(control: Double) {
+        val hz = 16000.0 * (1 - 0.8 * ((control - 0.5) / 0.33).coerceIn(0.0, 1.0))
+        coefficient = 1.0 - exp(-2.0 * PI * hz / sampleRate)
+    }
+
+    fun sample(channel: Int): Double {
+        seed = seed * 1664525 + 1013904223
+        val white = seed / Int.MAX_VALUE.toDouble()
+        state[channel] += coefficient * (white - state[channel])
+        return state[channel]
+    }
+}

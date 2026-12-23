@@ -2,6 +2,7 @@ package com.metrolist.desktop.state.playback
 
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isPodcast
+import com.metrolist.shared.playback.MixingPair
 import com.metrolist.shared.playback.MusicPlayer
 import com.metrolist.shared.playback.MusicQueue
 import com.metrolist.shared.playback.PlaybackCrossfadeSkip
@@ -38,6 +39,8 @@ internal class DesktopQueueTransitions(
     private val onUnconsumedEof: () -> Unit,
     private val episodeResumePosition: suspend (SongItem, Long) -> Long,
     private val allowed: () -> Boolean = { true },
+    /** A mixed playlist's saved transition and stored analyses for a pair. */
+    private val mixingPair: suspend (fromSongId: String, toSongId: String) -> MixingPair? = { _, _ -> null },
 ) {
     private var crossfadeJob: Job? = null
     var isCrossfading = false
@@ -66,6 +69,9 @@ internal class DesktopQueueTransitions(
     private val artwork = AutomixArtworkTracker()
     val automixArtwork: StateFlow<AutomixArtworkState?> = artwork.state
     private var armedAutomix: AutomixTransition? = null
+
+    /** The next song is loaded and, when it has one, its transition armed. */
+    val isPrepared: Boolean get() = preloadToken != null
 
     init {
         scope.launch {
@@ -218,6 +224,7 @@ internal class DesktopQueueTransitions(
         next: SongItem,
         gapless: Boolean,
         fadeDurationMs: Long = (Settings.shared.crossfadeDuration * 1_000f).toLong(),
+        mixing: Boolean = false,
     ) {
         queueChanged()
         if (!allowed()) return
@@ -230,7 +237,7 @@ internal class DesktopQueueTransitions(
         targetKey = target.key
         targetSongId = target.song.id
         val videoId = player.currentPlaybackResource.value?.videoId ?: player.currentSong.value?.id
-        val crossfades = !gapless && Settings.shared.crossfadeEnabled && fadeDurationMs > 0L
+        val crossfades = !mixing && !gapless && Settings.shared.crossfadeEnabled && fadeDurationMs > 0L
         preloadInstanceId = instanceId
         preloadJob =
             scope.launch {
@@ -238,7 +245,7 @@ internal class DesktopQueueTransitions(
                 if (!allowed() || !hasCurrentTarget() || player.currentPlaybackInstanceId != instanceId) return@launch
                 if (next.isPodcast && episodeResumePosition(next, resource.durationSeconds?.times(1000L) ?: 0L) > 0L) return@launch
                 val context = currentCoroutineContext()
-                var transition = if (crossfades) null else prepareAutomix(resource, next, instanceId)
+                var transition = if (crossfades) null else prepareAutomix(resource, next, instanceId, mixing)
 
                 suspend fun prepare(): MusicPlayer.PlaybackPreloadToken? =
                     withContext(Dispatchers.IO) {
@@ -288,8 +295,9 @@ internal class DesktopQueueTransitions(
         nextResource: PlaybackResource,
         next: SongItem,
         instanceId: Long,
+        mixing: Boolean,
     ): AutomixTransition? {
-        if (!Settings.shared.automixEnabled) return null
+        if (!Settings.shared.automixEnabled && !mixing) return null
 
         fun skip(reason: String): AutomixTransition? {
             Logger.d("Automix", "Skipped ${next.id}: $reason")
@@ -300,9 +308,13 @@ internal class DesktopQueueTransitions(
         val current = player.currentPlaybackResource.value ?: return skip("nothing playing")
         if (current.hasVideo || current.isLive || nextResource.hasVideo || nextResource.isLive) return skip("video or live playback")
         Automix.unavailableReason()?.let { return skip(it) }
-        if (songsShareAlbum(player.currentSong.value, next)) return skip("same album")
+        if (!mixing && songsShareAlbum(player.currentSong.value, next)) return skip("same album")
         val outgoingFile = AutomixSources.file(current) ?: return skip("no local audio for current song")
         val incomingFile = AutomixSources.file(nextResource) ?: return skip("no local audio for next song")
+        // The queue keeps the playlist's own song; playback may have swapped it for an audio counterpart with another id.
+        val playlistSong = queue.currentItem() ?: player.currentSong.value
+        val pair = playlistSong?.takeIf { mixing }?.let { mixingPair(it.id, next.id) }
+        if (pair?.spec?.preset?.isNone == true) return skip("no transition set for this pair")
         if (!isCurrent()) return skip("queue changed")
         return Automix.renderForQueue(
             scope = scope,
@@ -310,6 +322,8 @@ internal class DesktopQueueTransitions(
             outgoingFile = outgoingFile,
             next = nextResource,
             incomingFile = incomingFile,
+            pair = pair,
+            mixing = mixing,
             positionMs = { player.currentPosition.value },
             isCurrent = ::isCurrent,
         )

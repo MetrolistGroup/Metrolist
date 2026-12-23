@@ -92,8 +92,9 @@ fun requireSupportedBackupDatabaseVersion(
     }
 }
 
-// Holds per-query scratch rows only, so its presence says nothing about the backup's version.
-private val TRANSIENT_TABLES = setOf("history_stat_exclusion")
+// history_stat_exclusion holds per-query scratch rows only; the Mixing tables arrived after the versioned table lists below were
+// fixed. Their presence says nothing about the backup's version.
+private val TRANSIENT_TABLES = setOf("history_stat_exclusion", "song_analysis", "mixing_transition")
 
 fun requireSupportedBackupDatabaseTables(
     version: Int,

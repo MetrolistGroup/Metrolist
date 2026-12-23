@@ -355,6 +355,8 @@ class AudioCacheManager(
     suspend fun automixSourceFile(
         songId: String,
         resource: PlaybackResource,
+        directoryName: String = "automix-sources",
+        allowDownload: Boolean = true,
     ): File? =
         withContext(Dispatchers.IO) {
             database
@@ -366,10 +368,11 @@ class AudioCacheManager(
                 ?.takeIf { it.isFile && it.length() >= MIN_AUDIO_BYTES }
                 ?.let { return@withContext it }
             if (resource.url.startsWith("file:")) return@withContext File(URI(resource.url)).takeIf { it.length() >= MIN_AUDIO_BYTES }
+            if (!allowDownload) return@withContext null
             if (!resource.isSabr && (!resource.isDirectFile || !resource.url.startsWith("https://", ignoreCase = true))) {
                 return@withContext null
             }
-            val directory = File(context.cacheDir, "automix-sources").apply { mkdirs() }
+            val directory = File(context.cacheDir, directoryName).apply { mkdirs() }
             val safeId = songId.replace(Regex("[^A-Za-z0-9._-]"), "_")
             val target = File(directory, safeId)
             if (target.length() >= MIN_AUDIO_BYTES) {

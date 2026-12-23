@@ -37,16 +37,15 @@ internal actual fun decodeAutomixTrack(
     window: AutomixWindow,
     isCancelled: () -> Boolean,
 ): DecodedAutomixTrack {
-    val windowUs = (window.seconds * 1_000_000).toLong()
     val startUs =
         if (window.fromEnd) {
             val durationUs = probeDurationUs(source)
             check(durationUs > 0) { "Unknown duration" }
-            (durationUs - windowUs).coerceAtLeast(0L)
+            (durationUs - (window.seconds * 1_000_000).toLong()).coerceAtLeast(0L)
         } else {
-            0L
+            (window.startSeconds * 1_000_000).toLong()
         }
-    val endUs = if (window.fromEnd) Long.MAX_VALUE else windowUs
+    val endUs = if (window.fromEnd) Long.MAX_VALUE else saturatingEndUs(startUs, window.seconds)
     val writer = AutomixPcmWriter(stereoOut)
     val rate =
         writer.use {

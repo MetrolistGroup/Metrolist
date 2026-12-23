@@ -32,10 +32,18 @@ object AutomixSources {
             }
         }
     }
-    private val directory by lazy { File(XdgUtils.getXdgCacheHome(), "metrolist/automix-sources").apply { mkdirs() } }
+    private val playbackDirectory by lazy { directory("automix-sources") }
+
+    /** Where Mixing's background analysis downloads songs, apart from the playing ones. */
+    val analysisDirectory by lazy { directory("mixing-analysis") }
+
+    private fun directory(name: String) = File(XdgUtils.getXdgCacheHome(), "metrolist/$name").apply { mkdirs() }
 
     /** Null when the resource cannot be fetched as a whole file. */
-    suspend fun file(resource: PlaybackResource): File? =
+    suspend fun file(
+        resource: PlaybackResource,
+        directory: File = playbackDirectory,
+    ): File? =
         withContext(Dispatchers.IO) {
             if (resource.url.startsWith("file:")) return@withContext File(URI(resource.url)).takeIf { it.length() >= MINIMUM_AUDIO_BYTES }
             File(resource.url).takeIf { !resource.url.contains("://") && it.length() >= MINIMUM_AUDIO_BYTES }?.let { return@withContext it }

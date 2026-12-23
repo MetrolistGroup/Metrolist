@@ -96,6 +96,10 @@ The beat model and ONNX Runtime are downloaded and checksum-verified when the se
 
 A splice only ever affects the outgoing song. Dropping the prepared next song disarms it, and the desktop output handoff disarms it and restarts the frame count.
 
+### Mixing
+
+Mixing is turned on per playlist from its menu and works with the Automix setting off. It applies while the queue plays that playlist in its own order, to songs that came from it. A pair uses its saved Custom transition when it has one, and otherwise an automatic blend or a timed crossfade when the beats cannot match. A Custom transition can end before the outgoing song does; the track then ends at that point. Songs of mixed playlists are analyzed in the background, without downloading on metered Android networks. Analyses and Custom transitions live in the `song_analysis` and `mixing_transition` tables, which backup version detection ignores.
+
 ## Icons
 
 Shared UI glyphs in `shared/src/commonMain/kotlin/com/metrolist/shared/ui/icons/` are generated from Google's [Material Symbols](https://github.com/google/material-design-icons) at the revision pinned in `scripts/generate_material_symbols.py`, under the Apache 2.0 license in `assets/material-symbols/LICENSE`. Run `python3 scripts/generate_material_symbols.py regen`, then `verify`. To move to a newer upstream revision, pass `--revision <full-commit-sha>`, update `UPSTREAM_REVISION` and record the SHA in the commit body. Run `python3 scripts/test_generate_material_symbols.py` after changing the generator. Its `taskbar` command refreshes the Windows taskbar ICO glyphs under `desktopApp/src/jvmMain/resources/`.

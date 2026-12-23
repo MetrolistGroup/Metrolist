@@ -13,10 +13,12 @@ import com.metrolist.shared.db.entities.AlbumEntity
 import com.metrolist.shared.db.entities.CachedAudioEntity
 import com.metrolist.shared.db.entities.FormatEntity
 import com.metrolist.shared.db.entities.LyricsEntity
+import com.metrolist.shared.db.entities.MixingTransitionEntity
 import com.metrolist.shared.db.entities.PlaylistEntity
 import com.metrolist.shared.db.entities.PlaylistSongMap
 import com.metrolist.shared.db.entities.SetVideoIdEntity
 import com.metrolist.shared.db.entities.SongAlbumMap
+import com.metrolist.shared.db.entities.SongAnalysisEntity
 import com.metrolist.shared.db.entities.SongEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
@@ -359,6 +361,42 @@ interface CacheDao {
 
     @Upsert
     suspend fun upsert(cachedAudio: CachedAudioEntity)
+
+    @Upsert
+    suspend fun upsert(analysis: SongAnalysisEntity)
+
+    // Rows only show BPM and key; the waveform blob stays in the database until the editor asks for it.
+    @Query(
+        "SELECT songId, bpm, tempoConfidence, keyName, keyConfidence, beatsJson, downbeatsJson, detectorId, analyzedAt, " +
+            "NULL AS waveform FROM song_analysis WHERE songId IN (:songIds)",
+    )
+    fun songAnalyses(songIds: List<String>): Flow<List<SongAnalysisEntity>>
+
+    @Query("SELECT * FROM song_analysis WHERE songId = :songId")
+    suspend fun songAnalysis(songId: String): SongAnalysisEntity?
+
+    @Query("SELECT * FROM song_analysis WHERE songId IN (:songIds)")
+    fun songAnalysesWithWaveform(songIds: List<String>): Flow<List<SongAnalysisEntity>>
+
+    // Analyses from before the editor's waveform are redone once.
+    @Query("SELECT EXISTS(SELECT 1 FROM song_analysis WHERE songId = :songId AND waveform IS NOT NULL)")
+    suspend fun hasSongAnalysis(songId: String): Boolean
+
+    @Query("SELECT * FROM mixing_transition WHERE playlistId = :playlistId AND fromSongId = :fromSongId AND toSongId = :toSongId")
+    suspend fun mixingTransition(
+        playlistId: String,
+        fromSongId: String,
+        toSongId: String,
+    ): MixingTransitionEntity?
+
+    @Query("SELECT * FROM mixing_transition WHERE playlistId = :playlistId")
+    fun mixingTransitions(playlistId: String): Flow<List<MixingTransitionEntity>>
+
+    @Upsert
+    suspend fun upsert(transition: MixingTransitionEntity)
+
+    @Delete
+    suspend fun delete(transition: MixingTransitionEntity)
 
     @Query("UPDATE cached_audio SET lastAccessedAt = :timestamp WHERE songId = :songId")
     suspend fun updateCachedAudioLastAccessed(

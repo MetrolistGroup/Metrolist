@@ -31,6 +31,7 @@ import com.metrolist.shared.generated.resources.downloaded
 import com.metrolist.shared.generated.resources.explicit
 import com.metrolist.shared.generated.resources.liked
 import com.metrolist.shared.generated.resources.live
+import com.metrolist.shared.generated.resources.mixing_badge
 import com.metrolist.shared.generated.resources.new_badge
 import com.metrolist.shared.generated.resources.pinned
 import com.metrolist.shared.generated.resources.saved_to_library
@@ -123,6 +124,25 @@ fun LiveBadge(
                     letterSpacing = if (compact) 0.3.sp else 0.5.sp,
                 ),
         )
+    }
+}
+
+@Composable
+fun MixedBadge(modifier: Modifier = Modifier) {
+    Surface(
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        shape = CircleShape,
+        modifier = modifier,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(MetrolistIcons.Outlined.Tune, contentDescription = null, modifier = Modifier.size(14.dp))
+            Text(stringResource(Res.string.mixing_badge), style = MaterialTheme.typography.labelMedium)
+        }
     }
 }
 

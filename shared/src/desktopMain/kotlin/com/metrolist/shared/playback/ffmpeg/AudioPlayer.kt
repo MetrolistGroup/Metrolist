@@ -80,6 +80,10 @@ class AudioPlayer(
     /** Whether this player took over a previous player's running output instead of opening its own. */
     @Volatile
     internal var adoptedOutput = false
+
+    /** The last completion came from a mix handing over mid-song, not from the audio running out. */
+    @Volatile
+    internal var endedAtAutomixHandoff = false
         private set
 
     // Set by the owner while the queue can promote this player; checked again when it adopts an output.
@@ -409,25 +413,7 @@ class AudioPlayer(
                         val frame = playbackQueue.poll(50, TimeUnit.MILLISECONDS) ?: continue
                         if (frame.seekVersion != seekRequestVersion) continue
 
-                        if (frame.data == null) {
-                            val completionSeekVersion = frame.seekVersion
-                            if (handOffOutput(r, completionSeekVersion)) {
-                                if (!closeStarted.get()) onPlaybackCompleted(this)
-                                break
-                            }
-                            val drained =
-                                r.drain {
-                                    isRunning && renderer === r && !isSeeking && seekRequestVersion == completionSeekVersion
-                                }
-                            if (drained && claimCompletion(completionSeekVersion, r)) {
-                                signalStateChanged()
-                                if (!closeStarted.get()) onPlaybackCompleted(this)
-                            }
-                            if (!isRunning || renderer !== r) break
-                            continue
-                        }
-
-                        if (frame.data.isNotEmpty()) {
+                        if (frame.data != null && frame.data.isNotEmpty()) {
                             if (frame.ptsMs != null) {
                                 synchronized(ptsLock) {
                                     val played = r.getPlayedPositionMs()
@@ -459,6 +445,27 @@ class AudioPlayer(
                                 }
                                 silenceSinceNs = 0L
                             }
+                        }
+
+                        // A Custom transition can end mid-song; the track then ends there instead of at the decoder's end.
+                        val atAutomixHandoff = frame.data != null && r.automixHandoffReached(getDuration())
+                        if (frame.data == null || atAutomixHandoff) {
+                            endedAtAutomixHandoff = atAutomixHandoff
+                            val completionSeekVersion = frame.seekVersion
+                            if (handOffOutput(r, completionSeekVersion)) {
+                                if (!closeStarted.get()) onPlaybackCompleted(this)
+                                break
+                            }
+                            val drained =
+                                r.drain {
+                                    isRunning && renderer === r && !isSeeking && seekRequestVersion == completionSeekVersion
+                                }
+                            if (drained && claimCompletion(completionSeekVersion, r)) {
+                                signalStateChanged()
+                                if (!closeStarted.get()) onPlaybackCompleted(this)
+                            }
+                            if (!isRunning || renderer !== r) break
+                            continue
                         }
                     }
                 } catch (_: InterruptedException) {

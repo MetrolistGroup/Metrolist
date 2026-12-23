@@ -11,6 +11,8 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.canSwitchToAudioTrack
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.isVideoSong
+import com.metrolist.shared.playback.MixingPair
+import com.metrolist.shared.playback.MixingTransitionChanges
 import com.metrolist.shared.playback.PLAYBACK_FORWARD_PRE_CACHE_COUNT
 import com.metrolist.shared.playback.PLAYBACK_PRE_CACHE_DELAY_MS
 import com.metrolist.shared.playback.PlaybackCrossfadeController
@@ -22,6 +24,7 @@ import com.metrolist.shared.playback.automix.AutomixArtworkState
 import com.metrolist.shared.playback.automix.AutomixArtworkTracker
 import com.metrolist.shared.playback.automix.AutomixTransition
 import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
+import com.metrolist.shared.playback.isMixingTransition
 import com.metrolist.shared.playback.playbackCrossfadeDurationMs
 import com.metrolist.shared.playback.playbackCrossfadeGains
 import com.metrolist.shared.playback.playbackCrossfadeProgress
@@ -59,6 +62,12 @@ internal class AndroidQueueTransitions(
     private val fetchPlaybackResource: suspend (SongItem, Boolean, Boolean) -> PlaybackResource?,
     private val onPreloadFailure: suspend (PlaybackResource, SongItem, Boolean, Throwable) -> Unit,
     private val onAdvance: suspend () -> Unit,
+    /** A mixed playlist's saved transition and stored analyses for a pair. */
+    private val mixingPair: suspend (
+        playlistId: String,
+        fromSongId: String,
+        toSongId: String,
+    ) -> MixingPair? = { _, _, _ -> null },
     private val episodeResumePosition: suspend (SongItem, Long) -> Long,
 ) {
     companion object {
@@ -106,6 +115,9 @@ internal class AndroidQueueTransitions(
     private val automixArtwork = AutomixArtworkTracker()
     val automixArtworkState: StateFlow<AutomixArtworkState?> = automixArtwork.state
     private var armedAutomix: ArmedAutomix? = null
+
+    /** The next song's blend is prepared and armed. */
+    val isAutomixArmed: Boolean get() = armedAutomix != null
     private val queuePreCacheScheduler = QueuePreCacheScheduler(scope)
     private val deferredSabrCacheSongs = linkedMapOf<String, SongItem>()
     private val pendingAutomaticCacheSongs = linkedMapOf<String, SongItem>()
@@ -214,7 +226,7 @@ internal class AndroidQueueTransitions(
                         durationMs = duration,
                         crossfadeDurationMs = crossfadeDurationMs,
                         isPlaying = isPlaying,
-                        crossfadeEnabled = Settings.shared.crossfadeEnabled,
+                        crossfadeEnabled = Settings.shared.crossfadeEnabled && !isMixing(current, next),
                         // A new fade waits for the previous outgoing tail so it is not cut off.
                         isCrossfading = isCrossfading || player.fadingOutSongId.value != null,
                         repeatMode = queue.repeatMode.value,
@@ -263,10 +275,14 @@ internal class AndroidQueueTransitions(
                     Settings.shared.crossfadeEnabled,
                     Settings.shared.crossfadeGapless,
                     Settings.shared.automixEnabled,
+                    Settings.shared.mixedPlaylistsJson,
                 )
             }.distinctUntilChanged()
                 .collect { cancelNextTrackPreload() }
         }
+
+        // A saved or removed Custom transition prepares the upcoming one again.
+        scope.launch { MixingTransitionChanges.events.collect { cancelNextTrackPreload() } }
 
         scope.launch {
             snapshotFlow { Settings.shared.maxSongCacheSize }
@@ -514,7 +530,9 @@ internal class AndroidQueueTransitions(
         nextSong: SongItem,
         isCurrent: () -> Boolean,
     ): AutomixTransition? {
-        if (!Settings.shared.automixEnabled) return null
+        val current = player.currentSong.value
+        val mixing = isMixing(current, nextSong)
+        if (!Settings.shared.automixEnabled && !mixing) return null
 
         fun skip(reason: String): AutomixTransition? {
             Timber.tag(TAG).d("Automix skipped for %s: %s", nextSong.id, reason)
@@ -523,7 +541,11 @@ internal class AndroidQueueTransitions(
         val currentResource = player.currentPlaybackResource.value ?: return skip("nothing playing")
         if (currentResource.hasVideo || currentResource.isLive || nextResource.isLive) return skip("video or live playback")
         Automix.unavailableReason()?.let { return skip(it) }
-        if (songsShareAlbum(player.currentSong.value, nextSong)) return skip("same album")
+        if (!mixing && songsShareAlbum(current, nextSong)) return skip("same album")
+        // The queue keeps the playlist's own song; playback may have swapped it for an audio counterpart with another id.
+        val playlistSong = player.songQueue.value.getOrNull(player.currentMediaItemIndex.value) ?: current
+        val pair = playlistSong?.takeIf { mixing }?.let { song -> queue.mixingOrigin?.let { mixingPair(it, song.id, nextSong.id) } }
+        if (pair?.spec?.preset?.isNone == true) return skip("no transition set for this pair")
         val outgoingFile =
             audioCacheManager.automixSourceFile(currentResource.videoId, currentResource)
                 ?: return skip("no local audio for current song")
@@ -537,10 +559,17 @@ internal class AndroidQueueTransitions(
             outgoingFile = outgoingFile,
             next = nextResource,
             incomingFile = incomingFile,
+            pair = pair,
+            mixing = mixing,
             positionMs = player::getRealtimePositionMs,
             isCurrent = isCurrent,
         )
     }
+
+    private fun isMixing(
+        outgoing: SongItem?,
+        incoming: SongItem,
+    ): Boolean = Automix.isSupported && isMixingTransition(queue.mixingOrigin, player.isShuffleEnabled, outgoing, incoming)
 
     /** Forgets the armed splice; the player drops the splice itself with its preload. */
     private fun endAutomix() {

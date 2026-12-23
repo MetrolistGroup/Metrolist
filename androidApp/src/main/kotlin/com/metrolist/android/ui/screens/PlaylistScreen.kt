@@ -130,9 +130,13 @@ import com.metrolist.shared.model.playlistOccurrenceKey
 import com.metrolist.shared.model.preparePlaylistPresentation
 import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.model.sortedForPlaylist
+import com.metrolist.shared.playback.MixingPreview
+import com.metrolist.shared.playback.automix.Automix
 import com.metrolist.shared.playback.fromPlaylist
+import com.metrolist.shared.playback.mixingQueueOrigin
 import com.metrolist.shared.playlist.PlaylistPartiallyUpdatedException
 import com.metrolist.shared.settings.HiddenLibraryItems
+import com.metrolist.shared.settings.MixedPlaylists
 import com.metrolist.shared.settings.SavedPlaylistSongSorting
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
@@ -154,6 +158,9 @@ import com.metrolist.shared.ui.components.SongSelectionControls
 import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.withoutAiLabeled
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.menu.mixingMenuAction
+import com.metrolist.shared.ui.mixing.TransitionEditor
+import com.metrolist.shared.ui.mixing.TransitionEditorTarget
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.screens.PlaylistContent
 import com.metrolist.shared.ui.screens.playlistContentText
@@ -229,6 +236,7 @@ fun PlaylistScreen(
     var showMenu by remember { mutableStateOf(false) }
     val addToPlaylist = LocalPlaylistAdder.current
     var exportSongs by remember { mutableStateOf<List<SongItem>?>(null) }
+    var editingTransition by remember(playlistId) { mutableStateOf<TransitionEditorTarget?>(null) }
     var selectedSongForMenu by remember { mutableStateOf<Pair<SongItem, String?>?>(null) }
     var showAddSongSheet by remember { mutableStateOf(false) }
     var showRenameDialog by remember { mutableStateOf(false) }
@@ -520,6 +528,13 @@ fun PlaylistScreen(
 
     fun occurrenceKey(song: SongItem): String = song.playlistOccurrenceKey(viewModel.sourceIndices[song] ?: 0)
 
+    val mixingOrigin =
+        playlistInfo?.id?.let { mixingQueueOrigin(it, sortType, sortDirection, searchQuery.isNotBlank(), shuffled = false) }
+    val mixedPlaylistId = playlistInfo?.id?.takeIf { Automix.isSupported && MixedPlaylists.isMixed(it) }
+    LaunchedEffect(mixedPlaylistId, songs, playerConnection) {
+        mixedPlaylistId?.let { playerConnection?.enqueueMixingAnalysis(it, songs) }
+    }
+
     fun playPlaylist(index: Int? = null) {
         val title = playlistInfo?.title
         if (playbackValues != null && viewModel.isPresentationReady(presentation, presentationOptions) &&
@@ -533,6 +548,7 @@ fun PlaylistScreen(
                         title,
                         finite = true,
                         playlistPage = page.takeIf { searchQuery.isBlank() },
+                        mixingOrigin = mixingOrigin,
                     )
             }
             return
@@ -557,6 +573,11 @@ fun PlaylistScreen(
                         title,
                         finite = true,
                         playlistPage = playbackPage.takeIf { options.query.isBlank() },
+                        // A tap in a filtered list plays the unfiltered one, so the search box doesn't count here.
+                        mixingOrigin =
+                            playlistInfo?.id?.let {
+                                mixingQueueOrigin(it, options.sort, options.direction, options.query.isNotBlank(), shuffled = false)
+                            },
                     )
             }
         }
@@ -905,6 +926,10 @@ fun PlaylistScreen(
                     downloadedSongIds = downloadedSongIds,
                     searchQuery = searchQuery,
                     onSearchQueryChange = { searchQuery = it },
+                    onEditTransition =
+                        mixingOrigin?.takeIf { !selection.active }?.let { origin ->
+                            { from, to -> editingTransition = TransitionEditorTarget(origin, from, to) }
+                        },
                     reorderMode = reorderMode,
                     onArtistClick = onArtistClick,
                     onReorder = { from, to -> viewModel.moveDisplayedSong(from, to, selectedSongs) },
@@ -1020,6 +1045,24 @@ fun PlaylistScreen(
             }
         }
 
+        editingTransition?.let { target ->
+            fun close() {
+                MixingPreview.end()
+                editingTransition = null
+            }
+            // ponytail: swiping the sheet away skips the discard prompt; route it through the editor if drafts get lost.
+            // Wider than a default sheet so tablets get the editor's side-by-side layout.
+            AdaptiveModalBottomSheet(onDismissRequest = ::close, sheetMaxWidth = 840.dp) {
+                TransitionEditor(
+                    playlistId = target.playlistId,
+                    from = target.from,
+                    to = target.to,
+                    onClose = ::close,
+                    onPreview = { spec -> playerConnection?.previewTransition(target.playlistId, target.from, target.to, spec) },
+                )
+            }
+        }
+
         playlistInfo?.let { playlist ->
             PopupVisibility(visible = showMenu) {
                 PlaylistMenu(
@@ -1087,17 +1130,18 @@ fun PlaylistScreen(
                             null
                         },
                     additionalActions =
-                        if (!canEditSingle) {
-                            listOf(
-                                PlayerMenuAction(
-                                    icon = MetrolistIcons.Outlined.Edit,
-                                    title = stringResource(Res.string.edit_playlist_cover),
-                                    onClick = { openFullEdit() },
-                                ),
-                            )
-                        } else {
-                            emptyList()
-                        },
+                        listOfNotNull(mixingMenuAction(playlist.id)) +
+                            if (!canEditSingle) {
+                                listOf(
+                                    PlayerMenuAction(
+                                        icon = MetrolistIcons.Outlined.Edit,
+                                        title = stringResource(Res.string.edit_playlist_cover),
+                                        onClick = { openFullEdit() },
+                                    ),
+                                )
+                            } else {
+                                emptyList()
+                            },
                     onDelete =
                         if ((isEditablePlaylist && isLocalPlaylist) || canRemoveFromLibrary) {
                             { showDeleteDialog = true }

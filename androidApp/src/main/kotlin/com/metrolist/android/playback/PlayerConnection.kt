@@ -31,6 +31,8 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isLive
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.playback.CACHED_AUDIO_PROFILE_ID
+import com.metrolist.shared.playback.MixingPreview
+import com.metrolist.shared.playback.MixingTransitionSpec
 import com.metrolist.shared.playback.MusicQueue
 import com.metrolist.shared.playback.MusicQueueEntry
 import com.metrolist.shared.playback.MusicQueueSnapshot
@@ -1014,7 +1016,14 @@ class PlayerConnection(
                     } else if (shuffle) {
                         shuffleQueue(songs, title, finite = true, playlistPage = page)
                     } else {
-                        playQueue(songs, queueTitle = title, finite = true, playlistPage = page, startVideo = false)
+                        playQueue(
+                            songs,
+                            queueTitle = title,
+                            finite = true,
+                            playlistPage = page,
+                            startVideo = false,
+                            mixingOrigin = playlistId,
+                        )
                     }
                 } catch (e: CancellationException) {
                     throw e
@@ -1058,6 +1067,7 @@ class PlayerConnection(
         playlistPage: PlaylistPage? = null,
         songsOnly: Boolean = false,
         startVideo: Boolean = false,
+        mixingOrigin: String? = null,
     ) {
         Settings.shared.pendingContinuePlayback = false
         if (songs.any { it.isUnavailable }) {
@@ -1072,13 +1082,25 @@ class PlayerConnection(
                     playlistPage,
                     songsOnly,
                     startVideo,
+                    mixingOrigin,
                 )
             }
             return
         }
         val generation = reserveExplicitPlaybackGeneration()
         playWhenConnected(generation) {
-            playConnectedQueue(generation, songs, startIndex, queueTitle, finite, shuffleModeEnabled, playlistPage, songsOnly, startVideo)
+            playConnectedQueue(
+                generation,
+                songs,
+                startIndex,
+                queueTitle,
+                finite,
+                shuffleModeEnabled,
+                playlistPage,
+                songsOnly,
+                startVideo,
+                mixingOrigin = mixingOrigin,
+            )
         }
     }
 
@@ -1116,6 +1138,7 @@ class PlayerConnection(
         songsOnly: Boolean,
         startVideo: Boolean,
         startPlaying: Boolean? = null,
+        mixingOrigin: String? = null,
     ) {
         // Synced queue snapshots have no continuation cursor in the wire protocol.
         if (playlistPage?.hasMore == true &&
@@ -1142,6 +1165,7 @@ class PlayerConnection(
                                 shuffleModeEnabled,
                                 songsOnly = songsOnly,
                                 startVideo = startVideo,
+                                mixingOrigin = mixingOrigin,
                             )
                         }
                     } catch (e: CancellationException) {
@@ -1178,6 +1202,7 @@ class PlayerConnection(
             playlistPage = playlistPage,
             songsOnly = songsOnly,
             startPlaying = startPlaying ?: localSongChangeStartsPlayback(),
+            mixingOrigin = mixingOrigin,
             startVideo = startVideo,
             castAutoplay = startPlaying,
         )
@@ -1241,6 +1266,53 @@ class PlayerConnection(
     fun pausePlayback() = setPlayback(false)
 
     fun resumePlayback() = setPlayback(true)
+
+    /** Queues the songs of a mixed playlist for background BPM/key analysis; a no-op until the service is bound. */
+    fun enqueueMixingAnalysis(
+        playlistId: String,
+        songs: List<SongItem>,
+    ) {
+        musicService?.mixingAnalysis?.enqueue(playlistId, songs)
+    }
+
+    /** Plays [from] then [to] with the editor's draft [spec] as their transition; see [MixingPreview]. */
+    fun previewTransition(
+        playlistId: String,
+        from: SongItem,
+        to: SongItem,
+        spec: MixingTransitionSpec,
+    ) {
+        val controls =
+            object : MixingPreview.Controls {
+                override val playbackInstanceId get() = musicService?.player?.currentPlaybackInstanceId ?: 0L
+                override val isPlaying get() = musicService?.player?.isPlaying?.value == true
+                override val queueIndex get() =
+                    musicService
+                        ?.player
+                        ?.queueState
+                        ?.value
+                        ?.currentIndex ?: -1
+                override val positionMs get() = currentPositionMs()
+                override val durationMs get() = _duration.value
+                override val isTransitionReady get() = musicService?.isMixTransitionReady == true
+
+                override fun playPair(
+                    from: SongItem,
+                    to: SongItem,
+                ) = playQueue(listOf(from, to), shuffleModeEnabled = false, mixingOrigin = playlistId)
+
+                override fun seekTo(positionMs: Long) = this@PlayerConnection.seekTo(positionMs)
+
+                override fun pause() {
+                    musicService?.player?.pause()
+                }
+
+                override fun play() {
+                    musicService?.player?.resume()
+                }
+            }
+        MixingPreview.play(scope, from, to, spec, controls)
+    }
 
     override fun togglePlayPause() = setPlayback(null)
 

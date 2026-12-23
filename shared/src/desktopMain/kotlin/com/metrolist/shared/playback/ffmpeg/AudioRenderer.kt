@@ -7,6 +7,7 @@ import com.metrolist.shared.equalizer.EqualizerProfiles
 import com.metrolist.shared.equalizer.MAX_AUDIO_BOOST_DB
 import com.metrolist.shared.equalizer.MIN_AUDIO_PREAMP_DB
 import com.metrolist.shared.equalizer.ParametricEqualizer
+import com.metrolist.shared.playback.automix.AUTOMIX_HANDOFF_TOLERANCE_MS
 import com.metrolist.shared.playback.automix.AutomixSplicer
 import com.metrolist.shared.playback.automix.AutomixTransition
 import com.metrolist.shared.playback.normalizationBoostPcm16
@@ -245,6 +246,14 @@ class AudioRenderer internal constructor(
             disarmAutomix()
             automixSplicer = AutomixSplicer(transition)
             true
+        }
+
+    /** True once a mix that ends mid-song has been written: the outgoing track ends there. */
+    fun automixHandoffReached(durationMs: Long): Boolean =
+        synchronized(safeLock) {
+            val transition = automixSplicer?.transition ?: return false
+            sourceFrame >= transition.endFrame &&
+                transition.endFrame * 1000 / transition.sampleRate < durationMs - AUTOMIX_HANDOFF_TOLERANCE_MS
         }
 
     fun disarmAutomix() {

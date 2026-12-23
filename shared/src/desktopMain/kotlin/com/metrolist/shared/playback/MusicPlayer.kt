@@ -2459,13 +2459,14 @@ class MusicPlayer(
 
     // Cut-off cached audio goes to recovery instead of handing its output to the next song.
     private fun endsCachedAudioEarly(player: AudioPlayer): Boolean =
-        currentPlaybackResource.value?.profileId == CACHED_AUDIO_PROFILE_ID &&
+        !player.endedAtAutomixHandoff && currentPlaybackResource.value?.profileId == CACHED_AUDIO_PROFILE_ID &&
             cachedAudioEndedEarly(player.getCurrentPosition(), player.getDuration(), _currentSong.value?.duration?.times(1000L))
 
     // Recovery drops the cache entry and continues from the network where the cached file ran out.
     private fun incompleteCachedAudioFailure(completedPlayer: AudioPlayer): PlaybackFailure? {
         val videoId = primaryVideoId
-        if (controllerClock != null || isCrossfading || currentPlaybackInstanceId == 0L || videoId == null ||
+        if (completedPlayer.endedAtAutomixHandoff || controllerClock != null || isCrossfading || currentPlaybackInstanceId == 0L ||
+            videoId == null ||
             _streamFailure.subscriptionCount.value == 0 || currentPlaybackResource.value?.profileId != CACHED_AUDIO_PROFILE_ID
         ) {
             return null

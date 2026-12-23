@@ -72,8 +72,8 @@ internal actual fun decodeAutomixTrack(
         val durationUs = if (format.containsKey(MediaFormat.KEY_DURATION)) format.getLong(MediaFormat.KEY_DURATION) else 0L
         check(!window.fromEnd || durationUs > 0) { "Unknown duration" }
         val windowUs = (window.seconds * 1_000_000).toLong()
-        val startUs = if (window.fromEnd) (durationUs - windowUs).coerceAtLeast(0L) else 0L
-        val endUs = if (window.fromEnd) Long.MAX_VALUE else windowUs
+        val startUs = if (window.fromEnd) (durationUs - windowUs).coerceAtLeast(0L) else (window.startSeconds * 1_000_000).toLong()
+        val endUs = if (window.fromEnd) Long.MAX_VALUE else saturatingEndUs(startUs, window.seconds)
         if (startUs > 0) extractor.seekTo(startUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
         windowStartSeconds = startUs / 1_000_000.0
         codec = MediaCodec.createDecoderByType(format.getString(MediaFormat.KEY_MIME)!!)

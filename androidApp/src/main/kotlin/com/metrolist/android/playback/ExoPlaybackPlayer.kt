@@ -37,6 +37,7 @@ import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.datasource.HttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.PlayerMessage
 import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.AudioSink.AudioTrackConfig
@@ -81,6 +82,7 @@ import com.metrolist.shared.playback.TokenlessStreamRenewal
 import com.metrolist.shared.playback.YouTubePlaybackReporter
 import com.metrolist.shared.playback.asManuallyAddedQueueItem
 import com.metrolist.shared.playback.automix.AUTOMIX_ARM_LEAD_MS
+import com.metrolist.shared.playback.automix.AUTOMIX_HANDOFF_TOLERANCE_MS
 import com.metrolist.shared.playback.automix.AutomixTransition
 import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.ffmpeg.HttpRangeInputStream
@@ -93,6 +95,7 @@ import com.metrolist.shared.playback.playbackCrossfadeProgress
 import com.metrolist.shared.playback.playbackFailureCategoryFromSabr
 import com.metrolist.shared.playback.playbackOutputGain
 import com.metrolist.shared.playback.songsShareAlbum
+import com.metrolist.shared.settings.MixedPlaylists
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
@@ -422,6 +425,10 @@ class ExoPlaybackPlayer(
 
     /** The preload that starts where an armed Automix splice hands over. */
     private var automixToken: AndroidPlaybackPlayer.PlaybackPreloadToken? = null
+
+    /** Ends the track where a mix hands over early, in the middle of the song. */
+    private var automixHandoffMessage: PlayerMessage? = null
+    private var automixHandoffMs = C.TIME_UNSET
     private val audioTrackConfigurations = WeakHashMap<ExoPlayer, AudioTrackConfig>()
     private val playerInstanceIds = WeakHashMap<Player, Long>()
     private val pendingVolumeLogs = mutableMapOf<Player, Job>()
@@ -1150,7 +1157,8 @@ class ExoPlaybackPlayer(
             snapshotFlow {
                 Triple(
                     EqualizerProfiles.configuration,
-                    Settings.shared.skipSilence to (Settings.shared.crossfadeEnabled || Settings.shared.automixEnabled),
+                    Settings.shared.skipSilence to
+                        (Settings.shared.crossfadeEnabled || Settings.shared.automixEnabled || MixedPlaylists.hasAny()),
                     Settings.shared.audioNormalization to Settings.shared.loudnessLevel,
                 )
             }.combine(AudioSpectrumMeter.hasConsumers) { _, _ -> Unit }
@@ -1377,6 +1385,11 @@ class ExoPlaybackPlayer(
         finishFadingOut()
         if (nextStarted) cancelNextInternal()
         val target = position.coerceAtLeast(0L)
+        // Past an early handoff the spliced track is silent; a seek there means the mix is over, as reaching it would.
+        if (automixHandoffMs != C.TIME_UNSET && target >= automixHandoffMs) {
+            completePlaybackAtEof()
+            return
+        }
         recordSeek(exo, target, source)
         if (queueTrackChangePending && currentResource == null) {
             request(queue.currentSong(), target, resumePlayback = exo.playWhenReady)
@@ -2347,7 +2360,8 @@ class ExoPlaybackPlayer(
                     skipSilence = Settings.shared.skipSilence,
                     speed = parameters.speed,
                     pitch = parameters.pitch,
-                    crossfade = Settings.shared.crossfadeEnabled || Settings.shared.automixEnabled,
+                    // Offload bypasses the splice; a mixed playlist needs it even with Automix off.
+                    crossfade = Settings.shared.crossfadeEnabled || Settings.shared.automixEnabled || MixedPlaylists.hasAny(),
                     meterActive = AudioSpectrumMeter.hasConsumers.value,
                     audioResourceAvailable = resource != null,
                     outputFailed = offloadFailed,
@@ -2452,11 +2466,30 @@ class ExoPlaybackPlayer(
         val videoId = currentResource?.videoId ?: return false
         if (spliceProcessors[exo]?.arm(transition, videoId) != true) return false
         automixToken = token
+        scheduleAutomixHandoff(transition.endFrame * 1000 / transition.sampleRate)
         return true
+    }
+
+    /** A Custom transition can end mid-song: the splice is silent from there, so the track has to end there too. */
+    private fun scheduleAutomixHandoff(handoffMs: Long) {
+        val durationMs = exo.duration
+        if (durationMs != C.TIME_UNSET && handoffMs >= durationMs - AUTOMIX_HANDOFF_TOLERANCE_MS) return
+        val instance = currentInstance
+        automixHandoffMs = handoffMs
+        automixHandoffMessage =
+            exo
+                .createMessage { _, _ -> if (currentInstance == instance) completePlaybackAtEof(handoffMs) }
+                .setLooper(Looper.getMainLooper())
+                .setPosition(handoffMs)
+                .setDeleteAfterDelivery(false)
+                .send()
     }
 
     private fun disarmAutomixSplice() {
         automixToken = null
+        automixHandoffMessage?.cancel()
+        automixHandoffMessage = null
+        automixHandoffMs = C.TIME_UNSET
         spliceProcessors.values.forEach(AutomixSpliceAudioProcessor::disarm)
     }
 

@@ -90,8 +90,10 @@ import com.metrolist.desktop.ui.components.LyricsDrawer
 import com.metrolist.desktop.ui.components.PersistentPlayerDrawer
 import com.metrolist.desktop.ui.components.StandardBottomPlayer
 import com.metrolist.desktop.ui.components.TopBarWithPlayer
+import com.metrolist.desktop.ui.components.TransitionEditorSideSheet
 import com.metrolist.desktop.ui.components.VideoMiniViewer
 import com.metrolist.desktop.ui.components.deviceConnectSideSheetWidth
+import com.metrolist.desktop.ui.components.transitionEditorSideSheetWidth
 import com.metrolist.desktop.window.DesktopWindowScope
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.desktop_navigation_together
@@ -489,6 +491,7 @@ private fun ColumnScope.MainLayoutContent(
         val canShowBoth = availableSupportingWidth >= (MinimumPlayerPaneWidth + ResizeHandleWidth) * 2
         val deviceConnectWidth = deviceConnectSideSheetWidth(maxWidth)
         val deviceConnectOverlaysContent = maxWidth - deviceConnectWidth < LayoutConstants.MinimumPrimaryPaneWidth
+        val transitionEditorWidth = transitionEditorSideSheetWidth(maxWidth, LayoutConstants.MinimumPrimaryPaneWidth)
 
         SideEffect {
             if (!PlayerState.isExpanded) {
@@ -612,6 +615,9 @@ private fun ColumnScope.MainLayoutContent(
                 if (!deviceConnectOverlaysContent) {
                     DeviceConnectSideSheet(panelWidth = deviceConnectWidth)
                 }
+
+                // Always docked, so a resize never recreates the editor and drops its draft.
+                TransitionEditorSideSheet(panelWidth = transitionEditorWidth)
             }
 
             if (playerDrawersOverlayContent) {
