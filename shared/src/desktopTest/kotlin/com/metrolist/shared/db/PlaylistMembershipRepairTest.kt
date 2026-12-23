@@ -293,7 +293,9 @@ class PlaylistMembershipRepairTest {
             assertEquals(listOf("playlist:PLnext"), database.dao().downloadedCollectionKeys(listOf("song")).first())
             beforeResponse = {}
             failContinuation = false
-            database.repairRemotePlaylistMembership(repository, listOf(failed, next)) { true }
+            database.syncRemotePlaylists(listOf(failed.copy(songCount = "1")))
+            database.repairRemotePlaylistMembership(repository, listOf(next), setOf(next.id)) { true }
+            database.repairRemotePlaylistMembership(repository, listOf(failed, next), setOf(failed.id, next.id)) { true }
             assertEquals(2, database.dao().localPlaylistSongCount(failed.id))
             assertEquals(listOf("VLPLfailed", "next", "VLPLnext", "next", "VLPLfailed", "next"), requests)
         }

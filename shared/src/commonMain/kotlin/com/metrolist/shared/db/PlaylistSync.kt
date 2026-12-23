@@ -227,9 +227,9 @@ internal suspend fun MusicDatabase.repairRemotePlaylistMembership(
 ) {
     val dao = dao()
     val session = repository.sessionSnapshot()
-    var complete = true
     val cached = mutableListOf<PlaylistEntity>()
     val repairedUrgent = mutableSetOf<String>()
+    val failedUrgent = mutableSetOf<String>()
 
     suspend fun refreshMembership(entity: PlaylistEntity): MembershipRepairResult {
         val browseId = entity.browseId ?: return MembershipRepairResult.SKIPPED
@@ -280,7 +280,7 @@ internal suspend fun MusicDatabase.repairRemotePlaylistMembership(
             continue
         }
         when (refreshMembership(entity)) {
-            MembershipRepairResult.FAILED -> complete = false
+            MembershipRepairResult.FAILED -> failedUrgent += entity.id
             MembershipRepairResult.REPAIRED -> repairedUrgent += entity.id
             MembershipRepairResult.SKIPPED -> Unit
         }
@@ -294,6 +294,7 @@ internal suspend fun MusicDatabase.repairRemotePlaylistMembership(
         var attemptedCount = 0
         val ordered = attempts.ordered(session, cached)
         repairedUrgent.forEach { attempts.forget(it) }
+        failedUrgent.forEach { attempts.record(it, MembershipRepairResult.FAILED) }
         for (id in attempts.unresolvedIds()) {
             val entity = dao.findPlaylistEntity(id)
             val remoteId = entity?.browseId?.removePrefix("VL")
@@ -320,7 +321,7 @@ internal suspend fun MusicDatabase.repairRemotePlaylistMembership(
             attempts.record(entity.id, result)
         }
         if (isCurrent()) {
-            if (complete && !attempts.hasUnresolvedFailures) {
+            if (failedUrgent.isEmpty() && !attempts.hasUnresolvedFailures) {
                 YouTubeSyncState.succeeded("playlist-membership")
             } else {
                 YouTubeSyncState.failed("playlist-membership", replaceExisting = true) {
