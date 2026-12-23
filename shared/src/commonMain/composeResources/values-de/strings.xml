@@ -564,26 +564,26 @@
     <string name="player_settings_title">Player und Audio</string>
     <!-- Lyrics Settings -->
     <string name="lyrics_settings_title">Lyrics</string>
-    <string name="open_lyrics_settings">Einstellungen für Liedtexte</string>
+    <string name="open_lyrics_settings">Lyrics-Einstellungen</string>
     <string name="sources">Quellen</string>
     <string name="lyrics_provider_better_lyrics_description">Wortsynchronisiertes TTML mit Sänger-Rollen, Backing Vocals und Transliterationen, sofern verfügbar</string>
-    <string name="lyrics_provider_limusic_description">Von der Community bereitgestellte Liedtexte, die genau auf das YouTube-Video abgestimmt sind</string>
+    <string name="lyrics_provider_limusic_description">Community-Lyrics, die in Synchronisation mit dem Youtube-Video sind</string>
     <string name="lyrics_provider_unison_description">Community-Quelle mit Abgleich über YouTube-ID oder Metadaten. Kann wortsynchrone, zeilensynchrone oder einfache Lyrics liefern.</string>
     <string name="lyrics_provider_lrclib_description">Community-Datenbank mit zeilensynchronen oder einfachen Lyrics</string>
     <string name="lyrics_provider_lrcred_description">Datenbank von zeilen- und wortsynchronen Lyrics, mit Zeitstempeln oder automatischer Synchronisation</string>
     <string name="lyrics_provider_kugou_description">Zeilensynchrones LRC mit Dauerabgleich, besonders nützlich für chinesische und andere asiatische Musik</string>
     <string name="lyrics_provider_paxsenix_description">Paxsenix durchsucht Apple Music und bezieht wortsynchrone Lyrics, Backing Vocals und Transliterationen</string>
     <string name="lyrics_provider_lyrics_plus_description">Multi-Backend-Quelle für wort- oder zeilensynchrone Lyrics, Sängerrollen, Hintergrundgesang und Transliterationen</string>
-    <string name="lyrics_provider_youtube_captions_description">Untertitel des jeweiligen YouTube-Videos, gegebenenfalls mit Zeitangaben für die einzelnen Wörter</string>
-    <string name="lyrics_provider_youtube_music_description">Zeilen-synchronisierte oder einfache Songtexte von YouTube Music</string>
-    <string name="lyrics_provider_simpmusic_description">Von der Community bereitgestellte Songtexte, die anhand der YouTube-ID zugeordnet wurden. Die automatische Suche nutzt diese Quelle ausschließlich für Musikvideos.</string>
+    <string name="lyrics_provider_youtube_captions_description">Untertitel des jeweiligen YouTube-Videos, falls verfügbar mit Zeitangaben für die einzelnen Wörter</string>
+    <string name="lyrics_provider_youtube_music_description">Zeilen-synchronisierte oder einfache Lyrics von YouTube Music</string>
+    <string name="lyrics_provider_simpmusic_description">Community-Lyrics, die anhand der YouTube-ID zugeordnet wurden. Die automatische Suche nutzt diese Quelle ausschließlich für Musikvideos.</string>
     <string name="lyrics_provider_unknown_description">Zusätzliche Lyrics-Quelle</string>
     <string name="lyrics_text_position_left">Links</string>
     <string name="lyrics_text_position_center">Mitte</string>
     <string name="lyrics_text_position_right">Rechts</string>
     <string name="lyrics_respect_agent_positioning">Lyrics nach dem Sänger ausrichten</string>
     <string name="lyrics_respect_agent_positioning_desc">Lyrics basierend auf der Gesangsrolle ausrichten, z.B. Hintergrundgesang</string>
-    <string name="active_lyrics_alignment">Aktive Ausrichtung der Liedtextzeilen</string>
+    <string name="active_lyrics_alignment">Aktive Ausrichtung der Lyricszeilen</string>
     <string name="lyrics_alignment">Lyrics-Ausrichtung</string>
     <string name="lyrics_behavior">Lyrics-Verhalten</string>
     <string name="lyrics_source_preference">Manuelle Lyrics-Quellen</string>
@@ -595,7 +595,7 @@
     <string name="lyrics_auto_scroll_desc">Synchronisierte Lyrics automatisch mit der Wiedergabe scrollen</string>
     <string name="lyrics_show_on_player">Aktive Lyrics-Zeile</string>
     <string name="lyrics_show_on_player_desc">Die derzeitige Lyrics-Zeile im Player anzeigen</string>
-    <string name="lyrics_active_line_above_artwork">Songtext über dem Bild</string>
+    <string name="lyrics_active_line_above_artwork">Lyrics über dem Bild</string>
     <string name="lyrics_active_line_above_artwork_desc">Die aktuelle Textzeile über dem Albumcover anzeigen, statt darunter</string>
     <string name="lyrics_display">Anzeige</string>
     <string name="lyrics_accessibility">Eingabehilfe</string>
@@ -833,10 +833,10 @@
     <string name="listen_together_guest_queue">Zur Raum-Warteschlange hinzufügen</string>
     <string name="listen_together_guest_solo">Verlassen und alleine hören</string>
     <string name="listen_together_waiting_for_approval">Warten auf Bestätigung deiner Anfrage durch den Host…</string>
-    <string name="listen_together_host">Moderator</string>
+    <string name="listen_together_host">Host</string>
     <!-- Verb for the tab that starts a room. listen_together_host names the host role. -->
-    <string name="listen_together_host_action">Moderator</string>
-    <string name="listen_together_transfer_host">Moderation übertragen</string>
+    <string name="listen_together_host_action">Host</string>
+    <string name="listen_together_transfer_host">Hosting übertragen</string>
     <!-- Settings: Player Style -->
     <string name="player_type">Player-Typ</string>
     <string name="player_type_modern">Modern</string>
@@ -1154,7 +1154,7 @@
     <string name="listen_together_share_logs">Gemeinsam Hören-Protokolle teilen</string>
     <string name="listen_together_users">Benutzer</string>
     <string name="listen_together_android_user">Android-Benutzer</string>
-    <string name="listen_together_blocked_by_host">Durch Host blockiert</string>
+    <string name="listen_together_blocked_by_host">Vom Host blockiert</string>
     <string name="listen_together_log_host_changed">Host gewechselt</string>
     <string name="listen_together_log_join_rejected">Beitritt abgelehnt</string>
     <string name="listen_together_log_joined_room">Raum beigetreten</string>
@@ -1540,6 +1540,7 @@
     <string name="lyrics_translation_ai_shown">Übersetzt von einer KI</string>
     <string name="lyrics_translation_ai_available">Aktivieren, um mit KI zu übersetzen</string>
     <string name="lyrics_translation_ai_set_up">Richte die KI so ein, dass sie Liedtexte in deiner Sprache vorliest</string>
+    <string name="lyrics_translation_source_shown">Mit den Lyrics bereitgestellt</string>
     <string name="lyrics_translation_hidden">Übersetzung fertig. Aktivieren Sie die Anzeige, um sie anzuzeigen.</string>
     <string name="lyrics_translation_none">Dieser Song bedarf keiner Übersetzung</string>
     <string name="lyrics_translation_again">Erneut übersetzen</string>
@@ -1999,6 +2000,7 @@
     <string name="switch_to_audio">Zu Audio wechseln</string>
     <string name="switch_to_video">Zum Video wechseln</string>
     <string name="prefer_word_synced_lyrics">Liedtexte mit Wort-zu-Wort-Synchronisation bevorzugen</string>
+    <string name="prefer_word_synced_lyrics_description">Durchsuche aktivierte Quellen nach wortsynchronisierten Lyrics, bevor zeilensynchronisierte oder einfache Lyrics verwendet werden</string>
     <string name="thumbnail">Miniaturansicht</string>
     <string name="miniplayer">Miniplayer</string>
     <string name="pin_miniplayer_on_hyprland">Miniplayer in allen Arbeitsbereichen sichtbar lassen</string>
@@ -2912,7 +2914,16 @@
     <string name="ai_setup_summary">Lies Lyrics in deiner Sprache. Kostenlos, kein Konto erforderlich.</string>
     <string name="ai_setup_intro">Metrolist kann eine Übersetzung unter jeder Zeile eines Songs anzeigen. KI schreibt sie während du hörst.</string>
     <string name="ai_setup_language">Übersetzen in </string>
+    <string name="ai_setup_free_facts">Es ist kostenlos und du benötigst kein Konto. Metrolist sendet die Wörter eines Songs an %1$s, ein online KI-Dienst, der sie möglicherweise behält.</string>
     <string name="ai_setup_turn_on">Übersetzung einschalten</string>
+    <string name="ai_setup_checking">Überprüft, ob es funktioniert…</string>
+    <string name="ai_setup_use_openrouter">Nutze stattdessen ein OpenRouter-Konto</string>
+    <string name="ai_setup_finished_headline">Übersetzung ist an</string>
+    <string name="ai_setup_finished_description">Öffne die Lyrics eines Songs in einer anderen Sprache, um die Übersetzung zu sehen. Um sie auszublenden, öffne das Lyrics-Menü und schalte „%1$s“ aus.</string>
+    <string name="ai_setup_title">KI-Lyrics-Übersetzung einrichten</string>
+    <string name="lyrics_share_square_image">Quadratbild</string>
+    <string name="lyrics_share_story_image">Story-Bild (9:16)</string>
+    <string name="discord_time_left">%1$s</string>
     <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
     <string name="wrapped">Metrolist Wrapped</string>
     <string name="wrapped_short">Wrapped</string>
@@ -2961,9 +2972,28 @@
     <string name="car_lights_status_connected">Mit %1$s verbunden</string>
     <string name="car_lights_device_section">Beleuchtung</string>
     <string name="car_lights_device_details">%1$s, %2$d dBm</string>
+    <string name="car_lights_forget_description">Autom.-verbinden zu %1$s stoppen</string>
     <!-- Support diagnostics stay in English so reports are readable across locales. -->
     <!-- Remote API (HTTP endpoints for scripts, with an optional MCP adapter for AI assistants) -->
+    <string name="remote_api_title">Remote-API</string>
+    <string name="settings_remote_api_overview">Lass Skripte und KI-Assistenten Playlists und Wiedergabe verwalten</string>
+    <string name="remote_api_enable">Remote-API aktivieren</string>
+    <string name="remote_api_summary">Lässt Skripte und KI-Assistenten Songs suchen, Playlists erstellen und bearbeiten und Wiedergabe über HTTP kontrollieren. Jeder Client benötigt seinen eigenen Zugriffstoken.</string>
+    <string name="remote_api_footer">Die API läuft während Metrolist offen ist. Standardmäßig können nur Apps auf diesem Gerät eine Verbindung herstellen.</string>
+    <string name="remote_api_failed">Die Remote-API konnte nicht starten</string>
+    <string name="remote_api_mcp">MCP-Adapter</string>
+    <string name="remote_api_mcp_summary">Stellt zudem das Model Context Protocol für KI-Assistenten bereit. Es nutzt den gleichen Client und Berechtigungen wie die API.</string>
+    <string name="remote_api_allow_network">Andere Geräte erlauben</string>
+    <string name="remote_api_allow_network_summary">Clients senden Zugriffstoken im Klartext über HTTP. Jeder der den Verkehr lesen kann, kann den Token nutzen. Schalte dies nur in einem vertrauenswürdigem Netzwerk an oder mit einem VPN.</string>
+    <string name="remote_api_port">Port</string>
+    <string name="remote_api_port_hint">%1$d zu %2$d</string>
+    <string name="remote_api_address">API-Adresse</string>
+    <string name="remote_api_mcp_address">MCP-Adresse</string>
+    <string name="remote_api_token">Zugriffstoken</string>
+    <string name="remote_api_clients">Clients</string>
+    <string name="remote_api_add_client">Client hinzufügen</string>
     <string name="remote_api_add_client_summary">Erstellen Sie ein Zugriffstoken für ein Skript oder einen Assistenten</string>
+    <string name="remote_api_client_name_hint">Client-Name</string>
     <string name="remote_api_new_token">Token für %1$s</string>
     <string name="remote_api_new_token_summary">%1$s\nJetzt kopieren. Es wird nicht erneut angezeigt.</string>
     <string name="remote_api_new_token_done">Fertig</string>
