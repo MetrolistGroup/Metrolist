@@ -173,7 +173,7 @@ internal fun loginNavigationAction(
     val uri = runCatching { Url(url) }.getOrNull() ?: return LoginNavigationAction.BLOCK
     if (uri.protocol.name != "https" ||
         uri.host.isEmpty() ||
-        uri.host.equals("play.google.com", ignoreCase = true) ||
+        uri.host.trimEnd('.').equals("play.google.com", ignoreCase = true) ||
         uri.port != 443 ||
         uri.user != null ||
         uri.password != null
