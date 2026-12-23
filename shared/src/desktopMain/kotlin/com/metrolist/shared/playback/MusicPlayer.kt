@@ -41,6 +41,7 @@ import com.metrolist.shared.youtube.playback.withClientPlaybackNonce
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -1129,12 +1130,12 @@ class MusicPlayer(
                         val prepareJob =
                             async(Dispatchers.IO) {
                                 val ok =
-                                    (targetPositionMs <= 0L || candidate.seekToAwait(targetPositionMs, PAUSED_HANDOFF_TIMEOUT_MS)) &&
+                                    candidate.seekToAwait(targetPositionMs, PAUSED_HANDOFF_TIMEOUT_MS) &&
                                         candidate.prebuffer()
-                                ok && finished.compareAndSet(false, true)
+                                finished.compareAndSet(false, true) && ok
                             }
                         val timeoutWatcher =
-                            launch {
+                            launch(start = CoroutineStart.UNDISPATCHED) {
                                 try {
                                     delay(PAUSED_HANDOFF_TIMEOUT_MS)
                                     if (finished.compareAndSet(false, true)) candidate.close()
@@ -1146,6 +1147,7 @@ class MusicPlayer(
                         try {
                             prepareJob.await()
                         } finally {
+                            if (finished.compareAndSet(false, true)) candidate.close()
                             timeoutWatcher.cancel()
                         }
                     }
@@ -1268,7 +1270,21 @@ class MusicPlayer(
                         ) {
                             return@synchronized null
                         }
-                        if (alignedSeekGeneration != null && seekGeneration != alignedSeekGeneration) {
+                        if (
+                            alignedSeekGeneration != null &&
+                            (
+                                seekGeneration != alignedSeekGeneration ||
+                                    (
+                                        interruptedSource === audioPlayer &&
+                                            abs(
+                                                (
+                                                    handoffPosition?.invoke(audioPlayer.getCurrentPosition())
+                                                        ?: audioPlayer.getCurrentPosition()
+                                                ).coerceAtLeast(0L) - targetPositionMs,
+                                            ) > 100L
+                                    )
+                            )
+                        ) {
                             seekRaced = true
                             return@synchronized null
                         }
