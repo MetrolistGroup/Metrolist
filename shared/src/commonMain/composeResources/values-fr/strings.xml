@@ -1352,7 +1352,7 @@
     <!-- Shared Compose UI -->
     <string name="library_sort_updated">Modifié récemment</string>
     <string name="library_empty">Votre bibliothèque est vide</string>
-    <string name="library_albums_liked_empty">Aucun album n'a été ajouté à vos favoris. Sélectionnez « Bibliothèque » pour afficher les albums contenant les morceaux de votre bibliothèque.</string>
+    <string name="library_albums_liked_empty">Aucun album n'a été ajouté à vos favoris. Sélectionnez « Bibliothèque » pour afficher les albums contenant les titres de votre bibliothèque.</string>
     <string name="new_playlist">Nouvelle playlist</string>
     <string name="new_label">Nouveau</string>
     <string name="sort_options">Options de tri</string>
@@ -1490,11 +1490,11 @@
     <string name="seek_duration_description">Durée à sauter en utilisant les flèches du clavier</string>
     <string name="seek_duration_description_android">Durée à sauter en appuyant deux fois sur la pochette du lecteur ou en utilisant les commandes de saut</string>
     <string name="seek_duration_description_skip_controls">Durée à sauter en utilisant les commandes de saut</string>
-    <string name="seek_feedback_seconds">%1$d s</string>
+    <string name="seek_feedback_seconds">%1$d s</string>
     <string name="seek_seconds_addup">Avance rapide progressive</string>
-    <string name="seek_seconds_addup_desc">Augmente la valeur du saut de l'avance rapide à chaque double appui</string>
+    <string name="seek_seconds_addup_desc">Augmentez la valeur du saut à chaque recherche rapide</string>
     <string name="podcast_seek_on_skip">Avancer et reculer dans les podcasts</string>
-    <string name="podcast_seek_on_skip_desc">Avance et retour rapides en fonction de la durée de recherche dans les épisodes de podcast, au lieu de changer de titre. Appuyez longuement sur les boutons « Suivant » ou « Précédent » à l'écran, ou appuyez trois fois rapidement sur les commandes de la voiture pour changer d'épisode</string>
+    <string name="podcast_seek_on_skip_desc">Avance et retour rapides en fonction de la durée de recherche dans les épisodes de podcast, au lieu de changer de titre. Appuyez longuement sur les boutons « Suivant » ou « Précédent » à l'écran, ou appuyez trois fois rapidement sur les commandes de la voiture pour changer d'épisode.</string>
     <string name="podcast_skip_next_episode">Passer à l'épisode suivant</string>
     <string name="podcast_skip_previous_episode">Passer à l'épisode précédent</string>
     <string name="seek_feedback_description">%1$s, %2$s</string>
