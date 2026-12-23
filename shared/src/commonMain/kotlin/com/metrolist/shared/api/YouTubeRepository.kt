@@ -2397,8 +2397,11 @@ class YouTubeRepository(
                                 cached ?: try {
                                     requireCurrentSession(requestSession)
                                     val detail =
-                                        getPlaylistPageData(item.id, applyContentFilters = false)
-                                            .sections["header"]
+                                        getPlaylistPageData(
+                                            item.id,
+                                            applyContentFilters = false,
+                                            removeUnavailablePlaylistOnNotFound = false,
+                                        ).sections["header"]
                                             ?.firstOrNull() as? PlaylistItem
                                     requireCurrentSession(requestSession)
                                     CachedPlaylistCount(
@@ -2594,16 +2597,13 @@ class YouTubeRepository(
                     throw YouTubeSessionExpiredException()
                 }
                 requireCurrentSession(requestSession)
-                if (e.status.value == 404) {
-                    onPlaylistNotFound(playlistId)
-                    throw PlaylistNotFoundException(playlistId)
-                }
+                if (e.status.value == 404) playlistMembership.invalidate(requestSession, playlistId)
                 return null
             }
         requireCurrentSession(requestSession)
         if (response.status.value == 404) {
-            onPlaylistNotFound(playlistId)
-            throw PlaylistNotFoundException(playlistId)
+            playlistMembership.invalidate(requestSession, playlistId)
+            return null
         }
         if (
             isExpiredYouTubeSessionResponse(

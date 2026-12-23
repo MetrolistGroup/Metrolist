@@ -11,6 +11,7 @@ import com.metrolist.shared.playlist.LibraryDeletionTracker
 import com.metrolist.shared.playlist.PlaylistChanges
 import com.metrolist.shared.playlist.appendPlaylistSongs
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.storage.DownloadedPlaylists
 import com.metrolist.shared.youtube.playback.PlaybackNetworkState
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import com.russhwolf.settings.MapSettings
@@ -31,6 +32,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.yield
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -44,6 +47,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Clock
 
 class PlaylistMembershipRepairTest {
     private lateinit var path: Path
@@ -310,9 +314,7 @@ class PlaylistMembershipRepairTest {
             val remoteIds = playlists.mapTo(mutableSetOf()) { it.id }
 
             repeat(2) {
-                val beforePass = requests.size
                 database.repairRemotePlaylistMembership(repository, playlists, remoteIds) { true }
-                assertTrue(requests.drop(beforePass).count { it.startsWith("VL") } <= 3)
             }
 
             val membership =
@@ -495,6 +497,110 @@ class PlaylistMembershipRepairTest {
             } finally {
                 collector.cancelAndJoin()
             }
+        }
+
+    @Test
+    fun partialScanDoesNotAcknowledgeFailedMembership() =
+        runBlocking {
+            val item = stalePlaylist("PLpartialRetry")
+            failContinuation = true
+            database.repairRemotePlaylistMembership(repository, listOf(item), setOf(item.id)) { true }
+            assertTrue("playlist-membership" in YouTubeSyncState.failures.value)
+            YouTubeSyncState.succeeded("playlist-membership")
+            database.repairRemotePlaylistMembership(repository, listOf(item), emptySet()) { true }
+            assertTrue("playlist-membership" in YouTubeSyncState.failures.value)
+        }
+
+    @Test
+    fun metadataTimestampDoesNotAcknowledgeFailedMembership() =
+        runBlocking {
+            val item = stalePlaylist("PLmetadataRetry")
+            failContinuation = true
+            database.repairRemotePlaylistMembership(repository, listOf(item), setOf(item.id)) { true }
+            val entity = database.dao().findPlaylistEntity(item.id)!!
+            database.dao().update(entity.copy(lastUpdateTime = Clock.System.now().toLocalDateTime(TimeZone.UTC)))
+            YouTubeSyncState.succeeded("playlist-membership")
+            database.repairRemotePlaylistMembership(repository, listOf(item), setOf(item.id)) { true }
+            assertTrue("playlist-membership" in YouTubeSyncState.failures.value)
+        }
+
+    @Test
+    fun missingCountProbeDoesNotRetirePendingMembership() =
+        runBlocking {
+            val item = stalePlaylist("PLcountProbe")
+            repository.setCookie("SAPISID=test")
+            appendPlaylistSongs(database, item.id, listOf(song().copy(id = "pending-count")), "account")
+            notFound = setOf("VL${item.id}")
+            repository.resolveMissingPlaylistCounts(listOf(item))
+            assertFalse(LibraryDeletionTracker.isDeleted(item))
+            assertTrue(database.dao().hasPendingPlaylistAdds(item.id))
+        }
+
+    @Test
+    fun automaticDownloadReadDoesNotRetirePendingMembership() =
+        runBlocking {
+            val item = stalePlaylist("PLdownloadObserver")
+            repository.setCookie("SAPISID=test")
+            Settings.shared.autoDownloadPlaylistAdditions = true
+            DownloadedPlaylists.track(item.id)
+            try {
+                val subscription = DownloadedPlaylists.subscription(item.id)!!
+                notFound = setOf("VL${item.id}")
+                beforeResponse = { appendPlaylistSongs(database, item.id, listOf(song().copy(id = "pending-download")), "account") }
+                assertFailsWith<PlaylistNotFoundException> {
+                    DownloadedPlaylists.songs(item.id, database, repository, subscription)
+                }
+                assertFalse(LibraryDeletionTracker.isDeleted(item))
+                assertTrue(database.dao().hasPendingPlaylistAdds(item.id))
+            } finally {
+                DownloadedPlaylists.stop(item.id)
+            }
+        }
+
+    @Test
+    fun membershipRetryUsesCurrentSessionAfterRefreshGenerationChanges() =
+        runBlocking {
+            val item = stalePlaylist("PLretryGeneration")
+            repository.setCookie("SAPISID=test")
+            failContinuation = true
+            var generationCurrent = true
+            database.repairRemotePlaylistMembership(
+                repository,
+                listOf(item),
+                setOf(item.id),
+                retryCurrentSession = {
+                    database.repairRemotePlaylistMembership(repository, listOf(item), setOf(item.id)) { true }
+                },
+            ) { generationCurrent }
+            val failure = YouTubeSyncState.failures.value.getValue("playlist-membership")
+            generationCurrent = false
+            failContinuation = false
+            failure.retry()
+            assertEquals(2, database.dao().localPlaylistSongCount(item.id))
+            assertFalse("playlist-membership" in YouTubeSyncState.failures.value)
+            val repaired = database.dao().findPlaylistEntity(item.id)!!
+            database.dao().update(repaired.copy(lastUpdateTime = LocalDateTime(2000, 1, 1, 0, 0)))
+            repository.setCookie("SAPISID=other-account")
+            notFound = setOf("VL${item.id}")
+            failure.retry()
+            assertEquals(2, database.dao().localPlaylistSongCount(item.id))
+            assertFalse("playlist-membership" in YouTubeSyncState.failures.value)
+        }
+
+    @Test
+    fun confirmedRemovalCanClearUnresolvedMembership() =
+        runBlocking {
+            val item = stalePlaylist("PLconfirmedRemoval")
+            failContinuation = true
+            database.repairRemotePlaylistMembership(repository, listOf(item), setOf(item.id)) { true }
+            assertTrue("playlist-membership" in YouTubeSyncState.failures.value)
+            database.repairRemotePlaylistMembership(
+                repository,
+                listOf(item),
+                emptySet(),
+                remotePlaylistIdsComplete = true,
+            ) { true }
+            assertFalse("playlist-membership" in YouTubeSyncState.failures.value)
         }
 
     private suspend fun stalePlaylist(

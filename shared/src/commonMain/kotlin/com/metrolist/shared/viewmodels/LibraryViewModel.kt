@@ -719,9 +719,17 @@ class LibraryViewModel(
                                 } else {
                                     emptySet()
                                 }
-                            db.repairRemotePlaylistMembership(repository, savedPlaylists, currentRemotePlaylistIds) {
-                                isCurrentRefresh()
-                            }
+                            db.repairRemotePlaylistMembership(
+                                repository,
+                                savedPlaylists,
+                                currentRemotePlaylistIds,
+                                remotePlaylistIdsComplete = canReconcile && musicResult.complete,
+                                retryCurrentSession = {
+                                    if (currentLibraryAccountKey() == accountKey && currentLibraryPageId() == pageId) {
+                                        refresh(force = true)
+                                    }
+                                },
+                            ) { isCurrentRefresh() }
                         }
                     }
             } catch (e: CancellationException) {
