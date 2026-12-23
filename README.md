@@ -24,19 +24,6 @@ Metrofork is an Android-focused fork of [Metrolist](https://github.com/Metrolist
 > YouTube Music is region-restricted. If the service is unavailable in your region, you need a [VPN or proxy in a supported region](https://one.one.one.one/) to use the app. [Changing your DNS](https://developers.cloudflare.com/1.1.1.1/setup/) can bypass some blocks.
 
 <div align="center">
-
-<h1><a id="screenshots"></a>Android screenshots</h1>
-
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/android-1.png" alt="Android - Home screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/android-2.png" alt="Android - Library screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/android-3.png" alt="Android - Recognize music screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/android-4.png" alt="Android - Listen together screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/android-5.png" alt="Android - Player screen" width="30%" />
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/android-6.png" alt="Android - Lyrics screen" width="30%" />
-
-</div>
-
-<div align="center">
 <h1>Features</h1>
 </div>
 
@@ -56,25 +43,6 @@ Metrofork is an Android-focused fork of [Metrolist](https://github.com/Metrolist
 - Canvas from Apple Music, Spotify and YouTube Music
 - Player, thumbnail, miniplayer and background styles
 - Custom fonts and app icons
-
-<div align="center">
-
-<h1><a id="download-now"></a>Download now</h1>
-
-<h3>Android</h3>
-<p><sub>Android 7+ · standard builds update in the app · <a href="docs/install/android.md#update-and-uninstall">FOSS updates</a></sub></p>
-<p>
-  <a href="https://github.com/a-chhiong/Metrofork/releases/latest/download/Metrofork.apk"><img alt="Download the Metrofork Android APK" src="assets/badges/platform/android-stable.svg"></a>
-</p>
-<p>
-  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/a-chhiong/Metrofork/"><img alt="Add Metrofork to Obtainium" src="assets/badges/platform/store-obtainium.svg"></a>
-</p>
-
-<p>Desktop and iOS builds are available from <a href="https://github.com/MetrolistGroup/Metrolist">upstream Metrolist</a>.</p>
-
-</div>
-
-<br>
 
 <div align="center">
 
