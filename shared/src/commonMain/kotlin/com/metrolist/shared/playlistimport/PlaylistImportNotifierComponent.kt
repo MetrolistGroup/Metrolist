@@ -139,7 +139,12 @@ fun PlaylistImportProgressCard(
             text = importInfo.state.statusText(),
             style = MaterialTheme.typography.labelSmall,
             color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = if (importInfo.state is ImportProgressState.Cancelled) Int.MAX_VALUE else 2,
+            maxLines =
+                when (val state = importInfo.state) {
+                    is ImportProgressState.Cancelled -> Int.MAX_VALUE
+                    is ImportProgressState.Completed -> if (state.reviewSummary != null) Int.MAX_VALUE else 2
+                    else -> 2
+                },
             overflow = TextOverflow.Ellipsis,
         )
     }

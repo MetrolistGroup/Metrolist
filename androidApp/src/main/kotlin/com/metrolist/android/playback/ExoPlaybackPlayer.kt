@@ -440,7 +440,7 @@ class ExoPlaybackPlayer(
     // Cars only route media audio from the app holding focus, so a car overrides mixing.
     private fun wantsAudioFocus() = !Settings.shared.playAlongsideOtherApps || isAutomotive || carConnected.value
 
-    private fun shouldHandleAudioFocus() = wantsAudioFocus() && appMayTakeAudioFocus(context)
+    internal fun shouldHandleAudioFocus() = wantsAudioFocus() && appMayTakeAudioFocus(context)
 
     private fun createPlayer(
         bufferForPlaybackMs: Int = 750,

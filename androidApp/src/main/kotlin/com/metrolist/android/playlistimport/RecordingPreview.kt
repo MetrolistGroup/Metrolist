@@ -130,7 +130,7 @@ internal class RecordingPreview(
                                     .setUsage(C.USAGE_MEDIA)
                                     .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
                                     .build(),
-                                true,
+                                connection.shouldTakePreviewAudioFocus(),
                             ).build()
                     preview = player
                     player.setHandleAudioBecomingNoisy(true)
