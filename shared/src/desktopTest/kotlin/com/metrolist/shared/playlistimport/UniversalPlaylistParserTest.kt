@@ -168,6 +168,7 @@ class UniversalPlaylistParserTest {
             val withGuest = inputs.first().copy(title = "Signal (feat. Rio)")
             assertEquals(duet, match(withGuest, listOf(exact, duet)))
             assertNull(match(withGuest, listOf(exact)))
+            assertNull(match(withGuest.copy(title = "Signal (feat. Tom)"), listOf(duet)))
             val withAlbum = inputs.first().copy(album = "Collection")
             val ambiguous =
                 matchPlaylistTrack(withAlbum, null, { null }) { query ->
