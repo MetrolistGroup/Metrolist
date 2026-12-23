@@ -12,6 +12,9 @@ import kotlin.math.abs
 private const val DURATION_TOLERANCE_SECONDS = 5
 private const val DUPLICATE_DURATION_SPREAD_SECONDS = 2L
 private val punctuation = Regex("""[^\p{L}\p{M}\p{N}]+""")
+private val apostrophe = Regex("""([\p{L}\p{M}\p{N}])['’‘ʼ](?=[\p{L}\p{N}])""")
+private val featuredRole = Regex("""(?i)\s+(?:feat\.?|ft\.?|featuring|with)\s+""")
+private val remasterYear = Regex("""\bin (\d{4})\b""")
 private val spaces = Regex("""\s+""")
 private val decoration = Regex("""(?i)[(\[]\s*official\s+(?:audio|lyric video|music video|video)\s*[)\]]""")
 private val credit =
@@ -37,7 +40,7 @@ private val versionSuffix =
     )
 
 // Keep diacritics and combining marks, including vowels.
-private fun key(text: String): String = composeCanonical(text.lowercase()).replace(punctuation, " ").trim()
+private fun key(text: String): String = composeCanonical(text.lowercase()).replace(apostrophe, "$1").replace(punctuation, " ").trim()
 
 private data class Version(
     val kind: String,
@@ -52,7 +55,8 @@ private fun version(label: String): Version? {
             "remixes" -> "remix"
             else -> marker.value
         }
-    return Version(kind, label.removeRange(marker.range).trim().replace(spaces, " "))
+    val detail = label.removeRange(marker.range).trim().replace(spaces, " ")
+    return Version(kind, if (kind == "remaster") detail.replace(remasterYear, "$1") else detail)
 }
 
 private fun annotationVersions(text: String): List<Version> {
@@ -78,7 +82,7 @@ private class RecordingName(
         // Identify annotations before normalizing punctuation. "Long Live" and "Acoustic Soul"
         // are ordinary names, while "(Live!)" and a standalone "Live!" album are labels.
         val base =
-            text.replace(annotation) { match ->
+            text.replace(spaces, " ").replace(annotation) { match ->
                 val labels = annotationVersions(match.value)
                 if (labels.isEmpty()) return@replace match.value
                 versions.addAll(labels)
@@ -111,7 +115,7 @@ private class Recording(
 ) {
     private val featured = mutableSetOf<String>()
     private val uncredited =
-        title.replace(decoration, " ").replace(credit) { match ->
+        title.replace(spaces, " ").replace(decoration, " ").replace(credit) { match ->
             val bracketed = match.groupValues[1].isNotEmpty()
             val names = match.groupValues[1].ifEmpty { match.groupValues[2] }
             // A guest list can precede another label inside the same annotation.
@@ -132,11 +136,20 @@ private class Recording(
     val cleanTitle = uncredited.replace(punctuation, " ").trim()
     val titleName = RecordingName(uncredited)
     val name = titleName.name
-    private val credits = artists.flatMap { it.split(separator) }.filter(String::isNotBlank)
+    private val credits = artists.flatMap { it.replace(spaces, " ").split(separator) }.filter(String::isNotBlank)
     val primary = credits.firstOrNull().orEmpty()
     val artist = key(primary)
     private val splitNames = credits.map(::key).toSet()
-    val guests = (splitNames + featured) - artist
+    private val performers = splitNames + featured
+    val guests = performers - artist
+    private val rolesKnown = featured.isNotEmpty() || artists.any(featuredRole::containsMatchIn)
+
+    fun matchesPerformers(other: Recording): Boolean {
+        // An artist list without explicit guest roles need not be ordered the same on both services.
+        if (artist.isEmpty() && guests.isEmpty()) return true
+        if (performers != other.performers) return false
+        return !rolesKnown || artist == other.artist
+    }
 
     // Preserve whole structured names for ties, even when the input also permits "Mira&Rio" as a duet.
     val creditedNames = artists.map(::key).toSet() + (featured - splitNames)
@@ -192,10 +205,8 @@ private fun Recording.candidate(song: SongItem): Candidate? {
         // Only an album-only edit can still be relevant as a competing recording.
         if (name != other.name || versions.isNotEmpty() || other.titleName.versions.isNotEmpty() || other.live) return null
     }
-    if (artist.isNotEmpty() && artist != other.artist) return null
-    // A missing artist column tells us nothing about other performers on the recording.
-    if ((artist.isNotEmpty() || guests.isNotEmpty()) && guests != other.guests) return null
-    if (liveVideo && (!live || !other.live)) return null
+    if (!matchesPerformers(other)) return null
+    if (liveVideo && (!live || matched?.any { it.kind == "live" } != true)) return null
     val gap =
         if (duration != null && duration > 0 && other.duration != null && other.duration > 0) {
             abs(duration - other.duration)

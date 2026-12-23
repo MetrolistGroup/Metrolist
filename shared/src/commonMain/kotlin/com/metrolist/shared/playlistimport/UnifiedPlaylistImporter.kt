@@ -3,6 +3,7 @@ package com.metrolist.shared.playlistimport
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.import_default_imported_playlist_title
+import com.metrolist.shared.generated.resources.import_destination_favorites
 import com.metrolist.shared.generated.resources.import_source_text_file
 import kotlinx.coroutines.CancellationException
 import org.jetbrains.compose.resources.getString
@@ -305,7 +306,7 @@ object UnifiedPlaylistImporter {
                     is PlaylistImportManager.Destination.EXISTING -> destination.playlist.name
                     PlaylistImportManager.Destination.NewLocal -> title
                     PlaylistImportManager.Destination.NewSynced -> title
-                    PlaylistImportManager.Destination.Favorites -> title
+                    PlaylistImportManager.Destination.Favorites -> getString(Res.string.import_destination_favorites)
                 }
 
             val completed =

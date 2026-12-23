@@ -83,92 +83,107 @@ class RemoteApiServerTest {
         }
 
     @Test
-    fun unmatchedTracksKeepRecordingConstraintsAcrossPlaylistRetries() {
-        val input = "Title,Artist,Album,Duration (ms)\nSignal,Mira,Radio Edit,185000"
-        val unmatched = UniversalPlaylistParser.parseImportable(input).single().toUnmatchedTrack()
-        assertEquals(
-            Json.parseToJsonElement(
-                """{"title":"Signal","artist":"Mira","album":"Radio Edit","duration_seconds":185,"custom_title":"Signal"}""",
-            ),
-            unmatched,
-        )
-        val retry = unmatched.toPlaylistTrack()
-        assertEquals("Radio Edit", retry.album)
-        assertEquals(185L, retry.durationSeconds)
-        assertEquals("Signal", retry.customTitle)
+    fun unmatchedTracksKeepRecordingConstraintsAcrossPlaylistRetries() =
+        runBlocking {
+            val input = "Title,Artist,Album,Duration (ms)\nSignal,Mira,Radio Edit,185000"
+            val unmatched = UniversalPlaylistParser.parseImportable(input).single().toUnmatchedTrack()
+            assertEquals(
+                Json.parseToJsonElement(
+                    """{"title":"Signal","artist":"Mira","album":"Radio Edit","duration_seconds":185,"custom_title":"Signal"}""",
+                ),
+                unmatched,
+            )
+            val retry = unmatched.toPlaylistTrack()
+            assertEquals("Radio Edit", retry.album)
+            assertEquals(185L, retry.durationSeconds)
+            assertEquals("Signal", retry.customTitle)
 
-        val direct =
-            Json
-                .parseToJsonElement(
-                    """{"title":"","artist":"","video_id":"abcdefghijk","custom_title":"My recording"}""",
-                ).jsonObject
-        assertEquals(direct, direct.toPlaylistTrack().toUnmatchedTrack())
-        for (placeholder in listOf("0", "null")) {
-            val track =
+            val direct =
                 Json
                     .parseToJsonElement(
-                        """{"video_id":"abcdefghijk","duration_seconds":$placeholder}""",
+                        """{"title":"","artist":"","video_id":"abcdefghijk","custom_title":"My recording"}""",
                     ).jsonObject
-                    .toPlaylistTrack()
-            assertEquals("abcdefghijk", track.videoId)
-            assertNull(track.durationSeconds)
-        }
-        for (invalid in listOf("-1", "3.5", "\"unknown\"", "2147483648")) {
-            assertFailsWith<ApiException> {
-                Json.parseToJsonElement("""{"title":"Signal","duration_seconds":$invalid}""").jsonObject.toPlaylistTrack()
+            assertEquals(direct, direct.toPlaylistTrack().toUnmatchedTrack())
+            val noSearch = direct.toPlaylistTrack().copy(searchAllowed = false)
+            assertFalse(noSearch.toUnmatchedTrack().toPlaylistTrack().searchAllowed)
+            for (placeholder in listOf("0", "null")) {
+                val track =
+                    Json
+                        .parseToJsonElement(
+                            """{"video_id":"abcdefghijk","duration_seconds":$placeholder}""",
+                        ).jsonObject
+                        .toPlaylistTrack()
+                assertEquals("abcdefghijk", track.videoId)
+                assertNull(track.durationSeconds)
+            }
+            for (invalid in listOf("-1", "3.5", "\"unknown\"", "2147483648")) {
+                assertFailsWith<ApiException> {
+                    Json.parseToJsonElement("""{"title":"Signal","duration_seconds":$invalid}""").jsonObject.toPlaylistTrack()
+                }
             }
         }
-    }
 
     @Test
-    fun explicitSongTitlesWithAudioExtensionsRemainSearchableOnRetry() {
-        val input = """{"title":"Signal.mp3","artist":"Mira"}"""
-        val tracks =
-            listOf(
-                Json.parseToJsonElement(input).jsonObject.toPlaylistTrack(),
-                UniversalPlaylistParser.parseImportable("[$input]").single(),
-                UniversalPlaylistParser.parseImportable("Title,Artist\nSignal.mp3,Mira").single(),
-                UniversalPlaylistParser.parseImportable("Mira - Signal.mp3").single(),
-            )
-        for (track in tracks) {
-            assertTrue(track.canSearchByMetadata)
-            val retry = track.toUnmatchedTrack().toPlaylistTrack()
-            assertEquals("Signal.mp3", retry.title)
-            assertEquals(track.customTitle, retry.customTitle)
-            assertTrue(retry.canSearchByMetadata)
+    fun explicitSongTitlesWithAudioExtensionsRemainSearchableOnRetry() =
+        runBlocking {
+            val input = """{"title":"Signal.mp3","artist":"Mira"}"""
+            val tracks =
+                listOf(
+                    Json.parseToJsonElement(input).jsonObject.toPlaylistTrack(),
+                    UniversalPlaylistParser.parseImportable("[$input]").single(),
+                    UniversalPlaylistParser.parseImportable("Title,Artist\nSignal.mp3,Mira").single(),
+                    UniversalPlaylistParser.parseImportable("Mira - Signal.mp3").single(),
+                )
+            for (track in tracks) {
+                assertTrue(track.canSearchByMetadata)
+                val retry = track.toUnmatchedTrack().toPlaylistTrack()
+                assertEquals("Signal.mp3", retry.title)
+                assertEquals(track.customTitle, retry.customTitle)
+                assertTrue(retry.canSearchByMetadata)
+            }
+            val inferred = UniversalPlaylistParser.parseImportable("Signal.mp3").single()
+            assertFalse(inferred.canSearchByMetadata)
+            assertFalse(inferred.toUnmatchedTrack().toPlaylistTrack().canSearchByMetadata)
         }
-        val inferred = UniversalPlaylistParser.parseImportable("Signal.mp3").single()
-        assertFalse(inferred.canSearchByMetadata)
-        assertFalse(inferred.toUnmatchedTrack().toPlaylistTrack().canSearchByMetadata)
-    }
 
     @Test
-    fun retriesDoNotSearchByFilenamesOrExposeUnsupportedLinks() {
-        val url = "https://example.invalid/Friday.mp3?token=private"
-        val unresolved = UniversalPlaylistParser.parseImportable(url).single().toUnmatchedTrack()
-        assertEquals(Json.parseToJsonElement("""{"title":"Friday","artist":"","search_allowed":false}"""), unresolved)
-        assertFalse(unresolved.toPlaylistTrack().canSearchByMetadata)
-        assertEquals(unresolved, unresolved.toPlaylistTrack().toUnmatchedTrack())
+    fun retriesDoNotSearchByFilenamesOrExposeUnsupportedLinks() =
+        runBlocking {
+            val title = Json.parseToJsonElement("""{"title":"Love\\Hate","artist":"Mira"}""").jsonObject.toPlaylistTrack()
+            assertTrue(title.toUnmatchedTrack().toPlaylistTrack().canSearchByMetadata)
+            for (path in listOf("C:\\Music\\Song", "\\\\share\\Music", "private\\song.mp3", "..\\folder")) {
+                assertFalse(title.copy(title = path).canSearchByMetadata)
+            }
+            val url = "https://example.invalid/Friday.mp3?token=private"
+            val unresolved = UniversalPlaylistParser.parseImportable(url).single().toUnmatchedTrack()
+            assertEquals(Json.parseToJsonElement("""{"title":"Friday","artist":"","search_allowed":false}"""), unresolved)
+            assertFalse(unresolved.toPlaylistTrack().canSearchByMetadata)
+            assertEquals(unresolved, unresolved.toPlaylistTrack().toUnmatchedTrack())
 
-        val metadata = Json.parseToJsonElement("""{"video_id":"$url","artist":"Goldspot","title":"Friday"}""").jsonObject.toPlaylistTrack()
-        assertTrue(metadata.canSearchByMetadata)
-        assertEquals(Json.parseToJsonElement("""{"title":"Friday","artist":"Goldspot"}"""), metadata.toUnmatchedTrack())
-        assertTrue(metadata.toUnmatchedTrack().toPlaylistTrack().canSearchByMetadata)
-
-        for (reference in listOf("file:///music/Friday.mp3", "invalid-id")) {
-            val track =
+            val metadata =
                 Json
                     .parseToJsonElement(
-                        """{"video_id":"$reference","artist":"Goldspot","title":"Friday"}""",
+                        """{"video_id":"$url","artist":"Goldspot","title":"Friday"}""",
                     ).jsonObject
                     .toPlaylistTrack()
-            assertFalse(track.canSearchByMetadata)
-            assertFalse(track.toUnmatchedTrack().toPlaylistTrack().canSearchByMetadata)
+            assertTrue(metadata.canSearchByMetadata)
+            assertEquals(Json.parseToJsonElement("""{"title":"Friday","artist":"Goldspot"}"""), metadata.toUnmatchedTrack())
+            assertTrue(metadata.toUnmatchedTrack().toPlaylistTrack().canSearchByMetadata)
+
+            for (reference in listOf("file:///music/Friday.mp3", "invalid-id")) {
+                val track =
+                    Json
+                        .parseToJsonElement(
+                            """{"video_id":"$reference","artist":"Goldspot","title":"Friday"}""",
+                        ).jsonObject
+                        .toPlaylistTrack()
+                assertFalse(track.canSearchByMetadata)
+                assertFalse(track.toUnmatchedTrack().toPlaylistTrack().canSearchByMetadata)
+            }
+            val raw = Json.parseToJsonElement("""{"title":"$url","artist":"Goldspot","custom_title":"$url"}""").jsonObject.toPlaylistTrack()
+            assertFalse(raw.toUnmatchedTrack().toString().contains(url))
+            assertFalse(raw.toUnmatchedTrack().toPlaylistTrack().canSearchByMetadata)
         }
-        val raw = Json.parseToJsonElement("""{"title":"$url","artist":"Goldspot","custom_title":"$url"}""").jsonObject.toPlaylistTrack()
-        assertFalse(raw.toUnmatchedTrack().toString().contains(url))
-        assertFalse(raw.toUnmatchedTrack().toPlaylistTrack().canSearchByMetadata)
-    }
 
     @Test
     fun requestsNeedAnAuthorisedClientAndRevokedClientsAreRejected() =

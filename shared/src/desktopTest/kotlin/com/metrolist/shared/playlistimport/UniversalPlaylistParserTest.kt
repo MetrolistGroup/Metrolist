@@ -33,6 +33,15 @@ class UniversalPlaylistParserTest {
             assertEquals(guest, match(duet, listOf(other, studio, guest)))
             assertNull(match(duet, listOf(other, studio, song("wrong", "Signal (feat. Tom)"))))
             val collaboration = studio.copy(artists = listOf(ArtistTiny(null, "Mira"), ArtistTiny(null, "Rio")))
+            val reversed = collaboration.copy(artists = collaboration.artists.reversed())
+            assertEquals(reversed, match(duet, listOf(reversed)))
+            assertNull(match(source.copy(artist = "Mira feat. Rio"), listOf(reversed)))
+            assertNull(match(source.copy(title = "Signal (feat. Rio)"), listOf(reversed)))
+            for (title in listOf("Don't Stop", "Don’t Stop")) {
+                val track = studio.copy(title = title)
+                assertEquals(track, match(source.copy(title = "Dont Stop"), listOf(track)))
+                assertNull(match(source.copy(title = "Don T Stop"), listOf(track)))
+            }
             for (artists in listOf("Mira / Rio", "Mira+Rio", "Mira and Rio", "Mira&Rio", "Mira & Rio")) {
                 assertEquals(collaboration, match(source.copy(artist = artists), listOf(studio, other, collaboration)))
             }
@@ -180,6 +189,8 @@ class UniversalPlaylistParserTest {
             val wrongYear = song("c").copy(album = AlbumTiny(null, "Collection (2015 Remaster)"), duration = 180)
             val missingYear = song("d").copy(album = AlbumTiny(null, "Collection (Remaster)"), duration = 180)
             val results = listOf(remaster, onTitle, wrongYear, missingYear)
+            val sameYear = onTitle.copy(title = "Signal - Remastered in 2011")
+            assertEquals(sameYear, match(source, listOf(sameYear, wrongYear, missingYear)))
             assertNull(match(source, listOf(wrongYear, missingYear)))
             assertEquals(remaster, match(source, results))
             assertEquals(remaster, match(source, results.reversed()))
@@ -235,6 +246,8 @@ class UniversalPlaylistParserTest {
             }
             assertNull(match(source.copy(title = "Signal (Rio Remix)"), listOf(song("generic", "Signal Remix"))))
             val ordinary = song("studio", "Long Live")
+            val liveVideo = song("live", "Signal Live").copy(musicVideoType = MUSIC_VIDEO_TYPE_LIVE)
+            assertEquals(liveVideo, match(source.copy(title = "Signal (Live)"), listOf(liveVideo)))
             assertEquals(ordinary, match(source.copy(title = ordinary.title), listOf(ordinary)))
             assertNull(match(source.copy(title = ordinary.title), listOf(ordinary.copy(musicVideoType = MUSIC_VIDEO_TYPE_LIVE))))
             val performance = ordinary.copy(title = "Long (Live)", musicVideoType = MUSIC_VIDEO_TYPE_LIVE)
