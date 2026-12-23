@@ -61,6 +61,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -183,6 +184,8 @@ internal fun queueEntryIndices(
         }
     return indices.takeIf { it.size == entryKeys.size }
 }
+
+private const val SERVICE_WAIT_POLL_MS = 500L
 
 class PlayerConnection(
     private val context: Context,
@@ -1267,12 +1270,15 @@ class PlayerConnection(
 
     fun resumePlayback() = setPlayback(true)
 
-    /** Queues the songs of a mixed playlist for background BPM/key analysis; a no-op until the service is bound. */
-    fun enqueueMixingAnalysis(
+    /** Queues the songs of a mixed playlist for background BPM/key analysis, waiting for the service at a cold start. */
+    suspend fun enqueueMixingAnalysis(
         playlistId: String,
         songs: List<SongItem>,
     ) {
-        musicService?.mixingAnalysis?.enqueue(playlistId, songs)
+        while (true) {
+            musicService?.let { return it.mixingAnalysis.enqueue(playlistId, songs) }
+            delay(SERVICE_WAIT_POLL_MS)
+        }
     }
 
     /** Plays [from] then [to] with the editor's draft [spec] as their transition; see [MixingPreview]. */

@@ -14,6 +14,7 @@ import com.metrolist.shared.youtube.extraction.models.toContentHints
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.job
 import kotlinx.coroutines.withContext
 import org.koin.core.context.GlobalContext
@@ -37,7 +38,9 @@ object MixingAnalysis {
     ) = queue.enqueue(playlistId, songs)
 
     private suspend fun analyze(song: SongItem): SongAnalysisEntity? {
-        if (Automix.componentsState.value != AutomixComponentsState.READY) return null
+        // Mixing can be on with Automix off, so nothing else may have asked for the model yet.
+        Automix.installComponents()
+        if (Automix.componentsState.first { it != AutomixComponentsState.DOWNLOADING } != AutomixComponentsState.READY) return null
         val resource =
             DownloadManager.getLocalPlaybackResource(song.id)
                 ?: runCatching { SongCacheManager.getCachedPlaybackResource(song.id) }.getOrNull()

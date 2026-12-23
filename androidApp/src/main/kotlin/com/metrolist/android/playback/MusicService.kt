@@ -3780,9 +3780,11 @@ class MusicService :
     }
 
     private suspend fun analyzeForMixing(song: SongItem): SongAnalysisEntity? {
-        if (Automix.componentsState.value != AutomixComponentsState.READY) return null
         // Analysis downloads the whole song, so on a metered network it only uses songs already on the device.
         val metered = getSystemService(ConnectivityManager::class.java)?.isActiveNetworkMetered != false
+        // Mixing can be on with Automix off, so nothing else may have asked for the model yet.
+        if (!metered) Automix.installComponents()
+        if (Automix.componentsState.first { it != AutomixComponentsState.DOWNLOADING } != AutomixComponentsState.READY) return null
         if (metered && !audioCacheManager.isCached(song.id)) return null
         val resource = fetchPlaybackResource(song, wantVideo = false).resource ?: return null
         val file =
