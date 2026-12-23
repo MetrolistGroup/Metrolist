@@ -227,7 +227,8 @@ private suspend fun cachedRemoteOccurrences(
     entity: PlaylistEntity?,
     songId: String,
 ): RemoteOccurrences? {
-    val membership = repository.cachedPlaylistMembership(remoteId) ?: return null
+    // A read without the playlist header proves nothing, so the fresh read decides.
+    val membership = repository.cachedPlaylistMembership(remoteId)?.takeIf { it.online } ?: return null
     membership.itemIds[songId]?.let { return RemoteOccurrences(it, membership.complete) }
     // The stored copy can lag YouTube or another device, so it is used only when it matches a complete read.
     if (!membership.complete || entity == null) return null
@@ -246,6 +247,8 @@ private suspend fun loadRemoteOccurrences(
     // A fresh entry may lack the IDs, and the lookup would return it unchanged.
     repository.invalidatePlaylistMembership(remoteId)
     val membership = repository.onlinePlaylistMembership(remoteId, songId)
+    // Without the playlist header the read may be an alert page, which lists no songs whether or not the song is there.
+    check(membership.online) { "Playlist is unavailable" }
     if (songId !in membership.ids) return RemoteOccurrences(emptyList(), membership.complete)
     membership.itemIds[songId]?.let { return RemoteOccurrences(it, membership.complete) }
     return remotePlaylistItemIds(repository, remoteId, songId)
@@ -322,6 +325,7 @@ private suspend fun remotePlaylistItemIds(
 ): RemoteOccurrences {
     val initial = repository.getPlaylistPageData(remoteId, applyContentFilters = false)
     check(!initial.isOffline) { "Playlist is only available offline" }
+    check(initial.sections["header"]?.firstOrNull() is PlaylistItem) { "Playlist is unavailable" }
     val ids = mutableListOf<String?>()
     repository.playlistPages(initial, applyContentFilters = false).collect { page ->
         page.songs.filter { it.id == songId }.mapTo(ids) { it.playlistSetVideoId }
