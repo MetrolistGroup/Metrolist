@@ -243,7 +243,7 @@ class JvmCastManager(
                     _state.value =
                         _state.value.copy(
                             status = CastConnectionStatus.CONNECTED,
-                            device = device,
+                            device = nextSession.state.value.movedTo ?: device,
                             isPlaying = autoplay,
                             isBuffering = nextSession.state.value.isBuffering,
                             positionMs = positionMs.coerceAtLeast(0L),
@@ -280,7 +280,7 @@ class JvmCastManager(
                                         ) {
                                             CastError.STREAM_PORT_UNAVAILABLE
                                         } else {
-                                            CastError.CONNECTION_FAILED
+                                            error.castErrorOr(CastError.CONNECTION_FAILED)
                                         }
                                     ).takeIf { shouldCommit() },
                                 mediaGeneration = nextMediaGeneration,
@@ -407,6 +407,7 @@ class JvmCastManager(
                         _state.value =
                             _state.value.copy(
                                 status = CastConnectionStatus.CONNECTED,
+                                device = activeSession.state.value.movedTo ?: device,
                                 isPlaying = autoplay,
                                 isBuffering = activeSession.state.value.isBuffering,
                                 positionMs = positionMs.coerceAtLeast(0L),
@@ -447,7 +448,7 @@ class JvmCastManager(
                     val lastState = _state.value
                     disconnectLocked(
                         stopRemote = false,
-                        finalState = lastState.afterDisconnect(CastError.PLAYBACK_FAILED, mediaGeneration),
+                        finalState = lastState.afterDisconnect(error.castErrorOr(CastError.PLAYBACK_FAILED), mediaGeneration),
                     )
                     false
                 }
@@ -598,7 +599,7 @@ class JvmCastManager(
                                 }
                                 disconnectLocked(
                                     stopRemote = false,
-                                    finalState = lastState.afterDisconnect(CastError.PLAYBACK_FAILED),
+                                    finalState = lastState.afterDisconnect(playback.failure ?: CastError.PLAYBACK_FAILED),
                                 )
                             }
                         }
@@ -607,7 +608,7 @@ class JvmCastManager(
                     _state.value =
                         _state.value.copy(
                             status = CastConnectionStatus.CONNECTED,
-                            device = device,
+                            device = playback.movedTo ?: device,
                             isPlaying = playback.isPlaying,
                             isBuffering = playback.isBuffering,
                             positionMs = playback.positionMs,
@@ -637,7 +638,7 @@ class JvmCastManager(
             val lastState = _state.value
             disconnectLocked(
                 stopRemote = false,
-                finalState = lastState.afterDisconnect(CastError.PLAYBACK_FAILED),
+                finalState = lastState.afterDisconnect(error.castErrorOr(CastError.PLAYBACK_FAILED)),
             )
         }
     }
@@ -847,9 +848,7 @@ class JvmCastManager(
                     .distinctBy { it.id }
             }
         val sonos = discovered.filter { it.protocol == CastProtocol.SONOS }
-        if (sonos.isEmpty()) return discovered
-        val groups = sonosGroupDevices(sonos) ?: return discovered
-        return discovered.filterNot { it.protocol == CastProtocol.SONOS } + groups
+        return discovered - sonos.toSet() + sonosGroupDevices(sonos)
     }
 
     private fun searchSsdp(localAddress: Inet4Address): List<String> {
@@ -928,6 +927,8 @@ internal fun CastState.afterDisconnect(
     copy(
         status = CastConnectionStatus.DISCONNECTED,
         device = null,
+        // The app resumes a playing track locally, which must not answer someone else starting music on the speaker.
+        isPlaying = isPlaying && error != CastError.RECEIVER_TAKEN_OVER,
         isBuffering = false,
         error = error,
         mediaGeneration = mediaGeneration,

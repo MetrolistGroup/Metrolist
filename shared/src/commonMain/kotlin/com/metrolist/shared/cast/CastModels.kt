@@ -35,6 +35,8 @@ enum class CastError {
     STREAM_UNREACHABLE,
     BACKGROUND_EXPIRED,
     LISTEN_TOGETHER_ACTIVE,
+    SONOS_UPNP_DISABLED,
+    RECEIVER_TAKEN_OVER,
 }
 
 data class CastState(
