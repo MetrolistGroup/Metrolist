@@ -172,7 +172,7 @@ object DesktopCrashRecovery {
             if (fellBack.compareAndSet(false, true)) {
                 runCatching {
                     EventQueue.invokeLater {
-                        Window.getWindows().forEach(Window::dispose)
+                        Window.getWindows().forEach { runCatching(it::dispose) }
                         showSwingWindow(text)
                     }
                 }.onFailure { System.err.println(text) }

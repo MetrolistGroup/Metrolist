@@ -40,6 +40,7 @@ import com.metrolist.shared.utils.openUrl
 import dev.nucleusframework.darkmodedetector.getPlatformDarkModeDetector
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import java.awt.Window
 import kotlin.system.exitProcess
 
 /**
@@ -61,7 +62,7 @@ internal fun showCrashWindow(
         }.getOrNull()
     val exceptionHandlers =
         object : WindowExceptionHandlerFactory {
-            override fun exceptionHandler(window: java.awt.Window) = WindowExceptionHandler(onFailure)
+            override fun exceptionHandler(window: Window) = WindowExceptionHandler(onFailure)
         }
     desktopApplication {
         CompositionLocalProvider(LocalWindowExceptionHandlerFactory provides exceptionHandlers) {

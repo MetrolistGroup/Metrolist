@@ -83,7 +83,8 @@ fun CrashLogsScreen(
     shareLabel: String = stringResource(Res.string.crash_share_logs),
     shareIcon: ImageVector = MetrolistIcons.Outlined.Share,
 ) {
-    val state = remember(store) { CrashLogsState(store) }
+    // Hosts pass a new store object on every recomposition, so it must not be a key.
+    val state = remember { CrashLogsState(store) }
     val loadedReports by state.reports.collectAsState()
     val scope = rememberCoroutineScope()
     val clipboard = LocalClipboard.current

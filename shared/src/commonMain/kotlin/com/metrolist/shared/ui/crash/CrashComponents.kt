@@ -12,10 +12,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -32,19 +34,26 @@ import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onLayoutRectChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -59,6 +68,7 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.settings.settingsRowContainerColor
 import com.metrolist.shared.ui.tv.tvScrollFocus
 import com.metrolist.shared.ui.utils.segmentedGroupShape
+import com.metrolist.shared.utils.logTextChunks
 import org.jetbrains.compose.resources.stringResource
 
 /** From this width the report's details and its log sit side by side. */
@@ -66,6 +76,10 @@ internal val CrashTwoPaneWidth = 720.dp
 internal val CrashSidePaneWidth = 320.dp
 
 private val LogCardShape = RoundedCornerShape(20.dp)
+private val LogLineHeight = 18.sp
+
+// These fill the first window, so an ordinary log never appears a frame late.
+private const val LOG_CHUNKS_SHOWN_AT_ONCE = 4
 
 internal enum class CrashRowTone { NEUTRAL, ERROR, HIGHLIGHT }
 
@@ -228,19 +242,59 @@ internal fun CrashLogCard(
                     .horizontalScroll(horizontalScroll)
                     .padding(16.dp),
             ) {
-                SelectionContainer {
-                    Text(
-                        text,
-                        style =
-                            MaterialTheme.typography.bodySmall.copy(
-                                fontFamily = FontFamily.Monospace,
-                                fontSize = 12.sp,
-                                lineHeight = 18.sp,
-                                letterSpacing = 0.sp,
-                            ),
-                        softWrap = false,
-                    )
-                }
+                SelectionContainer { CrashLogText(text) }
+            }
+        }
+    }
+}
+
+/**
+ * Lays out a chunk of the log only once it comes near the window, because a full report takes long enough to
+ * freeze the screen. Every chunk reserves its height and the longest line its width, so scrolling stays steady.
+ */
+@Composable
+private fun CrashLogText(text: String) {
+    val chunks = remember(text) { logTextChunks(text).map { it.removeSuffix("\n") } }
+    val style =
+        MaterialTheme.typography.bodySmall.copy(
+            fontFamily = FontFamily.Monospace,
+            fontSize = 12.sp,
+            lineHeight = LogLineHeight,
+            lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
+            letterSpacing = 0.sp,
+        )
+    val density = LocalDensity.current
+    val measurer = rememberTextMeasurer(cacheSize = 1)
+    val width =
+        remember(chunks, style, density, measurer) {
+            val longestLine = chunks.map { chunk -> chunk.lineSequence().maxBy(String::length) }.maxByOrNull(String::length)
+            with(density) {
+                measurer
+                    .measure(longestLine.orEmpty(), style, softWrap = false)
+                    .size.width
+                    .toDp()
+            }
+        }
+    val windowHeight = LocalWindowInfo.current.containerSize.height
+    Column {
+        Spacer(Modifier.width(width))
+        chunks.forEachIndexed { index, chunk ->
+            var shown by remember(chunk) { mutableStateOf(index < LOG_CHUNKS_SHOWN_AT_ONCE) }
+            Box(
+                Modifier
+                    .heightIn(min = with(density) { LogLineHeight.toDp() } * remember(chunk) { chunk.count { it == '\n' } + 1 })
+                    .then(
+                        if (shown) {
+                            Modifier
+                        } else {
+                            Modifier.onLayoutRectChanged(throttleMillis = 0, debounceMillis = 0) { bounds ->
+                                val top = bounds.positionInRoot.y
+                                if (top < windowHeight * 2 && top + bounds.height > -windowHeight) shown = true
+                            }
+                        },
+                    ),
+            ) {
+                if (shown) Text(chunk, style = style, softWrap = false)
             }
         }
     }
