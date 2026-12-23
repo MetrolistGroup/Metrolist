@@ -7,6 +7,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -1103,17 +1105,22 @@ private fun SonosGroup.toCastDevice(reportedBy: String): CastDevice? =
  * Lists each visible Sonos group once, at its coordinator. Every grouped, bonded or satellite speaker answers discovery,
  * but only the coordinator accepts transport commands; the others fail with UPnP error 800.
  *
- * A speaker only knows its own household, so every speaker that no earlier answer covered is asked too. Speakers that no
- * answer covers stay listed as they were discovered.
+ * A speaker only knows its own household, so every speaker is asked. Speakers that no answer covers stay listed as they
+ * were discovered.
  */
 internal suspend fun sonosGroupDevices(speakers: List<CastDevice>): List<CastDevice> =
     withContext(Dispatchers.IO) {
         val covered = mutableSetOf<String>()
         val devices = linkedMapOf<String, CastDevice>()
-        for (speaker in speakers) {
-            if (speaker.id in covered) continue
-            val endpoint = speaker.endpoint ?: continue
-            val groups = runCatching { requestSonosGroups(endpoint) }.getOrNull() ?: continue
+        // Ask at the same time, so that speakers which do not answer delay the list by one timeout at most.
+        val answers =
+            speakers
+                .mapNotNull { speaker -> speaker.endpoint?.let { speaker to it } }
+                .map { (speaker, endpoint) ->
+                    async { Triple(speaker, endpoint, runCatching { requestSonosGroups(endpoint) }.getOrNull()) }
+                }.awaitAll()
+        for ((speaker, endpoint, groups) in answers) {
+            if (groups == null || speaker.id in covered) continue
             for (group in groups) {
                 group.members.mapTo(covered) { "dlna:${it.id}" }
                 if (!group.coordinator.visible) continue
