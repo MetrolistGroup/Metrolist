@@ -2608,6 +2608,11 @@ class MusicService :
             var result =
                 selection.cachedAudio?.let { PlaybackFetchResult(resource = it) }
                     ?: resolveWithinBudget()
+            if (result.resource == null && result.failure != null && wantVideo) {
+                cachedAudioResource(wantVideo = true, videoResolutionFailed = true) {
+                    audioCacheManager.getCachedPlaybackResource(playbackSong)
+                }?.let { result = PlaybackFetchResult(resource = it) }
+            }
             while (
                 result.resource == null &&
                 result.failure != null &&

@@ -48,6 +48,7 @@ import com.metrolist.shared.auth.isExpiredYouTubeSessionResponse
 import com.metrolist.shared.auth.isVisitorPublicationOf
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.OfflineSongAvailability
+import com.metrolist.shared.db.cachedRemotePlaylistSections
 import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.db.isAvailableOffline
 import com.metrolist.shared.db.loadCachedAlbum
@@ -904,15 +905,18 @@ class YouTubeRepository(
         playlistId: String,
         applyContentFilters: Boolean = true,
         allowOfflineFallback: Boolean = true,
-    ): Map<String, List<YTItem>> = getPlaylistResult(playlistId, applyContentFilters, allowOfflineFallback).getOrDefault(emptyMap())
+        useLocalCache: Boolean = false,
+    ): Map<String, List<YTItem>> =
+        getPlaylistResult(playlistId, applyContentFilters, allowOfflineFallback, useLocalCache).getOrDefault(emptyMap())
 
     suspend fun getPlaylistResult(
         playlistId: String,
         applyContentFilters: Boolean = true,
         allowOfflineFallback: Boolean = true,
+        useLocalCache: Boolean = false,
     ): Result<Map<String, List<YTItem>>> =
         try {
-            val initial = getPlaylistPageData(playlistId, applyContentFilters)
+            val initial = getPlaylistPageData(playlistId, applyContentFilters, useLocalCache)
             check(!initial.isOffline || allowOfflineFallback) { "Playlist is only available offline" }
             Result.success(completePlaylistPage(initial, applyContentFilters).sections)
         } catch (e: CancellationException) {
@@ -925,6 +929,7 @@ class YouTubeRepository(
     suspend fun getPlaylistPageData(
         playlistId: String,
         applyContentFilters: Boolean = true,
+        useLocalCache: Boolean = false,
     ): PlaylistPage {
         val id = playlistId.toPlaylistBrowseId()
         val voteRevision = SongLikeState.voteObservationRevision()
@@ -940,6 +945,18 @@ class YouTubeRepository(
                         emptySet(),
                         requestSession,
                         isOffline = true,
+                    )
+                }
+        } else if (useLocalCache) {
+            databaseProvider()
+                ?.cachedRemotePlaylistSections(playlistId)
+                ?.let { sections ->
+                    return PlaylistPage(
+                        if (applyContentFilters) BlockedContent.filterItemSections(sections) else sections,
+                        emptyList(),
+                        emptySet(),
+                        requestSession,
+                        isOffline = false,
                     )
                 }
         }
@@ -978,7 +995,7 @@ class YouTubeRepository(
                 membershipSnapshot = membershipSnapshot,
             )
         } catch (e: CancellationException) {
-            if (canRetrySessionRead(requestSession)) return getPlaylistPageData(playlistId, applyContentFilters)
+            if (canRetrySessionRead(requestSession)) return getPlaylistPageData(playlistId, applyContentFilters, useLocalCache)
             throw e
         } catch (e: Exception) {
             requireCurrentSession(requestSession)

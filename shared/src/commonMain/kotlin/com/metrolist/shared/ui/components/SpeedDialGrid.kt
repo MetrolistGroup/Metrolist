@@ -201,7 +201,7 @@ fun SpeedDialGrid(
             val seed =
                 (currentItem as? PlaylistItem)?.let { playlist ->
                     GlobalYouTubeRepository.instance
-                        .getPlaylist(playlist.id)
+                        .getPlaylist(playlist.id, useLocalCache = true)
                         .values
                         .flatten()
                         .filterIsInstance<SongItem>()
