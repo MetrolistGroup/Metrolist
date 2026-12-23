@@ -696,10 +696,17 @@ class AudioPlayer(
         synchronized(seekLock) {
             while (decoder != null && completedSeekVersion < requestVersion && seekFailure == null) {
                 val remaining = deadline - System.nanoTime()
-                if (remaining <= 0L) return false
+                if (remaining <= 0L) {
+                    (decoder?.streamFailure ?: seekFailure)?.let { lastPrepareFailure = it }
+                    return false
+                }
                 seekLock.wait(TimeUnit.NANOSECONDS.toMillis(remaining).coerceAtLeast(1L))
             }
-            return completedSeekVersion >= requestVersion && seekFailure == null
+            val succeeded = completedSeekVersion >= requestVersion && seekFailure == null
+            if (!succeeded) {
+                (decoder?.streamFailure ?: seekFailure)?.let { lastPrepareFailure = it }
+            }
+            return succeeded
         }
     }
 
@@ -773,16 +780,18 @@ class AudioPlayer(
                             } catch (_: InterruptedException) {
                                 Thread.currentThread().interrupt()
                             } catch (error: Exception) {
+                                val streamFailure = d.streamFailure
+                                val effectiveFailure = streamFailure ?: error
                                 if (decoder === d && isRunning) {
-                                    val streamFailure = d.streamFailure
                                     reportPlaybackFailure(
-                                        streamFailure ?: error,
+                                        effectiveFailure,
                                         if (streamFailure != null) AudioPlayerFailureSource.STREAM else AudioPlayerFailureSource.DECODER,
                                     )
                                 }
                                 synchronized(seekLock) {
                                     if (decoder === d) {
-                                        seekFailure = error
+                                        seekFailure = effectiveFailure
+                                        if (!isRunning) lastPrepareFailure = effectiveFailure
                                         activeSeekPosition = null
                                     }
                                     seekLock.notifyAll()
@@ -919,8 +928,9 @@ class AudioPlayer(
                 val frame = currentDecoder.readPCMFrame(null)
                 if (frame == null) {
                     // FFmpeg can report a failed media-source read as EOF.
-                    lastPrepareFailure = currentDecoder.streamFailure
-                    return frameQueue.isNotEmpty()
+                    val streamError = currentDecoder.streamFailure
+                    lastPrepareFailure = streamError
+                    return streamError == null && frameQueue.isNotEmpty()
                 }
                 frameQueue.put(QueuedAudioFrame(frame, seekRequestVersion, currentDecoder.lastDecodedPtsMs))
             }

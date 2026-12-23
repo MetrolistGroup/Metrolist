@@ -164,13 +164,19 @@ class DesktopTokenProvider internal constructor(
             TokenProviderCapabilities(
                 providers =
                     endpoint.providerKinds(externalProviderKinds) +
-                        if (activePageBoundRuntime != null || advertisedPageBoundAvailable) {
+                        if (activePageBoundRuntime != null) {
                             setOf(PoTokenProviderKind.WEBPAGE_ATTESTATION)
                         } else {
                             emptySet()
                         },
                 usesWebView = activePageBoundRuntime != null,
             )
+
+    override fun supportsPoTokenKinds(kinds: Set<PoTokenProviderKind>): Boolean =
+        kinds.any {
+            it in capabilities.providers ||
+                (it == PoTokenProviderKind.WEBPAGE_ATTESTATION && advertisedPageBoundAvailable)
+        }
 
     @Volatile
     private var process: Process? = null
