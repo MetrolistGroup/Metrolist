@@ -947,21 +947,23 @@ class YouTubeRepository(
                         isOffline = true,
                     )
                 }
-        } else if (useLocalCache) {
-            databaseProvider()
-                ?.cachedRemotePlaylistSections(playlistId)
-                ?.let { sections ->
-                    return PlaylistPage(
-                        if (applyContentFilters) BlockedContent.filterItemSections(sections) else sections,
-                        emptyList(),
-                        emptySet(),
-                        requestSession,
-                        isOffline = false,
-                    )
-                }
         }
         return try {
             requireCurrentSession(requestSession)
+            if (useLocalCache && PlaybackNetworkStateStore.current.connected) {
+                databaseProvider()
+                    ?.cachedRemotePlaylistSections(playlistId)
+                    ?.let { sections ->
+                        requireCurrentSession(requestSession)
+                        return PlaylistPage(
+                            if (applyContentFilters) BlockedContent.filterItemSections(sections) else sections,
+                            emptyList(),
+                            emptySet(),
+                            requestSession,
+                            isOffline = false,
+                        )
+                    }
+            }
             val httpResponse =
                 innerTube
                     .browse(
