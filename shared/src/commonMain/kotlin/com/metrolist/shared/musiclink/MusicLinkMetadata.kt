@@ -5,6 +5,7 @@ import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playlistimport.PlaylistImportManager
+import com.metrolist.shared.playlistimport.bestTrackMatch
 import com.metrolist.shared.playlistimport.importJson
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -104,8 +105,11 @@ internal fun MusicLinkMetadata.matchSong(candidates: List<SongItem>): SongItem? 
     val sameRating = songs.filter { isExplicit == null || it.isExplicit == isExplicit }
     val match =
         listOf(sameRating, songs).firstNotNullOfOrNull { pool ->
-            PlaylistImportManager.bestTrackMatch(track, pool)
-                ?: PlaylistImportManager.bestTrackMatch(plainTrack, pool.map { it.copy(title = it.title.withoutCredits()) })
+            bestTrackMatch(track, pool)
+                ?: bestTrackMatch(
+                    track.copy(title = title.withoutCredits(keepPerformers = true)),
+                    pool.map { it.copy(title = it.title.withoutCredits(keepPerformers = true)) },
+                )
         }
             // The services can spell an artist in different scripts, so the title and length identify the top result instead.
             ?: songs.firstOrNull()?.takeIf { song ->
@@ -139,10 +143,11 @@ private fun String.hasOtherScript(): Boolean = any { it.isLetter() && it > LAST_
 private fun String.comparable(): String = lowercase().filter(Char::isLetterOrDigit).ifEmpty { trim().lowercase() }
 
 /** Removes guest credits, soundtrack names and editions, but keeps anything that names another recording. */
-private fun String.withoutCredits(): String {
+private fun String.withoutCredits(keepPerformers: Boolean = false): String {
     var title = trim()
     while (true) {
         val suffix = trailingQualifier.find(title) ?: return title
+        if (keepPerformers && guestQualifier.containsMatchIn(suffix.value)) return title
         if (!creditQualifier.containsMatchIn(suffix.value) || otherRecordingQualifier.containsMatchIn(suffix.value)) return title
         // Spotify also writes "Iron Man - 2012 - Remaster".
         title =
@@ -180,6 +185,7 @@ private val trailingQualifier = Regex("""\s+-\s+[^-()\[\]]+$|\s*[(\[][^()\[\]]+[
 private val trailingYear = Regex("""\s+-\s+\d{4}$""")
 private val titleSeparator = Regex("""\s+-\s+""")
 private const val LAST_LATIN_LETTER = '\u024F'
+private val guestQualifier = Regex("""^\W*(?:feat|ft|featuring)\b""", RegexOption.IGNORE_CASE)
 private val creditQualifier =
     Regex(
         """^\W*(?:from|feat|ft|featuring)\b|\b(?:remaster(?:ed)?|deluxe|expanded|anniversary|edition|bonus|album version|single|ep)\b""",
