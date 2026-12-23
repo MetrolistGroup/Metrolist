@@ -144,7 +144,7 @@ abstract class DlnaXmlContract {
     fun sonosSessionEndsWhenItsTrackWasReplacedBeforeTheFirstPoll() =
         withSonosReceivers { kitchen, _ ->
             kitchen.zoneGroupState = zoneGroups(listOf(kitchen))
-            kitchen.trackUri = "x-sonos-htastream:RINCON_KITCHEN:spdif"
+            kitchen.trackUri = "x-rincon-mp3radio://radio.example/stream"
             withSession(kitchen) { session ->
                 session.load(kitchen.mediaUrl, media(), 0L, true, 0.9f, 1L)
                 val ended = withTimeout(15_000L) { session.state.first { !it.connected } }

@@ -660,7 +660,7 @@ internal class IosDlnaSession(
             foreignTrackPolls = 0
             return false
         }
-        if (trackUri.isNullOrEmpty() || (!mediaObserved && !isSonosSourceUri(trackUri))) return false
+        if (trackUri.isNullOrEmpty() || (!mediaObserved && sonosPlaysFromThisDevice(trackUri, mediaUrl))) return false
         if (followSonosMedia()) return true
         // Right after a load the speaker may still report the source it played before.
         val allowedPolls = if (mediaObserved) MAX_FOREIGN_TRACK_POLLS else MAX_STARTUP_FOREIGN_TRACK_POLLS
