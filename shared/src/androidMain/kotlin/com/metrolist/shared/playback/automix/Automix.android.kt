@@ -15,6 +15,8 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
 internal actual fun automixPlatform(): AutomixPlatform? {
+    // BeatWeave's minimum.
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return null
     val abi = (if (Process.is64Bit()) Build.SUPPORTED_64_BIT_ABIS else Build.SUPPORTED_32_BIT_ABIS).firstOrNull()
     // BeatWeave's Rubber Band AAR ships these ABIs only.
     if (abi !in setOf("arm64-v8a", "armeabi-v7a", "x86_64")) return null
