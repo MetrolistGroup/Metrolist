@@ -59,9 +59,9 @@ A failed Home load keeps the content already shown. The inline error appears onl
 
 Spotify account imports first search with the source album in the query, then retry without it if no exact title, artist and duration match is found. This handles YouTube Music catalog entries whose album metadata differs while keeping the match checks unchanged.
 
-Android, desktop and iOS request suggestions after a 300 ms typing debounce and load results on submit. Only an empty field shows the search start page. Nonempty input keeps the suggestions page, with the typed query available as a search action while suggestions are unavailable. Existing suggestions stay visible while their replacement loads or fails. Clearing, submission and edits shorter than two characters discard remote suggestions; cancelled requests cannot publish old suggestions.
+Android, desktop and iOS request suggestions while the user types and load results on submit. `SearchSuggestionLoader` starts at most one request every 300 ms, keeps at most two in flight and always requests the latest text. Failures double the interval up to 9.6 seconds. Text already requested since the field was last empty or submitted comes from memory. Only an empty field shows the search start page. Nonempty input keeps the suggestions page, which never lists the typed text itself. Existing suggestions stay visible while their replacement loads or fails. Clearing, submission and edits shorter than two characters discard remote suggestions; cancelled requests cannot publish old suggestions, and a late response never replaces a newer one.
 
-Desktop inline search uses the shared debounce and does not start a separate preview search.
+Desktop inline search uses the shared loader and does not start a separate preview search.
 
 ## Home
 

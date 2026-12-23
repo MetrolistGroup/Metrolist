@@ -726,10 +726,7 @@ fun MobileApp(
                 when (link) {
                     is MobileDeepLink.Tab -> {
                         selectTab(link.route)
-                        link.query?.let { query ->
-                            searchViewModel.onQueryChange(query)
-                            searchViewModel.searchQuery(query)
-                        }
+                        link.query?.let(searchViewModel::searchQuery)
                     }
 
                     is MobileDeepLink.Destination -> {
