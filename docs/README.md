@@ -21,6 +21,7 @@ Read these when working on the corresponding feature. They are not prerequisites
 | Cache, downloads and storage safety | [Audio caching](audio-cache.md) |
 | Crash recovery, saved reports and downgrade safety | [Crash recovery](crash-recovery.md) |
 | Android service binding and startup | [Android startup](android-startup.md) |
+| Confirming matches and finishing pending songs | [Playlist import review](playlist-imports.md) |
 | Device pairing and remote playback | [Device Connect](device-connect.md) |
 | Script and AI assistant access, JSON endpoints and the MCP adapter | [Remote API](remote-api.md) |
 | Shared rooms, codecs and invitation links | [Listen Together](listen-together.md) |

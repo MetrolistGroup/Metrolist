@@ -10,7 +10,15 @@ import com.metrolist.shared.playlistimport.ImportException
 import com.metrolist.shared.playlistimport.PlaylistImportFallbackTitles
 import com.metrolist.shared.playlistimport.PlaylistImportManager
 import com.metrolist.shared.playlistimport.PlaylistImportManager.CsvTrack
+import com.metrolist.shared.playlistimport.PlaylistImportManager.Destination
+import com.metrolist.shared.playlistimport.ReviewBatch
+import com.metrolist.shared.playlistimport.ReviewChoice
+import com.metrolist.shared.playlistimport.ReviewFilter
+import com.metrolist.shared.playlistimport.ReviewPlaylist
+import com.metrolist.shared.playlistimport.ReviewSession
+import com.metrolist.shared.playlistimport.ReviewWriter
 import com.metrolist.shared.playlistimport.UnifiedPlaylistImporter
+import com.metrolist.shared.playlistimport.searchReviewRecordings
 import com.metrolist.shared.settings.Settings
 import com.russhwolf.settings.MapSettings
 import io.ktor.client.HttpClient
@@ -34,11 +42,197 @@ import java.nio.file.Files
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class PlaylistCopyImportTest {
+    @Test
+    fun retryAfterAccountChangePreservesReviewedSelectionsAndDoesNotApproveDeferredSongs() =
+        runBlocking {
+            val path = Files.createTempFile("review-session", ".db")
+            Files.deleteIfExists(path)
+            val journal = path.resolveSibling("${path.fileName}.json")
+            val database = getDatabaseBuilder(path.toFile()).build()
+            val client = HttpClient(MockEngine { error("Local imports need no network") })
+            val tube = InnerTube(client, retryDelay = {})
+            Settings.replaceSharedForTest(Settings(MapSettings()))
+            try {
+                val repository = YouTubeRepository(tube)
+                val manager = PlaylistImportManager(database, repository)
+                val writer = ReviewWriter(database, repository, journal.toFile())
+                val tracks =
+                    listOf("A", "B", "C", "D").map {
+                        CsvTrack(it, "Artist", null, directReference = "file:///$it.flac", isResolvedLocalReference = true)
+                    }
+                val first = ReviewPlaylist("First", tracks.take(3), Destination.NewLocal, null)
+                val second = ReviewPlaylist("Second", tracks.takeLast(1), Destination.NewLocal, null)
+                val session = ReviewSession(listOf(first, second), manager)
+                session.prepare()
+                val rows = session.groups.first().rows
+                rows[0].choose(rows[2].choice)
+                rows[0].toggleSkip()
+                rows.single(ReviewFilter.SKIPPED::includes).toggleSkip()
+                rows[1].choose(ReviewChoice())
+                rows[1].toggleSkip()
+                rows.single(ReviewFilter.NEEDS_REVIEW::includes).toggleSkip()
+                rows[2].toggleSkip()
+
+                lateinit var staged: ReviewBatch.Staged
+
+                suspend fun stage(review: ReviewSession) =
+                    review.confirm { playlists, choices -> staged = ReviewBatch(playlists, choices).stage(writer) }
+
+                Settings.shared.dataSyncId = "other-account"
+                assertFalse(stage(session))
+                assertTrue(writer.pending().isEmpty())
+                Settings.shared.dataSyncId = ""
+                assertTrue(stage(session))
+                assertNull(database.dao().findPlaylistByName("First"))
+                // Changes after confirmation must not alter the batch handed to the background writer.
+                rows[0].toggleSkip()
+                staged.save {}
+
+                suspend fun songs(name: String): List<String> {
+                    val playlist = checkNotNull(database.dao().findPlaylistByName(name))
+                    return database.dao().playlistSongMaps(playlist.id, 0).map { it.songId }
+                }
+                assertEquals(listOf("file:///C.flac"), songs("First"))
+                assertEquals(listOf("file:///D.flac"), songs("Second"))
+                Settings.shared.dataSyncId = "other-account"
+                assertTrue(writer.pending().isEmpty())
+                Settings.shared.dataSyncId = ""
+                val resumed = ReviewSession(writer.pending(), manager)
+                resumed.prepare()
+                assertTrue(stage(resumed))
+                staged.save {}
+                assertEquals(
+                    listOf("B"),
+                    writer
+                        .pending()
+                        .single()
+                        .tracks
+                        .map { it.title },
+                )
+                assertEquals(listOf("file:///C.flac"), songs("First"))
+            } finally {
+                Settings.replaceSharedForTest(null)
+                tube.close()
+                client.close()
+                database.close()
+                Files.deleteIfExists(journal)
+                Files.deleteIfExists(path)
+            }
+        }
+
+    @Test
+    fun manualReplacementLinksOnlyAcceptTheRequestedYouTubeRecording() =
+        runBlocking {
+            val queue =
+                """{"queueDatas":[{"content":{"playlistPanelVideoRenderer":{
+                    "videoId":"abcdefghijk","title":{"runs":[{"text":"Recording"}]}
+                }}}]}"""
+            val client =
+                HttpClient(
+                    MockEngine { respond(queue, headers = headersOf(HttpHeaders.ContentType, "application/json")) },
+                ) { install(ContentNegotiation) { json() } }
+            val tube = InnerTube(client, retryDelay = {})
+            Settings.replaceSharedForTest(Settings(MapSettings()))
+            try {
+                val repository = YouTubeRepository(tube)
+                for (link in listOf("https://music.youtube.com/watch?v=abcdefghijk", "youtu.be/abcdefghijk?si=share")) {
+                    assertEquals("abcdefghijk", searchReviewRecordings(repository, link).single().id)
+                }
+                assertFailsWith<NoSuchElementException> {
+                    searchReviewRecordings(repository, "https://www.youtube.com/watch?v=bcdefghijkl")
+                }
+                for (link in listOf(
+                    "https://www.youtube.com/playlist?list=PLsource12345",
+                    "https://youtube.com.example.org/watch?v=abcdefghijk",
+                    "https://open.spotify.com/track/abcdefghijk",
+                    "spotify:track:abcdefghijk",
+                    "file:///music/song.flac",
+                    "https://youtu.be/short",
+                )) {
+                    assertFailsWith<IllegalArgumentException> { searchReviewRecordings(repository, link) }
+                }
+            } finally {
+                Settings.replaceSharedForTest(null)
+                tube.close()
+                client.close()
+            }
+        }
+
+    @Test
+    fun laterApprovalRestoresRepeatedRecordingsWithoutReplayingCompletedAdds() =
+        runBlocking {
+            val path = Files.createTempFile("playlist-review", ".db")
+            Files.deleteIfExists(path)
+            val journal = path.resolveSibling("${path.fileName}.json")
+            val database = getDatabaseBuilder(path.toFile()).build()
+            val client = HttpClient(MockEngine { error("Local imports need no network") })
+            val tube = InnerTube(client, retryDelay = {})
+            Settings.replaceSharedForTest(Settings(MapSettings()))
+            try {
+                val repository = YouTubeRepository(tube)
+                val manager = PlaylistImportManager(database, repository)
+                val writer = ReviewWriter(database, repository, journal.toFile())
+                val tracks =
+                    listOf("A", "B", "A", "C").map {
+                        CsvTrack(it, "Artist", null, directReference = "file:///$it.flac", isResolvedLocalReference = true)
+                    }
+                val rows = manager.resolveForReview(tracks, Destination.NewLocal, null)
+                assertEquals(tracks, rows.map { it.source })
+                assertEquals(tracks.map { it.directReference }, rows.map { it.match?.id })
+                assertNull(database.dao().findPlaylistByName("Reviewed"))
+
+                val group = ReviewPlaylist("Reviewed", tracks, Destination.NewLocal, null)
+                val first = listOf(ReviewChoice(rows[0].match), ReviewChoice(), ReviewChoice(), ReviewChoice(rows[3].match))
+                val staged = ReviewBatch(listOf(group), listOf(first)).stage(writer)
+                assertEquals(
+                    2,
+                    staged
+                        .save {}
+                        .results
+                        .single()
+                        .added,
+                )
+                val deferred = writer.pending().single()
+                assertEquals(listOf(tracks[1], tracks[2]), deferred.tracks)
+                val approved = listOf(ReviewChoice(rows[1].match), ReviewChoice(rows[2].match))
+                val second = ReviewBatch(listOf(deferred), listOf(approved)).stage(writer)
+                assertFalse(second.save {}.needsAttention)
+                assertTrue(writer.pending().isEmpty())
+                assertTrue(second.save {}.needsAttention)
+                val playlist = checkNotNull(database.dao().findPlaylistByName("Reviewed"))
+                val entries = database.dao().playlistSongMaps(playlist.id, 0)
+                assertEquals(tracks.map { it.directReference }, entries.map { it.songId })
+
+                val link = "https://example.invalid/Friday.mp3?token=private"
+                val unsupported = CsvTrack(link, "", null, directReference = link, customTitle = link)
+                val later = group.copy(tracks = listOf(unsupported))
+                ReviewBatch(listOf(later), listOf(listOf(ReviewChoice()))).stage(writer).save {}
+                val pending =
+                    writer
+                        .pending()
+                        .single()
+                        .tracks
+                        .single()
+                assertNull(pending.directReference)
+                assertNull(pending.customTitle)
+                assertFalse(Files.readString(journal).contains(link))
+                assertFalse(pending.canSearchByMetadata)
+            } finally {
+                Settings.replaceSharedForTest(null)
+                tube.close()
+                client.close()
+                database.close()
+                Files.deleteIfExists(journal)
+                Files.deleteIfExists(path)
+            }
+        }
+
     @Test
     fun importKeepsExplicitRecordingsAndLocalFilesWithoutSubstitutingLookalikes() =
         runTest {

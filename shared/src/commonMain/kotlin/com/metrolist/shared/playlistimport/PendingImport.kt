@@ -1,0 +1,78 @@
+package com.metrolist.shared.playlistimport
+
+import com.metrolist.shared.db.entities.PlaylistEntity
+import com.metrolist.shared.playlistimport.PlaylistImportManager.CsvTrack
+import com.metrolist.shared.playlistimport.PlaylistImportManager.Destination
+import kotlinx.serialization.Serializable
+
+@Serializable
+internal data class PendingSong(
+    val index: Int,
+    val source: CsvTrack,
+    val selectedId: String?,
+)
+
+@Serializable
+internal data class SavedOccurrence(
+    val index: Int,
+    val songId: String,
+    val mappingId: Int?,
+    val setVideoId: String?,
+)
+
+@Serializable
+internal data class PendingImport(
+    val id: String,
+    val revision: String,
+    val name: String,
+    val account: String,
+    val provider: ImportSourceType?,
+    val favorites: Boolean,
+    val remote: Boolean,
+    val playlistId: String?,
+    val browseId: String?,
+    val songs: List<PendingSong>,
+    val saved: List<SavedOccurrence> = emptyList(),
+    val writing: Boolean = false,
+    val creatingLocal: Boolean = false,
+) {
+    fun destination(current: PlaylistEntity?): Destination? =
+        when {
+            favorites -> {
+                Destination.Favorites
+            }
+
+            playlistId != null -> {
+                current
+                    ?.takeIf { it.id == playlistId && it.browseId == browseId && it.isLocal != remote && it.isEditable }
+                    ?.let { Destination.EXISTING(it) }
+            }
+
+            // A crash after requesting creation but before receiving an ID must not create a second playlist.
+            writing && remote -> {
+                null
+            }
+
+            remote -> {
+                Destination.NewSynced
+            }
+
+            else -> {
+                Destination.NewLocal
+            }
+        }
+
+    fun forReview(current: PlaylistEntity?): ReviewPlaylist {
+        val destination = destination(current)
+        return ReviewPlaylist(
+            name = current?.name ?: name,
+            tracks = songs.map { it.source },
+            destination = destination ?: if (remote) Destination.NewSynced else Destination.NewLocal,
+            provider = provider,
+            pendingId = id,
+            blocked = destination == null || account != reviewAccount(),
+            revision = revision,
+            account = account,
+        )
+    }
+}

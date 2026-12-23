@@ -1,0 +1,21 @@
+# Review playlist imports
+
+Open **Settings → Backup &amp; import → Playlist imports** and choose a source. When you select several playlists, the review groups songs by playlist. Check the destination for each group before confirming.
+
+Metrolist selects confident matches. **Needs review** shows songs with an uncertain match, no result or a failed search. You can also change a selected recording. For example, two recordings may share the same title and artist but have different lengths.
+
+Choose a song to compare suggestions, search YouTube Music or paste a link to an individual song on YouTube or YouTube Music. Preview a recording before choosing it. A preview pauses local playback and resumes it when the preview ends if playback has not changed.
+
+| Choice | What happens when you confirm |
+| --- | --- |
+| Use recording | Adds the selected recording. |
+| Later | Keeps the song in **Pending reviews**. Undecided songs also stay there. |
+| Skip | Excludes the song from the playlist and pending reviews. Before confirming, open **Skipped** and choose **Unskip** to restore your previous choice. |
+
+Cancelling before confirmation leaves your playlists unchanged. After confirming, you can browse and play music while the import finishes. Keep the app running until it finishes.
+
+## Finish pending songs
+
+Return to **Pending reviews** in the import settings on the same device. For a synced playlist, use the original account and check that you still have permission to edit it. Select the recording and save your changes. Metrolist tries to restore the song to its original position. If that position is unavailable, the song goes at the end.
+
+If an import stops partway through, check **Pending reviews** before starting a new import.

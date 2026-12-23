@@ -1,5 +1,6 @@
 package com.metrolist.shared.playlistimport
 
+import com.metrolist.shared.api.musicvideo.MusicVideoMatcher
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.artworkExplicitness
 import com.metrolist.shared.model.isLiveType
@@ -7,8 +8,32 @@ import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.playlistimport.PlaylistImportManager.CsvTrack
 import com.metrolist.shared.utils.composeCanonical
+import com.metrolist.shared.utils.normalizeForSearch
+import kotlinx.coroutines.CancellationException
 import kotlin.math.abs
 
+enum class MatchReason { DIRECT, EXACT, AMBIGUOUS, VERSION, UNCERTAIN, MISSING, FAILED }
+
+data class TrackReview(
+    val source: CsvTrack,
+    val match: SongItem?,
+    val candidates: List<SongItem>,
+    val reason: MatchReason,
+) {
+    internal companion object {
+        fun direct(
+            source: CsvTrack,
+            song: SongItem?,
+        ): TrackReview =
+            if (song == null || song.isUnavailable || song.id.isBlank()) {
+                TrackReview(source, null, emptyList(), MatchReason.MISSING)
+            } else {
+                TrackReview(source, song, listOf(song), MatchReason.DIRECT)
+            }
+    }
+}
+
+private const val MAX_SUGGESTIONS = 5
 private const val DURATION_TOLERANCE_SECONDS = 5
 private const val DUPLICATE_DURATION_SPREAD_SECONDS = 2L
 private val punctuation = Regex("""[^\p{L}\p{M}\p{N}]+""")
@@ -176,17 +201,28 @@ private class Candidate(
     val albumName = recording.albumName
 }
 
-private fun Recording.candidate(song: SongItem): Candidate? {
+private fun SongItem.recording() =
+    Recording(
+        canonicalTitle ?: title,
+        (canonicalArtists ?: artists).map { it.name },
+        album?.name.orEmpty(),
+        duration,
+    )
+
+private fun Recording.durationGap(other: Recording): Long? =
+    if (duration != null && duration > 0 && other.duration != null && other.duration > 0) {
+        abs(duration - other.duration)
+    } else {
+        null
+    }
+
+private fun Recording.candidate(
+    song: SongItem,
+    other: Recording = song.recording(),
+): Candidate? {
     if (song.isUnavailable || song.id.isBlank() || song.isLocal || song.isPodcast) return null
     val liveVideo = isLiveType(song.musicVideoType)
     if (song.isVideoSong && !liveVideo) return null
-    val other =
-        Recording(
-            song.canonicalTitle ?: song.title,
-            (song.canonicalArtists ?: song.artists).map { it.name },
-            song.album?.name.orEmpty(),
-            song.duration,
-        )
     val matched = matchingVersions(other)
     if (matched == null) {
         // Only an album-only edit can still be relevant as a competing recording.
@@ -196,12 +232,7 @@ private fun Recording.candidate(song: SongItem): Candidate? {
     // A missing artist column tells us nothing about other performers on the recording.
     if ((artist.isNotEmpty() || guests.isNotEmpty()) && guests != other.guests) return null
     if (liveVideo && (!live || !other.live)) return null
-    val gap =
-        if (duration != null && duration > 0 && other.duration != null && other.duration > 0) {
-            abs(duration - other.duration)
-        } else {
-            null
-        }
+    val gap = durationGap(other)
     if (gap != null && gap > DURATION_TOLERANCE_SECONDS) return null
     return Candidate(song, other, matched, matched != null && albumName.isNotEmpty() && albumName == other.albumName, gap)
 }
@@ -304,4 +335,100 @@ internal suspend fun matchPlaylistTrack(
         if (selected.id != cachedOnly) return selected
     }
     return null
+}
+
+private class Suggestion(
+    val song: SongItem,
+    val eligible: Boolean,
+    val sameArtist: Boolean,
+    val similarity: Double,
+    val versionConflict: Boolean,
+    val sameGuests: Boolean,
+    val sameAlbum: Boolean,
+    val durationGap: Long?,
+)
+
+private fun Recording.suggestion(song: SongItem): Suggestion? {
+    if (song.isUnavailable || song.id.isBlank() || song.isLocal || song.isPodcast) return null
+    val other = song.recording()
+    if (name.isBlank() || other.name.isBlank()) return null
+    val sameArtist = artist.isNotEmpty() && artist == other.artist
+    val similarity =
+        when {
+            name == other.name -> 1.0
+            other.name.startsWith("$name ") || name.startsWith("${other.name} ") -> 0.9
+            name.length > 120 || other.name.length > 120 -> 0.0
+            else -> MusicVideoMatcher.levenshteinSimilarity(name.normalizeForSearch(), other.name.normalizeForSearch())
+        }
+    val gap = durationGap(other)
+    if (similarity < 0.65 && !(sameArtist && gap != null && gap <= DURATION_TOLERANCE_SECONDS)) return null
+    val versionConflict =
+        (versions != other.versions && matchingVersions(other) == null) ||
+            (isLiveType(song.musicVideoType) && (!live || !other.live))
+    return Suggestion(
+        song,
+        !versionConflict && candidate(song, other) != null,
+        sameArtist,
+        similarity,
+        versionConflict,
+        guests == other.guests,
+        albumName.isNotEmpty() && albumName == other.albumName,
+        gap,
+    )
+}
+
+private val suggestionOrder =
+    compareByDescending<Suggestion> { it.eligible }
+        .thenByDescending { it.sameArtist }
+        .thenByDescending { it.similarity }
+        .thenBy { it.versionConflict }
+        .thenByDescending { it.sameGuests }
+        .thenByDescending { it.sameAlbum }
+        .thenBy { it.durationGap ?: Long.MAX_VALUE }
+
+// The strict matcher alone may preselect. Similarity only orders the user's alternatives.
+internal suspend fun reviewTrack(
+    source: CsvTrack,
+    cached: SongItem?,
+    lookup: suspend (String) -> SongItem?,
+    search: suspend (String) -> List<SongItem>,
+): TrackReview {
+    val results = mutableMapOf<String, SongItem>()
+    val recording = Recording(source.title, listOf(source.artist), source.album, source.durationSeconds)
+
+    suspend fun collect(query: String): List<SongItem> =
+        search(query).also { songs ->
+            for (song in songs) results[song.id] = song
+        }
+
+    var failed = false
+    val match =
+        try {
+            val selected = matchPlaylistTrack(source, cached, lookup, ::collect)
+            if (source.videoId != null) {
+                if (selected != null) return TrackReview.direct(source, selected)
+                // A missing explicit ID can have alternatives, but requires a manual decision.
+                if (source.canSearchByMetadata && source.artist.isNotBlank()) collect(recording.searchQueries(source).first())
+            }
+            selected
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            failed = true
+            null
+        }
+
+    val ranked = results.values.mapNotNull { recording.suggestion(it) }.sortedWith(suggestionOrder)
+    val best = ranked.firstOrNull()
+    val reason =
+        when {
+            failed -> MatchReason.FAILED
+            match != null -> MatchReason.EXACT
+            source.videoId != null || best == null -> MatchReason.MISSING
+            best.versionConflict -> MatchReason.VERSION
+            best.eligible -> MatchReason.AMBIGUOUS
+            else -> MatchReason.UNCERTAIN
+        }
+    val suggestions = (listOfNotNull(match) + ranked.map { it.song }).distinctBy { it.id }.take(MAX_SUGGESTIONS)
+    return TrackReview(source, match, suggestions, reason)
 }

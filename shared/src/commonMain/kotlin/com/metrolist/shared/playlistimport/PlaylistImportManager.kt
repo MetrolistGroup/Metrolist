@@ -38,6 +38,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.getString
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
@@ -79,10 +80,36 @@ class PlaylistImportManager(
         destination: Destination?,
         provider: ImportSourceType?,
         onProgress: (resolved: Int, total: Int, currentTrack: CsvTrack?) -> Unit = { _, _, _ -> },
-    ): Resolution =
+    ): Resolution {
+        val session = repository.playbackTrackingSession()
+        return Resolution(resolveRows(tracks, destination, provider, session, onProgress, ::resolveOccurrence), session)
+    }
+
+    /** Read-only matching. Keep misses, failures and repeated occurrences in their original order. */
+    suspend fun resolveForReview(
+        tracks: List<CsvTrack>,
+        destination: Destination,
+        provider: ImportSourceType?,
+        onProgress: (resolved: Int, total: Int, currentTrack: CsvTrack?) -> Unit = { _, _, _ -> },
+    ): List<TrackReview> =
+        resolveRows(tracks, destination, provider, repository.playbackTrackingSession(), onProgress) { track, cached ->
+            if (track.isResolvedLocalReference) {
+                TrackReview.direct(track, resolveTrack(track, cached))
+            } else {
+                reviewTrack(track, cached, ::lookupRecording, ::searchRecordings)
+            }
+        }
+
+    private suspend fun <T : Any> resolveRows(
+        tracks: List<CsvTrack>,
+        destination: Destination?,
+        provider: ImportSourceType?,
+        session: PlaybackTrackingSession,
+        onProgress: (Int, Int, CsvTrack?) -> Unit,
+        resolve: suspend (CsvTrack, SongItem?) -> T,
+    ): List<T> =
         coroutineScope {
             if (tracks.size > MAX_PLAYLIST_TRACKS) throw ImportException(ImportErrorKey.TooManyTracks)
-            val session = repository.playbackTrackingSession()
             val playlist = (destination as? Destination.EXISTING)?.playlist
             val cached =
                 if (playlist != null && provider != null) {
@@ -103,7 +130,7 @@ class PlaylistImportManager(
             val progressMutex = Mutex()
             var completed = 0
             var nextIndex = 0
-            val results = arrayOfNulls<TrackResolution>(tracks.size)
+            val results = MutableList<T?>(tracks.size) { null }
             List(minOf(RESOLVE_CONCURRENCY, tracks.size)) {
                 async {
                     while (true) {
@@ -112,8 +139,9 @@ class PlaylistImportManager(
                         if (index >= tracks.size) break
                         repository.checkPlaylistSession(session)
                         val track = tracks[index]
-                        results[index] = resolveOccurrence(track, cached[track.matchKey()])
+                        val result = resolve(track, cached[track.matchKey()])
                         progressMutex.withLock {
+                            results[index] = result
                             completed++
                             onProgress(completed, tracks.size, track)
                         }
@@ -121,7 +149,7 @@ class PlaylistImportManager(
                 }
             }.awaitAll()
             repository.checkPlaylistSession(session)
-            Resolution(results.requireNoNulls().asList(), session)
+            results.requireNoNulls()
         }
 
     private suspend fun resolveOccurrence(
@@ -133,8 +161,7 @@ class PlaylistImportManager(
                 resolveTrack(track, cached) ?: return TrackResolution.Unmatched(track)
             } catch (error: ImportException) {
                 if (error.errorKey != ImportErrorKey.ResolutionFailed) throw error
-                // A failed request is different from a successful lookup with no recording.
-                track.videoId?.let { repository.getOfflineSongForImport(it) } ?: return TrackResolution.Failed(track)
+                return TrackResolution.Failed(track)
             }
         val customTitle = track.customTitle?.takeIf(String::isNotBlank)
         val selected =
@@ -153,12 +180,13 @@ class PlaylistImportManager(
         provider: ImportSourceType?,
         sourceYouTubePlaylistId: String? = null,
         coverUrl: String? = null,
+        recovery: ImportRecovery? = null,
         onProgress: (imported: Int, total: Int, currentSong: SongItem?) -> Unit = { _, _, _ -> },
     ): Result<ImportResult> {
         repository.checkPlaylistSession(resolution.session)
         val matches = resolution.matches
         val songs = matches.map { it.second }
-        val result = importVerbose(name, songs, destination, sourceYouTubePlaylistId, coverUrl, resolution.session, onProgress)
+        val result = importVerbose(name, songs, destination, sourceYouTubePlaylistId, coverUrl, resolution.session, recovery, onProgress)
         val playlist = result.getOrNull()?.playlist ?: (result.exceptionOrNull() as? IncompleteImportException)?.playlist
         if (provider != null && playlist != null) {
             val importedIds = database.dao().playlistSongMaps(playlist.id, 0).mapTo(mutableSetOf()) { it.songId }
@@ -245,6 +273,7 @@ class PlaylistImportManager(
         sourceYouTubePlaylistId: String? = null,
         coverUrl: String? = null,
         session: PlaybackTrackingSession = repository.playbackTrackingSession(),
+        recovery: ImportRecovery? = null,
         onProgress: (imported: Int, total: Int, currentSong: SongItem?) -> Unit = { _, _, _ -> },
     ): Result<ImportResult> {
         val importSongs = if (destination == Destination.Favorites) songs.distinctBy { it.id } else songs
@@ -366,6 +395,7 @@ class PlaylistImportManager(
                 } ?: throw ImportException(ImportErrorKey.Generic)
 
             val remoteId = playlist.browseId?.removePrefix("VL")?.takeUnless { playlist.isLocal }
+            if (destination !is Destination.EXISTING) recovery?.onPlaylistCreated?.invoke(playlist)
             resumablePlaylist = playlist.takeIf { remoteId != null || destination is Destination.EXISTING }
             val remoteCounts =
                 if (shouldLoadRemotePlaylistSongs(remoteId, createdRemotePlaylistId)) {
@@ -373,7 +403,8 @@ class PlaylistImportManager(
                 } else {
                     mutableMapOf()
                 }
-            val requestedCounts = mutableMapOf<String, Int>()
+            // A later review may contain only the second occurrence of an already imported recording.
+            val requestedCounts = recovery?.completedOccurrences?.toMutableMap() ?: mutableMapOf()
 
             fun nextOccurrence(song: SongItem): Int = (requestedCounts.getOrElse(song.id) { 0 } + 1).also { requestedCounts[song.id] = it }
             if (remoteId == null) {
@@ -518,19 +549,23 @@ class PlaylistImportManager(
                 isLocal = true,
             )
         }
-        return matchPlaylistTrack(
-            source = track,
-            cached = cached,
-            lookup = { id -> retryResolution { repository.getSongMetadataForImport(id) } },
-            search = { query ->
-                retryResolution {
-                    val page = repository.searchFiltered(query, SearchFilter.SONG, allowOfflineFallback = false)
-                    if (page.onlineSearchFailed) throw ImportException(ImportErrorKey.ResolutionFailed)
-                    page.items.filterIsInstance<SongItem>()
-                }
-            },
-        )
+        return matchPlaylistTrack(track, cached, ::lookupRecording, ::searchRecordings)
     }
+
+    private suspend fun lookupRecording(id: String): SongItem? =
+        try {
+            retryResolution { repository.getSongMetadataForImport(id) }
+        } catch (error: ImportException) {
+            if (error.errorKey != ImportErrorKey.ResolutionFailed) throw error
+            repository.getOfflineSongForImport(id) ?: throw error
+        }
+
+    private suspend fun searchRecordings(query: String): List<SongItem> =
+        retryResolution {
+            val page = repository.searchFiltered(query, SearchFilter.SONG, allowOfflineFallback = false)
+            if (page.onlineSearchFailed) throw ImportException(ImportErrorKey.ResolutionFailed)
+            page.items.filterIsInstance<SongItem>()
+        }
 
     private suspend fun <T> retryResolution(request: suspend () -> T): T {
         var attempt = 0
@@ -690,6 +725,12 @@ class PlaylistImportManager(
         cause: Throwable?,
     ) : Exception(cause?.message, cause)
 
+    class ImportRecovery(
+        val completedOccurrences: Map<String, Int>,
+        val onPlaylistCreated: suspend (PlaylistEntity) -> Unit,
+    )
+
+    @Serializable
     data class CsvTrack(
         val title: String,
         val artist: String,

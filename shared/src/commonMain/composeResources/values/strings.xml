@@ -5076,6 +5076,60 @@
     <string name="import_status_matching_tracks_short">Matching %1$d of %2$d…</string>
     <!-- Translators: Progress or status message for saving tracks in the playlist import. %1$d is the saved track count; %2$d is the total track count. -->
     <string name="import_status_saving_tracks">Saving to library: %1$d / %2$d…</string>
+    <string name="import_review_pending">Pending reviews</string>
+    <string name="import_review_pending_count">Songs saved for later · %1$d    Playlists · %2$d</string>
+    <string name="import_review_pending_error">Could not load pending reviews. Try again.</string>
+    <string name="import_review_title">Review import</string>
+    <string name="import_review_summary">%1$d selected    ·    %2$d pending    ·    %3$d skipped</string>
+    <string name="import_review_filter">Needs review</string>
+    <string name="import_review_group">%1$s  ·  %2$d of %3$d selected</string>
+    <string name="import_review_synced">Synced playlist</string>
+    <string name="import_review_match">Matching tracks · %1$d of %2$d</string>
+    <string name="import_review_saving">Saving playlists · %1$d of %2$d</string>
+    <string name="import_review_confirm">Confirm import</string>
+    <string name="import_review_defer">Save for later</string>
+    <string name="import_review_apply">Save changes</string>
+    <string name="import_review_blocked">Destination unavailable. Check the active account and playlist access.</string>
+    <string name="import_review_exact">Matched</string>
+    <string name="import_review_direct">Verified</string>
+    <string name="import_review_ambiguous">Several possible recordings</string>
+    <string name="import_review_version">Different version</string>
+    <string name="import_review_uncertain">Check recording</string>
+    <string name="import_review_missing">No match found</string>
+    <string name="import_review_failed">Search failed</string>
+    <string name="import_review_skipped">Skipped</string>
+    <!-- Translators: Restore the song's previous choice before confirming a playlist import. -->
+    <string name="import_review_unskip">Unskip</string>
+    <string name="import_review_no_skipped">No skipped songs</string>
+    <string name="import_review_choose">Choose</string>
+    <string name="import_review_chosen">Selected</string>
+    <string name="import_review_no_pending">All songs reviewed</string>
+    <string name="import_review_empty">This playlist has no tracks.</string>
+    <string name="import_review_saved">Import results</string>
+    <string name="import_review_result">%1$d added    ·    %2$d pending</string>
+    <string name="import_review_placement">Added at the end because the original position was unavailable.</string>
+    <string name="import_review_save_error">Could not save all choices. Check pending reviews before retrying.</string>
+    <string name="import_review_desc">Only selected songs will be added. Undecided songs stay in Pending reviews.</string>
+    <string name="import_review_later">Saved for later</string>
+    <string name="import_review_leave_pending">Later</string>
+    <string name="import_review_retry">Retry search</string>
+    <string name="import_review_all_skipped">Finish without importing</string>
+    <string name="import_review_stage_error">Could not save this review. No playlist changes were started.</string>
+    <string name="import_review_new_local">New local playlist</string>
+    <string name="import_review_existing">Add to %1$s</string>
+    <string name="import_picker_title">Choose a recording</string>
+    <string name="import_picker_query">Search YouTube Music or paste a YouTube song link</string>
+    <string name="import_picker_suggestions">Suggested recordings</string>
+    <string name="import_picker_no_suggestions">No suggestions yet. Try a search or paste a song link.</string>
+    <string name="import_picker_invalid_link">Use a single song link from YouTube, YouTube Music or youtu.be.</string>
+    <string name="import_picker_lookup_error">Could not load this recording. Check the link or try searching by title.</string>
+    <string name="import_picker_search_error">Could not search YouTube Music. Check your connection and try again.</string>
+    <string name="import_picker_preview">Preview %1$s for up to 30 seconds</string>
+    <string name="import_picker_preview_stop">Stop preview</string>
+    <string name="import_picker_preview_error">Preview unavailable. You can still choose a recording.</string>
+    <string name="import_picker_preview_shared">Pause shared playback before previewing a recording.</string>
+    <string name="import_picker_use">Use recording</string>
+
     <!-- Translators: Confirmation message about completed in the playlist import. -->
     <string name="import_status_completed">Import completed</string>
     <!-- Translators: Number of songs that could not be loaded or matched in a batch of playlists. -->
